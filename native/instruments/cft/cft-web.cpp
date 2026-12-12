@@ -80,7 +80,7 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   const Probe pr = probeOf(p);
   const Theory th = theoryOf(t);
   if (th != CIRCLE && th != ORBIFOLD) R = 1;
-  const double beta = probeBeta(pr, th, R, kT);
+  const double beta = probeBeta(pr, th, R, kT, omega);
   S->probe = pr; S->theory = th; S->R = dual(R); S->beta = beta > 0 && probeHot(pr, th) ? beta : 0;
   S->n = probeLines(pr, th, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work());
   std::vector<uint32_t> keys(K);

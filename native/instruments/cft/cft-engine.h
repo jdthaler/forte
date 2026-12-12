@@ -98,8 +98,10 @@ struct ProbeSpectrum {
   std::vector<ProbeLine> lines;
   ProbeSpectrum() : lines(PROBE_LINES) {}
 };
-// The β of a probe's ring kT quanta of its note warm (0: cold).
-double probeBeta(Probe p, Theory t, double R, double kT);
+// The β of a probe's ring kT quanta of its note warm (0: cold), turning at omega: kT is its hotter
+// movers', kT/(1 − |Ω|) the ring's own, so that a ring turning ever nearer v stays as warm on the side
+// that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
+double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0);
 // A line's w on a ring at radius R, of a spectrum computed at S.R (the lightest operator's lines move
 // with R: jΔ + N, Δ the gap; the others' do not).
 double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);

@@ -190,15 +190,17 @@ void direct(const Kac &K, double beta, Chi *out, double hmax) {
 }
 } // namespace
 
-void characters(Theory t, double beta, Chi *out) {
+void characters(Theory t, double beta, Chi *out, double *lnScale) {
   const Kac &K = *model(t).K;
   const int n = static_cast<int>(K.h.size());
+  if (lnScale) *lnScale = 0;
   if (beta >= 2) { direct(K, beta, out, 700 / beta); return; }
   // hot: χ_a(β) = e^((β̃ − β)c/24) Σ_k S_ak χ_k(β̃), β̃ = 4π²/β ≥ 2π², where only the lightest labels count
   const double bt = 4 * PI * PI / beta, u = bt / beta, c24 = K.c / 24;
   Chi dual[MAX_LABELS];
   direct(K, bt, dual, 60 / bt);
-  const double pref = fd::exp((bt - beta) * c24);
+  const double pref = lnScale ? 1 : fd::exp((bt - beta) * c24);
+  if (lnScale) *lnScale = (bt - beta) * c24;
   for (int a = 0; a < n; a++) {
     double F = 0, F1 = 0, F2 = 0, A = 0;
     for (int k = 0; k < n; k++) {
@@ -218,7 +220,7 @@ void characters(Theory t, double beta, Chi *out) {
         w *= q;
         if (N > 4 && t < 1e-17 * v) { done = true; break; }
       }
-      out[a] = done && v > 0 ? Chi{v, x / v, x2 / v} : Chi{0, h, h * h};
+      out[a] = done && v > 0 ? Chi{lnScale ? v * fd::exp(-*lnScale) : v, x / v, x2 / v} : Chi{0, h, h * h};
       continue;
     }
     const double m1 = F1 / F, x = (u + 1) * c24 - u * m1;
