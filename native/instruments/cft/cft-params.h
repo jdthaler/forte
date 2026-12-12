@@ -17,7 +17,7 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, radius, probe, ringTemp, pulse, energy, press, cooling, damper, rotation, pickups, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, radius, lock, probe, ringTemp, pulse, energy, press, cooling, damper, rotation, pickups, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -25,6 +25,7 @@ inline const char *const kChoices_theory[] = {"Circle (a compact boson)", "Orbif
 inline const char *const kKeys_theory[] = {"circle", "orbifold", "tetrahedral", "octahedral", "icosahedral"};
 namespace theory_ { enum : int { circle, orbifold, tetrahedral, octahedral, icosahedral }; }
 inline const FormatSegment kFormat_radius[] = {{kNoLimit, "", " √α′", 1, 0, 3, false, false, false, false}};
+inline const FormatSegment kFormat_lock[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "≤ ", " primaries", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_probe[] = {"Heat: the strike warms the ring", "Energy density T + T̄", "The modulus (the marginal operator)", "The lightest operator", "Quench: let go from a boundary state"};
 inline const char *const kKeys_probe[] = {"heat", "energy", "modulus", "lightest", "quench"};
 namespace probe_ { enum : int { heat, energy, modulus, lightest, quench }; }
@@ -63,6 +64,7 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"theory", "Theory", "The theory", ParamKind::choice, 0, 4, 0, 1, false, true, kChoices_theory, 5, nullptr, 0, kKeys_theory},
   {"radius", "Radius", "The theory", ParamKind::continuous, 0.125, 8, 1.618034, 0, true, true, nullptr, 0, kFormat_radius, 1},
+  {"lock", "Rational lock", "The theory", ParamKind::continuous, 0, 128, 0, 2, false, false, nullptr, 0, kFormat_lock, 2},
   {"probe", "Probe", "Probe", ParamKind::choice, 0, 4, 0, 1, false, true, kChoices_probe, 5, nullptr, 0, kKeys_probe},
   {"ringTemp", "Ring temperature", "Probe", ParamKind::continuous, 0, 4, 0, 0.01, false, false, nullptr, 0, kFormat_ringTemp, 1},
   {"pulse", "Probe time", "Probe", ParamKind::continuous, 0.01, 0.2, 0.06, 0, true, false, nullptr, 0, kFormat_pulse, 1},
@@ -108,14 +110,15 @@ inline const PresetValue kPreset9[] = {{p::theory, 2}};
 inline const PresetValue kPreset10[] = {{p::theory, 3}};
 inline const PresetValue kPreset11[] = {{p::theory, 4}};
 inline const PresetValue kPreset12[] = {{p::radius, 1}, {p::energy, 16}, {p::cooling, 3}};
-inline const PresetValue kPreset13[] = {{p::probe, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset14[] = {{p::probe, 1}, {p::ringTemp, 1.5}, {p::cooling, 2.5}};
-inline const PresetValue kPreset15[] = {{p::probe, 2}, {p::ringTemp, 1.5}, {p::pickups, 90}, {p::cooling, 2.5}};
-inline const PresetValue kPreset16[] = {{p::probe, 3}, {p::radius, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset17[] = {{p::probe, 3}, {p::theory, 1}, {p::radius, 1.414214}, {p::pulse, 0.015}, {p::cooling, 2.5}};
-inline const PresetValue kPreset18[] = {{p::probe, 3}, {p::radius, 3}, {p::ringTemp, 2}, {p::cooling, 2.5}};
-inline const PresetValue kPreset19[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}};
-inline const PresetValue kPreset20[] = {{p::probe, 4}, {p::theory, 1}, {p::radius, 3}, {p::energy, 4}};
+inline const PresetValue kPreset13[] = {{p::lock, 24}, {p::cooling, 6}};
+inline const PresetValue kPreset14[] = {{p::probe, 1}, {p::cooling, 2.5}};
+inline const PresetValue kPreset15[] = {{p::probe, 1}, {p::ringTemp, 1.5}, {p::cooling, 2.5}};
+inline const PresetValue kPreset16[] = {{p::probe, 2}, {p::ringTemp, 1.5}, {p::pickups, 90}, {p::cooling, 2.5}};
+inline const PresetValue kPreset17[] = {{p::probe, 3}, {p::radius, 1}, {p::cooling, 2.5}};
+inline const PresetValue kPreset18[] = {{p::probe, 3}, {p::theory, 1}, {p::radius, 1.414214}, {p::pulse, 0.015}, {p::cooling, 2.5}};
+inline const PresetValue kPreset19[] = {{p::probe, 3}, {p::radius, 3}, {p::ringTemp, 2}, {p::cooling, 2.5}};
+inline const PresetValue kPreset20[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}};
+inline const PresetValue kPreset21[] = {{p::probe, 4}, {p::theory, 1}, {p::radius, 3}, {p::energy, 4}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -130,14 +133,15 @@ inline const Preset kPresets[] = {
   {"Octahedral: SU(2)₁ / O", kPreset10, 1},
   {"Icosahedral: SU(2)₁ / I", kPreset11, 1},
   {"White hot: the note melts", kPreset12, 3},
-  {"Energy density on the vacuum: a missing fundamental", kPreset13, 2},
-  {"Energy density on a warm ring", kPreset14, 3},
-  {"The modulus on a warm circle: spins apart", kPreset15, 4},
-  {"Lightest operator at R = 1: odd harmonics", kPreset16, 3},
-  {"Twist field of Ising²", kPreset17, 5},
-  {"A hot rotor, probed by its lightest operator", kPreset18, 4},
-  {"Quench: a brane on the circle", kPreset19, 3},
-  {"Quench of the orbifold: twisted states join", kPreset20, 4},
+  {"Rational radii: the wheel walks the rational theories", kPreset13, 2},
+  {"Energy density on the vacuum: a missing fundamental", kPreset14, 2},
+  {"Energy density on a warm ring", kPreset15, 3},
+  {"The modulus on a warm circle: spins apart", kPreset16, 4},
+  {"Lightest operator at R = 1: odd harmonics", kPreset17, 3},
+  {"Twist field of Ising²", kPreset18, 5},
+  {"A hot rotor, probed by its lightest operator", kPreset19, 4},
+  {"Quench: a brane on the circle", kPreset20, 3},
+  {"Quench of the orbifold: twisted states join", kPreset21, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickups}, {113, p::rotation}, {114, p::radius}};
@@ -156,7 +160,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 21,
+    .presets = kPresets, .presetCount = 22,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,

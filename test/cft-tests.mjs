@@ -658,6 +658,64 @@ test('a Quench strikes T, O and I with heat (no boundary state of theirs is buil
   assert.ok(phasor(once, f, 0.4, 0.6).amp > 0, 'the note');
 });
 
+// ---- The Rational lock: the Radius dwells on the rational radii ----
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+test('the circle and the orbifold are rational at R² = p/q: chiral states (h̄ = 0) beyond the vacuum\'s p(h) descendants first appear at h = pq (two on the circle, their even sum on the orbifold), none at an irrational R² nearby; every h and h̄ is a whole number over 4pq', () => {
+  const pt = [1];
+  for (let n = 1; n <= 40; n++) { let s = 0; for (let k = 1; ; k++) { const g1 = (k * (3 * k - 1)) / 2, g2 = (k * (3 * k + 1)) / 2, sg = k % 2 ? 1 : -1; if (g1 > n) break; s += sg * pt[n - g1]; if (g2 <= n) s += sg * pt[n - g2]; } pt.push(s); }
+  // the vacuum's chiral descendants: p(h) on the circle; on the orbifold the even ones, Σ over partitions with an even number of parts
+  const even = [1]; // ∏ 1/(1 − q^k) evened: (p(n) + c_n)/2 with c_n from ∏ 1/(1 + q^k)
+  { const c = new Array(41).fill(0); c[0] = 1; for (let k = 1; k <= 40; k++) for (let n = k; n <= 40; n++) c[n] -= c[n - k]; for (let n = 1; n <= 40; n++) even.push((pt[n] + c[n]) / 2); }
+  const chiral = (t, R, h) => M.states(t, R, h + 0.5).filter((st) => Math.abs(st.hb) < 1e-9 && Math.abs(st.h - h) < 1e-9).reduce((a, st) => a + st.count, 0);
+  for (const [p, q] of [[1, 1], [2, 1], [3, 2], [4, 1], [5, 2], [7, 3]]) {
+    const R = Math.sqrt(p / q), pq = p * q;
+    for (const [t, vac, extra] of [['circle', pt, 2], ['orbifold', even, 1]]) {
+      for (let h = 1; h < pq; h++) assert.equal(chiral(t, R, h), vac[h], `${t} R² = ${p}/${q}: h = ${h}, only the vacuum's`);
+      assert.equal(chiral(t, R, pq), vac[pq] + extra, `${t} R² = ${p}/${q}: h = pq = ${pq}, ${extra} more`);
+      assert.equal(chiral(t, R * 1.0007, pq), vac[pq], `${t} R² = ${p}/${q} × 1.0014: none more`);
+    }
+    for (const st of M.states('circle', R, 6)) for (const x of [st.h, st.hb]) assert.ok(Math.abs(4 * pq * x - Math.round(4 * pq * x)) < 1e-7, `R² = ${p}/${q}: ${x} × 4pq is whole`);
+  }
+});
+test('the Rational lock holds every R² = p/q (lowest terms) with 2pq primaries ≤ N in reach, sits on each exactly over a stretch of the knob, ramps between them without a jump, keeps T-duality, and is the knob itself when off', () => {
+  for (const N of [2, 4, 12, 24, 64, 128]) {
+    const want = [];
+    for (let p = 1; 2 * p <= N; p++) for (let q = 1; 2 * p * q <= N; q++) if (gcd(p, q) === 1 && p / q <= 64 && q / p <= 64) want.push(`${p}/${q}`);
+    const got = M.rationals(N).map(({ p, q }) => `${p}/${q}`);
+    assert.deepEqual([...got].sort(), [...want].sort(), `N = ${N}: the rationals held`);
+    const vals = M.rationals(N).map(({ p, q }) => p / q);
+    assert.ok(vals.every((v, i) => i === 0 || v > vals[i - 1]), `N = ${N}: in increasing order`);
+    // each sits exactly at its own radius, and a little either side of it on the knob
+    for (const { p, q } of M.rationals(N)) {
+      const R = Math.sqrt(p / q), w = Math.exp(0.05 * 0.25 / (p * q));
+      for (const K of [R, R * w, R / w]) near(M.lockedRadius(K, N) ** 2, p / q, 1e-12, `N = ${N}: knob ${K} onto R² = ${p}/${q}`);
+    }
+    // monotone and continuous over the whole travel (8000 steps of the knob, log): no step of ln R more than 6 of ln K's
+    let last = M.lockedRadius(0.125, N), most = 0;
+    const du = Math.log(64) / 8000;
+    for (let i = 1; i <= 8000; i++) {
+      const K = 0.125 * Math.exp(i * du), R = M.lockedRadius(K, N);
+      assert.ok(R >= last * (1 - 1e-12), `N = ${N}: never back (knob ${K})`);
+      most = Math.max(most, Math.log(R / last) / du); last = R;
+    }
+    assert.ok(most < 6, `N = ${N}: no jump (steepest ramp ${most.toFixed(2)} × the knob)`);
+    near(M.lockedRadius(0.125, N), 0.125, 1e-12, `N = ${N}: the travel's low end`); near(M.lockedRadius(8, N), 8, 1e-12, `N = ${N}: and its high end`);
+    for (const K of [0.3, 0.77, 1.1, 1.618034, 2.9, 5.5]) near(M.lockedRadius(1 / K, N), 1 / M.lockedRadius(K, N), 1e-12, `N = ${N}: T-dual at ${K}`);
+  }
+  for (const K of [0.125, 0.4, 1, 1.618034, 3.3, 8]) near(M.lockedRadius(K, 0), K, 1e-14, `off: ${K}`);
+});
+test('the engine takes the locked radius: a knob near R = 1 with the lock on plays R = 1, the lock elsewhere plays its radius, and the wheel full up still reaches R = 8', () => {
+  const ref = mono(P({ radius: 1 }), [[0, 'on', 57, 0.7]], 0.4), held = mono(P({ radius: 1.08, lock: 2 }), [[0, 'on', 57, 0.7]], 0.4);
+  assert.ok(held.every((v, i) => v === ref[i]), 'R = 1.08 held at 1');
+  for (const [K, N] of [[1.45, 4], [1.3, 12], [1.618034, 24]]) {
+    const R = M.lockedRadius(K, N), a = mono(P({ radius: K, lock: N }), [[0, 'on', 57, 0.7]], 0.4), b = mono(P({ radius: R }), [[0, 'on', 57, 0.7]], 0.4);
+    const diff = Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / b.reduce((s, v) => s + v * v, 0));
+    assert.ok(diff < 1e-6, `knob ${K} lock ${N} plays R = ${R.toFixed(6)}: ${diff.toExponential(2)}`);
+  }
+  const wheel = mono(P({ lock: 128 }), [[0, 'wheel', 127], [0, 'on', 57, 0.7]], 0.4), eight = mono(P({ radius: 8 }), [[0, 'on', 57, 0.7]], 0.4);
+  const diff = Math.sqrt(wheel.reduce((s, v, i) => s + (v - eight[i]) ** 2, 0) / eight.reduce((s, v) => s + v * v, 0));
+  assert.ok(diff < 1e-6, `the wheel full up with the lock at 128 is R = 8: ${diff.toExponential(2)}`);
+});
 test('CPU: ten rings struck by the lightest operator on a hot turning circle, each slid to its own rim speed as the wheel moves the radius, render in under 30 % of real time', () => {
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
   e.setParams(P({ probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20 }));

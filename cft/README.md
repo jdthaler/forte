@@ -175,10 +175,35 @@ theories, the special points named, and each ringing key as a glow.
 | Dirac fermion | circle | √2 | a free fermion, bosonised |
 | Kosterlitz–Thouless point | circle | 2 | where the orbifold line meets it |
 | Large radius | circle | 6 | the momentum ladder of a quantum rotor, the rest far above |
+| Rational radii | circle | 1.618, lock 24 | the mod wheel sweeps up to R = 8, dwelling on each rational theory up to R² = 12 on the way |
 | Ising² | orbifold | √2 | two Ising models side by side |
 | ℤ₄ parafermions | orbifold | √3 | |
 | Four-state Potts model | orbifold | 2 | |
 | Tetrahedral, Octahedral, Icosahedral | SU(2)₁/Γ | — | the three isolated theories |
+
+**The Rational lock.** On both lines the theory is rational exactly when R² is a fraction. At
+R² = p/q in lowest terms, h = (m/R + nR)²/4 = (mq + np)²/4pq + a, so every h and h̄ is a whole
+number over 4pq, and the states with m = ±p, n = ±q have h̄ = 0 and h = pq: currents that extend
+the chiral algebra, U(1) to the algebra with 2pq primaries (h = k²/4pq, k = 0 … 2pq − 1). At an
+irrational R² there are no chiral states but the vacuum's own descendants. The tests count them in
+the spectrum: p(h) chiral states below h = pq, two more at pq on the circle and their even sum on
+the orbifold, none at a radius 0.07 % away. The lock makes the Radius knob dwell on these points.
+With it at N, every R² = p/q with 2pq ≤ N holds a plateau of the knob's travel, measured in
+ln R², LOCK_WIDTH/pq = 0.25/pq wide on either side, so the fewer primaries, the easier a point is to
+land on. Where two plateaus would crowd, they share 80 % of the gap between their points in
+proportion to their widths. Between plateaus the radius ramps straight from one point to the next,
+so the knob, the mod wheel and the XY pad move it continuously and never make it jump. The map is
+the same for R and 1/R (T-duality), and with the lock off it is the knob itself. The Moduli space
+view ticks the rationals held, longer the fewer primaries, and names the one the ring sits on.
+
+| Lock | Rationals held (R² ≥ 1; their inverses too) |
+|---|---|
+| 2 | 1 (SU(2)₁) |
+| 4 | 1, 2 (Dirac) |
+| 8 | 1, 2, 3, 4 (Kosterlitz–Thouless) |
+| 12 | 1, 3/2 (N = 2), 2, 3, 4, 5, 6 (N = 2) |
+| 24 | adds 4/3, 5/2, 7 … 12 |
+| 128 | every p/q with pq ≤ 64 |
 
 ### 7. Spin: two pickups and a turning ring
 

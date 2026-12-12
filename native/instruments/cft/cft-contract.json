@@ -3,6 +3,7 @@
   "params": [
     {"id":"theory","kind":"choice","def":"circle","options":["circle","orbifold","tetrahedral","octahedral","icosahedral"]},
     {"id":"radius","kind":"continuous","min":0.125,"max":8,"def":1.618034,"step":0,"log":true},
+    {"id":"lock","kind":"continuous","min":0,"max":128,"def":0,"step":2,"log":false},
     {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench"]},
     {"id":"ringTemp","kind":"continuous","min":0,"max":4,"def":0,"step":0.01,"log":false},
     {"id":"pulse","kind":"continuous","min":0.01,"max":0.2,"def":0.06,"step":0,"log":true},
@@ -49,6 +50,7 @@
     {"name":"Octahedral: SU(2)₁ / O","values":{"theory":"octahedral"}},
     {"name":"Icosahedral: SU(2)₁ / I","values":{"theory":"icosahedral"}},
     {"name":"White hot: the note melts","values":{"radius":1,"energy":16,"cooling":3}},
+    {"name":"Rational radii: the wheel walks the rational theories","values":{"lock":24,"cooling":6}},
     {"name":"Energy density on the vacuum: a missing fundamental","values":{"probe":"energy","cooling":2.5}},
     {"name":"Energy density on a warm ring","values":{"probe":"energy","ringTemp":1.5,"cooling":2.5}},
     {"name":"The modulus on a warm circle: spins apart","values":{"probe":"modulus","ringTemp":1.5,"pickups":90,"cooling":2.5}},

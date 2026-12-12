@@ -774,4 +774,48 @@ int movingFamilies(Theory t, double R, double D, Family *out, int max) {
   return k;
 }
 
+// ---- The rational lock ----
+
+void RationalLock::set(int N) {
+  N = std::clamp(N, 0, LOCK_MAX);
+  if (N == n) return;
+  n = N; m = 0;
+  const double uMax = 2 * fd::log(R_MAX), uMin = 2 * fd::log(R_MIN);
+  // every p/q in lowest terms with 2pq ≤ N and R² in reach, in increasing order
+  for (int a = 1; 2 * a <= N; a++)
+    for (int b = 1; 2 * a * b <= N; b++) {
+      int g = a, h = b;
+      while (h) { const int t = g % h; g = h; h = t; }
+      if (g != 1) continue;
+      const double u = fd::log((double)a / b);
+      if (u < uMin - 1e-12 || u > uMax + 1e-12 || m == LOCK_POINTS) continue;
+      P[m] = a; Q[m] = b; x[m] = u; m++;
+    }
+  // insertion sort by x (a few hundred at most, once per N)
+  for (int i = 1; i < m; i++)
+    for (int j = i; j > 0 && x[j] < x[j - 1]; j--) { std::swap(x[j], x[j - 1]); std::swap(P[j], P[j - 1]); std::swap(Q[j], Q[j - 1]); }
+  for (int i = 0; i < m; i++) { const double w = LOCK_WIDTH / (P[i] * Q[i]); lo[i] = x[i] - w; hi[i] = x[i] + w; }
+  // neighbours that would crowd share LOCK_FILL of their gap by their widths; the ends stop at the travel's
+  for (int i = 0; i + 1 < m; i++) {
+    const double wa = hi[i] - x[i], wb = x[i + 1] - lo[i + 1], room = LOCK_FILL * (x[i + 1] - x[i]);
+    if (wa + wb > room) { hi[i] = x[i] + room * wa / (wa + wb); lo[i + 1] = x[i + 1] - room * wb / (wa + wb); }
+  }
+  if (m) { lo[0] = std::max(lo[0], uMin); hi[m - 1] = std::min(hi[m - 1], uMax); }
+}
+
+double RationalLock::lnR(double lnK) const {
+  const double uMax = 2 * fd::log(R_MAX), uMin = 2 * fd::log(R_MIN);
+  const double u = std::clamp(2 * lnK, uMin, uMax);
+  if (m == 0) return u / 2;
+  // the first plateau whose upper edge is at or above u
+  int lo_ = 0, hi_ = m;
+  while (lo_ < hi_) { const int mid = (lo_ + hi_) / 2; if (hi[mid] < u) lo_ = mid + 1; else hi_ = mid; }
+  const int j = lo_;
+  if (j < m && u >= lo[j]) return x[j] / 2;                   // on its plateau
+  // on the ramp below plateau j (from the one before it, or from the travel's end)
+  const double a0 = j > 0 ? hi[j - 1] : uMin, x0 = j > 0 ? x[j - 1] : uMin;
+  const double a1 = j < m ? lo[j] : uMax, x1 = j < m ? x[j] : uMax;
+  return (a1 > a0 ? x0 + (u - a0) * (x1 - x0) / (a1 - a0) : x1) / 2;
+}
+
 } // namespace forte::cft

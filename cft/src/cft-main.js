@@ -18,6 +18,13 @@ const now = () => performance.now() / 1000;
 const LINES = 96;
 const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
 const onLine = (t) => t === 'circle' || t === 'orbifold';
+// the radius the controls give the next ring: the Radius knob, drawn onto the rational radii by the
+// Rational lock (as the engine does); and the rationals the lock holds, R² = p/q
+const radiusOf = (P) => (P.lock > 0 ? model.lockedRadius(P.radius, P.lock) : P.radius);
+let held = { N: 0, list: [] };
+const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 ? model.rationals(N) : [] }).list);
+// R² = p/q that R sits on, if the lock holds one there
+const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
 let focus = 60;                     // the last key struck
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
@@ -43,7 +50,7 @@ const probeOf = (P) => (P.probe === 'quench' && !onLine(P.theory) ? 'heat' : P.p
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
-  return { key: focus, theory: P.theory, probe: probeOf(P), R: P.radius, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, live: false };
+  return { key: focus, theory: P.theory, probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -98,6 +105,16 @@ animate(() => {
   ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.moveTo(X(1), yC); ctx.lineTo(x1, yC); ctx.moveTo(xKT, yC); ctx.lineTo(xKT, yTop); ctx.stroke();
   ctx.lineWidth = 1;
+  // the rationals the Rational lock holds (R ≥ 1 stands for 1/R too): a tick across each line, longer the fewer primaries
+  if (P.lock > 0) {
+    ctx.strokeStyle = css('--muted');
+    for (const { p, q } of rationalsOf(P.lock)) {
+      if (p < q || p > RMAX * RMAX * q) continue;
+      const len = 3 + 6 / Math.sqrt(p * q), R = Math.sqrt(p / q);
+      const [cx_, cy_] = at('circle', R), [ox, oy] = at('orbifold', R);
+      ctx.beginPath(); ctx.moveTo(cx_, cy_ - len); ctx.lineTo(cx_, cy_ + len); ctx.moveTo(ox - len, oy); ctx.lineTo(ox + len, oy); ctx.stroke();
+    }
+  }
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   // the special points, then their names: each name goes in the first of its places where it
   // covers no dot and no other name, most famous first, and is left out where none has room
@@ -141,7 +158,7 @@ animate(() => {
   }
   ctx.textAlign = 'left';
   // the controls' theory: a ring
-  const [cx, cy] = at(P.theory, P.radius);
+  const Rc = radiusOf(P), [cx, cy] = at(P.theory, Rc);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   // each ringing key: a glow, as big and bright as it is hot
@@ -153,7 +170,9 @@ animate(() => {
     ctx.beginPath(); ctx.arc(x, y, 6 + 18 * glow, 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  $('#moduli-read').textContent = onLine(P.theory) ? `${P.theory} · R = ${P.radius.toFixed(3)}` : `${P.theory}: no radius`;
+  const fr = P.lock > 0 && onLine(P.theory) ? rationalAt(Rc, P.lock) : null;
+  $('#moduli-read').textContent = !onLine(P.theory) ? `${P.theory}: no radius`
+    : `${P.theory} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
 }, $('#moduli'));
 
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------
@@ -237,7 +256,7 @@ animate(() => {
     ctx.globalAlpha = 1;
     // the controls' radius, and the last ring's
     ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
-    const xr = X(Math.min(RMAX, Math.max(1 / RMAX, P.radius))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
+    const xr = X(Math.min(RMAX, Math.max(1 / RMAX, radiusOf(P)))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
     const r = playing().ring;
     if (r.live && r.theory === t) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; const x = X(r.R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.lineWidth = 1; }
     $('#flow-read').textContent = `${t} line · lines: momentum, winding, oscillators`;

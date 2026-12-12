@@ -208,4 +208,31 @@ int fixedLines(Theory t, double D, Family *out, int max, std::vector<Spin> *spin
 // for fewer lines when there are too many). Allocates nothing.
 int movingFamilies(Theory t, double R, double D, Family *out, int max);
 
+// ---- The rational lock: a Radius that dwells on the rational theories ----
+// On both lines the theory is rational exactly when R² is: at R² = p/q (lowest terms) states of
+// h̄ = 0 and h = pq extend the chiral algebra, with 2pq primaries on the circle. The lock maps the
+// Radius control K to the radius the ring takes, in u = ln R²: each rational with 2pq ≤ N holds a
+// plateau of the control's travel, LOCK_WIDTH/(pq) wide on either side, so it is easy to land on and
+// the simpler ones hold longer; between plateaus the radius ramps straight from one to the next,
+// so a sweep never jumps. Plateaus that would crowd share LOCK_FILL of the gap between their points
+// in proportion to their widths. The map is monotone, continuous, the identity with N = 0 or no
+// rational in reach, and T-dual (K → 1/K gives R → 1/R). Builds its table once per N (no
+// allocation after construction).
+constexpr double LOCK_WIDTH = 0.25, LOCK_FILL = 0.8;
+constexpr int LOCK_MAX = 128, LOCK_POINTS = 512;
+class RationalLock {
+public:
+  void set(int N);                 // the most primaries a rational may have to hold (0: off)
+  int primaries() const { return n; }
+  double lnR(double lnK) const;    // ln of the radius the control K gives
+  // the rationals in reach, for the views: R² = p[i]/q[i], i < count()
+  int count() const { return m; }
+  int p(int i) const { return P[i]; }
+  int q(int i) const { return Q[i]; }
+private:
+  int n = -1, m = 0;
+  int P[LOCK_POINTS], Q[LOCK_POINTS];
+  double x[LOCK_POINTS], lo[LOCK_POINTS], hi[LOCK_POINTS]; // ln(p/q); its plateau's edges in u
+};
+
 } // namespace forte::cft

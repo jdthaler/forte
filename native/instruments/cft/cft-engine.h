@@ -182,6 +182,7 @@ class CftEngine : public Engine {
   uint64_t strikes = 0;
   NoteExpression expr{24};
   Presses presses;
+  RationalLock lock;  // Rational lock: the Radius control onto the rational radii
   Scratch scratch;
   ProbeWork work;
   std::array<ProbeSpectrum, PROBE_CACHE> spectra;
