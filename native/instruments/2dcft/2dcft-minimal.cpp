@@ -1,6 +1,6 @@
-// cft-minimal.cpp — the unitary minimal models (cft-minimal.h).
+// 2dcft-minimal.cpp — the unitary minimal models (2dcft-minimal.h).
 
-#include "cft-minimal.h"
+#include "2dcft-minimal.h"
 
 #include <algorithm>
 #include <array>

@@ -1,11 +1,11 @@
-// cft-main.js — the page: wires the shell to the engine and draws the views.
+// 2dcft-main.js — the page: wires the shell to the engine and draws the views.
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
-import { INSTRUMENT } from './cft-instrument.js';
-import { MINIMALS } from './cft-params.js';
+import { INSTRUMENT } from './2dcft-instrument.js';
+import { MINIMALS, ISINGS, BEYONDS, theoryId } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
-import { wasmModel } from './cft-wasm.js';
+import { wasmModel } from './2dcft-wasm.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly, and
 // the rings the engine says are ringing (its frames, thirty times a second).
@@ -18,12 +18,17 @@ new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and
 const now = () => performance.now() / 1000;
 const LINES = 96;
 const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
-// the minimal models by id (A3 …), their m, series and name (cft-params.js MINIMALS)
+// the minimal models by id (A3 …), their m, series and name (2dcft-params.js MINIMALS)
 const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
-// the theory the controls name: the Theory control's, or its minimal model's
-const theoryOf = (P) => (P.theory === 'minimal' ? P.minimal : P.theory);
+// the theories past c = 1: Ising × each minimal model (IA3 …) and the others (Z5 …), by id, with their names
+const PAST = new Map([...ISINGS, ...BEYONDS]);
+// the theory the controls name: the Theory control's, its minimal model's, Ising times that, or the one past c = 1
+const theoryOf = theoryId;
 // a theory's name in the views' readouts
-const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? t;
+const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? PAST.get(t) ?? t;
+// a theory's central charge (kept: the views ask every frame)
+const charges = new Map();
+const cOf = (t) => charges.get(t) ?? charges.set(t, model.centralCharge(t)).get(t);
 const onLine = (t) => t === 'circle' || t === 'orbifold';
 // the radius the controls give the next ring: the Radius knob, drawn onto the rational radii by the
 // Rational lock (as the engine does); and the rationals the lock holds, R² = p/q
@@ -103,9 +108,13 @@ animate(() => {
   const X = (R) => x0 + ((x1 - x0) * Math.log(R)) / Math.log(RMAX);
   const xKT = X(2), Y = (R) => yC - ((yC - yTop) * Math.log(R)) / Math.log(RMAX);
   const xc = pad + 4, yAt = (c) => yC - ((yC - yTop - 22) * (1 - c)) / 0.5; // the minimal models' axis: c from ½ to 1
+  // the theories past c = 1 up the right edge, from c = 1 just above the circle line to 3/2 at the top, in four
+  // columns: Ising × a minimal model, the ℤ_k parafermions, the N = 1 models, and the rest
+  const xr = x1 - 24, yP = (c) => yC - 14 - ((yC - 14 - yTop - 16) * (c - 1)) / 0.5;
   const at = (theory, R) => {
     const mm = MINIMAL.get(theory);
     if (mm) return [xc + { A: 0, D: 5, E: 10 }[mm.series], yAt(1 - 6 / (mm.m * (mm.m + 1)))];
+    if (PAST.has(theory)) return [xr + 8 * (theory[0] === 'I' ? 0 : theory[0] === 'Z' ? 1 : theory[0] === 'N' ? 2 : 3), yP(cOf(theory))];
     const r = R < 1 ? 1 / R : R; // T-duality: R and 1/R are one theory
     if (theory === 'circle') return [X(Math.min(r, RMAX)), yC];
     if (theory === 'orbifold') return [xKT, Y(Math.min(r, RMAX))];
@@ -163,6 +172,14 @@ animate(() => {
   }
   taken.push({ l: xc - 3, r: xc + 16, t: yAt(0.5) - 3, b: yC + 3 });
   place('c < 1', [[xc - 4, yAt(0.5) - 6, 'left']]);
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xr - 5, yP(1)); ctx.lineTo(xr - 5, yP(1.5)); ctx.stroke(); ctx.lineWidth = 1;
+  for (const id of PAST.keys()) {
+    const [x, y] = at(id, 1);
+    ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 2 * Math.PI); ctx.fill();
+  }
+  taken.push({ l: xr - 8, r: xr + 28, t: yP(1.5) - 3, b: yP(1) + 3 });
+  place('1 < c < 3/2', [[x1, yP(1.5) - 6, 'right']]);
   place('Ising', [[xc + 19, yAt(0.5) + 4, 'left'], [xc + 19, yAt(0.5) + 16, 'left']]);
   for (const t of Object.keys(ISOLATED)) {
     const [x, y] = at(t, 1);
@@ -251,11 +268,12 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, t = theoryOf(P);
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
-  const X = (R) => padL + ((w - padL - padR) * (Math.log(R) + Math.log(RMAX))) / (2 * Math.log(RMAX));
+  // R from 1 out (R and 1/R are one theory: T-duality), as the Radius knob goes
+  const X = (R) => padL + ((w - padL - padR) * Math.log(R)) / Math.log(RMAX);
   const Y = (v) => y0 - ((y0 - padT) * Math.log(v)) / Math.log(FLOW_TOP);
   ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
   ctx.textAlign = 'center';
-  for (const [R, label] of [[1 / 8, '⅛'], [1 / 4, '¼'], [1 / 2, '½'], [1, '1'], [2, '2'], [4, '4'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
+  for (const [R, label] of [[1, '1'], [1.5, '1.5'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
   ctx.textAlign = 'right';
   for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
@@ -268,7 +286,7 @@ animate(() => {
     const curve = (delta, color, alpha) => {
       ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.beginPath();
       for (let i = 0; i <= N; i++) {
-        const R = RMAX ** ((2 * i) / N - 1), v = delta(R) / model.gapOf(t, R);
+        const R = RMAX ** (i / N), v = delta(R) / model.gapOf(t, R);
         if (i) ctx.lineTo(X(R), Y(Math.max(1, v))); else ctx.moveTo(X(R), Y(Math.max(1, v)));
       }
       ctx.stroke();
@@ -278,7 +296,7 @@ animate(() => {
     ctx.globalAlpha = 1;
     // the controls' radius, and the last ring's
     ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
-    const xr = X(Math.min(RMAX, Math.max(1 / RMAX, radiusOf(P)))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
+    const xr = X(Math.min(RMAX, Math.max(1, radiusOf(P)))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
     const r = playing().ring;
     if (r.live && r.theory === t) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; const x = X(r.R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.lineWidth = 1; }
     $('#flow-read').textContent = `${t} line · lines: momentum, winding, oscillators`;
@@ -302,7 +320,7 @@ const STATES_TOP = 24;
 let statesOf = null, quenchOf = null;
 const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // An operator's family over the vacuum (a cold ring): the states it reaches, (h, h̄) → weight. A scalar
-// of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (cft-model.h); T + T̄ the
+// of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (2dcft-model.h); T + T̄ the
 // Virasoro modes, (k, 0) and (0, k) with (k³ − k)/12.
 function family(probe, g, top) {
   const out = new Map();

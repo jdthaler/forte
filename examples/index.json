@@ -375,7 +375,7 @@
    "title": "A screen for each octave"
   }
  ],
- "cft": [
+ "2dcft": [
   {
    "file": "01-the-golden-radius-a-bell.m4a",
    "title": "The golden radius a bell"
@@ -415,6 +415,10 @@
   {
    "file": "10-a-quench.m4a",
    "title": "A quench"
+  },
+  {
+   "file": "11-past-c-1-chord-by-chord.m4a",
+   "title": "Past c 1 chord by chord"
   }
  ],
  "chladni": [

@@ -16,9 +16,11 @@ in 1988 and Eberhardt and Levine proved complete in 2026: the free boson on a ci
 whole line of theories; the same boson on the circle folded in half (the orbifold), another line;
 and three isolated theories, SU(2) at level 1 divided by the rotations of the tetrahedron, the
 octahedron and the icosahedron. Below c = 1 come the **minimal models**, every unitary theory
-there is, from the Ising model (c = ½) up: sixty of them, each a chord. The radius is a knob and the mod wheel: the
+there is, from the Ising model (c = ½) up: sixty of them, each a chord. Above it, up to c = 3/2,
+come the ninety-six theories known there: the ℤ_k parafermions, the N = 1 superconformal minimal
+models, two W₃ minimal models, two cosets of SU(2)s, and pairs of minimal models. The radius is a knob and the mod wheel: the
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
-R², a bell elsewhere, and the same at R and 1/R (T-duality). Two pickups round the ring hear each
+R², a bell elsewhere; R and 1/R are one theory (T-duality), so the knob goes from R = 1 out. Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
 spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
@@ -26,7 +28,7 @@ heard through the states it makes; or the ring can be held in a **boundary state
 quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
-Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cft/>
+Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 (or locally, see the [main README](../README.md)).
 
 | Input | |
@@ -120,6 +122,51 @@ Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature 
 c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. The
 Moduli space view draws the sixty up its left edge by c, from Ising at the top down to c = 1.
 
+**Past c = 1: the theories known up to c = 3/2.** Above c = 1 there is no classification, and
+none of a gap: the numerical bootstrap finds no theory just above 1 (Kousvos, Piazza and Vichi),
+and the lowest known is the ℤ₅ parafermions at c = 8/7. The instrument has the ninety-six known
+theories with c < 3/2 that are built from finitely many representations of a chiral algebra, each
+paired with itself (the diagonal modular invariant):
+
+* the **ℤ_k parafermions**, SU(2)_k/U(1) (Fateev and Zamolodchikov), c = 2(k − 1)/(k + 2), for
+  k = 5 to 9: 8/7, 5/4, 4/3, 7/5, 16/11. Their fields (l, m) have
+  h = l(l + 2)/4(k + 2) − m²/4k (plus a whole number), and the lightest, the spin field σ₁, has
+  Δ = (k − 1)/k(k + 2). Each field's character is a string function of SU(2)_k (Kac and Peterson),
+  read off SU(2)'s characters, graded by J³, from the Weyl–Kac formula;
+* the **N = 1 superconformal minimal models**, c = (3/2)(1 − 8/m(m + 2)), for m = 5 to 30
+  (81/70 … 119/80), built as the coset SU(2)_{m−2} × SU(2)₂ / SU(2)_m (Goddard, Kent and Olive),
+  whose branching functions are the characters; the lightest Δ = 3/m(m + 2). The Ramond ground
+  state that is its own partner under the coset's identification is split in two by its fermion
+  parity, which makes the counts whole;
+* the two **W₃ minimal models** below 3/2, W₃(5, 6) at c = 6/5 and W₃(6, 7) at c = 10/7
+  (Zamolodchikov's W₃ algebra; Fateev and Lukyanov's characters, a sum over the Weyl group of
+  SU(3)), lightest Δ = 8/3p(p + 1);
+* the two **cosets** SU(2)_k × SU(2)_l / SU(2)_{k+l} with k, l ≥ 3 below 3/2: (3, 3) at c = 27/20
+  and (4, 3) at c = 22/15 (l = 1 gives the minimal models and l = 2 the N = 1 models);
+* the **products of two minimal models**: the Ising model times each of the sixty (c = ½ + its c),
+  and the tricritical Ising model squared, c = 7/5. Every other pair is at 3/2 or above.
+
+Each family's modular S-matrix is built from SU(2)'s or SU(3)'s (Gepner and Qiu for the
+parafermions; for a coset, the product of its factors'), so a hot ring is summed through it as the
+minimal models' is. The tests check each family's c and lightest Δ against their closed forms, whole
+degeneracies and one vacuum, Z(τ) the same at τ and −1/τ, the S-transformed characters against the
+ones summed level by level (to 10⁻¹³ of the largest), Cardy's ⟨Δ⟩ when hot, and the families
+against the theories they meet: ℤ₂ and ℤ₃ parafermions are the Ising and three-state Potts models,
+ℤ₄ is the orbifold at √3, W₃(4, 5) is the Potts model again, the coset with l = 1 is the minimal
+model m = k + 2, and with k = l = 2 it is the orbifold at √6. A Quench lets go of the identity's
+Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them but the Ising model times a D or E series. None has
+a radius. The Moduli space view draws them up its right edge by c, from c = 1 at the bottom to 3/2
+at the top, in four columns: Ising × a minimal model, the parafermions, the N = 1 models, and the
+rest.
+
+**Choosing a theory.** The Theory knob picks a family, and the controls under it one theory in
+it: c < 1, the minimal models, a Series knob (A, D or E) and an m knob from 3 to 30; Circle and
+Orbifold, the Radius; T O I, the three isolated c = 1 theories, from a list; ℤ_k, a k knob from
+5 to 9; N = 1, the m knob, from 5; Ising ×, the Series and m knobs for the minimal model beside
+the Ising model; and Other, a list of the five left: W₃(5, 6), W₃(6, 7), the two cosets and
+tricritical Ising². Where a series has no model at the m set (D below 5, E but at 11, 12, 17,
+18, 29 and 30), the nearest m it has plays, and the m readout names it.
+
 ### 2. A ring of it
 
 On a ring of circumference L, a state of dimension Δ has energy 2πħvΔ/L above the vacuum's (Cardy,
@@ -194,9 +241,10 @@ cools a ring that is hotter; that one cools as it would, down to the heater's le
 ### 6. The radius
 
 The radius moves every line on the two lines of theories, the ring staying sized to its lightest
-state. Spectral flow draws every line against R from ⅛ to 8, as Δ/Δ_gap: the momentum ladder flat,
-the oscillations and windings rising away from the self-dual point on either side, the same at R
-and 1/R. On the orbifold the twisted states are the lightest up to R = 2, and every momentum,
+state. The Radius knob, labelled Radius = 1/Radius, goes from 1 to 8: R and 1/R are one theory
+(T-duality), so a radius below 1 is its inverse's. Spectral flow draws every line against R from 1
+to 8, as Δ/Δ_gap: the momentum ladder flat, the oscillations and windings rising away from the
+self-dual point. On the orbifold the twisted states are the lightest up to R = 2, and every momentum,
 winding and oscillation line moves against them. The Moduli space view draws the catalog: the
 circle line, the orbifold line rising from it at the Kosterlitz–Thouless point, the three isolated
 theories, the special points named, and each ringing key as a glow.
@@ -209,7 +257,7 @@ theories, the special points named, and each ringing key as a glow.
 | Dirac fermion | circle | √2 | a free fermion, bosonised |
 | Kosterlitz–Thouless point | circle | 2 | where the orbifold line meets it |
 | Large radius | circle | 6 | the momentum ladder of a quantum rotor, the rest far above |
-| Rational radii | circle | 1.618, lock 24 | the mod wheel sweeps up to R = 8, dwelling on each rational theory up to R² = 12 on the way |
+| Rational radii | circle | 1.618, lock 24 | the mod wheel steps up through the rational theories, from R² = 3 at rest to 12 |
 | Ising² | orbifold | √2 | two Ising models side by side |
 | ℤ₄ parafermions | orbifold | √3 | |
 | Four-state Potts model | orbifold | 2 | |
@@ -221,16 +269,19 @@ number over 4pq, and the states with m = ±p, n = ±q have h̄ = 0 and h = pq: c
 the chiral algebra, U(1) to the algebra with 2pq primaries (h = k²/4pq, k = 0 … 2pq − 1). At an
 irrational R² there are no chiral states but the vacuum's own descendants. The tests count them in
 the spectrum: p(h) chiral states below h = pq, two more at pq on the circle and their even sum on
-the orbifold, none at a radius 0.07 % away. The lock makes the Radius knob dwell on these points.
-With it at N, every R² = p/q with 2pq ≤ N holds a plateau of the knob's travel, measured in
-ln R², LOCK_WIDTH/pq = 0.25/pq wide on either side, so the fewer primaries, the easier a point is to
-land on. Where two plateaus would crowd, they share 80 % of the gap between their points in
-proportion to their widths. Between plateaus the radius ramps straight from one point to the next,
-so the knob, the mod wheel and the XY pad move it continuously and never make it jump. The map is
-the same for R and 1/R (T-duality), and with the lock off it is the knob itself. The Moduli space
-view ticks the rationals held, longer the fewer primaries, and names the one the ring sits on.
+the orbifold, none at a radius 0.07 % away. The lock holds the ring on these points. With it at
+N, the ring is always at one R² = p/q with 2pq ≤ N, and the Radius readout shows which. Each holds
+a stretch of the knob's travel around its own radius, out to where it meets the next. The gap
+between two neighbours, measured in ln R², is shared in proportion to 1/pq, so the fewer
+primaries, the more of the travel a point holds: at N = 24, R = 1 holds the knob from 1 to
+1.142, where it meets 4/3. The last holds out to the travel's end, R = 8. So the knob,
+the mod wheel and the XY pad step from one rational theory to the next and never stop between
+(a ringing note glides to the new radius in about 50 ms, as it does for any move of the knob). The
+model's lock is the same for R and 1/R (T-duality), and with the lock off it is the knob itself. The Moduli
+space view ticks the rationals held, longer the fewer primaries, and names the one the ring sits
+on. The plugins show the knob's own radius: a host's text for a value can't read the lock.
 
-| Lock | Rationals held (R² ≥ 1; their inverses too) |
+| Lock | Rationals held (R² ≥ 1, as far as the knob goes) |
 |---|---|
 | 2 | 1 (SU(2)₁) |
 | 4 | 1, 2 (Dirac) |
@@ -423,7 +474,7 @@ rings taking turns) and its lines' frequencies every chunk.
 
 ## What to listen for
 
-The demos in `examples/cft/`:
+The demos in `examples/2dcft/`:
 
 1. **The golden radius, a bell.** A phrase and a chord at the computer keys' default strike.
 2. **Harder strikes heat the ring.** One key, struck at velocities 0.15, 0.3, 0.5, 0.7 and 1: a
@@ -448,20 +499,26 @@ The demos in `examples/cft/`:
 10. **A quench.** A phrase on a heated circle at R = 2, then the same quenched from a brane on it
     (the momentum ladder 1, 4, 9 … × the note, the oscillations 16 × apart), then quenched on the
     orbifold at R = 3, where the twisted states join.
+11. **Past c = 1, chord by chord.** The same chord on the ℤ₅ parafermions, the N = 1 minimal model
+    m = 5, W₃(5, 6), Ising × tricritical Ising, the coset SU(2)₃ × SU(2)₃ / SU(2)₆ and the
+    tricritical Ising model squared: each a chord of its own, its lines whole multiples of one pitch.
 
 ## Files
 
 ```
-cft/index.html, style.css          page
-cft/src/cft-params.js              parameters and presets
-cft/src/cft-instrument.js          the descriptor: everything but the page
-cft/src/cft-main.js                page wiring and views
-cft/src/cft-tour.js                the guided tour
-cft/src/cft-wasm.js, cft/wasm/cft.wasm   the engine and model, built from the C++
-native/instruments/cft/            the physics in C++: the catalog's spectra and the ring (cft-model),
-                                   the engine (cft-engine), for the plugins and the WebAssembly
-test/cft-tests.mjs                 node test/cft-tests.mjs
-tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
+2dcft/index.html, style.css           page
+2dcft/src/2dcft-params.js             parameters and presets
+2dcft/src/2dcft-instrument.js         the descriptor: everything but the page
+2dcft/src/2dcft-main.js               page wiring and views
+2dcft/src/2dcft-tour.js               the guided tour
+2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
+2dcft/wasm/2dcft.wasm
+native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
+                                      (2dcft-model), the minimal models (2dcft-minimal), the
+                                      theories past c = 1 (2dcft-rational), the engine
+                                      (2dcft-engine), for the plugins and the WebAssembly
+test/2dcft-tests.mjs                  node test/2dcft-tests.mjs
+tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2dcft/
 ```
 
 ## Simplifications
@@ -498,11 +555,18 @@ tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
   rings at the largest radii.
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
-* The radius is limited to ⅛–8 and the rim speed to 0.9 v.
+* The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
+  states turning with the ring would be infinitely hot.
 * **The minimal models stop at m = 30** (c = 154/155); there are infinitely many more, ever closer
   under c = 1. Their lines are cut at 800 gaps as the solids' are, and a Quench is built only for the
   A series, from its identity brane; the other Cardy states (one for each representation) and the D
   and E series' are not offered.
+* **Past c = 1, only what is known, and each family's diagonal theory.** No classification exists
+  between 1 and 3/2, so the list is the families known there, not every theory: the ℤ_k parafermions'
+  other modular invariants, the N = 1 models' other invariants and their fermionic forms, and the
+  Ising model times a D or E series' quench are not offered. Each representation's character is
+  tabled to 64 levels above its primary; a hot ring goes through the modular S-matrix, so the cut
+  is not heard. Quench lets go of the identity's Cardy state only.
 
 ## Quality
 
@@ -555,6 +619,33 @@ lines. A probe's rings are trimmed the same way.
   conformal invariant theories", *Commun. Math. Phys.* 113, 1–26 (1987),
   [doi:10.1007/BF01221394](https://doi.org/10.1007/BF01221394): every modular invariant of the
   minimal models, the A, D and E series built here.
+
+### Past c = 1
+
+* S. R. Kousvos, A. Piazza and A. Vichi, "The Virasoro Bootstrap: from the c∼1 desert to coupled
+  Potts", [arXiv:2611.03565](https://arxiv.org/abs/2611.03565) (2026): the numerical bootstrap
+  finds no compact theory just above c = 1.
+* A. B. Zamolodchikov and V. A. Fateev, "Nonlocal (parafermion) currents in two-dimensional
+  conformal quantum field theory and self-dual critical points in Z_N-symmetric statistical
+  systems", *Sov. Phys. JETP* 62, 215 (1985): the ℤ_k parafermions.
+* V. G. Kac and D. H. Peterson, "Infinite-dimensional Lie algebras, theta functions and modular
+  forms", *Adv. Math.* 53, 125–264 (1984),
+  [doi:10.1016/0001-8708(84)90032-X](https://doi.org/10.1016/0001-8708(84)90032-X): the affine
+  characters, their string functions and their modular S-matrices, SU(2)'s and SU(3)'s here.
+* D. Gepner and Z. Qiu, "Modular invariant partition functions for parafermionic field theories",
+  *Nucl. Phys. B* 285, 423–453 (1987),
+  [doi:10.1016/0550-3213(87)90348-8](https://doi.org/10.1016/0550-3213(87)90348-8): the
+  parafermions' fields, field identification and modular S-matrix.
+* P. Goddard, A. Kent and D. Olive, "Unitary representations of the Virasoro and super-Virasoro
+  algebras", *Commun. Math. Phys.* 103, 105–119 (1986),
+  [doi:10.1007/BF01464283](https://doi.org/10.1007/BF01464283): the coset construction, which
+  gives the minimal models and the N = 1 minimal models from SU(2)s.
+* A. B. Zamolodchikov, "Infinite additional symmetries in two-dimensional conformal quantum field
+  theory", *Theor. Math. Phys.* 65, 1205–1213 (1985),
+  [doi:10.1007/BF01036128](https://doi.org/10.1007/BF01036128): the W₃ algebra.
+* V. A. Fateev and S. L. Lukyanov, "Conformally invariant models of two-dimensional quantum field
+  theory with Z_n-symmetry", *Sov. Phys. JETP* 67, 447 (1988): the W₃ minimal models and their
+  characters.
 
 ### The ring and its heat
 

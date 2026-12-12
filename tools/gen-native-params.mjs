@@ -193,7 +193,9 @@ function tidy(x) {
 
 const cstr = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 const num = (x) => (x === Infinity ? 'kNoLimit' : Number.isInteger(x) ? String(x) : String(x));
-const cppNamespace = (slug) => ident(slug.replace(/-/g, '_'));
+// the C++ namespace: the slug, unless the registry names one (`plugin.ns`, for a slug that is
+// not an identifier, such as 2dcft)
+const cppNamespace = (slug, reg) => ident(reg?.plugin?.ns ?? slug.replace(/-/g, '_'));
 // a FormatSegment's initializer; the fields after unicodeMinus only when they are set
 const segment = (g) => `{${num(g.upTo)}, ${cstr(g.prefix)}, ${cstr(g.suffix)}, ${num(g.scale)}, ${num(g.offset)}, ${g.decimals}, ${g.log10}, ${g.exp}, ${g.plus}, ${g.unicodeMinus}${g.pow10neg || g.superscript ? `, ${!!g.pow10neg}, ${!!g.superscript}` : ''}}`;
 
@@ -228,7 +230,7 @@ export async function generate(slug) {
   // the plugin's own parameters come after the instrument's, saved by these ids (plugin.cpp)
   for (const p of params) if (PLUGIN_IDS.includes(p.id)) throw new Error(`${slug}.${p.id}: the plugin saves its own ${p.id} parameter under that id; name it otherwise`);
   const index = new Map(params.map((p, i) => [p.id, i]));
-  const ns = cppNamespace(slug), report = [], out = [];
+  const ns = cppNamespace(slug, reg), report = [], out = [];
   const valueOf = (p, v) => {
     if (p.type === 'select') { const k = p.options.findIndex(([x]) => x === v); if (k < 0) throw new Error(`${slug}.${p.id}: ${v} is not an option`); return k; }
     if (p.type === 'checkbox') return v ? 1 : 0;

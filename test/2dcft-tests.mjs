@@ -1,5 +1,5 @@
 // 2d CFTs checks.
-// Run: node test/cft-tests.mjs
+// Run: node test/2dcft-tests.mjs
 //
 // The physics against what is known independently, written here: the Ising model's, the Dirac
 // fermion's and SU(2)₁'s partition functions in Jacobi theta functions, modular invariance,
@@ -7,11 +7,12 @@
 // of the regular solids, and every count of states summed by hand. Then the engine against the
 // model: the lines it plays read back from its sound by Fourier sums, which know nothing of how it
 // makes them, and its loudness against the energy the strike leaves. Both are the C++
-// (native/instruments/cft), built as WebAssembly: the model's functions through cft-wasm.js.
+// (native/instruments/2dcft), built as WebAssembly: the model's functions through 2dcft-wasm.js.
 
 import assert from 'node:assert/strict';
-import { INSTRUMENT, DEFAULTS, PRESETS } from '../cft/src/cft-instrument.js';
-import { wasmModel } from '../cft/src/cft-wasm.js';
+import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
+import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, ISOLATED, OTHERS } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -20,7 +21,8 @@ import { wheelValue } from '../shared/midi.js';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
-const C1 = M.THEORIES.slice(0, 5); // the c = 1 catalog; the minimal models follow it
+const C1 = M.THEORIES.slice(0, 5); // the c = 1 catalog; the minimal models follow it, then the theories past c = 1
+const MINIMAL_IDS = M.THEORIES.slice(5, 65), ISINGS = M.THEORIES.slice(65, 125), BEYOND = M.THEORIES.slice(125);
 
 const FS = 48000, TAU = 2 * Math.PI, OUT = 0.04, BL = 128, DEG = Math.PI / 180;
 let failures = 0;
@@ -42,7 +44,7 @@ const play = (params, events, sec, { quality } = {}) => {
   try { return p.render(sec, events); } finally { p.engine.destroy?.(); } // (the many engines here would fill the WebAssembly's memory)
 };
 // the controls that name a theory of the catalog: the Theory control's own, or a minimal model's
-const theoryP = (t) => (C1.includes(t) ? { theory: t } : { theory: 'minimal', minimal: t });
+const theoryP = (t) => controlsOf(t); // the controls that name a theory
 const mono = (params, events, sec, o) => play(params, events, sec, o)[0];
 
 // x's phasor at f over [a, b) s, Hann-windowed: the amplitude of a sine there, and its phase
@@ -279,7 +281,7 @@ const rocha = (m, r, s, N) => {
   return d;
 };
 test('c < 1: the minimal models are every unitary one, M(m + 1, m) with c = 1 − 6/m(m + 1): the A series at m = 3 … 30, D at m ≥ 5, E₆ at 11 and 12, E₇ at 17 and 18, E₈ at 29 and 30 (Cappelli, Itzykson and Zuber); each modular invariant (above), with whole degeneracies, one vacuum, whole spins, its lightest state a scalar', () => {
-  const ids = M.THEORIES.slice(5), want = [];
+  const ids = M.THEORIES.slice(5, 65), want = [];
   for (let m = 3; m <= 30; m++) for (const x of ['A', 'D', 'E']) if (x === 'A' || (x === 'D' && m >= 5) || (x === 'E' && [11, 12, 17, 18, 29, 30].includes(m))) want.push(`${x}${m}`);
   assert.deepEqual(ids, want, 'the catalog');
   for (const t of ids) {
@@ -345,6 +347,93 @@ test('c < 1: a quench of an A-series model is Cardy\'s state of the identity, Σ
   }
   for (const t of ['D5', 'E11', 'D16']) assert.ok(!M.quenchable(t), `${t}: no boundary state built`);
 });
+// ---- 1 < c < 3/2: Ising × each minimal model, and the other known theories past c = 1 ----
+console.log('past c = 1');
+const gcdOf = (a, b) => (b ? gcdOf(b, a % b) : a);
+// a family's members' c in closed form, and their lightest Δ (a scalar's, h = h̄): the ℤ_k parafermions' spin field
+// (1, 1), (k − 1)/2k(k + 2); the N = 1 models' NS field (2, 2), 3/2m(m + 2); W₃(p, p + 1)'s (ω₁, ω₁), 4/3p(p + 1)
+const PAST = {
+  Z: (k) => ({ c: (2 * (k - 1)) / (k + 2), h: (k - 1) / (2 * k * (k + 2)) }),
+  N: (m) => ({ c: 1.5 - 12 / (m * (m + 2)), h: 3 / (2 * m * (m + 2)) }),
+  W: (p) => ({ c: 2 * (1 - 12 / (p * (p + 1))), h: 4 / (3 * p * (p + 1)) }),
+};
+const su2c = (k) => (3 * k) / (k + 2), su2h = (k, r) => (r * (r + 2)) / (4 * (k + 2));
+test('past c = 1: Ising × each minimal model (c = ½ + c_m, from Ising² at 1 to under 3/2), the ℤ_k parafermions k = 5 … 9, the N = 1 minimal models m = 5 … 30, W₃(5, 6) and W₃(6, 7), SU(2)₃ × SU(2)₃ / SU(2)₆ and SU(2)₄ × SU(2)₃ / SU(2)₇, and the tricritical Ising model squared: c and the lightest state in closed form, every one between 1 and 3/2', () => {
+  assert.deepEqual(ISINGS, MINIMAL_IDS.map((t) => `I${t}`), 'Ising × each minimal model');
+  const want = [];
+  for (let k = 5; k <= 9; k++) want.push(`Z${k}`);
+  for (let m = 5; m <= 30; m++) want.push(`N${m}`);
+  want.push('W5', 'W6', 'C33', 'C43', 'TT');
+  assert.deepEqual(BEYOND, want, 'the others');
+  for (const t of ISINGS) {
+    const m = +t.slice(2);
+    near(M.centralCharge(t), 0.5 + 1 - 6 / (m * (m + 1)), 1e-15, `${t}: c`);
+    near(M.gapOf(t, 1), Math.min(0.125, M.gapOf(t.slice(1), 1)), 1e-12, `${t}: its lightest, σ's or the minimal model's`);
+  }
+  for (const t of BEYOND) {
+    const kind = t[0], n = +t.slice(1);
+    let c, h;
+    if (PAST[kind]) ({ c, h } = PAST[kind](n));
+    else if (kind === 'C') { const k = +t[1], l = +t[2]; c = su2c(k) + su2c(l) - su2c(k + l); h = { C33: su2h(3, 1) + su2h(3, 1) - su2h(6, 2), C43: su2h(4, 1) - su2h(7, 1) }[t]; }
+    else { c = 1.4; h = 3 / 80; } // two tricritical Ising models: the lightest, σ, h = 3/80
+    near(M.centralCharge(t), c, 1e-14, `${t}: c`);
+    assert.ok(c > 1 && c < 1.5, `${t}: 1 < c = ${c} < 3/2`);
+    near(M.gapOf(t, 1), 2 * h, 1e-12, `${t}: the lightest state, Δ = 2h`);
+  }
+});
+test('past c = 1: each theory modular invariant (above), with whole degeneracies, one vacuum, whole spins, its lightest state a scalar; the families\' members that are known otherwise come out as them: ℤ₂, ℤ₃ and ℤ₄ parafermions the Ising model, the three-state Potts model and the orbifold at √3; W₃(4, 5) the Potts model; the coset SU(2)_k × SU(2)₁ / SU(2)_{k+1} the A-series minimal model m = k + 2; SU(2)₂ × SU(2)₂ / SU(2)₄ (N = 1 at m = 4) the orbifold at √6; Ising × Ising the orbifold at √2 (to 1e-12)', () => {
+  for (const t of [...ISINGS.filter((_, i) => i % 7 === 0), ...BEYOND]) {
+    const st = M.states(t, 1, 2);
+    for (const x of st) {
+      assert.ok(Math.abs(x.count - Math.round(x.count)) < 1e-9 && x.count >= 1, `${t} (${x.h}, ${x.hb}): ${x.count} states`);
+      assert.ok(Math.abs(x.h - x.hb - Math.round(x.h - x.hb)) < 1e-9, `${t} (${x.h}, ${x.hb}): a whole spin`);
+    }
+    assert.deepEqual([st[0].h, st[0].hb, st[0].count], [0, 0, 1], `${t}: one vacuum`);
+    assert.ok(Math.abs(st[1].h - st[1].hb) < 1e-12, `${t}: the lightest state is a scalar`);
+  }
+  const same = (z, w, what) => { for (const [t1, t2] of TAUS) near(z(t1, t2), w(t1, t2), 1e-12, `${what} at τ = ${t1} + ${t2}i`); };
+  const fam = (kind, a, b = 0) => M.family(kind, a, b).partition;
+  same(fam('Z', 2), (t1, t2) => M.partition('A3', 1, t1, t2), 'ℤ₂ parafermions, Ising');
+  same(fam('Z', 3), (t1, t2) => M.partition('D5', 1, t1, t2), 'ℤ₃ parafermions, Potts');
+  same(fam('Z', 4), (t1, t2) => M.partition('orbifold', Math.sqrt(3), t1, t2), 'ℤ₄ parafermions, the orbifold at √3');
+  same(fam('W', 4), (t1, t2) => M.partition('D5', 1, t1, t2), 'W₃(4, 5), Potts');
+  for (let k = 1; k <= 6; k++) same(fam('C', k, 1), (t1, t2) => M.partition(`A${k + 2}`, 1, t1, t2), `SU(2)_${k} × SU(2)₁ / SU(2)_${k + 1}, the minimal model m = ${k + 2}`);
+  same(fam('C', 2, 2), (t1, t2) => M.partition('orbifold', Math.sqrt(6), t1, t2), 'N = 1 at m = 4, the orbifold at √6');
+  same((t1, t2) => M.partition('IA3', 1, t1, t2), (t1, t2) => M.partition('orbifold', Math.SQRT2, t1, t2), 'Ising², the orbifold at √2');
+  // and the catalog's members are their families' (the N = 1 model m the coset (m − 2, 2))
+  for (const [t, kind, a, b] of [['N10', 'C', 8, 2], ['Z7', 'Z', 7, 0], ['C33', 'C', 3, 3], ['W6', 'W', 6, 0]]) same((t1, t2) => M.partition(t, 1, t1, t2), fam(kind, a, b), `${t}, its family's member`);
+});
+test('past c = 1: every representation\'s character from its modular transform, Σ_j S_aj χ_j(4π²/β) (SU(2)\'s S for the parafermions and the cosets, a fixed point\'s halves (χ_f ± 1)/2; SU(3)\'s for W₃), is its sum over its levels (to 1e-13 of the largest)', () => {
+  const fams = [...[5, 6, 7, 8, 9].map((k) => ['Z', k, 0]), ...[5, 6, 10, 17, 30].map((m) => ['C', m - 2, 2]), ['C', 3, 3], ['C', 4, 3], ['W', 5, 0], ['W', 6, 0]];
+  for (const [kind, a, b] of fams) {
+    const F = M.family(kind, a, b);
+    for (const beta of [2, 3.3, 5]) {
+      let top = 0;
+      const direct = [];
+      for (let j = 0; j < F.labels; j++) { direct.push(F.character(j, beta)); top = Math.max(top, direct[j]); }
+      for (let j = 0; j < F.labels; j++) assert.ok(Math.abs(F.character(j, beta, true) - direct[j]) < 1e-13 * top, `${kind} ${a} ${b}, label ${j}, β = ${beta}: ${F.character(j, beta, true)} vs ${direct[j]}`);
+    }
+  }
+});
+test('past c = 1: a hot ring\'s ⟨Δ⟩ is Cardy\'s, c times the c = 1 ring\'s, turning or not, from the modular transforms (to 1e-8); a quench is Cardy\'s state of the identity: its lines, Σ S₀ⱼ d_j(N) e^(−2β(h_j + N)), sum to its Z on both sides of β = 1, where the model takes it from the open channel below (to 1e-9), and a hot one has the torus\'s energy at 2β, c(π²/12β² + 1/12) (Calabrese and Cardy; to 1e-6)', () => {
+  for (const t of [...ISINGS.filter((_, i) => i % 9 === 0), ...BEYOND]) {
+    const c = M.centralCharge(t);
+    for (const omega of [0, 0.5, -0.9]) {
+      const beta = 0.004, cardy = c * ((Math.PI ** 2 / (6 * beta * beta)) * (1 / (1 - omega) ** 2 + 1 / (1 + omega) ** 2) + 1 / 12);
+      near(M.ensemble(t, 1, beta, omega).mean, cardy, 1e-8, `${t} Ω = ${omega}`);
+    }
+    if (!M.quenchable(t)) continue;
+    const lines = M.quenchLines(t, 1, 64, 400000);
+    // Z less its lines is the vacuum's own weight, S₀₀: the same at β = 0.8 (open channel) and 1.6 (closed)
+    const rest = (beta) => M.quenchEnsemble(t, 1, beta).Z - lines.reduce((a, l) => a + l.w * Math.exp(-beta * l.d), 0);
+    const s00 = rest(1.6);
+    assert.ok(s00 > 0 && s00 < 1, `${t}: S₀₀ = ${s00}`);
+    near(rest(0.8) + 1, s00 + 1, 1e-9, `${t}: the open channel is the closed one`);
+    const beta = 0.05;
+    near(M.quenchEnsemble(t, 1, beta).mean, c * (Math.PI ** 2 / (12 * beta * beta) + 1 / 12), 1e-6, `${t}: a hot quench`);
+  }
+  for (const t of ['ID5', 'IE11']) assert.ok(!M.quenchable(t), `${t}: no boundary state built`);
+});
 console.log('engine');
 test('a soft strike sounds the key\'s note, its lightest state\'s line, in every theory (within 0.3 ¢)', () => {
   for (const t of M.THEORIES) for (const k of [45, 69]) {
@@ -353,14 +442,14 @@ test('a soft strike sounds the key\'s note, its lightest state\'s line, in every
   }
 });
 test('c < 1 in the engine: a minimal model rings at its own lines (Ising: 8 and 9 × the note, ε and σ\'s descendant); the modulus, which it lacks, strikes it with heat, as a quench does the D and E series; an A-series quench plays Cardy\'s state\'s lines', () => {
-  const f = keyFreq(45), ising = mono(P({ theory: 'minimal', minimal: 'A3', energy: 8, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
+  const f = keyFreq(45), ising = mono(P({ ...controlsOf('A3'), energy: 8, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
   for (const r of [1, 8, 9]) assert.ok(Math.abs(cents(peak(ising, r * f, 0.1, 0.8), r * f)) < 0.5, `Ising: ${r} × the note`);
   for (const [minimal, probe] of [['A4', 'modulus'], ['D5', 'quench'], ['E11', 'quench']]) {
-    const a = mono(P({ theory: 'minimal', minimal, probe }), [[0, 'on', 57, 0.8]], 0.4), b = mono(P({ theory: 'minimal', minimal }), [[0, 'on', 57, 0.8]], 0.4);
+    const a = mono(P({ ...controlsOf(minimal), probe }), [[0, 'on', 57, 0.8]], 0.4), b = mono(P({ ...controlsOf(minimal) }), [[0, 'on', 57, 0.8]], 0.4);
     assert.ok(a.every((v, i) => v === b[i]), `${minimal} ${probe}: heat`);
   }
   // the tricritical Ising model let go from its identity brane: lines at 2(h_j + N)/Δ_gap, the lowest σ (3/80) on the note, then ε (1/10) at 8/3
-  const g = M.gapOf('A4', 1), q = mono(P({ theory: 'minimal', minimal: 'A4', probe: 'quench', energy: 4, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
+  const g = M.gapOf('A4', 1), q = mono(P({ ...controlsOf('A4'), probe: 'quench', energy: 4, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
   for (const d of [2 * (3 / 80), 2 * (1 / 10)]) { const fr = (f * d) / g; assert.ok(Math.abs(cents(peak(q, fr, 0.1, 0.8), fr)) < 0.5, `quench line at Δ = ${d}`); }
 });
 test('the keyboard\'s tuning: at A = 415 Hz, and in ¼-comma meantone (E4 −3.42 ¢, C4 +10.26 ¢), the ring is sized to the note and sounds there (within 0.3 ¢)', () => {
@@ -372,10 +461,10 @@ test('the keyboard\'s tuning: at A = 415 Hz, and in ¼-comma meantone (E4 −3.4
   }
 });
 test('the engine plays the model\'s lines: each at its Δ/Δ_gap × the note and as loud (within 0.5 dB), turning or not', () => {
-  for (const [o, eps] of [[{}, 3], [{ radius: 1, energy: 8 }, 8], [{ theory: 'orbifold', radius: 1.3 }, 4], [{ theory: 'icosahedral' }, 6], [{ rotation: 0.5 }, 4]]) {
+  for (const [o, eps] of [[{}, 3], [{ radius: 1, energy: 8 }, 8], [{ theory: 'orbifold', radius: 1.3 }, 4], [{ ...controlsOf('icosahedral') }, 6], [{ rotation: 0.5 }, 4]]) {
     const params = P({ cooling: 20, pickups: 0, energy: eps, ...o }), f = keyFreq(45);
     const x = mono(params, [[0, 'on', 45, 1]], 0.7);
-    const ring = M.ring({ theory: params.theory, R: params.radius, omega: params.rotation, f, eps: eps * Math.exp(-0.4 / 20) });
+    const ring = M.ring({ theory: theoryId(params), R: params.radius, omega: params.rotation, f, eps: eps * Math.exp(-0.4 / 20) });
     // the loudest lines that stand 20 Hz clear of every other
     const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 6);
     assert.ok(clear.length >= 4, `${JSON.stringify(o)}: ${clear.length} lines`);
@@ -473,7 +562,7 @@ test('the pickups: at 0° both hear the same; apart by θ, a spinless line reach
     }
   }
 });
-// ---- Probes: a local operator struck into the ring (cft-model.h, Probe) -----------------------------
+// ---- Probes: a local operator struck into the ring (2dcft-model.h, Probe) -----------------------------
 console.log('probes');
 const cexp = (a) => { const m = Math.exp(a.re); return cx(m * Math.cos(a.im), m * Math.sin(a.im)); };
 const clog = (a) => cx(Math.log(cabs(a)), Math.atan2(a.im, a.re));
@@ -615,14 +704,14 @@ test('hot spectra go over to the cold families as the ring cools (β = 200), and
 });
 
 // the engine with a probe: a ringing key's lines against the model's
-const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: o.theory ?? 'circle', R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickups ?? 0) * DEG });
+const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: theoryId(P(o)), R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickups ?? 0) * DEG });
 test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, the strike\'s energy shared among them', () => {
-  for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, theory: 'octahedral' }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 }]) {
+  for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, ...controlsOf('octahedral') }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 }]) {
     const params = P({ cooling: 20, pickups: 0, energy: 6, ...o }), f = keyFreq(45);
     const x = mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
     // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
     // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
-    const S = M.probeSpectrum({ probe: o.probe, theory: params.theory, R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * M.probeNote(o.probe, params.theory, params.radius) * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512 }), note = M.probeNote(o.probe, params.theory, params.radius);
+    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * M.probeNote(o.probe, theoryId(params), params.radius) * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512 }), note = M.probeNote(o.probe, theoryId(params), params.radius);
     const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
     const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0))), W = share.reduce((a, b) => a + b, 0);
     for (const l of want.lines.slice(0, 8)) {
@@ -665,7 +754,7 @@ test('the probe applies to new notes: a ringing ring keeps what struck it', () =
 });
 test('a key struck again after the theory or the probe changed is a new ring of the new one: the old one is let go as at key-up', () => {
   const f = keyFreq(57), osc = f * 1.618034 ** 4; // the golden ring's unit of winding, R⁴ × the note (no line of the new rings near it)
-  for (const [id, value] of [['theory', 'icosahedral'], ['probe', 'energy']]) {
+  for (const [id, value] of [['theory', 'isolated'], ['probe', 'energy']]) {
     const events = [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.35), 'param', id, value], [at(0.4), 'on', 57, 0.7]];
     const x = mono(P({ cooling: 20 }), events, 2.5), fresh = mono(P({ cooling: 20, [id]: value }), [[at(0.4), 'on', 57, 0.7]], 2.5);
     const before = phasor(x, osc, 0.05, 0.25).amp, after = phasor(x, osc, 2, 2.5).amp;
@@ -688,7 +777,7 @@ test('the pickups and a probe: T + T̄\'s line k reaches the second pickup turne
     }
   }
 });
-// ---- Quench: the ring let go from a boundary state (cft-model.h, Quench) -----------------------------
+// ---- Quench: the ring let go from a boundary state (2dcft-model.h, Quench) -----------------------------
 console.log('quench');
 // η(q) for real q, and the open strings on the strip at q̃ = e^(−2π²/β): Σ_w q̃^(r²w²)/η(q̃) between two
 // Dirichlet branes at one point of the circle, and on the orbifold half that plus η(q̃)/η(q̃²)
@@ -752,10 +841,10 @@ test('a quenched ring plays the model\'s lines, each at Δ/Δ_gap × the note an
     const params = P({ probe: 'quench', cooling: 20, pickups: 60, energy: 4, ...o }), f = keyFreq(45);
     const [x, y] = play(params, [[0, 'on', 45, 1]], 0.7);
     assert.ok(x.every((v, i) => v === y[i]), `${JSON.stringify(o)}: both pickups hear the same`);
-    const eps = 4 * Math.exp(-0.4 / 20), ring = M.quench({ theory: params.theory, R: params.radius, f, eps });
+    const eps = 4 * Math.exp(-0.4 / 20), ring = M.quench({ theory: theoryId(params), R: params.radius, f, eps });
     near(ring.lines.reduce((a, l) => a + (l.amp * l.amp) / 2, 0), eps, 1e-6, 'the lines hold the strike\'s energy (all but what is past the cut and the ear)');
     // by hand: w Δ e^(−βΔ) over Δ_gap Z, the lines past the 96th given to the rest
-    const g = M.gapOf(params.theory, params.radius), e = M.quenchEnsemble(params.theory, params.radius, ring.beta);
+    const g = M.gapOf(theoryId(params), params.radius), e = M.quenchEnsemble(theoryId(params), params.radius, ring.beta);
     near(e.mean, eps * g, 1e-9, 'β: the strike\'s energy');
     const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 6);
     assert.ok(clear.length >= 4, `${JSON.stringify(o)}: ${clear.length} lines`);
@@ -777,7 +866,7 @@ test('a quench on the circle sounds the momentum ladder, 1, 4, 9 × the note, an
 });
 test('a Quench strikes T, O and I with heat (no boundary state of theirs is built), and a quenched ring is restruck like a heated one', () => {
   for (const theory of SOLIDS) {
-    const q = mono(P({ theory, probe: 'quench' }), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4), h = mono(P({ theory }), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4);
+    const q = mono(P({ ...controlsOf(theory), probe: 'quench' }), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4), h = mono(P(controlsOf(theory)), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4);
     assert.ok(q.every((v, i) => v === h[i]), `${theory}: heat`);
     assert.equal(M.quenchable(theory), false);
   }
@@ -806,7 +895,7 @@ test('the circle and the orbifold are rational at R² = p/q: chiral states (h̄ 
     for (const st of M.states('circle', R, 6)) for (const x of [st.h, st.hb]) assert.ok(Math.abs(4 * pq * x - Math.round(4 * pq * x)) < 1e-7, `R² = ${p}/${q}: ${x} × 4pq is whole`);
   }
 });
-test('the Rational lock holds every R² = p/q (lowest terms) with 2pq primaries ≤ N in reach, sits on each exactly over a stretch of the knob, ramps between them without a jump, keeps T-duality, and is the knob itself when off', () => {
+test('the Rational lock holds every R² = p/q (lowest terms) with 2pq primaries ≤ N in reach and always plays one of them, stepping up the knob\'s travel and never between, keeps T-duality, and is the knob itself when off', () => {
   for (const N of [2, 4, 12, 24, 64, 128]) {
     const want = [];
     for (let p = 1; 2 * p <= N; p++) for (let q = 1; 2 * p * q <= N; q++) if (gcd(p, q) === 1 && p / q <= 64 && q / p <= 64) want.push(`${p}/${q}`);
@@ -814,24 +903,66 @@ test('the Rational lock holds every R² = p/q (lowest terms) with 2pq primaries 
     assert.deepEqual([...got].sort(), [...want].sort(), `N = ${N}: the rationals held`);
     const vals = M.rationals(N).map(({ p, q }) => p / q);
     assert.ok(vals.every((v, i) => i === 0 || v > vals[i - 1]), `N = ${N}: in increasing order`);
-    // each sits exactly at its own radius, and a little either side of it on the knob
+    // each is played at its own radius on the knob, and a little either side of it
     for (const { p, q } of M.rationals(N)) {
-      const R = Math.sqrt(p / q), w = Math.exp(0.05 * 0.25 / (p * q));
-      for (const K of [R, R * w, R / w]) near(M.lockedRadius(K, N) ** 2, p / q, 1e-12, `N = ${N}: knob ${K} onto R² = ${p}/${q}`);
+      const R = Math.sqrt(p / q);
+      for (const K of [R, R * 1.0005, R / 1.0005]) near(M.lockedRadius(K, N) ** 2, p / q, 1e-12, `N = ${N}: knob ${K} onto R² = ${p}/${q}`);
     }
-    // monotone and continuous over the whole travel (8000 steps of the knob, log): no step of ln R more than 6 of ln K's
-    let last = M.lockedRadius(0.125, N), most = 0;
+    // over the whole travel (8000 steps of the knob, log): always on a rational held, never back, and the
+    // Radius readout names the one the engine plays
+    const held = new Set(got);
+    let last = 0;
     const du = Math.log(64) / 8000;
-    for (let i = 1; i <= 8000; i++) {
-      const K = 0.125 * Math.exp(i * du), R = M.lockedRadius(K, N);
-      assert.ok(R >= last * (1 - 1e-12), `N = ${N}: never back (knob ${K})`);
-      most = Math.max(most, Math.log(R / last) / du); last = R;
+    for (let i = 0; i <= 8000; i++) {
+      const K = 0.125 * Math.exp(i * du), R2 = M.lockedRadius(K, N) ** 2, r = lockedRational(K, N);
+      assert.ok(held.has(`${r.p}/${r.q}`), `N = ${N}: knob ${K}: the readout's ${r.p}/${r.q} is held`);
+      near(R2, r.p / r.q, 1e-12, `N = ${N}: knob ${K}: the engine plays the readout's R² = ${r.p}/${r.q}`);
+      assert.ok(R2 >= last * (1 - 1e-12), `N = ${N}: never back (knob ${K})`); last = R2;
     }
-    assert.ok(most < 6, `N = ${N}: no jump (steepest ramp ${most.toFixed(2)} × the knob)`);
-    near(M.lockedRadius(0.125, N), 0.125, 1e-12, `N = ${N}: the travel's low end`); near(M.lockedRadius(8, N), 8, 1e-12, `N = ${N}: and its high end`);
     for (const K of [0.3, 0.77, 1.1, 1.618034, 2.9, 5.5]) near(M.lockedRadius(1 / K, N), 1 / M.lockedRadius(K, N), 1e-12, `N = ${N}: T-dual at ${K}`);
   }
+  // the simpler a rational, the more of the knob it holds: at N = 24, R = 1 (2 primaries) holds out to where it
+  // meets 4/3 and 3/4 (24 each), 12/13 of the way to them
+  for (const K of [0.88, 1.14]) near(M.lockedRadius(K, 24), 1, 1e-12, `N = 24: knob ${K} still on R = 1`);
+  for (const [K, R2] of [[0.87, 3 / 4], [1.15, 4 / 3]]) near(M.lockedRadius(K, 24) ** 2, R2, 1e-12, `N = 24: knob ${K} on R² = ${R2}`);
   for (const K of [0.125, 0.4, 1, 1.618034, 3.3, 8]) near(M.lockedRadius(K, 0), K, 1e-14, `off: ${K}`);
+});
+test('the theory controls name the same theory on the page as in the engine: every family, every place of its knob or list', () => {
+  const combos = [{ theory: 'circle' }, { theory: 'orbifold' }, ...ISOLATED.map(([isolated]) => ({ theory: 'isolated', isolated })), ...OTHERS.map(([other]) => ({ theory: 'other', other }))];
+  for (const theory of ['minimal', 'ising']) for (const series of ['A', 'D', 'E']) for (let m = 3; m <= 30; m++) combos.push({ theory, series, m });
+  for (let k = 5; k <= 9; k++) combos.push({ theory: 'parafermions', k });
+  for (let m = 3; m <= 30; m++) combos.push({ theory: 'superconformal', m });
+  const bL = new Float32Array(BL), bR = new Float32Array(BL), seen = new Set();
+  for (const c of combos) {
+    const e = new Engine(FS);
+    let got = null;
+    e.post = (msg) => { if (msg.type === 'frame' && msg.rings.length) got = msg.rings[0].theory; };
+    try {
+      e.setParams(P(c)); e.noteOn(57, 0.7);
+      for (let b = 0; b < 40 && !got; b++) e.process(bL, bR, BL);
+    } finally { e.destroy?.(); }
+    const want = theoryId(P(c));
+    assert.equal(got, want, JSON.stringify(c));
+    assert.deepEqual(theoryId(P(controlsOf(want))), want, `${want}: its controls name it`);
+    seen.add(want);
+  }
+  assert.equal(seen.size, M.THEORIES.length, 'every theory is reached');
+  // a series without a model at the m set plays the nearest it has, and the m readout names it
+  const m = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'm');
+  for (const [o, want] of [[{ series: 'E', m: 3 }, 'm = 11'], [{ series: 'E', m: 15 }, 'm = 17'], [{ series: 'E', m: 24 }, 'm = 29'], [{ series: 'D', m: 3 }, 'm = 5'], [{ series: 'A', m: 3 }, 'm = 3']]) {
+    assert.equal(m.fmt(o.m, P({ theory: 'minimal', ...o })), want, JSON.stringify(o));
+  }
+  assert.equal(m.fmt(3, P({ theory: 'superconformal' })), 'm = 5', 'the N = 1 models from 5');
+  assert.equal(m.fmt(7), 'm = 7', 'without the other settings: the knob\'s');
+});
+test('the Radius readout shows the R² the lock holds the ring on, and the knob\'s own radius with the lock off, off the two lines, and wherever the other settings are not given (the plugins\' text, its widest)', () => {
+  const radius = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'radius');
+  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 24 }), 'R² = 2');
+  assert.equal(radius.fmt(0.9, { theory: 'orbifold', lock: 24 }), 'R² = 1');
+  assert.equal(radius.fmt(1.22, { theory: 'circle', lock: 12 }), 'R² = 3/2');
+  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 0 }), '1.300 √α′');
+  assert.equal(radius.fmt(1.3, { theory: 'minimal', lock: 24 }), '1.300 √α′');
+  assert.equal(radius.fmt(1.3), '1.300 √α′');
 });
 test('the engine takes the locked radius: a knob near R = 1 with the lock on plays R = 1, the lock elsewhere plays its radius, and the wheel full up still reaches R = 8', () => {
   const ref = mono(P({ radius: 1 }), [[0, 'on', 57, 0.7]], 0.4), held = mono(P({ radius: 1.08, lock: 2 }), [[0, 'on', 57, 0.7]], 0.4);
@@ -881,7 +1012,7 @@ test('Quality: past 16 rings at Medium and 8 at Low the oldest is damped and coo
     assert.ok(ok, `${quality}: NaN`);
     assert.equal(e.voiceCount(), cap, `${quality}: rings ringing`);
   }
-  for (const [o, k] of [[{}, 48], [{ radius: 1, energy: 16 }, 69], [{ theory: 'icosahedral' }, 84]]) {
+  for (const [o, k] of [[{}, 48], [{ radius: 1, energy: 16 }, 69], [{ ...controlsOf('icosahedral') }, 84]]) {
     const f = keyFreq(k), hi = mono(P(o), [[0, 'on', k, 1]], 0.5), soft = mono(P(o), [[0, 'on', k, 0.25]], 0.5);
     for (const quality of ['medium', 'low']) {
       const x = mono(P(o), [[0, 'on', k, 1]], 0.5, { quality }), d = dB(power(x, 0.05, 0.5) / power(hi, 0.05, 0.5));
