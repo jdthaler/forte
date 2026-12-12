@@ -1,0 +1,271 @@
+// cft-main.js — the page: wires the shell to the engine and draws the views.
+
+import { createShell, noteName } from '../../shared/shell.js';
+import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { INSTRUMENT } from './cft-instrument.js';
+import { tunedFreq } from '../../shared/tuning.js';
+import { wasmModel } from './cft-wasm.js';
+
+// The views draw what the engine plays: its model, from the same C++, built as WebAssembly, and
+// the rings the engine says are ringing (its frames, thirty times a second).
+const model = await wasmModel();
+
+const $ = (s) => document.querySelector(s);
+const spectrum = new SpectrumView($('#spectrum'));
+new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and markers
+
+const now = () => performance.now() / 1000;
+const LINES = 96;
+const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
+const onLine = (t) => t === 'circle' || t === 'orbifold';
+
+let focus = 60;                     // the last key struck
+let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
+const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop when the audio does)
+
+const shell = createShell({
+  ...INSTRUMENT,
+  arrows: { param: 'velocity', step: 0.05 },
+  onAudio: (a) => spectrum.setAnalyser(a.analyser),
+  onNoteOn: (key) => { focus = key; play = null; },
+  onParam: () => { play = null; },
+  onPanic: () => { frame = { at: now(), rings: [] }; },
+  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
+});
+
+const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator' };
+// a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
+const heatable = (probe, t) => probe === 'energy' || (probe !== 'heat' && t === 'circle');
+
+// The last key's ring as it is now (from the frames), or as the next strike would leave it.
+function focusRing() {
+  const P = shell.P, mine = live().find((r) => r.key === focus);
+  if (mine) return { ...mine, live: true };
+  return { key: focus, theory: P.theory, probe: P.probe, R: P.radius, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), live: false };
+}
+// what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
+// the ring's own, in units of the energy per unit Δ (a probe's ring's: its temperature's, or ∞)
+let play = null;
+function playing() {
+  if (play) return play;
+  const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
+  if (r.probe === 'heat') {
+    const got = model.ring({ theory: r.theory, R: r.R, omega: P.rotation, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
+    play = { ring: r, ...got };
+    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+  } else {
+    const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
+    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: P.rotation, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta });
+    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R)) : Infinity };
+    $('#lines-read').textContent = `${noteName(focus)} · ${PROBE_NAMES[r.probe]} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}`;
+  }
+  spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
+  return play;
+}
+
+// ---- Moduli space: the circle line, the orbifold line, and T, O, I ---------------------------------
+const SPECIAL = {
+  // [R, name, rank]: names are placed by rank, lowest first, as room allows
+  circle: [[1, 'SU(2)²', 1], [Math.sqrt(1.5), 'N = 2', 6], [Math.sqrt(2), 'Dirac', 2], [2, 'KT', 0], [Math.sqrt(6), 'N = 2', 7], [3], [4], [6], [8]],
+  orbifold: [[Math.sqrt(1.5), 'N = 2', 8], [Math.sqrt(2), 'Ising²', 3], [Math.sqrt(3), 'ℤ₄ pf', 5], [2, '4-Potts', 4], [Math.sqrt(6), 'N = 2', 9], [3], [4], [8]],
+};
+const RMAX = 8;
+animate(() => {
+  const { ctx, w, h } = fit($('#moduli'));
+  ctx.clearRect(0, 0, w, h);
+  const P = shell.P, pad = 14, x0 = pad + 40, x1 = w - pad, yC = h - pad - 14, yTop = pad + 4;
+  // the circle line from R = 1 (left) to 8, logarithmic; the orbifold line up from its R = 1 at the
+  // circle's R = 2, to 8
+  const X = (R) => x0 + ((x1 - x0) * Math.log(R)) / Math.log(RMAX);
+  const xKT = X(2), Y = (R) => yC - ((yC - yTop) * Math.log(R)) / Math.log(RMAX);
+  const at = (theory, R) => {
+    const r = R < 1 ? 1 / R : R; // T-duality: R and 1/R are one theory
+    if (theory === 'circle') return [X(Math.min(r, RMAX)), yC];
+    if (theory === 'orbifold') return [xKT, Y(Math.min(r, RMAX))];
+    const i = ['tetrahedral', 'octahedral', 'icosahedral'].indexOf(theory);
+    return [x0 - 10 + 30 * i, yTop + 18];
+  };
+  ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.strokeStyle = css('--grid');
+  ctx.beginPath(); ctx.moveTo(X(1), yC); ctx.lineTo(x1, yC); ctx.moveTo(xKT, yC); ctx.lineTo(xKT, yTop); ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
+  // the special points, then their names: each name goes in the first of its places where it
+  // covers no dot and no other name, most famous first, and is left out where none has room
+  const taken = [];
+  const free = (b) => b.l >= 0 && b.r <= w && b.t >= 0 && b.b <= h
+    && taken.every((o) => b.r < o.l || b.l > o.r || b.b < o.t || b.t > o.b);
+  const box = (x, y, width, align) => {
+    const l = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x;
+    return { l: l - 2, r: l + width + 2, t: y - 9, b: y + 2 };
+  };
+  const place = (label, spots) => {
+    const width = ctx.measureText(label).width;
+    for (const [x, y, align] of spots) {
+      const b = box(x, y, width, align);
+      if (!free(b)) continue;
+      taken.push(b); ctx.textAlign = align; ctx.fillText(label, x, y); return;
+    }
+  };
+  const names = [];
+  for (const theory of ['circle', 'orbifold']) {
+    for (const [R, label, rank] of SPECIAL[theory]) {
+      const [x, y] = at(theory, R);
+      ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 2 * Math.PI); ctx.fill();
+      taken.push({ l: x - 4, r: x + 4, t: y - 4, b: y + 4 });
+      if (label) names.push({ x, y, label, rank, theory });
+    }
+  }
+  for (const t of Object.keys(ISOLATED)) {
+    const [x, y] = at(t, 1);
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
+    taken.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 });
+    place(ISOLATED[t], [[x, y - 8, 'center']]);
+  }
+  place('circle', [[x1, yC + 14, 'right']]);
+  place('orbifold', [[xKT + 7, yTop + 3, 'left']]);
+  names.sort((a, b) => a.rank - b.rank);
+  for (const { x, y, label, theory } of names) {
+    place(label, theory === 'circle'
+      ? [[x, y + 14, 'center'], [x, y - 8, 'center']]
+      : [[x + 7, y + 3, 'left'], ...(y < yC - 24 ? [[x - 7, y + 3, 'right']] : [])]);
+  }
+  ctx.textAlign = 'left';
+  // the controls' theory: a ring
+  const [cx, cy] = at(P.theory, P.radius);
+  ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+  // each ringing key: a glow, as big and bright as it is hot
+  for (const r of live()) {
+    const [x, y] = at(r.theory, r.R), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 6 + 18 * glow);
+    g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
+    ctx.globalAlpha = 0.35 + 0.65 * glow; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, 6 + 18 * glow, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  $('#moduli-read').textContent = onLine(P.theory) ? `${P.theory} · R = ${P.radius.toFixed(3)}` : `${P.theory}: no radius`;
+}, $('#moduli'));
+
+// ---- Lines: the last ring's lines now ----------------------------------------------------------------
+const DB_LO = -70, DB_HI = 10;
+animate(() => {
+  const { ctx, w, h } = fit($('#lines'));
+  ctx.clearRect(0, 0, w, h);
+  const { ring, lines } = playing(), P = shell.P;
+  const top = Math.max(8, Math.min(64, 20000 / ring.f)), lo = lines.some((l) => l.f < 0.99 * ring.f) ? 0.5 : 1; // (a hot ring's probe can sound under the note)
+  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB, H = y0 - padT;
+  const X = (ratio) => padL + ((w - padL - padR) * Math.log(ratio / lo)) / Math.log(top / lo);
+  const Y = (db) => y0 - (H * (Math.max(DB_LO, Math.min(DB_HI, db)) - DB_LO)) / (DB_HI - DB_LO);
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
+  ctx.textAlign = 'center';
+  for (const r of [0.5, 1, 2, 4, 8, 16, 32, 64]) {
+    if (r < lo) continue;
+    if (r > top) break;
+    const x = X(r); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${r}×`, x, h - 5);
+  }
+  ctx.textAlign = 'right';
+  for (const db of [0, -20, -40, -60]) { const y = Y(db); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${db}`, padL - 4, y + 3); }
+  const stereo = P.pickups > 0;
+  for (const l of lines) {
+    const ratio = l.f / ring.f;
+    if (ratio > top || ratio < lo) continue;
+    const x = X(ratio), db = 20 * Math.log10(Math.max(l.amp, 1e-9));
+    // where it sits between the ears: ψ from −π to π, left to right
+    const psi = Math.atan2(l.spsi, l.cpsi);
+    ctx.strokeStyle = stereo && Math.abs(psi) > 0.05 ? (psi > 0 ? css('--accent-2') : '#9fb4ff') : css('--accent');
+    ctx.globalAlpha = stereo ? 0.45 + 0.55 * (1 - Math.abs(psi) / Math.PI) : 0.9;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, Y(db)); ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.lineWidth = 1;
+}, $('#lines'));
+
+// ---- Spectral flow: Δ/Δ_gap of the lightest families against R ---------------------------------
+const FLOW_TOP = 40;
+let flowFamilies = null;
+animate(() => {
+  const { ctx, w, h } = fit($('#flow'));
+  ctx.clearRect(0, 0, w, h);
+  const P = shell.P, t = P.theory;
+  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
+  const X = (R) => padL + ((w - padL - padR) * (Math.log(R) + Math.log(RMAX))) / (2 * Math.log(RMAX));
+  const Y = (v) => y0 - ((y0 - padT) * Math.log(v)) / Math.log(FLOW_TOP);
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
+  ctx.textAlign = 'center';
+  for (const [R, label] of [[1 / 8, '⅛'], [1 / 4, '¼'], [1 / 2, '½'], [1, '1'], [2, '2'], [4, '4'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
+  ctx.textAlign = 'right';
+  for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
+  if (onLine(t)) {
+    // the families (from the model's list at R = 1: m, n, N) and the fixed lines, each Δ(R)/Δ_gap(R)
+    if (!flowFamilies || flowFamilies.theory !== t) {
+      flowFamilies = { theory: t, moving: model.movingFamilies(t, 1, 6).filter((f) => f.m <= 6 && f.n <= 6 && f.d0 <= 2), fixed: model.fixedLines(t, 4) };
+    }
+    const N = Math.max(40, Math.floor((w - padL - padR) / 3));
+    const curve = (delta, color, alpha) => {
+      ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const R = RMAX ** ((2 * i) / N - 1), v = delta(R) / model.gapOf(t, R);
+        if (i) ctx.lineTo(X(R), Y(Math.max(1, v))); else ctx.moveTo(X(R), Y(Math.max(1, v)));
+      }
+      ctx.stroke();
+    };
+    for (const F of flowFamilies.fixed) if (F.d0 > 0) curve(() => F.d0, css('--muted'), 0.6);
+    for (const F of flowFamilies.moving) curve((R) => F.d0 + (F.m * F.m) / (2 * R * R) + (F.n * F.n * R * R) / 2, F.n ? css('--accent-2') : css('--accent'), 0.7);
+    ctx.globalAlpha = 1;
+    // the controls' radius, and the last ring's
+    ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
+    const xr = X(Math.min(RMAX, Math.max(1 / RMAX, P.radius))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
+    const r = playing().ring;
+    if (r.live && r.theory === t) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; const x = X(r.R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.lineWidth = 1; }
+    $('#flow-read').textContent = `${t} line · lines: momentum, winding, oscillators`;
+  } else {
+    // no radius: the theory's own lines across
+    const g = model.gapOf(t, 1);
+    for (const l of model.spectrum(t, 1, FLOW_TOP * g)) {
+      if (l.delta <= 0) continue;
+      const y = Y(l.delta / g); ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    $('#flow-read').textContent = `${ISOLATED[t]}: no radius to move`;
+  }
+  ctx.restore();
+}, $('#flow'));
+
+// ---- States: each state at its spin and energy, lit by the heat it holds -----------------------------
+const STATES_TOP = 24;
+let statesOf = null;
+animate(() => {
+  const { ctx, w, h } = fit($('#states'));
+  ctx.clearRect(0, 0, w, h);
+  const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1, g = model.gapOf(t, R);
+  const key = `${t} ${R.toFixed(4)}`;
+  if (!statesOf || statesOf.key !== key) statesOf = { key, states: model.states(t, R, STATES_TOP * g, 6000) };
+  const S = Math.max(4, Math.ceil(STATES_TOP * g + 1));
+  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
+  const X = (s) => padL + ((w - padL - padR) * (s + S)) / (2 * S), Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
+  ctx.textAlign = 'center';
+  const step = S > 12 ? Math.ceil(S / 6) : S > 4 ? 2 : 1;
+  for (let s = -Math.floor(S / step) * step; s <= S; s += step) { const x = X(s); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${s}`, x, h - 5); }
+  ctx.textAlign = 'right';
+  for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  // each state's share of the heat, c Δ e^(−β(Δ − Ωs)), against the most any holds (a cold ring's: none)
+  const weight = (st) => (beta === Infinity ? 0 : st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - P.rotation * (st.h - st.hb))));
+  let most = 0;
+  for (const st of statesOf.states) most = Math.max(most, weight(st));
+  for (const st of statesOf.states) {
+    const d = st.h + st.hb;
+    if (d <= 0) continue;
+    const share = most > 0 ? weight(st) / most : 0, x = X(st.h - st.hb), y = Y(d / g);
+    ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
+    ctx.fillStyle = share > 1e-4 ? css('--accent-2') : css('--muted');
+    ctx.beginPath(); ctx.arc(x, y, 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  $('#states-read').textContent = `${noteName(focus)}${beta === Infinity ? ' · a cold ring' : ''} · spin across, Δ/Δ_gap up`;
+}, $('#states'));
+
+playing();

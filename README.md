@@ -91,6 +91,7 @@ bells, air, circuits, space, particles) and whether the notes ring out or sustai
 | ✅ | [Pulsars](pulsars/) | spinning neutron stars, every key a pulsar turning at the note: the beam's core and cone from the rotating vector model, as wide as the open field lines at the emission height and capped by the light cylinder, an interpulse from the other pole; on the way here dispersion (4.15 ms × DM / f²) and Bhat et al.'s scattering tails, the band's upper and lower halves in stereo, undedispersed, through a filterbank or coherently dedispersed |
 | ✅ | [Singing Dunes](dunes/) | avalanches down a dune's slip face, each key a sand whose grains shear at the note (f = 0.4·√(g/d), Douady 2006): patches of grains as Kuramoto oscillators pulled into step by the flowing layer above a threshold speed, so a slow slide rumbles and a fast one booms; sorting and water raise the threshold; or, the other theory, a dry layer ringing as a waveguide (Vriend 2007) |
 | ✅ | [Breit-Wigner Keyboard](breitwigner/) | the plainest resonance there is: every key an unstable particle with a mass, the note, and a width Γ, and nothing else. Struck, its amplitude turns at its mass and dies at half its width (e^(−iMt)·e^(−Γt/2), exact to the sample), so the note is one decaying sine whose spectrum is the Breit–Wigner line and whose lifetime is ħ/Γ. The presets are real resonances by Γ/M, from the Particle Data Group: a ρ meson's thud (19 %), a Z boson's knock (2.7 %), a φ's soft mallet (0.42 %), a J/ψ's needle that rings for minutes (30 ppm); the width from key to key as Mⁿ (Sargent's rule, n = 5: a bass that rings under a treble of ticks); partial widths that add (letting a key go opens a second decay channel, a firm press a third); a boost on pitch bend (energy γM, and time dilation: γ times the life); and a key struck again adds its amplitude to what still rings |
+| ✅ | [c = 1 Keyboard](cft/) | every unitary two-dimensional conformal field theory with central charge 1, the whole catalog (the free boson on a circle of radius R, its orbifold, and SU(2)₁ divided by the rotations of the tetrahedron, octahedron and icosahedron), as a ring under each key sized so that its lightest state is the note. A strike heats the ring to the temperature whose mean energy it leaves, and every state sounds at its energy, Δ/Δ_gap × the note, as loud as the heat it holds: a plain note when soft, a crowd of lines when hard, the overtones cooling away first. The radius moves the lines from a harmonic series at the self-dual point to a bell, the same at R and 1/R (T-duality); the presets are the catalog's special points (a Dirac fermion, Kosterlitz–Thouless, two Ising models, the four-state Potts model); two pickups hear each state's spin, and the ring can turn |
 
 ### Devices built to study physics
 
@@ -396,8 +397,16 @@ it reaches a computer through a USB MIDI interface (or a keyboard's MIDI
 IN that passes it on). In a DAW, the host may take program changes for
 itself (MainStage switches patches with them).
 
-**The FC-300 in the MIDI devices drawer:** once a page hears the FC-300's
-switches, its MIDI devices drawer draws it: each switch lit while down, each expression pedal as far
+**The FC-300 in the MIDI devices drawer:** the FC-300 reaches the computer
+through a MIDI interface (a Roland UM-ONE, say), whose name says nothing of
+what is plugged into it, so a page has to learn which device it is. It
+knows once it hears one of the FC-300's switches (press CTL 1 or CTL 2), or
+when you say so: each device in the drawer's *Plugged in* list has a small
+menu, *MIDI device* or *Roland FC-300*. The browser remembers the interface,
+and where it already lets the page talk SysEx, the page asks every port and
+finds the FC-300 by itself. Until then its pedals still play (the switches,
+the volume, the presets), but EXP 2 is a mod wheel, as a keyboard's is, not
+Morph. Once known, the drawer draws it: each switch lit while down, each expression pedal as far
 down as it is, the number pedals' lights as its own show a patch, and what
 each pedal does on that instrument. *Let Forte drive it* (the browser asks
 once to let the page talk SysEx to MIDI devices) puts it in its System

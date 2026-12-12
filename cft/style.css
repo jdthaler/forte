@@ -1,0 +1,7 @@
+/* The page's own palette and any layout beyond shared/instrument.css: a mint for the ring and an
+   amber for the heat in it. */
+:root {
+  --accent: #8ef0d2;
+  --accent-2: #ffb86b;
+  --accent-ink: #062018;
+}

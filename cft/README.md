@@ -1,0 +1,438 @@
+# c = 1 Keyboard
+
+Every key is a small ring made of a **two-dimensional conformal field theory**, and its sound is
+the ring's energy spectrum. A conformal field theory has no scale of its own: put on a ring, its
+states have energies set by the ring's size alone, each a pure number **Δ** (its scaling
+dimension) times one quantum, 2πħv/L. The ring under each key is sized so that its lightest state
+is the key's note, and every other state sounds at Δ/Δ_gap times it. A strike heats the ring: the
+energy it leaves is shared out among the states at the temperature whose mean energy that is, and
+each line is as loud as the energy its states hold. A soft strike fills only the lightest states,
+and the note is plain; a hard one brings in heavier and heavier states, and the note brightens and
+melts into a crowd of lines. Held, the ring cools, the heavy states first, and the note ends on its
+lightest line alone.
+
+The theories are every unitary one with central charge **c = 1**, the catalog that Ginsparg drew
+in 1988 and Eberhardt and Levine proved complete in 2026: the free boson on a circle of radius R, a
+whole line of theories; the same boson on the circle folded in half (the orbifold), another line;
+and three isolated theories, SU(2) at level 1 divided by the rotations of the tetrahedron, the
+octahedron and the icosahedron. The radius is a knob, the mod wheel and a note's own slide: the
+lines move against each other as it turns, harmonic at the self-dual point and at every rational
+R², a bell elsewhere, and the same at R and 1/R (T-duality). Two pickups round the ring hear each
+state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
+spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
+marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
+heard through the states it makes. Nothing is sampled: every line is a state of the theory, counted
+exactly.
+
+Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cft/>
+(or locally, see the [main README](../README.md)).
+
+| Input | |
+|---|---|
+| `Z…/` and `Q…]` rows | play (88 rings, A0–C8): strike that key's ring |
+| `←` `→` | octave |
+| `↑` `↓` | velocity: the energy a strike leaves goes as its square |
+| `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own radius by slide (CC74) and its own heater |
+
+## The physics
+
+### 1. The catalog
+
+A two-dimensional conformal field theory is fixed by its central charge c and its spectrum: the
+scaling dimensions Δ = h + h̄ of its states, with their spins s = h − h̄ and how many there are of
+each. The ones with c = 1, unitary and with a discrete spectrum, are all known.
+
+**The circle.** A free boson X living on a circle of radius R. Its states are a lattice of
+momenta m and windings n (how many times the field wraps the circle round the ring), each with a
+tower of oscillations:
+
+  h = (m/R + nR)²/4 + a,   h̄ = (m/R − nR)²/4 + b,   p(a)·p(b) states,
+
+where a and b are the oscillator levels of the left and right movers and p is the partition
+number (p(4) = 5: there are five ways to make four quanta of oscillation). So Δ = m²/2R² + n²R²/2
++ a + b, and the spin is s = mn + a − b. Radii here put the self-dual point at **R = 1**: there
+the boson has an SU(2) × SU(2) symmetry, and **R and 1/R are the same theory** (T-duality:
+momentum and winding change places). This is Ginsparg's r times √2, the convention of Eberhardt
+and Levine.
+
+**The orbifold.** The same boson with X and −X made one point, so the circle folds into a
+segment. Half of the circle's states survive (the ones even under X → −X), and new twisted states,
+pinned at the segment's two ends, join them; the lightest twisted state has Δ = ⅛ whatever R is.
+Its partition function is a sum of circles' (Ginsparg's lectures, §8, in these radii):
+
+  Z_orb(R) = ½ (Z_R + 2 Z_2 − Z_1).
+
+The orbifold line meets the circle line at the **Kosterlitz–Thouless point**: the orbifold at R = 1
+is the circle at R = 2. Further up it passes two Ising models side by side (R = √2), the ℤ₄
+parafermions (√3) and the four-state Potts model (R = 2).
+
+**The isolated theories.** SU(2)₁ (the circle at R = 1) has an SU(2) symmetry on each side, and
+dividing it by a finite group of rotations gives a new theory. Dividing by a cyclic group gives the
+circle at another radius, and by a dihedral group the orbifold; the three that are new are the
+rotation groups of the **tetrahedron, the octahedron and the icosahedron**. They have no radius
+and nothing to deform them: no currents, and a single marginal state. Their partition functions
+are sums of circles' too (Eberhardt and Levine, eq. 3.65):
+
+  Z_T = ½ (−Z_1 + Z_2 + 2 Z_3),   Z_O = ½ (−Z_1 + Z_2 + Z_3 + Z_4),   Z_I = ½ (−Z_1 + Z_2 + Z_3 + Z_5).
+
+Their lightest states are a quantum rotor's ladders, Δ = m²/2n², one for each n-fold rotation axis
+of the solid: the tetrahedron's lightest is Δ = 1/18 (its 3-fold axes), the octahedron's 1/32 (its
+4-fold) and the icosahedron's 1/50 (its 5-fold).
+
+Every count in these sums comes out a whole, non-negative number, the vacuum is unique, and the
+partition function is the same at τ, τ + 1 and −1/τ (modular invariance); the tests check all
+three, and the Ising, Dirac and SU(2)₁ points against their partition functions in Jacobi theta
+functions.
+
+### 2. A ring of it
+
+On a ring of circumference L, a state of dimension Δ has energy 2πħvΔ/L above the vacuum's (Cardy,
+1986): the theory has no scale, so the ring sets it. Each key's ring is sized so that its lightest
+state, Δ_gap, is the key's note, and state i sounds at
+
+  f_i = f_key · Δ_i / Δ_gap.
+
+Δ_gap is the lightest of a unit of momentum (1/2R²), of winding (R²/2) and, on the orbifold, the
+twisted state (⅛), or the solid's rotor (1/18, 1/32, 1/50). On the circle above R = 1 the lightest
+state is a unit of momentum, so the **momentum states stay at 1, 4, 9, 16 … × the note** whatever
+R is, a quantum rotor's ladder, while the oscillations (Δ = 1, 2, …) sit at 2R², 4R², … × the note
+and the windings at R⁴, 4R⁴, …. A rational R² puts every line on a whole multiple of one pitch
+(at R = 1 the lines are 1, 2, 3, 4 … × the note, a harmonic series), and an irrational one makes a
+bell: the default is the golden radius, R² = φ + 1.
+
+### 3. A strike heats it
+
+A strike leaves energy ε in the ring, in quanta of its lightest state: the hardest strike's
+(Strike energy, 6 by default) times the velocity squared, as a mallet's kinetic energy goes. A
+ring still ringing adds the new energy to what it has. The ring shares it out as heat: it settles
+in equilibrium at the inverse temperature β (in units of the quantum) whose mean energy is ε,
+
+  ⟨Δ⟩(β) = −∂ ln Z(β) / ∂β = ε · Δ_gap,   Z(β) = Σ_states e^(−βΔ),
+
+found by Newton's method on ln β, from Z in closed form (lattice theta sums over the circles in the
+theory's sum, and Euler's product for the oscillations). A cold ring fills its lightest states
+only; a hot one obeys **Cardy's formula**, the same for every c = 1 theory: ⟨Δ⟩ → π²/3β² + 1/12,
+so its temperature grows as the square root of its energy.
+
+### 4. What is heard
+
+The sound is a line at each state's energy, as loud as the energy those states hold in
+equilibrium: the n_i states of dimension Δ_i hold
+
+  P_i = n_i (Δ_i/Δ_gap) e^(−βΔ_i) / Z   quanta,   Σ_i P_i = ε,
+
+and line i is a sine at f_i with power P_i (amplitude 0.04 · √(2P_i) at the output). So the sound's
+power is the ring's energy, and its loudness follows the strike. Its autocorrelation is the
+ring's analytically continued partition function,
+
+  ⟨x(t) x(0)⟩ ∝ −Re ∂_β Z(β + iτ) / Z(β),   τ = 2π f_key t / Δ_gap,
+
+the quantity whose late times Dyer and Gur-Ari studied: the return amplitude of the thermal state
+(its thermofield double), weighted by energy. The ring is probed by its own thermal state, and the
+lines are the states themselves (§8 strikes it with an operator instead). Weighting by energy is what makes
+the sound's power the strike's: weighted by probability alone, it would be the chance that the ring
+is out of its vacuum, which saturates however hard the strike.
+
+With 6 quanta from the hardest strike, the computer keys' default (velocity 0.7) leaves 2.9 quanta,
+and at the golden radius the key's own line is 12 % of the sound, as loud as the second momentum
+state (4 × the note) and the lightest state's first oscillation (6.24 ×): a bell. A quarter of a
+quantum leaves the key's line more than 60 % of the sound in every theory, and past 8 quanta under
+5 %, the note melting into the crowd. The Lines view draws each ringing key's
+lines; States draws the theory's states by energy and spin, lit as they fill.
+
+### 5. Cooling, the damper and the heater
+
+Held, a ring gives its heat away at the Cooling time τ, its energy falling as e^(−t/τ), and stays in
+equilibrium as it cools (each line's amplitude follows the ring's β, every 128 samples). A heavy
+state's share falls faster than a light one's: when the ring is cold, P_i ∝ e^(−βΔ_i) and
+ε ∝ e^(−βΔ_gap), so **a line's power goes as ε^(Δ_i/Δ_gap)**. The overtones die first, a line at
+4 × the note four times as fast as the note, and the ring ends on its lightest line alone.
+
+Key up, the damper comes down: the energy falls at 1/τ + 1/τ_damper (a slow lift lets it down
+twice as slowly, a fast one twice as fast). The pedal keeps the dampers off.
+
+Pressing into a held key turns on a heater: it holds the ring's energy at the Heater's quanta
+times p², p how far past half the press is, reached in 0.1 s and never by a new strike. It never
+cools a ring that is hotter; that one cools as it would, down to the heater's level.
+
+### 6. The radius
+
+The radius moves every line on the two lines of theories, the ring staying sized to its lightest
+state. Spectral flow draws every line against R from ⅛ to 8, as Δ/Δ_gap: the momentum ladder flat,
+the oscillations and windings rising away from the self-dual point on either side, the same at R
+and 1/R. On the orbifold the twisted states are the lightest up to R = 2, and every momentum,
+winding and oscillation line moves against them. The Moduli space view draws the catalog: the
+circle line, the orbifold line rising from it at the Kosterlitz–Thouless point, the three isolated
+theories, the special points named, and each ringing key as a glow.
+
+| Preset | Theory | R | What it is |
+|---|---|---|---|
+| Golden radius | circle | 1.618 | R² = φ + 1: no two lines commensurate but by symmetry, a bell |
+| Self-dual point | circle | 1 | SU(2) × SU(2): the lines a harmonic series |
+| N = 2 superconformal point | circle | √(3/2) | supersymmetric |
+| Dirac fermion | circle | √2 | a free fermion, bosonised |
+| Kosterlitz–Thouless point | circle | 2 | where the orbifold line meets it |
+| Large radius | circle | 6 | the momentum ladder of a quantum rotor, the rest far above |
+| Ising² | orbifold | √2 | two Ising models side by side |
+| ℤ₄ parafermions | orbifold | √3 | |
+| Four-state Potts model | orbifold | 2 | |
+| Tetrahedral, Octahedral, Icosahedral | SU(2)₁/Γ | — | the three isolated theories |
+
+### 7. Spin: two pickups and a turning ring
+
+A state of spin s carries momentum s round the ring. Two **pickups** θ apart round it hear it
+turned by sθ from one to the other: the second pickup's view of a state is the first's with the
+ring twisted by θ, a torus with real τ₁ = θ/2π. A line's cross-spectrum between the pickups is
+
+  X_i = Σ_states n e^(−β(Δ − Ωs)) e^(isθ),
+
+and the second pickup hears each line turned by ψ_i, with cos ψ_i = Re X_i / Σ n e^(−β(Δ − Ωs))
+(so the two pickups correlate on that line exactly as the ring says) and the sign of Im X_i. A
+spinless line reaches both at once and sounds in the middle; a line of spin ±s reaches them s·θ
+apart and spreads between the ears. At 0° the two are one pickup, and the sound is mono.
+
+The ring can also **turn**, its rim at a fraction Ω of the speed v of the waves on it (the theory's
+speed of light). In equilibrium on a turning ring, ρ ∝ e^(−β(H − ΩJ)): the left movers are at the
+inverse temperature β(1 − Ω) and the right movers at β(1 + Ω), an imaginary τ₁ = −iβΩ/2π. At the
+same energy a turning ring is colder, and lines whose states spin fast grow against the spinless
+ones near them (the (m, n) = (2, 1) line, spin ±2, against a unit of winding, spin 0); with the
+pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way
+it turns. In the hot limit Cardy's formula becomes ⟨Δ⟩ → (π²/6β²)(1/(1 − Ω)² + 1/(1 + Ω)²) + 1/12.
+
+So the four real directions of the torus's two complex numbers are all on the instrument:
+
+| | |
+|---|---|
+| Re τ₂ = β/2π | the temperature: the strike, cooling, the damper and the heater |
+| Im τ₂ = t/2π | time: the sound itself |
+| Re τ₁ = θ/2π | Pickups apart |
+| Im τ₁ = −βΩ/2π | Rotation |
+
+### 8. Probes: striking with an operator
+
+Heat is one way to strike the ring. **Probe** offers three more: a local operator O, struck into the
+ring at one point for a moment. What is heard is then the ring's spectral function for O, the
+Fourier transform of
+
+  G(t, x) = Tr ρ O(t, x) O(0, 0) = Σ_m,n ρ_m |⟨n|O|m⟩|² e^(−i(E_n − E_m)t + i(s_n − s_m)x),
+
+a line at each energy E_n − E_m the ring takes from the operator (or, negative, gives back to it),
+as strong as the matrix elements that carry it, its spin s_n − s_m heard by the pickups as in §7.
+Heat is the same formula with the ring's own thermal state as the probe (its thermofield double,
+whose return amplitude is Z(β + it)/Z(β)); the operators keep the ring in a state ρ of their own,
+its vacuum or, with **Ring temperature** above 0, e^(−β(H − ΩJ))/Z, and put O in the trace. Three
+operators exist in every c = 1 theory:
+
+* **T + T̄, the energy density.** Its matrix elements are the Virasoro algebra's.
+* **The modulus**, an operator of h = h̄ = 1: on the two lines ∂X∂̄X, the one that moves R; on T,
+  O and I (whose only (1, 1) operator it is) Σ JᵃJ̄ᵃ, marginal there but not exactly, since those
+  theories cannot move.
+* **The lightest operator**, the theory's gap: a unit of momentum (or winding) on the circle, the
+  twist field (Δ = ⅛) on the orbifold below R = 2, and on T, O and I a field of Δ = 1/18, 1/32,
+  1/50.
+
+T + T̄ and the modulus put Δ = 1 on the key's note, the lightest operator its own Δ.
+
+**A cold ring** is exact in every theory, since conformal symmetry alone fixes the vacuum's matrix
+elements. A scalar of dimension Δ makes its own family, the descendants L₋₁ᵃ L̄₋₁ᵇ O, from the
+two-point function on the ring, [4 sin((t − x)/2) sin((t + x)/2)]^(−Δ): lines at Δ + N with
+
+  Σ_(a+b=N) (Δ)_a (Δ)_b / (a! b!) = (2Δ)_N / N!,   spin a − b.
+
+So the lightest operator at R = 1 (Δ = ½, weights all 1) sounds the odd harmonics, and the twist
+field of two Ising models (Δ = ⅛) its note with 9 and 17 × above. T + T̄ makes the Virasoro modes,
+⟨0|L_k L₋ₖ|0⟩ = c(k³ − k)/12, lines at k = 2, 3, 4 … with spin ±k: the note is a missing
+fundamental, since a cold ring takes at least two quanta from T. Their weights are the modulus's,
+(4)_N/N! = 1, 4, 10, 20 …, line by line: cold, the energy density and the modulus sound alike, and
+only the pickups tell them apart.
+
+**A warm ring** is exact for T + T̄ in every theory: the Virasoro algebra and the KMS condition
+(⟨AB⟩ = ⟨B A(t − iβ)⟩, Kubo; Martin and Schwinger) give
+
+  ⟨L_k L₋ₖ⟩_β = (2k⟨h⟩ + (k³ − k)/12) / (1 − e^(−β_L k)),   β_L = β(1 − Ω),
+
+for every k ≠ 0, with ⟨h⟩ the ring's mean dimension of its left movers, from its partition function
+(and the same on the right with β_R = β(1 + Ω)). So a warm ring adds the note itself (k = 1), every
+line gains what the ring gives back, e^(−β_L k) of what it takes, and the theory's own heat is heard
+in ⟨h⟩. The modulus and the lightest operator need the matrix elements between excited states, which
+are known in closed form on the circle, by Wick's theorem for the free boson. For the modulus, with
+the momenta p_L² = 2h, p_R² = 2h̄ of the lattice,
+
+  G = 4⟨h h̄⟩ + 2⟨h̄⟩ O_L(t) + 2⟨h⟩ O_R(t) + O_L(t) O_R(t),   O(t) = Σ_k k[(1 + n_k) e^(−ikt) + n_k e^(ikt)],
+
+n_k = 1/(e^(βk) − 1) on each side at its own β: on a ring at rest, with the pickups together, the
+same at every temperature as T + T̄'s (a free-field identity the tests check), and apart from it in
+the pickups. The lightest operator, cos(X/R) (a unit of momentum; of winding below R = 1), moves the lattice's
+momentum from m to m + 1, a line
+at (2m + 1) × the note (a quantum rotor's ladder, filled as the ring's heat fills its states, its
+spin the winding), dressed by each side's oscillators,
+
+  (1 − e^(−it))^(−2H) Π_k exp[(2H n_k/k)(e^(−ikt) + e^(ikt) − 2)],   H = 1/(4R²),
+
+summed by FFT. The orbifold's, T's, O's and I's modulus and lightest operator would need their
+twisted sectors' correlators; they are computed on a cold ring, and Ring temperature is greyed.
+
+Each line is then weighed as the heat's are, by the energy it carries: power ∝ |ω|(S(ω) + S(−ω)),
+the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
+in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
+pulse), the lines' total the strike's energy. Held, each line's power falls as
+e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first. A press keeps striking: the
+lines hold at the heater's energy, partly fresh. Probe applies to new notes, and a ringing key keeps
+the probe that struck it.
+
+### 9. Synthesis
+
+Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
+frequency and growing or shrinking to its line's amplitude over each 128-sample chunk (exactly, by
+a complex multiply a sample). Every chunk the ring's β is solved again (warm-started Newton) and its
+lines listed: every state family below twice the mean dimension and 24 temperatures above it and
+under 20 kHz, the loudest 96 kept. A line starts at a phase drawn from the key, the strike and the
+line, so two strikes are never alike in their phases, and the lines are heard as heat, not as a
+click train. Families with the same Δ (at R = 1 the currents and the (±1, ±1) states, and wherever
+R² is rational) are one line, their powers and cross-spectra added, as their states' are. A line
+that joins or leaves a ringing key (as the radius moves through a point where lines meet) fades in
+or out over 10 ms, and the second pickup's turn of a line glides over 20 ms, so neither clicks.
+
+Under a probe, a spectrum (up to 512 lines, the strongest) is computed once for each probe, theory,
+radius, temperature, rotation and pickup angle, and kept (the latest 32): a held key costs no more
+than a heated one. A ring whose radius is moving computes its weights again every fourth chunk (the
+rings taking turns) and its lines' frequencies every chunk.
+
+## What to listen for
+
+The demos in `examples/cft/`:
+
+1. **The golden radius, a bell.** A phrase and a chord at the computer keys' default strike.
+2. **Harder strikes heat the ring.** One key, struck at velocities 0.15, 0.3, 0.5, 0.7 and 1: a
+   plain note, then heavier states coming in, then a crowd of lines.
+3. **Cooling: the overtones die first.** One hard strike held as the ring cools: the spectrum
+   thins from the top down to the lightest line.
+4. **Moving the radius.** A held, heated note as R goes from the self-dual point out to 6 and
+   back: the momentum ladder stays, the oscillation and winding lines climb away in parabolas.
+5. **The catalog, chord by chord.** The same chord on the golden radius, the self-dual point, a
+   Dirac fermion, two Ising models, the four-state Potts model, and the three solids.
+6. **Pickups apart, the ring turning.** The pickups a quarter of the way round and the ring
+   turning one way and then the other: on headphones, the spinning lines move between the ears.
+7. **Striking with an operator.** The same phrase struck with T + T̄ (lines at 2, 3, 4 … × the note,
+   whose missing fundamental you still hear), with the lightest operator at R = 1 (the odd
+   harmonics), and with the twist field of two Ising models (its note, then 9 and 17 × above).
+8. **A warm rotor, probed.** The lightest operator struck into a circle at R = 3 as its temperature
+   rises from 0 to 3.5 quanta: a plain sine on the cold ring, then the rotor's ladder of odd
+   harmonics, filled as its states are.
+9. **Energy density in a warm ring.** T + T̄ on the icosahedral theory's ring as it warms: the note
+   itself comes in (k = 1, heard only once the ring is warm), and every line gains what the ring
+   gives back.
+
+## Files
+
+```
+cft/index.html, style.css          page
+cft/src/cft-params.js              parameters and presets
+cft/src/cft-instrument.js          the descriptor: everything but the page
+cft/src/cft-main.js                page wiring and views
+cft/src/cft-tour.js                the guided tour
+cft/src/cft-wasm.js, cft/wasm/cft.wasm   the engine and model, built from the C++
+native/instruments/cft/            the physics in C++: the catalog's spectra and the ring (cft-model),
+                                   the engine (cft-engine), for the plugins and the WebAssembly
+test/cft-tests.mjs                 node test/cft-tests.mjs
+tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
+```
+
+## Simplifications
+
+* **Three operators, and a warm ring for two of them on the circle only.** The probes are T + T̄,
+  the (1, 1) operator and the lightest operator, which every c = 1 theory has; the others (the
+  currents, the momentum and winding towers, the twist fields above the lightest) are not offered.
+  On a warm ring the modulus and the lightest operator are computed on the circle alone, where the
+  free boson gives their matrix elements in closed form; on the orbifold and T, O and I they hear a
+  cold ring.
+* **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64, at 96 levels in each oscillator
+  sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest; in the
+  FFT a weight under 10⁻¹³ of the strongest is taken for rounding and dropped. A line under 20 Hz is not heard.
+* **A probe's cooling is a constant Q**, each line losing its power at a rate in proportion to its
+  frequency, not the ring's equilibrium as it cools; a restrike or a press mixes the fresh lines
+  with the old by their energies.
+* **Each line is one steady sine with its expected power.** In a real thermal ring every line
+  would flicker, its amplitude random from moment to moment (a sum of many states' random phases);
+  here it is the mean, so a held note is steady.
+* **The two pickups hear each line fully coherent**, turned by ψ, with their correlation on the
+  line (cos ψ) exactly the ring's. Where a line's cross-spectrum is weaker than its power (states
+  of several spins in one line), a real pair would be only partly coherent.
+* **Cooling is Newton's law**, one time constant for the whole ring and the ring in equilibrium
+  throughout; what carries the heat away is not modelled. A strike thermalises at once.
+* **Lines are cut** at 96 per ring (the faintest give their power to the ones kept, so the level
+  holds), at 20 kHz (the power above is lost, as it would be unheard), and at Δ = 64 (800 gaps on
+  the solids); the ring's energy above those is under 10⁻⁶ of its whole except in the hottest
+  rings at the largest radii.
+* **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
+  energies above the vacuum's.
+* The radius is limited to ⅛–8 and the rim speed to 0.9 v.
+
+## Quality
+
+High plays every line the ring lists, up to 96, on up to 32 rings. Medium keeps the loudest 48
+lines of each ring and, past 16 rings, damps the oldest; Low keeps 24 and damps past 8. The lines
+left out are the faintest, and their power goes to the ones kept, so a note keeps its level (within
+0.5 dB at the hardest strike) and its pitch; a very hot ring loses some of its faintest, highest
+lines. A probe's rings are trimmed the same way.
+
+## Prior art and references
+
+### The catalog
+
+* P. Ginsparg, "Curiosities at c = 1", *Nucl. Phys. B* 295, 153–170 (1988),
+  [doi:10.1016/0550-3213(88)90249-0](https://doi.org/10.1016/0550-3213(88)90249-0): the moduli
+  space of c = 1 theories, the orbifold line and the three isolated theories.
+* R. Dijkgraaf, E. Verlinde and H. Verlinde, "c = 1 conformal field theories on Riemann surfaces",
+  *Commun. Math. Phys.* 115, 649–690 (1988),
+  [doi:10.1007/BF01224132](https://doi.org/10.1007/BF01224132): the circle and orbifold theories
+  on surfaces of any genus, and the moduli space they share.
+* P. Ginsparg, "Applied Conformal Field Theory", Les Houches lectures (1988),
+  [arXiv:hep-th/9108028](https://arxiv.org/abs/hep-th/9108028): §8 on c = 1, the moduli space
+  (fig. 14) and the special points named here.
+* E. B. Kiritsis, "Proof of the completeness of the classification of rational conformal theories
+  with c = 1", *Phys. Lett. B* 217, 427–430 (1989),
+  [doi:10.1016/0370-2693(89)90073-7](https://doi.org/10.1016/0370-2693(89)90073-7).
+* L. Eberhardt and N. Levine, "Classification of c = 1 CFTs" (2026),
+  [arXiv:2609.16111](https://arxiv.org/abs/2609.16111): every unitary c = 1 theory with a
+  discrete spectrum is one of these, proved by solving the modular bootstrap; the isolated
+  theories' spectra as sums of circles' (eq. 3.65) and the radius convention used here.
+* J. M. Kosterlitz and D. J. Thouless, "Ordering, metastability and phase transitions in
+  two-dimensional systems", *J. Phys. C* 6, 1181–1203 (1973),
+  [doi:10.1088/0022-3719/6/7/010](https://doi.org/10.1088/0022-3719/6/7/010): the transition
+  whose critical point is where the two lines meet.
+
+### The ring and its heat
+
+* J. L. Cardy, "Operator content of two-dimensional conformally invariant theories",
+  *Nucl. Phys. B* 270, 186–204 (1986),
+  [doi:10.1016/0550-3213(86)90552-3](https://doi.org/10.1016/0550-3213(86)90552-3): the energies
+  of a conformal theory on a ring, and modular invariance as the constraint on its spectrum that
+  gives the hot ring's density of states.
+* E. Dyer and G. Gur-Ari, "2D CFT partition functions at late times", *JHEP* 08 (2017) 075,
+  [doi:10.1007/JHEP08(2017)075](https://doi.org/10.1007/JHEP08(2017)075): Z(β + it), the
+  partition function continued to complex temperature, whose energy-weighted form is this sound's
+  autocorrelation.
+* P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory* (Springer, 1997),
+  [doi:10.1007/978-1-4612-2256-9](https://doi.org/10.1007/978-1-4612-2256-9): the free boson,
+  its orbifold, theta functions, and the Ising and Dirac partition functions the tests check
+  against.
+
+* R. Kubo, "Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple
+  Applications to Magnetic and Conduction Problems", *J. Phys. Soc. Jpn.* 12, 570–586 (1957),
+  [doi:10.1143/JPSJ.12.570](https://doi.org/10.1143/JPSJ.12.570), and P. C. Martin and J.
+  Schwinger, "Theory of Many-Particle Systems. I", *Phys. Rev.* 115, 1342–1373 (1959),
+  [doi:10.1103/PhysRev.115.1342](https://doi.org/10.1103/PhysRev.115.1342): the response of a
+  thermal system to a probe as a correlation function, and the condition (KMS) that ties what it
+  gives back to what it takes, e^(−βω).
+
+### Earlier models and syntheses
+
+We know of no earlier instrument made from a conformal field theory. A line spectrum played as
+sines with random phases is the oldest additive synthesis; Forte's [Hydrogen Lamp](../hydrogen/)
+does it with an atom's lines.
+
+* M. Blencowe, M. Casey and K. Tan, "Notes on Quantum Soundscapes and Music" (2025),
+  [arXiv:2504.04624](https://arxiv.org/abs/2504.04624): measured power spectra of mechanical
+  oscillators near their quantum ground state, played back as sound with random phases.

@@ -14,7 +14,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder); the landing page lists those under Plugins.
 
-export const FORTE_VERSION = '0.54.0';
+export const FORTE_VERSION = '0.55.0';
 
 // Where each instrument's page keeps its settings in the browser (the Combinations page reads an
 // instrument's settings from there, as it was left on its own page).
@@ -603,6 +603,14 @@ export const INSTRUMENTS = [
     physics: 'Unstable states · the Breit–Wigner line · exponential decay · Γτ = ħ · time dilation',
     vibrates: 'matter', notes: 'ring',
     accent: '#ff6ad5',
+  },
+  {
+    id: 'cft', name: 'c = 1 Keyboard', section: 'phenomena', ready: true, version: '0.1.0', trim: -2,
+    plugin: { code: 'Ckey', ready: true },
+    tagline: 'Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
+    physics: 'Conformal field theory · the c = 1 catalog · thermal equilibrium on a ring · T-duality · spin and rotation',
+    vibrates: 'matter', notes: 'ring',
+    accent: '#8ef0d2',
   },
 ];
 
