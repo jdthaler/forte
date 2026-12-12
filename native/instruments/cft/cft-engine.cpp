@@ -217,6 +217,77 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   return n;
 }
 
+// ---- Probe rings ----
+
+double probeBeta(Probe p, Theory t, double R, double kT) { return kT > 0 ? 1 / (kT * probeNote(p, t, R)) : 0; }
+
+double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R) {
+  if (S.probe != LIGHTEST || (S.theory != CIRCLE && S.theory != ORBIFOLD) || dual(R) == S.R) return l.w;
+  const double delta = gapOf(S.theory, R);
+  if (S.beta > 0) return (static_cast<int>(l.key / 4096) - 2048) * delta + (static_cast<int>(l.key % 4096) - 2048); // jΔ + N
+  return delta + l.key; // a cold family: Δ + N
+}
+
+int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
+                   Scratch &s, const Ring::Out &o, double *total) {
+  K = std::min(K, MAX_LINES);
+  if (total) *total = 0;
+  if (!(eps > 0) || S.n == 0 || !(f0 > 0)) return 0;
+  const double c = (TAU * tau) * (TAU * tau), toF = f0 / note;
+  // each line's w at this radius (in s.power for now), and the lowest heard
+  double W = 0, flo = fmax;
+  for (int i = 0; i < S.n; i++) {
+    const double w = probeW(S, S.lines[i], R), f = toF * w;
+    s.power[i] = w;
+    if (f >= F_LOW && f < fmax) flo = std::min(flo, f);
+  }
+  // each line's share of the strike: the energy it carries, w (pa + pe), as the pulse reaches it
+  // (against the lowest line heard, so that nothing underflows: the shares are normalised)
+  double ws[PROBE_LINES];
+  for (int i = 0; i < S.n; i++) {
+    const ProbeLine &l = S.lines[i];
+    const double w = s.power[i], f = toF * w;
+    ws[i] = w; s.power[i] = 0;
+    if (f < F_LOW || f >= fmax) continue;
+    const double pw = w * (l.pa + l.pe) * fd::exp(-c * (f * f - flo * flo));
+    s.power[i] = pw; W += pw;
+  }
+  if (!(W > 0)) return 0;
+  // the strike's energy shared out, then cooled: a line at a × the note keeps e^(−a·age) of its share
+  // (power 2P, so that a²/2 = P)
+  double heard = 0;
+  for (int i = 0; i < S.n; i++) {
+    if (s.power[i] <= 0) continue;
+    const double a = std::max(ws[i] / note, 0.5);
+    const double pw = 2 * eps * (s.power[i] / W) * fd::exp(-(a - 1) * age);
+    s.power[i] = pw; heard += pw;
+  }
+  if (total) *total = heard / 2;
+  int n = 0;
+  for (int i = 0; i < S.n; i++) if (s.power[i] > LINE_FLOOR * heard) s.index[n++] = i;
+  if (n > K) {
+    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int a, int b) { return s.power[a] > s.power[b]; });
+    n = K;
+  }
+  double kept = 0;
+  for (int j = 0; j < n; j++) kept += s.power[s.index[j]];
+  const double share = kept > 0 ? std::sqrt(heard / kept) : 0;
+  // in key order, as the engine's oscillators are
+  int ord[MAX_LINES];
+  for (int j = 0; j < n; j++) ord[j] = s.index[j];
+  std::sort(ord, ord + n, [&](int a, int b) { return S.lines[a].key < S.lines[b].key; });
+  for (int j = 0; j < n; j++) {
+    const ProbeLine &l = S.lines[ord[j]];
+    const double P = l.pa + l.pe, xr = l.xar + l.xer, xi = l.xai + l.xei;
+    o.key[j] = l.key; o.freq[j] = toF * ws[ord[j]]; o.amp[j] = share * std::sqrt(s.power[ord[j]]);
+    // the second pickup, as for a heated ring's lines: cos ψ = Re X / P, the sign of ψ Im X's (or the line's own)
+    const double cp = P > 0 ? std::clamp(xr / P, -1.0, 1.0) : 1, sp = std::sqrt(std::max(0.0, 1 - cp * cp));
+    const bool up = std::abs(xi) > 1e-12 * P ? xi > 0 : (l.key * 2654435761u) & 0x80000000u;
+    o.cpsi[j] = cp; o.spsi[j] = up ? sp : -sp;
+  }
+  return n;
+}
+
 // ---- The engine ----
 
 namespace {
@@ -228,13 +299,15 @@ uint64_t mix(uint64_t x) {
   return x ^ (x >> 31);
 }
 Theory theoryOf(double v) { return static_cast<Theory>(std::clamp((int)std::lround(v), 0, THEORIES - 1)); }
+Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, PROBES - 1)); }
+bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
 } // namespace
 
 void CftEngine::Voice::clear() {
   on = down = damped = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1;
 }
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
@@ -265,6 +338,22 @@ void CftEngine::allNotesOff() {
   presses.clear();
 }
 
+// A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
+// longest ago). What it does not depend on is left out of its name, so that more rings share it.
+const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta) {
+  const bool hot = beta > 0 && probeHot(p, t);
+  if (!hot) { beta = 0; omega = 0; }
+  R = onLine(t) && (hot || p == LIGHTEST) ? dual(R) : 1; // R and 1/R are one theory
+  for (ProbeSpectrum &S : spectra) {
+    if (S.R >= 0 && S.probe == p && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.theta == theta) { S.used = ++uses; return S; }
+  }
+  ProbeSpectrum *S = &spectra[0];
+  for (ProbeSpectrum &x : spectra) if (x.used < S->used) S = &x;
+  S->probe = p; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->used = ++uses;
+  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work);
+  return *S;
+}
+
 // A strike leaves energy in the key's ring: the hardest strike's times the velocity squared, as a
 // mallet's kinetic energy goes. A ring still hot from the last takes it on top (energies add).
 void CftEngine::noteOn(int key, double velocity) {
@@ -287,8 +376,14 @@ void CftEngine::noteOn(int key, double velocity) {
     v->bend = w * expr.bendOf(key);
     v->lnR = fd::log(std::clamp(expr.slideOr(key, P[p::radius]), R_MIN, R_MAX));
     v->ring.start(theoryOf(P[p::theory]));
+    v->probe = probeOf(P[p::probe]);
   }
-  v->eps += P[p::energy] * velocity * velocity;
+  const double add = P[p::energy] * velocity * velocity;
+  if (v->probe != HEAT) { // a probe's strike: its lines start afresh, mixed with what still rings by energy
+    v->cooled = v->eps + add > 0 ? v->cooled * v->eps / (v->eps + add) : 0;
+    v->tau = P[p::pulse];
+  }
+  v->eps += add;
   v->struck = true;
   v->down = true; v->damped = false; v->lift = 1; v->age = ++strikes;
   // Quality: past 16 rings at Medium and 8 at Low, the oldest is damped as on key-up
@@ -323,7 +418,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[6] = {(double)v.key, v.eps, v.ring.kT(), v.ring.R, v.ring.f, (double)v.ring.theory};
+    const double vals[6] = {(double)v.key, v.eps, v.probe == HEAT ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 8 * v.probe)};
     for (int i = 0; i < 6; i++) m.values[6 * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(6 * c); m.key = (int16_t)left; post(m); c = 0; }
@@ -342,6 +437,7 @@ void CftEngine::process(float *L, float *R, int n) {
 
 // One chunk of every ring: its controls, its temperature, its lines, then the oscillators.
 void CftEngine::chunk(float *L, float *R, int n) {
+  chunks++;
   const double dt = n / fs, fmax = std::min(0.45 * fs, 20000.0);
   const double omega = P[p::rotation], theta = P[p::pickups] * (TAU / 360);
   const bool stereo = theta != 0;
@@ -356,12 +452,38 @@ void CftEngine::chunk(float *L, float *R, int n) {
     v.press.follow(v.down ? presses.of(v.key) : 0, n, fs);
     const double rate = 1 / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0);
     const double heat = P[p::press] * v.press.p * v.press.p;
-    if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
-    else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
-    if (!(v.eps > EPS_END)) { v.clear(); continue; }
-
-    v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4);
-    const int k = v.ring.lines(v.K, theta, scratch, {keys, freqs, amps, cpsi, spsi});
+    int k = 0;
+    if (v.probe == HEAT) {
+      if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
+      else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
+      if (!(v.eps > EPS_END)) { v.clear(); continue; }
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4);
+      k = v.ring.lines(v.K, theta, scratch, {keys, freqs, amps, cpsi, spsi});
+    } else {
+      // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
+      // (cooled counts the note's e-folds); a press keeps striking it, so its lines are partly fresh
+      if (v.eps < heat) {
+        const double e = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
+        v.cooled = e > 0 ? v.cooled * v.eps / e : 0; v.eps = e;
+      } else {
+        const double loss = rate * dt, e = v.eps * fd::exp(-loss);
+        if (e >= heat) { v.eps = e; v.cooled += loss; }
+        else { v.cooled = (v.cooled + loss) * e / heat; v.eps = heat; } // the press makes up what it lost
+      }
+      const Theory t = v.ring.theory;
+      const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, f0 = v.fKey * v.bend;
+      const double note = probeNote(v.probe, t, R);
+      // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
+      // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius
+      const int turn = static_cast<int>(&v - voices.data());
+      if (v.specR < 0 || (R != v.specR && (chunks + turn) % PROBE_EVERY == 0)) v.specR = R;
+      const double Rs = v.specR;
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp]), omega, theta);
+      double total = 0;
+      k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total);
+      if (!(total > EPS_END)) { v.clear(); continue; }
+      v.ring.R = R; v.ring.f = f0; v.ring.eps = v.eps; v.ring.omega = omega;
+    }
 
     // the lines against the oscillators, both in key order: a line kept moves its oscillator; a new
     // one takes a free slot and swells in from START, at its phase; an oscillator whose line has gone

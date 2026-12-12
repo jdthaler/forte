@@ -21,8 +21,11 @@
 // state i sounds at f_key · Δ_i / Δ_gap.
 #pragma once
 
+#include <complex>
 #include <cstdint>
 #include <vector>
+
+#include "forte/fft.h"
 
 namespace forte::cft {
 
@@ -78,13 +81,63 @@ double partition(Theory t, double R, double tau1, double tau2);
 // Z = Σ_i c_i e^(−β(Δ_i − Ωs_i)) (the torus Z at τ = (βΩ + iβ)/2π without its e^(β/12)), is summed
 // exactly: each circle's lattice, Σ_{m,n} e^(−β(m²/2R² + n²R²/2 − Ωmn)) (at Ω = 0 a product of two
 // theta functions, Θ(β/2R²) Θ(βR²/2)), and the oscillators, 1/Π_k (1 − e^(−β(1−Ω)k))(1 − e^(−β(1+Ω)k)).
-// mean = ⟨Δ⟩, the energy; slope = −∂⟨Δ⟩/∂β at fixed Ω (at Ω = 0 the variance of Δ).
-struct Ensemble { double Z, mean, slope; };
+// mean = ⟨Δ⟩, the energy; slope = −∂⟨Δ⟩/∂β at fixed Ω (at Ω = 0 the variance of Δ); h and hb its
+// two halves, ⟨h⟩ and ⟨h̄⟩ (h − h̄ the spin: equal when the ring does not turn); and the lattice's
+// own share of them (the primaries' p_L²/4 and p_R²/4, without the oscillators: the circle's
+// zero modes), with ⟨h h̄⟩ over the lattice, in lh, lhb, lhhb (summed over every part as weighed).
+struct Ensemble { double Z, mean, slope, h = 0, hb = 0, lh = 0, lhb = 0, lhhb = 0; };
 Ensemble ensemble(Theory t, double R, double beta, double omega = 0);
 // The β whose mean dimension is `mean` (> 0) at rotation omega, by Newton's method in ln β from
 // `guess` (0: none), at most `iterations` steps (the engine takes a few a chunk, from the last
 // chunk's). The ensemble at that β in *at, when given.
 double solveBeta(Theory t, double R, double mean, double omega = 0, double guess = 0, int iterations = 60, Ensemble *at = nullptr);
+
+// ---- Probes ----
+//
+// A strike is a probe. HEAT is the heat a mallet leaves: the ring shares it out in equilibrium
+// (above). The others are a local operator O acting on a ring at temperature 1/β turning at Ω; what
+// it sounds is the ring's spectral function,
+//   G(t, x) = Tr ρ O(t, x) O(0, 0) = Σ_{m,n} ρ_m |⟨n|O|m⟩|² e^(−iωt + iΔs·x),  ω = E_n − E_m, Δs = s_n − s_m,
+// a line at each |ω|: the ring taking ω from the probe (ω > 0) or giving it (ω < 0). At β = ∞ the
+// ring is in its vacuum and G is the operator's own conformal family. Three operators every theory has:
+//   ENERGY: the energy density T + T̄ (Δ = 2, spin ±2), its lines the Virasoro modes L_{−k} and L̄_{−k}:
+//     ⟨L_k L_{−k}⟩ = (2k⟨h⟩ + (k³ − k)/12)/(1 − e^(−β_L k)) (the algebra, with c = 1, and KMS), exact in
+//     every theory from its ⟨h⟩, β_L = β(1 − Ω) (and the right movers' with ⟨h̄⟩, β_R = β(1 + Ω)).
+//   MODULUS: the one exactly marginal operator (Δ = 2, spin 0): ∂X∂̄X on the circle and the orbifold,
+//     Σ_a J^a J̄^a on T, O and I.
+//   LIGHTEST: the lightest operator (Δ = the gap, spin 0): cos(X/R) on the circle (momentum; the
+//     winding's below R = 1), the twist field on the orbifold up to R = 2, on T, O and I the first rung
+//     of a rotor ladder.
+// Cold, each is exact in every theory: a scalar of dimension Δ (h = h̄ = Δ/2) has lines at Δ + N,
+// weights Σ_{a+b=N} (2h)_a (2h)_b/(a! b!) = (2Δ)_N/N!, spins a − b. Hot, ENERGY is exact everywhere;
+// MODULUS and LIGHTEST are computed on the circle, from the free boson by Wick's theorem (its zero
+// modes in the lattice's ensemble, its oscillators each in its own); on the other theories they
+// stay cold (their hot spectra need the theory's OPE coefficients).
+enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3 };
+constexpr int PROBES = 4;
+// A probe's line at w > 0 (in units of the energy per unit Δ): the weight of the ring taking it
+// (pa) and giving it (pe), each with its cross-spectrum at a second pickup θ round the ring,
+// Σ_s P_s e^(isθ) over the line's spins s (the momentum the ring takes with it, as it takes w).
+// key: the line's name, kept as R moves: k for ENERGY and MODULUS (w = k), N for a cold family,
+// (j + 2048)·4096 + N + 2048 for LIGHTEST on a hot circle, w = jΔ + N.
+struct ProbeLine { uint32_t key; double w, pa, pe, xar, xai, xer, xei; };
+// The Δ that sits on the key's note: 1 for ENERGY and MODULUS (their lowest lines are 2, 3, 4 …
+// times it, a missing fundamental), the gap for LIGHTEST and HEAT.
+double probeNote(Probe p, Theory t, double R);
+// Whether the probe's hot spectrum is computed for the theory (else a hot ring sounds as a cold one).
+bool probeHot(Probe p, Theory t);
+// What probeLines works in, allocated once.
+struct ProbeWork {
+  forte::FFT fft;                                 // the oscillators' distributions, by their generating functions
+  std::vector<std::complex<double>> a, b, c, d, e; // (each the FFT's size)
+  std::vector<ProbeLine> raw;                     // lines before they merge
+  ProbeWork();
+};
+// The probe's lines up to w ≤ D (at most 64), in increasing w, lines of one w merged (the lowest
+// key), the strongest `max` of them (by w·(pa + pe)); beta ≤ 0: a cold ring. The weight at w = 0
+// (no sound: the operator's mean square), as Σ P e^(isθ), in dc[0], dc[1] when given. Allocates
+// nothing.
+int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc = nullptr);
 
 // ---- What a ring plays ----
 //

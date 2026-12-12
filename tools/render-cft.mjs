@@ -37,6 +37,16 @@ const demos = [
   // the pickups apart and the ring turning one way, then the other: the spinning lines move
   // between the ears, the spinless ones stay in the middle
   ['06-pickups-apart-the-ring-turning', () => play(preset('Golden', { pickups: 90, press: 4, cooling: 4 }), 12, [[0.1, 'on', 45, 0.9], [0.15, 'pressure', 1, 45], ...sweep('rotation', 0, 0.7, 1, 4, false), ...sweep('rotation', 0.7, -0.7, 5, 9, false), ...sweep('rotation', -0.7, 0, 9.5, 11, false), [11.6, 'off', 45]])],
+  // the same phrase struck with T + T̄ (a missing fundamental), the lightest operator at R = 1 (odd
+  // harmonics) and the twist field of two Ising models (its note, 9 and 17 × above)
+  ['07-striking-with-an-operator', () => cat(...['Energy density on the vacuum', 'Lightest operator at R = 1', 'Twist field'].map((name) =>
+    play(preset(name), 3.4, notes(0.05, 0.4, [57, 60, 64], 0.7, 0.35).concat([[1.25, 'on', 45, 0.75], [3, 'off', 45]]))))],
+  // the lightest operator struck into a circle at R = 3, warmer each time: the rotor's odd harmonics fill in
+  ['08-a-warm-rotor-probed', () => play(preset('A hot rotor', { ringTemp: 0 }), 9, [0, 1, 2, 3.5].flatMap((kT, i) => [[2 * i, 'param', 'ringTemp', kT], [0.1 + 2 * i, 'on', 50, 0.75], [1.9 + 2 * i, 'off', 50]]))],
+  // T + T̄ on the icosahedral theory's ring, warmer each time: the note itself comes in
+  ['09-energy-density-in-a-warm-ring', () => play(preset('Energy density on a warm ring', { theory: 'icosahedral', ringTemp: 0 }), 9, [0, 0.4, 1, 2].flatMap((kT, i) => [[2 * i, 'param', 'ringTemp', kT], [0.1 + 2 * i, 'on', 48, 0.75], [1.9 + 2 * i, 'off', 48]]))],
 ];
 
-for (const [name, fn] of demos) saveExample(SLUG, name, await withRoom(fn(), 0.25, FS), FS);
+// node tools/render-cft.mjs [prefix …] renders only the demos whose names start with one of them
+const only = process.argv.slice(2);
+for (const [name, fn] of demos) if (!only.length || only.some((o) => name.startsWith(o))) saveExample(SLUG, name, await withRoom(fn(), 0.25, FS), FS);

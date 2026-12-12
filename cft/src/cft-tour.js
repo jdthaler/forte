@@ -62,4 +62,31 @@ The chord plays a Dirac fermion, two Ising models, the four-state Potts model, a
 
 Then the ring **turns**, one way and the other. Its heat goes preferentially into states that spin with it: the left and right movers are at different temperatures. Together the pickups and the rotation are the two halves of the torus's τ₁, as the temperature and time are of τ₂.`,
   },
+  {
+    title: 'Striking with an operator',
+    views: ['Lines', 'Spectrum'],
+    set: { probe: 'energy', cooling: 2.5 },
+    play: [
+      note('A3', { dur: 1.8, vel: 0.7 }),
+      { at: 2, set: { probe: 'lightest', radius: 1 } }, note('A3', { at: 2.05, dur: 1.8, vel: 0.7 }),
+      { at: 4, set: { theory: 'orbifold', radius: 1.414214, pulse: 0.015 } }, note('A3', { at: 4.05, dur: 2.5, vel: 0.7 }),
+    ],
+    text: `Heat is one way to strike the ring. The other is a **local operator**, struck in at one point for a moment: you hear the states it makes, each line at an energy the ring takes from it. Three operators exist in every c = 1 theory. The **energy density** T + T̄ makes the Virasoro modes, lines at 2, 3, 4 … × the note with weights (k³ − k)/12, and the note itself is a missing fundamental.
+
+The **lightest operator** makes its own family, lines at Δ + 1, Δ + 2 … with weights (2Δ)ₙ/n!, its dimension Δ on the note. At R = 1 it has Δ = ½, and the family is the odd harmonics; in two Ising models it is the twist field, Δ = ⅛, whose next lines are 9 and 17 × the note. **Probe time** is how long the operator acts: shorter reaches higher lines.`,
+  },
+  {
+    title: 'A warm ring, probed',
+    views: ['Lines', 'States'],
+    set: { probe: 'lightest', radius: 3, cooling: 2.5 },
+    play: [
+      note('A3', { dur: 1.8, vel: 0.7 }),
+      { at: 2, set: { ringTemp: 1 } }, note('A3', { at: 2.05, dur: 1.8, vel: 0.7 }),
+      { at: 4, set: { ringTemp: 2 } }, note('A3', { at: 4.05, dur: 1.8, vel: 0.7 }),
+      { at: 6, set: { ringTemp: 3.5 } }, note('A3', { at: 6.05, dur: 2.5, vel: 0.7 }),
+    ],
+    text: `Now warm the ring first, with **Ring temperature**, and strike the operator into it. A cold ring can only take energy; a warm one is already in many states, and the operator moves each one to its neighbours, taking energy or giving it back. What you hear is the ring's **thermal spectral function**, the same Z(τ) as heat but with the operator inside the trace.
+
+At R = 3 the lightest operator is a unit of momentum, e^(iX/R), and the ring is a quantum rotor: it moves the rotor from m to m + 1, a line at (2m + 1) × the note. Cold, only m = 0 is filled and you hear the note alone; warmer, the odd harmonics come in, as many as the heat has filled. T + T̄ can be heated in every theory (its lines follow from the mean energy alone); the modulus and the lightest operator, on the circle.`,
+  },
 ]);

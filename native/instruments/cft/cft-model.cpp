@@ -254,7 +254,15 @@ Ensemble ensemble(Theory t, double R, double beta, double omega) {
       S2 += ps[i].weight * (A * A * a.t2 * b.t0 + 2 * A * B * a.t1 * b.t1 + B * B * a.t0 * b.t2);
     }
     const double s1 = S1 / S;
-    return {S / (c.prod * c.prod), 2 * c.mean - s1, 2 * c.var + S2 / S - s1 * s1};
+    // the lattice's ⟨h h̄⟩: h h̄ = (A m² − B n²)², so its mean is A²⟨m⁴⟩ − 2AB⟨m²n²⟩ + B²⟨n⁴⟩
+    double HH = 0;
+    for (int i = 0; i < np; i++) {
+      const double r2 = ps[i].radius * ps[i].radius, A = 1 / (2 * r2), B = r2 / 2;
+      const Theta a = theta(A * beta), b = theta(B * beta);
+      HH += ps[i].weight * (A * A * a.t2 * b.t0 - 2 * A * B * a.t1 * b.t1 + B * B * a.t0 * b.t2) / 4;
+    }
+    const double mean = 2 * c.mean - s1;
+    return {S / (c.prod * c.prod), mean, 2 * c.var + S2 / S - s1 * s1, mean / 2, mean / 2, -s1 / 2, -s1 / 2, HH / S};
   }
   // turning: the left movers at β(1 − Ω), the right movers at β(1 + Ω)
   const double bl = beta * (1 - omega), br = beta * (1 + omega);
@@ -268,7 +276,8 @@ Ensemble ensemble(Theory t, double R, double beta, double omega) {
   const double h = L.h / L.s, hb = L.hb / L.s;
   const double vh = cl.var + L.hh / L.s - h * h, vhb = cr.var + L.hbhb / L.s - hb * hb, cov = L.hhb / L.s - h * hb;
   // −∂⟨Δ⟩/∂β = Cov(Δ, (1 − Ω)h + (1 + Ω)h̄)
-  return {L.s / (cl.prod * cr.prod), cl.mean + cr.mean + h + hb, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb)};
+  return {L.s / (cl.prod * cr.prod), cl.mean + cr.mean + h + hb, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb),
+          cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s};
 }
 
 double solveBeta(Theory t, double R, double mean, double omega, double guess, int iterations, Ensemble *at) {
@@ -293,6 +302,292 @@ double solveBeta(Theory t, double R, double mean, double omega, double guess, in
   }
   if (at) *at = e;
   return fd::exp(u);
+}
+
+// ---- Probes ----
+
+namespace {
+
+constexpr int KO = 96;            // oscillator modes and levels a probe's sums go to (D ≤ 64, and room for the hot ring's emission)
+constexpr int NB = 96;            // a chiral half's levels, −NB … NB
+constexpr int RAW = 32768;        // lines before they merge
+constexpr double TINY = 1e-300;
+constexpr double SMALL = 1e-18;   // a weight under this (of the whole) is no line
+
+bool coldBeta(double beta) { return !(beta > 0) || !(beta < 1e290); }
+
+// n_k = 1/(e^(bk) − 1), the Bose occupation of a chiral boson's k-th mode at inverse temperature b
+double bose(double b, int k) { return 1 / fd::expm1(b * k); }
+
+struct Cx { double re, im; };
+
+// Lines at whole w, taken (w > 0) and given (w < 0), and the rest at w = 0.
+struct Bins {
+  double pa[65] = {}, pe[65] = {}, xa[65][2] = {}, xe[65][2] = {}, dc[2] = {};
+  // a transition of weight P to w (taken: w > 0), its spin s, at the second pickup's e^(isθ) = e
+  void add(int w, double P, Cx e) {
+    if (w > 0) { pa[w] += P; xa[w][0] += P * e.re; xa[w][1] += P * e.im; }
+    else if (w < 0) { pe[-w] += P; xe[-w][0] += P * e.re; xe[-w][1] -= P * e.im; } // given: its spin from the ring giving it, −s
+    else { dc[0] += P * e.re; dc[1] += P * e.im; }
+  }
+  int out(int D, ProbeLine *o) const {
+    int n = 0;
+    for (int k = 1; k <= D; k++) {
+      if (!(pa[k] + pe[k] > 0)) continue;
+      o[n++] = {static_cast<uint32_t>(k), static_cast<double>(k), pa[k], pe[k], xa[k][0], xa[k][1], xe[k][0], xe[k][1]};
+    }
+    return n;
+  }
+};
+
+// A cold ring probed by a scalar primary of weights (h, h): its conformal family, lines at 2h + N
+// with weights Σ_{a+b=N} c_a c_b, c_a = (2h)_a/a!, spins a − b.
+int coldFamily(double h, double D, double theta, ProbeLine *o) {
+  double c[KO + 1];
+  c[0] = 1;
+  for (int a = 1; a <= KO; a++) c[a] = c[a - 1] * (2 * h + a - 1) / a;
+  int n = 0;
+  for (int N = 0; N <= KO && 2 * h + N <= D * (1 + 1e-12); N++) {
+    double P = 0, xr = 0, xi = 0;
+    for (int a = 0; a <= N; a++) {
+      const double w = c[a] * c[N - a], s = (2 * a - N) * theta;
+      P += w; xr += w * fd::cos(s); xi += w * fd::sin(s);
+    }
+    o[n++] = {static_cast<uint32_t>(N), 2 * h + N, P, 0, xr, xi, 0, 0};
+  }
+  return n;
+}
+
+// T + T̄: Virasoro modes, from ⟨h⟩ and ⟨h̄⟩ and the movers' temperatures (b ≤ 0: cold).
+int energyLines(double hL, double hR, double bL, double bR, double D, double theta, ProbeLine *o) {
+  int n = 0;
+  for (int k = 1; k <= static_cast<int>(D + 1e-9); k++) {
+    const double vac = (static_cast<double>(k) * k * k - k) / 12;
+    const double AL = 2 * k * hL + vac, AR = 2 * k * hR + vac;
+    const double qL = bL > 0 ? fd::exp(-bL * k) : 0, qR = bR > 0 ? fd::exp(-bR * k) : 0;
+    const double paL = bL > 0 ? AL / -fd::expm1(-bL * k) : AL, paR = bR > 0 ? AR / -fd::expm1(-bR * k) : AR;
+    const double peL = paL * qL, peR = paR * qR;
+    if (!(paL + paR > 0)) continue;
+    const double cs = fd::cos(k * theta), sn = fd::sin(k * theta);
+    // the left movers' lines carry spin +k (taken or given: the ring gives back what L_k takes), the right movers' −k
+    o[n++] = {static_cast<uint32_t>(k), static_cast<double>(k), paL + paR, peL + peR,
+              (paL + paR) * cs, (paL - paR) * sn, (peL + peR) * cs, (peL - peR) * sn};
+  }
+  return n;
+}
+
+// The modulus on a hot circle: ∂X∂̄X = (α_0 + oscillators)(ᾱ_0 + oscillators), α_0² = 2h of the lattice.
+// One chiral current's correlator without its zero mode, O(t) = Σ_k k[(1 + n_k) e^(−ikt) + n_k e^(ikt)]:
+// a line at a ≠ 0 (taken a > 0, given a < 0) of weight |a|(1 + n_a) or |a| n_|a|, spin ±a.
+int modulusLines(double R, double beta, double omega, double D, double theta, ProbeLine *o, double *dc) {
+  const Ensemble e = ensemble(CIRCLE, R, beta, omega);
+  const double bL = beta * (1 - omega), bR = beta * (1 + omega);
+  double OL[2 * KO + 1], OR[2 * KO + 1];
+  for (int k = 1; k <= KO; k++) {
+    const double nL = bose(bL, k), nR = bose(bR, k);
+    OL[KO + k] = k * (1 + nL); OL[KO - k] = k * nL;
+    OR[KO + k] = k * (1 + nR); OR[KO - k] = k * nR;
+  }
+  OL[KO] = OR[KO] = 0;
+  Cx es[4 * KO + 1];
+  for (int s = -2 * KO; s <= 2 * KO; s++) es[s + 2 * KO] = {fd::cos(s * theta), fd::sin(s * theta)};
+  auto E = [&](int s) { return es[s + 2 * KO]; };
+  Bins B;
+  const int Dw = static_cast<int>(D + 1e-9);
+  // ⟨α_0² ᾱ_0²⟩, the mean square: no line
+  B.add(0, 4 * e.lhhb, {1, 0});
+  for (int a = -KO; a <= KO; a++) {
+    if (a == 0) continue;
+    // the zero mode of one side with the other's oscillators: 2⟨h̄⟩ O_L(t) + 2⟨h⟩ O_R(t)
+    if (std::abs(a) <= Dw) {
+      B.add(a, 2 * e.lhb * OL[KO + a], E(a));   // left: spin a
+      B.add(a, 2 * e.lh * OR[KO + a], E(-a));   // right: spin −a
+    }
+    // both sides' oscillators: O_L(t) O_R(t)
+    const int bmin = std::max(-KO, -Dw - a), bmax = std::min(KO, Dw - a);
+    for (int b = bmin; b <= bmax; b++) {
+      if (b == 0) continue;
+      B.add(a + b, OL[KO + a] * OR[KO + b], E(a - b));
+    }
+  }
+  if (dc) { dc[0] = B.dc[0]; dc[1] = B.dc[1]; }
+  return B.out(Dw, o);
+}
+
+// The oscillators of cos(X/r)'s two chiral halves (weight H each) in their ensembles at inverse
+// temperatures bL and bR (> 0), by their generating functions on FFT_N points t = 2πj/FFT_N: each
+// half's, Σ_N P(N) e^(−iNt), is the vacuum's (1 − e^(−it))^(−2H) = Σ_N (2H)_N/N! e^(−iNt) (to N ≤ NB)
+// times each mode's thermal factor exp(x_k(e^(−ikt) + e^(ikt) − 2)), x_k = 2H n_k/k (as many quanta
+// of k taken as given, each a Poisson count of mean x_k). Into Po[N], Xo[N] (N mod FFT_N): the two
+// halves' energies added, Σ_a P_L(a) P_R(N − a), and the same with each pair's spin a − (N − a) at
+// the second pickup, e^(i(2a − N)θ). Each half spans −S … NB + S, S its thermal spread, and the
+// two −2S … 2NB + 2S: inside FFT_N with room.
+constexpr int FFT_N = 512;
+void vertexHalves(double H, double bL, double bR, double theta, ProbeWork &w, double *Po, std::complex<double> *Xo) {
+  using C = std::complex<double>;
+  C *V = w.a.data(), *L = w.b.data(), *R = w.c.data(), *Lt = w.d.data(), *Rt = w.e.data();
+  // the vacuum's, and each half's thermal factor exp(E(t)), E = Σ_k x_k(e^(−ikt) + e^(ikt)) − 2Σx_k
+  std::fill(V, V + FFT_N, C(0));
+  double c = 1;
+  for (int N = 0; N <= NB; N++) { V[N] = c; c *= (2 * H + N) / (N + 1); }
+  w.fft.forward(V);
+  for (int half = 0; half < 2; half++) {
+    C *E = half ? R : L;
+    const double b = half ? bR : bL;
+    std::fill(E, E + FFT_N, C(0));
+    double sum = 0;
+    for (int k = 1; k < FFT_N / 2; k++) {
+      const double x = 2 * H * bose(b, k) / k;
+      if (!(x > 1e-18)) break; // n_k falls as k grows
+      E[k] = E[FFT_N - k] = x; sum += x;
+    }
+    E[0] = -2 * sum;
+    w.fft.forward(E);
+    for (int j = 0; j < FFT_N; j++) E[j] = V[j] * fd::exp(E[j].real()); // the half's generating function
+  }
+  // the energies added: the product of the two
+  for (int j = 0; j < FFT_N; j++) Lt[j] = L[j] * R[j];
+  w.fft.inverse(Lt);
+  for (int j = 0; j < FFT_N; j++) Po[j] = Lt[j].real();
+  // with the spins: P_L(a) e^(iaθ) and P_R(b) e^(−ibθ), the halves' distributions turned, then together
+  w.fft.inverse(L); w.fft.inverse(R);
+  for (int j = 0; j < FFT_N; j++) {
+    const int n = j < FFT_N / 2 ? j : j - FFT_N;
+    const double cs = fd::cos(n * theta), sn = fd::sin(n * theta);
+    Lt[j] = L[j].real() * C(cs, sn); Rt[j] = R[j].real() * C(cs, -sn);
+  }
+  w.fft.forward(Lt); w.fft.forward(Rt);
+  for (int j = 0; j < FFT_N; j++) Xo[j] = Lt[j] * Rt[j];
+  w.fft.inverse(Xo);
+}
+
+// cos(X/r) on a hot circle (r ≥ 1): the zero modes jump m → m ± 1 (w = (2m + 1)/2r², the ring
+// taking the winding n's spin n with it), weighed by the lattice's ensemble; the two oscillator
+// halves add their energies (the left's spin its energy, the right's minus it).
+int lightestLines(double R, double beta, double omega, double D, double theta, ProbeLine *raw, int maxRaw, ProbeWork &work, double *dc) {
+  const double r = dual(R), A = 1 / (2 * r * r), B = r * r / 2, H = A / 2, delta = 2 * H;
+  const double bL = beta * (1 - omega), bR = beta * (1 + omega);
+  // the zero modes: each m's weight and cross-spectrum, summed over n
+  const int M = std::min(64, static_cast<int>(std::sqrt(46 / (beta * A * (1 - omega * omega)))) + 1);
+  const int Nn = std::min(200, static_cast<int>(std::sqrt(46 / (beta * B))) + 2);
+  double P0[129];
+  Cx X0[129];
+  double S = 0;
+  for (int m = -M; m <= M; m++) {
+    const int n0 = static_cast<int>(std::lround(omega * m / (2 * B)));
+    double p = 0;
+    Cx x{0, 0};
+    for (int n = n0 - Nn; n <= n0 + Nn; n++) {
+      const double ex = -beta * (A * m * m + B * n * n - omega * m * n);
+      if (ex < -46) continue;
+      const double w = fd::exp(ex);
+      p += w; x.re += w * fd::cos(n * theta); x.im += w * fd::sin(n * theta);
+    }
+    P0[m + 64] = p; X0[m + 64] = x; S += p;
+  }
+  // the oscillators: the two halves' energies added (N mod FFT_N), and their spins
+  double Po[FFT_N];
+  std::complex<double> Xo[FFT_N];
+  vertexHalves(H, bL, bR, theta, work, Po, Xo);
+  double most = 0;
+  for (int i = 0; i < FFT_N; i++) most = std::max(most, Po[i]);
+  // the lines, each zero-mode jump m → m + 1 with each oscillator energy N, the ring taking
+  // w = jΔ + N > 0 (j = 2m + 1); and its partner, the ring giving it back: m' = −m − 1, −N
+  int n = 0;
+  if (dc) dc[0] = dc[1] = 0;
+  auto at = [](int N) { return N < 0 ? N + FFT_N : N; };
+  for (int m = -M; m <= M; m++) {
+    const double p0 = P0[m + 64] / S;
+    if (p0 < SMALL) continue;
+    const Cx x0{X0[m + 64].re / S, X0[m + 64].im / S};
+    const int j = 2 * m + 1, mg = -m - 1;
+    const bool partner = mg >= -M;
+    const double pg = partner ? P0[mg + 64] / S : 0;
+    const Cx xg = partner ? Cx{X0[mg + 64].re / S, X0[mg + 64].im / S} : Cx{0, 0};
+    const int lo = std::max(-FFT_N / 2 + 1, static_cast<int>(std::floor(-j * delta))), hi = std::min(FFT_N / 2 - 1, static_cast<int>(std::ceil(D - j * delta)));
+    for (int N = lo; N <= hi; N++) {
+      const double w = j * delta + N;
+      if (w > D * (1 + 1e-12) || w < -1e-9) continue;
+      // (the FFT's rounding, ~1e−16 of the most, is no line: a weight under 1e−13 of it is taken as none)
+      const double qa = Po[at(N)] > 1e-13 * most ? Po[at(N)] : 0, qe = Po[at(-N)] > 1e-13 * most ? Po[at(-N)] : 0;
+      const double pa = p0 * qa, pe = pg * qe;
+      if (!(pa > SMALL) && !(pe > SMALL)) continue;
+      const Cx xa = qa > 0 ? Cx{x0.re * Xo[at(N)].real() - x0.im * Xo[at(N)].imag(), x0.re * Xo[at(N)].imag() + x0.im * Xo[at(N)].real()} : Cx{0, 0};
+      // given: its spin the other way, the conjugate
+      const Cx xe = qe > 0 ? Cx{xg.re * Xo[at(-N)].real() - xg.im * Xo[at(-N)].imag(), -(xg.re * Xo[at(-N)].imag() + xg.im * Xo[at(-N)].real())} : Cx{0, 0};
+      if (w < 1e-9) { if (dc) { dc[0] += xa.re; dc[1] += xa.im; } continue; } // (its partner is a jump at w = 0 of its own)
+      if (n >= maxRaw) continue;
+      raw[n++] = {static_cast<uint32_t>((j + 2048) * 4096 + (N + 2048)), w, pa, pe, xa.re, xa.im, xe.re, xe.im};
+    }
+  }
+  return n;
+}
+
+} // namespace
+
+ProbeWork::ProbeWork() : fft(FFT_N), a(FFT_N), b(FFT_N), c(FFT_N), d(FFT_N), e(FFT_N), raw(RAW) {}
+
+double probeNote(Probe p, Theory t, double R) { return p == ENERGY || p == MODULUS ? 1 : gapOf(t, R); }
+
+bool probeHot(Probe p, Theory t) { return p == HEAT || p == ENERGY || t == CIRCLE; }
+
+int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc) {
+  D = std::min(D, 64.0);
+  if (dc) dc[0] = dc[1] = 0;
+  const bool cold = coldBeta(beta) || !probeHot(p, t);
+  ProbeLine *raw = work.raw.data();
+  int n = 0;
+  switch (p) {
+    case HEAT: return 0;
+    case ENERGY: {
+      if (cold) { n = energyLines(0, 0, 0, 0, D, theta, raw); break; }
+      const Ensemble e = ensemble(t, R, beta, omega);
+      n = energyLines(e.h, e.hb, beta * (1 - omega), beta * (1 + omega), D, theta, raw);
+      break;
+    }
+    case MODULUS:
+      n = cold ? coldFamily(1, D, theta, raw) : modulusLines(R, beta, omega, D, theta, raw, dc);
+      break;
+    case LIGHTEST:
+      n = cold ? coldFamily(gapOf(t, R) / 2, D, theta, raw) : lightestLines(R, beta, omega, D, theta, raw, RAW, work, dc);
+      break;
+  }
+  // lines of one w are one line; then the strongest max of them, in increasing w. Only the lightest
+  // operator's can meet, (j − j')Δ whole for odd j, j' (Δ = 1/2R², rational R² with a small
+  // denominator); else the strongest are taken first, and only they are sorted.
+  const auto byW = [](const ProbeLine &a, const ProbeLine &b) { return a.w < b.w; };
+  const auto byPower = [](const ProbeLine &a, const ProbeLine &b) { return a.w * (a.pa + a.pe) > b.w * (b.pa + b.pe); };
+  bool meet = false;
+  if (p == LIGHTEST && !cold) {
+    const double delta = 1 / (2 * dual(R) * dual(R));
+    int J = 1;
+    for (int i = 0; i < n; i++) J = std::max(J, static_cast<int>(raw[i].key / 4096) - 2048);
+    for (int q = 1; q <= J && !meet; q++) { const double x = 2 * q * delta; meet = std::abs(x - std::round(x)) < 1e-9 * std::max(1.0, x); }
+  }
+  if (!meet) {
+    if (n > max) { std::nth_element(raw, raw + max, raw + n, byPower); n = max; }
+    std::sort(raw, raw + n, byW);
+    std::copy(raw, raw + n, out);
+    return n;
+  }
+  std::sort(raw, raw + n, byW);
+  int m = 0;
+  for (int i = 0; i < n;) {
+    ProbeLine l = raw[i++];
+    while (i < n && raw[i].w - l.w <= 1e-9 * l.w) {
+      const ProbeLine &q = raw[i++];
+      l.pa += q.pa; l.pe += q.pe; l.xar += q.xar; l.xai += q.xai; l.xer += q.xer; l.xei += q.xei;
+      l.key = std::min(l.key, q.key);
+    }
+    raw[m++] = l;
+  }
+  if (m > max) {
+    std::nth_element(raw, raw + max, raw + m, byPower);
+    m = max;
+    std::sort(raw, raw + m, byW);
+  }
+  std::copy(raw, raw + m, out);
+  return m;
 }
 
 // ---- What a ring plays ----

@@ -33,22 +33,33 @@ const shell = createShell({
   onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
 
+const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator' };
+// a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
+const heatable = (probe, t) => probe === 'energy' || (probe !== 'heat' && t === 'circle');
+
 // The last key's ring as it is now (from the frames), or as the next strike would leave it.
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
-  return { key: focus, theory: P.theory, R: P.radius, eps: P.energy * P.velocity * P.velocity, f: tunedFreq(P, focus), live: false };
+  return { key: focus, theory: P.theory, probe: P.probe, R: P.radius, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), live: false };
 }
-// what it plays, as the engine lists it (computed again when a frame or a control changes)
+// what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
+// the ring's own, in units of the energy per unit Δ (a probe's ring's: its temperature's, or ∞)
 let play = null;
 function playing() {
   if (play) return play;
-  const P = shell.P, r = focusRing();
-  const got = model.ring({ theory: r.theory, R: r.R, omega: P.rotation, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta: (P.pickups * Math.PI) / 180 });
-  play = { ring: r, ...got };
-  spectrum.set(r.f, got.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
-  const temp = `kT = ${got.kT.toFixed(2)} quanta`;
-  $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · ${temp}`;
+  const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
+  if (r.probe === 'heat') {
+    const got = model.ring({ theory: r.theory, R: r.R, omega: P.rotation, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
+    play = { ring: r, ...got };
+    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+  } else {
+    const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
+    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: P.rotation, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta });
+    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R)) : Infinity };
+    $('#lines-read').textContent = `${noteName(focus)} · ${PROBE_NAMES[r.probe]} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}`;
+  }
+  spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
   return play;
 }
 
@@ -142,13 +153,14 @@ animate(() => {
   const { ctx, w, h } = fit($('#lines'));
   ctx.clearRect(0, 0, w, h);
   const { ring, lines } = playing(), P = shell.P;
-  const top = Math.max(8, Math.min(64, 20000 / ring.f));
+  const top = Math.max(8, Math.min(64, 20000 / ring.f)), lo = lines.some((l) => l.f < 0.99 * ring.f) ? 0.5 : 1; // (a hot ring's probe can sound under the note)
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB, H = y0 - padT;
-  const X = (ratio) => padL + ((w - padL - padR) * Math.log(ratio)) / Math.log(top);
+  const X = (ratio) => padL + ((w - padL - padR) * Math.log(ratio / lo)) / Math.log(top / lo);
   const Y = (db) => y0 - (H * (Math.max(DB_LO, Math.min(DB_HI, db)) - DB_LO)) / (DB_HI - DB_LO);
   ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
   ctx.textAlign = 'center';
-  for (const r of [1, 2, 4, 8, 16, 32, 64]) {
+  for (const r of [0.5, 1, 2, 4, 8, 16, 32, 64]) {
+    if (r < lo) continue;
     if (r > top) break;
     const x = X(r); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${r}×`, x, h - 5);
   }
@@ -157,7 +169,7 @@ animate(() => {
   const stereo = P.pickups > 0;
   for (const l of lines) {
     const ratio = l.f / ring.f;
-    if (ratio > top) continue;
+    if (ratio > top || ratio < lo) continue;
     const x = X(ratio), db = 20 * Math.log10(Math.max(l.amp, 1e-9));
     // where it sits between the ears: ψ from −π to π, left to right
     const psi = Math.atan2(l.spsi, l.cpsi);
@@ -240,8 +252,8 @@ animate(() => {
   for (let s = -Math.floor(S / step) * step; s <= S; s += step) { const x = X(s); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${s}`, x, h - 5); }
   ctx.textAlign = 'right';
   for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
-  // each state's share of the heat, c Δ e^(−β(Δ − Ωs)), against the most any holds
-  const weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - P.rotation * (st.h - st.hb)));
+  // each state's share of the heat, c Δ e^(−β(Δ − Ωs)), against the most any holds (a cold ring's: none)
+  const weight = (st) => (beta === Infinity ? 0 : st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - P.rotation * (st.h - st.hb))));
   let most = 0;
   for (const st of statesOf.states) most = Math.max(most, weight(st));
   for (const st of statesOf.states) {
@@ -253,7 +265,7 @@ animate(() => {
     ctx.beginPath(); ctx.arc(x, y, 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  $('#states-read').textContent = `${noteName(focus)} · spin across, Δ/Δ_gap up`;
+  $('#states-read').textContent = `${noteName(focus)}${beta === Infinity ? ' · a cold ring' : ''} · spin across, Δ/Δ_gap up`;
 }, $('#states'));
 
 playing();
