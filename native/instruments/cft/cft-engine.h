@@ -1,0 +1,140 @@
+// cft-engine.h — the real-time part, on the engine contract (forte/engine.h). Each key is a ring of
+// one c = 1 theory (cft-model.h), sized so that its lightest state is the key's note. A strike leaves
+// energy in it, which it shares out as heat; what is heard is its thermal spectrum, every line at a
+// state's energy, as loud as the energy that state holds, with random phases: the strongest lines
+// as oscillators, turned exactly once a sample, their amplitudes and frequencies moved once a chunk.
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <vector>
+
+#include "forte/engine.h"
+#include "forte/expression.h"
+#include "forte/press.h"
+#include "cft-model.h"
+#include "cft-params.h"
+
+namespace forte::cft {
+
+constexpr int MAX_LINES = 96;       // lines a ring sounds at once, at High (Medium 48, Low 24)
+constexpr int MAX_FAMILIES = 2048;  // moving families a ring keeps (fewer: its cut comes down)
+constexpr double D_MAX = 64;        // the highest Δ a ring ever plays
+constexpr double LINE_FLOOR = 1e-8; // a line's power under which it is not played, over the ring's (−80 dB)
+
+// The fixed lines of every theory, built once (the first engine builds them, never the audio thread).
+struct Catalog {
+  std::vector<Family> fixed[THEORIES];
+  std::vector<Spin> spins[THEORIES]; // each fixed line's states by spin (Family::so, sn)
+  int most = 0; // the most lines any theory has
+  Catalog();
+};
+const Catalog &catalog();
+// The highest Δ a theory's fixed lines go to: 64, or 800 gaps on the isolated theories (where
+// they crowd in: their lines are k/72, k/288 and k/1800 apart).
+double fixedMax(Theory t);
+
+// What a scratch for Ring::lines needs: a power and an index for every line a ring can have.
+struct Scratch {
+  std::vector<double> power;
+  std::vector<int> index;
+  Scratch() : power(catalog().most + MAX_FAMILIES), index(catalog().most + MAX_FAMILIES) {}
+};
+
+// One key's ring: its theory, radius and lines, and its temperature.
+class Ring {
+ public:
+  Ring() { moving.resize(MAX_FAMILIES); }
+  void start(Theory t);
+  // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
+  // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
+  // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out.
+  void update(double R, double omega, double f, double eps, double fmax, int iterations);
+  // Its strongest lines, up to K, each with power over LINE_FLOOR of the ring's: their keys
+  // (Family::key), frequencies (Hz) and amplitudes (Σ a²/2 = eps, for all the ring's lines), in key
+  // order; and as heard by a second pickup theta (radians) round the ring, each line's phase
+  // there over the first's, ψ (cos and sin): its states of spin s are s·theta ahead, so the two
+  // pickups' cross-spectrum is Σ_s P_s e^(isθ), whose real part cos ψ keeps (the sign of ψ that of
+  // the imaginary part, or the line's own when that is none). Returns how many.
+  struct Out { uint32_t *key; double *freq, *amp, *cpsi, *spsi; };
+  int lines(int K, double theta, Scratch &s, const Out &o) const;
+
+  Theory theory = CIRCLE;
+  double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
+  double gap = 1, beta = 0, Z = 1, mean = 0;
+  double kT() const { return beta > 0 ? 1 / (beta * gap) : 0; } // the temperature, in quanta of the gap
+
+ private:
+  void enumerate(double cut);
+  double cutNow() const; // the highest Δ worth playing now
+  std::vector<Family> moving;
+  int nMoving = 0, nFixed = 0;
+  double encR = -1, encCut = -1;
+};
+
+// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), six numbers
+// each (its key, its energy in quanta, its temperature in quanta, its radius, the frequency of its
+// lightest line, its theory), FRAME_RINGS to a message; a message's key is how many more rings the
+// frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
+enum MessageType : uint16_t { kFrame = 0 };
+constexpr int FRAME_RINGS = 5;
+constexpr double FRAME_T = 1.0 / 30;
+
+class CftEngine : public Engine {
+ public:
+  static constexpr int kMaxVoices = 32;
+  explicit CftEngine(double fs);
+  void setParams(const double *P) override;
+  void noteOn(int key, double velocity) override;
+  void noteOff(int key, double velocity) override;
+  void setSustain(bool on) override;
+  void allNotesOff() override;
+  void bend(double value) override { wheel = value; }
+  void noteBend(double ratio, int key) override { expr.setBend(ratio, key); }
+  void slide(double value, int key) override { expr.setSlide(value, key); }
+  void pressure(double value, int key) override { presses.set(value, key); }
+  int voiceCount() const override;
+  void process(float *L, float *R, int n) override;
+
+  struct Voice {
+    bool on = false, down = false, damped = false;
+    bool struck = false; // a strike since the last chunk: its lines may jump at once
+    int key = 0, K = MAX_LINES;
+    uint64_t seed = 0, age = 0;
+    Ring ring;
+    double fKey = 0;     // its lightest line at rest (Hz), in the keyboard's tuning
+    double bend = 1;     // the bend now (a ratio: the ring's size, over its own)
+    double lnR = 0;      // ln of its radius now
+    double eps = 0;      // its energy, in quanta of its lightest state
+    double lift = 1;     // its damper's time over the control's (Lift)
+    Press press;
+    // its oscillators: slots, and the ones sounding in key order
+    static constexpr int SLOTS = 2 * MAX_LINES;
+    int count = 0, freeCount = 0;
+    int order[SLOTS], free[SLOTS];
+    uint32_t okey[SLOTS];
+    double zr[SLOTS], zi[SLOTS], amp[SLOTS], target[SLOTS], w[SLOTS];
+    double psi[SLOTS], psiTo[SLOTS]; // the second pickup's turn of it, now and where it goes
+    double gone[SLOTS];              // a fading one is freed under this amplitude
+    bool fading[SLOTS];
+    void clear();
+  };
+  // read by the tests (through the WebAssembly's hooks)
+  std::vector<Voice> voices;
+
+ private:
+  void chunk(float *L, float *R, int n);
+  void frame();
+  std::array<double, p::count> P{};
+  bool hasParams = false, sustain = false, told = true;
+  double wheel = 0, toFrame = 0;
+  uint64_t strikes = 0;
+  NoteExpression expr{24};
+  Presses presses;
+  Scratch scratch;
+  uint32_t keys[MAX_LINES];
+  double freqs[MAX_LINES], amps[MAX_LINES], cpsi[MAX_LINES], spsi[MAX_LINES];
+  std::vector<double> bufL, bufR;
+};
+
+} // namespace forte::cft

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/boot.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>c = 1 Keyboard · Forte</title>
+  <meta name="description" content="Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Forte">
+  <meta property="og:title" content="c = 1 Keyboard · Forte">
+  <meta property="og:description" content="Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.">
+  <meta property="og:url" content="https://forte.jthaler.net/cft/">
+  <meta property="og:image" content="https://forte.jthaler.net/cft/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The c = 1 Keyboard's page in Forte, playing a chord">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../shared/forte.css">
+  <link rel="stylesheet" href="../shared/instrument.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" href="../icons/favicon-32.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Forte">
+</head>
+<body data-instrument="cft">
+  <div class="forte-edge" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <nav data-forte-nav></nav>
+      <h1>c = 1 Keyboard</h1>
+      <span class="sub">every unitary c = 1 conformal field theory, heated on a ring</span>
+    </div>
+    <div class="status">
+      <button id="start" class="primary">Start audio</button>
+      <button id="midi-btn">Enable MIDI</button>
+      <span id="midi" class="pill">MIDI off</span>
+      <span id="cpu" class="pill">audio off</span>
+      <button id="panic" title="Silence everything">Panic</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="controls">
+      <div class="preset-row">
+        <select id="preset" aria-label="Preset"></select>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="groups"></div>
+    </aside>
+
+    <section id="views">
+      <div class="row">
+        <div class="card" data-perform data-view="Moduli space">
+          <div class="card-head"><h2>Moduli space</h2><span class="muted" id="moduli-read"></span></div>
+          <canvas id="moduli"></canvas>
+          <div class="caption">Every unitary c = 1 theory there is: the circle line along the bottom, the orbifold line rising from where they meet (the Kosterlitz–Thouless point, circle at R = 2 = orbifold at R = 1), and the three isolated theories T, O and I. R and 1/R are one theory, so each line starts at the self-dual R = 1. The ring marks the controls' theory; each ringing key glows where its ring is, brighter as it is hotter. Slide or turn the mod wheel and a ring moves along its line.</div>
+        </div>
+        <div class="card" data-perform data-view="Lines">
+          <div class="card-head"><h2>Lines</h2><span class="muted" id="lines-read"></span></div>
+          <canvas id="lines"></canvas>
+          <div class="caption">What the last key's ring plays now: each state's energy over its lightest's (so 1 is the key's note), as loud as the energy it holds, c e^(−βΔ)Δ/Z, in decibels. As the ring cools the heavy lines sink first, each at Δ/Δ_gap times the rate of the lightest. With the pickups apart, a line's colour is where it sits between the ears: the key's own note in the middle, spinning states to the sides.</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="card" data-view="Spectral flow">
+          <div class="card-head"><h2>Spectral flow</h2><span class="muted" id="flow-read"></span></div>
+          <canvas id="flow"></canvas>
+          <div class="caption">The lightest states' energies over the gap's as the radius moves, on the controls' line. Momentum states (m) stay put, a rotor's ladder 1, 4, 9, 16 above R = 1, while windings (n) rise as R⁴ and the oscillators' towers as R²; below R = 1 the two change places, so the picture is a mirror (T-duality). Where curves cross, two lines beat. The isolated theories have no radius: their lines stand still.</div>
+        </div>
+        <div class="card" data-view="States">
+          <div class="card-head"><h2>States: energy and spin</h2><span class="muted" id="states-read"></span></div>
+          <canvas id="states"></canvas>
+          <div class="caption">Each state of the last key's theory at its spin s = h − h̄ (across) and its energy over the gap's (up), lit by how much of the ring's heat it holds now. A turning ring leans its heat toward one side; the pickups hear spin as a turn of phase between the ears.</div>
+        </div>
+        <div class="card" data-view="Spectrum">
+          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the last ring's lines</span></div>
+          <canvas id="spectrum"></canvas>
+          <div class="caption">A rational R² is a harmonic chord and an irrational one a bell; the isolated theories are rotor ladders of their solid's axes.</div>
+        </div>
+        <div class="card" data-view="Spectrogram">
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the last ring's lines</span></div>
+          <canvas id="spectrogram"></canvas>
+          <div class="caption">A ring cooling: the upper lines go first, each faster the heavier its state, until only the key's own note is left. Slide the radius while a note rings and the lines bend, all but the key's own note.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="kb-help">
+      <span>Play with <kbd>Z</kbd>–<kbd>/</kbd> and <kbd>Q</kbd>–<kbd>]</kbd> rows</span>
+      <span>octave <kbd>←</kbd><kbd>→</kbd> <b id="oct"></b></span>
+      <span>velocity <kbd>↑</kbd><kbd>↓</kbd> <b id="ctl-read"></b></span>
+      <span>dampers off: hold <kbd>Space</kbd> <b id="hold" class="off">off</b></span>
+      <span>mod wheel: radius</span>
+    </div>
+    <div id="keyboard"></div>
+  </footer>
+
+  <div id="toast" hidden></div>
+  <script type="module" src="../shared/nav.js"></script>
+  <script type="module" src="src/cft-main.js"></script>
+  <script type="module" src="src/cft-tour.js"></script>
+</body>
+</html>
