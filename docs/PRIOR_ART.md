@@ -1093,6 +1093,19 @@ data):
   [doi:10.1093/mnras/272.1.41](https://doi.org/10.1093/mnras/272.1.41)),
   played in slow motion so the cascade is heard, each line as wide as its
   levels' lifetimes.
+* **Quantum field theory's spectra as sound.** M. Blencowe, M. Casey and
+  K. Tan play measured power spectra of mechanical oscillators near their
+  quantum ground state as sound with random phases ("Notes on Quantum
+  Soundscapes and Music", 2025,
+  [arXiv:2504.04624](https://arxiv.org/abs/2504.04624)). We found no
+  instrument made from a conformal field theory. The c = 1 Keyboard plays
+  the whole catalog of unitary c = 1 theories (P. Ginsparg, "Curiosities at
+  c = 1", *Nucl. Phys. B* **295**, 153 (1988),
+  [doi:10.1016/0550-3213(88)90249-0](https://doi.org/10.1016/0550-3213(88)90249-0);
+  proved complete by L. Eberhardt and N. Levine,
+  [arXiv:2609.16111](https://arxiv.org/abs/2609.16111)): a ring of each
+  under every key, heated by the strike, each state a line as loud as the
+  heat it holds; its sources are in `cft/README.md`.
 * **Planets as sound.** SYSTEM Sounds (Matt Russo, Dan Tamayo and others,
   2017) sped TRAPPIST-1's planets up until their orbits were notes, a piano
   note struck once an orbit, and ESA's 2021 animation of TOI-178's resonant

@@ -375,6 +375,32 @@
    "title": "A screen for each octave"
   }
  ],
+ "cft": [
+  {
+   "file": "01-the-golden-radius-a-bell.m4a",
+   "title": "The golden radius a bell"
+  },
+  {
+   "file": "02-harder-strikes-heat-the-ring.m4a",
+   "title": "Harder strikes heat the ring"
+  },
+  {
+   "file": "03-cooling-the-overtones-die-first.m4a",
+   "title": "Cooling the overtones die first"
+  },
+  {
+   "file": "04-moving-the-radius.m4a",
+   "title": "Moving the radius"
+  },
+  {
+   "file": "05-the-catalog-chord-by-chord.m4a",
+   "title": "The catalog chord by chord"
+  },
+  {
+   "file": "06-pickups-apart-the-ring-turning.m4a",
+   "title": "Pickups apart the ring turning"
+  }
+ ],
  "chladni": [
   {
    "file": "01-bowed-plates-tune.m4a",
