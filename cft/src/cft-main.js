@@ -3,6 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './cft-instrument.js';
+import { MINIMALS } from './cft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './cft-wasm.js';
 
@@ -17,7 +18,20 @@ new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and
 const now = () => performance.now() / 1000;
 const LINES = 96;
 const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
+// the minimal models by id (A3 …), their m, series and name (cft-params.js MINIMALS)
+const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
+// the theory the controls name: the Theory control's, or its minimal model's
+const theoryOf = (P) => (P.theory === 'minimal' ? P.minimal : P.theory);
+// a theory's name in the views' readouts
+const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? t;
 const onLine = (t) => t === 'circle' || t === 'orbifold';
+// the radius the controls give the next ring: the Radius knob, drawn onto the rational radii by the
+// Rational lock (as the engine does); and the rationals the lock holds, R² = p/q
+const radiusOf = (P) => (P.lock > 0 ? model.lockedRadius(P.radius, P.lock) : P.radius);
+let held = { N: 0, list: [] };
+const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 ? model.rationals(N) : [] }).list);
+// R² = p/q that R sits on, if the lock holds one there
+const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
 let focus = 60;                     // the last key struck
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
@@ -33,30 +47,40 @@ const shell = createShell({
   onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
 
-const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator' };
+const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench' };
 // a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
-const heatable = (probe, t) => probe === 'energy' || (probe !== 'heat' && t === 'circle');
+const heatable = (probe, t) => probe === 'energy' || ((probe === 'modulus' || probe === 'lightest') && t === 'circle');
+// what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
+// modulus on a minimal model)
+const probeOf = (P) => (model.probeExists(P.probe, theoryOf(P)) ? P.probe : 'heat');
 
 // The last key's ring as it is now (from the frames), or as the next strike would leave it.
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
-  return { key: focus, theory: P.theory, probe: P.probe, R: P.radius, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), live: false };
+  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
-// the ring's own, in units of the energy per unit Δ (a probe's ring's: its temperature's, or ∞)
+// the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
+// temperature's, or ∞)
 let play = null;
 function playing() {
   if (play) return play;
   const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
   if (r.probe === 'heat') {
-    const got = model.ring({ theory: r.theory, R: r.R, omega: P.rotation, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
+    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
     play = { ring: r, ...got };
     $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+  } else if (r.probe === 'quench') {
+    const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
+    play = { ring: r, ...got };
+    // τ₀ = β/2, in periods of the note (its angular frequency is Δ_gap in these units)
+    const tau0 = (got.beta * model.gapOf(r.theory, r.R)) / (4 * Math.PI);
+    $('#lines-read').textContent = `${noteName(focus)} · a quench · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0.toFixed(3)} periods`;
   } else {
     const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
-    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: P.rotation, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta });
-    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R)) : Infinity };
+    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta });
+    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R) * (1 - Math.abs(r.omega))) : Infinity };
     $('#lines-read').textContent = `${noteName(focus)} · ${PROBE_NAMES[r.probe]} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}`;
   }
   spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
@@ -78,7 +102,10 @@ animate(() => {
   // circle's R = 2, to 8
   const X = (R) => x0 + ((x1 - x0) * Math.log(R)) / Math.log(RMAX);
   const xKT = X(2), Y = (R) => yC - ((yC - yTop) * Math.log(R)) / Math.log(RMAX);
+  const xc = pad + 4, yAt = (c) => yC - ((yC - yTop - 22) * (1 - c)) / 0.5; // the minimal models' axis: c from ½ to 1
   const at = (theory, R) => {
+    const mm = MINIMAL.get(theory);
+    if (mm) return [xc + { A: 0, D: 5, E: 10 }[mm.series], yAt(1 - 6 / (mm.m * (mm.m + 1)))];
     const r = R < 1 ? 1 / R : R; // T-duality: R and 1/R are one theory
     if (theory === 'circle') return [X(Math.min(r, RMAX)), yC];
     if (theory === 'orbifold') return [xKT, Y(Math.min(r, RMAX))];
@@ -89,6 +116,16 @@ animate(() => {
   ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.moveTo(X(1), yC); ctx.lineTo(x1, yC); ctx.moveTo(xKT, yC); ctx.lineTo(xKT, yTop); ctx.stroke();
   ctx.lineWidth = 1;
+  // the rationals the Rational lock holds (R ≥ 1 stands for 1/R too): a tick across each line, longer the fewer primaries
+  if (P.lock > 0) {
+    ctx.strokeStyle = css('--muted');
+    for (const { p, q } of rationalsOf(P.lock)) {
+      if (p < q || p > RMAX * RMAX * q) continue;
+      const len = 3 + 6 / Math.sqrt(p * q), R = Math.sqrt(p / q);
+      const [cx_, cy_] = at('circle', R), [ox, oy] = at('orbifold', R);
+      ctx.beginPath(); ctx.moveTo(cx_, cy_ - len); ctx.lineTo(cx_, cy_ + len); ctx.moveTo(ox - len, oy); ctx.lineTo(ox + len, oy); ctx.stroke();
+    }
+  }
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   // the special points, then their names: each name goes in the first of its places where it
   // covers no dot and no other name, most famous first, and is left out where none has room
@@ -116,6 +153,17 @@ animate(() => {
       if (label) names.push({ x, y, label, rank, theory });
     }
   }
+  // the minimal models: up the left edge by c, from Ising (c = ½, top) down to where they crowd in under c = 1, the
+  // circle line's level; A, D and E side by side
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xc, yAt(0.5)); ctx.lineTo(xc, yC); ctx.stroke(); ctx.lineWidth = 1;
+  for (const [id] of MINIMALS) {
+    const [x, y] = at(id, 1);
+    ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 2 * Math.PI); ctx.fill();
+  }
+  taken.push({ l: xc - 3, r: xc + 16, t: yAt(0.5) - 3, b: yC + 3 });
+  place('c < 1', [[xc - 4, yAt(0.5) - 6, 'left']]);
+  place('Ising', [[xc + 19, yAt(0.5) + 4, 'left'], [xc + 19, yAt(0.5) + 16, 'left']]);
   for (const t of Object.keys(ISOLATED)) {
     const [x, y] = at(t, 1);
     ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
@@ -132,7 +180,7 @@ animate(() => {
   }
   ctx.textAlign = 'left';
   // the controls' theory: a ring
-  const [cx, cy] = at(P.theory, P.radius);
+  const Rc = radiusOf(P), [cx, cy] = at(theoryOf(P), Rc);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   // each ringing key: a glow, as big and bright as it is hot
@@ -144,10 +192,24 @@ animate(() => {
     ctx.beginPath(); ctx.arc(x, y, 6 + 18 * glow, 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  $('#moduli-read').textContent = onLine(P.theory) ? `${P.theory} · R = ${P.radius.toFixed(3)}` : `${P.theory}: no radius`;
+  const fr = P.lock > 0 && onLine(P.theory) ? rationalAt(Rc, P.lock) : null;
+  $('#moduli-read').textContent = !onLine(P.theory) ? `${nameOf(theoryOf(P))}: no radius`
+    : `${P.theory} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
 }, $('#moduli'));
 
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------
+// A line's or a state's colour: its phase ψ between the two pickups, mint (--accent) in phase and
+// blending toward orange (--accent-2) as ψ goes to +π, blue as it goes to −π, by sin(|ψ|/2) =
+// |1 − e^(iψ)|/2, how far apart the two pickups' signals are. Lines and States share it.
+const rgbOf = (c) => { const v = parseInt(c.replace('#', ''), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+const palette = () => ({ mid: rgbOf(css('--accent')), plus: rgbOf(css('--accent-2')), minus: rgbOf('#9fb4ff') });
+const phaseColour = (psi, pal) => {
+  const to = psi > 0 ? pal.plus : pal.minus, t = Math.sin(Math.min(Math.PI, Math.abs(psi)) / 2);
+  return `rgb(${pal.mid.map((x, i) => Math.round(x + (to[i] - x) * t)).join(',')})`;
+};
+// ψ of a state of spin s with the pickups θ apart, wrapped to (−π, π]
+const spinPhase = (s, theta) => { const a = (s * theta) % (2 * Math.PI); return a > Math.PI ? a - 2 * Math.PI : a <= -Math.PI ? a + 2 * Math.PI : a; };
+
 const DB_LO = -70, DB_HI = 10;
 animate(() => {
   const { ctx, w, h } = fit($('#lines'));
@@ -166,15 +228,15 @@ animate(() => {
   }
   ctx.textAlign = 'right';
   for (const db of [0, -20, -40, -60]) { const y = Y(db); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${db}`, padL - 4, y + 3); }
-  const stereo = P.pickups > 0;
+  const stereo = P.pickups > 0, pal = palette();
   for (const l of lines) {
     const ratio = l.f / ring.f;
     if (ratio > top || ratio < lo) continue;
     const x = X(ratio), db = 20 * Math.log10(Math.max(l.amp, 1e-9));
     // where it sits between the ears: ψ from −π to π, left to right
     const psi = Math.atan2(l.spsi, l.cpsi);
-    ctx.strokeStyle = stereo && Math.abs(psi) > 0.05 ? (psi > 0 ? css('--accent-2') : '#9fb4ff') : css('--accent');
-    ctx.globalAlpha = stereo ? 0.45 + 0.55 * (1 - Math.abs(psi) / Math.PI) : 0.9;
+    ctx.strokeStyle = phaseColour(stereo ? psi : 0, pal);
+    ctx.globalAlpha = 0.9;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, Y(db)); ctx.stroke();
   }
@@ -187,7 +249,7 @@ let flowFamilies = null;
 animate(() => {
   const { ctx, w, h } = fit($('#flow'));
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, t = P.theory;
+  const P = shell.P, t = theoryOf(P);
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
   const X = (R) => padL + ((w - padL - padR) * (Math.log(R) + Math.log(RMAX))) / (2 * Math.log(RMAX));
   const Y = (v) => y0 - ((y0 - padT) * Math.log(v)) / Math.log(FLOW_TOP);
@@ -216,27 +278,43 @@ animate(() => {
     ctx.globalAlpha = 1;
     // the controls' radius, and the last ring's
     ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
-    const xr = X(Math.min(RMAX, Math.max(1 / RMAX, P.radius))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
+    const xr = X(Math.min(RMAX, Math.max(1 / RMAX, radiusOf(P)))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
     const r = playing().ring;
     if (r.live && r.theory === t) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; const x = X(r.R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.lineWidth = 1; }
     $('#flow-read').textContent = `${t} line · lines: momentum, winding, oscillators`;
   } else {
     // no radius: the theory's own lines across
     const g = model.gapOf(t, 1);
-    for (const l of model.spectrum(t, 1, FLOW_TOP * g)) {
+    if (!flowFamilies || flowFamilies.theory !== t) flowFamilies = { theory: t, spectrum: model.spectrum(t, 1, FLOW_TOP * g) };
+    for (const l of flowFamilies.spectrum) {
       if (l.delta <= 0) continue;
       const y = Y(l.delta / g); ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.7;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    $('#flow-read').textContent = `${ISOLATED[t]}: no radius to move`;
+    $('#flow-read').textContent = `${nameOf(t)}: no radius to move`;
   }
   ctx.restore();
 }, $('#flow'));
 
-// ---- States: each state at its spin and energy, lit by the heat it holds -----------------------------
+// ---- States: each state at its spin and energy, lit by what the strike put in it ---------------------
 const STATES_TOP = 24;
-let statesOf = null;
+let statesOf = null, quenchOf = null;
+const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
+// An operator's family over the vacuum (a cold ring): the states it reaches, (h, h̄) → weight. A scalar
+// of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (cft-model.h); T + T̄ the
+// Virasoro modes, (k, 0) and (0, k) with (k³ − k)/12.
+function family(probe, g, top) {
+  const out = new Map();
+  if (probe === 'energy') {
+    for (let k = 2; k <= top; k++) { out.set(at(k, 0), (k ** 3 - k) / 12); out.set(at(0, k), (k ** 3 - k) / 12); }
+    return out;
+  }
+  const h = probe === 'modulus' ? 1 : g / 2, poch = [1];
+  for (let a = 1; 2 * h + a <= top + 1; a++) poch.push((poch[a - 1] * (2 * h + a - 1)) / a);
+  for (let a = 0; a < poch.length; a++) for (let b = 0; b < poch.length; b++) if (2 * h + a + b <= top) out.set(at(h + a, h + b), poch[a] * poch[b]);
+  return out;
+}
 animate(() => {
   const { ctx, w, h } = fit($('#states'));
   ctx.clearRect(0, 0, w, h);
@@ -252,20 +330,43 @@ animate(() => {
   for (let s = -Math.floor(S / step) * step; s <= S; s += step) { const x = X(s); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${s}`, x, h - 5); }
   ctx.textAlign = 'right';
   for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
-  // each state's share of the heat, c Δ e^(−β(Δ − Ωs)), against the most any holds (a cold ring's: none)
-  const weight = (st) => (beta === Infinity ? 0 : st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - P.rotation * (st.h - st.hb))));
+  // each state's share of what the strike put in, against the most any holds. Heat (and the warm ring
+  // an operator strikes): its heat, c Δ e^(−β(Δ − Ωs)). A quench: the boundary state's weight on its
+  // spinless states, w Δ e^(−βΔ). An operator on a cold ring: the states its family reaches, each as
+  // loud as its line, as the pulse reaches it and cooled since.
+  let weight, what = '';
+  if (ring.probe === 'quench') {
+    if (!quenchOf || quenchOf.key !== key) {
+      const m = new Map();
+      for (const l of model.quenchLines(t, R, STATES_TOP * g)) m.set(at(l.d / 2, l.d / 2), (m.get(at(l.d / 2, l.d / 2)) ?? 0) + l.w);
+      quenchOf = { key, weights: m };
+    }
+    weight = (st) => { const d = st.h + st.hb; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
+    what = ' · lit by its boundary state';
+  } else if (ring.probe !== 'heat' && beta === Infinity) {
+    const note = model.probeNote(ring.probe, t, R), fam = family(ring.probe, g, STATES_TOP * g);
+    weight = (st) => {
+      const d = st.h + st.hb, a = d / note;
+      return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * a * P.pulse) ** 2) - (Math.max(a, 0.5) - 1) * (ring.cooled || 0));
+    };
+    what = ` · lit by ${PROBE_NAMES[ring.probe]}`;
+  } else {
+    weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
+    if (ring.probe !== 'heat') what = ' · lit by its own heat';
+  }
   let most = 0;
-  for (const st of statesOf.states) most = Math.max(most, weight(st));
+  for (const st of statesOf.states) if (st.h + st.hb > 0) most = Math.max(most, weight(st));
+  const pal = palette(), theta = (P.pickups * Math.PI) / 180;
   for (const st of statesOf.states) {
     const d = st.h + st.hb;
     if (d <= 0) continue;
     const share = most > 0 ? weight(st) / most : 0, x = X(st.h - st.hb), y = Y(d / g);
     ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
-    ctx.fillStyle = share > 1e-4 ? css('--accent-2') : css('--muted');
+    ctx.fillStyle = share > 1e-4 ? phaseColour(spinPhase(st.h - st.hb, theta), pal) : css('--muted');
     ctx.beginPath(); ctx.arc(x, y, 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  $('#states-read').textContent = `${noteName(focus)}${beta === Infinity ? ' · a cold ring' : ''} · spin across, Δ/Δ_gap up`;
+  $('#states-read').textContent = `${noteName(focus)}${what} · spin across, Δ/Δ_gap up`;
 }, $('#states'));
 
 playing();

@@ -1,4 +1,4 @@
-# c = 1 Keyboard
+# 2d CFTs
 
 Every key is a small ring made of a **two-dimensional conformal field theory**, and its sound is
 the ring's energy spectrum. A conformal field theory has no scale of its own: put on a ring, its
@@ -15,13 +15,15 @@ The theories are every unitary one with central charge **c = 1**, the catalog th
 in 1988 and Eberhardt and Levine proved complete in 2026: the free boson on a circle of radius R, a
 whole line of theories; the same boson on the circle folded in half (the orbifold), another line;
 and three isolated theories, SU(2) at level 1 divided by the rotations of the tetrahedron, the
-octahedron and the icosahedron. The radius is a knob, the mod wheel and a note's own slide: the
+octahedron and the icosahedron. Below c = 1 come the **minimal models**, every unitary theory
+there is, from the Ising model (c = ½) up: sixty of them, each a chord. The radius is a knob and the mod wheel: the
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere, and the same at R and 1/R (T-duality). Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
 spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
-heard through the states it makes. Nothing is sampled: every line is a state of the theory, counted
+heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
+quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cft/>
@@ -33,7 +35,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own radius by slide (CC74) and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) and its own heater |
 
 ## The physics
 
@@ -84,6 +86,39 @@ Every count in these sums comes out a whole, non-negative number, the vacuum is 
 partition function is the same at τ, τ + 1 and −1/τ (modular invariance); the tests check all
 three, and the Ising, Dirac and SU(2)₁ points against their partition functions in Jacobi theta
 functions.
+
+**Below c = 1: the minimal models.** Every unitary theory with c < 1 is a minimal model
+M(m + 1, m), c = 1 − 6/m(m + 1), m = 3, 4, 5 … (Friedan, Qiu and Shenker): ½ (the Ising model),
+7/10 (tricritical Ising), 4/5, 6/7 … crowding in under 1. Each is built from finitely many
+representations of the Virasoro algebra, the Kac table's, labelled (r, s) with 1 ≤ r ≤ m − 1 and
+1 ≤ s ≤ m, (r, s) and (m − r, m + 1 − s) the same one:
+
+  h_{r,s} = (((m + 1)r − ms)² − 1) / 4m(m + 1).
+
+Each representation's states N levels above its primary are Rocha-Caridi's,
+
+  d_{r,s}(N) = Σ_n [p(N − m(m + 1)n² − n((m + 1)r − ms)) − p(N − m(m + 1)n² − n((m + 1)r + ms) − rs)],
+
+the null states taken out. A theory pairs left and right representations into a modular-invariant
+partition function, Z = ½ Σ N_{rr′} N′_{ss′} χ_{r,s} χ̄_{r′,s′}, with N and N′ two of SU(2)'s
+modular invariants, whose list Cappelli, Itzykson and Zuber found complete: the diagonal A series at
+every m, the D series at every m ≥ 5, and the exceptional E₆, E₇ and E₈ at m = 11 and 12, 17 and 18,
+29 and 30. The instrument has all sixty up to m = 30 (past that they crowd ever closer under c = 1).
+Their h are whole numbers over 4m(m + 1), so every line is a whole multiple of one pitch: they are
+chords. In the A series the lightest state is (2, 2), Δ = 3/2m(m + 1), and the states (r, r) stand
+at (r² − 1)/3 times it whatever m is: 1, 8/3, 5, 8, 35/3 …; the other representations stand far
+above, the further the larger m. The three-state Potts model is the D series at m = 5, and the
+tests check its states against Cardy's list of its operators.
+
+A heated minimal ring's Z(β) = Σ N N′ χ χ̄ is summed from the characters, level by level when the
+ring is cool (β ≥ 2, in units of the energy per unit Δ) and through the modular S-matrix,
+χ_a(β) = Σ_b S_ab χ_b(4π²/β), when it is hot, where the direct sum would need thousands of levels;
+a heavy representation whose S-transformed terms cancel to rounding is summed directly instead. The
+tests check both against Z(τ) summed level by level, modular invariance of all sixty to 1e-12, whole
+degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising model against the free
+Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature Cardy's ⟨Δ⟩ = c(π²/6β²)(…) +
+c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. The
+Moduli space view draws the sixty up its left edge by c, from Ising at the top down to c = 1.
 
 ### 2. A ring of it
 
@@ -174,10 +209,35 @@ theories, the special points named, and each ringing key as a glow.
 | Dirac fermion | circle | √2 | a free fermion, bosonised |
 | Kosterlitz–Thouless point | circle | 2 | where the orbifold line meets it |
 | Large radius | circle | 6 | the momentum ladder of a quantum rotor, the rest far above |
+| Rational radii | circle | 1.618, lock 24 | the mod wheel sweeps up to R = 8, dwelling on each rational theory up to R² = 12 on the way |
 | Ising² | orbifold | √2 | two Ising models side by side |
 | ℤ₄ parafermions | orbifold | √3 | |
 | Four-state Potts model | orbifold | 2 | |
 | Tetrahedral, Octahedral, Icosahedral | SU(2)₁/Γ | — | the three isolated theories |
+
+**The Rational lock.** On both lines the theory is rational exactly when R² is a fraction. At
+R² = p/q in lowest terms, h = (m/R + nR)²/4 = (mq + np)²/4pq + a, so every h and h̄ is a whole
+number over 4pq, and the states with m = ±p, n = ±q have h̄ = 0 and h = pq: currents that extend
+the chiral algebra, U(1) to the algebra with 2pq primaries (h = k²/4pq, k = 0 … 2pq − 1). At an
+irrational R² there are no chiral states but the vacuum's own descendants. The tests count them in
+the spectrum: p(h) chiral states below h = pq, two more at pq on the circle and their even sum on
+the orbifold, none at a radius 0.07 % away. The lock makes the Radius knob dwell on these points.
+With it at N, every R² = p/q with 2pq ≤ N holds a plateau of the knob's travel, measured in
+ln R², LOCK_WIDTH/pq = 0.25/pq wide on either side, so the fewer primaries, the easier a point is to
+land on. Where two plateaus would crowd, they share 80 % of the gap between their points in
+proportion to their widths. Between plateaus the radius ramps straight from one point to the next,
+so the knob, the mod wheel and the XY pad move it continuously and never make it jump. The map is
+the same for R and 1/R (T-duality), and with the lock off it is the knob itself. The Moduli space
+view ticks the rationals held, longer the fewer primaries, and names the one the ring sits on.
+
+| Lock | Rationals held (R² ≥ 1; their inverses too) |
+|---|---|
+| 2 | 1 (SU(2)₁) |
+| 4 | 1, 2 (Dirac) |
+| 8 | 1, 2, 3, 4 (Kosterlitz–Thouless) |
+| 12 | 1, 3/2 (N = 2), 2, 3, 4, 5, 6 (N = 2) |
+| 24 | adds 4/3, 5/2, 7 … 12 |
+| 128 | every p/q with pq ≤ 64 |
 
 ### 7. Spin: two pickups and a turning ring
 
@@ -200,6 +260,24 @@ ones near them (the (m, n) = (2, 1) line, spin ±2, against a unit of winding, s
 pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way
 it turns. In the hot limit Cardy's formula becomes ⟨Δ⟩ → (π²/6β²)(1/(1 − Ω)² + 1/(1 + Ω)²) + 1/12.
 
+As the rim nears v at a fixed energy, β(1 − Ω) stays finite while β, and β(1 + Ω) with it, grows
+without bound: the movers turning against the ring **freeze**. Only the states with nothing moving
+their way, h̄ = 0 (or h = 0, turned the other way), keep any heat: chiral states, of whole-number Δ
+(the vacuum's descendants, and the currents a rational radius adds). The key's own line fades unless
+its state is one of them, and the ring sounds a ladder of whole-number Δ: 1, 2, 3 … on the circle
+(its current ∂X and what it makes), 2, 3, 4 … where the vacuum's own descendants are the only chiral
+states, Δ/Δ_gap times the note, so far above it when the gap is small. On every theory the solver finds β to 1e-9 up to Ω = 0.9999, where the frozen movers hold under
+a millionth of ⟨Δ⟩. Each state is weighed as e^(−β_L h − β_R h̄), counted from the state of each line
+that spins most along Ω, since e^(βΩs) alone would overflow long before; a minimal model's characters
+are scaled by their own size, e^((4π²/β − β)c/24), for the same reason.
+
+**Rotation** turns every ring, up to 100 % of v either way (the ring stops at 0.9999 v, a hair
+short of v, where β would be infinite); an MPE note's own slide turns its ring alone, adding up to 0.6 v to
+that speed at either end of the key, to 100 % in all (and nothing again as the finger returns to where it landed). Unlike the
+radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
+ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
+on the knob, the mod wheel and a Seaboard RISE's XY pad, every ring together.
+
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
 | | |
@@ -207,12 +285,12 @@ So the four real directions of the torus's two complex numbers are all on the in
 | Re τ₂ = β/2π | the temperature: the strike, cooling, the damper and the heater |
 | Im τ₂ = t/2π | time: the sound itself |
 | Re τ₁ = θ/2π | Pickups apart |
-| Im τ₁ = −βΩ/2π | Rotation |
+| Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
 
 ### 8. Probes: striking with an operator
 
-Heat is one way to strike the ring. **Probe** offers three more: a local operator O, struck into the
-ring at one point for a moment. What is heard is then the ring's spectral function for O, the
+Heat is one way to strike the ring. **Probe** offers four more: three local operators O, each struck
+into the ring at one point for a moment, and a quench (at the end of this section). What is heard is then the ring's spectral function for O, the
 Fourier transform of
 
   G(t, x) = Tr ρ O(t, x) O(0, 0) = Σ_m,n ρ_m |⟨n|O|m⟩|² e^(−i(E_n − E_m)t + i(s_n − s_m)x),
@@ -221,7 +299,9 @@ a line at each energy E_n − E_m the ring takes from the operator (or, negative
 as strong as the matrix elements that carry it, its spin s_n − s_m heard by the pickups as in §7.
 Heat is the same formula with the ring's own thermal state as the probe (its thermofield double,
 whose return amplitude is Z(β + it)/Z(β)); the operators keep the ring in a state ρ of their own,
-its vacuum or, with **Ring temperature** above 0, e^(−β(H − ΩJ))/Z, and put O in the trace. Three
+its vacuum or, with **Ring temperature** above 0, e^(−β(H − ΩJ))/Z, and put O in the trace. On a
+turning ring Ring temperature is the kT of its hotter movers, those turning with it, 1/β(1 − |Ω|):
+held at the same β, a ring turning toward v would hold unbounded energy. Three
 operators exist in every c = 1 theory:
 
 * **T + T̄, the energy density.** Its matrix elements are the Virasoro algebra's.
@@ -231,6 +311,9 @@ operators exist in every c = 1 theory:
 * **The lightest operator**, the theory's gap: a unit of momentum (or winding) on the circle, the
   twist field (Δ = ⅛) on the orbifold below R = 2, and on T, O and I a field of Δ = 1/18, 1/32,
   1/50.
+
+The minimal models have T + T̄ and a lightest operator (a scalar in all sixty, the tests check),
+but no modulus: nothing moves them, and a Modulus strike heats the ring there.
 
 T + T̄ and the modulus put Δ = 1 on the key's note, the lightest operator its own Δ.
 
@@ -250,7 +333,7 @@ only the pickups tell them apart.
 **A warm ring** is exact for T + T̄ in every theory: the Virasoro algebra and the KMS condition
 (⟨AB⟩ = ⟨B A(t − iβ)⟩, Kubo; Martin and Schwinger) give
 
-  ⟨L_k L₋ₖ⟩_β = (2k⟨h⟩ + (k³ − k)/12) / (1 − e^(−β_L k)),   β_L = β(1 − Ω),
+  ⟨L_k L₋ₖ⟩_β = (2k⟨h⟩ + c(k³ − k)/12) / (1 − e^(−β_L k)),   β_L = β(1 − Ω),
 
 for every k ≠ 0, with ⟨h⟩ the ring's mean dimension of its left movers, from its partition function
 (and the same on the right with β_R = β(1 + Ω)). So a warm ring adds the note itself (k = 1), every
@@ -278,8 +361,47 @@ the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) 
 in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
 pulse), the lines' total the strike's energy. Held, each line's power falls as
 e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first. A press keeps striking: the
-lines hold at the heater's energy, partly fresh. Probe applies to new notes, and a ringing key keeps
-the probe that struck it.
+lines hold at the heater's energy, partly fresh. Probe, like Theory, applies to new notes: a ringing key keeps
+the theory and the probe that struck it, and struck again after either has changed it lets that ring
+go as at key-up and starts a new one.
+
+**A quench** is the fifth Probe: the ring held in a conformal boundary state |B⟩, the same boundary
+condition at every point round it, and let go, Calabrese and Cardy's global quench. A real initial
+state has a finite energy, so it is the boundary state smoothed over an imaginary time τ₀,
+e^(−τ₀H)|B⟩, and what is heard is its return amplitude,
+
+  ⟨B|e^(−τ₀H) e^(−iHt) e^(−τ₀H)|B⟩ = Σ_n |⟨n|B⟩|² e^(−βΔ_n) e^(−iE_n t),   β = 2τ₀,
+
+a line at each state the boundary state holds. A boundary state is a sum of Ishibashi states, one for
+each spinless primary it holds, its descendants paired left with right, so every line has spin 0:
+the pickups hear a quench in the middle, and Rotation does nothing to it. Each line is weighed by the
+energy it holds, w Δ e^(−βΔ), as heat's are, and β is solved from the strike's energy as heat's
+temperature is (more energy: a less smoothed state, reaching higher); the ring cools, and a press
+holds it, the same way, staying the boundary state's at each energy.
+
+* **The circle:** the brane at a point (Dirichlet) at r = max(R, 1/R), which at R < 1 is the
+  Neumann brane: the one that holds the lightest state. Its amplitude is
+  (1/(√2 r)) Σ_m e^(−βm²/(2r²)) / Π_k (1 − e^(−2βk)): the momentum ladder, 1, 4, 9, 16 … × the
+  note, each with p(N) states of paired oscillations at 2N, 4r² × the note apart.
+* **The orbifold:** a fractional brane at one end of the segment (Oshikawa and Affleck): half the
+  circle's, and 1/√2 of the twisted sector's Ishibashi state, e^(−β/8) / Π_k (1 − e^(−β(2k − 1))),
+  the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts.
+
+Cardy's condition fixes the weights: the same amplitude, times the vacuum's e^(β/12), read in the
+other channel (q̃ = e^(−2π²/β)) must be the partition function of open strings on a strip, whole
+counts with one vacuum. The circle's is Σ_w q̃^(r²w²)/η(q̃), the orbifold's half that plus
+η(q̃)/η(q̃²), both checked by the tests to 1e-10. When hot, the ring's mean energy goes to
+π²/(12β²) + 1/12, the torus's at β_eff = 2β = 4τ₀: Calabrese and Cardy's effective temperature, also
+checked.
+
+* **The minimal models of the A series:** Cardy's state of the identity, Σ_j √S₀ⱼ |j⟩⟩, every
+  representation j's Ishibashi state weighed by the S-matrix: Z = Σ_j S₀ⱼ χ_j(2β), its states at
+  Δ = 2(h_j + N), S₀ⱼ d_j(N) of them. Read in the open channel it is the vacuum's character alone,
+  e^(βc/12) Z = e^(π²c/12β) χ₀(2π²/β): the strip between two identity branes holds only the
+  identity's states. The tests check it to 1e-10, against a vacuum character counted apart.
+
+T, O, I and the minimal models' D and E series have no boundary state built here: a Quench
+strikes them with heat.
 
 ### 9. Synthesis
 
@@ -323,6 +445,9 @@ The demos in `examples/cft/`:
 9. **Energy density in a warm ring.** T + T̄ on the icosahedral theory's ring as it warms: the note
    itself comes in (k = 1, heard only once the ring is warm), and every line gains what the ring
    gives back.
+10. **A quench.** A phrase on a heated circle at R = 2, then the same quenched from a brane on it
+    (the momentum ladder 1, 4, 9 … × the note, the oscillations 16 × apart), then quenched on the
+    orbifold at R = 3, where the twisted states join.
 
 ## Files
 
@@ -350,6 +475,12 @@ tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
 * **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64, at 96 levels in each oscillator
   sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest; in the
   FFT a weight under 10⁻¹³ of the strongest is taken for rounding and dropped. A line under 20 Hz is not heard.
+* **One boundary state on each line, none on T, O and I.** A quench is the Dirichlet brane on the
+  circle (at any point, which only changes the phases of its states) and a fractional brane at a
+  fixed point of the orbifold (either one). The orbifold's bulk branes, away from its ends, and
+  continuous families of other boundary conditions are not offered, and T, O and I's boundary states
+  (SU(2)₁'s, divided by the solid's group) are not built: there a Quench heats. A quenched ring
+  stays the smoothed boundary state as it cools; it never thermalises.
 * **A probe's cooling is a constant Q**, each line losing its power at a rate in proportion to its
   frequency, not the ring's equilibrium as it cools; a restrike or a press mixes the fresh lines
   with the old by their energies.
@@ -368,6 +499,10 @@ tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to ⅛–8 and the rim speed to 0.9 v.
+* **The minimal models stop at m = 30** (c = 154/155); there are infinitely many more, ever closer
+  under c = 1. Their lines are cut at 800 gaps as the solids' are, and a Quench is built only for the
+  A series, from its identity brane; the other Cardy states (one for each representation) and the D
+  and E series' are not offered.
 
 ## Quality
 
@@ -403,6 +538,24 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1088/0022-3719/6/7/010](https://doi.org/10.1088/0022-3719/6/7/010): the transition
   whose critical point is where the two lines meet.
 
+### Below c = 1
+
+* D. Friedan, Z. Qiu and S. Shenker, "Conformal invariance, unitarity, and critical exponents in
+  two dimensions", *Phys. Rev. Lett.* 52, 1575 (1984),
+  [doi:10.1103/PhysRevLett.52.1575](https://doi.org/10.1103/PhysRevLett.52.1575): the unitary
+  theories with c < 1 are the minimal models, c = 1 − 6/m(m + 1), with the Kac table's h.
+* A. Rocha-Caridi, in *Vertex Operators in Mathematics and Physics*, eds. J. Lepowsky,
+  S. Mandelstam and I. M. Singer (Springer, New York, 1985), pp. 451–473: the characters of the
+  minimal models' Virasoro representations, d_{r,s}(N) here.
+* J. L. Cardy, "Operator content of two-dimensional conformally invariant theories", *Nucl. Phys.
+  B* 270, 186–204 (1986), [doi:10.1016/0550-3213(86)90552-3](https://doi.org/10.1016/0550-3213(86)90552-3):
+  modular invariance on the torus, the modular S-matrix used for a hot ring, and the operator
+  content of the three-state Potts model that the tests check.
+* A. Cappelli, C. Itzykson and J.-B. Zuber, "The A-D-E classification of minimal and A₁⁽¹⁾
+  conformal invariant theories", *Commun. Math. Phys.* 113, 1–26 (1987),
+  [doi:10.1007/BF01221394](https://doi.org/10.1007/BF01221394): every modular invariant of the
+  minimal models, the A, D and E series built here.
+
 ### The ring and its heat
 
 * J. L. Cardy, "Operator content of two-dimensional conformally invariant theories",
@@ -426,6 +579,21 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1103/PhysRev.115.1342](https://doi.org/10.1103/PhysRev.115.1342): the response of a
   thermal system to a probe as a correlation function, and the condition (KMS) that ties what it
   gives back to what it takes, e^(−βω).
+
+### Boundary states and quenches
+
+* J. L. Cardy, "Boundary conditions, fusion rules and the Verlinde formula", *Nucl. Phys. B* 324,
+  581–596 (1989), [doi:10.1016/0550-3213(89)90521-X](https://doi.org/10.1016/0550-3213(89)90521-X):
+  boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel.
+* M. Oshikawa and I. Affleck, "Boundary conformal field theory approach to the critical
+  two-dimensional Ising model with a defect line", *Nucl. Phys. B* 495 (1997),
+  [doi:10.1016/S0550-3213(97)00219-8](https://doi.org/10.1016/S0550-3213(97)00219-8),
+  [arXiv:cond-mat/9612187](https://arxiv.org/abs/cond-mat/9612187): the boundary states of the
+  orbifold of the free boson, among them the fractional branes at its fixed points.
+* P. Calabrese and J. Cardy, "Time dependence of correlation functions following a quantum quench",
+  *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
+  the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at
+  β = 4τ₀.
 
 ### Earlier models and syntheses
 

@@ -1,0 +1,53 @@
+// cft-minimal.h — the unitary minimal models, the c < 1 theories (cft-model.h), for cft-model.cpp.
+//
+// Every unitary CFT with c < 1 is a minimal model M(m + 1, m), c = 1 − 6/(m(m + 1)), m ≥ 3
+// (Friedan, Qiu and Shenker), its spectrum one of the modular invariants that Cappelli, Itzykson
+// and Zuber found: an A series at every m (the diagonal one), a D series at every m ≥ 5 and three
+// exceptional ones, E₆ at m = 11 and 12, E₇ at 17 and 18, E₈ at 29 and 30. Its primaries are the
+// Kac table's, h_{r,s} = ((pr − p′s)² − (p − p′)²)/(4pp′), p = m + 1, p′ = m, 1 ≤ r ≤ m − 1,
+// 1 ≤ s ≤ m, (r, s) and (m − r, m + 1 − s) the same one; each is a Virasoro representation whose
+// states by level are Rocha-Caridi's,
+//   d_{r,s}(N) = Σ_n [p(N − pp′n² − n(pr − p′s)) − p(N − pp′n² − n(pr + p′s) − rs)],
+// and the theory's partition function is Z = ½ Σ N_{rr′} N′_{ss′} χ_{r,s} χ̄_{r′,s′}, N and N′ the
+// SU(2) invariants (Dynkin diagrams) of Coxeter numbers m and m + 1, one of them A's.
+#pragma once
+
+#include <complex>
+#include <vector>
+
+#include "cft-model.h"
+
+namespace forte::cft::minimal {
+
+constexpr int MAX_LABELS = 435; // the Kac table at m = 30, (m − 1)m/2
+
+// A label's character at real β, Σ_N d(N) e^(−β(h + N)) (without q^(−c/24)): v, and the mean x and
+// mean square x2 of h + N over its states.
+struct Chi { double v, x, x2; };
+// One term of Z: mult × χ_a χ̄_b.
+struct Pair { int a, b; double mult; };
+
+bool is(Theory t);
+int mOf(Theory t);
+char seriesOf(Theory t);
+double c(Theory t);
+int labels(Theory t);
+double h(Theory t, int a);
+// d_a(N), the states of label a N levels above its primary (any N ≤ MAX_LEVEL)
+double level(Theory t, int a, int N);
+const std::vector<Pair> &pairs(Theory t);
+// the lightest Δ > 0 and the label of the scalar that has it
+double gap(Theory t);
+int lightest(Theory t);
+// the modular S-matrix, χ_a(−1/τ) = Σ_b S_ab χ_b(τ); the vacuum's label
+double S(Theory t, int a, int b);
+int vacuum(Theory t);
+// every label's character at β (out: labels(t) of them), summed directly when β ≥ 2 and through
+// the S-transform (β → 4π²/β) when hotter, where the direct sum would cancel away. With lnScale,
+// each v is e^(−*lnScale) of the character (the transform's common e^((4π²/β − β)c/24) left out, which
+// overflows on a very hot side).
+void characters(Theory t, double beta, Chi *out, double *lnScale = nullptr);
+// a label's character at complex τ, with its q^(h − c/24)
+std::complex<double> character(Theory t, int a, double tau1, double tau2);
+
+} // namespace forte::cft::minimal

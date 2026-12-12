@@ -29,8 +29,16 @@
 
 namespace forte::cft {
 
-enum Theory { CIRCLE = 0, ORBIFOLD = 1, TETRAHEDRAL = 2, OCTAHEDRAL = 3, ICOSAHEDRAL = 4 };
-constexpr int THEORIES = 5;
+enum Theory : int { CIRCLE = 0, ORBIFOLD = 1, TETRAHEDRAL = 2, OCTAHEDRAL = 3, ICOSAHEDRAL = 4 };
+// The c < 1 theories follow, the unitary minimal models (cft-minimal.h): MINIMAL0 + i in the order
+// m = 3 … 30, at each m its A series, then D (m ≥ 5), then E (m = 11, 12, 17, 18, 29, 30). They have
+// no radius, as T, O and I have none.
+constexpr int MINIMAL0 = 5, MINIMALS = 60;
+constexpr int THEORIES = MINIMAL0 + MINIMALS;
+bool isMinimal(Theory t);
+int minimalM(Theory t);         // its m
+char minimalSeries(Theory t);   // 'A', 'D' or 'E'
+double centralCharge(Theory t); // 1 on the c = 1 catalog
 
 constexpr int MAX_PARTS = 5;     // circle partition functions in a theory's sum, at most
 constexpr int MAX_LEVEL = 400;   // descendant levels the partition numbers go up to
@@ -113,8 +121,13 @@ double solveBeta(Theory t, double R, double mean, double omega = 0, double guess
 // MODULUS and LIGHTEST are computed on the circle, from the free boson by Wick's theorem (its zero
 // modes in the lattice's ensemble, its oscillators each in its own); on the other theories they
 // stay cold (their hot spectra need the theory's OPE coefficients).
-enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3 };
-constexpr int PROBES = 4;
+// QUENCH is the ring let go from a boundary state (below, Quench). On the minimal models T + T̄'s
+// vacuum term is c(k³ − k)/12; they have no modulus.
+enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3, QUENCH = 4 };
+constexpr int PROBES = 5;
+// Whether the theory has the probe: no modulus on the minimal models, no quench where no boundary
+// state is built (a strike with one it lacks heats the ring).
+bool probeExists(Probe p, Theory t);
 // A probe's line at w > 0 (in units of the energy per unit Δ): the weight of the ring taking it
 // (pa) and giving it (pe), each with its cross-spectrum at a second pickup θ round the ring,
 // Σ_s P_s e^(isθ) over the line's spins s (the momentum the ring takes with it, as it takes w).
@@ -138,6 +151,42 @@ struct ProbeWork {
 // (no sound: the operator's mean square), as Σ P e^(isθ), in dc[0], dc[1] when given. Allocates
 // nothing.
 int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc = nullptr);
+
+// ---- Quench ----
+//
+// The ring held in a boundary state |B⟩ (a conformal boundary condition all round it) and let go
+// (Calabrese and Cardy's global quench): it starts in e^(−τ₀H)|B⟩, the boundary state smoothed over a
+// time τ₀ (as a real initial state is, which never has infinite energy), and it sounds its return
+// amplitude, Σ_n |⟨n|B⟩|² e^(−2τ₀ E_n) e^(−iE_n t): a line at each state the boundary state holds,
+// weighed by |⟨n|B⟩|² e^(−βΔ_n), β = 2τ₀. A boundary state holds only states of spin 0 (h = h̄: it
+// takes no momentum round the ring), a line for each of its Ishibashi states' levels.
+//   Circle: the Dirichlet state of the frame r = dual(R) ≥ 1 (the brane at a point of the circle,
+//     Neumann's at 1/R: the one that holds the lightest state). Its states are the momenta m, each
+//     with its oscillators paired (a_{−k} ā_{−k}): Δ = m²/(2r²) + 2N, p(N) of them, and g² = 1/(√2 r).
+//   Orbifold: the fractional brane at a fixed point, half the circle's Dirichlet state and 1/√2 of a
+//     twisted Ishibashi state, Δ = 1/8 + K, K a sum of odd parts (the twisted sector's half-integer
+//     modes, paired), as many as K has partitions into odd parts.
+// The weights are Cardy's: the same amplitude seen the other way round (q̃ = e^(−2π²/β)) is the
+// open strings' partition function on the strip, Σ_w q̃^(r²w²)/η(q̃) (the circle's) and half of that
+// plus η(q̃)/η(q̃²) (the orbifold's), whole counts with one vacuum. The isolated three's boundary
+// states are not built here.
+// At high energy the ring looks thermal at β_eff = 2β = 4τ₀ (Calabrese and Cardy): its mean Δ goes to
+// π²/(12β²) + 1/12, the torus's at 2β.
+bool quenchable(Theory t);
+// One kind of state the boundary state holds: momentum m (≥ 0) with N pairs of oscillator levels
+// above it (Δ = m²/(2r²) + 2N), or a twisted one (Δ = 1/8 + K, in N); d its Δ at R, w its weight
+// (the sum of |⟨n|B⟩|² over its states). key: its name, kept as R moves: 1 + 64m + N, or
+// (1 << 24) + K twisted.
+struct QuenchLine { uint32_t key; int m, N; bool twisted; double d, w; };
+// Its partition function Z(β) = Σ_n |⟨n|B⟩|² e^(−βΔ_n) (without the e^(β/12) of the vacuum's
+// Casimir energy), the mean Δ and its variance (= −∂⟨Δ⟩/∂β).
+struct QuenchEnsemble { double Z, mean, var; };
+QuenchEnsemble quenchEnsemble(Theory t, double R, double beta);
+// The β whose mean Δ is `mean`, by Newton's method in ln β (as solveBeta).
+double quenchBeta(Theory t, double R, double mean, double guess = 0, int iterations = 60, QuenchEnsemble *at = nullptr);
+// Its kinds of state with 0 < Δ ≤ D, in key order (untwisted first, then twisted; states of one Δ
+// not merged). Returns how many there are, writing at most max. Allocates nothing.
+int quenchLines(Theory t, double R, double D, QuenchLine *out, int max);
 
 // ---- What a ring plays ----
 //
@@ -170,5 +219,32 @@ int fixedLines(Theory t, double D, Family *out, int max, std::vector<Spin> *spin
 // for the isolated theories). Returns how many there are, writing at most max (the engine asks
 // for fewer lines when there are too many). Allocates nothing.
 int movingFamilies(Theory t, double R, double D, Family *out, int max);
+
+// ---- The rational lock: a Radius that dwells on the rational theories ----
+// On both lines the theory is rational exactly when R² is: at R² = p/q (lowest terms) states of
+// h̄ = 0 and h = pq extend the chiral algebra, with 2pq primaries on the circle. The lock maps the
+// Radius control K to the radius the ring takes, in u = ln R²: each rational with 2pq ≤ N holds a
+// plateau of the control's travel, LOCK_WIDTH/(pq) wide on either side, so it is easy to land on and
+// the simpler ones hold longer; between plateaus the radius ramps straight from one to the next,
+// so a sweep never jumps. Plateaus that would crowd share LOCK_FILL of the gap between their points
+// in proportion to their widths. The map is monotone, continuous, the identity with N = 0 or no
+// rational in reach, and T-dual (K → 1/K gives R → 1/R). Builds its table once per N (no
+// allocation after construction).
+constexpr double LOCK_WIDTH = 0.25, LOCK_FILL = 0.8;
+constexpr int LOCK_MAX = 128, LOCK_POINTS = 512;
+class RationalLock {
+public:
+  void set(int N);                 // the most primaries a rational may have to hold (0: off)
+  int primaries() const { return n; }
+  double lnR(double lnK) const;    // ln of the radius the control K gives
+  // the rationals in reach, for the views: R² = p[i]/q[i], i < count()
+  int count() const { return m; }
+  int p(int i) const { return P[i]; }
+  int q(int i) const { return Q[i]; }
+private:
+  int n = -1, m = 0;
+  int P[LOCK_POINTS], Q[LOCK_POINTS];
+  double x[LOCK_POINTS], lo[LOCK_POINTS], hi[LOCK_POINTS]; // ln(p/q); its plateau's edges in u
+};
 
 } // namespace forte::cft

@@ -1,4 +1,4 @@
-// cft-tour.js — the guided tour of the c = 1 Keyboard's physics (shared/tour.js)
+// cft-tour.js — the guided tour of the 2d CFTs' physics (shared/tour.js)
 import { tour, note, chord, run } from '../../shared/tour.js';
 
 export const TOUR = tour('cft', [
@@ -11,22 +11,13 @@ export const TOUR = tour('cft', [
 A strike heats the ring. What you hear is its energy spectrum: a line at each state's energy, as loud as the energy those states hold. Struck softly, only the lightest states are filled, and the note is plain. Struck harder, the chord comes in loud, with heavier states.`,
   },
   {
-    title: 'Hotter is brighter',
-    views: ['Lines', 'States'],
-    set: { cooling: 2 },
-    play: [note('A3', { dur: 1.8, vel: 0.15 }), note('A3', { at: 2, dur: 1.8, vel: 0.4 }), note('A3', { at: 4, dur: 1.8, vel: 0.7 }), note('A3', { at: 6, dur: 2.5, vel: 1 })],
-    text: `A strike leaves **energy**, the hardest one's times the velocity squared. The ring shares it out as heat: it settles at the **temperature** whose mean energy that is, and every state is filled by its Boltzmann factor e^(−Δ/kT).
+    title: 'Hotter is brighter, and cools from the top',
+    views: ['Lines', 'States', 'Spectrogram'],
+    set: { cooling: 2.5 },
+    play: [note('A3', { dur: 1.8, vel: 0.15 }), note('A3', { at: 2, dur: 1.8, vel: 0.4 }), note('A3', { at: 4, dur: 1.8, vel: 0.7 }), note('A3', { at: 6, dur: 7, vel: 1 })],
+    text: `A strike leaves **energy**, the hardest one's times the velocity squared. The ring shares it out as heat: it settles at the **temperature** whose mean energy that is, and every state is filled by its Boltzmann factor e^(−Δ/kT). In States each dot is a state, its energy up and its spin across, lit as it fills. A soft strike lights the bottom; a hard one climbs the ladder, and the note grows bright and then melts into the crowd of lines.
 
-In States each dot is a state, its energy up and its spin across, lit as it fills. A soft strike lights the bottom; a hard one climbs the ladder, and the note grows bright and then melts into the crowd of lines.`,
-  },
-  {
-    title: 'Cooling: the overtones die first',
-    views: ['Spectrogram', 'Lines'],
-    set: { energy: 12, cooling: 2.5 },
-    play: [note('E3', { dur: 8, vel: 1 })],
-    text: `Held, the ring gives its heat away, its energy falling as e^(−t/τ), and stays in equilibrium as it cools. A heavy state's share falls faster than a light one's: when the ring is cold a line's power goes as the energy to the power **Δ/Δ_gap**.
-
-So the spectrogram thins from the top down, and the note ends on its lightest line alone.`,
+Held, the ring gives its heat away, its energy falling as e^(−t/τ), and stays in equilibrium as it cools. A heavy state's share falls faster than a light one's: when the ring is cold a line's power goes as the energy to the power **Δ/Δ_gap**. So the last note thins from the top down, and ends on its lightest line alone.`,
   },
   {
     title: 'The radius',
@@ -58,7 +49,7 @@ The chord plays a Dirac fermion, two Ising models, the four-state Potts model, a
     views: ['States', 'Lines'],
     set: { pickups: 90, cooling: 8 },
     play: [note('A2', { dur: 10, vel: 0.9 }), { at: 2, set: { rotation: 0.6 } }, { at: 5, set: { rotation: -0.6 } }, { at: 8, set: { rotation: 0 } }],
-    text: `A state has a **spin** too, its momentum round the ring, h − h̄. Two pickups a quarter of the way round from each other hear a state of spin s turned by s × 90° from one to the other: spinless lines sit in the middle, spinning ones spread between your ears (best on headphones). In Lines the colour is that turn.
+    text: `A state has a **spin** too, its momentum round the ring, h − h̄. Two pickups a quarter of the way round from each other hear a state of spin s turned by s × 90° from one to the other: spinless lines sit in the middle, spinning ones spread between your ears (best on headphones). In Lines and States the colour is that turn: mint in phase, orange one way, blue the other.
 
 Then the ring **turns**, one way and the other. Its heat goes preferentially into states that spin with it: the left and right movers are at different temperatures. Together the pickups and the rotation are the two halves of the torus's τ₁, as the temperature and time are of τ₂.`,
   },
@@ -88,5 +79,17 @@ The **lightest operator** makes its own family, lines at Δ + 1, Δ + 2 … with
     text: `Now warm the ring first, with **Ring temperature**, and strike the operator into it. A cold ring can only take energy; a warm one is already in many states, and the operator moves each one to its neighbours, taking energy or giving it back. What you hear is the ring's **thermal spectral function**, the same Z(τ) as heat but with the operator inside the trace.
 
 At R = 3 the lightest operator is a unit of momentum, e^(iX/R), and the ring is a quantum rotor: it moves the rotor from m to m + 1, a line at (2m + 1) × the note. Cold, only m = 0 is filled and you hear the note alone; warmer, the odd harmonics come in, as many as the heat has filled. T + T̄ can be heated in every theory (its lines follow from the mean energy alone); the modulus and the lightest operator, on the circle.`,
+  },
+  {
+    title: 'Let go from a boundary state',
+    views: ['Lines', 'States'],
+    set: { probe: 'quench', radius: 2, energy: 4, cooling: 2.5 },
+    play: [
+      note('A3', { dur: 2.5, vel: 0.8 }),
+      { at: 3, set: { theory: 'orbifold', radius: 3 } }, note('A3', { at: 3.05, dur: 2.5, vel: 0.8 }),
+    ],
+    text: `The last Probe is a **quench**: the ring is held in a **boundary state**, the same boundary condition all round it, and let go. You hear the states that boundary state holds, only spinless ones, each as loud as the energy it holds; the strike's energy sets how smoothed the state is, as it sets heat's temperature.
+
+On the circle it is a brane at a point: the momentum ladder, 1, 4, 9 … × the note, each with paired oscillations 4R² × the note apart (here 16). On the orbifold a brane at one end of the segment adds the twisted states. In States only the spinless column lights. Cardy's condition fixes the weights: seen the other way round, the same amplitude counts the open strings on a strip.`,
   },
 ]);

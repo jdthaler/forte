@@ -1,4 +1,4 @@
-// cft-instrument.cpp — the c = 1 Keyboard as the plugins and the WebAssembly build see it: its
+// cft-instrument.cpp — the 2d CFTs as the plugins and the WebAssembly build see it: its
 // generated description (cft-params.h) with its engine.
 
 #include "cft-engine.h"

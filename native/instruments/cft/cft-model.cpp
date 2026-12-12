@@ -4,7 +4,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <vector>
+
+#include "cft-minimal.h"
 
 #include "forte/fdlibm.h"
 
@@ -51,6 +54,38 @@ bool near(double a, double b) { return std::abs(a - b) <= 1e-9 * (1 + std::abs(a
 
 double dual(double R) { return R >= 1 ? R : 1 / R; }
 
+bool isMinimal(Theory t) { return minimal::is(t); }
+int minimalM(Theory t) { return isMinimal(t) ? minimal::mOf(t) : 0; }
+char minimalSeries(Theory t) { return isMinimal(t) ? minimal::seriesOf(t) : 0; }
+double centralCharge(Theory t) { return isMinimal(t) ? minimal::c(t) : 1; }
+
+namespace {
+// A minimal model's dimensions are whole numbers over 4m(m + 1) (h = (x² − 1)/4pp′): keyed so, states
+// of one Δ (and one spin) meet exactly
+long long den(Theory t) { const long long m = minimal::mOf(t); return 4 * m * (m + 1); }
+long long keyOf(double x, long long d) { return std::llround(x * d); }
+// every state of the minimal model up to Δ ≤ D: f(h, h̄, count), one call per primary pair and levels
+template <class F> void minimalStatesDo(Theory t, double D, F f) {
+  for (const minimal::Pair &P : minimal::pairs(t)) {
+    const double ha = minimal::h(t, P.a), hb = minimal::h(t, P.b);
+    for (int N = 0; ha + hb + N <= D * (1 + 1e-12) && N <= MAX_LEVEL; N++) {
+      const double da = minimal::level(t, P.a, N);
+      if (da == 0) continue;
+      for (int M = 0; ha + hb + N + M <= D * (1 + 1e-12) && M <= MAX_LEVEL; M++) {
+        const double db = minimal::level(t, P.b, M);
+        if (db != 0) f(ha + N, hb + M, P.mult * da * db);
+      }
+    }
+  }
+}
+} // namespace
+
+bool probeExists(Probe p, Theory t) {
+  if (p == MODULUS) return !isMinimal(t);
+  if (p == QUENCH) return quenchable(t);
+  return true;
+}
+
 int parts(Theory t, double R, Part *o) {
   switch (t) {
     case CIRCLE: o[0] = {dual(R), 1}; return 1;
@@ -66,6 +101,14 @@ double partitions(int k) { return k < 0 || k > MAX_LEVEL ? 0 : tables().p[k]; }
 double partitions2(int N) { return N < 0 || N > MAX_LEVEL ? 0 : tables().p2[N]; }
 
 int spectrum(Theory t, double R, double deltaMax, Line *out, int max) {
+  if (isMinimal(t)) {
+    const long long d = den(t);
+    std::map<long long, double> by;
+    minimalStatesDo(t, std::min(deltaMax, static_cast<double>(MAX_LEVEL)), [&](double h, double hb, double c) { by[keyOf(h + hb, d)] += c; });
+    int k = 0;
+    for (const auto &[key, c] : by) { if (k < max) out[k] = {static_cast<double>(key) / d, c}; k++; }
+    return std::min(k, max);
+  }
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
   const double D = std::min(deltaMax, static_cast<double>(MAX_LEVEL));
@@ -90,6 +133,18 @@ int spectrum(Theory t, double R, double deltaMax, Line *out, int max) {
 }
 
 int states(Theory t, double R, double deltaMax, State *out, int max) {
+  if (isMinimal(t)) {
+    const long long d = den(t);
+    std::map<std::pair<long long, long long>, double> by; // (Δ, h) keys: in increasing Δ, then h
+    minimalStatesDo(t, std::min(deltaMax, static_cast<double>(MAX_LEVEL)), [&](double h, double hb, double c) { by[{keyOf(h + hb, d), keyOf(h, d)}] += c; });
+    int k = 0;
+    for (const auto &[key, c] : by) {
+      const double h = static_cast<double>(key.second) / d, hb = static_cast<double>(key.first - key.second) / d;
+      if (k < max) out[k] = {h, hb, c};
+      k++;
+    }
+    return std::min(k, max);
+  }
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
   const double D = std::min(deltaMax, static_cast<double>(MAX_LEVEL));
@@ -139,6 +194,14 @@ double gap(Theory t, double R) {
 }
 
 double partition(Theory t, double R, double tau1, double tau2) {
+  if (isMinimal(t)) {
+    // Z = Σ mult χ_a(τ) conj(χ_b(τ)), the characters with their q^(h − c/24)
+    std::vector<std::complex<double>> chi(minimal::labels(t));
+    for (int a = 0; a < minimal::labels(t); a++) chi[a] = minimal::character(t, a, tau1, tau2);
+    double z = 0;
+    for (const minimal::Pair &P : minimal::pairs(t)) z += P.mult * (chi[P.a] * std::conj(chi[P.b])).real();
+    return z;
+  }
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
   // |η|² = |q|^(1/12) Π |1 − q^k|²
@@ -162,6 +225,7 @@ double partition(Theory t, double R, double tau1, double tau2) {
 }
 
 double gapOf(Theory t, double R) {
+  if (isMinimal(t)) return minimal::gap(t);
   const double r2 = R * R, lightest = std::min(1 / (2 * r2), r2 / 2); // a unit of momentum or of winding
   switch (t) {
     case CIRCLE: return lightest;
@@ -240,6 +304,26 @@ Lattice turning(double r, double beta, double omega) {
 } // namespace
 
 Ensemble ensemble(Theory t, double R, double beta, double omega) {
+  if (isMinimal(t)) {
+    // Z = Σ mult χ_a(β(1 − Ω)) χ_b(β(1 + Ω)): each pair's h and h̄ from its two characters
+    // (each side's characters scaled by its own e^(−lnScale), so that a very hot side's do not overflow
+    // its moments; Z is unscaled at the end)
+    minimal::Chi L[minimal::MAX_LABELS], Rt[minimal::MAX_LABELS];
+    const double bl = beta * (1 - omega), br = beta * (1 + omega);
+    double sl = 0, sr = 0;
+    minimal::characters(t, bl, L, &sl);
+    const minimal::Chi *Rc = L;
+    sr = sl;
+    if (omega != 0) { minimal::characters(t, br, Rt, &sr); Rc = Rt; }
+    double Z = 0, H = 0, HB = 0, H2 = 0, HB2 = 0, HHB = 0;
+    for (const minimal::Pair &P : minimal::pairs(t)) {
+      const minimal::Chi &a = L[P.a], &b = Rc[P.b];
+      const double w = P.mult * a.v * b.v;
+      Z += w; H += w * a.x; HB += w * b.x; H2 += w * a.x2; HB2 += w * b.x2; HHB += w * a.x * b.x;
+    }
+    const double h = H / Z, hb = HB / Z, vh = H2 / Z - h * h, vhb = HB2 / Z - hb * hb, cov = HHB / Z - h * hb;
+    return {Z * fd::exp(sl + sr), h + hb, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb), h, hb, 0, 0, 0};
+  }
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
   if (omega == 0) {
@@ -293,7 +377,7 @@ double solveBeta(Theory t, double R, double mean, double omega, double guess, in
     e = ensemble(t, R, b, omega);
     const double g = fd::log(e.mean) - target;
     if (std::abs(g) < 1e-12 || i == iterations) break;
-    if (g > 0) lo = u; else hi = u; // too hot: β must grow
+    if (!(g <= 0)) lo = u; else hi = u; // too hot (or overflowed): β must grow
     const double slope = -b * e.slope / e.mean;
     double next = slope < 0 ? u - g / slope : 0.5 * (lo + hi);
     next = std::clamp(next, u - 2, u + 2);
@@ -358,11 +442,12 @@ int coldFamily(double h, double D, double theta, ProbeLine *o) {
   return n;
 }
 
-// T + T̄: Virasoro modes, from ⟨h⟩ and ⟨h̄⟩ and the movers' temperatures (b ≤ 0: cold).
-int energyLines(double hL, double hR, double bL, double bR, double D, double theta, ProbeLine *o) {
+// T + T̄: Virasoro modes, from ⟨h⟩ and ⟨h̄⟩ and the movers' temperatures (b ≤ 0: cold), at central charge c:
+// ⟨[L_k, L_−k]⟩ = 2k⟨h⟩ + c(k³ − k)/12.
+int energyLines(double hL, double hR, double bL, double bR, double D, double theta, ProbeLine *o, double c = 1) {
   int n = 0;
   for (int k = 1; k <= static_cast<int>(D + 1e-9); k++) {
-    const double vac = (static_cast<double>(k) * k * k - k) / 12;
+    const double vac = c * (static_cast<double>(k) * k * k - k) / 12;
     const double AL = 2 * k * hL + vac, AR = 2 * k * hR + vac;
     const double qL = bL > 0 ? fd::exp(-bL * k) : 0, qR = bR > 0 ? fd::exp(-bR * k) : 0;
     const double paL = bL > 0 ? AL / -fd::expm1(-bL * k) : AL, paR = bR > 0 ? AR / -fd::expm1(-bR * k) : AR;
@@ -534,15 +619,17 @@ bool probeHot(Probe p, Theory t) { return p == HEAT || p == ENERGY || t == CIRCL
 int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc) {
   D = std::min(D, 64.0);
   if (dc) dc[0] = dc[1] = 0;
+  if (p != HEAT && p != QUENCH && !probeExists(p, t)) return 0; // (no modulus on the minimal models: the engine heats instead)
   const bool cold = coldBeta(beta) || !probeHot(p, t);
   ProbeLine *raw = work.raw.data();
   int n = 0;
   switch (p) {
-    case HEAT: return 0;
+    case HEAT: case QUENCH: return 0;
     case ENERGY: {
-      if (cold) { n = energyLines(0, 0, 0, 0, D, theta, raw); break; }
+      const double c = centralCharge(t);
+      if (cold) { n = energyLines(0, 0, 0, 0, D, theta, raw, c); break; }
       const Ensemble e = ensemble(t, R, beta, omega);
-      n = energyLines(e.h, e.hb, beta * (1 - omega), beta * (1 + omega), D, theta, raw);
+      n = energyLines(e.h, e.hb, beta * (1 - omega), beta * (1 + omega), D, theta, raw, c);
       break;
     }
     case MODULUS:
@@ -590,11 +677,155 @@ int probeLines(Probe p, Theory t, double R, double beta, double omega, double th
   return m;
 }
 
+// ---- Quench ----
+
+bool quenchable(Theory t) { return t == CIRCLE || t == ORBIFOLD || (isMinimal(t) && minimal::seriesOf(t) == 'A'); }
+
+namespace {
+// The odd-part partition numbers q(K): ways to write K as a sum of odd parts.
+struct OddParts {
+  double q[MAX_LEVEL + 1];
+  OddParts() {
+    std::fill(q, q + MAX_LEVEL + 1, 0.0);
+    q[0] = 1;
+    for (int part = 1; part <= MAX_LEVEL; part += 2)
+      for (int k = part; k <= MAX_LEVEL; k++) q[k] += q[k - part];
+  }
+};
+const OddParts &oddParts() { static const OddParts t; return t; }
+
+// The twisted Ishibashi state's part, e^(−β/8) / Π_k (1 − e^(−β(2k−1))): its sum, mean Δ and variance.
+QuenchEnsemble twistedPart(double beta) {
+  const double z = fd::exp(-beta), z2 = z * z;
+  double u = z, prod = 1, mean = 0.125, var = 0; // u = e^(−β(2k−1))
+  for (int k = 1; k < 100000; k++) {
+    if (u < 1e-19) break;
+    const double o = 2 * k - 1, w = u / (1 - u);
+    prod *= 1 - u; mean += o * w; var += o * o * w / (1 - u);
+    u *= z2;
+  }
+  return {fd::exp(-beta / 8) / prod, mean, var};
+}
+} // namespace
+
+QuenchEnsemble quenchEnsemble(Theory t, double R, double beta) {
+  if (isMinimal(t)) {
+    // Cardy's state of the identity, Σ_j √S_0j |j⟩⟩: Z = Σ_j S_0j χ_j(2β), its states at Δ = 2(h_j + N)
+    minimal::Chi c[minimal::MAX_LABELS];
+    minimal::characters(t, 2 * beta, c);
+    const int v = minimal::vacuum(t);
+    double Z = 0, M1 = 0, M2 = 0;
+    for (int j = 0; j < minimal::labels(t); j++) {
+      const double w = minimal::S(t, v, j) * c[j].v;
+      Z += w; M1 += w * 2 * c[j].x; M2 += w * 4 * c[j].x2;
+    }
+    const double mean = M1 / Z;
+    return {Z, mean, M2 / Z - mean * mean};
+  }
+  const double r = dual(R), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r);
+  // the Dirichlet state: Θ(aβ) over the momenta, times the paired oscillators at 2β
+  const Theta th = theta(a * beta);
+  const Chiral c = chiral(2 * beta);
+  const double U = g2 * th.t0 / c.prod;
+  const double um = a * th.t1 / th.t0 + 2 * c.mean;
+  const double uv = a * a * (th.t2 / th.t0 - (th.t1 / th.t0) * (th.t1 / th.t0)) + 4 * c.var;
+  if (t != ORBIFOLD) return {U, um, uv};
+  const QuenchEnsemble tw = twistedPart(beta);
+  const double wu = 0.5 * U, wt = 0.7071067811865476 * tw.Z, Z = wu + wt;
+  const double mean = (wu * um + wt * tw.mean) / Z;
+  const double m2 = (wu * (uv + um * um) + wt * (tw.var + tw.mean * tw.mean)) / Z;
+  return {Z, mean, m2 - mean * mean};
+}
+
+double quenchBeta(Theory t, double R, double mean, double guess, int iterations, QuenchEnsemble *at) {
+  if (!(mean > 0)) { if (at) *at = quenchEnsemble(t, R, BETA_MAX); return BETA_MAX; }
+  double lo = fd::log(BETA_MIN), hi = fd::log(BETA_MAX);
+  double u = fd::log(std::clamp(guess > 0 ? guess : 1 / mean, BETA_MIN, BETA_MAX));
+  const double target = fd::log(mean);
+  QuenchEnsemble e{};
+  for (int i = 0; i <= iterations; i++) {
+    const double b = fd::exp(u);
+    e = quenchEnsemble(t, R, b);
+    const double g = fd::log(e.mean) - target;
+    if (std::abs(g) < 1e-12 || i == iterations) break;
+    if (!(g <= 0)) lo = u; else hi = u;
+    const double slope = -b * e.var / e.mean;
+    double next = slope < 0 ? u - g / slope : 0.5 * (lo + hi);
+    next = std::clamp(next, u - 2, u + 2);
+    if (!(next > lo && next < hi)) next = 0.5 * (lo + hi);
+    u = next;
+  }
+  if (at) *at = e;
+  return fd::exp(u);
+}
+
+int quenchLines(Theory t, double R, double D, QuenchLine *out, int max) {
+  if (!quenchable(t)) return 0;
+  D = std::min(D, 64.0);
+  if (isMinimal(t)) {
+    // the A series' Cardy state of the identity: label j's states N levels up, S_0j d_j(N) of them at 2(h_j + N); m = j
+    const int v = minimal::vacuum(t);
+    int n = 0;
+    for (int j = 0; j < minimal::labels(t); j++) {
+      const double hj = minimal::h(t, j), S0 = minimal::S(t, v, j);
+      for (int N = 0; 2 * (hj + N) <= D * (1 + 1e-12) && N < 128; N++) {
+        if (j == v && N == 0) continue; // the vacuum: no sound
+        const double d = minimal::level(t, j, N);
+        if (d == 0) continue;
+        if (n < max) out[n] = {1u + 128u * static_cast<uint32_t>(j) + static_cast<uint32_t>(N), j, N, false, 2 * (hj + N), S0 * d};
+        n++;
+      }
+    }
+    return n;
+  }
+  const double r = dual(R), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r), half = t == ORBIFOLD ? 0.5 : 1;
+  int n = 0;
+  const int M = static_cast<int>(std::floor(std::sqrt(D / a) + 1e-9));
+  for (int m = 0; m <= M; m++) {
+    const double dm = a * m * m;
+    for (int N = 0; dm + 2 * N <= D * (1 + 1e-12); N++) {
+      if (m == 0 && N == 0) continue; // the vacuum: no sound
+      if (n < max) out[n] = {1u + 64u * static_cast<uint32_t>(m) + static_cast<uint32_t>(N), m, N, false, dm + 2 * N, half * g2 * (m ? 2 : 1) * partitions(N)};
+      n++;
+    }
+  }
+  if (t == ORBIFOLD) {
+    const double s = 0.7071067811865476;
+    for (int K = 0; 0.125 + K <= D * (1 + 1e-12); K++) {
+      const double q = oddParts().q[K];
+      if (q == 0) continue; // never: every K is a sum of ones
+      if (n < max) out[n] = {(1u << 24) + static_cast<uint32_t>(K), 0, K, true, 0.125 + K, s * q};
+      n++;
+    }
+  }
+  return n;
+}
+
 // ---- What a ring plays ----
 
 int fixedLines(Theory t, double D, Family *out, int max, std::vector<Spin> *spins) {
   D = std::min(D, 64.0);
   constexpr int S = 64; // |spin| ≤ Δ ≤ 64
+  if (isMinimal(t)) {
+    // every line a fixed one: (Δ, spin) keyed exactly (den), counts summed
+    const long long d = den(t);
+    std::map<long long, std::map<int, double>> by;
+    minimalStatesDo(t, D, [&](double h, double hb, double c) { by[keyOf(h + hb, d)][static_cast<int>(std::lround(h - hb))] += c; });
+    int k = 0;
+    for (const auto &[key, row] : by) {
+      Family F{static_cast<uint32_t>(k), 0, 0, static_cast<double>(key) / d, 0}; // (the vacuum too, at Δ = 0, silent, as on the other theories)
+      F.so = spins ? static_cast<int>(spins->size()) : 0;
+      for (const auto &[sp, c] : row) {
+        if (std::abs(c) < 1e-6) continue;
+        F.count += std::round(c);
+        if (spins && k < max) { spins->push_back({std::clamp(sp, -S, S), std::round(c)}); F.sn++; }
+      }
+      if (F.count == 0) { if (spins) spins->resize(F.so); continue; }
+      if (k < max) out[k] = F;
+      k++;
+    }
+    return std::min(k, max);
+  }
   // the circles that no radius moves, and the oscillator tower over the vacuum of the one that does
   Part fixed[MAX_PARTS];
   int nf = 0;
@@ -677,6 +908,50 @@ int movingFamilies(Theory t, double R, double D, Family *out, int max) {
     }
   }
   return k;
+}
+
+// ---- The rational lock ----
+
+void RationalLock::set(int N) {
+  N = std::clamp(N, 0, LOCK_MAX);
+  if (N == n) return;
+  n = N; m = 0;
+  const double uMax = 2 * fd::log(R_MAX), uMin = 2 * fd::log(R_MIN);
+  // every p/q in lowest terms with 2pq ≤ N and R² in reach, in increasing order
+  for (int a = 1; 2 * a <= N; a++)
+    for (int b = 1; 2 * a * b <= N; b++) {
+      int g = a, h = b;
+      while (h) { const int t = g % h; g = h; h = t; }
+      if (g != 1) continue;
+      const double u = fd::log((double)a / b);
+      if (u < uMin - 1e-12 || u > uMax + 1e-12 || m == LOCK_POINTS) continue;
+      P[m] = a; Q[m] = b; x[m] = u; m++;
+    }
+  // insertion sort by x (a few hundred at most, once per N)
+  for (int i = 1; i < m; i++)
+    for (int j = i; j > 0 && x[j] < x[j - 1]; j--) { std::swap(x[j], x[j - 1]); std::swap(P[j], P[j - 1]); std::swap(Q[j], Q[j - 1]); }
+  for (int i = 0; i < m; i++) { const double w = LOCK_WIDTH / (P[i] * Q[i]); lo[i] = x[i] - w; hi[i] = x[i] + w; }
+  // neighbours that would crowd share LOCK_FILL of their gap by their widths; the ends stop at the travel's
+  for (int i = 0; i + 1 < m; i++) {
+    const double wa = hi[i] - x[i], wb = x[i + 1] - lo[i + 1], room = LOCK_FILL * (x[i + 1] - x[i]);
+    if (wa + wb > room) { hi[i] = x[i] + room * wa / (wa + wb); lo[i + 1] = x[i + 1] - room * wb / (wa + wb); }
+  }
+  if (m) { lo[0] = std::max(lo[0], uMin); hi[m - 1] = std::min(hi[m - 1], uMax); }
+}
+
+double RationalLock::lnR(double lnK) const {
+  const double uMax = 2 * fd::log(R_MAX), uMin = 2 * fd::log(R_MIN);
+  const double u = std::clamp(2 * lnK, uMin, uMax);
+  if (m == 0) return u / 2;
+  // the first plateau whose upper edge is at or above u
+  int lo_ = 0, hi_ = m;
+  while (lo_ < hi_) { const int mid = (lo_ + hi_) / 2; if (hi[mid] < u) lo_ = mid + 1; else hi_ = mid; }
+  const int j = lo_;
+  if (j < m && u >= lo[j]) return x[j] / 2;                   // on its plateau
+  // on the ramp below plateau j (from the one before it, or from the travel's end)
+  const double a0 = j > 0 ? hi[j - 1] : uMin, x0 = j > 0 ? x[j - 1] : uMin;
+  const double a1 = j < m ? lo[j] : uMax, x1 = j < m ? x[j] : uMax;
+  return (a1 > a0 ? x0 + (u - a0) * (x1 - x0) / (a1 - a0) : x1) / 2;
 }
 
 } // namespace forte::cft

@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <script src="../shared/boot.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>c = 1 Keyboard · Forte</title>
-  <meta name="description" content="Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.">
+  <title>2d CFTs · Forte</title>
+  <meta name="description" content="Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Forte">
-  <meta property="og:title" content="c = 1 Keyboard · Forte">
-  <meta property="og:description" content="Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.">
+  <meta property="og:title" content="2d CFTs · Forte">
+  <meta property="og:description" content="Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.">
   <meta property="og:url" content="https://forte.jthaler.net/cft/">
   <meta property="og:image" content="https://forte.jthaler.net/cft/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The c = 1 Keyboard's page in Forte, playing a chord">
+  <meta property="og:image:alt" content="The 2d CFTs's page in Forte, playing a chord">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="../shared/instrument.css">
@@ -33,7 +33,7 @@
   <header>
     <div class="brand">
       <nav data-forte-nav></nav>
-      <h1>c = 1 Keyboard</h1>
+      <h1>2d CFTs</h1>
       <span class="sub">every unitary c = 1 conformal field theory, heated on a ring</span>
     </div>
     <div class="status">
@@ -64,7 +64,7 @@
         <div class="card" data-perform data-view="Lines">
           <div class="card-head"><h2>Lines</h2><span class="muted" id="lines-read"></span></div>
           <canvas id="lines"></canvas>
-          <div class="caption">What the last key's ring plays now: each state's energy over its lightest's (so 1 is the key's note), as loud as the energy it holds, c e^(−βΔ)Δ/Z, in decibels. As the ring cools the heavy lines sink first, each at Δ/Δ_gap times the rate of the lightest. With the pickups apart, a line's colour is where it sits between the ears: the key's own note in the middle, spinning states to the sides.</div>
+          <div class="caption">What the last key's ring plays now: each state's energy over its lightest's (so 1 is the key's note), as loud as the energy it holds, c e^(−βΔ)Δ/Z, in decibels. As the ring cools the heavy lines sink first, each at Δ/Δ_gap times the rate of the lightest. With the pickups apart, a line's colour is how far out of phase the two pickups hear it: mint in phase, in the middle (spinless states), blending to orange one way and blue the other as its states' spins turn it, as in States. A line whose states spin both ways alike takes either side.</div>
         </div>
       </div>
       <div class="row">
@@ -76,7 +76,7 @@
         <div class="card" data-view="States">
           <div class="card-head"><h2>States: energy and spin</h2><span class="muted" id="states-read"></span></div>
           <canvas id="states"></canvas>
-          <div class="caption">Each state of the last key's theory at its spin s = h − h̄ (across) and its energy over the gap's (up), lit by how much of the ring's heat it holds now. A turning ring leans its heat toward one side; the pickups hear spin as a turn of phase between the ears.</div>
+          <div class="caption">Each state of the last key's theory at its spin s = h − h̄ (across) and its energy over the gap's (up), lit by how much of what the strike put in it holds now. A turning ring leans its heat toward one side. Its colour is the Lines view's: a state of spin s is heard s × the pickups' angle out of phase from one pickup to the other, so the spinless column is mint and the columns either side turn orange and blue, round and back as the angle wraps.</div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the last ring's lines</span></div>

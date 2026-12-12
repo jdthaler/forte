@@ -2,26 +2,27 @@
 // (native/instruments/cft): CftWasmEngine, with the engine contract, and the model's functions
 // for the views and the tests.
 
-import { GROUPS } from './cft-params.js';
+import { GROUPS, MINIMALS } from './cft-params.js';
 import { wasmEngine, scratch } from '../../shared/wasm.js';
 
 // (the descriptor's wasm field names it; this module also runs in the AudioWorklet, which has no URL)
 const BUILD = { id: 'cft', name: 'CftWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/cft.wasm', import.meta.url).href };
 
-export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral'];
-export const PROBES = ['heat', 'energy', 'modulus', 'lightest'];
+// the catalog in the engine's order: the c = 1 theories, then the minimal models by their ids (A3, A4, …)
+export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral', ...MINIMALS.map(([id]) => id)];
+export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench'];
 
 // The C++ engine's messages (cft-engine.h) into the page's: 'frame', every ring ringing now: its
-// key, its energy (in quanta of its note) and temperature (in quanta, a heated ring's) or the
-// e-folds its note has cooled since the strike (a probe's), its radius, the frequency of its note
-// (Hz), its theory and its probe. The engine sends a frame as several messages, each saying how
-// many rings are still to come.
+// key, its energy (in quanta of its note) and temperature (in quanta: a heated ring's, or a quenched
+// one's 1/β, β = 2τ₀) or the e-folds its note has cooled since the strike (an operator's), its radius, the frequency of its note
+// (Hz), its theory and its probe, and its rim speed (Rotation, or its note's own slide). The engine
+// sends a frame as several messages, each saying how many rings are still to come.
 function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
-  for (let i = 0; i + 5 < v.length; i += 6) {
-    const probe = PROBES[Math.floor(v[i + 5] / 8)], heat = probe === 'heat';
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 8], probe });
+  for (let i = 0; i + 6 < v.length; i += 7) {
+    const probe = PROBES[Math.floor(v[i + 5] / 128)], heat = probe === 'heat' || probe === 'quench';
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 128], probe, omega: v[i + 6] });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -58,6 +59,10 @@ export async function wasmModel() {
     // its states with h and h̄ apart: [{ h, hb, count }]
     states: (t, R, D, max = 20000) => call(3, max, (at) => x.cft_states(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
     gap: (t, R) => x.cft_gap(T(t), R),       // from the spectrum
+    // the Rational lock: the radius the Radius control K gives with the lock at N (0: K itself), and the
+    // rationals it holds, R² = p/q: [{ p, q }]
+    lockedRadius: (K, N) => x.cft_locked_radius(K, Math.round(N) || 0),
+    rationals: (N, max = 512) => call(2, max, (at) => x.cft_rationals(Math.round(N) || 0, at, max)).map(([p, q]) => ({ p, q })),
     gapOf: (t, R) => x.cft_gap_of(T(t), R),  // in closed form, as the engine has it
     // the torus partition function at τ = τ1 + iτ2
     partition: (t, R, tau1, tau2) => x.cft_partition(T(t), R, tau1, tau2),
@@ -93,6 +98,38 @@ export async function wasmModel() {
       return { lines, total };
     },
     solveBeta: (t, R, mean, omega = 0) => x.cft_solve_beta(T(t), R, mean, omega),
+    // the quench (cft-model.h, Quench): whether a theory has its boundary state; its Z(β) (without e^(β/12)),
+    // ⟨Δ⟩ and variance; the β of a mean Δ; and its kinds of state up to D: [{ key, m, N, twisted, d, w }]
+    quenchable: (t) => !!x.cft_quenchable(T(t)),
+    // whether a strike with the probe is that probe on the theory (no modulus on the minimal models, no quench without a
+    // boundary state: the engine heats instead)
+    probeExists: (p, t) => !!x.cft_probe_exists(Pr(p), T(t)),
+    // the minimal models: c (1 on the c = 1 catalog), m (0 there) and series; the Kac table's labels, h, S, vacuum, lightest
+    centralCharge: (t) => x.cft_central_charge(T(t)),
+    minimal: (t) => {
+      const m = x.cft_minimal_m(T(t));
+      if (!m) return null;
+      const n = x.cft_minimal_labels(T(t));
+      return { m, series: String.fromCharCode(x.cft_minimal_series(T(t))), c: x.cft_central_charge(T(t)), labels: n, vacuum: x.cft_minimal_vacuum(T(t)), lightest: x.cft_minimal_lightest(T(t)),
+        h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b) };
+    },
+    quenchEnsemble(t, R, beta) {
+      x.cft_quench_ensemble(T(t), R, beta, s.at);
+      const [Z, mean, variance] = s.f64(3);
+      return { Z, mean, variance };
+    },
+    quenchBeta: (t, R, mean) => x.cft_quench_beta(T(t), R, mean),
+    quenchLines: (t, R, D, max = 8000) => call(6, max, (at) => x.cft_quench_lines(T(t), R, D, at, max)).map(([key, m, N, tw, d, w]) => ({ key, m, N, twisted: !!tw, d, w })),
+    // what a quenched ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT (1/β in quanta), beta (2τ₀) }
+    quench({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0 } = {}) {
+      let kT = 0, beta = 0;
+      const lines = call(5, K + 1, (at) => {
+        const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at);
+        [kT, beta] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
+        return n;
+      }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
+      return { lines, kT, beta };
+    },
     // the lines as the engine lists them: fixed ones, and moving families at R: [{ key, m, n, d0, count }]
     fixedLines: (t, D, max = 4000) => call(5, max, (at) => x.cft_fixed_lines(T(t), D, at, max)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
     fixedSpins: (t, D, max = 20000) => call(3, max, (at) => x.cft_fixed_spins(T(t), D, at, max)).map(([line, s, count]) => ({ line, s, count })),
