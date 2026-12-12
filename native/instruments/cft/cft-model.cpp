@@ -306,11 +306,15 @@ Lattice turning(double r, double beta, double omega) {
 Ensemble ensemble(Theory t, double R, double beta, double omega) {
   if (isMinimal(t)) {
     // Z = Σ mult χ_a(β(1 − Ω)) χ_b(β(1 + Ω)): each pair's h and h̄ from its two characters
+    // (each side's characters scaled by its own e^(−lnScale), so that a very hot side's do not overflow
+    // its moments; Z is unscaled at the end)
     minimal::Chi L[minimal::MAX_LABELS], Rt[minimal::MAX_LABELS];
     const double bl = beta * (1 - omega), br = beta * (1 + omega);
-    minimal::characters(t, bl, L);
+    double sl = 0, sr = 0;
+    minimal::characters(t, bl, L, &sl);
     const minimal::Chi *Rc = L;
-    if (omega != 0) { minimal::characters(t, br, Rt); Rc = Rt; }
+    sr = sl;
+    if (omega != 0) { minimal::characters(t, br, Rt, &sr); Rc = Rt; }
     double Z = 0, H = 0, HB = 0, H2 = 0, HB2 = 0, HHB = 0;
     for (const minimal::Pair &P : minimal::pairs(t)) {
       const minimal::Chi &a = L[P.a], &b = Rc[P.b];
@@ -318,7 +322,7 @@ Ensemble ensemble(Theory t, double R, double beta, double omega) {
       Z += w; H += w * a.x; HB += w * b.x; H2 += w * a.x2; HB2 += w * b.x2; HHB += w * a.x * b.x;
     }
     const double h = H / Z, hb = HB / Z, vh = H2 / Z - h * h, vhb = HB2 / Z - hb * hb, cov = HHB / Z - h * hb;
-    return {Z, h + hb, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb), h, hb, 0, 0, 0};
+    return {Z * fd::exp(sl + sr), h + hb, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb), h, hb, 0, 0, 0};
   }
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
@@ -373,7 +377,7 @@ double solveBeta(Theory t, double R, double mean, double omega, double guess, in
     e = ensemble(t, R, b, omega);
     const double g = fd::log(e.mean) - target;
     if (std::abs(g) < 1e-12 || i == iterations) break;
-    if (g > 0) lo = u; else hi = u; // too hot: β must grow
+    if (!(g <= 0)) lo = u; else hi = u; // too hot (or overflowed): β must grow
     const double slope = -b * e.slope / e.mean;
     double next = slope < 0 ? u - g / slope : 0.5 * (lo + hi);
     next = std::clamp(next, u - 2, u + 2);
@@ -744,7 +748,7 @@ double quenchBeta(Theory t, double R, double mean, double guess, int iterations,
     e = quenchEnsemble(t, R, b);
     const double g = fd::log(e.mean) - target;
     if (std::abs(g) < 1e-12 || i == iterations) break;
-    if (g > 0) lo = u; else hi = u;
+    if (!(g <= 0)) lo = u; else hi = u;
     const double slope = -b * e.var / e.mean;
     double next = slope < 0 ? u - g / slope : 0.5 * (lo + hi);
     next = std::clamp(next, u - 2, u + 2);

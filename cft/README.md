@@ -260,8 +260,20 @@ ones near them (the (m, n) = (2, 1) line, spin ±2, against a unit of winding, s
 pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way
 it turns. In the hot limit Cardy's formula becomes ⟨Δ⟩ → (π²/6β²)(1/(1 − Ω)² + 1/(1 + Ω)²) + 1/12.
 
-**Rotation** turns every ring; an MPE note's own slide turns its ring alone, adding up to 0.6 v to
-that speed at either end of the key (and nothing again as the finger returns to where it landed). Unlike the
+As the rim nears v at a fixed energy, β(1 − Ω) stays finite while β, and β(1 + Ω) with it, grows
+without bound: the movers turning against the ring **freeze**. Only the states with nothing moving
+their way, h̄ = 0 (or h = 0, turned the other way), keep any heat: chiral states, of whole-number Δ
+(the vacuum's descendants, and the currents a rational radius adds). The key's own line fades unless
+its state is one of them, and the ring sounds a ladder of whole-number Δ: 1, 2, 3 … on the circle
+(its current ∂X and what it makes), 2, 3, 4 … where the vacuum's own descendants are the only chiral
+states, Δ/Δ_gap times the note, so far above it when the gap is small. On every theory the solver finds β to 1e-9 up to Ω = 0.9999, where the frozen movers hold under
+a millionth of ⟨Δ⟩. Each state is weighed as e^(−β_L h − β_R h̄), counted from the state of each line
+that spins most along Ω, since e^(βΩs) alone would overflow long before; a minimal model's characters
+are scaled by their own size, e^((4π²/β − β)c/24), for the same reason.
+
+**Rotation** turns every ring, up to 100 % of v either way (the ring stops at 0.9999 v, a hair
+short of v, where β would be infinite); an MPE note's own slide turns its ring alone, adding up to 0.6 v to
+that speed at either end of the key, to 100 % in all (and nothing again as the finger returns to where it landed). Unlike the
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
 on the knob, the mod wheel and a Seaboard RISE's XY pad, every ring together.
@@ -287,7 +299,9 @@ a line at each energy E_n − E_m the ring takes from the operator (or, negative
 as strong as the matrix elements that carry it, its spin s_n − s_m heard by the pickups as in §7.
 Heat is the same formula with the ring's own thermal state as the probe (its thermofield double,
 whose return amplitude is Z(β + it)/Z(β)); the operators keep the ring in a state ρ of their own,
-its vacuum or, with **Ring temperature** above 0, e^(−β(H − ΩJ))/Z, and put O in the trace. Three
+its vacuum or, with **Ring temperature** above 0, e^(−β(H − ΩJ))/Z, and put O in the trace. On a
+turning ring Ring temperature is the kT of its hotter movers, those turning with it, 1/β(1 − |Ω|):
+held at the same β, a ring turning toward v would hold unbounded energy. Three
 operators exist in every c = 1 theory:
 
 * **T + T̄, the energy density.** Its matrix elements are the Virasoro algebra's.

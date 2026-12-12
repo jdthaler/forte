@@ -3413,7 +3413,7 @@ inline const Case kC1698[] = {{0.2, "0.20 s"}, {0.4308869380063768, "0.43 s"}, {
 inline const forte::FormatSegment kF1699[] = {{0.9949999999999999, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const Case kC1699[] = {{0.02, "0.02 s"}, {0.04308869380063768, "0.04 s"}, {0.09283177667225558, "0.09 s"}, {0.2, "0.20 s"}, {0.43088693800637673, "0.43 s"}, {0.9283177667225558, "0.93 s"}, {2, "2.0 s"}, {0.15, "0.15 s"}};
 inline const forte::FormatSegment kF1700[] = {{kNoLimit, "", " % of v", 100, 0, 0, false, false, false, false}};
-inline const Case kC1700[] = {{-0.9, "-90 % of v"}, {-0.6, "-60 % of v"}, {-0.3, "-30 % of v"}, {0, "0 % of v"}, {0.3, "30 % of v"}, {0.6, "60 % of v"}, {0.9, "90 % of v"}};
+inline const Case kC1700[] = {{-1, "-100 % of v"}, {-0.67, "-67 % of v"}, {-0.33, "-33 % of v"}, {0, "0 % of v"}, {0.33, "33 % of v"}, {0.67, "67 % of v"}, {1, "100 % of v"}};
 inline const forte::FormatSegment kF1701[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const Case kC1701[] = {{0, "0°"}, {30, "30°"}, {60, "60°"}, {90, "90°"}, {120, "120°"}, {150, "150°"}, {180, "180°"}};
 inline const forte::FormatSegment kF1702[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -5144,7 +5144,7 @@ inline const Vector kAll[] = {
   {"cft.press", {"press", "", "", forte::ParamKind::continuous, 0.5, 16, 6, 0, true, false, nullptr, 0, kF1697, 2}, kC1697, 8},
   {"cft.cooling", {"cooling", "", "", forte::ParamKind::continuous, 0.2, 20, 1.5, 0, true, false, nullptr, 0, kF1698, 2}, kC1698, 8},
   {"cft.damper", {"damper", "", "", forte::ParamKind::continuous, 0.02, 2, 0.15, 0, true, false, nullptr, 0, kF1699, 2}, kC1699, 8},
-  {"cft.rotation", {"rotation", "", "", forte::ParamKind::continuous, -0.9, 0.9, 0, 0.01, false, false, nullptr, 0, kF1700, 1}, kC1700, 7},
+  {"cft.rotation", {"rotation", "", "", forte::ParamKind::continuous, -1, 1, 0, 0.01, false, false, nullptr, 0, kF1700, 1}, kC1700, 7},
   {"cft.pickups", {"pickups", "", "", forte::ParamKind::continuous, 0, 180, 30, 1, false, false, nullptr, 0, kF1701, 1}, kC1701, 7},
   {"cft.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kF1702, 1}, kC1702, 8},
   {"cft.volume", {"volume", "", "", forte::ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kF1703, 2}, kC1703, 8},

@@ -181,34 +181,63 @@ test('the temperature a strike leaves: β whose ⟨Δ⟩ is the energy given, fr
     near(M.ensemble(t, R, beta, omega).mean, mean, 1e-9, `${t} ${R} ${q} quanta Ω = ${omega}`);
   }
 });
+// A ring's lines against its states summed by hand: each Δ's power 2·Σ count·e^(−β(Δ − Ωs))·Δ/(Δ_gap Z)
+// and cross-spectrum; the lines together hold ε, less what lies above the ear (20 kHz). Lines fainter than faint·ε are only checked to have
+// states: one of them can lose a faint family of its states to the ring's 96-line limit.
+function linesAgainstStates(t, R, eps, omega, faint = 0) {
+  const f = 110, theta = 50 * DEG, ring = M.ring({ theory: t, R, omega, f, eps, theta }), gap = M.gapOf(t, R), beta = ring.beta;
+  const by = new Map();
+  let Z = 0, heard = 0;
+  for (const s of M.states(t, R, 40, 200000)) {
+    const d = s.h + s.hb, w = s.count * Math.exp(-beta * (d - omega * (s.h - s.hb))), k = d.toFixed(8), sp = s.h - s.hb;
+    Z += w;
+    if ((f * d) / gap < 20000) heard += w * d;
+    const b = by.get(k) ?? { P: 0, re: 0, im: 0, d };
+    b.P += w; b.re += w * Math.cos(sp * theta); b.im += w * Math.sin(sp * theta); by.set(k, b);
+  }
+  // the ring's lines by Δ (lines with one Δ add)
+  const lines = new Map();
+  for (const l of ring.lines) {
+    assert.ok(Number.isFinite(l.amp) && Number.isFinite(l.cpsi) && Number.isFinite(l.spsi), `${t} ${R} Ω = ${omega}: a line at ${l.f} Hz is finite`);
+    const d = (l.f / f) * gap, k = d.toFixed(8), a = lines.get(k) ?? { pw: 0, n: 0, l }; a.pw += l.amp ** 2; a.n++; lines.set(k, a);
+  }
+  let held = 0;
+  for (const [k, { pw, n, l }] of lines) {
+    const b = by.get(k);
+    assert.ok(b, `${t} ${R}: a line at Δ = ${k} with no states`);
+    held += pw / 2;
+    if (pw < faint * eps) continue;
+    const want = (2 * b.P * b.d) / (gap * Z);
+    near(pw, want, 1e-5, `${t} ${R} ε = ${eps} Ω = ${omega}: line Δ = ${k}`);
+    if (n === 1 && b.P > 0) {
+      assert.ok(Math.abs(l.cpsi - b.re / b.P) <= 1e-6, `${t} ${R} Ω = ${omega}: cos ψ at Δ = ${k}: ${l.cpsi} vs ${b.re / b.P}`);
+      if (Math.abs(b.im) > 1e-9 * b.P) assert.equal(Math.sign(l.spsi), Math.sign(b.im), `${t} ${R} Ω = ${omega}: ψ's sign at Δ = ${k}`);
+    }
+  }
+  near(held, heard / (gap * Z), 1e-5, `${t} ${R} Ω = ${omega}: the lines hold ε, less what is above the ear`);
+  return ring;
+}
 test('the lines a ring plays: each as loud as the energy its states hold, 2·Σ count·e^(−β(Δ − Ωs))·Δ/(Δ_gap Z), the second pickup turned by ψ, cos ψ = Σ P_s cos sθ / Σ P_s, the turn\'s way (states summed here); all of them hold the strike\'s energy', () => {
-  for (const [t, R] of [['circle', 1.618034], ['circle', 0.6], ['orbifold', 1.3], ['tetrahedral', 1], ['icosahedral', 1]]) for (const [eps, omega] of [[1.5, 0], [2, 0.4], [1, -0.6]]) {
-    const f = 110, theta = 50 * DEG, ring = M.ring({ theory: t, R, omega, f, eps, theta }), gap = M.gapOf(t, R), beta = ring.beta;
-    // by hand: each Δ's power and cross-spectrum
-    const by = new Map();
-    let Z = 0;
-    for (const s of M.states(t, R, 40, 200000)) {
-      const d = s.h + s.hb, w = s.count * Math.exp(-beta * (d - omega * (s.h - s.hb))), k = d.toFixed(8), sp = s.h - s.hb;
-      Z += w;
-      const b = by.get(k) ?? { P: 0, re: 0, im: 0, d };
-      b.P += w; b.re += w * Math.cos(sp * theta); b.im += w * Math.sin(sp * theta); by.set(k, b);
-    }
-    // the ring's lines by Δ (lines with one Δ add)
-    const lines = new Map();
-    for (const l of ring.lines) { const d = (l.f / f) * gap, k = d.toFixed(8), a = lines.get(k) ?? { pw: 0, n: 0, l }; a.pw += l.amp ** 2; a.n++; lines.set(k, a); }
-    let held = 0;
-    for (const [k, { pw, n, l }] of lines) {
-      const b = by.get(k);
-      assert.ok(b, `${t} ${R}: a line at Δ = ${k} with no states`);
-      const want = (2 * b.P * b.d) / (gap * Z);
-      near(pw, want, 1e-5, `${t} ${R} ε = ${eps} Ω = ${omega}: line Δ = ${k}`);
-      held += pw / 2;
-      if (n === 1 && b.P > 0) {
-        near(l.cpsi, b.re / b.P, 1e-6, `${t} ${R}: cos ψ at Δ = ${k}`);
-        if (Math.abs(b.im) > 1e-9 * b.P) assert.equal(Math.sign(l.spsi), Math.sign(b.im), `${t} ${R}: ψ's sign at Δ = ${k}`);
-      }
-    }
-    near(held, eps, 1e-5, `${t} ${R} Ω = ${omega}: the lines hold ε`);
+  for (const [t, R] of [['circle', 1.618034], ['circle', 0.6], ['orbifold', 1.3], ['tetrahedral', 1], ['icosahedral', 1]]) for (const [eps, omega] of [[1.5, 0], [2, 0.4], [1, -0.6]]) linesAgainstStates(t, R, eps, omega);
+});
+test('rotation to v: up to 100 % (0.9999 v) the strike\'s temperature is found and the lines still match the states summed (those holding over 1e-5 of the strike\'s energy), the movers turning against the ring frozen (their share of ⟨Δ⟩ under 1e-6 by 0.9999), in every kind of theory', () => {
+  const cases = [['circle', 1.618034], ['circle', 1], ['orbifold', 1.3], ['tetrahedral', 1], ['icosahedral', 1], ['A3', 1], ['A26', 1], ['D5', 1], ['E11', 1]];
+  for (const [t, R] of cases) for (const eps of [0.25, 3, 16]) for (const omega of [0.99, 0.999, 0.9999, -0.9999]) {
+    const mean = eps * M.gapOf(t, R), beta = M.solveBeta(t, R, mean, omega), e = M.ensemble(t, R, beta, omega);
+    assert.ok(Number.isFinite(beta) && beta > 0, `${t} ${R} ${eps} quanta Ω = ${omega}: β = ${beta}`);
+    near(e.mean, mean, 1e-9, `${t} ${R} ${eps} quanta Ω = ${omega}`);
+    if (Math.abs(omega) === 0.9999) assert.ok((omega > 0 ? e.hb : e.h) / e.mean < 1e-6, `${t} ${R} ${eps} quanta Ω = ${omega}: the frozen movers hold ${(omega > 0 ? e.hb : e.h) / e.mean}`);
+  }
+  for (const [t, R] of cases.filter(([t]) => t !== 'A26')) for (const omega of [0.99, 0.9999, -0.9999]) linesAgainstStates(t, R, 3, omega, 1e-5);
+});
+test('Rotation at ±100 %, and a slide past it: every probe, on a cold ring and a warm one, in a theory of each kind, plays finite sound that holds its level, and a warm probe\'s lines are finite', () => {
+  for (const theory of ['circle', 'tetrahedral', 'A4']) for (const probe of ['heat', 'energy', 'modulus', 'lightest', 'quench']) for (const [rotation, ringTemp] of [[1, 0], [-1, 1], [0.7, 1]]) {
+    const o = { ...theoryP(theory), probe, rotation, ringTemp, cooling: 20 }, what = JSON.stringify(o);
+    const [L, Rt] = play(P(o), [[0, 'on', 45, 1], [at(0.05), 'slide', 45, 1]], 0.3);
+    let peak = 0;
+    for (const x of [L, Rt]) for (const v of x) { assert.ok(Number.isFinite(v), `${what}: finite`); peak = Math.max(peak, Math.abs(v)); }
+    assert.ok(peak > 1e-3 && peak < 1, `${what}: peak ${peak}`);
+    if (probe !== 'heat' && probe !== 'quench') for (const l of M.probeLines({ probe, theory, R: 1.618034, kT: ringTemp, omega: rotation, f: keyFreq(45), eps: 4, theta: 30 * DEG }).lines) assert.ok(Number.isFinite(l.amp) && Number.isFinite(l.cpsi), `${what}: a line at ${l.f} Hz`);
   }
 });
 test('the strike energy: a quarter of a quantum leaves mostly the key\'s own line (over 60 % of the sound), more brings heavier lines in, and past 8 quanta the key\'s line is under 5 % of it', () => {
@@ -593,7 +622,7 @@ test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note an
     const x = mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
     // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
     // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
-    const S = M.probeSpectrum({ probe: o.probe, theory: params.theory, R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * M.probeNote(o.probe, params.theory, params.radius)) : 0, omega: params.rotation, max: 512 }), note = M.probeNote(o.probe, params.theory, params.radius);
+    const S = M.probeSpectrum({ probe: o.probe, theory: params.theory, R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * M.probeNote(o.probe, params.theory, params.radius) * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512 }), note = M.probeNote(o.probe, params.theory, params.radius);
     const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
     const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0))), W = share.reduce((a, b) => a + b, 0);
     for (const l of want.lines.slice(0, 8)) {

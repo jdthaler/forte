@@ -43,8 +43,10 @@ int lightest(Theory t);
 double S(Theory t, int a, int b);
 int vacuum(Theory t);
 // every label's character at β (out: labels(t) of them), summed directly when β ≥ 2 and through
-// the S-transform (β → 4π²/β) when hotter, where the direct sum would cancel away
-void characters(Theory t, double beta, Chi *out);
+// the S-transform (β → 4π²/β) when hotter, where the direct sum would cancel away. With lnScale,
+// each v is e^(−*lnScale) of the character (the transform's common e^((4π²/β − β)c/24) left out, which
+// overflows on a very hot side).
+void characters(Theory t, double beta, Chi *out, double *lnScale = nullptr);
 // a label's character at complex τ, with its q^(h − c/24)
 std::complex<double> character(Theory t, int a, double tau1, double tau2);
 

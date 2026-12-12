@@ -76,7 +76,7 @@ inline const ParamInfo kParams[p::count] = {
   {"press", "Heater (full press)", "Strike and cooling", ParamKind::continuous, 0.5, 16, 6, 0, true, false, nullptr, 0, kFormat_press, 2},
   {"cooling", "Cooling time", "Strike and cooling", ParamKind::continuous, 0.2, 20, 1.5, 0, true, true, nullptr, 0, kFormat_cooling, 2},
   {"damper", "Damper (key up)", "Strike and cooling", ParamKind::continuous, 0.02, 2, 0.15, 0, true, false, nullptr, 0, kFormat_damper, 2},
-  {"rotation", "Rotation (rim speed)", "Strike and cooling", ParamKind::continuous, -0.9, 0.9, 0, 0.01, false, true, nullptr, 0, kFormat_rotation, 1},
+  {"rotation", "Rotation (rim speed)", "Strike and cooling", ParamKind::continuous, -1, 1, 0, 0.01, false, true, nullptr, 0, kFormat_rotation, 1},
   {"pickups", "Pickups apart", "Pickups", ParamKind::continuous, 0, 180, 30, 1, false, false, nullptr, 0, kFormat_pickups, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, true, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
