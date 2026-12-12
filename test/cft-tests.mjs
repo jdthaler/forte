@@ -304,16 +304,19 @@ test('Press: a heater holds a held key\'s ring at the heater\'s energy × p², r
   const light = mono(params, [[0, 'on', 57, 0.3], [t, 'pressure', 0.45, 57]], 1), none = mono(params, [[0, 'on', 57, 0.3]], 1);
   assert.ok(light.every((v, i) => v === none[i]), 'under half a press');
 });
-test('Slide and the mod wheel move the radius, as the knob does; a slide moves its own note only', () => {
-  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'radius'), R = wheelValue(p, 0.6 * 127, 8);
-  const slid = mono(P(), [[0, 'slide', 57, 0.6], [0, 'on', 57, 0.7]], 0.5), knob = mono(P({ radius: R }), [[0, 'on', 57, 0.7]], 0.5);
-  assert.ok(slid.every((v, i) => v === knob[i]), 'a slide of 0.6 is the knob at R = ' + R);
+test('the mod wheel moves the radius, as the knob does; a note\'s own slide turns its own ring, as Rotation does, and leaves the radius', () => {
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), W = wheelValue(p, 0.6 * 127, 0.6);
+  const slid = mono(P(), [[0, 'slide', 57, 0.6], [0, 'on', 57, 0.7]], 0.5), knob = mono(P({ rotation: W }), [[0, 'on', 57, 0.7]], 0.5);
+  assert.ok(slid.every((v, i) => v === knob[i]), 'a slide of 0.6 is Rotation at ' + W);
   const wheel = mono(P(), [[0, 'wheel', 127], [0, 'on', 57, 0.7]], 0.5), eight = mono(P({ radius: 8 }), [[0, 'on', 57, 0.7]], 0.5);
   assert.ok(wheel.every((v, i) => v === eight[i]), 'the wheel full up is R = 8');
-  // a note slid to R = 8 while it rings: its oscillation line (Δ = 1, 2R² × the note) leaves
+  // a note slid to the end of its key while it rings: its lines stay where they were (the oscillation
+  // line, Δ = 1, at 2R² × the note), and the spinning (±1, ±1) lines' share changes
   const f = keyFreq(57), osc = f * 2 * 1.618034 ** 2, t = at(0.4);
-  const y = mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], [t, 'slide', 57, 1]], 1.2);
-  assert.ok(phasor(y, osc, 0.7, 1.2).amp < 0.01 * phasor(y, osc, 0, 0.4).amp, 'the slid note\'s oscillation line');
+  const y = mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], [t, 'slide', 57, 1]], 1.2), z = mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7]], 1.2);
+  assert.ok(Math.abs(cents(peak(y, osc, 0.7, 1.2), osc)) < 0.5, 'the slid note\'s oscillation line has not moved');
+  const ratio = phasor(y, osc, 0.7, 1.2).amp / phasor(z, osc, 0.7, 1.2).amp;
+  assert.ok(ratio > 0.3 && ratio < 3 && Math.abs(Math.log(ratio)) > 0.02, `and is reweighed, not gone: ${ratio.toFixed(3)}×`);
   // and another key's ring goes on as it was: what the slide changes is the same with it and without
   const both = (slide) => mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], [0, 'on', 64, 0.7], ...(slide ? [[t, 'slide', 57, 1]] : [])], 1.2);
   const alone = (slide) => mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], ...(slide ? [[t, 'slide', 57, 1]] : [])], 1.2);
@@ -556,13 +559,17 @@ test('the pickups and a probe: T + T̄\'s line k reaches the second pickup turne
     }
   }
 });
-test('CPU: ten rings struck by the lightest operator on a hot turning circle, each slid to its own radius, render in under 30 % of real time', () => {
+test('CPU: ten rings struck by the lightest operator on a hot turning circle, each slid to its own rim speed as the wheel moves the radius, render in under 30 % of real time', () => {
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
   e.setParams(P({ probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20 }));
   for (let i = 0; i < 10; i++) e.noteOn(40 + 3 * i, 1);
   for (let b = 0; b < 40; b++) e.process(bL, bR, BL);
   const n = Math.round(FS / BL), t0 = performance.now();
-  for (let b = 0; b < n; b++) { for (let i = 0; i < 10; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 1.2 + 0.1 * i + (0.5 * b) / n }); e.process(bL, bR, BL); }
+  for (let b = 0; b < n; b++) {
+    for (let i = 0; i < 10; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 0.05 * i + (0.3 * b) / n });
+    e.setParams(P({ probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20, radius: 1.2 + (0.5 * b) / n }));
+    e.process(bL, bR, BL);
+  }
   const share = (performance.now() - t0) / 1000;
   assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
 });

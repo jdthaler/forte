@@ -105,13 +105,14 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
                    Scratch &s, const Ring::Out &o, double *total = nullptr);
 
-// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), six numbers
+// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), seven numbers
 // each (its key, its energy in quanta, its temperature in quanta (a probe ring's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
-// probe, theory + 8 × probe), FRAME_RINGS to a message; a message's key is how many more rings the
+// probe, theory + 8 × probe, and its rim speed), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
-constexpr int FRAME_RINGS = 5;
+constexpr int FRAME_RINGS = 4;
+constexpr int FRAME_VALUES = 7;
 constexpr double FRAME_T = 1.0 / 30;
 
 class CftEngine : public Engine {
@@ -146,6 +147,8 @@ class CftEngine : public Engine {
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (cft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note
     double specR = -1;   // the radius its spectrum's weights were computed at
+    double omega = 0;    // its rim speed now (in v): Rotation, or its note's own slide
+    double specOm = 0;   // and the rim speed its spectrum's weights were computed at
     Press press;
     // its oscillators: slots, and the ones sounding in key order
     static constexpr int SLOTS = 2 * MAX_LINES;

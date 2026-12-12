@@ -24,7 +24,7 @@ export const GROUPS = [
         shortLabels: ['Circle', 'Orbifold', 'T', 'O', 'I'],
         hint: 'Which of the c = 1 theories the ring is made of: every unitary one there is. Circle: a free boson living on a circle of radius R, its states a lattice of momenta and windings, every one with its tower of oscillations. Orbifold: the same boson with X and −X made one point, so the circle folds into a segment: half its states stay, and new twisted states, pinned at the segment\'s two ends, join them. Tetrahedral, octahedral and icosahedral: the self-dual circle\'s SU(2) symmetry divided by the rotations of a regular solid, three theories with no radius to move, whose lightest states are rotor ladders of that solid\'s rotation axes. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
       { id: 'radius', label: 'Radius', face: 'dial', perform: true, min: 0.125, max: 8, def: 1.618034, log: true, fmt: (v) => `${v.toFixed(3)} √α′`, showIf: onLine,
-        hint: 'The circle\'s radius, in units of the self-dual radius √α′ (R = 1, where the boson has an SU(2) × SU(2) symmetry). The ring is sized so that its lightest state stays on the key\'s note. On the circle above R = 1 that state is a unit of momentum: the momentum states stay put at 1, 4, 9, 16 … × the note (a quantum rotor\'s ladder), the oscillations rise as 2R² × the note and the windings as R⁴ ×. Below 1 momentum and winding change places: R and 1/R are one theory (T-duality) and sound the same. A rational R² puts every line on a whole multiple of one pitch, a chord; an irrational one makes a bell. On the orbifold the twisted states (Δ = ⅛) are the lightest up to R = 2, and everything else moves against them; R = 1 there is the circle at R = 2 (where the two lines meet), √2 two Ising models, √3 the ℤ₄ parafermions, 2 the four-state Potts model. The mod wheel and a note\'s own slide move it.' },
+        hint: 'The circle\'s radius, in units of the self-dual radius √α′ (R = 1, where the boson has an SU(2) × SU(2) symmetry). The ring is sized so that its lightest state stays on the key\'s note. On the circle above R = 1 that state is a unit of momentum: the momentum states stay put at 1, 4, 9, 16 … × the note (a quantum rotor\'s ladder), the oscillations rise as 2R² × the note and the windings as R⁴ ×. Below 1 momentum and winding change places: R and 1/R are one theory (T-duality) and sound the same. A rational R² puts every line on a whole multiple of one pitch, a chord; an irrational one makes a bell. On the orbifold the twisted states (Δ = ⅛) are the lightest up to R = 2, and everything else moves against them; R = 1 there is the circle at R = 2 (where the two lines meet), √2 two Ising models, √3 the ℤ₄ parafermions, 2 the four-state Potts model. The mod wheel moves it too, every ring together, and a Seaboard RISE\'s XY pad.' },
     ],
   },
   {
@@ -54,7 +54,7 @@ export const GROUPS = [
       { id: 'damper', label: 'Damper (key up)', min: 0.02, max: 2, def: 0.15, log: true, fmt: seconds,
         hint: 'How fast the ring cools once its key comes up: the energy falls as e^(−t/τ) with this τ. The pedal keeps the dampers off.' },
       { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -0.9, max: 0.9, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`,
-        hint: 'The ring turning, its rim at this fraction of the speed v of the waves on it (the theory\'s speed of light). Its heat then goes preferentially into states that spin with it, e^(−β(E − ΩJ)): the left movers are at temperature T/(1 − Ω) and the right movers at T/(1 + Ω), the imaginary part of the torus\'s τ₁. At the same energy the ring is colder, and lines whose states spin fast grow against the spinless ones near them; with the pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way it turns, the sign.' },
+        hint: 'The ring turning, its rim at this fraction of the speed v of the waves on it (the theory\'s speed of light). Its heat then goes preferentially into states that spin with it, e^(−β(E − ΩJ)): the left movers are at temperature T/(1 − Ω) and the right movers at T/(1 + Ω), the imaginary part of the torus\'s τ₁. At the same energy the ring is colder, and lines whose states spin fast grow against the spinless ones near them; with the pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way it turns, the sign. A note\'s own slide (MPE) turns its ring alone, adding up to 60 % of v to this at either end of the key: its lines keep their pitches, and its spinning ones swell and move across the stereo field.' },
     ],
   },
   {
@@ -79,7 +79,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 // The special points of the catalog (Ginsparg, Applied conformal field theory, fig. 14), in
 // radii where the self-dual point is R = 1 (his r × √2). The isolated theories have no radius:
-// there the radius, the mod wheel and a slide change nothing.
+// there the radius and the mod wheel change nothing.
 export const PRESETS = [
   { name: 'Golden radius: a bell', p: {} },
   { name: 'Self-dual point: SU(2) × SU(2)', p: { radius: 1 } },

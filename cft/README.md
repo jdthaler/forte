@@ -15,7 +15,7 @@ The theories are every unitary one with central charge **c = 1**, the catalog th
 in 1988 and Eberhardt and Levine proved complete in 2026: the free boson on a circle of radius R, a
 whole line of theories; the same boson on the circle folded in half (the orbifold), another line;
 and three isolated theories, SU(2) at level 1 divided by the rotations of the tetrahedron, the
-octahedron and the icosahedron. The radius is a knob, the mod wheel and a note's own slide: the
+octahedron and the icosahedron. The radius is a knob and the mod wheel: the
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere, and the same at R and 1/R (T-duality). Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
@@ -33,7 +33,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own radius by slide (CC74) and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) and its own heater |
 
 ## The physics
 
@@ -200,6 +200,12 @@ ones near them (the (m, n) = (2, 1) line, spin ±2, against a unit of winding, s
 pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way
 it turns. In the hot limit Cardy's formula becomes ⟨Δ⟩ → (π²/6β²)(1/(1 − Ω)² + 1/(1 + Ω)²) + 1/12.
 
+**Rotation** turns every ring; an MPE note's own slide turns its ring alone, adding up to 0.6 v to
+that speed at either end of the key (and nothing again as the finger returns to where it landed). Unlike the
+radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
+ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
+on the knob, the mod wheel and a Seaboard RISE's XY pad, every ring together.
+
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
 | | |
@@ -207,7 +213,7 @@ So the four real directions of the torus's two complex numbers are all on the in
 | Re τ₂ = β/2π | the temperature: the strike, cooling, the damper and the heater |
 | Im τ₂ = t/2π | time: the sound itself |
 | Re τ₁ = θ/2π | Pickups apart |
-| Im τ₁ = −βΩ/2π | Rotation |
+| Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
 
 ### 8. Probes: striking with an operator
 

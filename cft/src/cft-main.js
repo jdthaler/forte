@@ -41,7 +41,7 @@ const heatable = (probe, t) => probe === 'energy' || (probe !== 'heat' && t === 
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
-  return { key: focus, theory: P.theory, probe: P.probe, R: P.radius, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), live: false };
+  return { key: focus, theory: P.theory, probe: P.probe, R: P.radius, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a probe's ring's: its temperature's, or ∞)
@@ -50,12 +50,12 @@ function playing() {
   if (play) return play;
   const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
   if (r.probe === 'heat') {
-    const got = model.ring({ theory: r.theory, R: r.R, omega: P.rotation, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
+    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
     play = { ring: r, ...got };
     $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
   } else {
     const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
-    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: P.rotation, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta });
+    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta });
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R)) : Infinity };
     $('#lines-read').textContent = `${noteName(focus)} · ${PROBE_NAMES[r.probe]} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}`;
   }
@@ -253,7 +253,7 @@ animate(() => {
   ctx.textAlign = 'right';
   for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
   // each state's share of the heat, c Δ e^(−β(Δ − Ωs)), against the most any holds (a cold ring's: none)
-  const weight = (st) => (beta === Infinity ? 0 : st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - P.rotation * (st.h - st.hb))));
+  const weight = (st) => (beta === Infinity ? 0 : st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb))));
   let most = 0;
   for (const st of statesOf.states) most = Math.max(most, weight(st));
   for (const st of statesOf.states) {
