@@ -342,6 +342,218 @@ test('the pickups: at 0° both hear the same; apart by θ, a spinless line reach
     }
   }
 });
+// ---- Probes: a local operator struck into the ring (cft-model.h, Probe) -----------------------------
+console.log('probes');
+const cexp = (a) => { const m = Math.exp(a.re); return cx(m * Math.cos(a.im), m * Math.sin(a.im)); };
+const clog = (a) => cx(Math.log(cabs(a)), Math.atan2(a.im, a.re));
+const cadd = (a, b) => cx(a.re + b.re, a.im + b.im), csc = (a, k) => cx(a.re * k, a.im * k);
+const cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return cx((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); };
+const conj = (a) => cx(a.re, -a.im);
+// the circle's lattice in its ensemble at β turning at Ω, summed by hand: ⟨h⟩, ⟨h̄⟩, ⟨h h̄⟩ and Σ over it of f(m, n)·weight
+function lattice(R, beta, omega, f = () => cx(0)) {
+  let s = 0, h = 0, hb = 0, hh = 0, F = cx(0);
+  for (let m = -80; m <= 80; m++) for (let n = -80; n <= 80; n++) {
+    const pl = m / R + n * R, pr = m / R - n * R, a = (pl * pl) / 4, b = (pr * pr) / 4, w = Math.exp(-beta * (a + b - omega * (a - b)));
+    if (!(w > 0)) continue;
+    s += w; h += w * a; hb += w * b; hh += w * a * b; F = cadd(F, csc(f(m, n), w));
+  }
+  return { h: h / s, hb: hb / s, hh: hh / s, F: csc(F, 1 / s) };
+}
+const bose = (b, k) => 1 / Math.expm1(b * k);
+// Pochhammer over factorial, (x)_N/N!
+const poch = (x, N) => { let c = 1; for (let a = 0; a < N; a++) c *= (x + a) / (a + 1); return c; };
+// what the lines sum to at imaginary time u (and the second pickup θ round): Σ xa e^(−wu) + conj(xe) e^(wu), and the mean
+const atU = (S, u) => S.lines.reduce((z, l) => cadd(z, cadd(csc(cx(...l.xa), Math.exp(-l.w * u)), csc(conj(cx(...l.xe)), Math.exp(l.w * u)))), cx(...S.dc));
+
+test('cold, every operator is its own conformal family over the vacuum, in every theory: lines at Δ + N, Σ_{a+b=N} (Δ)_a (Δ)_b/(a! b!) = (2Δ)_N/N!, spins a − b; T + T̄\'s are the Virasoro modes, (k³ − k)/12 each way', () => {
+  const th = 0.7;
+  for (const t of M.THEORIES) for (const R of ON_LINE.includes(t) ? [0.6, 1, 1.618034] : [1]) {
+    for (const [probe, D] of [['modulus', 2], ['lightest', M.gapOf(t, R)]]) {
+      const S = M.probeSpectrum({ probe, theory: t, R, theta: th, D: 20 });
+      S.lines.forEach((l, N) => {
+        near(l.w, D + N, 1e-12, `${t} ${R} ${probe}: line ${N}`);
+        let x = 0;
+        for (let a = 0; a <= N; a++) x += poch(D, a) * poch(D, N - a) * Math.cos((2 * a - N) * th);
+        near(l.pa, poch(2 * D, N), 1e-12, `${t} ${R} ${probe}: weight ${N}`);
+        near(l.xa[0], x, 1e-10, `${t} ${R} ${probe}: spins ${N}`);
+        assert.equal(l.pe, 0, 'nothing given back by a cold ring');
+      });
+    }
+    const E = M.probeSpectrum({ probe: 'energy', theory: t, R, theta: th, D: 20 });
+    E.lines.forEach((l, i) => {
+      const k = i + 2, v = (k ** 3 - k) / 12;
+      assert.equal(l.w, k);
+      near(l.pa, 2 * v, 1e-12, `${t} T + T̄ at ${k}`);
+      near(l.xa[0], 2 * v * Math.cos(k * th), 1e-12, `${t} T + T̄'s spins ±${k}`);
+      near(l.pa, poch(4, k - 2), 1e-12, `${t}: T + T̄ and the modulus alike, Δ = 2 both`);
+    });
+  }
+});
+test('T + T̄ on a hot ring, from the Virasoro algebra and KMS, (2k⟨h⟩ + (k³ − k)/12)/(1 − e^(−β_L k)), is the free boson\'s own by Wick\'s theorem on the circle, turning or not (to 1e-10)', () => {
+  for (const [R, beta, omega] of [[1.618034, 1.3, 0], [1.37, 0.8, 0.3], [2.2, 2, -0.5]]) {
+    const bL = beta * (1 - omega), bR = beta * (1 + omega), lat = lattice(R, beta, omega);
+    // ⟨α_j α_−j⟩: j(1 + n_j) for j > 0, |j| n_|j| for j < 0
+    const G = (j, b) => (j > 0 ? j * (1 + bose(b, j)) : -j * bose(b, -j));
+    // L_k = α_0 α_k + ½ Σ_{n ≠ 0, k} α_(k−n) α_n, so ⟨L_k L_−k⟩ = 2⟨h⟩_lattice G(k) + ½ Σ G(k − n) G(n)
+    const wick = (k, b, h0) => { let s = 2 * h0 * G(k, b); for (let n = -600; n <= 600; n++) if (n !== 0 && n !== k) s += 0.5 * G(k - n, b) * G(n, b); return s; };
+    const S = M.probeSpectrum({ probe: 'energy', R, beta, omega, D: 12 });
+    for (const l of S.lines) {
+      const k = l.w, L = wick(k, bL, lat.h), Rr = wick(k, bR, lat.hb);
+      near(l.pa, L + Rr, 1e-10, `R ${R}, β ${beta}, Ω ${omega}: taking ${k}`);
+      near(l.pe, L * Math.exp(-bL * k) + Rr * Math.exp(-bR * k), 1e-10, `giving ${k}`);
+    }
+  }
+});
+test('every theory\'s ⟨h⟩ and ⟨h̄⟩ (what T + T̄ hears of it): their sum ⟨Δ⟩, their difference ⟨spin⟩ = ∂ ln Z/∂(βΩ) (to 1e-6)', () => {
+  for (const t of M.THEORIES) for (const [beta, omega] of [[0.5, 0], [0.7, 0.4], [1.2, -0.6]]) {
+    const R = 1.3, e = M.ensemble(t, R, beta, omega), d = 1e-5;
+    near(e.h + e.hb, e.mean, 1e-12, `${t}: ⟨h⟩ + ⟨h̄⟩`);
+    const ds = (Math.log(M.ensemble(t, R, beta, omega + d / beta).Z) - Math.log(M.ensemble(t, R, beta, omega - d / beta).Z)) / (2 * d);
+    assert.ok(Math.abs(e.h - e.hb - ds) < 1e-6 * (1 + Math.abs(ds)), `${t} β ${beta} Ω ${omega}: ⟨s⟩ ${e.h - e.hb} vs ${ds}`);
+  }
+});
+test('on the circle at rest, T + T̄ and the modulus ∂X∂̄X ring alike at every temperature (one free-field identity, two derivations: the Virasoro algebra, Wick\'s theorem); their spins tell them apart', () => {
+  for (const [R, beta] of [[1.618034, 1], [1.2, 0.4], [3, 2.5]]) {
+    const E = M.probeSpectrum({ probe: 'energy', R, beta, D: 30 }), Mo = M.probeSpectrum({ probe: 'modulus', R, beta, D: 30 });
+    assert.equal(E.lines.length, Mo.lines.length);
+    E.lines.forEach((l, i) => { near(Mo.lines[i].pa, l.pa, 1e-10, `R ${R} β ${beta}: taking ${l.w}`); near(Mo.lines[i].pe, l.pe, 1e-10, `giving ${l.w}`); });
+    const a = M.probeSpectrum({ probe: 'energy', R, beta, theta: 0.6, D: 30 }).lines[2], b = M.probeSpectrum({ probe: 'modulus', R, beta, theta: 0.6, D: 30 }).lines[2];
+    assert.ok(Math.abs(a.xa[0] - b.xa[0]) > 0.01 * a.pa, 'apart, the pickups hear them differ');
+  }
+});
+test('detailed balance (KMS): what a hot ring gives back at w is e^(−βw) of what it takes, line by line, for every probe (to 1e-9)', () => {
+  for (const [probe, t] of [['energy', 'icosahedral'], ['energy', 'orbifold'], ['modulus', 'circle'], ['lightest', 'circle']]) {
+    const beta = 1.4, S = M.probeSpectrum({ probe, theory: t, R: 1.37, beta, theta: 0.4, D: 40 });
+    const total = S.lines.reduce((s, l) => s + l.pa + l.pe, 0);
+    for (const l of S.lines) {
+      const s = l.pa + l.pe, q = Math.exp(-beta * l.w);
+      if (s < 1e-9 * total) continue;
+      for (const [g, a] of [[l.pe, l.pa], [l.xe[0], l.xa[0]], [l.xe[1], l.xa[1]]]) assert.ok(Math.abs(g - q * a) < 1e-9 * s, `${probe} on ${t} at ${l.w}: ${g} vs ${q * a}`);
+    }
+  }
+});
+test('the modulus on a hot turning circle: its lines sum to the torus\'s own correlator at imaginary time, ⟨(α_0² + J_L)(ᾱ_0² + J_R)⟩, each current\'s by the method of images, Σ_j g(x + jβ) + g(jβ − x), g = e^(−y)/(1 − e^(−y))² (to 1e-8)', () => {
+  // (u well inside 0 < u < β_L, β_R, where the lines' sum converges fast)
+  for (const [R, beta, omega, th] of [[1.37, 2, 0.3, 0.5], [2.5, 2, -0.4, 1.1]]) {
+    const S = M.probeSpectrum({ probe: 'modulus', R, beta, omega, theta: th }), lat = lattice(R, beta, omega);
+    const g = (y) => { const e = cexp(csc(y, -1)), d = cadd(cx(1), csc(e, -1)); return cdiv(e, cmul(d, d)); };
+    const J = (x, b) => { let s = cx(0); for (let j = 0; j < 3000; j++) { s = cadd(s, g(cadd(x, cx(b * j)))); if (j) s = cadd(s, g(cadd(cx(b * j), csc(x, -1)))); } return s; };
+    for (const u of [0.5, 0.6]) {
+      const JL = J(cx(u, -th), beta * (1 - omega)), JR = J(cx(u, th), beta * (1 + omega));
+      const want = cadd(cadd(cx(4 * lat.hh), cadd(csc(JR, 2 * lat.h), csc(JL, 2 * lat.hb))), cmul(JL, JR)), got = atU(S, u);
+      assert.ok(cabs(cadd(got, csc(want, -1))) < 1e-8 * cabs(want), `R ${R} u ${u}: ${got.re} ${got.im} vs ${want.re} ${want.im}`);
+    }
+  }
+});
+test('the lightest operator, cos(X/R), on a hot turning circle: its lines sum to its torus two-point function at imaginary time, the zero modes\' jumps times the oscillators\' Π_j (1 − e^(−(x + jβ)))^(−2h) (1 − e^(−(jβ − x)))^(−2h) (1 − e^(−jβ))^(4h) (to 1e-8)', () => {
+  for (const [R, beta, omega, th, us] of [[1.37, 1.3, 0.3, 0.5, [0.25, 0.3]], [2.5, 4, -0.4, 1.1, [0.3, 0.5]], [1, 1.5, 0, 0.3, [0.45, 0.5]]]) {
+    const S = M.probeSpectrum({ probe: 'lightest', R, beta, omega, theta: th }), A = 1 / (2 * R * R), H = A / 2;
+    const F = (x, b) => {
+      let lg = cx(0);
+      const L = (y) => clog(cadd(cx(1), csc(cexp(csc(y, -1)), -1)));
+      for (let j = 0; j < 3000; j++) {
+        lg = cadd(lg, csc(L(cadd(x, cx(b * j))), -2 * H));
+        if (j) { lg = cadd(lg, csc(L(cadd(cx(b * j), csc(x, -1))), -2 * H)); lg = cadd(lg, csc(L(cx(b * j)), 4 * H)); }
+      }
+      return cexp(lg);
+    };
+    // (u well inside 0 < u < β_L, β_R: the lines a hot ring gives back, e^(−βw) of what it takes, are
+    // kept down to 1e−13 of the strongest, under which the FFT's rounding is)
+    for (const u of us) {
+      // the zero modes: m → m + 1 takes (2m + 1)/2R², and the winding n's spin n round
+      const Z0 = lattice(R, beta, omega, (m, n) => cexp(cx(-(2 * m + 1) * A * u, n * th))).F;
+      const want = cmul(Z0, cmul(F(cx(u, -th), beta * (1 - omega)), F(cx(u, th), beta * (1 + omega)))), got = atU(S, u);
+      assert.ok(cabs(cadd(got, csc(want, -1))) < 1e-8 * cabs(want), `R ${R} β ${beta} u ${u}: ${got.re} ${got.im} vs ${want.re} ${want.im}`);
+    }
+  }
+});
+test('hot spectra go over to the cold families as the ring cools (β = 200), and away from the circle the modulus and the lightest operator are taken cold', () => {
+  for (const probe of ['energy', 'modulus', 'lightest']) {
+    const cold = M.probeSpectrum({ probe, R: 1.3, theta: 0.3, D: 12 }), hot = M.probeSpectrum({ probe, R: 1.3, beta: 200, theta: 0.3, D: 12 });
+    for (const l of cold.lines) {
+      const h = hot.lines.find((x) => Math.abs(x.w - l.w) < 1e-9);
+      near(h.pa, l.pa, 1e-9, `${probe} at ${l.w}`); near(h.xa[0], l.xa[0], 1e-9, `${probe} spins at ${l.w}`);
+    }
+    for (const t of ['orbifold', ...SOLIDS]) {
+      if (probe === 'energy') continue;
+      const a = M.probeSpectrum({ probe, theory: t, R: 1.3, beta: 1 }), b = M.probeSpectrum({ probe, theory: t, R: 1.3 });
+      assert.deepEqual(a.lines, b.lines, `${probe} on ${t}`);
+    }
+  }
+});
+
+// the engine with a probe: a ringing key's lines against the model's
+const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: o.theory ?? 'circle', R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickups ?? 0) * DEG });
+test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, the strike\'s energy shared among them', () => {
+  for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, theory: 'octahedral' }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 }]) {
+    const params = P({ cooling: 20, pickups: 0, energy: 6, ...o }), f = keyFreq(45);
+    const x = mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
+    // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
+    // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
+    const S = M.probeSpectrum({ probe: o.probe, theory: params.theory, R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * M.probeNote(o.probe, params.theory, params.radius)) : 0, omega: params.rotation, max: 512 }), note = M.probeNote(o.probe, params.theory, params.radius);
+    const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
+    const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0))), W = share.reduce((a, b) => a + b, 0);
+    for (const l of want.lines.slice(0, 8)) {
+      const i = heard.findIndex((h) => Math.abs((f * h.w) / note - l.f) < 1e-6 * l.f);
+      const a = Math.max(heard[i].w / note, 0.5), byHand = Math.sqrt((2 * 6 * Math.exp(-0.4 / 20) * share[i]) / W) * Math.exp((-(a - 1) * 0.4) / 40);
+      near(l.amp, byHand, 1e-6, `${JSON.stringify(o)}: the model's line at ${(l.f / f).toFixed(3)} × by hand`);
+    }
+    const clear = want.lines.filter((l) => l.f > 30 && want.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5);
+    assert.ok(clear.length >= Math.min(3, want.lines.length), `${JSON.stringify(o)}: ${clear.length} lines`);
+    for (const l of clear) {
+      const got = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${JSON.stringify(o)}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+  }
+});
+test('a probe\'s strike: its sound\'s power is OUT² × the energy it leaves; then every line loses its power at a rate in proportion to its frequency, e^(−(f/f_note) t/τ), so the overtones die first (within 0.3 dB, 3 %)', () => {
+  const f = keyFreq(45);
+  for (const vel of [0.5, 1]) {
+    const x = mono(P({ probe: 'energy', cooling: 20, pickups: 0 }), [[0, 'on', 45, vel]], 0.3), eps = 6 * vel * vel;
+    const want = OUT * OUT * probeOf({ probe: 'energy' }, eps * Math.exp(-0.15 / 20), 0.15 / 20, f).total;
+    assert.ok(Math.abs(dB(power(x, 0.05, 0.25) / want)) < 0.3, `velocity ${vel}: ${dB(power(x, 0.05, 0.25) / want).toFixed(2)} dB`);
+    near(probeOf({ probe: 'energy' }, eps, 0, f).total, eps, 1e-9, 'all the strike\'s energy, at the strike');
+  }
+  const y = mono(P({ probe: 'energy', cooling: 1, pickups: 0, pulse: 0.03 }), [[0, 'on', 45, 1]], 1.2);
+  for (const k of [2, 3, 4, 5]) {
+    const a = phasor(y, k * f, 0.1, 0.4).amp, b = phasor(y, k * f, 0.7, 1).amp, rate = (-2 * Math.log(b / a)) / 0.6;
+    near(rate, k, 0.03, `the line at ${k} × the note`);
+  }
+});
+test('a probe\'s Press keeps striking a held key: its sound holds at the heater\'s energy × p²', () => {
+  const x = mono(P({ probe: 'modulus', cooling: 1, press: 6, pickups: 0 }), [[0, 'on', 57, 0.3], [at(0.3), 'pressure', 1, 57]], 2.5);
+  const a = power(x, 1.5, 2), b = power(x, 2, 2.5);
+  assert.ok(Math.abs(dB(b / a)) < 0.2, `held: ${dB(b / a).toFixed(2)} dB in 0.5 s`);
+  assert.ok(Math.abs(dB(a / (OUT * OUT * 6))) < 1.5, `at ${dB(a / (OUT * OUT * 6)).toFixed(2)} dB from 6 quanta`);
+});
+test('the probe applies to new notes: a ringing ring keeps what struck it', () => {
+  const p = P({ cooling: 20 }), t = at(0.2);
+  const switched = mono(p, [[0, 'on', 57, 0.7], [t, 'param', 'probe', 'energy']], 0.6), plain = mono(p, [[0, 'on', 57, 0.7]], 0.6);
+  assert.ok(switched.every((v, i) => v === plain[i]), 'heat rang on');
+});
+test('the pickups and a probe: T + T̄\'s line k reaches the second pickup turned by ±kθ (its two movers\' spins), a spinless line at once', () => {
+  const f = keyFreq(45);
+  for (const omega of [0.5, -0.5]) {
+    const [L, Rt] = play(P({ probe: 'energy', ringTemp: 1, rotation: omega, pickups: 20, cooling: 20 }), [[0, 'on', 45, 1]], 0.7);
+    const l = probeOf({ probe: 'energy', ringTemp: 1, rotation: omega, pickups: 20 }, 6, 0, f).lines;
+    for (const k of [1, 2, 3]) {
+      const want = l.find((x) => Math.abs(x.f - k * f) < 1e-6).spsi, psi = wrap(phasor(Rt, k * f, 0.1, 0.7).phase - phasor(L, k * f, 0.1, 0.7).phase);
+      assert.ok(Math.abs(Math.sin(psi) - want) < 0.01, `Ω ${omega}, line ${k}: sin ψ ${Math.sin(psi).toFixed(3)} vs ${want.toFixed(3)}`);
+      assert.ok(Math.abs(psi) <= k * 20 * DEG + 1e-6, `within ±kθ: ${(psi / DEG).toFixed(2)}°`);
+    }
+  }
+});
+test('CPU: ten rings struck by the lightest operator on a hot turning circle, each slid to its own radius, render in under 30 % of real time', () => {
+  const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
+  e.setParams(P({ probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20 }));
+  for (let i = 0; i < 10; i++) e.noteOn(40 + 3 * i, 1);
+  for (let b = 0; b < 40; b++) e.process(bL, bR, BL);
+  const n = Math.round(FS / BL), t0 = performance.now();
+  for (let b = 0; b < n; b++) { for (let i = 0; i < 10; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 1.2 + 0.1 * i + (0.5 * b) / n }); e.process(bL, bR, BL); }
+  const share = (performance.now() - t0) / 1000;
+  assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
+});
+
 test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', () => {
   PRESETS.forEach((pr, i) => {
     let pk = 0;

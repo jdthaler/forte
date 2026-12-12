@@ -72,9 +72,43 @@ class Ring {
   double encR = -1, encCut = -1;
 };
 
+// ---- Probe rings ----
+//
+// A ring struck by an operator (cft-model.h, Probe): its lines are the operator's spectral function
+// at the ring's temperature, as many as PROBE_LINES of the strongest, shared by every key on one
+// theory, radius, temperature, rotation and pickups (PROBE_CACHE of them kept, the oldest replaced).
+constexpr int PROBE_LINES = 512;
+constexpr int PROBE_CACHE = 32;
+constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spectrum's weights computed again this often (its lines' frequencies every chunk)
+constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a hot ring's can come near 0)
+struct ProbeSpectrum {
+  Probe probe = HEAT;
+  Theory theory = CIRCLE;
+  double R = -1, beta = 0, omega = 0, theta = 0;
+  uint64_t used = 0;
+  int n = 0;
+  std::vector<ProbeLine> lines;
+  ProbeSpectrum() : lines(PROBE_LINES) {}
+};
+// The β of a probe's ring kT quanta of its note warm (0: cold).
+double probeBeta(Probe p, Theory t, double R, double kT);
+// A line's w on a ring at radius R, of a spectrum computed at S.R (the lightest operator's lines move
+// with R: jΔ + N, Δ the gap; the others' do not).
+double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);
+// A probe ring's lines as heard: the spectrum's lines at radius R (Δ = note on f0, Hz), each as loud as the energy
+// it carries (w·(pa + pe)), reached by a pulse of width tau (e^(−(2πfτ)²) in power), the strike's eps
+// quanta shared among them; then cooled, age e-folds of the note's line since: a line at f holds
+// e^(−max(f/f0, ½)·age) of its share (every line losing its energy at a rate in proportion to its
+// frequency, a constant Q, as a cold ring's lines do). Lines past fmax or under F_LOW are not heard;
+// the K strongest are kept, given the power of those left out. As Ring::lines: in key order, with
+// each line's turn at the second pickup. The power of all of them in *total, when given.
+int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
+                   Scratch &s, const Ring::Out &o, double *total = nullptr);
+
 // Messages to the page: every ring that rings, about thirty times a second (FRAME_T), six numbers
-// each (its key, its energy in quanta, its temperature in quanta, its radius, the frequency of its
-// lightest line, its theory), FRAME_RINGS to a message; a message's key is how many more rings the
+// each (its key, its energy in quanta, its temperature in quanta (a probe ring's: the e-folds its
+// note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
+// probe, theory + 8 × probe), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 5;
@@ -107,6 +141,10 @@ class CftEngine : public Engine {
     double lnR = 0;      // ln of its radius now
     double eps = 0;      // its energy, in quanta of its lightest state
     double lift = 1;     // its damper's time over the control's (Lift)
+    Probe probe = HEAT;  // what struck it
+    double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (cft-model.h)
+    double tau = 0;      // and the pulse that struck it, in periods of its note
+    double specR = -1;   // the radius its spectrum's weights were computed at
     Press press;
     // its oscillators: slots, and the ones sounding in key order
     static constexpr int SLOTS = 2 * MAX_LINES;
@@ -125,6 +163,7 @@ class CftEngine : public Engine {
  private:
   void chunk(float *L, float *R, int n);
   void frame();
+  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta);
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false, told = true;
   double wheel = 0, toFrame = 0;
@@ -132,6 +171,9 @@ class CftEngine : public Engine {
   NoteExpression expr{24};
   Presses presses;
   Scratch scratch;
+  ProbeWork work;
+  std::array<ProbeSpectrum, PROBE_CACHE> spectra;
+  uint64_t uses = 0, chunks = 0;
   uint32_t keys[MAX_LINES];
   double freqs[MAX_LINES], amps[MAX_LINES], cpsi[MAX_LINES], spsi[MAX_LINES];
   std::vector<double> bufL, bufR;

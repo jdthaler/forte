@@ -19,7 +19,10 @@ octahedron and the icosahedron. The radius is a knob, the mod wheel and a note's
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere, and the same at R and 1/R (T-duality). Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
-spin with it. Nothing is sampled: every line is a state of the theory, counted exactly.
+spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
+marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
+heard through the states it makes. Nothing is sampled: every line is a state of the theory, counted
+exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cft/>
 (or locally, see the [main README](../README.md)).
@@ -126,8 +129,8 @@ ring's analytically continued partition function,
   ⟨x(t) x(0)⟩ ∝ −Re ∂_β Z(β + iτ) / Z(β),   τ = 2π f_key t / Δ_gap,
 
 the quantity whose late times Dyer and Gur-Ari studied: the return amplitude of the thermal state
-(its thermofield double), weighted by energy. The ring is probed by its own thermal state: no
-operator is measured, and the lines are the states themselves. Weighting by energy is what makes
+(its thermofield double), weighted by energy. The ring is probed by its own thermal state, and the
+lines are the states themselves (§8 strikes it with an operator instead). Weighting by energy is what makes
 the sound's power the strike's: weighted by probability alone, it would be the chance that the ring
 is out of its vacuum, which saturates however hard the strike.
 
@@ -206,7 +209,79 @@ So the four real directions of the torus's two complex numbers are all on the in
 | Re τ₁ = θ/2π | Pickups apart |
 | Im τ₁ = −βΩ/2π | Rotation |
 
-### 8. Synthesis
+### 8. Probes: striking with an operator
+
+Heat is one way to strike the ring. **Probe** offers three more: a local operator O, struck into the
+ring at one point for a moment. What is heard is then the ring's spectral function for O, the
+Fourier transform of
+
+  G(t, x) = Tr ρ O(t, x) O(0, 0) = Σ_m,n ρ_m |⟨n|O|m⟩|² e^(−i(E_n − E_m)t + i(s_n − s_m)x),
+
+a line at each energy E_n − E_m the ring takes from the operator (or, negative, gives back to it),
+as strong as the matrix elements that carry it, its spin s_n − s_m heard by the pickups as in §7.
+Heat is the same formula with the ring's own thermal state as the probe (its thermofield double,
+whose return amplitude is Z(β + it)/Z(β)); the operators keep the ring in a state ρ of their own,
+its vacuum or, with **Ring temperature** above 0, e^(−β(H − ΩJ))/Z, and put O in the trace. Three
+operators exist in every c = 1 theory:
+
+* **T + T̄, the energy density.** Its matrix elements are the Virasoro algebra's.
+* **The modulus**, an operator of h = h̄ = 1: on the two lines ∂X∂̄X, the one that moves R; on T,
+  O and I (whose only (1, 1) operator it is) Σ JᵃJ̄ᵃ, marginal there but not exactly, since those
+  theories cannot move.
+* **The lightest operator**, the theory's gap: a unit of momentum (or winding) on the circle, the
+  twist field (Δ = ⅛) on the orbifold below R = 2, and on T, O and I a field of Δ = 1/18, 1/32,
+  1/50.
+
+T + T̄ and the modulus put Δ = 1 on the key's note, the lightest operator its own Δ.
+
+**A cold ring** is exact in every theory, since conformal symmetry alone fixes the vacuum's matrix
+elements. A scalar of dimension Δ makes its own family, the descendants L₋₁ᵃ L̄₋₁ᵇ O, from the
+two-point function on the ring, [4 sin((t − x)/2) sin((t + x)/2)]^(−Δ): lines at Δ + N with
+
+  Σ_(a+b=N) (Δ)_a (Δ)_b / (a! b!) = (2Δ)_N / N!,   spin a − b.
+
+So the lightest operator at R = 1 (Δ = ½, weights all 1) sounds the odd harmonics, and the twist
+field of two Ising models (Δ = ⅛) its note with 9 and 17 × above. T + T̄ makes the Virasoro modes,
+⟨0|L_k L₋ₖ|0⟩ = c(k³ − k)/12, lines at k = 2, 3, 4 … with spin ±k: the note is a missing
+fundamental, since a cold ring takes at least two quanta from T. Their weights are the modulus's,
+(4)_N/N! = 1, 4, 10, 20 …, line by line: cold, the energy density and the modulus sound alike, and
+only the pickups tell them apart.
+
+**A warm ring** is exact for T + T̄ in every theory: the Virasoro algebra and the KMS condition
+(⟨AB⟩ = ⟨B A(t − iβ)⟩, Kubo; Martin and Schwinger) give
+
+  ⟨L_k L₋ₖ⟩_β = (2k⟨h⟩ + (k³ − k)/12) / (1 − e^(−β_L k)),   β_L = β(1 − Ω),
+
+for every k ≠ 0, with ⟨h⟩ the ring's mean dimension of its left movers, from its partition function
+(and the same on the right with β_R = β(1 + Ω)). So a warm ring adds the note itself (k = 1), every
+line gains what the ring gives back, e^(−β_L k) of what it takes, and the theory's own heat is heard
+in ⟨h⟩. The modulus and the lightest operator need the matrix elements between excited states, which
+are known in closed form on the circle, by Wick's theorem for the free boson. For the modulus, with
+the momenta p_L² = 2h, p_R² = 2h̄ of the lattice,
+
+  G = 4⟨h h̄⟩ + 2⟨h̄⟩ O_L(t) + 2⟨h⟩ O_R(t) + O_L(t) O_R(t),   O(t) = Σ_k k[(1 + n_k) e^(−ikt) + n_k e^(ikt)],
+
+n_k = 1/(e^(βk) − 1) on each side at its own β: on a ring at rest, with the pickups together, the
+same at every temperature as T + T̄'s (a free-field identity the tests check), and apart from it in
+the pickups. The lightest operator, cos(X/R) (a unit of momentum; of winding below R = 1), moves the lattice's
+momentum from m to m + 1, a line
+at (2m + 1) × the note (a quantum rotor's ladder, filled as the ring's heat fills its states, its
+spin the winding), dressed by each side's oscillators,
+
+  (1 − e^(−it))^(−2H) Π_k exp[(2H n_k/k)(e^(−ikt) + e^(ikt) − 2)],   H = 1/(4R²),
+
+summed by FFT. The orbifold's, T's, O's and I's modulus and lightest operator would need their
+twisted sectors' correlators; they are computed on a cold ring, and Ring temperature is greyed.
+
+Each line is then weighed as the heat's are, by the energy it carries: power ∝ |ω|(S(ω) + S(−ω)),
+the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
+in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
+pulse), the lines' total the strike's energy. Held, each line's power falls as
+e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first. A press keeps striking: the
+lines hold at the heater's energy, partly fresh. Probe applies to new notes, and a ringing key keeps
+the probe that struck it.
+
+### 9. Synthesis
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
 frequency and growing or shrinking to its line's amplitude over each 128-sample chunk (exactly, by
@@ -218,6 +293,11 @@ click train. Families with the same Δ (at R = 1 the currents and the (±1, ±1)
 R² is rational) are one line, their powers and cross-spectra added, as their states' are. A line
 that joins or leaves a ringing key (as the radius moves through a point where lines meet) fades in
 or out over 10 ms, and the second pickup's turn of a line glides over 20 ms, so neither clicks.
+
+Under a probe, a spectrum (up to 512 lines, the strongest) is computed once for each probe, theory,
+radius, temperature, rotation and pickup angle, and kept (the latest 32): a held key costs no more
+than a heated one. A ring whose radius is moving computes its weights again every fourth chunk (the
+rings taking turns) and its lines' frequencies every chunk.
 
 ## What to listen for
 
@@ -234,6 +314,15 @@ The demos in `examples/cft/`:
    Dirac fermion, two Ising models, the four-state Potts model, and the three solids.
 6. **Pickups apart, the ring turning.** The pickups a quarter of the way round and the ring
    turning one way and then the other: on headphones, the spinning lines move between the ears.
+7. **Striking with an operator.** The same phrase struck with T + T̄ (lines at 2, 3, 4 … × the note,
+   whose missing fundamental you still hear), with the lightest operator at R = 1 (the odd
+   harmonics), and with the twist field of two Ising models (its note, then 9 and 17 × above).
+8. **A warm rotor, probed.** The lightest operator struck into a circle at R = 3 as its temperature
+   rises from 0 to 3.5 quanta: a plain sine on the cold ring, then the rotor's ladder of odd
+   harmonics, filled as its states are.
+9. **Energy density in a warm ring.** T + T̄ on the icosahedral theory's ring as it warms: the note
+   itself comes in (k = 1, heard only once the ring is warm), and every line gains what the ring
+   gives back.
 
 ## Files
 
@@ -252,11 +341,18 @@ tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
 
 ## Simplifications
 
-* **No operator is measured.** The sound is the ring's energy spectrum in equilibrium, each line
-  as loud as the energy its states hold, as if the ring were probed by its own thermal state. A
-  probe by a local operator (the stress tensor, a marginal operator, the lightest field) would
-  weight each line by its matrix elements instead, and on a hot ring add the lines between excited
-  states; none of that is here.
+* **Three operators, and a warm ring for two of them on the circle only.** The probes are T + T̄,
+  the (1, 1) operator and the lightest operator, which every c = 1 theory has; the others (the
+  currents, the momentum and winding towers, the twist fields above the lightest) are not offered.
+  On a warm ring the modulus and the lightest operator are computed on the circle alone, where the
+  free boson gives their matrix elements in closed form; on the orbifold and T, O and I they hear a
+  cold ring.
+* **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64, at 96 levels in each oscillator
+  sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest; in the
+  FFT a weight under 10⁻¹³ of the strongest is taken for rounding and dropped. A line under 20 Hz is not heard.
+* **A probe's cooling is a constant Q**, each line losing its power at a rate in proportion to its
+  frequency, not the ring's equilibrium as it cools; a restrike or a press mixes the fresh lines
+  with the old by their energies.
 * **Each line is one steady sine with its expected power.** In a real thermal ring every line
   would flicker, its amplitude random from moment to moment (a sum of many states' random phases);
   here it is the mean, so a held note is steady.
@@ -279,7 +375,7 @@ High plays every line the ring lists, up to 96, on up to 32 rings. Medium keeps 
 lines of each ring and, past 16 rings, damps the oldest; Low keeps 24 and damps past 8. The lines
 left out are the faintest, and their power goes to the ones kept, so a note keeps its level (within
 0.5 dB at the hardest strike) and its pitch; a very hot ring loses some of its faintest, highest
-lines.
+lines. A probe's rings are trimmed the same way.
 
 ## Prior art and references
 
@@ -322,6 +418,14 @@ lines.
   [doi:10.1007/978-1-4612-2256-9](https://doi.org/10.1007/978-1-4612-2256-9): the free boson,
   its orbifold, theta functions, and the Ising and Dirac partition functions the tests check
   against.
+
+* R. Kubo, "Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple
+  Applications to Magnetic and Conduction Problems", *J. Phys. Soc. Jpn.* 12, 570–586 (1957),
+  [doi:10.1143/JPSJ.12.570](https://doi.org/10.1143/JPSJ.12.570), and P. C. Martin and J.
+  Schwinger, "Theory of Many-Particle Systems. I", *Phys. Rev.* 115, 1342–1373 (1959),
+  [doi:10.1103/PhysRev.115.1342](https://doi.org/10.1103/PhysRev.115.1342): the response of a
+  thermal system to a probe as a correlation function, and the condition (KMS) that ties what it
+  gives back to what it takes, e^(−βω).
 
 ### Earlier models and syntheses
 

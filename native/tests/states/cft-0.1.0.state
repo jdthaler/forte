@@ -1,9 +1,12 @@
 forte cft 0.1.0
 theory 0
-radius 1
-energy 16
+radius 3
+probe 3
+ringTemp 2
+pulse 0.059999999999999998
+energy 6
 press 6
-cooling 3
+cooling 2.5
 damper 0.14999999999999999
 rotation 0
 pickups 30
@@ -29,4 +32,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 13
+preset 19

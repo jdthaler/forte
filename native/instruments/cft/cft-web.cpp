@@ -10,6 +10,8 @@ using namespace forte::cft;
 
 namespace {
 Theory theoryOf(int t) { return static_cast<Theory>(t < 0 ? 0 : t >= THEORIES ? THEORIES - 1 : t); }
+Probe probeOf(int p) { return static_cast<Probe>(p < 0 ? 0 : p >= PROBES ? PROBES - 1 : p); }
+ProbeWork &work() { static ProbeWork *w = new ProbeWork(); return *w; }
 }
 
 extern "C" {
@@ -32,10 +34,48 @@ FORTE_EXPORT double cft_gap_of(int t, double R) { return gapOf(theoryOf(t), R); 
 FORTE_EXPORT double cft_partition(int t, double R, double tau1, double tau2) { return partition(theoryOf(t), R, tau1, tau2); }
 FORTE_EXPORT double cft_partitions(int k) { return partitions(k); }
 FORTE_EXPORT double cft_partitions2(int N) { return partitions2(N); }
-// The ring in equilibrium, turning at omega: Z, ⟨Δ⟩ and −∂⟨Δ⟩/∂β in out.
+// The ring in equilibrium, turning at omega: Z, ⟨Δ⟩, −∂⟨Δ⟩/∂β, ⟨h⟩, ⟨h̄⟩, and the lattice's ⟨h⟩, ⟨h̄⟩, ⟨h h̄⟩ in out.
 FORTE_EXPORT void cft_ensemble(int t, double R, double beta, double omega, double *out) {
   const Ensemble e = ensemble(theoryOf(t), R, beta, omega);
-  out[0] = e.Z; out[1] = e.mean; out[2] = e.slope;
+  out[0] = e.Z; out[1] = e.mean; out[2] = e.slope; out[3] = e.h; out[4] = e.hb; out[5] = e.lh; out[6] = e.lhb; out[7] = e.lhhb;
+}
+// A probe's spectral function on a ring at β (≤ 0: cold) turning at omega, the second pickup theta
+// round: (key, w, pa, pe, Re xa, Im xa, Re xe, Im xe) for each line up to D, the strongest max of
+// them; then the weight at w = 0 (Re, Im) at out[8·max], out[8·max + 1].
+FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max) {
+  std::vector<ProbeLine> ls(max);
+  double dc[2];
+  const int n = probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc);
+  for (int i = 0; i < n; i++) {
+    const ProbeLine &l = ls[i];
+    double *o = out + 8 * i;
+    o[0] = l.key; o[1] = l.w; o[2] = l.pa; o[3] = l.pe; o[4] = l.xar; o[5] = l.xai; o[6] = l.xer; o[7] = l.xei;
+  }
+  out[8 * max] = dc[0]; out[8 * max + 1] = dc[1];
+  return n;
+}
+FORTE_EXPORT double cft_probe_note(int p, int t, double R) { return probeNote(probeOf(p), theoryOf(t), R); }
+// What a probe's ring plays, as the engine does: probe p on theory t at radius R, kT quanta of its
+// note warm, turning at omega; its note at f (Hz); the strike's eps quanta, age e-folds since, its
+// pulse tau (s); lines under fmax, K at most, the second pickup theta round: (key, frequency,
+// amplitude, cos ψ, sin ψ) for each line in out, then the power of all of them at out[5K]. (tau in
+// seconds: the engine's is its Probe time over the note's frequency.)
+FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out) {
+  static ProbeSpectrum *S = new ProbeSpectrum();
+  static Scratch *scratch = new Scratch();
+  const Probe pr = probeOf(p);
+  const Theory th = theoryOf(t);
+  if (th != CIRCLE && th != ORBIFOLD) R = 1;
+  const double beta = probeBeta(pr, th, R, kT);
+  S->probe = pr; S->theory = th; S->R = dual(R); S->beta = beta > 0 && probeHot(pr, th) ? beta : 0;
+  S->n = probeLines(pr, th, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work());
+  std::vector<uint32_t> keys(K);
+  std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
+  double total = 0;
+  const int n = probeRingLines(*S, R, probeNote(pr, th, R), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()}, &total);
+  for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
+  out[5 * K] = total;
+  return n;
 }
 FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega) { return solveBeta(theoryOf(t), R, mean, omega); }
 // The fixed lines and the moving families, as the engine lists them: (key, m, n, d0, count).

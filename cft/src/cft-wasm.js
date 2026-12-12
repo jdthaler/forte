@@ -9,15 +9,20 @@ import { wasmEngine, scratch } from '../../shared/wasm.js';
 const BUILD = { id: 'cft', name: 'CftWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/cft.wasm', import.meta.url).href };
 
 export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral'];
+export const PROBES = ['heat', 'energy', 'modulus', 'lightest'];
 
 // The C++ engine's messages (cft-engine.h) into the page's: 'frame', every ring ringing now: its
-// key, its energy and temperature (in quanta of its lightest state), its radius, the frequency of
-// its lightest line (Hz) and its theory. The engine sends a frame as several messages, each saying
-// how many rings are still to come.
+// key, its energy (in quanta of its note) and temperature (in quanta, a heated ring's) or the
+// e-folds its note has cooled since the strike (a probe's), its radius, the frequency of its note
+// (Hz), its theory and its probe. The engine sends a frame as several messages, each saying how
+// many rings are still to come.
 function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
-  for (let i = 0; i + 5 < v.length; i += 6) rings.push({ key: v[i], eps: v[i + 1], kT: v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5]] });
+  for (let i = 0; i + 5 < v.length; i += 6) {
+    const probe = PROBES[Math.floor(v[i + 5] / 8)], heat = probe === 'heat';
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 8], probe });
+  }
   if (m.key > 0) return null;
   at.frame = null;
   return { type: 'frame', rings };
@@ -34,17 +39,20 @@ export const family = (key) => (key >= MOVING ? { m: (key - MOVING) >> 16, n: ((
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   const T = (t) => Math.max(0, THEORIES.indexOf(t));
-  // a call that writes up to `max` records of `width` numbers: into the scratch, or a buffer of its own when bigger
+  const Pr = (p) => Math.max(0, PROBES.indexOf(p));
+  // a call that writes up to `max` records of `width` numbers: into the scratch, or a buffer of its own when
+  // bigger (copied out before it is freed)
   const call = (width, max, fn) => {
     const bytes = 8 * width * max, own = bytes > s.size ? x.malloc(bytes) : 0, at = own || s.at;
     try {
       const n = fn(at);
       const a = new Float64Array(x.memory.buffer, at, width * n);
-      return Array.from({ length: n }, (_, i) => a.subarray(width * i, width * (i + 1)));
+      return Array.from({ length: n }, (_, i) => Array.from(a.subarray(width * i, width * (i + 1))));
     } finally { if (own) x.free(own); }
   };
   return {
     THEORIES,
+    PROBES,
     // the theory's distinct dimensions up to D: [{ delta, count }]
     spectrum: (t, R, D, max = 4000) => call(2, max, (at) => x.cft_spectrum(T(t), R, D, at, max)).map(([delta, count]) => ({ delta, count })),
     // its states with h and h̄ apart: [{ h, hb, count }]
@@ -55,11 +63,34 @@ export async function wasmModel() {
     partition: (t, R, tau1, tau2) => x.cft_partition(T(t), R, tau1, tau2),
     partitions: (k) => x.cft_partitions(k),
     partitions2: (N) => x.cft_partitions2(N),
-    // the ring at β turning at Ω: { Z, mean: ⟨Δ⟩, slope: −∂⟨Δ⟩/∂β }
+    // the ring at β turning at Ω: { Z, mean: ⟨Δ⟩, slope: −∂⟨Δ⟩/∂β, h: ⟨h⟩, hb: ⟨h̄⟩, and the lattice's
+    // own ⟨h⟩, ⟨h̄⟩ and ⟨h h̄⟩: lh, lhb, lhhb }
     ensemble(t, R, beta, omega = 0) {
       x.cft_ensemble(T(t), R, beta, omega, s.at);
-      const [Z, mean, slope] = s.f64(3);
-      return { Z, mean, slope };
+      const [Z, mean, slope, h, hb, lh, lhb, lhhb] = s.f64(8);
+      return { Z, mean, slope, h, hb, lh, lhb, lhhb };
+    },
+    // a probe's spectral function (cft-model.h): { lines: [{ key, w, pa, pe, xa: [re, im], xe: [re, im] }], dc: [re, im] }
+    probeSpectrum({ probe, theory = 'circle', R = 1, beta = 0, omega = 0, theta = 0, D = 64, max = 8192 }) {
+      let dc = [0, 0];
+      const lines = call(8, max + 1, (at) => {
+        const n = x.cft_probe_spectrum(Pr(probe), T(theory), R, beta, omega, theta, D, at, max);
+        dc = Array.from(new Float64Array(x.memory.buffer, at + 8 * 8 * max, 2));
+        return n;
+      }).map(([key, w, pa, pe, xar, xai, xer, xei]) => ({ key, w, pa, pe, xa: [xar, xai], xe: [xer, xei] }));
+      return { lines, dc };
+    },
+    probeNote: (probe, t, R) => x.cft_probe_note(Pr(probe), T(t), R),
+    // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
+    // control): { lines: [{ key, f, amp, cpsi, spsi }], total }
+    probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0 }) {
+      let total = 0;
+      const lines = call(5, K + 1, (at) => {
+        const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at);
+        total = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 1)[0];
+        return n;
+      }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
+      return { lines, total };
     },
     solveBeta: (t, R, mean, omega = 0) => x.cft_solve_beta(T(t), R, mean, omega),
     // the lines as the engine lists them: fixed ones, and moving families at R: [{ key, m, n, d0, count }]
