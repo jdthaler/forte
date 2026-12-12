@@ -133,6 +133,7 @@ class CftEngine : public Engine {
   struct Voice {
     bool on = false, down = false, damped = false;
     bool struck = false; // a strike since the last chunk: its lines may jump at once
+    bool retired = false; // let go for a new ring on its key (another theory or probe): never struck again
     int key = 0, K = MAX_LINES;
     uint64_t seed = 0, age = 0;
     Ring ring;
