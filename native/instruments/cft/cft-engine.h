@@ -34,18 +34,24 @@ const Catalog &catalog();
 // they crowd in: their lines are k/72, k/288 and k/1800 apart).
 double fixedMax(Theory t);
 
-// What a scratch for Ring::lines needs: a power and an index for every line a ring can have.
+constexpr int QUENCH_MAX = 4096; // a quenched ring's kinds of state, at most (its cut keeps them under 1500)
+
+// What a scratch for Ring::lines needs: a power and an index for every line a ring can have, and a
+// quenched ring's states.
 struct Scratch {
   std::vector<double> power;
   std::vector<int> index;
-  Scratch() : power(catalog().most + MAX_FAMILIES), index(catalog().most + MAX_FAMILIES) {}
+  std::vector<QuenchLine> q;
+  Scratch() : power(std::max(catalog().most + MAX_FAMILIES, QUENCH_MAX)), index(power.size()), q(QUENCH_MAX) {}
 };
 
-// One key's ring: its theory, radius and lines, and its temperature.
+// One key's ring: its theory, radius and lines, and its temperature; or, quenched, released from a
+// boundary state (cft-model.h, Quench), with β = 2τ₀ in place of the temperature's, found from its
+// energy the same way.
 class Ring {
  public:
   Ring() { moving.resize(MAX_FAMILIES); }
-  void start(Theory t);
+  void start(Theory t, bool quenched = false);
   // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
   // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
   // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out.
@@ -60,6 +66,7 @@ class Ring {
   int lines(int K, double theta, Scratch &s, const Out &o) const;
 
   Theory theory = CIRCLE;
+  bool quench = false;
   double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
   double gap = 1, beta = 0, Z = 1, mean = 0;
   double kT() const { return beta > 0 ? 1 / (beta * gap) : 0; } // the temperature, in quanta of the gap
@@ -67,6 +74,7 @@ class Ring {
  private:
   void enumerate(double cut);
   double cutNow() const; // the highest Δ worth playing now
+  int quenchedLines(int K, Scratch &s, const Out &o) const;
   std::vector<Family> moving;
   int nMoving = 0, nFixed = 0;
   double encR = -1, encCut = -1;
@@ -106,7 +114,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
                    Scratch &s, const Ring::Out &o, double *total = nullptr);
 
 // Messages to the page: every ring that rings, about thirty times a second (FRAME_T), seven numbers
-// each (its key, its energy in quanta, its temperature in quanta (a probe ring's: the e-folds its
+// each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
 // probe, theory + 8 × probe, and its rim speed), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.

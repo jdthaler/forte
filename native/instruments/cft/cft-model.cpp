@@ -538,7 +538,7 @@ int probeLines(Probe p, Theory t, double R, double beta, double omega, double th
   ProbeLine *raw = work.raw.data();
   int n = 0;
   switch (p) {
-    case HEAT: return 0;
+    case HEAT: case QUENCH: return 0;
     case ENERGY: {
       if (cold) { n = energyLines(0, 0, 0, 0, D, theta, raw); break; }
       const Ensemble e = ensemble(t, R, beta, omega);
@@ -588,6 +588,101 @@ int probeLines(Probe p, Theory t, double R, double beta, double omega, double th
   }
   std::copy(raw, raw + m, out);
   return m;
+}
+
+// ---- Quench ----
+
+bool quenchable(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
+
+namespace {
+// The odd-part partition numbers q(K): ways to write K as a sum of odd parts.
+struct OddParts {
+  double q[MAX_LEVEL + 1];
+  OddParts() {
+    std::fill(q, q + MAX_LEVEL + 1, 0.0);
+    q[0] = 1;
+    for (int part = 1; part <= MAX_LEVEL; part += 2)
+      for (int k = part; k <= MAX_LEVEL; k++) q[k] += q[k - part];
+  }
+};
+const OddParts &oddParts() { static const OddParts t; return t; }
+
+// The twisted Ishibashi state's part, e^(−β/8) / Π_k (1 − e^(−β(2k−1))): its sum, mean Δ and variance.
+QuenchEnsemble twistedPart(double beta) {
+  const double z = fd::exp(-beta), z2 = z * z;
+  double u = z, prod = 1, mean = 0.125, var = 0; // u = e^(−β(2k−1))
+  for (int k = 1; k < 100000; k++) {
+    if (u < 1e-19) break;
+    const double o = 2 * k - 1, w = u / (1 - u);
+    prod *= 1 - u; mean += o * w; var += o * o * w / (1 - u);
+    u *= z2;
+  }
+  return {fd::exp(-beta / 8) / prod, mean, var};
+}
+} // namespace
+
+QuenchEnsemble quenchEnsemble(Theory t, double R, double beta) {
+  const double r = dual(R), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r);
+  // the Dirichlet state: Θ(aβ) over the momenta, times the paired oscillators at 2β
+  const Theta th = theta(a * beta);
+  const Chiral c = chiral(2 * beta);
+  const double U = g2 * th.t0 / c.prod;
+  const double um = a * th.t1 / th.t0 + 2 * c.mean;
+  const double uv = a * a * (th.t2 / th.t0 - (th.t1 / th.t0) * (th.t1 / th.t0)) + 4 * c.var;
+  if (t != ORBIFOLD) return {U, um, uv};
+  const QuenchEnsemble tw = twistedPart(beta);
+  const double wu = 0.5 * U, wt = 0.7071067811865476 * tw.Z, Z = wu + wt;
+  const double mean = (wu * um + wt * tw.mean) / Z;
+  const double m2 = (wu * (uv + um * um) + wt * (tw.var + tw.mean * tw.mean)) / Z;
+  return {Z, mean, m2 - mean * mean};
+}
+
+double quenchBeta(Theory t, double R, double mean, double guess, int iterations, QuenchEnsemble *at) {
+  if (!(mean > 0)) { if (at) *at = quenchEnsemble(t, R, BETA_MAX); return BETA_MAX; }
+  double lo = fd::log(BETA_MIN), hi = fd::log(BETA_MAX);
+  double u = fd::log(std::clamp(guess > 0 ? guess : 1 / mean, BETA_MIN, BETA_MAX));
+  const double target = fd::log(mean);
+  QuenchEnsemble e{};
+  for (int i = 0; i <= iterations; i++) {
+    const double b = fd::exp(u);
+    e = quenchEnsemble(t, R, b);
+    const double g = fd::log(e.mean) - target;
+    if (std::abs(g) < 1e-12 || i == iterations) break;
+    if (g > 0) lo = u; else hi = u;
+    const double slope = -b * e.var / e.mean;
+    double next = slope < 0 ? u - g / slope : 0.5 * (lo + hi);
+    next = std::clamp(next, u - 2, u + 2);
+    if (!(next > lo && next < hi)) next = 0.5 * (lo + hi);
+    u = next;
+  }
+  if (at) *at = e;
+  return fd::exp(u);
+}
+
+int quenchLines(Theory t, double R, double D, QuenchLine *out, int max) {
+  if (!quenchable(t)) return 0;
+  D = std::min(D, 64.0);
+  const double r = dual(R), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r), half = t == ORBIFOLD ? 0.5 : 1;
+  int n = 0;
+  const int M = static_cast<int>(std::floor(std::sqrt(D / a) + 1e-9));
+  for (int m = 0; m <= M; m++) {
+    const double dm = a * m * m;
+    for (int N = 0; dm + 2 * N <= D * (1 + 1e-12); N++) {
+      if (m == 0 && N == 0) continue; // the vacuum: no sound
+      if (n < max) out[n] = {1u + 64u * static_cast<uint32_t>(m) + static_cast<uint32_t>(N), m, N, false, dm + 2 * N, half * g2 * (m ? 2 : 1) * partitions(N)};
+      n++;
+    }
+  }
+  if (t == ORBIFOLD) {
+    const double s = 0.7071067811865476;
+    for (int K = 0; 0.125 + K <= D * (1 + 1e-12); K++) {
+      const double q = oddParts().q[K];
+      if (q == 0) continue; // never: every K is a sum of ones
+      if (n < max) out[n] = {(1u << 24) + static_cast<uint32_t>(K), 0, K, true, 0.125 + K, s * q};
+      n++;
+    }
+  }
+  return n;
 }
 
 // ---- What a ring plays ----

@@ -559,6 +559,105 @@ test('the pickups and a probe: T + T̄\'s line k reaches the second pickup turne
     }
   }
 });
+// ---- Quench: the ring let go from a boundary state (cft-model.h, Quench) -----------------------------
+console.log('quench');
+// η(q) for real q, and the open strings on the strip at q̃ = e^(−2π²/β): Σ_w q̃^(r²w²)/η(q̃) between two
+// Dirichlet branes at one point of the circle, and on the orbifold half that plus η(q̃)/η(q̃²)
+// (a fractional brane at a fixed point: Oshikawa and Affleck's)
+const etaReal = (q) => { let p = q ** (1 / 24); for (let k = 1; k < 400; k++) p *= 1 - q ** k; return p; };
+function openStrip(t, R, beta) {
+  const r = Math.max(R, 1 / R), q = Math.exp((-2 * Math.PI ** 2) / beta);
+  let lat = 0;
+  for (let w = -200; w <= 200; w++) lat += q ** (r * r * w * w);
+  const D = lat / etaReal(q);
+  return t === 'orbifold' ? 0.5 * (D + etaReal(q) / etaReal(q * q)) : D;
+}
+test('Cardy\'s condition: each boundary state\'s amplitude, e^(β/12) Z(β), seen the other way round is the open strings\' partition function on the strip, whole counts and one vacuum: Σ_w q̃^(r²w²)/η(q̃) (circle), half that plus η(q̃)/η(q̃²) (orbifold) (to 1e-10)', () => {
+  for (const [t, R] of [['circle', 1], ['circle', 1.618034], ['circle', 0.37], ['orbifold', 1.414214], ['orbifold', 1.732051], ['orbifold', 3]]) {
+    for (const beta of [0.5, 1.3, 4, 9]) near(M.quenchEnsemble(t, R, beta).Z * Math.exp(beta / 12), openStrip(t, R, beta), 1e-10, `${t} R ${R} β ${beta}`);
+  }
+  // the orbifold's open strings without winding, read off as a q̃-series, ½(p(n) + c_n) with Π 1/(1 + qᵏ) = Σ c_n qⁿ: whole, never negative, one vacuum
+  const c = [1, ...Array(30).fill(0)];
+  for (let k = 1; k <= 30; k++) for (let i = k; i <= 30; i++) c[i] -= c[i - k];
+  for (let n = 0; n <= 30; n++) {
+    const N = (M.partitions(n) + c[n]) / 2;
+    assert.ok(Number.isInteger(N) && N >= 0, `level ${n}: ${N}`);
+    if (n === 0) assert.equal(N, 1, 'one vacuum');
+  }
+});
+test('a quench holds only spinless states the theory has: the momenta m²/2r² with p(N) paired oscillations 2N, g² = 1/(√2 r), on the orbifold half of them and 1/√2 of the twisted ⅛ + K (K\'s partitions into odd parts); its weights sum to Z, ⟨Δ⟩ and its variance', () => {
+  for (const [t, R] of [['circle', 1.618034], ['circle', 0.5], ['orbifold', 2.5]]) {
+    const r = Math.max(R, 1 / R), lines = M.quenchLines(t, R, 12), spinless = new Set(M.states(t, R, 12).filter((s) => Math.abs(s.h - s.hb) < 1e-9).map((s) => (s.h + s.hb).toFixed(8)));
+    const g2 = 1 / (Math.SQRT2 * r), half = t === 'orbifold' ? 0.5 : 1;
+    for (const l of lines) {
+      assert.ok(spinless.has(l.d.toFixed(8)), `${t} R ${R}: Δ = ${l.d} is a spinless state of the theory`);
+      if (l.twisted) {
+        let q = 0; // partitions of K into odd parts, by hand
+        const count = (n, max) => (n === 0 ? 1 : Array.from({ length: Math.ceil(max / 2) }, (_, i) => 2 * i + 1).filter((o) => o <= Math.min(n, max)).reduce((a, o) => a + count(n - o, o), 0));
+        q = count(l.N, l.N);
+        near(l.d, 0.125 + l.N, 1e-12, 'twisted Δ'); near(l.w, q / Math.SQRT2, 1e-12, `twisted K = ${l.N}`);
+      } else {
+        near(l.d, (l.m * l.m) / (2 * r * r) + 2 * l.N, 1e-12, 'Δ'); near(l.w, half * g2 * (l.m ? 2 : 1) * M.partitions(l.N), 1e-12, `m ${l.m}, N ${l.N}`);
+      }
+    }
+    for (const beta of [0.8, 2.5]) {
+      const all = M.quenchLines(t, R, 64);
+      let Z = half * g2, E = 0, E2 = 0;
+      for (const l of all) { const x = l.w * Math.exp(-beta * l.d); Z += x; E += x * l.d; E2 += x * l.d * l.d; }
+      const e = M.quenchEnsemble(t, R, beta);
+      near(e.Z, Z, 1e-10, 'Z'); near(e.mean, E / Z, 1e-10, '⟨Δ⟩'); near(e.variance, E2 / Z - (E / Z) ** 2, 1e-8, 'variance');
+    }
+  }
+});
+test('Calabrese and Cardy: a hot quench has the energy of the torus at β_eff = 2β = 4τ₀, ⟨Δ⟩ → π²/12β² + 1/12 (to 1e-6), on either line', () => {
+  for (const [t, R] of [['circle', 1.3], ['orbifold', 2.2]]) {
+    for (const beta of [0.02, 0.05, 0.1]) {
+      const q = M.quenchEnsemble(t, R, beta).mean;
+      near(q, Math.PI ** 2 / (12 * beta * beta) + 1 / 12, 1e-6, `${t} β ${beta}`);
+      near(q, M.ensemble(t, R, 2 * beta).mean, 1e-6, `${t} β ${beta}: the torus at 2β`);
+    }
+  }
+});
+test('a quenched ring plays the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), w Δ e^(−βΔ) shared so that they hold the strike\'s energy; its sound\'s power is OUT² × that; it is mono whatever the pickups', () => {
+  for (const o of [{ radius: 2 }, { radius: 1 }, { theory: 'orbifold', radius: 3 }, { theory: 'orbifold', radius: 1.3 }]) {
+    const params = P({ probe: 'quench', cooling: 20, pickups: 60, energy: 4, ...o }), f = keyFreq(45);
+    const [x, y] = play(params, [[0, 'on', 45, 1]], 0.7);
+    assert.ok(x.every((v, i) => v === y[i]), `${JSON.stringify(o)}: both pickups hear the same`);
+    const eps = 4 * Math.exp(-0.4 / 20), ring = M.quench({ theory: params.theory, R: params.radius, f, eps });
+    near(ring.lines.reduce((a, l) => a + (l.amp * l.amp) / 2, 0), eps, 1e-6, 'the lines hold the strike\'s energy (all but what is past the cut and the ear)');
+    // by hand: w Δ e^(−βΔ) over Δ_gap Z, the lines past the 96th given to the rest
+    const g = M.gapOf(params.theory, params.radius), e = M.quenchEnsemble(params.theory, params.radius, ring.beta);
+    near(e.mean, eps * g, 1e-9, 'β: the strike\'s energy');
+    const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 6);
+    assert.ok(clear.length >= 4, `${JSON.stringify(o)}: ${clear.length} lines`);
+    for (const l of clear) {
+      const got = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${JSON.stringify(o)}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+    const want = OUT * OUT * 4 * 20 * (Math.exp(-0.1 / 20) - Math.exp(-0.6 / 20)) / 0.5;
+    assert.ok(Math.abs(dB(power(x, 0.1, 0.6) / want)) < 0.3, `${JSON.stringify(o)}: power ${dB(power(x, 0.1, 0.6) / want).toFixed(2)} dB`);
+  }
+});
+test('a quench on the circle sounds the momentum ladder, 1, 4, 9 × the note, and the oscillations 4R² × apart; T-duality: R and 1/R sound the same', () => {
+  const f = keyFreq(45), R = 2;
+  const ring = M.quench({ R, f, eps: 4 });
+  for (const k of [1, 4, 9, 16, 16 + 4 * R * R, 1 + 4 * R * R]) assert.ok(ring.lines.some((l) => Math.abs(l.f - k * f) < 1e-6 * k * f), `a line at ${k} × the note`);
+  assert.ok(ring.lines.every((l) => [...Array(40).keys()].some((m) => [...Array(8).keys()].some((N) => Math.abs(l.f / f - (m * m + 4 * R * R * N)) < 1e-6 * l.f / f))), 'every line m² + 4R²N');
+  const a = mono(P({ probe: 'quench', radius: R, cooling: 20 }), [[0, 'on', 45, 1]], 0.4), b = mono(P({ probe: 'quench', radius: 1 / R, cooling: 20 }), [[0, 'on', 45, 1]], 0.4);
+  assert.ok(a.every((v, i) => Math.abs(v - b[i]) < 1e-6), 'R and 1/R');
+});
+test('a Quench strikes T, O and I with heat (no boundary state of theirs is built), and a quenched ring is restruck like a heated one', () => {
+  for (const theory of SOLIDS) {
+    const q = mono(P({ theory, probe: 'quench' }), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4), h = mono(P({ theory }), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4);
+    assert.ok(q.every((v, i) => v === h[i]), `${theory}: heat`);
+    assert.equal(M.quenchable(theory), false);
+  }
+  const f = keyFreq(57), once = mono(P({ probe: 'quench', cooling: 20, radius: 2 }), [[0, 'on', 57, 0.7], [at(0.2), 'on', 57, 0.7]], 0.6);
+  const p0 = power(once, 0.05, 0.19), p1 = power(once, 0.4, 0.6);
+  assert.ok(Math.abs(dB(p1 / p0) - dB(2)) < 0.3, `restruck: the energies add, ${dB(p1 / p0).toFixed(2)} dB`);
+  assert.ok(phasor(once, f, 0.4, 0.6).amp > 0, 'the note');
+});
+
 test('CPU: ten rings struck by the lightest operator on a hot turning circle, each slid to its own rim speed as the wheel moves the radius, render in under 30 % of real time', () => {
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
   e.setParams(P({ probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20 }));

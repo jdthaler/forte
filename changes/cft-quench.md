@@ -1,0 +1,5 @@
+# a quench probe, and the States view for every probe
+
+### c = 1 Keyboard (minor)
+- **Quench**, a fifth Probe: the ring held in a boundary state and let go (Calabrese and Cardy's global quench). You hear the spinless states the boundary state holds, each as loud as the energy it holds, the strike's energy setting how smoothed the state is (β = 2τ₀) as it sets heat's temperature. On the circle a brane at a point (the momentum ladder, with paired oscillations); on the orbifold a fractional brane at a fixed point, which adds the twisted states. The weights pass Cardy's condition (the open strings' channel, to 1e-10) and the hot limit Calabrese and Cardy's β_eff = 4τ₀. T, O and I have no boundary state built: there a Quench strikes with heat. Two presets, a tour step and a demo.
+- **States lights up under every probe**: a cold operator probe lights the states its operator reaches (its family, or T + T̄'s Virasoro modes), each as its line is heard; a quench its spinless states; a warm ring under an operator, the ring's own heat.

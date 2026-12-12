@@ -78,6 +78,20 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   return n;
 }
 FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega) { return solveBeta(theoryOf(t), R, mean, omega); }
+// The quench (cft-model.h): the boundary state's Z(β) (without e^(β/12)), ⟨Δ⟩ and its variance in out;
+// the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each.
+FORTE_EXPORT int cft_quenchable(int t) { return quenchable(theoryOf(t)); }
+FORTE_EXPORT void cft_quench_ensemble(int t, double R, double beta, double *out) {
+  const QuenchEnsemble e = quenchEnsemble(theoryOf(t), R, beta);
+  out[0] = e.Z; out[1] = e.mean; out[2] = e.var;
+}
+FORTE_EXPORT double cft_quench_beta(int t, double R, double mean) { return quenchBeta(theoryOf(t), R, mean); }
+FORTE_EXPORT int cft_quench_lines(int t, double R, double D, double *out, int max) {
+  std::vector<QuenchLine> ls(max);
+  const int n = std::min(quenchLines(theoryOf(t), R, D, ls.data(), max), max);
+  for (int i = 0; i < n; i++) { const QuenchLine &l = ls[i]; double *o = out + 6 * i; o[0] = l.key; o[1] = l.m; o[2] = l.N; o[3] = l.twisted; o[4] = l.d; o[5] = l.w; }
+  return n;
+}
 // The fixed lines and the moving families, as the engine lists them: (key, m, n, d0, count).
 FORTE_EXPORT int cft_fixed_lines(int t, double D, double *out, int max) {
   std::vector<Family> fs(max);
@@ -105,16 +119,24 @@ FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int
 // at f (Hz), holding eps quanta, lines under fmax, K at most, the second pickup theta (radians)
 // round: (key, frequency, amplitude, cos ψ, sin ψ) for each line in out, then its temperature in
 // quanta and β (out[5K], out[5K + 1]).
-FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out) {
+// cft_quench_ring_lines: the same for a quenched ring (no turning: its states have no spin), its 1/β
+// in quanta and β = 2τ₀ after the lines.
+static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out) {
   static Ring *ring = new Ring();
   static Scratch *scratch = new Scratch();
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
-  ring->start(theoryOf(t));
+  ring->start(theoryOf(t), quench);
   ring->update(R, omega, f, eps, fmax, 60);
   const int n = ring->lines(K, theta, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()});
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
   out[5 * K] = ring->kT(); out[5 * K + 1] = ring->beta;
   return n;
+}
+FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out) {
+  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out);
+}
+FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out) {
+  return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out);
 }
 }
