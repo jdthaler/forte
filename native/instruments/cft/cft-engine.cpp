@@ -16,7 +16,8 @@ namespace fd = forte::fdlibm;
 constexpr double OUT = 0.04;      // a line's amplitude for a ring holding one quantum in it alone, √2 of it
 constexpr double EPS_END = 1e-9;  // quanta under which a ring is silent (115 dB under a hard strike)
 constexpr double START = 0.01;    // a line that joins starts this far under its amplitude and swells in a chunk
-constexpr double R_GLIDE = 0.05;  // s: the radius follows its control, wheel or finger this fast
+constexpr double R_GLIDE = 0.05;  // s: the radius follows its control or the wheel this fast, the rim speed its control or finger
+constexpr double OMEGA_MAX = 0.9; // the fastest rim, in v (Rotation's range)
 constexpr double B_GLIDE = 0.02;  // s: and a bend this fast
 constexpr int CHUNK = 128;        // samples between the rings' updates
 constexpr double SWELL_T = 0.01;  // s: a line that joins or leaves a sounding ring (not at a strike) fades over this, 60 dB
@@ -382,7 +383,8 @@ void CftEngine::noteOn(int key, double velocity) {
     v->fKey = keyFreq(key) * tuningOf(P.data()).ratio(key);
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * expr.bendOf(key);
-    v->lnR = fd::log(std::clamp(expr.slideOr(key, P[p::radius]), R_MIN, R_MAX));
+    v->lnR = fd::log(std::clamp(P[p::radius], R_MIN, R_MAX));
+    v->omega = std::clamp(P[p::rotation] + expr.slideOr(key, 0), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation
     v->ring.start(theory);
     v->probe = probe;
   }
@@ -426,12 +428,12 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[6] = {(double)v.key, v.eps, v.probe == HEAT ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 8 * v.probe)};
-    for (int i = 0; i < 6; i++) m.values[6 * c + i] = (float)vals[i];
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 8 * v.probe), v.ring.omega};
+    for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
-    if (++c == FRAME_RINGS) { m.count = (uint16_t)(6 * c); m.key = (int16_t)left; post(m); c = 0; }
+    if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }
   }
-  if (c > 0 || told) { m.count = (uint16_t)(6 * c); m.key = 0; post(m); }
+  if (c > 0 || told) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = 0; post(m); }
 }
 
 void CftEngine::process(float *L, float *R, int n) {
@@ -447,15 +449,18 @@ void CftEngine::process(float *L, float *R, int n) {
 void CftEngine::chunk(float *L, float *R, int n) {
   chunks++;
   const double dt = n / fs, fmax = std::min(0.45 * fs, 20000.0);
-  const double omega = P[p::rotation], theta = P[p::pickups] * (TAU / 360);
+  const double theta = P[p::pickups] * (TAU / 360);
   const bool stereo = theta != 0;
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
   for (Voice &v : voices) {
     if (!v.on) continue;
-    // the radius and the size, gliding; the energy: cooling, the damper, the heater
-    const double lnTarget = fd::log(std::clamp(expr.slideOr(v.key, P[p::radius]), R_MIN, R_MAX));
+    // the radius, the rim speed (Rotation, or the note's own slide) and the size, gliding; the
+    // energy: cooling, the damper, the heater
+    const double lnTarget = fd::log(std::clamp(P[p::radius], R_MIN, R_MAX));
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
+    v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + expr.slideOr(v.key, 0), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
+    const double omega = v.omega;
     v.bend = glideTo(v.bend, wheelR * expr.bendOf(v.key), dt, B_GLIDE);
     v.press.follow(v.down ? presses.of(v.key) : 0, n, fs);
     const double rate = 1 / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0);
@@ -484,9 +489,9 @@ void CftEngine::chunk(float *L, float *R, int n) {
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
       // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius
       const int turn = static_cast<int>(&v - voices.data());
-      if (v.specR < 0 || (R != v.specR && (chunks + turn) % PROBE_EVERY == 0)) v.specR = R;
+      if (v.specR < 0 || ((R != v.specR || omega != v.specOm) && (chunks + turn) % PROBE_EVERY == 0)) { v.specR = R; v.specOm = omega; }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp]), omega, theta);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp]), v.specOm, theta);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total);
       if (!(total > EPS_END)) { v.clear(); continue; }

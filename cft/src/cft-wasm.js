@@ -14,14 +14,14 @@ export const PROBES = ['heat', 'energy', 'modulus', 'lightest'];
 // The C++ engine's messages (cft-engine.h) into the page's: 'frame', every ring ringing now: its
 // key, its energy (in quanta of its note) and temperature (in quanta, a heated ring's) or the
 // e-folds its note has cooled since the strike (a probe's), its radius, the frequency of its note
-// (Hz), its theory and its probe. The engine sends a frame as several messages, each saying how
-// many rings are still to come.
+// (Hz), its theory and its probe, and its rim speed (Rotation, or its note's own slide). The engine
+// sends a frame as several messages, each saying how many rings are still to come.
 function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
-  for (let i = 0; i + 5 < v.length; i += 6) {
+  for (let i = 0; i + 6 < v.length; i += 7) {
     const probe = PROBES[Math.floor(v[i + 5] / 8)], heat = probe === 'heat';
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 8], probe });
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 8], probe, omega: v[i + 6] });
   }
   if (m.key > 0) return null;
   at.frame = null;
