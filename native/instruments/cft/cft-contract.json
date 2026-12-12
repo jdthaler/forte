@@ -3,7 +3,7 @@
   "params": [
     {"id":"theory","kind":"choice","def":"circle","options":["circle","orbifold","tetrahedral","octahedral","icosahedral"]},
     {"id":"radius","kind":"continuous","min":0.125,"max":8,"def":1.618034,"step":0,"log":true},
-    {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest"]},
+    {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench"]},
     {"id":"ringTemp","kind":"continuous","min":0,"max":4,"def":0,"step":0.01,"log":false},
     {"id":"pulse","kind":"continuous","min":0.01,"max":0.2,"def":0.06,"step":0,"log":true},
     {"id":"energy","kind":"continuous","min":0.5,"max":16,"def":6,"step":0,"log":true},
@@ -54,6 +54,8 @@
     {"name":"The modulus on a warm circle: spins apart","values":{"probe":"modulus","ringTemp":1.5,"pickups":90,"cooling":2.5}},
     {"name":"Lightest operator at R = 1: odd harmonics","values":{"probe":"lightest","radius":1,"cooling":2.5}},
     {"name":"Twist field of Ising²","values":{"probe":"lightest","theory":"orbifold","radius":1.414214,"pulse":0.015,"cooling":2.5}},
-    {"name":"A hot rotor, probed by its lightest operator","values":{"probe":"lightest","radius":3,"ringTemp":2,"cooling":2.5}}
+    {"name":"A hot rotor, probed by its lightest operator","values":{"probe":"lightest","radius":3,"ringTemp":2,"cooling":2.5}},
+    {"name":"Quench: a brane on the circle","values":{"probe":"quench","radius":2,"energy":4}},
+    {"name":"Quench of the orbifold: twisted states join","values":{"probe":"quench","theory":"orbifold","radius":3,"energy":4}}
   ]
 }

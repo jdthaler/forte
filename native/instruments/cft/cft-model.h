@@ -113,8 +113,9 @@ double solveBeta(Theory t, double R, double mean, double omega = 0, double guess
 // MODULUS and LIGHTEST are computed on the circle, from the free boson by Wick's theorem (its zero
 // modes in the lattice's ensemble, its oscillators each in its own); on the other theories they
 // stay cold (their hot spectra need the theory's OPE coefficients).
-enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3 };
-constexpr int PROBES = 4;
+// QUENCH is the ring let go from a boundary state (below, Quench).
+enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3, QUENCH = 4 };
+constexpr int PROBES = 5;
 // A probe's line at w > 0 (in units of the energy per unit Δ): the weight of the ring taking it
 // (pa) and giving it (pe), each with its cross-spectrum at a second pickup θ round the ring,
 // Σ_s P_s e^(isθ) over the line's spins s (the momentum the ring takes with it, as it takes w).
@@ -138,6 +139,42 @@ struct ProbeWork {
 // (no sound: the operator's mean square), as Σ P e^(isθ), in dc[0], dc[1] when given. Allocates
 // nothing.
 int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc = nullptr);
+
+// ---- Quench ----
+//
+// The ring held in a boundary state |B⟩ (a conformal boundary condition all round it) and let go
+// (Calabrese and Cardy's global quench): it starts in e^(−τ₀H)|B⟩, the boundary state smoothed over a
+// time τ₀ (as a real initial state is, which never has infinite energy), and it sounds its return
+// amplitude, Σ_n |⟨n|B⟩|² e^(−2τ₀ E_n) e^(−iE_n t): a line at each state the boundary state holds,
+// weighed by |⟨n|B⟩|² e^(−βΔ_n), β = 2τ₀. A boundary state holds only states of spin 0 (h = h̄: it
+// takes no momentum round the ring), a line for each of its Ishibashi states' levels.
+//   Circle: the Dirichlet state of the frame r = dual(R) ≥ 1 (the brane at a point of the circle,
+//     Neumann's at 1/R: the one that holds the lightest state). Its states are the momenta m, each
+//     with its oscillators paired (a_{−k} ā_{−k}): Δ = m²/(2r²) + 2N, p(N) of them, and g² = 1/(√2 r).
+//   Orbifold: the fractional brane at a fixed point, half the circle's Dirichlet state and 1/√2 of a
+//     twisted Ishibashi state, Δ = 1/8 + K, K a sum of odd parts (the twisted sector's half-integer
+//     modes, paired), as many as K has partitions into odd parts.
+// The weights are Cardy's: the same amplitude seen the other way round (q̃ = e^(−2π²/β)) is the
+// open strings' partition function on the strip, Σ_w q̃^(r²w²)/η(q̃) (the circle's) and half of that
+// plus η(q̃)/η(q̃²) (the orbifold's), whole counts with one vacuum. The isolated three's boundary
+// states are not built here.
+// At high energy the ring looks thermal at β_eff = 2β = 4τ₀ (Calabrese and Cardy): its mean Δ goes to
+// π²/(12β²) + 1/12, the torus's at 2β.
+bool quenchable(Theory t);
+// One kind of state the boundary state holds: momentum m (≥ 0) with N pairs of oscillator levels
+// above it (Δ = m²/(2r²) + 2N), or a twisted one (Δ = 1/8 + K, in N); d its Δ at R, w its weight
+// (the sum of |⟨n|B⟩|² over its states). key: its name, kept as R moves: 1 + 64m + N, or
+// (1 << 24) + K twisted.
+struct QuenchLine { uint32_t key; int m, N; bool twisted; double d, w; };
+// Its partition function Z(β) = Σ_n |⟨n|B⟩|² e^(−βΔ_n) (without the e^(β/12) of the vacuum's
+// Casimir energy), the mean Δ and its variance (= −∂⟨Δ⟩/∂β).
+struct QuenchEnsemble { double Z, mean, var; };
+QuenchEnsemble quenchEnsemble(Theory t, double R, double beta);
+// The β whose mean Δ is `mean`, by Newton's method in ln β (as solveBeta).
+double quenchBeta(Theory t, double R, double mean, double guess = 0, int iterations = 60, QuenchEnsemble *at = nullptr);
+// Its kinds of state with 0 < Δ ≤ D, in key order (untwisted first, then twisted; states of one Δ
+// not merged). Returns how many there are, writing at most max. Allocates nothing.
+int quenchLines(Theory t, double R, double D, QuenchLine *out, int max);
 
 // ---- What a ring plays ----
 //

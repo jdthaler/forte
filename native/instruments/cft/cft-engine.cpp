@@ -1,4 +1,4 @@
-// cft-engine.cpp — the c = 1 Keyboard's engine (cft-engine.h).
+// cft-engine.cpp — the 2d CFTs' engine (cft-engine.h).
 
 #include "cft-engine.h"
 
@@ -40,15 +40,15 @@ const Catalog &catalog() { static const Catalog c; return c; }
 
 // ---- A ring ----
 
-void Ring::start(Theory t) {
-  theory = t; beta = 0; encR = -1; encCut = -1; nMoving = 0; nFixed = 0; eps = 0;
+void Ring::start(Theory t, bool quenched) {
+  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; nMoving = 0; nFixed = 0; eps = 0;
 }
 
 // The lines worth listing: up to twice the mean dimension and 24 temperatures above it (past it the
 // ring's energy-weighted power falls under 10⁻⁶ of its whole on every theory and radius), and no
 // higher than the ear goes.
 double Ring::cutNow() const {
-  const double hot = beta > 0 ? 2 * mean + 24 / (beta * (1 - std::abs(omega))) : D_MAX; // the hotter movers'
+  const double hot = beta > 0 ? 2 * mean + 24 / (beta * (quench ? 1 : 1 - std::abs(omega))) : D_MAX; // the hotter movers'
   return std::min({fixedMax(theory), hot, f > 0 ? gap * fmax / f : D_MAX});
 }
 
@@ -70,6 +70,12 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   omega = turning; f = freq; eps = energy; fmax = top;
   gap = gapOf(theory, R);
   mean = eps * gap;
+  if (quench) { // a boundary state's spectrum, all spin 0: no turning, and nothing to list ahead
+    QuenchEnsemble q;
+    beta = quenchBeta(theory, R, mean, beta, beta > 0 ? iterations : 60, &q);
+    Z = q.Z;
+    return;
+  }
   Ensemble e;
   beta = solveBeta(theory, R, mean, omega, beta, beta > 0 ? iterations : 60, &e);
   Z = e.Z;
@@ -86,6 +92,7 @@ C mul(C a, C b) { return {a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re};
 int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   K = std::min(K, MAX_LINES);
   if (!(eps > 0) || !(Z > 0)) return 0;
+  if (quench) return quenchedLines(K, s, o);
   const Catalog &cat = catalog();
   const std::vector<Family> &fx = cat.fixed[theory];
   const std::vector<Spin> &spins = cat.spins[theory];
@@ -216,6 +223,67 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   for (int j = 0; j < m; j++) { o.key[j] = kl[j]; o.freq[j] = dl[j]; o.amp[j] = pl[j]; o.cpsi[j] = xl[j].re; o.spsi[j] = xl[j].im; }
   n = m;
   return n;
+}
+
+// A quenched ring's lines: each kind of state its boundary state holds, as loud as the energy it
+// holds, w Δ e^(−βΔ) (normalised as a heated ring's: Σ a²/2 = eps), every one of spin 0, so the two
+// pickups hear them alike.
+int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
+  const double cut = cutNow(), toPower = 2 / (gap * Z), r = dual(R), a = 1 / (2 * r * r);
+  const int nq = std::min(quenchLines(theory, R, cut, s.q.data(), (int)s.q.size()), (int)s.q.size());
+  // e^(−βΔ) from tables: e^(−βa m²), e^(−2βN), e^(−βK)
+  double Em[256], Q2[65], QK[65];
+  {
+    const double x = fd::exp(-beta * a), q = fd::exp(-beta);
+    double t = 1, step = x, tq = 1, tk = 1;
+    for (int i = 0; i < 256; i++) { Em[i] = t; t *= step; step *= x * x; }
+    for (int i = 0; i <= 64; i++) { Q2[i] = tq; QK[i] = tk; tq *= q * q; tk *= q; }
+  }
+  const double e8 = fd::exp(-beta / 8);
+  const double floor = LINE_FLOOR * 2 * eps;
+  int n = 0;
+  double heard = 0;
+  for (int i = 0; i < nq; i++) {
+    const QuenchLine &l = s.q[i];
+    s.power[i] = 0;
+    if (l.d > cut || f * l.d / gap >= fmax) continue;
+    const double e = l.twisted ? e8 * QK[std::min(l.N, 64)] : Em[std::min(l.m, 255)] * Q2[std::min(l.N, 64)];
+    const double pw = toPower * l.w * e * l.d;
+    s.power[i] = pw; heard += pw;
+    if (pw > floor) s.index[n++] = i;
+  }
+  if (n > K) {
+    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int x, int y) { return s.power[x] > s.power[y]; });
+    n = K;
+  }
+  double kept = 0;
+  for (int j = 0; j < n; j++) kept += s.power[s.index[j]];
+  const double share = kept > 0 ? std::sqrt(heard / kept) : 0;
+  // kinds of one Δ (where they meet: m²/2r² + 2N = m′²/2r² + 2N′ at rational r², the twisted ones on
+  // the untwisted at r² = 4, …) are one line, its key the lowest of theirs
+  int ord[MAX_LINES];
+  for (int j = 0; j < n; j++) ord[j] = s.index[j];
+  std::sort(ord, ord + n, [&](int x, int y) { return s.q[x].d < s.q[y].d; });
+  uint32_t kl[MAX_LINES];
+  double dl[MAX_LINES], pl[MAX_LINES];
+  int m = 0;
+  for (int i = 0; i < n;) {
+    int j = i + 1;
+    double pw = s.power[ord[i]];
+    uint32_t key = s.q[ord[i]].key;
+    while (j < n && s.q[ord[j]].d - s.q[ord[i]].d <= 1e-9 * s.q[ord[i]].d) { pw += s.power[ord[j]]; key = std::min(key, s.q[ord[j]].key); j++; }
+    kl[m] = key; dl[m] = s.q[ord[i]].d; pl[m] = pw; m++;
+    i = j;
+  }
+  int by[MAX_LINES];
+  for (int j = 0; j < m; j++) by[j] = j;
+  std::sort(by, by + m, [&](int x, int y) { return kl[x] < kl[y]; });
+  for (int j = 0; j < m; j++) {
+    const int i = by[j];
+    o.key[j] = kl[i]; o.freq[j] = f * dl[i] / gap; o.amp[j] = share * std::sqrt(pl[i]);
+    o.cpsi[j] = 1; o.spsi[j] = 0;
+  }
+  return m;
 }
 
 // ---- Probe rings ----
@@ -363,7 +431,8 @@ void CftEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key > 127 || !(velocity > 0)) return;
   presses.reset(key);
   const Theory theory = theoryOf(P[p::theory]);
-  const Probe probe = probeOf(P[p::probe]);
+  Probe probe = probeOf(P[p::probe]);
+  if (probe == QUENCH && !quenchable(theory)) probe = HEAT; // no boundary state built: struck with heat
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
@@ -385,11 +454,11 @@ void CftEngine::noteOn(int key, double velocity) {
     v->bend = w * expr.bendOf(key);
     v->lnR = fd::log(std::clamp(P[p::radius], R_MIN, R_MAX));
     v->omega = std::clamp(P[p::rotation] + expr.slideOr(key, 0), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation
-    v->ring.start(theory);
+    v->ring.start(theory, probe == QUENCH);
     v->probe = probe;
   }
   const double add = P[p::energy] * velocity * velocity;
-  if (v->probe != HEAT) { // a probe's strike: its lines start afresh, mixed with what still rings by energy
+  if (v->probe != HEAT && v->probe != QUENCH) { // an operator's strike: its lines start afresh, mixed with what still rings by energy
     v->cooled = v->eps + add > 0 ? v->cooled * v->eps / (v->eps + add) : 0;
     v->tau = P[p::pulse];
   }
@@ -428,7 +497,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 8 * v.probe), v.ring.omega};
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 8 * v.probe), v.ring.omega};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }
@@ -466,7 +535,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
     const double rate = 1 / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0);
     const double heat = P[p::press] * v.press.p * v.press.p;
     int k = 0;
-    if (v.probe == HEAT) {
+    if (v.probe == HEAT || v.probe == QUENCH) { // heated or quenched: its energy shared out, cooling
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }

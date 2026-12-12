@@ -1,4 +1,4 @@
-# c = 1 Keyboard: its engine and model in C++, its plugins and its WebAssembly.
+# 2d CFTs: its engine and model in C++, its plugins and its WebAssembly.
 include(cft-info.cmake) # generated: FORTE_NAME, FORTE_VERSION, FORTE_AU_SUBTYPE
 
 add_library(forte_cft STATIC cft-model.cpp cft-engine.cpp cft-instrument.cpp)

@@ -1098,7 +1098,7 @@ data):
   quantum ground state as sound with random phases ("Notes on Quantum
   Soundscapes and Music", 2025,
   [arXiv:2504.04624](https://arxiv.org/abs/2504.04624)). We found no
-  instrument made from a conformal field theory. The c = 1 Keyboard plays
+  instrument made from a conformal field theory. The 2d CFTs instrument plays
   the whole catalog of unitary c = 1 theories (P. Ginsparg, "Curiosities at
   c = 1", *Nucl. Phys. B* **295**, 153 (1988),
   [doi:10.1016/0550-3213(88)90249-0](https://doi.org/10.1016/0550-3213(88)90249-0);

@@ -1,4 +1,4 @@
-# c = 1 Keyboard
+# 2d CFTs
 
 Every key is a small ring made of a **two-dimensional conformal field theory**, and its sound is
 the ring's energy spectrum. A conformal field theory has no scale of its own: put on a ring, its
@@ -21,7 +21,8 @@ R², a bell elsewhere, and the same at R and 1/R (T-duality). Two pickups round 
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
 spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
-heard through the states it makes. Nothing is sampled: every line is a state of the theory, counted
+heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
+quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cft/>
@@ -217,8 +218,8 @@ So the four real directions of the torus's two complex numbers are all on the in
 
 ### 8. Probes: striking with an operator
 
-Heat is one way to strike the ring. **Probe** offers three more: a local operator O, struck into the
-ring at one point for a moment. What is heard is then the ring's spectral function for O, the
+Heat is one way to strike the ring. **Probe** offers four more: three local operators O, each struck
+into the ring at one point for a moment, and a quench (at the end of this section). What is heard is then the ring's spectral function for O, the
 Fourier transform of
 
   G(t, x) = Tr ρ O(t, x) O(0, 0) = Σ_m,n ρ_m |⟨n|O|m⟩|² e^(−i(E_n − E_m)t + i(s_n − s_m)x),
@@ -288,6 +289,35 @@ lines hold at the heater's energy, partly fresh. Probe, like Theory, applies to 
 the theory and the probe that struck it, and struck again after either has changed it lets that ring
 go as at key-up and starts a new one.
 
+**A quench** is the fifth Probe: the ring held in a conformal boundary state |B⟩, the same boundary
+condition at every point round it, and let go, Calabrese and Cardy's global quench. A real initial
+state has a finite energy, so it is the boundary state smoothed over an imaginary time τ₀,
+e^(−τ₀H)|B⟩, and what is heard is its return amplitude,
+
+  ⟨B|e^(−τ₀H) e^(−iHt) e^(−τ₀H)|B⟩ = Σ_n |⟨n|B⟩|² e^(−βΔ_n) e^(−iE_n t),   β = 2τ₀,
+
+a line at each state the boundary state holds. A boundary state is a sum of Ishibashi states, one for
+each spinless primary it holds, its descendants paired left with right, so every line has spin 0:
+the pickups hear a quench in the middle, and Rotation does nothing to it. Each line is weighed by the
+energy it holds, w Δ e^(−βΔ), as heat's are, and β is solved from the strike's energy as heat's
+temperature is (more energy: a less smoothed state, reaching higher); the ring cools, and a press
+holds it, the same way, staying the boundary state's at each energy.
+
+* **The circle:** the brane at a point (Dirichlet) at r = max(R, 1/R), which at R < 1 is the
+  Neumann brane: the one that holds the lightest state. Its amplitude is
+  (1/(√2 r)) Σ_m e^(−βm²/(2r²)) / Π_k (1 − e^(−2βk)): the momentum ladder, 1, 4, 9, 16 … × the
+  note, each with p(N) states of paired oscillations at 2N, 4r² × the note apart.
+* **The orbifold:** a fractional brane at one end of the segment (Oshikawa and Affleck): half the
+  circle's, and 1/√2 of the twisted sector's Ishibashi state, e^(−β/8) / Π_k (1 − e^(−β(2k − 1))),
+  the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts.
+
+Cardy's condition fixes the weights: the same amplitude, times the vacuum's e^(β/12), read in the
+other channel (q̃ = e^(−2π²/β)) must be the partition function of open strings on a strip, whole
+counts with one vacuum. The circle's is Σ_w q̃^(r²w²)/η(q̃), the orbifold's half that plus
+η(q̃)/η(q̃²), both checked by the tests to 1e-10. When hot, the ring's mean energy goes to
+π²/(12β²) + 1/12, the torus's at β_eff = 2β = 4τ₀: Calabrese and Cardy's effective temperature, also
+checked. T, O and I's boundary states are not built here: a Quench strikes them with heat.
+
 ### 9. Synthesis
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
@@ -330,6 +360,9 @@ The demos in `examples/cft/`:
 9. **Energy density in a warm ring.** T + T̄ on the icosahedral theory's ring as it warms: the note
    itself comes in (k = 1, heard only once the ring is warm), and every line gains what the ring
    gives back.
+10. **A quench.** A phrase on a heated circle at R = 2, then the same quenched from a brane on it
+    (the momentum ladder 1, 4, 9 … × the note, the oscillations 16 × apart), then quenched on the
+    orbifold at R = 3, where the twisted states join.
 
 ## Files
 
@@ -357,6 +390,12 @@ tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
 * **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64, at 96 levels in each oscillator
   sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest; in the
   FFT a weight under 10⁻¹³ of the strongest is taken for rounding and dropped. A line under 20 Hz is not heard.
+* **One boundary state on each line, none on T, O and I.** A quench is the Dirichlet brane on the
+  circle (at any point, which only changes the phases of its states) and a fractional brane at a
+  fixed point of the orbifold (either one). The orbifold's bulk branes, away from its ends, and
+  continuous families of other boundary conditions are not offered, and T, O and I's boundary states
+  (SU(2)₁'s, divided by the solid's group) are not built: there a Quench heats. A quenched ring
+  stays the smoothed boundary state as it cools; it never thermalises.
 * **A probe's cooling is a constant Q**, each line losing its power at a rate in proportion to its
   frequency, not the ring's equilibrium as it cools; a restrike or a press mixes the fresh lines
   with the old by their energies.
@@ -433,6 +472,21 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1103/PhysRev.115.1342](https://doi.org/10.1103/PhysRev.115.1342): the response of a
   thermal system to a probe as a correlation function, and the condition (KMS) that ties what it
   gives back to what it takes, e^(−βω).
+
+### Boundary states and quenches
+
+* J. L. Cardy, "Boundary conditions, fusion rules and the Verlinde formula", *Nucl. Phys. B* 324,
+  581–596 (1989), [doi:10.1016/0550-3213(89)90521-X](https://doi.org/10.1016/0550-3213(89)90521-X):
+  boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel.
+* M. Oshikawa and I. Affleck, "Boundary conformal field theory approach to the critical
+  two-dimensional Ising model with a defect line", *Nucl. Phys. B* 495 (1997),
+  [doi:10.1016/S0550-3213(97)00219-8](https://doi.org/10.1016/S0550-3213(97)00219-8),
+  [arXiv:cond-mat/9612187](https://arxiv.org/abs/cond-mat/9612187): the boundary states of the
+  orbifold of the free boson, among them the fractional branes at its fixed points.
+* P. Calabrese and J. Cardy, "Time dependence of correlation functions following a quantum quench",
+  *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
+  the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at
+  β = 4τ₀.
 
 ### Earlier models and syntheses
 

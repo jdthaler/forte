@@ -23,7 +23,10 @@ tagged; this changelog and the commit titles record them.
 - **Found by itself where SysEx is allowed:** where the browser already lets the page talk SysEx (after *Let Forte drive it*, or a Seaboard RISE's settings), the page asks every port for an FC-300 as MIDI starts and finds it without a pedal pressed, in whichever mode it was left.
 - New on the front page: c = 1 Keyboard.
 
-### c = 1 Keyboard 0.1.0
+### 2d CFTs 0.1.0
+
+Released as the c = 1 Keyboard; renamed 2d CFTs in 0.2.0.
+
 - **Every unitary c = 1 conformal field theory as a keyboard.** Every key is a small ring of one two-dimensional conformal field theory, sized so that its lightest state is the note, and every other state sounds at Δ/Δ_gap times it. The theories are the whole catalog with central charge 1 (Ginsparg's, proved complete by Eberhardt and Levine in 2026): the free boson on a circle of radius R, its orbifold, and SU(2)₁ divided by the tetrahedron's, the octahedron's and the icosahedron's rotations. Every state is counted exactly, from the lattice of momenta and windings and the partition numbers of their oscillations.
 - **A strike heats the ring.** It leaves energy (the hardest strike's times the velocity squared), the ring settles at the temperature whose mean energy that is, and every line is as loud as the energy its states hold, so the sound's power is the strike's energy. A soft strike is a plain note; a hard one brings in heavier states until the note melts into a crowd of lines. Held, the ring cools and the heavy states fade first (a line's power goes as the energy to the power Δ/Δ_gap), so the note ends on its lightest line. The damper, the pedal, a heater on Press and Lift work on the ring's energy.
 - **The radius** (a knob, the mod wheel and an MPE note's own slide) moves the lines against each other: a harmonic series at the self-dual point, a chord at every rational R², a bell elsewhere (the golden radius is the default), and the same at R and 1/R. Presets are the catalog's special points: SU(2) × SU(2), the N = 2 point, a Dirac fermion, Kosterlitz–Thouless, a quantum rotor, two Ising models, the ℤ₄ parafermions, the four-state Potts model and the three solids.
