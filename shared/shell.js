@@ -14,7 +14,7 @@
 // range, space, modWheel, wasm, noteData, chain), spread in, plus the page's own:
 //   id            instrument slug (its settings are kept in localStorage as forte/<id>/params/v1)
 //   groups        parameter groups: [{ title, open?, empty?, params: [{ id, label, min, max, def, step?, log?,
-//                 fmt?, hint?, type?: 'select' | 'checkbox', options?: [[value, name]…], showIf?(P),
+//                 fmt?(v, P?), hint?, type?: 'select' | 'checkbox', options?: [[value, name]…], showIf?(P),
 //                 perform?, strip? }] }]   perform: true marks a control you'd play with (the plugins'
 //                 window shows those first); strip: true puts it in the page's strip right above the
 //                 keys, which keeps to the few that matter mid-phrase (volume, the computer keys'
@@ -462,10 +462,14 @@ export function createShell(cfg) {
     else {
       if (!dragging) c.input.value = toSlider(c.p, v);
       c.face?.show();
-      readout(c, c.p.fmt ? c.p.fmt(v) : String(v));
+      readout(c, c.p.fmt ? c.p.fmt(v, shell.P) : String(v)); // a format may read the other settings (fmt(v, P))
       c.input.setAttribute('aria-valuetext', c.val.textContent);
     }
   }
+  // a readout whose format reads the other settings (fmt(v, P), two arguments) is written again when they change
+  const readOthers = (ids) => {
+    for (const [id, c] of controls) if (!ids.includes(id) && c.p.fmt?.length > 1 && c.p.type !== 'select' && c.p.type !== 'checkbox') refresh(id);
+  };
   // the compass opened or closed: the keyboard follows, and keys now outside it let go
   const rebound = () => {
     [LO, HI] = bounds();
@@ -497,7 +501,7 @@ export function createShell(cfg) {
     if (shell.P[id] === v) return;
     shell.P[id] = v;
     if (id === cfg.compass?.param) rebound();
-    refresh(id, dragging); refreshVisibility(); save(); updateHelp();
+    refresh(id, dragging); readOthers([id]); refreshVisibility(); save(); updateHelp();
     unchoose([id]);
     shell.applyMix(); sendParams();
     cfg.onParam?.(id, v, shell.P, ALL.find((q) => q.id === id), dragging);
@@ -507,7 +511,7 @@ export function createShell(cfg) {
     const ids = Object.keys(changes).filter((k) => JSON.stringify(shell.P[k]) !== JSON.stringify(changes[k]));
     if (!ids.length) return;
     for (const k of ids) { shell.P[k] = structuredClone(changes[k]); if (k === cfg.compass?.param) rebound(); refresh(k, dragging); }
-    refreshVisibility(); save(); updateHelp();
+    readOthers(ids); refreshVisibility(); save(); updateHelp();
     unchoose(ids);
     shell.applyMix(); sendParams();
     if (ids.length === 1) cfg.onParam?.(ids[0], shell.P[ids[0]], shell.P, ALL.find((q) => q.id === ids[0]) ?? null, dragging);

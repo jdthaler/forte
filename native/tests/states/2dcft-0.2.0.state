@@ -1,6 +1,10 @@
-forte cft 0.2.0
-theory 5
-minimal 1
+forte 2dcft 0.2.0
+theory 4
+isolated 0
+series 0
+m 3
+k 5
+other 0
 radius 1.618034
 lock 0
 probe 4
@@ -34,4 +38,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 27
+preset 32

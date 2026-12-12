@@ -1,5 +1,5 @@
-// cft-engine.h — the real-time part, on the engine contract (forte/engine.h). Each key is a ring of
-// one c = 1 theory (cft-model.h), sized so that its lightest state is the key's note. A strike leaves
+// 2dcft-engine.h — the real-time part, on the engine contract (forte/engine.h). Each key is a ring of
+// one c = 1 theory (2dcft-model.h), sized so that its lightest state is the key's note. A strike leaves
 // energy in it, which it shares out as heat; what is heard is its thermal spectrum, every line at a
 // state's energy, as loud as the energy that state holds, with random phases: the strongest lines
 // as oscillators, turned exactly once a sample, their amplitudes and frequencies moved once a chunk.
@@ -12,8 +12,8 @@
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/press.h"
-#include "cft-model.h"
-#include "cft-params.h"
+#include "2dcft-model.h"
+#include "2dcft-params.h"
 
 namespace forte::cft {
 
@@ -46,7 +46,7 @@ struct Scratch {
 };
 
 // One key's ring: its theory, radius and lines, and its temperature; or, quenched, released from a
-// boundary state (cft-model.h, Quench), with β = 2τ₀ in place of the temperature's, found from its
+// boundary state (2dcft-model.h, Quench), with β = 2τ₀ in place of the temperature's, found from its
 // energy the same way.
 class Ring {
  public:
@@ -82,7 +82,7 @@ class Ring {
 
 // ---- Probe rings ----
 //
-// A ring struck by an operator (cft-model.h, Probe): its lines are the operator's spectral function
+// A ring struck by an operator (2dcft-model.h, Probe): its lines are the operator's spectral function
 // at the ring's temperature, as many as PROBE_LINES of the strongest, shared by every key on one
 // theory, radius, temperature, rotation and pickups (PROBE_CACHE of them kept, the oldest replaced).
 constexpr int PROBE_LINES = 512;
@@ -118,7 +118,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
 // Messages to the page: every ring that rings, about thirty times a second (FRAME_T), seven numbers
 // each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
-// probe, theory + 128 × probe, and its rim speed), FRAME_RINGS to a message; a message's key is how many more rings the
+// probe, theory + 256 × probe, and its rim speed), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 4;
@@ -154,7 +154,7 @@ class CftEngine : public Engine {
     double eps = 0;      // its energy, in quanta of its lightest state
     double lift = 1;     // its damper's time over the control's (Lift)
     Probe probe = HEAT;  // what struck it
-    double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (cft-model.h)
+    double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note
     double specR = -1;   // the radius its spectrum's weights were computed at
     double omega = 0;    // its rim speed now (in v): Rotation, or its note's own slide
