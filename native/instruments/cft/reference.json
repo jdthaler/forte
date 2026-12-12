@@ -1051,8 +1051,51 @@
    }
   },
   {
-   "name": "preset: Energy density on the vacuum: a missing fundamental",
+   "name": "preset: Rational radii: the wheel walks the rational theories",
    "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.63,
+    "rms": -25.14,
+    "env": [
+     -23.42,
+     -23.39,
+     -23.43,
+     -23.55,
+     -23.62,
+     -23.67,
+     -23.75,
+     -23.81,
+     -23.87,
+     -23.96,
+     -25.41,
+     -28.35,
+     -31.33,
+     -34.32,
+     -37.26,
+     -40.22
+    ],
+    "partial": 1046.544,
+    "centroid": 2925,
+    "decay": -0.7
+   }
+  },
+  {
+   "name": "preset: Energy density on the vacuum: a missing fundamental",
+   "preset": 14,
    "seconds": 1.6,
    "events": [
     [
@@ -1095,7 +1138,7 @@
   },
   {
    "name": "preset: Energy density on a warm ring",
-   "preset": 14,
+   "preset": 15,
    "seconds": 1.6,
    "events": [
     [
@@ -1138,7 +1181,7 @@
   },
   {
    "name": "preset: The modulus on a warm circle: spins apart",
-   "preset": 15,
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -1181,7 +1224,7 @@
   },
   {
    "name": "preset: Lightest operator at R = 1: odd harmonics",
-   "preset": 16,
+   "preset": 17,
    "seconds": 1.6,
    "events": [
     [
@@ -1224,7 +1267,7 @@
   },
   {
    "name": "preset: Twist field of Ising²",
-   "preset": 17,
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -1267,7 +1310,7 @@
   },
   {
    "name": "preset: A hot rotor, probed by its lightest operator",
-   "preset": 18,
+   "preset": 19,
    "seconds": 1.6,
    "events": [
     [
@@ -1310,7 +1353,7 @@
   },
   {
    "name": "preset: Quench: a brane on the circle",
-   "preset": 19,
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -1353,7 +1396,7 @@
   },
   {
    "name": "preset: Quench of the orbifold: twisted states join",
-   "preset": 20,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [

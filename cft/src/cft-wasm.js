@@ -58,6 +58,10 @@ export async function wasmModel() {
     // its states with h and h̄ apart: [{ h, hb, count }]
     states: (t, R, D, max = 20000) => call(3, max, (at) => x.cft_states(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
     gap: (t, R) => x.cft_gap(T(t), R),       // from the spectrum
+    // the Rational lock: the radius the Radius control K gives with the lock at N (0: K itself), and the
+    // rationals it holds, R² = p/q: [{ p, q }]
+    lockedRadius: (K, N) => x.cft_locked_radius(K, Math.round(N) || 0),
+    rationals: (N, max = 512) => call(2, max, (at) => x.cft_rationals(Math.round(N) || 0, at, max)).map(([p, q]) => ({ p, q })),
     gapOf: (t, R) => x.cft_gap_of(T(t), R),  // in closed form, as the engine has it
     // the torus partition function at τ = τ1 + iτ2
     partition: (t, R, tau1, tau2) => x.cft_partition(T(t), R, tau1, tau2),

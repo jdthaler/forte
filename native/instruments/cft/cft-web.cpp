@@ -1,12 +1,15 @@
 // cft-web.cpp — the model's functions the page's views and the tests call (cft/src/cft-wasm.js).
 
+#include <algorithm>
 #include <vector>
 
 #include "forte/web.h"
 #include "cft-engine.h"
 #include "cft-model.h"
+#include "forte/fdlibm.h"
 
 using namespace forte::cft;
+namespace fd = forte::fdlibm;
 
 namespace {
 Theory theoryOf(int t) { return static_cast<Theory>(t < 0 ? 0 : t >= THEORIES ? THEORIES - 1 : t); }
@@ -30,6 +33,16 @@ FORTE_EXPORT int cft_states(int t, double R, double D, double *out, int max) {
   return n;
 }
 FORTE_EXPORT double cft_gap(int t, double R) { return gap(theoryOf(t), R); }
+// The Rational lock (cft-model.h): the radius the Radius control K gives with the lock at N; and the
+// rationals it holds, R² = p/q, written to out as p, q pairs (returns how many).
+static RationalLock webLock;
+FORTE_EXPORT double cft_locked_radius(double K, int N) { webLock.set(N); return fd::exp(webLock.lnR(fd::log(K))); }
+FORTE_EXPORT int cft_rationals(int N, double *out, int max) {
+  webLock.set(N);
+  const int n = std::min(webLock.count(), max);
+  for (int i = 0; i < n; i++) { out[2 * i] = webLock.p(i); out[2 * i + 1] = webLock.q(i); }
+  return n;
+}
 FORTE_EXPORT double cft_gap_of(int t, double R) { return gapOf(theoryOf(t), R); }
 FORTE_EXPORT double cft_partition(int t, double R, double tau1, double tau2) { return partition(theoryOf(t), R, tau1, tau2); }
 FORTE_EXPORT double cft_partitions(int k) { return partitions(k); }

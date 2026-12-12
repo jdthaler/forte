@@ -452,7 +452,8 @@ void CftEngine::noteOn(int key, double velocity) {
     v->fKey = keyFreq(key) * tuningOf(P.data()).ratio(key);
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * expr.bendOf(key);
-    v->lnR = fd::log(std::clamp(P[p::radius], R_MIN, R_MAX));
+    lock.set((int)P[p::lock]);
+    v->lnR = lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v->omega = std::clamp(P[p::rotation] + expr.slideOr(key, 0), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation
     v->ring.start(theory, probe == QUENCH);
     v->probe = probe;
@@ -522,11 +523,12 @@ void CftEngine::chunk(float *L, float *R, int n) {
   const bool stereo = theta != 0;
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
+  lock.set((int)P[p::lock]); // the Radius's rational lock (its table built again only when it changes)
   for (Voice &v : voices) {
     if (!v.on) continue;
     // the radius, the rim speed (Rotation, or the note's own slide) and the size, gliding; the
     // energy: cooling, the damper, the heater
-    const double lnTarget = fd::log(std::clamp(P[p::radius], R_MIN, R_MAX));
+    const double lnTarget = lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
     v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + expr.slideOr(v.key, 0), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
     const double omega = v.omega;
