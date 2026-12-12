@@ -1,7 +1,8 @@
 {
   "slug": "cft",
   "params": [
-    {"id":"theory","kind":"choice","def":"circle","options":["circle","orbifold","tetrahedral","octahedral","icosahedral"]},
+    {"id":"theory","kind":"choice","def":"circle","options":["circle","orbifold","tetrahedral","octahedral","icosahedral","minimal"]},
+    {"id":"minimal","kind":"choice","def":"A3","options":["A3","A4","A5","D5","A6","D6","A7","D7","A8","D8","A9","D9","A10","D10","A11","D11","E11","A12","D12","E12","A13","D13","A14","D14","A15","D15","A16","D16","A17","D17","E17","A18","D18","E18","A19","D19","A20","D20","A21","D21","A22","D22","A23","D23","A24","D24","A25","D25","A26","D26","A27","D27","A28","D28","A29","D29","E29","A30","D30","E30"]},
     {"id":"radius","kind":"continuous","min":0.125,"max":8,"def":1.618034,"step":0,"log":true},
     {"id":"lock","kind":"continuous","min":0,"max":128,"def":0,"step":2,"log":false},
     {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench"]},
@@ -49,6 +50,10 @@
     {"name":"Tetrahedral: SU(2)₁ / T","values":{"theory":"tetrahedral"}},
     {"name":"Octahedral: SU(2)₁ / O","values":{"theory":"octahedral"}},
     {"name":"Icosahedral: SU(2)₁ / I","values":{"theory":"icosahedral"}},
+    {"name":"Ising model: c = ½","values":{"theory":"minimal","minimal":"A3"}},
+    {"name":"Tricritical Ising model: c = 7/10","values":{"theory":"minimal","minimal":"A4"}},
+    {"name":"Three-state Potts model: c = 4/5","values":{"theory":"minimal","minimal":"D5"}},
+    {"name":"E₈ minimal model, m = 29: c = 144/145","values":{"theory":"minimal","minimal":"E29"}},
     {"name":"White hot: the note melts","values":{"radius":1,"energy":16,"cooling":3}},
     {"name":"Rational radii: the wheel walks the rational theories","values":{"lock":24,"cooling":6}},
     {"name":"Energy density on the vacuum: a missing fundamental","values":{"probe":"energy","cooling":2.5}},
@@ -58,6 +63,7 @@
     {"name":"Twist field of Ising²","values":{"probe":"lightest","theory":"orbifold","radius":1.414214,"pulse":0.015,"cooling":2.5}},
     {"name":"A hot rotor, probed by its lightest operator","values":{"probe":"lightest","radius":3,"ringTemp":2,"cooling":2.5}},
     {"name":"Quench: a brane on the circle","values":{"probe":"quench","radius":2,"energy":4}},
-    {"name":"Quench of the orbifold: twisted states join","values":{"probe":"quench","theory":"orbifold","radius":3,"energy":4}}
+    {"name":"Quench of the orbifold: twisted states join","values":{"probe":"quench","theory":"orbifold","radius":3,"energy":4}},
+    {"name":"Quench of the tricritical Ising model","values":{"probe":"quench","theory":"minimal","minimal":"A4","energy":4}}
   ]
 }

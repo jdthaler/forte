@@ -11,18 +11,42 @@ const seconds = (v) => `${v < 0.995 ? v.toFixed(2) : v.toFixed(1)} s`;
 const quanta = (v) => `${v < 9.95 ? v.toFixed(1) : v.toFixed(0)} quanta`;
 const periods = (v) => `${v.toFixed(3)} periods`;
 const onLine = (P) => P.theory === 'circle' || P.theory === 'orbifold';
-const probing = (P) => P.probe !== 'heat' && P.probe !== 'quench'; // a local operator
+// The unitary minimal models, the c < 1 theories, in the engine's order (cft-model.h): m = 3 … 30, at each
+// its A series, then D (m ≥ 5), then E (E₆ at m = 11, 12; E₇ at 17, 18; E₈ at 29, 30). c = 1 − 6/m(m + 1).
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const cOf = (m) => { const n = m * (m + 1) - 6, d = m * (m + 1), g = gcd(n, d); return `${n / g}/${d / g}`; };
+const E = { 11: 'E₆', 12: 'E₆', 17: 'E₇', 18: 'E₇', 29: 'E₈', 30: 'E₈' };
+const NAMED = { A3: 'Ising', A4: 'Tricritical Ising', A5: 'Tetracritical Ising', D5: 'Three-state Potts', A6: 'Pentacritical Ising', D6: 'Tricritical three-state Potts' };
+export const MINIMALS = [];
+for (let m = 3; m <= 30; m++) {
+  for (const series of ['A', 'D', 'E']) {
+    if ((series === 'D' && m < 5) || (series === 'E' && !E[m])) continue;
+    const id = `${series}${m}`, kind = series === 'E' ? E[m] : series;
+    MINIMALS.push([id, NAMED[id] ? `${NAMED[id]} (m = ${m}, ${kind}): c = ${cOf(m)}` : `m = ${m}, ${kind}: c = ${cOf(m)}`]);
+  }
+}
+const isMinimal = (P) => P.theory === 'minimal';
+// what a strike does: the probe, or heat where the theory lacks it (no modulus on the minimal models; a quench
+// only where a boundary state is built: the two lines and the minimal models' A series)
+const struck = (P) => {
+  if (P.probe === 'modulus' && isMinimal(P)) return 'heat';
+  if (P.probe === 'quench' && !(onLine(P) || (isMinimal(P) && String(P.minimal).startsWith('A')))) return 'heat';
+  return P.probe;
+};
+const probing = (P) => struck(P) !== 'heat' && struck(P) !== 'quench'; // a local operator
 // a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
-const heatable = (P) => P.probe === 'energy' || (probing(P) && P.theory === 'circle');
+const heatable = (P) => struck(P) === 'energy' || (probing(P) && P.theory === 'circle');
 
 export const GROUPS = [
   {
     title: 'The theory',
     params: [
       { id: 'theory', label: 'Theory', type: 'select', face: 'selector', perform: true, def: 'circle',
-        options: [['circle', 'Circle (a compact boson)'], ['orbifold', 'Orbifold (the boson on a line segment)'], ['tetrahedral', 'Tetrahedral (SU(2)₁ / T)'], ['octahedral', 'Octahedral (SU(2)₁ / O)'], ['icosahedral', 'Icosahedral (SU(2)₁ / I)']],
-        shortLabels: ['Circle', 'Orbifold', 'T', 'O', 'I'],
-        hint: 'Which of the c = 1 theories the ring is made of: every unitary one there is. Circle: a free boson living on a circle of radius R, its states a lattice of momenta and windings, every one with its tower of oscillations. Orbifold: the same boson with X and −X made one point, so the circle folds into a segment: half its states stay, and new twisted states, pinned at the segment\'s two ends, join them. Tetrahedral, octahedral and icosahedral: the self-dual circle\'s SU(2) symmetry divided by the rotations of a regular solid, three theories with no radius to move, whose lightest states are rotor ladders of that solid\'s rotation axes. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
+        options: [['circle', 'Circle (a compact boson)'], ['orbifold', 'Orbifold (the boson on a line segment)'], ['tetrahedral', 'Tetrahedral (SU(2)₁ / T)'], ['octahedral', 'Octahedral (SU(2)₁ / O)'], ['icosahedral', 'Icosahedral (SU(2)₁ / I)'], ['minimal', 'A minimal model (c < 1)']],
+        shortLabels: ['Circle', 'Orbifold', 'T', 'O', 'I', 'c < 1'],
+        hint: 'Which of the c = 1 theories the ring is made of: every unitary one there is. Circle: a free boson living on a circle of radius R, its states a lattice of momenta and windings, every one with its tower of oscillations. Orbifold: the same boson with X and −X made one point, so the circle folds into a segment: half its states stay, and new twisted states, pinned at the segment\'s two ends, join them. Tetrahedral, octahedral and icosahedral: the self-dual circle\'s SU(2) symmetry divided by the rotations of a regular solid, three theories with no radius to move, whose lightest states are rotor ladders of that solid\'s rotation axes. A minimal model: one of the theories with c < 1, chosen below. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
+      { id: 'minimal', label: 'Minimal model', type: 'select', def: 'A3', options: MINIMALS, showIf: isMinimal,
+        hint: 'Which minimal model: every unitary theory with c < 1 is one (Friedan, Qiu and Shenker), M(m + 1, m) with c = 1 − 6/m(m + 1), from the Ising model (m = 3, c = ½) up towards c = 1. Each is made of finitely many Virasoro representations, the Kac table\'s, h = ((m + 1)r − ms)² − 1 over 4m(m + 1), and comes in one of the ways Cappelli, Itzykson and Zuber found to pair them into a theory: A, every one paired with itself, at every m; D at every m ≥ 5 (at m = 5 the three-state Potts model); E₆, E₇ and E₈ at m = 11 and 12, 17 and 18, 29 and 30. Every Δ is a whole number over 4m(m + 1), so every line is a whole multiple of one pitch: a chord. In every A model the states (r, r) stand at (r² − 1)/3 × the note, 1, 8/3, 5, 8, 35/3 … (as far as r ≤ m − 1 goes), the lightest, (2, 2), with Δ = 3/2m(m + 1) on the note; the rest stand far above them, the further the larger m. No radius: the Radius and the mod wheel do nothing here.' },
       { id: 'radius', label: 'Radius', face: 'dial', perform: true, min: 0.125, max: 8, def: 1.618034, log: true, fmt: (v) => `${v.toFixed(3)} √α′`, showIf: onLine,
         hint: 'The circle\'s radius, in units of the self-dual radius √α′ (R = 1, where the boson has an SU(2) × SU(2) symmetry). The ring is sized so that its lightest state stays on the key\'s note. On the circle above R = 1 that state is a unit of momentum: the momentum states stay put at 1, 4, 9, 16 … × the note (a quantum rotor\'s ladder), the oscillations rise as 2R² × the note and the windings as R⁴ ×. Below 1 momentum and winding change places: R and 1/R are one theory (T-duality) and sound the same. A rational R² puts every line on a whole multiple of one pitch, a chord; an irrational one makes a bell. On the orbifold the twisted states (Δ = ⅛) are the lightest up to R = 2, and everything else moves against them; R = 1 there is the circle at R = 2 (where the two lines meet), √2 two Ising models, √3 the ℤ₄ parafermions, 2 the four-state Potts model. The mod wheel moves it too, every ring together, and a Seaboard RISE\'s XY pad. With Rational lock on, the ring\'s radius is the knob\'s drawn onto the rational theories near it (see there); this readout stays the knob\'s own.' },
       { id: 'lock', label: 'Rational lock', face: 'dial', min: 0, max: 128, def: 0, step: 2, fmt: (v) => (v ? `≤ ${v.toFixed(0)} primaries` : 'off'), showIf: onLine,
@@ -35,9 +59,9 @@ export const GROUPS = [
       { id: 'probe', label: 'Probe', type: 'select', face: 'selector', perform: true, def: 'heat',
         options: [['heat', 'Heat: the strike warms the ring'], ['energy', 'Energy density T + T̄'], ['modulus', 'The modulus (the marginal operator)'], ['lightest', 'The lightest operator'], ['quench', 'Quench: let go from a boundary state']],
         shortLabels: ['Heat', 'T + T̄', 'Modulus', 'Lightest', 'Quench'],
-        hint: 'What a strike does to the ring. Heat: it leaves energy, which the ring shares out in equilibrium, and you hear every state as loud as the heat it holds. The others are a local operator, struck into the ring at one point: you hear the states it makes, each line at an energy the ring takes from it (or, hot, gives to it), as loud as the energy that carries. Every theory has these three. T + T̄, the energy density: from a cold ring the Virasoro modes, lines at 2, 3, 4 … × the note (the note itself a missing fundamental), the same in every theory. The modulus, the operator that moves the radius (∂X∂̄X on the lines, Σ JᵃJ̄ᵃ on T, O, I): cold, the same lines with their spins spread. The lightest operator: its own family over the vacuum, its dimension Δ on the note and lines 1/Δ notes apart: odd harmonics at R = 1; on T, O and I, whose lightest operators are very light (Δ = 1/18, 1/32, 1/50), the next line is 19, 33 or 51 × the note, out of reach of all but the shortest probe, and the note is a plain sine. Quench: the ring is held in a boundary state, the same boundary condition all round it, and let go (Calabrese and Cardy\'s global quench): you hear the states that boundary state holds, only spinless ones (so the pickups hear it in the middle), each as loud as the energy it holds, the strike\'s energy setting how smoothed the state is as it sets heat\'s temperature. On the circle it is a brane at a point, which holds the momentum ladder, 1, 4, 9, 16 … × the note, each with paired oscillations 4R² × the note apart (above R = 1); on the orbifold a brane at one of its ends, which adds the twisted states at Δ = ⅛, ⅛ + 1, ⅛ + 2 …. T, O and I have no boundary state here: a Quench strikes them with heat. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
+        hint: 'What a strike does to the ring. Heat: it leaves energy, which the ring shares out in equilibrium, and you hear every state as loud as the heat it holds. The others are a local operator, struck into the ring at one point: you hear the states it makes, each line at an energy the ring takes from it (or, hot, gives to it), as loud as the energy that carries. Every c = 1 theory has these three; a minimal model has no modulus (nothing moves it), so there a Modulus strike heats the ring. T + T̄, the energy density: from a cold ring the Virasoro modes, lines at 2, 3, 4 … × the note (the note itself a missing fundamental), the same in every theory. The modulus, the operator that moves the radius (∂X∂̄X on the lines, Σ JᵃJ̄ᵃ on T, O, I): cold, the same lines with their spins spread. The lightest operator: its own family over the vacuum, its dimension Δ on the note and lines 1/Δ notes apart: odd harmonics at R = 1; on T, O and I, whose lightest operators are very light (Δ = 1/18, 1/32, 1/50), the next line is 19, 33 or 51 × the note, out of reach of all but the shortest probe, and the note is a plain sine. Quench: the ring is held in a boundary state, the same boundary condition all round it, and let go (Calabrese and Cardy\'s global quench): you hear the states that boundary state holds, only spinless ones (so the pickups hear it in the middle), each as loud as the energy it holds, the strike\'s energy setting how smoothed the state is as it sets heat\'s temperature. On the circle it is a brane at a point, which holds the momentum ladder, 1, 4, 9, 16 … × the note, each with paired oscillations 4R² × the note apart (above R = 1); on the orbifold a brane at one of its ends, which adds the twisted states at Δ = ⅛, ⅛ + 1, ⅛ + 2 …. On a minimal model of the A series it is Cardy\'s boundary state of the identity, which holds every one of its Virasoro representations j, at Δ = 2(h_j + N), weighed by S₀ⱼ. T, O, I and the D and E series have no boundary state here: a Quench strikes them with heat. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
       { id: 'ringTemp', label: 'Ring temperature', min: 0, max: 4, def: 0, step: 0.01, fmt: quanta, showIf: heatable,
-        hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins (k³ − k)/12, the theory\'s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the lightest operator hear the lattice of momenta in their lines, the lightest operator\'s at odd multiples of its own dimension. The orbifold\'s and T, O and I\'s modulus and lightest operator are computed on a cold ring.' },
+        hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins c(k³ − k)/12, the theory\'s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the lightest operator hear the lattice of momenta in their lines, the lightest operator\'s at odd multiples of its own dimension. The orbifold\'s and T, O and I\'s modulus and lightest operator are computed on a cold ring.' },
       { id: 'pulse', label: 'Probe time', min: 0.01, max: 0.2, def: 0.06, log: true, fmt: periods, showIf: probing,
         hint: 'How long the operator acts at a strike, a Gaussian pulse this wide, in periods of the key\'s note (each key\'s ring is sized to its note, so every key hears the same pulse): it reaches lines up to about 1/(2πτ) × the note, each weighed by e^(−(2πfτ)²) in power. Short: bright, many lines. Long: only the lowest.' },
     ],
@@ -95,6 +119,11 @@ export const PRESETS = [
   { name: 'Tetrahedral: SU(2)₁ / T', p: { theory: 'tetrahedral' } },
   { name: 'Octahedral: SU(2)₁ / O', p: { theory: 'octahedral' } },
   { name: 'Icosahedral: SU(2)₁ / I', p: { theory: 'icosahedral' } },
+  // c < 1: the minimal models
+  { name: 'Ising model: c = ½', p: { theory: 'minimal', minimal: 'A3' } },
+  { name: 'Tricritical Ising model: c = 7/10', p: { theory: 'minimal', minimal: 'A4' } },
+  { name: 'Three-state Potts model: c = 4/5', p: { theory: 'minimal', minimal: 'D5' } },
+  { name: 'E₈ minimal model, m = 29: c = 144/145', p: { theory: 'minimal', minimal: 'E29' } },
   { name: 'White hot: the note melts', p: { radius: 1, energy: 16, cooling: 3 } },
   { name: 'Rational radii: the wheel walks the rational theories', p: { lock: 24, cooling: 6 } },
   // a local operator struck into the ring (the Probe group)
@@ -107,4 +136,5 @@ export const PRESETS = [
   // let go from a boundary state
   { name: 'Quench: a brane on the circle', p: { probe: 'quench', radius: 2, energy: 4 } },
   { name: 'Quench of the orbifold: twisted states join', p: { probe: 'quench', theory: 'orbifold', radius: 3, energy: 4 } },
+  { name: 'Quench of the tricritical Ising model', p: { probe: 'quench', theory: 'minimal', minimal: 'A4', energy: 4 } },
 ];

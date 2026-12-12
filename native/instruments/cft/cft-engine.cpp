@@ -240,6 +240,7 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
     for (int i = 0; i <= 64; i++) { Q2[i] = tq; QK[i] = tk; tq *= q * q; tk *= q; }
   }
   const double e8 = fd::exp(-beta / 8);
+  const bool minimalRing = isMinimal(theory); // (its Δ = 2(h_j + N) have no tables)
   const double floor = LINE_FLOOR * 2 * eps;
   int n = 0;
   double heard = 0;
@@ -247,7 +248,7 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
     const QuenchLine &l = s.q[i];
     s.power[i] = 0;
     if (l.d > cut || f * l.d / gap >= fmax) continue;
-    const double e = l.twisted ? e8 * QK[std::min(l.N, 64)] : Em[std::min(l.m, 255)] * Q2[std::min(l.N, 64)];
+    const double e = minimalRing ? fd::exp(-beta * l.d) : l.twisted ? e8 * QK[std::min(l.N, 64)] : Em[std::min(l.m, 255)] * Q2[std::min(l.N, 64)];
     const double pw = toPower * l.w * e * l.d;
     s.power[i] = pw; heard += pw;
     if (pw > floor) s.index[n++] = i;
@@ -367,7 +368,12 @@ uint64_t mix(uint64_t x) {
   x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
   return x ^ (x >> 31);
 }
-Theory theoryOf(double v) { return static_cast<Theory>(std::clamp((int)std::lround(v), 0, THEORIES - 1)); }
+// the Theory control's choice, the minimal models' through their own control
+Theory theoryOf(const double *P) {
+  const int t = std::clamp((int)std::lround(P[p::theory]), 0, (int)theory_::minimal);
+  if (t == theory_::minimal) return static_cast<Theory>(MINIMAL0 + std::clamp((int)std::lround(P[p::minimal]), 0, MINIMALS - 1));
+  return static_cast<Theory>(t);
+}
 Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, PROBES - 1)); }
 bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
 } // namespace
@@ -430,9 +436,9 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
 void CftEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key > 127 || !(velocity > 0)) return;
   presses.reset(key);
-  const Theory theory = theoryOf(P[p::theory]);
+  const Theory theory = theoryOf(P.data());
   Probe probe = probeOf(P[p::probe]);
-  if (probe == QUENCH && !quenchable(theory)) probe = HEAT; // no boundary state built: struck with heat
+  if (!probeExists(probe, theory)) probe = HEAT; // no boundary state built, or no modulus: struck with heat
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
@@ -498,7 +504,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 8 * v.probe), v.ring.omega};
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 128 * v.probe), v.ring.omega};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }

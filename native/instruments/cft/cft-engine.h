@@ -116,7 +116,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
 // Messages to the page: every ring that rings, about thirty times a second (FRAME_T), seven numbers
 // each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
-// probe, theory + 8 × probe, and its rim speed), FRAME_RINGS to a message; a message's key is how many more rings the
+// probe, theory + 128 × probe, and its rim speed), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 4;
