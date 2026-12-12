@@ -15,7 +15,8 @@ The theories are every unitary one with central charge **c = 1**, the catalog th
 in 1988 and Eberhardt and Levine proved complete in 2026: the free boson on a circle of radius R, a
 whole line of theories; the same boson on the circle folded in half (the orbifold), another line;
 and three isolated theories, SU(2) at level 1 divided by the rotations of the tetrahedron, the
-octahedron and the icosahedron. The radius is a knob and the mod wheel: the
+octahedron and the icosahedron. Below c = 1 come the **minimal models**, every unitary theory
+there is, from the Ising model (c = ½) up: sixty of them, each a chord. The radius is a knob and the mod wheel: the
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere, and the same at R and 1/R (T-duality). Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
@@ -85,6 +86,39 @@ Every count in these sums comes out a whole, non-negative number, the vacuum is 
 partition function is the same at τ, τ + 1 and −1/τ (modular invariance); the tests check all
 three, and the Ising, Dirac and SU(2)₁ points against their partition functions in Jacobi theta
 functions.
+
+**Below c = 1: the minimal models.** Every unitary theory with c < 1 is a minimal model
+M(m + 1, m), c = 1 − 6/m(m + 1), m = 3, 4, 5 … (Friedan, Qiu and Shenker): ½ (the Ising model),
+7/10 (tricritical Ising), 4/5, 6/7 … crowding in under 1. Each is built from finitely many
+representations of the Virasoro algebra, the Kac table's, labelled (r, s) with 1 ≤ r ≤ m − 1 and
+1 ≤ s ≤ m, (r, s) and (m − r, m + 1 − s) the same one:
+
+  h_{r,s} = (((m + 1)r − ms)² − 1) / 4m(m + 1).
+
+Each representation's states N levels above its primary are Rocha-Caridi's,
+
+  d_{r,s}(N) = Σ_n [p(N − m(m + 1)n² − n((m + 1)r − ms)) − p(N − m(m + 1)n² − n((m + 1)r + ms) − rs)],
+
+the null states taken out. A theory pairs left and right representations into a modular-invariant
+partition function, Z = ½ Σ N_{rr′} N′_{ss′} χ_{r,s} χ̄_{r′,s′}, with N and N′ two of SU(2)'s
+modular invariants, whose list Cappelli, Itzykson and Zuber found complete: the diagonal A series at
+every m, the D series at every m ≥ 5, and the exceptional E₆, E₇ and E₈ at m = 11 and 12, 17 and 18,
+29 and 30. The instrument has all sixty up to m = 30 (past that they crowd ever closer under c = 1).
+Their h are whole numbers over 4m(m + 1), so every line is a whole multiple of one pitch: they are
+chords. In the A series the lightest state is (2, 2), Δ = 3/2m(m + 1), and the states (r, r) stand
+at (r² − 1)/3 times it whatever m is: 1, 8/3, 5, 8, 35/3 …; the other representations stand far
+above, the further the larger m. The three-state Potts model is the D series at m = 5, and the
+tests check its states against Cardy's list of its operators.
+
+A heated minimal ring's Z(β) = Σ N N′ χ χ̄ is summed from the characters, level by level when the
+ring is cool (β ≥ 2, in units of the energy per unit Δ) and through the modular S-matrix,
+χ_a(β) = Σ_b S_ab χ_b(4π²/β), when it is hot, where the direct sum would need thousands of levels;
+a heavy representation whose S-transformed terms cancel to rounding is summed directly instead. The
+tests check both against Z(τ) summed level by level, modular invariance of all sixty to 1e-12, whole
+degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising model against the free
+Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature Cardy's ⟨Δ⟩ = c(π²/6β²)(…) +
+c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. The
+Moduli space view draws the sixty up its left edge by c, from Ising at the top down to c = 1.
 
 ### 2. A ring of it
 
@@ -264,6 +298,9 @@ operators exist in every c = 1 theory:
   twist field (Δ = ⅛) on the orbifold below R = 2, and on T, O and I a field of Δ = 1/18, 1/32,
   1/50.
 
+The minimal models have T + T̄ and a lightest operator (a scalar in all sixty, the tests check),
+but no modulus: nothing moves them, and a Modulus strike heats the ring there.
+
 T + T̄ and the modulus put Δ = 1 on the key's note, the lightest operator its own Δ.
 
 **A cold ring** is exact in every theory, since conformal symmetry alone fixes the vacuum's matrix
@@ -282,7 +319,7 @@ only the pickups tell them apart.
 **A warm ring** is exact for T + T̄ in every theory: the Virasoro algebra and the KMS condition
 (⟨AB⟩ = ⟨B A(t − iβ)⟩, Kubo; Martin and Schwinger) give
 
-  ⟨L_k L₋ₖ⟩_β = (2k⟨h⟩ + (k³ − k)/12) / (1 − e^(−β_L k)),   β_L = β(1 − Ω),
+  ⟨L_k L₋ₖ⟩_β = (2k⟨h⟩ + c(k³ − k)/12) / (1 − e^(−β_L k)),   β_L = β(1 − Ω),
 
 for every k ≠ 0, with ⟨h⟩ the ring's mean dimension of its left movers, from its partition function
 (and the same on the right with β_R = β(1 + Ω)). So a warm ring adds the note itself (k = 1), every
@@ -341,7 +378,16 @@ other channel (q̃ = e^(−2π²/β)) must be the partition function of open str
 counts with one vacuum. The circle's is Σ_w q̃^(r²w²)/η(q̃), the orbifold's half that plus
 η(q̃)/η(q̃²), both checked by the tests to 1e-10. When hot, the ring's mean energy goes to
 π²/(12β²) + 1/12, the torus's at β_eff = 2β = 4τ₀: Calabrese and Cardy's effective temperature, also
-checked. T, O and I's boundary states are not built here: a Quench strikes them with heat.
+checked.
+
+* **The minimal models of the A series:** Cardy's state of the identity, Σ_j √S₀ⱼ |j⟩⟩, every
+  representation j's Ishibashi state weighed by the S-matrix: Z = Σ_j S₀ⱼ χ_j(2β), its states at
+  Δ = 2(h_j + N), S₀ⱼ d_j(N) of them. Read in the open channel it is the vacuum's character alone,
+  e^(βc/12) Z = e^(π²c/12β) χ₀(2π²/β): the strip between two identity branes holds only the
+  identity's states. The tests check it to 1e-10, against a vacuum character counted apart.
+
+T, O, I and the minimal models' D and E series have no boundary state built here: a Quench
+strikes them with heat.
 
 ### 9. Synthesis
 
@@ -439,6 +485,10 @@ tools/render-cft.mjs               node tools/render-cft.mjs → examples/cft/
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to ⅛–8 and the rim speed to 0.9 v.
+* **The minimal models stop at m = 30** (c = 154/155); there are infinitely many more, ever closer
+  under c = 1. Their lines are cut at 800 gaps as the solids' are, and a Quench is built only for the
+  A series, from its identity brane; the other Cardy states (one for each representation) and the D
+  and E series' are not offered.
 
 ## Quality
 
@@ -473,6 +523,24 @@ lines. A probe's rings are trimmed the same way.
   two-dimensional systems", *J. Phys. C* 6, 1181–1203 (1973),
   [doi:10.1088/0022-3719/6/7/010](https://doi.org/10.1088/0022-3719/6/7/010): the transition
   whose critical point is where the two lines meet.
+
+### Below c = 1
+
+* D. Friedan, Z. Qiu and S. Shenker, "Conformal invariance, unitarity, and critical exponents in
+  two dimensions", *Phys. Rev. Lett.* 52, 1575 (1984),
+  [doi:10.1103/PhysRevLett.52.1575](https://doi.org/10.1103/PhysRevLett.52.1575): the unitary
+  theories with c < 1 are the minimal models, c = 1 − 6/m(m + 1), with the Kac table's h.
+* A. Rocha-Caridi, in *Vertex Operators in Mathematics and Physics*, eds. J. Lepowsky,
+  S. Mandelstam and I. M. Singer (Springer, New York, 1985), pp. 451–473: the characters of the
+  minimal models' Virasoro representations, d_{r,s}(N) here.
+* J. L. Cardy, "Operator content of two-dimensional conformally invariant theories", *Nucl. Phys.
+  B* 270, 186–204 (1986), [doi:10.1016/0550-3213(86)90552-3](https://doi.org/10.1016/0550-3213(86)90552-3):
+  modular invariance on the torus, the modular S-matrix used for a hot ring, and the operator
+  content of the three-state Potts model that the tests check.
+* A. Cappelli, C. Itzykson and J.-B. Zuber, "The A-D-E classification of minimal and A₁⁽¹⁾
+  conformal invariant theories", *Commun. Math. Phys.* 113, 1–26 (1987),
+  [doi:10.1007/BF01221394](https://doi.org/10.1007/BF01221394): every modular invariant of the
+  minimal models, the A, D and E series built here.
 
 ### The ring and its heat
 

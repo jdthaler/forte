@@ -6,6 +6,7 @@
 #include "forte/web.h"
 #include "cft-engine.h"
 #include "cft-model.h"
+#include "cft-minimal.h"
 #include "forte/fdlibm.h"
 
 using namespace forte::cft;
@@ -94,6 +95,17 @@ FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega) {
 // The quench (cft-model.h): the boundary state's Z(β) (without e^(β/12)), ⟨Δ⟩ and its variance in out;
 // the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each.
 FORTE_EXPORT int cft_quenchable(int t) { return quenchable(theoryOf(t)); }
+FORTE_EXPORT int cft_probe_exists(int p, int t) { return probeExists(probeOf(p), theoryOf(t)); }
+// the minimal models (cft-minimal.h): c, m, the series ('A', 'D', 'E' as a char code; 0 on c = 1), the Kac
+// table's labels and their h, the S-matrix, the vacuum's label, the lightest scalar's label
+FORTE_EXPORT double cft_central_charge(int t) { return centralCharge(theoryOf(t)); }
+FORTE_EXPORT int cft_minimal_m(int t) { return minimalM(theoryOf(t)); }
+FORTE_EXPORT int cft_minimal_series(int t) { return minimalSeries(theoryOf(t)); }
+FORTE_EXPORT int cft_minimal_labels(int t) { return isMinimal(theoryOf(t)) ? minimal::labels(theoryOf(t)) : 0; }
+FORTE_EXPORT double cft_minimal_h(int t, int a) { return minimal::h(theoryOf(t), a); }
+FORTE_EXPORT double cft_minimal_s(int t, int a, int b) { return minimal::S(theoryOf(t), a, b); }
+FORTE_EXPORT int cft_minimal_vacuum(int t) { return minimal::vacuum(theoryOf(t)); }
+FORTE_EXPORT int cft_minimal_lightest(int t) { return minimal::lightest(theoryOf(t)); }
 FORTE_EXPORT void cft_quench_ensemble(int t, double R, double beta, double *out) {
   const QuenchEnsemble e = quenchEnsemble(theoryOf(t), R, beta);
   out[0] = e.Z; out[1] = e.mean; out[2] = e.var;

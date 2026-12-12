@@ -20,6 +20,7 @@ import { wheelValue } from '../shared/midi.js';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
+const C1 = M.THEORIES.slice(0, 5); // the c = 1 catalog; the minimal models follow it
 
 const FS = 48000, TAU = 2 * Math.PI, OUT = 0.04, BL = 128, DEG = Math.PI / 180;
 let failures = 0;
@@ -36,7 +37,12 @@ const ON_LINE = ['circle', 'orbifold'], SOLIDS = ['tetrahedral', 'octahedral', '
 
 // Play events ([t, 'on', key, vel], …: tools/headless.mjs) through the engine, as the page does:
 // both channels.
-const play = (params, events, sec, { quality } = {}) => new Player(INSTRUMENT, Engine, FS, params, { quality }).render(sec, events);
+const play = (params, events, sec, { quality } = {}) => {
+  const p = new Player(INSTRUMENT, Engine, FS, params, { quality });
+  try { return p.render(sec, events); } finally { p.engine.destroy?.(); } // (the many engines here would fill the WebAssembly's memory)
+};
+// the controls that name a theory of the catalog: the Theory control's own, or a minimal model's
+const theoryP = (t) => (C1.includes(t) ? { theory: t } : { theory: 'minimal', minimal: t });
 const mono = (params, events, sec, o) => play(params, events, sec, o)[0];
 
 // x's phasor at f over [a, b) s, Hann-windowed: the amplitude of a sine there, and its phase
@@ -159,8 +165,12 @@ test('the ring in equilibrium, turning or not: Z and ⟨Δ⟩ in closed form agr
     near(e.mean, s.mean, 1e-9, `${t} ${R} β = ${beta} Ω = ${omega}: ⟨Δ⟩`);
   }
 });
-test('Cardy: every c = 1 ring heats alike, ⟨Δ⟩ = (π²/6β²)(1/(1 − Ω)² + 1/(1 + Ω)²) + 1/12 when hot (to 1e-7)', () => {
-  for (const t of M.THEORIES) for (const R of ON_LINE.includes(t) ? [1, 1.618034, 3.3] : [1]) for (const beta of [0.02, 0.05]) for (const omega of [0, 0.5, -0.8]) {
+test('Cardy: every c = 1 ring heats alike, ⟨Δ⟩ = (π²/6β²)(1/(1 − Ω)² + 1/(1 + Ω)²) + 1/12 when hot (to 1e-7), and a minimal model c times that, once hot enough that its lightest state is far below the dual temperature', () => {
+  for (const t of ['A3', 'A4', 'D5']) for (const omega of [0, 0.5]) {
+    const beta = 0.01, c = M.centralCharge(t), cardy = c * ((Math.PI ** 2 / (6 * beta * beta)) * (1 / (1 - omega) ** 2 + 1 / (1 + omega) ** 2) + 1 / 12);
+    near(M.ensemble(t, 1, beta, omega).mean, cardy, 1e-7, `${t} β = ${beta} Ω = ${omega}`);
+  }
+  for (const t of C1) for (const R of ON_LINE.includes(t) ? [1, 1.618034, 3.3] : [1]) for (const beta of [0.02, 0.05]) for (const omega of [0, 0.5, -0.8]) {
     const cardy = (Math.PI ** 2 / (6 * beta * beta)) * (1 / (1 - omega) ** 2 + 1 / (1 + omega) ** 2) + 1 / 12;
     near(M.ensemble(t, R, beta, omega).mean, cardy, 1e-7, `${t} ${R} β = ${beta} Ω = ${omega}`);
   }
@@ -228,12 +238,101 @@ test('rotation: at the same energy the ring is colder, and the spinning lines gr
   for (let i = 1; i < beta.length; i++) assert.ok(beta[i] > beta[i - 1], `β: ${beta}`);
 });
 
+// ---- c < 1: the minimal models ----
+// Euler's partitions, and Rocha-Caridi's count of a Kac label's states N levels up, written here apart from the model's
+const PT = [1];
+for (let n = 1; n <= 400; n++) { let v = 0; for (let k = 1; ; k++) { const g1 = (k * (3 * k - 1)) / 2, g2 = (k * (3 * k + 1)) / 2, sg = k % 2 ? 1 : -1; if (g1 > n) break; v += sg * PT[n - g1]; if (g2 <= n) v += sg * PT[n - g2]; } PT.push(v); }
+const pAt = (n) => (n < 0 ? 0 : PT[n]);
+const rocha = (m, r, s, N) => {
+  const p = m + 1, q = m;
+  let d = 0;
+  for (let n = -40; n <= 40; n++) d += pAt(N - p * q * n * n - n * (p * r - q * s)) - pAt(N - p * q * n * n - n * (p * r + q * s) - r * s);
+  return d;
+};
+test('c < 1: the minimal models are every unitary one, M(m + 1, m) with c = 1 − 6/m(m + 1): the A series at m = 3 … 30, D at m ≥ 5, E₆ at 11 and 12, E₇ at 17 and 18, E₈ at 29 and 30 (Cappelli, Itzykson and Zuber); each modular invariant (above), with whole degeneracies, one vacuum, whole spins, its lightest state a scalar', () => {
+  const ids = M.THEORIES.slice(5), want = [];
+  for (let m = 3; m <= 30; m++) for (const x of ['A', 'D', 'E']) if (x === 'A' || (x === 'D' && m >= 5) || (x === 'E' && [11, 12, 17, 18, 29, 30].includes(m))) want.push(`${x}${m}`);
+  assert.deepEqual(ids, want, 'the catalog');
+  for (const t of ids) {
+    const mm = M.minimal(t), m = +t.slice(1);
+    assert.equal(mm.m, m); assert.equal(mm.series, t[0]);
+    near(M.centralCharge(t), 1 - 6 / (m * (m + 1)), 1e-15, `${t}: c`);
+    assert.equal(mm.labels, ((m - 1) * m) / 2, `${t}: the Kac table's labels`);
+    const st = M.states(t, 1, 3);
+    for (const x of st) {
+      assert.ok(Math.abs(x.count - Math.round(x.count)) < 1e-9 && x.count >= 1, `${t} (${x.h}, ${x.hb}): ${x.count} states`);
+      assert.ok(Math.abs(x.h - x.hb - Math.round(x.h - x.hb)) < 1e-9, `${t} (${x.h}, ${x.hb}): a whole spin`);
+    }
+    assert.deepEqual([st[0].h, st[0].hb, st[0].count], [0, 0, 1], `${t}: one vacuum`);
+    assert.ok(Math.abs(st[1].h - st[1].hb) < 1e-12, `${t}: the lightest state is a scalar`);
+    near(st[1].h + st[1].hb, M.gapOf(t, 1), 1e-12, `${t}: and the gap the engine uses`);
+  }
+  // the A series' lightest is (2, 2), 3/2m(m + 1), from m = 4 (at m = 3 it is σ, (1, 2) = (2, 2), ⅛)
+  for (let m = 3; m <= 30; m++) near(M.gapOf(`A${m}`, 1), 3 / (2 * m * (m + 1)), 1e-12, `A${m}: Δ(2, 2)`);
+});
+test('c < 1: the Ising model is the free Majorana fermion, (|θ₂| + |θ₃| + |θ₄|)/2|η| (to 1e-12); the three-state Potts model has Cardy\'s operator content, two σ at 2/15, ε at 4/5, σ\'s first descendants at 17/15 (spins ±1), two Z at 4/3', () => {
+  for (const [t1, t2] of TAUS) near(M.partition('A3', 1, t1, t2), ising(t1, t2), 1e-12, `Ising at τ = ${t1} + ${t2}i`);
+  const st = M.states('D5', 1, 1.5).map((x) => [Math.round(x.h * 120), Math.round(x.hb * 120), x.count]);
+  assert.deepEqual(st, [[0, 0, 1], [8, 8, 2], [48, 48, 1], [8, 128, 2], [128, 8, 2], [80, 80, 2]], 'Potts up to Δ = 3/2 (h × 120)');
+});
+test('c < 1: each Kac label\'s states by level are Rocha-Caridi\'s (counted here apart), and a hot ring\'s Z and ⟨Δ⟩ (from the S-transform below β = 2) are the level-by-level sums\' (to 1e-9)', () => {
+  for (const t of ['A3', 'A4', 'D5', 'A7', 'E11', 'D16', 'E18', 'A30', 'E30']) {
+    const c = M.centralCharge(t), m = +t.slice(1);
+    for (const beta of [0.3, 0.8, 1.6, 2.5, 7]) {
+      const e = M.ensemble(t, 1, beta, 0), z = M.partition(t, 1, 0, beta / TAU) * Math.exp((-beta * c) / 12);
+      near(e.Z, z, 1e-9, `${t} β = ${beta}: Z`);
+      const d = 1e-4, lz = (b) => Math.log(M.partition(t, 1, 0, b / TAU)) - (b * c) / 12;
+      near(e.mean, -(lz(beta + d) - lz(beta - d)) / (2 * d), 1e-6, `${t} β = ${beta}: ⟨Δ⟩`);
+    }
+    // the A series pairs each label with itself, so its states with h̄ = 0 are the vacuum's chiral descendants alone, d₁,₁(N)
+    if (t[0] === 'A') {
+      const chiral = M.states(t, 1, 12).filter((x) => x.hb === 0 && x.h > 0);
+      for (let N = 1; N <= 12; N++) assert.equal(chiral.find((x) => Math.abs(x.h - N) < 1e-12)?.count ?? 0, rocha(m, 1, 1, N), `${t}: h = ${N}, h̄ = 0`);
+      assert.ok(chiral.every((x) => Number.isInteger(Math.round(x.h)) && Math.abs(x.h - Math.round(x.h)) < 1e-12), `${t}: only whole h`);
+    }
+  }
+});
+test('c < 1: a quench of an A-series model is Cardy\'s state of the identity, Σ_j S₀ⱼ χ_j(2β): its open channel is the vacuum\'s character alone, e^(βc/12) Z = e^(π²c/12β) χ₀(2π²/β) (to 1e-10); its lines sum to it; the S-matrix is orthogonal and S₀ⱼ > 0', () => {
+  for (const t of ['A3', 'A4', 'A5', 'A8', 'A12', 'A30']) {
+    const mm = M.minimal(t), m = mm.m, c = mm.c;
+    // S orthogonal and symmetric
+    for (let a = 0; a < Math.min(mm.labels, 12); a++) for (let b = 0; b < Math.min(mm.labels, 12); b++) {
+      let dot = 0;
+      for (let k = 0; k < mm.labels; k++) dot += mm.S(a, k) * mm.S(k, b);
+      near(dot + 1, (a === b ? 1 : 0) + 1, 1e-12, `${t}: S² = 1 at ${a}, ${b}`);
+      near(mm.S(a, b) + 2, mm.S(b, a) + 2, 1e-14, `${t}: S symmetric`);
+    }
+    for (let j = 0; j < mm.labels; j++) assert.ok(mm.S(mm.vacuum, j) > 0, `${t}: S₀${j} > 0`);
+    const vac = (x) => { let s = 0; for (let N = 0; N <= 400; N++) { const tN = rocha(m, 1, 1, N) * Math.exp(-x * N); s += tN; if (N > 10 && tN < 1e-18 * s) break; } return s; };
+    for (const beta of [0.4, 1, 2.5, 5]) {
+      const q = M.quenchEnsemble(t, 1, beta);
+      near(Math.exp((beta * c) / 12) * q.Z, Math.exp((Math.PI ** 2 * c) / (12 * beta)) * vac((2 * Math.PI ** 2) / beta), 1e-10, `${t} β = ${beta}: Cardy`);
+    }
+    const beta = 1.5, q = M.quenchEnsemble(t, 1, beta), lines = M.quenchLines(t, 1, 40, 200000);
+    let z = mm.S(mm.vacuum, mm.vacuum), md = 0;
+    for (const l of lines) { z += l.w * Math.exp(-beta * l.d); md += l.w * l.d * Math.exp(-beta * l.d); }
+    near(z, q.Z, 1e-10, `${t}: its lines sum to Z`);
+    near(md / z, q.mean, 1e-9, `${t}: and to ⟨Δ⟩`);
+  }
+  for (const t of ['D5', 'E11', 'D16']) assert.ok(!M.quenchable(t), `${t}: no boundary state built`);
+});
 console.log('engine');
 test('a soft strike sounds the key\'s note, its lightest state\'s line, in every theory (within 0.3 ¢)', () => {
   for (const t of M.THEORIES) for (const k of [45, 69]) {
-    const x = mono(P({ theory: t }), [[0, 'on', k, 0.25]], 0.8), f = keyFreq(k);
+    const x = mono(P(theoryP(t)), [[0, 'on', k, 0.25]], 0.8), f = keyFreq(k);
     assert.ok(Math.abs(cents(peak(x, f, 0.1, 0.8), f)) < 0.3, `${t} ${k}: ${cents(peak(x, f, 0.1, 0.8), f).toFixed(2)} ¢`);
   }
+});
+test('c < 1 in the engine: a minimal model rings at its own lines (Ising: 8 and 9 × the note, ε and σ\'s descendant); the modulus, which it lacks, strikes it with heat, as a quench does the D and E series; an A-series quench plays Cardy\'s state\'s lines', () => {
+  const f = keyFreq(45), ising = mono(P({ theory: 'minimal', minimal: 'A3', energy: 8, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
+  for (const r of [1, 8, 9]) assert.ok(Math.abs(cents(peak(ising, r * f, 0.1, 0.8), r * f)) < 0.5, `Ising: ${r} × the note`);
+  for (const [minimal, probe] of [['A4', 'modulus'], ['D5', 'quench'], ['E11', 'quench']]) {
+    const a = mono(P({ theory: 'minimal', minimal, probe }), [[0, 'on', 57, 0.8]], 0.4), b = mono(P({ theory: 'minimal', minimal }), [[0, 'on', 57, 0.8]], 0.4);
+    assert.ok(a.every((v, i) => v === b[i]), `${minimal} ${probe}: heat`);
+  }
+  // the tricritical Ising model let go from its identity brane: lines at 2(h_j + N)/Δ_gap, the lowest σ (3/80) on the note, then ε (1/10) at 8/3
+  const g = M.gapOf('A4', 1), q = mono(P({ theory: 'minimal', minimal: 'A4', probe: 'quench', energy: 4, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
+  for (const d of [2 * (3 / 80), 2 * (1 / 10)]) { const fr = (f * d) / g; assert.ok(Math.abs(cents(peak(q, fr, 0.1, 0.8), fr)) < 0.5, `quench line at Δ = ${d}`); }
 });
 test('the keyboard\'s tuning: at A = 415 Hz, and in ¼-comma meantone (E4 −3.42 ¢, C4 +10.26 ¢), the ring is sized to the note and sounds there (within 0.3 ¢)', () => {
   for (const [k, o, c] of [[69, { pitch: 415 }, cents(415, 440)], [64, { temperament: 'meantone' }, -3.42], [60, { temperament: 'meantone' }, 10.26]]) {
@@ -368,7 +467,7 @@ const poch = (x, N) => { let c = 1; for (let a = 0; a < N; a++) c *= (x + a) / (
 // what the lines sum to at imaginary time u (and the second pickup θ round): Σ xa e^(−wu) + conj(xe) e^(wu), and the mean
 const atU = (S, u) => S.lines.reduce((z, l) => cadd(z, cadd(csc(cx(...l.xa), Math.exp(-l.w * u)), csc(conj(cx(...l.xe)), Math.exp(l.w * u)))), cx(...S.dc));
 
-test('cold, every operator is its own conformal family over the vacuum, in every theory: lines at Δ + N, Σ_{a+b=N} (Δ)_a (Δ)_b/(a! b!) = (2Δ)_N/N!, spins a − b; T + T̄\'s are the Virasoro modes, (k³ − k)/12 each way', () => {
+test('cold, every operator is its own conformal family over the vacuum, in every theory: lines at Δ + N, Σ_{a+b=N} (Δ)_a (Δ)_b/(a! b!) = (2Δ)_N/N!, spins a − b; T + T̄\'s are the Virasoro modes, c(k³ − k)/12 each way (a minimal model has no modulus)', () => {
   const th = 0.7;
   for (const t of M.THEORIES) for (const R of ON_LINE.includes(t) ? [0.6, 1, 1.618034] : [1]) {
     for (const [probe, D] of [['modulus', 2], ['lightest', M.gapOf(t, R)]]) {
@@ -382,14 +481,15 @@ test('cold, every operator is its own conformal family over the vacuum, in every
         assert.equal(l.pe, 0, 'nothing given back by a cold ring');
       });
     }
-    const E = M.probeSpectrum({ probe: 'energy', theory: t, R, theta: th, D: 20 });
+    const E = M.probeSpectrum({ probe: 'energy', theory: t, R, theta: th, D: 20 }), c = M.centralCharge(t);
     E.lines.forEach((l, i) => {
-      const k = i + 2, v = (k ** 3 - k) / 12;
+      const k = i + 2, v = (c * (k ** 3 - k)) / 12;
       assert.equal(l.w, k);
       near(l.pa, 2 * v, 1e-12, `${t} T + T̄ at ${k}`);
       near(l.xa[0], 2 * v * Math.cos(k * th), 1e-12, `${t} T + T̄'s spins ±${k}`);
-      near(l.pa, poch(4, k - 2), 1e-12, `${t}: T + T̄ and the modulus alike, Δ = 2 both`);
+      if (c === 1) near(l.pa, poch(4, k - 2), 1e-12, `${t}: T + T̄ and the modulus alike, Δ = 2 both`);
     });
+    if (c < 1) assert.equal(M.probeSpectrum({ probe: 'modulus', theory: t, R, theta: th, D: 20 }).lines.length, 0, `${t}: no modulus`);
   }
 });
 test('T + T̄ on a hot ring, from the Virasoro algebra and KMS, (2k⟨h⟩ + (k³ − k)/12)/(1 − e^(−β_L k)), is the free boson\'s own by Wick\'s theorem on the circle, turning or not (to 1e-10)', () => {

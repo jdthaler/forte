@@ -3,6 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './cft-instrument.js';
+import { MINIMALS } from './cft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './cft-wasm.js';
 
@@ -17,6 +18,12 @@ new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and
 const now = () => performance.now() / 1000;
 const LINES = 96;
 const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
+// the minimal models by id (A3 …), their m, series and name (cft-params.js MINIMALS)
+const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
+// the theory the controls name: the Theory control's, or its minimal model's
+const theoryOf = (P) => (P.theory === 'minimal' ? P.minimal : P.theory);
+// a theory's name in the views' readouts
+const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? t;
 const onLine = (t) => t === 'circle' || t === 'orbifold';
 // the radius the controls give the next ring: the Radius knob, drawn onto the rational radii by the
 // Rational lock (as the engine does); and the rationals the lock holds, R² = p/q
@@ -43,14 +50,15 @@ const shell = createShell({
 const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench' };
 // a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
 const heatable = (probe, t) => probe === 'energy' || ((probe === 'modulus' || probe === 'lightest') && t === 'circle');
-// what a strike with these controls does (a Quench of T, O or I, which have no boundary state here, heats)
-const probeOf = (P) => (P.probe === 'quench' && !onLine(P.theory) ? 'heat' : P.probe);
+// what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
+// modulus on a minimal model)
+const probeOf = (P) => (model.probeExists(P.probe, theoryOf(P)) ? P.probe : 'heat');
 
 // The last key's ring as it is now (from the frames), or as the next strike would leave it.
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
-  return { key: focus, theory: P.theory, probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, live: false };
+  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -94,7 +102,10 @@ animate(() => {
   // circle's R = 2, to 8
   const X = (R) => x0 + ((x1 - x0) * Math.log(R)) / Math.log(RMAX);
   const xKT = X(2), Y = (R) => yC - ((yC - yTop) * Math.log(R)) / Math.log(RMAX);
+  const xc = pad + 4, yAt = (c) => yC - ((yC - yTop - 22) * (1 - c)) / 0.5; // the minimal models' axis: c from ½ to 1
   const at = (theory, R) => {
+    const mm = MINIMAL.get(theory);
+    if (mm) return [xc + { A: 0, D: 5, E: 10 }[mm.series], yAt(1 - 6 / (mm.m * (mm.m + 1)))];
     const r = R < 1 ? 1 / R : R; // T-duality: R and 1/R are one theory
     if (theory === 'circle') return [X(Math.min(r, RMAX)), yC];
     if (theory === 'orbifold') return [xKT, Y(Math.min(r, RMAX))];
@@ -142,6 +153,17 @@ animate(() => {
       if (label) names.push({ x, y, label, rank, theory });
     }
   }
+  // the minimal models: up the left edge by c, from Ising (c = ½, top) down to where they crowd in under c = 1, the
+  // circle line's level; A, D and E side by side
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xc, yAt(0.5)); ctx.lineTo(xc, yC); ctx.stroke(); ctx.lineWidth = 1;
+  for (const [id] of MINIMALS) {
+    const [x, y] = at(id, 1);
+    ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 2 * Math.PI); ctx.fill();
+  }
+  taken.push({ l: xc - 3, r: xc + 16, t: yAt(0.5) - 3, b: yC + 3 });
+  place('c < 1', [[xc - 4, yAt(0.5) - 6, 'left']]);
+  place('Ising', [[xc + 19, yAt(0.5) + 4, 'left'], [xc + 19, yAt(0.5) + 16, 'left']]);
   for (const t of Object.keys(ISOLATED)) {
     const [x, y] = at(t, 1);
     ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
@@ -158,7 +180,7 @@ animate(() => {
   }
   ctx.textAlign = 'left';
   // the controls' theory: a ring
-  const Rc = radiusOf(P), [cx, cy] = at(P.theory, Rc);
+  const Rc = radiusOf(P), [cx, cy] = at(theoryOf(P), Rc);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   // each ringing key: a glow, as big and bright as it is hot
@@ -171,7 +193,7 @@ animate(() => {
   }
   ctx.globalAlpha = 1;
   const fr = P.lock > 0 && onLine(P.theory) ? rationalAt(Rc, P.lock) : null;
-  $('#moduli-read').textContent = !onLine(P.theory) ? `${P.theory}: no radius`
+  $('#moduli-read').textContent = !onLine(P.theory) ? `${nameOf(theoryOf(P))}: no radius`
     : `${P.theory} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
 }, $('#moduli'));
 
@@ -227,7 +249,7 @@ let flowFamilies = null;
 animate(() => {
   const { ctx, w, h } = fit($('#flow'));
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, t = P.theory;
+  const P = shell.P, t = theoryOf(P);
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
   const X = (R) => padL + ((w - padL - padR) * (Math.log(R) + Math.log(RMAX))) / (2 * Math.log(RMAX));
   const Y = (v) => y0 - ((y0 - padT) * Math.log(v)) / Math.log(FLOW_TOP);
@@ -263,13 +285,14 @@ animate(() => {
   } else {
     // no radius: the theory's own lines across
     const g = model.gapOf(t, 1);
-    for (const l of model.spectrum(t, 1, FLOW_TOP * g)) {
+    if (!flowFamilies || flowFamilies.theory !== t) flowFamilies = { theory: t, spectrum: model.spectrum(t, 1, FLOW_TOP * g) };
+    for (const l of flowFamilies.spectrum) {
       if (l.delta <= 0) continue;
       const y = Y(l.delta / g); ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.7;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    $('#flow-read').textContent = `${ISOLATED[t]}: no radius to move`;
+    $('#flow-read').textContent = `${nameOf(t)}: no radius to move`;
   }
   ctx.restore();
 }, $('#flow'));

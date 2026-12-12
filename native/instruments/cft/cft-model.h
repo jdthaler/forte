@@ -29,8 +29,16 @@
 
 namespace forte::cft {
 
-enum Theory { CIRCLE = 0, ORBIFOLD = 1, TETRAHEDRAL = 2, OCTAHEDRAL = 3, ICOSAHEDRAL = 4 };
-constexpr int THEORIES = 5;
+enum Theory : int { CIRCLE = 0, ORBIFOLD = 1, TETRAHEDRAL = 2, OCTAHEDRAL = 3, ICOSAHEDRAL = 4 };
+// The c < 1 theories follow, the unitary minimal models (cft-minimal.h): MINIMAL0 + i in the order
+// m = 3 … 30, at each m its A series, then D (m ≥ 5), then E (m = 11, 12, 17, 18, 29, 30). They have
+// no radius, as T, O and I have none.
+constexpr int MINIMAL0 = 5, MINIMALS = 60;
+constexpr int THEORIES = MINIMAL0 + MINIMALS;
+bool isMinimal(Theory t);
+int minimalM(Theory t);         // its m
+char minimalSeries(Theory t);   // 'A', 'D' or 'E'
+double centralCharge(Theory t); // 1 on the c = 1 catalog
 
 constexpr int MAX_PARTS = 5;     // circle partition functions in a theory's sum, at most
 constexpr int MAX_LEVEL = 400;   // descendant levels the partition numbers go up to
@@ -113,9 +121,13 @@ double solveBeta(Theory t, double R, double mean, double omega = 0, double guess
 // MODULUS and LIGHTEST are computed on the circle, from the free boson by Wick's theorem (its zero
 // modes in the lattice's ensemble, its oscillators each in its own); on the other theories they
 // stay cold (their hot spectra need the theory's OPE coefficients).
-// QUENCH is the ring let go from a boundary state (below, Quench).
+// QUENCH is the ring let go from a boundary state (below, Quench). On the minimal models T + T̄'s
+// vacuum term is c(k³ − k)/12; they have no modulus.
 enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3, QUENCH = 4 };
 constexpr int PROBES = 5;
+// Whether the theory has the probe: no modulus on the minimal models, no quench where no boundary
+// state is built (a strike with one it lacks heats the ring).
+bool probeExists(Probe p, Theory t);
 // A probe's line at w > 0 (in units of the energy per unit Δ): the weight of the ring taking it
 // (pa) and giving it (pe), each with its cross-spectrum at a second pickup θ round the ring,
 // Σ_s P_s e^(isθ) over the line's spins s (the momentum the ring takes with it, as it takes w).

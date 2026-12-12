@@ -2,13 +2,14 @@
 // (native/instruments/cft): CftWasmEngine, with the engine contract, and the model's functions
 // for the views and the tests.
 
-import { GROUPS } from './cft-params.js';
+import { GROUPS, MINIMALS } from './cft-params.js';
 import { wasmEngine, scratch } from '../../shared/wasm.js';
 
 // (the descriptor's wasm field names it; this module also runs in the AudioWorklet, which has no URL)
 const BUILD = { id: 'cft', name: 'CftWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/cft.wasm', import.meta.url).href };
 
-export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral'];
+// the catalog in the engine's order: the c = 1 theories, then the minimal models by their ids (A3, A4, …)
+export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral', ...MINIMALS.map(([id]) => id)];
 export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench'];
 
 // The C++ engine's messages (cft-engine.h) into the page's: 'frame', every ring ringing now: its
@@ -20,8 +21,8 @@ function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
   for (let i = 0; i + 6 < v.length; i += 7) {
-    const probe = PROBES[Math.floor(v[i + 5] / 8)], heat = probe === 'heat' || probe === 'quench';
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 8], probe, omega: v[i + 6] });
+    const probe = PROBES[Math.floor(v[i + 5] / 128)], heat = probe === 'heat' || probe === 'quench';
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 128], probe, omega: v[i + 6] });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -100,6 +101,18 @@ export async function wasmModel() {
     // the quench (cft-model.h, Quench): whether a theory has its boundary state; its Z(β) (without e^(β/12)),
     // ⟨Δ⟩ and variance; the β of a mean Δ; and its kinds of state up to D: [{ key, m, N, twisted, d, w }]
     quenchable: (t) => !!x.cft_quenchable(T(t)),
+    // whether a strike with the probe is that probe on the theory (no modulus on the minimal models, no quench without a
+    // boundary state: the engine heats instead)
+    probeExists: (p, t) => !!x.cft_probe_exists(Pr(p), T(t)),
+    // the minimal models: c (1 on the c = 1 catalog), m (0 there) and series; the Kac table's labels, h, S, vacuum, lightest
+    centralCharge: (t) => x.cft_central_charge(T(t)),
+    minimal: (t) => {
+      const m = x.cft_minimal_m(T(t));
+      if (!m) return null;
+      const n = x.cft_minimal_labels(T(t));
+      return { m, series: String.fromCharCode(x.cft_minimal_series(T(t))), c: x.cft_central_charge(T(t)), labels: n, vacuum: x.cft_minimal_vacuum(T(t)), lightest: x.cft_minimal_lightest(T(t)),
+        h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b) };
+    },
     quenchEnsemble(t, R, beta) {
       x.cft_quench_ensemble(T(t), R, beta, s.at);
       const [Z, mean, variance] = s.f64(3);

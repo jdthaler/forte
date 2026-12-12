@@ -607,7 +607,7 @@ export const INSTRUMENTS = [
   {
     id: 'cft', name: '2d CFTs', section: 'phenomena', ready: true, version: '0.1.0', trim: -2,
     plugin: { code: 'Ckey', ready: true },
-    tagline: 'Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
+    tagline: 'Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
     physics: 'Conformal field theory · the c = 1 catalog · thermal equilibrium on a ring · T-duality · spin and rotation',
     vibrates: 'matter', notes: 'ring',
     accent: '#8ef0d2',
