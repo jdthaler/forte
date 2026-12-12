@@ -278,8 +278,9 @@ the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) 
 in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
 pulse), the lines' total the strike's energy. Held, each line's power falls as
 e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first. A press keeps striking: the
-lines hold at the heater's energy, partly fresh. Probe applies to new notes, and a ringing key keeps
-the probe that struck it.
+lines hold at the heater's energy, partly fresh. Probe, like Theory, applies to new notes: a ringing key keeps
+the theory and the probe that struck it, and struck again after either has changed it lets that ring
+go as at key-up and starts a new one.
 
 ### 9. Synthesis
 

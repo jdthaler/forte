@@ -531,6 +531,19 @@ test('the probe applies to new notes: a ringing ring keeps what struck it', () =
   const switched = mono(p, [[0, 'on', 57, 0.7], [t, 'param', 'probe', 'energy']], 0.6), plain = mono(p, [[0, 'on', 57, 0.7]], 0.6);
   assert.ok(switched.every((v, i) => v === plain[i]), 'heat rang on');
 });
+test('a key struck again after the theory or the probe changed is a new ring of the new one: the old one is let go as at key-up', () => {
+  const f = keyFreq(57), osc = f * 1.618034 ** 4; // the golden ring's unit of winding, R⁴ × the note (no line of the new rings near it)
+  for (const [id, value] of [['theory', 'icosahedral'], ['probe', 'energy']]) {
+    const events = [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.35), 'param', id, value], [at(0.4), 'on', 57, 0.7]];
+    const x = mono(P({ cooling: 20 }), events, 2.5), fresh = mono(P({ cooling: 20, [id]: value }), [[at(0.4), 'on', 57, 0.7]], 2.5);
+    const before = phasor(x, osc, 0.05, 0.25).amp, after = phasor(x, osc, 2, 2.5).amp;
+    assert.ok(after < 1e-3 * before, `${id}: the old ring's line ${dB((after / before) ** 2).toFixed(1)} dB`);
+    assert.ok(Math.abs(dB(power(x, 2, 2.5) / power(fresh, 2, 2.5))) < 0.2, `${id}: as loud as a fresh ${value} ring`);
+  }
+  // the same theory and probe: the strike adds to the ring still ringing
+  const again = mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.4), 'on', 57, 0.7]], 2.5);
+  assert.ok(phasor(again, osc, 2, 2.5).amp > 0.1 * phasor(again, osc, 0.05, 0.25).amp, 'restruck: the golden ring rings on');
+});
 test('the pickups and a probe: T + T̄\'s line k reaches the second pickup turned by ±kθ (its two movers\' spins), a spinless line at once', () => {
   const f = keyFreq(45);
   for (const omega of [0.5, -0.5]) {

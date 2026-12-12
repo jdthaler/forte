@@ -304,7 +304,7 @@ bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
 } // namespace
 
 void CftEngine::Voice::clear() {
-  on = down = damped = false;
+  on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
   eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1;
@@ -355,12 +355,20 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
 }
 
 // A strike leaves energy in the key's ring: the hardest strike's times the velocity squared, as a
-// mallet's kinetic energy goes. A ring still hot from the last takes it on top (energies add).
+// mallet's kinetic energy goes. A ring still hot from the last takes it on top (energies add), if it
+// is a ring of the theory and the probe the controls now name; one of another (a preset or the
+// controls changed since it was struck) is let go as at key-up, and the strike makes a new ring.
 void CftEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key > 127 || !(velocity > 0)) return;
   presses.reset(key);
+  const Theory theory = theoryOf(P[p::theory]);
+  const Probe probe = probeOf(P[p::probe]);
   Voice *v = nullptr;
-  for (Voice &x : voices) if (x.on && x.key == key) { v = &x; break; }
+  for (Voice &x : voices) {
+    if (!x.on || x.retired || x.key != key) continue;
+    if (x.ring.theory == theory && x.probe == probe) { v = &x; break; }
+    x.retired = true; x.down = false; if (!sustain) x.damped = true;
+  }
   if (!v) {
     for (Voice &x : voices) if (!x.on) { v = &x; break; }
     if (!v) { // every ring rings: the coolest goes
@@ -375,8 +383,8 @@ void CftEngine::noteOn(int key, double velocity) {
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * expr.bendOf(key);
     v->lnR = fd::log(std::clamp(expr.slideOr(key, P[p::radius]), R_MIN, R_MAX));
-    v->ring.start(theoryOf(P[p::theory]));
-    v->probe = probeOf(P[p::probe]);
+    v->ring.start(theory);
+    v->probe = probe;
   }
   const double add = P[p::energy] * velocity * velocity;
   if (v->probe != HEAT) { // a probe's strike: its lines start afresh, mixed with what still rings by energy
