@@ -152,7 +152,7 @@ inline forte::Tuning tuningOf(const double *P) {
 // descriptor maps MIDI velocity itself (this one does not).
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
-    .slug = "cft", .name = "c = 1 Keyboard", .version = FORTE_INSTRUMENT_VERSION,
+    .slug = "cft", .name = "2d CFTs", .version = FORTE_INSTRUMENT_VERSION,
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,

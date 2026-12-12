@@ -1,4 +1,4 @@
-// c = 1 Keyboard checks.
+// 2d CFTs checks.
 // Run: node test/cft-tests.mjs
 //
 // The physics against what is known independently, written here: the Ising model's, the Dirac

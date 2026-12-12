@@ -1,4 +1,4 @@
-// Render c = 1 Keyboard demos, each isolating one physical effect, to examples/cft/*.wav
+// Render 2d CFTs demos, each isolating one physical effect, to examples/cft/*.wav
 // Usage: node tools/render-cft.mjs        (then node tools/encode-examples.mjs cft)
 //
 // Named NN-what-you-hear; the landing page plays the first one.

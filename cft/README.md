@@ -1,4 +1,4 @@
-# c = 1 Keyboard
+# 2d CFTs
 
 Every key is a small ring made of a **two-dimensional conformal field theory**, and its sound is
 the ring's energy spectrum. A conformal field theory has no scale of its own: put on a ring, its

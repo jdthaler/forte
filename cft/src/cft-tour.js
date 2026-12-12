@@ -1,4 +1,4 @@
-// cft-tour.js — the guided tour of the c = 1 Keyboard's physics (shared/tour.js)
+// cft-tour.js — the guided tour of the 2d CFTs' physics (shared/tour.js)
 import { tour, note, chord, run } from '../../shared/tour.js';
 
 export const TOUR = tour('cft', [
@@ -49,7 +49,7 @@ The chord plays a Dirac fermion, two Ising models, the four-state Potts model, a
     views: ['States', 'Lines'],
     set: { pickups: 90, cooling: 8 },
     play: [note('A2', { dur: 10, vel: 0.9 }), { at: 2, set: { rotation: 0.6 } }, { at: 5, set: { rotation: -0.6 } }, { at: 8, set: { rotation: 0 } }],
-    text: `A state has a **spin** too, its momentum round the ring, h − h̄. Two pickups a quarter of the way round from each other hear a state of spin s turned by s × 90° from one to the other: spinless lines sit in the middle, spinning ones spread between your ears (best on headphones). In Lines the colour is that turn.
+    text: `A state has a **spin** too, its momentum round the ring, h − h̄. Two pickups a quarter of the way round from each other hear a state of spin s turned by s × 90° from one to the other: spinless lines sit in the middle, spinning ones spread between your ears (best on headphones). In Lines and States the colour is that turn: mint in phase, orange one way, blue the other.
 
 Then the ring **turns**, one way and the other. Its heat goes preferentially into states that spin with it: the left and right movers are at different temperatures. Together the pickups and the rotation are the two halves of the torus's τ₁, as the temperature and time are of τ₂.`,
   },

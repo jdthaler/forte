@@ -1,4 +1,4 @@
-// cft-engine.cpp — the c = 1 Keyboard's engine (cft-engine.h).
+// cft-engine.cpp — the 2d CFTs' engine (cft-engine.h).
 
 #include "cft-engine.h"
 

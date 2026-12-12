@@ -157,6 +157,18 @@ animate(() => {
 }, $('#moduli'));
 
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------
+// A line's or a state's colour: its phase ψ between the two pickups, mint (--accent) in phase and
+// blending toward orange (--accent-2) as ψ goes to +π, blue as it goes to −π, by sin(|ψ|/2) =
+// |1 − e^(iψ)|/2, how far apart the two pickups' signals are. Lines and States share it.
+const rgbOf = (c) => { const v = parseInt(c.replace('#', ''), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+const palette = () => ({ mid: rgbOf(css('--accent')), plus: rgbOf(css('--accent-2')), minus: rgbOf('#9fb4ff') });
+const phaseColour = (psi, pal) => {
+  const to = psi > 0 ? pal.plus : pal.minus, t = Math.sin(Math.min(Math.PI, Math.abs(psi)) / 2);
+  return `rgb(${pal.mid.map((x, i) => Math.round(x + (to[i] - x) * t)).join(',')})`;
+};
+// ψ of a state of spin s with the pickups θ apart, wrapped to (−π, π]
+const spinPhase = (s, theta) => { const a = (s * theta) % (2 * Math.PI); return a > Math.PI ? a - 2 * Math.PI : a <= -Math.PI ? a + 2 * Math.PI : a; };
+
 const DB_LO = -70, DB_HI = 10;
 animate(() => {
   const { ctx, w, h } = fit($('#lines'));
@@ -175,15 +187,15 @@ animate(() => {
   }
   ctx.textAlign = 'right';
   for (const db of [0, -20, -40, -60]) { const y = Y(db); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${db}`, padL - 4, y + 3); }
-  const stereo = P.pickups > 0;
+  const stereo = P.pickups > 0, pal = palette();
   for (const l of lines) {
     const ratio = l.f / ring.f;
     if (ratio > top || ratio < lo) continue;
     const x = X(ratio), db = 20 * Math.log10(Math.max(l.amp, 1e-9));
     // where it sits between the ears: ψ from −π to π, left to right
     const psi = Math.atan2(l.spsi, l.cpsi);
-    ctx.strokeStyle = stereo && Math.abs(psi) > 0.05 ? (psi > 0 ? css('--accent-2') : '#9fb4ff') : css('--accent');
-    ctx.globalAlpha = stereo ? 0.45 + 0.55 * (1 - Math.abs(psi) / Math.PI) : 0.9;
+    ctx.strokeStyle = phaseColour(stereo ? psi : 0, pal);
+    ctx.globalAlpha = 0.9;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, Y(db)); ctx.stroke();
   }
@@ -302,12 +314,13 @@ animate(() => {
   }
   let most = 0;
   for (const st of statesOf.states) if (st.h + st.hb > 0) most = Math.max(most, weight(st));
+  const pal = palette(), theta = (P.pickups * Math.PI) / 180;
   for (const st of statesOf.states) {
     const d = st.h + st.hb;
     if (d <= 0) continue;
     const share = most > 0 ? weight(st) / most : 0, x = X(st.h - st.hb), y = Y(d / g);
     ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
-    ctx.fillStyle = share > 1e-4 ? css('--accent-2') : css('--muted');
+    ctx.fillStyle = share > 1e-4 ? phaseColour(spinPhase(st.h - st.hb, theta), pal) : css('--muted');
     ctx.beginPath(); ctx.arc(x, y, 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
