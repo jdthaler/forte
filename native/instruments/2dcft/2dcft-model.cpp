@@ -87,6 +87,8 @@ int parts(Theory t, double R, Part *o) {
 
 double partitions(int k) { return k < 0 || k > MAX_LEVEL ? 0 : tables().p[k]; }
 double partitions2(int N) { return N < 0 || N > MAX_LEVEL ? 0 : tables().p2[N]; }
+const double *partitionTable() { return tables().p; }
+const double *partitionTable2() { return tables().p2; }
 
 int spectrum(Theory t, double R, double deltaMax, Line *out, int max) {
   if (isRational(t)) {
@@ -748,13 +750,20 @@ int fixedLines(Theory t, double D, Family *out, int max, std::vector<Spin> *spin
   if (isRational(t)) {
     // every line a fixed one: (Δ, spin) keyed exactly (den), counts summed
     const long long d = den(t);
-    std::map<long long, std::map<int, double>> by;
-    rational::statesDo(t, D, [&](double h, double hb, double c) { by[keyOf(h + hb, d)][static_cast<int>(std::lround(h - hb))] += c; });
+    // every state as it comes, then in order of (Δ, spin), each bucket's counts summed in the order they came
+    struct Got { long long key; int s; double c; };
+    std::vector<Got> got;
+    rational::statesDo(t, D, [&](double h, double hb, double c) { got.push_back({keyOf(h + hb, d), static_cast<int>(std::lround(h - hb)), c}); });
+    std::stable_sort(got.begin(), got.end(), [](const Got &a, const Got &b) { return a.key != b.key ? a.key < b.key : a.s < b.s; });
     int k = 0;
-    for (const auto &[key, row] : by) {
+    for (std::size_t i = 0; i < got.size();) {
+      const long long key = got[i].key;
       Family F{static_cast<uint32_t>(k), 0, 0, static_cast<double>(key) / d, 0}; // (the vacuum too, at Δ = 0, silent, as on the other theories)
       F.so = spins ? static_cast<int>(spins->size()) : 0;
-      for (const auto &[sp, c] : row) {
+      while (i < got.size() && got[i].key == key) {
+        const int sp = got[i].s;
+        double c = 0;
+        for (; i < got.size() && got[i].key == key && got[i].s == sp; i++) c += got[i].c;
         if (std::abs(c) < 1e-6) continue;
         F.count += std::round(c);
         if (spins && k < max) { spins->push_back({std::clamp(sp, -S, S), std::round(c)}); F.sn++; }
