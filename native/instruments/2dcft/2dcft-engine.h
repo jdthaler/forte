@@ -55,8 +55,9 @@ class Ring {
   void start(Theory t, bool quenched = false, const Boundary &b = {});
   // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
   // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
-  // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out.
-  void update(double R, double omega, double f, double eps, double fmax, int iterations);
+  // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out; under a flux
+  // through it (flux quanta, the circle's: 2dcft-model.h fluxOf), its twisted sector's.
+  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0);
   // Its strongest lines, up to K, each with power over LINE_FLOOR of the ring's: their keys
   // (Family::key), frequencies (Hz) and amplitudes (Σ a²/2 = eps, for all the ring's lines), in key
   // order; and as heard by a second pickup theta (radians) round the ring, each line's phase
@@ -70,6 +71,7 @@ class Ring {
   bool quench = false;
   Boundary bound;
   double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
+  double flux = 0; // through it, in flux quanta (Φ/Φ₀; the circle only)
   double gap = 1, beta = 0, Z = 1, mean = 0;
   double kT() const { return beta > 0 ? 1 / (beta * gap) : 0; } // the temperature, in quanta of the gap
 
@@ -79,7 +81,8 @@ class Ring {
   int quenchedLines(int K, Scratch &s, const Out &o) const;
   std::vector<Family> moving;
   int nMoving = 0, nFixed = 0;
-  double encR = -1, encCut = -1;
+  double encR = -1, encCut = -1, encA = -1;
+  double a = 0; // fluxOf(flux) on the circle, else 0
 };
 
 // ---- Probe rings ----
@@ -90,6 +93,7 @@ class Ring {
 constexpr int PROBE_LINES = 512;
 constexpr int PROBE_CACHE = 32;
 constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spectrum's weights computed again this often (its lines' frequencies every chunk)
+constexpr int PROBE_EVERY_V = 16; // (and a vertex operator's, summed from its starts, costlier: a hot Primary, or under a flux cos(X/R) or a Primary)
 constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a hot ring's can come near 0)
 struct ProbeSpectrum {
   Probe probe = HEAT;
@@ -97,6 +101,7 @@ struct ProbeSpectrum {
   Theory theory = CIRCLE;
   double R = -1, beta = 0, omega = 0, theta = 0;
   double tau = 0;    // a hot vertex operator's pulse (periods of its note), which picks the lines kept; else 0
+  double flux = 0;   // fluxOf of the flux through the ring (the circle's), else 0
   uint64_t used = 0;
   int n = 0;
   std::vector<ProbeLine> lines;
@@ -108,9 +113,9 @@ struct ProbeSpectrum {
 // what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
 double reachOf(double tau, double note);
 double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Primary &q = {});
-// A line's w on a ring at radius R, of a spectrum computed at S.R (the lightest operator's lines move
-// with R: jΔ + N, Δ the gap; the others' do not).
-double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);
+// A line's w on a ring at radius R under a flux a (fluxOf), of a spectrum computed at S.R and S.flux (the lightest
+// operator's lines move with R: jΔ + N, Δ the gap, and a vertex operator's with R and the flux; the others' do not).
+double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a = 0);
 // A probe ring's lines as heard: the spectrum's lines at radius R (Δ = note on f0, Hz), each as loud as the energy
 // it carries (w·(pa + pe)), reached by a pulse of width tau (e^(−(2πfτ)²) in power), the strike's eps
 // quanta shared among them; then cooled, age e-folds of the note's line since: a line at f holds
@@ -119,17 +124,17 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);
 // the K strongest are kept, given the power of those left out. As Ring::lines: in key order, with
 // each line's turn at the second pickup. The power of all of them in *total, when given.
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
-                   Scratch &s, const Ring::Out &o, double *total = nullptr);
+                   Scratch &s, const Ring::Out &o, double *total = nullptr, double a = 0);
 
-// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), nine numbers
+// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), ten numbers
 // each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
 // probe, theory + 256 × probe, its rim speed, a quenched ring's boundary state, boundaryCode, and a primary's operator,
-// primaryCode), FRAME_RINGS to a message; a message's key is how many more rings the
+// primaryCode, and the flux through it, in flux quanta), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 3;
-constexpr int FRAME_VALUES = 9;
+constexpr int FRAME_VALUES = 10;
 // A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
 // lines, its place on the orbifold, a minimal model's Kac label in one form), the identity's when not quenched.
 Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
@@ -178,6 +183,8 @@ class CftEngine : public Engine {
     double specR = -1;   // the radius its spectrum's weights were computed at
     double omega = 0;    // its rim speed now (in v): Rotation, or its note's own slide
     double specOm = 0;   // and the rim speed its spectrum's weights were computed at
+    double flux = 0;     // the flux through it now (flux quanta): Flux, and its note's own slide
+    double specA = 0;    // and fluxOf of the flux its spectrum's weights were computed at
     Press press;
     // its oscillators: slots, and the ones sounding in key order
     static constexpr int SLOTS = 2 * MAX_LINES;
@@ -198,7 +205,10 @@ class CftEngine : public Engine {
  private:
   void chunk(float *L, float *R, int n);
   void frame();
-  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q = {}, double tau = 0);
+  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q = {}, double tau = 0, double flux = 0);
+  // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end
+  double slideSpin(int key) const;
+  double slideFlux(int key) const;
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false, told = true;
   double wheel = 0, toFrame = 0;

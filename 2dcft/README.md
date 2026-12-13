@@ -22,7 +22,7 @@ models, two W₃ minimal models, two cosets of SU(2)s, and pairs of minimal mode
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere; R and 1/R are one theory (T-duality), so the slider goes from R = 1 out. Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
-spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
+spin with it, or have a **flux** threaded through it, sliding its momenta apart. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
 heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
 quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
@@ -37,7 +37,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key), or with A slide moves on Flux up to half a flux quantum threaded through it, and its own heater |
 
 ## The physics
 
@@ -318,6 +318,41 @@ on. The plugins show the slider's own radius: a host's text for a value can't re
 | 24 | adds 4/3, 5/2, 7 … 12 |
 | 128 | every p/q with pq ≤ 64 |
 
+**A flux through the ring.** The circle's boson has a U(1) symmetry for its windings, the shifts
+of the dual field X̃, and the ring can be threaded with a background field for it, a flux Φ whose
+holonomy round the ring is e^(2πiΦ/Φ₀): a field of winding n picks up e^(2πinΦ/Φ₀) going once round.
+The ring's states are then the twisted sector's, and every momentum is shifted by a = Φ/Φ₀,
+
+  h = ((m + a)/R + nR)²/4,  h̄ = ((m + a)/R − nR)²/4,  spin (m + a)n,
+
+as the angular momentum of an electron on a ring threaded by a flux it never touches is
+(Aharonov and Bohm; Byers and Yang): here the rotor is the boson's zero mode, its momentum states
+the ladder 1, 4, 9 … × the note. Its new ground state, m = 0 at a²/2R², is where the ring's
+energies are measured from, so the oscillation and winding lines stay put and the momentum lines
+move, (m² + 2ma)/2R²: each of 1, 4, 9, 16 … × the note splits in two, the states turning one way
+and the other, and at half a quantum the ladder is m(m + 1) × the note, 2, 6, 12, 20 …, each twice
+(the key's own note gone into a second ground state, m = −1): the fields of odd winding are now
+antiperiodic round the ring. A whole quantum is no flux again, every state moved up one; the
+spectrum at a, −a and a + 1 is one. The note stays the untwisted ring's, so the lines slide against
+the key's pitch rather than taking it with them. Spins are no longer whole, so with the pickups
+apart a flux also turns each spinning line between the ears. In time instead of space the same twist
+is the symmetry inserted in the trace: the tests check Z_Φ(τ), the momenta shifted, against Z with
+e^(2πian) inserted at −1/τ, to 10⁻¹², and every probe on the twisted ring (the vertex operators
+and cos(X/R), whose two halves e^(±iX/R) now take the momentum up and down by different amounts)
+against its torus two-point function. Only the circle has the flux: the orbifold's reflection
+flips the U(1), and T, O, I and every theory with c ≠ 1 here have no continuous symmetry to thread.
+Under a quench a Dirichlet brane holds the shifted momenta; a Neumann brane has no boundary state
+in the twisted sector, so it keeps its own lines. A Flux slider sets it for every ring; with
+A slide moves on Flux, an MPE note's own slide threads up to half a quantum more through its own
+ring at either end of the key (§7), the note gliding into the antiperiodic ladder and back, its lines
+landing and merging where they meet.
+
+| Preset | Flux | R | What it is |
+|---|---|---|---|
+| Half a flux quantum | ½ | 3 | the antiperiodic ring: 2, 6, 12 … × the note |
+| A quarter flux quantum | ¼ | 3 | each momentum split: ½, 1½, 3, 5 … × the note |
+| Slide threads a flux | slide | 3 | each key's slide threads its own ring |
+
 ### 7. Spin: two pickups and a turning ring
 
 A state of spin s carries momentum s round the ring. Two **pickups** θ apart round it hear it
@@ -355,7 +390,8 @@ short of v, where β would be infinite); an MPE note's own slide turns its ring 
 that speed at either end of the key, to 100 % in all (and nothing again as the finger returns to where it landed). Unlike the
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
-on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together.
+on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together. With A slide moves
+on Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
 
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
@@ -365,6 +401,8 @@ So the four real directions of the torus's two complex numbers are all on the in
 | Im τ₂ = t/2π | time: the sound itself |
 | Re τ₁ = θ/2π | Pickups apart |
 | Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
+
+and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by the windings' U(1).
 
 ### 8. Probes: striking with an operator
 
@@ -716,6 +754,12 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   holds), at 20 kHz (the power above is lost, as it would be unheard), and at Δ = 64 (800 gaps on
   the solids); the ring's energy above those is under 10⁻⁶ of its whole except in the hottest
   rings at the largest radii.
+* **The flux on the circle only, and Neumann branes without it.** The orbifold, T, O, I and the
+  theories with c ≠ 1 ignore it; a Neumann quench keeps its untwisted lines. A vertex operator on a
+  ring with a flux has no partner of its own spectrum (V and V† are not conjugate there), so line by
+  line detailed balance holds for the Hermitian probes only (T + T̄, the modulus, cos(X/R) and a
+  zero-momentum vertex operator), which the tests check. A gliding flux lands once within 10⁻³ of
+  where it goes, so that lines meeting there merge rather than beat too slowly to hear.
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
@@ -840,6 +884,14 @@ lines. A probe's rings are trimmed the same way.
   statistical light beams", *Phys. Rev. Lett.* 10, 277–279 (1963),
   [doi:10.1103/PhysRevLett.10.277](https://doi.org/10.1103/PhysRevLett.10.277): a thermal state
   of a field as a mixture of coherent states, its P function, which the String samples.
+
+* Y. Aharonov and D. Bohm, "Significance of electromagnetic potentials in the quantum theory",
+  *Phys. Rev.* 115, 485–491 (1959), [doi:10.1103/PhysRev.115.485](https://doi.org/10.1103/PhysRev.115.485),
+  and N. Byers and C. N. Yang, "Theoretical considerations concerning quantized magnetic flux in
+  superconducting cylinders", *Phys. Rev. Lett.* 7, 46–49 (1961),
+  [doi:10.1103/PhysRevLett.7.46](https://doi.org/10.1103/PhysRevLett.7.46): a flux threaded through
+  a ring shifts the angular momenta of what goes round it, and the spectrum repeats each flux
+  quantum, as the Flux does to the boson's momenta.
 
 ### Boundary states and quenches
 

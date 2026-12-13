@@ -80,7 +80,7 @@ function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
   const boundary = { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }; // a quench's, as the controls name it
-  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, boundary, primary: askedPrimary(P), live: false };
+  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, boundary, primary: askedPrimary(P), flux: P.flux, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -89,21 +89,22 @@ let play = null;
 function playing() {
   if (play) return play;
   const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
+  const threaded = r.theory === 'circle' && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
   if (r.probe === 'heat') {
-    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
+    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, flux: r.flux });
     play = { ring: r, ...got };
-    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta${threaded}`;
   } else if (r.probe === 'quench') {
-    const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, boundary: r.boundary });
+    const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, boundary: r.boundary, flux: r.flux });
     play = { ring: r, ...got };
     // τ₀ = β/2, in periods of the note (its angular frequency is Δ_gap in these units)
     const tau0 = (got.beta * model.gapOf(r.theory, r.R)) / (4 * Math.PI);
-    $('#lines-read').textContent = `${noteName(focus)} · a quench · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0.toFixed(3)} periods`;
+    $('#lines-read').textContent = `${noteName(focus)} · a quench · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0.toFixed(3)} periods${threaded}`;
   } else {
     const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
-    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta, primary: r.primary });
+    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta, primary: r.primary, flux: r.flux });
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
-    $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}`;
+    $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}${threaded}`;
   }
   spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
   return play;
@@ -495,8 +496,29 @@ const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (2dcft-model.h); T + T̄ the
 // Virasoro modes, (k, 0) and (0, k) with (k³ − k)/12.
 // A primary's (field: { h, hb }) family: h + a, h̄ + b with (2h)_a (2h̄)_b/(a! b!).
-function family(probe, g, top, field) {
+// Under a flux on the circle (tw: { a, R, primary }: a = fluxOf, 2dcft-model.h), from the twisted ground state
+// (h0, h0), h0 = a²/4r²: T + T̄'s modes (h0 + k, h0) and (h0, h0 + k) with 2k h0 + (k³ − k)/12; the modulus's
+// (h0 + i, h0) and (h0, h0 + j) with 2h0·i (2h0·j), and (h0 + i, h0 + j) with i·j; a vertex operator's (mq, nq)
+// from (a, 0) to (mq + a, nq) with its own (2h)_i (2h̄)_j over it; cos(X/r) half each of mq = ±1. top: Δ above h0's.
+function family(probe, g, top, field, tw) {
   const out = new Map();
+  if (tw && tw.a) {
+    const r = tw.R >= 1 ? tw.R : 1 / tw.R, h0 = (tw.a / r) ** 2 / 4, add = (h, hb, w) => { if (h + hb - 2 * h0 <= top + 1e-9) out.set(at(h, hb), (out.get(at(h, hb)) ?? 0) + w); };
+    if (probe === 'energy') { for (let k = 1; k <= top; k++) { const w = 2 * k * h0 + (k ** 3 - k) / 12; add(h0 + k, h0, w); add(h0, h0 + k, w); } return out; }
+    if (probe === 'modulus') {
+      for (let i = 1; i <= top; i++) { add(h0 + i, h0, 2 * h0 * i); add(h0, h0 + i, 2 * h0 * i); for (let j = 1; i + j <= top; j++) add(h0 + i, h0 + j, i * j); }
+      return out;
+    }
+    // (in the frame of R ≥ 1, where the flux shifts the momentum)
+    const ops = probe === 'lightest' ? [[1, 0, 0.5], [-1, 0, 0.5]] : [[tw.R >= 1 ? tw.primary.m : tw.primary.n, tw.R >= 1 ? tw.primary.n : tw.primary.m, 1]];
+    for (const [mq, nq, share] of ops) {
+      const h = (mq / r + nq * r) ** 2 / 4, hb = (mq / r - nq * r) ** 2 / 4, x = mq + tw.a, ht = (x / r + nq * r) ** 2 / 4, hbt = (x / r - nq * r) ** 2 / 4;
+      const poch = (y) => { const c = [1]; for (let i = 1; i <= top + 1; i++) c.push((c[i - 1] * (2 * y + i - 1)) / i); return c; };
+      const pa = poch(h), pb = poch(hb);
+      for (let i = 0; ht + hbt - 2 * h0 + i <= top; i++) for (let j = 0; ht + hbt - 2 * h0 + i + j <= top; j++) add(ht + i, hbt + j, share * pa[i] * pb[j]);
+    }
+    return out;
+  }
   if (probe === 'energy') {
     for (let k = 2; k <= top; k++) { out.set(at(k, 0), (k ** 3 - k) / 12); out.set(at(0, k), (k ** 3 - k) / 12); }
     return out;
@@ -511,8 +533,10 @@ animate(() => {
   const { ctx, w, h } = fit($('#states'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1, g = model.gapOf(t, R);
-  const key = `${t} ${R.toFixed(4)}`;
-  if (!statesOf || statesOf.key !== key) statesOf = { key, states: model.states(t, R, STATES_TOP * g, 6000) };
+  // under a flux (the circle's), the twisted sector's states, each Δ from its ground state's, d0 (2dcft-model.h)
+  const a = t === 'circle' ? model.fluxOf(ring.flux ?? 0) : 0, d0 = a ? (a / (R >= 1 ? R : 1 / R)) ** 2 / 2 : 0;
+  const key = `${t} ${R.toFixed(4)} ${a.toFixed(4)}`;
+  if (!statesOf || statesOf.key !== key) statesOf = { key, states: model.states(t, R, STATES_TOP * g + d0, 6000, a) };
   const S = Math.max(4, Math.ceil(STATES_TOP * g + 1));
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
   const X = (s) => padL + ((w - padL - padR) * (s + S)) / (2 * S), Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
@@ -529,30 +553,31 @@ animate(() => {
   let weight, what = '';
   if (ring.probe === 'quench') {
     const b = ring.boundary ?? {}, bkey = `${key} ${b.neumann ? 1 : 0} ${b.at ?? 0} ${b.r ?? 1} ${b.s ?? 1}`;
+    // (a Neumann brane keeps its state without the flux, whose spinless states the flux does not hold: nothing is lit then)
     if (!quenchOf || quenchOf.key !== bkey) {
       const m = new Map();
-      for (const l of model.quenchLines(t, R, STATES_TOP * g, 8000, b)) m.set(at(l.d / 2, l.d / 2), (m.get(at(l.d / 2, l.d / 2)) ?? 0) + l.w);
+      for (const l of model.quenchLines(t, R, STATES_TOP * g, 8000, b, a)) { const h = (l.d + (b.neumann ? 0 : d0)) / 2; m.set(at(h, h), (m.get(at(h, h)) ?? 0) + l.w); }
       quenchOf = { key: bkey, weights: m };
     }
-    weight = (st) => { const d = st.h + st.hb; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
+    weight = (st) => { const d = st.h + st.hb - d0; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
     what = ' · lit by its boundary state';
   } else if (ring.probe !== 'heat' && beta === Infinity) {
-    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null);
+    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, { a, R, primary: ring.primary });
     weight = (st) => {
-      const d = st.h + st.hb, a = d / note;
+      const d = st.h + st.hb - d0, a = d / note;
       return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * a * P.pulse) ** 2) - (Math.max(a, 0.5) - 1) * (ring.cooled || 0));
     };
     what = ` · lit by ${probeName(ring)}`;
   } else {
-    weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
+    weight = (st) => st.count * (st.h + st.hb - d0) * Math.exp(-beta * (st.h + st.hb - d0 - ring.omega * (st.h - st.hb)));
     if (ring.probe !== 'heat') what = ' · lit by its own heat';
   }
   let most = 0;
-  for (const st of statesOf.states) if (st.h + st.hb > 0) most = Math.max(most, weight(st));
+  for (const st of statesOf.states) if (st.h + st.hb - d0 > 1e-12) most = Math.max(most, weight(st));
   const pal = palette(), theta = (P.pickups * Math.PI) / 180;
   for (const st of statesOf.states) {
-    const d = st.h + st.hb;
-    if (d <= 0) continue;
+    const d = st.h + st.hb - d0;
+    if (d <= 1e-12 || d > STATES_TOP * g) continue;
     const share = most > 0 ? weight(st) / most : 0, x = X(st.h - st.hb), y = Y(d / g);
     ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
     ctx.fillStyle = share > 1e-4 ? phaseColour(spinPhase(st.h - st.hb, theta), pal) : css('--muted');
@@ -590,12 +615,13 @@ animate(() => {
   let field = null, fieldText = 'no boson: the ring itself';
   if (onLine(t)) {
     const b = ring.probe === 'quench' ? Infinity : beta, om = ring.omega || 0;
-    field = fieldState(t, R, b * (1 - om), b * (1 + om), struck.seed);
+    field = fieldState(t, R, b * (1 - om), b * (1 + om), struck.seed, ring.flux ?? 0);
     // (a Dirichlet brane on the orbifold stands where Brane position puts it, X = πR·at; one on the circle, and a
     // Neumann brane's X, anywhere: the strike's own draw)
     if (ring.probe === 'quench') field.phi0 = t === 'orbifold' && !ring.boundary?.neumann ? Math.PI * (ring.boundary?.at ?? 0) : struck.seed.phi0;
     fieldText = field.sector === 'twisted' ? `twisted at X = ${field.fixed ? 'πR' : '0'}`
-      : `${t === 'orbifold' ? 'untwisted, ' : ''}momentum m = ${Math.abs(field.m)}, winding n = ${Math.abs(field.w)}`;
+      : Number.isInteger(field.m) && Number.isInteger(field.w) ? `${t === 'orbifold' ? 'untwisted, ' : ''}momentum m = ${Math.abs(field.m)}, winding n = ${Math.abs(field.w)}`
+        : `momentum m + Φ/Φ₀ = ${field.m.toFixed(2)}, winding n = ${field.w.toFixed(2)}`;
   }
   const phi = field ? fieldGrid(field, [since], STRING_POINTS) : null;
   // the probe's energy: its family's density, as the engine has it now; the ring's heat: even round it
@@ -611,7 +637,7 @@ animate(() => {
     }
     pulse = pulseOf;
     peak = P.energy * note * pulse.top;
-    if (beta < Infinity && !field) glow = glowOf(model.ensemble(t, R, beta, ring.omega || 0).mean / (2 * Math.PI));
+    if (beta < Infinity && !field) glow = glowOf(model.ensemble(t, R, beta, ring.omega || 0, ring.flux ?? 0).mean / (2 * Math.PI));
   } else if (!field || ring.probe === 'quench') glow = glowOf((ring.eps * note) / (2 * Math.PI));
   const E = ring.eps * note;
   const lookup = (v, x) => { const n = v.length, y = ((((x / (2 * Math.PI)) % 1) + 1) % 1) * n, i = Math.floor(y), f = y - i; return v[i % n] * (1 - f) + v[(i + 1) % n] * f; };
