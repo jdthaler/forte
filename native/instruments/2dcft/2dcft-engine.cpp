@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
 
 #include "forte/dsp.h"
 #include "forte/fdlibm.h"
@@ -399,10 +400,6 @@ uint64_t mix(uint64_t x) {
   x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
   return x ^ (x >> 31);
 }
-// The theory the controls name (2dcft-params.js theoryId): the Central charge switch's range, and in it the minimal
-// model by series and m (m the nearest the series has: D from 5, E only at 11, 12, 17, 18, 29 and 30), the c = 1
-// theory, or past c = 1 the Family's theory by k, m (the N = 1 models from 5, Ising × the A series from 4: at 3 it
-// is Ising², c = 1) or the Other list.
 int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, at each A, then D (m ≥ 5), then E
   static constexpr int E_AT[] = {11, 12, 17, 18, 29, 30};
   const auto hasE = [](int q) { for (int e : E_AT) if (e == q) return true; return false; };
@@ -412,24 +409,62 @@ int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, a
   for (int q = 3; q < m; q++) i += 1 + (q >= 5) + hasE(q);
   return i + (series == series_::D ? 1 : series == series_::E ? 1 + (m >= 5) : 0);
 }
-Theory theoryOf(const double *P) {
-  const int charge = std::clamp((int)std::lround(P[p::charge]), 0, (int)charge_::above);
-  if (charge == charge_::below) {
-    const int series = std::clamp((int)std::lround(P[p::series]), 0, (int)series_::E);
-    return static_cast<Theory>(MINIMAL0 + minimalIndex(series, std::clamp((int)std::lround(P[p::m]), 3, 30)));
+// The theory the controls name (2dcft-params.js member): the Family's, and in it the one its sliders or list name. A
+// family that runs across c = 1 names a minimal model below it, and at it a point of the orbifold line, pinned at its
+// radius (the ℤ₄ parafermions at √3, the N = 1 model m = 4 and the coset SU(2)₂ × SU(2)₂ / SU(2)₄ at √6); R is 0
+// where the ring's radius is the Radius's.
+struct Member { Theory theory; double R = 0; };
+// a theory past c = 1 by its id (All 1 < c < 3/2's keys, 2dcft-params.js KNOWN): Z5 … Z9, N5 … N30, Ising × a minimal
+// model (IA4 …), W5, W6, C33, C43, TT
+Theory knownTheory(const char *id) {
+  const int n = std::atoi(id + (id[0] == 'I' ? 2 : 1));
+  switch (id[0]) {
+    case 'Z': return static_cast<Theory>(BEYOND0 + n - 5);
+    case 'N': return static_cast<Theory>(BEYOND0 + 5 + n - 5);
+    case 'I': return static_cast<Theory>(ISING0 + minimalIndex(id[1] == 'D' ? series_::D : id[1] == 'E' ? series_::E : series_::A, n));
+    case 'W': return static_cast<Theory>(BEYOND0 + 31 + (n == 6));
+    case 'C': return static_cast<Theory>(BEYOND0 + 33 + (id[1] == '4'));
+    default: return static_cast<Theory>(BEYOND0 + 35); // TT
   }
-  if (charge == charge_::above) {
-    const int series = std::clamp((int)std::lround(P[p::series]), 0, (int)series_::E);
-    const int m = std::clamp((int)std::lround(P[p::m]), 3, 30);
-    switch (std::clamp((int)std::lround(P[p::family]), 0, (int)family_::other)) {
-      case family_::parafermions: return static_cast<Theory>(BEYOND0 + std::clamp((int)std::lround(P[p::k]), 5, 9) - 5);
-      case family_::superconformal: return static_cast<Theory>(BEYOND0 + 5 + std::max(m, 5) - 5);
-      case family_::ising: return static_cast<Theory>(ISING0 + minimalIndex(series, series == series_::A ? std::max(m, 4) : m));
-      default: return static_cast<Theory>(BEYOND0 + 31 + std::clamp((int)std::lround(P[p::other]), 0, 4));
+}
+Member memberOf(const double *P) {
+  const auto whole = [&](int id, int lo, int hi) { return std::clamp((int)std::lround(P[id]), lo, hi); };
+  const auto minimal = [](int series, int m) { return static_cast<Theory>(MINIMAL0 + minimalIndex(series, m)); };
+  const auto beyond = [](int i) { return static_cast<Theory>(BEYOND0 + i); }; // Z5 … Z9, N5 … N30, W5, W6, C33, C43, TT
+  const int series = whole(p::series, 0, series_::E), m = whole(p::m, 3, 30);
+  switch (whole(p::theory, 0, theory_::tt)) {
+    case theory_::minimal: return {minimal(series, m)};
+    case theory_::orbifold: return {ORBIFOLD};
+    case theory_::isolated: return {static_cast<Theory>(TETRAHEDRAL + whole(p::isolated, 0, 2))};
+    case theory_::parafermions: {
+      const int k = whole(p::k, 2, 9);
+      if (k == 2) return {minimal(series_::A, 3)};
+      if (k == 3) return {minimal(series_::D, 5)};
+      if (k == 4) return {ORBIFOLD, std::sqrt(3.0)};
+      return {beyond(k - 5)};
     }
+    case theory_::superconformal:
+      if (m == 3) return {minimal(series_::A, 4)};
+      if (m == 4) return {ORBIFOLD, std::sqrt(6.0)};
+      return {beyond(5 + m - 5)};
+    case theory_::w3: {
+      const int q = whole(p::p, 4, 6);
+      return {q == 4 ? minimal(series_::D, 5) : beyond(31 + q - 5)};
+    }
+    case theory_::coset: { // k and l one theory either way round; l at most the largest under c = 3/2
+      const int k = whole(p::ck, 1, 4), l = std::min(whole(p::cl, 1, 28), k <= 2 ? 28 : 7 - k);
+      const int a = std::min(k, l), b = std::max(k, l);
+      if (a == 1) return {minimal(series_::A, b + 2)};
+      if (a == 2) return b == 2 ? Member{ORBIFOLD, std::sqrt(6.0)} : Member{beyond(5 + b + 2 - 5)};
+      return {beyond(b == 3 ? 33 : 34)};
+    }
+    case theory_::ising: return {static_cast<Theory>(ISING0 + minimalIndex(series, m))};
+    case theory_::tt: return {beyond(35)};
+    case theory_::allBelow: return {static_cast<Theory>(MINIMAL0 + whole(p::below, 0, (int)std::size(kKeys_below) - 1))};
+    case theory_::allOne: return {static_cast<Theory>(CIRCLE + whole(p::one, 0, (int)std::size(kKeys_one) - 1))};
+    case theory_::allAbove: return {knownTheory(kKeys_above[whole(p::above, 0, (int)std::size(kKeys_above) - 1)])};
+    default: return {CIRCLE};
   }
-  // c = 1: the circle, the orbifold, T, O, I, in the catalog's order (2dcft-model.h Theory)
-  return static_cast<Theory>(std::clamp((int)std::lround(P[p::theory]), 0, (int)theory_::icosahedral));
 }
 Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, PROBES - 1)); }
 bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
@@ -439,7 +474,7 @@ void CftEngine::Voice::clear() {
   on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1; fixedR = 0;
 }
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
@@ -488,18 +523,19 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
 
 // A strike leaves energy in the key's ring: the hardest strike's times the velocity squared, as a
 // mallet's kinetic energy goes. A ring still hot from the last takes it on top (energies add), if it
-// is a ring of the theory and the probe the controls now name; one of another (a preset or the
+// is a ring of the theory (at the radius its family pins, if one does) and the probe the controls now name; one of another (a preset or the
 // controls changed since it was struck) is let go as at key-up, and the strike makes a new ring.
 void CftEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key > 127 || !(velocity > 0)) return;
   presses.reset(key);
-  const Theory theory = theoryOf(P.data());
+  const Member member = memberOf(P.data());
+  const Theory theory = member.theory;
   Probe probe = probeOf(P[p::probe]);
   if (!probeExists(probe, theory)) probe = HEAT; // no boundary state built, or no modulus: struck with heat
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
-    if (x.ring.theory == theory && x.probe == probe) { v = &x; break; }
+    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe) { v = &x; break; }
     x.retired = true; x.down = false; if (!sustain) x.damped = true;
   }
   if (!v) {
@@ -516,7 +552,8 @@ void CftEngine::noteOn(int key, double velocity) {
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * expr.bendOf(key);
     lock.set((int)P[p::lock]);
-    v->lnR = lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
+    v->fixedR = member.R;
+    v->lnR = member.R > 0 ? fd::log(member.R) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v->omega = std::clamp(P[p::rotation] + expr.slideOr(key, 0), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation
     v->ring.start(theory, probe == QUENCH);
     v->probe = probe;
@@ -591,7 +628,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
     if (!v.on) continue;
     // the radius, the rim speed (Rotation, or the note's own slide) and the size, gliding; the
     // energy: cooling, the damper, the heater
-    const double lnTarget = lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
+    const double lnTarget = v.fixedR > 0 ? fd::log(v.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
     v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + expr.slideOr(v.key, 0), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
     const double omega = v.omega;

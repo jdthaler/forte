@@ -11,7 +11,9 @@
 // it (dress() returns { show } for the page to call when the value changes, which a plain slider
 // has too: it lights the fader's slot up to the value). Forte's own console gets faces on every
 // page: Output's Room is a knob and its Venue a selector (BY_ID). `pedal: true` on a checkbox above
-// the keys draws it as a pedal (shared/layout.js). Styled in shared/layout.css.
+// the keys draws it as a pedal (shared/layout.js). `slider: true` on a dropdown draws it as a plain
+// slider with a stop for each option, in the list's order, the option's name its readout: for a long
+// list with an order of its own (2d CFTs' theories in order of c). Styled in shared/layout.css.
 
 const BY_ID = { room: 'knob', venue: 'selector' };
 export const faceOf = (p) => p.face ?? BY_ID[p.id];
@@ -29,6 +31,7 @@ export function dress(wrap, p, input, { reset = () => {}, toSlider = null } = {}
   // a slider is a fader whose slot lights from its left end to the cap (--fill)
   const fill = () => input.style.setProperty('--fill', `${+input.value / 10}%`);
   if (input?.type === 'range') { input.addEventListener('input', fill); fill(); }
+  if (p.slider && input?.tagName === 'SELECT') return listSlider(wrap, input, reset);
   const face = faceOf(p);
   if (!face || !input) return input?.type === 'range' ? { show: fill } : null;
   wrap.dataset.face = face;
@@ -62,6 +65,37 @@ export function dress(wrap, p, input, { reset = () => {}, toSlider = null } = {}
     lab.prepend(t);
   }
   return null; // the checkboxes' faces are their label, restyled
+}
+
+// A dropdown as a slider: a stop for each option, the option's name its readout, which keeps the room
+// the longest name takes (data-widest, as a slider's). The dropdown stays, out of sight, the control
+// the page sets and reads; the slider takes its id, so its label names the slider. show() follows it.
+function listSlider(wrap, select, reset) {
+  const lab = wrap.querySelector('label'), n = select.options.length;
+  const row = document.createElement('div'), val = document.createElement('span'), range = document.createElement('input');
+  row.className = 'row'; val.className = 'val';
+  val.dataset.widest = [...select.options].map((o) => o.text).sort((a, b) => b.length - a.length)[0] ?? '';
+  range.type = 'range'; range.min = 0; range.max = Math.max(1, n - 1); range.step = 1;
+  range.id = select.id; select.removeAttribute('id'); select.hidden = true; select.tabIndex = -1;
+  row.append(lab, val);
+  wrap.insertBefore(row, select);
+  wrap.insertBefore(range, select);
+  const show = () => {
+    const i = Math.max(0, select.selectedIndex), text = select.options[i]?.text ?? '';
+    range.value = i; val.textContent = text;
+    range.setAttribute('aria-valuetext', text);
+    range.style.setProperty('--fill', `${(100 * i) / Math.max(1, n - 1)}%`);
+  };
+  range.addEventListener('input', () => {
+    if (+range.value !== select.selectedIndex) {
+      select.selectedIndex = +range.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    show();
+  });
+  range.addEventListener('dblclick', reset);
+  show();
+  return { el: range, show };
 }
 
 // A knob for a range input (0–1000, as the pages build them): drag up or right to turn it (Shift

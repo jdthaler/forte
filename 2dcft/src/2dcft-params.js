@@ -10,10 +10,10 @@ import { TUNING_GROUP } from '../../shared/tuning.js';
 const seconds = (v) => `${v < 0.995 ? v.toFixed(2) : v.toFixed(1)} s`;
 const quanta = (v) => `${v < 9.95 ? v.toFixed(1) : v.toFixed(0)} quanta`;
 const periods = (v) => `${v.toFixed(3)} periods`;
-const onLine = (P) => P.charge === 'one' && (P.theory === 'circle' || P.theory === 'orbifold');
-// The Rational lock, as the engine's (2dcft-model.h RationalLock): the R² = p/q the Radius knob K holds the ring on
+const onLine = (P) => P.theory === 'circle' || P.theory === 'orbifold' || (P.theory === 'allOne' && (P.one === 'circle' || P.one === 'orbifold'));
+// The Rational lock, as the engine's (2dcft-model.h RationalLock): the R² = p/q the Radius slider K holds the ring on
 // with the lock at N, or null when it is off. The rationals with 2pq ≤ N in reach, in increasing order; each holds
-// the knob's travel out to where it meets the next, the gap between them shared in proportion to 1/pq.
+// the slider's travel out to where it meets the next, the gap between them shared in proportion to 1/pq.
 const R_LO = 0.125, R_HI = 8;
 let lockList = { N: -1, list: [] };
 const rationalsHeld = (N) => {
@@ -66,17 +66,33 @@ for (let m = 5; m <= 30; m++) BEYONDS.push([`N${m}`, `N = 1 minimal model, m = $
 BEYONDS.push(['W5', 'W₃ minimal model W₃(5, 6): c = 6/5'], ['W6', 'W₃ minimal model W₃(6, 7): c = 10/7']);
 BEYONDS.push(['C33', 'SU(2)₃ × SU(2)₃ / SU(2)₆: c = 27/20'], ['C43', 'SU(2)₄ × SU(2)₃ / SU(2)₇: c = 22/15']);
 BEYONDS.push(['TT', 'Tricritical Ising²: c = 7/5']);
-// The Central charge switch picks where the ring's theory is: 0 < c < 1 (the minimal models, by series and m),
-// c = 1 (the Theory selector: the circle, the orbifold or one of the three isolated theories) or 1 < c < 3/2 (the
-// Family selector, and in it k, m or a list). theoryId gives the model's id for the controls (2dcft-wasm.js
-// THEORIES), as the engine does (2dcft-engine.cpp theoryOf); controlsOf is its inverse.
+// The Family list picks a family of theories, and the sliders (or a short list) under it one in it. Some families
+// run from below c = 1 to above it, so a theory met elsewhere is one of them too: where one is at c = 1 it is a point
+// of the c = 1 lines (the ℤ₄ parafermions are the orbifold at R = √3), and below 1 a minimal model. member(P) gives
+// the theory the controls name, as the engine does (2dcft-engine.cpp memberOf): the model's id (2dcft-wasm.js
+// THEORIES), and the radius where the family pins a point of the lines. controlsOf is its inverse, to the first
+// family a theory is in.
 export const ISOLATED = [['tetrahedral', 'Tetrahedral (SU(2)₁ / T)'], ['octahedral', 'Octahedral (SU(2)₁ / O)'], ['icosahedral', 'Icosahedral (SU(2)₁ / I)']];
-export const C1 = [['circle', 'Circle (a compact boson)'], ['orbifold', 'Orbifold (the boson on a line segment)'], ...ISOLATED];
-export const FAMILIES = [['parafermions', 'ℤ_k parafermions'], ['superconformal', 'N = 1 minimal models'], ['ising', 'Ising × a minimal model'], ['other', 'Other theories']];
-export const OTHERS = BEYONDS.filter(([id]) => !/^[ZN]/.test(id));
-// The known theories with 1 < c < 3/2 in order of c, those of one c in the order above (ℤ_k, N = 1, Ising × a
-// minimal model, W₃, the cosets, tricritical Ising²), for the Theory space view: [id, name, c as [numerator,
-// denominator]]. Ising × Ising has c = 1: it is the orbifold at R = √2, and plays there.
+export const C1 = [['circle', 'Circle (a compact boson)'], ['orbifold', 'Orbifold (the boson on a segment)'], ...ISOLATED];
+export const FAMILIES = [
+  ['allBelow', 'All 0 < c < 1, in order of c'],
+  ['allOne', 'All c = 1'],
+  ['allAbove', 'All 1 < c < 3/2 known, in order of c'],
+  ['minimal', 'Minimal models: 0 < c < 1'],
+  ['circle', 'Circle (a compact boson): c = 1'],
+  ['orbifold', 'Orbifold (the boson on a segment): c = 1'],
+  ['isolated', 'Isolated theories T, O, I: c = 1'],
+  ['parafermions', 'ℤ_k parafermions: ½ ≤ c < 3/2'],
+  ['superconformal', 'N = 1 minimal models: 7/10 ≤ c < 3/2'],
+  ['w3', 'W₃ minimal models: 4/5 ≤ c < 3/2'],
+  ['coset', 'SU(2) cosets: ½ ≤ c < 3/2'],
+  ['ising', 'Ising × a minimal model: 1 ≤ c < 3/2'],
+  ['tt', 'Tricritical Ising²: c = 7/5'],
+];
+export const C1_IDS = C1.map(([id]) => id);
+// The known theories with 1 < c < 3/2 in order of c, those of one c in the order ℤ_k, N = 1, Ising × a minimal
+// model, W₃, the cosets, tricritical Ising² (All 1 < c < 3/2): [id, name, c as [numerator, denominator]]. Ising ×
+// Ising has c = 1: it is the orbifold at R = √2, and plays there.
 const SHORT = { A4: 'tricritical Ising', A5: 'tetracritical Ising', D5: 'three-state Potts', A6: 'pentacritical Ising', D6: 'tricritical Potts' };
 const cFrac = (id) => {
   const n = +id.replace(/^\D+/, '');
@@ -92,84 +108,168 @@ const shortName = (id) => {
   if (id[0] === 'I') return `Ising × ${SHORT[id.slice(1)] ?? `${id[1] === 'E' ? E[n] : id[1]}, m = ${n}`}`;
   return { W5: 'W₃(5, 6)', W6: 'W₃(6, 7)', C33: 'SU(2)₃ × SU(2)₃ / SU(2)₆', C43: 'SU(2)₄ × SU(2)₃ / SU(2)₇', TT: 'tricritical Ising²' }[id];
 };
-const byFamily = [...BEYONDS.filter(([id]) => /^[ZN]/.test(id)), ...ISINGS.filter(([id]) => id !== 'IA3'), ...OTHERS].map(([id]) => id);
+const byFamily = [...BEYONDS.filter(([id]) => /^[ZN]/.test(id)), ...ISINGS.filter(([id]) => id !== 'IA3'), ...BEYONDS.filter(([id]) => !/^[ZN]/.test(id))].map(([id]) => id);
 export const KNOWN = byFamily.map((id, i) => ({ id, i, c: cFrac(id) }))
   .sort((a, b) => a.c[0] * b.c[1] - b.c[0] * a.c[1] || a.i - b.i)
   .map(({ id, c }) => [id, `${shortName(id)} · c = ${frac(c[0], c[1])}`, c]);
+const SQRT3 = Math.sqrt(3), SQRT6 = Math.sqrt(6);
 const E_AT = [11, 12, 17, 18, 29, 30];
-const above = (P, family) => P.charge === 'above' && P.family === family;
-const withSeries = (P) => P.charge === 'below' || above(P, 'ising');
-const withM = (P) => withSeries(P) || above(P, 'superconformal');
-// the m a theory with an m plays: the knob's, the nearest the family has: the minimal models' D series from m = 5,
-// E only at 11, 12, 17, 18, 29 and 30; Ising × the A series from 4 (at 3 it is Ising², c = 1); the N = 1 models
-// from 5 (below, they are theories met elsewhere)
+const whole = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
+const withSeries = (P) => P.theory === 'minimal' || P.theory === 'ising';
+const withM = (P) => withSeries(P) || P.theory === 'superconformal';
+// the m a theory with an m plays: the slider's, or with a series the nearest it has (D from m = 5, E only at 11, 12,
+// 17, 18, 29 and 30)
 export const mOf = (P) => {
-  const m = Math.min(30, Math.max(3, Math.round(P.m)));
-  if (above(P, 'superconformal')) return Math.max(5, m);
+  const m = whole(P.m, 3, 30);
+  if (!withSeries(P)) return m;
   if (P.series === 'D') return Math.max(5, m);
   if (P.series === 'E') return E_AT.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
-  return P.charge === 'above' ? Math.max(4, m) : m;
+  return m;
 };
-export const theoryId = (P) => {
-  if (P.charge === 'below') return `${P.series}${mOf(P)}`;
-  if (P.charge !== 'above') return P.theory;
-  switch (P.family) {
-    case 'parafermions': return `Z${Math.min(9, Math.max(5, Math.round(P.k)))}`;
-    case 'superconformal': return `N${mOf(P)}`;
-    case 'ising': return `I${P.series}${mOf(P)}`;
-    default: return P.other;
+// the coset's l: the slider's, or the largest under c = 3/2 at its k (from k = 3, l ≤ 7 − k)
+export const lOf = (P) => Math.min(whole(P.cl, 1, 28), whole(P.ck, 1, 4) <= 2 ? 28 : 7 - whole(P.ck, 1, 4));
+export const member = (P) => {
+  switch (P.theory) {
+    case 'minimal': return { id: `${P.series}${mOf(P)}` };
+    case 'isolated': return { id: P.isolated };
+    case 'parafermions': { const k = whole(P.k, 2, 9); return k === 2 ? { id: 'A3' } : k === 3 ? { id: 'D5' } : k === 4 ? { id: 'orbifold', R: SQRT3 } : { id: `Z${k}` }; }
+    case 'superconformal': { const m = mOf(P); return m === 3 ? { id: 'A4' } : m === 4 ? { id: 'orbifold', R: SQRT6 } : { id: `N${m}` }; }
+    case 'w3': { const p = whole(P.p, 4, 6); return { id: p === 4 ? 'D5' : `W${p}` }; }
+    case 'coset': { // k and l one theory either way round: a level 1 makes a minimal model, a level 2 an N = 1 one
+      const k = whole(P.ck, 1, 4), l = lOf(P), a = Math.min(k, l), b = Math.max(k, l);
+      if (a === 1) return { id: `A${b + 2}` };
+      if (a === 2) return b === 2 ? { id: 'orbifold', R: SQRT6 } : { id: `N${b + 2}` };
+      return { id: b === 3 ? 'C33' : 'C43' };
+    }
+    case 'ising': return { id: `I${P.series}${mOf(P)}` };
+    case 'tt': return { id: 'TT' };
+    case 'allBelow': return { id: P.below };
+    case 'allOne': return { id: P.one };
+    case 'allAbove': return { id: P.above };
+    default: return { id: P.theory }; // the circle, the orbifold
   }
 };
+export const theoryId = (P) => member(P).id;
 export const controlsOf = (id) => {
-  if (/^[ADE]\d+$/.test(id)) return { charge: 'below', series: id[0], m: +id.slice(1) };
-  if (id === 'IA3') return { charge: 'one', theory: 'orbifold', radius: Math.SQRT2 }; // Ising² is the orbifold at √2
-  if (/^I[ADE]\d+$/.test(id)) return { charge: 'above', family: 'ising', series: id[1], m: +id.slice(2) };
-  if (/^Z\d$/.test(id)) return { charge: 'above', family: 'parafermions', k: +id.slice(1) };
-  if (/^N\d+$/.test(id)) return { charge: 'above', family: 'superconformal', m: +id.slice(1) };
-  if (OTHERS.some(([x]) => x === id)) return { charge: 'above', family: 'other', other: id };
-  return { charge: 'one', theory: id };
+  if (/^[ADE]\d+$/.test(id)) return { theory: 'minimal', series: id[0], m: +id.slice(1) };
+  if (/^I[ADE]\d+$/.test(id)) return { theory: 'ising', series: id[1], m: +id.slice(2) };
+  if (/^Z\d$/.test(id)) return { theory: 'parafermions', k: +id.slice(1) };
+  if (/^N\d+$/.test(id)) return { theory: 'superconformal', m: +id.slice(1) };
+  if (/^W\d$/.test(id)) return { theory: 'w3', p: +id.slice(1) };
+  if (id === 'C33' || id === 'C43') return { theory: 'coset', ck: +id[1], cl: +id[2] };
+  if (id === 'TT') return { theory: 'tt' };
+  if (ISOLATED.some(([x]) => x === id)) return { theory: 'isolated', isolated: id };
+  return { theory: id };
 };
-const isRational = (P) => P.charge !== 'one';
-// what a strike does: the probe, or heat where the theory lacks it (no modulus past the c = 1 catalog; a quench
-// only where a boundary state is built: the two lines, the minimal models' A series, Ising times one, and
-// every theory past c = 1 but those)
+// the radius the ring is at: the family's point of the lines, or the Radius (held by the Rational lock, if on)
+export const radiusOf = (P) => {
+  const fixed = member(P).R;
+  if (fixed) return fixed;
+  const r = onLine(P) ? lockedRational(P.radius, P.lock) : null;
+  return r ? Math.sqrt(r.p / r.q) : P.radius;
+};
+// The theories with names of their own, for the Named theory list (a page's alone): [key, name, its controls in each
+// family it is in]. Choosing one sets the controls for it in the family on show, where it is one of it, else in the
+// first; the list shows the name of the theory the controls name (namedOf), or none.
+export const NAMED_THEORIES = [
+  ['ising', 'Ising model: c = ½', { theory: 'minimal', series: 'A', m: 3 }, { theory: 'parafermions', k: 2 }, { theory: 'coset', ck: 1, cl: 1 }],
+  ['tricritical', 'Tricritical Ising model: c = 7/10', { theory: 'minimal', series: 'A', m: 4 }, { theory: 'superconformal', m: 3 }, { theory: 'coset', ck: 1, cl: 2 }],
+  ['potts', 'Three-state Potts model: c = 4/5', { theory: 'minimal', series: 'D', m: 5 }, { theory: 'parafermions', k: 3 }, { theory: 'w3', p: 4 }],
+  ['tetracritical', 'Tetracritical Ising model: c = 4/5', { theory: 'minimal', series: 'A', m: 5 }, { theory: 'coset', ck: 1, cl: 3 }],
+  ['tricriticalPotts', 'Tricritical three-state Potts model: c = 6/7', { theory: 'minimal', series: 'D', m: 6 }],
+  ['su2', 'SU(2)₁, the self-dual circle: c = 1', { theory: 'circle', radius: 1 }],
+  ['n2', 'N = 2 superconformal point: c = 1', { theory: 'circle', radius: Math.sqrt(1.5) }],
+  ['dirac', 'Dirac fermion: c = 1', { theory: 'circle', radius: Math.SQRT2 }],
+  ['kt', 'Kosterlitz–Thouless point: c = 1', { theory: 'circle', radius: 2 }, { theory: 'orbifold', radius: 1 }],
+  ['ising2', 'Ising², two Ising models: c = 1', { theory: 'orbifold', radius: Math.SQRT2 }, { theory: 'ising', series: 'A', m: 3 }],
+  ['z4', 'ℤ₄ parafermions: c = 1', { theory: 'orbifold', radius: SQRT3 }, { theory: 'parafermions', k: 4 }],
+  ['potts4', 'Four-state Potts model: c = 1', { theory: 'orbifold', radius: 2 }],
+  ...ISOLATED.map(([id, name]) => [id, `${name}: c = 1`, { theory: 'isolated', isolated: id }]),
+  ['z5', 'ℤ₅ parafermions: c = 8/7, the lowest known above 1', { theory: 'parafermions', k: 5 }],
+  ['tt', 'Tricritical Ising²: c = 7/5', { theory: 'tt' }],
+];
+// The families that run across c = 1, member by member, for the Theory space view: the controls that name each,
+// and its c as [numerator, denominator]. The cosets once each way round (k ≤ l), under c = 3/2.
+const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+export const cOfCoset = (k, l) => [3 * k * l * (k + l + 4), (k + 2) * (l + 2) * (k + l + 2)];
+export const SERIES = {
+  parafermions: span(2, 9).map((k) => ({ controls: { k }, c: [2 * (k - 1), k + 2] })),
+  superconformal: span(3, 30).map((m) => ({ controls: { m }, c: [3 * m * (m + 2) - 24, 2 * m * (m + 2)] })),
+  w3: span(4, 6).map((p) => ({ controls: { p }, c: [2 * p * (p + 1) - 24, p * (p + 1)] })),
+  coset: [...span(1, 28).map((l) => [1, l]), ...span(2, 28).map((l) => [2, l]), [3, 3], [3, 4]].map(([ck, cl]) => ({ controls: { ck, cl }, c: cOfCoset(ck, cl) })),
+  ising: MINIMALS.map(([id]) => ({ controls: { series: id[0], m: +id.slice(1) }, c: [3 * +id.slice(1) * (+id.slice(1) + 1) - 12, 2 * +id.slice(1) * (+id.slice(1) + 1)] })),
+  tt: [{ controls: {}, c: [7, 5] }],
+};
+// the theory the controls name, as a model's id and the radius where it has one
+const playing = (P) => ({ id: theoryId(P), R: onLine(P) || member(P).R ? radiusOf(P) : null });
+const same = (a, b) => (a.id === 'orbifold' && b.id === 'IA3') || (a.id === 'IA3' && b.id === 'orbifold')
+  ? [a, b].some((x) => x.id === 'orbifold' && Math.abs(x.R - Math.SQRT2) < 1e-5) // Ising² is the orbifold at √2
+  : a.id === b.id && (a.R == null || b.R == null || Math.abs(a.R - b.R) < 1e-5);
+export const namedOf = (P) => {
+  const now = playing(P);
+  for (const [key, , ...at] of NAMED_THEORIES) if (at.some((c) => same(now, playing({ ...P, lock: 0, ...c })))) return key;
+  return 'none';
+};
+// the controls that name a named theory: in the family on show where it is one of it, else in its first; a radius off
+// the rationals the lock holds turns the lock off
+export const namedControls = (key, P) => {
+  const [, , ...at] = NAMED_THEORIES.find(([k]) => k === key);
+  let c = { ...(at.find((x) => x.theory === P.theory) ?? at[0]) };
+  // with an All entry on show, there where the theory is in its range
+  const { id, R } = playing({ ...P, lock: 0, ...c });
+  if (P.theory === 'allBelow' && MINIMALS.some(([x]) => x === id)) c = { theory: 'allBelow', below: id };
+  if (P.theory === 'allOne' && C1_IDS.includes(id)) c = { theory: 'allOne', one: id, ...(R ? { radius: R } : {}) };
+  if (P.theory === 'allAbove' && KNOWN.some(([x]) => x === id)) c = { theory: 'allAbove', above: id };
+  if (c.radius && P.lock > 0 && Math.abs(radiusOf({ ...P, ...c }) - c.radius) > 1e-9) c.lock = 0;
+  return c;
+};
+// what a strike does: the probe, or heat where the theory lacks it (no modulus but on the c = 1 catalog; a quench
+// only where a boundary state is built: the two lines, the minimal models' A series, Ising times one, and every
+// theory past c = 1 but those)
 const struck = (P) => {
-  if (P.probe === 'modulus' && isRational(P)) return 'heat';
-  if (P.probe === 'quench' && ((P.charge === 'one' && !onLine(P)) || (P.charge === 'below' && P.series !== 'A') || (above(P, 'ising') && P.series !== 'A'))) return 'heat';
+  const t = theoryId(P);
+  if (P.probe === 'modulus' && !C1_IDS.includes(t)) return 'heat';
+  if (P.probe === 'quench' && (ISOLATED.some(([x]) => x === t) || /^I?[DE]\d/.test(t))) return 'heat';
   return P.probe;
 };
 const probing = (P) => struck(P) !== 'heat' && struck(P) !== 'quench'; // a local operator
 // a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
-const heatable = (P) => struck(P) === 'energy' || (probing(P) && P.charge === 'one' && P.theory === 'circle');
+const heatable = (P) => struck(P) === 'energy' || (probing(P) && theoryId(P) === 'circle');
 
 export const GROUPS = [
   {
     title: 'The theory',
     params: [
-      { id: 'charge', label: 'Central charge', type: 'select', face: 'selector', perform: true, def: 'one',
-        options: [['below', '0 < c < 1: the minimal models'], ['one', 'c = 1: the boson and its kin'], ['above', '1 < c < 3/2: the known theories']],
-        shortLabels: ['0 < c < 1', 'c = 1', '1 < c < 3/2'],
-        hint: 'Where the ring\'s theory is, by its central charge c, how many degrees of freedom it has (a free boson has 1, the Ising model ½), and the controls below pick one there; the Theory space view draws that range. 0 < c < 1: the minimal models, every unitary theory there (Friedan, Qiu and Shenker), by series and m. c = 1: the free boson on a circle or on its orbifold, each at any radius, and three isolated theories, which with them are every unitary theory with c = 1. 1 < c < 3/2: the theories known there, by family (the ℤ_k parafermions, the N = 1 minimal models, the Ising model times a minimal model, and a few others), and in it by k, m or name. Nothing there is classified, and it is conjectured that no theory at all has c just above 1 (the lowest known is 8/7), so these are the known ones, not all. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
-      { id: 'theory', label: 'Theory', type: 'select', face: 'selector', perform: true, def: 'circle', options: C1, showIf: (P) => P.charge === 'one',
-        shortLabels: ['Circle', 'Orbifold', 'T', 'O', 'I'],
-        hint: 'Which c = 1 theory. Circle: a free boson living on a circle of radius R, its states a lattice of momenta and windings, every one with its tower of oscillations. Orbifold: the same boson with X and −X made one point, so the circle folds into a segment: half its states stay, and new twisted states, pinned at the segment\'s two ends, join them. T, O and I: the self-dual circle\'s SU(2) symmetry divided by the rotations of a regular solid, the tetrahedron, the octahedron or the icosahedron. They have no radius to move, and their lightest states are rotor ladders of that solid\'s rotation axes.' },
-      { id: 'family', label: 'Family', type: 'select', face: 'selector', perform: true, def: 'parafermions', options: FAMILIES, showIf: (P) => P.charge === 'above',
-        shortLabels: ['ℤ_k', 'N = 1', 'Ising ×', 'Other'],
-        hint: 'Which family of the theories known with 1 < c < 3/2; the knob or the list under it picks one in it, and the Theory space view marks it on an axis of c. ℤ_k parafermions, by k. N = 1 minimal models, the superconformal ones, by m. Ising × a minimal model: two theories side by side on one ring, the Ising model and a minimal model, by its series and m (c = ½ + c_m, from 6/5 up to under 3/2); each state is a pair, one from each, its Δ the sum. Other: the other theories known there, from a list. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
-      { id: 'series', label: 'Series', type: 'select', face: 'selector', def: 'A', showIf: withSeries,
-        options: [['A', 'A: each representation with itself'], ['D', 'D: from m = 5'], ['E', 'E: E₆, E₇, E₈ at m = 11, 12, 17, 18, 29, 30']], shortLabels: ['A', 'D', 'E'],
-        hint: 'How the minimal model\'s representations pair into a theory, one of the ways Cappelli, Itzykson and Zuber found: A, every one with itself, at every m; D at every m ≥ 5 (at m = 5 the three-state Potts model); E₆, E₇ and E₈ only at m = 11 and 12, 17 and 18, 29 and 30. Where the series has no model at the m set, the nearest m it has plays, and the m readout shows which. Past c = 1, for Ising × a minimal model, the minimal model\'s series: the product pairs as it does.' },
-      { id: 'm', label: 'm', face: 'dial', perform: true, min: 3, max: 30, def: 3, step: 1, showIf: withM,
+      { id: 'theory', label: 'Family', type: 'select', perform: true, def: 'circle', options: FAMILIES,
+        hint: 'Which family of theories the ring is made of; the sliders or the list under it pick one in it, and the Theory space view draws the family. Minimal models: every unitary theory with c < 1, by series and m (Friedan, Qiu and Shenker). Circle: a free boson living on a circle of radius R, its states a lattice of momenta and windings, every one with its tower of oscillations. Orbifold: the same boson with X and −X made one point, so the circle folds into a segment: half its states stay, and new twisted states, pinned at the segment\'s two ends, join them. T, O, I: three isolated theories. With the circle and the orbifold they are every unitary theory with c = 1 (Eberhardt and Levine). The rest run from below c = 1 to above it, so a theory met elsewhere is one of them too: the ℤ_k parafermions, by k; the N = 1 superconformal minimal models, by m; the W₃ minimal models, by p; the cosets SU(2)_k × SU(2)_l / SU(2)_(k+l) (Goddard, Kent and Olive), by k and l, of which l = 1 are the minimal models and l = 2 the N = 1 ones; the Ising model times a minimal model; and two tricritical Ising models side by side. Above c = 1 nothing is classified, and it is conjectured that no theory at all has c just above 1 (the lowest known is 8/7), so these are the known ones, not all. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
+      { id: 'named', label: 'Named theory', type: 'select', def: 'none', options: [['none', '—'], ...NAMED_THEORIES.map(([key, name]) => [key, name])],
+        hint: 'A shortcut to the theories with names of their own: choosing one sets the controls above and below to it, in the family on show where it is one of it (the Ising model is the minimal model m = 3, and the ℤ₂ parafermions, and a coset), else in the first family it is in. It sets nothing else (not the probe, as a preset does). With an All entry on show it stays there where the theory\'s c is in its range. It shows the name of the theory the controls name, or — where it has none here. On this page only: the plugins don\'t have it yet.' },
+      { id: 'below', label: 'c < 1 theory', type: 'select', slider: true, def: 'A3', options: MINIMALS, showIf: (P) => P.theory === 'allBelow',
+        hint: 'Every unitary theory with 0 < c < 1, in order of c: the minimal models (Friedan, Qiu and Shenker), from the Ising model at c = ½ up, crowding under c = 1; at each m its A series, then D, then E where they are (Cappelli, Itzykson and Zuber), which share its c. The slider steps through all sixty, and the readout names each with its m, series and c. The Theory space view draws them, m across and series down, with the Kac table of the one chosen. No radius: the Radius and the mod wheel do nothing here.' },
+      { id: 'one', label: 'c = 1 theory', type: 'select', def: 'circle', options: C1, showIf: (P) => P.theory === 'allOne',
+        hint: 'Every unitary theory with c = 1 (Eberhardt and Levine): the free boson on a circle or on its orbifold, each at the radius the Radius slider sets, and the three isolated theories T, O and I. The Theory space view draws their moduli space.' },
+      { id: 'above', label: 'c > 1 theory', type: 'select', slider: true, def: 'Z5', options: KNOWN.map(([id, name]) => [id, name]), showIf: (P) => P.theory === 'allAbove',
+        hint: 'Every theory known with 1 < c < 3/2, in order of c: the slider walks up from the ℤ₅ parafermions at 8/7, the lowest known, to the Ising model times the m = 30 minimal models just under 3/2, and the readout names each with its c (those of one c in the order ℤ_k, N = 1, Ising ×, W₃, the cosets, tricritical Ising²). They are the members past c = 1 of the families below: the ℤ_k parafermions, the N = 1 minimal models, the Ising model times a minimal model, W₃(5, 6) and W₃(6, 7), the cosets SU(2)₃ × SU(2)₃ / SU(2)₆ and SU(2)₄ × SU(2)₃ / SU(2)₇, and tricritical Ising². Nothing there is classified, and it is conjectured that no theory at all has c just above 1, so these are the known ones, not all. The Theory space view draws them on an axis of c. No radius: the Radius and the mod wheel do nothing here.' },
+      { id: 'isolated', label: 'Isolated theory', type: 'select', def: 'tetrahedral', options: ISOLATED, showIf: (P) => P.theory === 'isolated',
+        hint: 'Which of the three isolated c = 1 theories: the self-dual circle\'s SU(2) symmetry divided by the rotations of a regular solid, the tetrahedron, the octahedron or the icosahedron. They have no radius to move, and their lightest states are rotor ladders of that solid\'s rotation axes.' },
+      { id: 'series', label: 'Series', type: 'select', def: 'A', showIf: withSeries,
+        options: [['A', 'A: each representation with itself'], ['D', 'D: from m = 5'], ['E', 'E: E₆, E₇, E₈ at m = 11, 12, 17, 18, 29, 30']],
+        hint: 'How the minimal model\'s representations pair into a theory, one of the ways Cappelli, Itzykson and Zuber found: A, every one with itself, at every m; D at every m ≥ 5 (at m = 5 the three-state Potts model); E₆, E₇ and E₈ only at m = 11 and 12, 17 and 18, 29 and 30. Where the series has no model at the m set, the nearest m it has plays, and the m readout shows which. For Ising × a minimal model, the minimal model\'s series: the product pairs as it does.' },
+      { id: 'm', label: 'm', perform: true, min: 3, max: 30, def: 3, step: 1, showIf: withM,
         fmt: (v, P) => `m = ${P && withM(P) ? mOf({ ...P, m: v }) : Math.round(v)}`,
-        hint: 'Which minimal model, or past c = 1 which N = 1 minimal model. Below c = 1, M(m + 1, m), with c = 1 − 6/m(m + 1), from the Ising model (m = 3, c = ½), the tricritical Ising model (4) and on, crowding up under c = 1 (Friedan, Qiu and Shenker). Each is made of finitely many Virasoro representations, the Kac table\'s, h = ((m + 1)r − ms)² − 1 over 4m(m + 1), so every line is a whole multiple of one pitch: a chord. In every A model the states (r, r) stand at (r² − 1)/3 × the note, 1, 8/3, 5, 8, 35/3 … (as far as r ≤ m − 1 goes), the lightest, (2, 2), with Δ = 3/2m(m + 1) on the note; the rest stand far above them, the further the larger m. Ising ×: the minimal model beside the Ising model, c = ½ + c_m, from m = 4 (Ising × tricritical Ising, c = 6/5; at m = 3 the two Ising models have c = 1, and are the orbifold at R = √2). N = 1: theirs, the coset SU(2)_{m−2} × SU(2)₂ / SU(2)_m (Goddard, Kent and Olive), c = 3/2 − 12/m(m + 2), from 81/70 at m = 5 crowding up under 3/2, with more light states the larger m (at 30, 676 representations, the lightest at Δ = 1/320); at even m the Ramond ground state is split in two. Below m = 5 they are theories met elsewhere (m = 3 is the tricritical Ising model, 4 the orbifold at R = √6), so the knob plays them from 5. No radius: the Radius and the mod wheel do nothing here.' },
-      { id: 'k', label: 'k', face: 'dial', min: 5, max: 9, def: 5, step: 1, fmt: (v) => `k = ${Math.round(v)}`, showIf: (P) => above(P, 'parafermions'),
-        hint: 'Which ℤ_k parafermions (Fateev and Zamolodchikov): SU(2) at level k divided by its U(1), c = 2(k − 1)/(k + 2), from 8/7 at k = 5, the lowest c known above 1, to 16/11 at 9 (at 10 it reaches 3/2; below 5 they are theories met elsewhere: 2 the Ising model, 3 the three-state Potts model, 4 the orbifold at √3). Their fields (l, m) have SU(2)_k\'s string functions for characters (Gepner and Qiu), h = l(l + 2)/4(k + 2) − m²/4k up to whole numbers, so every line is a whole multiple of one pitch, and the lightest, the spin field, has Δ = (k − 1)/k(k + 2). No radius: the Radius and the mod wheel do nothing here.' },
-      { id: 'other', label: 'Theory', type: 'select', def: 'W5', options: OTHERS, showIf: (P) => above(P, 'other'),
-        hint: 'The other theories known with 1 < c < 3/2: the minimal models of Zamolodchikov\'s W₃ algebra W₃(5, 6) and W₃(6, 7), c = 6/5 and 10/7 (Fateev and Lukyanov\'s characters); two cosets of SU(2)s, SU(2)₃ × SU(2)₃ / SU(2)₆ and SU(2)₄ × SU(2)₃ / SU(2)₇, c = 27/20 and 22/15; and two tricritical Ising models side by side, c = 7/5. Each is taken with every representation paired with itself, and every Δ is a whole number over a common denominator, so every line is a whole multiple of one pitch. No radius: the Radius and the mod wheel do nothing here.' },
-      { id: 'radius', label: 'Radius = 1/Radius', face: 'dial', perform: true, min: 1, max: 8, def: 1.618034, log: true, fmt: (v, P) => { const r = P && onLine(P) ? lockedRational(v, P.lock) : null; return r ? `R² = ${fraction(r)}` : `${v.toFixed(3)} √α′`; }, showIf: onLine,
-        hint: 'The circle\'s radius, in units of the self-dual radius √α′ (R = 1, where the boson has an SU(2) × SU(2) symmetry). The ring is sized so that its lightest state stays on the key\'s note. Above R = 1 that state is a unit of momentum: the momentum states stay put at 1, 4, 9, 16 … × the note (a quantum rotor\'s ladder), the oscillations rise as 2R² × the note and the windings as R⁴ ×. The knob goes from 1 up because R and 1/R are one theory (T-duality): below 1 momentum and winding change places, and the ring sounds as at 1/R. A rational R² puts every line on a whole multiple of one pitch, a chord; an irrational one makes a bell. On the orbifold the twisted states (Δ = ⅛) are the lightest up to R = 2, and everything else moves against them; R = 1 there is the circle at R = 2 (where the two lines meet), √2 two Ising models, √3 the ℤ₄ parafermions, 2 the four-state Potts model. The mod wheel moves it too, every ring together, and a Seaboard RISE\'s XY pad. With Rational lock on, the ring sits on a rational theory, the one the knob is nearest (see there), and this readout shows its R² = p/q.' },
-      { id: 'lock', label: 'Rational lock', face: 'dial', min: 0, max: 128, def: 0, step: 2, fmt: (v) => (v ? `≤ ${v.toFixed(0)} primaries` : 'off'), showIf: onLine,
-        hint: 'Locks the Radius onto the rational theories. On both lines the theory is rational exactly when R² is a fraction p/q (in lowest terms): then states with h̄ = 0 and h = pq extend its chiral algebra, and the circle has 2pq primaries. R = 1 (SU(2)₁) has 2, R² = 2 (the Dirac point) 4, R = 2 (the Kosterlitz–Thouless point) 8. With the lock at N, the ring is always on one R² = p/q with 2pq ≤ N, and the Radius readout shows which: each holds a stretch of the knob\'s travel, out to where it meets the next, the simpler ones longer, so the knob, the mod wheel and the XY pad step from one rational theory to the next and never stop between. Turning the lock up holds more of them, closer together. R and 1/R are held alike. The Theory space view marks the rationals held and shows where the ring sits. Off: the radius is the knob\'s, rational or not.' },
+        hint: 'Which minimal model, N = 1 minimal model, or minimal model beside the Ising model. Minimal models: M(m + 1, m), with c = 1 − 6/m(m + 1), from the Ising model (m = 3, c = ½), the tricritical Ising model (4) and on, crowding up under c = 1 (Friedan, Qiu and Shenker). Each is made of finitely many Virasoro representations, the Kac table\'s, h = ((m + 1)r − ms)² − 1 over 4m(m + 1), so every line is a whole multiple of one pitch: a chord. In every A model the states (r, r) stand at (r² − 1)/3 × the note, 1, 8/3, 5, 8, 35/3 … (as far as r ≤ m − 1 goes), the lightest, (2, 2), with Δ = 3/2m(m + 1) on the note; the rest stand far above them, the further the larger m. N = 1: theirs, the coset SU(2)_(m−2) × SU(2)₂ / SU(2)_m (Goddard, Kent and Olive), c = 3/2 − 12/m(m + 2): at m = 3 the tricritical Ising model (c = 7/10), at 4 the orbifold at R = √6 (c = 1), then from 81/70 at m = 5 crowding up under 3/2, with more light states the larger m (at 30, 676 representations, the lightest at Δ = 1/320); at even m the Ramond ground state is split in two. Ising ×: the minimal model beside the Ising model, c = ½ + c_m, from Ising² at m = 3 (c = 1, the orbifold at R = √2) up to under 3/2; each state is a pair, one from each, its Δ the sum. No radius: the Radius and the mod wheel do nothing here.' },
+      { id: 'k', label: 'k', perform: true, min: 2, max: 9, def: 5, step: 1, fmt: (v) => `k = ${Math.round(v)}`, showIf: (P) => P.theory === 'parafermions',
+        hint: 'Which ℤ_k parafermions (Fateev and Zamolodchikov): SU(2) at level k divided by its U(1), c = 2(k − 1)/(k + 2). k = 2 is the Ising model (c = ½), 3 the three-state Potts model (4/5), 4 the orbifold at R = √3 (c = 1); from 5, c = 8/7, the lowest known above 1, to 16/11 at 9 (at 10 it would reach 3/2). Their fields (l, m) have SU(2)_k\'s string functions for characters (Gepner and Qiu), h = l(l + 2)/4(k + 2) − m²/4k up to whole numbers, so every line is a whole multiple of one pitch, and the lightest, the spin field, has Δ = (k − 1)/k(k + 2). No radius: the Radius and the mod wheel do nothing here.' },
+      { id: 'p', label: 'p', min: 4, max: 6, def: 5, step: 1, fmt: (v) => `p = ${Math.round(v)}`, showIf: (P) => P.theory === 'w3',
+        hint: 'Which minimal model W₃(p, p + 1) of Zamolodchikov\'s W₃ algebra, c = 2(1 − 12/p(p + 1)): p = 4 is the three-state Potts model (c = 4/5); 5 and 6 are W₃(5, 6) and W₃(6, 7), c = 6/5 and 10/7 (Fateev and Lukyanov\'s characters), each with every representation paired with itself. Every Δ is a whole number over a common denominator, so every line is a whole multiple of one pitch. No radius: the Radius and the mod wheel do nothing here.' },
+      { id: 'ck', label: 'Coset level k', min: 1, max: 4, def: 3, step: 1, fmt: (v) => `k = ${Math.round(v)}`, showIf: (P) => P.theory === 'coset',
+        hint: 'The cosets SU(2)_k × SU(2)_l / SU(2)_(k+l) (Goddard, Kent and Olive), c = 3kl(k + l + 4)/(k + 2)(l + 2)(k + l + 2), each with every representation paired with itself; k and l make one theory either way round. A level 1 makes the minimal model m = (the other level) + 2, from the Ising model at k = l = 1; a level 2 the N = 1 minimal model m = (the other) + 2, and at k = l = 2 the orbifold at R = √6 (c = 1); 3 and 3, c = 27/20, and 3 and 4, c = 22/15, are the others under c = 3/2. Every Δ is a whole number over a common denominator, so every line is a whole multiple of one pitch. No radius: the Radius and the mod wheel do nothing here.' },
+      { id: 'cl', label: 'Coset level l', min: 1, max: 28, def: 3, step: 1, fmt: (v, P) => `l = ${P && P.theory === 'coset' ? lOf({ ...P, cl: v }) : Math.round(v)}`, showIf: (P) => P.theory === 'coset',
+        hint: 'The coset\'s other level (see Coset level k): at k = 1 the minimal models m = l + 2, at k = 2 the N = 1 minimal models m = l + 2, at 3 and 4 the two cosets past them. At k = 3 l goes up to 4 and at k = 4 up to 3, where c reaches 3/2: past that the largest l under it plays, and the readout shows the l that plays.' },
+      { id: 'radius', label: 'Radius = 1/Radius', perform: true, min: 1, max: 8, def: 1.618034, log: true, fmt: (v, P) => { const r = P && onLine(P) ? lockedRational(v, P.lock) : null; return r ? `R² = ${fraction(r)}` : `${v.toFixed(3)} √α′`; }, showIf: onLine,
+        hint: 'The circle\'s radius, in units of the self-dual radius √α′ (R = 1, where the boson has an SU(2) × SU(2) symmetry). The ring is sized so that its lightest state stays on the key\'s note. Above R = 1 that state is a unit of momentum: the momentum states stay put at 1, 4, 9, 16 … × the note (a quantum rotor\'s ladder), the oscillations rise as 2R² × the note and the windings as R⁴ ×. The slider goes from 1 up because R and 1/R are one theory (T-duality): below 1 momentum and winding change places, and the ring sounds as at 1/R. A rational R² puts every line on a whole multiple of one pitch, a chord; an irrational one makes a bell. On the orbifold the twisted states (Δ = ⅛) are the lightest up to R = 2, and everything else moves against them; R = 1 there is the circle at R = 2 (where the two lines meet), √2 two Ising models, √3 the ℤ₄ parafermions, 2 the four-state Potts model. The mod wheel moves it too, every ring together, and a Seaboard RISE\'s XY pad. With Rational lock on, the ring sits on a rational theory, the one the slider is nearest (see there), and this readout shows its R² = p/q.' },
+      { id: 'lock', label: 'Rational lock', min: 0, max: 128, def: 0, step: 2, fmt: (v) => (v ? `≤ ${v.toFixed(0)} primaries` : 'off'), showIf: onLine,
+        hint: 'Locks the Radius onto the rational theories. On both lines the theory is rational exactly when R² is a fraction p/q (in lowest terms): then states with h̄ = 0 and h = pq extend its chiral algebra, and the circle has 2pq primaries. R = 1 (SU(2)₁) has 2, R² = 2 (the Dirac point) 4, R = 2 (the Kosterlitz–Thouless point) 8. With the lock at N, the ring is always on one R² = p/q with 2pq ≤ N, and the Radius readout shows which: each holds a stretch of the slider\'s travel, out to where it meets the next, the simpler ones longer, so the slider, the mod wheel and the XY pad step from one rational theory to the next and never stop between. Turning the lock up holds more of them, closer together. R and 1/R are held alike. The Theory space view marks the rationals held and shows where the ring sits. Off: the radius is the slider\'s, rational or not.' },
     ],
   },
   {
@@ -220,6 +320,9 @@ export const GROUPS = [
   TUNING_GROUP,
 ];
 
+// the page's alone, not the engine's nor the plugins': the computer keys' velocity, and the Named theory list (it sets
+// the theory's controls)
+export const PAGE_ONLY = ['velocity', 'named'];
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 // The special points of the catalog (Ginsparg, Applied conformal field theory, fig. 14), in
@@ -235,19 +338,19 @@ export const PRESETS = [
   { name: 'Ising²: two Ising models', p: { theory: 'orbifold', radius: 1.414214 } },
   { name: 'ℤ₄ parafermions', p: { theory: 'orbifold', radius: 1.732051 } },
   { name: 'Four-state Potts model', p: { theory: 'orbifold', radius: 2 } },
-  { name: 'Tetrahedral: SU(2)₁ / T', p: { theory: 'tetrahedral' } },
-  { name: 'Octahedral: SU(2)₁ / O', p: { theory: 'octahedral' } },
-  { name: 'Icosahedral: SU(2)₁ / I', p: { theory: 'icosahedral' } },
+  { name: 'Tetrahedral: SU(2)₁ / T', p: { theory: 'isolated', isolated: 'tetrahedral' } },
+  { name: 'Octahedral: SU(2)₁ / O', p: { theory: 'isolated', isolated: 'octahedral' } },
+  { name: 'Icosahedral: SU(2)₁ / I', p: { theory: 'isolated', isolated: 'icosahedral' } },
   // c < 1: the minimal models
-  { name: 'Ising model: c = ½', p: { charge: 'below', series: 'A', m: 3 } },
-  { name: 'Tricritical Ising model: c = 7/10', p: { charge: 'below', series: 'A', m: 4 } },
-  { name: 'Three-state Potts model: c = 4/5', p: { charge: 'below', series: 'D', m: 5 } },
-  { name: 'E₈ minimal model, m = 29: c = 144/145', p: { charge: 'below', series: 'E', m: 29 } },
-  // 1 < c < 3/2: the known theories past the c = 1 catalog
-  { name: 'ℤ₅ parafermions: c = 8/7', p: { charge: 'above', family: 'parafermions', k: 5 } },
-  { name: 'N = 1 minimal model, m = 5: c = 81/70', p: { charge: 'above', family: 'superconformal', m: 5 } },
-  { name: 'W₃ minimal model W₃(5, 6): c = 6/5', p: { charge: 'above', family: 'other', other: 'W5' } },
-  { name: 'Ising × tricritical Ising: c = 6/5', p: { charge: 'above', family: 'ising', series: 'A', m: 4 } },
+  { name: 'Ising model: c = ½', p: { theory: 'minimal', series: 'A', m: 3 } },
+  { name: 'Tricritical Ising model: c = 7/10', p: { theory: 'minimal', series: 'A', m: 4 } },
+  { name: 'Three-state Potts model: c = 4/5', p: { theory: 'minimal', series: 'D', m: 5 } },
+  { name: 'E₈ minimal model, m = 29: c = 144/145', p: { theory: 'minimal', series: 'E', m: 29 } },
+  // past c = 1: the known theories there
+  { name: 'ℤ₅ parafermions: c = 8/7', p: { theory: 'parafermions', k: 5 } },
+  { name: 'N = 1 minimal model, m = 5: c = 81/70', p: { theory: 'superconformal', m: 5 } },
+  { name: 'W₃ minimal model W₃(5, 6): c = 6/5', p: { theory: 'w3', p: 5 } },
+  { name: 'Ising × tricritical Ising: c = 6/5', p: { theory: 'ising', series: 'A', m: 4 } },
   { name: 'White hot: the note melts', p: { radius: 1, energy: 16, cooling: 3 } },
   { name: 'Rational radii: the wheel walks the rational theories', p: { lock: 24, cooling: 6 } },
   // a local operator struck into the ring (the Probe group)
@@ -260,6 +363,6 @@ export const PRESETS = [
   // let go from a boundary state
   { name: 'Quench: a brane on the circle', p: { probe: 'quench', radius: 2, energy: 4 } },
   { name: 'Quench of the orbifold: twisted states join', p: { probe: 'quench', theory: 'orbifold', radius: 3, energy: 4 } },
-  { name: 'Quench of the tricritical Ising model', p: { probe: 'quench', charge: 'below', series: 'A', m: 4, energy: 4 } },
-  { name: 'Quench of the ℤ₅ parafermions', p: { probe: 'quench', charge: 'above', family: 'parafermions', k: 5, energy: 4 } },
+  { name: 'Quench of the tricritical Ising model', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 4, energy: 4 } },
+  { name: 'Quench of the ℤ₅ parafermions', p: { probe: 'quench', theory: 'parafermions', k: 5, energy: 4 } },
 ];
