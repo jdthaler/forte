@@ -42,8 +42,26 @@ const Catalog &catalog() { static const Catalog c; return c; }
 
 // ---- A ring ----
 
-void Ring::start(Theory t, bool quenched) {
+Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
+  Boundary k;
+  if (!quench || !quenchable(t)) return k;
+  if (t == CIRCLE || t == ORBIFOLD) { k.neumann = b.neumann; if (t == ORBIFOLD) k.at = std::clamp(b.at, 0.0, 1.0); }
+  else if (isMinimal(t)) {
+    // its label, (r, s) or its partner (m − r, m + 1 − s), as the one with r ≤ m − 1, s ≤ m and the smaller r
+    const int m = minimalM(t), r = std::clamp(b.r, 1, m - 1), s = std::clamp(b.s, 1, m);
+    if (2 * r > m) { k.r = m - r; k.s = m + 1 - s; } else { k.r = r; k.s = s; }
+    if (2 * k.r == m) k.s = std::min(k.s, m + 1 - k.s); // (r, s) and (r, m + 1 − s) alike
+  }
+  return k;
+}
+
+void Ring::start(Theory t, bool quenched, const Boundary &b) {
   theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; nMoving = 0; nFixed = 0; eps = 0;
+  bound = keptBoundary(t, quench, b);
+}
+
+double boundaryCode(const Boundary &b) {
+  return (b.neumann ? 1 : 0) + 2 * b.r + 64 * b.s + 2048 * std::round(1024 * std::clamp(b.at, 0.0, 1.0));
 }
 
 // The lines worth listing: up to twice the mean dimension and 24 temperatures above it (past it the
@@ -74,7 +92,7 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   mean = eps * gap;
   if (quench) { // a boundary state's spectrum, all spin 0: no turning, and nothing to list ahead
     QuenchEnsemble q;
-    beta = quenchBeta(theory, R, mean, beta, beta > 0 ? iterations : 60, &q);
+    beta = quenchBeta(theory, R, mean, beta, beta > 0 ? iterations : 60, &q, bound);
     Z = q.Z;
     return;
   }
@@ -262,8 +280,8 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
 // holds, w Δ e^(−βΔ) (normalised as a heated ring's: Σ a²/2 = eps), every one of spin 0, so the two
 // pickups hear them alike.
 int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
-  const double cut = cutNow(), toPower = 2 / (gap * Z), r = dual(R), a = 1 / (2 * r * r);
-  const int nq = std::min(quenchLines(theory, R, cut, s.q.data(), (int)s.q.size()), (int)s.q.size());
+  const double cut = cutNow(), toPower = 2 / (gap * Z), r = bound.neumann ? 1 / dual(R) : dual(R), a = 1 / (2 * r * r);
+  const int nq = std::min(quenchLines(theory, R, cut, s.q.data(), (int)s.q.size(), bound), (int)s.q.size());
   // e^(−βΔ) from tables: e^(−βa m²), e^(−2βN), e^(−βK)
   double Em[256], Q2[65], QK[65];
   {
@@ -534,10 +552,12 @@ void CftEngine::noteOn(int key, double velocity) {
   const Theory theory = member.theory;
   Probe probe = probeOf(P[p::probe]);
   if (!probeExists(probe, theory)) probe = HEAT; // no boundary state built, or no modulus: struck with heat
+  // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
+  const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
-    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe) { v = &x; break; }
+    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe && x.ring.bound == named) { v = &x; break; }
     x.retired = true; x.down = false; if (!sustain) x.damped = true;
   }
   if (!v) {
@@ -557,7 +577,7 @@ void CftEngine::noteOn(int key, double velocity) {
     v->fixedR = member.R;
     v->lnR = member.R > 0 ? fd::log(member.R) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v->omega = std::clamp(P[p::rotation] + expr.slideOr(key, 0), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation
-    v->ring.start(theory, probe == QUENCH);
+    v->ring.start(theory, probe == QUENCH, named);
     v->probe = probe;
   }
   const double add = P[p::energy] * velocity * velocity;
@@ -600,7 +620,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega};
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega, boundaryCode(v.ring.bound)};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }

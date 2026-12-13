@@ -676,32 +676,58 @@ QuenchEnsemble twistedPart(double beta) {
 }
 } // namespace
 
-QuenchEnsemble quenchEnsemble(Theory t, double R, double beta) {
-  if (isRational(t)) return rational::quenchEnsemble(t, beta); // Cardy's state of the identity
-  const double r = dual(R), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r);
-  // the Dirichlet state: Θ(aβ) over the momenta, times the paired oscillators at 2β
-  const Theta th = theta(a * beta);
+namespace {
+// The frame a D-brane is a point in: R ≥ 1 for Dirichlet, 1/R for Neumann.
+double frameOf(double R, const Boundary &b) { const double r = dual(R); return b.neumann ? 1 / r : r; }
+// A bulk brane's place on the orbifold, strictly inside the segment (else it is a fractional one).
+bool bulk(Theory t, const Boundary &b) { return t == ORBIFOLD && b.at > 1e-9 && b.at < 1 - 1e-9; }
+// Σ_m cos(mφ) e^(−x m²) with its moments Σ m² …, Σ m⁴ … (cos(mφ) by Chebyshev's recurrence)
+Theta thetaCos(double x, double phi) {
+  const double r = fd::exp(-x), r2 = r * r, c1 = fd::cos(phi);
+  double term = 1, step = r, t0 = 1, t1 = 0, t2 = 0, cPrev = 1, c = c1;
+  for (int m = 1; m < 20000; m++) {
+    term *= step; step *= r2;
+    if (term < 1e-19) break;
+    const double m2 = static_cast<double>(m) * m;
+    t0 += 2 * c * term; t1 += 2 * c * m2 * term; t2 += 2 * c * m2 * m2 * term;
+    const double next = 2 * c1 * c - cPrev; cPrev = c; c = next;
+  }
+  return {t0, t1, t2};
+}
+} // namespace
+
+QuenchEnsemble quenchEnsemble(Theory t, double R, double beta, const Boundary &b) {
+  if (isRational(t)) return rational::quenchEnsemble(t, beta, b.r, b.s); // Cardy's state of (r, s)
+  const double r = frameOf(R, b), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r);
+  // the Dirichlet state: Θ(aβ) over the momenta, times the paired oscillators at 2β (a bulk brane on the
+  // orbifold: 2 cos²(πm·at) = 1 + cos(2πm·at) of each, Θ(aβ) + Σ_m cos(2πm·at) e^(−aβm²), in place of ½)
+  Theta th = theta(a * beta);
+  double scale = 1;
+  if (bulk(t, b)) {
+    const Theta tc = thetaCos(a * beta, TAU_ * b.at);
+    th = {th.t0 + tc.t0, th.t1 + tc.t1, th.t2 + tc.t2};
+  } else if (t == ORBIFOLD) scale = 0.5;
   const Chiral c = chiral(2 * beta);
   const double U = g2 * th.t0 / c.prod;
   const double um = a * th.t1 / th.t0 + 2 * c.mean;
   const double uv = a * a * (th.t2 / th.t0 - (th.t1 / th.t0) * (th.t1 / th.t0)) + 4 * c.var;
-  if (t != ORBIFOLD) return {U, um, uv};
+  if (t != ORBIFOLD || bulk(t, b)) return {U, um, uv};
   const QuenchEnsemble tw = twistedPart(beta);
-  const double wu = 0.5 * U, wt = 0.7071067811865476 * tw.Z, Z = wu + wt;
+  const double wu = scale * U, wt = 0.7071067811865476 * tw.Z, Z = wu + wt;
   const double mean = (wu * um + wt * tw.mean) / Z;
   const double m2 = (wu * (uv + um * um) + wt * (tw.var + tw.mean * tw.mean)) / Z;
   return {Z, mean, m2 - mean * mean};
 }
 
-double quenchBeta(Theory t, double R, double mean, double guess, int iterations, QuenchEnsemble *at) {
-  if (!(mean > 0)) { if (at) *at = quenchEnsemble(t, R, BETA_MAX); return BETA_MAX; }
+double quenchBeta(Theory t, double R, double mean, double guess, int iterations, QuenchEnsemble *at, const Boundary &bd) {
+  if (!(mean > 0)) { if (at) *at = quenchEnsemble(t, R, BETA_MAX, bd); return BETA_MAX; }
   double lo = fd::log(BETA_MIN), hi = fd::log(BETA_MAX);
   double u = fd::log(std::clamp(guess > 0 ? guess : 1 / mean, BETA_MIN, BETA_MAX));
   const double target = fd::log(mean);
   QuenchEnsemble e{};
   for (int i = 0; i <= iterations; i++) {
     const double b = fd::exp(u);
-    e = quenchEnsemble(t, R, b);
+    e = quenchEnsemble(t, R, b, bd);
     const double g = fd::log(e.mean) - target;
     if (std::abs(g) < 1e-12 || i == iterations) break;
     if (!(g <= 0)) lo = u; else hi = u;
@@ -715,22 +741,28 @@ double quenchBeta(Theory t, double R, double mean, double guess, int iterations,
   return fd::exp(u);
 }
 
-int quenchLines(Theory t, double R, double D, QuenchLine *out, int max) {
+int quenchLines(Theory t, double R, double D, QuenchLine *out, int max, const Boundary &b) {
   if (!quenchable(t)) return 0;
   D = std::min(D, 64.0);
-  if (isRational(t)) return rational::quenchLines(t, D, out, max); // Cardy's state of the identity
-  const double r = dual(R), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r), half = t == ORBIFOLD ? 0.5 : 1;
+  if (isRational(t)) return rational::quenchLines(t, D, out, max, b.r, b.s); // Cardy's state of (r, s)
+  const double r = frameOf(R, b), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r);
+  const bool inside = bulk(t, b), fractional = t == ORBIFOLD && !inside;
+  const double half = fractional ? 0.5 : 1;
+  // a bulk brane's momentum m by 2 cos²(πm·at), cos(πm·at) by Chebyshev's recurrence
+  const double c1 = inside ? fd::cos(0.5 * TAU_ * b.at) : 1;
+  double cPrev = c1, c = 1; // cos(π(m − 1)·at) and cos(πm·at), from m = 0 (cPrev: cos(−π·at))
   int n = 0;
   const int M = static_cast<int>(std::floor(std::sqrt(D / a) + 1e-9));
   for (int m = 0; m <= M; m++) {
-    const double dm = a * m * m;
+    const double dm = a * m * m, w = inside ? 2 * c * c : half;
     for (int N = 0; dm + 2 * N <= D * (1 + 1e-12); N++) {
       if (m == 0 && N == 0) continue; // the vacuum: no sound
-      if (n < max) out[n] = {1u + 64u * static_cast<uint32_t>(m) + static_cast<uint32_t>(N), m, N, false, dm + 2 * N, half * g2 * (m ? 2 : 1) * partitions(N)};
+      if (n < max) out[n] = {1u + 64u * static_cast<uint32_t>(m) + static_cast<uint32_t>(N), m, N, false, dm + 2 * N, w * g2 * (m ? 2 : 1) * partitions(N)};
       n++;
     }
+    const double next = 2 * c1 * c - cPrev; cPrev = c; c = next;
   }
-  if (t == ORBIFOLD) {
+  if (fractional) {
     const double s = 0.7071067811865476;
     for (int K = 0; 0.125 + K <= D * (1 + 1e-12); K++) {
       const double q = oddParts().q[K];

@@ -17,14 +17,17 @@ export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench'];
 // The C++ engine's messages (2dcft-engine.h) into the page's: 'frame', every ring ringing now: its
 // key, its energy (in quanta of its note) and temperature (in quanta: a heated ring's, or a quenched
 // one's 1/β, β = 2τ₀) or the e-folds its note has cooled since the strike (an operator's), its radius, the frequency of its note
-// (Hz), its theory and its probe, and its rim speed (Rotation, or its note's own slide). The engine
-// sends a frame as several messages, each saying how many rings are still to come.
+// (Hz), its theory and its probe, its rim speed (Rotation, or its note's own slide), and a quenched ring's
+// boundary state (boundaryOf). The engine sends a frame as several messages, each saying how many rings are
+// still to come.
+// A boundary state from the engine's one number (2dcft-engine.h boundaryCode): neumann + 2r + 64s + 2048 × 1024 at.
+export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(code / 2) % 32, s: Math.floor(code / 64) % 32, at: Math.floor(code / 2048) / 1024 });
 function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
-  for (let i = 0; i + 6 < v.length; i += 7) {
+  for (let i = 0; i + 7 < v.length; i += 8) {
     const probe = PROBES[Math.floor(v[i + 5] / 256)], heat = probe === 'heat' || probe === 'quench';
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6] });
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]) });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -43,6 +46,8 @@ export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   const T = (t) => Math.max(0, THEORIES.indexOf(t));
   const Pr = (p) => Math.max(0, PROBES.indexOf(p));
+  // a boundary state as the exports take it: Neumann, its place on the orbifold, a minimal model's (r, s)
+  const B = ({ neumann = false, at = 0, r = 1, s = 1 } = {}) => [neumann ? 1 : 0, at, r, s];
   // a call that writes up to `max` records of `width` numbers: into the scratch, or a buffer of its own when
   // bigger (copied out before it is freed)
   const call = (width, max, fn) => {
@@ -101,7 +106,8 @@ export async function wasmModel() {
     },
     solveBeta: (t, R, mean, omega = 0) => x.cft_solve_beta(T(t), R, mean, omega),
     // the quench (2dcft-model.h, Quench): whether a theory has its boundary state; its Z(β) (without e^(β/12)),
-    // ⟨Δ⟩ and variance; the β of a mean Δ; and its kinds of state up to D: [{ key, m, N, twisted, d, w }]
+    // ⟨Δ⟩ and variance; the β of a mean Δ; and its kinds of state up to D: [{ key, m, N, twisted, d, w }]. The
+    // boundary state b (Boundary): { neumann, at, r, s }, by default a Dirichlet brane at X = 0 or the identity's.
     quenchable: (t) => !!x.cft_quenchable(T(t)),
     // whether a strike with the probe is that probe on the theory (no modulus on the minimal models, no quench without a
     // boundary state: the engine heats instead)
@@ -114,6 +120,7 @@ export async function wasmModel() {
       const n = x.cft_minimal_labels(T(t));
       return { m, series: String.fromCharCode(x.cft_minimal_series(T(t))), c: x.cft_central_charge(T(t)), labels: n, vacuum: x.cft_minimal_vacuum(T(t)), lightest: x.cft_minimal_lightest(T(t)),
         h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b),
+        kac: (a) => { const v = x.cft_minimal_kac(T(t), a); return { r: Math.floor(v / 64), s: v % 64 }; },
         // its partition function's terms, mult × χ_a χ̄_b
         pairs: () => call(3, 4 * n, (at) => x.cft_minimal_pairs(T(t), at, 4 * n)).map(([a, b, mult]) => ({ a, b, mult })) };
     },
@@ -125,18 +132,18 @@ export async function wasmModel() {
       labels: x.cft_family_labels(kind.charCodeAt(0), a, b),
       character: (label, beta, dual = false) => x.cft_family_character(kind.charCodeAt(0), a, b, label, beta, dual ? 1 : 0),
     }),
-    quenchEnsemble(t, R, beta) {
-      x.cft_quench_ensemble(T(t), R, beta, s.at);
+    quenchEnsemble(t, R, beta, b = {}) {
+      x.cft_quench_ensemble(T(t), R, beta, s.at, ...B(b));
       const [Z, mean, variance] = s.f64(3);
       return { Z, mean, variance };
     },
-    quenchBeta: (t, R, mean) => x.cft_quench_beta(T(t), R, mean),
-    quenchLines: (t, R, D, max = 8000) => call(6, max, (at) => x.cft_quench_lines(T(t), R, D, at, max)).map(([key, m, N, tw, d, w]) => ({ key, m, N, twisted: !!tw, d, w })),
+    quenchBeta: (t, R, mean, b = {}) => x.cft_quench_beta(T(t), R, mean, ...B(b)),
+    quenchLines: (t, R, D, max = 8000, b = {}) => call(6, max, (at) => x.cft_quench_lines(T(t), R, D, at, max, ...B(b))).map(([key, m, N, tw, d, w]) => ({ key, m, N, twisted: !!tw, d, w })),
     // what a quenched ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT (1/β in quanta), beta (2τ₀) }
-    quench({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0 } = {}) {
+    quench({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, boundary = {} } = {}) {
       let kT = 0, beta = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at);
+        const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at, ...B(boundary));
         [kT, beta] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));

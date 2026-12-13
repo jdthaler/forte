@@ -169,6 +169,12 @@ double gap(Theory t) { return model(t).gap; }
 int lightest(Theory t) { return model(t).lightest; }
 double S(Theory t, int a, int b) { return model(t).K->S(a, b); }
 int vacuum(Theory t) { return model(t).vacuum; }
+int kacR(Theory t, int a) { return model(t).K->r[a]; }
+int kacS(Theory t, int a) { return model(t).K->s[a]; }
+int label(Theory t, int r, int s) {
+  const Kac &K = *model(t).K;
+  return K.label(std::clamp(r, 1, K.m - 1), std::clamp(s, 1, K.m));
+}
 
 namespace {
 // every label directly at β (≥ 2: q ≤ e^(−2), so KEEP levels reach 1e−27 of the first), those over

@@ -865,6 +865,86 @@ test('a quench on the circle sounds the momentum ladder, 1, 4, 9 × the note, an
   const a = mono(P({ probe: 'quench', radius: R, cooling: 20 }), [[0, 'on', 45, 1]], 0.4), b = mono(P({ probe: 'quench', radius: 1 / R, cooling: 20 }), [[0, 'on', 45, 1]], 0.4);
   assert.ok(a.every((v, i) => Math.abs(v - b[i]) < 1e-6), 'R and 1/R');
 });
+// a character of M(m + 1, m) at real x (without q^(−c/24)), from Rocha-Caridi's counts
+const kacChi = (m, r, s, x) => {
+  const h = (((m + 1) * r - m * s) ** 2 - 1) / (4 * m * (m + 1));
+  let v = 0;
+  for (let N = 0; N <= 400; N++) { const t = rocha(m, r, s, N) * Math.exp(-x * (h + N)); v += t; if (N > 10 && Math.abs(t) < 1e-18 * v) break; }
+  return v;
+};
+test('Cardy\'s states of a minimal model: (r, s)\'s amplitude, Σ_j S_aj²/S₀ⱼ χ_j(2β), seen the other way round is the open strings\' Σ_i N_aa^i χ_i(2π²/β), N from Verlinde\'s formula whole, never negative, with one vacuum (to 1e-10); its lines sum to it; (r, s) and (m − r, m + 1 − s) are one state; Ising\'s free boundary is a free fermion\'s, Π(1 + q^(n − ½)) both ways, and holds no σ', () => {
+  for (const t of ['A3', 'A4', 'A5', 'A8', 'A12']) {
+    const mm = M.minimal(t), m = mm.m, c = mm.c, v = mm.vacuum, n = mm.labels;
+    for (const a of [...Array(n).keys()].filter((a) => n <= 15 || a % 7 === 0 || a === n - 1)) {
+      const { r, s } = mm.kac(a), what = `${t} (${r}, ${s})`;
+      const N = [...Array(n).keys()].map((i) => { let x = 0; for (let j = 0; j < n; j++) x += (mm.S(a, j) ** 2 * mm.S(i, j)) / mm.S(v, j); return x; });
+      for (let i = 0; i < n; i++) assert.ok(Math.abs(N[i] - Math.round(N[i])) < 1e-9 && N[i] > -1e-9, `${what}: N to label ${i} = ${N[i]}`);
+      assert.equal(Math.round(N[v]), 1, `${what}: one vacuum`);
+      for (const beta of [0.4, 1, 2.5]) {
+        let open = 0;
+        for (let i = 0; i < n; i++) if (Math.round(N[i])) { const k = mm.kac(i); open += Math.round(N[i]) * kacChi(m, k.r, k.s, (2 * Math.PI ** 2) / beta); }
+        near(Math.exp((beta * c) / 12) * M.quenchEnsemble(t, 1, beta, { r, s }).Z, Math.exp((Math.PI ** 2 * c) / (12 * beta)) * open, 1e-10, `${what} β = ${beta}`);
+      }
+      near(M.quenchEnsemble(t, 1, 1.3, { r: m - r, s: m + 1 - s }).Z, M.quenchEnsemble(t, 1, 1.3, { r, s }).Z, 1e-14, `${what} and its partner`);
+      const beta = 1.5, q = M.quenchEnsemble(t, 1, beta, { r, s });
+      let z = mm.S(a, v) ** 2 / mm.S(v, v);
+      for (const l of M.quenchLines(t, 1, 40, 200000, { r, s })) z += l.w * Math.exp(-beta * l.d);
+      near(z, q.Z, 1e-10, `${what}: its lines sum to Z`);
+    }
+  }
+  const ns = (x) => { let p = 1; for (let k = 1; k < 400; k++) p *= 1 + Math.exp(-x * (k - 0.5)); return p; };
+  for (const beta of [0.3, 1, 3]) {
+    near(M.quenchEnsemble('A3', 1, beta, { r: 1, s: 2 }).Z, ns(2 * beta), 1e-12, `Ising free, β = ${beta}`);
+    near(Math.exp(beta / 24) * M.quenchEnsemble('A3', 1, beta, { r: 1, s: 2 }).Z, Math.exp(Math.PI ** 2 / (24 * beta)) * ns((2 * Math.PI ** 2) / beta), 1e-12, `Ising free, β = ${beta}: the open strings`);
+    near(M.quenchEnsemble('A3', 1, beta, { r: 1, s: 3 }).Z, M.quenchEnsemble('A3', 1, beta).Z, 1e-14, 'Ising: fixed up and fixed down alike');
+  }
+  const free = M.quenchLines('A3', 1, 12, 8000, { r: 1, s: 2 }), fixed = M.quenchLines('A3', 1, 12);
+  assert.ok(!free.some((l) => Math.abs(l.d - 0.125) < 1e-9) && fixed.some((l) => Math.abs(l.d - 0.125) < 1e-9), 'σ on the fixed boundary, not the free');
+  assert.ok(free.some((l) => Math.abs(l.d - 1) < 1e-9), 'ε on the free boundary');
+});
+test('a brane inside the orbifold is a brane and its mirror image, (|x⟩ + |−x⟩)/√2: seen the other way round, the open strings on it and stretched to its image, [Σ_w q̃^(r²w²) + Σ_w q̃^(r²(w + x)²)]/η(q̃), x its place in πR (to 1e-10); no twisted state, and momentum m by 2cos²(πmx) (halfway, only even ones). Neumann: the same in the frame 1/r, its windings, at either end too; at R = 1 the two are one', () => {
+  const lattice = (r, x, q) => { let a = 0; for (let w = -200; w <= 200; w++) a += q ** (r * r * (w + x) ** 2); return a; };
+  for (const [R, x] of [[1.414214, 0.5], [2.5, 0.3], [1.1, 0.9], [3, 0.01]]) for (const neumann of [false, true]) {
+    const r = neumann ? 1 / Math.max(R, 1 / R) : Math.max(R, 1 / R), what = `R ${R}, at ${x}${neumann ? ', Neumann' : ''}`;
+    for (const beta of [0.5, 1.3, 4]) {
+      const q = Math.exp((-2 * Math.PI ** 2) / beta);
+      near(M.quenchEnsemble('orbifold', R, beta, { neumann, at: x }).Z * Math.exp(beta / 12), (lattice(r, 0, q) + lattice(r, x, q)) / etaReal(q), 1e-10, `${what}, β ${beta}`);
+      const end = 0.5 * (lattice(r, 0, q) / etaReal(q) + etaReal(q) / etaReal(q * q));
+      near(M.quenchEnsemble('orbifold', R, beta, { neumann, at: 0 }).Z * Math.exp(beta / 12), end, 1e-10, `${what}, β ${beta}: at an end, the fractional brane`);
+    }
+    const lines = M.quenchLines('orbifold', R, 30, 8000, { neumann, at: x });
+    assert.ok(lines.length > 10 && lines.every((l) => !l.twisted), `${what}: no twisted state`);
+    for (const l of lines) {
+      near(l.d, (l.m * l.m) / (2 * r * r) + 2 * l.N, 1e-12, `${what}: Δ`);
+      near(l.w + 1, (2 * Math.cos(Math.PI * l.m * x) ** 2 * (l.m ? 2 : 1) * M.partitions(l.N)) / (Math.SQRT2 * r) + 1, 1e-12, `${what}: m ${l.m}, N ${l.N}`);
+    }
+  }
+  assert.ok(M.quenchLines('orbifold', 2, 10, 8000, { at: 0.5 }).filter((l) => l.m % 2 === 1).every((l) => l.w < 1e-12), 'halfway: no odd momentum');
+  for (const R of [1.3, 2.2]) for (const beta of [0.5, 2]) {
+    const q = Math.exp((-2 * Math.PI ** 2) / beta);
+    near(M.quenchEnsemble('circle', R, beta, { neumann: true }).Z * Math.exp(beta / 12), lattice(1 / R, 0, q) / etaReal(q), 1e-10, `circle R ${R}, Neumann, β ${beta}`);
+  }
+  for (const t of ON_LINE) near(M.quenchEnsemble(t, 1, 0.9, { neumann: true }).Z, M.quenchEnsemble(t, 1, 0.9).Z, 1e-14, `${t} at R = 1: Neumann is Dirichlet`);
+});
+test('a quench lets the ring go from the boundary state the controls name: Ising\'s free boundary sounds ε (8 × the note) and nothing at the note, the fixed one the note; a brane halfway along the orbifold 4 × the note and nothing at 1 or 9; Neumann on the circle its windings, R⁴ × the note, and nothing at 1; a key struck again under another boundary state is a new ring', () => {
+  const f = keyFreq(45), amp = (x, k) => phasor(x, k * f, 0.1, 0.5).amp;
+  const hear = (o) => mono(P({ probe: 'quench', cooling: 20, energy: 4, ...o }), [[0, 'on', 45, 1]], 0.5);
+  const free = hear({ ...controlsOf('A3'), cardyS: 2 }), fixed = hear(controlsOf('A3'));
+  assert.ok(amp(free, 1) < 1e-3 * amp(free, 8), `free: the note ${dB((amp(free, 1) / amp(free, 8)) ** 2).toFixed(1)} dB under ε`);
+  assert.ok(amp(fixed, 1) > 0.3 * amp(fixed, 8), 'fixed: the note');
+  const middle = hear({ theory: 'orbifold', radius: 2, braneAt: 0.5 }), end = hear({ theory: 'orbifold', radius: 2 });
+  for (const k of [1, 9]) assert.ok(amp(middle, k) < 1e-3 * amp(middle, 4), `halfway: nothing at ${k} × the note`);
+  assert.ok(amp(end, 1) > 0.3 * amp(end, 4), 'at an end: the note (m = 1 and the twisted state)');
+  const R = 1.2, wrapped = hear({ radius: R, brane: 'neumann' });
+  assert.ok(amp(wrapped, 1) < 1e-3 * amp(wrapped, R ** 4), 'Neumann: no momentum');
+  assert.ok(amp(wrapped, R ** 4) > 0.01 * Math.sqrt(power(wrapped, 0.1, 0.5)), 'Neumann: the first winding');
+  // the fixed ring restruck after the boundary changed: let go as at key-up, and a free ring in its place
+  const events = [[0, 'on', 45, 1], [at(0.3), 'off', 45], [at(0.35), 'param', 'cardyS', 2], [at(0.4), 'on', 45, 1]];
+  const x = mono(P({ ...controlsOf('A3'), probe: 'quench', cooling: 20, energy: 4 }), events, 2.5);
+  const same = mono(P({ ...controlsOf('A3'), probe: 'quench', cooling: 20, energy: 4 }), events.filter((e) => e[1] !== 'param'), 2.5);
+  assert.ok(phasor(x, f, 2, 2.5).amp < 0.01 * phasor(same, f, 2, 2.5).amp, 'the fixed ring is let go (struck again unchanged, it rings on)');
+  assert.ok(phasor(x, 8 * f, 2, 2.5).amp > 0.1 * phasor(x, 8 * f, 0.05, 0.25).amp, 'and a free ring rings');
+});
 test('a Quench strikes T, O and I with heat (no boundary state of theirs is built), and a quenched ring is restruck like a heated one', () => {
   for (const theory of SOLIDS) {
     const q = mono(P({ ...controlsOf(theory), probe: 'quench' }), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4), h = mono(P(controlsOf(theory)), [[0, 'on', 57, 0.8], [at(0.2), 'on', 57, 0.8]], 0.4);

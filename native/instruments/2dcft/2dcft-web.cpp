@@ -94,11 +94,13 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
 }
 FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega) { return solveBeta(theoryOf(t), R, mean, omega); }
 // The quench (2dcft-model.h): the boundary state's Z(β) (without e^(β/12)), ⟨Δ⟩ and its variance in out;
-// the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each.
+// the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each. The boundary state
+// (Boundary) is the last four arguments: Neumann (or Dirichlet), its place on the orbifold, a minimal model's (r, s).
 FORTE_EXPORT int cft_quenchable(int t) { return quenchable(theoryOf(t)); }
 FORTE_EXPORT int cft_probe_exists(int p, int t) { return probeExists(probeOf(p), theoryOf(t)); }
 // the minimal models (2dcft-minimal.h): c, m, the series ('A', 'D', 'E' as a char code; 0 on c = 1), the Kac
-// table's labels and their h, the S-matrix, the vacuum's label, the lightest scalar's label
+// table's labels and their h, the S-matrix, the vacuum's label and each label's (r, s) as 64r + s, the lightest
+// scalar's label
 FORTE_EXPORT double cft_central_charge(int t) { return centralCharge(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_m(int t) { return minimalM(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_series(int t) { return minimalSeries(theoryOf(t)); }
@@ -106,6 +108,7 @@ FORTE_EXPORT int cft_minimal_labels(int t) { return isMinimal(theoryOf(t)) ? min
 FORTE_EXPORT double cft_minimal_h(int t, int a) { return minimal::h(theoryOf(t), a); }
 FORTE_EXPORT double cft_minimal_s(int t, int a, int b) { return minimal::S(theoryOf(t), a, b); }
 FORTE_EXPORT int cft_minimal_vacuum(int t) { return minimal::vacuum(theoryOf(t)); }
+FORTE_EXPORT int cft_minimal_kac(int t, int a) { return 64 * minimal::kacR(theoryOf(t), a) + minimal::kacS(theoryOf(t), a); }
 FORTE_EXPORT int cft_minimal_lightest(int t) { return minimal::lightest(theoryOf(t)); }
 // its partition function's terms, mult × χ_a χ̄_b: (a, b, mult) triples, as many as fit in max (returns how many)
 FORTE_EXPORT int cft_minimal_pairs(int t, double *out, int max) {
@@ -121,14 +124,17 @@ FORTE_EXPORT int cft_minimal_pairs(int t, double *out, int max) {
 FORTE_EXPORT double cft_family_partition(int kind, int a, int b, double t1, double t2) { return rational::familyPartition(static_cast<char>(kind), a, b, t1, t2); }
 FORTE_EXPORT int cft_family_labels(int kind, int a, int b) { return rational::familyLabels(static_cast<char>(kind), a, b); }
 FORTE_EXPORT double cft_family_character(int kind, int a, int b, int label, double beta, int dual) { return rational::familyCharacter(static_cast<char>(kind), a, b, label, beta, dual != 0); }
-FORTE_EXPORT void cft_quench_ensemble(int t, double R, double beta, double *out) {
-  const QuenchEnsemble e = quenchEnsemble(theoryOf(t), R, beta);
+static Boundary boundary(int neumann, double at, int r, int s) { return {neumann != 0, at, r, s}; }
+FORTE_EXPORT void cft_quench_ensemble(int t, double R, double beta, double *out, int neumann, double at, int r, int s) {
+  const QuenchEnsemble e = quenchEnsemble(theoryOf(t), R, beta, boundary(neumann, at, r, s));
   out[0] = e.Z; out[1] = e.mean; out[2] = e.var;
 }
-FORTE_EXPORT double cft_quench_beta(int t, double R, double mean) { return quenchBeta(theoryOf(t), R, mean); }
-FORTE_EXPORT int cft_quench_lines(int t, double R, double D, double *out, int max) {
+FORTE_EXPORT double cft_quench_beta(int t, double R, double mean, int neumann, double at, int r, int s) {
+  return quenchBeta(theoryOf(t), R, mean, 0, 60, nullptr, boundary(neumann, at, r, s));
+}
+FORTE_EXPORT int cft_quench_lines(int t, double R, double D, double *out, int max, int neumann, double at, int r, int s) {
   std::vector<QuenchLine> ls(max);
-  const int n = std::min(quenchLines(theoryOf(t), R, D, ls.data(), max), max);
+  const int n = std::min(quenchLines(theoryOf(t), R, D, ls.data(), max, boundary(neumann, at, r, s)), max);
   for (int i = 0; i < n; i++) { const QuenchLine &l = ls[i]; double *o = out + 6 * i; o[0] = l.key; o[1] = l.m; o[2] = l.N; o[3] = l.twisted; o[4] = l.d; o[5] = l.w; }
   return n;
 }
@@ -161,12 +167,12 @@ FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int
 // quanta and β (out[5K], out[5K + 1]).
 // cft_quench_ring_lines: the same for a quenched ring (no turning: its states have no spin), its 1/β
 // in quanta and β = 2τ₀ after the lines.
-static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out) {
+static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b = {}) {
   static Ring *ring = new Ring();
   static Scratch *scratch = new Scratch();
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
-  ring->start(theoryOf(t), quench);
+  ring->start(theoryOf(t), quench, b);
   ring->update(R, omega, f, eps, fmax, 60);
   const int n = ring->lines(K, theta, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()});
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
@@ -176,7 +182,7 @@ static int ringLines(int t, bool quench, double R, double omega, double f, doubl
 FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out) {
   return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out);
 }
-FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out) {
-  return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out);
+FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out, int neumann, double at, int r, int s) {
+  return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out, boundary(neumann, at, r, s));
 }
 }
