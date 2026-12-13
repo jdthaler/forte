@@ -90,5 +90,57 @@ await test('a second preset during the fade out is the one taken; one during the
   assert.ok(p.swap.out); assert.ok(Math.abs(p.swap.at - (1 - at)) < 1e-9, 'down from where it was');
 });
 
+await test('an engine that fails (a NaN, or a throw) is replaced by a fresh one at the same parameters, Quality and sustain, its notes gone; the page is told once a second, with failed: true, so it stops keeping those settings', async () => {
+  const made = [];
+  class Failing {
+    static load() {}
+    constructor(fs) { this.fs = fs; this.notes = new Set(); this.calls = []; this.mode = 'ok'; made.push(this); }
+    setParams(P) { this.calls.push(['params', P]); }
+    setQuality(q) { this.calls.push(['quality', q]); }
+    setSustain(on) { this.calls.push(['sustain', on]); }
+    noteOn(key) { this.notes.add(key); }
+    noteOff(key) { this.notes.delete(key); }
+    allNotesOff() { this.notes.clear(); this.calls.push(['allOff']); }
+    destroy() { this.destroyed = true; }
+    process(L, R, n) {
+      if (this.mode === 'throw') throw new Error('memory access out of bounds');
+      for (let i = 0; i < n; i++) L[i] = R[i] = this.mode === 'nan' ? NaN : this.notes.size * 0.1;
+    }
+  }
+  globalThis.Failing = Failing;
+  const p = new processors['forte-processor']({ processorOptions: { wasm: { name: 'Failing', bytes: null } } });
+  const posted = [];
+  p.port.postMessage = (m) => posted.push(m);
+  const send = (m) => p.port.onmessage({ data: m });
+  const P = { volume: 0.5, theory: 'circle' };
+  send({ type: 'params', P }); send({ type: 'quality', level: 'low' }); send({ type: 'sustain', on: true });
+  send({ type: 'noteOn', key: 60, velocity: 0.7 });
+  const block = () => { const out = [[new Float32Array(128), new Float32Array(128)]]; p.process([], out); return out[0][0]; };
+  assert.ok(block()[0] > 0, 'it plays');
+  made[0].mode = 'nan';
+  const silent = block();
+  assert.ok(silent.every((x) => x === 0), 'the failed block is silence, not NaN');
+  assert.equal(made.length, 2, 'a fresh engine'); assert.ok(made[0].destroyed, 'the old one destroyed');
+  assert.equal(p.engine, made[1]);
+  assert.deepEqual(made[1].calls, [['params', P], ['quality', 'low'], ['sustain', true]], 'at the same settings');
+  assert.equal(made[1].notes.size, 0, 'with no notes');
+  assert.equal(posted.filter((m) => m.type === 'error').length, 1);
+  assert.equal(posted.find((m) => m.type === 'error').failed, true);
+  assert.match(posted.find((m) => m.type === 'error').message, /numerically unstable/);
+  send({ type: 'noteOn', key: 62, velocity: 0.7 });
+  assert.ok(block()[0] > 0, 'and it plays on');
+  // within the second, a second failure only stops the notes (no engine made every block), and says nothing more
+  made[1].mode = 'throw';
+  assert.ok(block().every((x) => x === 0));
+  assert.equal(made.length, 2); assert.equal(made[1].notes.size, 0, 'its notes stopped');
+  assert.equal(posted.filter((m) => m.type === 'error').length, 1);
+  // a second on, a throw makes a fresh engine too, and is told
+  p.lastFresh -= 1001; p.lastFail -= 1001;
+  block();
+  assert.equal(made.length, 3); assert.equal(p.engine, made[2]);
+  const told = posted.filter((m) => m.type === 'error');
+  assert.equal(told.length, 2); assert.match(told[1].message, /out of bounds/); assert.equal(told[1].failed, true);
+});
+
 if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
 console.log('\nall passed');

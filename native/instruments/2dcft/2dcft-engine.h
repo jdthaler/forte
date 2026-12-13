@@ -73,6 +73,11 @@ class Ring {
   double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
   double flux = 0; // through it, in flux quanta (Φ/Φ₀; the circle only)
   double gap = 1, beta = 0, Z = 1, mean = 0;
+  double ground = 0; // Z's from it: Ensemble::ground (a fast-turning ring's under a flux, ≤ 0; else 0)
+  // A ring turning near v under a flux holds at least its lowest state of Δ − Ωs, whose Δ can be more than
+  // eps quanta: then it is in that state (β at its most), its lines from its own ⟨Δ⟩, at the strike's
+  // power (over = mean/⟨Δ⟩ < 1); else 1.
+  double over = 1;
   double kT() const { return beta > 0 ? 1 / (beta * gap) : 0; } // the temperature, in quanta of the gap
 
  private:

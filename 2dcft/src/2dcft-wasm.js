@@ -84,11 +84,12 @@ export async function wasmModel() {
     partitions: (k) => x.cft_partitions(k),
     partitions2: (N) => x.cft_partitions2(N),
     // the ring at β turning at Ω: { Z, mean: ⟨Δ⟩, slope: −∂⟨Δ⟩/∂β, h: ⟨h⟩, hb: ⟨h̄⟩, and the lattice's
-    // own ⟨h⟩, ⟨h̄⟩ and ⟨h h̄⟩: lh, lhb, lhhb } (under a flux Z and mean from the twisted ground state's)
+    // own ⟨h⟩, ⟨h̄⟩ and ⟨h h̄⟩: lh, lhb, lhhb, and ground } (under a flux Z and mean from the twisted ground state's;
+    // turning fast, Z from the least Δ − Δ₀ − Ωs, ground, ≤ 0: 2dcft-model.h)
     ensemble(t, R, beta, omega = 0, flux = 0) {
       x.cft_ensemble(T(t), R, beta, omega, s.at, flux);
-      const [Z, mean, slope, h, hb, lh, lhb, lhhb] = s.f64(8);
-      return { Z, mean, slope, h, hb, lh, lhb, lhhb };
+      const [Z, mean, slope, h, hb, lh, lhb, lhhb, ground] = s.f64(9);
+      return { Z, mean, slope, h, hb, lh, lhb, lhhb, ground };
     },
     // a probe's spectral function (2dcft-model.h): { lines: [{ key, w, pa, pe, xa: [re, im], xe: [re, im] }], dc: [re, im] }
     // (a hot vertex operator's strongest max lines as a pulse that many periods of its note long reaches them; 0: as they are)

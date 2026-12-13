@@ -18,6 +18,7 @@ new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and
 
 const now = () => performance.now() / 1000;
 const LINES = 96;
+const OMEGA_MAX = 0.9999; // the fastest rim, as the engine turns it (2dcft-model.h): Rotation's 100 % is a hair short of v
 const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
 // the minimal models by id (A3 …), their m, series and name (2dcft-params.js MINIMALS)
 const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
@@ -80,7 +81,7 @@ function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
   const boundary = { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }; // a quench's, as the controls name it
-  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, boundary, primary: askedPrimary(P), flux: P.flux, live: false };
+  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: P.flux, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its

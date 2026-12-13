@@ -40,8 +40,10 @@ class ForteProcessor extends AudioWorkletProcessor {
     const W = globalThis[o.wasm?.name];
     if (!W) throw new Error(`engine ${o.wasm?.name} not loaded`);
     W.load(o.wasm.bytes);
+    this.W = W;
     this.engine = new W(sampleRate);
     this.engine.post = (m) => this.port.postMessage(m);
+    this.kept = {}; // what a fresh engine is given (fresh): the last parameters, Quality and sustain
     this.port.onmessage = (e) => this.handle(e.data);
     this.busy = 0;
     this.worst = 0;
@@ -49,6 +51,18 @@ class ForteProcessor extends AudioWorkletProcessor {
     this.spare = new Float32Array(128);
     this.swap = null; // a preset's change under way: { P (to take at the bottom), at (0..1 of the fade), out }
     this.gate = createGate(o.keyVelocity); // the Expression switches
+  }
+
+  // An engine that failed (shared/guard.js) is replaced by a new one at the same settings, with no
+  // notes: nothing it held (a NaN lodged in its state) carries over.
+  fresh() {
+    const e = new this.W(sampleRate), k = this.kept;
+    e.post = (m) => this.port.postMessage(m);
+    if (k.P) e.setParams(k.P);
+    if (k.quality !== undefined) e.setQuality?.(k.quality);
+    if (k.sustain) e.setSustain?.(true);
+    try { this.engine.destroy?.(); } catch { /* it is gone either way */ }
+    this.engine = e;
   }
 
   // a preset: fade out, take its parameters, fade in (a later preset during the fade replaces it)
@@ -64,7 +78,7 @@ class ForteProcessor extends AudioWorkletProcessor {
       w.at = Math.min(1, w.at + step);
     }
     if (w.at < 1) return;
-    if (w.out) { this.engine.setParams(w.P); this.swap = { out: false, at: 0 }; } // at the bottom: the new sound, then up
+    if (w.out) { this.engine.setParams(this.kept.P = w.P); this.swap = { out: false, at: 0 }; } // at the bottom: the new sound, then up
     else this.swap = null;
   }
 
@@ -77,10 +91,10 @@ class ForteProcessor extends AudioWorkletProcessor {
       switch (m.type) {
         case 'noteOn': e.noteOn(m.key, m.velocity, m.data); break;
         case 'noteOff': e.noteOff(m.key, m.velocity); break;
-        case 'params': if (m.swap) this.swapTo(m.P); else if (this.swap?.out) this.swap.P = m.P; else e.setParams(m.P); break;
-        case 'sustain': e.setSustain?.(m.on); break;
+        case 'params': if (m.swap) this.swapTo(m.P); else if (this.swap?.out) this.swap.P = m.P; else e.setParams(this.kept.P = m.P); break;
+        case 'sustain': e.setSustain?.(this.kept.sustain = m.on); break;
         case 'panic': e.allNotesOff?.(); break;
-        case 'quality': e.setQuality?.(m.level); break;
+        case 'quality': e.setQuality?.(this.kept.quality = m.level); break;
         default: e.handle?.(m);
       }
     } catch (err) {
@@ -93,7 +107,7 @@ class ForteProcessor extends AudioWorkletProcessor {
     if (!out || !out.length) return true;
     const L = out[0], R = out.length > 1 ? out[1] : this.spare, n = L.length;
     const t0 = now();
-    runGuarded(this, L, R, n, () => this.engine.allNotesOff?.());
+    runGuarded(this, L, R, n, () => this.engine.allNotesOff?.(), () => this.fresh());
     if (this.swap) this.fade(L, R, n);
     const dt = now() - t0;
     this.busy += dt;
