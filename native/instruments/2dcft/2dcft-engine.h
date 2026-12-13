@@ -93,8 +93,10 @@ constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spec
 constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a hot ring's can come near 0)
 struct ProbeSpectrum {
   Probe probe = HEAT;
+  Primary primary;   // PRIMARY's operator
   Theory theory = CIRCLE;
   double R = -1, beta = 0, omega = 0, theta = 0;
+  double tau = 0;    // a hot vertex operator's pulse (periods of its note), which picks the lines kept; else 0
   uint64_t used = 0;
   int n = 0;
   std::vector<ProbeLine> lines;
@@ -103,7 +105,9 @@ struct ProbeSpectrum {
 // The β of a probe's ring kT quanta of its note warm (0: cold), turning at omega: kT is its hotter
 // movers', kT/(1 − |Ω|) the ring's own, so that a ring turning ever nearer v stays as warm on the side
 // that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
-double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0);
+// what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
+double reachOf(double tau, double note);
+double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Primary &q = {});
 // A line's w on a ring at radius R, of a spectrum computed at S.R (the lightest operator's lines move
 // with R: jΔ + N, Δ the gap; the others' do not).
 double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);
@@ -117,17 +121,23 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
                    Scratch &s, const Ring::Out &o, double *total = nullptr);
 
-// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), eight numbers
+// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), nine numbers
 // each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
-// probe, theory + 256 × probe, its rim speed, and a quenched ring's boundary state, boundaryCode), FRAME_RINGS to a message; a message's key is how many more rings the
+// probe, theory + 256 × probe, its rim speed, a quenched ring's boundary state, boundaryCode, and a primary's operator,
+// primaryCode), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 3;
-constexpr int FRAME_VALUES = 8;
+constexpr int FRAME_VALUES = 9;
 // A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
 // lines, its place on the orbifold, a minimal model's Kac label in one form), the identity's when not quenched.
 Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
+// PRIMARY's operator as a ring of theory t keeps it: m and n on the lines ((m, n) and (−m, −n) one on the orbifold),
+// the sector there, the index elsewhere (held to the theory's list); the default when not that probe.
+Primary keptPrimary(Theory t, Probe p, const Primary &q);
+// and as one number a float holds exactly: m + 32 + 64(n + 32) + 4096 sector + 16384 index
+double primaryCode(const Primary &q);
 // a boundary state as one number a float holds exactly: neumann + 2r + 64s + 2048 × round(1024 at)
 double boundaryCode(const Boundary &b);
 constexpr double FRAME_T = 1.0 / 30;
@@ -162,6 +172,7 @@ class CftEngine : public Engine {
     double eps = 0;      // its energy, in quanta of its lightest state
     double lift = 1;     // its damper's time over the control's (Lift)
     Probe probe = HEAT;  // what struck it
+    Primary primary;     // and, a primary, which
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note
     double specR = -1;   // the radius its spectrum's weights were computed at
@@ -187,7 +198,7 @@ class CftEngine : public Engine {
  private:
   void chunk(float *L, float *R, int n);
   void frame();
-  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta);
+  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q = {}, double tau = 0);
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false, told = true;
   double wheel = 0, toFrame = 0;

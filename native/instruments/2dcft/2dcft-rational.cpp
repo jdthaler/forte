@@ -759,6 +759,23 @@ QuenchEnsemble quenchEnsemble(Theory t, double beta, int r, int s) {
 
 double cardyWeight(Theory t, int r, int s, int j) { return cardy(t, minimal::label(t, r, s), j); }
 
+std::vector<std::pair<double, double>> fields(Theory t) {
+  std::vector<std::pair<double, double>> out;
+  const auto one = [](Theory u) {
+    std::vector<std::pair<double, double>> o;
+    if (kindOf(u) == MINIMAL) for (const minimal::Pair &P : minimal::pairs(u)) o.push_back({minimal::h(u, P.a), minimal::h(u, P.b)});
+    else for (double h : tableOf(u).h) o.push_back({h, h});
+    return o;
+  };
+  if (kindOf(t) == PRODUCT) {
+    const auto [A, B] = factors(t);
+    for (const auto &a : one(A)) for (const auto &b : one(B)) out.push_back({a.first + b.first, a.second + b.second});
+  } else out = one(t);
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end(), [](const auto &a, const auto &b) { return std::abs(a.first - b.first) < 1e-12 && std::abs(a.second - b.second) < 1e-12; }), out.end());
+  return out;
+}
+
 int quenchLines(Theory t, double D, QuenchLine *out, int max, int r, int s) {
   if (!rational::quenchable(t)) return 0;
   int n = 0;

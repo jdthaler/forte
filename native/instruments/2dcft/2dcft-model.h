@@ -132,11 +132,40 @@ double solveBeta(Theory t, double R, double mean, double omega = 0, double guess
 // stay cold (their hot spectra need the theory's OPE coefficients).
 // QUENCH is the ring let go from a boundary state (below, Quench). On the minimal models T + T̄'s
 // vacuum term is c(k³ − k)/12; they have no modulus.
-enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3, QUENCH = 4 };
-constexpr int PROBES = 5;
+// PRIMARY: any primary O of the theory (below, Primary), of weights (h, h̄): cold, its family, lines at
+// h + h̄ + N of spins h − h̄ + a − b, weights Σ_{a+b=N} (2h)_a (2h̄)_b/(a! b!), exact in every theory (its
+// two-point function on the cylinder is fixed by conformal symmetry alone); hot on the circle, its
+// vertex operators by Wick's theorem as LIGHTEST's.
+enum Probe { HEAT = 0, ENERGY = 1, MODULUS = 2, LIGHTEST = 3, QUENCH = 4, PRIMARY = 5 };
+constexpr int PROBES = 6;
+// PRIMARY's operator. On the two lines (sector 0) the vertex operator of momentum m and winding n,
+// e^(i(mX/R + nRX̃)), h = (m/R + nR)²/4, h̄ = (m/R − nR)²/4, spin mn (on the orbifold its cosine, with
+// (−m, −n) one operator); on the orbifold also the twist field σ (sector 1, h = h̄ = 1/16) and the excited
+// twist field τ (sector 2, h = h̄ = 9/16), at either fixed point. On every other theory the index-th
+// lightest of its primaries (primaries()).
+struct Primary {
+  int m = 1, n = 0, sector = 0, index = 1;
+  bool operator==(const Primary &) const = default;
+};
+struct Field { double h, hb; };
+constexpr int PRIMARY_MAX = 48;
+constexpr int PRIMARY_CHARGE = 6; // |m|, |n| at most
+// A theory's primaries other than the identity, lightest first (by Δ, then |spin|, then spin), each
+// (h, h̄) once, at most PRIMARY_MAX; none on the two lines (m and n name theirs). Of the Virasoro algebra
+// on T, O and I (virasoroPrimaries) and the minimal models (their modular invariant's pairs); of the
+// chiral algebra on the theories past c = 1 (their representations; on a product every pair of its
+// factors'). Built once per theory: allocates the first time.
+const std::vector<Field> &primaries(Theory t);
+// The operator q names on theory t at radius R; {0, 0} when it names none (the identity).
+Field primaryOf(Theory t, double R, const Primary &q);
+// The Virasoro primaries of a c = 1 theory's spectrum up to Δ ≤ D, from its states, each character
+// taken away in turn, lightest first: p(N) states N levels above a generic h, p(N) − p(N − k − 1) above
+// a degenerate one, h = k²/4. Allocates.
+struct PrimaryCount { double h, hb, count; };
+std::vector<PrimaryCount> virasoroPrimaries(Theory t, double R, double D);
 // Whether the theory has the probe: no modulus on the minimal models, no quench where no boundary
-// state is built (a strike with one it lacks heats the ring).
-bool probeExists(Probe p, Theory t);
+// state is built, no primary where q names none (a strike with one it lacks heats the ring).
+bool probeExists(Probe p, Theory t, const Primary &q = {});
 // A probe's line at w > 0 (in units of the energy per unit Δ): the weight of the ring taking it
 // (pa) and giving it (pe), each with its cross-spectrum at a second pickup θ round the ring,
 // Σ_s P_s e^(isθ) over the line's spins s (the momentum the ring takes with it, as it takes w).
@@ -145,21 +174,28 @@ bool probeExists(Probe p, Theory t);
 struct ProbeLine { uint32_t key; double w, pa, pe, xar, xai, xer, xei; };
 // The Δ that sits on the key's note: 1 for ENERGY and MODULUS (their lowest lines are 2, 3, 4 …
 // times it, a missing fundamental), the gap for LIGHTEST and HEAT.
-double probeNote(Probe p, Theory t, double R);
+double probeNote(Probe p, Theory t, double R, const Primary &q = {});
 // Whether the probe's hot spectrum is computed for the theory (else a hot ring sounds as a cold one).
-bool probeHot(Probe p, Theory t);
+bool probeHot(Probe p, Theory t, const Primary &q = {});
 // What probeLines works in, allocated once.
 struct ProbeWork {
   forte::FFT fft;                                 // the oscillators' distributions, by their generating functions
   std::vector<std::complex<double>> a, b, c, d, e; // (each the FFT's size)
   std::vector<ProbeLine> raw;                     // lines before they merge
+  struct Start { int m, n; double p, xr, xi; };
+  std::vector<Start> starts;                      // a vertex operator's zero-mode starts
+  struct Slot { int w = -1, line = -1; };        // a line's w on a grid of 2⁻²⁰ (−1: empty), and where it is
+  std::vector<Slot> slot;                         // a hash of lines by w, to merge them
+  std::vector<int> slotOf;                        // (each merged line's slot, to empty them again)
+  std::vector<double> wt, wt2;                    // the lines' weights, to keep the strongest
   ProbeWork();
 };
 // The probe's lines up to w ≤ D (at most 64), in increasing w, lines of one w merged (the lowest
-// key), the strongest `max` of them (by w·(pa + pe)); beta ≤ 0: a cold ring. The weight at w = 0
-// (no sound: the operator's mean square), as Σ P e^(isθ), in dc[0], dc[1] when given. Allocates
-// nothing.
-int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc = nullptr);
+// key), the strongest `max` of them (by w·(pa + pe), times e^(−reach·w²) when reach > 0: the part of
+// them a pulse reaches, (2π τ/Δ_note)² for a pulse τ periods of the note long); beta ≤ 0: a cold ring.
+// The weight at w = 0 (no sound: the operator's mean square), as Σ P e^(isθ), in dc[0], dc[1] when
+// given. Allocates nothing.
+int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc = nullptr, const Primary &q = {}, double reach = 0);
 
 // ---- Quench ----
 //

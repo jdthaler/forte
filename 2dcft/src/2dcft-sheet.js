@@ -112,12 +112,13 @@ export function familyDensity(h, hb, amp, { G = 256, nmax = 160 } = {}) {
 // A probe's family as the engine shares the strike out: each level's power cut by the pulse,
 // e^(−(2πτ E/Δn)²) (τ in periods of the note, Δn the note's Δ), and cooled, e^(−u E/Δn) (u the
 // note's e-folds since the strike). The weights of O = T + T̄ are T's and T̄'s, half each.
-export function probeDensity(probe, delta, note, tau, cooled, opts) {
+export function probeDensity(probe, delta, note, tau, cooled, opts, field = null) {
   const amp = (E) => Math.exp(-0.5 * ((TAU * tau * E) / note) ** 2 - (0.5 * cooled * E) / note);
   if (probe === 'energy') {
     const t = familyDensity(2, 0, amp, opts), tb = familyDensity(0, 2, amp, opts);
     return { left: t.left.map((v) => v / 2), right: tb.right.map((v) => v / 2), mean: (t.mean + tb.mean) / 2 };
   }
+  if (field) return familyDensity(field.h, field.hb, amp, opts); // a primary of weights (h, h̄)
   return familyDensity(delta / 2, delta / 2, amp, opts);
 }
 

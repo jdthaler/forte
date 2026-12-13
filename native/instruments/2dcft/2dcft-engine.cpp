@@ -340,9 +340,40 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
 
 // ---- Probe rings ----
 
-double probeBeta(Probe p, Theory t, double R, double kT, double omega) { return kT > 0 ? 1 / (kT * probeNote(p, t, R) * (1 - std::abs(omega))) : 0; }
+double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) { return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(omega))) : 0; }
+
+Primary keptPrimary(Theory t, Probe p, const Primary &q) {
+  Primary k;
+  if (p != PRIMARY) return k;
+  if (t == CIRCLE || (t == ORBIFOLD && q.sector <= 0)) {
+    k.m = std::clamp(q.m, -PRIMARY_CHARGE, PRIMARY_CHARGE); k.n = std::clamp(q.n, -PRIMARY_CHARGE, PRIMARY_CHARGE);
+    if (t == ORBIFOLD && (k.m < 0 || (k.m == 0 && k.n < 0))) { k.m = -k.m; k.n = -k.n; } // cos: (m, n) and (−m, −n) one
+    return k;
+  }
+  k.m = 0; k.n = 0;
+  if (t == ORBIFOLD) { k.sector = std::clamp(q.sector, 1, 2); return k; }
+  k.index = std::clamp(q.index, 1, std::max(1, (int)primaries(t).size()));
+  return k;
+}
+
+// what a pulse τ periods of the note long reaches of a line at w, as e^(−reach·w²) (2dcft-model.h probeLines)
+double reachOf(double tau, double note) { return tau > 0 && note > 0 ? (TAU * tau / note) * (TAU * tau / note) : 0; }
+
+double primaryCode(const Primary &q) { return (q.m + 32) + 64 * (q.n + 32) + 4096 * q.sector + 16384 * q.index; }
 
 double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R) {
+  if (S.probe == PRIMARY) {
+    // a vertex operator's lines move with R; the others' do not
+    if ((S.theory != CIRCLE && !(S.theory == ORBIFOLD && S.primary.sector == 0)) || R == S.R) return l.w;
+    if (S.beta > 0) {
+      const int N = static_cast<int>(l.key % 512) - 256, k = static_cast<int>((l.key / 512) % 2048) - 1024, j = static_cast<int>(l.key / (512 * 2048)) - 256;
+      // (in the frame the lines were made in: below R = 1 the T-dual's, where (m, n) is (n, m))
+      if (S.R < 1) return S.primary.n * j * R * R / 2 + S.primary.m * k / (2 * R * R) + N;
+      return S.primary.m * j / (2 * R * R) + S.primary.n * k * R * R / 2 + N;
+    }
+    const Field f = primaryOf(S.theory, R, S.primary);
+    return f.h + f.hb + l.key; // its family: Δ + N
+  }
   if (S.probe != LIGHTEST || (S.theory != CIRCLE && S.theory != ORBIFOLD) || dual(R) == S.R) return l.w;
   const double delta = gapOf(S.theory, R);
   if (S.beta > 0) return (static_cast<int>(l.key / 4096) - 2048) * delta + (static_cast<int>(l.key % 4096) - 2048); // jΔ + N
@@ -499,6 +530,7 @@ void CftEngine::Voice::clear() {
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
   catalog(); // built here, never on the audio thread
+  primaries(CIRCLE); // (and every theory's primaries with it)
   for (Voice &v : voices) v.clear();
 }
 
@@ -527,17 +559,21 @@ void CftEngine::allNotesOff() {
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
 // longest ago). What it does not depend on is left out of its name, so that more rings share it.
-const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta) {
-  const bool hot = beta > 0 && probeHot(p, t);
+const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q, double tau) {
+  const bool hot = beta > 0 && probeHot(p, t, q);
   if (!hot) { beta = 0; omega = 0; }
-  R = onLine(t) && (hot || p == LIGHTEST) ? dual(R) : 1; // R and 1/R are one theory
+  // (a hot vertex operator has more lines than are kept: those its pulse reaches are, so the pulse names it too)
+  if (!(hot && p == PRIMARY)) tau = 0;
+  // R and 1/R are one theory (but a vertex operator's (m, n) at R is (n, m) at 1/R: its own R)
+  if (p == PRIMARY) R = t == CIRCLE || (t == ORBIFOLD && q.sector == 0) ? R : 1;
+  else R = onLine(t) && (hot || p == LIGHTEST) ? dual(R) : 1;
   for (ProbeSpectrum &S : spectra) {
-    if (S.R >= 0 && S.probe == p && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.theta == theta) { S.used = ++uses; return S; }
+    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.theta == theta && S.tau == tau) { S.used = ++uses; return S; }
   }
   ProbeSpectrum *S = &spectra[0];
   for (ProbeSpectrum &x : spectra) if (x.used < S->used) S = &x;
-  S->probe = p; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->used = ++uses;
-  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work);
+  S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->used = ++uses;
+  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work, nullptr, q, reachOf(tau, probeNote(p, t, R, q)));
   return *S;
 }
 
@@ -551,13 +587,16 @@ void CftEngine::noteOn(int key, double velocity) {
   const Member member = memberOf(P.data());
   const Theory theory = member.theory;
   Probe probe = probeOf(P[p::probe]);
-  if (!probeExists(probe, theory)) probe = HEAT; // no boundary state built, or no modulus: struck with heat
+  // a primary's operator, as the controls name it
+  const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
+  if (!probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
+  const Primary primary = probe == PRIMARY ? asked : Primary{};
   // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
   const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
-    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe && x.ring.bound == named) { v = &x; break; }
+    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe && x.ring.bound == named && x.primary == primary) { v = &x; break; }
     x.retired = true; x.down = false; if (!sustain) x.damped = true;
   }
   if (!v) {
@@ -578,7 +617,7 @@ void CftEngine::noteOn(int key, double velocity) {
     v->lnR = member.R > 0 ? fd::log(member.R) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v->omega = std::clamp(P[p::rotation] + expr.slideOr(key, 0), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation
     v->ring.start(theory, probe == QUENCH, named);
-    v->probe = probe;
+    v->probe = probe; v->primary = primary;
   }
   const double add = P[p::energy] * velocity * velocity;
   if (v->probe != HEAT && v->probe != QUENCH) { // an operator's strike: its lines start afresh, mixed with what still rings by energy
@@ -620,7 +659,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega, boundaryCode(v.ring.bound)};
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega, boundaryCode(v.ring.bound), primaryCode(v.primary)};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }
@@ -678,13 +717,13 @@ void CftEngine::chunk(float *L, float *R, int n) {
       }
       const Theory t = v.ring.theory;
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, f0 = v.fKey * v.bend;
-      const double note = probeNote(v.probe, t, R);
+      const double note = probeNote(v.probe, t, R, v.primary);
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
       // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius
       const int turn = static_cast<int>(&v - voices.data());
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm) && (chunks + turn) % PROBE_EVERY == 0)) { v.specR = R; v.specOm = omega; }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp], v.specOm), v.specOm, theta);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp], v.specOm, v.primary), v.specOm, theta, v.primary, v.tau);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total);
       if (!(total > EPS_END)) { v.clear(); continue; }

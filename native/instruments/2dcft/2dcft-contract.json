@@ -14,7 +14,11 @@
     {"id":"cl","kind":"continuous","min":1,"max":28,"def":3,"step":1,"log":false},
     {"id":"radius","kind":"continuous","min":1,"max":8,"def":1.618034,"step":0,"log":true},
     {"id":"lock","kind":"continuous","min":0,"max":128,"def":0,"step":2,"log":false},
-    {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench"]},
+    {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench","primary"]},
+    {"id":"twist","kind":"choice","def":"untwisted","options":["untwisted","sigma","tau"]},
+    {"id":"momentum","kind":"continuous","min":-6,"max":6,"def":1,"step":1,"log":false},
+    {"id":"winding","kind":"continuous","min":-6,"max":6,"def":0,"step":1,"log":false},
+    {"id":"primary","kind":"continuous","min":1,"max":48,"def":1,"step":1,"log":false},
     {"id":"ringTemp","kind":"continuous","min":0,"max":4,"def":0,"step":0.01,"log":false},
     {"id":"pulse","kind":"continuous","min":0.01,"max":0.2,"def":0.06,"step":0,"log":true},
     {"id":"brane","kind":"choice","def":"dirichlet","options":["dirichlet","neumann"]},
@@ -85,6 +89,9 @@
     {"name":"Quench of the ℤ₅ parafermions","values":{"probe":"quench","theory":"parafermions","k":5,"energy":4}},
     {"name":"Quench of Ising from its free boundary: no σ","values":{"probe":"quench","theory":"minimal","series":"A","m":3,"cardyS":2,"energy":4}},
     {"name":"Quench of the orbifold from its middle: even momenta","values":{"probe":"quench","theory":"orbifold","radius":2,"braneAt":0.5,"energy":4}},
-    {"name":"Quench from a wrapped brane (Neumann)","values":{"probe":"quench","brane":"neumann","radius":1.2,"energy":4}}
+    {"name":"Quench from a wrapped brane (Neumann)","values":{"probe":"quench","brane":"neumann","radius":1.2,"energy":4}},
+    {"name":"The SU(2) current J⁺ on a warm ring at R = 1","values":{"probe":"primary","radius":1,"momentum":1,"winding":1,"ringTemp":1,"pickups":90,"cooling":2.5}},
+    {"name":"Three-state Potts model: its W current (3, 0)","values":{"probe":"primary","theory":"minimal","series":"D","m":5,"primary":7,"pickups":30,"cooling":2.5}},
+    {"name":"The excited twist field τ of the four-state Potts model","values":{"probe":"primary","theory":"orbifold","radius":2,"twist":"tau","cooling":2.5}}
   ]
 }

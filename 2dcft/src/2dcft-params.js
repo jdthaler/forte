@@ -260,6 +260,8 @@ const struck = (P) => {
   const t = theoryId(P);
   if (P.probe === 'modulus' && !C1_IDS.includes(t)) return 'heat';
   if (P.probe === 'quench' && (ISOLATED.some(([x]) => x === t) || /^I?[DE]\d/.test(t))) return 'heat';
+  // (a vertex operator with m = n = 0 is the identity, which strikes nothing)
+  if (P.probe === 'primary' && (t === 'circle' || (t === 'orbifold' && P.twist === 'untwisted')) && !whole(P.momentum, -6, 6) && !whole(P.winding, -6, 6)) return 'heat';
   return P.probe;
 };
 const probing = (P) => struck(P) !== 'heat' && struck(P) !== 'quench'; // a local operator
@@ -268,6 +270,28 @@ const quenching = (P) => struck(P) === 'quench';
 const braneOn = (P) => quenching(P) && (theoryId(P) === 'circle' || theoryId(P) === 'orbifold');
 const braneAlong = (P) => quenching(P) && theoryId(P) === 'orbifold';
 const cardyOn = (P) => quenching(P) && /^A\d+$/.test(theoryId(P));
+// a primary probe's operator: a vertex operator (m, n) on the lines, a twist field on the orbifold, the index-th
+// lightest primary elsewhere (2dcft-model.h Primary)
+const primaryAsked = (P) => P.probe === 'primary';
+const vertexOn = (P) => primaryAsked(P) && (theoryId(P) === 'circle' || (theoryId(P) === 'orbifold' && P.twist === 'untwisted'));
+const twistOn = (P) => primaryAsked(P) && theoryId(P) === 'orbifold';
+const listedOn = (P) => primaryAsked(P) && theoryId(P) !== 'circle' && theoryId(P) !== 'orbifold';
+// the (h, h̄) of a vertex operator at the ring's radius, and a fraction for a number that is one (denominator ≤ 2000)
+export const vertexField = (P) => { const R = radiusOf(P), m = whole(P.momentum, -6, 6), n = whole(P.winding, -6, 6); return { h: (m / R + n * R) ** 2 / 4, hb: (m / R - n * R) ** 2 / 4 }; };
+export const asFraction = (x, most = 2000) => {
+  for (let d = 1; d <= most; d++) { const n = Math.round(x * d); if (Math.abs(x * d - n) < 1e-7 * d) return d === 1 ? `${n}` : `${n}/${d}`; }
+  return x.toFixed(4);
+};
+// a primary's weights for a readout, short enough for one line: h = h̄ = x for a scalar, else both, in a pair when
+// either is a decimal (a fraction's denominator over 99)
+const weights = ({ h, hb }) => {
+  const a = asFraction(h, 99), b = asFraction(hb, 99);
+  if (Math.abs(h - hb) < 1e-9) return `h = h̄ = ${a}`;
+  return a.includes('.') || b.includes('.') ? `(${a}, ${b})` : `h = ${a}, h̄ = ${b}`;
+};
+// the page's list of each theory's primaries, from the engine (2dcft-main.js sets it once the model loads); the
+// plugins' window has none, and shows the number alone
+export const primaryList = { of: null };
 // the Kac label (r, s) the sliders name on M(m + 1, m), each held to the table (1 ≤ r ≤ m − 1, 1 ≤ s ≤ m), and its h
 export const cardyOf = (P) => {
   const m = +theoryId(P).slice(1), r = whole(P.cardyR, 1, m - 1), s = whole(P.cardyS, 1, m);
@@ -319,9 +343,26 @@ export const GROUPS = [
     title: 'Probe',
     params: [
       { id: 'probe', label: 'Probe', type: 'select', face: 'selector', perform: true, def: 'heat',
-        options: [['heat', 'Heat: the strike warms the ring'], ['energy', 'Energy density T + T̄'], ['modulus', 'The modulus (the marginal operator)'], ['lightest', 'The lightest operator'], ['quench', 'Quench: let go from a boundary state']],
-        shortLabels: ['Heat', 'T + T̄', 'Modulus', 'Lightest', 'Quench'],
+        options: [['heat', 'Heat: the strike warms the ring'], ['energy', 'Energy density T + T̄'], ['modulus', 'The modulus (the marginal operator)'], ['lightest', 'The lightest operator'], ['quench', 'Quench: let go from a boundary state'], ['primary', 'Any primary: the operator you choose']],
+        shortLabels: ['Heat', 'T + T̄', 'Modulus', 'Lightest', 'Quench', 'Primary'],
         hint: 'What a strike does to the ring. Heat: it leaves energy, which the ring shares out in equilibrium, and you hear every state as loud as the heat it holds. The others are a local operator, struck into the ring at one point: you hear the states it makes, each line at an energy the ring takes from it (or, hot, gives to it), as loud as the energy that carries. Every c = 1 theory has these three; a minimal model, or any theory past c = 1 here, has no modulus (nothing moves it), so there a Modulus strike heats the ring. T + T̄, the energy density: from a cold ring the Virasoro modes, lines at 2, 3, 4 … × the note (the note itself a missing fundamental), the same in every theory. The modulus, the operator that moves the radius (∂X∂̄X on the lines, Σ JᵃJ̄ᵃ on T, O, I): cold, the same lines with their spins spread. The lightest operator: its own family over the vacuum, its dimension Δ on the note and lines 1/Δ notes apart: odd harmonics at R = 1; on T, O and I, whose lightest operators are very light (Δ = 1/18, 1/32, 1/50), the next line is 19, 33 or 51 × the note, out of reach of all but the shortest probe, and the note is a plain sine. Quench: the ring is held in a boundary state, the same boundary condition all round it, and let go (Calabrese and Cardy\'s global quench): you hear the states that boundary state holds, only spinless ones (so the pickups hear it in the middle), each as loud as the energy it holds, the strike\'s energy setting how smoothed the state is as it sets heat\'s temperature. On the circle it is a brane at a point, which holds the momentum ladder, 1, 4, 9, 16 … × the note, each with paired oscillations 4R² × the note apart (above R = 1), or one wrapped round it (Boundary condition); on the orbifold a brane at one of its ends, which adds the twisted states at Δ = ⅛, ⅛ + 1, ⅛ + 2 …, or anywhere along it (Brane position). On a minimal model of the A series it is Cardy\'s boundary state of a Kac label (Cardy state r and s), the identity\'s by default, which holds every one of its representations j, at Δ = 2(h_j + N), weighed by S₀ⱼ; on every theory past c = 1 but Ising times a D or E model, the identity\'s (on Ising × a minimal model the two models\' together). T, O, I, the D and E series and Ising times them have no boundary state here: a Quench strikes them with heat. Applies to new notes (a ringing key struck again after it changed starts a new ring).' },
+      { id: 'twist', label: 'Operator', type: 'select', def: 'untwisted', showIf: twistOn,
+        options: [['untwisted', 'A vertex operator: momentum m, winding n'], ['sigma', 'The twist field σ: h = h̄ = 1/16'], ['tau', 'The excited twist field τ: h = h̄ = 9/16']],
+        hint: 'Which primary a Primary strike puts into the orbifold. A vertex operator, the cosine of the circle\'s with momentum m and winding n (the two below), which the orbifold keeps; or a twist field, which takes the boson to the other side of one of the segment\'s ends and back: σ, the lightest (h = h̄ = 1/16, Δ = ⅛ on the note), or τ, σ excited by half a quantum each way (h = h̄ = 9/16). Applies to new notes.' },
+      { id: 'momentum', label: 'Momentum m', min: -6, max: 6, def: 1, step: 1, showIf: vertexOn,
+        fmt: (v, P) => { const m = Math.round(v); if (!P || !vertexOn(P)) return `m = ${m}`; return `m = ${m}: h = ${vertexField({ ...P, momentum: v }).h.toFixed(3)}`; },
+        hint: 'With Winding n, the vertex operator a Primary strike puts into the ring, e^(i(mX/R + nRX̃)): it gives the ring m units of momentum round the circle and winds it n more times. Its weights are h = (m/R + nR)²/4 and h̄ = (m/R − nR)²/4, Δ = m²/2R² + n²R²/2 on the note, and its spin mn: an operator with both turns the pickups\' image to one side, the more so the larger mn. Its lines, cold, are its family, Δ + N over the note, 1/Δ notes apart, each of spins from mn − N to mn + N. Hot (the Ring temperature), on the circle, the ring\'s own momenta and windings join, from the lattice\'s ensemble. m = n = 0 is the identity, which strikes nothing: the ring is heated. The readout gives its h at the ring\'s radius, and Winding n\'s its h̄. Applies to new notes.' },
+      { id: 'winding', label: 'Winding n', min: -6, max: 6, def: 0, step: 1, showIf: vertexOn,
+        fmt: (v, P) => { const n = Math.round(v); if (!P || !vertexOn(P)) return `n = ${n}`; return `n = ${n}: h̄ = ${vertexField({ ...P, winding: v }).hb.toFixed(3)}`; },
+        hint: 'With Momentum m, the vertex operator a Primary strike puts into the ring (see Momentum m). The two readouts give its weights at the ring\'s radius, h with Momentum m and h̄ with Winding n, each set by both. Applies to new notes.' },
+      { id: 'primary', label: 'Primary', min: 1, max: 48, def: 1, step: 1, showIf: listedOn,
+        fmt: (v, P) => {
+          const k = Math.round(v), list = P && primaryList.of ? primaryList.of(theoryId(P)) : null;
+          if (!list || !list.length) return `№ ${k}`;
+          const f = list[Math.min(k, list.length) - 1];
+          return `№ ${Math.min(k, list.length)}: ${weights(f)}`;
+        },
+        hint: 'Which primary a Primary strike puts into the ring, counted from the lightest: 1 is the lightest, as the Lightest probe, and up from there in order of Δ (then of spin), as far as 48 or the theory\'s last. On a minimal model they are its Virasoro primaries, the pairs of its modular invariant (the D and E series have some with spin, h ≠ h̄); on T, O and I their Virasoro primaries, found from their states; past c = 1 the primaries of each theory\'s chiral algebra. Its lines, cold, are its family, Δ + N over the note, of spins h − h̄ + a − b: a primary with spin turns the pickups\' image to one side. Applies to new notes.' },
       { id: 'ringTemp', label: 'Ring temperature', min: 0, max: 4, def: 0, step: 0.01, fmt: quanta, showIf: heatable,
         hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins c(k³ − k)/12, the theory\'s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the lightest operator hear the lattice of momenta in their lines, the lightest operator\'s at odd multiples of its own dimension. The orbifold\'s and T, O and I\'s modulus and lightest operator are computed on a cold ring. On a turning ring this is the kT of its hotter movers, those turning with it, so the ring\'s heat stays finite all the way to 100 %.' },
       { id: 'pulse', label: 'Probe time', min: 0.01, max: 0.2, def: 0.06, log: true, fmt: periods, showIf: probing,
@@ -423,4 +464,7 @@ export const PRESETS = [
   { name: 'Quench of Ising from its free boundary: no σ', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, cardyS: 2, energy: 4 } },
   { name: 'Quench of the orbifold from its middle: even momenta', p: { probe: 'quench', theory: 'orbifold', radius: 2, braneAt: 0.5, energy: 4 } },
   { name: 'Quench from a wrapped brane (Neumann)', p: { probe: 'quench', brane: 'neumann', radius: 1.2, energy: 4 } },
+  { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 1, pickups: 90, cooling: 2.5 } },
+  { name: 'Three-state Potts model: its W current (3, 0)', p: { probe: 'primary', theory: 'minimal', series: 'D', m: 5, primary: 7, pickups: 30, cooling: 2.5 } },
+  { name: 'The excited twist field τ of the four-state Potts model', p: { probe: 'primary', theory: 'orbifold', radius: 2, twist: 'tau', cooling: 2.5 } },
 ];
