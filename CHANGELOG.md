@@ -16,6 +16,22 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-13 — 2d CFTs past c = 1, chosen family by family; a Sheet view: the ring through time; the Radius locks onto the rational theories, from 1 up; the macOS downloads' check takes 2d CFTs
+
+### Forte 0.55.1
+- A control's readout may read the other settings (`fmt(v, P)`): the page writes it again whenever any of them changes.
+- **The macOS downloads' check (make check, make verify) passes 2d CFTs.** codesign takes a name that starts with a digit for a process id, so the check failed every 2d CFTs plugin and app unpacked in the current folder, and the 0.2.0 plugins were never published. install.sh now hands it ./2d CFTs.vst3.
+
+### 2d CFTs 0.3.0
+- **The theories known with 1 < c < 3/2**, ninety-six of them: the ℤ_k parafermions (k = 5 to 9, from c = 8/7), the N = 1 superconformal minimal models (m = 5 to 30), the W₃ minimal models W₃(5, 6) and W₃(6, 7), the cosets SU(2)₃ × SU(2)₃ / SU(2)₆ and SU(2)₄ × SU(2)₃ / SU(2)₇, and the products of two minimal models: the Ising model times each of the sixty, and the tricritical Ising model squared. Each is built from its characters and modular S-matrix, so a ring is exact hot or cold; heat, T + T̄ and the lightest operator play on all of them, and a quench on all but the Ising model times a D or E series.
+- **Theory is a knob of families**: the minimal models, Circle, Orbifold, the three isolated c = 1 theories (a list), the ℤ_k parafermions, the N = 1 minimal models, Ising × a minimal model, and the others past c = 1 (a list). In a family, knobs pick the theory: Series (A, D, E) and m for the minimal models and Ising times one, k for the parafermions, m for the N = 1 models; a series without a model at that m plays the nearest it has, and the m readout says which.
+- The Moduli space view draws the theories past c = 1 up its right edge by c, and Spectral flow draws R from 1 to 8. Five new presets, and a demo of the new theories.
+- **Its address is now /2dcft/** (was /cft/). The CLAP plugin's id becomes net.jthaler.forte.2dcft, so CLAP hosts list it as a new plugin; the AU and VST3 keep theirs. Links and your own presets saved with 0.2.0 don't carry over (its controls changed anyway).
+- The README's rim-speed limit now says 0.9999 v, as Rotation goes since the last release.
+- **Sheet: the ring through time**, a new view: the last key's ring as a sheet, once round the ring across and time up, slowed to a trip a second. A probe's energy leaves where it struck as two pulses, one each way at v, that cross and come back every trip (exact on a cold ring, from the Ward identity), widening as the ring cools. On the circle and the orbifold the colour is the boson X itself: one coherent state drawn from the ring's heat (its P function), with its momentum, winding and waves, and on the orbifold its sector, untwisted or twisted round a fixed point. Elsewhere heat and a quench show as an even glow.
+- **Rational lock now locks.** With it on, the ring is always on a rational theory, R² = p/q with 2pq primaries up to the lock's number, and the Radius readout shows which, "R² = 3/2". The knob, the mod wheel and the XY pad step from one rational theory to the next, each holding a stretch of the travel around its own radius (the simpler ones longer), and never stop between them. The plugins' Radius still shows the knob's own value.
+- **Radius goes from 1 to 8**, labelled Radius = 1/Radius: R and 1/R are one theory (T-duality), so the knob no longer goes below 1.
+
 ## 2026-12-12 — 2d CFTs: the minimal models, c < 1; 2d CFTs: the c = 1 Keyboard renamed; a quench probe, and the States view for every probe; 2d CFTs: a Rational lock for the radius; a key struck again takes the new theory and probe; the ring turns up to the speed of its waves; a note's slide spins its ring
 
 ### 2d CFTs 0.2.0
