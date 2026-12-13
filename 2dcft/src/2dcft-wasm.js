@@ -17,8 +17,8 @@ export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench', 'prima
 // The C++ engine's messages (2dcft-engine.h) into the page's: 'frame', every ring ringing now: its
 // key, its energy (in quanta of its note) and temperature (in quanta: a heated ring's, or a quenched
 // one's 1/β, β = 2τ₀) or the e-folds its note has cooled since the strike (an operator's), its radius, the frequency of its note
-// (Hz), its theory and its probe, its rim speed (Rotation, or its note's own slide), and a quenched ring's
-// boundary state (boundaryOf). The engine sends a frame as several messages, each saying how many rings are
+// (Hz), its theory and its probe, its rim speed (Rotation, or its note's own slide), a quenched ring's
+// boundary state (boundaryOf), a primary's operator and the flux through it (flux quanta). The engine sends a frame as several messages, each saying how many rings are
 // still to come.
 // A primary's operator from the engine's one number (2dcft-engine.h primaryCode): m + 32 + 64(n + 32) + 4096 sector
 // + 16384 index.
@@ -29,9 +29,9 @@ export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(co
 function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
-  for (let i = 0; i + 8 < v.length; i += 9) {
+  for (let i = 0; i + 9 < v.length; i += 10) {
     const probe = PROBES[Math.floor(v[i + 5] / 256)], heat = probe === 'heat' || probe === 'quench';
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8]) });
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8]), flux: v[i + 9] });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -43,7 +43,7 @@ export const ready = () => CftWasmEngine.ready();
 
 // A family's key (2dcft-model.h): a fixed line's index, or MOVING + (m << 16) + (n << 8) + N.
 export const MOVING = 2 ** 28;
-export const family = (key) => (key >= MOVING ? { m: (key - MOVING) >> 16, n: ((key - MOVING) >> 8) & 255, N: (key - MOVING) & 255 } : { line: key });
+export const family = (key) => (key >= MOVING ? { m: ((key - MOVING) >> 16) & 255, n: ((key - MOVING) >> 8) & 255, N: (key - MOVING) & 255, negative: !!((key - MOVING) & 2 ** 24) } : { line: key });
 
 // The model, computed by the WebAssembly (2dcft-model.cpp), theories by name (THEORIES).
 export async function wasmModel() {
@@ -69,31 +69,33 @@ export async function wasmModel() {
     PROBES,
     // the theory's distinct dimensions up to D: [{ delta, count }]
     spectrum: (t, R, D, max = 4000) => call(2, max, (at) => x.cft_spectrum(T(t), R, D, at, max)).map(([delta, count]) => ({ delta, count })),
-    // its states with h and h̄ apart: [{ h, hb, count }]
-    states: (t, R, D, max = 20000) => call(3, max, (at) => x.cft_states(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
+    // its states with h and h̄ apart: [{ h, hb, count }] (flux: Φ/Φ₀ through the ring, the circle's; then its twisted sector's)
+    states: (t, R, D, max = 20000, flux = 0) => call(3, max, (at) => x.cft_states(T(t), R, D, at, max, flux)).map(([h, hb, count]) => ({ h, hb, count })),
     gap: (t, R) => x.cft_gap(T(t), R),       // from the spectrum
     // the Rational lock: the radius the Radius control K gives with the lock at N (0: K itself), and the
     // rationals it holds, R² = p/q: [{ p, q }]
     lockedRadius: (K, N) => x.cft_locked_radius(K, Math.round(N) || 0),
     rationals: (N, max = 512) => call(2, max, (at) => x.cft_rationals(Math.round(N) || 0, at, max)).map(([p, q]) => ({ p, q })),
     gapOf: (t, R) => x.cft_gap_of(T(t), R),  // in closed form, as the engine has it
-    // the torus partition function at τ = τ1 + iτ2
-    partition: (t, R, tau1, tau2) => x.cft_partition(T(t), R, tau1, tau2),
+    // the torus partition function at τ = τ1 + iτ2 (under a flux, the twisted sector's)
+    partition: (t, R, tau1, tau2, flux = 0) => x.cft_partition(T(t), R, tau1, tau2, flux),
+    // the flux a ring hears: Φ/Φ₀'s distance to the nearest whole number, in [0, ½]
+    fluxOf: (phi) => x.cft_flux_of(phi),
     partitions: (k) => x.cft_partitions(k),
     partitions2: (N) => x.cft_partitions2(N),
     // the ring at β turning at Ω: { Z, mean: ⟨Δ⟩, slope: −∂⟨Δ⟩/∂β, h: ⟨h⟩, hb: ⟨h̄⟩, and the lattice's
-    // own ⟨h⟩, ⟨h̄⟩ and ⟨h h̄⟩: lh, lhb, lhhb }
-    ensemble(t, R, beta, omega = 0) {
-      x.cft_ensemble(T(t), R, beta, omega, s.at);
+    // own ⟨h⟩, ⟨h̄⟩ and ⟨h h̄⟩: lh, lhb, lhhb } (under a flux Z and mean from the twisted ground state's)
+    ensemble(t, R, beta, omega = 0, flux = 0) {
+      x.cft_ensemble(T(t), R, beta, omega, s.at, flux);
       const [Z, mean, slope, h, hb, lh, lhb, lhhb] = s.f64(8);
       return { Z, mean, slope, h, hb, lh, lhb, lhhb };
     },
     // a probe's spectral function (2dcft-model.h): { lines: [{ key, w, pa, pe, xa: [re, im], xe: [re, im] }], dc: [re, im] }
     // (a hot vertex operator's strongest max lines as a pulse that many periods of its note long reaches them; 0: as they are)
-    probeSpectrum({ probe, theory = 'circle', R = 1, beta = 0, omega = 0, theta = 0, D = 64, max = 8192, primary = {}, pulse = 0 }) {
+    probeSpectrum({ probe, theory = 'circle', R = 1, beta = 0, omega = 0, theta = 0, D = 64, max = 8192, primary = {}, pulse = 0, flux = 0 }) {
       let dc = [0, 0];
       const lines = call(8, max + 1, (at) => {
-        const n = x.cft_probe_spectrum(Pr(probe), T(theory), R, beta, omega, theta, D, at, max, ...Q(primary), pulse);
+        const n = x.cft_probe_spectrum(Pr(probe), T(theory), R, beta, omega, theta, D, at, max, ...Q(primary), pulse, flux);
         dc = Array.from(new Float64Array(x.memory.buffer, at + 8 * 8 * max, 2));
         return n;
       }).map(([key, w, pa, pe, xar, xai, xer, xei]) => ({ key, w, pa, pe, xa: [xar, xai], xe: [xer, xei] }));
@@ -107,16 +109,16 @@ export async function wasmModel() {
     virasoroPrimaries: (t, R, D, max = 4000) => call(3, max, (at) => x.cft_virasoro_primaries(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
     // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
     // control): { lines: [{ key, f, amp, cpsi, spsi }], total }
-    probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0, primary = {} }) {
+    probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0, primary = {}, flux = 0 }) {
       let total = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at, ...Q(primary));
+        const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at, ...Q(primary), flux);
         total = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 1)[0];
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
       return { lines, total };
     },
-    solveBeta: (t, R, mean, omega = 0) => x.cft_solve_beta(T(t), R, mean, omega),
+    solveBeta: (t, R, mean, omega = 0, flux = 0) => x.cft_solve_beta(T(t), R, mean, omega, flux),
     // the quench (2dcft-model.h, Quench): whether a theory has its boundary state; its Z(β) (without e^(β/12)),
     // ⟨Δ⟩ and variance; the β of a mean Δ; and its kinds of state up to D: [{ key, m, N, twisted, d, w }]. The
     // boundary state b (Boundary): { neumann, at, r, s }, by default a Dirichlet brane at X = 0 or the identity's.
@@ -144,18 +146,18 @@ export async function wasmModel() {
       labels: x.cft_family_labels(kind.charCodeAt(0), a, b),
       character: (label, beta, dual = false) => x.cft_family_character(kind.charCodeAt(0), a, b, label, beta, dual ? 1 : 0),
     }),
-    quenchEnsemble(t, R, beta, b = {}) {
-      x.cft_quench_ensemble(T(t), R, beta, s.at, ...B(b));
+    quenchEnsemble(t, R, beta, b = {}, flux = 0) {
+      x.cft_quench_ensemble(T(t), R, beta, s.at, ...B(b), flux);
       const [Z, mean, variance] = s.f64(3);
       return { Z, mean, variance };
     },
-    quenchBeta: (t, R, mean, b = {}) => x.cft_quench_beta(T(t), R, mean, ...B(b)),
-    quenchLines: (t, R, D, max = 8000, b = {}) => call(6, max, (at) => x.cft_quench_lines(T(t), R, D, at, max, ...B(b))).map(([key, m, N, tw, d, w]) => ({ key, m, N, twisted: !!tw, d, w })),
+    quenchBeta: (t, R, mean, b = {}, flux = 0) => x.cft_quench_beta(T(t), R, mean, ...B(b), flux),
+    quenchLines: (t, R, D, max = 8000, b = {}, flux = 0) => call(6, max, (at) => x.cft_quench_lines(T(t), R, D, at, max, ...B(b), flux)).map(([key, m, N, tw, d, w]) => ({ key, m, N, twisted: !!tw, d, w })),
     // what a quenched ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT (1/β in quanta), beta (2τ₀) }
-    quench({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, boundary = {} } = {}) {
+    quench({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, boundary = {}, flux = 0 } = {}) {
       let kT = 0, beta = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at, ...B(boundary));
+        const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at, ...B(boundary), flux);
         [kT, beta] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
@@ -164,12 +166,13 @@ export async function wasmModel() {
     // the lines as the engine lists them: fixed ones, and moving families at R: [{ key, m, n, d0, count }]
     fixedLines: (t, D, max = 4000) => call(5, max, (at) => x.cft_fixed_lines(T(t), D, at, max)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
     fixedSpins: (t, D, max = 20000) => call(3, max, (at) => x.cft_fixed_spins(T(t), D, at, max)).map(([line, s, count]) => ({ line, s, count })),
-    movingFamilies: (t, R, D, max = 4000) => call(5, max, (at) => x.cft_moving_families(T(t), R, D, at, max)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
+    // (under a flux on the circle, the momentum signed: m at R ≥ 1, n below)
+    movingFamilies: (t, R, D, max = 4000, flux = 0) => call(5, max, (at) => x.cft_moving_families(T(t), R, D, at, max, flux)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
     // what a ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT, beta }
-    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0 } = {}) {
+    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, flux = 0 } = {}) {
       let kT = 0, beta = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at);
+        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at, flux);
         const tail = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
         [kT, beta] = tail;
         return n;

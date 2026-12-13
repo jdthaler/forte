@@ -38,13 +38,14 @@ struct Tables {
 };
 const Tables &tables() { static const Tables t; return t; }
 
-// The primaries of the circle at radius r with Δ ≤ D: f(m, n, h, h̄).
-template <class F> void lattice(double r, double D, F f) {
+// The primaries of the circle at radius r with Δ ≤ D: f(m, n, h, h̄); under a flux a (≠ 0), the twisted
+// sector's, momenta m + a.
+template <class F> void lattice(double r, double D, F f, double a = 0) {
   const double s = std::sqrt(2 * D);
-  const int M = static_cast<int>(std::floor(r * s)), N = static_cast<int>(std::floor(s / r));
+  const int M = static_cast<int>(std::floor(r * s)) + (a != 0), N = static_cast<int>(std::floor(s / r));
   for (int m = -M; m <= M; m++) {
     for (int n = -N; n <= N; n++) {
-      const double a = m / r, b = n * r, h = (a + b) * (a + b) / 4, hb = (a - b) * (a - b) / 4;
+      const double x = a != 0 ? (m + a) / r : m / r, b = n * r, h = (x + b) * (x + b) / 4, hb = (x - b) * (x - b) / 4;
       if (h + hb <= D * (1 + 1e-12)) f(m, n, h, hb);
     }
   }
@@ -55,6 +56,13 @@ bool near(double a, double b) { return std::abs(a - b) <= 1e-9 * (1 + std::abs(a
 } // namespace
 
 double dual(double R) { return R >= 1 ? R : 1 / R; }
+
+double fluxOf(double phi) {
+  if (!(phi == phi)) return 0;
+  double a = phi - std::floor(phi);
+  a = a > 0.5 ? 1 - a : a;
+  return a < 1e-9 ? 0 : a > 0.5 - 1e-9 ? 0.5 : a; // (where lines meet: merged, not split by a rounding)
+}
 
 bool isMinimal(Theory t) { return minimal::is(t); }
 bool isRational(Theory t) { return rational::is(t); }
@@ -124,7 +132,7 @@ int spectrum(Theory t, double R, double deltaMax, Line *out, int max) {
   return std::min(k, max);
 }
 
-int states(Theory t, double R, double deltaMax, State *out, int max) {
+int states(Theory t, double R, double deltaMax, State *out, int max, double flux) {
   if (isRational(t)) {
     const long long d = den(t);
     std::map<std::pair<long long, long long>, double> by; // (Δ, h) keys: in increasing Δ, then h
@@ -141,13 +149,14 @@ int states(Theory t, double R, double deltaMax, State *out, int max) {
   const int np = parts(t, R, ps);
   const double D = std::min(deltaMax, static_cast<double>(MAX_LEVEL));
   std::vector<State> all;
+  const double phi = t == CIRCLE ? fluxOf(flux) : 0;
   for (int i = 0; i < np; i++) {
     const Part P = ps[i];
     lattice(P.radius, D, [&](int, int, double h, double hb) {
       for (int a = 0; h + hb + a <= D * (1 + 1e-12); a++)
         for (int b = 0; h + hb + a + b <= D * (1 + 1e-12); b++)
           all.push_back({h + a, hb + b, P.weight * partitions(a) * partitions(b)});
-    });
+    }, phi);
   }
   // sort by Δ, then h; equal pairs merge
   std::stable_sort(all.begin(), all.end(), [](const State &a, const State &b) {
@@ -185,7 +194,7 @@ double gap(Theory t, double R) {
   return 1;
 }
 
-double partition(Theory t, double R, double tau1, double tau2) {
+double partition(Theory t, double R, double tau1, double tau2, double flux) {
   if (isRational(t)) return rational::partition(t, tau1, tau2);
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
@@ -198,12 +207,13 @@ double partition(Theory t, double R, double tau1, double tau2) {
     eta2 *= 1 - 2 * qk * fd::cos(TAU_ * k * tau1) + qk * qk;
   }
   const double D = 48 / (TAU_ * tau2) + 1; // e^(−2πτ2Δ) < e^(−48) past it
+  const double a = t == CIRCLE ? fluxOf(flux) : 0;
   double z = 0;
   for (int i = 0; i < np; i++) {
     double s = 0;
     lattice(ps[i].radius, D, [&](int m, int n, double h, double hb) {
-      s += fd::cos(TAU_ * tau1 * m * n) * fd::exp(-TAU_ * tau2 * (h + hb));
-    });
+      s += fd::cos(a != 0 ? TAU_ * tau1 * ((m + a) * n) : TAU_ * tau1 * m * n) * fd::exp(-TAU_ * tau2 * (h + hb));
+    }, a);
     z += ps[i].weight * s;
   }
   return z / eta2;
@@ -243,6 +253,26 @@ Theta theta(double x) {
   return {t0, t1, t2};
 }
 
+// The same over the momenta m + a under a flux (0 < a ≤ ½), from the lowest (m = 0): Σ_m e^(−x((m + a)² − a²)),
+// Σ (m + a)² … and Σ (m + a)⁴ …; m ≥ 0 and m < 0 each by recurrence, e^(−x k(k + 2a)) and e^(−x k(k − 2a)), k = |m|
+// (each term falling as k grows, a ≤ ½).
+Theta thetaShift(double x, double a) {
+  const double r2 = fd::exp(-2 * x);
+  double t0 = 0, t1 = 0, t2 = 0;
+  for (int side = 0; side < 2; side++) {
+    const double b = side ? -a : a; // (k + b)²: m = k ≥ 0, or m = −k < 0
+    double term = 1, step = fd::exp(-x * (1 + 2 * b));
+    if (side == 0) { t0 += 1; t1 += b * b; t2 += b * b * b * b; }
+    for (int k = 1; k < 20000; k++) {
+      term *= step; step *= r2;
+      if (term < 1e-19 * t0) break;
+      const double q = (k + b) * (k + b);
+      t0 += term; t1 += q * term; t2 += q * q * term;
+    }
+  }
+  return {t0, t1, t2};
+}
+
 // One chiral boson's oscillators at inverse temperature b: Π(1 − u_k), ⟨level⟩ = Σ k u/(1 − u) and
 // its variance Σ k² u/(1 − u)², u_k = e^(−bk).
 struct Chiral { double prod, mean, var; };
@@ -260,9 +290,10 @@ Chiral chiral(double b) {
 
 // A circle's lattice turning: the sums over (m, n) of e^(−β(A m² + B n² − Ω mn)) (A = 1/2r², B = r²/2)
 // and of h, h̄ and their products with it, h = (m/r + nr)²/4, h̄ = (m/r − nr)²/4. Each term is at
-// most e^(−β(1−|Ω|)(A m² + B n²)) (since |mn| ≤ A m² + B n²), which bounds the ranges.
+// most e^(−β(1−|Ω|)(A m² + B n²)) (since |mn| ≤ A m² + B n²), which bounds the ranges. Under a flux a the momenta
+// are m + a, and the weights from the ground state's, e^(−β(A((m + a)² − a²) + B n² − Ω(m + a)n)).
 struct Lattice { double s, h, hb, hh, hhb, hbhb; };
-Lattice turning(double r, double beta, double omega) {
+Lattice turning(double r, double beta, double omega, double a = 0) {
   const double A = 1 / (2 * r * r), B = r * r / 2;
   // each row (one m) peaks at n* = Ωm/2B, at e^(−βAm²(1 − Ω²)), and falls as e^(−βB(n − n*)²) on
   // either side: summed outward from the peak, every step's ratio is under 1
@@ -270,25 +301,26 @@ Lattice turning(double r, double beta, double omega) {
   const int N = static_cast<int>(std::sqrt(46 / (beta * B))) + 2;
   const double eB2 = fd::exp(-2 * beta * B);
   Lattice L{0, 0, 0, 0, 0, 0};
-  auto add = [&](int m, int n, double w) {
-    const double pl = m / r + n * r, pr = m / r - n * r, h = pl * pl / 4, hb = pr * pr / 4;
+  auto add = [&](double x, int n, double w) {
+    const double pl = x / r + n * r, pr = x / r - n * r, h = pl * pl / 4, hb = pr * pr / 4;
     L.s += w; L.h += w * h; L.hb += w * hb; L.hh += w * h * h; L.hhb += w * h * hb; L.hbhb += w * hb * hb;
   };
-  for (int m = -M; m <= M; m++) {
-    const int n0 = static_cast<int>(std::lround(omega * m / (2 * B)));
-    const double w0 = fd::exp(-beta * (A * m * m + B * n0 * n0 - omega * m * n0));
-    add(m, n0, w0);
-    double w = w0, ratio = fd::exp(-beta * (B * (2 * n0 + 1) - omega * m)); // up: n → n + 1
-    for (int n = n0 + 1; n <= n0 + N; n++) { w *= ratio; ratio *= eB2; add(m, n, w); }
-    w = w0; ratio = fd::exp(-beta * (B * (1 - 2 * n0) + omega * m));          // down: n → n − 1
-    for (int n = n0 - 1; n >= n0 - N; n--) { w *= ratio; ratio *= eB2; add(m, n, w); }
+  for (int m = a != 0 ? -M - 1 : -M; m <= M; m++) {
+    const double x = m + a; // (m itself without a flux)
+    const int n0 = static_cast<int>(std::lround(omega * x / (2 * B)));
+    const double w0 = fd::exp(-beta * (A * x * x + B * n0 * n0 - omega * x * n0 - A * a * a));
+    add(x, n0, w0);
+    double w = w0, ratio = fd::exp(-beta * (B * (2 * n0 + 1) - omega * x)); // up: n → n + 1
+    for (int n = n0 + 1; n <= n0 + N; n++) { w *= ratio; ratio *= eB2; add(x, n, w); }
+    w = w0; ratio = fd::exp(-beta * (B * (1 - 2 * n0) + omega * x));          // down: n → n − 1
+    for (int n = n0 - 1; n >= n0 - N; n--) { w *= ratio; ratio *= eB2; add(x, n, w); }
   }
   return L;
 }
 
 } // namespace
 
-Ensemble ensemble(Theory t, double R, double beta, double omega) {
+Ensemble ensemble(Theory t, double R, double beta, double omega, double flux) {
   if (isRational(t)) {
     // Z = Σ mult χ_a(β(1 − Ω)) χ_b(β(1 + Ω)): each pair's h and h̄ from its two characters (2dcft-rational)
     const rational::Moments m = rational::ensemble(t, beta * (1 - omega), beta * (1 + omega));
@@ -296,6 +328,27 @@ Ensemble ensemble(Theory t, double R, double beta, double omega) {
   }
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
+  const double a = t == CIRCLE ? fluxOf(flux) : 0;
+  if (a != 0) {
+    // under a flux (the circle: one part, at r = dual(R)): the momenta m + a, from the ground state's a²A
+    const double r = ps[0].radius, A = 1 / (2 * r * r), B = r * r / 2, d0 = A * a * a;
+    if (omega == 0) {
+      const Chiral c = chiral(beta);
+      const Theta ta = thetaShift(A * beta, a), tb = theta(B * beta);
+      const double S = ta.t0 * tb.t0, s1 = (A * ta.t1 * tb.t0 + B * ta.t0 * tb.t1) / S; // the lattice's ⟨Δ⟩, as it is
+      const double s2 = (A * A * ta.t2 * tb.t0 + 2 * A * B * ta.t1 * tb.t1 + B * B * ta.t0 * tb.t2) / S;
+      const double HH = (A * A * ta.t2 * tb.t0 - 2 * A * B * ta.t1 * tb.t1 + B * B * ta.t0 * tb.t2) / 4 / S;
+      const double mean = 2 * c.mean + s1; // (⟨(m + a) n⟩ = 0: n's signs alike, so ⟨h⟩ = ⟨h̄⟩ = mean/2)
+      return {S / (c.prod * c.prod), mean - d0, 2 * c.var + s2 - s1 * s1, mean / 2, mean / 2, s1 / 2, s1 / 2, HH};
+    }
+    const double bl = beta * (1 - omega), br = beta * (1 + omega);
+    const Chiral cl = chiral(bl), cr = chiral(br);
+    const Lattice L = turning(r, beta, omega, a);
+    const double h = L.h / L.s, hb = L.hb / L.s;
+    const double vh = cl.var + L.hh / L.s - h * h, vhb = cr.var + L.hbhb / L.s - hb * hb, cov = L.hhb / L.s - h * hb;
+    return {L.s / (cl.prod * cr.prod), cl.mean + cr.mean + h + hb - d0, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb),
+            cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s};
+  }
   if (omega == 0) {
     // not turning: both chiral halves alike, and each lattice a product of two theta functions
     const Chiral c = chiral(beta);
@@ -334,8 +387,8 @@ Ensemble ensemble(Theory t, double R, double beta, double omega) {
           cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s};
 }
 
-double solveBeta(Theory t, double R, double mean, double omega, double guess, int iterations, Ensemble *at) {
-  if (!(mean > 0)) { if (at) *at = ensemble(t, R, BETA_MAX, omega); return BETA_MAX; }
+double solveBeta(Theory t, double R, double mean, double omega, double guess, int iterations, Ensemble *at, double flux) {
+  if (!(mean > 0)) { if (at) *at = ensemble(t, R, BETA_MAX, omega, flux); return BETA_MAX; }
   // Newton on u = ln β for g(u) = ln⟨Δ⟩ − ln mean, which falls as β grows: g′ = −β·slope/⟨Δ⟩. Kept
   // inside the bracket it has narrowed to (halved when a step would leave it).
   double lo = fd::log(BETA_MIN), hi = fd::log(BETA_MAX);
@@ -344,7 +397,7 @@ double solveBeta(Theory t, double R, double mean, double omega, double guess, in
   Ensemble e{};
   for (int i = 0; i <= iterations; i++) {
     const double b = fd::exp(u);
-    e = ensemble(t, R, b, omega);
+    e = ensemble(t, R, b, omega, flux);
     const double g = fd::log(e.mean) - target;
     if (std::abs(g) < 1e-12 || i == iterations) break;
     if (!(g <= 0)) lo = u; else hi = u; // too hot (or overflowed): β must grow
@@ -437,9 +490,8 @@ int energyLines(double hL, double hR, double bL, double bR, double D, double the
 // The modulus on a hot circle: ∂X∂̄X = (α_0 + oscillators)(ᾱ_0 + oscillators), α_0² = 2h of the lattice.
 // One chiral current's correlator without its zero mode, O(t) = Σ_k k[(1 + n_k) e^(−ikt) + n_k e^(ikt)]:
 // a line at a ≠ 0 (taken a > 0, given a < 0) of weight |a|(1 + n_a) or |a| n_|a|, spin ±a.
-int modulusLines(double R, double beta, double omega, double D, double theta, ProbeLine *o, double *dc) {
-  const Ensemble e = ensemble(CIRCLE, R, beta, omega);
-  const double bL = beta * (1 - omega), bR = beta * (1 + omega);
+// (lh, lhb, lhhb: the lattice's ⟨h⟩, ⟨h̄⟩ and ⟨h h̄⟩, as ensemble gives them; bL, bR the movers' β, ∞ cold)
+int modulusLines(double lh, double lhb, double lhhb, double bL, double bR, double D, double theta, ProbeLine *o, double *dc) {
   double OL[2 * KO + 1], OR[2 * KO + 1];
   for (int k = 1; k <= KO; k++) {
     const double nL = bose(bL, k), nR = bose(bR, k);
@@ -453,13 +505,13 @@ int modulusLines(double R, double beta, double omega, double D, double theta, Pr
   Bins B;
   const int Dw = static_cast<int>(D + 1e-9);
   // ⟨α_0² ᾱ_0²⟩, the mean square: no line
-  B.add(0, 4 * e.lhhb, {1, 0});
+  B.add(0, 4 * lhhb, {1, 0});
   for (int a = -KO; a <= KO; a++) {
     if (a == 0) continue;
     // the zero mode of one side with the other's oscillators: 2⟨h̄⟩ O_L(t) + 2⟨h⟩ O_R(t)
     if (std::abs(a) <= Dw) {
-      B.add(a, 2 * e.lhb * OL[KO + a], E(a));   // left: spin a
-      B.add(a, 2 * e.lh * OR[KO + a], E(-a));   // right: spin −a
+      B.add(a, 2 * lhb * OL[KO + a], E(a));   // left: spin a
+      B.add(a, 2 * lh * OR[KO + a], E(-a));   // right: spin −a
     }
     // both sides' oscillators: O_L(t) O_R(t)
     const int bmin = std::max(-KO, -Dw - a), bmax = std::min(KO, Dw - a);
@@ -616,13 +668,20 @@ int primaryFamily(double h, double hb, double D, double theta, ProbeLine *o) {
 // the partner start (−m − mq, −n − nq). Below R = 1 it works in the T-dual frame, (m, n) at R being (n, m)
 // at 1/R. key: ((j + 256)·2048 + (k + 1024))·512 + N + 256, j = 2m + mq (0 when mq = 0), k = 2n + nq (0 when
 // nq = 0), in that frame: w = A mq j + B nq k + N. Allocates nothing (its starts in work.starts).
-int vertexLines(double R, int mq, int nq, double beta, double omega, double D, double theta, ProbeLine *raw, int maxRaw, ProbeWork &work, double *dc) {
+// Under a flux a (in that frame, either sign: −a for V₋, probeLines) the momenta are m + a, the weights from
+// the ground state's, w₀ = A mq (2(m + a) + mq) + B nq k and Δs = mq n + nq (m + a) + mq nq; there is no partner,
+// and each start gives its own lines with w₀ + N < 0 (at |w₀ + N|). cold: the ring in its ground state, m = n = 0
+// (and m = −1 or 1 as low, at a = ±½), the halves in their vacua. Each weight times scale, each key with tag.
+int vertexLines(double R, int mq, int nq, double beta, double omega, double D, double theta, ProbeLine *raw, int maxRaw, ProbeWork &work, double *dc,
+                double a = 0, bool cold = false, double scale = 1, uint32_t tag = 0) {
   if (R < 1) { R = 1 / R; std::swap(mq, nq); }
+  const bool own = a != 0 || cold; // each start's own lines, taken and given (no partner)
+  if (cold) beta = INFINITY;
   const double A = 1 / (2 * R * R), B = R * R / 2;
   const double hq = (mq / R + nq * R) * (mq / R + nq * R) / 4, hbq = (mq / R - nq * R) * (mq / R - nq * R) / 4;
   const double bL = beta * (1 - omega), bR = beta * (1 + omega);
-  const int M = std::min(64, static_cast<int>(std::sqrt(46 / (beta * A * (1 - omega * omega)))) + 1);
-  const int Nn = std::min(200, static_cast<int>(std::sqrt(46 / (beta * B))) + 2);
+  const int M = cold ? 0 : std::min(64, static_cast<int>(std::sqrt(46 / (beta * A * (1 - omega * omega)))) + 1);
+  const int Nn = cold ? 0 : std::min(200, static_cast<int>(std::sqrt(46 / (beta * B))) + 2);
   // the starts: summed by m (nq = 0) or by n (mq = 0) into G (index + 512), else each its own
   const int mode = nq == 0 ? 0 : mq == 0 ? 1 : 2;
   constexpr int G0 = 512;
@@ -634,18 +693,28 @@ int vertexLines(double R, int mq, int nq, double beta, double omega, double D, d
   const int cap = static_cast<int>(work.starts.size());
   int ns = 0;
   double S = 0;
-  for (int m = -M; m <= M; m++) {
-    const int n0 = static_cast<int>(std::lround(omega * m / (2 * B)));
-    for (int n = n0 - Nn; n <= n0 + Nn; n++) {
-      const double ex = -beta * (A * m * m + B * n * n - omega * m * n);
-      if (ex < -46) continue;
-      const double w = fd::exp(ex), ds = (mq * n + nq * m + mq * nq) * theta;
-      const Cx x{w * fd::cos(ds), w * fd::sin(ds)};
-      S += w;
-      if (mode == 2) { if (ns < cap) st[ns++] = {m, n, w, x.re, x.im}; continue; }
-      const int g = (mode == 0 ? m : n) + G0;
-      if (g < 0 || g >= 2 * G0) continue;
-      Gp[g] += w; Gx[g].re += x.re; Gx[g].im += x.im;
+  // a start's weight w, its spin's turn at the second pickup with it
+  auto put = [&](int m, int n, double w) {
+    const double ds = (mq * n + nq * (m + a) + mq * nq) * theta;
+    const Cx x{w * fd::cos(ds), w * fd::sin(ds)};
+    S += w;
+    if (mode == 2) { if (ns < cap) st[ns++] = {m, n, w, x.re, x.im}; return; }
+    const int g = (mode == 0 ? m : n) + G0;
+    if (g < 0 || g >= 2 * G0) return;
+    Gp[g] += w; Gx[g].re += x.re; Gx[g].im += x.im;
+  };
+  if (cold) {
+    put(0, 0, 1);
+    if (std::abs(std::abs(a) - 0.5) < 1e-12) put(a > 0 ? -1 : 1, 0, 1); // (two ground states: half the ring in each)
+  } else {
+    for (int m = a != 0 ? -M - 1 : -M; m <= M; m++) {
+      const double x = m + a; // (m itself without a flux)
+      const int n0 = static_cast<int>(std::lround(omega * x / (2 * B)));
+      for (int n = n0 - Nn; n <= n0 + Nn; n++) {
+        const double ex = -beta * (A * x * x + B * n * n - omega * x * n - A * a * a);
+        if (ex < -46) continue;
+        put(m, n, fd::exp(ex));
+      }
     }
   }
   if (mode != 2) for (int g = 0; g < 2 * G0; g++) if (Gp[g] > 0) st[ns++] = {mode == 0 ? g - G0 : 0, mode == 1 ? g - G0 : 0, Gp[g], Gx[g].re, Gx[g].im};
@@ -654,7 +723,13 @@ int vertexLines(double R, int mq, int nq, double beta, double omega, double D, d
   // (tilted half way to the ring's own KMS, so that what it takes and what it gives come out alike: but no more
   // than TILT, so that a cold ring's lines up to D stay above the FFT's rounding)
   const double g = std::min(0.5 * std::min(bL, bR), TILT);
-  vertexHalves(hq, hbq, bL, bR, theta, g, work, Po, Xo);
+  // (cos(X/R)'s two halves under a flux have the same oscillators: the second takes the first's)
+  const double in[6] = {hq, hbq, bL, bR, theta, g};
+  if (std::equal(in, in + 6, work.halvesOf)) { std::copy(work.Po.begin(), work.Po.end(), Po); std::copy(work.Xo.begin(), work.Xo.end(), Xo); }
+  else {
+    vertexHalves(hq, hbq, bL, bR, theta, g, work, Po, Xo);
+    std::copy(in, in + 6, work.halvesOf); std::copy(Po, Po + FFT_N, work.Po.begin()); std::copy(Xo, Xo + FFT_N, work.Xo.begin());
+  }
   double untilt[FFT_N]; // e^(gN), at N's place in Po
   for (int i = 0; i < FFT_N; i++) untilt[i] = fd::exp(g * (i < FFT_N / 2 ? i : i - FFT_N));
   double most = 0;
@@ -670,6 +745,27 @@ int vertexLines(double R, int mq, int nq, double beta, double omega, double D, d
     const int m = s.m, nn = s.n;
     const double p0 = s.p / S;
     const Cx x0{s.xr / S, s.xi / S};
+    const int j = mq ? 2 * m + mq : 0, k = nq ? 2 * nn + nq : 0;
+    if (own) {
+      // its own lines: taken (w > 0) and given (w < 0, at |w|, its spin the other way)
+      const double w0 = A * mq * (j + 2 * a) + B * nq * k;
+      const int lo = std::max(-FFT_N / 2 + 1, static_cast<int>(std::floor(-D - w0))), hi = std::min(FFT_N / 2 - 1, static_cast<int>(std::ceil(D - w0)));
+      for (int N = lo; N <= hi; N++) {
+        const double w = w0 + N;
+        if (std::abs(w) > D * (1 + 1e-12)) continue;
+        const double u = untilt[at(N)];
+        if (!(Po[at(N)] > 1e-13 * most)) continue;
+        const double P = scale * p0 * Po[at(N)] * u;
+        if (!(P > SMALL)) continue;
+        const Cx Xn{Xo[at(N)].real() * u, Xo[at(N)].imag() * u};
+        const Cx x{scale * (x0.re * Xn.re - x0.im * Xn.im), scale * (x0.re * Xn.im + x0.im * Xn.re)};
+        if (std::abs(w) < 1e-9) { if (dc) { dc[0] += x.re; dc[1] += x.im; } continue; }
+        if (n >= maxRaw) continue;
+        const uint32_t key = static_cast<uint32_t>(((j + 256) * 2048 + (k + 1024)) * 512 + (N + 256)) | tag;
+        raw[n++] = w > 0 ? ProbeLine{key, w, P, 0, x.re, x.im, 0, 0} : ProbeLine{key, -w, 0, P, 0, 0, x.re, -x.im};
+      }
+      continue;
+    }
     // the partner (−m − mq, −n − nq), its w₀ the opposite: by its group, or in closed form
     double pg = 0;
     Cx xg{0, 0};
@@ -684,7 +780,6 @@ int vertexLines(double R, int mq, int nq, double beta, double omega, double D, d
       const int g = (mode == 0 ? -m - mq : -nn - nq) + G0;
       if (g >= 0 && g < 2 * G0) { pg = Gp[g] / S; xg = {Gx[g].re / S, Gx[g].im / S}; }
     }
-    const int j = mq ? 2 * m + mq : 0, k = nq ? 2 * nn + nq : 0;
     const double w0 = A * mq * j + B * nq * k;
     const int lo = std::max(-FFT_N / 2 + 1, static_cast<int>(std::floor(-w0))), hi = std::min(FFT_N / 2 - 1, static_cast<int>(std::ceil(D - w0)));
     for (int N = lo; N <= hi; N++) {
@@ -708,7 +803,7 @@ int vertexLines(double R, int mq, int nq, double beta, double omega, double D, d
 
 } // namespace
 
-ProbeWork::ProbeWork() : fft(FFT_N), a(FFT_N), b(FFT_N), c(FFT_N), d(FFT_N), e(FFT_N), raw(RAW), starts(129 * 401 + 1024), slot(SLOTS_W), slotOf(RAW), wt(RAW), wt2(RAW) {}
+ProbeWork::ProbeWork() : fft(FFT_N), a(FFT_N), b(FFT_N), c(FFT_N), d(FFT_N), e(FFT_N), raw(RAW), starts(129 * 401 + 1024), slot(SLOTS_W), slotOf(RAW), wt(RAW), wt2(RAW), Po(FFT_N), Xo(FFT_N) {}
 
 // ---- Primaries ----
 
@@ -786,31 +881,49 @@ double probeNote(Probe p, Theory t, double R, const Primary &q) {
 
 bool probeHot(Probe p, Theory t, const Primary &) { return p == HEAT || p == ENERGY || t == CIRCLE; }
 
-int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc, const Primary &q, double reach) {
+int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc, const Primary &q, double reach, double flux) {
   D = std::min(D, 64.0);
   if (dc) dc[0] = dc[1] = 0;
   if (p != HEAT && p != QUENCH && !probeExists(p, t, q)) return 0; // (no modulus on the minimal models: the engine heats instead)
   const bool cold = coldBeta(beta) || !probeHot(p, t, q);
+  // under a flux (the circle's): the twisted sector, in the frame r = dual(R) (vertexLines' own below R = 1)
+  const double a = t == CIRCLE ? fluxOf(flux) : 0, r = dual(R), h0 = a * a / (4 * r * r); // h0: the ground state's h = h̄
   ProbeLine *raw = work.raw.data();
   int n = 0;
+  bool vertex = false; // lines as a hot vertex operator's (merged by w, then kept by reach)
   switch (p) {
     case HEAT: case QUENCH: return 0;
     case ENERGY: {
       const double c = centralCharge(t);
-      if (cold) { n = energyLines(0, 0, 0, 0, D, theta, raw, c); break; }
-      const Ensemble e = ensemble(t, R, beta, omega);
+      if (cold) { n = energyLines(h0, h0, 0, 0, D, theta, raw, c); break; }
+      const Ensemble e = ensemble(t, R, beta, omega, a);
       n = energyLines(e.h, e.hb, beta * (1 - omega), beta * (1 + omega), D, theta, raw, c);
       break;
     }
-    case MODULUS:
-      n = cold ? coldFamily(1, D, theta, raw) : modulusLines(R, beta, omega, D, theta, raw, dc);
+    case MODULUS: {
+      if (cold && a == 0) { n = coldFamily(1, D, theta, raw); break; }
+      if (cold) { n = modulusLines(h0, h0, h0 * h0, INFINITY, INFINITY, D, theta, raw, dc); break; }
+      const Ensemble e = ensemble(CIRCLE, R, beta, omega, a);
+      n = modulusLines(e.lh, e.lhb, e.lhhb, beta * (1 - omega), beta * (1 + omega), D, theta, raw, dc);
       break;
+    }
     case LIGHTEST:
+      if (a != 0) {
+        // cos(X/r) = (V₊ + V₋)/2: V₊ = e^(iX/r) at a, and V₋ as V₊ at −a (m → −m), each at half weight
+        const int mq = R >= 1 ? 1 : 0, nq = R >= 1 ? 0 : 1;
+        n = vertexLines(R, mq, nq, beta, omega, D, theta, raw, RAW_V, work, dc, a, cold, 0.5, 0);
+        if (dc) { double d2[2] = {0, 0}; n += vertexLines(R, mq, nq, beta, omega, D, theta, raw + n, RAW_V, work, d2, -a, cold, 0.5, 1u << 31); dc[0] += d2[0]; dc[1] += d2[1]; }
+        else n += vertexLines(R, mq, nq, beta, omega, D, theta, raw + n, RAW_V, work, nullptr, -a, cold, 0.5, 1u << 31);
+        vertex = true;
+        break;
+      }
       n = cold ? coldFamily(gapOf(t, R) / 2, D, theta, raw) : lightestLines(R, beta, omega, D, theta, raw, RAW, work, dc);
       break;
     case PRIMARY: {
       const Field f = primaryOf(t, R, q);
-      n = cold ? primaryFamily(f.h, f.hb, D, theta, raw) : vertexLines(R, q.m, q.n, beta, omega, D, theta, raw, RAW_V, work, dc);
+      if (cold && a == 0) { n = primaryFamily(f.h, f.hb, D, theta, raw); break; }
+      n = vertexLines(R, q.m, q.n, beta, omega, D, theta, raw, RAW_V, work, dc, a, cold);
+      vertex = true;
       break;
     }
   }
@@ -820,13 +933,13 @@ int probeLines(Probe p, Theory t, double R, double beta, double omega, double th
   const auto byW = [](const ProbeLine &a, const ProbeLine &b) { return a.w < b.w; };
   const auto byPower = [](const ProbeLine &a, const ProbeLine &b) { return a.w * (a.pa + a.pe) > b.w * (b.pa + b.pe); };
   bool meet = false;
-  if (p == LIGHTEST && !cold) {
+  if (p == LIGHTEST && !cold && !vertex) { // (under a flux its lines are a vertex operator's, keyed so: merged below)
     const double delta = 1 / (2 * dual(R) * dual(R));
     int J = 1;
     for (int i = 0; i < n; i++) J = std::max(J, static_cast<int>(raw[i].key / 4096) - 2048);
     for (int q = 1; q <= J && !meet; q++) { const double x = 2 * q * delta; meet = std::abs(x - std::round(x)) < 1e-9 * std::max(1.0, x); }
   }
-  if (p == PRIMARY && !cold) {
+  if (vertex) {
     // a vertex operator's lines meet at every rational R², many at each w: all of them that meet are one
     // (by a hash of w, in one pass), and then the strongest the pulse reaches are kept, in increasing w
     ProbeWork::Slot *slot = work.slot.data();
@@ -935,12 +1048,14 @@ Theta thetaCos(double x, double phi) {
 }
 } // namespace
 
-QuenchEnsemble quenchEnsemble(Theory t, double R, double beta, const Boundary &b) {
+QuenchEnsemble quenchEnsemble(Theory t, double R, double beta, const Boundary &b, double flux) {
   if (isRational(t)) return rational::quenchEnsemble(t, beta, b.r, b.s); // Cardy's state of (r, s)
   const double r = frameOf(R, b), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r);
+  const double phi = t == CIRCLE && !b.neumann ? fluxOf(flux) : 0; // (a Neumann state keeps its own: quenchEnsemble's note)
   // the Dirichlet state: Θ(aβ) over the momenta, times the paired oscillators at 2β (a bulk brane on the
-  // orbifold: 2 cos²(πm·at) = 1 + cos(2πm·at) of each, Θ(aβ) + Σ_m cos(2πm·at) e^(−aβm²), in place of ½)
-  Theta th = theta(a * beta);
+  // orbifold: 2 cos²(πm·at) = 1 + cos(2πm·at) of each, Θ(aβ) + Σ_m cos(2πm·at) e^(−aβm²), in place of ½);
+  // under a flux the momenta m + φ, from the ground state's (a φ²)
+  Theta th = phi != 0 ? thetaShift(a * beta, phi) : theta(a * beta);
   double scale = 1;
   if (bulk(t, b)) {
     const Theta tc = thetaCos(a * beta, TAU_ * b.at);
@@ -948,7 +1063,7 @@ QuenchEnsemble quenchEnsemble(Theory t, double R, double beta, const Boundary &b
   } else if (t == ORBIFOLD) scale = 0.5;
   const Chiral c = chiral(2 * beta);
   const double U = g2 * th.t0 / c.prod;
-  const double um = a * th.t1 / th.t0 + 2 * c.mean;
+  const double um = a * th.t1 / th.t0 + 2 * c.mean - a * phi * phi;
   const double uv = a * a * (th.t2 / th.t0 - (th.t1 / th.t0) * (th.t1 / th.t0)) + 4 * c.var;
   if (t != ORBIFOLD || bulk(t, b)) return {U, um, uv};
   const QuenchEnsemble tw = twistedPart(beta);
@@ -958,15 +1073,15 @@ QuenchEnsemble quenchEnsemble(Theory t, double R, double beta, const Boundary &b
   return {Z, mean, m2 - mean * mean};
 }
 
-double quenchBeta(Theory t, double R, double mean, double guess, int iterations, QuenchEnsemble *at, const Boundary &bd) {
-  if (!(mean > 0)) { if (at) *at = quenchEnsemble(t, R, BETA_MAX, bd); return BETA_MAX; }
+double quenchBeta(Theory t, double R, double mean, double guess, int iterations, QuenchEnsemble *at, const Boundary &bd, double flux) {
+  if (!(mean > 0)) { if (at) *at = quenchEnsemble(t, R, BETA_MAX, bd, flux); return BETA_MAX; }
   double lo = fd::log(BETA_MIN), hi = fd::log(BETA_MAX);
   double u = fd::log(std::clamp(guess > 0 ? guess : 1 / mean, BETA_MIN, BETA_MAX));
   const double target = fd::log(mean);
   QuenchEnsemble e{};
   for (int i = 0; i <= iterations; i++) {
     const double b = fd::exp(u);
-    e = quenchEnsemble(t, R, b, bd);
+    e = quenchEnsemble(t, R, b, bd, flux);
     const double g = fd::log(e.mean) - target;
     if (std::abs(g) < 1e-12 || i == iterations) break;
     if (!(g <= 0)) lo = u; else hi = u;
@@ -980,11 +1095,29 @@ double quenchBeta(Theory t, double R, double mean, double guess, int iterations,
   return fd::exp(u);
 }
 
-int quenchLines(Theory t, double R, double D, QuenchLine *out, int max, const Boundary &b) {
+int quenchLines(Theory t, double R, double D, QuenchLine *out, int max, const Boundary &b, double flux) {
   if (!quenchable(t)) return 0;
   D = std::min(D, 64.0);
   if (isRational(t)) return rational::quenchLines(t, D, out, max, b.r, b.s); // Cardy's state of (r, s)
   const double r = frameOf(R, b), a = 1 / (2 * r * r), g2 = 1 / (1.4142135623730951 * r);
+  const double phi = t == CIRCLE && !b.neumann ? fluxOf(flux) : 0;
+  if (phi != 0) {
+    // under a flux: the momenta m + φ, each sign its own kind, Δ from the ground state's, a(m² + 2mφ) + 2N
+    const int M = static_cast<int>(std::floor(std::sqrt(D / a) + 1e-9)) + 1;
+    int n = 0;
+    for (int side = 0; side < 2; side++) {
+      for (int k = side; k <= M; k++) {
+        const int m = side ? -k : k;
+        const double dm = a * (m * m + 2 * m * phi);
+        for (int N = 0; dm + 2 * N <= D * (1 + 1e-12); N++) {
+          if (dm + 2 * N < 1e-12) continue; // the ground state (both, at φ = ½): no sound
+          if (n < max) out[n] = {(side ? 1u << 23 : 0u) + 1u + 64u * static_cast<uint32_t>(k) + static_cast<uint32_t>(N), m, N, false, dm + 2 * N, g2 * partitions(N)};
+          n++;
+        }
+      }
+    }
+    return n;
+  }
   const bool inside = bulk(t, b), fractional = t == ORBIFOLD && !inside;
   const double half = fractional ? 0.5 : 1;
   // a bulk brane's momentum m by 2 cos²(πm·at), cos(πm·at) by Chebyshev's recurrence
@@ -1107,8 +1240,33 @@ int fixedLines(Theory t, double D, Family *out, int max, std::vector<Spin> *spin
   return std::min(k, max);
 }
 
-int movingFamilies(Theory t, double R, double D, Family *out, int max) {
+int movingFamilies(Theory t, double R, double D, Family *out, int max, double flux) {
   if (t != CIRCLE && t != ORBIFOLD) return 0;
+  const double a = t == CIRCLE ? fluxOf(flux) : 0;
+  if (a != 0) {
+    // under a flux: the momentum of the frame R ≥ 1 (m; n below R = 1) signed, positive (and 0) first
+    const bool byM = R >= 1;
+    const double r2 = R * R, sA = byM ? 1 / (2 * r2) : r2 / 2, sB = byM ? r2 / 2 : 1 / (2 * r2); // the momentum's and the other's units
+    D = std::min(D, 64.0);
+    const int K = static_cast<int>(std::floor(std::sqrt(D / sA) + 1)), L = static_cast<int>(std::floor(std::sqrt(D / sB)));
+    int k = 0;
+    for (int side = 0; side < 2; side++) {
+      for (int x = side; x <= K && x < 256; x++) {
+        const int p = side ? -x : x; // the momentum, signed
+        for (int y = 0; y <= L && y < 256; y++) {
+          if (x == 0 && y == 0) continue;
+          const double d = sA * (p * p + 2 * p * a) + sB * y * y;
+          const double mult = y > 0 ? 2 : 1; // (±y; each sign of the momentum its own family)
+          const int m = byM ? p : y, n = byM ? y : p;
+          for (int N = 0; d + N <= D && N < 256; N++) {
+            if (k < max) out[k] = {MOVING | (side ? NEGATIVE : 0u) | static_cast<uint32_t>(std::abs(m) << 16) | static_cast<uint32_t>(std::abs(n) << 8) | static_cast<uint32_t>(N), m, n, static_cast<double>(N), mult * partitions2(N)};
+            k++;
+          }
+        }
+      }
+    }
+    return k;
+  }
   // ½ Z_R on the orbifold: (m, n) and (−m, −n) make one state (cos and sin of the boson; only the even
   // survive), so a family of 2 or 4 lattice states counts 1 or 2 there
   const double w = t == CIRCLE ? 1 : 0.5, r2 = R * R;

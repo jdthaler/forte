@@ -461,11 +461,11 @@ test('the keyboard\'s tuning: at A = 415 Hz, and in ¼-comma meantone (E4 −3.4
     assert.ok(Math.abs(cents(peak(x, f, 0.1, 0.8), f)) < 0.3, `${k}: sounds ${cents(peak(x, f, 0.1, 0.8), f).toFixed(2)} ¢ from its note`);
   }
 });
-test('the engine plays the model\'s lines: each at its Δ/Δ_gap × the note and as loud (within 0.5 dB), turning or not', () => {
-  for (const [o, eps] of [[{}, 3], [{ radius: 1, energy: 8 }, 8], [{ theory: 'orbifold', radius: 1.3 }, 4], [{ ...controlsOf('icosahedral') }, 6], [{ rotation: 0.5 }, 4]]) {
+test('the engine plays the model\'s lines: each at its Δ/Δ_gap × the note and as loud (within 0.5 dB), turning or not, under a flux or not', () => {
+  for (const [o, eps] of [[{}, 3], [{ radius: 1, energy: 8 }, 8], [{ theory: 'orbifold', radius: 1.3 }, 4], [{ ...controlsOf('icosahedral') }, 6], [{ rotation: 0.5 }, 4], [{ flux: 0.3 }, 4], [{ flux: 0.5, radius: 1.3, rotation: -0.3 }, 3]]) {
     const params = P({ cooling: 20, pickups: 0, energy: eps, ...o }), f = keyFreq(45);
     const x = mono(params, [[0, 'on', 45, 1]], 0.7);
-    const ring = M.ring({ theory: theoryId(params), R: params.radius, omega: params.rotation, f, eps: eps * Math.exp(-0.4 / 20) });
+    const ring = M.ring({ theory: theoryId(params), R: params.radius, omega: params.rotation, f, eps: eps * Math.exp(-0.4 / 20), flux: params.flux });
     // the loudest lines that stand 20 Hz clear of every other
     const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 6);
     assert.ok(clear.length >= 4, `${JSON.stringify(o)}: ${clear.length} lines`);
@@ -542,6 +542,25 @@ test('the mod wheel moves the radius, as the knob does; a note\'s own slide turn
   let worst = 0;
   for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - b[i] - (c[i] - d[i])));
   assert.ok(worst < 1e-6, `the other note changed by ${worst}`);
+});
+test('A slide moves the flux: a note\'s own slide threads up to half a quantum through its own ring at the key\'s end, as Flux does, and leaves Rotation; the note slid as it rings glides its lines, the momentum ladder splitting and closing up again at half, where they land and merge', () => {
+  // a slide reaches the engine as Rotation would take it, 0 … 0.6 at the key's end (mpe.slide), and threads 0.5 × that/0.6
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), fluxAt = (u) => (0.5 * wheelValue(p, u * 127, 0.6)) / 0.6;
+  near(fluxAt(1), 0.5, 1e-12, 'the key\'s end, half a quantum');
+  const slid = mono(P({ slideTo: 'flux' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.5), knob = mono(P({ flux: fluxAt(1) }), [[0, 'on', 57, 0.7]], 0.5);
+  assert.ok(slid.every((v, i) => v === knob[i]), 'a slide to the key\'s end is Flux at ½');
+  const turned = mono(P({ slideTo: 'flux', rotation: 0.3 }), [[0, 'slide', 57, 0.5], [0, 'on', 57, 0.7]], 0.5), both = mono(P({ flux: fluxAt(0.5), rotation: 0.3 }), [[0, 'on', 57, 0.7]], 0.5);
+  assert.ok(turned.every((v, i) => v === both[i]), 'half way along is a quarter, and Rotation stays the knob\'s');
+  // a ring slid as it rings: under half a quantum its lines (the momentum's, m(m + 1) × the note's Δ) at 2 and 6 × the note
+  const f = keyFreq(57), t = at(0.3), x = mono(P({ slideTo: 'flux', cooling: 20, radius: 2.5 }), [[0, 'on', 57, 0.7], [t, 'slide', 57, 1]], 1.4);
+  assert.ok(Math.abs(cents(peak(x, f, 0, t), f)) < 0.5, 'before the slide, the note');
+  assert.ok(phasor(x, 2 * f, 0.8, 1.4).amp > 10 * phasor(x, 2 * f, 0.05, t).amp, 'and nothing at 2 × the note before it');
+  // landed on half a quantum (FLUX_LAND), its lines that meet there merged: as loud as the Flux knob's at ½
+  const half = mono(P({ flux: 0.5, cooling: 20, radius: 2.5 }), [[0, 'on', 57, 0.7]], 1.4);
+  for (const k of [2, 6, 12]) {
+    assert.ok(Math.abs(cents(peak(x, k * f, 0.8, 1.4), k * f)) < 0.5, `after it, ${k} × the note`);
+    assert.ok(Math.abs(20 * Math.log10(phasor(x, k * f, 0.8, 1.4).amp / phasor(half, k * f, 0.8, 1.4).amp)) < 0.5, `${k} × the note as loud as at Flux ½`);
+  }
 });
 test('pitch bend: the wheel full up takes every line up 2 semitones; a note\'s own bend of an octave takes its own up 2×', () => {
   const f = keyFreq(57);
@@ -796,19 +815,134 @@ test('a vertex operator e^(i(mX/R + nRX̃)) on a hot turning circle: its lines s
   }
 });
 
+// ---- Flux through the ring: a twist by the boson's U(1) (2dcft-model.h, Flux through the ring) ----
+// momenta m → m + a in the frame r = max(R, 1/R) (below R = 1 the windings), a = Φ/Φ₀; energies from the
+// twisted ground state's, a²/2r²; written here from the lattice, apart from the model
+function twistedZ(R, a, t1, t2) { // Z with e^(2πi a n) in the trace, untwisted: the flux seen the other way round
+  let s = 0;
+  for (let m = -60; m <= 60; m++) for (let n = -60; n <= 60; n++) {
+    const h = (m / R + n * R) ** 2 / 4, hb = (m / R - n * R) ** 2 / 4, e = -TAU * t2 * (h + hb);
+    if (e > -80) s += Math.cos(TAU * t1 * (h - hb) + TAU * a * n) * Math.exp(e);
+  }
+  return s / cabs(eta(t1, t2)) ** 2;
+}
+test('a flux through the ring is a twist seen the other way round: Z_Φ(τ), the momenta shifted by a = Φ/Φ₀, is Z with e^(2πian) in the trace at −1/τ (to 1e-12); the spectrum repeats each quantum and is even in Φ; Z and ⟨Δ⟩ of a turning ring under a flux are the sums over its states, from the twisted ground state a²/2r² (to 1e-9)', () => {
+  for (const [R, a] of [[1.3, 0.3], [2.2, 0.5], [1.618034, 0.17], [0.7, 0.4]]) for (const [t1, t2] of TAUS) {
+    const d = t1 * t1 + t2 * t2;
+    near(M.partition('circle', R, t1, t2, a), twistedZ(Math.max(R, 1 / R), a, -t1 / d, t2 / d), 1e-12, `R ${R} Φ ${a} at τ = ${t1} + ${t2}i`);
+  }
+  for (const [x, want] of [[0, 0], [0.2, 0.2], [0.5, 0.5], [0.7, 0.3], [1, 0], [1.3, 0.3], [-0.2, 0.2]]) near(M.fluxOf(x) + 1, want + 1, 1e-15, `fluxOf(${x})`);
+  const key = (ss) => ss.map((s) => `${s.h.toFixed(9)} ${s.hb.toFixed(9)} ${s.count}`).sort().join('|');
+  for (const R of [1.618034, 0.6]) {
+    const base = key(M.states('circle', R, 12, 200000, 0.3));
+    for (const phi of [-0.3, 1.3, 0.7]) assert.equal(key(M.states('circle', R, 12, 200000, phi)), base, `R ${R}: Φ = ${phi} and 0.3`);
+  }
+  for (const [R, a, beta, omega] of [[1.4, 0.3, 2, 0], [1.4, 0.3, 2, 0.4], [2.5, 0.5, 5, 0.2], [0.8, 0.21, 3, -0.5]]) {
+    const r = Math.max(R, 1 / R), d0 = (a * a) / (2 * r * r), e = M.ensemble('circle', R, beta, omega, a);
+    let Z = 0, E = 0, H = 0;
+    for (const s of M.states('circle', R, 50, 400000, a)) { const w = s.count * Math.exp(-beta * (s.h + s.hb - d0 - omega * (s.h - s.hb))); Z += w; E += w * (s.h + s.hb - d0); H += w * s.h; }
+    near(e.Z, Z, 1e-9, `R ${R} Φ ${a} β ${beta} Ω ${omega}: Z`); near(e.mean, E / Z, 1e-9, `R ${R} Φ ${a}: ⟨Δ⟩`); near(e.h, H / Z, 1e-9, `R ${R} Φ ${a}: ⟨h⟩`);
+  }
+});
+test('half a flux quantum makes the ring antiperiodic: its momentum ladder, m(m + 1)/2r², twice, at 2, 6, 12 × the note, where without it 1, 4, 9; a quarter splits each ±m apart', () => {
+  const R = 2.5, A = 1 / (2 * R * R), ladder = (a) => M.states('circle', R, 12.4 * A, 4000, a).flatMap((s) => Array(s.count).fill(Math.round(((s.h + s.hb) / A - a * a) * 1e6) / 1e6)).sort((x, y) => x - y);
+  assert.deepEqual(ladder(0.5), [0, 0, 2, 2, 6, 6, 12, 12]);
+  assert.deepEqual(ladder(0), [0, 1, 1, 4, 4, 9, 9]);
+  assert.deepEqual(ladder(0.25), [0, 0.5, 1.5, 3, 5, 7.5, 10.5]);
+});
+test('under a flux, a vertex operator and cos(X/R) on a hot turning circle: their lines sum to the torus two-point function at imaginary time, the zero modes\' jumps from the shifted momenta m + a times each mover\'s oscillators (to 1e-8); T-duality takes the flux with it, (m′, n′) at R being (n′, m′) at 1/R', () => {
+  const F = (x, b, H) => {
+    let lg = cx(0);
+    const L = (y) => clog(cadd(cx(1), csc(cexp(csc(y, -1)), -1)));
+    for (let j = 0; j < 3000; j++) {
+      lg = cadd(lg, csc(L(cadd(x, cx(b * j))), -2 * H));
+      if (j) { lg = cadd(lg, csc(L(cadd(cx(b * j), csc(x, -1))), -2 * H)); lg = cadd(lg, csc(L(cx(b * j)), 4 * H)); }
+    }
+    return cexp(lg);
+  };
+  // the lattice with its momenta shifted: Σ e^(−β(h + h̄ − Ω(h − h̄))) f(m + a, n) over Σ e^(...)
+  const shifted = (R, beta, omega, a, f) => {
+    let s = 0, F0 = cx(0);
+    for (let m = -80; m <= 80; m++) for (let n = -80; n <= 80; n++) {
+      const x = m + a, pl = x / R + n * R, pr = x / R - n * R, h = (pl * pl) / 4, hb = (pr * pr) / 4, w = Math.exp(-beta * (h + hb - omega * (h - hb)));
+      if (w > 0) { s += w; F0 = cadd(F0, csc(f(x, n), w)); }
+    }
+    return csc(F0, 1 / s);
+  };
+  for (const [R, beta, omega, th, [mq, nq], a] of [[1.37, 2, 0.3, 0.5, [2, 1], 0.3], [1.6, 2.5, 0, 0.3, [0, 2], 0.2], [1.2, 2, 0.2, 0.4, [-1, 1], 0.5], [1.7, 3, 0, 0.7, [1, 0], 0.37]]) {
+    const S = M.probeSpectrum({ probe: 'primary', R, beta, omega, theta: th, primary: { m: mq, n: nq }, flux: a, max: 40000 }), A = 1 / (2 * R * R), B = (R * R) / 2;
+    const h = (mq / R + nq * R) ** 2 / 4, hb = (mq / R - nq * R) ** 2 / 4;
+    for (const u of [0.5, 0.6]) {
+      const Z0 = shifted(R, beta, omega, a, (x, n) => cexp(cx(-(A * mq * (2 * x + mq) + B * nq * (2 * n + nq)) * u, (mq * n + nq * x + mq * nq) * th)));
+      const want = cmul(Z0, cmul(F(cx(u, -th), beta * (1 - omega), h), F(cx(u, th), beta * (1 + omega), hb))), got = atU(S, u);
+      assert.ok(cabs(cadd(got, csc(want, -1))) < 1e-8 * cabs(want), `R ${R} (${mq}, ${nq}) Φ ${a} u ${u}: ${got.re} ${got.im} vs ${want.re} ${want.im}`);
+    }
+    const dual = M.probeSpectrum({ probe: 'primary', R: 1 / R, beta, omega, theta: th, primary: { m: nq, n: mq }, flux: a, max: 40000 }), w = (S0) => S0.lines.map((l) => l.w).sort((x, y) => x - y);
+    assert.equal(dual.lines.length, S.lines.length, `R ${R} (${mq}, ${nq}) Φ ${a}: T-dual lines`);
+    w(dual).forEach((x, i) => near(x, w(S)[i], 1e-9, `R ${R} (${mq}, ${nq}) Φ ${a}: T-dual line ${i}`));
+  }
+  for (const [R, beta, omega, th, a] of [[1.37, 1.3, 0.3, 0.5, 0.3], [2.5, 4, -0.4, 1.1, 0.5], [1.618034, 1.5, 0, 0.3, 0.12]]) {
+    const S = M.probeSpectrum({ probe: 'lightest', R, beta, omega, theta: th, flux: a }), A = 1 / (2 * R * R);
+    for (const u of [0.3, 0.45]) {
+      const Z0 = shifted(R, beta, omega, a, (x, n) => csc(cadd(cexp(cx(-(2 * x + 1) * A * u, n * th)), cexp(cx(-(1 - 2 * x) * A * u, -n * th))), 0.5));
+      const want = cmul(Z0, cmul(F(cx(u, -th), beta * (1 - omega), A / 2), F(cx(u, th), beta * (1 + omega), A / 2))), got = atU(S, u);
+      assert.ok(cabs(cadd(got, csc(want, -1))) < 1e-8 * cabs(want), `cos(X/R) R ${R} Φ ${a} u ${u}: ${got.re} ${got.im} vs ${want.re} ${want.im}`);
+    }
+  }
+});
+test('under a flux, cold: cos(X/R) is two families over the twisted ground state, its momentum taken up and down, at (1 ± 2a)/2r² + N, each ½ (2Δ)_N/N!; a vertex operator\'s family at h + h̄ + m a/r² with spins h − h̄ + n a; T + T̄\'s first mode now carries the ground state\'s 2h₀ each way, h₀ = a²/4r²; every probe the hot ring\'s as it cools (β = 400); detailed balance holds for every Hermitian probe (a vertex operator under a flux has no conjugate of its own spectrum)', () => {
+  const R = 1.618034, A = 1 / (2 * R * R), a = 0.27, th = 0.6;
+  const L = M.probeSpectrum({ probe: 'lightest', R, theta: th, D: 8, flux: a }).lines;
+  for (const [N, w] of [[0, A * (1 - 2 * a)], [0, A * (1 + 2 * a)], [1, A * (1 - 2 * a) + 1], [1, A * (1 + 2 * a) + 1], [2, A * (1 + 2 * a) + 2]]) {
+    const l = L.find((x) => Math.abs(x.w - w) < 1e-12);
+    assert.ok(l, `cos(X/R): a line at ${w}`);
+    near(l.pa, 0.5 * poch(2 * A, N), 1e-12, `cos(X/R): its weight at ${w}`);
+  }
+  for (const [mq, nq] of [[2, 1], [-1, 2], [1, 0]]) {
+    const h = (mq / R + nq * R) ** 2 / 4, hb = (mq / R - nq * R) ** 2 / 4, w0 = h + hb + (mq * a) / (R * R);
+    M.probeSpectrum({ probe: 'primary', R, theta: th, D: 12, flux: a, primary: { m: mq, n: nq } }).lines.forEach((l, N) => {
+      let p = 0, x = 0, y = 0;
+      for (let i = 0; i <= N; i++) { const c = poch(2 * h, i) * poch(2 * hb, N - i), s = (h - hb + nq * a + 2 * i - N) * th; p += c; x += c * Math.cos(s); y += c * Math.sin(s); }
+      near(l.w, w0 + N, 1e-12, `(${mq}, ${nq}): line ${N}`); near(l.pa, p, 1e-10, `(${mq}, ${nq}): weight ${N}`);
+      assert.ok(Math.abs(l.xa[0] - x) < 1e-10 * p && Math.abs(l.xa[1] - y) < 1e-10 * p, `(${mq}, ${nq}): spins ${N}`);
+    });
+  }
+  const E = M.probeSpectrum({ probe: 'energy', R, theta: th, D: 4, flux: a }).lines, h0 = (a * a) / (4 * R * R);
+  near(E.find((l) => l.w === 1).pa, 4 * h0, 1e-12, 'T + T̄ at 1: 2h₀ each way');
+  near(E.find((l) => l.w === 2).pa, 2 * (4 * h0 + 0.5), 1e-12, 'T + T̄ at 2: 4h₀ + ½ each way');
+  for (const [probe, primary] of [['energy'], ['modulus'], ['lightest'], ['primary', { m: 2, n: 1 }], ['primary', { m: -1, n: 2 }]]) {
+    const c = M.probeSpectrum({ probe, R, theta: th, D: 10, flux: a, primary }), hot = M.probeSpectrum({ probe, R, beta: 400, theta: th, D: 10, flux: a, primary });
+    const total = c.lines.reduce((s, l) => s + l.pa, 0);
+    for (const l of c.lines) {
+      const m = hot.lines.find((x) => Math.abs(x.w - l.w) < 1e-9);
+      assert.ok(m && Math.abs(m.pa - l.pa) < 1e-9 * total, `${probe} ${JSON.stringify(primary ?? {})} at ${l.w}: ${m?.pa} vs ${l.pa}`);
+    }
+  }
+  for (const [probe, primary] of [['energy'], ['modulus'], ['lightest'], ['primary', { m: 0, n: 2 }]]) {
+    const beta = 1.4, S = M.probeSpectrum({ probe, R: 1.37, beta, theta: 0.4, D: 40, primary, flux: 0.31 });
+    const total = S.lines.reduce((s, l) => s + l.pa + l.pe, 0);
+    for (const l of S.lines) {
+      const s = l.pa + l.pe, q = Math.exp(-beta * l.w);
+      if (s < 1e-9 * total) continue;
+      for (const [g, x] of [[l.pe, l.pa], [l.xe[0], l.xa[0]], [l.xe[1], l.xa[1]]]) assert.ok(Math.abs(g - q * x) < 1e-9 * s, `${probe} under a flux at ${l.w}: ${g} vs ${q * x}`);
+    }
+  }
+});
+
 // the engine with a probe: a ringing key's lines against the model's
 // (a primary probe's operator as the controls name it: 2dcft-model.h Primary)
 const opOf = (o) => ({ m: Math.round(o.momentum ?? DEFAULTS.momentum), n: Math.round(o.winding ?? DEFAULTS.winding), sector: o.twist ?? DEFAULTS.twist, index: Math.round(o.primary ?? DEFAULTS.primary) });
-const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: theoryId(P(o)), R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickups ?? 0) * DEG, primary: opOf(o) });
+const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: theoryId(P(o)), R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickups ?? 0) * DEG, primary: opOf(o), flux: o.flux ?? 0 });
 test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, the strike\'s energy shared among them (the strongest 96 played, with the others\' share)', () => {
   for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, ...controlsOf('octahedral') }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 },
-    { probe: 'primary', momentum: 1, winding: 1, radius: 1, ringTemp: 1, pulse: 0.03 }, { probe: 'primary', momentum: 2, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.02, dense: true }, { probe: 'primary', momentum: 1, winding: 1, radius: 2.2 }, { probe: 'primary', ...controlsOf('D5'), primary: 7, pulse: 0.03 }, { probe: 'primary', theory: 'orbifold', twist: 'tau', radius: 1.5 }]) {
+    { probe: 'primary', momentum: 1, winding: 1, radius: 1, ringTemp: 1, pulse: 0.03 }, { probe: 'primary', momentum: 2, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.02, dense: true }, { probe: 'primary', momentum: 1, winding: 1, radius: 2.2 }, { probe: 'primary', ...controlsOf('D5'), primary: 7, pulse: 0.03 }, { probe: 'primary', theory: 'orbifold', twist: 'tau', radius: 1.5 },
+    { probe: 'lightest', flux: 0.3, ringTemp: 1 }, { probe: 'lightest', flux: 0.5, radius: 1.3 }, { probe: 'energy', flux: 0.4, radius: 2.2 }, { probe: 'modulus', flux: 0.25, ringTemp: 1.2, rotation: 0.3 }, { probe: 'primary', momentum: 1, winding: 1, radius: 1.3, flux: 0.4, pulse: 0.03 }, { probe: 'primary', momentum: 0, winding: 1, radius: 1.6, flux: 0.3, ringTemp: 1, pulse: 0.03 }]) {
     const params = P({ cooling: 20, pickups: 0, energy: 6, ...o }), f = keyFreq(45);
     const x = o.dense ? null : mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
     // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
     // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
     const q = opOf(params), note = M.probeNote(o.probe, theoryId(params), params.radius, q);
-    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * note * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse });
+    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * note * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse, flux: params.flux });
     const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
     const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0))), W = share.reduce((a, b) => a + b, 0);
     // each line's power cooled, and the strongest K = 96 of those over 1e−8 of them all played, their share theirs and the rest's
@@ -1010,6 +1144,15 @@ test('a quench on the circle sounds the momentum ladder, 1, 4, 9 × the note, an
   assert.ok(ring.lines.every((l) => [...Array(40).keys()].some((m) => [...Array(8).keys()].some((N) => Math.abs(l.f / f - (m * m + 4 * R * R * N)) < 1e-6 * l.f / f))), 'every line m² + 4R²N');
   const a = mono(P({ probe: 'quench', radius: R, cooling: 20 }), [[0, 'on', 45, 1]], 0.4), b = mono(P({ probe: 'quench', radius: 1 / R, cooling: 20 }), [[0, 'on', 45, 1]], 0.4);
   assert.ok(a.every((v, i) => Math.abs(v - b[i]) < 1e-6), 'R and 1/R');
+});
+test('a quench under half a flux quantum sounds the antiperiodic ladder, m(m + 1): 2, 6, 12 × the note and the oscillations 4R² × apart, nothing at 1 or 4; a Neumann state, which has none under a flux, keeps its own', () => {
+  const f = keyFreq(45), R = 2, ring = M.quench({ R, f, eps: 4, flux: 0.5 });
+  for (const k of [2, 6, 12, 20, 2 + 4 * R * R]) assert.ok(ring.lines.some((l) => Math.abs(l.f - k * f) < 1e-6 * k * f), `a line at ${k} × the note`);
+  for (const k of [1, 4, 9]) assert.ok(!ring.lines.some((l) => Math.abs(l.f - k * f) < 1e-6 * k * f), `nothing at ${k} × the note`);
+  assert.deepEqual(M.quench({ R: 1.2, f, eps: 4, flux: 0.5, boundary: { neumann: true } }).lines, M.quench({ R: 1.2, f, eps: 4, boundary: { neumann: true } }).lines, 'Neumann');
+  const x = mono(P({ probe: 'quench', radius: R, cooling: 20, flux: 0.5 }), [[0, 'on', 45, 1]], 0.7);
+  for (const k of [2, 6]) assert.ok(Math.abs(cents(peak(x, k * f, 0.1, 0.7), k * f)) < 0.5, `the engine sounds ${k} × the note`);
+  assert.ok(phasor(x, f, 0.1, 0.7).amp < 0.01 * phasor(x, 2 * f, 0.1, 0.7).amp, 'and not the note');
 });
 // a character of M(m + 1, m) at real x (without q^(−c/24)), from Rocha-Caridi's counts
 const kacChi = (m, r, s, x) => {
@@ -1395,6 +1538,21 @@ test('CPU: ten rings struck by the lightest operator on a hot turning circle, ea
   for (let b = 0; b < n; b++) {
     for (let i = 0; i < 10; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 0.05 * i + (0.3 * b) / n });
     e.setParams(P({ probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20, radius: 1.2 + (0.5 * b) / n }));
+    e.process(bL, bR, BL);
+  }
+  const share = (performance.now() - t0) / 1000;
+  assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
+});
+
+test('CPU: ten rings struck by the lightest operator on a hot turning circle under a flux, each slid along its key (A slide moves the flux) as the wheel moves the radius, render in under 30 % of real time', () => {
+  const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL), o = { probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20, slideTo: 'flux', flux: 0.1 };
+  e.setParams(P(o));
+  for (let i = 0; i < 10; i++) e.noteOn(40 + 3 * i, 1);
+  for (let b = 0; b < 40; b++) e.process(bL, bR, BL);
+  const n = Math.round(FS / BL), t0 = performance.now();
+  for (let b = 0; b < n; b++) {
+    for (let i = 0; i < 10; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 0.05 * i + (0.3 * b) / n });
+    e.setParams(P({ ...o, radius: 1.2 + (0.5 * b) / n }));
     e.process(bL, bR, BL);
   }
   const share = (performance.now() - t0) / 1000;
