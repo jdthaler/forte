@@ -160,18 +160,19 @@ against the theories they meet: ℤ₂ and ℤ₃ parafermions are the Ising and
 model m = k + 2, and with k = l = 2 it is the orbifold at √6. A Quench lets go of the identity's
 Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them but the Ising model times a D or E series. None has
 a radius. With Central charge at 1 < c < 3/2 the Theory space view draws them along an axis of c,
-a row for each family (ℤ_k, N = 1, Ising ×, W₃, the cosets, tricritical Ising²), with the stretch
-from 1 to 8/7, where none is known, shaded; a dashed line through the chosen theory's c meets the
+a row for each family (ℤ_k, N = 1, Ising ×, W₃, the cosets, tricritical Ising²), the chosen
+family's rows lit, with the stretch from 1 to 8/7, where none is known, shaded; a dashed line through the chosen theory's c meets the
 others there (three at 7/5: the ℤ₈ parafermions, the N = 1 model at m = 10 and tricritical Ising²).
 
 **Choosing a theory.** A Central charge switch picks the range, and the controls under it one
 theory there. 0 < c < 1: a Series knob (A, D or E) and an m knob from 3 to 30; where a series has
 no model at the m set (D below 5, E but at 11, 12, 17, 18, 29 and 30), the nearest m it has plays,
 and the m readout names it. c = 1: a Theory knob, Circle, Orbifold, T, O or I, and on the two
-lines the Radius. 1 < c < 3/2: a Theory dial that steps through all ninety-five known theories in
-order of c, from the ℤ₅ parafermions at 8/7 up to the Ising model times the m = 30 models just
-under 3/2, its readout naming each (those of one c in the order ℤ_k, N = 1, Ising ×, W₃, the
-cosets, tricritical Ising²). Ising × Ising, at c = 1, is the orbifold at R = √2 and plays there.
+lines the Radius. 1 < c < 3/2: a Family knob, ℤ_k, N = 1, Ising × or Other, and under it a k knob
+from 5 to 9, an m knob (the N = 1 models from 5), a Series knob and an m knob for the minimal model
+beside the Ising model (from 4 on the A series), or a list of the others (W₃(5, 6), W₃(6, 7), the
+two cosets, tricritical Ising²): ninety-five theories in all. Ising × Ising, at c = 1, is the
+orbifold at R = √2 and plays there.
 The Theory space view draws whichever range is chosen.
 
 ### 2. A ring of it

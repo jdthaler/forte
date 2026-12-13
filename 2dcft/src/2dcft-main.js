@@ -23,7 +23,7 @@ const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
 const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
 // the theories past c = 1: Ising × each minimal model (IA3 …) and the others (Z5 …), by id, with their names
 const PAST = new Map([...ISINGS, ...BEYONDS]);
-// the known theories past c = 1 by id: their names as the Theory knob gives them, and their c as [n, d]
+// the known theories past c = 1 by id: their short names, and their c as [n, d]
 const KNOWN_NAME = new Map(KNOWN.map(([id, name]) => [id, name]));
 const KNOWN_C = new Map(KNOWN.map(([id, , c]) => [id, c]));
 const C1_IDS = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral'];
@@ -273,9 +273,10 @@ function drawMinimal(ctx, w, h, P) {
 }
 
 // 1 < c < 3/2: the known theories on an axis of c, a row for each family (Ising × a minimal model's A, D and E a
-// little apart), the stretch from 1 to 8/7, where none is known, shaded. A line through the chosen theory's c
-// meets the others there.
-const KNOWN_ROWS = [['ℤ_k', /^Z/], ['N = 1', /^N/], ['Ising ×', /^I/], ['W₃', /^W/], ['cosets', /^C/], ['tricritical²', /^TT/]];
+// little apart; the Other list's three kinds a row each), the Family selector's rows lit, the stretch from 1 to
+// 8/7, where none is known, shaded. A line through the chosen theory's c meets the others there.
+const KNOWN_ROWS = [['ℤ_k', /^Z/, 'parafermions'], ['N = 1', /^N/, 'superconformal'], ['Ising ×', /^I/, 'ising'], ['W₃', /^W/, 'other'], ['cosets', /^C/, 'other'], ['tricritical²', /^TT/, 'other']];
+const familyOf = (id) => KNOWN_ROWS.find(([, re]) => re.test(id))[2];
 function drawKnown(ctx, w, h, P) {
   const pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 16;
   const X = (c) => x0 + ((x1 - x0) * (c - 1)) / 0.5, rowY = (i) => yTop + ((yBot - yTop) * i) / (KNOWN_ROWS.length - 1);
@@ -289,7 +290,8 @@ function drawKnown(ctx, w, h, P) {
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   ctx.save(); ctx.translate((X(1) + X(8 / 7)) / 2 + 3, (yTop + yBot) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('none known', 0, 0); ctx.restore();
   ctx.textAlign = 'right';
-  KNOWN_ROWS.forEach(([name], i) => ctx.fillText(name, x0 - 10, rowY(i) + 3));
+  KNOWN_ROWS.forEach(([name, , family], i) => { ctx.fillStyle = css(family === P.family ? '--text' : '--muted'); ctx.fillText(name, x0 - 10, rowY(i) + 3); });
+  ctx.fillStyle = css('--muted');
   ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1;
   KNOWN_ROWS.forEach((_, i) => { ctx.beginPath(); ctx.moveTo(X(1), rowY(i)); ctx.lineTo(X(1.5), rowY(i)); ctx.stroke(); });
   ctx.textAlign = 'center';
@@ -298,11 +300,15 @@ function drawKnown(ctx, w, h, P) {
     ctx.beginPath(); ctx.moveTo(X(c), yBot + 4); ctx.lineTo(X(c), yBot + 7); ctx.stroke();
   }
   ctx.fillText('c', X(1.25), yTop - 12);
-  const chosen = P.known, [cx, cy] = at(chosen);
+  const chosen = theoryId(P), [cx, cy] = at(chosen);
   ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(cx, yTop - 8); ctx.lineTo(cx, yBot + 4); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted');
-  for (const [id] of KNOWN) { const [x, y] = at(id); ctx.beginPath(); ctx.arc(x, y, 2, 0, 2 * Math.PI); ctx.fill(); }
+  for (const [id] of KNOWN) {
+    const [x, y] = at(id), lit = familyOf(id) === P.family;
+    ctx.fillStyle = css(lit ? '--text' : '--muted'); ctx.globalAlpha = lit ? 0.9 : 0.55;
+    ctx.beginPath(); ctx.arc(x, y, lit ? 2.2 : 2, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
   for (const r of live()) {
     if (!KNOWN_C.has(r.theory)) continue;
     const [x, y] = at(r.theory), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
