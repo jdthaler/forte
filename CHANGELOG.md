@@ -16,6 +16,12 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-13 — a Central charge switch and a Theory space view
+
+### 2d CFTs 0.4.0
+- **Central charge picks the range** of the ring's theory: 0 < c < 1, c = 1 or 1 < c < 3/2, with only that range's controls under it. Below 1, Series and m pick the minimal model; at 1, a Theory knob picks the circle, the orbifold, T, O or I; above 1, a Family knob picks the ℤ_k parafermions (by k), the N = 1 minimal models (by m), the Ising model times a minimal model (by its series and m) or the others (from a list). Ising × Ising, at c = 1, is the orbifold at R = √2 and plays there. The old Theory knob's eight families and the Isolated theory list are gone, so presets and songs saved with 0.3.0 that use them don't carry over.
+- **Theory space** (was Moduli space) draws the range chosen. 0 < c < 1: the minimal models, m across and A, D, E down, and the Kac table of the one chosen, each h lit where the theory has that representation, mint paired with itself and orange paired with another. c = 1: the moduli space, as before. 1 < c < 3/2: the known theories along an axis of c, a row for each family, the chosen family's lit, nothing known from 1 to 8/7.
+
 ## 2026-12-13 — 2d CFTs past c = 1, chosen family by family; a Sheet view: the ring through time; the Radius locks onto the rational theories, from 1 up; the macOS downloads' check takes 2d CFTs
 
 ### Forte 0.55.1
