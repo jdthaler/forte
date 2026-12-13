@@ -472,6 +472,60 @@ radius, temperature, rotation and pickup angle, and kept (the latest 32): a held
 than a heated one. A ring whose radius is moving computes its weights again every fourth chunk (the
 rings taking turns) and its lines' frequencies every chunk.
 
+### 10. The Sheet: the ring through time
+
+The Sheet view draws the last key's ring as the sheet its theory lives on: across, once round the
+ring (σ from 0 to 2π, its edges one point); up, time, slowed so that a wave goes round once a second
+(a trip takes Δ_note/f, under a millisecond at middle C). Two things are drawn on it, each exact.
+
+**A probe's energy.** An operator O of weights (h, h̄) struck at σ = 0 leaves the ring in its
+conformal family, Σ A(E) L₋₁^N L̄₋₁^N̄ |h, h̄⟩/(N! N̄!), E = Δ + N + N̄, each level as loud as the
+engine has it: A(E) = e^(−(2πτE/Δ_note)²/2 − uE/2Δ_note), the probe's pulse of τ periods and the u
+e-folds the note has cooled since. So cooling is as if the state's regulator grew: e^(−δH) with δ =
+u/2Δ_note. Its energy density is T(σ + t) + T̄(σ − t), two halves that run round the ring at v in
+opposite directions without changing shape (T is holomorphic). The Fourier modes of each are matrix
+elements of L_k within the family, which the global Ward identity gives in closed form: the
+three-point function ⟨O(z₂) T(z) O(z₁)⟩ = h z₁₂²/((z − z₁)²(z − z₂)²) ⟨O O⟩, expanded about
+z₁ = 0, 1/z₂ = 0, is
+
+  ⟨h| L₁^N L_(M−N) L₋₁^M |h⟩ / (N! M!) = h Σ_l (N − l + 1)(M − l + 1) (2h − 2)_l / l!,
+
+for any quasi-primary O, T itself (h = 2) included. With A = e^(−εE) the sum is the density of
+e^(−εH) O|0⟩, h sinh²ε / 2π(cosh ε − cos x)² each way, whose integral is Δ coth ε. T + T̄ is T's
+family and T̄'s, half each. The pulses cross on the far side and meet again where they started every
+trip, so the energy comes back once a trip: why a probe's lines are evenly spaced. A pulse longer
+than a trip (the lightest operator of a light theory, whose note is many trips long) spreads its
+energy evenly instead.
+
+**The field, on the circle and the orbifold.** The boson as an angle φ = X/r round its target
+circle, with the action (R²/4π)∫dt dσ (φ̇² − φ′²): a winding n stores R²n²/2 and a momentum m,
+φ̇ = m/R², stores m²/2R², which with each wave's k per quantum is the spectrum above. A ring in
+equilibrium is a mixture of coherent states (its P function: Glauber, Sudarshan), each wave's
+amplitude α a complex Gaussian with ⟨|α|²⟩ = n̄ = 1/(e^(βk) − 1), at β_L = β(1 − Ω) for the left
+movers and β_R = β(1 + Ω) for the right, and a coherent state's ⟨φ(σ, t)⟩ is a classical wave that
+moves as the free field does. The Sheet draws one such state, drawn from the ring's ensemble: its
+zero modes (m, n) from the lattice's Boltzmann weights, its 48 waves each way from their n̄, its φ₀
+anywhere. The vacuum's own fluctuations, in every coherent state alike, are not drawn. On the
+orbifold the ring is in one of three sectors: untwisted, a circle state and its mirror; or twisted
+round one of the fixed points φ = 0, π, where φ comes back to −φ round the ring and its waves are
+half-integer. The parity projection keeps even states, (1 + g)/2, which weighs a coherent state by
+(1 + ⟨α|−α⟩)/2 = (1 + e^(−2Σ|α|²))/2: each sector is then a mixture of two Gaussians, n̄ and
+n̄/(1 + 2n̄), the second weighing Π 1/(1 + 2n̄). A colour wheel shows φ; the orbifold's φ and −φ,
+one point, take the colour of the one in [0, π]. A quenched ring is drawn flat: the Dirichlet
+state holds X at the brane everywhere, and on average it stays there.
+
+One uniform number picks the discrete parts (sector, zero modes, which Gaussian), by their
+cumulative probabilities in order of energy, and fixed normal deviates the waves; as the ring cools
+the same numbers give its state at each moment, each a fair draw from the ensemble then, so the
+picture changes smoothly but for a quantum's jump now and then (m stepping down, a twisted ring
+untwisting).
+
+The tests check the Ward table against the Virasoro algebra's commutators alone, the pulse against
+e^(−εH)'s closed form, the pulse's energy against the engine's lines, the sampled ensemble's ⟨Δ⟩,
+⟨h⟩ and ⟨h̄⟩ against the partition function (the orbifold's from its circles, so the sectors and the
+projection are checked against an independent formula) to 1e-9, and the drawn field's classical
+energy, (R²/4π)∫(φ̇² + φ′²)dσ from finite differences, against its state's.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -511,6 +565,7 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-instrument.js         the descriptor: everything but the page
 2dcft/src/2dcft-main.js               page wiring and views
 2dcft/src/2dcft-tour.js               the guided tour
+2dcft/src/2dcft-sheet.js              the Sheet view's physics: the probe's pulses and the field
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
@@ -538,6 +593,10 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   continuous families of other boundary conditions are not offered, and T, O and I's boundary states
   (SU(2)₁'s, divided by the solid's group) are not built: there a Quench heats. A quenched ring
   stays the smoothed boundary state as it cools; it never thermalises.
+* **The Sheet draws a warm ring's pulses as a cold ring's**, over the ring's heat (its field's
+  waves, or an even glow). Their exact shape on a warm ring needs the torus's three-point function
+  ⟨O T O⟩, which is not computed. Its field is one coherent state's mean, without the vacuum's
+  fluctuations and the coherent state's own spread, and its time is slowed to a trip a second.
 * **A probe's cooling is a constant Q**, each line losing its power at a rate in proportion to its
   frequency, not the ring's equilibrium as it cools; a restrike or a press mixes the fresh lines
   with the old by their energies.
@@ -670,6 +729,13 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1103/PhysRev.115.1342](https://doi.org/10.1103/PhysRev.115.1342): the response of a
   thermal system to a probe as a correlation function, and the condition (KMS) that ties what it
   gives back to what it takes, e^(−βω).
+
+* R. J. Glauber, "Coherent and incoherent states of the radiation field", *Phys. Rev.* 131,
+  2766–2788 (1963), [doi:10.1103/PhysRev.131.2766](https://doi.org/10.1103/PhysRev.131.2766), and
+  E. C. G. Sudarshan, "Equivalence of semiclassical and quantum mechanical descriptions of
+  statistical light beams", *Phys. Rev. Lett.* 10, 277–279 (1963),
+  [doi:10.1103/PhysRevLett.10.277](https://doi.org/10.1103/PhysRevLett.10.277): a thermal state
+  of a field as a mixture of coherent states, its P function, which the Sheet samples.
 
 ### Boundary states and quenches
 

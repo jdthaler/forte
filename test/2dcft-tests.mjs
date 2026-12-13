@@ -18,6 +18,7 @@ import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { tunedFreq } from '../shared/tuning.js';
 import { wheelValue } from '../shared/midi.js';
+import { wardTable, familyDensity, probeDensity, outcomes, fieldState, fieldGrid, fieldEnergy, seed } from '../2dcft/src/2dcft-sheet.js';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -975,6 +976,98 @@ test('the engine takes the locked radius: a knob near R = 1 with the lock on pla
   const wheel = mono(P({ lock: 128 }), [[0, 'wheel', 127], [0, 'on', 57, 0.7]], 0.4), eight = mono(P({ radius: 8 }), [[0, 'on', 57, 0.7]], 0.4);
   const diff = Math.sqrt(wheel.reduce((s, v, i) => s + (v - eight[i]) ** 2, 0) / eight.reduce((s, v) => s + v * v, 0));
   assert.ok(diff < 1e-6, `the wheel full up with the lock at 128 is R = 8: ${diff.toExponential(2)}`);
+});
+console.log('The Sheet view (2dcft-sheet.js)');
+test('the Sheet\'s Ward table is the Virasoro algebra\'s: ⟨h| L₁^N L_(M−N) L₋₁^M |h⟩/(N! M!) from the commutators [L_k, L₋₁] = (k + 1) L_(k−1) alone, for h = 1/16, ½, 2', () => {
+  for (const h of [1 / 16, 0.5, 2]) {
+    const n = 12, B = wardTable(h, n);
+    // L_k L₋₁^M |h⟩ = f(k, M) L₋₁^(M−k) |h⟩: f(k, M) = (k + 1) f(k − 1, M − 1) + f(k, M − 1), f(0, M) = h + M, f(k > M) = 0
+    const f = (k, M) => (k > M ? 0 : k === 0 ? h + M : k === -1 ? 1 : (k + 1) * f(k - 1, M - 1) + f(k, M - 1));
+    let fact = [1];
+    for (let i = 1; i <= n; i++) fact.push(fact[i - 1] * i);
+    const poch = (a, k) => { let p = 1; for (let i = 0; i < k; i++) p *= a + i; return p; };
+    for (let N = 0; N <= n; N++) {
+      for (let M = N; M <= n; M++) {
+        const want = (f(M - N, M) * poch(2 * h, N)) / fact[M]; // ⟨h|L₁^N L₋₁^N|h⟩ = N! (2h)_N
+        near(B[N * (n + 1) + M], want, 1e-12, `h = ${h}, N = ${N}, M = ${M}`);
+        assert.equal(B[M * (n + 1) + N], B[N * (n + 1) + M]);
+      }
+    }
+  }
+});
+test('the Sheet\'s pulse is the state e^(−εH) O|0⟩\'s energy density, h sinh²ε / 2π(cosh ε − cos x)² each way (to 1e-4), its energy Δ coth ε (to 1e-9), for a scalar, T and a light field', () => {
+  for (const [h, hb, eps] of [[0.5, 0.5, 0.3], [2, 0, 0.2], [0.0625, 0.0625, 0.5], [1, 1, 0.15]]) {
+    const d = familyDensity(h, hb, (E) => Math.exp(-eps * E), { G: 64 });
+    for (let i = 0; i < 64; i++) {
+      const x = (TAU * i) / 64, shape = (w) => (w * Math.sinh(eps) ** 2) / (TAU * (Math.cosh(eps) - Math.cos(x)) ** 2);
+      near(d.left[i], shape(h), 1e-4, `h = ${h}, ε = ${eps}, x = ${x.toFixed(2)} (left)`);
+      if (hb > 0) near(d.right[i], shape(hb), 1e-4, `(right)`); else assert.equal(d.right[i], 0);
+    }
+    near(d.mean, (h + hb) / Math.tanh(eps), 1e-9, `⟨Δ⟩, h = ${h}`);
+  }
+});
+test('the Sheet\'s probe pulse holds the energy the engine shares out to the probe\'s lines: Σ w (pa + pe) e^(−(2πτw)²) over its weight, cold, for T + T̄, the modulus and the lightest operator', () => {
+  for (const [probe, theory, R] of [['energy', 'circle', 1.3], ['modulus', 'circle', 1.618], ['lightest', 'A4', 1], ['lightest', 'orbifold', 1.5]]) {
+    const note = M.probeNote(probe, theory, R), tau = 0.04;
+    const { lines } = M.probeSpectrum({ probe, theory, R, beta: 0, D: 80 });
+    let W = 0, WE = 0;
+    for (const l of lines) { const p = (l.pa + l.pe) * Math.exp(-(((TAU * tau * l.w) / note) ** 2)); W += p; WE += p * l.w; }
+    const d = probeDensity(probe, probe === 'lightest' ? note : 2, note, tau, 0);
+    near(d.mean, WE / W, 1e-6, `${probe} on ${theory}`);
+  }
+});
+test('the Sheet\'s field: its sectors and zero modes weigh as the ring\'s ensemble, ⟨Δ⟩, ⟨h⟩ and ⟨h̄⟩ to 1e-9 against the partition function (the orbifold\'s from its circles, (Z_R + 2Z₂ − Z₁)/2), turning or not', () => {
+  for (const theory of ['circle', 'orbifold']) {
+    for (const R of [1, 1.618, 3]) {
+      for (const [beta, om] of [[2, 0], [0.5, 0], [1, 0.5], [0.3, -0.3]]) {
+        const bL = beta * (1 - om), bR = beta * (1 + om);
+        let h = 0, hb = 0;
+        for (const o of outcomes(theory, R, bL, bR)) {
+          // a cat state of the parity projection holds k|α|² tanh Σ|α|²: the reduced Gaussian counts against
+          let eh = o.h, ehb = o.hb;
+          const sg = o.reduced ? -1 : 1;
+          for (let i = 0; i < 4000; i++) {
+            const k = o.sector === 'twisted' ? i + 0.5 : i + 1, n = (b) => { const v = 1 / Math.expm1(b * k); return o.reduced ? v / (1 + 2 * v) : v; };
+            eh += sg * k * n(bL); ehb += sg * k * n(bR);
+            if (Math.exp(-Math.min(bL, bR) * k) < 1e-18) break;
+          }
+          h += o.p * eh; hb += o.p * ehb;
+        }
+        const e = M.ensemble(theory, R, beta, om);
+        near(h + hb, e.mean, 1e-9, `${theory} R = ${R} β = ${beta} Ω = ${om}: ⟨Δ⟩`);
+        near(h, e.h, 1e-9, '⟨h⟩'); near(hb, e.hb, 1e-9, '⟨h̄⟩');
+      }
+    }
+  }
+});
+test('the Sheet\'s field moves as the boson does: its energy (R²/4π)∫(φ̇² + φ′²)dσ, from the drawn φ(σ, t), is its state\'s, h + h̄ of its zero modes (but a twisted ground state\'s ⅛) and k|α|² for each wave, on the circle and in a twisted sector', () => {
+  let rnd = 7;
+  const random = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+  // (the orbifold's U in the middle of its first twisted outcome's share)
+  const twistedU = (R, bL, bR) => {
+    let acc = 0;
+    for (const o of outcomes('orbifold', R, bL, bR)) { if (o.sector === 'twisted' && !o.reduced) return acc + o.p / 2; acc += o.p; }
+    return NaN;
+  };
+  for (const [theory, R, beta, U] of [['circle', 1.4, 0.3, 0.93], ['circle', 2, 0.15, 0.6], ['orbifold', 1.7, 0.4, twistedU(1.7, 0.4, 0.48)]]) {
+    const sd = { ...seed(random), U }, f = fieldState(theory, R, beta, beta * 1.2, sd);
+    if (theory === 'orbifold') assert.equal(f.sector, 'twisted');
+    const G = 4096, dt = 1e-4, rows = fieldGrid(f, [0.3 - dt, 0.3, 0.3 + dt], G);
+    let e = 0;
+    for (let c = 0; c < G; c++) {
+      // once round, φ comes back wound n times, or (twisted) reflected in its fixed point
+      const at = (r, cc) => {
+        const v = rows[r * G + ((cc + G) % G)];
+        if (cc >= 0 && cc < G) return v;
+        return f.sector === 'twisted' ? 2 * f.fixed - v : v + Math.sign(cc) * TAU * f.w;
+      };
+      const phit = (rows[2 * G + c] - rows[c]) / (2 * dt), phis = (at(1, c + 1) - at(1, c - 1)) / (2 * TAU / G);
+      e += ((R * R) / (4 * Math.PI)) * (phit * phit + phis * phis) * (TAU / G);
+    }
+    // (a twisted state's ⅛ is its half-integer waves' zero-point shift, which no classical wave holds)
+    near(e, fieldEnergy(f) - (f.sector === 'twisted' ? 1 / 8 : 0), 2e-3, `${theory} R = ${R}`);
+    assert.ok(fieldEnergy(f) > f.h + f.hb, 'its waves hold some of it');
+  }
 });
 test('CPU: ten rings struck by the lightest operator on a hot turning circle, each slid to its own rim speed as the wheel moves the radius, render in under 30 % of real time', () => {
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
