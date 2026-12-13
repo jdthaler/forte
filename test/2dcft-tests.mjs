@@ -1021,6 +1021,27 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
     }
     assert.deepEqual(namedControls(key, P({ theory: 'tt' === at[0].theory ? 'circle' : 'tt' })), at[0], `${name}, chosen from a family it is not in`);
   }
+  // the list as the page and the plugins' window use it (a shortcut, shared/shell.js): choosing a name, in any family,
+  // names it back; — sets nothing
+  const list = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'named'), families = GROUPS[0].params[0].options.map(([id]) => id);
+  for (const [key] of NAMED_THEORIES) for (const theory of families) assert.equal(list.shows(P({ theory, ...list.sets(key, P({ theory })) })), key, `${key} chosen with ${theory} on show`);
+  assert.deepEqual(list.sets('none', P({})), {});
+  // it lists the names in the family on show, and choosing one stays there
+  const offered = (theory) => NAMED_THEORIES.map(([key]) => key).filter((key) => list.offers(key, P({ theory })));
+  for (const [theory, want] of [['circle', 'su2 n2 dirac kt'], ['orbifold', 'kt ising2 z4 potts4'], ['parafermions', 'ising potts z4 z5'], ['coset', 'ising tricritical tetracritical'],
+    ['allBelow', 'ising tricritical potts tetracritical tricriticalPotts'], ['allOne', 'su2 n2 dirac kt ising2 z4 potts4 tetrahedral octahedral icosahedral'], ['allAbove', 'z5 tt']]) {
+    assert.equal(offered(theory).join(' '), want, `${theory}: the names it lists`);
+  }
+  // each listed with where it is in the family on show
+  for (const [key, theory, want] of [['ising', 'parafermions', 'Ising model (k = 2): c = ½'], ['ising', 'coset', 'Ising model (k = 1, l = 1): c = ½'], ['potts', 'minimal', 'Three-state Potts model (m = 5, D): c = 4/5'],
+    ['n2', 'circle', 'N = 2 superconformal point (R = √(3/2)): c = 1'], ['kt', 'orbifold', 'Kosterlitz–Thouless point (R = 1): c = 1'], ['z4', 'allOne', 'ℤ₄ parafermions (orbifold, R = √3): c = 1'], ['tt', 'allAbove', 'Tricritical Ising²: c = 7/5']]) {
+    assert.equal(list.optionName(key, P({ theory })), want, `${key} with ${theory} on show`);
+  }
+  assert.equal(list.optionName('none', P({})), null, '—: as it is');
+  for (const theory of families) {
+    assert.ok(list.offers('none', P({ theory })), `${theory}: —`);
+    for (const key of offered(theory)) assert.equal(list.sets(key, P({ theory })).theory, theory, `${key}, chosen with ${theory} on show, stays there`);
+  }
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3, lock: 24 })), 'dirac', 'the lock holding R² = 2: the Dirac fermion');
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3 })), 'none');
   assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 2 })), { theory: 'circle', radius: Math.SQRT2, lock: 0 }, 'R² = 2 is past a lock at 2');
