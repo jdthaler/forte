@@ -368,8 +368,9 @@ So the four real directions of the torus's two complex numbers are all on the in
 
 ### 8. Probes: striking with an operator
 
-Heat is one way to strike the ring. **Probe** offers four more: three local operators O, each struck
-into the ring at one point for a moment, and a quench (at the end of this section). What is heard is then the ring's spectral function for O, the
+Heat is one way to strike the ring. **Probe** offers five more: three local operators O that every
+c = 1 theory has, and any primary you choose, each struck into the ring at one point for a moment,
+and a quench (both at the end of this section). What is heard is then the ring's spectral function for O, the
 Fourier transform of
 
   G(t, x) = Tr ρ O(t, x) O(0, 0) = Σ_m,n ρ_m |⟨n|O|m⟩|² e^(−i(E_n − E_m)t + i(s_n − s_m)x),
@@ -504,6 +505,46 @@ checked.
 T, O, I and the minimal models' D and E series have no boundary state built here: a Quench
 strikes them with heat.
 
+**Any primary** is the sixth Probe, the operator you choose:
+
+* **On the circle** a vertex operator e^(i(mX/R + nRX̃)), with **Momentum m** and **Winding n** up
+  to ±6: weights h = (m/R + nR)²/4 and h̄ = (m/R − nR)²/4, spin mn. (1, 0) is the lightest operator
+  above R = 1, (0, 1) below it, (1, 1) at R = 1 the SU(2) current J⁺ (h = 1, h̄ = 0). m = n = 0 is
+  the identity, which makes nothing: that strike heats the ring.
+* **On the orbifold** the cosine of a vertex operator (the orbifold keeps cos, not e^(i…): (m, n)
+  and (−m, −n) are one operator), or a twist field: σ (h = h̄ = 1/16) or τ, σ excited by half a
+  quantum each way (h = h̄ = 9/16).
+* **Elsewhere** one of the theory's primaries, counted from the lightest (**Primary**, up to 48), each
+  (h, h̄) once: a minimal model's Virasoro primaries, the pairs its modular invariant holds (the D
+  and E series have some with spin: the three-state Potts model's are (1/15, 1/15), (2/5, 2/5),
+  (2/3, 2/3), (7/5, 2/5) and (2/5, 7/5), (7/5, 7/5), its W current (3, 0) and (0, 3), and (3, 3),
+  from its partition function, Cardy's); T, O and I's Virasoro primaries, found from their states by
+  taking away each primary's descendants (at c = 1 a primary of weight h has p(N) states N levels up,
+  less p(N − k − 1) when h = k²/4 is degenerate); past c = 1 the primaries of each theory's chiral
+  algebra (its own Virasoro primaries are more, and not listed).
+
+Its Δ goes on the key's note. **Cold** it is its own family, exact in every theory, the scalar's
+formula with each side at its own weight: lines at h + h̄ + N with
+
+  Σ_(a+b=N) (2h)_a (2h̄)_b / (a! b!),   spin h − h̄ + a − b,
+
+so an operator with spin turns the pickups' image to one side, and a chiral one (h̄ = 0) is heard
+by them turned by the same h + N as its energy. **Warm**, on the circle, the vertex operator is
+exact by Wick's theorem, as the lightest operator is: the lattice's (m, n) jumps to (m + m′, n + n′),
+taking A m′(2m + m′) + B n′(2n + n′) (A = 1/2R², B = R²/2) and turning the ring's spin by
+m′n + n′m + m′n′, weighed by the lattice's ensemble, and each side's oscillators dress it at its own
+weight, h on the left and h̄ on the right. The tests check its lines against its torus two-point
+function at imaginary time, by the method of images, to 1e-8, and T-duality: (m′, n′) at R sounds
+as (n′, m′) at 1/R. Elsewhere a Primary strike hears a cold ring, as the other operators do.
+
+A heavy operator on a hot ring has tens of thousands of lines, at weights that grow as N^(4h − 1)
+on the side the ring takes and fall as e^(−βN) on the side it gives, more than the FFT's rounding can
+hold at once; so each side's oscillators are tilted by e^(−gN) before their FFTs (g half the smaller
+of β_L and β_R, up to 0.35), which makes the two sides alike, and multiplied back after. Lines that meet (at
+every rational R²) are merged, and the 512 kept are the strongest as the pulse reaches them,
+w(S(w) + S(−w)) e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
+not one near the note.
+
 ### 9. Synthesis
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
@@ -637,15 +678,18 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 ## Simplifications
 
-* **Three operators, and a warm ring for two of them on the circle only.** The probes are T + T̄,
-  the (1, 1) operator and the lightest operator, which every c = 1 theory has; the others (the
-  currents, the momentum and winding towers, the twist fields above the lightest) are not offered.
-  On a warm ring the modulus and the lightest operator are computed on the circle alone, where the
-  free boson gives their matrix elements in closed form; on the orbifold and T, O and I they hear a
-  cold ring.
+* **A warm ring under an operator on the circle only.** T + T̄ is exact on a warm ring in every
+  theory; the modulus, the lightest operator and any primary are computed warm on the circle alone,
+  where the free boson gives their matrix elements in closed form, and elsewhere they hear a cold
+  ring. Any primary offers vertex operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
+  (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
+  (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
+  not every Virasoro primary.
 * **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64, at 96 levels in each oscillator
-  sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest; in the
-  FFT a weight under 10⁻¹³ of the strongest is taken for rounding and dropped. A line under 20 Hz is not heard.
+  sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest (a vertex
+  operator's at the 16384 lines of its likeliest starts: past them is under 0.5 % of its energy, every
+  line weaker than the 512th kept); in the FFT a weight under 10⁻¹³ of the strongest (after the tilt,
+  for a vertex operator) is taken for rounding and dropped. A line under 20 Hz is not heard.
 * **The D-branes of the two lines, none on T, O and I.** A quench is a Dirichlet or Neumann brane:
   on the circle at any point (which only changes the phases of its states), on the orbifold anywhere
   along it, a fractional brane at either end (the one with the twisted charge +; the − one sounds

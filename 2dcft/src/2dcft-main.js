@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, asFraction } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { probeDensity, seed, fieldState, fieldGrid } from './2dcft-sheet.js';
@@ -58,19 +58,29 @@ const shell = createShell({
 });
 
 
-const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench' };
-// a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
-const heatable = (probe, t) => probe === 'energy' || ((probe === 'modulus' || probe === 'lightest') && t === 'circle');
+const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
+// the Primary control's list of each theory's primaries (its readout), from the engine
+const listed = new Map();
+primaryList.of = (t) => { if (!listed.has(t)) listed.set(t, model.primaries(t)); return listed.get(t); };
+// a primary probe's operator, as the controls name it, and the probe's name in the readouts
+const askedPrimary = (P) => ({ m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
+const probeName = (r) => {
+  if (r.probe !== 'primary') return PROBE_NAMES[r.probe];
+  const f = model.primary(r.theory, r.R, r.primary);
+  return `the primary h = ${asFraction(f.h)}, h̄ = ${asFraction(f.hb)}`;
+};
+// a hot ring under a probe: T + T̄ in every theory, the modulus, the lightest operator and a primary on the circle
+const heatable = (probe, t) => probe === 'energy' || ((probe === 'modulus' || probe === 'lightest' || probe === 'primary') && t === 'circle');
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
-// modulus on a minimal model)
-const probeOf = (P) => (model.probeExists(P.probe, theoryOf(P)) ? P.probe : 'heat');
+// modulus on a minimal model, a primary that is the identity)
+const probeOf = (P) => (model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
 
 // The last key's ring as it is now (from the frames), or as the next strike would leave it.
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
   const boundary = { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }; // a quench's, as the controls name it
-  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, boundary, live: false };
+  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, boundary, primary: askedPrimary(P), live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -91,9 +101,9 @@ function playing() {
     $('#lines-read').textContent = `${noteName(focus)} · a quench · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0.toFixed(3)} periods`;
   } else {
     const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
-    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta });
-    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R) * (1 - Math.abs(r.omega))) : Infinity };
-    $('#lines-read').textContent = `${noteName(focus)} · ${PROBE_NAMES[r.probe]} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}`;
+    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta, primary: r.primary });
+    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
+    $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}`;
   }
   spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
   return play;
@@ -484,15 +494,17 @@ const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // An operator's family over the vacuum (a cold ring): the states it reaches, (h, h̄) → weight. A scalar
 // of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (2dcft-model.h); T + T̄ the
 // Virasoro modes, (k, 0) and (0, k) with (k³ − k)/12.
-function family(probe, g, top) {
+// A primary's (field: { h, hb }) family: h + a, h̄ + b with (2h)_a (2h̄)_b/(a! b!).
+function family(probe, g, top, field) {
   const out = new Map();
   if (probe === 'energy') {
     for (let k = 2; k <= top; k++) { out.set(at(k, 0), (k ** 3 - k) / 12); out.set(at(0, k), (k ** 3 - k) / 12); }
     return out;
   }
-  const h = probe === 'modulus' ? 1 : g / 2, poch = [1];
-  for (let a = 1; 2 * h + a <= top + 1; a++) poch.push((poch[a - 1] * (2 * h + a - 1)) / a);
-  for (let a = 0; a < poch.length; a++) for (let b = 0; b < poch.length; b++) if (2 * h + a + b <= top) out.set(at(h + a, h + b), poch[a] * poch[b]);
+  const h = field ? field.h : probe === 'modulus' ? 1 : g / 2, hb = field ? field.hb : h;
+  const poch = (x) => { const c = [1]; for (let a = 1; a <= top + 1; a++) c.push((c[a - 1] * (2 * x + a - 1)) / a); return c; };
+  const pa = poch(h), pb = poch(hb);
+  for (let a = 0; h + hb + a <= top; a++) for (let b = 0; h + hb + a + b <= top; b++) out.set(at(h + a, hb + b), pa[a] * pb[b]);
   return out;
 }
 animate(() => {
@@ -525,12 +537,12 @@ animate(() => {
     weight = (st) => { const d = st.h + st.hb; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
     what = ' · lit by its boundary state';
   } else if (ring.probe !== 'heat' && beta === Infinity) {
-    const note = model.probeNote(ring.probe, t, R), fam = family(ring.probe, g, STATES_TOP * g);
+    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null);
     weight = (st) => {
       const d = st.h + st.hb, a = d / note;
       return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * a * P.pulse) ** 2) - (Math.max(a, 0.5) - 1) * (ring.cooled || 0));
     };
-    what = ` · lit by ${PROBE_NAMES[ring.probe]}`;
+    what = ` · lit by ${probeName(ring)}`;
   } else {
     weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
     if (ring.probe !== 'heat') what = ' · lit by its own heat';
@@ -571,7 +583,7 @@ animate(() => {
   // time on the string, in radians of a trip round the ring (2π a trip), since the strike
   const since = (now() - struck.at) * 2 * Math.PI;
   const operator = ring.probe !== 'heat' && ring.probe !== 'quench';
-  const note = ring.probe === 'heat' || ring.probe === 'quench' ? model.gapOf(t, R) : model.probeNote(ring.probe, t, R);
+  const note = ring.probe === 'heat' || ring.probe === 'quench' ? model.gapOf(t, R) : model.probeNote(ring.probe, t, R, ring.primary);
   const full = (P.energy * note) / (2 * Math.PI); // the hardest strike's energy, spread round the ring
   const glowOf = (rho) => 1 - Math.exp(-rho / full);
   // the field: a sample of the ring's state (a quench leaves it flat, at the brane's place: on average it stays there)
@@ -590,11 +602,12 @@ animate(() => {
   // (white at the hardest strike's fresh peak)
   let pulse = null, glow = 0, peak = 1;
   if (operator) {
-    const delta = ring.probe === 'lightest' ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
+    const field = ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null;
+    const delta = ring.probe === 'lightest' || field ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse} ${field ? `${field.h} ${field.hb}` : ''}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
     if (!pulseOf || pulseOf.key !== key) {
-      const fresh = pulseOf?.base === base ? pulseOf.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256 });
+      const fresh = pulseOf?.base === base ? pulseOf.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256 }, field);
       const top = fresh.mean > 0 ? Math.max(...fresh.left.map((v, i) => v + fresh.right[i])) / fresh.mean : 1;
-      pulseOf = { key, base, fresh, top, ...probeDensity(ring.probe, delta, note, P.pulse, Math.round((ring.cooled || 0) * 20) / 20, { G: 256 }) };
+      pulseOf = { key, base, fresh, top, ...probeDensity(ring.probe, delta, note, P.pulse, Math.round((ring.cooled || 0) * 20) / 20, { G: 256 }, field) };
     }
     pulse = pulseOf;
     peak = P.energy * note * pulse.top;

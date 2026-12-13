@@ -63,6 +63,10 @@ QuenchEnsemble quenchEnsemble(Theory t, double beta, int r = 1, int s = 1);
 int quenchLines(Theory t, double D, QuenchLine *out, int max, int r = 1, int s = 1);
 // a minimal model's Cardy state (r, s): its weight on representation j's states, S_aj²/S₀ⱼ
 double cardyWeight(Theory t, int r, int s, int j);
+// The (h, h̄) of each primary in the theory's partition function, the vacuum's among them (a minimal model's
+// pairs, a table's representations on both sides, a product's every pair of its factors'), each once.
+// Allocates.
+std::vector<std::pair<double, double>> fields(Theory t);
 
 // For the tests: a family's member outside the catalog too (kind 'Z' ℤ_a parafermions, 'C' the coset
 // (a, b) with its fixed points split, 'W' W₃(a, a + 1)): its torus partition function, and one of its

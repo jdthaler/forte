@@ -174,7 +174,9 @@ export function rotarySelector(labels, pick) {
     const leg = document.createElement('span');
     leg.className = 'forte-selector-legend';
     leg.textContent = t;
-    leg.style.left = `${cx + (54 + 10 * Math.abs(s)) * s}px`; leg.style.top = `${cy - 50 * c}px`;
+    // (six positions or more put two legends near the top, under 50 px apart: they lean out more)
+    const out = n >= 6 ? 12 * Math.sign(s) * (1 - Math.abs(s)) : 0;
+    leg.style.left = `${cx + (54 + 10 * Math.abs(s)) * s + out}px`; leg.style.top = `${cy - 50 * c}px`;
     leg.addEventListener('click', () => pick(i));
     el.append(dot, leg); dots.push(dot); legs.push(leg);
   });

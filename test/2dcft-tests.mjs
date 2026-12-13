@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -644,8 +644,8 @@ test('on the circle at rest, T + T̄ and the modulus ∂X∂̄X ring alike at ev
   }
 });
 test('detailed balance (KMS): what a hot ring gives back at w is e^(−βw) of what it takes, line by line, for every probe (to 1e-9)', () => {
-  for (const [probe, t] of [['energy', 'icosahedral'], ['energy', 'orbifold'], ['modulus', 'circle'], ['lightest', 'circle']]) {
-    const beta = 1.4, S = M.probeSpectrum({ probe, theory: t, R: 1.37, beta, theta: 0.4, D: 40 });
+  for (const [probe, t, primary] of [['energy', 'icosahedral'], ['energy', 'orbifold'], ['modulus', 'circle'], ['lightest', 'circle'], ['primary', 'circle', { m: 2, n: 1 }], ['primary', 'circle', { m: 0, n: 2 }], ['primary', 'circle', { m: -1, n: 1 }]]) {
+    const beta = 1.4, S = M.probeSpectrum({ probe, theory: t, R: 1.37, beta, theta: 0.4, D: 40, primary });
     const total = S.lines.reduce((s, l) => s + l.pa + l.pe, 0);
     for (const l of S.lines) {
       const s = l.pa + l.pe, q = Math.exp(-beta * l.w);
@@ -696,6 +696,15 @@ test('hot spectra go over to the cold families as the ring cools (β = 200), and
       const h = hot.lines.find((x) => Math.abs(x.w - l.w) < 1e-9);
       near(h.pa, l.pa, 1e-9, `${probe} at ${l.w}`); near(h.xa[0], l.xa[0], 1e-9, `${probe} spins at ${l.w}`);
     }
+    // (a primary's family goes on past D, N ≤ D however heavy it is; the hot ring's lines stop at w = D)
+    for (const [R, primary] of [[1.3, { m: 2, n: 1 }], [0.8, { m: 1, n: -1 }], [1.6, { m: 0, n: 1 }]]) {
+      const c = M.probeSpectrum({ probe: 'primary', R, theta: 0.3, D: 12, primary }), w = M.probeSpectrum({ probe: 'primary', R, beta: 200, theta: 0.3, D: 12, primary });
+      for (const l of c.lines.filter((x) => x.w <= 12)) {
+        const h = w.lines.find((x) => Math.abs(x.w - l.w) < 1e-9);
+        near(h.pa, l.pa, 1e-9, `${JSON.stringify(primary)} at ${l.w}`);
+        for (const c of [0, 1]) assert.ok(Math.abs(h.xa[c] - l.xa[c]) < 1e-9 * l.pa, `${JSON.stringify(primary)} spins at ${l.w}: ${h.xa[c]} vs ${l.xa[c]}`);
+      }
+    }
     for (const t of ['orbifold', ...SOLIDS]) {
       if (probe === 'energy') continue;
       const a = M.probeSpectrum({ probe, theory: t, R: 1.3, beta: 1 }), b = M.probeSpectrum({ probe, theory: t, R: 1.3 });
@@ -704,22 +713,113 @@ test('hot spectra go over to the cold families as the ring cools (β = 200), and
   }
 });
 
+// ---- Any primary as the probe (2dcft-model.h Primary) ----
+test('any primary, cold, is its own family over the vacuum: lines at h + h̄ + N, Σ_{a+b=N} (2h)_a (2h̄)_b/(a! b!), spins h − h̄ + a − b, its Δ on the note; a vertex operator\'s (h, h̄) = ((m/R ± nR)²/4) on the circle and (its cosine) on the orbifold, the twist fields\' (1/16, 1/16) and (9/16, 9/16); in every other theory each of its primaries', () => {
+  const th = 0.6;
+  const family = (t, R, q, h, hb) => {
+    const what = `${t} ${R} ${JSON.stringify(q)}`, S = M.probeSpectrum({ probe: 'primary', theory: t, R, theta: th, D: 12, primary: q });
+    assert.equal(S.lines.length, 13, `${what}: N = 0 … 12`);
+    S.lines.forEach((l, N) => {
+      let p = 0, x = 0, y = 0;
+      for (let a = 0; a <= N; a++) { const w = poch(2 * h, a) * poch(2 * hb, N - a), s = (h - hb + 2 * a - N) * th; p += w; x += w * Math.cos(s); y += w * Math.sin(s); }
+      near(l.w, h + hb + N, 1e-12, `${what}: line ${N}`);
+      near(l.pa, p, 1e-12, `${what}: weight ${N}`);
+      assert.ok(Math.abs(l.xa[0] - x) < 1e-10 * p && Math.abs(l.xa[1] - y) < 1e-10 * p, `${what}: spins ${N}`);
+      assert.equal(l.pe, 0, 'nothing given back by a cold ring');
+    });
+    near(M.probeNote('primary', t, R, q), h + hb, 1e-12, `${what}: Δ on the note`);
+  };
+  for (const R of [0.7, 1, 1.618034, 2.5]) for (const [m, n] of [[1, 0], [0, 1], [2, 1], [-1, 3], [3, -2]]) {
+    const h = (m / R + n * R) ** 2 / 4, hb = (m / R - n * R) ** 2 / 4, f = M.primary('circle', R, { m, n });
+    near(f.h, h, 1e-12, `(${m}, ${n}) at ${R}: h`); near(f.hb, hb, 1e-12, `(${m}, ${n}) at ${R}: h̄`);
+    family('circle', R, { m, n }, h, hb);
+    family('orbifold', R, { m, n }, h, hb);
+  }
+  for (const [sector, h] of [['sigma', 1 / 16], ['tau', 9 / 16]]) family('orbifold', 1.7, { sector }, h, h);
+  for (const t of M.THEORIES.slice(2)) {
+    const list = M.primaries(t);
+    list.forEach((f, i) => { if (i < 3 || i === list.length - 1) family(t, 1, { index: i + 1 }, f.h, f.hb); });
+  }
+});
+test('the primaries a Primary strike may name are the Virasoro primaries of the spectrum: at R = 1 the circle\'s are SU(2) × SU(2)\'s, (j², j′²) (2j + 1)(2j′ + 1) times, j and j′ both whole or both half; at an irrational R² each momentum and winding once and the vacuum\'s (k², l²); Ising\'s σ and ε; the three-state Potts model\'s from |χ₀ + χ₃|² + |χ_2/5 + χ_7/5|² + 2|χ_1/15|² + 2|χ_2/3|²; an A-series model\'s Kac table; every list lightest first, the identity left out, the first the Lightest probe\'s', () => {
+  const key = (h, hb) => `${Math.round(h * 1e8)},${Math.round(hb * 1e8)}`;
+  const counts = (list) => { const c = new Map(); for (const { h, hb, count } of list) c.set(key(h, hb), (c.get(key(h, hb)) ?? 0) + count); return c; };
+  const su2 = [];
+  for (let a = 0; a <= 6; a++) for (let b = a % 2; b <= 6; b += 2) if ((a * a + b * b) / 4 <= 8) su2.push({ h: (a * a) / 4, hb: (b * b) / 4, count: (a + 1) * (b + 1) }); // a = 2j, b = 2j′
+  assert.deepEqual(counts(M.virasoroPrimaries('circle', 1, 8)), counts(su2), 'R = 1: SU(2) × SU(2)');
+  const R = 1.618034, D = 5, golden = [];
+  for (let m = -12; m <= 12; m++) for (let n = -12; n <= 12; n++) {
+    const h = (m / R + n * R) ** 2 / 4, hb = (m / R - n * R) ** 2 / 4;
+    if ((m || n) && h + hb <= D) golden.push({ h, hb, count: 1 });
+  }
+  for (let k = 0; k <= 2; k++) for (let l = 0; l <= 2; l++) if (k * k + l * l <= D) golden.push({ h: k * k, hb: l * l, count: 1 });
+  assert.deepEqual(counts(M.virasoroPrimaries('circle', R, D)), counts(golden), 'golden radius: the lattice and the vacuum\'s');
+  const fields = (t) => M.primaries(t).map(({ h, hb }) => key(h, hb));
+  assert.deepEqual(fields('A3'), [[1 / 16, 1 / 16], [1 / 2, 1 / 2]].map(([h, hb]) => key(h, hb)), 'Ising');
+  assert.deepEqual(fields('D5'), [[1 / 15, 1 / 15], [2 / 5, 2 / 5], [2 / 3, 2 / 3], [7 / 5, 2 / 5], [2 / 5, 7 / 5], [7 / 5, 7 / 5], [3, 0], [0, 3], [3, 3]].map(([h, hb]) => key(h, hb)), 'three-state Potts');
+  for (let m = 3; m <= 30; m++) {
+    const hs = new Set();
+    for (let r = 1; r < m; r++) for (let s = 1; s <= m; s++) { const h = (((m + 1) * r - m * s) ** 2 - 1) / (4 * m * (m + 1)); if (h > 1e-12) hs.add(key(h, h)); }
+    const want = [...hs].sort((a, b) => +a.split(',')[0] - +b.split(',')[0]).slice(0, 48);
+    assert.deepEqual(fields(`A${m}`), want, `A${m}: Kac's table`);
+  }
+  for (const t of M.THEORIES.slice(2)) {
+    const list = M.primaries(t);
+    assert.ok(list.length >= 1 && list.length <= 48, `${t}: ${list.length}`);
+    near(list[0].h + list[0].hb, M.gapOf(t, 1), 1e-9, `${t}: the lightest first`);
+    for (let i = 1; i < list.length; i++) assert.ok(list[i].h + list[i].hb >= list[i - 1].h + list[i - 1].hb - 1e-12, `${t}: in order of Δ`);
+    assert.equal(new Set(list.map(({ h, hb }) => key(h, hb))).size, list.length, `${t}: each once`);
+  }
+});
+test('a vertex operator e^(i(mX/R + nRX̃)) on a hot turning circle: its lines sum to its torus two-point function at imaginary time, the zero modes\' jumps (m, n) → (m + m′, n + n′) times each mover\'s oscillators at its own h and h̄ (to 1e-8); T-duality: (m′, n′) at R is (n′, m′) at 1/R', () => {
+  const F = (x, b, H) => {
+    let lg = cx(0);
+    const L = (y) => clog(cadd(cx(1), csc(cexp(csc(y, -1)), -1)));
+    for (let j = 0; j < 3000; j++) {
+      lg = cadd(lg, csc(L(cadd(x, cx(b * j))), -2 * H));
+      if (j) { lg = cadd(lg, csc(L(cadd(cx(b * j), csc(x, -1))), -2 * H)); lg = cadd(lg, csc(L(cx(b * j)), 4 * H)); }
+    }
+    return cexp(lg);
+  };
+  for (const [R, beta, omega, th, [mq, nq]] of [[1.37, 2, 0.3, 0.5, [2, 1]], [0.8, 2, -0.3, 1.1, [1, 2]], [1.6, 2.5, 0, 0.3, [0, 2]], [1.2, 2, 0.2, 0.4, [-1, 1]]]) {
+    const S = M.probeSpectrum({ probe: 'primary', R, beta, omega, theta: th, primary: { m: mq, n: nq } }), A = 1 / (2 * R * R), B = (R * R) / 2;
+    const h = (mq / R + nq * R) ** 2 / 4, hb = (mq / R - nq * R) ** 2 / 4;
+    for (const u of [0.5, 0.6]) {
+      // the zero modes: (m, n) → (m + m′, n + n′) takes A m′(2m + m′) + B n′(2n + n′), and turns its spin mn by m′n + n′m + m′n′
+      const Z0 = lattice(R, beta, omega, (m, n) => cexp(cx(-(A * mq * (2 * m + mq) + B * nq * (2 * n + nq)) * u, (mq * n + nq * m + mq * nq) * th))).F;
+      const want = cmul(Z0, cmul(F(cx(u, -th), beta * (1 - omega), h), F(cx(u, th), beta * (1 + omega), hb))), got = atU(S, u);
+      assert.ok(cabs(cadd(got, csc(want, -1))) < 1e-8 * cabs(want), `R ${R} (${mq}, ${nq}) u ${u}: ${got.re} ${got.im} vs ${want.re} ${want.im}`);
+    }
+    const dual = M.probeSpectrum({ probe: 'primary', R: 1 / R, beta, omega, theta: th, primary: { m: nq, n: mq } }), w = (S0) => S0.lines.map((l) => l.w).sort((a, b) => a - b);
+    assert.equal(dual.lines.length, S.lines.length, `R ${R} (${mq}, ${nq}): T-dual lines`);
+    w(dual).forEach((x, i) => near(x, w(S)[i], 1e-9, `R ${R} (${mq}, ${nq}): T-dual line ${i}`));
+  }
+});
+
 // the engine with a probe: a ringing key's lines against the model's
-const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: theoryId(P(o)), R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickups ?? 0) * DEG });
-test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, the strike\'s energy shared among them', () => {
-  for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, ...controlsOf('octahedral') }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 }]) {
+// (a primary probe's operator as the controls name it: 2dcft-model.h Primary)
+const opOf = (o) => ({ m: Math.round(o.momentum ?? DEFAULTS.momentum), n: Math.round(o.winding ?? DEFAULTS.winding), sector: o.twist ?? DEFAULTS.twist, index: Math.round(o.primary ?? DEFAULTS.primary) });
+const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: theoryId(P(o)), R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickups ?? 0) * DEG, primary: opOf(o) });
+test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, the strike\'s energy shared among them (the strongest 96 played, with the others\' share)', () => {
+  for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, ...controlsOf('octahedral') }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 },
+    { probe: 'primary', momentum: 1, winding: 1, radius: 1, ringTemp: 1, pulse: 0.03 }, { probe: 'primary', momentum: 2, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.02, dense: true }, { probe: 'primary', momentum: 1, winding: 1, radius: 2.2 }, { probe: 'primary', ...controlsOf('D5'), primary: 7, pulse: 0.03 }, { probe: 'primary', theory: 'orbifold', twist: 'tau', radius: 1.5 }]) {
     const params = P({ cooling: 20, pickups: 0, energy: 6, ...o }), f = keyFreq(45);
-    const x = mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
+    const x = o.dense ? null : mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
     // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
     // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
-    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * M.probeNote(o.probe, theoryId(params), params.radius) * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512 }), note = M.probeNote(o.probe, theoryId(params), params.radius);
+    const q = opOf(params), note = M.probeNote(o.probe, theoryId(params), params.radius, q);
+    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * note * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse });
     const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
     const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0))), W = share.reduce((a, b) => a + b, 0);
+    // each line's power cooled, and the strongest K = 96 of those over 1e−8 of them all played, their share theirs and the rest's
+    const pow = heard.map((l, i) => (2 * 6 * Math.exp(-0.4 / 20) * share[i] * Math.exp(-(Math.max(l.w / note, 0.5) - 1) * (0.4 / 20))) / W), all = pow.reduce((a, b) => a + b, 0);
+    const kept = pow.filter((x) => x > 1e-8 * all).sort((a, b) => b - a).slice(0, 96).reduce((a, b) => a + b, 0);
     for (const l of want.lines.slice(0, 8)) {
       const i = heard.findIndex((h) => Math.abs((f * h.w) / note - l.f) < 1e-6 * l.f);
-      const a = Math.max(heard[i].w / note, 0.5), byHand = Math.sqrt((2 * 6 * Math.exp(-0.4 / 20) * share[i]) / W) * Math.exp((-(a - 1) * 0.4) / 40);
+      const byHand = Math.sqrt(pow[i] * (all / kept));
       near(l.amp, byHand, 1e-6, `${JSON.stringify(o)}: the model's line at ${(l.f / f).toFixed(3)} × by hand`);
     }
+    if (o.dense) continue; // (a heavy vertex operator on a hot ring at R² = 169/100: its lines a few Hz apart, none to read alone)
     const clear = want.lines.filter((l) => l.f > 30 && want.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5);
     assert.ok(clear.length >= Math.min(3, want.lines.length), `${JSON.stringify(o)}: ${clear.length} lines`);
     for (const l of clear) {
@@ -727,6 +827,52 @@ test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note an
       assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${JSON.stringify(o)}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
     }
   }
+});
+test('a Primary strike plays the operator the controls name (the engine\'s frames): a vertex operator (m, n), on the orbifold its cosine, (−m, −n) the same; a twist field; the index-th of a theory\'s list, the last past its end. The identity (m = n = 0) heats the ring; a key struck again after the operator changed is a new ring', () => {
+  const bL = new Float32Array(BL), bR = new Float32Array(BL);
+  const rings = (o, after = []) => {
+    const e = new Engine(FS);
+    let got = null;
+    e.post = (msg) => { if (msg.type === 'frame' && msg.rings.length) got = msg.rings; };
+    try {
+      e.setParams(P({ probe: 'primary', ...o })); e.noteOn(57, 0.7);
+      for (let b = 0; b < 4; b++) e.process(bL, bR, BL);
+      for (const [id, v] of after) { e.setParams(P({ probe: 'primary', ...o, [id]: v })); }
+      if (after.length) e.noteOn(57, 0.7);
+      got = null;
+      for (let b = 0; b < 40 && !got; b++) e.process(bL, bR, BL);
+    } finally { e.destroy?.(); }
+    return got;
+  };
+  const op = (o) => { const r = rings(o)[0]; return { probe: r.probe, ...r.primary }; };
+  assert.deepEqual(op({ momentum: 2, winding: -1 }), { probe: 'primary', m: 2, n: -1, sector: 0, index: 1 }, 'circle');
+  assert.deepEqual(op({ theory: 'orbifold', momentum: -1, winding: 2 }), { probe: 'primary', m: 1, n: -2, sector: 0, index: 1 }, 'orbifold: (−m, −n) is (m, n)');
+  assert.deepEqual(op({ theory: 'orbifold', twist: 'tau' }), { probe: 'primary', m: 0, n: 0, sector: 2, index: 1 }, 'orbifold: τ');
+  assert.deepEqual(op({ ...controlsOf('D5'), primary: 7 }), { probe: 'primary', m: 0, n: 0, sector: 0, index: 7 }, 'Potts: the seventh');
+  assert.deepEqual(op({ ...controlsOf('A3'), primary: 30 }), { probe: 'primary', m: 0, n: 0, sector: 0, index: 2 }, 'Ising: its last');
+  assert.equal(op({ momentum: 0, winding: 0 }).probe, 'heat', 'the identity heats');
+  const id = mono(P({ probe: 'primary', momentum: 0 }), [[0, 'on', 57, 0.8]], 0.3), heat = mono(P(), [[0, 'on', 57, 0.8]], 0.3);
+  assert.ok(id.every((v, i) => v === heat[i]), 'the identity: as heat, sample for sample');
+  const moved = rings({}, [['winding', 1]]), same = rings({}, [['radius', 1.618034]]);
+  assert.equal(same.length, 1, 'struck again unchanged: one ring');
+  assert.deepEqual(moved.map((r) => [r.primary.m, r.primary.n]).sort(), [[1, 0], [1, 1]], 'struck again after the winding changed: the old ring and a new one');
+});
+test('the Primary controls name the operator the engine plays: the Momentum and Winding readouts give the engine\'s h and h̄ at the ring\'s radius, the Primary readout the engine\'s list, as fractions, held to its last', () => {
+  const ctl = (id) => GROUPS.flatMap((g) => g.params).find((x) => x.id === id);
+  for (const [R, m, n] of [[1.3, 2, 1], [2.5, -1, 3], [1, 1, 1]]) {
+    const p = P({ probe: 'primary', radius: R, momentum: m, winding: n }), f = M.primary('circle', radiusOf(p), { m, n }), v = vertexField(p);
+    near(v.h, f.h, 1e-12, `(${m}, ${n}) at ${R}: h`); near(v.hb + 1e-300, f.hb + 1e-300, 1e-12, `(${m}, ${n}) at ${R}: h̄`);
+    assert.equal(ctl('momentum').fmt(m, p), `m = ${m}: h = ${f.h.toFixed(3)}`);
+    assert.equal(ctl('winding').fmt(n, p), `n = ${n}: h̄ = ${f.hb.toFixed(3)}`);
+  }
+  primaryList.of = (t) => M.primaries(t);
+  try {
+    const potts = P({ probe: 'primary', ...controlsOf('D5') }), ising = P({ probe: 'primary', ...controlsOf('A3') });
+    assert.equal(ctl('primary').fmt(4, potts), '№ 4: h = 7/5, h̄ = 2/5');
+    assert.equal(ctl('primary').fmt(7, potts), '№ 7: h = 3, h̄ = 0');
+    assert.equal(ctl('primary').fmt(30, ising), '№ 2: h = h̄ = 1/2');
+    assert.equal(ctl('primary').fmt(1, P({ probe: 'primary', ...controlsOf('A30') })), `№ 1: h = h̄ = ${M.primaries('A30')[0].h.toFixed(4)}`);
+  } finally { primaryList.of = null; }
 });
 test('a probe\'s strike: its sound\'s power is OUT² × the energy it leaves; then every line loses its power at a rate in proportion to its frequency, e^(−(f/f_note) t/τ), so the overtones die first (within 0.3 dB, 3 %)', () => {
   const f = keyFreq(45);

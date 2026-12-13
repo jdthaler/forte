@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <map>
 #include <vector>
 
@@ -68,9 +69,10 @@ long long den(Theory t) { return rational::den(t); }
 long long keyOf(double x, long long d) { return std::llround(x * d); }
 } // namespace
 
-bool probeExists(Probe p, Theory t) {
+bool probeExists(Probe p, Theory t, const Primary &q) {
   if (p == MODULUS) return !isRational(t);
   if (p == QUENCH) return quenchable(t);
+  if (p == PRIMARY) { const Field f = primaryOf(t, 1.0, q); return f.h + f.hb > 0; }
   return true;
 }
 
@@ -361,8 +363,11 @@ double solveBeta(Theory t, double R, double mean, double omega, double guess, in
 namespace {
 
 constexpr int KO = 96;            // oscillator modes and levels a probe's sums go to (D ≤ 64, and room for the hot ring's emission)
+constexpr double TILT = 0.35;      // the most a heavy vertex operator's halves are tilted (vertexHalves)
 constexpr int NB = 96;            // a chiral half's levels, −NB … NB
 constexpr int RAW = 32768;        // lines before they merge
+constexpr int RAW_V = 16384;      // a hot vertex operator's, from its strongest starts (past them, under 0.5 % of its energy, each line under the 512th kept)
+constexpr int SLOTS_W = 65536;    // (a power of 2 over twice RAW: ProbeWork::slot)
 constexpr double TINY = 1e-300;
 constexpr double SMALL = 1e-18;   // a weight under this (of the whole) is no line
 
@@ -476,15 +481,21 @@ int modulusLines(double R, double beta, double omega, double D, double theta, Pr
 // the second pickup, e^(i(2a − N)θ). Each half spans −S … NB + S, S its thermal spread, and the
 // two −2S … 2NB + 2S: inside FFT_N with room.
 constexpr int FFT_N = 512;
-void vertexHalves(double H, double bL, double bR, double theta, ProbeWork &w, double *Po, std::complex<double> *Xo) {
+// (tilted by e^(−gN), g ≥ 0, when the halves are heavy: their weights then grow as N^(4H − 1) on the side the
+// ring takes and fall as e^(−βN) on the side it gives, more than the FFT's rounding can hold at once; tilted, the
+// two sides come out alike, and the caller multiplies e^(gN) back)
+void vertexHalves(double HL, double HR, double bL, double bR, double theta, double g, ProbeWork &w, double *Po, std::complex<double> *Xo) {
   using C = std::complex<double>;
   C *V = w.a.data(), *L = w.b.data(), *R = w.c.data(), *Lt = w.d.data(), *Rt = w.e.data();
-  // the vacuum's, and each half's thermal factor exp(E(t)), E = Σ_k x_k(e^(−ikt) + e^(ikt)) − 2Σx_k
-  std::fill(V, V + FFT_N, C(0));
-  double c = 1;
-  for (int N = 0; N <= NB; N++) { V[N] = c; c *= (2 * H + N) / (N + 1); }
-  w.fft.forward(V);
+  // each half's vacuum (2H)_N/N!, and its thermal factor exp(E(t)), E = Σ_k x_k(e^(−ikt) + e^(ikt)) − 2Σx_k
   for (int half = 0; half < 2; half++) {
+    const double H = half ? HR : HL;
+    if (half == 0 || HR != HL) {
+      std::fill(V, V + FFT_N, C(0));
+      double c = 1;
+      for (int N = 0; N <= NB; N++) { V[N] = g > 0 ? c * fd::exp(-g * N) : c; c *= (2 * H + N) / (N + 1); }
+      w.fft.forward(V);
+    }
     C *E = half ? R : L;
     const double b = half ? bR : bL;
     std::fill(E, E + FFT_N, C(0));
@@ -492,11 +503,14 @@ void vertexHalves(double H, double bL, double bR, double theta, ProbeWork &w, do
     for (int k = 1; k < FFT_N / 2; k++) {
       const double x = 2 * H * bose(b, k) / k;
       if (!(x > 1e-18)) break; // n_k falls as k grows
-      E[k] = E[FFT_N - k] = x; sum += x;
+      if (g > 0) { E[k] = x * fd::exp(-g * k); E[FFT_N - k] = x * fd::exp(g * k); } else E[k] = E[FFT_N - k] = x;
+      sum += x;
     }
     E[0] = -2 * sum;
     w.fft.forward(E);
-    for (int j = 0; j < FFT_N; j++) E[j] = V[j] * fd::exp(E[j].real()); // the half's generating function
+    // the half's generating function (tilted, E is no longer even: its transform is complex)
+    if (g > 0) for (int j = 0; j < FFT_N; j++) { const double m = fd::exp(E[j].real()), a = E[j].imag(); E[j] = V[j] * C(m * fd::cos(a), m * fd::sin(a)); }
+    else for (int j = 0; j < FFT_N; j++) E[j] = V[j] * fd::exp(E[j].real());
   }
   // the energies added: the product of the two
   for (int j = 0; j < FFT_N; j++) Lt[j] = L[j] * R[j];
@@ -541,7 +555,7 @@ int lightestLines(double R, double beta, double omega, double D, double theta, P
   // the oscillators: the two halves' energies added (N mod FFT_N), and their spins
   double Po[FFT_N];
   std::complex<double> Xo[FFT_N];
-  vertexHalves(H, bL, bR, theta, work, Po, Xo);
+  vertexHalves(H, H, bL, bR, theta, 0, work, Po, Xo);
   double most = 0;
   for (int i = 0; i < FFT_N; i++) most = std::max(most, Po[i]);
   // the lines, each zero-mode jump m → m + 1 with each oscillator energy N, the ring taking
@@ -576,19 +590,207 @@ int lightestLines(double R, double beta, double omega, double D, double theta, P
   return n;
 }
 
+// A primary (h, h̄)'s family over the vacuum: lines at h + h̄ + N, N ≤ D (however heavy the primary), weights
+// Σ_{a+b=N} (2h)_a (2h̄)_b/(a! b!), spins h − h̄ + a − b.
+int primaryFamily(double h, double hb, double D, double theta, ProbeLine *o) {
+  double ca[KO + 1], cb[KO + 1];
+  ca[0] = cb[0] = 1;
+  for (int a = 1; a <= KO; a++) { ca[a] = ca[a - 1] * (2 * h + a - 1) / a; cb[a] = cb[a - 1] * (2 * hb + a - 1) / a; }
+  const double s0 = h - hb;
+  int n = 0;
+  for (int N = 0; N <= KO && N <= D * (1 + 1e-12); N++) {
+    double P = 0, xr = 0, xi = 0;
+    for (int a = 0; a <= N; a++) {
+      const double w = ca[a] * cb[N - a], s = (s0 + 2 * a - N) * theta;
+      P += w; xr += w * fd::cos(s); xi += w * fd::sin(s);
+    }
+    o[n++] = {static_cast<uint32_t>(N), h + hb + N, P, 0, xr, xi, 0, 0};
+  }
+  return n;
+}
+
+// The vertex operator e^(i(mq X/R + nq R X̃)) on a hot circle: the zero modes jump (m, n) → (m + mq, n + nq),
+// w₀ = A mq (2m + mq) + B nq (2n + nq) (A = 1/2R², B = R²/2), the spin mn by Δs = mq n + nq m + mq nq, weighed
+// by the lattice's ensemble at βL, βR; the oscillator halves at the operator's own (h, h̄), as LIGHTEST's.
+// Starts whose w₀ is the same (all n when nq = 0, all m when mq = 0) are summed. The ring gives w back from
+// the partner start (−m − mq, −n − nq). Below R = 1 it works in the T-dual frame, (m, n) at R being (n, m)
+// at 1/R. key: ((j + 256)·2048 + (k + 1024))·512 + N + 256, j = 2m + mq (0 when mq = 0), k = 2n + nq (0 when
+// nq = 0), in that frame: w = A mq j + B nq k + N. Allocates nothing (its starts in work.starts).
+int vertexLines(double R, int mq, int nq, double beta, double omega, double D, double theta, ProbeLine *raw, int maxRaw, ProbeWork &work, double *dc) {
+  if (R < 1) { R = 1 / R; std::swap(mq, nq); }
+  const double A = 1 / (2 * R * R), B = R * R / 2;
+  const double hq = (mq / R + nq * R) * (mq / R + nq * R) / 4, hbq = (mq / R - nq * R) * (mq / R - nq * R) / 4;
+  const double bL = beta * (1 - omega), bR = beta * (1 + omega);
+  const int M = std::min(64, static_cast<int>(std::sqrt(46 / (beta * A * (1 - omega * omega)))) + 1);
+  const int Nn = std::min(200, static_cast<int>(std::sqrt(46 / (beta * B))) + 2);
+  // the starts: summed by m (nq = 0) or by n (mq = 0) into G (index + 512), else each its own
+  const int mode = nq == 0 ? 0 : mq == 0 ? 1 : 2;
+  constexpr int G0 = 512;
+  double Gp[2 * G0];
+  Cx Gx[2 * G0];
+  std::fill(Gp, Gp + 2 * G0, 0.0);
+  std::fill(Gx, Gx + 2 * G0, Cx{0, 0});
+  ProbeWork::Start *st = work.starts.data();
+  const int cap = static_cast<int>(work.starts.size());
+  int ns = 0;
+  double S = 0;
+  for (int m = -M; m <= M; m++) {
+    const int n0 = static_cast<int>(std::lround(omega * m / (2 * B)));
+    for (int n = n0 - Nn; n <= n0 + Nn; n++) {
+      const double ex = -beta * (A * m * m + B * n * n - omega * m * n);
+      if (ex < -46) continue;
+      const double w = fd::exp(ex), ds = (mq * n + nq * m + mq * nq) * theta;
+      const Cx x{w * fd::cos(ds), w * fd::sin(ds)};
+      S += w;
+      if (mode == 2) { if (ns < cap) st[ns++] = {m, n, w, x.re, x.im}; continue; }
+      const int g = (mode == 0 ? m : n) + G0;
+      if (g < 0 || g >= 2 * G0) continue;
+      Gp[g] += w; Gx[g].re += x.re; Gx[g].im += x.im;
+    }
+  }
+  if (mode != 2) for (int g = 0; g < 2 * G0; g++) if (Gp[g] > 0) st[ns++] = {mode == 0 ? g - G0 : 0, mode == 1 ? g - G0 : 0, Gp[g], Gx[g].re, Gx[g].im};
+  double Po[FFT_N];
+  std::complex<double> Xo[FFT_N];
+  // (tilted half way to the ring's own KMS, so that what it takes and what it gives come out alike: but no more
+  // than TILT, so that a cold ring's lines up to D stay above the FFT's rounding)
+  const double g = std::min(0.5 * std::min(bL, bR), TILT);
+  vertexHalves(hq, hbq, bL, bR, theta, g, work, Po, Xo);
+  double untilt[FFT_N]; // e^(gN), at N's place in Po
+  for (int i = 0; i < FFT_N; i++) untilt[i] = fd::exp(g * (i < FFT_N / 2 ? i : i - FFT_N));
+  double most = 0;
+  for (int i = 0; i < FFT_N; i++) most = std::max(most, Po[i]);
+  auto at = [](int N) { return N < 0 ? N + FFT_N : N; };
+  // the strongest starts first (of those that matter), so that what maxRaw leaves out is the weakest
+  int keep = 0;
+  for (int i = 0; i < ns; i++) if (st[i].p > SMALL * S) st[keep++] = st[i];
+  std::sort(st, st + keep, [](const ProbeWork::Start &a, const ProbeWork::Start &b) { return a.p > b.p; });
+  int n = 0;
+  for (int i = 0; i < keep; i++) {
+    const ProbeWork::Start &s = st[i];
+    const int m = s.m, nn = s.n;
+    const double p0 = s.p / S;
+    const Cx x0{s.xr / S, s.xi / S};
+    // the partner (−m − mq, −n − nq), its w₀ the opposite: by its group, or in closed form
+    double pg = 0;
+    Cx xg{0, 0};
+    if (mode == 2) {
+      const int mg = -m - mq, ng = -nn - nq;
+      const double ex = -beta * (A * mg * mg + B * ng * ng - omega * mg * ng);
+      if (ex >= -46) {
+        const double w = fd::exp(ex) / S, ds = (mq * ng + nq * mg + mq * nq) * theta;
+        pg = w; xg = {w * fd::cos(ds), w * fd::sin(ds)};
+      }
+    } else {
+      const int g = (mode == 0 ? -m - mq : -nn - nq) + G0;
+      if (g >= 0 && g < 2 * G0) { pg = Gp[g] / S; xg = {Gx[g].re / S, Gx[g].im / S}; }
+    }
+    const int j = mq ? 2 * m + mq : 0, k = nq ? 2 * nn + nq : 0;
+    const double w0 = A * mq * j + B * nq * k;
+    const int lo = std::max(-FFT_N / 2 + 1, static_cast<int>(std::floor(-w0))), hi = std::min(FFT_N / 2 - 1, static_cast<int>(std::ceil(D - w0)));
+    for (int N = lo; N <= hi; N++) {
+      const double w = w0 + N;
+      if (w > D * (1 + 1e-12) || w < -1e-9) continue;
+      // (untilted: e^(gN) back)
+      const double ua = untilt[at(N)], ue = untilt[at(-N)];
+      const double qa = Po[at(N)] > 1e-13 * most ? Po[at(N)] * ua : 0, qe = Po[at(-N)] > 1e-13 * most ? Po[at(-N)] * ue : 0;
+      const double pa = p0 * qa, pe = pg * qe;
+      if (!(pa > SMALL) && !(pe > SMALL)) continue;
+      const Cx Xa{Xo[at(N)].real() * ua, Xo[at(N)].imag() * ua}, Xe{Xo[at(-N)].real() * ue, Xo[at(-N)].imag() * ue};
+      const Cx xa = qa > 0 ? Cx{x0.re * Xa.re - x0.im * Xa.im, x0.re * Xa.im + x0.im * Xa.re} : Cx{0, 0};
+      const Cx xe = qe > 0 ? Cx{xg.re * Xe.re - xg.im * Xe.im, -(xg.re * Xe.im + xg.im * Xe.re)} : Cx{0, 0};
+      if (w < 1e-9) { if (dc) { dc[0] += xa.re; dc[1] += xa.im; } continue; }
+      if (n >= maxRaw) continue;
+      raw[n++] = {static_cast<uint32_t>(((j + 256) * 2048 + (k + 1024)) * 512 + (N + 256)), w, pa, pe, xa.re, xa.im, xe.re, xe.im};
+    }
+  }
+  return n;
+}
+
 } // namespace
 
-ProbeWork::ProbeWork() : fft(FFT_N), a(FFT_N), b(FFT_N), c(FFT_N), d(FFT_N), e(FFT_N), raw(RAW) {}
+ProbeWork::ProbeWork() : fft(FFT_N), a(FFT_N), b(FFT_N), c(FFT_N), d(FFT_N), e(FFT_N), raw(RAW), starts(129 * 401 + 1024), slot(SLOTS_W), slotOf(RAW), wt(RAW), wt2(RAW) {}
 
-double probeNote(Probe p, Theory t, double R) { return p == ENERGY || p == MODULUS ? 1 : gapOf(t, R); }
+// ---- Primaries ----
 
-bool probeHot(Probe p, Theory t) { return p == HEAT || p == ENERGY || t == CIRCLE; }
+std::vector<PrimaryCount> virasoroPrimaries(Theory t, double R, double D) {
+  std::vector<State> ss(200000);
+  const int n = states(t, R, D, ss.data(), (int)ss.size());
+  // (h, h̄) on a fine grid: the states' own, and the descendants' found so far
+  const auto key = [](double h, double hb) { return std::pair<long long, long long>{std::llround(h * 1e8), std::llround(hb * 1e8)}; };
+  std::map<std::pair<long long, long long>, double> taken;
+  // c = 1's states N levels above h: p(N), less p(N − k − 1) at a degenerate h = k²/4
+  const auto level = [](double h, int N) {
+    const double k = std::round(2 * std::sqrt(h));
+    const bool degenerate = std::abs(k * k / 4 - h) < 1e-9;
+    return partitions(N) - (degenerate && N - static_cast<int>(k) - 1 >= 0 ? partitions(N - static_cast<int>(k) - 1) : 0);
+  };
+  std::vector<PrimaryCount> out;
+  for (int i = 0; i < std::min(n, (int)ss.size()); i++) {
+    const State &s = ss[i];
+    const auto it = taken.find(key(s.h, s.hb));
+    const double left = s.count - (it == taken.end() ? 0 : it->second);
+    if (left < 0.5) continue;
+    out.push_back({s.h, s.hb, std::round(left)});
+    for (int a = 0; s.h + s.hb + a <= D * (1 + 1e-12); a++)
+      for (int b = 0; s.h + s.hb + a + b <= D * (1 + 1e-12); b++) {
+        if (a == 0 && b == 0) continue;
+        const double d = level(s.h, a) * level(s.hb, b);
+        if (d != 0) taken[key(s.h + a, s.hb + b)] += std::round(left) * d;
+      }
+  }
+  return out;
+}
 
-int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc) {
+// (all the theories' at once, the first time any is asked for: the engine asks when it is made, so
+// that the audio thread never builds them)
+const std::vector<Field> &primaries(Theory t) {
+  static const std::vector<std::vector<Field>> built = [] {
+    std::vector<std::vector<Field>> all(THEORIES);
+    for (int i = 0; i < THEORIES; i++) {
+      const Theory u = static_cast<Theory>(i);
+      std::vector<Field> &f = all[i];
+      if (u == CIRCLE || u == ORBIFOLD) continue;
+      if (isRational(u)) for (const auto &[h, hb] : rational::fields(u)) f.push_back({h, hb});
+      else for (const PrimaryCount &p : virasoroPrimaries(u, 1, 12)) f.push_back({p.h, p.hb});
+      // the identity out; lightest first, then the smaller spin, then h
+      f.erase(std::remove_if(f.begin(), f.end(), [](const Field &x) { return x.h + x.hb < 1e-12; }), f.end());
+      std::stable_sort(f.begin(), f.end(), [](const Field &a, const Field &b) {
+        const double da = a.h + a.hb, db = b.h + b.hb, sa = std::abs(a.h - a.hb), sb = std::abs(b.h - b.hb);
+        if (std::abs(da - db) > 1e-12) return da < db;
+        if (std::abs(sa - sb) > 1e-12) return sa < sb;
+        return a.h - a.hb > b.h - b.hb + 1e-12;
+      });
+      f.erase(std::unique(f.begin(), f.end(), [](const Field &a, const Field &b) { return std::abs(a.h - b.h) < 1e-12 && std::abs(a.hb - b.hb) < 1e-12; }), f.end());
+      if ((int)f.size() > PRIMARY_MAX) f.resize(PRIMARY_MAX);
+    }
+    return all;
+  }();
+  return built[t];
+}
+
+Field primaryOf(Theory t, double R, const Primary &q) {
+  if (t == CIRCLE || (t == ORBIFOLD && q.sector == 0)) {
+    const double a = q.m / R + q.n * R, b = q.m / R - q.n * R;
+    return {a * a / 4, b * b / 4};
+  }
+  if (t == ORBIFOLD) return q.sector == 1 ? Field{1.0 / 16, 1.0 / 16} : Field{9.0 / 16, 9.0 / 16};
+  const std::vector<Field> &f = primaries(t);
+  if (f.empty() || q.index < 1) return {0, 0};
+  return f[std::min(q.index, (int)f.size()) - 1];
+}
+
+double probeNote(Probe p, Theory t, double R, const Primary &q) {
+  if (p == PRIMARY) { const Field f = primaryOf(t, R, q); return f.h + f.hb > 0 ? f.h + f.hb : gapOf(t, R); }
+  return p == ENERGY || p == MODULUS ? 1 : gapOf(t, R);
+}
+
+bool probeHot(Probe p, Theory t, const Primary &) { return p == HEAT || p == ENERGY || t == CIRCLE; }
+
+int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc, const Primary &q, double reach) {
   D = std::min(D, 64.0);
   if (dc) dc[0] = dc[1] = 0;
-  if (p != HEAT && p != QUENCH && !probeExists(p, t)) return 0; // (no modulus on the minimal models: the engine heats instead)
-  const bool cold = coldBeta(beta) || !probeHot(p, t);
+  if (p != HEAT && p != QUENCH && !probeExists(p, t, q)) return 0; // (no modulus on the minimal models: the engine heats instead)
+  const bool cold = coldBeta(beta) || !probeHot(p, t, q);
   ProbeLine *raw = work.raw.data();
   int n = 0;
   switch (p) {
@@ -606,6 +808,11 @@ int probeLines(Probe p, Theory t, double R, double beta, double omega, double th
     case LIGHTEST:
       n = cold ? coldFamily(gapOf(t, R) / 2, D, theta, raw) : lightestLines(R, beta, omega, D, theta, raw, RAW, work, dc);
       break;
+    case PRIMARY: {
+      const Field f = primaryOf(t, R, q);
+      n = cold ? primaryFamily(f.h, f.hb, D, theta, raw) : vertexLines(R, q.m, q.n, beta, omega, D, theta, raw, RAW_V, work, dc);
+      break;
+    }
   }
   // lines of one w are one line; then the strongest max of them, in increasing w. Only the lightest
   // operator's can meet, (j − j')Δ whole for odd j, j' (Δ = 1/2R², rational R² with a small
@@ -618,6 +825,38 @@ int probeLines(Probe p, Theory t, double R, double beta, double omega, double th
     int J = 1;
     for (int i = 0; i < n; i++) J = std::max(J, static_cast<int>(raw[i].key / 4096) - 2048);
     for (int q = 1; q <= J && !meet; q++) { const double x = 2 * q * delta; meet = std::abs(x - std::round(x)) < 1e-9 * std::max(1.0, x); }
+  }
+  if (p == PRIMARY && !cold) {
+    // a vertex operator's lines meet at every rational R², many at each w: all of them that meet are one
+    // (by a hash of w, in one pass), and then the strongest the pulse reaches are kept, in increasing w
+    ProbeWork::Slot *slot = work.slot.data();
+    int *slotOf = work.slotOf.data();
+    int m = 0;
+    for (int i = 0; i < n; i++) {
+      const int k = static_cast<int>(std::lround(raw[i].w * 1048576.0)); // (w ≤ 64: under 2²⁶)
+      int h = static_cast<int>((static_cast<uint32_t>(k) * 2654435769u) >> 16);
+      while (slot[h].w >= 0 && slot[h].w != k) h = (h + 1) & (SLOTS_W - 1);
+      if (slot[h].w < 0) { slot[h] = {k, m}; slotOf[m] = h; if (m != i) raw[m] = raw[i]; m++; continue; }
+      ProbeLine &l = raw[slot[h].line];
+      const ProbeLine &q2 = raw[i];
+      l.pa += q2.pa; l.pe += q2.pe; l.xar += q2.xar; l.xai += q2.xai; l.xer += q2.xer; l.xei += q2.xei;
+      l.key = std::min(l.key, q2.key);
+    }
+    for (int i = 0; i < m; i++) slot[slotOf[i]] = {}; // (the hash emptied again)
+    if (m > max) { // the strongest max by what the pulse reaches of them (each weighed once), in their order
+      double *wt = work.wt.data(), *w2 = work.wt2.data();
+      for (int i = 0; i < m; i++) wt[i] = w2[i] = raw[i].w * (raw[i].pa + raw[i].pe) * (reach > 0 ? fd::exp(-reach * raw[i].w * raw[i].w) : 1);
+      std::nth_element(w2, w2 + (max - 1), w2 + m, std::greater<double>());
+      const double cut = w2[max - 1];
+      int over = 0;
+      for (int i = 0; i < m; i++) over += wt[i] > cut;
+      int ties = max - over, k = 0;
+      for (int i = 0; i < m; i++) if (wt[i] > cut || (wt[i] == cut && ties-- > 0)) raw[k++] = raw[i];
+      m = k;
+    }
+    std::sort(raw, raw + m, byW);
+    std::copy(raw, raw + m, out);
+    return m;
   }
   if (!meet) {
     if (n > max) { std::nth_element(raw, raw + max, raw + n, byPower); n = max; }

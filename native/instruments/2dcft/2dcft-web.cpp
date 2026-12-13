@@ -57,10 +57,13 @@ FORTE_EXPORT void cft_ensemble(int t, double R, double beta, double omega, doubl
 // A probe's spectral function on a ring at β (≤ 0: cold) turning at omega, the second pickup theta
 // round: (key, w, pa, pe, Re xa, Im xa, Re xe, Im xe) for each line up to D, the strongest max of
 // them; then the weight at w = 0 (Re, Im) at out[8·max], out[8·max + 1].
-FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max) {
+// (PRIMARY's operator, Primary, is the last four arguments of these: m, n, sector, index)
+static Primary primaryArg(int qm, int qn, int qs, int qi) { return {qm, qn, qs, qi}; }
+FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max, int qm, int qn, int qs, int qi, double pulse) {
   std::vector<ProbeLine> ls(max);
   double dc[2];
-  const int n = probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc);
+  const Primary q = primaryArg(qm, qn, qs, qi);
+  const int n = probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, probeNote(probeOf(p), theoryOf(t), R, q)));
   for (int i = 0; i < n; i++) {
     const ProbeLine &l = ls[i];
     double *o = out + 8 * i;
@@ -69,25 +72,45 @@ FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double 
   out[8 * max] = dc[0]; out[8 * max + 1] = dc[1];
   return n;
 }
-FORTE_EXPORT double cft_probe_note(int p, int t, double R) { return probeNote(probeOf(p), theoryOf(t), R); }
+FORTE_EXPORT double cft_probe_note(int p, int t, double R, int qm, int qn, int qs, int qi) { return probeNote(probeOf(p), theoryOf(t), R, primaryArg(qm, qn, qs, qi)); }
+// PRIMARY's operators: the (h, h̄) one names (out[0], out[1]); a theory's list of them (h, h̄ pairs, returns
+// how many); and, for the tests, a c = 1 theory's Virasoro primaries up to D (h, h̄, multiplicity)
+FORTE_EXPORT void cft_primary(int t, double R, int qm, int qn, int qs, int qi, double *out) {
+  const Field f = primaryOf(theoryOf(t), R, primaryArg(qm, qn, qs, qi));
+  out[0] = f.h; out[1] = f.hb;
+}
+FORTE_EXPORT int cft_primaries(int t, double *out, int max) {
+  const std::vector<Field> &f = primaries(theoryOf(t));
+  const int n = std::min((int)f.size(), max);
+  for (int i = 0; i < n; i++) { out[2 * i] = f[i].h; out[2 * i + 1] = f[i].hb; }
+  return n;
+}
+FORTE_EXPORT int cft_virasoro_primaries(int t, double R, double D, double *out, int max) {
+  const std::vector<PrimaryCount> f = virasoroPrimaries(theoryOf(t), R, D);
+  const int n = std::min((int)f.size(), max);
+  for (int i = 0; i < n; i++) { out[3 * i] = f[i].h; out[3 * i + 1] = f[i].hb; out[3 * i + 2] = f[i].count; }
+  return n;
+}
 // What a probe's ring plays, as the engine does: probe p on theory t at radius R, kT quanta of its
 // note warm, turning at omega; its note at f (Hz); the strike's eps quanta, age e-folds since, its
 // pulse tau (s); lines under fmax, K at most, the second pickup theta round: (key, frequency,
 // amplitude, cos ψ, sin ψ) for each line in out, then the power of all of them at out[5K]. (tau in
 // seconds: the engine's is its Probe time over the note's frequency.)
-FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out) {
+FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out, int qm, int qn, int qs, int qi) {
   static ProbeSpectrum *S = new ProbeSpectrum();
   static Scratch *scratch = new Scratch();
   const Probe pr = probeOf(p);
   const Theory th = theoryOf(t);
+  const Primary q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi));
   if (th != CIRCLE && th != ORBIFOLD) R = 1;
-  const double beta = probeBeta(pr, th, R, kT, omega);
-  S->probe = pr; S->theory = th; S->R = dual(R); S->beta = beta > 0 && probeHot(pr, th) ? beta : 0;
-  S->n = probeLines(pr, th, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work());
+  const double beta = probeBeta(pr, th, R, kT, omega, q);
+  S->probe = pr; S->primary = q; S->theory = th; S->R = pr == PRIMARY ? R : dual(R); S->beta = beta > 0 && probeHot(pr, th, q) ? beta : 0;
+  S->tau = S->beta > 0 && pr == PRIMARY ? tau * f : 0; // (in periods of the note, as the engine's)
+  S->n = probeLines(pr, th, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work(), nullptr, q, reachOf(S->tau, probeNote(pr, th, R, q)));
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
   double total = 0;
-  const int n = probeRingLines(*S, R, probeNote(pr, th, R), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()}, &total);
+  const int n = probeRingLines(*S, R, probeNote(pr, th, R, q), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()}, &total);
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
   out[5 * K] = total;
   return n;
@@ -97,7 +120,7 @@ FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega) {
 // the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each. The boundary state
 // (Boundary) is the last four arguments: Neumann (or Dirichlet), its place on the orbifold, a minimal model's (r, s).
 FORTE_EXPORT int cft_quenchable(int t) { return quenchable(theoryOf(t)); }
-FORTE_EXPORT int cft_probe_exists(int p, int t) { return probeExists(probeOf(p), theoryOf(t)); }
+FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) { return probeExists(probeOf(p), theoryOf(t), keptPrimary(theoryOf(t), probeOf(p), primaryArg(qm, qn, qs, qi))); }
 // the minimal models (2dcft-minimal.h): c, m, the series ('A', 'D', 'E' as a char code; 0 on c = 1), the Kac
 // table's labels and their h, the S-matrix, the vacuum's label and each label's (r, s) as 64r + s, the lightest
 // scalar's label
