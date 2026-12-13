@@ -77,8 +77,10 @@ fail() { echo "FAIL  $*"; bad=$((bad + 1)); }
 
 # loads <kind> <path>: whether the plugin at <path> can load here. Fails and returns 1 if not.
 loads() {
-  local kind=$1 p=$2 missing
-  if [ "$OS" = Darwin ] && ! codesign --verify --deep "$p" 2>/dev/null; then
+  local kind=$1 p=$2 missing at=$2
+  # codesign takes an argument that starts with a digit for a process id, so 2d CFTs.vst3 goes as ./2d CFTs.vst3
+  case $p in /*) ;; *) at=./$p ;; esac
+  if [ "$OS" = Darwin ] && ! codesign --verify --deep "$at" 2>/dev/null; then
     fail "$p: its signature does not check out (codesign --verify --deep)"; return 1
   fi
   if [ "$OS" = Linux ]; then
