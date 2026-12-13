@@ -308,6 +308,10 @@ Rules of thumb:
 A slider's value keeps the room its widest text takes (`shared/shell.js` runs `fmt` at every
 slider stop and sets it as the value's `data-widest`, `shared/layout.css`), so the box doesn't
 grow or shrink as it moves; a readout a page draws itself sets its own `data-widest`.
+A format may take the other settings as a second argument, `fmt: (v, P) => …`: the page then writes
+its readout again whenever any setting changes (the 2d CFTs' Radius shows the R² the Rational lock
+holds). The widest text, the plugins' text for the value and the Seaboard's are still `fmt(v)`, so
+it must give the plain text without `P`.
 `type: 'select'` with `options: [[value, label], …]`, or `type: 'checkbox'`.
 `showIf: (P) => …` hides a control when it is irrelevant; a group whose controls can all be
 hidden says so, and its `empty: '…'` says how to bring them back (the arc's Talking arc). End `GROUPS` with `TUNING_GROUP`
@@ -749,7 +753,8 @@ node tools/render-reference.mjs <slug>         # when the sound is meant to chan
 `test/native-tests.mjs` (in `npm test`) fails if the generated files are stale; CI also fails
 if the committed WebAssembly isn't what the source builds, and validates the plugins. Once the
 port is done, set `plugin: { code, ready: true }` in `shared/registry.js`: the front page then
-names it under All Plugins, its page gets a ↓ Plugin button, and the next plugin release (the `release-plugins` workflow) ships it.
+names it under All Plugins, its page gets a ↓ Plugin button, and the next plugin release (the `release-plugins` workflow) ships it. A slug that is not a C++ identifier (`2dcft`) names its namespace there too
+(`plugin: { code, ready: true, ns: 'cft' }`), which the generated tables then use.
 
 ### Going live
 

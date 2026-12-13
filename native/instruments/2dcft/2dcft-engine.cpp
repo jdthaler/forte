@@ -1,6 +1,6 @@
-// cft-engine.cpp — the 2d CFTs' engine (cft-engine.h).
+// 2dcft-engine.cpp — the 2d CFTs' engine (2dcft-engine.h).
 
-#include "cft-engine.h"
+#include "2dcft-engine.h"
 
 #include <algorithm>
 #include <cmath>
@@ -270,7 +270,7 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
     for (int i = 0; i <= 64; i++) { Q2[i] = tq; QK[i] = tk; tq *= q * q; tk *= q; }
   }
   const double e8 = fd::exp(-beta / 8);
-  const bool minimalRing = isMinimal(theory); // (its Δ = 2(h_j + N) have no tables)
+  const bool minimalRing = isRational(theory); // (its Δ = 2(h_j + N) have no tables)
   const double floor = LINE_FLOOR * 2 * eps;
   int n = 0;
   double heard = 0;
@@ -398,11 +398,33 @@ uint64_t mix(uint64_t x) {
   x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
   return x ^ (x >> 31);
 }
-// the Theory control's choice, the minimal models' through their own control
+// the Theory control's choice: the minimal models (and Ising times one) through the Minimal model
+// control, the others past c = 1 through their own
+// The theory the controls name (2dcft-params.js theoryId): the Theory control's family, and in it the isolated theory,
+// the series and m, k or the other theory. m is the nearest the family has: D from 5, E only at 11, 12, 17, 18, 29
+// and 30, the N = 1 models from 5.
+int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, at each A, then D (m ≥ 5), then E
+  static constexpr int E_AT[] = {11, 12, 17, 18, 29, 30};
+  const auto hasE = [](int q) { for (int e : E_AT) if (e == q) return true; return false; };
+  if (series == series_::D) m = std::max(m, 5);
+  if (series == series_::E) { int best = E_AT[0]; for (int e : E_AT) if (std::abs(e - m) < std::abs(best - m)) best = e; m = best; }
+  int i = 0;
+  for (int q = 3; q < m; q++) i += 1 + (q >= 5) + hasE(q);
+  return i + (series == series_::D ? 1 : series == series_::E ? 1 + (m >= 5) : 0);
+}
 Theory theoryOf(const double *P) {
-  const int t = std::clamp((int)std::lround(P[p::theory]), 0, (int)theory_::minimal);
-  if (t == theory_::minimal) return static_cast<Theory>(MINIMAL0 + std::clamp((int)std::lround(P[p::minimal]), 0, MINIMALS - 1));
-  return static_cast<Theory>(t);
+  const int t = std::clamp((int)std::lround(P[p::theory]), 0, (int)theory_::other);
+  const int series = std::clamp((int)std::lround(P[p::series]), 0, (int)series_::E);
+  const int m = std::clamp((int)std::lround(P[p::m]), 3, 30);
+  switch (t) {
+    case theory_::isolated: return static_cast<Theory>(TETRAHEDRAL + std::clamp((int)std::lround(P[p::isolated]), 0, 2));
+    case theory_::minimal: return static_cast<Theory>(MINIMAL0 + minimalIndex(series, m));
+    case theory_::ising: return static_cast<Theory>(ISING0 + minimalIndex(series, m));
+    case theory_::parafermions: return static_cast<Theory>(BEYOND0 + std::clamp((int)std::lround(P[p::k]), 5, 9) - 5);
+    case theory_::superconformal: return static_cast<Theory>(BEYOND0 + 5 + std::max(m, 5) - 5);
+    case theory_::other: return static_cast<Theory>(BEYOND0 + 31 + std::clamp((int)std::lround(P[p::other]), 0, 4));
+    default: return t == theory_::orbifold ? ORBIFOLD : CIRCLE;
+  }
 }
 Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, PROBES - 1)); }
 bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
@@ -534,7 +556,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 128 * v.probe), v.ring.omega};
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }

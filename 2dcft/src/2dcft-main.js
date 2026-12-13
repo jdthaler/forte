@@ -1,11 +1,12 @@
-// cft-main.js — the page: wires the shell to the engine and draws the views.
+// 2dcft-main.js — the page: wires the shell to the engine and draws the views.
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
-import { INSTRUMENT } from './cft-instrument.js';
-import { MINIMALS } from './cft-params.js';
+import { INSTRUMENT } from './2dcft-instrument.js';
+import { MINIMALS, ISINGS, BEYONDS, theoryId } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
-import { wasmModel } from './cft-wasm.js';
+import { wasmModel } from './2dcft-wasm.js';
+import { probeDensity, seed, fieldState, fieldGrid } from './2dcft-sheet.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly, and
 // the rings the engine says are ringing (its frames, thirty times a second).
@@ -18,12 +19,17 @@ new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and
 const now = () => performance.now() / 1000;
 const LINES = 96;
 const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
-// the minimal models by id (A3 …), their m, series and name (cft-params.js MINIMALS)
+// the minimal models by id (A3 …), their m, series and name (2dcft-params.js MINIMALS)
 const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
-// the theory the controls name: the Theory control's, or its minimal model's
-const theoryOf = (P) => (P.theory === 'minimal' ? P.minimal : P.theory);
+// the theories past c = 1: Ising × each minimal model (IA3 …) and the others (Z5 …), by id, with their names
+const PAST = new Map([...ISINGS, ...BEYONDS]);
+// the theory the controls name: the Theory control's, its minimal model's, Ising times that, or the one past c = 1
+const theoryOf = theoryId;
 // a theory's name in the views' readouts
-const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? t;
+const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? PAST.get(t) ?? t;
+// a theory's central charge (kept: the views ask every frame)
+const charges = new Map();
+const cOf = (t) => charges.get(t) ?? charges.set(t, model.centralCharge(t)).get(t);
 const onLine = (t) => t === 'circle' || t === 'orbifold';
 // the radius the controls give the next ring: the Radius knob, drawn onto the rational radii by the
 // Rational lock (as the engine does); and the rationals the lock holds, R² = p/q
@@ -34,6 +40,7 @@ const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 
 const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
 let focus = 60;                     // the last key struck
+let struck = { at: 0, seed: seed() }; // when it was struck, and what its Sheet's sample keeps
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
 const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop when the audio does)
 
@@ -41,7 +48,7 @@ const shell = createShell({
   ...INSTRUMENT,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
-  onNoteOn: (key) => { focus = key; play = null; },
+  onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
   onParam: () => { play = null; },
   onPanic: () => { frame = { at: now(), rings: [] }; },
   onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
@@ -103,9 +110,13 @@ animate(() => {
   const X = (R) => x0 + ((x1 - x0) * Math.log(R)) / Math.log(RMAX);
   const xKT = X(2), Y = (R) => yC - ((yC - yTop) * Math.log(R)) / Math.log(RMAX);
   const xc = pad + 4, yAt = (c) => yC - ((yC - yTop - 22) * (1 - c)) / 0.5; // the minimal models' axis: c from ½ to 1
+  // the theories past c = 1 up the right edge, from c = 1 just above the circle line to 3/2 at the top, in four
+  // columns: Ising × a minimal model, the ℤ_k parafermions, the N = 1 models, and the rest
+  const xr = x1 - 24, yP = (c) => yC - 14 - ((yC - 14 - yTop - 16) * (c - 1)) / 0.5;
   const at = (theory, R) => {
     const mm = MINIMAL.get(theory);
     if (mm) return [xc + { A: 0, D: 5, E: 10 }[mm.series], yAt(1 - 6 / (mm.m * (mm.m + 1)))];
+    if (PAST.has(theory)) return [xr + 8 * (theory[0] === 'I' ? 0 : theory[0] === 'Z' ? 1 : theory[0] === 'N' ? 2 : 3), yP(cOf(theory))];
     const r = R < 1 ? 1 / R : R; // T-duality: R and 1/R are one theory
     if (theory === 'circle') return [X(Math.min(r, RMAX)), yC];
     if (theory === 'orbifold') return [xKT, Y(Math.min(r, RMAX))];
@@ -163,6 +174,14 @@ animate(() => {
   }
   taken.push({ l: xc - 3, r: xc + 16, t: yAt(0.5) - 3, b: yC + 3 });
   place('c < 1', [[xc - 4, yAt(0.5) - 6, 'left']]);
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xr - 5, yP(1)); ctx.lineTo(xr - 5, yP(1.5)); ctx.stroke(); ctx.lineWidth = 1;
+  for (const id of PAST.keys()) {
+    const [x, y] = at(id, 1);
+    ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 2 * Math.PI); ctx.fill();
+  }
+  taken.push({ l: xr - 8, r: xr + 28, t: yP(1.5) - 3, b: yP(1) + 3 });
+  place('1 < c < 3/2', [[x1, yP(1.5) - 6, 'right']]);
   place('Ising', [[xc + 19, yAt(0.5) + 4, 'left'], [xc + 19, yAt(0.5) + 16, 'left']]);
   for (const t of Object.keys(ISOLATED)) {
     const [x, y] = at(t, 1);
@@ -251,11 +270,12 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, t = theoryOf(P);
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
-  const X = (R) => padL + ((w - padL - padR) * (Math.log(R) + Math.log(RMAX))) / (2 * Math.log(RMAX));
+  // R from 1 out (R and 1/R are one theory: T-duality), as the Radius knob goes
+  const X = (R) => padL + ((w - padL - padR) * Math.log(R)) / Math.log(RMAX);
   const Y = (v) => y0 - ((y0 - padT) * Math.log(v)) / Math.log(FLOW_TOP);
   ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
   ctx.textAlign = 'center';
-  for (const [R, label] of [[1 / 8, '⅛'], [1 / 4, '¼'], [1 / 2, '½'], [1, '1'], [2, '2'], [4, '4'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
+  for (const [R, label] of [[1, '1'], [1.5, '1.5'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
   ctx.textAlign = 'right';
   for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
@@ -268,7 +288,7 @@ animate(() => {
     const curve = (delta, color, alpha) => {
       ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.beginPath();
       for (let i = 0; i <= N; i++) {
-        const R = RMAX ** ((2 * i) / N - 1), v = delta(R) / model.gapOf(t, R);
+        const R = RMAX ** (i / N), v = delta(R) / model.gapOf(t, R);
         if (i) ctx.lineTo(X(R), Y(Math.max(1, v))); else ctx.moveTo(X(R), Y(Math.max(1, v)));
       }
       ctx.stroke();
@@ -278,7 +298,7 @@ animate(() => {
     ctx.globalAlpha = 1;
     // the controls' radius, and the last ring's
     ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
-    const xr = X(Math.min(RMAX, Math.max(1 / RMAX, radiusOf(P)))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
+    const xr = X(Math.min(RMAX, Math.max(1, radiusOf(P)))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
     const r = playing().ring;
     if (r.live && r.theory === t) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; const x = X(r.R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.lineWidth = 1; }
     $('#flow-read').textContent = `${t} line · lines: momentum, winding, oscillators`;
@@ -302,7 +322,7 @@ const STATES_TOP = 24;
 let statesOf = null, quenchOf = null;
 const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // An operator's family over the vacuum (a cold ring): the states it reaches, (h, h̄) → weight. A scalar
-// of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (cft-model.h); T + T̄ the
+// of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (2dcft-model.h); T + T̄ the
 // Virasoro modes, (k, 0) and (0, k) with (k³ − k)/12.
 function family(probe, g, top) {
   const out = new Map();
@@ -368,5 +388,98 @@ animate(() => {
   ctx.globalAlpha = 1;
   $('#states-read').textContent = `${noteName(focus)}${what} · spin across, Δ/Δ_gap up`;
 }, $('#states'));
+
+// ---- Sheet: the last ring through time (2dcft-sheet.js) -----------------------------------------------
+// Across, once round the ring (σ from 0 to 2π, its edges one point); up, time, now at the top, slowed so
+// that a wave goes round the ring once a second. On the circle and the orbifold the colour is the field:
+// φ = X/r round the target circle, mint at 0, orange a third of the way round and blue two thirds (the
+// orbifold's φ and −φ, one point, take the colour of the one in [0, π]). A probe's energy is drawn
+// over it in white, the ring's heat as a glow where no field shows it.
+const TRIPS = 3, sheetImage = document.createElement('canvas');
+let pulseOf = null;
+const fieldRGB = (phi, pal) => {
+  const u = ((((phi / (2 * Math.PI)) % 1) + 1) % 1) * 3, i = Math.floor(u), f = u - i;
+  const a = [pal.mid, pal.plus, pal.minus][i % 3], b = [pal.mid, pal.plus, pal.minus][(i + 1) % 3];
+  return a.map((x, j) => x + (b[j] - x) * f);
+};
+const fold = (phi) => { const a = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return a > Math.PI ? 2 * Math.PI - a : a; };
+animate(() => {
+  const cv = $('#sheet'), { ctx, w, h } = fit(cv);
+  ctx.clearRect(0, 0, w, h);
+  const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
+  const padL = 40, padR = 6, padT = 6, padB = 18, pw = w - padL - padR, ph = h - padT - padB;
+  if (pw < 20 || ph < 20) return;
+  const cols = Math.min(240, Math.round(pw)), rows = Math.min(150, Math.round(ph));
+  // time on the sheet, in radians of a trip round the ring (2π a trip), since the strike: the top row now
+  const since = (now() - struck.at) * 2 * Math.PI, ts = Array.from({ length: rows }, (_, r) => since - (TRIPS * 2 * Math.PI * r) / (rows - 1));
+  const operator = ring.probe !== 'heat' && ring.probe !== 'quench';
+  const note = ring.probe === 'heat' || ring.probe === 'quench' ? model.gapOf(t, R) : model.probeNote(ring.probe, t, R);
+  const full = (P.energy * note) / (2 * Math.PI); // the hardest strike's energy, spread round the ring
+  const glowOf = (rho) => 1 - Math.exp(-rho / full);
+  // the field: a sample of the ring's state (a quench leaves it flat, at the brane's place: on average it stays there)
+  let field = null, fieldText = 'no field to draw';
+  if (onLine(t)) {
+    const b = ring.probe === 'quench' ? Infinity : beta, om = ring.omega || 0;
+    field = fieldState(t, R, b * (1 - om), b * (1 + om), struck.seed);
+    if (ring.probe === 'quench') field.phi0 = t === 'orbifold' ? 0 : struck.seed.phi0;
+    fieldText = field.sector === 'twisted' ? `twisted at X = ${field.fixed ? 'πr' : '0'}`
+      : `${t === 'orbifold' ? 'untwisted, ' : ''}m = ${Math.abs(field.m)}, n = ${Math.abs(field.w)}`;
+  }
+  const phi = field ? fieldGrid(field, ts, cols) : null;
+  // the probe's energy: its family's density, as the engine has it now; the ring's heat: even round it
+  // (white at the hardest strike's fresh peak)
+  let pulse = null, glow = 0, peak = 1;
+  if (operator) {
+    const delta = ring.probe === 'lightest' ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
+    if (!pulseOf || pulseOf.key !== key) {
+      const fresh = pulseOf?.base === base ? pulseOf.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256 });
+      const top = fresh.mean > 0 ? Math.max(...fresh.left.map((v, i) => v + fresh.right[i])) / fresh.mean : 1;
+      pulseOf = { key, base, fresh, top, ...probeDensity(ring.probe, delta, note, P.pulse, Math.round((ring.cooled || 0) * 20) / 20, { G: 256 }) };
+    }
+    pulse = pulseOf;
+    peak = P.energy * note * pulse.top;
+    if (beta < Infinity && !field) glow = glowOf(model.ensemble(t, R, beta, ring.omega || 0).mean / (2 * Math.PI));
+  } else if (!field || ring.probe === 'quench') glow = glowOf((ring.eps * note) / (2 * Math.PI));
+  const E = ring.eps * note, pal = palette(), img = new ImageData(cols, rows), d = img.data;
+  // the colour wheel at 256 places, dimmed under the white; the glow's colour
+  const WHEEL = 256, wheel = new Float32Array(3 * WHEEL);
+  for (let i = 0; i < WHEEL; i++) wheel.set(fieldRGB((2 * Math.PI * i) / WHEEL, pal).map((x) => 0.45 * x), 3 * i);
+  const tint = phi || pulse ? [255, 255, 255] : pal.mid;
+  const lookup = (v, x) => { const n = v.length, y = ((((x / (2 * Math.PI)) % 1) + 1) % 1) * n, i = Math.floor(y), f = y - i; return v[i % n] * (1 - f) + v[(i + 1) % n] * f; };
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const sigma = (2 * Math.PI * c) / cols, k = 4 * (r * cols + c);
+      let R0 = 0, G0 = 0, B0 = 0, a = 0;
+      if (phi) {
+        const v = t === 'orbifold' ? fold(phi[r * cols + c]) : phi[r * cols + c];
+        const q = 3 * (((Math.round((v / (2 * Math.PI)) * WHEEL) % WHEEL) + WHEEL) % WHEEL);
+        R0 = wheel[q]; G0 = wheel[q + 1]; B0 = wheel[q + 2]; a = 1;
+      }
+      let b = glow;
+      if (pulse && ts[r] >= 0 && pulse.mean > 0) b = Math.max(b, Math.min(1, (E * (lookup(pulse.left, sigma + ts[r]) + lookup(pulse.right, sigma - ts[r]))) / (pulse.mean * peak)));
+      if (b > 0) { R0 += (tint[0] - R0) * b; G0 += (tint[1] - G0) * b; B0 += (tint[2] - B0) * b; a = Math.max(a, b); }
+      d[k] = R0; d[k + 1] = G0; d[k + 2] = B0; d[k + 3] = Math.round(255 * a);
+    }
+  }
+  sheetImage.width = cols; sheetImage.height = rows;
+  sheetImage.getContext('2d').putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(sheetImage, padL, padT, pw, ph);
+  // a line each trip back in time, and where the strike landed (σ = 0, the left edge, which is the right)
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
+  ctx.strokeRect(padL + 0.5, padT + 0.5, pw - 1, ph - 1);
+  ctx.textAlign = 'right';
+  for (let k = 0; k <= TRIPS; k++) {
+    const y = padT + (ph * k) / TRIPS;
+    if (k > 0 && k < TRIPS) { ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke(); }
+    ctx.fillText(k === 0 ? 'now' : `−${k}`, padL - 4, Math.min(h - padB, Math.max(padT + 8, y + 3)));
+  }
+  ctx.textAlign = 'left'; ctx.fillText('0', padL, h - 5);
+  ctx.textAlign = 'center'; ctx.fillText('σ, once round the ring', padL + pw / 2, h - 5);
+  ctx.textAlign = 'right'; ctx.fillText('2π', padL + pw, h - 5);
+  const trip = (1000 * note) / ring.f;
+  const lasts = operator ? ` · its pulse ${(P.pulse / note).toPrecision(2)} of one` : '';
+  $('#sheet-read').textContent = `${noteName(focus)} · a trip round ${trip < 10 ? trip.toFixed(2) : trip.toFixed(1)} ms, here 1 s${lasts} · ${fieldText}`;
+}, $('#sheet'));
 
 playing();

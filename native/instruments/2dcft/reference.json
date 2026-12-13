@@ -1,5 +1,5 @@
 {
- "slug": "cft",
+ "slug": "2dcft",
  "engine": "wasm",
  "fs": 48000,
  "frame": 0.1,
@@ -1180,8 +1180,180 @@
    }
   },
   {
-   "name": "preset: White hot: the note melts",
+   "name": "preset: ℤ₅ parafermions: c = 8/7",
    "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.82,
+    "rms": -26.3,
+    "env": [
+     -23.52,
+     -23.71,
+     -23.99,
+     -24.29,
+     -24.55,
+     -24.86,
+     -25.16,
+     -25.43,
+     -25.73,
+     -26.03,
+     -27.71,
+     -30.85,
+     -34,
+     -37.2,
+     -40.35,
+     -43.55
+    ],
+    "partial": 392.427,
+    "centroid": 3718,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: N = 1 minimal model, m = 5: c = 81/70",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.32,
+    "rms": -26.3,
+    "env": [
+     -23.47,
+     -23.78,
+     -23.93,
+     -24.32,
+     -24.57,
+     -24.87,
+     -25.18,
+     -25.38,
+     -25.83,
+     -25.95,
+     -27.73,
+     -30.81,
+     -34.06,
+     -37.21,
+     -40.32,
+     -43.7
+    ],
+    "partial": 697.699,
+    "centroid": 3616,
+    "decay": -2.91
+   }
+  },
+  {
+   "name": "preset: W₃ minimal model W₃(5, 6): c = 6/5",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.5,
+    "rms": -26.31,
+    "env": [
+     -23.57,
+     -23.65,
+     -24.07,
+     -24.23,
+     -24.57,
+     -24.9,
+     -25.13,
+     -25.5,
+     -25.63,
+     -26.15,
+     -27.56,
+     -30.92,
+     -34.01,
+     -37.25,
+     -40.39,
+     -43.59
+    ],
+    "partial": 654.11,
+    "centroid": 3668,
+    "decay": -2.86
+   }
+  },
+  {
+   "name": "preset: Ising × tricritical Ising: c = 6/5",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.64,
+    "rms": -26.3,
+    "env": [
+     -23.53,
+     -23.7,
+     -24.01,
+     -24.29,
+     -24.58,
+     -24.85,
+     -25.17,
+     -25.45,
+     -25.76,
+     -25.99,
+     -27.68,
+     -30.83,
+     -34.06,
+     -37.27,
+     -40.33,
+     -43.65
+    ],
+    "partial": 697.699,
+    "centroid": 3537,
+    "decay": -2.92
+   }
+  },
+  {
+   "name": "preset: White hot: the note melts",
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -1224,7 +1396,7 @@
   },
   {
    "name": "preset: Rational radii: the wheel walks the rational theories",
-   "preset": 17,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -1240,20 +1412,20 @@
     ]
    ],
    "summary": {
-    "peak": -11.63,
+    "peak": -13.3,
     "rms": -25.14,
     "env": [
      -23.42,
-     -23.39,
-     -23.43,
-     -23.55,
+     -23.37,
+     -23.47,
+     -23.53,
      -23.62,
      -23.67,
      -23.75,
-     -23.81,
-     -23.87,
+     -23.79,
+     -23.9,
      -23.96,
-     -25.41,
+     -25.42,
      -28.35,
      -31.33,
      -34.32,
@@ -1261,13 +1433,13 @@
      -40.22
     ],
     "partial": 1046.544,
-    "centroid": 2925,
-    "decay": -0.7
+    "centroid": 2899,
+    "decay": -0.72
    }
   },
   {
    "name": "preset: Energy density on the vacuum: a missing fundamental",
-   "preset": 18,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -1310,7 +1482,7 @@
   },
   {
    "name": "preset: Energy density on a warm ring",
-   "preset": 19,
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -1353,7 +1525,7 @@
   },
   {
    "name": "preset: The modulus on a warm circle: spins apart",
-   "preset": 20,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -1396,7 +1568,7 @@
   },
   {
    "name": "preset: Lightest operator at R = 1: odd harmonics",
-   "preset": 21,
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1439,7 +1611,7 @@
   },
   {
    "name": "preset: Twist field of Ising²",
-   "preset": 22,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1482,7 +1654,7 @@
   },
   {
    "name": "preset: A hot rotor, probed by its lightest operator",
-   "preset": 23,
+   "preset": 27,
    "seconds": 1.6,
    "events": [
     [
@@ -1525,7 +1697,7 @@
   },
   {
    "name": "preset: Quench: a brane on the circle",
-   "preset": 24,
+   "preset": 28,
    "seconds": 1.6,
    "events": [
     [
@@ -1568,7 +1740,7 @@
   },
   {
    "name": "preset: Quench of the orbifold: twisted states join",
-   "preset": 25,
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -1611,7 +1783,7 @@
   },
   {
    "name": "preset: Quench of the tricritical Ising model",
-   "preset": 26,
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -1650,6 +1822,49 @@
     "partial": 697.699,
     "centroid": 3198,
     "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: Quench of the ℤ₅ parafermions",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.6,
+    "rms": -28.06,
+    "env": [
+     -25.26,
+     -25.47,
+     -25.78,
+     -26.07,
+     -26.35,
+     -26.64,
+     -26.9,
+     -27.2,
+     -27.48,
+     -27.74,
+     -29.46,
+     -32.62,
+     -35.84,
+     -39.04,
+     -42.2,
+     -45.36
+    ],
+    "partial": 392.427,
+    "centroid": 2289,
+    "decay": -2.85
    }
   }
  ]

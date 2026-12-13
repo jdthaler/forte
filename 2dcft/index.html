@@ -10,8 +10,8 @@
   <meta property="og:site_name" content="Forte">
   <meta property="og:title" content="2d CFTs · Forte">
   <meta property="og:description" content="Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.">
-  <meta property="og:url" content="https://forte.jthaler.net/cft/">
-  <meta property="og:image" content="https://forte.jthaler.net/cft/preview.jpg">
+  <meta property="og:url" content="https://forte.jthaler.net/2dcft/">
+  <meta property="og:image" content="https://forte.jthaler.net/2dcft/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The 2d CFTs's page in Forte, playing a chord">
@@ -28,7 +28,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="cft">
+<body data-instrument="2dcft">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -59,7 +59,7 @@
         <div class="card" data-perform data-view="Moduli space">
           <div class="card-head"><h2>Moduli space</h2><span class="muted" id="moduli-read"></span></div>
           <canvas id="moduli"></canvas>
-          <div class="caption">Every unitary c = 1 theory there is: the circle line along the bottom, the orbifold line rising from where they meet (the Kosterlitz–Thouless point, circle at R = 2 = orbifold at R = 1), and the three isolated theories T, O and I. R and 1/R are one theory, so each line starts at the self-dual R = 1. The ring marks the controls' theory; each ringing key glows where its ring is, brighter as it is hotter. Slide or turn the mod wheel and a ring moves along its line.</div>
+          <div class="caption">Every unitary c = 1 theory there is: the circle line along the bottom, the orbifold line rising from where they meet (the Kosterlitz–Thouless point, circle at R = 2 = orbifold at R = 1), and the three isolated theories T, O and I. R and 1/R are one theory, so each line starts at the self-dual R = 1. Up the left edge, the minimal models (c &lt; 1) by c, A, D and E side by side, Ising at the top; up the right edge, the theories known past c = 1, by c up to 3/2. The ring marks the controls' theory; each ringing key glows where its ring is, brighter as it is hotter. Turn the mod wheel and a ring moves along its line.</div>
         </div>
         <div class="card" data-perform data-view="Lines">
           <div class="card-head"><h2>Lines</h2><span class="muted" id="lines-read"></span></div>
@@ -68,10 +68,15 @@
         </div>
       </div>
       <div class="row">
+        <div class="card" data-view="Sheet">
+          <div class="card-head"><h2>Sheet: the ring through time</h2><span class="muted" id="sheet-read"></span></div>
+          <canvas id="sheet"></canvas>
+          <div class="caption">The last key's ring as a sheet: across, once round the ring (its two edges are one point); up, time, now at the top and a line for each trip back, slowed so that a wave goes round the ring once a second. The readout gives a trip's real length, and the field's momentum m and winding n (or its twisted sector). On the circle and the orbifold the colour is the boson's value X there, round the colour wheel once as X goes once round its circle (on the orbifold X and −X are one point, so only half the wheel shows): a sample of the ring's state as it is now, one coherent state from its heat, without the vacuum's own jitter. Heat sets waves running both ways at v, a turning ring's one way stronger; a winding winds the colours round the ring, and a momentum turns them all as time goes on. A twisted state of the orbifold hugs one end of the segment, X coming back to −X round the ring. A probe's energy, in white, leaves where it struck (σ = 0) as two pulses, one each way at v, which cross on the far side and come back every trip: so its lines are evenly spaced, a trip's frequency apart. Its pulses widen as the ring cools, their sharp edges (the high lines) going first. Theories with no field to draw show only their energy: heat and a quench spread it evenly.</div>
+        </div>
         <div class="card" data-view="Spectral flow">
           <div class="card-head"><h2>Spectral flow</h2><span class="muted" id="flow-read"></span></div>
           <canvas id="flow"></canvas>
-          <div class="caption">The lightest states' energies over the gap's as the radius moves, on the controls' line. Momentum states (m) stay put, a rotor's ladder 1, 4, 9, 16 above R = 1, while windings (n) rise as R⁴ and the oscillators' towers as R²; below R = 1 the two change places, so the picture is a mirror (T-duality). Where curves cross, two lines beat. The isolated theories have no radius: their lines stand still.</div>
+          <div class="caption">The lightest states' energies over the gap's as the radius moves from 1 to 8, on the controls' line. Momentum states (m) stay put, a rotor's ladder 1, 4, 9, 16, while windings (n) rise as R⁴ and the oscillators' towers as R². R and 1/R are one theory, momenta and windings trading places (T-duality), so R from 1 up is all of the line. Where curves cross, two lines beat. Theories without a radius have no flow: their lines stand still.</div>
         </div>
         <div class="card" data-view="States">
           <div class="card-head"><h2>States: energy and spin</h2><span class="muted" id="states-read"></span></div>
@@ -86,7 +91,7 @@
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the last ring's lines</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">A ring cooling: the upper lines go first, each faster the heavier its state, until only the key's own note is left. Slide the radius while a note rings and the lines bend, all but the key's own note.</div>
+          <div class="caption">A ring cooling: the upper lines go first, each faster the heavier its state, until only the key's own note is left. Turn the radius while a note rings and the lines bend, all but the key's own note.</div>
         </div>
       </div>
     </section>
@@ -105,7 +110,7 @@
 
   <div id="toast" hidden></div>
   <script type="module" src="../shared/nav.js"></script>
-  <script type="module" src="src/cft-main.js"></script>
-  <script type="module" src="src/cft-tour.js"></script>
+  <script type="module" src="src/2dcft-main.js"></script>
+  <script type="module" src="src/2dcft-tour.js"></script>
 </body>
 </html>

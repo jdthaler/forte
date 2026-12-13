@@ -1,4 +1,4 @@
-// cft-model.h — the physics: the catalog of unitary c = 1 conformal field theories, as spectra, and
+// 2dcft-model.h — the physics: the catalog of unitary c = 1 conformal field theories, as spectra, and
 // a ring of one of them in thermal equilibrium.
 //
 // Every unitary c = 1 CFT with a discrete spectrum is a compact boson on a circle of radius R, its
@@ -30,12 +30,18 @@
 namespace forte::cft {
 
 enum Theory : int { CIRCLE = 0, ORBIFOLD = 1, TETRAHEDRAL = 2, OCTAHEDRAL = 3, ICOSAHEDRAL = 4 };
-// The c < 1 theories follow, the unitary minimal models (cft-minimal.h): MINIMAL0 + i in the order
+// The c < 1 theories follow, the unitary minimal models (2dcft-minimal.h): MINIMAL0 + i in the order
 // m = 3 … 30, at each m its A series, then D (m ≥ 5), then E (m = 11, 12, 17, 18, 29, 30). They have
 // no radius, as T, O and I have none.
 constexpr int MINIMAL0 = 5, MINIMALS = 60;
-constexpr int THEORIES = MINIMAL0 + MINIMALS;
+// Then the known theories with 1 < c < 3/2 (2dcft-rational.h): the Ising model times each minimal model,
+// ISING0 + i (from Ising², the orbifold at R = √2, at c = 1), then BEYOND0 + i: the ℤ_k parafermions
+// k = 5 … 9, the N = 1 minimal models m = 5 … 30, W₃(5, 6) and W₃(6, 7), the cosets SU(2)_3 × SU(2)_3 /
+// SU(2)_6 and SU(2)_4 × SU(2)_3 / SU(2)_7, and the tricritical Ising model squared.
+constexpr int ISING0 = MINIMAL0 + MINIMALS, BEYOND0 = ISING0 + MINIMALS, BEYONDS = 36;
+constexpr int THEORIES = BEYOND0 + BEYONDS;
 bool isMinimal(Theory t);
+bool isRational(Theory t);      // a minimal model or any theory after them: no radius, a finite set of representations
 int minimalM(Theory t);         // its m
 char minimalSeries(Theory t);   // 'A', 'D' or 'E'
 double centralCharge(Theory t); // 1 on the c = 1 catalog
@@ -220,21 +226,20 @@ int fixedLines(Theory t, double D, Family *out, int max, std::vector<Spin> *spin
 // for fewer lines when there are too many). Allocates nothing.
 int movingFamilies(Theory t, double R, double D, Family *out, int max);
 
-// ---- The rational lock: a Radius that dwells on the rational theories ----
+// ---- The rational lock: a Radius that locks onto the rational theories ----
 // On both lines the theory is rational exactly when R² is: at R² = p/q (lowest terms) states of
 // h̄ = 0 and h = pq extend the chiral algebra, with 2pq primaries on the circle. The lock maps the
-// Radius control K to the radius the ring takes, in u = ln R²: each rational with 2pq ≤ N holds a
-// plateau of the control's travel, LOCK_WIDTH/(pq) wide on either side, so it is easy to land on and
-// the simpler ones hold longer; between plateaus the radius ramps straight from one to the next,
-// so a sweep never jumps. Plateaus that would crowd share LOCK_FILL of the gap between their points
-// in proportion to their widths. The map is monotone, continuous, the identity with N = 0 or no
-// rational in reach, and T-dual (K → 1/K gives R → 1/R). Builds its table once per N (no
-// allocation after construction).
-constexpr double LOCK_WIDTH = 0.25, LOCK_FILL = 0.8;
+// Radius control K to the radius the ring takes, in u = ln R²: the ring is always on one of the
+// rationals with 2pq ≤ N in reach, the one whose stretch of the control's travel K is in. The
+// stretches meet between neighbouring rationals, the gap between them shared in proportion to
+// 1/pq, so the simpler ones hold more of the travel; the first and the last hold out to the
+// travel's ends. The map is a monotone staircase, the identity with N = 0 or no rational in reach,
+// and T-dual (K → 1/K gives R → 1/R). Builds its table once per N (no allocation after
+// construction).
 constexpr int LOCK_MAX = 128, LOCK_POINTS = 512;
 class RationalLock {
 public:
-  void set(int N);                 // the most primaries a rational may have to hold (0: off)
+  void set(int N);                 // the most primaries a rational may have to be held (0: off)
   int primaries() const { return n; }
   double lnR(double lnK) const;    // ln of the radius the control K gives
   // the rationals in reach, for the views: R² = p[i]/q[i], i < count()
@@ -244,7 +249,7 @@ public:
 private:
   int n = -1, m = 0;
   int P[LOCK_POINTS], Q[LOCK_POINTS];
-  double x[LOCK_POINTS], lo[LOCK_POINTS], hi[LOCK_POINTS]; // ln(p/q); its plateau's edges in u
+  double x[LOCK_POINTS], edge[LOCK_POINTS]; // ln(p/q); where its stretch ends and the next one's starts, in u
 };
 
 } // namespace forte::cft

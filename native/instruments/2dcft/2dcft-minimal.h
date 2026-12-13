@@ -1,4 +1,4 @@
-// cft-minimal.h — the unitary minimal models, the c < 1 theories (cft-model.h), for cft-model.cpp.
+// 2dcft-minimal.h — the unitary minimal models, the c < 1 theories (2dcft-model.h), for 2dcft-model.cpp.
 //
 // Every unitary CFT with c < 1 is a minimal model M(m + 1, m), c = 1 − 6/(m(m + 1)), m ≥ 3
 // (Friedan, Qiu and Shenker), its spectrum one of the modular invariants that Cappelli, Itzykson
@@ -15,7 +15,7 @@
 #include <complex>
 #include <vector>
 
-#include "cft-model.h"
+#include "2dcft-model.h"
 
 namespace forte::cft::minimal {
 

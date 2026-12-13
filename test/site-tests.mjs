@@ -283,7 +283,10 @@ console.log('registry');
 test('ids are unique slugs; sections and accents are valid', () => {
   assert.equal(new Set(INSTRUMENTS.map((i) => i.id)).size, INSTRUMENTS.length);
   for (const i of INSTRUMENTS) {
-    assert.match(i.id, /^[a-z][a-z0-9-]*$/);
+    assert.match(i.id, /^[a-z0-9][a-z0-9-]*$/);
+    // a slug that is not a C++ identifier (2dcft) names the namespace of its port
+    // (tools/gen-native-params.mjs; its WebAssembly's exports take that prefix too)
+    if (/^\d/.test(i.id) && i.plugin) assert.match(i.plugin.ns ?? '', /^[a-z_][a-z0-9_]*$/, `${i.id}: plugin.ns`);
     assert.ok(SECTIONS.some((s) => s.id === i.section), `${i.id}: section ${i.section}`);
     assert.match(i.accent, /^#[0-9a-f]{6}$/i, i.id);
     assert.ok(i.name && i.tagline && i.physics, i.id);

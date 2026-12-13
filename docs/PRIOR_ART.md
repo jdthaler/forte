@@ -1105,7 +1105,7 @@ data):
   proved complete by L. Eberhardt and N. Levine,
   [arXiv:2609.16111](https://arxiv.org/abs/2609.16111)): a ring of each
   under every key, heated by the strike, each state a line as loud as the
-  heat it holds; its sources are in `cft/README.md`.
+  heat it holds; its sources are in `2dcft/README.md`.
 * **Planets as sound.** SYSTEM Sounds (Matt Russo, Dan Tamayo and others,
   2017) sped TRAPPIST-1's planets up until their orbits were notes, a piano
   note struck once an orbit, and ESA's 2021 animation of TOI-178's resonant

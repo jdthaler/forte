@@ -1,18 +1,20 @@
-// cft-wasm.js — the engine and model, built as WebAssembly from the physics in C++
-// (native/instruments/cft): CftWasmEngine, with the engine contract, and the model's functions
+// 2dcft-wasm.js — the engine and model, built as WebAssembly from the physics in C++
+// (native/instruments/2dcft): CftWasmEngine, with the engine contract, and the model's functions
 // for the views and the tests.
 
-import { GROUPS, MINIMALS } from './cft-params.js';
+import { GROUPS, MINIMALS, BEYONDS } from './2dcft-params.js';
 import { wasmEngine, scratch } from '../../shared/wasm.js';
 
 // (the descriptor's wasm field names it; this module also runs in the AudioWorklet, which has no URL)
-const BUILD = { id: 'cft', name: 'CftWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/cft.wasm', import.meta.url).href };
+const BUILD = { id: '2dcft', name: 'CftWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/2dcft.wasm', import.meta.url).href };
 
-// the catalog in the engine's order: the c = 1 theories, then the minimal models by their ids (A3, A4, …)
-export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral', ...MINIMALS.map(([id]) => id)];
+// the catalog in the engine's order: the c = 1 theories, then the minimal models by their ids (A3, A4, …), the
+// Ising model times each (IA3, IA4, …), and the other theories past c = 1 (Z5, …, N5, …, W5, W6, C33, C43, TT)
+export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral', ...MINIMALS.map(([id]) => id),
+  ...MINIMALS.map(([id]) => `I${id}`), ...BEYONDS.map(([id]) => id)];
 export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench'];
 
-// The C++ engine's messages (cft-engine.h) into the page's: 'frame', every ring ringing now: its
+// The C++ engine's messages (2dcft-engine.h) into the page's: 'frame', every ring ringing now: its
 // key, its energy (in quanta of its note) and temperature (in quanta: a heated ring's, or a quenched
 // one's 1/β, β = 2τ₀) or the e-folds its note has cooled since the strike (an operator's), its radius, the frequency of its note
 // (Hz), its theory and its probe, and its rim speed (Rotation, or its note's own slide). The engine
@@ -21,8 +23,8 @@ function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
   for (let i = 0; i + 6 < v.length; i += 7) {
-    const probe = PROBES[Math.floor(v[i + 5] / 128)], heat = probe === 'heat' || probe === 'quench';
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 128], probe, omega: v[i + 6] });
+    const probe = PROBES[Math.floor(v[i + 5] / 256)], heat = probe === 'heat' || probe === 'quench';
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6] });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -32,11 +34,11 @@ function views(m, at) {
 export const CftWasmEngine = wasmEngine(BUILD, { messages: views });
 export const ready = () => CftWasmEngine.ready();
 
-// A family's key (cft-model.h): a fixed line's index, or MOVING + (m << 16) + (n << 8) + N.
+// A family's key (2dcft-model.h): a fixed line's index, or MOVING + (m << 16) + (n << 8) + N.
 export const MOVING = 2 ** 28;
 export const family = (key) => (key >= MOVING ? { m: (key - MOVING) >> 16, n: ((key - MOVING) >> 8) & 255, N: (key - MOVING) & 255 } : { line: key });
 
-// The model, computed by the WebAssembly (cft-model.cpp), theories by name (THEORIES).
+// The model, computed by the WebAssembly (2dcft-model.cpp), theories by name (THEORIES).
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   const T = (t) => Math.max(0, THEORIES.indexOf(t));
@@ -75,7 +77,7 @@ export async function wasmModel() {
       const [Z, mean, slope, h, hb, lh, lhb, lhhb] = s.f64(8);
       return { Z, mean, slope, h, hb, lh, lhb, lhhb };
     },
-    // a probe's spectral function (cft-model.h): { lines: [{ key, w, pa, pe, xa: [re, im], xe: [re, im] }], dc: [re, im] }
+    // a probe's spectral function (2dcft-model.h): { lines: [{ key, w, pa, pe, xa: [re, im], xe: [re, im] }], dc: [re, im] }
     probeSpectrum({ probe, theory = 'circle', R = 1, beta = 0, omega = 0, theta = 0, D = 64, max = 8192 }) {
       let dc = [0, 0];
       const lines = call(8, max + 1, (at) => {
@@ -98,7 +100,7 @@ export async function wasmModel() {
       return { lines, total };
     },
     solveBeta: (t, R, mean, omega = 0) => x.cft_solve_beta(T(t), R, mean, omega),
-    // the quench (cft-model.h, Quench): whether a theory has its boundary state; its Z(β) (without e^(β/12)),
+    // the quench (2dcft-model.h, Quench): whether a theory has its boundary state; its Z(β) (without e^(β/12)),
     // ⟨Δ⟩ and variance; the β of a mean Δ; and its kinds of state up to D: [{ key, m, N, twisted, d, w }]
     quenchable: (t) => !!x.cft_quenchable(T(t)),
     // whether a strike with the probe is that probe on the theory (no modulus on the minimal models, no quench without a
@@ -113,6 +115,14 @@ export async function wasmModel() {
       return { m, series: String.fromCharCode(x.cft_minimal_series(T(t))), c: x.cft_central_charge(T(t)), labels: n, vacuum: x.cft_minimal_vacuum(T(t)), lightest: x.cft_minimal_lightest(T(t)),
         h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b) };
     },
+    // the theories past c = 1, for the tests: a family's member ('Z' parafermions k = a, 'C' the coset (a, b), 'W' W₃(a,
+    // a + 1)), its torus partition function, its number of representations and one's character at real β (dual: from
+    // its modular transform)
+    family: (kind, a, b = 0) => ({
+      partition: (t1, t2) => x.cft_family_partition(kind.charCodeAt(0), a, b, t1, t2),
+      labels: x.cft_family_labels(kind.charCodeAt(0), a, b),
+      character: (label, beta, dual = false) => x.cft_family_character(kind.charCodeAt(0), a, b, label, beta, dual ? 1 : 0),
+    }),
     quenchEnsemble(t, R, beta) {
       x.cft_quench_ensemble(T(t), R, beta, s.at);
       const [Z, mean, variance] = s.f64(3);
