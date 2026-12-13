@@ -151,6 +151,7 @@ class CftEngine : public Engine {
     double fKey = 0;     // its lightest line at rest (Hz), in the keyboard's tuning
     double bend = 1;     // the bend now (a ratio: the ring's size, over its own)
     double lnR = 0;      // ln of its radius now
+    double fixedR = 0;   // the radius its family pins it at (a point of the c = 1 lines: the ℤ₄ parafermions' √3), or 0: the Radius's
     double eps = 0;      // its energy, in quanta of its lightest state
     double lift = 1;     // its damper's time over the control's (Lift)
     Probe probe = HEAT;  // what struck it

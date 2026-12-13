@@ -56,6 +56,13 @@
 //   (MPE, shared/mpe.js: a member channel's bend, slide and pressure go to its note's engine as
 //   { type: 'noteBend', key, value }, { type: 'slide', key, value } and pressure: midi.js pageMpe)
 //   onParam(id, value, P, param, dragging)   id = '*' after a preset or reset
+// A shortcut: a page-only dropdown (pageOnly) that sets other parameters and names what they are,
+// with sets(value, P), the changes choosing it makes, shows(P), the option it names now, and
+// optionally offers(value, P), whether it lists an option with the settings as they are, and
+// optionName(value, P), its name with them (2d CFTs' Named theory lists the family's, each with its
+// place in it). The shell applies it and keeps it following; the plugins'
+// window draws it too, from the page's own code (native/plugin/editor.html), setting the
+// parameters it names.
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
@@ -91,6 +98,22 @@ export function createShell(cfg) {
   const RANGE = cfg.range || [36, 96];
   let LO, HI; // the keys that play now: the compass, or the whole range once it is opened
   const ALL = cfg.groups.flatMap((g) => g.params);
+  // the shortcuts: one chosen sets the others; after any change each names what they are now
+  const SHORTCUTS = ALL.filter((p) => p.sets && p.shows);
+  let following = false;
+  const follow = (id, v) => {
+    if (following || !SHORTCUTS.length) return;
+    following = true;
+    try {
+      const s = SHORTCUTS.find((p) => p.id === id);
+      if (s) shell.set(s.sets(v, shell.P));
+      shell.set(Object.fromEntries(SHORTCUTS.map((p) => [p.id, p.shows(shell.P)])));
+    } finally { following = false; }
+  };
+  if (SHORTCUTS.length) {
+    const onParam = cfg.onParam;
+    cfg = { ...cfg, onParam: (id, v, ...rest) => { follow(id, v); onParam?.(id, v, ...rest); } };
+  }
   const CON = cfg.console ?? null, CON_PARAMS = CON ? CON.groups.flatMap((g) => g.params) : [];
   const DEFAULTS = { ...Object.fromEntries(ALL.map((p) => [p.id, p.def])), ...structuredClone(CON?.defaults ?? {}) };
   // a console's state as P keeps it: a stored value of the same shape as its default
@@ -466,6 +489,14 @@ export function createShell(cfg) {
       c.input.setAttribute('aria-valuetext', c.val.textContent);
     }
   }
+  // a shortcut's list: the options it offers with the settings as they are, and the one it shows
+  const offer = ({ p, input }) => {
+    const list = p.options.filter(([k]) => k === shell.P[p.id] || p.offers(k, shell.P)).map(([k, name]) => [k, p.optionName?.(k, shell.P) ?? name]);
+    if (list.map((o) => o.join('\t')).join('\n') !== [...input.options].map((o) => `${o.value}\t${o.textContent}`).join('\n')) {
+      input.replaceChildren(...list.map(([k, name]) => new Option(name, k)));
+    }
+    input.value = shell.P[p.id];
+  };
   // a readout whose format reads the other settings (fmt(v, P), two arguments) is written again when they change
   const readOthers = (ids) => {
     for (const [id, c] of controls) if (!ids.includes(id) && c.p.fmt?.length > 1 && c.p.type !== 'select' && c.p.type !== 'checkbox') refresh(id);
@@ -483,6 +514,7 @@ export function createShell(cfg) {
   };
   const refreshVisibility = () => {
     for (const { p, wrap } of controls.values()) wrap.hidden = p.showIf ? !p.showIf(shell.P) : false;
+    for (const c of controls.values()) if (c.p.offers) offer(c);
     for (const [note, ids] of groupNotes) note.hidden = ids.some((id) => !controls.get(id)?.wrap.hidden);
   };
   // a control moved: the menu names the preset the sound is now, or says Custom configuration, and
@@ -600,6 +632,7 @@ export function createShell(cfg) {
     if (EXPRESSION_IDS.includes(id) && controls.has(id)) shell.setParam(id, !!on);
   });
 
+  for (const p of SHORTCUTS) shell.P[p.id] = p.shows(shell.P); // each shortcut names the settings it starts with
   for (const id of controls.keys()) refresh(id);
   refreshVisibility();
   shell.keys.labels(labels());

@@ -18,9 +18,9 @@ and three isolated theories, SU(2) at level 1 divided by the rotations of the te
 octahedron and the icosahedron. Below c = 1 come the **minimal models**, every unitary theory
 there is, from the Ising model (c = ½) up: sixty of them, each a chord. Above it, up to c = 3/2,
 come the ninety-six theories known there: the ℤ_k parafermions, the N = 1 superconformal minimal
-models, two W₃ minimal models, two cosets of SU(2)s, and pairs of minimal models. The radius is a knob and the mod wheel: the
+models, two W₃ minimal models, two cosets of SU(2)s, and pairs of minimal models. The radius is a slider and the mod wheel: the
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
-R², a bell elsewhere; R and 1/R are one theory (T-duality), so the knob goes from R = 1 out. Two pickups round the ring hear each
+R², a bell elsewhere; R and 1/R are one theory (T-duality), so the slider goes from R = 1 out. Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
 spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
@@ -120,7 +120,7 @@ tests check both against Z(τ) summed level by level, modular invariance of all 
 degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising model against the free
 Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature Cardy's ⟨Δ⟩ = c(π²/6β²)(…) +
 c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
-Central charge at 0 < c < 1 the Theory space view draws the sixty, m across and A, D and E down, and
+the Family at Minimal models or All 0 < c < 1 the Theory space view draws the sixty, m across and A, D and E down, and
 beside them the Kac table of the one chosen, each (r, s) with its h: a cell is mint where the theory
 pairs that representation with itself (a scalar field), orange where it pairs it with another (a
 spinning field), half and half where it does both, and dim where the series leaves it out; the
@@ -159,21 +159,40 @@ against the theories they meet: ℤ₂ and ℤ₃ parafermions are the Ising and
 ℤ₄ is the orbifold at √3, W₃(4, 5) is the Potts model again, the coset with l = 1 is the minimal
 model m = k + 2, and with k = l = 2 it is the orbifold at √6. A Quench lets go of the identity's
 Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them but the Ising model times a D or E series. None has
-a radius. With Central charge at 1 < c < 3/2 the Theory space view draws them along an axis of c,
-a row for each family (ℤ_k, N = 1, Ising ×, W₃, the cosets, tricritical Ising²), the chosen
-family's rows lit, with the stretch from 1 to 8/7, where none is known, shaded; a dashed line through the chosen theory's c meets the
-others there (three at 7/5: the ℤ₈ parafermions, the N = 1 model at m = 10 and tricritical Ising²).
+a radius. With the Family at one of them the Theory space view draws them along an axis of c from
+½ to 3/2, a row for each family (ℤ_k, N = 1, W₃, the cosets, Ising ×, tricritical Ising²), the
+chosen family's row lit and its members marked by their k, m or p, a line at c = 1, where a member
+is a point of the orbifold line, and the stretch from 1 to 8/7, where none is known, shaded; a
+dashed line through the chosen theory's c meets the other rows there (three at 7/5: the ℤ₈
+parafermions, the N = 1 model at m = 10 and tricritical Ising²). With the Family at All 1 < c < 3/2
+it draws the same rows from c = 1 to 3/2, every one lit, and each theory past c = 1 in every family
+that has it (an N = 1 model is also a coset with a level 2).
 
-**Choosing a theory.** A Central charge switch picks the range, and the controls under it one
-theory there. 0 < c < 1: a Series knob (A, D or E) and an m knob from 3 to 30; where a series has
-no model at the m set (D below 5, E but at 11, 12, 17, 18, 29 and 30), the nearest m it has plays,
-and the m readout names it. c = 1: a Theory knob, Circle, Orbifold, T, O or I, and on the two
-lines the Radius. 1 < c < 3/2: a Family knob, ℤ_k, N = 1, Ising × or Other, and under it a k knob
-from 5 to 9, an m knob (the N = 1 models from 5), a Series knob and an m knob for the minimal model
-beside the Ising model (from 4 on the A series), or a list of the others (W₃(5, 6), W₃(6, 7), the
-two cosets, tricritical Ising²): ninety-five theories in all. Ising × Ising, at c = 1, is the
-orbifold at R = √2 and plays there.
-The Theory space view draws whichever range is chosen.
+**Choosing a theory.** A Family list picks a family, and sliders (or a short list) under it one
+theory in it. Its first three entries take a whole range of c at once: All 0 < c < 1, a slider
+through the sixty minimal models in order of c, from the Ising model up; All c = 1, a list of the
+circle, the orbifold (each with the Radius and Rational lock sliders) and T, O, I; All 1 < c < 3/2,
+a slider through the 95 theories known there in order of c, from the ℤ₅ parafermions at 8/7 to the
+Ising model times the m = 30 minimal models just under 3/2, those of one c in the order ℤ_k, N = 1,
+Ising ×, W₃, the cosets, tricritical Ising² (the readout names each). Then the families. Minimal models: a Series list (A, D or E) and an m slider from 3 to 30; where a series
+has no model at the m set (D below 5, E but at 11, 12, 17, 18, 29 and 30), the nearest m it has
+plays, and the m readout names it. Circle and Orbifold: the Radius and Rational lock sliders. T, O, I:
+a list of the three. The families that run across c = 1 keep their members on both sides of it, so a
+theory met elsewhere is one of them too, and plays as itself: ℤ_k parafermions, a k slider from 2
+(the Ising model; 3 the three-state Potts model, 4 the orbifold at R = √3) to 9; N = 1 minimal
+models, an m slider from 3 (the tricritical Ising model; 4 the orbifold at R = √6) to 30; W₃ minimal
+models, a p slider from 4 (the Potts model) to 6; the cosets SU(2)_k × SU(2)_l / SU(2)_(k+l), a k
+slider from 1 to 4 and an l slider from 1 to 28 (a level 1 makes the minimal model m = the other
+level + 2, a level 2 the N = 1 one, and l stops where c would reach 3/2); Ising × a minimal model,
+Series and m, from Ising² (the orbifold at R = √2) at m = 3; and tricritical Ising². A member at
+c = 1 plays the orbifold at its radius, whatever the Radius slider says. A Named theory list sets
+the controls for a theory with a name of its own (the Ising model, the Dirac fermion, the
+Kosterlitz–Thouless point, Ising², T, O, I, the ℤ₅ parafermions …), and nothing else. It lists the
+named theories in the family on show (an All entry's: those with c in its range), each with where it
+is there ("Ising model (k = 2)" among the ℤ_k parafermions, "(m = 3, A)" among the minimal models),
+and shows the name of the theory the controls name, if it has one. In the plugins it is
+in the window only, not a parameter of the plugin's: a host saves and automates the controls it
+sets, not the list. The Theory space view draws the family chosen.
 
 ### 2. A ring of it
 
@@ -249,12 +268,12 @@ cools a ring that is hotter; that one cools as it would, down to the heater's le
 ### 6. The radius
 
 The radius moves every line on the two lines of theories, the ring staying sized to its lightest
-state. The Radius knob, labelled Radius = 1/Radius, goes from 1 to 8: R and 1/R are one theory
+state. The Radius slider, labelled Radius = 1/Radius, goes from 1 to 8: R and 1/R are one theory
 (T-duality), so a radius below 1 is its inverse's. Spectral flow draws every line against R from 1
 to 8, as Δ/Δ_gap: the momentum ladder flat, the oscillations and windings rising away from the
 self-dual point. On the orbifold the twisted states are the lightest up to R = 2, and every momentum,
-winding and oscillation line moves against them. With Central charge at c = 1 the Theory space
-view draws the catalog, its moduli space: the circle line, the orbifold line rising from it at the
+winding and oscillation line moves against them. With the Family at the circle, the orbifold, T,
+O, I or All c = 1 the Theory space view draws the catalog, its moduli space: the circle line, the orbifold line rising from it at the
 Kosterlitz–Thouless point, the three isolated theories, the special points named, and each ringing
 key as a glow.
 
@@ -280,17 +299,17 @@ irrational R² there are no chiral states but the vacuum's own descendants. The 
 the spectrum: p(h) chiral states below h = pq, two more at pq on the circle and their even sum on
 the orbifold, none at a radius 0.07 % away. The lock holds the ring on these points. With it at
 N, the ring is always at one R² = p/q with 2pq ≤ N, and the Radius readout shows which. Each holds
-a stretch of the knob's travel around its own radius, out to where it meets the next. The gap
+a stretch of the slider's travel around its own radius, out to where it meets the next. The gap
 between two neighbours, measured in ln R², is shared in proportion to 1/pq, so the fewer
-primaries, the more of the travel a point holds: at N = 24, R = 1 holds the knob from 1 to
-1.142, where it meets 4/3. The last holds out to the travel's end, R = 8. So the knob,
+primaries, the more of the travel a point holds: at N = 24, R = 1 holds the slider from 1 to
+1.142, where it meets 4/3. The last holds out to the travel's end, R = 8. So the slider,
 the mod wheel and the XY pad step from one rational theory to the next and never stop between
-(a ringing note glides to the new radius in about 50 ms, as it does for any move of the knob). The
-model's lock is the same for R and 1/R (T-duality), and with the lock off it is the knob itself. The Theory
+(a ringing note glides to the new radius in about 50 ms, as it does for any move of the slider). The
+model's lock is the same for R and 1/R (T-duality), and with the lock off it is the slider itself. The Theory
 space view ticks the rationals held, longer the fewer primaries, and names the one the ring sits
-on. The plugins show the knob's own radius: a host's text for a value can't read the lock.
+on. The plugins show the slider's own radius: a host's text for a value can't read the lock.
 
-| Lock | Rationals held (R² ≥ 1, as far as the knob goes) |
+| Lock | Rationals held (R² ≥ 1, as far as the slider goes) |
 |---|---|
 | 2 | 1 (SU(2)₁) |
 | 4 | 1, 2 (Dirac) |
@@ -336,7 +355,7 @@ short of v, where β would be infinite); an MPE note's own slide turns its ring 
 that speed at either end of the key, to 100 % in all (and nothing again as the finger returns to where it landed). Unlike the
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
-on the knob, the mod wheel and a Seaboard RISE's XY pad, every ring together.
+on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together.
 
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
@@ -481,11 +500,17 @@ radius, temperature, rotation and pickup angle, and kept (the latest 32): a held
 than a heated one. A ring whose radius is moving computes its weights again every fourth chunk (the
 rings taking turns) and its lines' frequencies every chunk.
 
-### 10. The Sheet: the ring through time
+### 10. The String: the ring on its target
 
-The Sheet view draws the last key's ring as the sheet its theory lives on: across, once round the
-ring (σ from 0 to 2π, its edges one point); up, time, slowed so that a wave goes round once a second
-(a trip takes Δ_note/f, under a millisecond at middle C). Two things are drawn on it, each exact.
+The String view draws the last key's ring as the closed string it is, lying on its target: its
+field X puts each point σ of the ring somewhere on the target circle of radius R, or on the
+orbifold's segment from X = 0 to πR (drawn as the circle folded onto its upper half, the fixed
+points its ends). It moves now, slowed so that a wave goes round once a second (a trip takes
+Δ_note/f, under a millisecond at middle C). Each point is drawn a little way off its place, round a
+small circle once as σ goes round, so the string shows as the loop it is: one sitting at a point is
+a small ring there, and a winding n wraps n times round, its strands apart. A theory without a
+boson (all but the two lines) has no target here, and the ring itself is drawn, a circle, with its
+energy. Two things are drawn, each exact.
 
 **A probe's energy.** An operator O of weights (h, h̄) struck at σ = 0 leaves the ring in its
 conformal family, Σ A(E) L₋₁^N L̄₋₁^N̄ |h, h̄⟩/(N! N̄!), E = Δ + N + N̄, each level as loud as the
@@ -512,16 +537,18 @@ circle, with the action (R²/4π)∫dt dσ (φ̇² − φ′²): a winding n sto
 equilibrium is a mixture of coherent states (its P function: Glauber, Sudarshan), each wave's
 amplitude α a complex Gaussian with ⟨|α|²⟩ = n̄ = 1/(e^(βk) − 1), at β_L = β(1 − Ω) for the left
 movers and β_R = β(1 + Ω) for the right, and a coherent state's ⟨φ(σ, t)⟩ is a classical wave that
-moves as the free field does. The Sheet draws one such state, drawn from the ring's ensemble: its
+moves as the free field does. The String draws one such state, drawn from the ring's ensemble: its
 zero modes (m, n) from the lattice's Boltzmann weights, its 48 waves each way from their n̄, its φ₀
 anywhere. The vacuum's own fluctuations, in every coherent state alike, are not drawn. On the
 orbifold the ring is in one of three sectors: untwisted, a circle state and its mirror; or twisted
 round one of the fixed points φ = 0, π, where φ comes back to −φ round the ring and its waves are
 half-integer. The parity projection keeps even states, (1 + g)/2, which weighs a coherent state by
 (1 + ⟨α|−α⟩)/2 = (1 + e^(−2Σ|α|²))/2: each sector is then a mixture of two Gaussians, n̄ and
-n̄/(1 + 2n̄), the second weighing Π 1/(1 + 2n̄). A colour wheel shows φ; the orbifold's φ and −φ,
-one point, take the colour of the one in [0, π]. A quenched ring is drawn flat: the Dirichlet
-state holds X at the brane everywhere, and on average it stays there.
+n̄/(1 + 2n̄), the second weighing Π 1/(1 + 2n̄). The string is drawn where φ puts it (on the
+orbifold, φ and −φ one point, at the one in [0, π]); a twisted string is pinned at its fixed point.
+A quenched ring is drawn at rest at one point: the Dirichlet state holds X at the brane everywhere,
+and on average it stays there. A probe's energy runs along the string in white, thickening it; the
+dot is σ = 0, where the probe struck.
 
 One uniform number picks the discrete parts (sector, zero modes, which Gaussian), by their
 cumulative probabilities in order of energy, and fixed normal deviates the waves; as the ring cools
@@ -574,7 +601,7 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-instrument.js         the descriptor: everything but the page
 2dcft/src/2dcft-main.js               page wiring and views
 2dcft/src/2dcft-tour.js               the guided tour
-2dcft/src/2dcft-sheet.js              the Sheet view's physics: the probe's pulses and the field
+2dcft/src/2dcft-sheet.js              the String view's physics: the probe's pulses and the field
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
@@ -602,7 +629,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   continuous families of other boundary conditions are not offered, and T, O and I's boundary states
   (SU(2)₁'s, divided by the solid's group) are not built: there a Quench heats. A quenched ring
   stays the smoothed boundary state as it cools; it never thermalises.
-* **The Sheet draws a warm ring's pulses as a cold ring's**, over the ring's heat (its field's
+* **The String draws a warm ring's pulses as a cold ring's**, over the ring's heat (its field's
   waves, or an even glow). Their exact shape on a warm ring needs the torus's three-point function
   ⟨O T O⟩, which is not computed. Its field is one coherent state's mean, without the vacuum's
   fluctuations and the coherent state's own spread, and its time is slowed to a trip a second.
@@ -744,7 +771,7 @@ lines. A probe's rings are trimmed the same way.
   E. C. G. Sudarshan, "Equivalence of semiclassical and quantum mechanical descriptions of
   statistical light beams", *Phys. Rev. Lett.* 10, 277–279 (1963),
   [doi:10.1103/PhysRevLett.10.277](https://doi.org/10.1103/PhysRevLett.10.277): a thermal state
-  of a field as a mixture of coherent states, its P function, which the Sheet samples.
+  of a field as a mixture of coherent states, its P function, which the String samples.
 
 ### Boundary states and quenches
 
