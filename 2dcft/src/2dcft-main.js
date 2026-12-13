@@ -43,7 +43,7 @@ const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 
 const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
 let focus = 60;                     // the last key struck
-let struck = { at: 0, seed: seed() }; // when it was struck, and what its Sheet's sample keeps
+let struck = { at: 0, seed: seed() }; // when it was struck, and what its String's sample keeps
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
 const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop when the audio does)
 
@@ -548,43 +548,40 @@ animate(() => {
   $('#states-read').textContent = `${noteName(focus)}${what} · spin across, Δ/Δ_gap up`;
 }, $('#states'));
 
-// ---- Sheet: the last ring through time (2dcft-sheet.js) -----------------------------------------------
-// Across, once round the ring (σ from 0 to 2π, its edges one point); up, time, now at the top, slowed so
-// that a wave goes round the ring once a second. On the circle and the orbifold the colour is the field:
-// φ = X/r round the target circle, mint at 0, orange a third of the way round and blue two thirds (the
-// orbifold's φ and −φ, one point, take the colour of the one in [0, π]). A probe's energy is drawn
-// over it in white, the ring's heat as a glow where no field shows it.
-const TRIPS = 3, sheetImage = document.createElement('canvas');
+// ---- String: the last ring as a closed string on its target (2dcft-sheet.js) --------------------------
+// At each moment the ring's field X(σ) puts each point σ of it somewhere on its target: the circle of radius R
+// (X ≡ X + 2πR), or on the orbifold (X ≡ −X) the segment from X = 0 to πR, drawn as the circle folded onto its
+// upper half, its two fixed points the ends. The view draws the target, and the string on it now, slowed so that a
+// wave goes round the ring once a second: each point σ drawn a little way off its place, round a small circle once
+// as σ goes round the ring, so the string shows as the loop it is (one sitting at a point is a small ring there; a
+// winding n wraps n times round, its strands apart). Momentum slides it round, heat sets it wiggling, a
+// twisted string is pinned at a fixed point. A probe's energy runs along it in white, thickening it; the dot is
+// σ = 0, where the probe struck. A theory without a boson (all but the two lines) has no target here: the
+// ring itself is drawn, a circle, with its energy.
 let pulseOf = null;
-const fieldRGB = (phi, pal) => {
-  const u = ((((phi / (2 * Math.PI)) % 1) + 1) % 1) * 3, i = Math.floor(u), f = u - i;
-  const a = [pal.mid, pal.plus, pal.minus][i % 3], b = [pal.mid, pal.plus, pal.minus][(i + 1) % 3];
-  return a.map((x, j) => x + (b[j] - x) * f);
-};
 const fold = (phi) => { const a = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return a > Math.PI ? 2 * Math.PI - a : a; };
+const STRING_POINTS = 256;
 animate(() => {
-  const cv = $('#sheet'), { ctx, w, h } = fit(cv);
+  const cv = $('#string'), { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
-  const padL = 40, padR = 6, padT = 6, padB = 18, pw = w - padL - padR, ph = h - padT - padB;
-  if (pw < 20 || ph < 20) return;
-  const cols = Math.min(240, Math.round(pw)), rows = Math.min(150, Math.round(ph));
-  // time on the sheet, in radians of a trip round the ring (2π a trip), since the strike: the top row now
-  const since = (now() - struck.at) * 2 * Math.PI, ts = Array.from({ length: rows }, (_, r) => since - (TRIPS * 2 * Math.PI * r) / (rows - 1));
+  if (w < 40 || h < 40) return;
+  // time on the string, in radians of a trip round the ring (2π a trip), since the strike
+  const since = (now() - struck.at) * 2 * Math.PI;
   const operator = ring.probe !== 'heat' && ring.probe !== 'quench';
   const note = ring.probe === 'heat' || ring.probe === 'quench' ? model.gapOf(t, R) : model.probeNote(ring.probe, t, R);
   const full = (P.energy * note) / (2 * Math.PI); // the hardest strike's energy, spread round the ring
   const glowOf = (rho) => 1 - Math.exp(-rho / full);
   // the field: a sample of the ring's state (a quench leaves it flat, at the brane's place: on average it stays there)
-  let field = null, fieldText = 'no field to draw';
+  let field = null, fieldText = 'no boson: the ring itself';
   if (onLine(t)) {
     const b = ring.probe === 'quench' ? Infinity : beta, om = ring.omega || 0;
     field = fieldState(t, R, b * (1 - om), b * (1 + om), struck.seed);
     if (ring.probe === 'quench') field.phi0 = t === 'orbifold' ? 0 : struck.seed.phi0;
-    fieldText = field.sector === 'twisted' ? `twisted at X = ${field.fixed ? 'πr' : '0'}`
-      : `${t === 'orbifold' ? 'untwisted, ' : ''}m = ${Math.abs(field.m)}, n = ${Math.abs(field.w)}`;
+    fieldText = field.sector === 'twisted' ? `twisted at X = ${field.fixed ? 'πR' : '0'}`
+      : `${t === 'orbifold' ? 'untwisted, ' : ''}momentum m = ${Math.abs(field.m)}, winding n = ${Math.abs(field.w)}`;
   }
-  const phi = field ? fieldGrid(field, ts, cols) : null;
+  const phi = field ? fieldGrid(field, [since], STRING_POINTS) : null;
   // the probe's energy: its family's density, as the engine has it now; the ring's heat: even round it
   // (white at the hardest strike's fresh peak)
   let pulse = null, glow = 0, peak = 1;
@@ -599,46 +596,52 @@ animate(() => {
     peak = P.energy * note * pulse.top;
     if (beta < Infinity && !field) glow = glowOf(model.ensemble(t, R, beta, ring.omega || 0).mean / (2 * Math.PI));
   } else if (!field || ring.probe === 'quench') glow = glowOf((ring.eps * note) / (2 * Math.PI));
-  const E = ring.eps * note, pal = palette(), img = new ImageData(cols, rows), d = img.data;
-  // the colour wheel at 256 places, dimmed under the white; the glow's colour
-  const WHEEL = 256, wheel = new Float32Array(3 * WHEEL);
-  for (let i = 0; i < WHEEL; i++) wheel.set(fieldRGB((2 * Math.PI * i) / WHEEL, pal).map((x) => 0.45 * x), 3 * i);
-  const tint = phi || pulse ? [255, 255, 255] : pal.mid;
+  const E = ring.eps * note;
   const lookup = (v, x) => { const n = v.length, y = ((((x / (2 * Math.PI)) % 1) + 1) % 1) * n, i = Math.floor(y), f = y - i; return v[i % n] * (1 - f) + v[(i + 1) % n] * f; };
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const sigma = (2 * Math.PI * c) / cols, k = 4 * (r * cols + c);
-      let R0 = 0, G0 = 0, B0 = 0, a = 0;
-      if (phi) {
-        const v = t === 'orbifold' ? fold(phi[r * cols + c]) : phi[r * cols + c];
-        const q = 3 * (((Math.round((v / (2 * Math.PI)) * WHEEL) % WHEEL) + WHEEL) % WHEEL);
-        R0 = wheel[q]; G0 = wheel[q + 1]; B0 = wheel[q + 2]; a = 1;
-      }
-      let b = glow;
-      if (pulse && ts[r] >= 0 && pulse.mean > 0) b = Math.max(b, Math.min(1, (E * (lookup(pulse.left, sigma + ts[r]) + lookup(pulse.right, sigma - ts[r]))) / (pulse.mean * peak)));
-      if (b > 0) { R0 += (tint[0] - R0) * b; G0 += (tint[1] - G0) * b; B0 += (tint[2] - B0) * b; a = Math.max(a, b); }
-      d[k] = R0; d[k + 1] = G0; d[k + 2] = B0; d[k + 3] = Math.round(255 * a);
+  const energyAt = (sigma) => (pulse && since >= 0 && pulse.mean > 0
+    ? Math.max(glow, Math.min(1, (E * (lookup(pulse.left, sigma + since) + lookup(pulse.right, sigma - since))) / (pulse.mean * peak))) : glow);
+  // the target: the circle round the middle, or the segment as its upper half; its size grows with R (1 to 8)
+  const orbifold = t === 'orbifold', pad = 16;
+  const most = orbifold ? Math.min(w / 2 - pad - 34, h - 2 * pad - 30) : Math.min(w, h - 22) / 2 - pad;
+  const rho = Math.max(20, most * (onLine(t) ? 0.62 + (0.38 * Math.log(R)) / Math.log(8) : 0.8)), loop = Math.max(12, 0.2 * rho);
+  const cx = w / 2, cy = orbifold ? pad + 10 + rho : (h - 22) / 2 + 4;
+  const at = (angle, r) => [cx + r * Math.cos(angle), cy - r * Math.sin(angle)];
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 7;
+  ctx.beginPath();
+  if (orbifold) ctx.arc(cx, cy, rho, Math.PI, 2 * Math.PI); else ctx.arc(cx, cy, rho, 0, 2 * Math.PI);
+  ctx.stroke();
+  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
+  if (orbifold) { // the fixed points, the segment's ends
+    for (const [angle, text, align] of [[0, 'X = 0', 'left'], [Math.PI, 'X = πR', 'right']]) {
+      const [x, y] = at(angle, rho);
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
+      ctx.textAlign = align; ctx.fillText(text, x + (align === 'left' ? 8 : -8), y + 4);
     }
   }
-  sheetImage.width = cols; sheetImage.height = rows;
-  sheetImage.getContext('2d').putImageData(img, 0, 0);
-  ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(sheetImage, padL, padT, pw, ph);
-  // a line each trip back in time, and where the strike landed (σ = 0, the left edge, which is the right)
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  ctx.strokeRect(padL + 0.5, padT + 0.5, pw - 1, ph - 1);
-  ctx.textAlign = 'right';
-  for (let k = 0; k <= TRIPS; k++) {
-    const y = padT + (ph * k) / TRIPS;
-    if (k > 0 && k < TRIPS) { ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke(); }
-    ctx.fillText(k === 0 ? 'now' : `−${k}`, padL - 4, Math.min(h - padB, Math.max(padT + 8, y + 3)));
+  ctx.textAlign = 'center';
+  ctx.fillText(field ? (orbifold ? `target: the segment X ≡ −X, the circle of radius R = ${R.toFixed(3)} folded` : `target: the circle of radius R = ${R.toFixed(3)} √α′`) : 'the ring, σ once round (no target to draw)', cx, h - 6);
+  // the string now: each piece as thick and white as the energy there
+  const accent = rgbOf(css('--accent')), place = (i) => {
+    const sigma = (2 * Math.PI * i) / STRING_POINTS;
+    if (!phi) return at(sigma, rho);
+    const v = orbifold ? fold(phi[i % STRING_POINTS]) : phi[i % STRING_POINTS], [x, y] = at(v, rho);
+    return [x + loop * Math.cos(sigma), y - loop * Math.sin(sigma)];
+  };
+  let a = place(0);
+  for (let i = 1; i <= STRING_POINTS; i++) {
+    const b = place(i), e = energyAt((2 * Math.PI * (i - 0.5)) / STRING_POINTS);
+    ctx.strokeStyle = `rgb(${accent.map((x) => Math.round(x + (255 - x) * Math.sqrt(e))).join(',')})`;
+    ctx.lineWidth = 2 + 8 * e;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    a = b;
   }
-  ctx.textAlign = 'left'; ctx.fillText('0', padL, h - 5);
-  ctx.textAlign = 'center'; ctx.fillText('σ, once round the ring', padL + pw / 2, h - 5);
-  ctx.textAlign = 'right'; ctx.fillText('2π', padL + pw, h - 5);
+  const [x0, y0] = place(0);
+  ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(x0, y0, 3.5, 0, 2 * Math.PI); ctx.fill();
+  ctx.lineCap = 'butt'; ctx.lineWidth = 1; ctx.textAlign = 'left';
   const trip = (1000 * note) / ring.f;
   const lasts = operator ? ` · its pulse ${(P.pulse / note).toPrecision(2)} of one` : '';
-  $('#sheet-read').textContent = `${noteName(focus)} · a trip round ${trip < 10 ? trip.toFixed(2) : trip.toFixed(1)} ms, here 1 s${lasts} · ${fieldText}`;
-}, $('#sheet'));
+  $('#string-read').textContent = `${noteName(focus)} · ${fieldText} · a trip round ${trip < 10 ? trip.toFixed(2) : trip.toFixed(1)} ms, here 1 s${lasts}`;
+}, $('#string'));
 
 playing();

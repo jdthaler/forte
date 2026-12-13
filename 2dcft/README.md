@@ -500,11 +500,17 @@ radius, temperature, rotation and pickup angle, and kept (the latest 32): a held
 than a heated one. A ring whose radius is moving computes its weights again every fourth chunk (the
 rings taking turns) and its lines' frequencies every chunk.
 
-### 10. The Sheet: the ring through time
+### 10. The String: the ring on its target
 
-The Sheet view draws the last key's ring as the sheet its theory lives on: across, once round the
-ring (σ from 0 to 2π, its edges one point); up, time, slowed so that a wave goes round once a second
-(a trip takes Δ_note/f, under a millisecond at middle C). Two things are drawn on it, each exact.
+The String view draws the last key's ring as the closed string it is, lying on its target: its
+field X puts each point σ of the ring somewhere on the target circle of radius R, or on the
+orbifold's segment from X = 0 to πR (drawn as the circle folded onto its upper half, the fixed
+points its ends). It moves now, slowed so that a wave goes round once a second (a trip takes
+Δ_note/f, under a millisecond at middle C). Each point is drawn a little way off its place, round a
+small circle once as σ goes round, so the string shows as the loop it is: one sitting at a point is
+a small ring there, and a winding n wraps n times round, its strands apart. A theory without a
+boson (all but the two lines) has no target here, and the ring itself is drawn, a circle, with its
+energy. Two things are drawn, each exact.
 
 **A probe's energy.** An operator O of weights (h, h̄) struck at σ = 0 leaves the ring in its
 conformal family, Σ A(E) L₋₁^N L̄₋₁^N̄ |h, h̄⟩/(N! N̄!), E = Δ + N + N̄, each level as loud as the
@@ -531,16 +537,18 @@ circle, with the action (R²/4π)∫dt dσ (φ̇² − φ′²): a winding n sto
 equilibrium is a mixture of coherent states (its P function: Glauber, Sudarshan), each wave's
 amplitude α a complex Gaussian with ⟨|α|²⟩ = n̄ = 1/(e^(βk) − 1), at β_L = β(1 − Ω) for the left
 movers and β_R = β(1 + Ω) for the right, and a coherent state's ⟨φ(σ, t)⟩ is a classical wave that
-moves as the free field does. The Sheet draws one such state, drawn from the ring's ensemble: its
+moves as the free field does. The String draws one such state, drawn from the ring's ensemble: its
 zero modes (m, n) from the lattice's Boltzmann weights, its 48 waves each way from their n̄, its φ₀
 anywhere. The vacuum's own fluctuations, in every coherent state alike, are not drawn. On the
 orbifold the ring is in one of three sectors: untwisted, a circle state and its mirror; or twisted
 round one of the fixed points φ = 0, π, where φ comes back to −φ round the ring and its waves are
 half-integer. The parity projection keeps even states, (1 + g)/2, which weighs a coherent state by
 (1 + ⟨α|−α⟩)/2 = (1 + e^(−2Σ|α|²))/2: each sector is then a mixture of two Gaussians, n̄ and
-n̄/(1 + 2n̄), the second weighing Π 1/(1 + 2n̄). A colour wheel shows φ; the orbifold's φ and −φ,
-one point, take the colour of the one in [0, π]. A quenched ring is drawn flat: the Dirichlet
-state holds X at the brane everywhere, and on average it stays there.
+n̄/(1 + 2n̄), the second weighing Π 1/(1 + 2n̄). The string is drawn where φ puts it (on the
+orbifold, φ and −φ one point, at the one in [0, π]); a twisted string is pinned at its fixed point.
+A quenched ring is drawn at rest at one point: the Dirichlet state holds X at the brane everywhere,
+and on average it stays there. A probe's energy runs along the string in white, thickening it; the
+dot is σ = 0, where the probe struck.
 
 One uniform number picks the discrete parts (sector, zero modes, which Gaussian), by their
 cumulative probabilities in order of energy, and fixed normal deviates the waves; as the ring cools
@@ -593,7 +601,7 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-instrument.js         the descriptor: everything but the page
 2dcft/src/2dcft-main.js               page wiring and views
 2dcft/src/2dcft-tour.js               the guided tour
-2dcft/src/2dcft-sheet.js              the Sheet view's physics: the probe's pulses and the field
+2dcft/src/2dcft-sheet.js              the String view's physics: the probe's pulses and the field
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
@@ -621,7 +629,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   continuous families of other boundary conditions are not offered, and T, O and I's boundary states
   (SU(2)₁'s, divided by the solid's group) are not built: there a Quench heats. A quenched ring
   stays the smoothed boundary state as it cools; it never thermalises.
-* **The Sheet draws a warm ring's pulses as a cold ring's**, over the ring's heat (its field's
+* **The String draws a warm ring's pulses as a cold ring's**, over the ring's heat (its field's
   waves, or an even glow). Their exact shape on a warm ring needs the torus's three-point function
   ⟨O T O⟩, which is not computed. Its field is one coherent state's mean, without the vacuum's
   fluctuations and the coherent state's own spread, and its time is slowed to a trip a second.
@@ -763,7 +771,7 @@ lines. A probe's rings are trimmed the same way.
   E. C. G. Sudarshan, "Equivalence of semiclassical and quantum mechanical descriptions of
   statistical light beams", *Phys. Rev. Lett.* 10, 277–279 (1963),
   [doi:10.1103/PhysRevLett.10.277](https://doi.org/10.1103/PhysRevLett.10.277): a thermal state
-  of a field as a mixture of coherent states, its P function, which the Sheet samples.
+  of a field as a mixture of coherent states, its P function, which the String samples.
 
 ### Boundary states and quenches
 
