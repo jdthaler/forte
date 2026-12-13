@@ -1026,6 +1026,16 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
   const list = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'named'), families = GROUPS[0].params[0].options.map(([id]) => id);
   for (const [key] of NAMED_THEORIES) for (const theory of families) assert.equal(list.shows(P({ theory, ...list.sets(key, P({ theory })) })), key, `${key} chosen with ${theory} on show`);
   assert.deepEqual(list.sets('none', P({})), {});
+  // it lists the names in the family on show, and choosing one stays there
+  const offered = (theory) => NAMED_THEORIES.map(([key]) => key).filter((key) => list.offers(key, P({ theory })));
+  for (const [theory, want] of [['circle', 'su2 n2 dirac kt'], ['orbifold', 'kt ising2 z4 potts4'], ['parafermions', 'ising potts z4 z5'], ['coset', 'ising tricritical tetracritical'],
+    ['allBelow', 'ising tricritical potts tetracritical tricriticalPotts'], ['allOne', 'su2 n2 dirac kt ising2 z4 potts4 tetrahedral octahedral icosahedral'], ['allAbove', 'z5 tt']]) {
+    assert.equal(offered(theory).join(' '), want, `${theory}: the names it lists`);
+  }
+  for (const theory of families) {
+    assert.ok(list.offers('none', P({ theory })), `${theory}: —`);
+    for (const key of offered(theory)) assert.equal(list.sets(key, P({ theory })).theory, theory, `${key}, chosen with ${theory} on show, stays there`);
+  }
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3, lock: 24 })), 'dirac', 'the lock holding R² = 2: the Dirac fermion');
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3 })), 'none');
   assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 2 })), { theory: 'circle', radius: Math.SQRT2, lock: 0 }, 'R² = 2 is past a lock at 2');

@@ -57,9 +57,11 @@
 //   { type: 'noteBend', key, value }, { type: 'slide', key, value } and pressure: midi.js pageMpe)
 //   onParam(id, value, P, param, dragging)   id = '*' after a preset or reset
 // A shortcut: a page-only dropdown (pageOnly) that sets other parameters and names what they are,
-// with sets(value, P), the changes choosing it makes, and shows(P), the option it names now (2d
-// CFTs' Named theory). The shell applies it and keeps it following; the plugins' window draws it
-// too, from the page's own code (native/plugin/editor.html), setting the parameters it names.
+// with sets(value, P), the changes choosing it makes, shows(P), the option it names now, and
+// optionally offers(value, P), whether it lists an option with the settings as they are (2d CFTs'
+// Named theory lists the family's). The shell applies it and keeps it following; the plugins'
+// window draws it too, from the page's own code (native/plugin/editor.html), setting the
+// parameters it names.
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
@@ -486,6 +488,14 @@ export function createShell(cfg) {
       c.input.setAttribute('aria-valuetext', c.val.textContent);
     }
   }
+  // a shortcut's list: the options it offers with the settings as they are, and the one it shows
+  const offer = ({ p, input }) => {
+    const list = p.options.filter(([k]) => k === shell.P[p.id] || p.offers(k, shell.P));
+    if (list.map(([k]) => k).join('\n') !== [...input.options].map((o) => o.value).join('\n')) {
+      input.replaceChildren(...list.map(([k, name]) => new Option(name, k)));
+    }
+    input.value = shell.P[p.id];
+  };
   // a readout whose format reads the other settings (fmt(v, P), two arguments) is written again when they change
   const readOthers = (ids) => {
     for (const [id, c] of controls) if (!ids.includes(id) && c.p.fmt?.length > 1 && c.p.type !== 'select' && c.p.type !== 'checkbox') refresh(id);
@@ -503,6 +513,7 @@ export function createShell(cfg) {
   };
   const refreshVisibility = () => {
     for (const { p, wrap } of controls.values()) wrap.hidden = p.showIf ? !p.showIf(shell.P) : false;
+    for (const c of controls.values()) if (c.p.offers) offer(c);
     for (const [note, ids] of groupNotes) note.hidden = ids.some((id) => !controls.get(id)?.wrap.hidden);
   };
   // a control moved: the menu names the preset the sound is now, or says Custom configuration, and

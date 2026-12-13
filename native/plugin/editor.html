@@ -492,7 +492,15 @@ async function buildShortcuts() {
     if (list.some((p, i) => naturals[i] === undefined)) return null;
     return Object.fromEntries(list.map((p, i) => [p.id, p.type === 'select' ? p.options[Math.round(naturals[i])]?.[0] : p.type === 'checkbox' ? naturals[i] > 0.5 : naturals[i]]));
   };
-  follow = () => { const P = settings(); if (P) for (const { s, el } of shortcuts) el.value = s.shows(P); };
+  // each names what the settings are now, among the options it offers with them (offers(value, P))
+  follow = () => {
+    const P = settings();
+    if (P) for (const { s, el } of shortcuts) {
+      const now = s.shows(P), list = s.options.filter(([k]) => k === now || !s.offers || s.offers(k, P));
+      if (list.map(([k]) => k).join('\n') !== [...el.options].map((o) => o.value).join('\n')) el.replaceChildren(...list.map(([k, name]) => option(name, k)));
+      el.value = now;
+    }
+  };
   follow();
 }
 
