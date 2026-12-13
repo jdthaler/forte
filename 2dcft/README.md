@@ -119,8 +119,12 @@ a heavy representation whose S-transformed terms cancel to rounding is summed di
 tests check both against Z(τ) summed level by level, modular invariance of all sixty to 1e-12, whole
 degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising model against the free
 Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature Cardy's ⟨Δ⟩ = c(π²/6β²)(…) +
-c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. The
-Moduli space view draws the sixty up its left edge by c, from Ising at the top down to c = 1.
+c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
+Central charge at 0 < c < 1 the Theory space view draws the sixty, m across and A, D and E down, and
+beside them the Kac table of the one chosen, each (r, s) with its h: a cell is mint where the theory
+pairs that representation with itself (a scalar field), orange where it pairs it with another (a
+spinning field), half and half where it does both, and dim where the series leaves it out; the
+lightest field is outlined. The pairs are the engine's own, the terms of its Z.
 
 **Past c = 1: the theories known up to c = 3/2.** Above c = 1 there is no classification, and
 none of a gap: the numerical bootstrap finds no theory just above 1 (Kousvos, Piazza and Vichi),
@@ -155,17 +159,21 @@ against the theories they meet: ℤ₂ and ℤ₃ parafermions are the Ising and
 ℤ₄ is the orbifold at √3, W₃(4, 5) is the Potts model again, the coset with l = 1 is the minimal
 model m = k + 2, and with k = l = 2 it is the orbifold at √6. A Quench lets go of the identity's
 Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them but the Ising model times a D or E series. None has
-a radius. The Moduli space view draws them up its right edge by c, from c = 1 at the bottom to 3/2
-at the top, in four columns: Ising × a minimal model, the parafermions, the N = 1 models, and the
-rest.
+a radius. With Central charge at 1 < c < 3/2 the Theory space view draws them along an axis of c,
+a row for each family (ℤ_k, N = 1, Ising ×, W₃, the cosets, tricritical Ising²), the chosen
+family's rows lit, with the stretch from 1 to 8/7, where none is known, shaded; a dashed line through the chosen theory's c meets the
+others there (three at 7/5: the ℤ₈ parafermions, the N = 1 model at m = 10 and tricritical Ising²).
 
-**Choosing a theory.** The Theory knob picks a family, and the controls under it one theory in
-it: c < 1, the minimal models, a Series knob (A, D or E) and an m knob from 3 to 30; Circle and
-Orbifold, the Radius; T O I, the three isolated c = 1 theories, from a list; ℤ_k, a k knob from
-5 to 9; N = 1, the m knob, from 5; Ising ×, the Series and m knobs for the minimal model beside
-the Ising model; and Other, a list of the five left: W₃(5, 6), W₃(6, 7), the two cosets and
-tricritical Ising². Where a series has no model at the m set (D below 5, E but at 11, 12, 17,
-18, 29 and 30), the nearest m it has plays, and the m readout names it.
+**Choosing a theory.** A Central charge switch picks the range, and the controls under it one
+theory there. 0 < c < 1: a Series knob (A, D or E) and an m knob from 3 to 30; where a series has
+no model at the m set (D below 5, E but at 11, 12, 17, 18, 29 and 30), the nearest m it has plays,
+and the m readout names it. c = 1: a Theory knob, Circle, Orbifold, T, O or I, and on the two
+lines the Radius. 1 < c < 3/2: a Family knob, ℤ_k, N = 1, Ising × or Other, and under it a k knob
+from 5 to 9, an m knob (the N = 1 models from 5), a Series knob and an m knob for the minimal model
+beside the Ising model (from 4 on the A series), or a list of the others (W₃(5, 6), W₃(6, 7), the
+two cosets, tricritical Ising²): ninety-five theories in all. Ising × Ising, at c = 1, is the
+orbifold at R = √2 and plays there.
+The Theory space view draws whichever range is chosen.
 
 ### 2. A ring of it
 
@@ -245,9 +253,10 @@ state. The Radius knob, labelled Radius = 1/Radius, goes from 1 to 8: R and 1/R 
 (T-duality), so a radius below 1 is its inverse's. Spectral flow draws every line against R from 1
 to 8, as Δ/Δ_gap: the momentum ladder flat, the oscillations and windings rising away from the
 self-dual point. On the orbifold the twisted states are the lightest up to R = 2, and every momentum,
-winding and oscillation line moves against them. The Moduli space view draws the catalog: the
-circle line, the orbifold line rising from it at the Kosterlitz–Thouless point, the three isolated
-theories, the special points named, and each ringing key as a glow.
+winding and oscillation line moves against them. With Central charge at c = 1 the Theory space
+view draws the catalog, its moduli space: the circle line, the orbifold line rising from it at the
+Kosterlitz–Thouless point, the three isolated theories, the special points named, and each ringing
+key as a glow.
 
 | Preset | Theory | R | What it is |
 |---|---|---|---|
@@ -277,7 +286,7 @@ primaries, the more of the travel a point holds: at N = 24, R = 1 holds the knob
 1.142, where it meets 4/3. The last holds out to the travel's end, R = 8. So the knob,
 the mod wheel and the XY pad step from one rational theory to the next and never stop between
 (a ringing note glides to the new radius in about 50 ms, as it does for any move of the knob). The
-model's lock is the same for R and 1/R (T-duality), and with the lock off it is the knob itself. The Moduli
+model's lock is the same for R and 1/R (T-duality), and with the lock off it is the knob itself. The Theory
 space view ticks the rationals held, longer the fewer primaries, and names the one the ring sits
 on. The plugins show the knob's own radius: a host's text for a value can't read the lock.
 

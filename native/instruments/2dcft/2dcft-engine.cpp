@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 #include "forte/dsp.h"
 #include "forte/fdlibm.h"
@@ -398,11 +399,10 @@ uint64_t mix(uint64_t x) {
   x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
   return x ^ (x >> 31);
 }
-// the Theory control's choice: the minimal models (and Ising times one) through the Minimal model
-// control, the others past c = 1 through their own
-// The theory the controls name (2dcft-params.js theoryId): the Theory control's family, and in it the isolated theory,
-// the series and m, k or the other theory. m is the nearest the family has: D from 5, E only at 11, 12, 17, 18, 29
-// and 30, the N = 1 models from 5.
+// The theory the controls name (2dcft-params.js theoryId): the Central charge switch's range, and in it the minimal
+// model by series and m (m the nearest the series has: D from 5, E only at 11, 12, 17, 18, 29 and 30), the c = 1
+// theory, or past c = 1 the Family's theory by k, m (the N = 1 models from 5, Ising × the A series from 4: at 3 it
+// is Ising², c = 1) or the Other list.
 int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, at each A, then D (m ≥ 5), then E
   static constexpr int E_AT[] = {11, 12, 17, 18, 29, 30};
   const auto hasE = [](int q) { for (int e : E_AT) if (e == q) return true; return false; };
@@ -413,18 +413,23 @@ int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, a
   return i + (series == series_::D ? 1 : series == series_::E ? 1 + (m >= 5) : 0);
 }
 Theory theoryOf(const double *P) {
-  const int t = std::clamp((int)std::lround(P[p::theory]), 0, (int)theory_::other);
-  const int series = std::clamp((int)std::lround(P[p::series]), 0, (int)series_::E);
-  const int m = std::clamp((int)std::lround(P[p::m]), 3, 30);
-  switch (t) {
-    case theory_::isolated: return static_cast<Theory>(TETRAHEDRAL + std::clamp((int)std::lround(P[p::isolated]), 0, 2));
-    case theory_::minimal: return static_cast<Theory>(MINIMAL0 + minimalIndex(series, m));
-    case theory_::ising: return static_cast<Theory>(ISING0 + minimalIndex(series, m));
-    case theory_::parafermions: return static_cast<Theory>(BEYOND0 + std::clamp((int)std::lround(P[p::k]), 5, 9) - 5);
-    case theory_::superconformal: return static_cast<Theory>(BEYOND0 + 5 + std::max(m, 5) - 5);
-    case theory_::other: return static_cast<Theory>(BEYOND0 + 31 + std::clamp((int)std::lround(P[p::other]), 0, 4));
-    default: return t == theory_::orbifold ? ORBIFOLD : CIRCLE;
+  const int charge = std::clamp((int)std::lround(P[p::charge]), 0, (int)charge_::above);
+  if (charge == charge_::below) {
+    const int series = std::clamp((int)std::lround(P[p::series]), 0, (int)series_::E);
+    return static_cast<Theory>(MINIMAL0 + minimalIndex(series, std::clamp((int)std::lround(P[p::m]), 3, 30)));
   }
+  if (charge == charge_::above) {
+    const int series = std::clamp((int)std::lround(P[p::series]), 0, (int)series_::E);
+    const int m = std::clamp((int)std::lround(P[p::m]), 3, 30);
+    switch (std::clamp((int)std::lround(P[p::family]), 0, (int)family_::other)) {
+      case family_::parafermions: return static_cast<Theory>(BEYOND0 + std::clamp((int)std::lround(P[p::k]), 5, 9) - 5);
+      case family_::superconformal: return static_cast<Theory>(BEYOND0 + 5 + std::max(m, 5) - 5);
+      case family_::ising: return static_cast<Theory>(ISING0 + minimalIndex(series, series == series_::A ? std::max(m, 4) : m));
+      default: return static_cast<Theory>(BEYOND0 + 31 + std::clamp((int)std::lround(P[p::other]), 0, 4));
+    }
+  }
+  // c = 1: the circle, the orbifold, T, O, I, in the catalog's order (2dcft-model.h Theory)
+  return static_cast<Theory>(std::clamp((int)std::lround(P[p::theory]), 0, (int)theory_::icosahedral));
 }
 Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, PROBES - 1)); }
 bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }

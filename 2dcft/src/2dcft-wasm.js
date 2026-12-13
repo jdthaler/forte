@@ -113,7 +113,9 @@ export async function wasmModel() {
       if (!m) return null;
       const n = x.cft_minimal_labels(T(t));
       return { m, series: String.fromCharCode(x.cft_minimal_series(T(t))), c: x.cft_central_charge(T(t)), labels: n, vacuum: x.cft_minimal_vacuum(T(t)), lightest: x.cft_minimal_lightest(T(t)),
-        h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b) };
+        h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b),
+        // its partition function's terms, mult × χ_a χ̄_b
+        pairs: () => call(3, 4 * n, (at) => x.cft_minimal_pairs(T(t), at, 4 * n)).map(([a, b, mult]) => ({ a, b, mult })) };
     },
     // the theories past c = 1, for the tests: a family's member ('Z' parafermions k = a, 'C' the coset (a, b), 'W' W₃(a,
     // a + 1)), its torus partition function, its number of representations and one's character at real β (dual: from

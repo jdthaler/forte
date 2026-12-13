@@ -107,6 +107,14 @@ FORTE_EXPORT double cft_minimal_h(int t, int a) { return minimal::h(theoryOf(t),
 FORTE_EXPORT double cft_minimal_s(int t, int a, int b) { return minimal::S(theoryOf(t), a, b); }
 FORTE_EXPORT int cft_minimal_vacuum(int t) { return minimal::vacuum(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_lightest(int t) { return minimal::lightest(theoryOf(t)); }
+// its partition function's terms, mult × χ_a χ̄_b: (a, b, mult) triples, as many as fit in max (returns how many)
+FORTE_EXPORT int cft_minimal_pairs(int t, double *out, int max) {
+  if (!isMinimal(theoryOf(t))) return 0;
+  const std::vector<minimal::Pair> &ps = minimal::pairs(theoryOf(t));
+  const int n = std::min((int)ps.size(), max);
+  for (int i = 0; i < n; i++) { out[3 * i] = ps[i].a; out[3 * i + 1] = ps[i].b; out[3 * i + 2] = ps[i].mult; }
+  return n;
+}
 // the theories past c = 1 (2dcft-rational.h), for the tests: a family's member (kind 'Z', 'C' or 'W' as a char
 // code) outside the catalog too: its torus partition function, its number of representations, and one's
 // character at real β, summed over its levels or (dual) from its modular transform

@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, ISOLATED, OTHERS } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, KNOWN, OTHERS } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -755,7 +755,7 @@ test('the probe applies to new notes: a ringing ring keeps what struck it', () =
 });
 test('a key struck again after the theory or the probe changed is a new ring of the new one: the old one is let go as at key-up', () => {
   const f = keyFreq(57), osc = f * 1.618034 ** 4; // the golden ring's unit of winding, R⁴ × the note (no line of the new rings near it)
-  for (const [id, value] of [['theory', 'isolated'], ['probe', 'energy']]) {
+  for (const [id, value] of [['theory', 'tetrahedral'], ['probe', 'energy']]) {
     const events = [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.35), 'param', id, value], [at(0.4), 'on', 57, 0.7]];
     const x = mono(P({ cooling: 20 }), events, 2.5), fresh = mono(P({ cooling: 20, [id]: value }), [[at(0.4), 'on', 57, 0.7]], 2.5);
     const before = phasor(x, osc, 0.05, 0.25).amp, after = phasor(x, osc, 2, 2.5).amp;
@@ -928,11 +928,14 @@ test('the Rational lock holds every R² = p/q (lowest terms) with 2pq primaries 
   for (const [K, R2] of [[0.87, 3 / 4], [1.15, 4 / 3]]) near(M.lockedRadius(K, 24) ** 2, R2, 1e-12, `N = 24: knob ${K} on R² = ${R2}`);
   for (const K of [0.125, 0.4, 1, 1.618034, 3.3, 8]) near(M.lockedRadius(K, 0), K, 1e-14, `off: ${K}`);
 });
-test('the theory controls name the same theory on the page as in the engine: every family, every place of its knob or list', () => {
-  const combos = [{ theory: 'circle' }, { theory: 'orbifold' }, ...ISOLATED.map(([isolated]) => ({ theory: 'isolated', isolated })), ...OTHERS.map(([other]) => ({ theory: 'other', other }))];
-  for (const theory of ['minimal', 'ising']) for (const series of ['A', 'D', 'E']) for (let m = 3; m <= 30; m++) combos.push({ theory, series, m });
-  for (let k = 5; k <= 9; k++) combos.push({ theory: 'parafermions', k });
-  for (let m = 3; m <= 30; m++) combos.push({ theory: 'superconformal', m });
+test('the theory controls name the same theory on the page as in the engine: every range of c, every family past c = 1, every place of their knobs and lists; the known theories past c = 1 in order of c', () => {
+  const combos = [...C1.map((theory) => ({ charge: 'one', theory })), ...OTHERS.map(([other]) => ({ charge: 'above', family: 'other', other }))];
+  for (let k = 5; k <= 9; k++) combos.push({ charge: 'above', family: 'parafermions', k });
+  for (const series of ['A', 'D', 'E']) for (let m = 3; m <= 30; m++) combos.push({ charge: 'below', series, m }, { charge: 'above', family: 'ising', series, m });
+  for (let m = 3; m <= 30; m++) combos.push({ charge: 'above', family: 'superconformal', m });
+  // past c = 1, in order of c (exactly, as fractions), and each one's c the engine's
+  for (let i = 0; i + 1 < KNOWN.length; i++) assert.ok(KNOWN[i][2][0] * KNOWN[i + 1][2][1] <= KNOWN[i + 1][2][0] * KNOWN[i][2][1], `${KNOWN[i][0]} before ${KNOWN[i + 1][0]}`);
+  for (const [id, , [n, d]] of KNOWN) near(M.centralCharge(id), n / d, 1e-12, `${id}: c = ${n}/${d}`);
   const bL = new Float32Array(BL), bR = new Float32Array(BL), seen = new Set();
   for (const c of combos) {
     const e = new Engine(FS);
@@ -947,22 +950,30 @@ test('the theory controls name the same theory on the page as in the engine: eve
     assert.deepEqual(theoryId(P(controlsOf(want))), want, `${want}: its controls name it`);
     seen.add(want);
   }
-  assert.equal(seen.size, M.THEORIES.length, 'every theory is reached');
+  // every theory is reached but Ising × Ising, c = 1, which is the orbifold at R = √2 (a test above)
+  assert.equal(seen.size, M.THEORIES.length - 1, 'every theory is reached');
+  assert.ok(!seen.has('IA3') && controlsOf('IA3').theory === 'orbifold' && Math.abs(controlsOf('IA3').radius - Math.SQRT2) < 1e-15, 'Ising² plays as the orbifold at √2');
+  // past c = 1 the families reach the known theories, and only them (the Theory space view draws those)
+  const past = [...seen].filter((t) => controlsOf(t).charge === 'above');
+  assert.deepEqual(past.sort(), KNOWN.map(([id]) => id).sort(), 'past c = 1, the known theories');
   // a series without a model at the m set plays the nearest it has, and the m readout names it
   const m = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'm');
   for (const [o, want] of [[{ series: 'E', m: 3 }, 'm = 11'], [{ series: 'E', m: 15 }, 'm = 17'], [{ series: 'E', m: 24 }, 'm = 29'], [{ series: 'D', m: 3 }, 'm = 5'], [{ series: 'A', m: 3 }, 'm = 3']]) {
-    assert.equal(m.fmt(o.m, P({ theory: 'minimal', ...o })), want, JSON.stringify(o));
+    assert.equal(m.fmt(o.m, P({ charge: 'below', ...o })), want, JSON.stringify(o));
   }
-  assert.equal(m.fmt(3, P({ theory: 'superconformal' })), 'm = 5', 'the N = 1 models from 5');
+  // past c = 1, the N = 1 models from m = 5 and Ising × the A series from 4 (at 3 it is Ising², c = 1)
+  for (const [o, want] of [[{ family: 'superconformal', m: 3 }, 'm = 5'], [{ family: 'ising', series: 'A', m: 3 }, 'm = 4'], [{ family: 'ising', series: 'D', m: 3 }, 'm = 5'], [{ family: 'ising', series: 'E', m: 13 }, 'm = 12']]) {
+    assert.equal(m.fmt(o.m, P({ charge: 'above', ...o })), want, JSON.stringify(o));
+  }
   assert.equal(m.fmt(7), 'm = 7', 'without the other settings: the knob\'s');
 });
 test('the Radius readout shows the R² the lock holds the ring on, and the knob\'s own radius with the lock off, off the two lines, and wherever the other settings are not given (the plugins\' text, its widest)', () => {
   const radius = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'radius');
-  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 24 }), 'R² = 2');
-  assert.equal(radius.fmt(0.9, { theory: 'orbifold', lock: 24 }), 'R² = 1');
-  assert.equal(radius.fmt(1.22, { theory: 'circle', lock: 12 }), 'R² = 3/2');
-  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 0 }), '1.300 √α′');
-  assert.equal(radius.fmt(1.3, { theory: 'minimal', lock: 24 }), '1.300 √α′');
+  assert.equal(radius.fmt(1.3, { charge: 'one', theory: 'circle', lock: 24 }), 'R² = 2');
+  assert.equal(radius.fmt(0.9, { charge: 'one', theory: 'orbifold', lock: 24 }), 'R² = 1');
+  assert.equal(radius.fmt(1.22, { charge: 'one', theory: 'circle', lock: 12 }), 'R² = 3/2');
+  assert.equal(radius.fmt(1.3, { charge: 'one', theory: 'circle', lock: 0 }), '1.300 √α′');
+  assert.equal(radius.fmt(1.3, { charge: 'below', theory: 'circle', lock: 24 }), '1.300 √α′');
   assert.equal(radius.fmt(1.3), '1.300 √α′');
 });
 test('the engine takes the locked radius: a knob near R = 1 with the lock on plays R = 1, the lock elsewhere plays its radius, and the wheel full up still reaches R = 8', () => {

@@ -1,6 +1,7 @@
-forte 2dcft 0.3.0
-theory 4
-isolated 0
+forte 2dcft 0.4.0
+charge 2
+theory 0
+family 0
 series 0
 m 3
 k 5
