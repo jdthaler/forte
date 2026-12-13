@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, theoryId } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, KNOWN, C1, theoryId } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { probeDensity, seed, fieldState, fieldGrid } from './2dcft-sheet.js';
@@ -23,14 +23,18 @@ const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
 const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
 // the theories past c = 1: Ising × each minimal model (IA3 …) and the others (Z5 …), by id, with their names
 const PAST = new Map([...ISINGS, ...BEYONDS]);
+// the known theories past c = 1 by id: their names as the Theory knob gives them, and their c as [n, d]
+const KNOWN_NAME = new Map(KNOWN.map(([id, name]) => [id, name]));
+const KNOWN_C = new Map(KNOWN.map(([id, , c]) => [id, c]));
+const C1_IDS = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral'];
 // the theory the controls name: the Theory control's, its minimal model's, Ising times that, or the one past c = 1
 const theoryOf = theoryId;
 // a theory's name in the views' readouts
-const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? PAST.get(t) ?? t;
+const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? KNOWN_NAME.get(t) ?? PAST.get(t) ?? t;
 // a theory's central charge (kept: the views ask every frame)
 const charges = new Map();
 const cOf = (t) => charges.get(t) ?? charges.set(t, model.centralCharge(t)).get(t);
-const onLine = (t) => t === 'circle' || t === 'orbifold';
+const onLine = (t) => t === 'circle' || t === 'orbifold'; // (of a theory's id)
 // the radius the controls give the next ring: the Radius knob, drawn onto the rational radii by the
 // Rational lock (as the engine does); and the rationals the lock holds, R² = p/q
 const radiusOf = (P) => (P.lock > 0 ? model.lockedRadius(P.radius, P.lock) : P.radius);
@@ -94,29 +98,23 @@ function playing() {
   return play;
 }
 
-// ---- Moduli space: the circle line, the orbifold line, and T, O, I ---------------------------------
+// ---- Theory space: where the controls' theory is, a map for each range of c ----------------------------
+// 0 < c < 1: the minimal models, m across and series down, and the Kac table of the one chosen; c = 1: the moduli
+// space, the circle line, the orbifold line and T, O, I; 1 < c < 3/2: the known theories on an axis of c, one row
+// for each family. The ring marks the controls' theory; each ringing key in the range glows where its ring is.
 const SPECIAL = {
   // [R, name, rank]: names are placed by rank, lowest first, as room allows
   circle: [[1, 'SU(2)²', 1], [Math.sqrt(1.5), 'N = 2', 6], [Math.sqrt(2), 'Dirac', 2], [2, 'KT', 0], [Math.sqrt(6), 'N = 2', 7], [3], [4], [6], [8]],
   orbifold: [[Math.sqrt(1.5), 'N = 2', 8], [Math.sqrt(2), 'Ising²', 3], [Math.sqrt(3), 'ℤ₄ pf', 5], [2, '4-Potts', 4], [Math.sqrt(6), 'N = 2', 9], [3], [4], [8]],
 };
 const RMAX = 8;
-animate(() => {
-  const { ctx, w, h } = fit($('#moduli'));
-  ctx.clearRect(0, 0, w, h);
-  const P = shell.P, pad = 14, x0 = pad + 40, x1 = w - pad, yC = h - pad - 14, yTop = pad + 4;
+function drawModuli(ctx, w, h, P) {
+  const pad = 14, x0 = pad + 40, x1 = w - pad, yC = h - pad - 14, yTop = pad + 4;
   // the circle line from R = 1 (left) to 8, logarithmic; the orbifold line up from its R = 1 at the
   // circle's R = 2, to 8
   const X = (R) => x0 + ((x1 - x0) * Math.log(R)) / Math.log(RMAX);
   const xKT = X(2), Y = (R) => yC - ((yC - yTop) * Math.log(R)) / Math.log(RMAX);
-  const xc = pad + 4, yAt = (c) => yC - ((yC - yTop - 22) * (1 - c)) / 0.5; // the minimal models' axis: c from ½ to 1
-  // the theories past c = 1 up the right edge, from c = 1 just above the circle line to 3/2 at the top, in four
-  // columns: Ising × a minimal model, the ℤ_k parafermions, the N = 1 models, and the rest
-  const xr = x1 - 24, yP = (c) => yC - 14 - ((yC - 14 - yTop - 16) * (c - 1)) / 0.5;
   const at = (theory, R) => {
-    const mm = MINIMAL.get(theory);
-    if (mm) return [xc + { A: 0, D: 5, E: 10 }[mm.series], yAt(1 - 6 / (mm.m * (mm.m + 1)))];
-    if (PAST.has(theory)) return [xr + 8 * (theory[0] === 'I' ? 0 : theory[0] === 'Z' ? 1 : theory[0] === 'N' ? 2 : 3), yP(cOf(theory))];
     const r = R < 1 ? 1 / R : R; // T-duality: R and 1/R are one theory
     if (theory === 'circle') return [X(Math.min(r, RMAX)), yC];
     if (theory === 'orbifold') return [xKT, Y(Math.min(r, RMAX))];
@@ -164,25 +162,6 @@ animate(() => {
       if (label) names.push({ x, y, label, rank, theory });
     }
   }
-  // the minimal models: up the left edge by c, from Ising (c = ½, top) down to where they crowd in under c = 1, the
-  // circle line's level; A, D and E side by side
-  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(xc, yAt(0.5)); ctx.lineTo(xc, yC); ctx.stroke(); ctx.lineWidth = 1;
-  for (const [id] of MINIMALS) {
-    const [x, y] = at(id, 1);
-    ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 2 * Math.PI); ctx.fill();
-  }
-  taken.push({ l: xc - 3, r: xc + 16, t: yAt(0.5) - 3, b: yC + 3 });
-  place('c < 1', [[xc - 4, yAt(0.5) - 6, 'left']]);
-  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(xr - 5, yP(1)); ctx.lineTo(xr - 5, yP(1.5)); ctx.stroke(); ctx.lineWidth = 1;
-  for (const id of PAST.keys()) {
-    const [x, y] = at(id, 1);
-    ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 2 * Math.PI); ctx.fill();
-  }
-  taken.push({ l: xr - 8, r: xr + 28, t: yP(1.5) - 3, b: yP(1) + 3 });
-  place('1 < c < 3/2', [[x1, yP(1.5) - 6, 'right']]);
-  place('Ising', [[xc + 19, yAt(0.5) + 4, 'left'], [xc + 19, yAt(0.5) + 16, 'left']]);
   for (const t of Object.keys(ISOLATED)) {
     const [x, y] = at(t, 1);
     ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
@@ -204,6 +183,7 @@ animate(() => {
   ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   // each ringing key: a glow, as big and bright as it is hot
   for (const r of live()) {
+    if (!C1_IDS.includes(r.theory)) continue;
     const [x, y] = at(r.theory, r.R), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
     const g = ctx.createRadialGradient(x, y, 0, x, y, 6 + 18 * glow);
     g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
@@ -212,9 +192,137 @@ animate(() => {
   }
   ctx.globalAlpha = 1;
   const fr = P.lock > 0 && onLine(P.theory) ? rationalAt(Rc, P.lock) : null;
-  $('#moduli-read').textContent = !onLine(P.theory) ? `${nameOf(theoryOf(P))}: no radius`
-    : `${P.theory} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
-}, $('#moduli'));
+  return !onLine(P.theory) ? `c = 1 · ${C1.find(([id]) => id === P.theory)?.[1] ?? P.theory}: no radius`
+    : `c = 1 · ${P.theory} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
+}
+
+// 0 < c < 1: the minimal models, m across and the series A, D, E down; beside them the Kac table of the one chosen,
+// h_{r,s} for 1 ≤ r ≤ m − 1 (down) and 1 ≤ s ≤ m (across), a cell lit where the theory has that representation:
+// mint where it pairs with itself (a scalar), orange where it pairs with another (a spinning field), both where
+// both. (r, s) and (m − r, m + 1 − s) are one representation, so the table is the same turned half round.
+const kacs = new Map();
+const kacOf = (t) => {
+  if (kacs.has(t)) return kacs.get(t);
+  const mm = model.minimal(t), pairs = mm.pairs(), m = mm.m, labels = [];
+  for (let a = 0; a < mm.labels; a++) labels.push({ h: mm.h(a), self: false, other: false });
+  for (const { a, b } of pairs) { if (a === b) labels[a].self = true; else labels[a].other = labels[b].other = true; }
+  const labelOf = (hh) => labels.findIndex((l) => Math.abs(l.h - hh) < 1e-9);
+  const cells = [];
+  for (let r = 1; r < m; r++) for (let s = 1; s <= m; s++) {
+    const n = ((m + 1) * r - m * s) ** 2 - 1, d = 4 * m * (m + 1), a = labelOf(n / d);
+    cells.push({ r, s, n, d, a, self: a >= 0 && labels[a].self, other: a >= 0 && labels[a].other, lightest: a === mm.lightest });
+  }
+  const k = { m, series: mm.series, cells, primaries: pairs.reduce((x, p) => x + p.mult, 0) };
+  kacs.set(t, k);
+  return k;
+};
+const fracText = (n, d) => { const g = gcdOf(Math.abs(n), d); return n === 0 ? '0' : d / g === 1 ? `${n / g}` : `${n / g}/${d / g}`; };
+const gcdOf = (a, b) => (b ? gcdOf(b, a % b) : a);
+function drawMinimal(ctx, w, h, P) {
+  const t = theoryOf(P), mm = MINIMAL.get(t), k = kacOf(t), pad = 14, split = Math.round(w * 0.46);
+  ctx.font = '10px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
+  // the ladder: m from 3 to 30 across, A, D and E down
+  const lx0 = pad + 14, lx1 = split - pad, X = (m) => lx0 + ((lx1 - lx0) * (m - 3)) / 27;
+  const rows = { A: h * 0.34, D: h * 0.52, E: h * 0.7 };
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
+  for (const [sr, y] of Object.entries(rows)) ctx.fillText(sr, lx0 - 8, y + 3);
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(X(3), rows.A); ctx.lineTo(X(30), rows.A); ctx.moveTo(X(5), rows.D); ctx.lineTo(X(30), rows.D); ctx.stroke(); ctx.lineWidth = 1;
+  ctx.fillStyle = css('--muted');
+  for (const [id] of MINIMALS) {
+    const m = +id.slice(1), y = rows[id[0]];
+    ctx.beginPath(); ctx.arc(X(m), y, 2.2, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  for (const m of [3, 10, 20, 30]) ctx.fillText(m, X(m), rows.E + 26);
+  ctx.fillText('m', (lx0 + lx1) / 2, rows.E + 40);
+  // c along the top: ½ at the Ising model, crowding up to 1
+  for (const [m, c] of [[3, '½'], [10, '52/55'], [30, '→ 1']]) ctx.fillText(c, X(m), rows.A - 16);
+  ctx.textAlign = 'right'; ctx.fillText('c', lx0 - 8, rows.A - 16);
+  for (const r of live()) {
+    const lm = MINIMAL.get(r.theory);
+    if (!lm) continue;
+    const x = X(lm.m), y = rows[lm.series], glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 5 + 12 * glow);
+    g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
+    ctx.globalAlpha = 0.35 + 0.65 * glow; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, 5 + 12 * glow, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(X(mm.m), rows[mm.series], 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+  // the Kac table
+  const kx0 = split + 18, ky0 = pad + 14, cell = Math.min((w - pad - kx0) / k.m, (h - pad - ky0) / (k.m - 1));
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  ctx.fillText('s →', kx0 + (cell * k.m) / 2, ky0 - 5);
+  ctx.save(); ctx.translate(kx0 - 6, ky0 + (cell * (k.m - 1)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('← r', 0, 0); ctx.restore();
+  const mint = css('--accent'), orange = css('--accent-2'), grid = css('--grid');
+  const label = cell >= 26 ? 10 : cell >= 19 ? 8 : 0;
+  for (const c of k.cells) {
+    const x = kx0 + (c.s - 1) * cell, y = ky0 + (c.r - 1) * cell, inset = cell > 6 ? 1 : 0;
+    ctx.globalAlpha = c.self || c.other ? 0.85 : 0.35;
+    ctx.fillStyle = c.self && c.other ? mint : c.self ? mint : c.other ? orange : grid;
+    ctx.fillRect(x + inset, y + inset, cell - 2 * inset, cell - 2 * inset);
+    if (c.self && c.other) { ctx.fillStyle = orange; ctx.beginPath(); ctx.moveTo(x + cell - inset, y + inset); ctx.lineTo(x + cell - inset, y + cell - inset); ctx.lineTo(x + inset, y + cell - inset); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (c.lightest) { ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3); ctx.lineWidth = 1; }
+    if (label) { ctx.font = `${label}px system-ui, sans-serif`; ctx.fillStyle = c.self || c.other ? '#0b0c0f' : css('--muted'); ctx.fillText(fracText(c.n, c.d), x + cell / 2, y + cell / 2 + label / 3); }
+  }
+  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+  // its name (or its m and series where it has none), c and how many primary fields it has
+  return `${mm.name.replace(/ \((m = [^)]*)\)/, '').replace(': ', ' · ')} · ${k.primaries} primaries`;
+}
+
+// 1 < c < 3/2: the known theories on an axis of c, a row for each family (Ising × a minimal model's A, D and E a
+// little apart), the stretch from 1 to 8/7, where none is known, shaded. A line through the chosen theory's c
+// meets the others there.
+const KNOWN_ROWS = [['ℤ_k', /^Z/], ['N = 1', /^N/], ['Ising ×', /^I/], ['W₃', /^W/], ['cosets', /^C/], ['tricritical²', /^TT/]];
+function drawKnown(ctx, w, h, P) {
+  const pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 16;
+  const X = (c) => x0 + ((x1 - x0) * (c - 1)) / 0.5, rowY = (i) => yTop + ((yBot - yTop) * i) / (KNOWN_ROWS.length - 1);
+  const at = (id) => {
+    const c = KNOWN_C.get(id), i = KNOWN_ROWS.findIndex(([, re]) => re.test(id));
+    return [X(c[0] / c[1]), rowY(i) + (id[0] === 'I' ? { A: -3, D: 1, E: 5 }[id[1]] : 0)];
+  };
+  ctx.font = '10px system-ui, sans-serif';
+  // where none is known: from c = 1 to 8/7
+  ctx.fillStyle = css('--grid'); ctx.globalAlpha = 0.35; ctx.fillRect(X(1), yTop - 10, X(8 / 7) - X(1), yBot - yTop + 20); ctx.globalAlpha = 1;
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  ctx.save(); ctx.translate((X(1) + X(8 / 7)) / 2 + 3, (yTop + yBot) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('none known', 0, 0); ctx.restore();
+  ctx.textAlign = 'right';
+  KNOWN_ROWS.forEach(([name], i) => ctx.fillText(name, x0 - 10, rowY(i) + 3));
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1;
+  KNOWN_ROWS.forEach((_, i) => { ctx.beginPath(); ctx.moveTo(X(1), rowY(i)); ctx.lineTo(X(1.5), rowY(i)); ctx.stroke(); });
+  ctx.textAlign = 'center';
+  for (const [c, text] of [[1, '1'], [8 / 7, '8/7'], [6 / 5, '6/5'], [5 / 4, '5/4'], [4 / 3, '4/3'], [7 / 5, '7/5'], [1.5, '3/2']]) {
+    ctx.fillText(text, X(c), yBot + 16);
+    ctx.beginPath(); ctx.moveTo(X(c), yBot + 4); ctx.lineTo(X(c), yBot + 7); ctx.stroke();
+  }
+  ctx.fillText('c', X(1.25), yTop - 12);
+  const chosen = P.known, [cx, cy] = at(chosen);
+  ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(cx, yTop - 8); ctx.lineTo(cx, yBot + 4); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  ctx.fillStyle = css('--muted');
+  for (const [id] of KNOWN) { const [x, y] = at(id); ctx.beginPath(); ctx.arc(x, y, 2, 0, 2 * Math.PI); ctx.fill(); }
+  for (const r of live()) {
+    if (!KNOWN_C.has(r.theory)) continue;
+    const [x, y] = at(r.theory), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 5 + 12 * glow);
+    g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
+    ctx.globalAlpha = 0.35 + 0.65 * glow; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, 5 + 12 * glow, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+  ctx.textAlign = 'left';
+  return nameOf(chosen);
+}
+
+animate(() => {
+  const { ctx, w, h } = fit($('#space'));
+  ctx.clearRect(0, 0, w, h);
+  const P = shell.P;
+  $('#space-read').textContent = P.charge === 'below' ? drawMinimal(ctx, w, h, P) : P.charge === 'above' ? drawKnown(ctx, w, h, P) : drawModuli(ctx, w, h, P);
+}, $('#space'));
 
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------
 // A line's or a state's colour: its phase ψ between the two pickups, mint (--accent) in phase and

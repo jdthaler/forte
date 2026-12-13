@@ -21,7 +21,7 @@ Held, the ring gives its heat away, its energy falling as e^(−t/τ), and stays
   },
   {
     title: 'The radius',
-    views: ['Spectral flow', 'Moduli space'],
+    views: ['Spectral flow', 'Theory space'],
     preset: 'Self-dual point: SU(2) × SU(2)',
     set: { cooling: 8 },
     play: [note('A2', { dur: 9, vel: 0.8 }), { at: 1, set: { radius: 1.6 } }, { at: 2.5, set: { radius: 2.6 } }, { at: 4, set: { radius: 4 } }, { at: 5.5, set: { radius: 6 } }, { at: 7.5, set: { radius: 1 } }],
@@ -31,14 +31,14 @@ Away from it the lightest state is a unit of momentum: the momentum lines stay p
   },
   {
     title: 'The whole catalog',
-    views: ['Moduli space', 'Lines'],
+    views: ['Theory space', 'Lines'],
     play: [
       { at: 0, set: { theory: 'circle', radius: 1.414214 } }, chord('C3 G3 E4', { at: 0.05, dur: 1.6, vel: 0.6 }),
       { at: 2, set: { theory: 'orbifold', radius: 1.414214 } }, chord('C3 G3 E4', { at: 2.05, dur: 1.6, vel: 0.6 }),
       { at: 4, set: { theory: 'orbifold', radius: 2 } }, chord('C3 G3 E4', { at: 4.05, dur: 1.6, vel: 0.6 }),
-      { at: 6, set: { theory: 'isolated', isolated: 'tetrahedral' } }, chord('C3 G3 E4', { at: 6.05, dur: 1.6, vel: 0.6 }),
-      { at: 8, set: { theory: 'isolated', isolated: 'octahedral' } }, chord('C3 G3 E4', { at: 8.05, dur: 1.6, vel: 0.6 }),
-      { at: 10, set: { theory: 'isolated', isolated: 'icosahedral' } }, chord('C3 G3 E4', { at: 10.05, dur: 1.6, vel: 0.6 }),
+      { at: 6, set: { theory: 'tetrahedral' } }, chord('C3 G3 E4', { at: 6.05, dur: 1.6, vel: 0.6 }),
+      { at: 8, set: { theory: 'octahedral' } }, chord('C3 G3 E4', { at: 8.05, dur: 1.6, vel: 0.6 }),
+      { at: 10, set: { theory: 'icosahedral' } }, chord('C3 G3 E4', { at: 10.05, dur: 1.6, vel: 0.6 }),
     ],
     text: `Every unitary theory with central charge **c = 1** is here (Eberhardt and Levine proved in 2026 that there are no others): the circle line, the **orbifold** line (the boson with X and −X made one point), which meets it at the Kosterlitz–Thouless point, and three isolated theories.
 
