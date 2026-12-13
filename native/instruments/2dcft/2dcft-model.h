@@ -63,6 +63,9 @@ double dual(double R);
 // the number of descendant states N levels above a primary, counting both sides.
 double partitions(int k);
 double partitions2(int N);
+// The same as tables, p(0 … MAX_LEVEL) and P2(0 … MAX_LEVEL), for loops that read many.
+const double *partitionTable();
+const double *partitionTable2();
 
 // The theory's states as distinct scaling dimensions Δ = h + h̄ (every spin together) with their
 // degeneracies, from Δ = 0 (the vacuum, 1) up to deltaMax, in increasing order. Returns how many

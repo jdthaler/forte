@@ -21,28 +21,29 @@ Held, the ring gives its heat away, its energy falling as e^(−t/τ), and stays
   },
   {
     title: 'The radius',
-    views: ['Spectral flow', 'Theory space'],
+    views: ['Spectral flow', 'String'],
     preset: 'Self-dual point: SU(2) × SU(2)',
     set: { cooling: 8 },
     play: [note('A2', { dur: 9, vel: 0.8 }), { at: 1, set: { radius: 1.6 } }, { at: 2.5, set: { radius: 2.6 } }, { at: 4, set: { radius: 4 } }, { at: 5.5, set: { radius: 6 } }, { at: 7.5, set: { radius: 1 } }],
     text: `The free boson on a circle of radius **R** is a whole line of theories. Its states are a lattice of momenta and windings, h = (m/R + nR)²/4, each with a tower of oscillations. At R = 1, the self-dual point, every line is a harmonic of the note.
 
-Away from it the lightest state is a unit of momentum: the momentum lines stay put at 1, 4, 9 × the note, a quantum rotor's ladder, while the oscillations climb as 2R² and the windings as R⁴. Spectral flow draws every line against R. R and 1/R are the same theory, **T-duality** (momentum and winding change places), so the slider and the view go from R = 1 out.`,
+Away from it the lightest state is a unit of momentum: the momentum lines stay put at 1, 4, 9 × the note, a quantum rotor's ladder, while the oscillations climb as 2R² and the windings as R⁴. Spectral flow draws every line against R, and String the ring on its circle. R and 1/R are the same theory, **T-duality** (momentum and winding change places), so the slider and the view go from R = 1 out.`,
   },
   {
     title: 'The whole catalog',
     views: ['Theory space', 'Lines'],
     play: [
-      { at: 0, set: { theory: 'circle', radius: 1.414214 } }, chord('C3 G3 E4', { at: 0.05, dur: 1.6, vel: 0.6 }),
-      { at: 2, set: { theory: 'orbifold', radius: 1.414214 } }, chord('C3 G3 E4', { at: 2.05, dur: 1.6, vel: 0.6 }),
-      { at: 4, set: { theory: 'orbifold', radius: 2 } }, chord('C3 G3 E4', { at: 4.05, dur: 1.6, vel: 0.6 }),
-      { at: 6, set: { theory: 'isolated', isolated: 'tetrahedral' } }, chord('C3 G3 E4', { at: 6.05, dur: 1.6, vel: 0.6 }),
-      { at: 8, set: { theory: 'isolated', isolated: 'octahedral' } }, chord('C3 G3 E4', { at: 8.05, dur: 1.6, vel: 0.6 }),
-      { at: 10, set: { theory: 'isolated', isolated: 'icosahedral' } }, chord('C3 G3 E4', { at: 10.05, dur: 1.6, vel: 0.6 }),
+      { at: 0, set: { theory: 'minimal', series: 'A', m: 3 } }, chord('C3 G3 E4', { at: 0.05, dur: 1.6, vel: 0.6 }),
+      { at: 2, set: { theory: 'minimal', series: 'A', m: 4 } }, chord('C3 G3 E4', { at: 2.05, dur: 1.6, vel: 0.6 }),
+      { at: 4, set: { theory: 'circle', radius: 1.414214 } }, chord('C3 G3 E4', { at: 4.05, dur: 1.6, vel: 0.6 }),
+      { at: 6, set: { theory: 'orbifold', radius: 1.414214 } }, chord('C3 G3 E4', { at: 6.05, dur: 1.6, vel: 0.6 }),
+      { at: 8, set: { theory: 'isolated', isolated: 'icosahedral' } }, chord('C3 G3 E4', { at: 8.05, dur: 1.6, vel: 0.6 }),
+      { at: 10, set: { theory: 'parafermions', k: 5 } }, chord('C3 G3 E4', { at: 10.05, dur: 1.6, vel: 0.6 }),
+      { at: 12, set: { theory: 'tt' } }, chord('C3 G3 E4', { at: 12.05, dur: 1.6, vel: 0.6 }),
     ],
-    text: `Every unitary theory with central charge **c = 1** is here (Eberhardt and Levine proved in 2026 that there are no others): the circle line, the **orbifold** line (the boson with X and −X made one point), which meets it at the Kosterlitz–Thouless point, and three isolated theories.
+    text: `The **Family** list holds every unitary theory with **c < 1**, the minimal models, and every one with **c = 1** (Eberhardt and Levine proved in 2026 that there are no others): the circle line, the **orbifold** line (the boson with X and −X made one point), which meets it at the Kosterlitz–Thouless point, and three isolated theories. Past c = 1 nothing is classified, and it holds the theories known up to 3/2.
 
-The chord plays a Dirac fermion, two Ising models, the four-state Potts model, and then SU(2)₁ divided by the rotations of the tetrahedron, the octahedron and the icosahedron. Their lightest states are rotor ladders about the solid's 2-, 3-, 4- and 5-fold axes.`,
+The chord plays the Ising and tricritical Ising models, a Dirac fermion, two Ising models, SU(2)₁ divided by the icosahedron's rotations, the ℤ₅ parafermions (c = 8/7, the lowest known above 1) and two tricritical Ising models. Theory space draws each family's map.`,
   },
   {
     title: 'Spin: two pickups and a turning ring',

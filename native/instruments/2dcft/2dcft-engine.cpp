@@ -100,6 +100,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   const std::vector<Spin> &spins = cat.spins[theory];
   const double cut = std::min(cutNow(), encCut), r2 = R * R, toPower = 2 / (gap * Z);
   const bool turns = omega != 0, twists = theta != 0;
+  const double *pt = partitionTable(), *pt2 = partitionTable2(); // (N ≤ 64 here, inside both)
   // e^(−βΔ) of the moving families from three tables: Δ = m²/2R² + n²R²/2 + N
   double Em[256], En[256], Q[256];
   {
@@ -126,7 +127,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
     for (int k = 0; k <= 2 * SPIN_MAX; k++) es[k] = bo * k < 600 ? fd::exp(bo * k) : 0;
     for (int N = 0; N <= 64; N++) {
       double d = 0;
-      for (int a = 0; a <= N; a++) d += partitions(a) * partitions(N - a) * ew[2 * (N - a)];
+      for (int a = 0; a <= N; a++) d += pt[a] * pt[N - a] * ew[2 * (N - a)];
       DN[N] = d;
     }
   }
@@ -168,7 +169,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       // its primary's spins ±mn (two states each when both m and n are nonzero, else spin 0), then its oscillators'
       const int mn = std::min(std::abs(F.m * F.n), SPIN_MAX), N = (int)F.d0, k = mn + N;
       const double lat = mn ? 0.5 * (1 + ew[2 * mn]) : 1;
-      c = F.count / partitions2(N) * lat * DN[N];
+      c = F.count / pt2[N] * lat * DN[N];
       e = es[k] > 0 ? e * es[k] : fd::exp(-beta * (d - std::abs(omega) * k));
     }
     const double pw = toPower * c * e * d;
@@ -221,7 +222,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       double dP = 0;
       for (int a = 0; a <= N; a++) {
         const int s1 = 2 * a - N, sk = std::clamp(s1, -SPIN_MAX, SPIN_MAX) + SPIN_MAX;
-        const double w = partitions(a) * partitions(N - a) * (turns ? ew[std::min(std::abs(s1 - sg * N), 2 * SPIN_MAX)] : 1);
+        const double w = pt[a] * pt[N - a] * (turns ? ew[std::min(std::abs(s1 - sg * N), 2 * SPIN_MAX)] : 1);
         dn.re += w * et[sk].re; dn.im += w * et[sk].im;
         dP += w;
       }
@@ -475,6 +476,7 @@ void CftEngine::Voice::clear() {
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
   eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1; fixedR = 0;
+  for (int i = 0; i < SLOTS; i++) wAt[i] = psiAt[i] = NAN; // no turn taken yet
 }
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
@@ -703,47 +705,116 @@ void CftEngine::chunk(float *L, float *R, int n) {
     for (int i = 0; i < m; i++) v.order[i] = merged[i];
 
     // the oscillators: z turns by e^(iω) and grows by g a sample, from amp toward its target over the
-    // chunk; the first pickup hears Im z, the second Im(z e^(iψ)), ψ gliding to its own target
+    // chunk; the first pickup hears Im z, the second Im(z e^(iψ)), ψ gliding to its own target (a
+    // step a sample, e^(iδ); δ = 0 when it is where it goes). Each line's turn is set first, then
+    // the lines run four abreast through the chunk: the same products and sums, in the same order
+    // into each sample, as one line at a time, but four recurrences at once keep the processor busy.
     double *outL = bufL.data(), *outR = bufR.data();
     for (int i = 0; i < n; i++) outL[i] = outR[i] = 0;
+    double zr[Voice::SLOTS], zi[Voice::SLOTS], cr[Voice::SLOTS], ci[Voice::SLOTS], gl[Voice::SLOTS];
+    double pc[Voice::SLOTS], ps[Voice::SLOTS], dc[Voice::SLOTS], ds[Voice::SLOTS];
     for (int j = 0; j < m; j++) {
       const int s = v.order[j];
       const double goal = attack ? v.target[s] : std::clamp(v.target[s], v.amp[s] / most, v.amp[s] * most);
       const double g = v.amp[s] > 0 ? fd::pow(goal / v.amp[s], 1.0 / n) : 1;
-      const double cr = g * fd::cos(v.w[s]), ci = g * fd::sin(v.w[s]);
-      double zr = v.zr[s], zi = v.zi[s];
+      if (v.w[s] != v.wAt[s]) { v.wAt[s] = v.w[s]; v.wc[s] = fd::cos(v.w[s]); v.ws[s] = fd::sin(v.w[s]); }
+      cr[j] = g * v.wc[s]; ci[j] = g * v.ws[s];
+      zr[j] = v.zr[s]; zi[j] = v.zi[s]; gl[j] = goal;
       if (stereo) {
         double d = v.psiTo[s] - v.psi[s];
         if (d > TAU / 2) d -= TAU; else if (d < -TAU / 2) d += TAU;
         const double to = std::abs(d) < 1e-9 ? v.psiTo[s] : v.psi[s] + d * glidePsi;
-        double pc = fd::cos(v.psi[s]), ps = fd::sin(v.psi[s]);
-        if (to == v.psi[s]) {
-          for (int i = 0; i < n; i++) {
-            const double t = zr * cr - zi * ci;
-            zi = zr * ci + zi * cr; zr = t;
-            outL[i] += zi; outR[i] += zi * pc + zr * ps;
-          }
-        } else { // ψ turning, a step a sample
-          const double dc = fd::cos((to - v.psi[s]) / n), ds = fd::sin((to - v.psi[s]) / n);
-          for (int i = 0; i < n; i++) {
-            const double t = zr * cr - zi * ci;
-            zi = zr * ci + zi * cr; zr = t;
-            const double u = pc * dc - ps * ds;
-            ps = ps * dc + pc * ds; pc = u;
-            outL[i] += zi; outR[i] += zi * pc + zr * ps;
-          }
-        }
+        if (v.psi[s] != v.psiAt[s]) { v.psiAt[s] = v.psi[s]; v.pc[s] = fd::cos(v.psi[s]); v.ps[s] = fd::sin(v.psi[s]); }
+        pc[j] = v.pc[s]; ps[j] = v.ps[s];
+        if (to == v.psi[s]) { dc[j] = 1; ds[j] = 0; } // (pc·1 − ps·0 is pc, exactly)
+        else { dc[j] = fd::cos((to - v.psi[s]) / n); ds[j] = fd::sin((to - v.psi[s]) / n); }
         v.psi[s] = to;
-      } else {
-        for (int i = 0; i < n; i++) {
-          const double t = zr * cr - zi * ci;
-          zi = zr * ci + zi * cr; zr = t;
-          outL[i] += zi;
-        }
       }
-      // land exactly on the goal (the turns' rounding never accumulates)
-      const double mag = std::sqrt(zr * zr + zi * zi), fix = mag > 0 ? goal / mag : 0;
-      v.zr[s] = zr * fix; v.zi[s] = zi * fix; v.amp[s] = goal;
+    }
+    int j = 0;
+    if (stereo) {
+      for (; j + 4 <= m; j += 4) {
+        double r0 = zr[j], i0 = zi[j], r1 = zr[j + 1], i1 = zi[j + 1], r2 = zr[j + 2], i2 = zi[j + 2], r3 = zr[j + 3], i3 = zi[j + 3];
+        double c0 = pc[j], s0 = ps[j], c1 = pc[j + 1], s1 = ps[j + 1], c2 = pc[j + 2], s2 = ps[j + 2], c3 = pc[j + 3], s3 = ps[j + 3];
+        const double a0 = cr[j], b0 = ci[j], a1 = cr[j + 1], b1 = ci[j + 1], a2 = cr[j + 2], b2 = ci[j + 2], a3 = cr[j + 3], b3 = ci[j + 3];
+        const double e0 = dc[j], f0 = ds[j], e1 = dc[j + 1], f1 = ds[j + 1], e2 = dc[j + 2], f2 = ds[j + 2], e3 = dc[j + 3], f3 = ds[j + 3];
+        if (f0 == 0 && f1 == 0 && f2 == 0 && f3 == 0 && e0 == 1 && e1 == 1 && e2 == 1 && e3 == 1) { // no ψ turning (as it most often is)
+          for (int i = 0; i < n; i++) {
+            double t;
+            t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+            t = r1 * a1 - i1 * b1; i1 = r1 * b1 + i1 * a1; r1 = t;
+            t = r2 * a2 - i2 * b2; i2 = r2 * b2 + i2 * a2; r2 = t;
+            t = r3 * a3 - i3 * b3; i3 = r3 * b3 + i3 * a3; r3 = t;
+            double l = outL[i], r = outR[i];
+            l += i0; r += i0 * c0 + r0 * s0;
+            l += i1; r += i1 * c1 + r1 * s1;
+            l += i2; r += i2 * c2 + r2 * s2;
+            l += i3; r += i3 * c3 + r3 * s3;
+            outL[i] = l; outR[i] = r;
+          }
+          zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
+          continue;
+        }
+        for (int i = 0; i < n; i++) {
+          double t;
+          t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          t = r1 * a1 - i1 * b1; i1 = r1 * b1 + i1 * a1; r1 = t;
+          t = r2 * a2 - i2 * b2; i2 = r2 * b2 + i2 * a2; r2 = t;
+          t = r3 * a3 - i3 * b3; i3 = r3 * b3 + i3 * a3; r3 = t;
+          t = c0 * e0 - s0 * f0; s0 = s0 * e0 + c0 * f0; c0 = t;
+          t = c1 * e1 - s1 * f1; s1 = s1 * e1 + c1 * f1; c1 = t;
+          t = c2 * e2 - s2 * f2; s2 = s2 * e2 + c2 * f2; c2 = t;
+          t = c3 * e3 - s3 * f3; s3 = s3 * e3 + c3 * f3; c3 = t;
+          double l = outL[i], r = outR[i];
+          l += i0; r += i0 * c0 + r0 * s0;
+          l += i1; r += i1 * c1 + r1 * s1;
+          l += i2; r += i2 * c2 + r2 * s2;
+          l += i3; r += i3 * c3 + r3 * s3;
+          outL[i] = l; outR[i] = r;
+        }
+        zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
+      }
+      for (; j < m; j++) {
+        double r0 = zr[j], i0 = zi[j], c0 = pc[j], s0 = ps[j];
+        const double a0 = cr[j], b0 = ci[j], e0 = dc[j], f0 = ds[j];
+        for (int i = 0; i < n; i++) {
+          double t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          t = c0 * e0 - s0 * f0; s0 = s0 * e0 + c0 * f0; c0 = t;
+          outL[i] += i0; outR[i] += i0 * c0 + r0 * s0;
+        }
+        zr[j] = r0; zi[j] = i0;
+      }
+    } else {
+      for (; j + 4 <= m; j += 4) {
+        double r0 = zr[j], i0 = zi[j], r1 = zr[j + 1], i1 = zi[j + 1], r2 = zr[j + 2], i2 = zi[j + 2], r3 = zr[j + 3], i3 = zi[j + 3];
+        const double a0 = cr[j], b0 = ci[j], a1 = cr[j + 1], b1 = ci[j + 1], a2 = cr[j + 2], b2 = ci[j + 2], a3 = cr[j + 3], b3 = ci[j + 3];
+        for (int i = 0; i < n; i++) {
+          double t;
+          t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          t = r1 * a1 - i1 * b1; i1 = r1 * b1 + i1 * a1; r1 = t;
+          t = r2 * a2 - i2 * b2; i2 = r2 * b2 + i2 * a2; r2 = t;
+          t = r3 * a3 - i3 * b3; i3 = r3 * b3 + i3 * a3; r3 = t;
+          double l = outL[i];
+          l += i0; l += i1; l += i2; l += i3;
+          outL[i] = l;
+        }
+        zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
+      }
+      for (; j < m; j++) {
+        double r0 = zr[j], i0 = zi[j];
+        const double a0 = cr[j], b0 = ci[j];
+        for (int i = 0; i < n; i++) {
+          const double t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          outL[i] += i0;
+        }
+        zr[j] = r0; zi[j] = i0;
+      }
+    }
+    // land exactly on the goal (the turns' rounding never accumulates)
+    for (int q = 0; q < m; q++) {
+      const int s = v.order[q];
+      const double mag = std::sqrt(zr[q] * zr[q] + zi[q] * zi[q]), fix = mag > 0 ? gl[q] / mag : 0;
+      v.zr[s] = zr[q] * fix; v.zi[s] = zi[q] * fix; v.amp[s] = gl[q];
     }
     for (int i = 0; i < n; i++) { // a Float32Array's +=
       L[i] = (float)(L[i] + OUT * outL[i]);

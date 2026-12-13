@@ -169,6 +169,8 @@ class CftEngine : public Engine {
     double zr[SLOTS], zi[SLOTS], amp[SLOTS], target[SLOTS], w[SLOTS];
     double psi[SLOTS], psiTo[SLOTS]; // the second pickup's turn of it, now and where it goes
     double gone[SLOTS];              // a fading one is freed under this amplitude
+    double wAt[SLOTS], wc[SLOTS], ws[SLOTS];     // cos and sin of its turn a sample, at the w they were taken at
+    double psiAt[SLOTS], pc[SLOTS], ps[SLOTS];   // and of ψ, at the ψ they were taken at
     bool fading[SLOTS];
     void clear();
   };

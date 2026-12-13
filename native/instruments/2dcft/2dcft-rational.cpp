@@ -161,8 +161,8 @@ Graded su2(int k, int r) {
   const Graded &P = boson();
   Graded X;
   for (const Term &T : numerator(k + 2, r + 1))
-    for (int N = T.N; N <= G; N++)
-      for (int j = -ZW; j <= ZW; j++) {
+    for (int N = T.N; N <= G; N++) // (the bosons' level-n terms have |charge| ≤ 2n: none outside that band)
+      for (int j = std::max(-ZW, T.j - 2 * (N - T.N)); j <= std::min(ZW, T.j + 2 * (N - T.N)); j++) {
         const double v = P.get(N - T.N, j - T.j);
         if (v != 0) X.at(N, j) += T.s * v;
       }
@@ -458,10 +458,9 @@ constexpr double DIRECT_BETA = 1; // at or above it a table's character is summe
 
 // a representation's character at real β (without q^(−c/24)), the mean of h + N and of its square,
 // over its tabled levels; 0 for one whose weight is under e^(−60) of a primary at h = 0
-Chi tableChi(const Table &T, int a, double beta) {
+Chi tableChi(const Table &T, int a, double beta, double q) { // q = e^(−β), taken once for every representation
   const double h = T.h[a];
   if (beta * h > 60) return {0, h, h * h};
-  const double q = fd::exp(-beta);
   double v = 0, x = 0, x2 = 0, w = fd::exp(-beta * h);
   for (int N = 0; N <= LEVELS; N++) {
     const double t = T.d[a][N] * w, e = h + N;
@@ -471,6 +470,7 @@ Chi tableChi(const Table &T, int a, double beta) {
   }
   return v > 0 ? Chi{v, x / v, x2 / v} : Chi{0, h, h * h};
 }
+Chi tableChi(const Table &T, int a, double beta) { return tableChi(T, a, beta, fd::exp(-beta)); }
 
 // Every representation's character at β, scaled by e^(−lnScale): summed directly when β ≥ DIRECT_BETA,
 // else from the modular transform. With β̃ = 4π²/β and X the characters with their q^(−c/24),
@@ -483,15 +483,15 @@ Chi tableChi(const Table &T, int a, double beta) {
 void tableChars(const Table &T, double beta, Chi *out, double *lnScale) {
   const int n = static_cast<int>(T.h.size());
   *lnScale = 0;
-  if (beta >= DIRECT_BETA) { for (int a = 0; a < n; a++) out[a] = tableChi(T, a, beta); return; }
-  const double bt = FOUR_PI2 / beta, c24 = T.c / 24, u1 = -bt / beta, u2 = 2 * bt / (beta * beta);
+  if (beta >= DIRECT_BETA) { const double q = fd::exp(-beta); for (int a = 0; a < n; a++) out[a] = tableChi(T, a, beta, q); return; }
+  const double bt = FOUR_PI2 / beta, c24 = T.c / 24, u1 = -bt / beta, u2 = 2 * bt / (beta * beta), qt = fd::exp(-bt), q = fd::exp(-beta);
   const int nc = static_cast<int>(T.rep.size());
   thread_local std::vector<double> G, G1, G2, Y, L1, XX;
   thread_local std::vector<int> on;
   G.assign(nc, 0); G1.assign(nc, 0); G2.assign(nc, 0); Y.assign(nc, 0); L1.assign(nc, 0); XX.assign(nc, 0);
   on.clear();
   for (int a = 0; a < n; a++) {
-    const Chi ch = tableChi(T, a, bt);
+    const Chi ch = tableChi(T, a, bt, qt);
     if (ch.v == 0) continue;
     const int u = T.cls[a];
     G[u] += ch.v; G1[u] += ch.v * ch.x; G2[u] += ch.v * ch.x2;
@@ -516,7 +516,7 @@ void tableChars(const Table &T, double beta, Chi *out, double *lnScale) {
   for (int a = 0; a < n; a++) {
     const int u = T.cls[a];
     if (heavy[u]) {
-      const Chi ch = tableChi(T, a, beta);
+      const Chi ch = tableChi(T, a, beta, q);
       out[a] = {ch.v * fd::exp(-scale), ch.x, ch.x2};
       continue;
     }
@@ -570,8 +570,9 @@ double tablePartition(const Table &T, double t1, double t2) {
 QuenchEnsemble tableQuench(const Table &T, double beta) {
   if (beta >= 1) {
     double Z = 0, M1 = 0, M2 = 0;
+    const double q = fd::exp(-2 * beta);
     for (std::size_t j = 0; j < T.h.size(); j++) {
-      const Chi c = tableChi(T, static_cast<int>(j), 2 * beta);
+      const Chi c = tableChi(T, static_cast<int>(j), 2 * beta, q);
       const double w = T.S0[j] * c.v;
       Z += w; M1 += w * 2 * c.x; M2 += w * 4 * c.x2;
     }
@@ -785,7 +786,8 @@ double familyCharacter(char kind, int a, int b, int label, double beta, bool dua
   // from the modular transform, whatever β (tableChars takes it only below DIRECT_BETA)
   const double bt = FOUR_PI2 / beta, c24 = T->c / 24;
   std::vector<double> g(T->rep.size(), 0.0);
-  for (std::size_t j = 0; j < T->h.size(); j++) g[T->cls[j]] += tableChi(*T, static_cast<int>(j), bt).v;
+  const double qt = fd::exp(-bt);
+  for (std::size_t j = 0; j < T->h.size(); j++) g[T->cls[j]] += tableChi(*T, static_cast<int>(j), bt, qt).v;
   double y = 0, ys = 0;
   for (std::size_t v = 0; v < T->rep.size(); v++) y += T->S(T->cls[label], static_cast<int>(v)) * g[v];
   if (T->fix[label] != 0) y = (y + T->fix[label] * fd::exp(-bt * c24)) / 2;
