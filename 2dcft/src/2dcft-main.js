@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, KNOWN, C1, theoryId } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, namedOf, namedControls } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { probeDensity, seed, fieldState, fieldGrid } from './2dcft-sheet.js';
@@ -23,21 +23,20 @@ const ISOLATED = { tetrahedral: 'T', octahedral: 'O', icosahedral: 'I' };
 const MINIMAL = new Map(MINIMALS.map(([id, name]) => [id, { m: +id.slice(1), series: id[0], name }]));
 // the theories past c = 1: Ising × each minimal model (IA3 …) and the others (Z5 …), by id, with their names
 const PAST = new Map([...ISINGS, ...BEYONDS]);
-// the known theories past c = 1 by id: their short names, and their c as [n, d]
-const KNOWN_NAME = new Map(KNOWN.map(([id, name]) => [id, name]));
-const KNOWN_C = new Map(KNOWN.map(([id, , c]) => [id, c]));
-const C1_IDS = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral'];
-// the theory the controls name: the Theory control's, its minimal model's, Ising times that, or the one past c = 1
+// the families the moduli space draws, and the minimal models' ladder
+const C1_FAMILIES = ['circle', 'orbifold', 'isolated', 'allOne'];
+const BELOW_FAMILIES = ['minimal', 'allBelow'];
+// the theory the controls name (2dcft-params.js member): its model's id
 const theoryOf = theoryId;
 // a theory's name in the views' readouts
-const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? KNOWN_NAME.get(t) ?? PAST.get(t) ?? t;
+const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? PAST.get(t) ?? t;
 // a theory's central charge (kept: the views ask every frame)
 const charges = new Map();
 const cOf = (t) => charges.get(t) ?? charges.set(t, model.centralCharge(t)).get(t);
 const onLine = (t) => t === 'circle' || t === 'orbifold'; // (of a theory's id)
-// the radius the controls give the next ring: the Radius knob, drawn onto the rational radii by the
-// Rational lock (as the engine does); and the rationals the lock holds, R² = p/q
-const radiusOf = (P) => (P.lock > 0 ? model.lockedRadius(P.radius, P.lock) : P.radius);
+// the radius the controls give the next ring (2dcft-params.js radiusOf): the family's point of the lines, or the
+// Radius drawn onto the rational radii by the Rational lock (as the engine does); and the rationals the lock holds,
+// R² = p/q
 let held = { N: 0, list: [] };
 const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 ? model.rationals(N) : [] }).list);
 // R² = p/q that R sits on, if the lock holds one there
@@ -53,10 +52,24 @@ const shell = createShell({
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
-  onParam: () => { play = null; },
+  onParam: (id, v) => { play = null; named(id, v); },
   onPanic: () => { frame = { at: now(), rings: [] }; },
   onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
+
+// The Named theory list (a page's alone, 2dcft-params.js NAMED_THEORIES): choosing one sets the theory's controls to
+// it; after any change it shows the name of the theory the controls name, or none.
+let naming = false;
+function named(id, v) {
+  if (naming) return;
+  naming = true;
+  try {
+    if (id === 'named' && v !== 'none') shell.set(namedControls(v, shell.P));
+    const n = namedOf(shell.P);
+    if (n !== shell.P.named) shell.set({ named: n });
+  } finally { naming = false; }
+}
+named('*');
 
 const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench' };
 // a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
@@ -98,10 +111,10 @@ function playing() {
   return play;
 }
 
-// ---- Theory space: where the controls' theory is, a map for each range of c ----------------------------
-// 0 < c < 1: the minimal models, m across and series down, and the Kac table of the one chosen; c = 1: the moduli
-// space, the circle line, the orbifold line and T, O, I; 1 < c < 3/2: the known theories on an axis of c, one row
-// for each family. The ring marks the controls' theory; each ringing key in the range glows where its ring is.
+// ---- Theory space: where the controls' theory is, a map for each family ----------------------------------
+// The minimal models: m across and series down, and the Kac table of the one chosen; the circle, the orbifold and T,
+// O, I: the moduli space, the circle line, the orbifold line and T, O, I; the families that run across c = 1: an
+// axis of c, one row for each. The ring marks the controls' theory; each ringing key there glows where its ring is.
 const SPECIAL = {
   // [R, name, rank]: names are placed by rank, lowest first, as room allows
   circle: [[1, 'SU(2)²', 1], [Math.sqrt(1.5), 'N = 2', 6], [Math.sqrt(2), 'Dirac', 2], [2, 'KT', 0], [Math.sqrt(6), 'N = 2', 7], [3], [4], [6], [8]],
@@ -191,9 +204,9 @@ function drawModuli(ctx, w, h, P) {
     ctx.beginPath(); ctx.arc(x, y, 6 + 18 * glow, 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  const fr = P.lock > 0 && onLine(P.theory) ? rationalAt(Rc, P.lock) : null;
-  return !onLine(P.theory) ? `c = 1 · ${C1.find(([id]) => id === P.theory)?.[1] ?? P.theory}: no radius`
-    : `c = 1 · ${P.theory} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
+  const t = theoryOf(P), fr = P.lock > 0 && onLine(t) ? rationalAt(Rc, P.lock) : null;
+  return !onLine(t) ? `c = 1 · ${ISOLATED_NAMES.find(([id]) => id === t)?.[1] ?? t}: no radius`
+    : `c = 1 · ${t} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
 }
 
 // 0 < c < 1: the minimal models, m across and the series A, D, E down; beside them the Kac table of the one chosen,
@@ -272,46 +285,90 @@ function drawMinimal(ctx, w, h, P) {
   return `${mm.name.replace(/ \((m = [^)]*)\)/, '').replace(': ', ' · ')} · ${k.primaries} primaries`;
 }
 
-// 1 < c < 3/2: the known theories on an axis of c, a row for each family (Ising × a minimal model's A, D and E a
-// little apart; the Other list's three kinds a row each), the Family selector's rows lit, the stretch from 1 to
-// 8/7, where none is known, shaded. A line through the chosen theory's c meets the others there.
-const KNOWN_ROWS = [['ℤ_k', /^Z/, 'parafermions'], ['N = 1', /^N/, 'superconformal'], ['Ising ×', /^I/, 'ising'], ['W₃', /^W/, 'other'], ['cosets', /^C/, 'other'], ['tricritical²', /^TT/, 'other']];
-const familyOf = (id) => KNOWN_ROWS.find(([, re]) => re.test(id))[2];
-function drawKnown(ctx, w, h, P) {
-  const pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 16;
-  const X = (c) => x0 + ((x1 - x0) * (c - 1)) / 0.5, rowY = (i) => yTop + ((yBot - yTop) * i) / (KNOWN_ROWS.length - 1);
-  const at = (id) => {
-    const c = KNOWN_C.get(id), i = KNOWN_ROWS.findIndex(([, re]) => re.test(id));
-    return [X(c[0] / c[1]), rowY(i) + (id[0] === 'I' ? { A: -3, D: 1, E: 5 }[id[1]] : 0)];
-  };
+// The families that run across c = 1 (ℤ_k, N = 1, W₃, the cosets, Ising ×, tricritical²): an axis of c from ½ to
+// 3/2, a row for each family, the Family's row lit and its members marked; the line c = 1, where a member is a point
+// of the orbifold line, and the stretch past it to 8/7, where none is known, shaded. A line through the chosen
+// theory's c meets the other rows there. All 1 < c < 3/2: the same rows from c = 1 to 3/2, every one lit, each
+// theory past c = 1 where its families have it (an N = 1 model also among the cosets).
+const SERIES_ROWS = [['ℤ_k', 'parafermions'], ['N = 1', 'superconformal'], ['W₃', 'w3'], ['cosets', 'coset'], ['Ising ×', 'ising'], ['tricritical²', 'tt']];
+const SUB = (n) => String(n).replace(/\d/g, (x) => '₀₁₂₃₄₅₆₇₈₉'[x]);
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const frac = ([n, d]) => { const g = gcd(n, d); return d / g === 1 ? `${n / g}` : `${n / g}/${d / g}`; };
+const whole = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
+// a member's controls, as the controls P name it (the coset's levels low first, l as it plays)
+const effective = (P) => {
+  const k = whole(P.ck, 1, 4), l = lOf(P);
+  return { k: whole(P.k, 2, 9), m: mOf(P), p: whole(P.p, 4, 6), series: P.series, ck: Math.min(k, l), cl: Math.max(k, l) };
+};
+const chosenOf = (P) => { const e = effective(P); return SERIES[P.theory].find(({ controls }) => Object.entries(controls).every(([k, v]) => e[k] === v)); };
+// a member's place: its family's row, and Ising × a minimal model's A, D and E (and the cosets by their lower
+// level) a little apart
+const offset = (family, controls) => (family === 'ising' ? { A: -3, D: 1, E: 5 }[controls.series] : family === 'coset' ? [0, -3, 1, 5][controls.ck] : 0);
+// its name in the readout, and what it is where it is a theory met elsewhere
+const seriesName = (family, c, P) => {
+  if (family === 'parafermions') return `ℤ${SUB(c.k)} parafermions`;
+  if (family === 'superconformal') return `N = 1, m = ${c.m}`;
+  if (family === 'w3') return `W₃(${c.p}, ${c.p + 1})`;
+  if (family === 'coset') return `SU(2)${SUB(c.ck)} × SU(2)${SUB(c.cl)} / SU(2)${SUB(c.ck + c.cl)}`;
+  if (family === 'ising') return (PAST.get(theoryOf(P)) ?? '').replace(/:.*$/, '').replace(/ \((m = [^)]*)\)/, '');
+  return 'Tricritical Ising²';
+};
+const MINIMAL_NAMES = { A3: 'Ising model', A4: 'tricritical Ising model', A5: 'tetracritical Ising model', D5: 'three-state Potts model', A6: 'pentacritical Ising model', D6: 'tricritical three-state Potts model' };
+const metElsewhere = (P) => {
+  const { id, R } = member(P);
+  if (R) return ` = the orbifold at R = √${Math.round(R * R)}`;
+  if (id === 'IA3') return ' = Ising², the orbifold at R = √2';
+  if (MINIMAL.has(id)) { const { m, series } = MINIMAL.get(id); return MINIMAL_NAMES[id] ? ` = the ${MINIMAL_NAMES[id]}` : ` = the minimal model m = ${m}, ${series}`; }
+  if (P.theory === 'coset' && /^N/.test(id)) return ` = the N = 1 model m = ${id.slice(1)}`;
+  return '';
+};
+const TICKS = [[0.5, '½'], [0.7, '7/10'], [0.8, '4/5'], [1, '1'], [8 / 7, '8/7'], [1.25, '5/4'], [4 / 3, '4/3'], [1.5, '3/2']];
+const TICKS_ABOVE = [[1, '1'], [8 / 7, '8/7'], [6 / 5, '6/5'], [5 / 4, '5/4'], [4 / 3, '4/3'], [7 / 5, '7/5'], [1.5, '3/2']];
+function drawSeries(ctx, w, h, shown) {
+  // All 1 < c < 3/2: the chosen theory's controls in its first family, every row lit
+  const all = shown.theory === 'allAbove', P = all ? { ...shown, ...controlsOf(shown.above) } : shown;
+  const lo = all ? 1 : 0.5, past = (s) => !all || s.c[0] > s.c[1];
+  const pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 18;
+  const X = (c) => x0 + ((x1 - x0) * (c - lo)) / (1.5 - lo), rowY = (i) => yTop + ((yBot - yTop) * i) / (SERIES_ROWS.length - 1);
+  const at = (family, { controls, c }) => [X(c[0] / c[1]), rowY(SERIES_ROWS.findIndex(([, f]) => f === family)) + offset(family, controls)];
   ctx.font = '10px system-ui, sans-serif';
-  // where none is known: from c = 1 to 8/7
+  // c = 1, and past it to 8/7, where none is known
   ctx.fillStyle = css('--grid'); ctx.globalAlpha = 0.35; ctx.fillRect(X(1), yTop - 10, X(8 / 7) - X(1), yBot - yTop + 20); ctx.globalAlpha = 1;
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   ctx.save(); ctx.translate((X(1) + X(8 / 7)) / 2 + 3, (yTop + yBot) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('none known', 0, 0); ctx.restore();
+  ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.6;
+  ctx.beginPath(); ctx.moveTo(X(1), yTop - 10); ctx.lineTo(X(1), yBot + 10); ctx.stroke(); ctx.globalAlpha = 1;
   ctx.textAlign = 'right';
-  KNOWN_ROWS.forEach(([name, , family], i) => { ctx.fillStyle = css(family === P.family ? '--text' : '--muted'); ctx.fillText(name, x0 - 10, rowY(i) + 3); });
-  ctx.fillStyle = css('--muted');
+  SERIES_ROWS.forEach(([name, family], i) => { ctx.fillStyle = css(all || family === P.theory ? '--text' : '--muted'); ctx.fillText(name, x0 - 10, rowY(i) + 3); });
   ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1;
-  KNOWN_ROWS.forEach((_, i) => { ctx.beginPath(); ctx.moveTo(X(1), rowY(i)); ctx.lineTo(X(1.5), rowY(i)); ctx.stroke(); });
-  ctx.textAlign = 'center';
-  for (const [c, text] of [[1, '1'], [8 / 7, '8/7'], [6 / 5, '6/5'], [5 / 4, '5/4'], [4 / 3, '4/3'], [7 / 5, '7/5'], [1.5, '3/2']]) {
-    ctx.fillText(text, X(c), yBot + 16);
-    ctx.beginPath(); ctx.moveTo(X(c), yBot + 4); ctx.lineTo(X(c), yBot + 7); ctx.stroke();
+  SERIES_ROWS.forEach((_, i) => { ctx.beginPath(); ctx.moveTo(X(lo), rowY(i)); ctx.lineTo(X(1.5), rowY(i)); ctx.stroke(); });
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  for (const [c, text] of all ? TICKS_ABOVE : TICKS) {
+    ctx.fillText(text, X(c), yBot + 18);
+    ctx.beginPath(); ctx.moveTo(X(c), yBot + 6); ctx.lineTo(X(c), yBot + 9); ctx.stroke();
   }
-  ctx.fillText('c', X(1.25), yTop - 12);
-  const chosen = theoryId(P), [cx, cy] = at(chosen);
+  ctx.textAlign = 'right'; ctx.fillText('c', x0 - 10, yBot + 18); ctx.textAlign = 'center';
+  const chosen = chosenOf(P), [cx, cy] = at(P.theory, chosen);
   ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(cx, yTop - 8); ctx.lineTo(cx, yBot + 4); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  for (const [id] of KNOWN) {
-    const [x, y] = at(id), lit = familyOf(id) === P.family;
-    ctx.fillStyle = css(lit ? '--text' : '--muted'); ctx.globalAlpha = lit ? 0.9 : 0.55;
-    ctx.beginPath(); ctx.arc(x, y, lit ? 2.2 : 2, 0, 2 * Math.PI); ctx.fill();
+  // every family's members, the Family's lit (every one, for All) and labelled by its slider where there is room
+  for (const [, family] of SERIES_ROWS) {
+    const lit = all || family === P.theory;
+    let last = -Infinity;
+    for (const s of SERIES[family].filter(past)) {
+      const [x, y] = at(family, s);
+      ctx.fillStyle = css(lit ? '--text' : '--muted'); ctx.globalAlpha = lit ? 0.9 : 0.55;
+      ctx.beginPath(); ctx.arc(x, y, lit ? 2.2 : 2, 0, 2 * Math.PI); ctx.fill();
+      const label = family === 'parafermions' ? s.controls.k : family === 'w3' ? s.controls.p : family === 'superconformal' ? s.controls.m : null;
+      if (family === P.theory && label != null && x - last >= 16) { ctx.globalAlpha = 0.8; ctx.fillText(String(label), x, y + 14); last = x; }
+    }
   }
   ctx.globalAlpha = 1;
-  for (const r of live()) {
-    if (!KNOWN_C.has(r.theory)) continue;
-    const [x, y] = at(r.theory), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
+  // each ringing key of the Family's theories (of every family, for All): a glow where its member is
+  const places = (all ? SERIES_ROWS.map(([, f]) => f) : [P.theory]).flatMap((family) => SERIES[family].filter(past)
+    .map((s) => ({ family, s, m: member({ ...P, theory: family, ...s.controls }) })));
+  for (const r of live()) for (const hit of places.filter(({ m }) => m.id === r.theory && (!m.R || Math.abs(m.R - r.R) < 1e-6))) {
+    const [x, y] = at(hit.family, hit.s), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
     const g = ctx.createRadialGradient(x, y, 0, x, y, 5 + 12 * glow);
     g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
     ctx.globalAlpha = 0.35 + 0.65 * glow; ctx.fillStyle = g;
@@ -320,14 +377,15 @@ function drawKnown(ctx, w, h, P) {
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   ctx.textAlign = 'left';
-  return nameOf(chosen);
+  if (all) { const i = KNOWN.findIndex(([id]) => id === shown.above); return `${KNOWN[i][1]} · ${i + 1} of the ${KNOWN.length} known`; }
+  return `${seriesName(P.theory, chosen.controls, P)} · c = ${frac(chosen.c)}${metElsewhere(P)}`;
 }
 
 animate(() => {
   const { ctx, w, h } = fit($('#space'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P;
-  $('#space-read').textContent = P.charge === 'below' ? drawMinimal(ctx, w, h, P) : P.charge === 'above' ? drawKnown(ctx, w, h, P) : drawModuli(ctx, w, h, P);
+  $('#space-read').textContent = BELOW_FAMILIES.includes(P.theory) ? drawMinimal(ctx, w, h, P) : C1_FAMILIES.includes(P.theory) ? drawModuli(ctx, w, h, P) : drawSeries(ctx, w, h, P);
 }, $('#space'));
 
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------

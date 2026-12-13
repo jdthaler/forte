@@ -385,7 +385,9 @@ strip does, or shows `faceLabel` instead (the harmonium's "8′" is "Principal
 selector without being asked; every other slider is a fader lit up to its
 value and every other checkbox a lamp button. A checkbox in the strip that
 is a pedal (the vibraphone's, Una corda) takes `pedal: true` and is drawn as
-one. A page that builds its own controls calls `dress()` on each and its
+one. A long dropdown in an order of its own can take `slider: true`: it is
+drawn as a fader with a stop for each option, the option's name its readout
+(2d CFTs' theories in order of c). A page that builds its own controls calls `dress()` on each and its
 `show()` when the value changes. Faces change the page only: the plugins'
 windows and the native tables ignore them.
 Keep faces to what the instrument really has, a few to a group.

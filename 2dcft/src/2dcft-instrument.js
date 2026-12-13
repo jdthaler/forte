@@ -2,7 +2,7 @@
 // to play it. The page (2dcft-main.js), the Node tools and tests, and the native
 // plugins (tools/gen-native-params.mjs) all start here. No DOM, no Web Audio.
 
-import { GROUPS, DEFAULTS, PRESETS } from './2dcft-params.js';
+import { GROUPS, DEFAULTS, PRESETS, PAGE_ONLY } from './2dcft-params.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { EXPRESSION } from '../../shared/expression.js';
 
@@ -13,6 +13,7 @@ export const INSTRUMENT = {
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
+  pageOnly: PAGE_ONLY,                 // the page's alone: the computer keys' velocity, and the Named theory list
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the pedal keeps the dampers off, sent to the engine
   modWheel: { param: 'radius', max: 8 }, // CC1: the radius, from the preset's out to R = 8 (a quantum rotor)

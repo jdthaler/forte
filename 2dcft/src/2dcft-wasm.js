@@ -2,11 +2,11 @@
 // (native/instruments/2dcft): CftWasmEngine, with the engine contract, and the model's functions
 // for the views and the tests.
 
-import { GROUPS, MINIMALS, BEYONDS } from './2dcft-params.js';
+import { GROUPS, MINIMALS, BEYONDS, PAGE_ONLY } from './2dcft-params.js';
 import { wasmEngine, scratch } from '../../shared/wasm.js';
 
 // (the descriptor's wasm field names it; this module also runs in the AudioWorklet, which has no URL)
-const BUILD = { id: '2dcft', name: 'CftWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/2dcft.wasm', import.meta.url).href };
+const BUILD = { id: '2dcft', name: 'CftWasmEngine', groups: GROUPS, pageOnly: PAGE_ONLY, binary: () => new URL('../wasm/2dcft.wasm', import.meta.url).href };
 
 // the catalog in the engine's order: the c = 1 theories, then the minimal models by their ids (A3, A4, …), the
 // Ising model times each (IA3, IA4, …), and the other theories past c = 1 (Z5, …, N5, …, W5, W6, C33, C43, TT)

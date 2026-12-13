@@ -17,27 +17,33 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { charge, theory, family, series, m, k, other, radius, lock, probe, ringTemp, pulse, energy, press, cooling, damper, rotation, pickups, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, radius, lock, probe, ringTemp, pulse, energy, press, cooling, damper, rotation, pickups, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
-inline const char *const kChoices_charge[] = {"0 < c < 1: the minimal models", "c = 1: the boson and its kin", "1 < c < 3/2: the known theories"};
-inline const char *const kKeys_charge[] = {"below", "one", "above"};
-namespace charge_ { enum : int { below, one, above }; }
-inline const char *const kChoices_theory[] = {"Circle (a compact boson)", "Orbifold (the boson on a line segment)", "Tetrahedral (SU(2)₁ / T)", "Octahedral (SU(2)₁ / O)", "Icosahedral (SU(2)₁ / I)"};
-inline const char *const kKeys_theory[] = {"circle", "orbifold", "tetrahedral", "octahedral", "icosahedral"};
-namespace theory_ { enum : int { circle, orbifold, tetrahedral, octahedral, icosahedral }; }
-inline const char *const kChoices_family[] = {"ℤ_k parafermions", "N = 1 minimal models", "Ising × a minimal model", "Other theories"};
-inline const char *const kKeys_family[] = {"parafermions", "superconformal", "ising", "other"};
-namespace family_ { enum : int { parafermions, superconformal, ising, other }; }
+inline const char *const kChoices_theory[] = {"All 0 < c < 1, in order of c", "All c = 1", "All 1 < c < 3/2 known, in order of c", "Minimal models: 0 < c < 1", "Circle (a compact boson): c = 1", "Orbifold (the boson on a segment): c = 1", "Isolated theories T, O, I: c = 1", "ℤ_k parafermions: ½ ≤ c < 3/2", "N = 1 minimal models: 7/10 ≤ c < 3/2", "W₃ minimal models: 4/5 ≤ c < 3/2", "SU(2) cosets: ½ ≤ c < 3/2", "Ising × a minimal model: 1 ≤ c < 3/2", "Tricritical Ising²: c = 7/5"};
+inline const char *const kKeys_theory[] = {"allBelow", "allOne", "allAbove", "minimal", "circle", "orbifold", "isolated", "parafermions", "superconformal", "w3", "coset", "ising", "tt"};
+namespace theory_ { enum : int { allBelow, allOne, allAbove, minimal, circle, orbifold, isolated, parafermions, superconformal, w3, coset, ising, tt }; }
+inline const char *const kChoices_below[] = {"Ising (m = 3, A): c = 1/2", "Tricritical Ising (m = 4, A): c = 7/10", "Tetracritical Ising (m = 5, A): c = 4/5", "Three-state Potts (m = 5, D): c = 4/5", "Pentacritical Ising (m = 6, A): c = 6/7", "Tricritical three-state Potts (m = 6, D): c = 6/7", "m = 7, A: c = 25/28", "m = 7, D: c = 25/28", "m = 8, A: c = 11/12", "m = 8, D: c = 11/12", "m = 9, A: c = 14/15", "m = 9, D: c = 14/15", "m = 10, A: c = 52/55", "m = 10, D: c = 52/55", "m = 11, A: c = 21/22", "m = 11, D: c = 21/22", "m = 11, E₆: c = 21/22", "m = 12, A: c = 25/26", "m = 12, D: c = 25/26", "m = 12, E₆: c = 25/26", "m = 13, A: c = 88/91", "m = 13, D: c = 88/91", "m = 14, A: c = 34/35", "m = 14, D: c = 34/35", "m = 15, A: c = 39/40", "m = 15, D: c = 39/40", "m = 16, A: c = 133/136", "m = 16, D: c = 133/136", "m = 17, A: c = 50/51", "m = 17, D: c = 50/51", "m = 17, E₇: c = 50/51", "m = 18, A: c = 56/57", "m = 18, D: c = 56/57", "m = 18, E₇: c = 56/57", "m = 19, A: c = 187/190", "m = 19, D: c = 187/190", "m = 20, A: c = 69/70", "m = 20, D: c = 69/70", "m = 21, A: c = 76/77", "m = 21, D: c = 76/77", "m = 22, A: c = 250/253", "m = 22, D: c = 250/253", "m = 23, A: c = 91/92", "m = 23, D: c = 91/92", "m = 24, A: c = 99/100", "m = 24, D: c = 99/100", "m = 25, A: c = 322/325", "m = 25, D: c = 322/325", "m = 26, A: c = 116/117", "m = 26, D: c = 116/117", "m = 27, A: c = 125/126", "m = 27, D: c = 125/126", "m = 28, A: c = 403/406", "m = 28, D: c = 403/406", "m = 29, A: c = 144/145", "m = 29, D: c = 144/145", "m = 29, E₈: c = 144/145", "m = 30, A: c = 154/155", "m = 30, D: c = 154/155", "m = 30, E₈: c = 154/155"};
+inline const char *const kKeys_below[] = {"A3", "A4", "A5", "D5", "A6", "D6", "A7", "D7", "A8", "D8", "A9", "D9", "A10", "D10", "A11", "D11", "E11", "A12", "D12", "E12", "A13", "D13", "A14", "D14", "A15", "D15", "A16", "D16", "A17", "D17", "E17", "A18", "D18", "E18", "A19", "D19", "A20", "D20", "A21", "D21", "A22", "D22", "A23", "D23", "A24", "D24", "A25", "D25", "A26", "D26", "A27", "D27", "A28", "D28", "A29", "D29", "E29", "A30", "D30", "E30"};
+namespace below_ { enum : int { A3, A4, A5, D5, A6, D6, A7, D7, A8, D8, A9, D9, A10, D10, A11, D11, E11, A12, D12, E12, A13, D13, A14, D14, A15, D15, A16, D16, A17, D17, E17, A18, D18, E18, A19, D19, A20, D20, A21, D21, A22, D22, A23, D23, A24, D24, A25, D25, A26, D26, A27, D27, A28, D28, A29, D29, E29, A30, D30, E30 }; }
+inline const char *const kChoices_one[] = {"Circle (a compact boson)", "Orbifold (the boson on a segment)", "Tetrahedral (SU(2)₁ / T)", "Octahedral (SU(2)₁ / O)", "Icosahedral (SU(2)₁ / I)"};
+inline const char *const kKeys_one[] = {"circle", "orbifold", "tetrahedral", "octahedral", "icosahedral"};
+namespace one_ { enum : int { circle, orbifold, tetrahedral, octahedral, icosahedral }; }
+inline const char *const kChoices_above[] = {"ℤ₅ parafermions · c = 8/7", "N = 1, m = 5 · c = 81/70", "Ising × tricritical Ising · c = 6/5", "W₃(5, 6) · c = 6/5", "ℤ₆ parafermions · c = 5/4", "N = 1, m = 6 · c = 5/4", "Ising × tetracritical Ising · c = 13/10", "Ising × three-state Potts · c = 13/10", "N = 1, m = 7 · c = 55/42", "ℤ₇ parafermions · c = 4/3", "N = 1, m = 8 · c = 27/20", "SU(2)₃ × SU(2)₃ / SU(2)₆ · c = 27/20", "Ising × pentacritical Ising · c = 19/14", "Ising × tricritical Potts · c = 19/14", "N = 1, m = 9 · c = 91/66", "Ising × A, m = 7 · c = 39/28", "Ising × D, m = 7 · c = 39/28", "ℤ₈ parafermions · c = 7/5", "N = 1, m = 10 · c = 7/5", "tricritical Ising² · c = 7/5", "N = 1, m = 11 · c = 405/286", "Ising × A, m = 8 · c = 17/12", "Ising × D, m = 8 · c = 17/12", "N = 1, m = 12 · c = 10/7", "W₃(6, 7) · c = 10/7", "Ising × A, m = 9 · c = 43/30", "Ising × D, m = 9 · c = 43/30", "N = 1, m = 13 · c = 187/130", "Ising × A, m = 10 · c = 159/110", "Ising × D, m = 10 · c = 159/110", "N = 1, m = 14 · c = 81/56", "N = 1, m = 15 · c = 247/170", "ℤ₉ parafermions · c = 16/11", "Ising × A, m = 11 · c = 16/11", "Ising × D, m = 11 · c = 16/11", "Ising × E₆, m = 11 · c = 16/11", "N = 1, m = 16 · c = 35/24", "Ising × A, m = 12 · c = 19/13", "Ising × D, m = 12 · c = 19/13", "Ising × E₆, m = 12 · c = 19/13", "N = 1, m = 17 · c = 945/646", "N = 1, m = 18 · c = 22/15", "SU(2)₄ × SU(2)₃ / SU(2)₇ · c = 22/15", "Ising × A, m = 13 · c = 267/182", "Ising × D, m = 13 · c = 267/182", "N = 1, m = 19 · c = 391/266", "Ising × A, m = 14 · c = 103/70", "Ising × D, m = 14 · c = 103/70", "N = 1, m = 20 · c = 81/55", "Ising × A, m = 15 · c = 59/40", "Ising × D, m = 15 · c = 59/40", "N = 1, m = 21 · c = 475/322", "N = 1, m = 22 · c = 65/44", "Ising × A, m = 16 · c = 201/136", "Ising × D, m = 16 · c = 201/136", "N = 1, m = 23 · c = 1701/1150", "Ising × A, m = 17 · c = 151/102", "Ising × D, m = 17 · c = 151/102", "Ising × E₇, m = 17 · c = 151/102", "N = 1, m = 24 · c = 77/52", "N = 1, m = 25 · c = 667/450", "Ising × A, m = 18 · c = 169/114", "Ising × D, m = 18 · c = 169/114", "Ising × E₇, m = 18 · c = 169/114", "N = 1, m = 26 · c = 135/91", "Ising × A, m = 19 · c = 141/95", "Ising × D, m = 19 · c = 141/95", "N = 1, m = 27 · c = 775/522", "N = 1, m = 28 · c = 52/35", "Ising × A, m = 20 · c = 52/35", "Ising × D, m = 20 · c = 52/35", "N = 1, m = 29 · c = 2673/1798", "Ising × A, m = 21 · c = 229/154", "Ising × D, m = 21 · c = 229/154", "N = 1, m = 30 · c = 119/80", "Ising × A, m = 22 · c = 753/506", "Ising × D, m = 22 · c = 753/506", "Ising × A, m = 23 · c = 137/92", "Ising × D, m = 23 · c = 137/92", "Ising × A, m = 24 · c = 149/100", "Ising × D, m = 24 · c = 149/100", "Ising × A, m = 25 · c = 969/650", "Ising × D, m = 25 · c = 969/650", "Ising × A, m = 26 · c = 349/234", "Ising × D, m = 26 · c = 349/234", "Ising × A, m = 27 · c = 94/63", "Ising × D, m = 27 · c = 94/63", "Ising × A, m = 28 · c = 303/203", "Ising × D, m = 28 · c = 303/203", "Ising × A, m = 29 · c = 433/290", "Ising × D, m = 29 · c = 433/290", "Ising × E₈, m = 29 · c = 433/290", "Ising × A, m = 30 · c = 463/310", "Ising × D, m = 30 · c = 463/310", "Ising × E₈, m = 30 · c = 463/310"};
+inline const char *const kKeys_above[] = {"Z5", "N5", "IA4", "W5", "Z6", "N6", "IA5", "ID5", "N7", "Z7", "N8", "C33", "IA6", "ID6", "N9", "IA7", "ID7", "Z8", "N10", "TT", "N11", "IA8", "ID8", "N12", "W6", "IA9", "ID9", "N13", "IA10", "ID10", "N14", "N15", "Z9", "IA11", "ID11", "IE11", "N16", "IA12", "ID12", "IE12", "N17", "N18", "C43", "IA13", "ID13", "N19", "IA14", "ID14", "N20", "IA15", "ID15", "N21", "N22", "IA16", "ID16", "N23", "IA17", "ID17", "IE17", "N24", "N25", "IA18", "ID18", "IE18", "N26", "IA19", "ID19", "N27", "N28", "IA20", "ID20", "N29", "IA21", "ID21", "N30", "IA22", "ID22", "IA23", "ID23", "IA24", "ID24", "IA25", "ID25", "IA26", "ID26", "IA27", "ID27", "IA28", "ID28", "IA29", "ID29", "IE29", "IA30", "ID30", "IE30"};
+namespace above_ { enum : int { Z5, N5, IA4, W5, Z6, N6, IA5, ID5, N7, Z7, N8, C33, IA6, ID6, N9, IA7, ID7, Z8, N10, TT, N11, IA8, ID8, N12, W6, IA9, ID9, N13, IA10, ID10, N14, N15, Z9, IA11, ID11, IE11, N16, IA12, ID12, IE12, N17, N18, C43, IA13, ID13, N19, IA14, ID14, N20, IA15, ID15, N21, N22, IA16, ID16, N23, IA17, ID17, IE17, N24, N25, IA18, ID18, IE18, N26, IA19, ID19, N27, N28, IA20, ID20, N29, IA21, ID21, N30, IA22, ID22, IA23, ID23, IA24, ID24, IA25, ID25, IA26, ID26, IA27, ID27, IA28, ID28, IA29, ID29, IE29, IA30, ID30, IE30 }; }
+inline const char *const kChoices_isolated[] = {"Tetrahedral (SU(2)₁ / T)", "Octahedral (SU(2)₁ / O)", "Icosahedral (SU(2)₁ / I)"};
+inline const char *const kKeys_isolated[] = {"tetrahedral", "octahedral", "icosahedral"};
+namespace isolated_ { enum : int { tetrahedral, octahedral, icosahedral }; }
 inline const char *const kChoices_series[] = {"A: each representation with itself", "D: from m = 5", "E: E₆, E₇, E₈ at m = 11, 12, 17, 18, 29, 30"};
 inline const char *const kKeys_series[] = {"A", "D", "E"};
 namespace series_ { enum : int { A, D, E }; }
 inline const FormatSegment kFormat_m[] = {{kNoLimit, "m = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_k[] = {{kNoLimit, "k = ", "", 1, 0, 0, false, false, false, false}};
-inline const char *const kChoices_other[] = {"W₃ minimal model W₃(5, 6): c = 6/5", "W₃ minimal model W₃(6, 7): c = 10/7", "SU(2)₃ × SU(2)₃ / SU(2)₆: c = 27/20", "SU(2)₄ × SU(2)₃ / SU(2)₇: c = 22/15", "Tricritical Ising²: c = 7/5"};
-inline const char *const kKeys_other[] = {"W5", "W6", "C33", "C43", "TT"};
-namespace other_ { enum : int { W5, W6, C33, C43, TT }; }
+inline const FormatSegment kFormat_p[] = {{kNoLimit, "p = ", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_ck[] = {{kNoLimit, "k = ", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_cl[] = {{kNoLimit, "l = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_radius[] = {{kNoLimit, "", " √α′", 1, 0, 3, false, false, false, false}};
 inline const FormatSegment kFormat_lock[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "≤ ", " primaries", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_probe[] = {"Heat: the strike warms the ring", "Energy density T + T̄", "The modulus (the marginal operator)", "The lightest operator", "Quench: let go from a boundary state"};
@@ -76,13 +82,17 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"charge", "Central charge", "The theory", ParamKind::choice, 0, 2, 1, 1, false, true, kChoices_charge, 3, nullptr, 0, kKeys_charge},
-  {"theory", "Theory", "The theory", ParamKind::choice, 0, 4, 0, 1, false, true, kChoices_theory, 5, nullptr, 0, kKeys_theory},
-  {"family", "Family", "The theory", ParamKind::choice, 0, 3, 0, 1, false, true, kChoices_family, 4, nullptr, 0, kKeys_family},
+  {"theory", "Family", "The theory", ParamKind::choice, 0, 12, 4, 1, false, true, kChoices_theory, 13, nullptr, 0, kKeys_theory},
+  {"below", "c < 1 theory", "The theory", ParamKind::choice, 0, 59, 0, 1, false, false, kChoices_below, 60, nullptr, 0, kKeys_below},
+  {"one", "c = 1 theory", "The theory", ParamKind::choice, 0, 4, 0, 1, false, false, kChoices_one, 5, nullptr, 0, kKeys_one},
+  {"above", "c > 1 theory", "The theory", ParamKind::choice, 0, 94, 0, 1, false, false, kChoices_above, 95, nullptr, 0, kKeys_above},
+  {"isolated", "Isolated theory", "The theory", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_isolated, 3, nullptr, 0, kKeys_isolated},
   {"series", "Series", "The theory", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_series, 3, nullptr, 0, kKeys_series},
   {"m", "m", "The theory", ParamKind::continuous, 3, 30, 3, 1, false, true, nullptr, 0, kFormat_m, 1},
-  {"k", "k", "The theory", ParamKind::continuous, 5, 9, 5, 1, false, false, nullptr, 0, kFormat_k, 1},
-  {"other", "Theory", "The theory", ParamKind::choice, 0, 4, 0, 1, false, false, kChoices_other, 5, nullptr, 0, kKeys_other},
+  {"k", "k", "The theory", ParamKind::continuous, 2, 9, 5, 1, false, true, nullptr, 0, kFormat_k, 1},
+  {"p", "p", "The theory", ParamKind::continuous, 4, 6, 5, 1, false, false, nullptr, 0, kFormat_p, 1},
+  {"ck", "Coset level k", "The theory", ParamKind::continuous, 1, 4, 3, 1, false, false, nullptr, 0, kFormat_ck, 1},
+  {"cl", "Coset level l", "The theory", ParamKind::continuous, 1, 28, 3, 1, false, false, nullptr, 0, kFormat_cl, 1},
   {"radius", "Radius = 1/Radius", "The theory", ParamKind::continuous, 1, 8, 1.618034, 0, true, true, nullptr, 0, kFormat_radius, 1},
   {"lock", "Rational lock", "The theory", ParamKind::continuous, 0, 128, 0, 2, false, false, nullptr, 0, kFormat_lock, 2},
   {"probe", "Probe", "Probe", ParamKind::choice, 0, 4, 0, 1, false, true, kChoices_probe, 5, nullptr, 0, kKeys_probe},
@@ -123,32 +133,32 @@ inline const PresetValue kPreset2[] = {{p::radius, 1.224745}};
 inline const PresetValue kPreset3[] = {{p::radius, 1.414214}};
 inline const PresetValue kPreset4[] = {{p::radius, 2}};
 inline const PresetValue kPreset5[] = {{p::radius, 6}};
-inline const PresetValue kPreset6[] = {{p::theory, 1}, {p::radius, 1.414214}};
-inline const PresetValue kPreset7[] = {{p::theory, 1}, {p::radius, 1.732051}};
-inline const PresetValue kPreset8[] = {{p::theory, 1}, {p::radius, 2}};
-inline const PresetValue kPreset9[] = {{p::theory, 2}};
-inline const PresetValue kPreset10[] = {{p::theory, 3}};
-inline const PresetValue kPreset11[] = {{p::theory, 4}};
-inline const PresetValue kPreset12[] = {{p::charge, 0}, {p::series, 0}, {p::m, 3}};
-inline const PresetValue kPreset13[] = {{p::charge, 0}, {p::series, 0}, {p::m, 4}};
-inline const PresetValue kPreset14[] = {{p::charge, 0}, {p::series, 1}, {p::m, 5}};
-inline const PresetValue kPreset15[] = {{p::charge, 0}, {p::series, 2}, {p::m, 29}};
-inline const PresetValue kPreset16[] = {{p::charge, 2}, {p::family, 0}, {p::k, 5}};
-inline const PresetValue kPreset17[] = {{p::charge, 2}, {p::family, 1}, {p::m, 5}};
-inline const PresetValue kPreset18[] = {{p::charge, 2}, {p::family, 3}, {p::other, 0}};
-inline const PresetValue kPreset19[] = {{p::charge, 2}, {p::family, 2}, {p::series, 0}, {p::m, 4}};
+inline const PresetValue kPreset6[] = {{p::theory, 5}, {p::radius, 1.414214}};
+inline const PresetValue kPreset7[] = {{p::theory, 5}, {p::radius, 1.732051}};
+inline const PresetValue kPreset8[] = {{p::theory, 5}, {p::radius, 2}};
+inline const PresetValue kPreset9[] = {{p::theory, 6}, {p::isolated, 0}};
+inline const PresetValue kPreset10[] = {{p::theory, 6}, {p::isolated, 1}};
+inline const PresetValue kPreset11[] = {{p::theory, 6}, {p::isolated, 2}};
+inline const PresetValue kPreset12[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}};
+inline const PresetValue kPreset13[] = {{p::theory, 3}, {p::series, 0}, {p::m, 4}};
+inline const PresetValue kPreset14[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}};
+inline const PresetValue kPreset15[] = {{p::theory, 3}, {p::series, 2}, {p::m, 29}};
+inline const PresetValue kPreset16[] = {{p::theory, 7}, {p::k, 5}};
+inline const PresetValue kPreset17[] = {{p::theory, 8}, {p::m, 5}};
+inline const PresetValue kPreset18[] = {{p::theory, 9}, {p::p, 5}};
+inline const PresetValue kPreset19[] = {{p::theory, 11}, {p::series, 0}, {p::m, 4}};
 inline const PresetValue kPreset20[] = {{p::radius, 1}, {p::energy, 16}, {p::cooling, 3}};
 inline const PresetValue kPreset21[] = {{p::lock, 24}, {p::cooling, 6}};
 inline const PresetValue kPreset22[] = {{p::probe, 1}, {p::cooling, 2.5}};
 inline const PresetValue kPreset23[] = {{p::probe, 1}, {p::ringTemp, 1.5}, {p::cooling, 2.5}};
 inline const PresetValue kPreset24[] = {{p::probe, 2}, {p::ringTemp, 1.5}, {p::pickups, 90}, {p::cooling, 2.5}};
 inline const PresetValue kPreset25[] = {{p::probe, 3}, {p::radius, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset26[] = {{p::probe, 3}, {p::theory, 1}, {p::radius, 1.414214}, {p::pulse, 0.015}, {p::cooling, 2.5}};
+inline const PresetValue kPreset26[] = {{p::probe, 3}, {p::theory, 5}, {p::radius, 1.414214}, {p::pulse, 0.015}, {p::cooling, 2.5}};
 inline const PresetValue kPreset27[] = {{p::probe, 3}, {p::radius, 3}, {p::ringTemp, 2}, {p::cooling, 2.5}};
 inline const PresetValue kPreset28[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}};
-inline const PresetValue kPreset29[] = {{p::probe, 4}, {p::theory, 1}, {p::radius, 3}, {p::energy, 4}};
-inline const PresetValue kPreset30[] = {{p::probe, 4}, {p::charge, 0}, {p::series, 0}, {p::m, 4}, {p::energy, 4}};
-inline const PresetValue kPreset31[] = {{p::probe, 4}, {p::charge, 2}, {p::family, 0}, {p::k, 5}, {p::energy, 4}};
+inline const PresetValue kPreset29[] = {{p::probe, 4}, {p::theory, 5}, {p::radius, 3}, {p::energy, 4}};
+inline const PresetValue kPreset30[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::energy, 4}};
+inline const PresetValue kPreset31[] = {{p::probe, 4}, {p::theory, 7}, {p::k, 5}, {p::energy, 4}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -159,17 +169,17 @@ inline const Preset kPresets[] = {
   {"Ising²: two Ising models", kPreset6, 2},
   {"ℤ₄ parafermions", kPreset7, 2},
   {"Four-state Potts model", kPreset8, 2},
-  {"Tetrahedral: SU(2)₁ / T", kPreset9, 1},
-  {"Octahedral: SU(2)₁ / O", kPreset10, 1},
-  {"Icosahedral: SU(2)₁ / I", kPreset11, 1},
+  {"Tetrahedral: SU(2)₁ / T", kPreset9, 2},
+  {"Octahedral: SU(2)₁ / O", kPreset10, 2},
+  {"Icosahedral: SU(2)₁ / I", kPreset11, 2},
   {"Ising model: c = ½", kPreset12, 3},
   {"Tricritical Ising model: c = 7/10", kPreset13, 3},
   {"Three-state Potts model: c = 4/5", kPreset14, 3},
   {"E₈ minimal model, m = 29: c = 144/145", kPreset15, 3},
-  {"ℤ₅ parafermions: c = 8/7", kPreset16, 3},
-  {"N = 1 minimal model, m = 5: c = 81/70", kPreset17, 3},
-  {"W₃ minimal model W₃(5, 6): c = 6/5", kPreset18, 3},
-  {"Ising × tricritical Ising: c = 6/5", kPreset19, 4},
+  {"ℤ₅ parafermions: c = 8/7", kPreset16, 2},
+  {"N = 1 minimal model, m = 5: c = 81/70", kPreset17, 2},
+  {"W₃ minimal model W₃(5, 6): c = 6/5", kPreset18, 2},
+  {"Ising × tricritical Ising: c = 6/5", kPreset19, 3},
   {"White hot: the note melts", kPreset20, 3},
   {"Rational radii: the wheel walks the rational theories", kPreset21, 2},
   {"Energy density on the vacuum: a missing fundamental", kPreset22, 2},
@@ -181,7 +191,7 @@ inline const Preset kPresets[] = {
   {"Quench: a brane on the circle", kPreset28, 3},
   {"Quench of the orbifold: twisted states join", kPreset29, 4},
   {"Quench of the tricritical Ising model", kPreset30, 5},
-  {"Quench of the ℤ₅ parafermions", kPreset31, 5},
+  {"Quench of the ℤ₅ parafermions", kPreset31, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickups}, {113, p::rotation}, {114, p::radius}};
