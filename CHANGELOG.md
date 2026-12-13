@@ -16,6 +16,53 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-13 — boundary states for the 2d CFTs' quench; a flux through the 2d CFTs' ring; any primary as the 2d CFTs' probe; a faster 2d CFTs and a wider tour; the latency beside the CPU readout
+
+### Forte 0.57.0
+- A rotary selector of six positions or more leans its two top legends apart, so that they don't
+  touch (the 2d CFTs' Probe, the first with six).
+- **The latency, beside the CPU readout at the top of every page** once the audio is on: how long the sound takes to leave the speakers after the instrument makes it, the browser's audio buffer and the audio device's share together, as the browser reports them (Chrome, Edge and Firefox, and Safari from 18.4; an older Safari reports only its buffer, and the readout says ≥). It follows the output as it changes, so connecting Bluetooth headphones shows at once, and it turns the warning colour from 80 ms. Hover over it for the two shares. Where How it works is just its icon (tablets, phones and narrow windows), the CPU and the latency stack in two small lines, so the header keeps its one row.
+- **The CPU readout's number keeps its width** from 0 to 100 %, as the latency's does, so the pill no longer moves as the load changes.
+
+### 2d CFTs 0.6.0
+- **A quench can start from any of a theory's boundary states built here**, set by new controls under the Probe:
+  - **Boundary condition** on the circle and the orbifold: Dirichlet, a brane at a point (as before), or Neumann, a brane wrapped round the circle, which holds the windings instead of the momenta, so its lowest line is R⁴ × the note.
+  - **Brane position** on the orbifold, from one end of the segment to the other. At an end it is the fractional brane, with the twisted states (as before). Anywhere between, it is a brane with its mirror image: no twisted states, and momentum m held by 2cos²(πmx). Halfway, only the even momenta are left, two octaves up.
+  - **Cardy state r and s** on a minimal model of the A series: Cardy's boundary state of any Kac label (r, s), its states weighed by S_aj²/S₀ⱼ. On Ising, (1, 2) is the free boundary, which holds no σ, so its lowest line is ε's, three octaves up.
+- The tests check every boundary state against its open strings: Verlinde's fusion numbers, whole and never negative, for the minimal models; the strings stretched from a brane to its image for the orbifold; Neumann in the frame 1/R; and Ising's free boundary as a free fermion.
+- Three presets: Ising's free boundary, the orbifold quenched from its middle, and a wrapped brane.
+- The plugins gain these four parameters in the Probe group, before Strike energy. Songs saved with the earlier plugins may need their 2d CFTs controls set again.
+- **Flux through the ring:** a slider threads a flux through the circle's ring, for the boson's
+  winding symmetry, and every momentum m becomes m + Φ/Φ₀, as an electron's on a ring threaded by a
+  flux it never touches (Aharonov and Bohm; Byers and Yang). The momentum lines slide smoothly apart,
+  each of 1, 4, 9 … × the note splitting in two, and at half a quantum the ring is antiperiodic, its
+  ladder 2, 6, 12, 20 … × the note; spins are no longer whole, so with the pickups apart the flux
+  also turns the spinning lines between the ears. Heat, every probe and a Dirichlet quench hear the
+  twisted ring, checked against modular invariance (the flux is the symmetry inserted in the trace,
+  seen the other way round) and against each operator's torus two-point function. The circle only;
+  a Neumann quench keeps its own lines.
+- **A slide moves:** Rotation (as before) or Flux, an MPE note's own slide then threading up to half
+  a quantum through its own ring at the key's end; a gliding flux lands where it goes, its lines
+  merging where they meet.
+- A ring probed by a vertex operator (a hot Primary, or cos(X/R) under a flux) works out its
+  spectrum's weights a third as often while the radius, the rim speed or the flux moves, and a
+  probed ring's flux slide costs about what a spin slide does.
+- Three presets: half a flux quantum, a quarter, and the slide threading the flux.
+- **Any primary as the probe:** a sixth Probe strikes the ring with the operator you choose. On the
+  circle a vertex operator, Momentum m and Winding n (up to ±6), its weights h and h̄ in the readout;
+  on the orbifold its cosine, or the twist field σ or τ; on every other theory one of its primaries,
+  counted from the lightest (Primary, up to 48), its h and h̄ as fractions in the readout. Cold, each
+  is its own family, exact everywhere, an operator with spin turning the pickups' image to one side;
+  on a warm circle the vertex operator is exact by Wick's theorem, checked against its torus
+  two-point function. m = n = 0, the identity, heats the ring.
+- A hot ring under a heavy operator keeps the lines its pulse reaches, the lines that meet at a
+  rational radius merged first; each side's oscillators are computed tilted, so that what the ring
+  gives back stays exact where it is far weaker than what it takes.
+- Three presets: the SU(2) current J⁺ on a warm ring, the three-state Potts model's W current, and
+  the four-state Potts model's excited twist field τ.
+- **The rings cost a quarter to a third less to play**, a hot ring the most, and the first one starts a quarter sooner, the sound the same to the last bit: each ring's lines turn four at a time, a line's turn is worked out again only when its pitch moves, the partition numbers and the characters' e^(−β) are read from tables rather than worked out again, and the theories past c = 1 build their characters' tables in fewer steps.
+- **The tour's catalog** now plays a theory from each part of it, the Ising and tricritical Ising models below c = 1, a Dirac fermion, two Ising models and SU(2)₁ / I at c = 1, and the ℤ₅ parafermions and tricritical Ising² above it; and its step on the radius shows the String.
+
 ## 2026-12-13 — a Family list, sliders and named theories; the String view; Named theory in the plugins
 
 ### Forte 0.56.0

@@ -1,5 +1,5 @@
-forte 2dcft 0.5.0
-theory 7
+forte 2dcft 0.6.0
+theory 4
 below 0
 one 0
 above 0
@@ -10,16 +10,26 @@ k 5
 p 5
 ck 3
 cl 3
-radius 1.618034
+radius 3
 lock 0
-probe 4
+flux 0
+probe 0
+twist 0
+momentum 1
+winding 0
+primary 1
 ringTemp 0
 pulse 0.059999999999999998
-energy 4
+brane 0
+braneAt 0
+cardyR 1
+cardyS 1
+energy 6
 press 6
 cooling 1.5
 damper 0.14999999999999999
 rotation 0
+slideTo 1
 pickups 30
 room 0.25
 venue 1
@@ -43,4 +53,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 32
+preset 41
