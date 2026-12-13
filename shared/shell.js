@@ -56,6 +56,10 @@
 //   (MPE, shared/mpe.js: a member channel's bend, slide and pressure go to its note's engine as
 //   { type: 'noteBend', key, value }, { type: 'slide', key, value } and pressure: midi.js pageMpe)
 //   onParam(id, value, P, param, dragging)   id = '*' after a preset or reset
+// A shortcut: a page-only dropdown (pageOnly) that sets other parameters and names what they are,
+// with sets(value, P), the changes choosing it makes, and shows(P), the option it names now (2d
+// CFTs' Named theory). The shell applies it and keeps it following; the plugins' window draws it
+// too, from the page's own code (native/plugin/editor.html), setting the parameters it names.
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
@@ -91,6 +95,22 @@ export function createShell(cfg) {
   const RANGE = cfg.range || [36, 96];
   let LO, HI; // the keys that play now: the compass, or the whole range once it is opened
   const ALL = cfg.groups.flatMap((g) => g.params);
+  // the shortcuts: one chosen sets the others; after any change each names what they are now
+  const SHORTCUTS = ALL.filter((p) => p.sets && p.shows);
+  let following = false;
+  const follow = (id, v) => {
+    if (following || !SHORTCUTS.length) return;
+    following = true;
+    try {
+      const s = SHORTCUTS.find((p) => p.id === id);
+      if (s) shell.set(s.sets(v, shell.P));
+      shell.set(Object.fromEntries(SHORTCUTS.map((p) => [p.id, p.shows(shell.P)])));
+    } finally { following = false; }
+  };
+  if (SHORTCUTS.length) {
+    const onParam = cfg.onParam;
+    cfg = { ...cfg, onParam: (id, v, ...rest) => { follow(id, v); onParam?.(id, v, ...rest); } };
+  }
   const CON = cfg.console ?? null, CON_PARAMS = CON ? CON.groups.flatMap((g) => g.params) : [];
   const DEFAULTS = { ...Object.fromEntries(ALL.map((p) => [p.id, p.def])), ...structuredClone(CON?.defaults ?? {}) };
   // a console's state as P keeps it: a stored value of the same shape as its default
@@ -600,6 +620,7 @@ export function createShell(cfg) {
     if (EXPRESSION_IDS.includes(id) && controls.has(id)) shell.setParam(id, !!on);
   });
 
+  for (const p of SHORTCUTS) shell.P[p.id] = p.shows(shell.P); // each shortcut names the settings it starts with
   for (const id of controls.keys()) refresh(id);
   refreshVisibility();
   shell.keys.labels(labels());

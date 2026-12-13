@@ -387,7 +387,13 @@ value and every other checkbox a lamp button. A checkbox in the strip that
 is a pedal (the vibraphone's, Una corda) takes `pedal: true` and is drawn as
 one. A long dropdown in an order of its own can take `slider: true`: it is
 drawn as a fader with a stop for each option, the option's name its readout
-(2d CFTs' theories in order of c). A page that builds its own controls calls `dress()` on each and its
+(2d CFTs' theories in order of c).
+A dropdown that only sets other controls, a shortcut (2d CFTs' Named
+theory), is page-only (`pageOnly`, so no plugin parameter) with
+`sets(value, P)`, the changes choosing an option makes, and `shows(P)`, the
+option the settings are now: `shared/shell.js` applies it and keeps it
+following, and the plugins' window draws it too, from the page's own code,
+setting the plugin's parameters as a hand would. A page that builds its own controls calls `dress()` on each and its
 `show()` when the value changes. Faces change the page only: the plugins'
 windows and the native tables ignore them.
 Keep faces to what the instrument really has, a few to a group.

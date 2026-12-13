@@ -440,6 +440,62 @@ async function set(i, x) {
   if (morph.on && i !== D.presets && ![morph.from, morph.to, morph.t].includes(i) && !OWN.includes(D.params[i]?.id)) forte('morphHere', i);
 }
 
+// ---- shortcuts: a page-only dropdown that sets other parameters and names what they are (a page's
+// parameter with sets(value, P) and shows(P), shared/shell.js: 2d CFTs' Named theory). No parameter
+// of the plugin's: drawn here from the page's own code, in its group after the control before it
+// there, it sets the parameters it names as a hand would, and follows them as they move.
+let follow = () => {};
+async function buildShortcuts() {
+  let I, list;
+  try {
+    ({ INSTRUMENT: I } = await import(`/${D.slug}/src/${D.slug}-instrument.js`));
+    list = (await import('/shared/wasm.js')).nativeParams(I);
+  } catch { return; } // (a window without the site's code)
+  if (list.some((p, i) => D.params[i]?.id !== p.id)) return; // not this plugin's parameters
+  const at = new Map(list.map((p, i) => [p.id, i]));
+  const shortcuts = [];
+  for (const g of I.groups) g.params.forEach((s, k) => {
+    const before = g.params.slice(0, k).reverse().find((q) => boxes.has(q.id));
+    if (!s.sets || !s.shows || !before) return;
+    const box = document.createElement('div'), row = document.createElement('div'), label = document.createElement('label');
+    const el = document.createElement('select');
+    box.className = 'param'; row.className = 'row';
+    label.textContent = s.label;
+    if (s.hint) box.title = s.hint;
+    for (const [key, name] of s.options) el.appendChild(option(name, key));
+    row.append(label);
+    box.append(row, el);
+    boxes.get(before.id).after(box);
+    boxes.set(s.id, box);
+    el.addEventListener('change', async () => {
+      el.blur();
+      const P = settings();
+      if (!P) return;
+      unnamed();
+      for (const [id, v] of Object.entries(s.sets(el.value, P))) {
+        const i = at.get(id), p = list[i];
+        if (i === undefined) continue;
+        const x = p.type === 'select' ? Math.max(0, p.options.findIndex((o) => o[0] === v)) : p.type === 'checkbox' ? (v ? 1 : 0)
+          : p.log ? Math.log(v / p.min) / Math.log(p.max / p.min) : (v - p.min) / (p.max - p.min);
+        forte('gesture', i, 1);
+        const r = await forte('set', i, x);
+        forte('gesture', i, 0);
+        if (r) show(i, r.x, r.text);
+        naturals[i] = p.type === 'select' || p.type === 'checkbox' ? x : v;
+      }
+      follow();
+    });
+    shortcuts.push({ s, el });
+  });
+  // the page's values, from the plugin's (a choice's key, a toggle's state, a value as it is)
+  const settings = () => {
+    if (list.some((p, i) => naturals[i] === undefined)) return null;
+    return Object.fromEntries(list.map((p, i) => [p.id, p.type === 'select' ? p.options[Math.round(naturals[i])]?.[0] : p.type === 'checkbox' ? naturals[i] > 0.5 : naturals[i]]));
+  };
+  follow = () => { const P = settings(); if (P) for (const { s, el } of shortcuts) el.value = s.shows(P); };
+  follow();
+}
+
 function build() {
   document.title = D.name;
   $('#name').textContent = D.name;
@@ -1234,6 +1290,7 @@ async function poll() {
     const r = await forte('poll');
     if (r) {
       for (const [i, x, text, v] of r.p) { show(i, x, text); texts[i] = text; naturals[i] = v; }
+      if (r.p.length) follow();
       if (r.named !== undefined) { named = r.named; yours = !!r.mine; menuShown(); } // which preset the sound is (plugin.cpp named())
       last = r;
       for (const f of listeners) try { f(r); } catch { /* the views' trouble, not the window's */ }
@@ -1347,6 +1404,7 @@ function setupViews() {
   // the computer's lower row starts on C3, or the first C the instrument has
   base = 48 >= LO && 48 <= HI - 12 ? 48 : Math.min(Math.ceil(LO / 12) * 12, Math.max(LO, HI - 12));
   build();
+  buildShortcuts();
   layoutKeys();
   setupViews();
   poll();

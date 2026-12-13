@@ -189,8 +189,9 @@ c = 1 plays the orbifold at its radius, whatever the Radius slider says. A Named
 the controls for a theory with a name of its own (the Ising model, the Dirac fermion, the
 Kosterlitz–Thouless point, Ising², T, O, I, the ℤ₅ parafermions …), and nothing else: in the family
 on show where the theory is one of it (an All entry where its c is in the range), else in the first
-family it is in; otherwise it shows the name of the theory the controls name. It is on the page
-only: the plugins don't have it yet. The Theory space view draws the family chosen.
+family it is in; otherwise it shows the name of the theory the controls name. In the plugins it is
+in the window only, not a parameter of the plugin's: a host saves and automates the controls it
+sets, not the list. The Theory space view draws the family chosen.
 
 ### 2. A ring of it
 

@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, namedOf, namedControls } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { probeDensity, seed, fieldState, fieldGrid } from './2dcft-sheet.js';
@@ -52,24 +52,11 @@ const shell = createShell({
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
-  onParam: (id, v) => { play = null; named(id, v); },
+  onParam: () => { play = null; },
   onPanic: () => { frame = { at: now(), rings: [] }; },
   onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
 
-// The Named theory list (a page's alone, 2dcft-params.js NAMED_THEORIES): choosing one sets the theory's controls to
-// it; after any change it shows the name of the theory the controls name, or none.
-let naming = false;
-function named(id, v) {
-  if (naming) return;
-  naming = true;
-  try {
-    if (id === 'named' && v !== 'none') shell.set(namedControls(v, shell.P));
-    const n = namedOf(shell.P);
-    if (n !== shell.P.named) shell.set({ named: n });
-  } finally { naming = false; }
-}
-named('*');
 
 const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench' };
 // a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle

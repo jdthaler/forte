@@ -1021,6 +1021,11 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
     }
     assert.deepEqual(namedControls(key, P({ theory: 'tt' === at[0].theory ? 'circle' : 'tt' })), at[0], `${name}, chosen from a family it is not in`);
   }
+  // the list as the page and the plugins' window use it (a shortcut, shared/shell.js): choosing a name, in any family,
+  // names it back; — sets nothing
+  const list = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'named'), families = GROUPS[0].params[0].options.map(([id]) => id);
+  for (const [key] of NAMED_THEORIES) for (const theory of families) assert.equal(list.shows(P({ theory, ...list.sets(key, P({ theory })) })), key, `${key} chosen with ${theory} on show`);
+  assert.deepEqual(list.sets('none', P({})), {});
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3, lock: 24 })), 'dirac', 'the lock holding R² = 2: the Dirac fermion');
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3 })), 'none');
   assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 2 })), { theory: 'circle', radius: Math.SQRT2, lock: 0 }, 'R² = 2 is past a lock at 2');
