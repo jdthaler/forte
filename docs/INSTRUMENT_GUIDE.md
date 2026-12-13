@@ -108,7 +108,11 @@ Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, T
 Black-Hole and Huygens Keyboards) predate it and moved onto it later; the organ's drawbars and
 switches are its `console`, which the shell keeps in P and shows to the plugin, presets and
 faders as parameters. Every page keeps its settings in the browser as `forte/<id>/params/v1`
-(`registry.js` `paramsStore`). New instruments use the shell.
+(`registry.js` `paramsStore`). Settings an engine fails at, or the page freezes at, are not brought
+back: when the worklet's guard (`guard.js`) finds a NaN or a throw, it zeroes the block, starts a fresh
+engine at the same settings (at most once a second) and tells the page, which stops keeping them and
+offers Default settings; and a change is kept with a mark (`…/params/v1/unsure`) that the page takes off a
+second later, so a load that finds it (the page froze) starts from the defaults. New instruments use the shell.
 
 The **Combinations** page (`combine/`, its README) plays several instruments at once from one
 keyboard, layered or split. It hosts each from its descriptor alone, as the Forte app does: the

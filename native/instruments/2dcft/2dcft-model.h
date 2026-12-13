@@ -21,6 +21,7 @@
 // state i sounds at f_key · Δ_i / Δ_gap.
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <complex>
 #include <cstdint>
@@ -126,8 +127,15 @@ double partition(Theory t, double R, double tau1, double tau2, double flux = 0);
 // own share of them (the primaries' p_L²/4 and p_R²/4, without the oscillators: the circle's
 // zero modes), with ⟨h h̄⟩ over the lattice, in lh, lhb, lhhb (summed over every part as weighed).
 // Under a flux (on the circle), Z and mean from its ground state (Σ e^(−β(Δ − Δ₀ − Ωs)), ⟨Δ⟩ − Δ₀), h, hb,
-// lh, lhb and lhhb as they are (⟨L₀⟩, as T + T̄ needs them).
-struct Ensemble { double Z, mean, slope, h = 0, hb = 0, lh = 0, lhb = 0, lhhb = 0; };
+// lh, lhb and lhhb as they are (⟨L₀⟩, as T + T̄ needs them). Turning fast under a flux, states with spin can lie
+// under the ground state (Δ − Δ₀ − Ωs < 0) and their weights grow without bound as Ω → 1: ground is the least
+// Δ − Δ₀ − Ωs (≤ 0; 0 but there), and Z is taken from it, Σ e^(−β(Δ − Δ₀ − Ωs − ground)).
+struct Ensemble { double Z, mean, slope, h = 0, hb = 0, lh = 0, lhb = 0, lhhb = 0, ground = 0; };
+// The fastest a ring turns, in v: Rotation's 100 %, a hair short of v, where β would be infinite and the
+// lattice's sums would never end (its right movers' share of the energy by then negligible). Every function
+// here that takes a rim speed holds it within ±OMEGA_MAX.
+constexpr double OMEGA_MAX = 0.9999;
+inline double turnable(double omega) { return std::clamp(omega, -OMEGA_MAX, OMEGA_MAX); }
 Ensemble ensemble(Theory t, double R, double beta, double omega = 0, double flux = 0);
 // The β whose mean dimension is `mean` (> 0) at rotation omega, by Newton's method in ln β from
 // `guess` (0: none), at most `iterations` steps (the engine takes a few a chunk, from the last

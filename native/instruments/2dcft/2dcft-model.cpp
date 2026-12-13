@@ -291,24 +291,36 @@ Chiral chiral(double b) {
 // A circle's lattice turning: the sums over (m, n) of e^(−β(A m² + B n² − Ω mn)) (A = 1/2r², B = r²/2)
 // and of h, h̄ and their products with it, h = (m/r + nr)²/4, h̄ = (m/r − nr)²/4. Each term is at
 // most e^(−β(1−|Ω|)(A m² + B n²)) (since |mn| ≤ A m² + B n²), which bounds the ranges. Under a flux a the momenta
-// are m + a, and the weights from the ground state's, e^(−β(A((m + a)² − a²) + B n² − Ω(m + a)n)).
-struct Lattice { double s, h, hb, hh, hhb, hbhb; };
+// are m + a, and the weights from the ground state's, e^(−β(A((m + a)² − a²) + B n² − Ω(m + a)n)). Turning fast,
+// a state with spin can lie under the twisted ground state, (m + a)/r near nr: its A((m + a)² − a²) + B n² − Ω(m + a)n
+// is below 0, and its weight e^(β·…) grows without bound as β does (Ω → 1). So the weights are taken from the least
+// of these, e0 (≤ 0; 0 without a flux, the vacuum's), every one at most 1: Z the sum's e^(βe0) times.
+struct Lattice { double s, h, hb, hh, hhb, hbhb, e0; };
 Lattice turning(double r, double beta, double omega, double a = 0) {
   const double A = 1 / (2 * r * r), B = r * r / 2;
   // each row (one m) peaks at n* = Ωm/2B, at e^(−βAm²(1 − Ω²)), and falls as e^(−βB(n − n*)²) on
-  // either side: summed outward from the peak, every step's ratio is under 1
-  const int M = static_cast<int>(std::sqrt(46 / (beta * A * (1 - omega * omega)))) + 1;
+  // either side: summed outward from the peak, every step's ratio is under 1. (Under a flux the rows
+  // reach e^(βAa²) over the ground state's, so as far as A((m + a)²(1 − Ω²) − a²) is under 46/β.)
+  const int M = static_cast<int>(std::sqrt((46 / (beta * A) + a * a) / (1 - omega * omega))) + 1;
   const int N = static_cast<int>(std::sqrt(46 / (beta * B))) + 2;
   const double eB2 = fd::exp(-2 * beta * B);
-  Lattice L{0, 0, 0, 0, 0, 0};
+  const int m0 = a != 0 ? -M - 1 : -M;
+  const auto row = [&](int m, int &n0) { // a row's peak, its n0 and its A((m + a)² − a²) + B n0² − Ω(m + a)n0
+    const double x = m + a; // (m itself without a flux)
+    n0 = static_cast<int>(std::lround(omega * x / (2 * B)));
+    return A * x * x + B * n0 * n0 - omega * x * n0 - A * a * a;
+  };
+  double e0 = 0;
+  if (a != 0 && omega != 0) for (int m = m0, n0; m <= M; m++) e0 = std::min(e0, row(m, n0));
+  Lattice L{0, 0, 0, 0, 0, 0, e0};
   auto add = [&](double x, int n, double w) {
     const double pl = x / r + n * r, pr = x / r - n * r, h = pl * pl / 4, hb = pr * pr / 4;
     L.s += w; L.h += w * h; L.hb += w * hb; L.hh += w * h * h; L.hhb += w * h * hb; L.hbhb += w * hb * hb;
   };
-  for (int m = a != 0 ? -M - 1 : -M; m <= M; m++) {
-    const double x = m + a; // (m itself without a flux)
-    const int n0 = static_cast<int>(std::lround(omega * x / (2 * B)));
-    const double w0 = fd::exp(-beta * (A * x * x + B * n0 * n0 - omega * x * n0 - A * a * a));
+  for (int m = m0; m <= M; m++) {
+    const double x = m + a;
+    int n0;
+    const double w0 = fd::exp(-beta * (row(m, n0) - e0));
     add(x, n0, w0);
     double w = w0, ratio = fd::exp(-beta * (B * (2 * n0 + 1) - omega * x)); // up: n → n + 1
     for (int n = n0 + 1; n <= n0 + N; n++) { w *= ratio; ratio *= eB2; add(x, n, w); }
@@ -321,6 +333,7 @@ Lattice turning(double r, double beta, double omega, double a = 0) {
 } // namespace
 
 Ensemble ensemble(Theory t, double R, double beta, double omega, double flux) {
+  omega = turnable(omega);
   if (isRational(t)) {
     // Z = Σ mult χ_a(β(1 − Ω)) χ_b(β(1 + Ω)): each pair's h and h̄ from its two characters (2dcft-rational)
     const rational::Moments m = rational::ensemble(t, beta * (1 - omega), beta * (1 + omega));
@@ -347,7 +360,7 @@ Ensemble ensemble(Theory t, double R, double beta, double omega, double flux) {
     const double h = L.h / L.s, hb = L.hb / L.s;
     const double vh = cl.var + L.hh / L.s - h * h, vhb = cr.var + L.hbhb / L.s - hb * hb, cov = L.hhb / L.s - h * hb;
     return {L.s / (cl.prod * cr.prod), cl.mean + cr.mean + h + hb - d0, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb),
-            cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s};
+            cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s, L.e0};
   }
   if (omega == 0) {
     // not turning: both chiral halves alike, and each lattice a product of two theta functions
@@ -374,7 +387,7 @@ Ensemble ensemble(Theory t, double R, double beta, double omega, double flux) {
   // turning: the left movers at β(1 − Ω), the right movers at β(1 + Ω)
   const double bl = beta * (1 - omega), br = beta * (1 + omega);
   const Chiral cl = chiral(bl), cr = chiral(br);
-  Lattice L{0, 0, 0, 0, 0, 0};
+  Lattice L{0, 0, 0, 0, 0, 0, 0};
   for (int i = 0; i < np; i++) {
     const Lattice l = turning(ps[i].radius, beta, omega);
     const double w = ps[i].weight;
@@ -882,6 +895,7 @@ double probeNote(Probe p, Theory t, double R, const Primary &q) {
 bool probeHot(Probe p, Theory t, const Primary &) { return p == HEAT || p == ENERGY || t == CIRCLE; }
 
 int probeLines(Probe p, Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, double *dc, const Primary &q, double reach, double flux) {
+  omega = turnable(omega);
   D = std::min(D, 64.0);
   if (dc) dc[0] = dc[1] = 0;
   if (p != HEAT && p != QUENCH && !probeExists(p, t, q)) return 0; // (no modulus on the minimal models: the engine heats instead)
