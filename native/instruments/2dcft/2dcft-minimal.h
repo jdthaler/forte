@@ -42,6 +42,12 @@ int lightest(Theory t);
 // the modular S-matrix, χ_a(−1/τ) = Σ_b S_ab χ_b(τ); the vacuum's label
 double S(Theory t, int a, int b);
 int vacuum(Theory t);
+// the label of the Kac table's (r, s), each taken to the table's edge when past it (1 ≤ r ≤ m − 1,
+// 1 ≤ s ≤ m)
+int label(Theory t, int r, int s);
+// and a label's (r, s), the one of the pair the table keeps
+int kacR(Theory t, int a);
+int kacS(Theory t, int a);
 // every label's character at β (out: labels(t) of them), summed directly when β ≥ 2 and through
 // the S-transform (β → 4π²/β) when hotter, where the direct sum would cancel away. With lnScale,
 // each v is e^(−*lnScale) of the character (the transform's common e^((4π²/β − β)c/24) left out, which

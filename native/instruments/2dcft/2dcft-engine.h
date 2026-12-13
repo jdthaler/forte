@@ -51,7 +51,8 @@ struct Scratch {
 class Ring {
  public:
   Ring() { moving.resize(MAX_FAMILIES); }
-  void start(Theory t, bool quenched = false);
+  // (a quenched ring's boundary state: b, kept to what the theory reads of it, so that two of one state compare equal)
+  void start(Theory t, bool quenched = false, const Boundary &b = {});
   // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
   // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
   // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out.
@@ -67,6 +68,7 @@ class Ring {
 
   Theory theory = CIRCLE;
   bool quench = false;
+  Boundary bound;
   double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
   double gap = 1, beta = 0, Z = 1, mean = 0;
   double kT() const { return beta > 0 ? 1 / (beta * gap) : 0; } // the temperature, in quanta of the gap
@@ -115,14 +117,19 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R);
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
                    Scratch &s, const Ring::Out &o, double *total = nullptr);
 
-// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), seven numbers
+// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), eight numbers
 // each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
-// probe, theory + 256 × probe, and its rim speed), FRAME_RINGS to a message; a message's key is how many more rings the
+// probe, theory + 256 × probe, its rim speed, and a quenched ring's boundary state, boundaryCode), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
-constexpr int FRAME_RINGS = 4;
-constexpr int FRAME_VALUES = 7;
+constexpr int FRAME_RINGS = 3;
+constexpr int FRAME_VALUES = 8;
+// A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
+// lines, its place on the orbifold, a minimal model's Kac label in one form), the identity's when not quenched.
+Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
+// a boundary state as one number a float holds exactly: neumann + 2r + 64s + 2048 × round(1024 at)
+double boundaryCode(const Boundary &b);
 constexpr double FRAME_T = 1.0 / 30;
 
 class CftEngine : public Engine {

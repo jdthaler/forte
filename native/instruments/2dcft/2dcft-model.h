@@ -182,6 +182,20 @@ int probeLines(Probe p, Theory t, double R, double beta, double omega, double th
 // At high energy the ring looks thermal at β_eff = 2β = 4τ₀ (Calabrese and Cardy): its mean Δ goes to
 // π²/(12β²) + 1/12, the torus's at 2β.
 bool quenchable(Theory t);
+// Which boundary state. On the two lines a D-brane: Dirichlet, a point of the circle (the frame of
+// R ≥ 1: its momenta, as above), or Neumann, wrapped round it (Dirichlet in the frame of 1/R: its
+// windings, Δ = n²R²/2 + 2N, g² = R/√2). On the orbifold it stands at a place along the segment,
+// at ∈ [0, 1] of the way from X = 0 to X = πR (for Neumann, its Wilson line from 0 to π): inside, a
+// bulk brane, its image at −X with it, (|D(x₀)⟩ + |D(−x₀)⟩)/√2, which holds momentum m by
+// 2g² cos²(πm·at) and no twisted state; at either end the fractional brane above (half the point's
+// untwisted state and the twisted one). On a minimal model of the A series, Cardy's state of the Kac
+// label (r, s), Σ_j S_aj/√S_0j |j⟩⟩, its states weighed by S_aj²/S_0j (the identity's, (1, 1), is
+// the one above; a label past the table's edge is taken at it). The theories past c = 1 keep the
+// identity's.
+struct Boundary {
+  bool neumann = false; double at = 0; int r = 1, s = 1;
+  bool operator==(const Boundary &) const = default;
+};
 // One kind of state the boundary state holds: momentum m (≥ 0) with N pairs of oscillator levels
 // above it (Δ = m²/(2r²) + 2N), or a twisted one (Δ = 1/8 + K, in N); d its Δ at R, w its weight
 // (the sum of |⟨n|B⟩|² over its states). key: its name, kept as R moves: 1 + 64m + N, or
@@ -190,12 +204,12 @@ struct QuenchLine { uint32_t key; int m, N; bool twisted; double d, w; };
 // Its partition function Z(β) = Σ_n |⟨n|B⟩|² e^(−βΔ_n) (without the e^(β/12) of the vacuum's
 // Casimir energy), the mean Δ and its variance (= −∂⟨Δ⟩/∂β).
 struct QuenchEnsemble { double Z, mean, var; };
-QuenchEnsemble quenchEnsemble(Theory t, double R, double beta);
+QuenchEnsemble quenchEnsemble(Theory t, double R, double beta, const Boundary &b = {});
 // The β whose mean Δ is `mean`, by Newton's method in ln β (as solveBeta).
-double quenchBeta(Theory t, double R, double mean, double guess = 0, int iterations = 60, QuenchEnsemble *at = nullptr);
+double quenchBeta(Theory t, double R, double mean, double guess = 0, int iterations = 60, QuenchEnsemble *at = nullptr, const Boundary &b = {});
 // Its kinds of state with 0 < Δ ≤ D, in key order (untwisted first, then twisted; states of one Δ
 // not merged). Returns how many there are, writing at most max. Allocates nothing.
-int quenchLines(Theory t, double R, double D, QuenchLine *out, int max);
+int quenchLines(Theory t, double R, double D, QuenchLine *out, int max, const Boundary &b = {});
 
 // ---- What a ring plays ----
 //

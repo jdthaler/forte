@@ -69,7 +69,8 @@ const probeOf = (P) => (model.probeExists(P.probe, theoryOf(P)) ? P.probe : 'hea
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
   if (mine) return { ...mine, live: true };
-  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, live: false };
+  const boundary = { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }; // a quench's, as the controls name it
+  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: P.rotation, boundary, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -83,7 +84,7 @@ function playing() {
     play = { ring: r, ...got };
     $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
   } else if (r.probe === 'quench') {
-    const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta });
+    const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, boundary: r.boundary });
     play = { ring: r, ...got };
     // τ₀ = β/2, in periods of the note (its angular frequency is Δ_gap in these units)
     const tau0 = (got.beta * model.gapOf(r.theory, r.R)) / (4 * Math.PI);
@@ -515,10 +516,11 @@ animate(() => {
   // loud as its line, as the pulse reaches it and cooled since.
   let weight, what = '';
   if (ring.probe === 'quench') {
-    if (!quenchOf || quenchOf.key !== key) {
+    const b = ring.boundary ?? {}, bkey = `${key} ${b.neumann ? 1 : 0} ${b.at ?? 0} ${b.r ?? 1} ${b.s ?? 1}`;
+    if (!quenchOf || quenchOf.key !== bkey) {
       const m = new Map();
-      for (const l of model.quenchLines(t, R, STATES_TOP * g)) m.set(at(l.d / 2, l.d / 2), (m.get(at(l.d / 2, l.d / 2)) ?? 0) + l.w);
-      quenchOf = { key, weights: m };
+      for (const l of model.quenchLines(t, R, STATES_TOP * g, 8000, b)) m.set(at(l.d / 2, l.d / 2), (m.get(at(l.d / 2, l.d / 2)) ?? 0) + l.w);
+      quenchOf = { key: bkey, weights: m };
     }
     weight = (st) => { const d = st.h + st.hb; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
     what = ' · lit by its boundary state';
@@ -577,7 +579,9 @@ animate(() => {
   if (onLine(t)) {
     const b = ring.probe === 'quench' ? Infinity : beta, om = ring.omega || 0;
     field = fieldState(t, R, b * (1 - om), b * (1 + om), struck.seed);
-    if (ring.probe === 'quench') field.phi0 = t === 'orbifold' ? 0 : struck.seed.phi0;
+    // (a Dirichlet brane on the orbifold stands where Brane position puts it, X = πR·at; one on the circle, and a
+    // Neumann brane's X, anywhere: the strike's own draw)
+    if (ring.probe === 'quench') field.phi0 = t === 'orbifold' && !ring.boundary?.neumann ? Math.PI * (ring.boundary?.at ?? 0) : struck.seed.phi0;
     fieldText = field.sector === 'twisted' ? `twisted at X = ${field.fixed ? 'πR' : '0'}`
       : `${t === 'orbifold' ? 'untwisted, ' : ''}momentum m = ${Math.abs(field.m)}, winding n = ${Math.abs(field.w)}`;
   }

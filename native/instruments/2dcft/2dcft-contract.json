@@ -17,6 +17,10 @@
     {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench"]},
     {"id":"ringTemp","kind":"continuous","min":0,"max":4,"def":0,"step":0.01,"log":false},
     {"id":"pulse","kind":"continuous","min":0.01,"max":0.2,"def":0.06,"step":0,"log":true},
+    {"id":"brane","kind":"choice","def":"dirichlet","options":["dirichlet","neumann"]},
+    {"id":"braneAt","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
+    {"id":"cardyR","kind":"continuous","min":1,"max":29,"def":1,"step":1,"log":false},
+    {"id":"cardyS","kind":"continuous","min":1,"max":30,"def":1,"step":1,"log":false},
     {"id":"energy","kind":"continuous","min":0.5,"max":16,"def":6,"step":0,"log":true},
     {"id":"press","kind":"continuous","min":0.5,"max":16,"def":6,"step":0,"log":true},
     {"id":"cooling","kind":"continuous","min":0.2,"max":20,"def":1.5,"step":0,"log":true},
@@ -78,6 +82,9 @@
     {"name":"Quench: a brane on the circle","values":{"probe":"quench","radius":2,"energy":4}},
     {"name":"Quench of the orbifold: twisted states join","values":{"probe":"quench","theory":"orbifold","radius":3,"energy":4}},
     {"name":"Quench of the tricritical Ising model","values":{"probe":"quench","theory":"minimal","series":"A","m":4,"energy":4}},
-    {"name":"Quench of the ℤ₅ parafermions","values":{"probe":"quench","theory":"parafermions","k":5,"energy":4}}
+    {"name":"Quench of the ℤ₅ parafermions","values":{"probe":"quench","theory":"parafermions","k":5,"energy":4}},
+    {"name":"Quench of Ising from its free boundary: no σ","values":{"probe":"quench","theory":"minimal","series":"A","m":3,"cardyS":2,"energy":4}},
+    {"name":"Quench of the orbifold from its middle: even momenta","values":{"probe":"quench","theory":"orbifold","radius":2,"braneAt":0.5,"energy":4}},
+    {"name":"Quench from a wrapped brane (Neumann)","values":{"probe":"quench","brane":"neumann","radius":1.2,"energy":4}}
   ]
 }
