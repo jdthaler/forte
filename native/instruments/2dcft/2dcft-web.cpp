@@ -27,10 +27,10 @@ FORTE_EXPORT int cft_spectrum(int t, double R, double D, double *out, int max) {
   for (int i = 0; i < n; i++) { out[2 * i] = ls[i].delta; out[2 * i + 1] = ls[i].count; }
   return n;
 }
-// The same with h and h̄ apart: (h, h̄, count) triples.
-FORTE_EXPORT int cft_states(int t, double R, double D, double *out, int max) {
+// The same with h and h̄ apart: (h, h̄, count) triples (under a flux, Φ/Φ₀, the twisted sector's).
+FORTE_EXPORT int cft_states(int t, double R, double D, double *out, int max, double flux) {
   std::vector<State> ss(max);
-  const int n = states(theoryOf(t), R, D, ss.data(), max);
+  const int n = states(theoryOf(t), R, D, ss.data(), max, flux);
   for (int i = 0; i < n; i++) { out[3 * i] = ss[i].h; out[3 * i + 1] = ss[i].hb; out[3 * i + 2] = ss[i].count; }
   return n;
 }
@@ -46,21 +46,26 @@ FORTE_EXPORT int cft_rationals(int N, double *out, int max) {
   return n;
 }
 FORTE_EXPORT double cft_gap_of(int t, double R) { return gapOf(theoryOf(t), R); }
-FORTE_EXPORT double cft_partition(int t, double R, double tau1, double tau2) { return partition(theoryOf(t), R, tau1, tau2); }
+FORTE_EXPORT double cft_partition(int t, double R, double tau1, double tau2, double flux) { return partition(theoryOf(t), R, tau1, tau2, flux); }
+FORTE_EXPORT double cft_flux_of(double phi) { return fluxOf(phi); }
 FORTE_EXPORT double cft_partitions(int k) { return partitions(k); }
 FORTE_EXPORT double cft_partitions2(int N) { return partitions2(N); }
 // The ring in equilibrium, turning at omega: Z, ⟨Δ⟩, −∂⟨Δ⟩/∂β, ⟨h⟩, ⟨h̄⟩, and the lattice's ⟨h⟩, ⟨h̄⟩, ⟨h h̄⟩ in out.
-FORTE_EXPORT void cft_ensemble(int t, double R, double beta, double omega, double *out) {
-  const Ensemble e = ensemble(theoryOf(t), R, beta, omega);
+// (flux: Φ/Φ₀ through the ring, on the circle; then the last of these are ⟨…⟩ from the twisted ground state's: 2dcft-model.h)
+FORTE_EXPORT void cft_ensemble(int t, double R, double beta, double omega, double *out, double flux) {
+  const Ensemble e = ensemble(theoryOf(t), R, beta, omega, flux);
   out[0] = e.Z; out[1] = e.mean; out[2] = e.slope; out[3] = e.h; out[4] = e.hb; out[5] = e.lh; out[6] = e.lhb; out[7] = e.lhhb;
 }
 // A probe's spectral function on a ring at β (≤ 0: cold) turning at omega, the second pickup theta
 // round: (key, w, pa, pe, Re xa, Im xa, Re xe, Im xe) for each line up to D, the strongest max of
 // them; then the weight at w = 0 (Re, Im) at out[8·max], out[8·max + 1].
-FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max) {
+// (PRIMARY's operator, Primary, is the last four arguments of these: m, n, sector, index)
+static Primary primaryArg(int qm, int qn, int qs, int qi) { return {qm, qn, qs, qi}; }
+FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max, int qm, int qn, int qs, int qi, double pulse, double flux) {
   std::vector<ProbeLine> ls(max);
   double dc[2];
-  const int n = probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc);
+  const Primary q = primaryArg(qm, qn, qs, qi);
+  const int n = probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, probeNote(probeOf(p), theoryOf(t), R, q)), flux);
   for (int i = 0; i < n; i++) {
     const ProbeLine &l = ls[i];
     double *o = out + 8 * i;
@@ -69,36 +74,60 @@ FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double 
   out[8 * max] = dc[0]; out[8 * max + 1] = dc[1];
   return n;
 }
-FORTE_EXPORT double cft_probe_note(int p, int t, double R) { return probeNote(probeOf(p), theoryOf(t), R); }
+FORTE_EXPORT double cft_probe_note(int p, int t, double R, int qm, int qn, int qs, int qi) { return probeNote(probeOf(p), theoryOf(t), R, primaryArg(qm, qn, qs, qi)); }
+// PRIMARY's operators: the (h, h̄) one names (out[0], out[1]); a theory's list of them (h, h̄ pairs, returns
+// how many); and, for the tests, a c = 1 theory's Virasoro primaries up to D (h, h̄, multiplicity)
+FORTE_EXPORT void cft_primary(int t, double R, int qm, int qn, int qs, int qi, double *out) {
+  const Field f = primaryOf(theoryOf(t), R, primaryArg(qm, qn, qs, qi));
+  out[0] = f.h; out[1] = f.hb;
+}
+FORTE_EXPORT int cft_primaries(int t, double *out, int max) {
+  const std::vector<Field> &f = primaries(theoryOf(t));
+  const int n = std::min((int)f.size(), max);
+  for (int i = 0; i < n; i++) { out[2 * i] = f[i].h; out[2 * i + 1] = f[i].hb; }
+  return n;
+}
+FORTE_EXPORT int cft_virasoro_primaries(int t, double R, double D, double *out, int max) {
+  const std::vector<PrimaryCount> f = virasoroPrimaries(theoryOf(t), R, D);
+  const int n = std::min((int)f.size(), max);
+  for (int i = 0; i < n; i++) { out[3 * i] = f[i].h; out[3 * i + 1] = f[i].hb; out[3 * i + 2] = f[i].count; }
+  return n;
+}
 // What a probe's ring plays, as the engine does: probe p on theory t at radius R, kT quanta of its
 // note warm, turning at omega; its note at f (Hz); the strike's eps quanta, age e-folds since, its
 // pulse tau (s); lines under fmax, K at most, the second pickup theta round: (key, frequency,
 // amplitude, cos ψ, sin ψ) for each line in out, then the power of all of them at out[5K]. (tau in
 // seconds: the engine's is its Probe time over the note's frequency.)
-FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out) {
+// (flux: Φ/Φ₀ through the ring, as the engine's: the lines at R, under the flux given)
+FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out, int qm, int qn, int qs, int qi, double flux) {
   static ProbeSpectrum *S = new ProbeSpectrum();
   static Scratch *scratch = new Scratch();
   const Probe pr = probeOf(p);
   const Theory th = theoryOf(t);
+  const Primary q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi));
   if (th != CIRCLE && th != ORBIFOLD) R = 1;
-  const double beta = probeBeta(pr, th, R, kT, omega);
-  S->probe = pr; S->theory = th; S->R = dual(R); S->beta = beta > 0 && probeHot(pr, th) ? beta : 0;
-  S->n = probeLines(pr, th, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work());
+  const double beta = probeBeta(pr, th, R, kT, omega, q);
+  const double a = th == CIRCLE ? fluxOf(flux) : 0;
+  S->probe = pr; S->primary = q; S->theory = th; S->R = pr == PRIMARY ? R : dual(R); S->beta = beta > 0 && probeHot(pr, th, q) ? beta : 0; S->flux = a;
+  S->tau = (S->beta > 0 && pr == PRIMARY) || (a != 0 && (pr == PRIMARY || pr == LIGHTEST)) ? tau * f : 0; // (in periods of the note, as the engine's)
+  S->n = probeLines(pr, th, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work(), nullptr, q, reachOf(S->tau, probeNote(pr, th, R, q)), a);
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
   double total = 0;
-  const int n = probeRingLines(*S, R, probeNote(pr, th, R), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()}, &total);
+  const int n = probeRingLines(*S, R, probeNote(pr, th, R, q), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()}, &total, a);
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
   out[5 * K] = total;
   return n;
 }
-FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega) { return solveBeta(theoryOf(t), R, mean, omega); }
+FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega, double flux) { return solveBeta(theoryOf(t), R, mean, omega, 0, 60, nullptr, flux); }
 // The quench (2dcft-model.h): the boundary state's Z(β) (without e^(β/12)), ⟨Δ⟩ and its variance in out;
-// the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each.
+// the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each. The boundary state
+// (Boundary) is the last four arguments: Neumann (or Dirichlet), its place on the orbifold, a minimal model's (r, s).
 FORTE_EXPORT int cft_quenchable(int t) { return quenchable(theoryOf(t)); }
-FORTE_EXPORT int cft_probe_exists(int p, int t) { return probeExists(probeOf(p), theoryOf(t)); }
+FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) { return probeExists(probeOf(p), theoryOf(t), keptPrimary(theoryOf(t), probeOf(p), primaryArg(qm, qn, qs, qi))); }
 // the minimal models (2dcft-minimal.h): c, m, the series ('A', 'D', 'E' as a char code; 0 on c = 1), the Kac
-// table's labels and their h, the S-matrix, the vacuum's label, the lightest scalar's label
+// table's labels and their h, the S-matrix, the vacuum's label and each label's (r, s) as 64r + s, the lightest
+// scalar's label
 FORTE_EXPORT double cft_central_charge(int t) { return centralCharge(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_m(int t) { return minimalM(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_series(int t) { return minimalSeries(theoryOf(t)); }
@@ -106,6 +135,7 @@ FORTE_EXPORT int cft_minimal_labels(int t) { return isMinimal(theoryOf(t)) ? min
 FORTE_EXPORT double cft_minimal_h(int t, int a) { return minimal::h(theoryOf(t), a); }
 FORTE_EXPORT double cft_minimal_s(int t, int a, int b) { return minimal::S(theoryOf(t), a, b); }
 FORTE_EXPORT int cft_minimal_vacuum(int t) { return minimal::vacuum(theoryOf(t)); }
+FORTE_EXPORT int cft_minimal_kac(int t, int a) { return 64 * minimal::kacR(theoryOf(t), a) + minimal::kacS(theoryOf(t), a); }
 FORTE_EXPORT int cft_minimal_lightest(int t) { return minimal::lightest(theoryOf(t)); }
 // its partition function's terms, mult × χ_a χ̄_b: (a, b, mult) triples, as many as fit in max (returns how many)
 FORTE_EXPORT int cft_minimal_pairs(int t, double *out, int max) {
@@ -121,14 +151,17 @@ FORTE_EXPORT int cft_minimal_pairs(int t, double *out, int max) {
 FORTE_EXPORT double cft_family_partition(int kind, int a, int b, double t1, double t2) { return rational::familyPartition(static_cast<char>(kind), a, b, t1, t2); }
 FORTE_EXPORT int cft_family_labels(int kind, int a, int b) { return rational::familyLabels(static_cast<char>(kind), a, b); }
 FORTE_EXPORT double cft_family_character(int kind, int a, int b, int label, double beta, int dual) { return rational::familyCharacter(static_cast<char>(kind), a, b, label, beta, dual != 0); }
-FORTE_EXPORT void cft_quench_ensemble(int t, double R, double beta, double *out) {
-  const QuenchEnsemble e = quenchEnsemble(theoryOf(t), R, beta);
+static Boundary boundary(int neumann, double at, int r, int s) { return {neumann != 0, at, r, s}; }
+FORTE_EXPORT void cft_quench_ensemble(int t, double R, double beta, double *out, int neumann, double at, int r, int s, double flux) {
+  const QuenchEnsemble e = quenchEnsemble(theoryOf(t), R, beta, boundary(neumann, at, r, s), flux);
   out[0] = e.Z; out[1] = e.mean; out[2] = e.var;
 }
-FORTE_EXPORT double cft_quench_beta(int t, double R, double mean) { return quenchBeta(theoryOf(t), R, mean); }
-FORTE_EXPORT int cft_quench_lines(int t, double R, double D, double *out, int max) {
+FORTE_EXPORT double cft_quench_beta(int t, double R, double mean, int neumann, double at, int r, int s, double flux) {
+  return quenchBeta(theoryOf(t), R, mean, 0, 60, nullptr, boundary(neumann, at, r, s), flux);
+}
+FORTE_EXPORT int cft_quench_lines(int t, double R, double D, double *out, int max, int neumann, double at, int r, int s, double flux) {
   std::vector<QuenchLine> ls(max);
-  const int n = std::min(quenchLines(theoryOf(t), R, D, ls.data(), max), max);
+  const int n = std::min(quenchLines(theoryOf(t), R, D, ls.data(), max, boundary(neumann, at, r, s), flux), max);
   for (int i = 0; i < n; i++) { const QuenchLine &l = ls[i]; double *o = out + 6 * i; o[0] = l.key; o[1] = l.m; o[2] = l.N; o[3] = l.twisted; o[4] = l.d; o[5] = l.w; }
   return n;
 }
@@ -149,9 +182,9 @@ FORTE_EXPORT int cft_fixed_spins(int t, double D, double *out, int max) {
     for (int j = 0; j < fs[i].sn && k < max; j++, k++) { out[3 * k] = i; out[3 * k + 1] = sp[fs[i].so + j].s; out[3 * k + 2] = sp[fs[i].so + j].count; }
   return k;
 }
-FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int max) {
+FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int max, double flux) {
   std::vector<Family> fs(max);
-  const int n = std::min(movingFamilies(theoryOf(t), R, D, fs.data(), max), max);
+  const int n = std::min(movingFamilies(theoryOf(t), R, D, fs.data(), max, flux), max);
   for (int i = 0; i < n; i++) { const Family &F = fs[i]; double *o = out + 5 * i; o[0] = F.key; o[1] = F.m; o[2] = F.n; o[3] = F.d0; o[4] = F.count; }
   return n;
 }
@@ -161,22 +194,23 @@ FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int
 // quanta and β (out[5K], out[5K + 1]).
 // cft_quench_ring_lines: the same for a quenched ring (no turning: its states have no spin), its 1/β
 // in quanta and β = 2τ₀ after the lines.
-static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out) {
+static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b, double flux) {
   static Ring *ring = new Ring();
   static Scratch *scratch = new Scratch();
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
-  ring->start(theoryOf(t), quench);
-  ring->update(R, omega, f, eps, fmax, 60);
+  ring->start(theoryOf(t), quench, b);
+  ring->update(R, omega, f, eps, fmax, 60, flux);
   const int n = ring->lines(K, theta, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()});
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
   out[5 * K] = ring->kT(); out[5 * K + 1] = ring->beta;
   return n;
 }
-FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out) {
-  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out);
+// (flux: Φ/Φ₀ through the ring, on the circle)
+FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, double flux) {
+  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out, {}, flux);
 }
-FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out) {
-  return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out);
+FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out, int neumann, double at, int r, int s, double flux) {
+  return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out, boundary(neumann, at, r, s), flux);
 }
 }

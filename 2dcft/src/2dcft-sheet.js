@@ -112,12 +112,13 @@ export function familyDensity(h, hb, amp, { G = 256, nmax = 160 } = {}) {
 // A probe's family as the engine shares the strike out: each level's power cut by the pulse,
 // e^(−(2πτ E/Δn)²) (τ in periods of the note, Δn the note's Δ), and cooled, e^(−u E/Δn) (u the
 // note's e-folds since the strike). The weights of O = T + T̄ are T's and T̄'s, half each.
-export function probeDensity(probe, delta, note, tau, cooled, opts) {
+export function probeDensity(probe, delta, note, tau, cooled, opts, field = null) {
   const amp = (E) => Math.exp(-0.5 * ((TAU * tau * E) / note) ** 2 - (0.5 * cooled * E) / note);
   if (probe === 'energy') {
     const t = familyDensity(2, 0, amp, opts), tb = familyDensity(0, 2, amp, opts);
     return { left: t.left.map((v) => v / 2), right: tb.right.map((v) => v / 2), mean: (t.mean + tb.mean) / 2 };
   }
+  if (field) return familyDensity(field.h, field.hb, amp, opts); // a primary of weights (h, h̄)
   return familyDensity(delta / 2, delta / 2, amp, opts);
 }
 
@@ -137,12 +138,14 @@ const nbar = (beta, n) => 1 / Math.expm1(beta * n);
 // The lattice's points (m, n) by their energy on a still ring, m²/2R² + n²R²/2, within the bounds
 // (kept: the views ask every frame).
 let lat = { key: '', list: [] };
-function lattice(R, mMax, wMax) {
-  const key = `${R} ${mMax} ${wMax}`;
+// (under a flux a, signed: the momenta m + a, in the frame of R ≥ 1; below R = 1 the windings w + a)
+function lattice(R, mMax, wMax, a = 0) {
+  const key = `${R} ${mMax} ${wMax} ${a}`;
   if (lat.key === key) return lat.list;
   const list = [];
+  const dm = R >= 1 ? a : 0, dw = R >= 1 ? 0 : a;
   for (let m = -mMax; m <= mMax; m++) {
-    for (let w = -wMax; w <= wMax; w++) list.push({ m, w, h: (m / R + w * R) ** 2 / 4, hb: (m / R - w * R) ** 2 / 4 });
+    for (let w = -wMax; w <= wMax; w++) list.push({ m: m + dm, w: w + dw, h: ((m + dm) / R + (w + dw) * R) ** 2 / 4, hb: ((m + dm) / R - (w + dw) * R) ** 2 / 4 });
   }
   list.sort((a, b) => a.h + a.hb - (b.h + b.hb) || a.m - b.m || a.w - b.w);
   lat = { key, list };
@@ -151,15 +154,20 @@ function lattice(R, mMax, wMax) {
 
 // The ensemble's discrete outcomes, in order of energy, each { p, ... }: on the circle the lattice's
 // (m, n); on the orbifold also the sector and, where the parity projection acts, which of the two
-// Gaussians (reduced: n̄/(1 + 2n̄)). betaL, betaR: the left and right movers' β (Infinity: cold).
-export function outcomes(theory, R, betaL, betaR) {
+// Gaussians (reduced: n̄/(1 + 2n̄)). betaL, betaR: the left and right movers' β (Infinity: cold). flux: Φ/Φ₀
+// through the ring (the circle's: 2dcft-model.h), its momenta then m + a, a = Φ/Φ₀ − its nearest whole number,
+// so that even a cold ring's string slides round (a persistent current, the way the flux points).
+export const signedFlux = (phi) => phi - Math.round(phi);
+export function outcomes(theory, R, betaL, betaR, flux = 0) {
+  const a = theory === 'circle' ? signedFlux(flux) : 0, r1 = R >= 1 ? R : 1 / R, h0 = (a / r1) ** 2 / 4;
   if (!(betaL < Infinity && betaR < Infinity)) {
-    return [{ sector: theory === 'circle' ? 'circle' : 'untwisted', m: 0, w: 0, h: 0, hb: 0, reduced: false, p: 1 }];
+    const ground = (x) => ({ sector: theory === 'circle' ? 'circle' : 'untwisted', m: R >= 1 ? x : 0, w: R >= 1 ? 0 : x, h: h0, hb: h0, reduced: false });
+    return Math.abs(Math.abs(a) - 0.5) < 1e-12 ? [{ ...ground(a), p: 0.5 }, { ...ground(-a), p: 0.5 }] : [{ ...ground(a), p: 1 }];
   }
   // every point whose Boltzmann weight is above e^(−60): β_min (m/R ± nR)²/4 < 60 for both, so
   // |m|/R, |n|R < 2√(60/β_min)
   const b = Math.min(betaL, betaR), r = 2 * Math.sqrt(60 / b);
-  const points = lattice(R, Math.ceil(r * R), Math.ceil(r / R));
+  const points = lattice(R, Math.ceil(r * R) + (a ? 1 : 0), Math.ceil(r / R) + (a ? 1 : 0), a);
   const osc = (half, sign) => {
     // Π_k 1/(1 ∓ q^k), q^k = e^(−βk), both ways
     let lnZ = 0;
@@ -171,7 +179,7 @@ export function outcomes(theory, R, betaL, betaR) {
     return Math.exp(lnZ);
   };
   const out = [];
-  const weigh = (l) => Math.exp(-(betaL * l.h + betaR * l.hb));
+  const weigh = (l) => Math.exp(-(betaL * (l.h - h0) + betaR * (l.hb - h0))); // (from the ground state's, h0 under a flux)
   if (theory === 'circle') {
     for (const l of points) out.push({ sector: 'circle', ...l, reduced: false, p: weigh(l) });
   } else {
@@ -196,8 +204,8 @@ export function outcomes(theory, R, betaL, betaR) {
 
 // The ring's state for its picture: the outcome U picks, and each wave's complex amplitude u (its field
 // 2 Re u e^(ik(σ ± t))), from the seed's deviates. R, the radius (κ = R², the field's stiffness).
-export function fieldState(theory, R, betaL, betaR, s) {
-  const all = outcomes(theory, R, betaL, betaR);
+export function fieldState(theory, R, betaL, betaR, s, flux = 0) {
+  const all = outcomes(theory, R, betaL, betaR, flux);
   let acc = 0, o = all[all.length - 1];
   for (const x of all) { acc += x.p; if (s.U < acc) { o = x; break; } }
   const half = o.sector === 'twisted', kappa = R * R;

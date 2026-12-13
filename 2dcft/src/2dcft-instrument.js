@@ -17,7 +17,7 @@ export const INSTRUMENT = {
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the pedal keeps the dampers off, sent to the engine
   modWheel: { param: 'radius', max: 8 }, // CC1: the radius, from the preset's out to R = 8 (a quantum rotor)
-  mpe: { bend: 24, slide: { param: 'rotation', max: 0.6 } }, // MPE: a note's own bend is its ring's size; its slide turns its own ring, up to 0.6 v on top of Rotation (the radius stays on the knob, the wheel and the pad)
+  mpe: { bend: 24, slide: { param: 'rotation', max: 0.6 } }, // MPE: a note's own bend is its ring's size; its slide turns its own ring, up to 0.6 v on top of Rotation, or (A slide moves: Flux) threads up to ½ a flux quantum through it, the engine taking the slide's 0 … 0.6 for that (the radius stays on the knob, the wheel and the pad)
   glide: 'the ring\'s size: a smaller ring is higher, every line together', // what a note's own bend does
   aftertouch: 'a firm press turns on a heater that holds the ring as hot as the press', // pressing into a held key (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'a slow lift lets the damper down gently, twice as slow; a fast one cools the ring twice as fast', // a slow or a fast release (release velocity: a Seaboard's Lift)

@@ -17,7 +17,8 @@ import { INSTRUMENTS, SECTIONS, FORTE_VERSION, byId, trimGain, paramsStore } fro
 import { createChain, createLimiter, SUM_LIMITER, ringing } from '../../shared/chain.js';
 import { createKeyboard } from '../../shared/keyboard.js';
 import { startMIDI, resumeMIDI, pageMIDI, touched, SOFT_PEDAL, wheelValue, pageMpe, controllersOf, controlled, rangeWarning, shiftOf } from '../../shared/midi.js';
-import { connectQuality, qualityControl } from '../../shared/quality.js';
+import { connectQuality, qualityControl, cpuReadout } from '../../shared/quality.js';
+import { showLatency } from '../../shared/latency.js';
 import { complete, pick, presetParams } from '../../shared/presets.js';
 import { withExpression, slideOf } from '../../shared/expression.js';
 import { controlOwns, unfocus } from '../../shared/focus.js';
@@ -370,9 +371,10 @@ function showLoad() {
   if (!c || !ctx) return;
   const on = parts.filter((s) => s.node), load = on.reduce((a, s) => a + (s.load || 0), 0), peak = on.reduce((a, s) => a + (s.peak || 0), 0);
   const pct = (x) => `${(x * 100).toFixed(0)} %`;
-  c.textContent = `CPU ${pct(load)}`;
+  cpuReadout(c, load);
   c.title = `${pct(load)} of the time available, on average, for ${on.length} instrument${on.length === 1 ? '' : 's'}: ${on.map((s) => `${nameOf(s.id)} ${pct(s.load || 0)}`).join(', ')}. A block over 100 % is an audible dropout.`;
   c.classList.toggle('hot', peak > 0.8);
+  showLatency(ctx); // and beside it, the sound's delay (shared/latency.js)
 }
 
 // ---- the computer keys --------------------------------------------------------------------------------

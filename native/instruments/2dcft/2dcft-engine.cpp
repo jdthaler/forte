@@ -19,6 +19,9 @@ constexpr double OUT = 0.04;      // a line's amplitude for a ring holding one q
 constexpr double EPS_END = 1e-9;  // quanta under which a ring is silent (115 dB under a hard strike)
 constexpr double START = 0.01;    // a line that joins starts this far under its amplitude and swells in a chunk
 constexpr double R_GLIDE = 0.05;  // s: the radius follows its control or the wheel this fast, the rim speed its control or finger
+// A gliding flux lands once within this of where it goes, and its lines that meet there (at a whole or a half
+// quantum) merge, rather than sound on as two a hair apart, beating too slowly to hear at a phase the glide left.
+constexpr double FLUX_LAND = 1e-3;
 constexpr double OMEGA_MAX = 0.9999; // the fastest rim, in v: Rotation's 100 %, a hair short of v (where β would be infinite), its right movers' share of the energy by then negligible
 constexpr double B_GLIDE = 0.02;  // s: and a bend this fast
 constexpr int CHUNK = 128;        // samples between the rings' updates
@@ -42,8 +45,26 @@ const Catalog &catalog() { static const Catalog c; return c; }
 
 // ---- A ring ----
 
-void Ring::start(Theory t, bool quenched) {
-  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; nMoving = 0; nFixed = 0; eps = 0;
+Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
+  Boundary k;
+  if (!quench || !quenchable(t)) return k;
+  if (t == CIRCLE || t == ORBIFOLD) { k.neumann = b.neumann; if (t == ORBIFOLD) k.at = std::clamp(b.at, 0.0, 1.0); }
+  else if (isMinimal(t)) {
+    // its label, (r, s) or its partner (m − r, m + 1 − s), as the one with r ≤ m − 1, s ≤ m and the smaller r
+    const int m = minimalM(t), r = std::clamp(b.r, 1, m - 1), s = std::clamp(b.s, 1, m);
+    if (2 * r > m) { k.r = m - r; k.s = m + 1 - s; } else { k.r = r; k.s = s; }
+    if (2 * k.r == m) k.s = std::min(k.s, m + 1 - k.s); // (r, s) and (r, m + 1 − s) alike
+  }
+  return k;
+}
+
+void Ring::start(Theory t, bool quenched, const Boundary &b) {
+  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0;
+  bound = keptBoundary(t, quench, b);
+}
+
+double boundaryCode(const Boundary &b) {
+  return (b.neumann ? 1 : 0) + 2 * b.r + 64 * b.s + 2048 * std::round(1024 * std::clamp(b.at, 0.0, 1.0));
 }
 
 // The lines worth listing: up to twice the mean dimension and 24 temperatures above it (past it the
@@ -59,30 +80,31 @@ void Ring::enumerate(double cut) {
   nFixed = (int)(std::upper_bound(fx.begin(), fx.end(), cut, [](double d, const Family &l) { return d < l.d0; }) - fx.begin());
   // too many moving families (a hot ring far from the self-dual point): fewer, the heaviest left out
   for (int tries = 0; tries < 20; tries++) {
-    nMoving = movingFamilies(theory, R, cut, moving.data(), MAX_FAMILIES);
+    nMoving = movingFamilies(theory, R, cut, moving.data(), MAX_FAMILIES, a);
     if (nMoving <= MAX_FAMILIES) break;
     cut *= 0.85;
   }
   nMoving = std::min(nMoving, MAX_FAMILIES);
-  encR = R; encCut = cut;
+  encR = R; encCut = cut; encA = a;
 }
 
-void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations) {
+void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi) {
   R = theory == CIRCLE || theory == ORBIFOLD ? std::clamp(radius, R_MIN, R_MAX) : 1;
   omega = turning; f = freq; eps = energy; fmax = top;
+  flux = phi; a = theory == CIRCLE ? fluxOf(phi) : 0;
   gap = gapOf(theory, R);
   mean = eps * gap;
   if (quench) { // a boundary state's spectrum, all spin 0: no turning, and nothing to list ahead
     QuenchEnsemble q;
-    beta = quenchBeta(theory, R, mean, beta, beta > 0 ? iterations : 60, &q);
+    beta = quenchBeta(theory, R, mean, beta, beta > 0 ? iterations : 60, &q, bound, a);
     Z = q.Z;
     return;
   }
   Ensemble e;
-  beta = solveBeta(theory, R, mean, omega, beta, beta > 0 ? iterations : 60, &e);
+  beta = solveBeta(theory, R, mean, omega, beta, beta > 0 ? iterations : 60, &e, a);
   Z = e.Z;
   const double cut = cutNow();
-  if (R != encR || cut > encCut) enumerate(std::min(fixedMax(theory), cut * 1.25)); // room to heat a little before the next
+  if (R != encR || a != encA || cut > encCut) enumerate(std::min(fixedMax(theory), cut * 1.25)); // room to heat a little before the next
 }
 
 namespace {
@@ -100,8 +122,12 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   const std::vector<Spin> &spins = cat.spins[theory];
   const double cut = std::min(cutNow(), encCut), r2 = R * R, toPower = 2 / (gap * Z);
   const bool turns = omega != 0, twists = theta != 0;
+  const double *pt = partitionTable(), *pt2 = partitionTable2(); // (N ≤ 64 here, inside both)
   // e^(−βΔ) of the moving families from three tables: Δ = m²/2R² + n²R²/2 + N
   double Em[256], En[256], Q[256];
+  // and under a flux, the momentum's (m at R ≥ 1, n below) two signs, e^(−βu(k² + 2ka)) and e^(−βu(k² − 2ka)), u its unit
+  double Ep[256], Eq[256];
+  const bool tw = a != 0;
   {
     const double a = fd::exp(-beta / (2 * r2)), b = fd::exp(-beta * r2 / 2), q = fd::exp(-beta);
     double ta = 1, sa = a, tb = 1, sb = b, tq = 1; // e^(−x m²) by e^(−x(m+1)²) = e^(−x m²)·e^(−x(2m+1))
@@ -109,6 +135,11 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       Em[i] = ta; En[i] = tb; Q[i] = tq;
       ta *= sa; sa *= a * a; tb *= sb; sb *= b * b; tq *= q;
     }
+  }
+  if (tw) {
+    const double u = R >= 1 ? 1 / (2 * r2) : r2 / 2, x2 = fd::exp(-2 * beta * u);
+    double tp = 1, sp = fd::exp(-beta * u * (1 + 2 * a)), tq = 1, sq = fd::exp(-beta * u * (1 - 2 * a));
+    for (int i = 0; i < 256; i++) { Ep[i] = tp; Eq[i] = tq; tp *= sp; sp *= x2; tq *= sq; sq *= x2; }
   }
   // turning, a state of spin s weighs e^(βΩs) more. As the rim nears v at a fixed energy β grows without
   // bound, and e^(βΩs) with it, so each line is weighed from its state of most spin along Ω, s*, at
@@ -126,10 +157,30 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
     for (int k = 0; k <= 2 * SPIN_MAX; k++) es[k] = bo * k < 600 ? fd::exp(bo * k) : 0;
     for (int N = 0; N <= 64; N++) {
       double d = 0;
-      for (int a = 0; a <= N; a++) d += partitions(a) * partitions(N - a) * ew[2 * (N - a)];
+      for (int a = 0; a <= N; a++) d += pt[a] * pt[N - a] * ew[2 * (N - a)];
       DN[N] = d;
     }
   }
+  // under a flux a moving family's primary spin is |mn| ± a·j (j its n at R ≥ 1, else its m; + where its
+  // momentum is positive): its e^(β|Ω|·±aj) from Ea and Eb (Ea 0 from where it would overflow: then by exp), its
+  // e^(±iajθ) at the second pickup from Ca
+  double Ea[256], Eb[256];
+  C Ca[256];
+  if (turns && tw) {
+    const double up = fd::exp(bo * a), down = fd::exp(-bo * a);
+    Ea[0] = Eb[0] = 1;
+    for (int i = 1; i < 256; i++) { Ea[i] = Ea[i - 1] > 1e250 ? 0 : Ea[i - 1] * up; Eb[i] = Eb[i - 1] * down; }
+  }
+  if (twists && tw) {
+    const C step{fd::cos(a * theta), fd::sin(a * theta)};
+    Ca[0] = {1, 0};
+    for (int i = 1; i < 256; i++) Ca[i] = mul(Ca[i - 1], step);
+  }
+  const auto fluxSpin = [&](const Family &F, int &mn, int &j) { // mn = |mn|, j; the sign of a's part
+    const int mm = std::abs(F.m), nn = std::abs(F.n);
+    mn = mm * nn; j = R >= 1 ? nn : mm;
+    return (R >= 1 ? F.m : F.n) >= 0;
+  };
   // a fixed line's s*: its spin furthest along Ω
   auto sStar = [&](const Family &F) {
     int x = std::clamp(spins[F.so].s, -SPIN_MAX, SPIN_MAX);
@@ -160,15 +211,28 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   }
   for (int i = 0; i < nMoving; i++, all++) {
     const Family &F = moving[i];
-    const double d = F.delta(R);
+    const double d = F.delta(R, a);
     s.power[all] = 0;
     if (d > cut || f * d / gap >= fmax) continue;
-    double c = F.count, e = Em[F.m] * En[F.n] * Q[(int)F.d0];
-    if (turns) {
+    double c = F.count, e;
+    if (!tw) e = Em[F.m] * En[F.n] * Q[(int)F.d0];
+    else if (R >= 1) e = (F.m >= 0 ? Ep[F.m] : Eq[-F.m]) * En[F.n] * Q[(int)F.d0];
+    else e = Em[F.m] * (F.n >= 0 ? Ep[F.n] : Eq[-F.n]) * Q[(int)F.d0];
+    if (turns && tw) {
+      // its primary's spins ±(m + a)n, not whole: e^(β|Ω|(|mn| + N)) from es, e^(±β|Ω|aj) from Ea or Eb
+      const double sp = F.spin(R, a);
+      const int N = (int)F.d0;
+      int mn, j;
+      const bool pos = fluxSpin(F, mn, j);
+      const bool tabled = mn <= SPIN_MAX && j < 256 && Ea[j] > 0 && es[mn + N] > 0;
+      const double e2 = !(sp > 0) ? 0 : tabled ? ew[2 * mn] * (pos ? Eb[j] * Eb[j] : Ea[j] * Ea[j]) : fd::exp(-2 * bo * sp);
+      c = F.count / pt2[N] * (sp > 0 ? 0.5 * (1 + e2) : 1) * DN[N];
+      e = tabled ? e * es[mn + N] * (pos ? Ea[j] : Eb[j]) : fd::exp(-beta * (d - std::abs(omega) * (sp + N)));
+    } else if (turns) {
       // its primary's spins ±mn (two states each when both m and n are nonzero, else spin 0), then its oscillators'
       const int mn = std::min(std::abs(F.m * F.n), SPIN_MAX), N = (int)F.d0, k = mn + N;
       const double lat = mn ? 0.5 * (1 + ew[2 * mn]) : 1;
-      c = F.count / partitions2(N) * lat * DN[N];
+      c = F.count / pt2[N] * lat * DN[N];
       e = es[k] > 0 ? e * es[k] : fd::exp(-beta * (d - std::abs(omega) * k));
     }
     const double pw = toPower * c * e * d;
@@ -194,7 +258,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   for (int j = 0; j < n; j++) {
     const int i = s.index[j];
     const Family &F = i < nFixed ? fx[i] : moving[i - nFixed];
-    kl[j] = F.key; dl[j] = F.delta(R); pl[j] = s.power[i]; xl[j] = {1, 0}; ord[j] = j;
+    kl[j] = F.key; dl[j] = F.delta(R, a); pl[j] = s.power[i]; xl[j] = {1, 0}; ord[j] = j;
     if (!twists) continue;
     C x{0, 0};
     double total = 0;
@@ -212,7 +276,17 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       const int mn = std::min(std::abs(F.m * F.n), SPIN_MAX), N = (int)F.d0;
       C lat = {1, 0};
       double latP = 1;
-      if (mn) {
+      const double sp = tw ? F.spin(R, a) : 0;
+      if (tw && sp > 0) { // the primary's spins ±(m + a)n
+        int mn2, j;
+        const bool pos = fluxSpin(F, mn2, j), tabled = mn2 <= SPIN_MAX && j < 256;
+        const double e2 = !turns ? 1 : tabled && Ea[j] > 0 ? ew[2 * mn2] * (pos ? Eb[j] * Eb[j] : Ea[j] * Ea[j]) : fd::exp(-2 * bo * sp);
+        const double wp = turns && sg < 0 ? e2 : 1, wm = turns && sg > 0 ? e2 : 1;
+        const C ej = tabled ? mul(et[SPIN_MAX + mn2], pos ? Ca[j] : C{Ca[j].re, -Ca[j].im}) : C{fd::cos(sp * theta), fd::sin(sp * theta)};
+        const double cs = ej.re, sn = ej.im;
+        lat = {0.5 * (wp + wm) * cs, 0.5 * (wp - wm) * sn};
+        latP = 0.5 * (wp + wm);
+      } else if (!tw && mn) {
         const double wp = turns && sg < 0 ? ew[2 * mn] : 1, wm = turns && sg > 0 ? ew[2 * mn] : 1; // spin +mn, −mn
         lat = {0.5 * (wp * et[SPIN_MAX + mn].re + wm * et[SPIN_MAX - mn].re), 0.5 * (wp * et[SPIN_MAX + mn].im + wm * et[SPIN_MAX - mn].im)};
         latP = 0.5 * (wp + wm);
@@ -221,7 +295,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       double dP = 0;
       for (int a = 0; a <= N; a++) {
         const int s1 = 2 * a - N, sk = std::clamp(s1, -SPIN_MAX, SPIN_MAX) + SPIN_MAX;
-        const double w = partitions(a) * partitions(N - a) * (turns ? ew[std::min(std::abs(s1 - sg * N), 2 * SPIN_MAX)] : 1);
+        const double w = pt[a] * pt[N - a] * (turns ? ew[std::min(std::abs(s1 - sg * N), 2 * SPIN_MAX)] : 1);
         dn.re += w * et[sk].re; dn.im += w * et[sk].im;
         dP += w;
       }
@@ -261,14 +335,17 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
 // holds, w Δ e^(−βΔ) (normalised as a heated ring's: Σ a²/2 = eps), every one of spin 0, so the two
 // pickups hear them alike.
 int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
-  const double cut = cutNow(), toPower = 2 / (gap * Z), r = dual(R), a = 1 / (2 * r * r);
-  const int nq = std::min(quenchLines(theory, R, cut, s.q.data(), (int)s.q.size()), (int)s.q.size());
-  // e^(−βΔ) from tables: e^(−βa m²), e^(−2βN), e^(−βK)
-  double Em[256], Q2[65], QK[65];
+  const double cut = cutNow(), toPower = 2 / (gap * Z), r = bound.neumann ? 1 / dual(R) : dual(R), u = 1 / (2 * r * r);
+  const double phi = bound.neumann ? 0 : a; // (a Neumann state keeps its own under a flux: 2dcft-model.h)
+  const int nq = std::min(quenchLines(theory, R, cut, s.q.data(), (int)s.q.size(), bound, phi), (int)s.q.size());
+  // e^(−βΔ) from tables: e^(−βu m²) (under a flux e^(−βu(m² ± 2mφ)), m's two signs), e^(−2βN), e^(−βK)
+  double Em[256], Eq[256], Q2[65], QK[65];
   {
-    const double x = fd::exp(-beta * a), q = fd::exp(-beta);
-    double t = 1, step = x, tq = 1, tk = 1;
+    const double x = fd::exp(-beta * u), q = fd::exp(-beta);
+    double t = 1, step = phi != 0 ? fd::exp(-beta * u * (1 + 2 * phi)) : x, tn = 1, sn = phi != 0 ? fd::exp(-beta * u * (1 - 2 * phi)) : 0;
     for (int i = 0; i < 256; i++) { Em[i] = t; t *= step; step *= x * x; }
+    if (phi != 0) for (int i = 0; i < 256; i++) { Eq[i] = tn; tn *= sn; sn *= x * x; }
+    double tq = 1, tk = 1;
     for (int i = 0; i <= 64; i++) { Q2[i] = tq; QK[i] = tk; tq *= q * q; tk *= q; }
   }
   const double e8 = fd::exp(-beta / 8);
@@ -280,7 +357,7 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
     const QuenchLine &l = s.q[i];
     s.power[i] = 0;
     if (l.d > cut || f * l.d / gap >= fmax) continue;
-    const double e = minimalRing ? fd::exp(-beta * l.d) : l.twisted ? e8 * QK[std::min(l.N, 64)] : Em[std::min(l.m, 255)] * Q2[std::min(l.N, 64)];
+    const double e = minimalRing ? fd::exp(-beta * l.d) : l.twisted ? e8 * QK[std::min(l.N, 64)] : (l.m >= 0 ? Em[std::min(l.m, 255)] : Eq[std::min(-l.m, 255)]) * Q2[std::min(l.N, 64)];
     const double pw = toPower * l.w * e * l.d;
     s.power[i] = pw; heard += pw;
     if (pw > floor) s.index[n++] = i;
@@ -321,9 +398,54 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
 
 // ---- Probe rings ----
 
-double probeBeta(Probe p, Theory t, double R, double kT, double omega) { return kT > 0 ? 1 / (kT * probeNote(p, t, R) * (1 - std::abs(omega))) : 0; }
+double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) { return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(omega))) : 0; }
 
-double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R) {
+Primary keptPrimary(Theory t, Probe p, const Primary &q) {
+  Primary k;
+  if (p != PRIMARY) return k;
+  if (t == CIRCLE || (t == ORBIFOLD && q.sector <= 0)) {
+    k.m = std::clamp(q.m, -PRIMARY_CHARGE, PRIMARY_CHARGE); k.n = std::clamp(q.n, -PRIMARY_CHARGE, PRIMARY_CHARGE);
+    if (t == ORBIFOLD && (k.m < 0 || (k.m == 0 && k.n < 0))) { k.m = -k.m; k.n = -k.n; } // cos: (m, n) and (−m, −n) one
+    return k;
+  }
+  k.m = 0; k.n = 0;
+  if (t == ORBIFOLD) { k.sector = std::clamp(q.sector, 1, 2); return k; }
+  k.index = std::clamp(q.index, 1, std::max(1, (int)primaries(t).size()));
+  return k;
+}
+
+// what a pulse τ periods of the note long reaches of a line at w, as e^(−reach·w²) (2dcft-model.h probeLines)
+double reachOf(double tau, double note) { return tau > 0 && note > 0 ? (TAU * tau / note) * (TAU * tau / note) : 0; }
+
+double primaryCode(const Primary &q) { return (q.m + 32) + 64 * (q.n + 32) + 4096 * q.sector + 16384 * q.index; }
+
+double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a) {
+  if (S.theory != CIRCLE) a = 0;
+  if (S.flux != 0 && (S.probe == PRIMARY || S.probe == LIGHTEST)) {
+    // under a flux, a vertex operator's lines (and cos(X/R)'s two): |A mq (j ± 2a) + B nq k + N| in the frame they were
+    // made in (below R = 1 the T-dual's: (m, n) as (n, m)), − on V₋'s (key with 1 << 31)
+    if (R == S.R && a == S.flux) return l.w;
+    const int mq0 = S.probe == LIGHTEST ? 1 : S.primary.m, nq0 = S.probe == LIGHTEST ? 0 : S.primary.n;
+    const bool swapped = S.probe == PRIMARY && S.R < 1; // (LIGHTEST's are made at dual(R), its own)
+    const int mq = swapped ? nq0 : mq0, nq = swapped ? mq0 : nq0;
+    const double r = S.probe == LIGHTEST ? dual(R) : swapped ? 1 / R : R, A = 1 / (2 * r * r), B = r * r / 2;
+    const uint32_t key = l.key & 0x7fffffffu;
+    const double sg = l.key & 0x80000000u ? -1 : 1;
+    const int N = static_cast<int>(key % 512) - 256, k = static_cast<int>((key / 512) % 2048) - 1024, j = static_cast<int>(key / (512 * 2048)) - 256;
+    return std::abs(A * mq * (j + 2 * sg * a) + B * nq * k + N);
+  }
+  if (S.probe == PRIMARY) {
+    // a vertex operator's lines move with R; the others' do not
+    if ((S.theory != CIRCLE && !(S.theory == ORBIFOLD && S.primary.sector == 0)) || R == S.R) return l.w;
+    if (S.beta > 0) {
+      const int N = static_cast<int>(l.key % 512) - 256, k = static_cast<int>((l.key / 512) % 2048) - 1024, j = static_cast<int>(l.key / (512 * 2048)) - 256;
+      // (in the frame the lines were made in: below R = 1 the T-dual's, where (m, n) is (n, m))
+      if (S.R < 1) return S.primary.n * j * R * R / 2 + S.primary.m * k / (2 * R * R) + N;
+      return S.primary.m * j / (2 * R * R) + S.primary.n * k * R * R / 2 + N;
+    }
+    const Field f = primaryOf(S.theory, R, S.primary);
+    return f.h + f.hb + l.key; // its family: Δ + N
+  }
   if (S.probe != LIGHTEST || (S.theory != CIRCLE && S.theory != ORBIFOLD) || dual(R) == S.R) return l.w;
   const double delta = gapOf(S.theory, R);
   if (S.beta > 0) return (static_cast<int>(l.key / 4096) - 2048) * delta + (static_cast<int>(l.key % 4096) - 2048); // jΔ + N
@@ -331,7 +453,7 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R) {
 }
 
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
-                   Scratch &s, const Ring::Out &o, double *total) {
+                   Scratch &s, const Ring::Out &o, double *total, double a) {
   K = std::min(K, MAX_LINES);
   if (total) *total = 0;
   if (!(eps > 0) || S.n == 0 || !(f0 > 0)) return 0;
@@ -339,7 +461,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
   // each line's w at this radius (in s.power for now), and the lowest heard
   double W = 0, flo = fmax;
   for (int i = 0; i < S.n; i++) {
-    const double w = probeW(S, S.lines[i], R), f = toF * w;
+    const double w = probeW(S, S.lines[i], R, a), f = toF * w;
     s.power[i] = w;
     if (f >= F_LOW && f < fmax) flo = std::min(flo, f);
   }
@@ -474,11 +596,13 @@ void CftEngine::Voice::clear() {
   on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1; fixedR = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1; fixedR = 0; flux = 0; specA = 0;
+  for (int i = 0; i < SLOTS; i++) wAt[i] = psiAt[i] = NAN; // no turn taken yet
 }
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
   catalog(); // built here, never on the audio thread
+  primaries(CIRCLE); // (and every theory's primaries with it)
   for (Voice &v : voices) v.clear();
 }
 
@@ -507,19 +631,30 @@ void CftEngine::allNotesOff() {
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
 // longest ago). What it does not depend on is left out of its name, so that more rings share it.
-const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta) {
-  const bool hot = beta > 0 && probeHot(p, t);
+const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q, double tau, double flux) {
+  const bool hot = beta > 0 && probeHot(p, t, q);
   if (!hot) { beta = 0; omega = 0; }
-  R = onLine(t) && (hot || p == LIGHTEST) ? dual(R) : 1; // R and 1/R are one theory
+  const double a = t == CIRCLE && p != HEAT && p != QUENCH ? fluxOf(flux) : 0;
+  // (a hot vertex operator has more lines than are kept: those its pulse reaches are, so the pulse names it too; under
+  // a flux, cos(X/R) and every vertex operator, cold too, are summed so)
+  if (!(hot && p == PRIMARY) && !(a != 0 && (p == PRIMARY || p == LIGHTEST))) tau = 0;
+  // R and 1/R are one theory (but a vertex operator's (m, n) at R is (n, m) at 1/R: its own R)
+  if (p == PRIMARY) R = t == CIRCLE || (t == ORBIFOLD && q.sector == 0) ? R : 1;
+  else R = onLine(t) && (hot || p == LIGHTEST || a != 0) ? dual(R) : 1;
   for (ProbeSpectrum &S : spectra) {
-    if (S.R >= 0 && S.probe == p && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.theta == theta) { S.used = ++uses; return S; }
+    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.theta == theta && S.tau == tau && S.flux == a) { S.used = ++uses; return S; }
   }
   ProbeSpectrum *S = &spectra[0];
   for (ProbeSpectrum &x : spectra) if (x.used < S->used) S = &x;
-  S->probe = p; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->used = ++uses;
-  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work);
+  S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->flux = a; S->used = ++uses;
+  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work, nullptr, q, reachOf(tau, probeNote(p, t, R, q)), a);
   return *S;
 }
+
+// A slide arrives as Rotation would take it, 0 … SLIDE_MAX at the key's end (the descriptor's mpe.slide)
+constexpr double SLIDE_MAX = 0.6;
+double CftEngine::slideSpin(int key) const { return std::lround(P[p::slideTo]) == slideTo_::flux ? 0 : expr.slideOr(key, 0); }
+double CftEngine::slideFlux(int key) const { return std::lround(P[p::slideTo]) == slideTo_::flux ? 0.5 * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
 
 // A strike leaves energy in the key's ring: the hardest strike's times the velocity squared, as a
 // mallet's kinetic energy goes. A ring still hot from the last takes it on top (energies add), if it
@@ -531,11 +666,16 @@ void CftEngine::noteOn(int key, double velocity) {
   const Member member = memberOf(P.data());
   const Theory theory = member.theory;
   Probe probe = probeOf(P[p::probe]);
-  if (!probeExists(probe, theory)) probe = HEAT; // no boundary state built, or no modulus: struck with heat
+  // a primary's operator, as the controls name it
+  const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
+  if (!probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
+  const Primary primary = probe == PRIMARY ? asked : Primary{};
+  // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
+  const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
-    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe) { v = &x; break; }
+    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe && x.ring.bound == named && x.primary == primary) { v = &x; break; }
     x.retired = true; x.down = false; if (!sustain) x.damped = true;
   }
   if (!v) {
@@ -554,9 +694,10 @@ void CftEngine::noteOn(int key, double velocity) {
     lock.set((int)P[p::lock]);
     v->fixedR = member.R;
     v->lnR = member.R > 0 ? fd::log(member.R) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
-    v->omega = std::clamp(P[p::rotation] + expr.slideOr(key, 0), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation
-    v->ring.start(theory, probe == QUENCH);
-    v->probe = probe;
+    v->omega = std::clamp(P[p::rotation] + slideSpin(key), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
+    v->flux = P[p::flux] + slideFlux(key);
+    v->ring.start(theory, probe == QUENCH, named);
+    v->probe = probe; v->primary = primary;
   }
   const double add = P[p::energy] * velocity * velocity;
   if (v->probe != HEAT && v->probe != QUENCH) { // an operator's strike: its lines start afresh, mixed with what still rings by energy
@@ -598,7 +739,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega};
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega, boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }
@@ -630,7 +771,10 @@ void CftEngine::chunk(float *L, float *R, int n) {
     // energy: cooling, the damper, the heater
     const double lnTarget = v.fixedR > 0 ? fd::log(v.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
-    v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + expr.slideOr(v.key, 0), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
+    v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + slideSpin(v.key), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
+    const double fluxTo = P[p::flux] + slideFlux(v.key);
+    v.flux = glideTo(v.flux, fluxTo, dt, R_GLIDE);
+    if (std::fabs(v.flux - fluxTo) < FLUX_LAND) v.flux = fluxTo;
     const double omega = v.omega;
     v.bend = glideTo(v.bend, wheelR * expr.bendOf(v.key), dt, B_GLIDE);
     v.press.follow(v.down ? presses.of(v.key) : 0, n, fs);
@@ -641,7 +785,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
-      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4);
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux);
       k = v.ring.lines(v.K, theta, scratch, {keys, freqs, amps, cpsi, spsi});
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
@@ -656,17 +800,19 @@ void CftEngine::chunk(float *L, float *R, int n) {
       }
       const Theory t = v.ring.theory;
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, f0 = v.fKey * v.bend;
-      const double note = probeNote(v.probe, t, R);
+      const double note = probeNote(v.probe, t, R, v.primary);
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
       // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius
       const int turn = static_cast<int>(&v - voices.data());
-      if (v.specR < 0 || ((R != v.specR || omega != v.specOm) && (chunks + turn) % PROBE_EVERY == 0)) { v.specR = R; v.specOm = omega; }
+      const double a = t == CIRCLE ? fluxOf(v.flux) : 0;
+      const int every = v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
+      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA) && (chunks + turn) % every == 0)) { v.specR = R; v.specOm = omega; v.specA = a; }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp], v.specOm), v.specOm, theta);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp], v.specOm, v.primary), v.specOm, theta, v.primary, v.tau, v.specA);
       double total = 0;
-      k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total);
+      k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total, a);
       if (!(total > EPS_END)) { v.clear(); continue; }
-      v.ring.R = R; v.ring.f = f0; v.ring.eps = v.eps; v.ring.omega = omega;
+      v.ring.R = R; v.ring.f = f0; v.ring.eps = v.eps; v.ring.omega = omega; v.ring.flux = v.flux;
     }
 
     // the lines against the oscillators, both in key order: a line kept moves its oscillator; a new
@@ -703,47 +849,116 @@ void CftEngine::chunk(float *L, float *R, int n) {
     for (int i = 0; i < m; i++) v.order[i] = merged[i];
 
     // the oscillators: z turns by e^(iω) and grows by g a sample, from amp toward its target over the
-    // chunk; the first pickup hears Im z, the second Im(z e^(iψ)), ψ gliding to its own target
+    // chunk; the first pickup hears Im z, the second Im(z e^(iψ)), ψ gliding to its own target (a
+    // step a sample, e^(iδ); δ = 0 when it is where it goes). Each line's turn is set first, then
+    // the lines run four abreast through the chunk: the same products and sums, in the same order
+    // into each sample, as one line at a time, but four recurrences at once keep the processor busy.
     double *outL = bufL.data(), *outR = bufR.data();
     for (int i = 0; i < n; i++) outL[i] = outR[i] = 0;
+    double zr[Voice::SLOTS], zi[Voice::SLOTS], cr[Voice::SLOTS], ci[Voice::SLOTS], gl[Voice::SLOTS];
+    double pc[Voice::SLOTS], ps[Voice::SLOTS], dc[Voice::SLOTS], ds[Voice::SLOTS];
     for (int j = 0; j < m; j++) {
       const int s = v.order[j];
       const double goal = attack ? v.target[s] : std::clamp(v.target[s], v.amp[s] / most, v.amp[s] * most);
       const double g = v.amp[s] > 0 ? fd::pow(goal / v.amp[s], 1.0 / n) : 1;
-      const double cr = g * fd::cos(v.w[s]), ci = g * fd::sin(v.w[s]);
-      double zr = v.zr[s], zi = v.zi[s];
+      if (v.w[s] != v.wAt[s]) { v.wAt[s] = v.w[s]; v.wc[s] = fd::cos(v.w[s]); v.ws[s] = fd::sin(v.w[s]); }
+      cr[j] = g * v.wc[s]; ci[j] = g * v.ws[s];
+      zr[j] = v.zr[s]; zi[j] = v.zi[s]; gl[j] = goal;
       if (stereo) {
         double d = v.psiTo[s] - v.psi[s];
         if (d > TAU / 2) d -= TAU; else if (d < -TAU / 2) d += TAU;
         const double to = std::abs(d) < 1e-9 ? v.psiTo[s] : v.psi[s] + d * glidePsi;
-        double pc = fd::cos(v.psi[s]), ps = fd::sin(v.psi[s]);
-        if (to == v.psi[s]) {
-          for (int i = 0; i < n; i++) {
-            const double t = zr * cr - zi * ci;
-            zi = zr * ci + zi * cr; zr = t;
-            outL[i] += zi; outR[i] += zi * pc + zr * ps;
-          }
-        } else { // ψ turning, a step a sample
-          const double dc = fd::cos((to - v.psi[s]) / n), ds = fd::sin((to - v.psi[s]) / n);
-          for (int i = 0; i < n; i++) {
-            const double t = zr * cr - zi * ci;
-            zi = zr * ci + zi * cr; zr = t;
-            const double u = pc * dc - ps * ds;
-            ps = ps * dc + pc * ds; pc = u;
-            outL[i] += zi; outR[i] += zi * pc + zr * ps;
-          }
-        }
+        if (v.psi[s] != v.psiAt[s]) { v.psiAt[s] = v.psi[s]; v.pc[s] = fd::cos(v.psi[s]); v.ps[s] = fd::sin(v.psi[s]); }
+        pc[j] = v.pc[s]; ps[j] = v.ps[s];
+        if (to == v.psi[s]) { dc[j] = 1; ds[j] = 0; } // (pc·1 − ps·0 is pc, exactly)
+        else { dc[j] = fd::cos((to - v.psi[s]) / n); ds[j] = fd::sin((to - v.psi[s]) / n); }
         v.psi[s] = to;
-      } else {
-        for (int i = 0; i < n; i++) {
-          const double t = zr * cr - zi * ci;
-          zi = zr * ci + zi * cr; zr = t;
-          outL[i] += zi;
-        }
       }
-      // land exactly on the goal (the turns' rounding never accumulates)
-      const double mag = std::sqrt(zr * zr + zi * zi), fix = mag > 0 ? goal / mag : 0;
-      v.zr[s] = zr * fix; v.zi[s] = zi * fix; v.amp[s] = goal;
+    }
+    int j = 0;
+    if (stereo) {
+      for (; j + 4 <= m; j += 4) {
+        double r0 = zr[j], i0 = zi[j], r1 = zr[j + 1], i1 = zi[j + 1], r2 = zr[j + 2], i2 = zi[j + 2], r3 = zr[j + 3], i3 = zi[j + 3];
+        double c0 = pc[j], s0 = ps[j], c1 = pc[j + 1], s1 = ps[j + 1], c2 = pc[j + 2], s2 = ps[j + 2], c3 = pc[j + 3], s3 = ps[j + 3];
+        const double a0 = cr[j], b0 = ci[j], a1 = cr[j + 1], b1 = ci[j + 1], a2 = cr[j + 2], b2 = ci[j + 2], a3 = cr[j + 3], b3 = ci[j + 3];
+        const double e0 = dc[j], f0 = ds[j], e1 = dc[j + 1], f1 = ds[j + 1], e2 = dc[j + 2], f2 = ds[j + 2], e3 = dc[j + 3], f3 = ds[j + 3];
+        if (f0 == 0 && f1 == 0 && f2 == 0 && f3 == 0 && e0 == 1 && e1 == 1 && e2 == 1 && e3 == 1) { // no ψ turning (as it most often is)
+          for (int i = 0; i < n; i++) {
+            double t;
+            t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+            t = r1 * a1 - i1 * b1; i1 = r1 * b1 + i1 * a1; r1 = t;
+            t = r2 * a2 - i2 * b2; i2 = r2 * b2 + i2 * a2; r2 = t;
+            t = r3 * a3 - i3 * b3; i3 = r3 * b3 + i3 * a3; r3 = t;
+            double l = outL[i], r = outR[i];
+            l += i0; r += i0 * c0 + r0 * s0;
+            l += i1; r += i1 * c1 + r1 * s1;
+            l += i2; r += i2 * c2 + r2 * s2;
+            l += i3; r += i3 * c3 + r3 * s3;
+            outL[i] = l; outR[i] = r;
+          }
+          zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
+          continue;
+        }
+        for (int i = 0; i < n; i++) {
+          double t;
+          t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          t = r1 * a1 - i1 * b1; i1 = r1 * b1 + i1 * a1; r1 = t;
+          t = r2 * a2 - i2 * b2; i2 = r2 * b2 + i2 * a2; r2 = t;
+          t = r3 * a3 - i3 * b3; i3 = r3 * b3 + i3 * a3; r3 = t;
+          t = c0 * e0 - s0 * f0; s0 = s0 * e0 + c0 * f0; c0 = t;
+          t = c1 * e1 - s1 * f1; s1 = s1 * e1 + c1 * f1; c1 = t;
+          t = c2 * e2 - s2 * f2; s2 = s2 * e2 + c2 * f2; c2 = t;
+          t = c3 * e3 - s3 * f3; s3 = s3 * e3 + c3 * f3; c3 = t;
+          double l = outL[i], r = outR[i];
+          l += i0; r += i0 * c0 + r0 * s0;
+          l += i1; r += i1 * c1 + r1 * s1;
+          l += i2; r += i2 * c2 + r2 * s2;
+          l += i3; r += i3 * c3 + r3 * s3;
+          outL[i] = l; outR[i] = r;
+        }
+        zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
+      }
+      for (; j < m; j++) {
+        double r0 = zr[j], i0 = zi[j], c0 = pc[j], s0 = ps[j];
+        const double a0 = cr[j], b0 = ci[j], e0 = dc[j], f0 = ds[j];
+        for (int i = 0; i < n; i++) {
+          double t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          t = c0 * e0 - s0 * f0; s0 = s0 * e0 + c0 * f0; c0 = t;
+          outL[i] += i0; outR[i] += i0 * c0 + r0 * s0;
+        }
+        zr[j] = r0; zi[j] = i0;
+      }
+    } else {
+      for (; j + 4 <= m; j += 4) {
+        double r0 = zr[j], i0 = zi[j], r1 = zr[j + 1], i1 = zi[j + 1], r2 = zr[j + 2], i2 = zi[j + 2], r3 = zr[j + 3], i3 = zi[j + 3];
+        const double a0 = cr[j], b0 = ci[j], a1 = cr[j + 1], b1 = ci[j + 1], a2 = cr[j + 2], b2 = ci[j + 2], a3 = cr[j + 3], b3 = ci[j + 3];
+        for (int i = 0; i < n; i++) {
+          double t;
+          t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          t = r1 * a1 - i1 * b1; i1 = r1 * b1 + i1 * a1; r1 = t;
+          t = r2 * a2 - i2 * b2; i2 = r2 * b2 + i2 * a2; r2 = t;
+          t = r3 * a3 - i3 * b3; i3 = r3 * b3 + i3 * a3; r3 = t;
+          double l = outL[i];
+          l += i0; l += i1; l += i2; l += i3;
+          outL[i] = l;
+        }
+        zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
+      }
+      for (; j < m; j++) {
+        double r0 = zr[j], i0 = zi[j];
+        const double a0 = cr[j], b0 = ci[j];
+        for (int i = 0; i < n; i++) {
+          const double t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          outL[i] += i0;
+        }
+        zr[j] = r0; zi[j] = i0;
+      }
+    }
+    // land exactly on the goal (the turns' rounding never accumulates)
+    for (int q = 0; q < m; q++) {
+      const int s = v.order[q];
+      const double mag = std::sqrt(zr[q] * zr[q] + zi[q] * zi[q]), fix = mag > 0 ? gl[q] / mag : 0;
+      v.zr[s] = zr[q] * fix; v.zi[s] = zi[q] * fix; v.amp[s] = gl[q];
     }
     for (int i = 0; i < n; i++) { // a Float32Array's +=
       L[i] = (float)(L[i] + OUT * outL[i]);

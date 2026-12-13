@@ -3,7 +3,8 @@
 // loaded, with the menus, Controls and every view turned on, and with audio started), the
 // controls each page should place (the perform controls above the keys, the ⓘ buttons, "Default
 // settings" among the presets and the presets in the drawer, Discover | Perform in the views' bar, the keys,
-// the Quality choice in the header, set while audio plays), that each toggle turns its view or
+// the Quality choice in the header, set while audio plays, and the latency beside the CPU readout
+// once it plays), that each toggle turns its view or
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
 // reload, that each bar's fold button folds its panel away and back, that the handle shares the
 // height, that every view shows in Perform, with the presets and More controls in the keyboard
@@ -476,6 +477,10 @@ async function viewPage(browser, url, page, size, at) {
     step('starting audio');
     if (await click('#start')) {
       await tab.waitForTimeout(500); await sideways('audio started');
+      // the latency beside the CPU readout, from the engine's first CPU report (shared/latency.js)
+      step('reading the latency');
+      const ms = await tab.waitForFunction(() => document.querySelector('header #latency .forte-num')?.textContent, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => '');
+      if (!/^\d+$/.test(ms)) broken.push('no latency beside the CPU readout once the audio plays (shared/latency.js)');
       // (remembered() left the page in Perform)
       if (name === 'desktop' && counts.views) {
         step('checking the wake lock');

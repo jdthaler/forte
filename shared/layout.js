@@ -39,6 +39,7 @@ import { focusedByPointer, unfocus } from './focus.js';
 import { installDropdowns } from './dropdown.js';
 import { inPlugin } from './in-plugin.js';
 import { midiSettings, midiDevices, midiLamp, touchControl } from './midi.js';
+import { latencyOf, LATE_MS } from './latency.js';
 
 const body = document.body;
 installDropdowns(); // what a dropdown opens, as a panel (shared/dropdown.js)
@@ -1386,11 +1387,11 @@ document.addEventListener('forte-layout', keepAwake);
 document.addEventListener('visibilitychange', keepAwake);
 
 // Bluetooth headphones and speakers delay the sound 100–200 ms, more than everything else
-// together: say so once per visit when the browser reports that much (Safari reports only its
-// own buffer, so there the README's note has to do).
-const LATE_MS = 80;
+// together: say so once per visit when the browser reports that much (a Safari before 18.4
+// reports only its own buffer, so there the README's note has to do). The header shows the
+// latency all along (shared/latency.js).
 function warnLatency(ctx) {
-  const ms = Math.round(1000 * ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)));
+  const { ms } = latencyOf(ctx);
   const t = document.getElementById('toast');
   if (ms < LATE_MS || !t || ctx.state !== 'running') return;
   try { if (sessionStorage.getItem('forte/latency-warned')) return; sessionStorage.setItem('forte/latency-warned', '1'); } catch { /* storage unavailable */ }

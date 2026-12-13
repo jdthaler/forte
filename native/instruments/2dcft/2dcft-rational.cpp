@@ -161,8 +161,8 @@ Graded su2(int k, int r) {
   const Graded &P = boson();
   Graded X;
   for (const Term &T : numerator(k + 2, r + 1))
-    for (int N = T.N; N <= G; N++)
-      for (int j = -ZW; j <= ZW; j++) {
+    for (int N = T.N; N <= G; N++) // (the bosons' level-n terms have |charge| ≤ 2n: none outside that band)
+      for (int j = std::max(-ZW, T.j - 2 * (N - T.N)); j <= std::min(ZW, T.j + 2 * (N - T.N)); j++) {
         const double v = P.get(N - T.N, j - T.j);
         if (v != 0) X.at(N, j) += T.s * v;
       }
@@ -437,14 +437,22 @@ double minimalPartition(Theory t, double tau1, double tau2) {
   return z;
 }
 
-QuenchEnsemble minimalQuench(Theory t, double beta) {
-  // Cardy's state of the identity, Σ_j √S_0j |j⟩⟩: Z = Σ_j S_0j χ_j(2β), its states at Δ = 2(h_j + N)
+// Cardy's state of the Kac label a, Σ_j S_aj/√S_0j |j⟩⟩: its weight on representation j's states
+double cardy(Theory t, int a, int j) {
+  const int v = minimal::vacuum(t);
+  const double s = minimal::S(t, a, j);
+  if (a == v) return s;
+  // (an S that vanishes, Ising's S_σσ, comes out of its sines as rounding: none of j's states)
+  return std::abs(s) < 1e-12 ? 0 : s * s / minimal::S(t, v, j);
+}
+
+QuenchEnsemble minimalQuench(Theory t, double beta, int a) {
+  // Cardy's state of label a: Z = Σ_j S_aj²/S_0j χ_j(2β), its states at Δ = 2(h_j + N)
   Chi c[minimal::MAX_LABELS];
   minimal::characters(t, 2 * beta, c);
-  const int v = minimal::vacuum(t);
   double Z = 0, M1 = 0, M2 = 0;
   for (int j = 0; j < minimal::labels(t); j++) {
-    const double w = minimal::S(t, v, j) * c[j].v;
+    const double w = cardy(t, a, j) * c[j].v;
     Z += w; M1 += w * 2 * c[j].x; M2 += w * 4 * c[j].x2;
   }
   const double mean = M1 / Z;
@@ -458,10 +466,9 @@ constexpr double DIRECT_BETA = 1; // at or above it a table's character is summe
 
 // a representation's character at real β (without q^(−c/24)), the mean of h + N and of its square,
 // over its tabled levels; 0 for one whose weight is under e^(−60) of a primary at h = 0
-Chi tableChi(const Table &T, int a, double beta) {
+Chi tableChi(const Table &T, int a, double beta, double q) { // q = e^(−β), taken once for every representation
   const double h = T.h[a];
   if (beta * h > 60) return {0, h, h * h};
-  const double q = fd::exp(-beta);
   double v = 0, x = 0, x2 = 0, w = fd::exp(-beta * h);
   for (int N = 0; N <= LEVELS; N++) {
     const double t = T.d[a][N] * w, e = h + N;
@@ -471,6 +478,7 @@ Chi tableChi(const Table &T, int a, double beta) {
   }
   return v > 0 ? Chi{v, x / v, x2 / v} : Chi{0, h, h * h};
 }
+Chi tableChi(const Table &T, int a, double beta) { return tableChi(T, a, beta, fd::exp(-beta)); }
 
 // Every representation's character at β, scaled by e^(−lnScale): summed directly when β ≥ DIRECT_BETA,
 // else from the modular transform. With β̃ = 4π²/β and X the characters with their q^(−c/24),
@@ -483,15 +491,15 @@ Chi tableChi(const Table &T, int a, double beta) {
 void tableChars(const Table &T, double beta, Chi *out, double *lnScale) {
   const int n = static_cast<int>(T.h.size());
   *lnScale = 0;
-  if (beta >= DIRECT_BETA) { for (int a = 0; a < n; a++) out[a] = tableChi(T, a, beta); return; }
-  const double bt = FOUR_PI2 / beta, c24 = T.c / 24, u1 = -bt / beta, u2 = 2 * bt / (beta * beta);
+  if (beta >= DIRECT_BETA) { const double q = fd::exp(-beta); for (int a = 0; a < n; a++) out[a] = tableChi(T, a, beta, q); return; }
+  const double bt = FOUR_PI2 / beta, c24 = T.c / 24, u1 = -bt / beta, u2 = 2 * bt / (beta * beta), qt = fd::exp(-bt), q = fd::exp(-beta);
   const int nc = static_cast<int>(T.rep.size());
   thread_local std::vector<double> G, G1, G2, Y, L1, XX;
   thread_local std::vector<int> on;
   G.assign(nc, 0); G1.assign(nc, 0); G2.assign(nc, 0); Y.assign(nc, 0); L1.assign(nc, 0); XX.assign(nc, 0);
   on.clear();
   for (int a = 0; a < n; a++) {
-    const Chi ch = tableChi(T, a, bt);
+    const Chi ch = tableChi(T, a, bt, qt);
     if (ch.v == 0) continue;
     const int u = T.cls[a];
     G[u] += ch.v; G1[u] += ch.v * ch.x; G2[u] += ch.v * ch.x2;
@@ -516,7 +524,7 @@ void tableChars(const Table &T, double beta, Chi *out, double *lnScale) {
   for (int a = 0; a < n; a++) {
     const int u = T.cls[a];
     if (heavy[u]) {
-      const Chi ch = tableChi(T, a, beta);
+      const Chi ch = tableChi(T, a, beta, q);
       out[a] = {ch.v * fd::exp(-scale), ch.x, ch.x2};
       continue;
     }
@@ -570,8 +578,9 @@ double tablePartition(const Table &T, double t1, double t2) {
 QuenchEnsemble tableQuench(const Table &T, double beta) {
   if (beta >= 1) {
     double Z = 0, M1 = 0, M2 = 0;
+    const double q = fd::exp(-2 * beta);
     for (std::size_t j = 0; j < T.h.size(); j++) {
-      const Chi c = tableChi(T, static_cast<int>(j), 2 * beta);
+      const Chi c = tableChi(T, static_cast<int>(j), 2 * beta, q);
       const double w = T.S0[j] * c.v;
       Z += w; M1 += w * 2 * c.x; M2 += w * 4 * c.x2;
     }
@@ -619,11 +628,12 @@ void productStatesDo(Theory t, double D, const std::function<void(double, double
 // ---- A boundary state's kinds of state, the vacuum's too: f(key, Δ, weight) ----
 
 // one theory's (a minimal model's or a table's)
-template <class F> void quenchOne(Theory t, double D, F f) {
+template <class F> void quenchOne(Theory t, double D, F f, int a = -1) {
   if (kindOf(t) == MINIMAL) {
-    const int v = minimal::vacuum(t);
+    if (a < 0) a = minimal::vacuum(t);
     for (int j = 0; j < minimal::labels(t); j++) {
-      const double hj = minimal::h(t, j), S0 = minimal::S(t, v, j);
+      const double hj = minimal::h(t, j), S0 = cardy(t, a, j);
+      if (S0 == 0) continue; // a state this boundary holds none of (Ising's free one: no σ)
       for (int N = 0; 2 * (hj + N) <= D * (1 + 1e-12) && N < 128; N++) {
         const double d = minimal::level(t, j, N);
         if (d != 0) f(1u + 128u * static_cast<uint32_t>(j) + static_cast<uint32_t>(N), 2 * (hj + N), S0 * d);
@@ -637,8 +647,8 @@ template <class F> void quenchOne(Theory t, double D, F f) {
       if (T.d[j][N] != 0) f(1u + 128u * static_cast<uint32_t>(j) + static_cast<uint32_t>(N), 2 * (T.h[j] + N), T.S0[j] * T.d[j][N]);
 }
 // a product's: each pair of its factors' (Cardy's state of a product is the product of theirs)
-template <class F> void quenchDo(Theory t, double D, F f) {
-  if (kindOf(t) != PRODUCT) { quenchOne(t, D, f); return; }
+template <class F> void quenchDo(Theory t, double D, F f, int a) {
+  if (kindOf(t) != PRODUCT) { quenchOne(t, D, f, kindOf(t) == MINIMAL ? a : -1); return; }
   const auto [A, B] = factors(t);
   quenchOne(A, D, [&](uint32_t ka, double da, double wa) {
     quenchOne(B, D - da, [&](uint32_t kb, double db, double wb) { f(ka * 65536u + kb, da + db, wa * wb); });
@@ -734,28 +744,48 @@ bool quenchable(Theory t) {
   return false;
 }
 
-QuenchEnsemble quenchEnsemble(Theory t, double beta) {
+QuenchEnsemble quenchEnsemble(Theory t, double beta, int r, int s) {
   switch (kindOf(t)) {
-    case MINIMAL: return minimalQuench(t, beta);
+    case MINIMAL: return minimalQuench(t, beta, minimal::label(t, r, s));
     case TABLE: return tableQuench(tableOf(t), beta);
     case PRODUCT: {
       const auto [A, B] = factors(t);
-      const QuenchEnsemble a = minimalQuench(A, beta), b = minimalQuench(B, beta);
+      const QuenchEnsemble a = minimalQuench(A, beta, minimal::vacuum(A)), b = minimalQuench(B, beta, minimal::vacuum(B));
       return {a.Z * b.Z, a.mean + b.mean, a.var + b.var};
     }
   }
   return {1, 0, 0};
 }
 
-int quenchLines(Theory t, double D, QuenchLine *out, int max) {
+double cardyWeight(Theory t, int r, int s, int j) { return cardy(t, minimal::label(t, r, s), j); }
+
+std::vector<std::pair<double, double>> fields(Theory t) {
+  std::vector<std::pair<double, double>> out;
+  const auto one = [](Theory u) {
+    std::vector<std::pair<double, double>> o;
+    if (kindOf(u) == MINIMAL) for (const minimal::Pair &P : minimal::pairs(u)) o.push_back({minimal::h(u, P.a), minimal::h(u, P.b)});
+    else for (double h : tableOf(u).h) o.push_back({h, h});
+    return o;
+  };
+  if (kindOf(t) == PRODUCT) {
+    const auto [A, B] = factors(t);
+    for (const auto &a : one(A)) for (const auto &b : one(B)) out.push_back({a.first + b.first, a.second + b.second});
+  } else out = one(t);
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end(), [](const auto &a, const auto &b) { return std::abs(a.first - b.first) < 1e-12 && std::abs(a.second - b.second) < 1e-12; }), out.end());
+  return out;
+}
+
+int quenchLines(Theory t, double D, QuenchLine *out, int max, int r, int s) {
   if (!rational::quenchable(t)) return 0;
   int n = 0;
+  const int a = kindOf(t) == MINIMAL ? minimal::label(t, r, s) : -1;
   quenchDo(t, std::min(D, 64.0), [&](uint32_t key, double d, double w) {
     if (d <= 0) return; // the vacuum: no sound
     const bool one = key < 65536u; // one representation's (not a product's): j and N from its key
     if (n < max) out[n] = {key, one ? static_cast<int>((key - 1) >> 7) : 0, one ? static_cast<int>((key - 1) & 127u) : 0, false, d, w};
     n++;
-  });
+  }, a);
   return n;
 }
 
@@ -785,7 +815,8 @@ double familyCharacter(char kind, int a, int b, int label, double beta, bool dua
   // from the modular transform, whatever β (tableChars takes it only below DIRECT_BETA)
   const double bt = FOUR_PI2 / beta, c24 = T->c / 24;
   std::vector<double> g(T->rep.size(), 0.0);
-  for (std::size_t j = 0; j < T->h.size(); j++) g[T->cls[j]] += tableChi(*T, static_cast<int>(j), bt).v;
+  const double qt = fd::exp(-bt);
+  for (std::size_t j = 0; j < T->h.size(); j++) g[T->cls[j]] += tableChi(*T, static_cast<int>(j), bt, qt).v;
   double y = 0, ys = 0;
   for (std::size_t v = 0; v < T->rep.size(); v++) y += T->S(T->cls[label], static_cast<int>(v)) * g[v];
   if (T->fix[label] != 0) y = (y + T->fix[label] * fd::exp(-bt * c24)) / 2;

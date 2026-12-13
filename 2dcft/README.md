@@ -22,7 +22,7 @@ models, two W₃ minimal models, two cosets of SU(2)s, and pairs of minimal mode
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere; R and 1/R are one theory (T-duality), so the slider goes from R = 1 out. Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
-spin with it. Or the strike can be a **local operator** instead of heat: the energy density, the
+spin with it, or have a **flux** threaded through it, sliding its momenta apart. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
 heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
 quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
@@ -37,7 +37,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key), or with A slide moves on Flux up to half a flux quantum threaded through it, and its own heater |
 
 ## The physics
 
@@ -318,6 +318,41 @@ on. The plugins show the slider's own radius: a host's text for a value can't re
 | 24 | adds 4/3, 5/2, 7 … 12 |
 | 128 | every p/q with pq ≤ 64 |
 
+**A flux through the ring.** The circle's boson has a U(1) symmetry for its windings, the shifts
+of the dual field X̃, and the ring can be threaded with a background field for it, a flux Φ whose
+holonomy round the ring is e^(2πiΦ/Φ₀): a field of winding n picks up e^(2πinΦ/Φ₀) going once round.
+The ring's states are then the twisted sector's, and every momentum is shifted by a = Φ/Φ₀,
+
+  h = ((m + a)/R + nR)²/4,  h̄ = ((m + a)/R − nR)²/4,  spin (m + a)n,
+
+as the angular momentum of an electron on a ring threaded by a flux it never touches is
+(Aharonov and Bohm; Byers and Yang): here the rotor is the boson's zero mode, its momentum states
+the ladder 1, 4, 9 … × the note. Its new ground state, m = 0 at a²/2R², is where the ring's
+energies are measured from, so the oscillation and winding lines stay put and the momentum lines
+move, (m² + 2ma)/2R²: each of 1, 4, 9, 16 … × the note splits in two, the states turning one way
+and the other, and at half a quantum the ladder is m(m + 1) × the note, 2, 6, 12, 20 …, each twice
+(the key's own note gone into a second ground state, m = −1): the fields of odd winding are now
+antiperiodic round the ring. A whole quantum is no flux again, every state moved up one; the
+spectrum at a, −a and a + 1 is one. The note stays the untwisted ring's, so the lines slide against
+the key's pitch rather than taking it with them. Spins are no longer whole, so with the pickups
+apart a flux also turns each spinning line between the ears. In time instead of space the same twist
+is the symmetry inserted in the trace: the tests check Z_Φ(τ), the momenta shifted, against Z with
+e^(2πian) inserted at −1/τ, to 10⁻¹², and every probe on the twisted ring (the vertex operators
+and cos(X/R), whose two halves e^(±iX/R) now take the momentum up and down by different amounts)
+against its torus two-point function. Only the circle has the flux: the orbifold's reflection
+flips the U(1), and T, O, I and every theory with c ≠ 1 here have no continuous symmetry to thread.
+Under a quench a Dirichlet brane holds the shifted momenta; a Neumann brane has no boundary state
+in the twisted sector, so it keeps its own lines. A Flux slider sets it for every ring; with
+A slide moves on Flux, an MPE note's own slide threads up to half a quantum more through its own
+ring at either end of the key (§7), the note gliding into the antiperiodic ladder and back, its lines
+landing and merging where they meet.
+
+| Preset | Flux | R | What it is |
+|---|---|---|---|
+| Half a flux quantum | ½ | 3 | the antiperiodic ring: 2, 6, 12 … × the note |
+| A quarter flux quantum | ¼ | 3 | each momentum split: ½, 1½, 3, 5 … × the note |
+| Slide threads a flux | slide | 3 | each key's slide threads its own ring |
+
 ### 7. Spin: two pickups and a turning ring
 
 A state of spin s carries momentum s round the ring. Two **pickups** θ apart round it hear it
@@ -355,7 +390,8 @@ short of v, where β would be infinite); an MPE note's own slide turns its ring 
 that speed at either end of the key, to 100 % in all (and nothing again as the finger returns to where it landed). Unlike the
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
-on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together.
+on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together. With A slide moves
+on Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
 
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
@@ -366,10 +402,13 @@ So the four real directions of the torus's two complex numbers are all on the in
 | Re τ₁ = θ/2π | Pickups apart |
 | Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
 
+and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by the windings' U(1).
+
 ### 8. Probes: striking with an operator
 
-Heat is one way to strike the ring. **Probe** offers four more: three local operators O, each struck
-into the ring at one point for a moment, and a quench (at the end of this section). What is heard is then the ring's spectral function for O, the
+Heat is one way to strike the ring. **Probe** offers five more: three local operators O that every
+c = 1 theory has, and any primary you choose, each struck into the ring at one point for a moment,
+and a quench (both at the end of this section). What is heard is then the ring's spectral function for O, the
 Fourier transform of
 
   G(t, x) = Tr ρ O(t, x) O(0, 0) = Σ_m,n ρ_m |⟨n|O|m⟩|² e^(−i(E_n − E_m)t + i(s_n − s_m)x),
@@ -458,29 +497,91 @@ energy it holds, w Δ e^(−βΔ), as heat's are, and β is solved from the stri
 temperature is (more energy: a less smoothed state, reaching higher); the ring cools, and a press
 holds it, the same way, staying the boundary state's at each energy.
 
-* **The circle:** the brane at a point (Dirichlet) at r = max(R, 1/R), which at R < 1 is the
-  Neumann brane: the one that holds the lightest state. Its amplitude is
-  (1/(√2 r)) Σ_m e^(−βm²/(2r²)) / Π_k (1 − e^(−2βk)): the momentum ladder, 1, 4, 9, 16 … × the
-  note, each with p(N) states of paired oscillations at 2N, 4r² × the note apart.
-* **The orbifold:** a fractional brane at one end of the segment (Oshikawa and Affleck): half the
+* **The circle:** Boundary condition picks the brane. Dirichlet, a brane at a point, in the frame
+  r = max(R, 1/R) (which at R < 1 is the Neumann brane: the one that holds the lightest state). Its
+  amplitude is (1/(√2 r)) Σ_m e^(−βm²/(2r²)) / Π_k (1 − e^(−2βk)): the momentum ladder, 1, 4, 9,
+  16 … × the note, each with p(N) states of paired oscillations at 2N, 4r² × the note apart. Where
+  on the circle it stands changes only its states' phases, not what is heard. Neumann, the brane
+  wrapped round the circle, is the same in the frame 1/r: it holds the windings, Δ = n²r²/2, and
+  none of the momenta, so its lowest line is r⁴ × the note up to r = 2 (past it, the first
+  oscillation's, 4r²) and the note itself is gone. At R = 1 the two are one.
+* **The orbifold:** at either end of the segment a fractional brane (Oshikawa and Affleck): half the
   circle's, and 1/√2 of the twisted sector's Ishibashi state, e^(−β/8) / Π_k (1 − e^(−β(2k − 1))),
-  the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts.
+  the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts. Brane position moves
+  it inside, x of the way to the far end (X = xπR): there it is a bulk brane, a brane and its mirror
+  image, (|D(xπR)⟩ + |D(−xπR)⟩)/√2. Its momentum m gets the phases e^(±iπmx), so it is held by
+  2cos²(πmx) = 1 + cos(2πmx) of the circle's, and it holds no twisted state:
+  (1/(√2 r)) [Σ_m e^(−βm²/(2r²)) + Σ_m cos(2πmx) e^(−βm²/(2r²))] / Π_k (1 − e^(−2βk)). Halfway
+  (x = ½) only even momenta are left, the ladder 4, 16, 36 … × the note; at x = ⅓ every third at
+  full strength and the rest at a quarter. Off an end the twisted lines go at once: the bulk brane
+  at a fixed point is the sum of the two fractional branes there, whose twisted parts cancel. With
+  Neumann the same holds in the frame 1/r, x then the Wilson line round the circle (θ = xπ).
 
 Cardy's condition fixes the weights: the same amplitude, times the vacuum's e^(β/12), read in the
 other channel (q̃ = e^(−2π²/β)) must be the partition function of open strings on a strip, whole
 counts with one vacuum. The circle's is Σ_w q̃^(r²w²)/η(q̃), the orbifold's half that plus
-η(q̃)/η(q̃²), both checked by the tests to 1e-10. When hot, the ring's mean energy goes to
+η(q̃)/η(q̃²), and a bulk brane's [Σ_w q̃^(r²w²) + Σ_w q̃^(r²(w + x)²)]/η(q̃), the open strings on the
+brane and those stretched to its image (a fraction x + w of the way round); all checked by the tests
+to 1e-10, Neumann's in the frame 1/r too. When hot, the ring's mean energy goes to
 π²/(12β²) + 1/12, the torus's at β_eff = 2β = 4τ₀: Calabrese and Cardy's effective temperature, also
 checked.
 
-* **The minimal models of the A series:** Cardy's state of the identity, Σ_j √S₀ⱼ |j⟩⟩, every
-  representation j's Ishibashi state weighed by the S-matrix: Z = Σ_j S₀ⱼ χ_j(2β), its states at
-  Δ = 2(h_j + N), S₀ⱼ d_j(N) of them. Read in the open channel it is the vacuum's character alone,
-  e^(βc/12) Z = e^(π²c/12β) χ₀(2π²/β): the strip between two identity branes holds only the
-  identity's states. The tests check it to 1e-10, against a vacuum character counted apart.
+* **The minimal models of the A series:** Cardy's state of a Kac label a = (r, s), set by Cardy
+  state r and s, Σ_j S_aj/√S₀ⱼ |j⟩⟩ (Cardy): every representation j's Ishibashi state weighed by
+  the S-matrix, Z = Σ_j (S_aj²/S₀ⱼ) χ_j(2β), its states at Δ = 2(h_j + N), (S_aj²/S₀ⱼ) d_j(N) of them.
+  Read in the open channel it is Σ_i N_aa^i χ_i(2π²/β) (times e^(π²c/12β), against e^(βc/12) Z),
+  N_aa^i Verlinde's fusion numbers: the strip between two copies of the brane holds the
+  representations that a fuses with itself into. The identity's, (1, 1), holds every
+  representation, and its strip only the identity's states. The Ising model's three are the spins
+  held up, (1, 1), or down, (1, 3) (which sound alike), and left free, (1, 2), which holds no σ, since
+  S_σσ = 0: its lowest line is ε's, 8 × the note, three octaves up, and its strip is a free
+  fermion's, Π(1 + q̃^(n − ½)). (r, s) and (m − r, m + 1 − s) are one label and one brane. The tests
+  check every label of five models, and a sample of larger ones: the fusion numbers whole and never
+  negative, with one vacuum, and the two channels equal to 1e-10, against characters counted apart
+  from Rocha-Caridi's formula. The theories past c = 1 keep the identity's state.
 
 T, O, I and the minimal models' D and E series have no boundary state built here: a Quench
 strikes them with heat.
+
+**Any primary** is the sixth Probe, the operator you choose:
+
+* **On the circle** a vertex operator e^(i(mX/R + nRX̃)), with **Momentum m** and **Winding n** up
+  to ±6: weights h = (m/R + nR)²/4 and h̄ = (m/R − nR)²/4, spin mn. (1, 0) is the lightest operator
+  above R = 1, (0, 1) below it, (1, 1) at R = 1 the SU(2) current J⁺ (h = 1, h̄ = 0). m = n = 0 is
+  the identity, which makes nothing: that strike heats the ring.
+* **On the orbifold** the cosine of a vertex operator (the orbifold keeps cos, not e^(i…): (m, n)
+  and (−m, −n) are one operator), or a twist field: σ (h = h̄ = 1/16) or τ, σ excited by half a
+  quantum each way (h = h̄ = 9/16).
+* **Elsewhere** one of the theory's primaries, counted from the lightest (**Primary**, up to 48), each
+  (h, h̄) once: a minimal model's Virasoro primaries, the pairs its modular invariant holds (the D
+  and E series have some with spin: the three-state Potts model's are (1/15, 1/15), (2/5, 2/5),
+  (2/3, 2/3), (7/5, 2/5) and (2/5, 7/5), (7/5, 7/5), its W current (3, 0) and (0, 3), and (3, 3),
+  from its partition function, Cardy's); T, O and I's Virasoro primaries, found from their states by
+  taking away each primary's descendants (at c = 1 a primary of weight h has p(N) states N levels up,
+  less p(N − k − 1) when h = k²/4 is degenerate); past c = 1 the primaries of each theory's chiral
+  algebra (its own Virasoro primaries are more, and not listed).
+
+Its Δ goes on the key's note. **Cold** it is its own family, exact in every theory, the scalar's
+formula with each side at its own weight: lines at h + h̄ + N with
+
+  Σ_(a+b=N) (2h)_a (2h̄)_b / (a! b!),   spin h − h̄ + a − b,
+
+so an operator with spin turns the pickups' image to one side, and a chiral one (h̄ = 0) is heard
+by them turned by the same h + N as its energy. **Warm**, on the circle, the vertex operator is
+exact by Wick's theorem, as the lightest operator is: the lattice's (m, n) jumps to (m + m′, n + n′),
+taking A m′(2m + m′) + B n′(2n + n′) (A = 1/2R², B = R²/2) and turning the ring's spin by
+m′n + n′m + m′n′, weighed by the lattice's ensemble, and each side's oscillators dress it at its own
+weight, h on the left and h̄ on the right. The tests check its lines against its torus two-point
+function at imaginary time, by the method of images, to 1e-8, and T-duality: (m′, n′) at R sounds
+as (n′, m′) at 1/R. Elsewhere a Primary strike hears a cold ring, as the other operators do.
+
+A heavy operator on a hot ring has tens of thousands of lines, at weights that grow as N^(4h − 1)
+on the side the ring takes and fall as e^(−βN) on the side it gives, more than the FFT's rounding can
+hold at once; so each side's oscillators are tilted by e^(−gN) before their FFTs (g half the smaller
+of β_L and β_R, up to 0.35), which makes the two sides alike, and multiplied back after. Lines that meet (at
+every rational R²) are merged, and the 512 kept are the strongest as the pulse reaches them,
+w(S(w) + S(−w)) e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
+not one near the note.
 
 ### 9. Synthesis
 
@@ -547,7 +648,8 @@ half-integer. The parity projection keeps even states, (1 + g)/2, which weighs a
 n̄/(1 + 2n̄), the second weighing Π 1/(1 + 2n̄). The string is drawn where φ puts it (on the
 orbifold, φ and −φ one point, at the one in [0, π]); a twisted string is pinned at its fixed point.
 A quenched ring is drawn at rest at one point: the Dirichlet state holds X at the brane everywhere,
-and on average it stays there. A probe's energy runs along the string in white, thickening it; the
+and on average it stays there (on the orbifold at Brane position's place; a Neumann brane leaves X
+anywhere, and the strike draws one). A probe's energy runs along the string in white, thickening it; the
 dot is σ = 0, where the probe struck.
 
 One uniform number picks the discrete parts (sector, zero modes, which Gaussian), by their
@@ -614,21 +716,25 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 ## Simplifications
 
-* **Three operators, and a warm ring for two of them on the circle only.** The probes are T + T̄,
-  the (1, 1) operator and the lightest operator, which every c = 1 theory has; the others (the
-  currents, the momentum and winding towers, the twist fields above the lightest) are not offered.
-  On a warm ring the modulus and the lightest operator are computed on the circle alone, where the
-  free boson gives their matrix elements in closed form; on the orbifold and T, O and I they hear a
-  cold ring.
+* **A warm ring under an operator on the circle only.** T + T̄ is exact on a warm ring in every
+  theory; the modulus, the lightest operator and any primary are computed warm on the circle alone,
+  where the free boson gives their matrix elements in closed form, and elsewhere they hear a cold
+  ring. Any primary offers vertex operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
+  (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
+  (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
+  not every Virasoro primary.
 * **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64, at 96 levels in each oscillator
-  sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest; in the
-  FFT a weight under 10⁻¹³ of the strongest is taken for rounding and dropped. A line under 20 Hz is not heard.
-* **One boundary state on each line, none on T, O and I.** A quench is the Dirichlet brane on the
-  circle (at any point, which only changes the phases of its states) and a fractional brane at a
-  fixed point of the orbifold (either one). The orbifold's bulk branes, away from its ends, and
-  continuous families of other boundary conditions are not offered, and T, O and I's boundary states
-  (SU(2)₁'s, divided by the solid's group) are not built: there a Quench heats. A quenched ring
-  stays the smoothed boundary state as it cools; it never thermalises.
+  sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest (a vertex
+  operator's at the 16384 lines of its likeliest starts: past them is under 0.5 % of its energy, every
+  line weaker than the 512th kept); in the FFT a weight under 10⁻¹³ of the strongest (after the tilt,
+  for a vertex operator) is taken for rounding and dropped. A line under 20 Hz is not heard.
+* **The D-branes of the two lines, none on T, O and I.** A quench is a Dirichlet or Neumann brane:
+  on the circle at any point (which only changes the phases of its states), on the orbifold anywhere
+  along it, a fractional brane at either end (the one with the twisted charge +; the − one sounds
+  alike). The boundary states at R = 1 that SU(2) adds (a continuous family between Dirichlet and
+  Neumann) are not offered, and T, O and I's boundary states (SU(2)₁'s, divided by the solid's group)
+  are not built: there a Quench heats. A quenched ring stays the smoothed boundary state as it cools;
+  it never thermalises. A change of boundary state applies to new notes.
 * **The String draws a warm ring's pulses as a cold ring's**, over the ring's heat (its field's
   waves, or an even glow). Their exact shape on a warm ring needs the torus's three-point function
   ⟨O T O⟩, which is not computed. Its field is one coherent state's mean, without the vacuum's
@@ -648,14 +754,20 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   holds), at 20 kHz (the power above is lost, as it would be unheard), and at Δ = 64 (800 gaps on
   the solids); the ring's energy above those is under 10⁻⁶ of its whole except in the hottest
   rings at the largest radii.
+* **The flux on the circle only, and Neumann branes without it.** The orbifold, T, O, I and the
+  theories with c ≠ 1 ignore it; a Neumann quench keeps its untwisted lines. A vertex operator on a
+  ring with a flux has no partner of its own spectrum (V and V† are not conjugate there), so line by
+  line detailed balance holds for the Hermitian probes only (T + T̄, the modulus, cos(X/R) and a
+  zero-momentum vertex operator), which the tests check. A gliding flux lands once within 10⁻³ of
+  where it goes, so that lines meeting there merge rather than beat too slowly to hear.
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
   states turning with the ring would be infinitely hot.
 * **The minimal models stop at m = 30** (c = 154/155); there are infinitely many more, ever closer
   under c = 1. Their lines are cut at 800 gaps as the solids' are, and a Quench is built only for the
-  A series, from its identity brane; the other Cardy states (one for each representation) and the D
-  and E series' are not offered.
+  A series, from any of its Cardy states; the D and E series' boundary states are not offered, nor
+  any but the identity's past c = 1.
 * **Past c = 1, only what is known, and each family's diagonal theory.** No classification exists
   between 1 and 3/2, so the list is the families known there, not every theory: the ℤ_k parafermions'
   other modular invariants, the N = 1 models' other invariants and their fermionic forms, and the
@@ -773,8 +885,20 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1103/PhysRevLett.10.277](https://doi.org/10.1103/PhysRevLett.10.277): a thermal state
   of a field as a mixture of coherent states, its P function, which the String samples.
 
+* Y. Aharonov and D. Bohm, "Significance of electromagnetic potentials in the quantum theory",
+  *Phys. Rev.* 115, 485–491 (1959), [doi:10.1103/PhysRev.115.485](https://doi.org/10.1103/PhysRev.115.485),
+  and N. Byers and C. N. Yang, "Theoretical considerations concerning quantized magnetic flux in
+  superconducting cylinders", *Phys. Rev. Lett.* 7, 46–49 (1961),
+  [doi:10.1103/PhysRevLett.7.46](https://doi.org/10.1103/PhysRevLett.7.46): a flux threaded through
+  a ring shifts the angular momenta of what goes round it, and the spectrum repeats each flux
+  quantum, as the Flux does to the boson's momenta.
+
 ### Boundary states and quenches
 
+* E. Verlinde, "Fusion rules and modular transformations in 2D conformal field theory", *Nucl. Phys. B*
+  300, 360–376 (1988), [doi:10.1016/0550-3213(88)90603-7](https://doi.org/10.1016/0550-3213(88)90603-7):
+  the fusion numbers from the S-matrix, N_ab^c = Σ_j S_aj S_bj S_cj/S₀ⱼ, which Cardy (below) showed
+  count the open strings between two of his branes.
 * J. L. Cardy, "Boundary conditions, fusion rules and the Verlinde formula", *Nucl. Phys. B* 324,
   581–596 (1989), [doi:10.1016/0550-3213(89)90521-X](https://doi.org/10.1016/0550-3213(89)90521-X):
   boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel.
