@@ -5,7 +5,7 @@
 //   const shell = createShell({ … });   // see the config notes below
 //
 // Expected DOM (copy docs/template/index.html):
-//   #start #midi-btn #midi #cpu #panic   header buttons / status pills
+//   #start #midi-btn #midi #cpu #panic   header buttons / status pills (#latency follows #cpu: latency.js)
 //   #preset #reset #groups               sidebar: presets (shared/layout.js moves them to the controls' bar) and parameter groups
 //   #keyboard #oct #toast                keys, octave readout, toast
 //   optional: #ctl-read (readout of the ↑/↓ parameter), #hold (Space indicator)
@@ -49,7 +49,7 @@
 //                 time a key is let go within `ms` (default 300), `text` shows as a toast
 // Hooks (all optional, all in addition to the default engine messages):
 //   onAudio(audio)  once, with { ctx, node, tone, master, roomGain, analyser, chain }
-//   onMessage(msg)  messages from the engine ('stats' already updates #cpu)
+//   onMessage(msg)  messages from the engine ('stats' already updates #cpu and #latency)
 //   onNoteOn(key, vel)  onNoteOff(key)  onSustain(on)  onPanic()  onCC(cc, value)
 //   onPressure(value, key|null)  onBend(value)   (MIDI aftertouch 0..1 and pitch bend −1..1; the
 //                   engine also receives { type: 'pressure', value, key } and { type: 'bend', value })
@@ -70,7 +70,8 @@ import { trimGain, paramsStore } from './registry.js';
 import { controlOwns, unfocus } from './focus.js';
 import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelValue, SOFT_PEDAL, touched, createSostenuto, pageMpe, controllersOf, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
 import { attachPresets } from './user-presets.js';
-import { connectQuality, qualityControl } from './quality.js';
+import { connectQuality, qualityControl, cpuReadout } from './quality.js';
+import { showLatency } from './latency.js';
 import { dress, faceOf } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
@@ -173,12 +174,15 @@ export function createShell(cfg) {
       chain.tap.connect(analyser);
       node.port.onmessage = (e) => {
         const m = e.data;
-        if (m.type === 'stats' && $('#cpu')) {
+        if (m.type === 'stats') {
           const el = $('#cpu');
-          const pct = (x) => `${(x * 100).toFixed(0)} %`;
-          el.textContent = `CPU ${pct(m.load)}`; // the rest on hover
-          el.title = `${pct(m.load)} of the time available, on average${m.peak !== undefined ? `; the worst block ${pct(m.peak)}` : ''}${m.voices !== undefined ? `. ${m.voices} voices sounding` : ''}. A block over 100 % is an audible dropout.`;
-          el.classList.toggle('hot', (m.peak ?? m.load) > 0.8);
+          if (el) {
+            const pct = (x) => `${(x * 100).toFixed(0)} %`;
+            cpuReadout(el, m.load); // the rest on hover
+            el.title = `${pct(m.load)} of the time available, on average${m.peak !== undefined ? `; the worst block ${pct(m.peak)}` : ''}${m.voices !== undefined ? `. ${m.voices} voices sounding` : ''}. A block over 100 % is an audible dropout.`;
+            el.classList.toggle('hot', (m.peak ?? m.load) > 0.8);
+          }
+          showLatency(ctx); // beside it: the sound's delay, as the browser reports it now (shared/latency.js)
         }
         else if (m.type === 'error') toast(m.message);
         cfg.onMessage?.(m);
@@ -196,13 +200,6 @@ export function createShell(cfg) {
       if ($('#start')) {
         const btn = $('#start');
         btn.textContent = `Audio on · ${(ctx.sampleRate / 1000).toFixed(1)} kHz`; btn.classList.add('running');
-        // the browser's and the audio device's share of a key's delay (outputLatency settles once
-        // sound flows; Safari doesn't report it)
-        const latency = () => {
-          const ms = Math.round(1000 * ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)));
-          if (ms) btn.title = `Output latency ≈ ${ms} ms (the browser's audio buffer and the audio device${ctx.outputLatency ? '' : ', not counting the device'}). Bluetooth headphones and speakers add 100–200 ms; wired ones far less.`;
-        };
-        latency(); setTimeout(latency, 1000);
       }
       return shell.audio;
     })();
