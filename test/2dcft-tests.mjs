@@ -1068,8 +1068,8 @@ test('the engine takes the locked radius: a knob near R = 1 with the lock on pla
   const diff = Math.sqrt(wheel.reduce((s, v, i) => s + (v - eight[i]) ** 2, 0) / eight.reduce((s, v) => s + v * v, 0));
   assert.ok(diff < 1e-6, `the wheel full up with the lock at 128 is R = 8: ${diff.toExponential(2)}`);
 });
-console.log('The Sheet view (2dcft-sheet.js)');
-test('the Sheet\'s Ward table is the Virasoro algebra\'s: ⟨h| L₁^N L_(M−N) L₋₁^M |h⟩/(N! M!) from the commutators [L_k, L₋₁] = (k + 1) L_(k−1) alone, for h = 1/16, ½, 2', () => {
+console.log('The String view (2dcft-sheet.js)');
+test('the String\'s Ward table is the Virasoro algebra\'s: ⟨h| L₁^N L_(M−N) L₋₁^M |h⟩/(N! M!) from the commutators [L_k, L₋₁] = (k + 1) L_(k−1) alone, for h = 1/16, ½, 2', () => {
   for (const h of [1 / 16, 0.5, 2]) {
     const n = 12, B = wardTable(h, n);
     // L_k L₋₁^M |h⟩ = f(k, M) L₋₁^(M−k) |h⟩: f(k, M) = (k + 1) f(k − 1, M − 1) + f(k, M − 1), f(0, M) = h + M, f(k > M) = 0
@@ -1086,7 +1086,7 @@ test('the Sheet\'s Ward table is the Virasoro algebra\'s: ⟨h| L₁^N L_(M−N)
     }
   }
 });
-test('the Sheet\'s pulse is the state e^(−εH) O|0⟩\'s energy density, h sinh²ε / 2π(cosh ε − cos x)² each way (to 1e-4), its energy Δ coth ε (to 1e-9), for a scalar, T and a light field', () => {
+test('the String\'s pulse is the state e^(−εH) O|0⟩\'s energy density, h sinh²ε / 2π(cosh ε − cos x)² each way (to 1e-4), its energy Δ coth ε (to 1e-9), for a scalar, T and a light field', () => {
   for (const [h, hb, eps] of [[0.5, 0.5, 0.3], [2, 0, 0.2], [0.0625, 0.0625, 0.5], [1, 1, 0.15]]) {
     const d = familyDensity(h, hb, (E) => Math.exp(-eps * E), { G: 64 });
     for (let i = 0; i < 64; i++) {
@@ -1097,7 +1097,7 @@ test('the Sheet\'s pulse is the state e^(−εH) O|0⟩\'s energy density, h sin
     near(d.mean, (h + hb) / Math.tanh(eps), 1e-9, `⟨Δ⟩, h = ${h}`);
   }
 });
-test('the Sheet\'s probe pulse holds the energy the engine shares out to the probe\'s lines: Σ w (pa + pe) e^(−(2πτw)²) over its weight, cold, for T + T̄, the modulus and the lightest operator', () => {
+test('the String\'s probe pulse holds the energy the engine shares out to the probe\'s lines: Σ w (pa + pe) e^(−(2πτw)²) over its weight, cold, for T + T̄, the modulus and the lightest operator', () => {
   for (const [probe, theory, R] of [['energy', 'circle', 1.3], ['modulus', 'circle', 1.618], ['lightest', 'A4', 1], ['lightest', 'orbifold', 1.5]]) {
     const note = M.probeNote(probe, theory, R), tau = 0.04;
     const { lines } = M.probeSpectrum({ probe, theory, R, beta: 0, D: 80 });
@@ -1107,7 +1107,7 @@ test('the Sheet\'s probe pulse holds the energy the engine shares out to the pro
     near(d.mean, WE / W, 1e-6, `${probe} on ${theory}`);
   }
 });
-test('the Sheet\'s field: its sectors and zero modes weigh as the ring\'s ensemble, ⟨Δ⟩, ⟨h⟩ and ⟨h̄⟩ to 1e-9 against the partition function (the orbifold\'s from its circles, (Z_R + 2Z₂ − Z₁)/2), turning or not', () => {
+test('the String\'s field: its sectors and zero modes weigh as the ring\'s ensemble, ⟨Δ⟩, ⟨h⟩ and ⟨h̄⟩ to 1e-9 against the partition function (the orbifold\'s from its circles, (Z_R + 2Z₂ − Z₁)/2), turning or not', () => {
   for (const theory of ['circle', 'orbifold']) {
     for (const R of [1, 1.618, 3]) {
       for (const [beta, om] of [[2, 0], [0.5, 0], [1, 0.5], [0.3, -0.3]]) {
@@ -1131,7 +1131,7 @@ test('the Sheet\'s field: its sectors and zero modes weigh as the ring\'s ensemb
     }
   }
 });
-test('the Sheet\'s field moves as the boson does: its energy (R²/4π)∫(φ̇² + φ′²)dσ, from the drawn φ(σ, t), is its state\'s, h + h̄ of its zero modes (but a twisted ground state\'s ⅛) and k|α|² for each wave, on the circle and in a twisted sector', () => {
+test('the String\'s field moves as the boson does: its energy (R²/4π)∫(φ̇² + φ′²)dσ, from the drawn φ(σ, t), is its state\'s, h + h̄ of its zero modes (but a twisted ground state\'s ⅛) and k|α|² for each wave, on the circle and in a twisted sector', () => {
   let rnd = 7;
   const random = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
   // (the orbifold's U in the middle of its first twisted outcome's share)

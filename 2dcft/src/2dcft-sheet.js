@@ -1,5 +1,6 @@
-// 2dcft-sheet.js — the Sheet view's physics: the ring through time, as a sheet whose width is once
-// round the ring and whose height is time. Two things are drawn on it, each exact:
+// 2dcft-sheet.js — the String view's physics: the ring as a closed string, each point σ of it at the
+// place X(σ, t) the boson gives it on its target, and the energy the probe left running round it. Both
+// are exact:
 //
 // The probe's energy. An operator O of weights (h, h̄) struck at σ = 0 leaves the ring in the state
 // Σ_{N,N̄} A(Δ + N + N̄) L₋₁^N L̄₋₁^N̄ |h, h̄⟩ / (N! N̄!): its conformal family, each level as loud as
@@ -16,7 +17,7 @@
 // φ = X/r round its target circle (2πr its circumference). A ring in equilibrium is a mixture of
 // coherent states (its P function, Glauber–Sudarshan: each oscillator's amplitude α a complex Gaussian
 // with ⟨|α|²⟩ the Bose–Einstein n̄), and a coherent state's field ⟨φ(σ, t)⟩ is a classical wave
-// that moves exactly as the free field does. So the sheet draws one such state, drawn from the
+// that moves exactly as the free field does. So the String draws one such state, drawn from the
 // ring's ensemble: its zero modes (momentum m, winding n) from the lattice's Boltzmann weights, its
 // waves each from its own n̄, at β_L = β(1 − Ω) for the left movers and β_R = β(1 + Ω) for the right.
 // The vacuum's own fluctuations (the same at every temperature) are in every coherent state, so the
