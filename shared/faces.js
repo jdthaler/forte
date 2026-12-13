@@ -5,9 +5,8 @@
 //                  with a pilot lamp);
 //   on a slider    'knob' (an amp's) or 'dial' (a lab supply's knurled knob over a printed scale,
 //                  its value in a readout);
-//   on a dropdown  'selector' (a pointer knob that clicks between engraved positions), 'rockers'
-//                  (a bank of rocker tabs, one down at a time) or 'dial' (a lab dial stepping through a
-//                  list too long for engraved positions, the option chosen read out under it).
+//   on a dropdown  'selector' (a pointer knob that clicks between engraved positions) or 'rockers'
+//                  (a bank of rocker tabs, one down at a time).
 // The page's own input stays, out of sight, for the keyboard and screen readers; the face follows
 // it (dress() returns { show } for the page to call when the value changes, which a plain slider
 // has too: it lights the fader's slot up to the value). Forte's own console gets faces on every
@@ -35,7 +34,6 @@ export function dress(wrap, p, input, { reset = () => {}, toSlider = null } = {}
   wrap.dataset.face = face;
   const name = faceName(p), lab = wrap.querySelector('label');
   if (lab && name !== p.label) { lab.textContent = name; lab.title = p.label; input.setAttribute('aria-label', p.label); }
-  if (face === 'dial' && input.tagName === 'SELECT') return selectDial(wrap, lab, input, reset);
   if (face === 'knob' || face === 'dial') {
     const zero = toSlider && p.min < 0 && p.max > 0 ? toSlider(p, 0) / 1000 : 0;
     const k = rotaryKnob(input, reset, zero, face);
@@ -121,36 +119,6 @@ export function rotaryKnob(input, reset, zero = 0, kind = 'knob') {
   });
   show();
   return { el, show };
-}
-
-// A list drawn as a lab dial, for one too long for a selector's engraved positions: the knob steps
-// through the options in their order, and the one chosen is read out under it, as a slider's value is.
-// Its travel is a hidden 0–1000 slider's, as a knob's; the list, out of sight, stays the control.
-function selectDial(wrap, lab, input, reset) {
-  const n = input.options.length, travel = document.createElement('input');
-  travel.type = 'range'; travel.min = 0; travel.max = 1000; travel.step = 1;
-  const at = () => (n > 1 ? Math.round((input.selectedIndex * 1000) / (n - 1)) : 0);
-  travel.value = at();
-  const k = rotaryKnob(travel, reset, 0, 'dial');
-  travel.addEventListener('input', () => {
-    const i = Math.round((+travel.value * (n - 1)) / 1000);
-    if (i === input.selectedIndex) return;
-    input.selectedIndex = i;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-  const row = document.createElement('div'), val = document.createElement('span');
-  row.className = 'row'; val.className = 'val list';
-  if (lab) row.appendChild(lab);
-  row.appendChild(val);
-  wrap.insertBefore(row, input);
-  wrap.insertBefore(k.el, wrap.firstChild);
-  const show = () => {
-    if (+travel.value !== at() && Math.round((+travel.value * (n - 1)) / 1000) !== input.selectedIndex) travel.value = at();
-    k.show();
-    val.textContent = (input.options[input.selectedIndex]?.text ?? '').replace(' · ', '\n'); // a gloss after ' · ' on a line of its own
-  };
-  show();
-  return { el: k.el, show };
 }
 
 // A rotary selector: a pointer knob over engraved positions, as on an organ's vibrato or a

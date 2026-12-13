@@ -375,11 +375,8 @@ a slider can be a `'knob'` (an amp's or a preamp's: drag up or right to turn
 it, Shift for fine, two taps for the default) or a `'dial'` (a supply's or
 a generator's knurled knob over a printed scale, its value in a readout); a
 dropdown can be a `'selector'` (a pointer knob over engraved positions: click
-a legend, click the knob to step, or drag it), `'rockers'` (a bank of
-rocker tabs, one down at a time) or a `'dial'`, for a list too long to
-engrave: the dial steps through the options in their order, and the one
-chosen is read out under it, a gloss after " · " on a line of its own. A
-dropdown's legends are its options' names
+a legend, click the knob to step, or drag it) or `'rockers'` (a bank of
+rocker tabs, one down at a time). A dropdown's legends are its options' names
 up to their explanation, or `shortLabels`, one to an option. The faces of a
 group come first, side by side; the input stays, out of sight, for the
 keyboard and screen readers. A face drops a label's trailing "(…)" as the

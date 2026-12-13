@@ -3,9 +3,11 @@
   "params": [
     {"id":"charge","kind":"choice","def":"one","options":["below","one","above"]},
     {"id":"theory","kind":"choice","def":"circle","options":["circle","orbifold","tetrahedral","octahedral","icosahedral"]},
+    {"id":"family","kind":"choice","def":"parafermions","options":["parafermions","superconformal","ising","other"]},
     {"id":"series","kind":"choice","def":"A","options":["A","D","E"]},
     {"id":"m","kind":"continuous","min":3,"max":30,"def":3,"step":1,"log":false},
-    {"id":"known","kind":"choice","def":"Z5","options":["Z5","N5","IA4","W5","Z6","N6","IA5","ID5","N7","Z7","N8","C33","IA6","ID6","N9","IA7","ID7","Z8","N10","TT","N11","IA8","ID8","N12","W6","IA9","ID9","N13","IA10","ID10","N14","N15","Z9","IA11","ID11","IE11","N16","IA12","ID12","IE12","N17","N18","C43","IA13","ID13","N19","IA14","ID14","N20","IA15","ID15","N21","N22","IA16","ID16","N23","IA17","ID17","IE17","N24","N25","IA18","ID18","IE18","N26","IA19","ID19","N27","N28","IA20","ID20","N29","IA21","ID21","N30","IA22","ID22","IA23","ID23","IA24","ID24","IA25","ID25","IA26","ID26","IA27","ID27","IA28","ID28","IA29","ID29","IE29","IA30","ID30","IE30"]},
+    {"id":"k","kind":"continuous","min":5,"max":9,"def":5,"step":1,"log":false},
+    {"id":"other","kind":"choice","def":"W5","options":["W5","W6","C33","C43","TT"]},
     {"id":"radius","kind":"continuous","min":1,"max":8,"def":1.618034,"step":0,"log":true},
     {"id":"lock","kind":"continuous","min":0,"max":128,"def":0,"step":2,"log":false},
     {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench"]},
@@ -57,10 +59,10 @@
     {"name":"Tricritical Ising model: c = 7/10","values":{"charge":"below","series":"A","m":4}},
     {"name":"Three-state Potts model: c = 4/5","values":{"charge":"below","series":"D","m":5}},
     {"name":"E₈ minimal model, m = 29: c = 144/145","values":{"charge":"below","series":"E","m":29}},
-    {"name":"ℤ₅ parafermions: c = 8/7","values":{"charge":"above","known":"Z5"}},
-    {"name":"N = 1 minimal model, m = 5: c = 81/70","values":{"charge":"above","known":"N5"}},
-    {"name":"W₃ minimal model W₃(5, 6): c = 6/5","values":{"charge":"above","known":"W5"}},
-    {"name":"Ising × tricritical Ising: c = 6/5","values":{"charge":"above","known":"IA4"}},
+    {"name":"ℤ₅ parafermions: c = 8/7","values":{"charge":"above","family":"parafermions","k":5}},
+    {"name":"N = 1 minimal model, m = 5: c = 81/70","values":{"charge":"above","family":"superconformal","m":5}},
+    {"name":"W₃ minimal model W₃(5, 6): c = 6/5","values":{"charge":"above","family":"other","other":"W5"}},
+    {"name":"Ising × tricritical Ising: c = 6/5","values":{"charge":"above","family":"ising","series":"A","m":4}},
     {"name":"White hot: the note melts","values":{"radius":1,"energy":16,"cooling":3}},
     {"name":"Rational radii: the wheel walks the rational theories","values":{"lock":24,"cooling":6}},
     {"name":"Energy density on the vacuum: a missing fundamental","values":{"probe":"energy","cooling":2.5}},
@@ -72,6 +74,6 @@
     {"name":"Quench: a brane on the circle","values":{"probe":"quench","radius":2,"energy":4}},
     {"name":"Quench of the orbifold: twisted states join","values":{"probe":"quench","theory":"orbifold","radius":3,"energy":4}},
     {"name":"Quench of the tricritical Ising model","values":{"probe":"quench","charge":"below","series":"A","m":4,"energy":4}},
-    {"name":"Quench of the ℤ₅ parafermions","values":{"probe":"quench","charge":"above","known":"Z5","energy":4}}
+    {"name":"Quench of the ℤ₅ parafermions","values":{"probe":"quench","charge":"above","family":"parafermions","k":5,"energy":4}}
   ]
 }

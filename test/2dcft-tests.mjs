@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, KNOWN } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, KNOWN, OTHERS } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -928,9 +928,11 @@ test('the Rational lock holds every R² = p/q (lowest terms) with 2pq primaries 
   for (const [K, R2] of [[0.87, 3 / 4], [1.15, 4 / 3]]) near(M.lockedRadius(K, 24) ** 2, R2, 1e-12, `N = 24: knob ${K} on R² = ${R2}`);
   for (const K of [0.125, 0.4, 1, 1.618034, 3.3, 8]) near(M.lockedRadius(K, 0), K, 1e-14, `off: ${K}`);
 });
-test('the theory controls name the same theory on the page as in the engine: every range of c, every place of its knobs and lists; the known theories past c = 1 in order of c', () => {
-  const combos = [...C1.map((theory) => ({ charge: 'one', theory })), ...KNOWN.map(([known]) => ({ charge: 'above', known }))];
-  for (const series of ['A', 'D', 'E']) for (let m = 3; m <= 30; m++) combos.push({ charge: 'below', series, m });
+test('the theory controls name the same theory on the page as in the engine: every range of c, every family past c = 1, every place of their knobs and lists; the known theories past c = 1 in order of c', () => {
+  const combos = [...C1.map((theory) => ({ charge: 'one', theory })), ...OTHERS.map(([other]) => ({ charge: 'above', family: 'other', other }))];
+  for (let k = 5; k <= 9; k++) combos.push({ charge: 'above', family: 'parafermions', k });
+  for (const series of ['A', 'D', 'E']) for (let m = 3; m <= 30; m++) combos.push({ charge: 'below', series, m }, { charge: 'above', family: 'ising', series, m });
+  for (let m = 3; m <= 30; m++) combos.push({ charge: 'above', family: 'superconformal', m });
   // past c = 1, in order of c (exactly, as fractions), and each one's c the engine's
   for (let i = 0; i + 1 < KNOWN.length; i++) assert.ok(KNOWN[i][2][0] * KNOWN[i + 1][2][1] <= KNOWN[i + 1][2][0] * KNOWN[i][2][1], `${KNOWN[i][0]} before ${KNOWN[i + 1][0]}`);
   for (const [id, , [n, d]] of KNOWN) near(M.centralCharge(id), n / d, 1e-12, `${id}: c = ${n}/${d}`);
@@ -951,10 +953,17 @@ test('the theory controls name the same theory on the page as in the engine: eve
   // every theory is reached but Ising × Ising, c = 1, which is the orbifold at R = √2 (a test above)
   assert.equal(seen.size, M.THEORIES.length - 1, 'every theory is reached');
   assert.ok(!seen.has('IA3') && controlsOf('IA3').theory === 'orbifold' && Math.abs(controlsOf('IA3').radius - Math.SQRT2) < 1e-15, 'Ising² plays as the orbifold at √2');
+  // past c = 1 the families reach the known theories, and only them (the Theory space view draws those)
+  const past = [...seen].filter((t) => controlsOf(t).charge === 'above');
+  assert.deepEqual(past.sort(), KNOWN.map(([id]) => id).sort(), 'past c = 1, the known theories');
   // a series without a model at the m set plays the nearest it has, and the m readout names it
   const m = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'm');
   for (const [o, want] of [[{ series: 'E', m: 3 }, 'm = 11'], [{ series: 'E', m: 15 }, 'm = 17'], [{ series: 'E', m: 24 }, 'm = 29'], [{ series: 'D', m: 3 }, 'm = 5'], [{ series: 'A', m: 3 }, 'm = 3']]) {
     assert.equal(m.fmt(o.m, P({ charge: 'below', ...o })), want, JSON.stringify(o));
+  }
+  // past c = 1, the N = 1 models from m = 5 and Ising × the A series from 4 (at 3 it is Ising², c = 1)
+  for (const [o, want] of [[{ family: 'superconformal', m: 3 }, 'm = 5'], [{ family: 'ising', series: 'A', m: 3 }, 'm = 4'], [{ family: 'ising', series: 'D', m: 3 }, 'm = 5'], [{ family: 'ising', series: 'E', m: 13 }, 'm = 12']]) {
+    assert.equal(m.fmt(o.m, P({ charge: 'above', ...o })), want, JSON.stringify(o));
   }
   assert.equal(m.fmt(7), 'm = 7', 'without the other settings: the knob\'s');
 });

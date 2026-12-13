@@ -50,7 +50,7 @@ const demos = [
     play(preset(name, o), 3.4, notes(0.05, 0.4, [57, 60, 64], 0.75, 0.35).concat([[1.25, 'on', 45, 0.8], [3, 'off', 45]]))))],
   // the same chord past c = 1: the ℤ₅ parafermions, the N = 1 model m = 5, W₃(5, 6), Ising × tricritical
   // Ising, the coset SU(2)₃ × SU(2)₃ / SU(2)₆, and the tricritical Ising model squared
-  ['11-past-c-1-chord-by-chord', () => cat(...[['ℤ₅'], ['N = 1 minimal'], ['W₃ minimal'], ['Ising × tricritical'], ['ℤ₅', { known: 'C33' }], ['ℤ₅', { known: 'TT' }]].map(([name, o]) =>
+  ['11-past-c-1-chord-by-chord', () => cat(...[['ℤ₅'], ['N = 1 minimal'], ['W₃ minimal'], ['Ising × tricritical'], ['W₃ minimal', { other: 'C33' }], ['W₃ minimal', { other: 'TT' }]].map(([name, o]) =>
     play(preset(name, o), 2.6, [[0.05, 'on', 48, 0.6], [0.05, 'on', 55, 0.6], [0.05, 'on', 64, 0.6], [1.9, 'off', 48], [1.9, 'off', 55], [1.9, 'off', 64]])))],
 ];
 
