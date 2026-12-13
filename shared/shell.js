@@ -87,12 +87,19 @@ const HIGH = ['KeyQ', 'Digit2', 'KeyW', 'Digit3', 'KeyE', 'KeyR', 'Digit5', 'Key
 const HIGH_LBL = ['q', '2', 'w', '3', 'e', 'r', '5', 't', '6', 'y', '7', 'u', 'i', '9', 'o', '0', 'p', '[', '=', ']'];
 
 let toastTimer = 0;
-export function toast(msg) {
+// a note over the keys; with an action ([label, run]), a button that does it, and longer to reach
+export function toast(msg, action) {
   const t = $('#toast');
   if (!t) return;
   t.textContent = msg; t.hidden = false;
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-action'; b.textContent = action[0];
+    b.addEventListener('click', () => { t.hidden = true; action[1](); });
+    t.append(' ', b);
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+  toastTimer = setTimeout(() => { t.hidden = true; }, action ? 9000 : 3500);
 }
 
 export function createShell(cfg) {
@@ -126,14 +133,33 @@ export function createShell(cfg) {
     if (p.type === 'checkbox') return typeof v === 'boolean' ? v : p.def;
     return typeof v === 'number' && Number.isFinite(v) ? Math.min(p.max, Math.max(p.min, v)) : p.def;
   };
+  // Settings the page froze at (a sum that never ends, say) would freeze it again at every load. So settings
+  // are kept with a mark (UNSURE) that a timer takes off a second later, once the page has run on; the page
+  // takes it off too as it goes (pagehide). A load that finds it (the page stopped within that second and was
+  // reloaded or closed) starts from the defaults instead. (Not in a plugin's window: the host keeps its settings.)
+  const UNSURE = `${STORE}/unsure`;
+  let sureTimer = 0, distrusted = false;
+  const unsure = () => {
+    if (host) return;
+    try { localStorage.setItem(UNSURE, '1'); } catch { return; }
+    clearTimeout(sureTimer);
+    sureTimer = setTimeout(sure, 1000);
+  };
+  const sure = () => { clearTimeout(sureTimer); try { localStorage.removeItem(UNSURE); } catch { /* storage unavailable */ } };
   const load = () => {
     let s = null;
-    try { s = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { /* corrupt */ }
+    try {
+      if (!host && localStorage.getItem(UNSURE) && localStorage.getItem(STORE)) { distrusted = true; localStorage.removeItem(STORE); }
+      s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    } catch { /* corrupt */ }
     const P = Object.fromEntries(ALL.map((p) => [p.id, s && p.id in s ? valid(p, s[p.id]) : p.def]));
     for (const [k, d] of Object.entries(CON?.defaults ?? {})) P[k] = structuredClone(s && sameShape(s[k], d) ? s[k] : d);
+    if (s) unsure(); else sure();
     return P;
   };
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(shell.P)); } catch { /* storage unavailable */ } };
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(shell.P)); unsure(); } catch { /* storage unavailable */ } };
+  const forget = () => { try { localStorage.removeItem(STORE); } catch { /* storage unavailable */ } sure(); };
+  addEventListener('pagehide', sure);
 
   const shell = { P: load(), DEFAULTS, ALL, audio: null, base: cfg.base ?? 48, sustain: false };
   const bounds = () => (cfg.compass && !shell.P[cfg.compass.param] ? cfg.compass.keys : RANGE);
@@ -184,7 +210,14 @@ export function createShell(cfg) {
           }
           showLatency(ctx); // beside it: the sound's delay, as the browser reports it now (shared/latency.js)
         }
-        else if (m.type === 'error') toast(m.message);
+        else if (m.type === 'error') {
+          // the engine failed at these settings (shared/guard.js): the page stops keeping them, so a reload
+          // starts from the defaults; changing any setting keeps the new ones again
+          if (m.failed) {
+            forget();
+            toast(`${m.message} This page won’t keep these settings.`, $('#reset') && ['Default settings', () => $('#reset').click()]);
+          } else toast(m.message);
+        }
         cfg.onMessage?.(m);
       };
       node.onprocessorerror = () => toast('The audio engine stopped. Reload the page to restart it.');
@@ -575,6 +608,7 @@ export function createShell(cfg) {
   });
   $('#start')?.addEventListener('click', (e) => { shell.startAudio(); unfocus(e.currentTarget); });
   $('#midi-btn')?.addEventListener('click', (e) => { initMIDI(); unfocus(e.currentTarget); });
+  if (distrusted) setTimeout(() => toast('This page stopped responding at its last settings, so it has started from its defaults.'), 600); // (load's UNSURE)
   if (!host) resumeMIDI(initMIDI); // MIDI was on before and the browser still grants it: on again, no click (in a plugin, the host has the MIDI)
   $('#panic')?.addEventListener('click', (e) => { shell.panic(); unfocus(e.currentTarget); });
 

@@ -844,6 +844,58 @@ test('a flux through the ring is a twist seen the other way round: Z_Φ(τ), the
     near(e.Z, Z, 1e-9, `R ${R} Φ ${a} β ${beta} Ω ${omega}: Z`); near(e.mean, E / Z, 1e-9, `R ${R} Φ ${a}: ⟨Δ⟩`); near(e.h, H / Z, 1e-9, `R ${R} Φ ${a}: ⟨h⟩`);
   }
 });
+test('turning near v under a flux, states with spin lie under the twisted ground state ((m + a)/r near nr): ground is the least Δ − Δ₀ − Ωs, and Z (from it), ⟨Δ⟩, ⟨h⟩ and ⟨h̄⟩ are the sums over the lattice and both movers\' oscillators, summed by brute force (to 1e-9), finite however fast it turns', () => {
+  const osc = (b) => { let lp = 0, mean = 0; for (let k = 1; k < 100000; k++) { const u = Math.exp(-b * k); if (u < 1e-19) break; lp += Math.log1p(-u); mean += (k * u) / (1 - u); } return { lp, mean }; };
+  for (const [R, a, beta, omega] of [[Math.sqrt(1.3), 0.3, 5, 0.99], [1 / Math.sqrt(1.3), 0.3, 5, -0.99], [1.618034, 0.2, 40, 0.999], [1.618034, 0.3, 1.2e4, 0.9999], [1.618034, 0.2, 1e7, 0.9999], [2.2, 0.5, 20, 0.995], [1, 0.01, 1.4e4, 0.9999]]) {
+    const r = Math.max(R, 1 / R), A = 1 / (2 * r * r), B = (r * r) / 2, d0 = A * a * a;
+    const E = (x, n) => A * (x * x - a * a) + B * n * n - omega * x * n;
+    let g = 0;
+    for (let m = -200; m <= 200; m++) for (let n = -200; n <= 200; n++) g = Math.min(g, E(m + a, n));
+    let S = 0, H = 0, Hb = 0;
+    for (let m = -200; m <= 200; m++) for (let n = -200; n <= 200; n++) {
+      const x = m + a, w = Math.exp(-beta * (E(x, n) - g));
+      if (!(w > 0)) continue;
+      S += w; H += (w * (x / r + n * r) ** 2) / 4; Hb += (w * (x / r - n * r) ** 2) / 4;
+    }
+    const L = osc(beta * (1 - omega)), Rt = osc(beta * (1 + omega)), e = M.ensemble('circle', R, beta, omega, a), what = `R ${R.toFixed(3)} Φ ${a} β ${beta} Ω ${omega}`;
+    assert.ok(Math.abs(e.ground - g) <= 1e-12, `${what}: ground ${e.ground} vs ${g}`);
+    assert.ok(Number.isFinite(e.Z) && e.Z >= 1, `${what}: Z ${e.Z}`);
+    near(e.Z, S / Math.exp(L.lp + Rt.lp), 1e-9, `${what}: Z`);
+    near(e.h, L.mean + H / S, 1e-9, `${what}: ⟨h⟩`); near(e.hb, Rt.mean + Hb / S, 1e-9, `${what}: ⟨h̄⟩`);
+    near(e.mean, L.mean + Rt.mean + (H + Hb) / S - d0, 1e-9, `${what}: ⟨Δ⟩`);
+  }
+  // not turning, or with no flux, the ground is the (twisted) ground state's own
+  for (const [a, omega] of [[0.3, 0], [0, 0.9999], [0, -0.5]]) assert.equal(M.ensemble('circle', 1.3, 50, omega, a).ground, 0, `Φ ${a} Ω ${omega}`);
+});
+test('the model holds a rim speed of v or past it to 0.9999 v (Rotation\'s 100 %): the ring, its ensemble and a probe\'s lines at Ω = ±1 are those at ±0.9999 (the page\'s views asked for them at 100 %, and the sums never ended)', () => {
+  for (const [omega, held] of [[1, 0.9999], [-1, -0.9999], [1.5, 0.9999]]) {
+    for (const flux of [0, 0.3]) {
+      const a = M.ensemble('circle', 1.3, 50, omega, flux), b = M.ensemble('circle', 1.3, 50, held, flux);
+      assert.deepEqual(a, b, `ensemble Ω ${omega} Φ ${flux}`);
+      assert.deepEqual(M.ring({ R: 1.618034, omega, flux, eps: 3 }), M.ring({ R: 1.618034, omega: held, flux, eps: 3 }), `ring Ω ${omega} Φ ${flux}`);
+    }
+    for (const probe of ['energy', 'lightest']) assert.deepEqual(M.probeLines({ probe, R: 1.618034, kT: 1, omega }), M.probeLines({ probe, R: 1.618034, kT: 1, omega: held }), `${probe} Ω ${omega}`);
+  }
+});
+test('a ring under a flux turning at v (Rotation ±100 %, or a spin slide up to it) sounds and stays finite: hard strikes, every radius, low and high keys', () => {
+  for (const flux of [0.01, 0.2, 0.36, 0.5]) for (const [rotation, slide] of [[1, null], [-1, null], [0.5, 1]]) for (const energy of [6, 16]) for (const radius of [1, 1.618, 3]) {
+    const e = new Engine(FS);
+    try {
+      e.post = () => {};
+      e.setParams({ ...DEFAULTS, flux, rotation, energy, radius });
+      const L = new Float32Array(BL), Rr = new Float32Array(BL), what = `Φ ${flux} Ω ${rotation}${slide ? ' + slide' : ''} ${energy} quanta R ${radius}`;
+      for (const key of [24, 60, 100]) e.noteOn(key, 1);
+      let heard = 0;
+      for (let b = 0; b < Math.round((0.5 * FS) / BL); b++) {
+        if (slide && b === 4) for (const key of [24, 60, 100]) e.handle({ type: 'slide', key, value: slide });
+        e.process(L, Rr, BL);
+        for (let i = 0; i < BL; i++) { assert.ok(Number.isFinite(L[i] + Rr[i]), `${what}: finite (block ${b})`); heard += L[i] * L[i]; }
+      }
+      assert.equal(e.voiceCount(), 3, `${what}: every ring still sounding (none let go as failed)`);
+      assert.ok(heard > 0, `${what}: heard`);
+    } finally { e.destroy?.(); }
+  }
+});
 test('half a flux quantum makes the ring antiperiodic: its momentum ladder, m(m + 1)/2r², twice, at 2, 6, 12 × the note, where without it 1, 4, 9; a quarter splits each ±m apart', () => {
   const R = 2.5, A = 1 / (2 * R * R), ladder = (a) => M.states('circle', R, 12.4 * A, 4000, a).flatMap((s) => Array(s.count).fill(Math.round(((s.h + s.hb) / A - a * a) * 1e6) / 1e6)).sort((x, y) => x - y);
   assert.deepEqual(ladder(0.5), [0, 0, 2, 2, 6, 6, 12, 12]);

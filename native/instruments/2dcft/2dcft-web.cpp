@@ -50,11 +50,11 @@ FORTE_EXPORT double cft_partition(int t, double R, double tau1, double tau2, dou
 FORTE_EXPORT double cft_flux_of(double phi) { return fluxOf(phi); }
 FORTE_EXPORT double cft_partitions(int k) { return partitions(k); }
 FORTE_EXPORT double cft_partitions2(int N) { return partitions2(N); }
-// The ring in equilibrium, turning at omega: Z, ⟨Δ⟩, −∂⟨Δ⟩/∂β, ⟨h⟩, ⟨h̄⟩, and the lattice's ⟨h⟩, ⟨h̄⟩, ⟨h h̄⟩ in out.
+// The ring in equilibrium, turning at omega: Z, ⟨Δ⟩, −∂⟨Δ⟩/∂β, ⟨h⟩, ⟨h̄⟩, the lattice's ⟨h⟩, ⟨h̄⟩, ⟨h h̄⟩, and Z's ground in out.
 // (flux: Φ/Φ₀ through the ring, on the circle; then the last of these are ⟨…⟩ from the twisted ground state's: 2dcft-model.h)
 FORTE_EXPORT void cft_ensemble(int t, double R, double beta, double omega, double *out, double flux) {
   const Ensemble e = ensemble(theoryOf(t), R, beta, omega, flux);
-  out[0] = e.Z; out[1] = e.mean; out[2] = e.slope; out[3] = e.h; out[4] = e.hb; out[5] = e.lh; out[6] = e.lhb; out[7] = e.lhhb;
+  out[0] = e.Z; out[1] = e.mean; out[2] = e.slope; out[3] = e.h; out[4] = e.hb; out[5] = e.lh; out[6] = e.lhb; out[7] = e.lhhb; out[8] = e.ground;
 }
 // A probe's spectral function on a ring at β (≤ 0: cold) turning at omega, the second pickup theta
 // round: (key, w, pa, pe, Re xa, Im xa, Re xe, Im xe) for each line up to D, the strongest max of

@@ -22,7 +22,6 @@ constexpr double R_GLIDE = 0.05;  // s: the radius follows its control or the wh
 // A gliding flux lands once within this of where it goes, and its lines that meet there (at a whole or a half
 // quantum) merge, rather than sound on as two a hair apart, beating too slowly to hear at a phase the glide left.
 constexpr double FLUX_LAND = 1e-3;
-constexpr double OMEGA_MAX = 0.9999; // the fastest rim, in v: Rotation's 100 %, a hair short of v (where β would be infinite), its right movers' share of the energy by then negligible
 constexpr double B_GLIDE = 0.02;  // s: and a bend this fast
 constexpr int CHUNK = 128;        // samples between the rings' updates
 constexpr double SWELL_T = 0.01;  // s: a line that joins or leaves a sounding ring (not at a strike) fades over this, 60 dB
@@ -71,7 +70,7 @@ double boundaryCode(const Boundary &b) {
 // ring's energy-weighted power falls under 10⁻⁶ of its whole on every theory and radius), and no
 // higher than the ear goes.
 double Ring::cutNow() const {
-  const double hot = beta > 0 ? 2 * mean + 24 / (beta * (quench ? 1 : 1 - std::abs(omega))) : D_MAX; // the hotter movers'
+  const double hot = beta > 0 ? 2 * mean / over + 24 / (beta * (quench ? 1 : 1 - std::abs(omega))) : D_MAX; // the hotter movers'
   return std::min({fixedMax(theory), hot, f > 0 ? gap * fmax / f : D_MAX});
 }
 
@@ -90,19 +89,20 @@ void Ring::enumerate(double cut) {
 
 void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi) {
   R = theory == CIRCLE || theory == ORBIFOLD ? std::clamp(radius, R_MIN, R_MAX) : 1;
-  omega = turning; f = freq; eps = energy; fmax = top;
+  omega = turnable(turning); f = freq; eps = energy; fmax = top;
   flux = phi; a = theory == CIRCLE ? fluxOf(phi) : 0;
   gap = gapOf(theory, R);
   mean = eps * gap;
   if (quench) { // a boundary state's spectrum, all spin 0: no turning, and nothing to list ahead
     QuenchEnsemble q;
     beta = quenchBeta(theory, R, mean, beta, beta > 0 ? iterations : 60, &q, bound, a);
-    Z = q.Z;
+    Z = q.Z; ground = 0; over = 1;
     return;
   }
   Ensemble e;
   beta = solveBeta(theory, R, mean, omega, beta, beta > 0 ? iterations : 60, &e, a);
-  Z = e.Z;
+  Z = e.Z; ground = e.ground;
+  over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1; // (no β holds so little: Ring::over)
   const double cut = cutNow();
   if (R != encR || a != encA || cut > encCut) enumerate(std::min(fixedMax(theory), cut * 1.25)); // room to heat a little before the next
 }
@@ -120,7 +120,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   const Catalog &cat = catalog();
   const std::vector<Family> &fx = cat.fixed[theory];
   const std::vector<Spin> &spins = cat.spins[theory];
-  const double cut = std::min(cutNow(), encCut), r2 = R * R, toPower = 2 / (gap * Z);
+  const double cut = std::min(cutNow(), encCut), r2 = R * R, toPower = 2 * over / (gap * Z);
   const bool turns = omega != 0, twists = theta != 0;
   const double *pt = partitionTable(), *pt2 = partitionTable2(); // (N ≤ 64 here, inside both)
   // e^(−βΔ) of the moving families from three tables: Δ = m²/2R² + n²R²/2 + N
@@ -169,7 +169,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   if (turns && tw) {
     const double up = fd::exp(bo * a), down = fd::exp(-bo * a);
     Ea[0] = Eb[0] = 1;
-    for (int i = 1; i < 256; i++) { Ea[i] = Ea[i - 1] > 1e250 ? 0 : Ea[i - 1] * up; Eb[i] = Eb[i - 1] * down; }
+    for (int i = 1; i < 256; i++) { Ea[i] = Ea[i - 1] > 0 && Ea[i - 1] <= 1e250 / up ? Ea[i - 1] * up : 0; Eb[i] = Eb[i - 1] * down; }
   }
   if (twists && tw) {
     const C step{fd::cos(a * theta), fd::sin(a * theta)};
@@ -200,7 +200,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       const int x = sStar(F);
       c = 0;
       for (int k = 0; k < F.sn; k++) { const Spin &sp = spins[F.so + k]; c += sp.count * ew[std::abs(std::clamp(sp.s, -SPIN_MAX, SPIN_MAX) - x)]; }
-      e = fd::exp(-beta * (d - omega * x));
+      e = fd::exp(-beta * (d - omega * x - ground));
     } else {
       if (turns) c = 0;
       e = fd::exp(-beta * d);
@@ -224,10 +224,10 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       const int N = (int)F.d0;
       int mn, j;
       const bool pos = fluxSpin(F, mn, j);
-      const bool tabled = mn <= SPIN_MAX && j < 256 && Ea[j] > 0 && es[mn + N] > 0;
+      const bool tabled = ground == 0 && mn <= SPIN_MAX && j < 256 && Ea[j] > 0 && es[mn + N] > 0; // (else by exp, from Z's ground)
       const double e2 = !(sp > 0) ? 0 : tabled ? ew[2 * mn] * (pos ? Eb[j] * Eb[j] : Ea[j] * Ea[j]) : fd::exp(-2 * bo * sp);
       c = F.count / pt2[N] * (sp > 0 ? 0.5 * (1 + e2) : 1) * DN[N];
-      e = tabled ? e * es[mn + N] * (pos ? Ea[j] : Eb[j]) : fd::exp(-beta * (d - std::abs(omega) * (sp + N)));
+      e = tabled ? e * es[mn + N] * (pos ? Ea[j] : Eb[j]) : fd::exp(-beta * (d - std::abs(omega) * (sp + N) - ground));
     } else if (turns) {
       // its primary's spins ±mn (two states each when both m and n are nonzero, else spin 0), then its oscillators'
       const int mn = std::min(std::abs(F.m * F.n), SPIN_MAX), N = (int)F.d0, k = mn + N;
@@ -398,7 +398,7 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
 
 // ---- Probe rings ----
 
-double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) { return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(omega))) : 0; }
+double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) { return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(turnable(omega)))) : 0; }
 
 Primary keptPrimary(Theory t, Probe p, const Primary &q) {
   Primary k;
@@ -954,6 +954,10 @@ void CftEngine::chunk(float *L, float *R, int n) {
         zr[j] = r0; zi[j] = i0;
       }
     }
+    // a ring the model failed on (a line not finite: none should be) is let go unheard, and the others play on
+    double sum = 0;
+    for (int i = 0; i < n; i++) sum += outL[i] + outR[i];
+    if (!std::isfinite(sum)) { v.clear(); continue; }
     // land exactly on the goal (the turns' rounding never accumulates)
     for (int q = 0; q < m; q++) {
       const int s = v.order[q];

@@ -759,7 +759,11 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   ring with a flux has no partner of its own spectrum (V and V† are not conjugate there), so line by
   line detailed balance holds for the Hermitian probes only (T + T̄, the modulus, cos(X/R) and a
   zero-momentum vertex operator), which the tests check. A gliding flux lands once within 10⁻³ of
-  where it goes, so that lines meeting there merge rather than beat too slowly to hear.
+  where it goes, so that lines meeting there merge rather than beat too slowly to hear. Turning near v
+  under a flux, a state with spin can lie under the twisted ground state ((m + a)/r near nr, where
+  Δ − Ωs < Δ₀): the ring's lowest state is then one with momentum and winding, its weights are taken
+  from it (so that none overflows as β grows), and a strike with less energy than that state holds
+  leaves the ring in it, one line, at the strike's loudness.
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
