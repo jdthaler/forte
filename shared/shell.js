@@ -58,8 +58,9 @@
 //   onParam(id, value, P, param, dragging)   id = '*' after a preset or reset
 // A shortcut: a page-only dropdown (pageOnly) that sets other parameters and names what they are,
 // with sets(value, P), the changes choosing it makes, shows(P), the option it names now, and
-// optionally offers(value, P), whether it lists an option with the settings as they are (2d CFTs'
-// Named theory lists the family's). The shell applies it and keeps it following; the plugins'
+// optionally offers(value, P), whether it lists an option with the settings as they are, and
+// optionName(value, P), its name with them (2d CFTs' Named theory lists the family's, each with its
+// place in it). The shell applies it and keeps it following; the plugins'
 // window draws it too, from the page's own code (native/plugin/editor.html), setting the
 // parameters it names.
 
@@ -490,8 +491,8 @@ export function createShell(cfg) {
   }
   // a shortcut's list: the options it offers with the settings as they are, and the one it shows
   const offer = ({ p, input }) => {
-    const list = p.options.filter(([k]) => k === shell.P[p.id] || p.offers(k, shell.P));
-    if (list.map(([k]) => k).join('\n') !== [...input.options].map((o) => o.value).join('\n')) {
+    const list = p.options.filter(([k]) => k === shell.P[p.id] || p.offers(k, shell.P)).map(([k, name]) => [k, p.optionName?.(k, shell.P) ?? name]);
+    if (list.map((o) => o.join('\t')).join('\n') !== [...input.options].map((o) => `${o.value}\t${o.textContent}`).join('\n')) {
       input.replaceChildren(...list.map(([k, name]) => new Option(name, k)));
     }
     input.value = shell.P[p.id];

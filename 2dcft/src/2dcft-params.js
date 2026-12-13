@@ -211,6 +211,35 @@ export const namedOf = (P) => {
   return 'none';
 };
 const isNamed = (key) => NAMED_THEORIES.some(([k]) => k === key);
+// a radius as written: R = 1, √2, √(3/2) where R² is a simple fraction
+const surd = (R) => {
+  for (let q = 1; q <= 6; q++) {
+    const p = Math.round(R * R * q);
+    if (Math.abs(p / q - R * R) > 1e-9) continue;
+    const g = gcd(p, q), a = p / g, b = q / g, r = Math.round(Math.sqrt(a));
+    return b === 1 ? (r * r === a ? `${r}` : `√${a}`) : `√(${a}/${b})`;
+  }
+  return R.toFixed(3);
+};
+// where a named theory is in the family on show, as its controls there say it (k = 2; R = √2; m = 5, D)
+const settingOf = (c) => {
+  switch (c.theory) {
+    case 'minimal': case 'ising': return `m = ${c.m}, ${c.series}`;
+    case 'allBelow': return `m = ${c.below.slice(1)}, ${c.below[0]}`;
+    case 'circle': case 'orbifold': return `R = ${surd(c.radius)}`;
+    case 'allOne': return c.one === 'circle' || c.one === 'orbifold' ? `${c.one}, R = ${surd(c.radius)}` : '';
+    case 'parafermions': return `k = ${c.k}`;
+    case 'superconformal': return `m = ${c.m}`;
+    case 'w3': return `p = ${c.p}`;
+    case 'coset': return `k = ${c.ck}, l = ${c.cl}`;
+    default: return '';
+  }
+};
+// a named theory's name in the list, with where it is in the family on show: "Ising model (k = 2): c = ½"
+const namedName = (key, P) => {
+  const [, name] = NAMED_THEORIES.find(([k]) => k === key), at = settingOf(namedControls(key, P)), i = name.indexOf(': ');
+  return at ? `${name.slice(0, i)} (${at})${name.slice(i)}` : name;
+};
 // the controls that name a named theory: in the family on show where it is one of it, else in its first; a radius off
 // the rationals the lock holds turns the lock off
 export const namedControls = (key, P) => {
@@ -246,7 +275,8 @@ export const GROUPS = [
       { id: 'named', label: 'Named theory', type: 'select', def: 'none', options: [['none', '—'], ...NAMED_THEORIES.map(([key, name]) => [key, name])],
         // (a shortcut, shared/shell.js: it lists the names in the family on show)
         sets: (key, P) => (isNamed(key) ? namedControls(key, P) : {}), shows: namedOf, offers: (key, P) => !isNamed(key) || namedControls(key, P).theory === P.theory,
-        hint: 'A shortcut to the theories with names of their own in the family on show: choosing one sets the controls below to it (in the ℤ_k parafermions the Ising model is k = 2, among the cosets k = l = 1; All c = 1 lists every named theory with c = 1). It sets nothing else (not the probe, as a preset does). It shows the name of the theory the controls name, or — where it has none here. In the plugins it is in the window only: no parameter of the plugin\'s, so a host neither saves nor automates it, only the controls it sets.' },
+        optionName: (key, P) => (isNamed(key) ? namedName(key, P) : null),
+        hint: 'A shortcut to the theories with names of their own in the family on show, each with where it is in it: choosing one sets the controls below to it (in the ℤ_k parafermions the Ising model is k = 2, among the cosets k = l = 1; All c = 1 lists every named theory with c = 1). It sets nothing else (not the probe, as a preset does). It shows the name of the theory the controls name, or — where it has none here. In the plugins it is in the window only: no parameter of the plugin\'s, so a host neither saves nor automates it, only the controls it sets.' },
       { id: 'below', label: 'c < 1 theory', type: 'select', slider: true, def: 'A3', options: MINIMALS, showIf: (P) => P.theory === 'allBelow',
         hint: 'Every unitary theory with 0 < c < 1, in order of c: the minimal models (Friedan, Qiu and Shenker), from the Ising model at c = ½ up, crowding under c = 1; at each m its A series, then D, then E where they are (Cappelli, Itzykson and Zuber), which share its c. The slider steps through all sixty, and the readout names each with its m, series and c. The Theory space view draws them, m across and series down, with the Kac table of the one chosen. No radius: the Radius and the mod wheel do nothing here.' },
       { id: 'one', label: 'c = 1 theory', type: 'select', def: 'circle', options: C1, showIf: (P) => P.theory === 'allOne',

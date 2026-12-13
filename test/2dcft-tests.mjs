@@ -1032,6 +1032,12 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
     ['allBelow', 'ising tricritical potts tetracritical tricriticalPotts'], ['allOne', 'su2 n2 dirac kt ising2 z4 potts4 tetrahedral octahedral icosahedral'], ['allAbove', 'z5 tt']]) {
     assert.equal(offered(theory).join(' '), want, `${theory}: the names it lists`);
   }
+  // each listed with where it is in the family on show
+  for (const [key, theory, want] of [['ising', 'parafermions', 'Ising model (k = 2): c = ½'], ['ising', 'coset', 'Ising model (k = 1, l = 1): c = ½'], ['potts', 'minimal', 'Three-state Potts model (m = 5, D): c = 4/5'],
+    ['n2', 'circle', 'N = 2 superconformal point (R = √(3/2)): c = 1'], ['kt', 'orbifold', 'Kosterlitz–Thouless point (R = 1): c = 1'], ['z4', 'allOne', 'ℤ₄ parafermions (orbifold, R = √3): c = 1'], ['tt', 'allAbove', 'Tricritical Ising²: c = 7/5']]) {
+    assert.equal(list.optionName(key, P({ theory })), want, `${key} with ${theory} on show`);
+  }
+  assert.equal(list.optionName('none', P({})), null, '—: as it is');
   for (const theory of families) {
     assert.ok(list.offers('none', P({ theory })), `${theory}: —`);
     for (const key of offered(theory)) assert.equal(list.sets(key, P({ theory })).theory, theory, `${key}, chosen with ${theory} on show, stays there`);

@@ -188,8 +188,9 @@ Series and m, from Ising² (the orbifold at R = √2) at m = 3; and tricritical 
 c = 1 plays the orbifold at its radius, whatever the Radius slider says. A Named theory list sets
 the controls for a theory with a name of its own (the Ising model, the Dirac fermion, the
 Kosterlitz–Thouless point, Ising², T, O, I, the ℤ₅ parafermions …), and nothing else. It lists the
-named theories in the family on show (an All entry's: those with c in its range), and shows the name
-of the theory the controls name, if it has one. In the plugins it is
+named theories in the family on show (an All entry's: those with c in its range), each with where it
+is there ("Ising model (k = 2)" among the ℤ_k parafermions, "(m = 3, A)" among the minimal models),
+and shows the name of the theory the controls name, if it has one. In the plugins it is
 in the window only, not a parameter of the plugin's: a host saves and automates the controls it
 sets, not the list. The Theory space view draws the family chosen.
 

@@ -392,7 +392,8 @@ A dropdown that only sets other controls, a shortcut (2d CFTs' Named
 theory), is page-only (`pageOnly`, so no plugin parameter) with
 `sets(value, P)`, the changes choosing an option makes, `shows(P)`, the
 option the settings are now, and optionally `offers(value, P)`, whether it
-lists an option with the settings as they are: `shared/shell.js` applies it and keeps it
+lists an option with the settings as they are, and `optionName(value, P)`,
+its name with them: `shared/shell.js` applies it and keeps it
 following, and the plugins' window draws it too, from the page's own code,
 setting the plugin's parameters as a hand would. A page that builds its own controls calls `dress()` on each and its
 `show()` when the value changes. Faces change the page only: the plugins'
