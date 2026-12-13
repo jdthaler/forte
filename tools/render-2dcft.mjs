@@ -44,13 +44,13 @@ const demos = [
   // the lightest operator struck into a circle at R = 3, warmer each time: the rotor's odd harmonics fill in
   ['08-a-warm-rotor-probed', () => play(preset('A hot rotor', { ringTemp: 0 }), 9, [0, 1, 2, 3.5].flatMap((kT, i) => [[2 * i, 'param', 'ringTemp', kT], [0.1 + 2 * i, 'on', 50, 0.75], [1.9 + 2 * i, 'off', 50]]))],
   // T + T̄ on the icosahedral theory's ring, warmer each time: the note itself comes in
-  ['09-energy-density-in-a-warm-ring', () => play(preset('Energy density on a warm ring', { theory: 'isolated', isolated: 'icosahedral', ringTemp: 0 }), 9, [0, 0.4, 1, 2].flatMap((kT, i) => [[2 * i, 'param', 'ringTemp', kT], [0.1 + 2 * i, 'on', 48, 0.75], [1.9 + 2 * i, 'off', 48]]))],
+  ['09-energy-density-in-a-warm-ring', () => play(preset('Energy density on a warm ring', { theory: 'icosahedral', ringTemp: 0 }), 9, [0, 0.4, 1, 2].flatMap((kT, i) => [[2 * i, 'param', 'ringTemp', kT], [0.1 + 2 * i, 'on', 48, 0.75], [1.9 + 2 * i, 'off', 48]]))],
   // a phrase on a heated circle at R = 2, then quenched from a brane on it, then quenched on the orbifold at R = 3
   ['10-a-quench', () => cat(...[['Kosterlitz', { energy: 4 }], ['Quench: a brane'], ['Quench of the orbifold']].map(([name, o]) =>
     play(preset(name, o), 3.4, notes(0.05, 0.4, [57, 60, 64], 0.75, 0.35).concat([[1.25, 'on', 45, 0.8], [3, 'off', 45]]))))],
   // the same chord past c = 1: the ℤ₅ parafermions, the N = 1 model m = 5, W₃(5, 6), Ising × tricritical
   // Ising, the coset SU(2)₃ × SU(2)₃ / SU(2)₆, and the tricritical Ising model squared
-  ['11-past-c-1-chord-by-chord', () => cat(...[['ℤ₅'], ['N = 1 minimal'], ['W₃ minimal'], ['Ising × tricritical'], ['ℤ₅', { theory: 'other', other: 'C33' }], ['ℤ₅', { theory: 'other', other: 'TT' }]].map(([name, o]) =>
+  ['11-past-c-1-chord-by-chord', () => cat(...[['ℤ₅'], ['N = 1 minimal'], ['W₃ minimal'], ['Ising × tricritical'], ['ℤ₅', { known: 'C33' }], ['ℤ₅', { known: 'TT' }]].map(([name, o]) =>
     play(preset(name, o), 2.6, [[0.05, 'on', 48, 0.6], [0.05, 'on', 55, 0.6], [0.05, 'on', 64, 0.6], [1.9, 'off', 48], [1.9, 'off', 55], [1.9, 'off', 64]])))],
 ];
 

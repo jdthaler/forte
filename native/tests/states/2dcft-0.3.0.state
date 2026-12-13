@@ -1,10 +1,9 @@
 forte 2dcft 0.3.0
-theory 4
-isolated 0
+charge 2
+theory 0
 series 0
 m 3
-k 5
-other 0
+known 0
 radius 1.618034
 lock 0
 probe 4
