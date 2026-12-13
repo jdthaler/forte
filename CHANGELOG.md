@@ -16,6 +16,17 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-13 — settings that went unstable or froze the page no longer survive a reload
+
+### Forte 0.57.1
+- When an instrument's engine fails (a NaN or an error), the page now starts a fresh engine at the same settings, so nothing that went bad in the old one lingers, and it stops keeping those settings: a reload starts from the defaults. The warning has a Default settings button.
+- If the page ever freezes right after a change, the next load starts from the defaults (and says so) instead of freezing again.
+
+### 2d CFTs 0.6.1
+- Rotation at 100 % no longer freezes the page (its views summed a ring turning at exactly v, which never ends), so a reload with it saved works again.
+- A flux with the ring turning near v (Rotation, or a spin slide, near 100 %) no longer goes numerically unstable: states with spin that lie under the twisted ground state are weighed from the lowest of them, and a strike too soft for that state leaves the ring in it, one line at the strike's loudness.
+- A ring the model fails on is let go alone, and the others play on.
+
 ## 2026-12-13 — boundary states for the 2d CFTs' quench; a flux through the 2d CFTs' ring; any primary as the 2d CFTs' probe; a faster 2d CFTs and a wider tour; the latency beside the CPU readout
 
 ### Forte 0.57.0
