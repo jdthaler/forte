@@ -8,9 +8,12 @@
 //                                    now and whenever it changes; its CPU reports, watched for
 //                                    dropouts, suggest a lower setting (once a visit)
 //   qualityControl()                 the choice, in the header beside the CPU readout (#cpu, or #voices)
+//   cpuReadout(el, load)             the CPU readout's text, "CPU 12 %", at a width that holds
+//                                    (the latency's beside it: shared/latency.js)
 
 import { unfocus } from './focus.js';
 import { QUALITY_LEVELS } from './wasm.js';
+import { readoutText } from './latency.js';
 
 export const QUALITIES = [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']];
 const KEY = 'forte.quality';
@@ -55,9 +58,18 @@ export function connectQuality(node, { toast = () => {} } = {}) {
   return () => nodes.delete(node);
 }
 
+// The CPU readout: "CPU 12 %", its number in the room three digits take (data-widest,
+// shared/layout.css), so neither the pill nor what is beside it moves as the load changes.
+export function cpuReadout(el, load) {
+  const num = el.querySelector('.forte-num') ?? readoutText(el, 'CPU', '100', '%');
+  const text = (load * 100).toFixed(0);
+  if (num.textContent !== text) num.textContent = text;
+}
+
 // The choice, in the header beside the CPU readout: the page's audio load and what to do about it
-// in one place, to change before the audio starts and while it plays. Once the audio plays the two
-// share one pill, "CPU 12 % | High"; until then the choice says what it is.
+// in one place, to change before the audio starts and while it plays. Once the audio plays they
+// share one pill with the latency, "CPU 12 % | Latency 21 ms | High"; until then the choice says
+// what it is.
 export function qualityControl() {
   if (document.querySelector('#quality')) return null;
   const cpu = document.querySelector('#cpu') ?? document.querySelector('#voices'); // the black hole's readout counts ringdowns
@@ -74,9 +86,12 @@ export function qualityControl() {
   sel.addEventListener('change', () => { setQuality(sel.value); unfocus(sel); });
   listeners.add((q) => { sel.value = q; });
   wrap.append(sel);
-  const pill = document.createElement('span'); // the readout and the choice, one pill
+  const pill = document.createElement('span'); // the readouts and the choice, one pill
   pill.className = 'forte-load';
+  const readouts = document.createElement('span'); // the CPU's, and the latency's after it (shared/latency.js)
+  readouts.className = 'forte-readouts';
   cpu.before(pill);
-  pill.append(cpu, wrap);
+  readouts.append(cpu);
+  pill.append(readouts, wrap);
   return sel;
 }

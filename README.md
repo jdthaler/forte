@@ -421,12 +421,16 @@ while Forte drives it: *Hand it back*, or switch it off and on, to play
 MainStage with it. Nothing is written to it (its own pedal settings are in a
 bulk-dump format Roland doesn't document). Pages only, in Chrome or Edge.
 
-**Latency:** play through wired headphones or speakers. Bluetooth ones
-delay every note by 100–200 ms, enough to make any instrument feel
-sluggish; a page warns you once when the browser reports that much (Safari
-doesn't report it). The browser's own audio buffer adds about 10–30 ms, and
-a computer keyboard a few more than a MIDI keyboard. For the least delay,
-play the plugins in a DAW with a small buffer.
+**Latency:** once the audio is on, the top of the page shows it beside the
+CPU readout: how long the sound takes to leave the speakers after the
+instrument makes it, the browser's audio buffer and the audio device's share
+together (hover over it for each; a Safari before 18.4 reports only the
+buffer, and the readout says ≥). Play through wired headphones or speakers.
+Bluetooth ones delay every note by 100–200 ms, enough to make any instrument
+feel sluggish; the readout turns the warning colour from 80 ms, and a page
+warns you once. The browser's own audio buffer adds about 10–30 ms, and a
+computer keyboard a few more than a MIDI keyboard. For the least delay, play
+the plugins in a DAW with a small buffer.
 
 Each instrument page reads top to bottom. At the top, the instrument's
 name opens the menu of every instrument (and Forte's home page), next to
@@ -495,7 +499,7 @@ carry it.
 
 **Quality**, beside the CPU readout at the top of the page (the share of the
 time the audio takes; hover over it for the worst moment and the voices
-sounding), is for phones and older computers. **High** plays all the physics, as the instruments always have;
+sounding) and the latency, is for phones and older computers. **High** plays all the physics, as the instruments always have;
 **Medium** and **Low** play less of what costs the most and is heard the
 least (fewer voices sounding at once, fewer partials, the sympathetic
 strings lighter or off), and each instrument's notes say what. It belongs

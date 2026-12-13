@@ -52,10 +52,11 @@ body[data-instrument] .forte-mode button[aria-pressed="true"] {
   color: var(--accent); font-weight: 600; border-color: #060608; text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent);
   background: linear-gradient(180deg, #44444c, #2c2c33 50%, #222228); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 3px rgb(0 0 0 / 0.8);
 }
-/* "Start audio" until the audio is on, then the CPU meter (the black hole's voice count) in its place */
+/* "Start audio" until the audio is on, then the CPU meter (the black hole's voice count) and the
+   latency in its place */
 body[data-instrument] #start.running,
-body[data-instrument] #start:not(.running) ~ :is(#cpu, #voices),
-body[data-instrument] #start:not(.running) ~ .forte-load > :is(#cpu, #voices) { display: none; }
+body[data-instrument] #start:not(.running) ~ :is(#cpu, #voices, #latency),
+body[data-instrument] #start:not(.running) ~ .forte-load > .forte-readouts { display: none; }
 .pill[hidden] { display: none; }
 /* where a page has no MIDI devices drawer, the MIDI status opens the MIDI settings once MIDI is on
    (shared/midi.js midiMenu): the velocity curve, MPE, Octave and Transpose; it says how far the keys
@@ -84,13 +85,42 @@ body[data-instrument] .forte-midi-pill[aria-expanded="true"] { --face: linear-gr
 .forte-midi-menu label > span { color: var(--muted); }
 .forte-midi-menu select { min-width: 0; }
 /* Quality beside the CPU readout (shared/quality.js), in one pill: "Quality High" until the audio
-   starts, then "CPU 12 % | High" (the peak and the voices in its tooltip) */
+   starts, then "CPU 12 % | Latency 21 ms | High" (the peak and the voices in the CPU's tooltip, the
+   latency's two shares in its own: shared/latency.js). Where How it works is just its icon, the
+   two readouts stack, smaller, in columns, so the header keeps its one row: "CPU 12 %" over
+   "Latency 21 ms" */
 body[data-instrument] .forte-load {
   display: inline-flex; align-items: stretch; min-width: 0; white-space: nowrap;
   border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
 }
-body[data-instrument] .forte-load > :is(#cpu, #voices) { display: flex; align-items: center; border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 0 8px 0 10px; }
-body[data-instrument] .forte-load:has(> .hot) { border-color: var(--warn); }
+body[data-instrument] .forte-readouts { display: flex; border-right: 1px solid var(--line); }
+body[data-instrument] .forte-readouts > :is(#cpu, #voices, #latency) { display: flex; align-items: center; border: 0; border-radius: 0; padding: 0 8px 0 10px; }
+body[data-instrument] .forte-readouts > #latency { border-left: 1px solid var(--line); }
+@media (max-width: 1249px) {
+  /* label, number and unit in columns: the numbers right-aligned, one over the other */
+  body[data-instrument] .forte-readouts {
+    display: grid; grid-template-columns: auto auto auto; column-gap: 4px; align-content: center; align-items: baseline;
+    padding: 0 8px 0 10px; font-size: 11px; line-height: 1.2;
+  }
+  body[data-instrument] .forte-readouts > :is(#cpu, #latency),
+  body[data-instrument] .forte-readouts .forte-readout { display: contents; }
+  body[data-instrument] .forte-readouts .forte-label { grid-column: 1; }
+  body[data-instrument] .forte-readouts .forte-num { grid-column: 2; }
+  body[data-instrument] .forte-readouts .forte-unit { grid-column: 3; }
+  body[data-instrument] .forte-readouts > #voices { grid-column: 1 / -1; justify-self: end; padding: 0; border: 0; }
+}
+/* a phone with Web MIDI (Chrome on Android) has Enable MIDI and the MIDI drawer's button in the
+   row too: the latency is just its number there, under the CPU's, and Quality keeps its room */
+@media (max-width: 600px) {
+  body.has-midi-drawer .forte-readouts #latency .forte-label { display: none; }
+  body[data-instrument] .forte-readouts { min-width: 0; overflow: hidden; } /* on the narrowest, it gives way as Quality does */
+}
+/* a readout's number keeps the room its widest takes, as a slider's value does (below), so the
+   pill never changes width as the load or the latency moves */
+.pill [data-widest] { display: inline-flex; flex-direction: column; align-items: flex-end; } /* on the text's baseline */
+.pill [data-widest]::after { content: attr(data-widest); height: 0; overflow: hidden; visibility: hidden; }
+#latency.late { color: var(--warn); } /* Bluetooth's delay, or worse */
+body[data-instrument] .forte-load:has(.hot) { border-color: var(--warn); }
 body[data-instrument] .forte-quality { display: inline-flex; align-items: center; gap: 2px; min-width: 0; cursor: pointer; color: var(--muted); padding: 0 2px 0 10px; }
 body[data-instrument] .forte-quality select { border-radius: 999px; padding: 1px 26px 1px 9px; margin: 2px 2px 2px 4px; min-width: 0; }
 body[data-instrument] #start.running ~ .forte-load .forte-quality { padding-left: 2px; }
@@ -594,6 +624,7 @@ body.perform .forte-info,
 body.perform #midi,
 body.perform #midi-menu,
 body.perform #cpu:not(.hot),
+body.perform :is(#latency, .forte-readouts > #latency), /* (over the stacked readouts' display) */
 body.perform .forte-load:not(:has(.hot)),
 body.perform .forte-toggles,
 body.perform .forte-no-view,

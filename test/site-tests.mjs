@@ -17,6 +17,7 @@ import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseR
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
 import { EXPRESSION } from '../shared/expression.js';
+import { latencyOf, latencyHint, LATE_MS } from '../shared/latency.js';
 
 let failures = 0;
 function test(name, fn) { // returns a promise for an async test
@@ -277,6 +278,21 @@ await test('a note out of range says so: the keys that play, the checkbox that o
   assert.equal(rangeWarning(110, 21, 108, { ...shiftOf() }), 'D8 is out of range (A0–C8).', 'nothing moved: nothing said of it');
   assert.equal(rangeWarning(10, 21, 108, { octave: -1, transpose: 2 }), 'B♭-1 is out of range (A0–C8). MIDI keys play 1 octave down and 2 semitones up: Octave and Transpose are in the MIDI settings.');
   assert.equal(rangeWarning(120, 21, 108, { octave: 2 }), 'C9 is out of range (A0–C8). MIDI keys play 2 octaves up: Octave and Transpose are in the MIDI settings.');
+});
+
+await test('the latency readout adds the browser\'s buffer and the device\'s share, and says when the device isn\'t counted', () => {
+  // Chrome on a Mac with wired headphones: 128 + 256 frames of buffer at 48 kHz, 15 ms in the device
+  const wired = { baseLatency: 384 / 48000, outputLatency: 0.015 };
+  assert.deepEqual(latencyOf(wired), { ms: 23, device: true });
+  assert.match(latencyHint(wired), /about 23 ms .*buffer \(8 ms\) and the audio device \(15 ms\)/);
+  // Bluetooth: past the warning
+  assert.ok(latencyOf({ baseLatency: 0.01, outputLatency: 0.16 }).ms >= LATE_MS);
+  // a Safari before 18.4 has no outputLatency: the buffer alone, and said so
+  const old = { baseLatency: 0.0053 };
+  assert.deepEqual(latencyOf(old), { ms: 5, device: false });
+  assert.match(latencyHint(old), /buffer alone: this browser doesn't report the audio device's share/);
+  // a plugin's window: the host's delay, which the page doesn't know
+  assert.equal(latencyOf({ baseLatency: 0, outputLatency: 0 }).ms, 0);
 });
 
 console.log('registry');
