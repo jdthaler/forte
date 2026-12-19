@@ -66,6 +66,7 @@ bells, air, circuits, space, particles) and whether the notes ring out or sustai
 | ✅ | [Glass Armonica](glass/) | Benjamin Franklin (1761) | wet-finger stick–slip on Rayleigh shell modes; split doublets warble as the bowls turn (Bryan effect); water loading |
 | ✅ | [Clavicylinder](clavicylinder/) | Ernst Chladni (1800) | iron free–free bars pressed by their keys against a turning wet glass cylinder, from Chladni's own account (1821): implicit stick–slip of a cloth pad on the glass, posts and bent ends rubbed along the lowest mode, keys regulated to the threshold linear stability gives, soaked cloth silencing the treble, cords off the nodes freeing an overtone |
 | ✅ | [Hurdy-Gurdy](hurdygurdy/) | the French vielle à roue (18th century) | a cranked, rosined wheel bowing every string (implicit stick–slip, as the Viola Organista's): two chanterelles stopped by tangents tuned as the bowed notes sound, four drones on bridges of their own; the trompette's chien, a mass on a one-sided contact with the soundboard lifted by the string once the wheel's drag beats the tirant: a buzz from a threshold worked out from the string, set off by coups of the wrist on the crank |
+| ✅ | [Steam Calliope](calliope/) | Joshua Stoddard (1855) and the Delta Queen's (Thomas J. Nichol, 1923) | steam whistles as stopped flue pipes in the gas their bells hold (cold, full of air, a bell sounds three semitones flat until the steam warms its copper); isentropic steam jets; a boiler whose water stores steam, a reducing valve and a line that sag under chords; ISO 9613-1 absorption and the river's reflection far off |
 | ✅ | [Pyrophone](pyrophone/) | Frédéric Kastner (1873) | flame-driven Rijke tubes on a subcritical Hopf bifurcation: slow self-excited onsets, hysteresis, warm-up drift |
 | ✅ | [Singing Arc](arc/) | William Duddell (1900) | Ayrton's falling arc characteristic with a Mayr-type thermal column driving Duddell's tuned circuit: each note grows at the rate a linear analysis gives and sounds about 1 % below Kelvin's formula; a floor from the hot carbons holds the first kind, a higher re-strike voltage the second; capacitors in parallel on one arc, several lamps, hiss, Simon's talking arc; the arc radiates as a thermophone, ∝ dP/dt |
 | ✅ | [Singing Voice](voice/) | the human voice; Bell Labs' Voder (1939) | Ishizaka and Flanagan's two-mass vocal folds, set flapping by the breath (Bernoulli flow, contact, turbulent breath noise), into a 44-section Kelly–Lochbaum tract whose vowels are fitted to Peterson and Barney's formants, radiating from the lips; each singer tunes their folds' tension by ear and opens the jaw for high notes (formant tuning); the larynx tube's singer's formant |
@@ -204,9 +205,9 @@ the Viola Organista's string, the pad along the Sticky-Pad Piano's reed
 where it grabs it, the felt onto the Tangent Clavier's, the
 chanterelles' pressure on the Hurdy-Gurdy's wheel, the finger down the Glass
 Armonica's bowl from its rim, the glass along the Clavicylinder's bar. On
-the Pipe Organ, Free-Reed Organ, Regal and Hydraulis it is a key held part
-way: its pallet (the Hydraulis's slide) part open, so less wind and a
-softer, flatter note. A key held part way on the Tonewheel Organ closes
+the Pipe Organ, Free-Reed Organ, Regal, Hydraulis and Steam Calliope it is a
+key held part way: its pallet (the Hydraulis's slide, the calliope's valve)
+part open, so less wind or steam and a softer, flatter note. A key held part way on the Tonewheel Organ closes
 only the first few of its nine contacts, so some of the drawbars' pitches
 are missing, a different few on each key; on the Telharmonium a note's
 slide sets how many of its harmonics its relay draws, from all eight down
@@ -342,6 +343,7 @@ and the RISE 2; Chrome and Edge only (Safari has no Web MIDI).
 | Glass Armonica | Skin moisture · Treadle unevenness · Water in the bowls | Finger pressure | Treadle speed |
 | Clavicylinder | Foot’s push · Cloth wetness · Grip | Key pressure | Treadle speed |
 | Hurdy-Gurdy | Coup strength · Wheel pressure (string height) · Bounce on the soundboard | Tirant (chien pressure) | Crank speed |
+| Steam Calliope | Steam pressure · Steam line · Heat from the manifold | Valve: how far it opens | Pressure pedal |
 | Pyrophone | Flame lag τ · Flame turbulence · Listening point | Flame position x_f / L | Flame power K |
 | Singing Arc | Hissing · Column time constant τ · Listening distance | Electrode gap | Arc current |
 | Singing Voice | Lung pressure · Folds apart at rest (breathiness) · Vibrato depth | Larynx tube (singer's formant) | Vowel |

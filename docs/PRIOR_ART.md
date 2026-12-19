@@ -237,6 +237,12 @@ requests.
   water's bounce, the pumps, the bubbles at the rim) from those
   descriptions, with the Pipe Organ's flue pipes; its sources are in
   `hydraulis/README.md`.
+* **The steam calliope.** J. C. Stoddard's patent ([US 13,668](https://patents.google.com/patent/US13668), 1855)
+  and the riverboat calliopes still played (the Delta Queen's, built by
+  Thomas J. Nichol in 1923; the Natchez's) are the instrument. The Steam
+  Calliope plays its steam (the gas in each bell, a cold bell flat until it
+  warms, the boiler's store, the reducing valve and the line) with the Pipe
+  Organ's flue pipes as its whistles; its sources are in `calliope/README.md`.
 * **The Telharmonium.** T. Cahill, [US 580,035](https://patents.google.com/patent/US580035A/en)
   (1897), and R. Weidenaar, *Magic Music from the Telharmonium* (Scarecrow
   Press, 1995), the history and engineering the Telharmonium is built from;
