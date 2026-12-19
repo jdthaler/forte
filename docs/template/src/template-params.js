@@ -20,7 +20,8 @@ export const GROUPS = [
     params: [
       { id: 'mallet', label: 'Contact time', min: 0.05, max: 10, def: 0.8, log: true, fmt: ms, hint: 'A soft mallet stays on longer and cannot excite modes above ~1/contact time.' },
       { id: 'strike', label: 'Strike point', perform: true, min: 0, max: 0.5, def: 0.12, step: 0.005, fmt: (v) => `${(v * 100).toFixed(1)} % of length`, hint: 'Striking on a mode\'s node leaves it silent (mode 1 nodes at 22.4 %).' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys strike (a MIDI keyboard\'s velocity does the same). The bar is linear and the mallet\'s contact time is its own setting, so a harder stroke is louder in the same tone.' },
     ],
   },
   {
