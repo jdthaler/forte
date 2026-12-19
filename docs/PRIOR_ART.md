@@ -217,6 +217,15 @@ requests.
   synthesised it with waveguides and a recorded body. The Clavichord
   solves the tangent and the strings together, live; its sources are in
   `clavichord/README.md`.
+* **The fortepiano.** D. E. Hall, "Piano string excitation in the case of a
+  small hammer mass", *J. Acoust. Soc. Am.* **79**(1), 141–147 (1986), gives
+  the blow of a hammer lighter than its string; N. Giordano's lay papers for
+  the Acoustical Society (2011, 2015) and *Acoustics Today* **12**(1) (2016)
+  the early wire, the tensions and hammers of about a gram. Modartt models a
+  Walter of about 1790 for Pianoteq (2009). The Fortepiano strikes leather
+  hammers, through the moderator's cloth when it is on, at coupled brass and
+  iron strings on a thin soundboard, live; its sources are in
+  `fortepiano/README.md`.
 * **The hydraulis.** Hero's *Pneumatica* I.42 and Vitruvius's *De
   architectura* X.8 describe it; W. Walcker-Mayer, *The Roman Organ of
   Aquincum* (1972), reconstructs the organ of AD 228, and the European
@@ -756,6 +765,7 @@ Wikipedia.
     ([Hohner collection](https://www.modartt.com/hohner_collection)); a
     Yamaha CP-80 electric grand ([KIViR](https://www.modartt.com/kivir));
     harpsichords ([harpsichord](https://www.modartt.com/harpsichord));
+    a Walter fortepiano (2009);
     vibraphones ([vibes](https://www.modartt.com/vibes)); celesta,
     glockenspiel and toy piano ([Celeste](https://www.modartt.com/celeste));
     a cimbalom (2009); tubular bells, church bells and carillons

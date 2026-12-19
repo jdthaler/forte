@@ -225,6 +225,15 @@ export const INSTRUMENTS = [
     accent: '#e8cf7a',
   },
   {
+    id: 'fortepiano', name: 'Fortepiano', section: 'traditional', ready: true, version: '0.1.0', trim: -0.5,
+    plugin: { code: 'Fort', ready: true },
+    after: 'the Viennese fortepiano of Anton Walter, Mozart’s piano (about 1790)',
+    tagline: 'Light hammers covered in leather strike thin brass and iron strings on a thin soundboard: a quick, clear, speaking tone. A knee lever slides a strip of cloth between hammers and strings.',
+    physics: 'Hysteretic leather hammers · cloth in series (moderator) · stiff strings on a plate soundboard',
+    vibrates: 'strings', notes: 'ring',
+    accent: '#d9a35b',
+  },
+  {
     id: 'grand', name: 'Electric Grand', section: 'electric', ready: true, version: '0.15.0', trim: 3.5,
     plugin: { code: 'EGrd', ready: true },
     after: 'the Yamaha CP-70',
