@@ -24,7 +24,7 @@ async function test(name, fn) {
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`);
 
-// Play events [t, 'on'|'off'|'sustain'|'params'|'bend', …] through the engine, 128-sample blocks as
+// Play events [t, 'on'|'off'|'sustain'|'params'|'bend'|'slide', …] through the engine, 128-sample blocks as
 // the AudioWorklet; returns [L, R] and the engine.
 function play(params, events, sec, quality) {
   const e = new IonChainEngine(FS);
@@ -41,6 +41,7 @@ function play(params, events, sec, quality) {
       else if (what === 'sustain') e.setSustain(a);
       else if (what === 'params') e.setParams(a);
       else if (what === 'bend') e.handle({ type: 'bend', value: a });
+      else if (what === 'slide') e.handle({ type: 'slide', key: a, value: b });
     }
     e.process(bL, bR, 128);
     const m = Math.min(128, n - s);
@@ -230,6 +231,35 @@ await test('the mod wheel takes a sounding chain through the zigzag and back: no
   assert.ok(Math.abs(loud.l - 3) > 0.05, 'the loudest line is no longer the breathing mode\'s');
   assert.ok(e.voices[0].modes.some((m) => m.amp > 0.01), 'still ringing');
 });
+await test('the mod wheel swept fast, every block, from the line to the bottom of its range and back: the motion stays bounded (each mode keeps its action, E/ω, through the change)', () => {
+  const base = P({ ions: 6 }), events = [[0, 'on', 57, 1]];
+  for (let s = 0; s < 0.6 * FS; s += 128) events.push([0.1 + s / FS, 'params', { ...base, aniso: 8 * (0.6 / 8) ** (0.5 - 0.5 * Math.cos((2 * Math.PI * s) / (0.3 * FS))) }]);
+  const still = note(57, base, 0.8, 1).L, { L } = play(base, events, 0.8);
+  const pk = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  assert.ok(L.every(Number.isFinite), 'finite');
+  assert.ok(pk(L) < 3 * pk(still), `swept peak ${pk(L).toFixed(3)} against ${pk(still).toFixed(3)} unswept`);
+});
+await test('Slide: a note\'s own slide is its own trap\'s radial pull, taking it through the zigzag as the wheel would while the other notes keep the wheel\'s; let go of it, the note has the wheel\'s again', () => {
+  const base = P({ ions: 6 }), zig = sorted(model.modes({ ...base, aniso: 1.5 }).lam), line = sorted(model.modes(base).lam);
+  const events = [[0, 'on', 57], [0, 'on', 64]];
+  for (let i = 0; i <= 40; i++) events.push([0.1 + i * 0.01, 'slide', 57, base.aniso * (1.5 / base.aniso) ** (i / 40)]);
+  const ratios = (e, key) => sorted(e.voices.find((v) => v.key === key).modes.map((m) => (m.f / keyFreq(key)) ** 2));
+  const same = (got, want, what) => want.forEach((l, m) => near(got[m], Math.max(l, 0.01), 1e-5 * Math.max(l, 1), `${what}: mode ${m}`));
+  const { L, e } = play(base, events, 0.9);
+  assert.ok(zig[0] < 0.5 && Math.abs(line[0] - 1) < 1e-9, `the slide\'s pull makes a zigzag: ${zig[0]}, ${line[0]}`);
+  same(ratios(e, 57), zig, 'the slid note: the zigzag\'s modes');
+  same(ratios(e, 64), line, 'the other note: the line\'s');
+  let jump = 0, pk = 0;
+  for (let i = 1; i < L.length; i++) { jump = Math.max(jump, Math.abs(L[i] - L[i - 1])); pk = Math.max(pk, Math.abs(L[i])); }
+  assert.ok(jump < 0.5 * pk, `no click: largest step ${jump.toFixed(4)} of a peak ${pk.toFixed(4)}`);
+  // the wheel moves the other note, not the slid one; a slide of none hands the note back to it
+  const wheel = sorted(model.modes({ ...base, aniso: 4 }).lam);
+  const more = play(base, [...events, [0.9, 'params', { ...base, aniso: 4 }]], 1.2).e;
+  same(ratios(more, 57), zig, 'the wheel leaves the slid note');
+  same(ratios(more, 64), wheel, 'and moves the other');
+  const back = play(base, [...events, [0.9, 'params', { ...base, aniso: 4 }], [1.2, 'slide', 57, NaN]], 1.4).e;
+  same(ratios(back, 57), wheel, 'let go of the slide: the wheel\'s');
+});
 await test('the pitch wheel bends every mode by up to two semitones (the trap\'s endcap voltage)', () => {
   const pp = P({ ions: 1, distance: 100 }), x = play(pp, [[0, 'bend', 1], [0, 'on', 60]], 1).L, f = keyFreq(62);
   near(cents(peak(x, f, 9600, 9600 + 32768), f), 0, 0.5, '+2 semitones');
@@ -295,6 +325,14 @@ await test('Quality: 32, 16 and 8 voices; Medium and Low leave out the modes the
       assert.ok(Math.abs(c) < 0.1 && Math.abs(d) < 1, `key ${k} at ${q}: ${c.toFixed(3)} ¢, ${d.toFixed(2)} dB`);
     }
   }
+});
+await test('CPU: ten voices of twenty ions, each sliding its own trap through the zigzag and back, render faster than 2× real time', () => {
+  const keys = [48, 52, 55, 59, 62, 65, 69, 72, 76, 79], events = keys.map((k) => [0, 'on', k]);
+  for (let s = 0; s < 2 * FS; s += 128) keys.forEach((k, i) => events.push([s / FS, 'slide', k, 12 * (3 / 12) ** (0.5 - 0.5 * Math.cos((2 * Math.PI * (s / FS + 0.1 * i)) / 1.3))]));
+  const t0 = performance.now();
+  play(P({ ions: 20, aniso: 12 }), events, 2);
+  const ms = performance.now() - t0;
+  assert.ok(ms < 2000 / 2, `${ms.toFixed(0)} ms for 2 s`);
 });
 await test('CPU: ten voices of twenty ions render faster than 5× real time', () => {
   const t0 = performance.now();

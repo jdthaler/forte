@@ -15,11 +15,12 @@ new SpectrogramView($('#spectrogram'), { spectrum });
 const H = model.HARMONICS, NT = model.NT, FADE_FROM = 4 * Math.PI, FADE_TO = 6 * Math.PI;
 let focus = 60, sent = null, state = null, stateAt = 0;
 let uni = null, bg = null, curve = null, curveFor = '', curveTimer = 0;
+let offered = '', offerTimer = 0, play = null;
 
 const shell = createShell({
   ...INSTRUMENT,
   arrows: { param: 'velocity', step: 0.05 },
-  onAudio: (a) => { spectrum.setAnalyser(a.analyser); sent = null; },
+  onAudio: (a) => { spectrum.setAnalyser(a.analyser); sent = null; offered = ''; offerFamily(); },
   // the universe the engine plays, built here once for each cosmology, so the audio thread needn't
   noteData: (key, vel, P) => {
     const u = model.universe(P);
@@ -46,6 +47,44 @@ function update() {
   const id = uni.id;
   if (curveFor !== id) { clearTimeout(curveTimer); curveTimer = setTimeout(() => buildCurve(P, id), 150); }
   table();
+  offerFamily();
+}
+
+// A note's own slide plays its baryons from the family of universes about them, which differ
+// from the knob's in their baryons alone (universe-engine.h): built here once the other
+// ingredients settle, one universe at a time, and offered to the engine, so the audio thread
+// needn't build them.
+function offerFamily() {
+  const P = shell.P, id = model.familyId(P);
+  if (P.slideOn === false || !shell.audio || offered === id) return;
+  clearTimeout(offerTimer);
+  let j = 0;
+  const next = () => {
+    if (model.familyId(shell.P) !== id || !shell.audio) return;
+    shell.post(model.rung(shell.P, j).offer);
+    if (++j < model.RUNGS) offerTimer = setTimeout(next, 25);
+    else offered = id;
+  };
+  offerTimer = setTimeout(next, 300);
+}
+// The universe the struck note plays, where its own slide has moved its baryons: the two of the
+// family about them, blended in log ω_b as the engine blends them (once the page has built them);
+// null for the knob's. Once its light is free, the one it left.
+function slid(t) {
+  if (t.streaming) return play?.key === state?.key ? play : null;
+  const b = state?.baryons;
+  const R = model.RUNGS, lo = model.rungBaryons(0), hi = model.rungBaryons(R - 1);
+  if (!(b > 0) || performance.now() - stateAt > 300) return (play = null);
+  const x = Math.max(0, Math.min(R - 1, ((R - 1) * Math.log(b / lo)) / Math.log(hi / lo))), j = Math.min(Math.floor(x), R - 2);
+  if (!model.hasRung(shell.P, j) || !model.hasRung(shell.P, j + 1)) return (play = null);
+  const a = model.rung(shell.P, j), c = model.rung(shell.P, j + 1), w = x - j;
+  return (play = { key: state.key, baryons: b, a, b: c, w, k1tau: a.k1 * a.tauStar + w * (c.k1 * c.tauStar - a.k1 * a.tauStar) });
+}
+// harmonic m's temperature and Doppler part now, in the universe the note plays
+function harmonic(m, t, s) {
+  if (!s) return valueOf(uni.sky[m - 1], uni.doppler[m - 1], uni.plasma[m - 1], m, t);
+  const a = valueOf(s.a.sky[m - 1], s.a.doppler[m - 1], s.a.plasma[m - 1], m, t), b = valueOf(s.b.sky[m - 1], s.b.doppler[m - 1], s.b.plasma[m - 1], m, t);
+  return { e: a.e + s.w * (b.e - a.e), q: a.q + s.w * (b.q - a.q) };
 }
 
 // The waves between the harmonics too, for the picture: KN wavelengths from long to short, each
@@ -67,7 +106,7 @@ function now() {
   if (!state) return { u: 1, x1: 0, streaming: false, idle: true };
   const dt = (performance.now() - stateAt) / 1000;
   if (!state.streaming) return { u: Math.min(1, state.u + dt / P.recombination), x1: 0, streaming: false };
-  const rate = state.released ? Math.PI / P.release : (uni.k1 * uni.tauStar) / P.recombination;
+  const rate = state.released ? Math.PI / P.release : (play?.key === state.key ? play.k1tau : uni.k1 * uni.tauStar) / P.recombination;
   return { u: state.u, x1: state.x1 + dt * rate, streaming: true, from: state.u };
 }
 // a wave's temperature and Doppler part now, from its table rows (sky, doppler, plasma at NT times)
@@ -117,8 +156,9 @@ animate(() => {
   ctx.textAlign = 'left';
   // the harmonics: bars, the odd ones (compressions at recombination) in the accent
   const bw = Math.max(3, Math.min(14, W / hmax / 3));
+  const own = slid(t);
   for (let m = 1; m <= Math.min(hmax, H); m++) {
-    const v = valueOf(uni.sky[m - 1], uni.doppler[m - 1], uni.plasma[m - 1], m, t);
+    const v = harmonic(m, t, own);
     ctx.fillStyle = m % 2 ? css('--accent') : css('--accent-2');
     ctx.globalAlpha = 0.85;
     const a = Y(v.e);
@@ -126,8 +166,8 @@ animate(() => {
     if (v.q) { ctx.globalAlpha = 0.35; const b = Y(v.q); ctx.fillRect(X(m) + bw / 2, Math.min(b, y0), bw / 2, Math.abs(b - y0)); }
     ctx.globalAlpha = 1;
   }
-  // every wave between them
-  if (curve && curveFor === uni.id) {
+  // every wave between them (the knob's universe's: not drawn while a note slides its own)
+  if (curve && curveFor === uni.id && !own) {
     for (const [part, dash] of [['e', []], ['q', [3, 3]]]) {
       if (part === 'q' && (shell.P.listener === 'plasma' || !shell.P.doppler)) continue;
       ctx.strokeStyle = css('--text'); ctx.globalAlpha = part === 'e' ? 0.75 : 0.45; ctx.setLineDash(dash);
@@ -154,7 +194,7 @@ animate(() => {
   ctx.textAlign = 'right'; ctx.fillText('recombination', HX(1), hy + 13); ctx.textAlign = 'left';
   const label = t.idle ? 'at recombination' : t.streaming ? 'the light streams away' : `${fmtN(ageAt(t.u * bg.tauStar))} years`;
   if (t.streaming) ctx.fillText('→ free', hx1 + 6, hy + 3);
-  $('#epoch').textContent = label;
+  $('#epoch').textContent = own ? `${label} · its own Ω_b h² = ${own.baryons.toFixed(4)}` : label;
 }, $('#waves'));
 
 // The sky: a patch made of the note's waves, in every direction, coloured as the microwave
@@ -192,9 +232,9 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   if (!uni) return;
   sky ??= skyWaves();
-  const t = now(), tilt = 0.5 * (shell.P.tilt - 2);
+  const t = now(), tilt = 0.5 * (shell.P.tilt - 2), own = slid(t);
   const amp = Array.from({ length: MAXH }, (_, m) => {
-    const v = valueOf(uni.sky[m], uni.doppler[m], uni.plasma[m], m + 1, t);
+    const v = harmonic(m + 1, t, own);
     return { e: v.e * (m + 1) ** tilt, q: v.q * (m + 1) ** tilt };
   });
   field.fill(0);

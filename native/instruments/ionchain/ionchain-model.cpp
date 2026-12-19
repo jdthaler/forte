@@ -6,8 +6,9 @@
 #include <cmath>
 #include <numbers>
 
+#include <Eigen/Dense>
+
 #include "forte/fdlibm.h"
-#include "forte/linalg.h"
 #include "ionchain-params.h"
 
 namespace forte::ionchain {
@@ -17,6 +18,13 @@ constexpr double PI = std::numbers::pi;
 constexpr double KE_Q2 = 8.9875517923e9 * 1.602176634e-19 * 1.602176634e-19; // q² / 4πε₀ (J m)
 constexpr double AMU = 1.66053906660e-27;
 constexpr double ION_MASS = 39.96259 * AMU - 9.1093837015e-31;                // ⁴⁰Ca⁺ (kg)
+
+// Matrices and vectors no bigger than the crystal's 2N coordinates, kept on the stack: a note's
+// own Slide solves its crystal while the audio runs, where nothing may allocate.
+template <int MAX> using Mat = Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::ColMajor, MAX, MAX>;
+template <int MAX> using Vec = Eigen::Matrix<double, Eigen::Dynamic, 1, Eigen::ColMajor, MAX, 1>;
+using Matrix = Mat<MAXM>;
+using Vector = Vec<MAXM>;
 
 // U, its gradient and its Hessian at r = (x₀, z₀, x₁, z₁ …) for α.
 double energy(int N, double a2, const Vector &r) {
@@ -54,12 +62,12 @@ void hessian(int N, double a2, const Vector &r, Matrix &H) {
 }
 // The linear chain's axial Hessian's largest eigenvalue μ_N.
 double topAxial(int N, const double *z) {
-  Matrix A = Matrix::Zero(N, N);
+  Mat<MAXN> A = Mat<MAXN>::Zero(N, N);
   for (int i = 0; i < N; i++) {
     A(i, i) = 1;
     for (int j = 0; j < N; j++) if (j != i) { const double c = 2 / (std::fabs(z[i] - z[j]) * std::fabs(z[i] - z[j]) * std::fabs(z[i] - z[j])); A(i, i) += c; A(i, j) = -c; }
   }
-  return symEig(A).lambda[N - 1];
+  return Eigen::SelfAdjointEigenSolver<Mat<MAXN>>(A, Eigen::EigenvaluesOnly).eigenvalues()[N - 1];
 }
 } // namespace
 
@@ -79,8 +87,8 @@ void linearChain(int N, double *z) {
   // axial forces, its steps held to a third of the nearest gap so the ions keep their order
   const double end = 0.63 * fdlibm::pow(N - 1.0, 0.66);
   for (int i = 0; i < N; i++) z[i] = -end + (2 * end * i) / (N - 1);
-  Matrix A(N, N);
-  Vector g(N);
+  Mat<MAXN> A(N, N);
+  Vec<MAXN> g(N), step(N);
   for (int it = 0; it < 200; it++) {
     double worst = 0;
     for (int i = 0; i < N; i++) {
@@ -96,12 +104,13 @@ void linearChain(int N, double *z) {
       g[i] = f; worst = std::max(worst, std::fabs(f));
     }
     if (worst < 1e-14) break;
-    Vector step = A.llt().solve(g);
+    step = Eigen::LLT<Mat<MAXN>>(A).solve(g);
     double gap = INFINITY, big = 0;
     for (int i = 0; i + 1 < N; i++) gap = std::min(gap, z[i + 1] - z[i]);
     for (int i = 0; i < N; i++) big = std::max(big, std::fabs(step[i]));
     const double scale = big > gap / 3 ? gap / (3 * big) : 1;
     for (int i = 0; i < N; i++) z[i] -= scale * step[i];
+    if (big < 1e-9) break; // a full Newton step this small leaves an error of its square: rounding
   }
 }
 
@@ -112,16 +121,16 @@ double zigzagAlpha(int N) {
   return std::sqrt((topAxial(N, z) - 1) / 2);
 }
 
-void solveCrystal(Crystal &c, int N, double alpha, const Crystal *warm) {
+bool solveCrystal(Crystal &c, int N, double alpha, const Crystal *warm, double *work) {
   N = std::clamp(N, 1, MAXN);
   const int M = 2 * N;
   const double a2 = alpha * alpha;
-  c.N = N; c.M = M; c.alpha = alpha;
   double z[MAXN];
   linearChain(N, z);
   Vector r = Vector::Zero(M);
   for (int i = 0; i < N; i++) r[2 * i + 1] = z[i];
   const bool line = N < 2 || a2 > (topAxial(N, z) - 1) / 2;
+  if (work) *work -= 12.0 * N * N * N; // the line and its top mode
   if (!line) {
     // Past the transition the line is a saddle: start from the last zigzag of these ions, or
     // from the line bent into one, and go down U by Newton's method, shifted (H + μI) where H is
@@ -137,23 +146,43 @@ void solveCrystal(Crystal &c, int N, double alpha, const Crystal *warm) {
       hessian(N, a2, r, H);
       double mu = 0;
       for (int k = 0; k < 60; k++) {
+        if (work && (*work -= (double)M * M * M) < 0) {
+          // out of work for now: where the search has got to, to go on from (warm: c)
+          c.N = N; c.M = M; c.alpha = alpha; c.zigzag = true;
+          for (int i = 0; i < N; i++) { c.x[i] = r[2 * i]; c.z[i] = r[2 * i + 1]; }
+          return false;
+        }
         Eigen::LLT<Matrix> llt(H + mu * Matrix::Identity(M, M));
         if (llt.info() == Eigen::Success) { step = llt.solve(g); break; }
         mu = mu ? 4 * mu : 1e-3;
       }
+      // converged to rounding: past here the energy can't tell a better place from a worse one,
+      // and a Newton step this small (H positive definite) leaves an error of its square
+      if (mu == 0 && step.cwiseAbs().maxCoeff() < 1e-9) { r -= step; break; }
       double t = 1;
       for (int k = 0; k < 40; k++, t /= 2) {
         trial = r - t * step;
         const double Ut = energy(N, a2, trial);
         if (Ut <= U) { r = trial; U = Ut; break; }
       }
-      if (t < 1e-12) break;
+      if (t < 1e-6) break; // the energy no longer tells the step from rounding: as low as it goes
     }
   }
+  for (int i = 0; i < N; i++) { c.x[i] = r[2 * i]; c.z[i] = r[2 * i + 1]; }
+  if (work) *work -= 10.0 * M * M * M; // the modes
+  finishCrystal(c, N, alpha);
+  return true;
+}
+
+void finishCrystal(Crystal &c, int N, double alpha) {
+  N = std::clamp(N, 1, MAXN);
+  const int M = 2 * N;
+  const double a2 = alpha * alpha;
+  c.N = N; c.M = M; c.alpha = alpha;
+  Vector r(M);
   double reach = 0, zlo = INFINITY, zhi = -INFINITY, xlo = INFINITY, xhi = -INFINITY;
   bool bent = false;
   for (int i = 0; i < N; i++) {
-    c.x[i] = r[2 * i]; c.z[i] = r[2 * i + 1];
     if (std::fabs(c.x[i]) > 1e-7) bent = true;
     reach = std::max(reach, std::sqrt(c.x[i] * c.x[i] + c.z[i] * c.z[i]));
     zlo = std::min(zlo, c.z[i]); zhi = std::max(zhi, c.z[i]); xlo = std::min(xlo, c.x[i]); xhi = std::max(xhi, c.x[i]);
@@ -165,10 +194,10 @@ void solveCrystal(Crystal &c, int N, double alpha, const Crystal *warm) {
   for (int i = 0; i < N; i++) { r[2 * i] = c.x[i]; r[2 * i + 1] = c.z[i]; }
   Matrix H(M, M);
   hessian(N, a2, r, H);
-  const Eigen_ e = symEig(H);
+  const Eigen::SelfAdjointEigenSolver<Matrix> e(H);
   for (int m = 0; m < M; m++) {
-    c.lam[m] = std::max(e.lambda[m], 1e-9); // at the transition itself the soft mode is zero
-    for (int d = 0; d < M; d++) c.B[d][m] = e.X(d, m);
+    c.lam[m] = std::max(e.eigenvalues()[m], 1e-9); // at the transition itself the soft mode is zero
+    for (int d = 0; d < M; d++) c.B[d][m] = e.eigenvectors()(d, m);
   }
 }
 

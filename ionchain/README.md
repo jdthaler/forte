@@ -27,7 +27,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/ionchain/>
 | `←` `→` | octave |
 | `↑` `↓` | the radial pull (toward the zigzag and back) |
 | `Space` | keep the cooling laser off after the keys come up |
-| MIDI | notes, velocity (the pulse's strength), sustain pedal (CC64: the cooling laser stays off), **mod wheel = the radial pull** (down toward the zigzag), **pitch bend = the trap's axial frequency** (±2 semitones), MPE (each note's own trap frequency, ±12 semitones) |
+| MIDI | notes, velocity (the pulse's strength), sustain pedal (CC64: the cooling laser stays off), **mod wheel = the radial pull** (down toward the zigzag), **pitch bend = the trap's axial frequency** (±2 semitones), MPE (each note's own trap frequency, ±12 semitones, and its own radial pull: its slide, toward the zigzag) |
 | Seaboard faders | the beam's place, its angle, the electrodes' distance; the XY pad: the pulse's length and the radial pull |
 | Touch | as the keys |
 
@@ -89,7 +89,9 @@ crystal keeps its side, and the modes of the Hessian in both directions, which
 now mix: the axial modes bend and the radial ones, at frequencies near the
 note's, become heard. Below α = 1 two ions stand across the axis, (2/α²)^⅓ ℓ
 apart. The mod wheel takes the radial pull from its setting down to 0.6 ω_z, so
-it plays the transition; sounding notes follow it (below).
+it plays the transition; sounding notes follow it (below). A note's own MPE
+slide does the same for its trap alone, down to the same 0.6 ω_z: one note of a
+chord can buckle while the rest stay lines.
 
 The crystal is taken flat: the third direction, y, is assumed stiffer than x (as
 in traps made slightly asymmetric on purpose), so the zigzag forms in the x–z
@@ -162,15 +164,39 @@ after the others. Space and the sustain pedal keep the laser off.
 ## Playing it while it rings
 
 Each mode is an exact damped oscillator, kept as a phasor whose real part is the
-mode's displacement. Every change keeps the ions' motion where it is: the pitch
+mode's displacement. A hand on a wheel moves the trap far more slowly than the
+ions swing (a mode turns hundreds of times a second), so every change keeps each
+mode's **action**, its energy over its frequency, the adiabatic invariant of an
+oscillator whose frequency changes slowly (Landau and Lifshitz, §49): the pitch
 wheel and a note's MPE bend change the trap's axial frequency (the endcap
-voltage), and each mode turns at its new rate; the mod wheel's radial pull
-solves the crystal again, and each sounding note's motion, as displacements and
-velocities of the ions, is projected onto the new modes. In small steps this is
-the crystal following the trap adiabatically, through the zigzag and back. A
+voltage), and each mode turns at its new rate, its amplitude scaled by
+1/√(ω'/ω); the mod wheel's radial pull solves the crystal again, and each
+sounding note's motion goes onto the new modes, mode by mode as their actions
+say (the ions' displacements and velocities, each weighted by its mode's
+√ω, projected from the old modes onto the new). So the crystal follows the trap
+through the zigzag and back, and a wheel swept fast and often keeps the motion
+bounded, as the trap's own slow changes would. (Projecting the bare motion
+instead, as if the trap jumped, pumps energy into the modes at every step, and
+a wheel swept fast enough drives them without limit: parametric excitation.) A
 pitch bend scales every mode together: the radio-frequency pull is taken to
 follow the endcaps, so the crystal keeps its shape. A key struck while it still
 rings adds a new pulse to what is there.
+
+A note's own **slide** moves its own trap's radial pull, and the engine solves
+that note's crystal again on the audio thread, in steps: the pull by at most
+10 % at a time, each step continued from the last crystal so the zigzag keeps
+its side, within a fixed budget of work a block that the sliding notes share in
+turn (a solve that runs out picks up where it stopped in the next block). So ten
+notes of twenty ions sliding at once take at most about a millisecond and a half
+of a block (the page's WebAssembly, on a desktop), and a note's modes trail its
+finger by a few blocks. The solver
+allocates no memory: its matrices are fixed-size, at most 40 × 40. Let go of the
+slide and the note goes back to the wheel's crystal.
+
+At the transition itself the soft mode's frequency falls to zero, and the
+linearised motion would drift away along it; a mode is never let ring below a
+tenth of the note's frequency (λ ≥ 0.01). The presets' crystals have no mode
+that soft.
 
 ## What to listen for
 
@@ -187,6 +213,9 @@ rings adds a new pulse to what is there.
 * **The zigzag.** Pull the mod wheel down with a key held (and the pedal): at
   the transition the sound changes colour, partials slide, and new ones (the
   radial modes, now heard) come in. Twenty ions buckle first.
+* **One note's zigzag.** With an MPE controller, slide one finger of a chord:
+  that note's crystal alone buckles, and the crystal view follows the note you
+  struck last.
 * **Held notes**: the partials the electrodes hear best fade first, through
   their resistor; a far electrode lets the note ring long.
 * **Sympathetic cooling**: let go of a chord and some partials hang on.
@@ -277,6 +306,10 @@ with the mod wheel while a note rings sounds a little thinner there.
   064111. <https://doi.org/10.1103/PhysRevB.77.064111>
 
 ### Kicks, currents and cooling
+
+* Landau, L. D. and Lifshitz, E. M. (1976). *Mechanics* (3rd ed.), §49,
+  Adiabatic invariants. Pergamon. (An oscillator's E/ω is kept when its
+  frequency changes slowly: how the modes follow the wheel and the slide.)
 
 * Kohn, W. (1961). Cyclotron resonance and de Haas–van Alphen oscillations of
   an interacting electron gas. *Physical Review* 123, 1242.

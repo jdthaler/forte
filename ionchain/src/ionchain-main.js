@@ -49,9 +49,18 @@ function axialShare(m) {
   return s;
 }
 
+// The trap's radial pull ω_x/ω_z for the focused note: the wheel's, or the note's own where its
+// Slide has moved its trap (the engine reports it in single precision).
+function pull(P) {
+  const st = live();
+  return st && Math.abs(st.alpha - P.aniso) > 1e-5 * P.aniso ? st.alpha : P.aniso;
+}
+let pulled = NaN;
+
 function update() {
   const P = shell.P;
-  crystal = model.modes(P);
+  pulled = pull(P);
+  crystal = model.modes(pulled === P.aniso ? P : { ...P, aniso: pulled });
   const { f, modes } = heard(P);
   $('#focus-name').textContent = noteName(focus);
   spectrum.set(f, modes.filter((x) => x.rel > 1e-3 && x.f < 16000).map((x) => ({ f: x.f, alpha: Math.max(0.15, Math.min(0.95, 0.95 + dB(x.rel) / 60)), color: x.axial ? undefined : css('--accent-2') })));
@@ -59,13 +68,13 @@ function update() {
 }
 
 function info() {
-  const P = shell.P, { f, modes, st } = heard(P);
+  const P = shell.P, { f, modes, st } = heard(P), a = pulled;
   const fz = SLOW * f, ell = model.lengthScale(fz) * 1e6, ac = model.zigzagAlpha(crystal.N);
   const shown = modes.filter((x) => x.rel > 0.01).sort((a, b) => a.f - b.f);
   const rows = [
-    ['trap', `${noteName(focus)} · ${fmtHz(f)} heard, a ⁴⁰Ca⁺ trap at ${fmtHz(fz)} along the axis and ${fmtHz(fz * P.aniso)} across it`],
+    ['trap', `${noteName(focus)} · ${fmtHz(f)} heard, a ⁴⁰Ca⁺ trap at ${fmtHz(fz)} along the axis and ${fmtHz(fz * a)} across it${a === P.aniso ? '' : ' (its own Slide)'}`],
     ['crystal', `${crystal.N === 1 ? 'one ion' : `${crystal.N} ions, ${crystal.zigzag ? 'a zigzag' : 'a line'} ${(2 * crystal.reach * ell).toFixed(1)} µm long`}; ℓ = ${ell.toFixed(2)} µm${crystal.N > 1 ? `, spacing ${(crystal.spacing * ell).toFixed(1)} µm` : ''}`],
-    ['zigzag', crystal.N < 2 ? 'one ion has nothing to buckle' : `below ω_x = ${ac.toFixed(2)} ω_z (now ${P.aniso.toFixed(2)})`],
+    ['zigzag', crystal.N < 2 ? 'one ion has nothing to buckle' : `below ω_x = ${ac.toFixed(2)} ω_z (now ${a.toFixed(2)})`],
     ['heard', shown.length ? shown.map((x) => `×${x.ratio.toFixed(3)}${x.axial ? '' : ' (radial)'} ${dB(x.rel).toFixed(0)} dB`).join(' · ') : 'nothing: the electrodes hear none of the modes the pulse rings'],
   ];
   if (st) rows.push(['cooling', st.cooled ? 'on: the cooling laser slows the ions' : 'off while the key is held']);
@@ -74,8 +83,10 @@ function info() {
 
 // ---- views -----------------------------------------------------------------------
 const visible = (cv) => cv.offsetParent !== null;
-let infoT = 0;
+let infoT = 0, pullT = 0;
 animate((t) => { if (t - infoT > 250 && visible($('#info'))) { infoT = t; info(); } });
+// a note sliding its trap, or letting go of its slide: its crystal, a few times a second
+animate((t) => { if (t - pullT > 120) { pullT = t; if (pull(shell.P) !== pulled) update(); } });
 
 // The crystal, as a camera on the trap sees it: each ion's fluorescence, smeared along the
 // motion the engine reports (its RMS displacement, exaggerated to fit), the electrodes beside it,
