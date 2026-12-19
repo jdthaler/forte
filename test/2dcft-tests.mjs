@@ -650,9 +650,16 @@ function besselK1(x) {
 }
 // A Majorana fermion's ground states on a ring of mass μ = mL/2π, in units of 2π/L, by Poisson's resummation of
 // −½Σ√(m² + k²): E_R = (μ/π) Σ_n K₁(2πμn)/n, E_NS = (μ/π) Σ_n (−1)ⁿ K₁(2πμn)/n; at μ = 0
-// 1/12 and −1/24 (−c/12, c = ½)
-function casimirBessel(mu) {
+// 1/12 and −1/24 (−c/12, c = ½). Under a flux af (the fermion's quanta: its modes at ℤ + x, x = af in R and ½ + af
+// in NS), the same sum with cos(2πnx) for 1 and (−1)ⁿ; at μ = 0, ζ's (x² − x + 1/6)/2.
+function casimirBessel(mu, af = 0) {
   const m = Math.abs(mu);
+  if (af) {
+    if (m === 0) { const e = (x) => (x * x - x + 1 / 6) / 2; return { ns: e(0.5 + af), r: e(af) }; }
+    let ns = 0, r = 0;
+    for (let n = 1; 2 * Math.PI * m * n < 60; n++) { const k = besselK1(2 * Math.PI * m * n) / n; r += Math.cos(2 * Math.PI * n * af) * k; ns += Math.cos(2 * Math.PI * n * (0.5 + af)) * k; }
+    return { ns: (m / Math.PI) * ns, r: (m / Math.PI) * r };
+  }
   if (m === 0) return { ns: -1 / 24, r: 1 / 12 };
   let ns = 0, r = 0;
   for (let n = 1; 2 * Math.PI * m * n < 60; n++) { const k = besselK1(2 * Math.PI * m * n) / n; r += k; ns += n % 2 ? -k : k; }
@@ -661,18 +668,21 @@ function casimirBessel(mu) {
 // The free fermions' ensemble from their modes alone: each mode of momentum k (2π/L), energy √(μ² + k²), empty or
 // filled, k ∈ ℤ + ½ in the NS sector and k ∈ ℤ in the R sector, whose ground state is E_R − E_NS (per Majorana) over
 // the NS vacuum; each sector projected on a fermion parity: the Ising model keeps NS even, R odd above T_c (μ > 0)
-// and R even below; the Dirac fermion (two Majoranas, its mass's sign a chiral rotation) NS even, R odd.
-// Z = Σ e^(−aE + bP) at a = β, b = βΩ, with ⟨E⟩ = −∂ln Z/∂a and ⟨P⟩ = ∂ln Z/∂b by differences.
-function freeFermions(kind, mu, beta, omega = 0) {
-  const n = kind === 'dirac' ? 2 : 1, m = Math.abs(mu), cs = casimirBessel(mu), off = n * (cs.r - cs.ns), rOdd = kind === 'dirac' || mu > 0;
+// and R even below; the Dirac fermion (two Majoranas) NS even, R odd above 0 (its mass cos(R X̃), one vacuum) and R
+// even below (cos(2X/R), two). Under a flux af (the Dirac fermion's below 0, in its own quanta), its particles'
+// momenta are k + af and its antiparticles' k − af, the two Majoranas' modes at k parted. Z = Σ e^(−aE + bP) at
+// a = β, b = βΩ, with ⟨E⟩ = −∂ln Z/∂a and ⟨P⟩ = ∂ln Z/∂b by differences.
+function freeFermions(kind, mu, beta, omega = 0, af = 0) {
+  const n = kind === 'dirac' ? 2 : 1, m = Math.abs(mu), cs = casimirBessel(mu, af), off = n * (cs.r - cs.ns), rOdd = mu > 0;
+  const shifts = af ? [af, -af] : [0], each = n / shifts.length; // (each mode's momentum shifts, and its Majoranas there)
   let Z = 0, E = 0, Pm = 0;
   for (const half of [true, false]) {
     // Π(1 ± x)ⁿ over the sector's modes, x = e^(−β(ε − Ωk)), and Σ e^(−β(E − ΩP))·E and ·P over each product's terms
     let plus = 1, minus = 1, ep = 0, em = 0, pp = 0, pm = 0;
-    for (let j = -600; j <= 600; j++) {
-      const k = half ? j + 0.5 : j, e = Math.hypot(m, k), x = Math.exp(-beta * (e - omega * k));
-      plus *= (1 + x) ** n; minus *= (1 - x) ** n;
-      ep += (n * e * x) / (1 + x); em -= (n * e * x) / (1 - x); pp += (n * k * x) / (1 + x); pm -= (n * k * x) / (1 - x);
+    for (let j = -600; j <= 600; j++) for (const sh of shifts) {
+      const k = (half ? j + 0.5 : j) + sh, e = Math.hypot(m, k), x = Math.exp(-beta * (e - omega * k));
+      plus *= (1 + x) ** each; minus *= (1 - x) ** each;
+      ep += (each * e * x) / (1 + x); em -= (each * e * x) / (1 - x); pp += (each * k * x) / (1 + x); pm -= (each * k * x) / (1 - x);
     }
     const s = half || !rOdd ? 1 : -1, g = half ? 1 : Math.exp(-beta * off), d = half ? 0 : off;
     Z += (g * (plus + s * minus)) / 2;
@@ -700,7 +710,7 @@ test('off criticality: a Majorana fermion\'s ground states on the ring, E_NS and
     assert.ok(last < 1e-9, `${kind}: c_eff → 0 (${last} at μ = 4)`);
   }
 });
-test('off criticality: the ring\'s ensemble, turning or not, is the free fermions\' from their modes, each filled or empty, the sectors projected on fermion parity (Ising: NS even, R odd above T_c and even below; Dirac: NS even, R odd), to 1e-9; at the critical point it is the Ising model\'s and the Dirac point\'s own (to 1e-12)', () => {
+test('off criticality: the ring\'s ensemble, turning or not, is the free fermions\' from their modes, each filled or empty, the sectors projected on fermion parity (Ising: NS even, R odd above T_c and even below; Dirac: NS even, R odd above 0 and even below), to 1e-9; at the critical point it is the Ising model\'s and the Dirac point\'s own (to 1e-12)', () => {
   for (const kind of ['ising', 'dirac']) for (const mu of kind === 'ising' ? [1e-3, 0.2, 1, 3, -1e-3, -0.2, -1, -3] : [1e-3, 0.4, 1.5, -1.5]) for (const [beta, omega] of [[0.4, 0], [2, 0], [8, 0], [1, 0.5], [3, -0.3]]) {
     const a = M.massive.ensemble(kind, mu, beta, omega), b = freeFermions(kind, mu, beta, omega);
     near(a.Z, b.Z, 1e-9, `${kind} μ = ${mu} β = ${beta} Ω = ${omega}: Z`);
@@ -751,7 +761,7 @@ test('off criticality, the engine plays the model\'s lines: each at its E/E_gap 
     }
   }
 });
-test('off criticality: a mass turned back to 0 as the ring rings glides it to the critical ring, whose lines it then plays (within 0.5 dB); the mass does nothing where no free fermion is (the circle off √2, the orbifold, A4, the D and E series: bit-identical), and under a mass every probe and a quench strike with heat, and a Flux does nothing (its control hides)', () => {
+test('off criticality: a mass turned back to 0 as the ring rings glides it to the critical ring, whose lines it then plays (within 0.5 dB); the mass does nothing where no free fermion is (the circle off √2, the orbifold, A4, the D and E series: bit-identical), and under a mass every probe and a quench strike with heat, and on the Dirac point\'s right a Flux does nothing (its control hides)', () => {
   const f = keyFreq(45), t = at(0.1), x = mono(P({ ...ISING, mass: 1, energy: 6, cooling: 20, pickups: 0 }), [[0, 'on', 45, 1], [t, 'param', 'mass', 0]], 1.6);
   const ring = M.ring({ theory: 'A3', f, eps: 6 * Math.exp(-1.3 / 20) });
   for (const l of ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5)) {
@@ -769,8 +779,71 @@ test('off criticality: a mass turned back to 0 as the ring rings glides it to th
       assert.ok(a.every((v, i) => v === heat[i]), `${JSON.stringify(o)} ${probe}: heat`);
     }
   }
-  const fluxed = mono(P({ ...DIRAC, mass: -1, flux: 0.3 }), [[0, 'on', 57, 0.8]], 0.3), unfluxed = mono(P({ ...DIRAC, mass: -1 }), [[0, 'on', 57, 0.8]], 0.3);
-  assert.ok(fluxed.every((v, i) => v === unfluxed[i]), 'the Dirac fermion under a mass: no flux');
+  const fluxed = mono(P({ ...DIRAC, mass: 1, flux: 0.3 }), [[0, 'on', 57, 0.8]], 0.3), unfluxed = mono(P({ ...DIRAC, mass: 1 }), [[0, 'on', 57, 0.8]], 0.3);
+  assert.ok(fluxed.every((v, i) => v === unfluxed[i]), 'the Dirac fermion under its mass above 0: no flux');
+});
+// The Dirac point's left side (its mass cos(2X/R), the charge kept): a flux Φ shifts its fermions by a_f = fluxOf(Φ)/2
+const fermionFlux = (flux) => M.fluxOf(flux) / 2;
+test('the Dirac point\'s two vacua under a flux: each sector\'s ground state is the Casimir energy of modes at ℤ + x, (μ/π) Σ cos(2πnx) K₁(2πμn)/n, x = a_f (R) and ½ + a_f (NS), ζ\'s (x² − x + 1/6)/2 at μ = 0 (to 1e-12); the ensemble is the fermions\' from their modes, particles at k + a_f and antiparticles at k − a_f, NS and R even (to 1e-9), the circle at √2 under the flux as μ → 0 (to 1e-9), and the engine\'s states sum to it; on a large ring the tunnelling goes as cos(πΦ/Φ₀), gone at half a quantum', () => {
+  for (const mu of [0, 0.02, 0.1, 0.3, 1, 2.5]) for (const af of [0.01, 0.1, 0.2, 0.25]) {
+    const a = M.massive.casimir(mu, af), b = casimirBessel(mu, af);
+    assert.ok(Math.abs(a.ns - b.ns) < 1e-12 && Math.abs(a.r - b.r) < 1e-12, `μ = ${mu}, a_f = ${af}: E_NS ${a.ns} vs ${b.ns}, E_R ${a.r} vs ${b.r}`);
+  }
+  for (const mu of [-1e-3, -0.4, -1.5]) for (const flux of [0.2, 0.5, 0.8]) for (const [beta, omega] of [[0.4, 0], [2, 0], [8, 0], [1, 0.5], [3, -0.3]]) {
+    const a = M.massive.ensemble('dirac', mu, beta, omega, flux), b = freeFermions('dirac', mu, beta, omega, fermionFlux(flux)), what = `μ = ${mu} Φ = ${flux} β = ${beta} Ω = ${omega}`;
+    near(a.Z, b.Z, 1e-9, `${what}: Z`); near(a.mean, b.mean, 1e-7, `${what}: ⟨E⟩`);
+    assert.ok(Math.abs(a.h - a.hb - b.P) < 1e-7 * (1 + Math.abs(b.P)), `${what}: ⟨P⟩ ${a.h - a.hb} vs ${b.P}`);
+  }
+  for (const flux of [0, 0.1, 0.3, 0.5, 0.77]) for (const [beta, omega] of [[0.4, 0], [2, 0], [1, 0.5], [3, -0.3]]) {
+    const a = M.massive.ensemble('dirac', -1e-12, beta, omega, flux), b = M.ensemble('circle', Math.SQRT2, beta, omega, flux);
+    near(a.Z, b.Z, 1e-9, `μ → 0 Φ = ${flux} β = ${beta} Ω = ${omega}: Z`); near(a.mean, b.mean, 1e-9, `μ → 0 Φ = ${flux}: ⟨E⟩`);
+  }
+  for (const [mu, flux] of [[-0.3, 0], [-0.3, 0.4], [-1, 0.5], [-0.05, 0.2]]) for (const [beta, omega] of [[4, 0], [6, 0.4]]) {
+    const states = M.massive.states('dirac', mu, 12, 400000, flux);
+    let z = 1, e = 0;
+    for (const st of states) { const w = st.count * Math.exp(-beta * (st.E - omega * st.P)); z += w; e += w * st.E; }
+    const b = freeFermions('dirac', mu, beta, omega, fermionFlux(flux));
+    near(z, b.Z, 1e-9, `states, μ = ${mu} Φ = ${flux} β = ${beta} Ω = ${omega}: Z`); near(e / z, b.mean, 1e-7, `states, μ = ${mu} Φ = ${flux} β = ${beta} Ω = ${omega}: ⟨E⟩`);
+  }
+  const split = (mu, flux) => { const c = casimirBessel(mu, fermionFlux(flux)); return 2 * (c.r - c.ns); };
+  for (const flux of [0.1, 0.25, 0.4, 0.6]) near(split(-1.5, flux) / split(-1.5, 0), Math.cos(Math.PI * M.fluxOf(flux)), 1e-7, `μ = −1.5, Φ = ${flux}: the tunnelling as cos(πΦ/Φ₀)`);
+  assert.ok(Math.abs(split(-0.3, 0.5)) < 1e-15 && Math.abs(split(-1, 0.5)) < 1e-15, 'at half a quantum the two vacua are one energy');
+});
+test('the Dirac point\'s two vacua in the engine: the note their tunnelling, 2(E_R − E_NS), the pairs at 2√(μ² + ¼) over it; under a flux its line bends down to Bessel\'s 2(E(a_f) − E(½ + a_f)) and is gone at half a quantum (the key\'s note staying the gap with none); the model\'s lines played under the flux; a flux slide is Flux at the key\'s end; a mass gliding to 0, under the flux or on either side with none, hands its lines to the circle\'s', () => {
+  const f = keyFreq(45), split = (mu, flux = 0) => { const c = casimirBessel(mu, fermionFlux(flux)); return 2 * (c.r - c.ns); };
+  near(M.massive.gap('dirac', -0.3), split(-0.3), 1e-10, 'the gap');
+  const x = mono(P({ ...DIRAC, mass: -0.3, energy: 8, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
+  for (const fr of [f, (f * 2 * Math.hypot(0.3, 0.5)) / split(-0.3)]) assert.ok(Math.abs(cents(peak(x, fr, 0.1, 0.8), fr)) < 0.5, `the line at ${(fr / f).toFixed(3)} × the note`);
+  for (const [mu, flux] of [[-0.3, 0.1], [-0.3, 0.25], [-0.8, 0.4]]) {
+    const y = mono(P({ ...DIRAC, mass: mu, flux, cooling: 20 }), [[0, 'on', 45, 0.25]], 0.8), fr = (f * split(mu, flux)) / split(mu);
+    assert.ok(Math.abs(cents(peak(y, fr, 0.1, 0.8), fr)) < 0.5, `μ = ${mu}, Φ = ${flux}: the note bent to ${(fr / f).toFixed(4)} × (${cents(peak(y, fr, 0.1, 0.8), fr).toFixed(2)} ¢)`);
+  }
+  const loud = (y) => Math.sqrt(y.reduce((a, v) => a + v * v, 0) / y.length);
+  const none = mono(P({ ...DIRAC, mass: -0.8, cooling: 20 }), [[0, 'on', 45, 0.5]], 0.5), half = mono(P({ ...DIRAC, mass: -0.8, flux: 0.5, cooling: 20 }), [[0, 'on', 45, 0.5]], 0.5);
+  assert.ok(dB(loud(half) ** 2 / loud(none) ** 2) < -60, `half a quantum: silent (${dB(loud(half) ** 2 / loud(none) ** 2).toFixed(1)} dB)`);
+  for (const [o, eps] of [[{ ...DIRAC, mass: -0.4, flux: 0.3 }, 6], [{ ...DIRAC, mass: -0.2, flux: 0.15, rotation: 0.4 }, 4], [{ ...DIRAC, mass: -0.6, flux: 0.45 }, 12]]) {
+    const params = P({ cooling: 20, pickups: 0, energy: eps, ...o });
+    const y = mono(params, [[0, 'on', 45, 1]], 0.7);
+    const ring = M.ring({ theory: 'circle', R: radiusOf(params), omega: params.rotation, f, eps: eps * Math.exp(-0.4 / 20), mass: o.mass, flux: o.flux });
+    const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 6);
+    assert.ok(clear.length >= 2, `${JSON.stringify(o)}: ${clear.length} lines`);
+    for (const l of clear) {
+      const got = phasor(y, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${JSON.stringify(o)}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+  }
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), fluxAt = (u) => (0.5 * wheelValue(p, u * 127, 0.6)) / 0.6;
+  const slid = mono(P({ ...DIRAC, mass: -0.5, slideTo: 'flux' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.4), knob = mono(P({ ...DIRAC, mass: -0.5, flux: fluxAt(1) }), [[0, 'on', 57, 0.7]], 0.4);
+  assert.ok(slid.every((v, i) => v === knob[i]), 'a flux slide to the key\'s end is Flux at ½');
+  // (and the right side's, with no flux: the ring at R = 1.414214 is played at √2, where the circle's lines that meet are one)
+  for (const [mu, flux] of [[-0.3, 0.3], [-0.3, 0], [1, 0]]) {
+    const t = at(0.1), z = mono(P({ ...DIRAC, mass: mu, flux, energy: 6, cooling: 20, pickups: 0 }), [[0, 'on', 45, 1], [t, 'param', 'mass', 0]], 1.6);
+    const ring = M.ring({ theory: 'circle', R: Math.SQRT2, f, eps: 6 * Math.exp(-1.3 / 20), flux });
+    for (const l of ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5)) {
+      const got = phasor(z, l.f, 1, 1.6).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `μ = ${mu} to 0 under Φ = ${flux}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+  }
 });
 test('A slide moves the mass: a note\'s own slide adds up to 2 (mL = 4π) to Mass at the key\'s end, and leaves Rotation; slid as it rings, the ring leaves T_c and its lines move to the massive ring\'s', () => {
   const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), massAt = (u) => (2 * wheelValue(p, u * 127, 0.6)) / 0.6;
@@ -790,12 +863,13 @@ test('A slide moves the mass: a note\'s own slide adds up to 2 (mL = 4π) to Mas
     assert.ok(Math.abs(20 * Math.log10(got / want)) < 0.5, `slid: the line at ${(l.f / f).toFixed(3)} × the note: ${got / OUT} vs ${want / OUT}`);
   }
 });
-test('A slide moves offers what the theory has: the rotation everywhere, Flux on the circle (not under a mass at the Dirac point, where the Flux control hides too), Mass at the free-fermion points, the control shown only where that is more than one; a choice the theory lacks shows Rotation and a slide then turns the ring, bit for bit, as in the engine', () => {
+test('A slide moves offers what the theory has: the rotation everywhere, Flux on the circle (not under the Dirac point\'s mass above 0, where the Flux control hides too), Mass at the free-fermion points, the control shown only where that is more than one; a choice the theory lacks shows Rotation and a slide then turns the ring, bit for bit, as in the engine', () => {
   const params = INSTRUMENT.groups.flatMap((g) => g.params), slideTo = params.find((q) => q.id === 'slideTo'), flux = params.find((q) => q.id === 'flux');
   const cases = [
     [{ theory: 'circle', radius: 1.5 }, ['spin', 'flux']],
     [DIRAC, ['spin', 'flux', 'mass']],
     [{ ...DIRAC, mass: 1 }, ['spin', 'mass']],
+    [{ ...DIRAC, mass: -1 }, ['spin', 'flux', 'mass']],
     [ISING, ['spin', 'mass']],
     [{ theory: 'orbifold', radius: 1.414214 }, ['spin']],
     [controlsOf('D5'), ['spin']],

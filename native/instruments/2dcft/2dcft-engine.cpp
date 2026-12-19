@@ -108,6 +108,9 @@ void Ring::enumerate(double cut) {
 
 void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi, double mu) {
   R = theory == CIRCLE || theory == ORBIFOLD ? std::clamp(radius, R_MIN, R_MAX) : 1;
+  // (the circle within DIRAC_NEAR of √2 is the Dirac point, 2dcft-massive.h, and played there: its lines that meet at √2
+  // are one, as its mass's groups are, rather than a hair apart and summed with frozen phases)
+  if (theory == CIRCLE && massive::kindOf(theory, R) == massive::DIRAC) R = std::sqrt(2.0);
   omega = turnable(turning); f = freq; eps = energy; fmax = top;
   flux = phi; a = theory == CIRCLE ? fluxOf(phi) : 0;
   // a free fermion with a mass (2dcft-massive.h): its own ensemble and lines. Moving on or off it, or across Ising's
@@ -116,18 +119,22 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   if (k != kind || (k != massive::NONE && (mu < 0) != (mass < 0))) { solvedR = -1; solvedMu = NAN; encR = -1; encCut = -1; }
   kind = k; mass = k == massive::NONE ? 0 : mu;
   if (kind != massive::NONE) {
+    // (under a flux, on the Dirac fermion's two-vacua side, its fermions' momenta shifted by af: the gap stays the
+    // ring's with none, the note, as the circle's under a flux)
+    const double af = massive::fermionFlux(kind, mass, a);
     a = 0;
-    if (!(mass == casMu)) { cas = massive::casimir(mass); casMu = mass; }
-    gap = massive::gap(kind, mass, &cas);
+    if (!(mass == casMu)) { cas0 = massive::casimir(mass); casMu = mass; casAf = NAN; }
+    if (!(af == casAf)) { cas = af == 0 ? cas0 : massive::casimir(mass, af); casAf = af; }
+    gap = massive::gap(kind, mass, &cas0);
     mean = eps * gap;
     Ensemble e;
-    const bool warm = beta > 0, same = warm && mass == solvedMu && omega == solvedOmega;
-    // (a gliding mass moves ⟨E⟩ more a chunk than cooling does: it is solved to MASS_TOL, two ensembles a chunk)
-    beta = massive::solveBeta(kind, mass, mean, omega, beta, warm ? iterations : 60, &e, warm ? (same ? CHUNK_TOL : MASS_TOL) : 1e-12, &cas, same ? &solved : nullptr);
-    solved = e; solvedMu = mass; solvedOmega = omega;
+    const bool warm = beta > 0, same = warm && mass == solvedMu && omega == solvedOmega && af == solvedAf;
+    // (a gliding mass or flux moves ⟨E⟩ more a chunk than cooling does: it is solved to MASS_TOL, two ensembles a chunk)
+    beta = massive::solveBeta(kind, mass, mean, omega, beta, warm ? iterations : 60, &e, warm ? (same ? CHUNK_TOL : MASS_TOL) : 1e-12, &cas, same ? &solved : nullptr, af);
+    solved = e; solvedMu = mass; solvedOmega = omega; solvedAf = af;
     Z = e.Z; ground = 0;
     over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1;
-    tables.build(massive::catalog(kind, mass), mass, beta, omega, cas, MASS_MERGE);
+    tables.build(massive::catalog(kind, mass), mass, beta, omega, cas, MASS_MERGE, af);
     return;
   }
   gap = gapOf(theory, R);
@@ -451,35 +458,40 @@ namespace {
 // lines on to the critical ring's own. Its lead, the pattern with the most states, keeps the key when a mass
 // parts the group's lines (the others join it, from PATTERN_KEY).
 struct MassiveKeys {
-  const massive::Catalog *cat[3];
-  std::vector<uint32_t> key[3], lead[3];
+  static constexpr int CATALOGS = 4;
+  const massive::Catalog *cat[CATALOGS];
+  std::vector<uint32_t> key[CATALOGS], lead[CATALOGS];
   int most = 0;
   MassiveKeys() {
     cat[0] = &massive::catalog(massive::ISING, 1); cat[1] = &massive::catalog(massive::ISING, -1); cat[2] = &massive::catalog(massive::DIRAC, 1);
-    // the critical theory's lines at their Δ, each with the lowest key of the families there
-    const auto lines = [](bool dirac, double D) {
-      std::vector<std::pair<double, uint32_t>> at;
+    cat[3] = &massive::catalog(massive::DIRAC, -1);
+    // the critical theory's lines at their Δ, each with the lowest key of the families there; by branch (the Dirac
+    // fermion's two-vacua side, whose lines a flux parts by their momentum m: 2dcft-massive.h), the circle's
+    // families under a flux, each with its momentum (the fixed ones' 0) and its Δ with none
+    struct Line { double d; int m; uint32_t key; bool operator<(const Line &o) const { return d < o.d; } };
+    const auto lines = [](bool dirac, bool byM, double D) {
+      std::vector<Line> at;
       const Theory t = dirac ? CIRCLE : static_cast<Theory>(MINIMAL0);
-      for (const Family &F : catalog().fixed[t]) if (F.d0 <= D) at.push_back({F.d0, F.key});
+      for (const Family &F : catalog().fixed[t]) if (F.d0 <= D) at.push_back({F.d0, 0, F.key});
       if (dirac) {
         std::vector<Family> buf(1 << 16);
-        const int n = std::min(movingFamilies(CIRCLE, std::sqrt(2.0), D, buf.data(), (int)buf.size()), (int)buf.size());
-        for (int i = 0; i < n; i++) at.push_back({buf[i].delta(std::sqrt(2.0)), buf[i].key});
+        const int n = std::min(movingFamilies(CIRCLE, std::sqrt(2.0), D, buf.data(), (int)buf.size(), byM ? 0.25 : 0), (int)buf.size());
+        for (int i = 0; i < n; i++) at.push_back({buf[i].delta(std::sqrt(2.0)), buf[i].m, buf[i].key});
       }
-      std::sort(at.begin(), at.end());
+      std::stable_sort(at.begin(), at.end());
       return at;
     };
-    for (int c = 0; c < 3; c++) {
+    for (int c = 0; c < CATALOGS; c++) {
       const massive::Catalog &C = *cat[c];
-      const bool dirac = c == 2;
+      const bool dirac = c >= 2;
       const double offR = dirac ? 0.25 : 0.125;
-      const auto at = lines(dirac, C.levelMax + 1);
+      const auto at = lines(dirac, C.branches, C.levelMax + (C.branches ? 2 : 1)); // (by branch: listed by their Δ under the flux, under 1 over their Δ with none)
       for (uint32_t g = 0; g < C.groups.size(); g++) {
         const massive::Group &G = C.groups[g];
         const double d = G.level + (G.ramond ? offR : 0);
         uint32_t k = UINT32_MAX;
-        for (auto it = std::lower_bound(at.begin(), at.end(), std::make_pair(d * (1 - 1e-9), 0u)); it != at.end() && it->first <= d * (1 + 1e-9); ++it)
-          k = std::min(k, it->second);
+        for (auto it = std::lower_bound(at.begin(), at.end(), Line{d * (1 - 1e-9), 0, 0}); it != at.end() && it->d <= d * (1 + 1e-9); ++it)
+          if (!C.branches || it->m == G.m) k = std::min(k, it->key);
         key[c].push_back(k == UINT32_MAX ? GROUP_KEY | g : k); // (past the critical lines listed: a key of its own)
         uint32_t best = G.first;
         for (uint32_t p = G.first; p < G.first + G.count; p++)
@@ -489,7 +501,7 @@ struct MassiveKeys {
       most = std::max({most, (int)(C.patterns.size() + C.groups.size()), (int)C.nodes.size()});
     }
   }
-  int of(const massive::Catalog &C) const { return &C == cat[0] ? 0 : &C == cat[1] ? 1 : 2; }
+  int of(const massive::Catalog &C) const { return &C == cat[0] ? 0 : &C == cat[1] ? 1 : &C == cat[2] ? 2 : 3; }
 };
 const MassiveKeys &massiveKeys() { static const MassiveKeys k; return k; }
 } // namespace
@@ -522,7 +534,9 @@ int Ring::massiveLines(int K, double theta, Scratch &s, const Out &o) const {
   const double *energy = T.energy.data();
   for (uint32_t g = 0; g < C.groups.size(); g++) {
     const massive::Group &G = C.groups[g];
-    if (G.level + (G.ramond ? T.offR : 0) > cut) continue; // (every one of its patterns past the cut: Ring::cutNow)
+    // (every one of its patterns past the cut: Ring::cutNow; by branch a fermion of the inner one has |P| = |j| − a_f
+    // ≥ |j|/2, so its patterns are at least half its level up)
+    if ((C.branches ? 0.5 : 1) * G.level + (G.ramond ? T.offR : 0) > cut) continue;
     if (G.count == 1) { add(energy[G.first], massive::patternWeight(C, T, C.patterns[G.first]), mk.key[ci][g], (int)G.first); continue; }
     if (!T.merged[g]) {
       const uint32_t lead = mk.lead[ci][g], end = G.first + G.count;
@@ -567,7 +581,9 @@ int Ring::massiveLines(int K, double theta, Scratch &s, const Out &o) const {
     for (uint32_t p = G.first; p < G.first + G.count; p++) {
       const uint32_t node = C.patterns[p].node;
       const double w = s.weight[p];
-      sw += w; sr += w * s.nodeRe[node]; si += w * s.nodeIm[node];
+      double re = s.nodeRe[node], im = s.nodeIm[node];
+      massive::zeroCross(C, cr, ci2, C.patterns[p], re, im);
+      sw += w; sr += w * re; si += w * im;
     }
     if (sw > 0) { xr[j] = sr / sw; xi[j] = si / sw; }
   }
@@ -854,11 +870,12 @@ constexpr double SLIDE_MAX = 0.6;
 constexpr double MASS_SLIDE = 2;
 // What a slide moves on a ring of theory t whose radius is going to R: A slide moves' choice, where the ring has it, and
 // its rotation where it has not, as the page offers them (2dcft-params.js slideTargets): a flux on the circle alone, and
-// not while a mass at the Dirac point leaves it nothing to thread; a mass at the two free-fermion points
+// not while the Dirac point's mass above 0 leaves it nothing to thread (2dcft-massive.h); a mass at the two
+// free-fermion points
 int CftEngine::slideTarget(Theory t, double R) const {
   const int to = (int)std::lround(P[p::slideTo]);
   const bool free = massive::kindOf(t, R) != massive::NONE;
-  if (to == slideTo_::flux && t == CIRCLE && !(free && P[p::mass] != 0)) return to;
+  if (to == slideTo_::flux && t == CIRCLE && !(free && P[p::mass] > 0)) return to;
   if (to == slideTo_::mass && free) return to;
   return slideTo_::spin;
 }

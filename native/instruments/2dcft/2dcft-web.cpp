@@ -238,24 +238,33 @@ massive::Kind kindOf(int k) { return k == 2 ? massive::DIRAC : k == 1 ? massive:
 }
 // The free fermion theory t is at radius R: 0 none, 1 Ising, 2 Dirac.
 FORTE_EXPORT int cft_massive_kind(int t, double R) { return massive::kindOf(theoryOf(t), R); }
-// Per Majorana, the NS and R ground states' energies (2π/L): out = E_NS, E_R.
-FORTE_EXPORT void cft_massive_casimir(double mu, double *out) { const massive::Casimir c = massive::casimir(mu); out[0] = c.ns; out[1] = c.r; }
+// Per Majorana, the NS and R ground states' energies (2π/L): out = E_NS, E_R; under a flux af in the fermion's
+// quanta (the Dirac fermion's), E(½ + af) and E(af).
+FORTE_EXPORT void cft_massive_casimir(double mu, double *out, double af) { const massive::Casimir c = massive::casimir(mu, af); out[0] = c.ns; out[1] = c.r; }
+namespace {
+// the fermions' flux a ring of kind k at μ takes from a flux Φ (flux quanta) through it, as the engine's
+double fermionsFlux(massive::Kind k, double mu, double flux) { return massive::fermionFlux(k, mu, fluxOf(flux)); }
+}
 FORTE_EXPORT double cft_massive_gap(int k, double mu) { return massive::gap(kindOf(k), mu); }
 FORTE_EXPORT double cft_massive_ceff(int k, double mu) { return massive::cEff(kindOf(k), mu); }
 // The ensemble at β turning at Ω: out = Z, ⟨E⟩, −∂⟨E⟩/∂β, ⟨h⟩, ⟨h̄⟩ (h, h̄ = (E ± P)/2).
-FORTE_EXPORT void cft_massive_ensemble(int k, double mu, double beta, double omega, double *out) {
-  const Ensemble e = massive::ensemble(kindOf(k), mu, beta, omega);
+// (flux: Φ/Φ₀ through the ring, which the Dirac fermion's two-vacua side takes)
+FORTE_EXPORT void cft_massive_ensemble(int k, double mu, double beta, double omega, double *out, double flux) {
+  const Ensemble e = massive::ensemble(kindOf(k), mu, beta, omega, nullptr, fermionsFlux(kindOf(k), mu, flux));
   out[0] = e.Z; out[1] = e.mean; out[2] = e.slope; out[3] = e.h; out[4] = e.hb;
 }
-FORTE_EXPORT double cft_massive_beta(int k, double mu, double mean, double omega) { return massive::solveBeta(kindOf(k), mu, mean, omega); }
+FORTE_EXPORT double cft_massive_beta(int k, double mu, double mean, double omega, double flux) {
+  return massive::solveBeta(kindOf(k), mu, mean, omega, 0, 60, nullptr, 1e-12, nullptr, nullptr, fermionsFlux(kindOf(k), mu, flux));
+}
 // The catalog's patterns up to a level (Σ n|k|): (E, R, level, count) records, at most max. Returns how many it wrote.
-FORTE_EXPORT int cft_massive_patterns(int k, double mu, double levelMax, double *out, int max) {
+FORTE_EXPORT int cft_massive_patterns(int k, double mu, double levelMax, double *out, int max, double flux) {
   const massive::Kind kind = kindOf(k);
   if (kind == massive::NONE) return 0;
   const massive::Catalog &C = massive::catalog(kind, mu);
   static massive::Tables *T = nullptr;
   if (!T) { T = new massive::Tables(); T->reserve(); }
-  T->build(C, mu, 1, 0, massive::casimir(mu));
+  const double af = fermionsFlux(kind, mu, flux);
+  T->build(C, mu, 1, 0, massive::casimir(mu, af), 0, af);
   int n = 0;
   for (std::size_t p = 0; p < C.patterns.size() && n < max; p++) {
     const massive::Pattern &P = C.patterns[p];
@@ -268,17 +277,42 @@ FORTE_EXPORT int cft_massive_patterns(int k, double mu, double levelMax, double 
 }
 // Every state of the catalog's patterns with E ≤ Emax (2π/L, over the NS vacuum): (E, P, count, R, level) records,
 // a pattern's states by their momenta (each mode's signs), at most max. Returns how many it wrote.
-FORTE_EXPORT int cft_massive_states(int k, double mu, double Emax, double *out, int max) {
+FORTE_EXPORT int cft_massive_states(int k, double mu, double Emax, double *out, int max, double flux) {
   const massive::Kind kind = kindOf(k);
   if (kind == massive::NONE) return 0;
   const massive::Catalog &C = massive::catalog(kind, mu);
   massive::Tables T;
-  T.build(C, mu, 1, 0, massive::casimir(mu));
+  const double af = fermionsFlux(kind, mu, flux);
+  T.build(C, mu, 1, 0, massive::casimir(mu, af), 0, af);
   int n = 0;
   std::vector<double> dist, next; // counts by momentum, offset by off
   for (const massive::Pattern &P : C.patterns) {
     const double E = massive::patternEnergy(C, T, P);
     if (E > Emax) continue;
+    if (C.branches) {
+      // by branch: each filled state's momentum ±(|j| ± a_f), in halves of a whole and in a_f, (x, c): P = x/2 + c·a_f
+      std::vector<std::pair<std::pair<int, int>, double>> st{{{0, 0}, 1}}, nx;
+      const auto spread = [&](const std::vector<std::pair<std::pair<int, int>, double>> &ways) {
+        nx.clear();
+        for (const auto &[at, c] : st)
+          for (const auto &[d, w] : ways) {
+            const std::pair<int, int> y{at.first + d.first, at.second + d.second};
+            auto it = std::find_if(nx.begin(), nx.end(), [&](const auto &e) { return e.first == y; });
+            if (it == nx.end()) nx.push_back({y, c * w}); else it->second += c * w;
+          }
+        st.swap(nx);
+      };
+      if (P.ramond && P.zero == 1) spread({{{0, 1}, 1}, {{0, -1}, 1}}); // the zero modes at ±a_f (both: 0)
+      for (uint32_t i = P.first; i < P.first + P.count; i++) {
+        const int q = C.occ[i].k2, k2 = q >> 1, c = q & 1 ? -1 : 1;
+        if (C.occ[i].n == 1) spread({{{k2, c}, 1}, {{-k2, -c}, 1}});
+      }
+      for (const auto &[at, c] : st) {
+        if (n < max) { double *o = out + 5 * n; o[0] = E; o[1] = 0.5 * at.first + at.second * af; o[2] = c; o[3] = P.ramond; o[4] = C.groups[P.group].level; }
+        n++;
+      }
+      continue;
+    }
     const int range = 2 * (int)std::ceil(C.levelMax) + 4; // |P| ≤ Σ n|k| ≤ levelMax, in halves
     const int off = range;
     dist.assign(2 * range + 1, 0); dist[off] = P.ramond ? (C.species == 2 ? (P.zero == 1 ? 2 : 1) : 1) : 1;

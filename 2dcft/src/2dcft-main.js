@@ -95,7 +95,8 @@ let play = null;
 function playing() {
   if (play) return play;
   const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
-  const threaded = r.theory === 'circle' && !r.mass && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
+  // (a flux threads the circle, and the Dirac point under its mass below 0: 2dcft-params.js fluxOn)
+  const threaded = r.theory === 'circle' && !(r.mass > 0) && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
   if (r.probe === 'heat') {
     const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, flux: r.flux, mass: r.mass });
     play = { ring: r, ...got };
@@ -577,7 +578,8 @@ animate(() => {
 
 // Under a mass (the Ising model, the Dirac point): each pattern of particles' E/E_gap against mL = 2πμ, on an
 // asinh scale so the crossover near criticality has room. Each sign of the mass has its own states (the Ising
-// model's ordered side keeps the Ramond sector's even states, 2dcft-massive.h), so each side is drawn alone.
+// model's ordered side and the Dirac point's left keep the Ramond sector's even states, 2dcft-massive.h), so each
+// side is drawn alone; the Dirac point's left under the controls' flux, which it takes (E over the gap with none).
 const FLOW_MU = 4, FLOW_MU0 = 0.25, FLOW_LEVEL = 4;
 let flowMasses = null;
 function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
@@ -590,21 +592,22 @@ function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
   ctx.textAlign = 'right';
   for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
-  if (!flowMasses || flowMasses.kind !== kind) {
-    // per side, the patterns up to level 4 at N masses out from criticality (the same patterns, in the same order)
-    const N = 96, sides = [];
-    for (const sign of [-1, 1]) {
-      const mus = [], rows = [];
-      for (let i = 0; i <= N; i++) {
-        const mu = sign * FLOW_MU * Math.sinh((i / N) * Math.asinh(FLOW_MU / FLOW_MU0)) * (FLOW_MU0 / FLOW_MU) || sign * 1e-7;
-        const g = model.massive.gap(kind, mu);
-        mus.push(mu); rows.push(model.massive.patterns(kind, mu, FLOW_LEVEL).map((p) => ({ v: p.E / g, ramond: p.ramond })));
-      }
-      sides.push({ mus, rows });
+  const flux = kind === 'dirac' ? model.fluxOf(P.flux) : 0;
+  // per side, the patterns up to level 4 at N masses out from criticality (the same patterns, in the same order); each
+  // side kept until its kind or flux changes (the right side takes none)
+  const side = (sign) => {
+    const key = `${kind} ${sign < 0 ? flux : 0}`, old = flowMasses?.[sign];
+    if (old && old.key === key) return old;
+    const N = 96, mus = [], rows = [];
+    for (let i = 0; i <= N; i++) {
+      const mu = sign * FLOW_MU * Math.sinh((i / N) * Math.asinh(FLOW_MU / FLOW_MU0)) * (FLOW_MU0 / FLOW_MU) || sign * 1e-7;
+      const g = model.massive.gap(kind, mu);
+      mus.push(mu); rows.push(model.massive.patterns(kind, mu, FLOW_LEVEL, 4000, sign < 0 ? flux : 0).map((p) => ({ v: p.E / g, ramond: p.ramond })));
     }
-    flowMasses = { kind, sides };
-  }
-  for (const { mus, rows } of flowMasses.sides) {
+    return { key, mus, rows };
+  };
+  flowMasses = { [-1]: side(-1), 1: side(1) };
+  for (const { mus, rows } of [flowMasses[-1], flowMasses[1]]) {
     for (let j = 0; j < rows[0].length; j++) {
       if (!(rows[0][j].v > 0)) continue;
       ctx.strokeStyle = rows[0][j].ramond ? css('--accent-2') : css('--accent'); ctx.globalAlpha = 0.7; ctx.beginPath();
@@ -619,9 +622,10 @@ function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
   ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
   const xm = X(Math.max(-FLOW_MU, Math.min(FLOW_MU, P.mass))); ctx.beginPath(); ctx.moveTo(xm, padT); ctx.lineTo(xm, y0); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
-  if (kind === 'ising') {
+  {
     // each side's name in its top corner, on a backing so the curves under it don't hide it
-    for (const [text, align, x] of [['T < T_c, ordered', 'left', padL + 4], ['T > T_c, disordered', 'right', w - padR - 4]]) {
+    const names = kind === 'ising' ? ['T < T_c, ordered', 'T > T_c, disordered'] : [`two vacua${flux ? `, Φ = ${P.flux.toFixed(2)} Φ₀` : ''}`, 'one vacuum'];
+    for (const [text, align, x] of [[names[0], 'left', padL + 4], [names[1], 'right', w - padR - 4]]) {
       const tw = ctx.measureText(text).width, x0 = align === 'left' ? x : x - tw;
       ctx.fillStyle = 'rgba(11, 12, 15, 0.8)'; ctx.fillRect(x0 - 3, padT + 1, tw + 6, 14);
       ctx.fillStyle = css('--muted'); ctx.textAlign = align; ctx.fillText(text, x, padT + 11);
@@ -677,11 +681,13 @@ animate(() => {
   const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
   // under a mass, the free fermion's states, h and h̄ (E ± P)/2 (2dcft-massive.h)
   const kind = ring.mass ? fermionOf(t, R) : null, g = kind ? model.massive.gap(kind, ring.mass) : model.gapOf(t, R);
-  // under a flux (the circle's), the twisted sector's states, each Δ from its ground state's, d0 (2dcft-model.h)
+  // under a flux (the circle's), the twisted sector's states, each Δ from its ground state's, d0 (2dcft-model.h); and
+  // the Dirac fermion's below 0, whose states the flux moves (2dcft-massive.h)
   const a = t === 'circle' && !kind ? model.fluxOf(ring.flux ?? 0) : 0, d0 = a ? (a / (R >= 1 ? R : 1 / R)) ** 2 / 2 : 0;
-  const key = kind ? `${kind} ${ring.mass}` : `${t} ${R.toFixed(4)} ${a.toFixed(4)}`;
+  const mflux = kind === 'dirac' && ring.mass < 0 ? model.fluxOf(ring.flux ?? 0) : 0;
+  const key = kind ? `${kind} ${ring.mass} ${mflux.toFixed(4)}` : `${t} ${R.toFixed(4)} ${a.toFixed(4)}`;
   if (!statesOf || statesOf.key !== key) {
-    statesOf = { key, states: kind ? model.massive.states(kind, ring.mass, STATES_TOP * g, 6000).map((st) => ({ h: (st.E + st.P) / 2, hb: (st.E - st.P) / 2, count: st.count }))
+    statesOf = { key, states: kind ? model.massive.states(kind, ring.mass, STATES_TOP * g, 6000, mflux).map((st) => ({ h: (st.E + st.P) / 2, hb: (st.E - st.P) / 2, count: st.count }))
       : model.states(t, R, STATES_TOP * g + d0, 6000, a) };
   }
   const S = Math.max(4, Math.ceil(STATES_TOP * g + 1));
