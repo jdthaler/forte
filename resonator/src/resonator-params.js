@@ -47,7 +47,8 @@ export const GROUPS = [
     params: [
       { id: 'hammer', label: 'Hammer', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v === 0 ? 'off (silent keys)' : pct(v)),
         hint: 'How hard the piano\'s own hammers strike as the keys go down. Off, the keys only lift the dampers and start the coils, as McPherson\'s second keyboard did, so every note grows out of silence; up, the hammer gives the attack and the coil the sustain.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys play (a MIDI keyboard\'s velocity does the same): the coil current, from a quarter of Drive at the softest to all of it, and the hammer\'s speed when Hammer is up. The string swells the same way, only louder.' },
       { id: 'unison', label: 'Unison detune', min: 0, max: 4, def: 0.8, step: 0.05, fmt: (v) => `${v.toFixed(2)} ¢`,
         hint: 'How far a note\'s two or three strings are tuned apart. They beat, and the loop locks to the note they make together.' },
       { id: 'losses', label: 'String losses', min: 0.3, max: 3, def: 1, log: true, fmt: (v) => `× ${v.toFixed(2)}`,

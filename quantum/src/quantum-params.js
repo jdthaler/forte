@@ -23,7 +23,8 @@ export const GROUPS = [
     params: [
       { id: 'lock', label: 'Lock the revival time to a tempo', face: 'toggle', faceLabel: 'Lock to tempo', type: 'checkbox', def: true,
         hint: 'Each key gets the n̄ whose revival time is the set number of beats, so every note returns on the beat.', showIf: notHO },
-      { id: 'bpm', label: 'Tempo', min: 40, max: 200, def: 90, step: 1, fmt: (v) => `${v.toFixed(0)} BPM`, showIf: (P) => P.lock && notHO(P) },
+      { id: 'bpm', label: 'Tempo', min: 40, max: 200, def: 90, step: 1, fmt: (v) => `${v.toFixed(0)} BPM`, showIf: (P) => P.lock && notHO(P),
+        hint: 'The tempo the revival time is counted in: each key\'s packet re-forms every T_rev beats of it, so the notes return on the beat. A faster tempo means shorter revivals, which each key gets from a smaller n̄.' },
       { id: 'beats', label: 'Revival time T_rev', min: 0.5, max: 8, def: 2, step: 0.25, fmt: (v) => `${v} beats`,
         hint: 'The packet re-forms (half a period shifted) at T_rev/2, exactly at T_rev; at T_rev/q it is q (or q/2) copies.', showIf: (P) => P.lock && notHO(P) },
       { id: 'nbar', label: 'Mean level n̄', min: 3, max: 1000, def: 40, log: true, fmt: (v) => v.toFixed(v < 10 ? 1 : 0),
@@ -42,7 +43,8 @@ export const GROUPS = [
       { id: 'dephase', label: 'Pure dephasing rate Γ_φ = 1/T_φ', min: 0, max: 10, def: 0, step: 0.01, fmt: (v) => (v > 0 ? `${v.toFixed(2)} s⁻¹ (T_φ ${s(1 / v)})` : 'off'),
         hint: 'Phase noise on the classical motion: coherence between levels k apart decays at k²Γ_φ. Kills revivals (and fractional ones first), keeps the attack. Mod wheel.' },
       { id: 'release', label: 'Release quench', min: 0.02, max: 2, def: 0.3, log: true, fmt: s, hint: 'Lifting the key ionises the packet: its population leaves at 1/T.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.75, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.75, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys play (a MIDI keyboard\'s velocity does the same): how loud the launched packet is heard. Its spread and its revivals, and so its tone, are the same at every velocity.' },
     ],
   },
   {

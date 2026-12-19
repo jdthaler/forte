@@ -25,7 +25,10 @@ replace the bar physics with yours.
   frequencies) are fine.
 * **Knobs are physical.** Each parameter has a unit and a meaning: a
   length, a stiffness, a gap, a temperature. Its hint says what it does
-  to the sound. Expose the things the real instrument hides (where the
+  to the sound, and must be true. Every control has one, the computer
+  keys' velocity included: `test/site-tests.mjs` fails on a control
+  without one (but the Output group's Room and Volume, and the custom
+  temperament's notes after the first). Expose the things the real instrument hides (where the
   hammer lands, the pickup's offset) and let them go beyond the real
   instrument's range.
 * **Tested against something independent.** That means a textbook result

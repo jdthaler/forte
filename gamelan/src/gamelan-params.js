@@ -60,7 +60,8 @@ export const GROUPS = [
     params: [
       { id: 'mallet', label: 'Mallet softness (× the instrument’s)', min: 0.25, max: 4, def: 1, log: true, step: 0.01, fmt: (v) => `${v.toFixed(2)} ×`,
         hint: 'How long the mallet stays on: a gangsa’s and saron’s hard wooden mallets 0.3 ms at C4, a bonang’s cord-wound sticks 1 ms, a gong’s padded beater 2.5 ms (longer on lower notes, a bigger gong’s beater bigger, and on softer strokes). The longer the contact, the fewer overtones it reaches.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys strike (a MIDI keyboard\'s velocity does the same). The stroke\'s force goes with it, and its contact shortens as v^(−1/5) (Hertz), so a harder stroke is louder and reaches more of the upper modes.' },
     ],
   },
   {

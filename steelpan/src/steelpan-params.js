@@ -53,7 +53,8 @@ export const GROUPS = [
         hint: 'Held notes are rolled: the two sticks strike again and again, at this fraction of the first stroke. The mod wheel sets it, and a note’s own MPE slide rolls that note.' },
       { id: 'rollRate', label: 'Roll speed', min: 4, max: 24, def: 12, step: 0.5, fmt: (v) => `${v.toFixed(1)} strokes/s`,
         hint: 'Strokes per second, both sticks together.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys strike (a MIDI keyboard\'s velocity does the same): the stick\'s speed. A faster stick leaves sooner (its contact goes as v^(−1/5), Hertz), and the dome\'s bigger swing passes the fundamental\'s energy up its ladder of harmonics: a loud stroke is brighter, not just louder.' },
     ],
   },
   {
