@@ -18,6 +18,7 @@
 import { pathToFileURL } from 'node:url';
 import { FORTE_VERSION } from '../shared/registry.js';
 import { released } from './plugin-release.mjs';
+import { fileName } from '../shared/plugins.js';
 
 // Never change it: Windows knows an installed Forte by it, so a newer installer upgrades it.
 export const APP_ID = '{8C2E6B1F-4F0A-4E7B-9C3D-5A1F7E2B9D64}';
@@ -29,14 +30,14 @@ const q = (s) => `"${String(s).replaceAll('"', '""')}"`;
 export function script(folder, instruments = released()) {
   const files = [], icons = [], comps = [];
   for (const i of instruments) {
-    const c = `instruments\\${i.id}`;
+    const c = `instruments\\${i.id}`, f = fileName(i.name);
     comps.push(`Name: ${q(c)}; Description: ${q(i.name)}; Types: full`);
     files.push(
-      `Source: ${q(`${folder}\\${i.name}.vst3\\*`)}; DestDir: ${q(`{commoncf64}\\VST3\\${i.name}.vst3`)}; Components: vst3 and ${c}; Flags: ignoreversion recursesubdirs createallsubdirs`,
-      `Source: ${q(`${folder}\\${i.name}.clap`)}; DestDir: "{commoncf64}\\CLAP"; Components: clap and ${c}; Flags: ignoreversion`,
-      `Source: ${q(`${folder}\\${i.name}.exe`)}; DestDir: "{app}"; Components: apps and ${c}; Flags: ignoreversion`,
+      `Source: ${q(`${folder}\\${f}.vst3\\*`)}; DestDir: ${q(`{commoncf64}\\VST3\\${f}.vst3`)}; Components: vst3 and ${c}; Flags: ignoreversion recursesubdirs createallsubdirs`,
+      `Source: ${q(`${folder}\\${f}.clap`)}; DestDir: "{commoncf64}\\CLAP"; Components: clap and ${c}; Flags: ignoreversion`,
+      `Source: ${q(`${folder}\\${f}.exe`)}; DestDir: "{app}"; Components: apps and ${c}; Flags: ignoreversion`,
     );
-    icons.push(`Name: ${q(`{autoprograms}\\Forte\\${i.name}`)}; Filename: ${q(`{app}\\${i.name}.exe`)}; Components: apps and ${c}`);
+    icons.push(`Name: ${q(`{autoprograms}\\Forte\\${i.name}`)}; Filename: ${q(`{app}\\${f}.exe`)}; Components: apps and ${c}`);
   }
   const [major = 0, minor = 0, patch = 0] = FORTE_VERSION.split(/[.-]/).map((n) => parseInt(n, 10) || 0);
   return `; Forte's Windows installer, written by tools/windows-installer.mjs (don't edit: run it again)

@@ -4,7 +4,7 @@
 //
 // Usage: node tools/plugin-release.mjs              prints the notes (Markdown)
 //        node tools/plugin-release.mjs --tag        prints the default tag, plugins-v<Forte version>
-//        node tools/plugin-release.mjs --plugins    prints "<id><TAB><name>" for each instrument
+//        node tools/plugin-release.mjs --plugins    prints "<id><TAB><file name>" for each instrument
 //                                                   with plugins (tools/package-plugins.sh)
 //        node tools/plugin-release.mjs --files      prints every archive (and installer and package)
 //                                                   a release must hold
@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { FORTE_VERSION } from '../shared/registry.js';
-import { APP, PACKAGES, SYSTEMS, archive, withPlugins } from '../shared/plugins.js';
+import { APP, PACKAGES, SYSTEMS, archive, fileName, withPlugins } from '../shared/plugins.js';
 
 export const ASSETS = Object.fromEntries(SYSTEMS.map(([name, suffix]) => [name, archive(null, suffix)]));
 export const FORMATS = { macOS: 'AU, VST3, CLAP, standalone (Apple silicon and Intel, macOS 10.15 or later)', Windows: 'VST3, CLAP, standalone (64-bit)', Linux: 'VST3, CLAP, standalone (x86-64)' };
@@ -72,7 +72,7 @@ export function notes() {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) { // (a plain file:// + path fails on Windows)
   const arg = process.argv[2];
   console.log(arg === '--tag' ? `plugins-v${FORTE_VERSION}`
-    : arg === '--plugins' ? released().map((i) => `${i.id}\t${i.name}`).join('\n')
+    : arg === '--plugins' ? released().map((i) => `${i.id}\t${fileName(i.name)}`).join('\n')
     : arg === '--manifest' ? manifest()
     : arg === '--files' ? [...[null, ...released().map((i) => i.id)].flatMap((id) => SYSTEMS.flatMap(([, suffix, formats]) => [archive(id, suffix), ...formats.map((f) => archive(id, suffix, f))])),
       ...SYSTEMS.map(([, suffix]) => archive(APP, suffix)),

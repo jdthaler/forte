@@ -13,7 +13,7 @@ import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, morphControl, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
-import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine } from '../shared/plugins.js';
+import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
 import { EXPRESSION } from '../shared/expression.js';
@@ -444,8 +444,18 @@ test('the release\'s archives are the ones CI packages and the pages link to', (
   const iss = installerScript('Forte plugins');
   assert.ok(iss.includes(`OutputBaseFilename=${SETUP}`) && `${SETUP}.exe` === archive(null, 'windows-setup.exe'), 'the installer is named as All Plugins links it');
   assert.ok(iss.includes(`AppId=${APP_ID.replace('{', '{{')}`), 'the installer keeps its AppId, so a newer one upgrades');
-  for (const i of withPlugins()) for (const line of [`Name: "instruments\\${i.id}"; Description: "${i.name}"`, `"Forte plugins\\${i.name}.vst3\\*"`, `"Forte plugins\\${i.name}.clap"`, `"Forte plugins\\${i.name}.exe"`])
+  for (const i of withPlugins()) for (const line of [`Name: "instruments\\${i.id}"; Description: "${i.name}"`, `"Forte plugins\\${fileName(i.name)}.vst3\\*"`, `"Forte plugins\\${fileName(i.name)}.clap"`, `"Forte plugins\\${fileName(i.name)}.exe"`])
     assert.ok(iss.includes(line), `the installer has ${line}`);
+  // a plugin's files are named in plain ASCII, which every tool on every system can open (the VST3
+  // SDK's validator on Windows couldn't find "Clavecin électrique.vst3"); the build names them so
+  assert.equal(fileName('Clavecin électrique'), 'Clavecin electrique');
+  for (const i of withPlugins()) {
+    const f = fileName(i.name);
+    assert.match(f, /^[ -~]+$/, `${i.id}: its plugins' file name "${f}" is plain ASCII`);
+    const info = read(`native/instruments/${i.id}/${i.id}-info.cmake`);
+    assert.equal(info.includes(`set(FORTE_FILE_NAME "${f}")`), f !== i.name, `${i.id}-info.cmake gives its file name when it differs (node tools/gen-native-params.mjs)`);
+  }
+  assert.ok(read('native/cmake/forte.cmake').includes('OUTPUT_NAME "${file}"'), 'forte.cmake names the plugins\' files by FORTE_FILE_NAME');
   const ci = read('.github/workflows/native.yml');
   assert.ok(ci.includes('tools/test-linux-packages.sh') && ci.includes("Setup @('/COMPONENTS="), 'native.yml tries the packages and the installer');
   // every standalone app has its icon, drawn by tools/make-icons.py (forte.cmake passes them on)
