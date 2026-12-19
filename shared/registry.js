@@ -369,6 +369,15 @@ export const INSTRUMENTS = [
     accent: '#e08a5f',
   },
   {
+    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', ready: true, version: '0.1.0', trim: -3.5,
+    plugin: { code: 'ClEl', ready: true },
+    after: 'Jean-Baptiste Delaborde’s electric harpsichord (1759)',
+    tagline: 'An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.',
+    physics: 'Electrostatics · a charge shuttle · sparks in air · hemispherical bells by finite elements',
+    vibrates: 'solids', notes: 'hold',
+    accent: '#9fb8ff',
+  },
+  {
     id: 'calliope', name: 'Steam Calliope', section: 'experimental', ready: true, version: '0.1.0', trim: -3,
     plugin: { code: 'Call', ready: true },
     after: 'Joshua Stoddard’s steam calliope (1855) and the Delta Queen’s (1923)',

@@ -95,6 +95,7 @@ const OFF_IN_PRESETS = {
   organ: ['glide', 'press'],
   telharmonium: ['glide'],
   cellulophone: ['glide'],
+  clavecin: ['press'],
   blackhole: ['lift'],
   showers: ['lift'],
   whistlers: ['lift'],

@@ -46,7 +46,8 @@ export async function measureAll() {
   for (const { id } of INSTRUMENTS.filter((i) => i.ready)) {
     const I = await loadInstrument(id), P = defaultsOf(I);
     const pl = new Player(I, await loadEngine(I), FS, P);
-    const key = Math.min(Math.max(KEY, I.range[0]), I.range[1]);
+    const [lo, hi] = I.compass?.keys ?? I.range; // the keys it plays at its defaults
+    const key = Math.min(Math.max(KEY, lo), hi);
     const out = pl.render(SEC, [[0, 'on', key, P.velocity ?? I.keyVelocity ?? 0.75]]);
     const [L, Rr] = applyChain({ ...I, id: '' }, out, P, FS, { room: false }); // trim: added by the caller
     rows.push({ id, ...measure([L, Rr]) });
