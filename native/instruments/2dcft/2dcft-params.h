@@ -237,7 +237,7 @@ inline const Preset kPresets[] = {
   {"The excited twist field τ of the four-state Potts model", kPreset38, 5},
   {"Half a flux quantum: the antiperiodic ring", kPreset39, 2},
   {"A quarter flux quantum: each momentum split", kPreset40, 2},
-  {"Slide threads a flux through each key's ring", kPreset41, 2},
+  {"Slide threads a flux through each key’s ring", kPreset41, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickups}, {113, p::rotation}, {114, p::radius}};

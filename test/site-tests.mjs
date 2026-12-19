@@ -581,9 +581,7 @@ test('the site links to the repository\'s files on live, the branch it is publis
 });
 
 test('what a player reads has typeset quotes, ’ and ‘, never straight ones (node tools/apostrophes.mjs --fix)', () => {
-  // the 2d CFTs are typeset once the Quench from the D and E models' boundary states is in (pull
-  // request 375), so as not to clash with it
-  const left = strays().filter((s) => !s.file.startsWith('2dcft/'));
+  const left = strays();
   assert.deepEqual(left, [], left.map((s) => `${s.file}: ${s.count}`).join(', '));
   // the checker reads string literals, not code, comments or regular expressions, and leaves a foot alone
   const js = typesetFile('x.js', "// it's\nconst a = 'the key\\'s', b = `${name}'s ${'x'}`, c = \"16' stop\", d = /'s/;\n");

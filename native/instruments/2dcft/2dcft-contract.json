@@ -98,6 +98,6 @@
     {"name":"The excited twist field τ of the four-state Potts model","values":{"probe":"primary","theory":"orbifold","radius":2,"twist":"tau","cooling":2.5}},
     {"name":"Half a flux quantum: the antiperiodic ring","values":{"flux":0.5,"radius":3}},
     {"name":"A quarter flux quantum: each momentum split","values":{"flux":0.25,"radius":3}},
-    {"name":"Slide threads a flux through each key's ring","values":{"slideTo":"flux","radius":3}}
+    {"name":"Slide threads a flux through each key’s ring","values":{"slideTo":"flux","radius":3}}
   ]
 }
