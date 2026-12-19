@@ -1,5 +1,5 @@
-forte 2dcft 0.7.0
-theory 3
+forte 2dcft 0.8.0
+theory 4
 below 0
 one 0
 above 0
@@ -10,10 +10,10 @@ k 5
 p 5
 ck 3
 cl 3
-radius 1.618034
+radius 1.4142140000000001
 lock 0
 flux 0
-mass -1
+mass -0.5
 probe 0
 twist 0
 momentum 1
@@ -30,7 +30,7 @@ press 6
 cooling 4
 damper 0.14999999999999999
 rotation 0
-slideTo 2
+slideTo 1
 pickups 30
 room 0.25
 venue 1
@@ -54,4 +54,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 46
+preset 48

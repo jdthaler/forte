@@ -14,7 +14,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder); the landing page lists those under Plugins.
 
-export const FORTE_VERSION = '0.58.0';
+export const FORTE_VERSION = '0.59.0';
 
 // Where each instrument's page keeps its settings in the browser (the Combinations page reads an
 // instrument's settings from there, as it was left on its own page).
@@ -369,7 +369,7 @@ export const INSTRUMENTS = [
     accent: '#e08a5f',
   },
   {
-    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', ready: true, version: '0.1.0', trim: -3.5,
+    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', ready: true, version: '0.1.1', trim: -3.5,
     plugin: { code: 'ClEl', ready: true },
     after: 'Jean-Baptiste Delaborde’s electric harpsichord (1759)',
     tagline: 'An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.',
@@ -632,7 +632,7 @@ export const INSTRUMENTS = [
     accent: '#ff6ad5',
   },
   {
-    id: '2dcft', name: '2d CFTs', section: 'phenomena', ready: true, version: '0.7.0', trim: -2,
+    id: '2dcft', name: '2d CFTs', section: 'phenomena', ready: true, version: '0.8.0', trim: -2,
     plugin: { code: 'Ckey', ready: true, ns: 'cft' },
     tagline: 'Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
     physics: 'Conformal field theory · the c = 1 catalog · thermal equilibrium on a ring · T-duality · spin and rotation',
