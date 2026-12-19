@@ -22,20 +22,20 @@ An electron that bounces further sees more field, so it sounds a little sharp; i
   {
     title: 'Gas cuts the tracks',
     views: ['The receiver', 'Spectrogram'],
-    preset: "Phase II's gas: tracks a fifth of a millisecond long",
+    preset: "Phase II’s gas: tracks a fifth of a millisecond long",
     play: [note('C4', { dur: 3 }), note('E4', { at: 1, dur: 3 }), note('G4', { at: 2, dur: 3 })],
     text: `The trap is never a perfect vacuum. An electron hitting a gas molecule loses a little energy and **jumps** in frequency (a dot in the receiver view), or is scattered out of the trap and ends (a cross).
 
-At Phase II's pressure each note is a short pitched blip, and the tracks break into the stepped segments of Project 8's real spectrograms.`,
+At Phase II’s pressure each note is a short pitched blip, and the tracks break into the stepped segments of Project 8’s real spectrograms.`,
   },
   {
     title: 'Tritium and the neutrino’s mass',
     views: ['Energies', 'The receiver'],
-    preset: "Tritium: each electron sharp by its neutrino's energy",
+    preset: "Tritium: each electron sharp by its neutrino’s energy",
     play: [chord('C4 E4 G4', { dur: 3 }), chord('C4 E4 G4', { at: 3, dur: 3 })],
-    text: `Tritium β-decays to helium-3, an electron and an antineutrino, sharing 18.6 keV. Each electron's energy is what the antineutrino left it, so each note sounds **its own pitch**, and the energies view fills in the β spectrum.
+    text: `Tritium β-decays to helium-3, an electron and an antineutrino, sharing 18.6 keV. Each electron’s energy is what the antineutrino left it, so each note sounds **its own pitch**, and the energies view fills in the β spectrum.
 
-At the very end of that spectrum, the **endpoint**, the antineutrino gets almost nothing: if it has a mass, the last few eV of the curve bend and the endpoint pulls in. Measuring that shape by frequency is Project 8's goal.`,
+At the very end of that spectrum, the **endpoint**, the antineutrino gets almost nothing: if it has a mass, the last few eV of the curve bend and the endpoint pulls in. Measuring that shape by frequency is Project 8’s goal.`,
   },
   {
     title: 'Relativistic electrons',

@@ -104,7 +104,7 @@ inline const Preset kPresets[] = {
   {"Υ(1S): 5.7 ppm, the narrowest here", kPreset8, 1},
   {"Formed slowly: the η′ swells for 0.3 s, then rings", kPreset9, 2},
   {"A ρ fed while held: a steady tone, formation balancing decay", kPreset10, 2},
-  {"Sargent's rule: Γ ∝ M⁵, a bass that rings under a treble of ticks", kPreset11, 2},
+  {"Sargent’s rule: Γ ∝ M⁵, a bass that rings under a treble of ticks", kPreset11, 2},
   {"One lifetime for every key: Γ the same in hertz", kPreset12, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
@@ -121,7 +121,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "breitwigner", .name = "Breit-Wigner Keyboard", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key an unstable particle, the plainest resonance there is: one mass, the note, and one width. Struck, it rings at its mass and dies in its lifetime, so its spectrum is the Breit–Wigner line: a ρ meson's thud, a Z boson's knock, a J/ψ's needle that rings for minutes.", .auSubtype = "Brei",
+    .description = "Every key an unstable particle, the plainest resonance there is: one mass, the note, and one width. Struck, it rings at its mass and dies in its lifetime, so its spectrum is the Breit–Wigner line: a ρ meson’s thud, a Z boson’s knock, a J/ψ’s needle that rings for minutes.", .auSubtype = "Brei",
     .vst3Id = {0xe8, 0x1b, 0xea, 0x23, 0x9d, 0xfa, 0x9e, 0x36, 0x16, 0x39, 0xfd, 0x57, 0x19, 0x5a, 0xa2, 0xb2},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 13,

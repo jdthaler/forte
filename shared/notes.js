@@ -121,11 +121,11 @@ function load() {
         ? `<nav class="forte-notes-toc" aria-label="Contents">${sections.map((s) => `<a href="#${s.id}">${esc(s.text)}</a>`).join('')}</nav>`
         : '';
       body.innerHTML = `${pluginLink()}${toc}<article class="forte-notes-text">${html}</article>
-        <p class="forte-notes-src">These notes are this instrument's <a href="${REPO}${dir}README.md" target="_blank" rel="noopener">README</a>, with its source code.</p>`;
+        <p class="forte-notes-src">These notes are this instrument’s <a href="${REPO}${dir}README.md" target="_blank" rel="noopener">README</a>, with its source code.</p>`;
     })
     .catch(() => {
       loaded = null; // try again next time
-      body.innerHTML = `${pluginLink()}<p class="forte-notes-status">The notes didn't load. Read them on <a href="${REPO}${dir}README.md" target="_blank" rel="noopener">GitHub</a>.</p>`;
+      body.innerHTML = `${pluginLink()}<p class="forte-notes-status">The notes didn’t load. Read them on <a href="${REPO}${dir}README.md" target="_blank" rel="noopener">GitHub</a>.</p>`;
     });
   return loaded;
 }

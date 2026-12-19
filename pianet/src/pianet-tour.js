@@ -6,7 +6,7 @@ export const TOUR = tour('pianet', [
     title: 'Plucked by sticking',
     views: ['Pad and reed, slow motion', 'Where the pad lets go'],
     play: [note('A3', { dur: 2.5 }), chord('A3 C4 E4', { at: 2.5, dur: 3 })],
-    text: `Ernst Zacharias's Pianet has no hammers. Each steel reed rests against a sticky pad on the key. Pressing the key **lifts** the pad, and the reed, stuck to it, is dragged up with it until the bond peels away from the edge: then the reed is free and rings.
+    text: `Ernst Zacharias’s Pianet has no hammers. Each steel reed rests against a sticky pad on the key. Pressing the key **lifts** the pad, and the reed, stuck to it, is dragged up with it until the bond peels away from the edge: then the reed is free and rings.
 
 Watch the red band under the pad shrink as the crack runs, and the release point in the force plot.`,
   },
@@ -39,8 +39,8 @@ The harmonics in between come from the pickup, whose response is a curved functi
     views: ['Spectrum', 'Pad and reed, slow motion'],
     preset: 'Pianet N: leather pads, electrostatic pickup',
     play: [run('A3 C4 E4 A4', { step: 0.6, dur: 1.2 }), { at: 2.6, set: { offset: 0, plateGap: 0.36 } }, run('A3 C4 E4 A4', { at: 2.7, step: 0.6, dur: 1.2 })],
-    text: `The earlier Pianet N hears the reeds with a charged plate instead of magnets: a capacitor whose gap the reed changes, so it follows the reed's **displacement** rather than its velocity, with more weight in the bass.
+    text: `The earlier Pianet N hears the reeds with a charged plate instead of magnets: a capacitor whose gap the reed changes, so it follows the reed’s **displacement** rather than its velocity, with more weight in the bass.
 
-With the plate's edge level with the reed (the second phrase), the reed passes it symmetrically and only **odd harmonics** are made: hollow, clarinet-like.`,
+With the plate’s edge level with the reed (the second phrase), the reed passes it symmetrically and only **odd harmonics** are made: hollow, clarinet-like.`,
   },
 ]);

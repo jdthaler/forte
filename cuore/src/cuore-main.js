@@ -32,8 +32,8 @@ const backing = attachBacking(shell, {
   id: 'cuore',
   styles: ['sea', 'pulsetube'],
   about: {
-    sea: 'CUORE\'s crystals hear the sea. Waves in the Tyrrhenian and the Adriatic, 50 to 100 km from the Gran Sasso, shake the mountain with microseisms, and the detectors\' noise near 0.6 Hz rises and falls with the waves\' height (the CUORE collaboration, 2024). Here a southern Italian tarantella in 6/8, on the tamburello, rides the swell: louder on each crest, with the surf beneath it.',
-    pulsetube: 'CUORE\'s cryostat is cooled by pulse-tube coolers, each letting helium at high pressure into its cold head and out again 1.4 times a second. Their shaking reaches the crystals, so CUORE times the coolers against one another to cancel as much of it as it can (D\'Addabbo et al. 2018). Here one keeps the beat, a cycle a beat at 84 BPM: the valve\'s thunk, the gas\'s hiss in and its sigh out, the valve\'s motor ticking, and a hand clap on two and four.',
+    sea: 'CUORE’s crystals hear the sea. Waves in the Tyrrhenian and the Adriatic, 50 to 100 km from the Gran Sasso, shake the mountain with microseisms, and the detectors’ noise near 0.6 Hz rises and falls with the waves’ height (the CUORE collaboration, 2024). Here a southern Italian tarantella in 6/8, on the tamburello, rides the swell: louder on each crest, with the surf beneath it.',
+    pulsetube: 'CUORE’s cryostat is cooled by pulse-tube coolers, each letting helium at high pressure into its cold head and out again 1.4 times a second. Their shaking reaches the crystals, so CUORE times the coolers against one another to cancel as much of it as it can (D’Addabbo et al. 2018). Here one keeps the beat, a cycle a beat at 84 BPM: the valve’s thunk, the gas’s hiss in and its sigh out, the valve’s motor ticking, and a hand clap on two and four.',
   },
 });
 
@@ -102,7 +102,7 @@ animate(() => {
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
   ctx.fillText(`${sig(hi / 1.1 * 1e6, 2)} µV`, 2, Y(hi / 1.1) + 3);
   ctx.fillText('0', x0 - 12, Y(0) + 3);
-  ctx.fillText(`seconds in the crystal's time: 0 – ${sig(span, 2)}`, x0, h - 6);
+  ctx.fillText(`seconds in the crystal’s time: 0 – ${sig(span, 2)}`, x0, h - 6);
 }, $('#pulse'));
 
 // The bolometer: the crystal, its thermistor and heater, its clips and frame, and the bias

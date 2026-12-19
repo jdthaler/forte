@@ -31,7 +31,7 @@ export const GROUPS = [
       { id: 'thumb', label: 'Release', min: 0.05, max: 5, def: 0.6, log: true, fmt: (v) => `${ms(v)} (${thumb(v)})`,
         hint: 'How long the thumb takes to let go. A nail flicks off at once and every mode rings: a bright ping. Soft flesh rolls off slowly and cannot reach modes above about 1.5 / release time.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys pluck (a MIDI keyboard\'s velocity does the same): how far the thumb pushes the tine before it lets go, 3 mm at full, or as far as 8 N takes a stiff treble tine. The tine and box are linear, so a harder pluck is louder in the same tone; with Buzzers on, it also throws the caps.' },
+        hint: 'How hard the computer keys pluck (a MIDI keyboard’s velocity does the same): how far the thumb pushes the tine before it lets go, 3 mm at full, or as far as 8 N takes a stiff treble tine. The tine and box are linear, so a harder pluck is louder in the same tone; with Buzzers on, it also throws the caps.' },
       { id: 'ring', label: 'Let the tines ring', perform: true, strip: true, type: 'checkbox', def: true,
         hint: 'A kalimba has no dampers: every tine rings until it dies away. Off, releasing a key lays a fingertip on its tine (unless Space or the pedal is down).' },
     ],

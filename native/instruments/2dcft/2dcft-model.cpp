@@ -68,6 +68,8 @@ bool isMinimal(Theory t) { return minimal::is(t); }
 bool isRational(Theory t) { return rational::is(t); }
 int minimalM(Theory t) { return isMinimal(t) ? minimal::mOf(t) : 0; }
 char minimalSeries(Theory t) { return isMinimal(t) ? minimal::seriesOf(t) : 0; }
+char minimalSide(Theory t) { return isMinimal(t) ? minimal::graphSide(t) : 0; }
+int minimalNodes(Theory t) { return isMinimal(t) ? minimal::nodes(t) : 0; }
 double centralCharge(Theory t) { return isRational(t) ? rational::c(t) : 1; }
 
 namespace {

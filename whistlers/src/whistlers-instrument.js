@@ -22,7 +22,7 @@ export const INSTRUMENT = {
   // MPE: a note's own bend moves it to a field line farther in or out; its slide, before the
   // stroke, is its own line's plasma density (up to ten times the knob's default)
   mpe: { bend: 2, slide: { param: 'density', max: 10 } },
-  glide: 'the field line\'s L-shell: the nose higher or lower', // what a note's own bend does
+  glide: 'the field line’s L-shell: the nose higher or lower', // what a note's own bend does
   aftertouch: 'more chorus', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'a slow lift lets the whistler fade slowly; a fast one sends an echo hopping back from the other hemisphere', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['ducts', 'echo', 'density', 'sferic', 'chorus'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)

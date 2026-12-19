@@ -130,7 +130,7 @@ function update() {
     ['Hammer', `${(d.hammer.mass / ns * 1e3).toFixed(1)} g at ${sim.v0.toFixed(2)} m/s, x = ${(d.xh * 100).toFixed(1)} cm · contact ${sim.contactMs.toFixed(2)} ms, peak ${sim.Fmax.toFixed(0)} N`],
     ['Bridge', B ? `soundboard: Re Y(f₁) = ${sci(ps[0].GV)} s/kg (board mean ${sci(B.Ginf)}) · σ_b = ${sb.toFixed(2)} s⁻¹` : `frame: G = ${sci(P.gFrame)} s/kg · σ_b = ${sb.toFixed(3)} s⁻¹ per string`],
     ['Unison', ns > 1 ? `coupling ${ns}σ_b = ${(ns * sb).toFixed(3)} s⁻¹ vs mistuning 2πΔf = ${dw.toFixed(3)} s⁻¹ → ${dw > ns * sb ? 'they beat' : 'they lock'}` : 'one string'],
-    ['Polarisation', `H sits ${(1200 * Math.log2(ps[0].fH / ps[0].f)).toFixed(2)} ¢ from V · gets sin²α = ${(100 * Math.sin((P.tilt * Math.PI) / 180) ** 2).toFixed(1)} % of the blow's energy`],
+    ['Polarisation', `H sits ${(1200 * Math.log2(ps[0].fH / ps[0].f)).toFixed(2)} ¢ from V · gets sin²α = ${(100 * Math.sin((P.tilt * Math.PI) / 180) ** 2).toFixed(1)} % of the blow’s energy`],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   const t60 = (s) => (6.91 / s >= 100 ? '>100' : (6.91 / s).toFixed(s > 3 ? 2 : 1));

@@ -578,7 +578,7 @@
    }
   },
   {
-   "name": "preset: Pierce's just thirds and sevenths",
+   "name": "preset: Pierce’s just thirds and sevenths",
    "preset": 2,
    "seconds": 1.6,
    "events": [
@@ -793,7 +793,7 @@
    }
   },
   {
-   "name": "preset: Harmonics without the ground tone (Hope-Jones's resultant)",
+   "name": "preset: Harmonics without the ground tone (Hope-Jones’s resultant)",
    "preset": 7,
    "seconds": 1.6,
    "events": [
@@ -1051,7 +1051,7 @@
    }
   },
   {
-   "name": "preset: Arthur Cahill's receiver (1911)",
+   "name": "preset: Arthur Cahill’s receiver (1911)",
    "preset": 13,
    "seconds": 1.6,
    "events": [

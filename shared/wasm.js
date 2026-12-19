@@ -75,7 +75,7 @@ export function wasmEngine(I, { messages } = {}) {
   const check = (exports) => { // a stale build would set the wrong parameters: refuse it
     const n = exports.forte_param_count();
     const ids = Array.from({ length: n }, (_, i) => cString(exports, exports.forte_param_id(i)));
-    if (ids.join() !== params.map((p) => p.id).join()) throw new Error(`${I.id}: the WebAssembly's parameters (${ids}) are not the descriptor's; rebuild it`);
+    if (ids.join() !== params.map((p) => p.id).join()) throw new Error(`${I.id}: the WebAssembly’s parameters (${ids}) are not the descriptor’s; rebuild it`);
     return exports;
   };
   class WasmEngine {

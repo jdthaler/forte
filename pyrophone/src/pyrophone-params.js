@@ -48,7 +48,7 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: "Kastner's pyrophone (flames at ⅓)", p: {} },
+  { name: "Kastner’s pyrophone (flames at ⅓)", p: {} },
   { name: 'Tubes that remember (key-up in the bistable band)', p: { keyup: 0.93 } },
   { name: 'Just past threshold: slow sighs', p: { flame: 1.58 } },
   { name: 'Flame high (68 %): the octave sings', p: { xf: 0.68, listen: 0.2, flame: 2.1 } },

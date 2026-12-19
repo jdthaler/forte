@@ -6,7 +6,7 @@ export const TOUR = tour('hydraulis', [
     title: 'Wind held up by water',
     views: ['Cistern and pumps', 'The wind'],
     play: [chord('G3 D4', { dur: 7 }), run('G4 A4 B4 C5 D5 C5 B4 A4', { at: 1, step: 0.7, dur: 0.65 })],
-    text: `Ctesibius's water organ, from Alexandria in the third century BC. Pumpers push air into a bronze bowl, the *pnigeus*, standing upside down in a cistern of water. The air pushes the water down inside the bowl and up outside it: the **difference in height is the wind pressure**, and the weight of the water holds it nearly steady between strokes.
+    text: `Ctesibius’s water organ, from Alexandria in the third century BC. Pumpers push air into a bronze bowl, the *pnigeus*, standing upside down in a cistern of water. The air pushes the water down inside the bowl and up outside it: the **difference in height is the wind pressure**, and the weight of the water holds it nearly steady between strokes.
 
 Listen under the tune for the wind swelling a little with each stroke.`,
   },

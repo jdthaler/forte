@@ -90,6 +90,7 @@
     {"name":"Quench of the tricritical Ising model","values":{"probe":"quench","theory":"minimal","series":"A","m":4,"energy":4}},
     {"name":"Quench of the ℤ₅ parafermions","values":{"probe":"quench","theory":"parafermions","k":5,"energy":4}},
     {"name":"Quench of Ising from its free boundary: no σ","values":{"probe":"quench","theory":"minimal","series":"A","m":3,"cardyS":2,"energy":4}},
+    {"name":"Quench of the Potts model from its free boundary","values":{"probe":"quench","theory":"minimal","series":"D","m":5,"cardyS":2,"energy":4}},
     {"name":"Quench of the orbifold from its middle: even momenta","values":{"probe":"quench","theory":"orbifold","radius":2,"braneAt":0.5,"energy":4}},
     {"name":"Quench from a wrapped brane (Neumann)","values":{"probe":"quench","brane":"neumann","radius":1.2,"energy":4}},
     {"name":"The SU(2) current J⁺ on a warm ring at R = 1","values":{"probe":"primary","radius":1,"momentum":1,"winding":1,"ringTemp":1,"pickups":90,"cooling":2.5}},

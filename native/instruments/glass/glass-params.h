@@ -103,7 +103,7 @@ inline const PresetValue kPreset9[] = {{p::rough, 0.08}};
 inline const PresetValue kPreset10[] = {{p::treadle, 0.25}};
 inline const PresetValue kPreset11[] = {{p::loss, 0.002}};
 inline const Preset kPresets[] = {
-  {"Franklin's armonica", nullptr, 0},
+  {"Franklin’s armonica", nullptr, 0},
   {"Perfect bowls, even treadle (no warble)", kPreset1, 2},
   {"Lazy treadle (slow warble)", kPreset2, 1},
   {"Fast treadle (big bowls struggle)", kPreset3, 1},

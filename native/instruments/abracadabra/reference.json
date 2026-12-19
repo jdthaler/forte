@@ -535,7 +535,7 @@
    }
   },
   {
-   "name": "preset: At the CAST limit: lost in the SQUID's noise",
+   "name": "preset: At the CAST limit: lost in the SQUID’s noise",
    "preset": 1,
    "seconds": 1.6,
    "events": [
@@ -707,7 +707,7 @@
    }
   },
   {
-   "name": "preset: A galaxy cluster's hot halo: a band of noise",
+   "name": "preset: A galaxy cluster’s hot halo: a band of noise",
    "preset": 5,
    "seconds": 1.6,
    "events": [

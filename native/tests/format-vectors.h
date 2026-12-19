@@ -2766,8 +2766,8 @@ inline const forte::FormatSegment kF1375[] = {{kNoLimit, "Q = ", "", 1, 0, 1, fa
 inline const Case kC1375[] = {{1000000, "Q = 1.0×10⁶"}, {3162277.660168379, "Q = 3.2×10⁶"}, {9999999.999999998, "Q = 1.0×10⁷"}, {31622776.60168379, "Q = 3.2×10⁷"}, {99999999.99999997, "Q = 1.0×10⁸"}, {316227766.016838, "Q = 3.2×10⁸"}, {1000000000, "Q = 1.0×10⁹"}, {30000000, "Q = 3.0×10⁷"}};
 inline const forte::FormatSegment kF1376[] = {{kNoLimit, "", " K", 1, 0, 2, false, false, false, false}};
 inline const Case kC1376[] = {{1.6, "1.60 K"}, {3.35, "3.35 K"}, {5.050000000000001, "5.05 K"}, {6.800000000000001, "6.80 K"}, {8.55, "8.55 K"}, {10.25, "10.25 K"}, {12, "12.00 K"}, {2, "2.00 K"}};
-inline const forte::FormatSegment kF1377[] = {{kNoLimit, "", " × a bunch's", 1, 0, 2, false, false, false, false}};
-inline const Case kC1377[] = {{0.5, "0.50 × a bunch's"}, {1.42, "1.42 × a bunch's"}, {2.33, "2.33 × a bunch's"}, {3.25, "3.25 × a bunch's"}, {4.17, "4.17 × a bunch's"}, {5.08, "5.08 × a bunch's"}, {6, "6.00 × a bunch's"}, {3, "3.00 × a bunch's"}};
+inline const forte::FormatSegment kF1377[] = {{kNoLimit, "", " × a bunch’s", 1, 0, 2, false, false, false, false}};
+inline const Case kC1377[] = {{0.5, "0.50 × a bunch’s"}, {1.42, "1.42 × a bunch’s"}, {2.33, "2.33 × a bunch’s"}, {3.25, "3.25 × a bunch’s"}, {4.17, "4.17 × a bunch’s"}, {5.08, "5.08 × a bunch’s"}, {6, "6.00 × a bunch’s"}, {3, "3.00 × a bunch’s"}};
 inline const forte::FormatSegment kF1378[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const Case kC1378[] = {{0.05, "50 ms"}, {0.1077217345015942, "108 ms"}, {0.23207944168063893, "232 ms"}, {0.5, "500 ms"}, {1.077217345015942, "1.08 s"}, {2.3207944168063896, "2.32 s"}, {5, "5.00 s"}, {0.8, "800 ms"}};
 inline const forte::FormatSegment kF1379[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};

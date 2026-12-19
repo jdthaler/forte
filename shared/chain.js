@@ -28,7 +28,7 @@ export const TONE_Q = 0.6;
 // 'mix': the older pages apply the chain, not the engine, when it changes.
 export const VENUE = {
   id: 'venue', label: 'Venue', shortLabels: ['Studio', 'Room', 'Recital', 'Hall', 'Cathedral'], type: 'select', kind: 'mix', def: 'room', options: VENUES.map((v) => [v.id, v.name]),
-  hint: 'The space the room reverb is. Room is Forte\'s original room; the studio and the halls are built from their physics: image sources for the early reflections, then a tail that dies away in each octave in the time the room\'s size, walls and air give it (Eyring).',
+  hint: 'The space the room reverb is. Room is Forte’s original room; the studio and the halls are built from their physics: image sources for the early reflections, then a tail that dies away in each octave in the time the room’s size, walls and air give it (Eyring).',
 };
 
 // The gains the chain sets from the parameters (what `apply` ramps to).

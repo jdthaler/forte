@@ -28,9 +28,9 @@ export const SECTIONS = [
   { id: 'experimental', title: 'Experiments from history', short: 'Experimental',
     blurb: 'Inventions that came and went: strings bowed by wheels, singing glass, flames in tubes, an arc lamp that sings and a voice.' },
   { id: 'phenomena', title: 'Physical phenomena', short: 'Phenomena',
-    blurb: 'Keyboards made of phenomena rather than mechanisms: synchronising oscillators, nonlinear plates, black holes, wavefunctions, bubbles, chirping springs, stars, strings sung by the wind, lightning\'s whistlers, the early universe\'s sound and the ringing of whole planets, each played from the keys. Several have been modelled or sonified before; see the prior art and credits.' },
+    blurb: 'Keyboards made of phenomena rather than mechanisms: synchronising oscillators, nonlinear plates, black holes, wavefunctions, bubbles, chirping springs, stars, strings sung by the wind, lightning’s whistlers, the early universe’s sound and the ringing of whole planets, each played from the keys. Several have been modelled or sonified before; see the prior art and credits.' },
   { id: 'devices', title: 'Devices built to study physics', short: 'Devices',
-    blurb: 'Keyboards made of the apparatus physicists build to study nature: an accelerator\'s storage ring and its RF cavities, a collider\'s calorimeter crystals, the trap that weighs the neutrino and the magnet that listens for dark matter, each heard through the pickups and antennas that read it out.' },
+    blurb: 'Keyboards made of the apparatus physicists build to study nature: an accelerator’s storage ring and its RF cavities, a collider’s calorimeter crystals, the trap that weighs the neutrino and the magnet that listens for dark matter, each heard through the pickups and antennas that read it out.' },
 ];
 
 // The front page's filters, besides the sections: each instrument names one option of each
@@ -138,7 +138,7 @@ export const INSTRUMENTS = [
   {
     id: 'hydraulis', name: 'Hydraulis', section: 'traditional', ready: true, version: '0.3.0', trim: 11.5,
     plugin: { code: 'Hdls', ready: true },
-    after: "Ctesibius's water organ (3rd century BC), and the organs of Dion and Aquincum",
+    after: "Ctesibius’s water organ (3rd century BC), and the organs of Dion and Aquincum",
     tagline: 'The first keyboard: hand pumps fill a bowl standing in water, whose weight holds the wind steady, while the pump strokes and the water’s bounce still make it breathe.',
     physics: 'Hydrostatic wind regulator · water bouncing on the air · flue pipes on slides',
     vibrates: 'air', notes: 'hold',
@@ -335,7 +335,7 @@ export const INSTRUMENTS = [
   {
     id: 'bowed', name: 'Viola Organista', section: 'experimental', ready: true, version: '0.13.0', trim: 3,
     plugin: { code: 'Viol', ready: true },
-    after: "Leonardo da Vinci's design (1488)",
+    after: "Leonardo da Vinci’s design (1488)",
     tagline: 'Rosined wheels bow the strings while you hold the keys: stick–slip friction, from scratch.',
     physics: 'Friction · Helmholtz motion',
     vibrates: 'strings', notes: 'hold',
@@ -344,7 +344,7 @@ export const INSTRUMENTS = [
   {
     id: 'glass', name: 'Glass Armonica', section: 'experimental', ready: true, version: '0.12.0', trim: 0.5,
     plugin: { code: 'Glas', ready: true },
-    after: "Benjamin Franklin's armonica (1761)",
+    after: "Benjamin Franklin’s armonica (1761)",
     tagline: 'Wet fingers on spinning glass bowls: stick–slip friction drives the shell modes, and rotation makes the doublets warble.',
     physics: 'Shell modes · friction · fluid loading',
     vibrates: 'solids', notes: 'hold',
@@ -353,7 +353,7 @@ export const INSTRUMENTS = [
   {
     id: 'clavicylinder', name: 'Clavicylinder', section: 'experimental', ready: true, version: '0.6.0', trim: 2,
     plugin: { code: 'Clcy', ready: true },
-    after: "Ernst Chladni's clavicylinder (1800)",
+    after: "Ernst Chladni’s clavicylinder (1800)",
     tagline: 'Iron bars pressed by their keys against a turning wet glass cylinder: cloth sticks and slips on the glass and keeps each bar singing as long as the key is down.',
     physics: 'Free–free bars · friction · regulation',
     vibrates: 'solids', notes: 'hold',
@@ -380,7 +380,7 @@ export const INSTRUMENTS = [
   {
     id: 'pyrophone', name: 'Pyrophone', section: 'experimental', ready: true, version: '0.12.0', trim: -3.5,
     plugin: { code: 'Pyro', ready: true },
-    after: "Frédéric Kastner's flame organ (1873)",
+    after: "Frédéric Kastner’s flame organ (1873)",
     tagline: 'Flames in glass tubes sing by themselves once they cross a threshold — and remember having sung.',
     physics: 'Thermoacoustics · Hopf bifurcation',
     vibrates: 'air', notes: 'hold',
@@ -389,7 +389,7 @@ export const INSTRUMENTS = [
   {
     id: 'arc', name: 'Singing Arc', section: 'experimental', ready: true, version: '0.10.0', trim: 7,
     plugin: { code: 'SArc', ready: true },
-    after: "William Duddell's singing arc (1900)",
+    after: "William Duddell’s singing arc (1900)",
     tagline: 'An electric arc lamp that sings: its negative resistance drives an LC circuit, and the arc itself is the loudspeaker.',
     physics: 'Negative resistance · LC oscillator · plasma heating',
     vibrates: 'circuits', notes: 'hold',
@@ -480,7 +480,7 @@ export const INSTRUMENTS = [
   {
     id: 'ring', name: 'Storage Ring', section: 'devices', ready: true, version: '0.7.0', trim: -0.5,
     plugin: { code: 'Stor', ready: true },
-    tagline: 'Every key a particle accelerator\'s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.',
+    tagline: 'Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.',
     physics: 'Accelerator physics · betatron decoherence · synchrotron motion',
     vibrates: 'matter', notes: 'hold',
     accent: '#6ec6ff',
@@ -488,7 +488,7 @@ export const INSTRUMENTS = [
   {
     id: 'cavity', name: 'RF Cavity Bells', section: 'devices', ready: true, version: '0.6.0', trim: 4,
     plugin: { code: 'Rfca', ready: true },
-    tagline: 'Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell\'s partials.',
+    tagline: 'Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell’s partials.',
     physics: 'RF cavities · coupled-cell passbands · beam loading',
     vibrates: 'circuits', notes: 'ring',
     accent: '#9fb4ff',
@@ -496,7 +496,7 @@ export const INSTRUMENTS = [
   {
     id: 'showers', name: 'Collider Showers', section: 'devices', ready: true, version: '0.6.0', trim: 4,
     plugin: { code: 'Shwr', ready: true },
-    tagline: 'Every key a crystal of a collider\'s calorimeter, rung by the heat of the particle shower inside it: deeper showers for higher energies, a darker note.',
+    tagline: 'Every key a crystal of a collider’s calorimeter, rung by the heat of the particle shower inside it: deeper showers for higher energies, a darker note.',
     physics: 'Calorimetry · electromagnetic and hadronic showers · the thermo-acoustic effect',
     vibrates: 'matter', notes: 'ring',
     accent: '#8fd4ff',
@@ -504,7 +504,7 @@ export const INSTRUMENTS = [
   {
     id: 'whistlers', name: 'Whistlers', section: 'phenomena', ready: true, version: '0.6.0', trim: 4.5,
     plugin: { code: 'Whis', ready: true },
-    tagline: 'Lightning\'s radio crack, drawn out along the Earth\'s magnetic field into falling tones: every key a field line, its whistler\'s nose the note.',
+    tagline: 'Lightning’s radio crack, drawn out along the Earth’s magnetic field into falling tones: every key a field line, its whistler’s nose the note.',
     physics: 'Magnetospheric physics · whistler-mode dispersion · the plasmasphere',
     vibrates: 'space', notes: 'ring',
     accent: '#7dffb0',
@@ -520,7 +520,7 @@ export const INSTRUMENTS = [
   {
     id: 'hydrogen', name: 'Hydrogen Lamp', section: 'phenomena', ready: true, version: '0.6.0', trim: -0.5,
     plugin: { code: 'Hydr', ready: true },
-    tagline: 'Every key a tube of glowing hydrogen, its spectral lines played at their exact ratios with the red Hα line on the note: the atoms cascade down the levels in slow motion, so the lines light one after another, each as wide as its levels\' lifetimes, the atoms\' heat and the ions\' fields make it.',
+    tagline: 'Every key a tube of glowing hydrogen, its spectral lines played at their exact ratios with the red Hα line on the note: the atoms cascade down the levels in slow motion, so the lines light one after another, each as wide as its levels’ lifetimes, the atoms’ heat and the ions’ fields make it.',
     physics: 'Atomic physics · Einstein coefficients and the radiative cascade · recombination · Stark and Doppler broadening · fine structure',
     vibrates: 'matter', notes: 'hold',
     accent: '#ff5a6e',
@@ -536,7 +536,7 @@ export const INSTRUMENTS = [
   {
     id: 'abracadabra', name: 'ABRACADABRA', section: 'devices', ready: true, version: '0.8.0', trim: 3,
     plugin: { code: 'Abra', ready: true },
-    tagline: 'Every key a universe whose dark matter is an axion of that key\'s mass, heard as the ABRACADABRA experiment would hear it: a toroidal magnet turns the axion into a faint flux through a pickup loop, a tone that swells and fades as the halo\'s waves drift in and out of step, over the hiss of the SQUID.',
+    tagline: 'Every key a universe whose dark matter is an axion of that key’s mass, heard as the ABRACADABRA experiment would hear it: a toroidal magnet turns the axion into a faint flux through a pickup loop, a tone that swells and fades as the halo’s waves drift in and out of step, over the hiss of the SQUID.',
     physics: 'Axion electrodynamics · the Standard Halo Model · SQUID readout',
     vibrates: 'matter', notes: 'hold',
     accent: '#7fd8c4',
@@ -544,23 +544,23 @@ export const INSTRUMENTS = [
   {
     id: 'tess', name: 'TESS', section: 'devices', ready: true, version: '0.5.0', trim: 7,
     plugin: { code: 'Tess', ready: true },
-    tagline: 'Every key a planet crossing its star, its light played as NASA\'s Transiting Exoplanet Survey Satellite records it, sped up until each year is a note: the dips are the waveform, the star\'s limb darkening rounds them, and the photon noise hisses under faint stars.',
-    physics: 'Exoplanet transits · Kepler\'s third law · limb darkening · photon-counting noise',
+    tagline: 'Every key a planet crossing its star, its light played as NASA’s Transiting Exoplanet Survey Satellite records it, sped up until each year is a note: the dips are the waveform, the star’s limb darkening rounds them, and the photon noise hisses under faint stars.',
+    physics: 'Exoplanet transits · Kepler’s third law · limb darkening · photon-counting noise',
     vibrates: 'space', notes: 'hold',
     accent: '#ff7b6b',
   },
   {
     id: 'cuore', name: 'CUORE', section: 'devices', ready: true, version: '0.6.0', trim: 11,
     plugin: { code: 'Cuor', ready: true },
-    tagline: 'Every key one of CUORE\'s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note\'s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.',
-    physics: 'Cryogenic calorimetry · Debye\'s T³ heat capacity · hopping conduction in NTD germanium · electrothermal feedback',
+    tagline: 'Every key one of CUORE’s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note’s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.',
+    physics: 'Cryogenic calorimetry · Debye’s T³ heat capacity · hopping conduction in NTD germanium · electrothermal feedback',
     vibrates: 'matter', notes: 'hold',
     accent: '#7ab8ff',
   },
   {
     id: 'ionchain', name: 'Ion Chain', section: 'devices', ready: true, version: '0.2.0', trim: 1.5,
     plugin: { code: 'Ionc', ready: true },
-    tagline: 'Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap\'s frequency, more with every ion), and the trap\'s electrodes hear the current they drive.',
+    tagline: 'Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap’s frequency, more with every ion), and the trap’s electrodes hear the current they drive.',
     physics: 'Paul traps · Coulomb crystals and their normal modes · the linear–zigzag transition · image-current detection',
     vibrates: 'matter', notes: 'hold',
     accent: '#a98bff',
@@ -576,7 +576,7 @@ export const INSTRUMENTS = [
   {
     id: 'birdsong', name: 'Birdsong', section: 'phenomena', ready: true, version: '0.3.0', trim: -2,
     plugin: { code: 'Bird', ready: true },
-    tagline: 'Every key a songbird: air from its air sacs sets the labia of its syrinx swinging, one nonlinear oscillator whose pure Hopf whistles and buzzy saddle-node calls are a canary\'s and a zebra finch\'s, sung through its trachea and a mouth it tunes to the note.',
+    tagline: 'Every key a songbird: air from its air sacs sets the labia of its syrinx swinging, one nonlinear oscillator whose pure Hopf whistles and buzzy saddle-node calls are a canary’s and a zebra finch’s, sung through its trachea and a mouth it tunes to the note.',
     physics: 'Nonlinear dynamics · the normal form of the syrinx · Hopf and saddle-node bifurcations · the vocal tract',
     vibrates: 'air', notes: 'hold',
     accent: '#f4d438',
@@ -593,7 +593,7 @@ export const INSTRUMENTS = [
   {
     id: 'pulsars', name: 'Pulsars', section: 'phenomena', ready: true, version: '0.4.0', trim: -0.5,
     plugin: { code: 'Puls', ready: true },
-    tagline: 'Every key a spinning neutron star whose radio beam sweeps past the Earth at the note, as fast as the millisecond pulsars spin: the shape of the beam and where our sightline cuts it set the tone, and the Galaxy\'s plasma smears and sweeps each pulse on its way.',
+    tagline: 'Every key a spinning neutron star whose radio beam sweeps past the Earth at the note, as fast as the millisecond pulsars spin: the shape of the beam and where our sightline cuts it set the tone, and the Galaxy’s plasma smears and sweeps each pulse on its way.',
     physics: 'Neutron stars · the rotating vector model · interstellar dispersion and scattering · dedispersion',
     vibrates: 'space', notes: 'hold',
     accent: '#7fc7ff',
@@ -601,7 +601,7 @@ export const INSTRUMENTS = [
   {
     id: 'dunes', name: 'Singing Dunes', section: 'phenomena', ready: true, version: '0.3.0', trim: -7,
     plugin: { code: 'Dune', ready: true },
-    tagline: 'Every key an avalanche down a desert dune\'s slip face, booming as the dunes of Morocco, Chile and Nevada do: the sheared grains fall into step, their note set by their size, or a buried layer rings as a waveguide. How dunes sing is still argued over, so it plays both.',
+    tagline: 'Every key an avalanche down a desert dune’s slip face, booming as the dunes of Morocco, Chile and Nevada do: the sheared grains fall into step, their note set by their size, or a buried layer rings as a waveguide. How dunes sing is still argued over, so it plays both.',
     physics: 'Granular flow · synchronisation (Kuramoto) · seismic waveguides',
     vibrates: 'matter', notes: 'hold',
     accent: '#e8a65c',
@@ -609,7 +609,7 @@ export const INSTRUMENTS = [
   {
     id: 'nmr', name: 'NMR Spin Echo', section: 'devices', ready: true, version: '0.5.0', trim: 6.5,
     plugin: { code: 'Nmrs', ready: true },
-    tagline: 'Every key a tube of liquid in an NMR magnet, its field set so the sample\'s lowest line is the note: a pulse tips the protons\' spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal\'s π pulse calls them back as Hahn\'s echo.',
+    tagline: 'Every key a tube of liquid in an NMR magnet, its field set so the sample’s lowest line is the note: a pulse tips the protons’ spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal’s π pulse calls them back as Hahn’s echo.',
     physics: 'Nuclear magnetic resonance · chemical shifts and J couplings, solved exactly · Hahn echoes and CPMG trains · T₁ and T₂',
     vibrates: 'matter', notes: 'ring',
     accent: '#6fc3ff',
@@ -617,7 +617,7 @@ export const INSTRUMENTS = [
   {
     id: 'breitwigner', name: 'Breit-Wigner Keyboard', section: 'phenomena', ready: true, version: '0.3.0', trim: -2,
     plugin: { code: 'Brei', ready: true },
-    tagline: 'Every key an unstable particle, the plainest resonance there is: one mass, the note, and one width. Struck, it rings at its mass and dies in its lifetime, so its spectrum is the Breit–Wigner line: a ρ meson\'s thud, a Z boson\'s knock, a J/ψ\'s needle that rings for minutes.',
+    tagline: 'Every key an unstable particle, the plainest resonance there is: one mass, the note, and one width. Struck, it rings at its mass and dies in its lifetime, so its spectrum is the Breit–Wigner line: a ρ meson’s thud, a Z boson’s knock, a J/ψ’s needle that rings for minutes.',
     physics: 'Unstable states · the Breit–Wigner line · exponential decay · Γτ = ħ · time dilation',
     vibrates: 'matter', notes: 'ring',
     accent: '#ff6ad5',

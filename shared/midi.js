@@ -492,7 +492,7 @@ function whatIs(d) {
   for (const [v, text] of WHAT) sel.add(new Option(text, v));
   sel.value = d.is ?? '';
   sel.setAttribute('aria-label', `What ${d.name || 'this MIDI device'} is`);
-  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can\'t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn\'t, choose Roland FC-300 on the interface it is plugged into: it gets its panel below, and its EXP 2 pedal moves Morph';
+  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can’t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn’t, choose Roland FC-300 on the interface it is plugged into: it gets its panel below, and its EXP 2 pedal moves Morph';
   sel.addEventListener('change', () => { const { choose } = plugged; unfocus(sel); choose?.(d.id, sel.value); });
   return sel;
 }
@@ -515,7 +515,7 @@ function drawDevices() {
   }));
   list.hidden = !devices.length;
   note.textContent = state === 'off' ? 'MIDI is off. Turn it on to play this page from a keyboard, a Seaboard or a foot controller.'
-    : state === 'denied' ? 'The browser didn\'t let this page use MIDI. Allow MIDI for this site in the browser\'s settings, then turn it on again.'
+    : state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
     : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here as soon as it is plugged in, and plays at once.';
   note.hidden = !note.textContent;
   on.hidden = state === 'on';

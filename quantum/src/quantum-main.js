@@ -21,7 +21,7 @@ let focus = 57, pk = null, onsetAt = null, dirty = true, dephDirty = true, warne
 // A key whose revival the tempo lock cannot put on the beat (the n̄ it needs is outside the
 // well's range) keeps its pitch; say so, once per setting.
 function offBeat(p) {
-  if (p.offBeat && !warned) { warned = true; toast(`${noteName(p.key)}: its revival cannot land on the beat at this tempo (n̄ at the well's limit); it plays in tune, off the beat.`); }
+  if (p.offBeat && !warned) { warned = true; toast(`${noteName(p.key)}: its revival cannot land on the beat at this tempo (n̄ at the well’s limit); it plays in tune, off the beat.`); }
   return p;
 }
 const fMax = () => fMaxAt(shell?.audio?.ctx.sampleRate || 48000);

@@ -381,7 +381,7 @@ test('c < 1: a quench of an A-series model is Cardy\'s state of the identity, Σ
     near(z, q.Z, 1e-10, `${t}: its lines sum to Z`);
     near(md / z, q.mean, 1e-9, `${t}: and to ⟨Δ⟩`);
   }
-  for (const t of ['D5', 'E11', 'D16']) assert.ok(!M.quenchable(t), `${t}: no boundary state built`);
+  for (const t of MINIMAL_IDS) assert.ok(M.quenchable(t), `${t}: a boundary state built`);
 });
 // ---- 1 < c < 3/2: Ising × each minimal model, and the other known theories past c = 1 ----
 console.log('past c = 1');
@@ -452,13 +452,13 @@ test('past c = 1: every representation\'s character from its modular transform, 
   }
 });
 test('past c = 1: a hot ring\'s ⟨Δ⟩ is Cardy\'s, c times the c = 1 ring\'s, turning or not, from the modular transforms (to 1e-8); a quench is Cardy\'s state of the identity: its lines, Σ S₀ⱼ d_j(N) e^(−2β(h_j + N)), sum to its Z on both sides of β = 1, where the model takes it from the open channel below (to 1e-9), and a hot one has the torus\'s energy at 2β, c(π²/12β² + 1/12) (Calabrese and Cardy; to 1e-6)', () => {
-  for (const t of [...ISINGS.filter((_, i) => i % 9 === 0), ...BEYOND]) {
+  for (const t of [...ISINGS.filter((_, i) => i % 9 === 0), 'ID5', 'IE11', 'IE30', ...BEYOND]) {
     const c = M.centralCharge(t);
     for (const omega of [0, 0.5, -0.9]) {
       const beta = 0.004, cardy = c * ((Math.PI ** 2 / (6 * beta * beta)) * (1 / (1 - omega) ** 2 + 1 / (1 + omega) ** 2) + 1 / 12);
       near(M.ensemble(t, 1, beta, omega).mean, cardy, 1e-8, `${t} Ω = ${omega}`);
     }
-    if (!M.quenchable(t)) continue;
+    assert.ok(M.quenchable(t), `${t}: a boundary state built`);
     const lines = M.quenchLines(t, 1, 64, 400000);
     // Z less its lines is the vacuum's own weight, S₀₀: the same at β = 0.8 (open channel) and 1.6 (closed)
     const rest = (beta) => M.quenchEnsemble(t, 1, beta).Z - lines.reduce((a, l) => a + l.w * Math.exp(-beta * l.d), 0);
@@ -468,7 +468,8 @@ test('past c = 1: a hot ring\'s ⟨Δ⟩ is Cardy\'s, c times the c = 1 ring\'s,
     const beta = 0.05;
     near(M.quenchEnsemble(t, 1, beta).mean, c * (Math.PI ** 2 / (12 * beta * beta) + 1 / 12), 1e-6, `${t}: a hot quench`);
   }
-  for (const t of ['ID5', 'IE11']) assert.ok(!M.quenchable(t), `${t}: no boundary state built`);
+  // Ising times a minimal model is let go from the two identities' states together: its Z the product of theirs
+  for (const t of ['IA4', 'ID5', 'IE11', 'IE30']) for (const beta of [0.3, 1.2, 4]) near(M.quenchEnsemble(t, 1, beta).Z, M.quenchEnsemble('A3', 1, beta).Z * M.quenchEnsemble(t.slice(1), 1, beta).Z, 1e-12, `${t} β = ${beta}: Ising's and ${t.slice(1)}'s`);
 });
 console.log('engine');
 test('a soft strike sounds the key\'s note, its lightest state\'s line, in every theory (within 0.3 ¢)', () => {
@@ -477,10 +478,10 @@ test('a soft strike sounds the key\'s note, its lightest state\'s line, in every
     assert.ok(Math.abs(cents(peak(x, f, 0.1, 0.8), f)) < 0.3, `${t} ${k}: ${cents(peak(x, f, 0.1, 0.8), f).toFixed(2)} ¢`);
   }
 });
-test('c < 1 in the engine: a minimal model rings at its own lines (Ising: 8 and 9 × the note, ε and σ\'s descendant); the modulus, which it lacks, strikes it with heat, as a quench does the D and E series; an A-series quench plays Cardy\'s state\'s lines', () => {
+test('c < 1 in the engine: a minimal model rings at its own lines (Ising: 8 and 9 × the note, ε and σ\'s descendant); the modulus, which it lacks, strikes it with heat; an A-series quench plays Cardy\'s state\'s lines', () => {
   const f = keyFreq(45), ising = mono(P({ ...controlsOf('A3'), energy: 8, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
   for (const r of [1, 8, 9]) assert.ok(Math.abs(cents(peak(ising, r * f, 0.1, 0.8), r * f)) < 0.5, `Ising: ${r} × the note`);
-  for (const [minimal, probe] of [['A4', 'modulus'], ['D5', 'quench'], ['E11', 'quench']]) {
+  for (const [minimal, probe] of [['A4', 'modulus'], ['E11', 'modulus']]) {
     const a = mono(P({ ...controlsOf(minimal), probe }), [[0, 'on', 57, 0.8]], 0.4), b = mono(P({ ...controlsOf(minimal) }), [[0, 'on', 57, 0.8]], 0.4);
     assert.ok(a.every((v, i) => v === b[i]), `${minimal} ${probe}: heat`);
   }
@@ -1277,6 +1278,58 @@ test('Cardy\'s states of a minimal model: (r, s)\'s amplitude, Σ_j S_aj²/S₀�
   const free = M.quenchLines('A3', 1, 12, 8000, { r: 1, s: 2 }), fixed = M.quenchLines('A3', 1, 12);
   assert.ok(!free.some((l) => Math.abs(l.d - 0.125) < 1e-9) && fixed.some((l) => Math.abs(l.d - 0.125) < 1e-9), 'σ on the fixed boundary, not the free');
   assert.ok(free.some((l) => Math.abs(l.d - 1) < 1e-9), 'ε on the free boundary');
+});
+test('the D and E series\' boundary states (Behrend, Pearce, Petkova and Zuber): (x, a), x a Kac index on the A side and a a node of the graph, weighs each spinless primary j = (r′, λ) by √2 S_xr′²/S_1r′ · Σ|ψ_a^λ|²/S_1λ, ψ the graph\'s eigenvectors. Seen the other way round it is the open strings\' Σ_i n_i χ_i(2π²/β), n whole, never negative, with one vacuum (to 1e-10, against characters counted apart); it holds no primary with spin, and the nodes share out each spinless one\'s multiplicity; its lines sum to it. The three-state Potts model\'s are Cardy\'s fixed, mixed and free boundaries and Affleck, Oshikawa and Saleur\'s new one', () => {
+  for (const t of ['D5', 'D6', 'D7', 'E11', 'E12', 'E17', 'E18', 'D16', 'E29', 'E30']) {
+    const mm = M.minimal(t), m = mm.m, c = mm.c, v = mm.vacuum, n = mm.labels, hA = mm.side === 's' ? m : m + 1;
+    assert.equal(mm.side, t[0] === 'D' ? (m % 2 ? 's' : 'r') : (m % 6 === 5 ? 's' : 'r'), `${t}: the graph's side`);
+    const diag = new Array(n).fill(0);
+    for (const p of mm.pairs()) if (p.a === p.b) diag[p.a] += p.mult;
+    for (let j = 0; j < n; j++) {
+      const k = mm.kac(j), lam = mm.side === 's' ? k.s : k.r;
+      let share = 0;
+      for (let a = 1; a <= mm.nodes; a++) share += mm.share(a, lam);
+      near(share + 1, diag[j] + 1, 1e-12, `${t}: label ${j}'s Ishibashi states shared out among the nodes`);
+    }
+    const xs = hA <= 8 ? [...Array(hA - 1).keys()].map((i) => i + 1) : [1, 2, Math.floor(hA / 2)];
+    for (const x of xs) for (let a = 1; a <= mm.nodes; a++) {
+      const [r, s] = mm.side === 's' ? [x, a] : [a, x], what = `${t} (x = ${x}, node ${a})`;
+      const W = [...Array(n).keys()].map((j) => mm.weight(r, s, j));
+      for (let j = 0; j < n; j++) if (!diag[j]) assert.equal(W[j], 0, `${what}: no Ishibashi state for label ${j}, which has spin`);
+      const N = [...Array(n).keys()].map((i) => W.reduce((y, w, j) => y + w * mm.S(i, j), 0));
+      for (let i = 0; i < n; i++) assert.ok(Math.abs(N[i] - Math.round(N[i])) < 1e-9 && N[i] > -1e-9, `${what}: n to label ${i} = ${N[i]}`);
+      assert.equal(Math.round(N[v]), 1, `${what}: one vacuum`);
+      for (const beta of [0.4, 1, 2.5]) {
+        let open = 0;
+        for (let i = 0; i < n; i++) if (Math.round(N[i])) { const k = mm.kac(i); open += Math.round(N[i]) * kacChi(m, k.r, k.s, (2 * Math.PI ** 2) / beta); }
+        near(Math.exp((beta * c) / 12) * M.quenchEnsemble(t, 1, beta, { r, s }).Z, Math.exp((Math.PI ** 2 * c) / (12 * beta)) * open, 1e-10, `${what} β = ${beta}`);
+      }
+      const beta = 1.5, q = M.quenchEnsemble(t, 1, beta, { r, s });
+      let z = W[v];
+      for (const l of M.quenchLines(t, 1, 40, 200000, { r, s })) z += l.w * Math.exp(-beta * l.d);
+      near(z, q.Z, 1e-10, `${what}: its lines sum to Z`);
+    }
+  }
+  // Potts, M(6, 5) with D₄ on the s side: its open strings, by h in fifteenths
+  const potts = M.minimal('D5'), open = (r, s) => {
+    const W = [...Array(potts.labels).keys()].map((j) => potts.weight(r, s, j)), got = {};
+    for (let i = 0; i < potts.labels; i++) { const k = Math.round([...W.keys()].reduce((y, j) => y + W[j] * potts.S(i, j), 0)); if (k) got[Math.round(15 * potts.h(i))] = k; }
+    return got;
+  };
+  const fixed = { 0: 1, 45: 1 }, free = { 0: 1, 10: 2, 45: 1 }, mixed = { 0: 1, 6: 1, 21: 1, 45: 1 }, fresh = { 0: 1, 1: 2, 6: 1, 10: 2, 21: 1, 45: 1 };
+  for (const a of [1, 3, 4]) { assert.deepEqual(open(1, a), fixed, `node ${a}: fixed, χ₀ + χ₃`); assert.deepEqual(open(2, a), mixed, `r = 2, node ${a}: mixed, χ₀ + χ₃ + χ_⅖ + χ_⁷⁄₅`); }
+  assert.deepEqual(open(1, 2), free, 'node 2: free, χ₀ + 2χ_⅔ + χ₃');
+  assert.deepEqual(open(2, 2), fresh, 'r = 2, node 2: new, with 2χ_¹⁄₁₅');
+  for (const [r, s] of [[1, 1], [1, 2], [2, 1], [2, 2]]) near(M.quenchEnsemble('D5', 1, 1.3, { r: 5 - r, s }).Z, M.quenchEnsemble('D5', 1, 1.3, { r, s }).Z, 1e-14, `Potts (${r}, ${s}) and (${5 - r}, ${s}) alike`);
+  const lines = (s) => M.quenchLines('D5', 1, 12, 8000, { r: 1, s }), has = (ls, d) => ls.some((l) => Math.abs(l.d - d) < 1e-9);
+  assert.ok(has(lines(1), 2 / 15) && !has(lines(2), 2 / 15) && !has(lines(2), 4 / 3), 'σ and Z on the fixed boundary, neither on the free');
+  assert.ok(has(lines(2), 4 / 5), 'ε on the free boundary, 6 × the note');
+  // and in the engine: the free boundary sounds ε, 6 × the note, and nothing at the note; the fixed one the note
+  const f = keyFreq(45), amp = (x, k) => phasor(x, k * f, 0.1, 0.5).amp;
+  const hear = (o) => mono(P({ ...controlsOf('D5'), probe: 'quench', cooling: 20, energy: 4, ...o }), [[0, 'on', 45, 1]], 0.5);
+  const freeRing = hear({ cardyS: 2 }), fixedRing = hear({});
+  assert.ok(amp(freeRing, 1) < 1e-3 * amp(freeRing, 6), `free: the note ${dB((amp(freeRing, 1) / amp(freeRing, 6)) ** 2).toFixed(1)} dB under ε`);
+  assert.ok(amp(fixedRing, 1) > 0.3 * amp(fixedRing, 6), 'fixed: the note');
 });
 test('a brane inside the orbifold is a brane and its mirror image, (|x⟩ + |−x⟩)/√2: seen the other way round, the open strings on it and stretched to its image, [Σ_w q̃^(r²w²) + Σ_w q̃^(r²(w + x)²)]/η(q̃), x its place in πR (to 1e-10); no twisted state, and momentum m by 2cos²(πmx) (halfway, only even ones). Neumann: the same in the frame 1/r, its windings, at either end too; at R = 1 the two are one', () => {
   const lattice = (r, x, q) => { let a = 0; for (let w = -200; w <= 200; w++) a += q ** (r * r * (w + x) ** 2); return a; };

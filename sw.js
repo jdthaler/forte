@@ -24,7 +24,7 @@ async function released(path, hash) {
     const buf = await r.arrayBuffer();
     if (await hashOf(buf) === hash) return new Response(buf, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } });
   }
-  throw new Error(`${path} isn't the released file yet`);
+  throw new Error(`${path} isn’t the released file yet`);
 }
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {

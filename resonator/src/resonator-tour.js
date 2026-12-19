@@ -7,7 +7,7 @@ export const TOUR = tour('resonator', [
     views: ['Strings', 'Swell'],
     preset: 'Grown from silence',
     play: [chord('C3 G3 C4 E4', { dur: 5, vel: 0.7 }), chord('F3 A3 C4 F4', { at: 5.2, dur: 5, vel: 0.7 })],
-    text: `Andrew McPherson's Magnetic Resonator Piano (2009) hangs an **electromagnet** over the strings of every note of a grand. No hammer strikes here: a pickup on the soundboard hears the strings, a filter picks out the note, and the coil pulls the strings **in step with their own motion**, a little more each cycle.
+    text: `Andrew McPherson’s Magnetic Resonator Piano (2009) hangs an **electromagnet** over the strings of every note of a grand. No hammer strikes here: a pickup on the soundboard hears the strings, a filter picks out the note, and the coil pulls the strings **in step with their own motion**, a little more each cycle.
 
 So the note swells out of nothing and holds as long as the key is down. Watch the string under the glowing coil, and the current and the swing grow together in the Swell view.`,
   },
@@ -43,14 +43,14 @@ A light treble string fills in a few cycles: C6 speaks almost as fast as it is s
       { at: 4.95, set: { harmonic: '3' } }, note('C3', { at: 5, dur: 2.3, vel: 0.8 })],
     text: `The filter in the loop can listen for any **partial** of the string instead of the first, and the coil then drives that one alone: the same key sounds its fundamental, then its octave, then its twelfth, each a pure tone with the string vibrating in two or three halves.
 
-In the spectrum one peak stands up at a time. A stiff string's partials are a little sharp of whole multiples, and the loop follows the string, not the keyboard.`,
+In the spectrum one peak stands up at a time. A stiff string’s partials are a little sharp of whole multiples, and the loop follows the string, not the keyboard.`,
   },
   {
     title: 'A partial on the coil’s node',
     views: ['Coil', 'Strings'],
     preset: '4th harmonic on its node (C4)',
     play: [note('C4', { dur: 4, vel: 0.8 }), note('C3', { at: 4.5, dur: 4, vel: 0.8 })],
-    text: `A coil can only push a partial where that partial moves. At C4 the coil sits a quarter of the way along the string, exactly on a **node** of the 4th partial: the coil pulls, the string doesn't move there, and the note will not speak.
+    text: `A coil can only push a partial where that partial moves. At C4 the coil sits a quarter of the way along the string, exactly on a **node** of the 4th partial: the coil pulls, the string doesn’t move there, and the note will not speak.
 
 At C3 the coil hangs at a fifth of the length, where the 4th partial swings freely, so the same harmonic grows at once. McPherson found these dead partials on the real instrument. The Coil view shows how much each partial moves under the coil.`,
   },
@@ -59,7 +59,7 @@ At C3 the coil hangs at a fifth of the length, where the 4th partial swings free
     views: ['Swell', 'Spectrum'],
     preset: 'Open loop, beating',
     play: [note('A3', { dur: 4.2, vel: 0.8 }), { at: 4.4, set: { loop: 'pll' } }, note('A3', { at: 4.5, dur: 4.5, vel: 0.8 })],
-    text: `With the loop open, the coil is fed a steady oscillator at the keyboard's pitch. The note's two or three strings are tuned slightly apart, so they **beat** against it and against each other, and the note wavers.
+    text: `With the loop open, the coil is fed a steady oscillator at the keyboard’s pitch. The note’s two or three strings are tuned slightly apart, so they **beat** against it and against each other, and the note wavers.
 
 With the **phase-locked loop**, the drive follows what the pickup hears: the strings settle on one frequency of their own and the coil pushes exactly when they move toward it. The cents trace in the Swell view goes flat when it locks.`,
   },

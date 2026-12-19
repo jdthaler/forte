@@ -6,7 +6,7 @@ export const TOUR = tour('stars', [
     title: 'Stars that ring',
     views: ['The star', 'Power spectrum'],
     play: [note('G6', { dur: 5 })],
-    text: `Sound waves trapped inside a star make its surface **breathe**. The Sun rings in thousands of modes, with periods near five minutes; NASA's Kepler and TESS satellites measured them in thousands of stars from their flickering light.
+    text: `Sound waves trapped inside a star make its surface **breathe**. The Sun rings in thousands of modes, with periods near five minutes; NASA’s Kepler and TESS satellites measured them in thousands of stars from their flickering light.
 
 Here the Sun itself on G6, sped up some 500,000 times into hearing: a shimmer of modes, each breathing at random.`,
   },
@@ -24,15 +24,15 @@ Let go and the convection stops (here): each mode rings down at its own linewidt
     play: [note('C6', { dur: 5 })],
     text: `Modes of one degree l are almost evenly spaced, by the **large separation** Δν, the inverse of the time sound takes to cross the star. Cut the spectrum into strips Δν wide and stack them (an échelle diagram) and the modes line up in **ridges**, one per degree.
 
-Δν goes as the square root of the star's mean density: measuring it weighs the star.`,
+Δν goes as the square root of the star’s mean density: measuring it weighs the star.`,
   },
   {
     title: 'Down the track: dwarfs to red giants',
     views: ['The track', 'Échelle diagram'],
     play: [run('C7 C6 C5 C4 C3', { step: 2, dur: 1.9 })],
-    text: `The keyboard is one star's life. Top keys are dwarfs on the main sequence, then subgiants, then **red giants** down the keyboard (the ring on the Hertzsprung–Russell diagram).
+    text: `The keyboard is one star’s life. Top keys are dwarfs on the main sequence, then subgiants, then **red giants** down the keyboard (the ring on the Hertzsprung–Russell diagram).
 
-As the star swells its density falls, so its modes slow and crowd: the combs close up from 85 Hz to 6 Hz apart, and the breathing slows from about a second to five. A red giant's dipole modes also mix with waves in its dense core, which scatter them off the ridge.`,
+As the star swells its density falls, so its modes slow and crowd: the combs close up from 85 Hz to 6 Hz apart, and the breathing slows from about a second to five. A red giant’s dipole modes also mix with waves in its dense core, which scatter them off the ridge.`,
   },
   {
     title: 'Rotation splits the modes',

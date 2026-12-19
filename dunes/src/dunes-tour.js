@@ -6,7 +6,7 @@ export const TOUR = tour('dunes', [
     title: 'A dune that booms',
     views: ['Slip face', 'Grains in step'],
     play: [note('G2', { dur: 5, vel: 0.85 }), note('E2', { at: 5.5, dur: 5, vel: 0.85 })],
-    text: `In a few deserts, sand sliding down a dune's steep lee face **booms**: a loud low note, 60 to 110 Hz, that can last minutes and carry for kilometres. Darwin heard of a hill near Copiapó the people called *El Bramador*, "the roarer", which sounded only when climbers set its sand moving.
+    text: `In a few deserts, sand sliding down a dune’s steep lee face **booms**: a loud low note, 60 to 110 Hz, that can last minutes and carry for kilometres. Darwin heard of a hill near Copiapó the people called *El Bramador*, "the roarer", which sounded only when climbers set its sand moving.
 
 Each key here sends an avalanche down the slip face. Hold it: the sand slides, and the grains in it fall into step.`,
   },
@@ -22,15 +22,15 @@ So each key is a sand: lower keys are coarser. Watch the ring move along the law
     title: 'A threshold: falling into step',
     views: ['Threshold', 'Grains in step'],
     play: [note('A2', { dur: 4.5, vel: 0.35 }), note('A2', { at: 5, dur: 4.5, vel: 0.52 }), note('A2', { at: 10, dur: 4.5, vel: 0.9 })],
-    text: `Each patch of grains is an oscillator with its own pace, and the flowing layer's shaking nudges each toward the others: **Kuramoto's model** of synchronisation. Below a critical coupling they stay scattered and the sand only rumbles; above it they bunch and the dune sings.
+    text: `Each patch of grains is an oscillator with its own pace, and the flowing layer’s shaking nudges each toward the others: **Kuramoto’s model** of synchronisation. Below a critical coupling they stay scattered and the sand only rumbles; above it they bunch and the dune sings.
 
-The coupling grows with the avalanche's speed, so a slow slide (0.12 m/s) stays below Douady's 0.23 m/s, one just past it finds its step slowly, and a fast one at once.`,
+The coupling grows with the avalanche’s speed, so a slow slide (0.12 m/s) stays below Douady’s 0.23 m/s, one just past it finds its step slowly, and a fast one at once.`,
   },
   {
     title: 'Well sorted sand sings',
     views: ['Grains in step', 'Spectrogram'],
     play: [note('A2', { dur: 13, vel: 0.85 }), { at: 4.5, set: { sorting: 0.6 } }, { at: 9, set: { sorting: 1.2 } }],
-    text: `Singing sands are **very well sorted**: their grains are nearly all one size. A spread of sizes is a spread of the patches' own paces, which the coupling has to overcome.
+    text: `Singing sands are **very well sorted**: their grains are nearly all one size. A spread of sizes is a spread of the patches’ own paces, which the coupling has to overcome.
 
 The same avalanche as the sorting worsens: the bunch loosens, the line blurs, and a poorly sorted sand only roars. Dagois-Bohy and colleagues made such a sand sing in the lab by sieving it.`,
   },

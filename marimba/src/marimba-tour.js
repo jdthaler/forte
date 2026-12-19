@@ -24,9 +24,9 @@ Then the same notes on marimba bars with the same mallets: the overtones two oct
     views: ['Resonator', 'Spectrogram'],
     preset: 'No resonators: the bars alone',
     play: [run('C3 E3 G3 C4', { step: 0.6, dur: 1.2 }), { at: 2.8, set: { tubes: true } }, run('C3 E3 G3 C4', { at: 2.9, step: 0.6, dur: 1.2 })],
-    text: `Without its tube a bar is a feeble radiator: its two faces push the air in opposite directions. Under each bar hangs a tube closed at the bottom, cut to a **quarter wavelength** of the bar's note: over a metre long at C2.
+    text: `Without its tube a bar is a feeble radiator: its two faces push the air in opposite directions. Under each bar hangs a tube closed at the bottom, cut to a **quarter wavelength** of the bar’s note: over a metre long at C2.
 
-The bar drives the air at the tube's mouth and the tube radiates it, so the fundamental comes up by more than 10 dB. The note gets shorter too: the sound the tube gives off is energy the bar loses (watch the energy plot).`,
+The bar drives the air at the tube’s mouth and the tube radiates it, so the fundamental comes up by more than 10 dB. The note gets shorter too: the sound the tube gives off is energy the bar loses (watch the energy plot).`,
   },
   {
     title: 'The tube’s second resonance',
@@ -34,7 +34,7 @@ The bar drives the air at the tube's mouth and the tube radiates it, so the fund
     preset: 'Xylophone: hard plastic mallets',
     set: { strike: 0.15, gap: 10 },
     play: [note('A4', { dur: 2 }), note('E5', { at: 1, dur: 2 }), { at: 3, set: { offset: 0.2 } }, note('A4', { at: 3.2, dur: 2 }), note('E5', { at: 4.2, dur: 2 })],
-    text: `A stopped tube rings only at odd multiples of its first resonance, so it also resonates at **3 × f₁**, right on the xylophone's first overtone. The textbooks say that is why xylophones are tuned to a twelfth.
+    text: `A stopped tube rings only at odd multiples of its first resonance, so it also resonates at **3 × f₁**, right on the xylophone’s first overtone. The textbooks say that is why xylophones are tuned to a twelfth.
 
 But mode 2 rocks the bar about its centre, where the mouth sits: one half pushes air in as the other draws it out, and a centred tube gets nothing from it (κ = 0 in the readout). Moved **off centre**, the mouth takes it up, and the twelfth speaks through the tube.`,
   },
@@ -50,7 +50,7 @@ But mode 2 rocks the bar about its centre, where the mouth sits: one half pushes
     views: ['Spectrogram', 'Bar and modes'],
     preset: 'Marimba rolled: a chorale',
     play: [chord('F3 C4 A4', { dur: 3 }), chord('G3 B3 G4', { at: 3, dur: 3 }), chord('C3 E4 G4 C5', { at: 6, dur: 4.5 })],
-    text: `Wood loses energy a hundred times faster than the vibraphone's aluminium, so a marimba note is gone in a second or two and no pedal can hold it. A marimbist **rolls** instead: the two mallets strike in turn a dozen times a second while the note is held.
+    text: `Wood loses energy a hundred times faster than the vibraphone’s aluminium, so a marimba note is gone in a second or two and no pedal can hold it. A marimbist **rolls** instead: the two mallets strike in turn a dozen times a second while the note is held.
 
 The mod wheel sets the roll. A firm press bows the bar instead, holding the note without striking it again.`,
   },

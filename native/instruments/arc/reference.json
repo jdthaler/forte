@@ -492,7 +492,7 @@
    }
   },
   {
-   "name": "preset: Duddell's singing arc",
+   "name": "preset: Duddell’s singing arc",
    "preset": 0,
    "seconds": 1.6,
    "events": [
@@ -707,7 +707,7 @@
    }
   },
   {
-   "name": "preset: Capacitors cut by Kelvin's formula: 1 % flat",
+   "name": "preset: Capacitors cut by Kelvin’s formula: 1 % flat",
    "preset": 5,
    "seconds": 1.6,
    "events": [
@@ -922,7 +922,7 @@
    }
   },
   {
-   "name": "preset: Simon's talking arc",
+   "name": "preset: Simon’s talking arc",
    "preset": 10,
    "seconds": 1.6,
    "events": [

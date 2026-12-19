@@ -14,15 +14,15 @@ The tongue view replays one beat slowly: watch the tongue close the gap and the 
     title: 'Short resonators colour it',
     views: ['Resonator', 'Spectrum'],
     play: [run('C3 G3 C4 E4', { step: 0.6, dur: 0.55 }), { at: 2.5, set: { resonator: 'funnel' } }, run('C3 G3 C4 E4', { at: 2.6, step: 0.6, dur: 0.55 }), { at: 5, set: { resonator: 'apple' } }, run('C3 G3 C4 E4', { at: 5.1, step: 0.6, dur: 0.55 }), { at: 7.5, set: { resonator: 'none' } }, run('C3 G3 C4 E4', { at: 7.6, step: 0.6, dur: 0.55 })],
-    text: `A regal's resonators are a small fraction of a pipe's length, so the **tongue sets the pitch** and the resonator only colours it: its first resonance sits a few harmonics up, lifting those harmonics into a formant.
+    text: `A regal’s resonators are a small fraction of a pipe’s length, so the **tongue sets the pitch** and the resonator only colours it: its first resonance sits a few harmonics up, lifting those harmonics into a formant.
 
-Cylinders, then funnels, capped balls and bare shallots, as Praetorius drew them. The resonator view draws each to scale, with its impedance against the note's harmonics.`,
+Cylinders, then funnels, capped balls and bare shallots, as Praetorius drew them. The resonator view draws each to scale, with its impedance against the note’s harmonics.`,
   },
   {
     title: 'The wind gives',
     views: ['Bellows', 'Spectrogram'],
     play: [note('C4', { dur: 6 }), chord('C3 G3 E4 G4', { at: 1.5, dur: 4.5 })],
-    text: `Two weighted **wedge bellows** feed the chest. When the chord comes in, the reeds draw more wind than the trunk lets through at once: the chest's pressure dips, the board on the bellows catches it up with a small bounce, and the held C4 dips with it.
+    text: `Two weighted **wedge bellows** feed the chest. When the chord comes in, the reeds draw more wind than the trunk lets through at once: the chest’s pressure dips, the board on the bellows catches it up with a small bounce, and the held C4 dips with it.
 
 Because the tongue sets the pitch, **every movement of the wind moves the pitch**: the bellows view shows the dip, the spectrogram the reeds sagging.`,
   },
@@ -31,7 +31,7 @@ Because the tongue sets the pitch, **every movement of the wind moves the pitch*
     views: ['Bellows'],
     preset: 'Full regal: Sordun 16′, 8′ and 4′',
     play: [chord('G2 D3 G3 B3 D4 G4', { dur: 9 })],
-    text: `Three ranks on a big chord empty a bellows in a few seconds. As it sinks the weight's arm shortens and the wind **rises** a little; when it is nearly empty the calcant (the bellows boy) lets the other, raised meanwhile, take over, and the wind **shakes** at the change.
+    text: `Three ranks on a big chord empty a bellows in a few seconds. As it sinks the weight’s arm shortens and the wind **rises** a little; when it is nearly empty the calcant (the bellows boy) lets the other, raised meanwhile, take over, and the wind **shakes** at the change.
 
 Watch the two wedges trade places.`,
   },
@@ -48,7 +48,7 @@ The voicer retunes each tongue for its shallot, so the pitch stays put.`,
     views: ['Bellows', 'Spectrogram'],
     preset: 'Tremulant: the wind pulses',
     play: [chord('D3 A3', { dur: 7 }), run('D4 F4 E4 D4', { at: 0.2, step: 1.7, dur: 1.65 })],
-    text: `A sprung flap in the wind trunk opens a vent to the air a few times a second. The chest's pressure **pulses**, and every reed's loudness and pitch with it: Charon's regal in Monteverdi's *Orfeo* could shiver like this.
+    text: `A sprung flap in the wind trunk opens a vent to the air a few times a second. The chest’s pressure **pulses**, and every reed’s loudness and pitch with it: Charon’s regal in Monteverdi’s *Orfeo* could shiver like this.
 
 The bellows view shows the wind beating; **Tremulant rate** sets how fast.`,
   },

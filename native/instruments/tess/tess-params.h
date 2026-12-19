@@ -99,7 +99,7 @@ inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::teff, 6800}, {p::starMass, 1.5}, {p::starRadius, 1.6}};
 inline const Preset kPresets[] = {
   {"A hot Jupiter round a Sun-like star", kPreset0, 2},
-  {"π Mensae c: TESS's first planet (on A4)", kPreset1, 10},
+  {"π Mensae c: TESS’s first planet (on A4)", kPreset1, 10},
   {"LHS 3844 b: a hot rock round an M dwarf (on A4)", kPreset2, 10},
   {"TOI-700 d: an Earth in the habitable zone (on A4)", kPreset3, 10},
   {"WD 1856+534 b: a giant round a white dwarf (on A4)", kPreset4, 10},
@@ -123,7 +123,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "tess", .name = "TESS", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a planet crossing its star, its light played as NASA's Transiting Exoplanet Survey Satellite records it, sped up until each year is a note: the dips are the waveform, the star's limb darkening rounds them, and the photon noise hisses under faint stars.", .auSubtype = "Tess",
+    .description = "Every key a planet crossing its star, its light played as NASA’s Transiting Exoplanet Survey Satellite records it, sped up until each year is a note: the dips are the waveform, the star’s limb darkening rounds them, and the photon noise hisses under faint stars.", .auSubtype = "Tess",
     .vst3Id = {0x59, 0xff, 0x97, 0x08, 0x94, 0x2b, 0x1b, 0xe5, 0xc6, 0xf0, 0xc3, 0x9f, 0x61, 0xc4, 0xf8, 0xd4},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 10,

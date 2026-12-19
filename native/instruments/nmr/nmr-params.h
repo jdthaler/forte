@@ -117,7 +117,7 @@ inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::noise, -32}, {p::shi
 inline const Preset kPresets[] = {
   {"Ethanol: a chord of three groups", kPreset0, 1},
   {"Water: one line", kPreset1, 2},
-  {"Hahn's echo: hold a key, press the pedal", kPreset2, 5},
+  {"Hahn’s echo: hold a key, press the pedal", kPreset2, 5},
   {"Echo train: hold the pedal", kPreset3, 5},
   {"Ethanol with its OH exchanging", kPreset4, 2},
   {"Ethyl acetate: a triplet, a singlet and a quartet", kPreset5, 2},
@@ -145,7 +145,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "nmr", .name = "NMR Spin Echo", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a tube of liquid in an NMR magnet, its field set so the sample's lowest line is the note: a pulse tips the protons' spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal's π pulse calls them back as Hahn's echo.", .auSubtype = "Nmrs",
+    .description = "Every key a tube of liquid in an NMR magnet, its field set so the sample’s lowest line is the note: a pulse tips the protons’ spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal’s π pulse calls them back as Hahn’s echo.", .auSubtype = "Nmrs",
     .vst3Id = {0x8e, 0x4a, 0x4c, 0x7c, 0x64, 0xa3, 0x93, 0x7d, 0x8a, 0x58, 0xff, 0x52, 0xbb, 0x1d, 0xf5, 0x10},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 15,

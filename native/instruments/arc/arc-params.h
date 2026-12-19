@@ -32,7 +32,7 @@ namespace mode_ { enum : int { mono, poly, talk }; }
 inline const FormatSegment kFormat_arcs[] = {{kNoLimit, "", " lamps", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_coil[] = {{9.999999999999998, "", " mH", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " mH", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_coilR[] = {{0.9999999999999999, "", " Ω", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " Ω", 1, 0, 1, false, false, false, false}};
-inline const char *const kChoices_tune[] = {"the sounding note", "Kelvin's formula"};
+inline const char *const kChoices_tune[] = {"the sounding note", "Kelvin’s formula"};
 inline const char *const kKeys_tune[] = {"arc", "kelvin"};
 namespace tune_ { enum : int { arc, kelvin }; }
 inline const FormatSegment kFormat_voice[] = {{kNoLimit, "", " V", 1, 0, 2, false, false, false, false}};
@@ -112,17 +112,17 @@ inline const PresetValue kPreset11[] = {{p::gap, 1}};
 inline const PresetValue kPreset12[] = {{p::coilR, 1.5}};
 inline const PresetValue kPreset13[] = {{p::current, 1.5}};
 inline const Preset kPresets[] = {
-  {"Duddell's singing arc", nullptr, 0},
+  {"Duddell’s singing arc", nullptr, 0},
   {"Singing and hissing (9 A)", kPreset1, 1},
   {"Second kind: out and re-struck every cycle", kPreset2, 1},
   {"Slow column (τ 150 µs): the top keys fall silent", kPreset3, 1},
   {"Quick column (τ 6 µs): the arc follows its curve", kPreset4, 1},
-  {"Capacitors cut by Kelvin's formula: 1 % flat", kPreset5, 1},
+  {"Capacitors cut by Kelvin’s formula: 1 % flat", kPreset5, 1},
   {"Small coil, big capacitors (4 mH)", kPreset6, 1},
   {"Big coil, small capacitors (80 mH)", kPreset7, 1},
   {"A long arc (6 mm)", kPreset8, 1},
   {"Several arcs (6 lamps)", kPreset9, 2},
-  {"Simon's talking arc", kPreset10, 1},
+  {"Simon’s talking arc", kPreset10, 1},
   {"A short arc (1 mm): low voltage, a gentle curve", kPreset11, 1},
   {"A lossy coil: the notes grow slowly and quietly", kPreset12, 1},
   {"Low current (1.5 A): the steepest curve", kPreset13, 1},

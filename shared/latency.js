@@ -23,8 +23,8 @@ export function latencyHint(ctx) {
   const { ms, device } = latencyOf(ctx);
   const buffer = Math.round(1000 * (ctx?.baseLatency || 0));
   const shares = device
-    ? `the browser's audio buffer (${buffer} ms) and the audio device (${ms - buffer} ms)`
-    : `the browser's audio buffer alone: this browser doesn't report the audio device's share`;
+    ? `the browser’s audio buffer (${buffer} ms) and the audio device (${ms - buffer} ms)`
+    : `the browser’s audio buffer alone: this browser doesn’t report the audio device’s share`;
   return `Latency: the sound leaves the speakers about ${ms} ms after the instrument makes it, counting ${shares}. A key or a MIDI note takes a few ms more to reach the audio. Bluetooth headphones and speakers add 100–200 ms; wired ones far less.`;
 }
 

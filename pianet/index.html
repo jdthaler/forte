@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://forte.jthaler.net/pianet/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Sticky-Pad Piano's page in Forte, playing a chord">
+  <meta property="og:image:alt" content="The Sticky-Pad Piano’s page in Forte, playing a chord">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="../shared/instrument.css">
@@ -59,24 +59,24 @@
         <div class="card" data-perform>
           <div class="card-head"><h2>Pad and reed, slow motion</h2><span class="muted" id="phase"></span></div>
           <canvas id="reed"></canvas>
-          <div class="caption">The pad's face is bonded to the reed: lifting the key drags the reed up until the bond's edge peels away (the band under the pad shrinks), then the reed rings. Heights exaggerated; traces below: pad force and tip height.</div>
+          <div class="caption">The pad’s face is bonded to the reed: lifting the key drags the reed up until the bond’s edge peels away (the band under the pad shrinks), then the reed rings. Heights exaggerated; traces below: pad force and tip height.</div>
         </div>
         <div class="card">
           <div class="card-head"><h2>Where the pad lets go</h2><span class="muted">force vs deflection at the pad</span></div>
           <canvas id="force"></canvas>
-          <div class="caption">The reed's spring line, the static tack F₀, and the release points for key speeds from 3 to 40 cm/s: faster keys peel the bond at a higher force. Ringed: this note.</div>
+          <div class="caption">The reed’s spring line, the static tack F₀, and the release points for key speeds from 3 to 40 cm/s: faster keys peel the bond at a higher force. Ringed: this note.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform>
-          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the reed's modes</span></div>
+          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the reed’s modes</span></div>
           <canvas id="spectrum"></canvas>
-          <div class="caption">The reed's overtones are not harmonic (about 8–12 × f₁ with the solder); the harmonics in between come from the pickup's nonlinearity.</div>
+          <div class="caption">The reed’s overtones are not harmonic (about 8–12 × f₁ with the solder); the harmonics in between come from the pickup’s nonlinearity.</div>
         </div>
         <div class="card" data-view="Spectrogram">
-          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum's markers</span></div>
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">The reed's inharmonic overtone fades before its fundamental. The harmonic lines in between are the pickup's, made from the fundamental, so they fade with it.</div>
+          <div class="caption">The reed’s inharmonic overtone fades before its fundamental. The harmonic lines in between are the pickup’s, made from the fundamental, so they fade with it.</div>
         </div>
         <div class="card" id="info-card" data-view="Reed details">
           <div class="card-head"><h2>Reed of <b id="focus-name">C4</b></h2></div>

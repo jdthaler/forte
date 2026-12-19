@@ -89,7 +89,7 @@ function update() {
     ...smp.groups.map((g, i) => [names[i] ?? `group ${i + 1}`, `${g.ppm} ppm → ${fmtHz(g.ppm * 1e-6 * sys.f0)} · ${g.n} H · ${multiplet(smp, i)}`]),
     ['field spread', `${P.shim < 10 ? P.shim.toFixed(1) : P.shim.toFixed(0)} ppb = ${fmtHz(dv)}: dephased in T₂′ ≈ ${fmtT(1 / (Math.PI * Math.max(dv, 1e-9)))}`],
     ['T₂*', fmtT(1 / (Math.PI * w))],
-    ['lines', `${sys.lines.length} (the spins' transitions, exactly)`],
+    ['lines', `${sys.lines.length} (the spins’ transitions, exactly)`],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }

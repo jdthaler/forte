@@ -14,9 +14,9 @@ Each key opens a shutter onto its string. Watch the vortices peel off alternatel
     title: 'Lock-in: wake and string agree',
     views: ['Lock-in map', 'Spectrum'],
     play: [note('G5', { dur: 6 })],
-    text: `The wake behaves like a self-excited oscillator (a van der Pol oscillator). When its Strouhal frequency comes near one of the string's harmonics, the string's motion pulls the shedding into step with it: **lock-in**, the dark bands in the map.
+    text: `The wake behaves like a self-excited oscillator (a van der Pol oscillator). When its Strouhal frequency comes near one of the string’s harmonics, the string’s motion pulls the shedding into step with it: **lock-in**, the dark bands in the map.
 
-So a wind harp sings a string's harmonics, not its fundamental: here every string is cut so the steady wind locks it on its **third** harmonic. The dot is the wind now.`,
+So a wind harp sings a string’s harmonics, not its fundamental: here every string is cut so the steady wind locks it on its **third** harmonic. The dot is the wind now.`,
   },
   {
     title: 'A rising wind climbs the harmonics',
@@ -32,7 +32,7 @@ So a wind harp sings a string's harmonics, not its fundamental: here every strin
     play: [chord('C4 G4 E5', { dur: 10 })],
     text: `Real wind gusts. A string near the edge of a lock-in band **drops out** when a gust carries the wind past it and back in when it returns: notes flicker and hop, and between locks the faint aeolian tone slides with the wind.
 
-That unpredictability is the wind harp's ghostly charm, much loved by the Romantic poets.`,
+That unpredictability is the wind harp’s ghostly charm, much loved by the Romantic poets.`,
   },
   {
     title: 'Kircher’s harp',

@@ -81,11 +81,11 @@ const isCustom = (P) => P.temperament === 'custom';
 
 export const PITCH = {
   id: 'pitch', label: 'Pitch', type: 'select', def: 440, options: PITCHES,
-  hint: 'The pitch standard: what A above middle C sounds at. Forte\'s instruments are built at 440 Hz; at another pitch the same strings, bars or pipes are retuned to it (at 415 a string\'s tension is 11 % lower).',
+  hint: 'The pitch standard: what A above middle C sounds at. Forte’s instruments are built at 440 Hz; at another pitch the same strings, bars or pipes are retuned to it (at 415 a string’s tension is 11 % lower).',
 };
 export const TEMPERAMENT = {
   id: 'temperament', label: 'Temperament', type: 'select', def: 'equal', options: TEMPERAMENTS.map((t) => [t.id, t.name]),
-  hint: 'How the octave is shared out. Equal temperament makes every fifth and third a little out of tune, the same in every key. Meantone makes eight major thirds pure (C–E, F–A, …) at the cost of a wolf fifth G♯–E♭; the well temperaments (Werckmeister, Kirnberger, Vallotti, Young) can play in every key, each key with its own colour; Pythagorean tuning makes the fifths pure, just intonation the chords on the root. Custom is yours, or a Scala file\'s.',
+  hint: 'How the octave is shared out. Equal temperament makes every fifth and third a little out of tune, the same in every key. Meantone makes eight major thirds pure (C–E, F–A, …) at the cost of a wolf fifth G♯–E♭; the well temperaments (Werckmeister, Kirnberger, Vallotti, Young) can play in every key, each key with its own colour; Pythagorean tuning makes the fifths pure, just intonation the chords on the root. Custom is yours, or a Scala file’s.',
 };
 export const TUNING_ROOT = {
   id: 'tuningRoot', label: 'Temperament root', type: 'select', def: 0, options: NOTE_NAMES.map((n, i) => [i, n]),
