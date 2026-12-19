@@ -1911,8 +1911,51 @@
    }
   },
   {
-   "name": "preset: Quench of the orbifold from its middle: even momenta",
+   "name": "preset: Quench of the Potts model from its free boundary",
    "preset": 33,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.89,
+    "rms": -28.06,
+    "env": [
+     -25.29,
+     -25.47,
+     -25.76,
+     -26.05,
+     -26.34,
+     -26.63,
+     -26.92,
+     -27.21,
+     -27.5,
+     -27.79,
+     -29.43,
+     -32.61,
+     -35.8,
+     -38.98,
+     -42.17,
+     -45.35
+    ],
+    "partial": 1569.714,
+    "centroid": 3535,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: Quench of the orbifold from its middle: even momenta",
+   "preset": 34,
    "seconds": 1.6,
    "events": [
     [
@@ -1955,7 +1998,7 @@
   },
   {
    "name": "preset: Quench from a wrapped brane (Neumann)",
-   "preset": 34,
+   "preset": 35,
    "seconds": 1.6,
    "events": [
     [
@@ -1998,7 +2041,7 @@
   },
   {
    "name": "preset: The SU(2) current J⁺ on a warm ring at R = 1",
-   "preset": 35,
+   "preset": 36,
    "seconds": 1.6,
    "events": [
     [
@@ -2041,7 +2084,7 @@
   },
   {
    "name": "preset: Three-state Potts model: its W current (3, 0)",
-   "preset": 36,
+   "preset": 37,
    "seconds": 1.6,
    "events": [
     [
@@ -2084,7 +2127,7 @@
   },
   {
    "name": "preset: The excited twist field τ of the four-state Potts model",
-   "preset": 37,
+   "preset": 38,
    "seconds": 1.6,
    "events": [
     [
@@ -2127,7 +2170,7 @@
   },
   {
    "name": "preset: Half a flux quantum: the antiperiodic ring",
-   "preset": 38,
+   "preset": 39,
    "seconds": 1.6,
    "events": [
     [
@@ -2170,7 +2213,7 @@
   },
   {
    "name": "preset: A quarter flux quantum: each momentum split",
-   "preset": 39,
+   "preset": 40,
    "seconds": 1.6,
    "events": [
     [
@@ -2213,7 +2256,7 @@
   },
   {
    "name": "preset: Slide threads a flux through each key's ring",
-   "preset": 40,
+   "preset": 41,
    "seconds": 1.6,
    "events": [
     [

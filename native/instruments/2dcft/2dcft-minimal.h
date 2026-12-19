@@ -48,6 +48,18 @@ int label(Theory t, int r, int s);
 // and a label's (r, s), the one of the pair the table keeps
 int kacR(Theory t, int a);
 int kacS(Theory t, int a);
+// A D or E model's graph (Behrend, Pearce, Petkova and Zuber), whose nodes with the other side's Kac index name its
+// boundary states: the side it is on, 'r' (its Coxeter number m) or 's' (m + 1), 0 on the A series; its nodes;
+// and node a's share (1 ≤ a ≤ nodes) of the eigenvectors of exponent λ, Σ|ψ_a^λ|² (0 where λ is no exponent).
+char graphSide(Theory t);
+int nodes(Theory t);
+double graphShare(Theory t, int a, int l);
+// The weight of a boundary state on label j's states (the sum of |⟨n|B⟩|² over each of them, its Ishibashi states'
+// coefficients squared): on the A series Cardy's state of the Kac label (r, s), Σ_j S_aj/√S₀ⱼ |j⟩⟩, S_aj²/S₀ⱼ;
+// on D and E the state (x, a), x the A side's index and a a node of the graph (r and s in their places, each held
+// to its range), Σ √2 S_{x r′} ψ_a^λ/√S_{(1,1) j} |j⟩⟩ over j = (r′, λ) with λ an exponent:
+//   √2 (S_{x r′})²/S_{1 r′} · Ψ_a(λ)/S_{1λ}, each S SU(2)'s on its side.
+double boundaryWeight(Theory t, int r, int s, int j);
 // every label's character at β (out: labels(t) of them), summed directly when β ≥ 2 and through
 // the S-transform (β → 4π²/β) when hotter, where the direct sum would cancel away; a label whose
 // transformed terms cancel to rounding (far under the vacuum's) is the vacuum's times their two

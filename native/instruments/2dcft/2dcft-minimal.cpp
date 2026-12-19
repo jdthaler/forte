@@ -101,12 +101,69 @@ std::vector<int> su2(char kind, int hc) {
   return N;
 }
 
+// The graph of a D or E invariant, whose nodes name the model's boundary states (Behrend, Pearce, Petkova and
+// Zuber): D_n (Coxeter number 2n − 2) a chain of nodes 1 … n − 2 with n − 1 and n both on n − 2; E₆, E₇, E₈ a
+// chain 1 … n − 1 with n on n − 3 (node 1, the end of the longest leg, the identity's). Its adjacency matrix's
+// eigenvalues are 2cos(πλ/h) over its exponents λ (with D_even's h/2 twice); share[a·h + λ] is node a's share of
+// λ's eigenvectors, Σ|ψ_a^λ|² over them (0 where λ is no exponent), whatever basis a repeated one's takes.
+struct Graph {
+  int hc = 0, nodes = 0;
+  std::vector<double> share;
+};
+Graph graphOf(char series, int hc) {
+  Graph G;
+  G.hc = hc;
+  const int n = series == 'D' ? hc / 2 + 1 : hc == 12 ? 6 : hc == 18 ? 7 : 8;
+  G.nodes = n;
+  std::vector<double> A(n * n, 0.0), V(n * n, 0.0);
+  const auto link = [&](int a, int b) { A[a * n + b] = A[b * n + a] = 1; };
+  if (series == 'D') { for (int a = 0; a + 1 < n - 2; a++) link(a, a + 1); link(n - 3, n - 2); link(n - 3, n - 1); }
+  else { for (int a = 0; a + 1 < n - 1; a++) link(a, a + 1); link(n - 4, n - 1); }
+  // its eigenvectors, by Jacobi's rotations (V's columns)
+  for (int a = 0; a < n; a++) V[a * n + a] = 1;
+  for (int sweep = 0; sweep < 100; sweep++) {
+    double off = 0;
+    for (int a = 0; a < n; a++) for (int b = a + 1; b < n; b++) off += A[a * n + b] * A[a * n + b];
+    if (off < 1e-30) break;
+    for (int a = 0; a < n; a++)
+      for (int b = a + 1; b < n; b++) {
+        const double apq = A[a * n + b];
+        if (std::abs(apq) < 1e-300) continue;
+        const double theta = (A[b * n + b] - A[a * n + a]) / (2 * apq);
+        const double t = (theta >= 0 ? 1 : -1) / (std::abs(theta) + std::sqrt(theta * theta + 1));
+        const double c = 1 / std::sqrt(t * t + 1), sn = t * c;
+        for (int k = 0; k < n; k++) { // A ← Jᵀ A J
+          const double x = A[k * n + a], y = A[k * n + b];
+          A[k * n + a] = c * x - sn * y; A[k * n + b] = sn * x + c * y;
+        }
+        for (int k = 0; k < n; k++) {
+          const double x = A[a * n + k], y = A[b * n + k];
+          A[a * n + k] = c * x - sn * y; A[b * n + k] = sn * x + c * y;
+        }
+        for (int k = 0; k < n; k++) {
+          const double x = V[k * n + a], y = V[k * n + b];
+          V[k * n + a] = c * x - sn * y; V[k * n + b] = sn * x + c * y;
+        }
+      }
+  }
+  G.share.assign(n * hc, 0.0);
+  for (int e = 0; e < n; e++) {
+    int best = 1;
+    for (int l = 2; l < hc; l++)
+      if (std::abs(A[e * n + e] - 2 * fd::cos(PI * l / hc)) < std::abs(A[e * n + e] - 2 * fd::cos(PI * best / hc))) best = l;
+    for (int a = 0; a < n; a++) G.share[a * hc + best] += V[a * n + e] * V[a * n + e];
+  }
+  return G;
+}
+
 struct Model {
   const Kac *K = nullptr;
   char series = 'A';
   std::vector<Pair> pairs;
   double gap = 1;
   int lightest = 0, vacuum = 0;
+  char side = 0; // a D or E model's: the side its graph is on, 'r' (Coxeter number m) or 's' (m + 1)
+  Graph graph;
 };
 
 struct Catalog {
@@ -144,6 +201,7 @@ struct Catalog {
         }
         M.gap = best;
         M.vacuum = kac[m].label(1, 1);
+        if (series != 'A') { M.side = onS ? 's' : 'r'; M.graph = graphOf(series, onS ? p : pp); }
       }
     }
   }
@@ -174,6 +232,38 @@ int kacS(Theory t, int a) { return model(t).K->s[a]; }
 int label(Theory t, int r, int s) {
   const Kac &K = *model(t).K;
   return K.label(std::clamp(r, 1, K.m - 1), std::clamp(s, 1, K.m));
+}
+char graphSide(Theory t) { return model(t).side; }
+int nodes(Theory t) { return model(t).graph.nodes; }
+double graphShare(Theory t, int a, int l) {
+  const Graph &G = model(t).graph;
+  return a >= 1 && a <= G.nodes && l >= 1 && l < G.hc ? G.share[(a - 1) * G.hc + l] : 0;
+}
+double boundaryWeight(Theory t, int r, int s, int j) {
+  const Model &M = model(t);
+  const Kac &K = *M.K;
+  if (M.series == 'A') {
+    const int a = label(t, r, s), v = M.vacuum;
+    const double x = K.S(a, j);
+    if (a == v) return x;
+    // (an S that vanishes, Ising's S_σσ, comes out of its sines as rounding: none of j's states)
+    return std::abs(x) < 1e-12 ? 0 : x * x / K.S(v, j);
+  }
+  // (x, a) with x on the A side (Coxeter number hA) and a a node of the graph (hG): with S^(h)_λμ = √(2/h) sin(πλμ/h),
+  //   W = √2 (S^(hA)_{x r′})²/S^(hA)_{1 r′} · Ψ_a(λ)/S^(hG)_{1λ},
+  // r′ and λ the label j's indices on the two sides (the Kac table's sines, whose |sin| are these)
+  const bool onS = M.side == 's';
+  const int hA = onS ? K.pp : K.p, hG = onS ? K.p : K.pp;
+  const int x = std::clamp(onS ? r : s, 1, hA - 1), a = std::clamp(onS ? s : r, 1, M.graph.nodes);
+  const int rj = K.r[j], sj = K.s[j];
+  const int xa = onS ? rj : sj, lam = onS ? sj : rj;
+  const double share = M.graph.share[(a - 1) * M.graph.hc + lam];
+  if (!(share > 1e-24)) return 0; // (no exponent, or none of this node's: none of j's states)
+  const auto sinA = [&](int u, int v) { return onS ? K.sinR[(u - 1) * (K.m - 1) + (v - 1)] : K.sinS[(u - 1) * K.m + (v - 1)]; };
+  const auto sinG = [&](int u, int v) { return onS ? K.sinS[(u - 1) * K.m + (v - 1)] : K.sinR[(u - 1) * (K.m - 1) + (v - 1)]; };
+  const double sx = sinA(x, xa);
+  if (std::abs(sx) < 1e-12) return 0;
+  return std::sqrt(2.0) * std::sqrt(static_cast<double>(hG) / hA) * sx * sx / std::abs(sinA(1, xa)) * share / std::abs(sinG(1, lam));
 }
 
 namespace {

@@ -164,7 +164,7 @@ ones summed level by level (to 10⁻¹³ of the largest), Cardy's ⟨Δ⟩ when 
 against the theories they meet: ℤ₂ and ℤ₃ parafermions are the Ising and three-state Potts models,
 ℤ₄ is the orbifold at √3, W₃(4, 5) is the Potts model again, the coset with l = 1 is the minimal
 model m = k + 2, and with k = l = 2 it is the orbifold at √6. A Quench lets go of the identity's
-Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them but the Ising model times a D or E series. None has
+Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them (Ising times a D or E series: the two identities'). None has
 a radius. With the Family at one of them the Theory space view draws them along an axis of c from
 ½ to 3/2, a row for each family (ℤ_k, N = 1, W₃, the cosets, Ising ×, tricritical Ising²), the
 chosen family's row lit and its members marked by their k, m or p, a line at c = 1, where a member
@@ -544,10 +544,32 @@ checked.
   fermion's, Π(1 + q̃^(n − ½)). (r, s) and (m − r, m + 1 − s) are one label and one brane. The tests
   check every label of five models, and a sample of larger ones: the fusion numbers whole and never
   negative, with one vacuum, and the two channels equal to 1e-10, against characters counted apart
-  from Rocha-Caridi's formula. The theories past c = 1 keep the identity's state.
+  from Rocha-Caridi's formula.
+* **The D and E series:** Behrend, Pearce, Petkova and Zuber's boundary states. One side of the Kac
+  table carries the series' graph, a Dynkin diagram of Coxeter number h_G (m + 1 for D at odd m
+  and E at m = 11, 17, 29; m for D at even m and E at m = 12, 18, 30), and the other the plain
+  A side, of Coxeter number h_A; a boundary state is a pair (x, a), x a Kac index on the A side and
+  a a node of the graph, which the Cardy state r and s name (the readouts say which is the node).
+  Its Ishibashi states are the spinless primaries, j = (r′, λ) with λ an exponent of the graph, and
+  its weight on j is √2 (S^(h_A)_xr′)²/S^(h_A)_1r′ · Σ|ψ_a^λ|²/S^(h_G)_1λ, the S's of SU(2) at
+  levels h − 2 and ψ^λ the graph's eigenvectors of eigenvalue 2cos(πλ/h_G) (both copies, where an
+  exponent is doubled). The engine finds the eigenvectors by Jacobi's rotations, once per model.
+  Read in the open channel it is Σ_i n_i χ_i, the n_i whole and never negative, with one vacuum:
+  the tests check it for every state of ten models, against characters counted apart, and that the
+  nodes together hold each spinless primary as often as the theory does. Node 1, at the end of the
+  graph's longest leg, with x = 1, is the identity's: its strip holds the vacuum's states and the
+  extended chiral algebra's (on the Potts model the W current's, h = 3). The three-state Potts model
+  (D at m = 5, D₄ on the s side) has eight: with x = 1, nodes 1, 3 and 4 are the spins held in one
+  of the three states (χ₀ + χ₃ in the strip), and node 2, the middle, is the free boundary
+  (χ₀ + 2χ_⅔ + χ₃), which holds neither σ nor the Z₃-charged ψ: its lowest line is ε's, 6 × the
+  note; with x = 2 the outer nodes are the mixed boundaries, the spins kept out of one state
+  (χ₀ + χ₃ + χ_⅖ + χ_⁷⁄₅), and the middle the new boundary condition Affleck, Oshikawa and Saleur
+  found (χ₀ + 2χ_⅔ + χ₃ + χ_⅖ + 2χ_¹⁄₁₅ + χ_⁷⁄₅). x and h_A − x sound alike, as do nodes the graph's
+  symmetry exchanges.
+* **The theories past c = 1** keep the identity's state, and the Ising model times a minimal model
+  the two identities' together, Z the product of theirs.
 
-T, O, I and the minimal models' D and E series have no boundary state built here: a Quench
-strikes them with heat.
+T, O and I have no boundary state built here: a Quench strikes them with heat.
 
 **Any primary** is the sixth Probe, the operator you choose:
 
@@ -778,13 +800,12 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 * The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
   states turning with the ring would be infinitely hot.
 * **The minimal models stop at m = 30** (c = 154/155); there are infinitely many more, ever closer
-  under c = 1. Their lines are cut at 800 gaps as the solids' are, and a Quench is built only for the
-  A series, from any of its Cardy states; the D and E series' boundary states are not offered, nor
-  any but the identity's past c = 1.
+  under c = 1. Their lines are cut at 800 gaps as the solids' are. A Quench lets go of any of their
+  boundary states, but of none but the identity's past c = 1.
 * **Past c = 1, only what is known, and each family's diagonal theory.** No classification exists
   between 1 and 3/2, so the list is the families known there, not every theory: the ℤ_k parafermions'
-  other modular invariants, the N = 1 models' other invariants and their fermionic forms, and the
-  Ising model times a D or E series' quench are not offered. Each representation's character is
+  other modular invariants and the N = 1 models' other invariants and their fermionic forms are not
+  offered. Each representation's character is
   tabled to 64 levels above its primary; a hot ring goes through the modular S-matrix, so the cut
   is not heard. Quench lets go of the identity's Cardy state only.
 
@@ -920,6 +941,17 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1016/S0550-3213(97)00219-8](https://doi.org/10.1016/S0550-3213(97)00219-8),
   [arXiv:cond-mat/9612187](https://arxiv.org/abs/cond-mat/9612187): the boundary states of the
   orbifold of the free boson, among them the fractional branes at its fixed points.
+* I. Affleck, M. Oshikawa and H. Saleur, "Boundary critical phenomena in the three-state Potts
+  model", *J. Phys. A* 31, 5827 (1998),
+  [doi:10.1088/0305-4470/31/28/003](https://doi.org/10.1088/0305-4470/31/28/003),
+  [arXiv:cond-mat/9804117](https://arxiv.org/abs/cond-mat/9804117): the Potts model's boundary
+  conditions, fixed, mixed and free, and a new one.
+* R. E. Behrend, P. A. Pearce, V. B. Petkova and J.-B. Zuber, "Boundary conditions in rational
+  conformal field theories", *Nucl. Phys. B* 579, 707–773 (2000) (first printed without the authors'
+  corrections in *Nucl. Phys. B* 570, 525–589),
+  [arXiv:hep-th/9908036](https://arxiv.org/abs/hep-th/9908036): every minimal model's boundary
+  states, pairs of a Kac index and a node of the graph of its modular invariant, their coefficients
+  from the graph's eigenvectors and their open strings counted by its fusion graph.
 * P. Calabrese and J. Cardy, "Time dependence of correlation functions following a quantum quench",
   *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
   the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at

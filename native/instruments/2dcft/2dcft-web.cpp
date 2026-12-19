@@ -137,6 +137,12 @@ FORTE_EXPORT double cft_minimal_s(int t, int a, int b) { return minimal::S(theor
 FORTE_EXPORT int cft_minimal_vacuum(int t) { return minimal::vacuum(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_kac(int t, int a) { return 64 * minimal::kacR(theoryOf(t), a) + minimal::kacS(theoryOf(t), a); }
 FORTE_EXPORT int cft_minimal_lightest(int t) { return minimal::lightest(theoryOf(t)); }
+// a D or E model's graph: its side ('r' or 's' as a char code; 0 on the A series), its nodes, and node a's share of
+// exponent λ's eigenvectors; and a boundary state (r, s)'s weight on label j's states (2dcft-minimal.h)
+FORTE_EXPORT int cft_minimal_side(int t) { return isMinimal(theoryOf(t)) ? minimal::graphSide(theoryOf(t)) : 0; }
+FORTE_EXPORT int cft_minimal_nodes(int t) { return isMinimal(theoryOf(t)) ? minimal::nodes(theoryOf(t)) : 0; }
+FORTE_EXPORT double cft_minimal_share(int t, int a, int l) { return isMinimal(theoryOf(t)) ? minimal::graphShare(theoryOf(t), a, l) : 0; }
+FORTE_EXPORT double cft_minimal_weight(int t, int r, int s, int j) { return isMinimal(theoryOf(t)) ? minimal::boundaryWeight(theoryOf(t), r, s, j) : 0; }
 // each label's character at β as the engine sums it (2dcft-minimal.h characters): (v, ⟨h⟩, ⟨h²⟩) triples, v
 // e^(−lnScale) of the character, then lnScale in a last triple's first place (returns the labels and one)
 FORTE_EXPORT int cft_minimal_chars(int t, double beta, double *out, int max) {

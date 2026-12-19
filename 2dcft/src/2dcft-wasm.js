@@ -136,6 +136,10 @@ export async function wasmModel() {
       return { m, series: String.fromCharCode(x.cft_minimal_series(T(t))), c: x.cft_central_charge(T(t)), labels: n, vacuum: x.cft_minimal_vacuum(T(t)), lightest: x.cft_minimal_lightest(T(t)),
         h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b),
         kac: (a) => { const v = x.cft_minimal_kac(T(t), a); return { r: Math.floor(v / 64), s: v % 64 }; },
+        // a D or E model's graph: the side it is on ('r' or 's', null on the A series), its nodes, node a's share of
+        // exponent λ's eigenvectors; and the boundary state (r, s)'s weight on label j's states
+        side: x.cft_minimal_side(T(t)) ? String.fromCharCode(x.cft_minimal_side(T(t))) : null, nodes: x.cft_minimal_nodes(T(t)),
+        share: (a, l) => x.cft_minimal_share(T(t), a, l), weight: (r, s, j) => x.cft_minimal_weight(T(t), r, s, j),
         // each label's character at β as the engine has it: [{ v, x, x2 }] (Σ_N d(N) e^(−β(h + N)), ⟨h⟩ and ⟨h²⟩ over
         // its states), v as it is (its scale put back: it overflows on the hottest rings)
         chars: (beta) => {

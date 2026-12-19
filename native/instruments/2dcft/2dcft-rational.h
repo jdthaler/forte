@@ -53,15 +53,16 @@ Moments ensemble(Theory t, double betaL, double betaR);
 // The torus partition function at τ = τ1 + iτ2, with the q^(−c/24)'s.
 double partition(Theory t, double tau1, double tau2);
 
-// The quench (2dcft-model.h): Cardy's boundary state of the identity, Σ_j √S₀ⱼ |j⟩⟩, on the theories
-// with a diagonal invariant (every one but the minimal models' D and E series, and Ising times them);
-// on a minimal model, that of the Kac label (r, s), Σ_j S_aj/√S₀ⱼ |j⟩⟩ (the identity's at (1, 1)).
+// The quench (2dcft-model.h): Cardy's boundary state of the identity, Σ_j √S₀ⱼ |j⟩⟩, on the tables' theories
+// (whose invariants are diagonal) and on products the two factors' identities' together; on a minimal model
+// the state (r, s) (2dcft-minimal.h boundaryWeight: on the A series Cardy's of the Kac label, Σ_j S_aj/√S₀ⱼ |j⟩⟩;
+// on D and E a node of the graph in one index's place; the identity's at (1, 1)).
 bool quenchable(Theory t);
 QuenchEnsemble quenchEnsemble(Theory t, double beta, int r = 1, int s = 1);
 // Its kinds of state with 0 < Δ ≤ D (key: 1 + 128j + N for representation j, N levels up; a
 // product's 65536 × the first factor's key + the second's). Allocates nothing.
 int quenchLines(Theory t, double D, QuenchLine *out, int max, int r = 1, int s = 1);
-// a minimal model's Cardy state (r, s): its weight on representation j's states, S_aj²/S₀ⱼ
+// a minimal model's boundary state (r, s): its weight on representation j's states (on the A series S_aj²/S₀ⱼ)
 double cardyWeight(Theory t, int r, int s, int j);
 // The (h, h̄) of each primary in the theory's partition function, the vacuum's among them (a minimal model's
 // pairs, a table's representations on both sides, a product's every pair of its factors'), each once.
