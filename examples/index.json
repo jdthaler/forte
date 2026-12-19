@@ -699,6 +699,32 @@
    "title": "Coming to rest"
   }
  ],
+ "fortepiano": [
+  {
+   "file": "01-viennese-phrase.m4a",
+   "title": "Viennese phrase"
+  },
+  {
+   "file": "02-bare-then-through-the-moderator.m4a",
+   "title": "Bare then through the moderator"
+  },
+  {
+   "file": "03-brass-bass-then-iron-bass.m4a",
+   "title": "Brass bass then iron bass"
+  },
+  {
+   "file": "04-thin-soundboard-then-thick.m4a",
+   "title": "Thin soundboard then thick"
+  },
+  {
+   "file": "05-one-string-then-two.m4a",
+   "title": "One string then two"
+  },
+  {
+   "file": "06-dampers-down-then-knee-lever-up.m4a",
+   "title": "Dampers down then knee lever up"
+  }
+ ],
  "gamelan": [
   {
    "file": "01-a-gangsa-pair-in-pelog.m4a",
