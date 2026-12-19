@@ -48,7 +48,8 @@ export const GROUPS = [
         hint: 'How stiffly the stick holds the head: the frequency the head would bob at on it. A whippy stick (low) leaves the head alone on the strings for a short blow, bright in the treble, and its follow-through can strike again; a stiff one puts the whole hammer behind the head.' },
       { id: 'strike', label: 'Strike point (from the bridge)', perform: true, min: 0.03, max: 0.5, def: 0.12, step: 0.005, fmt: pct,
         hint: 'Where along the string the hammer lands. Near the bridge the short stretch of string drives it hard and high (brilliant and thin); at the middle the even partials vanish (hollow).' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys strike (a MIDI keyboard\'s velocity does the same): the speed the hammer is thrown at, 0.29 m/s at the softest to 5 m/s at the hardest. A faster hammer is louder, and its face\'s force rises more sharply: more of the top of the spectrum.' },
     ],
   },
   {

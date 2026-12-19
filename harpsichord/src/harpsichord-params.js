@@ -76,11 +76,14 @@ export const GROUPS = [
     params: [
       { id: 'xFront', showIf: winged, label: 'Front 8′ from the nut', min: 10, max: 180, def: 40, step: 1, fmt: mm,
         hint: 'A partial whose node falls on the plucking point is not excited: plucked at 1/n of the string, partial n and its multiples are missing (the comb). Nearer the nut, more upper partials: brighter, thinner.' },
-      { id: 'xBack', showIf: winged, label: 'Back 8′ from the nut', min: 10, max: 180, def: 62, step: 1, fmt: mm },
-      { id: 'xFour', showIf: winged, label: '4′ from its nut', min: 10, max: 80, def: 45, step: 1, fmt: mm },
+      { id: 'xBack', showIf: winged, label: 'Back 8′ from the nut', min: 10, max: 180, def: 62, step: 1, fmt: mm,
+        hint: 'Where the back 8′ jacks pluck at c², measured from the nut (on the other keys it goes as √L, L the string\'s length). Plucked at 1/n of the string, partial n and its multiples are missing; further from the nut than the front 8′, so rounder.' },
+      { id: 'xFour', showIf: winged, label: '4′ from its nut', min: 10, max: 80, def: 45, step: 1, fmt: mm,
+        hint: 'Where the 4′ jacks pluck their own strings, half as long, at c², measured from their nut. Plucked at 1/n of the string, partial n and its multiples are missing; nearer the nut, brighter and thinner.' },
       { id: 'jackLine', showIf: isVirginal, label: 'Jack line moved (virginal)', min: -120, max: 120, def: 0, step: 1, fmt: (v) => (v === 0 ? 'as built' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(0)} mm`),
         hint: 'Slides the virginal’s row of jacks along its strings, every plucking point by the same distance: + towards the middle of the strings (rounder, the comb’s notches lower), − towards the nearer bridge (brighter). The muselar and the spinett are the same mechanism with the jacks in different places.' },
-      { id: 'xLute', showIf: winged, label: 'Lute row from the nut', min: 4, max: 40, def: 12, step: 1, fmt: mm },
+      { id: 'xLute', showIf: winged, label: 'Lute row from the nut', min: 4, max: 40, def: 12, step: 1, fmt: mm,
+        hint: 'Where the lute row plucks at c², measured from the nut: much nearer it than the 8′ rows, so the comb\'s first missing partial is far up and the tone is thin and nasal. Further out, rounder.' },
     ],
   },
   {

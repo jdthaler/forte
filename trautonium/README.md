@@ -144,6 +144,13 @@ a circuit rings, and each one is heard as a pitched click. The mixture's
 sawtooth also goes round the circuits (*direct sawtooth*), through a 15 Hz
 coupling capacitor.
 
+Every discharge is a step the same way down, so the circuits' ringing does
+not average to zero: on its own it would leave the output off centre, by
+1 % of a note's peak at A1, 5 % at C4 and more above, as the steps come
+faster. The amplifier's output transformer passes no DC: here a first-order
+high-pass at 10 Hz on the whole output, which takes a held note's mean to
+zero and the lowest A (27.5 Hz) down by half a decibel.
+
 ## Pressure, the pedal and the release
 
 Sala's manuals sensed how hard the wire was pressed onto the rail, and that

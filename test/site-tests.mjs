@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { INSTRUMENTS, SECTIONS, FILTERS, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
 import { words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
-import { withTags, pictureOf } from '../tools/make-previews.mjs';
+import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, morphControl, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
@@ -367,8 +367,8 @@ test('every ready instrument has a page, a README and a test suite', () => {
     assert.ok(html.includes(`<title>${i.name} · Forte</title>`), `${i.id}: title`);
   }
 });
-test('every ready instrument and the front page have a picture and the tags a shared link shows', () => {
-  for (const i of [null, ...ready]) {
+test('every ready instrument, the front page, Combinations and the credits have a picture and the tags a shared link shows', () => {
+  for (const i of [null, ...ready, ...SITE_PAGES]) {
     const page = i ? `${i.id}/index.html` : 'index.html', html = read(page);
     assert.ok(has(pictureOf(i?.id)), `${pictureOf(i?.id)} exists (node tools/make-previews.mjs ${i?.id ?? 'index'})`);
     assert.equal(html, withTags(html, i), `${page}: its tags are up to date (node tools/make-previews.mjs --tags)`);
@@ -629,6 +629,10 @@ for (const { id, dir } of described) {
     assert.deepEqual(titled('Output').map((g) => g.params.map((p) => p.id)), [['room', 'venue', 'volume']], 'one Output group: room, venue, volume');
     assert.deepEqual(titled('Tuning'), [TUNING_GROUP], 'the shared Tuning group');
     assert.deepEqual(titled('Expression').map((g) => g.params.map(({ def, ...p }) => p)), [EXPRESSION.params.map(({ def, ...p }) => p)], 'the shared Expression group (its defaults its own)');
+    // every control says what it does to the sound, as its ⓘ: all but the drawer's Room and Volume,
+    // and the custom temperament's notes after the first, whose hint speaks for the row
+    const bare = [...params.values()].filter((p) => !p.hint?.trim() && !['room', 'volume'].includes(p.id) && !/^cents([2-9]|1[01])$/.test(p.id));
+    assert.deepEqual(bare.map((p) => p.id), [], 'controls without an ⓘ hint');
     assert.ok(!I.engine && !I.engineParams, 'the engine is the C++ (wasm), not JavaScript');
     assert.ok(I.wasm?.binary && has(new URL(I.wasm.binary).pathname.slice(R.pathname.length)), `wasm.binary ${I.wasm?.binary}`);
     const E = (await import(I.wasm.module))[I.wasm.name];

@@ -6,7 +6,7 @@
 //   sawtooths band-limited with polyBLEP and mixed
 //   every discharge rings four resonant circuits from the instant it happens (exact damped
 //   sinusoids), fixed in frequency; the mixture's sawtooth goes round them, through a 15 Hz
-//   coupling capacitor
+//   coupling capacitor; the mixture leaves through an output transformer, a 10 Hz high-pass
 //   the finger's pressure on the rail sets the loudness: velocity and aftertouch press it, and a
 //   released key lifts it; then the wire leaves the rail and the voice ends
 //   Keys: a voice for every key; One wire: one voice whose wire resistance slides, at a steady
@@ -19,6 +19,7 @@
 #include <array>
 #include <cstdint>
 
+#include "forte/dsp.h"
 #include "forte/engine.h"
 #include "forte/lift.h"
 #include "forte/press.h"
@@ -104,6 +105,7 @@ class TrautoniumEngine : public Engine {
   double level[1 + DIVIDERS] = {1, 0, 0, 0, 0};
   double fq[FORMANTS] = {}, fg[FORMANTS] = {};
   double dry = 0, swell = 1, swellNow = 1, dcRho = 0;
+  DCBlock transformer; // the output transformer's high-pass
   double bendNow = 1, bendTo = 1;
   double keyTarget[128] = {};
   forte::Tuning keyboard;

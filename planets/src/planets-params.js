@@ -49,7 +49,8 @@ export const GROUPS = [
         hint: 'A key at full velocity is a quake this size; softer ones down to one magnitude less. A bigger quake is louder and, rupturing for longer, darker.' },
       { id: 'rupture', label: 'Rupture time (× usual)', min: 0.25, max: 4, def: 1, log: true, fmt: (v) => `${v.toFixed(2)}×`,
         hint: 'How long the fault takes to break, against the usual for its size (a half-duration of 77 s at Mw 9). A slow rupture cannot ring the higher modes.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys play (a MIDI keyboard\'s velocity does the same): the quake\'s magnitude, from Magnitude, hardest key down to one magnitude less (32 times less motion). A bigger quake also breaks for longer, which leaves out the modes it cannot keep up with: louder and a little darker.' },
     ],
   },
   {

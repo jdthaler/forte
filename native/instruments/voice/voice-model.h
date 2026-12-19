@@ -30,7 +30,7 @@ constexpr double LG = 1.4e-2;                    // m, the folds' length
 constexpr double ETA_K = 1e6, ETA_H = 5e6;       // 1/m², the springs' and the contact's stiffening (100 and 500 cm⁻²)
 constexpr double H_RATIO = 3;                    // the contact springs: 3 k
 constexpr double ZETA1 = 0.1, ZETA2 = 0.6;       // damping ratios, open
-constexpr double ZETA1C = 1.1, ZETA2C = 1.9;     // and shut (+1: the tissue squeezed)
+constexpr double ZETA1C = 1.1, ZETA2C = 1.6;     // and shut (each +1: the tissue squeezed)
 // Turbulence at the glottis: a noise pressure ∝ Re² − Re_c² above the critical Reynolds number
 // (Flanagan 1972; Re = U/(ν l_g)), and its size.
 constexpr double RE_C = 1800, NOISE = 6e-6;     // Pa per Re²
