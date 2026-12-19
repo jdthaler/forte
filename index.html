@@ -68,7 +68,7 @@
   <dialog class="forte-notes" id="about" aria-labelledby="about-title">
     <div class="forte-notes-bar">
       <div class="about-head">
-        <img class="app-icon" src="icons/icon-192.png" width="52" height="52" alt="Forte's app icon">
+        <img class="app-icon" src="icons/icon-192.png" width="52" height="52" alt="Forte’s app icon">
         <div><span class="forte-notes-kicker">About</span><h2 id="about-title">Forte</h2></div>
       </div>
       <button type="button" class="forte-notes-close">Close ✕</button>
@@ -82,13 +82,13 @@
           the shape of the string, where the hammer lands, how stiff the felt is, how fast the black hole spins.
         </p>
         <h2>Physics, not samples</h2>
-        <p>Each instrument is reduced to its vibrating parts (modes of strings, beams, plates, pipes, circuits or spacetime) and integrated sample by sample in an AudioWorklet. Nonlinear parts (hammers, pickups, friction, flames) are solved implicitly at every step. Each page explains its equations in <em>How it works</em> and shows the physics as you play.</p>
+        <p>Each instrument is reduced to its vibrating parts (modes of strings, beams, plates, pipes, circuits or spacetime) and integrated sample by sample, in C++ run as WebAssembly in an AudioWorklet (the plugins run the same code). Nonlinear parts (hammers, pickups, friction, flames) are solved implicitly at every step. Each page explains its equations in <em>How it works</em> and shows the physics as you play.</p>
         <h2>Discover and perform</h2>
-        <p>Every instrument page has two modes. In both, the few controls you reach for while playing (the volume, the pedal) sit in the bar above the keys. <strong>Discover</strong> adds every other control, every view of the physics, and what each one means, with the presets in the controls’ bar. <strong>Perform</strong> fills the screen with the views you choose, with no text in them, and brings the presets down beside the keys: for playing, or for a projector.</p>
+        <p>Every instrument page has two modes. In both, the few controls you reach for while playing (the volume, the pedal) sit in the bar above the keys. <strong>Discover</strong> adds every other control, every view of the physics, and what each one means, with the presets in <em>Global settings</em>, the drawer at the left. <strong>Perform</strong> fills the screen with the views you choose, with no text in them, and brings the presets down beside the keys: for playing, or for a projector.</p>
         <h2>Play it</h2>
         <p>The letter rows of your keyboard are the keys: <kbd>Z</kbd>–<kbd>/</kbd> the white keys from C, with the black keys on the row above, and <kbd>Q</kbd>–<kbd>]</kbd> the same an octave up; arrow keys shift the octave and adjust each instrument’s main control, and <kbd>Space</kbd> is the pedal. On a phone or tablet, play the on-screen keys with as many fingers as you like. A MIDI keyboard works in Chrome, Edge and Firefox, on a computer or an Android tablet; Safari, and every browser on an iPhone or iPad, has no Web MIDI, so there the pages offer no MIDI button (the plugins take MIDI anywhere). Headphones help: some instruments are in stereo for physical reasons. Use wired ones: Bluetooth headphones and speakers delay every note by 100–200 ms, enough to make any instrument feel sluggish.</p>
         <h2>Open and tested</h2>
-        <p>Everything is plain JavaScript with no build step, MIT-licensed, and checked by physics tests: against textbook cantilevers, published black-hole frequencies, Arnold tongues and more. Each instrument’s <em>How it works</em> notes give the equations, the numbers, what is simplified, and the work it builds on. It all rests on decades of musical acoustics and physical-modelling synthesis by others: see the <a href="credits/" data-sheet="credits">prior art and credits</a>.</p>
+        <p>The pages are plain JavaScript with no build step, the physics C++ built to WebAssembly, all of it MIT-licensed and checked by physics tests: against textbook cantilevers, published black-hole frequencies, Arnold tongues and more. Each instrument’s <em>How it works</em> notes give the equations, the numbers, what is simplified, and the work it builds on. It all rests on decades of musical acoustics and physical-modelling synthesis by others: see the <a href="credits/" data-sheet="credits">prior art and credits</a>.</p>
         <p class="forte-notes-src">Vibe coded by Jesse Thaler · Forte <span id="about-version"></span> · <a href="https://github.com/jdthaler/forte">source on GitHub</a> · <a href="https://github.com/jdthaler/forte/blob/live/CHANGELOG.md">changelog</a></p>
       </article>
     </div>

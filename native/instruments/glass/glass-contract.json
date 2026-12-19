@@ -36,7 +36,7 @@
     {"id":"liftOn","kind":"toggle","def":true}
   ],
   "presets": [
-    {"name":"Franklin's armonica","values":{}},
+    {"name":"Franklin’s armonica","values":{}},
     {"name":"Perfect bowls, even treadle (no warble)","values":{"split":0,"treadle":0}},
     {"name":"Lazy treadle (slow warble)","values":{"speed":0.25}},
     {"name":"Fast treadle (big bowls struggle)","values":{"speed":1.2}},

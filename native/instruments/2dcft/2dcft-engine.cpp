@@ -26,6 +26,16 @@ constexpr double B_GLIDE = 0.02;  // s: and a bend this fast
 constexpr int CHUNK = 128;        // samples between the rings' updates
 constexpr double SWELL_T = 0.01;  // s: a line that joins or leaves a sounding ring (not at a strike) fades over this, 60 dB
 constexpr double PSI_T = 0.02;    // s: a line's turn at the second pickup follows the controls this fast
+constexpr double CHUNK_TOL = 1e-6; // a ringing ring's ln⟨Δ⟩ is solved this near its energy's each chunk (Ring::update)
+// A gliding mass lands once within this of where it goes: a ring whose mass goes back to 0 has every group of its
+// lines one line again (MASS_MERGE: the R sector's parted first, by the zero mode's |μ|) when it lands, and the
+// critical ring takes them on.
+constexpr double MASS_LAND = 1e-6;
+// A massive ring's group of patterns (2dcft-massive.h) is one line while its energies are within this of each
+// other (as at μ = 0, where they are one Δ: so a mass that comes up from 0 parts them smoothly), else a line each.
+constexpr double MASS_MERGE = 1e-5;
+constexpr double MASS_TOL = 1e-5; // a ring whose mass glides has its ln⟨E⟩ solved this near its energy's each chunk (0.0001 dB)
+constexpr uint32_t GROUP_KEY = 1u << 25, PATTERN_KEY = 1u << 26; // (a massive ring's lines' keys, past every fixed line's)
 
 // ---- The catalog's fixed lines ----
 
@@ -48,7 +58,15 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
   Boundary k;
   if (!quench || !quenchable(t)) return k;
   if (t == CIRCLE || t == ORBIFOLD) { k.neumann = b.neumann; if (t == ORBIFOLD) k.at = std::clamp(b.at, 0.0, 1.0); }
-  else if (isMinimal(t)) {
+  else if (isMinimal(t) && minimalSide(t)) {
+    // a D or E model's (x, a): the A side's index held to its range, as the one of x and hA − x that is smaller (they
+    // weigh the states alike), and the node to the graph's
+    const int m = minimalM(t);
+    const bool onS = minimalSide(t) == 's';
+    const int hA = onS ? m : m + 1, x = std::clamp(onS ? b.r : b.s, 1, hA - 1), a = std::clamp(onS ? b.s : b.r, 1, minimalNodes(t));
+    const int y = std::min(x, hA - x);
+    k.r = onS ? y : a; k.s = onS ? a : y;
+  } else if (isMinimal(t)) {
     // its label, (r, s) or its partner (m − r, m + 1 − s), as the one with r ≤ m − 1, s ≤ m and the smaller r
     const int m = minimalM(t), r = std::clamp(b.r, 1, m - 1), s = std::clamp(b.s, 1, m);
     if (2 * r > m) { k.r = m - r; k.s = m + 1 - s; } else { k.r = r; k.s = s; }
@@ -58,7 +76,8 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
 }
 
 void Ring::start(Theory t, bool quenched, const Boundary &b) {
-  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0;
+  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
+  kind = massive::NONE; mass = 0;
   bound = keptBoundary(t, quench, b);
 }
 
@@ -87,10 +106,30 @@ void Ring::enumerate(double cut) {
   encR = R; encCut = cut; encA = a;
 }
 
-void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi) {
+void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi, double mu) {
   R = theory == CIRCLE || theory == ORBIFOLD ? std::clamp(radius, R_MIN, R_MAX) : 1;
   omega = turnable(turning); f = freq; eps = energy; fmax = top;
   flux = phi; a = theory == CIRCLE ? fluxOf(phi) : 0;
+  // a free fermion with a mass (2dcft-massive.h): its own ensemble and lines. Moving on or off it, or across Ising's
+  // T_c, the ring keeps its β (the two meet where it turns) and nothing else.
+  const massive::Kind k = quench || mu == 0 ? massive::NONE : massive::kindOf(theory, R);
+  if (k != kind || (k != massive::NONE && (mu < 0) != (mass < 0))) { solvedR = -1; solvedMu = NAN; encR = -1; encCut = -1; }
+  kind = k; mass = k == massive::NONE ? 0 : mu;
+  if (kind != massive::NONE) {
+    a = 0;
+    if (!(mass == casMu)) { cas = massive::casimir(mass); casMu = mass; }
+    gap = massive::gap(kind, mass, &cas);
+    mean = eps * gap;
+    Ensemble e;
+    const bool warm = beta > 0, same = warm && mass == solvedMu && omega == solvedOmega;
+    // (a gliding mass moves ⟨E⟩ more a chunk than cooling does: it is solved to MASS_TOL, two ensembles a chunk)
+    beta = massive::solveBeta(kind, mass, mean, omega, beta, warm ? iterations : 60, &e, warm ? (same ? CHUNK_TOL : MASS_TOL) : 1e-12, &cas, same ? &solved : nullptr);
+    solved = e; solvedMu = mass; solvedOmega = omega;
+    Z = e.Z; ground = 0;
+    over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1;
+    tables.build(massive::catalog(kind, mass), mass, beta, omega, cas, MASS_MERGE);
+    return;
+  }
   gap = gapOf(theory, R);
   mean = eps * gap;
   if (quench) { // a boundary state's spectrum, all spin 0: no turning, and nothing to list ahead
@@ -99,8 +138,14 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
     Z = q.Z; ground = 0; over = 1;
     return;
   }
+  // A ringing ring's β moves a little a chunk: its solve starts from the last, from the ensemble there when the
+  // radius and the flux are where they were (the rim speed may have moved), and stops once ⟨Δ⟩ is within CHUNK_TOL of the
+  // energy (its lines' powers then within 10⁻⁵ of their own, and the next chunk starts from where this one is,
+  // so nothing builds up); a fresh ring solves in full.
   Ensemble e;
-  beta = solveBeta(theory, R, mean, omega, beta, beta > 0 ? iterations : 60, &e, a);
+  const bool warm = beta > 0, same = warm && R == solvedR && a == solvedA;
+  beta = solveBeta(theory, R, mean, omega, beta, warm ? iterations : 60, &e, a, same ? &solved : nullptr, warm ? CHUNK_TOL : 1e-12, solvedOmega);
+  solved = e; solvedR = R; solvedOmega = omega; solvedA = a;
   Z = e.Z; ground = e.ground;
   over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1; // (no β holds so little: Ring::over)
   const double cut = cutNow();
@@ -117,6 +162,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   K = std::min(K, MAX_LINES);
   if (!(eps > 0) || !(Z > 0)) return 0;
   if (quench) return quenchedLines(K, s, o);
+  if (kind != massive::NONE) return massiveLines(K, theta, s, o);
   const Catalog &cat = catalog();
   const std::vector<Family> &fx = cat.fixed[theory];
   const std::vector<Spin> &spins = cat.spins[theory];
@@ -396,6 +442,156 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
   return m;
 }
 
+// ---- A massive ring ----
+
+namespace {
+// Each massive catalog's groups' keys. At μ = 0 a group (a sector's level) is one line of the critical theory: the
+// Ising model's fixed line at its Δ, or the line the circle's families at R = √2 make there, which takes the
+// lowest of their keys (Ring::lines). It takes that key, so that a ring whose mass glides to or from 0 hands its
+// lines on to the critical ring's own. Its lead, the pattern with the most states, keeps the key when a mass
+// parts the group's lines (the others join it, from PATTERN_KEY).
+struct MassiveKeys {
+  const massive::Catalog *cat[3];
+  std::vector<uint32_t> key[3], lead[3];
+  int most = 0;
+  MassiveKeys() {
+    cat[0] = &massive::catalog(massive::ISING, 1); cat[1] = &massive::catalog(massive::ISING, -1); cat[2] = &massive::catalog(massive::DIRAC, 1);
+    // the critical theory's lines at their Δ, each with the lowest key of the families there
+    const auto lines = [](bool dirac, double D) {
+      std::vector<std::pair<double, uint32_t>> at;
+      const Theory t = dirac ? CIRCLE : static_cast<Theory>(MINIMAL0);
+      for (const Family &F : catalog().fixed[t]) if (F.d0 <= D) at.push_back({F.d0, F.key});
+      if (dirac) {
+        std::vector<Family> buf(1 << 16);
+        const int n = std::min(movingFamilies(CIRCLE, std::sqrt(2.0), D, buf.data(), (int)buf.size()), (int)buf.size());
+        for (int i = 0; i < n; i++) at.push_back({buf[i].delta(std::sqrt(2.0)), buf[i].key});
+      }
+      std::sort(at.begin(), at.end());
+      return at;
+    };
+    for (int c = 0; c < 3; c++) {
+      const massive::Catalog &C = *cat[c];
+      const bool dirac = c == 2;
+      const double offR = dirac ? 0.25 : 0.125;
+      const auto at = lines(dirac, C.levelMax + 1);
+      for (uint32_t g = 0; g < C.groups.size(); g++) {
+        const massive::Group &G = C.groups[g];
+        const double d = G.level + (G.ramond ? offR : 0);
+        uint32_t k = UINT32_MAX;
+        for (auto it = std::lower_bound(at.begin(), at.end(), std::make_pair(d * (1 - 1e-9), 0u)); it != at.end() && it->first <= d * (1 + 1e-9); ++it)
+          k = std::min(k, it->second);
+        key[c].push_back(k == UINT32_MAX ? GROUP_KEY | g : k); // (past the critical lines listed: a key of its own)
+        uint32_t best = G.first;
+        for (uint32_t p = G.first; p < G.first + G.count; p++)
+          if (massive::patternCount(C, C.patterns[p]) > massive::patternCount(C, C.patterns[best])) best = p;
+        lead[c].push_back(best);
+      }
+      most = std::max({most, (int)(C.patterns.size() + C.groups.size()), (int)C.nodes.size()});
+    }
+  }
+  int of(const massive::Catalog &C) const { return &C == cat[0] ? 0 : &C == cat[1] ? 1 : 2; }
+};
+const MassiveKeys &massiveKeys() { static const MassiveKeys k; return k; }
+} // namespace
+
+int massiveMost() { return massiveKeys().most; }
+
+// A massive ring's lines: each group of patterns one line while a mass has not parted their energies (MASS_MERGE),
+// else each pattern its own, as loud as the energy its states hold (normalised as a heated ring's: Σ a²/2 = eps); at
+// the second pickup each pattern's states by their momenta (massive::patternCross).
+int Ring::massiveLines(int K, double theta, Scratch &s, const Out &o) const {
+  const massive::Catalog &C = massive::catalog(kind, mass);
+  const MassiveKeys &mk = massiveKeys();
+  const int ci = mk.of(C);
+  const massive::Tables &T = tables;
+  const double cut = cutNow(), toPower = 2 * over / (gap * Z), floor = LINE_FLOOR * 2 * eps, top = gap * fmax / f;
+  int n = 0, all = 0;
+  double heard = 0, held = 0; // the power of every line the ear can hear, kept or not; and of every line listed
+  double *pe = s.energy.data(), *pp = s.power.data();
+  uint32_t *pk = s.key.data();
+  int *pf = s.from.data(), *pi = s.index.data();
+  const auto add = [&](double e, double w, uint32_t key, int from) {
+    const double pw = toPower * w * e;
+    held += pw;
+    if (e > cut || e >= top) return;
+    heard += pw;
+    if (!(pw > floor)) return;
+    pe[all] = e; pp[all] = pw; pk[all] = key; pf[all] = from; pi[n++] = all;
+    all++;
+  };
+  const double *energy = T.energy.data();
+  for (uint32_t g = 0; g < C.groups.size(); g++) {
+    const massive::Group &G = C.groups[g];
+    if (G.level + (G.ramond ? T.offR : 0) > cut) continue; // (every one of its patterns past the cut: Ring::cutNow)
+    if (G.count == 1) { add(energy[G.first], massive::patternWeight(C, T, C.patterns[G.first]), mk.key[ci][g], (int)G.first); continue; }
+    if (!T.merged[g]) {
+      const uint32_t lead = mk.lead[ci][g], end = G.first + G.count;
+      for (uint32_t p = G.first; p < end; p++) add(energy[p], massive::patternWeight(C, T, C.patterns[p]), p == lead ? mk.key[ci][g] : PATTERN_KEY | p, (int)p);
+      continue;
+    }
+    double sw = 0, swe = 0;
+    for (uint32_t p = G.first; p < G.first + G.count; p++) {
+      const double w = massive::patternWeight(C, T, C.patterns[p]);
+      s.weight[p] = w; sw += w; swe += w * T.energy[p];
+    }
+    if (sw > 0) add(swe / sw, sw, mk.key[ci][g], -1 - (int)g);
+  }
+  // the states past the catalog's levels (a hot ring's: 2dcft-massive.h), as loud as they would be, if the ear hears them
+  if (C.levelMax < cut && C.levelMax < top) heard += std::max(0.0, 2 * eps - held);
+  if (n > K) {
+    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int a, int b) { return s.power[a] > s.power[b]; });
+    n = K;
+  }
+  double kept = 0;
+  for (int j = 0; j < n; j++) kept += s.power[s.index[j]];
+  const double share = kept > 0 ? std::sqrt(heard / kept) : 0;
+  // each kept line's cross-spectrum over its weight, then lines of one energy (where two cross) made one, the lowest key
+  double dl[MAX_LINES], pl[MAX_LINES], xr[MAX_LINES], xi[MAX_LINES];
+  uint32_t kl[MAX_LINES];
+  int ord[MAX_LINES];
+  double cr[massive::CROSS_MAX], ci2[massive::CROSS_MAX];
+  bool merges = false; // (a kept line of a whole group: every node's cross-spectrum, once)
+  for (int j = 0; j < n && !merges; j++) merges = s.from[s.index[j]] < 0;
+  if (theta != 0) {
+    massive::crossTables(T, theta, cr, ci2);
+    if (merges) massive::nodeCross(C, cr, ci2, s.nodeRe.data(), s.nodeIm.data());
+  }
+  for (int j = 0; j < n; j++) {
+    const int i = s.index[j];
+    dl[j] = s.energy[i]; pl[j] = s.power[i]; kl[j] = s.key[i]; xr[j] = 1; xi[j] = 0; ord[j] = j;
+    if (theta == 0) continue;
+    const int from = s.from[i];
+    if (from >= 0) { massive::patternCross(C, cr, ci2, C.patterns[from], xr[j], xi[j]); continue; }
+    const massive::Group &G = C.groups[-1 - from];
+    double sw = 0, sr = 0, si = 0;
+    for (uint32_t p = G.first; p < G.first + G.count; p++) {
+      const uint32_t node = C.patterns[p].node;
+      const double w = s.weight[p];
+      sw += w; sr += w * s.nodeRe[node]; si += w * s.nodeIm[node];
+    }
+    if (sw > 0) { xr[j] = sr / sw; xi[j] = si / sw; }
+  }
+  std::sort(ord, ord + n, [&](int a, int b) { return dl[a] < dl[b]; });
+  int m = 0;
+  for (int a = 0; a < n;) {
+    int b = a + 1;
+    while (b < n && dl[ord[b]] - dl[ord[a]] <= 1e-9 * dl[ord[a]]) b++;
+    double pw = 0, re = 0, im = 0;
+    uint32_t key = kl[ord[a]];
+    for (int c = a; c < b; c++) { const int j = ord[c]; pw += pl[j]; re += pl[j] * xr[j]; im += pl[j] * xi[j]; key = std::min(key, kl[j]); }
+    o.key[m] = key; o.freq[m] = f * dl[ord[a]] / gap; o.amp[m] = share * std::sqrt(pw);
+    const double c = pw > 0 ? std::clamp(re / pw, -1.0, 1.0) : 1, sn = std::sqrt(std::max(0.0, 1 - c * c));
+    const bool up = std::abs(im) > 1e-12 * pw ? im > 0 : (key * 2654435761u) & 0x80000000u;
+    o.cpsi[m] = c; o.spsi[m] = up ? sn : -sn;
+    m++; a = b;
+  }
+  for (int j = 0; j < m; j++) ord[j] = j;
+  std::sort(ord, ord + m, [&](int a, int b) { return o.key[a] < o.key[b]; });
+  for (int j = 0; j < m; j++) { kl[j] = o.key[ord[j]]; dl[j] = o.freq[ord[j]]; pl[j] = o.amp[ord[j]]; xr[j] = o.cpsi[ord[j]]; xi[j] = o.spsi[ord[j]]; }
+  for (int j = 0; j < m; j++) { o.key[j] = kl[j]; o.freq[j] = dl[j]; o.amp[j] = pl[j]; o.cpsi[j] = xr[j]; o.spsi[j] = xi[j]; }
+  return m;
+}
+
 // ---- Probe rings ----
 
 double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) { return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(turnable(omega)))) : 0; }
@@ -596,13 +792,14 @@ void CftEngine::Voice::clear() {
   on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1; fixedR = 0; flux = 0; specA = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = psiAt[i] = NAN; // no turn taken yet
 }
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
   catalog(); // built here, never on the audio thread
   primaries(CIRCLE); // (and every theory's primaries with it)
+  massiveMost();      // (the massive free fermions' catalogs and their keys)
   for (Voice &v : voices) v.clear();
 }
 
@@ -653,8 +850,17 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
 
 // A slide arrives as Rotation would take it, 0 … SLIDE_MAX at the key's end (the descriptor's mpe.slide)
 constexpr double SLIDE_MAX = 0.6;
-double CftEngine::slideSpin(int key) const { return std::lround(P[p::slideTo]) == slideTo_::flux ? 0 : expr.slideOr(key, 0); }
+// (A slide moves: Mass, up to MASS_SLIDE more or less at the key's ends)
+constexpr double MASS_SLIDE = 2;
+double CftEngine::slideSpin(int key) const { return std::lround(P[p::slideTo]) == slideTo_::spin ? expr.slideOr(key, 0) : 0; }
 double CftEngine::slideFlux(int key) const { return std::lround(P[p::slideTo]) == slideTo_::flux ? 0.5 * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
+double CftEngine::slideMass(int key) const { return std::lround(P[p::slideTo]) == slideTo_::mass ? MASS_SLIDE * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
+// The mass a ring at the free-fermion point takes: its own (gliding) on the Ising model, and on the circle while
+// its radius is at R = √2 and stays there (one gliding past it takes none)
+double CftEngine::massOf(const Voice &v, double lnTarget) const {
+  if (v.ring.theory == CIRCLE && std::abs(fd::exp(lnTarget) - std::sqrt(2.0)) > massive::DIRAC_NEAR) return 0;
+  return v.mass;
+}
 
 // A strike leaves energy in the key's ring: the hardest strike's times the velocity squared, as a
 // mallet's kinetic energy goes. A ring still hot from the last takes it on top (energies add), if it
@@ -669,6 +875,10 @@ void CftEngine::noteOn(int key, double velocity) {
   // a primary's operator, as the controls name it
   const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
   if (!probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
+  // a free fermion with a mass is no conformal theory: no operator probe or boundary state here, so it is heated
+  lock.set((int)P[p::lock]);
+  const double strikeR = member.R > 0 ? member.R : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
+  if (probe != HEAT && P[p::mass] + slideMass(key) != 0 && massive::kindOf(theory, strikeR) != massive::NONE) probe = HEAT;
   const Primary primary = probe == PRIMARY ? asked : Primary{};
   // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
   const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
@@ -691,11 +901,11 @@ void CftEngine::noteOn(int key, double velocity) {
     v->fKey = keyFreq(key) * tuningOf(P.data()).ratio(key);
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * expr.bendOf(key);
-    lock.set((int)P[p::lock]);
     v->fixedR = member.R;
     v->lnR = member.R > 0 ? fd::log(member.R) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v->omega = std::clamp(P[p::rotation] + slideSpin(key), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
     v->flux = P[p::flux] + slideFlux(key);
+    v->mass = P[p::mass] + slideMass(key);
     v->ring.start(theory, probe == QUENCH, named);
     v->probe = probe; v->primary = primary;
   }
@@ -775,6 +985,9 @@ void CftEngine::chunk(float *L, float *R, int n) {
     const double fluxTo = P[p::flux] + slideFlux(v.key);
     v.flux = glideTo(v.flux, fluxTo, dt, R_GLIDE);
     if (std::fabs(v.flux - fluxTo) < FLUX_LAND) v.flux = fluxTo;
+    const double massTo = P[p::mass] + slideMass(v.key);
+    v.mass = glideTo(v.mass, massTo, dt, R_GLIDE);
+    if (std::fabs(v.mass - massTo) < MASS_LAND) v.mass = massTo;
     const double omega = v.omega;
     v.bend = glideTo(v.bend, wheelR * expr.bendOf(v.key), dt, B_GLIDE);
     v.press.follow(v.down ? presses.of(v.key) : 0, n, fs);
@@ -785,7 +998,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
-      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux);
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, massOf(v, lnTarget));
       k = v.ring.lines(v.K, theta, scratch, {keys, freqs, amps, cpsi, spsi});
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
@@ -802,13 +1015,17 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, f0 = v.fKey * v.bend;
       const double note = probeNote(v.probe, t, R, v.primary);
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
-      // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius
+      // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius;
+      // so too the rim speed, the flux, the pickups and the Ring temperature (a change of either of
+      // those last two would otherwise have every ring's spectrum computed again in one chunk)
       const int turn = static_cast<int>(&v - voices.data());
-      const double a = t == CIRCLE ? fluxOf(v.flux) : 0;
+      const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const int every = v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA) && (chunks + turn) % every == 0)) { v.specR = R; v.specOm = omega; v.specA = a; }
+      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || theta != v.specTheta || kT != v.specKT) && (chunks + turn) % every == 0)) {
+        v.specR = R; v.specOm = omega; v.specA = a; v.specTheta = theta; v.specKT = kT;
+      }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp], v.specOm, v.primary), v.specOm, theta, v.primary, v.tau, v.specA);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specTheta, v.primary, v.tau, v.specA);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total, a);
       if (!(total > EPS_END)) { v.clear(); continue; }

@@ -138,7 +138,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "showers", .name = "Collider Showers", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a crystal of a collider's calorimeter, rung by the heat of the particle shower inside it: deeper showers for higher energies, a darker note.", .auSubtype = "Shwr",
+    .description = "Every key a crystal of a collider’s calorimeter, rung by the heat of the particle shower inside it: deeper showers for higher energies, a darker note.", .auSubtype = "Shwr",
     .vst3Id = {0xeb, 0xa2, 0x6c, 0xcb, 0x29, 0xff, 0xb3, 0x9e, 0x84, 0x6d, 0x20, 0xed, 0x81, 0xf0, 0x14, 0xc6},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 14,

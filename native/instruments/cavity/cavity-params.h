@@ -38,7 +38,7 @@ inline const char *const kChoices_probe[] = {"Both ends", "Far end"};
 inline const char *const kKeys_probe[] = {"ends", "far"};
 namespace probe_ { enum : int { ends, far }; }
 inline const FormatSegment kFormat_temp[] = {{kNoLimit, "", " K", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_quench[] = {{kNoLimit, "", " × a bunch's", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_quench[] = {{kNoLimit, "", " × a bunch’s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_recovery[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
@@ -145,7 +145,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "cavity", .name = "RF Cavity Bells", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell's partials.", .auSubtype = "Rfca",
+    .description = "Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell’s partials.", .auSubtype = "Rfca",
     .vst3Id = {0x56, 0x5a, 0xa0, 0x43, 0xa9, 0xfa, 0x3d, 0x18, 0x9a, 0x40, 0x34, 0x0f, 0x39, 0xdc, 0x2c, 0xa4},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 12,

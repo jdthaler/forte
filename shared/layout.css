@@ -55,7 +55,7 @@ body[data-instrument] .forte-mode button[aria-pressed="true"] {
 /* "Start audio" until the audio is on, then the CPU meter (the black hole's voice count) and the
    latency in its place */
 body[data-instrument] #start.running,
-body[data-instrument] #start:not(.running) ~ :is(#cpu, #voices, #latency),
+body[data-instrument] #start:not(.running) ~ :is(#cpu, #latency),
 body[data-instrument] #start:not(.running) ~ .forte-load > .forte-readouts { display: none; }
 .pill[hidden] { display: none; }
 /* where a page has no MIDI devices drawer, the MIDI status opens the MIDI settings once MIDI is on
@@ -94,7 +94,7 @@ body[data-instrument] .forte-load {
   border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
 }
 body[data-instrument] .forte-readouts { display: flex; border-right: 1px solid var(--line); }
-body[data-instrument] .forte-readouts > :is(#cpu, #voices, #latency) { display: flex; align-items: center; border: 0; border-radius: 0; padding: 0 8px 0 10px; }
+body[data-instrument] .forte-readouts > :is(#cpu, #latency) { display: flex; align-items: center; border: 0; border-radius: 0; padding: 0 8px 0 10px; }
 body[data-instrument] .forte-readouts > #latency { border-left: 1px solid var(--line); }
 @media (max-width: 1249px) {
   /* label, number and unit in columns: the numbers right-aligned, one over the other */
@@ -107,7 +107,6 @@ body[data-instrument] .forte-readouts > #latency { border-left: 1px solid var(--
   body[data-instrument] .forte-readouts .forte-label { grid-column: 1; }
   body[data-instrument] .forte-readouts .forte-num { grid-column: 2; }
   body[data-instrument] .forte-readouts .forte-unit { grid-column: 3; }
-  body[data-instrument] .forte-readouts > #voices { grid-column: 1 / -1; justify-self: end; padding: 0; border: 0; }
 }
 /* a phone with Web MIDI (Chrome on Android) has Enable MIDI and the MIDI drawer's button in the
    row too: the latency is just its number there, under the CPU's, and Quality keeps its room */
@@ -265,6 +264,8 @@ body[data-instrument] .forte-fold:hover { color: var(--text); }
 .forte-split::before { content: ""; display: block; width: 44px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: color-mix(in srgb, var(--muted) 55%, transparent); }
 .forte-split:hover::before, .forte-split:focus-visible::before, body.sharing .forte-split::before { background: var(--accent); }
 .forte-split:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+/* for a finger, a target 36 px tall: up over the views' edge, never down over the bar's buttons */
+@media (pointer: coarse) { .forte-split::after { content: ""; position: absolute; inset: -18px -6px 0; } }
 body:not(.perform) .forte-controls-bar:has(> .forte-split) { cursor: row-resize; touch-action: none; }
 .forte-controls-bar :is(button, select) { cursor: pointer; }
 body.sharing, body.sharing * { cursor: row-resize !important; user-select: none; -webkit-user-select: none; }
@@ -571,6 +572,7 @@ body[data-instrument] .kb-help { display: block; position: relative; margin: 0 0
 .forte-kbbar.measure > *, .forte-kbbar.measure > .forte-perform > * { flex-shrink: 0; }
 .forte-kbbar.measure > .forte-kbmap { flex: 0 0 140px; }
 .forte-kbbar.tight > .forte-kbstep { display: none; } /* a phone short of room: the overview alone (layout.js stack) */
+.forte-kbbar.tighter > .forte-kbsize { display: none; } /* a phone held sideways still short of room: the key size's − + too */
 body[data-instrument] .forte-kbbar button { padding: 3px 9px; white-space: nowrap; }
 body[data-instrument] .forte-kbbar .forte-info { padding: 0; } /* a circle, not a button's padding */
 .forte-kbbar button:disabled { opacity: 0.35; cursor: default; }

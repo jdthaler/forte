@@ -57,7 +57,7 @@ function info(fr = model.friction(shell.P.wet)) {
   const live = state && state.key === focus && state.touch ? state : null;
   const N = live ? live.N : model.regulation(focus) * ((1 + U / fr.v0) / (1 + model.U_REF / fr.v0)) ** 2 * P.press;
   const rows = [
-    ['note', `${noteName(focus)} · ${fmtHz(tunedFreq(P, focus))}: the stem's bending mode`],
+    ['note', `${noteName(focus)} · ${fmtHz(tunedFreq(P, focus))}: the stem’s bending mode`],
     ['stem', `steel Ø ${(model.STEM_D * 1000).toFixed(2)} mm, ${(stem.len * 100).toFixed(1)} cm between its bolts, the rod ${(stem.height * 100).toFixed(0)} % up`],
     ['rod', `glass ${(model.ROD_L * 100).toFixed(1)} cm × Ø ${(model.ROD_D * 1000).toFixed(1)} mm, ${(model.ROD_M * 1000).toFixed(1)} g, with a ${(stem.weight * 1000).toFixed(1)} g weight`],
     ['friction', `still ${fr.mus.toFixed(2)}, sliding ${fr.mud.toFixed(2)} (falls over ${(fr.v0 * 100).toFixed(0)} cm/s of slip)`],

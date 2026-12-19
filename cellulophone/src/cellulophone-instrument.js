@@ -22,10 +22,10 @@ export const INSTRUMENT = {
   // MPE: every disc is geared to one motor, so no note bends alone (pitch bend turns the motor); each
   // key slides back on its own (CC74 is that key's push) and presses deeper (its pressure)
   mpe: { bend: 2, slide: true },
-  glide: 'the motor\'s speed: the newest note\'s bend, through the discs\' inertia', // what a note's own bend does
+  glide: 'the motor’s speed: the newest note’s bend, through the discs’ inertia', // what a note's own bend does
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'the key goes deeper: more light, louder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
-  lift: 'how fast the key\'s mirror tilts back out of the beam: a slow lift fades the note, a fast one cuts it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  lift: 'how fast the key’s mirror tilts back out of the beam: a slow lift fades the note, a fast one cuts it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['tremolo', 'damping', 'drive', 'slot', 'push'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/cellulophone), built as WebAssembly
   wasm: { name: 'CellulophoneWasmEngine', module: new URL('./cellulophone-wasm.js', import.meta.url).href, binary: new URL('../wasm/cellulophone.wasm', import.meta.url).href },

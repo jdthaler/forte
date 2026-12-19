@@ -1,6 +1,7 @@
 // 2dcft-web.cpp — the model's functions the page's views and the tests call (2dcft/src/2dcft-wasm.js).
 
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 #include "forte/web.h"
@@ -137,6 +138,24 @@ FORTE_EXPORT double cft_minimal_s(int t, int a, int b) { return minimal::S(theor
 FORTE_EXPORT int cft_minimal_vacuum(int t) { return minimal::vacuum(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_kac(int t, int a) { return 64 * minimal::kacR(theoryOf(t), a) + minimal::kacS(theoryOf(t), a); }
 FORTE_EXPORT int cft_minimal_lightest(int t) { return minimal::lightest(theoryOf(t)); }
+// a D or E model's graph: its side ('r' or 's' as a char code; 0 on the A series), its nodes, and node a's share of
+// exponent λ's eigenvectors; and a boundary state (r, s)'s weight on label j's states (2dcft-minimal.h)
+FORTE_EXPORT int cft_minimal_side(int t) { return isMinimal(theoryOf(t)) ? minimal::graphSide(theoryOf(t)) : 0; }
+FORTE_EXPORT int cft_minimal_nodes(int t) { return isMinimal(theoryOf(t)) ? minimal::nodes(theoryOf(t)) : 0; }
+FORTE_EXPORT double cft_minimal_share(int t, int a, int l) { return isMinimal(theoryOf(t)) ? minimal::graphShare(theoryOf(t), a, l) : 0; }
+FORTE_EXPORT double cft_minimal_weight(int t, int r, int s, int j) { return isMinimal(theoryOf(t)) ? minimal::boundaryWeight(theoryOf(t), r, s, j) : 0; }
+// each label's character at β as the engine sums it (2dcft-minimal.h characters): (v, ⟨h⟩, ⟨h²⟩) triples, v
+// e^(−lnScale) of the character, then lnScale in a last triple's first place (returns the labels and one)
+FORTE_EXPORT int cft_minimal_chars(int t, double beta, double *out, int max) {
+  if (!isMinimal(theoryOf(t)) || max < minimal::labels(theoryOf(t)) + 1) return 0;
+  const int n = minimal::labels(theoryOf(t));
+  minimal::Chi ch[minimal::MAX_LABELS];
+  double scale = 0;
+  minimal::characters(theoryOf(t), beta, ch, &scale);
+  for (int a = 0; a < n; a++) { out[3 * a] = ch[a].v; out[3 * a + 1] = ch[a].x; out[3 * a + 2] = ch[a].x2; }
+  out[3 * n] = scale; out[3 * n + 1] = out[3 * n + 2] = 0;
+  return n + 1;
+}
 // its partition function's terms, mult × χ_a χ̄_b: (a, b, mult) triples, as many as fit in max (returns how many)
 FORTE_EXPORT int cft_minimal_pairs(int t, double *out, int max) {
   if (!isMinimal(theoryOf(t))) return 0;
@@ -194,23 +213,96 @@ FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int
 // quanta and β (out[5K], out[5K + 1]).
 // cft_quench_ring_lines: the same for a quenched ring (no turning: its states have no spin), its 1/β
 // in quanta and β = 2τ₀ after the lines.
-static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b, double flux) {
+static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b, double flux, double mass = 0) {
   static Ring *ring = new Ring();
   static Scratch *scratch = new Scratch();
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
   ring->start(theoryOf(t), quench, b);
-  ring->update(R, omega, f, eps, fmax, 60, flux);
+  ring->update(R, omega, f, eps, fmax, 60, flux, mass);
   const int n = ring->lines(K, theta, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()});
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
   out[5 * K] = ring->kT(); out[5 * K + 1] = ring->beta;
   return n;
 }
-// (flux: Φ/Φ₀ through the ring, on the circle)
-FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, double flux) {
-  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out, {}, flux);
+// (flux: Φ/Φ₀ through the ring, on the circle; mass: μ = mL/2π, on a free-fermion point: 2dcft-massive.h)
+FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, double flux, double mass) {
+  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out, {}, flux, mass);
 }
 FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out, int neumann, double at, int r, int s, double flux) {
   return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out, boundary(neumann, at, r, s), flux);
+}
+// ---- The massive free fermions (2dcft-massive.h): kind 1 the Ising model, 2 the Dirac fermion ----
+namespace {
+massive::Kind kindOf(int k) { return k == 2 ? massive::DIRAC : k == 1 ? massive::ISING : massive::NONE; }
+}
+// The free fermion theory t is at radius R: 0 none, 1 Ising, 2 Dirac.
+FORTE_EXPORT int cft_massive_kind(int t, double R) { return massive::kindOf(theoryOf(t), R); }
+// Per Majorana, the NS and R ground states' energies (2π/L): out = E_NS, E_R.
+FORTE_EXPORT void cft_massive_casimir(double mu, double *out) { const massive::Casimir c = massive::casimir(mu); out[0] = c.ns; out[1] = c.r; }
+FORTE_EXPORT double cft_massive_gap(int k, double mu) { return massive::gap(kindOf(k), mu); }
+FORTE_EXPORT double cft_massive_ceff(int k, double mu) { return massive::cEff(kindOf(k), mu); }
+// The ensemble at β turning at Ω: out = Z, ⟨E⟩, −∂⟨E⟩/∂β, ⟨h⟩, ⟨h̄⟩ (h, h̄ = (E ± P)/2).
+FORTE_EXPORT void cft_massive_ensemble(int k, double mu, double beta, double omega, double *out) {
+  const Ensemble e = massive::ensemble(kindOf(k), mu, beta, omega);
+  out[0] = e.Z; out[1] = e.mean; out[2] = e.slope; out[3] = e.h; out[4] = e.hb;
+}
+FORTE_EXPORT double cft_massive_beta(int k, double mu, double mean, double omega) { return massive::solveBeta(kindOf(k), mu, mean, omega); }
+// The catalog's patterns up to a level (Σ n|k|): (E, R, level, count) records, at most max. Returns how many it wrote.
+FORTE_EXPORT int cft_massive_patterns(int k, double mu, double levelMax, double *out, int max) {
+  const massive::Kind kind = kindOf(k);
+  if (kind == massive::NONE) return 0;
+  const massive::Catalog &C = massive::catalog(kind, mu);
+  static massive::Tables *T = nullptr;
+  if (!T) { T = new massive::Tables(); T->reserve(); }
+  T->build(C, mu, 1, 0, massive::casimir(mu));
+  int n = 0;
+  for (std::size_t p = 0; p < C.patterns.size() && n < max; p++) {
+    const massive::Pattern &P = C.patterns[p];
+    const double level = C.groups[P.group].level;
+    if (level > levelMax) continue;
+    double *o = out + 4 * n++;
+    o[0] = T->energy[p]; o[1] = P.ramond; o[2] = level; o[3] = massive::patternCount(C, P);
+  }
+  return n;
+}
+// Every state of the catalog's patterns with E ≤ Emax (2π/L, over the NS vacuum): (E, P, count, R, level) records,
+// a pattern's states by their momenta (each mode's signs), at most max. Returns how many it wrote.
+FORTE_EXPORT int cft_massive_states(int k, double mu, double Emax, double *out, int max) {
+  const massive::Kind kind = kindOf(k);
+  if (kind == massive::NONE) return 0;
+  const massive::Catalog &C = massive::catalog(kind, mu);
+  massive::Tables T;
+  T.build(C, mu, 1, 0, massive::casimir(mu));
+  int n = 0;
+  std::vector<double> dist, next; // counts by momentum, offset by off
+  for (const massive::Pattern &P : C.patterns) {
+    const double E = massive::patternEnergy(C, T, P);
+    if (E > Emax) continue;
+    const int range = 2 * (int)std::ceil(C.levelMax) + 4; // |P| ≤ Σ n|k| ≤ levelMax, in halves
+    const int off = range;
+    dist.assign(2 * range + 1, 0); dist[off] = P.ramond ? (C.species == 2 ? (P.zero == 1 ? 2 : 1) : 1) : 1;
+    for (uint32_t i = P.first; i < P.first + P.count; i++) {
+      const int k2 = C.occ[i].k2, m = C.occ[i].n;
+      // the n-filled states of |k| by momentum, in halves: (shift, count)
+      std::vector<std::pair<int, double>> ways;
+      if (C.species == 1) { if (m == 1) ways = {{k2, 1}, {-k2, 1}}; else ways = {{0, 1}}; }
+      else if (m == 1 || m == 3) ways = {{k2, 2}, {-k2, 2}};
+      else if (m == 2) ways = {{2 * k2, 1}, {0, 4}, {-2 * k2, 1}};
+      else ways = {{0, 1}};
+      next.assign(2 * range + 1, 0);
+      for (int x = 0; x <= 2 * range; x++) {
+        if (dist[x] == 0) continue;
+        for (const auto &[d, c] : ways) { const int y = x + d; if (y >= 0 && y <= 2 * range) next[y] += dist[x] * c; }
+      }
+      dist.swap(next);
+    }
+    for (int x = 0; x <= 2 * range; x++) {
+      if (dist[x] == 0) continue;
+      if (n < max) { double *o = out + 5 * n; o[0] = E; o[1] = 0.5 * (x - off); o[2] = dist[x]; o[3] = P.ramond; o[4] = C.groups[P.group].level; }
+      n++;
+    }
+  }
+  return std::min(n, max);
 }
 }

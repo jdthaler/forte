@@ -26,7 +26,7 @@ export const GROUPS = [
     title: 'Figure',
     params: [
       { id: 'figure', label: 'Figure', type: 'select', perform: true, def: 2, options: FIGURES.map((f, i) => [i, f]), hint: 'The mode each key’s plate is cut to sound on its note, and so the figure its sand draws. Chladni drew a figure out by holding the plate with a finger on one of its nodal lines and bowing the edge where it swings most; the bow and the finger go there for you.' },
-      { id: 'shift', label: 'Bow shift along the edge', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v < 0.005 ? 'where the figure wants it' : `${pct(v)} of half an edge away`), hint: 'Moves the bow along the edge away from the figure’s place (the mod wheel). A figure that has the bow holds on to it as the bow moves; set the bow down afresh far enough away and another mode can take it (the note jumps to its pitch and the sand runs to its lines), or none speaks at all' },
+      { id: 'shift', label: 'Bow shift along the edge', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v < 0.005 ? 'where the figure wants it' : `${pct(v)} of half an edge away`), hint: 'Moves the bow along the edge away from the figure’s place (the mod wheel). A figure that has the bow holds on to it as the bow moves; set the bow down afresh far enough away and another mode can take it (the note jumps to its pitch and the sand runs to its lines), or none speaks at all.' },
       { id: 'finger', label: 'Finger on a node', perform: true, strip: true, type: 'checkbox', def: true, hint: 'A fingertip resting on one of the figure’s nodal lines, where it does not move: it damps the modes that would steal the bow, so the figure speaks clean. Lift it and other modes join in, or take over.' },
     ],
   },

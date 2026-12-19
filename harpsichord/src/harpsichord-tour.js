@@ -27,7 +27,7 @@ As the plucking point moves in, the notches slide down the spectrum. At the midd
     views: ['Comb filter and spectrum', 'The scale'],
     preset: 'Front 8′ alone: plucked near the nut, bright',
     play: [arp(0), { at: 2.6, set: { manual: 'lower', coupler: false, front8: false, back8: true } }, arp(2.7)],
-    text: `A harpsichord has two sets of strings at the same pitch (two **8′ choirs**), plucked by rows of jacks at different points. The front row plucks close to the nut: its comb's notches lie high, so it sounds bright and reedy. The back row plucks further in: rounder.
+    text: `A harpsichord has two sets of strings at the same pitch (two **8′ choirs**), plucked by rows of jacks at different points. The front row plucks close to the nut: its comb’s notches lie high, so it sounds bright and reedy. The back row plucks further in: rounder.
 
 The scale view shows every string to scale and where each row plucks it, from a twentieth of the length in the bass to a quarter at the top.`,
   },
@@ -36,7 +36,7 @@ The scale view shows every string to scale and where each row plucks it, from a 
     views: ['Comb filter and spectrum', 'Spectrogram'],
     preset: 'Lute row: plucked 12 mm from the nut',
     play: [arp(0), { at: 2.6, set: { manual: 'lower', lute: false, buff: true, coupler: false, front8: false, back8: true } }, arp(2.7)],
-    text: `The **lute** row plucks the front strings only 12 mm from the nut: the comb's first notch is far up, so the high partials all sound strongly, and the tone is thin and nasal.
+    text: `The **lute** row plucks the front strings only 12 mm from the nut: the comb’s first notch is far up, so the high partials all sound strongly, and the tone is thin and nasal.
 
 The **buff** stop presses pads of leather against the back strings near the nut. They damp the upper partials in a few periods, so the notes come out short and dull, like a lute or a harp plucked with the flesh of a finger.`,
   },
@@ -54,9 +54,9 @@ Coupled with both 8′s, each key plucks three strings at once: the brilliant *p
     views: ['Pluck in slow motion', 'Comb filter and spectrum'],
     preset: 'Virginal: spinett, plucked near one end',
     play: [arp(0), { at: 2.6, set: { build: 'muselar' } }, arp(2.7), { at: 5.3, set: { hooks: true } }, chord('C2 G2 C3', { at: 5.4, dur: 2.5, vel: 0.8 })],
-    text: `A **virginal** has one choir of strings running across a box, with both bridges standing on the soundboard. The jacks sit in a row across the case, so where they pluck depends on the case. The **spinett** plucks close to one end, bright and nasal; the **muselar** plucks a third of the way to nearly halfway along, so the comb's first notches fall among the low partials, and it sounds round and flute-like.
+    text: `A **virginal** has one choir of strings running across a box, with both bridges standing on the soundboard. The jacks sit in a row across the case, so where they pluck depends on the case. The **spinett** plucks close to one end, bright and nasal; the **muselar** plucks a third of the way to nearly halfway along, so the comb’s first notches fall among the low partials, and it sounds round and flute-like.
 
-The muselar's **arpichordium** then lowers little hooks beside its bass strings. The swinging string strikes them, and the bass buzzes.`,
+The muselar’s **arpichordium** then lowers little hooks beside its bass strings. The swinging string strikes them, and the bass buzzes.`,
   },
   {
     title: 'The lute-harpsichord: gut strings',
@@ -71,7 +71,7 @@ The muselar's **arpichordium** then lowers little hooks beside its bass strings.
     preset: 'Baroque pitch, ¼-comma meantone',
     set: { temperament: 'equal' },
     play: [chord('C3 E3 G3 C4', { dur: 2.5 }), chord('F3 A3 C4', { at: 2.5, dur: 2.5 }), { at: 5, set: { temperament: 'meantone' } }, chord('C3 E3 G3 C4', { at: 5.1, dur: 2.5 }), chord('F3 A3 C4', { at: 7.6, dur: 2.5 })],
-    text: `Two cadences at A = 415, the first in equal temperament, the second in quarter-comma **meantone**. Equal temperament's major thirds are 14 ¢ wider than the pure 5 : 4, so their partials beat audibly; meantone makes the thirds pure and narrows the fifths a little.
+    text: `Two cadences at A = 415, the first in equal temperament, the second in quarter-comma **meantone**. Equal temperament’s major thirds are 14 ¢ wider than the pure 5 : 4, so their partials beat audibly; meantone makes the thirds pure and narrows the fifths a little.
 
 Listen to the steady, sweet thirds of the second cadence: the sound of seventeenth-century music. The price is a few unusable keys far from C.`,
   },

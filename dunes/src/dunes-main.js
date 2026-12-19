@@ -69,7 +69,7 @@ function update() {
     rows.push(['grains', `rattle at random: no threshold to cross`]);
   } else {
     rows.push(['grains', `${fmtD(d)} across, ${CLASSES[model.wentworth(d)]}, sheared ${fmtHz(f)} (0.4·√(g/d))`]);
-    rows.push(['sorting', `${P.sorting.toFixed(2)} φ, ${sortingWord(P.sorting)}: the grains' own notes spread ±${(100 * model.freqSpread(P.sorting)).toFixed(1)} %`]);
+    rows.push(['sorting', `${P.sorting.toFixed(2)} φ, ${sortingWord(P.sorting)}: the grains’ own notes spread ±${(100 * model.freqSpread(P.sorting)).toFixed(1)} %`]);
     rows.push(['threshold', onset > 50 ? 'none it can reach: this sand will not sing' : `sings above ${onset.toFixed(2)} m/s${onset > P.speed ? `, faster than this avalanche can run (${P.speed.toFixed(2)} m/s)` : ''}`]);
   }
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -159,7 +159,7 @@ animate(() => {
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - R * r); ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 2 * Math.PI); ctx.fill();
-  $('#sync-read').textContent = layer() ? 'the layer\'s theory: no step to fall into' : s ? `R ${R.toFixed(2)} · coupling ${s.drive.toFixed(2)} × the threshold` : '';
+  $('#sync-read').textContent = layer() ? 'the layer’s theory: no step to fall into' : s ? `R ${R.toFixed(2)} · coupling ${s.drive.toFixed(2)} × the threshold` : '';
 }, $('#circle'));
 
 // Falling into step: R and the coupling over its threshold, the last six seconds.
@@ -174,7 +174,7 @@ animate(() => {
   ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right';
   for (const v of [0, 0.5, 1]) { ctx.beginPath(); ctx.moveTo(x0, Yr(v)); ctx.lineTo(x1, Yr(v)); ctx.stroke(); ctx.fillText(v.toFixed(1), x0 - 4, Yr(v) + 3); }
   ctx.textAlign = 'left';
-  if (layer()) { $('#order-read').textContent = 'the layer\'s theory has no threshold'; return; }
+  if (layer()) { $('#order-read').textContent = 'the layer’s theory has no threshold'; return; }
   ctx.setLineDash([4, 4]); ctx.strokeStyle = css('--accent-2'); ctx.beginPath(); ctx.moveTo(x0, Yk(1)); ctx.lineTo(x1, Yk(1)); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = css('--accent-2'); ctx.fillText('threshold', x0 + 3, Yk(1) - 3);
   if (history.length > 1) {

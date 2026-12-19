@@ -7,9 +7,9 @@ export const TOUR = tour('birdsong', [
     title: 'One oscillator, one bird',
     views: ['Pressure and tension', 'Labia'],
     play: [note('C6', { dur: 2, vel: 0.7 }), note('G5', { at: 2.2, dur: 1.6, vel: 0.7 }), note('E6', { at: 4, dur: 2.5, vel: 0.8 })],
-    text: `A songbird sings with its **syrinx**, where the windpipe forks: air from the air sacs pushes between two folds of tissue, the **labia**, and sets them swinging, as your lips buzz on a trumpet. Mindlin's group reduced their motion to one equation with two knobs: the air sac pressure **α** and the labial tension **β**.
+    text: `A songbird sings with its **syrinx**, where the windpipe forks: air from the air sacs pushes between two folds of tissue, the **labia**, and sets them swinging, as your lips buzz on a trumpet. Mindlin’s group reduced their motion to one equation with two knobs: the air sac pressure **α** and the labial tension **β**.
 
-The dot in *Pressure and tension* is the note's breath; above the line the labia swing. The loop in *Labia* is the swing they settle into: a small, round loop, so a pure whistle.`,
+The dot in *Pressure and tension* is the note’s breath; above the line the labia swing. The loop in *Labia* is the swing they settle into: a small, round loop, so a pure whistle.`,
   },
   {
     title: 'Born at zero frequency',
@@ -51,7 +51,7 @@ In the spectrogram a trill is a row of identical marks. The last note trills at 
     views: ['Vocal tract', 'Spectrum'],
     preset: 'Zebra finch: born at zero frequency (SNILC)',
     play: [run('C4 G4 C5', { step: 1.2, dur: 1.1, vel: 0.8 }), { at: 4, set: { track: true } }, run('C4 G4 C5', { at: 4.2, step: 1.2, dur: 1.1, vel: 0.8 })],
-    text: `The labia's pulse goes up the **trachea**, a tube resonant at c/4L and its odd multiples, then through the throat and upper oesophagus (the **OEC**), a resonator that radiates from the beak. A fixed one picks out whichever harmonics fall near it.
+    text: `The labia’s pulse goes up the **trachea**, a tube resonant at c/4L and its odd multiples, then through the throat and upper oesophagus (the **OEC**), a resonator that radiates from the beak. A fixed one picks out whichever harmonics fall near it.
 
 Songbirds widen and narrow that cavity to keep it on the note they sing (Riede and colleagues, 2006). Halfway through, the mouth follows the note, and the same buzzy labia come out as a whistle.`,
   },
@@ -60,6 +60,6 @@ Songbirds widen and narrow that cavity to keep it on the note they sing (Riede a
     views: ['Spectrogram'],
     preset: 'Canary trill: a mini-breath a syllable',
     play: [note('E6', { dur: 4, vel: 0.7 }), { at: 1, set: { rate: 16 } }, note('B6', { at: 1, dur: 3, vel: 0.6 }), { at: 4.2, set: { syllable: 'down', rate: 4, duty: 0.8 } }, note('G6', { at: 4.3, dur: 3, vel: 0.8 }), { at: 7.5, set: { syllable: 'whistle' } }, note('C6', { at: 7.6, dur: 1.5, vel: 0.6 }), note('E6', { at: 9.2, dur: 2.5, vel: 0.7 })],
-    text: `Each key is a bird of its own, so a chord is a flock. Hold a few keys high on the keyboard, where real songbirds sing, and try the syllables, the tension and the mouth. The mod wheel speeds the trills; aftertouch is a harder breath, so it sharpens a note as a real bird's pressure does.`,
+    text: `Each key is a bird of its own, so a chord is a flock. Hold a few keys high on the keyboard, where real songbirds sing, and try the syllables, the tension and the mouth. The mod wheel speeds the trills; aftertouch is a harder breath, so it sharpens a note as a real bird’s pressure does.`,
   },
 ]);

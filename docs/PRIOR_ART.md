@@ -217,6 +217,15 @@ requests.
   synthesised it with waveguides and a recorded body. The Clavichord
   solves the tangent and the strings together, live; its sources are in
   `clavichord/README.md`.
+* **The fortepiano.** D. E. Hall, "Piano string excitation in the case of a
+  small hammer mass", *J. Acoust. Soc. Am.* **79**(1), 141–147 (1986), gives
+  the blow of a hammer lighter than its string; N. Giordano's lay papers for
+  the Acoustical Society (2011, 2015) and *Acoustics Today* **12**(1) (2016)
+  the early wire, the tensions and hammers of about a gram. Modartt models a
+  Walter of about 1790 for Pianoteq (2009). The Fortepiano strikes leather
+  hammers, through the moderator's cloth when it is on, at coupled brass and
+  iron strings on a thin soundboard, live; its sources are in
+  `fortepiano/README.md`.
 * **The hydraulis.** Hero's *Pneumatica* I.42 and Vitruvius's *De
   architectura* X.8 describe it; W. Walcker-Mayer, *The Roman Organ of
   Aquincum* (1972), reconstructs the organ of AD 228, and the European
@@ -228,6 +237,20 @@ requests.
   water's bounce, the pumps, the bubbles at the rim) from those
   descriptions, with the Pipe Organ's flue pipes; its sources are in
   `hydraulis/README.md`.
+* **The steam calliope.** J. C. Stoddard's patent ([US 13,668](https://patents.google.com/patent/US13668), 1855)
+  and the riverboat calliopes still played (the Delta Queen's, built by
+  Thomas J. Nichol in 1923; the Natchez's) are the instrument. The Steam
+  Calliope plays its steam (the gas in each bell, a cold bell flat until it
+  warms, the boiler's store, the reducing valve and the line) with the Pipe
+  Organ's flue pipes as its whistles; its sources are in `calliope/README.md`.
+* **The clavecin électrique.** J.-B. Delaborde, *Le clavessin électrique*
+  (Paris, 1761; [Wellcome Collection](https://wellcomecollection.org/works/q8xxtybp)),
+  describes the instrument, its indicator bells and the experiments behind
+  it; his own model is kept at the Bibliothèque nationale de France. The
+  Clavecin électrique plays its charge (the clappers' shuttle, the sparks,
+  the conductor run down by the clappers and kept up by the globe) with
+  the Carillon's finite elements for its hemispherical bells; its sources
+  are in `clavecin/README.md`.
 * **The Telharmonium.** T. Cahill, [US 580,035](https://patents.google.com/patent/US580035A/en)
   (1897), and R. Weidenaar, *Magic Music from the Telharmonium* (Scarecrow
   Press, 1995), the history and engineering the Telharmonium is built from;
@@ -756,6 +779,7 @@ Wikipedia.
     ([Hohner collection](https://www.modartt.com/hohner_collection)); a
     Yamaha CP-80 electric grand ([KIViR](https://www.modartt.com/kivir));
     harpsichords ([harpsichord](https://www.modartt.com/harpsichord));
+    a Walter fortepiano (2009);
     vibraphones ([vibes](https://www.modartt.com/vibes)); celesta,
     glockenspiel and toy piano ([Celeste](https://www.modartt.com/celeste));
     a cimbalom (2009); tubular bells, church bells and carillons

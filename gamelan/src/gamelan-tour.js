@@ -7,9 +7,9 @@ export const TOUR = tour('gamelan', [
     views: ['The gamelan', 'Spectrum'],
     set: { ombak: 0 },
     play: [run('C4 D4 E4 G4 A4 C5', { step: 0.5, vel: 0.7 }), note('C4', { at: 3.2, dur: 3, vel: 0.7 })],
-    text: `A **gangsa**: thick bars of high-tin bronze, each hung on cords over a bamboo tube closed at the bottom and a quarter of a wavelength long at the bar's note. The bar alone is a poor loudspeaker at its note (the air slips round its edges); the tube takes the note up, louder and shorter.
+    text: `A **gangsa**: thick bars of high-tin bronze, each hung on cords over a bamboo tube closed at the bottom and a quarter of a wavelength long at the bar’s note. The bar alone is a poor loudspeaker at its note (the air slips round its edges); the tube takes the note up, louder and shorter.
 
-Its overtones are a bar's, at about 2.7 and 5.2 times the note and none of them harmonic: in the spectrum they sit between the harmonics.`,
+Its overtones are a bar’s, at about 2.7 and 5.2 times the note and none of them harmonic: in the spectrum they sit between the harmonics.`,
   },
   {
     title: 'Pélog and sléndro',
@@ -45,7 +45,7 @@ The pulse keeps its pace from low to high: an ensemble shimmering together.`,
     play: [run('C5 D5 E5 G5 E5 D5 C5', { step: 0.35, vel: 0.7 }), { at: 2.7, set: { damping: 'ring' } }, run('C5 D5 E5 G5 E5 D5 C5', { at: 2.8, step: 0.35, vel: 0.7 })],
     text: `Bronze rings for seconds, so a player stops each bar with the other hand as the next is struck, and a melody stays clear. Then the same phrase with nothing stopping the bars: they ring into one another, a wash.
 
-Space (or the pedal) lifts the hand, as a pedal lifts a piano's dampers.`,
+Space (or the pedal) lifts the hand, as a pedal lifts a piano’s dampers.`,
   },
   {
     title: 'Thick bars, struck off the axis',
@@ -53,7 +53,7 @@ Space (or the pedal) lifts the hand, as a pedal lifts a piano's dampers.`,
     preset: 'Javanese saron (no pairs)',
     set: { along: 0, across: 0, damping: 'ring' },
     play: [note('E4', { dur: 2.5, vel: 0.9 }), { at: 2.6, set: { along: 0.6, across: 0.8 } }, note('E4', { at: 2.7, dur: 3, vel: 0.9 })],
-    text: `A **saron**'s bars rest on a wooden trough, without tubes, and are thick: a Timoshenko beam, its overtones pulled down by shear and the turning of its slices (2.74 instead of a thin bar's 2.76, and lower still up the keyboard, where the bars are shorter).
+    text: `A **saron**’s bars rest on a wooden trough, without tubes, and are thick: a Timoshenko beam, its overtones pulled down by shear and the turning of its slices (2.74 instead of a thin bar’s 2.76, and lower still up the keyboard, where the bars are shorter).
 
 Struck at its centre, the second bending mode (a node there) is silent and the note is pure. Struck near the end and off to one side, the bar also **twists**: its torsion modes ring between the bending ones.`,
   },
@@ -62,7 +62,7 @@ Struck at its centre, the second bending mode (a node there) is silent and the n
     views: ['Spectrogram', 'Mode shapes'],
     preset: 'Gong ageng: its own slow beat',
     play: [note('A0', { dur: 7, vel: 1 }), { at: 7.2, set: { curvature: 0 } }, note('A0', { at: 7.3, dur: 6, vel: 1 })],
-    text: `A **gong ageng** hangs alone, yet it throbs. Its face is curved, so struck hard it pushes back harder one way than the other, and its note makes its own second harmonic. The smith leaves the gong's second round mode a little below twice the note (on the Balinese gong Krueger and colleagues measured, 121.25 Hz against 2 × 61.75), and the two beat a couple of times a second.
+    text: `A **gong ageng** hangs alone, yet it throbs. Its face is curved, so struck hard it pushes back harder one way than the other, and its note makes its own second harmonic. The smith leaves the gong’s second round mode a little below twice the note (on the Balinese gong Krueger and colleagues measured, 121.25 Hz against 2 × 61.75), and the two beat a couple of times a second.
 
 Then the same gong with a flat, linear face: no harmonic, and no throb.`,
   },
@@ -76,7 +76,7 @@ Then the same gong with a flat, linear face: no harmonic, and no throb.`,
       note('E2', { at: 1.8, dur: 2, vel: 0.7 }), note('C2', { at: 3.6, dur: 2, vel: 0.7 }),
       chord('C1', { at: 3.6, dur: 6, vel: 1 }),
     ],
-    text: `Each octave is one instrument of a Javanese gamelan: the great gong and the kempul at the bottom, then the slenthem over its tubes, the demung, the saron and the peking, each an octave above the last, and each with its own player's damping hand.
+    text: `Each octave is one instrument of a Javanese gamelan: the great gong and the kempul at the bottom, then the slenthem over its tubes, the demung, the saron and the peking, each an octave above the last, and each with its own player’s damping hand.
 
 The bars play the melody in octaves, the kempul marks the phrase, and the gong ageng closes it.`,
   },

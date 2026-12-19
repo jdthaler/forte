@@ -37,11 +37,11 @@ inline const FormatSegment kFormat_mirror[] = {{9.999999999999998, "", " ms", 1,
 inline const FormatSegment kFormat_damping[] = {{0.024999999999999998, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const char *const kChoices_lamp[] = {"On batteries: a steady light", "On the mains, 50 Hz (Paris)", "On the mains, 60 Hz"};
 inline const char *const kKeys_lamp[] = {"battery", "50", "60"};
-inline const char *const kChoices_cell[] = {"Potassium, in vacuum (Toulon's choice)", "Selenium (the cell Toulon ruled out)"};
+inline const char *const kChoices_cell[] = {"Potassium, in vacuum (Toulon’s choice)", "Selenium (the cell Toulon ruled out)"};
 inline const char *const kKeys_cell[] = {"potassium", "selenium"};
 namespace cell_ { enum : int { potassium, selenium }; }
 inline const FormatSegment kFormat_drive[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const char *const kChoices_speaker[] = {"Moving-coil cone (Rice and Kellogg, 1925)", "Horn loudspeaker", "None: the amplifier's output"};
+inline const char *const kChoices_speaker[] = {"Moving-coil cone (Rice and Kellogg, 1925)", "Horn loudspeaker", "None: the amplifier’s output"};
 inline const char *const kKeys_speaker[] = {"cone", "horn", "none"};
 namespace speaker_ { enum : int { cone, horn, none }; }
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -142,7 +142,7 @@ inline const Preset kPresets[] = {
   {"A selenium cell (the one Toulon ruled out)", kPreset13, 2},
   {"A worn disc on a hunting motor", kPreset14, 3},
   {"Horn loudspeaker, driven hard", kPreset15, 4},
-  {"No loudspeaker: the amplifier's output", kPreset16, 2},
+  {"No loudspeaker: the amplifier’s output", kPreset16, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::tremolo}, {109, p::damping}, {111, p::drive}, {113, p::slot}, {114, p::push}};

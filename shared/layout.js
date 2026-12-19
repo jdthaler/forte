@@ -1133,14 +1133,19 @@ export function attachKeyboard(kb) {
   }
   // The strip (and in Perform the presets) shares the bar's line where it fits beside the rest,
   // with room left for the overview; otherwise it takes a line of its own above it. A phone held
-  // sideways keeps one line: where that squeezes something (a pedal button cut short), the overview
-  // gives up its ◀ ▶ (it still scrolls the keys when dragged or tapped).
+  // sideways keeps one line: where that squeezes something (a pedal button or a control's name cut
+  // short), the overview gives up its ◀ ▶ (it still scrolls the keys when dragged or tapped), and
+  // where that isn't enough, the key size's − + go too (the size stays as set with the phone upright).
   function stack() {
-    bar.classList.remove('stacked', 'tight');
+    bar.classList.remove('stacked', 'tight', 'tighter');
     if (!(strip.parentNode === bar && strip.childElementCount) && !kbTools?.childElementCount || !bar.isConnected) return;
     if (sidewaysQuery.matches) {
       const squeezed = (e) => e.scrollWidth > e.clientWidth + 1;
-      bar.classList.toggle('tight', [...bar.children, ...strip.children].some(squeezed));
+      // a name cut inside its control (an ellipsis), which the control's own width doesn't show; a
+      // fraction of a pixel short is enough to cut it, and scrollWidth rounds that away
+      const named = (e) => { const r = document.createRange(); r.selectNodeContents(e); const s = getComputedStyle(e); return r.getBoundingClientRect().width > e.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 0.01; };
+      const cut = () => [...bar.children, ...strip.children].some(squeezed) || [...strip.querySelectorAll('label')].some(named);
+      if (cut()) { bar.classList.add('tight'); if (cut()) bar.classList.add('tighter'); }
       return;
     }
     bar.classList.add('measure');

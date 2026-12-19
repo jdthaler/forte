@@ -36,7 +36,7 @@
     {"id":"liftOn","kind":"toggle","def":true}
   ],
   "presets": [
-    {"name":"Kastner's pyrophone (flames at ⅓)","values":{}},
+    {"name":"Kastner’s pyrophone (flames at ⅓)","values":{}},
     {"name":"Tubes that remember (key-up in the bistable band)","values":{"keyup":0.93}},
     {"name":"Just past threshold: slow sighs","values":{"flame":1.58}},
     {"name":"Flame high (68 %): the octave sings","values":{"xf":0.68,"listen":0.2,"flame":2.1}},

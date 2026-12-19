@@ -232,13 +232,22 @@ cats.addEventListener('click', (e) => {
   toTop();
   cats.querySelector(`[data-cat="${id}"]`)?.focus({ preventScroll: true });
 });
-window.addEventListener('popstate', () => { readQuery(); apply(); });
+// Back and Forward: the overlay the address names is open, and only that one (Back closes one)
+function syncSheets() {
+  const h = location.hash.slice(1);
+  for (const o of SHEETS) if (o !== h) $(`#${o}`).close();
+  if (SHEETS.includes(h)) openSheet(h);
+}
+window.addEventListener('popstate', () => { syncSheets(); readQuery(); apply(); });
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
-  if (SHEETS.includes(h)) openSheet(h); else apply();
+  if (SHEETS.includes(h)) openSheet(h); else { syncSheets(); apply(); }
 });
 
-// The overlays: dialogs over the page, each with its hash while it is open.
+// The overlays: dialogs over the page, each with its hash while it is open. Opened from the page,
+// one gets a history entry of its own ({ sheet } in its state), so Back closes it, as a phone's
+// Back is expected to; opened from another, it takes that one's entry. A link straight to one
+// (#about) opens it in the entry it came with.
 function openSheet(id) {
   const d = $(`#${id}`);
   if (id === 'credits') loadCredits();
@@ -248,14 +257,22 @@ function openSheet(id) {
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
     d.querySelector('.forte-notes-body').focus({ preventScroll: true });
   }
-  if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+  if (location.hash === `#${id}`) return;
+  if (SHEETS.includes(location.hash.slice(1))) history.replaceState(history.state?.sheet ? { sheet: id } : null, '', `#${id}`);
+  else history.pushState({ sheet: id }, '', `#${id}`);
 }
 for (const id of SHEETS) {
   const d = $(`#${id}`);
   d.querySelector('.forte-notes-close').addEventListener('click', () => d.close());
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // the backdrop
-  // (the hash goes back to the tab's, or the next search would show every tab, and so would a reload)
-  d.addEventListener('close', () => { if (location.hash === `#${id}`) history.replaceState(null, '', location.pathname + location.search + (shown === ALL ? '' : `#${shown}`)); });
+  // Closed by its button, its backdrop or Escape (not by Back, which has left its hash already):
+  // step back over its own entry, so the history keeps no dead one; or, in the entry it came with,
+  // put the tab's hash back (else the next search would show every tab, and so would a reload).
+  d.addEventListener('close', () => {
+    if (location.hash !== `#${id}`) return;
+    if (history.state?.sheet) history.back();
+    else history.replaceState(null, '', location.pathname + location.search + (shown === ALL ? '' : `#${shown}`));
+  });
 }
 // anything marked data-sheet opens its overlay (a link still works in a new tab)
 document.addEventListener('click', (e) => {
@@ -296,7 +313,7 @@ function loadCredits() {
     })
     .catch(() => {
       creditsLoaded = null; // try again next time
-      cbody.querySelector('.forte-notes-text').innerHTML = `<p class="forte-notes-status">The credits didn't load. Read them on <a href="${REPO}docs/PRIOR_ART.md">GitHub</a>.</p>`;
+      cbody.querySelector('.forte-notes-text').innerHTML = `<p class="forte-notes-status">The credits didn’t load. Read them on <a href="${REPO}docs/PRIOR_ART.md">GitHub</a>.</p>`;
     });
 }
 // the contents' own links (#c-…) scroll within the credits
@@ -341,6 +358,14 @@ function frame(t) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  requestAnimationFrame(frame);
+  if (inView) requestAnimationFrame(frame);
+  else drawing = false;
 }
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(frame);
+// drawn only while the header is on screen (the browser stops the frames itself in a hidden tab),
+// and with Reduce Motion not at all
+let inView = true, drawing = false;
+const draw = () => { if (inView && !drawing) { drawing = true; requestAnimationFrame(frame); } };
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; draw(); }).observe(cv);
+  draw();
+}

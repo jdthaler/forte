@@ -17,7 +17,7 @@
 namespace forte::ionchain {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { ions, aniso, beam, waist, angle, pulse, distance, side, resist, cool, coolOn, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, pressOn, liftOn, count };
+enum : int { ions, aniso, beam, waist, angle, pulse, distance, side, resist, cool, coolOn, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -89,6 +89,7 @@ inline const ParamInfo kParams[p::count] = {
   {"cents11", "Major 7th (custom)", "Tuning", ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kFormat_cents11, 1},
   {"strikeOn", "Strike: how hard a key goes down", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"glideOn", "Glide: a note’s own pitch bend", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
+  {"slideOn", "Slide: a note’s own slide (CC74)", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"pressOn", "Press: pressing into a held key", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
@@ -132,7 +133,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "ionchain", .name = "Ion Chain", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap's frequency, more with every ion), and the trap's electrodes hear the current they drive.", .auSubtype = "Ionc",
+    .description = "Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap’s frequency, more with every ion), and the trap’s electrodes hear the current they drive.", .auSubtype = "Ionc",
     .vst3Id = {0xa4, 0xfa, 0xf1, 0xdb, 0xed, 0xa4, 0x76, 0xf9, 0xcc, 0xea, 0x58, 0x3c, 0x65, 0x98, 0xa6, 0x43},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 12,

@@ -17,7 +17,7 @@ The markers in the spectrum are those modes. They are not harmonics of one pitch
     title: 'Harder: the crash',
     views: ['Spectrogram', 'Energy cascade'],
     play: [note('A3', { dur: 3, vel: 0.1 }), note('A3', { at: 3, dur: 3, vel: 0.4 }), note('A3', { at: 6, dur: 5, vel: 1 })],
-    text: `The same gong three times: soft, medium, hard. A plate can't bend far without **stretching**, as its middle surface has to lengthen to follow the curve. That stretching (von Kármán's equations) couples every mode to every other, and the coupling grows with the square of the amplitude.
+    text: `The same gong three times: soft, medium, hard. A plate can’t bend far without **stretching**, as its middle surface has to lengthen to follow the curve. That stretching (von Kármán’s equations) couples every mode to every other, and the coupling grows with the square of the amplitude.
 
 Soft, the lines stay apart. Hard, the space between them **fills up to the top** of the spectrogram within a fraction of a second, and the energy view shows it moving into the high octave bands: an energy cascade, much like turbulence. Then it drains back down and the bell returns.`,
   },
@@ -28,7 +28,7 @@ Soft, the lines stay apart. Hard, the space between them **fills up to the top**
     play: [note('E4', { dur: 3.5, vel: 1 }), { at: 3.5, set: { rise: 2.5 } }, note('E4', { at: 3.6, dur: 4, vel: 1 })],
     text: `Struck hard at the centre, a **flat** plate is a hardening spring: the stretching stiffens it, so the note starts sharp and **falls** into tune as it rings down (about +220 ¢ at first).
 
-Then the same strike on a shallow **dome**, 2.5 thicknesses high. Curvature adds a quadratic term that *softens* the plate, so this one starts flat and **rises**. The lower panel of the energy view tracks the strike tone's pitch: the Chinese opera gongs, made both ways, are tuned on exactly this.`,
+Then the same strike on a shallow **dome**, 2.5 thicknesses high. Curvature adds a quadratic term that *softens* the plate, so this one starts flat and **rises**. The lower panel of the energy view tracks the strike tone’s pitch: the Chinese opera gongs, made both ways, are tuned on exactly this.`,
   },
   {
     title: 'Where the mallet lands',
@@ -44,7 +44,7 @@ Near the rim the modes with nodal diameters join in, among them the (2,0), which
     views: ['Spectrogram', 'Energy cascade'],
     preset: 'Thick bronze: stays linear (a bell plate)',
     play: [note('A3', { dur: 3.5, vel: 0.5 }), { at: 3.5, set: { thick: 0.004 } }, note('A3', { at: 3.6, dur: 4.5, vel: 0.5 })],
-    text: `What matters is the vibration's size **relative to the thickness**. The same strike on a plate whose thickness is 3 % of its radius moves it a small fraction of that thickness: it stays linear, a bell plate. (The mallet's head is harder than usual here, or so heavy a plate would hardly stir.)
+    text: `What matters is the vibration’s size **relative to the thickness**. The same strike on a plate whose thickness is 3 % of its radius moves it a small fraction of that thickness: it stays linear, a bell plate. (The mallet’s head is harder than usual here, or so heavy a plate would hardly stir.)
 
 On a plate seven times thinner the same strike is several thicknesses deep, and the cascade switches on. Tam-tams are thin for exactly this reason.`,
   },

@@ -213,7 +213,7 @@ bool readPreset(const InstrumentInfo &I, const std::string &file, int index, std
   if (dir.empty() || file.empty() || name.has_parent_path() || name.filename() != name) { error = "There is no such preset."; return false; }
   std::string text;
   choc::value::Value presets;
-  if (!readText(dir / name, text)) { error = "The preset's file can't be read."; return false; }
+  if (!readText(dir / name, text)) { error = "The preset\xE2\x80\x99s file can\xE2\x80\x99t be read."; return false; }
   if (!presetsIn(I, text, presets, error)) return false;
   if (index < 0 || (uint32_t)index >= presets.size() || !presets[(uint32_t)index].isObject()) { error = "There is no such preset."; return false; }
   const choc::value::ValueView pr = presets[(uint32_t)index];
@@ -243,7 +243,7 @@ std::string writePreset(const InstrumentInfo &I, const std::string &name, const 
   {
     std::ofstream out(dir / pathOf(file), std::ios::binary | std::ios::trunc);
     if (out) out << presetText(I, name, values);
-    if (!out) { error = "The preset couldn't be saved in " + utf8Of(dir) + "."; return ""; }
+    if (!out) { error = "The preset couldn\xE2\x80\x99t be saved in " + utf8Of(dir) + "."; return ""; }
   }
   return file;
 }
@@ -306,7 +306,7 @@ bool readCombination(const std::string &file, int index, const InstrumentInfo *(
   if (dir.empty() || file.empty() || f.has_parent_path() || f.filename() != f) { error = "There is no such combination."; return false; }
   std::string text;
   choc::value::Value list;
-  if (!readText(dir / f, text)) { error = "The combination's file can't be read."; return false; }
+  if (!readText(dir / f, text)) { error = "The combination\xE2\x80\x99s file can\xE2\x80\x99t be read."; return false; }
   if (!combinationsIn(text, list, error)) return false;
   if (index < 0 || (uint32_t)index >= list.size() || !list[(uint32_t)index].isObject()) { error = "There is no such combination."; return false; }
   const choc::value::ValueView c = list[(uint32_t)index];
@@ -335,7 +335,7 @@ bool readCombination(const std::string &file, int index, const InstrumentInfo *(
     }
     parts.push_back(std::move(part));
   }
-  if (parts.empty()) { error = skipped.empty() ? "This combination has no instruments." : "This combination's instruments aren't in this app: " + skipped + "."; return false; }
+  if (parts.empty()) { error = skipped.empty() ? "This combination has no instruments." : "This combination\xE2\x80\x99s instruments aren\xE2\x80\x99t in this app: " + skipped + "."; return false; }
   return true;
 }
 
@@ -365,7 +365,7 @@ std::string writeCombination(const std::string &name, const std::vector<Combinat
   {
     std::ofstream out(dir / pathOf(file), std::ios::binary | std::ios::trunc);
     if (out) out << combinationText(name, parts, forteVersion);
-    if (!out) { error = "The combination couldn't be saved in " + utf8Of(dir) + "."; return ""; }
+    if (!out) { error = "The combination couldn\xE2\x80\x99t be saved in " + utf8Of(dir) + "."; return ""; }
   }
   return file;
 }
@@ -391,7 +391,7 @@ bool readScalaFile(const std::string &file, double (&cents)[11], std::string &na
   const fs::path dir = pathOf(tuningsFolder()), f = pathOf(file);
   if (dir.empty() || file.empty() || f.has_parent_path() || f.filename() != f) { error = "There is no such Scala file."; return false; }
   std::string text;
-  if (!readText(dir / f, text)) { error = "The Scala file can't be read."; return false; }
+  if (!readText(dir / f, text)) { error = "The Scala file can\xE2\x80\x99t be read."; return false; }
   if (!readScala(text, cents, name, error)) return false;
   if (name.empty()) name = utf8Of(f.stem());
   return true;

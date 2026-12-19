@@ -243,6 +243,58 @@
    "title": "Surface echo off then on then 20 m down"
   }
  ],
+ "clavecin": [
+  {
+   "file": "01-an-air-on-electric-bells.m4a",
+   "title": "An air on electric bells"
+  },
+  {
+   "file": "02-one-pair-its-tremolo-then-in-unison.m4a",
+   "title": "One pair its tremolo then in unison"
+  },
+  {
+   "file": "03-the-globe-stopped-a-chord-runs-the-charge-down.m4a",
+   "title": "The globe stopped a chord runs the charge down"
+  },
+  {
+   "file": "04-low-charge-default-then-charged-high.m4a",
+   "title": "Low charge default then charged high"
+  },
+  {
+   "file": "05-close-hung-clappers-then-wide-gaps.m4a",
+   "title": "Close hung clappers then wide gaps"
+  },
+  {
+   "file": "06-silent-sparks-then-loud-ones.m4a",
+   "title": "Silent sparks then loud ones"
+  }
+ ],
+ "calliope": [
+  {
+   "file": "01-a-riverboat-waltz-on-warm-whistles.m4a",
+   "title": "A riverboat waltz on warm whistles"
+  },
+  {
+   "file": "02-cold-whistles-climb-to-pitch-as-they-warm.m4a",
+   "title": "Cold whistles climb to pitch as they warm"
+  },
+  {
+   "file": "03-a-small-boiler-sags-under-a-held-chord.m4a",
+   "title": "A small boiler sags under a held chord"
+  },
+  {
+   "file": "04-the-pressure-pedal-down-and-up.m4a",
+   "title": "The pressure pedal down and up"
+  },
+  {
+   "file": "05-slow-valves-quick-ones-then-quilled.m4a",
+   "title": "Slow valves quick ones then quilled"
+  },
+  {
+   "file": "06-on-the-deck-then-a-mile-off-across-the-river.m4a",
+   "title": "On the deck then a mile off across the river"
+  }
+ ],
  "carillon": [
   {
    "file": "01-ode-to-joy-on-the-carillon.m4a",
@@ -697,6 +749,32 @@
   {
    "file": "09-coming-to-rest.m4a",
    "title": "Coming to rest"
+  }
+ ],
+ "fortepiano": [
+  {
+   "file": "01-viennese-phrase.m4a",
+   "title": "Viennese phrase"
+  },
+  {
+   "file": "02-bare-then-through-the-moderator.m4a",
+   "title": "Bare then through the moderator"
+  },
+  {
+   "file": "03-brass-bass-then-iron-bass.m4a",
+   "title": "Brass bass then iron bass"
+  },
+  {
+   "file": "04-thin-soundboard-then-thick.m4a",
+   "title": "Thin soundboard then thick"
+  },
+  {
+   "file": "05-one-string-then-two.m4a",
+   "title": "One string then two"
+  },
+  {
+   "file": "06-dampers-down-then-knee-lever-up.m4a",
+   "title": "Dampers down then knee lever up"
   }
  ],
  "gamelan": [

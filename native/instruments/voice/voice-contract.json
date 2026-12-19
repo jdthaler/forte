@@ -41,7 +41,7 @@
   "presets": [
     {"name":"Baritone singing ah","values":{}},
     {"name":"Bass: a long tract, a dark oh","values":{"length":19.5,"vowel":0.7,"vibrato":25,"pressure":10}},
-    {"name":"Tenor with the singer's formant","values":{"length":17,"larynx":0.45,"pressure":12,"vibrato":40}},
+    {"name":"Tenor with the singer’s formant","values":{"length":17,"larynx":0.45,"pressure":12,"vibrato":40}},
     {"name":"Alto","values":{"length":15.5,"thick":0.8,"vibrato":35}},
     {"name":"Soprano, head voice","values":{"length":14.5,"thick":0.6,"vowel":2.4,"larynx":0.6,"pressure":11,"vibrato":45,"vibRate":6}},
     {"name":"Child (a short tract)","values":{"length":11.5,"thick":0.7,"vibrato":0,"jitter":6,"vowel":3}},

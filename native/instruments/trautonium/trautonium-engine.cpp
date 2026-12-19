@@ -20,10 +20,12 @@ static constexpr int CHUNK = 16;         // samples between retunings: the slide
 static constexpr double BEND_T = 0.02;   // s: bends, the wheel's circuit and the pedal glide with this time constant
 static constexpr double STEAL_T = 0.005; // s: a stolen voice's pressure lets go this fast
 static constexpr double END = 1e-4;      // a lifted voice ends when its pressure is down to this
-static constexpr double DC_CUT = 15;     // Hz: the output's coupling capacitor
+static constexpr double DC_CUT = 15;     // Hz: the mixture's coupling capacitor
+static constexpr double XFMR_CUT = 10;   // Hz: the output transformer, which passes no DC
+static constexpr double SILENT = 1e-5;   // the transformer's tail, let go once nothing plays
 static constexpr double TOP = 0.25;      // a master plays at most fs/4: the polyBLEP corrects one reset at a time
 
-TrautoniumEngine::TrautoniumEngine(double fs) : Engine(fs) {
+TrautoniumEngine::TrautoniumEngine(double fs) : Engine(fs), transformer(XFMR_CUT, fs) {
   dcRho = exp(-TAU * DC_CUT / fs);
   stateEvery = 128 * (int)std::ceil(fs / 128 / 30); // at most 30 times a second, in whole blocks
 }
@@ -299,7 +301,13 @@ void TrautoniumEngine::run(float *L, float *R, int n) {
     for (int i = 0; i < n; i++) { now = t + i; sample(v, buf[i]); }
     if (!v.held && v.p < END) v.alive = false;
   }
-  for (int i = 0; i < n; i++) L[i] = R[i] = (float)(OUT * swellNow * buf[i]);
+  // the output transformer, a first-order high-pass: the circuits' ringing, which every discharge
+  // starts on the same side, leaves no offset. With every voice gone its tail is let go below
+  // −100 dB, so the engine falls silent.
+  bool any = false;
+  for (const Voice &v : voices) any |= v.alive;
+  for (int i = 0; i < n; i++) L[i] = R[i] = (float)transformer.run(OUT * swellNow * buf[i]);
+  if (!any && std::fabs(transformer.y1) < SILENT) transformer.x1 = transformer.y1 = 0;
 }
 
 void TrautoniumEngine::process(float *L, float *R, int n) {

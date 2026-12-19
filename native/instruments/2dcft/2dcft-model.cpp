@@ -68,6 +68,8 @@ bool isMinimal(Theory t) { return minimal::is(t); }
 bool isRational(Theory t) { return rational::is(t); }
 int minimalM(Theory t) { return isMinimal(t) ? minimal::mOf(t) : 0; }
 char minimalSeries(Theory t) { return isMinimal(t) ? minimal::seriesOf(t) : 0; }
+char minimalSide(Theory t) { return isMinimal(t) ? minimal::graphSide(t) : 0; }
+int minimalNodes(Theory t) { return isMinimal(t) ? minimal::nodes(t) : 0; }
 double centralCharge(Theory t) { return isRational(t) ? rational::c(t) : 1; }
 
 namespace {
@@ -337,7 +339,7 @@ Ensemble ensemble(Theory t, double R, double beta, double omega, double flux) {
   if (isRational(t)) {
     // Z = Σ mult χ_a(β(1 − Ω)) χ_b(β(1 + Ω)): each pair's h and h̄ from its two characters (2dcft-rational)
     const rational::Moments m = rational::ensemble(t, beta * (1 - omega), beta * (1 + omega));
-    return {fd::exp(m.lnZ), m.h + m.hb, (1 - omega) * (m.vh + m.cov) + (1 + omega) * (m.cov + m.vhb), m.h, m.hb, 0, 0, 0};
+    return {fd::exp(m.lnZ), m.h + m.hb, (1 - omega) * (m.vh + m.cov) + (1 + omega) * (m.cov + m.vhb), m.h, m.hb, 0, 0, 0, 0, m.vh - m.vhb};
   }
   Part ps[MAX_PARTS];
   const int np = parts(t, R, ps);
@@ -360,7 +362,7 @@ Ensemble ensemble(Theory t, double R, double beta, double omega, double flux) {
     const double h = L.h / L.s, hb = L.hb / L.s;
     const double vh = cl.var + L.hh / L.s - h * h, vhb = cr.var + L.hbhb / L.s - hb * hb, cov = L.hhb / L.s - h * hb;
     return {L.s / (cl.prod * cr.prod), cl.mean + cr.mean + h + hb - d0, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb),
-            cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s, L.e0};
+            cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s, L.e0, vh - vhb};
   }
   if (omega == 0) {
     // not turning: both chiral halves alike, and each lattice a product of two theta functions
@@ -397,23 +399,34 @@ Ensemble ensemble(Theory t, double R, double beta, double omega, double flux) {
   const double vh = cl.var + L.hh / L.s - h * h, vhb = cr.var + L.hbhb / L.s - hb * hb, cov = L.hhb / L.s - h * hb;
   // −∂⟨Δ⟩/∂β = Cov(Δ, (1 − Ω)h + (1 + Ω)h̄)
   return {L.s / (cl.prod * cr.prod), cl.mean + cr.mean + h + hb, (1 - omega) * (vh + cov) + (1 + omega) * (cov + vhb),
-          cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s};
+          cl.mean + h, cr.mean + hb, h, hb, L.hhb / L.s, 0, vh - vhb};
 }
 
-double solveBeta(Theory t, double R, double mean, double omega, double guess, int iterations, Ensemble *at, double flux) {
+double solveBeta(Theory t, double R, double mean, double omega, double guess, int iterations, Ensemble *at, double flux, const Ensemble *known, double tol, double knownOmega) {
   if (!(mean > 0)) { if (at) *at = ensemble(t, R, BETA_MAX, omega, flux); return BETA_MAX; }
   // Newton on u = ln β for g(u) = ln⟨Δ⟩ − ln mean, which falls as β grows: g′ = −β·slope/⟨Δ⟩. Kept
   // inside the bracket it has narrowed to (halved when a step would leave it).
   double lo = fd::log(BETA_MIN), hi = fd::log(BETA_MAX);
+  const bool from = known && guess >= BETA_MIN && guess <= BETA_MAX;
   double u = fd::log(std::clamp(guess > 0 ? guess : 1 / mean, BETA_MIN, BETA_MAX));
   const double target = fd::log(mean);
   Ensemble e{};
+  double b = 0;
+  const double dOmega = turnable(omega) - turnable(knownOmega);
   for (int i = 0; i <= iterations; i++) {
-    const double b = fd::exp(u);
-    e = ensemble(t, R, b, omega, flux);
-    const double g = fd::log(e.mean) - target;
-    if (std::abs(g) < 1e-12 || i == iterations) break;
-    if (!(g <= 0)) lo = u; else hi = u; // too hot (or overflowed): β must grow
+    double g;
+    const bool estimate = i == 0 && from && dOmega != 0;
+    if (i == 0 && from) { // the ensemble there, already known: at another rim speed, its ⟨Δ⟩ moved to first order
+      b = guess; e = *known;
+      if (estimate) e.mean = std::max(e.mean + b * e.spin * dOmega, 0.5 * e.mean);
+      g = fd::log(e.mean) - target;
+      if ((!estimate && std::abs(g) < tol) || i == iterations) break; // (an estimate is never the answer)
+    } else {
+      b = fd::exp(u); e = ensemble(t, R, b, omega, flux);
+      g = fd::log(e.mean) - target;
+      if (std::abs(g) < tol || i == iterations) break;
+    }
+    if (!estimate) { if (!(g <= 0)) lo = u; else hi = u; } // too hot (or overflowed): β must grow (an estimate narrows nothing)
     const double slope = -b * e.slope / e.mean;
     double next = slope < 0 ? u - g / slope : 0.5 * (lo + hi);
     next = std::clamp(next, u - 2, u + 2);
@@ -421,7 +434,7 @@ double solveBeta(Theory t, double R, double mean, double omega, double guess, in
     u = next;
   }
   if (at) *at = e;
-  return fd::exp(u);
+  return b;
 }
 
 // ---- Probes ----
@@ -754,6 +767,7 @@ int vertexLines(double R, int mq, int nq, double beta, double omega, double D, d
   std::sort(st, st + keep, [](const ProbeWork::Start &a, const ProbeWork::Start &b) { return a.p > b.p; });
   int n = 0;
   for (int i = 0; i < keep; i++) {
+    if (n >= maxRaw && !dc) break; // (the weaker starts' lines would be left out: only their w = 0 adds, to dc)
     const ProbeWork::Start &s = st[i];
     const int m = s.m, nn = s.n;
     const double p0 = s.p / S;

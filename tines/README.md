@@ -72,11 +72,6 @@ Suitcase-style stereo vibrato (an auto-pan), a soft-clipping power amp, a
 speaker roll-off and a room. Their controls glide to a new setting over about
 10 ms instead of jumping once per audio block, which would click.
 
-`examples/tines/` has short renders, one effect each: velocity → bark,
-centred vs off-centre pickup, tone bar matched vs removed vs detuned,
-strike point, and stereo vibrato. Regenerate with `node tools/render-tines.mjs`.
-Tests: `node test/tines-tests.mjs`.
-
 The model and the engine are C++, run on this page as WebAssembly: the page
 builds each key's modes with the WebAssembly model and sends them with the
 note, and the views (info panel, mode table, slow motion, pickup transfer)
@@ -86,6 +81,32 @@ damper pedal, and the room in the plugin's own output chain; there each
 key's modes are built on a background thread. The two eigen-solves per key
 are badly conditioned (the tine's finite-element stiffnesses span about ten
 decades); they run on Eigen. Ten notes take about 13 % of a core.
+
+## What to listen for
+
+`examples/tines/`, each isolating one effect:
+
+1. **Stage piano**: seventh chords over a bass line, and a line climbing to
+   B5, on the default voicing.
+2. **One note from pp to ff**: A3 six times, the hammer from 0.3 to 5 m/s.
+   Soft, it is nearly a sine. Hard, the tine swings across the pickup's steep
+   flank and barks: the 2nd harmonic rises from −34 dB to −7 dB re the
+   fundamental.
+3. **Pickup voicing**: A3 with the pickup centred on the tine, then at the
+   default +0.4 w and at +0.9 w. Centred, the fundamental cancels and you hear
+   the octave; off centre the fundamental comes back.
+4. **Tone bar matched, then removed**: A4 on the default voicing, then with no
+   tone bar. With the bar, A4 sustains (T60 ≈ 16 s). Without it, the tine
+   shakes its own mount and the sustain collapses to 0.6 s.
+5. **Tone bar detuned by 40 ¢**: the same A4, which now sustains 5.7 s.
+6. **Strike point**: E4, A4 and E5 struck 8 mm from the clamp (the default),
+   then 3 mm from it (the Bell preset). Nearer the clamp, the bell partial
+   (8.2 × f₁) gets louder.
+7. **Suitcase stereo vibrato**: two seventh chords over a held F2, panned
+   between the ears at 4.5 Hz. Listen in stereo.
+
+Regenerate the demos with `node tools/render-tines.mjs`. Run the tests with
+`node test/tines-tests.mjs`.
 
 ## Files
 

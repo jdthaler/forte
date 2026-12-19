@@ -54,7 +54,8 @@ export const GROUPS = [
         hint: 'How long the mallet stays on the bead (at mf; shorter when struck harder). A short tap reaches the chirps up to F_C; a soft one only the low echoes.' },
       { id: 'bead', label: 'Bead inertia', min: 0.3, max: 30, def: 1, log: true, fmt: (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} % of the spring’s`,
         hint: 'A light bead passes the high modes in and out; a heavy one, on a soft mount, keeps only the low ones (corner ≈ f₀/πμ).' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys tap (a MIDI keyboard’s velocity does the same): the mallet’s impulse on the driving bead, its contact shorter the harder it taps (as v^(−1/5)), so a harder tap is louder and a little brighter.' },
     ],
   },
   {

@@ -19,7 +19,7 @@ export const INSTRUMENT = {
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   lift: 'how fast the jack falls back: a slow lift lets the damper settle softly', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   mpe: { bend: 1, way: 'up', slide: { param: 'xFront', max: 15 } }, // MPE: a note's own bend tightens its strings (up only, a semitone at most); its slide moves its quills towards the nut, nasal as the lute row, at the pluck
-  glide: 'a finger pressing the strings\' back length: up to a semitone sharp', // what a note's own bend does
+  glide: 'a finger pressing the strings’ back length: up to a semitone sharp', // what a note's own bend does
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a sustainer on the strings holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // FF–f³, 29–89, until Full range opens the rest

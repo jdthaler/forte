@@ -61,4 +61,9 @@ FORTE_EXPORT int universe_nt() { return NT; }
 // The engine's: where the page's table goes, then the offer (cos: ω_b, ω_c, N_eff, Y_p, τ*, r_s*, k₁).
 FORTE_EXPORT float *universe_offer_buffer() { return EarlyUniverseEngine::offerBuffer; }
 FORTE_EXPORT int universe_offer(EarlyUniverseEngine *e, const double *cos) { return e->offer(cos) ? 1 : 0; }
+// The family a note's own slide plays (universe-engine.h): how many rungs, rung j's baryons, and the
+// offer of a rung's table the page built (as universe_offer's, its ω_b rung j's).
+FORTE_EXPORT int universe_rungs() { return RUNGS; }
+FORTE_EXPORT double universe_rung_baryons(int j) { return rungBaryons(j); }
+FORTE_EXPORT int universe_offer_rung(EarlyUniverseEngine *e, int j, const double *cos) { return e->offerRung(j, cos) ? 1 : 0; }
 }

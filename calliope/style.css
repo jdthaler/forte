@@ -1,0 +1,7 @@
+/* The page's own palette and any layout beyond shared/instrument.css. */
+:root {
+  --accent: #e3c06b;
+  --accent-2: #7cb8ff;
+  --accent-ink: #1b1403;
+}
+#bell-info { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text); padding-top: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: 0 1em; }

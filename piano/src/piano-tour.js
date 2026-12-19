@@ -8,7 +8,7 @@ export const TOUR = tour('piano', [
     play: [note('C3', { dur: 3, vel: 0.5 }), chord('C4 E4 G4', { at: 3, dur: 3, vel: 0.55 })],
     text: `A felt hammer, a mass on a nonlinear spring, is thrown at two or three strings tuned in unison and bounces off a millisecond later. The slow motion shows the kink it leaves running along the string.
 
-Each string's modes are nearly harmonic, but not quite: steel wire is **stiff**, so mode n sits at \`fₙ = n f₁ √(1 + B n²)\` and the upper partials sit a little sharp of the harmonics (the ticks in the partials view).`,
+Each string’s modes are nearly harmonic, but not quite: steel wire is **stiff**, so mode n sits at \`fₙ = n f₁ √(1 + B n²)\` and the upper partials sit a little sharp of the harmonics (the ticks in the partials view).`,
   },
   {
     title: 'Two decays, from the unison',
@@ -16,7 +16,7 @@ Each string's modes are nearly harmonic, but not quite: steel wire is **stiff**,
     play: [note('A2', { dur: 8, vel: 0.85 })],
     text: `Watch each line in the spectrogram: it **dims fast, then lingers**. The strings of a unison are tuned a hair apart and all drive one bridge. At first they move together and push the bridge hard, so they lose energy fast (the loud attack); as they drift out of phase, the part where they move against each other hardly moves the bridge and rings on.
 
-This is Weinreich's double decay, and the long tail of a piano note: the *aftersound*.`,
+This is Weinreich’s double decay, and the long tail of a piano note: the *aftersound*.`,
   },
   {
     title: 'Where the hammer strikes',

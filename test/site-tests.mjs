@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { INSTRUMENTS, SECTIONS, FILTERS, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
 import { words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
-import { withTags, pictureOf } from '../tools/make-previews.mjs';
+import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, morphControl, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
@@ -18,6 +18,7 @@ import { script as installerScript, SETUP, APP_ID } from '../tools/windows-insta
 import { TUNING_GROUP } from '../shared/tuning.js';
 import { EXPRESSION } from '../shared/expression.js';
 import { latencyOf, latencyHint, LATE_MS } from '../shared/latency.js';
+import { strays, fix as typesetFile } from '../tools/apostrophes.mjs';
 
 let failures = 0;
 function test(name, fn) { // returns a promise for an async test
@@ -290,7 +291,7 @@ await test('the latency readout adds the browser\'s buffer and the device\'s sha
   // a Safari before 18.4 has no outputLatency: the buffer alone, and said so
   const old = { baseLatency: 0.0053 };
   assert.deepEqual(latencyOf(old), { ms: 5, device: false });
-  assert.match(latencyHint(old), /buffer alone: this browser doesn't report the audio device's share/);
+  assert.match(latencyHint(old), /buffer alone: this browser doesn’t report the audio device’s share/);
   // a plugin's window: the host's delay, which the page doesn't know
   assert.equal(latencyOf({ baseLatency: 0, outputLatency: 0 }).ms, 0);
 });
@@ -347,7 +348,8 @@ test('the front page\'s search finds words by their start, without case or accen
 test('the front page\'s search forgives a slip in a longer word, but only when the word finds nothing as it is', () => {
   const list = INSTRUMENTS.filter((i) => i.ready);
   const find = (q) => list.filter((i) => matches(i, correct(words(q), list))).map((i) => i.id);
-  assert.deepEqual(find('harpsicord'), ['harpsichord'], 'a letter missing');
+  assert.deepEqual(find('harpsicord'), find('harpsichord'), 'a letter missing'); // the Harpsichord, and the Clavecin électrique (an electric harpsichord)
+  assert.ok(find('harpsicord').includes('harpsichord'), 'a letter missing: the Harpsichord');
   assert.deepEqual(find('vibrophone'), ['vibraphone'], 'a letter wrong');
   assert.deepEqual(find('schroedinger'), ['quantum'], 'a letter extra');
   assert.deepEqual(find('karmen'), ['gongs'], 'a short word, one letter');
@@ -367,8 +369,8 @@ test('every ready instrument has a page, a README and a test suite', () => {
     assert.ok(html.includes(`<title>${i.name} · Forte</title>`), `${i.id}: title`);
   }
 });
-test('every ready instrument and the front page have a picture and the tags a shared link shows', () => {
-  for (const i of [null, ...ready]) {
+test('every ready instrument, the front page, Combinations and the credits have a picture and the tags a shared link shows', () => {
+  for (const i of [null, ...ready, ...SITE_PAGES]) {
     const page = i ? `${i.id}/index.html` : 'index.html', html = read(page);
     assert.ok(has(pictureOf(i?.id)), `${pictureOf(i?.id)} exists (node tools/make-previews.mjs ${i?.id ?? 'index'})`);
     assert.equal(html, withTags(html, i), `${page}: its tags are up to date (node tools/make-previews.mjs --tags)`);
@@ -504,7 +506,7 @@ test('the downloads say which plugin release they are, read back from its notes 
   assert.deepEqual(rel.versions, Object.fromEntries(withPlugins().map((i) => [i.id, i.version])), 'the notes\' table gives each instrument\'s version');
   const [a, b] = withPlugins();
   assert.ok(releaseLine(rel, a).ok && releaseLine(rel, a).html.includes(`${a.name} ${a.version}, from <a`), 'the same version');
-  assert.ok(releaseLine(rel).html.startsWith(`Forte ${FORTE_VERSION}'s plugins, from`), 'every instrument: the same Forte');
+  assert.ok(releaseLine(rel).html.startsWith(`Forte ${FORTE_VERSION}’s plugins, from`), 'every instrument: the same Forte');
   // a release older than the site: this version, or this instrument, is still to come
   const old = { ...rel, forte: '0.0.1', versions: { ...rel.versions, [a.id]: '0.0.1' } };
   delete old.versions[b.id];
@@ -579,6 +581,17 @@ test('the site links to the repository\'s files on live, the branch it is publis
   assert.ok(read('index.html').includes('https://github.com/jdthaler/forte/blob/live/CHANGELOG.md'), 'the changelog link');
 });
 
+test('what a player reads has typeset quotes, ’ and ‘, never straight ones (node tools/apostrophes.mjs --fix)', () => {
+  const left = strays();
+  assert.deepEqual(left, [], left.map((s) => `${s.file}: ${s.count}`).join(', '));
+  // the checker reads string literals, not code, comments or regular expressions, and leaves a foot alone
+  const js = typesetFile('x.js', "// it's\nconst a = 'the key\\'s', b = `${name}'s ${'x'}`, c = \"16' stop\", d = /'s/;\n");
+  assert.equal(js.text, "// it's\nconst a = 'the key’s', b = `${name}’s ${'x'}`, c = \"16' stop\", d = /'s/;\n");
+  assert.equal(js.found, 2);
+  const html = typesetFile('x.html', '<p title="the organ\'s">It\'s <b>\'sung\'</b></p><style>a::after { content: \'x\'; }</style>');
+  assert.equal(html.text, '<p title="the organ’s">It’s <b>‘sung’</b></p><style>a::after { content: \'x\'; }</style>');
+});
+
 console.log('descriptors');
 // instruments whose physics stops short of A0–C8 (each README says why)
 const RANGE_LIMITS = {
@@ -629,6 +642,10 @@ for (const { id, dir } of described) {
     assert.deepEqual(titled('Output').map((g) => g.params.map((p) => p.id)), [['room', 'venue', 'volume']], 'one Output group: room, venue, volume');
     assert.deepEqual(titled('Tuning'), [TUNING_GROUP], 'the shared Tuning group');
     assert.deepEqual(titled('Expression').map((g) => g.params.map(({ def, ...p }) => p)), [EXPRESSION.params.map(({ def, ...p }) => p)], 'the shared Expression group (its defaults its own)');
+    // every control says what it does to the sound, as its ⓘ: all but the drawer's Room and Volume,
+    // and the custom temperament's notes after the first, whose hint speaks for the row
+    const bare = [...params.values()].filter((p) => !p.hint?.trim() && !['room', 'volume'].includes(p.id) && !/^cents([2-9]|1[01])$/.test(p.id));
+    assert.deepEqual(bare.map((p) => p.id), [], 'controls without an ⓘ hint');
     assert.ok(!I.engine && !I.engineParams, 'the engine is the C++ (wasm), not JavaScript');
     assert.ok(I.wasm?.binary && has(new URL(I.wasm.binary).pathname.slice(R.pathname.length)), `wasm.binary ${I.wasm?.binary}`);
     const E = (await import(I.wasm.module))[I.wasm.name];

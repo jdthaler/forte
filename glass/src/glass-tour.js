@@ -6,16 +6,16 @@ export const TOUR = tour('glass', [
     title: 'A wet finger on spinning glass',
     views: ['Bowl', 'Under the finger'],
     play: [note('A4', { dur: 3.5 }), chord('C5 E5 G5', { at: 3.5, dur: 4 })],
-    text: `Benjamin Franklin's armonica (1761): glass bowls nested on a spindle, turned by a treadle, played with wet fingers on their rims. The skin **sticks** to the moving glass, is dragged along, then **slips** back, once per cycle, like a bow on a string.
+    text: `Benjamin Franklin’s armonica (1761): glass bowls nested on a spindle, turned by a treadle, played with wet fingers on their rims. The skin **sticks** to the moving glass, is dragged along, then **slips** back, once per cycle, like a bow on a string.
 
-The bowl view shows the rim's vibration hugely exaggerated: the rim bends into a shape with four lobes (the (2,0) mode), and the finger holds a node of it under itself.`,
+The bowl view shows the rim’s vibration hugely exaggerated: the rim bends into a shape with four lobes (the (2,0) mode), and the finger holds a node of it under itself.`,
   },
   {
     title: 'Why it warbles',
     views: ['The (2,0) doublet, zoomed', 'Spectrogram'],
     preset: 'Perfect bowls, even treadle (no warble)',
     play: [note('A4', { dur: 3.5 }), { at: 3.5, set: { split: 25, treadle: 0.06 } }, note('A4', { at: 3.6, dur: 4.5 })],
-    text: `A perfectly round bowl's modes come in pairs of twins at one frequency. A hand-blown bowl is never perfectly round, so its twins are **split** a little, along two axes fixed in the glass.
+    text: `A perfectly round bowl’s modes come in pairs of twins at one frequency. A hand-blown bowl is never perfectly round, so its twins are **split** a little, along two axes fixed in the glass.
 
 The finger stays put while the glass turns, so those axes sweep past it: the bowl rings now nearer one twin, now the other, and the pitch **warbles**, four times per turn of the spindle. The first bowl is perfect; the second has a 25 ¢ split.`,
   },
@@ -32,7 +32,7 @@ The finger stays put while the glass turns, so those axes sweep past it: the bow
     play: [note('C5', { dur: 9 }), { at: 0, set: { press: 0.5 } }, { at: 2, set: { press: 3 } }, { at: 4, set: { press: 8 } }, { at: 6.5, set: { press: 18 } }],
     text: `One note while the finger presses harder and harder. Too light, and the skin only slides: a whisper of its ridges. Past a **threshold** it grips, and the slip speed (the view) goes flat on zero between slips: stick–slip, and the bowl swells.
 
-Pressed very hard, the stick–slip locks onto a higher family of the bowl's modes and the skin **squeals**, near 7 kHz.`,
+Pressed very hard, the stick–slip locks onto a higher family of the bowl’s modes and the skin **squeals**, near 7 kHz.`,
   },
   {
     title: 'Water in the bowl',

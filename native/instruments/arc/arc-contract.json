@@ -37,17 +37,17 @@
     {"id":"liftOn","kind":"toggle","def":true}
   ],
   "presets": [
-    {"name":"Duddell's singing arc","values":{}},
+    {"name":"Duddell’s singing arc","values":{}},
     {"name":"Singing and hissing (9 A)","values":{"current":9}},
     {"name":"Second kind: out and re-struck every cycle","values":{"restrike":2.2}},
     {"name":"Slow column (τ 150 µs): the top keys fall silent","values":{"tau":150}},
     {"name":"Quick column (τ 6 µs): the arc follows its curve","values":{"tau":6}},
-    {"name":"Capacitors cut by Kelvin's formula: 1 % flat","values":{"tune":"kelvin"}},
+    {"name":"Capacitors cut by Kelvin’s formula: 1 % flat","values":{"tune":"kelvin"}},
     {"name":"Small coil, big capacitors (4 mH)","values":{"coil":4}},
     {"name":"Big coil, small capacitors (80 mH)","values":{"coil":80}},
     {"name":"A long arc (6 mm)","values":{"gap":6}},
     {"name":"Several arcs (6 lamps)","values":{"mode":"poly","arcs":6}},
-    {"name":"Simon's talking arc","values":{"mode":"talk"}},
+    {"name":"Simon’s talking arc","values":{"mode":"talk"}},
     {"name":"A short arc (1 mm): low voltage, a gentle curve","values":{"gap":1}},
     {"name":"A lossy coil: the notes grow slowly and quietly","values":{"coilR":1.5}},
     {"name":"Low current (1.5 A): the steepest curve","values":{"current":1.5}}

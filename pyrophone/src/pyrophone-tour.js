@@ -6,9 +6,9 @@ export const TOUR = tour('pyrophone', [
     title: 'Flames that sing',
     views: ['Tube', 'Spectrogram'],
     play: [note('C4', { dur: 4 }), chord('F3 A3 C4', { at: 4, dur: 4 })],
-    text: `Frédéric Kastner's pyrophone (patented 1873): glass tubes, each with flames inside a third of the way up. Heat added where the gas is being **compressed** and taken away where it expands pumps energy into the sound wave: Lord Rayleigh's criterion (1878), the same physics as a rocket's combustion instability.
+    text: `Frédéric Kastner’s pyrophone (patented 1873): glass tubes, each with flames inside a third of the way up. Heat added where the gas is being **compressed** and taken away where it expands pumps energy into the sound wave: Lord Rayleigh’s criterion (1878), the same physics as a rocket’s combustion instability.
 
-There is no attack: each note **grows by itself** out of the flame's noise, a line swelling over tens to hundreds of milliseconds. The tube view strobes the standing wave into slow motion.`,
+There is no attack: each note **grows by itself** out of the flame’s noise, a line swelling over tens to hundreds of milliseconds. The tube view strobes the standing wave into slow motion.`,
   },
   {
     title: 'Born of an instability',
@@ -33,16 +33,16 @@ Here a released key turns its flames down only into that band, so every tube tha
     views: ['Tube', 'Spectrum'],
     preset: 'Flame high (68 %): the octave sings',
     play: [note('C3', { dur: 4 }), { at: 4, set: { xf: 0.3333333333333333, listen: 0.5, flame: 3.4 } }, note('C3', { at: 4.1, dur: 4 })],
-    text: `A mode gains energy only if the flame sits where its pressure swings and the heat's delay suits it. Move the flame and different modes win: here, two thirds of the way up, the **octave** sings instead of the fundamental.
+    text: `A mode gains energy only if the flame sits where its pressure swings and the heat’s delay suits it. Move the flame and different modes win: here, two thirds of the way up, the **octave** sings instead of the fundamental.
 
-Kastner's place, a third of the way up (the second note), favours the fundamental.`,
+Kastner’s place, a third of the way up (the second note), favours the fundamental.`,
   },
   {
     title: 'Glass that warms',
     views: ['Spectrogram'],
     preset: 'Cold glass: big warm-up drift',
     play: [note('A3', { dur: 5 }), note('A3', { at: 5.5, dur: 3 })],
-    text: `The speed of sound grows with temperature, so a tube's pitch rises as its gas warms. A cold tube starts flat and **slides up** into tune over a few seconds.
+    text: `The speed of sound grows with temperature, so a tube’s pitch rises as its gas warms. A cold tube starts flat and **slides up** into tune over a few seconds.
 
 Released for half a second and played again, it is still warm and starts much closer to pitch.`,
   },

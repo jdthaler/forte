@@ -51,7 +51,8 @@ export const GROUPS = [
         hint: 'A bar can’t be made to sustain, so a marimbist rolls: held notes are struck again and again, the two mallets in turn, at this fraction of the first stroke. The mod wheel sets it, and a note’s own MPE slide rolls that note.' },
       { id: 'rollRate', label: 'Roll speed', min: 4, max: 24, def: 12, step: 0.5, fmt: (v) => `${v.toFixed(1)} strokes/s`,
         hint: 'Strokes per second, both mallets together. Marimbists roll slower in the bass, where a bar rings longer.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the mallet’s speed, Mallet speed at full velocity × this. The head stiffens as it squashes, so a faster mallet leaves sooner: louder, with more of the upper partials.' },
     ],
   },
   {

@@ -40,6 +40,7 @@ bells, air, circuits, space, particles) and whether the notes ring out or sustai
 | ✅ | [Cimbalom](cimbalom/) | Schunda's concert cimbalom (Budapest, 1874) and the hammered dulcimer | hand-held hammers thrown at the strings, a light head on a flexible stick (Hunt–Crossley contact with cotton, leather or bare wood faces); courses of stiff strings slightly out of tune, coupled at the bridge (Weinreich's two-stage decay and beats); the dulcimer's strings divided 2 : 3 by its treble bridge, both sides ringing; a damper bar and sympathetic strings; a hand tremolo; a modal soundboard |
 | ✅ | [Musical Saw](saw/) | the singing saw of vaudeville and folk players (Mussehl's, 1920s) | a tapered steel blade bent into an S, as a thin shallow shell (Donnell): bending a curved sheet stretches it, so the curvature raises the band edge on either side of the inflection and traps a mode there (Shankar, Bryde and Mahadevan, 2022), solved across the width and along it; the trap tunnels to the hands (WKB, Gamow's rate) when the bend is loose, and a J with no inflection traps nothing; the player slides the S along the taper for each note, bowed on the edge (implicit stick–slip, its threshold from the trapped mode) or struck with felt; the knee's vibrato, and one saw sliding from note to note |
 | ✅ | [Tubular Bells](tubular/) | orchestral chimes | brass tubes as free Timoshenko beams with the cap at the struck end as a mass, each cut so that modes 4, 5 and 6 sound the strike note, a virtual pitch no mode plays; a Hertzian mallet, the air taking the high modes (a line of dipoles above coincidence), heard at two microphones in front of the frame; the damper bar and its pedal |
+| ✅ | [Fortepiano](fortepiano/) | Anton Walter's Viennese fortepiano, Mozart's piano (about 1790) | light hammers covered in leather (hysteretic, about a gram) thrown at thin brass and iron strings two to a note, coupled at the bridge (Weinreich), on a thin soundboard heard at two microphones; the moderator's cloth in series with the leather, and the knee levers |
 
 ### Electric instruments
 
@@ -62,9 +63,11 @@ bells, air, circuits, space, particles) and whether the notes ring out or sustai
 | | Instrument | after | the physics |
 |---|---|---|---|
 | ✅ | [Viola Organista](bowed/) | Leonardo da Vinci (1488) | strings bowed by a rosined wheel: implicit stick–slip friction, Helmholtz motion, live Schelleng diagram, sympathetic strings on a shared soundboard |
+| ✅ | [Clavecin électrique](clavecin/) | Jean-Baptiste Delaborde (1759) | pairs of bells rung by electricity: a clapper on silk shuttling charge between a bell on the charged rod and one its key puts to earth, sparking at every stroke (the charge a sphere takes from a plane, Kuffel's breakdown law), a tremolo for as long as the key is held; a 60 pF conductor kept up by the turning globe and run down by the clappers, corona at its limit, a Leyden jar; hemispherical bells by the Carillon's finite elements, tending to Rayleigh's thin shell |
 | ✅ | [Glass Armonica](glass/) | Benjamin Franklin (1761) | wet-finger stick–slip on Rayleigh shell modes; split doublets warble as the bowls turn (Bryan effect); water loading |
 | ✅ | [Clavicylinder](clavicylinder/) | Ernst Chladni (1800) | iron free–free bars pressed by their keys against a turning wet glass cylinder, from Chladni's own account (1821): implicit stick–slip of a cloth pad on the glass, posts and bent ends rubbed along the lowest mode, keys regulated to the threshold linear stability gives, soaked cloth silencing the treble, cords off the nodes freeing an overtone |
 | ✅ | [Hurdy-Gurdy](hurdygurdy/) | the French vielle à roue (18th century) | a cranked, rosined wheel bowing every string (implicit stick–slip, as the Viola Organista's): two chanterelles stopped by tangents tuned as the bowed notes sound, four drones on bridges of their own; the trompette's chien, a mass on a one-sided contact with the soundboard lifted by the string once the wheel's drag beats the tirant: a buzz from a threshold worked out from the string, set off by coups of the wrist on the crank |
+| ✅ | [Steam Calliope](calliope/) | Joshua Stoddard (1855) and the Delta Queen's (Thomas J. Nichol, 1923) | steam whistles as stopped flue pipes in the gas their bells hold (cold, full of air, a bell sounds three semitones flat until the steam warms its copper); isentropic steam jets; a boiler whose water stores steam, a reducing valve and a line that sag under chords; ISO 9613-1 absorption and the river's reflection far off |
 | ✅ | [Pyrophone](pyrophone/) | Frédéric Kastner (1873) | flame-driven Rijke tubes on a subcritical Hopf bifurcation: slow self-excited onsets, hysteresis, warm-up drift |
 | ✅ | [Singing Arc](arc/) | William Duddell (1900) | Ayrton's falling arc characteristic with a Mayr-type thermal column driving Duddell's tuned circuit: each note grows at the rate a linear analysis gives and sounds about 1 % below Kelvin's formula; a floor from the hot carbons holds the first kind, a higher re-strike voltage the second; capacitors in parallel on one arc, several lamps, hiss, Simon's talking arc; the arc radiates as a thermophone, ∝ dP/dt |
 | ✅ | [Singing Voice](voice/) | the human voice; Bell Labs' Voder (1939) | Ishizaka and Flanagan's two-mass vocal folds, set flapping by the breath (Bernoulli flow, contact, turbulent breath noise), into a 44-section Kelly–Lochbaum tract whose vowels are fitted to Peterson and Barney's formants, radiating from the lips; each singer tunes their folds' tension by ear and opens the jaw for high notes (formant tuning); the larynx tube's singer's formant |
@@ -203,13 +206,16 @@ the Viola Organista's string, the pad along the Sticky-Pad Piano's reed
 where it grabs it, the felt onto the Tangent Clavier's, the
 chanterelles' pressure on the Hurdy-Gurdy's wheel, the finger down the Glass
 Armonica's bowl from its rim, the glass along the Clavicylinder's bar. On
-the Pipe Organ, Free-Reed Organ, Regal and Hydraulis it is a key held part
-way: its pallet (the Hydraulis's slide) part open, so less wind and a
-softer, flatter note. A key held part way on the Tonewheel Organ closes
+the Pipe Organ, Free-Reed Organ, Regal, Hydraulis and Steam Calliope it is a
+key held part way: its pallet (the Hydraulis's slide, the calliope's valve)
+part open, so less wind or steam and a softer, flatter note. A key held part way on the Tonewheel Organ closes
 only the first few of its nine contacts, so some of the drawbars' pitches
 are missing, a different few on each key; on the Telharmonium a note's
 slide sets how many of its harmonics its relay draws, from all eight down
-to the ground tone alone. Press on the Tonewheel Organ opens the swell
+to the ground tone alone; on the Clavecin électrique a key held part way
+leaves its lever short of the earthed rod, so the bell fills with charge
+and the tremolo tires over seconds, reviving at each spark. Press there
+turns the globe harder. Press on the Tonewheel Organ opens the swell
 pedal the rest of the way, from the newest held note. The Singing Arc's
 newest note sets its electrode gap with Slide and its current with Press
 (up to twice the knob's, a louder arc), and its Strike is how hard the key
@@ -242,7 +248,7 @@ the Vibraphone, Marimba and Xylophone), a fingernail on the Kalimba's tine
 or a clamp tightened on the Chladni Plate (a semitone sharp), a hand on the
 Steel Pan's rim (a quarter tone), a hand or finger on the Celesta, Gamelan,
 Cristal Baschet, Clavicylinder and Gong Keyboard (a few cents), the
-Carillon's and Tubular Bells' swing (a Doppler shift), and a hand
+Carillon's, Tubular Bells' and Clavecin électrique's swing (a Doppler shift), and a hand
 stretching the Spring Keyboard's coil (two semitones). The Tonewheel
 Organ, Telharmonium and Cellulophone have one motor that turns every note:
 Glide moves its speed (two semitones either way) from the newest held
@@ -325,6 +331,7 @@ and the RISE 2; Chrome and Edge only (Safari has no Web MIDI).
 | Cimbalom | Hammer mass · Sympathetic strings · Unison spread | Tremolo | Strike point |
 | Musical Saw | How tight the S · Bow pressure · Where it is played | Bow speed | Vibrato (the knee shakes) |
 | Tubular Bells | Damper felt · Mallet mass · Mallet speed | Strike point | Mallet face |
+| Fortepiano | Leather hardness · Moderator cloth · Sympathetic resonance | Dampers | Strike position |
 | Electric Grand | Bass · Middle · Treble | Tremolo rate | Tremolo depth |
 | Tonewheel Organ | 16' drawbar · 8' drawbar · 4' drawbar | Tube drive | Expression pedal |
 | Tine Piano | Amp drive · Speaker top end · Tip hardness | Stereo vibrato rate | Stereo vibrato depth |
@@ -337,9 +344,11 @@ and the RISE 2; Chrome and Edge only (Safari has no Web MIDI).
 | Magnetic Resonator Piano | Drive (coil current) · Swell time · Hammer | Phase error | Brightness |
 | Ondes Martenot | Pulling (lock range) · 8 (octaviant) · S (souffle) | Detector balance | Keyboard vibrato (side to side) |
 | Viola Organista | Key pressure · Treadle unevenness · Rosin grain | Bow position β | Wheel speed |
+| Clavecin électrique | The globe · Conductor’s limit · Gap to each bell | Lever: stops short of earth | Unison |
 | Glass Armonica | Skin moisture · Treadle unevenness · Water in the bowls | Finger pressure | Treadle speed |
 | Clavicylinder | Foot’s push · Cloth wetness · Grip | Key pressure | Treadle speed |
 | Hurdy-Gurdy | Coup strength · Wheel pressure (string height) · Bounce on the soundboard | Tirant (chien pressure) | Crank speed |
+| Steam Calliope | Steam pressure · Steam line · Heat from the manifold | Valve: how far it opens | Pressure pedal |
 | Pyrophone | Flame lag τ · Flame turbulence · Listening point | Flame position x_f / L | Flame power K |
 | Singing Arc | Hissing · Column time constant τ · Listening distance | Electrode gap | Arc current |
 | Singing Voice | Lung pressure · Folds apart at rest (breathiness) · Vibrato depth | Larynx tube (singer's formant) | Vowel |

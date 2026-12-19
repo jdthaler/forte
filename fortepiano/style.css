@@ -1,0 +1,12 @@
+/* The page's own palette and any layout beyond shared/instrument.css. */
+:root {
+  --accent: #d9a35b;   /* the bridge force, the soundboard */
+  --accent-2: #b97a4a; /* the hammer, bare leather */
+  --accent-ink: #1d1206;
+  --string: #d8cdb8;   /* brass and iron wire */
+  --leather: #e9d2a8;  /* the hammer's leather */
+  --cloth: #8fae7e;    /* the moderator's cloth */
+}
+
+#info { margin-bottom: 6px; }
+#modes td:first-child, #modes th:first-child { text-align: right; }

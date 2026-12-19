@@ -84,7 +84,7 @@ function readouts() {
     row('column', `τ ${P.tau.toFixed(0)} µs, L_arc ${(o.Larc * 1e6).toFixed(0)} µH`),
     row('re-strike', `${o.Ur.toFixed(0)} V, below ${o.Xm.toFixed(2)} A`),
     row('hisses above', `${model.hissCurrent(P.gap).toFixed(1)} A`),
-    row(talk ? 'condenser' : `${noteName(focus)}'s capacitor`, `${(C * 1e6).toFixed(2)} µF (Kelvin: ${fmtHz(fK)})`),
+    row(talk ? 'condenser' : `${noteName(focus)}’s capacitor`, `${(C * 1e6).toFixed(2)} µF (Kelvin: ${fmtHz(fK)})`),
     row('note starts', la.sigma > 0 ? `${fmtHz(la.f)}, ×e every ${(1000 / la.sigma).toFixed(0)} ms` : `no: decays at ${(-la.sigma).toFixed(0)}/s`),
   ];
   if (!talk) {

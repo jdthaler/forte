@@ -287,6 +287,16 @@ test('the volume pedal (CC11) scales the output', () => {
   const full = render(60, P(), 0.8, 0.5), half = render(60, P({ swell: 0.5 }), 0.8, 0.5);
   assert.ok(Math.abs(rms(half, FS * 0.2) / rms(full, FS * 0.2) - 0.5) < 0.01);
 });
+test('the output transformer passes no DC: a held note C3–C6 is centred, on every preset (the circuits alone left up to 29 % of its peak)', () => {
+  // a first-order high-pass, H(z) = (1 − z⁻¹)/(1 − ρz⁻¹), is zero at z = 1: whatever offset the
+  // circuits' ringing leaves, the mean of a held note is gone once the corner's 16 ms have passed
+  const mean = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i]; return s / (b - a); };
+  const peakOf = (x, a, b) => { let m = 0; for (let i = a; i < b; i++) m = Math.max(m, Math.abs(x[i])); return m; };
+  for (const p of [{ name: 'defaults', p: {} }, ...PRESETS]) for (const key of [48, 60, 72, 84]) {
+    const x = render(key, P(p.p), 0.8, 2), a = FS / 2, b = x.length;
+    assert.ok(Math.abs(mean(x, a, b)) < 1e-3 * peakOf(x, a, b), `${p.name}, key ${key}: mean ${mean(x, a, b).toExponential(2)}, peak ${peakOf(x, a, b).toFixed(3)}`);
+  }
+});
 test('output level is sane: a C4 at full velocity peaks 0.1–0.5; no preset passes 1.2', () => {
   let pk = 0;
   for (const v of render(60, P(), 1, 0.5)) pk = Math.max(pk, Math.abs(v));

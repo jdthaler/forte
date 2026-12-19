@@ -67,7 +67,7 @@ function info() {
   const on = k.harmonics.filter((x) => x.exists && x.level > 0);
   const rows = [
     ['note', `${fmtHz(k.base)} · ${just}`],
-    ['alternator', `${teeth1906(k.teeth)} teeth on the ${NAMES[k.shaft]} shaft (turning ${rpm.toFixed(0)} rpm, counted as the 1906 C-shaft's)`],
+    ['alternator', `${teeth1906(k.teeth)} teeth on the ${NAMES[k.shaft]} shaft (turning ${rpm.toFixed(0)} rpm, counted as the 1906 C-shaft’s)`],
     ['harmonics', on.length ? on.map((x) => `${x.h}: ${fmtHz(x.f)} (${x.level >= 0.999 ? 'full' : `${dB(x.level).toFixed(0)} dB`})`).join(' · ') : 'every stop off'],
     ['missing', k.harmonics.filter((x) => !x.exists).map((x) => x.h).join(', ') || 'none: the shaft carries all eight'],
     ['manual', `${k.manual ? 'II (melody)' : 'I (accompaniment)'}, on its own line`],

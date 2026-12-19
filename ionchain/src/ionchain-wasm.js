@@ -9,10 +9,11 @@ import { wasmEngine, nativeParams, nativeValue, scratch } from '../../shared/was
 const BUILD = { id: 'ionchain', name: 'IonChainWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/ionchain.wasm', import.meta.url).href };
 
 // The C++ engine's two messages (ionchain-engine.h, msg) as the page's 'ions': the newest voice's
-// key, its trap's axial frequency (heard), whether the cooling light is on, and each ion's RMS
-// displacement along the axis (z) and across it (x), in ℓ.
+// key, its trap's axial frequency (heard), whether the cooling light is on, its trap's radial pull
+// (alpha: its own slide's, or the wheel's), and each ion's RMS displacement along the axis (z) and
+// across it (x), in ℓ.
 function ions(m, engine) {
-  if (m.type === 1) { engine.pending = { key: m.key, f: m.values[0], cooled: m.values[1] > 0, z: Array.from(m.values.subarray(2)) }; return null; }
+  if (m.type === 1) { engine.pending = { key: m.key, f: m.values[0], cooled: m.values[1] > 0, alpha: m.values[2], z: Array.from(m.values.subarray(3)) }; return null; }
   if (m.type === 2 && engine.pending?.key === m.key) {
     const out = { type: 'ions', ...engine.pending, x: Array.from(m.values) };
     engine.pending = null;

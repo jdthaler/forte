@@ -17,10 +17,10 @@ export const INSTRUMENT = {
   lift: 'when recombination comes: a fast lift freezes the sound at once, a slow one lets it stream away', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   space: 'sustain',                     // Space and CC64: the notes keep sounding after the keys are up
   modWheel: 'tilt',                     // CC1: the primordial spectrum's tilt
-  mpe: { bend: 2 },                     // MPE: a note's own bend is its plasma's sound speed
+  mpe: { bend: 2, slide: 'baryons' },   // MPE: a note's own bend is its plasma's sound speed, its slide its baryons (up to the knob's top)
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'its primordial amplitude, up to twice: every wave larger', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
-  glide: 'the plasma\'s sound speed: every acoustic wave faster or slower', // what a note's own bend does
+  glide: 'the plasma’s sound speed: every acoustic wave faster or slower', // what a note's own bend does
   faders: ['darkMatter', 'recombination', 'neutrinos', 'baryons', 'tilt'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/universe), built as WebAssembly
   wasm: { name: 'EarlyUniverseWasmEngine', module: new URL('./universe-wasm.js', import.meta.url).href, binary: new URL('../wasm/universe.wasm', import.meta.url).href },

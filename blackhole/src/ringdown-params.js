@@ -35,10 +35,12 @@ export const GROUPS = [
         hint: 'Angle between the spin axis and your line of sight. Face-on: circular polarisation; edge-on: linear.' },
       { id: 't0', label: 'Ringdown start', kind: 'model', min: 0, max: 30, step: 0.5, def: 5, fmt: (v) => `${v.toFixed(1)} M after peak`,
         hint: 'Start closer to the merger and the fast-dying overtones (2,2,1), (2,2,2) are still loud.' },
-      { id: 'overtones', label: 'Overtone strength', kind: 'model', min: 0, max: 2, step: 0.01, def: 1, fmt: (v) => v.toFixed(2) },
+      { id: 'overtones', label: 'Overtone strength', kind: 'model', min: 0, max: 2, step: 0.01, def: 1, fmt: (v) => v.toFixed(2),
+        hint: 'Scales the overtones’ amplitudes (n ≥ 1: (2,2,1), (2,2,2) and the rest) against each mode’s fundamental. They die faster, so they shape the start of the ring: 0 leaves only the n = 0 modes, a smoother onset.' },
       { id: 'retrograde', label: 'Counter-rotating modes', kind: 'model', min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => v.toFixed(2),
         hint: 'Modes travelling against the spin (m < 0), weakly excited in aligned mergers.' },
-      { id: 'inspiral', label: 'Play the inspiral first (chirp)', perform: true, kind: 'model', type: 'checkbox', def: false },
+      { id: 'inspiral', label: 'Play the inspiral first (chirp)', perform: true, kind: 'model', type: 'checkbox', def: false,
+        hint: 'Plays the binary’s inspiral before the ringdown: the quadrupole chirp, f(t) = f₀(1 − t/τ_c)^(−3/8), rising to the innermost stable orbit and through the merger into the ring, the LIGO “whoop”. It lasts at most 2 s.' },
       { id: 'inspiralOct', label: 'Inspiral starts', kind: 'model', min: 0.25, max: 3, step: 0.05, def: 1.5,
         fmt: (v) => `${v.toFixed(2)} octaves below ISCO`, showIf: (P) => P.inspiral,
         hint: 'Measured down from the wave frequency at the innermost stable circular orbit, f_ISCO = c³/(6√6 πGM) for the binary’s total mass M. The chirp lasts τ_c ∝ f^(−8/3), capped at 2 s. For the lowest keys the whole inspiral is under 20 Hz: you hear the merger.' },
@@ -47,9 +49,11 @@ export const GROUPS = [
   {
     id: 'sound', title: 'Listening',
     params: [
-      { id: 'stereo', label: 'Left = h₊, right = h× (polarisations)', kind: 'engine', type: 'checkbox', def: true },
+      { id: 'stereo', label: 'Left = h₊, right = h× (polarisations)', kind: 'engine', type: 'checkbox', def: true,
+        hint: 'On: the left channel is the wave’s + polarisation and the right its × one, so the viewing inclination is heard in stereo (face-on the two are a quarter cycle apart; edge-on the (2,2) mode has no ×). Off: h₊ in both.' },
       { id: 'releaseMute', label: 'Key release mutes', kind: 'engine', type: 'checkbox', def: false, hint: 'Unphysical, but handy for long near-extremal rings.' },
-      { id: 'tone', label: 'Tone (low-pass)', perform: true, kind: 'mix', min: 500, max: 20000, def: 14000, log: true, fmt: (v) => `${(v / 1000).toFixed(1)} kHz` },
+      { id: 'tone', label: 'Tone (low-pass)', perform: true, kind: 'mix', min: 500, max: 20000, def: 14000, log: true, fmt: (v) => `${(v / 1000).toFixed(1)} kHz`,
+        hint: 'The corner of a low-pass on the output: the ring’s upper modes above it fall away. Lower is darker.' },
     ],
   },
   {

@@ -46,6 +46,8 @@ bool isMinimal(Theory t);
 bool isRational(Theory t);      // a minimal model or any theory after them: no radius, a finite set of representations
 int minimalM(Theory t);         // its m
 char minimalSeries(Theory t);   // 'A', 'D' or 'E'
+char minimalSide(Theory t);     // a D or E model's: the side its graph is on, 'r' or 's' (0 on the A series)
+int minimalNodes(Theory t);     // and its nodes (2dcft-minimal.h)
 double centralCharge(Theory t); // 1 on the c = 1 catalog
 
 constexpr int MAX_PARTS = 5;     // circle partition functions in a theory's sum, at most
@@ -130,7 +132,8 @@ double partition(Theory t, double R, double tau1, double tau2, double flux = 0);
 // lh, lhb and lhhb as they are (⟨L₀⟩, as T + T̄ needs them). Turning fast under a flux, states with spin can lie
 // under the ground state (Δ − Δ₀ − Ωs < 0) and their weights grow without bound as Ω → 1: ground is the least
 // Δ − Δ₀ − Ωs (≤ 0; 0 but there), and Z is taken from it, Σ e^(−β(Δ − Δ₀ − Ωs − ground)).
-struct Ensemble { double Z, mean, slope, h = 0, hb = 0, lh = 0, lhb = 0, lhhb = 0, ground = 0; };
+// (spin: Cov(Δ, s), s = h − h̄, so that ∂⟨Δ⟩/∂Ω = β·spin at fixed β; 0 on a ring at rest, whose spins are even)
+struct Ensemble { double Z, mean, slope, h = 0, hb = 0, lh = 0, lhb = 0, lhhb = 0, ground = 0, spin = 0; };
 // The fastest a ring turns, in v: Rotation's 100 %, a hair short of v, where β would be infinite and the
 // lattice's sums would never end (its right movers' share of the energy by then negligible). Every function
 // here that takes a rim speed holds it within ±OMEGA_MAX.
@@ -139,8 +142,12 @@ inline double turnable(double omega) { return std::clamp(omega, -OMEGA_MAX, OMEG
 Ensemble ensemble(Theory t, double R, double beta, double omega = 0, double flux = 0);
 // The β whose mean dimension is `mean` (> 0) at rotation omega, by Newton's method in ln β from
 // `guess` (0: none), at most `iterations` steps (the engine takes a few a chunk, from the last
-// chunk's). The ensemble at that β in *at, when given.
-double solveBeta(Theory t, double R, double mean, double omega = 0, double guess = 0, int iterations = 60, Ensemble *at = nullptr, double flux = 0);
+// chunk's), until ln⟨Δ⟩ is within `tol` of ln mean. The ensemble at that β in *at, when given. With
+// `known`, the ensemble at `guess` itself and rim speed knownOmega (the last chunk's answer, unchanged
+// but for the energy and the rim speed), which the first step takes in place of computing it again: at
+// this omega, its ⟨Δ⟩ moved by β·spin·(omega − knownOmega).
+double solveBeta(Theory t, double R, double mean, double omega = 0, double guess = 0, int iterations = 60, Ensemble *at = nullptr, double flux = 0,
+                 const Ensemble *known = nullptr, double tol = 1e-12, double knownOmega = 0);
 
 // ---- Probes ----
 //
@@ -271,8 +278,10 @@ bool quenchable(Theory t);
 // 2g² cos²(πm·at) and no twisted state; at either end the fractional brane above (half the point's
 // untwisted state and the twisted one). On a minimal model of the A series, Cardy's state of the Kac
 // label (r, s), Σ_j S_aj/√S_0j |j⟩⟩, its states weighed by S_aj²/S_0j (the identity's, (1, 1), is
-// the one above; a label past the table's edge is taken at it). The theories past c = 1 keep the
-// identity's.
+// the one above; a label past the table's edge is taken at it). On the D and E series, (r, s) with
+// the index on the side of the model's graph a node of it (Behrend, Pearce, Petkova and Zuber: the
+// states (x, a), 2dcft-minimal.h boundaryWeight; (1, 1) the identity's). The theories past c = 1
+// keep the identity's (Ising times a minimal model the two identities' together).
 struct Boundary {
   bool neumann = false; double at = 0; int r = 1, s = 1;
   bool operator==(const Boundary &) const = default;

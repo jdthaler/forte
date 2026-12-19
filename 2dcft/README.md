@@ -22,7 +22,7 @@ models, two W₃ minimal models, two cosets of SU(2)s, and pairs of minimal mode
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere; R and 1/R are one theory (T-duality), so the slider goes from R = 1 out. Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
-spin with it, or have a **flux** threaded through it, sliding its momenta apart. Or the strike can be a **local operator** instead of heat: the energy density, the
+spin with it, or have a **flux** threaded through it, sliding its momenta apart. The Ising model and the Dirac point can leave criticality with a **mass**, their lines turning into a gas of particles. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
 heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
 quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
@@ -37,7 +37,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key), or with A slide moves on Flux up to half a flux quantum threaded through it, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) or, with A slide moves set to Flux, up to half a flux quantum threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π, and its own heater |
 
 ## The physics
 
@@ -114,12 +114,18 @@ tests check its states against Cardy's list of its operators.
 
 A heated minimal ring's Z(β) = Σ N N′ χ χ̄ is summed from the characters, level by level when the
 ring is cool (β ≥ 2, in units of the energy per unit Δ) and through the modular S-matrix,
-χ_a(β) = Σ_b S_ab χ_b(4π²/β), when it is hot, where the direct sum would need thousands of levels;
-a heavy representation whose S-transformed terms cancel to rounding is summed directly instead. The
-tests check both against Z(τ) summed level by level, modular invariance of all sixty to 1e-12, whole
-degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising model against the free
-Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature Cardy's ⟨Δ⟩ = c(π²/6β²)(…) +
-c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
+χ_a(β) = Σ_b S_ab χ_b(4π²/β), when it is hot, where the direct sum would need thousands of levels.
+A heavy representation's S-transformed terms cancel to rounding (it lies far under the vacuum's), so
+it is taken from the vacuum's character by Rocha-Caridi's form, χ_a = q^(h_a) Θ_a(q)/Π_k(1 − q^k), whose
+product is every label's: χ_a = χ₀ e^(−βh_a) Θ_a/Θ₀, with
+
+  Θ_{r,s}(q) = Σ_n [q^(Pn² + n((m + 1)r − ms)) − q^(Pn² + n((m + 1)r + ms) + rs)],   P = m(m + 1),
+
+a sum of a few terms at any temperature. The tests check each label's character, the heavy ones
+too, against its states summed level by level, Z against Z(τ) summed so, modular invariance of all
+sixty to 1e-12, whole degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising
+model against the free Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature
+Cardy's ⟨Δ⟩ = c(π²/6β²)(…) + c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
 the Family at Minimal models or All 0 < c < 1 the Theory space view draws the sixty, m across and A, D and E down, and
 beside them the Kac table of the one chosen, each (r, s) with its h: a cell is mint where the theory
 pairs that representation with itself (a scalar field), orange where it pairs it with another (a
@@ -158,7 +164,7 @@ ones summed level by level (to 10⁻¹³ of the largest), Cardy's ⟨Δ⟩ when 
 against the theories they meet: ℤ₂ and ℤ₃ parafermions are the Ising and three-state Potts models,
 ℤ₄ is the orbifold at √3, W₃(4, 5) is the Potts model again, the coset with l = 1 is the minimal
 model m = k + 2, and with k = l = 2 it is the orbifold at √6. A Quench lets go of the identity's
-Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them but the Ising model times a D or E series. None has
+Cardy state, Σ_j √S₀ⱼ |j⟩⟩, on every one of them (Ising times a D or E series: the two identities'). None has
 a radius. With the Family at one of them the Theory space view draws them along an axis of c from
 ½ to 3/2, a row for each family (ℤ_k, N = 1, W₃, the cosets, Ising ×, tricritical Ising²), the
 chosen family's row lit and its members marked by their k, m or p, a line at c = 1, where a member
@@ -343,7 +349,7 @@ against its torus two-point function. Only the circle has the flux: the orbifold
 flips the U(1), and T, O, I and every theory with c ≠ 1 here have no continuous symmetry to thread.
 Under a quench a Dirichlet brane holds the shifted momenta; a Neumann brane has no boundary state
 in the twisted sector, so it keeps its own lines. A Flux slider sets it for every ring; with
-A slide moves on Flux, an MPE note's own slide threads up to half a quantum more through its own
+A slide moves set to Flux, an MPE note's own slide threads up to half a quantum more through its own
 ring at either end of the key (§7), the note gliding into the antiperiodic ladder and back, its lines
 landing and merging where they meet.
 
@@ -391,7 +397,7 @@ that speed at either end of the key, to 100 % in all (and nothing again as the f
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
 on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together. With A slide moves
-on Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
+set to Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
 
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
@@ -538,10 +544,32 @@ checked.
   fermion's, Π(1 + q̃^(n − ½)). (r, s) and (m − r, m + 1 − s) are one label and one brane. The tests
   check every label of five models, and a sample of larger ones: the fusion numbers whole and never
   negative, with one vacuum, and the two channels equal to 1e-10, against characters counted apart
-  from Rocha-Caridi's formula. The theories past c = 1 keep the identity's state.
+  from Rocha-Caridi's formula.
+* **The D and E series:** Behrend, Pearce, Petkova and Zuber's boundary states. One side of the Kac
+  table carries the series' graph, a Dynkin diagram of Coxeter number h_G (m + 1 for D at odd m
+  and E at m = 11, 17, 29; m for D at even m and E at m = 12, 18, 30), and the other the plain
+  A side, of Coxeter number h_A; a boundary state is a pair (x, a), x a Kac index on the A side and
+  a a node of the graph, which the Cardy state r and s name (the readouts say which is the node).
+  Its Ishibashi states are the spinless primaries, j = (r′, λ) with λ an exponent of the graph, and
+  its weight on j is √2 (S^(h_A)_xr′)²/S^(h_A)_1r′ · Σ|ψ_a^λ|²/S^(h_G)_1λ, the S's of SU(2) at
+  levels h − 2 and ψ^λ the graph's eigenvectors of eigenvalue 2cos(πλ/h_G) (both copies, where an
+  exponent is doubled). The engine finds the eigenvectors by Jacobi's rotations, once per model.
+  Read in the open channel it is Σ_i n_i χ_i, the n_i whole and never negative, with one vacuum:
+  the tests check it for every state of ten models, against characters counted apart, and that the
+  nodes together hold each spinless primary as often as the theory does. Node 1, at the end of the
+  graph's longest leg, with x = 1, is the identity's: its strip holds the vacuum's states and the
+  extended chiral algebra's (on the Potts model the W current's, h = 3). The three-state Potts model
+  (D at m = 5, D₄ on the s side) has eight: with x = 1, nodes 1, 3 and 4 are the spins held in one
+  of the three states (χ₀ + χ₃ in the strip), and node 2, the middle, is the free boundary
+  (χ₀ + 2χ_⅔ + χ₃), which holds neither σ nor the Z₃-charged ψ: its lowest line is ε's, 6 × the
+  note; with x = 2 the outer nodes are the mixed boundaries, the spins kept out of one state
+  (χ₀ + χ₃ + χ_⅖ + χ_⁷⁄₅), and the middle the new boundary condition Affleck, Oshikawa and Saleur
+  found (χ₀ + 2χ_⅔ + χ₃ + χ_⅖ + 2χ_¹⁄₁₅ + χ_⁷⁄₅). x and h_A − x sound alike, as do nodes the graph's
+  symmetry exchanges.
+* **The theories past c = 1** keep the identity's state, and the Ising model times a minimal model
+  the two identities' together, Z the product of theirs.
 
-T, O, I and the minimal models' D and E series have no boundary state built here: a Quench
-strikes them with heat.
+T, O and I have no boundary state built here: a Quench strikes them with heat.
 
 **Any primary** is the sixth Probe, the operator you choose:
 
@@ -587,9 +615,11 @@ not one near the note.
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
 frequency and growing or shrinking to its line's amplitude over each 128-sample chunk (exactly, by
-a complex multiply a sample). Every chunk the ring's β is solved again (warm-started Newton) and its
-lines listed: every state family below twice the mean dimension and 24 temperatures above it and
-under 20 kHz, the loudest 96 kept. A line starts at a phase drawn from the key, the strike and the
+a complex multiply a sample). Every chunk the ring's β is solved again, by Newton's method from the
+last chunk's β and ensemble (its ⟨Δ⟩ moved to first order when the rim speed has moved,
+∂⟨Δ⟩/∂Ω = β Cov(Δ, s)) until ⟨Δ⟩ is within 10⁻⁶ of the energy, and its lines are listed: every
+state family below twice the mean dimension and 24 temperatures above it and under 20 kHz, the
+loudest 96 kept. A line starts at a phase drawn from the key, the strike and the
 line, so two strikes are never alike in their phases, and the lines are heard as heat, not as a
 click train. Families with the same Δ (at R = 1 the currents and the (±1, ±1) states, and wherever
 R² is rational) are one line, their powers and cross-spectra added, as their states' are. A line
@@ -598,8 +628,9 @@ or out over 10 ms, and the second pickup's turn of a line glides over 20 ms, so 
 
 Under a probe, a spectrum (up to 512 lines, the strongest) is computed once for each probe, theory,
 radius, temperature, rotation and pickup angle, and kept (the latest 32): a held key costs no more
-than a heated one. A ring whose radius is moving computes its weights again every fourth chunk (the
-rings taking turns) and its lines' frequencies every chunk.
+than a heated one. A ring whose radius, rim speed, flux, pickups or Ring temperature is moving
+computes its weights again every fourth chunk (a vertex operator's every sixteenth), the rings
+taking turns, and its lines' frequencies every chunk.
 
 ### 10. The String: the ring on its target
 
@@ -664,6 +695,106 @@ e^(−εH)'s closed form, the pulse's energy against the engine's lines, the sam
 projection are checked against an independent formula) to 1e-9, and the drawn field's classical
 energy, (R²/4π)∫(φ̇² + φ′²)dσ from finite differences, against its state's.
 
+### 11. Off criticality: a mass
+
+Two theories of the catalog stay free when they leave their critical point: the Ising model, a
+free Majorana fermion, and the circle at R = √2, a free Dirac fermion (two Majoranas). Each has
+a relevant operator that keeps it free when added to its action, its mass term: the Ising model's
+energy operator ε (h = h̄ = ½, the temperature's distance from T_c) and the Dirac fermion's ψ̄ψ
+(the circle's winding operator cos(R X̃), Δ = 1). With it nothing is scale invariant any more:
+what the ring sounds depends on how many correlation lengths ξ = 1/m go round it, mL. The **Mass**
+slider is μ = mL/2π, from −4 to 4 (mL up to 8π); it shows on the Ising model and on the circle
+within 10⁻⁶ of √2 (the Named theory, or the lock at R² = 2, puts it there).
+
+In units of 2π/L a fermion of momentum k round the ring has energy ε_k = √(μ² + k²), and the ring's
+states are the modes' Fock states, in two sectors: Neveu–Schwarz (NS, the fermion antiperiodic
+round the ring), k ∈ ℤ + ½, and Ramond (R, periodic), k ∈ ℤ, its zero mode of energy |μ|. Each sector
+is projected on a fermion parity, the zero mode counted (Fonseca and Zamolodchikov, §2):
+
+| Theory | NS | R | Ground state, lightest state | Gap |
+|---|---|---|---|---|
+| Ising, T > T_c (μ > 0) | even | odd | one vacuum; one fermion at rest | E_R − E_NS + μ |
+| Ising, T < T_c (μ < 0) | even | even | two vacua, tunnelling | E_R − E_NS |
+| Dirac (either sign) | even | odd, both counted | one vacuum; a fermion at rest | 2(E_R − E_NS) + \|μ\| |
+
+At μ = 0 both Ising rules give the Ising model's four towers (NS even: 1 and ε; R: σ), and the Dirac
+rule the circle at √2, which the tests check to 10⁻¹². Each sector's ground state has its own
+Casimir energy, per Majorana (the bulk's energy, the same in both, left out):
+
+  E_R(μ) = 2∫_|μ|^∞ √(q² − μ²) dq/(e^(2πq) − 1) = (μ/π) Σ_n K₁(2πμn)/n,
+  E_NS(μ) = −2∫_|μ|^∞ √(q² − μ²) dq/(e^(2πq) + 1) = (μ/π) Σ_n (−1)ⁿ K₁(2πμn)/n,
+
+1/12 and −1/24 at μ = 0, both going to 0 as e^(−2π|μ|) (the engine takes the integrals, the tests
+the Bessel sums). Their difference sets the gaps:
+
+| mL | 0 | π/5 | π/2 | π | 2π | 4π |
+|---|---|---|---|---|---|---|
+| E_R − E_NS | 1/8 | 0.0818 | 0.0402 | 0.0108 | 6.3 × 10⁻⁴ | 1.6 × 10⁻⁶ |
+| Ising gap above T_c | 1/8 | 0.182 | 0.290 | 0.511 | 1.0006 | 2.0000 |
+| c_eff, Ising | ½ | 0.407 | 0.225 | 0.064 | 0.0038 | 1 × 10⁻⁵ |
+| c_eff, Dirac | 1 | 0.814 | 0.450 | 0.128 | 0.0075 | 2 × 10⁻⁵ |
+
+The effective central charge the ground state gives, c_eff = −12 E_NS per Majorana (E₀ = −c/12
+at a critical point), falls from c to 0, a gapped theory's, as the ring grows past ξ: the flow the
+mass starts, which the Theory space view draws as a bar.
+
+The note stays on the lightest state, as everywhere. **Above T_c** it is one fermion at rest, and
+over it the fermion moving round the ring, (E_R − E_NS + √(μ² + k²))/gap × the note (1.414 × for
+k = 1 at mL = 2π), crowding down toward the note as mL grows; pairs from the NS sector,
+2√(μ² + ¼)/gap (2.23 × at mL = 2π), and so on: on a large ring the lines gather near 1, 2, 3 × the
+note, the numbers of particles. **Below T_c** the note is the two ordered vacua's splitting by
+tunnelling, E_R − E_NS, about e^(−mL): at mL = π/2 the first pair sits 27.8 × above it, at 2π
+3560 ×, out of hearing, and the ring plays one plain sine. The Dirac fermion's two sides are one
+theory (a chiral rotation turns the mass's sign over), so it takes |μ|.
+
+The ensemble is exact: Z = ½[Π(1 + x_k)ⁿ ± Π(1 − x_k)ⁿ] per sector, x_k = e^(−β(ε_k − Ωk)), n
+Majoranas, by a recursion on the modes split by parity; a strike's β is solved from it as for any
+ring, the energy in quanta of the gap. The lines are a catalog's, built once for each theory: every
+**pattern** of filled modes (how many fermions at each |k|) up to the level Σ n|k| = 24 for the
+Ising model (4313 patterns in 49 groups, NS and R) and 20 for the Dirac fermion (4824 in 41). A
+pattern's states differ only in their momenta's signs: one energy, one line, the signs giving its
+spins for the two pickups. Each group, a sector at a level, is one line of the critical theory at
+μ = 0 and keeps that line's key, so a mass gliding out from 0 bends the critical theory's lines
+without a break, the group's patterns splitting into lines of their own as it grows (once they spread
+over 10⁻⁵ of their energy). A mass glides like the radius (50 ms) and lands on 0 within 10⁻⁶. With A
+slide moves set to Mass, a note's own slide adds up to 2 to the slider's μ at either end of the
+key, so a ring below T_c slides up through it.
+
+| Preset | Mass (μ) | What it is |
+|---|---|---|
+| Ising above T_c | 1 | one particle, moving round the ring: 1.414, 2.23 … × the note |
+| Ising below T_c | −0.25 | the two ordered states tunnelling: the note, and 27.8 × above it |
+| A massive Dirac fermion | 1.5 | particle and antiparticle |
+| Slide takes the Ising model through T_c | −1, slide | each key's slide takes its ring from ordered to disordered |
+
+### 12. Flows between theories
+
+The Theory space view draws the renormalization-group flows known between the theories here:
+where a theory goes when its least relevant field is added to its action, with the sign of the
+coupling that leaves it gapless (the other sign opens a gap). They are drawn, not played: a ring
+always sounds a fixed point. Along every one c falls, as Zamolodchikov's c-theorem says it must.
+
+* **The minimal models, a step down the ladder.** M(m + 1, m)'s φ₁,₃, h = (m − 1)/(m + 1), flows
+  it to M(m, m − 1), arriving there along φ₃,₁, h = (m + 1)/(m − 1), irrelevant (A. B.
+  Zamolodchikov, at large m, where the flow is short: c falls by 12/(m − 1)m(m + 1); for every m
+  as massless scattering, found for the tricritical Ising model and proposed for the rest, by Al. B.
+  Zamolodchikov). The A series flows to A; the D series to D
+  (Klassen and Melzer), but for the three-state Potts model, D₅, which goes to the tricritical Ising
+  model, A₄; and three E models, at m = 12, 18 and 30, to the E models at 11, 17 and 29 (Ravanini),
+  which have no φ₁,₃ of their own and so flow nowhere. The Ising model's φ₁,₃ is ε, its mass (§11),
+  and takes it to a gapped theory. Under each model's row a small arc runs to the model it flows to;
+  the chosen model's is lit, its φ₁,₃ (and its twin, (m − 1, m − 2)) is dashed in the Kac table, and
+  the readout says where it goes.
+* **Past c = 1, in the families.** The coset SU(2)_k × SU(2)_l / SU(2)_(k+l), k ≥ l, flows to
+  SU(2)_(k−l) × SU(2)_l / SU(2)_k (Crnković, Sotkov and Stanishkov, at large k): with l = 1 that is
+  Zamolodchikov's flow, with l = 2 the N = 1 models' m → m − 2; SU(2)₃ × SU(2)₄ / SU(2)₇ goes across
+  c = 1 to the tetracritical Ising model, and SU(2)₃ × SU(2)₃ / SU(2)₆ to a gapped theory. Ising × a
+  minimal model flows as the minimal model does (Ising × tricritical Ising to Ising², the orbifold at
+  √2), and the tricritical Ising model squared, by one copy's flow, to Ising × tricritical Ising. An
+  arrow runs from the chosen theory to where it goes.
+* **Not drawn:** the ℤ_k parafermions' and W₃'s flows, and any at c = 1, where moving along the two
+  lines is marginal and changes no c; the Dirac point's mass (§11) is the one way off them here.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -708,7 +839,8 @@ The demos in `examples/2dcft/`:
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
                                       (2dcft-model), the minimal models (2dcft-minimal), the
-                                      theories past c = 1 (2dcft-rational), the engine
+                                      theories past c = 1 (2dcft-rational), the massive
+                                      free fermions (2dcft-massive), the engine
                                       (2dcft-engine), for the plugins and the WebAssembly
 test/2dcft-tests.mjs                  node test/2dcft-tests.mjs
 tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2dcft/
@@ -764,18 +896,25 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   Δ − Ωs < Δ₀): the ring's lowest state is then one with momentum and winding, its weights are taken
   from it (so that none overflows as β grows), and a strike with less energy than that state holds
   leaves the ring in it, one line, at the strike's loudness.
+* **A mass on the two free theories only, heated, and its catalog cut.** Every other theory
+  ignores the Mass (each is interacting off its critical point); under a mass a probe or a quench
+  heats the ring, the flux does nothing, and the String view draws the critical ring. The lines come
+  from the patterns up to level 24 (Ising) and 20 (Dirac): a hot ring at a large mass holds part of
+  its energy in states past them (with μ = mL/2π, at μ = 1 a strike of 8 quanta keeps 96 % of it in
+  the catalog and 16 quanta 68 %; at μ = 4, 81 % at 4 quanta and 5 % at 16), and that power goes to
+  the lines kept, so the level holds but the highest lines are missing. A group whose patterns lie within
+  10⁻⁵ of each other's energy is one line.
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
   states turning with the ring would be infinitely hot.
 * **The minimal models stop at m = 30** (c = 154/155); there are infinitely many more, ever closer
-  under c = 1. Their lines are cut at 800 gaps as the solids' are, and a Quench is built only for the
-  A series, from any of its Cardy states; the D and E series' boundary states are not offered, nor
-  any but the identity's past c = 1.
+  under c = 1. Their lines are cut at 800 gaps as the solids' are. A Quench lets go of any of their
+  boundary states, but of none but the identity's past c = 1.
 * **Past c = 1, only what is known, and each family's diagonal theory.** No classification exists
   between 1 and 3/2, so the list is the families known there, not every theory: the ℤ_k parafermions'
-  other modular invariants, the N = 1 models' other invariants and their fermionic forms, and the
-  Ising model times a D or E series' quench are not offered. Each representation's character is
+  other modular invariants and the N = 1 models' other invariants and their fermionic forms are not
+  offered. Each representation's character is
   tabled to 64 levels above its primary; a hot ring goes through the modular S-matrix, so the cut
   is not heard. Quench lets go of the identity's Cardy state only.
 
@@ -897,6 +1036,15 @@ lines. A probe's rings are trimmed the same way.
   a ring shifts the angular momenta of what goes round it, and the spectrum repeats each flux
   quantum, as the Flux does to the boson's momenta.
 
+### Off criticality
+
+* P. Fonseca and A. Zamolodchikov, "Ising field theory in a magnetic field: analytic properties of
+  the free energy", *J. Stat. Phys.* 110, 527–590 (2003),
+  [doi:10.1023/A:1022147532606](https://doi.org/10.1023/A:1022147532606),
+  [arXiv:hep-th/0112167](https://arxiv.org/abs/hep-th/0112167): §2, the Ising field theory at zero
+  field as free fermions on a cylinder, the NS and R sectors' momenta, their ground-state energies
+  and the fermion parities each phase keeps.
+
 ### Boundary states and quenches
 
 * E. Verlinde, "Fusion rules and modular transformations in 2D conformal field theory", *Nucl. Phys. B*
@@ -911,10 +1059,43 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1016/S0550-3213(97)00219-8](https://doi.org/10.1016/S0550-3213(97)00219-8),
   [arXiv:cond-mat/9612187](https://arxiv.org/abs/cond-mat/9612187): the boundary states of the
   orbifold of the free boson, among them the fractional branes at its fixed points.
+* I. Affleck, M. Oshikawa and H. Saleur, "Boundary critical phenomena in the three-state Potts
+  model", *J. Phys. A* 31, 5827 (1998),
+  [doi:10.1088/0305-4470/31/28/003](https://doi.org/10.1088/0305-4470/31/28/003),
+  [arXiv:cond-mat/9804117](https://arxiv.org/abs/cond-mat/9804117): the Potts model's boundary
+  conditions, fixed, mixed and free, and a new one.
+* R. E. Behrend, P. A. Pearce, V. B. Petkova and J.-B. Zuber, "Boundary conditions in rational
+  conformal field theories", *Nucl. Phys. B* 579, 707–773 (2000) (first printed without the authors'
+  corrections in *Nucl. Phys. B* 570, 525–589),
+  [arXiv:hep-th/9908036](https://arxiv.org/abs/hep-th/9908036): every minimal model's boundary
+  states, pairs of a Kac index and a node of the graph of its modular invariant, their coefficients
+  from the graph's eigenvectors and their open strings counted by its fusion graph.
 * P. Calabrese and J. Cardy, "Time dependence of correlation functions following a quantum quench",
   *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
   the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at
   β = 4τ₀.
+
+### Flows between theories
+
+* A. B. Zamolodchikov, "Irreversibility of the flux of the renormalization group in a 2D field
+  theory", *JETP Lett.* 43, 730–732 (1986): the c-theorem, c falls along every flow.
+* A. B. Zamolodchikov, "Renormalization group and perturbation theory near fixed points in
+  two-dimensional field theory", *Sov. J. Nucl. Phys.* 46, 1090 (1987) (*Yad. Fiz.* 46, 1819–1831):
+  φ₁,₃ takes M_p to M_(p−1) at large p, arriving along φ₃,₁.
+* Al. B. Zamolodchikov, "From tricritical Ising to critical Ising by thermodynamic Bethe ansatz",
+  *Nucl. Phys. B* 358, 524–546 (1991),
+  [doi:10.1016/0550-3213(91)90423-U](https://doi.org/10.1016/0550-3213(91)90423-U): the flow as
+  massless scattering, and proposed the same way for every M_p to M_(p−1).
+* T. R. Klassen and E. Melzer, "RG flows in the D-series of minimal CFTs", *Nucl. Phys. B* 400,
+  547–573 (1993), [doi:10.1016/0550-3213(93)90415-L](https://doi.org/10.1016/0550-3213(93)90415-L),
+  [arXiv:hep-th/9110047](https://arxiv.org/abs/hep-th/9110047): the D series to the next D model,
+  the three-state Potts model to the tricritical Ising model.
+* F. Ravanini, "RG flows of non-diagonal minimal models perturbed by φ₁,₃", *Phys. Lett. B* 274,
+  345–351 (1992), [doi:10.1016/0370-2693(92)91996-M](https://doi.org/10.1016/0370-2693(92)91996-M),
+  [arXiv:hep-th/9110018](https://arxiv.org/abs/hep-th/9110018): (A, D) to (A, D), and three
+  isolated flows of the E models.
+* C. Crnković, G. M. Sotkov and M. Stanishkov, "Renormalization group flow for general SU(2) coset
+  models", *Phys. Lett. B* 226, 297–301 (1989): the coset at level p to p − l.
 
 ### Earlier models and syntheses
 

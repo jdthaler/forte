@@ -7,7 +7,7 @@
 // the host's buffer sets the delay and the host shows it: the page reports none, and shows none.
 //
 //   latencyOf(ctx)    { ms, device }: the delay in whole ms, and whether the device's share is in it
-//   showLatency(ctx)  the readout (#latency) after the CPU readout (#cpu, or #voices), made the first
+//   showLatency(ctx)  the readout (#latency) after the CPU readout (#cpu), made the first
 //                     time; its digits keep the room three take (data-widest, shared/layout.css)
 //   readoutText(el, label, widest, unit)  a header readout's spans (the CPU's too: quality.js)
 
@@ -23,8 +23,8 @@ export function latencyHint(ctx) {
   const { ms, device } = latencyOf(ctx);
   const buffer = Math.round(1000 * (ctx?.baseLatency || 0));
   const shares = device
-    ? `the browser's audio buffer (${buffer} ms) and the audio device (${ms - buffer} ms)`
-    : `the browser's audio buffer alone: this browser doesn't report the audio device's share`;
+    ? `the browser’s audio buffer (${buffer} ms) and the audio device (${ms - buffer} ms)`
+    : `the browser’s audio buffer alone: this browser doesn’t report the audio device’s share`;
   return `Latency: the sound leaves the speakers about ${ms} ms after the instrument makes it, counting ${shares}. A key or a MIDI note takes a few ms more to reach the audio. Bluetooth headphones and speakers add 100–200 ms; wired ones far less.`;
 }
 
@@ -46,7 +46,7 @@ export function showLatency(ctx) {
   if (!ms || typeof document === 'undefined') return null; // nothing reported: a plugin's window
   let el = document.getElementById('latency');
   if (!el) {
-    const by = document.querySelector('#cpu') ?? document.querySelector('#voices');
+    const by = document.querySelector('#cpu');
     if (!by) return null;
     el = document.createElement('span');
     el.id = 'latency';

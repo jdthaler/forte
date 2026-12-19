@@ -2,11 +2,12 @@
 // sites): for each ready instrument, <id>/preview.jpg, its page in Perform at 1200×630 with a
 // chord sounding and the page's buttons hidden, and the tags in its <head> (description, Open
 // Graph, Twitter card) from its name and tagline in shared/registry.js; for the front page,
-// icons/preview.jpg and the same tags (its words are its own, kept as they are).
+// icons/preview.jpg and the same tags (its words are its own, kept as they are); and the same for
+// Combinations (combine/preview.jpg) and the credits (the front page's picture).
 //
 // Usage: node tools/make-previews.mjs [--tags] [filter]
 //   --tags   only rewrite the tags (no browser): after a tagline changes
-//   filter   only the pages whose id contains it (index for the front page)
+//   filter   only the pages whose id contains it (index for the front page, combine, credits)
 // Run it for a new instrument, and again when a page's look changes much; test/site-tests.mjs
 // checks every ready instrument has its picture and its tags.
 // Needs Playwright (the cloud sessions have it installed globally; CI installs it).
@@ -21,17 +22,24 @@ import { INSTRUMENTS } from '../shared/registry.js';
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 export const SITE = `https://${readFileSync(join(ROOT, 'CNAME'), 'utf8').trim()}/`;
 export const W = 1200, H = 630;
-export const pictureOf = (id) => (id ? `${id}/preview.jpg` : 'icons/preview.jpg');
+// The site's own pages beside the instruments' that a link is shared to: Combinations, with a
+// picture of its own, and the credits, which show the front page's.
+export const SITE_PAGES = [
+  { id: 'combine', page: true, picture: 'combine/preview.jpg', alt: 'Forte’s Combinations page, two instruments layered on the keys' },
+  { id: 'credits', page: true, picture: 'icons/preview.jpg', alt: 'Forte: keyboard instruments built from physics' },
+];
+export const pictureOf = (id) => SITE_PAGES.find((p) => p.id === id)?.picture ?? (id ? `${id}/preview.jpg` : 'icons/preview.jpg');
 
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-// The tags for one page: i an instrument, or null for the front page (whose title and
-// description are written in index.html).
+// The tags for one page: i an instrument, one of SITE_PAGES or null for the front page (whose
+// title and description, as a site page's, are written in its index.html).
 export function tagsFor(i, html) {
-  const title = i ? `${i.name} · Forte` : html.match(/<title>([^<]*)<\/title>/)[1];
-  const description = i ? esc(i.tagline) : html.match(/<meta name="description" content="([^"]*)">/)[1];
-  const social = i ? description : html.match(/<meta property="og:description" content="([^"]*)">/)?.[1] ?? description;
-  const alt = i ? `The ${esc(i.name)}'s page in Forte, playing a chord` : 'Forte: keyboard instruments built from physics';
+  const own = i && !i.page; // an instrument's: from the registry
+  const title = own ? `${i.name} · Forte` : html.match(/<title>([^<]*)<\/title>/)[1];
+  const description = own ? esc(i.tagline) : html.match(/<meta name="description" content="([^"]*)">/)[1];
+  const social = own ? description : html.match(/<meta property="og:description" content="([^"]*)">/)?.[1] ?? description;
+  const alt = own ? `The ${esc(i.name)}’s page in Forte, playing a chord` : i ? esc(i.alt) : 'Forte: keyboard instruments built from physics';
   return [
     `<meta name="description" content="${description}">`,
     `<meta property="og:type" content="website">`,
@@ -57,7 +65,7 @@ export function withTags(html, i) {
 const args = process.argv.slice(2);
 const tagsOnly = args.includes('--tags');
 const filter = args.filter((a) => !a.startsWith('--'))[0] || '';
-const pages = [...INSTRUMENTS.filter((i) => i.ready), null].filter((i) => (i?.id ?? 'index').includes(filter));
+const pages = [...INSTRUMENTS.filter((i) => i.ready), ...SITE_PAGES, null].filter((i) => (i?.id ?? 'index').includes(filter));
 
 async function playwright() {
   try { return await import('playwright'); } catch { /* not local: try the global install */ }
@@ -111,13 +119,23 @@ async function pictures() {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     for (const i of pages) {
+      if (i?.page && i.picture !== `${i.id}/preview.jpg`) continue; // another page's picture
       const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
       await ctx.addInitScript(() => { try { localStorage.setItem('forte/mode/v1', 'perform'); } catch { /* a picture in Discover, then */ } });
       const tab = await ctx.newPage();
       const errors = [];
       tab.on('pageerror', (e) => errors.push(e.message));
       if (!i) await tab.setContent(await frontPicture());
-      else {
+      else if (i.page) { // Combinations, as it opens: its first two parts layered, a chord on both
+        await tab.goto(url + `${i.id}/`, { waitUntil: 'load' });
+        await tab.waitForTimeout(800);
+        await tab.evaluate(() => document.querySelector('#start')?.click());
+        await tab.waitForTimeout(1500);
+        await tab.addStyleTag({ content: PICTURE_CSS });
+        await tab.evaluate(() => window.dispatchEvent(new Event('resize')));
+        for (const k of ['z', 'c', 'b', ',']) { await tab.keyboard.down(k); await tab.waitForTimeout(250); }
+        await tab.waitForTimeout(2500);
+      } else {
         await tab.goto(url + `${i.id}/`, { waitUntil: 'load' });
         await tab.waitForTimeout(800);
         await tab.evaluate(() => document.querySelector('#start')?.click()); // hidden in Perform, where a key starts the audio too

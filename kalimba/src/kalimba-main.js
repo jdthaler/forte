@@ -15,6 +15,7 @@ let focus = 60, plucked = -1e9, vel = 0.7, modes = [], tine = null, beam = null,
 
 const shell = createShell({
   ...INSTRUMENT,
+  base: 60, // Z = C4: the tines start there, so a C3 base left Z–B silent
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key, v) => { focus = key; plucked = performance.now(); vel = v ?? shell.P.velocity; update(); },

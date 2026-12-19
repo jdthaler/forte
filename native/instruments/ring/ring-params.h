@@ -135,7 +135,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "ring", .name = "Storage Ring", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a particle accelerator's storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.", .auSubtype = "Stor",
+    .description = "Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.", .auSubtype = "Stor",
     .vst3Id = {0xd7, 0xba, 0x48, 0x74, 0x09, 0x42, 0x23, 0x18, 0x27, 0x2b, 0x55, 0x6f, 0xa4, 0xcf, 0x4a, 0x55},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 10,

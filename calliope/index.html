@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/boot.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Steam Calliope · Forte</title>
+  <meta name="description" content="Whistles blown by a boiler’s steam: cold bells sound flat until the steam warms them, chords sag the pressure, and far across the water the air takes the top off.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Forte">
+  <meta property="og:title" content="Steam Calliope · Forte">
+  <meta property="og:description" content="Whistles blown by a boiler’s steam: cold bells sound flat until the steam warms them, chords sag the pressure, and far across the water the air takes the top off.">
+  <meta property="og:url" content="https://forte.jthaler.net/calliope/">
+  <meta property="og:image" content="https://forte.jthaler.net/calliope/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Steam Calliope’s page in Forte, playing a chord">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../shared/forte.css">
+  <link rel="stylesheet" href="../shared/instrument.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" href="../icons/favicon-32.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Forte">
+</head>
+<body data-instrument="calliope">
+  <div class="forte-edge" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <nav data-forte-nav></nav>
+      <h1>Steam Calliope</h1>
+      <span class="sub">a riverboat’s whistles, played from a keyboard on the boiler’s steam</span>
+    </div>
+    <div class="status">
+      <button id="start" class="primary">Start audio</button>
+      <button id="midi-btn">Enable MIDI</button>
+      <span id="midi" class="pill">MIDI off</span>
+      <span id="cpu" class="pill">audio off</span>
+      <button id="panic" title="Silence everything">Panic</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="controls">
+      <div class="preset-row">
+        <select id="preset" aria-label="Preset"></select>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="groups"></div>
+    </aside>
+
+    <section id="views">
+      <div class="row">
+        <div class="card" data-perform data-view="Steam">
+          <div class="card-head"><h2>The boiler and the whistles</h2><span class="muted" id="steam-read">play a key</span></div>
+          <canvas id="steam"></canvas>
+          <div class="caption">The fire makes steam in the boiler; the reducing valve lets it down to the manifold, and each key lifts a valve under its whistle. The bells are drawn to scale, blue while cold and copper once the steam has warmed them; tap one to see it cut through.</div>
+        </div>
+        <div class="card" data-view="Pressures">
+          <div class="card-head"><h2>The pressures</h2><span class="muted" id="press-read"></span></div>
+          <canvas id="pressures"></canvas>
+          <div class="legend"><span><i style="background:#e58a6a"></i>boiler (psi)</span><span><i style="background:var(--accent)"></i>manifold</span><span><i style="background:#9fb4c8"></i>the valve’s setting</span><span><i style="background:var(--accent-2)"></i>steam drawn (kg/s, right)</span><span><i style="background:#f0a040"></i>steam the fire makes</span></div>
+          <div class="caption">The last ten seconds. The reducing valve gives a little as the whistles draw; a chord that draws more than the fire makes runs the boiler down, and once the boiler has no pressure to spare the manifold sags with it.</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="card" data-perform data-view="Whistle">
+          <div class="card-head"><h2>A whistle, cut through <b id="bell-key">C5</b></h2><span class="muted" id="bell-read"></span></div>
+          <canvas id="bell"></canvas>
+          <div class="readout" id="bell-info"></div>
+          <div class="caption">Steam leaves the slit round the cup as a thin sheet, crosses the cut-up and strikes the bell’s lip, which is open all round; the bell above is a tube stopped at the top. Its pitch is set by the speed of sound in what it holds: steam, once its wall is hot, and mostly air while it is cold.</div>
+        </div>
+        <div class="card" data-view="Spectrum">
+          <div class="card-head"><h2>Spectrum</h2><span class="muted" id="spec-read">live output · markers: the bell’s modes</span></div>
+          <canvas id="spectrum"></canvas>
+          <div class="caption">Markers: the resonances of the last key’s bell, only the odd harmonics, as for any tube stopped at one end.</div>
+        </div>
+        <div class="card" data-view="Spectrogram">
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
+          <canvas id="spectrogram"></canvas>
+          <div class="caption">A cold whistle starts flat and slides up as its bell warms; heard from far off, the top of every line fades first.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="kb-help">
+      <span>Play with <kbd>Z</kbd>–<kbd>/</kbd> and <kbd>Q</kbd>–<kbd>]</kbd> rows</span>
+      <span>octave <kbd>←</kbd><kbd>→</kbd> <b id="oct"></b></span>
+      <span>velocity (valve speed) <kbd>↑</kbd><kbd>↓</kbd> <b id="ctl-read"></b></span>
+      <span>hold <kbd>Space</kbd> to keep the valves open <b id="hold" class="off">off</b></span>
+      <span>mod wheel: the pressure pedal</span>
+    </div>
+    <div id="keyboard"></div>
+  </footer>
+
+  <div id="toast" hidden></div>
+  <script type="module" src="../shared/nav.js"></script>
+  <script type="module" src="src/calliope-main.js"></script>
+  <script type="module" src="src/calliope-tour.js"></script>
+</body>
+</html>

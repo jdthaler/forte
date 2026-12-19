@@ -160,6 +160,54 @@ check it against the engine's output.
   hole whose ringing has already died away swells back the same way: nothing
   strikes it again. Let go, it dies as it would.
 
+## What to listen for
+
+`examples/blackhole/`, each isolating one effect:
+
+1. **One note as the spin rises from 0 to 1 − 10⁻⁶**: A3 eight times, at
+   a = 0, 0.69, 0.9, 0.99, 0.999, 0.9999, 0.99999 and 0.999999, from equal
+   masses. The pitch stays put, since each hole's mass is chosen to keep the
+   (2,2,0) mode on the key. The first is a thud of barely two cycles; each
+   rings longer, up to a decay time of about 2 s, and the (4,4,0) partial
+   settles onto the octave.
+2. **A phrase on GW150914-like holes**: the defaults (a = 0.69, q = 1.2, seen
+   at 30°). Each note is a damped knock a few cycles long (Q = 3.3).
+3. **The same phrase near extremality**: a = 1 − 10⁻⁵. Each note rings like a
+   bell, with a decay time of about half a second at middle C and longer in
+   the bass.
+4. **Equal masses, then lopsided (q = 8)**: C3, G3, C4 and E4 at a = 0.99,
+   seen at 60°. Equal masses leave the odd-m modes silent. At q = 8 the
+   (2,1) and (3,3) modes come in, the (3,3,0) at 1.52 times the pitch.
+5. **Face-on, then edge-on (listen in stereo)**: E3, B3 and E4 at a = 0.999.
+   The left channel is h₊ and the right h×. Face-on, the polarisation is
+   circular: both channels ring equally, 90° apart. Edge-on it is linear: the
+   (2,2) mode, the note's pitch, is gone from the right channel.
+6. **Inspiral, merger and ringdown**: A2, E3, A3, E4 and A4 with the inspiral
+   on, starting 1.3 octaves below the innermost stable orbit. Each note
+   chirps up through the merger into its ring: the LIGO "whoop".
+
+Regenerate the demos with `node tools/render-blackhole.mjs`. Run the tests
+with `node test/blackhole-tests.mjs`.
+
+## Files
+
+```
+blackhole/index.html, style.css            page
+blackhole/src/blackhole-instrument.js      the instrument for every host: parameters, engine, output chain
+blackhole/src/ringdown-params.js           parameters and presets
+blackhole/src/ringdown-main.js             page wiring and views
+blackhole/src/ringdown-viz.js              QNM plane, Kerr cross-section, strain and spectrum
+blackhole/src/qnm.js                       Kerr quasinormal modes by Leaver's method, which makes the table
+blackhole/data/qnm-table.json              the table: every mode from a = 0 to 1 − 10⁻⁶
+blackhole/src/blackhole-wasm.js            the engine and model as WebAssembly (blackhole/wasm/blackhole.wasm)
+blackhole/src/blackhole-tour.js            the tour
+native/instruments/blackhole/              the physics in C++: model (masses, mode amplitudes, spheroidal harmonics) and engine (ringdowns, inspiral)
+test/blackhole-tests.mjs                   node test/blackhole-tests.mjs
+tools/qnm-table.mjs                        node tools/qnm-table.mjs → the table and its C++ copy
+tools/blackhole-native-table.mjs           the table as a C++ header (native/instruments/blackhole/qnm-table.h)
+tools/render-blackhole.mjs                 node tools/render-blackhole.mjs → examples/blackhole/
+```
+
 ## Simplifications
 
 * Mode phases are fixed rather than taken from NR. The merger bridge is
@@ -171,12 +219,6 @@ check it against the engine's output.
   at every spin.
 * Press's stream drives each mode in step with it, a stylised accretion:
   real infall would ring the modes with a random, broadband forcing.
-
-`examples/blackhole/` has six renders: one note as spin rises from 0 to
-1 − 10⁻⁶; a phrase on GW150914-like holes and the same phrase near-extremal;
-equal vs lopsided mergers; face-on vs edge-on (listen in stereo); and full
-inspiral–merger–ringdown chirps. Regenerate with
-`node tools/render-blackhole.mjs`. Tests: `node test/blackhole-tests.mjs`.
 
 ## In C++
 

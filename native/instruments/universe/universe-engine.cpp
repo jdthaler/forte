@@ -22,6 +22,11 @@ constexpr double FADE_FROM = 4 * PI, FADE_TO = 6 * PI; // the streaming fundamen
 
 float EarlyUniverseEngine::offerBuffer[OFFER_SIZE];
 
+double rungBaryons(int j) {
+  const ParamInfo &b = kParams[p::baryons];
+  return b.def * std::pow(b.max / b.def, j / (RUNGS - 1.0));
+}
+
 EarlyUniverseEngine::EarlyUniverseEngine(double fs)
     : Engine(fs), data([this](int, uint64_t v) -> std::unique_ptr<Universe> {
         // the page's universe, if it gave one for this version (only without threads: no race)
@@ -31,6 +36,16 @@ EarlyUniverseEngine::EarlyUniverseEngine(double fs)
                           snap.neff.load(std::memory_order_relaxed), snap.yp.load(std::memory_order_relaxed)};
         auto u = buildUniverse(c);
         return snap.version.load(std::memory_order_acquire) == v ? std::move(u) : nullptr;
+      }),
+      family([this](int j, uint64_t v) -> std::unique_ptr<Universe> {
+        if (j < 0 || j >= RUNGS) return nullptr;
+        // the page's, if it gave this rung for this family (only without threads, as above)
+        if (offeredRung[j] && offeredRungVersion[j] == v) { offeredRungVersion[j] = 0; return std::move(offeredRung[j]); }
+        if (famSnap.version.load(std::memory_order_acquire) != v) return nullptr;
+        const Cosmology c{rungBaryons(j), famSnap.oc.load(std::memory_order_relaxed),
+                          famSnap.neff.load(std::memory_order_relaxed), famSnap.yp.load(std::memory_order_relaxed)};
+        auto u = buildUniverse(c);
+        return famSnap.version.load(std::memory_order_acquire) == v ? std::move(u) : nullptr;
       }) {
   voices.reserve(2 * kMaxVoices);
 }
@@ -38,6 +53,16 @@ EarlyUniverseEngine::EarlyUniverseEngine(double fs)
 EarlyUniverseEngine::~EarlyUniverseEngine() {
   for (Voice &v : voices) data.release(v.uni);
   data.release(latest);
+}
+
+uint64_t EarlyUniverseEngine::familyVersion(const double *p) const {
+  uint64_t h = 1469598103934665603ull;
+  for (const int i : {p::darkMatter, p::neutrinos, p::helium}) {
+    uint64_t b;
+    std::memcpy(&b, &p[i], sizeof b);
+    h = (h ^ b) * 1099511628211ull;
+  }
+  return h | 1; // never 0, which means none
 }
 
 uint64_t EarlyUniverseEngine::versionOf(const double *p) const {
@@ -65,13 +90,21 @@ void EarlyUniverseEngine::setParams(const double *p) {
     data.prepare(version, 0, 0, 0); // built on the worker, ahead of the next note
 #endif
   }
+  if (const uint64_t f = familyVersion(P.data()); !hasParams || f != fam) {
+    fam = f;
+    famSnap.version.store(0, std::memory_order_release);
+    famSnap.oc.store(P[p::darkMatter], std::memory_order_relaxed);
+    famSnap.neff.store(P[p::neutrinos], std::memory_order_relaxed);
+    famSnap.yp.store(P[p::helium], std::memory_order_relaxed);
+    famSnap.version.store(fam, std::memory_order_release);
+#if FORTE_THREADS
+    family.prepare(fam, 0, RUNGS - 1, 0); // on its worker, ahead of a slide
+#endif
+  }
   hasParams = true;
 }
 
-bool EarlyUniverseEngine::offer(const double *cos) {
-  std::array<double, p::count> q = P;
-  q[p::baryons] = cos[0]; q[p::darkMatter] = cos[1]; q[p::neutrinos] = cos[2]; q[p::helium] = cos[3];
-  if (!hasParams || versionOf(q.data()) != version) return false;
+std::unique_ptr<Universe> EarlyUniverseEngine::unpack(const double *cos) const {
   auto u = std::make_unique<Universe>();
   u->c = {cos[0], cos[1], cos[2], cos[3]};
   u->tauStar = cos[4]; u->rsStar = cos[5]; u->k1 = cos[6];
@@ -81,14 +114,52 @@ bool EarlyUniverseEngine::offer(const double *cos) {
     u->doppler[m][j] = t[(1 * MAX_HARMONICS + m) * NT + j];
     u->plasma[m][j] = t[(2 * MAX_HARMONICS + m) * NT + j];
   }
-  offered = std::move(u);
+  return u;
+}
+
+bool EarlyUniverseEngine::offer(const double *cos) {
+  std::array<double, p::count> q = P;
+  q[p::baryons] = cos[0]; q[p::darkMatter] = cos[1]; q[p::neutrinos] = cos[2]; q[p::helium] = cos[3];
+  if (!hasParams || versionOf(q.data()) != version) return false;
+  offered = unpack(cos);
   offeredVersion = version;
   return true;
 }
 
+bool EarlyUniverseEngine::offerRung(int j, const double *cos) {
+  std::array<double, p::count> q = P;
+  q[p::darkMatter] = cos[1]; q[p::neutrinos] = cos[2]; q[p::helium] = cos[3];
+  if (!hasParams || j < 0 || j >= RUNGS || cos[0] != rungBaryons(j) || familyVersion(q.data()) != fam) return false;
+  if (family.peek(j, fam)) return true; // (built already)
+  offeredRung[j] = unpack(cos);
+  offeredRungVersion[j] = fam;
+  return true;
+}
+
+// The universe voice v plays now. Without a slide of its own, its own; with one, the two rungs of
+// the family about its baryons, blended in log ω_b, once both are ready (until then, its own).
+// Without threads a rung the page has not offered is built here, at most `builds` a block.
+EarlyUniverseEngine::Tables EarlyUniverseEngine::tablesOf(const Voice &v, int &builds) {
+  Tables t{v.uni.data};
+  const double ob = expr.slideOr(v.key, NAN);
+  if (ob != ob) return t;
+  const ParamInfo &b = kParams[p::baryons];
+  const double x = std::clamp((RUNGS - 1) * std::log(ob / b.def) / std::log(b.max / b.def), 0.0, RUNGS - 1.0);
+  const int j = std::min((int)x, RUNGS - 2);
+  Data::Ref r[2];
+  for (int i = 0; i < 2; i++) {
+    r[i] = family.peek(j + i, fam);
+    if (!r[i] && builds > 0) { builds--; r[i] = family.get(j + i, fam); } // (threads: asked for)
+    if (!r[i]) return t;
+  }
+  return {r[0].data, r[1].data, x - j};
+}
+
+
 void EarlyUniverseEngine::setSustain(bool on) {
   sustain = on;
-  if (!on) for (Voice &v : voices) if (!v.held && !v.released) { v.released = true; if (!v.streaming) startStreaming(v); }
+  int builds = 0;
+  if (!on) for (Voice &v : voices) if (!v.held && !v.released) { v.released = true; if (!v.streaming) startStreaming(v, tablesOf(v, builds)); }
 }
 
 void EarlyUniverseEngine::allNotesOff() {
@@ -96,25 +167,33 @@ void EarlyUniverseEngine::allNotesOff() {
   voices.clear();
 }
 
-// The light goes free: from now on what is left where we listen fades as the waves stream away.
-void EarlyUniverseEngine::startStreaming(Voice &v) {
+// The light goes free: from now on what is left where we listen fades as the waves stream away
+// (whatever its baryons do from here: the light no longer feels them).
+void EarlyUniverseEngine::startStreaming(Voice &v, const Tables &t) {
+  const double j = std::min(v.u, 1.0) * (NT - 1);
+  const int i = std::min((int)j, NT - 2);
+  const double w = j - i;
+  const auto at = [&](const auto &T) { return T[i] + w * (T[i + 1] - T[i]); };
   for (int m = 0; m < v.count; m++) {
-    const double j = std::min(v.u, 1.0) * (NT - 1);
-    const int i = std::min((int)j, NT - 2);
-    const double w = j - i;
-    const Universe &U = *v.uni.data;
-    v.s0[m] = U.sky[m][i] + w * (U.sky[m][i + 1] - U.sky[m][i]);
-    v.v0[m] = U.doppler[m][i] + w * (U.doppler[m][i + 1] - U.doppler[m][i]);
-    v.p0[m] = U.plasma[m][i] + w * (U.plasma[m][i + 1] - U.plasma[m][i]);
+    const Universe &U = *t.a;
+    v.s0[m] = at(U.sky[m]); v.v0[m] = at(U.doppler[m]); v.p0[m] = at(U.plasma[m]);
+    if (t.b) {
+      const Universe &B = *t.b;
+      v.s0[m] += t.w * (at(B.sky[m]) - v.s0[m]); v.v0[m] += t.w * (at(B.doppler[m]) - v.v0[m]); v.p0[m] += t.w * (at(B.plasma[m]) - v.p0[m]);
+    }
   }
+  // the waves' lengths, fixed now: k₁ = π / r_s* of the universe it was in
+  const Universe &A = *t.a;
+  v.k1tau = A.k1 * A.tauStar;
+  if (t.b) v.k1tau += t.w * (t.b->k1 * t.b->tauStar - v.k1tau);
   v.streaming = true;
   v.x1 = 0;
 }
 
 // Each harmonic's amplitudes now, the cosine's (the temperature) and the sine's (the Doppler
 // shift, a quarter cycle on), without the tilt and velocity.
-void EarlyUniverseEngine::amplitudes(Voice &v, double *e, double *q) const {
-  const Universe &U = *v.uni.data;
+void EarlyUniverseEngine::amplitudes(Voice &v, const Tables &t, double *e, double *q) const {
+  const Universe &U = *t.a;
   const bool plasma = (int)P[p::listener] == listener_::plasma, dop = !plasma && P[p::doppler] > 0.5;
   if (!v.streaming) {
     const double j = std::min(v.u, 1.0) * (NT - 1);
@@ -124,6 +203,15 @@ void EarlyUniverseEngine::amplitudes(Voice &v, double *e, double *q) const {
       const auto &T = plasma ? U.plasma[m] : U.sky[m];
       e[m] = T[i] + w * (T[i + 1] - T[i]);
       q[m] = dop ? U.doppler[m][i] + w * (U.doppler[m][i + 1] - U.doppler[m][i]) : 0;
+    }
+    if (t.b) {
+      // its own slide: the rung above, blended in
+      const Universe &B = *t.b;
+      for (int m = 0; m < v.count; m++) {
+        const auto &T = plasma ? B.plasma[m] : B.sky[m];
+        e[m] += t.w * (T[i] + w * (T[i + 1] - T[i]) - e[m]);
+        if (dop) q[m] += t.w * (B.doppler[m][i] + w * (B.doppler[m][i + 1] - B.doppler[m][i]) - q[m]);
+      }
     }
     return;
   }
@@ -146,7 +234,8 @@ void EarlyUniverseEngine::noteOn(int key, double velocity) {
   } else r = latest; // still being built: the last one ready plays
   if (!r) return;
   // the same key again: the sounding note lets its light go
-  for (Voice &x : voices) if (x.key == key && x.held) { x.held = false; x.released = true; if (!x.streaming) startStreaming(x); }
+  int builds = 1;
+  for (Voice &x : voices) if (x.key == key && x.held) { x.held = false; x.released = true; if (!x.streaming) startStreaming(x, tablesOf(x, builds)); }
   // past the voice limit (fewer at Medium and Low Quality), the oldest released voice, or else
   // the oldest, fades out
   int live = 0;
@@ -183,7 +272,9 @@ void EarlyUniverseEngine::noteOn(int key, double velocity) {
     v.c[m] = std::cos(ph); v.s[m] = std::sin(ph);
   }
   retune(v);
-  amplitudes(v, v.e.data(), v.q.data());
+  const Tables t = tablesOf(v, builds);
+  v.baryons = t.b ? expr.slideOr(key, NAN) : NAN;
+  amplitudes(v, t, v.e.data(), v.q.data());
   focus = key;
   sinceReport = (int)(fs / REPORT_HZ);
 }
@@ -199,23 +290,27 @@ void EarlyUniverseEngine::retune(Voice &v) const {
 // quarter of the usual time), a slow one lets it stream away over up to four times as long.
 void EarlyUniverseEngine::noteOff(int key, double velocity) {
   const double s = liftScale(velocity);
+  int builds = 0;
   for (Voice &v : voices) if (v.key == key && v.held) {
     v.held = false;
-    if (!sustain) { v.released = true; v.liftK = s * s; if (!v.streaming) startStreaming(v); }
+    if (!sustain) { v.released = true; v.liftK = s * s; if (!v.streaming) startStreaming(v, tablesOf(v, builds)); }
   }
 }
 
 void EarlyUniverseEngine::process(float *L, float *R, int n) {
   for (int i = 0; i < n; i++) L[i] = R[i] = 0;
-  if (!hasParams) { data.audioCycle(); return; }
+  if (!hasParams) { data.audioCycle(); family.audioCycle(); return; }
   const double cosmic = 1 / (std::max(0.01, P[p::recombination]) * fs); // the table's time a sample
   const double free = PI / (std::max(0.01, P[p::release]) * fs);        // the fundamental's streaming phase a sample, released
   const double tilt = 0.5 * (P[p::tilt] - 2);                           // each harmonic's share: m^((n_s − 2)/2)
   const bool plasma = (int)P[p::listener] == listener_::plasma;
   const double steal = std::exp(-1 / (STEAL_T * fs)), attackN = ATTACK_S * fs;
   std::array<double, MAX_HARMONICS> e1, q1, w;
+  int builds = 1; // without threads, a rung of the family the page has not offered, built here: one a block
   for (Voice &v : voices) {
-    const Universe &U = *v.uni.data;
+    // its universe now: its own, or for its own slide the family's about its baryons
+    const Tables tab = tablesOf(v, builds);
+    v.baryons = tab.b ? expr.slideOr(v.key, NAN) : NAN;
     // the plasma's sound speed (a note's own bend): every wave faster or slower, those it takes past
     // the band's top silent
     if (const double to = expr.bendOf(v.key); v.bent != to) { v.bent = glideTo(v.bent, to, n / fs, BEND_T); retune(v); }
@@ -231,13 +326,13 @@ void EarlyUniverseEngine::process(float *L, float *R, int n) {
       // the light streaming away
       if (!v.streaming) {
         v.u += len * cosmic;
-        if (v.u >= 1) { v.u = 1; if (plasma) startStreaming(v); }
+        if (v.u >= 1) { v.u = 1; if (plasma) startStreaming(v, tab); }
       } else {
         // k₁ Δτ: by the cosmic clock while the key is held, by the release's once it is let go
-        v.x1 += len * (v.released ? free / v.liftK : U.k1 * U.tauStar * cosmic);
+        v.x1 += len * (v.released ? free / v.liftK : v.k1tau * cosmic);
         if (v.x1 >= FADE_TO) v.done = true;
       }
-      amplitudes(v, e1.data(), q1.data());
+      amplitudes(v, tab, e1.data(), q1.data());
       const double gl = v.gl, gr = v.gr, inv = 1.0 / len;
       for (int m = 0; m < v.count; m++) {
         double c = v.c[m], s = v.s[m], e = v.e[m], q = v.q[m];
@@ -268,18 +363,20 @@ void EarlyUniverseEngine::process(float *L, float *R, int n) {
   }
   std::erase_if(voices, [this](Voice &v) { if (v.done) data.release(v.uni); return v.done; });
   data.audioCycle();
+  family.audioCycle();
 }
 
 // What the page draws: where the struck key's universe is in its history, and its light.
 void EarlyUniverseEngine::report(const Voice &v) {
   Message m;
-  m.type = kState; m.key = (int16_t)v.key; m.count = 6;
+  m.type = kState; m.key = (int16_t)v.key; m.count = 7;
   m.values[0] = (float)v.u;
   m.values[1] = (float)v.x1;
   m.values[2] = v.streaming ? 1 : 0;
   m.values[3] = v.released ? 1 : 0;
   m.values[4] = v.held ? 1 : 0;
   m.values[5] = (float)v.velocity;
+  m.values[6] = (float)v.baryons; // its own slide's (NaN: none)
   post(m);
 }
 

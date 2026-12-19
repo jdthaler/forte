@@ -26,7 +26,7 @@ Coupled, the chord pulls itself onto just ratios, the harmonics fall onto **shar
     play: [chord('C4 G4', { dur: 3 }), chord('C4 E4', { at: 3, dur: 3 }), chord('C4 Bb4', { at: 6, dur: 3 })],
     text: `Which ratio a pair locks to, and how strong the coupling must be, is mapped by **Arnold tongues**: wedges in the plane of interval and coupling, widest for the simplest ratios (bright).
 
-The fifth (3 : 2) locks almost at once; the major third (5 : 4) from about 2.6 %; the minor seventh reaches 7 : 4 only near 6 %. The upper panel, a devil's staircase, shows every interval captured onto some ratio at the current strength.`,
+The fifth (3 : 2) locks almost at once; the major third (5 : 4) from about 2.6 %; the minor seventh reaches 7 : 4 only near 6 %. The upper panel, a devil’s staircase, shows every interval captured onto some ratio at the current strength.`,
   },
   {
     title: 'Too strong: intervals collapse',
