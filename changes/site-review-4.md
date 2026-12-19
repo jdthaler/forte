@@ -1,7 +1,7 @@
 # fixes from the fourth site review
 
 ### Forte (patch)
-- The computer keys never start with a whole row out of the instrument's range: a page whose keys begin above B3 moves them up an octave at once, as the octave keys already would.
+- The computer keys never start with a whole row out of the instrument's range: when an instrument's compass begins above the keys' first octave, they start where it does, as the octave keys already keep them.
 - The front page's About says what Forte is now: the physics runs as C++ built to WebAssembly (and in the plugins), and the presets are in Global settings.
 - Project 8 is filed under Ring out on the front page: each note fades as its electron cools and stops when it escapes, even with the key held.
 - The Expression switches' explanations end in a full stop, as every other one does.
