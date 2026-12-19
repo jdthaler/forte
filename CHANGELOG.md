@@ -16,6 +16,333 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-19 — the D and E minimal models' boundary states; a mass off criticality; a lighter 2d CFTs; the RG flows in Theory space; the November audit's open issues; the steam calliope; the clavecin électrique; the Viennese fortepiano; Slide on the Ion Chain and the Early Universe; What to listen for on the five oldest instruments; names whole on a phone held sideways; fixes from the fourth site review; typeset quotes on the 2d CFTs; typeset quotes
+
+### Forte 0.58.0
+- **Every control has an ⓘ:** the 82 that had none now say what they do to the sound, each checked against its engine, and a test fails on a control added without one (#299). The template's Velocity has one too.
+- **Back closes the front page's overlays:** About Forte, All Plugins and Credits each get a history entry of their own when opened from the page, so Back (a phone's above all) closes the overlay instead of leaving the site; closing one by its ×, its backdrop or Escape steps back over that entry, so none is left behind (#302).
+- **The header's waves stop drawing once scrolled out of sight**, and start again when they come back (#303).
+- **Combinations and the Credits have a sharing preview:** a picture and its tags, as every instrument has, made by `tools/make-previews.mjs` and checked by the site tests (#301).
+- **A spectrogram's mode ticks sit just inside the picture**, clear of the frequency labels beside it, which they covered on the Gong Keyboard (#304).
+- **The handle that shares the height between the views and the controls is 36 px tall for a finger**, reaching up over the views' edge (not down over the bar's buttons), and so is each part's link on Combinations; neither looks any different (#305).
+- `tools/loudness.mjs` measures an instrument whose compass leaves out C4 at the nearest key it plays.
+- The plugins' background builds (`forte/background.h`) can be asked whether a key's data is ready without asking for it to be built.
+- On a phone held sideways, where a control's name in the keyboard bar would still be cut once ◀ ▶ are gone, the key size's − + go too (the keys keep the size set with the phone upright), and a name a fraction of a pixel too long counts as cut, as its ellipsis shows: 14 more pages show every name whole.
+- The computer keys never start with a whole row out of the instrument's range: when an instrument's compass begins above the keys' first octave, they start where it does, as the octave keys already keep them.
+- The front page's About says what Forte is now: the physics runs as C++ built to WebAssembly (and in the plugins), and the presets are in Global settings.
+- Project 8 is filed under Ring out on the front page: each note fades as its electron cools and stops when it escapes, even with the key held.
+- The Expression switches' explanations end in a full stop, as every other one does.
+- On a phone held sideways, the keyboard bar gives up its ◀ ▶ when a control's name would be cut, as it already did for a pedal's button: eight more pages (among them the Ribbon Piano, Vibraphone, Celesta and Chladni Plate) show every name whole.
+- The site test that keeps quotes typeset covers the 2d CFTs too.
+- Every page writes typeset quotes, ’ and ‘, where it had straight ones: the front page, Global settings and the MIDI drawer, the toasts, Combinations, the credits, the link previews and the plugin window. How it works sets them in each README as it shows it. A foot or a prime (an organ's 16' stop, κ') stays straight. A site test keeps new text in line (node tools/apostrophes.mjs --fix).
+- New on the front page: Fortepiano, Clavecin électrique and Steam Calliope.
+
+### Ribbon Piano 0.17.1
+- ⓘ hints for the 16 controls that had none.
+- How it works has What to listen for, a guide to the demos, as every instrument's has.
+- The computer keys' velocity is called Velocity (computer keys), as on every other instrument, and How it works' Simplifications are called that.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Harpsichord 0.13.1
+- ⓘ hints for the 3 controls that had none.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Pipe Organ 0.11.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Free-Reed Organ 0.11.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Vibraphone 0.14.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Carillon 0.10.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Celesta 0.9.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Kalimba 0.8.1
+- An ⓘ hint for the computer keys' Velocity.
+- The computer keys start at C4, where the tines do: Z to M played nothing and warned that their keys were out of range.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Steel Pan 0.8.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Hydraulis 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Regal 0.2.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Clavichord 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Brass 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Timpani and Tabla 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Marimba and Xylophone 0.4.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Gamelan 0.4.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Cimbalom 0.3.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Musical Saw 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Tubular Bells 0.4.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Fortepiano 0.1.0
+- **Mozart's piano, in the traditional section:** the Viennese fortepiano of Anton Walter (about 1790), five octaves and two notes, FF–g³, or all 88 keys with Full range. Tuned to A = 430 Hz by default.
+- **Leather hammers of about a gram** (Giordano), hysteretic power-law springs (p = 3) far stiffer than a modern hammer's felt. A hammer this light is thrown off its strings by their own reflections (Hall 1986), so the blow lasts under 2 ms at c¹ and the leather's hardness matters less than felt does.
+- **Thin strings on a Pythagorean scale,** brass to B and iron from c, two to a note (or three from c², or one everywhere), about 1200 kgf in all. The unisons share the bridge (Weinreich's beats and two-stage decay); tension modulation and longitudinal modes from the grand's engine; sympathetic strings when the dampers are up.
+- **A 4 mm soundboard** that takes the strings' energy quickly: middle C falls about 26 dB in its first second (7 mm, a modern board's thickness: about 11 dB). Its modes and the radiation are solved as a plate heard at two microphones.
+- **The moderator** on the left knee lever (CC67, the soft pedal): a strip of cloth slid between hammers and strings, a second lossy spring in series with the leather, so the blow is longer and softer and the note quieter and veiled. *Moderator cloth* sets its thickness. The right knee lever lifts the dampers (Space, the sustain pedal).
+- **Views:** the blow in slow motion with the leather and the cloth, a mode table (string, tension as a share of the wire's strength, inharmonicity, tuning, hammer, bridge, unisons), the moderator's contact force and partials bare and through the cloth, the spectrum and spectrogram. A guided tour in six steps, six demos, fourteen presets, and the plugins and the Forte app have it too.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Electric Grand 0.15.1
+- ⓘ hints for the 2 controls that had none.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Tonewheel Organ 0.14.1
+- ⓘ hints for the 17 controls that had none.
+- How it works has What to listen for, a guide to the demos, as every instrument's has.
+- Panic says Silence everything, as on every page, and How it works calls what it leaves out Simplifications, as every instrument's does.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Tine Piano 0.16.1
+- ⓘ hints for the 10 controls that had none.
+- How it works has What to listen for, a guide to the demos, as every instrument's has.
+- The computer keys' velocity is called Velocity (computer keys), as on every other instrument.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Reed Piano 0.15.1
+- ⓘ hints for the 2 controls that had none.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Tangent Clavier 0.11.1
+- An ⓘ hint for Mute engaged.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Sticky-Pad Piano 0.14.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Trautonium 0.6.0
+- **No more DC in the output:** the mixture leaves through an output transformer, a first-order high-pass at 10 Hz. The formant circuits, which every discharge rings on the same side, left a held note off centre by up to 5 % of its peak at C4 and 29 % at C6; now by under 0.2 %, with the lowest A down half a decibel. A test checks it on every preset (#300).
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Telharmonium 0.4.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Magnetic Resonator Piano 0.3.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Ondes Martenot 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Cellulophone 0.4.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Viola Organista 0.13.1
+- An ⓘ hint for Treadle rate.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Glass Armonica 0.12.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Clavicylinder 0.6.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Hurdy-Gurdy 0.4.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Clavecin électrique 0.1.0
+- **Bells rung by electricity, in the experimental section:** Jean-Baptiste Delaborde's electric harpsichord of 1759, from his own account (*Le clavessin électrique*, 1761). Each of 25 notes, c² to c⁴ (all 88 keys with Full range), is a pair of bronze bells on a rod charged by a turning glass globe, with a brass clapper on silk between them. A key lifts a lever that puts the second bell to earth, so the clapper shuttles charge from one bell to the other. It strikes each in turn, a tremolo for as long as the key is held, with a spark at every stroke.
+- **The shuttle from electrostatics:** the clapper takes the charge a sphere takes from a plane (π²/6 · 4πε₀r²E), is driven by the field and held back by gravity on its thread, and bounces off each bell with a Hertz blow. It will not start below about 4 kV. It strikes about 5 times a second at 4 kV and 12 at the default 14 kV. Past about 18.5 kV the sparks jump the whole gap before it can touch, and the bells fall silent under a crackle.
+- **Sparks by the breakdown of air** (Kuffel, Zaengl & Kuffel's law for uniform gaps): the clapper hands its charge over a fraction of a millimetre before it lands, and the lever's spark to earth, the loudest, cracks as each key goes down. *Crack* sets how loud they sound, from silent up.
+- **The charge runs down as you play.** The conductor holds 60 pF and the globe's current keeps it up. Every round trip of a clapper carries charge to earth, so with the globe still a chord slows, softens and stops within seconds. With a Leyden jar, as in Delaborde's third experiment, one charge lasts a minute. A damp day leaks the charge away. The mod wheel turns the globe.
+- **Hemispherical bells** by the Carillon's finite elements, which tend to Rayleigh's thin hemisphere as their wall thins (checked against his §235 h). Each pair is tuned a few cents apart, so it beats.
+- **Five dimensions:** Strike is how fast the key brings its lever over: a soft key starts the tremolo up to a sixth of a second later. Lift is how fast the lever falls back. Slide holds the lever short of earth, so the bell fills with charge and the tremolo tires and revives. Press turns the globe harder (off by default). Glide is a Doppler shift, the pair swinging toward you or away.
+- **Views:** the bells on their rod to scale, with each clapper where the engine has it and a flash at every spark; the charge over the last ten seconds; a pair close up with its lever, and *In the dark* to show only the sparks, as Delaborde saw them; the spectrum and spectrogram. It comes with a guided tour in seven steps, six demos and fifteen presets, and it is in the plugins and the Forte app too.
+
+### Steam Calliope 0.1.0
+- **Whistles blown by steam, in the experimental section:** Joshua Stoddard's calliope (patented 1855) as the riverboats carried it, 32 whistles from c¹ to g³ like the Delta Queen's (Thomas J. Nichol, 1923), or all 88 keys with Full range. The steam is reduced to 40 psi in the manifold from a 100 psi boiler.
+- **Each whistle is a stopped pipe blown by a steam jet.** The jet leaves the slot isentropically (γ = 1.135, choked above about 11 psi), spreads as a plane jet, and drives the bell's air column through the flue model of the Pipe Organ. The bell holds steam and the air the jet drags in, and sound travels about 20% faster in the hot mixture than in cold air, so the whistles are voiced and tuned warm.
+- **Cold bells sound flat.** Steam condenses on a cold copper wall until the wall reaches its saturation temperature (IAPWS-IF97), so a bell that has stood idle sounds flat and climbs to pitch over about two seconds of blowing (a time constant of 2.3 s for 1 mm of copper), then cools again over minutes while it rests. *Bell wall*, *Heat from the manifold* and *Air temperature* set how far and how fast.
+- **A chord draws the boiler down.** A boiler of 80 kg of water at 100 psi stores steam as heat (Clausius–Clapeyron); a held chord draws more than the fire makes, so its pressure falls, the reducing valve droops, and the line drops pressure with the flow. A small boiler or a narrow line makes chords sag at once, and the Pressures view draws the boiler, manifold, steam drawn and the fire for the last ten seconds.
+- **Heard from a distance:** air absorption (ISO 9613-1) at the day's temperature and humidity takes the top off the whistles, and the reflection from the water combs the spectrum; on the deck, on the levee, across the river or five miles off.
+- **Five dimensions:** Strike is how quickly the valve opens, Press (the pressure pedal) opens the reducing valve towards the boiler's pressure (louder and a little sharper), Slide is a valve held part open (quilling: softer and flatter), and Glide slides the whistle, bell and cup together, so it stays in voice. The mod wheel is the pressure pedal too.
+- **Views:** the boiler, fire, valve, manifold and whistles drawn to scale and tinted by their wall temperature; the pressures over time; a whistle's cross-section with its jet; the spectrum and spectrogram. A guided tour in six steps, six demos, fifteen presets, and the plugins and the Forte app have it too.
+
+### Pyrophone 0.12.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Singing Arc 0.10.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Singing Voice 0.4.0
+- **The upper fold's damping ratio while the folds touch is 1.6:** the model's own rule (Ishizaka and Flanagan's), and its write-up, raise each ratio by 1 when the folds meet, from 0.6, but the code had 1.9. The voice is a touch brighter, by up to 5 % in spectral centroid, with its level within half a decibel (#298).
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Cristal Baschet 0.4.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Huygens Keyboard 0.12.1
+- ⓘ hints for the 10 controls that had none.
+- How it works has What to listen for, a guide to the demos, and Files, as every instrument's has.
+- Panic says what it does, as on every page.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Gong Keyboard 0.14.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Black-Hole Keyboard 0.13.1
+- ⓘ hints for the 4 controls that had none.
+- How it works has What to listen for, a guide to the demos, and Files, as every instrument's has.
+- The header shows the CPU, as every other page does, instead of a count of ringdowns (the count is in the CPU's tooltip, as every page's voices are), and Panic says what it does.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Quantum Keyboard 0.12.1
+- ⓘ hints for the 2 controls that had none.
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Bubble Organ 0.10.2
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Spring Keyboard 0.10.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Star Keyboard 0.9.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Wind Harp 0.9.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Storage Ring 0.7.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### RF Cavity Bells 0.6.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Collider Showers 0.6.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Whistlers 0.6.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Early Universe 0.6.0
+- **Slide:** a note's own slide (MPE, CC74) is its own baryon density, from Planck's 0.0224 up to 0.1: its odd harmonics swell over its even ones while the chord around it keeps the knob's universe. It plays from a family of nine universes alike but for their baryons, built ahead of time (by the page, or by the plugins on a worker thread), the two about the note's baryons blended: within 0.25 % of the universe built for them. The waves and the sky follow the note struck last. Once a note's light is free its slide changes nothing more.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Hydrogen Lamp 0.6.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Project 8 0.6.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### ABRACADABRA 0.8.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### TESS 0.5.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### CUORE 0.6.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Ion Chain 0.3.0
+- **Slide:** a note's own slide (MPE, CC74) is its own trap's radial pull, from 8 ω_z (the control's default) down to 0.6 ω_z: one note of a chord can buckle into a zigzag while the rest stay lines. Its crystal is solved again on the audio thread in small steps, within a budget each block, with no memory allocated; let go of the slide and the note has the wheel's crystal again. The page's crystal, modes and numbers follow the note struck last.
+- The mod wheel, the pitch wheel and a note's bend now carry each sounding mode over by its action (E/ω, the adiabatic invariant), as a trap changed slowly does: a wheel swept fast and often no longer pumps the chain without limit (it could reach hundreds of times full scale), and a chain thrown through the zigzag and back keeps about a dB more of its ringing.
+- A mode softer than a tenth of the note (at the transition itself) rings at a tenth of the note rather than drifting off.
+- The crystal's solver stops once it has converged, so a crystal of twenty ions takes a fraction of a millisecond instead of up to 8 ms.
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Chladni Plate 0.4.1
+- Bow shift's explanation ends in a full stop.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Birdsong 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Ringing Planets 0.4.1
+- An ⓘ hint for the computer keys' Velocity.
+- Its page's text uses typeset apostrophes (’) where it had straight ones.
+
+### Pulsars 0.4.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Singing Dunes 0.3.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### NMR Spin Echo 0.5.1
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### Breit-Wigner Keyboard 0.3.1
+- How it works shows τ = ħ / Γ without stray asterisks, and the tour gives the lifetime as τ = ħ/Γ (it said 1/Γ, which the page's readouts in hertz contradict) and says the ρ lives less than one turn, as How it works does.
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin.
+
+### 2d CFTs 0.7.0
+- **A Quench lets go of the D and E minimal models too**, and of the Ising model times them: Behrend,
+  Pearce, Petkova and Zuber's boundary states, a Kac index and a node of the series' Dynkin diagram,
+  their weights from the diagram's eigenvectors. Cardy state r and s name them, the readout naming
+  the node. Until now a Quench heated these models.
+- **The three-state Potts model's eight boundaries:** fixed, mixed, free (no spin field, its lowest
+  line ε's, 6 × the note) and Affleck, Oshikawa and Saleur's new one, and a preset that lets the Potts
+  model go from its free boundary.
+- The tests check every state of ten D and E models against Cardy's condition, its open strings
+  whole and never negative with one vacuum, and the Potts model's open strings against Cardy's and
+  Affleck, Oshikawa and Saleur's.
+- **Mass: off criticality**, on the Ising model and the Dirac point (the circle at R = √2), the two
+  theories that stay free when they leave their critical point: each fermion of momentum k round the
+  ring then has energy √(m² + k²), and the ring sounds its size in correlation lengths, mL. Above
+  T_c the Ising model's note is one particle at rest and its lines the particle moving and pairs of
+  them; below T_c the note is its two ordered states' splitting by tunnelling, and the rest flies out
+  of hearing. The ring's ensemble is exact (the free fermions' sectors projected on fermion parity),
+  its lines a catalog of the fermions' patterns that bends the critical theory's lines without a
+  break as the mass leaves 0. A mass applies to ringing notes, gliding; A slide moves can move it.
+- The Spectral flow view draws the lines against mL, the Theory space view the effective central
+  charge falling from c to 0, the States view the particles' momenta and energies.
+- Four presets: Ising above and below T_c, a massive Dirac fermion, and a slide through T_c.
+- The tests check the ground states' energies against Bessel sums, the ensemble against the
+  fermions' modes, the catalog against the ensemble, and the engine's pitches against the
+  particles' energies.
+- **The minimal models and the theories past c = 1 cost a fraction of what they did**, most of all on a turning ring: ten E₈ rings at 99 % of v went from over four times real time to under half of it in the browser, ten heated rings sliding at once from over three times real time to under once. Each chunk's temperature starts from the last chunk's (moved to first order as the rim speed moves) and stops once the ring's energy is right to a millionth; a heavy representation's character, whose modular transform cancels to rounding, comes from Rocha-Caridi's formula against the vacuum's instead of thousands of levels; the coset theories' modular transform reads its three SU(2) matrices directly. The sound is the same to −124 dB.
+- Changing Pickups apart or Ring temperature with many probe rings sounding no longer stalls the audio for a moment (every ring recomputed its spectrum in the same chunk; they now take turns, as they do when the radius moves), and a hot vertex operator's strike costs a quarter of what it did.
+- **Theory space draws the renormalization-group flows known between the theories:** each minimal
+  model's φ₁,₃ takes it a step down the ladder (Zamolodchikov; the D series to D, but the three-state
+  Potts model to the tricritical Ising model, after Klassen and Melzer; three E models to their
+  neighbours, after Ravanini), drawn as arcs under the rows, the chosen model's lit and its φ₁,₃ dashed
+  in the Kac table. Past c = 1 an arrow runs from the chosen theory to where it flows: a coset to the
+  coset at level k − l, the N = 1 models two steps down, Ising × a minimal model as the minimal model
+  does, the tricritical Ising model squared to Ising × tricritical Ising. The readout names where it
+  goes. The sound doesn't change.
+- The Kac table's fractions shrink to fit their cells, and are left out where they can't, instead of
+  running into each other.
+- A test checks that c falls along every flow drawn and that each minimal model's flow starts from a
+  φ₁,₃ in its spectrum and ends on a model with φ₃,₁ in its.
+- Its page's text uses typeset apostrophes (’) where it had straight ones, and so does its plugin, as every other instrument's now does.
+- Its link preview describes its picture with a typeset apostrophe. The rest of its text follows in its own change.
+
 ## 2026-12-13 — settings that went unstable or froze the page no longer survive a reload
 
 ### Forte 0.57.1

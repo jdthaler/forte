@@ -1,9 +1,0 @@
-# the Viennese fortepiano
-
-### Fortepiano (new)
-- **Mozart's piano, in the traditional section:** the Viennese fortepiano of Anton Walter (about 1790), five octaves and two notes, FF–g³, or all 88 keys with Full range. Tuned to A = 430 Hz by default.
-- **Leather hammers of about a gram** (Giordano), hysteretic power-law springs (p = 3) far stiffer than a modern hammer's felt. A hammer this light is thrown off its strings by their own reflections (Hall 1986), so the blow lasts under 2 ms at c¹ and the leather's hardness matters less than felt does.
-- **Thin strings on a Pythagorean scale,** brass to B and iron from c, two to a note (or three from c², or one everywhere), about 1200 kgf in all. The unisons share the bridge (Weinreich's beats and two-stage decay); tension modulation and longitudinal modes from the grand's engine; sympathetic strings when the dampers are up.
-- **A 4 mm soundboard** that takes the strings' energy quickly: middle C falls about 26 dB in its first second (7 mm, a modern board's thickness: about 11 dB). Its modes and the radiation are solved as a plate heard at two microphones.
-- **The moderator** on the left knee lever (CC67, the soft pedal): a strip of cloth slid between hammers and strings, a second lossy spring in series with the leather, so the blow is longer and softer and the note quieter and veiled. *Moderator cloth* sets its thickness. The right knee lever lifts the dampers (Space, the sustain pedal).
-- **Views:** the blow in slow motion with the leather and the cloth, a mode table (string, tension as a share of the wire's strength, inharmonicity, tuning, hammer, bridge, unisons), the moderator's contact force and partials bare and through the cloth, the spectrum and spectrogram. A guided tour in six steps, six demos, fourteen presets, and the plugins and the Forte app have it too.

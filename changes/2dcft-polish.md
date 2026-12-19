@@ -1,5 +1,0 @@
-# a lighter 2d CFTs
-
-### 2d CFTs (patch)
-- **The minimal models and the theories past c = 1 cost a fraction of what they did**, most of all on a turning ring: ten E₈ rings at 99 % of v went from over four times real time to under half of it in the browser, ten heated rings sliding at once from over three times real time to under once. Each chunk's temperature starts from the last chunk's (moved to first order as the rim speed moves) and stops once the ring's energy is right to a millionth; a heavy representation's character, whose modular transform cancels to rounding, comes from Rocha-Caridi's formula against the vacuum's instead of thousands of levels; the coset theories' modular transform reads its three SU(2) matrices directly. The sound is the same to −124 dB.
-- Changing Pickups apart or Ring temperature with many probe rings sounding no longer stalls the audio for a moment (every ring recomputed its spectrum in the same chunk; they now take turns, as they do when the radius moves), and a hot vertex operator's strike costs a quarter of what it did.
