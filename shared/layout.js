@@ -1133,14 +1133,15 @@ export function attachKeyboard(kb) {
   }
   // The strip (and in Perform the presets) shares the bar's line where it fits beside the rest,
   // with room left for the overview; otherwise it takes a line of its own above it. A phone held
-  // sideways keeps one line: where that squeezes something (a pedal button cut short), the overview
-  // gives up its ◀ ▶ (it still scrolls the keys when dragged or tapped).
+  // sideways keeps one line: where that squeezes something (a pedal button or a control's name cut
+  // short), the overview gives up its ◀ ▶ (it still scrolls the keys when dragged or tapped).
   function stack() {
     bar.classList.remove('stacked', 'tight');
     if (!(strip.parentNode === bar && strip.childElementCount) && !kbTools?.childElementCount || !bar.isConnected) return;
     if (sidewaysQuery.matches) {
       const squeezed = (e) => e.scrollWidth > e.clientWidth + 1;
-      bar.classList.toggle('tight', [...bar.children, ...strip.children].some(squeezed));
+      // a name is cut inside its control (an ellipsis), which the control's own width doesn't show
+      bar.classList.toggle('tight', [...bar.children, ...strip.children, ...strip.querySelectorAll('label')].some(squeezed));
       return;
     }
     bar.classList.add('measure');
