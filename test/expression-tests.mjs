@@ -73,6 +73,7 @@ await test('a page shows the switches its instrument answers to', async () => {
 const OFF_IN_PRESETS = {
   piano: ['glide', 'slide', 'press'],
   grand: ['glide', 'slide', 'press'],
+  fortepiano: ['glide', 'slide', 'press'],
   harpsichord: ['glide', 'slide', 'press'],
   tines: ['slide', 'press'],
   reeds: ['slide', 'press'],
