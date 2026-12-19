@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/boot.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Clavecin électrique · Forte</title>
+  <meta name="description" content="An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Forte">
+  <meta property="og:title" content="Clavecin électrique · Forte">
+  <meta property="og:description" content="An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.">
+  <meta property="og:url" content="https://forte.jthaler.net/clavecin/">
+  <meta property="og:image" content="https://forte.jthaler.net/clavecin/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Clavecin électrique’s page in Forte, playing a chord">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../shared/forte.css">
+  <link rel="stylesheet" href="../shared/instrument.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" href="../icons/favicon-32.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Forte">
+</head>
+<body data-instrument="clavecin">
+  <div class="forte-edge" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <nav data-forte-nav></nav>
+      <h1>Clavecin électrique</h1>
+      <span class="sub">Delaborde’s bells, rung by the charge from a turning glass globe</span>
+    </div>
+    <div class="status">
+      <button id="start" class="primary">Start audio</button>
+      <button id="midi-btn">Enable MIDI</button>
+      <span id="midi" class="pill">MIDI off</span>
+      <span id="cpu" class="pill">audio off</span>
+      <button id="panic" title="Silence everything">Panic</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="controls">
+      <div class="preset-row">
+        <select id="preset" aria-label="Preset"></select>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="groups"></div>
+    </aside>
+
+    <section id="views">
+      <div class="row">
+        <div class="card" data-perform data-view="Bells">
+          <div class="card-head"><h2>The bells on their rod</h2><span class="muted" id="row-read">play a key</span></div>
+          <canvas id="row"></canvas>
+          <div class="caption">Two bells for every note hang from the charged rod, a clapper on silk between them. A key held sets its clapper shuttling; each flash is a spark. Tap a pair to look at it close up.</div>
+        </div>
+        <div class="card" data-view="Charge">
+          <div class="card-head"><h2>The charge</h2><span class="muted" id="charge-read"></span></div>
+          <canvas id="charge"></canvas>
+          <div class="legend"><span><i style="background:var(--accent)"></i>conductor (kV)</span><span><i style="background:var(--accent-2)"></i>the pair’s second bell</span><span><i style="background:#9fb4c8"></i>the conductor’s limit</span><span><i style="background:#c98aff"></i>strokes a second (right)</span></div>
+          <div class="caption">The last ten seconds. The globe keeps the conductor charged; every stroke carries a little of the charge to earth, and above the limit the rest brushes off into the air.</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="card" data-perform data-view="Pair">
+          <div class="card-head"><h2>A pair, close up <b id="pair-key">C6</b></h2><button id="dark" class="dark" aria-pressed="false" title="Draw the pair as it looks in a dark room">In the dark</button></div>
+          <canvas id="pair"></canvas>
+          <div class="readout" id="pair-info"></div>
+          <div class="caption">The first bell hangs from the charged rod on a brass wire; the second on silk, its wire running down to a small iron lever. The key lifts the lever off a charged rod onto an earthed one, and the clapper, charged by one bell and drawn to the other, carries charge across, striking each in turn.</div>
+        </div>
+        <div class="card" data-view="Spectrum">
+          <div class="card-head"><h2>Spectrum</h2><span class="muted" id="spec-read">live output · markers: the bell’s modes</span></div>
+          <canvas id="spectrum"></canvas>
+          <div class="caption">Markers: the modes of the last key’s bell, a hemispherical bowl, from the finite-element solution; brighter where the clapper excites them more.</div>
+        </div>
+        <div class="card" data-view="Spectrogram">
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
+          <canvas id="spectrogram"></canvas>
+          <div class="caption">Each stroke is a stripe, upper modes dying first; between them the two bells of a pair, a few cents apart, beat slowly.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="kb-help">
+      <span>Play with <kbd>Z</kbd>–<kbd>/</kbd> and <kbd>Q</kbd>–<kbd>]</kbd> rows</span>
+      <span>octave <kbd>←</kbd><kbd>→</kbd> <b id="oct"></b></span>
+      <span>velocity (key speed) <kbd>↑</kbd><kbd>↓</kbd> <b id="ctl-read"></b></span>
+      <span>hold <kbd>Space</kbd> to keep the levers on earth <b id="hold" class="off">off</b></span>
+      <span>mod wheel: the globe</span>
+    </div>
+    <div id="keyboard"></div>
+  </footer>
+
+  <div id="toast" hidden></div>
+  <script type="module" src="../shared/nav.js"></script>
+  <script type="module" src="src/clavecin-main.js"></script>
+  <script type="module" src="src/clavecin-tour.js"></script>
+</body>
+</html>

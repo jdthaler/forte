@@ -1,0 +1,9 @@
+/* The page's own palette and any layout beyond shared/instrument.css. */
+:root {
+  --accent: #9fb8ff;
+  --accent-2: #e3b36b;
+  --accent-ink: #0b1430;
+}
+#pair-info { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text); padding-top: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 0 1em; }
+.card-head .dark { font-size: 11px; padding: 2px 8px; }
+.card-head .dark[aria-pressed="true"] { background: #000; color: #cfd8ff; border-color: #3a4470; }

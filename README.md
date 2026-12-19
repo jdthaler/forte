@@ -63,6 +63,7 @@ bells, air, circuits, space, particles) and whether the notes ring out or sustai
 | | Instrument | after | the physics |
 |---|---|---|---|
 | ✅ | [Viola Organista](bowed/) | Leonardo da Vinci (1488) | strings bowed by a rosined wheel: implicit stick–slip friction, Helmholtz motion, live Schelleng diagram, sympathetic strings on a shared soundboard |
+| ✅ | [Clavecin électrique](clavecin/) | Jean-Baptiste Delaborde (1759) | pairs of bells rung by electricity: a clapper on silk shuttling charge between a bell on the charged rod and one its key puts to earth, sparking at every stroke (the charge a sphere takes from a plane, Kuffel's breakdown law), a tremolo for as long as the key is held; a 60 pF conductor kept up by the turning globe and run down by the clappers, corona at its limit, a Leyden jar; hemispherical bells by the Carillon's finite elements, tending to Rayleigh's thin shell |
 | ✅ | [Glass Armonica](glass/) | Benjamin Franklin (1761) | wet-finger stick–slip on Rayleigh shell modes; split doublets warble as the bowls turn (Bryan effect); water loading |
 | ✅ | [Clavicylinder](clavicylinder/) | Ernst Chladni (1800) | iron free–free bars pressed by their keys against a turning wet glass cylinder, from Chladni's own account (1821): implicit stick–slip of a cloth pad on the glass, posts and bent ends rubbed along the lowest mode, keys regulated to the threshold linear stability gives, soaked cloth silencing the treble, cords off the nodes freeing an overtone |
 | ✅ | [Hurdy-Gurdy](hurdygurdy/) | the French vielle à roue (18th century) | a cranked, rosined wheel bowing every string (implicit stick–slip, as the Viola Organista's): two chanterelles stopped by tangents tuned as the bowed notes sound, four drones on bridges of their own; the trompette's chien, a mass on a one-sided contact with the soundboard lifted by the string once the wheel's drag beats the tirant: a buzz from a threshold worked out from the string, set off by coups of the wrist on the crank |
@@ -211,7 +212,10 @@ part open, so less wind or steam and a softer, flatter note. A key held part way
 only the first few of its nine contacts, so some of the drawbars' pitches
 are missing, a different few on each key; on the Telharmonium a note's
 slide sets how many of its harmonics its relay draws, from all eight down
-to the ground tone alone. Press on the Tonewheel Organ opens the swell
+to the ground tone alone; on the Clavecin électrique a key held part way
+leaves its lever short of the earthed rod, so the bell fills with charge
+and the tremolo tires over seconds, reviving at each spark. Press there
+turns the globe harder. Press on the Tonewheel Organ opens the swell
 pedal the rest of the way, from the newest held note. The Singing Arc's
 newest note sets its electrode gap with Slide and its current with Press
 (up to twice the knob's, a louder arc), and its Strike is how hard the key
@@ -244,7 +248,7 @@ the Vibraphone, Marimba and Xylophone), a fingernail on the Kalimba's tine
 or a clamp tightened on the Chladni Plate (a semitone sharp), a hand on the
 Steel Pan's rim (a quarter tone), a hand or finger on the Celesta, Gamelan,
 Cristal Baschet, Clavicylinder and Gong Keyboard (a few cents), the
-Carillon's and Tubular Bells' swing (a Doppler shift), and a hand
+Carillon's, Tubular Bells' and Clavecin électrique's swing (a Doppler shift), and a hand
 stretching the Spring Keyboard's coil (two semitones). The Tonewheel
 Organ, Telharmonium and Cellulophone have one motor that turns every note:
 Glide moves its speed (two semitones either way) from the newest held
@@ -340,6 +344,7 @@ and the RISE 2; Chrome and Edge only (Safari has no Web MIDI).
 | Magnetic Resonator Piano | Drive (coil current) · Swell time · Hammer | Phase error | Brightness |
 | Ondes Martenot | Pulling (lock range) · 8 (octaviant) · S (souffle) | Detector balance | Keyboard vibrato (side to side) |
 | Viola Organista | Key pressure · Treadle unevenness · Rosin grain | Bow position β | Wheel speed |
+| Clavecin électrique | The globe · Conductor’s limit · Gap to each bell | Lever: stops short of earth | Unison |
 | Glass Armonica | Skin moisture · Treadle unevenness · Water in the bowls | Finger pressure | Treadle speed |
 | Clavicylinder | Foot’s push · Cloth wetness · Grip | Key pressure | Treadle speed |
 | Hurdy-Gurdy | Coup strength · Wheel pressure (string height) · Bounce on the soundboard | Tirant (chien pressure) | Crank speed |

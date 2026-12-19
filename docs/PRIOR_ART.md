@@ -243,6 +243,14 @@ requests.
   Calliope plays its steam (the gas in each bell, a cold bell flat until it
   warms, the boiler's store, the reducing valve and the line) with the Pipe
   Organ's flue pipes as its whistles; its sources are in `calliope/README.md`.
+* **The clavecin électrique.** J.-B. Delaborde, *Le clavessin électrique*
+  (Paris, 1761; [Wellcome Collection](https://wellcomecollection.org/works/q8xxtybp)),
+  describes the instrument, its indicator bells and the experiments behind
+  it; his own model is kept at the Bibliothèque nationale de France. The
+  Clavecin électrique plays its charge (the clappers' shuttle, the sparks,
+  the conductor run down by the clappers and kept up by the globe) with
+  the Carillon's finite elements for its hemispherical bells; its sources
+  are in `clavecin/README.md`.
 * **The Telharmonium.** T. Cahill, [US 580,035](https://patents.google.com/patent/US580035A/en)
   (1897), and R. Weidenaar, *Magic Music from the Telharmonium* (Scarecrow
   Press, 1995), the history and engineering the Telharmonium is built from;

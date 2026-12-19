@@ -348,7 +348,8 @@ test('the front page\'s search finds words by their start, without case or accen
 test('the front page\'s search forgives a slip in a longer word, but only when the word finds nothing as it is', () => {
   const list = INSTRUMENTS.filter((i) => i.ready);
   const find = (q) => list.filter((i) => matches(i, correct(words(q), list))).map((i) => i.id);
-  assert.deepEqual(find('harpsicord'), ['harpsichord'], 'a letter missing');
+  assert.deepEqual(find('harpsicord'), find('harpsichord'), 'a letter missing'); // the Harpsichord, and the Clavecin électrique (an electric harpsichord)
+  assert.ok(find('harpsicord').includes('harpsichord'), 'a letter missing: the Harpsichord');
   assert.deepEqual(find('vibrophone'), ['vibraphone'], 'a letter wrong');
   assert.deepEqual(find('schroedinger'), ['quantum'], 'a letter extra');
   assert.deepEqual(find('karmen'), ['gongs'], 'a short word, one letter');
