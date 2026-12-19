@@ -26,6 +26,7 @@ constexpr double B_GLIDE = 0.02;  // s: and a bend this fast
 constexpr int CHUNK = 128;        // samples between the rings' updates
 constexpr double SWELL_T = 0.01;  // s: a line that joins or leaves a sounding ring (not at a strike) fades over this, 60 dB
 constexpr double PSI_T = 0.02;    // s: a line's turn at the second pickup follows the controls this fast
+constexpr double CHUNK_TOL = 1e-6; // a ringing ring's ln⟨Δ⟩ is solved this near its energy's each chunk (Ring::update)
 
 // ---- The catalog's fixed lines ----
 
@@ -58,7 +59,7 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
 }
 
 void Ring::start(Theory t, bool quenched, const Boundary &b) {
-  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0;
+  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
   bound = keptBoundary(t, quench, b);
 }
 
@@ -99,8 +100,14 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
     Z = q.Z; ground = 0; over = 1;
     return;
   }
+  // A ringing ring's β moves a little a chunk: its solve starts from the last, from the ensemble there when the
+  // radius and the flux are where they were (the rim speed may have moved), and stops once ⟨Δ⟩ is within CHUNK_TOL of the
+  // energy (its lines' powers then within 10⁻⁵ of their own, and the next chunk starts from where this one is,
+  // so nothing builds up); a fresh ring solves in full.
   Ensemble e;
-  beta = solveBeta(theory, R, mean, omega, beta, beta > 0 ? iterations : 60, &e, a);
+  const bool warm = beta > 0, same = warm && R == solvedR && a == solvedA;
+  beta = solveBeta(theory, R, mean, omega, beta, warm ? iterations : 60, &e, a, same ? &solved : nullptr, warm ? CHUNK_TOL : 1e-12, solvedOmega);
+  solved = e; solvedR = R; solvedOmega = omega; solvedA = a;
   Z = e.Z; ground = e.ground;
   over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1; // (no β holds so little: Ring::over)
   const double cut = cutNow();
@@ -802,13 +809,17 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, f0 = v.fKey * v.bend;
       const double note = probeNote(v.probe, t, R, v.primary);
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
-      // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius
+      // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius;
+      // so too the rim speed, the flux, the pickups and the Ring temperature (a change of either of
+      // those last two would otherwise have every ring's spectrum computed again in one chunk)
       const int turn = static_cast<int>(&v - voices.data());
-      const double a = t == CIRCLE ? fluxOf(v.flux) : 0;
+      const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const int every = v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA) && (chunks + turn) % every == 0)) { v.specR = R; v.specOm = omega; v.specA = a; }
+      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || theta != v.specTheta || kT != v.specKT) && (chunks + turn) % every == 0)) {
+        v.specR = R; v.specOm = omega; v.specA = a; v.specTheta = theta; v.specKT = kT;
+      }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, P[p::ringTemp], v.specOm, v.primary), v.specOm, theta, v.primary, v.tau, v.specA);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specTheta, v.primary, v.tau, v.specA);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total, a);
       if (!(total > EPS_END)) { v.clear(); continue; }

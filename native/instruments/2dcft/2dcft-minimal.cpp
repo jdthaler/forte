@@ -194,6 +194,34 @@ void direct(const Kac &K, double beta, Chi *out, double hmax) {
     out[a] = v > 0 ? Chi{v, x / v, x2 / v} : Chi{0, h, h * h};
   }
 }
+// Rocha-Caridi's numerator, χ_a = q^h Θ_a(q) Π_k (1 − q^k)^(−1) with q = e^(−β):
+//   Θ_a = Σ_n e^(−β(pp′n² + n(pr − p′s))) − e^(−β(pp′n² + n(pr + p′s) + rs)),
+// its terms out to e^(−46) of the n = 0 one's, and the first two moments of its exponents (each term signed), so
+// that a label's character, mean and variance follow from another's at the same β, the product being theirs alike.
+struct Numerator { double v, m1, m2; };
+Numerator numerator(const Kac &K, int a, double beta) {
+  const double P = static_cast<double>(K.p) * K.pp, x = static_cast<double>(K.p) * K.r[a] - static_cast<double>(K.pp) * K.s[a];
+  const double y = static_cast<double>(K.p) * K.r[a] + static_cast<double>(K.pp) * K.s[a], rs = static_cast<double>(K.r[a]) * K.s[a];
+  const double cut = 46 / beta;
+  double v = 0, m1 = 0, m2 = 0;
+  const auto add = [&](double E, double sign) {
+    if (E > cut) return false;
+    const double e = sign * fd::exp(-beta * E);
+    v += e; m1 += E * e; m2 += E * E * e;
+    return true;
+  };
+  add(0, 1); add(rs, -1); // n = 0
+  for (int n = 1;; n++) { // (every exponent grows with |n| past its least, under pp′n²: |x|, |y| < pp′... + rs)
+    const double base = P * n * n;
+    bool any = false;
+    for (const double k : {static_cast<double>(n), -static_cast<double>(n)}) {
+      any |= add(base + k * x, 1);
+      any |= add(base + k * y + rs, -1);
+    }
+    if (!any && base - n * std::max(std::abs(x), std::abs(y)) > cut) break;
+  }
+  return {v, m1, m2};
+}
 } // namespace
 
 void characters(Theory t, double beta, Chi *out, double *lnScale) {
@@ -205,33 +233,83 @@ void characters(Theory t, double beta, Chi *out, double *lnScale) {
   const double bt = 4 * PI * PI / beta, u = bt / beta, c24 = K.c / 24;
   Chi dual[MAX_LABELS];
   direct(K, bt, dual, 60 / bt);
+  // Only the labels light enough to count at β̃, in their order (the hotter the ring, the fewer), each with its
+  // Kac (r, s) and its character beside it; S_ak as Kac::S makes it, ±norm · sin · sin, in the same order.
+  int lr[MAX_LABELS], ls[MAX_LABELS], lp[MAX_LABELS], nl = 0;
+  double lv[MAX_LABELS], lx[MAX_LABELS], lx2[MAX_LABELS];
+  for (int k = 0; k < n; k++) {
+    if (dual[k].v == 0) continue;
+    lr[nl] = K.r[k] - 1; ls[nl] = K.s[k] - 1; lp[nl] = (K.r[k] & 1) | (K.s[k] & 1) << 1;
+    lv[nl] = dual[k].v; lx[nl] = dual[k].x; lx2[nl] = dual[k].x2; nl++;
+  }
   const double pref = lnScale ? 1 : fd::exp((bt - beta) * c24);
   if (lnScale) *lnScale = (bt - beta) * c24;
-  for (int a = 0; a < n; a++) {
+  // Each label's sums, Σ_k S_ak χ_k and the moments, four labels abreast (each summed in k's order, as one at a
+  // time would: four chains at once keep the processor busy)
+  double Fs[MAX_LABELS], F1s[MAX_LABELS], F2s[MAX_LABELS], As[MAX_LABELS];
+  const double norm = K.norm;
+  // (−1)^(1 + s_a r_k + r_a s_k) from the parities of r_k and s_k (lp), and the label's own
+  const auto sign = [&](int i, int sa, int ra) { return (1 ^ (sa & lp[i]) ^ (ra & (lp[i] >> 1))) ? -norm : norm; };
+  int a = 0;
+  for (; a + 4 <= n; a += 4) {
+    const double *r0 = &K.sinR[(K.r[a] - 1) * (K.m - 1)], *s0 = &K.sinS[(K.s[a] - 1) * K.m];
+    const double *r1 = &K.sinR[(K.r[a + 1] - 1) * (K.m - 1)], *s1 = &K.sinS[(K.s[a + 1] - 1) * K.m];
+    const double *r2 = &K.sinR[(K.r[a + 2] - 1) * (K.m - 1)], *s2 = &K.sinS[(K.s[a + 2] - 1) * K.m];
+    const double *r3 = &K.sinR[(K.r[a + 3] - 1) * (K.m - 1)], *s3 = &K.sinS[(K.s[a + 3] - 1) * K.m];
+    const int sa0 = K.s[a] & 1, ra0 = K.r[a] & 1, sa1 = K.s[a + 1] & 1, ra1 = K.r[a + 1] & 1;
+    const int sa2 = K.s[a + 2] & 1, ra2 = K.r[a + 2] & 1, sa3 = K.s[a + 3] & 1, ra3 = K.r[a + 3] & 1;
+    double F0 = 0, G0 = 0, H0 = 0, A0 = 0, F1 = 0, G1 = 0, H1 = 0, A1 = 0;
+    double F2 = 0, G2 = 0, H2 = 0, A2 = 0, F3 = 0, G3 = 0, H3 = 0, A3 = 0;
+    for (int i = 0; i < nl; i++) {
+      const int r = lr[i], s = ls[i];
+      const double v = lv[i], x = lx[i], x2 = lx2[i];
+      const double w0 = sign(i, sa0, ra0) * r0[r] * s0[s] * v, w1 = sign(i, sa1, ra1) * r1[r] * s1[s] * v;
+      const double w2 = sign(i, sa2, ra2) * r2[r] * s2[s] * v, w3 = sign(i, sa3, ra3) * r3[r] * s3[s] * v;
+      F0 += w0; G0 += w0 * x; H0 += w0 * x2; A0 += std::abs(w0);
+      F1 += w1; G1 += w1 * x; H1 += w1 * x2; A1 += std::abs(w1);
+      F2 += w2; G2 += w2 * x; H2 += w2 * x2; A2 += std::abs(w2);
+      F3 += w3; G3 += w3 * x; H3 += w3 * x2; A3 += std::abs(w3);
+    }
+    Fs[a] = F0; F1s[a] = G0; F2s[a] = H0; As[a] = A0;
+    Fs[a + 1] = F1; F1s[a + 1] = G1; F2s[a + 1] = H1; As[a + 1] = A1;
+    Fs[a + 2] = F2; F1s[a + 2] = G2; F2s[a + 2] = H2; As[a + 2] = A2;
+    Fs[a + 3] = F3; F1s[a + 3] = G3; F2s[a + 3] = H3; As[a + 3] = A3;
+  }
+  for (; a < n; a++) {
+    const double *sr = &K.sinR[(K.r[a] - 1) * (K.m - 1)], *ss = &K.sinS[(K.s[a] - 1) * K.m];
+    const int sa = K.s[a] & 1, ra = K.r[a] & 1;
     double F = 0, F1 = 0, F2 = 0, A = 0;
-    for (int k = 0; k < n; k++) {
-      if (dual[k].v == 0) continue;
-      const double w = K.S(a, k) * dual[k].v;
-      F += w; F1 += w * dual[k].x; F2 += w * dual[k].x2; A += std::abs(w);
+    for (int i = 0; i < nl; i++) {
+      const double w = sign(i, sa, ra) * sr[lr[i]] * ss[ls[i]] * lv[i];
+      F += w; F1 += w * lx[i]; F2 += w * lx2[i]; A += std::abs(w);
     }
-    if (!(F > 1e-11 * A)) {
-      // a heavy label, far under the vacuum's character: its terms cancel to rounding, so it is summed
-      // directly (it converges, being heavy), or left out where even that is under rounding
-      const double q = fd::exp(-beta), h = K.h[a];
-      double v = 0, x = 0, x2 = 0, w = fd::exp(-beta * h);
-      bool done = false;
-      for (int N = 0; N <= MAX_LEVEL; N++) {
-        const double t = (N <= KEEP ? K.d[a][N] : K.rocha(a, N)) * w, e = h + N;
-        v += t; x += t * e; x2 += t * e * e;
-        w *= q;
-        if (N > 4 && t < 1e-17 * v) { done = true; break; }
-      }
-      out[a] = done && v > 0 ? Chi{lnScale ? v * fd::exp(-*lnScale) : v, x / v, x2 / v} : Chi{0, h, h * h};
-      continue;
-    }
+    Fs[a] = F; F1s[a] = F1; F2s[a] = F2; As[a] = A;
+  }
+  // A heavy label's terms cancel to rounding, far under the vacuum's character: it is taken from the vacuum's,
+  // the two in Rocha-Caridi's form sharing their product, χ_a = χ₀ e^(−β(h_a − h₀)) Θ_a/Θ₀ (its mean and
+  // variance moved by Θ's), or left out where even that is under rounding
+  bool heavy[MAX_LABELS] = {};
+  for (a = 0; a < n; a++) {
+    const double F = Fs[a], F1 = F1s[a], F2 = F2s[a], A = As[a];
+    heavy[a] = !(F > 1e-11 * A);
+    if (heavy[a]) continue;
     const double m1 = F1 / F, x = (u + 1) * c24 - u * m1;
     const double var = (2 * u / beta) * (c24 - m1) + u * u * (F2 / F - m1 * m1);
     out[a] = {pref * F, x, var + x * x};
+  }
+  const int v0 = model(t).vacuum;
+  if (heavy[v0]) { for (a = 0; a < n; a++) if (heavy[a]) out[a] = {0, K.h[a], K.h[a] * K.h[a]}; return; } // (never: its terms all add)
+  const Numerator t0 = numerator(K, v0, beta);
+  const Chi &c0 = out[v0];
+  const double var0 = c0.x2 - c0.x * c0.x - (t0.m2 / t0.v - (t0.m1 / t0.v) * (t0.m1 / t0.v)), x0 = c0.x - K.h[v0] - t0.m1 / t0.v;
+  for (a = 0; a < n; a++) {
+    if (!heavy[a]) continue;
+    const double h = K.h[a];
+    const Numerator ta = numerator(K, a, beta);
+    if (!(ta.v > 0) || !(t0.v > 0)) { out[a] = {0, h, h * h}; continue; }
+    const double v = c0.v * fd::exp(-beta * (h - K.h[v0])) * (ta.v / t0.v);
+    const double x = x0 + h + ta.m1 / ta.v, var = var0 + ta.m2 / ta.v - (ta.m1 / ta.v) * (ta.m1 / ta.v);
+    out[a] = v > 0 && std::isfinite(v) ? Chi{v, x, var + x * x} : Chi{0, h, h * h};
   }
 }
 

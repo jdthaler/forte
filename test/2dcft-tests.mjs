@@ -324,6 +324,41 @@ test('c < 1: each Kac label\'s states by level are Rocha-Caridi\'s (counted here
     }
   }
 });
+test('c < 1: each label\'s character as the engine has it, hot or cool, is its own sum level by level: through the S-transform below β = 2 to 1e-9 where its terms do not cancel, and to 1e-12 for the heavy labels whose terms cancel to rounding (taken instead from Rocha-Caridi\'s numerator against the vacuum\'s); every label to 1e-12 of what its transform adds up', () => {
+  for (const t of ['A3', 'A12', 'D16', 'E18', 'A30', 'E29']) {
+    const mm = M.minimal(t), m = mm.m, c = mm.c;
+    // Σ_N d(N) e^(−β(h + N)) and ⟨h + N⟩, ⟨(h + N)²⟩ over the label's states
+    const sum = (a, beta) => {
+      const { r, s } = mm.kac(a), h = mm.h(a);
+      let v = 0, x = 0, x2 = 0;
+      for (let N = 0; N <= 400; N++) {
+        const d = rocha(m, r, s, N);
+        if (!d) continue;
+        const e = h + N, w = d * Math.exp(-beta * e);
+        v += w; x += w * e; x2 += w * e * e;
+        if (N > 10 && w < 1e-18 * v) break;
+      }
+      return { v, x: x / v, x2: x2 / v };
+    };
+    let heavy = 0;
+    for (const beta of [0.3, 1, 1.99]) {
+      // the transform χ_a(β) = e^((β̃ − β)c/24) Σ_b S_ab χ_b(β̃), β̃ = 4π²/β: its terms, and what they add up to
+      const got = mm.chars(beta), bt = (4 * Math.PI ** 2) / beta, k = Math.exp(((bt - beta) * c) / 24);
+      const dual = Array.from({ length: mm.labels }, (_, b) => sum(b, bt).v);
+      for (let a = 0; a < mm.labels; a++) {
+        let y = 0, A = 0;
+        for (let b = 0; b < mm.labels; b++) { const w = mm.S(a, b) * dual[b]; y += w; A += Math.abs(w); }
+        const want = sum(a, beta), what = `${t} (${mm.kac(a).r}, ${mm.kac(a).s}) at β = ${beta}`;
+        assert.ok(Math.abs(got[a].v - want.v) <= 1e-12 * k * A, `${what}: ${got[a].v} vs ${want.v}`);
+        const cancels = !(y > 1e-11 * A), rel = cancels ? 1e-12 : y > 1e-4 * A ? 1e-9 : 0;
+        heavy += cancels;
+        if (!rel) continue;
+        near(got[a].v, want.v, rel, `${what}: χ`); near(got[a].x, want.x, rel, `${what}: ⟨h⟩`); near(got[a].x2, want.x2, rel, `${what}: ⟨h²⟩`);
+      }
+    }
+    if (m >= 12) assert.ok(heavy > 0, `${t}: some labels heavy`);
+  }
+});
 test('c < 1: a quench of an A-series model is Cardy\'s state of the identity, Σ_j S₀ⱼ χ_j(2β): its open channel is the vacuum\'s character alone, e^(βc/12) Z = e^(π²c/12β) χ₀(2π²/β) (to 1e-10); its lines sum to it; the S-matrix is orthogonal and S₀ⱼ > 0', () => {
   for (const t of ['A3', 'A4', 'A5', 'A8', 'A12', 'A30']) {
     const mm = M.minimal(t), m = mm.m, c = mm.c;
@@ -1609,6 +1644,48 @@ test('CPU: ten rings struck by the lightest operator on a hot turning circle und
   }
   const share = (performance.now() - t0) / 1000;
   assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
+});
+
+// the minimal models and the theories past c = 1, where every chunk's β costs a sum over the characters
+const cpuShare = (o, rings, slide) => {
+  const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
+  e.setParams(P(o));
+  for (let i = 0; i < rings; i++) e.noteOn(40 + 3 * i, 1);
+  for (let b = 0; b < 40; b++) e.process(bL, bR, BL);
+  const n = Math.round(FS / BL), t0 = performance.now();
+  for (let b = 0; b < n; b++) {
+    if (slide) for (let i = 0; i < rings; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 0.05 * i + (0.3 * b) / n });
+    e.process(bL, bR, BL);
+  }
+  const share = (performance.now() - t0) / 1000;
+  e.destroy();
+  return share;
+};
+test('CPU: ten rings of the E₈ minimal model at m = 29, turning at 99 % of v, struck hard and held, render in under 80 % of real time', () => {
+  const share = cpuShare({ ...controlsOf('E29'), rotation: 0.99, energy: 16, cooling: 20 }, 10, false);
+  assert.ok(share < 0.8, `${(100 * share).toFixed(1)} % of real time`);
+});
+test('CPU: five heated rings of the E₈ minimal model at m = 29, each slid to its own rim speed, render in under 80 % of real time', () => {
+  const share = cpuShare({ ...controlsOf('E29'), energy: 16, cooling: 20 }, 5, true);
+  assert.ok(share < 0.8, `${(100 * share).toFixed(1)} % of real time`);
+});
+test('CPU: ten rings of the N = 1 minimal model at m = 30 struck by T + T̄ on a hot ring, each slid to its own rim speed, render in under 80 % of real time', () => {
+  const share = cpuShare({ ...controlsOf('N30'), probe: 'energy', ringTemp: 3, cooling: 20 }, 10, true);
+  assert.ok(share < 0.8, `${(100 * share).toFixed(1)} % of real time`);
+});
+test('CPU: changing Pickups apart and Ring temperature under ten hot vertex operators, each ring at its own rim speed, holds up no block past 10 ms (the rings take turns computing their spectra again)', () => {
+  const o = { probe: 'primary', momentum: 3, winding: 2, ringTemp: 3, cooling: 20 };
+  const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
+  e.setParams(P(o));
+  for (let i = 0; i < 10; i++) { e.noteOn(40 + 3 * i, 1); e.handle({ type: 'slide', key: 40 + 3 * i, value: 0.05 * i }); }
+  for (let b = 0; b < 100; b++) e.process(bL, bR, BL);
+  let worst = 0;
+  for (const ch of [{ pickups: 90, ringTemp: 2.5 }, { pickups: 10, ringTemp: 3.5 }, { pickups: 60, ringTemp: 2 }]) {
+    e.setParams(P({ ...o, ...ch }));
+    for (let b = 0; b < 40; b++) { const t = performance.now(); e.process(bL, bR, BL); worst = Math.max(worst, performance.now() - t); }
+  }
+  e.destroy();
+  assert.ok(worst < 10, `${worst.toFixed(2)} ms`);
 });
 
 test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', () => {

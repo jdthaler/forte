@@ -507,14 +507,31 @@ void tableChars(const Table &T, double beta, Chi *out, double *lnScale) {
   for (int v = 0; v < nc; v++) if (G[v] > 0) on.push_back(v);
   thread_local std::vector<char> heavy;
   heavy.assign(nc, 0);
+  // (a coset's S is its three SU(2) S's, as Table::S has it: their rows for u, read at the classes that are on)
+  const bool coset = T.kind == 'C';
+  thread_local std::vector<int> b0, b1, b2;
+  thread_local std::vector<double> twice;
+  if (coset) {
+    b0.clear(); b1.clear(); b2.clear(); twice.clear();
+    for (int v : on) {
+      const std::array<int, 3> &b = T.lab[T.rep[v]];
+      b0.push_back(b[0]); b1.push_back(b[1]); b2.push_back(b[2]); twice.push_back(T.fixedClass[v] ? 1 : 2);
+    }
+  }
+  const int no = static_cast<int>(on.size());
   for (int u = 0; u < nc; u++) {
     double y = 0, y1 = 0, y2 = 0, A = 0;
-    for (int v : on) {
-      const double S = T.S(u, v), w = S * G[v];
+    const auto add = [&](double S, int v) {
+      const double w = S * G[v];
       y += w; A += std::abs(w);
       y1 -= u1 * S * G1[v];
       y2 += S * (G2[v] * u1 * u1 - G1[v] * u2);
-    }
+    };
+    if (coset) {
+      const std::array<int, 3> &a = T.lab[T.rep[u]];
+      const double *ra = &T.sa[static_cast<std::size_t>(a[0]) * T.na], *rb = &T.sb[static_cast<std::size_t>(a[1]) * T.nb], *rc = &T.sc[static_cast<std::size_t>(a[2]) * T.nc];
+      for (int j = 0; j < no; j++) add(twice[j] * ra[b0[j]] * rb[b1[j]] * rc[b2[j]], on[j]);
+    } else for (int v : on) add(T.S(u, v), v);
     if (!(y > 1e-11 * A)) { heavy[u] = 1; continue; }
     Y[u] = y;
     const double l1 = u1 * c24 + y1 / y, d2 = u2 * c24 + y2 / y - (y1 / y) * (y1 / y);
