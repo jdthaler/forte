@@ -151,7 +151,7 @@ export const ABOUT = {
   swing: 'Swung eighths on the ride, the hi-hat on two and four, and a walking bass.',
   slowrock: 'A slow 12/8: triplets on the hi-hat and an arpeggio in the bass. Its tempo counts dotted quarters.',
   waltz: 'Oom-pah-pah: the bass on one, the chord on two and three.',
-  bossa: 'Bossa nova: the kick\'s dotted rhythm, the rim\'s clave and a shaker.',
+  bossa: 'Bossa nova: the kick’s dotted rhythm, the rim’s clave and a shaker.',
   samba: 'Samba: the surdo on two, a tambourine in sixteenths and the agogô.',
 };
 
@@ -363,7 +363,7 @@ export function attachBacking(shell, { id, styles = ['pulsetube'], about = {}, s
     if (hint) wrap.append(el('div', 'hint', hint));
     return { wrap, input, val };
   };
-  const tempo = slider('backing-tempo', 'Tempo', 'Beats a minute (in 6/8 and 12/8, dotted quarters). Each rhythm starts at its own: the pulse tube\'s is 84, its cooler\'s 1.4 cycles a second. Double-click to go back to the rhythm\'s.');
+  const tempo = slider('backing-tempo', 'Tempo', 'Beats a minute (in 6/8 and 12/8, dotted quarters). Each rhythm starts at its own: the pulse tube’s is 84, its cooler’s 1.4 cycles a second. Double-click to go back to the rhythm’s.');
   tempo.input.min = 30; tempo.input.max = 240; tempo.input.step = 1;
 
   const accWrap = el('div', 'param');

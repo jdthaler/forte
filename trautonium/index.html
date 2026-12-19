@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://forte.jthaler.net/trautonium/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Trautonium's page in Forte, playing a chord">
+  <meta property="og:image:alt" content="The Trautonium’s page in Forte, playing a chord">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="../shared/instrument.css">
@@ -34,7 +34,7 @@
     <div class="brand">
       <nav data-forte-nav></nav>
       <h1>Trautonium</h1>
-      <span class="sub">Trautwein's neon-lamp instrument (1930) and Sala's Mixtur-Trautonium: a wire for the pitch, dividers for the undertones, resonant circuits for the vowel</span>
+      <span class="sub">Trautwein’s neon-lamp instrument (1930) and Sala’s Mixtur-Trautonium: a wire for the pitch, dividers for the undertones, resonant circuits for the vowel</span>
     </div>
     <div class="status">
       <button id="start" class="primary">Start audio</button>
@@ -59,23 +59,23 @@
         <div class="card" data-perform data-view="Lamps">
           <div class="card-head"><h2>Lamps of <b id="focus-name">C4</b></h2><span class="muted" id="lamps-read"></span></div>
           <canvas id="lamps"></canvas>
-          <div class="caption">Each lamp's capacitor voltage over a few of the master's periods, from extinction (60 V) up toward striking (90 V). The master's every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can't reach in time fires on its own and slides past.</div>
+          <div class="caption">Each lamp’s capacitor voltage over a few of the master’s periods, from extinction (60 V) up toward striking (90 V). The master’s every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can’t reach in time fires on its own and slides past.</div>
         </div>
         <div class="card" data-view="Circuits">
-          <div class="card-head"><h2>Resonant circuits</h2><span class="muted">response · lines: the note's harmonics and subharmonics</span></div>
+          <div class="card-head"><h2>Resonant circuits</h2><span class="muted">response · lines: the note’s harmonics and subharmonics</span></div>
           <canvas id="circuits"></canvas>
           <div class="caption">The circuits stay where their capacitors tune them, whatever note is played. Each flash of a lamp rings them, so the harmonics that fall under a peak come out loud: move up the keyboard and different harmonics light up, as a voice keeps its vowel on every pitch.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform>
-          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the master's harmonics, and the dividers' notes</span></div>
+          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the master’s harmonics, and the dividers’ notes</span></div>
           <canvas id="spectrum"></canvas>
         </div>
         <div class="card" data-view="Spectrogram">
-          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum's markers</span></div>
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">A slide along the wire bends every harmonic together while the circuits' bands stay put. Dividers in step add lines below the note at f/2, f/3 …; a slipping divider sits a little flat of them.</div>
+          <div class="caption">A slide along the wire bends every harmonic together while the circuits’ bands stay put. Dividers in step add lines below the note at f/2, f/3 …; a slipping divider sits a little flat of them.</div>
         </div>
       </div>
       <div class="row single">

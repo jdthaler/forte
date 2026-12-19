@@ -8,9 +8,9 @@ export const TOUR = tour('clavier', [
     title: 'A string pinched by its key',
     views: ['Slow motion', 'Spectrum'],
     play: [note('A3', { dur: 2 }), riff(2.2), riff(4.2)],
-    text: `The Clavinet's ancestor is the clavichord: a key carries a metal **tangent** up into the string and holds it against it. The tangent both starts the string and becomes one end of its speaking length; the rest of the string, wrapped in yarn, stays silent.
+    text: `The Clavinet’s ancestor is the clavichord: a key carries a metal **tangent** up into the string and holds it against it. The tangent both starts the string and becomes one end of its speaking length; the rest of the string, wrapped in yarn, stays silent.
 
-The slow motion replays the last key: the tangent's flight, the string carried onto it, the ring, and the release.`,
+The slow motion replays the last key: the tangent’s flight, the string carried onto it, the ring, and the release.`,
   },
   {
     title: 'Two pickups, a comb',
@@ -25,7 +25,7 @@ Subtracting the two (the last phrase) cancels what they share and leaves a **nas
     title: 'Release: the thunk',
     views: ['Slow motion', 'Spectrogram'],
     play: [run('E2 E2 G2 A2', { step: 0.5, dur: 0.12 }), { at: 2, set: { yarn: 30 } }, run('E2 E2 G2 A2', { at: 2.1, step: 0.5, dur: 0.12 })],
-    text: `Let a key go and the tangent drops away: the whole string, its silent part included, swings free for a moment, and the **yarn** wound round it chokes every line at once. That release thunk is half the Clavinet's rhythm.
+    text: `Let a key go and the tangent drops away: the whole string, its silent part included, swings free for a moment, and the **yarn** wound round it chokes every line at once. That release thunk is half the Clavinet’s rhythm.
 
 Without the yarn (the second phrase), each release **rings on**, a minor third below the note: the whole string is longer than the speaking length.`,
   },

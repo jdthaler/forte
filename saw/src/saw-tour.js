@@ -10,7 +10,7 @@ export const TOUR = tour('saw', [
     title: 'A bowed blade',
     views: ['The saw', 'Spectrogram'],
     play: [note('A4', { dur: 3.5, vel: 0.6 }), note('E5', { at: 3.8, dur: 3.5, vel: 0.6 })],
-    text: `A saw blade, its handle held between the knees and its tip in the fingers, bent into an **S** and bowed on its smooth back edge. The note swells as the bow's stick and slip build it up, then sings nearly as a pure tone: one line in the spectrogram, wavering with the knee's vibrato.
+    text: `A saw blade, its handle held between the knees and its tip in the fingers, bent into an **S** and bowed on its smooth back edge. The note swells as the bow’s stick and slip build it up, then sings nearly as a pure tone: one line in the spectrogram, wavering with the knee’s vibrato.
 
 Where does a tone that pure come from, in a flat strip of steel with dozens of ways to vibrate?`,
   },
@@ -18,7 +18,7 @@ Where does a tone that pure come from, in a flat strip of steel with dozens of w
     title: 'Trapped where the bend turns over',
     views: ['The trap', 'The saw'],
     play: [note('C5', { dur: 4, vel: 0.6 })],
-    text: `Bending a curved sheet stretches it, so a curved blade is stiffer to waves that vary across it: the **band edge** (the line) rises on either side of the S's inflection, where the curvature is zero. The note sits in the dip between and cannot run out of it, only fade.
+    text: `Bending a curved sheet stretches it, so a curved blade is stiffer to waves that vary across it: the **band edge** (the line) rises on either side of the S’s inflection, where the curvature is zero. The note sits in the dip between and cannot run out of it, only fade.
 
 So the mode is **trapped** at the inflection, away from the hands that would soak it up, and rings on (Shankar, Bryde and Mahadevan, 2022).`,
   },
@@ -37,7 +37,7 @@ Bent tighter, the curvature also lifts the note and squeezes the mode into a nar
     play: [note('G4', { dur: 3, vel: 0.7 }), { at: 3.2, set: { bend: 2 } }, note('G4', { at: 3.4, dur: 3, vel: 0.7 })],
     text: `Struck with a felt mallet, a well-bent saw rings for seconds. Then the bend is loosened: the dip grows shallow, the mode spreads along the blade until it reaches the knees and the fingers, and the note dies in a moment.
 
-The leak is a **tunnelling** rate (Gamow's): the bounce in the dip times the chance of getting through the curved blade on either side.`,
+The leak is a **tunnelling** rate (Gamow’s): the bounce in the dip times the chance of getting through the curved blade on either side.`,
   },
   {
     title: 'No inflection, no note',
@@ -46,7 +46,7 @@ The leak is a **tunnelling** rate (Gamow's): the bounce in the dip times the cha
     play: [note('D5', { dur: 2.5, vel: 0.7 }), { at: 2.7, set: { shape: 'J' } }, note('D5', { at: 2.9, dur: 2.5, vel: 0.7 })],
     text: `Now the same blade, bent into a **J**: curved one way along its whole length. There is no inflection, so no dip in the band edge and nothing to trap the wave: it runs to the hands, and the strike gives a dull clunk (Shankar and his colleagues measured a Q of about 10, against 150 for the S).
 
-It is the bend's turning over that makes a saw sing.`,
+It is the bend’s turning over that makes a saw sing.`,
   },
   {
     title: 'The sweet spot',
@@ -61,7 +61,7 @@ Players hunt for the sweet spot with the bow, and follow it along the blade as t
     views: ['The saw', 'Spectrogram'],
     preset: 'One saw, sliding from note to note',
     play: legato('E4 A4 C5 B4 A4 E5 D5 C5', { step: 1.05 }),
-    text: `A saw is one blade, so it plays one note at a time, and the player gets from note to note by bending: the S slides along and the note slides with it, the saw's famous swoop. **One saw** plays it so: each key held while another is down slides there.
+    text: `A saw is one blade, so it plays one note at a time, and the player gets from note to note by bending: the S slides along and the note slides with it, the saw’s famous swoop. **One saw** plays it so: each key held while another is down slides there.
 
 Play a slow tune, and lean on the keys for more bow.`,
   },

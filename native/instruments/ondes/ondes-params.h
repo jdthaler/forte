@@ -69,7 +69,7 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"mode", "Playing", "Playing", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_mode, 2, nullptr, 0, kKeys_mode},
-  {"glide", "Ring's slide (key to key)", "Playing", ParamKind::continuous, 0.005, 1.5, 0.12, 0, true, true, nullptr, 0, kFormat_glide, 3},
+  {"glide", "Ring’s slide (key to key)", "Playing", ParamKind::continuous, 0.005, 1.5, 0.12, 0, true, true, nullptr, 0, kFormat_glide, 3},
   {"vibrato", "Keyboard vibrato (side to side)", "Playing", ParamKind::continuous, 0, 60, 0, 0.5, false, true, nullptr, 0, kFormat_vibrato, 2},
   {"vibRate", "Vibrato rate", "Playing", ParamKind::continuous, 3, 9, 5.5, 0.1, false, false, nullptr, 0, kFormat_vibRate, 1},
   {"press", "Pressing the key (attack)", "Intensity key", ParamKind::continuous, 0.002, 0.5, 0.03, 0, true, false, nullptr, 0, kFormat_press, 2},
@@ -89,10 +89,10 @@ inline const ParamInfo kParams[p::count] = {
   {"dR", "Résonance (D2): springs", "Diffuseurs", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_dR, 1},
   {"dM", "Métallique (D3): tam-tam", "Diffuseurs", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_dM, 1},
   {"dPalme", "Palme (D4): strings", "Diffuseurs", ParamKind::continuous, 0, 1, 0.3, 0.01, false, true, nullptr, 0, kFormat_dPalme, 1},
-  {"springT60", "Springs' ring (T60)", "Diffuseurs", ParamKind::continuous, 0.3, 8, 2.5, 0, true, false, nullptr, 0, kFormat_springT60, 1},
+  {"springT60", "Springs’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.3, 8, 2.5, 0, true, false, nullptr, 0, kFormat_springT60, 1},
   {"gongD", "Tam-tam diameter", "Diffuseurs", ParamKind::continuous, 40, 75, 55, 1, false, false, nullptr, 0, kFormat_gongD, 1},
-  {"gongT60", "Tam-tam's ring (T60 at 1 kHz)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 4, 0, true, false, nullptr, 0, kFormat_gongT60, 2},
-  {"palmeT60", "Palme strings' ring (T60)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 5, 0, true, false, nullptr, 0, kFormat_palmeT60, 2},
+  {"gongT60", "Tam-tam’s ring (T60 at 1 kHz)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 4, 0, true, false, nullptr, 0, kFormat_gongT60, 2},
+  {"palmeT60", "Palme strings’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 5, 0, true, false, nullptr, 0, kFormat_palmeT60, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

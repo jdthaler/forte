@@ -38,7 +38,7 @@ export const GROUPS = [
       { id: 'speedMax', label: 'Mallet speed at full velocity', min: 0.5, max: 6, def: 3, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
         hint: 'The mallet’s speed for velocity 1. Faster strikes squash the face further and stiffen it: louder and brighter, not just louder.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys strike (a MIDI keyboard\'s velocity does the same): the mallet\'s speed, Mallet speed at full velocity × this. Its face is a Hertzian spring (F = Kδ^3/2), so a faster mallet leaves sooner: louder and brighter.' },
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the mallet’s speed, Mallet speed at full velocity × this. Its face is a Hertzian spring (F = Kδ^3/2), so a faster mallet leaves sooner: louder and brighter.' },
     ],
   },
   {

@@ -8,14 +8,14 @@ export const TOUR = tour('pipes', [
     play: [note('C4', { dur: 3.5 }), chord('C3 G3 E4', { at: 3.6, dur: 3.5 })],
     text: `A flue pipe has no reed and nothing that moves but air. Wind from the chest leaves the flue as a thin **jet** across the mouth, toward a sharp edge, the labium. The view replays one cycle slowed to two seconds.
 
-The air sloshing in and out of the pipe deflects the jet at the flue; the bend grows on its way across and swings the jet inside or outside the labium, which pushes the air column further. The pipe's resonances (the markers) pick the pitch: every harmonic for this open pipe.`,
+The air sloshing in and out of the pipe deflects the jet at the flue; the bend grows on its way across and swings the jet inside or outside the labium, which pushes the air column further. The pipe’s resonances (the markers) pick the pitch: every harmonic for this open pipe.`,
   },
   {
     title: 'Chiff: the attack',
     views: ['Spectrogram', 'Jet in the mouth'],
     preset: 'Fast pallet: the upper modes speak first (chiff)',
     play: [run('C3 G3 C4', { step: 1.1, dur: 1 }), { at: 3.4, set: { rise: 60 } }, run('C3 G3 C4', { at: 3.5, step: 1.1, dur: 1 })],
-    text: `When the pallet under the pipe snaps open, the jet starts before the air column has settled on its fundamental, and for a few tens of milliseconds the **upper modes speak first**: the organ's chiff, the consonant before the vowel. Watch the top of each note in the spectrogram.
+    text: `When the pallet under the pipe snaps open, the jet starts before the air column has settled on its fundamental, and for a few tens of milliseconds the **upper modes speak first**: the organ’s chiff, the consonant before the vowel. Watch the top of each note in the spectrogram.
 
 The second time the pallet opens slowly (60 ms) and the pipes swell in without it.`,
   },
@@ -26,7 +26,7 @@ The second time the pallet opens slowly (60 ms) and the pipes swell in without i
     play: [run('C3 E3 G3 C4', { step: 0.8, dur: 0.75 }), { at: 3.3, set: { principal: true, gedackt: false } }, run('C3 E3 G3 C4', { at: 3.4, step: 0.8, dur: 0.75 })],
     text: `A **stopped** pipe (the Gedackt) is capped at the top. Sound reflects from the cap without inverting, so the pipe resonates at a quarter wavelength: it speaks an octave lower than an open pipe of the same length, and has **only the odd harmonics**. Hear its hollow, flute-like tone.
 
-Then the Principal, an open pipe with every harmonic: the organ's own voice.`,
+Then the Principal, an open pipe with every harmonic: the organ’s own voice.`,
   },
   {
     title: 'Overblowing, with a memory',

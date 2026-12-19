@@ -54,7 +54,7 @@ const backing = attachBacking(shell, {
   id: 'abracadabra',
   styles: ['pulsetube'],
   about: {
-    pulsetube: 'ABRACADABRA-10 cm hangs in a dilution refrigerator cooled by a pulse-tube cooler: a rotary valve lets helium at high pressure into the cold head and out again 1.4 times a second, and its thump is one of the experiment\'s main sources of vibration (Ouellet et al. 2019, the design paper). Here the cooler keeps the beat, a cycle a beat at 84 BPM: the valve\'s thunk, the gas\'s hiss in and its sigh out, the valve\'s motor ticking, and a hand clap on two and four.',
+    pulsetube: 'ABRACADABRA-10 cm hangs in a dilution refrigerator cooled by a pulse-tube cooler: a rotary valve lets helium at high pressure into the cold head and out again 1.4 times a second, and its thump is one of the experiment’s main sources of vibration (Ouellet et al. 2019, the design paper). Here the cooler keeps the beat, a cycle a beat at 84 BPM: the valve’s thunk, the gas’s hiss in and its sigh out, the valve’s motor ticking, and a hand clap on two and four.',
   },
 });
 
@@ -205,7 +205,7 @@ animate(() => {
     expect.forEach((v, b) => { if (v > floor * 1.05 || floor === 0) { excess += avg[b] - floor; m++; } });
     const T = (SEG / search.rate) * (search.n + 1) / 2;
     read = `${noteName(key)}: ${search.n} spectr${search.n === 1 ? 'um' : 'a'}, ${T.toFixed(0)} s`;
-    if (floor > 0 && m > 0) read += ` · the axion's bins ${(excess / (floor * Math.sqrt(m / search.n))).toFixed(1)} σ above the noise`;
+    if (floor > 0 && m > 0) read += ` · the axion’s bins ${(excess / (floor * Math.sqrt(m / search.n))).toFixed(1)} σ above the noise`;
   }
   $('#search-read').textContent = read;
 }, $('#search'));

@@ -5,16 +5,16 @@
   <script src="../shared/boot.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>RF Cavity Bells · Forte</title>
-  <meta name="description" content="Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell's partials.">
+  <meta name="description" content="Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell’s partials.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Forte">
   <meta property="og:title" content="RF Cavity Bells · Forte">
-  <meta property="og:description" content="Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell's partials.">
+  <meta property="og:description" content="Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell’s partials.">
   <meta property="og:url" content="https://forte.jthaler.net/cavity/">
   <meta property="og:image" content="https://forte.jthaler.net/cavity/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The RF Cavity Bells's page in Forte, playing a chord">
+  <meta property="og:image:alt" content="The RF Cavity Bells’s page in Forte, playing a chord">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="../shared/instrument.css">
@@ -59,23 +59,23 @@
         <div class="card" data-perform data-view="The cavity">
           <div class="card-head"><h2>The cavity of <b id="focus-name">C4</b></h2></div>
           <canvas id="cells"></canvas>
-          <div class="caption">The cells in section along the beam, with the accelerating passband's field in each, slowed down to a turn a second: in the π mode it points the other way in every next cell, so a bunch crossing a cell in half a period is pushed the same way in all of them. A bunch out of step, or a second bunch, leaves the cells unevenly lit; a quench turns the walls red.</div>
+          <div class="caption">The cells in section along the beam, with the accelerating passband’s field in each, slowed down to a turn a second: in the π mode it points the other way in every next cell, so a bunch crossing a cell in half a period is pushed the same way in all of them. A bunch out of step, or a second bunch, leaves the cells unevenly lit; a quench turns the walls red.</div>
         </div>
         <div class="card" data-perform>
           <div class="card-head"><h2>The passband</h2></div>
           <canvas id="passband"></canvas>
-          <div class="caption">The accelerating passband: each mode's frequency against its phase advance per cell, on the coupled cells' curve ω = ω_c/√(1 + k cos φ). A dot's size is how strongly that mode rings now; the dashed line is the beam, which rings the mode it keeps step with. The bars at the right are the higher-order passbands, TM011 to TM120, against the accelerating mode.</div>
+          <div class="caption">The accelerating passband: each mode’s frequency against its phase advance per cell, on the coupled cells’ curve ω = ω_c/√(1 + k cos φ). A dot’s size is how strongly that mode rings now; the dashed line is the beam, which rings the mode it keeps step with. The bars at the right are the higher-order passbands, TM011 to TM120, against the accelerating mode.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Spectrum">
-          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the cavity's modes, the higher passbands in amber</span></div>
+          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the cavity’s modes, the higher passbands in amber</span></div>
           <canvas id="spectrum"></canvas>
         </div>
         <div class="card" data-view="Spectrogram">
-          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum's markers</span></div>
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">Each passband is a cluster of nine lines. The higher-order ones, damped by their couplers, die first and leave the accelerating mode; a held key's bunch train pulls every mode onto the train's harmonics.</div>
+          <div class="caption">Each passband is a cluster of nine lines. The higher-order ones, damped by their couplers, die first and leave the accelerating mode; a held key’s bunch train pulls every mode onto the train’s harmonics.</div>
         </div>
         <div class="card" data-view="Modes">
           <div class="card-head"><h2>Modes of <b id="focus-name2">C4</b></h2><span class="muted">the strongest rung, loudest first</span></div>

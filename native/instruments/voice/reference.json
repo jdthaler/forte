@@ -578,7 +578,7 @@
    }
   },
   {
-   "name": "preset: Tenor with the singer's formant",
+   "name": "preset: Tenor with the singer’s formant",
    "preset": 2,
    "seconds": 1.6,
    "events": [

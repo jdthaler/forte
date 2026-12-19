@@ -578,7 +578,7 @@
    }
   },
   {
-   "name": "preset: Hahn's echo: hold a key, press the pedal",
+   "name": "preset: Hahn’s echo: hold a key, press the pedal",
    "preset": 2,
    "seconds": 1.6,
    "events": [

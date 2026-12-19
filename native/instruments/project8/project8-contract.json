@@ -34,8 +34,8 @@
   ],
   "presets": [
     {"name":"Krypton-83m in a Phase II trap","values":{"liftOn":false}},
-    {"name":"Phase II's gas: tracks a fifth of a millisecond long","values":{"liftOn":false,"gas":0.000002}},
-    {"name":"Tritium: each electron sharp by its neutrino's energy","values":{"liftOn":false,"source":"tritium"}},
+    {"name":"Phase II’s gas: tracks a fifth of a millisecond long","values":{"liftOn":false,"gas":0.000002}},
+    {"name":"Tritium: each electron sharp by its neutrino’s energy","values":{"liftOn":false,"source":"tritium"}},
     {"name":"Antenna ring: the harmonics","values":{"liftOn":false,"receiver":"antennas"}},
     {"name":"A deep trap: wide bounces, deep vibrato","values":{"liftOn":false,"depth":8}},
     {"name":"A long trap: a slow bounce","values":{"liftOn":false,"length":60,"depth":3}},

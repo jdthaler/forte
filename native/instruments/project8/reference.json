@@ -535,7 +535,7 @@
    }
   },
   {
-   "name": "preset: Phase II's gas: tracks a fifth of a millisecond long",
+   "name": "preset: Phase II’s gas: tracks a fifth of a millisecond long",
    "preset": 1,
    "seconds": 1.6,
    "events": [
@@ -578,7 +578,7 @@
    }
   },
   {
-   "name": "preset: Tritium: each electron sharp by its neutrino's energy",
+   "name": "preset: Tritium: each electron sharp by its neutrino’s energy",
    "preset": 2,
    "seconds": 1.6,
    "events": [

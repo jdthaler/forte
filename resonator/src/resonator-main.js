@@ -56,7 +56,7 @@ function info() {
     ['strings', `${s.nu} × ${(s.L * 100).toFixed(1)} cm of ${s.d > 0 ? `${(s.d * 1000).toFixed(2)} mm steel` : ''}${s.mu > 7850 * Math.PI * s.d * s.d * 0.3 ? ', copper-wound' : ''} at ${s.T.toFixed(0)} N`],
     ['stiffness', `B = ${s.B.toExponential(2)}: partial 8 is ${(1200 * Math.log2(s.partial(8) / (8 * s.f1))).toFixed(1)} ¢ sharp of the 8th harmonic`],
     ['coil', `${(s.xa * 100).toFixed(1)} % along (${(s.xa * s.L * 100).toFixed(1)} cm from the front), ${gap.toFixed(1)} mm above the strings`],
-    ['loop', `${h.length > 1 ? 'partials' : 'partial'} ${h.join(', ')} at ${fc.map((f) => f.toFixed(1)).join(', ')} Hz · ${P.loop === 'open' ? 'open loop, at the keyboard\'s pitch' : 'locked to the string'}`],
+    ['loop', `${h.length > 1 ? 'partials' : 'partial'} ${h.join(', ')} at ${fc.map((f) => f.toFixed(1)).join(', ')} Hz · ${P.loop === 'open' ? 'open loop, at the keyboard’s pitch' : 'locked to the string'}`],
     ['decay', `alone ${(6.91 / (s.partials[0].sigma + s.sigmaBridge)).toFixed(1)} s, its unisons together ${(6.91 / (s.partials[0].sigma + s.nu * s.sigmaBridge)).toFixed(1)} s (T60 of the fundamental)`],
     ['now', st ? `${st.current.toFixed(2)} A in the coil · swing ${(1000 * st.swing).toFixed(0)} µm · ${st.driven} of ${M.CHANNELS} channels driving` : 'not playing'],
   ];

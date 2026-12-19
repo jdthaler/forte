@@ -69,7 +69,7 @@ function update() {
   $('#focus-name').textContent = noteName(focus);
   $('#tube-info').textContent = `${(Lg * 100).toFixed(1)} cm long · ${(2 * P.bore * Lg * 100).toFixed(1)} cm bore`;
   $('#bif-info').innerHTML = tune.mode === 0
-    ? 'no mode is driven: Rayleigh\'s criterion fails for all of them'
+    ? 'no mode is driven: Rayleigh’s criterion fails for all of them'
     : `silence breaks at <b>β = ${tune.betaH.toFixed(3)}</b> (mode ${tune.mode})${tune.fold ? ` · fold <b>${tune.fold.toFixed(3)}</b>` : ''} · key at ${P.velocity.toFixed(2)} → <b>${(b / tune.betaH).toFixed(2)} ×</b>${tune.betaMax / tune.betaH < P.flame * 1.25 ? ` (held below the scream, ${(tune.betaMax / tune.betaH).toFixed(1)} ×)` : ''}`;
   // spectrum markers: the hot tube's modes, and the predicted harmonics of the steady note
   pred = f1 ? model.orbitAt(bif.sys, f1, b) : null;

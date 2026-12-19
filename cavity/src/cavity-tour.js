@@ -8,7 +8,7 @@ export const TOUR = tour('cavity', [
     play: [note('C4', { dur: 4 }), chord('C4 E4 G4', { at: 4, dur: 4 })],
     text: `A superconducting niobium **RF cavity**, the TESLA nine-cell design, cooled to 2 K: the accelerating structure of a linear collider. Each key is a cavity whose accelerating mode is the note, scaled down from 1.3 GHz.
 
-A passing bunch of particles leaves energy in the cavity's modes, and they ring like a bell. With losses as low as superconducting niobium, they ring for a very long time.`,
+A passing bunch of particles leaves energy in the cavity’s modes, and they ring like a bell. With losses as low as superconducting niobium, they ring for a very long time.`,
   },
   {
     title: 'Nine cells, nine modes: a passband',
@@ -42,7 +42,7 @@ Without the couplers the bell is bright; with them (the second note) the upper p
     title: 'Warmer than 2 K',
     views: ['Spectrogram', 'The cavity'],
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { temp: 4.2 } }, note('C4', { at: 2.6, dur: 2.5 }), { at: 5.1, set: { temp: 10 } }, note('C4', { at: 5.2, dur: 2 })],
-    text: `Niobium's surface resistance falls exponentially as it gets colder, so 2 K is worth the trouble: the cavity at 4.2 K (boiling helium) loses energy faster and the bell rings shorter.
+    text: `Niobium’s surface resistance falls exponentially as it gets colder, so 2 K is worth the trouble: the cavity at 4.2 K (boiling helium) loses energy faster and the bell rings shorter.
 
 Above **9.2 K**, niobium is no longer a superconductor at all: the last note is just a click.`,
   },

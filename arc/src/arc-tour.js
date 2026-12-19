@@ -8,7 +8,7 @@ export const TOUR = tour('arc', [
     play: [run('G4 G4 A4 F#4 G4 A4', { step: 0.55, dur: 0.5 })],
     text: `William Duddell, London, 1900: a carbon **arc lamp** with a coil and a capacitor across it sings, and he played *God Save the Queen* on it with a keyboard of capacitors.
 
-The arc's column has a **falling** characteristic: more current heats it, which lowers its resistance so much that the voltage across it drops. That is a negative resistance, and across a tuned circuit it pumps energy in instead of taking it out. The column itself breathes with the current, and the air around it is the loudspeaker.`,
+The arc’s column has a **falling** characteristic: more current heats it, which lowers its resistance so much that the voltage across it drops. That is a negative resistance, and across a tuned circuit it pumps energy in instead of taking it out. The column itself breathes with the current, and the air around it is the loudspeaker.`,
   },
   {
     title: 'A loop, not a line',
@@ -16,7 +16,7 @@ The arc's column has a **falling** characteristic: more current heats it, which 
     play: [note('E4', { dur: 4 })],
     text: `A steady arc sits on its static curve. Singing, the operating point runs round a **loop**: the column takes some 26 µs to heat and cool, so while the current rises it is still cool (above the curve), and while it falls still hot (below).
 
-That thermal memory sets an upper limit: an arc can't sing faster than its column can follow. Each note grows out of the arc's flicker in about a tenth of a second, a little below Kelvin's frequency (the blue tick).`,
+That thermal memory sets an upper limit: an arc can’t sing faster than its column can follow. Each note grows out of the arc’s flicker in about a tenth of a second, a little below Kelvin’s frequency (the blue tick).`,
   },
   {
     title: 'Too slow to sing high',
@@ -42,9 +42,9 @@ C5, then E5 added: the pitch steps down. Let E5 go and C5 comes back. One arc is
   {
     title: 'The talking arc',
     views: ['The arc', 'Spectrum'],
-    preset: "Simon's talking arc",
+    preset: "Simon’s talking arc",
     play: [note('C4', { dur: 5 })],
-    text: `Hermann Theodor Simon found in 1898 that a microphone's current fed into an arc makes it **speak**: the column heats and cools with the signal and reproduces it as sound, a loudspeaker with no moving parts.
+    text: `Hermann Theodor Simon found in 1898 that a microphone’s current fed into an arc makes it **speak**: the column heats and cools with the signal and reproduces it as sound, a loudspeaker with no moving parts.
 
 The page has no microphone, so a synthesised singer gliding round the vowels a–e–i–o–u feeds the arc; the keys set its note.`,
   },

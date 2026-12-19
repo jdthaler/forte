@@ -50,7 +50,7 @@ function info() {
     ['note', `${noteName(focus)} · ${fmtHz(f)}${st ? ' (sounding)' : ''}`],
     ['oscillators', `the variable one ${fmtHz(delta)} from the fixed one, near 100 kHz${st && st.drift ? ` (drifting ${st.drift >= 0 ? '+' : ''}${st.drift.toFixed(2)} Hz)` : ''}`],
     ['pull', K > 0 ? `locks within ${fmtHz(K)}: the beat is √(Δ² − K²) = ${fmtHz(model.beat(delta, K))}, its harmonics falling as ${r.toFixed(4)}ⁿ` : 'none: the beat is Δ itself, a pure sine'],
-    ['intensity key', `${F.toFixed(2)} N on the powder: ${model.levelDb(F).toFixed(1)} dB SPL${st ? '' : ' (the computer keys\' velocity)'}`],
+    ['intensity key', `${F.toFixed(2)} N on the powder: ${model.levelDb(F).toFixed(1)} dB SPL${st ? '' : ' (the computer keys’ velocity)'}`],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }

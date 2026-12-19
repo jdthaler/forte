@@ -37,7 +37,7 @@ export const GROUPS = [
       { id: 'speedMax', label: 'Clapper speed at full velocity', min: 0.3, max: 4, def: 2, step: 0.05, fmt: (v) => `${v.toFixed(2)} m/s`,
         hint: 'How fast a full baton stroke throws the ball against the bell. Faster: louder, a shorter contact and a brighter sound.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys strike (a MIDI keyboard\'s velocity does the same): C4\'s clapper flies at Clapper speed at full velocity × this, and every other at the speed that gives it the same energy (a lighter one faster). Hertz\'s contact is shorter the faster it lands, so a harder stroke is louder and a little brighter.' },
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): C4’s clapper flies at Clapper speed at full velocity × this, and every other at the speed that gives it the same energy (a lighter one faster). Hertz’s contact is shorter the faster it lands, so a harder stroke is louder and a little brighter.' },
     ],
   },
   {

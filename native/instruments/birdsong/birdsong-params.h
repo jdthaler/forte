@@ -138,7 +138,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "birdsong", .name = "Birdsong", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a songbird: air from its air sacs sets the labia of its syrinx swinging, one nonlinear oscillator whose pure Hopf whistles and buzzy saddle-node calls are a canary's and a zebra finch's, sung through its trachea and a mouth it tunes to the note.", .auSubtype = "Bird",
+    .description = "Every key a songbird: air from its air sacs sets the labia of its syrinx swinging, one nonlinear oscillator whose pure Hopf whistles and buzzy saddle-node calls are a canary’s and a zebra finch’s, sung through its trachea and a mouth it tunes to the note.", .auSubtype = "Bird",
     .vst3Id = {0x0f, 0xf6, 0x85, 0x4f, 0x34, 0x30, 0x98, 0x3b, 0x03, 0x55, 0x22, 0x1e, 0x4d, 0x6a, 0x7a, 0xbc},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 12,

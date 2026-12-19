@@ -19,8 +19,8 @@ export const INSTRUMENT = {
   modWheel: 'kick',                         // CC1: the pulse coupling, from its default up
   mpe: { bend: 48, slide: { param: 'kick', max: 0.15 } }, // MPE: a note's bend turns its lamp's resistor; its slide, how hard the others' firings kick its lamp
   aftertouch: 'opens its keyer further: a stronger flash, up to twice as loud', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
-  lift: 'how fast the key\'s supply falls: a slow lift lets the lamp flash on more and more slowly as it fades, a fast one cuts it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  strike: 'how fast the key brings its lamp\'s supply on: a soft key eases the note in, a hard one switches it on at once', // what velocity does, where it isn't how loud (shared/rise.js)
+  lift: 'how fast the key’s supply falls: a slow lift lets the lamp flash on more and more slowly as it fades, a fast one cuts it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  strike: 'how fast the key brings its lamp’s supply on: a soft key eases the note in, a hard one switches it on at once', // what velocity does, where it isn't how loud (shared/rise.js)
   faders: ['rSrc', 'mistune', 'body', 'tone', 'kick'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/huygens), built as WebAssembly. It tunes each
   // key itself (tuning, tonic, mistuning), or plays the frequency a note brings (huygens-wasm.js)

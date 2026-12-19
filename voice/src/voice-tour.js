@@ -34,7 +34,7 @@ Watch them slowed down, and the flow below: a pulse of air each cycle, **cut off
     play: [note('A2', { dur: 10, vel: 0.6 }), { at: 1.5, set: { vowel: 1 } }, { at: 3, set: { vowel: 0 } }, { at: 4.5, set: { vowel: 1 } }, { at: 6, set: { vowel: 2 } }, { at: 7.5, set: { vowel: 3 } }, { at: 9, set: { vowel: 4 } }],
     text: `The same buzz from the folds, through a tube whose shape changes: **ah, aw, oo, aw, ah, eh, ee**. The tube from the folds to the lips rings at a few frequencies, the **formants**, and boosts the harmonics near them. Two of them are enough to tell the vowels apart.
 
-The tube here is 44 short sections, each a wave scattering at every change of width (Kelly and Lochbaum, 1962). Each vowel's shape was fitted so that its formants are the averages Peterson and Barney measured from 33 men in 1952: the grey letters on the chart.`,
+The tube here is 44 short sections, each a wave scattering at every change of width (Kelly and Lochbaum, 1962). Each vowel’s shape was fitted so that its formants are the averages Peterson and Barney measured from 33 men in 1952: the grey letters on the chart.`,
   },
   {
     title: 'Pitch and vowel are separate',
@@ -53,13 +53,13 @@ The tube here is 44 short sections, each a wave scattering at every change of wi
     title: 'Breathy, whispered and pressed',
     views: ['Vocal folds', 'Spectrogram'],
     play: [note('F3', { dur: 12, vel: 0.6 }), { at: 3, set: { gap: 8 } }, { at: 6, set: { gap: 26, pressure: 6 } }, { at: 9, set: { gap: -2, pressure: 14 } }],
-    text: `Now the folds are held apart. A little, and they no longer quite meet: **breathy**, with the hiss of air through the gap (turbulence, once the flow's Reynolds number passes about 1800). Far apart, they cannot set each other going at all, and only the hiss is left, still shaped by the tract: a **whisper**. Then squeezed together: a tight, **pressed** voice.`,
+    text: `Now the folds are held apart. A little, and they no longer quite meet: **breathy**, with the hiss of air through the gap (turbulence, once the flow’s Reynolds number passes about 1800). Far apart, they cannot set each other going at all, and only the hiss is left, still shaped by the tract: a **whisper**. Then squeezed together: a tight, **pressed** voice.`,
   },
   {
-    title: 'The singer\'s formant',
+    title: 'The singer’s formant',
     views: ['Vocal tract', 'Spectrum'],
     play: [note('G3', { dur: 4, vel: 0.65 }), { at: 4, set: { larynx: 0.45 } }, note('G3', { at: 4.2, dur: 4.5, vel: 0.65 })],
-    text: `First the larynx tube just above the folds at its usual width, then narrowed to a sixth of the throat's, as trained singers do by lowering the larynx. It rings on its own near 3 kHz and gathers the formants there into one peak: the **singer's formant** (Sundberg, 1974). An orchestra is weak there, so an opera voice carries over it without a microphone.`,
+    text: `First the larynx tube just above the folds at its usual width, then narrowed to a sixth of the throat’s, as trained singers do by lowering the larynx. It rings on its own near 3 kHz and gathers the formants there into one peak: the **singer’s formant** (Sundberg, 1974). An orchestra is weak there, so an opera voice carries over it without a microphone.`,
   },
   {
     title: 'Sopranos open the jaw',
@@ -74,6 +74,6 @@ The tube here is 44 short sections, each a wave scattering at every change of wi
     views: ['Vocal tract', 'Spectrogram'],
     preset: 'Straight tone, as in 1961',
     play: daisy(),
-    text: `In 1961 John Kelly, Carol Lochbaum and Max Mathews made an IBM computer at Bell Labs sing *Daisy Bell* through this very kind of tube, one of the first songs a computer sang; Arthur C. Clarke heard it, and HAL sings it in *2001*. Two decades before, Bell Labs' **Voder** had spoken from a keyboard at the 1939 World's Fair. Here the mod wheel moves the vowel for each syllable.`,
+    text: `In 1961 John Kelly, Carol Lochbaum and Max Mathews made an IBM computer at Bell Labs sing *Daisy Bell* through this very kind of tube, one of the first songs a computer sang; Arthur C. Clarke heard it, and HAL sings it in *2001*. Two decades before, Bell Labs’ **Voder** had spoken from a keyboard at the 1939 World’s Fair. Here the mod wheel moves the vowel for each syllable.`,
   },
 ]);

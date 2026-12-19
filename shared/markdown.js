@@ -15,6 +15,28 @@
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ESC[c]);
 const indentOf = (l) => l.match(/^ */)[0].length;
+
+// Straight single quotes, typeset: ’ in a word or after one (it’s, the keys’, C4’s, C++’s, Strutt
+// et al.’s, the elided ’t of a Dutch name), ‘ where a quotation opens (after a space or a bracket,
+// before a letter). A mark that isn’t an apostrophe stays: a foot after a figure (the organ’s 16'),
+// a prime after a lone letter or in a pair (κ', x''). glued: the text follows a word that isn’t in
+// it (a template’s ${name}’s). \uE000 and \uE001 are the ends of a piece inline() set aside (code,
+// a link), which count as a word.
+const WORD = /[\p{L}\p{M}\p{N}′″)\].*_+⁺⁻₊₋\uE001]/u, LETTER = /\p{L}/u, FIGURE = /\p{N}/u, OPENS = /[\p{L}\p{N}\uE000]/u;
+export function typesetQuotes(s, glued = false) {
+  return s.replace(/'/g, (q, i) => {
+    const before = [...s.slice(Math.max(0, i - 4), i)], w = glued ? 'x' : '';
+    const b = before.at(-1) ?? w, c = before.at(-2) ?? w, a = String.fromCodePoint(s.codePointAt(i + 1) ?? 32);
+    if (b === "'" || a === "'") return q;
+    if (WORD.test(b)) {
+      if (LETTER.test(a)) return '’';
+      return FIGURE.test(b) || (LETTER.test(b) && !LETTER.test(c) && c !== "'") ? q : '’';
+    }
+    if (!OPENS.test(a)) return q;
+    return /^'(?:t|tis|twas|n|em|til|\d)(?!\p{L})/u.test(s.slice(i, i + 6)) ? '’' : '‘';
+  });
+}
+
 const blank = (l) => !l.trim();
 const HEADING = /^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
 const FENCE = /^ {0,3}```/;
@@ -154,7 +176,7 @@ function list(lines, i, out, ctx) {
 }
 
 // Inline: code spans, links and backslash escapes are set aside first, the rest
-// is escaped, then ** and * or _ emphasis. Emphasis cannot start inside a word,
+// is escaped and its quotes typeset, then ** and * or _ emphasis. Emphasis cannot start inside a word,
 // so E*, F*/F₀ and Φ_ms stay as written. (Set-aside pieces share one list per
 // document, since a link's text is rendered by a call of its own.)
 function inline(s, ctx) {
@@ -165,7 +187,7 @@ function inline(s, ctx) {
   // the destination may contain balanced parentheses, as DOIs often do: 10.1016/0022-460X(83)90…
   s = s.replace(/\[((?:[^[\]]|\[[^\]]*\])+)\]\(\s*<?((?:[^()\s<>]|\([^()\s]*\))+)>?(?:\s+"[^"]*")?\s*\)/g, (_, text, url) => hold(link(url, inline(text, ctx), ctx)));
   s = s.replace(/\\([\\`*_{}[\]()#+\-.!|<>~])/g, (_, c) => hold(esc(c)));
-  s = esc(s);
+  s = typesetQuotes(esc(s));
   s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(?<![\p{L}\p{N}*\\])\*(?=[^\s*])([\s\S]*?[^\s*])\*(?![\p{L}\p{N}*])/gu, '<em>$1</em>');
   s = s.replace(/(?<![\p{L}\p{N}_\\])_(?=[^\s_])([\s\S]*?[^\s_])_(?![\p{L}\p{N}_])/gu, '<em>$1</em>');

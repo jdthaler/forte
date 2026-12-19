@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://forte.jthaler.net/ondes/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Ondes Martenot's page in Forte, playing a chord">
+  <meta property="og:image:alt" content="The Ondes Martenot’s page in Forte, playing a chord">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="../shared/instrument.css">
@@ -34,7 +34,7 @@
     <div class="brand">
       <nav data-forte-nav></nav>
       <h1>Ondes Martenot</h1>
-      <span class="sub">Martenot's ondes musicales (1928): the beat of two oscillators, played from a keyboard or a ribbon, shaped by the drawer's timbres and sounded through the diffuseurs</span>
+      <span class="sub">Martenot’s ondes musicales (1928): the beat of two oscillators, played from a keyboard or a ribbon, shaped by the drawer’s timbres and sounded through the diffuseurs</span>
     </div>
     <div class="status">
       <button id="start" class="primary">Start audio</button>
@@ -59,23 +59,23 @@
         <div class="card" data-perform data-view="Beat">
           <div class="card-head"><h2>The beat of <b id="focus-name">C4</b></h2><span class="muted" id="beat-read"></span></div>
           <canvas id="beat"></canvas>
-          <div class="caption">Left, the phase φ between the two oscillators, going round once per cycle of the note; its speed, Δ − K sin φ, is drawn around the circle. The pull slows it on one side and hurries it on the other, so a strong pull at a low note lingers and snaps round. Right, one cycle of what the drawer's timbres make of it, slowed down.</div>
+          <div class="caption">Left, the phase φ between the two oscillators, going round once per cycle of the note; its speed, Δ − K sin φ, is drawn around the circle. The pull slows it on one side and hurries it on the other, so a strong pull at a low note lingers and snaps round. Right, one cycle of what the drawer’s timbres make of it, slowed down.</div>
         </div>
         <div class="card" data-view="Diffuseurs">
-          <div class="card-head"><h2>Diffuseurs</h2><span class="muted">where each rings · bars: the note's harmonics</span></div>
+          <div class="card-head"><h2>Diffuseurs</h2><span class="muted">where each rings · bars: the note’s harmonics</span></div>
           <canvas id="diffuseurs"></canvas>
-          <div class="caption">Each loudspeaker that is on, as the lines it rings at: the springs' modes (below the transition F<sub>C</sub> they crowd toward it), the tam-tam's modes, denser the higher they go, and the palme's 24 strings, two chromatic octaves. A harmonic of the note that lands near a line sets it ringing.</div>
+          <div class="caption">Each loudspeaker that is on, as the lines it rings at: the springs’ modes (below the transition F<sub>C</sub> they crowd toward it), the tam-tam’s modes, denser the higher they go, and the palme’s 24 strings, two chromatic octaves. A harmonic of the note that lands near a line sets it ringing.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform>
-          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the note's harmonics</span></div>
+          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the note’s harmonics</span></div>
           <canvas id="spectrum"></canvas>
         </div>
         <div class="card" data-view="Spectrogram">
-          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum's markers</span></div>
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">A slide along the ribbon bends every harmonic together. With the diffuseurs on, lines stay behind after each note: the tam-tam's halo, the springs' chirps, the palme's strings.</div>
+          <div class="caption">A slide along the ribbon bends every harmonic together. With the diffuseurs on, lines stay behind after each note: the tam-tam’s halo, the springs’ chirps, the palme’s strings.</div>
         </div>
       </div>
       <div class="row single">

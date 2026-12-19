@@ -26,7 +26,7 @@ Each note is a brief chirped knock. The overtones (n = 1, 2) are damped faster s
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { spinU: 4, t0: 10, overtones: 0.4 } }, note('C4', { at: 2.6, dur: 3.5 })],
     text: `A spinning hole drags spacetime round with it. The co-rotating modes **rise** in pitch and ring **longer** as the spin grows: watch the dots climb in the quasinormal spectrum.
 
-As a → 1 the l = m modes slide onto m times the horizon's angular velocity (dashed) and nearly stop damping: a near-extremal hole rings like a real bell, and its modes line up almost as harmonics.`,
+As a → 1 the l = m modes slide onto m times the horizon’s angular velocity (dashed) and nearly stop damping: a near-extremal hole rings like a real bell, and its modes line up almost as harmonics.`,
   },
   {
     title: 'How it was struck',
@@ -35,14 +35,14 @@ As a → 1 the l = m modes slide onto m times the horizon's angular velocity (da
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { massRatio: 1.2 } }, note('C4', { at: 2.6, dur: 2.5 })],
     text: `Which modes ring depends on the merger. Two nearly equal holes make a remnant symmetric enough that the odd-m modes (like (3,3)) barely appear. A **lopsided** merger, one hole eight times the other, rings them clearly: extra partials, a richer timbre.
 
-So the ringdown's spectrum tells you about the hole *and* how it was made: black-hole spectroscopy.`,
+So the ringdown’s spectrum tells you about the hole *and* how it was made: black-hole spectroscopy.`,
   },
   {
     title: 'Chirp, merger, ringdown',
     views: ['Gravitational waves of the last note', 'Spectrogram'],
     preset: 'Inspiral + merger + ringdown (LIGO chirp)',
     play: [note('C4', { dur: 4 }), note('G3', { at: 4, dur: 4 })],
-    text: `The whole event, as LIGO heard it in 2015: two holes spiralling in, the wave's frequency and amplitude **chirping** up as they close, the merger, then the ringdown you have been playing.
+    text: `The whole event, as LIGO heard it in 2015: two holes spiralling in, the wave’s frequency and amplitude **chirping** up as they close, the merger, then the ringdown you have been playing.
 
 The rising sweep is the inspiral; the abrupt end is the remnant settling down.`,
   },

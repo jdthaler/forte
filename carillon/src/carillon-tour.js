@@ -8,7 +8,7 @@ export const TOUR = tour('carillon', [
     play: [note('G4', { dur: 5, vel: 0.6 })],
     text: `A bell is a thick, curved shell. Its modes are named by where they vibrate: the **hum** an octave below, the **prime**, the minor-third **tierce**, the **quint**, the **nominal** an octave above, and higher ones. The founder turns metal off the inside, the *rib*, until these sit in a chord.
 
-The view draws the bell cut through its axis with one partial's shape moving and its nodal circles dashed; beside it, the lip seen from below, with that partial's lobes.`,
+The view draws the bell cut through its axis with one partial’s shape moving and its nodal circles dashed; beside it, the lip seen from below, with that partial’s lobes.`,
   },
   {
     title: 'The strike note: a pitch that isn’t there',
@@ -22,9 +22,9 @@ The curve is subharmonic summation, a model of the ear: each partial votes for e
     title: 'Minor and major third bells',
     views: ['Strike note', 'Spectrum'],
     play: [chord('C4 E4 G4', { dur: 3.5 }), { at: 3.5, set: { profile: 'major' } }, chord('C4 E4 G4', { at: 3.6, dur: 4 })],
-    text: `A traditional bell's tierce is a **minor** third above its prime, so every bell carries a minor chord inside it, and a major chord on a carillon is always tinged with minor.
+    text: `A traditional bell’s tierce is a **minor** third above its prime, so every bell carries a minor chord inside it, and a major chord on a carillon is always tinged with minor.
 
-The second chord is on major-third bells, a profile the Eijsbouts foundry developed with the Eindhoven University of Technology by optimising the rib's shape: the tierces rise to major thirds and the chord sounds sweeter.`,
+The second chord is on major-third bells, a profile the Eijsbouts foundry developed with the Eindhoven University of Technology by optimising the rib’s shape: the tierces rise to major thirds and the chord sounds sweeter.`,
   },
   {
     title: 'Warble: a bell not quite round',

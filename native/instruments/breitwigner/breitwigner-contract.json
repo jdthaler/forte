@@ -41,7 +41,7 @@
     {"name":"Υ(1S): 5.7 ppm, the narrowest here","values":{"width":0.00000571}},
     {"name":"Formed slowly: the η′ swells for 0.3 s, then rings","values":{"width":0.000196,"formation":0.3}},
     {"name":"A ρ fed while held: a steady tone, formation balancing decay","values":{"width":0.19,"formation":1}},
-    {"name":"Sargent's rule: Γ ∝ M⁵, a bass that rings under a treble of ticks","values":{"width":0.002,"power":5}},
+    {"name":"Sargent’s rule: Γ ∝ M⁵, a bass that rings under a treble of ticks","values":{"width":0.002,"power":5}},
     {"name":"One lifetime for every key: Γ the same in hertz","values":{"width":0.002,"power":0}}
   ]
 }

@@ -150,7 +150,7 @@ function update() {
   }
   const S = model.stringDesign(focus, 'back', P), parts = model.stringPartials(S, P).partials;
   $('#scale-read').textContent = `${noteName(focus)} 8′: ${(S.L * 1000).toFixed(0)} mm ${S.mat.name} ⌀${(S.d * 1000).toFixed(2)} · ${S.T.toFixed(0)} N · B ${S.B.toExponential(1)} · T₆₀ ${t60(parts[0].sigma).toFixed(1)} s`;
-  $('#scale-read').title = `${noteName(focus)}, back 8′ string: length, wire, tension (stress ${(S.stress / 1e9).toFixed(2)} GPa), inharmonicity, and its fundamental's decay time`;
+  $('#scale-read').title = `${noteName(focus)}, back 8′ string: length, wire, tension (stress ${(S.stress / 1e9).toFixed(2)} GPa), inharmonicity, and its fundamental’s decay time`;
   combState = { reg, P };
   // the spectrogram's ticks: each plucking row's comb notches, at k·f₁/β
   const notches = [];

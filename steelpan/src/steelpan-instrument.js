@@ -24,7 +24,7 @@ export const INSTRUMENT = {
   space: 'sustain',                     // Space and CC64: keeps the hands off the notes after key-up
   modWheel: 'roll',                     // CC1: the roll
   mpe: { bend: 0.5, way: 'up', slide: { param: 'along', max: 0.95 } }, // a note's own bend, a hand pressing its rim (up only, a quarter tone at most); its slide moves its sticks from the centre towards the note's edge, at the stroke
-  glide: 'a hand pressing the note\'s rim: up to a quarter tone sharp', // what a note's own bend does
+  glide: 'a hand pressing the note’s rim: up to a quarter tone sharp', // what a note's own bend does
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a sustainer under the note holds it as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the hand muting on release: a slow lift lands gently (a longer tail), a fast one firmly; with the notes let ring, a fast lift rests the stick on the note a moment', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

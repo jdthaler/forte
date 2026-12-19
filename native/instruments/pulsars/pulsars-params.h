@@ -30,7 +30,7 @@ inline const FormatSegment kFormat_dm[] = {{kNoLimit, "", " pc/cm³", 1, 0, 1, f
 inline const FormatSegment kFormat_scatter[] = {{0.09999999999999999, "× ", "", 1, 0, 3, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_freq[] = {{999.9999999999999, "", " MHz", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " GHz", 0.001, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_bandwidth[] = {{kNoLimit, "", " % of the frequency", 100, 0, 0, false, false, false, false}};
-inline const char *const kChoices_dedisp[] = {"None: the band's total power", "Filterbank: each channel's delay taken out", "Coherent: the plasma's effect undone"};
+inline const char *const kChoices_dedisp[] = {"None: the band’s total power", "Filterbank: each channel’s delay taken out", "Coherent: the plasma’s effect undone"};
 inline const char *const kKeys_dedisp[] = {"none", "filterbank", "coherent"};
 namespace dedisp_ { enum : int { none, filterbank, coherent }; }
 inline const FormatSegment kFormat_channels[] = {{kNoLimit, "", " channels", 1, 0, 0, false, false, false, false}};
@@ -134,7 +134,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "pulsars", .name = "Pulsars", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a spinning neutron star whose radio beam sweeps past the Earth at the note, as fast as the millisecond pulsars spin: the shape of the beam and where our sightline cuts it set the tone, and the Galaxy's plasma smears and sweeps each pulse on its way.", .auSubtype = "Puls",
+    .description = "Every key a spinning neutron star whose radio beam sweeps past the Earth at the note, as fast as the millisecond pulsars spin: the shape of the beam and where our sightline cuts it set the tone, and the Galaxy’s plasma smears and sweeps each pulse on its way.", .auSubtype = "Puls",
     .vst3Id = {0x0c, 0x69, 0x2a, 0xaf, 0x38, 0xfd, 0x5e, 0x77, 0x16, 0x81, 0xea, 0xd1, 0x4c, 0xb6, 0x04, 0x4d},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 12,

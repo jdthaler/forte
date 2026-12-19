@@ -45,13 +45,13 @@ function update() {
   spectrum.set(f, plan.fm.slice(0, n).map((fm, j) => ({ f: fm, alpha: j === 0 ? 0.95 : 0.35 })));
   $('#focus-name').textContent = `${noteName(focus)} · ${fmtHz(f)}`;
   const where = `${fmtCm(plan.s * model.LEN * plan.lambda)} from the handle, where the blade is ${fmtCm(plan.W)} wide`;
-  const scaled = Math.abs(plan.lambda - 1) > 1e-6 ? `, on a saw ${plan.lambda > 1 ? `${plan.lambda.toFixed(1)}× as big` : `${(1 / plan.lambda).toFixed(1)}× as small`} (past a 26-inch saw's compass)` : '';
+  const scaled = Math.abs(plan.lambda - 1) > 1e-6 ? `, on a saw ${plan.lambda > 1 ? `${plan.lambda.toFixed(1)}× as big` : `${(1 / plan.lambda).toFixed(1)}× as small`} (past a 26-inch saw’s compass)` : '';
   const rows = [['the S', `turns over ${where}${scaled}`]];
   if (isS()) {
     rows.push(['the trap', `ε = ${plan.eps2.toFixed(3)}: the mode spans ±${fmtCm(plan.ell[0])} along the blade, and the next one up is at ${(plan.fm[1] / f).toFixed(3)}× the note`]);
     rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (the steel and the air alone: ${fmtT(t60(plan.sigma[0] - plan.leak[0]))}; leaking to the hands: ${plan.leak[0] > 1e-9 ? fmtT(t60(plan.leak[0])) : 'never'})`]);
   } else {
-    rows.push(['the trap', 'none: a J never turns over, so the note\'s waves run out to the hands']);
+    rows.push(['the trap', 'none: a J never turns over, so the note’s waves run out to the hands']);
     rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (Q ≈ ${model.Q_J}, as Shankar, Bryde and Mahadevan measured a J)`]);
   }
   rows.push(P.excite === 'bow'

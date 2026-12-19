@@ -21,7 +21,7 @@ export const INSTRUMENT = {
   modWheel: { param: 'dm', max: 400 },  // CC1: the electrons on the way, from the DM set up to 400 pc/cm³
   mpe: { bend: 0.1, slide: true },      // MPE: a spin cannot bend, but its binary orbit Doppler-shifts it; CC74 is each pulsar's own DM, its own distance
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
-  aftertouch: 'its beam\'s brightness: up to twice as bright', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  aftertouch: 'its beam’s brightness: up to twice as bright', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   glide: 'its binary orbit toward us or away: a Doppler shift of a few cents', // what a note's own bend does
   lift: 'a slow lift fades the pulse train out before the pulsar switches off; a fast one cuts it, the dispersed tail too', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['alpha', 'sightline', 'jitter', 'freq', 'dm'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)

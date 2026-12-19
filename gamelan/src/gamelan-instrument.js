@@ -20,7 +20,7 @@ export const INSTRUMENT = {
   space: 'sustain',                     // Space and CC64: lifts the damping hand
   modWheel: 'ombak',                    // CC1: the pairs' beat
   mpe: { bend: 0.1, way: 'down', slide: true }, // MPE: a note's own bend, a hand pressing its bar's end or its gong's rim (down only, ten cents at most); CC74 is a note's own pair's beat
-  glide: 'a hand pressing the bar\'s end: a few cents flat', // what a note's own bend does
+  glide: 'a hand pressing the bar’s end: a few cents flat', // what a note's own bend does
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a bow on the bar or gong holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the damping hand: on release, a slow lift lets it settle gently (a longer tail) and a fast one stops the bar; damping at the next stroke, a fast lift damps at once', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

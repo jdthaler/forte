@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { renderMarkdown } from '../shared/markdown.js';
+import { renderMarkdown, typesetQuotes } from '../shared/markdown.js';
 import { INSTRUMENTS } from '../shared/registry.js';
 
 let failures = 0;
@@ -35,6 +35,17 @@ test('headings, paragraphs, bold, italics, code and links', () => {
   assert.match(h, /<h3 id="about-sub">Sub<\/h3>/);
   assert.ok(!h.includes('Title'), 'the # title is returned separately');
   assert.equal(renderMarkdown('# Title\n\n## A\n\n## A').sections.map((s) => s.id).join(' '), 'a a-2');
+});
+test('quotes are typeset as How it works shows them: ’ and ‘, but feet, primes and code stay', () => {
+  const cases = {
+    "it's, the keys' sound, C4's, C++'s, a³Σg⁺'s, Strutt et al.'s, (2)'s": 'it’s, the keys’ sound, C4’s, C++’s, a³Σg⁺’s, Strutt et al.’s, (2)’s',
+    "the 'sound' of, (van 't Veer 2011), the '80s": 'the ‘sound’ of, (van ’t Veer 2011), the ’80s',
+    "a 16' drawbar, κ' falls, 1/√(ω'/ω), δ_c' = 3φ', x'' = −x": "a 16' drawbar, κ' falls, 1/√(ω'/ω), δ_c' = 3φ', x'' = −x",
+  };
+  for (const [from, to] of Object.entries(cases)) assert.equal(typesetQuotes(from), to);
+  assert.equal(typesetQuotes("'s level", true), '’s level', 'after a word that isn’t in the text');
+  assert.equal(md("The `C++`'s *Star*'s [page](https://a.test/)'s 'x'"), '<p>The <code>C++</code>’s <em>Star</em>’s <a href="https://a.test/" target="_blank" rel="noopener">page</a>’s ‘x’</p>');
+  assert.equal(md("`it's`\n\n  x' = y'"), "<p><code>it's</code></p>\n<pre class=\"eq\">x' = y'</pre>");
 });
 test('link targets may contain balanced parentheses (DOIs often do)', () => {
   const h = md('See [doi:10.1016/0022-460X(83)90508-2](https://doi.org/10.1016/0022-460X(83)90508-2) (Perrin 1983).');

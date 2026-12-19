@@ -97,11 +97,11 @@ inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::nois
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::stream, 0.4}, {p::streamSpeed, 700}};
 inline const Preset kPresets[] = {
   {"ABRACADABRA-10 cm and a strongly coupled axion", kPreset0, 2},
-  {"At the CAST limit: lost in the SQUID's noise", kPreset1, 3},
+  {"At the CAST limit: lost in the SQUID’s noise", kPreset1, 3},
   {"A meter-scale toroid at 5 T hears it", kPreset2, 5},
   {"A cold stream beside the halo: beats", kPreset3, 3},
   {"A cold halo: long, slow swells", kPreset4, 3},
-  {"A galaxy cluster's hot halo: a band of noise", kPreset5, 3},
+  {"A galaxy cluster’s hot halo: a band of noise", kPreset5, 3},
   {"A slow magnet: notes that charge up", kPreset6, 3},
   {"A noiseless SQUID: the axion alone", kPreset7, 3},
   {"A fast stream (700 km/s): a second line, sharp of the halo", kPreset8, 4},
@@ -120,7 +120,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "abracadabra", .name = "ABRACADABRA", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a universe whose dark matter is an axion of that key's mass, heard as the ABRACADABRA experiment would hear it: a toroidal magnet turns the axion into a faint flux through a pickup loop, a tone that swells and fades as the halo's waves drift in and out of step, over the hiss of the SQUID.", .auSubtype = "Abra",
+    .description = "Every key a universe whose dark matter is an axion of that key’s mass, heard as the ABRACADABRA experiment would hear it: a toroidal magnet turns the axion into a faint flux through a pickup loop, a tone that swells and fades as the halo’s waves drift in and out of step, over the hiss of the SQUID.", .auSubtype = "Abra",
     .vst3Id = {0x20, 0x40, 0x96, 0xbe, 0x6f, 0x77, 0xac, 0xeb, 0x6f, 0x8e, 0x3b, 0xa8, 0x09, 0x7a, 0x76, 0x47},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 9,

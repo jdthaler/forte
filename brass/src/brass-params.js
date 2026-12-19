@@ -27,7 +27,7 @@ export const GROUPS = [
       { id: 'plunger', label: 'Plunger mute (over the bell)', perform: true, strip: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v === 0 ? 'off' : `${pct(v)} closed`),
         hint: 'A rubber plunger held over the bell. Closing it reflects the treble back into the horn instead of letting it out: the classic wah. Mod wheel and an MPE slide move it.' },
       { id: 'bellSize', label: 'Bell size', min: 0.6, max: 1.5, def: 1, step: 0.01, fmt: times,
-        hint: 'The bell\'s mouth wider or narrower, its flare redrawn to meet it. A wide bell lets the treble out sooner (bright and open); a narrow one keeps more of it in the horn (darker, and the high partials stronger and easier). Applies to new notes.' },
+        hint: 'The bell’s mouth wider or narrower, its flare redrawn to meet it. A wide bell lets the treble out sooner (bright and open); a narrow one keeps more of it in the horn (darker, and the high partials stronger and easier). Applies to new notes.' },
     ],
   },
   {
@@ -36,7 +36,7 @@ export const GROUPS = [
       { id: 'breath', label: 'Breath (blowing pressure)', perform: true, min: 0.3, max: 2, def: 1, step: 0.01, fmt: times,
         hint: 'How hard the player blows for each velocity: the pressure in the mouth, from about 0.5 kPa (pianissimo) to 5.5 kPa (fortissimo) at C4, more for high notes. Aftertouch blows up to half as hard again, a crescendo on a held note.' },
       { id: 'lipTension', label: 'Lip tension', min: -300, max: 300, def: 0, step: 1, fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(0)} ¢ from the usual`,
-        hint: 'How tight the lips are for each note: their own resonance against the horn\'s. Tighter lips buzz brighter and speak quicker, then jump to the next partial up; looser ones play darker and fall to the partial below. The player\'s ear moves the slide to keep the note in tune either way.' },
+        hint: 'How tight the lips are for each note: their own resonance against the horn’s. Tighter lips buzz brighter and speak quicker, then jump to the next partial up; looser ones play darker and fall to the partial below. The player’s ear moves the slide to keep the note in tune either way.' },
       { id: 'lipQ', label: 'Lip damping (Q)', min: 3, max: 20, def: 10, step: 0.1, log: true, fmt: (v) => `Q ${v.toFixed(1)}`,
         hint: 'How long the lips would ring on their own: soft, damp lips (low Q) need more breath to start but bend and slur easily; firmer ones (high Q) start sooner and buzz more.' },
       { id: 'tongue', label: 'Tonguing (attack)', min: 2, max: 80, def: 12, log: true, fmt: (v) => `${v.toFixed(0)} ms`,

@@ -8,7 +8,7 @@ export const OCTAVES = 2;           // a part's octave: −2 … +2
 export const LEVEL = { min: -30, max: 6, def: 0 }; // a part's level, dB
 export const VOLUME = {
   id: 'volume', label: 'Volume', min: -30, max: 6, def: 0, step: 0.5, unit: 'dB', strip: true,
-  hint: 'Every instrument here together, in decibels, before the limiter that keeps their sum from clipping. Each instrument\'s own Level sets how it sits against the others.',
+  hint: 'Every instrument here together, in decibels, before the limiter that keeps their sum from clipping. Each instrument’s own Level sets how it sits against the others.',
 };
 export const STORE = 'forte/combine/v1';
 export const MINE = 'forte/combine/combinations/v1'; // your combinations, in this browser
