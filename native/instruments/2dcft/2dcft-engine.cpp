@@ -49,7 +49,15 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
   Boundary k;
   if (!quench || !quenchable(t)) return k;
   if (t == CIRCLE || t == ORBIFOLD) { k.neumann = b.neumann; if (t == ORBIFOLD) k.at = std::clamp(b.at, 0.0, 1.0); }
-  else if (isMinimal(t)) {
+  else if (isMinimal(t) && minimalSide(t)) {
+    // a D or E model's (x, a): the A side's index held to its range, as the one of x and hA − x that is smaller (they
+    // weigh the states alike), and the node to the graph's
+    const int m = minimalM(t);
+    const bool onS = minimalSide(t) == 's';
+    const int hA = onS ? m : m + 1, x = std::clamp(onS ? b.r : b.s, 1, hA - 1), a = std::clamp(onS ? b.s : b.r, 1, minimalNodes(t));
+    const int y = std::min(x, hA - x);
+    k.r = onS ? y : a; k.s = onS ? a : y;
+  } else if (isMinimal(t)) {
     // its label, (r, s) or its partner (m − r, m + 1 − s), as the one with r ≤ m − 1, s ≤ m and the smaller r
     const int m = minimalM(t), r = std::clamp(b.r, 1, m - 1), s = std::clamp(b.s, 1, m);
     if (2 * r > m) { k.r = m - r; k.s = m + 1 - s; } else { k.r = r; k.s = s; }

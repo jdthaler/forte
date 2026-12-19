@@ -46,6 +46,8 @@ bool isMinimal(Theory t);
 bool isRational(Theory t);      // a minimal model or any theory after them: no radius, a finite set of representations
 int minimalM(Theory t);         // its m
 char minimalSeries(Theory t);   // 'A', 'D' or 'E'
+char minimalSide(Theory t);     // a D or E model's: the side its graph is on, 'r' or 's' (0 on the A series)
+int minimalNodes(Theory t);     // and its nodes (2dcft-minimal.h)
 double centralCharge(Theory t); // 1 on the c = 1 catalog
 
 constexpr int MAX_PARTS = 5;     // circle partition functions in a theory's sum, at most
@@ -276,8 +278,10 @@ bool quenchable(Theory t);
 // 2g² cos²(πm·at) and no twisted state; at either end the fractional brane above (half the point's
 // untwisted state and the twisted one). On a minimal model of the A series, Cardy's state of the Kac
 // label (r, s), Σ_j S_aj/√S_0j |j⟩⟩, its states weighed by S_aj²/S_0j (the identity's, (1, 1), is
-// the one above; a label past the table's edge is taken at it). The theories past c = 1 keep the
-// identity's.
+// the one above; a label past the table's edge is taken at it). On the D and E series, (r, s) with
+// the index on the side of the model's graph a node of it (Behrend, Pearce, Petkova and Zuber: the
+// states (x, a), 2dcft-minimal.h boundaryWeight; (1, 1) the identity's). The theories past c = 1
+// keep the identity's (Ising times a minimal model the two identities' together).
 struct Boundary {
   bool neumann = false; double at = 0; int r = 1, s = 1;
   bool operator==(const Boundary &) const = default;
