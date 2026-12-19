@@ -40,6 +40,10 @@
 
 #include "2dcft-model.h"
 
+// The model is the 2D CFT model's (jdthaler/2dcft, namespace cft::model), which PhuzzBox's Conformal Ring
+// plays too; the engine names it as its own, as it did when the model lived here.
+namespace forte::cft { using namespace ::cft::model; }
+
 namespace forte::cft::massive {
 
 // Which free fermion: none (the theory is no free-fermion point, or the mass is 0), the Ising model, the Dirac fermion.
