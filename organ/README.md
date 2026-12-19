@@ -175,6 +175,42 @@ window's Space bar flips it, and CC11 is the expression pedal. Ten keys with
 every drawbar out, chorus, drive and the Leslie take about 2.5 % of a core
 in C++.
 
+## What to listen for
+
+`examples/organ/`, each isolating one effect:
+
+1. **Jazz comping**: the Jazz trio registration (88 8000 000) with fast
+   3rd-harmonic percussion, chorus C3 and the Leslie slow, playing minor
+   sevenths, a G7 with a legato line on top, a C major ninth and a run to G5.
+   The percussion is single-trigger: the legato line, played without lifting
+   every key, does not re-strike it.
+2. **Full organ, Leslie slow, fast, slow**: a C major chord on every drawbar,
+   with the Leslie switched to fast at 2.5 s and back at 6 s. The light horn
+   reaches its new speed in about 0.7 s and the heavy drum in about 4.5 s, so
+   the change sounds like two things happening.
+3. **Motor switched off mid-chord**: a C chord on the jazz registration
+   without percussion. At 2 s the motor stops and the generator coasts down,
+   pitch and level falling together.
+4. **Tuning: real gears, then ideal harmonics**: C3, E3, G3 and C4 on every
+   drawbar, dry. With the real gears, coinciding tones come from the same
+   wheel, so the tempered chord cannot beat. With ideal harmonics, C's 5th
+   harmonic beats against E's 4th, as an acoustic instrument's would.
+5. **Key click: hard contacts, then a click filter**: C–E–G–C up and down on
+   the 8′ and 4′ alone, with the contacts bouncing; then the same with
+   contacts that close over 1.5 ms and don't bounce. The click becomes a soft
+   onset.
+6. **Scanner vibrato V3, then chorus C3**: a C major triad on 00 8600 000,
+   without the Leslie. The vibrato darkens the tone (the delay line cuts off
+   near 6 kHz); the chorus mixes it with the dry signal.
+7. **Rock grind**: the overdriven Rock grind registration (88 8800 000) on
+   power chords, through the tube drive and the fast Leslie.
+8. **50 Hz mains on a 60 Hz organ**: a C chord on the Ballad registration
+   (80 8000 000), then the same with the motor on 50 Hz mains: the whole organ
+   drops 316 ¢, a minor third flat.
+
+Regenerate the demos with `node tools/render-organ.mjs`. Run the tests with
+`node test/organ-tests.mjs`.
+
 ## Files
 
 ```
