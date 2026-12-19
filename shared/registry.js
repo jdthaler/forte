@@ -369,6 +369,15 @@ export const INSTRUMENTS = [
     accent: '#e08a5f',
   },
   {
+    id: 'calliope', name: 'Steam Calliope', section: 'experimental', ready: true, version: '0.1.0', trim: -3,
+    plugin: { code: 'Call', ready: true },
+    after: 'Joshua Stoddard’s steam calliope (1855) and the Delta Queen’s (1923)',
+    tagline: 'Whistles blown by a boiler’s steam: cold bells sound flat until the steam warms them, chords sag the pressure, and far across the water the air takes the top off.',
+    physics: 'Steam jets · whistles as stopped flue pipes · the speed of sound in a warming bell · boiler and line',
+    vibrates: 'air', notes: 'hold',
+    accent: '#e3c06b',
+  },
+  {
     id: 'pyrophone', name: 'Pyrophone', section: 'experimental', ready: true, version: '0.12.0', trim: -3.5,
     plugin: { code: 'Pyro', ready: true },
     after: "Frédéric Kastner's flame organ (1873)",

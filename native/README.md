@@ -27,8 +27,8 @@ instruments/<slug>/                 a ported instrument: engine, model, generate
                                     hydrogen, trautonium, hydraulis, cuore, hurdygurdy, ionchain, telharmonium,
                                     resonator, regal, chladni, ondes, cellulophone, voice, birdsong,
                                     clavichord, planets, pulsars, drums, dunes, brass, nmr, gamelan,
-                                    marimba, cimbalom, saw, tubular, cristal, breitwigner, 2dcft and
-                                    fortepiano;
+                                    marimba, cimbalom, saw, tubular, cristal, breitwigner, 2dcft,
+                                    fortepiano and calliope;
                                     docs/INSTRUMENT_GUIDE.md,
                                     "The native port")
 tests/                              native unit tests (CTest); tests/smoke, a test instrument
