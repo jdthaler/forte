@@ -12,6 +12,7 @@
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/press.h"
+#include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
 
@@ -36,13 +37,18 @@ double fixedMax(Theory t);
 
 constexpr int QUENCH_MAX = 4096; // a quenched ring's kinds of state, at most (its cut keeps them under 1500)
 
-// What a scratch for Ring::lines needs: a power and an index for every line a ring can have, and a
-// quenched ring's states.
+// A massive ring's patterns (2dcft-massive.h): the most any of the three catalogs has, with their groups.
+int massiveMost();
+// What a scratch for Ring::lines needs: a power and an index for every line a ring can have, a quenched ring's
+// states, and a massive ring's lines' energies and keys.
 struct Scratch {
-  std::vector<double> power;
-  std::vector<int> index;
+  std::vector<double> power, energy, weight, nodeRe, nodeIm; // (weight: a massive ring's patterns'; nodeRe, nodeIm: its nodes' cross-spectra)
+  std::vector<int> index, from; // (from: a massive line's pattern, or −1 − its group)
+  std::vector<uint32_t> key;
   std::vector<QuenchLine> q;
-  Scratch() : power(std::max(catalog().most + MAX_FAMILIES, QUENCH_MAX)), index(power.size()), q(QUENCH_MAX) {}
+  Scratch()
+      : power(std::max({catalog().most + MAX_FAMILIES, QUENCH_MAX, massiveMost()})), energy(power.size()), weight(power.size()), nodeRe(power.size()), nodeIm(power.size()), index(power.size()), from(power.size()), key(power.size()),
+        q(QUENCH_MAX) {}
 };
 
 // One key's ring: its theory, radius and lines, and its temperature; or, quenched, released from a
@@ -50,14 +56,16 @@ struct Scratch {
 // energy the same way.
 class Ring {
  public:
-  Ring() { moving.resize(MAX_FAMILIES); }
+  Ring() { moving.resize(MAX_FAMILIES); tables.reserve(); }
   // (a quenched ring's boundary state: b, kept to what the theory reads of it, so that two of one state compare equal)
   void start(Theory t, bool quenched = false, const Boundary &b = {});
   // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
   // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
   // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out; under a flux
-  // through it (flux quanta, the circle's: 2dcft-model.h fluxOf), its twisted sector's.
-  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0);
+  // through it (flux quanta, the circle's: 2dcft-model.h fluxOf), its twisted sector's. With a mass mu = mL/2π
+  // (≠ 0) on a free-fermion point (the Ising model, the circle at R = √2: 2dcft-massive.h), heated, it is that
+  // free fermion off criticality.
+  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0, double mu = 0);
   // Its strongest lines, up to K, each with power over LINE_FLOOR of the ring's: their keys
   // (Family::key), frequencies (Hz) and amplitudes (Σ a²/2 = eps, for all the ring's lines), in key
   // order; and as heard by a second pickup theta (radians) round the ring, each line's phase
@@ -72,6 +80,8 @@ class Ring {
   Boundary bound;
   double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
   double flux = 0; // through it, in flux quanta (Φ/Φ₀; the circle only)
+  massive::Kind kind = massive::NONE; // the free fermion it is, when it has a mass (heated: 2dcft-massive.h)
+  double mass = 0;  // and its μ = mL/2π (0 when it is none)
   double gap = 1, beta = 0, Z = 1, mean = 0;
   double ground = 0; // Z's from it: Ensemble::ground (a fast-turning ring's under a flux, ≤ 0; else 0)
   // A ring turning near v under a flux holds at least its lowest state of Δ − Ωs, whose Δ can be more than
@@ -84,11 +94,16 @@ class Ring {
   void enumerate(double cut);
   double cutNow() const; // the highest Δ worth playing now
   int quenchedLines(int K, Scratch &s, const Out &o) const;
+  int massiveLines(int K, double theta, Scratch &s, const Out &o) const;
+  massive::Tables tables; // a massive ring's, at its μ, β and rim speed
   std::vector<Family> moving;
   // the ensemble at the last chunk's β, and what it was taken at: the next chunk's solve starts from it when only
   // the energy has moved (Ring::update)
   Ensemble solved{};
   double solvedR = -1, solvedOmega = 0, solvedA = 0;
+  double solvedMu = NAN;   // (a massive ring's: the μ its last ensemble was at)
+  massive::Casimir cas{};  // and its ground states' energies, at casMu
+  double casMu = NAN;
   int nMoving = 0, nFixed = 0;
   double encR = -1, encCut = -1, encA = -1;
   double a = 0; // fluxOf(flux) on the circle, else 0
@@ -194,6 +209,7 @@ class CftEngine : public Engine {
     double specOm = 0;   // and the rim speed its spectrum's weights were computed at
     double flux = 0;     // the flux through it now (flux quanta): Flux, and its note's own slide
     double specA = 0;    // and fluxOf of the flux its spectrum's weights were computed at
+    double mass = 0;     // its mass μ = mL/2π now: Mass, and its note's own slide (a free-fermion point's ring takes it: 2dcft-massive.h)
     double specTheta = 0, specKT = 0; // and the pickups' angle and Ring temperature they were computed at
     Press press;
     // its oscillators: slots, and the ones sounding in key order
@@ -216,9 +232,12 @@ class CftEngine : public Engine {
   void chunk(float *L, float *R, int n);
   void frame();
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q = {}, double tau = 0, double flux = 0);
-  // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end
+  // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end,
+  // or (Mass) to the mass
   double slideSpin(int key) const;
   double slideFlux(int key) const;
+  double slideMass(int key) const;
+  double massOf(const Voice &v, double lnTarget) const;
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false, told = true;
   double wheel = 0, toFrame = 0;

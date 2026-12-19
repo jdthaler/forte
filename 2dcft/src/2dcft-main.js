@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, asFraction } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, asFraction, massOn, massive } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { probeDensity, seed, fieldState, fieldGrid } from './2dcft-sheet.js';
@@ -74,14 +74,19 @@ const probeName = (r) => {
 const heatable = (probe, t) => probe === 'energy' || ((probe === 'modulus' || probe === 'lightest' || probe === 'primary') && t === 'circle');
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
-const probeOf = (P) => (model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+const probeOf = (P) => (!massive(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+// the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
+// it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
+const fermionOf = (t, R) => model.massive.kind(t, R);
+const massOf = (P, probe, t, R) => (probe === 'heat' && massOn(P) && fermionOf(t, R) ? P.mass : 0);
 
 // The last key's ring as it is now (from the frames), or as the next strike would leave it.
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
-  if (mine) return { ...mine, live: true };
+  if (mine) return { ...mine, mass: massOf(P, mine.probe, mine.theory, mine.R), live: true };
   const boundary = { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }; // a quench's, as the controls name it
-  return { key: focus, theory: theoryOf(P), probe: probeOf(P), R: radiusOf(P), eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: P.flux, live: false };
+  const probe = probeOf(P), t = theoryOf(P), R = radiusOf(P);
+  return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: P.flux, mass: massOf(P, probe, t, R), live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -90,11 +95,12 @@ let play = null;
 function playing() {
   if (play) return play;
   const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
-  const threaded = r.theory === 'circle' && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
+  const threaded = r.theory === 'circle' && !r.mass && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
   if (r.probe === 'heat') {
-    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, flux: r.flux });
+    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, flux: r.flux, mass: r.mass });
     play = { ring: r, ...got };
-    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta${threaded}`;
+    const massed = r.mass ? ` · mL = ${(2 * Math.PI * Math.abs(r.mass)).toFixed(2)}` : '';
+    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta${massed}${threaded}`;
   } else if (r.probe === 'quench') {
     const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, boundary: r.boundary, flux: r.flux });
     play = { ring: r, ...got };
@@ -121,6 +127,22 @@ const SPECIAL = {
   orbifold: [[Math.sqrt(1.5), 'N = 2', 8], [Math.sqrt(2), 'Ising²', 3], [Math.sqrt(3), 'ℤ₄ pf', 5], [2, '4-Potts', 4], [Math.sqrt(6), 'N = 2', 9], [3], [4], [8]],
 };
 const RMAX = 8;
+// Off criticality (a mass on the Ising model or the Dirac point): the flow the mass starts, drawn as the effective
+// central charge c_eff (from the ring's ground state, −12 E₀ per Majorana: 2dcft-massive.h) going from the
+// critical theory's c down to 0, the massive theory's, as mL grows. A bar from 0 (left) to c, filled to c_eff.
+function massGauge(ctx, x0, x1, y, P, kind) {
+  const c = kind === 'ising' ? 0.5 : 1, ce = model.massive.cEff(kind, P.mass), X = (v) => x0 + ((x1 - x0) * v) / c;
+  ctx.save();
+  ctx.font = '10px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
+  ctx.fillText(`c_eff = ${ce.toFixed(3)}`, x0, y);
+  ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = css('--grid');
+  ctx.beginPath(); ctx.moveTo(x0, y + 9); ctx.lineTo(x1, y + 9); ctx.stroke();
+  ctx.strokeStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(x0, y + 9); ctx.lineTo(X(ce), y + 9); ctx.stroke();
+  ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.arc(X(ce), y + 9, 4, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('0', x0, y + 24); ctx.textAlign = 'right'; ctx.fillText(c === 1 ? 'c = 1' : 'c = ½', x1, y + 24);
+  ctx.restore();
+  return ce;
+}
 function drawModuli(ctx, w, h, P) {
   const pad = 14, x0 = pad + 40, x1 = w - pad, yC = h - pad - 14, yTop = pad + 4;
   // the circle line from R = 1 (left) to 8, logarithmic; the orbifold line up from its R = 1 at the
@@ -205,8 +227,10 @@ function drawModuli(ctx, w, h, P) {
   }
   ctx.globalAlpha = 1;
   const t = theoryOf(P), fr = P.lock > 0 && onLine(t) ? rationalAt(Rc, P.lock) : null;
+  // off the Dirac point by a mass: its flow, top right (clear of the orbifold line's names)
+  const ce = massive(P) ? massGauge(ctx, Math.max(xKT + 56, x1 - 120), x1 - 4, yTop + 6, P, 'dirac') : null;
   return !onLine(t) ? `c = 1 · ${ISOLATED_NAMES.find(([id]) => id === t)?.[1] ?? t}: no radius`
-    : `c = 1 · ${t} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}`;
+    : `c = 1 · ${t} · R = ${Rc.toFixed(3)}${fr ? ` · R² = ${fr.q === 1 ? fr.p : `${fr.p}/${fr.q}`}, rational` : ''}${ce !== null ? ` · massive Dirac fermion, c_eff = ${ce.toFixed(3)}` : ''}`;
 }
 
 // 0 < c < 1: the minimal models, m across and the series A, D, E down; beside them the Kac table of the one chosen,
@@ -281,8 +305,10 @@ function drawMinimal(ctx, w, h, P) {
     if (label) { ctx.font = `${label}px system-ui, sans-serif`; ctx.fillStyle = c.self || c.other ? '#0b0c0f' : css('--muted'); ctx.fillText(fracText(c.n, c.d), x + cell / 2, y + cell / 2 + label / 3); }
   }
   ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+  // off the Ising model's critical point by a mass: its flow, above the ladder
+  const ce = massive(P) ? massGauge(ctx, lx0, lx1, pad + 2, P, 'ising') : null;
   // its name (or its m and series where it has none), c and how many primary fields it has
-  return `${mm.name.replace(/ \((m = [^)]*)\)/, '').replace(': ', ' · ')} · ${k.primaries} primaries`;
+  return `${mm.name.replace(/ \((m = [^)]*)\)/, '').replace(': ', ' · ')} · ${k.primaries} primaries${ce !== null ? ` · off T_c, c_eff = ${ce.toFixed(3)}` : ''}`;
 }
 
 // The families that run across c = 1 (ℤ_k, N = 1, W₃, the cosets, Ising ×, tricritical²): an axis of c from ½ to
@@ -447,6 +473,9 @@ animate(() => {
   const Y = (v) => y0 - ((y0 - padT) * Math.log(v)) / Math.log(FLOW_TOP);
   ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
   ctx.textAlign = 'center';
+  const kind = massOn(P) && (t === 'A3' || massive(P)) ? fermionOf(t, radiusOf(P)) : null;
+  if (kind) flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y });
+  else {
   for (const [R, label] of [[1, '1'], [1.5, '1.5'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
   ctx.textAlign = 'right';
   for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
@@ -487,7 +516,63 @@ animate(() => {
     $('#flow-read').textContent = `${nameOf(t)}: no radius to move`;
   }
   ctx.restore();
+  }
 }, $('#flow'));
+
+// Under a mass (the Ising model, the Dirac point): each pattern of particles' E/E_gap against mL = 2πμ, on an
+// asinh scale so the crossover near criticality has room. Each sign of the mass has its own states (the Ising
+// model's ordered side keeps the Ramond sector's even states, 2dcft-massive.h), so each side is drawn alone.
+const FLOW_MU = 4, FLOW_MU0 = 0.25, FLOW_LEVEL = 4;
+let flowMasses = null;
+function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
+  const S = (mu) => Math.asinh(mu / FLOW_MU0) / Math.asinh(FLOW_MU / FLOW_MU0);
+  const X = (mu) => padL + ((w - padL - padR) * (1 + S(mu))) / 2;
+  for (const mL of [-20, -10, -5, -2, 0, 2, 5, 10, 20]) {
+    const x = X(mL / (2 * Math.PI)); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke();
+    ctx.fillText(mL ? `${Math.abs(mL)}` : 'mL = 0', x, h - 5);
+  }
+  ctx.textAlign = 'right';
+  for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
+  if (!flowMasses || flowMasses.kind !== kind) {
+    // per side, the patterns up to level 4 at N masses out from criticality (the same patterns, in the same order)
+    const N = 96, sides = [];
+    for (const sign of [-1, 1]) {
+      const mus = [], rows = [];
+      for (let i = 0; i <= N; i++) {
+        const mu = sign * FLOW_MU * Math.sinh((i / N) * Math.asinh(FLOW_MU / FLOW_MU0)) * (FLOW_MU0 / FLOW_MU) || sign * 1e-7;
+        const g = model.massive.gap(kind, mu);
+        mus.push(mu); rows.push(model.massive.patterns(kind, mu, FLOW_LEVEL).map((p) => ({ v: p.E / g, ramond: p.ramond })));
+      }
+      sides.push({ mus, rows });
+    }
+    flowMasses = { kind, sides };
+  }
+  for (const { mus, rows } of flowMasses.sides) {
+    for (let j = 0; j < rows[0].length; j++) {
+      if (!(rows[0][j].v > 0)) continue;
+      ctx.strokeStyle = rows[0][j].ramond ? css('--accent-2') : css('--accent'); ctx.globalAlpha = 0.7; ctx.beginPath();
+      for (let i = 0; i < mus.length; i++) {
+        const x = X(mus[i]), y = Y(Math.max(1, Math.min(FLOW_TOP * 2, rows[i][j].v)));
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
+  const xm = X(Math.max(-FLOW_MU, Math.min(FLOW_MU, P.mass))); ctx.beginPath(); ctx.moveTo(xm, padT); ctx.lineTo(xm, y0); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  if (kind === 'ising') {
+    // each side's name in its top corner, on a backing so the curves under it don't hide it
+    for (const [text, align, x] of [['T < T_c, ordered', 'left', padL + 4], ['T > T_c, disordered', 'right', w - padR - 4]]) {
+      const tw = ctx.measureText(text).width, x0 = align === 'left' ? x : x - tw;
+      ctx.fillStyle = 'rgba(11, 12, 15, 0.8)'; ctx.fillRect(x0 - 3, padT + 1, tw + 6, 14);
+      ctx.fillStyle = css('--muted'); ctx.textAlign = align; ctx.fillText(text, x, padT + 11);
+    }
+  }
+  $('#flow-read').textContent = `${kind === 'ising' ? 'Ising model off T_c' : 'Dirac fermion off criticality'} · E/E_gap of its states against mL`;
+}
 
 // ---- States: each state at its spin and energy, lit by what the strike put in it ---------------------
 const STATES_TOP = 24;
@@ -533,11 +618,16 @@ function family(probe, g, top, field, tw) {
 animate(() => {
   const { ctx, w, h } = fit($('#states'));
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1, g = model.gapOf(t, R);
+  const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
+  // under a mass, the free fermion's states, h and h̄ (E ± P)/2 (2dcft-massive.h)
+  const kind = ring.mass ? fermionOf(t, R) : null, g = kind ? model.massive.gap(kind, ring.mass) : model.gapOf(t, R);
   // under a flux (the circle's), the twisted sector's states, each Δ from its ground state's, d0 (2dcft-model.h)
-  const a = t === 'circle' ? model.fluxOf(ring.flux ?? 0) : 0, d0 = a ? (a / (R >= 1 ? R : 1 / R)) ** 2 / 2 : 0;
-  const key = `${t} ${R.toFixed(4)} ${a.toFixed(4)}`;
-  if (!statesOf || statesOf.key !== key) statesOf = { key, states: model.states(t, R, STATES_TOP * g + d0, 6000, a) };
+  const a = t === 'circle' && !kind ? model.fluxOf(ring.flux ?? 0) : 0, d0 = a ? (a / (R >= 1 ? R : 1 / R)) ** 2 / 2 : 0;
+  const key = kind ? `${kind} ${ring.mass}` : `${t} ${R.toFixed(4)} ${a.toFixed(4)}`;
+  if (!statesOf || statesOf.key !== key) {
+    statesOf = { key, states: kind ? model.massive.states(kind, ring.mass, STATES_TOP * g, 6000).map((st) => ({ h: (st.E + st.P) / 2, hb: (st.E - st.P) / 2, count: st.count }))
+      : model.states(t, R, STATES_TOP * g + d0, 6000, a) };
+  }
   const S = Math.max(4, Math.ceil(STATES_TOP * g + 1));
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
   const X = (s) => padL + ((w - padL - padR) * (s + S)) / (2 * S), Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
@@ -585,7 +675,7 @@ animate(() => {
     ctx.beginPath(); ctx.arc(x, y, 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  $('#states-read').textContent = `${noteName(focus)}${what} · spin across, Δ/Δ_gap up`;
+  $('#states-read').textContent = kind ? `${noteName(focus)} · mL = ${(2 * Math.PI * Math.abs(ring.mass)).toFixed(2)} · momentum across, E/E_gap up` : `${noteName(focus)}${what} · spin across, Δ/Δ_gap up`;
 }, $('#states'));
 
 // ---- String: the last ring as a closed string on its target (2dcft-sheet.js) --------------------------

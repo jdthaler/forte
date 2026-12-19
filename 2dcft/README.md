@@ -22,7 +22,7 @@ models, two W₃ minimal models, two cosets of SU(2)s, and pairs of minimal mode
 lines move against each other as it turns, harmonic at the self-dual point and at every rational
 R², a bell elsewhere; R and 1/R are one theory (T-duality), so the slider goes from R = 1 out. Two pickups round the ring hear each
 state's **spin** (its momentum round the ring), and the ring can **turn**, heating the states that
-spin with it, or have a **flux** threaded through it, sliding its momenta apart. Or the strike can be a **local operator** instead of heat: the energy density, the
+spin with it, or have a **flux** threaded through it, sliding its momenta apart. The Ising model and the Dirac point can leave criticality with a **mass**, their lines turning into a gas of particles. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
 heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
 quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
@@ -37,7 +37,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) or, with A slide moves set to Flux, up to half a flux quantum threaded through it, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) or, with A slide moves set to Flux, up to half a flux quantum threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π, and its own heater |
 
 ## The physics
 
@@ -695,6 +695,78 @@ e^(−εH)'s closed form, the pulse's energy against the engine's lines, the sam
 projection are checked against an independent formula) to 1e-9, and the drawn field's classical
 energy, (R²/4π)∫(φ̇² + φ′²)dσ from finite differences, against its state's.
 
+### 11. Off criticality: a mass
+
+Two theories of the catalog stay free when they leave their critical point: the Ising model, a
+free Majorana fermion, and the circle at R = √2, a free Dirac fermion (two Majoranas). Each has
+a relevant operator that keeps it free when added to its action, its mass term: the Ising model's
+energy operator ε (h = h̄ = ½, the temperature's distance from T_c) and the Dirac fermion's ψ̄ψ
+(the circle's winding operator cos(R X̃), Δ = 1). With it nothing is scale invariant any more:
+what the ring sounds depends on how many correlation lengths ξ = 1/m go round it, mL. The **Mass**
+slider is μ = mL/2π, from −4 to 4 (mL up to 8π); it shows on the Ising model and on the circle
+within 10⁻⁶ of √2 (the Named theory, or the lock at R² = 2, puts it there).
+
+In units of 2π/L a fermion of momentum k round the ring has energy ε_k = √(μ² + k²), and the ring's
+states are the modes' Fock states, in two sectors: Neveu–Schwarz (NS, the fermion antiperiodic
+round the ring), k ∈ ℤ + ½, and Ramond (R, periodic), k ∈ ℤ, its zero mode of energy |μ|. Each sector
+is projected on a fermion parity, the zero mode counted (Fonseca and Zamolodchikov, §2):
+
+| Theory | NS | R | Ground state, lightest state | Gap |
+|---|---|---|---|---|
+| Ising, T > T_c (μ > 0) | even | odd | one vacuum; one fermion at rest | E_R − E_NS + μ |
+| Ising, T < T_c (μ < 0) | even | even | two vacua, tunnelling | E_R − E_NS |
+| Dirac (either sign) | even | odd, both counted | one vacuum; a fermion at rest | 2(E_R − E_NS) + \|μ\| |
+
+At μ = 0 both Ising rules give the Ising model's four towers (NS even: 1 and ε; R: σ), and the Dirac
+rule the circle at √2, which the tests check to 10⁻¹². Each sector's ground state has its own
+Casimir energy, per Majorana (the bulk's energy, the same in both, left out):
+
+  E_R(μ) = 2∫_|μ|^∞ √(q² − μ²) dq/(e^(2πq) − 1) = (μ/π) Σ_n K₁(2πμn)/n,
+  E_NS(μ) = −2∫_|μ|^∞ √(q² − μ²) dq/(e^(2πq) + 1) = (μ/π) Σ_n (−1)ⁿ K₁(2πμn)/n,
+
+1/12 and −1/24 at μ = 0, both going to 0 as e^(−2π|μ|) (the engine takes the integrals, the tests
+the Bessel sums). Their difference sets the gaps:
+
+| mL | 0 | π/5 | π/2 | π | 2π | 4π |
+|---|---|---|---|---|---|---|
+| E_R − E_NS | 1/8 | 0.0818 | 0.0402 | 0.0108 | 6.3 × 10⁻⁴ | 1.6 × 10⁻⁶ |
+| Ising gap above T_c | 1/8 | 0.182 | 0.290 | 0.511 | 1.0006 | 2.0000 |
+| c_eff, Ising | ½ | 0.407 | 0.225 | 0.064 | 0.0038 | 1 × 10⁻⁵ |
+| c_eff, Dirac | 1 | 0.814 | 0.450 | 0.128 | 0.0075 | 2 × 10⁻⁵ |
+
+The effective central charge the ground state gives, c_eff = −12 E_NS per Majorana (E₀ = −c/12
+at a critical point), falls from c to 0, a gapped theory's, as the ring grows past ξ: the flow the
+mass starts, which the Theory space view draws as a bar.
+
+The note stays on the lightest state, as everywhere. **Above T_c** it is one fermion at rest, and
+over it the fermion moving round the ring, (E_R − E_NS + √(μ² + k²))/gap × the note (1.414 × for
+k = 1 at mL = 2π), crowding down toward the note as mL grows; pairs from the NS sector,
+2√(μ² + ¼)/gap (2.23 × at mL = 2π), and so on: on a large ring the lines gather near 1, 2, 3 × the
+note, the numbers of particles. **Below T_c** the note is the two ordered vacua's splitting by
+tunnelling, E_R − E_NS, about e^(−mL): at mL = π/2 the first pair sits 27.8 × above it, at 2π
+3560 ×, out of hearing, and the ring plays one plain sine. The Dirac fermion's two sides are one
+theory (a chiral rotation turns the mass's sign over), so it takes |μ|.
+
+The ensemble is exact: Z = ½[Π(1 + x_k)ⁿ ± Π(1 − x_k)ⁿ] per sector, x_k = e^(−β(ε_k − Ωk)), n
+Majoranas, by a recursion on the modes split by parity; a strike's β is solved from it as for any
+ring, the energy in quanta of the gap. The lines are a catalog's, built once for each theory: every
+**pattern** of filled modes (how many fermions at each |k|) up to the level Σ n|k| = 24 for the
+Ising model (4313 patterns in 49 groups, NS and R) and 20 for the Dirac fermion (4824 in 41). A
+pattern's states differ only in their momenta's signs: one energy, one line, the signs giving its
+spins for the two pickups. Each group, a sector at a level, is one line of the critical theory at
+μ = 0 and keeps that line's key, so a mass gliding out from 0 bends the critical theory's lines
+without a break, the group's patterns splitting into lines of their own as it grows (once they spread
+over 10⁻⁵ of their energy). A mass glides like the radius (50 ms) and lands on 0 within 10⁻⁶. With A
+slide moves set to Mass, a note's own slide adds up to 2 to the slider's μ at either end of the
+key, so a ring below T_c slides up through it.
+
+| Preset | Mass (μ) | What it is |
+|---|---|---|
+| Ising above T_c | 1 | one particle, moving round the ring: 1.414, 2.23 … × the note |
+| Ising below T_c | −0.25 | the two ordered states tunnelling: the note, and 27.8 × above it |
+| A massive Dirac fermion | 1.5 | particle and antiparticle |
+| Slide takes the Ising model through T_c | −1, slide | each key's slide takes its ring from ordered to disordered |
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -739,7 +811,8 @@ The demos in `examples/2dcft/`:
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
                                       (2dcft-model), the minimal models (2dcft-minimal), the
-                                      theories past c = 1 (2dcft-rational), the engine
+                                      theories past c = 1 (2dcft-rational), the massive
+                                      free fermions (2dcft-massive), the engine
                                       (2dcft-engine), for the plugins and the WebAssembly
 test/2dcft-tests.mjs                  node test/2dcft-tests.mjs
 tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2dcft/
@@ -795,6 +868,14 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   Δ − Ωs < Δ₀): the ring's lowest state is then one with momentum and winding, its weights are taken
   from it (so that none overflows as β grows), and a strike with less energy than that state holds
   leaves the ring in it, one line, at the strike's loudness.
+* **A mass on the two free theories only, heated, and its catalog cut.** Every other theory
+  ignores the Mass (each is interacting off its critical point); under a mass a probe or a quench
+  heats the ring, the flux does nothing, and the String view draws the critical ring. The lines come
+  from the patterns up to level 24 (Ising) and 20 (Dirac): a hot ring at a large mass holds part of
+  its energy in states past them (with μ = mL/2π, at μ = 1 a strike of 8 quanta keeps 96 % of it in
+  the catalog and 16 quanta 68 %; at μ = 4, 81 % at 4 quanta and 5 % at 16), and that power goes to
+  the lines kept, so the level holds but the highest lines are missing. A group whose patterns lie within
+  10⁻⁵ of each other's energy is one line.
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
@@ -926,6 +1007,15 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1103/PhysRevLett.7.46](https://doi.org/10.1103/PhysRevLett.7.46): a flux threaded through
   a ring shifts the angular momenta of what goes round it, and the spectrum repeats each flux
   quantum, as the Flux does to the boson's momenta.
+
+### Off criticality
+
+* P. Fonseca and A. Zamolodchikov, "Ising field theory in a magnetic field: analytic properties of
+  the free energy", *J. Stat. Phys.* 110, 527–590 (2003),
+  [doi:10.1023/A:1022147532606](https://doi.org/10.1023/A:1022147532606),
+  [arXiv:hep-th/0112167](https://arxiv.org/abs/hep-th/0112167): §2, the Ising field theory at zero
+  field as free fermions on a cylinder, the NS and R sectors' momenta, their ground-state energies
+  and the fermion parities each phase keeps.
 
 ### Boundary states and quenches
 
