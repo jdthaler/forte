@@ -5,6 +5,7 @@
 //   KeyData<T> data(build);          // build(key, version) → std::unique_ptr<T>, on the worker
 //   data.prepare(version, lo, hi);   // any thread: build every key for these parameters, nearest first
 //   auto d = data.get(key, version);  // the audio thread: d.data is the key's data, or null (asked for)
+//   auto d = data.peek(key, version); // the same, but only if it is ready (nothing asked for or built)
 //   data.audioCycle();               // the audio thread, after each process call
 //
 // The audio thread never waits, never allocates and never frees: retired data is freed on the
@@ -80,6 +81,12 @@ class KeyData {
     e = slots[key].load();
     return e && e->version == version ? Ref{&e->data, e} : Ref{};
 #endif
+  }
+  // The key's data for `version` if it is ready, else none: nothing is asked for, nor built here.
+  Ref peek(int key, uint64_t version) const {
+    if (key < 0 || key > 127) return {};
+    Entry *e = slots[key].load(std::memory_order_acquire);
+    return e && e->version == version ? Ref{&e->data, e} : Ref{};
   }
   // A voice that keeps data past the block it got it in holds it: acquire, then release.
   void acquire(Ref r) { if (r.entry) r.entry->holds.fetch_add(1, std::memory_order_relaxed); }

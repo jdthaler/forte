@@ -10,10 +10,10 @@ const BUILD = { id: 'universe', name: 'EarlyUniverseWasmEngine', groups: GROUPS,
 
 // The C++ engine's messages (universe-engine.h) into the page's: 'state', where the struck key's
 // universe is in its history (u: conformal time over recombination's; x1: the fundamental's
-// free-streaming phase once the light is free).
+// free-streaming phase once the light is free; baryons: its own slide's ω_b, NaN for none).
 function views(m) {
   const v = m.values;
-  if (m.type === 0) return { type: 'state', key: m.key, u: v[0], x1: v[1], streaming: v[2] > 0, released: v[3] > 0, held: v[4] > 0, velocity: v[5] };
+  if (m.type === 0) return { type: 'state', key: m.key, u: v[0], x1: v[1], streaming: v[2] > 0, released: v[3] > 0, held: v[4] > 0, velocity: v[5], baryons: v[6] };
   return null;
 }
 
@@ -21,20 +21,27 @@ const Base = wasmEngine(BUILD, { messages: views });
 
 // The engine. A note may bring the universe the page built with its own WebAssembly model
 // (wasmModel().offer), so the audio thread needn't build it: { cos: [ω_b, ω_c, N_eff, Y_p, τ*,
-// r_s*, k₁], table: Float32Array }.
+// r_s*, k₁], table: Float32Array }. So may the page's { type: 'universe', rung, cos, table }, for the
+// family a note's own slide plays (wasmModel().rung).
 export class EarlyUniverseWasmEngine extends Base {
   constructor(fs) {
     super(fs);
     this.e = Base.exports.forte_engine(this.h);
   }
+  give(data, rung) {
+    if (!(data?.table instanceof Float32Array) || data.cos?.length !== 7) return false;
+    const x = Base.exports, s = scratch(x), buf = new Float32Array(x.memory.buffer, x.universe_offer_buffer(), data.table.length);
+    buf.set(data.table);
+    s.f64(7).set(data.cos);
+    return !!(rung === undefined ? x.universe_offer(this.e, s.at) : x.universe_offer_rung(this.e, rung, s.at));
+  }
   noteOn(key, velocity, data) {
-    if (data?.table instanceof Float32Array && data.cos?.length === 7) {
-      const x = Base.exports, s = scratch(x), buf = new Float32Array(x.memory.buffer, x.universe_offer_buffer(), data.table.length);
-      buf.set(data.table);
-      s.f64(7).set(data.cos);
-      x.universe_offer(this.e, s.at);
-    }
+    this.give(data);
     super.noteOn(key, velocity);
+  }
+  handle(m) {
+    if (m.type === 'universe') this.give(m, m.rung);
+    else super.handle(m);
   }
 }
 export const ready = () => EarlyUniverseWasmEngine.ready();
@@ -47,10 +54,31 @@ const cosmology = (P) => [P.baryons, P.darkMatter, P.neutrinos, P.helium];
 // the cosmology the last background(P) was for.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
-  const H = x.universe_harmonics(), NT = x.universe_nt();
-  let cache = null;
+  const H = x.universe_harmonics(), NT = x.universe_nt(), RUNGS = x.universe_rungs();
+  let cache = null, family = null;
+  const build = (c) => {
+    const ptr = x.universe_build(...c, s.at), [tauStar, rsStar, k1] = s.f64(3);
+    const table = new Float32Array(x.memory.buffer, ptr, 3 * H * NT).slice();
+    const part = (i) => Array.from({ length: H }, (_, m) => table.subarray((i * H + m) * NT, (i * H + m + 1) * NT));
+    return { id: c.join(), tauStar, rsStar, k1, table, sky: part(0), doppler: part(1), plasma: part(2), offer: { cos: [...c, tauStar, rsStar, k1], table } };
+  };
   return {
     HARMONICS: H, NT,
+    // the family a note's own slide plays (universe-engine.h): RUNGS universes, rung j with
+    // rungBaryons(j) of baryons and P's other ingredients; familyId(P) names it
+    RUNGS,
+    rungBaryons: (j) => x.universe_rung_baryons(j),
+    familyId: (P) => cosmology(P).slice(1).join(),
+    // rung j of P's family, as universe(P) gives a universe, built once (and offer.rung: j)
+    rung(P, j) {
+      const id = cosmology(P).slice(1).join();
+      if (family?.id !== id) family = { id, rungs: [] };
+      family.rungs[j] ??= build([x.universe_rung_baryons(j), ...cosmology(P).slice(1)]);
+      const u = family.rungs[j];
+      return { ...u, offer: { type: 'universe', rung: j, ...u.offer } };
+    },
+    // whether rung j of P's family is built
+    hasRung: (P, j) => family?.id === cosmology(P).slice(1).join() && !!family.rungs[j],
     // the background's numbers for P's cosmology
     background(P) {
       x.universe_background(...cosmology(P), s.at);
@@ -81,10 +109,7 @@ export async function wasmModel() {
     universe(P) {
       const c = cosmology(P), id = c.join();
       if (cache?.id === id) return cache;
-      const ptr = x.universe_build(...c, s.at), [tauStar, rsStar, k1] = s.f64(3);
-      const table = new Float32Array(x.memory.buffer, ptr, 3 * H * NT).slice();
-      const part = (i) => Array.from({ length: H }, (_, m) => table.subarray((i * H + m) * NT, (i * H + m + 1) * NT));
-      cache = { id, tauStar, rsStar, k1, table, sky: part(0), doppler: part(1), plasma: part(2), offer: { cos: [...c, tauStar, rsStar, k1], table } };
+      cache = build(c);
       return cache;
     },
   };

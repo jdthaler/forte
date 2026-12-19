@@ -2,9 +2,16 @@
 // key's universe: its harmonics are the waves of the acoustic peaks, each a sine at m times the
 // note whose amplitude follows that wave from the beginning to recombination (the model's table,
 // on a clock the player sets), then holds the pattern the sky shows, or streams away.
+//
+// A note's own slide (MPE) is its universe's baryon density, from the knob's default up to its top:
+// its waves follow the universe with that many baryons, at the same moment of its history. Those
+// universes are a family built ahead, as the key's is (RUNGS of them, evenly in log ω_b, each a
+// table like the key's), and a note between two of them plays the two blended in log ω_b: they lie
+// so close that the blend is within about 1 % of a universe built for the note's own (the tests).
 #pragma once
 
 #include <array>
+#include <cmath>
 #include <atomic>
 #include <memory>
 #include <vector>
@@ -24,6 +31,10 @@ enum MessageType : uint16_t { kState = 0 };
 // What the page packs for the engine (universe_offer): the table as floats, the sky's, the
 // Doppler's and the plasma's, each harmonic's NT values in turn.
 constexpr int OFFER_SIZE = 3 * MAX_HARMONICS * NT;
+// The family a note's own slide plays: RUNGS universes, the knob's baryons from its default to its
+// top (kParams), evenly in log ω_b; rung j has rungBaryons(j).
+constexpr int RUNGS = 9;
+double rungBaryons(int j);
 
 class EarlyUniverseEngine : public Engine {
  public:
@@ -34,6 +45,7 @@ class EarlyUniverseEngine : public Engine {
   void noteOff(int key, double velocity) override;
   void setSustain(bool on) override;
   void noteBend(double ratio, int key) override { expr.setBend(ratio, key); } // the plasma's sound speed: every wave faster or slower
+  void slide(double value, int key) override { expr.setSlide(value, key); }   // its baryon density: the odd harmonics against the even
   void pressure(double value, int key) override { press.set(value, key, ownPressure); }   // its primordial amplitude, up to twice
   void allNotesOff() override;
   int voiceCount() const override { return (int)voices.size(); }
@@ -42,6 +54,9 @@ class EarlyUniverseEngine : public Engine {
   // offerBuffer: the next note takes it instead of building it on the audio thread. cos: ω_b, ω_c,
   // N_eff, Y_p, then τ*, r_s* and k₁. False if it is not for the parameters set.
   bool offer(const double *cos);
+  // The same for rung j of the family (cos: its ω_b, then as offer's); false if it is not that rung's
+  // for the parameters set.
+  bool offerRung(int j, const double *cos);
   static float offerBuffer[OFFER_SIZE];
 
  private:
@@ -66,12 +81,20 @@ class EarlyUniverseEngine : public Engine {
     double fade = 1;        // a stolen voice fades out
     bool held = true, released = false, streaming = false, stolen = false, done = false;
     double liftK = 1; // how many times longer than usual its light takes to stream away after this lift (forte/lift.h)
+    double baryons = NAN; // its own slide's ω_b, as it plays it (NaN: its universe's own)
+    double k1tau = 0;     // k₁ τ* of the universe its light left, once free
   };
-  void startStreaming(Voice &v);
-  void amplitudes(Voice &v, double *e, double *q) const;
+  // The universe a voice plays now: its own (a), or for its own slide two of the family blended,
+  // w of b
+  struct Tables { const Universe *a = nullptr, *b = nullptr; double w = 0; };
+  Tables tablesOf(const Voice &v, int &builds);
+  void startStreaming(Voice &v, const Tables &t);
+  void amplitudes(Voice &v, const Tables &t, double *e, double *q) const;
   void report(const Voice &v);
   void retune(Voice &v) const; // each wave's turn a sample, at the voice's sound speed
   uint64_t versionOf(const double *P) const;
+  uint64_t familyVersion(const double *P) const; // the family's: the cosmology but its baryons
+  std::unique_ptr<Universe> unpack(const double *cos) const; // a table the page offered (offerBuffer)
 
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false;
@@ -85,6 +108,13 @@ class EarlyUniverseEngine : public Engine {
   uint64_t offeredVersion = 0;
   Data data;
   Data::Ref latest;         // the last universe ready: a note before the next one is built plays it
+  // the family, keyed by rung, for the cosmology without its baryons (fam: its version; famSnap: what
+  // the worker builds it for), and the rungs the page offered
+  uint64_t fam = 0;
+  struct FamilySnapshot { std::atomic<uint64_t> version{0}; std::atomic<double> oc{0}, neff{0}, yp{0}; } famSnap;
+  std::array<std::unique_ptr<Universe>, RUNGS> offeredRung;
+  std::array<uint64_t, RUNGS> offeredRungVersion{};
+  Data family;
   std::vector<Voice> voices; // reserved: never reallocates
 };
 

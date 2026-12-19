@@ -7,7 +7,8 @@
 // matter era (Kodama & Sasaki), the sound waves' phase and their (1 + R)^(−1/4) adiabatic
 // invariant, and Silk's damping integrated here. Then the advertised effects of each ingredient,
 // and the engine against the model: pitch, the harmonics' levels, the clock, the light streaming
-// away, the pedal, the page's offer, level, voices and Quality.
+// away, the pedal, the page's offer, a note's own slide through the family of universes, level,
+// voices and Quality.
 
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../universe/src/universe-instrument.js';
@@ -254,6 +255,35 @@ test('the page\'s offer: a note given the page\'s universe sounds bit for bit as
   const a = run(undefined), b = run(offer), c = run(other);
   assert.ok(a.every((v, i) => v === b[i]), 'offered');
   assert.ok(a.every((v, i) => v === c[i]), 'refused');
+});
+test('Slide: a note\'s own baryons, played from the family of universes about them, blended in log ω_b: its harmonics within 0.5 % of the universe built for them, the odd ones louder against the even as they grow; another note keeps the knob\'s', () => {
+  const p = P({ recombination: T1 }), f = keyFreq(57), g = keyFreq(58);
+  const levelsAt = (L, R, f0) => Array.from({ length: 7 }, (_, i) => tone(L, (i + 1) * f0, 0.7 * FS, 1.4 * FS) + tone(R, (i + 1) * f0, 0.7 * FS, 1.4 * FS));
+  const contrast = (L) => Math.sqrt(L[2] / Math.sqrt(L[1] * L[3]) * (L[4] / Math.sqrt(L[3] * L[5])));
+  const slid = (ob) => render(p, 1.4, [[0, (e) => { e.handle({ type: 'slide', key: 57, value: ob }); e.noteOn(57, 0.8); e.noteOn(58, 0.8); }]]);
+  const [L0, R0] = render(p, 1.4, [[0, (e) => { e.noteOn(57, 0.8); e.noteOn(58, 0.8); }]]), knob = levelsAt(L0, R0, f), other = levelsAt(L0, R0, g);
+  let last = contrast(knob);
+  for (const ob of [0.03, Math.sqrt(M.rungBaryons(3) * M.rungBaryons(4)), 0.1]) {
+    const [L, R] = slid(ob), [L2, R2] = render(P({ recombination: T1, baryons: ob }), 1.4, [[0, (e) => { e.noteOn(57, 0.8); e.noteOn(58, 0.8); }]]);
+    const a = levelsAt(L, R, f), b = levelsAt(L2, R2, f);
+    for (let m = 1; m <= 7; m++) rel(a[m - 1], b[m - 1], 0.005, `ω_b = ${ob.toFixed(4)}: harmonic ${m}`);
+    const c = contrast(a);
+    assert.ok(c > last, `odd over even grows: ${last.toFixed(3)} → ${c.toFixed(3)} at ω_b = ${ob.toFixed(4)}`);
+    last = c;
+    levelsAt(L, R, g).forEach((v, m) => rel(v, other[m], 1e-3, `the other note, harmonic ${m + 1}`));
+  }
+});
+test('the page\'s offers of the family: a sliding note given them sounds as one whose engine builds them; an offer for other ingredients, or at another rung\'s baryons, is refused', () => {
+  const p = P({ recombination: T1 }), rungs = (q) => Array.from({ length: M.RUNGS }, (_, j) => M.rung(q, j).offer);
+  // the offers' tables halved, to hear whether the engine plays them
+  const halved = (o) => ({ ...o, table: o.table.map((v) => v / 2) });
+  const run = (offers) => render(p, 0.8, [[0, (e) => { for (const o of offers) e.handle(o); e.handle({ type: 'slide', key: 62, value: 0.05 }); e.noteOn(62, 0.8); }]])[0];
+  const own = run([]), rms = (x) => Math.sqrt(x.subarray(0.5 * FS).reduce((s, v) => s + v * v, 0) / (0.3 * FS));
+  const same = (x, what) => assert.ok(own.every((v, i) => v === x[i]), what);
+  same(run(rungs(p)), 'offered: bit for bit');
+  rel(rms(run(rungs(p).map(halved))), rms(own) / 2, 0.01, 'and played');
+  same(run(rungs(P({ darkMatter: 0.13 })).map(halved)), 'other ingredients: refused');
+  same(run(rungs(p).map(halved).map((o) => ({ ...o, rung: (o.rung + 1) % M.RUNGS }))), 'another rung\'s: refused');
 });
 test('level: a forte note peaks between 0.1 and 0.5; chords and every preset stay finite; silence after release', () => {
   const [L] = note(60, P({ recombination: T1 }), 1.5, 1);
