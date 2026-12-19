@@ -852,9 +852,19 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
 constexpr double SLIDE_MAX = 0.6;
 // (A slide moves: Mass, up to MASS_SLIDE more or less at the key's ends)
 constexpr double MASS_SLIDE = 2;
-double CftEngine::slideSpin(int key) const { return std::lround(P[p::slideTo]) == slideTo_::spin ? expr.slideOr(key, 0) : 0; }
-double CftEngine::slideFlux(int key) const { return std::lround(P[p::slideTo]) == slideTo_::flux ? 0.5 * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
-double CftEngine::slideMass(int key) const { return std::lround(P[p::slideTo]) == slideTo_::mass ? MASS_SLIDE * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
+// What a slide moves on a ring of theory t whose radius is going to R: A slide moves' choice, where the ring has it, and
+// its rotation where it has not, as the page offers them (2dcft-params.js slideTargets): a flux on the circle alone, and
+// not while a mass at the Dirac point leaves it nothing to thread; a mass at the two free-fermion points
+int CftEngine::slideTarget(Theory t, double R) const {
+  const int to = (int)std::lround(P[p::slideTo]);
+  const bool free = massive::kindOf(t, R) != massive::NONE;
+  if (to == slideTo_::flux && t == CIRCLE && !(free && P[p::mass] != 0)) return to;
+  if (to == slideTo_::mass && free) return to;
+  return slideTo_::spin;
+}
+double CftEngine::slideSpin(int key, int to) const { return to == slideTo_::spin ? expr.slideOr(key, 0) : 0; }
+double CftEngine::slideFlux(int key, int to) const { return to == slideTo_::flux ? 0.5 * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
+double CftEngine::slideMass(int key, int to) const { return to == slideTo_::mass ? MASS_SLIDE * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
 // The mass a ring at the free-fermion point takes: its own (gliding) on the Ising model, and on the circle while
 // its radius is at R = √2 and stays there (one gliding past it takes none)
 double CftEngine::massOf(const Voice &v, double lnTarget) const {
@@ -878,7 +888,8 @@ void CftEngine::noteOn(int key, double velocity) {
   // a free fermion with a mass is no conformal theory: no operator probe or boundary state here, so it is heated
   lock.set((int)P[p::lock]);
   const double strikeR = member.R > 0 ? member.R : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
-  if (probe != HEAT && P[p::mass] + slideMass(key) != 0 && massive::kindOf(theory, strikeR) != massive::NONE) probe = HEAT;
+  const int to = slideTarget(theory, strikeR);
+  if (probe != HEAT && P[p::mass] + slideMass(key, to) != 0 && massive::kindOf(theory, strikeR) != massive::NONE) probe = HEAT;
   const Primary primary = probe == PRIMARY ? asked : Primary{};
   // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
   const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
@@ -903,9 +914,9 @@ void CftEngine::noteOn(int key, double velocity) {
     v->bend = w * expr.bendOf(key);
     v->fixedR = member.R;
     v->lnR = member.R > 0 ? fd::log(member.R) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
-    v->omega = std::clamp(P[p::rotation] + slideSpin(key), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
-    v->flux = P[p::flux] + slideFlux(key);
-    v->mass = P[p::mass] + slideMass(key);
+    v->omega = std::clamp(P[p::rotation] + slideSpin(key, to), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
+    v->flux = P[p::flux] + slideFlux(key, to);
+    v->mass = P[p::mass] + slideMass(key, to);
     v->ring.start(theory, probe == QUENCH, named);
     v->probe = probe; v->primary = primary;
   }
@@ -981,11 +992,12 @@ void CftEngine::chunk(float *L, float *R, int n) {
     // energy: cooling, the damper, the heater
     const double lnTarget = v.fixedR > 0 ? fd::log(v.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
-    v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + slideSpin(v.key), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
-    const double fluxTo = P[p::flux] + slideFlux(v.key);
+    const int to = slideTarget(v.ring.theory, fd::exp(lnTarget));
+    v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + slideSpin(v.key, to), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
+    const double fluxTo = P[p::flux] + slideFlux(v.key, to);
     v.flux = glideTo(v.flux, fluxTo, dt, R_GLIDE);
     if (std::fabs(v.flux - fluxTo) < FLUX_LAND) v.flux = fluxTo;
-    const double massTo = P[p::mass] + slideMass(v.key);
+    const double massTo = P[p::mass] + slideMass(v.key, to);
     v.mass = glideTo(v.mass, massTo, dt, R_GLIDE);
     if (std::fabs(v.mass - massTo) < MASS_LAND) v.mass = massTo;
     const double omega = v.omega;

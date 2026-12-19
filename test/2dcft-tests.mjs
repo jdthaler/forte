@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -751,7 +751,7 @@ test('off criticality, the engine plays the model\'s lines: each at its E/E_gap 
     }
   }
 });
-test('off criticality: a mass turned back to 0 as the ring rings glides it to the critical ring, whose lines it then plays (within 0.5 dB); the mass does nothing where no free fermion is (the circle off √2, the orbifold, A4, the D and E series: bit-identical), and under a mass every probe and a quench strike with heat, and a Flux does nothing', () => {
+test('off criticality: a mass turned back to 0 as the ring rings glides it to the critical ring, whose lines it then plays (within 0.5 dB); the mass does nothing where no free fermion is (the circle off √2, the orbifold, A4, the D and E series: bit-identical), and under a mass every probe and a quench strike with heat, and a Flux does nothing (its control hides)', () => {
   const f = keyFreq(45), t = at(0.1), x = mono(P({ ...ISING, mass: 1, energy: 6, cooling: 20, pickups: 0 }), [[0, 'on', 45, 1], [t, 'param', 'mass', 0]], 1.6);
   const ring = M.ring({ theory: 'A3', f, eps: 6 * Math.exp(-1.3 / 20) });
   for (const l of ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5)) {
@@ -788,6 +788,35 @@ test('A slide moves the mass: a note\'s own slide adds up to 2 (mL = 4π) to Mas
   for (const l of clear) {
     const got = phasor(x, l.f, 0.7, 1.2).amp, want = phasor(y, l.f, 0.7, 1.2).amp;
     assert.ok(Math.abs(20 * Math.log10(got / want)) < 0.5, `slid: the line at ${(l.f / f).toFixed(3)} × the note: ${got / OUT} vs ${want / OUT}`);
+  }
+});
+test('A slide moves offers what the theory has: the rotation everywhere, Flux on the circle (not under a mass at the Dirac point, where the Flux control hides too), Mass at the free-fermion points, the control shown only where that is more than one; a choice the theory lacks shows Rotation and a slide then turns the ring, bit for bit, as in the engine', () => {
+  const params = INSTRUMENT.groups.flatMap((g) => g.params), slideTo = params.find((q) => q.id === 'slideTo'), flux = params.find((q) => q.id === 'flux');
+  const cases = [
+    [{ theory: 'circle', radius: 1.5 }, ['spin', 'flux']],
+    [DIRAC, ['spin', 'flux', 'mass']],
+    [{ ...DIRAC, mass: 1 }, ['spin', 'mass']],
+    [ISING, ['spin', 'mass']],
+    [{ theory: 'orbifold', radius: 1.414214 }, ['spin']],
+    [controlsOf('D5'), ['spin']],
+    [controlsOf('A4'), ['spin']],
+    [controlsOf('IA4'), ['spin']],
+    [controlsOf('tetrahedral'), ['spin']],
+  ];
+  for (const [o, want] of cases) {
+    const q = P(o), what = JSON.stringify(o);
+    assert.deepEqual(slideTargets(q), want, what);
+    assert.equal(slideTo.showIf(q), want.length > 1, `${what}: shown`);
+    assert.deepEqual(slideTo.options.map(([k]) => k).filter((k) => slideTo.offers(k, q)), want, `${what}: offered`);
+    assert.equal(flux.showIf(q), want.includes('flux'), `${what}: Flux shown`);
+    for (const k of ['spin', 'flux', 'mass']) assert.equal(slideTo.shows({ ...q, slideTo: k }), want.includes(k) ? k : 'spin', `${what}: ${k} shows`);
+  }
+  // in the engine: a slide set to a target the ring lacks turns it, as a slide set to Rotation does
+  for (const [o, to] of [[controlsOf('D5'), 'mass'], [{ theory: 'circle', radius: 1.5 }, 'mass'], [{ theory: 'orbifold', radius: 2 }, 'flux'], [controlsOf('A4'), 'flux'], [{ ...DIRAC, mass: 1 }, 'flux'], [ISING, 'flux']]) {
+    const ev = [[0, 'slide', 57, 0.8], [0, 'on', 57, 0.7], [at(0.2), 'slide', 57, 0.3]];
+    const a = mono(P({ ...o, slideTo: to }), ev, 0.4), b = mono(P({ ...o, slideTo: 'spin' }), ev, 0.4), still = mono(P(o), [[0, 'on', 57, 0.7]], 0.4);
+    assert.ok(a.every((v, i) => v === b[i]), `${JSON.stringify(o)} ${to}: turns the ring`);
+    assert.ok(a.some((v, i) => v !== still[i]), `${JSON.stringify(o)} ${to}: the slide changes the sound`);
   }
 });
 test('pitch bend: the wheel full up takes every line up 2 semitones; a note\'s own bend of an octave takes its own up 2×', () => {
