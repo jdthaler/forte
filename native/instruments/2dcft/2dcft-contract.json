@@ -103,6 +103,8 @@
     {"name":"Ising above T_c: one particle, moving round the ring","values":{"theory":"minimal","series":"A","m":3,"mass":1}},
     {"name":"Ising below T_c: its two ordered states tunnelling","values":{"theory":"minimal","series":"A","m":3,"mass":-0.25}},
     {"name":"A massive Dirac fermion","values":{"radius":1.414214,"mass":1.5}},
-    {"name":"Slide takes the Ising model through T_c","values":{"theory":"minimal","series":"A","m":3,"mass":-1,"slideTo":"mass","cooling":4}}
+    {"name":"Slide takes the Ising model through T_c","values":{"theory":"minimal","series":"A","m":3,"mass":-1,"slideTo":"mass","cooling":4}},
+    {"name":"The Dirac fermion’s other mass: two vacua tunnelling","values":{"radius":1.414214,"mass":-0.3}},
+    {"name":"Slide threads a flux between the Dirac fermion’s two vacua","values":{"radius":1.414214,"mass":-0.5,"slideTo":"flux","cooling":4}}
   ]
 }

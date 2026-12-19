@@ -16,6 +16,43 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-19 — the Dirac point's two masses in 2d CFTs; the 2d CFTs' model, shared with PhuzzBox; what a slide offers in 2d CFTs; plugin files named without accents
+
+### Forte 0.59.0
+- A parameter's dropdown can offer only the options the other settings leave room for, and show what
+  a choice they leave no room for comes to, as the shortcuts' could (`offers` and `shows`,
+  `shared/shell.js`); the parameter keeps its value for when there is room again.
+- **Plugin files are named in plain ASCII:** an instrument whose name has an accent gets its plugin files, installer paths and archive entries named without it ("Clavecin electrique.vst3"), since Windows tools read non-ASCII paths in the ANSI code page and could not load the plugin. The name shown in hosts and menus keeps its accent.
+
+### Clavecin électrique 0.1.1
+- **The Windows plugins build and load:** the plugin files are named "Clavecin electrique", so the VST3 validator and Windows hosts find them.
+
+### 2d CFTs 0.8.0
+- **The Dirac point has a mass on each side now.** Right of 0 it keeps the mass it had, the circle's
+  winding operator cos(R X̃): one vacuum, the note a fermion at rest. Left of 0 it takes the other,
+  the momentum operator cos(2X/R), the mass ψ̄ψ that keeps the fermion's charge: two vacua, NS and R
+  even, the note their tunnelling, as the Ising model's below T_c. Its states are cataloged by branch
+  up to level 12 (4464 patterns in 126 groups).
+- **Flux through the ring threads the left side.** The fermions' momenta shift by half the flux, the
+  ground states' energies are the Casimir sums of modes at ℤ + x, (μ/π) Σ cos(2πnx) K₁(2πμn)/n, and
+  on a large ring the note bends down as cos(πΦ/Φ₀), gone at half a quantum. The Flux control and A
+  slide moves' Flux show there, and hide on the right, whose mass breaks what the flux twists. The
+  Spectral flow and States views draw the left side under the flux.
+- Two presets: the Dirac fermion's other mass, and a slide that threads a flux between its two vacua.
+- The circle within 10⁻⁶ of √2 is played at √2: its lines that meet there are one line, not lines a
+  hair apart summed with fixed random phases, and a mass gliding back to 0 there hands its lines on
+  to the critical ring's without a jump in their loudness.
+- The model of the ring (the catalog, the minimal models, the theories past c = 1, the ring in
+  equilibrium and its probes) now lives in its own repository, the 2D CFT model, with its own
+  tests, and both the 2d CFTs and PhuzzBox's Conformal Ring build from it. It sounds the same, to the
+  last bit.
+- **A slide moves offers what the theory has:** Rotation everywhere, Flux on the circle, Mass on the
+  Ising model and the Dirac point, and it hides where the rotation is all there is. A choice kept
+  from another theory that this one lacks shows Rotation, and a slide then turns the ring, in the
+  page and the plugins alike, where it used to do nothing.
+- **Flux through the ring hides under a mass at the Dirac point,** where the mass (the circle's
+  winding operator) breaks the symmetry the flux threads, so that it did nothing there.
+
 ## 2026-12-19 — the D and E minimal models' boundary states; a mass off criticality; a lighter 2d CFTs; the RG flows in Theory space; the November audit's open issues; the steam calliope; the clavecin électrique; the Viennese fortepiano; Slide on the Ion Chain and the Early Universe; What to listen for on the five oldest instruments; names whole on a phone held sideways; fixes from the fourth site review; typeset quotes on the 2d CFTs; typeset quotes
 
 ### Forte 0.58.0

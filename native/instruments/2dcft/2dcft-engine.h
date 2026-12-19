@@ -101,9 +101,9 @@ class Ring {
   // the energy has moved (Ring::update)
   Ensemble solved{};
   double solvedR = -1, solvedOmega = 0, solvedA = 0;
-  double solvedMu = NAN;   // (a massive ring's: the μ its last ensemble was at)
-  massive::Casimir cas{};  // and its ground states' energies, at casMu
-  double casMu = NAN;
+  double solvedMu = NAN, solvedAf = 0; // (a massive ring's: the μ and the fermions' flux its last ensemble was at)
+  massive::Casimir cas{}, cas0{}; // and its ground states' energies, at casMu under casAf and with no flux
+  double casMu = NAN, casAf = NAN;
   int nMoving = 0, nFixed = 0;
   double encR = -1, encCut = -1, encA = -1;
   double a = 0; // fluxOf(flux) on the circle, else 0
@@ -233,10 +233,11 @@ class CftEngine : public Engine {
   void frame();
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q = {}, double tau = 0, double flux = 0);
   // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end,
-  // or (Mass) to the mass
-  double slideSpin(int key) const;
-  double slideFlux(int key) const;
-  double slideMass(int key) const;
+  // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
+  int slideTarget(Theory t, double R) const;
+  double slideSpin(int key, int to) const;
+  double slideFlux(int key, int to) const;
+  double slideMass(int key, int to) const;
   double massOf(const Voice &v, double lnTarget) const;
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false, told = true;

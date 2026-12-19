@@ -70,10 +70,16 @@ function(forte_add_plugin slug)
   if (EXISTS ${FORTE_ICON_DIR}/${slug}.icns)
     set(icons STANDALONE_MACOS_ICON ${FORTE_ICON_DIR}/${slug}.icns STANDALONE_WINDOWS_ICON ${FORTE_ICON_DIR}/${slug}.ico)
   endif()
+  # its files' name: the instrument's own, or without its accents (FORTE_FILE_NAME, from
+  # <slug>-info.cmake), which every tool on every system can open (shared/plugins.js, fileName)
+  set(file "${A_NAME}")
+  if (DEFINED FORTE_FILE_NAME)
+    set(file "${FORTE_FILE_NAME}")
+  endif()
   make_clapfirst_plugins(
     TARGET_NAME forte_${slug}
     IMPL_TARGET ${impl}
-    OUTPUT_NAME "${A_NAME}"
+    OUTPUT_NAME "${file}"
     ENTRY_SOURCE ${FORTE_PLUGIN_DIR}/entry.cpp
     BUNDLE_IDENTIFIER "net.jthaler.forte.${slug}"
     BUNDLE_VERSION "${A_VERSION}"
@@ -85,7 +91,7 @@ function(forte_add_plugin slug)
     AUV2_MANUFACTURER_CODE "Frte"
     AUV2_SUBTYPE_CODE "${A_AU_SUBTYPE}"
     AUV2_INSTRUMENT_TYPE "aumu"
-    STANDALONE_CONFIGURATIONS standalone "${A_NAME}" "net.jthaler.forte.${slug}"
+    STANDALONE_CONFIGURATIONS standalone "${file}" "net.jthaler.forte.${slug}"
     ${icons}
   )
   # for the Forte app (forte_add_suite): the instrument's forte_instrument() again, under a name

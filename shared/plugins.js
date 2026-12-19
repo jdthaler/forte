@@ -24,6 +24,13 @@ export const SYSTEMS = [
 
 export const withPlugins = () => INSTRUMENTS.filter((i) => i.ready && i.plugin?.ready);
 
+// A plugin's files are named by its instrument's name without accents ("Clavecin electrique.vst3"),
+// so that every tool on every system can open them: on Windows the VST3 SDK's validator, and any
+// program that reads its command line in the system's code page, can't find a file named with an
+// é. The plugins still call themselves by the name with its accents in a host
+// (<slug>-info.cmake's FORTE_FILE_NAME, written by tools/gen-native-params.mjs).
+export const fileName = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 // The archive names: Forte-plugins-<system> holds every instrument, Forte-<id>-<system> one,
 // each in every format; Forte-<id>-<format>-<system> (and Forte-plugins-<format>-<system>) in one.
 // Forte-app-<system> holds just the Forte app, every instrument in one standalone.

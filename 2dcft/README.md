@@ -700,8 +700,9 @@ energy, (R²/4π)∫(φ̇² + φ′²)dσ from finite differences, against its s
 Two theories of the catalog stay free when they leave their critical point: the Ising model, a
 free Majorana fermion, and the circle at R = √2, a free Dirac fermion (two Majoranas). Each has
 a relevant operator that keeps it free when added to its action, its mass term: the Ising model's
-energy operator ε (h = h̄ = ½, the temperature's distance from T_c) and the Dirac fermion's ψ̄ψ
-(the circle's winding operator cos(R X̃), Δ = 1). With it nothing is scale invariant any more:
+energy operator ε (h = h̄ = ½, the temperature's distance from T_c), and on the Dirac point two, one
+for each side of the slider, the circle's two scalars of Δ = 1 that open a gap and keep it free: its
+winding operator cos(R X̃) above 0 and its momentum operator cos(2X/R) below. With it nothing is scale invariant any more:
 what the ring sounds depends on how many correlation lengths ξ = 1/m go round it, mL. The **Mass**
 slider is μ = mL/2π, from −4 to 4 (mL up to 8π); it shows on the Ising model and on the circle
 within 10⁻⁶ of √2 (the Named theory, or the lock at R² = 2, puts it there).
@@ -715,17 +716,21 @@ is projected on a fermion parity, the zero mode counted (Fonseca and Zamolodchik
 |---|---|---|---|---|
 | Ising, T > T_c (μ > 0) | even | odd | one vacuum; one fermion at rest | E_R − E_NS + μ |
 | Ising, T < T_c (μ < 0) | even | even | two vacua, tunnelling | E_R − E_NS |
-| Dirac (either sign) | even | odd, both counted | one vacuum; a fermion at rest | 2(E_R − E_NS) + \|μ\| |
+| Dirac, cos(R X̃) (μ > 0) | even | odd, both counted | one vacuum; a fermion at rest | 2(E_R − E_NS) + \|μ\| |
+| Dirac, cos(2X/R) (μ < 0) | even | even, both counted | two vacua, tunnelling | 2(E_R − E_NS) |
 
-At μ = 0 both Ising rules give the Ising model's four towers (NS even: 1 and ε; R: σ), and the Dirac
-rule the circle at √2, which the tests check to 10⁻¹². Each sector's ground state has its own
+At μ = 0 both Ising rules give the Ising model's four towers (NS even: 1 and ε; R: σ), and both Dirac
+rules the circle at √2, which the tests check to 10⁻¹². The two Dirac masses are as unlike as
+Ising's two sides: cos(2X/R) has two minima round the boson's circle and cos(R X̃) one, and within
+each the slider's sign is no physics (a shift of the boson turns it over), so each takes |μ|.
+Each sector's ground state has its own
 Casimir energy, per Majorana (the bulk's energy, the same in both, left out):
 
   E_R(μ) = 2∫_|μ|^∞ √(q² − μ²) dq/(e^(2πq) − 1) = (μ/π) Σ_n K₁(2πμn)/n,
   E_NS(μ) = −2∫_|μ|^∞ √(q² − μ²) dq/(e^(2πq) + 1) = (μ/π) Σ_n (−1)ⁿ K₁(2πμn)/n,
 
 1/12 and −1/24 at μ = 0, both going to 0 as e^(−2π|μ|) (the engine takes the integrals, the tests
-the Bessel sums). Their difference sets the gaps:
+the Bessel sums). Their difference sets the gaps (with no flux; below):
 
 | mL | 0 | π/5 | π/2 | π | 2π | 4π |
 |---|---|---|---|---|---|---|
@@ -744,14 +749,35 @@ k = 1 at mL = 2π), crowding down toward the note as mL grows; pairs from the NS
 2√(μ² + ¼)/gap (2.23 × at mL = 2π), and so on: on a large ring the lines gather near 1, 2, 3 × the
 note, the numbers of particles. **Below T_c** the note is the two ordered vacua's splitting by
 tunnelling, E_R − E_NS, about e^(−mL): at mL = π/2 the first pair sits 27.8 × above it, at 2π
-3560 ×, out of hearing, and the ring plays one plain sine. The Dirac fermion's two sides are one
-theory (a chiral rotation turns the mass's sign over), so it takes |μ|.
+3560 ×, out of hearing, and the ring plays one plain sine. The Dirac point's right side sounds as
+Ising above T_c (its fermion and antiparticle at rest, the note), its left as Ising below (the
+tunnelling of its two vacua).
+
+**A flux on the Dirac point's left.** The flux (§6) threads the windings' U(1), whose charge is the
+Dirac fermion's own: a fermion is half a winding (F = 2n), so it takes a_f = a/2 of its quanta, a =
+the Flux's. The mass cos(2X/R) is that charge kept, ψ̄ψ; cos(R X̃) carries winding ±1, a pair of
+fermions made or taken away, and breaks it, so on the right the flux would twist nothing and the
+Flux hides. On the left a particle's momenta are shifted to ℤ + b + a_f and an antiparticle's to
+ℤ + b − a_f (b = ½ NS, 0 R): each |j| parts into an outer and an inner branch, |j| ± a_f, and
+each sector's ground state is the Casimir energy of modes at ℤ + x, per Majorana
+
+  E(x) = 2∫_|μ|^∞ √(q² − μ²) Re 1/(e^(2πq − 2πix) − 1) dq = (μ/π) Σ_n cos(2πnx) K₁(2πμn)/n,
+
+x = ½ + a_f (NS) and a_f (R): the two above at a_f = 0, (x² − x + 1/6)/2 at μ = 0, where the ring is
+the circle at √2 under the flux, which the tests check to 10⁻⁹, state by state m²/4 + m·a_f + n² + N
+(m = the fermions' axial charge, the circle's momentum). On a large ring the tunnelling goes as
+cos(2πa_f) = cos(πΦ/Φ₀): the flux bends the note down, 0.951 × at a tenth of a quantum, 0.707 × at a
+quarter, and at half a quantum the two vacua are one energy and the note is gone, the strike's energy
+left to the pairs far above. The note itself stays the gap with no flux, as the circle's does.
 
 The ensemble is exact: Z = ½[Π(1 + x_k)ⁿ ± Π(1 − x_k)ⁿ] per sector, x_k = e^(−β(ε_k − Ωk)), n
 Majoranas, by a recursion on the modes split by parity; a strike's β is solved from it as for any
 ring, the energy in quanta of the gap. The lines are a catalog's, built once for each theory: every
 **pattern** of filled modes (how many fermions at each |k|) up to the level Σ n|k| = 24 for the
-Ising model (4313 patterns in 49 groups, NS and R) and 20 for the Dirac fermion (4824 in 41). A
+Ising model (4313 patterns in 49 groups, NS and R) and 20 for the Dirac fermion's right side (4824
+in 41). Its left side's patterns are by branch, the flux parting the outer and inner ones, up to
+level 12 (4464 in 126 groups, each a sector, a level and an axial charge m, one line of the circle
+under the flux); its states sit mostly in its two vacua, so a lower level holds a strike. A
 pattern's states differ only in their momenta's signs: one energy, one line, the signs giving its
 spins for the two pickups. Each group, a sector at a level, is one line of the critical theory at
 μ = 0 and keeps that line's key, so a mass gliding out from 0 bends the critical theory's lines
@@ -766,6 +792,8 @@ key, so a ring below T_c slides up through it.
 | Ising below T_c | −0.25 | the two ordered states tunnelling: the note, and 27.8 × above it |
 | A massive Dirac fermion | 1.5 | particle and antiparticle |
 | Slide takes the Ising model through T_c | −1, slide | each key's slide takes its ring from ordered to disordered |
+| The Dirac fermion's other mass | −0.3 | its two vacua tunnelling: the note, and the pairs 18.7 × above it |
+| Slide threads a flux between the Dirac fermion's two vacua | −0.5, Flux slide | each key's slide bends its note down to silence |
 
 ### 12. Flows between theories
 
@@ -837,11 +865,14 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-sheet.js              the String view's physics: the probe's pulses and the field
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
-native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
-                                      (2dcft-model), the minimal models (2dcft-minimal), the
-                                      theories past c = 1 (2dcft-rational), the massive
-                                      free fermions (2dcft-massive), the engine
-                                      (2dcft-engine), for the plugins and the WebAssembly
+native/instruments/2dcft/             the physics in C++: the massive free fermions
+                                      (2dcft-massive) and the engine (2dcft-engine), for
+                                      the plugins and the WebAssembly
+the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
+                                      minimal models (2dcft-minimal), the theories past c = 1
+                                      (2dcft-rational), with its own tests; shared with
+                                      PhuzzBox's Conformal Ring, fetched at the commit
+                                      native/cmake/dependencies.cmake pins
 test/2dcft-tests.mjs                  node test/2dcft-tests.mjs
 tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2dcft/
 ```
@@ -898,8 +929,10 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   leaves the ring in it, one line, at the strike's loudness.
 * **A mass on the two free theories only, heated, and its catalog cut.** Every other theory
   ignores the Mass (each is interacting off its critical point); under a mass a probe or a quench
-  heats the ring, the flux does nothing, and the String view draws the critical ring. The lines come
-  from the patterns up to level 24 (Ising) and 20 (Dirac): a hot ring at a large mass holds part of
+  heats the ring, and the String view draws the critical ring. The flux threads the Dirac point's
+  left side alone, and lets go as a note's slide takes its mass across 0 (the right side's mass
+  breaks what it twists). The lines come from the patterns up to level 24 (Ising), 20 (Dirac, right)
+  and 12 (Dirac, left, by branch): a hot ring at a large mass holds part of
   its energy in states past them (with μ = mL/2π, at μ = 1 a strike of 8 quanta keeps 96 % of it in
   the catalog and 16 quanta 68 %; at μ = 4, 81 % at 4 quanta and 5 % at 16), and that power goes to
   the lines kept, so the level holds but the highest lines are missing. A group whose patterns lie within

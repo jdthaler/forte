@@ -193,22 +193,23 @@ export async function wasmModel() {
       return { lines, kT, beta };
     },
     // the free fermions a mass takes off criticality (2dcft-massive.h): kind 'ising' or 'dirac' (kind(t, R): which, or
-    // null), μ = mL/2π, energies in 2π/L over the NS vacuum
+    // null), μ = mL/2π, energies in 2π/L over the NS vacuum; flux: Φ/Φ₀ through the ring, which the Dirac fermion's
+    // two-vacua side (μ < 0) takes (casimir's af: the fermions' own, half the circle's fluxOf)
     massive: {
       kind: (t, R) => [null, 'ising', 'dirac'][x.cft_massive_kind(T(t), R)],
-      casimir: (mu) => { x.cft_massive_casimir(mu, s.at); const [ns, r] = s.f64(2); return { ns, r }; },
+      casimir: (mu, af = 0) => { x.cft_massive_casimir(mu, s.at, af); const [ns, r] = s.f64(2); return { ns, r }; },
       gap: (kind, mu) => x.cft_massive_gap(K(kind), mu),
       cEff: (kind, mu) => x.cft_massive_ceff(K(kind), mu),
-      ensemble(kind, mu, beta, omega = 0) {
-        x.cft_massive_ensemble(K(kind), mu, beta, omega, s.at);
+      ensemble(kind, mu, beta, omega = 0, flux = 0) {
+        x.cft_massive_ensemble(K(kind), mu, beta, omega, s.at, flux);
         const [Z, mean, slope, h, hb] = s.f64(5);
         return { Z, mean, slope, h, hb };
       },
-      beta: (kind, mu, mean, omega = 0) => x.cft_massive_beta(K(kind), mu, mean, omega),
+      beta: (kind, mu, mean, omega = 0, flux = 0) => x.cft_massive_beta(K(kind), mu, mean, omega, flux),
       // the engine's patterns (states up to their momenta's signs) up to a level Σ n|k|: [{ E, ramond, level, count }]
-      patterns: (kind, mu, level, max = 4000) => call(4, max, (at) => x.cft_massive_patterns(K(kind), mu, level, at, max)).map(([e, r, lv, count]) => ({ E: e, ramond: !!r, level: lv, count })),
+      patterns: (kind, mu, level, max = 4000, flux = 0) => call(4, max, (at) => x.cft_massive_patterns(K(kind), mu, level, at, max, flux)).map(([e, r, lv, count]) => ({ E: e, ramond: !!r, level: lv, count })),
       // every state of the engine's catalog up to E: [{ E, P, count, ramond, level }]
-      states: (kind, mu, E, max = 40000) => call(5, max, (at) => x.cft_massive_states(K(kind), mu, E, at, max)).map(([e, p, count, r, level]) => ({ E: e, P: p, count, ramond: !!r, level })),
+      states: (kind, mu, E, max = 40000, flux = 0) => call(5, max, (at) => x.cft_massive_states(K(kind), mu, E, at, max, flux)).map(([e, p, count, r, level]) => ({ E: e, P: p, count, ramond: !!r, level })),
     },
   };
 }
