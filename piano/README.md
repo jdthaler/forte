@@ -224,8 +224,37 @@ numbers below are for C4 and come from the model:
    in tension but soft in shear (G ≈ 5 GPa), so even a 12:1 carbon ribbon
    has its torsion at ~1.3 × f₁.
 
-`examples/piano/` has renders of every preset playing the same phrase
-(regenerate with `node tools/render-piano.mjs`).
+## What to listen for
+
+`examples/piano/` has the first thirteen presets playing the same phrase:
+an arpeggio from C3 to C6, then a chord held over C2. Every file has the
+same gain, so loudness compares honestly. The cents are the 10th partial's
+stretch above 10 f₁ at C4, from the model.
+
+1. **Concert grand (steel wire), Square bar, Triangular bar** (00–02): almost
+   the same sound, +37, +39 and +45 ¢. The bars bend alike in every
+   direction and are only a little stiffer at equal mass.
+2. **Ribbon, face-on** (03): purer and more harmonic than the wire, close to
+   a harp (+3 ¢).
+3. **Ribbon, twisted by an off-centre strike** (04): a second, torsional
+   series at 1.87 times the first, which sounds clangorous.
+4. **Ribbon, rolled 30°** (05): the hammer also drives the stiff axis, a
+   series stretched by hundreds of cents: metallic and bell-like.
+5. **Ribbon, edge-on** (06): all bell.
+6. **Thin ribbon 40 : 1** (07): torsion at 1.11 times the pitch, so the two
+   families nearly coincide and beat, like a chorus.
+7. **Triangular (tapered) ribbon** (08): inharmonic even without stiffness:
+   f₂ is already about 56 ¢ sharp of 2 f₁.
+8. **Carbon-fibre ribbon** (09): soft in shear, so its torsion sits at about
+   1.3 × f₁ even at 12 : 1.
+9. **Nylon strings** (10): +30 ¢.
+10. **Hammer at the middle** (11): the strike is at a node of every even
+    partial, so they vanish and the note turns hollow.
+11. **Thick, stiff wire** (12): +166 ¢, and the 20th partial is +533 ¢, more
+    than a fourth sharp: very inharmonic.
+
+Regenerate the demos with `node tools/render-piano.mjs` (it renders every
+preset). Run the tests with `node test/piano-tests.mjs`.
 
 ## Files
 

@@ -5,7 +5,7 @@
 - The front page's About says what Forte is now: the physics runs as C++ built to WebAssembly (and in the plugins), and the presets are in Global settings.
 - Project 8 is filed under Ring out on the front page: each note fades as its electron cools and stops when it escapes, even with the key held.
 - The Expression switches' explanations end in a full stop, as every other one does.
-- On a phone held sideways, the keyboard bar gives up its ◀ ▶ when a control's name would be cut, as it already did for a pedal's button: nine more pages (among them the Ribbon Piano, Vibraphone, Celesta and Chladni Plate) show every name whole.
+- On a phone held sideways, the keyboard bar gives up its ◀ ▶ when a control's name would be cut, as it already did for a pedal's button: eight more pages (among them the Ribbon Piano, Vibraphone, Celesta and Chladni Plate) show every name whole.
 
 ### Kalimba (patch)
 - The computer keys start at C4, where the tines do: Z to M played nothing and warned that their keys were out of range.
