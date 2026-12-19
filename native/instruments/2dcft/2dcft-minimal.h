@@ -49,7 +49,9 @@ int label(Theory t, int r, int s);
 int kacR(Theory t, int a);
 int kacS(Theory t, int a);
 // every label's character at β (out: labels(t) of them), summed directly when β ≥ 2 and through
-// the S-transform (β → 4π²/β) when hotter, where the direct sum would cancel away. With lnScale,
+// the S-transform (β → 4π²/β) when hotter, where the direct sum would cancel away; a label whose
+// transformed terms cancel to rounding (far under the vacuum's) is the vacuum's times their two
+// Rocha-Caridi numerators' ratio, e^(−β(h − h₀)) Θ(q)/Θ₀(q), the η's alike cancelling. With lnScale,
 // each v is e^(−*lnScale) of the character (the transform's common e^((4π²/β − β)c/24) left out, which
 // overflows on a very hot side).
 void characters(Theory t, double beta, Chi *out, double *lnScale = nullptr);

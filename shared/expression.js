@@ -22,11 +22,11 @@ export const EXPRESSION = {
   title: 'Expression',
   open: false,
   params: [
-    { id: 'strikeOn', label: 'Strike: how hard a key goes down', type: 'checkbox', def: true, hint: 'Off: every note as hard as the computer keys play' },
-    { id: 'glideOn', label: 'Glide: a note’s own pitch bend', type: 'checkbox', def: true, hint: 'MPE. Off: each note stays on its key’s pitch (the pitch wheel still bends them all)' },
-    { id: 'slideOn', label: 'Slide: a note’s own slide (CC74)', type: 'checkbox', def: true, hint: 'MPE. Off: a finger moving along the key does nothing (the mod wheel still works)' },
-    { id: 'pressOn', label: 'Press: pressing into a held key', type: 'checkbox', def: true, hint: 'Aftertouch and MPE pressure. Off: ignored' },
-    { id: 'liftOn', label: 'Lift: how fast a key comes up', type: 'checkbox', def: true, hint: 'Release velocity. Off: every release at the instrument’s usual speed' },
+    { id: 'strikeOn', label: 'Strike: how hard a key goes down', type: 'checkbox', def: true, hint: 'Off: every note as hard as the computer keys play.' },
+    { id: 'glideOn', label: 'Glide: a note’s own pitch bend', type: 'checkbox', def: true, hint: 'MPE. Off: each note stays on its key’s pitch (the pitch wheel still bends them all).' },
+    { id: 'slideOn', label: 'Slide: a note’s own slide (CC74)', type: 'checkbox', def: true, hint: 'MPE. Off: a finger moving along the key does nothing (the mod wheel still works).' },
+    { id: 'pressOn', label: 'Press: pressing into a held key', type: 'checkbox', def: true, hint: 'Aftertouch and MPE pressure. Off: ignored.' },
+    { id: 'liftOn', label: 'Lift: how fast a key comes up', type: 'checkbox', def: true, hint: 'Release velocity. Off: every release at the instrument’s usual speed.' },
   ],
 };
 

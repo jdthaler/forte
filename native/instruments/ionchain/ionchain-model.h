@@ -45,7 +45,13 @@ struct Crystal {
 void linearChain(int N, double *z);
 // The crystal for N ions at α: the line, or the planar zigzag past the transition. A previous
 // crystal of the same N (warm) starts the search where it was, so the zigzag keeps its side.
-void solveCrystal(Crystal &c, int N, double alpha, const Crystal *warm = nullptr);
+// With work (in flops, roughly: a factorisation of the 2N × 2N Hessian is (2N)³) the search stops
+// once it is spent and returns false, c holding where it has got to (c.x, c.z), to go on from
+// with warm = &c (c may be warm itself); true: c is solved, its modes too.
+bool solveCrystal(Crystal &c, int N, double alpha, const Crystal *warm = nullptr, double *work = nullptr);
+// The crystal with its ions where c.x and c.z put them (a search let go of where it got to): its
+// modes there, from the Hessian.
+void finishCrystal(Crystal &c, int N, double alpha);
 // α_c(N): below it the line buckles into a zigzag (0 for one ion).
 double zigzagAlpha(int N);
 

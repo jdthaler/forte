@@ -136,6 +136,12 @@ export async function wasmModel() {
       return { m, series: String.fromCharCode(x.cft_minimal_series(T(t))), c: x.cft_central_charge(T(t)), labels: n, vacuum: x.cft_minimal_vacuum(T(t)), lightest: x.cft_minimal_lightest(T(t)),
         h: (a) => x.cft_minimal_h(T(t), a), S: (a, b) => x.cft_minimal_s(T(t), a, b),
         kac: (a) => { const v = x.cft_minimal_kac(T(t), a); return { r: Math.floor(v / 64), s: v % 64 }; },
+        // each label's character at β as the engine has it: [{ v, x, x2 }] (Σ_N d(N) e^(−β(h + N)), ⟨h⟩ and ⟨h²⟩ over
+        // its states), v as it is (its scale put back: it overflows on the hottest rings)
+        chars: (beta) => {
+          const r = call(3, n + 1, (at) => x.cft_minimal_chars(T(t), beta, at, n + 1)), scale = Math.exp(r[n][0]);
+          return r.slice(0, n).map(([v, x1, x2]) => ({ v: v * scale, x: x1, x2 }));
+        },
         // its partition function's terms, mult × χ_a χ̄_b
         pairs: () => call(3, 4 * n, (at) => x.cft_minimal_pairs(T(t), at, 4 * n)).map(([a, b, mult]) => ({ a, b, mult })) };
     },

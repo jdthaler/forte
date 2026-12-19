@@ -137,6 +137,18 @@ FORTE_EXPORT double cft_minimal_s(int t, int a, int b) { return minimal::S(theor
 FORTE_EXPORT int cft_minimal_vacuum(int t) { return minimal::vacuum(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_kac(int t, int a) { return 64 * minimal::kacR(theoryOf(t), a) + minimal::kacS(theoryOf(t), a); }
 FORTE_EXPORT int cft_minimal_lightest(int t) { return minimal::lightest(theoryOf(t)); }
+// each label's character at β as the engine sums it (2dcft-minimal.h characters): (v, ⟨h⟩, ⟨h²⟩) triples, v
+// e^(−lnScale) of the character, then lnScale in a last triple's first place (returns the labels and one)
+FORTE_EXPORT int cft_minimal_chars(int t, double beta, double *out, int max) {
+  if (!isMinimal(theoryOf(t)) || max < minimal::labels(theoryOf(t)) + 1) return 0;
+  const int n = minimal::labels(theoryOf(t));
+  minimal::Chi ch[minimal::MAX_LABELS];
+  double scale = 0;
+  minimal::characters(theoryOf(t), beta, ch, &scale);
+  for (int a = 0; a < n; a++) { out[3 * a] = ch[a].v; out[3 * a + 1] = ch[a].x; out[3 * a + 2] = ch[a].x2; }
+  out[3 * n] = scale; out[3 * n + 1] = out[3 * n + 2] = 0;
+  return n + 1;
+}
 // its partition function's terms, mult × χ_a χ̄_b: (a, b, mult) triples, as many as fit in max (returns how many)
 FORTE_EXPORT int cft_minimal_pairs(int t, double *out, int max) {
   if (!isMinimal(theoryOf(t))) return 0;

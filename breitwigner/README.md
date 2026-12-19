@@ -40,7 +40,7 @@ with a **complex** energy, E = M − iΓ/2 (Gamow, 1928, for a nucleus about to 
 
 Its size squared is the chance that the state is still there, and it falls exponentially:
 
-  |ψ(t)|² = e^(−t/τ),  **τ = ħ / Γ**
+  |ψ(t)|² = e^(−t/τ),  τ = ħ / Γ
 
 The state has no memory: in every moment the same share of what is left decays. Weisskopf and
 Wigner (1930) derived this law, and the line that goes with it, for an excited atom.

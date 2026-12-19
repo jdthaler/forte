@@ -51,7 +51,7 @@ export const GROUPS = [
         hint: 'Scales the hammer\'s mass. A heavier hammer at the same speed carries more energy into the tine: louder (three times the mass, about two and a half times the peak). A lighter one leaves sooner, which favours the bell partial.' },
       { id: 'hysteresis', label: 'Tip hysteresis α', kind: 'model', min: 0, max: 1e-3, step: 1e-5, def: 2e-4, fmt: (v) => `${(v * 1e6).toFixed(0)} µs`,
         hint: 'The tip\'s hysteresis, F = K[δ^p + α d(δ^p)/dt]: it pushes back harder while it is squeezed than as it lets go. More α stiffens the blow as it lands: brighter, and louder on hard blows. 0: a perfectly elastic tip.' },
-      { id: 'velocity', label: 'Velocity', perform: true, strip: true, kind: 'play', min: 0.25, max: 5, step: 0.01, def: 1.8, log: true, fmt: (v) => `${touchOf(v).toFixed(2)} · hammer ${v.toFixed(2)} m/s`, hint: 'The computer keys’ hammer speed, and the MIDI velocity that would give it. ↑ / ↓ arrows. MIDI uses key velocity.' },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, kind: 'play', min: 0.25, max: 5, step: 0.01, def: 1.8, log: true, fmt: (v) => `${touchOf(v).toFixed(2)} · hammer ${v.toFixed(2)} m/s`, hint: 'The computer keys’ hammer speed, and the MIDI velocity that would give it. ↑ / ↓ arrows. MIDI uses key velocity.' },
     ],
   },
   {

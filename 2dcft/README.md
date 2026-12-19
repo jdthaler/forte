@@ -37,7 +37,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key), or with A slide moves on Flux up to half a flux quantum threaded through it, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) or, with A slide moves set to Flux, up to half a flux quantum threaded through it, and its own heater |
 
 ## The physics
 
@@ -114,12 +114,18 @@ tests check its states against Cardy's list of its operators.
 
 A heated minimal ring's Z(β) = Σ N N′ χ χ̄ is summed from the characters, level by level when the
 ring is cool (β ≥ 2, in units of the energy per unit Δ) and through the modular S-matrix,
-χ_a(β) = Σ_b S_ab χ_b(4π²/β), when it is hot, where the direct sum would need thousands of levels;
-a heavy representation whose S-transformed terms cancel to rounding is summed directly instead. The
-tests check both against Z(τ) summed level by level, modular invariance of all sixty to 1e-12, whole
-degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising model against the free
-Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature Cardy's ⟨Δ⟩ = c(π²/6β²)(…) +
-c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
+χ_a(β) = Σ_b S_ab χ_b(4π²/β), when it is hot, where the direct sum would need thousands of levels.
+A heavy representation's S-transformed terms cancel to rounding (it lies far under the vacuum's), so
+it is taken from the vacuum's character by Rocha-Caridi's form, χ_a = q^(h_a) Θ_a(q)/Π_k(1 − q^k), whose
+product is every label's: χ_a = χ₀ e^(−βh_a) Θ_a/Θ₀, with
+
+  Θ_{r,s}(q) = Σ_n [q^(Pn² + n((m + 1)r − ms)) − q^(Pn² + n((m + 1)r + ms) + rs)],   P = m(m + 1),
+
+a sum of a few terms at any temperature. The tests check each label's character, the heavy ones
+too, against its states summed level by level, Z against Z(τ) summed so, modular invariance of all
+sixty to 1e-12, whole degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising
+model against the free Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature
+Cardy's ⟨Δ⟩ = c(π²/6β²)(…) + c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
 the Family at Minimal models or All 0 < c < 1 the Theory space view draws the sixty, m across and A, D and E down, and
 beside them the Kac table of the one chosen, each (r, s) with its h: a cell is mint where the theory
 pairs that representation with itself (a scalar field), orange where it pairs it with another (a
@@ -343,7 +349,7 @@ against its torus two-point function. Only the circle has the flux: the orbifold
 flips the U(1), and T, O, I and every theory with c ≠ 1 here have no continuous symmetry to thread.
 Under a quench a Dirichlet brane holds the shifted momenta; a Neumann brane has no boundary state
 in the twisted sector, so it keeps its own lines. A Flux slider sets it for every ring; with
-A slide moves on Flux, an MPE note's own slide threads up to half a quantum more through its own
+A slide moves set to Flux, an MPE note's own slide threads up to half a quantum more through its own
 ring at either end of the key (§7), the note gliding into the antiperiodic ladder and back, its lines
 landing and merging where they meet.
 
@@ -391,7 +397,7 @@ that speed at either end of the key, to 100 % in all (and nothing again as the f
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
 on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together. With A slide moves
-on Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
+set to Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
 
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
@@ -587,9 +593,11 @@ not one near the note.
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
 frequency and growing or shrinking to its line's amplitude over each 128-sample chunk (exactly, by
-a complex multiply a sample). Every chunk the ring's β is solved again (warm-started Newton) and its
-lines listed: every state family below twice the mean dimension and 24 temperatures above it and
-under 20 kHz, the loudest 96 kept. A line starts at a phase drawn from the key, the strike and the
+a complex multiply a sample). Every chunk the ring's β is solved again, by Newton's method from the
+last chunk's β and ensemble (its ⟨Δ⟩ moved to first order when the rim speed has moved,
+∂⟨Δ⟩/∂Ω = β Cov(Δ, s)) until ⟨Δ⟩ is within 10⁻⁶ of the energy, and its lines are listed: every
+state family below twice the mean dimension and 24 temperatures above it and under 20 kHz, the
+loudest 96 kept. A line starts at a phase drawn from the key, the strike and the
 line, so two strikes are never alike in their phases, and the lines are heard as heat, not as a
 click train. Families with the same Δ (at R = 1 the currents and the (±1, ±1) states, and wherever
 R² is rational) are one line, their powers and cross-spectra added, as their states' are. A line
@@ -598,8 +606,9 @@ or out over 10 ms, and the second pickup's turn of a line glides over 20 ms, so 
 
 Under a probe, a spectrum (up to 512 lines, the strongest) is computed once for each probe, theory,
 radius, temperature, rotation and pickup angle, and kept (the latest 32): a held key costs no more
-than a heated one. A ring whose radius is moving computes its weights again every fourth chunk (the
-rings taking turns) and its lines' frequencies every chunk.
+than a heated one. A ring whose radius, rim speed, flux, pickups or Ring temperature is moving
+computes its weights again every fourth chunk (a vertex operator's every sixteenth), the rings
+taking turns, and its lines' frequencies every chunk.
 
 ### 10. The String: the ring on its target
 

@@ -85,6 +85,10 @@ class Ring {
   double cutNow() const; // the highest Δ worth playing now
   int quenchedLines(int K, Scratch &s, const Out &o) const;
   std::vector<Family> moving;
+  // the ensemble at the last chunk's β, and what it was taken at: the next chunk's solve starts from it when only
+  // the energy has moved (Ring::update)
+  Ensemble solved{};
+  double solvedR = -1, solvedOmega = 0, solvedA = 0;
   int nMoving = 0, nFixed = 0;
   double encR = -1, encCut = -1, encA = -1;
   double a = 0; // fluxOf(flux) on the circle, else 0
@@ -190,6 +194,7 @@ class CftEngine : public Engine {
     double specOm = 0;   // and the rim speed its spectrum's weights were computed at
     double flux = 0;     // the flux through it now (flux quanta): Flux, and its note's own slide
     double specA = 0;    // and fluxOf of the flux its spectrum's weights were computed at
+    double specTheta = 0, specKT = 0; // and the pickups' angle and Ring temperature they were computed at
     Press press;
     // its oscillators: slots, and the ones sounding in key order
     static constexpr int SLOTS = 2 * MAX_LINES;
