@@ -512,7 +512,7 @@ export const INSTRUMENTS = [
     plugin: { code: 'Proj', ready: true },
     tagline: 'Every key a magnetic trap holding one electron, heard by its cyclotron radiation as the Project 8 neutrino-mass experiment hears it: a tone that chirps up as the electron cools, wavers as it bounces, and stops when it escapes.',
     physics: 'Cyclotron radiation emission spectroscopy · relativistic radiation reaction · magnetic bottles',
-    vibrates: 'matter', notes: 'hold',
+    vibrates: 'matter', notes: 'ring',
     accent: '#c99bff',
   },
   {

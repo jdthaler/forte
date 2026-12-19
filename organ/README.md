@@ -190,7 +190,7 @@ test/organ-tests.mjs             node test/organ-tests.mjs
 tools/render-organ.mjs           node tools/render-organ.mjs → examples/organ/
 ```
 
-## Not modelled (yet)
+## Simplifications
 
 The lower manual and pedals; motor "hunting"; the preamp's response beyond
 the swell pedal (its tone-shaping stages and the tube's own bandwidth); the

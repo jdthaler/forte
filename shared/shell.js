@@ -164,6 +164,8 @@ export function createShell(cfg) {
   const shell = { P: load(), DEFAULTS, ALL, audio: null, base: cfg.base ?? 48, sustain: false };
   const bounds = () => (cfg.compass && !shell.P[cfg.compass.param] ? cfg.compass.keys : RANGE);
   [LO, HI] = bounds();
+  // never a whole row of computer keys out of range at the start either (as shiftOctave and rebound keep it)
+  if (shell.base + 11 < LO || shell.base > HI - 12) shell.base = Math.min(Math.ceil(LO / 12) * 12, Math.max(LO, HI - 12));
   const held = new Map(), sounding = new Map(), latched = new Set();
   const sost = createSostenuto(); // CC66
   let soft = false;               // CC67

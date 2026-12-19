@@ -15,7 +15,7 @@ The spectrum of that sound is the **Breit–Wigner line**: a peak at the mass, �
     views: ['Lines', 'Spectrogram'],
     preset: 'ρ meson: 19 % wide, a thud with hardly a pitch',
     play: [run('A3 C4 E4 A4', { step: 0.5, dur: 0.4, vel: 0.8 }), { at: 2.6, set: { width: 0.0000299 } }, run('A3 C4 E4 A4', { at: 3, step: 0.9, dur: 3 })],
-    text: `Width times lifetime is ħ: **τ = 1/Γ**. The ρ meson's width is 19 % of its mass, so it is gone after a couple of turns: a thud whose line spreads over several keys, with hardly a pitch.
+    text: `Width times lifetime is ħ: **τ = ħ/Γ**. The ρ meson's width is 19 % of its mass, so it lives less than one turn: a thud whose line spreads over several keys, with hardly a pitch.
 
 Then the J/ψ, 30 parts per million wide. Its line is a needle and it would ring for minutes; in 1974 that narrowness was the surprise that announced a new quark. In the spectrogram the first is a short smear, the second a long thin trace.`,
   },

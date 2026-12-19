@@ -7,7 +7,7 @@
 //   connectQuality(node, { toast })  a page's engine (its forte-processor node): sent the choice
 //                                    now and whenever it changes; its CPU reports, watched for
 //                                    dropouts, suggest a lower setting (once a visit)
-//   qualityControl()                 the choice, in the header beside the CPU readout (#cpu, or #voices)
+//   qualityControl()                 the choice, in the header beside the CPU readout (#cpu)
 //   cpuReadout(el, load)             the CPU readout's text, "CPU 12 %", at a width that holds
 //                                    (the latency's beside it: shared/latency.js)
 
@@ -72,7 +72,7 @@ export function cpuReadout(el, load) {
 // what it is.
 export function qualityControl() {
   if (document.querySelector('#quality')) return null;
-  const cpu = document.querySelector('#cpu') ?? document.querySelector('#voices'); // the black hole's readout counts ringdowns
+  const cpu = document.querySelector('#cpu');
   if (!cpu) return null;
   const wrap = document.createElement('label');
   wrap.className = 'forte-quality';

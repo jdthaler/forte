@@ -243,7 +243,7 @@ src/params.js             every parameter, with ranges, hints and presets
 ../tools/render-piano.mjs offline renders of the presets
 ```
 
-## Known simplifications / natural next steps
+## Simplifications
 
 * **Longitudinal modes, one way.** They are driven by the transverse motion
   and heard, but do not act back on it (Bank & Sujbert drop that too), nor

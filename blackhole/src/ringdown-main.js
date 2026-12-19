@@ -29,7 +29,6 @@ const shell = createShell({
     const an = a.ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0;
     a.chain.tap.connect(an); spectro.setAnalyser(an);
   },
-  onMessage: (m) => { if (m.type === 'voices') $('#voices').textContent = `${m.voices} ringing`; }, // the engine's, every 48 blocks
   onNoteOn: (key) => setFocus(key),
   // the model's parameters (and the tuning) change every key's voice: voiceFor recomputes
   onParam: (id, v, P, p) => {
