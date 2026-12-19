@@ -4,7 +4,8 @@
 // The physics against what is known independently, written here: the Ising model's, the Dirac
 // fermion's and SU(2)₁'s partition functions in Jacobi theta functions, modular invariance,
 // T-duality, the Kosterlitz–Thouless junction, Cardy's formula for a hot ring, the rotation axes
-// of the regular solids, and every count of states summed by hand. Then the engine against the
+// of the regular solids, and every count of states summed by hand; off criticality, the massive free
+// fermions' ground states as Bessel sums and their ensembles from their modes. Then the engine against the
 // model: the lines it plays read back from its sound by Fourier sums, which know nothing of how it
 // makes them, and its loudness against the energy the strike leaves. Both are the C++
 // (native/instruments/2dcft), built as WebAssembly: the model's functions through 2dcft-wasm.js.
@@ -596,6 +597,158 @@ test('A slide moves the flux: a note\'s own slide threads up to half a quantum t
   for (const k of [2, 6, 12]) {
     assert.ok(Math.abs(cents(peak(x, k * f, 0.8, 1.4), k * f)) < 0.5, `after it, ${k} × the note`);
     assert.ok(Math.abs(20 * Math.log10(phasor(x, k * f, 0.8, 1.4).amp / phasor(half, k * f, 0.8, 1.4).amp)) < 0.5, `${k} × the note as loud as at Flux ½`);
+  }
+});
+// ---- Off criticality: the Ising model and the Dirac point as massive free fermions -------------------------------------
+// K₁(x) = ∫₀^∞ e^(−x cosh t) cosh t dt, by the trapezoid rule (which converges geometrically on it)
+function besselK1(x) {
+  let s = 0;
+  for (let t = 0, h = 0.01; ; t += h) {
+    const v = Math.exp(-x * Math.cosh(t)) * Math.cosh(t);
+    s += t ? v : v / 2;
+    if (t > 1 && v < 1e-17 * s) return s * h;
+  }
+}
+// A Majorana fermion's ground states on a ring of mass μ = mL/2π, in units of 2π/L, by Poisson's resummation of
+// −½Σ√(m² + k²): E_R = (μ/π) Σ_n K₁(2πμn)/n, E_NS = (μ/π) Σ_n (−1)ⁿ K₁(2πμn)/n; at μ = 0
+// 1/12 and −1/24 (−c/12, c = ½)
+function casimirBessel(mu) {
+  const m = Math.abs(mu);
+  if (m === 0) return { ns: -1 / 24, r: 1 / 12 };
+  let ns = 0, r = 0;
+  for (let n = 1; 2 * Math.PI * m * n < 60; n++) { const k = besselK1(2 * Math.PI * m * n) / n; r += k; ns += n % 2 ? -k : k; }
+  return { ns: (m / Math.PI) * ns, r: (m / Math.PI) * r };
+}
+// The free fermions' ensemble from their modes alone: each mode of momentum k (2π/L), energy √(μ² + k²), empty or
+// filled, k ∈ ℤ + ½ in the NS sector and k ∈ ℤ in the R sector, whose ground state is E_R − E_NS (per Majorana) over
+// the NS vacuum; each sector projected on a fermion parity: the Ising model keeps NS even, R odd above T_c (μ > 0)
+// and R even below; the Dirac fermion (two Majoranas, its mass's sign a chiral rotation) NS even, R odd.
+// Z = Σ e^(−aE + bP) at a = β, b = βΩ, with ⟨E⟩ = −∂ln Z/∂a and ⟨P⟩ = ∂ln Z/∂b by differences.
+function freeFermions(kind, mu, beta, omega = 0) {
+  const n = kind === 'dirac' ? 2 : 1, m = Math.abs(mu), cs = casimirBessel(mu), off = n * (cs.r - cs.ns), rOdd = kind === 'dirac' || mu > 0;
+  let Z = 0, E = 0, Pm = 0;
+  for (const half of [true, false]) {
+    // Π(1 ± x)ⁿ over the sector's modes, x = e^(−β(ε − Ωk)), and Σ e^(−β(E − ΩP))·E and ·P over each product's terms
+    let plus = 1, minus = 1, ep = 0, em = 0, pp = 0, pm = 0;
+    for (let j = -600; j <= 600; j++) {
+      const k = half ? j + 0.5 : j, e = Math.hypot(m, k), x = Math.exp(-beta * (e - omega * k));
+      plus *= (1 + x) ** n; minus *= (1 - x) ** n;
+      ep += (n * e * x) / (1 + x); em -= (n * e * x) / (1 - x); pp += (n * k * x) / (1 + x); pm -= (n * k * x) / (1 - x);
+    }
+    const s = half || !rOdd ? 1 : -1, g = half ? 1 : Math.exp(-beta * off), d = half ? 0 : off;
+    Z += (g * (plus + s * minus)) / 2;
+    E += (g * (plus * (ep + d) + s * minus * (em + d))) / 2;
+    Pm += (g * (plus * pp + s * minus * pm)) / 2;
+  }
+  return { Z, mean: E / Z, P: Pm / Z };
+}
+const ISING = controlsOf('A3'), DIRAC = { theory: 'circle', radius: 1.414214 };
+test('off criticality: a Majorana fermion\'s ground states on the ring, E_NS and E_R, are Poisson\'s sums of Bessel functions, (μ/π) Σ (±1)ⁿ K₁(2πμn)/n (to 1e-12), −1/24 and 1/12 at T_c; the effective central charge −12 E_NS per Majorana falls from c to 0 as mL grows, never rising', () => {
+  for (const mu of [0, 0.02, 0.1, 0.3, 1, 2.5, 4]) {
+    const a = M.massive.casimir(mu), b = casimirBessel(mu);
+    assert.ok(Math.abs(a.ns - b.ns) < 1e-12 && Math.abs(a.r - b.r) < 1e-12, `μ = ${mu}: E_NS ${a.ns} vs ${b.ns}, E_R ${a.r} vs ${b.r}`);
+    const ma = M.massive.casimir(-mu);
+    assert.ok(ma.ns === a.ns && ma.r === a.r, `μ = ${mu}: the same at −μ`);
+  }
+  for (const [kind, c] of [['ising', 0.5], ['dirac', 1]]) {
+    assert.ok(Math.abs(M.massive.cEff(kind, 0) - c) < 1e-12, `${kind}: c_eff = ${c} at criticality`);
+    let last = c;
+    for (let mu = 0.01; mu <= 4; mu += 0.01) {
+      const ce = M.massive.cEff(kind, mu);
+      assert.ok(ce <= last + 1e-15 && ce > 0, `${kind}: c_eff ${ce} at μ = ${mu.toFixed(2)} after ${last}`);
+      last = ce;
+    }
+    assert.ok(last < 1e-9, `${kind}: c_eff → 0 (${last} at μ = 4)`);
+  }
+});
+test('off criticality: the ring\'s ensemble, turning or not, is the free fermions\' from their modes, each filled or empty, the sectors projected on fermion parity (Ising: NS even, R odd above T_c and even below; Dirac: NS even, R odd), to 1e-9; at the critical point it is the Ising model\'s and the Dirac point\'s own (to 1e-12)', () => {
+  for (const kind of ['ising', 'dirac']) for (const mu of kind === 'ising' ? [1e-3, 0.2, 1, 3, -1e-3, -0.2, -1, -3] : [1e-3, 0.4, 1.5, -1.5]) for (const [beta, omega] of [[0.4, 0], [2, 0], [8, 0], [1, 0.5], [3, -0.3]]) {
+    const a = M.massive.ensemble(kind, mu, beta, omega), b = freeFermions(kind, mu, beta, omega);
+    near(a.Z, b.Z, 1e-9, `${kind} μ = ${mu} β = ${beta} Ω = ${omega}: Z`);
+    near(a.mean, b.mean, 1e-7, `${kind} μ = ${mu} β = ${beta} Ω = ${omega}: ⟨E⟩`);
+    assert.ok(Math.abs(a.h - a.hb - b.P) < 1e-7 * (1 + Math.abs(b.P)), `${kind} μ = ${mu} β = ${beta} Ω = ${omega}: ⟨P⟩ ${a.h - a.hb} vs ${b.P}`);
+  }
+  for (const [kind, t, R] of [['ising', 'A3', 1], ['dirac', 'circle', Math.SQRT2]]) for (const [beta, omega] of [[0.4, 0], [2, 0], [1, 0.5]]) {
+    const a = M.massive.ensemble(kind, 0, beta, omega), b = M.ensemble(t, R, beta, omega);
+    near(a.Z, b.Z, 1e-12, `${kind} at criticality β = ${beta} Ω = ${omega}: Z`); near(a.mean, b.mean, 1e-12, `${kind} at criticality: ⟨E⟩`);
+  }
+});
+test('off criticality: the states the engine lists, a few particles each, sum to the ensemble: Σ count e^(−β(E − ΩP)) is Z, and ⟨E⟩ theirs (to 1e-9), on each side of T_c and for the Dirac fermion; each state\'s energy a sum of particles\', E_R − E_NS + Σ√(μ² + k²) in the R sector', () => {
+  for (const [kind, mu] of [['ising', 0.3], ['ising', 1.5], ['ising', -0.6], ['dirac', 0.8], ['dirac', -2]]) for (const [beta, omega] of [[3, 0], [5, 0.4]]) {
+    const states = M.massive.states(kind, mu, 12);
+    assert.ok(states.length < 40000, `${kind} μ = ${mu}: every state to E = 12 (${states.length})`);
+    let z = 1, e = 0; // (the NS vacuum, at E = 0, is not among them)
+    for (const s of states) { const w = s.count * Math.exp(-beta * (s.E - omega * s.P)); z += w; e += w * s.E; }
+    const b = freeFermions(kind, mu, beta, omega);
+    near(z, b.Z, 1e-9, `${kind} μ = ${mu} β = ${beta} Ω = ${omega}: Z`); near(e / z, b.mean, 1e-8, `${kind} μ = ${mu} β = ${beta} Ω = ${omega}: ⟨E⟩`);
+  }
+});
+test('off criticality in the engine: above T_c the key\'s note is the lightest particle at rest, E_R − E_NS + m, and a hard strike sounds it moving, at E_R − E_NS + √(m² + 1), and a pair at ±½, 2√(m² + ¼) (Bessel\'s E_R − E_NS; within 0.5 ¢); below T_c the note is the two ordered states\' splitting and the pair sits 2√(m² + ¼)/(E_R − E_NS) above it; the Dirac fermion as two Majoranas', () => {
+  const f = keyFreq(45), D = (mu) => { const c = casimirBessel(mu); return c.r - c.ns; };
+  const cases = [
+    [{ ...ISING, mass: 1.2 }, D(1.2) + 1.2, [D(1.2) + Math.hypot(1.2, 1), 2 * Math.hypot(1.2, 0.5)]],
+    [{ ...ISING, mass: 0.4 }, D(0.4) + 0.4, [D(0.4) + Math.hypot(0.4, 1), 2 * Math.hypot(0.4, 0.5)]],
+    [{ ...ISING, mass: -0.25 }, D(0.25), [2 * Math.hypot(0.25, 0.5)]],
+    [{ ...DIRAC, mass: 1.5 }, 2 * D(1.5) + 1.5, [2 * D(1.5) + Math.hypot(1.5, 1), 2 * Math.hypot(1.5, 0.5)]],
+  ];
+  for (const [o, gap, lines] of cases) {
+    near(M.massive.gap(M.massive.kind(theoryId(P(o)), radiusOf(P(o))), o.mass), gap, 1e-10, `${JSON.stringify(o)}: the gap`);
+    const soft = mono(P({ ...o, cooling: 20 }), [[0, 'on', 45, 0.25]], 0.8);
+    assert.ok(Math.abs(cents(peak(soft, f, 0.1, 0.8), f)) < 0.5, `${JSON.stringify(o)}: the note`);
+    const x = mono(P({ ...o, energy: 8, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
+    for (const E of lines) { const fr = (f * E) / gap; assert.ok(Math.abs(cents(peak(x, fr, 0.1, 0.8), fr)) < 0.5, `${JSON.stringify(o)}: the line at ${(E / gap).toFixed(4)} × the note (${cents(peak(x, fr, 0.1, 0.8), fr).toFixed(2)} ¢)`); }
+  }
+});
+test('off criticality, the engine plays the model\'s lines: each at its E/E_gap × the note and as loud (within 0.5 dB), on either side of T_c, turning or not, and the Dirac fermion\'s', () => {
+  for (const [o, eps] of [[{ ...ISING, mass: 1 }, 8], [{ ...ISING, mass: 0.3 }, 4], [{ ...ISING, mass: -0.3 }, 8], [{ ...ISING, mass: 0.6, rotation: 0.4 }, 6], [{ ...DIRAC, mass: 1.5 }, 6], [{ ...DIRAC, mass: -0.5, rotation: -0.3 }, 4]]) {
+    const params = P({ cooling: 20, pickups: 0, energy: eps, ...o }), f = keyFreq(45);
+    const x = mono(params, [[0, 'on', 45, 1]], 0.7);
+    const ring = M.ring({ theory: theoryId(params), R: radiusOf(params), omega: params.rotation, f, eps: eps * Math.exp(-0.4 / 20), mass: o.mass });
+    const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 6);
+    assert.ok(clear.length >= 3, `${JSON.stringify(o)}: ${clear.length} lines`);
+    for (const l of clear) {
+      const got = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${JSON.stringify(o)}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+  }
+});
+test('off criticality: a mass turned back to 0 as the ring rings glides it to the critical ring, whose lines it then plays (within 0.5 dB); the mass does nothing where no free fermion is (the circle off √2, the orbifold, A4, the D and E series: bit-identical), and under a mass every probe and a quench strike with heat, and a Flux does nothing', () => {
+  const f = keyFreq(45), t = at(0.1), x = mono(P({ ...ISING, mass: 1, energy: 6, cooling: 20, pickups: 0 }), [[0, 'on', 45, 1], [t, 'param', 'mass', 0]], 1.6);
+  const ring = M.ring({ theory: 'A3', f, eps: 6 * Math.exp(-1.3 / 20) });
+  for (const l of ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5)) {
+    const got = phasor(x, l.f, 1, 1.6).amp / OUT;
+    assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `critical again: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+  }
+  for (const o of [{ theory: 'circle', radius: 1.5 }, { theory: 'orbifold', radius: 1.414214 }, controlsOf('A4'), controlsOf('D5'), controlsOf('E11'), controlsOf('IA4')]) {
+    const a = mono(P({ ...o, mass: 1.2 }), [[0, 'on', 57, 0.8]], 0.3), b = mono(P(o), [[0, 'on', 57, 0.8]], 0.3);
+    assert.ok(a.every((v, i) => v === b[i]), `${JSON.stringify(o)}: inert`);
+  }
+  for (const o of [{ ...ISING, mass: 0.7 }, { ...DIRAC, mass: -1 }]) {
+    const heat = mono(P({ ...o, probe: 'heat' }), [[0, 'on', 57, 0.8]], 0.3);
+    for (const probe of ['lightest', 'energy', 'modulus', 'quench', 'primary']) {
+      const a = mono(P({ ...o, probe }), [[0, 'on', 57, 0.8]], 0.3);
+      assert.ok(a.every((v, i) => v === heat[i]), `${JSON.stringify(o)} ${probe}: heat`);
+    }
+  }
+  const fluxed = mono(P({ ...DIRAC, mass: -1, flux: 0.3 }), [[0, 'on', 57, 0.8]], 0.3), unfluxed = mono(P({ ...DIRAC, mass: -1 }), [[0, 'on', 57, 0.8]], 0.3);
+  assert.ok(fluxed.every((v, i) => v === unfluxed[i]), 'the Dirac fermion under a mass: no flux');
+});
+test('A slide moves the mass: a note\'s own slide adds up to 2 (mL = 4π) to Mass at the key\'s end, and leaves Rotation; slid as it rings, the ring leaves T_c and its lines move to the massive ring\'s', () => {
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), massAt = (u) => (2 * wheelValue(p, u * 127, 0.6)) / 0.6;
+  near(massAt(1), 2, 1e-12, 'the key\'s end, 2');
+  const slid = mono(P({ ...ISING, slideTo: 'mass' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.5), knob = mono(P({ ...ISING, mass: massAt(1) }), [[0, 'on', 57, 0.7]], 0.5);
+  assert.ok(slid.every((v, i) => v === knob[i]), 'a slide to the key\'s end is Mass at 2');
+  const turned = mono(P({ ...DIRAC, slideTo: 'mass', mass: -0.4, rotation: 0.3 }), [[0, 'slide', 57, 0.5], [0, 'on', 57, 0.7]], 0.5), both = mono(P({ ...DIRAC, mass: massAt(0.5) - 0.4, rotation: 0.3 }), [[0, 'on', 57, 0.7]], 0.5);
+  assert.ok(turned.every((v, i) => v === both[i]), 'half way along adds 1 to the knob\'s, and Rotation stays the knob\'s');
+  // slid to the end as it rings: once the mass has glided there, the lines of a ring struck at Mass 2
+  const f = keyFreq(57), t = at(0.2), o = { ...ISING, energy: 3, cooling: 20, pickups: 0 };
+  const x = mono(P({ ...o, slideTo: 'mass' }), [[0, 'on', 57, 1], [t, 'slide', 57, 1]], 1.2), y = mono(P({ ...o, mass: 2 }), [[0, 'on', 57, 1]], 1.2);
+  const ring = M.ring({ theory: 'A3', f, eps: 3 * Math.exp(-0.95 / 20), mass: 2 });
+  const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 6);
+  assert.ok(clear.length >= 3, `${clear.length} lines`);
+  for (const l of clear) {
+    const got = phasor(x, l.f, 0.7, 1.2).amp, want = phasor(y, l.f, 0.7, 1.2).amp;
+    assert.ok(Math.abs(20 * Math.log10(got / want)) < 0.5, `slid: the line at ${(l.f / f).toFixed(3)} × the note: ${got / OUT} vs ${want / OUT}`);
   }
 });
 test('pitch bend: the wheel full up takes every line up 2 semitones; a note\'s own bend of an octave takes its own up 2×', () => {
@@ -1725,6 +1878,18 @@ test('CPU: five heated rings of the E₈ minimal model at m = 29, each slid to i
 test('CPU: ten rings of the N = 1 minimal model at m = 30 struck by T + T̄ on a hot ring, each slid to its own rim speed, render in under 80 % of real time', () => {
   const share = cpuShare({ ...controlsOf('N30'), probe: 'energy', ringTemp: 3, cooling: 20 }, 10, true);
   assert.ok(share < 0.8, `${(100 * share).toFixed(1)} % of real time`);
+});
+test('CPU: ten heated rings of the Ising model off T_c, struck hard and held, render in under 80 % of real time', () => {
+  const share = cpuShare({ ...controlsOf('A3'), mass: 1, energy: 16, cooling: 20 }, 10, false);
+  assert.ok(share < 0.8, `${(100 * share).toFixed(1)} % of real time`);
+});
+test('CPU: ten heated rings of the Dirac fermion off criticality, each slid along its key (A slide moves the mass), render in under 90 % of real time', () => {
+  const share = cpuShare({ theory: 'circle', radius: 1.414214, mass: 0.3, slideTo: 'mass', energy: 16, cooling: 20 }, 10, true);
+  assert.ok(share < 0.9, `${(100 * share).toFixed(1)} % of real time`);
+});
+test('CPU: ten heated rings of the Ising model, each slid through T_c (A slide moves the mass), render in under 90 % of real time', () => {
+  const share = cpuShare({ ...controlsOf('A3'), mass: -0.3, slideTo: 'mass', energy: 16, cooling: 20 }, 10, true);
+  assert.ok(share < 0.9, `${(100 * share).toFixed(1)} % of real time`);
 });
 test('CPU: changing Pickups apart and Ring temperature under ten hot vertex operators, each ring at its own rim speed, holds up no block past 10 ms (the rings take turns computing their spectra again)', () => {
   const o = { probe: 'primary', momentum: 3, winding: 2, ringTemp: 3, cooling: 20 };

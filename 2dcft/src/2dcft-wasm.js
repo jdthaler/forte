@@ -50,6 +50,7 @@ export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   const T = (t) => Math.max(0, THEORIES.indexOf(t));
   const Pr = (p) => Math.max(0, PROBES.indexOf(p));
+  const K = (kind) => (kind === 'dirac' ? 2 : kind === 'ising' ? 1 : 0);
   // a boundary state as the exports take it: Neumann, its place on the orbifold, a minimal model's (r, s)
   const B = ({ neumann = false, at = 0, r = 1, s = 1 } = {}) => [neumann ? 1 : 0, at, r, s];
   // a primary's operator as the exports take it: m, n, sector (0 untwisted, 1 σ, 2 τ, or its name), index
@@ -180,15 +181,34 @@ export async function wasmModel() {
     // (under a flux on the circle, the momentum signed: m at R ≥ 1, n below)
     movingFamilies: (t, R, D, max = 4000, flux = 0) => call(5, max, (at) => x.cft_moving_families(T(t), R, D, at, max, flux)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
     // what a ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT, beta }
-    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, flux = 0 } = {}) {
+    // (mass: μ = mL/2π, on the Ising model and the Dirac point: massive below)
+    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, flux = 0, mass = 0 } = {}) {
       let kT = 0, beta = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at, flux);
+        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at, flux, mass);
         const tail = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
         [kT, beta] = tail;
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
       return { lines, kT, beta };
+    },
+    // the free fermions a mass takes off criticality (2dcft-massive.h): kind 'ising' or 'dirac' (kind(t, R): which, or
+    // null), μ = mL/2π, energies in 2π/L over the NS vacuum
+    massive: {
+      kind: (t, R) => [null, 'ising', 'dirac'][x.cft_massive_kind(T(t), R)],
+      casimir: (mu) => { x.cft_massive_casimir(mu, s.at); const [ns, r] = s.f64(2); return { ns, r }; },
+      gap: (kind, mu) => x.cft_massive_gap(K(kind), mu),
+      cEff: (kind, mu) => x.cft_massive_ceff(K(kind), mu),
+      ensemble(kind, mu, beta, omega = 0) {
+        x.cft_massive_ensemble(K(kind), mu, beta, omega, s.at);
+        const [Z, mean, slope, h, hb] = s.f64(5);
+        return { Z, mean, slope, h, hb };
+      },
+      beta: (kind, mu, mean, omega = 0) => x.cft_massive_beta(K(kind), mu, mean, omega),
+      // the engine's patterns (states up to their momenta's signs) up to a level Σ n|k|: [{ E, ramond, level, count }]
+      patterns: (kind, mu, level, max = 4000) => call(4, max, (at) => x.cft_massive_patterns(K(kind), mu, level, at, max)).map(([e, r, lv, count]) => ({ E: e, ramond: !!r, level: lv, count })),
+      // every state of the engine's catalog up to E: [{ E, P, count, ramond, level }]
+      states: (kind, mu, E, max = 40000) => call(5, max, (at) => x.cft_massive_states(K(kind), mu, E, at, max)).map(([e, p, count, r, level]) => ({ E: e, P: p, count, ramond: !!r, level })),
     },
   };
 }

@@ -253,10 +253,15 @@ export const namedControls = (key, P) => {
   if (c.radius && P.lock > 0 && Math.abs(radiusOf({ ...P, ...c }) - c.radius) > 1e-9) c.lock = 0;
   return c;
 };
+// The free-fermion points a mass takes off criticality (2dcft-massive.h): the Ising model, and the circle at R = √2,
+// the Dirac fermion (within 1e-6 of it, as the engine's DIRAC_NEAR)
+export const massOn = (P) => theoryId(P) === 'A3' || (theoryId(P) === 'circle' && Math.abs(radiusOf(P) - Math.SQRT2) <= 1e-6);
+export const massive = (P) => massOn(P) && P.mass !== 0;
 // what a strike does: the probe, or heat where the theory lacks it (no modulus but on the c = 1 catalog; a quench
-// everywhere but T, O and I, whose boundary states are not built)
+// everywhere but T, O and I, whose boundary states are not built; nothing but heat under a mass)
 const struck = (P) => {
   const t = theoryId(P);
+  if (massive(P)) return 'heat';
   if (P.probe === 'modulus' && !C1_IDS.includes(t)) return 'heat';
   if (P.probe === 'quench' && ISOLATED.some(([x]) => x === t)) return 'heat';
   // (a vertex operator with m = n = 0 is the identity, which strikes nothing)
@@ -352,6 +357,9 @@ export const GROUPS = [
         hint: 'Locks the Radius onto the rational theories. On both lines the theory is rational exactly when R² is a fraction p/q (in lowest terms): then states with h̄ = 0 and h = pq extend its chiral algebra, and the circle has 2pq primaries. R = 1 (SU(2)₁) has 2, R² = 2 (the Dirac point) 4, R = 2 (the Kosterlitz–Thouless point) 8. With the lock at N, the ring is always on one R² = p/q with 2pq ≤ N, and the Radius readout shows which: each holds a stretch of the slider’s travel, out to where it meets the next, the simpler ones longer, so the slider, the mod wheel and the XY pad step from one rational theory to the next and never stop between. Turning the lock up holds more of them, closer together. R and 1/R are held alike. The Theory space view marks the rationals held and shows where the ring sits. Off: the radius is the slider’s, rational or not.' },
       { id: 'flux', label: 'Flux through the ring', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => `Φ = ${v.toFixed(2)} Φ₀`, showIf: (P) => theoryId(P) === 'circle',
         hint: 'A magnetic flux through the ring, in flux quanta Φ₀, for the boson’s winding symmetry: every state’s momentum m becomes m + Φ/Φ₀, as an electron’s on a ring threaded by a flux it never touches (Aharonov and Bohm; Byers and Yang). The momentum lines slide smoothly: each of 1, 4, 9, 16 … × the note splits in two, the states turning one way and the other, m² ± 2m·Φ/Φ₀ × the note above the ring’s new ground state, and the winding and oscillation lines stay put. At half a quantum the fields of odd winding are antiperiodic round the ring and the ladder is m(m + 1) × the note, 2, 6, 12, 20 …, each twice, the key’s own note gone into a second ground state; a whole quantum is the ring with no flux again (its states have each moved up one: m → m + 1). Spinning states spin by (m + Φ/Φ₀)n, not a whole number, so with the pickups apart the flux turns them too. The circle only: the orbifold’s reflection undoes the symmetry, and T, O, I and the theories with c ≠ 1 have no continuous symmetry to thread. Under a quench a Dirichlet brane holds the shifted momenta; a Neumann one has no boundary state with a flux through the ring, so it keeps the lines it has without one (the flux would not move them). A note’s own slide can move it too (A slide moves).' },
+      { id: 'mass', label: 'Mass: off criticality', min: -4, max: 4, def: 0, step: 0.01, showIf: massOn,
+        fmt: (v, P) => (Math.abs(v) < 0.005 ? 'critical' : `mL = ${(2 * Math.PI * Math.abs(v)).toFixed(2)}${P && theoryId(P) === 'A3' ? (v > 0 ? ', T > T_c' : ', T < T_c') : ''}`),
+        hint: 'Takes the theory off its critical point, on the two theories here that stay free when it does: the Ising model, a free Majorana fermion, and the circle at R = √2, a free Dirac fermion (two of them). Each has a mass term, a relevant operator: the Ising model’s energy operator ε, the temperature’s distance from T_c, and the Dirac fermion’s ψ̄ψ. With it a fermion of momentum k round the ring has energy √(m² + k²) (k in units of 2π/L, whole or half), and nothing is scale invariant any more: the sound depends on how many correlation lengths ξ = 1/m go round the ring, mL, which the readout shows (the slider is mL/2π). Small, it is the critical theory with its lines a little bent; large, a gas of particles of mass m. The note stays on the lightest state. Ising above T_c (right): the note is one fermion at rest, and over it the fermion moving round the ring, √(m² + k²)/m × the note, crowding down toward the note as the ring grows, then pairs from 2 ×. Below T_c (left): the two ordered states of the spins, which tunnelling through each other splits by about e^(−mL), and the note is that splitting: everything else flies up out of hearing as the ring grows, and the note turns into a plain sine. The Dirac fermion’s mass has no sign that matters (left and right sound alike). The ring’s ground-state energy gives its effective central charge c_eff, which falls from c to 0 as mL grows, and the Theory space view marks it. Heat only: a probe or a quench strike under a mass heats the ring, and the flux does nothing to it. The Spectral flow view draws the lines against the mass. A note’s own slide can move it too (A slide moves). Applies to ringing notes, gliding.' },
     ],
   },
   {
@@ -415,8 +423,8 @@ export const GROUPS = [
         hint: 'How fast the ring cools once its key comes up: the energy falls as e^(−t/τ) with this τ. The pedal keeps the dampers off.' },
       { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`,
         hint: 'The ring turning, its rim at this fraction of the speed v of the waves on it (the theory’s speed of light). Its heat then goes preferentially into states that spin with it, e^(−β(E − ΩJ)): the left movers are at temperature T/(1 − Ω) and the right movers at T/(1 + Ω), the imaginary part of the torus’s τ₁. At the same energy the ring is colder, and lines whose states spin fast grow against the spinless ones near them; with the pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way it turns, the sign. A note’s own slide (MPE) turns its ring alone (with A slide moves on Rotation), adding up to 60 % of v to this at either end of the key (to 100 % in all): its lines keep their pitches, and its spinning ones swell and move across the stereo field. Toward 100 % (the ring stops a hair short of v, where β would be infinite) the movers turning against it freeze: only states with no part moving their way (h̄ = 0, or h = 0 turning the other way) keep any heat, chiral states of whole-number Δ, so the note itself fades unless its own state is one of them. A quenched ring’s states have no spin, so it does nothing to them.' },
-      { id: 'slideTo', label: 'A slide moves', type: 'select', def: 'spin', options: [['spin', 'Rotation: the ring turns'], ['flux', 'Flux: through the ring']],
-        hint: 'What a note’s own slide does to its ring alone (MPE: a Seaboard’s or a host’s per-note slide). Rotation: it turns the ring, adding up to 60 % of v to the Rotation at the key’s end, its spinning lines swelling and moving across the stereo field. Flux: it threads up to half a flux quantum more through the ring than Flux through the ring does, the momentum lines sliding apart (on the circle; elsewhere a slide then does nothing).' },
+      { id: 'slideTo', label: 'A slide moves', type: 'select', def: 'spin', options: [['spin', 'Rotation: the ring turns'], ['flux', 'Flux: through the ring'], ['mass', 'Mass: off criticality']],
+        hint: 'What a note’s own slide does to its ring alone (MPE: a Seaboard’s or a host’s per-note slide). Rotation: it turns the ring, adding up to 60 % of v to the Rotation at the key’s end, its spinning lines swelling and moving across the stereo field. Flux: it threads up to half a flux quantum more through the ring than Flux through the ring does, the momentum lines sliding apart (on the circle; elsewhere a slide then does nothing). Mass: it adds up to 2 to the Mass’s mL/2π at either end of the key, on the Ising model toward T > T_c, so that a ring below T_c slides up through it (on the Ising model and the Dirac point, heated; elsewhere a slide then does nothing).' },
     ],
   },
   {
@@ -493,4 +501,9 @@ export const PRESETS = [
   { name: 'Half a flux quantum: the antiperiodic ring', p: { flux: 0.5, radius: 3 } },
   { name: 'A quarter flux quantum: each momentum split', p: { flux: 0.25, radius: 3 } },
   { name: 'Slide threads a flux through each key’s ring', p: { slideTo: 'flux', radius: 3 } },
+  // off criticality: the free fermions with a mass
+  { name: 'Ising above T_c: one particle, moving round the ring', p: { theory: 'minimal', series: 'A', m: 3, mass: 1 } },
+  { name: 'Ising below T_c: its two ordered states tunnelling', p: { theory: 'minimal', series: 'A', m: 3, mass: -0.25 } },
+  { name: 'A massive Dirac fermion', p: { radius: 1.414214, mass: 1.5 } },
+  { name: 'Slide takes the Ising model through T_c', p: { theory: 'minimal', series: 'A', m: 3, mass: -1, slideTo: 'mass', cooling: 4 } },
 ];
