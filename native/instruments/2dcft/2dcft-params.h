@@ -201,6 +201,8 @@ inline const PresetValue kPreset42[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3
 inline const PresetValue kPreset43[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::mass, -0.25}};
 inline const PresetValue kPreset44[] = {{p::radius, 1.414214}, {p::mass, 1.5}};
 inline const PresetValue kPreset45[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::mass, -1}, {p::slideTo, 2}, {p::cooling, 4}};
+inline const PresetValue kPreset46[] = {{p::radius, 1.414214}, {p::mass, -0.3}};
+inline const PresetValue kPreset47[] = {{p::radius, 1.414214}, {p::mass, -0.5}, {p::slideTo, 1}, {p::cooling, 4}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -248,6 +250,8 @@ inline const Preset kPresets[] = {
   {"Ising below T_c: its two ordered states tunnelling", kPreset43, 4},
   {"A massive Dirac fermion", kPreset44, 2},
   {"Slide takes the Ising model through T_c", kPreset45, 6},
+  {"The Dirac fermion’s other mass: two vacua tunnelling", kPreset46, 2},
+  {"Slide threads a flux between the Dirac fermion’s two vacua", kPreset47, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickups}, {113, p::rotation}, {114, p::radius}};
@@ -266,7 +270,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 46,
+    .presets = kPresets, .presetCount = 48,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,

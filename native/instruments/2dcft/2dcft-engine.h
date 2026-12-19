@@ -101,9 +101,9 @@ class Ring {
   // the energy has moved (Ring::update)
   Ensemble solved{};
   double solvedR = -1, solvedOmega = 0, solvedA = 0;
-  double solvedMu = NAN;   // (a massive ring's: the μ its last ensemble was at)
-  massive::Casimir cas{};  // and its ground states' energies, at casMu
-  double casMu = NAN;
+  double solvedMu = NAN, solvedAf = 0; // (a massive ring's: the μ and the fermions' flux its last ensemble was at)
+  massive::Casimir cas{}, cas0{}; // and its ground states' energies, at casMu under casAf and with no flux
+  double casMu = NAN, casAf = NAN;
   int nMoving = 0, nFixed = 0;
   double encR = -1, encCut = -1, encA = -1;
   double a = 0; // fluxOf(flux) on the circle, else 0
