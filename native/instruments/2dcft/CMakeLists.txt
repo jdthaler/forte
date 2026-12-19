@@ -1,7 +1,7 @@
 # 2d CFTs: its engine and model in C++, its plugins and its WebAssembly.
 include(2dcft-info.cmake) # generated: FORTE_NAME, FORTE_VERSION, FORTE_AU_SUBTYPE
 
-add_library(forte_2dcft STATIC 2dcft-model.cpp 2dcft-minimal.cpp 2dcft-rational.cpp 2dcft-engine.cpp 2dcft-instrument.cpp)
+add_library(forte_2dcft STATIC 2dcft-model.cpp 2dcft-minimal.cpp 2dcft-rational.cpp 2dcft-massive.cpp 2dcft-engine.cpp 2dcft-instrument.cpp)
 target_include_directories(forte_2dcft PUBLIC .)
 target_link_libraries(forte_2dcft PUBLIC forte_core)
 
