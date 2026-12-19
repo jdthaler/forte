@@ -200,6 +200,41 @@ export const SERIES = {
   ising: MINIMALS.map(([id]) => ({ controls: { series: id[0], m: +id.slice(1) }, c: [3 * +id.slice(1) * (+id.slice(1) + 1) - 12, 2 * +id.slice(1) * (+id.slice(1) + 1)] })),
   tt: [{ controls: {}, c: [7, 5] }],
 };
+// The RG flows between theories here that are established, for the Theory space view: what each theory's least
+// relevant field (with the sign of its coupling that leaves the theory gapless) flows it to. A minimal model's φ₁,₃
+// (h = (m − 1)/(m + 1)) takes it one step down the ladder, arriving along the next one's φ₃,₁ (h = (m + 1)/(m − 1)):
+// A. B. Zamolodchikov (1987) at large m, Al. B. Zamolodchikov (1991) for every m; the D series stays in the D series
+// (Klassen and Melzer), but for the three-state Potts model, D₅, which goes to the tricritical Ising model, A₄; the
+// E models whose spectrum has φ₁,₃, at m = 12, 18 and 30, go to the E models at 11, 17 and 29, which have none
+// (Ravanini). The Ising model's φ₁,₃ is ε, its mass: a gapped theory, c = 0 (null). { to: id | null }, or undefined
+// where no flow from it is drawn.
+const E_FLOW = { E12: 'E11', E18: 'E17', E30: 'E29' };
+export function minimalFlow(id) {
+  const series = id[0], m = +id.slice(1);
+  if (series === 'A') return { to: m > 3 ? `A${m - 1}` : null };
+  if (series === 'D') return { to: m > 5 ? `D${m - 1}` : 'A4' };
+  return E_FLOW[id] ? { to: E_FLOW[id] } : undefined;
+}
+// Past c = 1, within the families drawn there: the coset SU(2)_k × SU(2)_l / SU(2)_(k+l), k ≥ l, under its
+// φ(1, 1, adjoint) flows to SU(2)_(k−l) × SU(2)_l / SU(2)_k (Crnković, Sotkov and Stanishkov, at large k; l = 1 is
+// Zamolodchikov's flow, l = 2 the N = 1 models' m → m − 2), a gapped theory where k = l; Ising × a minimal model
+// flows as the minimal model does (to the Ising model alone, c = ½, from Ising × Ising); the tricritical Ising
+// model squared, by one copy's flow, to Ising × tricritical Ising. { family, controls, c } (family null: off the
+// view's rows), null (gapped) or undefined (none drawn: the parafermions, W₃).
+export function seriesFlow(family, controls) {
+  const coset = (k, l) => (k === l ? null : { family: 'coset', controls: { ck: Math.min(k - l, l), cl: Math.max(k - l, l) }, c: cOfCoset(k - l, l) });
+  if (family === 'coset') return coset(controls.cl, controls.ck);
+  if (family === 'superconformal') return controls.m > 4 ? { family, controls: { m: controls.m - 2 }, c: SERIES.superconformal.find((s) => s.controls.m === controls.m - 2).c } : null;
+  if (family === 'ising') {
+    const f = minimalFlow(`${controls.series}${controls.m}`);
+    if (!f) return undefined;
+    if (!f.to) return { family: null, controls: {}, c: [1, 2] };
+    const to = { series: f.to[0], m: +f.to.slice(1) };
+    return { family, controls: to, c: SERIES.ising.find((s) => s.controls.series === to.series && s.controls.m === to.m).c };
+  }
+  if (family === 'tt') return { family: 'ising', controls: { series: 'A', m: 4 }, c: SERIES.ising.find((s) => s.controls.series === 'A' && s.controls.m === 4).c };
+  return undefined;
+}
 // the theory the controls name, as a model's id and the radius where it has one
 const playing = (P) => ({ id: theoryId(P), R: onLine(P) || member(P).R ? radiusOf(P) : null });
 const same = (a, b) => (a.id === 'orbifold' && b.id === 'IA3') || (a.id === 'IA3' && b.id === 'orbifold')

@@ -767,6 +767,34 @@ key, so a ring below T_c slides up through it.
 | A massive Dirac fermion | 1.5 | particle and antiparticle |
 | Slide takes the Ising model through T_c | −1, slide | each key's slide takes its ring from ordered to disordered |
 
+### 12. Flows between theories
+
+The Theory space view draws the renormalization-group flows known between the theories here:
+where a theory goes when its least relevant field is added to its action, with the sign of the
+coupling that leaves it gapless (the other sign opens a gap). They are drawn, not played: a ring
+always sounds a fixed point. Along every one c falls, as Zamolodchikov's c-theorem says it must.
+
+* **The minimal models, a step down the ladder.** M(m + 1, m)'s φ₁,₃, h = (m − 1)/(m + 1), flows
+  it to M(m, m − 1), arriving there along φ₃,₁, h = (m + 1)/(m − 1), irrelevant (A. B.
+  Zamolodchikov, at large m, where the flow is short: c falls by 12/(m − 1)m(m + 1); for every m
+  as massless scattering, found for the tricritical Ising model and proposed for the rest, by Al. B.
+  Zamolodchikov). The A series flows to A; the D series to D
+  (Klassen and Melzer), but for the three-state Potts model, D₅, which goes to the tricritical Ising
+  model, A₄; and three E models, at m = 12, 18 and 30, to the E models at 11, 17 and 29 (Ravanini),
+  which have no φ₁,₃ of their own and so flow nowhere. The Ising model's φ₁,₃ is ε, its mass (§11),
+  and takes it to a gapped theory. Under each model's row a small arc runs to the model it flows to;
+  the chosen model's is lit, its φ₁,₃ (and its twin, (m − 1, m − 2)) is dashed in the Kac table, and
+  the readout says where it goes.
+* **Past c = 1, in the families.** The coset SU(2)_k × SU(2)_l / SU(2)_(k+l), k ≥ l, flows to
+  SU(2)_(k−l) × SU(2)_l / SU(2)_k (Crnković, Sotkov and Stanishkov, at large k): with l = 1 that is
+  Zamolodchikov's flow, with l = 2 the N = 1 models' m → m − 2; SU(2)₃ × SU(2)₄ / SU(2)₇ goes across
+  c = 1 to the tetracritical Ising model, and SU(2)₃ × SU(2)₃ / SU(2)₆ to a gapped theory. Ising × a
+  minimal model flows as the minimal model does (Ising × tricritical Ising to Ising², the orbifold at
+  √2), and the tricritical Ising model squared, by one copy's flow, to Ising × tricritical Ising. An
+  arrow runs from the chosen theory to where it goes.
+* **Not drawn:** the ℤ_k parafermions' and W₃'s flows, and any at c = 1, where moving along the two
+  lines is marginal and changes no c; the Dirac point's mass (§11) is the one way off them here.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1046,6 +1074,28 @@ lines. A probe's rings are trimmed the same way.
   *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
   the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at
   β = 4τ₀.
+
+### Flows between theories
+
+* A. B. Zamolodchikov, "Irreversibility of the flux of the renormalization group in a 2D field
+  theory", *JETP Lett.* 43, 730–732 (1986): the c-theorem, c falls along every flow.
+* A. B. Zamolodchikov, "Renormalization group and perturbation theory near fixed points in
+  two-dimensional field theory", *Sov. J. Nucl. Phys.* 46, 1090 (1987) (*Yad. Fiz.* 46, 1819–1831):
+  φ₁,₃ takes M_p to M_(p−1) at large p, arriving along φ₃,₁.
+* Al. B. Zamolodchikov, "From tricritical Ising to critical Ising by thermodynamic Bethe ansatz",
+  *Nucl. Phys. B* 358, 524–546 (1991),
+  [doi:10.1016/0550-3213(91)90423-U](https://doi.org/10.1016/0550-3213(91)90423-U): the flow as
+  massless scattering, and proposed the same way for every M_p to M_(p−1).
+* T. R. Klassen and E. Melzer, "RG flows in the D-series of minimal CFTs", *Nucl. Phys. B* 400,
+  547–573 (1993), [doi:10.1016/0550-3213(93)90415-L](https://doi.org/10.1016/0550-3213(93)90415-L),
+  [arXiv:hep-th/9110047](https://arxiv.org/abs/hep-th/9110047): the D series to the next D model,
+  the three-state Potts model to the tricritical Ising model.
+* F. Ravanini, "RG flows of non-diagonal minimal models perturbed by φ₁,₃", *Phys. Lett. B* 274,
+  345–351 (1992), [doi:10.1016/0370-2693(92)91996-M](https://doi.org/10.1016/0370-2693(92)91996-M),
+  [arXiv:hep-th/9110018](https://arxiv.org/abs/hep-th/9110018): (A, D) to (A, D), and three
+  isolated flows of the E models.
+* C. Crnković, G. M. Sotkov and M. Stanishkov, "Renormalization group flow for general SU(2) coset
+  models", *Phys. Lett. B* 226, 297–301 (1989): the coset at level p to p − l.
 
 ### Earlier models and syntheses
 

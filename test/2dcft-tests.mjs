@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -386,6 +386,45 @@ test('c < 1: a quench of an A-series model is Cardy\'s state of the identity, Σ
 });
 // ---- 1 < c < 3/2: Ising × each minimal model, and the other known theories past c = 1 ----
 console.log('past c = 1');
+test('the RG flows Theory space draws: each lowers c (Zamolodchikov\'s c-theorem); a minimal model\'s starts from its φ₁,₃, a relevant scalar of its spectrum (h = (m − 1)/(m + 1)), and ends on the model below it, which has φ₃,₁ (h = (m + 1)/(m − 1), irrelevant), the field Zamolodchikov\'s flow arrives along (but at the Ising model, which has none); every model with a φ₁,₃ flows, the E models at 11, 17 and 29 having none; past c = 1 each flow ends in its family\'s list, the cosets with l = 1 and 2 as the minimal and N = 1 models\' own', () => {
+  const kacH = (m, r, s) => (((m + 1) * r - m * s) ** 2 - 1) / (4 * m * (m + 1)), cOf = (m) => 1 - 6 / (m * (m + 1));
+  const scalar = (t, hh) => { const mm = M.minimal(t); return mm.pairs().some(({ a, b }) => a === b && Math.abs(mm.h(a) - hh) < 1e-12); };
+  for (const t of MINIMAL_IDS) {
+    const m = +t.slice(1), f = minimalFlow(t), h13 = kacH(m, 1, 3);
+    near(h13, (m - 1) / (m + 1), 1e-12, `${t}: h₁,₃`);
+    assert.equal(f !== undefined, scalar(t, h13), `${t}: a flow exactly where its spectrum has φ₁,₃`);
+    if (!f) continue;
+    if (f.to === null) { assert.equal(t, 'A3', 'only the Ising model\'s φ₁,₃ (its mass) opens a gap'); continue; }
+    const mt = +f.to.slice(1);
+    assert.equal(mt, m - 1, `${t} → ${f.to}: one step down`);
+    assert.ok(cOf(mt) < cOf(m), `${t} → ${f.to}: c falls`);
+    assert.ok(MINIMAL_IDS.includes(f.to), `${t} → ${f.to}: a minimal model`);
+    if (mt > 3) { assert.ok(scalar(f.to, kacH(mt, 3, 1)), `${t} → ${f.to}: φ₃,₁ there`); near(kacH(mt, 3, 1), (m + 1) / (m - 1), 1e-12, `${f.to}: h₃,₁`); }
+    assert.equal(f.to[0], t === 'D5' ? 'A' : t[0], `${t} → ${f.to}: its series (Potts: to A)`);
+  }
+  for (const t of ['E11', 'E17', 'E29']) assert.equal(minimalFlow(t), undefined, `${t}: no flow`);
+  const val = ([n, d]) => n / d;
+  for (const [family, list] of Object.entries(SERIES)) for (const s of list) {
+    const f = seriesFlow(family, s.controls);
+    if (!f) continue;
+    assert.ok(val(f.c) < val(s.c), `${family} ${JSON.stringify(s.controls)}: c falls, ${val(s.c)} → ${val(f.c)}`);
+    if (f.family) {
+      const to = SERIES[f.family].find((x) => Object.entries(f.controls).every(([k, v]) => x.controls[k] === v));
+      assert.ok(to && val(to.c) === val(f.c), `${family} ${JSON.stringify(s.controls)} → ${f.family} ${JSON.stringify(f.controls)}: in the list, at its c`);
+    }
+  }
+  for (let l = 2; l <= 28; l++) {
+    const f = seriesFlow('coset', { ck: 1, cl: l });
+    assert.deepEqual(f.controls, { ck: 1, cl: l - 1 }, `SU(2)_${l} × SU(2)₁: to l − 1`);
+    assert.equal(minimalFlow(`A${l + 2}`).to, `A${l + 1}`, `as the minimal model m = ${l + 2}`);
+    near(val(cOfCoset(1, l - 1)), cOf(l + 1), 1e-12, `the coset is the minimal model m = ${l + 1}`);
+  }
+  for (let l = 3; l <= 28; l++) {
+    const f = seriesFlow('coset', { ck: 2, cl: l }), g = seriesFlow('superconformal', { m: l + 2 });
+    const toM = f.controls.ck === 2 ? f.controls.cl + 2 : null;
+    if (toM) assert.equal(g.controls.m, toM, `N = 1 at m = ${l + 2}: the coset\'s flow and its own agree`);
+  }
+});
 const gcdOf = (a, b) => (b ? gcdOf(b, a % b) : a);
 // a family's members' c in closed form, and their lightest Δ (a scalar's, h = h̄): the ℤ_k parafermions' spin field
 // (1, 1), (k − 1)/2k(k + 2); the N = 1 models' NS field (2, 2), 3/2m(m + 2); W₃(p, p + 1)'s (ω₁, ω₁), 4/3p(p + 1)
