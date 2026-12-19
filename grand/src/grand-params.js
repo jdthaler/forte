@@ -61,8 +61,10 @@ export const GROUPS = [
   {
     title: 'EQ (preamp)',
     params: [
-      { id: 'bass', face: 'knob', label: 'Bass (shelf 120 Hz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db },
-      { id: 'mid', face: 'knob', label: 'Middle (peak 1 kHz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db },
+      { id: 'bass', face: 'knob', label: 'Bass (shelf 120 Hz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
+        hint: 'Boosts or cuts the low end below about 120 Hz, a first-order shelf. Applies to the piezo signal (the CP-70\'s onboard EQ), not to the microphones.' },
+      { id: 'mid', face: 'knob', label: 'Middle (peak 1 kHz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
+        hint: 'Boosts or cuts a broad band around 1 kHz (a second-order peak, Q 0.8). Applies to the piezo signal (the CP-70\'s onboard EQ), not to the microphones.' },
       { id: 'treble', face: 'knob', label: 'Treble (shelf 3.5 kHz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db, hint: 'Applies to the piezo signal (the CP-70\'s onboard EQ), not to the microphones.' },
     ],
   },

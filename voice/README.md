@@ -43,8 +43,8 @@ along the flow and 1.4 cm long. The springs stiffen as they stretch
 (k(1 + 100 cm⁻² x²)). Their displacements x₁, x₂ open the glottis
 a_i = a₀ + 2 l_g x_i, where a₀ is *Folds apart at rest*. When a mass
 crosses the midline it meets a contact spring three times as stiff, and
-its damping rises from ζ = 0.1 (lower) and 0.6 (upper) to 1.1 and 1.9: the
-tissue squeezed.
+its damping ratio rises by 1, from ζ = 0.1 (lower) and 0.6 (upper) to 1.1
+and 1.6: the tissue squeezed.
 
 The air through the narrowest point a_min = min(a₁, a₂) obeys Bernoulli up
 to it and leaves as a jet:

@@ -64,7 +64,8 @@ export const GROUPS = [
   {
     title: 'Mute bar',
     params: [
-      { id: 'muteOn', label: 'Mute engaged (or hold Space)', perform: true, strip: true, type: 'checkbox', def: false },
+      { id: 'muteOn', label: 'Mute engaged (or hold Space)', perform: true, strip: true, type: 'checkbox', def: false,
+        hint: 'Presses the mute bar\'s felt onto every string (Space or the sustain pedal does it while held). The high partials die first, the twang most and the fundamental least, and the felt nudges the pitch up.' },
       { id: 'mute', label: 'Felt pressure', min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => `${(MUTE_K * v).toFixed(0)} N/m · ${(MUTE_R * v).toFixed(2)} N·s/m`, hint: 'The felt is a spring and a dashpot on the string, solved against every mode. It kills the high partials first and nudges the pitch up.' },
       { id: 'muteX', label: 'Felt position', min: 3, max: 60, def: 14, step: 0.5, fmt: mm, hint: 'Distance from the tailpiece. Partials with a node at the felt escape it.' },
     ],

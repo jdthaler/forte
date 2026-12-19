@@ -91,8 +91,8 @@ export class SpectrumView {
 // colour, from the instrument's accent. It scrolls at `secs` seconds across,
 // whatever the frame rate. Follow a SpectrumView with { spectrum }: its
 // analyser, range and markers. Otherwise setAnalyser(a) and set(f0, markers);
-// markers [{ f, color? }] are ticks on the frequency axes, left and right (where the
-// newest sound comes in), and so are the frequency labels. For a narrow band,
+// markers [{ f, color? }] are ticks just inside the picture's left and right edges (where
+// the newest sound comes in), beside the frequency labels. For a narrow band,
 // log: false and ticks(fLo, fHi) → [{ f, text }] label a linear axis; auto: true
 // puts the loudest recent level at the top (for a sound with no fixed level).
 export class SpectrogramView {
@@ -185,8 +185,8 @@ export class SpectrogramView {
     }
     ctx.textAlign = 'left'; ctx.fillText(`${this.secs} s ago`, padL, h - 3);
     ctx.textAlign = 'right'; ctx.fillText('now', x1, h - 3);
-    // the model's lines, as ticks beside both axes
-    const tick = (f, t) => { ctx.fillRect(padL - 5, Y(f) - t / 2, 5, t); ctx.fillRect(x1, Y(f) - t / 2, 7, t); };
+    // the model's lines, as ticks just inside both edges of the picture, clear of the labels beside them
+    const tick = (f, t) => { ctx.fillRect(padL, Y(f) - t / 2, 6, t); ctx.fillRect(x1 - 7, Y(f) - t / 2, 7, t); };
     if (f0 > fLo && f0 < fHi) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; tick(f0, 1); }
     for (const m of markers) {
       if (!(m.f > fLo && m.f < fHi)) continue;

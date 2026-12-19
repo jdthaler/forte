@@ -47,7 +47,8 @@ export const GROUPS = [
         hint: 'A coherent kick to every mode at key-down (velocity sets its size), so the note starts at once: the wave packet echoes through the star at the large separation.' },
       { id: 'growth', label: 'δ Scuti growth time', min: 0.05, max: 2, def: 0.25, log: true, fmt: (v) => `${v.toFixed(2)} s`, showIf: (P) => P.family === 'dscuti',
         hint: 'How fast an unstable mode grows (1/γ). Real growth times are years; here they are compressed.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2) },
+      { id: 'velocity', label: 'Velocity (computer keys)', min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys play (a MIDI keyboard\'s velocity does the same): how hard the convection drives the star\'s modes and how big the flare\'s kick is. The modes are linear, so a harder key is the same star, louder.' },
     ],
   },
   {
