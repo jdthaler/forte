@@ -18,6 +18,12 @@ add_library(forte_eigen INTERFACE)
 target_include_directories(forte_eigen SYSTEM INTERFACE ${eigen_SOURCE_DIR})
 target_compile_definitions(forte_eigen INTERFACE EIGEN_MPL2_ONLY EIGEN_NO_DEBUG)
 
+# The 2D CFT model (MIT), shared with PhuzzBox's Conformal Ring: the 2d CFTs' catalog, ring and probes
+# (native/instruments/2dcft). Its own repository's tests check it; set FETCHCONTENT_SOURCE_DIR_CFT to a
+# checkout to work on it and the instrument at once.
+forte_fetch(cft https://github.com/jdthaler/2dcft b8dffc2aaec1f3efe1e3b698652075951950669d)
+add_subdirectory(${cft_SOURCE_DIR} ${CMAKE_BINARY_DIR}/cft EXCLUDE_FROM_ALL)
+
 if (FORTE_PLUGINS)
   # The plugin formats. CLAP 1.2.10 (MIT) is the plugin; clap-wrapper 0.16.0 (MIT) makes the
   # VST3, AU v2 and standalone from it, with the SDKs below (versions as clap-wrapper tests them).

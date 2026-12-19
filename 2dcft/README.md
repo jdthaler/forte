@@ -837,11 +837,14 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-sheet.js              the String view's physics: the probe's pulses and the field
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
-native/instruments/2dcft/             the physics in C++: the catalog's spectra and the ring
-                                      (2dcft-model), the minimal models (2dcft-minimal), the
-                                      theories past c = 1 (2dcft-rational), the massive
-                                      free fermions (2dcft-massive), the engine
-                                      (2dcft-engine), for the plugins and the WebAssembly
+native/instruments/2dcft/             the physics in C++: the massive free fermions
+                                      (2dcft-massive) and the engine (2dcft-engine), for
+                                      the plugins and the WebAssembly
+the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
+                                      minimal models (2dcft-minimal), the theories past c = 1
+                                      (2dcft-rational), with its own tests; shared with
+                                      PhuzzBox's Conformal Ring, fetched at the commit
+                                      native/cmake/dependencies.cmake pins
 test/2dcft-tests.mjs                  node test/2dcft-tests.mjs
 tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2dcft/
 ```

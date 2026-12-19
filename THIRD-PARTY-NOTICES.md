@@ -11,7 +11,8 @@ had; Forte's own source, with its changes to clap-wrapper (`native/cmake/patches
 | project | in | licence |
 |---|---|---|
 | [Eigen](https://gitlab.com/libeigen/eigen) 3.4.1 | the WebAssembly, every plugin and app | MPL 2.0 (built with `EIGEN_MPL2_ONLY`, unmodified) |
-| fdlibm, as in [V8](https://github.com/v8/v8)'s `src/base/ieee754.cc` (`native/core/src/fdlibm.cpp`) | the WebAssembly, every plugin and app | Sun Microsystems' notice and V8's BSD licence |
+| [2D CFT model](https://github.com/jdthaler/2dcft), shared with PhuzzBox | the 2d CFTs' WebAssembly and plugin, and the app | MIT, © 2026 Jesse Thaler, as Forte |
+| fdlibm, as in [V8](https://github.com/v8/v8)'s `src/base/ieee754.cc` (`native/core/src/fdlibm.cpp`, and the 2D CFT model's copy, `model/2dcft-fdlibm.cpp`) | the WebAssembly, every plugin and app | Sun Microsystems' notice and V8's BSD licence |
 | [Emscripten](https://github.com/emscripten-core/emscripten)'s system libraries: musl, LLVM's libc++, libc++abi and compiler-rt | the WebAssembly | musl: MIT; LLVM: Apache 2.0 with LLVM Exceptions (no notice needed in compiled code) |
 | [CLAP](https://github.com/free-audio/clap) 1.2.10 | every plugin and app | MIT |
 | [clap-wrapper](https://github.com/free-audio/clap-wrapper) 0.16.0, with Forte's patches | the VST3s, AUs and apps | MIT |
