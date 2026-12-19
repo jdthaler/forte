@@ -176,6 +176,51 @@ no resonator, so they lock over musical intervals.
   a given kick. The tongue map stretches along the coupling axis; in terms of
   δ it is unchanged.
 
+## What to listen for
+
+`examples/huygens/`, each isolating one effect:
+
+1. **C major, uncoupled, then coupled**: C3, C4, E4 and G4 held, first with
+   no pulse coupling and then at the default 5.5 %. Uncoupled, the keys play
+   equal temperament and the sawtooths' harmonics beat. Coupled, the lamps
+   lock onto just intonation, 4 : 5 : 6, and the beating stops.
+2. **Coupling swept from 0 to 9 % under a held seventh chord**: C3, C4, E4,
+   G4 and B♭4 over ten seconds. The fifth locks almost at once, the major
+   third from 2.6 %, and the minor seventh reaches 7 : 4 near 6 %.
+3. **A badly tuned keyboard, uncoupled, then coupled**: every key mistuned at
+   random by up to 25 ¢, playing C, F, G and C. Uncoupled it is out of tune;
+   at 6 % each chord re-tunes itself as it sounds.
+4. **A minor second merging into a unison**: C4 and C♯4 held while the
+   coupling rises from 0 to 7 %. The two beat as a semitone until, from
+   4.6 %, they pull together into one pitch.
+5. **Drifting resistors, uncoupled, then coupled**: C3, G3, C4, E4 and G4
+   with every lamp's resistor wandering by about 12 ¢, each keeping its
+   course for a few seconds. Uncoupled, each note drifts on its own; at 5 %
+   the chord stays locked and drifts as one.
+
+Regenerate the demos with `node tools/render-huygens.mjs`. Run the tests
+with `node test/huygens-tests.mjs`.
+
+## Files
+
+```
+huygens/index.html, style.css             page
+huygens/src/huygens-instrument.js         the instrument for every host: parameters, engine, output chain
+huygens/src/sync-params.js                parameters and presets
+huygens/src/sync-main.js                  page wiring; lock analysis and views
+huygens/src/sync-viz.js                   devil's staircase, Arnold tongues, firing raster
+huygens/src/lock-analysis.js              what the held chord is playing, from its firing times
+huygens/src/staircase.js, staircase-worker.js   the lock map, computed off the audio thread
+huygens/src/sync-theory.js                the pulse coupling's closed forms, which the tests hold the C++ to
+huygens/src/tuning.js                     the keys, their names and intervals, and the ratios locks are named by
+huygens/src/huygens-wasm.js               the engine and model as WebAssembly (huygens/wasm/huygens.wasm)
+huygens/src/huygens-tour.js               the tour
+huygens/experiments/                      the bowed-string and reed-pipe attempts (tools/lock-comparison.mjs)
+native/instruments/huygens/               the physics in C++: model (tuning, δ, lock ratio) and engine (lamps, pulse and rail coupling, pitch hold)
+test/huygens-tests.mjs                    node test/huygens-tests.mjs
+tools/render-huygens.mjs                  node tools/render-huygens.mjs → examples/huygens/
+```
+
 ## Simplifications
 
 * The kick is instantaneous and leaves no trace on a lamp it does not fire.
@@ -186,11 +231,6 @@ no resonator, so they lock over musical intervals.
 * The pitch-hold servo lowers S a little, which raises δ: by about 0.2 % at
   the default, 1–2 % at the strongest couplings. The map is drawn for the
   nominal supply.
-
-`examples/huygens/` has five renders: uncoupled vs coupled C major; a coupling
-sweep under a held seventh chord; a badly tuned keyboard rescued; a minor
-second merging into a unison; drifting resistors held together. Regenerate
-with `node tools/render-huygens.mjs`. Tests: `node test/huygens-tests.mjs`.
 
 ## In C++
 
