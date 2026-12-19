@@ -233,10 +233,11 @@ class CftEngine : public Engine {
   void frame();
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q = {}, double tau = 0, double flux = 0);
   // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end,
-  // or (Mass) to the mass
-  double slideSpin(int key) const;
-  double slideFlux(int key) const;
-  double slideMass(int key) const;
+  // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
+  int slideTarget(Theory t, double R) const;
+  double slideSpin(int key, int to) const;
+  double slideFlux(int key, int to) const;
+  double slideMass(int key, int to) const;
   double massOf(const Voice &v, double lnTarget) const;
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false, told = true;

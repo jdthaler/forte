@@ -62,7 +62,9 @@
 // optionName(value, P), its name with them (2d CFTs' Named theory lists the family's, each with its
 // place in it). The shell applies it and keeps it following; the plugins'
 // window draws it too, from the page's own code (native/plugin/editor.html), setting the
-// parameters it names.
+// parameters it names. A parameter's dropdown may have offers(value, P) too, and shows(P), the option it
+// names when the settings leave no room for the one chosen (2d CFTs' A slide moves, which shows Rotation
+// where the theory has no mass to slide): the parameter keeps its value, for settings that have room again.
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
@@ -512,7 +514,7 @@ export function createShell(cfg) {
     if (!c) return;
     if (EXPRESSION_IDS.includes(id)) tellSwitches(); // a Seaboard's panel shows it too
     const v = shell.P[id];
-    if (c.p.type === 'select') { c.input.value = v; c.face?.show(); }
+    if (c.p.type === 'select') { c.input.value = c.p.shows ? c.p.shows(shell.P) : v; c.face?.show(); }
     else if (c.p.type === 'checkbox') c.input.checked = !!v;
     else {
       if (!dragging) c.input.value = toSlider(c.p, v);
@@ -521,13 +523,15 @@ export function createShell(cfg) {
       c.input.setAttribute('aria-valuetext', c.val.textContent);
     }
   }
-  // a shortcut's list: the options it offers with the settings as they are, and the one it shows
+  // a dropdown's list, a shortcut's or a parameter's that offers(value, P): the options it offers with the settings as
+  // they are, and the one it shows, shows(P) where it has one (what a choice the settings leave no room for comes to)
   const offer = ({ p, input }) => {
-    const list = p.options.filter(([k]) => k === shell.P[p.id] || p.offers(k, shell.P)).map(([k, name]) => [k, p.optionName?.(k, shell.P) ?? name]);
+    const now = p.shows ? p.shows(shell.P) : shell.P[p.id];
+    const list = p.options.filter(([k]) => k === now || p.offers(k, shell.P)).map(([k, name]) => [k, p.optionName?.(k, shell.P) ?? name]);
     if (list.map((o) => o.join('\t')).join('\n') !== [...input.options].map((o) => `${o.value}\t${o.textContent}`).join('\n')) {
       input.replaceChildren(...list.map(([k, name]) => new Option(name, k)));
     }
-    input.value = shell.P[p.id];
+    input.value = now;
   };
   // a readout whose format reads the other settings (fmt(v, P), two arguments) is written again when they change
   const readOthers = (ids) => {
