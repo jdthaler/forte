@@ -7,7 +7,7 @@
 // the host's buffer sets the delay and the host shows it: the page reports none, and shows none.
 //
 //   latencyOf(ctx)    { ms, device }: the delay in whole ms, and whether the device's share is in it
-//   showLatency(ctx)  the readout (#latency) after the CPU readout (#cpu, or #voices), made the first
+//   showLatency(ctx)  the readout (#latency) after the CPU readout (#cpu), made the first
 //                     time; its digits keep the room three take (data-widest, shared/layout.css)
 //   readoutText(el, label, widest, unit)  a header readout's spans (the CPU's too: quality.js)
 
@@ -46,7 +46,7 @@ export function showLatency(ctx) {
   if (!ms || typeof document === 'undefined') return null; // nothing reported: a plugin's window
   let el = document.getElementById('latency');
   if (!el) {
-    const by = document.querySelector('#cpu') ?? document.querySelector('#voices');
+    const by = document.querySelector('#cpu');
     if (!by) return null;
     el = document.createElement('span');
     el.id = 'latency';

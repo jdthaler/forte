@@ -72,7 +72,7 @@ export const GROUPS = [
         hint: 'The felt\'s hysteresis, F = K[δ^p + α d(δ^p)/dt]: it pushes back harder while it is squeezed than as it lets go. More α stiffens the blow as it lands (brighter) and loses a little energy (slightly quieter).' },
       { id: 'voicing', label: 'Treble voicing', kind: 'model', min: 0, max: 6, step: 0.1, def: 2.5, fmt: (v) => `${v.toFixed(1)} dB/oct`,
         hint: 'Loudness tilt across the keyboard (what a piano technician does to the felt). (Next note.)' },
-      { id: 'velocity', label: 'Velocity', perform: true, strip: true, kind: 'play', min: 0.25, max: 6, step: 0.01, def: 2.5, log: true,
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, kind: 'play', min: 0.25, max: 6, step: 0.01, def: 2.5, log: true,
         fmt: (v) => `${touchOf(v).toFixed(2)} · hammer ${v.toFixed(2)} m/s`, hint: 'The computer keys’ hammer speed, and the MIDI velocity that would give it. ↑ / ↓ arrows. MIDI uses key velocity instead.' },
       { id: 'unaCorda', label: 'Una corda (soft pedal)', pedal: true, perform: true, strip: true, kind: 'engine', type: 'checkbox', def: false,
         hint: 'Shifts the action so each hammer misses one string (2 of 3, or 1 of 2). The missed string is driven only through the bridge: softer, with a longer aftersound. MIDI CC 67.' },
