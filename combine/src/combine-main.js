@@ -152,7 +152,7 @@ async function wake(s) {
     s.node = node;
     for (const m of s.queue.splice(0)) node.port.postMessage(m);
   } catch (err) {
-    toast(`${nameOf(s.id)} didn't start: ${err.message}`);
+    toast(`${nameOf(s.id)} didn’t start: ${err.message}`);
   } finally { s.waking = false; }
 }
 function post(s, m) { if (s.node) s.node.port.postMessage(m); else { s.queue.push(m); if (s.queue.length > 500) s.queue.shift(); } }
@@ -188,7 +188,7 @@ function add(spec, P = null) {
   };
   parts.push(s);
   load(s).then(() => { save(); draw(); }, (err) => {
-    toast(`${nameOf(spec.id)} couldn't load: ${err.message}`);
+    toast(`${nameOf(spec.id)} couldn’t load: ${err.message}`);
     remove(s);
   });
   return s;
@@ -486,7 +486,7 @@ function card(s) {
   const head = el('div', 'combine-part-head');
   const link = el('a', '', entry.name);
   link.href = `../${s.id}/`;
-  link.title = `The ${entry.name}'s own page, with every setting, its views and How it works`;
+  link.title = `The ${entry.name}’s own page, with every setting, its views and How it works`;
   const on = el('button', 'combine-on', s.on ? 'On' : 'Off');
   on.type = 'button';
   on.setAttribute('aria-pressed', String(s.on));
@@ -525,7 +525,7 @@ function card(s) {
   keys.title = `The keys it plays. Its own keys are ${noteName(r[0])} to ${noteName(r[1])}${s.I.compass && !s.P[s.I.compass.param] ? ' (its compass: its own page can open the rest)' : ''}.`;
   // its octave
   const oct = el('select');
-  oct.setAttribute('aria-label', `The ${entry.name}'s octave`);
+  oct.setAttribute('aria-label', `The ${entry.name}’s octave`);
   for (let o = -OCTAVES; o <= OCTAVES; o++) oct.add(new Option(o === 0 ? 'as played' : `${o > 0 ? '+' : '−'}${Math.abs(o)} octave${Math.abs(o) > 1 ? 's' : ''}`, o));
   oct.value = String(s.oct);
   oct.addEventListener('change', () => { unfocus(oct); s.oct = +oct.value; changed(); });
@@ -534,7 +534,7 @@ function card(s) {
   // its presets, yours for it from its own page, its default settings and those on its own page:
   // the menu names the one it plays, until a control moves its settings
   const pre = el('select', 'forte-display');
-  pre.setAttribute('aria-label', `The ${entry.name}'s preset`);
+  pre.setAttribute('aria-label', `The ${entry.name}’s preset`);
   pre.append(new Option('Presets…', ''), ...(s.I.presets ?? []).map((p) => new Option(p.name, `f:${p.name}`)));
   const yours = yoursFor(s.id);
   if (yours.length) { const g = el('optgroup'); g.label = 'Your presets'; g.append(...yours.map((p) => new Option(p.name, `u:${p.name}`))); pre.append(g); }
@@ -562,7 +562,7 @@ function card(s) {
   const val = level.querySelector('.val'), slider = el('input');
   val.dataset.widest = [LEVEL.min, LEVEL.max].map(fmtDb).join('\n'); // its room, as it changes (shared/layout.css)
   slider.type = 'range'; slider.min = LEVEL.min; slider.max = LEVEL.max; slider.step = 0.5; slider.value = s.level;
-  slider.setAttribute('aria-label', `The ${entry.name}'s level`);
+  slider.setAttribute('aria-label', `The ${entry.name}’s level`);
   const show = () => { val.textContent = fmtDb(s.level); slider.setAttribute('aria-valuetext', val.textContent); slider.style.setProperty('--fill', `${(100 * (s.level - LEVEL.min)) / (LEVEL.max - LEVEL.min)}%`); };
   slider.addEventListener('input', () => { s.level = +slider.value; if (s.gain) s.gain.gain.setTargetAtTime(dB(s.level), ctx.currentTime, 0.02); show(); edited(); });
   slider.addEventListener('dblclick', () => { slider.value = LEVEL.def; slider.dispatchEvent(new Event('input')); });

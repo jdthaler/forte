@@ -44,7 +44,7 @@ export const GROUPS = [
       { id: 'speedMax', label: 'Hammer speed at full velocity', min: 0.5, max: 5, def: 2.5, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
         hint: 'The hammer’s speed for velocity 1. Faster strikes squash the felt further and stiffen it: louder and brighter, not just louder.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys strike (a MIDI keyboard\'s velocity does the same): the hammer\'s speed, Hammer speed at full velocity × this. The felt stiffens as it squashes, so a faster hammer leaves sooner: louder, with more of the overtones\' glint.' },
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the hammer’s speed, Hammer speed at full velocity × this. The felt stiffens as it squashes, so a faster hammer leaves sooner: louder, with more of the overtones’ glint.' },
     ],
   },
   {

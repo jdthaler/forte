@@ -35,7 +35,7 @@
     {"id":"liftOn","kind":"toggle","def":true}
   ],
   "presets": [
-    {"name":"The Baschets' cristal","values":{"glideOn":false}},
+    {"name":"The Baschets’ cristal","values":{"glideOn":false}},
     {"name":"A light touch: the note takes its time","values":{"glideOn":false,"press":2.5}},
     {"name":"Pressing too hard: the tone crackles","values":{"glideOn":false,"press":120}},
     {"name":"Dry fingers: no grip","values":{"glideOn":false,"wet":0.2}},

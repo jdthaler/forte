@@ -99,7 +99,7 @@ animate(() => {
     ctx.beginPath(); ctx.ellipse(xb, yb, Math.max(3, P.bunch * d * 2), 4, 0, 0, 2 * Math.PI); ctx.fill();
   }
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText(quenched ? 'quenched: the niobium is normal-conducting' : `peak field ${(cells?.peak ?? 0).toFixed(2)} × a bunch's · detuned ${det.toFixed(1)} ¢`, 8, 14);
+  ctx.fillText(quenched ? 'quenched: the niobium is normal-conducting' : `peak field ${(cells?.peak ?? 0).toFixed(2)} × a bunch’s · detuned ${det.toFixed(1)} ¢`, 8, 14);
 }, $('#cells'));
 
 // The passband: frequency against the phase advance per cell, ω = ω_c/√(1 + k cos φ), with the

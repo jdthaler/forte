@@ -38,7 +38,7 @@
   "presets": [
     {"name":"Ethanol: a chord of three groups","values":{"liftOn":false}},
     {"name":"Water: one line","values":{"liftOn":false,"sample":"water"}},
-    {"name":"Hahn's echo: hold a key, press the pedal","values":{"liftOn":false,"sample":"water","shim":20,"t2":3,"t1":3}},
+    {"name":"Hahn’s echo: hold a key, press the pedal","values":{"liftOn":false,"sample":"water","shim":20,"t2":3,"t1":3}},
     {"name":"Echo train: hold the pedal","values":{"liftOn":false,"train":true,"shim":20,"t2":3,"t1":3}},
     {"name":"Ethanol with its OH exchanging","values":{"liftOn":false,"sample":"ethanolFast"}},
     {"name":"Ethyl acetate: a triplet, a singlet and a quartet","values":{"liftOn":false,"sample":"ethylAcetate"}},

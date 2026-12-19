@@ -127,12 +127,12 @@ function table() {
   const k1 = Math.PI / bg.rsStar;
   const rows = [
     ['Matter–radiation equality', `z = ${fmtN(bg.zEq)}`, 'z = 3402'],
-    ['Recombination (the visibility\'s peak)', `z = ${fmtN(bg.zStar, 1)}`, 'z = 1089.92'],
-    ['The universe\'s age then', `${fmtN(bg.ageStar / 1000)} thousand years`, ''],
+    ['Recombination (the visibility’s peak)', `z = ${fmtN(bg.zStar, 1)}`, 'z = 1089.92'],
+    ['The universe’s age then', `${fmtN(bg.ageStar / 1000)} thousand years`, ''],
     ['Sound horizon then, r_s*', `${bg.rsStar.toFixed(1)} Mpc`, '144.43 Mpc'],
     ['Baryon loading then, R*', bg.RStar.toFixed(3), ''],
     ['Damping wavenumber, k_D', `${bg.kdStar.toFixed(4)} Mpc⁻¹ (harmonic ${(bg.kdStar / k1).toFixed(1)})`, '0.1409 Mpc⁻¹'],
-    ['First harmonic\'s wave, π / r_s*', `${k1.toFixed(4)} Mpc⁻¹, ${(2 * bg.rsStar).toFixed(0)} Mpc long`, ''],
+    ['First harmonic’s wave, π / r_s*', `${k1.toFixed(4)} Mpc⁻¹, ${(2 * bg.rsStar).toFixed(0)} Mpc long`, ''],
   ];
   $('#cosmo').innerHTML = '<tr><th></th><th>this universe</th><th>Planck 2018</th></tr>'
     + rows.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');

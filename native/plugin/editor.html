@@ -1,26 +1,26 @@
 <!doctype html>
-<!-- editor.html — the plugins' window (editor.h): the instrument's controls, from the plugin's
-     own parameter list, and a keyboard to play it with the mouse, a finger or the computer's keys,
-     in the site's style (shared/instrument.css, shared/keyboard.js, shared/shell.js). Every call
-     goes through window.forte(method, …args) (plugin.cpp, "The editor's calls"). The Presets menu
-     has the instrument's presets, then your own (files in the site's format, presets.h), saving
+<!-- editor.html — the plugins’ window (editor.h): the instrument’s controls, from the plugin’s
+     own parameter list, and a keyboard to play it with the mouse, a finger or the computer’s keys,
+     in the site’s style (shared/instrument.css, shared/keyboard.js, shared/shell.js). Every call
+     goes through window.forte(method, …args) (plugin.cpp, "The editor’s calls"). The Presets menu
+     has the instrument’s presets, then your own (files in the site’s format, presets.h), saving
      them and their folder; under Temperament, Scala files from the Tunings folder (presets.h)
      set the custom temperament. In the Forte app up to four instruments play at once, as on the
-     site's Combinations page (plugin.cpp, Suite): a card under the header for each gives its keys,
+     site’s Combinations page (plugin.cpp, Suite): a card under the header for each gives its keys,
      octave, level and on/off, and picks whose controls the window shows. At the left, as on the
-     site's pages (shared/layout.js), Global settings, a drawer with what every instrument has alike:
-     Presets (Morph's switch, and while it is on the top's menu, the slider running down to the
-     bottom's with Swap beside it, and Keep this mix; the Presets menu stays in the header, names the
+     site’s pages (shared/layout.js), Global settings, a drawer with what every instrument has alike:
+     Presets (Morph’s switch, and while it is on the top’s menu, the slider running down to the
+     bottom’s with Swap beside it, and Keep this mix; the Presets menu stays in the header, names the
      preset the sound is or says Custom configuration, and with Morph on names the top), Output,
-     Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE,
+     Velocity (the computer keys’ and the MIDI keys’ velocity curve), Tuning, Expression, MIDI (MPE,
      Transpose, Octave) and CPU, each but Presets folding; its chevron folds it to a rail. The keys fold
-     away from the button at the left of their bar. Above the controls, the instrument's views (the shown part's):
+     away from the button at the left of their bar. Above the controls, the instrument’s views (the shown part’s):
      its own page from the site, served from the plugin (editor.h), in a frame that shows only them
-     (shared/in-plugin.js), fed by the plugin's sound and its engine's messages; the Views button
+     (shared/in-plugin.js), fed by the plugin’s sound and its engine’s messages; the Views button
      folds them away, and the handle under them shares the height with the controls. Opened as a
      file, it plays a made-up instrument, to work on it in a browser (?suite: as the Forte app);
      served with the site (npm run serve) as native/plugin/editor.html?instrument=<slug>, that
-     instrument's WebAssembly engine, views and all. -->
+     instrument’s WebAssembly engine, views and all. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -289,7 +289,7 @@
   <div class="brand"><b id="name">Forte</b><select id="instrument" title="Instrument" hidden></select><select id="add" title="Add an instrument, up to four: it comes onto every key, layered with the rest; give it its keys to split the keyboard" hidden></select><select id="combination" class="display" title="Your combinations: the instruments, each on its keys with its settings, saved together (the site’s Combinations page opens the same files)" hidden></select><span id="version"></span></div>
   <select id="preset" title="Preset" hidden></select>
   <div class="tools">
-    <button id="views-btn" hidden aria-pressed="false" title="Show or hide the instrument's views: what its physics is doing as it plays">Views</button>
+    <button id="views-btn" hidden aria-pressed="false" title="Show or hide the instrument’s views: what its physics is doing as it plays">Views</button>
     <button id="pedal" hidden title="The Space bar, or the sustain pedal (CC64)">Sustain</button>
     <button id="panic" title="Let go of every note">Panic</button>
   </div>

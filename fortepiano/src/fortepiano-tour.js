@@ -6,7 +6,7 @@ export const TOUR = tour('fortepiano', [
     title: 'A light hammer on thin strings',
     views: ['Slow motion: hammer, string, bridge force', 'Spectrum'],
     play: [chord('C3 G3 E4', { dur: 2.5, vel: 0.6 }), run('C5 D5 E5 F5 G5 A5 B5 C6', { at: 2.6, step: 0.16, dur: 0.3, vel: 0.65 })],
-    text: `Mozart's piano, as Anton Walter built it in Vienna around 1790: hammers of about **a gram**, wood covered in a few layers of leather, flicked up from below, and strings of thin wire, two to a note. Middle C's are iron 0.52 mm thick at 115 N each, a sixth of the tension on the Electric Grand's concert scale.
+    text: `Mozart’s piano, as Anton Walter built it in Vienna around 1790: hammers of about **a gram**, wood covered in a few layers of leather, flicked up from below, and strings of thin wire, two to a note. Middle C’s are iron 0.52 mm thick at 115 N each, a sixth of the tension on the Electric Grand’s concert scale.
 
 A hammer lighter than the strings it hits is soon thrown off them by the kinks coming back from the nut (the slow motion): the blow is short, and the note speaks at once.`,
   },
@@ -14,7 +14,7 @@ A hammer lighter than the strings it hits is soon thrown off them by the kinks c
     title: 'Brass below, iron above',
     views: ['Mode table', 'Spectrum'],
     play: [note('F1', { dur: 3, vel: 0.65 }), note('C3', { at: 3, dur: 2.5, vel: 0.65 }), note('C5', { at: 5.5, dur: 2.5, vel: 0.65 })],
-    text: `Walter's lowest octave and a half is **brass**; iron takes over at the c below middle C. From middle C up, each octave's string is half as long, about two thirds of the way to breaking (the mode table's tension row).
+    text: `Walter’s lowest octave and a half is **brass**; iron takes over at the c below middle C. From middle C up, each octave’s string is half as long, about two thirds of the way to breaking (the mode table’s tension row).
 
 Carried on to the bottom, that scale would make FF nearly 3 m long. The case allows 1.56 m, so the bass is shortened, made of the heavier, softer brass, and left at a quarter of its breaking stress: a darker, gentler bass than iron would give.`,
   },
@@ -46,7 +46,7 @@ The second note is a single string: one steady decay with no aftersound, gone mu
     title: 'The right knee lever',
     views: ['Spectrogram'],
     play: [chord('C3 C4 E4 G4', { dur: 0.4, vel: 0.65 }), { at: 2, pedal: true }, chord('C3 C4 E4 G4', { at: 2.1, dur: 0.4, vel: 0.65 }), { at: 5.5, pedal: false }],
-    text: `Walter's pianos have no pedals: the player lifts the dampers with the **right knee**, pushing a lever under the keyboard (Space or the sustain pedal here).
+    text: `Walter’s pianos have no pedals: the player lifts the dampers with the **right knee**, pushing a lever under the keyboard (Space or the sustain pedal here).
 
 The first chord stops when the keys come up. The second is played with the dampers off: the chord rings on, and every other string is free to answer its partials, a faint halo of sympathetic resonance.`,
   },

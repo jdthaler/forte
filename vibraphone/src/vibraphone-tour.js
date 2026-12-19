@@ -7,7 +7,7 @@ export const TOUR = tour('vibraphone', [
     views: ['Bar and modes', 'Spectrum'],
     preset: 'Motor off, discs open: no tremolo',
     play: [note('F4', { dur: 3 }), note('C5', { at: 3, dur: 3 })],
-    text: `An aluminium bar hangs on cords at the nodes of its first mode, so they barely damp it. A plain bar's modes go as 1 : 2.76 : 5.40, a clangy halo; the **arch cut** underneath thins the middle, where the low modes bend most, and pulls them down until they sit at **1 : 4 : 10**: two octaves, and three octaves and a major third.
+    text: `An aluminium bar hangs on cords at the nodes of its first mode, so they barely damp it. A plain bar’s modes go as 1 : 2.76 : 5.40, a clangy halo; the **arch cut** underneath thins the middle, where the low modes bend most, and pulls them down until they sit at **1 : 4 : 10**: two octaves, and three octaves and a major third.
 
 The bar view draws the first three modes moving with their live amplitudes; the spectrum marks where the model puts them.`,
   },
@@ -27,7 +27,7 @@ The undercut is how a mallet-percussion maker tunes overtones: by taking metal a
     play: [run('F4 A4 C5 F5', { step: 0.6, dur: 1.5 }), { at: 2.8, set: { tubes: true } }, run('F4 A4 C5 F5', { at: 2.9, step: 0.6, dur: 1.5 })],
     text: `Without its tube a bar is thin and quiet: a vibrating bar is a poor radiator, its two faces pushing air in opposite directions. Under each bar hangs a tube closed at the bottom, a **quarter-wave resonator** tuned to the bar.
 
-The bar drives the air at the tube's mouth and the tube radiates it: the fundamental comes up by some 30 dB, and the note gets shorter, because the sound it gives off is energy the bar loses.`,
+The bar drives the air at the tube’s mouth and the tube radiates it: the fundamental comes up by some 30 dB, and the note gets shorter, because the sound it gives off is energy the bar loses.`,
   },
   {
     title: 'Two oscillators, sharing air',
@@ -44,14 +44,14 @@ At the normal 30 mm gap the coupling is weak and the pair rings as one.`,
     play: [{ at: 0, pedal: true }, chord('A3 C4 E4 G4', { dur: 0.6, vel: 0.6 }), { at: 6.5, pedal: false }],
     text: `A shaft through the tops of the tubes carries a disc in each mouth, turned by a motor. As a disc turns it **opens and closes the tube**, changing both how strongly the tube couples to the bar and its pitch.
 
-So every line in the spectrogram pulses, twice per revolution: the vibraphone's famous "vibrato" is mostly a tremolo, a swing in loudness. The pedal lifts the damper felt so the chord rings on.`,
+So every line in the spectrogram pulses, twice per revolution: the vibraphone’s famous "vibrato" is mostly a tremolo, a swing in loudness. The pedal lifts the damper felt so the chord rings on.`,
   },
   {
     title: 'Discs out of step',
     views: ['Tube and disc', 'Spectrogram'],
     preset: 'Discs twisted along the shaft: chords shimmer',
     play: [{ at: 0, pedal: true }, chord('G3 B3 D4 F#4 A4', { dur: 0.6, vel: 0.6 }), { at: 6.5, pedal: false }],
-    text: `On a real vibraphone the discs are rarely perfectly aligned. Here each one is set 40° further round the shaft than the last, and the accidentals' shaft runs 90° behind.
+    text: `On a real vibraphone the discs are rarely perfectly aligned. Here each one is set 40° further round the shaft than the last, and the accidentals’ shaft runs 90° behind.
 
 Now the pulse **ripples through the chord** instead of beating as one: each note swells at its own moment, and the chord shimmers.`,
   },

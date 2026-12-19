@@ -67,7 +67,7 @@ function update() {
   $('#window-read').textContent = `${SCREEN_NAMES[scr]} · slot ${(P.slot * 100).toFixed(P.slot < 0.1 ? 1 : 0)} %`;
   $('#tuning-read').textContent = `C ring: ${c0Of(P)} slots`;
   const rows = [
-    ['note', `${noteName(focus)} · ${fmtHz(nt.f)}, ${fmtCents(nt.cents)} from the tuning's ${fmtHz(nt.ideal)}`],
+    ['note', `${noteName(focus)} · ${fmtHz(nt.f)}, ${fmtCents(nt.cents)} from the tuning’s ${fmtHz(nt.ideal)}`],
     ['ring', `${nt.slots} slots on the disc of octave ${nt.octave}, turning ${nt.turns.toFixed(2)} times a second`],
     ['screen', `${SCREEN_NAMES[scr]}${P.push > 0 ? `, the slit ${(P.push * 100).toFixed(0)} % in` : ''}`],
     ['cell', P.cell === 'selenium' ? 'selenium: slow, and as the 0.6 power of the light' : 'potassium in vacuum: at once, in proportion'],

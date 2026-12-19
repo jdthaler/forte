@@ -42,7 +42,7 @@ export async function wasmModel() {
     profile(key, P, m = 256) { if (8 * (params.length + m) > s.size) throw new Error('profile: too many phases'); const out = put(P); x.pulsars_profile(key, s.at, m, out); return read(out, m); },
     // the engine's tables (mean added back) at m phases: { L, R, dcL, dcR, harmonics, peak (the beam's own) }
     tables(key, P, { dm = P.dm, top = 20000, pieces = 256, m = 256 } = {}) {
-      if (8 * (params.length + 2 * m + 4) > s.size) throw new Error(`tables: ${m} phases don't fit the scratch space`);
+      if (8 * (params.length + 2 * m + 4) > s.size) throw new Error(`tables: ${m} phases don’t fit the scratch space`);
       const out = put(P); x.pulsars_tables(key, s.at, dm, top, pieces, m, out);
       const a = read(out, 2 * m + 4);
       return { L: a.slice(0, m), R: a.slice(m, 2 * m), dcL: a[2 * m], dcR: a[2 * m + 1], harmonics: a[2 * m + 2], peak: a[2 * m + 3] };

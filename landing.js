@@ -313,7 +313,7 @@ function loadCredits() {
     })
     .catch(() => {
       creditsLoaded = null; // try again next time
-      cbody.querySelector('.forte-notes-text').innerHTML = `<p class="forte-notes-status">The credits didn't load. Read them on <a href="${REPO}docs/PRIOR_ART.md">GitHub</a>.</p>`;
+      cbody.querySelector('.forte-notes-text').innerHTML = `<p class="forte-notes-status">The credits didn’t load. Read them on <a href="${REPO}docs/PRIOR_ART.md">GitHub</a>.</p>`;
     });
 }
 // the contents' own links (#c-…) scroll within the credits

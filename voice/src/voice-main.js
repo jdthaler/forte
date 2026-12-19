@@ -56,7 +56,7 @@ function info() {
   const P = shell.P, st = live(), t = T ?? tract(P);
   const rows = [
     ['note', `${noteName(focus)} · ${fmtHz(t.f)}${st && st.f > 0 ? ` · sung at ${fmtHz(st.f)}` : ''}`],
-    ['folds', st ? `tension Q ${st.Q.toFixed(2)} (Ishizaka and Flanagan's folds × ${st.Q.toFixed(2)} stiffer, ÷ ${st.Q.toFixed(2)} lighter) · the glottis ${Math.max(0, Math.min(st.a1, st.a2)).toFixed(1)} mm² open now` : `${P.gap.toFixed(1)} mm² apart at rest, ${(P.thick * 100).toFixed(0)} % thick`],
+    ['folds', st ? `tension Q ${st.Q.toFixed(2)} (Ishizaka and Flanagan’s folds × ${st.Q.toFixed(2)} stiffer, ÷ ${st.Q.toFixed(2)} lighter) · the glottis ${Math.max(0, Math.min(st.a1, st.a2)).toFixed(1)} mm² open now` : `${P.gap.toFixed(1)} mm² apart at rest, ${(P.thick * 100).toFixed(0)} % thick`],
     ['lungs', st ? `${st.Ps.toFixed(1)} cm H₂O · flow ${st.U.toFixed(0)} cm³/s` : `${P.pressure.toFixed(1)} cm H₂O, more for higher notes and harder keys`],
     ['tract', `${P.length.toFixed(1)} cm, ${vowelLabel(t.vowel)}${t.jaw > 0.01 ? `, the jaw ${(t.jaw * 100).toFixed(0)} % of the way open` : ''}`],
     ['formants', t.formants.map((f, i) => `F${i + 1} ${fmtHz(f)}`).join(' · ')],

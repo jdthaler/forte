@@ -27,9 +27,9 @@ import { slideOf, EXPRESSION } from './expression.js';
 export const KEYS = 25;                 // a RISE 25's keywave: two octaves, C to C
 export const DIMENSIONS = [
   ['strike', 'Strike', 'how fast a finger lands: the velocity'],
-  ['glide', 'Glide', 'a finger moving sideways: the note\'s own pitch bend'],
+  ['glide', 'Glide', 'a finger moving sideways: the note’s own pitch bend'],
   ['slide', 'Slide', 'a finger moving up and down the key: CC74'],
-  ['press', 'Press', 'pressing into the key: the note\'s own pressure'],
+  ['press', 'Press', 'pressing into the key: the note’s own pressure'],
   ['lift', 'Lift', 'how fast a finger leaves: the release velocity'],
 ];
 const FLASH = 0.6; // s: Strike and Lift stay lit this long
@@ -125,7 +125,7 @@ function meanings(I, params) {
   const out = {};
   const { bend = 0, slide = false, press = false } = I?.mpe ?? {};
   const wp = I && params.find((p) => p.id === slideOf(I)?.param); // what a slide moves (shared/expression.js)
-  out.strike = I?.strike === false ? 'nothing here' : typeof I?.strike === 'string' ? I.strike : 'how loud, as a key\'s velocity';
+  out.strike = I?.strike === false ? 'nothing here' : typeof I?.strike === 'string' ? I.strike : 'how loud, as a key’s velocity';
   out.glide = !I ? '' : bend && I.glide ? I.glide : press && bend ? `presses the key as the wheel does, up to ${bend} semitones`
     : bend ? `bends the note alone, up to ±${bend} semitones` : 'nothing here: each note keeps its own pitch';
   out.slide = !I ? '' : slide && wp ? `${wp.label}, for that note alone, as far as the finger slides from where it landed` : 'nothing here';
@@ -317,8 +317,8 @@ export function risePanel() {
     modeLed.classList.toggle('white', fm === 'midi');
     modeLed.classList.toggle('unknown', !fm);
     modeText.textContent = fm === 'midi' ? 'White lights: the faders move these controls'
-      : fm === 'expression' ? 'Cyan lights: the faders set the RISE\'s own Glide, Slide and Press'
-      : 'Move a fader to show its mode (the mode button sends nothing): white lights move these controls, cyan the RISE\'s own Glide, Slide and Press';
+      : fm === 'expression' ? 'Cyan lights: the faders set the RISE’s own Glide, Slide and Press'
+      : 'Move a fader to show its mode (the mode button sends nothing): white lights move these controls, cyan the RISE’s own Glide, Slide and Press';
     // the keywave: two octaves from the C below the lowest finger (a RISE 25 shifted by its octave buttons)
     const keysDown = [...model.fingers.values()].map((f) => f.key);
     if (keysDown.length) {
@@ -355,7 +355,7 @@ export function risePanel() {
     const names = [...inputs.values()];
     title.textContent = names.length === 1 ? names[0].replace(/^ROLI\s+/i, '') : 'Seaboard RISE';
     const on = mpeMode() !== 'off';
-    note.textContent = model.single ? 'Its notes come on channel 1: it isn\'t sending MPE, so every note glides and presses together. Set it to MPE under On the RISE below (or in ROLI Dashboard).'
+    note.textContent = model.single ? 'Its notes come on channel 1: it isn’t sending MPE, so every note glides and presses together. Set it to MPE under On the RISE below (or in ROLI Dashboard).'
       : !on ? 'MPE is off, on every instrument: the RISE plays notes alone, as hard as each is struck. Switch MPE on at the top of the MIDI devices, and each finger bends, slides and presses its own note.'
       : `MPE: each finger its own channel${model.channels ? ` (${model.channels} so far)` : ''}, each glide up to ±${MEMBER_BEND} semitones.`;
     // keep drawing while something fades (Strike, Lift) or a finger is down
@@ -433,7 +433,7 @@ const granted = async () => {
 const SENS = [['strike', 'Strike'], ['glide', 'Glide'], ['slide', 'Slide'], ['pressSens', 'Press', 'press'], ['lift', 'Lift']];
 function settingsSection(nameOf, onSettings = () => {}, onCyan = () => {}) {
   const box = el('section', 'forte-rise-own');
-  box.setAttribute('aria-label', 'The RISE\'s own settings');
+  box.setAttribute('aria-label', 'The RISE’s own settings');
   const h = el('h3', '', 'On the RISE');
   const status = el('p', 'forte-rise-status'); status.setAttribute('aria-live', 'polite');
   const list = el('dl', 'forte-rise-settings'); list.hidden = true;
@@ -452,7 +452,7 @@ function settingsSection(nameOf, onSettings = () => {}, onCyan = () => {}) {
     sens.append(row);
     let timer = 0;
     const fill = () => { input.style.setProperty('--fill', `${(+input.value / 127) * 100}%`); val.textContent = input.value; };
-    const send = () => { clearTimeout(timer); timer = 0; write(nameOf(), setting(param, +input.value)).catch(() => say('The RISE isn\'t there to write to.')); if (state) state[key] = +input.value; };
+    const send = () => { clearTimeout(timer); timer = 0; write(nameOf(), setting(param, +input.value)).catch(() => say('The RISE isn’t there to write to.')); if (state) state[key] = +input.value; };
     input.addEventListener('input', () => { fill(); clearTimeout(timer); timer = setTimeout(send, 120); });
     input.addEventListener('change', send);
     return { key, input, fill };
@@ -491,9 +491,9 @@ function settingsSection(nameOf, onSettings = () => {}, onCyan = () => {}) {
     try { show(await identify(nameOf())); missed = 0; watch(); }
     catch (e) {
       const why = e?.message;
-      if (!quiet || state) say(why === 'denied' ? 'The browser didn\'t let this page talk SysEx to the RISE. Allow MIDI device control for this site, then read again.'
-        : why === 'no port' ? 'No way to send to the RISE: its MIDI output isn\'t there.'
-        : 'The RISE didn\'t answer. An original RISE or a RISE 2 should: is it on its USB cable, not Bluetooth?');
+      if (!quiet || state) say(why === 'denied' ? 'The browser didn’t let this page talk SysEx to the RISE. Allow MIDI device control for this site, then read again.'
+        : why === 'no port' ? 'No way to send to the RISE: its MIDI output isn’t there.'
+        : 'The RISE didn’t answer. An original RISE or a RISE 2 should: is it on its USB cable, not Bluetooth?');
     } finally { busy = false; readB.disabled = forteB.disabled = false; }
   }
   // Once read, read it again every couple of seconds while the page shows: its octave buttons (and,
@@ -526,7 +526,7 @@ function settingsSection(nameOf, onSettings = () => {}, onCyan = () => {}) {
       return;
     }
     disarm();
-    try { await write(nameOf(), forForte()); } catch { say('The RISE isn\'t there to write to.'); return; }
+    try { await write(nameOf(), forForte()); } catch { say('The RISE isn’t there to write to.'); return; }
     say('Written. Reading it back…');
     setTimeout(() => read(), 400);
   });

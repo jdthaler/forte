@@ -1180,7 +1180,7 @@
    }
   },
   {
-   "name": "preset: No loudspeaker: the amplifier's output",
+   "name": "preset: No loudspeaker: the amplifier’s output",
    "preset": 16,
    "seconds": 1.6,
    "events": [

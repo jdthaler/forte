@@ -56,6 +56,6 @@
     {"name":"A selenium cell (the one Toulon ruled out)","values":{"glideOn":false,"cell":"selenium"}},
     {"name":"A worn disc on a hunting motor","values":{"glideOn":false,"wear":0.03,"hunt":8}},
     {"name":"Horn loudspeaker, driven hard","values":{"glideOn":false,"screen":"horn","speaker":"horn","drive":0.7}},
-    {"name":"No loudspeaker: the amplifier's output","values":{"glideOn":false,"speaker":"none"}}
+    {"name":"No loudspeaker: the amplifier’s output","values":{"glideOn":false,"speaker":"none"}}
   ]
 }

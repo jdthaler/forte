@@ -24,7 +24,7 @@ constexpr double kNoLimit = INFINITY;
 inline const char *const kChoices_shafts[] = {"Twelve, as Cahill designed", "Eight, as built in 1906 (no C♯, F♯, G♯, B shafts)"};
 inline const char *const kKeys_shafts[] = {"twelve", "eight"};
 namespace shafts_ { enum : int { twelve, eight }; }
-inline const char *const kChoices_intonation[] = {"Equal temperament: each key its own shaft", "Pierce's just thirds: from the held key's shaft"};
+inline const char *const kChoices_intonation[] = {"Equal temperament: each key its own shaft", "Pierce’s just thirds: from the held key’s shaft"};
 inline const char *const kKeys_intonation[] = {"tempered", "pierce"};
 namespace intonation_ { enum : int { tempered, pierce }; }
 inline const FormatSegment kFormat_top[] = {{kNoLimit, "", " kHz", 0.001, 0, 2, false, false, false, false}};
@@ -58,7 +58,7 @@ inline const char *const kChoices_cable[] = {"Telephone cable under the streets 
 inline const char *const kKeys_cable[] = {"cable", "open"};
 namespace cable_ { enum : int { cable, open }; }
 inline const FormatSegment kFormat_distance[] = {{0.049999999999999996, "in the hall", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " km", 1, 0, 1, false, false, false, false}};
-inline const char *const kChoices_receiver[] = {"Telephone receiver, Cahill's thin diaphragm (1906)", "Arthur T. Cahill's receiver (1911)"};
+inline const char *const kChoices_receiver[] = {"Telephone receiver, Cahill’s thin diaphragm (1906)", "Arthur T. Cahill’s receiver (1911)"};
 inline const char *const kKeys_receiver[] = {"telephone", "arthur"};
 namespace receiver_ { enum : int { telephone, arthur }; }
 inline const FormatSegment kFormat_magnet[] = {{kNoLimit, "", "×", 1, 0, 0, false, false, false, false}};
@@ -94,7 +94,7 @@ inline const ParamInfo kParams[p::count] = {
   {"top", "Highest harmonic alternator", "Pitch-shafts", ParamKind::continuous, 1000, 16000, 4000, 0, true, false, nullptr, 0, kFormat_top, 1},
   {"tooth", "Rotor-tooth error", "Pitch-shafts", ParamKind::continuous, 0, 0.1, 0.02, 0.001, false, false, nullptr, 0, kFormat_tooth, 1},
   {"voicing", "Field voicing", "Pitch-shafts", ParamKind::continuous, 0, 1, 0.9, 0.01, false, false, nullptr, 0, kFormat_voicing, 1},
-  {"droop", "Motor's speed droop", "Pitch-shafts", ParamKind::continuous, 0, 60, 6, 0.1, false, false, nullptr, 0, kFormat_droop, 1},
+  {"droop", "Motor’s speed droop", "Pitch-shafts", ParamKind::continuous, 0, 60, 6, 0.1, false, false, nullptr, 0, kFormat_droop, 1},
   {"flywheel", "Flywheel time constant", "Pitch-shafts", ParamKind::continuous, 0.2, 30, 3, 0, true, false, nullptr, 0, kFormat_flywheel, 2},
   {"keyTouch", "Key touch", "Keys", ParamKind::continuous, 0, 1, 0.5, 0.01, false, false, nullptr, 0, kFormat_keyTouch, 1},
   {"split", "Melody manual from", "Keys", ParamKind::continuous, 36, 96, 60, 1, false, false, nullptr, 0, kFormat_split, 1},
@@ -168,18 +168,18 @@ inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::tau, 25}, {p::keyTo
 inline const Preset kPresets[] = {
   {"Telharmonic Hall, 1906: flute and oboe", kPreset0, 1},
   {"As built: eight shafts at A = 435 Hz", kPreset1, 4},
-  {"Pierce's just thirds and sevenths", kPreset2, 2},
+  {"Pierce’s just thirds and sevenths", kPreset2, 2},
   {"Pure ground tone (sine alternators)", kPreset3, 18},
   {"Clarinet: the odd harmonics", kPreset4, 17},
   {"Horn, with the seventh harmonic (1907)", kPreset5, 17},
   {"Cello: every harmonic, falling", kPreset6, 17},
-  {"Harmonics without the ground tone (Hope-Jones's resultant)", kPreset7, 18},
+  {"Harmonics without the ground tone (Hope-Jones’s resultant)", kPreset7, 18},
   {"Robbing: soft stops, many notes", kPreset8, 18},
   {"Down Broadway to the Café Martin (2 km of cable)", kPreset9, 2},
   {"160 km of open wire (Cahill, 1904)", kPreset10, 3},
   {"Far down a city cable (25 km)", kPreset11, 2},
   {"Growling bass: a weak receiver magnet", kPreset12, 3},
-  {"Arthur Cahill's receiver (1911)", kPreset13, 3},
+  {"Arthur Cahill’s receiver (1911)", kPreset13, 3},
   {"The bare receiver (no horn)", kPreset14, 2},
   {"A struggling motor: big droop, light flywheel", kPreset15, 3},
   {"Heavy thumps: a long L/R", kPreset16, 3},

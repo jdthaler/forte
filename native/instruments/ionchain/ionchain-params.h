@@ -133,7 +133,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "ionchain", .name = "Ion Chain", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap's frequency, more with every ion), and the trap's electrodes hear the current they drive.", .auSubtype = "Ionc",
+    .description = "Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap’s frequency, more with every ion), and the trap’s electrodes hear the current they drive.", .auSubtype = "Ionc",
     .vst3Id = {0xa4, 0xfa, 0xf1, 0xdb, 0xed, 0xa4, 0x76, 0xf9, 0xcc, 0xea, 0x58, 0x3c, 0x65, 0x98, 0xa6, 0x43},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 12,

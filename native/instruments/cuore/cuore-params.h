@@ -104,7 +104,7 @@ inline const Preset kPresets[] = {
   {"Warmer: 12.5 mK, quieter and darker", kPreset2, 3},
   {"Colder: 8 mK, hot electrons", kPreset3, 3},
   {"Big pulses: the thermistor saturates", kPreset4, 3},
-  {"Cuoricino's small crystal (3 cm)", kPreset5, 3},
+  {"Cuoricino’s small crystal (3 cm)", kPreset5, 3},
   {"Long wires: a soft attack", kPreset6, 2},
   {"Piled up: a pulse every 0.5 s on A4", kPreset7, 3},
   {"Firm holders: the heat drains fast, short pulses", kPreset8, 2},
@@ -124,7 +124,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "cuore", .name = "CUORE", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Every key one of CUORE's tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note's rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.", .auSubtype = "Cuor",
+    .description = "Every key one of CUORE’s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note’s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.", .auSubtype = "Cuor",
     .vst3Id = {0x53, 0x18, 0x60, 0xe8, 0x14, 0xce, 0xef, 0xce, 0xef, 0x4a, 0x64, 0xcd, 0x4e, 0xf8, 0xfb, 0x04},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 10,

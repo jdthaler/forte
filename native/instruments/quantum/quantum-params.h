@@ -75,7 +75,7 @@ inline const ParamInfo kParams[p::count] = {
   {"release", "Release quench", "Decoherence", ParamKind::continuous, 0.02, 2, 0.3, 0, true, false, nullptr, 0, kFormat_release, 2},
   {"ramsey", "Coherent restrike (Ramsey fringes)", "Restrike", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"ramseyDetune", "Pump detuning δ", "Restrike", ParamKind::continuous, -4, 4, 0, 0.01, false, false, nullptr, 0, kFormat_ramseyDetune, 3},
-  {"ramseyPhase", "Second pulse's phase φ", "Restrike", ParamKind::continuous, 0, 360, 0, 1, false, false, nullptr, 0, kFormat_ramseyPhase, 1},
+  {"ramseyPhase", "Second pulse’s phase φ", "Restrike", ParamKind::continuous, 0, 360, 0, 1, false, false, nullptr, 0, kFormat_ramseyPhase, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

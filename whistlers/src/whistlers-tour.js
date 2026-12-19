@@ -6,7 +6,7 @@ export const TOUR = tour('whistlers', [
     title: 'Lightning heard from space',
     views: ['The field line', 'Spectrogram'],
     play: [note('C4', { dur: 5 })],
-    text: `A lightning stroke is a crack of radio waves at every frequency. Some of it escapes up into the magnetosphere and is guided along a line of the **Earth's magnetic field** to the other hemisphere, where a radio receiver hears it as a falling **whistle**.
+    text: `A lightning stroke is a crack of radio waves at every frequency. Some of it escapes up into the magnetosphere and is guided along a line of the **Earth’s magnetic field** to the other hemisphere, where a radio receiver hears it as a falling **whistle**.
 
 The plasma along the way is dispersive: in the whistler mode, higher frequencies travel faster (below about half the gyrofrequency). So the crack arrives spread out, highest first: a falling tone. Each key is a different field line.`,
   },
@@ -14,9 +14,9 @@ The plasma along the way is dispersive: in the whistler mode, higher frequencies
     title: 'The nose',
     views: ['Dispersion', 'Spectrogram'],
     play: [note('G4', { dur: 6 })],
-    text: `Eckersley's law says the delay goes as \`D/√f\`: the low frequencies lag most, and the whistle falls. But near the electrons' **gyrofrequency** the plasma slows the waves again, so above some frequency the delay rises.
+    text: `Eckersley’s law says the delay goes as \`D/√f\`: the low frequencies lag most, and the whistle falls. But near the electrons’ **gyrofrequency** the plasma slows the waves again, so above some frequency the delay rises.
 
-The fastest frequency, the **nose**, is the note you play. Above it a short rising branch appears and stops at the duct's cutoff, half the gyrofrequency at the equator. Owen Storey worked this out in 1953.`,
+The fastest frequency, the **nose**, is the note you play. Above it a short rising branch appears and stops at the duct’s cutoff, half the gyrofrequency at the equator. Owen Storey worked this out in 1953.`,
   },
   {
     title: 'Echoes',

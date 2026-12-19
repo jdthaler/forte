@@ -176,7 +176,7 @@ function meanings(I, params) {
   return {
     ctl1: own(64) ?? (space === 'Hold' ? 'Hold: keys stay down' : space === 'Sustain' ? 'Sustain pedal' : space || 'nothing here'),
     ctl2: own(66) ?? 'Sostenuto: holds the keys down as it goes down',
-    toe1: own(67) ?? (I?.strike === false ? 'Soft pedal: nothing here (how hard a key is struck doesn\'t matter)' : 'Soft pedal: softer strikes'),
+    toe1: own(67) ?? (I?.strike === false ? 'Soft pedal: nothing here (how hard a key is struck doesn’t matter)' : 'Soft pedal: softer strikes'),
     toe2: 'nothing here',
     exp1: own(7, true) ?? (volume ? `${volume.label}: toe down its top, heel down silent` : 'Volume: heel down silent'),
     exp2: own(1, true) ?? (wheel ? `${wheel.label} (the mod wheel)` : 'the mod wheel: nothing here'), // on a page without Morph
@@ -213,7 +213,7 @@ export function fc300Panel() {
   const words = () => {
     for (const [k] of ROWS) rows[k].dd.textContent = meaning[k];
     rows.numbers.dt.textContent = driving ? '▲ ▼, 1–5' : '1–5';
-    rows.numbers.dd.textContent = driving ? 'Presets: ▲ ▼ the next and the one before, 1–5 the five around it' : 'Presets in the menu\'s order (▲ for 6–10)';
+    rows.numbers.dd.textContent = driving ? 'Presets: ▲ ▼ the next and the one before, 1–5 the five around it' : 'Presets in the menu’s order (▲ for 6–10)';
     rows.toe1.dd.textContent = `${meaning.toe1} (a press down, the next up)`;
     rows.toe2.dd.classList.add('none');
     morphed();
@@ -333,14 +333,14 @@ export function fc300Panel() {
     try {
       const got = found ?? await find();
       found = null;
-      if (!got) { if (!quiet) say('It didn\'t answer. Is a MIDI cable from your interface\'s MIDI OUT to the FC-300\'s MIDI IN? Its replies need its MIDI OUT to the interface\'s IN, as for playing.'); return; }
+      if (!got) { if (!quiet) say('It didn’t answer. Is a MIDI cable from your interface’s MIDI OUT to the FC-300’s MIDI IN? Its replies need its MIDI OUT to the interface’s IN, as for playing.'); return; }
       if (got.mode !== 'sysex') {
         if (auto && !prefs().drive) return; // found by itself: left as it is until asked
         for (const m of enter(got.dev)) got.out.send(m);
       }
       startDriving(got);
     } catch (e) {
-      if (!quiet) say(e?.name === 'SecurityError' || e?.name === 'NotAllowedError' ? 'The browser didn\'t let this page talk SysEx to it. Allow MIDI device control for this site, then try again.' : 'No MIDI ports to reach it on.');
+      if (!quiet) say(e?.name === 'SecurityError' || e?.name === 'NotAllowedError' ? 'The browser didn’t let this page talk SysEx to it. Allow MIDI device control for this site, then try again.' : 'No MIDI ports to reach it on.');
     } finally { busy = false; driveB.disabled = false; }
   }
   driveB.addEventListener('click', () => take());
@@ -365,7 +365,7 @@ export function fc300Panel() {
     async input(id, name, connected) {
       if (!connected) {
         inputs.delete(id);
-        if (!inputs.size) { if (driving) stopDriving('Its MIDI interface went away.'); say('Not plugged in: its interface isn\'t there.'); }
+        if (!inputs.size) { if (driving) stopDriving('Its MIDI interface went away.'); say('Not plugged in: its interface isn’t there.'); }
         return;
       }
       const first = !inputs.size;

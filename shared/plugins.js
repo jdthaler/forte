@@ -95,6 +95,6 @@ export function releaseLine(rel, inst) {
       ? `The ${inst.name} ${v}, from ${link}.`
       : `The ${inst.name} ${v}, from ${link}. This page is ${inst.version}, whose plugin comes in ${NEXT}.` };
   }
-  if (!rel.forte || rel.forte === FORTE_VERSION) return { ok: true, html: `${rel.forte ? `Forte ${rel.forte}'s plugins` : 'The plugins'}, from ${link}.` };
-  return { ok: true, html: `Forte ${rel.forte}'s plugins, from ${link}. The site is Forte ${FORTE_VERSION}, whose plugins come in ${NEXT}.` };
+  if (!rel.forte || rel.forte === FORTE_VERSION) return { ok: true, html: `${rel.forte ? `Forte ${rel.forte}’s plugins` : 'The plugins'}, from ${link}.` };
+  return { ok: true, html: `Forte ${rel.forte}’s plugins, from ${link}. The site is Forte ${FORTE_VERSION}, whose plugins come in ${NEXT}.` };
 }

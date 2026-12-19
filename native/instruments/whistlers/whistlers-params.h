@@ -60,15 +60,15 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"sferic", "Sferic (the lightning's crack)", "The lightning", ParamKind::continuous, 0, 1, 0.3, 0.01, false, true, nullptr, 0, kFormat_sferic, 1},
-  {"distance", "Lightning's distance", "The lightning", ParamKind::continuous, 200, 8000, 2000, 0, true, false, nullptr, 0, kFormat_distance, 2},
+  {"sferic", "Sferic (the lightning’s crack)", "The lightning", ParamKind::continuous, 0, 1, 0.3, 0.01, false, true, nullptr, 0, kFormat_sferic, 1},
+  {"distance", "Lightning’s distance", "The lightning", ParamKind::continuous, 200, 8000, 2000, 0, true, false, nullptr, 0, kFormat_distance, 2},
   {"iono", "Ionosphere height", "The lightning", ParamKind::continuous, 60, 100, 85, 0.5, false, false, nullptr, 0, kFormat_iono, 1},
   {"density", "Plasma density", "The field line", ParamKind::continuous, 0.01, 10, 1, 0, true, false, nullptr, 0, kFormat_density, 2},
   {"plasmapause", "Plasmapause", "The field line", ParamKind::continuous, 2.5, 9, 4.7, 0.05, false, false, nullptr, 0, kFormat_plasmapause, 1},
   {"ducts", "Ducts", "The field line", ParamKind::continuous, 1, 5, 1, 1, false, true, nullptr, 0, kFormat_ducts, 2},
   {"spread", "Duct spacing", "The field line", ParamKind::continuous, 0, 0.05, 0.012, 0.001, false, false, nullptr, 0, kFormat_spread, 1},
   {"receiver", "Receiver", "The echoes", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_receiver, 2, nullptr, 0, kKeys_receiver},
-  {"echo", "Echoes (the ionosphere's reflection)", "The echoes", ParamKind::continuous, 0, 0.95, 0.35, 0.01, false, true, nullptr, 0, kFormat_echo, 1},
+  {"echo", "Echoes (the ionosphere’s reflection)", "The echoes", ParamKind::continuous, 0, 0.95, 0.35, 0.01, false, true, nullptr, 0, kFormat_echo, 1},
   {"travel", "Real travel time", "The echoes", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"chorus", "Chorus (held keys)", "Chorus", ParamKind::continuous, 0, 40, 0, 0.1, false, true, nullptr, 0, kFormat_chorus, 2},
   {"element", "Chorus element length", "Chorus", ParamKind::continuous, 0.05, 2, 0.35, 0, true, false, nullptr, 0, kFormat_element, 2},
@@ -137,7 +137,7 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "whistlers", .name = "Whistlers", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "Lightning's radio crack, drawn out along the Earth's magnetic field into falling tones: every key a field line, its whistler's nose the note.", .auSubtype = "Whis",
+    .description = "Lightning’s radio crack, drawn out along the Earth’s magnetic field into falling tones: every key a field line, its whistler’s nose the note.", .auSubtype = "Whis",
     .vst3Id = {0x70, 0xb9, 0x5b, 0x48, 0x9d, 0x58, 0xaa, 0x03, 0x12, 0x9b, 0x7d, 0x12, 0xe0, 0xb0, 0xa0, 0x5d},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 12,

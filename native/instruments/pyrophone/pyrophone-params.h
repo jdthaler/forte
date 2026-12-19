@@ -101,7 +101,7 @@ inline const PresetValue kPreset7[] = {{p::lag, 0.1}, {p::bore, 0.05}, {p::xf, 0
 inline const PresetValue kPreset8[] = {{p::listen, 0}};
 inline const PresetValue kPreset9[] = {{p::noise, 0.08}};
 inline const Preset kPresets[] = {
-  {"Kastner's pyrophone (flames at ⅓)", nullptr, 0},
+  {"Kastner’s pyrophone (flames at ⅓)", nullptr, 0},
   {"Tubes that remember (key-up in the bistable band)", kPreset1, 1},
   {"Just past threshold: slow sighs", kPreset2, 1},
   {"Flame high (68 %): the octave sings", kPreset3, 3},

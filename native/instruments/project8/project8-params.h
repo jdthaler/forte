@@ -103,8 +103,8 @@ inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::depth, 0.02}};
 inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::source, 1}, {p::receiver, 1}};
 inline const Preset kPresets[] = {
   {"Krypton-83m in a Phase II trap", kPreset0, 1},
-  {"Phase II's gas: tracks a fifth of a millisecond long", kPreset1, 2},
-  {"Tritium: each electron sharp by its neutrino's energy", kPreset2, 2},
+  {"Phase II’s gas: tracks a fifth of a millisecond long", kPreset1, 2},
+  {"Tritium: each electron sharp by its neutrino’s energy", kPreset2, 2},
   {"Antenna ring: the harmonics", kPreset3, 2},
   {"A deep trap: wide bounces, deep vibrato", kPreset4, 2},
   {"A long trap: a slow bounce", kPreset5, 3},

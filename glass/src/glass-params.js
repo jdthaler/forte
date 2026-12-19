@@ -10,7 +10,7 @@ export const GROUPS = [
   {
     title: 'Finger',
     params: [
-      { id: 'press', label: 'Finger pressure', perform: true, min: 0.1, max: 20, def: 6, log: true, fmt: (v) => `${v.toFixed(1)} × speaking threshold`, hint: 'Normal force, as a multiple of each bowl\'s threshold (velocity scales it 0.6–1.4×). Below 1 the skin just slides; above, the bowl swells in faster the harder you press; far above, the skin squeals in the higher modes. MIDI aftertouch presses harder.' },
+      { id: 'press', label: 'Finger pressure', perform: true, min: 0.1, max: 20, def: 6, log: true, fmt: (v) => `${v.toFixed(1)} × speaking threshold`, hint: 'Normal force, as a multiple of each bowl’s threshold (velocity scales it 0.6–1.4×). Below 1 the skin just slides; above, the bowl swells in faster the harder you press; far above, the skin squeals in the higher modes. MIDI aftertouch presses harder.' },
       { id: 'rub', label: 'Finger below the rim', min: 0, max: 10, def: 0, step: 0.5, fmt: (v) => (v < 0.25 ? 'at the rim' : `${v.toFixed(1)}° below the rim`), hint: 'Where the finger rubs: at the rim, or lower on the wall, where the bowl moves less and turns slower under it. Lower, the higher families fall away first: a darker, softer note; a few degrees down a small bowl stops speaking. Moves a sounding bowl.' },
       { id: 'wet', label: 'Skin moisture', min: 0, max: 1, def: 0.85, step: 0.01, fmt: (v) => `${v < 0.25 ? 'dry' : v < 0.6 ? 'damp' : 'wet'} · ${pct(v)}`, hint: 'Wet skin on clean glass grabs: its friction falls steeply with slip speed. Dry fingers only whisper.' },
       { id: 'v0', label: 'Stribeck speed v₀', min: 0.05, max: 2, def: 0.5, log: true, fmt: (v) => `${(v * 100).toFixed(0)} cm/s`, hint: 'Slip speed over which wet-skin friction falls from static to sliding. The rims move at 10–40 cm/s.' },
@@ -22,7 +22,7 @@ export const GROUPS = [
     title: 'Spindle',
     params: [
       { id: 'speed', label: 'Treadle speed', perform: true, min: 0.1, max: 3, def: 0.5, log: true, fmt: (v) => `${v.toFixed(2)} rev/s · ${(v * 60).toFixed(0)} rpm`, hint: 'Rim speed under the finger (how loud a bowl can sing) and the warble rate. Too fast and the big bowls cannot hold their pattern still.' },
-      { id: 'treadle', label: 'Treadle unevenness', min: 0, max: 0.3, def: 0.06, step: 0.005, fmt: pct, hint: 'Speed swing once per turn from the foot\'s push, smoothed by the flywheel.' },
+      { id: 'treadle', label: 'Treadle unevenness', min: 0, max: 0.3, def: 0.06, step: 0.005, fmt: pct, hint: 'Speed swing once per turn from the foot’s push, smoothed by the flywheel.' },
     ],
   },
   {
@@ -49,7 +49,7 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Franklin\'s armonica', p: {} },
+  { name: 'Franklin’s armonica', p: {} },
   { name: 'Perfect bowls, even treadle (no warble)', p: { split: 0, treadle: 0 } },
   { name: 'Lazy treadle (slow warble)', p: { speed: 0.25 } },
   { name: 'Fast treadle (big bowls struggle)', p: { speed: 1.2 } },
