@@ -2073,24 +2073,25 @@ test('the Ring view\'s tags step through a minimal model\'s boundary states, eac
   }
   assert.deepEqual(keptQuench(P({ brane: 'neumann', braneAt: 72 })), { neumann: true, at: 0 }, 'the circle: every point alike');
   assert.deepEqual(keptQuench(P({ theory: 'orbifold', braneAt: 72 })), { neumann: false, at: 0.4 });
-  assert.deepEqual(stripEnds(P({ braneAt: 90, braneAtB: 180 })).a.at, 0.5);
+  assert.deepEqual(stripEnds(P({ braneAtA: 90, braneAtB: 180 })).a.at, 0.5);
+  assert.deepEqual(stripEnds(P({ braneAt: 90 })).a.at, 0, 'a quench\'s brane is not a strip\'s end');
   assert.equal(endName('circle', stripEnds(P({ braneAtB: 72 })).b), 'Dirichlet at 72°');
   assert.equal(endName('orbifold', stripEnds(P({ braneAtB: 180 })).b, true), 'frac 180°');
 });
-// The controls of a strip, as the page and the engine read them: end a the quench's boundary state, end b its own
+// The controls of a strip, as the page and the engine read them: End a and End b, in The ring (a quench's are its own)
 const stripP = (o = {}) => P({ shape: 'strip', cooling: 20, energy: 4, ...o });
 // (a brane's place: Brane position is the angle φ = X/R round the target in degrees, the model's at = φ/180°: X = at·πR)
-const endsOf = (p) => ({ a: { neumann: p.brane === 'neumann', at: p.braneAt / 180, r: p.cardyR, s: p.cardyS }, b: { neumann: p.braneB === 'neumann', at: p.braneAtB / 180, r: p.cardyRB, s: p.cardySB } });
+const endsOf = (p) => ({ a: { neumann: p.braneA === 'neumann', at: p.braneAtA / 180, r: p.cardyRA, s: p.cardySA }, b: { neumann: p.braneB === 'neumann', at: p.braneAtB / 180, r: p.cardyRB, s: p.cardySB } });
 const STRIPS = [
   ['Ising, up to down', { ...controlsOf('A3'), cardySB: 3 }],
-  ['Ising, free to free', { ...controlsOf('A3'), cardyS: 2, cardySB: 2 }],
+  ['Ising, free to free', { ...controlsOf('A3'), cardySA: 2, cardySB: 2 }],
   ['Potts, A to B', { ...controlsOf('D5'), cardySB: 3 }],
-  ['tricritical Ising, (1, 2) to (2, 2)', { ...controlsOf('A4'), cardyS: 2, cardyRB: 2, cardySB: 2 }],
+  ['tricritical Ising, (1, 2) to (2, 2)', { ...controlsOf('A4'), cardySA: 2, cardyRB: 2, cardySB: 2 }],
   ['circle, Dirichlet 54° apart', { radius: 1.618034, braneAtB: 54 }],
   ['circle, Dirichlet to Neumann', { radius: 2.2, braneB: 'neumann' }],
-  ['circle, Neumann, Wilson lines 90° apart', { radius: 1.3, brane: 'neumann', braneB: 'neumann', braneAtB: 90 }],
-  ['orbifold, two bulk branes', { theory: 'orbifold', radius: 2, braneAt: 36, braneAtB: 99 }],
-  ['orbifold, a fractional brane at each end', { theory: 'orbifold', radius: 1.7, braneAt: 0, braneAtB: 180 }],
+  ['circle, Neumann, Wilson lines 90° apart', { radius: 1.3, braneA: 'neumann', braneB: 'neumann', braneAtB: 90 }],
+  ['orbifold, two bulk branes', { theory: 'orbifold', radius: 2, braneAtA: 36, braneAtB: 99 }],
+  ['orbifold, a fractional brane at each end', { theory: 'orbifold', radius: 1.7, braneAtA: 0, braneAtB: 180 }],
 ];
 test('a strip in the engine: each key\'s strip sounds its gap on the key\'s note (within 0.3 ¢), and the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), heat shared out over the open strings\' states between its ends; its sound\'s power is OUT² × the strike\'s energy; both pickups hear it alike', () => {
   for (const [what, o] of STRIPS) {
@@ -2133,6 +2134,29 @@ test('a strip is heated, whatever the Probe, and has no rotation, flux, mass or 
   // (up to down: ½ + N, its note at 1, 2, 3 … × itself; up to up: 2, 3, 4 … over the vacuum, 1, 1.5, 2 … × its note)
   assert.ok(phasor(x, 1.5 * f, 2, 2.5).amp > 0.1 * phasor(x, f, 2, 2.5).amp, 'an up-to-up strip rings: its line at 1.5 × the note');
   assert.ok(phasor(same, 1.5 * f, 2, 2.5).amp < 1e-3 * phasor(same, f, 2, 2.5).amp, 'struck again unchanged, the up-to-down strip rings on, with nothing at 1.5 × the note');
+});
+test('a strip\'s two ends are part of the ring (End a and End b, in The ring, shown on a strip alone), and a quench\'s boundary state is the strike\'s (in The key, shown under a quench alone): each plays only where it is shown (bit for bit)', () => {
+  const group = (id) => GROUPS.find((g) => g.params.some((q) => q.id === id)).title, param = (id) => GROUPS.flatMap((g) => g.params).find((q) => q.id === id);
+  const STRIP = ['braneA', 'braneAtA', 'cardyRA', 'cardySA', 'braneB', 'braneAtB', 'cardyRB', 'cardySB'], QUENCH = ['brane', 'braneAt', 'cardyR', 'cardyS'];
+  for (const id of STRIP) assert.equal(group(id), 'The ring', id);
+  for (const id of QUENCH) assert.equal(group(id), 'The key', id);
+  const shown = (ids, o) => ids.filter((id) => param(id).showIf(P(o)));
+  for (const t of [{}, { theory: 'orbifold' }, controlsOf('A3'), controlsOf('D5')]) {
+    assert.equal(shown(QUENCH, { ...t, shape: 'strip' }).length, 0, `${JSON.stringify(t)}: a strip shows no quench control`);
+    assert.ok(shown(STRIP, { ...t, shape: 'strip' }).length >= 3, `${JSON.stringify(t)}: a strip shows its ends`);
+    assert.ok(shown(QUENCH, { ...t, probe: 'quench' }).length >= 1, `${JSON.stringify(t)}: a quench shows its boundary state`);
+    assert.equal(shown(STRIP, { ...t, probe: 'quench' }).length, 0, `${JSON.stringify(t)}: a quench shows no strip end`);
+  }
+  // a strip hears its End a, not the quench's controls; a quench the other way round
+  const ev = [[0, 'on', 45, 1]], alike = (x, y) => x.every((v, i) => v === y[i]);
+  const ising = stripP(controlsOf('A3')), quench = P({ ...controlsOf('A3'), probe: 'quench', cooling: 20, energy: 4 });
+  assert.ok(alike(mono({ ...ising, cardyS: 2 }, ev, 0.2), mono(ising, ev, 0.2)), 'a strip: the quench\'s Cardy state changes nothing');
+  assert.ok(!alike(mono({ ...ising, cardySA: 2 }, ev, 0.2), mono(ising, ev, 0.2)), 'a strip: End a free sounds otherwise');
+  assert.ok(alike(mono({ ...quench, cardySA: 2 }, ev, 0.2), mono(quench, ev, 0.2)), 'a quench: End a changes nothing');
+  assert.ok(!alike(mono({ ...quench, cardyS: 2 }, ev, 0.2), mono(quench, ev, 0.2)), 'a quench from free sounds otherwise');
+  const orb = stripP({ theory: 'orbifold', radius: 2 });
+  assert.ok(alike(mono({ ...orb, braneAt: 90, brane: 'neumann' }, ev, 0.2), mono(orb, ev, 0.2)), 'an orbifold strip: the quench\'s brane changes nothing');
+  assert.ok(!alike(mono({ ...orb, braneAtA: 90 }, ev, 0.2), mono(orb, ev, 0.2)), 'an orbifold strip: End a moved sounds otherwise');
 });
 
 // ---- Channel: the S-dual channel (2dcft-engine.h Ring), the torus turned on its side ----
@@ -2246,7 +2270,7 @@ test('S-dual in the engine: a key\'s ring sounds the model\'s dual lines (within
     ['circle at the golden ratio', P({ radius: 1.618034, channel: 'dual', cooling: 20, energy: 4 }), () => M.ring({ R: 1.618034, f, eps, dual: true })],
     ['tetrahedral, soft', P({ ...theoryP('tetrahedral'), channel: 'dual', cooling: 20, energy: 0.5 }), () => M.ring({ theory: 'tetrahedral', f, eps: 0.5 * Math.exp(-0.4 / 20), dual: true })],
     ['a quench of the circle', P({ radius: 1.618034, probe: 'quench', channel: 'dual', cooling: 20, energy: 4 }), () => M.quench({ R: 1.618034, f, eps, dual: true })],
-    ['an Ising strip free to free', stripP({ ...controlsOf('A3'), cardyS: 2, cardySB: 2, channel: 'dual' }), () => M.stripRing({ theory: 'A3', f, eps, a: { r: 1, s: 2 }, b: { r: 1, s: 2 }, dual: true })],
+    ['an Ising strip free to free', stripP({ ...controlsOf('A3'), cardySA: 2, cardySB: 2, channel: 'dual' }), () => M.stripRing({ theory: 'A3', f, eps, a: { r: 1, s: 2 }, b: { r: 1, s: 2 }, dual: true })],
   ];
   for (const [what, params, model] of cases) {
     const [x, y] = play({ ...params, pickupR: 60 }, [[0, 'on', 45, 1]], 0.7), ring = model();

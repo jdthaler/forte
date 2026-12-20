@@ -1216,10 +1216,11 @@ void CftEngine::noteOn(int key, double velocity) {
   // a primary's operator, as the controls name it
   const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
   if (theory != GENERIC && !probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
-  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name: heated
+  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
+  // and End b, beside Shape): heated
   const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
-  // (a brane's place: Brane position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
-  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
+  // (a brane's place: its position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
+  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::braneA]) == braneA_::neumann, P[p::braneAtA] / 180, (int)std::lround(P[p::cardyRA]), (int)std::lround(P[p::cardySA])},
                                                        {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
                                 : strip::Ends{};
   if (open) probe = HEAT;
