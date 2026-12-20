@@ -25,7 +25,7 @@ constexpr double FLUX_LAND = 1e-3;
 constexpr double B_GLIDE = 0.02;  // s: and a bend this fast
 constexpr int CHUNK = 128;        // samples between the rings' updates
 constexpr double SWELL_T = 0.01;  // s: a line that joins or leaves a sounding ring (not at a strike) fades over this, 60 dB
-constexpr double PSI_T = 0.02;    // s: a line's turn at the second pickup follows the controls this fast
+constexpr double PSI_T = 0.02;    // s: each pickup's weight on a line follows the controls this fast
 constexpr double CHUNK_TOL = 1e-6; // a ringing ring's ln⟨Δ⟩ is solved this near its energy's each chunk (Ring::update)
 // A gliding mass lands once within this of where it goes: a ring whose mass goes back to 0 has every group of its
 // lines one line again (MASS_MERGE: the R sector's parted first, by the zero mode's |μ|) when it lands, and the
@@ -803,6 +803,114 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a) {
   return delta + l.key; // a cold family: Δ + N
 }
 
+// The pickups' weights on a spectrum's lines (2dcft-engine.h). A pickup at φ hears a line by X(φ) = xa + xe there, the
+// line's states of spin s turned by e^(isφ), so a line whose states come in pairs of spin ±s reaches it as cos sφ: a
+// struck ring rings as a drum does, its lines standing round it, with nodes. (A heated ring's states each ring at a
+// phase of their own, so its pickups hear its lines alike, Ring::lines.) The derivatives are taken across EAR_STEP.
+namespace {
+constexpr double EAR_STEP = 1e-4;
+} // namespace
+
+int earOpOf(int op, Probe p, Theory t) {
+  if (p != ENERGY || op < EAR_SAME || op > EAR_EPS) return EAR_SAME;
+  if (op >= EAR_MOD && op <= EAR_JB) return t == CIRCLE ? op : static_cast<int>(EAR_SAME);
+  if (op == EAR_EPS) return t == MINIMAL0 ? op : static_cast<int>(EAR_SAME);
+  return op;
+}
+
+void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) {
+  using cx = std::complex<double>;
+  const int n = S.n;
+  const double u = 1 / note, reach = reachOf(S.tau, note);
+  // X(φ) of every line into dst: at the strike its weight; at the angle the lines were made at, theirs; else made again
+  // there (the same lines, in the same order: their keys matched), the left's way round as the conjugate
+  const auto at = [&](double phi, cx *dst) {
+    if (phi == 0) { for (int i = 0; i < n; i++) dst[i] = S.lines[i].pa + S.lines[i].pe; return; }
+    const ProbeLine *src = S.lines.data();
+    int nX = n;
+    if (std::abs(phi) != S.theta) {
+      nX = probeLines(S.probe, S.theory, S.R, S.beta, S.omega, std::abs(phi), D_MAX, ew.lines.data(), PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
+      src = ew.lines.data();
+    }
+    for (int i = 0, j = 0; i < n; i++) {
+      const ProbeLine *q = nullptr;
+      if (j < nX && src[j].key == S.lines[i].key) q = &src[j++];
+      else for (int m = 0; m < nX; m++) if (src[m].key == S.lines[i].key) { q = &src[m]; j = m + 1; break; }
+      const cx c = q ? cx(q->xar + q->xer, q->xai + q->xei) : cx(0);
+      dst[i] = phi < 0 ? std::conj(c) : c;
+    }
+  };
+  // With T + T̄ at the strike, a line of T at level k carries ⟨[L_k, L_−k]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the
+  // same with ⟨h̄⟩, W̄ (each also by its movers' coth(β_{L,R}k/2) in xa + xe: the same for every operator that shares
+  // the line's half, so the halves' ratios below are the commutator's). An operator of its own hears each half by what
+  // it shares with it, normalised by its own two-point function as T + T̄ is (T's c/2 a side: T or T̄ alone √2 times):
+  // T − T̄ by ±1; T or T̄ by √2; on the circle (L_−k = Σ a_−k+j a_j/2, a_0 = p_L) the modulus ∂X∂̄X through its a_k ā_0
+  // by ⟨[a_k p_R, L_−k]⟩ = k⟨p_L p_R⟩, ∂X through a_k by k⟨p_L⟩ (T̄'s half: ā_k, p_L and p_R exchanged), each against
+  // T + T̄'s √c; on the Ising model ε, through the σ states ([L_k, ε(1)] = (k + 1)h ε + ∂ε), by k h_ε ⟨ε⟩ (h_ε = ½),
+  // ⟨ε⟩ the ring's one-point function: silent cold.
+  bool zm = false, eps = false;
+  for (const Ear &e : S.ears) { zm = zm || (e.op >= EAR_MOD && e.op <= EAR_JB); eps = eps || e.op == EAR_EPS; }
+  const ZeroModes z = zm ? zeroModes(S.theory, S.R, S.beta, S.omega, S.flux) : ZeroModes{};
+  double hh = z.h, hhb = z.hb, one = 0;
+  if (eps && S.beta > 0) {
+    const double om = turnable(S.omega);
+    one = isingEnergy(S.beta * (1 - om), S.beta * (1 + om));
+    const Ensemble e = ensemble(S.theory, S.R, S.beta, S.omega, S.flux);
+    hh = e.h; hhb = e.hb;
+  }
+  const double cc = centralCharge(S.theory), rc = std::sqrt(cc);
+  for (int side = 0; side < 2; side++) {
+    const Ear &e = S.ears[side];
+    cx *X = ew.x.data(), *Xp = ew.xp.data(), *Xm = ew.xm.data();
+    at(e.phi, X);
+    const bool turned = e.read == READ_DTH || e.read == READ_D || e.read == READ_DB || e.op != EAR_SAME;
+    if (turned) { at(e.phi + EAR_STEP, Xp); at(e.phi - EAR_STEP, Xm); }
+    for (int i = 0; i < n; i++) {
+      const ProbeLine &l = S.lines[i];
+      const double P = l.pa + l.pe, w = l.w;
+      if (!(P > 0)) { S.g[side][i] = S.ref[side][i] = 0; continue; }
+      const cx x = X[i], dx = turned ? (Xp[i] - Xm[i]) / (2 * EAR_STEP) : cx(0), iw(0, w * u);
+      cx r;
+      switch (e.read) {
+        case READ_DT: r = iw * x; break;
+        case READ_DTH: r = u * dx; break;
+        case READ_D: r = 0.5 * (iw * x + u * dx); break;
+        case READ_DB: r = 0.5 * (iw * x - u * dx); break;
+        default: r = x; break;
+      }
+      S.ref[side][i] = r / P;
+      if (e.op == EAR_SAME) { S.g[side][i] = r / P; continue; }
+      const double k = w;
+      if (!(k > 1e-9)) { S.g[side][i] = 0; continue; }
+      const cx q = dx / cx(0, k), cT = 0.5 * (x + q), cTb = 0.5 * (x - q);
+      const double vir = cc * (k * k * k - k) / 12, W = 2 * k * hh + vir, Wb = 2 * k * hhb + vir;
+      const double over = W > 1e-12 ? 1 / W : 0, overB = Wb > 1e-12 ? 1 / Wb : 0;
+      double fT = 0, fTb = 0;
+      switch (e.op) {
+        case EAR_TMT: fT = 1; fTb = -1; break;
+        case EAR_T: fT = std::sqrt(2.0); break;
+        case EAR_TB: fTb = std::sqrt(2.0); break;
+        case EAR_MOD: fT = k * z.plpr * over * rc; fTb = k * z.plpr * overB * rc; break;
+        case EAR_J: fT = k * z.pl * over * rc; break;
+        case EAR_JB: fTb = k * z.pr * overB * rc; break;
+        case EAR_EPS: fT = k * 0.5 * one * over * rc; fTb = k * 0.5 * one * overB * rc; break;
+        default: break;
+      }
+      // each half, a left or a right mover, differentiated as its own states are (∂_θ: ±ik)
+      const cx eL = fT * cT, eR = fTb * cTb, ik(0, k * u);
+      cx g;
+      switch (e.read) {
+        case READ_DT: g = ik * (eL + eR); break;
+        case READ_DTH: g = ik * (eL - eR); break;
+        case READ_D: g = ik * eL; break;
+        case READ_DB: g = ik * eR; break;
+        default: g = eL + eR; break;
+      }
+      S.g[side][i] = g / P;
+    }
+  }
+}
+
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
                    Scratch &s, const Ring::Out &o, double *total, double a) {
   K = std::min(K, MAX_LINES);
@@ -847,18 +955,25 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
   double kept = 0;
   for (int j = 0; j < n; j++) kept += s.power[s.index[j]];
   const double share = kept > 0 ? std::sqrt(heard / kept) : 0;
+  // the pickups levelled together: the louder of them, reading the struck operator's own descendant where it sits, as
+  // loud as a pickup at the strike reading O (so one at a node, or reading the quieter half, keeps its share)
+  double loudest = 0;
+  for (int e = 0; e < 2; e++) {
+    double at = 0;
+    for (int j = 0; j < n; j++) at += s.power[s.index[j]] * std::norm(S.ref[e][s.index[j]]);
+    loudest = std::max(loudest, at);
+  }
+  const double lv = loudest > 1e-24 * kept ? std::min(std::sqrt(kept / loudest), LEVEL_MAX) : 1, level[2] = {lv, lv};
   // in key order, as the engine's oscillators are
   int ord[MAX_LINES];
   for (int j = 0; j < n; j++) ord[j] = s.index[j];
   std::sort(ord, ord + n, [&](int a, int b) { return S.lines[a].key < S.lines[b].key; });
   for (int j = 0; j < n; j++) {
     const ProbeLine &l = S.lines[ord[j]];
-    const double P = l.pa + l.pe, xr = l.xar + l.xer, xi = l.xai + l.xei;
     o.key[j] = l.key; o.freq[j] = toF * ws[ord[j]]; o.amp[j] = share * std::sqrt(s.power[ord[j]]);
-    // the second pickup, as for a heated ring's lines: cos ψ = Re X / P, the sign of ψ Im X's (or the line's own)
-    const double cp = P > 0 ? std::clamp(xr / P, -1.0, 1.0) : 1, sp = std::sqrt(std::max(0.0, 1 - cp * cp));
-    const bool up = std::abs(xi) > 1e-12 * P ? xi > 0 : (l.key * 2654435761u) & 0x80000000u;
-    o.cpsi[j] = cp; o.spsi[j] = up ? sp : -sp;
+    const std::complex<double> gl = level[0] * S.g[0][ord[j]], gr = level[1] * S.g[1][ord[j]];
+    o.cpsi[j] = gr.real(); o.spsi[j] = gr.imag();
+    if (o.lre) { o.lre[j] = gl.real(); o.lim[j] = gl.imag(); }
   }
   return n;
 }
@@ -948,7 +1063,7 @@ void CftEngine::Voice::clear() {
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
   eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0;
-  for (int i = 0; i < SLOTS; i++) wAt[i] = psiAt[i] = NAN; // no turn taken yet
+  for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
@@ -983,23 +1098,29 @@ void CftEngine::allNotesOff() {
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
 // longest ago). What it does not depend on is left out of its name, so that more rings share it.
-const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q, double tau, double flux) {
+const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q, double tau, double flux) {
   const bool hot = beta > 0 && probeHot(p, t, q);
   if (!hot) { beta = 0; omega = 0; }
   const double a = t == CIRCLE && p != HEAT && p != QUENCH ? fluxOf(flux) : 0;
   // (a hot vertex operator has more lines than are kept: those its pulse reaches are, so the pulse names it too; under
   // a flux, cos(X/R) and every vertex operator, cold too, are summed so)
   if (!(hot && p == PRIMARY) && !(a != 0 && (p == PRIMARY || p == LIGHTEST))) tau = 0;
-  // R and 1/R are one theory (but a vertex operator's (m, n) at R is (n, m) at 1/R: its own R)
+  // R and 1/R are one theory (but a vertex operator's (m, n) at R is (n, m) at 1/R: its own R; and the boson's own
+  // operators at a pickup tell them apart, p_L p_R changing sign)
+  const bool boson = ears[0].op == EAR_MOD || ears[0].op == EAR_J || ears[0].op == EAR_JB || ears[1].op == EAR_MOD || ears[1].op == EAR_J || ears[1].op == EAR_JB;
   if (p == PRIMARY) R = t == CIRCLE || (t == ORBIFOLD && q.sector == 0) ? R : 1;
-  else R = onLine(t) && (hot || p == LIGHTEST || a != 0) ? dual(R) : 1;
+  else if (!(boson && t == CIRCLE)) R = onLine(t) && (hot || p == LIGHTEST || a != 0) ? dual(R) : 1;
   for (ProbeSpectrum &S : spectra) {
-    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.theta == theta && S.tau == tau && S.flux == a) { S.used = ++uses; return S; }
+    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.ears[0] == ears[0] && S.ears[1] == ears[1] && S.tau == tau && S.flux == a) { S.used = ++uses; return S; }
   }
   ProbeSpectrum *S = &spectra[0];
   for (ProbeSpectrum &x : spectra) if (x.used < S->used) S = &x;
+  // its lines made at a pickup's angle (the right's, else the left's), which so costs nothing more there
+  const double theta = ears[1].phi != 0 ? std::abs(ears[1].phi) : std::abs(ears[0].phi), note = probeNote(p, t, R, q);
   S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->flux = a; S->used = ++uses;
-  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work, nullptr, q, reachOf(tau, probeNote(p, t, R, q)), a);
+  S->ears[0] = ears[0]; S->ears[1] = ears[1];
+  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work, nullptr, q, reachOf(tau, note), a);
+  pickupWeights(*S, note, work, earWork);
   return *S;
 }
 
@@ -1153,8 +1274,11 @@ void CftEngine::process(float *L, float *R, int n) {
 void CftEngine::chunk(float *L, float *R, int n) {
   chunks++;
   const double dt = n / fs, fmax = std::min(0.45 * fs, 20000.0);
-  const double theta = P[p::pickups] * (TAU / 360);
-  const bool stereo = theta != 0, dual = std::lround(P[p::channel]) == channel_::dual; // (Channel: Ring::update)
+  // the pickups: the right θ_R round the ring from the strike one way, the left θ_L the other, each reading O or a
+  // descendant of it, and with T + T̄ at the strike an operator of its own (where the theory has it)
+  const double thetaL = P[p::pickupL] * (TAU / 360), thetaR = P[p::pickupR] * (TAU / 360);
+  const int readL = static_cast<int>(P[p::readL]), readR = static_cast<int>(P[p::readR]);
+  const bool dual = std::lround(P[p::channel]) == channel_::dual; // (Channel: Ring::update)
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
   lock.set((int)P[p::lock]); // the Radius's rational lock (its table built again only when it changes)
@@ -1185,7 +1309,10 @@ void CftEngine::chunk(float *L, float *R, int n) {
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
       v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, massOf(v, lnTarget), dual, v.gauge);
-      k = v.ring.lines(v.K, theta, scratch, {keys, freqs, amps, cpsi, spsi});
+      // (its states each ring at a phase of their own, so only how far apart the pickups are matters)
+      k = v.ring.lines(v.K, thetaL + thetaR, scratch, {keys, freqs, amps, cpsi, spsi});
+      for (int j = 0; j < k; j++) { lre[j] = 1; lim[j] = 0; }
+      if (thetaL + thetaR == 0) for (int j = 0; j < k; j++) { cpsi[j] = 1; spsi[j] = 0; }
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
       // (cooled counts the note's e-folds); a press keeps striking it, so its lines are partly fresh. The press goes by
@@ -1212,13 +1339,14 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const int turn = static_cast<int>(&v - voices.data());
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const int every = v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || theta != v.specTheta || kT != v.specKT) && (chunks + turn) % every == 0)) {
-        v.specR = R; v.specOm = omega; v.specA = a; v.specTheta = theta; v.specKT = kT;
+      const Ear ears[2] = {{-thetaL, readL, earOpOf(static_cast<int>(P[p::earL]), v.probe, t)}, {thetaR, readR, earOpOf(static_cast<int>(P[p::earR]), v.probe, t)}};
+      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT) && (chunks + turn) % every == 0)) {
+        v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT;
       }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specTheta, v.primary, v.tau, v.specA);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.tau, v.specA);
       double total = 0;
-      k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total, a);
+      k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi, lre, lim}, &total, a);
       if (to > 0 && total > 0) { // the lines made to hold it (their power in proportion to eps, their shape cooled's alone)
         const double s = to / total, sa = std::sqrt(s);
         v.eps *= s; total = to;
@@ -1250,11 +1378,13 @@ void CftEngine::chunk(float *L, float *R, int n) {
         v.okey[s] = keys[b]; v.fading[s] = false;
         v.amp[s] = START * amps[b]; v.target[s] = amps[b];
         v.zr[s] = v.amp[s] * fd::cos(phase); v.zi[s] = v.amp[s] * fd::sin(phase);
-        v.w[s] = TAU * freqs[b] / fs; v.psi[s] = v.psiTo[s] = fd::atan2(spsi[b], cpsi[b]);
+        v.w[s] = TAU * freqs[b] / fs;
+        v.lr[s] = v.lrTo[s] = lre[b]; v.li[s] = v.liTo[s] = lim[b]; v.rr[s] = v.rrTo[s] = cpsi[b]; v.ri[s] = v.riTo[s] = spsi[b];
         merged[m++] = s; b++;
       } else { // kept
         const int s = v.order[a++];
-        v.fading[s] = false; v.target[s] = amps[b]; v.w[s] = TAU * freqs[b] / fs; v.psiTo[s] = fd::atan2(spsi[b], cpsi[b]);
+        v.fading[s] = false; v.target[s] = amps[b]; v.w[s] = TAU * freqs[b] / fs;
+        v.lrTo[s] = lre[b]; v.liTo[s] = lim[b]; v.rrTo[s] = cpsi[b]; v.riTo[s] = spsi[b];
         merged[m++] = s; b++;
       }
     }
@@ -1263,14 +1393,17 @@ void CftEngine::chunk(float *L, float *R, int n) {
     for (int i = 0; i < m; i++) v.order[i] = merged[i];
 
     // the oscillators: z turns by e^(iω) and grows by g a sample, from amp toward its target over the
-    // chunk; the first pickup hears Im z, the second Im(z e^(iψ)), ψ gliding to its own target (a
-    // step a sample, e^(iδ); δ = 0 when it is where it goes). Each line's turn is set first, then
-    // the lines run four abreast through the chunk: the same products and sums, in the same order
-    // into each sample, as one line at a time, but four recurrences at once keep the processor busy.
+    // chunk; each pickup hears Im(z g) of its weight g on the line (the left's, the right's), each weight
+    // gliding to its own target over the chunk (in a straight line, so that one that passes through 0, a pickup
+    // crossing a node, does). Each line's turn is set first, then the lines run four abreast through the chunk:
+    // the same products and sums, in the same order into each sample, as one line at a time, but four
+    // recurrences at once keep the processor busy. A ring whose pickups all hear every line as the strike does
+    // (weight 1) is mono; one whose left pickup does, and whose weights rest, takes the shorter sum.
     double *outL = bufL.data(), *outR = bufR.data();
     for (int i = 0; i < n; i++) outL[i] = outR[i] = 0;
     double zr[Voice::SLOTS], zi[Voice::SLOTS], cr[Voice::SLOTS], ci[Voice::SLOTS], gl[Voice::SLOTS];
-    double pc[Voice::SLOTS], ps[Voice::SLOTS], dc[Voice::SLOTS], ds[Voice::SLOTS];
+    double wl[4][Voice::SLOTS], dw[4][Voice::SLOTS]; // the weights' lr, li, rr, ri now, and their steps a sample
+    bool stereo = false, leftOne = true;
     for (int j = 0; j < m; j++) {
       const int s = v.order[j];
       const double goal = attack ? v.target[s] : std::clamp(v.target[s], v.amp[s] / most, v.amp[s] * most);
@@ -1278,25 +1411,25 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.w[s] != v.wAt[s]) { v.wAt[s] = v.w[s]; v.wc[s] = fd::cos(v.w[s]); v.ws[s] = fd::sin(v.w[s]); }
       cr[j] = g * v.wc[s]; ci[j] = g * v.ws[s];
       zr[j] = v.zr[s]; zi[j] = v.zi[s]; gl[j] = goal;
-      if (stereo) {
-        double d = v.psiTo[s] - v.psi[s];
-        if (d > TAU / 2) d -= TAU; else if (d < -TAU / 2) d += TAU;
-        const double to = std::abs(d) < 1e-9 ? v.psiTo[s] : v.psi[s] + d * glidePsi;
-        if (v.psi[s] != v.psiAt[s]) { v.psiAt[s] = v.psi[s]; v.pc[s] = fd::cos(v.psi[s]); v.ps[s] = fd::sin(v.psi[s]); }
-        pc[j] = v.pc[s]; ps[j] = v.ps[s];
-        if (to == v.psi[s]) { dc[j] = 1; ds[j] = 0; } // (pc·1 − ps·0 is pc, exactly)
-        else { dc[j] = fd::cos((to - v.psi[s]) / n); ds[j] = fd::sin((to - v.psi[s]) / n); }
-        v.psi[s] = to;
+      double *now[4] = {&v.lr[s], &v.li[s], &v.rr[s], &v.ri[s]};
+      const double to[4] = {v.lrTo[s], v.liTo[s], v.rrTo[s], v.riTo[s]};
+      for (int q = 0; q < 4; q++) {
+        const double d = to[q] - *now[q], next = std::abs(d) < 1e-9 ? to[q] : *now[q] + d * glidePsi;
+        wl[q][j] = *now[q]; dw[q][j] = (next - *now[q]) / n;
+        *now[q] = next;
       }
+      if (wl[0][j] != 1 || wl[1][j] != 0 || dw[0][j] != 0 || dw[1][j] != 0) leftOne = false;
+      if (!leftOne || wl[2][j] != 1 || wl[3][j] != 0 || dw[2][j] != 0 || dw[3][j] != 0) stereo = true;
     }
     int j = 0;
     if (stereo) {
       for (; j + 4 <= m; j += 4) {
         double r0 = zr[j], i0 = zi[j], r1 = zr[j + 1], i1 = zi[j + 1], r2 = zr[j + 2], i2 = zi[j + 2], r3 = zr[j + 3], i3 = zi[j + 3];
-        double c0 = pc[j], s0 = ps[j], c1 = pc[j + 1], s1 = ps[j + 1], c2 = pc[j + 2], s2 = ps[j + 2], c3 = pc[j + 3], s3 = ps[j + 3];
         const double a0 = cr[j], b0 = ci[j], a1 = cr[j + 1], b1 = ci[j + 1], a2 = cr[j + 2], b2 = ci[j + 2], a3 = cr[j + 3], b3 = ci[j + 3];
-        const double e0 = dc[j], f0 = ds[j], e1 = dc[j + 1], f1 = ds[j + 1], e2 = dc[j + 2], f2 = ds[j + 2], e3 = dc[j + 3], f3 = ds[j + 3];
-        if (f0 == 0 && f1 == 0 && f2 == 0 && f3 == 0 && e0 == 1 && e1 == 1 && e2 == 1 && e3 == 1) { // no ψ turning (as it most often is)
+        double c0 = wl[2][j], s0 = wl[3][j], c1 = wl[2][j + 1], s1 = wl[3][j + 1], c2 = wl[2][j + 2], s2 = wl[3][j + 2], c3 = wl[2][j + 3], s3 = wl[3][j + 3];
+        bool rest = leftOne;
+        for (int q = 0; q < 4 && rest; q++) rest = dw[2][j + q] == 0 && dw[3][j + q] == 0;
+        if (rest) { // the left at weight 1 and the right's at rest (as they most often are)
           for (int i = 0; i < n; i++) {
             double t;
             t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
@@ -1313,32 +1446,35 @@ void CftEngine::chunk(float *L, float *R, int n) {
           zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
           continue;
         }
+        double p0 = wl[0][j], q0 = wl[1][j], p1 = wl[0][j + 1], q1 = wl[1][j + 1], p2 = wl[0][j + 2], q2 = wl[1][j + 2], p3 = wl[0][j + 3], q3 = wl[1][j + 3];
+        const double dp0 = dw[0][j], dq0 = dw[1][j], dp1 = dw[0][j + 1], dq1 = dw[1][j + 1], dp2 = dw[0][j + 2], dq2 = dw[1][j + 2], dp3 = dw[0][j + 3], dq3 = dw[1][j + 3];
+        const double dc0 = dw[2][j], ds0 = dw[3][j], dc1 = dw[2][j + 1], ds1 = dw[3][j + 1], dc2 = dw[2][j + 2], ds2 = dw[3][j + 2], dc3 = dw[2][j + 3], ds3 = dw[3][j + 3];
         for (int i = 0; i < n; i++) {
           double t;
           t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
           t = r1 * a1 - i1 * b1; i1 = r1 * b1 + i1 * a1; r1 = t;
           t = r2 * a2 - i2 * b2; i2 = r2 * b2 + i2 * a2; r2 = t;
           t = r3 * a3 - i3 * b3; i3 = r3 * b3 + i3 * a3; r3 = t;
-          t = c0 * e0 - s0 * f0; s0 = s0 * e0 + c0 * f0; c0 = t;
-          t = c1 * e1 - s1 * f1; s1 = s1 * e1 + c1 * f1; c1 = t;
-          t = c2 * e2 - s2 * f2; s2 = s2 * e2 + c2 * f2; c2 = t;
-          t = c3 * e3 - s3 * f3; s3 = s3 * e3 + c3 * f3; c3 = t;
           double l = outL[i], r = outR[i];
-          l += i0; r += i0 * c0 + r0 * s0;
-          l += i1; r += i1 * c1 + r1 * s1;
-          l += i2; r += i2 * c2 + r2 * s2;
-          l += i3; r += i3 * c3 + r3 * s3;
+          l += i0 * p0 + r0 * q0; r += i0 * c0 + r0 * s0;
+          l += i1 * p1 + r1 * q1; r += i1 * c1 + r1 * s1;
+          l += i2 * p2 + r2 * q2; r += i2 * c2 + r2 * s2;
+          l += i3 * p3 + r3 * q3; r += i3 * c3 + r3 * s3;
           outL[i] = l; outR[i] = r;
+          p0 += dp0; q0 += dq0; c0 += dc0; s0 += ds0;
+          p1 += dp1; q1 += dq1; c1 += dc1; s1 += ds1;
+          p2 += dp2; q2 += dq2; c2 += dc2; s2 += ds2;
+          p3 += dp3; q3 += dq3; c3 += dc3; s3 += ds3;
         }
         zr[j] = r0; zi[j] = i0; zr[j + 1] = r1; zi[j + 1] = i1; zr[j + 2] = r2; zi[j + 2] = i2; zr[j + 3] = r3; zi[j + 3] = i3;
       }
       for (; j < m; j++) {
-        double r0 = zr[j], i0 = zi[j], c0 = pc[j], s0 = ps[j];
-        const double a0 = cr[j], b0 = ci[j], e0 = dc[j], f0 = ds[j];
+        double r0 = zr[j], i0 = zi[j], p0 = wl[0][j], q0 = wl[1][j], c0 = wl[2][j], s0 = wl[3][j];
+        const double a0 = cr[j], b0 = ci[j], dp0 = dw[0][j], dq0 = dw[1][j], dc0 = dw[2][j], ds0 = dw[3][j];
         for (int i = 0; i < n; i++) {
-          double t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
-          t = c0 * e0 - s0 * f0; s0 = s0 * e0 + c0 * f0; c0 = t;
-          outL[i] += i0; outR[i] += i0 * c0 + r0 * s0;
+          const double t = r0 * a0 - i0 * b0; i0 = r0 * b0 + i0 * a0; r0 = t;
+          outL[i] += i0 * p0 + r0 * q0; outR[i] += i0 * c0 + r0 * s0;
+          p0 += dp0; q0 += dq0; c0 += dc0; s0 += ds0;
         }
         zr[j] = r0; zi[j] = i0;
       }

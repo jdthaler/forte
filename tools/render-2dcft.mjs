@@ -36,7 +36,7 @@ const demos = [
     play(preset(name), 2.6, [[0.05, 'on', 48, 0.6], [0.05, 'on', 55, 0.6], [0.05, 'on', 64, 0.6], [1.9, 'off', 48], [1.9, 'off', 55], [1.9, 'off', 64]])))],
   // the pickups apart and the ring turning one way, then the other: the spinning lines move
   // between the ears, the spinless ones stay in the middle
-  ['06-pickups-apart-the-ring-turning', () => play(preset('Golden', { pickups: 90, press: 4, cooling: 4 }), 12, [[0.1, 'on', 45, 0.9], [0.15, 'pressure', 1, 45], ...sweep('rotation', 0, 0.7, 1, 4, false), ...sweep('rotation', 0.7, -0.7, 5, 9, false), ...sweep('rotation', -0.7, 0, 9.5, 11, false), [11.6, 'off', 45]])],
+  ['06-pickups-apart-the-ring-turning', () => play(preset('Golden', { pickupR: 90, press: 4, cooling: 4 }), 12, [[0.1, 'on', 45, 0.9], [0.15, 'pressure', 1, 45], ...sweep('rotation', 0, 0.7, 1, 4, false), ...sweep('rotation', 0.7, -0.7, 5, 9, false), ...sweep('rotation', -0.7, 0, 9.5, 11, false), [11.6, 'off', 45]])],
   // the same phrase struck with T + T̄ (a missing fundamental), the lightest operator at R = 1 (odd
   // harmonics) and the twist field of two Ising models (its note, 9 and 17 × above)
   ['07-striking-with-an-operator', () => cat(...['Energy density on the vacuum', 'Lightest operator at R = 1', 'Twist field'].map((name) =>
