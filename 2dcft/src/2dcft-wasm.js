@@ -12,10 +12,10 @@ const BUILD = { id: '2dcft', name: 'CftWasmEngine', groups: GROUPS, pageOnly: PA
 // Ising model times each (IA3, IA4, …), and the other theories past c = 1 (Z5, …, N5, …, W5, W6, C33, C43, TT)
 export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral', ...MINIMALS.map(([id]) => id),
   ...MINIMALS.map(([id]) => `I${id}`), ...BEYONDS.map(([id]) => id)];
-// (and past them the generic theory of any central charge, 2dcft-generic.h: GENERIC, which only T + T̄ strikes)
+// (and past them the generic theory of any central charge, 2dcft-generic.h: GENERIC, which T + T̄ and Λ strike)
 export const GENERIC = 'generic';
 const RINGS = [...THEORIES, GENERIC];
-export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary'];
+export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary', 'lambda'];
 // what a pickup reads, and its own operator (2dcft-engine.h Read, EarOp; 2dcft-params.js READS, EARS)
 export const READ_IDS = ['o', 'dt', 'dth', 'd', 'db'];
 export const EAR_IDS = ['same', 'tmt', 't', 'tb', 'mod', 'j', 'jb', 'eps'];
@@ -147,11 +147,11 @@ export async function wasmModel() {
     quenchable: (t) => !!x.cft_quenchable(T(t)),
     // whether a strike with the probe is that probe on the theory (no modulus on the minimal models, no quench without a
     // boundary state: the engine heats instead)
-    probeExists: (p, t, primary = {}) => (generic(t) ? p === 'energy' : !!x.cft_probe_exists(Pr(p), T(t), ...Q(primary))),
+    probeExists: (p, t, primary = {}) => (generic(t) ? p === 'energy' || p === 'lambda' : !!x.cft_probe_exists(Pr(p), T(t), ...Q(primary))),
     // whether a strike with the probe finds the ring warm at a Ring temperature above 0 (2dcft-model.h probeHot): T + T̄
     // everywhere, every probe on the circle, the orbifold's modulus, lightest, σ and cosines up to h, h̄ ≤ 3/2 at R, the
     // Ising model's σ and ε; elsewhere the operator strikes a cold ring
-    probeHot: (p, t, R = 1, primary = {}) => (generic(t) ? p === 'energy' : !!x.cft_probe_hot(Pr(p), T(t), R, ...Q(primary))),
+    probeHot: (p, t, R = 1, primary = {}) => (generic(t) ? p === 'energy' || p === 'lambda' : !!x.cft_probe_hot(Pr(p), T(t), R, ...Q(primary))),
     // the minimal models: c (1 on the c = 1 catalog), m (0 there) and series; the Kac table's labels, h, S, vacuum, lightest
     centralCharge: (t, c = 100) => (generic(t) ? c : x.cft_central_charge(T(t))),
     minimal: (t) => {
@@ -267,6 +267,15 @@ export async function wasmModel() {
       eulerLevel: (beta) => x.cft_generic_euler_level(beta),
       lnVacuum: (c, beta) => x.cft_generic_ln_vacuum(c, beta),
       vacuumLevel: (beta) => x.cft_generic_vacuum_level(beta),
+    },
+    // Λ, the vacuum's next operator after T (2dcft-lambda.h): its ring modes' ⟨[A_k, A₋ₖ]⟩ over the vacuum's family at β
+    // (≤ 0: cold), over its S image's at β (the generic theory's black hole), in a cold highest-weight state of weight h;
+    // and the cold vacuum's in closed form, W_k
+    lambda: {
+      vacuum: (c, beta, k) => x.cft_lambda_vacuum(c, beta, k),
+      dual: (c, beta, k) => x.cft_lambda_dual(c, beta, k),
+      highest: (c, h, k) => x.cft_lambda_highest(c, h, k),
+      closed: (c, k) => x.cft_lambda_closed(c, k),
     },
     // the circle gauged g of the way to its orbifold (2dcft-gauge.h): the mixture (1 − g) Z_circle + g Z_orb's ensemble,
     // the β of a mean Δ, and its fixed lines (each Δ's states on the circle and on the orbifold)

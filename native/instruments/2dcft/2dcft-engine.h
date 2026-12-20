@@ -15,6 +15,7 @@
 #include "forte/press.h"
 #include "2dcft-gauge.h"
 #include "2dcft-generic.h"
+#include "2dcft-lambda.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
@@ -29,6 +30,13 @@ constexpr double LINE_FLOOR = 1e-8; // a line's power under which it is not play
 // The generic theory of any central charge c (2dcft-generic.h), one past the model's catalog: no states of its own to
 // list, so only an operator's ring is ever of it (T + T̄'s), and nothing of the model's is asked of it.
 constexpr Theory GENERIC = static_cast<Theory>(THEORIES);
+// Λ, the vacuum's next operator after T (2dcft-lambda.h), one past the model's probes: the instrument's own, so the
+// model is asked of it only what it is of T + T̄ (whose lines sit where Λ's do, on whole multiples of the note: modelProbe),
+// and its lines are its own. Warm only on the generic theory; cold, every theory's vacuum (or the circle's ground state
+// under a flux).
+constexpr Probe LAMBDA = static_cast<Probe>(PROBES);
+inline Probe modelProbe(Probe p) { return p == LAMBDA ? ENERGY : p; }
+inline bool ringHot(Probe p, Theory t, const Primary &q, double R) { return p == LAMBDA ? t == GENERIC : probeHot(p, t, q, R); }
 
 // The fixed lines of every theory, built once (the first engine builds them, never the audio thread).
 struct Catalog {

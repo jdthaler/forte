@@ -769,7 +769,7 @@ int Ring::massiveLines(int K, double theta, Scratch &s, const Out &o) const {
 
 double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) {
   if (t == ORBIFOLD && p == PRIMARY && q.sector == 2) kT = std::min(kT, TAU_KT);
-  return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(turnable(omega)))) : 0;
+  return kT > 0 ? 1 / (kT * probeNote(modelProbe(p), t, R, q) * (1 - std::abs(turnable(omega)))) : 0;
 }
 
 Primary keptPrimary(Theory t, Probe p, const Primary &q) {
@@ -855,6 +855,13 @@ int earOpOf(int op, Probe p, Theory t) {
 }
 
 int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWork &work, double reach) {
+  if (S.probe == LAMBDA) {
+    // Λ: on the generic theory warm (its two saddles); else cold, in the vacuum or, under a flux, the circle's ground state
+    const double om = turnable(S.omega);
+    if (S.theory == GENERIC) return lambda::genericLines(S.c, S.beta * (1 - om), S.beta * (1 + om), S.D, theta, out);
+    const ZeroModes g = S.flux != 0 ? zeroModes(S.theory, S.R, 0, 0, S.flux) : ZeroModes{};
+    return lambda::coldLines(centralCharge(S.theory), g.h, g.hb, S.D, theta, out);
+  }
   if (S.theory == GENERIC) {
     const double om = turnable(S.omega);
     return generic::energyLines(S.c, S.beta * (1 - om), S.beta * (1 + om), S.D, theta, out);
@@ -1100,7 +1107,8 @@ Member memberOf(const double *P) {
     default: return {CIRCLE};
   }
 }
-Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, PROBES - 1)); }
+Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, static_cast<int>(LAMBDA))); }
+static_assert(static_cast<int>(probe_::lambda) == static_cast<int>(LAMBDA), "the Probe control's Λ is the engine's LAMBDA");
 bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
 } // namespace
 
@@ -1146,7 +1154,7 @@ void CftEngine::allNotesOff() {
 // longest ago). What it does not depend on is left out of its name, so that more rings share it.
 const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q, double tau, double flux, double fKey, double c) {
   if (t != GENERIC) c = 0;
-  const bool hot = beta > 0 && probeHot(p, t, q, R);
+  const bool hot = beta > 0 && ringHot(p, t, q, R);
   if (!hot) { beta = 0; omega = 0; }
   const double a = t == CIRCLE && p != HEAT && p != QUENCH ? fluxOf(flux) : 0;
   // (a hot vertex operator has more lines than are kept: those its pulse reaches are, so the pulse names it too, and so
@@ -1160,7 +1168,7 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
   if (p == PRIMARY) R = t == CIRCLE || (t == ORBIFOLD && q.sector == 0) ? R : t == ORBIFOLD && hot ? dual(R) : 1;
   else if (!(boson && t == CIRCLE)) R = onLine(t) && (hot || p == LIGHTEST || a != 0) ? dual(R) : 1;
   // (a warm ring past the circle's lines made as far as its pulse reaches: reachedD)
-  const double note = probeNote(p, t, R, q), D = hot && t != CIRCLE && p != MODULUS ? reachedD(reachOf(tau, note), note, fKey) : D_MAX;
+  const double note = probeNote(modelProbe(p), t, R, q), D = hot && t != CIRCLE && p != MODULUS ? reachedD(reachOf(tau, note), note, fKey) : D_MAX;
   for (ProbeSpectrum &S : spectra) {
     if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.ears[0] == ears[0] && S.ears[1] == ears[1] && S.tau == tau && S.flux == a && S.D == D && S.c == c) { S.used = ++uses; return S; }
   }
@@ -1212,11 +1220,12 @@ void CftEngine::noteOn(int key, double velocity) {
   presses.reset(key);
   const Member member = memberOf(P.data());
   const Theory theory = member.theory;
-  // (the generic theory has T + T̄ alone: whatever the Probe says, it strikes)
-  Probe probe = theory == GENERIC ? ENERGY : probeOf(P[p::probe]);
+  // (the generic theory has T + T̄ and Λ alone: whatever else the Probe says, T + T̄ strikes)
+  Probe probe = probeOf(P[p::probe]);
+  if (theory == GENERIC && probe != LAMBDA) probe = ENERGY;
   // a primary's operator, as the controls name it
   const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
-  if (theory != GENERIC && !probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
+  if (theory != GENERIC && probe != LAMBDA && !probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
   // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
   // and End b, beside Shape): heated
   const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
@@ -1409,7 +1418,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (to > 0) v.eps = to; // (near enough: set below)
       const Theory t = v.ring.theory;
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, f0 = v.fKey * v.bend;
-      const double note = probeNote(v.probe, t, R, v.primary);
+      const double note = probeNote(modelProbe(v.probe), t, R, v.primary);
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
       // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius;
       // so too the rim speed, the flux, the pickups, the Ring temperature and the generic theory's c (a change of the

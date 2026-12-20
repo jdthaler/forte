@@ -2669,11 +2669,11 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
   assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 24 })), { theory: 'circle', radius: Math.SQRT2 }, 'and held by a lock at 24');
 });
 const param = (id) => GROUPS.flatMap((g) => g.params).find((p) => p.id === id);
-test('the Probe list offers what the theory has: the modulus on the two lines (∂X∂̄X) and on T, O and I (Σ JᵃJ̄ᵃ), a quench everywhere but T, O and I, the lightest operator and any primary as one entry, and under a mass Heat alone; a probe the theory lacks shows as Heat, which the engine plays', () => {
+test('the Probe list offers what the theory has: the modulus on the two lines (∂X∂̄X) and on T, O and I (Σ JᵃJ̄ᵃ), a quench everywhere but T, O and I, the lightest operator and any primary as one entry, Λ everywhere, and under a mass Heat alone; a probe the theory lacks shows as Heat, which the engine plays', () => {
   const probe = param('probe'), offered = (o) => probe.options.map(([k]) => k).filter((k) => probe.offers(k, P(o))).join(' ');
-  for (const [o, want] of [[{ theory: 'circle' }, 'heat energy modulus lightest quench'], [{ theory: 'orbifold' }, 'heat energy modulus lightest quench'],
-    [{ theory: 'isolated', isolated: 'octahedral' }, 'heat energy modulus lightest'], [{ theory: 'minimal', series: 'D', m: 5 }, 'heat energy lightest quench'],
-    [{ theory: 'parafermions', k: 5 }, 'heat energy lightest quench'], [{ theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat'], [{ theory: 'circle', radius: Math.SQRT2, mass: -1 }, 'heat']]) {
+  for (const [o, want] of [[{ theory: 'circle' }, 'heat energy modulus lightest quench lambda'], [{ theory: 'orbifold' }, 'heat energy modulus lightest quench lambda'],
+    [{ theory: 'isolated', isolated: 'octahedral' }, 'heat energy modulus lightest lambda'], [{ theory: 'minimal', series: 'D', m: 5 }, 'heat energy lightest quench lambda'],
+    [{ theory: 'parafermions', k: 5 }, 'heat energy lightest quench lambda'], [{ theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat'], [{ theory: 'circle', radius: Math.SQRT2, mass: -1 }, 'heat']]) {
     assert.equal(offered(o), want, JSON.stringify(o));
   }
   for (const [o, want] of [[{ probe: 'primary' }, 'lightest'], [{ probe: 'lightest' }, 'lightest'], [{ probe: 'modulus', theory: 'minimal' }, 'heat'], [{ probe: 'quench', theory: 'isolated' }, 'heat'],
@@ -2856,7 +2856,162 @@ test('T + T̄ on the generic theory: the Virasoro algebra\'s lines, (2k⟨h⟩ +
   inside(noteDB(1000, 0.17), -18, -16, 'c 1000, kT 0.17: the note, dB of the sum');
   inside(noteDB(1, 0.1), -24, -22, 'c 1, kT 0.1: the note, dB of the sum');
 });
-test('the generic theory in the engine: whatever the Probe says, T + T̄ strikes it (bit for bit), its frames name it, and it plays the model\'s lines at its c (within 0.5 dB); c glides on a ringing key, so a ring at kT 0.15 taken from c = 1 to 1000 loses its note (to under −60 dB of its second line), as one struck there has none', () => {
+
+console.log('Λ, the vacuum\'s next operator (2dcft-lambda.h)');
+// The Virasoro algebra by hand: a module's states as PBW words L₋ₙ₁ … L₋ₙₖ|h⟩ (n₁ ≥ … ≥ nₖ), each mode's action from
+// [L_m, L_n] = (m − n) L_(m+n) + (c/12)(m³ − m) δ_(m+n,0) alone. h = null: the vacuum's module (n ≥ 2: L₋₁|0⟩ = 0);
+// a number: the Verma module of that weight (n ≥ 1), as the generic theory's primaries are.
+const virasoro = (c, h = null) => {
+  const memo = new Map(), low = h === null ? 2 : 1, h0 = h ?? 0;
+  const level = (w) => w.reduce((a, n) => a + n, 0), key = (w) => w.join(','), word = (k) => (k === '' ? [] : k.split(',').map(Number));
+  const add = (into, from, s) => { if (s !== 0) for (const [k, v] of from) into.set(k, (into.get(k) ?? 0) + s * v); };
+  const L = (m, w) => {
+    const id = `${m}|${key(w)}`;
+    if (memo.has(id)) return memo.get(id);
+    const out = new Map(), lv = level(w);
+    if (m === 0) out.set(key(w), h0 + lv);
+    else if (m > lv) { /* L_m kills every state below level m */ }
+    else if (w.length === 0) { if (-m >= low) out.set(String(-m), 1); }
+    else if (m < 0 && -m >= w[0]) out.set(key([-m, ...w]), 1);
+    else {
+      // L_m L₋ₙ R = L₋ₙ L_m R + (m + n) L_(m−n) R + (c/12)(m³ − m) δ_(m,n) R
+      const [n, ...rest] = w;
+      for (const [k, v] of L(m, rest)) add(out, L(-n, word(k)), v);
+      add(out, L(m - n, rest), m + n);
+      if (m === n) add(out, new Map([[key(rest), 1]]), (c / 12) * (m ** 3 - m));
+    }
+    memo.set(id, out);
+    return out;
+  };
+  const Lv = (m, v) => { const out = new Map(); for (const [k, x] of v) add(out, L(m, word(k)), x); return out; };
+  const at = (v) => { for (const k of v.keys()) return level(word(k)); return 0; };
+  // Λ's plane modes, (TT)_n − (3/10)(n + 2)(n + 3) L_n, (TT)_n = Σ_(m≤−2) L_m L_(n−m) + Σ_(m≥−1) L_(n−m) L_m (only the
+  // terms that do not kill a state of v's level); the ring's, A_n = Λ_n − ((5c + 22)/60) L_n
+  const A = (n, v) => {
+    const lv = at(v), out = new Map();
+    for (let m = n - lv; m <= -2; m++) add(out, Lv(m, Lv(n - m, v)), 1);
+    for (let m = -1; m <= lv; m++) add(out, Lv(n - m, Lv(m, v)), 1);
+    add(out, Lv(n, v), -0.3 * (n + 2) * (n + 3) - (5 * c + 22) / 60);
+    return out;
+  };
+  const words = (n, most = n) => { if (n === 0) return [[]]; const r = []; for (let p = Math.min(n, most); p >= low; p--) for (const w of words(n - p, p)) r.push([p, ...w]); return r; };
+  // Tr [A_k, A₋ₖ] q^(L₀) / Tr q^(L₀), over the states to level N (q = e^(−β)): each word's own coefficient
+  const commutator = (k, beta, N) => {
+    let num = 0, den = 0;
+    for (let n = 0; n <= N; n++) {
+      let tr = 0;
+      const ws = words(n);
+      for (const w of ws) { const v = new Map([[key(w), 1]]); tr += (A(k, A(-k, v)).get(key(w)) ?? 0) - (A(-k, A(k, v)).get(key(w)) ?? 0); }
+      const q = Math.exp(-beta * n);
+      num += q * tr; den += q * ws.length;
+    }
+    return num / den;
+  };
+  return { commutator };
+};
+const binom = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
+// the cold vacuum's line k a side, Λ's own family and T's it carries on the ring
+const lambdaCold = (c, k) => ((c * (5 * c + 22)) / 10) * binom(k + 3, 7) + ((c * (5 * c + 22) ** 2) / 7200) * binom(k + 1, 3);
+// Zhu's recursion, as 2dcft-lambda.h writes it: Λ[m]Λ's one-point functions from a module's moments of L₀ − c/24 and
+// the Eisenstein series E₂, E₄, E₆ at its q, and the commutator from them
+const zhu = (c, { mu1, mu2, mu3, E2, E4, E6 }) => ({
+  z7: (c * (5 * c + 22)) / 10, z5: 0.8 * (5 * c + 22) * mu1, z3: (5 * c + 64) * (0.4 * mu2 - (E2 * mu1) / 15 + (c * E4) / 3600),
+  z1: 8 * mu3 - 4 * E2 * mu2 + ((E2 * E2) / 3 + ((c + 7) * E4) / 30) * mu1 - (c * (c + 10) * E6) / 3024 });
+const zhuCommutator = (z, k) => (k ** 7 / 5040) * z.z7 + (k ** 5 / 120) * z.z5 + (k ** 3 / 6) * z.z3 + k * z.z1;
+// a Verma module of weight h at q = e^(−β): its character is q^(h − c/24)/Π(1 − qⁿ), so L₀ − c/24's cumulants are
+// h − c/24 + Σ n qⁿ/(1 − qⁿ), Σ n² qⁿ/(1 − qⁿ)², Σ n³ qⁿ(1 + qⁿ)/(1 − qⁿ)³; and the Eisenstein series
+const sumQ = (b, f) => { let s = 0; for (let n = 1; n < 2000; n++) { const q = Math.exp(-n * b); if (q < 1e-20) break; s += f(n, q); } return s; };
+const vermaSide = (c, h, b) => {
+  const k1 = h - c / 24 + sumQ(b, (n, q) => (n * q) / (1 - q)), k2 = sumQ(b, (n, q) => (n * n * q) / (1 - q) ** 2), k3 = sumQ(b, (n, q) => (n ** 3 * q * (1 + q)) / (1 - q) ** 3);
+  return { mu1: k1, mu2: k2 + k1 * k1, mu3: k3 + 3 * k1 * k2 + k1 ** 3,
+    E2: 1 - 24 * sumQ(b, (n, q) => (n * q) / (1 - q)), E4: 1 + 240 * sumQ(b, (n, q) => (n ** 3 * q) / (1 - q)), E6: 1 - 504 * sumQ(b, (n, q) => (n ** 5 * q) / (1 - q)) };
+};
+test('Λ on a cold ring: line k a side is the Virasoro algebra\'s ⟨0|A_k A₋ₖ|0⟩ (its modes summed here from L_n\'s, to 1e-12), W_k = (c(5c + 22)/10) C(k + 3, 7) + (c(5c + 22)²/7200) C(k + 1, 3) (to 1e-12); in a highest-weight state of weight h the algebra\'s ⟨h|[A_k, A₋ₖ]|h⟩ (to 1e-10); and so on every theory, the circle\'s ground state under a flux too', () => {
+  for (const c of [0.5, 0.7, 1, 2.5, 10, 1000]) {
+    const V = virasoro(c);
+    for (let k = 1; k <= 9; k++) {
+      const want = lambdaCold(c, k), scale = lambdaCold(c, Math.max(k, 4));
+      assert.ok(Math.abs(V.commutator(k, 50, 0) - want) <= 1e-12 * scale, `c ${c}, k ${k}: the algebra's ${V.commutator(k, 50, 0)} vs ${want}`);
+      assert.ok(Math.abs(M.lambda.closed(c, k) - want) <= 1e-12 * scale, `c ${c}, k ${k}: the engine's closed form`);
+      assert.ok(Math.abs(M.lambda.vacuum(c, 0, k) - want) <= 1e-12 * scale, `c ${c}, k ${k}: the engine's Zhu sums, cold`);
+    }
+    for (const h of [1 / 16, 0.3, 2]) {
+      const H = virasoro(c, h);
+      for (const k of [1, 2, 3, 5, 8]) near(M.lambda.highest(c, h, k), H.commutator(k, 50, 0), 1e-10, `c ${c}, h ${h}, k ${k}: a highest-weight state`);
+    }
+  }
+  assert.equal(lambdaCold(1, 1), 0, 'the note missing'); assert.equal(binom(5, 7), 0, 'the octave T\'s alone');
+  for (const theory of ['circle', 'orbifold', 'icosahedral', 'A3', BEYOND[0], BEYOND.at(-1)]) {
+    const c = M.centralCharge(theory), { lines } = M.probeSpectrum({ probe: 'lambda', theory, R: 1.3, beta: 2, D: 12 });
+    assert.equal(lines.length, 11, `${theory}: its lines at k = 2 … 12`);
+    for (const l of lines) { near(l.pa, 2 * lambdaCold(c, l.w), 1e-12, `${theory} (c ${c}), cold whatever its Ring temperature, k ${l.w}`); assert.equal(l.pe, 0); }
+  }
+  for (const flux of [0.25, 0.5]) {
+    const g = M.ensemble('circle', 1.618, 400, 0, flux), { lines } = M.probeSpectrum({ probe: 'lambda', theory: 'circle', R: 1.618, beta: 0, D: 8, flux });
+    assert.ok(g.h > 0, `flux ${flux}: a ground state of weight ${g.h}`);
+    for (const l of lines) near(l.pa, M.lambda.highest(1, g.h, l.w) + M.lambda.highest(1, g.hb, l.w), 1e-9, `flux ${flux}, k ${l.w}`);
+  }
+});
+test('Λ on a warm ring, against the Virasoro algebra: ⟨[A_k, A₋ₖ]⟩ over the vacuum\'s family at β, traced here over its states level by level, is the engine\'s Zhu sums (to 1e-9, cool and hot, through the S-transformed sums below β = 2π); and in a Verma module (a primary of the generic theory\'s continuum) the trace is Zhu\'s recursion from its moments of L₀ − c/24 and E₂, E₄, E₆ (to 1e-9)', () => {
+  for (const [c, beta, N] of [[2.5, 2.4, 16], [37, 2.6, 15], [5, 4, 11], [0.7, 9, 5], [300, 7, 6]]) {
+    const V = virasoro(c);
+    for (const k of [1, 2, 3, 5, 8]) near(M.lambda.vacuum(c, beta, k), V.commutator(k, beta, N), 1e-9, `c ${c}, β ${beta}, k ${k}`);
+  }
+  for (const [c, h, beta, N] of [[5, 0.4, 4, 9], [30, 1.5, 3.5, 10]]) {
+    const V = virasoro(c, h), z = zhu(c, vermaSide(c, h, beta));
+    for (const k of [1, 2, 4, 7]) near(zhuCommutator(z, k), V.commutator(k, beta, N), 1e-9, `c ${c}, h ${h}, β ${beta}, k ${k}`);
+  }
+});
+test('the generic theory\'s black hole: Λ\'s commutator in the vacuum\'s S image (the engine\'s, from the vacuum\'s at 4π²/β by modular weight) is the average over its continuum of primaries, Verma modules at h = (c − 1)/24 + P² weighed by S₀(P) e^(−βP²), each by Zhu\'s recursion (above; the integral by the trapezoid rule, to 1e-10)', () => {
+  for (const [c, beta] of [[5, 3], [5, 1.2], [30, 3], [30, 1.5], [200, 2]]) {
+    const Q = Math.sqrt((c - 1) / 6);
+    const S0 = c >= 25 ? ((b) => (P) => 4 * Math.SQRT2 * Math.sinh(TAU * b * P) * Math.sinh((TAU * P) / b))((Q - Math.sqrt(Q * Q - 4)) / 2)
+      : ((th) => (P) => 4 * Math.SQRT2 * (Math.sinh(TAU * P * Math.cos(th)) ** 2 + Math.sin(TAU * P * Math.sin(th)) ** 2))(Math.acos(Q / 2));
+    const top = (Math.PI * Q) / beta + 12 / Math.sqrt(beta), n = 40000, dP = top / n, lw = (P) => Math.log(S0(P)) - beta * P * P;
+    let most = -Infinity; for (let i = 1; i <= n; i++) most = Math.max(most, lw(i * dP));
+    let w0 = 0; const z = { z1: 0, z3: 0, z5: 0, z7: 0 };
+    for (let i = 1; i <= n; i++) {
+      const P = i * dP, w = Math.exp(lw(P) - most) * (i === n ? 0.5 : 1), zi = zhu(c, vermaSide(c, (c - 1) / 24 + P * P, beta));
+      w0 += w; for (const key in z) z[key] += w * zi[key];
+    }
+    for (const key in z) z[key] /= w0;
+    for (const k of [1, 2, 3, 5, 8]) near(M.lambda.dual(c, beta, k), zhuCommutator(z, k), 1e-10, `c ${c}, β ${beta}, k ${k}`);
+  }
+});
+test('Λ on the generic theory: its lines are its two saddles\' commutators weighed by the black hole\'s share, over 1 − e^(−β_L k) a side and e^(−β_L k) of it given (to 1e-12); and the Probe hint\'s and How it works\' numbers at the default Probe time: cold, the loudest line the 6th harmonic at c = 1 (30 % of the sound), the 5th at c = 10, the 4th at c = 100 and 1000, within 1.5 points a line of T + T̄\'s at c = 1000 and over 10 from them at c = 1 (bright at small c, darker as c grows); at c = 1000 the note none at kT 0.15 and 1.8 % at 0.17, the octave 8 % then 11 %; hot, every c within a point of T + T̄ at kT 1 and alike at 4', () => {
+  for (const [c, beta, omega] of [[1, 1.3, 0], [30, 7, 0.3], [500, 0.9, -0.5], [1000, 2 * Math.PI, 0], [10, 0.25, 0.9]]) {
+    const bL = beta * (1 - omega), bR = beta * (1 + omega), black = M.generic.ensemble(c, bL, bR).black;
+    const side = (b, k) => (1 - black) * M.lambda.vacuum(c, b, k) + black * M.lambda.dual(c, b, k);
+    const { lines } = M.probeSpectrum({ probe: 'lambda', theory: 'generic', beta, omega, D: 16, c });
+    assert.equal(lines.length, 16, `c ${c}: its lines at k = 1 … 16`);
+    for (const l of lines) {
+      const k = l.w, W = side(bL, k), Wb = side(bR, k);
+      near(l.pa, W / -Math.expm1(-bL * k) + Wb / -Math.expm1(-bR * k), 1e-12, `c ${c} β ${beta} Ω ${omega}: taking ${k}`);
+      near(l.pe, (W * Math.exp(-bL * k)) / -Math.expm1(-bL * k) + (Wb * Math.exp(-bR * k)) / -Math.expm1(-bR * k), 1e-12, `giving ${k}`);
+    }
+  }
+  const f = 261.63, shares = (probe, c, kT) => {
+    const ls = M.probeLines({ probe, theory: 'generic', kT, f, eps: 1, pulse: DEFAULTS.pulse, c }).lines, all = ls.reduce((a, l) => a + l.amp ** 2, 0), s = Array(13).fill(0);
+    for (const l of ls) { const k = Math.round(l.f / f); if (k < 13) s[k] += l.amp ** 2 / all; }
+    return s;
+  };
+  const loudest = (s) => s.indexOf(Math.max(...s)), apart = (a, b) => Math.max(...a.map((x, k) => Math.abs(x - b[k]))) * 100;
+  const cold = (c) => shares('lambda', c, 0);
+  assert.equal(loudest(cold(1)), 6, 'c 1: the 6th'); assert.ok(Math.abs(cold(1)[6] - 0.3) < 0.01, `c 1: the 6th ${cold(1)[6]}`);
+  assert.equal(loudest(cold(10)), 5, 'c 10: the 5th'); assert.equal(loudest(cold(100)), 4, 'c 100: the 4th'); assert.equal(loudest(cold(1000)), 4, 'c 1000: the 4th');
+  assert.ok(apart(cold(1000), shares('energy', 1000, 0)) < 1.5, `c 1000: ${apart(cold(1000), shares('energy', 1000, 0)).toFixed(2)} points from T + T̄`);
+  assert.ok(apart(cold(1), shares('energy', 1, 0)) > 10, `c 1: ${apart(cold(1), shares('energy', 1, 0)).toFixed(2)} points from T + T̄`);
+  const mean = (s) => s.reduce((a, x, k) => a + k * x, 0);
+  assert.ok(mean(cold(1)) > mean(cold(10)) && mean(cold(10)) > mean(cold(100)) && mean(cold(100)) > mean(cold(1000)), 'darker as c grows');
+  const at15 = shares('lambda', 1000, 0.15), at17 = shares('lambda', 1000, 0.17);
+  assert.ok(at15[1] < 1e-6, `c 1000, kT 0.15: the note ${at15[1]}`); assert.ok(Math.abs(at17[1] - 0.018) < 0.002, `c 1000, kT 0.17: the note ${at17[1]}`);
+  assert.ok(Math.abs(at15[2] - 0.082) < 0.005 && Math.abs(at17[2] - 0.112) < 0.005, `c 1000: the octave ${at15[2]}, ${at17[2]}`);
+  for (const c of [1, 10, 100, 1000]) {
+    assert.ok(apart(shares('lambda', c, 1), shares('energy', c, 1)) < 1, `c ${c}, kT 1: ${apart(shares('lambda', c, 1), shares('energy', c, 1)).toFixed(2)} points`);
+    assert.ok(apart(shares('lambda', c, 4), shares('energy', c, 4)) < 0.2, `c ${c}, kT 4`);
+  }
+});
+test('the generic theory in the engine: whatever else the Probe says (but Λ), T + T̄ strikes it (bit for bit), its frames name it, and it plays the model\'s lines at its c (within 0.5 dB); c glides on a ringing key, so a ring at kT 0.15 taken from c = 1 to 1000 loses its note (to under −60 dB of its second line), as one struck there has none', () => {
   const o = { theory: 'generic', charge: 1000, ringTemp: 0.17, cooling: 20, pickupR: 0, energy: 6 }, f = keyFreq(45);
   const x = mono(P(o), [[0, 'on', 45, 1]], 0.7);
   for (const probe of ['heat', 'modulus', 'quench', 'primary']) {
@@ -2881,16 +3036,44 @@ test('the generic theory in the engine: whatever the Probe says, T + T̄ strikes
   assert.ok(20 * Math.log10(before) > -20, `at c = 1 the note: ${(20 * Math.log10(before)).toFixed(1)} dB of the second line`);
   assert.ok(20 * Math.log10(after) < -60, `glided to c = 1000: ${(20 * Math.log10(after)).toFixed(1)} dB`);
 });
-test('the generic theory\'s controls: the Probe list offers T + T̄ alone and shows it whatever the Probe says, Central charge c shows only on it (from 1 to 1000), the Named theory and Named primary hide, Ring temperature shows', () => {
+test('the generic theory\'s controls: the Probe list offers T + T̄ and Λ alone and shows T + T̄ whatever else the Probe says, Central charge c shows only on it (from 1 to 1000), the Named theory and Named primary hide, Ring temperature shows', () => {
   const probe = param('probe'), offered = (o) => probe.options.map(([k]) => k).filter((k) => probe.offers(k, P(o))).join(' ');
-  assert.equal(offered({ theory: 'generic' }), 'energy');
+  assert.equal(offered({ theory: 'generic' }), 'energy lambda');
   for (const p of ['heat', 'modulus', 'lightest', 'quench', 'primary']) assert.equal(probe.shows(P({ theory: 'generic', probe: p })), 'energy', p);
+  assert.equal(probe.shows(P({ theory: 'generic', probe: 'lambda' })), 'lambda');
   const charge = param('charge');
   assert.ok(charge.showIf(P({ theory: 'generic' })) && !charge.showIf(P({ theory: 'circle' })), 'Central charge c');
   assert.deepEqual([charge.min, charge.max, charge.def], [1, 1000, 100]);
   assert.ok(!param('named').showIf(P({ theory: 'generic' })) && !param('namedPrimary').showIf(P({ theory: 'generic', probe: 'primary' })), 'the Named lists hide');
   assert.ok(param('ringTemp').showIf(P({ theory: 'generic', probe: 'heat' })), 'Ring temperature');
   assert.equal(theoryId(P({ theory: 'generic' })), 'generic');
+});
+test('Λ in the engine and the controls: the Probe list offers it on every theory and shows it, heat in its place under a mass, on a strip and gauged as the engine heats them (bit for bit); Ring temperature shows with it on the generic theory alone; the engine plays the model\'s lines, cold on the Ising model, the icosahedral theory and the circle under a flux and cold or warm on the generic theory (within 0.5 dB), and its frames name it', () => {
+  const probe = param('probe'), f = keyFreq(45);
+  for (const o of [{ theory: 'circle' }, { theory: 'orbifold' }, controlsOf('icosahedral'), ISING, controlsOf(BEYOND[0]), { theory: 'generic' }]) {
+    assert.ok(probe.offers('lambda', P(o)), `${JSON.stringify(o)}: offered`);
+    assert.equal(probe.shows(P({ ...o, probe: 'lambda' })), 'lambda', `${JSON.stringify(o)}: shown`);
+    assert.equal(param('ringTemp').showIf(P({ ...o, probe: 'lambda' })), o.theory === 'generic', `${JSON.stringify(o)}: Ring temperature`);
+  }
+  for (const o of [{ ...ISING, mass: 0.7 }, { ...DIRAC, mass: -1 }, { shape: 'strip' }, { gauge: 0.5 }]) {
+    assert.ok(!probe.offers('lambda', P(o)) || o.shape || o.gauge, `${JSON.stringify(o)}: not offered`);
+    const a = mono(P({ ...o, probe: 'lambda' }), [[0, 'on', 57, 0.8]], 0.3), b = mono(P({ ...o, probe: 'heat' }), [[0, 'on', 57, 0.8]], 0.3);
+    assert.ok(a.every((v, i) => v === b[i]), `${JSON.stringify(o)}: heated`);
+  }
+  for (const [o, kT, c] of [[ISING, 0], [controlsOf('icosahedral'), 0], [{ theory: 'circle', radius: 1.618, flux: 0.25 }, 0], [{ theory: 'generic', charge: 1 }, 0, 1], [{ theory: 'generic', charge: 1 }, 0.3, 1], [{ theory: 'generic', charge: 1000 }, 0.17, 1000]]) {
+    const params = P({ ...o, probe: 'lambda', ringTemp: kT, cooling: 20, pickupR: 0, energy: 6 }), x = mono(params, [[0, 'on', 45, 1]], 0.7);
+    const want = M.probeLines({ probe: 'lambda', theory: theoryId(params), R: radiusOf(params), flux: o.flux ?? 0, kT, f, eps: 6 * Math.exp(-0.4 / 20), cooled: 0.4 / 20, pulse: params.pulse, c }).lines;
+    assert.ok(want.length > 3, `${JSON.stringify(o)}: lines`);
+    for (const l of want.filter((l) => l.amp > 1e-3 * want[0].amp).slice(0, 5)) {
+      const heard = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(heard / l.amp)) < 0.5, `${JSON.stringify(o)}, kT ${kT}: the line at ${(l.f / f).toFixed(3)} × the note: ${heard.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+  }
+  const bL = new Float32Array(BL), bR = new Float32Array(BL), e = new Engine(FS);
+  let got = null;
+  e.post = (msg) => { if (msg.type === 'frame' && msg.rings.length) got = msg.rings[0]; };
+  try { e.setParams(P({ ...ISING, probe: 'lambda' })); e.noteOn(57, 0.7); for (let b = 0; b < 40 && !got; b++) e.process(bL, bR, BL); } finally { e.destroy?.(); }
+  assert.equal(got?.probe, 'lambda', 'its frames: struck by Λ');
 });
 
 console.log('The String view (2dcft-sheet.js)');
@@ -2922,13 +3105,13 @@ test('the String\'s pulse is the state e^(−εH) O|0⟩\'s energy density, h si
     near(d.mean, (h + hb) / Math.tanh(eps), 1e-9, `⟨Δ⟩, h = ${h}`);
   }
 });
-test('the String\'s probe pulse holds the energy the engine shares out to the probe\'s lines: Σ w (pa + pe) e^(−(2πτw)²) over its weight, cold, for T + T̄, the modulus and the lightest operator', () => {
-  for (const [probe, theory, R] of [['energy', 'circle', 1.3], ['modulus', 'circle', 1.618], ['lightest', 'A4', 1], ['lightest', 'orbifold', 1.5]]) {
+test('the String\'s probe pulse holds the energy the engine shares out to the probe\'s lines: Σ w (pa + pe) e^(−(2πτw)²) over its weight, cold, for T + T̄, the modulus, the lightest operator and Λ (at c = ½, 1 and 1000)', () => {
+  for (const [probe, theory, R, c] of [['energy', 'circle', 1.3], ['modulus', 'circle', 1.618], ['lightest', 'A4', 1], ['lightest', 'orbifold', 1.5], ['lambda', 'A3', 1, 0.5], ['lambda', 'circle', 1.3, 1], ['lambda', 'generic', 1, 1000]]) {
     const note = M.probeNote(probe, theory, R), tau = 0.04;
-    const { lines } = M.probeSpectrum({ probe, theory, R, beta: 0, D: 80 });
+    const { lines } = M.probeSpectrum({ probe, theory, R, beta: 0, D: 80, c });
     let W = 0, WE = 0;
     for (const l of lines) { const p = (l.pa + l.pe) * Math.exp(-(((TAU * tau * l.w) / note) ** 2)); W += p; WE += p * l.w; }
-    const d = probeDensity(probe, probe === 'lightest' ? note : 2, note, tau, 0);
+    const d = probeDensity(probe, probe === 'lightest' ? note : 2, note, tau, 0, { c });
     near(d.mean, WE / W, 1e-6, `${probe} on ${theory}`);
   }
 });

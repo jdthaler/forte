@@ -35,7 +35,8 @@ the states it turns over fade as the twisted strings come in. A quench spreads, 
 ring is correlated only inside a **light cone** that grows from every point at the speed of light,
 and with the pickups apart its sound starts wide and draws into the middle as the front reaches
 them. And past every named theory there is the **generic** one, any c from 1 to 1000: only the
-stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄;
+stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄ or
+by Λ, the one probe whose sound c shapes;
 at large c it is three-dimensional gravity's, and warming it past kT = 1/2π forms a black hole,
 whose arrival brings the note itself in. Nothing is sampled: every line is a state of the theory,
 counted exactly.
@@ -85,6 +86,8 @@ The controls come in four groups, each one part of the physics, and each drawn b
 (∂X∂̄X, which moves R) and on T, O and I (their only (1, 1) operator, Σ JᵃJ̄ᵃ); the minimal models
 and the theories past c = 1 have nothing of the kind. A quench is offered wherever its boundary
 states are built (everywhere but T, O and I), and under a mass every strike heats the ring.
+Λ, the vacuum's next operator after T, is offered on every theory: the one probe whose sound c
+shapes (§18).
 "A primary" strikes with one of the theory's primaries: the primaries of its chiral algebra
 (Virasoro's on a minimal model, the extended algebra's past c = 1, the vertex operators and twist
 fields on the two lines), each of weights (h, h̄). **Named primary** chooses one by name where it has
@@ -498,8 +501,8 @@ and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by th
 
 ### 8. Probes: striking with an operator
 
-Heat is one way to strike the ring. **Probe** offers up to five more, as the theory has them: three
-local operators O that every c = 1 theory has, and any primary you choose (in the list as one entry,
+Heat is one way to strike the ring. **Probe** offers up to six more, as the theory has them: three
+local operators O that every c = 1 theory has, Λ, which every theory has (§18), and any primary you choose (in the list as one entry,
 "A primary", whose Named primary starts with the lightest), each struck into the ring at one point for a moment,
 and a quench (both at the end of this section). What is heard is then the ring's spectral function for O, the
 Fourier transform of
@@ -553,7 +556,8 @@ in ⟨h⟩. That is why T + T̄ sounds alike in every theory, warm or cold: L_k 
 exactly k, so its lines are the harmonic series in every theory, and their weights differ only by
 ⟨h⟩/c, which above the gap Cardy's formula makes the same in every theory too (across the theories
 here at kT from 0 to 4 quanta of the note, no harmonic's share of the power differs by more than
-about one point in a hundred). An operator of the theory's own tells theories apart.
+about one point in a hundred). An operator of the theory's own tells theories apart, and Λ, the
+vacuum's next operator after T, tells one c from another (§18).
 The modulus and the lightest operator need the matrix elements between excited states, which
 are known in closed form on the circle, by Wick's theorem for the free boson. For the modulus, with
 the momenta p_L² = 2h, p_R² = 2h̄ of the lattice,
@@ -1277,8 +1281,9 @@ crossover narrows as 1/c. The black hole's share goes from 10 % to 90 % between 
 at c = 1000. Cold, ⟨h⟩ is the vacuum family's own heat, the same at every c; hot, Cardy's,
 (c/24)(1 + 4π²/β²).
 
-Only T + T̄ strikes it (it has no other operator of its own, and its primaries are a continuum, not
-states Heat could sound one by one), with the Virasoro algebra's lines of §8, exact in any theory:
+Two probes strike it, both from its vacuum's family (it has no other operator, and its primaries
+are a continuum, not states Heat could sound one by one): Λ (§18), and T + T̄, with the Virasoro
+algebra's lines of §8, exact in any theory:
 
   S(k) = (2k⟨h⟩ + c(k³ − k)/12)/(1 − e^(−β_L k)) + the same with h̄ and β_R,
 
@@ -1296,9 +1301,69 @@ Rotation, the line where it is half dashed (turning, it rises to √((1 + |Ω|)/
 temperature being the hotter movers'); a click there sets c and the temperature. **Spectral
 flow** draws its states against c: the vacuum's family flat across (T and T̄ at Δ = 2), the
 primaries shaded from Δ = (c − 1)/12, which passes T at c = 25. **States** draws the vacuum's
-family, lit by T + T̄ cold or by its heat warm, and the primaries' wedge h, h̄ ≥ (c − 1)/24,
+family, lit by the probe (T + T̄ or Λ) cold or by its heat warm, and the primaries' wedge h, h̄ ≥ (c − 1)/24,
 shaded as much as the black hole holds of the ring. A ringing key glides to a new c, in ln c as the
 radius glides (its lines made again as it goes, as the Ring temperature's are).
+
+### 18. Λ: the vacuum's next operator, and c
+
+T + T̄ hears a theory only through c and its ring's ⟨h⟩ (§8), and c only as a factor on every line:
+cold its lines are c(k³ − k)/12 at every c, and hot ⟨h⟩ is in proportion to c too. The generic
+theory has no operator of its own to tell one c from another (§17). But the vacuum's family, which
+every theory has, holds more than T: at level 4, beside ∂²T, one new quasi-primary (L₁ takes it to 0),
+
+  Λ = (TT) − (3/10)∂²T,   |Λ⟩ = (L₋₂² − (3/5)L₋₄)|0⟩,   ⟨Λ|Λ⟩ = c(5c + 22)/10,
+
+the first operator of the vacuum's family whose strength is not c times a number (it is null at
+c = −22/5, the Lee–Yang model's). **Probe: Λ** strikes with it, on every theory. On the ring
+(z = e^w) it is not a primary, and moves with the Schwarzian as T does, so it carries some of T:
+
+  Λ_ring = z⁴Λ − ((5c + 22)/60) z²T + c(5c + 22)/2880,
+
+whose zero mode is Bazhanov, Lukyanov and Zamolodchikov's I₃, the second of the quantum KdV
+charges. Its Fourier modes on the ring are A_k = Λ_k − ((5c + 22)/60)L_k. Struck into the vacuum,
+A₋ₖ makes Λ's own descendants (from k = 4) and T's (from k = 2), which are orthogonal, so line k is
+
+  W_k = (c(5c + 22)/10) C(k + 3, 7) + (c(5c + 22)²/7200) C(k + 1, 3),
+
+Λ's own lines growing as k⁷, T's as k³. Its note is missing as T + T̄'s is, and its octave and
+twelfth (k = 2, 3) are T's alone. At small c Λ's own lines carry it from k = 4 up, and it sounds
+bright; the larger c, the further up T's carry it (to k ≈ (6c)^(1/4), 9 at c = 1000), and it
+darkens toward T + T̄. At the default Probe time its loudest line is the 6th harmonic at c = 1 (30 %
+of the sound), the 5th at c = 10, and the 4th at c = 100 and at 1000, where each line's share is
+within about a point of T + T̄'s.
+
+**Warm**, a line's weight is again its commutator's, ⟨[A_k, A₋ₖ]⟩, over 1 − e^(−β_L k) (KMS, as
+T + T̄'s). On the ring a field's Fourier modes commute through its square-bracket modes (Zhu's),
+[A_k, A₋ₖ] = Σ_m (k^m/m!) o(Λ[m]Λ), o the zero mode, and only odd m survive:
+
+  ⟨[A_k, A₋ₖ]⟩ = (k⁷/7!) z₇ + (k⁵/5!) z₅ + (k³/3!) z₃ + k z₁,   z_m = ⟨o(Λ[m]Λ)⟩.
+
+Each Λ[m]Λ is in the vacuum's family, and Zhu's recursion takes its one-point function on any
+module of the Virasoro algebra to the moments μ_j = ⟨(L₀ − c/24)^j⟩ and the Eisenstein series
+E₂, E₄, E₆ at q = e^(−β_L):
+
+  z₇ = c(5c + 22)/10,   z₅ = (4/5)(5c + 22) μ₁,   z₃ = (5c + 64)((2/5) μ₂ − E₂μ₁/15 + cE₄/3600),
+  z₁ = 8μ₃ − 4E₂μ₂ + (E₂²/3 + (c + 7)E₄/30) μ₁ − c(c + 10)E₆/3024.
+
+Cold, μ_j = (−c/24)^j and every E is 1, and the sum is W_k; the right movers' lines are the same at
+β_R. On the generic theory, thermal AdS's moments are the vacuum character's cumulants. The black
+hole's need no sum over its continuum: a one-point function of a state of weight w is a modular
+form of weight w, so the black hole's z_m are the vacuum's at the dual β′ = 4π²/β_L, times
+(−1)^(w/2) (2π/β_L)^w, w = 7 − m. The tests check that against an average over the black hole's
+primaries, weighed by S₀(P), to a part in 10¹⁴, and the recursion against a trace over the vacuum's
+states. The two saddles mix by their shares, as for T + T̄.
+
+So c is heard twice. Cold, Λ is bright at small c and darker the larger c is. Warm, below the
+Hawking–Page point a large c holds almost no heat and Λ sounds as it does cold, until the black hole
+forms and brings in the note and its octave (at c = 1000 and kT 0.17 the note is 1.8 % of the sound
+and the octave 11 %, against 0 and 8 % at 0.15), while at c = 1 they come in slowly. Hot, z₁, which
+grows as μ₃, takes over: every line grows as k, as T + T̄'s 2k⟨h⟩ does, and the two sound alike at
+every c (within a point of each other at kT = 1, alike by kT = 4).
+
+On every other theory Λ strikes a cold ring: its vacuum, or under a Flux the circle's ground state,
+a highest-weight state of weight h₀, where the same holds with μ_j = (h₀ − c/24)^j. Its warm lines
+there would need the ring's moments of L₀ up to the third, which the model does not sum yet.
 
 ## What to listen for
 
@@ -1364,9 +1429,14 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   theory's exact spectrum; summing every modular image of the vacuum (Maloney and Witten) would
   make it so, and at large c the two kept here are the ones that matter (Hartman, Keller and
   Stoica). Any real theory adds light primaries of its own, which this leaves out. It is offered
-  from c = 1, where the continuum starts at Δ = 0, to 1000; only T + T̄ strikes it (Heat would need
+  from c = 1, where the continuum starts at Δ = 0, to 1000; only T + T̄ and Λ strike it (Heat would need
   states to sound one by one, and its primaries are a continuum), with no flux, mass, strip,
   Gauge or quench.
+* **Λ is warm on the generic theory alone.** Zhu's recursion makes its lines exact in any theory from
+  the ring's moments of L₀ − c/24 up to the third, but the model sums only the first two (T + T̄'s
+  ⟨h⟩ and the heat's variance), so on every other theory Λ strikes a cold ring and Ring temperature
+  is not offered with it. The Sheet and the String draw its strike as its two families' densities
+  added, Λ's own and T's, without where they interfere.
 * **An open strip is heated only, and mono.** A strip's states have no spin, so the pickups hear it
   alike and Rotation does nothing; it has no flux or mass (a Wilson line on a Neumann end is the
   only twist it takes). An operator struck into a strip would need the boundary operators and their
@@ -1700,6 +1770,20 @@ lines. A probe's rings are trimmed the same way.
 * A. Maloney and E. Witten, "Quantum gravity partition functions in three dimensions", *JHEP* 02
   (2010) 029, [arXiv:0712.0155](https://arxiv.org/abs/0712.0155): the sum over every modular
   image of the vacuum, which the generic theory cuts to two.
+* Y. Zhu, "Modular invariance of characters of vertex operator algebras", *J. Amer. Math. Soc.* 9,
+  237–302 (1996), [doi:10.1090/S0894-0347-96-00182-8](https://doi.org/10.1090/S0894-0347-96-00182-8):
+  the square-bracket modes on the torus, the recursion that takes a torus two-point function to
+  one-point functions and Eisenstein series, and the modular weight of a one-point function, which
+  give Λ's warm lines and the black hole's share of them (§18).
+* G. Mason and M. P. Tuite, "Torus chiral n-point functions for free boson and lattice vertex
+  operator algebras", *Commun. Math. Phys.* 235, 47–68 (2003),
+  [doi:10.1007/s00220-002-0772-6](https://doi.org/10.1007/s00220-002-0772-6),
+  [arXiv:math/0204323](https://arxiv.org/abs/math/0204323): Zhu's recursion for two-point
+  functions written out, with its Eisenstein series' normalisation.
+* V. V. Bazhanov, S. L. Lukyanov and A. B. Zamolodchikov, "Integrable structure of conformal field
+  theory, quantum KdV theory and thermodynamic Bethe ansatz", *Commun. Math. Phys.* 177, 381–398
+  (1996), [arXiv:hep-th/9412229](https://arxiv.org/abs/hep-th/9412229): the quantum KdV charges on
+  the cylinder, whose I₃ is the zero mode of Λ_ring, the check on its Schwarzian terms.
 
 ### Earlier models and syntheses
 

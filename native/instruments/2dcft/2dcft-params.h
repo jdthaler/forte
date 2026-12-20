@@ -21,7 +21,7 @@ enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charg
 }
 
 constexpr double kNoLimit = INFINITY;
-inline const char *const kChoices_theory[] = {"All 0 < c < 1, in order of c", "All c = 1", "All 1 < c < 3/2 known, in order of c", "Minimal models: 0 < c < 1", "Circle (a compact boson): c = 1", "Orbifold (the boson on a segment): c = 1", "Isolated theories T, O, I: c = 1", "ℤ_k parafermions: ½ ≤ c < 3/2", "N = 1 minimal models: 7/10 ≤ c < 3/2", "W₃ minimal models: 4/5 ≤ c < 3/2", "SU(2) cosets: ½ ≤ c < 3/2", "Ising × a minimal model: 1 ≤ c < 3/2", "Tricritical Ising²: c = 7/5", "Generic: any c ≥ 1, struck by T + T̄"};
+inline const char *const kChoices_theory[] = {"All 0 < c < 1, in order of c", "All c = 1", "All 1 < c < 3/2 known, in order of c", "Minimal models: 0 < c < 1", "Circle (a compact boson): c = 1", "Orbifold (the boson on a segment): c = 1", "Isolated theories T, O, I: c = 1", "ℤ_k parafermions: ½ ≤ c < 3/2", "N = 1 minimal models: 7/10 ≤ c < 3/2", "W₃ minimal models: 4/5 ≤ c < 3/2", "SU(2) cosets: ½ ≤ c < 3/2", "Ising × a minimal model: 1 ≤ c < 3/2", "Tricritical Ising²: c = 7/5", "Generic: any c ≥ 1, struck by T + T̄ or Λ"};
 inline const char *const kKeys_theory[] = {"allBelow", "allOne", "allAbove", "minimal", "circle", "orbifold", "isolated", "parafermions", "superconformal", "w3", "coset", "ising", "tt", "generic"};
 namespace theory_ { enum : int { allBelow, allOne, allAbove, minimal, circle, orbifold, isolated, parafermions, superconformal, w3, coset, ising, tt, generic }; }
 inline const char *const kChoices_below[] = {"Ising (m = 3, A): c = 1/2", "Tricritical Ising (m = 4, A): c = 7/10", "Tetracritical Ising (m = 5, A): c = 4/5", "Three-state Potts (m = 5, D): c = 4/5", "Pentacritical Ising (m = 6, A): c = 6/7", "Tricritical three-state Potts (m = 6, D): c = 6/7", "m = 7, A: c = 25/28", "m = 7, D: c = 25/28", "m = 8, A: c = 11/12", "m = 8, D: c = 11/12", "m = 9, A: c = 14/15", "m = 9, D: c = 14/15", "m = 10, A: c = 52/55", "m = 10, D: c = 52/55", "m = 11, A: c = 21/22", "m = 11, D: c = 21/22", "m = 11, E₆: c = 21/22", "m = 12, A: c = 25/26", "m = 12, D: c = 25/26", "m = 12, E₆: c = 25/26", "m = 13, A: c = 88/91", "m = 13, D: c = 88/91", "m = 14, A: c = 34/35", "m = 14, D: c = 34/35", "m = 15, A: c = 39/40", "m = 15, D: c = 39/40", "m = 16, A: c = 133/136", "m = 16, D: c = 133/136", "m = 17, A: c = 50/51", "m = 17, D: c = 50/51", "m = 17, E₇: c = 50/51", "m = 18, A: c = 56/57", "m = 18, D: c = 56/57", "m = 18, E₇: c = 56/57", "m = 19, A: c = 187/190", "m = 19, D: c = 187/190", "m = 20, A: c = 69/70", "m = 20, D: c = 69/70", "m = 21, A: c = 76/77", "m = 21, D: c = 76/77", "m = 22, A: c = 250/253", "m = 22, D: c = 250/253", "m = 23, A: c = 91/92", "m = 23, D: c = 91/92", "m = 24, A: c = 99/100", "m = 24, D: c = 99/100", "m = 25, A: c = 322/325", "m = 25, D: c = 322/325", "m = 26, A: c = 116/117", "m = 26, D: c = 116/117", "m = 27, A: c = 125/126", "m = 27, D: c = 125/126", "m = 28, A: c = 403/406", "m = 28, D: c = 403/406", "m = 29, A: c = 144/145", "m = 29, D: c = 144/145", "m = 29, E₈: c = 144/145", "m = 30, A: c = 154/155", "m = 30, D: c = 154/155", "m = 30, E₈: c = 154/155"};
@@ -71,9 +71,9 @@ inline const FormatSegment kFormat_flux[] = {{kNoLimit, "Φ = ", " Φ₀", 1, 0,
 inline const FormatSegment kFormat_rotation[] = {{kNoLimit, "", " % of v", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_ringTemp[] = {{kNoLimit, "", " quanta", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_cooling[] = {{0.9949999999999999, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
-inline const char *const kChoices_probe[] = {"Heat: the strike warms the ring", "Energy density T + T̄", "The modulus ∂X∂̄X (Σ JᵃJ̄ᵃ on T, O, I)", "The lightest operator", "Quench: let go from a boundary state", "Any primary: the operator you choose"};
-inline const char *const kKeys_probe[] = {"heat", "energy", "modulus", "lightest", "quench", "primary"};
-namespace probe_ { enum : int { heat, energy, modulus, lightest, quench, primary }; }
+inline const char *const kChoices_probe[] = {"Heat: the strike warms the ring", "Energy density T + T̄", "The modulus ∂X∂̄X (Σ JᵃJ̄ᵃ on T, O, I)", "The lightest operator", "Quench: let go from a boundary state", "Any primary: the operator you choose", "Λ = (TT) − 3∂²T/10, the vacuum’s next"};
+inline const char *const kKeys_probe[] = {"heat", "energy", "modulus", "lightest", "quench", "primary", "lambda"};
+namespace probe_ { enum : int { heat, energy, modulus, lightest, quench, primary, lambda }; }
 inline const char *const kChoices_twist[] = {"A vertex operator: momentum m, winding n", "The twist field σ: h = h̄ = 1/16", "The excited twist field τ: h = h̄ = 9/16"};
 inline const char *const kKeys_twist[] = {"untwisted", "sigma", "tau"};
 namespace twist_ { enum : int { untwisted, sigma, tau }; }
@@ -166,7 +166,7 @@ inline const ParamInfo kParams[p::count] = {
   {"rotation", "Rotation (rim speed)", "The ring", ParamKind::continuous, -1, 1, 0, 0.01, false, true, nullptr, 0, kFormat_rotation, 1},
   {"ringTemp", "Ring temperature", "The ring", ParamKind::continuous, 0, 4, 0, 0.01, false, false, nullptr, 0, kFormat_ringTemp, 1},
   {"cooling", "Cooling time", "The ring", ParamKind::continuous, 0.2, 20, 1.5, 0, true, true, nullptr, 0, kFormat_cooling, 2},
-  {"probe", "Probe", "The key", ParamKind::choice, 0, 5, 0, 1, false, true, kChoices_probe, 6, nullptr, 0, kKeys_probe},
+  {"probe", "Probe", "The key", ParamKind::choice, 0, 6, 0, 1, false, true, kChoices_probe, 7, nullptr, 0, kKeys_probe},
   {"twist", "Operator", "The key", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_twist, 3, nullptr, 0, kKeys_twist},
   {"momentum", "Momentum m", "The key", ParamKind::continuous, -6, 6, 1, 1, false, false, nullptr, 0, kFormat_momentum, 1},
   {"winding", "Winding n", "The key", ParamKind::continuous, -6, 6, 0, 1, false, false, nullptr, 0, kFormat_winding, 1},
@@ -289,6 +289,9 @@ inline const PresetValue kPreset74[] = {{p::theory, 13}, {p::charge, 1000}, {p::
 inline const PresetValue kPreset75[] = {{p::theory, 13}, {p::charge, 1}, {p::ringTemp, 0.16}, {p::cooling, 3}};
 inline const PresetValue kPreset76[] = {{p::probe, 1}, {p::pickupLink, 1}, {p::pickupL, 45}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::rotation, 0.4}, {p::cooling, 2.5}};
 inline const PresetValue kPreset77[] = {{p::probe, 1}, {p::pickupLink, 0}, {p::pickupL, 30}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::cooling, 2.5}};
+inline const PresetValue kPreset78[] = {{p::theory, 13}, {p::charge, 1}, {p::probe, 6}, {p::cooling, 3}};
+inline const PresetValue kPreset79[] = {{p::theory, 13}, {p::charge, 1000}, {p::probe, 6}, {p::cooling, 3}};
+inline const PresetValue kPreset80[] = {{p::theory, 13}, {p::charge, 1000}, {p::probe, 6}, {p::ringTemp, 0.17}, {p::cooling, 3}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -368,6 +371,9 @@ inline const Preset kPresets[] = {
   {"Generic c = 1 at Hawking–Page: vacuum and black hole even", kPreset75, 4},
   {"Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart", kPreset76, 7},
   {"Duplicated pickups reading ∂O: each line turned opposite ways", kPreset77, 6},
+  {"Λ at c = 1: bright, its 6th harmonic loudest", kPreset78, 4},
+  {"Λ at c = 1000: darker, nearly T + T̄’s", kPreset79, 4},
+  {"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in", kPreset80, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickupR}, {113, p::rotation}, {114, p::radius}};
@@ -386,7 +392,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 78,
+    .presets = kPresets, .presetCount = 81,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,
