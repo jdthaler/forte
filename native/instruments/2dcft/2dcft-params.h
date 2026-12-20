@@ -17,7 +17,7 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickupLink, pickupL, pickupR, readL, readR, earL, earR, lightCone, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, braneA, braneAtA, cardyRA, cardySA, braneB, braneAtB, cardyRB, cardySB, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, pulse, energy, press, damper, pickupLink, pickupL, pickupR, readL, readR, earL, earR, lightCone, slideTo, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -52,6 +52,18 @@ inline const FormatSegment kFormat_gauge[] = {{0.004999999999999999, "the circle
 inline const char *const kChoices_shape[] = {"Ring: the theory on a circle", "Open strip: a boundary at each end"};
 inline const char *const kKeys_shape[] = {"ring", "strip"};
 namespace shape_ { enum : int { ring, strip }; }
+inline const char *const kChoices_braneA[] = {"Dirichlet: a brane at a point", "Neumann: a brane wrapped round the circle"};
+inline const char *const kKeys_braneA[] = {"dirichlet", "neumann"};
+namespace braneA_ { enum : int { dirichlet, neumann }; }
+inline const FormatSegment kFormat_braneAtA[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_cardyRA[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_cardySA[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
+inline const char *const kChoices_braneB[] = {"Dirichlet: a brane at a point", "Neumann: a brane wrapped round the circle"};
+inline const char *const kKeys_braneB[] = {"dirichlet", "neumann"};
+namespace braneB_ { enum : int { dirichlet, neumann }; }
+inline const FormatSegment kFormat_braneAtB[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_cardyRB[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_cardySB[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_channel[] = {"Direct: as struck, Z(τ)", "S-dual: space and time swapped, Z(−1/τ)"};
 inline const char *const kKeys_channel[] = {"direct", "dual"};
 namespace channel_ { enum : int { direct, dual }; }
@@ -74,18 +86,9 @@ namespace brane_ { enum : int { dirichlet, neumann }; }
 inline const FormatSegment kFormat_braneAt[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cardyR[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cardyS[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
-inline const char *const kChoices_braneB[] = {"Dirichlet: a brane at a point", "Neumann: a brane wrapped round the circle"};
-inline const char *const kKeys_braneB[] = {"dirichlet", "neumann"};
-namespace braneB_ { enum : int { dirichlet, neumann }; }
-inline const FormatSegment kFormat_braneAtB[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_cardyRB[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_cardySB[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_pulse[] = {{kNoLimit, "", " periods", 1, 0, 3, false, false, false, false}};
 inline const FormatSegment kFormat_energy[] = {{9.949999999999998, "", " quanta", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " quanta", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_press[] = {{9.949999999999998, "", " quanta", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " quanta", 1, 0, 0, false, false, false, false}};
-inline const char *const kChoices_slideTo[] = {"Rotation: the ring turns", "Flux: through the ring", "Mass: off criticality"};
-inline const char *const kKeys_slideTo[] = {"spin", "flux", "mass"};
-namespace slideTo_ { enum : int { spin, flux, mass }; }
 inline const FormatSegment kFormat_damper[] = {{0.9949999999999999, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const char *const kChoices_pickupLink[] = {"Duplicate", "Mirrored", "Independent"};
 inline const char *const kKeys_pickupLink[] = {"duplicate", "mirrored", "independent"};
@@ -105,6 +108,9 @@ inline const char *const kChoices_earR[] = {"T + T̄, the energy density", "T �
 inline const char *const kKeys_earR[] = {"same", "tmt", "t", "tb", "mod", "j", "jb", "eps"};
 namespace earR_ { enum : int { same, tmt, t, tb, mod, j, jb, eps }; }
 inline const FormatSegment kFormat_lightCone[] = {{0.024999999999999998, "at v: too fast to hear", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " s to opposite pickups", 1, 0, 2, false, false, false, false}};
+inline const char *const kChoices_slideTo[] = {"Rotation: the ring turns", "Flux: through the ring", "Mass: off criticality"};
+inline const char *const kKeys_slideTo[] = {"spin", "flux", "mass"};
+namespace slideTo_ { enum : int { spin, flux, mass }; }
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -147,6 +153,14 @@ inline const ParamInfo kParams[p::count] = {
   {"mass", "Mass: off criticality", "The theory", ParamKind::continuous, -4, 4, 0, 0.01, false, false, nullptr, 0, kFormat_mass, 3},
   {"gauge", "Gauge: the circle to its orbifold", "The theory", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_gauge, 3},
   {"shape", "Shape", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_shape, 2, nullptr, 0, kKeys_shape},
+  {"braneA", "End a: boundary condition", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneA, 2, nullptr, 0, kKeys_braneA},
+  {"braneAtA", "End a: brane position", "The ring", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtA, 1},
+  {"cardyRA", "End a: Cardy state r", "The ring", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyRA, 1},
+  {"cardySA", "End a: Cardy state s", "The ring", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardySA, 1},
+  {"braneB", "End b: boundary condition", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneB, 2, nullptr, 0, kKeys_braneB},
+  {"braneAtB", "End b: brane position", "The ring", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtB, 1},
+  {"cardyRB", "End b: Cardy state r", "The ring", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyRB, 1},
+  {"cardySB", "End b: Cardy state s", "The ring", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardySB, 1},
   {"channel", "Channel", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_channel, 2, nullptr, 0, kKeys_channel},
   {"flux", "Flux through the ring", "The ring", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_flux, 1},
   {"rotation", "Rotation (rim speed)", "The ring", ParamKind::continuous, -1, 1, 0, 0.01, false, true, nullptr, 0, kFormat_rotation, 1},
@@ -161,14 +175,9 @@ inline const ParamInfo kParams[p::count] = {
   {"braneAt", "Brane position", "The key", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAt, 1},
   {"cardyR", "Cardy state r", "The key", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyR, 1},
   {"cardyS", "Cardy state s", "The key", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardyS, 1},
-  {"braneB", "End b: boundary condition", "The key", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneB, 2, nullptr, 0, kKeys_braneB},
-  {"braneAtB", "End b: brane position", "The key", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtB, 1},
-  {"cardyRB", "End b: Cardy state r", "The key", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyRB, 1},
-  {"cardySB", "End b: Cardy state s", "The key", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardySB, 1},
   {"pulse", "Probe time", "The key", ParamKind::continuous, 0.01, 0.2, 0.06, 0, true, false, nullptr, 0, kFormat_pulse, 1},
   {"energy", "Strike energy (hardest)", "The key", ParamKind::continuous, 0.5, 16, 6, 0, true, false, nullptr, 0, kFormat_energy, 2},
   {"press", "Heater (full press)", "The key", ParamKind::continuous, 0.5, 16, 6, 0, true, false, nullptr, 0, kFormat_press, 2},
-  {"slideTo", "A slide moves", "The key", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_slideTo, 3, nullptr, 0, kKeys_slideTo},
   {"damper", "Damper (key up)", "The key", ParamKind::continuous, 0.02, 2, 0.15, 0, true, false, nullptr, 0, kFormat_damper, 2},
   {"pickupLink", "Pickups", "The pickups", ParamKind::choice, 0, 2, 2, 1, false, false, kChoices_pickupLink, 3, nullptr, 0, kKeys_pickupLink},
   {"pickupL", "Left pickup", "The pickups", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_pickupL, 1},
@@ -178,6 +187,7 @@ inline const ParamInfo kParams[p::count] = {
   {"earL", "Left operator", "The pickups", ParamKind::choice, 0, 7, 0, 1, false, false, kChoices_earL, 8, nullptr, 0, kKeys_earL},
   {"earR", "Right operator", "The pickups", ParamKind::choice, 0, 7, 0, 1, false, false, kChoices_earR, 8, nullptr, 0, kKeys_earR},
   {"lightCone", "Light cone (slowed)", "The pickups", ParamKind::continuous, 0, 4, 0.6, 0.05, false, false, nullptr, 0, kFormat_lightCone, 2},
+  {"slideTo", "A slide moves", "MPE", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_slideTo, 3, nullptr, 0, kKeys_slideTo},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -250,15 +260,15 @@ inline const PresetValue kPreset45[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3
 inline const PresetValue kPreset46[] = {{p::radius, 1.414214}, {p::mass, -0.3}};
 inline const PresetValue kPreset47[] = {{p::radius, 1.414214}, {p::mass, -0.5}, {p::slideTo, 1}, {p::cooling, 4}};
 inline const PresetValue kPreset48[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardySB, 3}};
-inline const PresetValue kPreset49[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardyS, 2}, {p::cardySB, 2}};
+inline const PresetValue kPreset49[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardySA, 2}, {p::cardySB, 2}};
 inline const PresetValue kPreset50[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySB, 3}};
-inline const PresetValue kPreset51[] = {{p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::shape, 1}, {p::cardyS, 2}, {p::cardyRB, 2}, {p::cardySB, 2}};
+inline const PresetValue kPreset51[] = {{p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::shape, 1}, {p::cardySA, 2}, {p::cardyRB, 2}, {p::cardySB, 2}};
 inline const PresetValue kPreset52[] = {{p::shape, 1}, {p::braneAtB, 72}};
 inline const PresetValue kPreset53[] = {{p::radius, 2.2}, {p::shape, 1}, {p::braneB, 1}};
 inline const PresetValue kPreset54[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::channel, 1}, {p::cooling, 4}};
 inline const PresetValue kPreset55[] = {{p::theory, 6}, {p::isolated, 2}, {p::channel, 1}, {p::energy, 16}};
 inline const PresetValue kPreset56[] = {{p::radius, 1.618034}, {p::probe, 4}, {p::channel, 1}};
-inline const PresetValue kPreset57[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardyS, 2}, {p::cardySB, 2}, {p::channel, 1}};
+inline const PresetValue kPreset57[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySA, 2}, {p::cardySB, 2}, {p::channel, 1}};
 inline const PresetValue kPreset58[] = {{p::probe, 1}, {p::pickupR, 90}, {p::cooling, 2.5}};
 inline const PresetValue kPreset59[] = {{p::probe, 1}, {p::rotation, 0.5}, {p::ringTemp, 1}, {p::pickupR, 0}, {p::earR, 1}, {p::cooling, 2.5}};
 inline const PresetValue kPreset60[] = {{p::probe, 1}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 7}, {p::cooling, 2.5}};
@@ -380,7 +390,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,
-    .slide = p::rotation, .slideMax = 0.6,
+    .slide = p::rotation, .slideMax = 0.6, .slideMin = -0.6,
     .controllers = kControllers, .controllerCount = 5,
     .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -2},
     .midiVelocity = midiVelocity, .create = create,

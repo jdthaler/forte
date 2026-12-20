@@ -57,14 +57,34 @@ export function responds(I, id) {
 }
 
 /**
- * The parameter a note's own slide (CC74) sets for that note alone, as { param, max? }: the one the
- * descriptor's `mpe.slide` names (a parameter's id, or { param, max }), else its mod wheel's
- * (`mpe.slide: true`); null for none. At rest (where the finger landed) the parameter's own value,
- * at either end of the key `max` (the parameter's maximum unless given), as the wheel would set it.
+ * The parameter a note's own slide (CC74) sets for that note alone, as { param, max, min }: the one
+ * the descriptor's `mpe.slide` names (a parameter's id, or { param, max, min, oneWay }), else its mod
+ * wheel's (`mpe.slide: true`); null for none. A slide is signed (shared/mpe.js slideFrom): at rest
+ * (where the finger landed) the parameter's own value; at the key's top end `max` (the parameter's
+ * maximum unless given), as the wheel fully up would set it; at its bottom end `min`, unless given
+ * as far the other way (slideBottom). Between them as the wheel goes (shared/midi.js slideValue).
  */
 export function slideOf(I) {
   const s = I.mpe?.slide, w = typeof s === 'string' || (s && typeof s === 'object') ? s : I.modWheel;
-  return w ? (typeof w === 'string' ? { param: w } : w) : null;
+  if (!w) return null;
+  const sl = typeof w === 'string' ? { param: w } : { ...w };
+  const p = I.groups?.flatMap((g) => g.params).find((q) => q.id === sl.param);
+  if (!p) return sl;
+  sl.max ??= p.max;
+  sl.min ??= slideBottom(p, sl.max, sl.oneWay);
+  return sl;
+}
+
+/**
+ * Where a slide down to the key's bottom end takes parameter p, when one up to its top takes it to
+ * `top`: as far the other way from its default (in log(value) for a log one), or to the end of its
+ * range where that is nearer. Where the range leaves no room that way (its default at the end of
+ * it: a bebung, a plunger, a pallet open fully), or the slide's `oneWay` says the engine hears only
+ * one way (the clavier's own felt, from none), down takes it to `top` as up does.
+ */
+export function slideBottom(p, top, oneWay = false) {
+  const v = Math.min(p.max, Math.max(p.min, p.log ? (p.def * p.def) / top : 2 * p.def - top));
+  return oneWay || v === p.def ? top : v;
 }
 
 /**

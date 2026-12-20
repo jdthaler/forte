@@ -17,7 +17,7 @@ export const INSTRUMENT = {
   lift: 'when recombination comes: a fast lift freezes the sound at once, a slow one lets it stream away', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   space: 'sustain',                     // Space and CC64: the notes keep sounding after the keys are up
   modWheel: 'tilt',                     // CC1: the primordial spectrum's tilt
-  mpe: { bend: 2, slide: 'baryons' },   // MPE: a note's own bend is its plasma's sound speed, its slide its baryons (up to the knob's top)
+  mpe: { bend: 2, slide: 'baryons' },   // MPE: a note's own bend is its plasma's sound speed, its slide its baryons (up the key to the knob's top, down as far below)
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'its primordial amplitude, up to twice: every wave larger', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   glide: 'the plasma’s sound speed: every acoustic wave faster or slower', // what a note's own bend does

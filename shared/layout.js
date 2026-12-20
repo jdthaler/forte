@@ -761,7 +761,7 @@ if (presets) {
 // page's MIDI status (the header has none): those plugged in, each with a lamp that lights as it
 // plays, under the MPE switch (shared/midi.js midiDevices, mpeSwitch), a Seaboard RISE's panel while
 // one is plugged in (shared/rise.js), a Roland FC-300's once one is seen (shared/fc300.js), and the
-// MIDI settings, Octave and Transpose (midiSettings); folded, its rail has a lamp for them all. Each
+// MIDI settings, One-way slide, Octave and Transpose (midiSettings); folded, its rail has a lamp for them all. Each
 // section folds, as the browser remembers. On a desktop each drawer is a column beside the views and
 // the controls, or folded a rail; in a narrower window (a tablet upright) the rails stay and a drawer
 // opens over the views; on a phone it is a sheet over all but the keys, each from its button in

@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, pickupsOf } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf } from './2dcft-params.js';
 import { inPlugin } from '../../shared/in-plugin.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
@@ -109,7 +109,7 @@ function focusRing() {
   // (the generic theory's c: the control's, which a ringing ring glides to; the frames carry none)
   const c = chargeOf(P);
   if (mine) return { ...mine, mass: massOf(P, mine.probe, mine.theory, mine.R), gauge: gaugeOf(P, mine.probe, mine.theory), c, live: true };
-  const boundary = stripEnds(P).a; // a quench's, as the controls name it (a strip's end a: 2dcft-params.js stripEnds)
+  const boundary = quenchEnd(P); // a quench's, as the controls name it (2dcft-params.js quenchEnd)
   const probe = probeOf(P), t = theoryOf(P), R = radiusOf(P);
   // a strip: its ends as it keeps them (2dcft-strip.h kept), with no rotation, flux or mass
   if (opened(P)) {
@@ -790,11 +790,13 @@ function ringDial(ctx, x, y, r, end, orbifold, turn) {
 // boundary state), each with the controls it sets, drawn as the ring is: an S-dual quench is a strip with its state at
 // both ends, and an S-dual strip (a, a) a quench of a, and each change then moves a and b alike. differs: the ring ringing
 // now has another. None where the ring drawn is not the controls' kind of strike, or is another theory's.
-const END_A = { brane: 'brane', at: 'braneAt', r: 'cardyR', s: 'cardyS' }, END_B = { brane: 'braneB', at: 'braneAtB', r: 'cardyRB', s: 'cardySB' };
+// (a strip's ends, End a and End b in The ring; a quench's boundary state, in The key)
+const END_A = { brane: 'braneA', at: 'braneAtA', r: 'cardyRA', s: 'cardySA' }, END_B = { brane: 'braneB', at: 'braneAtB', r: 'cardyRB', s: 'cardySB' };
+const QUENCH = { brane: 'brane', at: 'braneAt', r: 'cardyR', s: 'cardyS' };
 function boundaryShown(P, ring) {
   const t = ring.theory;
   if (t !== theoryOf(P) || ring.mass || ring.gauge) return null;
-  const keysB = t === 'orbifold' ? { ...END_B, brane: 'brane' } : END_B, named = (b) => endName(t, b);
+  const keysB = t === 'orbifold' ? { ...END_B, brane: 'braneA' } : END_B, named = (b) => endName(t, b);
   const out = (shown, was) => ({ ...shown, differs: !!(ring.live && was && was.some(([x, y]) => named(x) !== named(y))) });
   if (opened(P)) {
     const { a, b } = stripEnds(P), kept = model.stripKept(t, a, b);
@@ -804,8 +806,8 @@ function boundaryShown(P, ring) {
   }
   if (probeOf(P) !== 'quench') return null;
   const B = keptQuench(P);
-  if (ring.strip) return out({ ends: [{ end: B, keys: [END_A] }, { end: B, keys: [END_A] }], quench: true }, [[ring.strip.a, model.stripKept(t, B, B).a]]);
-  if (ring.probe === 'quench') return out({ all: { end: B, keys: [END_A] }, quench: true }, [[ring.boundary, B]]);
+  if (ring.strip) return out({ ends: [{ end: B, keys: [QUENCH] }, { end: B, keys: [QUENCH] }], quench: true }, [[ring.strip.a, model.stripKept(t, B, B).a]]);
+  if (ring.probe === 'quench') return out({ all: { end: B, keys: [QUENCH] }, quench: true }, [[ring.boundary, B]]);
   return null;
 }
 // what a slot's tag and dial do: on the lines its tag turns the brane to the other kind, and its dial moves it (not a
@@ -1105,8 +1107,8 @@ animate(() => {
   for (const v of [...(gauge > 0 ? [0.25, 0.5] : []), 1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(v === 0.25 ? '¼' : v === 0.5 ? '½' : `${v}`, padL - 4, y + 3); }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
   // (S-dual, a quench is heard as the strip with its boundary at both ends, and a strip (a, a) as a quench: Channel)
-  const crossed = P.channel === 'dual' && channelOn(P), ends = stripEnds(P);
-  const flowEnds = opened(P) ? (crossed ? null : ends) : crossed && probeOf(P) === 'quench' ? { a: ends.a, b: ends.a } : null;
+  const crossed = P.channel === 'dual' && channelOn(P), quenched = quenchEnd(P);
+  const flowEnds = opened(P) ? (crossed ? null : stripEnds(P)) : crossed && probeOf(P) === 'quench' ? { a: quenched, b: quenched } : null;
   if (flowEnds) {
     // a strip: its open strings' levels over its gap, against R on the two lines (dots, each R's levels), or flat
     const { a, b } = model.stripKept(t, flowEnds.a, flowEnds.b), key = `strip ${t} ${JSON.stringify([a, b])}`;

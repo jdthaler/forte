@@ -1175,9 +1175,11 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
   return *S;
 }
 
-// A slide arrives as Rotation would take it, 0 … SLIDE_MAX at the key's end (the descriptor's mpe.slide)
+// A slide arrives as Rotation would take it, signed: SLIDE_MAX at the key's top end, −SLIDE_MAX at its
+// bottom (the descriptor's mpe.slide, mirrored about Rotation's default of 0: shared/expression.js slideOf)
 constexpr double SLIDE_MAX = 0.6;
-// (A slide moves: Mass, up to MASS_SLIDE more or less at the key's ends)
+// (A slide moves: Mass, up to MASS_SLIDE more at the key's top end and as much less at its bottom; Flux,
+// half a quantum more or less)
 constexpr double MASS_SLIDE = 2;
 // What a slide moves on a ring of theory t whose radius is going to R: A slide moves' choice, where the ring has it, and
 // its rotation where it has not, as the page offers them (2dcft-params.js slideTargets): a flux on the circle alone, and
@@ -1215,10 +1217,11 @@ void CftEngine::noteOn(int key, double velocity) {
   // a primary's operator, as the controls name it
   const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
   if (theory != GENERIC && !probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
-  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name: heated
+  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
+  // and End b, beside Shape): heated
   const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
-  // (a brane's place: Brane position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
-  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
+  // (a brane's place: its position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
+  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::braneA]) == braneA_::neumann, P[p::braneAtA] / 180, (int)std::lround(P[p::cardyRA]), (int)std::lround(P[p::cardySA])},
                                                        {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
                                 : strip::Ends{};
   if (open) probe = HEAT;
