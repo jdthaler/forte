@@ -9,7 +9,8 @@
 //   p ∈ [0, 1]: aftertouch from a held key — Pencil pressure, or leaning: sliding the finger
 //               along the key, toward you or away, by a third of a white key's length (past a
 //               few pixels, so an ordinary touch, which wobbles, sends 0). A slide along the key
-//               stays on it; a glissando is a slide across the keys.
+//               stays on it; a glissando is a slide across the keys. A finger that leaned sends
+//               0 as it leaves the key (lifted or gliding on), as a keyboard's aftertouch falls.
 //   kb.set(key, on)  kb.focus(key)  kb.clearAll()  kb.labels(Map key → text)
 //   kb.setBounds(lo, hi)   a new range (an instrument's compass opened or closed)
 //   kb.press(key, f)  kb.release(key)   a key played by code (shared/tour.js), as by a finger
@@ -82,6 +83,9 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     return clamp((e.clientY - r.top) / r.height, 0, 1);
   };
   const keyAt = (x, y) => { const el = document.elementFromPoint(x, y)?.closest?.('[data-key]'); return el && root.contains(el) ? el : null; };
+  // a finger leaving its key (lifted, or gliding to the next) leans on it no more: so the key's next
+  // note starts unpressed
+  const unlean = (p) => { if (p.p > 0 && onPressure) { p.p = 0; onPressure(p.key, 0); } };
   root.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('[data-key]');
     if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -101,7 +105,7 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
       const r = els.get(p.key)?.getBoundingClientRect();
       if (!r || e.clientX < r.left || e.clientX >= r.right) {
         const key = +el.dataset.key;
-        release(p.key); p.key = key; press(key, p.f); p.y0 = e.clientY; p.p = 0;
+        unlean(p); release(p.key); p.key = key; press(key, p.f); p.y0 = e.clientY;
         return;
       }
     }
@@ -109,7 +113,7 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     const v = e.pointerType === 'pen' ? clamp(e.pressure, 0, 1) : clamp((Math.abs(e.clientY - p.y0) - 4) / (p.h / 3), 0, 1);
     if (Math.abs(v - p.p) > 0.01 || (v === 0) !== (p.p === 0)) { p.p = v; onPressure(p.key, v); }
   });
-  const end = (e) => { const p = fingers.get(e.pointerId); if (!p) return; fingers.delete(e.pointerId); release(p.key); };
+  const end = (e) => { const p = fingers.get(e.pointerId); if (!p) return; fingers.delete(e.pointerId); unlean(p); release(p.key); };
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(ev, end);
   root.addEventListener('contextmenu', (e) => e.preventDefault());
 

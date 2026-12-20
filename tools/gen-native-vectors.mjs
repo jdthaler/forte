@@ -133,6 +133,13 @@ w('// handed over from kMpeEventAt[step] on: (0 bend in semitones | 1 slide | 2 
   mode(1); on(5, 61); bend(5, 1000); cc(5, 74, 64); mode(2); bend(5, 2000); mcm(0, 3); on(2, 62); bend(2, 100);
   mode(0); on(2, 63); bend(2, 200); mcm(0, 3); on(2, 63); bend(2, 300); cc(2, 101, 0); cc(2, 100, 0); cc(2, 38, 40); cc(2, 6, 2); bend(2, 400);
   mode(1); mcm(0, 2); on(3, 70); bend(3, 500); on(2, 71); bend(2, 600);
+  // quick repeats: the same channel again, the next channel with the first's last messages after its
+  // note-off, a second finger on the key before the first lets go, pressure before a note-on
+  mode(0); mcm(0, 15); const press = (ch, v) => steps.push([0xd0 | ch, v, 0]);
+  on(1, 60); press(1, 120); press(1, 0); off(1, 60); press(1, 0); on(1, 60); press(1, 90); off(1, 60);
+  on(1, 62); press(1, 110); off(1, 62); on(2, 62); press(2, 100); press(1, 0); bend(1, 0); cc(1, 74, 5); press(2, 101); off(2, 62);
+  on(3, 64); press(3, 110); on(4, 64); press(3, 40); bend(3, 100); off(3, 64); press(4, 90); off(4, 64);
+  press(5, 70); bend(5, 9000); cc(5, 74, 70); on(5, 67); press(5, 80); off(5, 67);
   // and a seeded stream of anything
   const r = rng(77), pick = (n) => Math.floor(r() * n);
   for (let i = 0; i < 400; i++) {

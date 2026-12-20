@@ -671,6 +671,32 @@ TEST("plugin: RPN 0 on a member sets the zone's bend range; a note struck plain 
   CHECK(loudest(L, {kC4, up(kC4, 6)}, 9600, 14400) == 0);
 }
 
+TEST("plugin: a note repeated quickly on an MPE controller keeps its press: a channel moves its note only until the note-off, and a newer note on the key takes it from an older one still held") {
+  // C4 pressed on channel 2 (the smoke engine doubles a pressed note), let go, struck again on channel 3
+  // and pressed; then channel 2's last messages (its pressure falling, a bend), which must reach no
+  // note. Notes as MIDI and as CLAP's note events (the AU and VST3 wrappers'); and a second finger
+  // landing on the key before the first lets go.
+  for (int clapNotes = 0; clapNotes < 2; clapNotes++) for (int overlap = 0; overlap < 2; overlap++) for (int late = 0; late < 2; late++) {
+    Instance in(48000);
+    Events ev;
+    ev.mcm(0, 0, 15);
+    auto note = [&](uint32_t t, bool on, int ch, int key) {
+      if (clapNotes) ev.note(t, on, ch, key, 0.8); else ev.midi(t, (on ? 0x90 : 0x80) | ch, key, on ? 100 : 0);
+    };
+    note(10, true, 1, 60); ev.midi(100, 0xd1, 127, 0);
+    if (!overlap) note(4800, false, 1, 60);
+    note(4900, true, 2, 60); ev.midi(5000, 0xd2, 127, 0);
+    if (late) { ev.midi(5100, 0xd1, 0, 0); ev.bend(5200, 1, -1); }
+    if (overlap) note(5300, false, 1, 60);
+    auto L = in.run(24000, 128, ev);
+    const double held = tone(L, kC4, 48000, 14400, 24000);
+    static double want[2][2];
+    if (!late) want[clapNotes][overlap] = held;
+    else CHECK(std::fabs(held / want[clapNotes][overlap] - 1) < 0.01);
+    CHECK(loudest(L, {kC4, up(kC4, -48)}, 14400, 24000) == 0);
+  }
+}
+
 TEST("plugin: CLAP's note expressions bend and slide one note; the AU wrapper's channel-wide bend and pressure are the channel's MIDI") {
   Instance in(48000);
   Events ev;

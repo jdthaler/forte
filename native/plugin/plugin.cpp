@@ -641,8 +641,9 @@ struct Plugin : Instance, MpeDecoder::Sink {
       }
       case CLAP_EVENT_NOTE_OFF: case CLAP_EVENT_NOTE_CHOKE: {
         auto e = (const clap_event_note_t *)h;
-        const int ch = e->channel < 0 ? 0 : e->channel & 15;
-        noteOff(ch, moveOff(ch, e->key), h->type == CLAP_EVENT_NOTE_OFF ? e->velocity : -1);
+        const int ch = e->channel < 0 ? 0 : e->channel & 15, key = moveOff(ch, e->key);
+        if (key >= 0) { const uint8_t d[3] = {(uint8_t)(0x80 | ch), (uint8_t)key, 0}; mpe.midi(d, *this); } // an MPE member's channel moves its note no more
+        noteOff(ch, key, h->type == CLAP_EVENT_NOTE_OFF ? e->velocity : -1);
         break;
       }
       case CLAP_EVENT_NOTE_EXPRESSION: {

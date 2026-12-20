@@ -12,6 +12,15 @@
 // the key: 0 where it landed (none: the instrument's own setting), 1 at the key's end. So a finger
 // resting mid-key on a Seaboard leaves the note as the computer keys play it (slideFrom).
 //
+// A channel's bend, pressure and CC74 are its note's from its note-on to its note-off, as the
+// specification has it (§3.3: a note ceases to be affected by its channel after its Note Off),
+// and what came on the channel before the note-on is where the note starts. The instruments keep
+// a note's own expression by key, so a key's is its newest note's: a note struck on a key another
+// channel still holds (a repeat whose last note-off comes late, a second finger on the key) takes
+// the key from it, and the other channel moves it no more. A note let go with its pressure still
+// up leaves its key unpressed (a finger gone presses nothing), and the next note on that key starts
+// as hard as its own channel says (none, unless it sent some before its note-on).
+//
 // The mode: auto (the default) plays plain MIDI until a controller sends the configuration
 // message, so an ordinary keyboard plays as ever; on plays as if the lower zone had 15 members
 // until one says otherwise; off plays a controller that sent the message as a keyboard: its notes
@@ -20,7 +29,8 @@
 //
 //   const mpe = createMpe({ noteBend(key, semitones), noteSlide(key, value), notePressure(key, value) });
 //   mpe.midi(data)   true when the message was MPE's own (the page does nothing more with it); a
-//                    member's note-on first hands over the key's bend and slide, then returns false
+//                    member's note-on first hands over the key's bend and slide (and its pressure,
+//                    where that differs from what the key had), then returns false
 //                    (Off: a member's bend, pressure and CC74 are its own and go nowhere)
 //   mpe.mode = 'auto' | 'on' | 'off';   mpe.active();   mpe.members(0 | 1);   mpe.reset()
 //   bendRatio(P, key, semitones)  a note's bend as a frequency ratio along the keyboard's tuning
@@ -32,7 +42,9 @@ export const MODES = [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']];
 export const MEMBER_BEND = 48; // semitones: a member's bend, until RPN 0 says otherwise
 export const MAX_BEND = 96;    // semitones: no note bends further
 
-const channel = (key = -1) => ({ key, bend: 0, slide: NaN, land: NaN, rpnMsb: 127, rpnLsb: 127, dataMsb: -1 });
+// a member channel: the note it plays (−1: none), the key it moves (−1: none: let go, or taken by a
+// newer note on the key), and its bend, slide and pressure as last sent
+const channel = (note = -1, key = note) => ({ note, key, bend: 0, slide: NaN, land: NaN, press: 0, rpnMsb: 127, rpnLsb: 127, dataMsb: -1 });
 
 // How far a slide u (0..1) has moved from where the finger landed, towards either end of the key:
 // NaN (none) where it landed or before it landed, 1 at either end. As forte/mpe.h slideFrom.
@@ -46,6 +58,8 @@ export function createMpe(sink) {
   let zones = [-1, -1];          // members per zone, from a configuration message (−1: none came)
   let range = [MEMBER_BEND, MEMBER_BEND];
   let ch = Array.from({ length: 16 }, () => channel());
+  const given = new Array(128).fill(0); // the pressure each key was last handed
+  const press = (key, v) => { given[key] = v; sink.notePressure(key, v); };
 
   const heard = (z) => Math.max(0, zones[z]); // members per zone, from configuration messages alone
   const members = (z) => {
@@ -70,13 +84,13 @@ export function createMpe(sink) {
       m = MODES.some(([id]) => id === m) ? m : 'auto';
       if (m === mode) return;
       mode = m;
-      ch = ch.map((c) => channel(c.key));
+      ch = ch.map((c) => channel(c.note, c.key));
     },
     members,
     active: () => members(0) > 0 || members(1) > 0,
     isMember: (c) => zoneOf(c) >= 0,
     memberBend: (z) => range[z],
-    reset() { zones = [-1, -1]; range = [MEMBER_BEND, MEMBER_BEND]; ch = ch.map(() => channel()); },
+    reset() { zones = [-1, -1]; range = [MEMBER_BEND, MEMBER_BEND]; ch = ch.map(() => channel()); given.fill(0); },
     midi(data) {
       const [st, d1, d2] = data, cmd = st & 0xf0, c = st & 0x0f, C = ch[c], off = mode === 'off';
       const zone = off ? zoneIn(c, heard) : zoneOf(c); // Off: the zones announced, for their members' own
@@ -104,20 +118,27 @@ export function createMpe(sink) {
       if (zone < 0) return false;
       if (off) return cmd === 0xe0 || cmd === 0xd0; // a member's bend and pressure, no one's; its notes play as any key's
       if (cmd === 0x90 && d2 > 0) {
-        C.key = d1;
+        for (const o of ch) if (o.key === d1) o.key = -1; // the key's newest note moves it (none of the others)
+        C.note = C.key = d1;
         C.land = C.slide; // the CC74 sent just before it (NaN: the next one)
         sink.noteBend(C.key, C.bend * range[zone]);
         sink.noteSlide(C.key, slideFrom(C.land, C.slide));
+        if (given[d1] !== C.press) press(d1, C.press); // as hard as its channel says: none, unless it sent some before
         return false;
       }
-      if ((cmd === 0x80 || cmd === 0x90) && d1 === C.key) { C.slide = NaN; C.land = NaN; return false; } // its note let go: the next lands afresh
+      if ((cmd === 0x80 || cmd === 0x90) && d1 === C.note) { // its note let go: the next lands afresh, from no press
+        if (C.key >= 0 && given[C.key] !== 0) press(C.key, 0);
+        C.note = C.key = -1; C.slide = NaN; C.land = NaN; C.press = 0;
+        return false;
+      }
       if (cmd === 0xe0) {
         C.bend = Math.max(-1, ((d2 << 7) + d1 - 8192) / 8191);
         if (C.key >= 0) sink.noteBend(C.key, C.bend * range[zone]);
         return true;
       }
       if (cmd === 0xd0) {
-        if (C.key >= 0) sink.notePressure(C.key, d1 / 127);
+        C.press = d1 / 127;
+        if (C.key >= 0) press(C.key, C.press);
         return true;
       }
       return false;

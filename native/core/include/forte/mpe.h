@@ -12,6 +12,15 @@
 // the key: 0 where it landed (none: the instrument's own setting), 1 at the key's end. So a finger
 // resting mid-key on a Seaboard leaves the note as the computer keys play it (slideFrom).
 //
+// A channel's bend, pressure and CC74 are its note's from its note-on to its note-off, as the
+// specification has it (§3.3: a note ceases to be affected by its channel after its Note Off),
+// and what came on the channel before the note-on is where the note starts. The instruments keep
+// a note's own expression by key, so a key's is its newest note's: a note struck on a key another
+// channel still holds (a repeat whose last note-off comes late, a second finger on the key) takes
+// the key from it, and the other channel moves it no more. A note let go with its pressure still
+// up leaves its key unpressed (a finger gone presses nothing), and the next note on that key starts
+// as hard as its own channel says (none, unless it sent some before its note-on).
+//
 // The mode: auto (the default) plays plain MIDI until a controller sends the configuration
 // message, so an ordinary keyboard plays as ever; on plays as if the lower zone had 15 members
 // until one says otherwise; off plays a controller that sent the message as a keyboard: its notes
@@ -49,8 +58,9 @@ class MpeDecoder {
   int mode() const { return mode_; }
   // Reads one MIDI message (status, data 1, data 2). True when it was MPE's own (a member channel's
   // pitch bend, channel pressure or CC74, handed to the sink as its note's; Off: to no one): the host
-  // does nothing more with it. A member's note-on first hands the sink the key's bend and slide (Off:
-  // nothing), then returns false: the host plays the note as ever.
+  // does nothing more with it. A member's note-on first hands the sink the key's bend and slide (and
+  // its pressure, where that differs from what the key had; Off: nothing), then returns false: the
+  // host plays the note as ever.
   bool midi(const uint8_t *d, Sink &sink);
   bool active() const { return members(0) > 0 || members(1) > 0; } // channels are notes' own now
   int members(int zone) const;      // 0: the lower zone, 1: the upper
@@ -65,10 +75,12 @@ class MpeDecoder {
 
  private:
   struct Channel {
-    int key = -1;      // the note it last played
+    int note = -1;     // the note it plays (−1: none)
+    int key = -1;      // the key it moves (−1: none: let go, or taken by a newer note on the key)
     double bend = 0;   // −1 … 1
     double slide = 0;  // 0 … 1, NaN: none yet
     double land = NAN; // the slide where the finger landed, NaN: not yet
+    double press = 0;  // 0 … 1, as last sent
     int rpnMsb = 127, rpnLsb = 127; // the RPN data entry goes to (127: none)
     int dataMsb = -1;
   };
@@ -80,6 +92,8 @@ class MpeDecoder {
   int zone_[2] = {-1, -1};          // members per zone, from a configuration message (−1: none came)
   double range_[2] = {mpe::kMemberBend, mpe::kMemberBend};
   Channel ch_[16];
+  double given_[128] = {}; // the pressure each key was last handed
+  void press(int key, double v, Sink &sink) { given_[key] = v; sink.notePressure(key, v); }
 };
 
 // A note's pitch bend as a frequency ratio: `semitones` along the keyboard's tuning from `key`
