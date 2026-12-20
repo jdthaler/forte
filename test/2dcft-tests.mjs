@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, boundaryStates, keptQuench, endName, stripEnds } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -1642,6 +1642,91 @@ test('the pickups on a heated ring: its states ring each at a phase of their own
   let worst = 0;
   for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - c[i]), Math.abs(b[i] - d[i]));
   assert.ok(worst < 1e-6, `worst ${worst.toExponential(1)}`);
+});
+test('Pickups on Mirrored: the right pickup is the left\'s mirror image, at its angle the other way round, reading ∂̄O for ∂O, T̄ for T, ∂̄X for ∂X and −∂_θO, −(T − T̄): where the strike and the ring are their own mirror images (T + T̄ at the strike, warm, on a ring that does not turn, under a flux or not) the two hear every line alike (to 1e-9), and on a turning ring the right at Ω hears what the left hears at −Ω (parity turns it the other way)', () => {
+  const f = keyFreq(45);
+  const linesOf = (o) => {
+    const p = P(o), pk = pickupsOf(p, p.probe, theoryId(p));
+    return M.probeLines({ probe: p.probe, theory: theoryId(p), R: radiusOf(p), kT: p.ringTemp, omega: p.rotation, f, eps: 6, pulse: p.pulse, flux: p.flux,
+      theta: pk.atR * DEG, thetaL: pk.atL * DEG, readL: pk.readL, readR: pk.readR, earL: pk.earL, earR: pk.earR, flipR: pk.flipR }).lines;
+  };
+  const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const cases = [];
+  for (const readL of ['o', 'dt', 'dth', 'd', 'db']) for (const earL of ['same', 'tmt', 't', 'tb']) cases.push({ readL, earL });
+  for (const earL of ['mod', 'j', 'jb']) for (const readL of ['o', 'dth', 'd']) cases.push({ readL, earL, radius: 0.8, flux: 0.3, ringTemp: 0.2 }); // (the currents fade fast as the ring warms)
+  for (const readL of ['o', 'd']) cases.push({ readL, earL: 'eps', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.3 });
+  let checked = 0;
+  for (const c of cases) {
+    const o = { probe: 'energy', pickupLink: 'mirrored', pickupL: 40, pickupR: 0, ringTemp: 0.6, ...c };
+    const still = linesOf(o);
+    let top = 0;
+    for (const l of still) top = Math.max(top, Math.hypot(...l.gl));
+    assert.ok(still.length > 3, `${JSON.stringify(c)}: lines`);
+    if (!(top > 0)) { // (∂ of a right mover, ∂̄ of a left mover: nothing, either side)
+      assert.ok(['d:tb', 'db:t', 'd:jb', 'db:j'].includes(`${c.readL}:${c.earL}`) && still.every((l) => Math.hypot(...l.gr) === 0), `${JSON.stringify(c)}: silent on both sides`);
+      continue;
+    }
+    for (const l of still) assert.ok(gap(l.gl, l.gr) <= 1e-9 * top, `${JSON.stringify(c)}, line ${(l.f / f).toFixed(2)}: left [${l.gl}] and right [${l.gr}]`);
+    if (c.earL === 'eps') continue; // (ε: the Ising ring's rotation is no different)
+    const [ahead, back] = [linesOf({ ...o, rotation: 0.4 }), linesOf({ ...o, rotation: -0.4 })];
+    const byKey = new Map(back.map((l) => [l.key, l]));
+    let differ = 0;
+    for (const l of ahead) {
+      const m = byKey.get(l.key);
+      if (!m) continue;
+      near(l.amp, m.amp, 1e-9, `${JSON.stringify(c)}: line ${l.key} as loud either way`);
+      assert.ok(gap(l.gr, m.gl) <= 1e-9 * top, `${JSON.stringify(c)}, line ${l.key}: right at Ω [${l.gr}], left at −Ω [${m.gl}]`);
+      differ = Math.max(differ, gap(l.gl, l.gr));
+      checked++;
+    }
+    if (c.readL !== 'o' || c.earL !== 'same') assert.ok(differ > 1e-6 * top, `${JSON.stringify(c)}: a turning ring tells the mirrored pickups apart`);
+  }
+  assert.ok(checked > 100);
+});
+test('Pickups: Duplicate gives the right pickup the left\'s angle, read and operator, Mirrored their mirror image (∂ ↔ ∂̄, T ↔ T̄, ∂X ↔ ∂̄X, ∂_θ and T − T̄ with the sign changed, twice none), Independent its own; the right\'s controls show only when Independent; duplicated on a still ring T + T̄ strikes, they hear it alike reading O, ∂ₜO or the modulus, turned by 2kθ from one to the other reading ∂O, T or ∂X, and with opposite signs reading ∂_θO or T − T̄; the engine plays them so: mirrored pickups on a ring T + T̄ strikes, still, sound alike, and duplicated ones as Independent with the right set to the left\'s, sample for sample', () => {
+  const base = { probe: 'energy', pickupL: 50, readL: 'd', earL: 't', pickupR: 10, readR: 'dt', earR: 'tmt' };
+  assert.deepEqual(pickupsOf(P({ ...base, pickupLink: 'independent' })), { atL: 50, atR: 10, readL: 'd', readR: 'dt', earL: 't', earR: 'tmt', flipR: false });
+  assert.deepEqual(pickupsOf(P({ ...base, pickupLink: 'duplicate' })), { atL: 50, atR: 50, readL: 'd', readR: 'd', earL: 't', earR: 't', flipR: false });
+  assert.deepEqual(pickupsOf(P({ ...base, pickupLink: 'mirrored' })), { atL: 50, atR: 50, readL: 'd', readR: 'db', earL: 't', earR: 'tb', flipR: false });
+  for (const [readL, earL, flip] of [['dth', 'same', true], ['o', 'tmt', true], ['dth', 'tmt', false], ['dt', 'mod', false]]) {
+    const pk = pickupsOf(P({ ...base, radius: 1.618034, readL, earL, pickupLink: 'mirrored' }));
+    assert.equal(pk.flipR, flip, `${readL} of ${earL}: the sign`);
+  }
+  assert.equal(pickupsOf(P({ ...base, theory: 'minimal', series: 'A', m: 4, earL: 'j', pickupLink: 'mirrored' })).earR, 'same', '∂X off the circle: T + T̄');
+  const params = GROUPS.find((g) => g.title === 'The pickups').params, shown = (id, o) => { const q = params.find((x) => x.id === id); return !q.showIf || q.showIf(P(o)); };
+  for (const pickupLink of ['duplicate', 'mirrored', 'independent']) {
+    for (const id of ['pickupR', 'readR', 'earR']) assert.equal(shown(id, { ...base, pickupLink }), pickupLink === 'independent', `${id} under ${pickupLink}`);
+    for (const id of ['pickupLink', 'pickupL', 'readL', 'earL']) assert.ok(shown(id, { ...base, pickupLink }), `${id} under ${pickupLink}`);
+  }
+  // duplicated, on a ring T + T̄ strikes, still: alike where what they read is its own mirror image; ∂O, T, ∂X turned
+  // opposite ways (±kθ), ∂_θO and T − T̄ with opposite signs
+  const f = keyFreq(45), dup = (o) => {
+    const p = P({ probe: 'energy', pickupLink: 'duplicate', pickupL: 40, ringTemp: 0.2, radius: 0.8, flux: 0.3, ...o }), pk = pickupsOf(p);
+    return M.probeLines({ probe: 'energy', theory: theoryId(p), R: radiusOf(p), kT: p.ringTemp, f, eps: 6, pulse: p.pulse, flux: p.flux, theta: pk.atR * DEG, thetaL: pk.atL * DEG,
+      readL: pk.readL, readR: pk.readR, earL: pk.earL, earR: pk.earR, flipR: pk.flipR }).lines;
+  };
+  for (const [readL, earL, how] of [['o', 'same', 'alike'], ['dt', 'same', 'alike'], ['o', 'mod', 'alike'], ['d', 'same', 'turned'], ['o', 't', 'turned'], ['o', 'j', 'turned'], ['dth', 'same', 'opposite'], ['o', 'tmt', 'opposite']]) {
+    for (const l of dup({ readL, earL })) {
+      const [a, b] = [l.gl, l.gr], m = Math.hypot(...a), k = Math.round(l.f / f);
+      if (!(m > 1e-12)) continue;
+      const want = how === 'alike' ? a : [-a[0], -a[1]];
+      if (how === 'turned') near(Math.hypot(...b), m, 1e-9, `${readL} of ${earL}, line ${k}: as loud`);
+      else assert.ok(Math.hypot(b[0] - want[0], b[1] - want[1]) <= 1e-9 * m, `${readL} of ${earL}, line ${k}: ${how}, [${a}] and [${b}]`);
+      if (how === 'turned') { const turn = Math.atan2(b[1], b[0]) - Math.atan2(a[1], a[0]), d = Math.abs(Math.atan2(Math.sin(turn - 2 * k * 40 * DEG), Math.cos(turn - 2 * k * 40 * DEG))); assert.ok(d < 1e-6, `${readL} of ${earL}, line ${k}: turned by 2kθ from left to right (${turn})`); }
+    }
+  }
+  // in the engine
+  const ev = [[0, 'on', 45, 1]], still = { probe: 'energy', ringTemp: 0.6, pickupL: 40, cooling: 3 };
+  for (const [readL, earL] of [['d', 'same'], ['dth', 'tmt'], ['o', 't']]) {
+    const [l, r] = play(P({ ...still, readL, earL, pickupLink: 'mirrored' }), ev, 0.4);
+    let worst = 0, peak = 0;
+    for (let i = 0; i < l.length; i++) { worst = Math.max(worst, Math.abs(l[i] - r[i])); peak = Math.max(peak, Math.abs(l[i])); }
+    assert.ok(peak > 1e-3 && worst <= 1e-5 * peak, `mirrored, ${readL} of ${earL}: left and right differ by ${(worst / peak).toExponential(1)} of the peak`);
+    const [a, b] = play(P({ ...still, readL, earL, pickupLink: 'duplicate', rotation: 0.3 }), ev, 0.3), [c, d] = play(P({ ...still, readL, earL, pickupR: 40, readR: readL, earR: earL, rotation: 0.3 }), ev, 0.3);
+    assert.ok(a.every((x, i) => x === c[i]) && b.every((x, i) => x === d[i]), `duplicated, ${readL} of ${earL}: as Independent`);
+  }
+  const [p, q] = play(P({ pickupL: 20, pickupLink: 'mirrored', rotation: 0.4, cooling: 20 }), ev, 0.3), [u, v] = play(P({ pickupL: 20, pickupR: 20, rotation: 0.4, cooling: 20 }), ev, 0.3);
+  assert.ok(p.every((x, i) => x === u[i]) && q.every((x, i) => x === v[i]), 'a heated ring: Mirrored as both at the left\'s angle');
 });
 // ---- Quench: the ring let go from a boundary state (2dcft-model.h, Quench) -----------------------------
 console.log('quench');

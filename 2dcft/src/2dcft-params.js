@@ -610,6 +610,25 @@ const EARS = [['same', 'T + T̄, the energy density'], ['tmt', 'T − T̄, the m
   ['mod', '∂X∂̄X, the modulus'], ['j', '∂X, the left current'], ['jb', '∂̄X, the right current'], ['eps', 'ε, the energy operator']];
 const earOffered = (v, P) => ['same', 'tmt', 't', 'tb'].includes(v) || (['mod', 'j', 'jb'].includes(v) && theoryId(P) === 'circle') || (v === 'eps' && theoryId(P) === 'A3');
 const earShown = (id) => (P) => (earOffered(P[id], P) ? P[id] : 'same');
+// Pickups: Independent, each pickup by its own controls; Duplicate, the right does what the left does (the left's
+// angle, the other way round, its read and its operator); Mirrored, the right is the left's mirror image across the
+// strike, reading the mirror of what it reads: a mirror (parity, θ → −θ) exchanges the left movers and the right movers,
+// so ∂O ↔ ∂̄O, T ↔ T̄ and ∂X ↔ ∂̄X, and ∂_θO and T − T̄ change sign (flipR). pickupsOf(P, probe, t) is the two as a ring
+// struck by probe on theory t plays them (an operator of its own only under T + T̄, the boson's on the circle, ε on the
+// Ising model: 2dcft-engine.cpp earOpOf; the engine's chunk takes them the same way)
+const LINKS = [['duplicate', 'Duplicate'], ['mirrored', 'Mirrored'], ['independent', 'Independent']];
+const READ_MIRROR = { d: 'db', db: 'd' }, EAR_MIRROR = { t: 'tb', tb: 't', j: 'jb', jb: 'j' };
+const ownEar = (v, probe, t) => (probe !== 'energy' ? 'same' : ['mod', 'j', 'jb'].includes(v) ? (t === 'circle' ? v : 'same') : v === 'eps' ? (t === 'A3' ? v : 'same') : v);
+const independent = (P) => (P.pickupLink ?? 'independent') === 'independent';
+export const pickupsOf = (P, probe = struck(P), t = theoryId(P)) => {
+  const earL = ownEar(P.earL, probe, t);
+  if (independent(P)) return { atL: P.pickupL, atR: P.pickupR, readL: P.readL, readR: P.readR, earL, earR: ownEar(P.earR, probe, t), flipR: false };
+  const mirrored = P.pickupLink === 'mirrored';
+  return { atL: P.pickupL, atR: P.pickupL, readL: P.readL, readR: mirrored ? READ_MIRROR[P.readL] ?? P.readL : P.readL, earL, earR: mirrored ? EAR_MIRROR[earL] ?? earL : earL,
+    flipR: mirrored && (P.readL === 'dth') !== (earL === 'tmt') };
+};
+const LINK_HINT = 'How the two pickups are set. Independent: each by its own controls. Duplicate: the right pickup does what the left does, at the same angle from the strike point (the other way round), reading the same. Mirrored: the right pickup is the left’s mirror image across the strike point, at the same angle the other way round and reading the mirror of what the left reads. A mirror (parity, θ → −θ) exchanges the left movers and the right movers, so ∂O and ∂̄O, T and T̄, and ∂X and ∂̄X change places, and ∂_θO and T − T̄ change sign. Where the strike and the ring are their own mirror images (T + T̄ at the strike, on a ring that does not turn) mirrored pickups hear exactly the same, mono; what then tells them apart is what breaks the mirror, Rotation or a spinning operator at the strike (a vertex operator with h ≠ h̄). Duplicated pickups hear such a ring alike only where what they read is its own mirror image (O, ∂ₜO, T + T̄, the modulus, ε); reading ∂O, T or ∂X they hear each line turned opposite ways, by ±kθ, and reading ∂_θO or T − T̄ with opposite signs. In both, the left pickup’s controls set the two and the right’s are hidden. A heated or quenched ring hears only how far apart they are: Duplicate and Mirrored are alike there.';
+const LINKED_NOTE = ' With Pickups on Duplicate or Mirrored, it sets the right pickup’s too (Mirrored: its mirror image).';
 // An operator that hears nothing of the strike with the settings says so in the list, and why ("ε: silent on a cold
 // ring"). How loud each is at its pickup is the engine's own: earLines.of is the model's probeLines (2dcft-main.js;
 // with none, as in a plugin's parameters, nothing is named), and an operator is silent at less than a ten-thousandth
@@ -793,14 +812,15 @@ export const GROUPS = [
   {
     title: 'The pickups',
     params: [
+      { id: 'pickupLink', label: 'Pickups', type: 'select', def: 'independent', options: LINKS, hint: LINK_HINT },
       { id: 'pickupL', label: 'Left pickup', min: 0, max: 180, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
-        hint: 'Where the left pickup sits round the ring from the strike point, the other way round from the right. A struck ring rings as a drum does: a line whose states spin by ±s reaches a pickup θ away as cos sθ, so a pickup on a line’s node hears none of it, and spinning lines arrive turned. Each pickup is levelled, so moving it changes what it hears, not how loud. A heated or quenched ring holds its states each at a phase of its own, so there only how far apart the two pickups are matters, Left and Right together. With both at 0° they are one pickup at the strike: mono.' },
-      { id: 'pickupR', label: 'Right pickup', min: 0, max: 180, def: 30, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
+        hint: 'Where the left pickup sits round the ring from the strike point, the other way round from the right. A struck ring rings as a drum does: a line whose states spin by ±s reaches a pickup θ away as cos sθ, so a pickup on a line’s node hears none of it, and spinning lines arrive turned. Each pickup is levelled, so moving it changes what it hears, not how loud. A heated or quenched ring holds its states each at a phase of its own, so there only how far apart the two pickups are matters, Left and Right together. With both at 0° they are one pickup at the strike: mono.' + LINKED_NOTE },
+      { id: 'pickupR', label: 'Right pickup', min: 0, max: 180, def: 30, step: 1, fmt: (v) => `${v.toFixed(0)}°`, showIf: independent,
         hint: 'Where the right pickup sits round the ring from the strike point. A state of spin s (momentum s round the ring) reaches it turned by s·θ, a twisted torus (the real part of τ₁): spinless lines sound in the middle and spinning ones spread across the stereo field, more as they spin faster; a line whose states come in pairs of spin ±s stands round a struck ring as cos sθ, silent on its nodes (at 90° the energy density’s odd lines). Each pickup is levelled, so it is as loud wherever it sits. A quench holds only spinless states, so it is mono wherever the pickups are.' },
-      { id: 'readL', label: 'Left reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('left') },
-      { id: 'readR', label: 'Right reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('right') },
-      { id: 'earL', label: 'Left operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earL'), optionName: earName('L'), hint: EAR_HINT('left') },
-      { id: 'earR', label: 'Right operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earR'), optionName: earName('R'), hint: EAR_HINT('right') },
+      { id: 'readL', label: 'Left reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('left') + LINKED_NOTE },
+      { id: 'readR', label: 'Right reads', type: 'select', def: 'o', options: READS, showIf: (P) => probing(P) && independent(P), hint: READ_HINT('right') },
+      { id: 'earL', label: 'Left operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earL'), optionName: earName('L'), hint: EAR_HINT('left') + LINKED_NOTE },
+      { id: 'earR', label: 'Right operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy' && independent(P), offers: earOffered, shows: earShown('earR'), optionName: earName('R'), hint: EAR_HINT('right') },
       { id: 'lightCone', label: 'Light cone (slowed)', min: 0, max: 4, def: 0.6, step: 0.05, showIf: spreading,
         fmt: (v) => (v < 0.025 ? 'at v: too fast to hear' : `${v.toFixed(2)} s to opposite pickups`),
         hint: 'How a quench spreads between the pickups, slowed so that it can be heard. Let go from a boundary state, the ring holds pairs of quasiparticles leaving every point at once, one each way at the speed of light v, so two points r apart are uncorrelated until the pair from halfway between them reaches both, at t = r/2v, and correlated after, over a front as wide as τ₀ (Calabrese and Cardy). At the ring’s own v that takes at most a quarter of its light time, a fraction of the note’s period, too fast to hear: this is the time the front takes to reach pickups opposite each other, slowed, and 0 plays it at v, at once. With the pickups apart a quench starts wide, each line at a phase of its own between the ears, and draws into the middle as the front reaches them: sooner the closer they are, and over a longer while the softer the quench (its τ₀ the longer). With the pickups together it is in the middle throughout. A quench heard as struck only: in its S-dual channel it is a strip, which has no light cone.' },
@@ -915,4 +935,7 @@ export const PRESETS = [
   { name: 'Generic c = 1000 just under Hawking–Page: thermal AdS, no note', p: { theory: 'generic', charge: 1000, ringTemp: 0.15, cooling: 3 } },
   { name: 'Generic c = 1000 just over Hawking–Page: a black hole, the note comes in', p: { theory: 'generic', charge: 1000, ringTemp: 0.17, cooling: 3 } },
   { name: 'Generic c = 1 at Hawking–Page: vacuum and black hole even', p: { theory: 'generic', charge: 1, ringTemp: 0.16, cooling: 3 } },
+  // Pickups: duplicated and mirrored (pickupsOf)
+  { name: 'Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart', p: { probe: 'energy', pickupLink: 'mirrored', pickupL: 45, readL: 'd', ringTemp: 0.6, rotation: 0.4, cooling: 2.5 } },
+  { name: 'Duplicated pickups reading ∂O: each line turned opposite ways', p: { probe: 'energy', pickupLink: 'duplicate', pickupL: 30, readL: 'd', ringTemp: 0.6, cooling: 2.5 } },
 ];

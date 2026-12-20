@@ -109,8 +109,9 @@ FORTE_EXPORT int cft_virasoro_primaries(int t, double R, double D, double *out, 
 // (flux: Φ/Φ₀ through the ring, as the engine's: the lines at R, under the flux given; madeAt > 0: the spectrum made
 // at that radius and its lines moved to R, as a ring's between the engine's computings of its weights, probeW)
 // (c: the generic theory's central charge, where t is it: then the probe is T + T̄, whatever p says)
+// (flipR: the right pickup hears its read with the sign changed, a mirrored pickup's ∂_θ or T − T̄: Ear::flip)
 FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out, int qm, int qn, int qs, int qi, double flux,
-                                 double thetaL, int readL, int readR, int opL, int opR, double madeAt, double c) {
+                                 double thetaL, int readL, int readR, int opL, int opR, double madeAt, double c, int flipR) {
   static EarWork *ew = new EarWork();
   static ProbeSpectrum *S = new ProbeSpectrum();
   static Scratch *scratch = new Scratch();
@@ -126,7 +127,7 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   S->omega = S->beta > 0 ? omega : 0;
   S->c = th == GENERIC ? generic::keptC(c) : 0;
   S->tau = (S->beta > 0 && (pr == PRIMARY || (pr == LIGHTEST && th == ORBIFOLD))) || (a != 0 && (pr == PRIMARY || pr == LIGHTEST)) ? tau * f : 0; // (in periods of the note, as the engine's)
-  S->ears[0] = {-thetaL, readL, opL}; S->ears[1] = {theta, readR, opR};
+  S->ears[0] = {-thetaL, readL, opL}; S->ears[1] = {theta, readR, opR, flipR != 0};
   S->theta = theta != 0 ? std::abs(theta) : std::abs(thetaL);
   const double note = probeNote(pr, th, Rm, q);
   S->D = S->beta > 0 && th != CIRCLE && pr != MODULUS ? reachedD(reachOf(S->tau, note), note, f) : D_MAX; // (as the engine's)

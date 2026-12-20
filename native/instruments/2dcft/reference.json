@@ -3758,6 +3758,92 @@
     "centroid": 780,
     "decay": -5.69
    }
+  },
+  {
+   "name": "preset: Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart",
+   "preset": 76,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.71,
+    "rms": -29.32,
+    "env": [
+     -25.1,
+     -25.67,
+     -26.28,
+     -26.86,
+     -27.46,
+     -27.98,
+     -28.59,
+     -29.16,
+     -29.7,
+     -30.21,
+     -34.2,
+     -41.02,
+     -45.86,
+     -49.73,
+     -53.14,
+     -56.46
+    ],
+    "partial": 1046.544,
+    "centroid": 1208,
+    "decay": -5.75
+   }
+  },
+  {
+   "name": "preset: Duplicated pickups reading ∂O: each line turned opposite ways",
+   "preset": 77,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.61,
+    "rms": -27.65,
+    "env": [
+     -23.68,
+     -24.17,
+     -24.72,
+     -25.26,
+     -25.76,
+     -26.29,
+     -26.82,
+     -27.31,
+     -27.78,
+     -28.25,
+     -31.96,
+     -37.97,
+     -42.23,
+     -45.78,
+     -49.08,
+     -52.26
+    ],
+    "partial": 1308.124,
+    "centroid": 1295,
+    "decay": -5.17
+   }
   }
  ]
 }

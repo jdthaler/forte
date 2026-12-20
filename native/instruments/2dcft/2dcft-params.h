@@ -17,7 +17,7 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickupL, pickupR, readL, readR, earL, earR, lightCone, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickupLink, pickupL, pickupR, readL, readR, earL, earR, lightCone, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -87,6 +87,9 @@ inline const char *const kChoices_slideTo[] = {"Rotation: the ring turns", "Flux
 inline const char *const kKeys_slideTo[] = {"spin", "flux", "mass"};
 namespace slideTo_ { enum : int { spin, flux, mass }; }
 inline const FormatSegment kFormat_damper[] = {{0.9949999999999999, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
+inline const char *const kChoices_pickupLink[] = {"Duplicate", "Mirrored", "Independent"};
+inline const char *const kKeys_pickupLink[] = {"duplicate", "mirrored", "independent"};
+namespace pickupLink_ { enum : int { duplicate, mirrored, independent }; }
 inline const FormatSegment kFormat_pickupL[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_pickupR[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_readL[] = {"O, the operator that struck", "∂ₜO, its rate of change", "∂_θO, its slope round the ring", "∂O, its left movers", "∂̄O, its right movers"};
@@ -167,6 +170,7 @@ inline const ParamInfo kParams[p::count] = {
   {"press", "Heater (full press)", "The key", ParamKind::continuous, 0.5, 16, 6, 0, true, false, nullptr, 0, kFormat_press, 2},
   {"slideTo", "A slide moves", "The key", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_slideTo, 3, nullptr, 0, kKeys_slideTo},
   {"damper", "Damper (key up)", "The key", ParamKind::continuous, 0.02, 2, 0.15, 0, true, false, nullptr, 0, kFormat_damper, 2},
+  {"pickupLink", "Pickups", "The pickups", ParamKind::choice, 0, 2, 2, 1, false, false, kChoices_pickupLink, 3, nullptr, 0, kKeys_pickupLink},
   {"pickupL", "Left pickup", "The pickups", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_pickupL, 1},
   {"pickupR", "Right pickup", "The pickups", ParamKind::continuous, 0, 180, 30, 1, false, false, nullptr, 0, kFormat_pickupR, 1},
   {"readL", "Left reads", "The pickups", ParamKind::choice, 0, 4, 0, 1, false, false, kChoices_readL, 5, nullptr, 0, kKeys_readL},
@@ -273,6 +277,8 @@ inline const PresetValue kPreset72[] = {{p::theory, 5}, {p::radius, 2}, {p::prob
 inline const PresetValue kPreset73[] = {{p::theory, 13}, {p::charge, 1000}, {p::ringTemp, 0.15}, {p::cooling, 3}};
 inline const PresetValue kPreset74[] = {{p::theory, 13}, {p::charge, 1000}, {p::ringTemp, 0.17}, {p::cooling, 3}};
 inline const PresetValue kPreset75[] = {{p::theory, 13}, {p::charge, 1}, {p::ringTemp, 0.16}, {p::cooling, 3}};
+inline const PresetValue kPreset76[] = {{p::probe, 1}, {p::pickupLink, 1}, {p::pickupL, 45}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::rotation, 0.4}, {p::cooling, 2.5}};
+inline const PresetValue kPreset77[] = {{p::probe, 1}, {p::pickupLink, 0}, {p::pickupL, 30}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::cooling, 2.5}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -350,6 +356,8 @@ inline const Preset kPresets[] = {
   {"Generic c = 1000 just under Hawking–Page: thermal AdS, no note", kPreset73, 4},
   {"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in", kPreset74, 4},
   {"Generic c = 1 at Hawking–Page: vacuum and black hole even", kPreset75, 4},
+  {"Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart", kPreset76, 7},
+  {"Duplicated pickups reading ∂O: each line turned opposite ways", kPreset77, 6},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickupR}, {113, p::rotation}, {114, p::radius}};
@@ -368,7 +376,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 76,
+    .presets = kPresets, .presetCount = 78,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,
