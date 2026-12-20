@@ -16,6 +16,34 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-20 — the 2d CFTs' pickups duplicated or mirrored; the 2d CFTs' strip ends in The ring; a note's slide goes both ways
+
+### Forte 0.61.0
+- **A note's own slide is signed, up the key or down:** MPE's CC74 (and a plugin host's per-note brightness) still moves nothing where the finger lands, but now sliding up the key and sliding down it move the note's control opposite ways. Up goes as the mod wheel goes up, as far as a slide went before; down goes as far the other way from the control's default (by equal ratios where the control is logarithmic), or to the end of its range where that is nearer. Before, a slide folded at the landing point, so a finger moving either way did the same. Where a control has no room below its default (the organs' pallets and key travel, the clavichord's bebung, the brass plunger, the Wind Harp's gust and the like), and on the Tangent Clavier, whose slide lays its felt on from none, down moves it as up does by default; **One-way slide**, a new setting in the MIDI devices drawer's MIDI settings and a plugin parameter beside MPE (saved, and kept by the Forte app across instruments), chooses Both ways (the default) or Up only, where sliding down such a control does nothing. The mod wheel is as it was: it has no middle. On the site and in the plugins alike (shared/mpe.js and forte/mpe.h `slideFrom`, shared/midi.js `slideValue`, the plugins' `slideMin`).
+- The RISE's panel shows Slide signed, from the middle either way, as it shows Glide.
+
+### Early Universe 0.7.0
+- **A note's own baryons go down too:** sliding down the key lowers its ω_b from Planck's 0.0224 to 0.005 at the key's end, as far below in log ω_b as sliding up raises it to 0.1: the odd and even harmonics come level and the upper ones die sooner. The family of universes a slide plays now has seventeen, the knob's default in the middle, each still 21 % from the next.
+
+### 2d CFTs 0.11.0
+- **Pickups: Duplicate, Mirrored or Independent.** Duplicate gives the right pickup the left's angle (the
+  other way round from the strike), read and operator; Mirrored makes it the left's mirror image across
+  the strike point, reading the mirror of what the left reads (∂O ↔ ∂̄O, T ↔ T̄, ∂X ↔ ∂̄X, and ∂_θO and
+  T − T̄ with the sign changed). Independent, the default, is as before. Duplicated or mirrored, the
+  left pickup's controls set both, the right's are hidden, and dragging either in Ring moves both.
+- Mirrored pickups on a still ring T + T̄ strikes hear exactly the same, so what tells them apart is what
+  breaks the mirror: Rotation, or a spinning operator at the strike. Two presets show it.
+- On an open strip, Ring keeps the pickups on the strip: 180° is an end, and a pickup can no longer be
+  drawn or dragged past a or b into the cut.
+- An open strip's two ends are now in The ring, under Shape: End a and End b, each a boundary
+  condition (a brane and its position, or a Cardy state). They decide which states the strip has
+  at all, so they belong with its shape. End a has controls of its own; it used to share the
+  quench's.
+- A quench's boundary state stays in The key, as the state the strike lets the ring go from, and
+  shows only under a quench.
+- **Up and down the key turn the ring opposite ways:** a note's own slide adds up to 60 % of v to the Rotation sliding up and takes as much away sliding down, so from rest its ring turns one way or the other, as a pickup away from the strike point hears. With A slide moves on Mass, up takes the Ising model toward T > T_c and down toward T < T_c (μ up to 2 either way); on Flux, up threads up to half a quantum more and down as much less (from no flux the two sound alike: a flux and its opposite give one spectrum).
+- **A slide moves has a group of its own, MPE,** after The pickups, instead of sitting in The key. Where the theory offers nothing but the rotation, the group says what a slide does there.
+
 ## 2026-12-20 — a generic CFT at any central charge; the 2d CFTs' boundary conditions in the Ring view, and the struck primary circled; a silent pickup operator says why; Press on a quickly repeated note
 
 ### Forte 0.60.1
