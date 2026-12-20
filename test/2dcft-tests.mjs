@@ -2035,6 +2035,88 @@ test('S-dual in the engine: a key\'s ring sounds the model\'s dual lines (within
   assert.ok(share(0.1, 0.45) < 0.5 && share(0.7, 1.2) > 0.99, `direct ${share(0.1, 0.45).toFixed(3)}, then S-dual ${share(0.7, 1.2).toFixed(3)} of the power on the note`);
 });
 
+// ---- Gauge: the circle gauged part of the way to its orbifold (2dcft-gauge.h) ----
+// the mixture's states, the circle's (1 − g) and the orbifold's g of each, each Δ's spins summed with e^(βΩs)
+const mixedLevels = (R, g, beta, omega, D = 40) => [['circle', 1 - g], ['orbifold', g]].flatMap(([t, w]) =>
+  M.states(t, R, D, 400000).map((s) => ({ d: s.h + s.hb, s: s.h - s.hb, count: w * s.count * Math.exp(beta * omega * (s.h - s.hb)) })));
+test('Gauge: the circle gauged g of the way is the mixture (1 − g) Z_circle + g Z_orbifold, the Z₂ gauge field\'s three twisted bundles weighed by g (Ginsparg): its Z and ⟨Δ⟩ against the two theories\' states (to 1e-8), turning too, its −∂⟨Δ⟩/∂β against a difference (1e-5) and β from ⟨Δ⟩ back (1e-9); modular invariant at every g, e^(β/12) Z the same at β and 4π²/β (1e-12); 0 the circle and 1 the orbifold, bit for bit; and at R = 1 the orbifold is the circle at R = 2', () => {
+  for (const R of [1, 1.3, 1.618034, 2.5]) for (const beta of [1, 3, 8]) for (const omega of [0, 0.4]) for (const g of [0.3, 0.7]) {
+    const what = `R = ${R} β = ${beta} Ω = ${omega} g = ${g}`, e = M.gauge.ensemble(R, beta, omega, g);
+    let Z = 0, mean = 0;
+    for (const l of mixedLevels(R, g, beta, omega, 60)) { const w = l.count * Math.exp(-beta * l.d); Z += w; mean += w * l.d; }
+    near(e.Z, Z, 1e-8, `${what}: Z`);
+    near(e.mean, mean / Z, 1e-8, `${what}: ⟨Δ⟩`);
+    const h = 1e-5 * beta, slope = -(M.gauge.ensemble(R, beta + h, omega, g).mean - M.gauge.ensemble(R, beta - h, omega, g).mean) / (2 * h);
+    near(e.slope, slope, 1e-5, `${what}: −∂⟨Δ⟩/∂β`);
+    near(M.gauge.beta(R, e.mean, omega, g), beta, 1e-9, `${what}: β back`);
+  }
+  for (const R of [1, 1.7, 3]) for (const b of [0.7, 2, 5]) for (const g of [0, 0.25, 0.6, 1]) {
+    const bp = (TAU * TAU) / b, lz = Math.log(M.gauge.ensemble(R, b, 0, g).Z) + b / 12, lzp = Math.log(M.gauge.ensemble(R, bp, 0, g).Z) + bp / 12;
+    assert.ok(Math.abs(lz - lzp) <= 1e-12 * Math.max(1, Math.abs(lz)), `R = ${R} β = ${b} g = ${g}: modular, ${lz} vs ${lzp}`);
+  }
+  for (const [g, t] of [[0, 'circle'], [1, 'orbifold']]) for (const omega of [0, 0.5]) {
+    const a = M.gauge.ensemble(1.4, 2, omega, g), b = M.ensemble(t, 1.4, 2, omega);
+    for (const k of ['Z', 'mean', 'slope']) assert.equal(a[k], b[k], `g = ${g} is the ${t}: ${k}`);
+  }
+  for (const beta of [0.5, 2, 6]) near(M.gauge.ensemble(1, beta, 0, 1).Z, M.ensemble('circle', 2, beta).Z, 1e-13, `β = ${beta}: the orbifold at R = 1 is the circle at R = 2`);
+});
+test('Gauge: its fixed lines are the circle\'s and its orbifold\'s, one line each Δ: the oscillators\' tower at whole Δ in both, the twisted sectors at ⅛ + k on the orbifold alone (two at ⅛, σ at each fixed point); a gauged ring plays the mixture\'s states, each line\'s share (to 1e-5) at the strike\'s energy, turning and S-dual too, the note on the circle\'s lightest; at g = 0 it is the circle bit for bit, and it holds no flux or mass', () => {
+  const lines = M.gauge.lines(6), c = M.fixedLines('circle', 6), o = M.fixedLines('orbifold', 6);
+  for (const l of lines) {
+    const twisted = Math.abs(l.d - Math.round(l.d)) > 1e-9;
+    if (twisted) { near(l.d - Math.floor(l.d), 0.125, 1e-12, `Δ = ${l.d}: ⅛ + k`); assert.equal(l.circle, 0, `Δ = ${l.d}: on the orbifold alone`); }
+    assert.equal(l.circle, c.find((x) => Math.abs(x.d0 - l.d) < 1e-9)?.count ?? 0, `Δ = ${l.d}: the circle's states`);
+    assert.equal(l.orbifold, o.find((x) => Math.abs(x.d0 - l.d) < 1e-9)?.count ?? 0, `Δ = ${l.d}: the orbifold's states`);
+  }
+  assert.equal(lines.length, new Set([...c, ...o].map((x) => x.d0.toFixed(9))).size, 'one line each Δ');
+  assert.deepEqual(lines.slice(1, 4).map((l) => [l.d, l.circle, l.orbifold]), [[0.125, 0, 2], [1, 2, 0], [1.125, 0, 6]], 'σ twice, ∂X and ∂̄X odd, τ and its partners');
+  const f = 110;
+  for (const [R, eps, omega, g, dual] of [[1.2, 1, 0, 0.3, false], [1.618034, 2, 0.4, 0.6, false], [2.5, 0.6, 0, 1, false], [1.1, 6, 0, 0.5, true], [1.3, 4, -0.3, 0.8, true]]) {
+    const what = `R = ${R} ε = ${eps} Ω = ${omega} g = ${g}${dual ? ' S-dual' : ''}`, ring = M.ring({ R, omega, f, eps, gauge: g, dual });
+    const gap = M.gapOf('circle', R), beta = M.gauge.beta(R, eps * gap, omega, g);
+    near(ring.direct, beta, 1e-9, `${what}: the strike's β`);
+    assert.equal(ring.crossed, dual, `${what}: crossed`);
+    const om = dual ? -omega : omega;
+    if (dual) near(ring.beta, (TAU * TAU) / (beta * (1 - omega * omega)), 1e-9, `${what}: β′`);
+    againstLevels(ring, mixedLevels(R, g, ring.beta, om), ring.beta, f, gap, eps, what);
+  }
+  const base = { R: 1.3, omega: 0.3, f, eps: 3 };
+  assert.deepEqual(M.ring({ ...base, gauge: 0 }), M.ring(base), 'g = 0: the circle');
+  assert.deepEqual(M.ring({ ...base, gauge: 0.4, flux: 0.3 }), M.ring({ ...base, gauge: 0.4 }), 'no flux');
+  assert.deepEqual(M.ring({ ...base, R: Math.SQRT2, gauge: 0.4, mass: -1 }), M.ring({ ...base, R: Math.SQRT2, gauge: 0.4 }), 'no mass');
+});
+test('Gauge in the engine: a key struck under it sounds the mixture\'s lines (within 0.5 dB) at the strike\'s power, the twisted ground state two octaves under the note at R = 1; every Probe heats it, and it takes no flux, mass or slide of either (bit for bit); moved while the note rings, it glides the twisted lines in; the controls show it on the circle\'s ring alone, and hide Flux and Mass under it', () => {
+  const f = keyFreq(45), eps = 4 * Math.exp(-0.4 / 20);
+  for (const [what, o, model] of [
+    ['R = 1, halfway', { radius: 1, gauge: 0.5 }, () => M.ring({ R: 1, f, eps, gauge: 0.5 })],
+    ['the golden ratio, the orbifold, turning', { radius: 1.618034, gauge: 1, rotation: 0.3 }, () => M.ring({ R: 1.618034, f, eps, omega: 0.3, gauge: 1 })],
+  ]) {
+    const params = P({ ...o, cooling: 20, energy: 4 }), x = mono(params, [[0, 'on', 45, 1]], 0.7), ring = model();
+    const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((p, q) => q.amp - p.amp).slice(0, 6);
+    for (const l of clear.filter((l) => l.amp > 0.02 * clear[0].amp)) {
+      const got = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${what}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+    const held = ring.lines.reduce((s, l) => s + (l.amp * l.amp) / 2, 0) / eps;
+    const want = OUT * OUT * 4 * 20 * (Math.exp(-0.1 / 20) - Math.exp(-0.6 / 20)) / 0.5 * held;
+    assert.ok(Math.abs(dB(power(x, 0.1, 0.6) / want)) < 0.3, `${what}: power ${dB(power(x, 0.1, 0.6) / want).toFixed(2)} dB`);
+  }
+  assert.ok(M.ring({ R: 1, f, eps: 1, gauge: 0.5 }).lines.some((l) => Math.abs(cents(l.f, f / 4)) < 1e-6), 'R = 1: σ two octaves under the note');
+  const ev = [[0, 'on', 45, 1], [at(0.1), 'on', 52, 0.7]], gauged = mono(P({ radius: 1.3, gauge: 0.4 }), ev, 0.4);
+  for (const o of [{ probe: 'energy' }, { probe: 'quench' }, { flux: 0.3 }, { slideTo: 'flux' }]) {
+    assert.ok(mono(P({ radius: 1.3, gauge: 0.4, ...o }), ev, 0.4).every((v, i) => v === gauged[i]), `${JSON.stringify(o)}: as plain heat`);
+  }
+  const dirac = mono(P({ radius: Math.SQRT2, gauge: 0.4 }), ev, 0.4);
+  assert.ok(mono(P({ radius: Math.SQRT2, gauge: 0.4, mass: -1 }), ev, 0.4).every((v, i) => v === dirac[i]), 'no mass');
+  // Gauge up from 0 while a note rings at R = 1: σ, two octaves under, comes in
+  const x = mono(P({ radius: 1, cooling: 20, energy: 2 }), [[0, 'on', 45, 1], [at(0.5), 'param', 'gauge', 1]], 1.2);
+  const sigma = (a, b) => phasor(x, f / 4, a, b).amp ** 2 / (2 * power(x, a, b));
+  assert.ok(sigma(0.1, 0.45) < 1e-6 && sigma(0.7, 1.2) > 0.01, `σ's share: ${sigma(0.1, 0.45).toExponential(2)}, then ${sigma(0.7, 1.2).toFixed(3)}`);
+  const show = (id, o) => GROUPS.flatMap((g) => g.params).find((q) => q.id === id).showIf(P(o));
+  assert.ok(show('gauge', {}) && !show('gauge', { shape: 'strip' }) && !show('gauge', { theory: 'orbifold' }) && !show('gauge', theoryP('A3')), 'Gauge on the circle\'s ring');
+  assert.ok(show('flux', {}) && !show('flux', { gauge: 0.2 }) && !show('mass', { radius: Math.SQRT2, gauge: 0.2 }) && show('mass', { radius: Math.SQRT2 }), 'no Flux or Mass under it');
+  assert.deepEqual(slideTargets(P({ radius: Math.SQRT2, gauge: 0.2 })), ['spin'], 'a slide only turns it');
+});
 // ---- The Rational lock: the Radius dwells on the rational radii ----
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 test('the circle and the orbifold are rational at R² = p/q: chiral states (h̄ = 0) beyond the vacuum\'s p(h) descendants first appear at h = pq (two on the circle, their even sum on the orbifold), none at an irrational R² nearby; every h and h̄ is a whole number over 4pq', () => {

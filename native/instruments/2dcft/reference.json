@@ -2984,6 +2984,135 @@
     "centroid": 1570,
     "decay": -2.9
    }
+  },
+  {
+   "name": "preset: Gauge halfway at R = 1: the twisted strings come in two octaves down",
+   "preset": 58,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.22,
+    "rms": -26.3,
+    "env": [
+     -23.56,
+     -23.66,
+     -24,
+     -24.31,
+     -24.55,
+     -24.93,
+     -25.1,
+     -25.49,
+     -25.67,
+     -26.07,
+     -27.65,
+     -30.88,
+     -34.02,
+     -37.26,
+     -40.4,
+     -43.61
+    ],
+    "partial": 1046.544,
+    "centroid": 1589,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: The golden circle gauged all the way: its orbifold, on the circle’s note",
+   "preset": 59,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.96,
+    "rms": -26.3,
+    "env": [
+     -23.49,
+     -23.72,
+     -24.01,
+     -24.31,
+     -24.59,
+     -24.86,
+     -25.16,
+     -25.45,
+     -25.73,
+     -26.05,
+     -27.65,
+     -30.77,
+     -34.02,
+     -37.21,
+     -40.34,
+     -43.56
+    ],
+    "partial": 1541.134,
+    "centroid": 3006,
+    "decay": -2.87
+   }
+  },
+  {
+   "name": "preset: Gauge at the Kosterlitz–Thouless point: the twisted strings on the note",
+   "preset": 60,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.47,
+    "rms": -26.3,
+    "env": [
+     -23.53,
+     -23.73,
+     -23.98,
+     -24.29,
+     -24.56,
+     -24.88,
+     -25.16,
+     -25.46,
+     -25.71,
+     -26.03,
+     -27.66,
+     -30.86,
+     -34.05,
+     -37.22,
+     -40.38,
+     -43.61
+    ],
+    "partial": 2354.583,
+    "centroid": 3249,
+    "decay": -2.88
+   }
   }
  ]
 }

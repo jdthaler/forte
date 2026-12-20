@@ -17,7 +17,7 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, radius, lock, mass, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickups, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, radius, lock, mass, gauge, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickups, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -47,6 +47,7 @@ inline const FormatSegment kFormat_cl[] = {{kNoLimit, "l = ", "", 1, 0, 0, false
 inline const FormatSegment kFormat_radius[] = {{kNoLimit, "", " √α′", 1, 0, 3, false, false, false, false}};
 inline const FormatSegment kFormat_lock[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "≤ ", " primaries", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_mass[] = {{-0.005, "mL = ", "", -6.283162079051956, 0.000044221105583801544, 2, false, false, false, false}, {0.004999999999999999, "critical", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "mL = ", "", 6.283162079051969, 0.00004422110554287428, 2, false, false, false, false}};
+inline const FormatSegment kFormat_gauge[] = {{0.004999999999999999, "the circle", "", 1, 0, -1, false, false, false, false}, {0.995, "g = ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "the orbifold", "", 1, 1, -1, false, false, false, false}};
 inline const char *const kChoices_shape[] = {"Ring: the theory on a circle", "Open strip: a boundary at each end"};
 inline const char *const kKeys_shape[] = {"ring", "strip"};
 namespace shape_ { enum : int { ring, strip }; }
@@ -125,6 +126,7 @@ inline const ParamInfo kParams[p::count] = {
   {"radius", "Radius = 1/Radius", "The theory", ParamKind::continuous, 1, 8, 1.618034, 0, true, true, nullptr, 0, kFormat_radius, 1},
   {"lock", "Rational lock", "The theory", ParamKind::continuous, 0, 128, 0, 2, false, false, nullptr, 0, kFormat_lock, 2},
   {"mass", "Mass: off criticality", "The theory", ParamKind::continuous, -4, 4, 0, 0.01, false, false, nullptr, 0, kFormat_mass, 3},
+  {"gauge", "Gauge: the circle to its orbifold", "The theory", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_gauge, 3},
   {"shape", "Shape", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_shape, 2, nullptr, 0, kKeys_shape},
   {"channel", "Channel", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_channel, 2, nullptr, 0, kKeys_channel},
   {"flux", "Flux through the ring", "The ring", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_flux, 1},
@@ -231,6 +233,9 @@ inline const PresetValue kPreset54[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3
 inline const PresetValue kPreset55[] = {{p::theory, 6}, {p::isolated, 2}, {p::channel, 1}, {p::energy, 16}};
 inline const PresetValue kPreset56[] = {{p::radius, 1.618034}, {p::probe, 4}, {p::channel, 1}};
 inline const PresetValue kPreset57[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardyS, 2}, {p::cardySB, 2}, {p::channel, 1}};
+inline const PresetValue kPreset58[] = {{p::radius, 1}, {p::gauge, 0.5}};
+inline const PresetValue kPreset59[] = {{p::radius, 1.618034}, {p::gauge, 1}};
+inline const PresetValue kPreset60[] = {{p::radius, 2}, {p::gauge, 0.5}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -290,6 +295,9 @@ inline const Preset kPresets[] = {
   {"S-dual icosahedral: a cold ring heard hot", kPreset55, 4},
   {"S-dual quench: the strip with the brane at both ends", kPreset56, 3},
   {"S-dual Potts strip, free at both ends: its quench", kPreset57, 7},
+  {"Gauge halfway at R = 1: the twisted strings come in two octaves down", kPreset58, 2},
+  {"The golden circle gauged all the way: its orbifold, on the circle’s note", kPreset59, 2},
+  {"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note", kPreset60, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickups}, {113, p::rotation}, {114, p::radius}};
@@ -308,7 +316,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 58,
+    .presets = kPresets, .presetCount = 61,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,

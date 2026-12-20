@@ -29,7 +29,9 @@ quench), heard through the spinless states that boundary state holds. Or the rin
 into an **open strip** with a boundary state at each end, its states the open strings stretched
 between them, its chord the fusion of its two ends. And any of them can be heard in its **S-dual
 channel**, the same partition function with space and time swapped: a hot ring as the cold one
-with its Z, a quench as the strip between two copies of its boundary state. Nothing is sampled: every line is a state of the theory, counted
+with its Z, a quench as the strip between two copies of its boundary state. And the circle can be
+**gauged** part of the way to its orbifold, its reflection X → −X made a gauge symmetry by degrees:
+the states it turns over fade as the twisted strings come in. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -51,7 +53,8 @@ The controls come in four groups, each one part of the physics, and each drawn b
   picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
   c = 1, the Radius and its Rational lock on the two lines. **Mass** is here too: off criticality is
-  another theory, the massive one its mass flows to.
+  another theory, the massive one its mass flows to; and **Gauge**, on the circle, which gauges its
+  reflection part of the way to the orbifold at the same radius (§15).
 * **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
   Its Shape (a ring, or an open strip with a boundary at each end, §13), the Channel it is heard
   in (as struck, or S-dual, §14), a flux threaded through it, its rotation, the temperature it is held at before a probe strikes it, and how fast it cools.
@@ -984,6 +987,43 @@ negative); there Channel is hidden and the ring plays as struck. **Lines**, **Ri
 show what is heard: a quench's strip as a strip, a strip's quench as a ring, the dual ring turning
 the other way.
 
+### 15. Gauge: from the circle to its orbifold
+
+The orbifold is the circle with its reflection X → −X gauged: a ℤ₂ gauge field lives on the torus
+the ring sweeps out, and the partition function sums over the four ways it can wind, a twist (or
+none) round the ring and one in time (Dixon, Harvey, Vafa and Witten 1985; Ginsparg 1988):
+
+  Z_orb = ½ (Z₊₊ + Z₊₋ + Z₋₊ + Z₋₋),
+
+Z₊₊ the circle's own, Z₊₋ its trace with the reflection inserted (the states it keeps count +1,
+the ones it turns over −1), and Z₋₊ and Z₋₋ the twisted sectors: strings closed only up to the
+reflection, pinned at its two fixed points. **Gauge** g weighs the three twisted bundles by g/2 each,
+and the trivial one by what counts the vacuum once:
+
+  Z_g = (1 − g/2) Z₊₊ + (g/2)(Z₊₋ + Z₋₊ + Z₋₋) = (1 − g) Z_circle + g Z_orb.
+
+The torus's modular transformations permute the three twisted bundles among themselves (S swaps
+Z₊₋ and Z₋₊, T swaps Z₋₊ and Z₋₋) and leave the trivial one alone, so this is the one way to weigh
+them, the vacuum counted once, that is modular invariant at every g (the tests check it to 10⁻¹²),
+and the S-dual channel (§14) plays it too. At g = 0 the ring is the circle, at 1 the orbifold at the
+same radius, and between them a mixture of the two at one temperature: each state the reflection
+keeps counts once, each it turns over 1 − g (the currents ∂X and ∂̄X at Δ = 1, one of each pair of
+momentum and winding states ±(m, n), the odd oscillations), and each twisted state g: σ at Δ = ⅛,
+twice (once at each fixed point), and the twisted towers at 1⅛, 2⅛ …. The temperature is the one at
+which the mixture holds the strike's energy.
+
+The note stays the circle's lightest state, so the ring keeps its pitch as Gauge moves and the
+twisted lines come in where they sit against it: at R = 1, where the note is Δ = ½, σ is two
+octaves under it; it meets the note at R = 2, the Kosterlitz–Thouless point, and is over it past 2.
+At R = 1, Gauge all the way plays the circle at R = 2 (the orbifold at R = 1 is that circle, §1),
+two octaves down. **Theory space** draws the ring g of the way along a dashed line from the circle
+to its orbifold at the same radius, **States** the circle's states and the orbifold's, each lit by
+its share, and **Spectral flow** the twisted lines, dashed, as bright as g.
+
+A gauged ring is heated, and holds no flux (the reflection takes Φ to −Φ, so a ring threaded by one
+has no reflection to gauge) and no mass: Flux and Mass are hidden while Gauge is up, and a slide
+turns the ring. Rotation turns it as it turns the circle.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1027,7 +1067,8 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the massive free fermions
-                                      (2dcft-massive), the open strip (2dcft-strip) and the
+                                      (2dcft-massive), the open strip (2dcft-strip), the
+                                      circle gauged part of the way (2dcft-gauge) and the
                                       engine (2dcft-engine), for the plugins and the
                                       WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
@@ -1054,6 +1095,10 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   over 1/40 of a quantum (where its lightest lines are all of its sound, any a gap over them
   e^(−40), 174 dB, under).
   Between, it is exactly the ring at β′.
+* **Gauge heats only.** A gauged ring takes no operator probe or quench: those would need the
+  orbifold's operators and boundary states mixed with the circle's, its matrix elements between the
+  two theories' states. Nor does it take a mass: the massive orbifold is not built (the Dirac
+  point's masses are both even under the reflection, so it exists).
 * **A warm ring under an operator on the circle only.** T + T̄ is exact on a warm ring in every
   theory; the modulus, the lightest operator and any primary are computed warm on the circle alone,
   where the free boson gives their matrix elements in closed form, and elsewhere they hear a cold
@@ -1141,6 +1186,10 @@ lines. A probe's rings are trimmed the same way.
 * P. Ginsparg, "Curiosities at c = 1", *Nucl. Phys. B* 295, 153–170 (1988),
   [doi:10.1016/0550-3213(88)90249-0](https://doi.org/10.1016/0550-3213(88)90249-0): the moduli
   space of c = 1 theories, the orbifold line and the three isolated theories.
+* L. Dixon, J. A. Harvey, C. Vafa and E. Witten, "Strings on orbifolds", *Nucl. Phys. B* 261,
+  678–686 (1985), [doi:10.1016/0550-3213(85)90593-0](https://doi.org/10.1016/0550-3213(85)90593-0):
+  the orbifold's partition function as a sum over the twists round the torus, and its twisted
+  sectors (§15).
 * R. Dijkgraaf, E. Verlinde and H. Verlinde, "c = 1 conformal field theories on Riemann surfaces",
   *Commun. Math. Phys.* 115, 649–690 (1988),
   [doi:10.1007/BF01224132](https://doi.org/10.1007/BF01224132): the circle and orbifold theories

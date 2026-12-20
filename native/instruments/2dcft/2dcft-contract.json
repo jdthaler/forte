@@ -15,6 +15,7 @@
     {"id":"radius","kind":"continuous","min":1,"max":8,"def":1.618034,"step":0,"log":true},
     {"id":"lock","kind":"continuous","min":0,"max":128,"def":0,"step":2,"log":false},
     {"id":"mass","kind":"continuous","min":-4,"max":4,"def":0,"step":0.01,"log":false},
+    {"id":"gauge","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
     {"id":"shape","kind":"choice","def":"ring","options":["ring","strip"]},
     {"id":"channel","kind":"choice","def":"direct","options":["direct","dual"]},
     {"id":"flux","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
@@ -121,6 +122,9 @@
     {"name":"S-dual Ising: a hard strike heard cold, brightening as it cools","values":{"theory":"minimal","series":"A","m":3,"channel":"dual","cooling":4}},
     {"name":"S-dual icosahedral: a cold ring heard hot","values":{"theory":"isolated","isolated":"icosahedral","channel":"dual","energy":16}},
     {"name":"S-dual quench: the strip with the brane at both ends","values":{"radius":1.618034,"probe":"quench","channel":"dual"}},
-    {"name":"S-dual Potts strip, free at both ends: its quench","values":{"theory":"minimal","series":"D","m":5,"shape":"strip","cardyS":2,"cardySB":2,"channel":"dual"}}
+    {"name":"S-dual Potts strip, free at both ends: its quench","values":{"theory":"minimal","series":"D","m":5,"shape":"strip","cardyS":2,"cardySB":2,"channel":"dual"}},
+    {"name":"Gauge halfway at R = 1: the twisted strings come in two octaves down","values":{"radius":1,"gauge":0.5}},
+    {"name":"The golden circle gauged all the way: its orbifold, on the circle’s note","values":{"radius":1.618034,"gauge":1}},
+    {"name":"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note","values":{"radius":2,"gauge":0.5}}
   ]
 }

@@ -12,6 +12,7 @@
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/press.h"
+#include "2dcft-gauge.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
@@ -68,6 +69,11 @@ struct Scratch {
 // the direct one is, its lightest line on the key's note. Not under a flux (its dual has a twist in time, a chemical
 // potential: weights of both signs, nothing a ring can hold), a mass (no longer conformal), or on a strip with two
 // different ends (its closed channel's weights, ⟨a|j⟩⟨j|b⟩, can be negative): those play directly.
+//
+// A heated circle can also be gauged part of the way to its orbifold (Gauge, 2dcft-gauge.h): the mixture
+// (1 − g) Z_circle + g Z_orb at one temperature, its states the circle's (the reflection's odd ones weighing 1 − g)
+// and the twisted sectors' (g), its gap the circle's on the note. It holds no flux and no mass (a flux is not even
+// under the reflection, and the massive orbifold is not built), and is modular invariant, so it has its dual channel.
 class Ring {
  public:
   Ring() { moving.resize(MAX_FAMILIES); tables.reserve(); }
@@ -80,8 +86,8 @@ class Ring {
   // through it (flux quanta, the circle's: 2dcft-model.h fluxOf), its twisted sector's. With a mass mu = mL/2π
   // (≠ 0) on a free-fermion point (the Ising model, the circle at R = √2: 2dcft-massive.h), heated, it is that
   // free fermion off criticality.
-  // dual: in its S-dual channel, where it has one (above).
-  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0, double mu = 0, bool dual = false);
+  // dual: in its S-dual channel, where it has one (above). g: a heated circle's Gauge, 0 to 1 (above).
+  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0, double mu = 0, bool dual = false, double g = 0);
   // Its strongest lines, up to K, each with power over LINE_FLOOR of the ring's: their keys
   // (Family::key), frequencies (Hz) and amplitudes (Σ a²/2 = eps, for all the ring's lines), in key
   // order; and as heard by a second pickup theta (radians) round the ring, each line's phase
@@ -100,6 +106,7 @@ class Ring {
   double flux = 0; // through it, in flux quanta (Φ/Φ₀; the circle only)
   massive::Kind kind = massive::NONE; // the free fermion it is, when it has a mass (heated: 2dcft-massive.h)
   double mass = 0;  // and its μ = mL/2π (0 when it is none)
+  double gauge = 0; // how far its reflection is gauged, 0 (the circle) to 1 (the orbifold): a heated circle's only, else 0
   double gap = 1, beta = 0, Z = 1, mean = 0; // (what it plays: crossed, the dual channel's)
   bool crossed = false; // playing its S-dual channel (update's dual, where it has one)
   double direct = 0;    // the β its energy gives in the direct channel (β itself, uncrossed)
@@ -133,10 +140,11 @@ class Ring {
   Ensemble solved{};
   double solvedR = -1, solvedOmega = 0, solvedA = 0;
   double solvedMu = NAN, solvedAf = 0; // (a massive ring's: the μ and the fermions' flux its last ensemble was at)
+  double solvedG = 0; // (and the Gauge it was at)
   massive::Casimir cas{}, cas0{}; // and its ground states' energies, at casMu under casAf and with no flux
   double casMu = NAN, casAf = NAN;
   int nMoving = 0, nFixed = 0;
-  double encR = -1, encCut = -1, encA = -1;
+  double encR = -1, encCut = -1, encA = -1, encG = -1;
   double a = 0; // fluxOf(flux) on the circle, else 0
 };
 
@@ -248,6 +256,7 @@ class CftEngine : public Engine {
     double flux = 0;     // the flux through it now (flux quanta): Flux, and its note's own slide
     double specA = 0;    // and fluxOf of the flux its spectrum's weights were computed at
     double mass = 0;     // its mass μ = mL/2π now: Mass, and its note's own slide (a free-fermion point's ring takes it: 2dcft-massive.h)
+    double gauge = 0;    // how far its reflection is gauged now: Gauge, gliding (a heated circle takes it: Ring)
     double specTheta = 0, specKT = 0; // and the pickups' angle and Ring temperature they were computed at
     Press press;
     // its oscillators: slots, and the ones sounding in key order
