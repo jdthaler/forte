@@ -3594,14 +3594,14 @@ inline const forte::FormatSegment kF1789[] = {{kNoLimit, "n = ", "", 1, 0, 0, fa
 inline const Case kC1789[] = {{-6, "n = -6"}, {-4, "n = -4"}, {-2, "n = -2"}, {0, "n = 0"}, {2, "n = 2"}, {4, "n = 4"}, {6, "n = 6"}};
 inline const forte::FormatSegment kF1790[] = {{kNoLimit, "№ ", "", 1, 0, 0, false, false, false, false}};
 inline const Case kC1790[] = {{1, "№ 1"}, {9, "№ 9"}, {17, "№ 17"}, {25, "№ 25"}, {32, "№ 32"}, {40, "№ 40"}, {48, "№ 48"}};
-inline const forte::FormatSegment kF1791[] = {{kNoLimit, "x = ", " πR", 1, 0, 2, false, false, false, false}};
-inline const Case kC1791[] = {{0, "x = 0.00 πR"}, {0.17, "x = 0.17 πR"}, {0.33, "x = 0.33 πR"}, {0.5, "x = 0.50 πR"}, {0.67, "x = 0.67 πR"}, {0.8300000000000001, "x = 0.83 πR"}, {1, "x = 1.00 πR"}};
+inline const forte::FormatSegment kF1791[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
+inline const Case kC1791[] = {{0, "0°"}, {30, "30°"}, {60, "60°"}, {90, "90°"}, {120, "120°"}, {150, "150°"}, {180, "180°"}};
 inline const forte::FormatSegment kF1792[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
 inline const Case kC1792[] = {{1, "r = 1"}, {6, "r = 6"}, {10, "r = 10"}, {15, "r = 15"}, {20, "r = 20"}, {24, "r = 24"}, {29, "r = 29"}};
 inline const forte::FormatSegment kF1793[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
 inline const Case kC1793[] = {{1, "s = 1"}, {6, "s = 6"}, {11, "s = 11"}, {16, "s = 16"}, {20, "s = 20"}, {25, "s = 25"}, {30, "s = 30"}};
-inline const forte::FormatSegment kF1794[] = {{kNoLimit, "x = ", " πR", 1, 0, 2, false, false, false, false}};
-inline const Case kC1794[] = {{0, "x = 0.00 πR"}, {0.17, "x = 0.17 πR"}, {0.33, "x = 0.33 πR"}, {0.5, "x = 0.50 πR"}, {0.67, "x = 0.67 πR"}, {0.8300000000000001, "x = 0.83 πR"}, {1, "x = 1.00 πR"}};
+inline const forte::FormatSegment kF1794[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
+inline const Case kC1794[] = {{0, "0°"}, {30, "30°"}, {60, "60°"}, {90, "90°"}, {120, "120°"}, {150, "150°"}, {180, "180°"}};
 inline const forte::FormatSegment kF1795[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
 inline const Case kC1795[] = {{1, "r = 1"}, {6, "r = 6"}, {10, "r = 10"}, {15, "r = 15"}, {20, "r = 20"}, {24, "r = 24"}, {29, "r = 29"}};
 inline const forte::FormatSegment kF1796[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
@@ -5441,10 +5441,10 @@ inline const Vector kAll[] = {
   {"2dcft.momentum", {"momentum", "", "", forte::ParamKind::continuous, -6, 6, 1, 1, false, false, nullptr, 0, kF1788, 1}, kC1788, 8},
   {"2dcft.winding", {"winding", "", "", forte::ParamKind::continuous, -6, 6, 0, 1, false, false, nullptr, 0, kF1789, 1}, kC1789, 7},
   {"2dcft.primary", {"primary", "", "", forte::ParamKind::continuous, 1, 48, 1, 1, false, false, nullptr, 0, kF1790, 1}, kC1790, 7},
-  {"2dcft.braneAt", {"braneAt", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF1791, 1}, kC1791, 7},
+  {"2dcft.braneAt", {"braneAt", "", "", forte::ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kF1791, 1}, kC1791, 7},
   {"2dcft.cardyR", {"cardyR", "", "", forte::ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kF1792, 1}, kC1792, 7},
   {"2dcft.cardyS", {"cardyS", "", "", forte::ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kF1793, 1}, kC1793, 7},
-  {"2dcft.braneAtB", {"braneAtB", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF1794, 1}, kC1794, 7},
+  {"2dcft.braneAtB", {"braneAtB", "", "", forte::ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kF1794, 1}, kC1794, 7},
   {"2dcft.cardyRB", {"cardyRB", "", "", forte::ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kF1795, 1}, kC1795, 7},
   {"2dcft.cardySB", {"cardySB", "", "", forte::ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kF1796, 1}, kC1796, 7},
   {"2dcft.pulse", {"pulse", "", "", forte::ParamKind::continuous, 0.01, 0.2, 0.06, 0, true, false, nullptr, 0, kF1797, 1}, kC1797, 8},

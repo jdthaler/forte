@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, boundaryStates, keptQuench, endName, stripEnds } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -1835,7 +1835,7 @@ test('a quench lets the ring go from the boundary state the controls name: Ising
   const free = hear({ ...controlsOf('A3'), cardyS: 2 }), fixed = hear(controlsOf('A3'));
   assert.ok(amp(free, 1) < 1e-3 * amp(free, 8), `free: the note ${dB((amp(free, 1) / amp(free, 8)) ** 2).toFixed(1)} dB under ε`);
   assert.ok(amp(fixed, 1) > 0.3 * amp(fixed, 8), 'fixed: the note');
-  const middle = hear({ theory: 'orbifold', radius: 2, braneAt: 0.5 }), end = hear({ theory: 'orbifold', radius: 2 });
+  const middle = hear({ theory: 'orbifold', radius: 2, braneAt: 90 }), end = hear({ theory: 'orbifold', radius: 2 });
   for (const k of [1, 9]) assert.ok(amp(middle, k) < 1e-3 * amp(middle, 4), `halfway: nothing at ${k} × the note`);
   assert.ok(amp(end, 1) > 0.3 * amp(end, 4), 'at an end: the note (m = 1 and the twisted state)');
   const R = 1.2, wrapped = hear({ radius: R, brane: 'neumann' });
@@ -1999,19 +1999,46 @@ test('the strips of the Ising and three-state Potts models are Cardy\'s: up to u
     assert.deepEqual(M.stripLines('D5', 1, 6, a, b), M.stripLines('D5', 1, 6, c, d), `(${a.r}, ${a.s}) to (${b.r}, ${b.s}) as (${c.r}, ${c.s}) to (${d.r}, ${d.s})`);
   }
 });
+test('the Ring view\'s tags step through a minimal model\'s boundary states, each once: Ising up, free and down, the three-state Potts model\'s eight for a quench (Cardy; Affleck, Oshikawa and Saleur); every label the sliders reach is one of them, kept as the engine keeps it, which a quench of the label and of its kept one sounds alike; a brane\'s place in degrees is the model\'s at = φ/180°', () => {
+  const names = (o, quench) => boundaryStates(P(o), quench).map((k) => endName(theoryId(P(o)), k));
+  assert.deepEqual(names(controlsOf('A3'), true), ['up', 'free', 'down']);
+  assert.deepEqual(names(controlsOf('A3'), false), ['up', 'free', 'down']);
+  assert.deepEqual(names(controlsOf('D5'), true), ['A', 'free', 'B', 'C', 'mixed BC', 'new', 'mixed AC', 'mixed AB']);
+  assert.equal(boundaryStates(P(controlsOf('D5')), false).length, 16, 'a Potts strip\'s ends: (x, a) and (5 − x, a) apart');
+  assert.equal(boundaryStates(P(controlsOf('A4')), true).length, 6, 'the tricritical Ising model: one for each primary');
+  assert.deepEqual(boundaryStates(P()), [], 'none on the lines');
+  for (const id of ['A3', 'A4', 'A7', 'D5', 'D8', 'E11', 'E12']) {
+    const c = controlsOf(id), list = boundaryStates(P(c), true), m = +id.slice(1);
+    assert.equal(new Set(list.map((k) => `${k.r} ${k.s}`)).size, list.length, `${id}: each once`);
+    for (let r = 1; r <= 29; r++) for (let sv = 1; sv <= 30; sv++) {
+      const k = keptQuench(P({ ...c, cardyR: r, cardyS: sv }));
+      assert.ok(list.some((x) => x.r === k.r && x.s === k.s), `${id}: (${r}, ${sv}) kept as (${k.r}, ${k.s}), which the tags offer`);
+    }
+    // the engine keeps it alike: a quench of a label sounds as one of its kept label does (bit for bit)
+    const far = { ...c, probe: 'quench', cooling: 20, energy: 4, cardyR: m - 1, cardyS: 2 }, k = keptQuench(P(far));
+    const ev = [[0, 'on', 45, 1]], x = mono(P(far), ev, 0.2), y = mono(P({ ...far, cardyR: k.r, cardyS: k.s }), ev, 0.2);
+    assert.ok(x.every((v, i) => v === y[i]), `${id}: (${m - 1}, 2) and its kept (${k.r}, ${k.s}) sound alike`);
+  }
+  assert.deepEqual(keptQuench(P({ brane: 'neumann', braneAt: 72 })), { neumann: true, at: 0 }, 'the circle: every point alike');
+  assert.deepEqual(keptQuench(P({ theory: 'orbifold', braneAt: 72 })), { neumann: false, at: 0.4 });
+  assert.deepEqual(stripEnds(P({ braneAt: 90, braneAtB: 180 })).a.at, 0.5);
+  assert.equal(endName('circle', stripEnds(P({ braneAtB: 72 })).b), 'Dirichlet at 72°');
+  assert.equal(endName('orbifold', stripEnds(P({ braneAtB: 180 })).b, true), 'frac 180°');
+});
 // The controls of a strip, as the page and the engine read them: end a the quench's boundary state, end b its own
 const stripP = (o = {}) => P({ shape: 'strip', cooling: 20, energy: 4, ...o });
-const endsOf = (p) => ({ a: { neumann: p.brane === 'neumann', at: p.braneAt, r: p.cardyR, s: p.cardyS }, b: { neumann: p.braneB === 'neumann', at: p.braneAtB, r: p.cardyRB, s: p.cardySB } });
+// (a brane's place: Brane position is the angle φ = X/R round the target in degrees, the model's at = φ/180°: X = at·πR)
+const endsOf = (p) => ({ a: { neumann: p.brane === 'neumann', at: p.braneAt / 180, r: p.cardyR, s: p.cardyS }, b: { neumann: p.braneB === 'neumann', at: p.braneAtB / 180, r: p.cardyRB, s: p.cardySB } });
 const STRIPS = [
   ['Ising, up to down', { ...controlsOf('A3'), cardySB: 3 }],
   ['Ising, free to free', { ...controlsOf('A3'), cardyS: 2, cardySB: 2 }],
   ['Potts, A to B', { ...controlsOf('D5'), cardySB: 3 }],
   ['tricritical Ising, (1, 2) to (2, 2)', { ...controlsOf('A4'), cardyS: 2, cardyRB: 2, cardySB: 2 }],
-  ['circle, Dirichlet 0.3 apart', { radius: 1.618034, braneAtB: 0.3 }],
+  ['circle, Dirichlet 54° apart', { radius: 1.618034, braneAtB: 54 }],
   ['circle, Dirichlet to Neumann', { radius: 2.2, braneB: 'neumann' }],
-  ['circle, Neumann, Wilson lines 0.5 apart', { radius: 1.3, brane: 'neumann', braneB: 'neumann', braneAtB: 0.5 }],
-  ['orbifold, two bulk branes', { theory: 'orbifold', radius: 2, braneAt: 0.2, braneAtB: 0.55 }],
-  ['orbifold, a fractional brane at each end', { theory: 'orbifold', radius: 1.7, braneAt: 0, braneAtB: 1 }],
+  ['circle, Neumann, Wilson lines 90° apart', { radius: 1.3, brane: 'neumann', braneB: 'neumann', braneAtB: 90 }],
+  ['orbifold, two bulk branes', { theory: 'orbifold', radius: 2, braneAt: 36, braneAtB: 99 }],
+  ['orbifold, a fractional brane at each end', { theory: 'orbifold', radius: 1.7, braneAt: 0, braneAtB: 180 }],
 ];
 test('a strip in the engine: each key\'s strip sounds its gap on the key\'s note (within 0.3 ¢), and the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), heat shared out over the open strings\' states between its ends; its sound\'s power is OUT² × the strike\'s energy; both pickups hear it alike', () => {
   for (const [what, o] of STRIPS) {

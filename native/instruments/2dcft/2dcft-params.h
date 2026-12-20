@@ -70,13 +70,13 @@ inline const FormatSegment kFormat_primary[] = {{kNoLimit, "№ ", "", 1, 0, 0, 
 inline const char *const kChoices_brane[] = {"Dirichlet: a brane at a point", "Neumann: a brane wrapped round the circle"};
 inline const char *const kKeys_brane[] = {"dirichlet", "neumann"};
 namespace brane_ { enum : int { dirichlet, neumann }; }
-inline const FormatSegment kFormat_braneAt[] = {{kNoLimit, "x = ", " πR", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_braneAt[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cardyR[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cardyS[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_braneB[] = {"Dirichlet: a brane at a point", "Neumann: a brane wrapped round the circle"};
 inline const char *const kKeys_braneB[] = {"dirichlet", "neumann"};
 namespace braneB_ { enum : int { dirichlet, neumann }; }
-inline const FormatSegment kFormat_braneAtB[] = {{kNoLimit, "x = ", " πR", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_braneAtB[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cardyRB[] = {{kNoLimit, "r = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cardySB[] = {{kNoLimit, "s = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_pulse[] = {{kNoLimit, "", " periods", 1, 0, 3, false, false, false, false}};
@@ -153,11 +153,11 @@ inline const ParamInfo kParams[p::count] = {
   {"winding", "Winding n", "The key", ParamKind::continuous, -6, 6, 0, 1, false, false, nullptr, 0, kFormat_winding, 1},
   {"primary", "Primary", "The key", ParamKind::continuous, 1, 48, 1, 1, false, false, nullptr, 0, kFormat_primary, 1},
   {"brane", "Boundary condition", "The key", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_brane, 2, nullptr, 0, kKeys_brane},
-  {"braneAt", "Brane position", "The key", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_braneAt, 1},
+  {"braneAt", "Brane position", "The key", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAt, 1},
   {"cardyR", "Cardy state r", "The key", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyR, 1},
   {"cardyS", "Cardy state s", "The key", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardyS, 1},
   {"braneB", "End b: boundary condition", "The key", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneB, 2, nullptr, 0, kKeys_braneB},
-  {"braneAtB", "End b: brane position", "The key", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_braneAtB, 1},
+  {"braneAtB", "End b: brane position", "The key", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtB, 1},
   {"cardyRB", "End b: Cardy state r", "The key", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyRB, 1},
   {"cardySB", "End b: Cardy state s", "The key", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardySB, 1},
   {"pulse", "Probe time", "The key", ParamKind::continuous, 0.01, 0.2, 0.06, 0, true, false, nullptr, 0, kFormat_pulse, 1},
@@ -229,7 +229,7 @@ inline const PresetValue kPreset30[] = {{p::probe, 4}, {p::theory, 3}, {p::serie
 inline const PresetValue kPreset31[] = {{p::probe, 4}, {p::theory, 7}, {p::k, 5}, {p::energy, 4}};
 inline const PresetValue kPreset32[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::cardyS, 2}, {p::energy, 4}};
 inline const PresetValue kPreset33[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::cardyS, 2}, {p::energy, 4}};
-inline const PresetValue kPreset34[] = {{p::probe, 4}, {p::theory, 5}, {p::radius, 2}, {p::braneAt, 0.5}, {p::energy, 4}};
+inline const PresetValue kPreset34[] = {{p::probe, 4}, {p::theory, 5}, {p::radius, 2}, {p::braneAt, 90}, {p::energy, 4}};
 inline const PresetValue kPreset35[] = {{p::probe, 4}, {p::brane, 1}, {p::radius, 1.2}, {p::energy, 4}};
 inline const PresetValue kPreset36[] = {{p::probe, 5}, {p::radius, 1}, {p::momentum, 1}, {p::winding, 1}, {p::ringTemp, 1}, {p::pickupR, 90}, {p::cooling, 2.5}};
 inline const PresetValue kPreset37[] = {{p::probe, 5}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::primary, 7}, {p::cooling, 2.5}};
@@ -247,7 +247,7 @@ inline const PresetValue kPreset48[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3
 inline const PresetValue kPreset49[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardyS, 2}, {p::cardySB, 2}};
 inline const PresetValue kPreset50[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySB, 3}};
 inline const PresetValue kPreset51[] = {{p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::shape, 1}, {p::cardyS, 2}, {p::cardyRB, 2}, {p::cardySB, 2}};
-inline const PresetValue kPreset52[] = {{p::shape, 1}, {p::braneAtB, 0.4}};
+inline const PresetValue kPreset52[] = {{p::shape, 1}, {p::braneAtB, 72}};
 inline const PresetValue kPreset53[] = {{p::radius, 2.2}, {p::shape, 1}, {p::braneB, 1}};
 inline const PresetValue kPreset54[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::channel, 1}, {p::cooling, 4}};
 inline const PresetValue kPreset55[] = {{p::theory, 6}, {p::isolated, 2}, {p::channel, 1}, {p::energy, 16}};

@@ -1204,8 +1204,9 @@ void CftEngine::noteOn(int key, double velocity) {
   if (!probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
   // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name: heated
   const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
-  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
-                                                       {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB], (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
+  // (a brane's place: Brane position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
+  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
+                                                       {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
                                 : strip::Ends{};
   if (open) probe = HEAT;
   // gauged part of the way to its orbifold (Gauge: Ring), a circle has no operator probe or boundary state built here either
@@ -1217,7 +1218,7 @@ void CftEngine::noteOn(int key, double velocity) {
   if (probe != HEAT && P[p::mass] + slideMass(key, to) != 0 && massive::kindOf(theory, strikeR) != massive::NONE) probe = HEAT;
   const Primary primary = probe == PRIMARY ? asked : Primary{};
   // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
-  const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
+  const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;

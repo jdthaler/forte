@@ -344,8 +344,9 @@ const keptEnd = (P, end, kind) => {
   return { r, s };
 };
 const sameEnds = (P) => {
-  const a = keptEnd(P, { at: P.braneAt, r: P.cardyR, s: P.cardyS }, P.brane);
-  const b = keptEnd(P, { at: P.braneAtB, r: P.cardyRB, s: P.cardySB }, theoryId(P) === 'orbifold' ? P.brane : P.braneB);
+  const { a: ea, b: eb } = stripEnds(P);
+  const a = keptEnd(P, ea, P.brane);
+  const b = keptEnd(P, eb, theoryId(P) === 'orbifold' ? P.brane : P.braneB);
   return Object.keys(a).every((k) => a[k] === b[k]);
 };
 // Where a strike has an S-dual channel (2dcft-engine.h Ring): a heated ring, a quench where the theory has strips, a strip
@@ -520,20 +521,53 @@ export const cardyOf = (P) => {
 // with a choice of two (the two c = 1 lines and the minimal models), at criticality
 export const stripable = (P) => ['circle', 'orbifold'].includes(theoryId(P)) || /^[ADE]\d+$/.test(theoryId(P));
 export const opened = (P) => P.shape === 'strip' && stripable(P);
-// A strip's two ends as the controls name them: end a the quench's boundary state, end b its own (2dcft-strip.h Ends)
-export const stripEnds = (P) => ({ a: { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }, b: { neumann: P.braneB === 'neumann', at: P.braneAtB, r: P.cardyRB, s: P.cardySB } });
+// A strip's two ends as the controls name them: end a the quench's boundary state, end b its own (2dcft-strip.h Ends), a
+// brane's place as the engine takes it, at = φ/180° (X = at·πR: Brane position is the angle φ = X/R round the target)
+export const stripEnds = (P) => ({ a: { neumann: P.brane === 'neumann', at: P.braneAt / 180, r: P.cardyR, s: P.cardyS }, b: { neumann: P.braneB === 'neumann', at: P.braneAtB / 180, r: P.cardyRB, s: P.cardySB } });
+// A quench's boundary state as the engine keeps it (2dcft-engine.cpp keptBoundary): on the lines a brane's kind, and on
+// the orbifold its place (the circle's is any point alike); on a minimal model end a's label as a strip keeps it (keptEnd),
+// on D and E with the A side's index the smaller of x and hA − x (they weigh the states alike)
+const quenchKept = (P, k) => {
+  const g = graphOf(P);
+  if (!g) return k;
+  const m = +theoryId(P).slice(1), onS = g.side === 's', hA = onS ? m : m + 1, x = onS ? k.r : k.s, y = Math.min(x, hA - x);
+  return onS ? { r: y, s: k.s } : { r: k.r, s: y };
+};
+export const keptQuench = (P) => {
+  const t = theoryId(P), { a } = stripEnds(P);
+  if (t === 'circle') return { neumann: a.neumann, at: 0 };
+  if (t === 'orbifold') return { neumann: a.neumann, at: Math.max(0, Math.min(1, a.at)) };
+  return /^[ADE]\d+$/.test(t) ? quenchKept(P, keptEnd(P, a)) : { r: 1, s: 1 };
+};
+// The boundary states of a minimal model, in the order a tag in the Ring view steps through them (2dcft-main.js), as
+// the controls name them: each Kac label once as a strip's end keeps it (keptEnd: r then s, as the sliders run), and
+// for a quench (quench) once more as it keeps them (on D and E, x and hA − x alike). None off the minimal models.
+export const boundaryStates = (P, quench = false) => {
+  const t = theoryId(P);
+  if (!/^[ADE]\d+$/.test(t)) return [];
+  const m = +t.slice(1), g = graphOf(P), seen = new Set(), out = [];
+  for (let r = 1; r <= (g?.side === 'r' ? g.nodes : m - 1); r++) {
+    for (let s = 1; s <= (g?.side === 's' ? g.nodes : m); s++) {
+      const k = quench ? quenchKept(P, keptEnd(P, { r, s })) : keptEnd(P, { r, s });
+      if (!seen.has(`${k.r} ${k.s}`)) { seen.add(`${k.r} ${k.s}`); out.push(k); }
+    }
+  }
+  return out;
+};
 // An end by name, as the strip keeps it (2dcft-strip.h kept: an A-series label with the smaller r): a brane on the two
 // lines and where it stands; on the Ising model and the three-state Potts model the boundary condition it is (Cardy
 // 1989; Affleck, Oshikawa and Saleur 1998: the spins fixed, kept out of one state, free, or their new one); elsewhere
 // its labels, the Kac label (r, s) on the A series, a node of the graph and a Kac index on the D and E.
 const ISING_ENDS = { '1 1': 'up', '1 3': 'down', '1 2': 'free' };
 const POTTS_ENDS = { '1 1': 'A', '1 3': 'B', '1 4': 'C', '1 2': 'free', '2 1': 'mixed BC', '2 3': 'mixed AC', '2 4': 'mixed AB', '2 2': 'new' };
-// (short: a few characters, for a label on a drawing)
+// (short: a few characters, for a label on a drawing). A brane's place is its angle round the target, φ = X/R (a Wilson
+// line's θ), in degrees, as Brane position gives it.
 export const endName = (t, b, short = false) => {
   if (t === 'circle' || t === 'orbifold') {
-    if (b.neumann) return short ? `N ${b.at.toFixed(2)}π` : `Neumann, θ = ${b.at.toFixed(2)}π`;
-    if (t === 'orbifold' && (b.at <= 0 || b.at >= 1)) return short ? `frac ${b.at <= 0 ? '0' : 'πR'}` : `fractional, X = ${b.at <= 0 ? '0' : 'πR'}`;
-    return short ? `D ${b.at.toFixed(2)}πR` : `Dirichlet, X = ${b.at.toFixed(2)}πR`;
+    const deg = `${Math.round(Math.max(0, Math.min(1, b.at)) * 180)}°`;
+    if (b.neumann) return short ? `N ${deg}` : `Neumann, θ = ${deg}`;
+    if (t === 'orbifold' && (b.at <= 0 || b.at >= 1)) return short ? `frac ${deg}` : `fractional at ${deg} (X = ${b.at <= 0 ? '0' : 'πR'})`;
+    return short ? `D ${deg}` : `Dirichlet at ${deg}`;
   }
   const key = `${b.r} ${b.s}`;
   if (t === 'A3' && ISING_ENDS[key]) return ISING_ENDS[key];
@@ -667,9 +701,8 @@ export const GROUPS = [
       { id: 'brane', label: 'Boundary condition', type: 'select', def: 'dirichlet', showIf: braneOn,
         options: [['dirichlet', 'Dirichlet: a brane at a point'], ['neumann', 'Neumann: a brane wrapped round the circle']],
         hint: 'Which brane a quench lets the ring go from, on the circle and the orbifold. Dirichlet: the field X held at one point all round the ring, which holds every momentum m and none of the windings: the ladder 1, 4, 9, 16 … × the note (Δ = m²/2R²), each with paired oscillations 4R² × the note apart above it. Neumann: X left free and its dual held instead, which holds every winding n and none of the momenta: Δ = n²R²/2, its lowest line R⁴ × the note up to R = 2 (past it the first oscillation’s, 4R²), so the note itself is gone and the sound is high, 2 octaves up by R = 1.41 and 4 by R = 2. R and 1/R are one theory, and Neumann at R is Dirichlet at 1/R: at R = 1 the two sound alike. On an open strip it is the brane at the strip’s end a (and End b: boundary condition the other’s). Applies to new notes.' },
-      { id: 'braneAt', label: 'Brane position', min: 0, max: 1, def: 0, step: 0.01, showIf: braneAlong,
-        fmt: (v, P) => (P && P.brane === 'neumann' ? `θ = ${v.toFixed(2)} π` : `x = ${v.toFixed(2)} πR`),
-        hint: 'Where on the orbifold’s segment the brane stands, from X = 0 to X = πR (Neumann: the Wilson line it carries, from 0 to π). At either end it is a fractional brane, stuck to the fixed point: half a brane at a point, with the twisted states there, Δ = ⅛, ⅛ + 1, ⅛ + 2 …. Anywhere between, it is a brane with its mirror image, which holds no twisted state, and momentum m (Neumann: winding) by cos²(πm·x): halfway, only the even ones, the ladder 4, 16, 36 … × the note, two octaves up; a third of the way, every third at full strength and the others at a quarter. Moving it off an end drops the twisted lines at once. On an open strip it is end a’s place, on the circle too, from X = 0 half way round to X = πR. Applies to new notes.' },
+      { id: 'braneAt', label: 'Brane position', min: 0, max: 180, def: 0, step: 1, showIf: braneAlong, fmt: (v) => `${v.toFixed(0)}°`,
+        hint: 'Where the brane stands on the target, as the angle φ = X/R round it from X = 0 (Neumann: the Wilson line it carries, θ, round the dual circle), from 0° to 180°: as the pickups’ places are angles round the ring, a brane’s is an angle round the circle the field X lives on, whatever its radius. On the orbifold its segment runs from 0° to 180°, X = 0 to πR, its two fixed points at the ends. At either end it is a fractional brane, stuck to the fixed point: half a brane at a point, with the twisted states there, Δ = ⅛, ⅛ + 1, ⅛ + 2 …. Anywhere between, it is a brane with its mirror image, which holds no twisted state, and momentum m (Neumann: winding) by cos²(mφ): at 90°, halfway, only the even ones, the ladder 4, 16, 36 … × the note, two octaves up; at 60°, a third of the way, every third at full strength and the others at a quarter. Moving it off an end drops the twisted lines at once. On an open strip it is end a’s place, on the circle too, from 0° half way round it to 180°. The Ring view draws it on a small dial of the target at the ring’s end (or in its middle, for a quench): drag the dial to move it. Applies to new notes.' },
       { id: 'cardyR', label: 'Cardy state r', min: 1, max: 29, def: 1, step: 1, showIf: cardyOn,
         stops: (P) => { if (!cardyOn(P)) return upTo(1, 29); const m = +theoryId(P).slice(1), g = graphOf(P); return upTo(1, g?.side === 'r' ? g.nodes : m - 1); },
         fmt: (v, P) => { if (!P || !cardyOn(P)) return `r = ${Math.round(v)}`; const c = cardyOf({ ...P, cardyR: v }); return c.graph?.side === 'r' ? `node ${c.r} of ${c.graph.name}` : `r = ${c.r}`; },
@@ -684,10 +717,9 @@ export const GROUPS = [
         hint: 'With Cardy state r, the boundary state a quench lets a minimal model go from (see Cardy state r). On the A series (r, s) is a Kac label, held to the table (1 ≤ s ≤ m), and the readout gives its h_(r,s); (r, s) and (m − r, m + 1 − s) are one label and one boundary state. On the D and E series one of the two is a node of the series’ graph, which the readout names, and the other a Kac index. Applies to new notes.' },
       { id: 'braneB', label: 'End b: boundary condition', type: 'select', def: 'dirichlet', showIf: (P) => endBOn(P) && theoryId(P) === 'circle',
         options: [['dirichlet', 'Dirichlet: a brane at a point'], ['neumann', 'Neumann: a brane wrapped round the circle']],
-        hint: 'The brane at a strip’s other end, b, on the circle (its end a is Boundary condition’s). Both Dirichlet: the strings stretched from one point of the circle to the other, winding w times round it, h = R²(w + δ)² + N, δ the two points’ distance apart round the circle (as a fraction of it), each with its oscillations; both Neumann the same in the T-dual, (w + δ)²/R² + N, δ their Wilson lines’ difference. One of each: the field is held at one end and free at the other, its modes half-integers, h = 1/16 + K/2, a harmonic series on half a level whatever the radius. On the orbifold both ends take end a’s kind. Applies to new notes.' },
-      { id: 'braneAtB', label: 'End b: brane position', min: 0, max: 1, def: 0, step: 0.01, showIf: endBOn,
-        fmt: (v, P) => (P && P.brane === 'neumann' ? `θ = ${v.toFixed(2)} π` : `x = ${v.toFixed(2)} πR`),
-        hint: 'Where the brane at a strip’s end b stands (Neumann: its Wilson line), as Brane position does for end a: on the circle from X = 0 half way round it to X = πR, on the orbifold along its segment, a fractional brane at either end of it. Only the two ends’ distance apart counts on the circle: moving one stretches the strings that wind one way round and shortens those that wind the other, so each pair of winding lines splits, one coming down and one going up, while the oscillations’ lines stay where they are; half way round, the two shortest strings are equal and the ground state is two. Applies to new notes.' },
+        hint: 'The brane at a strip’s other end, b, on the circle (its end a is Boundary condition’s). Both Dirichlet: the strings stretched from one point of the circle to the other, winding w times round it, h = R²(w + δ)² + N, δ = (φ_a − φ_b)/360° the two points’ angle apart as a fraction of a turn, each with its oscillations; both Neumann the same in the T-dual, (w + δ)²/R² + N, δ their Wilson lines’ difference over 360°. One of each: the field is held at one end and free at the other, its modes half-integers, h = 1/16 + K/2, a harmonic series on half a level whatever the radius. On the orbifold both ends take end a’s kind. Applies to new notes.' },
+      { id: 'braneAtB', label: 'End b: brane position', min: 0, max: 180, def: 0, step: 1, showIf: endBOn, fmt: (v) => `${v.toFixed(0)}°`,
+        hint: 'Where the brane at a strip’s end b stands, as the angle φ = X/R round the target (Neumann: its Wilson line θ), as Brane position does for end a: on the circle from 0° half way round it to 180°, on the orbifold along its segment, a fractional brane at either end of it. Only the two ends’ angle apart counts on the circle: moving one stretches the strings that wind one way round and shortens those that wind the other, so each pair of winding lines splits, one coming down and one going up, while the oscillations’ lines stay where they are; at 180° apart, half way round, the two shortest strings are equal and the ground state is two. The Ring view draws it on a small dial of the target at the ring’s end b: drag the dial to move it. Applies to new notes.' },
       { id: 'cardyRB', label: 'End b: Cardy state r', min: 1, max: 29, def: 1, step: 1, showIf: cardyBOn,
         stops: (P) => { if (!cardyBOn(P)) return upTo(1, 29); const m = +theoryId(P).slice(1), g = graphOf(P); return upTo(1, g?.side === 'r' ? g.nodes : m - 1); },
         fmt: (v, P) => { if (!P || !cardyBOn(P)) return `r = ${Math.round(v)}`; const c = cardyOf({ ...P, cardyR: v, cardyS: P.cardySB }); return c.graph?.side === 'r' ? `node ${c.r} of ${c.graph.name}` : `r = ${c.r}`; },
@@ -789,7 +821,7 @@ export const PRESETS = [
   { name: 'Quench of the ℤ₅ parafermions', p: { probe: 'quench', theory: 'parafermions', k: 5, energy: 4 } },
   { name: 'Quench of Ising from its free boundary: no σ', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, cardyS: 2, energy: 4 } },
   { name: 'Quench of the Potts model from its free boundary', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, cardyS: 2, energy: 4 } },
-  { name: 'Quench of the orbifold from its middle: even momenta', p: { probe: 'quench', theory: 'orbifold', radius: 2, braneAt: 0.5, energy: 4 } },
+  { name: 'Quench of the orbifold from its middle: even momenta', p: { probe: 'quench', theory: 'orbifold', radius: 2, braneAt: 90, energy: 4 } },
   { name: 'Quench from a wrapped brane (Neumann)', p: { probe: 'quench', brane: 'neumann', radius: 1.2, energy: 4 } },
   { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 1, pickupR: 90, cooling: 2.5 } },
   { name: 'Three-state Potts model: its W current (3, 0)', p: { probe: 'primary', theory: 'minimal', series: 'D', m: 5, primary: 7, cooling: 2.5 } },
@@ -810,7 +842,7 @@ export const PRESETS = [
   { name: 'Ising strip, free at both ends', p: { theory: 'minimal', series: 'A', m: 3, shape: 'strip', cardyS: 2, cardySB: 2 } },
   { name: 'Potts strip between two fixed states', p: { theory: 'minimal', series: 'D', m: 5, shape: 'strip', cardySB: 3 } },
   { name: 'Tricritical Ising strip, (1, 2) to (2, 2)', p: { theory: 'minimal', series: 'A', m: 4, shape: 'strip', cardyS: 2, cardyRB: 2, cardySB: 2 } },
-  { name: 'A string stretched between two branes', p: { shape: 'strip', braneAtB: 0.4 } },
+  { name: 'A string stretched between two branes', p: { shape: 'strip', braneAtB: 72 } },
   { name: 'A string held at one end, free at the other', p: { radius: 2.2, shape: 'strip', braneB: 'neumann' } },
   // the S-dual channel (Channel: 2dcft-engine.h Ring), the torus turned on its side
   { name: 'S-dual Ising: a hard strike heard cold, brightening as it cools', p: { theory: 'minimal', series: 'A', m: 3, channel: 'dual', cooling: 4 } },
