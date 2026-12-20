@@ -8,3 +8,5 @@
   left pickup's controls set both, the right's are hidden, and dragging either in Ring moves both.
 - Mirrored pickups on a still ring T + T̄ strikes hear exactly the same, so what tells them apart is what
   breaks the mirror: Rotation, or a spinning operator at the strike. Two presets show it.
+- On an open strip, Ring keeps the pickups on the strip: 180° is an end, and a pickup can no longer be
+  drawn or dragged past a or b into the cut.

@@ -1118,6 +1118,8 @@ and play their ring.
 
 The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there, each
 with a tag that names its boundary condition and changes it (a brane's with a dial of the target).
+The pickups stay on the strip: each one's 0 to 180° runs from the strip's middle to an end, and none
+goes past an end, where there is no strip (on a heated strip both hear it alike, wherever they are).
 **Lines** names its ends. **States** draws its open strings: across, on a minimal model the
 representation each is in (at its h), on the two lines how far it is stretched (w + δ), and Δ over
 the gap up. **Spectral flow** draws its levels over its gap against R on the two lines, flat on a

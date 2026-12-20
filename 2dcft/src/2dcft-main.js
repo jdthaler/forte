@@ -852,6 +852,9 @@ animate(() => {
   // a strip: the ring cut open at the bottom, end a on the left of the cut and end b on the right (on the lines it stops
   // short of each end's dial)
   const DIAL = 11, cut = ring.strip ? Math.min(0.6, (onLine(t) ? 26 : 16) / R) : 0, short = ring.strip && onLine(t) ? DIAL / R : 0;
+  // (a pickup lives on the strip: its 0 to 180° run from the strip's middle, at the top, to an end, drawn on the arc that
+  // stops at a and b, and dragged there: past an end there is no strip)
+  ringGeom.span = (Math.PI - cut - short) / Math.PI;
   ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI / 2 + cut + short, Math.PI / 2 - cut - short + 2 * Math.PI); ctx.stroke();
   ctx.restore();
   // the boundary conditions (as the controls name them, where the view shows them: boundaryShown)
@@ -956,7 +959,7 @@ animate(() => {
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * Math.PI); ctx.fill(); }
   ctx.font = '600 11px system-ui, sans-serif';
-  for (const [name, sigma] of [['L', -thL], ['R', thR]]) {
+  for (const [name, sigma] of [['L', -thL * ringGeom.span], ['R', thR * ringGeom.span]]) {
     const [x, y] = on(sigma), near = Math.abs(sigma) < 0.2 && operator;
     ctx.fillStyle = css('--accent'); ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
@@ -1008,8 +1011,9 @@ if (!inPlugin) {
     // (Pickups on Duplicate or Mirrored: either drags the left, and the right follows it)
     const linked = shell.P.pickupLink === 'duplicate' || shell.P.pickupLink === 'mirrored';
     if (start) dragging = linked ? 'pickupL' : a >= 0 ? 'pickupR' : 'pickupL';
-    const v = linked ? Math.abs(a) : dragging === 'pickupR' ? a : -a;
-    shell.setParam(dragging, v >= 0 ? Math.round(v) : v > -90 ? 0 : 180);
+    // (on a strip, the arc between the middle and an end is the pickup's 0 to 180°: no further)
+    const v = (linked ? Math.abs(a) : dragging === 'pickupR' ? a : -a) / (ringGeom.span || 1);
+    shell.setParam(dragging, v > 180 ? 180 : v >= 0 ? Math.round(v) : v > -90 ? 0 : 180);
   };
   const turn = (e) => { const [x, y] = where(e), a = (Math.atan2(dial.y - y, x - dial.x) * 180) / Math.PI; dial.turn(a >= 0 ? Math.round(a) : a > -90 ? 0 : 180); };
   const onRing = (e) => {
