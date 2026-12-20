@@ -18,7 +18,8 @@ export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench', 'prima
 // key, its energy (in quanta of its note) and temperature (in quanta: a heated ring's, or a quenched
 // one's 1/β, β = 2τ₀) or the e-folds its note has cooled since the strike (an operator's), its radius, the frequency of its note
 // (Hz), its theory and its probe, its rim speed (Rotation, or its note's own slide), a quenched ring's
-// boundary state (boundaryOf), a primary's operator and the flux through it (flux quanta). The engine sends a frame as several messages, each saying how many rings are
+// boundary state (boundaryOf), a primary's operator, the flux through it (flux quanta), and a strip's ends a and b (null: a
+// ring). The engine sends a frame as several messages, each saying how many rings are
 // still to come.
 // A primary's operator from the engine's one number (2dcft-engine.h primaryCode): m + 32 + 64(n + 32) + 4096 sector
 // + 16384 index.
@@ -29,9 +30,11 @@ export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(co
 function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
-  for (let i = 0; i + 9 < v.length; i += 10) {
+  for (let i = 0; i + 10 < v.length; i += 11) {
     const probe = PROBES[Math.floor(v[i + 5] / 256)], heat = probe === 'heat' || probe === 'quench';
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8]), flux: v[i + 9] });
+    // (a strip's ends: a in the boundary's place, b last; 0 there: a ring)
+    const strip = v[i + 10] > 0 ? { a: boundaryOf(v[i + 7]), b: boundaryOf(v[i + 10]) } : null;
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8]), flux: v[i + 9], strip });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -170,6 +173,40 @@ export async function wasmModel() {
       let kT = 0, beta = 0;
       const lines = call(5, K + 1, (at) => {
         const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at, ...B(boundary), flux);
+        [kT, beta] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
+        return n;
+      }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
+      return { lines, kT, beta };
+    },
+    // The open strip (2dcft-strip.h), between ends a and b, each a boundary state as a quench's ({ neumann, at, r, s }):
+    // whether the theory has strips; its ends as it keeps them; its ground state's h, its gap and (a minimal model) each
+    // label's multiplicity n^i_ab; its Z(β) from the ground state, ⟨Δ⟩ and variance; its distinct Δ up to D with their
+    // counts; and what it plays, as the engine does (as quench below)
+    stripHas: (t) => !!x.cft_strip_has(T(t)),
+    stripKept(t, a = {}, b = {}) {
+      x.cft_strip_kept(T(t), s.at, ...B(a), ...B(b));
+      const v = s.f64(8), one = (o) => ({ neumann: !!v[o], at: v[o + 1], r: v[o + 2], s: v[o + 3] });
+      return { a: one(0), b: one(4) };
+    },
+    strip(t, R, a = {}, b = {}) {
+      const L = x.cft_strip_info(T(t), R, s.at, ...B(a), ...B(b)), v = s.f64(2 + L);
+      return { ground: v[0], gap: v[1], multiplicity: Array.from(v.subarray(2)) };
+    },
+    stripEnsemble(t, R, beta, a = {}, b = {}) {
+      x.cft_strip_ensemble(T(t), R, beta, s.at, ...B(a), ...B(b));
+      const [Z, mean, variance] = s.f64(3);
+      return { Z, mean, variance };
+    },
+    stripBeta: (t, R, mean, a = {}, b = {}) => x.cft_strip_beta(T(t), R, mean, ...B(a), ...B(b)),
+    stripLines: (t, R, D, a = {}, b = {}, max = 8000) => // (the ground state first, at 0)
+      call(2, max, (at) => x.cft_strip_lines(T(t), R, D, at, max, ...B(a), ...B(b))).map(([d, count]) => ({ d, count })),
+    // its states up to D, the ground state's too, each kind with its column: a minimal model's representation's h, a
+    // string's stretch w + δ on the lines (0 where it has none)
+    stripStates: (t, R, D, a = {}, b = {}, max = 8000) => call(3, max, (at) => x.cft_strip_states(T(t), R, D, at, max, ...B(a), ...B(b))).map(([d, count, column]) => ({ d, count, column })),
+    stripRing({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, a = {}, b = {} } = {}) {
+      let kT = 0, beta = 0;
+      const lines = call(5, K + 1, (at) => {
+        const n = x.cft_strip_ring_lines(T(theory), R, f, eps, fmax, K, at, ...B(a), ...B(b));
         [kT, beta] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));

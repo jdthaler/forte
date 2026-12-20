@@ -1705,6 +1705,202 @@ test('a Quench strikes T, O and I with heat (no boundary state of theirs is buil
   assert.ok(phasor(once, f, 0.4, 0.6).amp > 0, 'the note');
 });
 
+// ---- The open strip: a key's ring cut open, with a boundary state at each end ----
+// Its states are the open strings between ends a and b (Cardy 1989), one chiral algebra, E = πv h/L; seen the other way
+// round, a strip of width L at β̃ is the overlap of a's and b's boundary states across a cylinder: what a quench's lines
+// sum to when a = b. These check the strip against that overlap, worked out here from the bulk side: S and the
+// characters (Rocha-Caridi's, counted apart) on the minimal models, the momentum and winding sums on c = 1.
+const labelOf = (mm, r, s) => [...Array(mm.labels).keys()].find((i) => { const k = mm.kac(i); return (k.r === r && k.s === s) || (k.r === mm.m - r && k.s === mm.m + 1 - s); });
+const kacH = (m, r, s) => (((m + 1) * r - m * s) ** 2 - 1) / (4 * m * (m + 1));
+test('an open strip between ends a and b of a minimal model: n_ab^i from Verlinde\'s formula, Σ_j S_aj S_bj S_ij/S₀ⱼ, whole and never negative; its partition function Σ_i n_ab^i χ_i(q̃) is the overlap of the two boundary states, Σ_j S_aj S_bj/S₀ⱼ χ_j(q²) (Cardy, to 1e-10); on the D and E series a and b\'s own is the quench\'s, and every n whole', () => {
+  for (const t of ['A3', 'A4', 'A5', 'A8', 'A12']) {
+    const mm = M.minimal(t), m = mm.m, c = mm.c, v = mm.vacuum, n = mm.labels;
+    const picks = [...Array(n).keys()].filter((a) => n <= 15 || a % 9 === 0 || a === n - 1);
+    for (const ia of picks) for (const ib of picks) {
+      const A = mm.kac(ia), Bb = mm.kac(ib), what = `${t} (${A.r}, ${A.s}) to (${Bb.r}, ${Bb.s})`;
+      const st = M.strip(t, 1, A, Bb);
+      let h0 = Infinity;
+      for (let i = 0; i < n; i++) {
+        let x = 0;
+        for (let j = 0; j < n; j++) x += (mm.S(ia, j) * mm.S(ib, j) * mm.S(i, j)) / mm.S(v, j);
+        assert.ok(Math.abs(x - Math.round(x)) < 1e-9 && x > -1e-9, `${what}: Verlinde to label ${i} = ${x}`);
+        assert.equal(st.multiplicity[i], Math.round(x) || 0, `${what}: n to label ${i}`);
+        if (Math.round(x)) h0 = Math.min(h0, mm.h(i));
+      }
+      near(st.ground + 1, h0 + 1, 1e-12, `${what}: its ground state, the lightest h it holds`);
+      for (const beta of [0.4, 1, 2.5]) {
+        const bt = (2 * Math.PI ** 2) / beta;
+        let closed = 0, open = 0, scale = 0; // (scale: the closed channel's terms without their signs, which can cancel)
+        for (let j = 0; j < n; j++) { const k = mm.kac(j), x = ((mm.S(ia, j) * mm.S(ib, j)) / mm.S(v, j)) * kacChi(m, k.r, k.s, 2 * beta); closed += x; scale += Math.abs(x); }
+        for (let i = 0; i < n; i++) if (st.multiplicity[i]) { const k = mm.kac(i); open += st.multiplicity[i] * kacChi(m, k.r, k.s, bt); }
+        const e = Math.exp((beta * c) / 12), d = Math.exp((Math.PI ** 2 * c) / (12 * beta)) * open - e * closed;
+        assert.ok(Math.abs(d) <= 1e-10 * e * scale, `${what}: Cardy at β = ${beta}: ${d} off ${e * scale}`);
+        near(Math.exp(-bt * st.ground) * M.stripEnsemble(t, 1, bt, A, Bb).Z, open, 1e-10, `${what}: its Z at β̃ = ${bt.toFixed(2)}`);
+      }
+    }
+  }
+  // the D and E series (Behrend, Pearce, Petkova and Zuber's (x, a)): a strip from a to itself is the quench's state
+  // seen the other way round; between two, n = N_xy^r (V_λ)_ab from the graph's nimrep, whole, never negative, a to b as b to a
+  for (const t of ['D5', 'D6', 'D9', 'E11', 'E12', 'E17', 'E30']) {
+    const mm = M.minimal(t), c = mm.c, side = mm.side, x = side === 'r' ? 's' : 'r', X = side === 'r' ? mm.m : mm.m - 1;
+    const ends = [];
+    for (let node = 1; node <= mm.nodes; node++) for (const k of [1, 2, Math.ceil(X / 2)]) if (k <= X - 1 || k === 1) ends.push({ [side]: node, [x]: k });
+    for (const a of ends) {
+      const what = `${t} (${a.r}, ${a.s})`, st = M.strip(t, 1, a, a);
+      for (const beta of [0.5, 1.5]) {
+        const bt = (2 * Math.PI ** 2) / beta;
+        near(Math.exp((beta * c) / 12) * M.quenchEnsemble(t, 1, beta, a).Z, Math.exp((Math.PI ** 2 * c) / (12 * beta) - bt * st.ground) * M.stripEnsemble(t, 1, bt, a, a).Z, 1e-10, `${what}: Cardy at β = ${beta}`);
+      }
+      for (const b of ends) {
+        const ab = M.strip(t, 1, a, b).multiplicity, ba = M.strip(t, 1, b, a).multiplicity;
+        ab.forEach((k, i) => { assert.ok(Number.isInteger(k) && k >= 0, `${what} to (${b.r}, ${b.s}): n to label ${i} = ${k}`); assert.equal(k, ba[i], `${what} to (${b.r}, ${b.s}) as back`); });
+      }
+    }
+  }
+});
+// The c = 1 strips' open strings from the closed side: a Dirichlet brane's state holds every momentum m with a phase
+// e^(imX/r) from where it stands, so two apart by δ (as a share of 2πr) overlap with cos(2πmδ) on each momentum, which
+// Poisson's sum turns into open strings stretched w + δ times round; a Neumann brane the same with the windings and its
+// Wilson line; one of each overlaps only at m = n = 0, (1/√2)·Π 1/(1 + q²ⁿ), and their open strings are twisted, ½-moded
+// (1/16 + K/2, K's partitions into odd parts). On the orbifold a brane away from the ends is a brane and its image, so
+// its strings reach b or b's image.
+// (and that share without the signs, which can cancel: the scale to hold the difference to)
+const momentaShare = (beta, r, delta, abs = false) => { let a = 0, b = 0; for (let m = -60; m <= 60; m++) { const e = Math.exp((-beta * m * m) / (2 * r * r)), c = Math.cos(2 * Math.PI * m * delta); a += (abs ? Math.abs(c) : c) * e; b += e; } return a / b; };
+test('the c = 1 strips: two Dirichlet branes δ = (x_a − x_b)/2 apart, two Neumann ones by Wilson lines, overlap as the quench\'s state with cos(2πmδ) on each momentum (winding), and their strings are stretched, h = r²(w + δ)² + N (or (w + δ)²/r² + N); Dirichlet to Neumann, (1/√2)Π 1/(1 + q²ⁿ), the twisted strings 1/16 + K/2 (to 1e-10); on the orbifold a brane in the bulk is it and its image', () => {
+  for (const R of [1, 1.618034, 2.3, 0.6]) {
+    const r = Math.max(R, 1 / R);
+    for (const [aa, bb] of [[0, 0], [0, 0.3], [0.2, 0.9], [1, 0]]) for (const neumann of [false, true]) {
+      const a = { neumann, at: aa }, b = { neumann, at: bb }, delta = (aa - bb) / 2, st = M.strip('circle', R, a, b), what = `R ${R} ${neumann ? 'NN' : 'DD'} ${aa}/${bb}`;
+      for (const beta of [0.5, 1.3, 4]) {
+        const bt = (2 * Math.PI ** 2) / beta, q = M.quenchEnsemble('circle', R, beta, { neumann }).Z;
+        // the momenta (Dirichlet) or windings (Neumann), m²/2r² or r²n²/2: their share with the phases
+        const share = momentaShare(beta, neumann ? 1 / r : r, delta), scale = momentaShare(beta, neumann ? 1 / r : r, delta, true);
+        const d = Math.exp(-bt * (st.ground - 1 / 24)) * M.stripEnsemble('circle', R, bt, a, b).Z - Math.exp(beta / 12) * q * share;
+        assert.ok(Math.abs(d) <= 1e-10 * Math.exp(beta / 12) * q * scale, `${what}: Cardy at β = ${beta}: ${d} off ${Math.exp(beta / 12) * q * scale}`);
+      }
+      const want = (neumann ? 1 / (r * r) : r * r) * Math.min(Math.abs(delta) % 1, 1 - (Math.abs(delta) % 1)) ** 2;
+      near(st.ground + 1, want + 1, 1e-12, `${what}: the ground state, the shortest string`);
+    }
+    const dn = M.strip('circle', R, { at: 0.4 }, { neumann: true, at: 0.7 });
+    near(dn.ground, 1 / 16, 1e-12, `R ${R} DN ground`);
+    for (const beta of [0.5, 1.3, 4]) {
+      const bt = (2 * Math.PI ** 2) / beta;
+      let closed = Math.exp(beta / 12) / Math.SQRT2;
+      for (let k = 1; k < 400; k++) closed /= 1 + Math.exp(-2 * beta * k);
+      near(closed, Math.exp(-bt * (1 / 16 - 1 / 24)) * M.stripEnsemble('circle', R, bt, { at: 0.4 }, { neumann: true, at: 0.7 }).Z, 1e-10, `R ${R} DN: Cardy at β = ${beta}`);
+    }
+    // the odd-part partitions, counted here: 1/16 + K/2 holds q(K) states
+    const odd = [1, ...Array(24).fill(0)];
+    for (let k = 1; k <= 24; k += 2) for (let i = k; i <= 24; i++) odd[i] += odd[i - k];
+    const ls = M.stripLines('circle', R, 12, { at: 0 }, { neumann: true });
+    for (let K = 0; K <= 24; K++) assert.equal(ls.find((l) => Math.abs(l.d - K / 2) < 1e-9)?.count ?? 0, odd[K], `R ${R} DN level ${K}/2`);
+  }
+  // on the orbifold: away from its ends a brane is the circle's brane and its image, so the strings from a to b are those
+  // from x_a to x_b and to −x_b on the circle (each level's h and count); from a brane to itself, Cardy as on the circle
+  // (the quench's state)
+  const apart = (neumann, delta) => { const d = ((delta % 1) + 1) % 1; return [{ neumann, at: 2 * Math.min(d, 1 - d) }, { neumann, at: 0 }]; };
+  const levels = (t, R, D, a, b) => { const g = M.strip(t, R, a, b).ground; return M.stripLines(t, R, D, a, b).map((l) => ({ h: l.d + g, count: l.count })); };
+  for (const R of [1.414214, 2, 3]) {
+    for (const [aa, bb] of [[0.3, 0.3], [0.2, 0.55], [0.35, 0.8]]) for (const neumann of [false, true]) {
+      const a = { neumann, at: aa }, b = { neumann, at: bb }, what = `orbifold R ${R} ${neumann ? 'NN' : 'DD'} ${aa}/${bb}`;
+      const o = levels('orbifold', R, 5, a, b), images = [...levels('circle', R, 8, ...apart(neumann, (aa - bb) / 2)), ...levels('circle', R, 8, ...apart(neumann, (aa + bb) / 2))];
+      const top = o[0].h + 5, hs = [...new Set(images.filter((l) => l.h <= top - 1e-6).map((l) => Math.round(l.h * 1e9)))];
+      assert.ok(o.length > 4, `${what}: ${o.length} levels`);
+      assert.equal(o.filter((l) => l.h <= top - 1e-6).length, hs.length, `${what}: as many levels`);
+      for (const k of hs) assert.equal(o.find((l) => Math.round(l.h * 1e9) === k)?.count ?? 0, images.filter((l) => Math.round(l.h * 1e9) === k).reduce((s, l) => s + l.count, 0), `${what}: h = ${k / 1e9}`);
+    }
+    for (const a of [{ at: 0 }, { at: 1 }, { at: 0.4 }, { neumann: true, at: 0 }, { neumann: true, at: 0.6 }]) {
+      for (const beta of [0.5, 1.3, 4]) {
+        const bt = (2 * Math.PI ** 2) / beta, st = M.strip('orbifold', R, a, a);
+        near(Math.exp(beta / 12) * M.quenchEnsemble('orbifold', R, beta, a).Z, Math.exp(-bt * (st.ground - 1 / 24)) * M.stripEnsemble('orbifold', R, bt, a, a).Z, 1e-10, `orbifold R ${R} ${JSON.stringify(a)}: Cardy at β = ${beta}`);
+      }
+    }
+  }
+});
+test('the strips of the Ising and three-state Potts models are Cardy\'s: up to up holds the identity\'s states alone (χ₀, its gap 2), up to down ε\'s (χ_½), fixed to free σ\'s (χ_1/16), free to free χ₀ + χ_½; Potts A to A χ₀ + χ₃ (W at h = 3), A to B ψ\'s χ_⅔, A to BC (mixed) ε\'s χ_⅖ + χ_7/5, A to AB σ\'s χ_1/15, A to free χ_⅛ + χ_13/8, free to free χ₀ + χ₃ + 2χ_⅔, A to Affleck, Oshikawa and Saleur\'s new boundary χ_1/40 + χ_21/40', () => {
+  // [theory, a, b, ground h, gap, [h, states there] …] (each count from the Virasoro characters, Rocha-Caridi's)
+  const strips = [
+    ['A3', { r: 1, s: 1 }, { r: 1, s: 1 }, 0, 2, [[2, 1], [3, 1], [4, 2], [5, 2]]],
+    ['A3', { r: 1, s: 1 }, { r: 1, s: 3 }, 0.5, 1, [[1.5, 1], [2.5, 1], [3.5, 1], [4.5, 2]]],
+    ['A3', { r: 1, s: 1 }, { r: 1, s: 2 }, 1 / 16, 1, [[1 + 1 / 16, 1], [2 + 1 / 16, 1], [3 + 1 / 16, 2]]],
+    ['A3', { r: 1, s: 2 }, { r: 1, s: 2 }, 0, 0.5, [[0.5, 1], [1, 0], [1.5, 1], [2, 1], [2.5, 1]]],
+    ['D5', { r: 1, s: 1 }, { r: 1, s: 1 }, 0, 2, [[2, 1], [3, 2]]],
+    ['D5', { r: 1, s: 1 }, { r: 1, s: 3 }, 2 / 3, 1, [[5 / 3, 1], [8 / 3, 2]]],
+    ['D5', { r: 1, s: 1 }, { r: 2, s: 1 }, 0.4, 1, [[1.4, 2]]],
+    ['D5', { r: 1, s: 1 }, { r: 2, s: 3 }, 1 / 15, 1, [[1 + 1 / 15, 1]]],
+    ['D5', { r: 1, s: 1 }, { r: 1, s: 2 }, 1 / 8, 1, [[9 / 8, 1], [13 / 8, 1]]],
+    ['D5', { r: 1, s: 2 }, { r: 1, s: 2 }, 0, 2 / 3, [[2 / 3, 2], [5 / 3, 2], [2, 1]]],
+    ['D5', { r: 1, s: 1 }, { r: 2, s: 2 }, 1 / 40, 0.5, [[21 / 40, 1], [41 / 40, 1]]],
+  ];
+  for (const [t, a, b, h0, gap, levels] of strips) {
+    const what = `${t} (${a.r}, ${a.s}) to (${b.r}, ${b.s})`, st = M.strip(t, 1, a, b), ls = M.stripLines(t, 1, 6, a, b);
+    near(st.ground + 1, h0 + 1, 1e-12, `${what}: ground`);
+    near(st.gap, gap, 1e-12, `${what}: gap`);
+    assert.equal(ls[0].count, 1, `${what}: one ground state`);
+    for (const [h, k] of levels) assert.equal(ls.find((l) => Math.abs(l.d + st.ground - h) < 1e-9)?.count ?? 0, k, `${what}: h = ${h}`);
+  }
+  // the three fixed boundaries alike, and the other mixed ones: A to B as B to C, A to AB as A to AC
+  for (const [a, b, c, d] of [[{ r: 1, s: 1 }, { r: 1, s: 3 }, { r: 1, s: 3 }, { r: 1, s: 4 }], [{ r: 1, s: 1 }, { r: 2, s: 3 }, { r: 1, s: 1 }, { r: 2, s: 4 }], [{ r: 1, s: 3 }, { r: 2, s: 3 }, { r: 1, s: 1 }, { r: 2, s: 1 }]]) {
+    assert.deepEqual(M.stripLines('D5', 1, 6, a, b), M.stripLines('D5', 1, 6, c, d), `(${a.r}, ${a.s}) to (${b.r}, ${b.s}) as (${c.r}, ${c.s}) to (${d.r}, ${d.s})`);
+  }
+});
+// The controls of a strip, as the page and the engine read them: end a the quench's boundary state, end b its own
+const stripP = (o = {}) => P({ shape: 'strip', cooling: 20, energy: 4, ...o });
+const endsOf = (p) => ({ a: { neumann: p.brane === 'neumann', at: p.braneAt, r: p.cardyR, s: p.cardyS }, b: { neumann: p.braneB === 'neumann', at: p.braneAtB, r: p.cardyRB, s: p.cardySB } });
+const STRIPS = [
+  ['Ising, up to down', { ...controlsOf('A3'), cardySB: 3 }],
+  ['Ising, free to free', { ...controlsOf('A3'), cardyS: 2, cardySB: 2 }],
+  ['Potts, A to B', { ...controlsOf('D5'), cardySB: 3 }],
+  ['tricritical Ising, (1, 2) to (2, 2)', { ...controlsOf('A4'), cardyS: 2, cardyRB: 2, cardySB: 2 }],
+  ['circle, Dirichlet 0.3 apart', { radius: 1.618034, braneAtB: 0.3 }],
+  ['circle, Dirichlet to Neumann', { radius: 2.2, braneB: 'neumann' }],
+  ['circle, Neumann, Wilson lines 0.5 apart', { radius: 1.3, brane: 'neumann', braneB: 'neumann', braneAtB: 0.5 }],
+  ['orbifold, two bulk branes', { theory: 'orbifold', radius: 2, braneAt: 0.2, braneAtB: 0.55 }],
+  ['orbifold, a fractional brane at each end', { theory: 'orbifold', radius: 1.7, braneAt: 0, braneAtB: 1 }],
+];
+test('a strip in the engine: each key\'s strip sounds its gap on the key\'s note (within 0.3 ¢), and the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), heat shared out over the open strings\' states between its ends; its sound\'s power is OUT² × the strike\'s energy; both pickups hear it alike', () => {
+  for (const [what, o] of STRIPS) {
+    const params = stripP({ pickups: 60, ...o }), f = keyFreq(45), t = theoryId(params), R = radiusOf(params), { a, b } = endsOf(params);
+    const [x, y] = play(params, [[0, 'on', 45, 1]], 0.7);
+    assert.ok(x.every((v, i) => v === y[i]), `${what}: both pickups hear the same`);
+    const eps = 4 * Math.exp(-0.4 / 20), ring = M.stripRing({ theory: t, R, f, eps, a, b });
+    near(ring.lines.reduce((s, l) => s + (l.amp * l.amp) / 2, 0), eps, 1e-6, `${what}: the lines hold the strike's energy`);
+    const lowest = ring.lines.reduce((m, l) => (l.f < m.f ? l : m));
+    assert.ok(Math.abs(cents(lowest.f, f)) < 1e-6, `${what}: the lowest line is the note (${(lowest.f / f).toFixed(4)} × it)`);
+    assert.ok(Math.abs(cents(peak(x, f, 0.1, 0.7), f)) < 0.3, `${what}: the note sounds, ${cents(peak(x, f, 0.1, 0.7), f).toFixed(2)} ¢`);
+    const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((p, q) => q.amp - p.amp).slice(0, 6);
+    assert.ok(clear.length >= 3, `${what}: ${clear.length} lines`);
+    for (const l of clear) {
+      const got = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${what}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+    const want = OUT * OUT * 4 * 20 * (Math.exp(-0.1 / 20) - Math.exp(-0.6 / 20)) / 0.5;
+    assert.ok(Math.abs(dB(power(x, 0.1, 0.6) / want)) < 0.3, `${what}: power ${dB(power(x, 0.1, 0.6) / want).toFixed(2)} dB`);
+  }
+});
+test('a strip is heated, whatever the Probe, and has no rotation, flux, mass or slide (bit for bit); T, O, I and the theories past c = 1 have no strip, and play their ring; a key struck again after its ends changed is a new strip, the old one let go as at key-up', () => {
+  const events = [[0, 'on', 57, 0.8], [at(0.15), 'on', 57, 0.6], [at(0.2), 'slide', 57, 0.9]];
+  for (const [what, o] of [STRIPS[0], STRIPS[4], STRIPS[7]]) {
+    const plain = play(stripP(o), events, 0.4)[0];
+    for (const more of [{ probe: 'quench' }, { probe: 'energy' }, { rotation: 0.6 }, { flux: 0.3 }, { slideTo: 'flux' }]) {
+      assert.ok(play(stripP({ ...o, ...more }), events, 0.4)[0].every((v, i) => v === plain[i]), `${what}: ${JSON.stringify(more)} changes nothing`);
+    }
+  }
+  const ising = { ...controlsOf('A3'), cardySB: 2 }, plain = play(stripP(ising), events, 0.4)[0];
+  assert.ok(play(stripP({ ...ising, mass: 1.5 }), events, 0.4)[0].every((v, i) => v === plain[i]), 'Ising: a mass changes nothing');
+  for (const theory of [...SOLIDS, 'Z5', 'N5']) {
+    const ring = play(P(controlsOf(theory)), events, 0.4)[0], strip = play(stripP({ ...controlsOf(theory), energy: P().energy, cooling: P().cooling }), events, 0.4)[0];
+    assert.ok(strip.every((v, i) => v === ring[i]), `${theory}: its ring`);
+    assert.equal(M.stripHas(theory), false);
+  }
+  // the up-to-down strip restruck after End b changed to up: let go as at key-up, and an up-to-up strip in its place
+  const f = keyFreq(45), ev = [[0, 'on', 45, 1], [at(0.3), 'off', 45], [at(0.35), 'param', 'cardySB', 1], [at(0.4), 'on', 45, 1]];
+  const x = mono(stripP(STRIPS[0][1]), ev, 2.5), same = mono(stripP(STRIPS[0][1]), ev.filter((e) => e[1] !== 'param'), 2.5);
+  // (up to down: ½ + N, its note at 1, 2, 3 … × itself; up to up: 2, 3, 4 … over the vacuum, 1, 1.5, 2 … × its note)
+  assert.ok(phasor(x, 1.5 * f, 2, 2.5).amp > 0.1 * phasor(x, f, 2, 2.5).amp, 'an up-to-up strip rings: its line at 1.5 × the note');
+  assert.ok(phasor(same, 1.5 * f, 2, 2.5).amp < 1e-3 * phasor(same, f, 2, 2.5).amp, 'struck again unchanged, the up-to-down strip rings on, with nothing at 1.5 × the note');
+});
+
 // ---- The Rational lock: the Radius dwells on the rational radii ----
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 test('the circle and the orbifold are rational at R² = p/q: chiral states (h̄ = 0) beyond the vacuum\'s p(h) descendants first appear at h = pq (two on the circle, their even sum on the orbifold), none at an irrational R² nearby; every h and h̄ is a whole number over 4pq', () => {

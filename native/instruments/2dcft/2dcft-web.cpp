@@ -213,12 +213,13 @@ FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int
 // quanta and β (out[5K], out[5K + 1]).
 // cft_quench_ring_lines: the same for a quenched ring (no turning: its states have no spin), its 1/β
 // in quanta and β = 2τ₀ after the lines.
-static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b, double flux, double mass = 0) {
+static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b, double flux, double mass = 0,
+                     bool open = false, const strip::Ends &e = {}) {
   static Ring *ring = new Ring();
   static Scratch *scratch = new Scratch();
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
-  ring->start(theoryOf(t), quench, b);
+  ring->start(theoryOf(t), quench, b, open, e);
   ring->update(R, omega, f, eps, fmax, 60, flux, mass);
   const int n = ring->lines(K, theta, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()});
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
@@ -231,6 +232,66 @@ FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double 
 }
 FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out, int neumann, double at, int r, int s, double flux) {
   return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out, boundary(neumann, at, r, s), flux);
+}
+// ---- The open strip (2dcft-strip.h): its ends a and b each as (neumann, at, r, s), as a quench's boundary state ----
+extern "C++" {
+namespace {
+strip::Ends endsOf(int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) { return {boundary(na, ata, ra, sa), boundary(nb, atb, rb, sb)}; }
+strip::Spectrum &stripOf(int t, double R, strip::Ends e) { static strip::Spectrum *s = new strip::Spectrum(); s->set(theoryOf(t), R, e); return *s; }
+}
+}
+FORTE_EXPORT int cft_strip_has(int t) { return strip::has(theoryOf(t)); }
+// The strip's ends as it keeps them (2dcft-strip.h kept), into out: a's and b's (neumann, at, r, s)
+FORTE_EXPORT void cft_strip_kept(int t, double *out, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
+  const strip::Ends k = strip::kept(theoryOf(t), endsOf(na, ata, ra, sa, nb, atb, rb, sb));
+  const Boundary *b[2] = {&k.a, &k.b};
+  for (int i = 0; i < 2; i++) { out[4 * i] = b[i]->neumann; out[4 * i + 1] = b[i]->at; out[4 * i + 2] = b[i]->r; out[4 * i + 3] = b[i]->s; }
+}
+// Its ground state's h and its gap, then (a minimal model) each label's multiplicity n^i_ab, into out: returns how many labels
+FORTE_EXPORT int cft_strip_info(int t, double R, double *out, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
+  const strip::Spectrum &S = stripOf(t, R, endsOf(na, ata, ra, sa, nb, atb, rb, sb));
+  out[0] = S.ground(); out[1] = S.gap();
+  const int L = isMinimal(theoryOf(t)) ? minimal::labels(theoryOf(t)) : 0;
+  for (int i = 0; i < L; i++) out[2 + i] = S.multiplicity(i);
+  return L;
+}
+// In equilibrium at β: Z (from its ground state), ⟨Δ⟩ and its variance, into out
+FORTE_EXPORT void cft_strip_ensemble(int t, double R, double beta, double *out, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
+  const QuenchEnsemble e = stripOf(t, R, endsOf(na, ata, ra, sa, nb, atb, rb, sb)).ensemble(beta);
+  out[0] = e.Z; out[1] = e.mean; out[2] = e.var;
+}
+FORTE_EXPORT double cft_strip_beta(int t, double R, double mean, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
+  return strip::solveBeta(stripOf(t, R, endsOf(na, ata, ra, sa, nb, atb, rb, sb)), mean);
+}
+// Its distinct Δ up to D, the ground state's (0) first, in increasing order, with how many states, (Δ, count) pairs:
+// returns how many
+FORTE_EXPORT int cft_strip_lines(int t, double R, double D, double *out, int max, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
+  const strip::Spectrum &S = stripOf(t, R, endsOf(na, ata, ra, sa, nb, atb, rb, sb));
+  std::vector<strip::Line> ls(strip::STRIP_LINES);
+  const int n = std::min(S.lines(D, ls.data(), (int)ls.size(), true), (int)ls.size());
+  std::sort(ls.begin(), ls.begin() + n, [](const strip::Line &a, const strip::Line &b) { return a.d < b.d; });
+  int k = 0;
+  for (int i = 0; i < n;) {
+    int j = i;
+    double c = 0;
+    while (j < n && ls[j].d - ls[i].d <= 1e-9 * (ls[i].d + 1)) c += ls[j++].count;
+    if (k < max) { out[2 * k] = ls[i].d; out[2 * k + 1] = c; }
+    k++; i = j;
+  }
+  return std::min(k, max);
+}
+// Its states up to D, the ground state's too, each kind with its column (Spectrum::column), (Δ, count, column)
+// triples, in no particular order: returns how many
+FORTE_EXPORT int cft_strip_states(int t, double R, double D, double *out, int max, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
+  const strip::Spectrum &S = stripOf(t, R, endsOf(na, ata, ra, sa, nb, atb, rb, sb));
+  std::vector<strip::Line> ls(strip::STRIP_LINES);
+  const int n = std::min({S.lines(D, ls.data(), (int)ls.size(), true), (int)ls.size(), max});
+  for (int i = 0; i < n; i++) { out[3 * i] = ls[i].d; out[3 * i + 1] = ls[i].count; out[3 * i + 2] = S.column(ls[i].key); }
+  return n;
+}
+// What a strip plays, as the engine does (cft_ring_lines' lines and temperature)
+FORTE_EXPORT int cft_strip_ring_lines(int t, double R, double f, double eps, double fmax, int K, double *out, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
+  return ringLines(t, false, R, 0, f, eps, fmax, K, 0, out, {}, 0, 0, true, endsOf(na, ata, ra, sa, nb, atb, rb, sb));
 }
 // ---- The massive free fermions (2dcft-massive.h): kind 1 the Ising model, 2 the Dirac fermion ----
 namespace {
