@@ -63,11 +63,14 @@ The controls come in four groups, each one part of the physics, and each drawn b
   another theory, the massive one its mass flows to; and **Gauge**, on the circle, which gauges its
   reflection part of the way to the orbifold at the same radius (§15).
 * **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
-  Its Shape (a ring, or an open strip with a boundary at each end, §13), the Channel it is heard
+  Its Shape (a ring, or an open strip with a boundary at each end, §13), and on a strip the
+  boundary condition at each of its ends (End a and End b: they decide which states the strip has
+  at all, so they are part of it, as its shape is), the Channel it is heard
   in (as struck, or S-dual, §14), a flux threaded through it, its rotation, the temperature it is held at before a probe strikes it, and how fast it cools.
 * **The key** (drawn by Lines and States): what a key does. Probe chooses how it strikes the ring
   (Heat, or the local operators the theory has, or a quench), and the controls under it which
-  operator or boundary state; then how long it acts, how hard the hardest strike is, the heater a
+  operator, or which boundary state a quench lets the ring go from (the state the strike
+  prepares, not a boundary the ring has); then how long it acts, how hard the hardest strike is, the heater a
   press holds it at, the damper at key-up and what a slide moves.
 * **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
   point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
@@ -99,7 +102,7 @@ changes them there: an open strip's ends a and b at its cut, and the boundary st
 from in its middle. Tap a minimal model's tag for its next boundary state (‹ and › step back and on); tap a brane's
 tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round.
 Places round a circle are angles in degrees, whichever circle it is: a pickup's round the ring from the strike point,
-a brane's φ = X/R round the target from X = 0 (Brane position; a Neumann brane's Wilson line θ round the dual circle),
+a brane's φ = X/R round the target from X = 0 (a brane position, a strip's or a quench's; a Neumann brane's Wilson line θ round the dual circle),
 0° to 180°. When a primary strikes the ring, **States** circles its state, and the Kac table its cells.
 
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
@@ -1035,9 +1038,10 @@ always sounds a fixed point. Along every one c falls, as Zamolodchikov's c-theor
 ### 13. The open strip
 
 Shape cuts the ring open: **Open strip** puts a boundary condition at each end of the key's strip,
-a and b, and plays its states, the open strings stretched between them (Cardy). End a is the
-boundary state the quench controls name (Boundary condition, Brane position, Cardy state r and s),
-end b the End b controls under them. Only one chiral algebra acts on a strip, the two ends tying its
+a and b, and plays its states, the open strings stretched between them (Cardy). Its two ends are
+the End a and End b controls under Shape, each a boundary condition: a brane and its position on
+the two lines, a Cardy state on the minimal models, of the same kinds a quench lets a ring go
+from. Only one chiral algebra acts on a strip, the two ends tying its
 left and right movers into one, so its states are the representations a and b fuse to, each with
 its descendants, and have no spin: a strip has no Rotation, flux or mass, both pickups hear it
 alike, and a strike only heats it (Probe is not offered). A strip of width L has energies
@@ -1065,8 +1069,8 @@ is built:
   BC ε's χ_⅖ + χ_7/5, A to AB σ's χ_1/15, A to free χ_⅛ + χ_13/8 (Cardy 1989), free to free
   χ₀ + χ₃ + 2χ_⅔ and A to the new boundary χ_1/40 + χ_21/40 (Affleck, Oshikawa and Saleur). Unlike
   a quench, (x, a) and (h_A − x, a) are different ends here: their strips with a third end differ.
-* **The circle:** a Dirichlet end is a D-brane at a point X = Rφ, φ its Brane position (0° to
-  180°), a Neumann end a brane wrapped round the circle with a Wilson line θ, its Brane position
+* **The circle:** a Dirichlet end is a D-brane at a point X = Rφ, φ its brane position (0° to
+  180°), a Neumann end a brane wrapped round the circle with a Wilson line θ, its brane position
   then (Polchinski). Two Dirichlet ends hold the strings stretched from one to the other, w + δ
   times round, δ = (φ_a − φ_b)/360°, h = r²(w + δ)² + N with
   p(N) oscillations, in the frame r = max(R, 1/R); two Neumann ends the T-dual, (w + δ)²/r² + N.
