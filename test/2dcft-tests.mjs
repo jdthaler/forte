@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -1584,7 +1584,7 @@ test('Left operator and Right operator on the circle: the modulus ∂X∂̄X hea
   assert.ok(Math.abs(fl[0].f / f - 1) < 1e-9 && Math.abs(fl[0].gl[0] - 1) < 1e-6, `with a Flux, cold: the modulus hears all of T's line at k = 1 (p_L p_R = 2h = W): ${fl[0].gl[0]}`);
   fl.slice(0, 4).forEach((l, i) => near((l.gr[0] * Pk(l)) / (fl[0].gr[0] * Pk(fl[0])), i + 1, 1e-6, `∂X with a Flux, cold: k p_L at level ${i + 1}`));
 });
-test('Left operator and Right operator on the Ising model: ε hears a line of T + T̄ at level k by √c k⟨ε⟩/(W + W̄), ⟨ε⟩ through the σ states, against the Virasoro algebra to level 1 (⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …), C_σεσ = ½); silent cold, fading again hot', () => {
+test('Left operator and Right operator on the Ising model: ε hears a line of T + T̄ at level k by √c k⟨ε⟩/(W + W̄), ⟨ε⟩ through the σ states, against the Virasoro algebra to level 1 (⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …), C_σεσ = ½) and, warm to hot, the free fermion\'s ⟨ε⟩ = η(q)η(q̄)/2Z to all orders; silent cold, fading again hot', () => {
   const f = keyFreq(45), I = (o) => P({ probe: 'energy', ...controlsOf('A3'), pickupR: 0, earL: 'eps', ...o });
   const prod = (q, fn) => { let p = 1; for (let n = 1; n < 400; n++) p *= fn(n); return p; };
   const chars = (q) => { const a = prod(q, (n) => 1 + q ** (n - 0.5)), b = prod(q, (n) => 1 - q ** (n - 0.5)), c = prod(q, (n) => 1 + q ** n), u = q ** (-1 / 48);
@@ -1599,8 +1599,32 @@ test('Left operator and Right operator on the Ising model: ε hears a line of T 
     const ql = Math.exp(-beta * (1 - om)), qr = Math.exp(-beta * (1 + om)), cl = chars(ql), cr = chars(qr), Z = cl[0] * cr[0] + cl[1] * cr[1] + cl[2] * cr[2];
     near(epsOf({ ringTemp: 1 / (beta * (1 - om)), rotation: om }), (0.5 * (ql * qr) ** (1 / 24) * (1 - ql - qr)) / Z, 1e-5, `⟨ε⟩ at β ${beta}, Ω ${om}`);
   }
+  const eta = (q) => q ** (1 / 24) * prod(q, (n) => 1 - q ** n);
+  for (const [beta, om] of [[0.6, 0], [1, 0.3], [2, 0], [4, 0.2]]) {
+    const ql = Math.exp(-beta * (1 - om)), qr = Math.exp(-beta * (1 + om)), cl = chars(ql), cr = chars(qr), Z = cl[0] * cr[0] + cl[1] * cr[1] + cl[2] * cr[2];
+    near(epsOf({ ringTemp: 1 / (beta * (1 - om)), rotation: om }), (0.5 * eta(ql) * eta(qr)) / Z, 1e-6, `⟨ε⟩ at β ${beta}, Ω ${om}`);
+  }
   const cold = probeOf(I({}), 6, 0, f).lines, warm = epsOf({ ringTemp: 0.5 }), hot = epsOf({ ringTemp: 1 / 0.3 });
   assert.ok(cold.every((l) => Math.hypot(...l.gl) === 0) && warm > 0.01 && hot < 1e-4 * warm, `cold silent, ⟨ε⟩ ${warm.toFixed(4)} at β = 2, ${hot.toExponential(1)} at β = 0.3`);
+});
+test('Left operator and Right operator: the list names an operator that hears nothing of the strike with the settings, and why (ε on a cold ring and on a hot one; the modulus on a cold ring without a Flux, and at R = 1; the currents without a Flux, and at half a quantum; T − T̄ at rest at the strike point and opposite it), and the sound agrees: that pickup under a ten-thousandth of the other\'s, T + T̄ at the strike, and above it where none is named', () => {
+  earLines.of = (o) => M.probeLines(o);
+  try {
+    const all = GROUPS.flatMap((g) => g.params), list = { L: all.find((q) => q.id === 'earL'), R: all.find((q) => q.id === 'earR') }, A3 = controlsOf('A3');
+    for (const [o, ear, side, why] of [
+      [A3, 'eps', 'R', 'on a cold ring'], [{ ...A3, ringTemp: 2 }, 'eps', 'L', 'on a ring this hot'], [{ ...A3, ringTemp: 0.2 }, 'eps', 'R', null], [{ ...A3, ringTemp: 1, rotation: 0.3 }, 'eps', 'L', null],
+      [{ radius: 2 }, 'mod', 'L', 'on a cold ring without a Flux'], [{ radius: 1, ringTemp: 1 }, 'mod', 'R', 'at R = 1'], [{ radius: 2, ringTemp: 1 }, 'mod', 'L', null], [{ radius: 2, flux: 0.3 }, 'mod', 'R', null],
+      [{ radius: 2, ringTemp: 1, rotation: 0.5 }, 'j', 'L', 'without a Flux'], [{ radius: 2, flux: 0.5 }, 'jb', 'R', 'at half a flux quantum'], [{ radius: 2, flux: 0.3 }, 'j', 'L', null],
+      [{ ringTemp: 1, pickupL: 0 }, 'tmt', 'L', 'at the strike point'], [{ ...controlsOf('A4'), ringTemp: 1, pickupR: 180 }, 'tmt', 'R', 'opposite the strike point'], [{ ringTemp: 1, rotation: 0.4 }, 'tmt', 'L', null], [{ ringTemp: 1, pickupR: 30 }, 'tmt', 'R', null]]) {
+      const other = side === 'L' ? 'R' : 'L', p = P({ probe: 'energy', cooling: 20, ...o, [`ear${side}`]: ear, [`ear${other}`]: 'same', [`pickup${other}`]: 0 });
+      const what = `${ear} on the ${side} with ${JSON.stringify(o)}`, symbol = list[side].options.find(([k]) => k === ear)[1].split(', ')[0];
+      assert.equal(list[side].optionName(ear, p), why && `${symbol}: silent ${why}`, what);
+      const [L, R] = play(p, [[0, 'on', 45, 1]], 0.4), [x, ref] = side === 'L' ? [L, R] : [R, L], r = Math.sqrt(power(x, 0, 0.4) / power(ref, 0, 0.4));
+      assert.ok(why ? r < 1e-4 : r > 1e-4, `${what}: ${r.toExponential(1)} of T + T̄`);
+      for (const k of ['same', 't', 'tb']) assert.equal(list[side].optionName(k, p), null, `${k}: never silent`);
+    }
+    assert.equal(list.L.optionName('eps', P({ probe: 'primary', ...A3 })), null, 'a primary strikes: no operator of the pickups\' own');
+  } finally { earLines.of = null; }
 });
 test('Left reads and Right reads: each pickup the struck operator differentiated where it reads it, ∂ₜ by iw, ∂_θ by its states\' spins: at the strike a spinless operator\'s ∂_θO is silent, ∂ₜO weighs line k by ik, and the spinning vertex operator m = n = 1 at R = 1.618 is heard on its note by ∂O h/h̄ = 5 times louder than by ∂̄O', () => {
   const f = keyFreq(45);

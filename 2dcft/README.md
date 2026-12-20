@@ -779,6 +779,14 @@ Each is normalised as T + T̄ is, by its two-point function (T or T̄ alone √2
 ∂X∂̄X, ∂X and ε against T + T̄'s √c). T + T̄ by itself sounds alike in every theory (above); an
 operator of the theory's own at a pickup tells them apart.
 
+Most of them are silent somewhere, by these rules: ε on a cold ring (and, by 2 quanta, a hot one),
+the modulus on a cold ring without a Flux and at R = 1, the currents without a Flux and at half a
+quantum, T − T̄ on a ring at rest at the strike point and opposite it. Where one is, the list names
+it by its symbol and says why ("ε: silent on a cold ring"): the page reads how loud each is from the
+engine's own lines, and calls it silent under a ten-thousandth of the sound T + T̄ makes at the
+strike point (80 dB under). ε is at its loudest near a Ring temperature of 0.2 quanta, about 14 dB
+under T + T̄, its strongest line the note itself, which T + T̄ all but leaves out.
+
 **Levelled together.** A pickup round the ring, or reading a descendant, hears the ring more or less
 loudly than one at the strike reading O. So the two are levelled by one gain: the louder of them,
 reading the struck operator's own descendant where it sits, is as loud as a pickup at the strike
@@ -790,8 +798,10 @@ The tests check each against the algebra: T − T̄ and T at the strike against 
 √2 A/(A + B) from the model's ⟨h⟩ and ⟨h̄⟩ (its partition function), on the circle turning either way
 and on the Ising and tricritical Ising models (to 1e-5); a pickup 20° round against
 A e^(ikθ) + B e^(−ikθ), in the sound (1 %, 0.5°); the modulus against (1/2β) ∂ ln Z/∂ ln R (1e-4);
-ε against the Virasoro algebra by hand to level 1, ⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …) (1e-5); and
-the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
+ε against the Virasoro algebra by hand to level 1, ⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …) (1e-5), and
+warm to hot against the free fermion's η(q)η(q̄)/2Z to all orders (1e-6); each name of a silent one
+against the sound (that pickup under 1e-4 of T + T̄ at the strike, and above it where none is named);
+and the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
 the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
 and the halves' coth(βk/2) comes with it.
 

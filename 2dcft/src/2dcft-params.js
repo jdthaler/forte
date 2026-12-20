@@ -567,7 +567,39 @@ const EARS = [['same', 'T + T̄, the energy density'], ['tmt', 'T − T̄, the m
   ['mod', '∂X∂̄X, the modulus'], ['j', '∂X, the left current'], ['jb', '∂̄X, the right current'], ['eps', 'ε, the energy operator']];
 const earOffered = (v, P) => ['same', 'tmt', 't', 'tb'].includes(v) || (['mod', 'j', 'jb'].includes(v) && theoryId(P) === 'circle') || (v === 'eps' && theoryId(P) === 'A3');
 const earShown = (id) => (P) => (earOffered(P[id], P) ? P[id] : 'same');
-const EAR_HINT = (side) => `The operator the ${side} pickup reads, when T + T̄ strikes the ring; the list offers what the theory has. It hears what the two operators share, Σ (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩, so an operator that moves the ring between other states than T + T̄ does is silent. A line of T at level k carries ⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12, and of T̄ the same with ⟨h̄⟩. T hears the left movers’ lines alone, T̄ the right movers’, and T − T̄, the momentum density, the left’s less the right’s: on a ring that does not turn the two are alike, so at the strike point T − T̄ is silent, and Rotation brings it in. On the circle, ∂X∂̄X (the modulus) hears a line by k⟨p_L p_R⟩: silent at R = 1, where momentum and winding weigh alike, and on a cold ring without a Flux; ∂X and ∂̄X hear k⟨p_L⟩ and k⟨p_R⟩, silent without a Flux. On the Ising model, ε hears a line by k⟨ε⟩/2, the ring’s one-point function of ε, from its σ states: silent on a cold ring, sounding as it warms (Ring temperature). Both the modulus and ε are loudest at a Ring temperature near 0.2 quanta, about 15 dB under T + T̄, and fade again as it rises: by modular invariance a hot ring is a cold one seen the other way round, and holds them as little. Each is normalised as T + T̄ is, and levelled with it.`;
+// An operator that hears nothing of the strike with the settings says so in the list, and why ("ε: silent on a cold
+// ring"). How loud each is at its pickup is the engine's own: earLines.of is the model's probeLines (2dcft-main.js;
+// with none, as in a plugin's parameters, nothing is named), and an operator is silent at less than a ten-thousandth
+// of the sound T + T̄ makes at the strike point (80 dB under). T + T̄, T and T̄ always carry the Virasoro algebra's
+// c(k³ − k)/12.
+export const earLines = { of: null };
+const EAR_SILENT_DB = -80, DEG = Math.PI / 180;
+// the pickup's level in dB under T + T̄'s at the strike point, reading operator ear (side 'L' or 'R'), as the engine
+// makes its lines (2dcft-engine.cpp pickupWeights)
+export const earLevel = (P, side, ear) => {
+  const left = side === 'L', got = earLines.of({ probe: 'energy', theory: theoryId(P), R: radiusOf(P), kT: P.ringTemp, omega: P.rotation, f: 100, eps: 1, pulse: P.pulse,
+    flux: fluxOn(P) ? P.flux : 0, theta: left ? 0 : P.pickupR * DEG, thetaL: left ? P.pickupL * DEG : 0, earL: left ? ear : 'same', earR: left ? 'same' : ear });
+  let heard = 0, all = 0;
+  for (const l of got.lines) { heard += (Math.hypot(...(left ? l.gl : l.gr)) * l.amp) ** 2; all += l.amp * l.amp; }
+  return all > 0 ? 10 * Math.log10(heard / all) : -Infinity;
+};
+// why one is silent: the selection rules the hint gives (the flux as the model folds it, 2dcft-model.h fluxOf)
+const earWhy = (key, side, P) => {
+  const cold = !(P.ringTemp > 0), a = Math.abs(P.flux - Math.round(P.flux)), flux = fluxOn(P) && a > 1e-9, at = side === 'L' ? P.pickupL : P.pickupR;
+  if (key === 'eps') return cold ? 'on a cold ring' : 'on a ring this hot';
+  if (key === 'mod' && cold && !flux) return 'on a cold ring without a Flux';
+  if (key === 'mod' && Math.abs(radiusOf(P) - 1) < 1e-9) return 'at R = 1';
+  if ((key === 'j' || key === 'jb') && !flux) return 'without a Flux';
+  if ((key === 'j' || key === 'jb') && Math.abs(a - 0.5) < 1e-9) return 'at half a flux quantum';
+  if (key === 'tmt' && (at === 0 || at === 180)) return at ? 'opposite the strike point' : 'at the strike point';
+  return 'with these settings';
+};
+const earName = (side) => (key, P) => {
+  if (!earLines.of || struck(P) !== 'energy' || ['same', 't', 'tb'].includes(key) || !earOffered(key, P)) return null;
+  // (by its symbol alone, so that it fits a phone's dropdown)
+  return earLevel(P, side, key) < EAR_SILENT_DB ? `${EARS.find(([k]) => k === key)[1].split(', ')[0]}: silent ${earWhy(key, side, P)}` : null;
+};
+const EAR_HINT = (side) => `The operator the ${side} pickup reads, when T + T̄ strikes the ring; the list offers what the theory has. It hears what the two operators share, Σ (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩, so an operator that moves the ring between other states than T + T̄ does is silent. A line of T at level k carries ⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12, and of T̄ the same with ⟨h̄⟩. T hears the left movers’ lines alone, T̄ the right movers’, and T − T̄, the momentum density, the left’s less the right’s: on a ring that does not turn the two are alike, so at the strike point T − T̄ is silent, and Rotation brings it in. On the circle, ∂X∂̄X (the modulus) hears a line by k⟨p_L p_R⟩: silent at R = 1, where momentum and winding weigh alike, and on a cold ring without a Flux; ∂X and ∂̄X hear k⟨p_L⟩ and k⟨p_R⟩, silent without a Flux. On the Ising model, ε hears a line by k⟨ε⟩/2, the ring’s one-point function of ε, from its σ states: silent on a cold ring, sounding as it warms (Ring temperature). Both the modulus and ε are loudest at a Ring temperature near 0.2 quanta, about 15 dB under T + T̄, and fade again as it rises: by modular invariance a hot ring is a cold one seen the other way round, and holds them as little. Each is normalised as T + T̄ is, and levelled with it. Where one is silent with the settings (under a ten-thousandth of T + T̄’s sound at the strike point), the list says so, and why.`;
 
 export const GROUPS = [
   {
@@ -724,8 +756,8 @@ export const GROUPS = [
         hint: 'Where the right pickup sits round the ring from the strike point. A state of spin s (momentum s round the ring) reaches it turned by s·θ, a twisted torus (the real part of τ₁): spinless lines sound in the middle and spinning ones spread across the stereo field, more as they spin faster; a line whose states come in pairs of spin ±s stands round a struck ring as cos sθ, silent on its nodes (at 90° the energy density’s odd lines). Each pickup is levelled, so it is as loud wherever it sits. A quench holds only spinless states, so it is mono wherever the pickups are.' },
       { id: 'readL', label: 'Left reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('left') },
       { id: 'readR', label: 'Right reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('right') },
-      { id: 'earL', label: 'Left operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earL'), hint: EAR_HINT('left') },
-      { id: 'earR', label: 'Right operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earR'), hint: EAR_HINT('right') },
+      { id: 'earL', label: 'Left operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earL'), optionName: earName('L'), hint: EAR_HINT('left') },
+      { id: 'earR', label: 'Right operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earR'), optionName: earName('R'), hint: EAR_HINT('right') },
       { id: 'lightCone', label: 'Light cone (slowed)', min: 0, max: 4, def: 0.6, step: 0.05, showIf: spreading,
         fmt: (v) => (v < 0.025 ? 'at v: too fast to hear' : `${v.toFixed(2)} s to opposite pickups`),
         hint: 'How a quench spreads between the pickups, slowed so that it can be heard. Let go from a boundary state, the ring holds pairs of quasiparticles leaving every point at once, one each way at the speed of light v, so two points r apart are uncorrelated until the pair from halfway between them reaches both, at t = r/2v, and correlated after, over a front as wide as τ₀ (Calabrese and Cardy). At the ring’s own v that takes at most a quarter of its light time, a fraction of the note’s period, too fast to hear: this is the time the front takes to reach pickups opposite each other, slowed, and 0 plays it at v, at once. With the pickups apart a quench starts wide, each line at a phase of its own between the ears, and draws into the middle as the front reaches them: sooner the closer they are, and over a longer while the softer the quench (its τ₀ the longer). With the pickups together it is in the middle throughout. A quench heard as struck only: in its S-dual channel it is a strip, which has no light cone.' },
