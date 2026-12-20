@@ -173,13 +173,22 @@ enum EarOp : int { EAR_SAME = 0, EAR_TMT, EAR_T, EAR_TB, EAR_MOD, EAR_J, EAR_JB,
 // on the circle and ε only on the Ising model (the page offers no other: 2dcft-params.js earOffered); else EAR_SAME.
 int earOpOf(int op, Probe p, Theory t);
 // A pickup: where it sits round the ring from the strike (radians, φ: the right's θ_R one way, the left's −θ_L the
-// other), what it reads and its operator.
+// other), what it reads and its operator, and whether it hears it with the sign changed (a mirrored pickup's: below).
 struct Ear {
   double phi = 0;
   int read = READ_O, op = EAR_SAME;
-  bool operator==(const Ear &e) const { return phi == e.phi && read == e.read && op == e.op; }
+  bool flip = false;
+  bool operator==(const Ear &e) const { return phi == e.phi && read == e.read && op == e.op && flip == e.flip; }
   bool operator!=(const Ear &e) const { return !(*this == e); }
 };
+// Pickups (2dcft-params.js pickupsOf): Independent, each pickup by its own controls; Duplicate, the right does what
+// the left does (its angle, the other way round, its read and its operator); Mirrored, the right is the left's mirror
+// image across the strike. A mirror (parity, θ → −θ) exchanges the left movers and the right movers: ∂O ↔ ∂̄O, T ↔ T̄,
+// ∂X ↔ ∂̄X, while ∂_θ and T − T̄ change sign. (Where the strike and the ring are their own mirror images, the two
+// mirrored pickups hear the same: a test checks it.)
+inline int mirrorRead(int r) { return r == READ_D ? READ_DB : r == READ_DB ? READ_D : r; }
+inline int mirrorOp(int o) { return o == EAR_T ? EAR_TB : o == EAR_TB ? EAR_T : o == EAR_J ? EAR_JB : o == EAR_JB ? EAR_J : o; }
+inline bool mirrorFlips(int read, int op) { return (read == READ_DTH) != (op == EAR_TMT); }
 constexpr int PROBE_LINES = 512;
 constexpr int PROBE_CACHE = 32;
 constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spectrum's weights computed again this often (its lines' frequencies every chunk)

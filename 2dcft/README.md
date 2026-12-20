@@ -74,7 +74,8 @@ The controls come in four groups, each one part of the physics, and each drawn b
   press holds it at and the damper at key-up.
 * **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
   point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
-  under T + T̄ an operator of its own (§8, the end). Under a quench, **Light cone** slows the front
+  under T + T̄ an operator of its own (§8, the end). **Pickups** sets them independently, or makes the
+  right a duplicate of the left or its mirror image. Under a quench, **Light cone** slows the front
   that spreads from the boundary state, so that the two ears are heard coming into step as it
   reaches them (§16).
 * **MPE**: what a note's own slide (CC74) moves on its ring alone, up the key one way and down it
@@ -99,7 +100,7 @@ The views choose too. Click a theory in **Theory space** to play it (a point on 
 orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
 table to strike with its primary, or a state in **States** to strike with the primary whose family
 holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
-for the right pickup, the left half for the left). Ring shows the boundary conditions too, where they act, and
+for the right pickup, the left half for the left; duplicated or mirrored, either moves both). Ring shows the boundary conditions too, where they act, and
 changes them there: an open strip's ends a and b at its cut, and the boundary state |B⟩ a quench lets the ring go
 from in its middle. Tap a minimal model's tag for its next boundary state (‹ and › step back and on); tap a brane's
 tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round.
@@ -825,6 +826,24 @@ and the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal
 the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
 and the halves' coth(βk/2) comes with it.
 
+**Duplicated and mirrored pickups** (**Pickups**). Independent, each pickup has its own controls.
+Duplicate gives the right pickup the left's: its angle (the other way round from the strike), its read
+and its operator. Mirrored makes the right pickup the left's mirror image across the strike point: the
+same angle the other way round, reading the mirror of what the left reads. A mirror, parity θ → −θ,
+exchanges the left movers and the right movers, so it takes ∂ = (∂ₜ + ∂_θ)/2 to ∂̄, T to T̄ and ∂X to
+∂̄X (on the circle it keeps a state's momentum m and turns its winding n round, so p_L and p_R change
+places), and changes the sign of ∂_θ and of T − T̄; O, ∂ₜO, T + T̄, the modulus and ε are their own
+mirror images. So where the strike and the ring are mirror-symmetric too (T + T̄ at the strike, on a
+ring that does not turn, under a flux or not) mirrored pickups hear exactly the same: the two halves
+of a line of T + T̄, c_T e^(ikφ) and c_T̄ e^(−ikφ), are equal there, and ∂O at −θ, ik c_T e^(−ikθ), is
+∂̄O at θ. Then what tells them apart is what breaks the mirror: Rotation, which parity turns the other
+way (the right at Ω hears what the left hears at −Ω), or a spinning operator at the strike. Duplicated
+pickups on that same ring hear the same only reading what is its own mirror image; reading ∂O, T or ∂X
+they hear each line turned by 2kθ from one to the other, and reading ∂_θO or T − T̄ with opposite
+signs. The tests check all of these from the engine's lines (to 1e-9) and, for a still ring, in the
+sound sample for sample. A heated or quenched ring hears only how far apart the pickups are, so
+Duplicate and Mirrored are alike there, the two pickups 2θ_L apart.
+
 ### 9. Synthesis
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
@@ -1099,6 +1118,8 @@ and play their ring.
 
 The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there, each
 with a tag that names its boundary condition and changes it (a brane's with a dial of the target).
+The pickups stay on the strip: each one's 0 to 180° runs from the strip's middle to an end, and none
+goes past an end, where there is no strip (on a heated strip both hear it alike, wherever they are).
 **Lines** names its ends. **States** draws its open strings: across, on a minimal model the
 representation each is in (at its h), on the two lines how far it is stretched (w + δ), and Δ over
 the gap up. **Spectral flow** draws its levels over its gap against R on the two lines, flat on a

@@ -952,6 +952,7 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
       }
       S.g[side][i] = g / P;
     }
+    if (e.flip) for (int i = 0; i < n; i++) S.g[side][i] = -S.g[side][i]; // (a mirrored pickup's ∂_θ or T − T̄)
   }
 }
 
@@ -1331,9 +1332,13 @@ void CftEngine::chunk(float *L, float *R, int n) {
   chunks++;
   const double dt = n / fs, fmax = std::min(0.45 * fs, 20000.0);
   // the pickups: the right θ_R round the ring from the strike one way, the left θ_L the other, each reading O or a
-  // descendant of it, and with T + T̄ at the strike an operator of its own (where the theory has it)
-  const double thetaL = P[p::pickupL] * (TAU / 360), thetaR = P[p::pickupR] * (TAU / 360);
-  const int readL = static_cast<int>(P[p::readL]), readR = static_cast<int>(P[p::readR]);
+  // descendant of it, and with T + T̄ at the strike an operator of its own (where the theory has it); Pickups on
+  // Duplicate or Mirrored, the right's taken from the left's (mirrorRead, mirrorOp)
+  const int link = static_cast<int>(std::lround(P[p::pickupLink]));
+  const bool linked = link != pickupLink_::independent, mirrored = link == pickupLink_::mirrored;
+  const double thetaL = P[p::pickupL] * (TAU / 360), thetaR = linked ? thetaL : P[p::pickupR] * (TAU / 360);
+  const int readL = static_cast<int>(P[p::readL]), readR = !linked ? static_cast<int>(P[p::readR]) : mirrored ? mirrorRead(readL) : readL;
+  const int earL = static_cast<int>(P[p::earL]), earR = !linked ? static_cast<int>(P[p::earR]) : mirrored ? mirrorOp(earL) : earL;
   const bool dual = std::lround(P[p::channel]) == channel_::dual; // (Channel: Ring::update)
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
@@ -1413,7 +1418,8 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
       const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      const Ear ears[2] = {{-thetaL, readL, earOpOf(static_cast<int>(P[p::earL]), v.probe, t)}, {thetaR, readR, earOpOf(static_cast<int>(P[p::earR]), v.probe, t)}};
+      const int opL = earOpOf(earL, v.probe, t);
+      const Ear ears[2] = {{-thetaL, readL, opL}, {thetaR, readR, earOpOf(earR, v.probe, t), mirrored && mirrorFlips(readL, opL)}};
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC) && (chunks + turn) % every == 0)) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge;
       }

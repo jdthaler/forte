@@ -44,6 +44,7 @@
     {"id":"energy","kind":"continuous","min":0.5,"max":16,"def":6,"step":0,"log":true},
     {"id":"press","kind":"continuous","min":0.5,"max":16,"def":6,"step":0,"log":true},
     {"id":"damper","kind":"continuous","min":0.02,"max":2,"def":0.15,"step":0,"log":true},
+    {"id":"pickupLink","kind":"choice","def":"independent","options":["duplicate","mirrored","independent"]},
     {"id":"pickupL","kind":"continuous","min":0,"max":180,"def":0,"step":1,"log":false},
     {"id":"pickupR","kind":"continuous","min":0,"max":180,"def":30,"step":1,"log":false},
     {"id":"readL","kind":"choice","def":"o","options":["o","dt","dth","d","db"]},
@@ -151,6 +152,8 @@
     {"name":"The excited twist field τ, warm: a harmonic series a whole tone under its note","values":{"theory":"orbifold","radius":2,"probe":"primary","twist":"tau","ringTemp":1,"cooling":3}},
     {"name":"Generic c = 1000 just under Hawking–Page: thermal AdS, no note","values":{"theory":"generic","charge":1000,"ringTemp":0.15,"cooling":3}},
     {"name":"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in","values":{"theory":"generic","charge":1000,"ringTemp":0.17,"cooling":3}},
-    {"name":"Generic c = 1 at Hawking–Page: vacuum and black hole even","values":{"theory":"generic","charge":1,"ringTemp":0.16,"cooling":3}}
+    {"name":"Generic c = 1 at Hawking–Page: vacuum and black hole even","values":{"theory":"generic","charge":1,"ringTemp":0.16,"cooling":3}},
+    {"name":"Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart","values":{"probe":"energy","pickupLink":"mirrored","pickupL":45,"readL":"d","ringTemp":0.6,"rotation":0.4,"cooling":2.5}},
+    {"name":"Duplicated pickups reading ∂O: each line turned opposite ways","values":{"probe":"energy","pickupLink":"duplicate","pickupL":30,"readL":"d","ringTemp":0.6,"cooling":2.5}}
   ]
 }
