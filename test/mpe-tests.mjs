@@ -10,7 +10,7 @@ import { createMpe, bendRatio, slideFrom, MEMBER_BEND } from '../shared/mpe.js';
 import { tunedFreq } from '../shared/tuning.js';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { slideOf } from '../shared/expression.js';
-import { wheelValue } from '../shared/midi.js';
+import { wheelValue, slideValue } from '../shared/midi.js';
 import { loadInstrument, defaultsOf, Player } from '../tools/headless.mjs';
 import { loadEngine } from '../tools/engine.mjs';
 import { fft } from '../tools/audio-util.mjs';
@@ -69,13 +69,13 @@ await test('Auto is plain MIDI until the configuration message (RPN 6 on channel
   assert.equal(mpe.active(), false, 'RPN 6 of 0 ends the zone');
   assert.equal(bend(3, 2), false);
 });
-await test('a slide is from where the finger landed (a Seaboard\'s CC74 just before its note-on), towards either end of the key: none there, 1 at an end; a new note lands afresh', () => {
+await test('a slide is from where the finger landed (a Seaboard\'s CC74 just before its note-on), signed: none there, 1 at the key\'s top end, −1 at its bottom; a new note lands afresh', () => {
   const { mpe, take, cc, mcm } = decoder();
   mcm(0, 15);
   const slides = () => take().filter(([t]) => t === 'slide').map(([, , v]) => v);
   cc(1, 74, 64); mpe.midi([0x91, 60, 100]);
   assert.ok(Number.isNaN(slides()[0]), 'struck mid-key: the instrument\'s own setting');
-  for (const [v, want] of [[96, 32 / 63], [127, 1], [64, NaN], [32, 0.5], [0, 1]]) {
+  for (const [v, want] of [[96, 32 / 63], [127, 1], [64, NaN], [32, -0.5], [0, -1]]) {
     cc(1, 74, v);
     const [got] = slides();
     if (Number.isNaN(want)) assert.ok(Number.isNaN(got), `back at ${v}: none`); else near(got, want, 1e-12, `slid to ${v}`);
@@ -86,8 +86,8 @@ await test('a slide is from where the finger landed (a Seaboard\'s CC74 just bef
   cc(1, 74, 20);
   assert.ok(Number.isNaN(slides()[0]), 'its first CC74 is where it landed');
   cc(1, 74, 10);
-  near(slides()[0], 0.5, 1e-12, 'then it slides from there');
-  assert.ok(Number.isNaN(slideFrom(NaN, 0.3)) && Number.isNaN(slideFrom(0.3, 0.3)) && slideFrom(0, 1) === 1 && slideFrom(1, 0) === 1);
+  near(slides()[0], -0.5, 1e-12, 'then it slides from there, down');
+  assert.ok(Number.isNaN(slideFrom(NaN, 0.3)) && Number.isNaN(slideFrom(0.3, 0.3)) && slideFrom(0, 1) === 1 && slideFrom(1, 0) === -1);
 });
 await test('a note repeated quickly presses as the first did: a channel moves its note only until its note-off, a newer note on the key takes it from a channel still holding it, and each note starts as hard as its own channel says', () => {
   const { mpe, take, mcm } = decoder();
@@ -249,10 +249,24 @@ for (const slug of slugs) {
     const far = BEND_FAR[slug] ?? 1, bent = play([[0, 'noteBend', keys[0], 5 * far], [0.2, 'noteBend', keys[1], -3 * far], [0.25, 'noteBend', keys[2], 2 * far]]) /* every key: one arc follows only its newest */, slid = play([[0, 'slide', keys[0], 1], [0.2, 'slide', keys[1], 0.5]]);
     assert.equal(differs(bent[0], plain[0]), bend > 0, bend ? 'a note\'s bend changes the sound' : 'an instrument that cannot bend one note ignores its bend');
     if (!slide) assert.ok(!differs(slid[0], plain[0]), 'an instrument whose notes have no slide ignores it');
-    else { // slid as far as it goes before its note: it sounds otherwise
-      const P = { ...D, ...SLIDE_WITH[slug] }, playAt = (ev) => new Player(I, Engine, FS, P).render(0.6, [...keys.flatMap((k) => [[0.01, 'on', k, 0.7], [0.45, 'off', k]]), ...ev]);
-      const base = playAt([]), far = playAt(keys.map((k) => [0, 'slide', k, 1])); // every key: an arc follows only its newest
-      assert.ok(differs(far[0], base[0]) || differs(far[1], base[1]), `its notes slid fully (${sl.param} ${wheelValue(slP, 127, sl.max ?? slP.max)}) sounds otherwise`);
+    else { // slid as far as it goes before its note, up the key and down: it sounds otherwise each way
+      const P = { ...D, ...SLIDE_WITH[slug] }, playAt = (ev, oneWay) => new Player(I, Engine, FS, P, { oneWay }).render(0.6, [...keys.flatMap((k) => [[0.01, 'on', k, 0.7], [0.45, 'off', k]]), ...ev]);
+      const base = playAt([]), far = playAt(keys.map((k) => [0, 'slide', k, 1])), low = playAt(keys.map((k) => [0, 'slide', k, -1])); // every key: an arc follows only its newest
+      const moved = (x, y) => differs(x[0], y[0]) || differs(x[1], y[1]);
+      assert.equal(slideValue(slP, 1, sl), wheelValue(slP, 127, sl.max), 'up the key as the wheel goes up');
+      assert.ok(moved(far, base), `its notes slid fully up (${sl.param} ${slideValue(slP, 1, sl)}) sound otherwise`);
+      assert.ok(moved(low, base), `and slid fully down (${sl.param} ${slideValue(slP, -1, sl)})`);
+      // One-way slide on Up only (the player's: shared/midi.js oneWaySlide): where down goes as up, it goes nowhere
+      const upOnly = playAt(keys.map((k) => [0, 'slide', k, -1]), 'up');
+      if (sl.min === sl.max) {
+        assert.ok(!moved(low, far), 'with no room the other way (or one way only: oneWay), down as up');
+        assert.ok(Number.isNaN(slideValue(slP, -0.5, sl, 'up')) && slideValue(slP, 0.5, sl, 'up') === slideValue(slP, 0.5, sl), 'Up only: down is none, up as it was');
+        assert.ok(!moved(upOnly, base), 'and with One-way slide on Up only, slid down it sounds as not slid at all');
+      } else {
+        assert.ok((sl.min - slP.def) * (sl.max - slP.def) < 0, `down the other way from ${slP.def} (${sl.min}) as up (${sl.max})`);
+        assert.ok(moved(low, far), 'and down otherwise than up');
+        assert.ok(!moved(upOnly, low), 'One-way slide leaves a control with room both ways alone');
+      }
     }
   });
   if (bend && press) {
@@ -293,12 +307,12 @@ for (const slug of slugs) {
     if (!I.aftertouch) assert.ok(!moved(one) && !moved(all), 'an instrument whose descriptor says nothing ignores pressure');
     else assert.ok(moved(one) && moved(all), 'pressure changes the sound');
   });
-  await test(`${slug}: bends of ±96 semitones and slides from 0 to 1, swept on a chord every block, stay finite and bounded at 44.1, 48 and 96 kHz`, () => {
+  await test(`${slug}: bends of ±96 semitones and slides from the key's bottom to its top, swept on a chord every block, stay finite and bounded at 44.1, 48 and 96 kHz`, () => {
     for (const fs of [44100, 48000, 96000]) {
       const sweep = [];
       for (let t = 0; t < 0.6; t += 128 / fs) for (const [j, k] of keys.entries()) {
-        const u = (t * (3 + j) * 7) % 2;
-        sweep.push([t, 'noteBend', k, (j === 1 ? -96 : 96) * (u < 1 ? u : 2 - u)], [t, 'slide', k, u < 1 ? u : 2 - u]);
+        const u = (t * (3 + j) * 7) % 2, w = u < 1 ? u : 2 - u;
+        sweep.push([t, 'noteBend', k, (j === 1 ? -96 : 96) * w], [t, 'slide', k, 2 * w - 1]);
       }
       const [L, R] = play(sweep, 0.8, fs);
       let peak = 0;

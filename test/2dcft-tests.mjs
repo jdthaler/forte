@@ -18,7 +18,8 @@ import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { tunedFreq } from '../shared/tuning.js';
-import { wheelValue } from '../shared/midi.js';
+import { slideValue } from '../shared/midi.js';
+import { slideOf } from '../shared/expression.js';
 import { wardTable, familyDensity, probeDensity, outcomes, fieldState, fieldGrid, fieldEnergy, seed } from '../2dcft/src/2dcft-sheet.js';
 
 const Engine = await loadEngine(INSTRUMENT);
@@ -598,10 +599,18 @@ test('Press: a heater holds a held key\'s ring at the heater\'s energy × p², r
   const light = mono(params, [[0, 'on', 57, 0.3], [t, 'pressure', 0.45, 57]], 1), none = mono(params, [[0, 'on', 57, 0.3]], 1);
   assert.ok(light.every((v, i) => v === none[i]), 'under half a press');
 });
-test('the mod wheel moves the radius, as the knob does; a note\'s own slide turns its own ring, as Rotation does, and leaves the radius', () => {
-  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), W = wheelValue(p, 0.6 * 127, 0.6);
+test('the mod wheel moves the radius, as the knob does; a note\'s own slide turns its own ring, as Rotation does, one way sliding up the key and the other sliding down, and leaves the radius', () => {
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), sl = slideOf(INSTRUMENT), W = slideValue(p, 0.6, sl);
+  near(W, 0.36, 1e-12, 'up 0.6 of the way to the key\'s top end: 0.6 × 0.6 v');
+  near(slideValue(p, -0.6, sl), -W, 1e-12, 'and as far down, as much the other way');
   const slid = mono(P(), [[0, 'slide', 57, 0.6], [0, 'on', 57, 0.7]], 0.5), knob = mono(P({ rotation: W }), [[0, 'on', 57, 0.7]], 0.5);
   assert.ok(slid.every((v, i) => v === knob[i]), 'a slide of 0.6 is Rotation at ' + W);
+  const down = mono(P(), [[0, 'slide', 57, -0.6], [0, 'on', 57, 0.7]], 0.5), back = mono(P({ rotation: -W }), [[0, 'on', 57, 0.7]], 0.5);
+  assert.ok(down.every((v, i) => v === back[i]), 'a slide of −0.6 is Rotation at ' + -W);
+  // (the left pickup sits on the strike point, where the two ways round are one: the right one, 30° round, hears which way it turns)
+  const right = (u) => play(P(), [[0, 'slide', 57, u], [0, 'on', 57, 0.7]], 0.5)[1];
+  const rUp = right(0.6), rDown = right(-0.6);
+  assert.ok(rDown.some((v, i) => v !== rUp[i]), 'and the right pickup hears it otherwise than up');
   const wheel = mono(P(), [[0, 'wheel', 127], [0, 'on', 57, 0.7]], 0.5), eight = mono(P({ radius: 8 }), [[0, 'on', 57, 0.7]], 0.5);
   assert.ok(wheel.every((v, i) => v === eight[i]), 'the wheel full up is R = 8');
   // a note slid to the end of its key while it rings: its lines stay where they were (the oscillation
@@ -620,13 +629,28 @@ test('the mod wheel moves the radius, as the knob does; a note\'s own slide turn
   assert.ok(worst < 1e-6, `the other note changed by ${worst}`);
 });
 test('A slide moves the flux: a note\'s own slide threads up to half a quantum through its own ring at the key\'s end, as Flux does, and leaves Rotation; the note slid as it rings glides its lines, the momentum ladder splitting and closing up again at half, where they land and merge', () => {
-  // a slide reaches the engine as Rotation would take it, 0 … 0.6 at the key's end (mpe.slide), and threads 0.5 × that/0.6
-  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), fluxAt = (u) => (0.5 * wheelValue(p, u * 127, 0.6)) / 0.6;
-  near(fluxAt(1), 0.5, 1e-12, 'the key\'s end, half a quantum');
+  // a slide reaches the engine as Rotation would take it, −0.6 … 0.6 from the key's bottom end to its top (mpe.slide), and threads 0.5 × that/0.6
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), fluxAt = (u) => (0.5 * slideValue(p, u, slideOf(INSTRUMENT))) / 0.6;
+  near(fluxAt(1), 0.5, 1e-12, 'the key\'s top end, half a quantum');
+  near(fluxAt(-1), -0.5, 1e-12, 'its bottom end, half a quantum the other way');
   const slid = mono(P({ slideTo: 'flux' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.5), knob = mono(P({ flux: fluxAt(1) }), [[0, 'on', 57, 0.7]], 0.5);
   assert.ok(slid.every((v, i) => v === knob[i]), 'a slide to the key\'s end is Flux at ½');
   const turned = mono(P({ slideTo: 'flux', rotation: 0.3 }), [[0, 'slide', 57, 0.5], [0, 'on', 57, 0.7]], 0.5), both = mono(P({ flux: fluxAt(0.5), rotation: 0.3 }), [[0, 'on', 57, 0.7]], 0.5);
   assert.ok(turned.every((v, i) => v === both[i]), 'half way along is a quarter, and Rotation stays the knob\'s');
+  // signed: from Flux ¼, half way up the key threads ½ and half way down none; from no flux, up and down alike (Φ and −Φ
+  // are one spectrum, the charge conjugate's)
+  const fromQuarter = (u) => mono(P({ slideTo: 'flux', flux: 0.25 }), [[0, 'slide', 57, u], [0, 'on', 57, 0.7]], 0.5), knobAt = (phi) => mono(P({ flux: phi }), [[0, 'on', 57, 0.7]], 0.5);
+  const upQ = fromQuarter(0.5), downQ = fromQuarter(-0.5);
+  const kUp = knobAt(0.25 + fluxAt(0.5)), kDown = knobAt(0.25 + fluxAt(-0.5)), none = knobAt(0);
+  assert.ok(upQ.every((v, i) => v === kUp[i]), 'from ¼, half way up: Flux at ½');
+  assert.ok(downQ.every((v, i) => v === kDown[i]), 'from ¼, half way down: Flux at none');
+  assert.ok(upQ.some((v, i) => v !== downQ[i]), 'the two ways apart');
+  const fromNone = (u) => mono(P({ slideTo: 'flux' }), [[0, 'slide', 57, u], [0, 'on', 57, 0.7]], 0.5), up = fromNone(0.6), down = fromNone(-0.6);
+  let apart = 0, loud = 0;
+  for (let i = 0; i < up.length; i++) { apart = Math.max(apart, Math.abs(up[i] - down[i])); loud = Math.max(loud, Math.abs(up[i])); }
+  assert.ok(up.some((v, i) => v !== none[i]), 'from none, a slide threads a flux');
+  // (to rounding: −Φ is brought into [0, ½] as 1 − (Φ − ⌊Φ⌋), a last bit away from Φ's own)
+  assert.ok(apart < 1e-9 * loud, `and up and down, opposite fluxes, sound alike: ${apart} apart at ${loud}`);
   // a ring slid as it rings: under half a quantum its lines (the momentum's, m(m + 1) × the note's Δ) at 2 and 6 × the note
   const f = keyFreq(57), t = at(0.3), x = mono(P({ slideTo: 'flux', cooling: 20, radius: 2.5 }), [[0, 'on', 57, 0.7], [t, 'slide', 57, 1]], 1.4);
   assert.ok(Math.abs(cents(peak(x, f, 0, t), f)) < 0.5, 'before the slide, the note');
@@ -832,7 +856,7 @@ test('the Dirac point\'s two vacua in the engine: the note their tunnelling, 2(E
       assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${JSON.stringify(o)}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
     }
   }
-  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), fluxAt = (u) => (0.5 * wheelValue(p, u * 127, 0.6)) / 0.6;
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), fluxAt = (u) => (0.5 * slideValue(p, u, slideOf(INSTRUMENT))) / 0.6;
   const slid = mono(P({ ...DIRAC, mass: -0.5, slideTo: 'flux' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.4), knob = mono(P({ ...DIRAC, mass: -0.5, flux: fluxAt(1) }), [[0, 'on', 57, 0.7]], 0.4);
   assert.ok(slid.every((v, i) => v === knob[i]), 'a flux slide to the key\'s end is Flux at ½');
   // (and the right side's, with no flux: the ring at R = 1.414214 is played at √2, where the circle's lines that meet are one)
@@ -845,11 +869,15 @@ test('the Dirac point\'s two vacua in the engine: the note their tunnelling, 2(E
     }
   }
 });
-test('A slide moves the mass: a note\'s own slide adds up to 2 (mL = 4π) to Mass at the key\'s end, and leaves Rotation; slid as it rings, the ring leaves T_c and its lines move to the massive ring\'s', () => {
-  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), massAt = (u) => (2 * wheelValue(p, u * 127, 0.6)) / 0.6;
-  near(massAt(1), 2, 1e-12, 'the key\'s end, 2');
+test('A slide moves the mass: a note\'s own slide adds up to 2 (mL = 4π) to Mass at the key\'s top end and takes 2 away at its bottom, and leaves Rotation; slid as it rings, the ring leaves T_c and its lines move to the massive ring\'s', () => {
+  const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), massAt = (u) => (2 * slideValue(p, u, slideOf(INSTRUMENT))) / 0.6;
+  near(massAt(1), 2, 1e-12, 'the key\'s top end, 2');
+  near(massAt(-1), -2, 1e-12, 'its bottom end, −2');
   const slid = mono(P({ ...ISING, slideTo: 'mass' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.5), knob = mono(P({ ...ISING, mass: massAt(1) }), [[0, 'on', 57, 0.7]], 0.5);
-  assert.ok(slid.every((v, i) => v === knob[i]), 'a slide to the key\'s end is Mass at 2');
+  assert.ok(slid.every((v, i) => v === knob[i]), 'a slide to the key\'s top end is Mass at 2 (T > T_c)');
+  const low = mono(P({ ...ISING, slideTo: 'mass' }), [[0, 'slide', 57, -1], [0, 'on', 57, 0.7]], 0.5), below = mono(P({ ...ISING, mass: massAt(-1) }), [[0, 'on', 57, 0.7]], 0.5);
+  assert.ok(low.every((v, i) => v === below[i]), 'and one to its bottom end Mass at −2 (T < T_c)');
+  assert.ok(low.some((v, i) => v !== slid[i]), 'which sounds otherwise');
   const turned = mono(P({ ...DIRAC, slideTo: 'mass', mass: -0.4, rotation: 0.3 }), [[0, 'slide', 57, 0.5], [0, 'on', 57, 0.7]], 0.5), both = mono(P({ ...DIRAC, mass: massAt(0.5) - 0.4, rotation: 0.3 }), [[0, 'on', 57, 0.7]], 0.5);
   assert.ok(turned.every((v, i) => v === both[i]), 'half way along adds 1 to the knob\'s, and Rotation stays the knob\'s');
   // slid to the end as it rings: once the mass has glided there, the lines of a ring struck at Mass 2

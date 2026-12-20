@@ -39,7 +39,7 @@ const FLASH = 0.6; // s: Strike and Lift stay lit this long
  * the last value of each dimension and when it came, and the layout it sends in.
  */
 export function riseModel({ now = () => performance.now() / 1000 } = {}) {
-  const fingers = new Map(); // channel → { key, strike, glide (semitones), slide (0..1 on the key, NaN: none yet), land, slid, press, t }
+  const fingers = new Map(); // channel → { key, strike, glide (semitones), slide (0..1 on the key, NaN: none yet), land, slid (−1..1), press, t }
   const cc = {};             // the faders' and the pad's last values (0..127), by CC
   const last = { strike: NaN, glide: NaN, slide: NaN, press: NaN, lift: NaN };
   const when = { strike: -Infinity, glide: -Infinity, slide: -Infinity, press: -Infinity, lift: -Infinity };
@@ -49,7 +49,7 @@ export function riseModel({ now = () => performance.now() / 1000 } = {}) {
   let channels = new Set(), single = false, faderMode = null;
   let master = { glide: 0, press: 0 };                       // channel 1's, every note's
   const set = (d, v) => { last[d] = v; when[d] = now(); };
-  // where the finger is on the key, and how far it has slid from where it landed (what the instrument hears, shared/mpe.js)
+  // where the finger is on the key, and how far it has slid from where it landed, up or down (what the instrument hears, shared/mpe.js)
   const slid = (f, u) => { if (Number.isNaN(f.land)) f.land = u; f.slide = u; f.slid = slideFrom(f.land, u) || 0; set('slide', f.slid); };
   const finger = (key) => { for (const f of fingers.values()) if (f.key === key) return f; return null; };
   const at = {}; // each member channel's CC74: where its finger is on the key (the instrument hears how far it slid, shared/mpe.js slideFrom)
@@ -73,7 +73,7 @@ export function riseModel({ now = () => performance.now() / 1000 } = {}) {
       if (d === 'strike' || d === 'lift') return now() - when[d] < FLASH;
       for (const f of fingers.values()) {
         if (d === 'glide' && Math.abs(f.glide + master.glide) > 0.05) return true;
-        if (d === 'slide' && f.slid > 0.01) return true;
+        if (d === 'slide' && Math.abs(f.slid) > 0.01) return true;
         if (d === 'press' && f.press + master.press > 0.01) return true;
       }
       return false;
@@ -128,7 +128,7 @@ function meanings(I, params) {
   out.strike = I?.strike === false ? 'nothing here' : typeof I?.strike === 'string' ? I.strike : 'how loud, as a key’s velocity';
   out.glide = !I ? '' : bend && I.glide ? I.glide : press && bend ? `presses the key as the wheel does, up to ${bend} semitones`
     : bend ? `bends the note alone, up to ±${bend} semitones` : 'nothing here: each note keeps its own pitch';
-  out.slide = !I ? '' : slide && wp ? `${wp.label}, for that note alone, as far as the finger slides from where it landed` : 'nothing here';
+  out.slide = !I ? '' : slide && wp ? `${wp.label}, for that note alone, up or down as the finger slides from where it landed` : 'nothing here';
   out.press = !I ? '' : I.aftertouch ? I.aftertouch : 'nothing here';
   out.lift = !I ? '' : I.lift ? I.lift : 'nothing here: every note is let go alike'; // (the descriptor's lift, shared/expression.js)
   if (mpeMode() === 'off') out.glide = out.slide = out.press = 'nothing while MPE is off (its switch is above)';
@@ -197,7 +197,7 @@ export function risePanel() {
   const rows = DIMENSIONS.map(([id, name, hint]) => {
     const r = el('div', 'forte-rise-dim'); r.setAttribute('role', 'listitem'); r.dataset.dim = id;
     r.title = `${name}: ${hint}`;
-    const meter = el('span', `forte-rise-meter${id === 'glide' ? ' signed' : ''}`); meter.append(el('i'));
+    const meter = el('span', `forte-rise-meter${id === 'glide' || id === 'slide' ? ' signed' : ''}`); meter.append(el('i'));
     const val = el('span', 'forte-rise-val'), what = el('span', 'forte-rise-what');
     const p = EXPRESSION.params.find((q) => q.id === `${id}On`);
     const sw = el('input', 'forte-rise-switch'); sw.type = 'checkbox'; sw.hidden = true;
@@ -294,7 +294,9 @@ export function risePanel() {
   let raf = 0, base = 48, transpose = 0;
   const fmtDim = (id, v) => {
     if (Number.isNaN(v)) return '–';
-    if (id === 'glide') return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 1)} st`;
+    const sign = v > 0 ? '+' : v < 0 ? '−' : '';
+    if (id === 'glide') return `${sign}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 1)} st`;
+    if (id === 'slide') return `${Math.round(v * 127) ? sign : ''}${Math.round(Math.abs(v) * 127)}`; // up or down from where it landed
     return `${Math.round(v * 127)}`;
   };
   function draw() {
@@ -346,8 +348,8 @@ export function risePanel() {
       else if (n && x.id === 'slide') v = n.slid;
       else if (n && x.id === 'press') v = Math.min(1, n.press + m.press);
       else if (n && x.id === 'strike') v = n.strike;
-      if (x.id === 'glide') { // from the middle, either way
-        const R = I?.mpe?.bend > 0 ? I.mpe.bend : 12, u = Number.isNaN(v) ? 0 : Math.max(-1, Math.min(1, v / R)) / 2;
+      if (x.id === 'glide' || x.id === 'slide') { // from the middle, either way
+        const R = x.id === 'slide' ? 1 : I?.mpe?.bend > 0 ? I.mpe.bend : 12, u = Number.isNaN(v) ? 0 : Math.max(-1, Math.min(1, v / R)) / 2;
         x.meter.style.setProperty('--from', 0.5 + Math.min(0, u)); x.meter.style.setProperty('--w', Math.abs(u));
       } else x.meter.style.setProperty('--v', Number.isNaN(v) ? 0 : v);
       x.val.textContent = fmtDim(x.id, v);

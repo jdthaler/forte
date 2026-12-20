@@ -48,7 +48,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/universe/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: how strong inflation's ripples are |
 | `Space` | keep the notes: a released note holds its sky until the pedal comes up |
-| MIDI | notes, velocity (the ripples' strength), sustain pedal (CC64), **mod wheel = spectral tilt**, MPE (each note's own sound speed, ±2 semitones, and its own **baryons**: its slide, from Planck's 0.0224 up to 0.1) |
+| MIDI | notes, velocity (the ripples' strength), sustain pedal (CC64), **mod wheel = spectral tilt**, MPE (each note's own sound speed, ±2 semitones, and its own **baryons**: its slide, from Planck's 0.0224 up to 0.1 sliding up and down to 0.005 sliding down) |
 
 ## The physics
 
@@ -191,18 +191,21 @@ first silence (j₀(π) = 0) after one release time, and the note fades out
 between its fourth and sixth, six release times on. The pedal holds released notes as the keys do.
 
 **A note's own baryons** (an MPE slide): the slide gives one note its own
-ω_b, from Planck's 0.0224 at one end of the key up to the knob's top, 0.1, at
-the other (logarithmically), while the chord around it keeps the knob's
+ω_b, from Planck's 0.0224 where the finger lands up to the knob's top, 0.1, at
+the key's top end, and as far down (logarithmically: 0.005, a fifth of
+Planck's) at its bottom end, while the chord around it keeps the knob's
 universe. Building a universe takes milliseconds, too long for the audio thread
-whenever a finger moves, so the engine keeps a family of nine, alike but for
+whenever a finger moves, so the engine keeps a family of seventeen, alike but for
 their baryons, spaced evenly in log ω_b over that range (each 21 % more than
 the last), built ahead of time: by the plugins on a worker thread, and on the
 page by the page, which offers them to the engine. A sliding note plays the two
 about its baryons, mixed in proportion to where its ω_b falls between theirs in
 log ω_b: each harmonic's history comes within 0.25 % of the universe built for
 those baryons (the tests check it within 0.5 %). More baryons load the fluid: the
-odd harmonics grow against the even ones as the finger slides, and with more
-electrons to scatter off the light diffuses less and the upper ones last. Once a
+odd harmonics grow against the even ones as the finger slides up, and with more
+electrons to scatter off the light diffuses less and the upper ones last; sliding
+down, the fluid lightens, the odd and even harmonics come level, and the upper
+ones die sooner. Once a
 note's light is free it no longer feels its baryons, and a slide changes
 nothing more.
 
@@ -227,8 +230,8 @@ nothing more.
 * **Scale-invariant ripples**: a little brighter than ours. The mod wheel
   sweeps the tilt on a held chord.
 * **One note's baryons**: with an MPE controller, hold a chord and slide one
-  finger: that note's odd harmonics swell over its even ones, the chord's
-  stay as they were. *The waves* and *The sky* follow the note struck last.
+  finger up: that note's odd harmonics swell over its even ones; down, they
+  sink back toward the even ones. The chord's stay as they were. *The waves* and *The sky* follow the note struck last.
 * **Inside the plasma**: the note blooms through the history and dissolves on
   its own when the light goes free.
 * **Without the Doppler shift**: through the history each harmonic falls
@@ -274,9 +277,9 @@ tools/render-universe.mjs                node tools/render-universe.mjs → exam
   projected onto the sky it counts for less.
 * Free streaming on release is the light's monopole at one place, a picture of
   the light leaving, not what a telescope would see.
-* A note's own baryons are a mix of the two nearest of nine universes, not a
+* A note's own baryons are a mix of the two nearest of seventeen universes, not a
   universe of their own (within 0.25 % on every harmonic); its slide reaches
-  only from Planck's baryons up, the knob from 0.001.
+  from 0.005 to 0.1, the knob from 0.001.
 
 ## Quality
 

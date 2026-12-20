@@ -8,9 +8,10 @@
 // on a member changes that for the zone. What a master sends (its bend, pressure, controllers) is
 // every note's, as plain MIDI is: the instrument's wheel bends by kBendSemitones.
 //
-// A note's slide (CC74) is how far its finger has moved from where it landed, towards either end of
-// the key: 0 where it landed (none: the instrument's own setting), 1 at the key's end. So a finger
-// resting mid-key on a Seaboard leaves the note as the computer keys play it (slideFrom).
+// A note's slide (CC74) is how far its finger has moved from where it landed, and which way: 0 where
+// it landed (none: the instrument's own setting), 1 at the key's top end (CC74 127, away from the
+// player), −1 at its bottom end (0). So a finger resting mid-key on a Seaboard leaves the note as the
+// computer keys play it, and one sliding up and one sliding down move it opposite ways (slideFrom).
 //
 // A channel's bend, pressure and CC74 are its note's from its note-on to its note-off, as the
 // specification has it (§3.3: a note ceases to be affected by its channel after its Note Off),
@@ -48,7 +49,7 @@ class MpeDecoder {
   // What a note's own channel sends, for that note (its key).
   struct Sink {
     virtual void noteBend(int key, double semitones) = 0;
-    virtual void noteSlide(int key, double value) = 0;    // CC74 / 127 from where it landed (slideFrom); NaN: none
+    virtual void noteSlide(int key, double value) = 0;    // CC74 from where it landed, −1..1 (slideFrom); NaN: none
     virtual void notePressure(int key, double value) = 0; // channel pressure / 127
     virtual ~Sink() = default;
   };
@@ -101,11 +102,11 @@ class MpeDecoder {
 // pitch; 2^(semitones/12) in equal temperament.
 double bendRatio(const Tuning &t, int key, double semitones);
 
-// How far a slide u (0..1) has moved from where the finger landed, towards either end of the key:
-// NaN (none) where it landed or before it landed, 1 at either end. As shared/mpe.js slideFrom.
+// How far a slide u (0..1) has moved from where the finger landed, and which way: NaN (none) where
+// it landed or before it landed, 1 at the key's top end, −1 at its bottom end. As shared/mpe.js slideFrom.
 inline double slideFrom(double land, double u) {
   if (!(land == land) || !(u == u) || u == land) return NAN;
-  return u > land ? (u - land) / (1 - land) : (land - u) / land;
+  return u > land ? (u - land) / (1 - land) : -(land - u) / land;
 }
 
 } // namespace forte

@@ -3,8 +3,9 @@
 // note whose amplitude follows that wave from the beginning to recombination (the model's table,
 // on a clock the player sets), then holds the pattern the sky shows, or streams away.
 //
-// A note's own slide (MPE) is its universe's baryon density, from the knob's default up to its top:
-// its waves follow the universe with that many baryons, at the same moment of its history. Those
+// A note's own slide (MPE) is its universe's baryon density, from the knob's default up to its top
+// as it slides up the key, and as far below in log ω_b as it slides down: its waves follow the
+// universe with that many baryons, at the same moment of its history. Those
 // universes are a family built ahead, as the key's is (RUNGS of them, evenly in log ω_b, each a
 // table like the key's), and a note between two of them plays the two blended in log ω_b: they lie
 // so close that the blend is within about 1 % of a universe built for the note's own (the tests).
@@ -31,9 +32,10 @@ enum MessageType : uint16_t { kState = 0 };
 // What the page packs for the engine (universe_offer): the table as floats, the sky's, the
 // Doppler's and the plasma's, each harmonic's NT values in turn.
 constexpr int OFFER_SIZE = 3 * MAX_HARMONICS * NT;
-// The family a note's own slide plays: RUNGS universes, the knob's baryons from its default to its
-// top (kParams), evenly in log ω_b; rung j has rungBaryons(j).
-constexpr int RUNGS = 9;
+// The family a note's own slide plays: RUNGS universes evenly in log ω_b, the knob's default
+// baryons the middle one (rung HALF), its top (kParams) the last, and as far below the first, where
+// a slide down to the key's end takes it (shared/expression.js slideBottom); rung j has rungBaryons(j).
+constexpr int HALF = 8, RUNGS = 2 * HALF + 1;
 double rungBaryons(int j);
 
 class EarlyUniverseEngine : public Engine {

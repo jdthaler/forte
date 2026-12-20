@@ -17,7 +17,7 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, braneA, braneAtA, cardyRA, cardySA, braneB, braneAtB, cardyRB, cardySB, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, pulse, energy, press, slideTo, damper, pickupL, pickupR, readL, readR, earL, earR, lightCone, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, braneA, braneAtA, cardyRA, cardySA, braneB, braneAtB, cardyRB, cardySB, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, pulse, energy, press, damper, pickupL, pickupR, readL, readR, earL, earR, lightCone, slideTo, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -89,9 +89,6 @@ inline const FormatSegment kFormat_cardyS[] = {{kNoLimit, "s = ", "", 1, 0, 0, f
 inline const FormatSegment kFormat_pulse[] = {{kNoLimit, "", " periods", 1, 0, 3, false, false, false, false}};
 inline const FormatSegment kFormat_energy[] = {{9.949999999999998, "", " quanta", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " quanta", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_press[] = {{9.949999999999998, "", " quanta", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " quanta", 1, 0, 0, false, false, false, false}};
-inline const char *const kChoices_slideTo[] = {"Rotation: the ring turns", "Flux: through the ring", "Mass: off criticality"};
-inline const char *const kKeys_slideTo[] = {"spin", "flux", "mass"};
-namespace slideTo_ { enum : int { spin, flux, mass }; }
 inline const FormatSegment kFormat_damper[] = {{0.9949999999999999, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_pickupL[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_pickupR[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
@@ -108,6 +105,9 @@ inline const char *const kChoices_earR[] = {"T + T̄, the energy density", "T �
 inline const char *const kKeys_earR[] = {"same", "tmt", "t", "tb", "mod", "j", "jb", "eps"};
 namespace earR_ { enum : int { same, tmt, t, tb, mod, j, jb, eps }; }
 inline const FormatSegment kFormat_lightCone[] = {{0.024999999999999998, "at v: too fast to hear", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " s to opposite pickups", 1, 0, 2, false, false, false, false}};
+inline const char *const kChoices_slideTo[] = {"Rotation: the ring turns", "Flux: through the ring", "Mass: off criticality"};
+inline const char *const kKeys_slideTo[] = {"spin", "flux", "mass"};
+namespace slideTo_ { enum : int { spin, flux, mass }; }
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -175,7 +175,6 @@ inline const ParamInfo kParams[p::count] = {
   {"pulse", "Probe time", "The key", ParamKind::continuous, 0.01, 0.2, 0.06, 0, true, false, nullptr, 0, kFormat_pulse, 1},
   {"energy", "Strike energy (hardest)", "The key", ParamKind::continuous, 0.5, 16, 6, 0, true, false, nullptr, 0, kFormat_energy, 2},
   {"press", "Heater (full press)", "The key", ParamKind::continuous, 0.5, 16, 6, 0, true, false, nullptr, 0, kFormat_press, 2},
-  {"slideTo", "A slide moves", "The key", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_slideTo, 3, nullptr, 0, kKeys_slideTo},
   {"damper", "Damper (key up)", "The key", ParamKind::continuous, 0.02, 2, 0.15, 0, true, false, nullptr, 0, kFormat_damper, 2},
   {"pickupL", "Left pickup", "The pickups", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_pickupL, 1},
   {"pickupR", "Right pickup", "The pickups", ParamKind::continuous, 0, 180, 30, 1, false, false, nullptr, 0, kFormat_pickupR, 1},
@@ -184,6 +183,7 @@ inline const ParamInfo kParams[p::count] = {
   {"earL", "Left operator", "The pickups", ParamKind::choice, 0, 7, 0, 1, false, false, kChoices_earL, 8, nullptr, 0, kKeys_earL},
   {"earR", "Right operator", "The pickups", ParamKind::choice, 0, 7, 0, 1, false, false, kChoices_earR, 8, nullptr, 0, kKeys_earR},
   {"lightCone", "Light cone (slowed)", "The pickups", ParamKind::continuous, 0, 4, 0.6, 0.05, false, false, nullptr, 0, kFormat_lightCone, 2},
+  {"slideTo", "A slide moves", "MPE", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_slideTo, 3, nullptr, 0, kKeys_slideTo},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -382,7 +382,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,
-    .slide = p::rotation, .slideMax = 0.6,
+    .slide = p::rotation, .slideMax = 0.6, .slideMin = -0.6,
     .controllers = kControllers, .controllerCount = 5,
     .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -2},
     .midiVelocity = midiVelocity, .create = create,

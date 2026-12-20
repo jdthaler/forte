@@ -49,7 +49,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) or, with A slide moves set to Flux, up to half a flux quantum threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with A slide moves set to Flux, up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
 
 ## The controls
 
@@ -71,12 +71,14 @@ The controls come in four groups, each one part of the physics, and each drawn b
   (Heat, or the local operators the theory has, or a quench), and the controls under it which
   operator, or which boundary state a quench lets the ring go from (the state the strike
   prepares, not a boundary the ring has); then how long it acts, how hard the hardest strike is, the heater a
-  press holds it at, the damper at key-up and what a slide moves.
+  press holds it at and the damper at key-up.
 * **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
   point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
   under T + T̄ an operator of its own (§8, the end). Under a quench, **Light cone** slows the front
   that spreads from the boundary state, so that the two ears are heard coming into step as it
   reaches them (§16).
+* **MPE**: what a note's own slide (CC74) moves on its ring alone, up the key one way and down it
+  the other: its rotation (§7), and where the theory has them a flux through it (§6) or its mass (§11).
 
 **Probe** offers only what the theory has. The modulus is offered on the circle and the orbifold
 (∂X∂̄X, which moves R) and on T, O and I (their only (1, 1) operator, Σ JᵃJ̄ᵃ); the minimal models
@@ -426,8 +428,10 @@ flips the U(1), and T, O, I and every theory with c ≠ 1 here have no continuou
 Under a quench a Dirichlet brane holds the shifted momenta; a Neumann brane has no boundary state
 in the twisted sector, so it keeps its own lines. A Flux slider sets it for every ring; with
 A slide moves set to Flux, an MPE note's own slide threads up to half a quantum more through its own
-ring at either end of the key (§7), the note gliding into the antiperiodic ladder and back, its lines
-landing and merging where they meet.
+ring at the key's top end and half a quantum less at its bottom (§7), the note gliding into the
+antiperiodic ladder and back, its lines landing and merging where they meet. A flux and its opposite
+give one spectrum (Φ → −Φ, the charge conjugate), so from no flux the two ways sound alike; from a
+Flux set part way, one way threads toward half a quantum and the other back toward none.
 
 | Preset | Flux | R | What it is |
 |---|---|---|---|
@@ -472,7 +476,9 @@ are scaled by their own size, e^((4π²/β − β)c/24), for the same reason.
 
 **Rotation** turns every ring, up to 100 % of v either way (the ring stops at 0.9999 v, a hair
 short of v, where β would be infinite); an MPE note's own slide turns its ring alone, adding up to 0.6 v to
-that speed at either end of the key, to 100 % in all (and nothing again as the finger returns to where it landed). Unlike the
+that speed as the finger slides up the key and taking as much away as it slides down, to 100 % either way
+in all (and nothing again as the finger returns to where it landed): from rest, up and down turn the ring
+opposite ways, and its spinning lines go across the stereo field to opposite sides. Unlike the
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
 on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together. With A slide moves
@@ -995,8 +1001,9 @@ spins for the two pickups. Each group, a sector at a level, is one line of the c
 μ = 0 and keeps that line's key, so a mass gliding out from 0 bends the critical theory's lines
 without a break, the group's patterns splitting into lines of their own as it grows (once they spread
 over 10⁻⁵ of their energy). A mass glides like the radius (50 ms) and lands on 0 within 10⁻⁶. With A
-slide moves set to Mass, a note's own slide adds up to 2 to the slider's μ at either end of the
-key, so a ring below T_c slides up through it.
+slide moves set to Mass, a note's own slide adds up to 2 to the slider's μ at the key's top end
+and takes as much away at its bottom, so a ring below T_c slides up through it and one above it
+slides down through it.
 
 | Preset | Mass (μ) | What it is |
 |---|---|---|

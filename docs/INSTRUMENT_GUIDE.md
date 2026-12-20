@@ -142,8 +142,9 @@ export const INSTRUMENT = {
   modWheel: 'strike',                   // CC1 (or { param, max })
   mpe: { bend: 48, slide: true },       // MPE: how far one note bends (semitones, up to 96; 0: none), and
                                         // whether CC74 slides the mod wheel's parameter for that note alone
-                                        // (or names its own: slide: 'strikePos' or { param, max }, as the
-                                        // Ribbon Piano's hammer; shared/expression.js slideOf);
+                                        // (or names its own: slide: 'strikePos' or { param, max, min, oneWay },
+                                        // as the Ribbon Piano's hammer; shared/expression.js slideOf: max at
+                                        // the key's top end, min, unless given as far the other way, at its bottom);
                                         // press: true when a bend presses the key as the wheel does (the clavier);
                                         // way: 'up' or 'down' when a note bends only that way (a finger
                                         // pressing a string behind the bridge only sharpens it)
@@ -242,11 +243,19 @@ an Osmose) bends, slides and presses each note alone. `shared/mpe.js` and the pl
   (`bendRatio`, so a slide onto the next key lands on its tuned pitch), on top of the
   instrument's wheel bend;
 * `slide(value, key)`: the note's own value of the slide's parameter (the mod wheel's, or the one
-  `mpe.slide` names: `slideOf`), in its units, as the wheel would set it, from its default where
-  the finger landed to `max` at either end of the key (NaN: the parameter's own again). The slide is how far the finger has moved
-  from where it landed, towards either end of the key (`slideFrom`; a host's per-note brightness
-  likewise from its first value), so a finger resting mid-key leaves the note as the computer
-  keys play it;
+  `mpe.slide` names: `slideOf`), in its units (NaN: the parameter's own again). The slide is how
+  far the finger has moved from where it landed, and which way (`slideFrom`, −1 … 1; a host's
+  per-note brightness likewise from its first value), so a finger resting mid-key leaves the note
+  as the computer keys play it. Up the key it goes as the wheel goes up, from the default to
+  `max` at the key's top end; down the key the other way, to `min` at its bottom end, which
+  `slideOf` sets as far the other way from the default (in log(value) for a log parameter), or
+  to the end of the range where that is nearer (`slideBottom`). Where the range leaves no room
+  that way (a bebung, a plunger, a pallet open fully), or the descriptor says `oneWay: true` (an
+  engine that hears only one way: the clavier's own felt, from none), down goes as up does, or,
+  with One-way slide on Up only (the player's choice, in the MIDI settings and the plugins:
+  `oneWaySlide`), leaves the note as it is (NaN). So an
+  engine is handed any value in the parameter's range, either side of its default
+  (`shared/midi.js slideValue`; the plugins' `slideMin` and `slideMax`);
 * `pressure(value, key)`, which per-key pressure already was. A press makes a note more, never
   less. The struck and plucked engines take it through `forte/press.h`: `Presses` keeps each
   key's and the channel's, counting only a press past half way (`PRESS_FROM`: a Seaboard sends

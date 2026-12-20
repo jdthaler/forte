@@ -350,7 +350,7 @@ class CftEngine : public Engine {
   void chunk(float *L, float *R, int n);
   void frame();
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
-  // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end,
+  // a note's own slide (MPE) on its ring, signed (up the key or down): added to Rotation, or (A slide moves: Flux) to the flux, half a quantum more or less at the key's ends,
   // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
   int slideTarget(Theory t, double R) const;
   double slideSpin(int key, int to) const;

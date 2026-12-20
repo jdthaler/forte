@@ -24,7 +24,7 @@ float EarlyUniverseEngine::offerBuffer[OFFER_SIZE];
 
 double rungBaryons(int j) {
   const ParamInfo &b = kParams[p::baryons];
-  return b.def * std::pow(b.max / b.def, j / (RUNGS - 1.0));
+  return b.def * std::pow(b.max / b.def, (j - HALF) / (double)HALF);
 }
 
 EarlyUniverseEngine::EarlyUniverseEngine(double fs)
@@ -144,7 +144,7 @@ EarlyUniverseEngine::Tables EarlyUniverseEngine::tablesOf(const Voice &v, int &b
   const double ob = expr.slideOr(v.key, NAN);
   if (ob != ob) return t;
   const ParamInfo &b = kParams[p::baryons];
-  const double x = std::clamp((RUNGS - 1) * std::log(ob / b.def) / std::log(b.max / b.def), 0.0, RUNGS - 1.0);
+  const double x = std::clamp(HALF + HALF * std::log(ob / b.def) / std::log(b.max / b.def), 0.0, RUNGS - 1.0);
   const int j = std::min((int)x, RUNGS - 2);
   Data::Ref r[2];
   for (int i = 0; i < 2; i++) {

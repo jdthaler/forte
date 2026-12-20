@@ -256,14 +256,16 @@ test('the page\'s offer: a note given the page\'s universe sounds bit for bit as
   assert.ok(a.every((v, i) => v === b[i]), 'offered');
   assert.ok(a.every((v, i) => v === c[i]), 'refused');
 });
-test('Slide: a note\'s own baryons, played from the family of universes about them, blended in log ω_b: its harmonics within 0.5 % of the universe built for them, the odd ones louder against the even as they grow; another note keeps the knob\'s', () => {
+test('Slide: a note\'s own baryons, up the key or down, played from the family of universes about them, blended in log ω_b: its harmonics within 0.5 % of the universe built for them, the odd ones louder against the even as they grow; another note keeps the knob\'s', () => {
   const p = P({ recombination: T1 }), f = keyFreq(57), g = keyFreq(58);
   const levelsAt = (L, R, f0) => Array.from({ length: 7 }, (_, i) => tone(L, (i + 1) * f0, 0.7 * FS, 1.4 * FS) + tone(R, (i + 1) * f0, 0.7 * FS, 1.4 * FS));
   const contrast = (L) => Math.sqrt(L[2] / Math.sqrt(L[1] * L[3]) * (L[4] / Math.sqrt(L[3] * L[5])));
   const slid = (ob) => render(p, 1.4, [[0, (e) => { e.handle({ type: 'slide', key: 57, value: ob }); e.noteOn(57, 0.8); e.noteOn(58, 0.8); }]]);
-  const [L0, R0] = render(p, 1.4, [[0, (e) => { e.noteOn(57, 0.8); e.noteOn(58, 0.8); }]]), knob = levelsAt(L0, R0, f), other = levelsAt(L0, R0, g);
-  let last = contrast(knob);
-  for (const ob of [0.03, Math.sqrt(M.rungBaryons(3) * M.rungBaryons(4)), 0.1]) {
+  const [L0, R0] = render(p, 1.4, [[0, (e) => { e.noteOn(57, 0.8); e.noteOn(58, 0.8); }]]), other = levelsAt(L0, R0, g);
+  assert.equal(M.rungBaryons((M.RUNGS - 1) / 2), DEFAULTS.baryons, 'the middle universe is the knob\'s default');
+  assert.ok(Math.abs(M.rungBaryons(0) * M.rungBaryons(M.RUNGS - 1) / DEFAULTS.baryons ** 2 - 1) < 1e-9, 'and the family reaches as far below it as above, in log ω_b');
+  let last = 0;
+  for (const ob of [M.rungBaryons(0), 0.012, DEFAULTS.baryons, 0.03, Math.sqrt(M.rungBaryons(11) * M.rungBaryons(12)), 0.1]) {
     const [L, R] = slid(ob), [L2, R2] = render(P({ recombination: T1, baryons: ob }), 1.4, [[0, (e) => { e.noteOn(57, 0.8); e.noteOn(58, 0.8); }]]);
     const a = levelsAt(L, R, f), b = levelsAt(L2, R2, f);
     for (let m = 1; m <= 7; m++) rel(a[m - 1], b[m - 1], 0.005, `ω_b = ${ob.toFixed(4)}: harmonic ${m}`);

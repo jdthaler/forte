@@ -722,6 +722,27 @@ TEST("plugin: CLAP's note expressions bend and slide one note; the AU wrapper's 
   CHECK(c5 > 5 * e5);
 }
 
+TEST("plugin: a slide down a one-way control (the smoke instrument's ring time: slideMin is slideMax) moves it as up does, or with One-way slide on Up only, nothing; the choice is saved") {
+  for (int upOnly : {0, 1}) {
+    Instance in(48000);
+    CHECK(in.value("One-way slide") == 0); // Both ways
+    Events ev;
+    if (upOnly) ev.param(0, in.id("One-way slide"), 1);
+    ev.note(0, true, 0, 72, 0.8);
+    ev.expression(0, CLAP_NOTE_EXPRESSION_BRIGHTNESS, 0, 72, 1); // it lands at the key's top end
+    ev.expression(0, CLAP_NOTE_EXPRESSION_BRIGHTNESS, 0, 72, 0); // and slides down to its bottom
+    ev.note(0, true, 0, 76, 0.8);
+    auto L = in.run(48000, 128, ev);
+    const double c5 = tone(L, up(kC4, 13), 48000, 36000, 48000), e5 = tone(L, up(kE4, 13), 48000, 36000, 48000);
+    if (upOnly) CHECK(c5 < 2 * e5 && e5 < 2 * c5); // its own ring time is the knob's, as its neighbour's
+    else CHECK(c5 > 5 * e5);                       // the wheel's top, 10 s, as a slide up
+    std::string saved;
+    clap_ostream_t os{&saved, [](const clap_ostream_t *s, const void *b, uint64_t n) -> int64_t { ((std::string *)s->ctx)->append((const char *)b, n); return (int64_t)n; }};
+    CHECK(in.state->save(in.p, &os));
+    CHECK(saved.find("\noneWaySlide " + std::to_string(upOnly) + "\n") != std::string::npos);
+  }
+}
+
 TEST("plugin: the Expression switches: off, Strike plays every note as hard as the window's keys, Glide and Slide hold back a note's own bend and slide, Press its pressure, Lift its release velocity") {
   // Strike: two notes, struck softly and hard; off, both as the window's keys (0.75)
   auto struck = [](bool on) {

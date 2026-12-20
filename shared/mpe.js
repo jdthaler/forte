@@ -8,9 +8,10 @@
 // on a member changes that for the zone. What a master sends (its bend, pressure, controllers) is
 // every note's, as plain MIDI is: the instrument's wheel bends by ±2 semitones.
 //
-// A note's slide (CC74) is how far its finger has moved from where it landed, towards either end of
-// the key: 0 where it landed (none: the instrument's own setting), 1 at the key's end. So a finger
-// resting mid-key on a Seaboard leaves the note as the computer keys play it (slideFrom).
+// A note's slide (CC74) is how far its finger has moved from where it landed, and which way: 0 where
+// it landed (none: the instrument's own setting), 1 at the key's top end (CC74 127, away from the
+// player), −1 at its bottom end (0). So a finger resting mid-key on a Seaboard leaves the note as the
+// computer keys play it, and one sliding up and one sliding down move it opposite ways (slideFrom).
 //
 // A channel's bend, pressure and CC74 are its note's from its note-on to its note-off, as the
 // specification has it (§3.3: a note ceases to be affected by its channel after its Note Off),
@@ -34,7 +35,7 @@
 //                    (Off: a member's bend, pressure and CC74 are its own and go nowhere)
 //   mpe.mode = 'auto' | 'on' | 'off';   mpe.active();   mpe.members(0 | 1);   mpe.reset()
 //   bendRatio(P, key, semitones)  a note's bend as a frequency ratio along the keyboard's tuning
-//   slideFrom(land, u)  a slide u (0..1) from where the finger landed: NaN (none) at the landing
+//   slideFrom(land, u)  a slide u (0..1) from where the finger landed, −1..1: NaN (none) at the landing
 
 import { tuningCents } from './tuning.js';
 
@@ -46,11 +47,11 @@ export const MAX_BEND = 96;    // semitones: no note bends further
 // newer note on the key), and its bend, slide and pressure as last sent
 const channel = (note = -1, key = note) => ({ note, key, bend: 0, slide: NaN, land: NaN, press: 0, rpnMsb: 127, rpnLsb: 127, dataMsb: -1 });
 
-// How far a slide u (0..1) has moved from where the finger landed, towards either end of the key:
-// NaN (none) where it landed or before it landed, 1 at either end. As forte/mpe.h slideFrom.
+// How far a slide u (0..1) has moved from where the finger landed, and which way: NaN (none) where
+// it landed or before it landed, 1 at the key's top end, −1 at its bottom end. As forte/mpe.h slideFrom.
 export function slideFrom(land, u) {
   if (Number.isNaN(land) || Number.isNaN(u) || u === land) return NaN;
-  return u > land ? (u - land) / (1 - land) : (land - u) / land;
+  return u > land ? (u - land) / (1 - land) : -(land - u) / land;
 }
 
 export function createMpe(sink) {

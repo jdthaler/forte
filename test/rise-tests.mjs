@@ -33,6 +33,9 @@ test('MPE: a finger\'s bend and slide before its note are its own; then its glid
   m.midi(bend(1, 1.5)); m.midi([0xb1, 74, 100]); m.midi([0xd1, 90]);
   near(f.glide, 1.5, 0.01, 'glide'); near(f.slide, 100 / 127, 1e-9, 'slide'); near(f.slid, 36 / 63, 1e-9, 'slid from where it landed'); near(m.last.slide, 36 / 63, 1e-9, 'the Slide row: how far it slid'); near(f.press, 90 / 127, 1e-9, 'press');
   assert.ok(m.lit('glide') && m.lit('slide') && m.lit('press'));
+  m.midi([0xb1, 74, 32]);
+  near(f.slid, -0.5, 1e-9, 'slid down from where it landed: the other way'); near(m.last.slide, -0.5, 1e-9, 'the Slide row, signed');
+  assert.ok(m.lit('slide'), 'Slide lights either way');
   c.at(1);
   assert.ok(!m.lit('strike'), 'Strike goes out');
   m.midi([0x92, 64, 50]);

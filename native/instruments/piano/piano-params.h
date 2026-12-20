@@ -196,7 +196,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .keep = kKeep, .keepCount = 19,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = -1, .modWheelMax = 0,
-    .slide = p::strikePos, .slideMax = 0.04,
+    .slide = p::strikePos, .slideMax = 0.04, .slideMin = 0.19999999999999998,
     .controllers = kControllers, .controllerCount = 6,
     .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2.2, .roomGain = 0.55, .venue = p::venue, .tone = -1, .body = p::soundboard, .bodySeconds = 0.4, .bodyDry = 0.75, .bodyWet = 1.1, .limiterThreshold = -4, .limiterKnee = 4, .limiterRelease = 0.2, .trimDb = 3},
     .midiVelocity = midiVelocity, .create = create,
