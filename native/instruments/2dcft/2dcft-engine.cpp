@@ -766,7 +766,10 @@ int Ring::massiveLines(int K, double theta, Scratch &s, const Out &o) const {
 
 // ---- Probe rings ----
 
-double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) { return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(turnable(omega)))) : 0; }
+double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) {
+  if (t == ORBIFOLD && p == PRIMARY && q.sector == 2) kT = std::min(kT, TAU_KT);
+  return kT > 0 ? 1 / (kT * probeNote(p, t, R, q) * (1 - std::abs(turnable(omega)))) : 0;
+}
 
 Primary keptPrimary(Theory t, Probe p, const Primary &q) {
   Primary k;
@@ -1387,7 +1390,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const int turn = static_cast<int>(&v - voices.data());
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
-      const int every = warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
+      const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
       const Ear ears[2] = {{-thetaL, readL, earOpOf(static_cast<int>(P[p::earL]), v.probe, t)}, {thetaR, readR, earOpOf(static_cast<int>(P[p::earR]), v.probe, t)}};
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT) && (chunks + turn) % every == 0)) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT;

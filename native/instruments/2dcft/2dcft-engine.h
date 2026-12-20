@@ -181,6 +181,7 @@ constexpr int PROBE_CACHE = 32;
 constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spectrum's weights computed again this often (its lines' frequencies every chunk)
 constexpr int PROBE_EVERY_V = 16; // (and a vertex operator's, summed from its starts, costlier: a hot Primary, or under a flux cos(X/R) or a Primary)
 constexpr int PROBE_EVERY_W = 32; // (and the orbifold's warm lightest operator, twist field and cosines, costlier still: 2dcft-warm.h)
+constexpr int PROBE_EVERY_T = 64; // (and its warm excited twist field τ, whose ring is hotter: TAU_KT)
 constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a hot ring's can come near 0)
 constexpr double LEVEL_MAX = 100; // the pickups are levelled by at most this, 40 dB (probeRingLines)
 struct ProbeSpectrum {
@@ -214,9 +215,6 @@ struct EarWork {
 // c_T̄ e^(−ikφ), ∂_θ taking the two apart, and an operator of its own hears each half by what it shares with T or
 // T̄ (2dcft-engine.cpp pickupWeights).
 void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew);
-// The β of a probe's ring kT quanta of its note warm (0: cold), turning at omega: kT is its hotter
-// movers', kT/(1 − |Ω|) the ring's own, so that a ring turning ever nearer v stays as warm on the side
-// that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
 // what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
 double reachOf(double tau, double note);
 // How far a warm ring's lines past the circle are made (the orbifold's and the Ising model's operators, but the modulus):
@@ -225,6 +223,13 @@ double reachOf(double tau, double note);
 // (2dcft-warm.h). D_MAX with no pulse.
 constexpr double REACHED = 60;
 double reachedD(double reach, double note, double fKey);
+// The β of a probe's ring kT quanta of its note warm (0: cold), turning at omega: kT is its hotter
+// movers', kT/(1 − |Ω|) the ring's own, so that a ring turning ever nearer v stays as warm on the side
+// that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
+// The orbifold's excited twist field τ's ring is held at TAU_KT at most: its note is 9 times σ's, so its ring is 9 times
+// as hot at one kT, and past this its spectrum (a block for each state of the lattice the heat fills, 2dcft-warm.h)
+// costs more than one chunk can spare (10 ms at 1.5).
+constexpr double TAU_KT = 1.5;
 double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Primary &q = {});
 // A line's w on a ring at radius R under a flux a (fluxOf), of a spectrum computed at S.R and S.flux (the lightest
 // operator's lines move with R: jΔ + N, Δ the gap, and a vertex operator's with R and the flux; the others' do not).

@@ -10,7 +10,7 @@
   the twisted sector and back, at ⅛ + K less that state's momentum and winding energy, so warm σ
   sounds the lattice round its note. On the Ising model σ's lines fall at 1, 7, 9, 15, 17 … × its
   note (7 × only warm, from the σ states the heat fills) and ε's at whole multiples.
-- Still cold: τ, the cosines past 3/2 (a Radius that takes one past cools it), the other minimal
+- Still cold: the cosines past 3/2 (a Radius that takes one past cools it), the other minimal
   models' primaries, T, O, I and the theories past c = 1.
 - The model is the shared 2D CFT model's new pin (jdthaler/2dcft, its warm probes). A warm ring past
   the circle makes its lines only as far as its pulse reaches them, and a warm orbifold's lightest
