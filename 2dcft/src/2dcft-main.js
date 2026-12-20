@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf } from './2dcft-params.js';
 import { inPlugin } from '../../shared/in-plugin.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
@@ -38,7 +38,10 @@ const BELOW_FAMILIES = ['minimal', 'allBelow'];
 // the theory the controls name (2dcft-params.js member): its model's id
 const theoryOf = theoryId;
 // a theory's name in the views' readouts
-const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? PAST.get(t) ?? t;
+const nameOf = (t) => ISOLATED[t] ?? MINIMAL.get(t)?.name ?? PAST.get(t) ?? (t === 'generic' ? 'the generic theory' : t);
+// the generic theory's c as written (2dcft-params.js Central charge c), and its ring's black-hole share as a readout
+const cText = (c) => (c < 9.995 ? c.toFixed(2) : c < 99.95 ? c.toFixed(1) : c.toFixed(0));
+const blackText = (b) => (b < 0.005 ? 'thermal AdS' : b > 0.995 ? 'a black hole' : `the black hole ${(100 * b).toFixed(0)} %`);
 // a theory's central charge (kept: the views ask every frame)
 const charges = new Map();
 const cOf = (t) => charges.get(t) ?? charges.set(t, model.centralCharge(t)).get(t);
@@ -80,7 +83,7 @@ const probeName = (r) => {
 const heatable = (r) => model.probeHot(r.probe, r.theory, r.R, r.primary);
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
-const probeOf = (P) => (!opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+const probeOf = (P) => (theoryOf(P) === 'generic' ? 'energy' : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -92,7 +95,9 @@ const gaugeName = (g) => (g >= 1 ? 'gauged all the way: the orbifold' : `gauged 
 // The last key's ring as it is now (from the frames), or as the next strike would leave it.
 function focusRing() {
   const P = shell.P, mine = live().find((r) => r.key === focus);
-  if (mine) return { ...mine, mass: massOf(P, mine.probe, mine.theory, mine.R), gauge: gaugeOf(P, mine.probe, mine.theory), live: true };
+  // (the generic theory's c: the control's, which a ringing ring glides to; the frames carry none)
+  const c = chargeOf(P);
+  if (mine) return { ...mine, mass: massOf(P, mine.probe, mine.theory, mine.R), gauge: gaugeOf(P, mine.probe, mine.theory), c, live: true };
   const boundary = { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }; // a quench's, as the controls name it
   const probe = probeOf(P), t = theoryOf(P), R = radiusOf(P);
   // a strip: its ends as it keeps them (2dcft-strip.h kept), with no rotation, flux or mass
@@ -100,7 +105,7 @@ function focusRing() {
     const { a, b } = stripEnds(P);
     return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: 0, boundary, primary: askedPrimary(P), flux: 0, mass: 0, strip: model.stripKept(t, a, b), live: false };
   }
-  return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: gauged(P) ? 0 : P.flux, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), live: false };
+  return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: gauged(P) ? 0 : P.flux, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), c, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -146,9 +151,11 @@ function playing() {
   } else {
     const hot = heatable(r) && P.ringTemp > 0;
     const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, primary: r.primary, flux: r.flux,
-      theta: (P.pickupR * Math.PI) / 180, thetaL: (P.pickupL * Math.PI) / 180, readL: P.readL, readR: P.readR, earL: r.probe === 'energy' ? earOf(P, 'L', r.theory) : 'same', earR: r.probe === 'energy' ? earOf(P, 'R', r.theory) : 'same' });
+      theta: (P.pickupR * Math.PI) / 180, thetaL: (P.pickupL * Math.PI) / 180, readL: P.readL, readR: P.readR, earL: r.probe === 'energy' ? earOf(P, 'L', r.theory) : 'same', earR: r.probe === 'energy' ? earOf(P, 'R', r.theory) : 'same', c: r.c });
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
-    $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}${threaded}`;
+    // (the generic theory: its c, and whether the ring is thermal AdS or a black hole, 2dcft-generic.h)
+    const gen = r.theory === 'generic' ? ` · c = ${cText(r.c)} · ${blackText(play.beta < Infinity ? model.ensemble('generic', 1, play.beta, r.omega, 0, r.c).black : 0)}` : '';
+    $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}${gen}${threaded}`;
   }
   spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
   return play;
@@ -569,12 +576,101 @@ function drawSeries(ctx, w, h, shown) {
   return `${seriesName(P.theory, chosen.controls, P)} · c = ${frac(chosen.c)}${metElsewhere(P)}${to}`;
 }
 
+// The generic theory (2dcft-generic.h): c across (1 to 1000, as Central charge c goes) and the Ring temperature up, on a
+// scale with the Hawking–Page point kT = 1/2π halfway up and kT = 4 at the top; each place shaded by the black hole's
+// share of the ring there (blue thermal AdS to orange BTZ), at the controls' Rotation, and the line where it is half
+// dashed: β_L β_R = 4π², at every c (the vacuum and its S image weigh alike there), so flat across. A turning ring's
+// hotter movers are at kT, the other side colder, so the line rises with Rotation (√((1 + |Ω|)/(1 − |Ω|))/2π).
+const K_HP = 1 / (2 * Math.PI), KT_TOP = 4, C_TOP = 1000;
+const GENERIC_COLD = [96, 165, 250], GENERIC_HOT = [251, 146, 60];
+const omegaOf = (P) => Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation));
+// the black hole's share of a ring at central charge c, kT (its hotter movers'), turning at Ω
+const blackAt = (c, kT, omega) => {
+  if (!(kT > 0)) return 0;
+  const beta = 1 / (kT * (1 - Math.abs(omega)));
+  return model.generic.ensemble(c, beta * (1 - omega), beta * (1 + omega)).black;
+};
+const hawkingPage = (omega) => K_HP * Math.sqrt((1 + Math.abs(omega)) / (1 - Math.abs(omega)));
+let genericShade = null;
+function drawGeneric(ctx, w, h, P) {
+  const pad = 14, x0 = pad + 30, x1 = w - pad - 6, yTop = pad + 4, yBot = h - pad - 18;
+  const X = (c) => x0 + ((x1 - x0) * Math.log(c)) / Math.log(C_TOP), cAt = (x) => Math.exp((Math.log(C_TOP) * (x - x0)) / (x1 - x0));
+  const U = (kT) => kT / (kT + K_HP), uTop = U(KT_TOP);
+  const Y = (kT) => yBot - ((yBot - yTop) * U(Math.min(KT_TOP, kT))) / uTop;
+  const kTAt = (y) => { const u = Math.min(uTop, Math.max(0, ((yBot - y) / (yBot - yTop)) * uTop)); return (K_HP * u) / (1 - u); };
+  const omega = omegaOf(P), c = chargeOf(P);
+  // the shading, a cell at a time, kept until the Rotation or the size changes; drawn smoothed
+  const NX = Math.max(16, Math.min(72, Math.round((x1 - x0) / 5))), NY = Math.max(12, Math.min(48, Math.round((yBot - yTop) / 4)));
+  const key = `${NX} ${NY} ${omega}`;
+  if (!genericShade || genericShade.key !== key) {
+    const img = document.createElement('canvas'); img.width = NX; img.height = NY;
+    const g = img.getContext('2d'), data = g.createImageData(NX, NY);
+    for (let j = 0; j < NY; j++) {
+      const u = (uTop * (NY - 1 - j + 0.5)) / NY, kT = (K_HP * u) / (1 - u);
+      for (let i = 0; i < NX; i++) {
+        const b = blackAt(Math.exp((Math.log(C_TOP) * (i + 0.5)) / NX), kT, omega), at = 4 * (j * NX + i);
+        for (let k = 0; k < 3; k++) data.data[at + k] = Math.round(GENERIC_COLD[k] + (GENERIC_HOT[k] - GENERIC_COLD[k]) * b);
+        data.data[at + 3] = Math.round(255 * (0.16 + 0.22 * b));
+      }
+    }
+    g.putImageData(data, 0, 0);
+    genericShade = { key, img };
+  }
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(genericShade.img, x0, yTop, x1 - x0, yBot - yTop); ctx.restore();
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
+  // (each tick's label where there is room for it beside the last)
+  ctx.textAlign = 'center';
+  let last = -Infinity;
+  for (const v of [1, 3, 10, 30, 100, 300, 1000]) {
+    const x = X(v), text = v === 1 ? 'c = 1' : `${v}`, half = ctx.measureText(text).width / 2;
+    ctx.beginPath(); ctx.moveTo(x, yBot); ctx.lineTo(x, yBot + 4); ctx.stroke();
+    if (x - half > last + 4) { ctx.fillText(text, x, yBot + 15); last = x + half; }
+  }
+  ctx.textAlign = 'right';
+  last = Infinity;
+  for (const [v, text] of [[0, '0'], [0.05, '0.05'], [0.1, '0.1'], [0.3, '0.3'], [1, '1'], [4, '4']]) {
+    const y = Y(v); ctx.beginPath(); ctx.moveTo(x0 - 4, y); ctx.lineTo(x0, y); ctx.stroke();
+    if (y < last - 11) { ctx.fillText(text, x0 - 6, y + 3); last = y; }
+  }
+  ctx.save(); ctx.translate(pad - 4, (yTop + yBot) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('kT, quanta', 0, 0); ctx.restore();
+  // the Hawking–Page line, where the black hole is half the ring
+  // (and the two phases named above and under it, where they clear its label)
+  const hp = hawkingPage(omega), yHP = hp <= KT_TOP ? Y(hp) : -Infinity;
+  if (hp <= KT_TOP) {
+    ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.7; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x0, yHP); ctx.lineTo(x1, yHP); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // (its label on the side away from the controls' place)
+    const right = X(c) < (x0 + x1) / 2;
+    ctx.fillStyle = css('--text'); ctx.textAlign = right ? 'right' : 'left';
+    ctx.fillText(omega ? `Hawking–Page, kT = ${hp.toFixed(3)}` : 'Hawking–Page, kT = 1/2π', right ? x1 - 4 : x0 + 6, yHP - 4);
+  }
+  ctx.fillStyle = css('--text'); ctx.textAlign = 'left'; ctx.globalAlpha = 0.85;
+  const wide = x1 - x0 > 300;
+  if (yHP - 4 - (yTop + 12) > 13) ctx.fillText(wide ? 'a BTZ black hole: Cardy’s primaries' : 'a black hole', x0 + 6, yTop + 12);
+  if (yBot - 6 - yHP > 13) ctx.fillText(wide ? 'thermal AdS₃: the vacuum’s family' : 'thermal AdS', x0 + 6, yBot - 6);
+  ctx.globalAlpha = 1;
+  targets.space.push({ box: [x0, yTop, x1, yBot], pick: (x, y) => ({ charge: Number(cAt(x).toPrecision(3)), ringTemp: Math.round(100 * kTAt(y)) / 100 }) });
+  // the controls' place, and a glow there for each of the theory's ringing keys (they glide to its c)
+  const cx = X(c), cy = Y(P.ringTemp);
+  for (const r of live()) {
+    if (r.theory !== 'generic') continue;
+    const glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16)), g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 5 + 12 * glow);
+    g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
+    ctx.globalAlpha = 0.35 + 0.65 * glow; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, 5 + 12 * glow, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+  const b = blackAt(c, P.ringTemp, omega);
+  return `the generic theory, c = ${cText(c)} · ${P.ringTemp > 0 ? `kT = ${P.ringTemp.toFixed(2)}: ${blackText(b)}` : 'a cold ring: thermal AdS'} · Hawking–Page at ${hp.toFixed(3)}`;
+}
+
 animate(() => {
   const { ctx, w, h } = fit($('#space'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P;
   targets.space = [];
-  $('#space-read').textContent = BELOW_FAMILIES.includes(P.theory) ? drawMinimal(ctx, w, h, P) : C1_FAMILIES.includes(P.theory) ? drawModuli(ctx, w, h, P) : drawSeries(ctx, w, h, P);
+  $('#space-read').textContent = P.theory === 'generic' ? drawGeneric(ctx, w, h, P) : BELOW_FAMILIES.includes(P.theory) ? drawMinimal(ctx, w, h, P) : C1_FAMILIES.includes(P.theory) ? drawModuli(ctx, w, h, P) : drawSeries(ctx, w, h, P);
 }, $('#space'));
 choosing($('#space'), (x, y) => nearestOf(targets.space, x, y)?.pick);
 
@@ -601,7 +697,7 @@ function energyRound(ring, beta, P, heatGlow, by) {
     }
     pulse = pulses[by];
     peak = P.energy * note * pulse.top;
-    if (beta < Infinity && !field) glow = glowOf(model.ensemble(t, R, beta, ring.omega || 0, ring.flux ?? 0).mean / (2 * Math.PI));
+    if (beta < Infinity && !field) glow = glowOf(model.ensemble(t, R, beta, ring.omega || 0, ring.flux ?? 0, ring.c).mean / (2 * Math.PI));
   } else if (heatGlow) glow = glowOf((ring.eps * note) / (2 * Math.PI));
   const E = ring.eps * note;
   const lookup = (v, x) => { const n = v.length, y = ((((x / (2 * Math.PI)) % 1) + 1) % 1) * n, i = Math.floor(y), f = y - i; return v[i % n] * (1 - f) + v[(i + 1) % n] * f; };
@@ -857,6 +953,7 @@ animate(() => {
   ctx.textAlign = 'center';
   const kind = massOn(P) && (t === 'A3' || massive(P)) ? fermionOf(t, radiusOf(P)) : null;
   if (kind) flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y });
+  else if (t === 'generic') flowGeneric(ctx, w, h, P, { padL, padR, padT, y0 });
   else {
   for (const [R, label] of [[1, '1'], [1.5, '1.5'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
   ctx.textAlign = 'right';
@@ -928,6 +1025,49 @@ animate(() => {
   ctx.restore();
   }
 }, $('#flow'));
+
+// The generic theory (2dcft-generic.h): its states against c, from 1 to 1000. The vacuum's family holds the same
+// dimensions at every c, Δ = 2, 3, 4 … (T and T̄ at 2, its gap), flat across; its primaries fill everything from
+// Δ = (c − 1)/12 up (S₀'s threshold, h = h̄ = (c − 1)/24), shaded, which passes T at c = 25. Δ over T's 2, as other
+// theories' over their gap, from ⅛ of it.
+const FLOW_LOW = 0.125;
+function flowGeneric(ctx, w, h, P, { padL, padR, padT, y0 }) {
+  const X = (c) => padL + ((w - padL - padR) * Math.log(c)) / Math.log(C_TOP);
+  const Y = (v) => y0 - ((y0 - padT) * Math.log(v / FLOW_LOW)) / Math.log(FLOW_TOP / FLOW_LOW);
+  // (each tick's label where it clears the last)
+  let last = -Infinity;
+  for (const c of [1, 3, 10, 25, 100, 300, 1000]) {
+    const x = X(c), text = c === 1 ? 'c = 1' : `${c}`, half = ctx.measureText(text).width / 2;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke();
+    if (x - half > last + 4) { ctx.fillText(text, Math.min(x, w - padR - half), h - 5); last = x + half; }
+  }
+  ctx.textAlign = 'right';
+  last = Infinity;
+  for (const v of [0.125, 0.5, 1, 2, 4, 9, 16, 25]) {
+    const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    if (y < last - 10) { ctx.fillText(v === 0.125 ? '⅛' : v === 0.5 ? '½' : `${v}`, padL - 4, y + 3); last = y; }
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
+  // the primaries above their threshold, Δ/2 = (c − 1)/24
+  const N = Math.max(40, Math.floor((w - padL - padR) / 3)), edge = [];
+  for (let i = 0; i <= N; i++) { const c = C_TOP ** (i / N); edge.push([X(c), Y(Math.max(FLOW_LOW / 2, (c - 1) / 24))]); }
+  ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.18;
+  ctx.beginPath(); ctx.moveTo(edge[0][0], padT); for (const [x, y] of edge) ctx.lineTo(x, y); ctx.lineTo(edge[N][0], padT); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = css('--accent-2'); ctx.globalAlpha = 0.9; ctx.lineWidth = 1.5;
+  ctx.beginPath(); edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.lineWidth = 1;
+  // the vacuum's family, every Δ from 2 (T's, the brightest) up, while they are 3 px apart (above, too close to draw)
+  ctx.strokeStyle = css('--accent');
+  for (let d = 2; d / 2 <= FLOW_TOP && Y(d / 2) - Y((d + 1) / 2) >= 3; d++) { const y = Y(d / 2); ctx.globalAlpha = d === 2 ? 0.9 : 0.5; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.fillStyle = css('--accent'); ctx.textAlign = 'left';
+  ctx.fillText('T, T̄', padL + 4, Y(1) + 12);
+  // the controls' c, and the last ring's (it glides there)
+  const c = chargeOf(P), xc = X(c);
+  ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(xc, padT); ctx.lineTo(xc, y0); ctx.stroke(); ctx.setLineDash([]);
+  const r = playing().ring;
+  if (r.live && r.theory === 'generic') { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xc, padT); ctx.lineTo(xc, y0); ctx.stroke(); ctx.lineWidth = 1; }
+  ctx.restore();
+  $('#flow-read').textContent = `the generic theory · the vacuum’s family (T, T̄ at 2) and its primaries from Δ = (c − 1)/12 = ${cText((c - 1) / 12)} up, against c`;
+}
 
 // Under a mass (the Ising model, the Dirac point): each pattern of particles' E/E_gap against mL = 2πμ, on an
 // asinh scale so the crossover near criticality has room. Each sign of the mass has its own states (the Ising
@@ -1065,11 +1205,72 @@ function drawStripStates(ctx, w, h, ring, beta) {
   ctx.globalAlpha = 1;
   $('#states-read').textContent = `${noteName(focus)} · a strip: its open strings, ${minimal ? 'by representation (its h)' : 'by stretch w + δ'} across, Δ/Δ_gap up`;
 }
+// The generic theory's states (2dcft-generic.h): the vacuum's family, h and h̄ each 0 or 2, 3, 4 … with p(n) − p(n − 1)
+// states at level n (Virasoro's vacuum module: L₋₁ kills the vacuum), dots, Δ over T's 2; and its primaries, a continuum
+// filling h, h̄ ≥ (c − 1)/24, the wedge Δ ≥ (c − 1)/12 + |s|, shaded as much as the black hole holds of the ring. A cold
+// ring lights what T + T̄ reaches, (k, 0) and (0, k); a warm one the vacuum's family by its heat, Δ e^(−β(Δ − Ωs)).
+const VACUUM_LEVELS = (() => {
+  const top = 2 * STATES_TOP + 2, p = [1];
+  for (let n = 1; n <= top; n++) p.push(0);
+  for (let k = 1; k <= top; k++) for (let n = k; n <= top; n++) p[n] += p[n - k];
+  return p.map((x, n) => (n === 0 ? 1 : n === 1 ? 0 : x - p[n - 1]));
+})();
+let genericStates = null;
+function drawGenericStates(ctx, w, h, ring, beta, P) {
+  const g = 2, top = STATES_TOP * g;
+  if (!genericStates) {
+    genericStates = [];
+    for (let a = 0; a <= top; a++) for (let b = 0; a + b <= top; b++) {
+      const count = VACUUM_LEVELS[a] * VACUUM_LEVELS[b];
+      if (count > 0) genericStates.push({ h: a, hb: b, count });
+    }
+  }
+  const S = Math.ceil(top + 1), padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
+  const X = (s) => padL + ((w - padL - padR) * (s + S)) / (2 * S), Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
+  ctx.textAlign = 'center';
+  const step = Math.ceil(S / 6);
+  for (let s = -Math.floor(S / step) * step; s <= S; s += step) { const x = X(s); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${s}`, x, h - 5); }
+  ctx.textAlign = 'right';
+  for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  // the primaries' wedge, from (c − 1)/12 at s = 0
+  const c = ring.c ?? chargeOf(P), d0 = (c - 1) / 12, black = beta < Infinity ? model.generic.ensemble(c, beta * (1 - ring.omega), beta * (1 + ring.omega)).black : 0;
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
+  if (d0 < top) {
+    const spread = top + S - d0;
+    ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.1 + 0.4 * black;
+    ctx.beginPath(); ctx.moveTo(X(-spread), Y((d0 + spread) / g)); ctx.lineTo(X(0), Y(d0 / g)); ctx.lineTo(X(spread), Y((d0 + spread) / g)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = css('--accent-2'); ctx.globalAlpha = 0.8;
+    ctx.beginPath(); ctx.moveTo(X(-spread), Y((d0 + spread) / g)); ctx.lineTo(X(0), Y(d0 / g)); ctx.lineTo(X(spread), Y((d0 + spread) / g)); ctx.stroke();
+  }
+  ctx.restore();
+  // the vacuum's family, lit by the strike (cold) or by the heat (warm)
+  let weight;
+  if (beta === Infinity) {
+    const fam = family('energy', g, top, null, null);
+    weight = (st) => { const d = st.h + st.hb; return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * d * P.pulse) ** 2) - (Math.max(d, 0.5) - 1) * (ring.cooled || 0)); };
+  } else weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
+  let most = 0;
+  for (const st of genericStates) if (st.h + st.hb > 0) most = Math.max(most, weight(st));
+  const pal = palette(), theta = ((P.pickupL + P.pickupR) * Math.PI) / 180;
+  for (const st of genericStates) {
+    const d = st.h + st.hb;
+    if (d <= 0) continue;
+    const share = most > 0 ? weight(st) / most : 0;
+    ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
+    ctx.fillStyle = share > 1e-4 ? phaseColour(spinPhase(st.h - st.hb, theta), pal) : css('--muted');
+    ctx.beginPath(); ctx.arc(X(st.h - st.hb), Y(d / g), 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const lit = beta === Infinity ? 'lit by T + T̄' : `lit by its own heat · ${blackText(black)}`;
+  $('#states-read').textContent = `${noteName(focus)} · c = ${cText(c)} · the vacuum’s family, ${lit}; its primaries from Δ = ${cText(d0)} (shaded) · spin across, Δ/2 up`;
+}
 animate(() => {
   const { ctx, w, h } = fit($('#states'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
   if (ring.strip) { statesAt = null; drawStripStates(ctx, w, h, ring, beta); return; }
+  if (t === 'generic') { statesAt = null; drawGenericStates(ctx, w, h, ring, beta, P); return; }
   // under a mass, the free fermion's states, h and h̄ (E ± P)/2 (2dcft-massive.h)
   const kind = ring.mass ? fermionOf(t, R) : null, g = kind ? model.massive.gap(kind, ring.mass) : model.gapOf(t, R);
   // under a flux (the circle's), the twisted sector's states, each Δ from its ground state's, d0 (2dcft-model.h); and
