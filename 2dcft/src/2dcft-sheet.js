@@ -219,6 +219,26 @@ export function fieldState(theory, R, betaL, betaR, s, flux = 0) {
   return { ...o, kappa, phi0: half ? o.fixed : s.phi0, left: waves(betaL, s.L), right: waves(betaR, s.R) };
 }
 
+// An open strip's string on the two lines (2dcft-strip.h), at G + 1 points σ from 0 to π at time t (a trip across and
+// back is 2π): its zero mode and standing waves. ends: 'DD' (a Dirichlet brane at each end, the string stretched
+// from φa to φa − 2π·stretch, the stretch w + δ its sector), 'NN' (free ends, the string moving round at stretch/κ, its
+// momentum) or 'DN' (held at σ = 0, free at π: its waves half-integer). Each wave k sin(kσ) (DD), cos(kσ) (NN) or
+// sin((k − ½)σ) (DN) with a thermal amplitude at β, √(n̄/κk) × the seed's normal deviate, and its phase from the seed.
+export function openString({ ends, phiA = 0, stretch = 0, kappa = 1, beta = Infinity, seed: s }, t, G = 128) {
+  const out = new Float64Array(G + 1);
+  const waves = s.L.map(([a, b], i) => {
+    const k = ends === 'DN' ? i + 0.5 : i + 1, nb = beta < Infinity ? nbar(beta, k) : 0;
+    return [k, Math.sqrt(nb / (kappa * k)) * Math.hypot(a, b), Math.atan2(b, a)];
+  });
+  for (let c = 0; c <= G; c++) {
+    const sigma = (Math.PI * c) / G;
+    let v = ends === 'NN' ? phiA + (stretch / kappa) * t : ends === 'DD' ? phiA - 2 * stretch * sigma : phiA;
+    for (const [k, A, ph] of waves) if (A) v += A * (ends === 'NN' ? Math.cos(k * sigma) : Math.sin(k * sigma)) * Math.cos(k * t + ph);
+    out[c] = v;
+  }
+  return out;
+}
+
 // The field's energy in this state, in units of Δ: its zero modes' h + h̄ and each wave's k|α|².
 export function fieldEnergy(f) {
   let e = f.h + f.hb;

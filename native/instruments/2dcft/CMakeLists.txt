@@ -1,9 +1,9 @@
 # 2d CFTs: its engine in C++, its plugins and its WebAssembly. Its model (the catalog, the ring in equilibrium,
 # the probes) is the 2D CFT model PhuzzBox's Conformal Ring plays too, cft_model (jdthaler/2dcft,
-# native/cmake/dependencies.cmake); the massive free fermions (2dcft-massive) are the instrument's own.
+# native/cmake/dependencies.cmake); the massive free fermions (2dcft-massive) and the open strip (2dcft-strip) are the instrument's own.
 include(2dcft-info.cmake) # generated: FORTE_NAME, FORTE_VERSION, FORTE_AU_SUBTYPE
 
-add_library(forte_2dcft STATIC 2dcft-massive.cpp 2dcft-engine.cpp 2dcft-instrument.cpp)
+add_library(forte_2dcft STATIC 2dcft-massive.cpp 2dcft-strip.cpp 2dcft-engine.cpp 2dcft-instrument.cpp)
 target_include_directories(forte_2dcft PUBLIC .)
 target_link_libraries(forte_2dcft PUBLIC forte_core cft_model)
 
