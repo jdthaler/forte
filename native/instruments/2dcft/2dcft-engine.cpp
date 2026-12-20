@@ -36,6 +36,13 @@ constexpr double MASS_LAND = 1e-6;
 constexpr double MASS_MERGE = 1e-5;
 constexpr double MASS_TOL = 1e-5; // a ring whose mass glides has its ln⟨E⟩ solved this near its energy's each chunk (0.0001 dB)
 constexpr uint32_t GROUP_KEY = 1u << 25, PATTERN_KEY = 1u << 26; // (a massive ring's lines' keys, past every fixed line's)
+// A ring in its dual channel is held under DUAL_COLD inverse gaps of β (its lightest lines then the whole of its sound:
+// any a gap over them e^(−40), 174 dB, under), where its weights stay inside a double, and under
+// DUAL_HOT quanta of temperature (its lines then reach some 1500 notes up, past the ear on every key), where its Z
+// does (a cold ring's dual on a theory of a small gap would be hotter without end as it cools).
+constexpr double DUAL_COLD = 40, DUAL_HOT = 64;
+static double dualBeta(double beta, double gap) { return std::clamp(beta, 1 / (DUAL_HOT * gap), DUAL_COLD / gap); }
+constexpr double TWO_PI2 = TAU * TAU / 2; // 2π²
 
 // ---- The catalog's fixed lines ----
 
@@ -77,9 +84,14 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
 
 void Ring::start(Theory t, bool quenched, const Boundary &b, bool opened, const strip::Ends &e) {
   open = opened && strip::has(t); ends = open ? strip::kept(t, e) : strip::Ends{}; specAt = -1;
-  theory = t; quench = quenched && quenchable(t) && !open; beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
+  theory = t; quench = quenched && quenchable(t) && !open; beta = 0; direct = 0; crossed = false; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
   kind = massive::NONE; mass = 0;
   bound = keptBoundary(t, quench, b);
+  // the other channel: a quench's strip (B, B) where the theory has strips, a strip (a, a)'s quench of a; a heated ring's
+  // its own at β′
+  dualable = open ? ends.a == ends.b : quench ? strip::has(t) : true;
+  specEnds = open ? ends : quench && dualable ? strip::kept(t, {bound, bound}) : strip::Ends{};
+  closed = open && dualable ? keptBoundary(t, true, ends.a) : Boundary{};
 }
 
 double boundaryCode(const Boundary &b) {
@@ -90,8 +102,10 @@ double boundaryCode(const Boundary &b) {
 // ring's energy-weighted power falls under 10⁻⁶ of its whole on every theory and radius), and no
 // higher than the ear goes.
 double Ring::cutNow() const {
-  if (open) return std::min(beta > 0 ? 2 * mean + 24 / beta : D_MAX, f > 0 ? gap * fmax / f : D_MAX); // (a strip's own gap, its own Δ)
-  const double hot = beta > 0 ? 2 * mean / over + 24 / (beta * (quench ? 1 : 1 - std::abs(omega))) : D_MAX; // the hotter movers'
+  // (mean/over: the ⟨Δ⟩ it plays; crossed, at least up to the lines that hold its energy cold, low: a dual can be far
+  // colder than any ring its energy heats)
+  const double hot = beta > 0 ? std::max(2 * mean / over + 24 / (beta * (playsStrip() || playsQuench() ? 1 : 1 - std::abs(omega))), crossed ? low : 0) : D_MAX; // the hotter movers'
+  if (playsStrip()) return std::min(hot, f > 0 ? gap * fmax / f : D_MAX); // (a strip's own gap, its own Δ)
   return std::min({fixedMax(theory), hot, f > 0 ? gap * fmax / f : D_MAX});
 }
 
@@ -108,13 +122,15 @@ void Ring::enumerate(double cut) {
   encR = R; encCut = cut; encA = a;
 }
 
-void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi, double mu) {
+void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi, double mu, bool dual) {
   R = theory == CIRCLE || theory == ORBIFOLD ? std::clamp(radius, R_MIN, R_MAX) : 1;
   // (the circle within DIRAC_NEAR of √2 is the Dirac point, 2dcft-massive.h, and played there: its lines that meet at √2
   // are one, as its mass's groups are, rather than a hair apart and summed with frozen phases)
   if (theory == CIRCLE && massive::kindOf(theory, R) == massive::DIRAC) R = std::sqrt(2.0);
   omega = open ? 0 : turnable(turning); f = freq; eps = energy; fmax = top; // (a strip neither turns nor holds a flux)
   flux = open ? 0 : phi; a = theory == CIRCLE && !open ? fluxOf(phi) : 0;
+  // (each solve starts from the last chunk's β in the direct channel, whichever channel it plays)
+  const bool warm = direct > 0;
   // a free fermion with a mass (2dcft-massive.h): its own ensemble and lines. Moving on or off it, or across Ising's
   // T_c, the ring keeps its β (the two meet where it turns) and nothing else.
   const massive::Kind k = quench || open || mu == 0 ? massive::NONE : massive::kindOf(theory, R);
@@ -124,50 +140,80 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
     // (under a flux, on the Dirac fermion's two-vacua side, its fermions' momenta shifted by af: the gap stays the
     // ring's with none, the note, as the circle's under a flux)
     const double af = massive::fermionFlux(kind, mass, a);
-    a = 0;
+    a = 0; crossed = false;
     if (!(mass == casMu)) { cas0 = massive::casimir(mass); casMu = mass; casAf = NAN; }
     if (!(af == casAf)) { cas = af == 0 ? cas0 : massive::casimir(mass, af); casAf = af; }
     gap = massive::gap(kind, mass, &cas0);
     mean = eps * gap;
     Ensemble e;
-    const bool warm = beta > 0, same = warm && mass == solvedMu && omega == solvedOmega && af == solvedAf;
+    const bool same = warm && mass == solvedMu && omega == solvedOmega && af == solvedAf;
     // (a gliding mass or flux moves ⟨E⟩ more a chunk than cooling does: it is solved to MASS_TOL, two ensembles a chunk)
-    beta = massive::solveBeta(kind, mass, mean, omega, beta, warm ? iterations : 60, &e, warm ? (same ? CHUNK_TOL : MASS_TOL) : 1e-12, &cas, same ? &solved : nullptr, af);
+    beta = direct = massive::solveBeta(kind, mass, mean, omega, direct, warm ? iterations : 60, &e, warm ? (same ? CHUNK_TOL : MASS_TOL) : 1e-12, &cas, same ? &solved : nullptr, af);
     solved = e; solvedMu = mass; solvedOmega = omega; solvedAf = af;
     Z = e.Z; ground = 0;
     over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1;
     tables.build(massive::catalog(kind, mass), mass, beta, omega, cas, MASS_MERGE, af);
     return;
   }
+  // its S-dual channel (Ring, above), where it has one: none under a flux
+  crossed = dual && dualable && a == 0;
   if (open) { // a strip: its open strings' spectrum (2dcft-strip.h), all spin 0, its own gap on the note
-    if (R != specAt) { spec.set(theory, R, ends); specAt = R; }
-    gap = spec.gap();
-    mean = eps * gap;
+    if (R != specAt) { spec.set(theory, R, specEnds); specAt = R; }
     QuenchEnsemble q;
-    beta = strip::solveBeta(spec, mean, beta, beta > 0 ? iterations : 60, &q);
-    Z = q.Z; ground = 0; over = 1;
+    direct = strip::solveBeta(spec, eps * spec.gap(), direct, warm ? iterations : 60, &q);
+    if (crossed) playQuench(TWO_PI2 / direct); // (a, a): its closed channel, the quench of a
+    else { gap = spec.gap(); mean = eps * gap; beta = direct; Z = q.Z; ground = 0; over = 1; }
+    return;
+  }
+  if (quench) { // a boundary state's spectrum, all spin 0: no turning, and nothing to list ahead
+    QuenchEnsemble q;
+    direct = quenchBeta(theory, R, eps * gapOf(theory, R), direct, warm ? iterations : 60, &q, bound, a);
+    if (crossed) playStrip(TWO_PI2 / direct); // its open channel, the strip (B, B)
+    else { gap = gapOf(theory, R); mean = eps * gap; beta = direct; Z = q.Z; ground = 0; over = 1; }
     return;
   }
   gap = gapOf(theory, R);
   mean = eps * gap;
-  if (quench) { // a boundary state's spectrum, all spin 0: no turning, and nothing to list ahead
-    QuenchEnsemble q;
-    beta = quenchBeta(theory, R, mean, beta, beta > 0 ? iterations : 60, &q, bound, a);
-    Z = q.Z; ground = 0; over = 1;
-    return;
-  }
   // A ringing ring's β moves a little a chunk: its solve starts from the last, from the ensemble there when the
   // radius and the flux are where they were (the rim speed may have moved), and stops once ⟨Δ⟩ is within CHUNK_TOL of the
   // energy (its lines' powers then within 10⁻⁵ of their own, and the next chunk starts from where this one is,
   // so nothing builds up); a fresh ring solves in full.
   Ensemble e;
-  const bool warm = beta > 0, same = warm && R == solvedR && a == solvedA;
-  beta = solveBeta(theory, R, mean, omega, beta, warm ? iterations : 60, &e, a, same ? &solved : nullptr, warm ? CHUNK_TOL : 1e-12, solvedOmega);
+  const bool same = warm && R == solvedR && a == solvedA;
+  direct = solveBeta(theory, R, mean, omega, direct, warm ? iterations : 60, &e, a, same ? &solved : nullptr, warm ? CHUNK_TOL : 1e-12, solvedOmega);
   solved = e; solvedR = R; solvedOmega = omega; solvedA = a;
-  Z = e.Z; ground = e.ground;
-  over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1; // (no β holds so little: Ring::over)
+  if (crossed) {
+    // the torus with its two sides swapped: each chiral half's β to 4π²/β, so β′ = 4π²/(β(1 − Ω²)), turning the other
+    // way, its lines at the strike's power
+    beta = dualBeta(2 * TWO_PI2 / (direct * (1 - omega * omega)), gap); omega = -omega;
+    low = 2 * gap / (1 - std::abs(omega)); // (cold, it is in its states of least Δ − Ωs, none past gap/(1 − |Ω|))
+    const Ensemble d = ensemble(theory, R, beta, omega);
+    Z = d.Z; ground = d.ground;
+    over = d.mean > 0 ? mean / d.mean : 0;
+  } else {
+    beta = direct;
+    Z = e.Z; ground = e.ground;
+    over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1; // (no β holds so little: Ring::over)
+  }
   const double cut = cutNow();
   if (R != encR || a != encA || cut > encCut) enumerate(std::min(fixedMax(theory), cut * 1.25)); // room to heat a little before the next
+}
+
+// Crossed, a quench's strip (B, B) at β̃ (its open channel), or a strip (a, a)'s quench of a at β (its closed one): its
+// own gap on the note, its lines at the strike's power.
+void Ring::playStrip(double bt) {
+  if (R != specAt) { spec.set(theory, R, specEnds); specAt = R; }
+  gap = spec.gap(); mean = eps * gap; beta = dualBeta(bt, gap); low = 2 * gap;
+  const QuenchEnsemble q = spec.ensemble(beta);
+  Z = q.Z; ground = 0; over = q.mean > 0 ? mean / q.mean : 0;
+}
+void Ring::playQuench(double bq) {
+  gap = gapOf(theory, R); mean = eps * gap; beta = dualBeta(bq, gap);
+  const QuenchEnsemble q = quenchEnsemble(theory, R, beta, closed);
+  Z = q.Z; ground = 0; over = q.mean > 0 ? mean / q.mean : 0;
+  // (its lightest line can be far over the ring's gap, ε's on the Ising model's free boundary 8 ×: cold, var/mean is
+  // the Δ that holds its energy)
+  low = 2 * std::max(gap, q.mean > 0 ? q.var / q.mean : 0);
 }
 
 namespace {
@@ -179,8 +225,8 @@ C mul(C a, C b) { return {a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re};
 int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   K = std::min(K, MAX_LINES);
   if (!(eps > 0) || !(Z > 0)) return 0;
-  if (quench) return quenchedLines(K, s, o);
-  if (open) return stripLines(K, s, o);
+  if (playsQuench()) return quenchedLines(K, s, o, quench ? bound : closed);
+  if (playsStrip()) return stripLines(K, s, o);
   if (kind != massive::NONE) return massiveLines(K, theta, s, o);
   const Catalog &cat = catalog();
   const std::vector<Family> &fx = cat.fixed[theory];
@@ -399,8 +445,8 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
 // A quenched ring's lines: each kind of state its boundary state holds, as loud as the energy it
 // holds, w Δ e^(−βΔ) (normalised as a heated ring's: Σ a²/2 = eps), every one of spin 0, so the two
 // pickups hear them alike.
-int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
-  const double cut = cutNow(), toPower = 2 / (gap * Z), r = bound.neumann ? 1 / dual(R) : dual(R), u = 1 / (2 * r * r);
+int Ring::quenchedLines(int K, Scratch &s, const Out &o, const Boundary &bound) const {
+  const double cut = cutNow(), toPower = 2 * over / (gap * Z), r = bound.neumann ? 1 / dual(R) : dual(R), u = 1 / (2 * r * r);
   const double phi = bound.neumann ? 0 : a; // (a Neumann state keeps its own under a flux: 2dcft-model.h)
   const int nq = std::min(quenchLines(theory, R, cut, s.q.data(), (int)s.q.size(), bound, phi), (int)s.q.size());
   // e^(−βΔ) from tables: e^(−βu m²) (under a flux e^(−βu(m² ± 2mφ)), m's two signs), e^(−2βN), e^(−βK)
@@ -472,7 +518,7 @@ int Ring::stripLines(int K, Scratch &s, const Out &o) const {
     cut *= 0.85;
   }
   nq = std::min(nq, (int)s.sl.size());
-  const double toPower = 2 / (gap * Z), floor = LINE_FLOOR * 2 * eps;
+  const double toPower = 2 * over / (gap * Z), floor = LINE_FLOOR * 2 * eps;
   int n = 0;
   double heard = 0;
   for (int i = 0; i < nq; i++) {
@@ -1054,7 +1100,7 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega,
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.crossed ? -v.ring.omega : v.ring.omega,
                                        v.ring.open ? strip::endCode(v.ring.ends.a) : boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux, v.ring.open ? strip::endCode(v.ring.ends.b) : 0};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
@@ -1077,7 +1123,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
   chunks++;
   const double dt = n / fs, fmax = std::min(0.45 * fs, 20000.0);
   const double theta = P[p::pickups] * (TAU / 360);
-  const bool stereo = theta != 0;
+  const bool stereo = theta != 0, dual = std::lround(P[p::channel]) == channel_::dual; // (Channel: Ring::update)
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
   lock.set((int)P[p::lock]); // the Radius's rational lock (its table built again only when it changes)
@@ -1105,7 +1151,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
-      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, massOf(v, lnTarget));
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, massOf(v, lnTarget), dual);
       k = v.ring.lines(v.K, theta, scratch, {keys, freqs, amps, cpsi, spsi});
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency

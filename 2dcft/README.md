@@ -27,7 +27,9 @@ marginal operator or the theory's lightest operator, struck into the ring cold o
 heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
 quench), heard through the spinless states that boundary state holds. Or the ring can be cut open
 into an **open strip** with a boundary state at each end, its states the open strings stretched
-between them, its chord the fusion of its two ends. Nothing is sampled: every line is a state of the theory, counted
+between them, its chord the fusion of its two ends. And any of them can be heard in its **S-dual
+channel**, the same partition function with space and time swapped: a hot ring as the cold one
+with its Z, a quench as the strip between two copies of its boundary state. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -51,8 +53,8 @@ The controls come in four groups, each one part of the physics, and each drawn b
   c = 1, the Radius and its Rational lock on the two lines. **Mass** is here too: off criticality is
   another theory, the massive one its mass flows to.
 * **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
-  Its Shape (a ring, or an open strip with a boundary at each end, §13), a flux threaded through
-  it, its rotation, the temperature it is held at before a probe strikes it, and how fast it cools.
+  Its Shape (a ring, or an open strip with a boundary at each end, §13), the Channel it is heard
+  in (as struck, or S-dual, §14), a flux threaded through it, its rotation, the temperature it is held at before a probe strikes it, and how fast it cools.
 * **The key** (drawn by Lines and States): what a key does. Probe chooses how it strikes the ring
   (Heat, or the local operators the theory has, or a quench), and the controls under it which
   operator or boundary state; then how long it acts, how hard the hardest strike is, the heater a
@@ -940,6 +942,48 @@ minimal model. **String** draws, on the two lines, a sample of its open string b
 its sector drawn from the heat, each standing wave from its own; on a minimal model the strip
 itself.
 
+### 14. The S-dual channel
+
+A ring at inverse temperature β sweeps out a torus in imaginary time, its circumference L one way
+and ħβ the other, and its partition function Z(τ), τ = iβv/L, is the trace over the ring's states
+of e^(−βH). The same torus read with its two directions swapped is a ring whose circumference is
+the first one's ħβv and whose Euclidean time is L: the same Z, so the spectrum must satisfy
+
+  Z(τ) = Z(−1/τ),   Z(τ) = Σ_i e^(−β(Δ_i − c/12))  (β in units of the energy per unit Δ, 2πv/L),
+
+modular invariance, which every theory here obeys (Cardy 1986; the tests check it in all of them,
+across the whole range Channel uses, to 10⁻¹² in ln Z). **Channel: S-dual** plays that other ring,
+rescaled as every ring is so that its lightest state is the key's note: the ring at
+
+  β′ = 4π²/β,   kT × kT′ = 1/(2πΔ_gap)² in quanta of the note,
+
+its lines the ring's own, each as loud as the energy its states hold at β′, all of them holding the
+strike's energy. The two channels meet at the self-dual temperature, β = 2π, kT = 1/(2πΔ_gap):
+0.32 quanta on the circle at R = 1, 1.27 on the Ising model, 2.9 on T and 8 on I. A ring hotter than
+that is heard as a cold one, and a colder one as a hot one: a hard strike sounds plain and a soft
+one bright, and a held note brightens as it cools; on I, whose self-dual temperature is 8 quanta,
+most strikes are heard hot. Mean energies follow from Z alone: ⟨Δ⟩ at β′ is
+c/12 − (β/β′)(⟨Δ⟩ − c/12), which at a cold β is Cardy's ⟨Δ⟩ ≈ (c/12)(β/2π)², the hot ring's energy
+fixed by the cold one's Casimir energy. Turning, its two chiral halves are at β_L = β(1 − Ω) and
+β_R = β(1 + Ω), and each goes to its own dual, 4π²/β_L and 4π²/β_R: the dual ring is at
+β′ = 4π²/(β(1 − Ω²)), turning the other way, Ω′ = −Ω.
+
+A quench is a cylinder rather than a torus: the ring between two copies of the boundary state,
+⟨B| e^(−βH) |B⟩ (H in units of the energy per unit Δ), whose other channel is the open strip with B at both ends, at β̃ = 2π²/β (Cardy's
+condition, §13). S-dual, a quench plays that strip, sized as a strip is (its gap the note), and a
+strip with one boundary at both ends plays the quench from it: the two are one cylinder, the
+strip's states the open strings that run along it, the quench's the closed strings that run across.
+A hard quench (β small) is heard as a cold strip, its lightest line alone, and a soft one as a hot
+strip.
+
+There is no dual to hear under a flux (its twist round the ring becomes a twist in time, a chemical
+potential, whose weights take both signs), off criticality (a mass breaks the conformal symmetry
+the duality is part of), under a probe (an operator's correlator in the other channel is no ring's
+spectrum), or on a strip with two different ends (its closed channel's weights, ⟨a|j⟩⟨j|b⟩, can be
+negative); there Channel is hidden and the ring plays as struck. **Lines**, **Ring** and the views
+show what is heard: a quench's strip as a strip, a strip's quench as a ring, the dual ring turning
+the other way.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1004,6 +1048,12 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   ring's (the ear, 96 strongest), the minimal models' characters to the levels their rings use.
   On the orbifold both ends are of one kind (Dirichlet or Neumann, as end a), and its fractional
   branes carry one sign of the twisted charge (the other is not offered).
+* **The S-dual channel is held between 1/40 and 64 quanta.** A cold ring's dual heats without end
+  as its energy falls, and on a theory of a small gap would leave a double's range: its temperature
+  is held under 64 quanta (where its lines reach some 1500 notes up, past the ear on every key) and
+  over 1/40 of a quantum (where its lightest lines are all of its sound, any a gap over them
+  e^(−40), 174 dB, under).
+  Between, it is exactly the ring at β′.
 * **A warm ring under an operator on the circle only.** T + T̄ is exact on a warm ring in every
   theory; the modulus, the lightest operator and any primary are computed warm on the circle alone,
   where the free boson gives their matrix elements in closed form, and elsewhere they hear a cold
@@ -1161,7 +1211,7 @@ lines. A probe's rings are trimmed the same way.
   *Nucl. Phys. B* 270, 186–204 (1986),
   [doi:10.1016/0550-3213(86)90552-3](https://doi.org/10.1016/0550-3213(86)90552-3): the energies
   of a conformal theory on a ring, and modular invariance as the constraint on its spectrum that
-  gives the hot ring's density of states.
+  gives the hot ring's density of states: Z(τ) = Z(−1/τ), which Channel's S-dual plays.
 * E. Dyer and G. Gur-Ari, "2D CFT partition functions at late times", *JHEP* 08 (2017) 075,
   [doi:10.1007/JHEP08(2017)075](https://doi.org/10.1007/JHEP08(2017)075): Z(β + it), the
   partition function continued to complex temperature, whose energy-weighted form is this sound's
