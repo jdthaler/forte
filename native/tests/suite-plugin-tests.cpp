@@ -168,10 +168,10 @@ TEST("suite: one plugin, the Forte app, with every instrument but the template i
 
 TEST("suite: switches instrument while the audio runs: its parameters, its keys, its sound") {
   App app;
-  const int before = (int)app.params->count(app.p);
+  CHECK(app.index("16' drawbar") < 0);
   CHECK(app.call("[\"choose\", \"organ\"]") == "true");
   CHECK(app.slug() == "organ");
-  CHECK((int)app.params->count(app.p) != before); // the host sees the organ's at once
+  CHECK(app.index("16' drawbar") >= 0); // the host sees the organ's at once (by name: two instruments can have as many)
   CHECK(app.call("[\"choose\", \"glass\"]") == "true"); // before the audio has taken the organ: the glass replaces it
   CHECK(app.slug() == "glass");
   CHECK(app.call("[\"choose\", \"organ\"]") == "true");
