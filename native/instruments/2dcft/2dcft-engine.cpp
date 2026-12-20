@@ -952,6 +952,7 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
       }
       S.g[side][i] = g / P;
     }
+    if (e.flip) for (int i = 0; i < n; i++) S.g[side][i] = -S.g[side][i]; // (a mirrored pickup's ∂_θ or T − T̄)
   }
 }
 
@@ -1174,9 +1175,11 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
   return *S;
 }
 
-// A slide arrives as Rotation would take it, 0 … SLIDE_MAX at the key's end (the descriptor's mpe.slide)
+// A slide arrives as Rotation would take it, signed: SLIDE_MAX at the key's top end, −SLIDE_MAX at its
+// bottom (the descriptor's mpe.slide, mirrored about Rotation's default of 0: shared/expression.js slideOf)
 constexpr double SLIDE_MAX = 0.6;
-// (A slide moves: Mass, up to MASS_SLIDE more or less at the key's ends)
+// (A slide moves: Mass, up to MASS_SLIDE more at the key's top end and as much less at its bottom; Flux,
+// half a quantum more or less)
 constexpr double MASS_SLIDE = 2;
 // What a slide moves on a ring of theory t whose radius is going to R: A slide moves' choice, where the ring has it, and
 // its rotation where it has not, as the page offers them (2dcft-params.js slideTargets): a flux on the circle alone, and
@@ -1214,10 +1217,11 @@ void CftEngine::noteOn(int key, double velocity) {
   // a primary's operator, as the controls name it
   const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
   if (theory != GENERIC && !probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
-  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name: heated
+  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
+  // and End b, beside Shape): heated
   const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
-  // (a brane's place: Brane position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
-  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
+  // (a brane's place: its position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
+  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::braneA]) == braneA_::neumann, P[p::braneAtA] / 180, (int)std::lround(P[p::cardyRA]), (int)std::lround(P[p::cardySA])},
                                                        {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
                                 : strip::Ends{};
   if (open) probe = HEAT;
@@ -1328,9 +1332,13 @@ void CftEngine::chunk(float *L, float *R, int n) {
   chunks++;
   const double dt = n / fs, fmax = std::min(0.45 * fs, 20000.0);
   // the pickups: the right θ_R round the ring from the strike one way, the left θ_L the other, each reading O or a
-  // descendant of it, and with T + T̄ at the strike an operator of its own (where the theory has it)
-  const double thetaL = P[p::pickupL] * (TAU / 360), thetaR = P[p::pickupR] * (TAU / 360);
-  const int readL = static_cast<int>(P[p::readL]), readR = static_cast<int>(P[p::readR]);
+  // descendant of it, and with T + T̄ at the strike an operator of its own (where the theory has it); Pickups on
+  // Duplicate or Mirrored, the right's taken from the left's (mirrorRead, mirrorOp)
+  const int link = static_cast<int>(std::lround(P[p::pickupLink]));
+  const bool linked = link != pickupLink_::independent, mirrored = link == pickupLink_::mirrored;
+  const double thetaL = P[p::pickupL] * (TAU / 360), thetaR = linked ? thetaL : P[p::pickupR] * (TAU / 360);
+  const int readL = static_cast<int>(P[p::readL]), readR = !linked ? static_cast<int>(P[p::readR]) : mirrored ? mirrorRead(readL) : readL;
+  const int earL = static_cast<int>(P[p::earL]), earR = !linked ? static_cast<int>(P[p::earR]) : mirrored ? mirrorOp(earL) : earL;
   const bool dual = std::lround(P[p::channel]) == channel_::dual; // (Channel: Ring::update)
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
@@ -1410,7 +1418,8 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
       const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      const Ear ears[2] = {{-thetaL, readL, earOpOf(static_cast<int>(P[p::earL]), v.probe, t)}, {thetaR, readR, earOpOf(static_cast<int>(P[p::earR]), v.probe, t)}};
+      const int opL = earOpOf(earL, v.probe, t);
+      const Ear ears[2] = {{-thetaL, readL, opL}, {thetaR, readR, earOpOf(earR, v.probe, t), mirrored && mirrorFlips(readL, opL)}};
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC) && (chunks + turn) % every == 0)) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge;
       }

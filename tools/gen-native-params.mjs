@@ -35,7 +35,7 @@ const R = new URL('../', import.meta.url);
 
 const CPP_KEYWORDS = new Set('alignas alignof and asm auto bitand bitor bool break case catch char class compl concept const consteval constexpr constinit const_cast continue default delete do double dynamic_cast else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept not nullptr operator or private protected public register reinterpret_cast requires return short signed sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while xor count'.split(' '));
 const ident = (s) => (CPP_KEYWORDS.has(s) ? `${s}_` : s);
-const PLUGIN_IDS = ['preset', 'touch', 'quality', 'mpe', 'midiTranspose', 'midiOctave']; // native/plugin/plugin.cpp's own, after the instrument's
+const PLUGIN_IDS = ['preset', 'touch', 'quality', 'mpe', 'midiTranspose', 'midiOctave', 'oneWaySlide', 'morphFrom', 'morphTo', 'morph']; // native/plugin/plugin.cpp's own, after the instrument's
 const isIdent = (s) => typeof s === 'string' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(s);
 
 export const portedSlugs = () => (existsSync(new URL('native/instruments/', R))
@@ -346,7 +346,7 @@ export async function generate(slug) {
   const compass = I.compass ? ` .compassLo = ${I.compass.keys[0]}, .compassHi = ${I.compass.keys[1]}, .compass = p::${ident(I.compass.param)},` : '';
   w(`    .keyLo = ${lo}, .keyHi = ${hi},${compass} .space = Space::${I.space ?? 'none'},`);
   w(`    .modWheel = ${mw ? at(mw.param) : -1}, .modWheelMax = ${mwParam ? num(valueOf(mwParam, mw.max ?? mwParam.max)) : 0},`);
-  w(`    .slide = ${sl ? at(sl.param) : -1}, .slideMax = ${slParam ? num(valueOf(slParam, sl.max ?? slParam.max)) : 0},`);
+  w(`    .slide = ${sl ? at(sl.param) : -1}, .slideMax = ${slParam ? num(valueOf(slParam, sl.max)) : 0}, .slideMin = ${slParam ? num(valueOf(slParam, sl.min)) : 0},`);
   w(`    .controllers = kControllers, .controllerCount = ${ccs.length},`);
   const body = ch.body ? ` .body = ${at(ch.body.param)}, .bodySeconds = ${num(ch.body.seconds)}, .bodyDry = ${num(ch.body.dry)}, .bodyWet = ${num(ch.body.wet)},` : '';
   const L = ch.limiter || {};

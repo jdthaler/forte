@@ -127,13 +127,14 @@ export async function wasmModel() {
     // readR, readL (READS' ids) with an operator earR, earL (EARS' ids): { lines: [{ key, f, amp, gl, gr }], total },
     // gl and gr each pickup's weight on the line, [re, im]. madeAt: the radius its spectrum was made at, its lines
     // moved to R, as a ring's whose radius moves between the engine's computings of its weights (by default R). On the
-    // generic theory, T + T̄'s at its central charge c
+    // generic theory, T + T̄'s at its central charge c. flipR: the right hears its read with the sign changed (a
+    // mirrored pickup's ∂_θ or T − T̄: 2dcft-params.js pickupsOf)
     probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0, primary = {}, flux = 0,
-      thetaL = 0, readL = 'o', readR = 'o', earL = 'same', earR = 'same', madeAt = 0, c = 100 }) {
+      thetaL = 0, readL = 'o', readR = 'o', earL = 'same', earR = 'same', madeAt = 0, c = 100, flipR = false }) {
       let total = 0;
       const lines = call(7, K + 1, (at) => {
         const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at, ...Q(primary), flux,
-          thetaL, READ_IDS.indexOf(readL), READ_IDS.indexOf(readR), EAR_IDS.indexOf(earL), EAR_IDS.indexOf(earR), madeAt, c);
+          thetaL, READ_IDS.indexOf(readL), READ_IDS.indexOf(readR), EAR_IDS.indexOf(earL), EAR_IDS.indexOf(earR), madeAt, c, flipR ? 1 : 0);
         total = new Float64Array(x.memory.buffer, at + 8 * 7 * K, 1)[0];
         return n;
       }).map(([key, fr, amp, rr, ri, lr, li]) => ({ key, f: fr, amp, gr: [rr, ri], gl: [lr, li] }));

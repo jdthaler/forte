@@ -8,7 +8,7 @@ import { loadEngine } from './engine.mjs';
 import { convolve, FS_SHIM, webAudioIR } from './audio-util.mjs';
 import { soundboardIR, venueIR, venueGain } from '../shared/impulses.js';
 import { chainGains, ROOM, TONE_Q } from '../shared/chain.js';
-import { wheelValue, controllersOf, controlled } from '../shared/midi.js';
+import { wheelValue, slideValue, controllersOf, controlled } from '../shared/midi.js';
 import { bendRatio } from '../shared/mpe.js';
 import { byId } from '../shared/registry.js';
 import { slideOf } from '../shared/expression.js';
@@ -39,9 +39,10 @@ export function withPreset(I, i, P = defaultsOf(I)) {
 
 // One instrument, played block by block (128 samples, like the AudioWorklet).
 export class Player {
-  // quality: the device's Quality ('high', 'medium', 'low'; shared/quality.js), High unless given
-  constructor(I, Engine, fs, P = defaultsOf(I), { quality } = {}) {
-    this.I = I; this.fs = fs; this.engine = new Engine(fs);
+  // quality: the device's Quality ('high', 'medium', 'low'; shared/quality.js), High unless given;
+  // oneWay: the player's One-way slide ('both' or 'up'; shared/midi.js oneWaySlide), Both ways unless given
+  constructor(I, Engine, fs, P = defaultsOf(I), { quality, oneWay = 'both' } = {}) {
+    this.I = I; this.fs = fs; this.engine = new Engine(fs); this.oneWay = oneWay;
     if (quality) this.engine.setQuality(quality);
     this.sustained = false; this.latched = new Set();
     this.setParams(P);
@@ -86,20 +87,20 @@ export class Player {
   pressure(value, key = null, own = false) { this.engine.handle?.({ type: 'pressure', value, key, ...(own ? { own } : {}) }); }
   bend(value) { this.engine.handle?.({ type: 'bend', value }); }
   // one note's own (MPE, as shared/shell.js sends it): its bend in semitones along the tuning, and
-  // its slide 0..1 (NaN: none) as its own mod wheel
+  // its slide −1..1 (down or up the key from where it landed; NaN: none) on what its slide moves
   noteBend(key, semitones) { this.engine.handle?.({ type: 'noteBend', key, value: bendRatio(this.P, key, semitones) }); }
-  slide(key, u) { // as the page's (shared/midi.js pageMpe): what the slide moves (shared/expression.js slideOf)
-    const mw = slideOf(this.I);
-    if (!mw) return;
-    const p = paramsOf(this.I).find((q) => q.id === mw.param);
-    this.engine.handle?.({ type: 'slide', key, value: Number.isNaN(u) ? NaN : wheelValue(p, u * 127, mw.max ?? p.max) });
+  slide(key, s) { // as the page's (shared/midi.js pageMpe): what the slide moves (shared/expression.js slideOf)
+    const sl = slideOf(this.I);
+    if (!sl) return;
+    const p = paramsOf(this.I).find((q) => q.id === sl.param);
+    this.engine.handle?.({ type: 'slide', key, value: Number.isNaN(s) ? NaN : slideValue(p, s, sl, this.oneWay) });
   }
   panic() { this.latched.clear(); this.sustained = false; this.engine.allNotesOff?.(); }
 
   // Play `events` for `seconds`: [t, 'on', key, vel] | [t, 'off', key] | [t, 'pedal', bool] |
   // [t, 'wheel', 0..127] | [t, 'cc', n, 0..127] | [t, 'pressure', value, key?] | [t, 'notePressure', value, key]
   // (a note's own, as MPE sends it) | [t, 'bend', value] |
-  // [t, 'noteBend', key, semitones] | [t, 'slide', key, 0..1] | [t, 'param', id, value] | [t, 'preset', i]
+  // [t, 'noteBend', key, semitones] | [t, 'slide', key, −1..1] | [t, 'param', id, value] | [t, 'preset', i]
   render(seconds, events = []) {
     const n = Math.round(seconds * this.fs), L = new Float64Array(n), Rr = new Float64Array(n);
     const bl = 128, bL = new Float32Array(bl), bR = new Float32Array(bl);

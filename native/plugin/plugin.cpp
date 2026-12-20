@@ -78,6 +78,12 @@ static_assert(sizeof kTransposeChoices / sizeof *kTransposeChoices == 2 * kSemit
 // Keep this mix puts it at 0 leaving the values where it had them (keepMix()). A control moved in
 // the window makes the top the sound as it is (here()), and Swap trades the ends (swapEnds()).
 constexpr uint32_t kMorphFromId = 0x7ffffff8, kMorphToId = 0x7ffffff7, kMorphId = 0x7ffffff6;
+// One-way slide: what sliding down a key does to a note's control with no room below its setting (the
+// descriptor's slideMin is its slideMax: shared/expression.js slideBottom): Both ways, as sliding up
+// does (the default), or Up only, nothing. Every plugin has it, as the pages' MIDI settings
+// (shared/midi.js oneWaySlide); the Forte app keeps it, as the controller's.
+constexpr uint32_t kOneWayId = 0x7ffffff5;
+const char *const kOneWayChoices[] = {"Both ways", "Up only"};
 const FormatSegment kMorphFormat[] = {{INFINITY, "", " %", 100, 0, 0, false, false, false, false}};
 // The soft pedal (CC67): a key struck while it is down is struck this much slower, so it sounds
 // softer and, where the instrument's hammer or mallet is nonlinear, darker too.
@@ -128,7 +134,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
   const bool hasPresets;
   const int nParams;        // the instrument's parameters, then Preset if it has presets, the velocity curve, Quality, MPE,
                             // Transpose and Octave, then Morph from, Morph to and Morph if it has presets
-  const int presetAt, touchAt, qualityAt, mpeAt, transposeAt, octaveAt, fromAt, toAt, morphAt; // their indices (−1: none, without presets)
+  const int presetAt, touchAt, qualityAt, mpeAt, transposeAt, octaveAt, oneWayAt, fromAt, toAt, morphAt; // their indices (−1: none, without presets)
   std::vector<const char *> presetNames; // "Default settings", the presets' names, "Custom configuration": Morph from's and Morph to's choices
   int customAt = -1;                     // that last choice's index, a custom configuration
   int endsAt = 0, nAll = 0;              // past the parameters, in P (shown, pending), the values of the custom configurations Morph from and Morph to can name, paramCount each
@@ -214,9 +220,9 @@ struct Plugin : Instance, MpeDecoder::Sink {
 
   Plugin(const clap_host_t *h, const InstrumentInfo &info, const clap_plugin_descriptor_t *desc, const std::string &colour, const Site *page = nullptr, const Views *watch = nullptr)
       : Instance(h, desc), I(info), site(page), views(watch), accent(colour.size() < 2 ? "#f0b35a" : colour), hasPresets(info.presetCount > 0),
-        nParams(info.paramCount + (hasPresets ? 9 : 5)), presetAt(hasPresets ? info.paramCount : -1), touchAt(info.paramCount + (hasPresets ? 1 : 0)),
-        qualityAt(touchAt + 1), mpeAt(touchAt + 2), transposeAt(touchAt + 3), octaveAt(touchAt + 4),
-        fromAt(hasPresets ? touchAt + 5 : -1), toAt(hasPresets ? touchAt + 6 : -1), morphAt(hasPresets ? touchAt + 7 : -1) {
+        nParams(info.paramCount + (hasPresets ? 10 : 6)), presetAt(hasPresets ? info.paramCount : -1), touchAt(info.paramCount + (hasPresets ? 1 : 0)),
+        qualityAt(touchAt + 1), mpeAt(touchAt + 2), transposeAt(touchAt + 3), octaveAt(touchAt + 4), oneWayAt(touchAt + 5),
+        fromAt(hasPresets ? touchAt + 6 : -1), toAt(hasPresets ? touchAt + 7 : -1), morphAt(hasPresets ? touchAt + 8 : -1) {
     std::memset(moved, -1, sizeof moved);
     for (int i = 0; i < I.paramCount; i++) ids.push_back(paramHash(I.params[i].id));
     if (hasPresets) ids.push_back(kPresetId);
@@ -225,6 +231,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     ids.push_back(kMpeId);
     ids.push_back(kTransposeId);
     ids.push_back(kOctaveId);
+    ids.push_back(kOneWayId);
     if (hasPresets) { ids.push_back(kMorphFromId); ids.push_back(kMorphToId); ids.push_back(kMorphId); }
     presetNames.push_back("Default settings");
     for (int k = 0; k < I.presetCount; k++) presetNames.push_back(I.presets[k].name);
@@ -250,6 +257,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     P[mpeAt] = mpe::autoDetect;
     P[transposeAt] = kSemitones;
     P[octaveAt] = kOctaves;
+    P[oneWayAt] = 0;
     if (hasPresets) { P[fromAt] = 0; P[toAt] = 1; P[morphAt] = 0; }
     for (int i = 0; i < nAll; i++) shown[i] = P[i];
     sent.assign(nParams, NAN);
@@ -269,7 +277,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (i == touchAt) { P[i] = constrain(touchParam(), v); shown[i] = P[i]; return; }
     if (i == mpeAt) { P[i] = constrain(mpeParam(), v); shown[i] = P[i]; mpeMode(); return; }
     if (i == qualityAt) { P[i] = constrain(qualityParam(), v); shown[i] = P[i]; dirty = true; return; }
-    if (i == transposeAt || i == octaveAt) { P[i] = constrain(infoOf(i), v); shown[i] = P[i]; return; }
+    if (i == transposeAt || i == octaveAt || i == oneWayAt) { P[i] = constrain(infoOf(i), v); shown[i] = P[i]; return; }
     if (i == presetAt) {
       int k = (int)std::lround(v);
       k = k < 0 ? 0 : k > I.presetCount ? I.presetCount : k;
@@ -469,14 +477,14 @@ struct Plugin : Instance, MpeDecoder::Sink {
     set(presetAt, n + 1, out);
     tell(presetAt, out);
   }
-  // the mod wheel's parameter at u (0..1): at rest its default, fully up its maximum (shared/midi.js);
-  // or a slide's (its parameter's at either end of the key: slideMax)
-  double wheelValue(double u, int at = -1, double max = NAN) const {
-    const ParamInfo &p = I.params[at < 0 ? I.modWheel : at];
-    const double top = at < 0 ? I.modWheelMax : max;
+  // parameter p a fraction u (0..1) of the way from its default to `to` (shared/midi.js toward)
+  static double toward(const ParamInfo &p, double u, double to) {
     if (u <= 0) return p.def;
-    return constrain(p, p.log ? p.def * std::pow(top / p.def, u) : p.def + (top - p.def) * u);
+    return constrain(p, p.log ? p.def * std::pow(to / p.def, u) : p.def + (to - p.def) * u);
   }
+  // the mod wheel's parameter at u (0..1): at rest its default, fully up modWheelMax (shared/midi.js)
+  double wheelValue(double u) const { return toward(I.params[I.modWheel], u, I.modWheelMax); }
+
   void modWheel(int cc, const clap_output_events_t *out) {
     if (I.modWheel < 0) return;
     const double v = wheelValue(cc / 127.0);
@@ -532,12 +540,20 @@ struct Plugin : Instance, MpeDecoder::Sink {
     expressed[key] = true;
     engine->noteBend(bendRatio(tuning, key, semitones), key);
   }
-  // its slide 0..1 (NaN: none) sets its own value of the slide's parameter (the mod wheel's, or
-  // the one its descriptor names: shared/expression.js slideOf)
+  // its slide −1..1 (down or up the key from where it landed; NaN: none) sets its own value of the
+  // slide's parameter (the mod wheel's, or the one its descriptor names: shared/expression.js slideOf)
   void noteSlide(int key, double value) override {
     if (key < 0 || key > 127 || !engine || I.slide < 0 || (!on(kSlide) && value == value)) return;
     expressed[key] = true;
-    engine->slide(value == value ? wheelValue(value, I.slide, I.slideMax) : NAN, key);
+    engine->slide(value == value ? slideValue(value) : NAN, key);
+  }
+  // a note's own slide s (−1..1) on the slide's parameter: none its default, up the key toward
+  // slideMax, down it toward slideMin (shared/midi.js slideValue); down a one-way slide (slideMin
+  // is slideMax), there too, or with One-way slide on Up only, none (NaN: the parameter's own)
+  double slideValue(double s) const {
+    const ParamInfo &p = I.params[I.slide];
+    if (s >= 0) return toward(p, s, I.slideMax);
+    return I.slideMin == I.slideMax && (int)P[oneWayAt] == 1 ? NAN : toward(p, -s, I.slideMin);
   }
   void notePressure(int key, double value) override { pressure(value, key, true); }
   // aftertouch (key −1: the channel's), unless Press is off; own: a note's own (MPE, a host's note
@@ -847,7 +863,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
   int paramIndex(const char *id) const { for (int i = 0; i < I.paramCount; i++) if (!std::strcmp(I.params[i].id, id)) return i; return -1; }
   ParamInfo infoOf(int i) const {
     return i < I.paramCount ? I.params[i] : i == presetAt ? presetParam() : i == touchAt ? touchParam() : i == qualityAt ? qualityParam() : i == mpeAt ? mpeParam()
-         : i == transposeAt ? transposeParam() : i == octaveAt ? octaveParam() : morphParam(i);
+         : i == transposeAt ? transposeParam() : i == octaveAt ? octaveParam() : i == oneWayAt ? oneWayParam() : morphParam(i);
   }
   double along(int i, double v) const { const ParamInfo p = infoOf(i); return p.kind == ParamKind::continuous ? toNormalized(p, v) : v; }
   std::string text(int i, double v) const {
@@ -1153,6 +1169,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     v[mpeAt] = mpe::autoDetect;
     v[transposeAt] = kSemitones;
     v[octaveAt] = kOctaves;
+    v[oneWayAt] = 0;
     if (hasPresets) { v[fromAt] = 0; v[toAt] = 1; v[morphAt] = 0; }
     size_t at = t.find('\n');
     while (at != std::string::npos && at + 1 < t.size()) {
@@ -1168,6 +1185,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
         else if (id == "mpe") v[mpeAt] = constrain(mpeParam(), x);
         else if (id == "midiTranspose") v[transposeAt] = constrain(transposeParam(), x);
         else if (id == "midiOctave") v[octaveAt] = constrain(octaveParam(), x);
+        else if (id == "oneWaySlide") v[oneWayAt] = constrain(oneWayParam(), x);
         else if (hasPresets && (id == "morphFrom" || id == "morphTo" || id == "morph")) { const int i = id == "morph" ? morphAt : id == "morphTo" ? toAt : fromAt; v[i] = constrain(infoOf(i), x); }
         else if (hasPresets && (id.rfind("morphFrom.", 0) == 0 || id.rfind("morphTo.", 0) == 0)) {
           const bool to = id[5] == 'T';
@@ -1209,6 +1227,9 @@ struct Plugin : Instance, MpeDecoder::Sink {
   }
   ParamInfo octaveParam() const {
     return ParamInfo{"midiOctave", "Octave", "MIDI", ParamKind::choice, 0, 2 * kOctaves, kOctaves, 1, false, false, kOctaveChoices, 2 * kOctaves + 1, {}};
+  }
+  ParamInfo oneWayParam() const {
+    return ParamInfo{"oneWaySlide", "One-way slide", "MIDI", ParamKind::choice, 0, 1, 0, 1, false, false, kOneWayChoices, 2, {}};
   }
   ParamInfo qualityParam() const {
     return ParamInfo{"quality", "Quality", "CPU", ParamKind::choice, 0, 2, 0, 1, false, false, kQualityChoices, 3, {}};
@@ -1559,6 +1580,7 @@ struct Suite : Instance {
       p->mpeMode(); p->mpe.adoptZones(c->mpe);
       p->P[p->transposeAt] = c->shown[c->transposeAt].load(); p->shown[p->transposeAt] = p->P[p->transposeAt]; // and how far it moves the keys
       p->P[p->octaveAt] = c->shown[c->octaveAt].load(); p->shown[p->octaveAt] = p->P[p->octaveAt];
+      p->P[p->oneWayAt] = c->shown[c->oneWayAt].load(); p->shown[p->oneWayAt] = p->P[p->oneWayAt]; // and what a slide down does
     }
     p->hostParams = (const clap_host_params_t *)host->get_extension(host, CLAP_EXT_PARAMS);
     if (active) { pluginActivate(&p->clap, fs, minFrames, maxFrames); p->processing = processing.load(); }
@@ -1865,7 +1887,7 @@ struct Suite : Instance {
     if (m == "showCombinations") return createBool(showFolder(combinationsFolder()));
     // anything but the window's looking, the keys and the controller's settings changes the combination
     if (m == "choose" || m == "add" || m == "drop" || m == "lead" || m == "zone" || m == "loadPreset" || m == "loadScala") combination.clear();
-    if (m == "set") { const Plugin *f = part[focus].get(); const int i = (int)num(1); if (i != f->qualityAt && i != f->mpeAt && i != f->transposeAt && i != f->octaveAt && i != f->touchAt) combination.clear(); }
+    if (m == "set") { const Plugin *f = part[focus].get(); const int i = (int)num(1); if (i != f->qualityAt && i != f->mpeAt && i != f->transposeAt && i != f->octaveAt && i != f->oneWayAt && i != f->touchAt) combination.clear(); }
     if (m == "choose") return createBool(choose(find(text(1))));
     if (m == "add") return createBool(add(find(text(1))));
     if (m == "drop") return createBool(drop((int)num(1)));
@@ -1910,7 +1932,7 @@ struct Suite : Instance {
       for (int j = 0; j < n; j++) {
         Plugin *o = part[j].get();
         if (o == f) continue;
-        const int at = i == f->qualityAt ? o->qualityAt : i == f->mpeAt ? o->mpeAt : i == f->transposeAt ? o->transposeAt : i == f->octaveAt ? o->octaveAt : -1;
+        const int at = i == f->qualityAt ? o->qualityAt : i == f->mpeAt ? o->mpeAt : i == f->transposeAt ? o->transposeAt : i == f->octaveAt ? o->octaveAt : i == f->oneWayAt ? o->oneWayAt : -1;
         if (at >= 0) { Value s = createEmptyArray(); s.addArrayElement(std::string("set")); s.addArrayElement(at); s.addArrayElement(num(2)); o->call(s); }
       }
     }

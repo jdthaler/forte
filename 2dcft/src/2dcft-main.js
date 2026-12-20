@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf } from './2dcft-params.js';
 import { inPlugin } from '../../shared/in-plugin.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
@@ -109,7 +109,7 @@ function focusRing() {
   // (the generic theory's c: the control's, which a ringing ring glides to; the frames carry none)
   const c = chargeOf(P);
   if (mine) return { ...mine, mass: massOf(P, mine.probe, mine.theory, mine.R), gauge: gaugeOf(P, mine.probe, mine.theory), c, live: true };
-  const boundary = stripEnds(P).a; // a quench's, as the controls name it (a strip's end a: 2dcft-params.js stripEnds)
+  const boundary = quenchEnd(P); // a quench's, as the controls name it (2dcft-params.js quenchEnd)
   const probe = probeOf(P), t = theoryOf(P), R = radiusOf(P);
   // a strip: its ends as it keeps them (2dcft-strip.h kept), with no rotation, flux or mass
   if (opened(P)) {
@@ -125,7 +125,7 @@ let play = null;
 function playing() {
   if (play) return play;
   // (a heated or quenched ring's pickups hear its states each at a phase of its own: only how far apart they are matters)
-  const P = shell.P, r = focusRing(), theta = ((P.pickupL + P.pickupR) * Math.PI) / 180;
+  const P = shell.P, r = focusRing(), pk = pickupsOf(P, r.probe, r.theory), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
   // (a flux threads the circle, and the Dirac point under its mass below 0: 2dcft-params.js fluxOn)
   const threaded = r.theory === 'circle' && !(r.mass > 0) && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
   // Channel: S-dual, the ring the same torus turned on its side is (2dcft-engine.h Ring), where it has one; what it
@@ -162,7 +162,7 @@ function playing() {
   } else {
     const hot = heatable(r) && P.ringTemp > 0;
     const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, primary: r.primary, flux: r.flux,
-      theta: (P.pickupR * Math.PI) / 180, thetaL: (P.pickupL * Math.PI) / 180, readL: P.readL, readR: P.readR, earL: r.probe === 'energy' ? earOf(P, 'L', r.theory) : 'same', earR: r.probe === 'energy' ? earOf(P, 'R', r.theory) : 'same', c: r.c });
+      theta: (pk.atR * Math.PI) / 180, thetaL: (pk.atL * Math.PI) / 180, readL: pk.readL, readR: pk.readR, earL: pk.earL, earR: pk.earR, flipR: pk.flipR, c: r.c });
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
     // (the generic theory: its c, and whether the ring is thermal AdS or a black hole, 2dcft-generic.h)
     const gen = r.theory === 'generic' ? ` · c = ${cText(r.c)} · ${blackText(play.beta < Infinity ? model.ensemble('generic', 1, play.beta, r.omega, 0, r.c).black : 0)}` : '';
@@ -790,11 +790,13 @@ function ringDial(ctx, x, y, r, end, orbifold, turn) {
 // boundary state), each with the controls it sets, drawn as the ring is: an S-dual quench is a strip with its state at
 // both ends, and an S-dual strip (a, a) a quench of a, and each change then moves a and b alike. differs: the ring ringing
 // now has another. None where the ring drawn is not the controls' kind of strike, or is another theory's.
-const END_A = { brane: 'brane', at: 'braneAt', r: 'cardyR', s: 'cardyS' }, END_B = { brane: 'braneB', at: 'braneAtB', r: 'cardyRB', s: 'cardySB' };
+// (a strip's ends, End a and End b in The ring; a quench's boundary state, in The key)
+const END_A = { brane: 'braneA', at: 'braneAtA', r: 'cardyRA', s: 'cardySA' }, END_B = { brane: 'braneB', at: 'braneAtB', r: 'cardyRB', s: 'cardySB' };
+const QUENCH = { brane: 'brane', at: 'braneAt', r: 'cardyR', s: 'cardyS' };
 function boundaryShown(P, ring) {
   const t = ring.theory;
   if (t !== theoryOf(P) || ring.mass || ring.gauge) return null;
-  const keysB = t === 'orbifold' ? { ...END_B, brane: 'brane' } : END_B, named = (b) => endName(t, b);
+  const keysB = t === 'orbifold' ? { ...END_B, brane: 'braneA' } : END_B, named = (b) => endName(t, b);
   const out = (shown, was) => ({ ...shown, differs: !!(ring.live && was && was.some(([x, y]) => named(x) !== named(y))) });
   if (opened(P)) {
     const { a, b } = stripEnds(P), kept = model.stripKept(t, a, b);
@@ -804,8 +806,8 @@ function boundaryShown(P, ring) {
   }
   if (probeOf(P) !== 'quench') return null;
   const B = keptQuench(P);
-  if (ring.strip) return out({ ends: [{ end: B, keys: [END_A] }, { end: B, keys: [END_A] }], quench: true }, [[ring.strip.a, model.stripKept(t, B, B).a]]);
-  if (ring.probe === 'quench') return out({ all: { end: B, keys: [END_A] }, quench: true }, [[ring.boundary, B]]);
+  if (ring.strip) return out({ ends: [{ end: B, keys: [QUENCH] }, { end: B, keys: [QUENCH] }], quench: true }, [[ring.strip.a, model.stripKept(t, B, B).a]]);
+  if (ring.probe === 'quench') return out({ all: { end: B, keys: [QUENCH] }, quench: true }, [[ring.boundary, B]]);
   return null;
 }
 // what a slot's tag and dial do: on the lines its tag turns the brane to the other kind, and its dial moves it (not a
@@ -850,6 +852,9 @@ animate(() => {
   // a strip: the ring cut open at the bottom, end a on the left of the cut and end b on the right (on the lines it stops
   // short of each end's dial)
   const DIAL = 11, cut = ring.strip ? Math.min(0.6, (onLine(t) ? 26 : 16) / R) : 0, short = ring.strip && onLine(t) ? DIAL / R : 0;
+  // (a pickup lives on the strip: its 0 to 180° run from the strip's middle, at the top, to an end, drawn on the arc that
+  // stops at a and b, and dragged there: past an end there is no strip)
+  ringGeom.span = (Math.PI - cut - short) / Math.PI;
   ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI / 2 + cut + short, Math.PI / 2 - cut - short + 2 * Math.PI); ctx.stroke();
   ctx.restore();
   // the boundary conditions (as the controls name them, where the view shows them: boundaryShown)
@@ -935,7 +940,7 @@ animate(() => {
   }
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
-  const thL = (P.pickupL * Math.PI) / 180, thR = (P.pickupR * Math.PI) / 180, [sx, sy] = on(0);
+  const pk = pickupsOf(P, ring.probe, t), thL = (pk.atL * Math.PI) / 180, thR = (pk.atR * Math.PI) / 180, [sx, sy] = on(0);
   // a quench's light cone (Light cone, slowed: 2dcft-engine.cpp quenchCorrelation): from halfway between the pickups
   // the shorter way round, a pair each way at the slowed v, a quarter of the ring in Light cone's time, inside the
   // ring; it meets them at t* = Tθ/π, and fades a second after
@@ -954,12 +959,12 @@ animate(() => {
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * Math.PI); ctx.fill(); }
   ctx.font = '600 11px system-ui, sans-serif';
-  for (const [name, sigma] of [['L', -thL], ['R', thR]]) {
+  for (const [name, sigma] of [['L', -thL * ringGeom.span], ['R', thR * ringGeom.span]]) {
     const [x, y] = on(sigma), near = Math.abs(sigma) < 0.2 && operator;
     ctx.fillStyle = css('--accent'); ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     // (beside each other at the top, each to its own side)
-    const both = P.pickupL < 8 && P.pickupR < 8, [tx, ty] = on(both ? (name === 'L' ? -0.25 : 0.25) : sigma, R + (near ? 20 : 16));
+    const both = pk.atL < 8 && pk.atR < 8, [tx, ty] = on(both ? (name === 'L' ? -0.25 : 0.25) : sigma, R + (near ? 20 : 16));
     ctx.fillText(name, tx, ty + 4);
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('strike', sx, sy + 22); }
@@ -984,16 +989,15 @@ animate(() => {
 // what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
 const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };
 function heard(ring, P) {
-  const op = ring.probe !== 'heat' && ring.probe !== 'quench';
+  const op = ring.probe !== 'heat' && ring.probe !== 'quench', pk = pickupsOf(P, ring.probe, ring.theory);
   const one = (side, at) => {
-    const ear = op && ring.probe === 'energy' ? EAR_NAME[earOf(P, side, ring.theory)] : null, read = op ? READ_NAME[P[`read${side}`]] : null;
-    const what = ear && read ? ` reads ${read.replace('O', ear)}` : ear ? ` reads ${ear}` : read ? ` reads ${read}` : '';
+    const ear = op ? EAR_NAME[pk[`ear${side}`]] : null, read = op ? READ_NAME[pk[`read${side}`]] : null, minus = side === 'R' && pk.flipR ? '−' : '';
+    const what = ear && read ? ` reads ${minus}${read.replace('O', ear)}` : ear ? ` reads ${minus}${ear}` : read ? ` reads ${minus}${read}` : '';
     return `${side} ${at.toFixed(0)}°${what}`;
   };
-  return `${one('L', P.pickupL)}, ${one('R', P.pickupR)}`;
+  const link = P.pickupLink === 'mirrored' ? ' (mirrored)' : P.pickupLink === 'duplicate' ? ' (duplicated)' : '';
+  return `${one('L', pk.atL)}, ${one('R', pk.atR)}${link}`;
 }
-// a pickup's own operator on a ring of theory t, as the engine takes it (2dcft-engine.cpp earOpOf)
-const earOf = (P, side, t) => { const v = P[`ear${side}`]; return ['mod', 'j', 'jb'].includes(v) ? (t === 'circle' ? v : 'same') : v === 'eps' ? (t === 'A3' ? v : 'same') : v; };
 // the pickups: each dragged round, or put where the ring is tapped (0 to 180° each: the right half of the ring the
 // right pickup's, the left half the left's; a dragged one takes its nearer end when the pointer crosses the top or the
 // bottom); and the boundary conditions' dials, each dragged round (0 to 180°, the upper half: past either end, the
@@ -1004,9 +1008,12 @@ if (!inPlugin) {
   const where = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const place = (e, start) => {
     const [x, y] = where(e), a = angleOf(x, y);
-    if (start) dragging = a >= 0 ? 'pickupR' : 'pickupL';
-    const v = dragging === 'pickupR' ? a : -a;
-    shell.setParam(dragging, v >= 0 ? Math.round(v) : v > -90 ? 0 : 180);
+    // (Pickups on Duplicate or Mirrored: either drags the left, and the right follows it)
+    const linked = shell.P.pickupLink === 'duplicate' || shell.P.pickupLink === 'mirrored';
+    if (start) dragging = linked ? 'pickupL' : a >= 0 ? 'pickupR' : 'pickupL';
+    // (on a strip, the arc between the middle and an end is the pickup's 0 to 180°: no further)
+    const v = (linked ? Math.abs(a) : dragging === 'pickupR' ? a : -a) / (ringGeom.span || 1);
+    shell.setParam(dragging, v > 180 ? 180 : v >= 0 ? Math.round(v) : v > -90 ? 0 : 180);
   };
   const turn = (e) => { const [x, y] = where(e), a = (Math.atan2(dial.y - y, x - dial.x) * 180) / Math.PI; dial.turn(a >= 0 ? Math.round(a) : a > -90 ? 0 : 180); };
   const onRing = (e) => {
@@ -1104,8 +1111,8 @@ animate(() => {
   for (const v of [...(gauge > 0 ? [0.25, 0.5] : []), 1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(v === 0.25 ? '¼' : v === 0.5 ? '½' : `${v}`, padL - 4, y + 3); }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
   // (S-dual, a quench is heard as the strip with its boundary at both ends, and a strip (a, a) as a quench: Channel)
-  const crossed = P.channel === 'dual' && channelOn(P), ends = stripEnds(P);
-  const flowEnds = opened(P) ? (crossed ? null : ends) : crossed && probeOf(P) === 'quench' ? { a: ends.a, b: ends.a } : null;
+  const crossed = P.channel === 'dual' && channelOn(P), quenched = quenchEnd(P);
+  const flowEnds = opened(P) ? (crossed ? null : stripEnds(P)) : crossed && probeOf(P) === 'quench' ? { a: quenched, b: quenched } : null;
   if (flowEnds) {
     // a strip: its open strings' levels over its gap, against R on the two lines (dots, each R's levels), or flat
     const { a, b } = model.stripKept(t, flowEnds.a, flowEnds.b), key = `strip ${t} ${JSON.stringify([a, b])}`;
@@ -1396,7 +1403,7 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
   } else weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
   let most = 0;
   for (const st of genericStates) if (st.h + st.hb > 0) most = Math.max(most, weight(st));
-  const pal = palette(), theta = ((P.pickupL + P.pickupR) * Math.PI) / 180;
+  const pal = palette(), pk = pickupsOf(P), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
   for (const st of genericStates) {
     const d = st.h + st.hb;
     if (d <= 0) continue;
@@ -1480,7 +1487,7 @@ animate(() => {
   statesAt = !kind && !a && !gauge && t === theoryOf(P) ? { X, Y, g, t, R } : null;
   let most = 0;
   for (const st of statesOf.states) if (st.h + st.hb - d0 > 1e-12) most = Math.max(most, weight(st));
-  const pal = palette(), theta = ((P.pickupL + P.pickupR) * Math.PI) / 180;
+  const pal = palette(), pk = pickupsOf(P), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
   for (const st of statesOf.states) {
     const d = st.h + st.hb - d0;
     if (d <= 1e-12 || d > STATES_TOP * g) continue;

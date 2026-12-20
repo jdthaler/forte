@@ -426,7 +426,7 @@ function show(i, x, text) {
   }
 }
 // the window changed what plays: the combinations menu names none (the computer's and the controller's settings aside)
-const OWN = ['quality', 'mpe', 'midiTranspose', 'midiOctave', 'touch'];
+const OWN = ['quality', 'mpe', 'oneWaySlide', 'midiTranspose', 'midiOctave', 'touch'];
 function unnamed(i = -1) {
   if (!D.combination || (i >= 0 && OWN.includes(D.params[i]?.id))) return;
   D.combination = '';
@@ -1449,6 +1449,7 @@ function mockForte() {
     { id: 'preset', label: 'Preset', group: '', kind: 'choice', perform: false, def: 0, choices: ['Default settings', 'Bright', 'Dark'] },
     { id: 'touch', label: 'Velocity curve', group: 'MIDI', kind: 'choice', perform: false, def: 1, choices: ['Soft', 'Normal', 'Hard'] },
     { id: 'mpe', label: 'MPE', group: 'MIDI', kind: 'choice', perform: false, def: 0, choices: ['Auto', 'On', 'Off'] },
+    { id: 'oneWaySlide', label: 'One-way slide', group: 'MIDI', kind: 'choice', perform: false, def: 0, choices: ['Both ways', 'Up only'] },
   ];
   const at = (id) => params.findIndex((p) => p.id === id), [FROM, TO, T] = ['morphFrom', 'morphTo', 'morph'].map(at), CUSTOM = 3;
   const v = params.map((p) => p.def), keys = new Set(), P = params.findIndex((p) => p.id === 'preset');
