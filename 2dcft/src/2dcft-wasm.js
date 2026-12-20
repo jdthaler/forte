@@ -175,15 +175,17 @@ export async function wasmModel() {
     },
     quenchBeta: (t, R, mean, b = {}, flux = 0) => x.cft_quench_beta(T(t), R, mean, ...B(b), flux),
     quenchLines: (t, R, D, max = 8000, b = {}, flux = 0) => call(6, max, (at) => x.cft_quench_lines(T(t), R, D, at, max, ...B(b), flux)).map(([key, m, N, tw, d, w]) => ({ key, m, N, twisted: !!tw, d, w })),
-    // what a quenched ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT (1/β in quanta), beta (2τ₀) }
-    quench({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, boundary = {}, flux = 0 } = {}) {
-      let kT = 0, beta = 0;
+    // what a quenched ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT (1/β in quanta), beta (2τ₀),
+    // crossed, direct }. dual: in its S-dual channel, the strip (B, B), where it has one (2dcft-engine.h Ring): then
+    // crossed, beta the strip's and direct the quench's β
+    quench({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, boundary = {}, flux = 0, dual = false } = {}) {
+      let kT = 0, beta = 0, crossed = 0, direct = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at, ...B(boundary), flux);
-        [kT, beta] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
+        const n = x.cft_quench_ring_lines(T(theory), R, f, eps, fmax, K, theta, at, ...B(boundary), flux, dual ? 1 : 0);
+        [kT, beta, crossed, direct] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 4);
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
-      return { lines, kT, beta };
+      return { lines, kT, beta, crossed: crossed > 0, direct };
     },
     // The open strip (2dcft-strip.h), between ends a and b, each a boundary state as a quench's ({ neumann, at, r, s }):
     // whether the theory has strips; its ends as it keeps them; its ground state's h, its gap and (a minimal model) each
@@ -210,31 +212,32 @@ export async function wasmModel() {
     // its states up to D, the ground state's too, each kind with its column: a minimal model's representation's h, a
     // string's stretch w + δ on the lines (0 where it has none)
     stripStates: (t, R, D, a = {}, b = {}, max = 8000) => call(3, max, (at) => x.cft_strip_states(T(t), R, D, at, max, ...B(a), ...B(b))).map(([d, count, column]) => ({ d, count, column })),
-    stripRing({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, a = {}, b = {} } = {}) {
-      let kT = 0, beta = 0;
+    // (dual: a strip (a, a) in its closed channel, the quench of a)
+    stripRing({ theory = 'circle', R = 1, f = 261.63, eps = 1, fmax = 20000, K = 96, a = {}, b = {}, dual = false } = {}) {
+      let kT = 0, beta = 0, crossed = 0, direct = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_strip_ring_lines(T(theory), R, f, eps, fmax, K, at, ...B(a), ...B(b));
-        [kT, beta] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
+        const n = x.cft_strip_ring_lines(T(theory), R, f, eps, fmax, K, at, ...B(a), ...B(b), dual ? 1 : 0);
+        [kT, beta, crossed, direct] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 4);
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
-      return { lines, kT, beta };
+      return { lines, kT, beta, crossed: crossed > 0, direct };
     },
     // the lines as the engine lists them: fixed ones, and moving families at R: [{ key, m, n, d0, count }]
     fixedLines: (t, D, max = 4000) => call(5, max, (at) => x.cft_fixed_lines(T(t), D, at, max)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
     fixedSpins: (t, D, max = 20000) => call(3, max, (at) => x.cft_fixed_spins(T(t), D, at, max)).map(([line, s, count]) => ({ line, s, count })),
     // (under a flux on the circle, the momentum signed: m at R ≥ 1, n below)
     movingFamilies: (t, R, D, max = 4000, flux = 0) => call(5, max, (at) => x.cft_moving_families(T(t), R, D, at, max, flux)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
-    // what a ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT, beta }
-    // (mass: μ = mL/2π, on the Ising model and the Dirac point: massive below)
-    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, flux = 0, mass = 0 } = {}) {
-      let kT = 0, beta = 0;
+    // what a ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT, beta, crossed, direct }
+    // (mass: μ = mL/2π, on the Ising model and the Dirac point: massive below; dual: in its S-dual channel, the ring at
+    // β′ = 4π²/(β(1 − Ω²)) turning the other way, where it has one: then crossed, beta β′ and direct β)
+    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, flux = 0, mass = 0, dual = false } = {}) {
+      let kT = 0, beta = 0, crossed = 0, direct = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at, flux, mass);
-        const tail = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 2);
-        [kT, beta] = tail;
+        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at, flux, mass, dual ? 1 : 0);
+        [kT, beta, crossed, direct] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 4);
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
-      return { lines, kT, beta };
+      return { lines, kT, beta, crossed: crossed > 0, direct };
     },
     // the free fermions a mass takes off criticality (2dcft-massive.h): kind 'ising' or 'dirac' (kind(t, R): which, or
     // null), μ = mL/2π, energies in 2π/L over the NS vacuum; flux: Φ/Φ₀ through the ring, which the Dirac fermion's

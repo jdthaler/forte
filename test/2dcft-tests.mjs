@@ -1985,6 +1985,140 @@ test('a strip is heated, whatever the Probe, and has no rotation, flux, mass or 
   assert.ok(phasor(same, 1.5 * f, 2, 2.5).amp < 1e-3 * phasor(same, f, 2, 2.5).amp, 'struck again unchanged, the up-to-down strip rings on, with nothing at 1.5 × the note');
 });
 
+// ---- Channel: the S-dual channel (2dcft-engine.h Ring), the torus turned on its side ----
+test('modular invariance over the S-dual channel\'s whole range: in every theory e^((β_L + β_R)c/24) Z, the partition function with its Casimir energy, is the same at (β_L, β_R) and at (4π²/β_L, 4π²/β_R), from 1/64 to 40 inverse gaps and turning either way, and ⟨Δ⟩ at β′ = 4π²/β is c/12 − (β/β′)(⟨Δ⟩ − c/12), its derivative', () => {
+  for (const t of M.THEORIES) {
+    const c = M.centralCharge(t);
+    for (const R of ON_LINE.includes(t) ? [1, 1.3, 2.2, 5, 8] : [1]) {
+      const g = M.gapOf(t, R);
+      for (const bg of [1 / 64, 0.05, 0.2, 1, 3, 10, 40]) for (const omega of [0, 0.5, -0.9]) {
+        const bp = bg / g, b = (TAU * TAU) / (bp * (1 - omega * omega)), what = `${t} R = ${R} β′Δ = ${bg} Ω = ${omega}`;
+        const e = M.ensemble(t, R, b, omega), d = M.ensemble(t, R, bp, -omega);
+        const lz = Math.log(e.Z) + 2 * b * c / 24, lzp = Math.log(d.Z) + 2 * bp * c / 24; // (β_L + β_R = 2β)
+        assert.ok(Math.abs(lz - lzp) <= 1e-12 * Math.max(1, Math.abs(lz)), `${what}: ln Z ${lz} vs ${lzp}`);
+        if (omega === 0) {
+          const want = c / 12 - (b / bp) * (e.mean - c / 12);
+          assert.ok(Math.abs(d.mean - want) <= 1e-7 * Math.abs(want) + 1e-15 * (1 + b / bp) * c, `${what}: ⟨Δ⟩′ ${d.mean} vs ${want}`); // (the two terms cancel cold)
+        }
+      }
+    }
+  }
+});
+// A ring's lines against levels (Δ, count, in units of the energy per unit Δ) weighed at β: each Δ's power
+// 2ε·count·Δ e^(−βΔ)/Σ count·Δ e^(−βΔ), its own gap g on the note f; those fainter than faint·ε only checked to be levels;
+// together they hold ε, less what is above the ear (20 kHz)
+function againstLevels(ring, levels, beta, f, g, eps, what, faint = 1e-6) {
+  const by = new Map();
+  let all = 0, heard = 0;
+  for (const { d, count } of levels) {
+    const w = count * d * Math.exp(-beta * d);
+    all += w;
+    if ((f * d) / g < 20000) heard += w;
+    if (d > 0) by.set(d.toFixed(8), (by.get(d.toFixed(8)) ?? 0) + w);
+  }
+  let held = 0;
+  for (const l of ring.lines) {
+    const k = ((l.f / f) * g).toFixed(8), w = by.get(k);
+    assert.ok(w !== undefined, `${what}: a line at Δ = ${k} with no states`);
+    held += (l.amp * l.amp) / 2;
+    if (l.amp * l.amp < faint * eps) continue;
+    near(l.amp * l.amp, (2 * eps * w) / all, 1e-5, `${what}: the line at Δ = ${k}`);
+  }
+  near(held, (eps * heard) / all, 1e-5, `${what}: the lines hold the strike's energy, less what is above the ear`);
+}
+test('S-dual, a heated ring plays the ring at β′ = 4π²/(β(1 − Ω²)), turning the other way (its states summed there), at the strike\'s energy: kT × kT′ = 1/(2πΔ_gap)², a hard strike cold and a soft one hot; at the self-dual β = 2π the two channels are one', () => {
+  const f = 110;
+  for (const [t, R] of [['circle', 1.618034], ['circle', 0.6], ['orbifold', 1.3], ['tetrahedral', 1], ['A3', 1], ['D5', 1], ['N3', 1]]) {
+    const g = M.gapOf(t, R);
+    for (const [eps, omega] of [[0.5, 0], [3, 0], [16, 0], [2, 0.4], [1, -0.6]]) {
+      const what = `${t} R = ${R} ε = ${eps} Ω = ${omega}`, ring = M.ring({ theory: t, R, omega, f, eps, dual: true });
+      const beta = M.solveBeta(t, R, eps * g, omega), want = (TAU * TAU) / (beta * (1 - omega * omega));
+      assert.ok(ring.crossed, `${what}: crossed`);
+      near(ring.direct, beta, 1e-9, `${what}: the strike's own β`);
+      near(ring.beta, want, 1e-9, `${what}: β′`);
+      if (omega === 0) near(M.ring({ theory: t, R, f, eps }).kT * ring.kT, 1 / (TAU * g) ** 2, 1e-9, `${what}: kT × kT′`);
+      // its states at β′ and −Ω, each Δ's spins summed with e^(βΩ′s)
+      const levels = M.states(t, R, 40, 200000).map((s) => ({ d: s.h + s.hb, count: s.count * Math.exp(-ring.beta * omega * (s.h - s.hb)) }));
+      againstLevels(ring, levels, ring.beta, f, g, eps, what);
+    }
+    // the self-dual temperature: the strike whose β is 2π
+    const eps = M.ensemble(t, R, TAU).mean / g, a = M.ring({ theory: t, R, f, eps }), b = M.ring({ theory: t, R, f, eps, dual: true });
+    near(b.beta, TAU, 1e-9, `${t}: self-dual β`);
+    for (const [i, l] of a.lines.entries()) { assert.equal(b.lines[i].key, l.key); near(b.lines[i].amp, l.amp, 1e-6, `${t} self-dual: a line`); }
+  }
+  // a hard strike is heard colder than a soft one, as a held note cools its dual heats; on a theory of a small gap held under 64 quanta
+  assert.ok(M.ring({ theory: 'A3', eps: 16, dual: true }).kT < M.ring({ theory: 'A3', eps: 0.5, dual: true }).kT, 'hard cold, soft hot');
+  for (const t of ['icosahedral', 'A26', 'E30']) { const r = M.ring({ theory: t, eps: 1e-7, dual: true }); assert.ok(r.kT <= 64 * (1 + 1e-12) && r.kT > 10, `${t}: kT′ ${r.kT}`); }
+});
+// boundary states on each kind of theory that has strips, as the quench controls name them
+const DUAL_ENDS = [
+  ['circle, Dirichlet', 'circle', 1.618034, {}], ['circle, Neumann', 'circle', 2.2, { neumann: true }],
+  ['orbifold, fractional at 0', 'orbifold', 1.7, { at: 0 }], ['orbifold, bulk at 0.3', 'orbifold', 2, { at: 0.3 }],
+  ['Ising, up', 'A3', 1, { r: 1, s: 1 }], ['Ising, free', 'A3', 1, { r: 1, s: 2 }], ['tricritical Ising (1, 2)', 'A4', 1, { r: 1, s: 2 }],
+  ['Potts, free', 'D5', 1, { r: 1, s: 2 }], ['Potts, new', 'D5', 1, { r: 2, s: 2 }],
+];
+test('S-dual, a quench of B plays its open channel, the strip (B, B), at β̃ = 2π²/β, and a strip (a, a) its closed channel, the quench of a at 2π²/β̃, each with its own gap on the note and at the strike\'s energy (Cardy\'s condition: the same cylinder, its two directions swapped)', () => {
+  const f = 110;
+  for (const [what, t, R, B] of DUAL_ENDS) for (const eps of [0.5, 4]) {
+    const gq = M.gapOf(t, R), gs = M.strip(t, R, B, B).gap;
+    const q = M.quench({ theory: t, R, f, eps, boundary: B, dual: true }), bq = M.quenchBeta(t, R, eps * gq, B);
+    assert.ok(q.crossed, `${what}: a quench crossed`);
+    near(q.direct, bq, 1e-9, `${what} ε = ${eps}: the quench's β`);
+    near(q.beta, Math.min((2 * Math.PI ** 2) / bq, 40 / gs), 1e-9, `${what} ε = ${eps}: β̃`); // (held under 40 inverse gaps)
+    againstLevels(q, M.stripLines(t, R, 40, B, B), q.beta, f, gs, eps, `${what} ε = ${eps}, the quench as its strip`);
+    const s = M.stripRing({ theory: t, R, f, eps, a: B, b: B, dual: true }), bs = M.stripBeta(t, R, eps * gs, B, B);
+    assert.ok(s.crossed, `${what}: a strip crossed`);
+    near(s.direct, bs, 1e-9, `${what} ε = ${eps}: the strip's β`);
+    near(s.beta, Math.min((2 * Math.PI ** 2) / bs, 40 / gq), 1e-9, `${what} ε = ${eps}: the quench's`);
+    againstLevels(s, M.quenchLines(t, R, 40, 200000, B).map((l) => ({ d: l.d, count: l.w })), s.beta, f, gq, eps, `${what} ε = ${eps}, the strip as its quench`);
+  }
+});
+test('S-dual only where there is one: under a flux off whole quanta, a mass, on a strip with two different ends or a quench with no strips (Ising × a minimal model), the channel plays the direct one, bit for bit', () => {
+  const same = (a, b, what) => { assert.equal(b.crossed, false, `${what}: not crossed`); assert.deepEqual(b.lines, a.lines, what); };
+  same(M.ring({ R: 1.3, eps: 3, flux: 0.3 }), M.ring({ R: 1.3, eps: 3, flux: 0.3, dual: true }), 'a flux');
+  assert.ok(M.ring({ R: 1.3, eps: 3, flux: 1, dual: true }).crossed, 'a whole quantum of flux twists nothing');
+  same(M.ring({ theory: 'A3', eps: 3, mass: 1 }), M.ring({ theory: 'A3', eps: 3, mass: 1, dual: true }), 'a mass');
+  same(M.quench({ R: 1.3, eps: 3, flux: 0.3 }), M.quench({ R: 1.3, eps: 3, flux: 0.3, dual: true }), 'a quench under a flux');
+  same(M.stripRing({ theory: 'A3', eps: 3, a: {}, b: { s: 3 } }), M.stripRing({ theory: 'A3', eps: 3, a: {}, b: { s: 3 }, dual: true }), 'up to down');
+  same(M.stripRing({ R: 1.3, eps: 3, a: {}, b: { at: 0.2 } }), M.stripRing({ R: 1.3, eps: 3, a: {}, b: { at: 0.2 }, dual: true }), 'two branes apart');
+  const ib = M.THEORIES.find((t) => ISINGS.includes(t));
+  same(M.quench({ theory: ib, eps: 3 }), M.quench({ theory: ib, eps: 3, dual: true }), `${ib}: a quench`);
+  // in the engine: the controls that have no dual play as Direct does
+  const ev = [[0, 'on', 45, 1], [at(0.2), 'on', 52, 0.7]];
+  for (const o of [{ ...theoryP('circle'), flux: 0.3 }, { ...theoryP('A3'), mass: 1.2 }, stripP({ ...controlsOf('A3'), cardySB: 3 }), { ...theoryP('A3'), probe: 'energy' }]) {
+    const direct = mono(P(o), ev, 0.4);
+    assert.ok(mono(P({ ...o, channel: 'dual' }), ev, 0.4).every((v, i) => v === direct[i]), `${JSON.stringify(o)}: as Direct`);
+  }
+});
+test('S-dual in the engine: a key\'s ring sounds the model\'s dual lines (within 0.5 dB), its lightest the note, at the strike\'s power; a quench sounds its strip and a strip (a, a) its quench, mono; Channel switched while a note rings moves it to the other channel', () => {
+  const f = keyFreq(45), eps = 4 * Math.exp(-0.4 / 20);
+  const cases = [
+    ['circle at the golden ratio', P({ radius: 1.618034, channel: 'dual', cooling: 20, energy: 4 }), () => M.ring({ R: 1.618034, f, eps, dual: true })],
+    ['tetrahedral, soft', P({ ...theoryP('tetrahedral'), channel: 'dual', cooling: 20, energy: 0.5 }), () => M.ring({ theory: 'tetrahedral', f, eps: 0.5 * Math.exp(-0.4 / 20), dual: true })],
+    ['a quench of the circle', P({ radius: 1.618034, probe: 'quench', channel: 'dual', cooling: 20, energy: 4 }), () => M.quench({ R: 1.618034, f, eps, dual: true })],
+    ['an Ising strip free to free', stripP({ ...controlsOf('A3'), cardyS: 2, cardySB: 2, channel: 'dual' }), () => M.stripRing({ theory: 'A3', f, eps, a: { r: 1, s: 2 }, b: { r: 1, s: 2 }, dual: true })],
+  ];
+  for (const [what, params, model] of cases) {
+    const [x, y] = play({ ...params, pickupR: 60 }, [[0, 'on', 45, 1]], 0.7), ring = model();
+    assert.ok(ring.crossed, `${what}: crossed`);
+    const lowest = ring.lines.reduce((m, l) => (l.f < m.f ? l : m));
+    if (what !== 'an Ising strip free to free') assert.ok(Math.abs(cents(lowest.f, f)) < 1e-6, `${what}: the lowest line is the note`);
+    if (what !== 'circle at the golden ratio' && what !== 'tetrahedral, soft') assert.ok(x.every((v, i) => v === y[i]), `${what}: both pickups hear the same`);
+    const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((p, q) => q.amp - p.amp).slice(0, 6);
+    for (const l of clear.filter((l) => l.amp > 0.02 * clear[0].amp)) {
+      const got = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `${what}: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+    const held = ring.lines.reduce((s, l) => s + (l.amp * l.amp) / 2, 0) / (params.energy * Math.exp(-0.4 / 20));
+    const want = OUT * OUT * params.energy * 20 * (Math.exp(-0.1 / 20) - Math.exp(-0.6 / 20)) / 0.5 * held;
+    assert.ok(Math.abs(dB(power(x, 0.1, 0.6) / want)) < 0.3, `${what}: power ${dB(power(x, 0.1, 0.6) / want).toFixed(2)} dB`);
+  }
+  // a hard strike on the circle at R = 1: direct, a crowd of lines; switched to S-dual while it rings, its note alone
+  const ev = [[0, 'on', 45, 1], [at(0.5), 'param', 'channel', 'dual']], x = mono(P({ radius: 1, cooling: 20, energy: 8 }), ev, 1.2);
+  const share = (a, b) => phasor(x, f, a, b).amp ** 2 / (2 * power(x, a, b));
+  assert.ok(share(0.1, 0.45) < 0.5 && share(0.7, 1.2) > 0.99, `direct ${share(0.1, 0.45).toFixed(3)}, then S-dual ${share(0.7, 1.2).toFixed(3)} of the power on the note`);
+});
+
 // ---- The Rational lock: the Radius dwells on the rational radii ----
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 test('the circle and the orbifold are rational at R² = p/q: chiral states (h̄ = 0) beyond the vacuum\'s p(h) descendants first appear at h = pq (two on the circle, their even sum on the orbifold), none at an irrational R² nearby; every h and h̄ is a whole number over 4pq', () => {

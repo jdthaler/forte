@@ -219,28 +219,29 @@ FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int
 // What a ring plays, as the engine does: theory t at radius R turning at omega, its lightest line
 // at f (Hz), holding eps quanta, lines under fmax, K at most, the second pickup theta (radians)
 // round: (key, frequency, amplitude, cos ψ, sin ψ) for each line in out, then its temperature in
-// quanta and β (out[5K], out[5K + 1]).
+// quanta and β (out[5K], out[5K + 1]), whether it plays its S-dual channel (dual: Ring::update's), and the β its energy
+// gives in the direct channel (out[5K + 2], out[5K + 3]: β itself when not crossed).
 // cft_quench_ring_lines: the same for a quenched ring (no turning: its states have no spin), its 1/β
-// in quanta and β = 2τ₀ after the lines.
+// in quanta and β = 2τ₀ after the lines (crossed: its strip's).
 static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b, double flux, double mass = 0,
-                     bool open = false, const strip::Ends &e = {}) {
+                     bool open = false, const strip::Ends &e = {}, bool dual = false) {
   static Ring *ring = new Ring();
   static Scratch *scratch = new Scratch();
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
   ring->start(theoryOf(t), quench, b, open, e);
-  ring->update(R, omega, f, eps, fmax, 60, flux, mass);
+  ring->update(R, omega, f, eps, fmax, 60, flux, mass, dual);
   const int n = ring->lines(K, theta, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()});
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
-  out[5 * K] = ring->kT(); out[5 * K + 1] = ring->beta;
+  out[5 * K] = ring->kT(); out[5 * K + 1] = ring->beta; out[5 * K + 2] = ring->crossed; out[5 * K + 3] = ring->direct;
   return n;
 }
 // (flux: Φ/Φ₀ through the ring, on the circle; mass: μ = mL/2π, on a free-fermion point: 2dcft-massive.h)
-FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, double flux, double mass) {
-  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out, {}, flux, mass);
+FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, double flux, double mass, int dual) {
+  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out, {}, flux, mass, false, {}, dual != 0);
 }
-FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out, int neumann, double at, int r, int s, double flux) {
-  return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out, boundary(neumann, at, r, s), flux);
+FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out, int neumann, double at, int r, int s, double flux, int dual) {
+  return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out, boundary(neumann, at, r, s), flux, 0, false, {}, dual != 0);
 }
 // ---- The open strip (2dcft-strip.h): its ends a and b each as (neumann, at, r, s), as a quench's boundary state ----
 extern "C++" {
@@ -298,9 +299,9 @@ FORTE_EXPORT int cft_strip_states(int t, double R, double D, double *out, int ma
   for (int i = 0; i < n; i++) { out[3 * i] = ls[i].d; out[3 * i + 1] = ls[i].count; out[3 * i + 2] = S.column(ls[i].key); }
   return n;
 }
-// What a strip plays, as the engine does (cft_ring_lines' lines and temperature)
-FORTE_EXPORT int cft_strip_ring_lines(int t, double R, double f, double eps, double fmax, int K, double *out, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb) {
-  return ringLines(t, false, R, 0, f, eps, fmax, K, 0, out, {}, 0, 0, true, endsOf(na, ata, ra, sa, nb, atb, rb, sb));
+// What a strip plays, as the engine does (cft_ring_lines' lines and temperature; crossed, its quench's)
+FORTE_EXPORT int cft_strip_ring_lines(int t, double R, double f, double eps, double fmax, int K, double *out, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb, int dual) {
+  return ringLines(t, false, R, 0, f, eps, fmax, K, 0, out, {}, 0, 0, true, endsOf(na, ata, ra, sa, nb, atb, rb, sb), dual != 0);
 }
 // ---- The massive free fermions (2dcft-massive.h): kind 1 the Ising model, 2 the Dirac fermion ----
 namespace {

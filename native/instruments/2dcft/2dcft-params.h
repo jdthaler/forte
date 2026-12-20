@@ -17,7 +17,7 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, radius, lock, mass, shape, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickupL, pickupR, readL, readR, earL, earR, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, radius, lock, mass, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickupL, pickupR, readL, readR, earL, earR, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -50,6 +50,9 @@ inline const FormatSegment kFormat_mass[] = {{-0.005, "mL = ", "", -6.2831620790
 inline const char *const kChoices_shape[] = {"Ring: the theory on a circle", "Open strip: a boundary at each end"};
 inline const char *const kKeys_shape[] = {"ring", "strip"};
 namespace shape_ { enum : int { ring, strip }; }
+inline const char *const kChoices_channel[] = {"Direct: as struck, Z(τ)", "S-dual: space and time swapped, Z(−1/τ)"};
+inline const char *const kKeys_channel[] = {"direct", "dual"};
+namespace channel_ { enum : int { direct, dual }; }
 inline const FormatSegment kFormat_flux[] = {{kNoLimit, "Φ = ", " Φ₀", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_rotation[] = {{kNoLimit, "", " % of v", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_ringTemp[] = {{kNoLimit, "", " quanta", 1, 0, 1, false, false, false, false}};
@@ -136,6 +139,7 @@ inline const ParamInfo kParams[p::count] = {
   {"lock", "Rational lock", "The theory", ParamKind::continuous, 0, 128, 0, 2, false, false, nullptr, 0, kFormat_lock, 2},
   {"mass", "Mass: off criticality", "The theory", ParamKind::continuous, -4, 4, 0, 0.01, false, false, nullptr, 0, kFormat_mass, 3},
   {"shape", "Shape", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_shape, 2, nullptr, 0, kKeys_shape},
+  {"channel", "Channel", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_channel, 2, nullptr, 0, kKeys_channel},
   {"flux", "Flux through the ring", "The ring", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_flux, 1},
   {"rotation", "Rotation (rim speed)", "The ring", ParamKind::continuous, -1, 1, 0, 0.01, false, true, nullptr, 0, kFormat_rotation, 1},
   {"ringTemp", "Ring temperature", "The ring", ParamKind::continuous, 0, 4, 0, 0.01, false, false, nullptr, 0, kFormat_ringTemp, 1},
@@ -241,11 +245,15 @@ inline const PresetValue kPreset50[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5
 inline const PresetValue kPreset51[] = {{p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::shape, 1}, {p::cardyS, 2}, {p::cardyRB, 2}, {p::cardySB, 2}};
 inline const PresetValue kPreset52[] = {{p::shape, 1}, {p::braneAtB, 0.4}};
 inline const PresetValue kPreset53[] = {{p::radius, 2.2}, {p::shape, 1}, {p::braneB, 1}};
-inline const PresetValue kPreset54[] = {{p::probe, 1}, {p::pickupR, 90}, {p::cooling, 2.5}};
-inline const PresetValue kPreset55[] = {{p::probe, 1}, {p::rotation, 0.5}, {p::ringTemp, 1}, {p::pickupR, 0}, {p::earR, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset56[] = {{p::probe, 1}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 7}, {p::cooling, 2.5}};
-inline const PresetValue kPreset57[] = {{p::probe, 1}, {p::radius, 1.618}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 4}, {p::cooling, 2.5}};
-inline const PresetValue kPreset58[] = {{p::probe, 5}, {p::radius, 1.618}, {p::momentum, 1}, {p::winding, 1}, {p::pickupR, 0}, {p::readL, 3}, {p::readR, 4}, {p::cooling, 2.5}};
+inline const PresetValue kPreset54[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::channel, 1}, {p::cooling, 4}};
+inline const PresetValue kPreset55[] = {{p::theory, 6}, {p::isolated, 2}, {p::channel, 1}, {p::energy, 16}};
+inline const PresetValue kPreset56[] = {{p::radius, 1.618034}, {p::probe, 4}, {p::channel, 1}};
+inline const PresetValue kPreset57[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardyS, 2}, {p::cardySB, 2}, {p::channel, 1}};
+inline const PresetValue kPreset58[] = {{p::probe, 1}, {p::pickupR, 90}, {p::cooling, 2.5}};
+inline const PresetValue kPreset59[] = {{p::probe, 1}, {p::rotation, 0.5}, {p::ringTemp, 1}, {p::pickupR, 0}, {p::earR, 1}, {p::cooling, 2.5}};
+inline const PresetValue kPreset60[] = {{p::probe, 1}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 7}, {p::cooling, 2.5}};
+inline const PresetValue kPreset61[] = {{p::probe, 1}, {p::radius, 1.618}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 4}, {p::cooling, 2.5}};
+inline const PresetValue kPreset62[] = {{p::probe, 5}, {p::radius, 1.618}, {p::momentum, 1}, {p::winding, 1}, {p::pickupR, 0}, {p::readL, 3}, {p::readR, 4}, {p::cooling, 2.5}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -301,11 +309,15 @@ inline const Preset kPresets[] = {
   {"Tricritical Ising strip, (1, 2) to (2, 2)", kPreset51, 7},
   {"A string stretched between two branes", kPreset52, 2},
   {"A string held at one end, free at the other", kPreset53, 3},
-  {"A struck drum: the energy density’s odd lines on a node", kPreset54, 3},
-  {"T − T̄ on a turning ring: the momentum density", kPreset55, 6},
-  {"ε on the Ising model: silent cold, heard warm", kPreset56, 8},
-  {"The modulus at a pickup: momentum against winding", kPreset57, 6},
-  {"A spinning vertex operator: ∂O left, ∂̄O right", kPreset58, 8},
+  {"S-dual Ising: a hard strike heard cold, brightening as it cools", kPreset54, 5},
+  {"S-dual icosahedral: a cold ring heard hot", kPreset55, 4},
+  {"S-dual quench: the strip with the brane at both ends", kPreset56, 3},
+  {"S-dual Potts strip, free at both ends: its quench", kPreset57, 7},
+  {"A struck drum: the energy density’s odd lines on a node", kPreset58, 3},
+  {"T − T̄ on a turning ring: the momentum density", kPreset59, 6},
+  {"ε on the Ising model: silent cold, heard warm", kPreset60, 8},
+  {"The modulus at a pickup: momentum against winding", kPreset61, 6},
+  {"A spinning vertex operator: ∂O left, ∂̄O right", kPreset62, 8},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickupR}, {113, p::rotation}, {114, p::radius}};
@@ -324,7 +336,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 59,
+    .presets = kPresets, .presetCount = 63,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,
