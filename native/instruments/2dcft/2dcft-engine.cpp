@@ -808,7 +808,7 @@ void CftEngine::Voice::clear() {
   on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = psiAt[i] = NAN; // no turn taken yet
 }
 
@@ -938,11 +938,16 @@ void CftEngine::noteOn(int key, double velocity) {
     v->probe = probe; v->primary = primary;
   }
   const double add = P[p::energy] * velocity * velocity;
-  if (v->probe != HEAT && v->probe != QUENCH) { // an operator's strike: its lines start afresh, mixed with what still rings by energy
-    v->cooled = v->eps + add > 0 ? v->cooled * v->eps / (v->eps + add) : 0;
+  if (v->probe != HEAT && v->probe != QUENCH) {
+    // an operator's strike: its lines start afresh, mixed with what still rings by the energy its lines hold (by eps, which
+    // outlasts the overtones, a soft strike on a ring whose overtones had gone took that ring's age, and was barely heard)
+    const double was = v->holds;
+    v->cooled = was + add > 0 ? v->cooled * was / (was + add) : 0;
     v->tau = P[p::pulse];
-  }
-  v->eps += add;
+    v->holds = was + add;
+    if (was > 0) { v->eps = was + add; v->held = true; } // (the next chunk sets eps so that the lines hold it)
+    else v->eps += add;
+  } else v->eps += add;
   v->struck = true;
   v->down = true; v->damped = false; v->lift = 1; v->age = ++strikes;
   // Quality: past 16 rings at Medium and 8 at Low, the oldest is damped as on key-up
@@ -1031,15 +1036,20 @@ void CftEngine::chunk(float *L, float *R, int n) {
       k = v.ring.lines(v.K, theta, scratch, {keys, freqs, amps, cpsi, spsi});
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
-      // (cooled counts the note's e-folds); a press keeps striking it, so its lines are partly fresh
-      if (v.eps < heat) {
-        const double e = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
-        v.cooled = e > 0 ? v.cooled * v.eps / e : 0; v.eps = e;
+      // (cooled counts the note's e-folds); a press keeps striking it, so its lines are partly fresh. The press goes by
+      // the energy the lines hold, as a strike does (Voice::holds), and sets what they are to hold this chunk, to
+      const double H = v.holds;
+      double to = v.held ? H : 0; // (0: what eps gives them)
+      if (H < heat) {
+        to = heat + (H - heat) * fd::exp(-dt / ATTACK_T);
+        v.cooled = v.cooled * H / to;
       } else {
-        const double loss = rate * dt, e = v.eps * fd::exp(-loss);
-        if (e >= heat) { v.eps = e; v.cooled += loss; }
-        else { v.cooled = (v.cooled + loss) * e / heat; v.eps = heat; } // the press makes up what it lost
+        const double loss = rate * dt, kept = fd::exp(-loss);
+        v.eps *= kept; v.cooled += loss;
+        if (H * kept < heat) { v.cooled *= H * kept / heat; to = heat; } // the press makes up what it lost
+        else to *= kept;
       }
+      if (to > 0) v.eps = to; // (near enough: set below)
       const Theory t = v.ring.theory;
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, f0 = v.fKey * v.bend;
       const double note = probeNote(v.probe, t, R, v.primary);
@@ -1057,6 +1067,12 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specTheta, v.primary, v.tau, v.specA);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi}, &total, a);
+      if (to > 0 && total > 0) { // the lines made to hold it (their power in proportion to eps, their shape cooled's alone)
+        const double s = to / total, sa = std::sqrt(s);
+        v.eps *= s; total = to;
+        for (int j = 0; j < k; j++) amps[j] *= sa;
+      }
+      v.holds = total; v.held = false;
       if (!(total > EPS_END)) { v.clear(); continue; }
       v.ring.R = R; v.ring.f = f0; v.ring.eps = v.eps; v.ring.omega = omega; v.ring.flux = v.flux;
     }

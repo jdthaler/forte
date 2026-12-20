@@ -484,8 +484,11 @@ Each line is then weighed as the heat's are, by the energy it carries: power ∝
 the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
 in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
 pulse), the lines' total the strike's energy. Held, each line's power falls as
-e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first. A press keeps striking: the
-lines hold at the heater's energy, partly fresh. Probe, like Theory, applies to new notes: a ringing key keeps
+e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first, and the ring holds less
+than its note alone would say. Struck again as it rings, the new strike's energy adds to what its
+lines still hold, so a soft strike on a ring whose overtones have gone sounds as fresh as it would
+alone. A press keeps striking: the lines hold at the heater's energy, partly fresh, coming up to it
+as soon as they hold less. Probe, like Theory, applies to new notes: a ringing key keeps
 the theory and the probe that struck it, and struck again after either has changed it lets that ring
 go as at key-up and starts a new one.
 
@@ -904,7 +907,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   fluctuations and the coherent state's own spread, and its time is slowed to a trip a second.
 * **A probe's cooling is a constant Q**, each line losing its power at a rate in proportion to its
   frequency, not the ring's equilibrium as it cools; a restrike or a press mixes the fresh lines
-  with the old by their energies.
+  with the old by the energy the old ones still hold, as if every line were as old as that mix.
 * **Each line is one steady sine with its expected power.** In a real thermal ring every line
   would flicker, its amplitude random from moment to moment (a sum of many states' random phases);
   here it is the mean, so a held note is steady.

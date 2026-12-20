@@ -1411,6 +1411,30 @@ test('a probe\'s Press keeps striking a held key: its sound holds at the heater\
   assert.ok(Math.abs(dB(b / a)) < 0.2, `held: ${dB(b / a).toFixed(2)} dB in 0.5 s`);
   assert.ok(Math.abs(dB(a / (OUT * OUT * 6))) < 1.5, `at ${dB(a / (OUT * OUT * 6)).toFixed(2)} dB from 6 quanta`);
 });
+test('an operator\'s strike on a ringing key adds its energy to what the ring\'s lines still hold: struck softly after a hard strike, held or let go, a key is never quieter than that soft strike alone, and sounds the two together (T + T̄ at the shortest Probe time and at its default, the three-state Potts model\'s W current, a vertex operator on a warm ring; within 1 dB)', () => {
+  // (the overtones lose their energy faster than the note: a ring whose overtones have gone holds far less than its
+  // note's share would say, and a soft strike weighed against that share took the old ring's age, and was barely heard)
+  const cases = [
+    [{ probe: 'energy', pulse: 0.01 }, 43], [{ probe: 'energy' }, 43], [{ probe: 'energy', ringTemp: 1.5, pulse: 0.01 }, 57],
+    [{ ...PRESETS.find((p) => /W current/.test(p.name)).p, pulse: 0.01 }, 55], [{ probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 1, pulse: 0.02 }, 50],
+  ];
+  for (const [o, key] of cases) {
+    const p = P({ cooling: 1.5, damper: 0.15, pickups: 0, ...o });
+    for (const [up, again] of [[null, 1], [0.5, 0.8], [null, 3]]) { // held 1 or 3 s, or let go after 0.5 s and struck again 0.3 s later
+      const t = at(again), ev = [[0, 'on', key, 1], ...(up ? [[at(up), 'off', key]] : [])];
+      const old = mono(p, ev, again + 0.2), both = mono(p, [...ev, [t, 'on', key, 0.3]], again + 0.2), soft = mono(p, [[0, 'on', key, 0.3]], 0.2);
+      const a = t + 0.02, b = t + 0.12, alone = power(soft, 0.02, 0.12), sum = power(old, a, b) + alone;
+      const what = `${JSON.stringify(o)} on key ${key}, ${up ? `let go at ${up} s and` : 'held,'} struck again softly at ${again} s`;
+      assert.ok(power(both, a, b) >= 0.9 * alone, `${what}: ${dB(power(both, a, b) / alone).toFixed(1)} dB from the soft strike alone`);
+      assert.ok(Math.abs(dB(power(both, a, b) / sum)) < 1, `${what}: ${dB(power(both, a, b) / sum).toFixed(2)} dB from the two rings' power added`);
+    }
+  }
+});
+test('a probe\'s Press goes by what the ring\'s lines hold: pressed after a hard strike\'s overtones have gone, the ring comes up to the heater\'s energy in 0.1 s, as a cold one does, rather than once its note has cooled to it', () => {
+  const p = P({ probe: 'energy', pulse: 0.01, cooling: 1.5, press: 6, pickups: 0 }), t = at(1);
+  const x = mono(p, [[0, 'on', 43, 1], [t, 'pressure', 0.75, 43]], 2); // a ¾ press: 1.5 quanta, under what the strike's note still holds
+  for (const s of [t + 0.3, t + 0.7]) assert.ok(Math.abs(dB(power(x, s, s + 0.2) / (OUT * OUT * 1.5))) < 0.5, `${(s - t).toFixed(1)} s after the press: ${dB(power(x, s, s + 0.2) / (OUT * OUT * 1.5)).toFixed(2)} dB from 1.5 quanta`);
+});
 test('the probe applies to new notes: a ringing ring keeps what struck it', () => {
   const p = P({ cooling: 20 }), t = at(0.2);
   const switched = mono(p, [[0, 'on', 57, 0.7], [t, 'param', 'probe', 'energy']], 0.6), plain = mono(p, [[0, 'on', 57, 0.7]], 0.6);
