@@ -38,6 +38,22 @@ constexpr double MASS_TOL = 1e-5; // a ring whose mass glides has its ln⟨E⟩ 
 // A gliding Gauge lands once within this of where it goes: back at 0, a ring is the circle again, its twisted lines
 // gone (from under −60 dB, fading as any line that leaves).
 constexpr double GAUGE_LAND = 1e-6;
+
+// A quench spreading between the pickups (Light cone): let go from a boundary state, the ring holds pairs of
+// quasiparticles leaving every point at once, one each way at v, so two points r apart (the shorter way round) are
+// uncorrelated until the pair from halfway between them reaches both, at t* = r/2v, and correlated after (Calabrese
+// and Cardy): their correlation crosses over through the cross-ratio η = 1/(1 + e^(−π(t − t*)/τ₀)), a step as wide as
+// τ₀. At v, t* is at most a quarter of the ring's light time, Δ_gap/4 of the note's period, so the front is slowed:
+// T is the time it takes to reach pickups opposite each other (a quarter of the ring each way), so pickups θ apart
+// (radians, the shorter way) meet it at t* = Tθ/π, and τ₀ = β/2 (β in units of L/2πv) is a time τ₀ = βT/π in it.
+// Each line is heard by the two pickups at a phase φ of its own (random, from its key) times 1 − η, half each way:
+// uncorrelated, a wide image, before the front, and the line in the middle after it. η, from t (s since the
+// strike), the separation θ and the ring's β.
+static double quenchCorrelation(double t, double theta, double beta, double T) {
+  if (!(T > 0)) return 1;
+  const double tau0 = std::max(beta, 1e-9) * T / (TAU / 2), x = -(TAU / 2) * (t - T * theta / (TAU / 2)) / tau0;
+  return x > 700 ? 0 : 1 / (1 + fd::exp(x));
+}
 constexpr uint32_t GROUP_KEY = 1u << 25, PATTERN_KEY = 1u << 26; // (a massive ring's lines' keys, past every fixed line's)
 // A ring in its dual channel is held under DUAL_COLD inverse gaps of β (its lightest lines then the whole of its sound:
 // any a gap over them e^(−40), 174 dB, under), where its weights stay inside a double, and under
@@ -1062,7 +1078,7 @@ void CftEngine::Voice::clear() {
   on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
@@ -1218,7 +1234,7 @@ void CftEngine::noteOn(int key, double velocity) {
     if (was > 0) { v->eps = was + add; v->held = true; } // (the next chunk sets eps so that the lines hold it)
     else v->eps += add;
   } else v->eps += add;
-  v->struck = true;
+  v->struck = true; v->since = 0;
   v->down = true; v->damped = false; v->lift = 1; v->age = ++strikes;
   // Quality: past 16 rings at Medium and 8 at Low, the oldest is damped as on key-up
   if (quality != Quality::high) {
@@ -1313,6 +1329,18 @@ void CftEngine::chunk(float *L, float *R, int n) {
       k = v.ring.lines(v.K, thetaL + thetaR, scratch, {keys, freqs, amps, cpsi, spsi});
       for (int j = 0; j < k; j++) { lre[j] = 1; lim[j] = 0; }
       if (thetaL + thetaR == 0) for (int j = 0; j < k; j++) { cpsi[j] = 1; spsi[j] = 0; }
+      // a quench, with the pickups apart, as its front reaches them (Light cone: quenchCorrelation): each line at
+      // ±φ/2 at the two, φ its own phase times 1 − η (not in its S-dual channel: that is a strip, with no light cone)
+      if (v.since == 0) v.coneBeta = v.ring.beta;
+      const double apart = std::min(thetaL + thetaR, TAU - (thetaL + thetaR));
+      if (v.probe == QUENCH && v.ring.playsQuench() && v.ring.quench && apart > 0 && P[p::lightCone] > 0) {
+        const double c = quenchCorrelation(v.since, apart, v.coneBeta, P[p::lightCone]);
+        if (c < 1) for (int j = 0; j < k; j++) {
+          const double phi = (1 - c) * (TAU * (double)(mix(v.seed ^ keys[j] ^ 0x6c63000000000000ull) >> 11) * 0x1.0p-53 - TAU / 2);
+          lre[j] = fd::cos(phi / 2); lim[j] = -fd::sin(phi / 2); cpsi[j] = fd::cos(phi / 2); spsi[j] = fd::sin(phi / 2);
+        }
+      }
+      v.since += dt;
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
       // (cooled counts the note's e-folds); a press keeps striking it, so its lines are partly fresh. The press goes by

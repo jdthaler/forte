@@ -17,7 +17,7 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, radius, lock, mass, gauge, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickupL, pickupR, readL, readR, earL, earR, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, radius, lock, mass, gauge, shape, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, braneB, braneAtB, cardyRB, cardySB, pulse, energy, press, slideTo, damper, pickupL, pickupR, readL, readR, earL, earR, lightCone, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -100,6 +100,7 @@ namespace earL_ { enum : int { same, tmt, t, tb, mod, j, jb, eps }; }
 inline const char *const kChoices_earR[] = {"T + T̄, the energy density", "T − T̄, the momentum density", "T, the left movers", "T̄, the right movers", "∂X∂̄X, the modulus", "∂X, the left current", "∂̄X, the right current", "ε, the energy operator"};
 inline const char *const kKeys_earR[] = {"same", "tmt", "t", "tb", "mod", "j", "jb", "eps"};
 namespace earR_ { enum : int { same, tmt, t, tb, mod, j, jb, eps }; }
+inline const FormatSegment kFormat_lightCone[] = {{0.024999999999999998, "at v: too fast to hear", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " s to opposite pickups", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -170,6 +171,7 @@ inline const ParamInfo kParams[p::count] = {
   {"readR", "Right reads", "The pickups", ParamKind::choice, 0, 4, 0, 1, false, false, kChoices_readR, 5, nullptr, 0, kKeys_readR},
   {"earL", "Left operator", "The pickups", ParamKind::choice, 0, 7, 0, 1, false, false, kChoices_earL, 8, nullptr, 0, kKeys_earL},
   {"earR", "Right operator", "The pickups", ParamKind::choice, 0, 7, 0, 1, false, false, kChoices_earR, 8, nullptr, 0, kKeys_earR},
+  {"lightCone", "Light cone (slowed)", "The pickups", ParamKind::continuous, 0, 4, 0.6, 0.05, false, false, nullptr, 0, kFormat_lightCone, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -259,6 +261,9 @@ inline const PresetValue kPreset62[] = {{p::probe, 5}, {p::radius, 1.618}, {p::m
 inline const PresetValue kPreset63[] = {{p::radius, 1}, {p::gauge, 0.5}};
 inline const PresetValue kPreset64[] = {{p::radius, 1.618034}, {p::gauge, 1}};
 inline const PresetValue kPreset65[] = {{p::radius, 2}, {p::gauge, 0.5}};
+inline const PresetValue kPreset66[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 1.5}};
+inline const PresetValue kPreset67[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::energy, 1}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 2.5}};
+inline const PresetValue kPreset68[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::energy, 16}, {p::pickupL, 60}, {p::pickupR, 60}, {p::lightCone, 2}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -326,6 +331,9 @@ inline const Preset kPresets[] = {
   {"Gauge halfway at R = 1: the twisted strings come in two octaves down", kPreset63, 2},
   {"The golden circle gauged all the way: its orbifold, on the circle’s note", kPreset64, 2},
   {"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note", kPreset65, 2},
+  {"Light cone: a brane let go, heard from opposite sides", kPreset66, 6},
+  {"Light cone: a soft Ising quench, its front slow and wide", kPreset67, 8},
+  {"Light cone: a hard Potts quench, its front sharp", kPreset68, 8},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickupR}, {113, p::rotation}, {114, p::radius}};
@@ -344,7 +352,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 66,
+    .presets = kPresets, .presetCount = 69,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,

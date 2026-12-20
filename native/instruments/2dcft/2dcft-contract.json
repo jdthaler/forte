@@ -46,6 +46,7 @@
     {"id":"readR","kind":"choice","def":"o","options":["o","dt","dth","d","db"]},
     {"id":"earL","kind":"choice","def":"same","options":["same","tmt","t","tb","mod","j","jb","eps"]},
     {"id":"earR","kind":"choice","def":"same","options":["same","tmt","t","tb","mod","j","jb","eps"]},
+    {"id":"lightCone","kind":"continuous","min":0,"max":4,"def":0.6,"step":0.05,"log":false},
     {"id":"room","kind":"continuous","min":0,"max":1,"def":0.25,"step":0.01,"log":false},
     {"id":"venue","kind":"choice","def":"room","options":["studio","room","recital","hall","cathedral"]},
     {"id":"volume","kind":"continuous","min":0,"max":2,"def":0.8,"step":0.01,"log":false},
@@ -135,6 +136,9 @@
     {"name":"A spinning vertex operator: ∂O left, ∂̄O right","values":{"probe":"primary","radius":1.618,"momentum":1,"winding":1,"pickupR":0,"readL":"d","readR":"db","cooling":2.5}},
     {"name":"Gauge halfway at R = 1: the twisted strings come in two octaves down","values":{"radius":1,"gauge":0.5}},
     {"name":"The golden circle gauged all the way: its orbifold, on the circle’s note","values":{"radius":1.618034,"gauge":1}},
-    {"name":"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note","values":{"radius":2,"gauge":0.5}}
+    {"name":"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note","values":{"radius":2,"gauge":0.5}},
+    {"name":"Light cone: a brane let go, heard from opposite sides","values":{"probe":"quench","radius":2,"energy":4,"pickupL":90,"pickupR":90,"lightCone":1.5}},
+    {"name":"Light cone: a soft Ising quench, its front slow and wide","values":{"probe":"quench","theory":"minimal","series":"A","m":3,"energy":1,"pickupL":90,"pickupR":90,"lightCone":2.5}},
+    {"name":"Light cone: a hard Potts quench, its front sharp","values":{"probe":"quench","theory":"minimal","series":"D","m":5,"energy":16,"pickupL":60,"pickupR":60,"lightCone":2}}
   ]
 }
