@@ -1444,9 +1444,9 @@ test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note an
     }
   }
 });
-test('a Primary strike plays the operator the controls name (the engine\'s frames): a vertex operator (m, n), on the orbifold its cosine, (−m, −n) the same; a twist field; the index-th of a theory\'s list, the last past its end. The identity (m = n = 0) heats the ring; a key struck again after the operator changed is a new ring', () => {
+test('a Primary strike plays the operator the controls name (the engine\'s frames): a vertex operator (m, n), on the orbifold its cosine, (−m, −n) the same; a twist field; the index-th of a theory\'s list, the last past its end. The identity (m = n = 0) heats the ring; a ringing key follows the operator the controls name, struck again or not: one ring, of the new operator', () => {
   const bL = new Float32Array(BL), bR = new Float32Array(BL);
-  const rings = (o, after = []) => {
+  const rings = (o, after = [], again = true) => {
     const e = new Engine(FS);
     let got = null;
     e.post = (msg) => { if (msg.type === 'frame' && msg.rings.length) got = msg.rings; };
@@ -1454,7 +1454,7 @@ test('a Primary strike plays the operator the controls name (the engine\'s frame
       e.setParams(P({ probe: 'primary', ...o })); e.noteOn(57, 0.7);
       for (let b = 0; b < 4; b++) e.process(bL, bR, BL);
       for (const [id, v] of after) { e.setParams(P({ probe: 'primary', ...o, [id]: v })); }
-      if (after.length) e.noteOn(57, 0.7);
+      if (after.length && again) e.noteOn(57, 0.7);
       got = null;
       for (let b = 0; b < 40 && !got; b++) e.process(bL, bR, BL);
     } finally { e.destroy?.(); }
@@ -1469,9 +1469,10 @@ test('a Primary strike plays the operator the controls name (the engine\'s frame
   assert.equal(op({ momentum: 0, winding: 0 }).probe, 'heat', 'the identity heats');
   const id = mono(P({ probe: 'primary', momentum: 0 }), [[0, 'on', 57, 0.8]], 0.3), heat = mono(P(), [[0, 'on', 57, 0.8]], 0.3);
   assert.ok(id.every((v, i) => v === heat[i]), 'the identity: as heat, sample for sample');
-  const moved = rings({}, [['winding', 1]]), same = rings({}, [['radius', 1.618034]]);
+  const moved = rings({}, [['winding', 1]]), held = rings({}, [['winding', 1]], false), same = rings({}, [['radius', 1.618034]]);
   assert.equal(same.length, 1, 'struck again unchanged: one ring');
-  assert.deepEqual(moved.map((r) => [r.primary.m, r.primary.n]).sort(), [[1, 0], [1, 1]], 'struck again after the winding changed: the old ring and a new one');
+  assert.deepEqual(moved.map((r) => [r.primary.m, r.primary.n]), [[1, 1]], 'struck again after the winding changed: one ring, made over into the new operator');
+  assert.deepEqual(held.map((r) => [r.primary.m, r.primary.n]), [[1, 1]], 'the winding changed as it rings: one ring, made over into the new operator');
 });
 test('the Primary controls name the operator the engine plays: the Momentum and Winding readouts give the engine\'s h and h̄ at the ring\'s radius, the Primary readout the engine\'s list, as fractions, held to its last', () => {
   const ctl = (id) => GROUPS.flatMap((g) => g.params).find((x) => x.id === id);
@@ -1534,20 +1535,61 @@ test('a probe\'s Press goes by what the ring\'s lines hold: pressed after a hard
   const x = mono(p, [[0, 'on', 43, 1], [t, 'pressure', 0.75, 43]], 2); // a ¾ press: 1.5 quanta, under what the strike's note still holds
   for (const s of [t + 0.3, t + 0.7]) assert.ok(Math.abs(dB(power(x, s, s + 0.2) / (OUT * OUT * 1.5))) < 0.5, `${(s - t).toFixed(1)} s after the press: ${dB(power(x, s, s + 0.2) / (OUT * OUT * 1.5)).toFixed(2)} dB from 1.5 quanta`);
 });
-test('the probe applies to new notes: a ringing ring keeps what struck it', () => {
-  const p = P({ cooling: 20 }), t = at(0.2);
-  const switched = mono(p, [[0, 'on', 57, 0.7], [t, 'param', 'probe', 'energy']], 0.6), plain = mono(p, [[0, 'on', 57, 0.7]], 0.6);
-  assert.ok(switched.every((v, i) => v === plain[i]), 'heat rang on');
-});
-test('a key struck again after the theory or the probe changed is a new ring of the new one: the old one is let go as at key-up', () => {
-  const f = keyFreq(57), osc = f * 1.618034 ** 4; // the golden ring's unit of winding, R⁴ × the note (no line of the new rings near it)
-  for (const [id, value] of [['theory', 'isolated'], ['probe', 'energy']]) {
-    const events = [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.35), 'param', id, value], [at(0.4), 'on', 57, 0.7]];
-    const x = mono(P({ cooling: 20 }), events, 2.5), fresh = mono(P({ cooling: 20, [id]: value }), [[at(0.4), 'on', 57, 0.7]], 2.5);
-    const before = phasor(x, osc, 0.05, 0.25).amp, after = phasor(x, osc, 2, 2.5).amp;
-    assert.ok(after < 1e-3 * before, `${id}: the old ring's line ${dB((after / before) ** 2).toFixed(1)} dB`);
-    assert.ok(Math.abs(dB(power(x, 2, 2.5) / power(fresh, 2, 2.5))) < 0.2, `${id}: as loud as a fresh ${value} ring`);
+// Whether x's sound stays within 2 dB of the range plain's (the ring left alone) keeps from a to b s, in windows 10 ms
+// long every 2.5 ms, each over the mean power before a (a ring's lines beat, and a window holds a period or two of the
+// lowest): its lowest and highest, in dB over plain's
+const swing = (x, plain, a, b) => {
+  const env = (y) => { const ref = power(y, a - 0.1, a), out = []; for (let s = a; s + 0.01 <= b; s += 0.0025) out.push(dB(power(y, s, s + 0.01) / ref)); return out; };
+  const e = env(x), q = env(plain);
+  return [Math.min(...e) - Math.min(...q), Math.max(...e) - Math.max(...q)];
+};
+test('a ringing ring follows the controls: the Family, a minimal model\'s m, the Shape or the Probe changed as it rings makes it over into the ring a strike would make now, holding the energy it held, and with no hit: its sound\'s power, OUT² × that energy, never more than 2 dB over or under it through the change (10 ms windows), its old lines gone (60 dB down) within 30 ms; heated, line for line as loud as a ring of the new kind struck alike, within 0.2 dB', () => {
+  const f = keyFreq(57), t = at(0.3), osc = f * 1.618034 ** 4; // (the golden ring's unit of winding, R⁴ × the note: no line of the new rings near it)
+  for (const [what, base, id, value] of [['the Family', {}, 'theory', 'isolated'], ['m', controlsOf('A3'), 'm', 4], ['the Shape', {}, 'shape', 'strip'], ['the Probe', {}, 'probe', 'energy']]) {
+    const p = P({ cooling: 20, ...base }), x = mono(p, [[0, 'on', 57, 0.7], [t, 'param', id, value]], 0.8), plain = mono(p, [[0, 'on', 57, 0.7]], 0.8);
+    const [lo, hi] = swing(x, plain, t - 0.02, t + 0.05);
+    assert.ok(lo > -2 && hi < 2, `${what}: through the change ${lo.toFixed(2)} to ${hi.toFixed(2)} dB beyond the ring left alone`);
+    assert.ok(Math.abs(dB(power(x, t + 0.03, t + 0.13) / power(x, t - 0.1, t))) < 0.3, `${what}: the power after the change ${dB(power(x, t + 0.03, t + 0.13) / power(x, t - 0.1, t)).toFixed(2)} dB from before`);
+    if (id === 'theory' || id === 'probe') { // (heard over 0.3 s from 30 ms on, apart from the new ring's lines near it)
+      const was = phasor(x, osc, t - 0.3, t).amp, now = phasor(x, osc, t + 0.03, t + 0.33).amp;
+      assert.ok(now < 1e-3 * was, `${what}: the old ring's line, ${dB((now / was) ** 2).toFixed(1)} dB`);
+    }
+    if (id === 'probe') continue;
+    // heated, its energy shared out again: as the new ring holding it (a heated ring's lines are its energy's alone)
+    const fresh = mono(P({ cooling: 20, ...base, [id]: value }), [[0, 'on', 57, 0.7]], 0.8);
+    assert.ok(Math.abs(dB(power(x, 0.5, 0.8) / power(fresh, 0.5, 0.8))) < 0.2, `${what}: ${dB(power(x, 0.5, 0.8) / power(fresh, 0.5, 0.8)).toFixed(2)} dB from the new ring struck alike`);
+    for (const k of [1, 2, 3]) {
+      const a = phasor(x, k * f, 0.5, 0.8).amp, b = phasor(fresh, k * f, 0.5, 0.8).amp;
+      if (b > 0.05 * Math.sqrt(power(fresh, 0.5, 0.8))) assert.ok(Math.abs(dB((a / b) ** 2)) < 0.2, `${what}: the line at ${k} × the note ${dB((a / b) ** 2).toFixed(2)} dB from the new ring's`);
+    }
   }
+  // the probe: from heat to T + T̄, its lines as T + T̄ struck then would leave them (fresh), holding what the heat held
+  // (T + T̄'s lines are the note's harmonics from the second: on a cold ring L₋₁ has no line, ⟨h⟩ being 0)
+  const x = mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], [t, 'param', 'probe', 'energy']], 0.8), fresh = mono(P({ cooling: 20, probe: 'energy' }), [[t, 'on', 57, 0.7]], 0.8);
+  for (const k of [3, 4, 5]) near(phasor(x, k * f, t + 0.1, t + 0.4).amp / phasor(x, 2 * f, t + 0.1, t + 0.4).amp, phasor(fresh, k * f, t + 0.1, t + 0.4).amp / phasor(fresh, 2 * f, t + 0.1, t + 0.4).amp, 0.02, `heat to T + T̄: line ${k} over line 2, against T + T̄ struck then`);
+});
+test('Probe time is followed as an operator\'s ring rings, gliding as the radius does: its lines as the new pulse would have left them, as far cooled (line for line within 2 %, against a ring struck with it), holding what they held (each period\'s power within 1 dB of the last through the change: no hit)', () => {
+  const f = keyFreq(45), t = at(0.3);
+  for (const [from, to] of [[0.01, 0.2], [0.2, 0.02]]) {
+    const x = mono(P({ probe: 'energy', pulse: from, cooling: 3 }), [[0, 'on', 45, 0.8], [t, 'param', 'pulse', to]], 1.5), fresh = mono(P({ probe: 'energy', pulse: to, cooling: 3 }), [[0, 'on', 45, 0.8]], 1.5);
+    // (T + T̄'s lines the note's harmonics from the second: a cold ring's L₋₁ has none)
+    for (const k of [3, 4, 5]) {
+      const want = phasor(fresh, k * f, 1.1, 1.5).amp / phasor(fresh, 2 * f, 1.1, 1.5).amp;
+      if (want > 1e-3) near(phasor(x, k * f, 1.1, 1.5).amp / phasor(x, 2 * f, 1.1, 1.5).amp, want, 0.02, `${from} to ${to}: line ${k} over line 2`);
+    }
+    // (over one of the note's periods, the power is its lines')
+    for (let s = t - 2 / f; s < t + 0.3; s += 1 / f) {
+      const step = dB(power(x, s, s + 1 / f) / power(x, s - 1 / f, s));
+      assert.ok(Math.abs(step) < 1, `${from} to ${to}: ${step.toFixed(2)} dB from one period to the next, ${((s - t) * 1000).toFixed(0)} ms after the change`);
+    }
+  }
+});
+test('a key let go (under its damper) as the theory changes is made over at once, and struck again the strike adds to what it holds: as loud as a ring of the new theory all along (within 0.2 dB), the old ring\'s lines gone', () => {
+  const f = keyFreq(57), osc = f * 1.618034 ** 4;
+  const events = [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.35), 'param', 'theory', 'isolated'], [at(0.4), 'on', 57, 0.7]];
+  const x = mono(P({ cooling: 20 }), events, 2.5), along = mono(P({ cooling: 20, theory: 'isolated' }), events.filter((e) => e[1] !== 'param'), 2.5);
+  assert.ok(phasor(x, osc, 0.4, 0.6).amp < 1e-3 * phasor(x, osc, 0.05, 0.25).amp, `the old ring's line ${dB((phasor(x, osc, 0.4, 0.6).amp / phasor(x, osc, 0.05, 0.25).amp) ** 2).toFixed(1)} dB`);
+  assert.ok(Math.abs(dB(power(x, 2, 2.5) / power(along, 2, 2.5))) < 0.2, `${dB(power(x, 2, 2.5) / power(along, 2, 2.5)).toFixed(2)} dB from the new theory all along`);
   // the same theory and probe: the strike adds to the ring still ringing
   const again = mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.4), 'on', 57, 0.7]], 2.5);
   assert.ok(phasor(again, osc, 2, 2.5).amp > 0.1 * phasor(again, osc, 0.05, 0.25).amp, 'restruck: the golden ring rings on');
@@ -1966,7 +2008,7 @@ test('a brane inside the orbifold is a brane and its mirror image, (|x⟩ + |−
   }
   for (const t of ON_LINE) near(M.quenchEnsemble(t, 1, 0.9, { neumann: true }).Z, M.quenchEnsemble(t, 1, 0.9).Z, 1e-14, `${t} at R = 1: Neumann is Dirichlet`);
 });
-test('a quench lets the ring go from the boundary state the controls name: Ising\'s free boundary sounds ε (8 × the note) and nothing at the note, the fixed one the note; a brane halfway along the orbifold 4 × the note and nothing at 1 or 9; Neumann on the circle its windings, R⁴ × the note, and nothing at 1; a key struck again under another boundary state is a new ring', () => {
+test('a quench lets the ring go from the boundary state the controls name: Ising\'s free boundary sounds ε (8 × the note) and nothing at the note, the fixed one the note; a brane halfway along the orbifold 4 × the note and nothing at 1 or 9; Neumann on the circle its windings, R⁴ × the note, and nothing at 1; a ringing ring follows the boundary state: changed as it rings it is let go from the new one, holding its energy (within 0.2 dB of a ring quenched from it all along), and a brane moved along the orbifold glides there', () => {
   const f = keyFreq(45), amp = (x, k) => phasor(x, k * f, 0.1, 0.5).amp;
   const hear = (o) => mono(P({ probe: 'quench', cooling: 20, energy: 4, ...o }), [[0, 'on', 45, 1]], 0.5);
   const free = hear({ ...controlsOf('A3'), cardyS: 2 }), fixed = hear(controlsOf('A3'));
@@ -1978,12 +2020,18 @@ test('a quench lets the ring go from the boundary state the controls name: Ising
   const R = 1.2, wrapped = hear({ radius: R, brane: 'neumann' });
   assert.ok(amp(wrapped, 1) < 1e-3 * amp(wrapped, R ** 4), 'Neumann: no momentum');
   assert.ok(amp(wrapped, R ** 4) > 0.01 * Math.sqrt(power(wrapped, 0.1, 0.5)), 'Neumann: the first winding');
-  // the fixed ring restruck after the boundary changed: let go as at key-up, and a free ring in its place
-  const events = [[0, 'on', 45, 1], [at(0.3), 'off', 45], [at(0.35), 'param', 'cardyS', 2], [at(0.4), 'on', 45, 1]];
-  const x = mono(P({ ...controlsOf('A3'), probe: 'quench', cooling: 20, energy: 4 }), events, 2.5);
-  const same = mono(P({ ...controlsOf('A3'), probe: 'quench', cooling: 20, energy: 4 }), events.filter((e) => e[1] !== 'param'), 2.5);
-  assert.ok(phasor(x, f, 2, 2.5).amp < 0.01 * phasor(same, f, 2, 2.5).amp, 'the fixed ring is let go (struck again unchanged, it rings on)');
-  assert.ok(phasor(x, 8 * f, 2, 2.5).amp > 0.1 * phasor(x, 8 * f, 0.05, 0.25).amp, 'and a free ring rings');
+  // the fixed ring made free as it rings: the note gone, ε's line in its place, as loud as a free ring all along
+  const t = at(0.3), q = (o) => P({ ...controlsOf('A3'), probe: 'quench', cooling: 20, energy: 4, ...o });
+  const x = mono(q({}), [[0, 'on', 45, 1], [t, 'param', 'cardyS', 2]], 1), along = mono(q({ cardyS: 2 }), [[0, 'on', 45, 1]], 1);
+  assert.ok(phasor(x, f, 0.5, 1).amp < 1e-3 * phasor(x, f, 0.05, 0.25).amp, 'made free: the note gone');
+  assert.ok(Math.abs(dB(power(x, 0.5, 1) / power(along, 0.5, 1))) < 0.2 && Math.abs(dB((phasor(x, 8 * f, 0.5, 1).amp / phasor(along, 8 * f, 0.5, 1).amp) ** 2)) < 0.2, 'made free: as a free ring');
+  // a brane moved from the orbifold's end to its middle as it rings: 4 × the note on, and nothing at 1 or 9, as there all along
+  // (the brane glides there as the radius does, over 0.05 s: 0.5 s later it is there)
+  const orb = (o) => P({ probe: 'quench', cooling: 20, energy: 4, theory: 'orbifold', radius: 2, ...o });
+  const y = mono(orb({}), [[0, 'on', 45, 1], [t, 'param', 'braneAt', 90]], 1.3), there = mono(orb({ braneAt: 90 }), [[0, 'on', 45, 1]], 1.3);
+  assert.ok(phasor(y, f, 0.05, 0.25).amp > 0.3 * phasor(y, 4 * f, 0.05, 0.25).amp, 'at the end: the note');
+  for (const k of [1, 9]) assert.ok(phasor(y, k * f, 0.8, 1.3).amp < 1e-3 * phasor(y, 4 * f, 0.8, 1.3).amp, `moved halfway: nothing at ${k} × the note`);
+  assert.ok(Math.abs(dB(power(y, 0.8, 1.3) / power(there, 0.8, 1.3))) < 0.2, `moved halfway: ${dB(power(y, 0.8, 1.3) / power(there, 0.8, 1.3)).toFixed(2)} dB from a ring quenched there`);
 });
 test('a Quench strikes T, O and I with heat (no boundary state of theirs is built), and a quenched ring is restruck like a heated one', () => {
   for (const theory of SOLIDS) {
@@ -2198,7 +2246,7 @@ test('a strip in the engine: each key\'s strip sounds its gap on the key\'s note
     assert.ok(Math.abs(dB(power(x, 0.1, 0.6) / want)) < 0.3, `${what}: power ${dB(power(x, 0.1, 0.6) / want).toFixed(2)} dB`);
   }
 });
-test('a strip is heated, whatever the Probe, and has no rotation, flux, mass or slide (bit for bit); T, O, I and the theories past c = 1 have no strip, and play their ring; a key struck again after its ends changed is a new strip, the old one let go as at key-up', () => {
+test('a strip is heated, whatever the Probe, and has no rotation, flux, mass or slide (bit for bit); T, O, I and the theories past c = 1 have no strip, and play their ring; a ringing strip follows its ends: End b made up as it rings makes the up-to-down strip an up-to-up one holding its energy, as loud as one all along (within 0.2 dB)', () => {
   const events = [[0, 'on', 57, 0.8], [at(0.15), 'on', 57, 0.6], [at(0.2), 'slide', 57, 0.9]];
   for (const [what, o] of [STRIPS[0], STRIPS[4], STRIPS[7]]) {
     const plain = play(stripP(o), events, 0.4)[0];
@@ -2213,12 +2261,28 @@ test('a strip is heated, whatever the Probe, and has no rotation, flux, mass or 
     assert.ok(strip.every((v, i) => v === ring[i]), `${theory}: its ring`);
     assert.equal(M.stripHas(theory), false);
   }
-  // the up-to-down strip restruck after End b changed to up: let go as at key-up, and an up-to-up strip in its place
-  const f = keyFreq(45), ev = [[0, 'on', 45, 1], [at(0.3), 'off', 45], [at(0.35), 'param', 'cardySB', 1], [at(0.4), 'on', 45, 1]];
-  const x = mono(stripP(STRIPS[0][1]), ev, 2.5), same = mono(stripP(STRIPS[0][1]), ev.filter((e) => e[1] !== 'param'), 2.5);
+  // the up-to-down strip made up-to-up as it rings
+  const f = keyFreq(45), ev = [[0, 'on', 45, 1], [at(0.3), 'param', 'cardySB', 1]];
+  const x = mono(stripP(STRIPS[0][1]), ev, 1), same = mono(stripP(STRIPS[0][1]), ev.slice(0, 1), 1), along = mono(stripP({ ...STRIPS[0][1], cardySB: 1 }), ev.slice(0, 1), 1);
   // (up to down: ½ + N, its note at 1, 2, 3 … × itself; up to up: 2, 3, 4 … over the vacuum, 1, 1.5, 2 … × its note)
-  assert.ok(phasor(x, 1.5 * f, 2, 2.5).amp > 0.1 * phasor(x, f, 2, 2.5).amp, 'an up-to-up strip rings: its line at 1.5 × the note');
-  assert.ok(phasor(same, 1.5 * f, 2, 2.5).amp < 1e-3 * phasor(same, f, 2, 2.5).amp, 'struck again unchanged, the up-to-down strip rings on, with nothing at 1.5 × the note');
+  assert.ok(phasor(x, 1.5 * f, 0.5, 1).amp > 0.1 * phasor(x, f, 0.5, 1).amp, 'made up-to-up: its line at 1.5 × the note');
+  assert.ok(Math.abs(dB(power(x, 0.5, 1) / power(along, 0.5, 1))) < 0.2, `made up-to-up: ${dB(power(x, 0.5, 1) / power(along, 0.5, 1)).toFixed(2)} dB from one all along`);
+  assert.ok(phasor(same, 1.5 * f, 0.5, 1).amp < 1e-3 * phasor(same, f, 0.5, 1).amp, 'unchanged, the up-to-down strip rings on, with nothing at 1.5 × the note');
+});
+test('a strip\'s brane moved as it rings glides there, its lines with it: on the circle End b moved from End a\'s place to 90° round splits each pair of winding lines, R²(w + δ)² over the ground at δ = ¼ (1.309 and 3.927 × the note at the golden radius, within 1 ¢), leaving nothing at R² = 2.618 × the note, the oscillations\' line on the note, holding its energy, with no hit', () => {
+  const f = keyFreq(45), t = at(0.3), r2 = 1.618034 ** 2, d = 0.25;
+  const x = mono(stripP({ radius: 1.618034 }), [[0, 'on', 45, 1], [t, 'param', 'braneAtB', 90]], 1);
+  assert.ok(phasor(x, r2 * f, 0.05, 0.25).amp > 0.1 * Math.sqrt(power(x, 0.05, 0.25)), 'together: a line at R² × the note');
+  for (const w of [1, -1]) {
+    const k = r2 * ((w - d) ** 2 - d * d); // (δ = (φ_a − φ_b)/360° = −¼: the ground the string w = 0, h = R²δ²)
+    assert.ok(Math.abs(cents(peak(x, k * f, 0.5, 1), k * f)) < 1, `w = ${w}: at ${k.toFixed(3)} × the note, ${cents(peak(x, k * f, 0.5, 1), k * f).toFixed(2)} ¢`);
+  }
+  assert.ok(Math.abs(cents(peak(x, f, 0.5, 1), f)) < 1, 'the note on the note');
+  assert.ok(phasor(x, r2 * f, 0.5, 1).amp < 1e-3 * phasor(x, f, 0.5, 1).amp, 'nothing left at R² × the note');
+  const [lo, hi] = swing(x, mono(stripP({ radius: 1.618034 }), [[0, 'on', 45, 1]], 1), t - 0.02, t + 0.2);
+  assert.ok(lo > -2 && hi < 2, `through the glide ${lo.toFixed(2)} to ${hi.toFixed(2)} dB beyond the strip left alone`);
+  const there = mono(stripP({ radius: 1.618034, braneAtB: 90 }), [[0, 'on', 45, 1]], 1);
+  assert.ok(Math.abs(dB(power(x, 0.5, 1) / power(there, 0.5, 1))) < 0.2, `${dB(power(x, 0.5, 1) / power(there, 0.5, 1)).toFixed(2)} dB from a strip struck there`);
 });
 test('a strip\'s two ends are part of the ring (End a and End b, in The ring, shown on a strip alone), and a quench\'s boundary state is the strike\'s (in The key, shown under a quench alone): each plays only where it is shown (bit for bit)', () => {
   const group = (id) => GROUPS.find((g) => g.params.some((q) => q.id === id)).title, param = (id) => GROUPS.flatMap((g) => g.params).find((q) => q.id === id);
