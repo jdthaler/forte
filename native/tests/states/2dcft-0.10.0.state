@@ -1,5 +1,5 @@
-forte 2dcft 0.9.0
-theory 5
+forte 2dcft 0.10.0
+theory 13
 below 0
 one 0
 above 0
@@ -10,7 +10,8 @@ k 5
 p 5
 ck 3
 cl 3
-radius 2
+charge 1
+radius 1.618034
 lock 0
 mass 0
 gauge 0
@@ -18,10 +19,10 @@ shape 0
 channel 0
 flux 0
 rotation 0
-ringTemp 1
+ringTemp 0.16
 cooling 3
-probe 5
-twist 2
+probe 0
+twist 0
 momentum 1
 winding 0
 primary 1
@@ -67,4 +68,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 73
+preset 76

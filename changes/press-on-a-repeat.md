@@ -1,5 +1,0 @@
-# Press on a quickly repeated note
-
-### Forte (patch)
-- **A note played again quickly presses as the first did, from an MPE controller:** a channel's pressure, bend and slide now move its note only until its note-off, as the MPE specification has it, and a note struck on a key that another channel still holds (a repeat whose note-off comes late, a second finger landing on the key) takes the key's expression from it. Before, the first note's channel went on steering the key, so its pressure falling as the finger lifted pulled the new note's press back to nothing. A note let go with its pressure still up leaves its key unpressed, and a pressure sent on a channel before its note-on is where the note starts. On the site and in the plugins alike (shared/mpe.js, forte/mpe.h), and for the notes the AU and VST3 wrappers hand over as note events too.
-- **A finger leaning on an on-screen key stops pressing when it lifts** or glides to the next key, on every page and in the plugin window: the next note on that key used to start already pressed, so leaning into it did nothing more.
