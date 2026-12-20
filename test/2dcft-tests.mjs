@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -1874,6 +1874,81 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3 })), 'none');
   assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 2 })), { theory: 'circle', radius: Math.SQRT2, lock: 0 }, 'R² = 2 is past a lock at 2');
   assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 24 })), { theory: 'circle', radius: Math.SQRT2 }, 'and held by a lock at 24');
+});
+const param = (id) => GROUPS.flatMap((g) => g.params).find((p) => p.id === id);
+test('the Probe list offers what the theory has: the modulus on the two lines (∂X∂̄X) and on T, O and I (Σ JᵃJ̄ᵃ), a quench everywhere but T, O and I, the lightest operator and any primary as one entry, and under a mass Heat alone; a probe the theory lacks shows as Heat, which the engine plays', () => {
+  const probe = param('probe'), offered = (o) => probe.options.map(([k]) => k).filter((k) => probe.offers(k, P(o))).join(' ');
+  for (const [o, want] of [[{ theory: 'circle' }, 'heat energy modulus lightest quench'], [{ theory: 'orbifold' }, 'heat energy modulus lightest quench'],
+    [{ theory: 'isolated', isolated: 'octahedral' }, 'heat energy modulus lightest'], [{ theory: 'minimal', series: 'D', m: 5 }, 'heat energy lightest quench'],
+    [{ theory: 'parafermions', k: 5 }, 'heat energy lightest quench'], [{ theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat'], [{ theory: 'circle', radius: Math.SQRT2, mass: -1 }, 'heat']]) {
+    assert.equal(offered(o), want, JSON.stringify(o));
+  }
+  for (const [o, want] of [[{ probe: 'primary' }, 'lightest'], [{ probe: 'lightest' }, 'lightest'], [{ probe: 'modulus', theory: 'minimal' }, 'heat'], [{ probe: 'quench', theory: 'isolated' }, 'heat'],
+    [{ probe: 'energy', theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat'], [{ probe: 'primary', theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat']]) {
+    assert.equal(probe.shows(P(o)), want, JSON.stringify(o));
+    // (what it shows is what the engine plays: a probe the theory lacks heats)
+    if (want === 'heat') { const a = mono(P(o), [[0, 'on', 57, 0.7]], 0.2), b = mono(P({ ...o, probe: 'heat' }), [[0, 'on', 57, 0.7]], 0.2); assert.ok(a.every((v, i) => v === b[i]), `${JSON.stringify(o)} plays Heat`); }
+  }
+  assert.match(probe.optionName('modulus', P({ theory: 'isolated', isolated: 'tetrahedral' })), /Σ JᵃJ̄ᵃ/);
+  assert.match(probe.optionName('modulus', P({ theory: 'orbifold' })), /∂X∂̄X/);
+});
+test('Named primary: each name it offers sets the Probe\'s controls to that primary and names it back, on the circle (J⁺ at R = 1), the orbifold (σ, τ, the cosines), the Ising model (σ = φ₁,₂, ε = φ₁,₃) and the three-state Potts model (its W currents), every theory\'s own list; and the slider of numbers goes to the theory\'s count', () => {
+  primaryList.of = (t) => M.primaries(t);
+  try {
+    const np = param('namedPrimary'), primary = param('primary');
+    const keys = (o) => np.options.map(([k]) => k).filter((k) => np.offers(k, P(o)));
+    for (const o of [{ theory: 'circle', radius: 1 }, { theory: 'circle', radius: 1.618034 }, { theory: 'orbifold', radius: 1.5 }, { theory: 'minimal', series: 'A', m: 3 }, { theory: 'minimal', series: 'D', m: 5 }, { theory: 'parafermions', k: 5 }, { theory: 'isolated', isolated: 'icosahedral' }]) {
+      const t = theoryId(P(o)), n = t === 'circle' || t === 'orbifold' ? null : Math.min(48, M.primaries(t).length);
+      if (n) assert.equal(keys(o).length, n, `${t}: one name for each of its primaries`);
+      for (const k of keys(o)) assert.equal(np.shows(P({ ...o, ...np.sets(k, P(o)) })), k, `${t}: ${k}`);
+      if (n) assert.deepEqual(primary.stops(P({ ...o, probe: 'primary' })), Array.from({ length: n }, (_, i) => i + 1), `${t}: Primary's stops`);
+    }
+    assert.equal(keys({ theory: 'minimal', series: 'A', m: 3 }).map((k) => np.optionName(k, P({ theory: 'minimal', series: 'A', m: 3 }))).join(' | '), 'σ = φ₁,₂, the spin field: h = h̄ = 1/16 (the lightest) | ε = φ₁,₃, the energy field: h = h̄ = 1/2');
+    assert.equal(np.optionName('v11', P({ theory: 'circle', radius: 1 })), 'J⁺, the SU(2) current: h = 1, h̄ = 0');
+    const potts = keys({ theory: 'minimal', series: 'D', m: 5 }).map((k) => np.optionName(k, P({ theory: 'minimal', series: 'D', m: 5 })));
+    assert.ok(potts.some((x) => /^W, the W₃ current: h = 3, h̄ = 0/.test(x)) && potts.some((x) => /^W̄/.test(x)), potts.join(' | '));
+    assert.deepEqual(keys({ theory: 'orbifold' }), ['lightest', 'sigma', 'tau', 'v10', 'v01']);
+    assert.deepEqual(np.sets('lightest', P()), { probe: 'lightest' });
+  } finally { primaryList.of = null; }
+});
+test('the sliders of a few values stop where the theory lets them, one stop each, and every stop plays: m on its series (D from 5, E at 11, 12, 17, 18, 29, 30), the coset\'s l under c = 3/2, a Cardy state on its Kac table or graph', () => {
+  const stops = (id, o) => { const p = param(id); return typeof p.stops === 'function' ? p.stops(P(o)) : Array.from({ length: Math.round((p.max - p.min) / p.step) + 1 }, (_, i) => p.min + i * p.step); };
+  assert.deepEqual(stops('m', { theory: 'minimal', series: 'E' }), [11, 12, 17, 18, 29, 30]);
+  assert.deepEqual(stops('m', { theory: 'minimal', series: 'D' }), Array.from({ length: 26 }, (_, i) => i + 5));
+  assert.equal(stops('m', { theory: 'superconformal', series: 'E' }).length, 28, 'N = 1: no series');
+  for (const [ck, top] of [[1, 28], [2, 28], [3, 4], [4, 3]]) assert.deepEqual(stops('cl', { theory: 'coset', ck }), Array.from({ length: top }, (_, i) => i + 1), `k = ${ck}`);
+  for (const t of ['A5', 'D6', 'E12']) {
+    const o = { ...controlsOf(t), probe: 'quench' }, g = cardyOf(P(o));
+    for (const id of ['cardyR', 'cardyS']) for (const v of stops(id, o)) {
+      const c = cardyOf(P({ ...o, [id]: v }));
+      assert.equal(id === 'cardyR' ? c.r : c.s, v, `${t} ${id} = ${v} is a state of its own`);
+    }
+    assert.equal(stops('cardyR', o).length, g.graph?.side === 'r' ? g.graph.nodes : g.m - 1, `${t}: r`);
+  }
+  for (const m of stops('m', { theory: 'minimal', series: 'E' })) assert.equal(mOf(P({ theory: 'minimal', series: 'E', m })), m);
+  for (const l of stops('cl', { theory: 'coset', ck: 3 })) assert.equal(lOf(P({ theory: 'coset', ck: 3, cl: l })), l);
+  for (const id of ['k', 'p', 'ck', 'lock', 'momentum', 'winding']) assert.ok(param(id).stops === true, `${id}: every step a stop`);
+});
+test('a click in the views strikes with a primary: a Kac cell\'s (its scalar where it has one), and a state\'s family\'s head, the nearest primary below it by whole numbers, a vertex operator on the lines (the positive of ±(m, n)), the twist fields on the orbifold', () => {
+  primaryList.of = (t) => M.primaries(t);
+  try {
+    assert.deepEqual(primaryAt('A3', 1 / 16), { probe: 'primary', primary: 1 });
+    assert.deepEqual(primaryAt('A3', 1 / 2), { probe: 'primary', primary: 2 });
+    assert.equal(primaryAt('A3', 0), null, 'the identity strikes nothing');
+    const potts = M.primaries('D5'), at = (h, hb) => potts.findIndex((f) => Math.abs(f.h - h) < 1e-9 && Math.abs(f.hb - hb) < 1e-9) + 1;
+    assert.deepEqual(primaryAt('D5', 3), { probe: 'primary', primary: at(3, 3) }, 'Potts h = 3: its scalar Y');
+    assert.deepEqual(primaryAt('D5', 3, 0), { probe: 'primary', primary: at(3, 0) }, 'and W, asked for');
+    assert.deepEqual(familyHead('A3', 1, 1 / 16 + 2, 1 / 16 + 1), { probe: 'primary', primary: 1 }, 'L₋₁²L̄₋₁σ');
+    assert.deepEqual(familyHead('A3', 1, 1 / 2 + 1, 1 / 2), { probe: 'primary', primary: 2 });
+    assert.equal(familyHead('A3', 1, 2, 0), null, 'T: the identity\'s');
+    const R = 1.618034, v = (m, n) => [(m / R + n * R) ** 2 / 4, (m / R - n * R) ** 2 / 4];
+    const [h, hb] = v(2, 1);
+    assert.deepEqual(familyHead('circle', R, h + 1, hb), { probe: 'primary', momentum: 2, winding: 1 });
+    assert.deepEqual(familyHead('circle', R, ...v(-1, 0)), { probe: 'primary', momentum: 1, winding: 0 }, '(−1, 0) and (1, 0): one family');
+    assert.deepEqual(familyHead('orbifold', R, 1 / 16 + 1, 1 / 16), { probe: 'primary', twist: 'sigma' });
+    assert.deepEqual(familyHead('orbifold', R, 9 / 16, 9 / 16), { probe: 'primary', twist: 'tau' });
+    assert.deepEqual(familyHead('orbifold', R, ...v(1, 0)), { probe: 'primary', momentum: 1, winding: 0, twist: 'untwisted' });
+  } finally { primaryList.of = null; }
 });
 test('the Radius readout shows the R² the lock holds the ring on, and the knob\'s own radius with the lock off, off the two lines, and wherever the other settings are not given (the plugins\' text, its widest)', () => {
   const radius = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'radius');

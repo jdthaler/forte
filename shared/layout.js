@@ -34,7 +34,7 @@
 // shared/nav.js, so it runs before the page's own scripts. Other code can add its own
 // tools to either bar: barTools('views') or barTools('controls').
 
-import { rotaryKnob } from './faces.js';
+import { rotaryKnob, fillOf } from './faces.js';
 import { focusedByPointer, unfocus } from './focus.js';
 import { installDropdowns } from './dropdown.js';
 import { inPlugin } from './in-plugin.js';
@@ -495,11 +495,13 @@ function twin(p) {
   const valA = p.querySelector('.val'), valB = t.querySelector('.val');
   // the page's control → the twin
   const pull = () => {
+    if (range && b.max !== a.max) b.max = a.max; // (a slider whose stops follow the settings)
     if (check) b.checked = a.checked;
     else b.value = a.value;
     b.disabled = a.disabled;
     if (range) {
-      b.style.setProperty('--fill', a.style.getPropertyValue('--fill') || `${+a.value / 10}%`);
+      b.style.setProperty('--fill', a.style.getPropertyValue('--fill') || fillOf(a));
+      if (a.style.getPropertyValue('--stops') !== b.style.getPropertyValue('--stops')) b.style.setProperty('--stops', a.style.getPropertyValue('--stops'));
       const vt = a.getAttribute('aria-valuetext');
       if (vt !== null) b.setAttribute('aria-valuetext', vt);
       turn?.();
@@ -510,7 +512,7 @@ function twin(p) {
   onAssign(a, check ? 'checked' : 'value', pull);
   if (a.tagName === 'SELECT') onAssign(a, 'selectedIndex', pull);
   for (const ev of ['input', 'change']) a.addEventListener(ev, pull);
-  new MutationObserver(pull).observe(p, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'style', 'aria-valuetext'] });
+  new MutationObserver(pull).observe(p, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'style', 'aria-valuetext', 'max'] });
   // the twin → the page's control, then its own event there
   const push = (type) => () => {
     if (check) a.checked = b.checked;
@@ -521,7 +523,7 @@ function twin(p) {
   b.addEventListener('input', push('input'));
   b.addEventListener('change', push('change'));
   if (range) b.addEventListener('dblclick', () => a.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
-  if (range) b.addEventListener('input', () => b.style.setProperty('--fill', `${+b.value / 10}%`));
+  if (range) b.addEventListener('input', () => b.style.setProperty('--fill', fillOf(b)));
   pull();
   return t;
 }

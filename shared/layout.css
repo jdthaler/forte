@@ -517,6 +517,11 @@ body[data-instrument] input[type=range] {
   --fill: 0%; -webkit-appearance: none; appearance: none; height: 24px; margin: 3px 0 0; padding: 0; cursor: pointer;
   background: linear-gradient(90deg, #4a4a53 1px, transparent 1px) 7px 100% / calc((100% - 15px) / 10) 4px repeat-x;
 }
+/* a slider of a few values (data-stops, shared/shell.js): its scale marks each, where the cap clicks in (--stops,
+   the number of spaces between them; the cap's centre travels from 7px to 7px short of the end) */
+body[data-instrument] input[type=range][data-stops] {
+  background: repeating-linear-gradient(90deg, #9a9aa3 0 1px, transparent 1px calc((100% - 1px) / var(--stops, 1))) 7px 100% / calc(100% - 14px) 6px no-repeat;
+}
 body[data-instrument] input[type=range]::-webkit-slider-runnable-track {
   height: 6px; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06);
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, #000) 0 var(--fill), #08080a var(--fill));
