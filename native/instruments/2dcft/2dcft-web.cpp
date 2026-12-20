@@ -101,27 +101,30 @@ FORTE_EXPORT int cft_virasoro_primaries(int t, double R, double D, double *out, 
 // each reading readR, readL (Read) with an operator of its own opR, opL (EarOp, with T + T̄ at the strike): (key,
 // frequency, amplitude, the right's weight re and im, the left's re and im) for each line in out, then the power of
 // all of them at out[7K]. (tau in seconds: the engine's is its Probe time over the note's frequency.)
-// (flux: Φ/Φ₀ through the ring, as the engine's: the lines at R, under the flux given)
+// (flux: Φ/Φ₀ through the ring, as the engine's: the lines at R, under the flux given; madeAt > 0: the spectrum made
+// at that radius and its lines moved to R, as a ring's between the engine's computings of its weights, probeW)
 FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out, int qm, int qn, int qs, int qi, double flux,
-                                 double thetaL, int readL, int readR, int opL, int opR) {
+                                 double thetaL, int readL, int readR, int opL, int opR, double madeAt) {
   static EarWork *ew = new EarWork();
   static ProbeSpectrum *S = new ProbeSpectrum();
   static Scratch *scratch = new Scratch();
   const Probe pr = probeOf(p);
   const Theory th = theoryOf(t);
   const Primary q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi));
-  if (th != CIRCLE && th != ORBIFOLD) R = 1;
-  const double beta = probeBeta(pr, th, R, kT, omega, q);
+  if (th != CIRCLE && th != ORBIFOLD) R = madeAt = 1;
+  const double Rm = madeAt > 0 ? madeAt : R, beta = probeBeta(pr, th, Rm, kT, omega, q);
   const double a = th == CIRCLE ? fluxOf(flux) : 0;
   opL = earOpOf(opL, pr, th); opR = earOpOf(opR, pr, th);
   const bool boson = th == CIRCLE && (opL == EAR_MOD || opL == EAR_J || opL == EAR_JB || opR == EAR_MOD || opR == EAR_J || opR == EAR_JB);
-  S->probe = pr; S->primary = q; S->theory = th; S->R = pr == PRIMARY || boson ? R : dual(R); S->beta = beta > 0 && probeHot(pr, th, q) ? beta : 0; S->flux = a;
+  S->probe = pr; S->primary = q; S->theory = th; S->R = pr == PRIMARY || boson ? Rm : dual(Rm); S->beta = beta > 0 && probeHot(pr, th, q, Rm) ? beta : 0; S->flux = a;
   S->omega = S->beta > 0 ? omega : 0;
-  S->tau = (S->beta > 0 && pr == PRIMARY) || (a != 0 && (pr == PRIMARY || pr == LIGHTEST)) ? tau * f : 0; // (in periods of the note, as the engine's)
+  S->tau = (S->beta > 0 && (pr == PRIMARY || (pr == LIGHTEST && th == ORBIFOLD))) || (a != 0 && (pr == PRIMARY || pr == LIGHTEST)) ? tau * f : 0; // (in periods of the note, as the engine's)
   S->ears[0] = {-thetaL, readL, opL}; S->ears[1] = {theta, readR, opR};
   S->theta = theta != 0 ? std::abs(theta) : std::abs(thetaL);
-  S->n = probeLines(pr, th, R, S->beta, S->omega, S->theta, D_MAX, S->lines.data(), PROBE_LINES, work(), nullptr, q, reachOf(S->tau, probeNote(pr, th, R, q)), a);
-  pickupWeights(*S, probeNote(pr, th, R, q), work(), *ew);
+  const double note = probeNote(pr, th, Rm, q);
+  S->D = S->beta > 0 && th != CIRCLE && pr != MODULUS ? reachedD(reachOf(S->tau, note), note, f) : D_MAX; // (as the engine's)
+  S->n = probeLines(pr, th, Rm, S->beta, S->omega, S->theta, S->D, S->lines.data(), PROBE_LINES, work(), nullptr, q, reachOf(S->tau, note), a);
+  pickupWeights(*S, probeNote(pr, th, Rm, q), work(), *ew);
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K), lre(K), lim(K);
   double total = 0;
@@ -135,6 +138,14 @@ FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega, d
 // the β of a mean Δ; and its kinds of state up to D, (key, m, N, twisted, Δ, weight) each. The boundary state
 // (Boundary) is the last four arguments: Neumann (or Dirichlet), its place on the orbifold, a minimal model's (r, s).
 FORTE_EXPORT int cft_quenchable(int t) { return quenchable(theoryOf(t)); }
+// Whether a strike with the probe finds the ring warm, at a Ring temperature above 0 (2dcft-model.h probeHot), as the
+// engine has it: T + T̄ everywhere; on the circle every probe; on the orbifold the modulus, the lightest, σ and its
+// cosines up to WARM_H at R; on the Ising model σ and ε
+FORTE_EXPORT int cft_probe_hot(int p, int t, double R, int qm, int qn, int qs, int qi) {
+  const Theory th = theoryOf(t);
+  const Probe pr = probeOf(p);
+  return probeHot(pr, th, keptPrimary(th, pr, primaryArg(qm, qn, qs, qi)), th == CIRCLE || th == ORBIFOLD ? R : 1);
+}
 FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) { return probeExists(probeOf(p), theoryOf(t), keptPrimary(theoryOf(t), probeOf(p), primaryArg(qm, qn, qs, qi))); }
 // the minimal models (2dcft-minimal.h): c, m, the series ('A', 'D', 'E' as a char code; 0 on c = 1), the Kac
 // table's labels and their h, the S-matrix, the vacuum's label and each label's (r, s) as 64r + s, the lightest

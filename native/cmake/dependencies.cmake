@@ -21,7 +21,7 @@ target_compile_definitions(forte_eigen INTERFACE EIGEN_MPL2_ONLY EIGEN_NO_DEBUG)
 # The 2D CFT model (MIT), shared with PhuzzBox's Conformal Ring: the 2d CFTs' catalog, ring and probes
 # (native/instruments/2dcft). Its own repository's tests check it; set FETCHCONTENT_SOURCE_DIR_CFT to a
 # checkout to work on it and the instrument at once.
-forte_fetch(cft https://github.com/jdthaler/2dcft b8dffc2aaec1f3efe1e3b698652075951950669d)
+forte_fetch(cft https://github.com/jdthaler/2dcft 97e4353a72dd498b2c597fc389a467b4dc565114)
 add_subdirectory(${cft_SOURCE_DIR} ${CMAKE_BINARY_DIR}/cft EXCLUDE_FROM_ALL)
 
 if (FORTE_PLUGINS)

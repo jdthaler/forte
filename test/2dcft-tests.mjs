@@ -1004,6 +1004,64 @@ test('detailed balance (KMS): what a hot ring gives back at w is e^(−βw) of w
     }
   }
 });
+// ---- Warm probes past the circle (2dcft-model.h probeHot, 2dcft-warm.h) ----
+const WARM = [['modulus', 'orbifold', {}, 1.37], ['lightest', 'orbifold', {}, 1.37], ['lightest', 'orbifold', {}, 2.5], ['primary', 'orbifold', { sector: 1 }, 1.9], ['primary', 'orbifold', { m: 1, n: 0 }, 1.37],
+  ['primary', 'orbifold', { m: 1, n: 1 }, 1.37], ['primary', 'orbifold', { m: 0, n: 1 }, 0.8], ['lightest', 'A3', {}, 1], ['primary', 'A3', { index: 2 }, 1]];
+test('warm probes past the circle: the orbifold\'s modulus, lightest operator, twist field σ and cosines, and the Ising model\'s σ and ε, hold detailed balance line by line (to 1e-9; σ\'s weakest partners are kept down to 1e-11 of all its lines) and go over to their cold families as the ring cools (β = 800)', () => {
+  for (const [probe, t, primary, R] of WARM) {
+    for (const beta of [0.5, 1.4, 3]) {
+      const S = M.probeSpectrum({ probe, theory: t, R, beta, theta: 0.4, D: 40, primary }), total = S.lines.reduce((a, l) => a + l.pa + l.pe, 0);
+      assert.ok(S.lines.length > 0 && S.lines.every((l) => l.pa >= 0 && l.pe >= 0), `${probe} on ${t}: weights ≥ 0`);
+      for (const l of S.lines) {
+        const s = l.pa + l.pe, q = Math.exp(-beta * l.w);
+        for (const [g, a] of [[l.pe, l.pa], [l.xe[0], l.xa[0]], [l.xe[1], l.xa[1]]]) assert.ok(Math.abs(g - q * a) < 1e-9 * s + 1e-11 * total, `${probe} ${JSON.stringify(primary)} on ${t} at β ${beta}, ${l.w}: ${g} vs ${q * a}`);
+      }
+    }
+    const cold = M.probeSpectrum({ probe, theory: t, R, theta: 0.3, D: 12, primary }), hot = M.probeSpectrum({ probe, theory: t, R, beta: 800, theta: 0.3, D: 12, primary });
+    assert.notDeepEqual(hot.lines, cold.lines, `${probe} on ${t}: computed warm`);
+    for (const l of cold.lines.filter((x) => x.w <= 12)) {
+      const h = hot.lines.find((x) => Math.abs(x.w - l.w) < 1e-9);
+      near(h.pa, l.pa, 1e-9, `${probe} ${JSON.stringify(primary)} on ${t} at ${l.w}`);
+      for (const c of [0, 1]) assert.ok(Math.abs(h.xa[c] - l.xa[c]) < 1e-9 * l.pa, `${probe} on ${t}: spins at ${l.w}`);
+    }
+  }
+  // the excited twist field τ, the other minimal models' operators and a cosine past h = 3/2 still strike a cold ring
+  for (const [probe, t, primary, R] of [['primary', 'orbifold', { sector: 2 }, 1.5], ['lightest', 'A4', {}, 1], ['primary', 'D5', { index: 2 }, 1], ['primary', 'orbifold', { m: 3, n: 0 }, 1]]) {
+    assert.deepEqual(M.probeSpectrum({ probe, theory: t, R, beta: 1, primary }).lines, M.probeSpectrum({ probe, theory: t, R, primary }).lines, `${probe} ${JSON.stringify(primary)} on ${t}`);
+    assert.equal(M.probeHot(probe, t, R, primary), false, `${probe} ${JSON.stringify(primary)} on ${t}: cold`);
+  }
+});
+test('the orbifold at R = 1 is the circle at R = 2 (Ginsparg): its twist field σ, warm, turning or not, rings as the circle\'s lightest operator there, cos(X/2), both h = h̄ = 1/16, line by line (to 1e-9 of all)', () => {
+  for (const [beta, omega, th] of [[2, 0, 0.4], [3, 0.3, 1.1], [4, -0.4, 0.2]]) {
+    const a = M.probeSpectrum({ probe: 'primary', theory: 'orbifold', R: 1, beta, omega, theta: th, D: 30, primary: { sector: 1 } }), b = M.probeSpectrum({ probe: 'lightest', R: 2, beta, omega, theta: th, D: 30 });
+    const total = b.lines.reduce((s, l) => s + l.pa + l.pe, 0);
+    for (const l of b.lines) {
+      const x = a.lines.find((y) => Math.abs(y.w - l.w) < 1e-9);
+      if (!x) { assert.ok(l.pa + l.pe < 1e-12 * total, `β ${beta} Ω ${omega}: the circle's line at ${l.w}`); continue; }
+      for (const [u, v] of [[x.pa, l.pa], [x.pe, l.pe], [x.xa[0], l.xa[0]], [x.xa[1], l.xa[1]], [x.xe[0], l.xe[0]], [x.xe[1], l.xe[1]]]) assert.ok(Math.abs(u - v) < 1e-9 * total, `β ${beta} Ω ${omega} at ${l.w}: ${u} vs ${v}`);
+    }
+  }
+});
+test('Ring temperature shows where a probe\'s warm sound is computed, as the engine has it (probeHot): T + T̄ everywhere, every probe on the circle, the orbifold\'s modulus, lightest operator, σ and cosines up to h, h̄ ≤ 3/2 at the ring\'s radius (not τ), the Ising model\'s σ and ε; and a ring whose radius moves between the engine\'s computings of its weights plays its lines where a ring struck there would (σ\'s jumps to the twisted sector too)', () => {
+  const show = GROUPS.flatMap((g) => g.params).find((q) => q.id === 'ringTemp').showIf;
+  let warm = 0;
+  for (const t of ['circle', 'orbifold', 'A3', 'A4', 'D5', 'E11', 'tetrahedral', 'Z5', 'N5']) for (const probe of ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary']) for (const radius of [1, 1.2, 1.7, 2.45, 2.5, 4]) {
+    for (const [momentum, winding, twist, primary] of [[1, 0, 'untwisted', 1], [2, 0, 'untwisted', 2], [0, 1, 'untwisted', 3], [1, 1, 'untwisted', 1], [3, 0, 'untwisted', 1], [0, 0, 'untwisted', 1], [1, 0, 'sigma', 1], [1, 0, 'tau', 2]]) {
+      const p = P({ ...theoryP(t), probe, radius, momentum, winding, twist, primary }), q = { m: momentum, n: winding, sector: twist, index: primary }, id = theoryId(p);
+      const want = probe !== 'heat' && probe !== 'quench' && M.probeExists(probe, id, q) && M.probeHot(probe, id, radiusOf(p), q);
+      assert.equal(show(p), want, `${probe} ${JSON.stringify(q)} on ${id} at R = ${radius}`);
+      warm += want && id !== 'circle' && probe !== 'energy';
+    }
+  }
+  assert.ok(warm > 50, `${warm} warm operator probes past the circle`);
+  for (const [probe, theory, primary, madeAt, R] of [['lightest', 'orbifold', {}, 1.3, 1.4], ['lightest', 'orbifold', {}, 2.6, 2.8], ['lightest', 'orbifold', {}, 0.7, 0.75], ['primary', 'orbifold', { sector: 1 }, 1.3, 1.45], ['primary', 'orbifold', { sector: 1 }, 0.8, 0.7],
+    ['primary', 'orbifold', { m: 1, n: 0 }, 1.3, 1.4], ['primary', 'orbifold', { m: 1, n: 1 }, 0.9, 0.85], ['modulus', 'orbifold', {}, 1.3, 1.5], ['lightest', 'circle', {}, 1.3, 1.4], ['primary', 'circle', { m: 2, n: 1 }, 1.3, 1.35]]) {
+    const o = { probe, theory, R, kT: 1, primary, K: 400, f: 100, theta: 0.5 }, fresh = M.probeLines(o).lines, moved = M.probeLines({ ...o, madeAt }).lines;
+    let common = 0;
+    for (const l of moved) { const x = fresh.find((y) => y.key === l.key); if (x) { common++; near(l.f, x.f, 1e-12, `${probe} ${JSON.stringify(primary)} on ${theory}, made at ${madeAt}, at ${R}: key ${l.key}`); } }
+    assert.ok(common >= 0.9 * fresh.length, `${probe} on ${theory}: ${common} of ${fresh.length} lines in both`);
+  }
+});
 test('the modulus on a hot turning circle: its lines sum to the torus\'s own correlator at imaginary time, ⟨(α_0² + J_L)(ᾱ_0² + J_R)⟩, each current\'s by the method of images, Σ_j g(x + jβ) + g(jβ − x), g = e^(−y)/(1 − e^(−y))² (to 1e-8)', () => {
   // (u well inside 0 < u < β_L, β_R, where the lines' sum converges fast)
   for (const [R, beta, omega, th] of [[1.37, 2, 0.3, 0.5], [2.5, 2, -0.4, 1.1]]) {
@@ -1039,7 +1097,7 @@ test('the lightest operator, cos(X/R), on a hot turning circle: its lines sum to
     }
   }
 });
-test('hot spectra go over to the cold families as the ring cools (β = 200), and away from the circle the modulus and the lightest operator are taken cold', () => {
+test('hot spectra go over to the cold families as the ring cools (β = 200), and on T, O and I the modulus and the lightest operator are taken cold', () => {
   for (const probe of ['energy', 'modulus', 'lightest']) {
     const cold = M.probeSpectrum({ probe, R: 1.3, theta: 0.3, D: 12 }), hot = M.probeSpectrum({ probe, R: 1.3, beta: 200, theta: 0.3, D: 12 });
     for (const l of cold.lines) {
@@ -1055,7 +1113,7 @@ test('hot spectra go over to the cold families as the ring cools (β = 200), and
         for (const c of [0, 1]) assert.ok(Math.abs(h.xa[c] - l.xa[c]) < 1e-9 * l.pa, `${JSON.stringify(primary)} spins at ${l.w}: ${h.xa[c]} vs ${l.xa[c]}`);
       }
     }
-    for (const t of ['orbifold', ...SOLIDS]) {
+    for (const t of SOLIDS) {
       if (probe === 'energy') continue;
       const a = M.probeSpectrum({ probe, theory: t, R: 1.3, beta: 1 }), b = M.probeSpectrum({ probe, theory: t, R: 1.3 });
       assert.deepEqual(a.lines, b.lines, `${probe} on ${t}`);
@@ -1320,7 +1378,11 @@ const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: th
 test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, the strike\'s energy shared among them (the strongest 96 played, with the others\' share)', () => {
   for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, ...controlsOf('octahedral') }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 },
     { probe: 'primary', momentum: 1, winding: 1, radius: 1, ringTemp: 1, pulse: 0.03 }, { probe: 'primary', momentum: 2, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.02, dense: true }, { probe: 'primary', momentum: 1, winding: 1, radius: 2.2 }, { probe: 'primary', ...controlsOf('D5'), primary: 7, pulse: 0.03 }, { probe: 'primary', theory: 'orbifold', twist: 'tau', radius: 1.5 },
-    { probe: 'lightest', flux: 0.3, ringTemp: 1 }, { probe: 'lightest', flux: 0.5, radius: 1.3 }, { probe: 'energy', flux: 0.4, radius: 2.2 }, { probe: 'modulus', flux: 0.25, ringTemp: 1.2, rotation: 0.3 }, { probe: 'primary', momentum: 1, winding: 1, radius: 1.3, flux: 0.4, pulse: 0.03 }, { probe: 'primary', momentum: 0, winding: 1, radius: 1.6, flux: 0.3, ringTemp: 1, pulse: 0.03 }]) {
+    { probe: 'lightest', flux: 0.3, ringTemp: 1 }, { probe: 'lightest', flux: 0.5, radius: 1.3 }, { probe: 'energy', flux: 0.4, radius: 2.2 }, { probe: 'modulus', flux: 0.25, ringTemp: 1.2, rotation: 0.3 }, { probe: 'primary', momentum: 1, winding: 1, radius: 1.3, flux: 0.4, pulse: 0.03 }, { probe: 'primary', momentum: 0, winding: 1, radius: 1.6, flux: 0.3, ringTemp: 1, pulse: 0.03 },
+    // warm past the circle (2dcft-warm.h)
+    { probe: 'lightest', theory: 'orbifold', radius: 1.3, ringTemp: 1, pulse: 0.02 }, { probe: 'primary', theory: 'orbifold', twist: 'sigma', radius: 1.7, ringTemp: 1.5, pulse: 0.02 }, { probe: 'lightest', theory: 'orbifold', radius: 2.6, ringTemp: 1, pulse: 0.03 },
+    { probe: 'primary', theory: 'orbifold', twist: 'untwisted', momentum: 1, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.03 }, { probe: 'modulus', theory: 'orbifold', radius: 1.7, ringTemp: 1, rotation: 0.3 }, { probe: 'lightest', ...controlsOf('A3'), ringTemp: 1.5, pulse: 0.02 },
+    { probe: 'primary', ...controlsOf('A3'), primary: 2, ringTemp: 0.8 }]) {
     const params = P({ cooling: 20, pickupR: 0, energy: 6, ...o }), f = keyFreq(45);
     const x = o.dense ? null : mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
     // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
@@ -2613,6 +2675,36 @@ test('CPU: ten rings struck by the lightest operator on a hot turning circle, ea
   assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
 });
 
+test('CPU: ten rings struck by the lightest operator on a hot turning orbifold, its twist field σ, each slid to its own rim speed as the wheel moves the radius, render in under 30 % of real time', () => {
+  const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL), o = { theory: 'orbifold', probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20 };
+  e.setParams(P(o));
+  for (let i = 0; i < 10; i++) e.noteOn(40 + 3 * i, 1);
+  for (let b = 0; b < 40; b++) e.process(bL, bR, BL);
+  const n = Math.round(FS / BL), t0 = performance.now();
+  for (let b = 0; b < n; b++) {
+    for (let i = 0; i < 10; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 0.05 * i + (0.3 * b) / n });
+    e.setParams(P({ ...o, radius: 1.2 + (0.5 * b) / n }));
+    e.process(bL, bR, BL);
+  }
+  const share = (performance.now() - t0) / 1000;
+  assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
+});
+// (a cosine's twisted sectors, summed at the ring's temperature on 1024 or 2048 points, cost the most: 2dcft-warm.h;
+// each ring's about three times the circle's vertex operator's)
+test('CPU: five rings struck by a cosine on a warm turning orbifold (momentum and winding 1, kT one quantum), each slid to its own rim speed as the wheel moves the radius, render in under 45 % of real time', () => {
+  const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL), o = { theory: 'orbifold', probe: 'primary', momentum: 1, winding: 1, ringTemp: 1, rotation: 0.5, cooling: 20 };
+  e.setParams(P(o));
+  for (let i = 0; i < 5; i++) e.noteOn(40 + 3 * i, 1);
+  for (let b = 0; b < 40; b++) e.process(bL, bR, BL);
+  const n = Math.round(FS / BL), t0 = performance.now();
+  for (let b = 0; b < n; b++) {
+    for (let i = 0; i < 5; i++) e.handle({ type: 'slide', key: 40 + 3 * i, value: 0.05 * i + (0.3 * b) / n });
+    e.setParams(P({ ...o, radius: 1.2 + (0.5 * b) / n }));
+    e.process(bL, bR, BL);
+  }
+  const share = (performance.now() - t0) / 1000;
+  assert.ok(share < 0.45, `${(100 * share).toFixed(1)} % of real time`);
+});
 test('CPU: ten rings struck by the lightest operator on a hot turning circle under a flux, each slid along its key (A slide moves the flux) as the wheel moves the radius, render in under 30 % of real time', () => {
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL), o = { probe: 'lightest', ringTemp: 3, rotation: 0.5, cooling: 20, slideTo: 'flux', flux: 0.1 };
   e.setParams(P(o));

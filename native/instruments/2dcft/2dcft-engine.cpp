@@ -10,6 +10,7 @@
 #include "forte/dsp.h"
 #include "forte/fdlibm.h"
 #include "forte/lift.h"
+#include "2dcft-warm.h" // (the hot twist field's line keys: warm::TWIST)
 
 namespace forte::cft {
 
@@ -783,6 +784,11 @@ Primary keptPrimary(Theory t, Probe p, const Primary &q) {
 
 // what a pulse τ periods of the note long reaches of a line at w, as e^(−reach·w²) (2dcft-model.h probeLines)
 double reachOf(double tau, double note) { return tau > 0 && note > 0 ? (TAU * tau / note) * (TAU * tau / note) : 0; }
+double reachedD(double reach, double note, double fKey) {
+  if (!(reach > 0) || !(note > 0)) return D_MAX;
+  const double w0 = note * std::max(1.0, fKey > 0 ? 4 * F_LOW / fKey : 1.0);
+  return std::min(D_MAX, std::ceil(std::sqrt(w0 * w0 + REACHED / reach))); // (whole, so that a radius moving moves it seldom)
+}
 
 double primaryCode(const Primary &q) { return (q.m + 32) + 64 * (q.n + 32) + 4096 * q.sector + 16384 * q.index; }
 
@@ -801,8 +807,17 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a) {
     const int N = static_cast<int>(key % 512) - 256, k = static_cast<int>((key / 512) % 2048) - 1024, j = static_cast<int>(key / (512 * 2048)) - 256;
     return std::abs(A * mq * (j + 2 * sg * a) + B * nq * k + N);
   }
+  // the orbifold's twist field σ, hot (its own probe or the lightest up to r = 2): each line a jump |1/8 + K − m²/2r² −
+  // n²r²/2| between a state of the circle's lattice and the twisted sector's (2dcft-warm.h twistLines), at r = dual(R)
+  if (S.theory == ORBIFOLD && S.beta > 0 && (l.key & warm::TWIST) && (S.probe == LIGHTEST || S.probe == PRIMARY)) {
+    const double r = dual(R);
+    if (r == S.R) return l.w;
+    const int m = static_cast<int>((l.key >> 22) & 0xff), n = static_cast<int>((l.key >> 14) & 0xff), K = static_cast<int>(l.key & 0x3fff) - 8192;
+    return std::abs(0.125 + K - m * m / (2 * r * r) - n * n * r * r / 2);
+  }
   if (S.probe == PRIMARY) {
-    // a vertex operator's lines move with R; the others' do not
+    // a vertex operator's lines move with R (on the orbifold its cosine's, the twisted sector's at whole w among them:
+    // keyed j = k = 0); the others' do not
     if ((S.theory != CIRCLE && !(S.theory == ORBIFOLD && S.primary.sector == 0)) || R == S.R) return l.w;
     if (S.beta > 0) {
       const int N = static_cast<int>(l.key % 512) - 256, k = static_cast<int>((l.key / 512) % 2048) - 1024, j = static_cast<int>(l.key / (512 * 2048)) - 256;
@@ -815,7 +830,8 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a) {
   }
   if (S.probe != LIGHTEST || (S.theory != CIRCLE && S.theory != ORBIFOLD) || dual(R) == S.R) return l.w;
   const double delta = gapOf(S.theory, R);
-  if (S.beta > 0) return (static_cast<int>(l.key / 4096) - 2048) * delta + (static_cast<int>(l.key % 4096) - 2048); // jΔ + N
+  // jΔ + N (on the hot orbifold past r = 2, cos(X/r)'s: Δ = 1/2r², the twisted sector's at j = 0)
+  if (S.beta > 0) return (static_cast<int>(l.key / 4096) - 2048) * (S.theory == ORBIFOLD ? 1 / (2 * dual(R) * dual(R)) : delta) + (static_cast<int>(l.key % 4096) - 2048);
   return delta + l.key; // a cold family: Δ + N
 }
 
@@ -845,7 +861,7 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
     const ProbeLine *src = S.lines.data();
     int nX = n;
     if (std::abs(phi) != S.theta) {
-      nX = probeLines(S.probe, S.theory, S.R, S.beta, S.omega, std::abs(phi), D_MAX, ew.lines.data(), PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
+      nX = probeLines(S.probe, S.theory, S.R, S.beta, S.omega, std::abs(phi), S.D, ew.lines.data(), PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
       src = ew.lines.data();
     }
     for (int i = 0, j = 0; i < n; i++) {
@@ -1114,28 +1130,32 @@ void CftEngine::allNotesOff() {
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
 // longest ago). What it does not depend on is left out of its name, so that more rings share it.
-const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q, double tau, double flux) {
-  const bool hot = beta > 0 && probeHot(p, t, q);
+const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q, double tau, double flux, double fKey) {
+  const bool hot = beta > 0 && probeHot(p, t, q, R);
   if (!hot) { beta = 0; omega = 0; }
   const double a = t == CIRCLE && p != HEAT && p != QUENCH ? fluxOf(flux) : 0;
-  // (a hot vertex operator has more lines than are kept: those its pulse reaches are, so the pulse names it too; under
-  // a flux, cos(X/R) and every vertex operator, cold too, are summed so)
-  if (!(hot && p == PRIMARY) && !(a != 0 && (p == PRIMARY || p == LIGHTEST))) tau = 0;
+  // (a hot vertex operator has more lines than are kept: those its pulse reaches are, so the pulse names it too, and so
+  // the orbifold's hot lightest, σ or cos(X/r) with its twisted sectors; under a flux, cos(X/R) and every vertex
+  // operator, cold too, are summed so)
+  if (!(hot && (p == PRIMARY || (p == LIGHTEST && t == ORBIFOLD))) && !(a != 0 && (p == PRIMARY || p == LIGHTEST))) tau = 0;
   // R and 1/R are one theory (but a vertex operator's (m, n) at R is (n, m) at 1/R: its own R; and the boson's own
   // operators at a pickup tell them apart, p_L p_R changing sign)
   const bool boson = ears[0].op == EAR_MOD || ears[0].op == EAR_J || ears[0].op == EAR_JB || ears[1].op == EAR_MOD || ears[1].op == EAR_J || ears[1].op == EAR_JB;
-  if (p == PRIMARY) R = t == CIRCLE || (t == ORBIFOLD && q.sector == 0) ? R : 1;
+  // (the orbifold's twist field σ, hot, at dual(R): its lines move with R, as the lightest's)
+  if (p == PRIMARY) R = t == CIRCLE || (t == ORBIFOLD && q.sector == 0) ? R : t == ORBIFOLD && hot ? dual(R) : 1;
   else if (!(boson && t == CIRCLE)) R = onLine(t) && (hot || p == LIGHTEST || a != 0) ? dual(R) : 1;
+  // (a warm ring past the circle's lines made as far as its pulse reaches: reachedD)
+  const double note = probeNote(p, t, R, q), D = hot && t != CIRCLE && p != MODULUS ? reachedD(reachOf(tau, note), note, fKey) : D_MAX;
   for (ProbeSpectrum &S : spectra) {
-    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.ears[0] == ears[0] && S.ears[1] == ears[1] && S.tau == tau && S.flux == a) { S.used = ++uses; return S; }
+    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.ears[0] == ears[0] && S.ears[1] == ears[1] && S.tau == tau && S.flux == a && S.D == D) { S.used = ++uses; return S; }
   }
   ProbeSpectrum *S = &spectra[0];
   for (ProbeSpectrum &x : spectra) if (x.used < S->used) S = &x;
   // its lines made at a pickup's angle (the right's, else the left's), which so costs nothing more there
-  const double theta = ears[1].phi != 0 ? std::abs(ears[1].phi) : std::abs(ears[0].phi), note = probeNote(p, t, R, q);
-  S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->flux = a; S->used = ++uses;
+  const double theta = ears[1].phi != 0 ? std::abs(ears[1].phi) : std::abs(ears[0].phi);
+  S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->flux = a; S->D = D; S->used = ++uses;
   S->ears[0] = ears[0]; S->ears[1] = ears[1];
-  S->n = probeLines(p, t, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work, nullptr, q, reachOf(tau, note), a);
+  S->n = probeLines(p, t, R, beta, omega, theta, D, S->lines.data(), PROBE_LINES, work, nullptr, q, reachOf(tau, note), a);
   pickupWeights(*S, note, work, earWork);
   return *S;
 }
@@ -1366,13 +1386,14 @@ void CftEngine::chunk(float *L, float *R, int n) {
       // those last two would otherwise have every ring's spectrum computed again in one chunk)
       const int turn = static_cast<int>(&v - voices.data());
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
-      const int every = v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
+      const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
+      const int every = warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
       const Ear ears[2] = {{-thetaL, readL, earOpOf(static_cast<int>(P[p::earL]), v.probe, t)}, {thetaR, readR, earOpOf(static_cast<int>(P[p::earR]), v.probe, t)}};
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT) && (chunks + turn) % every == 0)) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT;
       }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.tau, v.specA);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.tau, v.specA, v.fKey);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi, lre, lim}, &total, a);
       if (to > 0 && total > 0) { // the lines made to hold it (their power in proportion to eps, their shape cooled's alone)

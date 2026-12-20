@@ -180,6 +180,7 @@ constexpr int PROBE_LINES = 512;
 constexpr int PROBE_CACHE = 32;
 constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spectrum's weights computed again this often (its lines' frequencies every chunk)
 constexpr int PROBE_EVERY_V = 16; // (and a vertex operator's, summed from its starts, costlier: a hot Primary, or under a flux cos(X/R) or a Primary)
+constexpr int PROBE_EVERY_W = 32; // (and the orbifold's warm lightest operator, twist field and cosines, costlier still: 2dcft-warm.h)
 constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a hot ring's can come near 0)
 constexpr double LEVEL_MAX = 100; // the pickups are levelled by at most this, 40 dB (probeRingLines)
 struct ProbeSpectrum {
@@ -189,6 +190,7 @@ struct ProbeSpectrum {
   double R = -1, beta = 0, omega = 0;
   double theta = 0;  // the angle its lines' xa and xe were made at (a pickup's, to save making them again there)
   double tau = 0;    // a hot vertex operator's pulse (periods of its note), which picks the lines kept; else 0
+  double D = D_MAX;  // how far its lines were made (a warm ring's past the circle: as far as its pulse reaches, reachedD)
   double flux = 0;   // fluxOf of the flux through the ring (the circle's), else 0
   Ear ears[2];       // the pickups, left and right
   uint64_t used = 0;
@@ -217,6 +219,12 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew);
 // that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
 // what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
 double reachOf(double tau, double note);
+// How far a warm ring's lines past the circle are made (the orbifold's and the Ising model's operators, but the modulus):
+// as far as its pulse reaches (reach, reachOf), its lines past w with reach·(w² − w₀²) > REACHED weaker than its note's
+// by e^(−60) (w₀ the note, or on a key under 4 F_LOW the lowest a heard line can be); their cost goes with it
+// (2dcft-warm.h). D_MAX with no pulse.
+constexpr double REACHED = 60;
+double reachedD(double reach, double note, double fKey);
 double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Primary &q = {});
 // A line's w on a ring at radius R under a flux a (fluxOf), of a spectrum computed at S.R and S.flux (the lightest
 // operator's lines move with R: jΔ + N, Δ the gap, and a vertex operator's with R and the flux; the others' do not).
@@ -326,7 +334,7 @@ class CftEngine : public Engine {
  private:
   void chunk(float *L, float *R, int n);
   void frame();
-  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0);
+  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0, double fKey = 0);
   // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end,
   // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
   int slideTarget(Theory t, double R) const;

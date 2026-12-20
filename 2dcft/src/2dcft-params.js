@@ -543,8 +543,20 @@ export const endName = (t, b, short = false) => {
   if (short) return g.side === 'r' ? `(${b.r}, ${b.s})` : `(${b.r}, ${b.s})`;
   return g.side === 'r' ? `node ${b.r} of ${g.name}, s = ${b.s}` : `node ${b.s} of ${g.name}, r = ${b.r}`;
 };
-// a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
-const heatable = (P) => struck(P) === 'energy' || (probing(P) && theoryId(P) === 'circle');
+// a hot ring under a probe, where its warm sound is computed (2dcft-model.h probeHot, as the engine has it): T + T̄ in
+// every theory; on the circle every probe; on the orbifold the modulus, the lightest, the twist field σ (not τ) and the
+// cosines up to h, h̄ ≤ 3/2 at the ring's radius (WARM_H); on the Ising model σ and ε
+const WARM_H = 1.5;
+const heatable = (P) => {
+  const s = struck(P), t = theoryId(P);
+  if (s === 'energy' || (probing(P) && t === 'circle')) return true;
+  if (t === 'A3') return s === 'lightest' || s === 'primary';
+  if (t !== 'orbifold' || !probing(P)) return false;
+  if (s !== 'primary') return true;
+  if (P.twist !== 'untwisted') return P.twist === 'sigma';
+  const R = radiusOf(P), m = whole(P.momentum, -6, 6), n = whole(P.winding, -6, 6), a = m / R + n * R, b = m / R - n * R;
+  return Math.max((a * a) / 4, (b * b) / 4) <= WARM_H;
+};
 // What a pickup reads of an operator that struck the ring (2dcft-engine.h Read), in the engine's order: O, or one of
 // its first descendants, the same correlator differentiated where it is read
 const READS = [['o', 'O, the operator that struck'], ['dt', '∂ₜO, its rate of change'], ['dth', '∂_θO, its slope round the ring'], ['d', '∂O, its left movers'], ['db', '∂̄O, its right movers']];
@@ -616,7 +628,7 @@ export const GROUPS = [
       { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`, showIf: (P) => !opened(P),
         hint: 'The ring turning, its rim at this fraction of the speed v of the waves on it (the theory’s speed of light). Its heat then goes preferentially into states that spin with it, e^(−β(E − ΩJ)): the left movers are at temperature T/(1 − Ω) and the right movers at T/(1 + Ω), the imaginary part of the torus’s τ₁. At the same energy the ring is colder, and lines whose states spin fast grow against the spinless ones near them; with the pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way it turns, the sign. A note’s own slide (MPE) turns its ring alone (with A slide moves on Rotation), adding up to 60 % of v to this at either end of the key (to 100 % in all): its lines keep their pitches, and its spinning ones swell and move across the stereo field. Toward 100 % (the ring stops a hair short of v, where β would be infinite) the movers turning against it freeze: only states with no part moving their way (h̄ = 0, or h = 0 turning the other way) keep any heat, chiral states of whole-number Δ, so the note itself fades unless its own state is one of them. A quenched ring’s states have no spin, so it does nothing to them.' },
       { id: 'ringTemp', label: 'Ring temperature', min: 0, max: 4, def: 0, step: 0.01, fmt: quanta, showIf: heatable,
-        hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins c(k³ − k)/12, the theory’s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the primaries hear the lattice of momenta in their lines, the lightest operator’s at odd multiples of its own dimension. It shows where the warm sound is computed: under T + T̄ in every theory, and the modulus and the primaries on the circle. Elsewhere an operator strikes a cold ring, since a warm one needs its matrix elements between every pair of states the heat fills (the theory’s structure constants and torus conformal blocks); Heat and a Quench set their own temperature. On a turning ring this is the kT of its hotter movers, those turning with it, so the ring’s heat stays finite all the way to 100 %.' },
+        hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins c(k³ − k)/12, the theory’s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the primaries hear the lattice of momenta in their lines, the lightest operator’s at odd multiples of its own dimension. On the orbifold an operator also reaches the twisted states the heat fills: the twist field σ takes each state of the circle’s lattice to a twisted one and back, its lines at ⅛ + K less that state’s momentum and winding energy (the double cover’s torus correlator: Dixon, Friedan, Martinec and Shenker), and the cosines and the modulus move the twisted states by whole dimensions. On the Ising model σ and ε hear its fermion’s states in each spin structure (Di Francesco, Saleur and Zuber): σ at ⅛, ⅞, 1⅛, 1⅞ …, ε at whole dimensions. It shows where the warm sound is computed: under T + T̄ in every theory; every probe on the circle; on the orbifold the modulus, the lightest operator, σ, and the cosines with h and h̄ up to 3/2 (a heavier one strikes a cold ring, so a Radius that takes it past 3/2 cools it); on the Ising model σ and ε. Elsewhere an operator strikes a cold ring, since a warm one needs its matrix elements between every pair of states the heat fills (the theory’s structure constants and torus conformal blocks: τ, the excited twist field, and the other minimal models next); Heat and a Quench set their own temperature. On a turning ring this is the kT of its hotter movers, those turning with it, so the ring’s heat stays finite all the way to 100 %.' },
       { id: 'cooling', label: 'Cooling time', perform: true, min: 0.2, max: 20, def: 1.5, log: true, fmt: seconds,
         hint: 'How long the ring takes to give its heat away while its key is held: its energy falls as e^(−t/τ), and the ring stays in equilibrium as it cools. A heavy state’s share falls faster than a light one’s: as the ring gets cold a line’s power goes as the energy to the power Δ/Δ_gap, so the overtones die first and the note ends on its lightest line alone. A quenched ring cools the same way, staying the boundary state’s as its energy falls. Under an operator probe each line’s power falls as e^(−(f/f_note)·t/τ), at a rate in proportion to its frequency (a constant Q), so there too the overtones go first.' },
     ],
@@ -819,4 +831,8 @@ export const PRESETS = [
   { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickupL: 90, pickupR: 90, lightCone: 1.5 } },
   { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickupL: 90, pickupR: 90, lightCone: 2.5 } },
   { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickupL: 60, pickupR: 60, lightCone: 2 } },
+  // warm operators past the circle (2dcft-warm.h): the orbifold's twisted sectors and the Ising model's fermion
+  { name: 'The twist field σ in a warm orbifold: the lattice’s momenta round its note', p: { theory: 'orbifold', radius: 1.618034, probe: 'primary', twist: 'sigma', ringTemp: 1, cooling: 3 } },
+  { name: 'The Ising spin field in a warm ring: 7 × its note joins 1 and 9', p: { theory: 'minimal', series: 'A', m: 3, probe: 'lightest', ringTemp: 1.5, pulse: 0.03, cooling: 3 } },
+  { name: 'A cosine in a warm orbifold: its twisted sectors at whole Δ', p: { theory: 'orbifold', radius: 1.3, probe: 'primary', twist: 'untwisted', momentum: 1, winding: 1, ringTemp: 0.5, cooling: 3 } },
 ];

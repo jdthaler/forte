@@ -264,6 +264,9 @@ inline const PresetValue kPreset65[] = {{p::radius, 2}, {p::gauge, 0.5}};
 inline const PresetValue kPreset66[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 1.5}};
 inline const PresetValue kPreset67[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::energy, 1}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 2.5}};
 inline const PresetValue kPreset68[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::energy, 16}, {p::pickupL, 60}, {p::pickupR, 60}, {p::lightCone, 2}};
+inline const PresetValue kPreset69[] = {{p::theory, 5}, {p::radius, 1.618034}, {p::probe, 5}, {p::twist, 1}, {p::ringTemp, 1}, {p::cooling, 3}};
+inline const PresetValue kPreset70[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::probe, 3}, {p::ringTemp, 1.5}, {p::pulse, 0.03}, {p::cooling, 3}};
+inline const PresetValue kPreset71[] = {{p::theory, 5}, {p::radius, 1.3}, {p::probe, 5}, {p::twist, 0}, {p::momentum, 1}, {p::winding, 1}, {p::ringTemp, 0.5}, {p::cooling, 3}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -334,6 +337,9 @@ inline const Preset kPresets[] = {
   {"Light cone: a brane let go, heard from opposite sides", kPreset66, 6},
   {"Light cone: a soft Ising quench, its front slow and wide", kPreset67, 8},
   {"Light cone: a hard Potts quench, its front sharp", kPreset68, 8},
+  {"The twist field σ in a warm orbifold: the lattice’s momenta round its note", kPreset69, 6},
+  {"The Ising spin field in a warm ring: 7 × its note joins 1 and 9", kPreset70, 7},
+  {"A cosine in a warm orbifold: its twisted sectors at whole Δ", kPreset71, 8},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickupR}, {113, p::rotation}, {114, p::radius}};
@@ -352,7 +358,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 69,
+    .presets = kPresets, .presetCount = 72,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,

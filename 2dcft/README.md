@@ -93,11 +93,14 @@ holds it. In **Ring**, drag either pickup round the ring, or tap the ring where 
 for the right pickup, the left half for the left).
 
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
-the Virasoro algebra gives its lines warm), and the modulus and the primaries on the circle (a free
-boson). Elsewhere an operator probe strikes a cold ring, since a warm one needs the operator's
-matrix elements between every pair of states the heat fills: the theory's structure constants and
-its torus conformal blocks, which the model does not have yet. Heat and a quench set their own
-temperature.
+the Virasoro algebra gives its lines warm); every probe on the circle (a free boson); on the
+orbifold the modulus, the lightest operator, the twist field σ and the cosines up to h, h̄ ≤ 3/2
+at the ring's radius; and the Ising model's σ and ε. Elsewhere an operator probe strikes a cold
+ring, since a warm one needs the operator's matrix elements between every pair of states the heat
+fills: the theory's structure constants and its torus conformal blocks, which the model does not
+have yet for the others (τ, the excited twist field, the heavier cosines, the other minimal
+models, T, O, I and the theories past c = 1). A Radius that takes a cosine past 3/2 cools it. Heat
+and a quench set their own temperature.
 
 ## The physics
 
@@ -546,8 +549,40 @@ spin the winding), dressed by each side's oscillators,
 
   (1 − e^(−it))^(−2H) Π_k exp[(2H n_k/k)(e^(−ikt) + e^(ikt) − 2)],   H = 1/(4R²),
 
-summed by FFT. The orbifold's, T's, O's and I's modulus and lightest operator would need their
-twisted sectors' correlators; they are computed on a cold ring, and Ring temperature is hidden.
+summed by FFT.
+
+**The orbifold, warm.** Its states are the circle's even under X → −X and the twisted sectors',
+and its partition function splits four ways, Z_orb = ½(Z_U + Z_Ug + Z_T + Z_Tg): the circle's
+states, their trace with the reflection g (which leaves only zero momentum and winding, each
+oscillator counted with −1), the twisted states (both fixed points, their oscillators half-integer
+moded, the ground state at Δ = ⅛), and the twisted states' trace with g. A probe even under g
+hears each sector at its share of Z_orb. The modulus and a cosine cos(mX/R + nRX̃) act on the
+circle's states as the circle's operators do (the cosine as its vertex operator, (m, n) and
+(−m, −n) one operator), take the zero modes to zero under g's trace, where the line sits at
+h + h̄ + N, and in the twisted sectors meet the fixed points and the half-integer modes alone, at
+whole Δ. The twisted sectors' correlators are the same Wick contractions with the modes moved by ½,
+the cosine's with a factor 4^(−2h) a side in its twisted vacuum. The twist
+field σ (h = h̄ = 1/16) takes each state of the circle's lattice into the twisted sector and back:
+its torus correlator is a chiral block for each state (m, n), from the double cover the twist
+fields cut the torus into (Dixon, Friedan, Martinec and Shenker), whose period ratio Π and
+differential Fay's identities write as theta functions at 2τ, λ(2Π) = (θ₂/θ₃)⁴ there, which the
+arithmetic–geometric mean turns into Π. Its lines fall at |⅛ + K − m²/2R² − n²R²/2|, the twisted state reached less the
+state left, a jump of whole K, so warm σ sounds its note and the lattice's momenta and windings
+around it, each turned by its spin; the lightest operator is σ up to R = 2 and cos(X/R) past it.
+At R = 1 the orbifold is the circle at R = 2, and σ is that circle's lightest operator, cos(X/2),
+both h = h̄ = 1/16: the tests check the two warm, line by line. Past h or h̄ = 3/2 a cosine's
+twisted sectors need its vacuum series further than the transforms hold at the hot end of the
+range, so those strike a cold ring (and τ, σ's first excitation, has no block here yet).
+
+**The Ising model, warm.** σ and ε are the Majorana fermion's: ε = iψψ̄ a bilinear, its torus
+correlator a sum over the three even spin structures of each side's fermion propagator, and σ's
+Di Francesco, Saleur and Zuber's, ⟨σσ⟩ = |θ₁′(0)/θ₁(z)|^(1/4) Σ_ν |θ_ν(z/2)| / Σ_ν |θ_ν(0)|, a
+chiral block for each of the four spin structures ν and its conjugate. σ's lines fall at ⅛, ⅞,
+1⅛, 1⅞ … (each a jump between the identity's or ε's states and σ's), ε's at whole Δ.
+
+The rest (T, O and I's modulus and lightest operator, the other minimal models' primaries, the
+theories past c = 1) need their structure constants and torus conformal blocks; they are computed
+on a cold ring, and Ring temperature is hidden for them.
 
 Each line is then weighed as the heat's are, by the energy it carries: power ∝ |ω|(S(ω) + S(−ω)),
 the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
@@ -1227,10 +1262,15 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   the front is η for r and t long against τ₀, and only the first front, from halfway between the
   pickups the shorter way round, is heard. On a ring the pairs keep going round and meet again, so
   a full computation would bring the pickups in and out of step after it; that is left out.
-* **A warm ring under an operator on the circle only.** T + T̄ is exact on a warm ring in every
-  theory; the modulus, the lightest operator and any primary are computed warm on the circle alone,
-  where the free boson gives their matrix elements in closed form, and elsewhere they hear a cold
-  ring. Any primary offers vertex operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
+* **A warm ring under an operator on the free theories only.** T + T̄ is exact on a warm ring in
+  every theory; the modulus, the lightest operator and any primary are computed warm on the
+  circle, on the orbifold (but τ, and the cosines past h or h̄ = 3/2) and on the Ising model, where
+  free fields give their correlators on the torus, and elsewhere they hear a cold ring. A ring
+  whose radius moves has its spectrum computed again every 4 chunks (128 samples each), a vertex
+  operator's every 16, and a warm orbifold's lightest operator, σ or cosine every 32, its lines'
+  pitches following the radius in every chunk; and a warm ring past the circle's lines are made only
+  as far as its pulse reaches them, e^(−60) of its note's (Probe time). Any primary offers vertex
+  operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
   (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
   (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
   not every Virasoro primary.
@@ -1398,6 +1438,18 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1007/JHEP08(2017)075](https://doi.org/10.1007/JHEP08(2017)075): Z(β + it), the
   partition function continued to complex temperature, whose energy-weighted form is this sound's
   autocorrelation.
+* L. Dixon, D. Friedan, E. Martinec and S. Shenker, "The conformal field theory of orbifolds",
+  *Nucl. Phys. B* 282, 13–73 (1987),
+  [doi:10.1016/0550-3213(87)90676-6](https://doi.org/10.1016/0550-3213(87)90676-6): the twist
+  fields' correlators from the double cover they cut a surface into, which give the warm
+  orbifold's σ.
+* J. D. Fay, *Theta Functions on Riemann Surfaces*, Lecture Notes in Mathematics 352 (Springer,
+  1973), [doi:10.1007/BFb0060090](https://doi.org/10.1007/BFb0060090): the identities that write
+  the double cover's period and differential as theta functions of the torus.
+* P. Di Francesco, H. Saleur and J.-B. Zuber, "Critical Ising correlation functions in the plane
+  and on the torus", *Nucl. Phys. B* 290, 527–581 (1987),
+  [doi:10.1016/0550-3213(87)90202-1](https://doi.org/10.1016/0550-3213(87)90202-1): σ's and ε's
+  two-point functions on the torus, by spin structure, which the warm Ising model plays.
 * P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory* (Springer, 1997),
   [doi:10.1007/978-1-4612-2256-9](https://doi.org/10.1007/978-1-4612-2256-9): the free boson,
   its orbifold, theta functions, and the Ising and Dirac partition functions the tests check
