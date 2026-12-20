@@ -17,6 +17,8 @@ namespace fd = forte::fdlibm;
 
 namespace {
 Theory theoryOf(int t) { return static_cast<Theory>(t < 0 ? 0 : t >= THEORIES ? THEORIES - 1 : t); }
+// (and with the generic theory past the catalog, GENERIC, for the probes' exports that take it: T + T̄'s at its c)
+Theory theoryOrGeneric(int t) { return t == THEORIES ? GENERIC : theoryOf(t); }
 Probe probeOf(int p) { return static_cast<Probe>(p < 0 ? 0 : p >= PROBES ? PROBES - 1 : p); }
 ProbeWork &work() { static ProbeWork *w = new ProbeWork(); return *w; }
 }
@@ -63,11 +65,14 @@ FORTE_EXPORT void cft_ensemble(int t, double R, double beta, double omega, doubl
 // them; then the weight at w = 0 (Re, Im) at out[8·max], out[8·max + 1].
 // (PRIMARY's operator, Primary, is the last four arguments of these: m, n, sector, index)
 static Primary primaryArg(int qm, int qn, int qs, int qi) { return {qm, qn, qs, qi}; }
-FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max, int qm, int qn, int qs, int qi, double pulse, double flux) {
-  std::vector<ProbeLine> ls(max);
-  double dc[2];
+// (c: the generic theory's central charge, which T + T̄ alone strikes, 2dcft-generic.h)
+FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max, int qm, int qn, int qs, int qi, double pulse, double flux, double c) {
+  std::vector<ProbeLine> ls(std::max(max, (int)D + 1));
+  double dc[2] = {0, 0};
   const Primary q = primaryArg(qm, qn, qs, qi);
-  const int n = probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, probeNote(probeOf(p), theoryOf(t), R, q)), flux);
+  const double om = turnable(omega), bt = beta > 0 && std::isfinite(beta) ? beta : 0;
+  const int n = theoryOrGeneric(t) == GENERIC ? std::min(max, generic::energyLines(c, bt * (1 - om), bt * (1 + om), std::min(D, D_MAX), theta, ls.data()))
+                                              : probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, probeNote(probeOf(p), theoryOf(t), R, q)), flux);
   for (int i = 0; i < n; i++) {
     const ProbeLine &l = ls[i];
     double *o = out + 8 * i;
@@ -103,13 +108,14 @@ FORTE_EXPORT int cft_virasoro_primaries(int t, double R, double D, double *out, 
 // all of them at out[7K]. (tau in seconds: the engine's is its Probe time over the note's frequency.)
 // (flux: Φ/Φ₀ through the ring, as the engine's: the lines at R, under the flux given; madeAt > 0: the spectrum made
 // at that radius and its lines moved to R, as a ring's between the engine's computings of its weights, probeW)
+// (c: the generic theory's central charge, where t is it: then the probe is T + T̄, whatever p says)
 FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out, int qm, int qn, int qs, int qi, double flux,
-                                 double thetaL, int readL, int readR, int opL, int opR, double madeAt) {
+                                 double thetaL, int readL, int readR, int opL, int opR, double madeAt, double c) {
   static EarWork *ew = new EarWork();
   static ProbeSpectrum *S = new ProbeSpectrum();
   static Scratch *scratch = new Scratch();
-  const Probe pr = probeOf(p);
-  const Theory th = theoryOf(t);
+  const Theory th = theoryOrGeneric(t);
+  const Probe pr = th == GENERIC ? ENERGY : probeOf(p);
   const Primary q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi));
   if (th != CIRCLE && th != ORBIFOLD) R = madeAt = 1;
   const double Rm = madeAt > 0 ? madeAt : R, beta = probeBeta(pr, th, Rm, kT, omega, q);
@@ -118,12 +124,13 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   const bool boson = th == CIRCLE && (opL == EAR_MOD || opL == EAR_J || opL == EAR_JB || opR == EAR_MOD || opR == EAR_J || opR == EAR_JB);
   S->probe = pr; S->primary = q; S->theory = th; S->R = pr == PRIMARY || boson ? Rm : dual(Rm); S->beta = beta > 0 && probeHot(pr, th, q, Rm) ? beta : 0; S->flux = a;
   S->omega = S->beta > 0 ? omega : 0;
+  S->c = th == GENERIC ? generic::keptC(c) : 0;
   S->tau = (S->beta > 0 && (pr == PRIMARY || (pr == LIGHTEST && th == ORBIFOLD))) || (a != 0 && (pr == PRIMARY || pr == LIGHTEST)) ? tau * f : 0; // (in periods of the note, as the engine's)
   S->ears[0] = {-thetaL, readL, opL}; S->ears[1] = {theta, readR, opR};
   S->theta = theta != 0 ? std::abs(theta) : std::abs(thetaL);
   const double note = probeNote(pr, th, Rm, q);
   S->D = S->beta > 0 && th != CIRCLE && pr != MODULUS ? reachedD(reachOf(S->tau, note), note, f) : D_MAX; // (as the engine's)
-  S->n = probeLines(pr, th, Rm, S->beta, S->omega, S->theta, S->D, S->lines.data(), PROBE_LINES, work(), nullptr, q, reachOf(S->tau, note), a);
+  S->n = spectrumLines(*S, S->theta, S->lines.data(), work(), reachOf(S->tau, note));
   pickupWeights(*S, probeNote(pr, th, Rm, q), work(), *ew);
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K), lre(K), lim(K);
@@ -151,6 +158,16 @@ FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) 
 // table's labels and their h, the S-matrix, the vacuum's label and each label's (r, s) as 64r + s, the lightest
 // scalar's label
 FORTE_EXPORT double cft_central_charge(int t) { return centralCharge(theoryOf(t)); }
+// The generic theory of central charge c (2dcft-generic.h): the ring at β_L, β_R (≤ 0: cold): ln Z, ⟨h⟩, ⟨h̄⟩, ⟨Δ⟩ and
+// the black hole's share in out; and its chiral pieces, ln φ(e^(−β)), Σ n/(e^(nβ) − 1), ln χ₀(β) and χ₀'s mean level
+FORTE_EXPORT void cft_generic_ensemble(double c, double bL, double bR, double *out) {
+  const generic::Ensemble e = generic::ensemble(c, bL, bR);
+  out[0] = e.lnZ; out[1] = e.h; out[2] = e.hb; out[3] = e.mean; out[4] = e.black;
+}
+FORTE_EXPORT double cft_generic_ln_euler(double beta) { return generic::lnEuler(beta); }
+FORTE_EXPORT double cft_generic_euler_level(double beta) { return generic::eulerLevel(beta); }
+FORTE_EXPORT double cft_generic_ln_vacuum(double c, double beta) { return generic::lnVacuum(c, beta); }
+FORTE_EXPORT double cft_generic_vacuum_level(double beta) { return generic::vacuumLevel(beta); }
 FORTE_EXPORT int cft_minimal_m(int t) { return minimalM(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_series(int t) { return minimalSeries(theoryOf(t)); }
 FORTE_EXPORT int cft_minimal_labels(int t) { return isMinimal(theoryOf(t)) ? minimal::labels(theoryOf(t)) : 0; }

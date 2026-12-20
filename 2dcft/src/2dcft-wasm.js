@@ -12,6 +12,9 @@ const BUILD = { id: '2dcft', name: 'CftWasmEngine', groups: GROUPS, pageOnly: PA
 // Ising model times each (IA3, IA4, …), and the other theories past c = 1 (Z5, …, N5, …, W5, W6, C33, C43, TT)
 export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral', ...MINIMALS.map(([id]) => id),
   ...MINIMALS.map(([id]) => `I${id}`), ...BEYONDS.map(([id]) => id)];
+// (and past them the generic theory of any central charge, 2dcft-generic.h: GENERIC, which only T + T̄ strikes)
+export const GENERIC = 'generic';
+const RINGS = [...THEORIES, GENERIC];
 export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary'];
 // what a pickup reads, and its own operator (2dcft-engine.h Read, EarOp; 2dcft-params.js READS, EARS)
 export const READ_IDS = ['o', 'dt', 'dth', 'd', 'db'];
@@ -37,7 +40,7 @@ function views(m, at) {
     const probe = PROBES[Math.floor(v[i + 5] / 256)], heat = probe === 'heat' || probe === 'quench';
     // (a strip's ends: a in the boundary's place, b last; 0 there: a ring)
     const strip = v[i + 10] > 0 ? { a: boundaryOf(v[i + 7]), b: boundaryOf(v[i + 10]) } : null;
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: THEORIES[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8]), flux: v[i + 9], strip });
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: RINGS[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8]), flux: v[i + 9], strip });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -54,7 +57,8 @@ export const family = (key) => (key >= MOVING ? { m: ((key - MOVING) >> 16) & 25
 // The model, computed by the WebAssembly (2dcft-model.cpp), theories by name (THEORIES).
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
-  const T = (t) => Math.max(0, THEORIES.indexOf(t));
+  const T = (t) => Math.max(0, RINGS.indexOf(t));
+  const generic = (t) => t === GENERIC;
   const Pr = (p) => Math.max(0, PROBES.indexOf(p));
   const K = (kind) => (kind === 'dirac' ? 2 : kind === 'ising' ? 1 : 0);
   // a boundary state as the exports take it: Neumann, its place on the orbifold, a minimal model's (r, s)
@@ -93,39 +97,43 @@ export async function wasmModel() {
     // the ring at β turning at Ω: { Z, mean: ⟨Δ⟩, slope: −∂⟨Δ⟩/∂β, h: ⟨h⟩, hb: ⟨h̄⟩, and the lattice's
     // own ⟨h⟩, ⟨h̄⟩ and ⟨h h̄⟩: lh, lhb, lhhb, and ground } (under a flux Z and mean from the twisted ground state's;
     // turning fast, Z from the least Δ − Δ₀ − Ωs, ground, ≤ 0: 2dcft-model.h)
-    ensemble(t, R, beta, omega = 0, flux = 0) {
+    // (the generic theory at central charge c, 2dcft-generic.h: { lnZ, Z, mean, h, hb, black: the black hole's share })
+    ensemble(t, R, beta, omega = 0, flux = 0, c = 100) {
+      if (generic(t)) { const om = Math.max(-0.9999, Math.min(0.9999, omega)); return this.generic.ensemble(c, beta * (1 - om), beta * (1 + om)); }
       x.cft_ensemble(T(t), R, beta, omega, s.at, flux);
       const [Z, mean, slope, h, hb, lh, lhb, lhhb, ground] = s.f64(9);
       return { Z, mean, slope, h, hb, lh, lhb, lhhb, ground };
     },
     // a probe's spectral function (2dcft-model.h): { lines: [{ key, w, pa, pe, xa: [re, im], xe: [re, im] }], dc: [re, im] }
     // (a hot vertex operator's strongest max lines as a pulse that many periods of its note long reaches them; 0: as they are)
-    probeSpectrum({ probe, theory = 'circle', R = 1, beta = 0, omega = 0, theta = 0, D = 64, max = 8192, primary = {}, pulse = 0, flux = 0 }) {
+    // (the generic theory's at central charge c: T + T̄'s)
+    probeSpectrum({ probe, theory = 'circle', R = 1, beta = 0, omega = 0, theta = 0, D = 64, max = 8192, primary = {}, pulse = 0, flux = 0, c = 100 }) {
       let dc = [0, 0];
       const lines = call(8, max + 1, (at) => {
-        const n = x.cft_probe_spectrum(Pr(probe), T(theory), R, beta, omega, theta, D, at, max, ...Q(primary), pulse, flux);
+        const n = x.cft_probe_spectrum(Pr(probe), T(theory), R, beta, omega, theta, D, at, max, ...Q(primary), pulse, flux, c);
         dc = Array.from(new Float64Array(x.memory.buffer, at + 8 * 8 * max, 2));
         return n;
       }).map(([key, w, pa, pe, xar, xai, xer, xei]) => ({ key, w, pa, pe, xa: [xar, xai], xe: [xer, xei] }));
       return { lines, dc };
     },
-    probeNote: (probe, t, R, primary = {}) => x.cft_probe_note(Pr(probe), T(t), R, ...Q(primary)),
+    probeNote: (probe, t, R, primary = {}) => (generic(t) ? 1 : x.cft_probe_note(Pr(probe), T(t), R, ...Q(primary))),
     // a primary probe's operator: the (h, h̄) one names, and a theory's list of them, lightest first (none on the lines);
     // a c = 1 theory's Virasoro primaries to D, [{ h, hb, count }]
     primary(t, R, primary = {}) { x.cft_primary(T(t), R, ...Q(primary), s.at); const [h, hb] = s.f64(2); return { h, hb }; },
-    primaries: (t) => call(2, 64, (at) => x.cft_primaries(T(t), at, 64)).map(([h, hb]) => ({ h, hb })),
+    primaries: (t) => (generic(t) ? [] : call(2, 64, (at) => x.cft_primaries(T(t), at, 64)).map(([h, hb]) => ({ h, hb }))),
     virasoroPrimaries: (t, R, D, max = 4000) => call(3, max, (at) => x.cft_virasoro_primaries(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
     // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
     // control), the right pickup theta round the ring from the strike and the left thetaL the other way, each reading
     // readR, readL (READS' ids) with an operator earR, earL (EARS' ids): { lines: [{ key, f, amp, gl, gr }], total },
     // gl and gr each pickup's weight on the line, [re, im]. madeAt: the radius its spectrum was made at, its lines
-    // moved to R, as a ring's whose radius moves between the engine's computings of its weights (by default R)
+    // moved to R, as a ring's whose radius moves between the engine's computings of its weights (by default R). On the
+    // generic theory, T + T̄'s at its central charge c
     probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0, primary = {}, flux = 0,
-      thetaL = 0, readL = 'o', readR = 'o', earL = 'same', earR = 'same', madeAt = 0 }) {
+      thetaL = 0, readL = 'o', readR = 'o', earL = 'same', earR = 'same', madeAt = 0, c = 100 }) {
       let total = 0;
       const lines = call(7, K + 1, (at) => {
         const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at, ...Q(primary), flux,
-          thetaL, READ_IDS.indexOf(readL), READ_IDS.indexOf(readR), EAR_IDS.indexOf(earL), EAR_IDS.indexOf(earR), madeAt);
+          thetaL, READ_IDS.indexOf(readL), READ_IDS.indexOf(readR), EAR_IDS.indexOf(earL), EAR_IDS.indexOf(earR), madeAt, c);
         total = new Float64Array(x.memory.buffer, at + 8 * 7 * K, 1)[0];
         return n;
       }).map(([key, fr, amp, rr, ri, lr, li]) => ({ key, f: fr, amp, gr: [rr, ri], gl: [lr, li] }));
@@ -138,13 +146,13 @@ export async function wasmModel() {
     quenchable: (t) => !!x.cft_quenchable(T(t)),
     // whether a strike with the probe is that probe on the theory (no modulus on the minimal models, no quench without a
     // boundary state: the engine heats instead)
-    probeExists: (p, t, primary = {}) => !!x.cft_probe_exists(Pr(p), T(t), ...Q(primary)),
+    probeExists: (p, t, primary = {}) => (generic(t) ? p === 'energy' : !!x.cft_probe_exists(Pr(p), T(t), ...Q(primary))),
     // whether a strike with the probe finds the ring warm at a Ring temperature above 0 (2dcft-model.h probeHot): T + T̄
     // everywhere, every probe on the circle, the orbifold's modulus, lightest, σ and cosines up to h, h̄ ≤ 3/2 at R, the
     // Ising model's σ and ε; elsewhere the operator strikes a cold ring
-    probeHot: (p, t, R = 1, primary = {}) => !!x.cft_probe_hot(Pr(p), T(t), R, ...Q(primary)),
+    probeHot: (p, t, R = 1, primary = {}) => (generic(t) ? p === 'energy' : !!x.cft_probe_hot(Pr(p), T(t), R, ...Q(primary))),
     // the minimal models: c (1 on the c = 1 catalog), m (0 there) and series; the Kac table's labels, h, S, vacuum, lightest
-    centralCharge: (t) => x.cft_central_charge(T(t)),
+    centralCharge: (t, c = 100) => (generic(t) ? c : x.cft_central_charge(T(t))),
     minimal: (t) => {
       const m = x.cft_minimal_m(T(t));
       if (!m) return null;
@@ -244,6 +252,20 @@ export async function wasmModel() {
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
       return { lines, kT, beta, crossed: crossed > 0, direct };
+    },
+    // the generic theory of central charge c (2dcft-generic.h): the vacuum and its S image. Its ring at β_L, β_R (≤ 0:
+    // cold): { lnZ, Z, mean: ⟨Δ⟩, h, hb, black: the black hole's share, B/Z }; and its chiral pieces at q = e^(−β): ln φ(q)
+    // (Euler's function), its derivative in β, Σ n/(e^(nβ) − 1), the vacuum character's ln χ₀(β) and its mean level
+    generic: {
+      ensemble(c, bL, bR) {
+        x.cft_generic_ensemble(c, bL, bR, s.at);
+        const [lnZ, h, hb, mean, black] = s.f64(5);
+        return { lnZ, Z: Math.exp(lnZ), mean, h, hb, black };
+      },
+      lnEuler: (beta) => x.cft_generic_ln_euler(beta),
+      eulerLevel: (beta) => x.cft_generic_euler_level(beta),
+      lnVacuum: (c, beta) => x.cft_generic_ln_vacuum(c, beta),
+      vacuumLevel: (beta) => x.cft_generic_vacuum_level(beta),
     },
     // the circle gauged g of the way to its orbifold (2dcft-gauge.h): the mixture (1 − g) Z_circle + g Z_orb's ensemble,
     // the β of a mean Δ, and its fixed lines (each Δ's states on the circle and on the orbifold)
