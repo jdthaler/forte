@@ -47,10 +47,10 @@ The chord plays the Ising and tricritical Ising models, a Dirac fermion, two Isi
   },
   {
     title: 'Spin: two pickups and a turning ring',
-    views: ['States', 'Lines'],
+    views: ['Ring', 'States'],
     set: { pickups: 90, cooling: 8 },
     play: [note('A2', { dur: 10, vel: 0.9 }), { at: 2, set: { rotation: 0.6 } }, { at: 5, set: { rotation: -0.6 } }, { at: 8, set: { rotation: 0 } }],
-    text: `A state has a **spin** too, its momentum round the ring, h − h̄. Two pickups a quarter of the way round from each other hear a state of spin s turned by s × 90° from one to the other: spinless lines sit in the middle, spinning ones spread between your ears (best on headphones). In Lines and States the colour is that turn: mint in phase, orange one way, blue the other.
+    text: `A state has a **spin** too, its momentum round the ring, h − h̄. Two pickups a quarter of the way round from each other hear a state of spin s turned by s × 90° from one to the other: spinless lines sit in the middle, spinning ones spread between your ears (best on headphones). In Lines and States the colour is that turn: mint in phase, orange one way, blue the other. Ring draws the two pickups: drag the right one round, or tap the ring where it should go.
 
 Then the ring **turns**, one way and the other. Its heat goes preferentially into states that spin with it: the left and right movers are at different temperatures. Together the pickups and the rotation are the two halves of the torus’s τ₁, as the temperature and time are of τ₂.`,
   },
@@ -63,7 +63,7 @@ Then the ring **turns**, one way and the other. Its heat goes preferentially int
       { at: 2, set: { probe: 'lightest', radius: 1 } }, note('A3', { at: 2.05, dur: 1.8, vel: 0.7 }),
       { at: 4, set: { theory: 'orbifold', radius: 1.414214, pulse: 0.015 } }, note('A3', { at: 4.05, dur: 2.5, vel: 0.7 }),
     ],
-    text: `Heat is one way to strike the ring. The other is a **local operator**, struck in at one point for a moment: you hear the states it makes, each line at an energy the ring takes from it. Three operators exist in every c = 1 theory. The **energy density** T + T̄ makes the Virasoro modes, lines at 2, 3, 4 … × the note with weights (k³ − k)/12, and the note itself is a missing fundamental.
+    text: `Heat is one way to strike the ring. The other is a **local operator**, struck in at one point for a moment: you hear the states it makes, each line at an energy the ring takes from it. Three operators exist in every c = 1 theory. The **energy density** T + T̄ makes the Virasoro modes, lines at 2, 3, 4 … × the note with weights (k³ − k)/12, and the note itself is a missing fundamental. It is the same operator in every theory, c apart, so it sounds alike in all of them, cold or warm: it is an operator of the theory’s own that tells them apart.
 
 The **lightest operator** makes its own family, lines at Δ + 1, Δ + 2 … with weights (2Δ)ₙ/n!, its dimension Δ on the note. At R = 1 it has Δ = ½, and the family is the odd harmonics; in two Ising models it is the twist field, Δ = ⅛, whose next lines are 9 and 17 × the note. **Probe time** is how long the operator acts: shorter reaches higher lines.`,
   },
