@@ -14,6 +14,7 @@
 #include "forte/expression.h"
 #include "forte/press.h"
 #include "2dcft-gauge.h"
+#include "2dcft-generic.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
@@ -25,6 +26,9 @@ constexpr int MAX_LINES = 96;       // lines a ring sounds at once, at High (Med
 constexpr int MAX_FAMILIES = 2048;  // moving families a ring keeps (fewer: its cut comes down)
 constexpr double D_MAX = 64;        // the highest Δ a ring ever plays
 constexpr double LINE_FLOOR = 1e-8; // a line's power under which it is not played, over the ring's (−80 dB)
+// The generic theory of any central charge c (2dcft-generic.h), one past the model's catalog: no states of its own to
+// list, so only an operator's ring is ever of it (T + T̄'s), and nothing of the model's is asked of it.
+constexpr Theory GENERIC = static_cast<Theory>(THEORIES);
 
 // The fixed lines of every theory, built once (the first engine builds them, never the audio thread).
 struct Catalog {
@@ -193,6 +197,7 @@ struct ProbeSpectrum {
   double tau = 0;    // a hot vertex operator's pulse (periods of its note), which picks the lines kept; else 0
   double D = D_MAX;  // how far its lines were made (a warm ring's past the circle: as far as its pulse reaches, reachedD)
   double flux = 0;   // fluxOf of the flux through the ring (the circle's), else 0
+  double c = 0;      // the generic theory's central charge (GENERIC), else 0
   Ear ears[2];       // the pickups, left and right
   uint64_t used = 0;
   int n = 0;
@@ -215,6 +220,9 @@ struct EarWork {
 // c_T̄ e^(−ikφ), ∂_θ taking the two apart, and an operator of its own hears each half by what it shares with T or
 // T̄ (2dcft-engine.cpp pickupWeights).
 void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew);
+// S's probe's lines (2dcft-model.h probeLines) at the angle theta, up to S.D, into out (PROBE_LINES): the model's, or on
+// the generic theory T + T̄'s at its c (2dcft-generic.h energyLines)
+int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWork &work, double reach);
 // what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
 double reachOf(double tau, double note);
 // How far a warm ring's lines past the circle are made (the orbifold's and the Ising model's operators, but the modulus):
@@ -317,6 +325,8 @@ class CftEngine : public Engine {
     Ear specEars[2];     // and the pickups (left, right) and the Ring temperature they were computed at
     double specKT = 0;
     double gauge = 0;    // how far its reflection is gauged now: Gauge, gliding (a heated circle takes it: Ring)
+    double charge = 0;   // the generic theory's central charge now (GENERIC: Central charge c, gliding), else 0
+    double specC = 0;    // and the c its spectrum's weights were computed at
     double since = 0;    // s since its last strike: a quench's front spreads from it (Light cone: quenchCorrelation)
     double coneBeta = 0; // as wide as the τ₀ the strike left (β = 2τ₀, taken at its first chunk: the ring's own drifts as it cools)
     Press press;
@@ -339,7 +349,7 @@ class CftEngine : public Engine {
  private:
   void chunk(float *L, float *R, int n);
   void frame();
-  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0, double fKey = 0);
+  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
   // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end,
   // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
   int slideTarget(Theory t, double R) const;

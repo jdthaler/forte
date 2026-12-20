@@ -2627,6 +2627,135 @@ test('the engine takes the locked radius: a knob near R = 1 with the lock on pla
   const diff = Math.sqrt(wheel.reduce((s, v, i) => s + (v - eight[i]) ** 2, 0) / eight.reduce((s, v) => s + v * v, 0));
   assert.ok(diff < 1e-6, `the wheel full up with the lock at 128 is R = 8: ${diff.toExponential(2)}`);
 });
+console.log('the generic theory (2dcft-generic.h)');
+// The vacuum character by its product, χ₀(β) = q^(−c/24) Π_{n≥2} (1 − qⁿ)⁻¹ at q = e^(−β), and Dedekind's η = q^(1/24) Π (1 − qⁿ):
+// their logarithms, summed here
+const lnChi0 = (c, b) => { let s = (c * b) / 24; for (let n = 2; n * b < 800; n++) s -= Math.log1p(-Math.exp(-n * b)); return s; };
+const lnEta = (b) => { let s = -b / 24; for (let n = 1; n * b < 800; n++) s += Math.log1p(-Math.exp(-n * b)); return s; };
+// ln Σ eˣ, without overflow
+const lnSum = (xs) => { const m = Math.max(...xs); return m + Math.log(xs.reduce((a, x) => a + Math.exp(x - m), 0)); };
+// the generic ring at β_L, β_R, by hand: its two saddles, the vacuum's A and its S image B, their ln and ⟨h⟩ each
+const saddles = (c, bL, bR) => {
+  const lev = (b) => { let s = 0; for (let n = 2; n * b < 800; n++) s += n / Math.expm1(n * b); return s; };
+  const lnA = lnChi0(c, bL) + lnChi0(c, bR), lnB = lnChi0(c, (4 * Math.PI ** 2) / bL) + lnChi0(c, (4 * Math.PI ** 2) / bR);
+  const hB = (b) => c / 24 + ((4 * Math.PI ** 2) / b ** 2) * (c / 24 - lev((4 * Math.PI ** 2) / b));
+  return { lnA, lnB, black: 1 / (1 + Math.exp(lnA - lnB)), hA: lev(bL), hbA: lev(bR), hB: hB(bL), hbB: hB(bR) };
+};
+test('the generic theory\'s S image is the Liouville continuum of primaries: χ₀(4π²/β) = ∫₀^∞ dP S₀(P) e^(−βP²)/η(β), S₀(P) = 4√2 sinh(2πbP) sinh(2πP/b), c = 1 + 6(b + 1/b)² (b on the unit circle below c = 25), each primary h = (c − 1)/24 + P², at c from 1 to 1000 (Collier, Maloney, Maxfield and Tsiares; the integral by the trapezoid rule, to 1e-10)', () => {
+  for (const [c, beta] of [[1, 1], [2, 3], [10, 0.7], [24, 2], [25, 1], [100, 1], [100, 8], [1000, 5]]) {
+    const Q = Math.sqrt((c - 1) / 6);
+    // ln S₀(P): real b past c = 25; b = e^(iθ), cos θ = Q/2, below it, where sinh(2πbP) sinh(2πP b̄) = sinh²(2πP cos θ) + sin²(2πP sin θ)
+    const lnSinh = (x) => x + Math.log(-Math.expm1(-2 * x) / 2);
+    const lnS0 = Q >= 2 ? (() => { const b = (Q - Math.sqrt(Q * Q - 4)) / 2; return (p) => Math.log(4 * Math.SQRT2) + lnSinh(2 * Math.PI * b * p) + lnSinh((2 * Math.PI * p) / b); })()
+      : (() => { const ct = Q / 2, st = Math.sqrt(1 - ct * ct); return (p) => Math.log(4 * Math.SQRT2 * (Math.sinh(2 * Math.PI * p * ct) ** 2 + Math.sin(2 * Math.PI * p * st) ** 2)); })();
+    // (the integrand is even in P and smooth, so the trapezoid rule converges geometrically; it peaks at P ≈ πQ/β)
+    const top = (Math.PI * Q) / beta + 40 / Math.sqrt(beta), dp = 2e-3 / Math.max(1, Math.sqrt(beta)), xs = [];
+    for (let i = 1; i * dp <= top; i++) { const p = i * dp; xs.push(lnS0(p) - beta * p * p + Math.log(dp)); }
+    const got = lnSum(xs) - lnEta(beta), want = lnChi0(c, (4 * Math.PI ** 2) / beta);
+    assert.ok(Math.abs(got - want) < 1e-10 * Math.max(1, Math.abs(want)), `c ${c}, β ${beta}: ${got} vs ${want}`);
+    // and the model's: its own ln χ₀, both ways round
+    near(M.generic.lnVacuum(c, (4 * Math.PI ** 2) / beta), want, 1e-12, `c ${c}, β ${beta}: the model's ln χ₀ at 4π²/β`);
+    near(M.generic.lnVacuum(c, beta), lnChi0(c, beta), 1e-12, `c ${c}, β ${beta}: the model's ln χ₀`);
+  }
+});
+test('the generic theory\'s ring is its two saddles, thermal AdS (the vacuum\'s family) and the BTZ black hole (its S image), summed here: Z, the black hole\'s share and ⟨h⟩, ⟨h̄⟩ each, turning or not (to 1e-12); Z is modular invariant, ln Z(β_L, β_R) = ln Z(4π²/β_L, 4π²/β_R), so the two saddles weigh alike exactly where β_L β_R = 4π², at every c, and ⟨h⟩ = c/24 − ∂ ln Z/∂β_L (to 1e-7)', () => {
+  for (const c of [1, 2.5, 24, 100, 1000]) for (const [beta, omega] of [[0.4, 0], [2 * Math.PI, 0], [5, 0], [20, 0], [3, 0.5], [9, -0.3], [0.8, 0.9]]) {
+    const bL = beta * (1 - omega), bR = beta * (1 + omega), e = M.generic.ensemble(c, bL, bR), s = saddles(c, bL, bR);
+    near(e.lnZ, lnSum([s.lnA, s.lnB]), 1e-12, `c ${c} β ${beta} Ω ${omega}: ln Z`);
+    assert.ok(Math.abs(e.black - s.black) < 1e-12, `c ${c} β ${beta} Ω ${omega}: the black hole's share ${e.black} vs ${s.black}`);
+    near(e.h, (1 - s.black) * s.hA + s.black * s.hB, 1e-12, `c ${c} β ${beta} Ω ${omega}: ⟨h⟩`);
+    near(e.hb, (1 - s.black) * s.hbA + s.black * s.hbB, 1e-12, `c ${c} β ${beta} Ω ${omega}: ⟨h̄⟩`);
+    near(e.mean, e.h + e.hb, 1e-14, '⟨Δ⟩');
+    const S = M.generic.ensemble(c, (4 * Math.PI ** 2) / bL, (4 * Math.PI ** 2) / bR);
+    near(S.lnZ, e.lnZ, 1e-12, `c ${c} β ${beta} Ω ${omega}: ln Z, S`);
+    assert.ok(Math.abs(S.black - (1 - e.black)) < 1e-12, `c ${c} β ${beta} Ω ${omega}: S swaps the saddles`);
+    const d = 1e-5 * bL, dlnZ = (M.generic.ensemble(c, bL + d, bR).lnZ - M.generic.ensemble(c, bL - d, bR).lnZ) / (2 * d);
+    assert.ok(Math.abs(e.h - (c / 24 - dlnZ)) < 1e-7 * (1 + e.h), `c ${c} β ${beta} Ω ${omega}: ⟨h⟩ ${e.h} vs c/24 − ∂ ln Z ${c / 24 - dlnZ}`);
+  }
+  for (const c of [1, 10, 1000]) for (const bL of [1, 2 * Math.PI, 30]) {
+    const e = M.generic.ensemble(c, bL, (4 * Math.PI ** 2) / bL);
+    assert.ok(Math.abs(e.black - 0.5) < 1e-12, `c ${c}, β_L ${bL}: half at β_L β_R = 4π²: ${e.black}`);
+  }
+  // cold, the vacuum's family alone, c's no part of it; hot, Cardy's (c/24)(1 + 4π²/β²) (each to 1e-12; at c = 1 the vacuum
+  // still holds 8 % of a ring at β = 0.3, so from c = 10)
+  for (const c of [100, 1000]) near(M.generic.ensemble(c, 20, 20).h, saddles(c, 20, 20).hA, 1e-12, `c ${c}: cold, the vacuum's`);
+  near(M.generic.ensemble(100, 20, 20).h, M.generic.ensemble(1000, 20, 20).h, 1e-12, 'cold, alike at every c');
+  for (const c of [10, 1000]) for (const beta of [0.3, 0.6]) near(M.generic.ensemble(c, beta, beta).h, (c / 24) * (1 + (4 * Math.PI ** 2) / beta ** 2), 1e-12, `c ${c}, β ${beta}: Cardy's`);
+  // ln φ and its mean level across β = 2π, where the model goes over to the η transform (to 1e-12)
+  for (const beta of [2 * Math.PI * (1 - 1e-9), 2 * Math.PI * (1 + 1e-9), 0.3, 2, 9]) {
+    let lnPhi = 0, level = 0;
+    for (let n = 1; n * beta < 800; n++) { lnPhi += Math.log1p(-Math.exp(-n * beta)); level += n / Math.expm1(n * beta); }
+    near(M.generic.lnEuler(beta), lnPhi, 1e-12, `ln φ at β ${beta}`);
+    near(M.generic.eulerLevel(beta), level, 1e-12, `its level at β ${beta}`);
+  }
+});
+test('T + T̄ on the generic theory: the Virasoro algebra\'s lines, (2k⟨h⟩ + c(k³ − k)/12)/(1 − e^(−β_L k)) taken a side and e^(−β_L k) of it given (detailed balance), with its ⟨h⟩ (to 1e-10); cold its note is missing (L₋₁ kills the vacuum) and every c sounds alike, hot every c alike again (⟨h⟩/c Cardy\'s); and the Central charge hint\'s numbers: the black hole 10 % to 90 % between 0.03 and 0.76 quanta at c = 1, 0.13 and 0.20 at c = 10, within 0.0004 of 1/2π at c = 1000; the note none at c = 1000 and kT 0.15, about 17 dB under the sum at 0.17, at c = 1 already 23 dB under at 0.1', () => {
+  for (const [c, beta, omega] of [[1, 1.3, 0], [30, 7, 0.3], [500, 0.9, -0.5], [1000, 2 * Math.PI, 0]]) {
+    const bL = beta * (1 - omega), bR = beta * (1 + omega), e = M.generic.ensemble(c, bL, bR);
+    const S = M.probeSpectrum({ probe: 'energy', theory: 'generic', beta, omega, D: 16, c });
+    assert.equal(S.lines.length, 16, `c ${c}: its lines at k = 1 … 16`);
+    for (const l of S.lines) {
+      const k = l.w, W = 2 * k * e.h + (c * (k ** 3 - k)) / 12, Wb = 2 * k * e.hb + (c * (k ** 3 - k)) / 12;
+      near(l.pa, W / -Math.expm1(-bL * k) + Wb / -Math.expm1(-bR * k), 1e-10, `c ${c} β ${beta} Ω ${omega}: taking ${k}`);
+      near(l.pe, (W * Math.exp(-bL * k)) / -Math.expm1(-bL * k) + (Wb * Math.exp(-bR * k)) / -Math.expm1(-bR * k), 1e-10, `giving ${k}`);
+    }
+  }
+  const f = 261.63, lines = (c, kT) => M.probeLines({ probe: 'energy', theory: 'generic', kT, f, eps: 1, pulse: DEFAULTS.pulse, c }).lines;
+  const share = (c, kT) => { const ls = lines(c, kT), all = ls.reduce((a, l) => a + l.amp ** 2, 0); return ls.map((l) => ({ k: Math.round(l.f / f), s: l.amp ** 2 / all })); };
+  const noteDB = (c, kT) => { const one = share(c, kT).find((l) => l.k === 1); return one ? dB(one.s) : -Infinity; };
+  for (const c of [1, 10, 100, 1000]) assert.equal(noteDB(c, 0), -Infinity, `c ${c}, cold: no note`);
+  for (const [kT, tol] of [[0, 1e-12], [2, 0.02]]) {
+    const one = share(1, kT);
+    for (const c of [10, 1000]) share(c, kT).forEach((l, i) => assert.ok(Math.abs(dB(l.s / one[i].s)) < tol, `kT ${kT}: line ${l.k} at c ${c} vs c 1: ${dB(l.s / one[i].s).toFixed(4)} dB`));
+  }
+  const black = (c, kT) => M.generic.ensemble(c, 1 / kT, 1 / kT).black;
+  const cross = (c, x) => { let lo = 1e-3, hi = 4; for (let i = 0; i < 60; i++) { const m = Math.sqrt(lo * hi); if (black(c, m) < x) lo = m; else hi = m; } return lo; };
+  const inside = (v, lo, hi, what) => assert.ok(v >= lo && v <= hi, `${what}: ${v.toFixed(4)}`);
+  inside(cross(1, 0.1), 0.025, 0.035, 'c 1, 10 %'); inside(cross(1, 0.9), 0.755, 0.765, 'c 1, 90 %');
+  inside(cross(10, 0.1), 0.125, 0.135, 'c 10, 10 %'); inside(cross(10, 0.9), 0.195, 0.205, 'c 10, 90 %');
+  for (const x of [0.1, 0.9]) assert.ok(Math.abs(cross(1000, x) - 1 / (2 * Math.PI)) < 4e-4, `c 1000, ${100 * x} %: ${cross(1000, x)}`);
+  for (const c of [1, 10, 1000]) assert.ok(Math.abs(black(c, 1 / (2 * Math.PI)) - 0.5) < 1e-12, `c ${c}: half at 1/2π`);
+  assert.ok(noteDB(1000, 0.15) < -100, `c 1000, kT 0.15: the note ${noteDB(1000, 0.15)} dB`);
+  inside(noteDB(1000, 0.17), -18, -16, 'c 1000, kT 0.17: the note, dB of the sum');
+  inside(noteDB(1, 0.1), -24, -22, 'c 1, kT 0.1: the note, dB of the sum');
+});
+test('the generic theory in the engine: whatever the Probe says, T + T̄ strikes it (bit for bit), its frames name it, and it plays the model\'s lines at its c (within 0.5 dB); c glides on a ringing key, so a ring at kT 0.15 taken from c = 1 to 1000 loses its note (to under −60 dB of its second line), as one struck there has none', () => {
+  const o = { theory: 'generic', charge: 1000, ringTemp: 0.17, cooling: 20, pickupR: 0, energy: 6 }, f = keyFreq(45);
+  const x = mono(P(o), [[0, 'on', 45, 1]], 0.7);
+  for (const probe of ['heat', 'modulus', 'quench', 'primary']) {
+    const y = mono(P({ ...o, probe }), [[0, 'on', 45, 1]], 0.7);
+    assert.ok(y.every((v, i) => v === x[i]), `Probe ${probe}: T + T̄`);
+  }
+  const bL = new Float32Array(BL), bR = new Float32Array(BL), e = new Engine(FS);
+  let got = null;
+  e.post = (msg) => { if (msg.type === 'frame' && msg.rings.length) got = msg.rings[0]; };
+  try { e.setParams(P({ ...o, probe: 'heat' })); e.noteOn(57, 0.7); for (let b = 0; b < 40 && !got; b++) e.process(bL, bR, BL); } finally { e.destroy?.(); }
+  assert.equal(got?.theory, 'generic', 'its frames: the generic theory'); assert.equal(got?.probe, 'energy', 'struck by T + T̄');
+  for (const c of [1, 1000]) for (const kT of [0, 0.17]) {
+    const params = P({ ...o, charge: c, ringTemp: kT }), x = mono(params, [[0, 'on', 45, 1]], 0.7);
+    const want = M.probeLines({ probe: 'energy', theory: 'generic', kT, f, eps: 6 * Math.exp(-0.4 / 20), cooled: 0.4 / 20, pulse: params.pulse, c }).lines;
+    for (const l of want.filter((l) => l.amp > 1e-3 * want[0].amp).slice(0, 5)) {
+      const heard = phasor(x, l.f, 0.1, 0.7).amp / OUT;
+      assert.ok(Math.abs(20 * Math.log10(heard / l.amp)) < 0.5, `c ${c}, kT ${kT}: the line at ${(l.f / f).toFixed(3)} × the note: ${heard.toFixed(4)} vs ${l.amp.toFixed(4)}`);
+    }
+  }
+  const glided = mono(P({ ...o, charge: 1, ringTemp: 0.15 }), [[0, 'on', 45, 1], [0.2, 'param', 'charge', 1000]], 1.6);
+  const before = phasor(glided, f, 0.05, 0.2).amp / phasor(glided, 2 * f, 0.05, 0.2).amp, after = phasor(glided, f, 1.1, 1.6).amp / phasor(glided, 2 * f, 1.1, 1.6).amp;
+  assert.ok(20 * Math.log10(before) > -20, `at c = 1 the note: ${(20 * Math.log10(before)).toFixed(1)} dB of the second line`);
+  assert.ok(20 * Math.log10(after) < -60, `glided to c = 1000: ${(20 * Math.log10(after)).toFixed(1)} dB`);
+});
+test('the generic theory\'s controls: the Probe list offers T + T̄ alone and shows it whatever the Probe says, Central charge c shows only on it (from 1 to 1000), the Named theory and Named primary hide, Ring temperature shows', () => {
+  const probe = param('probe'), offered = (o) => probe.options.map(([k]) => k).filter((k) => probe.offers(k, P(o))).join(' ');
+  assert.equal(offered({ theory: 'generic' }), 'energy');
+  for (const p of ['heat', 'modulus', 'lightest', 'quench', 'primary']) assert.equal(probe.shows(P({ theory: 'generic', probe: p })), 'energy', p);
+  const charge = param('charge');
+  assert.ok(charge.showIf(P({ theory: 'generic' })) && !charge.showIf(P({ theory: 'circle' })), 'Central charge c');
+  assert.deepEqual([charge.min, charge.max, charge.def], [1, 1000, 100]);
+  assert.ok(!param('named').showIf(P({ theory: 'generic' })) && !param('namedPrimary').showIf(P({ theory: 'generic', probe: 'primary' })), 'the Named lists hide');
+  assert.ok(param('ringTemp').showIf(P({ theory: 'generic', probe: 'heat' })), 'Ring temperature');
+  assert.equal(theoryId(P({ theory: 'generic' })), 'generic');
+});
+
 console.log('The String view (2dcft-sheet.js)');
 test('the String\'s Ward table is the Virasoro algebra\'s: ⟨h| L₁^N L_(M−N) L₋₁^M |h⟩/(N! M!) from the commutators [L_k, L₋₁] = (k + 1) L_(k−1) alone, for h = 1/16, ½, 2', () => {
   for (const h of [1 / 16, 0.5, 2]) {
