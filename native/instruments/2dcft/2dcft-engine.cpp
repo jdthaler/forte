@@ -1174,9 +1174,11 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
   return *S;
 }
 
-// A slide arrives as Rotation would take it, 0 … SLIDE_MAX at the key's end (the descriptor's mpe.slide)
+// A slide arrives as Rotation would take it, signed: SLIDE_MAX at the key's top end, −SLIDE_MAX at its
+// bottom (the descriptor's mpe.slide, mirrored about Rotation's default of 0: shared/expression.js slideOf)
 constexpr double SLIDE_MAX = 0.6;
-// (A slide moves: Mass, up to MASS_SLIDE more or less at the key's ends)
+// (A slide moves: Mass, up to MASS_SLIDE more at the key's top end and as much less at its bottom; Flux,
+// half a quantum more or less)
 constexpr double MASS_SLIDE = 2;
 // What a slide moves on a ring of theory t whose radius is going to R: A slide moves' choice, where the ring has it, and
 // its rotation where it has not, as the page offers them (2dcft-params.js slideTargets): a flux on the circle alone, and

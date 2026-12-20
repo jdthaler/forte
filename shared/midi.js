@@ -12,6 +12,8 @@
 //     MIDI turned on by resumeMIDI comes before any click).
 //   wheelValue(p, cc, max?) maps the mod wheel onto a parameter: at rest (0) its default, fully up
 //   its maximum, so a wheel at rest never drags the instrument to the bottom of its range.
+//   slideValue(p, s, slide) does the same for a note's own slide, which goes both ways: up the key
+//   as the wheel goes up, down the key the other way.
 //   touch() is the velocity curve the player chose (every page shares it: touchControl, in the
 //   Velocity section of the page's Global settings drawer, shared/layout.js), touched(v) a MIDI
 //   velocity (0..1) through it; SOFT_PEDAL scales the velocity of keys struck under CC67;
@@ -53,7 +55,7 @@
 //     list of devices plugged in (midiDevices: each one's "what it is").
 //   The plugins do the same, but for CC7, which stays a gain after the limiter there (the host has a
 //   volume of its own to show it on) (native/plugin/plugin.cpp: kTouchGamma, kSoftPedal, sostenutoPedal,
-//   kMpeId, kTransposeId, kOctaveId, moveOn, controller, footSwitch, levels, programChange; the
+//   kMpeId, kTransposeId, kOctaveId, kOneWayId, moveOn, controller, footSwitch, levels, programChange; the
 //   faders reach them as the descriptor's controllers).
 
 import { unfocus } from './focus.js';
@@ -63,6 +65,7 @@ const KEY = 'forte/midi/v1';
 const TOUCH_KEY = 'forte/touch/v1';
 const MPE_KEY = 'forte/mpe/v1';
 const SHIFT_KEY = 'forte/shift/v1';
+const ONE_WAY_KEY = 'forte/one-way-slide/v1';
 
 // The velocity curve: v^γ. Soft makes a light touch louder, Hard asks for a firmer one.
 export const TOUCH = [{ name: 'Soft', gamma: 0.6 }, { name: 'Normal', gamma: 1 }, { name: 'Hard', gamma: 1.6 }];
@@ -84,6 +87,18 @@ export function setMpeMode(m) {
   mpe = m;
   try { localStorage.setItem(MPE_KEY, m); } catch { /* storage blocked */ }
   if (typeof document !== 'undefined' && document.dispatchEvent) document.dispatchEvent(new CustomEvent('forte-mpe', { detail: m }));
+}
+// What sliding down a key does to a note's control that has no room below its setting (a one-way
+// slide: shared/expression.js slideBottom): 'both', the same as sliding up (the default), or 'up',
+// nothing (slideValue). Every page shares it, as the plugins' One-way slide parameter.
+export const ONE_WAY = [['both', 'Both ways'], ['up', 'Up only']];
+let oneWay = 'both';
+try { const m = localStorage.getItem(ONE_WAY_KEY); if (ONE_WAY.some(([id]) => id === m)) oneWay = m; } catch { /* storage blocked, or Node */ }
+export const oneWaySlide = () => oneWay;
+export function setOneWaySlide(m) {
+  if (!ONE_WAY.some(([id]) => id === m)) return;
+  oneWay = m;
+  try { localStorage.setItem(ONE_WAY_KEY, m); } catch { /* storage blocked */ }
 }
 // Octave and Transpose: how far the MIDI keys are moved, an octave and a semitone at a time
 export const OCTAVES = 4, SEMITONES = 12;
@@ -563,11 +578,11 @@ export function touchControl() {
   return box;
 }
 
-// The MIDI settings: Octave and Transpose (and where a page has no drawer, the velocity curve and
-// MPE too), each a labelled dropdown (midiSettings, at the bottom of the page's MIDI devices drawer,
+// The MIDI settings: One-way slide, Octave and Transpose (and where a page has no drawer, the
+// velocity curve and MPE too), each a labelled dropdown (midiSettings, at the bottom of the page's MIDI devices drawer,
 // shared/layout.js). Where there is no drawer, the MIDI status opens them in a menu under it, and
 // says how far the keys are moved, in the accent, while they are; in the drawer, midiDevices does.
-export function midiSettings(ids = ['octave', 'transpose']) {
+export function midiSettings(ids = ['oneWaySlide', 'octave', 'transpose']) {
   const box = document.createElement('div');
   box.className = 'forte-midi-settings';
   box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'MIDI settings');
@@ -576,6 +591,8 @@ export function midiSettings(ids = ['octave', 'transpose']) {
     ['touch', 'Touch', 'The velocity curve: how hard a MIDI key has to be struck. Soft makes a light touch louder, Hard asks for a firmer one.',
       TOUCH.map((t, i) => [i, t.name]), touchIndex, (v) => setTouch(+v)],
     ['mpe'],
+    ['oneWaySlide', 'One-way slide', 'Sliding a finger down a key, where the note’s control has no room below its setting (an organ’s pallet, open fully; a clavichord’s bebung; a brass plunger; the Tangent Clavier’s felt): Both ways moves it as sliding up does, Up only leaves it as it is. Everywhere else sliding up and down move a note’s control opposite ways, whatever this says. On every instrument (MPE).',
+      ONE_WAY, oneWay, (v) => setOneWaySlide(v)],
     ['octave', 'Octave', 'Plays the MIDI keys up to four octaves higher or lower, so a small keyboard reaches all 88 keys. The keys on the screen and the computer keys play what they show.',
       steps(OCTAVES), shift.octave, (v) => setShift({ octave: +v })],
     ['transpose', 'Transpose', 'Plays the MIDI keys up to twelve semitones higher or lower, so a piece fingered in one key sounds in another. The keys on the screen and the computer keys play what they show.',
@@ -601,8 +618,8 @@ function midiMenu() {
   if (!pill || pill.classList.contains('forte-midi-pill') || document.querySelector('#forte-midi')) { showShift(); return; }
   pill.classList.add('forte-midi-pill');
   pill.setAttribute('role', 'button'); pill.tabIndex = 0;
-  pill.title = 'MIDI settings: touch, MPE, octave and transpose';
-  const menu = midiSettings(['touch', 'mpe', 'octave', 'transpose']);
+  pill.title = 'MIDI settings: touch, MPE, one-way slide, octave and transpose';
+  const menu = midiSettings(['touch', 'mpe', 'oneWaySlide', 'octave', 'transpose']);
   menu.id = 'midi-menu'; menu.classList.add('forte-midi-menu'); menu.hidden = true;
   pill.after(menu);
   pill.setAttribute('aria-haspopup', 'true'); pill.setAttribute('aria-controls', menu.id); pill.setAttribute('aria-expanded', 'false');
@@ -672,7 +689,7 @@ export function createSostenuto() {
  *   notes.strike(key, own)       what to post before a key's noteOn: its own (r.with), or, for a note
  *                                without, a reset if the key had some
  * A bend becomes { type: 'noteBend', key, value: the frequency ratio along the tuning }, a slide
- * { type: 'slide', key, value: the slide's parameter as the wheel would set it (NaN: none) },
+ * { type: 'slide', key, value: the slide's parameter, up or down from its default (slideValue; NaN: none) },
  * pressure { type: 'pressure', value, key, own: true } (a note's own, which on the instruments whose
  * notes hold sets the level a note holds at: forte/engine.h notePressure).
  */
@@ -684,7 +701,7 @@ export function pageMpe({ post, params, slide, modWheel, groups = [] }) {
   const express = (m) => { expressed.add(m.key); if (gathering) gathering.push(m); else post(m); };
   const mpe = createMpe({
     noteBend: (key, semitones) => express({ type: 'noteBend', key, value: bendRatio(params(), key, semitones) }),
-    noteSlide: (key, u) => { if (p) express({ type: 'slide', key, value: Number.isNaN(u) ? NaN : wheelValue(p, u * 127, wheel.max ?? p.max) }); },
+    noteSlide: (key, s) => { if (p) express({ type: 'slide', key, value: Number.isNaN(s) ? NaN : slideValue(p, s, wheel, oneWaySlide()) }); },
     notePressure: (key, value) => post({ type: 'pressure', value, key, own: true }),
   });
   let on = false;
@@ -776,11 +793,23 @@ export async function resumeMIDI(start) {
   } catch { /* 'midi' is not a permission this browser can be asked about: wait for the button */ }
 }
 
-/** The mod wheel (CC value 0..127) on parameter p: at rest its default, fully up `top` (its max). */
-export function wheelValue(p, cc, top = p.max) {
-  if (cc <= 0) return p.def;
-  const u = cc / 127;
-  let v = p.log ? p.def * (top / p.def) ** u : p.def + (top - p.def) * u;
+// parameter p a fraction u (0..1) of the way from its default to `to` (in log(value) for a log one)
+function toward(p, u, to) {
+  if (u <= 0) return p.def;
+  let v = p.log ? p.def * (to / p.def) ** u : p.def + (to - p.def) * u;
   if (p.step) v = Math.round(v / p.step) * p.step;
   return Math.min(p.max, Math.max(p.min, v));
 }
+
+/** The mod wheel (CC value 0..127) on parameter p: at rest its default, fully up `top` (its max). */
+export const wheelValue = (p, cc, top = p.max) => toward(p, cc / 127, top);
+
+/**
+ * A note's own slide s (−1..1, shared/mpe.js slideFrom) on parameter p, as `slide` has it
+ * (shared/expression.js slideOf): none (0) its default, up to the key's top end (1) slide.max as the
+ * wheel goes, down to its bottom end (−1) slide.min. A one-way slide (slide.min is slide.max) goes
+ * there down the key too, unless `oneWay` is 'up' (the One-way slide setting, oneWaySlide): then
+ * sliding down is none (NaN, the parameter's own).
+ */
+export const slideValue = (p, s, { max = p.max, min = max } = {}, oneWay = 'both') =>
+  s >= 0 ? toward(p, s, max) : oneWay === 'up' && min === max ? NaN : toward(p, -s, min);

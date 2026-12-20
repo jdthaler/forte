@@ -136,8 +136,8 @@ turns it on by itself.
 has Web MIDI (Chrome, Edge, Firefox; not Safari, iPhone or iPad), is the
 page's MIDI status: it lists the devices plugged in, each with a lamp that
 lights as it plays, under the **MPE switch** (below), then a Seaboard
-RISE's panel and an FC-300's (below), then **the MIDI settings**, Octave
-and Transpose. Folded to a rail, it keeps one lamp that lights as any
+RISE's panel and an FC-300's (below), then **the MIDI settings**, One-way
+slide (below), Octave and Transpose. Folded to a rail, it keeps one lamp that lights as any
 device plays. Before MIDI is on, *Enable MIDI* in the header and in the
 drawer turns it on; after, the header has nothing of MIDI's. On a phone it
 opens as a sheet from the MIDI button at the right of the header. On a
@@ -157,7 +157,12 @@ Seaboard, a LinnStrument, an Expressive E Osmose) bends, slides and presses
 each note alone, wherever the instrument can: a reed, a pipe, a string or a
 bow bends; a struck string, bar or bell bends only as far as a hand on it
 takes it (a semitone at most, a few cents for most bars), and its slide
-(CC74) moves what the mod wheel moves, for that note. The MPE switch, at
+(CC74) moves what the mod wheel moves, for that note. A slide goes both
+ways from where the finger lands: up the key as the wheel goes up, down the
+key as far the other way (the 2d CFTs' ring turns one way or the other),
+or, where a control has no room below its setting (a bebung, a plunger, a
+pallet open fully), as up does (or not at all: One-way slide, Up only, in
+the drawer's MIDI settings and the plugins). The MPE switch, at
 the top of the MIDI devices drawer, is one switch for every instrument and
 page. On, MPE is on when the controller announces it (its MPE
 Configuration Message), and any other keyboard plays as it was. Off, a
@@ -604,7 +609,7 @@ A plugin's window also shows the instrument's views from its page: press **Views
 the pedal, and they draw what the plugin plays, whether the notes come from the DAW, a MIDI
 keyboard or the window's keys.
 
-In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, Transpose, Octave) and CPU, as a page's two do (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
+In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU, as a page's two do (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
 one as a file in a presets folder for that instrument (`~/Library/Audio/Presets/Forte/<id>` on a
 Mac, `%APPDATA%\Forte\Presets\<id>` on Windows, `~/.local/share/forte/presets/<id>` on
 Linux), and *Open the presets folder* shows it, so a file saved on the site can go there too.

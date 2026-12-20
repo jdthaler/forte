@@ -158,7 +158,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 53, .compassHi = 89, .compass = p::fullRange, .space = Space::sustain,
     .modWheel = p::speed, .modWheelMax = 6,
-    .slide = p::strike, .slideMax = 0.05,
+    .slide = p::strike, .slideMax = 0.05, .slideMin = 0.5,
     .controllers = kControllers, .controllerCount = 5,
     .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 3},
     .midiVelocity = midiVelocity, .create = create,
