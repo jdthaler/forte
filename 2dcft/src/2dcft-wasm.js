@@ -118,13 +118,14 @@ export async function wasmModel() {
     // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
     // control), the right pickup theta round the ring from the strike and the left thetaL the other way, each reading
     // readR, readL (READS' ids) with an operator earR, earL (EARS' ids): { lines: [{ key, f, amp, gl, gr }], total },
-    // gl and gr each pickup's weight on the line, [re, im]
+    // gl and gr each pickup's weight on the line, [re, im]. madeAt: the radius its spectrum was made at, its lines
+    // moved to R, as a ring's whose radius moves between the engine's computings of its weights (by default R)
     probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0, primary = {}, flux = 0,
-      thetaL = 0, readL = 'o', readR = 'o', earL = 'same', earR = 'same' }) {
+      thetaL = 0, readL = 'o', readR = 'o', earL = 'same', earR = 'same', madeAt = 0 }) {
       let total = 0;
       const lines = call(7, K + 1, (at) => {
         const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at, ...Q(primary), flux,
-          thetaL, READ_IDS.indexOf(readL), READ_IDS.indexOf(readR), EAR_IDS.indexOf(earL), EAR_IDS.indexOf(earR));
+          thetaL, READ_IDS.indexOf(readL), READ_IDS.indexOf(readR), EAR_IDS.indexOf(earL), EAR_IDS.indexOf(earR), madeAt);
         total = new Float64Array(x.memory.buffer, at + 8 * 7 * K, 1)[0];
         return n;
       }).map(([key, fr, amp, rr, ri, lr, li]) => ({ key, f: fr, amp, gr: [rr, ri], gl: [lr, li] }));
@@ -138,6 +139,10 @@ export async function wasmModel() {
     // whether a strike with the probe is that probe on the theory (no modulus on the minimal models, no quench without a
     // boundary state: the engine heats instead)
     probeExists: (p, t, primary = {}) => !!x.cft_probe_exists(Pr(p), T(t), ...Q(primary)),
+    // whether a strike with the probe finds the ring warm at a Ring temperature above 0 (2dcft-model.h probeHot): T + T̄
+    // everywhere, every probe on the circle, the orbifold's modulus, lightest, σ and cosines up to h, h̄ ≤ 3/2 at R, the
+    // Ising model's σ and ε; elsewhere the operator strikes a cold ring
+    probeHot: (p, t, R = 1, primary = {}) => !!x.cft_probe_hot(Pr(p), T(t), R, ...Q(primary)),
     // the minimal models: c (1 on the c = 1 catalog), m (0 there) and series; the Kac table's labels, h, S, vacuum, lightest
     centralCharge: (t) => x.cft_central_charge(T(t)),
     minimal: (t) => {

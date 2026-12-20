@@ -3328,6 +3328,135 @@
     "centroid": 3249,
     "decay": -2.88
    }
+  },
+  {
+   "name": "preset: The twist field σ in a warm orbifold: the lattice’s momenta round its note",
+   "preset": 66,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.31,
+    "rms": -25.39,
+    "env": [
+     -23.43,
+     -23.46,
+     -23.69,
+     -23.66,
+     -23.89,
+     -24.06,
+     -24.04,
+     -24.31,
+     -24.42,
+     -24.44,
+     -25.92,
+     -28.4,
+     -30.82,
+     -33.36,
+     -35.41,
+     -37.59
+    ],
+    "partial": 261.672,
+    "centroid": 309,
+    "decay": -1.32
+   }
+  },
+  {
+   "name": "preset: The Ising spin field in a warm ring: 7 × its note joins 1 and 9",
+   "preset": 67,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.15,
+    "rms": -26.04,
+    "env": [
+     -23.57,
+     -23.75,
+     -23.97,
+     -24.22,
+     -24.44,
+     -24.61,
+     -24.82,
+     -25.02,
+     -25.16,
+     -25.34,
+     -26.94,
+     -29.96,
+     -33.03,
+     -36.09,
+     -39.09,
+     -42.15
+    ],
+    "partial": 261.672,
+    "centroid": 891,
+    "decay": -2.03
+   }
+  },
+  {
+   "name": "preset: A cosine in a warm orbifold: its twisted sectors at whole Δ",
+   "preset": 68,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.18,
+    "rms": -27.63,
+    "env": [
+     -24.19,
+     -24.5,
+     -24.9,
+     -25.44,
+     -25.73,
+     -26.11,
+     -26.55,
+     -27.03,
+     -27.32,
+     -27.61,
+     -30.79,
+     -36.31,
+     -40.48,
+     -43.44,
+     -46.43,
+     -48.87
+    ],
+    "partial": 687.929,
+    "centroid": 659,
+    "decay": -4.06
+   }
   }
  ]
 }

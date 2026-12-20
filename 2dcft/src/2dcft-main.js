@@ -73,8 +73,9 @@ const probeName = (r) => {
   const f = model.primary(r.theory, r.R, r.primary);
   return `the primary h = ${asFraction(f.h)}, h̄ = ${asFraction(f.hb)}`;
 };
-// a hot ring under a probe: T + T̄ in every theory, the modulus, the lightest operator and a primary on the circle
-const heatable = (probe, t) => probe === 'energy' || ((probe === 'modulus' || probe === 'lightest' || probe === 'primary') && t === 'circle');
+// a hot ring under a probe, where the engine computes it (2dcft-model.h probeHot): T + T̄ in every theory; every probe
+// on the circle; on the orbifold the modulus, the lightest, σ and the cosines up to h, h̄ ≤ 3/2; on the Ising model σ and ε
+const heatable = (r) => model.probeHot(r.probe, r.theory, r.R, r.primary);
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
 const probeOf = (P) => (!opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
@@ -141,7 +142,7 @@ function playing() {
       $('#lines-read').textContent = `${noteName(focus)} · a quench · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0(got.beta).toFixed(3)} periods${threaded}`;
     }
   } else {
-    const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
+    const hot = heatable(r) && P.ringTemp > 0;
     const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, primary: r.primary, flux: r.flux,
       theta: (P.pickupR * Math.PI) / 180, thetaL: (P.pickupL * Math.PI) / 180, readL: P.readL, readR: P.readR, earL: r.probe === 'energy' ? earOf(P, 'L', r.theory) : 'same', earR: r.probe === 'energy' ? earOf(P, 'R', r.theory) : 'same' });
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
