@@ -31,7 +31,7 @@
     {"id":"rotation","kind":"continuous","min":-1,"max":1,"def":0,"step":0.01,"log":false},
     {"id":"ringTemp","kind":"continuous","min":0,"max":4,"def":0,"step":0.01,"log":false},
     {"id":"cooling","kind":"continuous","min":0.2,"max":20,"def":1.5,"step":0,"log":true},
-    {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench","primary"]},
+    {"id":"probe","kind":"choice","def":"heat","options":["heat","energy","modulus","lightest","quench","primary","lambda"]},
     {"id":"twist","kind":"choice","def":"untwisted","options":["untwisted","sigma","tau"]},
     {"id":"momentum","kind":"continuous","min":-6,"max":6,"def":1,"step":1,"log":false},
     {"id":"winding","kind":"continuous","min":-6,"max":6,"def":0,"step":1,"log":false},
@@ -154,6 +154,9 @@
     {"name":"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in","values":{"theory":"generic","charge":1000,"ringTemp":0.17,"cooling":3}},
     {"name":"Generic c = 1 at Hawking–Page: vacuum and black hole even","values":{"theory":"generic","charge":1,"ringTemp":0.16,"cooling":3}},
     {"name":"Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart","values":{"probe":"energy","pickupLink":"mirrored","pickupL":45,"readL":"d","ringTemp":0.6,"rotation":0.4,"cooling":2.5}},
-    {"name":"Duplicated pickups reading ∂O: each line turned opposite ways","values":{"probe":"energy","pickupLink":"duplicate","pickupL":30,"readL":"d","ringTemp":0.6,"cooling":2.5}}
+    {"name":"Duplicated pickups reading ∂O: each line turned opposite ways","values":{"probe":"energy","pickupLink":"duplicate","pickupL":30,"readL":"d","ringTemp":0.6,"cooling":2.5}},
+    {"name":"Λ at c = 1: bright, its 6th harmonic loudest","values":{"theory":"generic","charge":1,"probe":"lambda","cooling":3}},
+    {"name":"Λ at c = 1000: darker, nearly T + T̄’s","values":{"theory":"generic","charge":1000,"probe":"lambda","cooling":3}},
+    {"name":"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in","values":{"theory":"generic","charge":1000,"probe":"lambda","ringTemp":0.17,"cooling":3}}
   ]
 }

@@ -70,7 +70,7 @@ const shell = createShell({
 });
 
 
-const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
+const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
 const askedPrimary = (P) => ({ m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
 const probeName = (r) => {
@@ -91,7 +91,7 @@ const struckField = (probe, t, R, primary) => {
 };
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
-const probeOf = (P) => (theoryOf(P) === 'generic' ? 'energy' : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+const probeOf = (P) => (theoryOf(P) === 'generic' ? (P.probe === 'lambda' ? 'lambda' : 'energy') : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -705,11 +705,12 @@ function energyRound(ring, beta, P, heatGlow, by) {
   let pulse = null, glow = 0, peak = 1;
   if (operator) {
     const field = ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, was = pulses[by];
-    const delta = ring.probe === 'lightest' || field ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse} ${field ? `${field.h} ${field.hb}` : ''}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
+    const c = t === 'generic' ? ring.c ?? chargeOf(P) : cOf(t); // (Λ's shape is c's)
+    const delta = ring.probe === 'lightest' || field ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse} ${field ? `${field.h} ${field.hb}` : ''} ${ring.probe === 'lambda' ? c : ''}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
     if (!was || was.key !== key) {
-      const fresh = was?.base === base ? was.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256 }, field);
+      const fresh = was?.base === base ? was.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256, c }, field);
       const top = fresh.mean > 0 ? Math.max(...fresh.left.map((v, i) => v + fresh.right[i])) / fresh.mean : 1;
-      pulses[by] = { key, base, fresh, top, ...probeDensity(ring.probe, delta, note, P.pulse, Math.round((ring.cooled || 0) * 20) / 20, { G: 256 }, field) };
+      pulses[by] = { key, base, fresh, top, ...probeDensity(ring.probe, delta, note, P.pulse, Math.round((ring.cooled || 0) * 20) / 20, { G: 256, c }, field) };
     }
     pulse = pulses[by];
     peak = P.energy * note * pulse.top;
@@ -1287,10 +1288,13 @@ const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // (h0, h0), h0 = a²/4r²: T + T̄'s modes (h0 + k, h0) and (h0, h0 + k) with 2k h0 + (k³ − k)/12; the modulus's
 // (h0 + i, h0) and (h0, h0 + j) with 2h0·i (2h0·j), and (h0 + i, h0 + j) with i·j; a vertex operator's (mq, nq)
 // from (a, 0) to (mq + a, nq) with its own (2h)_i (2h̄)_j over it; cos(X/r) half each of mq = ±1. top: Δ above h0's.
-function family(probe, g, top, field, tw) {
+// Λ (2dcft-lambda.h, c the theory's central charge): its modes A₋ₖ, (k, 0) and (0, k) with W_k (from (h0, h0) under a
+// flux, ⟨h0|[A_k, A₋ₖ]|h0⟩).
+function family(probe, g, top, field, tw, c = 1) {
   const out = new Map();
   if (tw && tw.a) {
     const r = tw.R >= 1 ? tw.R : 1 / tw.R, h0 = (tw.a / r) ** 2 / 4, add = (h, hb, w) => { if (h + hb - 2 * h0 <= top + 1e-9) out.set(at(h, hb), (out.get(at(h, hb)) ?? 0) + w); };
+    if (probe === 'lambda') { for (let k = 1; k <= top; k++) { const w = Math.max(0, model.lambda.highest(c, h0, k)); add(h0 + k, h0, w); add(h0, h0 + k, w); } return out; }
     if (probe === 'energy') { for (let k = 1; k <= top; k++) { const w = 2 * k * h0 + (k ** 3 - k) / 12; add(h0 + k, h0, w); add(h0, h0 + k, w); } return out; }
     if (probe === 'modulus') {
       for (let i = 1; i <= top; i++) { add(h0 + i, h0, 2 * h0 * i); add(h0, h0 + i, 2 * h0 * i); for (let j = 1; i + j <= top; j++) add(h0 + i, h0 + j, i * j); }
@@ -1308,6 +1312,10 @@ function family(probe, g, top, field, tw) {
   }
   if (probe === 'energy') {
     for (let k = 2; k <= top; k++) { out.set(at(k, 0), (k ** 3 - k) / 12); out.set(at(0, k), (k ** 3 - k) / 12); }
+    return out;
+  }
+  if (probe === 'lambda') {
+    for (let k = 2; k <= top; k++) { const w = model.lambda.closed(c, k); out.set(at(k, 0), w); out.set(at(0, k), w); }
     return out;
   }
   const h = field ? field.h : probe === 'modulus' ? 1 : g / 2, hb = field ? field.hb : h;
@@ -1395,7 +1403,7 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
   // the vacuum's family, lit by the strike (cold) or by the heat (warm)
   let weight;
   if (beta === Infinity) {
-    const fam = family('energy', g, top, null, null);
+    const fam = family(ring.probe === 'lambda' ? 'lambda' : 'energy', g, top, null, null, c);
     weight = (st) => { const d = st.h + st.hb; return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * d * P.pulse) ** 2) - (Math.max(d, 0.5) - 1) * (ring.cooled || 0)); };
   } else weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
   let most = 0;
@@ -1410,7 +1418,7 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
     ctx.beginPath(); ctx.arc(X(st.h - st.hb), Y(d / g), 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  const lit = beta === Infinity ? 'lit by T + T̄' : `lit by its own heat · ${blackText(black)}`;
+  const lit = beta === Infinity ? `lit by ${ring.probe === 'lambda' ? 'Λ' : 'T + T̄'}` : `lit by its own heat · ${blackText(black)}`;
   $('#states-read').textContent = `${noteName(focus)} · c = ${cText(c)} · the vacuum’s family, ${lit}; its primaries from Δ = ${cText(d0)} (shaded) · spin across, Δ/2 up`;
 }
 animate(() => {
@@ -1469,7 +1477,7 @@ animate(() => {
     weight = (st) => { const d = st.h + st.hb - d0; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
     what = ' · lit by its boundary state';
   } else if (ring.probe !== 'heat' && beta === Infinity) {
-    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, { a, R, primary: ring.primary });
+    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, { a, R, primary: ring.primary }, cOf(t));
     weight = (st) => {
       const d = st.h + st.hb - d0, a = d / note;
       return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * a * P.pulse) ** 2) - (Math.max(a, 0.5) - 1) * (ring.cooled || 0));

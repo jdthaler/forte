@@ -106,17 +106,28 @@ export function familyDensity(h, hb, amp, { G = 256, nmax = 160 } = {}) {
     return out;
   };
   const left = density(L.C), right = density(R.C);
-  return { left, right, mean: norm > 0 ? (L.C[0] + R.C[0]) / norm : 0 };
+  return { left, right, mean: norm > 0 ? (L.C[0] + R.C[0]) / norm : 0, norm };
 }
 
 // A probe's family as the engine shares the strike out: each level's power cut by the pulse,
 // e^(−(2πτ E/Δn)²) (τ in periods of the note, Δn the note's Δ), and cooled, e^(−u E/Δn) (u the
-// note's e-folds since the strike). The weights of O = T + T̄ are T's and T̄'s, half each.
+// note's e-folds since the strike). The weights of O = T + T̄ are T's and T̄'s, half each. Λ + Λ̄'s (2dcft-lambda.h, at
+// opts.c) the same, each half Λ's own family (h = 4, norm c(5c + 22)/10) and T's it carries on the ring (h = 2, norm
+// ((5c + 22)/60)² c/2) by their norms, drawn as T's is (their cross terms left out).
 export function probeDensity(probe, delta, note, tau, cooled, opts, field = null) {
   const amp = (E) => Math.exp(-0.5 * ((TAU * tau * E) / note) ** 2 - (0.5 * cooled * E) / note);
   if (probe === 'energy') {
     const t = familyDensity(2, 0, amp, opts), tb = familyDensity(0, 2, amp, opts);
     return { left: t.left.map((v) => v / 2), right: tb.right.map((v) => v / 2), mean: (t.mean + tb.mean) / 2 };
+  }
+  if (probe === 'lambda') {
+    const c = opts?.c ?? 1, own = (c * (5 * c + 22)) / 10, carried = (c * (5 * c + 22) ** 2) / 7200;
+    const half = (h4, h2, side) => {
+      const a = familyDensity(...h4, amp, opts), b = familyDensity(...h2, amp, opts), wa = own * a.norm, wb = carried * b.norm, all = wa + wb;
+      return { d: a[side].map((v, i) => (all > 0 ? (wa * v + wb * b[side][i]) / all : 0)), mean: all > 0 ? (wa * a.mean + wb * b.mean) / all : 0 };
+    };
+    const l = half([4, 0], [2, 0], 'left'), r = half([0, 4], [0, 2], 'right');
+    return { left: l.d.map((v) => v / 2), right: r.d.map((v) => v / 2), mean: (l.mean + r.mean) / 2 };
   }
   if (field) return familyDensity(field.h, field.hb, amp, opts); // a primary of weights (h, h̄)
   return familyDensity(delta / 2, delta / 2, amp, opts);
