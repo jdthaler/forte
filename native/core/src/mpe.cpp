@@ -12,13 +12,14 @@ void MpeDecoder::setMode(int m) {
   if (m < 0 || m >= mpe::kModes) m = mpe::autoDetect;
   if (m == mode_) return;
   mode_ = m;
-  for (Channel &c : ch_) c = Channel{c.key, 0, NAN};
+  for (Channel &c : ch_) c = Channel{c.note, c.key, 0, NAN};
 }
 
 void MpeDecoder::reset() {
   zone_[0] = zone_[1] = -1;
   range_[0] = range_[1] = mpe::kMemberBend;
-  for (Channel &c : ch_) c = Channel{-1, 0, NAN};
+  for (Channel &c : ch_) c = Channel{-1, -1, 0, NAN};
+  for (double &g : given_) g = 0;
 }
 
 int MpeDecoder::members(int zone) const {
@@ -83,13 +84,19 @@ bool MpeDecoder::midi(const uint8_t *d, Sink &sink) {
   if (zone < 0) return false;
   if (off) return cmd == 0xe0 || cmd == 0xd0; // a member's bend and pressure, no one's; its notes play as any key's
   if (cmd == 0x90 && d[2] > 0) {
-    C.key = d[1];
+    for (Channel &o : ch_) if (o.key == d[1]) o.key = -1; // the key's newest note moves it (none of the others)
+    C.note = C.key = d[1];
     C.land = C.slide; // the CC74 sent just before it (NaN: the next one)
     sink.noteBend(C.key, C.bend * range_[zone]);
     sink.noteSlide(C.key, slideFrom(C.land, C.slide));
+    if (given_[C.key] != C.press) press(C.key, C.press, sink); // as hard as its channel says: none, unless it sent some before
     return false;
   }
-  if ((cmd == 0x80 || cmd == 0x90) && d[1] == C.key) { C.slide = NAN; C.land = NAN; return false; } // its note let go: the next lands afresh
+  if ((cmd == 0x80 || cmd == 0x90) && d[1] == C.note) { // its note let go: the next lands afresh, from no press
+    if (C.key >= 0 && given_[C.key] != 0) press(C.key, 0, sink);
+    C.note = C.key = -1; C.slide = NAN; C.land = NAN; C.press = 0;
+    return false;
+  }
   if (cmd == 0xe0) {
     C.bend = ((d[2] << 7) + d[1] - 8192) / 8191.0;
     if (C.bend < -1) C.bend = -1;
@@ -97,7 +104,8 @@ bool MpeDecoder::midi(const uint8_t *d, Sink &sink) {
     return true;
   }
   if (cmd == 0xd0) {
-    if (C.key >= 0) sink.notePressure(C.key, d[1] / 127.0);
+    C.press = d[1] / 127.0;
+    if (C.key >= 0) press(C.key, C.press, sink);
     return true;
   }
   return false;

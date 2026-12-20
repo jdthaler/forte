@@ -1229,6 +1229,8 @@ const depth = (e, el) => {
   return clamp((e.clientY - r.top) / r.height, 0, 1);
 };
 const keyAt = (x, y) => { const el = document.elementFromPoint(x, y)?.closest?.('[data-key]'); return el && kbRoot.contains(el) ? el : null; };
+// a finger leaving its key (lifted, or gliding to the next) leans on it no more: so the key's next note starts unpressed
+const unlean = (p) => { if (p.p > 0) { p.p = 0; forte('pressure', p.key, 0); } };
 kbRoot.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('[data-key]');
   if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -1245,14 +1247,14 @@ kbRoot.addEventListener('pointermove', (e) => {
   if (el && +el.dataset.key !== p.key) {
     const r = els.get(p.key)?.getBoundingClientRect();
     if (!r || e.clientX < r.left || e.clientX >= r.right) {
-      up(p.key); p.key = +el.dataset.key; down(p.key, 0.2 + 0.8 * p.f); p.y0 = e.clientY; p.p = 0;
+      unlean(p); up(p.key); p.key = +el.dataset.key; down(p.key, 0.2 + 0.8 * p.f); p.y0 = e.clientY;
       return;
     }
   }
   const v = e.pointerType === 'pen' ? clamp(e.pressure, 0, 1) : clamp((Math.abs(e.clientY - p.y0) - 4) / (p.h / 3), 0, 1);
   if (Math.abs(v - p.p) > 0.01 || (v === 0) !== (p.p === 0)) { p.p = v; forte('pressure', p.key, v); }
 });
-const end = (e) => { const p = fingers.get(e.pointerId); if (!p) return; fingers.delete(e.pointerId); up(p.key); };
+const end = (e) => { const p = fingers.get(e.pointerId); if (!p) return; fingers.delete(e.pointerId); unlean(p); up(p.key); };
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) kbRoot.addEventListener(ev, end);
 kbRoot.addEventListener('contextmenu', (e) => e.preventDefault());
 
