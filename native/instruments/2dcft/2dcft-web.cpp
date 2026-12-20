@@ -96,11 +96,14 @@ FORTE_EXPORT int cft_virasoro_primaries(int t, double R, double D, double *out, 
 }
 // What a probe's ring plays, as the engine does: probe p on theory t at radius R, kT quanta of its
 // note warm, turning at omega; its note at f (Hz); the strike's eps quanta, age e-folds since, its
-// pulse tau (s); lines under fmax, K at most, the second pickup theta round: (key, frequency,
-// amplitude, cos ψ, sin ψ) for each line in out, then the power of all of them at out[5K]. (tau in
-// seconds: the engine's is its Probe time over the note's frequency.)
+// pulse tau (s); lines under fmax, K at most, the right pickup theta round one way and the left thetaL the other,
+// each reading readR, readL (Read) with an operator of its own opR, opL (EarOp, with T + T̄ at the strike): (key,
+// frequency, amplitude, the right's weight re and im, the left's re and im) for each line in out, then the power of
+// all of them at out[7K]. (tau in seconds: the engine's is its Probe time over the note's frequency.)
 // (flux: Φ/Φ₀ through the ring, as the engine's: the lines at R, under the flux given)
-FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out, int qm, int qn, int qs, int qi, double flux) {
+FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega, double f, double eps, double age, double tau, double fmax, int K, double theta, double *out, int qm, int qn, int qs, int qi, double flux,
+                                 double thetaL, int readL, int readR, int opL, int opR) {
+  static EarWork *ew = new EarWork();
   static ProbeSpectrum *S = new ProbeSpectrum();
   static Scratch *scratch = new Scratch();
   const Probe pr = probeOf(p);
@@ -109,15 +112,21 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   if (th != CIRCLE && th != ORBIFOLD) R = 1;
   const double beta = probeBeta(pr, th, R, kT, omega, q);
   const double a = th == CIRCLE ? fluxOf(flux) : 0;
-  S->probe = pr; S->primary = q; S->theory = th; S->R = pr == PRIMARY ? R : dual(R); S->beta = beta > 0 && probeHot(pr, th, q) ? beta : 0; S->flux = a;
+  opL = earOpOf(opL, pr, th); opR = earOpOf(opR, pr, th);
+  const bool boson = th == CIRCLE && (opL == EAR_MOD || opL == EAR_J || opL == EAR_JB || opR == EAR_MOD || opR == EAR_J || opR == EAR_JB);
+  S->probe = pr; S->primary = q; S->theory = th; S->R = pr == PRIMARY || boson ? R : dual(R); S->beta = beta > 0 && probeHot(pr, th, q) ? beta : 0; S->flux = a;
+  S->omega = S->beta > 0 ? omega : 0;
   S->tau = (S->beta > 0 && pr == PRIMARY) || (a != 0 && (pr == PRIMARY || pr == LIGHTEST)) ? tau * f : 0; // (in periods of the note, as the engine's)
-  S->n = probeLines(pr, th, R, beta, omega, theta, D_MAX, S->lines.data(), PROBE_LINES, work(), nullptr, q, reachOf(S->tau, probeNote(pr, th, R, q)), a);
+  S->ears[0] = {-thetaL, readL, opL}; S->ears[1] = {theta, readR, opR};
+  S->theta = theta != 0 ? std::abs(theta) : std::abs(thetaL);
+  S->n = probeLines(pr, th, R, S->beta, S->omega, S->theta, D_MAX, S->lines.data(), PROBE_LINES, work(), nullptr, q, reachOf(S->tau, probeNote(pr, th, R, q)), a);
+  pickupWeights(*S, probeNote(pr, th, R, q), work(), *ew);
   std::vector<uint32_t> keys(K);
-  std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
+  std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K), lre(K), lim(K);
   double total = 0;
-  const int n = probeRingLines(*S, R, probeNote(pr, th, R, q), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()}, &total, a);
-  for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
-  out[5 * K] = total;
+  const int n = probeRingLines(*S, R, probeNote(pr, th, R, q), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data(), lre.data(), lim.data()}, &total, a);
+  for (int i = 0; i < n; i++) { double *o = out + 7 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; o[5] = lre[i]; o[6] = lim[i]; }
+  out[7 * K] = total;
   return n;
 }
 FORTE_EXPORT double cft_solve_beta(int t, double R, double mean, double omega, double flux) { return solveBeta(theoryOf(t), R, mean, omega, 0, 60, nullptr, flux); }

@@ -55,7 +55,9 @@ The controls come in four groups, each one part of the physics, and each drawn b
   (Heat, or the local operators the theory has, or a quench), and the controls under it which
   operator or boundary state; then how long it acts, how hard the hardest strike is, the heater a
   press holds it at, the damper at key-up and what a slide moves.
-* **The pickups** (drawn by Ring): where the two ears listen.
+* **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
+  point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
+  under T + T̄ an operator of its own (§8, the end).
 
 **Probe** offers only what the theory has. The modulus is offered on the circle and the orbifold
 (∂X∂̄X, which moves R) and on T, O and I (their only (1, 1) operator, Σ JᵃJ̄ᵃ); the minimal models
@@ -75,7 +77,8 @@ most), m on the E series only to 11, 12, 17, 18, 29 and 30, a Cardy state to its
 The views choose too. Click a theory in **Theory space** to play it (a point on the circle or the
 orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
 table to strike with its primary, or a state in **States** to strike with the primary whose family
-holds it. In **Ring**, drag the right pickup round the ring, or tap the ring where it should go.
+holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
+for the right pickup, the left half for the left).
 
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
 the Virasoro algebra gives its lines warm), and the modulus and the primaries on the circle (a free
@@ -408,7 +411,10 @@ landing and merging where they meet.
 
 A state of spin s carries momentum s round the ring. Two **pickups** θ apart round it hear it
 turned by sθ from one to the other: the second pickup's view of a state is the first's with the
-ring twisted by θ, a torus with real τ₁ = θ/2π. A line's cross-spectrum between the pickups is
+ring twisted by θ, a torus with real τ₁ = θ/2π. (**Right pickup** sits θ_R from the strike point
+one way round and **Left pickup** θ_L the other, so θ = θ_L + θ_R: a heated ring is the same all
+round, and only how far apart they are matters. A struck one is not: §8, the end.) A line's
+cross-spectrum between the pickups is
 
   X_i = Σ_states n e^(−β(Δ − Ωs)) e^(isθ),
 
@@ -450,7 +456,7 @@ So the four real directions of the torus's two complex numbers are all on the in
 |---|---|
 | Re τ₂ = β/2π | the temperature: the strike, cooling, the damper and the heater |
 | Im τ₂ = t/2π | time: the sound itself |
-| Re τ₁ = θ/2π | Pickups apart |
+| Re τ₁ = θ/2π | Left pickup + Right pickup |
 | Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
 
 and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by the windings' U(1).
@@ -665,6 +671,76 @@ every rational R²) are merged, and the 512 kept are the strongest as the pulse 
 w(S(w) + S(−w)) e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
 not one near the note.
 
+**The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is
+not the same all round, and each pickup hears it where it sits. A line's states of spin s reach a
+pickup φ round as e^(isφ) (the right pickup's φ = θ_R, the left's −θ_L), and the line's weight
+there is its cross-spectrum X(φ) = Σ (pa + pe) e^(isφ) over its weight at the strike, X(0): the
+ring's mean answer, coherent as a drum's. So a line whose states come in pairs of spin ±s stands
+round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note is T's half and T̄'s
+alike, turned opposite ways, and a Right pickup at 90° hears the even lines whole and none of the
+odd, on their nodes. The left pickup at θ_L hears the conjugate of what a right one at θ_L hears
+(the weights are real), so at one angle each way the two are mirror images.
+
+**What each pickup reads** (**Left reads**, **Right reads**): the operator O, or one of its first
+descendants, the same correlator differentiated where it is read, ⟨∂O(t, φ) O(0, 0)⟩ =
+∂⟨O(t, φ) O(0, 0)⟩. A line of frequency w (in units of the note's Δ) between states that differ by s
+in spin comes in by iw for ∂ₜO, by is for ∂_θO (X's slope round the ring), and by the chiral halves
+i(w + s)/2 for ∂O and i(w − s)/2 for ∂̄O: the change in h, the left movers', and in h̄, the right
+movers'. The vertex operator with m = n = 1 at R = 1.618 has h = 1.25 and h̄ = 0.25 on its note's
+line, so ∂O hears that line 5 times louder than ∂̄O; a spinless operator read by ∂_θO at the strike
+point is silent, each state of spin s having its mirror at −s. What a pickup reads never changes the
+strike.
+
+**An operator at each pickup** (**Left operator**, **Right operator**), with T + T̄ at the strike.
+The pickup then hears what the two operators share,
+
+  S_O′(w) = Σ_ab (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩,
+
+a correlator of two different operators, which most pairs make vanish. T moves the left movers alone
+and T̄ the right, so each line of T + T̄ at level k is T's (spin +k) and T̄'s (−k), X(φ) =
+c_T e^(ikφ) + c_T̄ e^(−ikφ), and the angle takes the two apart (∂_θ c = ±ik c). A line of T carries
+⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the same with ⟨h̄⟩, W̄; in the ring's symmetric
+correlator each comes with its own movers' detailed balance, c_T ∝ W coth(β_L k/2) = A and
+c_T̄ ∝ W̄ coth(β_R k/2) = B (β_L = β(1 − Ω), β_R = β(1 + Ω)), the same factor for every operator that
+shares its half. A pickup that reads
+
+* **T** hears √2 A/(A + B) of each line, the left movers' share, and **T̄** √2 B/(A + B) (each
+  normalised by its own two-point function, c/2 a side);
+* **T − T̄**, the momentum density, hears (A − B)/(A + B). At rest the two halves are alike, so it
+  is silent at the strike point; turning, the left movers run hotter, and it comes in.
+* On the circle, where L₋ₖ = ½ Σ_j a₋ₖ₊ⱼ aⱼ with a₀ = p_L (ā₀ = p_R for the right movers),
+  **∂X∂̄X**, the modulus, hears a line of T by ⟨[a_k p_R, L₋ₖ]⟩ = k⟨p_L p_R⟩, and one of T̄ by the
+  same. ⟨p_L p_R⟩ = ⟨m²/R² − n²R²⟩/2 = (1/2β) ∂ ln Z/∂ ln R is how much more the ring's momentum weighs
+  than its winding: zero at R = 1, and on a cold ring without a Flux, and fading again hot, the
+  lattice's two sums alike. With a Flux the cold ring's ground state has momentum, and the modulus
+  hears all of T's line at k = 1 (p_L p_R = 2h = W there). **∂X** and **∂̄X**, the currents, hear
+  k⟨p_L⟩ and k⟨p_R⟩: silent without a Flux, and with one rising as k.
+* On the Ising model, **ε** (h = h̄ = ½): [L_k, ε(1)] = (k + 1)h ε + ∂ε, and on the ring
+  ⟨∂ε⟩ = −h⟨ε⟩, so ε hears a line of T at level k by ⟨[L_k, ε]⟩ = k h_ε ⟨ε⟩, the ring's one-point
+  function of ε. In the vacuum it is 0, and of the Ising model's three families only σ's holds ε, by
+  C_σεσ = ½, so it comes from the σ states alone: for the free fermion ⟨ε⟩ = η(q)η(q̄)/2Z
+  (q = e^(−β_L), q̄ = e^(−β_R)), silent on a cold ring, 0.12 at β = 2, and fading again hot.
+
+Each is normalised as T + T̄ is, by its two-point function (T or T̄ alone √2 times its share,
+∂X∂̄X, ∂X and ε against T + T̄'s √c). T + T̄ by itself sounds alike in every theory (above); an
+operator of the theory's own at a pickup tells them apart.
+
+**Levelled together.** A pickup round the ring, or reading a descendant, hears the ring more or less
+loudly than one at the strike reading O. So the two are levelled by one gain: the louder of them,
+reading the struck operator's own descendant where it sits, is as loud as a pickup at the strike
+reading O (by at most 40 dB). The other keeps its share, so a pickup on a node is quieter than one
+off it, and ∂O and ∂̄O of a spinning operator differ between the ears by h/h̄. An operator of a
+pickup's own is levelled with T + T̄ there: a silent one stays silent.
+
+The tests check each against the algebra: T − T̄ and T at the strike against (A − B)/(A + B) and
+√2 A/(A + B) from the model's ⟨h⟩ and ⟨h̄⟩ (its partition function), on the circle turning either way
+and on the Ising and tricritical Ising models (to 1e-5); a pickup 20° round against
+A e^(ikθ) + B e^(−ikθ), in the sound (1 %, 0.5°); the modulus against (1/2β) ∂ ln Z/∂ ln R (1e-4);
+ε against the Virasoro algebra by hand to level 1, ⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …) (1e-5); and
+the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
+the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
+and the halves' coth(βk/2) comes with it.
+
 ### 9. Synthesis
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
@@ -678,11 +754,15 @@ line, so two strikes are never alike in their phases, and the lines are heard as
 click train. Families with the same Δ (at R = 1 the currents and the (±1, ±1) states, and wherever
 R² is rational) are one line, their powers and cross-spectra added, as their states' are. A line
 that joins or leaves a ringing key (as the radius moves through a point where lines meet) fades in
-or out over 10 ms, and the second pickup's turn of a line glides over 20 ms, so neither clicks.
+or out over 10 ms, and each pickup's weight on a line glides over 20 ms (in a straight line, so a
+pickup moved across a line's node passes through it), so neither clicks.
 
 Under a probe, a spectrum (up to 512 lines, the strongest) is computed once for each probe, theory,
-radius, temperature, rotation and pickup angle, and kept (the latest 32): a held key costs no more
-than a heated one. A ring whose radius, rim speed, flux, pickups or Ring temperature is moving
+radius, temperature, rotation and pickups (where each sits, what it reads), and kept (the latest
+32): a held key costs no more than a heated one. Each pickup's weights on it are made from the
+spectrum again at the pickup's angle (free at the strike point, and at the right pickup's, where
+the spectrum is made), and at that angle ± 10⁻⁴ rad for a descendant read round the ring or an
+operator of its own. A ring whose radius, rim speed, flux, pickups or Ring temperature is moving
 computes its weights again every fourth chunk (a vertex operator's every sixteenth), the rings
 taking turns, and its lines' frequencies every chunk.
 
@@ -962,9 +1042,14 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 * **Each line is one steady sine with its expected power.** In a real thermal ring every line
   would flicker, its amplitude random from moment to moment (a sum of many states' random phases);
   here it is the mean, so a held note is steady.
-* **The two pickups hear each line fully coherent**, turned by ψ, with their correlation on the
-  line (cos ψ) exactly the ring's. Where a line's cross-spectrum is weaker than its power (states
-  of several spins in one line), a real pair would be only partly coherent.
+* **A heated ring's two pickups hear each line fully coherent**, turned by ψ, with their correlation
+  on the line (cos ψ) exactly the ring's. Where a line's cross-spectrum is weaker than its power
+  (states of several spins in one line), a real pair would be only partly coherent. A struck ring's
+  pickups hear each line's mean answer, coherent as it is (§8, the end), each line at a phase of its
+  own (a strike's lines all in phase would be a click).
+* **The pickups are levelled together**, so the louder always sounds as loud as one at the strike
+  would: moving them, or choosing what they read, changes what they hear and how it divides
+  between the ears, not how loud the ring is (by at most 40 dB).
 * **Cooling is Newton's law**, one time constant for the whole ring and the ring in equilibrium
   throughout; what carries the heat away is not modelled. A strike thermalises at once.
 * **Lines are cut** at 96 per ring (the faintest give their power to the ones kept, so the level
