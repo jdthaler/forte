@@ -204,6 +204,12 @@ class CftEngine : public Engine {
     Primary primary;     // and, a primary, which
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note
+    // and the energy its lines hold (quanta), as the last chunk played them, with any strike since: eps, which sets
+    // them, counts each line as losing its energy at the note's rate, and the overtones lose theirs faster, so a ring
+    // whose overtones have gone holds far less than eps. A strike or a press is weighed against this, and a ring
+    // held = true has eps set by the next chunk so that its lines hold it.
+    double holds = 0;
+    bool held = false;
     double specR = -1;   // the radius its spectrum's weights were computed at
     double omega = 0;    // its rim speed now (in v): Rotation, or its note's own slide
     double specOm = 0;   // and the rim speed its spectrum's weights were computed at
