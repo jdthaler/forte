@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, asFraction, massOn, massive, fluxOn, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, asFraction, massOn, massive, fluxOn, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn } from './2dcft-params.js';
 import { inPlugin } from '../../shared/in-plugin.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
@@ -105,22 +105,37 @@ function playing() {
   const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
   // (a flux threads the circle, and the Dirac point under its mass below 0: 2dcft-params.js fluxOn)
   const threaded = r.theory === 'circle' && !(r.mass > 0) && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
+  // Channel: S-dual, the ring the same torus turned on its side is (2dcft-engine.h Ring), where it has one; what it
+  // plays is drawn, a quench's strip (B, B) as a strip and a strip (a, a)'s quench as a quench, marked dual
+  const dual = P.channel === 'dual';
+  // τ₀ = β/2, in periods of the note (its angular frequency is Δ_gap in these units)
+  const tau0 = (beta) => (beta * model.gapOf(r.theory, r.R)) / (4 * Math.PI);
   if (r.strip) {
     // a strip: heated, its states the open strings between its ends (2dcft-strip.h)
-    const got = model.stripRing({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, a: r.strip.a, b: r.strip.b });
-    play = { ring: r, ...got };
-    $('#lines-read').textContent = `${noteName(focus)} · a strip, ${endName(r.theory, r.strip.a)} to ${endName(r.theory, r.strip.b)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+    const got = model.stripRing({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, a: r.strip.a, b: r.strip.b, dual });
+    if (got.crossed) {
+      play = { ring: { ...r, strip: null, probe: 'quench', boundary: r.strip.a, dual: true }, ...got };
+      $('#lines-read').textContent = `${noteName(focus)} · S-dual: a strip, ${endName(r.theory, r.strip.a)} at both ends, heard as the quench of it · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0(got.beta).toFixed(3)} periods`;
+    } else {
+      play = { ring: r, ...got };
+      $('#lines-read').textContent = `${noteName(focus)} · a strip, ${endName(r.theory, r.strip.a)} to ${endName(r.theory, r.strip.b)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+    }
   } else if (r.probe === 'heat') {
-    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, flux: r.flux, mass: r.mass });
-    play = { ring: r, ...got };
+    const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, flux: r.flux, mass: r.mass, dual });
+    play = { ring: got.crossed ? { ...r, omega: -r.omega, dual: true } : r, ...got };
     const massed = r.mass ? ` · mL = ${(2 * Math.PI * Math.abs(r.mass)).toFixed(2)}` : '';
-    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta${massed}${threaded}`;
+    const temp = got.crossed ? `S-dual: the ring at kT = ${got.kT.toFixed(2)} quanta, struck at ${(1 / (got.direct * model.gapOf(r.theory, r.R))).toFixed(2)}` : `kT = ${got.kT.toFixed(2)} quanta`;
+    $('#lines-read').textContent = `${noteName(focus)} · ${r.eps.toFixed(2)} quanta · ${temp}${massed}${threaded}`;
   } else if (r.probe === 'quench') {
-    const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, boundary: r.boundary, flux: r.flux });
-    play = { ring: r, ...got };
-    // τ₀ = β/2, in periods of the note (its angular frequency is Δ_gap in these units)
-    const tau0 = (got.beta * model.gapOf(r.theory, r.R)) / (4 * Math.PI);
-    $('#lines-read').textContent = `${noteName(focus)} · a quench · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0.toFixed(3)} periods${threaded}`;
+    const got = model.quench({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, boundary: r.boundary, flux: r.flux, dual });
+    if (got.crossed) {
+      const ends = model.stripKept(r.theory, r.boundary, r.boundary);
+      play = { ring: { ...r, probe: 'heat', strip: ends, dual: true }, ...got };
+      $('#lines-read').textContent = `${noteName(focus)} · S-dual: a quench from ${endName(r.theory, ends.a)}, heard as the strip with it at both ends · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+    } else {
+      play = { ring: r, ...got };
+      $('#lines-read').textContent = `${noteName(focus)} · a quench · ${r.eps.toFixed(2)} quanta · τ₀ = ${tau0(got.beta).toFixed(3)} periods${threaded}`;
+    }
   } else {
     const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
     const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta, primary: r.primary, flux: r.flux });
@@ -688,7 +703,7 @@ animate(() => {
   ctx.fillText('energy, the last 10 s', box.l + 4, box.t + 11);
   ctx.textAlign = 'right'; ctx.fillText(`${top.toFixed(1)} quanta`, box.r - 4, box.t + 11);
   ctx.textAlign = 'left';
-  const what = ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? 'quenched' : `${probeName(ring)} at the top`;
+  const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? 'quenched' : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
   const heard = ring.strip ? 'both pickups hear it alike' : `R ${P.pickups.toFixed(0)}° from L`;
@@ -780,9 +795,12 @@ animate(() => {
   ctx.textAlign = 'right';
   for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
-  if (opened(P)) {
+  // (S-dual, a quench is heard as the strip with its boundary at both ends, and a strip (a, a) as a quench: Channel)
+  const crossed = P.channel === 'dual' && channelOn(P), ends = stripEnds(P);
+  const flowEnds = opened(P) ? (crossed ? null : ends) : crossed && probeOf(P) === 'quench' ? { a: ends.a, b: ends.a } : null;
+  if (flowEnds) {
     // a strip: its open strings' levels over its gap, against R on the two lines (dots, each R's levels), or flat
-    const { a, b } = model.stripKept(t, stripEnds(P).a, stripEnds(P).b), key = `strip ${t} ${JSON.stringify([a, b])}`;
+    const { a, b } = model.stripKept(t, flowEnds.a, flowEnds.b), key = `strip ${t} ${JSON.stringify([a, b])}`;
     const N = onLine(t) ? Math.max(40, Math.floor((w - padL - padR) / 4)) : 0;
     if (!flowFamilies || flowFamilies.theory !== key) {
       flowFamilies = { theory: key, columns: Array.from({ length: N + 1 }, (_, i) => {

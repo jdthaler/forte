@@ -328,6 +328,29 @@ const braneAlong = (P) => (quenching(P) && theoryId(P) === 'orbifold') || (opene
 const cardyOn = (P) => (quenching(P) || opened(P)) && /^[ADE]\d+$/.test(theoryId(P));
 const endBOn = (P) => opened(P) && onLines(P);
 const cardyBOn = (P) => opened(P) && /^[ADE]\d+$/.test(theoryId(P));
+// A strip's end as it keeps it (2dcft-strip.h kept): on the lines its kind (the orbifold's both of end a's) and its place;
+// on the A series the one of (r, s) and its partner with the smaller r; on D and E each index held to its range
+const keptEnd = (P, end, kind) => {
+  if (onLines(P)) return { neumann: kind === 'neumann', at: Math.max(0, Math.min(1, end.at)) };
+  const m = +theoryId(P).slice(1), g = graphOf(P);
+  if (g) return { r: whole(end.r, 1, g.side === 'r' ? g.nodes : m - 1), s: whole(end.s, 1, g.side === 's' ? g.nodes : m) };
+  let r = whole(end.r, 1, m - 1), s = whole(end.s, 1, m);
+  if (2 * r > m) { r = m - r; s = m + 1 - s; }
+  if (2 * r === m) s = Math.min(s, m + 1 - s);
+  return { r, s };
+};
+const sameEnds = (P) => {
+  const a = keptEnd(P, { at: P.braneAt, r: P.cardyR, s: P.cardyS }, P.brane);
+  const b = keptEnd(P, { at: P.braneAtB, r: P.cardyRB, s: P.cardySB }, theoryId(P) === 'orbifold' ? P.brane : P.braneB);
+  return Object.keys(a).every((k) => a[k] === b[k]);
+};
+// Where a strike has an S-dual channel (2dcft-engine.h Ring): a heated ring, a quench where the theory has strips, a strip
+// with one boundary at both ends; none under a flux (fluxOf, 2dcft-model.h: Φ off a whole number of quanta) or a mass
+export const channelOn = (P) => {
+  if (massive(P) || (fluxOn(P) && Math.abs(P.flux - Math.round(P.flux)) > 1e-9)) return false;
+  if (opened(P)) return sameEnds(P);
+  return struck(P) === 'heat' || (quenching(P) && stripable(P));
+};
 // a primary probe's operator: a vertex operator (m, n) on the lines, a twist field on the orbifold, the index-th
 // lightest primary elsewhere (2dcft-model.h Primary)
 const primaryAsked = (P) => P.probe === 'primary' && !massive(P);
@@ -565,6 +588,9 @@ export const GROUPS = [
       { id: 'shape', label: 'Shape', type: 'select', def: 'ring', showIf: stripable,
         options: [['ring', 'Ring: the theory on a circle'], ['strip', 'Open strip: a boundary at each end']],
         hint: 'Ring: the theory on a circle, as everywhere else here. Open strip: the ring cut open, a boundary condition at each end, a and b, and its states the open strings stretched between them (Cardy). One chiral algebra acts on a strip, its states have no spin, and they are those of the representations the two ends fuse to, n^i_ab copies of each, so a and b retune it: on the Ising model a strip with both ends up holds the identity’s states alone (2, 3, 4 … over the vacuum, its note the first of them), up and down ε’s (½ + N, a harmonic series), free at both ends the identity’s and ε’s, a harmonic series on ε’s line without its second. Its end a is the boundary state the quench controls name (Boundary condition, Brane position, Cardy state r and s), its end b the End b controls under them. Each key’s strip is sized so its lightest state above its ground state is the key’s note, as a ring’s. Heat only: a strike warms it, and it cools as a ring does. It has no rotation, no flux and no mass, and both pickups hear it alike. On the circle and the orbifold its ends are D-branes, on the minimal models Cardy’s and Behrend, Pearce, Petkova and Zuber’s boundary states, the same a quench lets a ring go from. Applies to new notes.' },
+      { id: 'channel', label: 'Channel', type: 'select', def: 'direct', showIf: channelOn,
+        options: [['direct', 'Direct: as struck, Z(τ)'], ['dual', 'S-dual: space and time swapped, Z(−1/τ)']],
+        hint: 'Which of two channels of one partition function you hear. A ring at temperature T sweeps out a torus in imaginary time, its circumference one way and ħ/kT the other, and its partition function Z(τ) is modular invariant: turned on its side, τ → −1/τ, the torus is a ring at another temperature, with the same Z. S-dual plays that ring: the one at kT′ with kT × kT′ = 1/(2πΔ)², both in quanta of the note, Δ the note’s dimension. Hotter than the self-dual 1/(2πΔ) (0.32 quanta on the circle at R = 1, 1.27 on the Ising model, 2.9 on T), a ring is heard as a cold one, and colder as a hot one: a hard strike sounds plain and a soft one bright, and a held note brightens as it cools. Its lines are the ring’s own, at the strike’s loudness; only their shares change. Turning, each of its two halves goes to its own dual temperature, and the dual ring turns the other way. A quench is the ring between two copies of its boundary state, a cylinder, whose other channel is the open strip between them (Cardy’s condition): S-dual, you hear the strip with that boundary at both ends, at β̃ = 2π²/β, and a strip with one boundary at both ends as the quench of it; each sized as a ring or strip of its own is. It shows where there is a dual to hear: not under a flux (its dual has a twist in time, weights of both signs), off criticality (a mass breaks the symmetry), or on a strip with two different ends (whose closed channel’s weights can be negative). Applies to ringing notes.' },
       { id: 'flux', label: 'Flux through the ring', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => `Φ = ${v.toFixed(2)} Φ₀`, showIf: fluxOn,
         hint: 'A magnetic flux through the ring, in flux quanta Φ₀, for the boson’s winding symmetry: every state’s momentum m becomes m + Φ/Φ₀, as an electron’s on a ring threaded by a flux it never touches (Aharonov and Bohm; Byers and Yang). The momentum lines slide smoothly: each of 1, 4, 9, 16 … × the note splits in two, the states turning one way and the other, m² ± 2m·Φ/Φ₀ × the note above the ring’s new ground state, and the winding and oscillation lines stay put. At half a quantum the fields of odd winding are antiperiodic round the ring and the ladder is m(m + 1) × the note, 2, 6, 12, 20 …, each twice, the key’s own note gone into a second ground state; a whole quantum is the ring with no flux again (its states have each moved up one: m → m + 1). Spinning states spin by (m + Φ/Φ₀)n, not a whole number, so with the pickups apart the flux turns them too. The circle only: the orbifold’s reflection undoes the symmetry, and T, O, I and the theories with c ≠ 1 have no continuous symmetry to thread. At the Dirac point (R = √2) under a Mass it threads the left side’s, which keeps the symmetry, bending the tunnelling between its two vacua (see Mass), and hides under the right side’s, which breaks it, so that there it would do nothing. Under a quench a Dirichlet brane holds the shifted momenta; a Neumann one has no boundary state with a flux through the ring, so it keeps the lines it has without one (the flux would not move them). A note’s own slide can move it too (A slide moves).' },
       { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`, showIf: (P) => !opened(P),
@@ -745,4 +771,9 @@ export const PRESETS = [
   { name: 'Tricritical Ising strip, (1, 2) to (2, 2)', p: { theory: 'minimal', series: 'A', m: 4, shape: 'strip', cardyS: 2, cardyRB: 2, cardySB: 2 } },
   { name: 'A string stretched between two branes', p: { shape: 'strip', braneAtB: 0.4 } },
   { name: 'A string held at one end, free at the other', p: { radius: 2.2, shape: 'strip', braneB: 'neumann' } },
+  // the S-dual channel (Channel: 2dcft-engine.h Ring), the torus turned on its side
+  { name: 'S-dual Ising: a hard strike heard cold, brightening as it cools', p: { theory: 'minimal', series: 'A', m: 3, channel: 'dual', cooling: 4 } },
+  { name: 'S-dual icosahedral: a cold ring heard hot', p: { theory: 'isolated', isolated: 'icosahedral', channel: 'dual', energy: 16 } },
+  { name: 'S-dual quench: the strip with the brane at both ends', p: { radius: 1.618034, probe: 'quench', channel: 'dual' } },
+  { name: 'S-dual Potts strip, free at both ends: its quench', p: { theory: 'minimal', series: 'D', m: 5, shape: 'strip', cardyS: 2, cardySB: 2, channel: 'dual' } },
 ];

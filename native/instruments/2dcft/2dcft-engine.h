@@ -56,6 +56,18 @@ struct Scratch {
 // One key's ring: its theory, radius and lines, and its temperature; or, quenched, released from a
 // boundary state (2dcft-model.h, Quench), with β = 2τ₀ in place of the temperature's, found from its
 // energy the same way; or cut open, a strip between two ends (2dcft-strip.h), heated as a ring is.
+//
+// Or any of the three heard in its S-dual channel (Channel). The torus's partition function is modular invariant,
+// Z(τ) = Z(−1/τ): the ring at β, a circle of circumference L through a Euclidean time β, is the same torus as the ring
+// at β′ = 4π²/β with the two directions swapped (β in units of the energy per unit Δ, 2πv/L: the torus's sides L and
+// βL/2π). Turning, its two chiral halves at β_L = β(1 − Ω) and β_R = β(1 + Ω) go to 4π²/β_L and 4π²/β_R: the ring at
+// β′ = 4π²/(β(1 − Ω²)) turning the other way, Ω′ = −Ω. So a hard strike, a hot ring, is heard as the cold one with
+// the same Z, and a cold ring as a hot one; the two meet at the self-dual β = 2π. A quench's amplitude is a cylinder
+// between two copies of its boundary state, whose other channel is the strip between them: a quench of B at β is the
+// strip (B, B) at β̃ = 2π²/β (Cardy's condition, 2dcft-strip.h), and a strip (a, a) the quench of a. Each is sized as
+// the direct one is, its lightest line on the key's note. Not under a flux (its dual has a twist in time, a chemical
+// potential: weights of both signs, nothing a ring can hold), a mass (no longer conformal), or on a strip with two
+// different ends (its closed channel's weights, ⟨a|j⟩⟨j|b⟩, can be negative): those play directly.
 class Ring {
  public:
   Ring() { moving.resize(MAX_FAMILIES); tables.reserve(); }
@@ -68,7 +80,8 @@ class Ring {
   // through it (flux quanta, the circle's: 2dcft-model.h fluxOf), its twisted sector's. With a mass mu = mL/2π
   // (≠ 0) on a free-fermion point (the Ising model, the circle at R = √2: 2dcft-massive.h), heated, it is that
   // free fermion off criticality.
-  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0, double mu = 0);
+  // dual: in its S-dual channel, where it has one (above).
+  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0, double mu = 0, bool dual = false);
   // Its strongest lines, up to K, each with power over LINE_FLOOR of the ring's: their keys
   // (Family::key), frequencies (Hz) and amplitudes (Σ a²/2 = eps, for all the ring's lines), in key
   // order; and as heard by a second pickup theta (radians) round the ring, each line's phase
@@ -87,21 +100,31 @@ class Ring {
   double flux = 0; // through it, in flux quanta (Φ/Φ₀; the circle only)
   massive::Kind kind = massive::NONE; // the free fermion it is, when it has a mass (heated: 2dcft-massive.h)
   double mass = 0;  // and its μ = mL/2π (0 when it is none)
-  double gap = 1, beta = 0, Z = 1, mean = 0;
+  double gap = 1, beta = 0, Z = 1, mean = 0; // (what it plays: crossed, the dual channel's)
+  bool crossed = false; // playing its S-dual channel (update's dual, where it has one)
+  double direct = 0;    // the β its energy gives in the direct channel (β itself, uncrossed)
   double ground = 0; // Z's from it: Ensemble::ground (a fast-turning ring's under a flux, ≤ 0; else 0)
   // A ring turning near v under a flux holds at least its lowest state of Δ − Ωs, whose Δ can be more than
   // eps quanta: then it is in that state (β at its most), its lines from its own ⟨Δ⟩, at the strike's
-  // power (over = mean/⟨Δ⟩ < 1); else 1.
+  // power (over = mean/⟨Δ⟩ < 1); crossed, its dual channel's lines at the strike's power, mean/⟨Δ⟩ at β; else 1.
   double over = 1;
+  // what it plays: a boundary state's lines (quenched, or a strip (a, a) crossed), a strip's (open, or a quench crossed)
+  bool playsQuench() const { return quench != crossed && (quench || open); }
+  bool playsStrip() const { return open != crossed && (quench || open); }
   double kT() const { return beta > 0 ? 1 / (beta * gap) : 0; } // the temperature, in quanta of the gap
 
  private:
   void enumerate(double cut);
   double cutNow() const; // the highest Δ worth playing now
-  int quenchedLines(int K, Scratch &s, const Out &o) const;
+  int quenchedLines(int K, Scratch &s, const Out &o, const Boundary &b) const;
   int stripLines(int K, Scratch &s, const Out &o) const;
-  strip::Spectrum spec; // a strip's, at specAt (its radius)
+  void playStrip(double bt), playQuench(double bq); // (crossed)
+  strip::Spectrum spec; // a strip's, at specAt (its radius): its own, or a quench's crossed, (B, B)
   double specAt = -1;
+  strip::Ends specEnds;
+  bool dualable = false; // whether its kind has a dual channel at all (a strip of two different ends has none)
+  double low = 0;        // crossed, the Δ its lines are listed up to at least (cutNow)
+  Boundary closed;       // a strip (a, a)'s crossed: the quench of a
   int massiveLines(int K, double theta, Scratch &s, const Out &o) const;
   massive::Tables tables; // a massive ring's, at its μ, β and rim speed
   std::vector<Family> moving;
