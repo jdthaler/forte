@@ -15,11 +15,13 @@
 //   id            instrument slug (its settings are kept in localStorage as forte/<id>/params/v1)
 //   groups        parameter groups: [{ title, open?, empty?, params: [{ id, label, min, max, def, step?, log?,
 //                 fmt?(v, P?), hint?, type?: 'select' | 'checkbox', options?: [[value, name]…], showIf?(P),
-//                 perform?, strip? }] }]   perform: true marks a control you'd play with (the plugins'
+//                 perform?, strip?, stops? }] }]   perform: true marks a control you'd play with (the plugins'
 //                 window shows those first); strip: true puts it in the page's strip right above the
 //                 keys, which keeps to the few that matter mid-phrase (volume, the computer keys'
 //                 velocity, a pedal): the rest stay in the Controls panel, in their groups; empty: what
-//                 the group says while showIf hides every one of its controls
+//                 the group says while showIf hides every one of its controls; stops: true (or stops(P), the
+//                 values the settings allow) on a slider that picks one of a few values clicks it into each,
+//                 on a scale that marks them
 //   presets       [{ name, p: { …overrides } }]   (and your own, and links: shared/user-presets.js)
 //   keep          param ids kept when switching presets (e.g. ['volume', 'room'])
 //   range         [lowest MIDI key, highest MIDI key]   (default [36, 96])
@@ -457,6 +459,22 @@ export function createShell(cfg) {
     if (p.step) v = Math.round(v / p.step) * p.step;
     return Math.min(p.max, Math.max(p.min, v));
   };
+  // A slider that picks one of a few values (stops: true, every step from min to max; or stops(P), the values the
+  // other settings allow, in order): a position for each, one apart, which its cap clicks into and its scale marks
+  // (data-stops, --stops: shared/layout.css). A value between them shows at the nearest; the value stays as it is.
+  const stopsOf = (p) => {
+    if (typeof p.stops === 'function') return p.stops(shell.P);
+    return Array.from({ length: Math.round((p.max - p.min) / p.step) + 1 }, (_, i) => +(p.min + i * p.step).toFixed(9));
+  };
+  const nearest = (list, v) => list.reduce((b, x, i) => (Math.abs(x - v) < Math.abs(list[b] - v) ? i : b), 0);
+  const restop = (c) => {
+    const list = stopsOf(c.p);
+    if (c.stops && list.join() === c.stops.join()) return false;
+    c.stops = list;
+    c.input.max = list.length - 1;
+    c.input.style.setProperty('--stops', Math.max(1, list.length - 1));
+    return true;
+  };
   const groupNotes = [];
   for (const g of cfg.groups) {
     const det = document.createElement('details');
@@ -489,7 +507,11 @@ export function createShell(cfg) {
         if (p.strip && unglossed(val.dataset.widest) !== val.dataset.widest) val.dataset.widestShort = unglossed(val.dataset.widest);
         input = document.createElement('input');
         input.type = 'range'; input.min = 0; input.max = 1000; input.step = 1; input.id = `p-${p.id}`;
-        input.addEventListener('input', () => shell.setParam(p.id, fromSlider(p, +input.value), true));
+        if (p.stops) input.dataset.stops = '';
+        input.addEventListener('input', () => {
+          const c = controls.get(p.id);
+          shell.setParam(p.id, c.stops ? c.stops[+input.value] : fromSlider(p, +input.value), true);
+        });
         input.addEventListener('dblclick', () => shell.setParam(p.id, p.def));
         wrap.appendChild(input);
       }
@@ -499,6 +521,7 @@ export function createShell(cfg) {
       if (p.hint) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = p.hint; wrap.appendChild(h); }
       det.appendChild(wrap);
       controls.set(p.id, { p, input, val, wrap, face });
+      if (p.stops && input.type === 'range') restop(controls.get(p.id));
     }
     // a group whose every control is hidden by the others' settings says so, not just its title
     const none = document.createElement('p');
@@ -517,7 +540,7 @@ export function createShell(cfg) {
     if (c.p.type === 'select') { c.input.value = c.p.shows ? c.p.shows(shell.P) : v; c.face?.show(); }
     else if (c.p.type === 'checkbox') c.input.checked = !!v;
     else {
-      if (!dragging) c.input.value = toSlider(c.p, v);
+      if (!dragging) c.input.value = c.stops ? nearest(c.stops, v) : toSlider(c.p, v);
       c.face?.show();
       readout(c, c.p.fmt ? c.p.fmt(v, shell.P) : String(v)); // a format may read the other settings (fmt(v, P))
       c.input.setAttribute('aria-valuetext', c.val.textContent);
@@ -550,6 +573,7 @@ export function createShell(cfg) {
   };
   const refreshVisibility = () => {
     for (const { p, wrap } of controls.values()) wrap.hidden = p.showIf ? !p.showIf(shell.P) : false;
+    for (const c of controls.values()) if (typeof c.p.stops === 'function' && c.stops && restop(c)) refresh(c.p.id);
     for (const c of controls.values()) if (c.p.offers) offer(c);
     for (const [note, ids] of groupNotes) note.hidden = ids.some((id) => !controls.get(id)?.wrap.hidden);
   };

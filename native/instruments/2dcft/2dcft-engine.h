@@ -6,15 +6,18 @@
 #pragma once
 
 #include <array>
+#include <complex>
 #include <cstdint>
 #include <vector>
 
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/press.h"
+#include "2dcft-gauge.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
+#include "2dcft-strip.h"
 
 namespace forte::cft {
 
@@ -46,54 +49,93 @@ struct Scratch {
   std::vector<int> index, from; // (from: a massive line's pattern, or −1 − its group)
   std::vector<uint32_t> key;
   std::vector<QuenchLine> q;
+  std::vector<strip::Line> sl; // (a strip's states)
   Scratch()
-      : power(std::max({catalog().most + MAX_FAMILIES, QUENCH_MAX, massiveMost()})), energy(power.size()), weight(power.size()), nodeRe(power.size()), nodeIm(power.size()), index(power.size()), from(power.size()), key(power.size()),
-        q(QUENCH_MAX) {}
+      : power(std::max({catalog().most + MAX_FAMILIES, QUENCH_MAX, massiveMost(), strip::STRIP_LINES})), energy(power.size()), weight(power.size()), nodeRe(power.size()), nodeIm(power.size()), index(power.size()), from(power.size()), key(power.size()),
+        q(QUENCH_MAX), sl(strip::STRIP_LINES) {}
 };
 
 // One key's ring: its theory, radius and lines, and its temperature; or, quenched, released from a
 // boundary state (2dcft-model.h, Quench), with β = 2τ₀ in place of the temperature's, found from its
-// energy the same way.
+// energy the same way; or cut open, a strip between two ends (2dcft-strip.h), heated as a ring is.
+//
+// Or any of the three heard in its S-dual channel (Channel). The torus's partition function is modular invariant,
+// Z(τ) = Z(−1/τ): the ring at β, a circle of circumference L through a Euclidean time β, is the same torus as the ring
+// at β′ = 4π²/β with the two directions swapped (β in units of the energy per unit Δ, 2πv/L: the torus's sides L and
+// βL/2π). Turning, its two chiral halves at β_L = β(1 − Ω) and β_R = β(1 + Ω) go to 4π²/β_L and 4π²/β_R: the ring at
+// β′ = 4π²/(β(1 − Ω²)) turning the other way, Ω′ = −Ω. So a hard strike, a hot ring, is heard as the cold one with
+// the same Z, and a cold ring as a hot one; the two meet at the self-dual β = 2π. A quench's amplitude is a cylinder
+// between two copies of its boundary state, whose other channel is the strip between them: a quench of B at β is the
+// strip (B, B) at β̃ = 2π²/β (Cardy's condition, 2dcft-strip.h), and a strip (a, a) the quench of a. Each is sized as
+// the direct one is, its lightest line on the key's note. Not under a flux (its dual has a twist in time, a chemical
+// potential: weights of both signs, nothing a ring can hold), a mass (no longer conformal), or on a strip with two
+// different ends (its closed channel's weights, ⟨a|j⟩⟨j|b⟩, can be negative): those play directly.
+//
+// A heated circle can also be gauged part of the way to its orbifold (Gauge, 2dcft-gauge.h): the mixture
+// (1 − g) Z_circle + g Z_orb at one temperature, its states the circle's (the reflection's odd ones weighing 1 − g)
+// and the twisted sectors' (g), its gap the circle's on the note. It holds no flux and no mass (a flux is not even
+// under the reflection, and the massive orbifold is not built), and is modular invariant, so it has its dual channel.
 class Ring {
  public:
   Ring() { moving.resize(MAX_FAMILIES); tables.reserve(); }
-  // (a quenched ring's boundary state: b, kept to what the theory reads of it, so that two of one state compare equal)
-  void start(Theory t, bool quenched = false, const Boundary &b = {});
+  // (a quenched ring's boundary state: b, kept to what the theory reads of it, so that two of one state compare equal;
+  // a strip's ends: e, kept so too, where the theory has strips)
+  void start(Theory t, bool quenched = false, const Boundary &b = {}, bool open = false, const strip::Ends &e = {});
   // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
   // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
   // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out; under a flux
   // through it (flux quanta, the circle's: 2dcft-model.h fluxOf), its twisted sector's. With a mass mu = mL/2π
   // (≠ 0) on a free-fermion point (the Ising model, the circle at R = √2: 2dcft-massive.h), heated, it is that
   // free fermion off criticality.
-  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0, double mu = 0);
+  // dual: in its S-dual channel, where it has one (above). g: a heated circle's Gauge, 0 to 1 (above).
+  void update(double R, double omega, double f, double eps, double fmax, int iterations, double flux = 0, double mu = 0, bool dual = false, double g = 0);
   // Its strongest lines, up to K, each with power over LINE_FLOOR of the ring's: their keys
   // (Family::key), frequencies (Hz) and amplitudes (Σ a²/2 = eps, for all the ring's lines), in key
-  // order; and as heard by a second pickup theta (radians) round the ring, each line's phase
+  // order; and as heard by a second pickup theta (radians) round the ring from the first, each line's phase
   // there over the first's, ψ (cos and sin): its states of spin s are s·theta ahead, so the two
   // pickups' cross-spectrum is Σ_s P_s e^(isθ), whose real part cos ψ keeps (the sign of ψ that of
-  // the imaginary part, or the line's own when that is none). Returns how many.
-  struct Out { uint32_t *key; double *freq, *amp, *cpsi, *spsi; };
+  // the imaginary part, or the line's own when that is none). A heated ring's states ring each at a
+  // phase of its own, so the two pickups hear every line alike, only turned. Returns how many.
+  // (An operator's ring, probeRingLines, gives each pickup a weight of its own: the right's in cpsi
+  // and spsi, the left's in lre and lim, each a line's complex weight there over its own.)
+  struct Out { uint32_t *key; double *freq, *amp, *cpsi, *spsi, *lre = nullptr, *lim = nullptr; };
   int lines(int K, double theta, Scratch &s, const Out &o) const;
 
   Theory theory = CIRCLE;
   bool quench = false;
   Boundary bound;
+  bool open = false;  // a strip, between ends (2dcft-strip.h)
+  strip::Ends ends;
   double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
   double flux = 0; // through it, in flux quanta (Φ/Φ₀; the circle only)
   massive::Kind kind = massive::NONE; // the free fermion it is, when it has a mass (heated: 2dcft-massive.h)
   double mass = 0;  // and its μ = mL/2π (0 when it is none)
-  double gap = 1, beta = 0, Z = 1, mean = 0;
+  double gauge = 0; // how far its reflection is gauged, 0 (the circle) to 1 (the orbifold): a heated circle's only, else 0
+  double gap = 1, beta = 0, Z = 1, mean = 0; // (what it plays: crossed, the dual channel's)
+  bool crossed = false; // playing its S-dual channel (update's dual, where it has one)
+  double direct = 0;    // the β its energy gives in the direct channel (β itself, uncrossed)
   double ground = 0; // Z's from it: Ensemble::ground (a fast-turning ring's under a flux, ≤ 0; else 0)
   // A ring turning near v under a flux holds at least its lowest state of Δ − Ωs, whose Δ can be more than
   // eps quanta: then it is in that state (β at its most), its lines from its own ⟨Δ⟩, at the strike's
-  // power (over = mean/⟨Δ⟩ < 1); else 1.
+  // power (over = mean/⟨Δ⟩ < 1); crossed, its dual channel's lines at the strike's power, mean/⟨Δ⟩ at β; else 1.
   double over = 1;
+  // what it plays: a boundary state's lines (quenched, or a strip (a, a) crossed), a strip's (open, or a quench crossed)
+  bool playsQuench() const { return quench != crossed && (quench || open); }
+  bool playsStrip() const { return open != crossed && (quench || open); }
   double kT() const { return beta > 0 ? 1 / (beta * gap) : 0; } // the temperature, in quanta of the gap
 
  private:
   void enumerate(double cut);
   double cutNow() const; // the highest Δ worth playing now
-  int quenchedLines(int K, Scratch &s, const Out &o) const;
+  int quenchedLines(int K, Scratch &s, const Out &o, const Boundary &b) const;
+  int stripLines(int K, Scratch &s, const Out &o) const;
+  void playStrip(double bt), playQuench(double bq); // (crossed)
+  strip::Spectrum spec; // a strip's, at specAt (its radius): its own, or a quench's crossed, (B, B)
+  double specAt = -1;
+  strip::Ends specEnds;
+  bool dualable = false; // whether its kind has a dual channel at all (a strip of two different ends has none)
+  double low = 0;        // crossed, the Δ its lines are listed up to at least (cutNow)
+  Boundary closed;       // a strip (a, a)'s crossed: the quench of a
   int massiveLines(int K, double theta, Scratch &s, const Out &o) const;
   massive::Tables tables; // a massive ring's, at its μ, β and rim speed
   std::vector<Family> moving;
@@ -102,10 +144,11 @@ class Ring {
   Ensemble solved{};
   double solvedR = -1, solvedOmega = 0, solvedA = 0;
   double solvedMu = NAN, solvedAf = 0; // (a massive ring's: the μ and the fermions' flux its last ensemble was at)
+  double solvedG = 0; // (and the Gauge it was at)
   massive::Casimir cas{}, cas0{}; // and its ground states' energies, at casMu under casAf and with no flux
   double casMu = NAN, casAf = NAN;
   int nMoving = 0, nFixed = 0;
-  double encR = -1, encCut = -1, encA = -1;
+  double encR = -1, encCut = -1, encA = -1, encG = -1;
   double a = 0; // fluxOf(flux) on the circle, else 0
 };
 
@@ -114,28 +157,79 @@ class Ring {
 // A ring struck by an operator (2dcft-model.h, Probe): its lines are the operator's spectral function
 // at the ring's temperature, as many as PROBE_LINES of the strongest, shared by every key on one
 // theory, radius, temperature, rotation and pickups (PROBE_CACHE of them kept, the oldest replaced).
+//
+// What a pickup reads of such a ring (2dcft-params.js readL, readR): the operator that struck it, O, or one of
+// its first descendants, the same correlator differentiated where it is read: ∂ₜO, ∂_θO, ∂O = (∂ₜ + ∂_θ)/2 (the
+// change in h, the left movers'), ∂̄O = (∂ₜ − ∂_θ)/2 (in h̄, the right movers'), each in units of the note's Δ.
+enum Read : int { READ_O = 0, READ_DT, READ_DTH, READ_D, READ_DB };
+// and with T + T̄ at the strike an operator of its own (earL, earR): T + T̄ itself, T − T̄, T, T̄; on the circle the
+// boson's ∂X∂̄X (the modulus), ∂X and ∂̄X; on the Ising model ε.
+enum EarOp : int { EAR_SAME = 0, EAR_TMT, EAR_T, EAR_TB, EAR_MOD, EAR_J, EAR_JB, EAR_EPS };
+// A pickup's operator as a ring struck by p on theory t takes it: its own only with T + T̄ at the strike, the boson's only
+// on the circle and ε only on the Ising model (the page offers no other: 2dcft-params.js earOffered); else EAR_SAME.
+int earOpOf(int op, Probe p, Theory t);
+// A pickup: where it sits round the ring from the strike (radians, φ: the right's θ_R one way, the left's −θ_L the
+// other), what it reads and its operator.
+struct Ear {
+  double phi = 0;
+  int read = READ_O, op = EAR_SAME;
+  bool operator==(const Ear &e) const { return phi == e.phi && read == e.read && op == e.op; }
+  bool operator!=(const Ear &e) const { return !(*this == e); }
+};
 constexpr int PROBE_LINES = 512;
 constexpr int PROBE_CACHE = 32;
 constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spectrum's weights computed again this often (its lines' frequencies every chunk)
 constexpr int PROBE_EVERY_V = 16; // (and a vertex operator's, summed from its starts, costlier: a hot Primary, or under a flux cos(X/R) or a Primary)
+constexpr int PROBE_EVERY_W = 32; // (and the orbifold's warm lightest operator, twist field and cosines, costlier still: 2dcft-warm.h)
+constexpr int PROBE_EVERY_T = 64; // (and its warm excited twist field τ, whose ring is hotter: TAU_KT)
 constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a hot ring's can come near 0)
+constexpr double LEVEL_MAX = 100; // the pickups are levelled by at most this, 40 dB (probeRingLines)
 struct ProbeSpectrum {
   Probe probe = HEAT;
   Primary primary;   // PRIMARY's operator
   Theory theory = CIRCLE;
-  double R = -1, beta = 0, omega = 0, theta = 0;
+  double R = -1, beta = 0, omega = 0;
+  double theta = 0;  // the angle its lines' xa and xe were made at (a pickup's, to save making them again there)
   double tau = 0;    // a hot vertex operator's pulse (periods of its note), which picks the lines kept; else 0
+  double D = D_MAX;  // how far its lines were made (a warm ring's past the circle: as far as its pulse reaches, reachedD)
   double flux = 0;   // fluxOf of the flux through the ring (the circle's), else 0
+  Ear ears[2];       // the pickups, left and right
   uint64_t used = 0;
   int n = 0;
   std::vector<ProbeLine> lines;
-  ProbeSpectrum() : lines(PROBE_LINES) {}
+  // each pickup's weight on each line, over the line's own at the strike, pa + pe (pickupWeights), and what it would
+  // hear there reading T + T̄'s own descendant, by which it is levelled (probeRingLines)
+  std::vector<std::complex<double>> g[2], ref[2];
+  ProbeSpectrum() : lines(PROBE_LINES) { for (int e = 0; e < 2; e++) { g[e].resize(PROBE_LINES); ref[e].resize(PROBE_LINES); } }
 };
+// What pickupWeights works in, allocated once: a spectrum's lines made again at another angle, and their weights there
+struct EarWork {
+  std::vector<ProbeLine> lines;
+  std::vector<std::complex<double>> x, xp, xm;
+  EarWork() : lines(PROBE_LINES), x(PROBE_LINES), xp(PROBE_LINES), xm(PROBE_LINES) {}
+};
+// S's pickups' weights (S.g, S.ref) on its lines, from S.ears (note: the Δ on the note, which a descendant's
+// weight is in units of). A line's weight at φ is X(φ) = xa + xe there, Σ_s P_s e^(isφ) over its states' spins s
+// (X(−φ) its conjugate, the weights being real; X(0) = pa + pe), made again at each angle needed: ∂ₜ takes it by
+// i w, ∂_θ is dX/dφ. With T + T̄ at the strike each line at level k is T's (spin +k) and T̄'s (−k): X = c_T e^(ikφ) +
+// c_T̄ e^(−ikφ), ∂_θ taking the two apart, and an operator of its own hears each half by what it shares with T or
+// T̄ (2dcft-engine.cpp pickupWeights).
+void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew);
+// what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
+double reachOf(double tau, double note);
+// How far a warm ring's lines past the circle are made (the orbifold's and the Ising model's operators, but the modulus):
+// as far as its pulse reaches (reach, reachOf), its lines past w with reach·(w² − w₀²) > REACHED weaker than its note's
+// by e^(−60) (w₀ the note, or on a key under 4 F_LOW the lowest a heard line can be); their cost goes with it
+// (2dcft-warm.h). D_MAX with no pulse.
+constexpr double REACHED = 60;
+double reachedD(double reach, double note, double fKey);
 // The β of a probe's ring kT quanta of its note warm (0: cold), turning at omega: kT is its hotter
 // movers', kT/(1 − |Ω|) the ring's own, so that a ring turning ever nearer v stays as warm on the side
 // that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
-// what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
-double reachOf(double tau, double note);
+// The orbifold's excited twist field τ's ring is held at TAU_KT at most: its note is 9 times σ's, so its ring is 9 times
+// as hot at one kT, and past this its spectrum (a block for each state of the lattice the heat fills, 2dcft-warm.h)
+// costs more than one chunk can spare (10 ms at 1.5).
+constexpr double TAU_KT = 1.5;
 double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Primary &q = {});
 // A line's w on a ring at radius R under a flux a (fluxOf), of a spectrum computed at S.R and S.flux (the lightest
 // operator's lines move with R: jΔ + N, Δ the gap, and a vertex operator's with R and the flux; the others' do not).
@@ -146,19 +240,23 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a = 0
 // e^(−max(f/f0, ½)·age) of its share (every line losing its energy at a rate in proportion to its
 // frequency, a constant Q, as a cold ring's lines do). Lines past fmax or under F_LOW are not heard;
 // the K strongest are kept, given the power of those left out. As Ring::lines: in key order, with
-// each line's turn at the second pickup. The power of all of them in *total, when given.
+// each pickup's weight on each line (S.g: the right's in o.cpsi and o.spsi, the left's in o.lre and o.lim), the two
+// levelled together so that the louder, reading the struck operator's own descendant where it sits (S.ref), would be as
+// loud as a pickup at the strike reading O (by at most LEVEL_MAX; none, when neither hears any of it): the other keeps
+// its share. The power of all of them in *total, when given.
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
                    Scratch &s, const Ring::Out &o, double *total = nullptr, double a = 0);
 
-// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), ten numbers
+// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), eleven numbers
 // each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
 // probe, theory + 256 × probe, its rim speed, a quenched ring's boundary state, boundaryCode, and a primary's operator,
-// primaryCode, and the flux through it, in flux quanta), FRAME_RINGS to a message; a message's key is how many more rings the
+// primaryCode, and the flux through it, in flux quanta, and a strip's end b, strip::endCode, or 0: a ring (its end a in the boundary's
+// place)), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
-constexpr int FRAME_RINGS = 3;
-constexpr int FRAME_VALUES = 10;
+constexpr int FRAME_RINGS = 2;
+constexpr int FRAME_VALUES = 11;
 // A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
 // lines, its place on the orbifold, a minimal model's Kac label in one form), the identity's when not quenched.
 Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
@@ -204,13 +302,23 @@ class CftEngine : public Engine {
     Primary primary;     // and, a primary, which
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note
+    // and the energy its lines hold (quanta), as the last chunk played them, with any strike since: eps, which sets
+    // them, counts each line as losing its energy at the note's rate, and the overtones lose theirs faster, so a ring
+    // whose overtones have gone holds far less than eps. A strike or a press is weighed against this, and a ring
+    // held = true has eps set by the next chunk so that its lines hold it.
+    double holds = 0;
+    bool held = false;
     double specR = -1;   // the radius its spectrum's weights were computed at
     double omega = 0;    // its rim speed now (in v): Rotation, or its note's own slide
     double specOm = 0;   // and the rim speed its spectrum's weights were computed at
     double flux = 0;     // the flux through it now (flux quanta): Flux, and its note's own slide
     double specA = 0;    // and fluxOf of the flux its spectrum's weights were computed at
     double mass = 0;     // its mass μ = mL/2π now: Mass, and its note's own slide (a free-fermion point's ring takes it: 2dcft-massive.h)
-    double specTheta = 0, specKT = 0; // and the pickups' angle and Ring temperature they were computed at
+    Ear specEars[2];     // and the pickups (left, right) and the Ring temperature they were computed at
+    double specKT = 0;
+    double gauge = 0;    // how far its reflection is gauged now: Gauge, gliding (a heated circle takes it: Ring)
+    double since = 0;    // s since its last strike: a quench's front spreads from it (Light cone: quenchCorrelation)
+    double coneBeta = 0; // as wide as the τ₀ the strike left (β = 2τ₀, taken at its first chunk: the ring's own drifts as it cools)
     Press press;
     // its oscillators: slots, and the ones sounding in key order
     static constexpr int SLOTS = 2 * MAX_LINES;
@@ -218,10 +326,10 @@ class CftEngine : public Engine {
     int order[SLOTS], free[SLOTS];
     uint32_t okey[SLOTS];
     double zr[SLOTS], zi[SLOTS], amp[SLOTS], target[SLOTS], w[SLOTS];
-    double psi[SLOTS], psiTo[SLOTS]; // the second pickup's turn of it, now and where it goes
+    // each pickup's weight on it (the left's lr + i li, the right's rr + i ri), now and where it goes
+    double lr[SLOTS], li[SLOTS], rr[SLOTS], ri[SLOTS], lrTo[SLOTS], liTo[SLOTS], rrTo[SLOTS], riTo[SLOTS];
     double gone[SLOTS];              // a fading one is freed under this amplitude
     double wAt[SLOTS], wc[SLOTS], ws[SLOTS];     // cos and sin of its turn a sample, at the w they were taken at
-    double psiAt[SLOTS], pc[SLOTS], ps[SLOTS];   // and of ψ, at the ψ they were taken at
     bool fading[SLOTS];
     void clear();
   };
@@ -231,7 +339,7 @@ class CftEngine : public Engine {
  private:
   void chunk(float *L, float *R, int n);
   void frame();
-  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, double theta, const Primary &q = {}, double tau = 0, double flux = 0);
+  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0, double fKey = 0);
   // a note's own slide (MPE) on its ring: added to Rotation, or (A slide moves: Flux) to the flux, up to half a quantum at the key's end,
   // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
   int slideTarget(Theory t, double R) const;
@@ -248,10 +356,11 @@ class CftEngine : public Engine {
   RationalLock lock;  // Rational lock: the Radius control onto the rational radii
   Scratch scratch;
   ProbeWork work;
+  EarWork earWork;
   std::array<ProbeSpectrum, PROBE_CACHE> spectra;
   uint64_t uses = 0, chunks = 0;
   uint32_t keys[MAX_LINES];
-  double freqs[MAX_LINES], amps[MAX_LINES], cpsi[MAX_LINES], spsi[MAX_LINES];
+  double freqs[MAX_LINES], amps[MAX_LINES], cpsi[MAX_LINES], spsi[MAX_LINES], lre[MAX_LINES], lim[MAX_LINES];
   std::vector<double> bufL, bufR;
 };
 

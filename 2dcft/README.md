@@ -25,7 +25,16 @@ state's **spin** (its momentum round the ring), and the ring can **turn**, heati
 spin with it, or have a **flux** threaded through it, sliding its momenta apart. The Ising model and the Dirac point can leave criticality with a **mass**, their lines turning into a gas of particles. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
 heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
-quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
+quench), heard through the spinless states that boundary state holds. Or the ring can be cut open
+into an **open strip** with a boundary state at each end, its states the open strings stretched
+between them, its chord the fusion of its two ends. And any of them can be heard in its **S-dual
+channel**, the same partition function with space and time swapped: a hot ring as the cold one
+with its Z, a quench as the strip between two copies of its boundary state. And the circle can be
+**gauged** part of the way to its orbifold, its reflection X → −X made a gauge symmetry by degrees:
+the states it turns over fade as the twisted strings come in. A quench spreads, too: let go, the
+ring is correlated only inside a **light cone** that grows from every point at the speed of light,
+and with the pickups apart its sound starts wide and draws into the middle as the front reaches
+them. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -38,6 +47,60 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
 | MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) or, with A slide moves set to Flux, up to half a flux quantum threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π, and its own heater |
+
+## The controls
+
+The controls come in four groups, each one part of the physics, and each drawn by a view:
+
+* **The theory** (drawn by Theory space): which conformal field theory the ring is made of. Family
+  picks a family of theories, Named theory any theory in it with a name of its own, and the
+  family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
+  c = 1, the Radius and its Rational lock on the two lines. **Mass** is here too: off criticality is
+  another theory, the massive one its mass flows to; and **Gauge**, on the circle, which gauges its
+  reflection part of the way to the orbifold at the same radius (§15).
+* **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
+  Its Shape (a ring, or an open strip with a boundary at each end, §13), the Channel it is heard
+  in (as struck, or S-dual, §14), a flux threaded through it, its rotation, the temperature it is held at before a probe strikes it, and how fast it cools.
+* **The key** (drawn by Lines and States): what a key does. Probe chooses how it strikes the ring
+  (Heat, or the local operators the theory has, or a quench), and the controls under it which
+  operator or boundary state; then how long it acts, how hard the hardest strike is, the heater a
+  press holds it at, the damper at key-up and what a slide moves.
+* **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
+  point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
+  under T + T̄ an operator of its own (§8, the end). Under a quench, **Light cone** slows the front
+  that spreads from the boundary state, so that the two ears are heard coming into step as it
+  reaches them (§16).
+
+**Probe** offers only what the theory has. The modulus is offered on the circle and the orbifold
+(∂X∂̄X, which moves R) and on T, O and I (their only (1, 1) operator, Σ JᵃJ̄ᵃ); the minimal models
+and the theories past c = 1 have nothing of the kind. A quench is offered wherever its boundary
+states are built (everywhere but T, O and I), and under a mass every strike heats the ring.
+"A primary" strikes with one of the theory's primaries: the primaries of its chiral algebra
+(Virasoro's on a minimal model, the extended algebra's past c = 1, the vertex operators and twist
+fields on the two lines), each of weights (h, h̄). **Named primary** chooses one by name where it has
+one (σ and ε on the Ising model; σ, ε, X, Y, Z and the W currents on the three-state Potts model;
+σ and τ on the orbifold; J⁺ on the circle at R = 1), with its weights, and starts with "The lightest",
+which follows the radius: cos(X/R) on the circle, and on the orbifold the twist field σ up to R = 2
+and cos(X/R) past it. A slider that picks one of a few values (m, k, p, the coset levels, a Cardy
+state's r and s, Momentum m and Winding n, Primary, the Rational lock) clicks into each, marked on
+its scale, and goes only as far as the theory lets it: Primary to the theory's own count (48 at
+most), m on the E series only to 11, 12, 17, 18, 29 and 30, a Cardy state to its Kac table or graph.
+
+The views choose too. Click a theory in **Theory space** to play it (a point on the circle or the
+orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
+table to strike with its primary, or a state in **States** to strike with the primary whose family
+holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
+for the right pickup, the left half for the left).
+
+**Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
+the Virasoro algebra gives its lines warm); every probe on the circle (a free boson); on the
+orbifold the modulus, the lightest operator, the twist fields σ and τ (τ's ring held at 1.5 quanta
+at most) and the cosines up to h, h̄ ≤ 3/2 at the ring's radius; and the Ising model's σ and ε. Elsewhere an operator probe strikes
+a cold ring, since a warm one needs the operator's matrix elements between every pair of states the
+heat fills: the theory's structure constants and its torus conformal blocks, which the model does
+not have yet for the others (the heavier cosines, the other minimal models, T, O, I and the theories
+past c = 1). A Radius that takes a cosine past 3/2 cools it. Heat
+and a quench set their own temperature.
 
 ## The physics
 
@@ -363,7 +426,10 @@ landing and merging where they meet.
 
 A state of spin s carries momentum s round the ring. Two **pickups** θ apart round it hear it
 turned by sθ from one to the other: the second pickup's view of a state is the first's with the
-ring twisted by θ, a torus with real τ₁ = θ/2π. A line's cross-spectrum between the pickups is
+ring twisted by θ, a torus with real τ₁ = θ/2π. (**Right pickup** sits θ_R from the strike point
+one way round and **Left pickup** θ_L the other, so θ = θ_L + θ_R: a heated ring is the same all
+round, and only how far apart they are matters. A struck one is not: §8, the end.) A line's
+cross-spectrum between the pickups is
 
   X_i = Σ_states n e^(−β(Δ − Ωs)) e^(isθ),
 
@@ -405,15 +471,16 @@ So the four real directions of the torus's two complex numbers are all on the in
 |---|---|
 | Re τ₂ = β/2π | the temperature: the strike, cooling, the damper and the heater |
 | Im τ₂ = t/2π | time: the sound itself |
-| Re τ₁ = θ/2π | Pickups apart |
+| Re τ₁ = θ/2π | Left pickup + Right pickup |
 | Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
 
 and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by the windings' U(1).
 
 ### 8. Probes: striking with an operator
 
-Heat is one way to strike the ring. **Probe** offers five more: three local operators O that every
-c = 1 theory has, and any primary you choose, each struck into the ring at one point for a moment,
+Heat is one way to strike the ring. **Probe** offers up to five more, as the theory has them: three
+local operators O that every c = 1 theory has, and any primary you choose (in the list as one entry,
+"A primary", whose Named primary starts with the lightest), each struck into the ring at one point for a moment,
 and a quench (both at the end of this section). What is heard is then the ring's spectral function for O, the
 Fourier transform of
 
@@ -462,7 +529,12 @@ only the pickups tell them apart.
 for every k ≠ 0, with ⟨h⟩ the ring's mean dimension of its left movers, from its partition function
 (and the same on the right with β_R = β(1 + Ω)). So a warm ring adds the note itself (k = 1), every
 line gains what the ring gives back, e^(−β_L k) of what it takes, and the theory's own heat is heard
-in ⟨h⟩. The modulus and the lightest operator need the matrix elements between excited states, which
+in ⟨h⟩. That is why T + T̄ sounds alike in every theory, warm or cold: L_k moves every state by
+exactly k, so its lines are the harmonic series in every theory, and their weights differ only by
+⟨h⟩/c, which above the gap Cardy's formula makes the same in every theory too (across the theories
+here at kT from 0 to 4 quanta of the note, no harmonic's share of the power differs by more than
+about one point in a hundred). An operator of the theory's own tells theories apart.
+The modulus and the lightest operator need the matrix elements between excited states, which
 are known in closed form on the circle, by Wick's theorem for the free boson. For the modulus, with
 the momenta p_L² = 2h, p_R² = 2h̄ of the lattice,
 
@@ -477,15 +549,57 @@ spin the winding), dressed by each side's oscillators,
 
   (1 − e^(−it))^(−2H) Π_k exp[(2H n_k/k)(e^(−ikt) + e^(ikt) − 2)],   H = 1/(4R²),
 
-summed by FFT. The orbifold's, T's, O's and I's modulus and lightest operator would need their
-twisted sectors' correlators; they are computed on a cold ring, and Ring temperature is greyed.
+summed by FFT.
+
+**The orbifold, warm.** Its states are the circle's even under X → −X and the twisted sectors',
+and its partition function splits four ways, Z_orb = ½(Z_U + Z_Ug + Z_T + Z_Tg): the circle's
+states, their trace with the reflection g (which leaves only zero momentum and winding, each
+oscillator counted with −1), the twisted states (both fixed points, their oscillators half-integer
+moded, the ground state at Δ = ⅛), and the twisted states' trace with g. A probe even under g
+hears each sector at its share of Z_orb. The modulus and a cosine cos(mX/R + nRX̃) act on the
+circle's states as the circle's operators do (the cosine as its vertex operator, (m, n) and
+(−m, −n) one operator), take the zero modes to zero under g's trace, where the line sits at
+h + h̄ + N, and in the twisted sectors meet the fixed points and the half-integer modes alone, at
+whole Δ. The twisted sectors' correlators are the same Wick contractions with the modes moved by ½,
+the cosine's with a factor 4^(−2h) a side in its twisted vacuum. The twist
+field σ (h = h̄ = 1/16) takes each state of the circle's lattice into the twisted sector and back:
+its torus correlator is a chiral block for each state (m, n), from the double cover the twist
+fields cut the torus into (Dixon, Friedan, Martinec and Shenker), whose period ratio Π and
+differential Fay's identities write as theta functions at 2τ, λ(2Π) = (θ₂/θ₃)⁴ there, which the
+arithmetic–geometric mean turns into Π. Its lines fall at |⅛ + K − m²/2R² − n²R²/2|, the twisted state reached less the
+state left, a jump of whole K, so warm σ sounds its note and the lattice's momenta and windings
+around it, each turned by its spin; the lightest operator is σ up to R = 2 and cos(X/R) past it.
+At R = 1 the orbifold is the circle at R = 2, and σ is that circle's lightest operator, cos(X/2),
+both h = h̄ = 1/16: the tests check the two warm, line by line. τ = 2α₋½ᾱ₋½σ (h = h̄ = 9/16),
+σ excited by half a quantum of the twisted boson each way, has σ's blocks, each dressed by the
+twisted current's propagator taken to the two twist fields: the double cover's odd Bergman kernel,
+normalised by T's Ward identity at a twist field, less the classical part the block's momentum
+carries. That makes it a first-order operator on σ's block, B^τ = B·2∂ᵤ ln[θ₁(z/2) θ₁(z)^(−½)
+W^(−1) e^(4πiΠh)], h the block's (m/R ± nR)²/4: the same lines as σ's, with other shares. At R = 1
+τ is the circle's e^(3iX/2) at R = 2, both 9/16, and at R = √2, where the orbifold is two Ising
+models, it is ε ⊗ σ: the tests check both warm, line by line. Past h or h̄ = 3/2 a cosine's
+twisted sectors need its vacuum series further than the transforms hold at the hot end of the
+range, so those strike a cold ring.
+
+**The Ising model, warm.** σ and ε are the Majorana fermion's: ε = iψψ̄ a bilinear, its torus
+correlator a sum over the three even spin structures of each side's fermion propagator, and σ's
+Di Francesco, Saleur and Zuber's, ⟨σσ⟩ = |θ₁′(0)/θ₁(z)|^(1/4) Σ_ν |θ_ν(z/2)| / Σ_ν |θ_ν(0)|, a
+chiral block for each of the four spin structures ν and its conjugate. σ's lines fall at ⅛, ⅞,
+1⅛, 1⅞ … (each a jump between the identity's or ε's states and σ's), ε's at whole Δ.
+
+The rest (T, O and I's modulus and lightest operator, the other minimal models' primaries, the
+theories past c = 1) need their structure constants and torus conformal blocks; they are computed
+on a cold ring, and Ring temperature is hidden for them.
 
 Each line is then weighed as the heat's are, by the energy it carries: power ∝ |ω|(S(ω) + S(−ω)),
 the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
 in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
 pulse), the lines' total the strike's energy. Held, each line's power falls as
-e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first. A press keeps striking: the
-lines hold at the heater's energy, partly fresh. Probe, like Theory, applies to new notes: a ringing key keeps
+e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first, and the ring holds less
+than its note alone would say. Struck again as it rings, the new strike's energy adds to what its
+lines still hold, so a soft strike on a ring whose overtones have gone sounds as fresh as it would
+alone. A press keeps striking: the lines hold at the heater's energy, partly fresh, coming up to it
+as soon as they hold less. Probe, like Theory, applies to new notes: a ringing key keeps
 the theory and the probe that struck it, and struck again after either has changed it lets that ring
 go as at key-up and starts a new one.
 
@@ -611,6 +725,76 @@ every rational R²) are merged, and the 512 kept are the strongest as the pulse 
 w(S(w) + S(−w)) e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
 not one near the note.
 
+**The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is
+not the same all round, and each pickup hears it where it sits. A line's states of spin s reach a
+pickup φ round as e^(isφ) (the right pickup's φ = θ_R, the left's −θ_L), and the line's weight
+there is its cross-spectrum X(φ) = Σ (pa + pe) e^(isφ) over its weight at the strike, X(0): the
+ring's mean answer, coherent as a drum's. So a line whose states come in pairs of spin ±s stands
+round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note is T's half and T̄'s
+alike, turned opposite ways, and a Right pickup at 90° hears the even lines whole and none of the
+odd, on their nodes. The left pickup at θ_L hears the conjugate of what a right one at θ_L hears
+(the weights are real), so at one angle each way the two are mirror images.
+
+**What each pickup reads** (**Left reads**, **Right reads**): the operator O, or one of its first
+descendants, the same correlator differentiated where it is read, ⟨∂O(t, φ) O(0, 0)⟩ =
+∂⟨O(t, φ) O(0, 0)⟩. A line of frequency w (in units of the note's Δ) between states that differ by s
+in spin comes in by iw for ∂ₜO, by is for ∂_θO (X's slope round the ring), and by the chiral halves
+i(w + s)/2 for ∂O and i(w − s)/2 for ∂̄O: the change in h, the left movers', and in h̄, the right
+movers'. The vertex operator with m = n = 1 at R = 1.618 has h = 1.25 and h̄ = 0.25 on its note's
+line, so ∂O hears that line 5 times louder than ∂̄O; a spinless operator read by ∂_θO at the strike
+point is silent, each state of spin s having its mirror at −s. What a pickup reads never changes the
+strike.
+
+**An operator at each pickup** (**Left operator**, **Right operator**), with T + T̄ at the strike.
+The pickup then hears what the two operators share,
+
+  S_O′(w) = Σ_ab (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩,
+
+a correlator of two different operators, which most pairs make vanish. T moves the left movers alone
+and T̄ the right, so each line of T + T̄ at level k is T's (spin +k) and T̄'s (−k), X(φ) =
+c_T e^(ikφ) + c_T̄ e^(−ikφ), and the angle takes the two apart (∂_θ c = ±ik c). A line of T carries
+⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the same with ⟨h̄⟩, W̄; in the ring's symmetric
+correlator each comes with its own movers' detailed balance, c_T ∝ W coth(β_L k/2) = A and
+c_T̄ ∝ W̄ coth(β_R k/2) = B (β_L = β(1 − Ω), β_R = β(1 + Ω)), the same factor for every operator that
+shares its half. A pickup that reads
+
+* **T** hears √2 A/(A + B) of each line, the left movers' share, and **T̄** √2 B/(A + B) (each
+  normalised by its own two-point function, c/2 a side);
+* **T − T̄**, the momentum density, hears (A − B)/(A + B). At rest the two halves are alike, so it
+  is silent at the strike point; turning, the left movers run hotter, and it comes in.
+* On the circle, where L₋ₖ = ½ Σ_j a₋ₖ₊ⱼ aⱼ with a₀ = p_L (ā₀ = p_R for the right movers),
+  **∂X∂̄X**, the modulus, hears a line of T by ⟨[a_k p_R, L₋ₖ]⟩ = k⟨p_L p_R⟩, and one of T̄ by the
+  same. ⟨p_L p_R⟩ = ⟨m²/R² − n²R²⟩/2 = (1/2β) ∂ ln Z/∂ ln R is how much more the ring's momentum weighs
+  than its winding: zero at R = 1, and on a cold ring without a Flux, and fading again hot, the
+  lattice's two sums alike. With a Flux the cold ring's ground state has momentum, and the modulus
+  hears all of T's line at k = 1 (p_L p_R = 2h = W there). **∂X** and **∂̄X**, the currents, hear
+  k⟨p_L⟩ and k⟨p_R⟩: silent without a Flux, and with one rising as k.
+* On the Ising model, **ε** (h = h̄ = ½): [L_k, ε(1)] = (k + 1)h ε + ∂ε, and on the ring
+  ⟨∂ε⟩ = −h⟨ε⟩, so ε hears a line of T at level k by ⟨[L_k, ε]⟩ = k h_ε ⟨ε⟩, the ring's one-point
+  function of ε. In the vacuum it is 0, and of the Ising model's three families only σ's holds ε, by
+  C_σεσ = ½, so it comes from the σ states alone: for the free fermion ⟨ε⟩ = η(q)η(q̄)/2Z
+  (q = e^(−β_L), q̄ = e^(−β_R)), silent on a cold ring, 0.12 at β = 2, and fading again hot.
+
+Each is normalised as T + T̄ is, by its two-point function (T or T̄ alone √2 times its share,
+∂X∂̄X, ∂X and ε against T + T̄'s √c). T + T̄ by itself sounds alike in every theory (above); an
+operator of the theory's own at a pickup tells them apart.
+
+**Levelled together.** A pickup round the ring, or reading a descendant, hears the ring more or less
+loudly than one at the strike reading O. So the two are levelled by one gain: the louder of them,
+reading the struck operator's own descendant where it sits, is as loud as a pickup at the strike
+reading O (by at most 40 dB). The other keeps its share, so a pickup on a node is quieter than one
+off it, and ∂O and ∂̄O of a spinning operator differ between the ears by h/h̄. An operator of a
+pickup's own is levelled with T + T̄ there: a silent one stays silent.
+
+The tests check each against the algebra: T − T̄ and T at the strike against (A − B)/(A + B) and
+√2 A/(A + B) from the model's ⟨h⟩ and ⟨h̄⟩ (its partition function), on the circle turning either way
+and on the Ising and tricritical Ising models (to 1e-5); a pickup 20° round against
+A e^(ikθ) + B e^(−ikθ), in the sound (1 %, 0.5°); the modulus against (1/2β) ∂ ln Z/∂ ln R (1e-4);
+ε against the Virasoro algebra by hand to level 1, ⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …) (1e-5); and
+the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
+the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
+and the halves' coth(βk/2) comes with it.
+
 ### 9. Synthesis
 
 Each ring sounds as up to 96 complex oscillators, one per line, each turning at its line's
@@ -624,11 +808,15 @@ line, so two strikes are never alike in their phases, and the lines are heard as
 click train. Families with the same Δ (at R = 1 the currents and the (±1, ±1) states, and wherever
 R² is rational) are one line, their powers and cross-spectra added, as their states' are. A line
 that joins or leaves a ringing key (as the radius moves through a point where lines meet) fades in
-or out over 10 ms, and the second pickup's turn of a line glides over 20 ms, so neither clicks.
+or out over 10 ms, and each pickup's weight on a line glides over 20 ms (in a straight line, so a
+pickup moved across a line's node passes through it), so neither clicks.
 
 Under a probe, a spectrum (up to 512 lines, the strongest) is computed once for each probe, theory,
-radius, temperature, rotation and pickup angle, and kept (the latest 32): a held key costs no more
-than a heated one. A ring whose radius, rim speed, flux, pickups or Ring temperature is moving
+radius, temperature, rotation and pickups (where each sits, what it reads), and kept (the latest
+32): a held key costs no more than a heated one. Each pickup's weights on it are made from the
+spectrum again at the pickup's angle (free at the strike point, and at the right pickup's, where
+the spectrum is made), and at that angle ± 10⁻⁴ rad for a descendant read round the ring or an
+operator of its own. A ring whose radius, rim speed, flux, pickups or Ring temperature is moving
 computes its weights again every fourth chunk (a vertex operator's every sixteenth), the rings
 taking turns, and its lines' frequencies every chunk.
 
@@ -823,6 +1011,181 @@ always sounds a fixed point. Along every one c falls, as Zamolodchikov's c-theor
 * **Not drawn:** the ℤ_k parafermions' and W₃'s flows, and any at c = 1, where moving along the two
   lines is marginal and changes no c; the Dirac point's mass (§11) is the one way off them here.
 
+### 13. The open strip
+
+Shape cuts the ring open: **Open strip** puts a boundary condition at each end of the key's strip,
+a and b, and plays its states, the open strings stretched between them (Cardy). End a is the
+boundary state the quench controls name (Boundary condition, Brane position, Cardy state r and s),
+end b the End b controls under them. Only one chiral algebra acts on a strip, the two ends tying its
+left and right movers into one, so its states are the representations a and b fuse to, each with
+its descendants, and have no spin: a strip has no Rotation, flux or mass, both pickups hear it
+alike, and a strike only heats it (Probe is not offered). A strip of width L has energies
+E = πv(h − h₀)/L above its ground state h₀; each key's strip is sized so that its gap, the lightest
+state above that, is the key's note, as a ring is (so its width follows the ends). A strike leaves
+heat as on a ring: each line is as loud as the energy its states hold, n Δ e^(−βΔ) over the gap's
+Z, β solved from the strike's energy, and the strip cools, and a press holds it, the same way.
+
+  Z_ab(q̃) = Σ_i n_ab^i χ_i(q̃),   q̃ = e^(−β̃),
+
+and seen the other way round, as the cylinder between a's and b's boundary states, the same function
+is ⟨a| q^(H/2) |b⟩ (Cardy's condition), which the tests check from the bulk's side wherever a strip
+is built:
+
+* **The minimal models, A series:** a and b are Cardy states, Kac labels, and n_ab^i is Verlinde's
+  fusion number, Σ_j S_aj S_bj S_ij/S₀ⱼ, a product of two SU(2) fusions over the Kac table. On the
+  Ising model (Cardy 1989): up to up holds the identity's states alone, χ₀ (h = 2, 3, 4 … over the
+  vacuum: the note at h = 2, the lines at 1, 1.5, 2, 2.5 … × it); up to down holds ε's, χ_½
+  (½ + N: a harmonic series); fixed to free σ's, χ_1/16 (a harmonic series too); free to free
+  χ₀ + χ_½ (½, 3/2, 2, 5/2 …: a harmonic series on ε's line, without its second).
+* **D and E:** Behrend, Pearce, Petkova and Zuber's states (x, a), a Kac index and a node of the
+  graph, whose strips hold n = N_xy^r (V_λ)_ab, the A side's fusion number times the graph's fusion
+  matrix, built from its adjacency matrix (V₂ = G, V_(λ+1) = G V_λ − V_(λ−1)). On the three-state
+  Potts model, D₅ with D₄ on s: A to A holds χ₀ + χ₃ (W at h = 3), A to B ψ's χ_⅔, A to the mixed
+  BC ε's χ_⅖ + χ_7/5, A to AB σ's χ_1/15, A to free χ_⅛ + χ_13/8 (Cardy 1989), free to free
+  χ₀ + χ₃ + 2χ_⅔ and A to the new boundary χ_1/40 + χ_21/40 (Affleck, Oshikawa and Saleur). Unlike
+  a quench, (x, a) and (h_A − x, a) are different ends here: their strips with a third end differ.
+* **The circle:** a Dirichlet end is a D-brane at a point X = πR·at, a Neumann end a brane wrapped
+  round the circle with a Wilson line θ = π·at (Polchinski). Two Dirichlet ends hold the strings
+  stretched from one to the other, w + δ times round, δ = (at_a − at_b)/2, h = r²(w + δ)² + N with
+  p(N) oscillations, in the frame r = max(R, 1/R); two Neumann ends the T-dual, (w + δ)²/r² + N.
+  Seen as the cylinder, the two branes' states hold every momentum (winding), each with a phase
+  cos(2πmδ) from their distance apart, which Poisson's sum turns into the stretched strings. One end
+  of each: the field is held at one end and free at the other, its waves half-integer, h = 1/16 +
+  K/2 with q(K) states (partitions into odd parts), a harmonic series at every radius; on the
+  cylinder it is the two branes' overlap, (1/√2)Π 1/(1 + q²ⁿ), with no zero modes in common. Moving
+  end b's brane stretches the strings that wind one way round and shortens the others: each pair of
+  winding lines splits, one coming down and one going up, while the oscillations stay.
+* **The orbifold:** ends of one kind. A brane away from the segment's ends is a brane and its image,
+  so its strings reach b and b's image: two lattices, at (at_a − at_b)/2 and (at_a + at_b)/2. A
+  fractional brane, at either end of the segment, holds half a brane's strings: to the same end
+  every w ≠ 0 once and the even oscillations (½(p(N) + c_N), c from Π 1/(1 + qᵏ)), to the other end
+  the strings stretched half way round, w + ½ for w ≥ 0; a bulk brane to a fractional one, one lattice.
+
+T, O and I, and the theories past c = 1, have no strip here (their boundary states are not built),
+and play their ring.
+
+The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there.
+**Lines** names its ends. **States** draws its open strings: across, on a minimal model the
+representation each is in (at its h), on the two lines how far it is stretched (w + δ), and Δ over
+the gap up. **Spectral flow** draws its levels over its gap against R on the two lines, flat on a
+minimal model. **String** draws, on the two lines, a sample of its open string between its branes:
+its sector drawn from the heat, each standing wave from its own; on a minimal model the strip
+itself.
+
+### 14. The S-dual channel
+
+A ring at inverse temperature β sweeps out a torus in imaginary time, its circumference L one way
+and ħβ the other, and its partition function Z(τ), τ = iβv/L, is the trace over the ring's states
+of e^(−βH). The same torus read with its two directions swapped is a ring whose circumference is
+the first one's ħβv and whose Euclidean time is L: the same Z, so the spectrum must satisfy
+
+  Z(τ) = Z(−1/τ),   Z(τ) = Σ_i e^(−β(Δ_i − c/12))  (β in units of the energy per unit Δ, 2πv/L),
+
+modular invariance, which every theory here obeys (Cardy 1986; the tests check it in all of them,
+across the whole range Channel uses, to 10⁻¹² in ln Z). **Channel: S-dual** plays that other ring,
+rescaled as every ring is so that its lightest state is the key's note: the ring at
+
+  β′ = 4π²/β,   kT × kT′ = 1/(2πΔ_gap)² in quanta of the note,
+
+its lines the ring's own, each as loud as the energy its states hold at β′, all of them holding the
+strike's energy. The two channels meet at the self-dual temperature, β = 2π, kT = 1/(2πΔ_gap):
+0.32 quanta on the circle at R = 1, 1.27 on the Ising model, 2.9 on T and 8 on I. A ring hotter than
+that is heard as a cold one, and a colder one as a hot one: a hard strike sounds plain and a soft
+one bright, and a held note brightens as it cools; on I, whose self-dual temperature is 8 quanta,
+most strikes are heard hot. Mean energies follow from Z alone: ⟨Δ⟩ at β′ is
+c/12 − (β/β′)(⟨Δ⟩ − c/12), which at a cold β is Cardy's ⟨Δ⟩ ≈ (c/12)(β/2π)², the hot ring's energy
+fixed by the cold one's Casimir energy. Turning, its two chiral halves are at β_L = β(1 − Ω) and
+β_R = β(1 + Ω), and each goes to its own dual, 4π²/β_L and 4π²/β_R: the dual ring is at
+β′ = 4π²/(β(1 − Ω²)), turning the other way, Ω′ = −Ω.
+
+A quench is a cylinder rather than a torus: the ring between two copies of the boundary state,
+⟨B| e^(−βH) |B⟩ (H in units of the energy per unit Δ), whose other channel is the open strip with B at both ends, at β̃ = 2π²/β (Cardy's
+condition, §13). S-dual, a quench plays that strip, sized as a strip is (its gap the note), and a
+strip with one boundary at both ends plays the quench from it: the two are one cylinder, the
+strip's states the open strings that run along it, the quench's the closed strings that run across.
+A hard quench (β small) is heard as a cold strip, its lightest line alone, and a soft one as a hot
+strip.
+
+There is no dual to hear under a flux (its twist round the ring becomes a twist in time, a chemical
+potential, whose weights take both signs), off criticality (a mass breaks the conformal symmetry
+the duality is part of), under a probe (an operator's correlator in the other channel is no ring's
+spectrum), or on a strip with two different ends (its closed channel's weights, ⟨a|j⟩⟨j|b⟩, can be
+negative); there Channel is hidden and the ring plays as struck. **Lines**, **Ring** and the views
+show what is heard: a quench's strip as a strip, a strip's quench as a ring, the dual ring turning
+the other way.
+
+### 15. Gauge: from the circle to its orbifold
+
+The orbifold is the circle with its reflection X → −X gauged: a ℤ₂ gauge field lives on the torus
+the ring sweeps out, and the partition function sums over the four ways it can wind, a twist (or
+none) round the ring and one in time (Dixon, Harvey, Vafa and Witten 1985; Ginsparg 1988):
+
+  Z_orb = ½ (Z₊₊ + Z₊₋ + Z₋₊ + Z₋₋),
+
+Z₊₊ the circle's own, Z₊₋ its trace with the reflection inserted (the states it keeps count +1,
+the ones it turns over −1), and Z₋₊ and Z₋₋ the twisted sectors: strings closed only up to the
+reflection, pinned at its two fixed points. **Gauge** g weighs the three twisted bundles by g/2 each,
+and the trivial one by what counts the vacuum once:
+
+  Z_g = (1 − g/2) Z₊₊ + (g/2)(Z₊₋ + Z₋₊ + Z₋₋) = (1 − g) Z_circle + g Z_orb.
+
+The torus's modular transformations permute the three twisted bundles among themselves (S swaps
+Z₊₋ and Z₋₊, T swaps Z₋₊ and Z₋₋) and leave the trivial one alone, so this is the one way to weigh
+them, the vacuum counted once, that is modular invariant at every g (the tests check it to 10⁻¹²),
+and the S-dual channel (§14) plays it too. At g = 0 the ring is the circle, at 1 the orbifold at the
+same radius, and between them a mixture of the two at one temperature: each state the reflection
+keeps counts once, each it turns over 1 − g (the currents ∂X and ∂̄X at Δ = 1, one of each pair of
+momentum and winding states ±(m, n), the odd oscillations), and each twisted state g: σ at Δ = ⅛,
+twice (once at each fixed point), and the twisted towers at 1⅛, 2⅛ …. The temperature is the one at
+which the mixture holds the strike's energy.
+
+The note stays the circle's lightest state, so the ring keeps its pitch as Gauge moves and the
+twisted lines come in where they sit against it: at R = 1, where the note is Δ = ½, σ is two
+octaves under it; it meets the note at R = 2, the Kosterlitz–Thouless point, and is over it past 2.
+At R = 1, Gauge all the way plays the circle at R = 2 (the orbifold at R = 1 is that circle, §1),
+two octaves down. **Theory space** draws the ring g of the way along a dashed line from the circle
+to its orbifold at the same radius, **States** the circle's states and the orbifold's, each lit by
+its share, and **Spectral flow** the twisted lines, dashed, as bright as g.
+
+A gauged ring is heated, and holds no flux (the reflection takes Φ to −Φ, so a ring threaded by one
+has no reflection to gauge) and no mass: Flux and Mass are hidden while Gauge is up, and a slide
+turns the ring. Rotation turns it as it turns the circle.
+
+### 16. A quench's light cone
+
+A quench (§8) is heard through the states its boundary state holds, and they all have spin 0, so a
+quenched ring settles with both pickups hearing it alike. But it does not start that way. Let go
+from e^(−τ₀H)|B⟩, the ring behaves as if every point sent out a pair of quasiparticles, one each
+way at the speed of light v, entangled with each other and with nothing else (Calabrese and Cardy
+2006). Two points r apart (the shorter way round) are then uncorrelated, each in step only with
+its own boundary, until the pair from halfway between them reaches both, at t* = r/2v; after it
+they are correlated as the settled ring is. The step from one to the other runs through the
+cross-ratio of their two-point function,
+
+  η = e^(πt/τ₀) / (e^(πr/2τ₀) + e^(πt/τ₀)) = 1 / (1 + e^(−π(t − t*)/τ₀))   (v = 1, r and t ≫ τ₀),
+
+as wide as τ₀, so a softer quench (a longer τ₀, β = 2τ₀ in the units of §2) has a softer front.
+
+At v the front is far too fast to hear: the farthest the pickups can be, half the ring apart, it
+reaches them at L/4v, which is Δ_gap/4 of the note's period (2πv Δ_gap/L is its angular
+frequency), under a quarter of a period. So **Light cone** slows it: T is the time the front takes
+to reach pickups opposite each other, a quarter of the ring each way, so pickups θ apart (the
+shorter way, in radians) meet it at t* = Tθ/π, and τ₀ = β/2 in units of L/2πv is a time βT/π in
+it. Before the front each pickup is in step with its own part of the ring and not with the other:
+each line is heard by the two at a phase of its own, φ, random from line to line, half each way,
+so the quench starts as a wide stereo image. As the front reaches them φ shrinks as 1 − η, and the
+lines draw into the middle, where they stay. The pickups together hear it in the middle throughout,
+and Light cone at 0 plays it at v, at once. **Ring** draws the front, white inside the ring, growing
+from halfway between the pickups until it meets them.
+
+The phase is a picture of the correlation, not a computation of it. A quench is the same at every
+point round the ring, so the mean of any operator is the same at both pickups at every moment;
+what the light cone moves is their connected correlation, the fluctuations each one hears, its
+own before the front and shared after it. The model keeps the lines' powers (the energy each holds,
+which the light cone does not move) and stands for that correlation by their phases between the
+ears: at random before the front, in step after it. A quench heard in its S-dual channel (§14) is a
+strip, with no light cone, and plays as before.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -866,8 +1229,10 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the massive free fermions
-                                      (2dcft-massive) and the engine (2dcft-engine), for
-                                      the plugins and the WebAssembly
+                                      (2dcft-massive), the open strip (2dcft-strip), the
+                                      circle gauged part of the way (2dcft-gauge) and the
+                                      engine (2dcft-engine), for the plugins and the
+                                      WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
                                       (2dcft-rational), with its own tests; shared with
@@ -879,10 +1244,43 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 ## Simplifications
 
-* **A warm ring under an operator on the circle only.** T + T̄ is exact on a warm ring in every
-  theory; the modulus, the lightest operator and any primary are computed warm on the circle alone,
-  where the free boson gives their matrix elements in closed form, and elsewhere they hear a cold
-  ring. Any primary offers vertex operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
+* **An open strip is heated only, and mono.** A strip's states have no spin, so the pickups hear it
+  alike and Rotation does nothing; it has no flux or mass (a Wilson line on a Neumann end is the
+  only twist it takes). An operator struck into a strip would need the boundary operators and their
+  structure constants, which the model does not have: Probe is not offered. Its lines are cut as a
+  ring's (the ear, 96 strongest), the minimal models' characters to the levels their rings use.
+  On the orbifold both ends are of one kind (Dirichlet or Neumann, as end a), and its fractional
+  branes carry one sign of the twisted charge (the other is not offered).
+* **The S-dual channel is held between 1/40 and 64 quanta.** A cold ring's dual heats without end
+  as its energy falls, and on a theory of a small gap would leave a double's range: its temperature
+  is held under 64 quanta (where its lines reach some 1500 notes up, past the ear on every key) and
+  over 1/40 of a quantum (where its lightest lines are all of its sound, any a gap over them
+  e^(−40), 174 dB, under).
+  Between, it is exactly the ring at β′.
+* **Gauge heats only.** A gauged ring takes no operator probe or quench: those would need the
+  orbifold's operators and boundary states mixed with the circle's, its matrix elements between the
+  two theories' states. Nor does it take a mass: the massive orbifold is not built (the Dirac
+  point's masses are both even under the reflection, so it exists).
+* **A quench's light cone is slowed, and heard in phase alone.** At v the front reaches the pickups
+  within a quarter of the note's period, too soon to hear, so Light cone slows it to seconds (at 0
+  it is at v). Before it, the two pickups' lines are put at random phases between them, which
+  narrow as 1 − η: the correlation they stand for is not computed (it would need the scaling
+  function F(η) of each operator's two-point function, which depends on the boundary in detail),
+  the front is η for r and t long against τ₀, and only the first front, from halfway between the
+  pickups the shorter way round, is heard. On a ring the pairs keep going round and meet again, so
+  a full computation would bring the pickups in and out of step after it; that is left out.
+* **A warm ring under an operator on the free theories only.** T + T̄ is exact on a warm ring in
+  every theory; the modulus, the lightest operator and any primary are computed warm on the
+  circle, on the orbifold (but the cosines past h or h̄ = 3/2) and on the Ising model, where
+  free fields give their correlators on the torus, and elsewhere they hear a cold ring. τ's ring
+  is held at 1.5 quanta at most: its note is 9 times σ's, so at one Ring temperature its ring is 9
+  times as hot, and its spectrum is a block for each state of the lattice the heat fills, which past
+  1.5 takes longer to compute than a chunk can spare. A ring
+  whose radius moves has its spectrum computed again every 4 chunks (128 samples each), a vertex
+  operator's every 16, a warm orbifold's lightest operator, σ or cosine every 32 and τ every 64, its
+  lines' pitches following the radius in every chunk; and a warm ring past the circle's lines are made only
+  as far as its pulse reaches them, e^(−60) of its note's (Probe time). Any primary offers vertex
+  operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
   (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
   (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
   not every Virasoro primary.
@@ -904,13 +1302,18 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   fluctuations and the coherent state's own spread, and its time is slowed to a trip a second.
 * **A probe's cooling is a constant Q**, each line losing its power at a rate in proportion to its
   frequency, not the ring's equilibrium as it cools; a restrike or a press mixes the fresh lines
-  with the old by their energies.
+  with the old by the energy the old ones still hold, as if every line were as old as that mix.
 * **Each line is one steady sine with its expected power.** In a real thermal ring every line
   would flicker, its amplitude random from moment to moment (a sum of many states' random phases);
   here it is the mean, so a held note is steady.
-* **The two pickups hear each line fully coherent**, turned by ψ, with their correlation on the
-  line (cos ψ) exactly the ring's. Where a line's cross-spectrum is weaker than its power (states
-  of several spins in one line), a real pair would be only partly coherent.
+* **A heated ring's two pickups hear each line fully coherent**, turned by ψ, with their correlation
+  on the line (cos ψ) exactly the ring's. Where a line's cross-spectrum is weaker than its power
+  (states of several spins in one line), a real pair would be only partly coherent. A struck ring's
+  pickups hear each line's mean answer, coherent as it is (§8, the end), each line at a phase of its
+  own (a strike's lines all in phase would be a click).
+* **The pickups are levelled together**, so the louder always sounds as loud as one at the strike
+  would: moving them, or choosing what they read, changes what they hear and how it divides
+  between the ears, not how loud the ring is (by at most 40 dB).
 * **Cooling is Newton's law**, one time constant for the whole ring and the ring in equilibrium
   throughout; what carries the heat away is not modelled. A strike thermalises at once.
 * **Lines are cut** at 96 per ring (the faintest give their power to the ones kept, so the level
@@ -966,6 +1369,10 @@ lines. A probe's rings are trimmed the same way.
 * P. Ginsparg, "Curiosities at c = 1", *Nucl. Phys. B* 295, 153–170 (1988),
   [doi:10.1016/0550-3213(88)90249-0](https://doi.org/10.1016/0550-3213(88)90249-0): the moduli
   space of c = 1 theories, the orbifold line and the three isolated theories.
+* L. Dixon, J. A. Harvey, C. Vafa and E. Witten, "Strings on orbifolds", *Nucl. Phys. B* 261,
+  678–686 (1985), [doi:10.1016/0550-3213(85)90593-0](https://doi.org/10.1016/0550-3213(85)90593-0):
+  the orbifold's partition function as a sum over the twists round the torus, and its twisted
+  sectors (§15).
 * R. Dijkgraaf, E. Verlinde and H. Verlinde, "c = 1 conformal field theories on Riemann surfaces",
   *Commun. Math. Phys.* 115, 649–690 (1988),
   [doi:10.1007/BF01224132](https://doi.org/10.1007/BF01224132): the circle and orbifold theories
@@ -1036,11 +1443,23 @@ lines. A probe's rings are trimmed the same way.
   *Nucl. Phys. B* 270, 186–204 (1986),
   [doi:10.1016/0550-3213(86)90552-3](https://doi.org/10.1016/0550-3213(86)90552-3): the energies
   of a conformal theory on a ring, and modular invariance as the constraint on its spectrum that
-  gives the hot ring's density of states.
+  gives the hot ring's density of states: Z(τ) = Z(−1/τ), which Channel's S-dual plays.
 * E. Dyer and G. Gur-Ari, "2D CFT partition functions at late times", *JHEP* 08 (2017) 075,
   [doi:10.1007/JHEP08(2017)075](https://doi.org/10.1007/JHEP08(2017)075): Z(β + it), the
   partition function continued to complex temperature, whose energy-weighted form is this sound's
   autocorrelation.
+* L. Dixon, D. Friedan, E. Martinec and S. Shenker, "The conformal field theory of orbifolds",
+  *Nucl. Phys. B* 282, 13–73 (1987),
+  [doi:10.1016/0550-3213(87)90676-6](https://doi.org/10.1016/0550-3213(87)90676-6): the twist
+  fields' correlators from the double cover they cut a surface into, which give the warm
+  orbifold's σ.
+* J. D. Fay, *Theta Functions on Riemann Surfaces*, Lecture Notes in Mathematics 352 (Springer,
+  1973), [doi:10.1007/BFb0060090](https://doi.org/10.1007/BFb0060090): the identities that write
+  the double cover's period and differential as theta functions of the torus.
+* P. Di Francesco, H. Saleur and J.-B. Zuber, "Critical Ising correlation functions in the plane
+  and on the torus", *Nucl. Phys. B* 290, 527–581 (1987),
+  [doi:10.1016/0550-3213(87)90202-1](https://doi.org/10.1016/0550-3213(87)90202-1): σ's and ε's
+  two-point functions on the torus, by spin structure, which the warm Ising model plays.
 * P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory* (Springer, 1997),
   [doi:10.1007/978-1-4612-2256-9](https://doi.org/10.1007/978-1-4612-2256-9): the free boson,
   its orbifold, theta functions, and the Ising and Dirac partition functions the tests check
@@ -1086,7 +1505,9 @@ lines. A probe's rings are trimmed the same way.
   count the open strings between two of his branes.
 * J. L. Cardy, "Boundary conditions, fusion rules and the Verlinde formula", *Nucl. Phys. B* 324,
   581–596 (1989), [doi:10.1016/0550-3213(89)90521-X](https://doi.org/10.1016/0550-3213(89)90521-X):
-  boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel.
+  boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel,
+  and the strip between two of them, its states counted by the fusion numbers: the Ising model's
+  and the three-state Potts model's fixed and mixed ends.
 * M. Oshikawa and I. Affleck, "Boundary conformal field theory approach to the critical
   two-dimensional Ising model with a defect line", *Nucl. Phys. B* 495 (1997),
   [doi:10.1016/S0550-3213(97)00219-8](https://doi.org/10.1016/S0550-3213(97)00219-8),
@@ -1103,10 +1524,15 @@ lines. A probe's rings are trimmed the same way.
   [arXiv:hep-th/9908036](https://arxiv.org/abs/hep-th/9908036): every minimal model's boundary
   states, pairs of a Kac index and a node of the graph of its modular invariant, their coefficients
   from the graph's eigenvectors and their open strings counted by its fusion graph.
+* J. Polchinski, "Dirichlet-branes and Ramond-Ramond charges", *Phys. Rev. Lett.* 75, 4724–4727
+  (1995), [doi:10.1103/PhysRevLett.75.4724](https://doi.org/10.1103/PhysRevLett.75.4724),
+  [arXiv:hep-th/9510017](https://arxiv.org/abs/hep-th/9510017): D-branes, the open strings that end
+  on them, and their T-duality, the frame the open strip's ends on the circle are drawn in.
 * P. Calabrese and J. Cardy, "Time dependence of correlation functions following a quantum quench",
   *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
   the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at
-  β = 4τ₀.
+  β = 4τ₀, and its light cone: two points r apart correlated only once t passes r/2v, through the
+  cross-ratio η of their two-point function (§16).
 
 ### Flows between theories
 
