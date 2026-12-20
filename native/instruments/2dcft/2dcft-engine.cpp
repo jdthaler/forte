@@ -75,8 +75,9 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
   return k;
 }
 
-void Ring::start(Theory t, bool quenched, const Boundary &b) {
-  theory = t; quench = quenched && quenchable(t); beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
+void Ring::start(Theory t, bool quenched, const Boundary &b, bool opened, const strip::Ends &e) {
+  open = opened && strip::has(t); ends = open ? strip::kept(t, e) : strip::Ends{}; specAt = -1;
+  theory = t; quench = quenched && quenchable(t) && !open; beta = 0; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
   kind = massive::NONE; mass = 0;
   bound = keptBoundary(t, quench, b);
 }
@@ -89,6 +90,7 @@ double boundaryCode(const Boundary &b) {
 // ring's energy-weighted power falls under 10⁻⁶ of its whole on every theory and radius), and no
 // higher than the ear goes.
 double Ring::cutNow() const {
+  if (open) return std::min(beta > 0 ? 2 * mean + 24 / beta : D_MAX, f > 0 ? gap * fmax / f : D_MAX); // (a strip's own gap, its own Δ)
   const double hot = beta > 0 ? 2 * mean / over + 24 / (beta * (quench ? 1 : 1 - std::abs(omega))) : D_MAX; // the hotter movers'
   return std::min({fixedMax(theory), hot, f > 0 ? gap * fmax / f : D_MAX});
 }
@@ -111,11 +113,11 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   // (the circle within DIRAC_NEAR of √2 is the Dirac point, 2dcft-massive.h, and played there: its lines that meet at √2
   // are one, as its mass's groups are, rather than a hair apart and summed with frozen phases)
   if (theory == CIRCLE && massive::kindOf(theory, R) == massive::DIRAC) R = std::sqrt(2.0);
-  omega = turnable(turning); f = freq; eps = energy; fmax = top;
-  flux = phi; a = theory == CIRCLE ? fluxOf(phi) : 0;
+  omega = open ? 0 : turnable(turning); f = freq; eps = energy; fmax = top; // (a strip neither turns nor holds a flux)
+  flux = open ? 0 : phi; a = theory == CIRCLE && !open ? fluxOf(phi) : 0;
   // a free fermion with a mass (2dcft-massive.h): its own ensemble and lines. Moving on or off it, or across Ising's
   // T_c, the ring keeps its β (the two meet where it turns) and nothing else.
-  const massive::Kind k = quench || mu == 0 ? massive::NONE : massive::kindOf(theory, R);
+  const massive::Kind k = quench || open || mu == 0 ? massive::NONE : massive::kindOf(theory, R);
   if (k != kind || (k != massive::NONE && (mu < 0) != (mass < 0))) { solvedR = -1; solvedMu = NAN; encR = -1; encCut = -1; }
   kind = k; mass = k == massive::NONE ? 0 : mu;
   if (kind != massive::NONE) {
@@ -135,6 +137,15 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
     Z = e.Z; ground = 0;
     over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1;
     tables.build(massive::catalog(kind, mass), mass, beta, omega, cas, MASS_MERGE, af);
+    return;
+  }
+  if (open) { // a strip: its open strings' spectrum (2dcft-strip.h), all spin 0, its own gap on the note
+    if (R != specAt) { spec.set(theory, R, ends); specAt = R; }
+    gap = spec.gap();
+    mean = eps * gap;
+    QuenchEnsemble q;
+    beta = strip::solveBeta(spec, mean, beta, beta > 0 ? iterations : 60, &q);
+    Z = q.Z; ground = 0; over = 1;
     return;
   }
   gap = gapOf(theory, R);
@@ -169,6 +180,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   K = std::min(K, MAX_LINES);
   if (!(eps > 0) || !(Z > 0)) return 0;
   if (quench) return quenchedLines(K, s, o);
+  if (open) return stripLines(K, s, o);
   if (kind != massive::NONE) return massiveLines(K, theta, s, o);
   const Catalog &cat = catalog();
   const std::vector<Family> &fx = cat.fixed[theory];
@@ -436,6 +448,60 @@ int Ring::quenchedLines(int K, Scratch &s, const Out &o) const {
     uint32_t key = s.q[ord[i]].key;
     while (j < n && s.q[ord[j]].d - s.q[ord[i]].d <= 1e-9 * s.q[ord[i]].d) { pw += s.power[ord[j]]; key = std::min(key, s.q[ord[j]].key); j++; }
     kl[m] = key; dl[m] = s.q[ord[i]].d; pl[m] = pw; m++;
+    i = j;
+  }
+  int by[MAX_LINES];
+  for (int j = 0; j < m; j++) by[j] = j;
+  std::sort(by, by + m, [&](int x, int y) { return kl[x] < kl[y]; });
+  for (int j = 0; j < m; j++) {
+    const int i = by[j];
+    o.key[j] = kl[i]; o.freq[j] = f * dl[i] / gap; o.amp[j] = share * std::sqrt(pl[i]);
+    o.cpsi[j] = 1; o.spsi[j] = 0;
+  }
+  return m;
+}
+
+// A strip's lines: each kind of its states, as loud as the energy it holds, count·Δ e^(−βΔ) (normalised as a heated
+// ring's: Σ a²/2 = eps), spin 0, so the two pickups hear them alike. Kinds of one Δ are one line, the lowest key.
+int Ring::stripLines(int K, Scratch &s, const Out &o) const {
+  double cut = cutNow();
+  int nq = 0;
+  for (int tries = 0; tries < 20; tries++) { // (too many: fewer, the heaviest left out)
+    nq = spec.lines(cut, s.sl.data(), (int)s.sl.size());
+    if (nq <= (int)s.sl.size()) break;
+    cut *= 0.85;
+  }
+  nq = std::min(nq, (int)s.sl.size());
+  const double toPower = 2 / (gap * Z), floor = LINE_FLOOR * 2 * eps;
+  int n = 0;
+  double heard = 0;
+  for (int i = 0; i < nq; i++) {
+    const strip::Line &l = s.sl[i];
+    s.power[i] = 0;
+    if (f * l.d / gap >= fmax) continue;
+    const double pw = toPower * l.count * fd::exp(-beta * l.d) * l.d;
+    s.power[i] = pw; heard += pw;
+    if (pw > floor) s.index[n++] = i;
+  }
+  if (n > K) {
+    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int x, int y) { return s.power[x] > s.power[y]; });
+    n = K;
+  }
+  double kept = 0;
+  for (int j = 0; j < n; j++) kept += s.power[s.index[j]];
+  const double share = kept > 0 ? std::sqrt(heard / kept) : 0;
+  int ord[MAX_LINES];
+  for (int j = 0; j < n; j++) ord[j] = s.index[j];
+  std::sort(ord, ord + n, [&](int x, int y) { return s.sl[x].d < s.sl[y].d; });
+  uint32_t kl[MAX_LINES];
+  double dl[MAX_LINES], pl[MAX_LINES];
+  int m = 0;
+  for (int i = 0; i < n;) {
+    int j = i + 1;
+    double pw = s.power[ord[i]];
+    uint32_t key = s.sl[ord[i]].key;
+    while (j < n && s.sl[ord[j]].d - s.sl[ord[i]].d <= 1e-9 * s.sl[ord[i]].d) { pw += s.power[ord[j]]; key = std::min(key, s.sl[ord[j]].key); j++; }
+    kl[m] = key; dl[m] = s.sl[ord[i]].d; pl[m] = pw; m++;
     i = j;
   }
   int by[MAX_LINES];
@@ -1023,6 +1089,12 @@ void CftEngine::noteOn(int key, double velocity) {
   // a primary's operator, as the controls name it
   const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
   if (!probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
+  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name: heated
+  const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
+  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
+                                                       {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB], (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
+                                : strip::Ends{};
+  if (open) probe = HEAT;
   // a free fermion with a mass is no conformal theory: no operator probe or boundary state here, so it is heated
   lock.set((int)P[p::lock]);
   const double strikeR = member.R > 0 ? member.R : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
@@ -1034,7 +1106,7 @@ void CftEngine::noteOn(int key, double velocity) {
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
-    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe && x.ring.bound == named && x.primary == primary) { v = &x; break; }
+    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe && x.ring.bound == named && x.primary == primary && x.ring.open == open && x.ring.ends == ends) { v = &x; break; }
     x.retired = true; x.down = false; if (!sustain) x.damped = true;
   }
   if (!v) {
@@ -1055,7 +1127,7 @@ void CftEngine::noteOn(int key, double velocity) {
     v->omega = std::clamp(P[p::rotation] + slideSpin(key, to), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
     v->flux = P[p::flux] + slideFlux(key, to);
     v->mass = P[p::mass] + slideMass(key, to);
-    v->ring.start(theory, probe == QUENCH, named);
+    v->ring.start(theory, probe == QUENCH, named, open, ends);
     v->probe = probe; v->primary = primary;
   }
   const double add = P[p::energy] * velocity * velocity;
@@ -1103,7 +1175,8 @@ void CftEngine::frame() {
   int c = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
-    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega, boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux};
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.omega,
+                                       v.ring.open ? strip::endCode(v.ring.ends.a) : boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux, v.ring.open ? strip::endCode(v.ring.ends.b) : 0};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }

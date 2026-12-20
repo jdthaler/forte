@@ -25,7 +25,9 @@ state's **spin** (its momentum round the ring), and the ring can **turn**, heati
 spin with it, or have a **flux** threaded through it, sliding its momenta apart. The Ising model and the Dirac point can leave criticality with a **mass**, their lines turning into a gas of particles. Or the strike can be a **local operator** instead of heat: the energy density, the
 marginal operator or the theory's lightest operator, struck into the ring cold or already warm, and
 heard through the states it makes; or the ring can be held in a **boundary state** and let go (a
-quench), heard through the spinless states that boundary state holds. Nothing is sampled: every line is a state of the theory, counted
+quench), heard through the spinless states that boundary state holds. Or the ring can be cut open
+into an **open strip** with a boundary state at each end, its states the open strings stretched
+between them, its chord the fusion of its two ends. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -49,8 +51,8 @@ The controls come in four groups, each one part of the physics, and each drawn b
   c = 1, the Radius and its Rational lock on the two lines. **Mass** is here too: off criticality is
   another theory, the massive one its mass flows to.
 * **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
-  A flux threaded through it, its rotation, the temperature it is held at before a probe strikes
-  it, and how fast it cools.
+  Its Shape (a ring, or an open strip with a boundary at each end, §13), a flux threaded through
+  it, its rotation, the temperature it is held at before a probe strikes it, and how fast it cools.
 * **The key** (drawn by Lines and States): what a key does. Probe chooses how it strikes the ring
   (Heat, or the local operators the theory has, or a quench), and the controls under it which
   operator or boundary state; then how long it acts, how hard the hardest strike is, the heater a
@@ -957,6 +959,67 @@ always sounds a fixed point. Along every one c falls, as Zamolodchikov's c-theor
 * **Not drawn:** the ℤ_k parafermions' and W₃'s flows, and any at c = 1, where moving along the two
   lines is marginal and changes no c; the Dirac point's mass (§11) is the one way off them here.
 
+### 13. The open strip
+
+Shape cuts the ring open: **Open strip** puts a boundary condition at each end of the key's strip,
+a and b, and plays its states, the open strings stretched between them (Cardy). End a is the
+boundary state the quench controls name (Boundary condition, Brane position, Cardy state r and s),
+end b the End b controls under them. Only one chiral algebra acts on a strip, the two ends tying its
+left and right movers into one, so its states are the representations a and b fuse to, each with
+its descendants, and have no spin: a strip has no Rotation, flux or mass, both pickups hear it
+alike, and a strike only heats it (Probe is not offered). A strip of width L has energies
+E = πv(h − h₀)/L above its ground state h₀; each key's strip is sized so that its gap, the lightest
+state above that, is the key's note, as a ring is (so its width follows the ends). A strike leaves
+heat as on a ring: each line is as loud as the energy its states hold, n Δ e^(−βΔ) over the gap's
+Z, β solved from the strike's energy, and the strip cools, and a press holds it, the same way.
+
+  Z_ab(q̃) = Σ_i n_ab^i χ_i(q̃),   q̃ = e^(−β̃),
+
+and seen the other way round, as the cylinder between a's and b's boundary states, the same function
+is ⟨a| q^(H/2) |b⟩ (Cardy's condition), which the tests check from the bulk's side wherever a strip
+is built:
+
+* **The minimal models, A series:** a and b are Cardy states, Kac labels, and n_ab^i is Verlinde's
+  fusion number, Σ_j S_aj S_bj S_ij/S₀ⱼ, a product of two SU(2) fusions over the Kac table. On the
+  Ising model (Cardy 1989): up to up holds the identity's states alone, χ₀ (h = 2, 3, 4 … over the
+  vacuum: the note at h = 2, the lines at 1, 1.5, 2, 2.5 … × it); up to down holds ε's, χ_½
+  (½ + N: a harmonic series); fixed to free σ's, χ_1/16 (a harmonic series too); free to free
+  χ₀ + χ_½ (½, 3/2, 2, 5/2 …: a harmonic series on ε's line, without its second).
+* **D and E:** Behrend, Pearce, Petkova and Zuber's states (x, a), a Kac index and a node of the
+  graph, whose strips hold n = N_xy^r (V_λ)_ab, the A side's fusion number times the graph's fusion
+  matrix, built from its adjacency matrix (V₂ = G, V_(λ+1) = G V_λ − V_(λ−1)). On the three-state
+  Potts model, D₅ with D₄ on s: A to A holds χ₀ + χ₃ (W at h = 3), A to B ψ's χ_⅔, A to the mixed
+  BC ε's χ_⅖ + χ_7/5, A to AB σ's χ_1/15, A to free χ_⅛ + χ_13/8 (Cardy 1989), free to free
+  χ₀ + χ₃ + 2χ_⅔ and A to the new boundary χ_1/40 + χ_21/40 (Affleck, Oshikawa and Saleur). Unlike
+  a quench, (x, a) and (h_A − x, a) are different ends here: their strips with a third end differ.
+* **The circle:** a Dirichlet end is a D-brane at a point X = πR·at, a Neumann end a brane wrapped
+  round the circle with a Wilson line θ = π·at (Polchinski). Two Dirichlet ends hold the strings
+  stretched from one to the other, w + δ times round, δ = (at_a − at_b)/2, h = r²(w + δ)² + N with
+  p(N) oscillations, in the frame r = max(R, 1/R); two Neumann ends the T-dual, (w + δ)²/r² + N.
+  Seen as the cylinder, the two branes' states hold every momentum (winding), each with a phase
+  cos(2πmδ) from their distance apart, which Poisson's sum turns into the stretched strings. One end
+  of each: the field is held at one end and free at the other, its waves half-integer, h = 1/16 +
+  K/2 with q(K) states (partitions into odd parts), a harmonic series at every radius; on the
+  cylinder it is the two branes' overlap, (1/√2)Π 1/(1 + q²ⁿ), with no zero modes in common. Moving
+  end b's brane stretches the strings that wind one way round and shortens the others: each pair of
+  winding lines splits, one coming down and one going up, while the oscillations stay.
+* **The orbifold:** ends of one kind. A brane away from the segment's ends is a brane and its image,
+  so its strings reach b and b's image: two lattices, at (at_a − at_b)/2 and (at_a + at_b)/2. A
+  fractional brane, at either end of the segment, holds half a brane's strings: to the same end
+  every w ≠ 0 once and the even oscillations (½(p(N) + c_N), c from Π 1/(1 + qᵏ)), to the other end
+  the strings stretched half way round, w + ½ for w ≥ 0; a bulk brane to a fractional one, one lattice.
+
+T, O and I, and the theories past c = 1, have no strip here (their boundary states are not built),
+and play their ring.
+
+The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there.
+**Lines** names its ends. **States** draws its open strings: across, on a minimal model the
+representation each is in (at its h), on the two lines how far it is stretched (w + δ), and Δ over
+the gap up. **Spectral flow** draws its levels over its gap against R on the two lines, flat on a
+minimal model. **String** draws, on the two lines, a sample of its open string between its branes:
+its sector drawn from the heat, each standing wave from its own; on a minimal model the strip
+itself.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1000,8 +1063,9 @@ The demos in `examples/2dcft/`:
 2dcft/src/2dcft-wasm.js               the engine and model, built from the C++ into
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the massive free fermions
-                                      (2dcft-massive) and the engine (2dcft-engine), for
-                                      the plugins and the WebAssembly
+                                      (2dcft-massive), the open strip (2dcft-strip) and the
+                                      engine (2dcft-engine), for the plugins and the
+                                      WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
                                       (2dcft-rational), with its own tests; shared with
@@ -1013,6 +1077,13 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 ## Simplifications
 
+* **An open strip is heated only, and mono.** A strip's states have no spin, so the pickups hear it
+  alike and Rotation does nothing; it has no flux or mass (a Wilson line on a Neumann end is the
+  only twist it takes). An operator struck into a strip would need the boundary operators and their
+  structure constants, which the model does not have: Probe is not offered. Its lines are cut as a
+  ring's (the ear, 96 strongest), the minimal models' characters to the levels their rings use.
+  On the orbifold both ends are of one kind (Dirichlet or Neumann, as end a), and its fractional
+  branes carry one sign of the twisted charge (the other is not offered).
 * **A warm ring under an operator on the circle only.** T + T̄ is exact on a warm ring in every
   theory; the modulus, the lightest operator and any primary are computed warm on the circle alone,
   where the free boson gives their matrix elements in closed form, and elsewhere they hear a cold
@@ -1225,7 +1296,9 @@ lines. A probe's rings are trimmed the same way.
   count the open strings between two of his branes.
 * J. L. Cardy, "Boundary conditions, fusion rules and the Verlinde formula", *Nucl. Phys. B* 324,
   581–596 (1989), [doi:10.1016/0550-3213(89)90521-X](https://doi.org/10.1016/0550-3213(89)90521-X):
-  boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel.
+  boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel,
+  and the strip between two of them, its states counted by the fusion numbers: the Ising model's
+  and the three-state Potts model's fixed and mixed ends.
 * M. Oshikawa and I. Affleck, "Boundary conformal field theory approach to the critical
   two-dimensional Ising model with a defect line", *Nucl. Phys. B* 495 (1997),
   [doi:10.1016/S0550-3213(97)00219-8](https://doi.org/10.1016/S0550-3213(97)00219-8),
@@ -1242,6 +1315,10 @@ lines. A probe's rings are trimmed the same way.
   [arXiv:hep-th/9908036](https://arxiv.org/abs/hep-th/9908036): every minimal model's boundary
   states, pairs of a Kac index and a node of the graph of its modular invariant, their coefficients
   from the graph's eigenvectors and their open strings counted by its fusion graph.
+* J. Polchinski, "Dirichlet-branes and Ramond-Ramond charges", *Phys. Rev. Lett.* 75, 4724–4727
+  (1995), [doi:10.1103/PhysRevLett.75.4724](https://doi.org/10.1103/PhysRevLett.75.4724),
+  [arXiv:hep-th/9510017](https://arxiv.org/abs/hep-th/9510017): D-branes, the open strings that end
+  on them, and their T-duality, the frame the open strip's ends on the circle are drawn in.
 * P. Calabrese and J. Cardy, "Time dependence of correlation functions following a quantum quench",
   *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
   the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at

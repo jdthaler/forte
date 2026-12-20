@@ -16,6 +16,7 @@
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
+#include "2dcft-strip.h"
 
 namespace forte::cft {
 
@@ -47,19 +48,21 @@ struct Scratch {
   std::vector<int> index, from; // (from: a massive line's pattern, or −1 − its group)
   std::vector<uint32_t> key;
   std::vector<QuenchLine> q;
+  std::vector<strip::Line> sl; // (a strip's states)
   Scratch()
-      : power(std::max({catalog().most + MAX_FAMILIES, QUENCH_MAX, massiveMost()})), energy(power.size()), weight(power.size()), nodeRe(power.size()), nodeIm(power.size()), index(power.size()), from(power.size()), key(power.size()),
-        q(QUENCH_MAX) {}
+      : power(std::max({catalog().most + MAX_FAMILIES, QUENCH_MAX, massiveMost(), strip::STRIP_LINES})), energy(power.size()), weight(power.size()), nodeRe(power.size()), nodeIm(power.size()), index(power.size()), from(power.size()), key(power.size()),
+        q(QUENCH_MAX), sl(strip::STRIP_LINES) {}
 };
 
 // One key's ring: its theory, radius and lines, and its temperature; or, quenched, released from a
 // boundary state (2dcft-model.h, Quench), with β = 2τ₀ in place of the temperature's, found from its
-// energy the same way.
+// energy the same way; or cut open, a strip between two ends (2dcft-strip.h), heated as a ring is.
 class Ring {
  public:
   Ring() { moving.resize(MAX_FAMILIES); tables.reserve(); }
-  // (a quenched ring's boundary state: b, kept to what the theory reads of it, so that two of one state compare equal)
-  void start(Theory t, bool quenched = false, const Boundary &b = {});
+  // (a quenched ring's boundary state: b, kept to what the theory reads of it, so that two of one state compare equal;
+  // a strip's ends: e, kept so too, where the theory has strips)
+  void start(Theory t, bool quenched = false, const Boundary &b = {}, bool open = false, const strip::Ends &e = {});
   // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
   // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
   // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out; under a flux
@@ -82,6 +85,8 @@ class Ring {
   Theory theory = CIRCLE;
   bool quench = false;
   Boundary bound;
+  bool open = false;  // a strip, between ends (2dcft-strip.h)
+  strip::Ends ends;
   double R = 1, omega = 0, f = 0, fmax = 0, eps = 0;
   double flux = 0; // through it, in flux quanta (Φ/Φ₀; the circle only)
   massive::Kind kind = massive::NONE; // the free fermion it is, when it has a mass (heated: 2dcft-massive.h)
@@ -98,6 +103,9 @@ class Ring {
   void enumerate(double cut);
   double cutNow() const; // the highest Δ worth playing now
   int quenchedLines(int K, Scratch &s, const Out &o) const;
+  int stripLines(int K, Scratch &s, const Out &o) const;
+  strip::Spectrum spec; // a strip's, at specAt (its radius)
+  double specAt = -1;
   int massiveLines(int K, double theta, Scratch &s, const Out &o) const;
   massive::Tables tables; // a massive ring's, at its μ, β and rim speed
   std::vector<Family> moving;
@@ -195,15 +203,16 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a = 0
 int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, double fmax, double eps, double age, double tau, int K,
                    Scratch &s, const Ring::Out &o, double *total = nullptr, double a = 0);
 
-// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), ten numbers
+// Messages to the page: every ring that rings, about thirty times a second (FRAME_T), eleven numbers
 // each (its key, its energy in quanta, its temperature in quanta (a quenched ring's 1/β, β = 2τ₀; an operator's: the e-folds its
 // note has cooled since the strike, its age), its radius, the frequency of its note, its theory and
 // probe, theory + 256 × probe, its rim speed, a quenched ring's boundary state, boundaryCode, and a primary's operator,
-// primaryCode, and the flux through it, in flux quanta), FRAME_RINGS to a message; a message's key is how many more rings the
+// primaryCode, and the flux through it, in flux quanta, and a strip's end b, strip::endCode, or 0: a ring (its end a in the boundary's
+// place)), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
-constexpr int FRAME_RINGS = 3;
-constexpr int FRAME_VALUES = 10;
+constexpr int FRAME_RINGS = 2;
+constexpr int FRAME_VALUES = 11;
 // A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
 // lines, its place on the orbifold, a minimal model's Kac label in one form), the identity's when not quenched.
 Boundary keptBoundary(Theory t, bool quench, const Boundary &b);

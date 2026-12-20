@@ -3,11 +3,11 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, asFraction, massOn, massive, fluxOn, minimalFlow, seriesFlow, primaryAt, familyHead } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, asFraction, massOn, massive, fluxOn, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName } from './2dcft-params.js';
 import { inPlugin } from '../../shared/in-plugin.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
-import { probeDensity, seed, fieldState, fieldGrid } from './2dcft-sheet.js';
+import { probeDensity, seed, fieldState, fieldGrid, openString } from './2dcft-sheet.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly, and
 // the rings the engine says are ringing (its frames, thirty times a second).
@@ -77,7 +77,7 @@ const probeName = (r) => {
 const heatable = (probe, t) => probe === 'energy' || ((probe === 'modulus' || probe === 'lightest' || probe === 'primary') && t === 'circle');
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
-const probeOf = (P) => (!massive(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+const probeOf = (P) => (!opened(P) && !massive(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -89,6 +89,11 @@ function focusRing() {
   if (mine) return { ...mine, mass: massOf(P, mine.probe, mine.theory, mine.R), live: true };
   const boundary = { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }; // a quench's, as the controls name it
   const probe = probeOf(P), t = theoryOf(P), R = radiusOf(P);
+  // a strip: its ends as it keeps them (2dcft-strip.h kept), with no rotation, flux or mass
+  if (opened(P)) {
+    const { a, b } = stripEnds(P);
+    return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: 0, boundary, primary: askedPrimary(P), flux: 0, mass: 0, strip: model.stripKept(t, a, b), live: false };
+  }
   return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: P.flux, mass: massOf(P, probe, t, R), live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
@@ -101,7 +106,12 @@ function playing() {
   const P = shell.P, r = focusRing(), theta = ((P.pickupL + P.pickupR) * Math.PI) / 180;
   // (a flux threads the circle, and the Dirac point under its mass below 0: 2dcft-params.js fluxOn)
   const threaded = r.theory === 'circle' && !(r.mass > 0) && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
-  if (r.probe === 'heat') {
+  if (r.strip) {
+    // a strip: heated, its states the open strings between its ends (2dcft-strip.h)
+    const got = model.stripRing({ theory: r.theory, R: r.R, f: r.f, eps: r.eps, fmax: 20000, K: LINES, a: r.strip.a, b: r.strip.b });
+    play = { ring: r, ...got };
+    $('#lines-read').textContent = `${noteName(focus)} · a strip, ${endName(r.theory, r.strip.a)} to ${endName(r.theory, r.strip.b)} · ${r.eps.toFixed(2)} quanta · kT = ${got.kT.toFixed(2)} quanta`;
+  } else if (r.probe === 'heat') {
     const got = model.ring({ theory: r.theory, R: r.R, omega: r.omega, f: r.f, eps: r.eps, fmax: 20000, K: LINES, theta, flux: r.flux, mass: r.mass });
     play = { ring: r, ...got };
     const massed = r.mass ? ` · mL = ${(2 * Math.PI * Math.abs(r.mass)).toFixed(2)}` : '';
@@ -591,8 +601,19 @@ animate(() => {
   ctx.save();
   ctx.shadowColor = colour; ctx.shadowBlur = 3 + 16 * Math.min(1, Math.log1p(temp) / Math.log1p(4));
   ctx.strokeStyle = colour; ctx.lineWidth = 5; ctx.globalAlpha = ring.live ? 1 : 0.55;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+  // a strip: the ring cut open at the bottom, end a on the left of the cut and end b on the right
+  const cut = ring.strip ? Math.min(0.5, 16 / R) : 0;
+  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI / 2 + cut, Math.PI / 2 - cut + 2 * Math.PI); ctx.stroke();
   ctx.restore();
+  if (ring.strip) {
+    ctx.strokeStyle = css('--text'); ctx.lineWidth = 2; ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui, sans-serif';
+    for (const [sgn, name, end] of [[1, 'a', ring.strip.a], [-1, 'b', ring.strip.b]]) {
+      const ang = Math.PI / 2 + sgn * cut, ux = Math.cos(ang), uy = Math.sin(ang);
+      ctx.beginPath(); ctx.moveTo(cx + (R - 8) * ux, cy + (R - 8) * uy); ctx.lineTo(cx + (R + 8) * ux, cy + (R + 8) * uy); ctx.stroke();
+      ctx.textAlign = sgn > 0 ? 'right' : 'left';
+      ctx.fillText(name, cx + (R + 4) * ux - sgn * 6, cy + (R + 4) * uy + 12);
+    }
+  }
   // a probe's energy running round it, white (its heat is the colour)
   const { pulseAt, operator } = energyRound(ring, beta, P, false, 'ring'), N = 180;
   if (ring.live && operator) {
@@ -643,6 +664,10 @@ animate(() => {
   const label = `${noteName(focus)} · ${ring.f.toFixed(1)} Hz`;
   ctx.fillText(ctx.measureText(label).width <= 2 * R - 28 ? label : noteName(focus), cx, threaded ? cy - rf - 6 : cy + 4);
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
+  if (ring.strip) { // its ends, where they fit
+    const ends = `a ${endName(t, ring.strip.a, true)} · b ${endName(t, ring.strip.b, true)}`;
+    if (ctx.measureText(ends).width < 1.8 * R) ctx.fillText(ends, cx, cy + 20);
+  }
   if (threaded) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
   // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
   const thL = (P.pickupL * Math.PI) / 180, thR = (P.pickupR * Math.PI) / 180, [sx, sy] = on(0);
@@ -669,10 +694,10 @@ animate(() => {
   ctx.fillText('energy, the last 10 s', box.l + 4, box.t + 11);
   ctx.textAlign = 'right'; ctx.fillText(`${top.toFixed(1)} quanta`, box.r - 4, box.t + 11);
   ctx.textAlign = 'left';
-  const what = ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? 'quenched' : `${probeName(ring)} at the top`;
+  const what = ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? 'quenched' : `${probeName(ring)} at the top`;
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
-  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${heard(ring, P)}${turning}${xi}`;
+  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${turning}${xi}`;
 }, $('#ring'));
 // what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
 const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };
@@ -778,7 +803,26 @@ animate(() => {
   ctx.textAlign = 'right';
   for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
-  if (onLine(t)) {
+  if (opened(P)) {
+    // a strip: its open strings' levels over its gap, against R on the two lines (dots, each R's levels), or flat
+    const { a, b } = model.stripKept(t, stripEnds(P).a, stripEnds(P).b), key = `strip ${t} ${JSON.stringify([a, b])}`;
+    const N = onLine(t) ? Math.max(40, Math.floor((w - padL - padR) / 4)) : 0;
+    if (!flowFamilies || flowFamilies.theory !== key) {
+      flowFamilies = { theory: key, columns: Array.from({ length: N + 1 }, (_, i) => {
+        const R = RMAX ** (i / Math.max(1, N)), g = model.strip(t, R, a, b).gap;
+        return { R, levels: model.stripLines(t, R, 25 * g, a, b, 400).filter((l) => l.d > 0).map((l) => l.d / g) };
+      }) };
+    }
+    ctx.fillStyle = css('--accent'); ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.7;
+    if (onLine(t)) for (const c of flowFamilies.columns) for (const v of c.levels) { ctx.beginPath(); ctx.arc(X(c.R), Y(v), 1.2, 0, 2 * Math.PI); ctx.fill(); }
+    else for (const v of flowFamilies.columns[0].levels) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    if (onLine(t)) {
+      ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
+      const xr = X(Math.min(RMAX, Math.max(1, radiusOf(P)))); ctx.beginPath(); ctx.moveTo(xr, padT); ctx.lineTo(xr, y0); ctx.stroke(); ctx.setLineDash([]);
+    }
+    $('#flow-read').textContent = `a strip, ${endName(t, a)} to ${endName(t, b)} · its levels over its gap${onLine(t) ? ' against R' : ': no radius to move'}`;
+  } else if (onLine(t)) {
     // the families (from the model's list at R = 1: m, n, N) and the fixed lines, each Δ(R)/Δ_gap(R)
     if (!flowFamilies || flowFamilies.theory !== t) {
       flowFamilies = { theory: t, moving: model.movingFamilies(t, 1, 6).filter((f) => f.m <= 6 && f.n <= 6 && f.d0 <= 2), fixed: model.fixedLines(t, 4) };
@@ -916,10 +960,48 @@ function family(probe, g, top, field, tw) {
   for (let a = 0; h + hb + a <= top; a++) for (let b = 0; h + hb + a + b <= top; b++) out.set(at(h + a, hb + b), pa[a] * pb[b]);
   return out;
 }
+// A strip's states: the open strings between its ends, which have no spin. Across, where each kind belongs (2dcft-strip.h
+// column): on a minimal model the representation it is in, at its h; on the two lines how far its string is stretched,
+// w + δ times round (in the frame of R ≥ 1; the twisted strings between a Dirichlet and a Neumann end, and the
+// orbifold's even oscillations, at 0). Up, Δ over the gap. Lit by its heat, count Δ e^(−βΔ), as a ring's.
+let stripStatesOf = null;
+function drawStripStates(ctx, w, h, ring, beta) {
+  const t = ring.theory, R = onLine(t) ? ring.R : 1, { a, b } = ring.strip;
+  const key = `${t} ${R.toFixed(4)} ${JSON.stringify(ring.strip)}`;
+  if (!stripStatesOf || stripStatesOf.key !== key) {
+    const g = model.strip(t, R, a, b).gap;
+    stripStatesOf = { key, g, states: model.stripStates(t, R, STATES_TOP * g, a, b, 6000) };
+  }
+  const { g, states } = stripStatesOf, minimal = !onLine(t);
+  const cols = states.map((st) => st.column), lo = minimal ? 0 : Math.min(-1, ...cols), hi = Math.max(1, ...cols);
+  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB, span = hi - lo || 1;
+  const X = (c) => padL + 6 + ((w - padL - padR - 12) * (c - lo)) / span, Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
+  ctx.textAlign = 'center';
+  // across: each representation's h (a minimal model), or the whole stretches (the lines)
+  const ticks = minimal ? [...new Map(cols.map((c) => [Math.round(c * 1e6), c])).values()].sort((p, q) => p - q) : [];
+  if (minimal) { let last = -Infinity; for (const c of ticks) { const x = X(c); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); if (x - last > 26) { ctx.fillText(asFraction(c), x, h - 5); last = x; } } }
+  else { const step = span > 12 ? Math.ceil(span / 6) : 1; for (let c = Math.ceil(lo / step) * step; c <= hi; c += step) { const x = X(c); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${c}`, x, h - 5); } }
+  ctx.textAlign = 'right';
+  for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  const weight = (st) => st.count * st.d * Math.exp(-beta * st.d);
+  let most = 0;
+  for (const st of states) if (st.d > 1e-12) most = Math.max(most, weight(st));
+  for (const st of states) {
+    if (st.d > STATES_TOP * g) continue;
+    const share = st.d > 1e-12 && most > 0 ? weight(st) / most : 0, ground = st.d <= 1e-12;
+    ctx.globalAlpha = ground ? 0.9 : 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
+    ctx.fillStyle = ground ? css('--text') : share > 1e-4 ? css('--accent') : css('--muted');
+    ctx.beginPath(); ctx.arc(X(st.column), Y(st.d / g), 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  $('#states-read').textContent = `${noteName(focus)} · a strip: its open strings, ${minimal ? 'by representation (its h)' : 'by stretch w + δ'} across, Δ/Δ_gap up`;
+}
 animate(() => {
   const { ctx, w, h } = fit($('#states'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
+  if (ring.strip) { statesAt = null; drawStripStates(ctx, w, h, ring, beta); return; }
   // under a mass, the free fermion's states, h and h̄ (E ± P)/2 (2dcft-massive.h)
   const kind = ring.mass ? fermionOf(t, R) : null, g = kind ? model.massive.gap(kind, ring.mass) : model.gapOf(t, R);
   // under a flux (the circle's), the twisted sector's states, each Δ from its ground state's, d0 (2dcft-model.h); and
@@ -1009,11 +1091,84 @@ choosing($('#states'), (x, y) => {
 // ring itself is drawn, a circle, with its energy.
 const fold = (phi) => { const a = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return a > Math.PI ? 2 * Math.PI - a : a; };
 const STRING_POINTS = 256;
+// A strip: an open string between its ends' branes on the two lines (2dcft-sheet.js openString), a sample of its state:
+// its sector (how far it is stretched, w + δ, or on two Neumann branes its momentum) drawn from its states' heat, and
+// each standing wave's from its own; drawn from σ = 0 (inside the target) to σ = π (outside it), so a string sitting
+// at a point shows as a short stroke across it. A Dirichlet brane is a dot where it stands, a Neumann brane the whole
+// target. On a minimal model, no target: the strip itself, cut open, with its ends.
+let stripDraw = null;
+function drawStripString(ctx, w, h, ring, beta, P) {
+  const t = ring.theory, R = onLine(t) ? ring.R : 1, { a, b } = ring.strip, since = (now() - struck.at) * 2 * Math.PI;
+  const g = model.strip(t, R, a, b).gap, trip = (1000 * g) / ring.f, { energyAt } = energyRound(ring, beta, P, true, 'strip');
+  const orbifold = t === 'orbifold', pad = 16, line = onLine(t);
+  const most = orbifold ? Math.min(w / 2 - pad - 34, h - 2 * pad - 30) : Math.min(w, h - 22) / 2 - pad;
+  const rho = Math.max(20, most * (line ? 0.62 + (0.38 * Math.log(Math.max(R, 1 / R))) / Math.log(8) : 0.8)), loop = Math.max(12, 0.2 * rho);
+  const cx = w / 2, cy = orbifold ? pad + 10 + rho : (h - 22) / 2 + 4;
+  const at = (angle, r) => [cx + r * Math.cos(angle), cy - r * Math.sin(angle)];
+  const accent = rgbOf(css('--accent')), e = energyAt(0), shade = `rgb(${accent.map((x) => Math.round(x + (255 - x) * Math.sqrt(e))).join(',')})`;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.font = '10px system-ui, sans-serif';
+  let text;
+  if (!line) {
+    // the strip, cut open at the bottom, its ends named
+    const cut = 0.35;
+    ctx.strokeStyle = shade; ctx.lineWidth = 2 + 8 * e;
+    ctx.beginPath(); ctx.arc(cx, cy, rho, Math.PI / 2 + cut, Math.PI / 2 - cut + 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = css('--muted');
+    for (const [sgn, name, end] of [[1, 'a', a], [-1, 'b', b]]) {
+      const ang = Math.PI / 2 + sgn * cut, [x, y] = [cx + rho * Math.cos(ang), cy + rho * Math.sin(ang)];
+      ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = css('--muted'); ctx.textAlign = sgn > 0 ? 'right' : 'left'; ctx.fillText(`${name}: ${endName(t, end)}`, x - sgn * 8, y + 14);
+    }
+    ctx.textAlign = 'center'; ctx.fillText('the strip, σ from 0 to π (no target to draw)', cx, h - 6);
+    text = `a strip, ${endName(t, a)} to ${endName(t, b)}`;
+  } else {
+    const r = Math.max(R, 1 / R), dn = t === 'circle' && a.neumann !== b.neumann, ends = dn ? 'DN' : a.neumann ? 'NN' : 'DD';
+    // its sector, drawn from its states' heat with the strike's own number (kept until the strip or β changes much)
+    const key = `${t} ${R.toFixed(4)} ${JSON.stringify(ring.strip)} ${struck.seed.U}`;
+    if (!stripDraw || stripDraw.key !== key) {
+      const D = Math.min(60, 8 + 30 / Math.max(beta, 1e-3)), states = model.stripStates(t, R, D, a, b, 6000);
+      let total = 0;
+      for (const st of states) total += st.count * Math.exp(-beta * st.d);
+      let acc = 0, pick = states[0];
+      for (const st of states) { acc += st.count * Math.exp(-beta * st.d); if (struck.seed.U * total < acc) { pick = st; break; } }
+      stripDraw = { key, stretch: dn ? 0 : pick?.column ?? 0 };
+    }
+    const d = dn ? (a.neumann ? b : a) : a, phiA = ends === 'NN' ? struck.seed.phi0 : Math.PI * d.at;
+    const phi = openString({ ends, phiA, stretch: stripDraw.stretch, kappa: r * r, beta, seed: struck.seed }, since, STRING_POINTS);
+    // the target, and the branes on it
+    ctx.strokeStyle = css('--grid'); ctx.lineWidth = 7; ctx.beginPath();
+    if (orbifold) ctx.arc(cx, cy, rho, Math.PI, 2 * Math.PI); else ctx.arc(cx, cy, rho, 0, 2 * Math.PI);
+    ctx.stroke();
+    if (a.neumann || b.neumann) { ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2; ctx.globalAlpha = 0.6; ctx.beginPath(); if (orbifold) ctx.arc(cx, cy, rho, Math.PI, 2 * Math.PI); else ctx.arc(cx, cy, rho, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = css('--accent-2');
+    for (const [name, end] of [['a', a], ['b', b]]) {
+      if (end.neumann) continue;
+      const v = orbifold ? fold(Math.PI * end.at) : Math.PI * end.at, [x, y] = at(v, rho);
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill();
+      const [lx, ly] = at(v, rho + 16); ctx.textAlign = 'center'; ctx.fillText(name, lx, ly + 4);
+    }
+    // the string
+    ctx.strokeStyle = shade; ctx.lineWidth = 2 + 8 * e;
+    ctx.beginPath();
+    for (let i = 0; i <= STRING_POINTS; i++) {
+      const v = orbifold ? fold(phi[i]) : phi[i], [x, y] = at(v, rho + loop * (i / STRING_POINTS - 0.5));
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+    ctx.fillText(orbifold ? `target: the segment X ≡ −X, the circle of radius R = ${r.toFixed(3)} folded` : `target: the circle of radius R = ${r.toFixed(3)} √α′`, cx, h - 6);
+    text = ends === 'DN' ? 'a strip held at one end, free at the other (its waves half-integer)'
+      : ends === 'NN' ? `a strip on two Neumann branes, moving round (w + δ = ${stripDraw.stretch.toFixed(2)})` : `a strip stretched w + δ = ${stripDraw.stretch.toFixed(2)} times round`;
+  }
+  ctx.lineCap = 'butt'; ctx.lineWidth = 1; ctx.textAlign = 'left';
+  $('#string-read').textContent = `${noteName(focus)} · ${text} · a trip across and back ${trip < 10 ? trip.toFixed(2) : trip.toFixed(1)} ms, here 1 s`;
+}
 animate(() => {
   const cv = $('#string'), { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
   if (w < 40 || h < 40) return;
+  if (ring.strip) { drawStripString(ctx, w, h, ring, beta, P); return; }
   // the field: a sample of the ring's state (a quench leaves it flat, at the brane's place: on average it stays there)
   let field = null, fieldText = 'no boson: the ring itself';
   if (onLine(t)) {

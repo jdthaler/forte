@@ -295,11 +295,11 @@ export const namedControls = (key, P) => {
 };
 // The free-fermion points a mass takes off criticality (2dcft-massive.h): the Ising model, and the circle at R = √2,
 // the Dirac fermion (within 1e-6 of it, as the engine's DIRAC_NEAR)
-export const massOn = (P) => theoryId(P) === 'A3' || (theoryId(P) === 'circle' && Math.abs(radiusOf(P) - Math.SQRT2) <= 1e-6);
+export const massOn = (P) => !opened(P) && (theoryId(P) === 'A3' || (theoryId(P) === 'circle' && Math.abs(radiusOf(P) - Math.SQRT2) <= 1e-6));
 export const massive = (P) => massOn(P) && P.mass !== 0;
 // A flux threads the circle’s ring (2dcft-model.h fluxOf), and at the Dirac point the mass below 0, which keeps the
 // symmetry it twists, but not the one above, which breaks it (2dcft-massive.h)
-export const fluxOn = (P) => theoryId(P) === 'circle' && !(massive(P) && P.mass > 0);
+export const fluxOn = (P) => !opened(P) && theoryId(P) === 'circle' && !(massive(P) && P.mass > 0);
 // What a note’s own slide can move on the theory the controls name (A slide moves): the ring’s rotation on every one,
 // a flux through the circle’s ring (where it threads one: fluxOn), and the mass at the two free-fermion points; and
 // what it moves: the choice, where the theory has it, else the rotation (as the engine does: 2dcft-engine.cpp
@@ -310,7 +310,7 @@ export const slideTarget = (P) => (slideTargets(P).includes(P.slideTo) ? P.slide
 // everywhere but T, O and I, whose boundary states are not built; nothing but heat under a mass)
 const struck = (P) => {
   const t = theoryId(P);
-  if (massive(P)) return 'heat';
+  if (massive(P) || opened(P)) return 'heat';
   if (P.probe === 'modulus' && !C1_IDS.includes(t)) return 'heat';
   if (P.probe === 'quench' && ISOLATED.some(([x]) => x === t)) return 'heat';
   // (a vertex operator with m = n = 0 is the identity, which strikes nothing)
@@ -321,9 +321,13 @@ const probing = (P) => struck(P) !== 'heat' && struck(P) !== 'quench'; // a loca
 // a quench's boundary state: a brane on the two lines (and its place on the orbifold), a Kac label on an A-series model,
 // a node of the graph and a Kac index on a D or E one
 const quenching = (P) => struck(P) === 'quench';
-const braneOn = (P) => quenching(P) && (theoryId(P) === 'circle' || theoryId(P) === 'orbifold');
-const braneAlong = (P) => quenching(P) && theoryId(P) === 'orbifold';
-const cardyOn = (P) => quenching(P) && /^[ADE]\d+$/.test(theoryId(P));
+// (and a strip's end a: the same boundary states; its end b the same again)
+const onLines = (P) => theoryId(P) === 'circle' || theoryId(P) === 'orbifold';
+const braneOn = (P) => (quenching(P) || opened(P)) && onLines(P);
+const braneAlong = (P) => (quenching(P) && theoryId(P) === 'orbifold') || (opened(P) && onLines(P));
+const cardyOn = (P) => (quenching(P) || opened(P)) && /^[ADE]\d+$/.test(theoryId(P));
+const endBOn = (P) => opened(P) && onLines(P);
+const cardyBOn = (P) => opened(P) && /^[ADE]\d+$/.test(theoryId(P));
 // a primary probe's operator: a vertex operator (m, n) on the lines, a twist field on the orbifold, the index-th
 // lightest primary elsewhere (2dcft-model.h Primary)
 const primaryAsked = (P) => P.probe === 'primary' && !massive(P);
@@ -483,6 +487,33 @@ export const cardyOf = (P) => {
   const r = whole(P.cardyR, 1, g?.side === 'r' ? g.nodes : m - 1), s = whole(P.cardyS, 1, g?.side === 's' ? g.nodes : m);
   return { m, r, s, graph: g, h: g ? null : frac(((m + 1) * r - m * s) ** 2 - 1, 4 * m * (m + 1)) };
 };
+// The open strip (2dcft-strip.h): the theory cut open with a boundary at each end, where its boundary states are built
+// with a choice of two (the two c = 1 lines and the minimal models), at criticality
+export const stripable = (P) => ['circle', 'orbifold'].includes(theoryId(P)) || /^[ADE]\d+$/.test(theoryId(P));
+export const opened = (P) => P.shape === 'strip' && stripable(P);
+// A strip's two ends as the controls name them: end a the quench's boundary state, end b its own (2dcft-strip.h Ends)
+export const stripEnds = (P) => ({ a: { neumann: P.brane === 'neumann', at: P.braneAt, r: P.cardyR, s: P.cardyS }, b: { neumann: P.braneB === 'neumann', at: P.braneAtB, r: P.cardyRB, s: P.cardySB } });
+// An end by name, as the strip keeps it (2dcft-strip.h kept: an A-series label with the smaller r): a brane on the two
+// lines and where it stands; on the Ising model and the three-state Potts model the boundary condition it is (Cardy
+// 1989; Affleck, Oshikawa and Saleur 1998: the spins fixed, kept out of one state, free, or their new one); elsewhere
+// its labels, the Kac label (r, s) on the A series, a node of the graph and a Kac index on the D and E.
+const ISING_ENDS = { '1 1': 'up', '1 3': 'down', '1 2': 'free' };
+const POTTS_ENDS = { '1 1': 'A', '1 3': 'B', '1 4': 'C', '1 2': 'free', '2 1': 'mixed BC', '2 3': 'mixed AC', '2 4': 'mixed AB', '2 2': 'new' };
+// (short: a few characters, for a label on a drawing)
+export const endName = (t, b, short = false) => {
+  if (t === 'circle' || t === 'orbifold') {
+    if (b.neumann) return short ? `N ${b.at.toFixed(2)}π` : `Neumann, θ = ${b.at.toFixed(2)}π`;
+    if (t === 'orbifold' && (b.at <= 0 || b.at >= 1)) return short ? `frac ${b.at <= 0 ? '0' : 'πR'}` : `fractional, X = ${b.at <= 0 ? '0' : 'πR'}`;
+    return short ? `D ${b.at.toFixed(2)}πR` : `Dirichlet, X = ${b.at.toFixed(2)}πR`;
+  }
+  const key = `${b.r} ${b.s}`;
+  if (t === 'A3' && ISING_ENDS[key]) return ISING_ENDS[key];
+  if (t === 'D5' && POTTS_ENDS[key]) return POTTS_ENDS[key];
+  const g = /^[DE]\d+$/.test(t) ? graphOf({ ...controlsOf(t) }) : null;
+  if (!g) return `(${b.r}, ${b.s})`;
+  if (short) return g.side === 'r' ? `(${b.r}, ${b.s})` : `(${b.r}, ${b.s})`;
+  return g.side === 'r' ? `node ${b.r} of ${g.name}, s = ${b.s}` : `node ${b.s} of ${g.name}, r = ${b.r}`;
+};
 // a hot ring under a probe: T + T̄ in every theory, the modulus and the lightest operator on the circle
 const heatable = (P) => struck(P) === 'energy' || (probing(P) && theoryId(P) === 'circle');
 // What a pickup reads of an operator that struck the ring (2dcft-engine.h Read), in the engine's order: O, or one of
@@ -542,9 +573,12 @@ export const GROUPS = [
   {
     title: 'The ring',
     params: [
+      { id: 'shape', label: 'Shape', type: 'select', def: 'ring', showIf: stripable,
+        options: [['ring', 'Ring: the theory on a circle'], ['strip', 'Open strip: a boundary at each end']],
+        hint: 'Ring: the theory on a circle, as everywhere else here. Open strip: the ring cut open, a boundary condition at each end, a and b, and its states the open strings stretched between them (Cardy). One chiral algebra acts on a strip, its states have no spin, and they are those of the representations the two ends fuse to, n^i_ab copies of each, so a and b retune it: on the Ising model a strip with both ends up holds the identity’s states alone (2, 3, 4 … over the vacuum, its note the first of them), up and down ε’s (½ + N, a harmonic series), free at both ends the identity’s and ε’s, a harmonic series on ε’s line without its second. Its end a is the boundary state the quench controls name (Boundary condition, Brane position, Cardy state r and s), its end b the End b controls under them. Each key’s strip is sized so its lightest state above its ground state is the key’s note, as a ring’s. Heat only: a strike warms it, and it cools as a ring does. It has no rotation, no flux and no mass, and both pickups hear it alike. On the circle and the orbifold its ends are D-branes, on the minimal models Cardy’s and Behrend, Pearce, Petkova and Zuber’s boundary states, the same a quench lets a ring go from. Applies to new notes.' },
       { id: 'flux', label: 'Flux through the ring', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => `Φ = ${v.toFixed(2)} Φ₀`, showIf: fluxOn,
         hint: 'A magnetic flux through the ring, in flux quanta Φ₀, for the boson’s winding symmetry: every state’s momentum m becomes m + Φ/Φ₀, as an electron’s on a ring threaded by a flux it never touches (Aharonov and Bohm; Byers and Yang). The momentum lines slide smoothly: each of 1, 4, 9, 16 … × the note splits in two, the states turning one way and the other, m² ± 2m·Φ/Φ₀ × the note above the ring’s new ground state, and the winding and oscillation lines stay put. At half a quantum the fields of odd winding are antiperiodic round the ring and the ladder is m(m + 1) × the note, 2, 6, 12, 20 …, each twice, the key’s own note gone into a second ground state; a whole quantum is the ring with no flux again (its states have each moved up one: m → m + 1). Spinning states spin by (m + Φ/Φ₀)n, not a whole number, so with the pickups apart the flux turns them too. The circle only: the orbifold’s reflection undoes the symmetry, and T, O, I and the theories with c ≠ 1 have no continuous symmetry to thread. At the Dirac point (R = √2) under a Mass it threads the left side’s, which keeps the symmetry, bending the tunnelling between its two vacua (see Mass), and hides under the right side’s, which breaks it, so that there it would do nothing. Under a quench a Dirichlet brane holds the shifted momenta; a Neumann one has no boundary state with a flux through the ring, so it keeps the lines it has without one (the flux would not move them). A note’s own slide can move it too (A slide moves).' },
-      { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`,
+      { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`, showIf: (P) => !opened(P),
         hint: 'The ring turning, its rim at this fraction of the speed v of the waves on it (the theory’s speed of light). Its heat then goes preferentially into states that spin with it, e^(−β(E − ΩJ)): the left movers are at temperature T/(1 − Ω) and the right movers at T/(1 + Ω), the imaginary part of the torus’s τ₁. At the same energy the ring is colder, and lines whose states spin fast grow against the spinless ones near them; with the pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way it turns, the sign. A note’s own slide (MPE) turns its ring alone (with A slide moves on Rotation), adding up to 60 % of v to this at either end of the key (to 100 % in all): its lines keep their pitches, and its spinning ones swell and move across the stereo field. Toward 100 % (the ring stops a hair short of v, where β would be infinite) the movers turning against it freeze: only states with no part moving their way (h̄ = 0, or h = 0 turning the other way) keep any heat, chiral states of whole-number Δ, so the note itself fades unless its own state is one of them. A quenched ring’s states have no spin, so it does nothing to them.' },
       { id: 'ringTemp', label: 'Ring temperature', min: 0, max: 4, def: 0, step: 0.01, fmt: quanta, showIf: heatable,
         hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins c(k³ − k)/12, the theory’s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the primaries hear the lattice of momenta in their lines, the lightest operator’s at odd multiples of its own dimension. It shows where the warm sound is computed: under T + T̄ in every theory, and the modulus and the primaries on the circle. Elsewhere an operator strikes a cold ring, since a warm one needs its matrix elements between every pair of states the heat fills (the theory’s structure constants and torus conformal blocks); Heat and a Quench set their own temperature. On a turning ring this is the kT of its hotter movers, those turning with it, so the ring’s heat stays finite all the way to 100 %.' },
@@ -555,7 +589,7 @@ export const GROUPS = [
   {
     title: 'The key',
     params: [
-      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat',
+      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat', showIf: (P) => !opened(P),
         options: [['heat', 'Heat: the strike warms the ring'], ['energy', 'Energy density T + T̄'], ['modulus', 'The modulus ∂X∂̄X (Σ JᵃJ̄ᵃ on T, O, I)'], ['lightest', 'The lightest operator'], ['quench', 'Quench: let go from a boundary state'], ['primary', 'Any primary: the operator you choose']],
         // (a page lists what the theory has, the lightest operator and any primary as one entry: shared/shell.js offers)
         offers: probeOffered, shows: probeShown, optionName: probeNamed,
@@ -585,14 +619,14 @@ export const GROUPS = [
         hint: 'Which primary a Primary strike puts into the ring, counted from the lightest: 1 is the lightest, and up from there in order of Δ (then of spin), as far as 48 or the theory’s last: the slider has a stop for each, and goes no further. Named primary names them, and a click on a cell of the Kac table (Theory space) or on a state (States) chooses one. On a minimal model they are its Virasoro primaries, the pairs of its modular invariant (the D and E series have some with spin, h ≠ h̄); on T, O and I their Virasoro primaries, found from their states; past c = 1 the primaries of each theory’s chiral algebra. Its lines, cold, are its family, Δ + N over the note, of spins h − h̄ + a − b: a primary with spin turns the pickups’ image to one side. Applies to new notes.' },
       { id: 'brane', label: 'Boundary condition', type: 'select', def: 'dirichlet', showIf: braneOn,
         options: [['dirichlet', 'Dirichlet: a brane at a point'], ['neumann', 'Neumann: a brane wrapped round the circle']],
-        hint: 'Which brane a quench lets the ring go from, on the circle and the orbifold. Dirichlet: the field X held at one point all round the ring, which holds every momentum m and none of the windings: the ladder 1, 4, 9, 16 … × the note (Δ = m²/2R²), each with paired oscillations 4R² × the note apart above it. Neumann: X left free and its dual held instead, which holds every winding n and none of the momenta: Δ = n²R²/2, its lowest line R⁴ × the note up to R = 2 (past it the first oscillation’s, 4R²), so the note itself is gone and the sound is high, 2 octaves up by R = 1.41 and 4 by R = 2. R and 1/R are one theory, and Neumann at R is Dirichlet at 1/R: at R = 1 the two sound alike. Applies to new notes.' },
+        hint: 'Which brane a quench lets the ring go from, on the circle and the orbifold. Dirichlet: the field X held at one point all round the ring, which holds every momentum m and none of the windings: the ladder 1, 4, 9, 16 … × the note (Δ = m²/2R²), each with paired oscillations 4R² × the note apart above it. Neumann: X left free and its dual held instead, which holds every winding n and none of the momenta: Δ = n²R²/2, its lowest line R⁴ × the note up to R = 2 (past it the first oscillation’s, 4R²), so the note itself is gone and the sound is high, 2 octaves up by R = 1.41 and 4 by R = 2. R and 1/R are one theory, and Neumann at R is Dirichlet at 1/R: at R = 1 the two sound alike. On an open strip it is the brane at the strip’s end a (and End b: boundary condition the other’s). Applies to new notes.' },
       { id: 'braneAt', label: 'Brane position', min: 0, max: 1, def: 0, step: 0.01, showIf: braneAlong,
         fmt: (v, P) => (P && P.brane === 'neumann' ? `θ = ${v.toFixed(2)} π` : `x = ${v.toFixed(2)} πR`),
-        hint: 'Where on the orbifold’s segment the brane stands, from X = 0 to X = πR (Neumann: the Wilson line it carries, from 0 to π). At either end it is a fractional brane, stuck to the fixed point: half a brane at a point, with the twisted states there, Δ = ⅛, ⅛ + 1, ⅛ + 2 …. Anywhere between, it is a brane with its mirror image, which holds no twisted state, and momentum m (Neumann: winding) by cos²(πm·x): halfway, only the even ones, the ladder 4, 16, 36 … × the note, two octaves up; a third of the way, every third at full strength and the others at a quarter. Moving it off an end drops the twisted lines at once. Applies to new notes.' },
+        hint: 'Where on the orbifold’s segment the brane stands, from X = 0 to X = πR (Neumann: the Wilson line it carries, from 0 to π). At either end it is a fractional brane, stuck to the fixed point: half a brane at a point, with the twisted states there, Δ = ⅛, ⅛ + 1, ⅛ + 2 …. Anywhere between, it is a brane with its mirror image, which holds no twisted state, and momentum m (Neumann: winding) by cos²(πm·x): halfway, only the even ones, the ladder 4, 16, 36 … × the note, two octaves up; a third of the way, every third at full strength and the others at a quarter. Moving it off an end drops the twisted lines at once. On an open strip it is end a’s place, on the circle too, from X = 0 half way round to X = πR. Applies to new notes.' },
       { id: 'cardyR', label: 'Cardy state r', min: 1, max: 29, def: 1, step: 1, showIf: cardyOn,
         stops: (P) => { if (!cardyOn(P)) return upTo(1, 29); const m = +theoryId(P).slice(1), g = graphOf(P); return upTo(1, g?.side === 'r' ? g.nodes : m - 1); },
         fmt: (v, P) => { if (!P || !cardyOn(P)) return `r = ${Math.round(v)}`; const c = cardyOf({ ...P, cardyR: v }); return c.graph?.side === 'r' ? `node ${c.r} of ${c.graph.name}` : `r = ${c.r}`; },
-        hint: 'With Cardy state s, the boundary state a quench lets a minimal model go from. On the A series it is Cardy’s state of the Kac label (r, s), Σ_j S_(r,s)j/√S₀ⱼ |j⟩⟩ (held to the Kac table, 1 ≤ r ≤ m − 1). It holds representation j’s states weighed by S_(r,s)j²/S₀ⱼ: (1, 1), the identity’s, holds every one, and its lowest line is the note; another can hold some more strongly, some less and some not at all. On Ising (m = 3), (1, 1) and (1, 3) are the spins held all up or all down, and (1, 2) is the free boundary, which holds no σ: its lowest line is ε’s, 8 × the note, three octaves up. On the D and E series one of the two is a node of the series’ graph, its Dynkin diagram, and the other a Kac index on the other side of the table (Behrend, Pearce, Petkova and Zuber); which is which depends on m, and the readouts say. Node 1, at the end of the longest leg, with 1 for the other, is the identity’s. On the three-state Potts model (D, m = 5) s is a node of D₄: with r = 1, nodes 1, 3 and 4 are the spins held in one of the three states (they sound alike), and node 2, the middle, is the free boundary, which holds no spin field: its lowest line is ε’s, 6 × the note; with r = 2 the outer nodes are the mixed boundaries, the spins kept out of one state, and the middle the new boundary condition Affleck, Oshikawa and Saleur found. Applies to new notes.' },
+        hint: 'With Cardy state s, the boundary state a quench lets a minimal model go from. On the A series it is Cardy’s state of the Kac label (r, s), Σ_j S_(r,s)j/√S₀ⱼ |j⟩⟩ (held to the Kac table, 1 ≤ r ≤ m − 1). It holds representation j’s states weighed by S_(r,s)j²/S₀ⱼ: (1, 1), the identity’s, holds every one, and its lowest line is the note; another can hold some more strongly, some less and some not at all. On Ising (m = 3), (1, 1) and (1, 3) are the spins held all up or all down, and (1, 2) is the free boundary, which holds no σ: its lowest line is ε’s, 8 × the note, three octaves up. On the D and E series one of the two is a node of the series’ graph, its Dynkin diagram, and the other a Kac index on the other side of the table (Behrend, Pearce, Petkova and Zuber); which is which depends on m, and the readouts say. Node 1, at the end of the longest leg, with 1 for the other, is the identity’s. On the three-state Potts model (D, m = 5) s is a node of D₄: with r = 1, nodes 1, 3 and 4 are the spins held in one of the three states (they sound alike), and node 2, the middle, is the free boundary, which holds no spin field: its lowest line is ε’s, 6 × the note; with r = 2 the outer nodes are the mixed boundaries, the spins kept out of one state, and the middle the new boundary condition Affleck, Oshikawa and Saleur found. On an open strip, (r, s) is the boundary state at its end a. Applies to new notes.' },
       { id: 'cardyS', label: 'Cardy state s', min: 1, max: 30, def: 1, step: 1, showIf: cardyOn,
         stops: (P) => { if (!cardyOn(P)) return upTo(1, 30); const m = +theoryId(P).slice(1), g = graphOf(P); return upTo(1, g?.side === 's' ? g.nodes : m); },
         fmt: (v, P) => {
@@ -601,6 +635,24 @@ export const GROUPS = [
           return c.graph?.side === 's' ? `node ${c.s} of ${c.graph.name}` : c.graph ? `s = ${c.s}` : `s = ${c.s}: h = ${c.h}`;
         },
         hint: 'With Cardy state r, the boundary state a quench lets a minimal model go from (see Cardy state r). On the A series (r, s) is a Kac label, held to the table (1 ≤ s ≤ m), and the readout gives its h_(r,s); (r, s) and (m − r, m + 1 − s) are one label and one boundary state. On the D and E series one of the two is a node of the series’ graph, which the readout names, and the other a Kac index. Applies to new notes.' },
+      { id: 'braneB', label: 'End b: boundary condition', type: 'select', def: 'dirichlet', showIf: (P) => endBOn(P) && theoryId(P) === 'circle',
+        options: [['dirichlet', 'Dirichlet: a brane at a point'], ['neumann', 'Neumann: a brane wrapped round the circle']],
+        hint: 'The brane at a strip’s other end, b, on the circle (its end a is Boundary condition’s). Both Dirichlet: the strings stretched from one point of the circle to the other, winding w times round it, h = R²(w + δ)² + N, δ the two points’ distance apart round the circle (as a fraction of it), each with its oscillations; both Neumann the same in the T-dual, (w + δ)²/R² + N, δ their Wilson lines’ difference. One of each: the field is held at one end and free at the other, its modes half-integers, h = 1/16 + K/2, a harmonic series on half a level whatever the radius. On the orbifold both ends take end a’s kind. Applies to new notes.' },
+      { id: 'braneAtB', label: 'End b: brane position', min: 0, max: 1, def: 0, step: 0.01, showIf: endBOn,
+        fmt: (v, P) => (P && P.brane === 'neumann' ? `θ = ${v.toFixed(2)} π` : `x = ${v.toFixed(2)} πR`),
+        hint: 'Where the brane at a strip’s end b stands (Neumann: its Wilson line), as Brane position does for end a: on the circle from X = 0 half way round it to X = πR, on the orbifold along its segment, a fractional brane at either end of it. Only the two ends’ distance apart counts on the circle: moving one stretches the strings that wind one way round and shortens those that wind the other, so each pair of winding lines splits, one coming down and one going up, while the oscillations’ lines stay where they are; half way round, the two shortest strings are equal and the ground state is two. Applies to new notes.' },
+      { id: 'cardyRB', label: 'End b: Cardy state r', min: 1, max: 29, def: 1, step: 1, showIf: cardyBOn,
+        stops: (P) => { if (!cardyBOn(P)) return upTo(1, 29); const m = +theoryId(P).slice(1), g = graphOf(P); return upTo(1, g?.side === 'r' ? g.nodes : m - 1); },
+        fmt: (v, P) => { if (!P || !cardyBOn(P)) return `r = ${Math.round(v)}`; const c = cardyOf({ ...P, cardyR: v, cardyS: P.cardySB }); return c.graph?.side === 'r' ? `node ${c.r} of ${c.graph.name}` : `r = ${c.r}`; },
+        hint: 'With End b: Cardy state s, the boundary state at a strip’s end b on a minimal model, as Cardy state r and s are its end a’s. The strip holds every representation the two fuse to, as many copies as their fusion number: (1, 1) at one end holds only the other end’s own representation. Applies to new notes.' },
+      { id: 'cardySB', label: 'End b: Cardy state s', min: 1, max: 30, def: 1, step: 1, showIf: cardyBOn,
+        stops: (P) => { if (!cardyBOn(P)) return upTo(1, 30); const m = +theoryId(P).slice(1), g = graphOf(P); return upTo(1, g?.side === 's' ? g.nodes : m); },
+        fmt: (v, P) => {
+          if (!P || !cardyBOn(P)) return `s = ${Math.round(v)}`;
+          const c = cardyOf({ ...P, cardyR: P.cardyRB, cardyS: v });
+          return c.graph?.side === 's' ? `node ${c.s} of ${c.graph.name}` : c.graph ? `s = ${c.s}` : `s = ${c.s}: h = ${c.h}`;
+        },
+        hint: 'With End b: Cardy state r, the boundary state at a strip’s end b (see there). Applies to new notes.' },
       { id: 'pulse', label: 'Probe time', min: 0.01, max: 0.2, def: 0.06, log: true, fmt: periods, showIf: probing,
         hint: 'How long the operator acts at a strike, a Gaussian pulse this wide, in periods of the key’s note (each key’s ring is sized to its note, so every key hears the same pulse): it reaches lines up to about 1/(2πτ) × the note, each weighed by e^(−(2πfτ)²) in power. Short: bright, many lines. Long: only the lowest.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
@@ -703,6 +755,13 @@ export const PRESETS = [
   { name: 'Slide takes the Ising model through T_c', p: { theory: 'minimal', series: 'A', m: 3, mass: -1, slideTo: 'mass', cooling: 4 } },
   { name: 'The Dirac fermion’s other mass: two vacua tunnelling', p: { radius: 1.414214, mass: -0.3 } },
   { name: 'Slide threads a flux between the Dirac fermion’s two vacua', p: { radius: 1.414214, mass: -0.5, slideTo: 'flux', cooling: 4 } },
+  // the open strip (2dcft-strip.h): a boundary state at each end
+  { name: 'Ising strip, spins up at one end and down at the other', p: { theory: 'minimal', series: 'A', m: 3, shape: 'strip', cardySB: 3 } },
+  { name: 'Ising strip, free at both ends', p: { theory: 'minimal', series: 'A', m: 3, shape: 'strip', cardyS: 2, cardySB: 2 } },
+  { name: 'Potts strip between two fixed states', p: { theory: 'minimal', series: 'D', m: 5, shape: 'strip', cardySB: 3 } },
+  { name: 'Tricritical Ising strip, (1, 2) to (2, 2)', p: { theory: 'minimal', series: 'A', m: 4, shape: 'strip', cardyS: 2, cardyRB: 2, cardySB: 2 } },
+  { name: 'A string stretched between two branes', p: { shape: 'strip', braneAtB: 0.4 } },
+  { name: 'A string held at one end, free at the other', p: { radius: 2.2, shape: 'strip', braneB: 'neumann' } },
   // what each pickup reads
   { name: 'A struck drum: the energy density’s odd lines on a node', p: { probe: 'energy', pickupR: 90, cooling: 2.5 } },
   { name: 'T − T̄ on a turning ring: the momentum density', p: { probe: 'energy', rotation: 0.5, ringTemp: 1, pickupR: 0, earR: 'tmt', cooling: 2.5 } },
