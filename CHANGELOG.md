@@ -16,6 +16,38 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-20 — a generic CFT at any central charge; the 2d CFTs' boundary conditions in the Ring view, and the struck primary circled; a silent pickup operator says why; Press on a quickly repeated note
+
+### Forte 0.60.1
+- **A note played again quickly presses as the first did, from an MPE controller:** a channel's pressure, bend and slide now move its note only until its note-off, as the MPE specification has it, and a note struck on a key that another channel still holds (a repeat whose note-off comes late, a second finger landing on the key) takes the key's expression from it. Before, the first note's channel went on steering the key, so its pressure falling as the finger lifted pulled the new note's press back to nothing. A note let go with its pressure still up leaves its key unpressed, and a pressure sent on a channel before its note-on is where the note starts. On the site and in the plugins alike (shared/mpe.js, forte/mpe.h), and for the notes the AU and VST3 wrappers hand over as note events too.
+- **A finger leaning on an on-screen key stops pressing when it lifts** or glides to the next key, on every page and in the plugin window: the next note on that key used to start already pressed, so leaning into it did nothing more.
+
+### 2d CFTs 0.10.0
+- **Family: Generic, with a Central charge c from 1 to 1000:** the part of its spectrum every
+  theory of central charge c has, the stress tensor's family over the vacuum and its modular S
+  image (the continuum of primaries from Δ = (c − 1)/12, Liouville's density S₀(P)), struck by
+  T + T̄, whose lines are exact in any theory. At large c it is three-dimensional gravity's
+  (Hartman, Keller and Stoica): thermal AdS₃ cold, the BTZ black hole hot, and Hawking and Page's
+  transition at kT = 1/2π, the sharper the larger c. Cold the note itself is missing at every c;
+  it comes in with the black hole. c glides on a ringing key.
+- **Theory space draws it as c against the Ring temperature,** shaded by the black hole's share
+  and the Hawking–Page line dashed (a click sets both); **Spectral flow** draws its states against
+  c, **States** its vacuum's family and the primaries' wedge.
+- Three presets: c = 1000 either side of Hawking–Page, and c = 1 on it. README §17.
+- **Ring shows the boundary conditions where they act, and changes them there:** under each end of an open strip a
+  tag names its boundary condition, and a quench's boundary state |B⟩ has its tag in the middle of the ring, which
+  is drawn held in it (dashed) until the strike lets it go. On a minimal model a tag steps through the theory's
+  boundary states (tap, or ‹ and ›: Ising up, free, down; the three-state Potts model's eight for a quench). On the
+  circle and the orbifold each end is a small dial of the target, the brane on it: drag it round to move the brane,
+  tap its tag for Dirichlet or Neumann. A tag is dashed while the ringing ring has other ends than the next strike's.
+- **Places round a circle are angles in degrees throughout:** Brane position and End b: brane position are now the
+  angle φ = X/R round the target (a Neumann brane's Wilson line θ), 0° to 180°, as the pickups are round the ring,
+  where they were fractions of πR (or of π). The two presets that set one keep their sound (90°, 72°).
+- **States circles the primary that struck the ring** (Probe: a primary, the lightest too), at its own state (on the
+  circle under a flux, its twisted states), and Theory space's Kac table circles its cells.
+- The Lines and Ring readouts name a quench's boundary state.
+- **A pickup's operator that hears nothing says why in its list:** with T + T̄ striking, ε on the Ising model is silent on a cold ring (and again on a hot one), the modulus on a cold ring without a Flux and at R = 1, the currents without a Flux and at half a quantum, and T − T̄ at the strike point and opposite it on a ring at rest: exact selection rules, so the Left operator and Right operator lists now name each one where it is silent, as "ε: silent on a cold ring", from the engine's own lines. The sound is unchanged; ⟨ε⟩ is now also tested against the free fermion's η(q)η(q̄)/2Z to all orders.
+
 ## 2026-12-20 — the 2d CFTs' controls by their physics, and the Ring view; Gauge: the 2d CFTs circle gauged part of the way to its orbifold; the S-dual channel in 2d CFTs; the 2d CFTs' open strip; the 2d CFTs' pickups each read the ring their own way; Light cone: a 2d CFTs quench spreads between the pickups; a key struck again with an operator is heard; warm operator probes on the 2d CFTs orbifold and Ising model; the 2d CFTs orbifold's excited twist field τ on a warm ring
 
 ### Forte 0.60.0
