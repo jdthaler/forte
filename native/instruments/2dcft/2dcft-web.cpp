@@ -6,6 +6,7 @@
 
 #include "forte/web.h"
 #include "2dcft-engine.h"
+#include "2dcft-gauge.h"
 #include "2dcft-model.h"
 #include "2dcft-minimal.h"
 #include "2dcft-rational.h"
@@ -224,21 +225,22 @@ FORTE_EXPORT int cft_moving_families(int t, double R, double D, double *out, int
 // cft_quench_ring_lines: the same for a quenched ring (no turning: its states have no spin), its 1/β
 // in quanta and β = 2τ₀ after the lines (crossed: its strip's).
 static int ringLines(int t, bool quench, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, const Boundary &b, double flux, double mass = 0,
-                     bool open = false, const strip::Ends &e = {}, bool dual = false) {
+                     bool open = false, const strip::Ends &e = {}, bool dual = false, double gauge = 0) {
   static Ring *ring = new Ring();
   static Scratch *scratch = new Scratch();
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K);
   ring->start(theoryOf(t), quench, b, open, e);
-  ring->update(R, omega, f, eps, fmax, 60, flux, mass, dual);
+  ring->update(R, omega, f, eps, fmax, 60, flux, mass, dual, gauge);
   const int n = ring->lines(K, theta, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data()});
   for (int i = 0; i < n; i++) { double *o = out + 5 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; }
   out[5 * K] = ring->kT(); out[5 * K + 1] = ring->beta; out[5 * K + 2] = ring->crossed; out[5 * K + 3] = ring->direct;
   return n;
 }
-// (flux: Φ/Φ₀ through the ring, on the circle; mass: μ = mL/2π, on a free-fermion point: 2dcft-massive.h)
-FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, double flux, double mass, int dual) {
-  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out, {}, flux, mass, false, {}, dual != 0);
+// (flux: Φ/Φ₀ through the ring, on the circle; mass: μ = mL/2π, on a free-fermion point: 2dcft-massive.h; gauge: the
+// circle's Gauge, 2dcft-gauge.h)
+FORTE_EXPORT int cft_ring_lines(int t, double R, double omega, double f, double eps, double fmax, int K, double theta, double *out, double flux, double mass, int dual, double gauge) {
+  return ringLines(t, false, R, omega, f, eps, fmax, K, theta, out, {}, flux, mass, false, {}, dual != 0, gauge);
 }
 FORTE_EXPORT int cft_quench_ring_lines(int t, double R, double f, double eps, double fmax, int K, double theta, double *out, int neumann, double at, int r, int s, double flux, int dual) {
   return ringLines(t, true, R, 0, f, eps, fmax, K, theta, out, boundary(neumann, at, r, s), flux, 0, false, {}, dual != 0);
@@ -302,6 +304,23 @@ FORTE_EXPORT int cft_strip_states(int t, double R, double D, double *out, int ma
 // What a strip plays, as the engine does (cft_ring_lines' lines and temperature; crossed, its quench's)
 FORTE_EXPORT int cft_strip_ring_lines(int t, double R, double f, double eps, double fmax, int K, double *out, int na, double ata, int ra, int sa, int nb, double atb, int rb, int sb, int dual) {
   return ringLines(t, false, R, 0, f, eps, fmax, K, 0, out, {}, 0, 0, true, endsOf(na, ata, ra, sa, nb, atb, rb, sb), dual != 0);
+}
+// ---- The circle gauged part of the way (2dcft-gauge.h): g from 0 (the circle) to 1 (the orbifold) ----
+// The mixture's ensemble at R, β, Ω: Z, ⟨Δ⟩, slope, ⟨h⟩, ⟨h̄⟩, spin into out
+FORTE_EXPORT void cft_gauge_ensemble(double R, double beta, double omega, double g, double *out) {
+  const Ensemble e = gauge::ensemble(R, beta, omega, g);
+  out[0] = e.Z; out[1] = e.mean; out[2] = e.slope; out[3] = e.h; out[4] = e.hb; out[5] = e.spin;
+}
+FORTE_EXPORT double cft_gauge_beta(double R, double mean, double omega, double g) { return gauge::solveBeta(R, mean, omega, g); }
+// Its fixed lines up to D: (key, Δ, the circle's states, the orbifold's) for each, into out; returns how many
+FORTE_EXPORT int cft_gauge_lines(double D, double *out, int max) {
+  int k = 0;
+  for (const gauge::Line &l : gauge::lines().lines) {
+    if (l.d > D) break;
+    if (k < max) { double *o = out + 4 * k; o[0] = l.key; o[1] = l.d; o[2] = l.circle; o[3] = l.orbifold; }
+    k++;
+  }
+  return std::min(k, max);
 }
 // ---- The massive free fermions (2dcft-massive.h): kind 1 the Ising model, 2 the Dirac fermion ----
 namespace {

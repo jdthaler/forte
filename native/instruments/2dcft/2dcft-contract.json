@@ -15,6 +15,7 @@
     {"id":"radius","kind":"continuous","min":1,"max":8,"def":1.618034,"step":0,"log":true},
     {"id":"lock","kind":"continuous","min":0,"max":128,"def":0,"step":2,"log":false},
     {"id":"mass","kind":"continuous","min":-4,"max":4,"def":0,"step":0.01,"log":false},
+    {"id":"gauge","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
     {"id":"shape","kind":"choice","def":"ring","options":["ring","strip"]},
     {"id":"channel","kind":"choice","def":"direct","options":["direct","dual"]},
     {"id":"flux","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
@@ -131,6 +132,9 @@
     {"name":"T − T̄ on a turning ring: the momentum density","values":{"probe":"energy","rotation":0.5,"ringTemp":1,"pickupR":0,"earR":"tmt","cooling":2.5}},
     {"name":"ε on the Ising model: silent cold, heard warm","values":{"probe":"energy","theory":"minimal","series":"A","m":3,"ringTemp":0.2,"pickupR":0,"earR":"eps","cooling":2.5}},
     {"name":"The modulus at a pickup: momentum against winding","values":{"probe":"energy","radius":1.618,"ringTemp":0.2,"pickupR":0,"earR":"mod","cooling":2.5}},
-    {"name":"A spinning vertex operator: ∂O left, ∂̄O right","values":{"probe":"primary","radius":1.618,"momentum":1,"winding":1,"pickupR":0,"readL":"d","readR":"db","cooling":2.5}}
+    {"name":"A spinning vertex operator: ∂O left, ∂̄O right","values":{"probe":"primary","radius":1.618,"momentum":1,"winding":1,"pickupR":0,"readL":"d","readR":"db","cooling":2.5}},
+    {"name":"Gauge halfway at R = 1: the twisted strings come in two octaves down","values":{"radius":1,"gauge":0.5}},
+    {"name":"The golden circle gauged all the way: its orbifold, on the circle’s note","values":{"radius":1.618034,"gauge":1}},
+    {"name":"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note","values":{"radius":2,"gauge":0.5}}
   ]
 }

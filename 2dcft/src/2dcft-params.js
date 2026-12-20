@@ -293,13 +293,17 @@ export const namedControls = (key, P) => {
   if (c.radius && P.lock > 0 && Math.abs(radiusOf({ ...P, ...c }) - c.radius) > 1e-9) c.lock = 0;
   return c;
 };
+// Gauge: the circle's ring gauged part of the way to its orbifold (2dcft-gauge.h), heated, with no flux and no mass
+export const gaugeOn = (P) => !opened(P) && theoryId(P) === 'circle';
+export const gauged = (P) => gaugeOn(P) && P.gauge > 0;
 // The free-fermion points a mass takes off criticality (2dcft-massive.h): the Ising model, and the circle at R = √2,
-// the Dirac fermion (within 1e-6 of it, as the engine's DIRAC_NEAR)
-export const massOn = (P) => !opened(P) && (theoryId(P) === 'A3' || (theoryId(P) === 'circle' && Math.abs(radiusOf(P) - Math.SQRT2) <= 1e-6));
+// the Dirac fermion (within 1e-6 of it, as the engine's DIRAC_NEAR); none on a gauged circle
+export const massOn = (P) => !opened(P) && !gauged(P) && (theoryId(P) === 'A3' || (theoryId(P) === 'circle' && Math.abs(radiusOf(P) - Math.SQRT2) <= 1e-6));
 export const massive = (P) => massOn(P) && P.mass !== 0;
 // A flux threads the circle’s ring (2dcft-model.h fluxOf), and at the Dirac point the mass below 0, which keeps the
-// symmetry it twists, but not the one above, which breaks it (2dcft-massive.h)
-export const fluxOn = (P) => !opened(P) && theoryId(P) === 'circle' && !(massive(P) && P.mass > 0);
+// symmetry it twists, but not the one above, which breaks it (2dcft-massive.h); nor a gauged circle (the reflection
+// it gauges takes the flux to its opposite)
+export const fluxOn = (P) => !opened(P) && theoryId(P) === 'circle' && !gauged(P) && !(massive(P) && P.mass > 0);
 // What a note’s own slide can move on the theory the controls name (A slide moves): the ring’s rotation on every one,
 // a flux through the circle’s ring (where it threads one: fluxOn), and the mass at the two free-fermion points; and
 // what it moves: the choice, where the theory has it, else the rotation (as the engine does: 2dcft-engine.cpp
@@ -307,10 +311,10 @@ export const fluxOn = (P) => !opened(P) && theoryId(P) === 'circle' && !(massive
 export const slideTargets = (P) => ['spin', ...(fluxOn(P) ? ['flux'] : []), ...(massOn(P) ? ['mass'] : [])];
 export const slideTarget = (P) => (slideTargets(P).includes(P.slideTo) ? P.slideTo : 'spin');
 // what a strike does: the probe, or heat where the theory lacks it (no modulus but on the c = 1 catalog; a quench
-// everywhere but T, O and I, whose boundary states are not built; nothing but heat under a mass)
+// everywhere but T, O and I, whose boundary states are not built; nothing but heat under a mass or a Gauge)
 const struck = (P) => {
   const t = theoryId(P);
-  if (massive(P) || opened(P)) return 'heat';
+  if (massive(P) || opened(P) || gauged(P)) return 'heat';
   if (P.probe === 'modulus' && !C1_IDS.includes(t)) return 'heat';
   if (P.probe === 'quench' && ISOLATED.some(([x]) => x === t)) return 'heat';
   // (a vertex operator with m = n = 0 is the identity, which strikes nothing)
@@ -591,6 +595,9 @@ export const GROUPS = [
       { id: 'mass', label: 'Mass: off criticality', min: -4, max: 4, def: 0, step: 0.01, showIf: massOn,
         fmt: (v, P) => (Math.abs(v) < 0.005 ? 'critical' : `mL = ${(2 * Math.PI * Math.abs(v)).toFixed(2)}${P && theoryId(P) === 'A3' ? (v > 0 ? ', T > T_c' : ', T < T_c') : ''}`),
         hint: 'Takes the theory off its critical point, on the two theories here that stay free when it does: the Ising model, a free Majorana fermion, and the circle at R = √2, a free Dirac fermion (two of them). Each has a mass term, a relevant operator: the Ising model’s energy operator ε, the temperature’s distance from T_c, and on the Dirac point two, one each side (below). With it a fermion of momentum k round the ring has energy √(m² + k²) (k in units of 2π/L, whole or half), and nothing is scale invariant any more: the sound depends on how many correlation lengths ξ = 1/m go round the ring, mL, which the readout shows (the slider is mL/2π). Small, it is the critical theory with its lines a little bent; large, a gas of particles of mass m. The note stays on the lightest state. Ising above T_c (right): the note is one fermion at rest, and over it the fermion moving round the ring, √(m² + k²)/m × the note, crowding down toward the note as the ring grows, then pairs from 2 ×. Below T_c (left): the two ordered states of the spins, which tunnelling through each other splits by about e^(−mL), and the note is that splitting: everything else flies up out of hearing as the ring grows, and the note turns into a plain sine. The Dirac point’s two masses are the circle’s two scalars of Δ = 1 that open a gap and keep it free. Right: its winding operator cos(R X̃), one vacuum, and the note a fermion at rest, as Ising above T_c, with its antiparticle. Left: its momentum operator cos(2X/R), the mass ψ̄ψ that keeps the fermion’s charge, and two vacua, the note their tunnelling, as Ising below T_c. The right one breaks the symmetry a flux threads, so Flux through the ring hides there; the left one keeps it, and the flux bends the tunnelling, the note going down as cos(πΦ/Φ₀) on a large ring and to silence at half a quantum, where the two vacua are one energy. The ring’s ground-state energy gives its effective central charge c_eff (with no flux), which falls from c to 0 as mL grows, and the Theory space view marks it. Heat only: a probe or a quench strike under a mass heats the ring. The Spectral flow view draws the lines against the mass. A note’s own slide can move it too (A slide moves). Applies to ringing notes, gliding.' },
+      { id: 'gauge', label: 'Gauge: the circle to its orbifold', min: 0, max: 1, def: 0, step: 0.01, showIf: gaugeOn,
+        fmt: (v) => (v < 0.005 ? 'the circle' : v > 0.995 ? 'the orbifold' : `g = ${v.toFixed(2)}`),
+        hint: 'Gauges the circle’s reflection X → −X part of the way, live: from the circle (0) to its orbifold at the same radius (1). The orbifold sums the circle over the ways a ℤ₂ gauge field can wind round the torus the ring sweeps out in time; Gauge weighs the three twisted ways by g, so the partition function is (1 − g) Z_circle + g Z_orbifold, modular invariant all the way (Ginsparg). As it rises, the states the reflection turns over fade, each counting 1 − g (the currents ∂X and ∂̄X at Δ = 1, and one of each pair of momentum and winding states), and the twisted sectors come in, each counting g: strings closed only up to the reflection, pinned at its two fixed points, at Δ = ⅛, 1⅛, 2⅛ …. The note stays the circle’s lightest state, so the twisted ground state at ⅛ comes in two octaves under it at R = 1 (where the note is Δ = ½), on it at R = 2 and over it past 2; and at R = 1 the orbifold is the circle at R = 2. A strike under it heats the ring, which holds no flux (the reflection takes Φ to −Φ) and no mass. Rotation and the S-dual channel work as on the circle.' },
     ],
   },
   {
@@ -799,4 +806,8 @@ export const PRESETS = [
   { name: 'ε on the Ising model: silent cold, heard warm', p: { probe: 'energy', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.2, pickupR: 0, earR: 'eps', cooling: 2.5 } },
   { name: 'The modulus at a pickup: momentum against winding', p: { probe: 'energy', radius: 1.618, ringTemp: 0.2, pickupR: 0, earR: 'mod', cooling: 2.5 } },
   { name: 'A spinning vertex operator: ∂O left, ∂̄O right', p: { probe: 'primary', radius: 1.618, momentum: 1, winding: 1, pickupR: 0, readL: 'd', readR: 'db', cooling: 2.5 } },
+  // Gauge (2dcft-gauge.h): the circle gauged part of the way to its orbifold
+  { name: 'Gauge halfway at R = 1: the twisted strings come in two octaves down', p: { radius: 1, gauge: 0.5 } },
+  { name: 'The golden circle gauged all the way: its orbifold, on the circle’s note', p: { radius: 1.618034, gauge: 1 } },
+  { name: 'Gauge at the Kosterlitz–Thouless point: the twisted strings on the note', p: { radius: 2, gauge: 0.5 } },
 ];

@@ -35,6 +35,9 @@ constexpr double MASS_LAND = 1e-6;
 // other (as at μ = 0, where they are one Δ: so a mass that comes up from 0 parts them smoothly), else a line each.
 constexpr double MASS_MERGE = 1e-5;
 constexpr double MASS_TOL = 1e-5; // a ring whose mass glides has its ln⟨E⟩ solved this near its energy's each chunk (0.0001 dB)
+// A gliding Gauge lands once within this of where it goes: back at 0, a ring is the circle again, its twisted lines
+// gone (from under −60 dB, fading as any line that leaves).
+constexpr double GAUGE_LAND = 1e-6;
 constexpr uint32_t GROUP_KEY = 1u << 25, PATTERN_KEY = 1u << 26; // (a massive ring's lines' keys, past every fixed line's)
 // A ring in its dual channel is held under DUAL_COLD inverse gaps of β (its lightest lines then the whole of its sound:
 // any a gap over them e^(−40), 174 dB, under), where its weights stay inside a double, and under
@@ -85,7 +88,7 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
 void Ring::start(Theory t, bool quenched, const Boundary &b, bool opened, const strip::Ends &e) {
   open = opened && strip::has(t); ends = open ? strip::kept(t, e) : strip::Ends{}; specAt = -1;
   theory = t; quench = quenched && quenchable(t) && !open; beta = 0; direct = 0; crossed = false; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
-  kind = massive::NONE; mass = 0;
+  kind = massive::NONE; mass = 0; gauge = 0; solvedG = 0; encG = -1;
   bound = keptBoundary(t, quench, b);
   // the other channel: a quench's strip (B, B) where the theory has strips, a strip (a, a)'s quench of a; a heated ring's
   // its own at β′
@@ -110,8 +113,13 @@ double Ring::cutNow() const {
 }
 
 void Ring::enumerate(double cut) {
-  const std::vector<Family> &fx = catalog().fixed[theory];
-  nFixed = (int)(std::upper_bound(fx.begin(), fx.end(), cut, [](double d, const Family &l) { return d < l.d0; }) - fx.begin());
+  if (gauge > 0) { // (the circle's fixed lines and its orbifold's: 2dcft-gauge.h)
+    const std::vector<gauge::Line> &gl = gauge::lines().lines;
+    nFixed = (int)(std::upper_bound(gl.begin(), gl.end(), cut, [](double d, const gauge::Line &l) { return d < l.d; }) - gl.begin());
+  } else {
+    const std::vector<Family> &fx = catalog().fixed[theory];
+    nFixed = (int)(std::upper_bound(fx.begin(), fx.end(), cut, [](double d, const Family &l) { return d < l.d0; }) - fx.begin());
+  }
   // too many moving families (a hot ring far from the self-dual point): fewer, the heaviest left out
   for (int tries = 0; tries < 20; tries++) {
     nMoving = movingFamilies(theory, R, cut, moving.data(), MAX_FAMILIES, a);
@@ -119,21 +127,23 @@ void Ring::enumerate(double cut) {
     cut *= 0.85;
   }
   nMoving = std::min(nMoving, MAX_FAMILIES);
-  encR = R; encCut = cut; encA = a;
+  encR = R; encCut = cut; encA = a; encG = gauge > 0;
 }
 
-void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi, double mu, bool dual) {
+void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi, double mu, bool dual, double g) {
   R = theory == CIRCLE || theory == ORBIFOLD ? std::clamp(radius, R_MIN, R_MAX) : 1;
   // (the circle within DIRAC_NEAR of √2 is the Dirac point, 2dcft-massive.h, and played there: its lines that meet at √2
   // are one, as its mass's groups are, rather than a hair apart and summed with frozen phases)
   if (theory == CIRCLE && massive::kindOf(theory, R) == massive::DIRAC) R = std::sqrt(2.0);
   omega = open ? 0 : turnable(turning); f = freq; eps = energy; fmax = top; // (a strip neither turns nor holds a flux)
-  flux = open ? 0 : phi; a = theory == CIRCLE && !open ? fluxOf(phi) : 0;
+  // (gauged, a heated circle holds no flux: the reflection takes it to its opposite)
+  gauge = theory == CIRCLE && !open && !quench ? std::clamp(g, 0.0, 1.0) : 0;
+  flux = open || gauge > 0 ? 0 : phi; a = theory == CIRCLE && !open && gauge == 0 ? fluxOf(phi) : 0;
   // (each solve starts from the last chunk's β in the direct channel, whichever channel it plays)
   const bool warm = direct > 0;
   // a free fermion with a mass (2dcft-massive.h): its own ensemble and lines. Moving on or off it, or across Ising's
   // T_c, the ring keeps its β (the two meet where it turns) and nothing else.
-  const massive::Kind k = quench || open || mu == 0 ? massive::NONE : massive::kindOf(theory, R);
+  const massive::Kind k = quench || open || mu == 0 || gauge > 0 ? massive::NONE : massive::kindOf(theory, R);
   if (k != kind || (k != massive::NONE && (mu < 0) != (mass < 0))) { solvedR = -1; solvedMu = NAN; encR = -1; encCut = -1; }
   kind = k; mass = k == massive::NONE ? 0 : mu;
   if (kind != massive::NONE) {
@@ -179,15 +189,16 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   // energy (its lines' powers then within 10⁻⁵ of their own, and the next chunk starts from where this one is,
   // so nothing builds up); a fresh ring solves in full.
   Ensemble e;
-  const bool same = warm && R == solvedR && a == solvedA;
-  direct = solveBeta(theory, R, mean, omega, direct, warm ? iterations : 60, &e, a, same ? &solved : nullptr, warm ? CHUNK_TOL : 1e-12, solvedOmega);
-  solved = e; solvedR = R; solvedOmega = omega; solvedA = a;
+  const bool same = warm && R == solvedR && a == solvedA && gauge == solvedG;
+  if (gauge > 0) direct = gauge::solveBeta(R, mean, omega, gauge, direct, warm ? iterations : 60, &e, warm ? CHUNK_TOL : 1e-12, same ? &solved : nullptr, solvedOmega);
+  else direct = solveBeta(theory, R, mean, omega, direct, warm ? iterations : 60, &e, a, same ? &solved : nullptr, warm ? CHUNK_TOL : 1e-12, solvedOmega);
+  solved = e; solvedR = R; solvedOmega = omega; solvedA = a; solvedG = gauge;
   if (crossed) {
     // the torus with its two sides swapped: each chiral half's β to 4π²/β, so β′ = 4π²/(β(1 − Ω²)), turning the other
     // way, its lines at the strike's power
     beta = dualBeta(2 * TWO_PI2 / (direct * (1 - omega * omega)), gap); omega = -omega;
     low = 2 * gap / (1 - std::abs(omega)); // (cold, it is in its states of least Δ − Ωs, none past gap/(1 − |Ω|))
-    const Ensemble d = ensemble(theory, R, beta, omega);
+    const Ensemble d = gauge > 0 ? gauge::ensemble(R, beta, omega, gauge) : ensemble(theory, R, beta, omega);
     Z = d.Z; ground = d.ground;
     over = d.mean > 0 ? mean / d.mean : 0;
   } else {
@@ -196,7 +207,7 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
     over = e.mean > mean * (1 + 1e-6) ? mean / e.mean : 1; // (no β holds so little: Ring::over)
   }
   const double cut = cutNow();
-  if (R != encR || a != encA || cut > encCut) enumerate(std::min(fixedMax(theory), cut * 1.25)); // room to heat a little before the next
+  if (R != encR || a != encA || cut > encCut || encG != (gauge > 0)) enumerate(std::min(fixedMax(theory), cut * 1.25)); // room to heat a little before the next
 }
 
 // Crossed, a quench's strip (B, B) at β̃ (its open channel), or a strip (a, a)'s quench of a at β (its closed one): its
@@ -231,7 +242,23 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   const Catalog &cat = catalog();
   const std::vector<Family> &fx = cat.fixed[theory];
   const std::vector<Spin> &spins = cat.spins[theory];
-  const double cut = std::min(cutNow(), encCut), r2 = R * R, toPower = 2 * over / (gap * Z);
+  // gauged (2dcft-gauge.h), its fixed lines are the circle's and the orbifold's, each state weighed 1 − g on the circle
+  // and g on the orbifold, and its moving families the circle's, weighed 1 − g/2
+  const bool gauged = gauge > 0;
+  const gauge::Lines &GL = gauge::lines();
+  const auto fixedAt = [&](int i) -> Family {
+    if (!gauged) return fx[i];
+    const gauge::Line &l = GL.lines[i];
+    Family F{};
+    F.key = l.key; F.m = F.n = 0; F.d0 = l.d; F.count = (1 - gauge) * l.circle + gauge * l.orbifold; F.so = l.so; F.sn = l.sn;
+    return F;
+  };
+  const auto spinAt = [&](int k) -> Spin {
+    if (!gauged) return spins[k];
+    const gauge::Spin &q = GL.spins[k];
+    return {q.s, (1 - gauge) * q.circle + gauge * q.orbifold};
+  };
+  const double cut = std::min(cutNow(), encCut), r2 = R * R, toPower = 2 * over / (gap * Z), toMoving = toPower * (gauged ? gauge::movingWeight(gauge) : 1);
   const bool turns = omega != 0, twists = theta != 0;
   const double *pt = partitionTable(), *pt2 = partitionTable2(); // (N ≤ 64 here, inside both)
   // e^(−βΔ) of the moving families from three tables: Δ = m²/2R² + n²R²/2 + N
@@ -294,15 +321,15 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   };
   // a fixed line's s*: its spin furthest along Ω
   auto sStar = [&](const Family &F) {
-    int x = std::clamp(spins[F.so].s, -SPIN_MAX, SPIN_MAX);
-    for (int k = 1; k < F.sn; k++) { const int sk = std::clamp(spins[F.so + k].s, -SPIN_MAX, SPIN_MAX); if (sg * sk > sg * x) x = sk; }
+    int x = std::clamp(spinAt(F.so).s, -SPIN_MAX, SPIN_MAX);
+    for (int k = 1; k < F.sn; k++) { const int sk = std::clamp(spinAt(F.so + k).s, -SPIN_MAX, SPIN_MAX); if (sg * sk > sg * x) x = sk; }
     return x;
   };
   const double floor = LINE_FLOOR * 2 * eps;
   int n = 0, all = 0;
   double heard = 0; // the power of every line the ear can hear, kept or not
   for (int i = 0; i < nFixed; i++, all++) {
-    const Family &F = fx[i];
+    const Family F = fixedAt(i);
     const double d = F.d0;
     s.power[all] = 0;
     if (d <= 0 || d > cut || f * d / gap >= fmax) continue;
@@ -310,7 +337,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
     if (turns && F.sn > 0) {
       const int x = sStar(F);
       c = 0;
-      for (int k = 0; k < F.sn; k++) { const Spin &sp = spins[F.so + k]; c += sp.count * ew[std::abs(std::clamp(sp.s, -SPIN_MAX, SPIN_MAX) - x)]; }
+      for (int k = 0; k < F.sn; k++) { const Spin sp = spinAt(F.so + k); c += sp.count * ew[std::abs(std::clamp(sp.s, -SPIN_MAX, SPIN_MAX) - x)]; }
       e = fd::exp(-beta * (d - omega * x - ground));
     } else {
       if (turns) c = 0;
@@ -346,7 +373,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
       c = F.count / pt2[N] * lat * DN[N];
       e = es[k] > 0 ? e * es[k] : fd::exp(-beta * (d - std::abs(omega) * k));
     }
-    const double pw = toPower * c * e * d;
+    const double pw = toMoving * c * e * d;
     s.power[all] = pw; heard += pw;
     if (pw > floor) s.index[n++] = all;
   }
@@ -368,7 +395,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
   int ord[MAX_LINES];
   for (int j = 0; j < n; j++) {
     const int i = s.index[j];
-    const Family &F = i < nFixed ? fx[i] : moving[i - nFixed];
+    const Family F = i < nFixed ? fixedAt(i) : moving[i - nFixed];
     kl[j] = F.key; dl[j] = F.delta(R, a); pl[j] = s.power[i]; xl[j] = {1, 0}; ord[j] = j;
     if (!twists) continue;
     C x{0, 0};
@@ -377,7 +404,7 @@ int Ring::lines(int K, double theta, Scratch &s, const Out &o) const {
     if (i < nFixed) {
       const int xs = turns && F.sn > 0 ? sStar(F) : 0;
       for (int k = 0; k < F.sn; k++) {
-        const Spin &sp = spins[F.so + k];
+        const Spin sp = spinAt(F.so + k);
         const int s1 = std::clamp(sp.s, -SPIN_MAX, SPIN_MAX), sk = s1 + SPIN_MAX;
         const double w = sp.count * (turns ? ew[std::abs(s1 - xs)] : 1);
         x.re += w * et[sk].re; x.im += w * et[sk].im;
@@ -1035,12 +1062,12 @@ void CftEngine::Voice::clear() {
   on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
-  catalog(); // built here, never on the audio thread
+  catalog(); gauge::lines(); // built here, never on the audio thread
   primaries(CIRCLE); // (and every theory's primaries with it)
   massiveMost();      // (the massive free fermions' catalogs and their keys)
   for (Voice &v : voices) v.clear();
@@ -1107,6 +1134,7 @@ constexpr double MASS_SLIDE = 2;
 // free-fermion points
 int CftEngine::slideTarget(Theory t, double R) const {
   const int to = (int)std::lround(P[p::slideTo]);
+  if (t == CIRCLE && P[p::gauge] > 0) return slideTo_::spin; // (a gauged circle holds no flux and no mass: Ring)
   const bool free = massive::kindOf(t, R) != massive::NONE;
   if (to == slideTo_::flux && t == CIRCLE && !(free && P[p::mass] > 0)) return to;
   if (to == slideTo_::mass && free) return to;
@@ -1141,6 +1169,8 @@ void CftEngine::noteOn(int key, double velocity) {
                                                        {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB], (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
                                 : strip::Ends{};
   if (open) probe = HEAT;
+  // gauged part of the way to its orbifold (Gauge: Ring), a circle has no operator probe or boundary state built here either
+  if (theory == CIRCLE && !open && P[p::gauge] > 0) probe = HEAT;
   // a free fermion with a mass is no conformal theory: no operator probe or boundary state here, so it is heated
   lock.set((int)P[p::lock]);
   const double strikeR = member.R > 0 ? member.R : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
@@ -1173,6 +1203,7 @@ void CftEngine::noteOn(int key, double velocity) {
     v->omega = std::clamp(P[p::rotation] + slideSpin(key, to), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
     v->flux = P[p::flux] + slideFlux(key, to);
     v->mass = P[p::mass] + slideMass(key, to);
+    v->gauge = P[p::gauge];
     v->ring.start(theory, probe == QUENCH, named, open, ends);
     v->probe = probe; v->primary = primary;
   }
@@ -1265,6 +1296,8 @@ void CftEngine::chunk(float *L, float *R, int n) {
     const double massTo = P[p::mass] + slideMass(v.key, to);
     v.mass = glideTo(v.mass, massTo, dt, R_GLIDE);
     if (std::fabs(v.mass - massTo) < MASS_LAND) v.mass = massTo;
+    v.gauge = glideTo(v.gauge, P[p::gauge], dt, R_GLIDE);
+    if (std::fabs(v.gauge - P[p::gauge]) < GAUGE_LAND) v.gauge = P[p::gauge];
     const double omega = v.omega;
     v.bend = glideTo(v.bend, wheelR * expr.bendOf(v.key), dt, B_GLIDE);
     v.press.follow(v.down ? presses.of(v.key) : 0, n, fs);
@@ -1275,7 +1308,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
-      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, massOf(v, lnTarget), dual);
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, massOf(v, lnTarget), dual, v.gauge);
       // (its states each ring at a phase of their own, so only how far apart the pickups are matters)
       k = v.ring.lines(v.K, thetaL + thetaR, scratch, {keys, freqs, amps, cpsi, spsi});
       for (int j = 0; j < k; j++) { lre[j] = 1; lim[j] = 0; }

@@ -229,15 +229,27 @@ export async function wasmModel() {
     movingFamilies: (t, R, D, max = 4000, flux = 0) => call(5, max, (at) => x.cft_moving_families(T(t), R, D, at, max, flux)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
     // what a ring plays, as the engine does: { lines: [{ key, f, amp, cpsi, spsi }], kT, beta, crossed, direct }
     // (mass: μ = mL/2π, on the Ising model and the Dirac point: massive below; dual: in its S-dual channel, the ring at
-    // β′ = 4π²/(β(1 − Ω²)) turning the other way, where it has one: then crossed, beta β′ and direct β)
-    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, flux = 0, mass = 0, dual = false } = {}) {
+    // β′ = 4π²/(β(1 − Ω²)) turning the other way, where it has one: then crossed, beta β′ and direct β; gauge: the circle
+    // gauged that far to its orbifold, 2dcft-gauge.h)
+    ring({ theory = 'circle', R = 1, omega = 0, f = 261.63, eps = 1, fmax = 20000, K = 96, theta = 0, flux = 0, mass = 0, dual = false, gauge = 0 } = {}) {
       let kT = 0, beta = 0, crossed = 0, direct = 0;
       const lines = call(5, K + 1, (at) => {
-        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at, flux, mass, dual ? 1 : 0);
+        const n = x.cft_ring_lines(T(theory), R, omega, f, eps, fmax, K, theta, at, flux, mass, dual ? 1 : 0, gauge);
         [kT, beta, crossed, direct] = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 4);
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
       return { lines, kT, beta, crossed: crossed > 0, direct };
+    },
+    // the circle gauged g of the way to its orbifold (2dcft-gauge.h): the mixture (1 − g) Z_circle + g Z_orb's ensemble,
+    // the β of a mean Δ, and its fixed lines (each Δ's states on the circle and on the orbifold)
+    gauge: {
+      ensemble(R, beta, omega = 0, g = 0) {
+        x.cft_gauge_ensemble(R, beta, omega, g, s.at);
+        const [Z, mean, slope, h, hb, spin] = s.f64(6);
+        return { Z, mean, slope, h, hb, spin };
+      },
+      beta: (R, mean, omega = 0, g = 0) => x.cft_gauge_beta(R, mean, omega, g),
+      lines: (D = 64, max = 8000) => call(4, max, (at) => x.cft_gauge_lines(D, at, max)).map(([key, d, circle, orbifold]) => ({ key, d, circle, orbifold })),
     },
     // the free fermions a mass takes off criticality (2dcft-massive.h): kind 'ising' or 'dirac' (kind(t, R): which, or
     // null), μ = mL/2π, energies in 2π/L over the NS vacuum; flux: Φ/Φ₀ through the ring, which the Dirac fermion's
