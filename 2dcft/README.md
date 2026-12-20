@@ -94,7 +94,13 @@ The views choose too. Click a theory in **Theory space** to play it (a point on 
 orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
 table to strike with its primary, or a state in **States** to strike with the primary whose family
 holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
-for the right pickup, the left half for the left).
+for the right pickup, the left half for the left). Ring shows the boundary conditions too, where they act, and
+changes them there: an open strip's ends a and b at its cut, and the boundary state |B⟩ a quench lets the ring go
+from in its middle. Tap a minimal model's tag for its next boundary state (‹ and › step back and on); tap a brane's
+tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round.
+Places round a circle are angles in degrees, whichever circle it is: a pickup's round the ring from the strike point,
+a brane's φ = X/R round the target from X = 0 (Brane position; a Neumann brane's Wilson line θ round the dual circle),
+0° to 180°. When a primary strikes the ring, **States** circles its state, and the Kac table its cells.
 
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
 the Virasoro algebra gives its lines warm); every probe on the circle (a free boson); on the
@@ -632,14 +638,15 @@ holds it, the same way, staying the boundary state's at each energy.
 * **The orbifold:** at either end of the segment a fractional brane (Oshikawa and Affleck): half the
   circle's, and 1/√2 of the twisted sector's Ishibashi state, e^(−β/8) / Π_k (1 − e^(−β(2k − 1))),
   the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts. Brane position moves
-  it inside, x of the way to the far end (X = xπR): there it is a bulk brane, a brane and its mirror
-  image, (|D(xπR)⟩ + |D(−xπR)⟩)/√2. Its momentum m gets the phases e^(±iπmx), so it is held by
-  2cos²(πmx) = 1 + cos(2πmx) of the circle's, and it holds no twisted state:
-  (1/(√2 r)) [Σ_m e^(−βm²/(2r²)) + Σ_m cos(2πmx) e^(−βm²/(2r²))] / Π_k (1 − e^(−2βk)). Halfway
-  (x = ½) only even momenta are left, the ladder 4, 16, 36 … × the note; at x = ⅓ every third at
+  it inside, to the angle φ = X/R round the target, from 0° at one end to 180° at the other
+  (X = πR): there it is a bulk brane, a brane and its mirror image, (|D(Rφ)⟩ + |D(−Rφ)⟩)/√2. Its
+  momentum m gets the phases e^(±imφ), so it is held by 2cos²(mφ) = 1 + cos(2mφ) of the circle's,
+  and it holds no twisted state:
+  (1/(√2 r)) [Σ_m e^(−βm²/(2r²)) + Σ_m cos(2mφ) e^(−βm²/(2r²))] / Π_k (1 − e^(−2βk)). Halfway
+  (φ = 90°) only even momenta are left, the ladder 4, 16, 36 … × the note; at 60° every third at
   full strength and the rest at a quarter. Off an end the twisted lines go at once: the bulk brane
   at a fixed point is the sum of the two fractional branes there, whose twisted parts cancel. With
-  Neumann the same holds in the frame 1/r, x then the Wilson line round the circle (θ = xπ).
+  Neumann the same holds in the frame 1/r, φ then the Wilson line θ round the circle.
 
 Cardy's condition fixes the weights: the same amplitude, times the vacuum's e^(β/12), read in the
 other channel (q̃ = e^(−2π²/β)) must be the partition function of open strings on a strip, whole
@@ -1058,9 +1065,10 @@ is built:
   BC ε's χ_⅖ + χ_7/5, A to AB σ's χ_1/15, A to free χ_⅛ + χ_13/8 (Cardy 1989), free to free
   χ₀ + χ₃ + 2χ_⅔ and A to the new boundary χ_1/40 + χ_21/40 (Affleck, Oshikawa and Saleur). Unlike
   a quench, (x, a) and (h_A − x, a) are different ends here: their strips with a third end differ.
-* **The circle:** a Dirichlet end is a D-brane at a point X = πR·at, a Neumann end a brane wrapped
-  round the circle with a Wilson line θ = π·at (Polchinski). Two Dirichlet ends hold the strings
-  stretched from one to the other, w + δ times round, δ = (at_a − at_b)/2, h = r²(w + δ)² + N with
+* **The circle:** a Dirichlet end is a D-brane at a point X = Rφ, φ its Brane position (0° to
+  180°), a Neumann end a brane wrapped round the circle with a Wilson line θ, its Brane position
+  then (Polchinski). Two Dirichlet ends hold the strings stretched from one to the other, w + δ
+  times round, δ = (φ_a − φ_b)/360°, h = r²(w + δ)² + N with
   p(N) oscillations, in the frame r = max(R, 1/R); two Neumann ends the T-dual, (w + δ)²/r² + N.
   Seen as the cylinder, the two branes' states hold every momentum (winding), each with a phase
   cos(2πmδ) from their distance apart, which Poisson's sum turns into the stretched strings. One end
@@ -1070,7 +1078,7 @@ is built:
   end b's brane stretches the strings that wind one way round and shortens the others: each pair of
   winding lines splits, one coming down and one going up, while the oscillations stay.
 * **The orbifold:** ends of one kind. A brane away from the segment's ends is a brane and its image,
-  so its strings reach b and b's image: two lattices, at (at_a − at_b)/2 and (at_a + at_b)/2. A
+  so its strings reach b and b's image: two lattices, at δ = (φ_a − φ_b)/360° and (φ_a + φ_b)/360°. A
   fractional brane, at either end of the segment, holds half a brane's strings: to the same end
   every w ≠ 0 once and the even oscillations (½(p(N) + c_N), c from Π 1/(1 + qᵏ)), to the other end
   the strings stretched half way round, w + ½ for w ≥ 0; a bulk brane to a fractional one, one lattice.
@@ -1078,7 +1086,8 @@ is built:
 T, O and I, and the theories past c = 1, have no strip here (their boundary states are not built),
 and play their ring.
 
-The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there.
+The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there, each
+with a tag that names its boundary condition and changes it (a brane's with a dial of the target).
 **Lines** names its ends. **States** draws its open strings: across, on a minimal model the
 representation each is in (at its h), on the two lines how far it is stretched (w + δ), and Δ over
 the gap up. **Spectral flow** draws its levels over its gap against R on the two lines, flat on a
