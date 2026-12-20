@@ -738,7 +738,7 @@ const hotColour = (kT) => {
 };
 // The boundary conditions, drawn where they act and changed there: an open strip's ends a and b at its cut, and the
 // boundary state |B⟩ a quench lets the ring go from in its middle (and as a dashed ring round it, until the strike lets
-// it go). Each tag is the controls', what the next strike takes (dashed where the ring ringing now has another). A
+// it go). Each tag is the controls', which a ringing ring follows (2dcft-engine.cpp CftEngine::follow). A
 // brane on the two lines is a small dial of its target at its end (the circle; the orbifold's segment, its upper half,
 // its fixed points the ends, as String draws them), its place the angle φ = X/R round it, from the right anticlockwise
 // (Brane position): a Dirichlet brane a needle to φ, a Neumann brane the whole rim lit with its Wilson line θ a ring on
@@ -751,15 +751,14 @@ const TAG_H = 18, TAG_STEP = 15;
 const tagWidth = (ctx, text, steps) => { ctx.font = '11px system-ui, sans-serif'; return ctx.measureText(text).width + 14 + (steps ? 2 * TAG_STEP : 0); };
 // a tag: its text in a box beside x (align: 'right' ends it there, 'left' starts it there, 'center' centres it), centred
 // on y; tap acts on a tap on its text, step(±1) on ‹ and › either side of it
-function ringTag(ctx, id, x, y, text, align, { tap = null, step = null, dashed = false } = {}) {
+function ringTag(ctx, id, x, y, text, align, { tap = null, step = null } = {}) {
   const steps = !!step && !inPlugin, bw = tagWidth(ctx, text, steps), l = align === 'right' ? x - bw : align === 'center' ? x - bw / 2 : x, t = y - TAG_H / 2;
   const acts = !inPlugin && (tap || step);
   ctx.save();
   ctx.fillStyle = css('--panel'); ctx.globalAlpha = 0.9;
   ctx.beginPath(); ctx.roundRect(l + 0.5, t + 0.5, bw - 1, TAG_H - 1, TAG_H / 2); ctx.fill();
   ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = acts ? css('--accent-2') : css('--line');
-  if (dashed) ctx.setLineDash([3, 3]);
-  ctx.stroke(); ctx.setLineDash([]);
+  ctx.stroke();
   ctx.fillStyle = css('--text'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, l + bw / 2, y + 0.5);
   if (steps) {
@@ -788,26 +787,25 @@ function ringDial(ctx, x, y, r, end, orbifold, turn) {
 }
 // What the view shows of the boundary conditions, from the controls: ends (a strip's a and b) or all (a quench's one
 // boundary state), each with the controls it sets, drawn as the ring is: an S-dual quench is a strip with its state at
-// both ends, and an S-dual strip (a, a) a quench of a, and each change then moves a and b alike. differs: the ring ringing
-// now has another. None where the ring drawn is not the controls' kind of strike, or is another theory's.
+// both ends, and an S-dual strip (a, a) a quench of a, and each change then moves a and b alike. None where the ring
+// drawn is not the controls' kind of strike, or is another theory's.
 // (a strip's ends, End a and End b in The ring; a quench's boundary state, in The key)
 const END_A = { brane: 'braneA', at: 'braneAtA', r: 'cardyRA', s: 'cardySA' }, END_B = { brane: 'braneB', at: 'braneAtB', r: 'cardyRB', s: 'cardySB' };
 const QUENCH = { brane: 'brane', at: 'braneAt', r: 'cardyR', s: 'cardyS' };
 function boundaryShown(P, ring) {
   const t = ring.theory;
   if (t !== theoryOf(P) || ring.mass || ring.gauge) return null;
-  const keysB = t === 'orbifold' ? { ...END_B, brane: 'braneA' } : END_B, named = (b) => endName(t, b);
-  const out = (shown, was) => ({ ...shown, differs: !!(ring.live && was && was.some(([x, y]) => named(x) !== named(y))) });
+  const keysB = t === 'orbifold' ? { ...END_B, brane: 'braneA' } : END_B;
   if (opened(P)) {
     const { a, b } = stripEnds(P), kept = model.stripKept(t, a, b);
-    if (ring.strip) return out({ ends: [{ end: kept.a, keys: [END_A] }, { end: kept.b, keys: [keysB] }], quench: false }, [[ring.strip.a, kept.a], [ring.strip.b, kept.b]]);
-    if (ring.probe === 'quench') return out({ all: { end: kept.a, keys: [END_A, keysB] }, quench: false }, [[ring.boundary, kept.a]]);
+    if (ring.strip) return { ends: [{ end: kept.a, keys: [END_A] }, { end: kept.b, keys: [keysB] }], quench: false };
+    if (ring.probe === 'quench') return { all: { end: kept.a, keys: [END_A, keysB] }, quench: false };
     return null;
   }
   if (probeOf(P) !== 'quench') return null;
   const B = keptQuench(P);
-  if (ring.strip) return out({ ends: [{ end: B, keys: [QUENCH] }, { end: B, keys: [QUENCH] }], quench: true }, [[ring.strip.a, model.stripKept(t, B, B).a]]);
-  if (ring.probe === 'quench') return out({ all: { end: B, keys: [QUENCH] }, quench: true }, [[ring.boundary, B]]);
+  if (ring.strip) return { ends: [{ end: B, keys: [QUENCH] }, { end: B, keys: [QUENCH] }], quench: true };
+  if (ring.probe === 'quench') return { all: { end: B, keys: [QUENCH] }, quench: true };
   return null;
 }
 // what a slot's tag and dial do: on the lines its tag turns the brane to the other kind, and its dial moves it (not a
@@ -866,7 +864,7 @@ animate(() => {
       const slot = shown?.ends[i], end = slot ? slot.end : ring.strip[name], acts = slot ? slotActions(P, t, slot, shown.quench) : {};
       if (onLine(t)) ringDial(ctx, ex, ey, DIAL, end, t === 'orbifold', acts.turn);
       else { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, 2 * Math.PI); ctx.fill(); }
-      if (R >= 40) ringTag(ctx, `end-${name}`, ex - sgn * (onLine(t) ? DIAL + 5 : 9), ey + 13, `${name}: ${slotText(t, end, shown?.quench)}`, sgn > 0 ? 'right' : 'left', { ...acts, dashed: shown?.differs });
+      if (R >= 40) ringTag(ctx, `end-${name}`, ex - sgn * (onLine(t) ? DIAL + 5 : 9), ey + 13, `${name}: ${slotText(t, end, shown?.quench)}`, sgn > 0 ? 'right' : 'left', acts);
     }
   }
   // a quench: held all round in its boundary state, until the strike lets it go
@@ -936,7 +934,7 @@ animate(() => {
     const inside = threaded ? cy + rf + 32 : cy + 24, fits = gw <= 2 * Math.sqrt(Math.max(0, (R - 9) ** 2 - (inside - cy + TAG_H / 2 + 2) ** 2));
     const ty = fits ? inside : cy + R + 14;
     if (dial) ringDial(ctx, cx - gw / 2 + DIAL, ty + (t === 'orbifold' ? DIAL / 2 : 0), DIAL, slot.end, t === 'orbifold', acts.turn);
-    ringTag(ctx, 'all', cx + gw / 2, ty, text, 'right', { ...acts, dashed: shown.differs });
+    ringTag(ctx, 'all', cx + gw / 2, ty, text, 'right', acts);
   }
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
@@ -983,8 +981,7 @@ animate(() => {
   const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? `quenched from ${quenchName(t, ring.boundary)}` : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
-  const next = shown?.differs ? ` · the dashed ${shown.ends ? 'ends are' : 'boundary state is'} the next strike’s` : '';
-  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}${next}`;
+  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}`;
 }, $('#ring'));
 // what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
 const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };

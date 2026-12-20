@@ -40,6 +40,7 @@ constexpr double MASS_TOL = 1e-5; // a ring whose mass glides has its ln⟨E⟩ 
 // gone (from under −60 dB, fading as any line that leaves).
 constexpr double GAUGE_LAND = 1e-6;
 constexpr double C_LAND = 1e-6; // (the generic theory's c, as a share of it)
+constexpr double TAU_LAND = 1e-6; // (and a ringing operator's pulse, Probe time)
 
 // A quench spreading between the pickups (Light cone): let go from a boundary state, the ring holds pairs of
 // quasiparticles leaving every point at once, one each way at v, so two points r apart (the shorter way round) are
@@ -104,15 +105,21 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b) {
 }
 
 void Ring::start(Theory t, bool quenched, const Boundary &b, bool opened, const strip::Ends &e) {
-  open = opened && strip::has(t); ends = open ? strip::kept(t, e) : strip::Ends{}; specAt = -1;
+  open = opened && strip::has(t);
   theory = t; quench = quenched && quenchable(t) && !open; beta = 0; direct = 0; crossed = false; encR = -1; encCut = -1; encA = -1; nMoving = 0; nFixed = 0; eps = 0; flux = 0; a = 0; solvedR = -1;
   kind = massive::NONE; mass = 0; gauge = 0; solvedG = 0; encG = -1;
-  bound = keptBoundary(t, quench, b);
+  place(b, e);
+}
+
+void Ring::place(const Boundary &b, const strip::Ends &e) {
+  ends = open ? strip::kept(theory, e) : strip::Ends{};
+  bound = keptBoundary(theory, quench, b);
   // the other channel: a quench's strip (B, B) where the theory has strips, a strip (a, a)'s quench of a; a heated ring's
   // its own at β′
-  dualable = open ? ends.a == ends.b : quench ? strip::has(t) : true;
-  specEnds = open ? ends : quench && dualable ? strip::kept(t, {bound, bound}) : strip::Ends{};
-  closed = open && dualable ? keptBoundary(t, true, ends.a) : Boundary{};
+  dualable = open ? ends.a == ends.b : quench ? strip::has(theory) : true;
+  specEnds = open ? ends : quench && dualable ? strip::kept(theory, {bound, bound}) : strip::Ends{};
+  closed = open && dualable ? keptBoundary(theory, true, ends.a) : Boundary{};
+  specAt = -1; // (a strip's spectrum made again at the next update)
 }
 
 double boundaryCode(const Boundary &b) {
@@ -1105,10 +1112,10 @@ bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
 } // namespace
 
 void CftEngine::Voice::clear() {
-  on = down = damped = retired = false;
-  count = 0; freeCount = SLOTS;
+  on = down = damped = false;
+  count = 0; freeCount = SLOTS; stale = 0; madeOver = -1;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; specTau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
@@ -1203,45 +1210,95 @@ double CftEngine::massOf(const Voice &v, double lnTarget) const {
   return v.mass;
 }
 
+// The ring a strike on key makes now, as the controls name it.
+CftEngine::Named CftEngine::named(int key) const {
+  Named n;
+  const Member member = memberOf(P.data());
+  n.theory = member.theory; n.fixedR = member.R;
+  // (the generic theory has T + T̄ alone: whatever the Probe says, it strikes)
+  Probe probe = n.theory == GENERIC ? ENERGY : probeOf(P[p::probe]);
+  // a primary's operator, as the controls name it
+  const Primary asked = keptPrimary(n.theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
+  if (n.theory != GENERIC && !probeExists(probe, n.theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
+  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
+  // and End b, beside Shape): heated
+  n.open = std::lround(P[p::shape]) == shape_::strip && strip::has(n.theory);
+  // (a brane's place: its position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
+  if (n.open) n.ends = strip::kept(n.theory, {{std::lround(P[p::braneA]) == braneA_::neumann, P[p::braneAtA] / 180, (int)std::lround(P[p::cardyRA]), (int)std::lround(P[p::cardySA])},
+                                               {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}});
+  if (n.open) probe = HEAT;
+  // gauged part of the way to its orbifold (Gauge: Ring), a circle has no operator probe or boundary state built here either
+  if (n.theory == CIRCLE && !n.open && P[p::gauge] > 0) probe = HEAT;
+  // a free fermion with a mass is no conformal theory: no operator probe or boundary state here, so it is heated
+  // (a key's own slide can move the mass: a key of its own, then; key −1, none)
+  const double R = n.fixedR > 0 ? n.fixedR : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
+  n.bySlide = probe != HEAT && massive::kindOf(n.theory, R) != massive::NONE;
+  if (n.bySlide && P[p::mass] + slideMass(key, slideTarget(n.theory, R)) != 0) probe = HEAT;
+  n.probe = probe;
+  n.primary = probe == PRIMARY ? asked : Primary{};
+  // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
+  n.bound = keptBoundary(n.theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
+  return n;
+}
+
+// A ringing ring follows the controls, as its radius does: held, a key's sound changes as the settings do (Jesse,
+// 2026-12-20). A brane's place (a strip's end's, or the orbifold's quench's) glides there as the radius does, the
+// strip's lines moving with it. Anything else the controls name (the theory, the shape, an end's or the boundary
+// state's kind or Cardy state, the probe or its operator) makes the ring over into the one a strike would make now,
+// holding the energy its lines hold: heated or quenched, that energy shared out again; an operator's, its lines as the
+// operator would have left them, as far cooled as the last operator's were (struck by heat, as just struck), holding
+// it (Voice::held). Its old lines hold while the new ones swell in from START, over STALE_HOLD, then fade out as any
+// line that leaves (SWELL_T): no strike, no hit, its power held within a dB or two through it.
+constexpr double STALE_HOLD = 0.006; // s
+constexpr double AT_LAND = 1e-4;     // a gliding brane's place lands once within this (of the half turn, 0.018°) of where it goes
+void CftEngine::follow(Voice &v, const Named &n, double dt) {
+  Ring &g = v.ring;
+  const auto placeless = [](Boundary b) { b.at = 0; return b; };
+  const bool sameKind = g.theory == n.theory && v.fixedR == n.fixedR && v.probe == n.probe && v.primary == n.primary && g.open == n.open && placeless(g.bound) == placeless(n.bound) &&
+                        placeless(g.ends.a) == placeless(n.ends.a) && placeless(g.ends.b) == placeless(n.ends.b);
+  if (sameKind) {
+    if (g.bound == n.bound && g.ends == n.ends) return;
+    const auto glide = [&](double now, double to) { const double x = glideTo(now, to, dt, R_GLIDE); return std::fabs(x - to) < AT_LAND ? to : x; };
+    Boundary b = g.bound; b.at = glide(b.at, n.bound.at);
+    strip::Ends e = g.ends; e.a.at = glide(e.a.at, n.ends.a.at); e.b.at = glide(e.b.at, n.ends.b.at);
+    g.place(b, e);
+    return;
+  }
+  const bool wasOp = v.probe != HEAT && v.probe != QUENCH, isOp = n.probe != HEAT && n.probe != QUENCH;
+  const double holds = wasOp ? v.holds : v.eps; // (what its lines hold)
+  if (n.fixedR != v.fixedR) v.lnR = n.fixedR > 0 ? fd::log(n.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
+  v.fixedR = n.fixedR;
+  if (n.theory != GENERIC) v.charge = 0;
+  else if (g.theory != GENERIC) v.charge = generic::keptC(P[p::charge]);
+  g.start(n.theory, n.probe == QUENCH, n.bound, n.open, n.ends);
+  v.probe = n.probe; v.primary = n.primary;
+  v.eps = holds;
+  if (isOp) {
+    if (!wasOp) v.cooled = 0;
+    v.holds = holds; v.held = holds > 0; v.tau = v.specTau = P[p::pulse]; v.specR = -1;
+  } else { v.cooled = 0; v.holds = 0; v.held = false; }
+  v.coneBeta = -1; // (a quench's front from the strike, as wide as the τ₀ it holds now: chunk)
+  // its lines, sounding or stale, all stale now
+  for (int i = 0; i < v.count + v.stale; i++) {
+    const int s = v.order[i];
+    if (!v.fading[s]) { v.fading[s] = true; v.gone[s] = v.amp[s] * 1e-3; }
+    v.target[s] = v.gone[s];
+  }
+  v.stale += v.count; v.count = 0; v.madeOver = 0;
+}
+
 // A strike leaves energy in the key's ring: the hardest strike's times the velocity squared, as a
-// mallet's kinetic energy goes. A ring still hot from the last takes it on top (energies add), if it
-// is a ring of the theory (at the radius its family pins, if one does) and the probe the controls now name; one of another (a preset or the
-// controls changed since it was struck) is let go as at key-up, and the strike makes a new ring.
+// mallet's kinetic energy goes. A ring still ringing takes it on top (energies add), made over first if the controls
+// have changed since its last chunk (follow).
 void CftEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key > 127 || !(velocity > 0)) return;
   presses.reset(key);
-  const Member member = memberOf(P.data());
-  const Theory theory = member.theory;
-  // (the generic theory has T + T̄ alone: whatever the Probe says, it strikes)
-  Probe probe = theory == GENERIC ? ENERGY : probeOf(P[p::probe]);
-  // a primary's operator, as the controls name it
-  const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
-  if (theory != GENERIC && !probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
-  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
-  // and End b, beside Shape): heated
-  const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
-  // (a brane's place: its position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
-  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::braneA]) == braneA_::neumann, P[p::braneAtA] / 180, (int)std::lround(P[p::cardyRA]), (int)std::lround(P[p::cardySA])},
-                                                       {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
-                                : strip::Ends{};
-  if (open) probe = HEAT;
-  // gauged part of the way to its orbifold (Gauge: Ring), a circle has no operator probe or boundary state built here either
-  if (theory == CIRCLE && !open && P[p::gauge] > 0) probe = HEAT;
-  // a free fermion with a mass is no conformal theory: no operator probe or boundary state here, so it is heated
   lock.set((int)P[p::lock]);
-  const double strikeR = member.R > 0 ? member.R : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
-  const int to = slideTarget(theory, strikeR);
-  if (probe != HEAT && P[p::mass] + slideMass(key, to) != 0 && massive::kindOf(theory, strikeR) != massive::NONE) probe = HEAT;
-  const Primary primary = probe == PRIMARY ? asked : Primary{};
-  // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
-  const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
+  const Named n = named(key);
   Voice *v = nullptr;
-  for (Voice &x : voices) {
-    if (!x.on || x.retired || x.key != key) continue;
-    if (x.ring.theory == theory && x.fixedR == member.R && x.probe == probe && x.ring.bound == named && x.primary == primary && x.ring.open == open && x.ring.ends == ends) { v = &x; break; }
-    x.retired = true; x.down = false; if (!sustain) x.damped = true;
-  }
-  if (!v) {
+  for (Voice &x : voices) if (x.on && x.key == key) { v = &x; break; }
+  if (v) follow(*v, n, INFINITY);
+  else {
     for (Voice &x : voices) if (!x.on) { v = &x; break; }
     if (!v) { // every ring rings: the coolest goes
       v = &voices[0];
@@ -1254,15 +1311,16 @@ void CftEngine::noteOn(int key, double velocity) {
     v->fKey = keyFreq(key) * tuningOf(P.data()).ratio(key);
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * expr.bendOf(key);
-    v->fixedR = member.R;
-    v->lnR = member.R > 0 ? fd::log(member.R) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
+    v->fixedR = n.fixedR;
+    v->lnR = n.fixedR > 0 ? fd::log(n.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
+    const int to = slideTarget(n.theory, n.fixedR > 0 ? n.fixedR : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)))));
     v->omega = std::clamp(P[p::rotation] + slideSpin(key, to), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
     v->flux = P[p::flux] + slideFlux(key, to);
     v->mass = P[p::mass] + slideMass(key, to);
     v->gauge = P[p::gauge];
-    v->charge = theory == GENERIC ? generic::keptC(P[p::charge]) : 0;
-    v->ring.start(theory, probe == QUENCH, named, open, ends);
-    v->probe = probe; v->primary = primary;
+    v->charge = n.theory == GENERIC ? generic::keptC(P[p::charge]) : 0;
+    v->ring.start(n.theory, n.probe == QUENCH, n.bound, n.open, n.ends);
+    v->probe = n.probe; v->primary = n.primary;
   }
   const double add = P[p::energy] * velocity * velocity;
   if (v->probe != HEAT && v->probe != QUENCH) {
@@ -1270,7 +1328,7 @@ void CftEngine::noteOn(int key, double velocity) {
     // outlasts the overtones, a soft strike on a ring whose overtones had gone took that ring's age, and was barely heard)
     const double was = v->holds;
     v->cooled = was + add > 0 ? v->cooled * was / (was + add) : 0;
-    v->tau = P[p::pulse];
+    v->tau = v->specTau = P[p::pulse];
     v->holds = was + add;
     if (was > 0) { v->eps = was + add; v->held = true; } // (the next chunk sets eps so that the lines hold it)
     else v->eps += add;
@@ -1343,8 +1401,11 @@ void CftEngine::chunk(float *L, float *R, int n) {
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
   lock.set((int)P[p::lock]); // the Radius's rational lock (its table built again only when it changes)
+  const Named asNamed = named(-1); // (what the controls name for every key: named)
   for (Voice &v : voices) {
     if (!v.on) continue;
+    // what it is, as the controls name it now (follow)
+    follow(v, asNamed.bySlide ? named(v.key) : asNamed, dt);
     // the radius, the rim speed (Rotation, or the note's own slide) and the size, gliding; the
     // energy: cooling, the damper, the heater
     const double lnTarget = v.fixedR > 0 ? fd::log(v.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
@@ -1381,7 +1442,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (thetaL + thetaR == 0) for (int j = 0; j < k; j++) { cpsi[j] = 1; spsi[j] = 0; }
       // a quench, with the pickups apart, as its front reaches them (Light cone: quenchCorrelation): each line at
       // ±φ/2 at the two, φ its own phase times 1 − η (not in its S-dual channel: that is a strip, with no light cone)
-      if (v.since == 0) v.coneBeta = v.ring.beta;
+      if (v.since == 0 || v.coneBeta < 0) v.coneBeta = v.ring.beta;
       const double apart = std::min(thetaL + thetaR, TAU - (thetaL + thetaR));
       if (v.probe == QUENCH && v.ring.playsQuench() && v.ring.quench && apart > 0 && P[p::lightCone] > 0) {
         const double c = quenchCorrelation(v.since, apart, v.coneBeta, P[p::lightCone]);
@@ -1394,7 +1455,14 @@ void CftEngine::chunk(float *L, float *R, int n) {
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
       // (cooled counts the note's e-folds); a press keeps striking it, so its lines are partly fresh. The press goes by
-      // the energy the lines hold, as a strike does (Voice::holds), and sets what they are to hold this chunk, to
+      // the energy the lines hold, as a strike does (Voice::holds), and sets what they are to hold this chunk, to. Probe
+      // time is followed as it rings, gliding (in ln τ, as the radius in ln R): its lines as the pulse would have left
+      // them, holding what they hold.
+      if (v.tau != P[p::pulse]) {
+        v.tau = fd::exp(glideTo(fd::log(v.tau), fd::log(P[p::pulse]), dt, R_GLIDE));
+        if (std::fabs(v.tau - P[p::pulse]) < TAU_LAND * P[p::pulse]) v.tau = P[p::pulse];
+        v.held = true;
+      }
       const double H = v.holds;
       double to = v.held ? H : 0; // (0: what eps gives them)
       if (H < heat) {
@@ -1412,19 +1480,19 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double note = probeNote(v.probe, t, R, v.primary);
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
       // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius;
-      // so too the rim speed, the flux, the pickups, the Ring temperature and the generic theory's c (a change of the
-      // pickups or the temperature would otherwise have every ring's spectrum computed again in one chunk)
+      // so too the rim speed, the flux, the pickups, the Ring temperature, the generic theory's c and the pulse (a change
+      // of the pickups or the temperature would otherwise have every ring's spectrum computed again in one chunk)
       const int turn = static_cast<int>(&v - voices.data());
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
       const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
       const int opL = earOpOf(earL, v.probe, t);
       const Ear ears[2] = {{-thetaL, readL, opL}, {thetaR, readR, earOpOf(earR, v.probe, t), mirrored && mirrorFlips(readL, opL)}};
-      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC) && (chunks + turn) % every == 0)) {
-        v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge;
+      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC || v.tau != v.specTau) && (chunks + turn) % every == 0)) {
+        v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge; v.specTau = v.tau;
       }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.tau, v.specA, v.fKey, v.specC);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.specTau, v.specA, v.fKey, v.specC);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi, lre, lim}, &total, a);
       if (to > 0 && total > 0) { // the lines made to hold it (their power in proportion to eps, their shape cooled's alone)
@@ -1433,7 +1501,10 @@ void CftEngine::chunk(float *L, float *R, int n) {
         for (int j = 0; j < k; j++) amps[j] *= sa;
       }
       v.holds = total; v.held = false;
-      if (!(total > EPS_END)) { v.clear(); continue; }
+      if (!(total > EPS_END)) {
+        if (v.stale == 0) { v.clear(); continue; }
+        k = 0; // (made over into a ring with nothing to play: what it was fades out first)
+      }
       v.ring.R = R; v.ring.f = f0; v.ring.eps = v.eps; v.ring.omega = omega; v.ring.flux = v.flux;
     }
 
@@ -1469,7 +1540,17 @@ void CftEngine::chunk(float *L, float *R, int n) {
       }
     }
     // a faded slot that came back as a new line is fine: it was freed above and taken again
-    v.count = m;
+    // and what it was before it was made over (follow): matched to none, held over STALE_HOLD, then fading out, after
+    // these in order
+    const int sorted = m;
+    for (int i = 0; i < v.stale; i++) {
+      const int s = v.order[v.count + i];
+      if (v.amp[s] <= v.gone[s]) { v.free[v.freeCount++] = s; continue; } // faded
+      merged[m++] = s;
+    }
+    v.count = sorted; v.stale = m - sorted;
+    const bool hold = v.madeOver >= 0 && v.madeOver < STALE_HOLD;
+    v.madeOver = v.stale > 0 ? v.madeOver + dt : -1;
     for (int i = 0; i < m; i++) v.order[i] = merged[i];
 
     // the oscillators: z turns by e^(iω) and grows by g a sample, from amp toward its target over the
@@ -1486,7 +1567,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
     bool stereo = false, leftOne = true;
     for (int j = 0; j < m; j++) {
       const int s = v.order[j];
-      const double goal = attack ? v.target[s] : std::clamp(v.target[s], v.amp[s] / most, v.amp[s] * most);
+      const double goal = j >= sorted && hold ? v.amp[s] : attack && j < sorted ? v.target[s] : std::clamp(v.target[s], v.amp[s] / most, v.amp[s] * most);
       const double g = v.amp[s] > 0 ? fd::pow(goal / v.amp[s], 1.0 / n) : 1;
       if (v.w[s] != v.wAt[s]) { v.wAt[s] = v.w[s]; v.wc[s] = fd::cos(v.w[s]); v.ws[s] = fd::sin(v.w[s]); }
       cr[j] = g * v.wc[s]; ci[j] = g * v.ws[s];

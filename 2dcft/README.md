@@ -619,9 +619,24 @@ e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first, an
 than its note alone would say. Struck again as it rings, the new strike's energy adds to what its
 lines still hold, so a soft strike on a ring whose overtones have gone sounds as fresh as it would
 alone. A press keeps striking: the lines hold at the heater's energy, partly fresh, coming up to it
-as soon as they hold less. Probe, like Theory, applies to new notes: a ringing key keeps
-the theory and the probe that struck it, and struck again after either has changed it lets that ring
-go as at key-up and starts a new one.
+as soon as they hold less. Probe time is followed as a key rings, gliding as the radius does (in ln τ,
+about 50 ms): the lines become those the new pulse would have left, as far cooled, holding the energy
+they hold.
+
+**A ringing key follows the controls.** Held (or let go and still ringing), a key's sound changes as
+the settings do, not only at the next strike. The radius, rotation, flux, mass, Gauge, c, Ring
+temperature, cooling, pickups and Channel always did; now every other setting of the ring does too. A brane's
+place (a strip's end, or the quench's brane along the orbifold) glides there as the radius does, and
+the lines move with it. Anything else (the Family and its theory, the Shape, an end's kind or Cardy
+state, the Probe, its operator, the quench's boundary state) makes the ring over into the one a strike
+would make now, holding the energy its lines hold: heated or quenched, that energy shared out again
+among the new ring's states (a heated ring's lines are its energy's alone, so it is then line for line
+the ring a strike of the new kind would have left); an operator's lines as the new operator would have
+left them, as far cooled as the last operator's were (or, from heat, as just struck), holding it. Its
+old lines hold for 6 ms while the new ones swell in, then fade out over 10 ms, as any line that leaves:
+no strike, no hit, and the power never dips (the tests check it within 2 dB, 10 ms at a time). Struck
+again, a strike adds to what it holds, as it always has. The Strike energy and the velocity are the
+strike's own, and apply to the next one.
 
 **A quench** is the fifth Probe: the ring held in a conformal boundary state |B⟩, the same boundary
 condition at every point round it, and let go, Calabrese and Cardy's global quench. A real initial
@@ -1418,7 +1433,9 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   alike). The boundary states at R = 1 that SU(2) adds (a continuous family between Dirichlet and
   Neumann) are not offered, and T, O and I's boundary states (SU(2)₁'s, divided by the solid's group)
   are not built: there a Quench heats. A quenched ring stays the smoothed boundary state as it cools;
-  it never thermalises. A change of boundary state applies to new notes.
+  it never thermalises. A change of boundary state as it rings makes it over into a ring quenched
+  from the new state, holding its energy, as if it had been quenched from it at the strike (its
+  light cone too, which spreads from the strike).
 * **The String draws a warm ring's pulses as a cold ring's**, over the ring's heat (its field's
   waves, or an even glow). Their exact shape on a warm ring needs the torus's three-point function
   ⟨O T O⟩, which is not computed. Its field is one coherent state's mean, without the vacuum's
