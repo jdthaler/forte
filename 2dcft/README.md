@@ -31,7 +31,10 @@ between them, its chord the fusion of its two ends. And any of them can be heard
 channel**, the same partition function with space and time swapped: a hot ring as the cold one
 with its Z, a quench as the strip between two copies of its boundary state. And the circle can be
 **gauged** part of the way to its orbifold, its reflection X → −X made a gauge symmetry by degrees:
-the states it turns over fade as the twisted strings come in. Nothing is sampled: every line is a state of the theory, counted
+the states it turns over fade as the twisted strings come in. A quench spreads, too: let go, the
+ring is correlated only inside a **light cone** that grows from every point at the speed of light,
+and with the pickups apart its sound starts wide and draws into the middle as the front reaches
+them. Nothing is sampled: every line is a state of the theory, counted
 exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -64,7 +67,9 @@ The controls come in four groups, each one part of the physics, and each drawn b
   press holds it at, the damper at key-up and what a slide moves.
 * **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
   point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
-  under T + T̄ an operator of its own (§8, the end).
+  under T + T̄ an operator of its own (§8, the end). Under a quench, **Light cone** slows the front
+  that spreads from the boundary state, so that the two ears are heard coming into step as it
+  reaches them (§16).
 
 **Probe** offers only what the theory has. The modulus is offered on the circle and the orbifold
 (∂X∂̄X, which moves R) and on T, O and I (their only (1, 1) operator, Σ JᵃJ̄ᵃ); the minimal models
@@ -1139,6 +1144,41 @@ A gauged ring is heated, and holds no flux (the reflection takes Φ to −Φ, so
 has no reflection to gauge) and no mass: Flux and Mass are hidden while Gauge is up, and a slide
 turns the ring. Rotation turns it as it turns the circle.
 
+### 16. A quench's light cone
+
+A quench (§8) is heard through the states its boundary state holds, and they all have spin 0, so a
+quenched ring settles with both pickups hearing it alike. But it does not start that way. Let go
+from e^(−τ₀H)|B⟩, the ring behaves as if every point sent out a pair of quasiparticles, one each
+way at the speed of light v, entangled with each other and with nothing else (Calabrese and Cardy
+2006). Two points r apart (the shorter way round) are then uncorrelated, each in step only with
+its own boundary, until the pair from halfway between them reaches both, at t* = r/2v; after it
+they are correlated as the settled ring is. The step from one to the other runs through the
+cross-ratio of their two-point function,
+
+  η = e^(πt/τ₀) / (e^(πr/2τ₀) + e^(πt/τ₀)) = 1 / (1 + e^(−π(t − t*)/τ₀))   (v = 1, r and t ≫ τ₀),
+
+as wide as τ₀, so a softer quench (a longer τ₀, β = 2τ₀ in the units of §2) has a softer front.
+
+At v the front is far too fast to hear: the farthest the pickups can be, half the ring apart, it
+reaches them at L/4v, which is Δ_gap/4 of the note's period (2πv Δ_gap/L is its angular
+frequency), under a quarter of a period. So **Light cone** slows it: T is the time the front takes
+to reach pickups opposite each other, a quarter of the ring each way, so pickups θ apart (the
+shorter way, in radians) meet it at t* = Tθ/π, and τ₀ = β/2 in units of L/2πv is a time βT/π in
+it. Before the front each pickup is in step with its own part of the ring and not with the other:
+each line is heard by the two at a phase of its own, φ, random from line to line, half each way,
+so the quench starts as a wide stereo image. As the front reaches them φ shrinks as 1 − η, and the
+lines draw into the middle, where they stay. The pickups together hear it in the middle throughout,
+and Light cone at 0 plays it at v, at once. **Ring** draws the front, white inside the ring, growing
+from halfway between the pickups until it meets them.
+
+The phase is a picture of the correlation, not a computation of it. A quench is the same at every
+point round the ring, so the mean of any operator is the same at both pickups at every moment;
+what the light cone moves is their connected correlation, the fluctuations each one hears, its
+own before the front and shared after it. The model keeps the lines' powers (the energy each holds,
+which the light cone does not move) and stands for that correlation by their phases between the
+ears: at random before the front, in step after it. A quench heard in its S-dual channel (§14) is a
+strip, with no light cone, and plays as before.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1214,6 +1254,14 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   orbifold's operators and boundary states mixed with the circle's, its matrix elements between the
   two theories' states. Nor does it take a mass: the massive orbifold is not built (the Dirac
   point's masses are both even under the reflection, so it exists).
+* **A quench's light cone is slowed, and heard in phase alone.** At v the front reaches the pickups
+  within a quarter of the note's period, too soon to hear, so Light cone slows it to seconds (at 0
+  it is at v). Before it, the two pickups' lines are put at random phases between them, which
+  narrow as 1 − η: the correlation they stand for is not computed (it would need the scaling
+  function F(η) of each operator's two-point function, which depends on the boundary in detail),
+  the front is η for r and t long against τ₀, and only the first front, from halfway between the
+  pickups the shorter way round, is heard. On a ring the pairs keep going round and meet again, so
+  a full computation would bring the pickups in and out of step after it; that is left out.
 * **A warm ring under an operator on the free theories only.** T + T̄ is exact on a warm ring in
   every theory; the modulus, the lightest operator and any primary are computed warm on the
   circle, on the orbifold (but τ, and the cosines past h or h̄ = 3/2) and on the Ising model, where
@@ -1221,7 +1269,8 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   whose radius moves has its spectrum computed again every 4 chunks (128 samples each), a vertex
   operator's every 16, and a warm orbifold's lightest operator, σ or cosine every 32, its lines'
   pitches following the radius in every chunk; and a warm ring past the circle's lines are made only
-  as far as its pulse reaches them, e^(−60) of its note's (Probe time). Any primary offers vertex operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
+  as far as its pulse reaches them, e^(−60) of its note's (Probe time). Any primary offers vertex
+  operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
   (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
   (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
   not every Virasoro primary.
@@ -1472,7 +1521,8 @@ lines. A probe's rings are trimmed the same way.
 * P. Calabrese and J. Cardy, "Time dependence of correlation functions following a quantum quench",
   *Phys. Rev. Lett.* 96, 136801 (2006), [arXiv:cond-mat/0601225](https://arxiv.org/abs/cond-mat/0601225):
   the global quench as a boundary state smoothed over τ₀, e^(−τ₀H)|B⟩, which looks thermal at
-  β = 4τ₀.
+  β = 4τ₀, and its light cone: two points r apart correlated only once t passes r/2v, through the
+  cross-ratio η of their two-point function (§16).
 
 ### Flows between theories
 

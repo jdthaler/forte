@@ -614,8 +614,8 @@ function energyRound(ring, beta, P, heatGlow, by) {
 // pickup listens Right pickup round the ring from it clockwise, the left Left pickup anticlockwise: drag either, or tap
 // the ring where one should go (the right half for the right). The ring is coloured by its temperature, blue when cold through violet to orange (kT in quanta of the note, up to
 // 4), and a probe's energy runs round it in white, a turn a second, as in String. Arrows: Rotation, clockwise for the spin
-// it favours. Ticks: one correlation length ξ = 1/m apart (mL of them round the ring). Below: the ring's energy over
-// the last ten seconds.
+// it favours. Ticks: one correlation length ξ = 1/m apart (mL of them round the ring). A quench's light cone, in white
+// inside the ring, spreads from halfway between the pickups to them. Below: the ring's energy over the last ten seconds.
 const HOT = [[96, 165, 250], [167, 139, 250], [251, 146, 60]]; // blue, violet, orange
 const hotColour = (kT) => {
   const u = 2 * Math.min(1, Math.log1p(Math.max(0, kT)) / Math.log1p(4)), i = Math.min(1, Math.floor(u)), f = u - i;
@@ -710,6 +710,22 @@ animate(() => {
   if (threaded) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
   // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
   const thL = (P.pickupL * Math.PI) / 180, thR = (P.pickupR * Math.PI) / 180, [sx, sy] = on(0);
+  // a quench's light cone (Light cone, slowed: 2dcft-engine.cpp quenchCorrelation): from halfway between the pickups
+  // the shorter way round, a pair each way at the slowed v, a quarter of the ring in Light cone's time, inside the
+  // ring; it meets them at t* = Tθ/π, and fades a second after
+  const apart = Math.min(thL + thR, 2 * Math.PI - thL - thR), T = P.lightCone ?? 0;
+  let cone = '';
+  if (ring.live && ring.probe === 'quench' && !ring.dual && !ring.strip && apart > 0 && T >= 0.025) {
+    const ts = now() - struck.at, tStar = (T * apart) / Math.PI, mid = (thR - thL) / 2 + (thL + thR > Math.PI ? Math.PI : 0);
+    const s = Math.min(apart / 2, (Math.PI / 2) * (ts / T)), fade = Math.max(0, Math.min(1, 2 + tStar - ts));
+    if (fade > 0 && s > 0) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.globalAlpha = 0.85 * fade;
+      ctx.beginPath(); ctx.arc(cx, cy, R - 10, mid - s - Math.PI / 2, mid + s - Math.PI / 2); ctx.stroke();
+      for (const e of [mid - s, mid + s]) { const [ax, ay] = on(e, R - 15), [bx, by] = on(e, R - 5); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+    }
+    cone = ts < tStar ? ` · its light cone meets them ${tStar.toFixed(2)} s after the strike` : ' · they are inside its light cone';
+  }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * Math.PI); ctx.fill(); }
   ctx.font = '600 11px system-ui, sans-serif';
   for (const [name, sigma] of [['L', -thL], ['R', thR]]) {
@@ -736,7 +752,7 @@ animate(() => {
   const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? 'quenched' : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
-  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${turning}${xi}`;
+  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}`;
 }, $('#ring'));
 // what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
 const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };

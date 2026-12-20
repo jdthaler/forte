@@ -312,6 +312,8 @@ class CftEngine : public Engine {
     Ear specEars[2];     // and the pickups (left, right) and the Ring temperature they were computed at
     double specKT = 0;
     double gauge = 0;    // how far its reflection is gauged now: Gauge, gliding (a heated circle takes it: Ring)
+    double since = 0;    // s since its last strike: a quench's front spreads from it (Light cone: quenchCorrelation)
+    double coneBeta = 0; // as wide as the τ₀ the strike left (β = 2τ₀, taken at its first chunk: the ring's own drifts as it cools)
     Press press;
     // its oscillators: slots, and the ones sounding in key order
     static constexpr int SLOTS = 2 * MAX_LINES;

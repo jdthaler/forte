@@ -355,6 +355,8 @@ export const channelOn = (P) => {
   if (opened(P)) return sameEnds(P);
   return struck(P) === 'heat' || (quenching(P) && stripable(P));
 };
+// A quench heard as struck, whose front spreads between the pickups (Light cone: 2dcft-engine.cpp quenchCorrelation)
+const spreading = (P) => quenching(P) && !(P.channel === 'dual' && channelOn(P));
 // a primary probe's operator: a vertex operator (m, n) on the lines, a twist field on the orbifold, the index-th
 // lightest primary elsewhere (2dcft-model.h Primary)
 const primaryAsked = (P) => P.probe === 'primary' && !massive(P);
@@ -724,6 +726,9 @@ export const GROUPS = [
       { id: 'readR', label: 'Right reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('right') },
       { id: 'earL', label: 'Left operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earL'), hint: EAR_HINT('left') },
       { id: 'earR', label: 'Right operator', type: 'select', def: 'same', options: EARS, showIf: (P) => struck(P) === 'energy', offers: earOffered, shows: earShown('earR'), hint: EAR_HINT('right') },
+      { id: 'lightCone', label: 'Light cone (slowed)', min: 0, max: 4, def: 0.6, step: 0.05, showIf: spreading,
+        fmt: (v) => (v < 0.025 ? 'at v: too fast to hear' : `${v.toFixed(2)} s to opposite pickups`),
+        hint: 'How a quench spreads between the pickups, slowed so that it can be heard. Let go from a boundary state, the ring holds pairs of quasiparticles leaving every point at once, one each way at the speed of light v, so two points r apart are uncorrelated until the pair from halfway between them reaches both, at t = r/2v, and correlated after, over a front as wide as τ₀ (Calabrese and Cardy). At the ring’s own v that takes at most a quarter of its light time, a fraction of the note’s period, too fast to hear: this is the time the front takes to reach pickups opposite each other, slowed, and 0 plays it at v, at once. With the pickups apart a quench starts wide, each line at a phase of its own between the ears, and draws into the middle as the front reaches them: sooner the closer they are, and over a longer while the softer the quench (its τ₀ the longer). With the pickups together it is in the middle throughout. A quench heard as struck only: in its S-dual channel it is a strip, which has no light cone.' },
     ],
   },
   {
@@ -822,6 +827,10 @@ export const PRESETS = [
   { name: 'Gauge halfway at R = 1: the twisted strings come in two octaves down', p: { radius: 1, gauge: 0.5 } },
   { name: 'The golden circle gauged all the way: its orbifold, on the circle’s note', p: { radius: 1.618034, gauge: 1 } },
   { name: 'Gauge at the Kosterlitz–Thouless point: the twisted strings on the note', p: { radius: 2, gauge: 0.5 } },
+  // a quench's light cone (Light cone: 2dcft-engine.cpp quenchCorrelation), slowed, heard between pickups apart
+  { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickupL: 90, pickupR: 90, lightCone: 1.5 } },
+  { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickupL: 90, pickupR: 90, lightCone: 2.5 } },
+  { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickupL: 60, pickupR: 60, lightCone: 2 } },
   // warm operators past the circle (2dcft-warm.h): the orbifold's twisted sectors and the Ising model's fermion
   { name: 'The twist field σ in a warm orbifold: the lattice’s momenta round its note', p: { theory: 'orbifold', radius: 1.618034, probe: 'primary', twist: 'sigma', ringTemp: 1, cooling: 3 } },
   { name: 'The Ising spin field in a warm ring: 7 × its note joins 1 and 9', p: { theory: 'minimal', series: 'A', m: 3, probe: 'lightest', ringTemp: 1.5, pulse: 0.03, cooling: 3 } },

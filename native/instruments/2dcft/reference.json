@@ -1713,8 +1713,8 @@
     ]
    ],
    "summary": {
-    "peak": -17.38,
-    "rms": -28.06,
+    "peak": -16.55,
+    "rms": -28.07,
     "env": [
      -25.28,
      -25.48,
@@ -1734,7 +1734,7 @@
      -45.33
     ],
     "partial": 1046.544,
-    "centroid": 2581,
+    "centroid": 2535,
     "decay": -2.89
    }
   },
@@ -1756,10 +1756,10 @@
     ]
    ],
    "summary": {
-    "peak": -16.82,
+    "peak": -16.99,
     "rms": -28.07,
     "env": [
-     -25.3,
+     -25.29,
      -25.5,
      -25.75,
      -26.02,
@@ -1777,7 +1777,7 @@
      -45.34
     ],
     "partial": 588.641,
-    "centroid": 1310,
+    "centroid": 1302,
     "decay": -2.9
    }
   },
@@ -1799,7 +1799,7 @@
     ]
    ],
    "summary": {
-    "peak": -16.35,
+    "peak": -15.93,
     "rms": -28.07,
     "env": [
      -25.29,
@@ -1820,7 +1820,7 @@
      -45.33
     ],
     "partial": 697.699,
-    "centroid": 3198,
+    "centroid": 3179,
     "decay": -2.9
    }
   },
@@ -1842,11 +1842,11 @@
     ]
    ],
    "summary": {
-    "peak": -16.6,
+    "peak": -16.76,
     "rms": -28.06,
     "env": [
      -25.26,
-     -25.47,
+     -25.48,
      -25.78,
      -26.07,
      -26.35,
@@ -1863,8 +1863,8 @@
      -45.36
     ],
     "partial": 392.427,
-    "centroid": 2289,
-    "decay": -2.85
+    "centroid": 2235,
+    "decay": -2.84
    }
   },
   {
@@ -1885,12 +1885,12 @@
     ]
    ],
    "summary": {
-    "peak": -19.72,
-    "rms": -28.06,
+    "peak": -18.72,
+    "rms": -28.07,
     "env": [
-     -25.29,
-     -25.47,
-     -25.76,
+     -25.3,
+     -25.49,
+     -25.77,
      -26.05,
      -26.34,
      -26.63,
@@ -1905,9 +1905,9 @@
      -42.16,
      -45.35
     ],
-    "partial": 2093.037,
-    "centroid": 5002,
-    "decay": -2.9
+    "partial": 2093.031,
+    "centroid": 5118,
+    "decay": -2.88
    }
   },
   {
@@ -1928,12 +1928,12 @@
     ]
    ],
    "summary": {
-    "peak": -18.89,
-    "rms": -28.06,
+    "peak": -19.62,
+    "rms": -28.07,
     "env": [
      -25.29,
-     -25.47,
-     -25.76,
+     -25.48,
+     -25.77,
      -26.05,
      -26.34,
      -26.63,
@@ -1948,9 +1948,9 @@
      -42.17,
      -45.35
     ],
-    "partial": 1569.714,
-    "centroid": 3535,
-    "decay": -2.9
+    "partial": 1569.718,
+    "centroid": 3539,
+    "decay": -2.89
    }
   },
   {
@@ -1971,8 +1971,8 @@
     ]
    ],
    "summary": {
-    "peak": -19.59,
-    "rms": -28.06,
+    "peak": -18.92,
+    "rms": -28.07,
     "env": [
      -25.29,
      -25.47,
@@ -1992,7 +1992,7 @@
      -45.35
     ],
     "partial": 1046.544,
-    "centroid": 2808,
+    "centroid": 2689,
     "decay": -2.89
    }
   },
@@ -2014,12 +2014,12 @@
     ]
    ],
    "summary": {
-    "peak": -16.8,
+    "peak": -16.78,
     "rms": -28.07,
     "env": [
      -25.3,
-     -25.45,
-     -25.77,
+     -25.47,
+     -25.78,
      -26.05,
      -26.34,
      -26.63,
@@ -2034,9 +2034,9 @@
      -42.17,
      -45.35
     ],
-    "partial": 542.544,
-    "centroid": 2557,
-    "decay": -2.91
+    "partial": 542.539,
+    "centroid": 2580,
+    "decay": -2.89
    }
   },
   {
@@ -3330,8 +3330,137 @@
    }
   },
   {
-   "name": "preset: The twist field σ in a warm orbifold: the lattice’s momenta round its note",
+   "name": "preset: Light cone: a brane let go, heard from opposite sides",
    "preset": 66,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.64,
+    "rms": -28.06,
+    "env": [
+     -25.29,
+     -25.46,
+     -25.76,
+     -26.06,
+     -26.33,
+     -26.63,
+     -26.91,
+     -27.21,
+     -27.5,
+     -27.79,
+     -29.42,
+     -32.61,
+     -35.8,
+     -38.99,
+     -42.17,
+     -45.34
+    ],
+    "partial": 1046.544,
+    "centroid": 2340,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: Light cone: a soft Ising quench, its front slow and wide",
+   "preset": 67,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.77,
+    "rms": -34.08,
+    "env": [
+     -31.31,
+     -31.48,
+     -31.78,
+     -32.09,
+     -32.34,
+     -32.64,
+     -32.96,
+     -33.21,
+     -33.51,
+     -33.83,
+     -35.43,
+     -38.62,
+     -41.84,
+     -44.99,
+     -48.18,
+     -51.4
+    ],
+    "partial": 261.672,
+    "centroid": 478,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: Light cone: a hard Potts quench, its front sharp",
+   "preset": 68,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.48,
+    "rms": -22.06,
+    "env": [
+     -19.31,
+     -19.48,
+     -19.76,
+     -20.05,
+     -20.33,
+     -20.62,
+     -20.9,
+     -21.18,
+     -21.49,
+     -21.77,
+     -23.41,
+     -26.6,
+     -29.77,
+     -32.97,
+     -36.15,
+     -39.31
+    ],
+    "partial": 4185.972,
+    "centroid": 7735,
+    "decay": -2.86
+   }
+  },
+  {
+   "name": "preset: The twist field σ in a warm orbifold: the lattice’s momenta round its note",
+   "preset": 69,
    "seconds": 1.6,
    "events": [
     [
@@ -3374,7 +3503,7 @@
   },
   {
    "name": "preset: The Ising spin field in a warm ring: 7 × its note joins 1 and 9",
-   "preset": 67,
+   "preset": 70,
    "seconds": 1.6,
    "events": [
     [
@@ -3417,7 +3546,7 @@
   },
   {
    "name": "preset: A cosine in a warm orbifold: its twisted sectors at whole Δ",
-   "preset": 68,
+   "preset": 71,
    "seconds": 1.6,
    "events": [
     [

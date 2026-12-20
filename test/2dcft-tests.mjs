@@ -1670,9 +1670,9 @@ test('Calabrese and Cardy: a hot quench has the energy of the torus at β_eff = 
     }
   }
 });
-test('a quenched ring plays the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), w Δ e^(−βΔ) shared so that they hold the strike\'s energy; its sound\'s power is OUT² × that; it is mono whatever the pickups', () => {
+test('a quenched ring plays the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), w Δ e^(−βΔ) shared so that they hold the strike\'s energy; its sound\'s power is OUT² × that; it is mono whatever the pickups, its light cone at v (Light cone 0)', () => {
   for (const o of [{ radius: 2 }, { radius: 1 }, { theory: 'orbifold', radius: 3 }, { theory: 'orbifold', radius: 1.3 }]) {
-    const params = P({ probe: 'quench', cooling: 20, pickupR: 60, energy: 4, ...o }), f = keyFreq(45);
+    const params = P({ probe: 'quench', cooling: 20, pickupR: 60, energy: 4, lightCone: 0, ...o }), f = keyFreq(45);
     const [x, y] = play(params, [[0, 'on', 45, 1]], 0.7);
     assert.ok(x.every((v, i) => v === y[i]), `${JSON.stringify(o)}: both pickups hear the same`);
     const eps = 4 * Math.exp(-0.4 / 20), ring = M.quench({ theory: theoryId(params), R: params.radius, f, eps });
@@ -1703,7 +1703,8 @@ test('a quench under half a flux quantum sounds the antiperiodic ladder, m(m + 1
   for (const k of [2, 6, 12, 20, 2 + 4 * R * R]) assert.ok(ring.lines.some((l) => Math.abs(l.f - k * f) < 1e-6 * k * f), `a line at ${k} × the note`);
   for (const k of [1, 4, 9]) assert.ok(!ring.lines.some((l) => Math.abs(l.f - k * f) < 1e-6 * k * f), `nothing at ${k} × the note`);
   assert.deepEqual(M.quench({ R: 1.2, f, eps: 4, flux: 0.5, boundary: { neumann: true } }).lines, M.quench({ R: 1.2, f, eps: 4, boundary: { neumann: true } }).lines, 'Neumann');
-  const x = mono(P({ probe: 'quench', radius: R, cooling: 20, flux: 0.5 }), [[0, 'on', 45, 1]], 0.7);
+  // (its light cone at v: as its front comes, the lines' phases glide between the pickups)
+  const x = mono(P({ probe: 'quench', radius: R, cooling: 20, flux: 0.5, lightCone: 0 }), [[0, 'on', 45, 1]], 0.7);
   for (const k of [2, 6]) assert.ok(Math.abs(cents(peak(x, k * f, 0.1, 0.7), k * f)) < 0.5, `the engine sounds ${k} × the note`);
   assert.ok(phasor(x, f, 0.1, 0.7).amp < 0.01 * phasor(x, 2 * f, 0.1, 0.7).amp, 'and not the note');
 });
@@ -2262,6 +2263,44 @@ test('Gauge in the engine: a key struck under it sounds the mixture\'s lines (wi
   assert.ok(show('gauge', {}) && !show('gauge', { shape: 'strip' }) && !show('gauge', { theory: 'orbifold' }) && !show('gauge', theoryP('A3')), 'Gauge on the circle\'s ring');
   assert.ok(show('flux', {}) && !show('flux', { gauge: 0.2 }) && !show('mass', { radius: Math.SQRT2, gauge: 0.2 }) && show('mass', { radius: Math.SQRT2 }), 'no Flux or Mass under it');
   assert.deepEqual(slideTargets(P({ radius: Math.SQRT2, gauge: 0.2 })), ['spin'], 'a slide only turns it');
+});
+// ---- A quench's light cone (Light cone: 2dcft-engine.cpp quenchCorrelation) ----
+// the two pickups' correlation over [a, b) s, ΣLR/√(ΣL² ΣR²)
+const correlation = ([L, R], a, b) => {
+  let lr = 0, ll = 0, rr = 0;
+  for (let i = Math.round(a * FS); i < Math.round(b * FS); i++) { lr += L[i] * R[i]; ll += L[i] * L[i]; rr += R[i] * R[i]; }
+  return lr / Math.sqrt(ll * rr);
+};
+test('a quench\'s light cone: pickups apart start out of step and come into it as the slowed front reaches them, at t* = Tθ/π (θ the shorter way round), halfway there at t* and in step after; sooner the closer they are, over longer the softer the quench; a restrike starts it again; the pickups together, Light cone at 0 and the S-dual channel hear the two alike, bit for bit; the lines keep their power; the control shows under a quench as struck alone', () => {
+  const Q = (o) => P({ probe: 'quench', radius: 1.618034, energy: 8, cooling: 20, ...o }), ev = [[0, 'on', 45, 1]];
+  // opposite (θ = π, t* = T): out of step before, halfway at t*, in step after
+  const far = play(Q({ pickupL: 90, pickupR: 90, lightCone: 1.5 }), ev, 2.4);
+  assert.ok(Math.abs(correlation(far, 0.05, 1)) < 0.4 && correlation(far, 1.95, 2.4) > 0.99, `opposite: ${correlation(far, 0.05, 1).toFixed(2)} before, ${correlation(far, 1.95, 2.4).toFixed(3)} after`);
+  const mid = correlation(far, 1.4, 1.6);
+  assert.ok(mid > 0.25 && mid < 0.8, `at t*: ${mid.toFixed(2)}`);
+  // 60° apart: t* = T/3, in step by the time the opposite pair is still out of it
+  const close = play(Q({ pickupL: 30, pickupR: 30, lightCone: 1.5 }), ev, 1.2);
+  assert.ok(correlation(close, 0.8, 1.2) > 0.99 && Math.abs(correlation(far, 0.8, 1.2)) < 0.4, `60° in step at 0.8 s (${correlation(close, 0.8, 1.2).toFixed(3)}), opposite not (${correlation(far, 0.8, 1.2).toFixed(2)})`);
+  // 300° through the strike point is 60° the other way: the same, bit for bit
+  const round = play(Q({ pickupL: 150, pickupR: 150, lightCone: 1.5 }), ev, 1.2);
+  assert.ok(round.every((x, c) => x.every((v, i) => v === close[c][i])), 'the shorter way round');
+  // a soft quench's front is wider (τ₀ longer): further from in step just after t* = 1 s
+  const front = (o) => correlation(play(P({ probe: 'quench', theory: 'minimal', series: 'A', m: 3, cooling: 20, pickupL: 90, pickupR: 90, lightCone: 1, ...o }), ev, 1.4), 1.1, 1.3);
+  assert.ok(front({ energy: 1 }) < front({ energy: 16 }) - 0.1, `soft ${front({ energy: 1 }).toFixed(2)}, hard ${front({ energy: 16 }).toFixed(2)} just after t*`);
+  // a restrike lets it go again: out of step at once
+  const again = play(Q({ pickupL: 90, pickupR: 90, lightCone: 1 }), [[0, 'on', 45, 1], [at(1.6), 'on', 45, 1]], 2.4);
+  assert.ok(correlation(again, 1.3, 1.55) > 0.99 && Math.abs(correlation(again, at(1.6) + 0.05, 2.3)) < 0.4, `restruck: ${correlation(again, 1.3, 1.55).toFixed(3)}, then ${correlation(again, at(1.6) + 0.05, 2.3).toFixed(2)}`);
+  // the lines keep their power: the left pickup's sound as with the pickups together, within 0.5 dB, over its first second
+  const together = play(Q({ pickupL: 0, pickupR: 0, lightCone: 1.5 }), ev, 2.4);
+  assert.ok(Math.abs(dB(power(far[0], 0.05, 1) / power(together[0], 0.05, 1))) < 0.5, `power: ${dB(power(far[0], 0.05, 1) / power(together[0], 0.05, 1)).toFixed(2)} dB`);
+  // in step throughout, and alike: together, at v, S-dual
+  const same = (x, y) => x.every((c, k) => c.every((v, i) => v === y[k][i]));
+  assert.ok(together[0].every((v, i) => v === together[1][i]), 'together: alike');
+  assert.ok(same(play(Q({ pickupL: 90, pickupR: 90, lightCone: 0 }), ev, 2.4), together), 'at v: as together');
+  const dual = (o) => play(Q({ channel: 'dual', pickupL: 90, pickupR: 90, ...o }), ev, 1);
+  assert.ok(same(dual({ lightCone: 1.5 }), dual({ lightCone: 0 })), 'S-dual: no light cone');
+  const show = (o) => GROUPS.flatMap((g) => g.params).find((q) => q.id === 'lightCone').showIf(P(o));
+  assert.ok(show({ probe: 'quench' }) && !show({}) && !show({ probe: 'energy' }) && !show({ probe: 'quench', channel: 'dual' }) && !show({ probe: 'quench', shape: 'strip' }) && !show({ probe: 'quench', theory: 'isolated', isolated: 'icosahedral' }), 'Light cone under a quench as struck alone');
 });
 // ---- The Rational lock: the Radius dwells on the rational radii ----
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
