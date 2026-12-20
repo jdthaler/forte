@@ -13,6 +13,7 @@
 - **The Ring view:** the last key's ring from above, coloured by its temperature, with the strike point, the two
   pickups (drag the right one round, or tap the ring), a probe's energy running round it, arrows when it turns,
   the flux at its centre, a tick each correlation length under a mass, and its energy over the last ten seconds.
+  Ring and Lines are the views that open first, and Perform's; Theory space waits in the Views bar.
 - **Probe is a dropdown that offers what the theory has:** the modulus on the circle and the orbifold (∂X∂̄X)
   and on T, O and I (Σ JᵃJ̄ᵃ), a quench everywhere but T, O and I, and Heat alone under a mass. The lightest
   operator and any primary are one entry, "A primary".
