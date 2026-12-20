@@ -21,7 +21,7 @@ export const INSTRUMENT = {
   glide: 'the ring’s size: a smaller ring is higher, every line together', // what a note's own bend does
   aftertouch: 'a firm press turns on a heater that holds the ring as hot as the press', // pressing into a held key (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'a slow lift lets the damper down gently, twice as slow; a fast one cools the ring twice as fast', // a slow or a fast release (release velocity: a Seaboard's Lift)
-  faders: ['energy', 'cooling', 'pickups', 'rotation', 'radius'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
+  faders: ['energy', 'cooling', 'pickupR', 'rotation', 'radius'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/2dcft), built as WebAssembly
   wasm: { name: 'CftWasmEngine', module: new URL('./2dcft-wasm.js', import.meta.url).href, binary: new URL('../wasm/2dcft.wasm', import.meta.url).href },
   chain: { volume: 'volume', room: 'room', venue: 'venue' },

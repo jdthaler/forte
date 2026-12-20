@@ -48,7 +48,7 @@ The chord plays the Ising and tricritical Ising models, a Dirac fermion, two Isi
   {
     title: 'Spin: two pickups and a turning ring',
     views: ['Ring', 'States'],
-    set: { pickups: 90, cooling: 8 },
+    set: { pickupR: 90, cooling: 8 },
     play: [note('A2', { dur: 10, vel: 0.9 }), { at: 2, set: { rotation: 0.6 } }, { at: 5, set: { rotation: -0.6 } }, { at: 8, set: { rotation: 0 } }],
     text: `A state has a **spin** too, its momentum round the ring, h − h̄. Two pickups a quarter of the way round from each other hear a state of spin s turned by s × 90° from one to the other: spinless lines sit in the middle, spinning ones spread between your ears (best on headphones). In Lines and States the colour is that turn: mint in phase, orange one way, blue the other. Ring draws the two pickups: drag the right one round, or tap the ring where it should go.
 
@@ -57,13 +57,13 @@ Then the ring **turns**, one way and the other. Its heat goes preferentially int
   {
     title: 'Striking with an operator',
     views: ['Lines', 'Spectrum'],
-    set: { probe: 'energy', cooling: 2.5 },
+    set: { probe: 'energy', pickupR: 90, cooling: 2.5 },
     play: [
       note('A3', { dur: 1.8, vel: 0.7 }),
-      { at: 2, set: { probe: 'lightest', radius: 1 } }, note('A3', { at: 2.05, dur: 1.8, vel: 0.7 }),
+      { at: 2, set: { probe: 'lightest', radius: 1, pickupR: 30 } }, note('A3', { at: 2.05, dur: 1.8, vel: 0.7 }),
       { at: 4, set: { theory: 'orbifold', radius: 1.414214, pulse: 0.015 } }, note('A3', { at: 4.05, dur: 2.5, vel: 0.7 }),
     ],
-    text: `Heat is one way to strike the ring. The other is a **local operator**, struck in at one point for a moment: you hear the states it makes, each line at an energy the ring takes from it. Three operators exist in every c = 1 theory. The **energy density** T + T̄ makes the Virasoro modes, lines at 2, 3, 4 … × the note with weights (k³ − k)/12, and the note itself is a missing fundamental. It is the same operator in every theory, c apart, so it sounds alike in all of them, cold or warm: it is an operator of the theory’s own that tells them apart.
+    text: `Heat is one way to strike the ring. The other is a **local operator**, struck in at one point for a moment: you hear the states it makes. The **energy density** T + T̄ makes the Virasoro modes, lines at 2, 3, 4 … × the note with weights (k³ − k)/12, the note itself a missing fundamental. It is the same operator in every theory, c apart, so it sounds alike in all of them. A struck ring rings as a drum does: with the **Right pickup** at 90° the odd lines sit on its nodes, and only the left ear hears them.
 
 The **lightest operator** makes its own family, lines at Δ + 1, Δ + 2 … with weights (2Δ)ₙ/n!, its dimension Δ on the note. At R = 1 it has Δ = ½, and the family is the odd harmonics; in two Ising models it is the twist field, Δ = ⅛, whose next lines are 9 and 17 × the note. **Probe time** is how long the operator acts: shorter reaches higher lines.`,
   },
@@ -74,12 +74,13 @@ The **lightest operator** makes its own family, lines at Δ + 1, Δ + 2 … with
     play: [
       note('A3', { dur: 1.8, vel: 0.7 }),
       { at: 2, set: { ringTemp: 1 } }, note('A3', { at: 2.05, dur: 1.8, vel: 0.7 }),
-      { at: 4, set: { ringTemp: 2 } }, note('A3', { at: 4.05, dur: 1.8, vel: 0.7 }),
-      { at: 6, set: { ringTemp: 3.5 } }, note('A3', { at: 6.05, dur: 2.5, vel: 0.7 }),
+      { at: 4, set: { ringTemp: 3.5 } }, note('A3', { at: 4.05, dur: 1.8, vel: 0.7 }),
+      { at: 6, set: { probe: 'energy', theory: 'minimal', series: 'A', m: 3, ringTemp: 0, pickupR: 0, earR: 'eps' } }, note('A3', { at: 6.05, dur: 1.8, vel: 0.7 }),
+      { at: 8, set: { ringTemp: 0.2 } }, note('A3', { at: 8.05, dur: 2.5, vel: 0.7 }),
     ],
-    text: `Now warm the ring first, with **Ring temperature**, and strike the operator into it. A cold ring can only take energy; a warm one is already in many states, and the operator moves each one to its neighbours, taking energy or giving it back. What you hear is the ring’s **thermal spectral function**, the same Z(τ) as heat but with the operator inside the trace.
+    text: `Now warm the ring first, with **Ring temperature**, and strike the operator into it. A warm ring is already in many states, and the operator moves each to its neighbours, taking energy or giving it back: you hear the ring’s **thermal spectral function**. At R = 3 the lightest operator is a unit of momentum, e^(iX/R), on a quantum rotor: it moves the rotor from m to m + 1, a line at (2m + 1) × the note. Cold, you hear the note alone; warmer, the odd harmonics come in.
 
-At R = 3 the lightest operator is a unit of momentum, e^(iX/R), and the ring is a quantum rotor: it moves the rotor from m to m + 1, a line at (2m + 1) × the note. Cold, only m = 0 is filled and you hear the note alone; warmer, the odd harmonics come in, as many as the heat has filled. T + T̄ can be heated in every theory (its lines follow from the mean energy alone); the modulus and the lightest operator, on the circle.`,
+A pickup can also read an operator of its own (**Right operator**) and hear only what it shares with the strike. Last, T + T̄ strikes the Ising model and the right pickup reads the energy operator ε, which only the σ states hold: silent on the cold ring, it sounds once warmed. **Right reads** takes a descendant instead: ∂O hears a spinning operator’s left movers, ∂̄O its right movers.`,
   },
   {
     title: 'Let go from a boundary state',

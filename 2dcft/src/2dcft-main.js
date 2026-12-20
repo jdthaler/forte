@@ -102,7 +102,8 @@ function focusRing() {
 let play = null;
 function playing() {
   if (play) return play;
-  const P = shell.P, r = focusRing(), theta = (P.pickups * Math.PI) / 180;
+  // (a heated or quenched ring's pickups hear its states each at a phase of its own: only how far apart they are matters)
+  const P = shell.P, r = focusRing(), theta = ((P.pickupL + P.pickupR) * Math.PI) / 180;
   // (a flux threads the circle, and the Dirac point under its mass below 0: 2dcft-params.js fluxOn)
   const threaded = r.theory === 'circle' && !(r.mass > 0) && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
   // Channel: S-dual, the ring the same torus turned on its side is (2dcft-engine.h Ring), where it has one; what it
@@ -138,7 +139,8 @@ function playing() {
     }
   } else {
     const hot = heatable(r.probe, r.theory) && P.ringTemp > 0;
-    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, theta, primary: r.primary, flux: r.flux });
+    const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, primary: r.primary, flux: r.flux,
+      theta: (P.pickupR * Math.PI) / 180, thetaL: (P.pickupL * Math.PI) / 180, readL: P.readL, readR: P.readR, earL: r.probe === 'energy' ? earOf(P, 'L', r.theory) : 'same', earR: r.probe === 'energy' ? earOf(P, 'R', r.theory) : 'same' });
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
     $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}${threaded}`;
   }
@@ -584,9 +586,9 @@ function energyRound(ring, beta, P, heatGlow, by) {
 
 // ---- Ring: the last key's ring from above ---------------------------------------------------------------
 // Where it is struck and where it is heard, how hot it is, how it turns, the flux through it and, under a mass, its
-// correlation length. The strike point is at the top (an operator's; heat and a quench take the whole ring); the left
-// pickup listens there, the right one Pickups apart round the ring, clockwise: drag it, or tap the ring where it should
-// go. The ring is coloured by its temperature, blue when cold through violet to orange (kT in quanta of the note, up to
+// correlation length. The strike point is at the top (an operator's; heat and a quench take the whole ring); the right
+// pickup listens Right pickup round the ring from it clockwise, the left Left pickup anticlockwise: drag either, or tap
+// the ring where one should go (the right half for the right). The ring is coloured by its temperature, blue when cold through violet to orange (kT in quanta of the note, up to
 // 4), and a probe's energy runs round it in white, a turn a second, as in String. Arrows: Rotation, clockwise for the spin
 // it favours. Ticks: one correlation length ξ = 1/m apart (mL of them round the ring). Below: the ring's energy over
 // the last ten seconds.
@@ -673,24 +675,28 @@ animate(() => {
   }
   // the note it is sized to
   ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
-  ctx.fillText(`${noteName(focus)} · ${ring.f.toFixed(1)} Hz`, cx, threaded ? cy - rf - 6 : cy + 4);
+  // (its frequency too, where the ring is wide enough to hold it clear of a pickup on its rim)
+  const label = `${noteName(focus)} · ${ring.f.toFixed(1)} Hz`;
+  ctx.fillText(ctx.measureText(label).width <= 2 * R - 28 ? label : noteName(focus), cx, threaded ? cy - rf - 6 : cy + 4);
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   if (ring.strip) { // its ends, where they fit
     const ends = `a ${endName(t, ring.strip.a, true)} · b ${endName(t, ring.strip.b, true)}`;
     if (ctx.measureText(ends).width < 1.8 * R) ctx.fillText(ends, cx, cy + 20);
   }
   if (threaded) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
-  // the strike, and the pickups: the left at the strike point, the right Pickups apart clockwise
-  const theta = (P.pickups * Math.PI) / 180, [lx, ly] = on(0), [qx, qy] = on(theta);
-  if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(lx, ly, 8, 0, 2 * Math.PI); ctx.fill(); }
+  // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
+  const thL = (P.pickupL * Math.PI) / 180, thR = (P.pickupR * Math.PI) / 180, [sx, sy] = on(0);
+  if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * Math.PI); ctx.fill(); }
   ctx.font = '600 11px system-ui, sans-serif';
-  for (const [x, y, name, sigma] of [[lx, ly, 'L', 0], [qx, qy, 'R', theta]]) {
+  for (const [name, sigma] of [['L', -thL], ['R', thR]]) {
+    const [x, y] = on(sigma), near = Math.abs(sigma) < 0.2 && operator;
     ctx.fillStyle = css('--accent'); ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
-    const [tx, ty] = on(sigma, R + (name === 'L' && operator ? 20 : 16));
+    // (beside each other at the top, each to its own side)
+    const both = P.pickupL < 8 && P.pickupR < 8, [tx, ty] = on(both ? (name === 'L' ? -0.25 : 0.25) : sigma, R + (near ? 20 : 16));
     ctx.fillText(name, tx, ty + 4);
   }
-  if (operator) { ctx.fillStyle = css('--accent-2'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('strike', lx - 13, ly - 4); }
+  if (operator) { ctx.fillStyle = css('--accent-2'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('strike', sx, sy + 22); }
   // its energy over the last ten seconds (quanta of the note)
   ringTrace.push({ at: now(), eps: ring.live ? ring.eps : 0 });
   while (ringTrace.length && ringTrace[0].at < now() - 10) ringTrace.shift();
@@ -706,17 +712,32 @@ animate(() => {
   const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? 'quenched' : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
-  const heard = ring.strip ? 'both pickups hear it alike' : `R ${P.pickups.toFixed(0)}° from L`;
-  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${heard}${turning}${xi}`;
+  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${turning}${xi}`;
 }, $('#ring'));
-// the right pickup: dragged round, or put where the ring is tapped (Pickups apart: 0 to 180°, clockwise; the left
-// half of the ring takes its nearer end)
+// what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
+const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };
+function heard(ring, P) {
+  const op = ring.probe !== 'heat' && ring.probe !== 'quench';
+  const one = (side, at) => {
+    const ear = op && ring.probe === 'energy' ? EAR_NAME[earOf(P, side, ring.theory)] : null, read = op ? READ_NAME[P[`read${side}`]] : null;
+    const what = ear && read ? ` reads ${read.replace('O', ear)}` : ear ? ` reads ${ear}` : read ? ` reads ${read}` : '';
+    return `${side} ${at.toFixed(0)}°${what}`;
+  };
+  return `${one('L', P.pickupL)}, ${one('R', P.pickupR)}`;
+}
+// a pickup's own operator on a ring of theory t, as the engine takes it (2dcft-engine.cpp earOpOf)
+const earOf = (P, side, t) => { const v = P[`ear${side}`]; return ['mod', 'j', 'jb'].includes(v) ? (t === 'circle' ? v : 'same') : v === 'eps' ? (t === 'A3' ? v : 'same') : v; };
+// the pickups: each dragged round, or put where the ring is tapped (0 to 180° each: the right half of the ring the
+// right pickup's, the left half the left's; a dragged one takes its nearer end when the pointer crosses the top or the
+// bottom)
 if (!inPlugin) {
   const cv = $('#ring');
-  let dragging = false;
-  const place = (e) => {
+  let dragging = null;
+  const place = (e, start) => {
     const b = cv.getBoundingClientRect(), a = angleOf(e.clientX - b.left, e.clientY - b.top);
-    shell.setParam('pickups', a >= 0 ? Math.round(a) : a > -90 ? 0 : 180);
+    if (start) dragging = a >= 0 ? 'pickupR' : 'pickupL';
+    const v = dragging === 'pickupR' ? a : -a;
+    shell.setParam(dragging, v >= 0 ? Math.round(v) : v > -90 ? 0 : 180);
   };
   const onRing = (e) => {
     if (!ringGeom) return false;
@@ -724,9 +745,9 @@ if (!inPlugin) {
     return Math.abs(d - ringGeom.R) <= 16;
   };
   cv.style.touchAction = 'pan-y';
-  cv.addEventListener('pointerdown', (e) => { if (!onRing(e)) return; dragging = true; cv.setPointerCapture(e.pointerId); place(e); });
-  cv.addEventListener('pointermove', (e) => { if (dragging) place(e); else cv.style.cursor = onRing(e) ? 'pointer' : ''; });
-  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { dragging = false; });
+  cv.addEventListener('pointerdown', (e) => { if (!onRing(e)) return; cv.setPointerCapture(e.pointerId); place(e, true); });
+  cv.addEventListener('pointermove', (e) => { if (dragging) place(e, false); else cv.style.cursor = onRing(e) ? 'pointer' : ''; });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { dragging = null; });
 }
 
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------
@@ -760,14 +781,16 @@ animate(() => {
   }
   ctx.textAlign = 'right';
   for (const db of [0, -20, -40, -60]) { const y = Y(db); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${db}`, padL - 4, y + 3); }
-  const stereo = P.pickups > 0, pal = palette();
+  const pal = palette();
   for (const l of lines) {
     const ratio = l.f / ring.f;
     if (ratio > top || ratio < lo) continue;
-    const x = X(ratio), db = 20 * Math.log10(Math.max(l.amp, 1e-9));
-    // where it sits between the ears: ψ from −π to π, left to right
-    const psi = Math.atan2(l.spsi, l.cpsi);
-    ctx.strokeStyle = phaseColour(stereo ? psi : 0, pal);
+    // an operator's ring: each pickup's weight on the line (its height the louder's); a heated one's: the right's turn
+    const [gl, gr] = l.gl ? [l.gl, l.gr] : [[1, 0], [l.cpsi, l.spsi]], loud = Math.max(Math.hypot(...gl), Math.hypot(...gr));
+    const x = X(ratio), db = 20 * Math.log10(Math.max(l.amp * loud, 1e-9));
+    // where it sits between the ears: ψ, the right's phase over the left's, from −π to π, left to right
+    const psi = Math.atan2(gr[1] * gl[0] - gr[0] * gl[1], gr[0] * gl[0] + gr[1] * gl[1]);
+    ctx.strokeStyle = phaseColour(psi, pal);
     ctx.globalAlpha = 0.9;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, Y(db)); ctx.stroke();
@@ -1048,7 +1071,7 @@ animate(() => {
   statesAt = !kind && !a && t === theoryOf(P) ? { X, Y, g, t, R } : null;
   let most = 0;
   for (const st of statesOf.states) if (st.h + st.hb - d0 > 1e-12) most = Math.max(most, weight(st));
-  const pal = palette(), theta = (P.pickups * Math.PI) / 180;
+  const pal = palette(), theta = ((P.pickupL + P.pickupR) * Math.PI) / 180;
   for (const st of statesOf.states) {
     const d = st.h + st.hb - d0;
     if (d <= 1e-12 || d > STATES_TOP * g) continue;

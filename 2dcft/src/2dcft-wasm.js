@@ -13,6 +13,9 @@ const BUILD = { id: '2dcft', name: 'CftWasmEngine', groups: GROUPS, pageOnly: PA
 export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'icosahedral', ...MINIMALS.map(([id]) => id),
   ...MINIMALS.map(([id]) => `I${id}`), ...BEYONDS.map(([id]) => id)];
 export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary'];
+// what a pickup reads, and its own operator (2dcft-engine.h Read, EarOp; 2dcft-params.js READS, EARS)
+export const READ_IDS = ['o', 'dt', 'dth', 'd', 'db'];
+export const EAR_IDS = ['same', 'tmt', 't', 'tb', 'mod', 'j', 'jb', 'eps'];
 
 // The C++ engine's messages (2dcft-engine.h) into the page's: 'frame', every ring ringing now: its
 // key, its energy (in quanta of its note) and temperature (in quanta: a heated ring's, or a quenched
@@ -113,14 +116,18 @@ export async function wasmModel() {
     primaries: (t) => call(2, 64, (at) => x.cft_primaries(T(t), at, 64)).map(([h, hb]) => ({ h, hb })),
     virasoroPrimaries: (t, R, D, max = 4000) => call(3, max, (at) => x.cft_virasoro_primaries(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
     // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
-    // control): { lines: [{ key, f, amp, cpsi, spsi }], total }
-    probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0, primary = {}, flux = 0 }) {
+    // control), the right pickup theta round the ring from the strike and the left thetaL the other way, each reading
+    // readR, readL (READS' ids) with an operator earR, earL (EARS' ids): { lines: [{ key, f, amp, gl, gr }], total },
+    // gl and gr each pickup's weight on the line, [re, im]
+    probeLines({ probe, theory = 'circle', R = 1, kT = 0, omega = 0, f = 261.63, eps = 1, cooled = 0, pulse = 0.06, fmax = 20000, K = 96, theta = 0, primary = {}, flux = 0,
+      thetaL = 0, readL = 'o', readR = 'o', earL = 'same', earR = 'same' }) {
       let total = 0;
-      const lines = call(5, K + 1, (at) => {
-        const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at, ...Q(primary), flux);
-        total = new Float64Array(x.memory.buffer, at + 8 * 5 * K, 1)[0];
+      const lines = call(7, K + 1, (at) => {
+        const n = x.cft_probe_lines(Pr(probe), T(theory), R, kT, omega, f, eps, cooled, pulse / f, fmax, K, theta, at, ...Q(primary), flux,
+          thetaL, READ_IDS.indexOf(readL), READ_IDS.indexOf(readR), EAR_IDS.indexOf(earL), EAR_IDS.indexOf(earR));
+        total = new Float64Array(x.memory.buffer, at + 8 * 7 * K, 1)[0];
         return n;
-      }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
+      }).map(([key, fr, amp, rr, ri, lr, li]) => ({ key, f: fr, amp, gr: [rr, ri], gl: [lr, li] }));
       return { lines, total };
     },
     solveBeta: (t, R, mean, omega = 0, flux = 0) => x.cft_solve_beta(T(t), R, mean, omega, flux),

@@ -31,7 +31,8 @@ cooling 4
 damper 0.14999999999999999
 rotation 0
 slideTo 1
-pickups 30
+pickupL 0
+pickupR 30
 room 0.25
 venue 1
 volume 0.80000000000000004
