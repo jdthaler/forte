@@ -94,12 +94,12 @@ for the right pickup, the left half for the left).
 
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
 the Virasoro algebra gives its lines warm); every probe on the circle (a free boson); on the
-orbifold the modulus, the lightest operator, the twist field σ and the cosines up to h, h̄ ≤ 3/2
-at the ring's radius; and the Ising model's σ and ε. Elsewhere an operator probe strikes a cold
-ring, since a warm one needs the operator's matrix elements between every pair of states the heat
-fills: the theory's structure constants and its torus conformal blocks, which the model does not
-have yet for the others (τ, the excited twist field, the heavier cosines, the other minimal
-models, T, O, I and the theories past c = 1). A Radius that takes a cosine past 3/2 cools it. Heat
+orbifold the modulus, the lightest operator, the twist fields σ and τ (τ's ring held at 1.5 quanta
+at most) and the cosines up to h, h̄ ≤ 3/2 at the ring's radius; and the Ising model's σ and ε. Elsewhere an operator probe strikes
+a cold ring, since a warm one needs the operator's matrix elements between every pair of states the
+heat fills: the theory's structure constants and its torus conformal blocks, which the model does
+not have yet for the others (the heavier cosines, the other minimal models, T, O, I and the theories
+past c = 1). A Radius that takes a cosine past 3/2 cools it. Heat
 and a quench set their own temperature.
 
 ## The physics
@@ -570,9 +570,16 @@ arithmetic–geometric mean turns into Π. Its lines fall at |⅛ + K − m²/2R
 state left, a jump of whole K, so warm σ sounds its note and the lattice's momenta and windings
 around it, each turned by its spin; the lightest operator is σ up to R = 2 and cos(X/R) past it.
 At R = 1 the orbifold is the circle at R = 2, and σ is that circle's lightest operator, cos(X/2),
-both h = h̄ = 1/16: the tests check the two warm, line by line. Past h or h̄ = 3/2 a cosine's
+both h = h̄ = 1/16: the tests check the two warm, line by line. τ = 2α₋½ᾱ₋½σ (h = h̄ = 9/16),
+σ excited by half a quantum of the twisted boson each way, has σ's blocks, each dressed by the
+twisted current's propagator taken to the two twist fields: the double cover's odd Bergman kernel,
+normalised by T's Ward identity at a twist field, less the classical part the block's momentum
+carries. That makes it a first-order operator on σ's block, B^τ = B·2∂ᵤ ln[θ₁(z/2) θ₁(z)^(−½)
+W^(−1) e^(4πiΠh)], h the block's (m/R ± nR)²/4: the same lines as σ's, with other shares. At R = 1
+τ is the circle's e^(3iX/2) at R = 2, both 9/16, and at R = √2, where the orbifold is two Ising
+models, it is ε ⊗ σ: the tests check both warm, line by line. Past h or h̄ = 3/2 a cosine's
 twisted sectors need its vacuum series further than the transforms hold at the hot end of the
-range, so those strike a cold ring (and τ, σ's first excitation, has no block here yet).
+range, so those strike a cold ring.
 
 **The Ising model, warm.** σ and ε are the Majorana fermion's: ε = iψψ̄ a bilinear, its torus
 correlator a sum over the three even spin structures of each side's fermion propagator, and σ's
@@ -1264,11 +1271,14 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   a full computation would bring the pickups in and out of step after it; that is left out.
 * **A warm ring under an operator on the free theories only.** T + T̄ is exact on a warm ring in
   every theory; the modulus, the lightest operator and any primary are computed warm on the
-  circle, on the orbifold (but τ, and the cosines past h or h̄ = 3/2) and on the Ising model, where
-  free fields give their correlators on the torus, and elsewhere they hear a cold ring. A ring
+  circle, on the orbifold (but the cosines past h or h̄ = 3/2) and on the Ising model, where
+  free fields give their correlators on the torus, and elsewhere they hear a cold ring. τ's ring
+  is held at 1.5 quanta at most: its note is 9 times σ's, so at one Ring temperature its ring is 9
+  times as hot, and its spectrum is a block for each state of the lattice the heat fills, which past
+  1.5 takes longer to compute than a chunk can spare. A ring
   whose radius moves has its spectrum computed again every 4 chunks (128 samples each), a vertex
-  operator's every 16, and a warm orbifold's lightest operator, σ or cosine every 32, its lines'
-  pitches following the radius in every chunk; and a warm ring past the circle's lines are made only
+  operator's every 16, a warm orbifold's lightest operator, σ or cosine every 32 and τ every 64, its
+  lines' pitches following the radius in every chunk; and a warm ring past the circle's lines are made only
   as far as its pulse reaches them, e^(−60) of its note's (Probe time). Any primary offers vertex
   operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
   (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
