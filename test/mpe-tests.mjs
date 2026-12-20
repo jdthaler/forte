@@ -62,8 +62,9 @@ await test('Auto is plain MIDI until the configuration message (RPN 6 on channel
   assert.equal(mpe.midi([0xd0, 30, 0]), false, 'and its pressure');
   assert.equal(mpe.midi([0xb3, 64, 127]), false, 'a member\'s pedal is the instrument\'s');
   assert.equal(mpe.midi([0x83, 62, 0]), false);
-  assert.equal(bend(3, 2), true, 'a released note still follows its channel');
-  assert.equal(take()[0][1], 62);
+  assert.deepEqual(take(), [['pressure', 62, 0]], 'let go with its pressure up: its key unpressed');
+  assert.equal(bend(3, 2), true, 'its channel\'s bend after the note-off is the channel\'s still…');
+  assert.deepEqual(take(), [], '…and moves the released note no more (the specification, §3.3)');
   mcm(0, 0);
   assert.equal(mpe.active(), false, 'RPN 6 of 0 ends the zone');
   assert.equal(bend(3, 2), false);
@@ -87,6 +88,37 @@ await test('a slide is from where the finger landed (a Seaboard\'s CC74 just bef
   cc(1, 74, 10);
   near(slides()[0], 0.5, 1e-12, 'then it slides from there');
   assert.ok(Number.isNaN(slideFrom(NaN, 0.3)) && Number.isNaN(slideFrom(0.3, 0.3)) && slideFrom(0, 1) === 1 && slideFrom(1, 0) === 1);
+});
+await test('a note repeated quickly presses as the first did: a channel moves its note only until its note-off, a newer note on the key takes it from a channel still holding it, and each note starts as hard as its own channel says', () => {
+  const { mpe, take, mcm } = decoder();
+  mcm(0, 15);
+  const P = (ch, v) => mpe.midi([0xd0 | ch, v, 0]), on = (ch, k) => mpe.midi([0x90 | ch, k, 100]), off = (ch, k) => mpe.midi([0x80 | ch, k, 64]);
+  const presses = () => take().filter(([t]) => t === 'pressure');
+  // the same channel again (as the specification asks of a repeat): each note pressed by its own
+  on(1, 60); P(1, 120); P(1, 0); off(1, 60); P(1, 0); on(1, 60); P(1, 90);
+  assert.deepEqual(presses(), [['pressure', 60, 120 / 127], ['pressure', 60, 0], ['pressure', 60, 90 / 127]]);
+  off(1, 60); take();
+  // the next channel, the first's last messages coming after its note-off: they move no one
+  on(1, 62); P(1, 110); off(1, 62);
+  assert.deepEqual(presses(), [['pressure', 62, 110 / 127], ['pressure', 62, 0]], 'let go pressed: its key unpressed');
+  on(2, 62); P(2, 100); P(1, 0); mpe.midi([0xe1, 0, 0]); P(2, 101);
+  assert.deepEqual(presses(), [['pressure', 62, 100 / 127], ['pressure', 62, 101 / 127]], 'the released channel\'s pressure reaches no note');
+  off(2, 62); take();
+  // a second finger on the key before the first lets go: the newest note's channel moves the key
+  on(3, 64); P(3, 110); take();
+  on(4, 64);
+  assert.deepEqual(presses(), [['pressure', 64, 0]], 'the second note starts as hard as its own channel says: none yet');
+  P(3, 40); P(3, 0); off(3, 64);
+  assert.deepEqual(take(), [], 'the first finger lifting moves the key no more');
+  P(4, 90);
+  assert.deepEqual(presses(), [['pressure', 64, 90 / 127]]);
+  off(4, 64);
+  assert.deepEqual(presses(), [['pressure', 64, 0]], 'its own note-off still lets go of the key');
+  // pressure sent before a note-on is where its note starts (the specification: tracked on every member channel)
+  P(5, 70);
+  assert.deepEqual(take(), [], 'no note on the channel: no one\'s yet');
+  on(5, 67);
+  assert.deepEqual(presses(), [['pressure', 67, 70 / 127]], 'the note starts there');
 });
 await test('the upper zone (RPN 6 on channel 16) takes channels 15 down; two zones share the fourteen between their masters', () => {
   const { mpe, mcm } = decoder();

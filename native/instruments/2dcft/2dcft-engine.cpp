@@ -39,6 +39,7 @@ constexpr double MASS_TOL = 1e-5; // a ring whose mass glides has its ln⟨E⟩ 
 // A gliding Gauge lands once within this of where it goes: back at 0, a ring is the circle again, its twisted lines
 // gone (from under −60 dB, fading as any line that leaves).
 constexpr double GAUGE_LAND = 1e-6;
+constexpr double C_LAND = 1e-6; // (the generic theory's c, as a share of it)
 
 // A quench spreading between the pickups (Light cone): let go from a boundary state, the ring holds pairs of
 // quasiparticles leaving every point at once, one each way at v, so two points r apart (the shorter way round) are
@@ -853,6 +854,14 @@ int earOpOf(int op, Probe p, Theory t) {
   return op;
 }
 
+int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWork &work, double reach) {
+  if (S.theory == GENERIC) {
+    const double om = turnable(S.omega);
+    return generic::energyLines(S.c, S.beta * (1 - om), S.beta * (1 + om), S.D, theta, out);
+  }
+  return probeLines(S.probe, S.theory, S.R, S.beta, S.omega, theta, S.D, out, PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
+}
+
 void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) {
   using cx = std::complex<double>;
   const int n = S.n;
@@ -864,7 +873,7 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
     const ProbeLine *src = S.lines.data();
     int nX = n;
     if (std::abs(phi) != S.theta) {
-      nX = probeLines(S.probe, S.theory, S.R, S.beta, S.omega, std::abs(phi), S.D, ew.lines.data(), PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
+      nX = spectrumLines(S, std::abs(phi), ew.lines.data(), work, reach);
       src = ew.lines.data();
     }
     for (int i = 0, j = 0; i < n; i++) {
@@ -885,15 +894,15 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
   // ⟨ε⟩ the ring's one-point function: silent cold.
   bool zm = false, eps = false;
   for (const Ear &e : S.ears) { zm = zm || (e.op >= EAR_MOD && e.op <= EAR_JB); eps = eps || e.op == EAR_EPS; }
-  const ZeroModes z = zm ? zeroModes(S.theory, S.R, S.beta, S.omega, S.flux) : ZeroModes{};
+  const ZeroModes z = zm && S.theory != GENERIC ? zeroModes(S.theory, S.R, S.beta, S.omega, S.flux) : ZeroModes{};
   double hh = z.h, hhb = z.hb, one = 0;
-  if (eps && S.beta > 0) {
+  if (eps && S.beta > 0 && S.theory != GENERIC) {
     const double om = turnable(S.omega);
     one = isingEnergy(S.beta * (1 - om), S.beta * (1 + om));
     const Ensemble e = ensemble(S.theory, S.R, S.beta, S.omega, S.flux);
     hh = e.h; hhb = e.hb;
   }
-  const double cc = centralCharge(S.theory), rc = std::sqrt(cc);
+  const double cc = S.theory == GENERIC ? S.c : centralCharge(S.theory), rc = std::sqrt(cc);
   for (int side = 0; side < 2; side++) {
     const Ear &e = S.ears[side];
     cx *X = ew.x.data(), *Xp = ew.xp.data(), *Xm = ew.xm.data();
@@ -1055,7 +1064,7 @@ Member memberOf(const double *P) {
   const auto minimal = [](int series, int m) { return static_cast<Theory>(MINIMAL0 + minimalIndex(series, m)); };
   const auto beyond = [](int i) { return static_cast<Theory>(BEYOND0 + i); }; // Z5 … Z9, N5 … N30, W5, W6, C33, C43, TT
   const int series = whole(p::series, 0, series_::E), m = whole(p::m, 3, 30);
-  switch (whole(p::theory, 0, theory_::tt)) {
+  switch (whole(p::theory, 0, theory_::generic)) {
     case theory_::minimal: return {minimal(series, m)};
     case theory_::orbifold: return {ORBIFOLD};
     case theory_::isolated: return {static_cast<Theory>(TETRAHEDRAL + whole(p::isolated, 0, 2))};
@@ -1086,6 +1095,7 @@ Member memberOf(const double *P) {
     case theory_::allBelow: return {static_cast<Theory>(MINIMAL0 + whole(p::below, 0, (int)std::size(kKeys_below) - 1))};
     case theory_::allOne: return {static_cast<Theory>(CIRCLE + whole(p::one, 0, (int)std::size(kKeys_one) - 1))};
     case theory_::allAbove: return {knownTheory(kKeys_above[whole(p::above, 0, (int)std::size(kKeys_above) - 1)])};
+    case theory_::generic: return {GENERIC};
     default: return {CIRCLE};
   }
 }
@@ -1097,7 +1107,7 @@ void CftEngine::Voice::clear() {
   on = down = damped = retired = false;
   count = 0; freeCount = SLOTS;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; cooled = 0; tau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
@@ -1133,7 +1143,8 @@ void CftEngine::allNotesOff() {
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
 // longest ago). What it does not depend on is left out of its name, so that more rings share it.
-const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q, double tau, double flux, double fKey) {
+const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q, double tau, double flux, double fKey, double c) {
+  if (t != GENERIC) c = 0;
   const bool hot = beta > 0 && probeHot(p, t, q, R);
   if (!hot) { beta = 0; omega = 0; }
   const double a = t == CIRCLE && p != HEAT && p != QUENCH ? fluxOf(flux) : 0;
@@ -1150,15 +1161,15 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
   // (a warm ring past the circle's lines made as far as its pulse reaches: reachedD)
   const double note = probeNote(p, t, R, q), D = hot && t != CIRCLE && p != MODULUS ? reachedD(reachOf(tau, note), note, fKey) : D_MAX;
   for (ProbeSpectrum &S : spectra) {
-    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.ears[0] == ears[0] && S.ears[1] == ears[1] && S.tau == tau && S.flux == a && S.D == D) { S.used = ++uses; return S; }
+    if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.ears[0] == ears[0] && S.ears[1] == ears[1] && S.tau == tau && S.flux == a && S.D == D && S.c == c) { S.used = ++uses; return S; }
   }
   ProbeSpectrum *S = &spectra[0];
   for (ProbeSpectrum &x : spectra) if (x.used < S->used) S = &x;
   // its lines made at a pickup's angle (the right's, else the left's), which so costs nothing more there
   const double theta = ears[1].phi != 0 ? std::abs(ears[1].phi) : std::abs(ears[0].phi);
-  S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->flux = a; S->D = D; S->used = ++uses;
+  S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->flux = a; S->D = D; S->c = c; S->used = ++uses;
   S->ears[0] = ears[0]; S->ears[1] = ears[1];
-  S->n = probeLines(p, t, R, beta, omega, theta, D, S->lines.data(), PROBE_LINES, work, nullptr, q, reachOf(tau, note), a);
+  S->n = spectrumLines(*S, theta, S->lines.data(), work, reachOf(tau, note));
   pickupWeights(*S, note, work, earWork);
   return *S;
 }
@@ -1198,14 +1209,16 @@ void CftEngine::noteOn(int key, double velocity) {
   presses.reset(key);
   const Member member = memberOf(P.data());
   const Theory theory = member.theory;
-  Probe probe = probeOf(P[p::probe]);
+  // (the generic theory has T + T̄ alone: whatever the Probe says, it strikes)
+  Probe probe = theory == GENERIC ? ENERGY : probeOf(P[p::probe]);
   // a primary's operator, as the controls name it
   const Primary asked = keptPrimary(theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
-  if (!probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
+  if (theory != GENERIC && !probeExists(probe, theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
   // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name: heated
   const bool open = std::lround(P[p::shape]) == shape_::strip && strip::has(theory);
-  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
-                                                       {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB], (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
+  // (a brane's place: Brane position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
+  const strip::Ends ends = open ? strip::kept(theory, {{std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])},
+                                                       {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}})
                                 : strip::Ends{};
   if (open) probe = HEAT;
   // gauged part of the way to its orbifold (Gauge: Ring), a circle has no operator probe or boundary state built here either
@@ -1217,7 +1230,7 @@ void CftEngine::noteOn(int key, double velocity) {
   if (probe != HEAT && P[p::mass] + slideMass(key, to) != 0 && massive::kindOf(theory, strikeR) != massive::NONE) probe = HEAT;
   const Primary primary = probe == PRIMARY ? asked : Primary{};
   // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
-  const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt], (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
+  const Boundary named = keptBoundary(theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
   Voice *v = nullptr;
   for (Voice &x : voices) {
     if (!x.on || x.retired || x.key != key) continue;
@@ -1243,6 +1256,7 @@ void CftEngine::noteOn(int key, double velocity) {
     v->flux = P[p::flux] + slideFlux(key, to);
     v->mass = P[p::mass] + slideMass(key, to);
     v->gauge = P[p::gauge];
+    v->charge = theory == GENERIC ? generic::keptC(P[p::charge]) : 0;
     v->ring.start(theory, probe == QUENCH, named, open, ends);
     v->probe = probe; v->primary = primary;
   }
@@ -1337,6 +1351,11 @@ void CftEngine::chunk(float *L, float *R, int n) {
     if (std::fabs(v.mass - massTo) < MASS_LAND) v.mass = massTo;
     v.gauge = glideTo(v.gauge, P[p::gauge], dt, R_GLIDE);
     if (std::fabs(v.gauge - P[p::gauge]) < GAUGE_LAND) v.gauge = P[p::gauge];
+    if (v.ring.theory == GENERIC) { // (its c, in ln c as the radius in ln R; landing on it, so that its spectrum stops being made again)
+      const double cTo = generic::keptC(P[p::charge]);
+      v.charge = fd::exp(glideTo(fd::log(v.charge), fd::log(cTo), dt, R_GLIDE));
+      if (std::fabs(v.charge - cTo) < C_LAND * cTo) v.charge = cTo;
+    }
     const double omega = v.omega;
     v.bend = glideTo(v.bend, wheelR * expr.bendOf(v.key), dt, B_GLIDE);
     v.press.follow(v.down ? presses.of(v.key) : 0, n, fs);
@@ -1385,18 +1404,18 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double note = probeNote(v.probe, t, R, v.primary);
       // its spectrum's weights at its radius, or (the radius moving) at the last one, on all but
       // every PROBE_EVERY-th chunk (the rings taking turns), its lines' frequencies at its radius;
-      // so too the rim speed, the flux, the pickups and the Ring temperature (a change of either of
-      // those last two would otherwise have every ring's spectrum computed again in one chunk)
+      // so too the rim speed, the flux, the pickups, the Ring temperature and the generic theory's c (a change of the
+      // pickups or the temperature would otherwise have every ring's spectrum computed again in one chunk)
       const int turn = static_cast<int>(&v - voices.data());
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
       const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
       const Ear ears[2] = {{-thetaL, readL, earOpOf(static_cast<int>(P[p::earL]), v.probe, t)}, {thetaR, readR, earOpOf(static_cast<int>(P[p::earR]), v.probe, t)}};
-      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT) && (chunks + turn) % every == 0)) {
-        v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT;
+      if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC) && (chunks + turn) % every == 0)) {
+        v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge;
       }
       const double Rs = v.specR;
-      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.tau, v.specA, v.fKey);
+      const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, v.specKT, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.tau, v.specA, v.fKey, v.specC);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi, lre, lim}, &total, a);
       if (to > 0 && total > 0) { // the lines made to hold it (their power in proportion to eps, their shape cooled's alone)

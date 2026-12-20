@@ -34,8 +34,11 @@ with its Z, a quench as the strip between two copies of its boundary state. And 
 the states it turns over fade as the twisted strings come in. A quench spreads, too: let go, the
 ring is correlated only inside a **light cone** that grows from every point at the speed of light,
 and with the pickups apart its sound starts wide and draws into the middle as the front reaches
-them. Nothing is sampled: every line is a state of the theory, counted
-exactly.
+them. And past every named theory there is the **generic** one, any c from 1 to 1000: only the
+stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄;
+at large c it is three-dimensional gravity's, and warming it past kT = 1/2π forms a black hole,
+whose arrival brings the note itself in. Nothing is sampled: every line is a state of the theory,
+counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 (or locally, see the [main README](../README.md)).
@@ -55,7 +58,8 @@ The controls come in four groups, each one part of the physics, and each drawn b
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of. Family
   picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
-  c = 1, the Radius and its Rational lock on the two lines. **Mass** is here too: off criticality is
+  c = 1, the Radius and its Rational lock on the two lines, the Central charge c on the generic
+  theory (§17). **Mass** is here too: off criticality is
   another theory, the massive one its mass flows to; and **Gauge**, on the circle, which gauges its
   reflection part of the way to the orbifold at the same radius (§15).
 * **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
@@ -90,7 +94,13 @@ The views choose too. Click a theory in **Theory space** to play it (a point on 
 orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
 table to strike with its primary, or a state in **States** to strike with the primary whose family
 holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
-for the right pickup, the left half for the left).
+for the right pickup, the left half for the left). Ring shows the boundary conditions too, where they act, and
+changes them there: an open strip's ends a and b at its cut, and the boundary state |B⟩ a quench lets the ring go
+from in its middle. Tap a minimal model's tag for its next boundary state (‹ and › step back and on); tap a brane's
+tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round.
+Places round a circle are angles in degrees, whichever circle it is: a pickup's round the ring from the strike point,
+a brane's φ = X/R round the target from X = 0 (Brane position; a Neumann brane's Wilson line θ round the dual circle),
+0° to 180°. When a primary strikes the ring, **States** circles its state, and the Kac table its cells.
 
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
 the Virasoro algebra gives its lines warm); every probe on the circle (a free boson); on the
@@ -628,14 +638,15 @@ holds it, the same way, staying the boundary state's at each energy.
 * **The orbifold:** at either end of the segment a fractional brane (Oshikawa and Affleck): half the
   circle's, and 1/√2 of the twisted sector's Ishibashi state, e^(−β/8) / Π_k (1 − e^(−β(2k − 1))),
   the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts. Brane position moves
-  it inside, x of the way to the far end (X = xπR): there it is a bulk brane, a brane and its mirror
-  image, (|D(xπR)⟩ + |D(−xπR)⟩)/√2. Its momentum m gets the phases e^(±iπmx), so it is held by
-  2cos²(πmx) = 1 + cos(2πmx) of the circle's, and it holds no twisted state:
-  (1/(√2 r)) [Σ_m e^(−βm²/(2r²)) + Σ_m cos(2πmx) e^(−βm²/(2r²))] / Π_k (1 − e^(−2βk)). Halfway
-  (x = ½) only even momenta are left, the ladder 4, 16, 36 … × the note; at x = ⅓ every third at
+  it inside, to the angle φ = X/R round the target, from 0° at one end to 180° at the other
+  (X = πR): there it is a bulk brane, a brane and its mirror image, (|D(Rφ)⟩ + |D(−Rφ)⟩)/√2. Its
+  momentum m gets the phases e^(±imφ), so it is held by 2cos²(mφ) = 1 + cos(2mφ) of the circle's,
+  and it holds no twisted state:
+  (1/(√2 r)) [Σ_m e^(−βm²/(2r²)) + Σ_m cos(2mφ) e^(−βm²/(2r²))] / Π_k (1 − e^(−2βk)). Halfway
+  (φ = 90°) only even momenta are left, the ladder 4, 16, 36 … × the note; at 60° every third at
   full strength and the rest at a quarter. Off an end the twisted lines go at once: the bulk brane
   at a fixed point is the sum of the two fractional branes there, whose twisted parts cancel. With
-  Neumann the same holds in the frame 1/r, x then the Wilson line round the circle (θ = xπ).
+  Neumann the same holds in the frame 1/r, φ then the Wilson line θ round the circle.
 
 Cardy's condition fixes the weights: the same amplitude, times the vacuum's e^(β/12), read in the
 other channel (q̃ = e^(−2π²/β)) must be the partition function of open strings on a strip, whole
@@ -779,6 +790,14 @@ Each is normalised as T + T̄ is, by its two-point function (T or T̄ alone √2
 ∂X∂̄X, ∂X and ε against T + T̄'s √c). T + T̄ by itself sounds alike in every theory (above); an
 operator of the theory's own at a pickup tells them apart.
 
+Most of them are silent somewhere, by these rules: ε on a cold ring (and, by 2 quanta, a hot one),
+the modulus on a cold ring without a Flux and at R = 1, the currents without a Flux and at half a
+quantum, T − T̄ on a ring at rest at the strike point and opposite it. Where one is, the list names
+it by its symbol and says why ("ε: silent on a cold ring"): the page reads how loud each is from the
+engine's own lines, and calls it silent under a ten-thousandth of the sound T + T̄ makes at the
+strike point (80 dB under). ε is at its loudest near a Ring temperature of 0.2 quanta, about 14 dB
+under T + T̄, its strongest line the note itself, which T + T̄ all but leaves out.
+
 **Levelled together.** A pickup round the ring, or reading a descendant, hears the ring more or less
 loudly than one at the strike reading O. So the two are levelled by one gain: the louder of them,
 reading the struck operator's own descendant where it sits, is as loud as a pickup at the strike
@@ -790,8 +809,10 @@ The tests check each against the algebra: T − T̄ and T at the strike against 
 √2 A/(A + B) from the model's ⟨h⟩ and ⟨h̄⟩ (its partition function), on the circle turning either way
 and on the Ising and tricritical Ising models (to 1e-5); a pickup 20° round against
 A e^(ikθ) + B e^(−ikθ), in the sound (1 %, 0.5°); the modulus against (1/2β) ∂ ln Z/∂ ln R (1e-4);
-ε against the Virasoro algebra by hand to level 1, ⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …) (1e-5); and
-the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
+ε against the Virasoro algebra by hand to level 1, ⟨ε⟩Z = ½(qq̄)^(1/24)(1 − q − q̄ + …) (1e-5), and
+warm to hot against the free fermion's η(q)η(q̄)/2Z to all orders (1e-6); each name of a silent one
+against the sound (that pickup under 1e-4 of T + T̄ at the strike, and above it where none is named);
+and the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
 the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
 and the halves' coth(βk/2) comes with it.
 
@@ -1044,9 +1065,10 @@ is built:
   BC ε's χ_⅖ + χ_7/5, A to AB σ's χ_1/15, A to free χ_⅛ + χ_13/8 (Cardy 1989), free to free
   χ₀ + χ₃ + 2χ_⅔ and A to the new boundary χ_1/40 + χ_21/40 (Affleck, Oshikawa and Saleur). Unlike
   a quench, (x, a) and (h_A − x, a) are different ends here: their strips with a third end differ.
-* **The circle:** a Dirichlet end is a D-brane at a point X = πR·at, a Neumann end a brane wrapped
-  round the circle with a Wilson line θ = π·at (Polchinski). Two Dirichlet ends hold the strings
-  stretched from one to the other, w + δ times round, δ = (at_a − at_b)/2, h = r²(w + δ)² + N with
+* **The circle:** a Dirichlet end is a D-brane at a point X = Rφ, φ its Brane position (0° to
+  180°), a Neumann end a brane wrapped round the circle with a Wilson line θ, its Brane position
+  then (Polchinski). Two Dirichlet ends hold the strings stretched from one to the other, w + δ
+  times round, δ = (φ_a − φ_b)/360°, h = r²(w + δ)² + N with
   p(N) oscillations, in the frame r = max(R, 1/R); two Neumann ends the T-dual, (w + δ)²/r² + N.
   Seen as the cylinder, the two branes' states hold every momentum (winding), each with a phase
   cos(2πmδ) from their distance apart, which Poisson's sum turns into the stretched strings. One end
@@ -1056,7 +1078,7 @@ is built:
   end b's brane stretches the strings that wind one way round and shortens the others: each pair of
   winding lines splits, one coming down and one going up, while the oscillations stay.
 * **The orbifold:** ends of one kind. A brane away from the segment's ends is a brane and its image,
-  so its strings reach b and b's image: two lattices, at (at_a − at_b)/2 and (at_a + at_b)/2. A
+  so its strings reach b and b's image: two lattices, at δ = (φ_a − φ_b)/360° and (φ_a + φ_b)/360°. A
   fractional brane, at either end of the segment, holds half a brane's strings: to the same end
   every w ≠ 0 once and the even oscillations (½(p(N) + c_N), c from Π 1/(1 + qᵏ)), to the other end
   the strings stretched half way round, w + ½ for w ≥ 0; a bulk brane to a fractional one, one lattice.
@@ -1064,7 +1086,8 @@ is built:
 T, O and I, and the theories past c = 1, have no strip here (their boundary states are not built),
 and play their ring.
 
-The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there.
+The views show the strip. **Ring** draws it cut open at the bottom, its ends a and b there, each
+with a tag that names its boundary condition and changes it (a brane's with a dial of the target).
 **Lines** names its ends. **States** draws its open strings: across, on a minimal model the
 representation each is in (at its h), on the two lines how far it is stretched (w + δ), and Δ over
 the gap up. **Spectral flow** draws its levels over its gap against R on the two lines, flat on a
@@ -1186,6 +1209,65 @@ which the light cone does not move) and stands for that correlation by their pha
 ears: at random before the front, in step after it. A quench heard in its S-dual channel (§14) is a
 strip, with no light cone, and plays as before.
 
+### 17. The generic theory: any c
+
+Every conformal field theory has its vacuum, and over it the stress tensor's family: the Virasoro
+descendants of the identity, h = 0, 2, 3, 4 … on each side (L₋₁ kills the vacuum, so no level 1),
+p(n) − p(n − 1) states at level n. On its own that family is not modular invariant; to be, a theory
+must also hold its image under S, which is a continuum of primaries. Writing c = 1 + 6Q²,
+Q = b + 1/b, and a primary's weight h = (c − 1)/24 + P², the image of the vacuum's character is
+
+  χ₀(−1/τ) = ∫₀^∞ dP S₀(P) χ_P(τ),   S₀(P) = 4√2 sinh(2πbP) sinh(2πP/b),   χ_P = q^(P²)/η(τ)
+
+(Collier, Maloney, Maxfield and Tsiares, (2.15); b is on the unit circle below c = 25, where
+S₀ = 4√2 |sinh(2πbP)|², positive everywhere). **Family: Generic** is that and nothing else, at a
+**Central charge c** from 1 to 1000:
+
+  Z = χ₀(τ) χ̄₀(τ̄) + χ₀(−1/τ) χ̄₀(−1/τ̄),
+
+the part of its spectrum every theory of central charge c has, its vacuum's family dense below
+Δ = (c − 1)/12 and its primaries from there up. With a holographic dual its two terms are the two
+saddles of three-dimensional gravity: the vacuum's thermal AdS₃, its image the BTZ black hole
+(Bañados, Teitelboim and Zanelli), and at large c Hartman, Keller and Stoica showed that every
+theory whose light states are no denser than this has its free energy.
+
+A ring of it at β_L = β(1 − Ω), β_R = β(1 + Ω) (§7) is the two at once, each with its weight,
+A = χ₀(β_L)χ₀(β_R) and B = χ₀(4π²/β_L)χ₀(4π²/β_R), χ₀(β) = q^(−c/24) Π_{n≥2} (1 − qⁿ)⁻¹ at
+q = e^(−β). The black hole's share is B/Z, and
+
+  ⟨h⟩_A = Σ_{n≥2} n/(e^(nβ_L) − 1),   ⟨h⟩_B = c/24 + (4π²/β_L²)(c/24 − Σ_{n≥2} n/(e^(4π²n/β_L) − 1)),
+
+⟨h⟩ their mixture (⟨h̄⟩ the same with β_R). S swaps A and B, so the two weigh alike exactly where
+β_L β_R = 4π², at every c: on a ring at rest, at the self-dual temperature kT = 1/2π, 0.159 quanta,
+Hawking and Page's transition. What c changes is how sharp it is: ln A − ln B grows as c, so the
+crossover narrows as 1/c. The black hole's share goes from 10 % to 90 % between kT = 0.033 and
+0.76 at c = 1, 0.13 and 0.20 at c = 10, 0.156 and 0.163 at c = 100, and within 0.0004 of 1/2π
+at c = 1000. Cold, ⟨h⟩ is the vacuum family's own heat, the same at every c; hot, Cardy's,
+(c/24)(1 + 4π²/β²).
+
+Only T + T̄ strikes it (it has no other operator of its own, and its primaries are a continuum, not
+states Heat could sound one by one), with the Virasoro algebra's lines of §8, exact in any theory:
+
+  S(k) = (2k⟨h⟩ + c(k³ − k)/12)/(1 − e^(−β_L k)) + the same with h̄ and β_R,
+
+e^(−βk) of it given back. So it hears c only through ⟨h⟩/c. Cold, every line is c(k³ − k)/12, all
+in proportion to c, and a cold ring sounds alike at every c, its note missing (k = 1 has
+k³ − k = 0) and its lowest line 2 × the note; hot, ⟨h⟩ is in proportion to c too, and every c
+sounds alike again. Between, the note is 2⟨h⟩, which the black hole brings: at c = 1000 none at
+kT = 0.15 and about 17 dB under the sum at 0.17 (at the default Probe time), while at c = 1, whose
+crossover is wide, it is already 23 dB under at 0.1. Sweep **Ring temperature** across 0.16 at a
+large c and the fundamental switches on as the black hole forms; at c = 1 it fades in.
+
+**Theory space** draws c across and the Ring temperature up (on a scale with 1/2π halfway), each
+place shaded from blue (thermal AdS) to orange (the black hole) by its share at the controls'
+Rotation, the line where it is half dashed (turning, it rises to √((1 + |Ω|)/(1 − |Ω|))/2π, Ring
+temperature being the hotter movers'); a click there sets c and the temperature. **Spectral
+flow** draws its states against c: the vacuum's family flat across (T and T̄ at Δ = 2), the
+primaries shaded from Δ = (c − 1)/12, which passes T at c = 25. **States** draws the vacuum's
+family, lit by T + T̄ cold or by its heat warm, and the primaries' wedge h, h̄ ≥ (c − 1)/24,
+shaded as much as the black hole holds of the ring. A ringing key glides to a new c, in ln c as the
+radius glides (its lines made again as it goes, as the Ring temperature's are).
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1230,7 +1312,8 @@ The demos in `examples/2dcft/`:
 2dcft/wasm/2dcft.wasm
 native/instruments/2dcft/             the physics in C++: the massive free fermions
                                       (2dcft-massive), the open strip (2dcft-strip), the
-                                      circle gauged part of the way (2dcft-gauge) and the
+                                      circle gauged part of the way (2dcft-gauge), the
+                                      generic theory of any c (2dcft-generic) and the
                                       engine (2dcft-engine), for the plugins and the
                                       WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
@@ -1244,6 +1327,14 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 ## Simplifications
 
+* **The generic theory is its vacuum and its S image, nothing else.** Its continuum's spins
+  h − h̄ = P² − P̄² are not whole numbers, so it is not invariant under T (τ → τ + 1) and is no
+  theory's exact spectrum; summing every modular image of the vacuum (Maloney and Witten) would
+  make it so, and at large c the two kept here are the ones that matter (Hartman, Keller and
+  Stoica). Any real theory adds light primaries of its own, which this leaves out. It is offered
+  from c = 1, where the continuum starts at Δ = 0, to 1000; only T + T̄ strikes it (Heat would need
+  states to sound one by one, and its primaries are a continuum), with no flux, mass, strip,
+  Gauge or quench.
 * **An open strip is heated only, and mono.** A strip's states have no spin, so the pickups hear it
   alike and Rotation does nothing; it has no flux or mass (a Wilson line on a Neumann end is the
   only twist it takes). An operator struck into a strip would need the boundary operators and their
@@ -1555,6 +1646,28 @@ lines. A probe's rings are trimmed the same way.
   isolated flows of the E models.
 * C. Crnković, G. M. Sotkov and M. Stanishkov, "Renormalization group flow for general SU(2) coset
   models", *Phys. Lett. B* 226, 297–301 (1989): the coset at level p to p − l.
+
+### The generic theory
+
+* S. Collier, A. Maloney, H. Maxfield and I. Tsiares, "Universal dynamics of heavy operators in
+  CFT₂", *JHEP* 07 (2020) 074, [arXiv:1912.00222](https://arxiv.org/abs/1912.00222): the vacuum's
+  modular S kernel, ρ₀(P) = 4√2 sinh(2πbP) sinh(2πP/b) (their (2.15)), the density of primaries in
+  the vacuum's S image.
+* T. Hartman, C. A. Keller and B. Stoica, "Universal spectrum of 2d conformal field theory in the
+  large c limit", *JHEP* 09 (2014) 118, [arXiv:1405.5137](https://arxiv.org/abs/1405.5137): at
+  large c a theory whose light spectrum is sparse has the free energy of its vacuum and its S
+  image, at every temperature.
+* S. W. Hawking and D. N. Page, "Thermodynamics of black holes in anti-de Sitter space",
+  *Commun. Math. Phys.* 87, 577–588 (1983),
+  [doi:10.1007/BF01208266](https://doi.org/10.1007/BF01208266): the transition between thermal AdS
+  and the black hole.
+* M. Bañados, C. Teitelboim and J. Zanelli, "Black hole in three-dimensional spacetime",
+  *Phys. Rev. Lett.* 69, 1849–1851 (1992),
+  [doi:10.1103/PhysRevLett.69.1849](https://doi.org/10.1103/PhysRevLett.69.1849),
+  [arXiv:hep-th/9204099](https://arxiv.org/abs/hep-th/9204099): the BTZ black hole.
+* A. Maloney and E. Witten, "Quantum gravity partition functions in three dimensions", *JHEP* 02
+  (2010) 029, [arXiv:0712.0155](https://arxiv.org/abs/0712.0155): the sum over every modular
+  image of the vacuum, which the generic theory cuts to two.
 
 ### Earlier models and syntheses
 

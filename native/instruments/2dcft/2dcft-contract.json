@@ -1,7 +1,7 @@
 {
   "slug": "2dcft",
   "params": [
-    {"id":"theory","kind":"choice","def":"circle","options":["allBelow","allOne","allAbove","minimal","circle","orbifold","isolated","parafermions","superconformal","w3","coset","ising","tt"]},
+    {"id":"theory","kind":"choice","def":"circle","options":["allBelow","allOne","allAbove","minimal","circle","orbifold","isolated","parafermions","superconformal","w3","coset","ising","tt","generic"]},
     {"id":"below","kind":"choice","def":"A3","options":["A3","A4","A5","D5","A6","D6","A7","D7","A8","D8","A9","D9","A10","D10","A11","D11","E11","A12","D12","E12","A13","D13","A14","D14","A15","D15","A16","D16","A17","D17","E17","A18","D18","E18","A19","D19","A20","D20","A21","D21","A22","D22","A23","D23","A24","D24","A25","D25","A26","D26","A27","D27","A28","D28","A29","D29","E29","A30","D30","E30"]},
     {"id":"one","kind":"choice","def":"circle","options":["circle","orbifold","tetrahedral","octahedral","icosahedral"]},
     {"id":"above","kind":"choice","def":"Z5","options":["Z5","N5","IA4","W5","Z6","N6","IA5","ID5","N7","Z7","N8","C33","IA6","ID6","N9","IA7","ID7","Z8","N10","TT","N11","IA8","ID8","N12","W6","IA9","ID9","N13","IA10","ID10","N14","N15","Z9","IA11","ID11","IE11","N16","IA12","ID12","IE12","N17","N18","C43","IA13","ID13","N19","IA14","ID14","N20","IA15","ID15","N21","N22","IA16","ID16","N23","IA17","ID17","IE17","N24","N25","IA18","ID18","IE18","N26","IA19","ID19","N27","N28","IA20","ID20","N29","IA21","ID21","N30","IA22","ID22","IA23","ID23","IA24","ID24","IA25","ID25","IA26","ID26","IA27","ID27","IA28","ID28","IA29","ID29","IE29","IA30","ID30","IE30"]},
@@ -12,6 +12,7 @@
     {"id":"p","kind":"continuous","min":4,"max":6,"def":5,"step":1,"log":false},
     {"id":"ck","kind":"continuous","min":1,"max":4,"def":3,"step":1,"log":false},
     {"id":"cl","kind":"continuous","min":1,"max":28,"def":3,"step":1,"log":false},
+    {"id":"charge","kind":"continuous","min":1,"max":1000,"def":100,"step":0,"log":true},
     {"id":"radius","kind":"continuous","min":1,"max":8,"def":1.618034,"step":0,"log":true},
     {"id":"lock","kind":"continuous","min":0,"max":128,"def":0,"step":2,"log":false},
     {"id":"mass","kind":"continuous","min":-4,"max":4,"def":0,"step":0.01,"log":false},
@@ -28,11 +29,11 @@
     {"id":"winding","kind":"continuous","min":-6,"max":6,"def":0,"step":1,"log":false},
     {"id":"primary","kind":"continuous","min":1,"max":48,"def":1,"step":1,"log":false},
     {"id":"brane","kind":"choice","def":"dirichlet","options":["dirichlet","neumann"]},
-    {"id":"braneAt","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
+    {"id":"braneAt","kind":"continuous","min":0,"max":180,"def":0,"step":1,"log":false},
     {"id":"cardyR","kind":"continuous","min":1,"max":29,"def":1,"step":1,"log":false},
     {"id":"cardyS","kind":"continuous","min":1,"max":30,"def":1,"step":1,"log":false},
     {"id":"braneB","kind":"choice","def":"dirichlet","options":["dirichlet","neumann"]},
-    {"id":"braneAtB","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
+    {"id":"braneAtB","kind":"continuous","min":0,"max":180,"def":0,"step":1,"log":false},
     {"id":"cardyRB","kind":"continuous","min":1,"max":29,"def":1,"step":1,"log":false},
     {"id":"cardySB","kind":"continuous","min":1,"max":30,"def":1,"step":1,"log":false},
     {"id":"pulse","kind":"continuous","min":0.01,"max":0.2,"def":0.06,"step":0,"log":true},
@@ -105,7 +106,7 @@
     {"name":"Quench of the ℤ₅ parafermions","values":{"probe":"quench","theory":"parafermions","k":5,"energy":4}},
     {"name":"Quench of Ising from its free boundary: no σ","values":{"probe":"quench","theory":"minimal","series":"A","m":3,"cardyS":2,"energy":4}},
     {"name":"Quench of the Potts model from its free boundary","values":{"probe":"quench","theory":"minimal","series":"D","m":5,"cardyS":2,"energy":4}},
-    {"name":"Quench of the orbifold from its middle: even momenta","values":{"probe":"quench","theory":"orbifold","radius":2,"braneAt":0.5,"energy":4}},
+    {"name":"Quench of the orbifold from its middle: even momenta","values":{"probe":"quench","theory":"orbifold","radius":2,"braneAt":90,"energy":4}},
     {"name":"Quench from a wrapped brane (Neumann)","values":{"probe":"quench","brane":"neumann","radius":1.2,"energy":4}},
     {"name":"The SU(2) current J⁺ on a warm ring at R = 1","values":{"probe":"primary","radius":1,"momentum":1,"winding":1,"ringTemp":1,"pickupR":90,"cooling":2.5}},
     {"name":"Three-state Potts model: its W current (3, 0)","values":{"probe":"primary","theory":"minimal","series":"D","m":5,"primary":7,"cooling":2.5}},
@@ -123,7 +124,7 @@
     {"name":"Ising strip, free at both ends","values":{"theory":"minimal","series":"A","m":3,"shape":"strip","cardyS":2,"cardySB":2}},
     {"name":"Potts strip between two fixed states","values":{"theory":"minimal","series":"D","m":5,"shape":"strip","cardySB":3}},
     {"name":"Tricritical Ising strip, (1, 2) to (2, 2)","values":{"theory":"minimal","series":"A","m":4,"shape":"strip","cardyS":2,"cardyRB":2,"cardySB":2}},
-    {"name":"A string stretched between two branes","values":{"shape":"strip","braneAtB":0.4}},
+    {"name":"A string stretched between two branes","values":{"shape":"strip","braneAtB":72}},
     {"name":"A string held at one end, free at the other","values":{"radius":2.2,"shape":"strip","braneB":"neumann"}},
     {"name":"S-dual Ising: a hard strike heard cold, brightening as it cools","values":{"theory":"minimal","series":"A","m":3,"channel":"dual","cooling":4}},
     {"name":"S-dual icosahedral: a cold ring heard hot","values":{"theory":"isolated","isolated":"icosahedral","channel":"dual","energy":16}},
@@ -143,6 +144,9 @@
     {"name":"The twist field σ in a warm orbifold: the lattice’s momenta round its note","values":{"theory":"orbifold","radius":1.618034,"probe":"primary","twist":"sigma","ringTemp":1,"cooling":3}},
     {"name":"The Ising spin field in a warm ring: 7 × its note joins 1 and 9","values":{"theory":"minimal","series":"A","m":3,"probe":"lightest","ringTemp":1.5,"pulse":0.03,"cooling":3}},
     {"name":"A cosine in a warm orbifold: its twisted sectors at whole Δ","values":{"theory":"orbifold","radius":1.3,"probe":"primary","twist":"untwisted","momentum":1,"winding":1,"ringTemp":0.5,"cooling":3}},
-    {"name":"The excited twist field τ, warm: a harmonic series a whole tone under its note","values":{"theory":"orbifold","radius":2,"probe":"primary","twist":"tau","ringTemp":1,"cooling":3}}
+    {"name":"The excited twist field τ, warm: a harmonic series a whole tone under its note","values":{"theory":"orbifold","radius":2,"probe":"primary","twist":"tau","ringTemp":1,"cooling":3}},
+    {"name":"Generic c = 1000 just under Hawking–Page: thermal AdS, no note","values":{"theory":"generic","charge":1000,"ringTemp":0.15,"cooling":3}},
+    {"name":"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in","values":{"theory":"generic","charge":1000,"ringTemp":0.17,"cooling":3}},
+    {"name":"Generic c = 1 at Hawking–Page: vacuum and black hole even","values":{"theory":"generic","charge":1,"ringTemp":0.16,"cooling":3}}
   ]
 }
