@@ -29,7 +29,7 @@ const legend = (name) => name.replace(/\s*[(:,·].*$/, '').trim() || name;
 export function dress(wrap, p, input, { reset = () => {}, toSlider = null } = {}) {
   if (p.pedal) wrap.dataset.pedal = '';
   // a slider is a fader whose slot lights from its left end to the cap (--fill)
-  const fill = () => input.style.setProperty('--fill', `${+input.value / 10}%`);
+  const fill = () => input.style.setProperty('--fill', fillOf(input));
   if (input?.type === 'range') { input.addEventListener('input', fill); fill(); }
   if (p.slider && input?.tagName === 'SELECT') return listSlider(wrap, input, reset);
   const face = faceOf(p);
@@ -70,12 +70,16 @@ export function dress(wrap, p, input, { reset = () => {}, toSlider = null } = {}
 // A dropdown as a slider: a stop for each option, the option's name its readout, which keeps the room
 // the longest name takes (data-widest, as a slider's). The dropdown stays, out of sight, the control
 // the page sets and reads; the slider takes its id, so its label names the slider. show() follows it.
+// how far along its slot a slider's cap is (any range: 0–1000, or a stop's index)
+export const fillOf = (input) => `${(100 * (+input.value - +input.min)) / Math.max(1, +input.max - +input.min)}%`;
+
 function listSlider(wrap, select, reset) {
   const lab = wrap.querySelector('label'), n = select.options.length;
   const row = document.createElement('div'), val = document.createElement('span'), range = document.createElement('input');
   row.className = 'row'; val.className = 'val';
   val.dataset.widest = [...select.options].map((o) => o.text).sort((a, b) => b.length - a.length)[0] ?? '';
   range.type = 'range'; range.min = 0; range.max = Math.max(1, n - 1); range.step = 1;
+  range.dataset.stops = ''; range.style.setProperty('--stops', Math.max(1, n - 1)); // its scale marks each option
   range.id = select.id; select.removeAttribute('id'); select.hidden = true; select.tabIndex = -1;
   row.append(lab, val);
   wrap.insertBefore(row, select);

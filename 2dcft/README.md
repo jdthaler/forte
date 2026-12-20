@@ -39,6 +39,51 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
 | MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74: up to 0.6 v added to Rotation's at either end of the key) or, with A slide moves set to Flux, up to half a flux quantum threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π, and its own heater |
 
+## The controls
+
+The controls come in four groups, each one part of the physics, and each drawn by a view:
+
+* **The theory** (drawn by Theory space): which conformal field theory the ring is made of. Family
+  picks a family of theories, Named theory any theory in it with a name of its own, and the
+  family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
+  c = 1, the Radius and its Rational lock on the two lines. **Mass** is here too: off criticality is
+  another theory, the massive one its mass flows to.
+* **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
+  A flux threaded through it, its rotation, the temperature it is held at before a probe strikes
+  it, and how fast it cools.
+* **The key** (drawn by Lines and States): what a key does. Probe chooses how it strikes the ring
+  (Heat, or the local operators the theory has, or a quench), and the controls under it which
+  operator or boundary state; then how long it acts, how hard the hardest strike is, the heater a
+  press holds it at, the damper at key-up and what a slide moves.
+* **The pickups** (drawn by Ring): where the two ears listen.
+
+**Probe** offers only what the theory has. The modulus is offered on the circle and the orbifold
+(∂X∂̄X, which moves R) and on T, O and I (their only (1, 1) operator, Σ JᵃJ̄ᵃ); the minimal models
+and the theories past c = 1 have nothing of the kind. A quench is offered wherever its boundary
+states are built (everywhere but T, O and I), and under a mass every strike heats the ring.
+"A primary" strikes with one of the theory's primaries: the primaries of its chiral algebra
+(Virasoro's on a minimal model, the extended algebra's past c = 1, the vertex operators and twist
+fields on the two lines), each of weights (h, h̄). **Named primary** chooses one by name where it has
+one (σ and ε on the Ising model; σ, ε, X, Y, Z and the W currents on the three-state Potts model;
+σ and τ on the orbifold; J⁺ on the circle at R = 1), with its weights, and starts with "The lightest",
+which follows the radius: cos(X/R) on the circle, and on the orbifold the twist field σ up to R = 2
+and cos(X/R) past it. A slider that picks one of a few values (m, k, p, the coset levels, a Cardy
+state's r and s, Momentum m and Winding n, Primary, the Rational lock) clicks into each, marked on
+its scale, and goes only as far as the theory lets it: Primary to the theory's own count (48 at
+most), m on the E series only to 11, 12, 17, 18, 29 and 30, a Cardy state to its Kac table or graph.
+
+The views choose too. Click a theory in **Theory space** to play it (a point on the circle or the
+orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
+table to strike with its primary, or a state in **States** to strike with the primary whose family
+holds it. In **Ring**, drag the right pickup round the ring, or tap the ring where it should go.
+
+**Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
+the Virasoro algebra gives its lines warm), and the modulus and the primaries on the circle (a free
+boson). Elsewhere an operator probe strikes a cold ring, since a warm one needs the operator's
+matrix elements between every pair of states the heat fills: the theory's structure constants and
+its torus conformal blocks, which the model does not have yet. Heat and a quench set their own
+temperature.
+
 ## The physics
 
 ### 1. The catalog
@@ -412,8 +457,9 @@ and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by th
 
 ### 8. Probes: striking with an operator
 
-Heat is one way to strike the ring. **Probe** offers five more: three local operators O that every
-c = 1 theory has, and any primary you choose, each struck into the ring at one point for a moment,
+Heat is one way to strike the ring. **Probe** offers up to five more, as the theory has them: three
+local operators O that every c = 1 theory has, and any primary you choose (in the list as one entry,
+"A primary", whose Named primary starts with the lightest), each struck into the ring at one point for a moment,
 and a quench (both at the end of this section). What is heard is then the ring's spectral function for O, the
 Fourier transform of
 
@@ -462,7 +508,12 @@ only the pickups tell them apart.
 for every k ≠ 0, with ⟨h⟩ the ring's mean dimension of its left movers, from its partition function
 (and the same on the right with β_R = β(1 + Ω)). So a warm ring adds the note itself (k = 1), every
 line gains what the ring gives back, e^(−β_L k) of what it takes, and the theory's own heat is heard
-in ⟨h⟩. The modulus and the lightest operator need the matrix elements between excited states, which
+in ⟨h⟩. That is why T + T̄ sounds alike in every theory, warm or cold: L_k moves every state by
+exactly k, so its lines are the harmonic series in every theory, and their weights differ only by
+⟨h⟩/c, which above the gap Cardy's formula makes the same in every theory too (across the theories
+here at kT from 0 to 4 quanta of the note, no harmonic's share of the power differs by more than
+about one point in a hundred). An operator of the theory's own tells theories apart.
+The modulus and the lightest operator need the matrix elements between excited states, which
 are known in closed form on the circle, by Wick's theorem for the free boson. For the modulus, with
 the momenta p_L² = 2h, p_R² = 2h̄ of the lattice,
 
@@ -478,7 +529,7 @@ spin the winding), dressed by each side's oscillators,
   (1 − e^(−it))^(−2H) Π_k exp[(2H n_k/k)(e^(−ikt) + e^(ikt) − 2)],   H = 1/(4R²),
 
 summed by FFT. The orbifold's, T's, O's and I's modulus and lightest operator would need their
-twisted sectors' correlators; they are computed on a cold ring, and Ring temperature is greyed.
+twisted sectors' correlators; they are computed on a cold ring, and Ring temperature is hidden.
 
 Each line is then weighed as the heat's are, by the energy it carries: power ∝ |ω|(S(ω) + S(−ω)),
 the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
