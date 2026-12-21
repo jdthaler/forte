@@ -27,10 +27,10 @@ export const EAR_IDS = ['same', 'tmt', 't', 'tb', 'mod', 'j', 'jb', 'eps'];
 // boundary state (boundaryOf), a primary's operator, the flux through it (flux quanta), and a strip's ends a and b (null: a
 // ring). The engine sends a frame as several messages, each saying how many rings are
 // still to come.
-// A primary's operator from the engine's one number (2dcft-engine.h primaryCode): m + 32 + 64(n + 32) + 4096 sector
-// + 16384 index.
+// A primary's operator from the engine's one number (2dcft-engine.h primaryCode): m + 128 + 256(n + 128) + 65536 sector
+// + 196608 index.
 export const SECTORS = ['untwisted', 'sigma', 'tau'];
-export const primaryOfCode = (code) => ({ m: (code % 64) - 32, n: (Math.floor(code / 64) % 64) - 32, sector: Math.floor(code / 4096) % 4, index: Math.floor(code / 16384) });
+export const primaryOfCode = (code) => ({ m: (code % 256) - 128, n: (Math.floor(code / 256) % 256) - 128, sector: Math.floor(code / 65536) % 3, index: Math.floor(code / 196608) });
 // A boundary state from the engine's one number (2dcft-engine.h boundaryCode): neumann + 2r + 64s + 2048 × 1024 at.
 export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(code / 2) % 32, s: Math.floor(code / 64) % 32, at: Math.floor(code / 2048) / 1024 });
 function views(m, at) {
@@ -122,6 +122,12 @@ export async function wasmModel() {
     primary(t, R, primary = {}) { x.cft_primary(T(t), R, ...Q(primary), s.at); const [h, hb] = s.f64(2); return { h, hb }; },
     primaries: (t) => (generic(t) ? [] : call(2, 64, (at) => x.cft_primaries(T(t), at, 64)).map(([h, hb]) => ({ h, hb }))),
     virasoroPrimaries: (t, R, D, max = 4000) => call(3, max, (at) => x.cft_virasoro_primaries(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
+    // the Primaries keyboard (2dcft-keys.h): theory t's keys at radius R from middle C up, the identity's first, each
+    // { probe, primary: { m, n, sector, index }, h, hb }; the circle's 2pq classes at R² = p/q, [{ h, hb }]; and R² as
+    // p/q in lowest terms with 2pq ≤ 128, { p, q }, or null
+    keys: (t, R = 1) => call(7, 49, (at) => x.cft_keys(T(t), R, at, 49)).map(([p, m, n, sector, index, h, hb]) => ({ probe: PROBES[p], primary: { m, n, sector, index }, h, hb })),
+    circleClasses: (p, q, max = 256) => call(2, max, (at) => x.cft_circle_classes(p, q, at, max)).map(([h, hb]) => ({ h, hb })),
+    rationalSquare(R) { return x.cft_rational_square(R, s.at) ? (([p, q]) => ({ p, q }))(s.f64(2)) : null; },
     // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
     // control), the right pickup theta round the ring from the strike and the left thetaL the other way, each reading
     // readR, readL (READS' ids) with an operator earR, earL (EARS' ids): { lines: [{ key, f, amp, gl, gr }], total },

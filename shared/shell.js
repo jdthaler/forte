@@ -27,6 +27,9 @@
 //   range         [lowest MIDI key, highest MIDI key]   (default [36, 96])
 //   compass       { keys: [lo, hi], param }: a historical compass inside `range`, the keys that play
 //                 until the checkbox `param` opens the whole range
+//   keyNames(P)   for keys that are not all notes (2d CFTs' Primaries keyboard, a primary on each key): the keys
+//                 that play with the settings P, Map key → its name, which the key shows; every other key is
+//                 dimmed and plays nothing, and a press on one toasts silentKey(P, key). null: every key plays
 //   base          MIDI note of the lower-row "Z" key    (default 48)
 //   wasm          { name: 'XWasmEngine', module: URL of src/x-wasm.js, binary: URL of wasm/x.wasm }:
 //                 the engine, the C++ in native/instruments/<slug> built as WebAssembly
@@ -269,6 +272,7 @@ export function createShell(cfg) {
   // starts plain again; midi: from a MIDI key
   async function down(key, vel, own, midi = false) {
     if (key < LO || key > HI) { outside(key, midi); return; }
+    if (named && !named.has(key)) { toast(cfg.silentKey?.(shell.P, key) ?? 'This key plays nothing with these settings.'); return; }
     if (cfg.holdHint) pressedAt.set(key, performance.now());
     latched.delete(key); sost.strike(key);
     sounding.set(key, (sounding.get(key) || 0) + 1);
@@ -560,6 +564,9 @@ export function createShell(cfg) {
   const readOthers = (ids) => {
     for (const [id, c] of controls) if (!ids.includes(id) && c.p.fmt?.length > 1 && c.p.type !== 'select' && c.p.type !== 'checkbox') refresh(id);
   };
+  // the keys that play and their names, where an instrument's keys are not all notes (keyNames)
+  let named = null;
+  const rename = () => { if (!cfg.keyNames) return; named = cfg.keyNames(shell.P); shell.keys.names(named); };
   // the compass opened or closed: the keyboard follows, and keys now outside it let go
   const rebound = () => {
     [LO, HI] = bounds();
@@ -593,7 +600,7 @@ export function createShell(cfg) {
     if (shell.P[id] === v) return;
     shell.P[id] = v;
     if (id === cfg.compass?.param) rebound();
-    refresh(id, dragging); readOthers([id]); refreshVisibility(); save(); updateHelp();
+    refresh(id, dragging); readOthers([id]); refreshVisibility(); rename(); save(); updateHelp();
     unchoose([id]);
     shell.applyMix(); sendParams();
     cfg.onParam?.(id, v, shell.P, ALL.find((q) => q.id === id), dragging);
@@ -603,7 +610,7 @@ export function createShell(cfg) {
     const ids = Object.keys(changes).filter((k) => JSON.stringify(shell.P[k]) !== JSON.stringify(changes[k]));
     if (!ids.length) return;
     for (const k of ids) { shell.P[k] = structuredClone(changes[k]); if (k === cfg.compass?.param) rebound(); refresh(k, dragging); }
-    readOthers(ids); refreshVisibility(); save(); updateHelp();
+    readOthers(ids); refreshVisibility(); rename(); save(); updateHelp();
     unchoose(ids);
     shell.applyMix(); sendParams();
     if (ids.length === 1) cfg.onParam?.(ids[0], shell.P[ids[0]], shell.P, ALL.find((q) => q.id === ids[0]) ?? null, dragging);
@@ -613,7 +620,7 @@ export function createShell(cfg) {
     shell.P = structuredClone({ ...DEFAULTS, ...np });
     for (const id of controls.keys()) refresh(id);
     if (cfg.compass) rebound();
-    refreshVisibility(); save(); updateHelp(); shell.applyMix(); sendParams(swap);
+    refreshVisibility(); rename(); save(); updateHelp(); shell.applyMix(); sendParams(swap);
     cfg.onParam?.('*', null, shell.P, null, false);
     if (swap) document.dispatchEvent(new CustomEvent('forte-preset', { detail: { ...shell.P } })); // a preset: the RISE's panel shows its faders (shared/rise.js)
   };
@@ -696,6 +703,7 @@ export function createShell(cfg) {
   for (const p of SHORTCUTS) shell.P[p.id] = p.shows(shell.P); // each shortcut names the settings it starts with
   for (const id of controls.keys()) refresh(id);
   refreshVisibility();
+  rename();
   shell.keys.labels(labels());
   updateHelp();
   if (host) shell.startAudio();

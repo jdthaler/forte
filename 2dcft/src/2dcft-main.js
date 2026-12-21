@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName } from './2dcft-params.js';
 import { inPlugin } from '../../shared/in-plugin.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
@@ -54,6 +54,27 @@ const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 
 // R² = p/q that R sits on, if the lock holds one there
 const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
+// Keys: Primaries (2dcft-keys.h): one ring, and a primary on each key from middle C up, the identity's first; the keys
+// at the controls' radius (made again only when the theory or the radius changes), a key's, and the keyboard's names
+const KEY_FIRST = 60;
+let keyMemo = { t: null, R: NaN, keys: [] };
+const keysOf = (P) => {
+  const t = theoryOf(P), R = radiusOf(P);
+  if (keyMemo.t !== t || keyMemo.R !== R) keyMemo = { t, R, keys: model.keys(t, R) };
+  return keyMemo.keys;
+};
+const keyOf = (P, key) => keysOf(P)[key - KEY_FIRST] ?? null;
+const keyNames = (P) => (keyed(P) ? new Map(keysOf(P).map((k, i) => [KEY_FIRST + i, keyName(theoryOf(P), k)])) : null);
+// what a press on a key past the last says
+const silentKey = (P) => {
+  const n = keysOf(P).length, t = theoryOf(P), R = radiusOf(P), last = noteName(KEY_FIRST + n - 1);
+  // (the theory by name: on the lines with its radius, R² = p/q where it is one)
+  const pq = onLine(t) ? model.rationalSquare(R) : null;
+  const name = onLine(t) ? `the ${t} at ${pq ? `R² = ${pq.p}${pq.q > 1 ? `/${pq.q}` : ''}` : `R = ${R.toFixed(3)}`}` : nameOf(t).replace(/:.*$/, '');
+  if (n === 1) return `On the Primaries keyboard only ${noteName(KEY_FIRST)}, 𝟙, plays: the primaries of ${name} are a continuum, none of them a key’s.`;
+  return `On the Primaries keyboard ${n > 48 ? `the 48 lightest primaries of ${name} are on the keys from ${noteName(KEY_FIRST)} to ${last}` : `${name} has ${n} keys, ${noteName(KEY_FIRST)} to ${last}`}: this one plays nothing.`;
+};
+
 let focus = 60;                     // the last key struck
 let struck = { at: 0, seed: seed() }; // when it was struck, and what its String's sample keeps
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
@@ -61,6 +82,7 @@ const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop 
 
 const shell = createShell({
   ...INSTRUMENT,
+  keyNames, silentKey,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
@@ -72,7 +94,8 @@ const shell = createShell({
 
 const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
-const askedPrimary = (P) => ({ m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
+// (on the Primaries keyboard, the last key's own: the identity's past the last)
+const askedPrimary = (P) => (keyed(P) ? (keyOf(P, focus) ?? keysOf(P)[0]).primary : { m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
 const probeName = (r) => {
   if (r.probe !== 'primary') return PROBE_NAMES[r.probe];
   const f = model.primary(r.theory, r.R, r.primary);
@@ -91,7 +114,7 @@ const struckField = (probe, t, R, primary) => {
 };
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
-const probeOf = (P) => (theoryOf(P) === 'generic' ? (P.probe === 'lambda' ? 'lambda' : 'energy') : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+const probeOf = (P) => (keyed(P) ? (keyOf(P, focus) ?? keysOf(P)[0]).probe : theoryOf(P) === 'generic' ? (P.probe === 'lambda' ? 'lambda' : 'energy') : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -116,16 +139,26 @@ function focusRing() {
     const { a, b } = stripEnds(P);
     return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: 0, boundary, primary: askedPrimary(P), flux: 0, mass: 0, strip: model.stripKept(t, a, b), live: false };
   }
+  // (on the Primaries keyboard the key's note is Δ × the Ring note, its ring the one ring: no flux, mass or gauge)
+  if (keyed(P)) return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: P.ringNote * model.probeNote(probe, t, R, askedPrimary(P)), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: 0, mass: 0, gauge: 0, c, live: false };
   return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: gauged(P) ? 0 : P.flux, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), c, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
 // temperature's, or ∞)
 let play = null;
+// The controls as a ring's note has them: on the Primaries keyboard the Probe time is in periods of the Ring note and
+// the Ring temperature in its quanta, so in the note's own (as the views read them, and as the engine plays them,
+// 2dcft-engine.cpp pulseOf) the pulse is Δ times as long and the ring Δ times as cold
+function inNote(P, r) {
+  if (!keyed(P) || r.probe === 'heat' || r.probe === 'quench') return P;
+  const note = model.probeNote(r.probe, r.theory, onLine(r.theory) ? r.R : 1, r.primary);
+  return { ...P, pulse: P.pulse * note, ringTemp: P.ringTemp / note };
+}
 function playing() {
   if (play) return play;
   // (a heated or quenched ring's pickups hear its states each at a phase of its own: only how far apart they are matters)
-  const P = shell.P, r = focusRing(), pk = pickupsOf(P, r.probe, r.theory), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
+  const r = focusRing(), P = inNote(shell.P, r), pk = pickupsOf(P, r.probe, r.theory), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
   // (a flux threads the circle, and the Dirac point under its mass below 0: 2dcft-params.js fluxOn)
   const threaded = r.theory === 'circle' && !(r.mass > 0) && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
   // Channel: S-dual, the ring the same torus turned on its side is (2dcft-engine.h Ring), where it has one; what it
@@ -166,7 +199,8 @@ function playing() {
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
     // (the generic theory: its c, and whether the ring is thermal AdS or a black hole, 2dcft-generic.h)
     const gen = r.theory === 'generic' ? ` · c = ${cText(r.c)} · ${blackText(play.beta < Infinity ? model.ensemble('generic', 1, play.beta, r.omega, 0, r.c).black : 0)}` : '';
-    $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? `the ring at kT = ${P.ringTemp.toFixed(2)} quanta` : 'a cold ring'}${gen}${threaded}`;
+    const warm = keyed(P) ? `the ring at kT = ${shell.P.ringTemp.toFixed(2)} quanta of the Ring note` : `the ring at kT = ${P.ringTemp.toFixed(2)} quanta`;
+    $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? warm : 'a cold ring'}${gen}${threaded}`;
   }
   spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));
   return play;
@@ -208,8 +242,9 @@ const go = (id, R = null, exact = false) => {
 };
 // the controls that strike theory t with its primary of weights (h, h̄) (2dcft-params.js primaryAt), or with the primary
 // whose family holds a state (familyHead): none under a mass or a Gauge, which every strike heats
-const strikeWith = (t, h, hb = null) => (massive(shell.P) || gauged(shell.P) ? null : primaryAt(t, h, hb));
-const headOf = (t, R, h, hb) => (massive(shell.P) || gauged(shell.P) ? null : familyHead(t, R, h, hb));
+// (on the Primaries keyboard none: each key strikes its own)
+const strikeWith = (t, h, hb = null) => (massive(shell.P) || gauged(shell.P) || keyed(shell.P) ? null : primaryAt(t, h, hb));
+const headOf = (t, R, h, hb) => (massive(shell.P) || gauged(shell.P) || keyed(shell.P) ? null : familyHead(t, R, h, hb));
 
 // ---- Theory space: where the controls' theory is, a map for each family ----------------------------------
 // The minimal models: m across and series down, and the Kac table of the one chosen; the circle, the orbifold and T,
@@ -836,7 +871,7 @@ const angleOf = (x, y) => (Math.atan2(x - ringGeom.cx, ringGeom.cy - y) * 180) /
 animate(() => {
   const cv = $('#ring'), { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, { ring, beta, kT } = playing(), t = ring.theory, dt = Math.min(0.1, now() - ringLast);
+  const { ring, beta, kT } = playing(), P = inNote(shell.P, ring), t = ring.theory, dt = Math.min(0.1, now() - ringLast);
   ringLast = now();
   const strip = Math.round(Math.max(26, Math.min(48, h * 0.18))), cx = w / 2, cy = (h - strip) / 2 + 2;
   const R = Math.max(14, Math.min(w * 0.36, (h - strip) / 2 - 24));
@@ -1054,7 +1089,7 @@ const DB_LO = -70, DB_HI = 10;
 animate(() => {
   const { ctx, w, h } = fit($('#lines'));
   ctx.clearRect(0, 0, w, h);
-  const { ring, lines } = playing(), P = shell.P;
+  const { ring, lines } = playing(), P = inNote(shell.P, ring);
   const top = Math.max(8, Math.min(64, 20000 / ring.f)), lo = lines.some((l) => l.f < 0.99 * ring.f) ? 0.5 : 1; // (a hot ring's probe can sound under the note)
   const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB, H = y0 - padT;
   const X = (ratio) => padL + ((w - padL - padR) * Math.log(ratio / lo)) / Math.log(top / lo);
@@ -1424,7 +1459,7 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
 animate(() => {
   const { ctx, w, h } = fit($('#states'));
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
+  const { ring, beta } = playing(), P = inNote(shell.P, ring), t = ring.theory, R = onLine(t) ? ring.R : 1;
   if (ring.strip) { statesAt = null; drawStripStates(ctx, w, h, ring, beta); return; }
   if (t === 'generic') { statesAt = null; drawGenericStates(ctx, w, h, ring, beta, P); return; }
   // under a mass, the free fermion's states, h and h̄ (E ± P)/2 (2dcft-massive.h)
@@ -1623,7 +1658,7 @@ function drawStripString(ctx, w, h, ring, beta, P) {
 animate(() => {
   const cv = $('#string'), { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, { ring, beta } = playing(), t = ring.theory, R = onLine(t) ? ring.R : 1;
+  const { ring, beta } = playing(), P = inNote(shell.P, ring), t = ring.theory, R = onLine(t) ? ring.R : 1;
   if (w < 40 || h < 40) return;
   if (ring.strip) { drawStripString(ctx, w, h, ring, beta, P); return; }
   // the field: a sample of the ring's state (a quench leaves it flat, at the brane's place: on average it stays there)

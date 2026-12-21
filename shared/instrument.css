@@ -118,6 +118,12 @@ kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 .wk.focus { box-shadow: inset 0 -4px 0 var(--accent-2); }
 .bk.focus { box-shadow: inset 0 -4px 0 var(--accent-2); }
 .wk .c-label { position: absolute; bottom: 18px; color: #8a8a85; font-size: 9px; }
+/* what a key plays, where its keys are not all notes (keyboard.js names), and a key that plays nothing, dimmed */
+.wk .n-label, .bk .n-label { position: absolute; left: 0; right: 0; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 600; pointer-events: none; }
+.wk .n-label { bottom: 32px; color: #2f6f5e; font-size: 10px; }
+.bk .n-label { bottom: 16px; color: #e6e6e1; font-size: 9px; }
+.wk.mute { background: #c4c4bf; }
+.bk.mute { background: #3a3a3e; }
 
 #toast { position: fixed; bottom: 160px; left: 50%; transform: translateX(-50%); background: #2a1d1d; border: 1px solid var(--warn); color: var(--text); padding: 8px 14px; border-radius: 8px; z-index: 10; }
 
