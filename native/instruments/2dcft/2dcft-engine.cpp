@@ -774,9 +774,14 @@ int Ring::massiveLines(int K, double theta, Scratch &s, const Out &o) const {
 
 // ---- Probe rings ----
 
+double kTUnit(Probe p, Theory t, double R, const Primary &q) {
+  return p == PRIMARY ? gapOf(t, R) : probeNote(modelProbe(p), t, R, q);
+}
+
 double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) {
-  if (t == ORBIFOLD && p == PRIMARY && q.sector == 2) kT = std::min(kT, TAU_KT);
-  return kT > 0 ? 1 / (kT * probeNote(modelProbe(p), t, R, q) * (1 - std::abs(turnable(omega)))) : 0;
+  double T = kT * kTUnit(p, t, R, q);
+  if (t == ORBIFOLD && p == PRIMARY && q.sector == 2) T = std::min(T, TAU_KT * probeNote(PRIMARY, t, R, q));
+  return T > 0 ? 1 / (T * (1 - std::abs(turnable(omega)))) : 0;
 }
 
 Primary keptPrimary(Theory t, Probe p, const Primary &q, int charge) {
@@ -1555,8 +1560,8 @@ void CftEngine::chunk(float *L, float *R, int n) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge; v.specTau = v.tau;
       }
       const double Rs = v.specR;
-      // (the Ring temperature in quanta of the note; on the Primaries keyboard, of the Ring note: every key's ring as warm)
-      const double kTs = v.keyed ? v.specKT / probeNote(modelProbe(v.probe), t, Rs, v.primary) : v.specKT;
+      // (the Ring temperature in quanta of kTUnit's Δ; on the Primaries keyboard, of the Ring note: every key's ring as warm)
+      const double kTs = v.keyed ? v.specKT / kTUnit(v.probe, t, Rs, v.primary) : v.specKT;
       const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, kTs, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.specTau, v.specA, v.fKey, v.specC);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi, lre, lim}, &total, a);

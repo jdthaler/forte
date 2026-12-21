@@ -1059,12 +1059,33 @@ test('warm probes past the circle: the orbifold\'s modulus, lightest operator, t
     assert.equal(M.probeHot(probe, t, R, primary), false, `${probe} ${JSON.stringify(primary)} on ${t}: cold`);
   }
 });
-test('the orbifold\'s excited twist field τ hears its ring at most 1.5 quanta warm (its note is 9 times σ\'s, so its ring is 9 times as hot at one Ring temperature: TAU_KT); up to there, as warm as Ring temperature says', () => {
+test('the orbifold\'s excited twist field τ hears its ring at most 1.5 quanta of its own note warm (TAU_KT), 13.5 of σ\'s, the lightest state\'s, that Ring temperature counts: up to there, as warm as Ring temperature says', () => {
   const o = { probe: 'primary', theory: 'orbifold', R: 1.3, primary: { sector: 2 }, K: 400, f: 100, theta: 0.5 }, at = (kT) => M.probeLines({ ...o, kT }).lines;
-  assert.deepEqual(at(4), at(1.5));
-  assert.deepEqual(at(2.2), at(1.5));
-  assert.notDeepEqual(at(1.2), at(1.5));
-  assert.notDeepEqual(at(1.2), at(0.8));
+  near(M.kTUnit('primary', 'orbifold', 1.3, o.primary), 1 / 8, 1e-15, 'τ: quanta of σ\'s Δ');
+  assert.deepEqual(at(20), at(13.5));
+  assert.deepEqual(at(15), at(13.5));
+  assert.notDeepEqual(at(12), at(13.5));
+  assert.notDeepEqual(at(4), at(3));
+});
+test('a Primary strike\'s Ring temperature counts quanta of the theory\'s lightest state whichever primary strikes (kTUnit: its gap), the other probes\' quanta of their note, so every primary strikes one ring; and a warm ring screens a pickup away from the strike by its light cone\'s tail, e^(−4πh̄Tx): e^(2iX/R) at R = 1 four quanta warm loses 4πh̄T·π/6 every 30° (within 3 dB), one quantum warm it reaches 60° within 60 dB of its strike point, where e^(iX/R) loses less, and the chiral J⁺ reaches every pickup whole, warm or cold', () => {
+  for (const [t, R, qs] of [['circle', 1, [{ m: 1, n: 0 }, { m: 2, n: 0 }, { m: 1, n: 1 }]], ['circle', 1.618034, [{ m: 2, n: 0 }, { m: 0, n: 1 }, { m: 3, n: 2 }]], ['circle', 0.7, [{ m: 2, n: 0 }]],
+    ['orbifold', 1.3, [{ sector: 1 }, { sector: 2 }, { m: 1, n: 1, sector: 0 }]], ['orbifold', 2.6, [{ m: 2, n: 0, sector: 0 }]], ['A3', 1, [{ index: 1 }, { index: 2 }]]]) {
+    for (const q of qs) near(M.kTUnit('primary', t, R, q), M.gapOf(t, R), 1e-15, `${t} ${R} ${JSON.stringify(q)}: quanta of the gap`);
+    for (const p of ['energy', 'modulus', 'lightest']) if (M.probeExists(p, t)) near(M.kTUnit(p, t, R), M.probeNote(p, t, R), 1e-15, `${t} ${R} ${p}: quanta of its note`);
+  }
+  // a pickup θ round against the strike point: the power each hears, the pulse's lines as the engine plays them
+  const heard = (q, kT, deg) => {
+    const { lines } = M.probeLines({ probe: 'primary', R: 1, kT, theta: deg * DEG, primary: q, f: 220 });
+    let at = 0, there = 0, worst = 0;
+    for (const l of lines) { const gl = Math.hypot(...l.gl), gr = Math.hypot(...l.gr); at += (l.amp * gl) ** 2; there += (l.amp * gr) ** 2; worst = Math.max(worst, Math.abs(gr - gl)); }
+    return { dB: 10 * Math.log10(there / at), worst };
+  };
+  const two = { m: 2, n: 0 }, T = 4 * M.gapOf('circle', 1), step = 20 * Math.log10(Math.E) * 4 * Math.PI * 1 * T * (Math.PI / 6); // h̄ = 1
+  const hot = [30, 60, 90].map((d) => heard(two, 4, d).dB);
+  for (let i = 1; i < hot.length; i++) near(hot[i - 1] - hot[i], step, 3 / step, `(2, 0) four quanta warm, ${30 * i}° to ${30 * (i + 1)}°: ${(hot[i - 1] - hot[i]).toFixed(1)} dB, the tail ${step.toFixed(1)}`);
+  const warm = heard(two, 1, 60).dB, light = heard({ m: 1, n: 0 }, 1, 60).dB;
+  assert.ok(warm > -60 && light > warm + 20, `one quantum warm, 60° round: (2, 0) ${warm.toFixed(1)} dB, (1, 0) ${light.toFixed(1)} dB`);
+  for (const kT of [0, 1, 4]) for (const d of [30, 60, 90]) assert.ok(heard({ m: 1, n: 1 }, kT, d).worst < 1e-12, `J⁺ at kT ${kT}, ${d}°: every line whole`);
 });
 test('the orbifold at R = 1 is the circle at R = 2 (Ginsparg): its twist fields, warm, turning or not, ring as the circle\'s operators of the same weights there, σ as the lightest, cos(X/2), both h = h̄ = 1/16, and τ as e^(3iX/2), both 9/16, line by line (to 1e-9 of all)', () => {
   for (const [beta, omega, th, sector, cq] of [[2, 0, 0.4, 1], [3, 0.3, 1.1, 1], [4, -0.4, 0.2, 1], [2, 0, 0.4, 2, { m: 3, n: 0 }], [3, 0.3, 1.1, 2, { m: 3, n: 0 }], [0.6, -0.2, 0.7, 2, { m: 3, n: 0 }]]) {
@@ -1092,7 +1113,9 @@ test('Ring temperature shows where a probe\'s warm sound is computed, as the eng
   assert.ok(warm > 50, `${warm} warm operator probes past the circle`);
   for (const [probe, theory, primary, madeAt, R] of [['lightest', 'orbifold', {}, 1.3, 1.4], ['lightest', 'orbifold', {}, 2.6, 2.8], ['lightest', 'orbifold', {}, 0.7, 0.75], ['primary', 'orbifold', { sector: 1 }, 1.3, 1.45], ['primary', 'orbifold', { sector: 1 }, 0.8, 0.7], ['primary', 'orbifold', { sector: 2 }, 1.3, 1.45],
     ['primary', 'orbifold', { m: 1, n: 0 }, 1.3, 1.4], ['primary', 'orbifold', { m: 1, n: 1 }, 0.9, 0.85], ['modulus', 'orbifold', {}, 1.3, 1.5], ['lightest', 'circle', {}, 1.3, 1.4], ['primary', 'circle', { m: 2, n: 1 }, 1.3, 1.35]]) {
-    const o = { probe, theory, R, kT: 1, primary, K: 400, f: 100, theta: 0.5 }, fresh = M.probeLines(o).lines, moved = M.probeLines({ ...o, madeAt }).lines;
+    // (a ring a quantum of its operator's note warm, at most the 4 of the lightest state's that Ring temperature reaches)
+    const kT = Math.min(4, M.probeNote(probe, theory, madeAt, primary) / M.kTUnit(probe, theory, madeAt, primary));
+    const o = { probe, theory, R, kT, primary, K: 400, f: 100, theta: 0.5 }, fresh = M.probeLines(o).lines, moved = M.probeLines({ ...o, madeAt }).lines;
     let common = 0;
     for (const l of moved) { const x = fresh.find((y) => y.key === l.key); if (x) { common++; near(l.f, x.f, 1e-12, `${probe} ${JSON.stringify(primary)} on ${theory}, made at ${madeAt}, at ${R}: key ${l.key}`); } }
     assert.ok(common >= 0.9 * fresh.length, `${probe} on ${theory}: ${common} of ${fresh.length} lines in both`);
@@ -1417,14 +1440,15 @@ test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note an
     { probe: 'lightest', flux: 0.3, ringTemp: 1 }, { probe: 'lightest', flux: 0.5, radius: 1.3 }, { probe: 'energy', flux: 0.4, radius: 2.2 }, { probe: 'modulus', flux: 0.25, ringTemp: 1.2, rotation: 0.3 }, { probe: 'primary', momentum: 1, winding: 1, radius: 1.3, flux: 0.4, pulse: 0.03 }, { probe: 'primary', momentum: 0, winding: 1, radius: 1.6, flux: 0.3, ringTemp: 1, pulse: 0.03 },
     // warm past the circle (2dcft-warm.h)
     { probe: 'lightest', theory: 'orbifold', radius: 1.3, ringTemp: 1, pulse: 0.02 }, { probe: 'primary', theory: 'orbifold', twist: 'sigma', radius: 1.7, ringTemp: 1.5, pulse: 0.02 }, { probe: 'lightest', theory: 'orbifold', radius: 2.6, ringTemp: 1, pulse: 0.03 },
-    { probe: 'primary', theory: 'orbifold', twist: 'untwisted', momentum: 1, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.03 }, { probe: 'modulus', theory: 'orbifold', radius: 1.7, ringTemp: 1, rotation: 0.3 }, { probe: 'lightest', ...controlsOf('A3'), ringTemp: 1.5, pulse: 0.02 },
-    { probe: 'primary', ...controlsOf('A3'), primary: 2, ringTemp: 0.8 }]) {
+    { probe: 'primary', theory: 'orbifold', twist: 'untwisted', momentum: 1, winding: 1, radius: 1.3, ringTemp: 4, pulse: 0.03 }, { probe: 'modulus', theory: 'orbifold', radius: 1.7, ringTemp: 1, rotation: 0.3 }, { probe: 'lightest', ...controlsOf('A3'), ringTemp: 1.5, pulse: 0.02 },
+    { probe: 'primary', ...controlsOf('A3'), primary: 2, ringTemp: 4 }, { probe: 'primary', momentum: 2, winding: 0, radius: 1, ringTemp: 1, pulse: 0.03 }]) {
     const params = P({ cooling: 20, pickupR: 0, energy: 6, ...o }), f = keyFreq(45);
     const x = o.dense ? null : mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
     // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
     // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
-    const q = opOf(params), note = M.probeNote(o.probe, theoryId(params), params.radius, q);
-    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * note * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse, flux: params.flux });
+    // (Ring temperature in quanta of the note, a Primary strike's of the theory's lightest state, its gap)
+    const q = opOf(params), note = M.probeNote(o.probe, theoryId(params), params.radius, q), unit = o.probe === 'primary' ? M.gapOf(theoryId(params), params.radius) : note;
+    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * unit * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse, flux: params.flux });
     const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
     const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0))), W = share.reduce((a, b) => a + b, 0);
     // each line's power cooled, and the strongest K = 96 of those over 1e−8 of them all played, their share theirs and the rest's
@@ -3283,8 +3307,8 @@ test('CPU: five rings struck by a cosine on a warm turning orbifold (momentum an
   const share = (performance.now() - t0) / 1000;
   assert.ok(share < 0.45, `${(100 * share).toFixed(1)} % of real time`);
 });
-// (τ's blocks are σ's dressed, on a ring 9 times as hot at one Ring temperature: held at 1.5, TAU_KT)
-test('CPU: five rings struck by the excited twist field τ on a hot turning orbifold (Ring temperature 4, held at 1.5), each slid to its own rim speed as the wheel moves the radius, render in under 45 % of real time, and a strike holds up no block past 10 ms', () => {
+// (τ's blocks are σ's dressed; its hottest ring, 1.5 quanta of its own note (TAU_KT), only the Primaries keyboard's reaches)
+test('CPU: five rings struck by the excited twist field τ on a hot turning orbifold (Ring temperature 4 quanta of σ\'s, 4/9 of its own; the Primaries keyboard\'s hottest, held at 1.5 of its own, is what this was before a Primary strike counted the gap\'s quanta), each slid to its own rim speed as the wheel moves the radius, render in under 45 % of real time, and a strike holds up no block past 10 ms', () => {
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL), o = { theory: 'orbifold', probe: 'primary', twist: 'tau', ringTemp: 4, rotation: 0.5, cooling: 20 };
   e.setParams(P(o));
   let worst = 0;
@@ -3500,7 +3524,7 @@ test('Primaries keyboard, warm (kT = 0.3 quanta of the Ring note): Ising\'s σ g
   for (const [key, k] of [[61, M.keys('A3')[1]], [62, M.keys('A3')[2]]]) {
     const d = k.h + k.hb, kT = 0.3, pulse = DEFAULTS.pulse;
     const y = mono({ ...ISING_KEYS, ringTemp: kT, cooling: 20 }, [[0, 'on', key, 0.7]], 0.6);
-    const { lines } = M.probeLines({ probe: 'primary', theory: 'A3', kT: kT / d, f: 440 * d, eps: 1, pulse: pulse * d, primary: k.primary, K: 96 });
+    const { lines } = M.probeLines({ probe: 'primary', theory: 'A3', kT: kT / M.gapOf('A3', 1), f: 440 * d, eps: 1, pulse: pulse * d, primary: k.primary, K: 96 });
     const top = [...lines].sort((a, b) => b.amp - a.amp).slice(0, 4), ref = top[0];
     for (const l of top.slice(1)) {
       const got = lineDb(y, l.f, 0.1, 0.6) - lineDb(y, ref.f, 0.1, 0.6), want = 20 * Math.log10(l.amp / ref.amp);
