@@ -38,8 +38,10 @@ them. And past every named theory there is the **generic** one, any c from 1 to 
 stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄ or
 by Λ, the one probe whose sound c shapes;
 at large c it is three-dimensional gravity's, and warming it past kT = 1/2π forms a black hole,
-whose arrival brings the note itself in. Nothing is sampled: every line is a state of the theory,
-counted exactly.
+whose arrival brings the note itself in. Or the keyboard can be the theory itself (**Keys:
+Primaries**): one ring, and each key one of its primaries, so that a rational theory is a finite
+keyboard, the Ising model's three keys 𝟙, σ and ε. Nothing is sampled: every line is a state of the
+theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 (or locally, see the [main README](../README.md)).
@@ -56,8 +58,9 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 
 The controls come in four groups, each one part of the physics, and each drawn by a view:
 
-* **The theory** (drawn by Theory space): which conformal field theory the ring is made of. Family
-  picks a family of theories, Named theory any theory in it with a name of its own, and the
+* **The theory** (drawn by Theory space): which conformal field theory the ring is made of, and
+  first what a key is (Keys: a ring of its own, or a primary of the one ring the Ring note sizes,
+  §19). Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
   c = 1, the Radius and its Rational lock on the two lines, the Central charge c on the generic
   theory (§17). **Mass** is here too: off criticality is
@@ -1380,6 +1383,71 @@ On every other theory Λ strikes a cold ring: its vacuum, or under a Flux the ci
 a highest-weight state of weight h₀, where the same holds with μ_j = (h₀ − c/24)^j. Its warm lines
 there would need the ring's moments of L₀ up to the third, which the model does not sum yet.
 
+### 19. Primaries as keys
+
+Everywhere above a key is a ring of its own, sized to its note, and every key plays the same
+operator. **Keys: Primaries** turns that round (Jesse's idea): there is one ring, and each key
+strikes one of the theory's primaries into it, so that the keyboard's scale is the theory's
+spectrum. The ring's size is the **Ring note** f₁ = v/L, the pitch of a state of Δ = 1 (440 Hz by
+default); every line sounds at its Δ times f₁, and a key at its primary's. Each key is the
+Primary probe of §8 with that primary: cold, its family, lines at (Δ + N) f₁, each as loud as the
+family's states at level N; warm, also what its operator does between the ring's other states.
+
+The keyboard starts at middle C with the identity, 𝟙, whose key strikes T + T̄, the first operator
+of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing). The primaries follow
+it up the keys, lightest first: by Δ, then by |s| = |h − h̄|, then the larger h (the order the model
+lists a theory's primaries in), each pair of weights (h, h̄) once. Operators of one (h, h̄) sound
+alike (e^(iX/R) and e^(−iX/R), the orbifold's two σs at its two fixed points), so they share a key;
+a primary and its mirror image (h̄, h) sound different on a turning ring or with the pickups apart,
+so each has its own. Each key shows its primary's symbol, or its Δ with ⁺ or ⁻ for its spin's
+sign, and a key past the last is dimmed and plays nothing.
+
+A **rational** theory has finitely many primaries of its chiral algebra, so a finite keyboard:
+
+| Theory | Keys | Δ of each after 𝟙 |
+|---|---|---|
+| Ising | 3 | σ ⅛, ε 1 |
+| Tricritical Ising | 6 | σ 3/40, ε ⅕, σ′ 7/8, ε′ 6/5, ε″ 3 |
+| Three-state Potts | 10 | σ 2/15, ε ⅘, Z 4/3, 9/5 twice (spin ±1), X 14/5, W and W̄ 3, Y 6 |
+| A series, m | m(m − 1)/2 | the Kac table's, each pair of labels once |
+| Circle at R² = p/q | pq + 1 | j²/4pq + j̄²/4pq for the classes below |
+| Orbifold at R² = p/q | pq + 4 | the cosines', ⅛ (σ), 9/8 (τ), 2 (∂X∂̄X) |
+
+On the circle at R² = p/q (lowest terms), the states of h̄ = 0 and h = pq (and their mirrors)
+extend the chiral algebra, and its primaries are the classes of the charges
+
+  (j, j̄) = (mq + np, mq − np) mod 2pq,   h = j²/4pq,   h̄ = j̄²/4pq,
+
+j and j̄ taken in (−pq, pq], where each class is at its lightest: 2pq of them (Dijkgraaf, Vafa,
+Verlinde and Verlinde). A class and its conjugate (−j, −j̄) are one key, and only (0, 0) and
+(pq, pq) are their own, so the keyboard has pq + 1 keys: 2 at the self-dual point (𝟙 and the
+SU(2) doublet's (¼, ¼)), 3 at the Dirac point R² = 2, 7 at R² = 3/2. The orbifold there keeps the
+cosines of those classes (pq − 1 keys), splits the class (pq, pq) into two primaries of one
+(h, h̄) (a key), and adds the twist fields σ and τ at each fixed point and ∂X∂̄X, the primary of the
+vacuum family's odd half: the N + 7 primaries of Dijkgraaf, Vafa, Verlinde and Verlinde at
+N = pq, on pq + 4 keys. Two of its points check it: at R = 1 it is the circle at R = 2 (Δ = ⅛, ½,
+9/8, 2 both ways), and at R = √2 two Ising models, whose primaries are the products of 𝟙, σ and ε
+(Δ = ⅛, ¼, 1, 9/8, 2). A radius counts as R² = p/q within a part in a million of it, as the
+presets give radii to six places (√2 as 1.414214), and 2pq is held to 128, as the Rational lock is.
+
+At any other radius every vertex operator e^(i(mX/R + nRX̃)) (on the orbifold every cosine) is a
+primary of the U(1) currents, and the keyboard never ends: the 48 lightest take a key each, up to
+C8. So do T, O and I's here: they are rational, but their extended algebras are not built, so
+their keys are their Virasoro primaries. The minimal models and the theories past c = 1 keep the
+model's own list, the chiral algebra's representations, up to 48 (the A series has more from A11
+on, and the heaviest are left off). The generic theory's primaries are a continuum, and only 𝟙 plays.
+
+The Probe time is in periods of the Ring note here, one pulse for the one ring, and the Ring
+temperature in its quanta, one temperature: in a key's own note the pulse is Δ times as long and
+the ring Δ times as cold. The Cooling time is a line at f₁'s, so that a line at f loses its power as
+e^(−(f/f₁)·t/τ) whichever key struck it. A warm ring makes the fusion rules audible. The Ising
+model's σ, cold, sounds ⅛, 1⅛, 2⅛ … × f₁; warm (kT = 0.3 quanta of f₁) it gains a line at ⅞
+within 3 dB of its note (cold, over 130 dB under it), the energy its operator moves between ε's
+states and its own (Δ 1 − ⅛: σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its
+pitch gliding with its Δ; struck again, it plays what the key is at the new radius. The ring is
+closed and conformal: no strip, mass, gauge or flux, and the Probe and the pickups' operators are
+each key's own.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1425,9 +1493,10 @@ The demos in `examples/2dcft/`:
 native/instruments/2dcft/             the physics in C++: the massive free fermions
                                       (2dcft-massive), the open strip (2dcft-strip), the
                                       circle gauged part of the way (2dcft-gauge), the
-                                      generic theory of any c (2dcft-generic) and the
-                                      engine (2dcft-engine), for the plugins and the
-                                      WebAssembly
+                                      generic theory of any c (2dcft-generic), the probe
+                                      Λ (2dcft-lambda), the Primaries keyboard's keys
+                                      (2dcft-keys) and the engine (2dcft-engine), for the
+                                      plugins and the WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
                                       (2dcft-rational), with its own tests; shared with
@@ -1438,6 +1507,11 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 ```
 
 ## Simplifications
+
+* **The Primaries keyboard of T, O and I runs on.** They are rational, but their extended chiral
+  algebras are not built, so their keys are their Virasoro primaries, 48 of them; a rational
+  radius is one within a part in a million of p/q with 2pq ≤ 128. In the plugins the keys past
+  the last play nothing, as on the site, but the plugins' window does not yet name or dim them.
 
 * **The generic theory is its vacuum and its S image, nothing else.** Its continuum's spins
   h − h̄ = P² − P̄² are not whole numbers, so it is not invariant under T (τ → τ + 1) and is no
@@ -1579,6 +1653,11 @@ lines. A probe's rings are trimmed the same way.
 * P. Ginsparg, "Curiosities at c = 1", *Nucl. Phys. B* 295, 153–170 (1988),
   [doi:10.1016/0550-3213(88)90249-0](https://doi.org/10.1016/0550-3213(88)90249-0): the moduli
   space of c = 1 theories, the orbifold line and the three isolated theories.
+* R. Dijkgraaf, C. Vafa, E. Verlinde and H. Verlinde, "The operator algebra of orbifold models",
+  *Commun. Math. Phys.* 123, 485–526 (1989),
+  [doi:10.1007/BF01238812](https://doi.org/10.1007/BF01238812): the rational circle's 2N primaries
+  of its extended algebra and the rational orbifold's N + 7, the keys of the Primaries keyboard
+  (§19).
 * L. Dixon, J. A. Harvey, C. Vafa and E. Witten, "Strings on orbifolds", *Nucl. Phys. B* 261,
   678–686 (1985), [doi:10.1016/0550-3213(85)90593-0](https://doi.org/10.1016/0550-3213(85)90593-0):
   the orbifold's partition function as a sum over the twists round the torus, and its twisted

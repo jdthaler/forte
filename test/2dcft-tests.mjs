@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds, keyName } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -3372,7 +3372,8 @@ test('CPU: changing Pickups apart and Ring temperature under ten hot vertex oper
 test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', () => {
   PRESETS.forEach((pr, i) => {
     let pk = 0;
-    for (const k of [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1]], 0.3)) pk = Math.max(pk, Math.abs(v));
+    // (on the Primaries keyboard its first keys: the Ising model has three)
+    for (const k of pr.p.keys === 'primaries' ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1]], 0.3)) pk = Math.max(pk, Math.abs(v));
     assert.ok(pk > 0.02 && pk < 1, `${pr.name}: peak ${pk}`);
   });
 });
@@ -3408,6 +3409,112 @@ test('CPU: ten rings, struck hard and held, render in under 30 % of real time', 
   for (let b = 0; b < n; b++) e.process(bL, bR, BL);
   const share = (performance.now() - t0) / 1000;
   assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
+});
+
+// ---- Keys: Primaries (2dcft-keys.h): one ring, a primary on each key -------------------------------------
+const KEY_FIRST = 60;
+const KP = (o = {}) => P({ keys: 'primaries', ...o });
+const pairsOf = (list) => list.map((k) => [k.h, k.hb]);
+const sortPairs = (l) => [...l].sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]) || b[0] - b[1]);
+const samePairs = (a, b, what) => {
+  assert.equal(a.length, b.length, `${what}: ${a.length} keys, not ${b.length}`);
+  sortPairs(a).forEach(([h, hb], i) => { const [h2, hb2] = sortPairs(b)[i]; assert.ok(Math.abs(h - h2) < 1e-9 && Math.abs(hb - hb2) < 1e-9, `${what}: key ${i + 1} (${h}, ${hb}), not (${h2}, ${hb2})`); });
+};
+// the circle at R² = p/q, from its lattice alone: every (m, n) of a box far larger than the classes need, its charges
+// (j, j̄) = (mq + np, mq − np) reduced mod 2pq into (−pq, pq], each class's weights j²/4pq, j̄²/4pq
+function latticeClasses(p, q) {
+  const N = 2 * p * q, red = (j) => { j = ((j % N) + N) % N; return j > N / 2 ? j - N : j; }, seen = new Map();
+  for (let m = -3 * p; m <= 3 * p; m++) for (let n = -3 * q; n <= 3 * q; n++) {
+    const j = red(m * q + n * p), jb = red(m * q - n * p);
+    seen.set(`${j} ${jb}`, [(j * j) / (2 * N), (jb * jb) / (2 * N)]);
+  }
+  return [...seen.values()];
+}
+const distinct = (pairs) => [...new Map(pairs.map(([h, hb]) => [`${h.toFixed(9)} ${hb.toFixed(9)}`, [h, hb]])).values()];
+const RATIONALS = [[1, 1], [2, 1], [3, 2], [4, 1], [5, 2], [4, 3], [5, 3], [7, 2], [8, 1], [5, 4], [7, 4]];
+test('Primaries keyboard, the circle at R² = p/q: the extended algebra\'s 2pq classes (j, j̄) = (mq + np, mq − np) mod 2pq, as its lattice reduces them (h = j²/4pq), and pq + 1 keys (each class with its conjugate one, (0, 0) and (pq, pq) their own), every one of the classes\' weights once, lightest first; its R and 1/R one keyboard', () => {
+  for (const [p, q] of RATIONALS) {
+    const R = Math.sqrt(p / q), lattice = latticeClasses(p, q);
+    assert.equal(lattice.length, 2 * p * q, `R² = ${p}/${q}: the lattice's classes`);
+    samePairs(M.circleClasses(p, q).map((c) => [c.h, c.hb]), lattice, `R² = ${p}/${q}: the classes`);
+    const keys = M.keys('circle', R);
+    assert.equal(keys.length, p * q + 1, `R² = ${p}/${q}: keys`);
+    assert.equal(keys[0].probe, 'energy', `R² = ${p}/${q}: 𝟙 first`);
+    samePairs(pairsOf(keys), distinct(lattice), `R² = ${p}/${q}: the keys' weights`);
+    for (let i = 1; i < keys.length; i++) assert.ok(keys[i].h + keys[i].hb >= keys[i - 1].h + keys[i - 1].hb - 1e-12, `R² = ${p}/${q}: key ${i} lighter than the one before`);
+    // and each key's operator has its class's weights at R (the model's own vertex operator)
+    for (const k of keys.slice(1)) { const f = M.primary('circle', R, k.primary); assert.ok(Math.abs(f.h - k.h) < 1e-6 && Math.abs(f.hb - k.hb) < 1e-6, `R² = ${p}/${q}: (${k.primary.m}, ${k.primary.n}) is (${f.h}, ${f.hb}), its key (${k.h}, ${k.hb})`); }
+    samePairs(pairsOf(M.keys('circle', 1 / R)), pairsOf(keys), `R² = ${p}/${q} and its T-dual`);
+    assert.deepEqual(M.rationalSquare(R), { p, q }, `R² = ${p}/${q} found`);
+  }
+  // the presets' radii, to six places, are the rationals they name
+  assert.deepEqual(M.rationalSquare(1.414214), { p: 2, q: 1 }); assert.deepEqual(M.rationalSquare(1.224745), { p: 3, q: 2 });
+  assert.equal(M.rationalSquare(1.618034), null, 'the golden radius');
+});
+test('Primaries keyboard, the orbifold: pq + 4 keys at R² = p/q (Dijkgraaf, Verlinde and Verlinde\'s N + 7 primaries at N = pq, the conjugate cosines one key, σ and τ at the two fixed points one key each); at R = 1 the circle at R = 2\'s (Δ = 1/8, 1/2, 9/8, 2), at R = √2 Ising²\'s (the products of 𝟙, σ and ε: Δ = 1/8, 1/4, 1, 9/8, 2)', () => {
+  for (const [p, q] of RATIONALS) assert.equal(M.keys('orbifold', Math.sqrt(p / q)).length, p * q + 4, `R² = ${p}/${q}`);
+  samePairs(pairsOf(M.keys('orbifold', 1)), pairsOf(M.keys('circle', 2)), 'the orbifold at R = 1 and the circle at R = 2');
+  const ising = [[0, 0], [1 / 16, 1 / 16], [1 / 2, 1 / 2]], squared = [];
+  for (const [a, b] of ising) for (const [c, d] of ising) squared.push([a + c, b + d]);
+  samePairs(pairsOf(M.keys('orbifold', Math.SQRT2)), distinct(squared), 'the orbifold at R = √2 and Ising²');
+  const o = M.keys('orbifold', Math.SQRT2);
+  assert.deepEqual(o.map((k) => k.probe), ['energy', 'primary', 'primary', 'primary', 'primary', 'modulus'], 'σ, the cosines, τ and ∂X∂̄X');
+});
+test('Primaries keyboard elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them), the Potts model\'s ten, the theories past c = 1 their chiral algebra\'s, up to 48 primaries after 𝟙 (T, O and I and the circle off the rationals: a keyboard that runs on), the generic theory 𝟙 alone', () => {
+  for (let m = 3; m <= 10; m++) assert.equal(M.keys(`A${m}`).length, (m * (m - 1)) / 2, `A${m}`);
+  assert.equal(M.keys('D5').length, 10, 'Potts');
+  for (const t of [...BEYOND, ...SOLIDS]) assert.equal(M.keys(t).length, Math.min(49, 1 + M.primaries(t).length), t);
+  samePairs(pairsOf(M.keys('A11')).slice(1), M.primaries('A11').slice(0, 48).map((f) => [f.h, f.hb]), 'A11\'s first 48');
+  assert.equal(M.keys('circle', 1.618034).length, 49, 'the golden radius');
+  assert.equal(M.keys('generic').length, 1, 'the generic theory');
+  // and the names the keys show (2dcft-params.js keyName)
+  assert.deepEqual(M.keys('A3').map((k) => keyName('A3', k)), ['𝟙', 'σ', 'ε']);
+  assert.deepEqual(M.keys('orbifold', Math.SQRT2).map((k) => keyName('orbifold', k)), ['𝟙', 'σ', '1/4', '1', 'τ', '∂X∂̄X']);
+  assert.deepEqual(M.keys('circle', 1.224745).map((k) => keyName('circle', k)), ['𝟙', '1/3', '3/4', '13/12⁺', '13/12⁻', '4/3', '3']);
+});
+// the Ising model's keys, on a ring whose Δ = 1 is 440 Hz
+const ISING_KEYS = KP(theoryP('A3'));
+const lineDb = (x, f, a = 0.1, b = 0.9) => 20 * Math.log10(phasor(x, f, a, b).amp + 1e-30);
+test('Primaries keyboard, cold: one ring, each key its primary\'s family, lines at (Δ + N) × the Ring note: Ising\'s σ at 55 and 495 Hz (not 440), ε at 440, 880 and 1320 Hz (not 55), 𝟙 T + T̄\'s 880 and 1320 Hz (the note itself missing), every key as loud within 3 dB, keys past ε and below middle C silent; the circle at R² = 3/2 each key\'s lowest line at Δ × 440 Hz', () => {
+  const x = [60, 61, 62].map((k) => mono(ISING_KEYS, [[0, 'on', k, 0.7]], 1));
+  const [one, sigma, eps] = x;
+  assert.ok(lineDb(one, 440) < lineDb(one, 880) - 80 && lineDb(one, 1320) > lineDb(one, 880) - 10, '𝟙: T + T̄');
+  assert.ok(lineDb(sigma, 55) > -40 && lineDb(sigma, 495) > lineDb(sigma, 55) - 10 && lineDb(sigma, 440) < lineDb(sigma, 55) - 80, `σ: ${lineDb(sigma, 55).toFixed(1)}, ${lineDb(sigma, 495).toFixed(1)}, ${lineDb(sigma, 440).toFixed(1)} dB`);
+  assert.ok(lineDb(eps, 440) > -40 && lineDb(eps, 880) > lineDb(eps, 440) - 10 && lineDb(eps, 55) < lineDb(eps, 440) - 80, 'ε');
+  const levels = x.map((y) => dB(power(y, 0.05, 1)));
+  assert.ok(Math.max(...levels) - Math.min(...levels) < 3, `levels ${levels.map((l) => l.toFixed(1))}`);
+  for (const k of [63, 72, 59, 21]) assert.ok(mono(ISING_KEYS, [[0, 'on', k, 0.7]], 0.3).every((v) => v === 0), `key ${k}`);
+  const keys = M.keys('circle', 1.224745);
+  keys.slice(1).forEach((k, i) => {
+    const y = mono(KP({ radius: 1.224745 }), [[0, 'on', KEY_FIRST + 1 + i, 0.7]], 1), f = 440 * (k.h + k.hb);
+    assert.ok(Math.abs(cents(peak(y, f, 0.1, 0.9), f)) < 1, `key ${i + 1}: ${peak(y, f, 0.1, 0.9).toFixed(2)} Hz, not ${f.toFixed(2)}`);
+    assert.ok(lineDb(y, 0.5 * f) < lineDb(y, f) - 60, `key ${i + 1}: nothing under its Δ`);
+  });
+  // a Ring note an octave down moves every key an octave down
+  const low = mono({ ...ISING_KEYS, ringNote: 220 }, [[0, 'on', 61, 0.7]], 1);
+  assert.ok(Math.abs(cents(peak(low, 27.5, 0.1, 0.9), 27.5)) < 1, 'σ at 27.5 Hz');
+});
+test('Primaries keyboard, warm (kT = 0.3 quanta of the Ring note): Ising\'s σ gains its line at ⅞ × 440 Hz within 3 dB of its note, σ × σ = 𝟙 + ε heard (σ taking ε\'s states to its own, Δ 1 − ⅛), over 130 dB under it cold; and each key\'s lines as the model\'s, its ring\'s temperature and pulse in the Ring note\'s quanta and periods (kT/Δ and τΔ in the key\'s own note), to 0.5 dB', () => {
+  const cold = mono(ISING_KEYS, [[0, 'on', 61, 0.7]], 1), warm = mono({ ...ISING_KEYS, ringTemp: 0.3 }, [[0, 'on', 61, 0.7]], 1);
+  assert.ok(Math.abs(lineDb(warm, 385) - lineDb(warm, 55)) < 3 && lineDb(cold, 385) < lineDb(cold, 55) - 130, `⅞: warm ${(lineDb(warm, 385) - lineDb(warm, 55)).toFixed(1)}, cold ${(lineDb(cold, 385) - lineDb(cold, 55)).toFixed(1)} dB`);
+  for (const [key, k] of [[61, M.keys('A3')[1]], [62, M.keys('A3')[2]]]) {
+    const d = k.h + k.hb, kT = 0.3, pulse = DEFAULTS.pulse;
+    const y = mono({ ...ISING_KEYS, ringTemp: kT, cooling: 20 }, [[0, 'on', key, 0.7]], 0.6);
+    const { lines } = M.probeLines({ probe: 'primary', theory: 'A3', kT: kT / d, f: 440 * d, eps: 1, pulse: pulse * d, primary: k.primary, K: 96 });
+    const top = [...lines].sort((a, b) => b.amp - a.amp).slice(0, 4), ref = top[0];
+    for (const l of top.slice(1)) {
+      const got = lineDb(y, l.f, 0.1, 0.6) - lineDb(y, ref.f, 0.1, 0.6), want = 20 * Math.log10(l.amp / ref.amp);
+      assert.ok(Math.abs(got - want) < 0.5, `key ${key}, ${l.f.toFixed(1)} Hz against ${ref.f.toFixed(1)}: ${got.toFixed(2)} dB, the model ${want.toFixed(2)}`);
+    }
+  }
+});
+test('Primaries keyboard: a held key on the circle keeps its primary as the radius moves, its pitch gliding with its Δ (winding n = 1, R²/2: 330 Hz at R² = 3/2, 563 Hz at R = 1.6), and struck again plays what the key is there ((2, 0), 2/R², 344 Hz); moving to another theory makes it over into that theory\'s key', () => {
+  const x = mono(KP({ radius: 1.224745 }), [[0, 'on', 62, 0.7], [0.3, 'param', 'radius', 1.6], [1.5, 'on', 62, 0.7]], 2.4);
+  assert.ok(Math.abs(cents(peak(x, 330, 0.05, 0.28), 330)) < 1, 'winding at R² = 3/2');
+  assert.ok(Math.abs(cents(peak(x, 563.2, 0.9, 1.45), 563.2)) < 2 && lineDb(x, 343.75, 0.9, 1.45) < lineDb(x, 563.2, 0.9, 1.45) - 40, 'held: the winding at R = 1.6');
+  assert.ok(lineDb(x, 343.75, 1.7, 2.4) > lineDb(x, 343.75, 0.9, 1.45) + 40, 'struck again: (2, 0)');
+  const y = mono(KP({ radius: 1.224745 }), [[0, 'on', 61, 0.7], [0.3, 'param', 'theory', 'minimal'], [0.3, 'param', 'm', 3]], 1.2);
+  assert.ok(lineDb(y, 55, 0.6, 1.2) > lineDb(y, 440 / 3, 0.6, 1.2) + 40, 'made over into Ising\'s σ');
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

@@ -15,6 +15,7 @@
 #include "forte/press.h"
 #include "2dcft-gauge.h"
 #include "2dcft-generic.h"
+#include "2dcft-keys.h"
 #include "2dcft-lambda.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
@@ -289,9 +290,10 @@ constexpr int FRAME_VALUES = 11;
 // lines, its place on the orbifold, a minimal model's Kac label in one form), the identity's when not quenched.
 Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
 // PRIMARY's operator as a ring of theory t keeps it: m and n on the lines ((m, n) and (−m, −n) one on the orbifold),
-// the sector there, the index elsewhere (held to the theory's list); the default when not that probe.
-Primary keptPrimary(Theory t, Probe p, const Primary &q);
-// and as one number a float holds exactly: m + 32 + 64(n + 32) + 4096 sector + 16384 index
+// the sector there, the index elsewhere (held to the theory's list); the default when not that probe. (m and n held to
+// ±charge: the controls' PRIMARY_CHARGE, a key's of the Primaries keyboard KEY_CHARGE)
+Primary keptPrimary(Theory t, Probe p, const Primary &q, int charge = PRIMARY_CHARGE);
+// and as one number a float holds exactly: m + 128 + 256(n + 128) + 65536 sector + 196608 index
 double primaryCode(const Primary &q);
 // a boundary state as one number a float holds exactly: neumann + 2r + 64s + 2048 × round(1024 at)
 double boundaryCode(const Boundary &b);
@@ -327,6 +329,8 @@ class CftEngine : public Engine {
     double lift = 1;     // its damper's time over the control's (Lift)
     Probe probe = HEAT;  // what struck it
     Primary primary;     // and, a primary, which
+    bool keyed = false;  // a key of the Primaries keyboard (Keys: Primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
+    bool silent = false; // and one whose key has gone past the theory's last primary (its radius moved): fading out
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
     // and the energy its lines hold (quanta), as the last chunk played them, with any strike since: eps, which sets
@@ -384,8 +388,20 @@ class CftEngine : public Engine {
     bool open = false;
     strip::Ends ends;
     bool bySlide = false; // whether a key's own slide can change it (moving a mass: a probe at a free fermion point)
+    bool keyed = false;   // Keys: Primaries, the key's own primary (2dcft-keys.h); then each key names its own
+    bool silent = false;  // and a key past the theory's last primary, which plays nothing
   };
   Named named(int key) const;
+  // Keys: Primaries (2dcft-keys.h): whether it is on; the keys of theory t at radius R, made again only when they change;
+  // and the pulse a ring struck by p takes, Probe time in periods of its note (on the Primaries keyboard, Probe time is
+  // in periods of the Ring note: every key hears one pulse)
+  bool keyed() const { return std::lround(P[p::keys]) == keys_::primaries; }
+  const KeyField *keyOf(Theory t, double R, int key) const;
+  double pulseOf(Probe pr, Theory t, double R, const Primary &q) const;
+  mutable KeyField keyMap[KEY_PRIMARIES + 1];
+  mutable int keyCount = 0;
+  mutable Theory keyTheory = CIRCLE;
+  mutable double keyR = -1;
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
   // anything else named makes it over into the ring a strike would make now, holding the energy it holds.
   void follow(Voice &v, const Named &n, double dt);

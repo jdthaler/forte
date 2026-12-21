@@ -17,10 +17,14 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, braneA, braneAtA, cardyRA, cardySA, braneB, braneAtB, cardyRB, cardySB, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, pulse, energy, press, damper, pickupLink, pickupL, pickupR, readL, readR, earL, earR, lightCone, slideTo, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { keys, ringNote, theory, below, one, above, isolated, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, braneA, braneAtA, cardyRA, cardySA, braneB, braneAtB, cardyRB, cardySB, channel, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, braneAt, cardyR, cardyS, pulse, energy, press, damper, pickupLink, pickupL, pickupR, readL, readR, earL, earR, lightCone, slideTo, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
+inline const char *const kChoices_keys[] = {"Ring sizes: each key a ring, its note the Probe’s", "Primaries: one ring, each key a primary"};
+inline const char *const kKeys_keys[] = {"rings", "primaries"};
+namespace keys_ { enum : int { rings, primaries }; }
+inline const FormatSegment kFormat_ringNote[] = {{99.94999999999999, "", " Hz", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " Hz", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_theory[] = {"All 0 < c < 1, in order of c", "All c = 1", "All 1 < c < 3/2 known, in order of c", "Minimal models: 0 < c < 1", "Circle (a compact boson): c = 1", "Orbifold (the boson on a segment): c = 1", "Isolated theories T, O, I: c = 1", "ℤ_k parafermions: ½ ≤ c < 3/2", "N = 1 minimal models: 7/10 ≤ c < 3/2", "W₃ minimal models: 4/5 ≤ c < 3/2", "SU(2) cosets: ½ ≤ c < 3/2", "Ising × a minimal model: 1 ≤ c < 3/2", "Tricritical Ising²: c = 7/5", "Generic: any c ≥ 1, struck by T + T̄ or Λ"};
 inline const char *const kKeys_theory[] = {"allBelow", "allOne", "allAbove", "minimal", "circle", "orbifold", "isolated", "parafermions", "superconformal", "w3", "coset", "ising", "tt", "generic"};
 namespace theory_ { enum : int { allBelow, allOne, allAbove, minimal, circle, orbifold, isolated, parafermions, superconformal, w3, coset, ising, tt, generic }; }
@@ -136,6 +140,8 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
+  {"keys", "Keys", "The theory", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_keys, 2, nullptr, 0, kKeys_keys},
+  {"ringNote", "Ring note (Δ = 1)", "The theory", ParamKind::continuous, 55, 1760, 440, 0, true, false, nullptr, 0, kFormat_ringNote, 2},
   {"theory", "Family", "The theory", ParamKind::choice, 0, 13, 4, 1, false, true, kChoices_theory, 14, nullptr, 0, kKeys_theory},
   {"below", "c < 1 theory", "The theory", ParamKind::choice, 0, 59, 0, 1, false, false, kChoices_below, 60, nullptr, 0, kKeys_below},
   {"one", "c = 1 theory", "The theory", ParamKind::choice, 0, 4, 0, 1, false, false, kChoices_one, 5, nullptr, 0, kKeys_one},
@@ -292,6 +298,13 @@ inline const PresetValue kPreset77[] = {{p::probe, 1}, {p::pickupLink, 0}, {p::p
 inline const PresetValue kPreset78[] = {{p::theory, 13}, {p::charge, 1}, {p::probe, 6}, {p::cooling, 3}};
 inline const PresetValue kPreset79[] = {{p::theory, 13}, {p::charge, 1000}, {p::probe, 6}, {p::cooling, 3}};
 inline const PresetValue kPreset80[] = {{p::theory, 13}, {p::charge, 1000}, {p::probe, 6}, {p::ringTemp, 0.17}, {p::cooling, 3}};
+inline const PresetValue kPreset81[] = {{p::keys, 1}, {p::theory, 3}, {p::series, 0}, {p::m, 3}};
+inline const PresetValue kPreset82[] = {{p::keys, 1}, {p::theory, 3}, {p::series, 0}, {p::m, 4}};
+inline const PresetValue kPreset83[] = {{p::keys, 1}, {p::theory, 3}, {p::series, 1}, {p::m, 5}};
+inline const PresetValue kPreset84[] = {{p::keys, 1}, {p::radius, 1.224745}};
+inline const PresetValue kPreset85[] = {{p::keys, 1}, {p::theory, 5}, {p::radius, 1.414214}};
+inline const PresetValue kPreset86[] = {{p::keys, 1}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::ringTemp, 0.3}};
+inline const PresetValue kPreset87[] = {{p::keys, 1}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -374,6 +387,13 @@ inline const Preset kPresets[] = {
   {"Λ at c = 1: bright, its 6th harmonic loudest", kPreset78, 4},
   {"Λ at c = 1000: darker, nearly T + T̄’s", kPreset79, 4},
   {"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in", kPreset80, 5},
+  {"Primaries: the Ising model’s three keys, 𝟙, σ and ε", kPreset81, 4},
+  {"Primaries: the tricritical Ising model’s six keys", kPreset82, 4},
+  {"Primaries: the three-state Potts model’s ten keys", kPreset83, 4},
+  {"Primaries: the circle at R² = 3/2, seven keys", kPreset84, 2},
+  {"Primaries: Ising², six keys", kPreset85, 3},
+  {"Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε", kPreset86, 5},
+  {"Primaries at the golden radius: a keyboard without end", kPreset87, 1},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickupR}, {113, p::rotation}, {114, p::radius}};
@@ -392,7 +412,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the whole catalog with central charge 1 and the minimal models below it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 81,
+    .presets = kPresets, .presetCount = 88,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,

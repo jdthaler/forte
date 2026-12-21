@@ -198,8 +198,12 @@ the slider's whole range, in log(value) for a log one; a checkbox is on from hal
 pages (`shared/shell.js`), the plugins (as more `controllers`) and `tools/headless.mjs` all
 take them from `controllersOf` in `shared/midi.js`; README.md lists them, so update its table.
 
-Page-only settings (`base`, `arrows`, `holdHint`, `noteData` and the `on…` hooks) stay in the
-page.
+Page-only settings (`base`, `arrows`, `holdHint`, `noteData`, `keyNames` and the `on…` hooks)
+stay in the page. `keyNames(P)` is for keys that are not all notes (2d CFTs' Primaries keyboard,
+a primary on each key): it returns the keys that play with the settings P, a Map from key to the
+name the key shows, and every other key is dimmed and plays nothing, a press on one toasting
+`silentKey(P, key)` (`shared/shell.js`, `shared/keyboard.js` names); the engine must stay silent
+on those keys too, for the plugins, whose window shows no names.
 
 ### Engine contract
 
