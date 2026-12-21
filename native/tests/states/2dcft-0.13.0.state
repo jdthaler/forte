@@ -1,5 +1,7 @@
-forte 2dcft 0.12.0
-theory 13
+forte 2dcft 0.13.0
+keys 1
+ringNote 440
+theory 4
 below 0
 one 0
 above 0
@@ -10,7 +12,7 @@ k 5
 p 5
 ck 3
 cl 3
-charge 1000
+charge 100
 radius 1.618034
 lock 0
 mass 0
@@ -27,9 +29,9 @@ cardySB 1
 channel 0
 flux 0
 rotation 0
-ringTemp 0.17000000000000001
-cooling 3
-probe 6
+ringTemp 0
+cooling 1.5
+probe 0
 twist 0
 momentum 1
 winding 0
@@ -73,4 +75,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 81
+preset 88
