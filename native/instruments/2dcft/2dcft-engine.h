@@ -15,6 +15,7 @@
 #include "forte/press.h"
 #include "2dcft-gauge.h"
 #include "2dcft-generic.h"
+#include "2dcft-lambda.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
@@ -29,6 +30,13 @@ constexpr double LINE_FLOOR = 1e-8; // a line's power under which it is not play
 // The generic theory of any central charge c (2dcft-generic.h), one past the model's catalog: no states of its own to
 // list, so only an operator's ring is ever of it (T + T̄'s), and nothing of the model's is asked of it.
 constexpr Theory GENERIC = static_cast<Theory>(THEORIES);
+// Λ, the vacuum's next operator after T (2dcft-lambda.h), one past the model's probes: the instrument's own, so the
+// model is asked of it only what it is of T + T̄ (whose lines sit where Λ's do, on whole multiples of the note: modelProbe),
+// and its lines are its own. Warm only on the generic theory; cold, every theory's vacuum (or the circle's ground state
+// under a flux).
+constexpr Probe LAMBDA = static_cast<Probe>(PROBES);
+inline Probe modelProbe(Probe p) { return p == LAMBDA ? ENERGY : p; }
+inline bool ringHot(Probe p, Theory t, const Primary &q, double R) { return p == LAMBDA ? t == GENERIC : probeHot(p, t, q, R); }
 
 // The fixed lines of every theory, built once (the first engine builds them, never the audio thread).
 struct Catalog {
@@ -85,6 +93,9 @@ class Ring {
   // (a quenched ring's boundary state: b, kept to what the theory reads of it, so that two of one state compare equal;
   // a strip's ends: e, kept so too, where the theory has strips)
   void start(Theory t, bool quenched = false, const Boundary &b = {}, bool open = false, const strip::Ends &e = {});
+  // A ringing ring's boundary conditions moved, its kind kept (a quench's boundary state, a strip's ends): the brane's places
+  // as they glide (CftEngine::follow). Its energy and temperature stay; its strip's spectrum is made again.
+  void place(const Boundary &b, const strip::Ends &e);
   // The ring at radius R (circle and orbifold only), turning at omega, its lightest line at f (Hz),
   // holding eps quanta of its lightest state's energy: its temperature, solved in `iterations`
   // Newton steps from the last (a fresh ring solves it in full), and its lines past fmax left out; under a flux
@@ -305,7 +316,6 @@ class CftEngine : public Engine {
   struct Voice {
     bool on = false, down = false, damped = false;
     bool struck = false; // a strike since the last chunk: its lines may jump at once
-    bool retired = false; // let go for a new ring on its key (another theory or probe): never struck again
     int key = 0, K = MAX_LINES;
     uint64_t seed = 0, age = 0;
     Ring ring;
@@ -318,7 +328,7 @@ class CftEngine : public Engine {
     Probe probe = HEAT;  // what struck it
     Primary primary;     // and, a primary, which
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
-    double tau = 0;      // and the pulse that struck it, in periods of its note
+    double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
     // and the energy its lines hold (quanta), as the last chunk played them, with any strike since: eps, which sets
     // them, counts each line as losing its energy at the note's rate, and the overtones lose theirs faster, so a ring
     // whose overtones have gone holds far less than eps. A strike or a press is weighed against this, and a ring
@@ -333,15 +343,19 @@ class CftEngine : public Engine {
     double mass = 0;     // its mass μ = mL/2π now: Mass, and its note's own slide (a free-fermion point's ring takes it: 2dcft-massive.h)
     Ear specEars[2];     // and the pickups (left, right) and the Ring temperature they were computed at
     double specKT = 0;
+    double specTau = 0;  // (and the pulse)
     double gauge = 0;    // how far its reflection is gauged now: Gauge, gliding (a heated circle takes it: Ring)
     double charge = 0;   // the generic theory's central charge now (GENERIC: Central charge c, gliding), else 0
     double specC = 0;    // and the c its spectrum's weights were computed at
     double since = 0;    // s since its last strike: a quench's front spreads from it (Light cone: quenchCorrelation)
     double coneBeta = 0; // as wide as the τ₀ the strike left (β = 2τ₀, taken at its first chunk: the ring's own drifts as it cools)
     Press press;
-    // its oscillators: slots, and the ones sounding in key order
+    // its oscillators: slots, and the ones sounding in key order; after them in order, stale of the ring it was before
+    // it was made over (CftEngine::follow), matched to no line, held while its new lines swell in, then fading out,
+    // madeOver s ago (or −1: none)
     static constexpr int SLOTS = 2 * MAX_LINES;
-    int count = 0, freeCount = 0;
+    int count = 0, freeCount = 0, stale = 0;
+    double madeOver = -1;
     int order[SLOTS], free[SLOTS];
     uint32_t okey[SLOTS];
     double zr[SLOTS], zi[SLOTS], amp[SLOTS], target[SLOTS], w[SLOTS];
@@ -358,6 +372,23 @@ class CftEngine : public Engine {
  private:
   void chunk(float *L, float *R, int n);
   void frame();
+  // The ring a strike on key would make now, as the controls name it (each part as a ring keeps it, to compare): its
+  // theory and the radius its family pins it at, the probe and its operator, a quench's boundary state, and whether it
+  // is a strip, between which ends. (The Rational lock set first.)
+  struct Named {
+    Theory theory = CIRCLE;
+    double fixedR = 0;
+    Probe probe = HEAT;
+    Primary primary;
+    Boundary bound;
+    bool open = false;
+    strip::Ends ends;
+    bool bySlide = false; // whether a key's own slide can change it (moving a mass: a probe at a free fermion point)
+  };
+  Named named(int key) const;
+  // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
+  // anything else named makes it over into the ring a strike would make now, holding the energy it holds.
+  void follow(Voice &v, const Named &n, double dt);
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
   // a note's own slide (MPE) on its ring, signed (up the key or down): added to Rotation, or (A slide moves: Flux) to the flux, half a quantum more or less at the key's ends,
   // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)

@@ -1,5 +1,5 @@
-forte 2dcft 0.11.0
-theory 4
+forte 2dcft 0.12.0
+theory 13
 below 0
 one 0
 above 0
@@ -10,7 +10,7 @@ k 5
 p 5
 ck 3
 cl 3
-charge 100
+charge 1000
 radius 1.618034
 lock 0
 mass 0
@@ -27,9 +27,9 @@ cardySB 1
 channel 0
 flux 0
 rotation 0
-ringTemp 0.59999999999999998
-cooling 2.5
-probe 1
+ringTemp 0.17000000000000001
+cooling 3
+probe 6
 twist 0
 momentum 1
 winding 0
@@ -42,10 +42,10 @@ pulse 0.059999999999999998
 energy 6
 press 6
 damper 0.14999999999999999
-pickupLink 0
-pickupL 30
+pickupLink 2
+pickupL 0
 pickupR 30
-readL 3
+readL 0
 readR 0
 earL 0
 earR 0
@@ -73,4 +73,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 78
+preset 81

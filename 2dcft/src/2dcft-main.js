@@ -70,7 +70,7 @@ const shell = createShell({
 });
 
 
-const PROBE_NAMES = { energy: 'T + T̄', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
+const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
 const askedPrimary = (P) => ({ m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
 const probeName = (r) => {
@@ -91,7 +91,7 @@ const struckField = (probe, t, R, primary) => {
 };
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
-const probeOf = (P) => (theoryOf(P) === 'generic' ? 'energy' : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+const probeOf = (P) => (theoryOf(P) === 'generic' ? (P.probe === 'lambda' ? 'lambda' : 'energy') : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -705,11 +705,12 @@ function energyRound(ring, beta, P, heatGlow, by) {
   let pulse = null, glow = 0, peak = 1;
   if (operator) {
     const field = ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, was = pulses[by];
-    const delta = ring.probe === 'lightest' || field ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse} ${field ? `${field.h} ${field.hb}` : ''}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
+    const c = t === 'generic' ? ring.c ?? chargeOf(P) : cOf(t); // (Λ's shape is c's)
+    const delta = ring.probe === 'lightest' || field ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse} ${field ? `${field.h} ${field.hb}` : ''} ${ring.probe === 'lambda' ? c : ''}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
     if (!was || was.key !== key) {
-      const fresh = was?.base === base ? was.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256 }, field);
+      const fresh = was?.base === base ? was.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256, c }, field);
       const top = fresh.mean > 0 ? Math.max(...fresh.left.map((v, i) => v + fresh.right[i])) / fresh.mean : 1;
-      pulses[by] = { key, base, fresh, top, ...probeDensity(ring.probe, delta, note, P.pulse, Math.round((ring.cooled || 0) * 20) / 20, { G: 256 }, field) };
+      pulses[by] = { key, base, fresh, top, ...probeDensity(ring.probe, delta, note, P.pulse, Math.round((ring.cooled || 0) * 20) / 20, { G: 256, c }, field) };
     }
     pulse = pulses[by];
     peak = P.energy * note * pulse.top;
@@ -738,7 +739,7 @@ const hotColour = (kT) => {
 };
 // The boundary conditions, drawn where they act and changed there: an open strip's ends a and b at its cut, and the
 // boundary state |B⟩ a quench lets the ring go from in its middle (and as a dashed ring round it, until the strike lets
-// it go). Each tag is the controls', what the next strike takes (dashed where the ring ringing now has another). A
+// it go). Each tag is the controls', which a ringing ring follows (2dcft-engine.cpp CftEngine::follow). A
 // brane on the two lines is a small dial of its target at its end (the circle; the orbifold's segment, its upper half,
 // its fixed points the ends, as String draws them), its place the angle φ = X/R round it, from the right anticlockwise
 // (Brane position): a Dirichlet brane a needle to φ, a Neumann brane the whole rim lit with its Wilson line θ a ring on
@@ -751,15 +752,14 @@ const TAG_H = 18, TAG_STEP = 15;
 const tagWidth = (ctx, text, steps) => { ctx.font = '11px system-ui, sans-serif'; return ctx.measureText(text).width + 14 + (steps ? 2 * TAG_STEP : 0); };
 // a tag: its text in a box beside x (align: 'right' ends it there, 'left' starts it there, 'center' centres it), centred
 // on y; tap acts on a tap on its text, step(±1) on ‹ and › either side of it
-function ringTag(ctx, id, x, y, text, align, { tap = null, step = null, dashed = false } = {}) {
+function ringTag(ctx, id, x, y, text, align, { tap = null, step = null } = {}) {
   const steps = !!step && !inPlugin, bw = tagWidth(ctx, text, steps), l = align === 'right' ? x - bw : align === 'center' ? x - bw / 2 : x, t = y - TAG_H / 2;
   const acts = !inPlugin && (tap || step);
   ctx.save();
   ctx.fillStyle = css('--panel'); ctx.globalAlpha = 0.9;
   ctx.beginPath(); ctx.roundRect(l + 0.5, t + 0.5, bw - 1, TAG_H - 1, TAG_H / 2); ctx.fill();
   ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = acts ? css('--accent-2') : css('--line');
-  if (dashed) ctx.setLineDash([3, 3]);
-  ctx.stroke(); ctx.setLineDash([]);
+  ctx.stroke();
   ctx.fillStyle = css('--text'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, l + bw / 2, y + 0.5);
   if (steps) {
@@ -788,26 +788,25 @@ function ringDial(ctx, x, y, r, end, orbifold, turn) {
 }
 // What the view shows of the boundary conditions, from the controls: ends (a strip's a and b) or all (a quench's one
 // boundary state), each with the controls it sets, drawn as the ring is: an S-dual quench is a strip with its state at
-// both ends, and an S-dual strip (a, a) a quench of a, and each change then moves a and b alike. differs: the ring ringing
-// now has another. None where the ring drawn is not the controls' kind of strike, or is another theory's.
+// both ends, and an S-dual strip (a, a) a quench of a, and each change then moves a and b alike. None where the ring
+// drawn is not the controls' kind of strike, or is another theory's.
 // (a strip's ends, End a and End b in The ring; a quench's boundary state, in The key)
 const END_A = { brane: 'braneA', at: 'braneAtA', r: 'cardyRA', s: 'cardySA' }, END_B = { brane: 'braneB', at: 'braneAtB', r: 'cardyRB', s: 'cardySB' };
 const QUENCH = { brane: 'brane', at: 'braneAt', r: 'cardyR', s: 'cardyS' };
 function boundaryShown(P, ring) {
   const t = ring.theory;
   if (t !== theoryOf(P) || ring.mass || ring.gauge) return null;
-  const keysB = t === 'orbifold' ? { ...END_B, brane: 'braneA' } : END_B, named = (b) => endName(t, b);
-  const out = (shown, was) => ({ ...shown, differs: !!(ring.live && was && was.some(([x, y]) => named(x) !== named(y))) });
+  const keysB = t === 'orbifold' ? { ...END_B, brane: 'braneA' } : END_B;
   if (opened(P)) {
     const { a, b } = stripEnds(P), kept = model.stripKept(t, a, b);
-    if (ring.strip) return out({ ends: [{ end: kept.a, keys: [END_A] }, { end: kept.b, keys: [keysB] }], quench: false }, [[ring.strip.a, kept.a], [ring.strip.b, kept.b]]);
-    if (ring.probe === 'quench') return out({ all: { end: kept.a, keys: [END_A, keysB] }, quench: false }, [[ring.boundary, kept.a]]);
+    if (ring.strip) return { ends: [{ end: kept.a, keys: [END_A] }, { end: kept.b, keys: [keysB] }], quench: false };
+    if (ring.probe === 'quench') return { all: { end: kept.a, keys: [END_A, keysB] }, quench: false };
     return null;
   }
   if (probeOf(P) !== 'quench') return null;
   const B = keptQuench(P);
-  if (ring.strip) return out({ ends: [{ end: B, keys: [QUENCH] }, { end: B, keys: [QUENCH] }], quench: true }, [[ring.strip.a, model.stripKept(t, B, B).a]]);
-  if (ring.probe === 'quench') return out({ all: { end: B, keys: [QUENCH] }, quench: true }, [[ring.boundary, B]]);
+  if (ring.strip) return { ends: [{ end: B, keys: [QUENCH] }, { end: B, keys: [QUENCH] }], quench: true };
+  if (ring.probe === 'quench') return { all: { end: B, keys: [QUENCH] }, quench: true };
   return null;
 }
 // what a slot's tag and dial do: on the lines its tag turns the brane to the other kind, and its dial moves it (not a
@@ -866,7 +865,7 @@ animate(() => {
       const slot = shown?.ends[i], end = slot ? slot.end : ring.strip[name], acts = slot ? slotActions(P, t, slot, shown.quench) : {};
       if (onLine(t)) ringDial(ctx, ex, ey, DIAL, end, t === 'orbifold', acts.turn);
       else { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, 2 * Math.PI); ctx.fill(); }
-      if (R >= 40) ringTag(ctx, `end-${name}`, ex - sgn * (onLine(t) ? DIAL + 5 : 9), ey + 13, `${name}: ${slotText(t, end, shown?.quench)}`, sgn > 0 ? 'right' : 'left', { ...acts, dashed: shown?.differs });
+      if (R >= 40) ringTag(ctx, `end-${name}`, ex - sgn * (onLine(t) ? DIAL + 5 : 9), ey + 13, `${name}: ${slotText(t, end, shown?.quench)}`, sgn > 0 ? 'right' : 'left', acts);
     }
   }
   // a quench: held all round in its boundary state, until the strike lets it go
@@ -936,7 +935,7 @@ animate(() => {
     const inside = threaded ? cy + rf + 32 : cy + 24, fits = gw <= 2 * Math.sqrt(Math.max(0, (R - 9) ** 2 - (inside - cy + TAG_H / 2 + 2) ** 2));
     const ty = fits ? inside : cy + R + 14;
     if (dial) ringDial(ctx, cx - gw / 2 + DIAL, ty + (t === 'orbifold' ? DIAL / 2 : 0), DIAL, slot.end, t === 'orbifold', acts.turn);
-    ringTag(ctx, 'all', cx + gw / 2, ty, text, 'right', { ...acts, dashed: shown.differs });
+    ringTag(ctx, 'all', cx + gw / 2, ty, text, 'right', acts);
   }
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
@@ -983,8 +982,7 @@ animate(() => {
   const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? `quenched from ${quenchName(t, ring.boundary)}` : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
-  const next = shown?.differs ? ` · the dashed ${shown.ends ? 'ends are' : 'boundary state is'} the next strike’s` : '';
-  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}${next}`;
+  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}`;
 }, $('#ring'));
 // what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
 const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };
@@ -1290,10 +1288,13 @@ const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // (h0, h0), h0 = a²/4r²: T + T̄'s modes (h0 + k, h0) and (h0, h0 + k) with 2k h0 + (k³ − k)/12; the modulus's
 // (h0 + i, h0) and (h0, h0 + j) with 2h0·i (2h0·j), and (h0 + i, h0 + j) with i·j; a vertex operator's (mq, nq)
 // from (a, 0) to (mq + a, nq) with its own (2h)_i (2h̄)_j over it; cos(X/r) half each of mq = ±1. top: Δ above h0's.
-function family(probe, g, top, field, tw) {
+// Λ (2dcft-lambda.h, c the theory's central charge): its modes A₋ₖ, (k, 0) and (0, k) with W_k (from (h0, h0) under a
+// flux, ⟨h0|[A_k, A₋ₖ]|h0⟩).
+function family(probe, g, top, field, tw, c = 1) {
   const out = new Map();
   if (tw && tw.a) {
     const r = tw.R >= 1 ? tw.R : 1 / tw.R, h0 = (tw.a / r) ** 2 / 4, add = (h, hb, w) => { if (h + hb - 2 * h0 <= top + 1e-9) out.set(at(h, hb), (out.get(at(h, hb)) ?? 0) + w); };
+    if (probe === 'lambda') { for (let k = 1; k <= top; k++) { const w = Math.max(0, model.lambda.highest(c, h0, k)); add(h0 + k, h0, w); add(h0, h0 + k, w); } return out; }
     if (probe === 'energy') { for (let k = 1; k <= top; k++) { const w = 2 * k * h0 + (k ** 3 - k) / 12; add(h0 + k, h0, w); add(h0, h0 + k, w); } return out; }
     if (probe === 'modulus') {
       for (let i = 1; i <= top; i++) { add(h0 + i, h0, 2 * h0 * i); add(h0, h0 + i, 2 * h0 * i); for (let j = 1; i + j <= top; j++) add(h0 + i, h0 + j, i * j); }
@@ -1311,6 +1312,10 @@ function family(probe, g, top, field, tw) {
   }
   if (probe === 'energy') {
     for (let k = 2; k <= top; k++) { out.set(at(k, 0), (k ** 3 - k) / 12); out.set(at(0, k), (k ** 3 - k) / 12); }
+    return out;
+  }
+  if (probe === 'lambda') {
+    for (let k = 2; k <= top; k++) { const w = model.lambda.closed(c, k); out.set(at(k, 0), w); out.set(at(0, k), w); }
     return out;
   }
   const h = field ? field.h : probe === 'modulus' ? 1 : g / 2, hb = field ? field.hb : h;
@@ -1398,7 +1403,7 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
   // the vacuum's family, lit by the strike (cold) or by the heat (warm)
   let weight;
   if (beta === Infinity) {
-    const fam = family('energy', g, top, null, null);
+    const fam = family(ring.probe === 'lambda' ? 'lambda' : 'energy', g, top, null, null, c);
     weight = (st) => { const d = st.h + st.hb; return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * d * P.pulse) ** 2) - (Math.max(d, 0.5) - 1) * (ring.cooled || 0)); };
   } else weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
   let most = 0;
@@ -1413,7 +1418,7 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
     ctx.beginPath(); ctx.arc(X(st.h - st.hb), Y(d / g), 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  const lit = beta === Infinity ? 'lit by T + T̄' : `lit by its own heat · ${blackText(black)}`;
+  const lit = beta === Infinity ? `lit by ${ring.probe === 'lambda' ? 'Λ' : 'T + T̄'}` : `lit by its own heat · ${blackText(black)}`;
   $('#states-read').textContent = `${noteName(focus)} · c = ${cText(c)} · the vacuum’s family, ${lit}; its primaries from Δ = ${cText(d0)} (shaded) · spin across, Δ/2 up`;
 }
 animate(() => {
@@ -1472,7 +1477,7 @@ animate(() => {
     weight = (st) => { const d = st.h + st.hb - d0; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
     what = ' · lit by its boundary state';
   } else if (ring.probe !== 'heat' && beta === Infinity) {
-    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, { a, R, primary: ring.primary });
+    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, { a, R, primary: ring.primary }, cOf(t));
     weight = (st) => {
       const d = st.h + st.hb - d0, a = d / note;
       return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * a * P.pulse) ** 2) - (Math.max(a, 0.5) - 1) * (ring.cooled || 0));

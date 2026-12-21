@@ -16,6 +16,33 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-20 — held 2d CFTs notes follow the settings; the 2d CFTs' Λ probe, which hears c
+
+### 2d CFTs 0.12.0
+- **A ringing key follows every setting of its ring, not only the next strike.** Moving a brane’s position
+  (a strip’s End a or End b, or the quench’s brane along the orbifold) as a key rings glides the brane there
+  as the radius glides, and the lines move with it: on the circle the winding lines split as the two ends
+  move apart. Probe time glides too, its lines reshaped as the new pulse would have left them, holding their
+  energy.
+- **The Family and its theory, the Shape, an end’s kind or Cardy state, the Probe, its operator and the
+  quench’s boundary state** now make a ringing ring over into the one a strike would make now, holding the
+  energy its lines hold: the old lines hold for 6 ms while the new ones swell in, then fade out over 10 ms,
+  so there is no new strike and no hit. A heated ring made over is, line for line, the ring a strike of the
+  new kind would have left. Before, these applied to the next strike only, and a key struck again after one
+  changed let its old ring go as at key-up.
+- The Ring view’s tags no longer turn dashed for “the next strike’s” ends or boundary state: the ringing ring
+  has the controls’ own.
+- **Probe: Λ**, the vacuum's next operator after T, Λ = (TT) − (3/10)∂²T, offered on every theory. T + T̄
+  hears c only as a factor on every line, so it sounds alike at every c; Λ's strength is c(5c + 22)/10, and
+  on the ring it carries (5c + 22)/60 of T with it, so c shapes its sound. Cold, it is bright at small c
+  (its 6th harmonic loudest at c = 1) and darker the larger c is, close to T + T̄'s by c = 1000.
+- On the generic theory Λ strikes a warm ring too, in both saddles: thermal AdS's lines by Zhu's
+  recursion over the vacuum's family, the black hole's from the vacuum's at the dual temperature. Across
+  the Hawking–Page point at c = 1000 the black hole brings its note and octave in. Elsewhere it strikes a
+  cold ring (under a Flux, the circle's ground state). Three presets at the end of the list.
+- How it works §18 has the physics; the tests check it against the Virasoro algebra's own trace over the
+  vacuum's states and against an average over the black hole's continuum of primaries.
+
 ## 2026-12-20 — the 2d CFTs' pickups duplicated or mirrored; the 2d CFTs' strip ends in The ring; a note's slide goes both ways
 
 ### Forte 0.61.0
