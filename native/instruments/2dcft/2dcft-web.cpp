@@ -89,6 +89,8 @@ FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double 
   return n;
 }
 FORTE_EXPORT double cft_probe_note(int p, int t, double R, int qm, int qn, int qs, int qi) { return probeNote(modelProbe(probeOf(p)), theoryOf(t), R, primaryArg(qm, qn, qs, qi)); }
+// the Δ whose quanta Ring temperature counts for the probe (2dcft-engine.h kTUnit)
+FORTE_EXPORT double cft_kt_unit(int p, int t, double R, int qm, int qn, int qs, int qi) { return kTUnit(probeOf(p), theoryOf(t), R, primaryArg(qm, qn, qs, qi)); }
 // Λ (2dcft-lambda.h), for the tests and the views: ⟨[A_k, A₋ₖ]⟩ over the vacuum's family at β (≤ 0: cold), over its S
 // image's at β (the generic theory's black hole), in a cold highest-weight state of weight h, and W_k's closed form
 FORTE_EXPORT double cft_lambda_vacuum(double c, double beta, double k) { return lambda::commutator(lambda::ones(c, beta > 0 ? lambda::vacuum(c, beta) : lambda::highest(c, 0)), k); }

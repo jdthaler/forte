@@ -117,6 +117,9 @@ export async function wasmModel() {
       return { lines, dc };
     },
     probeNote: (probe, t, R, primary = {}) => (generic(t) ? 1 : x.cft_probe_note(Pr(probe), T(t), R, ...Q(primary))),
+    // the Δ whose quanta Ring temperature counts (the note's; a Primary strike's, the theory's lightest state's, so every
+    // primary strikes the same ring)
+    kTUnit: (probe, t, R, primary = {}) => (generic(t) ? 1 : x.cft_kt_unit(Pr(probe), T(t), R, ...Q(primary))),
     // a primary probe's operator: the (h, h̄) one names, and a theory's list of them, lightest first (none on the lines);
     // a c = 1 theory's Virasoro primaries to D, [{ h, hb, count }]
     primary(t, R, primary = {}) { x.cft_primary(T(t), R, ...Q(primary), s.at); const [h, hb] = s.f64(2); return { h, hb }; },

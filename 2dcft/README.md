@@ -117,7 +117,7 @@ a brane's φ = X/R round the target from X = 0 (a brane position, a strip's or a
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
 the Virasoro algebra gives its lines warm); every probe on the circle (a free boson); on the
 orbifold the modulus, the lightest operator, the twist fields σ and τ (τ's ring held at 1.5 quanta
-at most) and the cosines up to h, h̄ ≤ 3/2 at the ring's radius; and the Ising model's σ and ε. Elsewhere an operator probe strikes
+of its own note at most) and the cosines up to h, h̄ ≤ 3/2 at the ring's radius; and the Ising model's σ and ε. Elsewhere an operator probe strikes
 a cold ring, since a warm one needs the operator's matrix elements between every pair of states the
 heat fills: the theory's structure constants and its torus conformal blocks, which the model does
 not have yet for the others (the heavier cosines, the other minimal models, T, O, I and the theories
@@ -518,7 +518,12 @@ Heat is the same formula with the ring's own thermal state as the probe (its the
 whose return amplitude is Z(β + it)/Z(β)); the operators keep the ring in a state ρ of their own,
 its vacuum or, with **Ring temperature** above 0, e^(−β(H − ΩJ))/Z, and put O in the trace. On a
 turning ring Ring temperature is the kT of its hotter movers, those turning with it, 1/β(1 − |Ω|):
-held at the same β, a ring turning toward v would hold unbounded energy. Three
+held at the same β, a ring turning toward v would hold unbounded energy. It counts quanta of the
+note, but under a Primary strike quanta of the theory's lightest state (its gap, the default
+primary's note), whichever primary strikes: a ring's heat is its own, not the operator's. Counted
+in each primary's own quanta, a heavier one would strike a hotter ring (e^(2iX/R) on the circle one
+four times as hot as e^(iX/R)'s), and away from the strike be screened far more (below, On a warm
+ring). Three
 operators exist in every c = 1 theory:
 
 * **T + T̄, the energy density.** Its matrix elements are the Virasoro algebra's.
@@ -777,6 +782,20 @@ round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note is
 alike, turned opposite ways, and a Right pickup at 90° hears the even lines whole and none of the
 odd, on their nodes. The left pickup at θ_L hears the conjugate of what a right one at θ_L hears
 (the weights are real), so at one angle each way the two are mirror images.
+
+**On a warm ring** a pickup away from the strike hears less, and the heavier the operator the less.
+Heat screens an operator's correlations round the ring. On a ring long against ħ/kT its two-point
+function is the line's at temperature T (in units of the energy per unit Δ, the ring 2π round),
+(πT)^(2Δ)/(sinh^(2h) πT(x − t) sinh^(2h̄) πT(x + t)), so each light-cone front carries one mover's
+singularity and the other's factor (πT/sinh 2πTx)^(2h̄) (or 2h), about e^(−4πh̄Tx) at a distance x
+round the ring; the torus's own, which the tests check the lines against, is the sum over its
+images (and the tests check the tail, e^(2iX/R) at R = 1 four quanta warm losing 4πh̄T·π/6, 114 dB,
+every 30° to within 3 dB). That holds up to a quarter of the way round: past it the front that
+left the other way comes in too, and for some operators, e^(2iX/R) among them, the far side of the
+ring, where the two fronts meet, hears as much as the strike point. So T + T̄ (T's lines and T̄'s, each chiral) and a chiral current such as J⁺ at R = 1
+(h̄ = 0) carry round the ring, and a heavy operator fades: e^(2iX/R) at R = 1 (h = h̄ = 1), on a ring
+one quantum of its gap warm, reaches a pickup 60° from the strike about 47 dB under its strike
+point, where e^(iX/R) is 8 dB under; four quanta warm it is 200 dB under, silent.
 
 **What each pickup reads** (**Left reads**, **Right reads**): the operator O, or one of its first
 descendants, the same correlator differentiated where it is read, ⟨∂O(t, φ) O(0, 0)⟩ =
@@ -1555,9 +1574,10 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   every theory; the modulus, the lightest operator and any primary are computed warm on the
   circle, on the orbifold (but the cosines past h or h̄ = 3/2) and on the Ising model, where
   free fields give their correlators on the torus, and elsewhere they hear a cold ring. τ's ring
-  is held at 1.5 quanta at most: its note is 9 times σ's, so at one Ring temperature its ring is 9
-  times as hot, and its spectrum is a block for each state of the lattice the heat fills, which past
-  1.5 takes longer to compute than a chunk can spare. A ring
+  is held at 1.5 quanta of its own note at most (13.5 of σ's, past the 4 of the lightest state's
+  that Ring temperature goes to, so only the Primaries keyboard's reaches it): its spectrum is a
+  block for each state of the lattice the heat fills, which past 1.5 takes longer to compute than a
+  chunk can spare. A ring
   whose radius moves has its spectrum computed again every 4 chunks (128 samples each), a vertex
   operator's every 16, a warm orbifold's lightest operator, σ or cosine every 32 and τ every 64, its
   lines' pitches following the radius in every chunk; and a warm ring past the circle's lines are made only

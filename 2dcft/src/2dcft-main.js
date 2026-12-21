@@ -152,8 +152,8 @@ let play = null;
 // 2dcft-engine.cpp pulseOf) the pulse is Δ times as long and the ring Δ times as cold
 function inNote(P, r) {
   if (!keyed(P) || r.probe === 'heat' || r.probe === 'quench') return P;
-  const note = model.probeNote(r.probe, r.theory, onLine(r.theory) ? r.R : 1, r.primary);
-  return { ...P, pulse: P.pulse * note, ringTemp: P.ringTemp / note };
+  const R = onLine(r.theory) ? r.R : 1, note = model.probeNote(r.probe, r.theory, R, r.primary);
+  return { ...P, pulse: P.pulse * note, ringTemp: P.ringTemp / model.kTUnit(r.probe, r.theory, R, r.primary) };
 }
 function playing() {
   if (play) return play;
@@ -196,10 +196,10 @@ function playing() {
     const hot = heatable(r) && P.ringTemp > 0;
     const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, primary: r.primary, flux: r.flux,
       theta: (pk.atR * Math.PI) / 180, thetaL: (pk.atL * Math.PI) / 180, readL: pk.readL, readR: pk.readR, earL: pk.earL, earR: pk.earR, flipR: pk.flipR, c: r.c });
-    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.probeNote(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
+    play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.kTUnit(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
     // (the generic theory: its c, and whether the ring is thermal AdS or a black hole, 2dcft-generic.h)
     const gen = r.theory === 'generic' ? ` · c = ${cText(r.c)} · ${blackText(play.beta < Infinity ? model.ensemble('generic', 1, play.beta, r.omega, 0, r.c).black : 0)}` : '';
-    const warm = keyed(P) ? `the ring at kT = ${shell.P.ringTemp.toFixed(2)} quanta of the Ring note` : `the ring at kT = ${P.ringTemp.toFixed(2)} quanta`;
+    const warm = keyed(P) ? `the ring at kT = ${shell.P.ringTemp.toFixed(2)} quanta of the Ring note` : `the ring at kT = ${P.ringTemp.toFixed(2)} quanta${r.probe === 'primary' ? ' of the lightest state' : ''}`;
     $('#lines-read').textContent = `${noteName(focus)} · ${probeName(r)} · ${r.eps.toFixed(2)} quanta · ${hot ? warm : 'a cold ring'}${gen}${threaded}`;
   }
   spectrum.set(r.f, play.lines.map((l) => ({ f: l.f, alpha: Math.min(0.85, 0.15 + 0.7 * Math.min(1, l.amp)) })));

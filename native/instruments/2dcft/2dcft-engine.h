@@ -206,7 +206,7 @@ constexpr int PROBE_CACHE = 32;
 constexpr int PROBE_EVERY = 4; // chunks: a ring whose radius moves has its spectrum's weights computed again this often (its lines' frequencies every chunk)
 constexpr int PROBE_EVERY_V = 16; // (and a vertex operator's, summed from its starts, costlier: a hot Primary, or under a flux cos(X/R) or a Primary)
 constexpr int PROBE_EVERY_W = 32; // (and the orbifold's warm lightest operator, twist field and cosines, costlier still: 2dcft-warm.h)
-constexpr int PROBE_EVERY_T = 64; // (and its warm excited twist field τ, whose ring is hotter: TAU_KT)
+constexpr int PROBE_EVERY_T = 64; // (and its warm excited twist field τ, the costliest: TAU_KT)
 constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a hot ring's can come near 0)
 constexpr double LEVEL_MAX = 100; // the pickups are levelled by at most this, 40 dB (probeRingLines)
 struct ProbeSpectrum {
@@ -252,12 +252,18 @@ double reachOf(double tau, double note);
 // (2dcft-warm.h). D_MAX with no pulse.
 constexpr double REACHED = 60;
 double reachedD(double reach, double note, double fKey);
-// The β of a probe's ring kT quanta of its note warm (0: cold), turning at omega: kT is its hotter
+// The Δ whose quanta Ring temperature counts for a probe: its note's (probeNote), but for a Primary strike the theory's
+// lightest state's (the gap, the default primary's note), whichever primary strikes: so that every primary strikes the
+// same ring, as hot as the one before it. (In quanta of its own note a heavier primary's ring would be hotter, and a
+// pickup away from the strike, which a hot ring screens from it by e^(−4πh̄Tx), would fall silent: README §8.)
+double kTUnit(Probe p, Theory t, double R, const Primary &q = {});
+// The β of a probe's ring kT quanta of kTUnit warm (0: cold), turning at omega: kT is its hotter
 // movers', kT/(1 − |Ω|) the ring's own, so that a ring turning ever nearer v stays as warm on the side
 // that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
-// The orbifold's excited twist field τ's ring is held at TAU_KT at most: its note is 9 times σ's, so its ring is 9 times
-// as hot at one kT, and past this its spectrum (a block for each state of the lattice the heat fills, 2dcft-warm.h)
-// costs more than one chunk can spare (10 ms at 1.5).
+// The orbifold's excited twist field τ's ring is held at TAU_KT quanta of its own note at most (13.5 of σ's): past this
+// its spectrum (a block for each state of the lattice the heat fills, 2dcft-warm.h) costs more than one chunk can spare
+// (10 ms at 1.5). A Ring temperature of 4 quanta of the gap is under half of it; only the Primaries keyboard's, in quanta
+// of Δ = 1, reaches it.
 constexpr double TAU_KT = 1.5;
 double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Primary &q = {});
 // A line's w on a ring at radius R under a flux a (fluxOf), of a spectrum computed at S.R and S.flux (the lightest
