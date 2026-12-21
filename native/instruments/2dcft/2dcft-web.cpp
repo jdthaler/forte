@@ -107,6 +107,30 @@ FORTE_EXPORT int cft_primaries(int t, double *out, int max) {
   for (int i = 0; i < n; i++) { out[2 * i] = f[i].h; out[2 * i + 1] = f[i].hb; }
   return n;
 }
+// The Primaries keyboard (2dcft-keys.h): theory t's keys at radius R, the identity's first, each (probe, m, n,
+// sector, index, h, h̄) (returns how many); the circle's 2pq classes at R² = p/q, (h, h̄) each; and whether R² is such a
+// fraction, p and q in out
+FORTE_EXPORT int cft_keys(int t, double R, double *out, int max) {
+  KeyField k[KEY_PRIMARIES + 1];
+  const int n = keyFields(theoryOrGeneric(t), R, k, std::min(max, KEY_PRIMARIES + 1));
+  for (int i = 0; i < n; i++) {
+    double *o = out + 7 * i;
+    o[0] = k[i].probe; o[1] = k[i].primary.m; o[2] = k[i].primary.n; o[3] = k[i].primary.sector; o[4] = k[i].primary.index; o[5] = k[i].h; o[6] = k[i].hb;
+  }
+  return n;
+}
+FORTE_EXPORT int cft_circle_classes(int p, int q, double *out, int max) {
+  std::vector<double> h(max), hb(max);
+  const int n = circleClasses(p, q, h.data(), hb.data(), max);
+  for (int i = 0; i < n; i++) { out[2 * i] = h[i]; out[2 * i + 1] = hb[i]; }
+  return n;
+}
+FORTE_EXPORT int cft_rational_square(double R, double *out) {
+  int p = 0, q = 0;
+  if (!rationalSquare(R, &p, &q)) return 0;
+  out[0] = p; out[1] = q;
+  return 1;
+}
 FORTE_EXPORT int cft_virasoro_primaries(int t, double R, double D, double *out, int max) {
   const std::vector<PrimaryCount> f = virasoroPrimaries(theoryOf(t), R, D);
   const int n = std::min((int)f.size(), max);
@@ -131,7 +155,7 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   const Theory th = theoryOrGeneric(t);
   Probe pr = probeOf(p);
   if (th == GENERIC && pr != LAMBDA) pr = ENERGY; // (the generic theory's: T + T̄ or Λ)
-  const Primary q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi));
+  const Primary q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi), KEY_CHARGE);
   if (th != CIRCLE && th != ORBIFOLD) R = madeAt = 1;
   const double Rm = madeAt > 0 ? madeAt : R, beta = probeBeta(pr, th, Rm, kT, omega, q);
   const double a = th == CIRCLE ? fluxOf(flux) : 0;
@@ -166,9 +190,9 @@ FORTE_EXPORT int cft_quenchable(int t) { return quenchable(theoryOf(t)); }
 FORTE_EXPORT int cft_probe_hot(int p, int t, double R, int qm, int qn, int qs, int qi) {
   const Theory th = theoryOf(t);
   const Probe pr = probeOf(p);
-  return ringHot(pr, th, keptPrimary(th, pr, primaryArg(qm, qn, qs, qi)), th == CIRCLE || th == ORBIFOLD ? R : 1); // (Λ: cold, but on the generic theory)
+  return ringHot(pr, th, keptPrimary(th, pr, primaryArg(qm, qn, qs, qi), KEY_CHARGE), th == CIRCLE || th == ORBIFOLD ? R : 1); // (Λ: cold, but on the generic theory)
 }
-FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) { return probeOf(p) == LAMBDA || probeExists(probeOf(p), theoryOf(t), keptPrimary(theoryOf(t), probeOf(p), primaryArg(qm, qn, qs, qi))); }
+FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) { return probeOf(p) == LAMBDA || probeExists(probeOf(p), theoryOf(t), keptPrimary(theoryOf(t), probeOf(p), primaryArg(qm, qn, qs, qi), KEY_CHARGE)); }
 // the minimal models (2dcft-minimal.h): c, m, the series ('A', 'D', 'E' as a char code; 0 on c = 1), the Kac
 // table's labels and their h, the S-matrix, the vacuum's label and each label's (r, s) as 64r + s, the lightest
 // scalar's label

@@ -159,6 +159,8 @@ export const theoryId = (P) => member(P).id;
 // The generic theory (2dcft-generic.h): the vacuum's family and its modular image at any central charge c ≥ 1, which only
 // T + T̄ strikes (it has no other operator of its own)
 export const generic = (P) => P.theory === 'generic';
+// Keys: Primaries (2dcft-keys.h): one ring, each key one of the theory's primaries
+export const keyed = (P) => P.keys === 'primaries';
 const C_MIN = 1, C_MAX = 1000;
 export const chargeOf = (P) => Math.min(C_MAX, Math.max(C_MIN, P.charge));
 const charge = (v) => `c = ${v < 9.995 ? v.toFixed(2) : v < 99.95 ? v.toFixed(1) : v.toFixed(0)}`;
@@ -301,16 +303,16 @@ export const namedControls = (key, P) => {
   return c;
 };
 // Gauge: the circle's ring gauged part of the way to its orbifold (2dcft-gauge.h), heated, with no flux and no mass
-export const gaugeOn = (P) => !opened(P) && theoryId(P) === 'circle';
+export const gaugeOn = (P) => !opened(P) && !keyed(P) && theoryId(P) === 'circle';
 export const gauged = (P) => gaugeOn(P) && P.gauge > 0;
 // The free-fermion points a mass takes off criticality (2dcft-massive.h): the Ising model, and the circle at R = √2,
 // the Dirac fermion (within 1e-6 of it, as the engine's DIRAC_NEAR); none on a gauged circle
-export const massOn = (P) => !opened(P) && !gauged(P) && (theoryId(P) === 'A3' || (theoryId(P) === 'circle' && Math.abs(radiusOf(P) - Math.SQRT2) <= 1e-6));
+export const massOn = (P) => !opened(P) && !keyed(P) && !gauged(P) && (theoryId(P) === 'A3' || (theoryId(P) === 'circle' && Math.abs(radiusOf(P) - Math.SQRT2) <= 1e-6));
 export const massive = (P) => massOn(P) && P.mass !== 0;
 // A flux threads the circle’s ring (2dcft-model.h fluxOf), and at the Dirac point the mass below 0, which keeps the
 // symmetry it twists, but not the one above, which breaks it (2dcft-massive.h); nor a gauged circle (the reflection
 // it gauges takes the flux to its opposite)
-export const fluxOn = (P) => !opened(P) && theoryId(P) === 'circle' && !gauged(P) && !(massive(P) && P.mass > 0);
+export const fluxOn = (P) => !opened(P) && !keyed(P) && theoryId(P) === 'circle' && !gauged(P) && !(massive(P) && P.mass > 0);
 // What a note’s own slide can move on the theory the controls name (A slide moves): the ring’s rotation on every one,
 // a flux through the circle’s ring (where it threads one: fluxOn), and the mass at the two free-fermion points; and
 // what it moves: the choice, where the theory has it, else the rotation (as the engine does: 2dcft-engine.cpp
@@ -321,6 +323,7 @@ export const slideTarget = (P) => (slideTargets(P).includes(P.slideTo) ? P.slide
 // everywhere but T, O and I, whose boundary states are not built; nothing but heat under a mass or a Gauge)
 const struck = (P) => {
   const t = theoryId(P);
+  if (keyed(P)) return 'keys'; // (each key strikes its own operator: a local operator, T + T̄ or a primary)
   if (generic(P)) return P.probe === 'lambda' ? 'lambda' : 'energy';
   if (massive(P) || opened(P) || gauged(P)) return 'heat';
   if (P.probe === 'modulus' && !C1_IDS.includes(t)) return 'heat';
@@ -368,7 +371,7 @@ export const channelOn = (P) => {
 const spreading = (P) => quenching(P) && !(P.channel === 'dual' && channelOn(P));
 // a primary probe's operator: a vertex operator (m, n) on the lines, a twist field on the orbifold, the index-th
 // lightest primary elsewhere (2dcft-model.h Primary)
-const primaryAsked = (P) => P.probe === 'primary' && !massive(P) && !generic(P);
+const primaryAsked = (P) => P.probe === 'primary' && !keyed(P) && !massive(P) && !generic(P);
 const vertexOn = (P) => primaryAsked(P) && (theoryId(P) === 'circle' || (theoryId(P) === 'orbifold' && P.twist === 'untwisted'));
 const twistOn = (P) => primaryAsked(P) && theoryId(P) === 'orbifold';
 const listedOn = (P) => primaryAsked(P) && theoryId(P) !== 'circle' && theoryId(P) !== 'orbifold';
@@ -402,6 +405,18 @@ const PRIMARY_NAMES = {
   D5: [[1 / 15, 1 / 15, 'σ', 'the spin field'], [2 / 5, 2 / 5, 'ε', 'the energy field'], [2 / 3, 2 / 3, 'Z', ''], [7 / 5, 7 / 5, 'X', ''], [3, 3, 'Y', ''], [3, 0, 'W', 'the W₃ current'], [0, 3, 'W̄', 'the W₃ current']],
 };
 const close = (a, b) => Math.abs(a - b) < 1e-7;
+// A key's name on the Primaries keyboard (Keys: Primaries; 2dcft-main.js keyNames, from the model's keys, 2dcft-keys.h):
+// 𝟙 for the identity's, a primary's symbol where it has one (σ, ε …; the orbifold's twist fields σ and τ and its ∂X∂̄X),
+// else its Δ, a fraction where it is one with a denominator up to 99, with ⁺ or ⁻ for the sign of its spin
+export const keyName = (t, k) => {
+  if (k.probe === 'energy') return '𝟙';
+  if (k.probe === 'modulus') return '∂X∂̄X';
+  if (t === 'orbifold' && k.probe === 'primary' && k.primary.sector) return k.primary.sector === 1 ? 'σ' : 'τ';
+  const named = PRIMARY_NAMES[t]?.find(([h, hb]) => close(h, k.h) && close(hb, k.hb));
+  if (named) return named[2];
+  const d = k.h + k.hb, s = k.h - k.hb, f = asFraction(d, 99);
+  return (f.includes('.') ? d.toPrecision(2) : f) + (Math.abs(s) < 1e-9 ? '' : s > 0 ? '⁺' : '⁻');
+};
 // an A-series primary's Kac label (r, s), the lowest r of the two it has, as φᵣ,ₛ
 const kacLabel = (t, h) => {
   if (!/^A\d+$/.test(t)) return null;
@@ -529,7 +544,7 @@ export const cardyOf = (P) => {
 // The open strip (2dcft-strip.h): the theory cut open with a boundary at each end, where its boundary states are built
 // with a choice of two (the two c = 1 lines and the minimal models), at criticality
 export const stripable = (P) => ['circle', 'orbifold'].includes(theoryId(P)) || /^[ADE]\d+$/.test(theoryId(P));
-export const opened = (P) => P.shape === 'strip' && stripable(P);
+export const opened = (P) => P.shape === 'strip' && stripable(P) && !keyed(P);
 // A strip's two ends as the controls name them (End a and End b, The ring), and a quench's boundary state (The key), a
 // brane's place as the engine takes it, at = φ/180° (X = at·πR: a brane position is the angle φ = X/R round the target)
 const endOf = (P, kind, at, r, s) => ({ neumann: P[kind] === 'neumann', at: P[at] / 180, r: P[r], s: P[s] });
@@ -594,6 +609,7 @@ export const endName = (t, b, short = false) => {
 const WARM_H = 1.5;
 const heatable = (P) => {
   const s = struck(P), t = theoryId(P);
+  if (s === 'keys') return true; // (the identity's key, T + T̄, is warm on every theory; a primary's key where the model has it warm)
   if (s === 'lambda') return generic(P); // (Λ: warm on the generic theory alone, 2dcft-lambda.h)
   if (s === 'energy' || (probing(P) && t === 'circle')) return true;
   if (t === 'A3') return s === 'lightest' || s === 'primary';
@@ -670,6 +686,10 @@ export const GROUPS = [
   {
     title: 'The theory',
     params: [
+      { id: 'keys', label: 'Keys', type: 'select', def: 'rings', options: [['rings', 'Ring sizes: each key a ring, its note the Probe’s'], ['primaries', 'Primaries: one ring, each key a primary']],
+        hint: 'What a key is. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once, a primary and its mirror image (h̄, h) a key each, and each key shows its primary’s symbol, or its Δ (with ⁺ or ⁻ for its spin’s sign). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model ten, the circle at R² = p/q pq + 1 (its extended algebra’s 2pq primaries, each with its conjugate on one key) and the orbifold there pq + 4; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the 48 lightest take a key each), and so do T, O and I’s here (their Virasoro primaries, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own.' },
+      { id: 'ringNote', label: 'Ring note (Δ = 1)', min: 55, max: 1760, def: 440, log: true, fmt: (v) => `${v.toFixed(v < 99.95 ? 1 : 0)} Hz`, showIf: (P) => keyed(P),
+        hint: 'The ring’s size, as the pitch of a state of Δ = 1: f₁ = v/L for a ring of circumference L whose waves travel at v. Every line on the Primaries keyboard sounds at its Δ times this, a key at its primary’s: at 440 Hz the Ising model’s σ (Δ = ⅛) is 55 Hz and ε (Δ = 1) 440 Hz. A smaller ring is higher, every key together. Each key’s overtones are this far apart, the ring’s own L₋₁.' },
       { id: 'theory', label: 'Family', type: 'select', perform: true, def: 'circle', options: FAMILIES,
         hint: 'Which family of theories the ring is made of; the sliders or the list under it pick one in it, and the Theory space view draws the family. Minimal models: every unitary theory with c < 1, by series and m (Friedan, Qiu and Shenker). Circle: a free boson living on a circle of radius R, its states a lattice of momenta and windings, every one with its tower of oscillations. Orbifold: the same boson with X and −X made one point, so the circle folds into a segment: half its states stay, and new twisted states, pinned at the segment’s two ends, join them. T, O, I: three isolated theories. With the circle and the orbifold they are every unitary theory with c = 1 (Eberhardt and Levine). The rest run from below c = 1 to above it, so a theory met elsewhere is one of them too: the ℤ_k parafermions, by k; the N = 1 superconformal minimal models, by m; the W₃ minimal models, by p; the cosets SU(2)_k × SU(2)_l / SU(2)_(k+l) (Goddard, Kent and Olive), by k and l, of which l = 1 are the minimal models and l = 2 the N = 1 ones; the Ising model times a minimal model; and two tricritical Ising models side by side. Above c = 1 nothing is classified, and it is conjectured that no theory at all has c just above 1 (the lowest known is 8/7), so these are the known ones, not all. Generic: any theory of central charge c from 1 to 1000 (Central charge c), as far as what every theory has fixes it, the stress tensor’s family and its modular image; T + T̄ and Λ, both of that family, strike it. A ringing key follows it: its ring becomes one of the new theory, holding the energy it holds (no new strike).' },
       { id: 'named', label: 'Named theory', type: 'select', def: 'none', options: [['none', '—'], ...NAMED_THEORIES.map(([key, name]) => [key, name])], showIf: (P) => !generic(P),
@@ -716,7 +736,7 @@ export const GROUPS = [
   {
     title: 'The ring',
     params: [
-      { id: 'shape', label: 'Shape', type: 'select', def: 'ring', showIf: stripable,
+      { id: 'shape', label: 'Shape', type: 'select', def: 'ring', showIf: (P) => stripable(P) && !keyed(P),
         options: [['ring', 'Ring: the theory on a circle'], ['strip', 'Open strip: a boundary at each end']],
         hint: 'Ring: the theory on a circle, as everywhere else here. Open strip: the ring cut open, a boundary condition at each end, a and b, and its states the open strings stretched between them (Cardy). One chiral algebra acts on a strip, its states have no spin, and they are those of the representations the two ends fuse to, n^i_ab copies of each, so a and b retune it: on the Ising model a strip with both ends up holds the identity’s states alone (2, 3, 4 … over the vacuum, its note the first of them), up and down ε’s (½ + N, a harmonic series), free at both ends the identity’s and ε’s, a harmonic series on ε’s line without its second. Its two ends are the End a and End b controls under it, each a boundary condition: a brane and its place, or a Cardy state. Each key’s strip is sized so its lightest state above its ground state is the key’s note, as a ring’s. Heat only: a strike warms it, and it cools as a ring does. It has no rotation, no flux and no mass, and both pickups hear it alike. On the circle and the orbifold its ends are D-branes, on the minimal models Cardy’s and Behrend, Pearce, Petkova and Zuber’s boundary states, the same a quench lets a ring go from. A ringing key follows it, holding its energy.' },
       { id: 'braneA', label: 'End a: boundary condition', type: 'select', def: 'dirichlet', showIf: endsOn,
@@ -761,15 +781,15 @@ export const GROUPS = [
       { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`, showIf: (P) => !opened(P),
         hint: 'The ring turning, its rim at this fraction of the speed v of the waves on it (the theory’s speed of light). Its heat then goes preferentially into states that spin with it, e^(−β(E − ΩJ)): the left movers are at temperature T/(1 − Ω) and the right movers at T/(1 + Ω), the imaginary part of the torus’s τ₁. At the same energy the ring is colder, and lines whose states spin fast grow against the spinless ones near them; with the pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way it turns, the sign. A note’s own slide (MPE) turns its ring alone (with A slide moves on Rotation), adding up to 60 % of v to this sliding up the key and taking as much away sliding down (to 100 % either way in all): its lines keep their pitches, and its spinning ones swell and move across the stereo field, one way or the other as the ring turns. Toward 100 % (the ring stops a hair short of v, where β would be infinite) the movers turning against it freeze: only states with no part moving their way (h̄ = 0, or h = 0 turning the other way) keep any heat, chiral states of whole-number Δ, so the note itself fades unless its own state is one of them. A quenched ring’s states have no spin, so it does nothing to them.' },
       { id: 'ringTemp', label: 'Ring temperature', min: 0, max: 4, def: 0, step: 0.01, fmt: quanta, showIf: heatable,
-        hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins c(k³ − k)/12, the theory’s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the primaries hear the lattice of momenta in their lines, the lightest operator’s at odd multiples of its own dimension. On the orbifold an operator also reaches the twisted states the heat fills: the twist field σ takes each state of the circle’s lattice to a twisted one and back, its lines at ⅛ + K less that state’s momentum and winding energy (the double cover’s torus correlator: Dixon, Friedan, Martinec and Shenker), τ, σ excited by half a quantum each way, at the same lines with other shares, and the cosines and the modulus move the twisted states by whole dimensions. On the Ising model σ and ε hear its fermion’s states in each spin structure (Di Francesco, Saleur and Zuber): σ at ⅛, ⅞, 1⅛, 1⅞ …, ε at whole dimensions. It shows where the warm sound is computed: under T + T̄ in every theory, and under Λ on the generic theory; every probe on the circle; on the orbifold the modulus, the lightest operator, σ and τ (τ’s ring held at 1.5 at most: its note is 9 times σ’s, so its ring 9 times as hot), and the cosines with h and h̄ up to 3/2 (a heavier one strikes a cold ring, so a Radius that takes it past 3/2 cools it); on the Ising model σ and ε. Elsewhere an operator strikes a cold ring, since a warm one needs its matrix elements between every pair of states the heat fills (the theory’s structure constants and torus conformal blocks: the other minimal models next); Heat and a Quench set their own temperature. On a turning ring this is the kT of its hotter movers, those turning with it, so the ring’s heat stays finite all the way to 100 %. On the generic theory it crosses the Hawking–Page point at 1/2π, 0.16 quanta (on a ring at rest), where the black hole forms and the note itself comes in, the more sharply the larger c (Central charge c).' },
+        hint: 'How hot the ring is before the probe strikes it, kT in quanta of the note. 0: its vacuum. Warm, T + T̄ also reaches the note itself (2k⟨h⟩ joins c(k³ − k)/12, the theory’s own heat in ⟨h⟩), and every line grows on its low side, where the ring gives back as well as takes; on the circle the modulus and the primaries hear the lattice of momenta in their lines, the lightest operator’s at odd multiples of its own dimension. On the orbifold an operator also reaches the twisted states the heat fills: the twist field σ takes each state of the circle’s lattice to a twisted one and back, its lines at ⅛ + K less that state’s momentum and winding energy (the double cover’s torus correlator: Dixon, Friedan, Martinec and Shenker), τ, σ excited by half a quantum each way, at the same lines with other shares, and the cosines and the modulus move the twisted states by whole dimensions. On the Ising model σ and ε hear its fermion’s states in each spin structure (Di Francesco, Saleur and Zuber): σ at ⅛, ⅞, 1⅛, 1⅞ …, ε at whole dimensions. It shows where the warm sound is computed: under T + T̄ in every theory, and under Λ on the generic theory; every probe on the circle; on the orbifold the modulus, the lightest operator, σ and τ (τ’s ring held at 1.5 at most: its note is 9 times σ’s, so its ring 9 times as hot), and the cosines with h and h̄ up to 3/2 (a heavier one strikes a cold ring, so a Radius that takes it past 3/2 cools it); on the Ising model σ and ε. Elsewhere an operator strikes a cold ring, since a warm one needs its matrix elements between every pair of states the heat fills (the theory’s structure constants and torus conformal blocks: the other minimal models next); Heat and a Quench set their own temperature. On a turning ring this is the kT of its hotter movers, those turning with it, so the ring’s heat stays finite all the way to 100 %. On the generic theory it crosses the Hawking–Page point at 1/2π, 0.16 quanta (on a ring at rest), where the black hole forms and the note itself comes in, the more sharply the larger c (Central charge c). On the Primaries keyboard (Keys) it is in quanta of the Ring note (Δ = 1), one temperature for the one ring, whichever key strikes it.' },
       { id: 'cooling', label: 'Cooling time', perform: true, min: 0.2, max: 20, def: 1.5, log: true, fmt: seconds,
-        hint: 'How long the ring takes to give its heat away while its key is held: its energy falls as e^(−t/τ), and the ring stays in equilibrium as it cools. A heavy state’s share falls faster than a light one’s: as the ring gets cold a line’s power goes as the energy to the power Δ/Δ_gap, so the overtones die first and the note ends on its lightest line alone. A quenched ring cools the same way, staying the boundary state’s as its energy falls. Under an operator probe each line’s power falls as e^(−(f/f_note)·t/τ), at a rate in proportion to its frequency (a constant Q), so there too the overtones go first.' },
+        hint: 'How long the ring takes to give its heat away while its key is held: its energy falls as e^(−t/τ), and the ring stays in equilibrium as it cools. A heavy state’s share falls faster than a light one’s: as the ring gets cold a line’s power goes as the energy to the power Δ/Δ_gap, so the overtones die first and the note ends on its lightest line alone. A quenched ring cools the same way, staying the boundary state’s as its energy falls. Under an operator probe each line’s power falls as e^(−(f/f_note)·t/τ), at a rate in proportion to its frequency (a constant Q), so there too the overtones go first. On the Primaries keyboard (Keys) τ is a line at the Ring note’s, e^(−(f/f₁)·t/τ), so that every line of the one ring falls at the rate its frequency gives, whichever key struck it.' },
     ],
   },
   {
     title: 'The key',
     params: [
-      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat', showIf: (P) => !opened(P),
+      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat', showIf: (P) => !opened(P) && !keyed(P),
         options: [['heat', 'Heat: the strike warms the ring'], ['energy', 'Energy density T + T̄'], ['modulus', 'The modulus ∂X∂̄X (Σ JᵃJ̄ᵃ on T, O, I)'], ['lightest', 'The lightest operator'], ['quench', 'Quench: let go from a boundary state'], ['primary', 'Any primary: the operator you choose'], ['lambda', 'Λ = (TT) − 3∂²T/10, the vacuum’s next']],
         // (a page lists what the theory has, the lightest operator and any primary as one entry: shared/shell.js offers)
         offers: probeOffered, shows: probeShown, optionName: probeNamed,
@@ -777,7 +797,7 @@ export const GROUPS = [
       { id: 'namedPrimary', label: 'Named primary', type: 'select', def: 'lightest', options: NAMED_PRIMARIES,
         // (a shortcut, shared/shell.js, as Named theory is: it lists the theory’s primaries, and sets the controls under it)
         sets: setsPrimary, shows: namedPrimaryOf, offers: offersPrimary, optionName: namePrimary,
-        showIf: (P) => (P.probe === 'lightest' || P.probe === 'primary') && !massive(P) && !generic(P),
+        showIf: (P) => (P.probe === 'lightest' || P.probe === 'primary') && !keyed(P) && !massive(P) && !generic(P),
         hint: 'Which primary a Primary strike puts into the ring, by name where it has one, each with its weights h and h̄. The lightest, the default, follows the radius: cos(X/R) on the circle, and on the orbifold the twist field σ up to R = 2 and cos(X/R) past it. On the circle also a unit of momentum, e^(iX/R), of winding, e^(iRX̃), or of both, of spin 1 (at R = 1 the SU(2) current J⁺), and any vertex operator through Momentum m and Winding n; on the orbifold the cosines of the first two, and the twist fields σ and τ. Elsewhere the theory’s primaries in order of Δ, the first the lightest, with their symbols where they have them (the Ising model’s σ and ε; the tricritical Ising model’s σ, ε, σ′, ε′ and ε″; the three-state Potts model’s σ, ε, Z, X and Y, and its W₃ current), and on the A series their Kac labels φᵣ,ₛ. A click on a cell of the Kac table in Theory space, or on a state in States, chooses that primary too. It sets the controls under it and nothing else. In the plugins it is in the window only: no parameter of the plugin’s, so a host saves the controls it sets.' },
       { id: 'twist', label: 'Operator', type: 'select', def: 'untwisted', showIf: twistOn,
         options: [['untwisted', 'A vertex operator: momentum m, winding n'], ['sigma', 'The twist field σ: h = h̄ = 1/16'], ['tau', 'The excited twist field τ: h = h̄ = 9/16']],
@@ -815,7 +835,7 @@ export const GROUPS = [
         },
         hint: 'With Cardy state r, the boundary state a quench lets a minimal model go from (see Cardy state r). On the A series (r, s) is a Kac label, held to the table (1 ≤ s ≤ m), and the readout gives its h_(r,s); (r, s) and (m − r, m + 1 − s) are one label and one boundary state. On the D and E series one of the two is a node of the series’ graph, which the readout names, and the other a Kac index. A ringing key follows it, holding its energy.' },
       { id: 'pulse', label: 'Probe time', min: 0.01, max: 0.2, def: 0.06, log: true, fmt: periods, showIf: probing,
-        hint: 'How long the operator acts at a strike, a Gaussian pulse this wide, in periods of the key’s note (each key’s ring is sized to its note, so every key hears the same pulse): it reaches lines up to about 1/(2πτ) × the note, each weighed by e^(−(2πfτ)²) in power. Short: bright, many lines. Long: only the lowest. A ringing key follows it, gliding, its lines holding the energy they hold.' },
+        hint: 'How long the operator acts at a strike, a Gaussian pulse this wide, in periods of the key’s note (each key’s ring is sized to its note, so every key hears the same pulse): it reaches lines up to about 1/(2πτ) × the note, each weighed by e^(−(2πfτ)²) in power. Short: bright, many lines. Long: only the lowest. On the Primaries keyboard (Keys) it is in periods of the Ring note instead, one pulse for the one ring: it reaches lines up to about 1/(2πτ) × the Ring note whichever key struck, Δ times as many of a key’s own periods. A ringing key follows it, gliding, its lines holding the energy they hold.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the strike leaves the energy of the hardest one times its square, as a mallet’s kinetic energy goes.' },
       { id: 'energy', label: 'Strike energy (hardest)', min: 0.5, max: 16, def: 6, log: true, fmt: quanta,
@@ -968,4 +988,12 @@ export const PRESETS = [
   { name: 'Λ at c = 1: bright, its 6th harmonic loudest', p: { theory: 'generic', charge: 1, probe: 'lambda', cooling: 3 } },
   { name: 'Λ at c = 1000: darker, nearly T + T̄’s', p: { theory: 'generic', charge: 1000, probe: 'lambda', cooling: 3 } },
   { name: 'Λ at c = 1000 just over Hawking–Page: the black hole brings the note in', p: { theory: 'generic', charge: 1000, probe: 'lambda', ringTemp: 0.17, cooling: 3 } },
+  // Keys: Primaries (2dcft-keys.h): one ring, the theory's primaries on the keys from middle C up
+  { name: 'Primaries: the Ising model’s three keys, 𝟙, σ and ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3 } },
+  { name: 'Primaries: the tricritical Ising model’s six keys', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 4 } },
+  { name: 'Primaries: the three-state Potts model’s ten keys', p: { keys: 'primaries', theory: 'minimal', series: 'D', m: 5 } },
+  { name: 'Primaries: the circle at R² = 3/2, seven keys', p: { keys: 'primaries', radius: 1.224745 } },
+  { name: 'Primaries: Ising², six keys', p: { keys: 'primaries', theory: 'orbifold', radius: 1.414214 } },
+  { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.3 } },
+  { name: 'Primaries at the golden radius: a keyboard without end', p: { keys: 'primaries' } },
 ];

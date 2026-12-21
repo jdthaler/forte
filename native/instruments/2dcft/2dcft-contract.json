@@ -1,6 +1,8 @@
 {
   "slug": "2dcft",
   "params": [
+    {"id":"keys","kind":"choice","def":"rings","options":["rings","primaries"]},
+    {"id":"ringNote","kind":"continuous","min":55,"max":1760,"def":440,"step":0,"log":true},
     {"id":"theory","kind":"choice","def":"circle","options":["allBelow","allOne","allAbove","minimal","circle","orbifold","isolated","parafermions","superconformal","w3","coset","ising","tt","generic"]},
     {"id":"below","kind":"choice","def":"A3","options":["A3","A4","A5","D5","A6","D6","A7","D7","A8","D8","A9","D9","A10","D10","A11","D11","E11","A12","D12","E12","A13","D13","A14","D14","A15","D15","A16","D16","A17","D17","E17","A18","D18","E18","A19","D19","A20","D20","A21","D21","A22","D22","A23","D23","A24","D24","A25","D25","A26","D26","A27","D27","A28","D28","A29","D29","E29","A30","D30","E30"]},
     {"id":"one","kind":"choice","def":"circle","options":["circle","orbifold","tetrahedral","octahedral","icosahedral"]},
@@ -157,6 +159,13 @@
     {"name":"Duplicated pickups reading ∂O: each line turned opposite ways","values":{"probe":"energy","pickupLink":"duplicate","pickupL":30,"readL":"d","ringTemp":0.6,"cooling":2.5}},
     {"name":"Λ at c = 1: bright, its 6th harmonic loudest","values":{"theory":"generic","charge":1,"probe":"lambda","cooling":3}},
     {"name":"Λ at c = 1000: darker, nearly T + T̄’s","values":{"theory":"generic","charge":1000,"probe":"lambda","cooling":3}},
-    {"name":"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in","values":{"theory":"generic","charge":1000,"probe":"lambda","ringTemp":0.17,"cooling":3}}
+    {"name":"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in","values":{"theory":"generic","charge":1000,"probe":"lambda","ringTemp":0.17,"cooling":3}},
+    {"name":"Primaries: the Ising model’s three keys, 𝟙, σ and ε","values":{"keys":"primaries","theory":"minimal","series":"A","m":3}},
+    {"name":"Primaries: the tricritical Ising model’s six keys","values":{"keys":"primaries","theory":"minimal","series":"A","m":4}},
+    {"name":"Primaries: the three-state Potts model’s ten keys","values":{"keys":"primaries","theory":"minimal","series":"D","m":5}},
+    {"name":"Primaries: the circle at R² = 3/2, seven keys","values":{"keys":"primaries","radius":1.224745}},
+    {"name":"Primaries: Ising², six keys","values":{"keys":"primaries","theory":"orbifold","radius":1.414214}},
+    {"name":"Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε","values":{"keys":"primaries","theory":"minimal","series":"A","m":3,"ringTemp":0.3}},
+    {"name":"Primaries at the golden radius: a keyboard without end","values":{"keys":"primaries"}}
   ]
 }

@@ -12,6 +12,10 @@
 //               stays on it; a glissando is a slide across the keys. A finger that leaned sends
 //               0 as it leaves the key (lifted or gliding on), as a keyboard's aftertouch falls.
 //   kb.set(key, on)  kb.focus(key)  kb.clearAll()  kb.labels(Map key → text)
+//   kb.names(Map key → text | null)   what each key plays, on keys whose notes are not all notes (2d CFTs'
+//                          Primaries keyboard: a primary each): each named key shows its name, and every other key
+//                          is dimmed, as it plays nothing; null: every key plays its note. The window
+//                          moves to show the named keys where they are out of it (shared/layout.js)
 //   kb.setBounds(lo, hi)   a new range (an instrument's compass opened or closed)
 //   kb.press(key, f)  kb.release(key)   a key played by code (shared/tour.js), as by a finger
 //   kb.zones(fn | null)    which instruments each key plays (the Combinations page): fn(key) → one
@@ -26,9 +30,9 @@ const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
-  let wLo = lo, wHi = hi, focusKey = null, labelMap = new Map();
+  let wLo = lo, wHi = hi, focusKey = null, labelMap = new Map(), nameMap = null;
   let zoneOf = null; // the Combinations page's instruments on each key
-  const isDown = new Set(), els = new Map(), listeners = [], keyListeners = [], boundListeners = [];
+  const isDown = new Set(), els = new Map(), listeners = [], keyListeners = [], boundListeners = [], nameListeners = [];
   const keysChanged = () => { for (const fn of keyListeners) fn(isDown); };
 
   function build() {
@@ -49,6 +53,7 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
       const lbl = document.createElement('span'); lbl.className = 'k-label'; lbl.textContent = labelMap.get(m) ?? '';
       el.appendChild(lbl);
       el.classList.toggle('mapped', labelMap.has(m));
+      named(m, el);
       el.classList.toggle('focus', m === focusKey);
       if (zoneOf) zone(el, zoneOf(m));
       paint(m, el);
@@ -59,6 +64,15 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     root.setAttribute('role', 'img');
     root.setAttribute('aria-label', `Keys from ${noteName(wLo)} to ${noteName(wHi)}: play them with the computer keyboard (⌨ says which keys), MIDI, a finger or the mouse`);
     for (const fn of listeners) fn(wLo, wHi);
+  }
+
+  // a key's name, and dimmed when it has none (kb.names)
+  function named(m, el) {
+    let n = el.querySelector('.n-label');
+    const text = nameMap?.get(m) ?? '';
+    if (text && !n) { n = document.createElement('span'); n.className = 'n-label'; el.appendChild(n); }
+    if (n) n.textContent = text;
+    el.classList.toggle('mute', !!nameMap && !nameMap.has(m));
   }
 
   function paint(m, el = els.get(m)) {
@@ -122,6 +136,9 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     focus(m) { focusKey = m; for (const [k, el] of els) el.classList.toggle('focus', k === m); },
     clearAll() { isDown.clear(); for (const [m, el] of els) paint(m, el); keysChanged(); },
     labels(map) { labelMap = map; for (const [m, el] of els) { el.querySelector('.k-label').textContent = map.get(m) ?? ''; el.classList.toggle('mapped', map.has(m)); } },
+    names(map) { nameMap = map; for (const [m, el] of els) named(m, el); for (const fn of nameListeners) fn(map); },
+    named: () => nameMap,
+    onNames(fn) { nameListeners.push(fn); }, // fn(map), after names (shared/layout.js)
     // the window onto the range (used by shared/layout.js)
     range: () => [wLo, wHi],
     bounds: () => [lo, hi],

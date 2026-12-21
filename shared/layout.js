@@ -1116,6 +1116,17 @@ export function attachKeyboard(kb) {
     if (remember) { prefs.start = whites[first]; save(); }
     draw();
   };
+  // keys named by what they play (keyboard.js names, 2d CFTs' Primaries keyboard): a window that leaves
+  // some of them out moves to start at the C under the lowest (or nowhere: null)
+  const toNames = () => {
+    const map = kb.named?.();
+    if (!map?.size || count === whites.length) return null;
+    const keys = [...map.keys()], low = Math.min(...keys), high = Math.max(...keys);
+    if (low >= whites[first] && high <= whites[first + count - 1]) return null;
+    const at = whites.findIndex((m) => m >= low - (((low % 12) + 12) % 12));
+    return at >= 0 && at !== first ? at : null;
+  };
+  kb.onNames?.(() => { const at = toNames(); if (at !== null) show(at, false); });
   function fit(zooming = false) {
     const w = kbEl.clientWidth || innerWidth;
     const n = Math.min(whites.length, Math.max(5, Math.floor(w / KEY_W[prefs.kb])));
@@ -1125,6 +1136,7 @@ export function attachKeyboard(kb) {
       count = n;
       if (at >= 0) first = at;
       else { first = Math.max(0, whites.indexOf(60) - Math.floor(n / 2)); while (first > 0 && whites[first] % 12) first--; }
+      first = toNames() ?? first;
     } else if (n !== count) {
       first += Math.round((count - n) / 2); // zoom about the middle
       count = n;
