@@ -1,6 +1,12 @@
-# All Notes Off keeps the pedal, 2d CFTs' presets under headings, a search that knows other names
+# the mod wheel and Slide keep the preset, All Notes Off keeps the pedal, 2d CFTs' presets under headings, a search that knows other names
 
 ### Forte (minor)
+- **The mod wheel and Slide start from where their control stands**, as a preset or a hand left it.
+  They started from its default, so the first touch of the wheel, or the first movement of a finger
+  along a Seaboard's key, threw away what the preset had set: *Self-dual point* on 2d CFTs jumped from
+  R = 1 to 1.64. That was 207 presets on 55 instruments for the wheel, and 167 on 53 for Slide. The
+  wheel fully down comes back to the preset's value, in the plugins too, and in a song saved with the
+  wheel up.
 - **All Notes Off lets the keys go and leaves the rest alone.** Some keyboards and sequencers send it
   (CC123) whenever the last key comes up, and it silenced everything at once: strings ringing
   under the pedal, bells still sounding. It is now the note-offs it stands for, so a pedal that is

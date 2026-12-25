@@ -225,7 +225,7 @@ tools/render-blackhole.mjs                 node tools/render-blackhole.mjs → e
 The engine and model are C++, run as WebAssembly on this page, where the
 views (the QNM plane, the strain plot, the black hole's numbers) call them
 too, and as plugins (CLAP, VST3, AU and a standalone app): MIDI velocity maps as on the
-page, the mod wheel raises the spin from its default toward 1 − 10⁻⁶, and
+page, the mod wheel raises the spin from where it stands toward 1 − 10⁻⁶, and
 the ten presets are there. The Leaver table is the same one, converted
 number for number to a C++ header (`tools/blackhole-native-table.mjs`); a
 key's voice is cheap to build from it (a few microseconds, no solving), so

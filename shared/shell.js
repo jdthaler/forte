@@ -49,8 +49,8 @@
 //   space         'sustain' (Space / CC64 = damper pedal, sent to the engine) | 'hold' (keys latch
 //                 while Space is down; shell sends the noteOffs on release) | null
 //   arrows        { param: id, step } — ↑/↓ nudge that parameter (by `step`; a log parameter by 1/24 of its range)
-//   modWheel      param id driven by MIDI CC1 (wheel at rest = the default, fully up = the maximum),
-//                 or { param, max } to stop short of the slider's maximum
+//   modWheel      param id driven by MIDI CC1 (wheel at rest = where the control stands, as a preset or a hand
+//                 set it, fully up = the maximum), or { param, max } to stop short of the slider's maximum
 //   holdHint      { text, ms } for an instrument that speaks only while a key is held: the first
 //                 time a key is let go within `ms` (default 300), `text` shows as a toast
 // Hooks (all optional, all in addition to the default engine messages):
@@ -77,7 +77,7 @@ import { createKeyboard } from './keyboard.js';
 import { presetOptions } from './dropdown.js';
 import { trimGain, paramsStore } from './registry.js';
 import { controlOwns, unfocus } from './focus.js';
-import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelValue, SOFT_PEDAL, touched, createSostenuto, pageMpe, controllersOf, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
+import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelMove, SOFT_PEDAL, touched, createSostenuto, pageMpe, controllersOf, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
 import { attachPresets } from './user-presets.js';
 import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
@@ -400,6 +400,11 @@ export function createShell(cfg) {
   // a volume pedal (CC7) moves the Volume control, as the mod wheel moves its control (shared/midi.js)
   const volumeP = cfg.chain?.volume && ALL.find((q) => q.id === cfg.chain.volume);
   if (volumeP) volumePedal((v) => shell.setParam(volumeP.id, pedalVolume(volumeP, v)));
+  // the mod wheel's rest and what it set (wheelMove), kept with the settings: a page left with the
+  // wheel up comes back to the same rest
+  const WHEEL = `${STORE}/wheel`;
+  let wheel = null;
+  try { wheel = JSON.parse(localStorage.getItem(WHEEL) || 'null'); } catch { /* corrupt */ }
   function onMIDI(ev) {
     const [st, d1, d2] = ev.data, cmd = st & 0xf0;
     const { own: its, with: own } = notes.midi(ev.data);
@@ -411,11 +416,13 @@ export function createShell(cfg) {
       else if (d1 === 66 && !(66 in ccs)) setSostenuto(d2 >= 64);
       else if (d1 === 67 && !(67 in ccs)) soft = d2 >= 64; // unless the descriptor gives it a parameter (the Regal's tremulant), as the plugins do
       else if (d1 === 1 && cfg.modWheel) {
-        // The wheel rests at 0, so rest = the parameter's default and full = its maximum
-        // (a resting wheel must not drag the instrument to the bottom of its range).
+        // The wheel rests at 0, so rest = where the control stands and full = its maximum (a resting
+        // wheel must neither drag the instrument to the bottom of its range nor undo its preset).
         const mw = typeof cfg.modWheel === 'string' ? { param: cfg.modWheel } : cfg.modWheel;
         const p = ALL.find((q) => q.id === mw.param);
-        shell.setParam(p.id, wheelValue(p, d2, mw.max ?? p.max));
+        wheel = wheelMove(p, d2, mw.max ?? p.max, shell.P[p.id], wheel);
+        try { localStorage.setItem(WHEEL, JSON.stringify(wheel)); } catch { /* storage unavailable */ }
+        shell.setParam(p.id, wheel.set);
       } else if (d1 === 120) shell.panic(); // (All Notes Off, 123, comes as note-offs: createInput)
       else {
         const set = controlled(ccs, [...ALL, ...CON_PARAMS], CON ? { ...shell.P, ...CON.get(shell.P) } : shell.P, d1, d2, ccLast);
@@ -625,6 +632,7 @@ export function createShell(cfg) {
   };
   shell.setAll = (np, { swap = false } = {}) => {
     shell.P = structuredClone({ ...DEFAULTS, ...np });
+    wheel = null; // the wheel starts from the preset's value
     for (const id of controls.keys()) refresh(id);
     if (cfg.compass) rebound();
     refreshVisibility(); rename(); save(); updateHelp(); shell.applyMix(); sendParams(swap);

@@ -10,10 +10,11 @@
 //   - until the page has had a click or a key press, notes are dropped with a toast saying so:
 //     a MIDI key is not a user gesture, so the browser would not let it start the sound (and
 //     MIDI turned on by resumeMIDI comes before any click).
-//   wheelValue(p, cc, max?) maps the mod wheel onto a parameter: at rest (0) its default, fully up
-//   its maximum, so a wheel at rest never drags the instrument to the bottom of its range.
-//   slideValue(p, s, slide) does the same for a note's own slide, which goes both ways: up the key
-//   as the wheel goes up, down the key the other way.
+//   wheelMove(p, cc, max, now, last) maps the mod wheel onto a parameter: at rest (0) where the
+//   control stands (what a preset or a hand set), fully up its maximum, so the wheel neither drags
+//   the instrument to the bottom of its range nor throws away its preset.
+//   slideValue(p, s, slide, oneWay, now) does the same for a note's own slide, which goes both ways:
+//   up the key as the wheel goes up, down the key the other way.
 //   touch() is the velocity curve the player chose (every page shares it: touchControl, in the
 //   Velocity section of the page's Global settings drawer, shared/layout.js), touched(v) a MIDI
 //   velocity (0..1) through it; SOFT_PEDAL scales the velocity of keys struck under CC67;
@@ -709,7 +710,7 @@ export function createSostenuto() {
  *   notes.strike(key, own)       what to post before a key's noteOn: its own (r.with), or, for a note
  *                                without, a reset if the key had some
  * A bend becomes { type: 'noteBend', key, value: the frequency ratio along the tuning }, a slide
- * { type: 'slide', key, value: the slide's parameter, up or down from its default (slideValue; NaN: none) },
+ * { type: 'slide', key, value: the slide's parameter, up or down from where it stands (slideValue; NaN: none) },
  * pressure { type: 'pressure', value, key, own: true } (a note's own, which on the instruments whose
  * notes hold sets the level a note holds at: forte/engine.h notePressure).
  */
@@ -721,7 +722,7 @@ export function pageMpe({ post, params, slide, modWheel, groups = [] }) {
   const express = (m) => { expressed.add(m.key); if (gathering) gathering.push(m); else post(m); };
   const mpe = createMpe({
     noteBend: (key, semitones) => express({ type: 'noteBend', key, value: bendRatio(params(), key, semitones) }),
-    noteSlide: (key, s) => { if (p) express({ type: 'slide', key, value: Number.isNaN(s) ? NaN : slideValue(p, s, wheel, oneWaySlide()) }); },
+    noteSlide: (key, s) => { if (p) express({ type: 'slide', key, value: Number.isNaN(s) ? NaN : slideValue(p, s, wheel, oneWaySlide(), params()[p.id]) }); },
     notePressure: (key, value) => post({ type: 'pressure', value, key, own: true }),
   });
   let on = false;
@@ -813,23 +814,38 @@ export async function resumeMIDI(start) {
   } catch { /* 'midi' is not a permission this browser can be asked about: wait for the button */ }
 }
 
-// parameter p a fraction u (0..1) of the way from its default to `to` (in log(value) for a log one)
-function toward(p, u, to) {
-  if (u <= 0) return p.def;
-  let v = p.log ? p.def * (to / p.def) ** u : p.def + (to - p.def) * u;
+// parameter p a fraction u (0..1) of the way from `from` to `to` (in log(value) for a log one)
+function toward(p, u, to, from) {
+  if (u <= 0) return from;
+  let v = p.log ? from * (to / from) ** u : from + (to - from) * u;
   if (p.step) v = Math.round(v / p.step) * p.step;
   return Math.min(p.max, Math.max(p.min, v));
 }
 
-/** The mod wheel (CC value 0..127) on parameter p: at rest its default, fully up `top` (its max). */
-export const wheelValue = (p, cc, top = p.max) => toward(p, cc / 127, top);
+/** The mod wheel (CC value 0..127) on parameter p: at rest `from` (its default), fully up `top` (its max). */
+export const wheelValue = (p, cc, top = p.max, from = p.def) => toward(p, cc / 127, top, from);
+
+/**
+ * The mod wheel moved, on a parameter whose value is `now`: { rest, set }, the value the wheel
+ * comes back to at rest and the one it sets now. It starts from where the control stands, as a
+ * preset or a hand left it. `last` is what this returned the last time (null at first): while the
+ * parameter is still what the wheel set, the wheel goes on from the same rest.
+ */
+export function wheelMove(p, cc, top, now, last = null) {
+  const rest = last && last.set === now ? last.rest : now;
+  return { rest, set: wheelValue(p, cc, top, rest) };
+}
 
 /**
  * A note's own slide s (−1..1, shared/mpe.js slideFrom) on parameter p, as `slide` has it
- * (shared/expression.js slideOf): none (0) its default, up to the key's top end (1) slide.max as the
- * wheel goes, down to its bottom end (−1) slide.min. A one-way slide (slide.min is slide.max) goes
+ * (shared/expression.js slideOf): none (0) the parameter's own value (`now`; its default unless
+ * given), up to the key's top end (1) slide.max as the wheel goes, down to its bottom end (−1)
+ * slide.min. One that goes as far each way about a default of 0 is added to the control by the
+ * engine (2d CFTs' Rotation), so it always starts from 0. A one-way slide (slide.min is slide.max) goes
  * there down the key too, unless `oneWay` is 'up' (the One-way slide setting, oneWaySlide): then
  * sliding down is none (NaN, the parameter's own).
  */
-export const slideValue = (p, s, { max = p.max, min = max } = {}, oneWay = 'both') =>
-  s >= 0 ? toward(p, s, max) : oneWay === 'up' && min === max ? NaN : toward(p, -s, min);
+export function slideValue(p, s, { max = p.max, min = max } = {}, oneWay = 'both', now = p.def) {
+  const from = p.def === 0 && min === -max ? 0 : now;
+  return s >= 0 ? toward(p, s, max, from) : oneWay === 'up' && min === max ? NaN : toward(p, -s, min, from);
+}

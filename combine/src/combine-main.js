@@ -16,7 +16,7 @@
 import { INSTRUMENTS, SECTIONS, FORTE_VERSION, byId, trimGain, paramsStore } from '../../shared/registry.js';
 import { createChain, createLimiter, SUM_LIMITER, ringing } from '../../shared/chain.js';
 import { createKeyboard } from '../../shared/keyboard.js';
-import { startMIDI, resumeMIDI, pageMIDI, touched, SOFT_PEDAL, wheelValue, pageMpe, controllersOf, controlled, rangeWarning, shiftOf } from '../../shared/midi.js';
+import { startMIDI, resumeMIDI, pageMIDI, touched, SOFT_PEDAL, wheelMove, pageMpe, controllersOf, controlled, rangeWarning, shiftOf } from '../../shared/midi.js';
 import { connectQuality, qualityControl, cpuReadout } from '../../shared/quality.js';
 import { showLatency } from '../../shared/latency.js';
 import { complete, pick, presetParams } from '../../shared/presets.js';
@@ -52,7 +52,7 @@ const state = restore(saved, ready);
 let parts = []; // { uid, id, lo, hi, oct, level, on, preset, P, I, params, node, chain, gain, queue, sounding, latched, … }
 let uids = 0;
 function save() {
-  const all = { volume: state.volume, combination: state.combination, parts: parts.map(({ id, lo, hi, oct, level, on, preset, P }) => ({ id, lo, hi, oct, level, on, preset, P })) };
+  const all = { volume: state.volume, combination: state.combination, parts: parts.map(({ id, lo, hi, oct, level, on, preset, P, wheel }) => ({ id, lo, hi, oct, level, on, preset, P, ...(wheel && { wheel }) })) };
   try { localStorage.setItem(STORE, JSON.stringify(all)); } catch { /* storage blocked: for this visit */ }
 }
 
@@ -168,6 +168,7 @@ function dispose(s) {
 }
 function setParams(s, P, swap = false) {
   s.P = P;
+  if (swap) s.wheel = null; // the mod wheel starts from the preset's value (shared/midi.js wheelMove)
   post(s, { type: 'params', P: { ...P }, ...(swap && { swap }) }); // swap: a preset's change, faded across (shared/worklet.js)
   if (s.chain) s.chain.apply(P, trimGain(s.id));
   save();
@@ -184,7 +185,7 @@ function moved(s) {
 function add(spec, P = null) {
   if (parts.length >= MAX_PARTS || !ready(spec.id)) return null;
   const s = {
-    uid: ++uids, ...part(spec), preset: label(spec.preset) ?? (P ? null : 'own'), P, I: null, params: [], node: null, chain: null, gain: null, queue: [],
+    uid: ++uids, ...part(spec), preset: label(spec.preset) ?? (P ? null : 'own'), P, wheel: spec.wheel ?? null, I: null, params: [], node: null, chain: null, gain: null, queue: [],
     sounding: new Map(), latched: new Set(), sustain: pedalDown, soft: false, ccLast: {}, load: 0, peak: 0, menu: null,
   };
   parts.push(s);
@@ -321,7 +322,11 @@ function onMIDI(ev) {
       else if (d1 === 1 && s.I.modWheel) {
         const mw = typeof s.I.modWheel === 'string' ? { param: s.I.modWheel } : s.I.modWheel;
         const p = s.params.find((q) => q.id === mw.param);
-        if (p) { setParams(s, { ...s.P, [p.id]: wheelValue(p, d2, mw.max ?? p.max) }); moved(s); }
+        if (p) {
+          s.wheel = wheelMove(p, d2, mw.max ?? p.max, s.P[p.id], s.wheel);
+          setParams(s, { ...s.P, [p.id]: s.wheel.set });
+          moved(s);
+        }
       } else {
         const set = controlled(s.ccs, s.params, s.P, d1, d2, s.ccLast);
         if (set) { setParams(s, { ...s.P, [set[0]]: set[1] }); moved(s); }
