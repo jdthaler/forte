@@ -87,7 +87,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `dsp.js` | `modeCoeffs` (exact two-pole modal resonator), `Biquad`, `OnePole`, `DCBlock`, `Delay` (fractional), `keyPan`, `keyFreq`, `sigmaFromT60` |
 | `linalg.js` | `symEig`, `genEig` (generalised symmetric), `cholesky` |
 | `views.js` | `fit`, `css`, `animate` (every view's loop: four times a second with Reduce Motion on), `SpectrumView` (live spectrum + model markers), `SpectrogramView` (scrolling spectrogram, the markers as ticks), `ScopeView` |
-| `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. Every page's views do it through this one file (see *To fit in*, below). |
+| `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. A view that fits its scale to what it shows holds it still under a drag with `steady`; one that draws only on a change asks `awake` each frame. Every page's views do it through this one file (see *To fit in*, below). |
 | `impulses.js` | the rooms: `roomIR` (the pages' original synthetic room) and the venues (`VENUES`: a studio and three halls built from their size, walls and air: image sources, then a tail decaying in each octave in Eyring's time) |
 | `tuning.js`, `tuning-ui.js` | the keyboard's tuning, the same on every instrument and in the plugins (`native/core` `tuning.h`): the pitch standard (A4), the temperament (equal, meantone, the well temperaments, Pythagorean, just, custom) on a root key, and a custom temperament's cents; `readScala` reads a Scala file (`.scl`) into them. `tuning-ui.js` is the pages' *Load a Scala file* button, which `user-presets.js` adds under Temperament. |
 | `quality.js` | the Quality setting (High, Medium, Low): how much of its physics the engine plays, for phones and older computers. One choice per browser, for every page, shown in the header beside the CPU readout (`qualityControl()`, one pill with it and the latency once the audio plays) and in no preset or link; `connectQuality(node)` sends it to the page's engine and suggests a lower setting when the audio drops out. `cpuReadout(el, load)` writes the CPU readout, its number at a width that holds. |
@@ -597,10 +597,10 @@ To fit in:
   drawn note to press. Its header says how. The view only moves the
   control, so the two always agree, and a view never strikes a note of its
   own accord. Put the ring where the picture shows the thing, on a scale
-  that stands still while it is dragged (a scale fitted to the value being
-  dragged runs away from the pointer), and say in the caption what can be
-  dragged, tapped or pressed, in those words (`test/site-tests.mjs` looks
-  for them). Draw nothing else as a white circle. `tools/check-pages.mjs`
+  that stands still while it is dragged (one fitted to the value being
+  dragged runs away from the pointer: hold it with `steady`), and say in
+  the caption what can be dragged, tapped or pressed, in those words
+  (`test/site-tests.mjs` looks for them). Every instrument has at least one. Draw nothing else as a white circle. `tools/check-pages.mjs`
   drags every ring on every page.
 - Draw every view through `animate(draw, canvas)` (`shared/views.js`),
   never a `requestAnimationFrame` loop of the page's own
