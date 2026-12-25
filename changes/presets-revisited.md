@@ -11,6 +11,7 @@
   Combinations and in the plugins.
 - In the plugins Morph leaves those settings alone, as it does on the pages, even where one of its two
   presets sets them.
+- The halls’ reverb stays finite at sample rates under 11.3 kHz, which a plugin host may ask for.
 
 ### Ribbon Piano (minor)
 - 44 presets, where there were 16, under six headings: *Voices to play*, *Built another way*, *Bars and
