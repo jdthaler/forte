@@ -1194,8 +1194,8 @@ export function attachKeyboard(kb) {
   });
   map.addEventListener('pointermove', (e) => { if (drag) show(drag.first + (e.clientX - drag.x) / drag.per); });
   for (const ev of ['pointerup', 'pointercancel']) map.addEventListener(ev, () => { drag = null; });
-  let down = new Set();
-  kb.onKeys((keys) => { down = keys; draw(); });
+  let down = new Set(), silent = () => false;
+  kb.onKeys((keys, unheard) => { down = keys; silent = unheard; draw(); });
   function draw() {
     const dpr = window.devicePixelRatio || 1, r = map.getBoundingClientRect();
     if (!r.width) return;
@@ -1205,11 +1205,12 @@ export function attachKeyboard(kb) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = r.width, h = r.height, per = w / whites.length, css = getComputedStyle(body);
     const accent = css.getPropertyValue('--accent').trim() || '#f0b35a';
+    const colour = (m, up) => (silent(m) ? '#7d7d88' : down.has(m) ? accent : up); // (a silent key held, grey)
     g.clearRect(0, 0, w, h);
-    whites.forEach((m, i) => { g.fillStyle = down.has(m) ? accent : '#d9d9d4'; g.fillRect(i * per + 0.5, 0, per - 1, h); });
+    whites.forEach((m, i) => { g.fillStyle = colour(m, '#d9d9d4'); g.fillRect(i * per + 0.5, 0, per - 1, h); });
     whites.forEach((m, i) => {
       if (m + 1 > hi || !kb.isBlack(m + 1)) return;
-      g.fillStyle = down.has(m + 1) ? accent : '#1b1b1f';
+      g.fillStyle = colour(m + 1, '#1b1b1f');
       g.fillRect((i + 1) * per - per * 0.3, 0, per * 0.6, h * 0.6);
     });
     // dim what is off the keyboard; frame what is on it

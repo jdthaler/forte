@@ -124,6 +124,15 @@ kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 .bk .n-label { bottom: 16px; color: #e6e6e1; font-size: 9px; }
 .wk.mute { background: #c4c4bf; }
 .bk.mute { background: #3a3a3e; }
+/* a key held down that plays nothing (keyboard.js silent): hatched and outlined, not lit, with its note's name;
+   off the screen, its name at the edge it lies beyond */
+.wk.silent { background: repeating-linear-gradient(-45deg, #dcdcd8 0 4px, #a9a9a6 4px 8px); box-shadow: inset 0 0 0 2px #55555e; }
+.bk.silent { background: repeating-linear-gradient(-45deg, #2b2b30 0 3px, #6a6a74 3px 6px); box-shadow: inset 0 0 0 2px #c9c9d2; }
+.silent .c-label { display: none; }
+.s-label { position: absolute; bottom: 17px; padding: 0 2px; border-radius: 3px; background: #26262c; color: #fff; font-size: 9px; font-weight: 600; line-height: 12px; white-space: nowrap; pointer-events: none; }
+.kb-beyond { position: absolute; top: 6px; z-index: 3; padding: 2px 7px; border: 1px solid #c9c9d2; border-radius: 5px; background: #26262c; color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
+.kb-beyond.low { left: 4px; }
+.kb-beyond.high { right: 4px; }
 
 #toast { position: fixed; bottom: 160px; left: 50%; transform: translateX(-50%); background: #2a1d1d; border: 1px solid var(--warn); color: var(--text); padding: 8px 14px; border-radius: 8px; z-index: 10; }
 
