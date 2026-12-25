@@ -35,6 +35,9 @@ constexpr double MASS_LAND = 1e-6;
 // A massive ring's group of patterns (2dcft-massive.h) is one line while its energies are within this of each
 // other (as at μ = 0, where they are one Δ: so a mass that comes up from 0 parts them smoothly), else a line each.
 constexpr double MASS_MERGE = 1e-5;
+// The fastest a massive ring turns: nearer v its heat goes to particles moving so fast (E = μ/√(1 − Ω²)) that every line
+// that holds any is past hearing.
+constexpr double MASS_SPIN = 0.999;
 constexpr double MASS_TOL = 1e-5; // a ring whose mass glides has its ln⟨E⟩ solved this near its energy's each chunk (0.0001 dB)
 // A gliding Gauge lands once within this of where it goes: back at 0, a ring is the circle again, its twisted lines
 // gone (from under −60 dB, fading as any line that leaves).
@@ -119,12 +122,10 @@ void Ring::place(const Boundary &b, const strip::Ends &e) {
   dualable = open ? ends.a == ends.b : quench ? strip::has(theory) : true;
   specEnds = open ? ends : quench && dualable ? strip::kept(theory, {bound, bound}) : strip::Ends{};
   closed = open && dualable ? keptBoundary(theory, true, ends.a) : Boundary{};
-  specAt = -1; // (a strip's spectrum made again at the next update)
+  specAt = lightestAt = -1; // (a strip's spectrum made again at the next update)
 }
 
-double boundaryCode(const Boundary &b) {
-  return (b.neumann ? 1 : 0) + 2 * b.r + 64 * b.s + 2048 * std::round(1024 * std::clamp(b.at, 0.0, 1.0));
-}
+double boundaryCode(const Boundary &b) { return strip::endCode(b); }
 
 // The lines worth listing: up to twice the mean dimension and 24 temperatures above it (past it the
 // ring's energy-weighted power falls under 10⁻⁶ of its whole on every theory and radius), and no
@@ -155,6 +156,28 @@ void Ring::enumerate(double cut) {
   encR = R; encCut = cut; encA = a; encG = gauge > 0;
 }
 
+// The fastest a circle of radius R turns with a flux a (fluxOf, > 0) through it. A state of momentum x = m ± a and winding n
+// has Δ = (x² − a²)/2r² + n²r²/2 above the ring's ground state and spin s = xn, so past Landau's critical speed,
+//   Ω_c = min Δ/s = 1 + min (d² − a²)/(2r²xn), d = x − nr²,
+// a spinning state has less energy in the turning frame than the ground state, and a ring too cold to hold more would fall
+// into it, and into the next as it turns faster, its one line jumping from each to each. So under a flux it is held twice as
+// far from v as Ω_c, where the 24 temperatures its lines are listed to (cutNow) take in that state: Ω_c is 0.96 at the
+// least, and goes to 1 with the flux.
+static double fluxSpin(double R, double a) {
+  const double r2 = dual(R) * dual(R);
+  double least = 0;
+  for (int n = 1; n < 64; n++) {
+    if (-a * a / (r2 * r2 * n * n) > least) break; // (no state that winds this much, or more, comes lower)
+    const double k = std::floor(n * r2);
+    for (const double x : {k - 1 + a, k - a, k + a, k + 1 - a, k + 1 + a, k + 2 - a}) {
+      if (!(x > 0)) continue;
+      const double d = x - n * r2;
+      least = std::min(least, (d * d - a * a) / (2 * r2 * x * n));
+    }
+  }
+  return 1 + 2 * least;
+}
+
 void Ring::update(double radius, double turning, double freq, double energy, double top, int iterations, double phi, double mu, bool dual, double g) {
   R = theory == CIRCLE || theory == ORBIFOLD ? std::clamp(radius, R_MIN, R_MAX) : 1;
   // (the circle within DIRAC_NEAR of √2 is the Dirac point, 2dcft-massive.h, and played there: its lines that meet at √2
@@ -164,6 +187,7 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   // (gauged, a heated circle holds no flux: the reflection takes it to its opposite)
   gauge = theory == CIRCLE && !open && !quench ? std::clamp(g, 0.0, 1.0) : 0;
   flux = open || gauge > 0 ? 0 : phi; a = theory == CIRCLE && !open && gauge == 0 ? fluxOf(phi) : 0;
+  if (a > 0 && !quench) { const double most = fluxSpin(R, a); omega = std::clamp(omega, -most, most); }
   // (each solve starts from the last chunk's β in the direct channel, whichever channel it plays)
   const bool warm = direct > 0;
   // a free fermion with a mass (2dcft-massive.h): its own ensemble and lines. Moving on or off it, or across Ising's
@@ -172,6 +196,7 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   if (k != kind || (k != massive::NONE && (mu < 0) != (mass < 0))) { solvedR = -1; solvedMu = NAN; encR = -1; encCut = -1; }
   kind = k; mass = k == massive::NONE ? 0 : mu;
   if (kind != massive::NONE) {
+    omega = std::clamp(omega, -MASS_SPIN, MASS_SPIN);
     // (under a flux, on the Dirac fermion's two-vacua side, its fermions' momenta shifted by af: the gap stays the
     // ring's with none, the note, as the circle's under a flux)
     const double af = massive::fermionFlux(kind, mass, a);
@@ -192,7 +217,7 @@ void Ring::update(double radius, double turning, double freq, double energy, dou
   }
   // its S-dual channel (Ring, above), where it has one: none under a flux
   crossed = dual && dualable && a == 0;
-  if (open) { // a strip: its open strings' spectrum (2dcft-strip.h), all spin 0, its own gap on the note
+  if (open) { // a strip: its open strings' spectrum (2dcft-strip.h), all spin 0, its own note
     if (R != specAt) { spec.set(theory, R, specEnds); specAt = R; }
     QuenchEnsemble q;
     direct = strip::solveBeta(spec, eps * spec.gap(), direct, warm ? iterations : 60, &q);
@@ -244,11 +269,20 @@ void Ring::playStrip(double bt) {
   Z = q.Z; ground = 0; over = q.mean > 0 ? mean / q.mean : 0;
 }
 void Ring::playQuench(double bq) {
-  gap = gapOf(theory, R); mean = eps * gap; beta = dualBeta(bq, gap);
+  gap = gapOf(theory, R); mean = eps * gap;
+  // (cold counts from the boundary state's own lightest line, which can be far over the ring's gap: ε's on the Ising
+  // model's free boundary 8 ×, a Neumann brane's first winding R⁴ ×. Colder than that the line is alone, and its weight
+  // too little for the ensemble to count)
+  if (R != lightestAt) {
+    lightest = D_MAX;
+    QuenchLine q[512];
+    for (double cut = 2; lightest == D_MAX && cut <= D_MAX; cut *= 2) for (int i = std::min(quenchLines(theory, R, cut, q, 512, closed), 512) - 1; i >= 0; i--) if (q[i].d > 1e-9 && q[i].w > 1e-12) lightest = std::min(lightest, q[i].d);
+    lightestAt = R;
+  }
+  beta = std::min(dualBeta(bq, gap), DUAL_COLD / lightest);
   const QuenchEnsemble q = quenchEnsemble(theory, R, beta, closed);
   Z = q.Z; ground = 0; over = q.mean > 0 ? mean / q.mean : 0;
-  // (its lightest line can be far over the ring's gap, ε's on the Ising model's free boundary 8 ×: cold, var/mean is
-  // the Δ that holds its energy)
+  // (cold, var/mean is the Δ that holds its energy)
   low = 2 * std::max(gap, q.mean > 0 ? q.var / q.mean : 0);
 }
 
@@ -1058,7 +1092,10 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
     const double w = s.power[i], f = toF * w;
     ws[i] = w; s.power[i] = 0;
     if (f < F_LOW || f >= fmax) continue;
-    const double pw = w * (l.pa + l.pe) * fd::exp(-c * (f * f - flo * flo));
+    // (a heavy operator's lines grow with w up to the last that is made, D_MAX, so they go out over the EDGE before it: a
+    // line the radius takes there does not end at its loudest)
+    const double edge = w > D_MAX - EDGE ? std::max(0.0, (D_MAX - w) / EDGE) : 1;
+    const double pw = w * (l.pa + l.pe) * fd::exp(-c * (f * f - flo * flo)) * edge * edge;
     s.power[i] = pw; W += pw;
   }
   if (!(W > 0)) return 0;
@@ -1074,22 +1111,24 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
   if (total) *total = heard / 2;
   int n = 0;
   for (int i = 0; i < S.n; i++) if (s.power[i] > LINE_FLOOR * heard) s.index[n++] = i;
+  // the K the pickups hear loudest: away from the strike they can hear a line far weaker than others that pass them by, and
+  // a line they hear is not to be lost to one they don't as a slider moves (at the strike each is as loud as it is strong)
   if (n > K) {
-    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int a, int b) { return s.power[a] > s.power[b]; });
+    const auto heardAs = [&](int i) { return s.power[i] * (std::max(std::norm(S.g[0][i]), std::norm(S.g[1][i])) + 1e-12); };
+    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int a, int b) { return heardAs(a) > heardAs(b); });
     n = K;
   }
-  double kept = 0;
-  for (int j = 0; j < n; j++) kept += s.power[s.index[j]];
-  const double share = kept > 0 ? std::sqrt(heard / kept) : 0;
   // the pickups levelled together: the louder of them, reading the struck operator's own descendant where it sits, as
-  // loud as a pickup at the strike reading O (so one at a node, or reading the quieter half, keeps its share)
-  double loudest = 0;
+  // loud as a pickup at the strike reading O (so one at a node, or reading the quieter half, keeps its share); and the
+  // lines kept carrying what all of them give the pickups so
+  double all[2] = {0, 0}, own[2] = {0, 0};
   for (int e = 0; e < 2; e++) {
-    double at = 0;
-    for (int j = 0; j < n; j++) at += s.power[s.index[j]] * std::norm(S.ref[e][s.index[j]]);
-    loudest = std::max(loudest, at);
+    for (int i = 0; i < S.n; i++) if (s.power[i] > 0) all[e] += s.power[i] * std::norm(S.ref[e][i]);
+    for (int j = 0; j < n; j++) own[e] += s.power[s.index[j]] * std::norm(S.ref[e][s.index[j]]);
   }
-  const double lv = loudest > 1e-24 * kept ? std::min(std::sqrt(kept / loudest), LEVEL_MAX) : 1, level[2] = {lv, lv};
+  const double loudest = std::max(all[0], all[1]), kept = own[0] + own[1];
+  const double share = kept > 0 ? std::sqrt((all[0] + all[1]) / kept) : 0;
+  const double lv = loudest > 1e-24 * heard ? std::min(std::sqrt(heard / loudest), LEVEL_MAX) : 1, level[2] = {lv, lv};
   // in key order, as the engine's oscillators are
   int ord[MAX_LINES];
   for (int j = 0; j < n; j++) ord[j] = s.index[j];
@@ -1114,75 +1153,6 @@ uint64_t mix(uint64_t x) {
   x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
   return x ^ (x >> 31);
 }
-int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, at each A, then D (m ≥ 5), then E
-  static constexpr int E_AT[] = {11, 12, 17, 18, 29, 30};
-  const auto hasE = [](int q) { for (int e : E_AT) if (e == q) return true; return false; };
-  if (series == series_::D) m = std::max(m, 5);
-  if (series == series_::E) { int best = E_AT[0]; for (int e : E_AT) if (std::abs(e - m) < std::abs(best - m)) best = e; m = best; }
-  int i = 0;
-  for (int q = 3; q < m; q++) i += 1 + (q >= 5) + hasE(q);
-  return i + (series == series_::D ? 1 : series == series_::E ? 1 + (m >= 5) : 0);
-}
-// The theory the controls name (2dcft-params.js member): the Family's, and in it the one its sliders or list name. A
-// family that runs across c = 1 names a minimal model below it, and at it a point of the orbifold line, pinned at its
-// radius (the ℤ₄ parafermions at √3, the N = 1 model m = 4 and the coset SU(2)₂ × SU(2)₂ / SU(2)₄ at √6); R is 0
-// where the ring's radius is the Radius's.
-struct Member { Theory theory; double R = 0; };
-// a theory past c = 1 by its id (All 1 < c < 3/2's keys, 2dcft-params.js KNOWN): Z5 … Z9, N5 … N30, Ising × a minimal
-// model (IA4 …), W5, W6, C33, C43, TT
-Theory knownTheory(const char *id) {
-  const int n = std::atoi(id + (id[0] == 'I' ? 2 : 1));
-  switch (id[0]) {
-    case 'Z': return static_cast<Theory>(BEYOND0 + n - 5);
-    case 'N': return static_cast<Theory>(BEYOND0 + 5 + n - 5);
-    case 'I': return static_cast<Theory>(ISING0 + minimalIndex(id[1] == 'D' ? series_::D : id[1] == 'E' ? series_::E : series_::A, n));
-    case 'W': return static_cast<Theory>(BEYOND0 + 31 + (n == 6));
-    case 'C': return static_cast<Theory>(BEYOND0 + 33 + (id[1] == '4'));
-    default: return static_cast<Theory>(BEYOND0 + 35); // TT
-  }
-}
-Member memberOf(const double *P) {
-  const auto whole = [&](int id, int lo, int hi) { return std::clamp((int)std::lround(P[id]), lo, hi); };
-  const auto minimal = [](int series, int m) { return static_cast<Theory>(MINIMAL0 + minimalIndex(series, m)); };
-  const auto beyond = [](int i) { return static_cast<Theory>(BEYOND0 + i); }; // Z5 … Z9, N5 … N30, W5, W6, C33, C43, TT
-  const int series = whole(p::series, 0, series_::E), m = whole(p::m, 3, 30);
-  switch (whole(p::theory, 0, theory_::generic)) {
-    case theory_::minimal: return {minimal(series, m)};
-    case theory_::orbifold: return {ORBIFOLD};
-    case theory_::isolated: return {static_cast<Theory>(TETRAHEDRAL + whole(p::isolated, 0, 2))};
-    case theory_::parafermions: {
-      const int k = whole(p::k, 2, 9);
-      if (k == 2) return {minimal(series_::A, 3)};
-      if (k == 3) return {minimal(series_::D, 5)};
-      if (k == 4) return {ORBIFOLD, std::sqrt(3.0)};
-      return {beyond(k - 5)};
-    }
-    case theory_::superconformal:
-      if (m == 3) return {minimal(series_::A, 4)};
-      if (m == 4) return {ORBIFOLD, std::sqrt(6.0)};
-      return {beyond(5 + m - 5)};
-    case theory_::w3: {
-      const int q = whole(p::p, 4, 6);
-      return {q == 4 ? minimal(series_::D, 5) : beyond(31 + q - 5)};
-    }
-    case theory_::coset: { // k and l one theory either way round; l at most the largest under c = 3/2
-      const int k = whole(p::ck, 1, 4), l = std::min(whole(p::cl, 1, 28), k <= 2 ? 28 : 7 - k);
-      const int a = std::min(k, l), b = std::max(k, l);
-      if (a == 1) return {minimal(series_::A, b + 2)};
-      if (a == 2) return b == 2 ? Member{ORBIFOLD, std::sqrt(6.0)} : Member{beyond(5 + b + 2 - 5)};
-      return {beyond(b == 3 ? 33 : 34)};
-    }
-    case theory_::ising: return {static_cast<Theory>(ISING0 + minimalIndex(series, m))};
-    case theory_::tt: return {beyond(35)};
-    case theory_::allBelow: return {static_cast<Theory>(MINIMAL0 + whole(p::below, 0, (int)std::size(kKeys_below) - 1))};
-    case theory_::allOne: return {static_cast<Theory>(CIRCLE + whole(p::one, 0, (int)std::size(kKeys_one) - 1))};
-    case theory_::allAbove: return {knownTheory(kKeys_above[whole(p::above, 0, (int)std::size(kKeys_above) - 1)])};
-    case theory_::generic: return {GENERIC};
-    default: return {CIRCLE};
-  }
-}
-Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, static_cast<int>(LAMBDA))); }
-static_assert(static_cast<int>(probe_::lambda) == static_cast<int>(LAMBDA), "the Probe control's Λ is the engine's LAMBDA");
 bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
 // The Δ the Arpeggio puts on a held key's note: the theory's lightest state's, its first primary's (the generic theory's
 // T + T̄ its own note)
@@ -1207,6 +1177,7 @@ CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), channels(fusio
 
 void CftEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
+  tree = treeOf(P.data());
   hasParams = true;
   const Tuning tuning = tuningOf(P.data());
   // the tuning may have moved (a Canon's answer, on no key, keeps the pitch it was given)
@@ -1274,29 +1245,10 @@ constexpr double SLIDE_MAX = 0.6;
 // (A slide moves: Mass, up to MASS_SLIDE more at the key's top end and as much less at its bottom; Flux,
 // half a quantum more or less)
 constexpr double MASS_SLIDE = 2;
-// What a slide moves on a ring of theory t whose radius is going to R: A slide moves' choice, where the ring has it, and
-// its rotation where it has not, as the page offers them (2dcft-params.js slideTargets): a flux on the circle alone, and
-// not while the Dirac point's mass above 0 leaves it nothing to thread (2dcft-massive.h); a mass at the two
-// free-fermion points
-int CftEngine::slideTarget(Theory t, double R) const {
-  const int to = (int)std::lround(P[p::slideTo]);
-  if (byPrimary()) return slideTo_::spin; // (the Primaries keyboard and the Arpeggio: no flux, no mass, a conformal ring)
-  if (t == CIRCLE && P[p::gauge] > 0) return slideTo_::spin; // (a gauged circle holds no flux and no mass: Ring)
-  const bool free = massive::kindOf(t, R) != massive::NONE;
-  if (to == slideTo_::flux && t == CIRCLE && !(free && P[p::mass] > 0)) return to;
-  if (to == slideTo_::mass && free) return to;
-  return slideTo_::spin;
-}
-double CftEngine::slideSpin(int key, int to) const { return to == slideTo_::spin ? expr.slideOr(key, 0) : 0; }
-double CftEngine::slideFlux(int key, int to) const { return to == slideTo_::flux ? 0.5 * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
-double CftEngine::slideMass(int key, int to) const { return to == slideTo_::mass ? MASS_SLIDE * expr.slideOr(key, 0) / SLIDE_MAX : 0; }
-// The mass a ring at the free-fermion point takes: its own (gliding) on the Ising model, and on the circle while
-// its radius is at R = √2 and stays there (one gliding past it takes none)
-double CftEngine::massOf(const Voice &v, double lnTarget) const {
-  if (v.ring.theory == CIRCLE && std::abs(fd::exp(lnTarget) - std::sqrt(2.0)) > massive::DIRAC_NEAR) return 0;
-  return v.mass;
-}
-
+// What it moves is the tree's (Tree::slides): A slide moves' choice, where the ring has it, else its rotation.
+double CftEngine::spinOf(int key, bool reply) const { return std::clamp(P[p::rotation] + (tree.slides == slideTo_::spin && !reply ? expr.slideOr(key, 0) : 0), -OMEGA_MAX, OMEGA_MAX); }
+double CftEngine::fluxOn(int key, bool reply) const { return tree.flux(P[p::flux] + (tree.slides == slideTo_::flux && !reply ? 0.5 * expr.slideOr(key, 0) / SLIDE_MAX : 0)); }
+double CftEngine::massOn(int key, bool reply) const { return tree.mass(P[p::mass] + (tree.slides == slideTo_::mass && !reply ? MASS_SLIDE * expr.slideOr(key, 0) / SLIDE_MAX : 0)); }
 // The ring a strike on key makes now, as the controls name it.
 CftEngine::Named CftEngine::named(int key, int rung) const {
   Named n;
@@ -1315,30 +1267,13 @@ CftEngine::Named CftEngine::named(int key, int rung) const {
     n.bound = keptBoundary(n.theory, false, {});
     return n;
   }
-  // (the generic theory has T + T̄ and Λ alone: whatever else the Probe says, T + T̄ strikes)
-  Probe probe = probeOf(P[p::probe]);
-  if (n.theory == GENERIC && probe != LAMBDA) probe = ENERGY;
-  // a primary's operator, as the controls name it
-  const Operator asked = keptPrimary(n.theory, probe, {{(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])}});
-  if (n.theory != GENERIC && probe != LAMBDA && !probeExists(probe, n.theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
-  // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
-  // and End b, beside Shape): heated
-  n.open = std::lround(P[p::shape]) == shape_::strip && strip::has(n.theory);
-  // (a brane's place: its position is its angle φ = X/R round the target, in degrees; the model takes at = φ/180°)
-  if (n.open) n.ends = strip::kept(n.theory, {{std::lround(P[p::braneA]) == braneA_::neumann, P[p::braneAtA] / 180, (int)std::lround(P[p::cardyRA]), (int)std::lround(P[p::cardySA])},
-                                               {std::lround(P[p::braneB]) == braneB_::neumann, P[p::braneAtB] / 180, (int)std::lround(P[p::cardyRB]), (int)std::lround(P[p::cardySB])}});
-  if (n.open) probe = HEAT;
-  // gauged part of the way to its orbifold (Gauge: Ring), a circle has no operator probe or boundary state built here either
-  if (n.theory == CIRCLE && !n.open && P[p::gauge] > 0) probe = HEAT;
-  // a free fermion with a mass is no conformal theory: no operator probe or boundary state here, so it is heated
-  // (a key's own slide can move the mass: a key of its own, then; key −1, none)
-  const double R = n.fixedR > 0 ? n.fixedR : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
-  n.bySlide = probe != HEAT && massive::kindOf(n.theory, R) != massive::NONE;
-  if (n.bySlide && P[p::mass] + slideMass(key, slideTarget(n.theory, R)) != 0) probe = HEAT;
-  n.probe = probe;
-  n.primary = probe == PRIMARY ? asked : Operator{};
-  // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
-  n.bound = keptBoundary(n.theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
+  // the probe, and a primary's operator; or cut open (Shape: a strip, 2dcft-strip.h), between the two ends the controls
+  // name; or let go from a boundary state: as the menus have it (2dcft-tree.h), each as a ring keeps it, to compare
+  const Strike s = struckBy(P.data(), tree, member);
+  n.probe = s.probe; n.primary = s.primary;
+  n.open = tree.open;
+  if (n.open) n.ends = strip::kept(n.theory, endsOf(P.data(), tree));
+  n.bound = keptBoundary(n.theory, n.probe == QUENCH, quenchOf(P.data(), tree));
   return n;
 }
 
@@ -1368,7 +1303,9 @@ constexpr double STALE_HOLD = 0.006; // s
 constexpr double AT_LAND = 1e-4;     // a gliding brane's place lands once within this (of the half turn, 0.018°) of where it goes
 void CftEngine::follow(Voice &v, const Named &n, double dt) {
   Ring &g = v.ring;
-  const auto placeless = [](Boundary b) { b.at = 0; return b; };
+  // (a boundary without its brane's place, which glides; but on the orbifold a brane stuck at a fixed point and a free one
+  // are two kinds, and so are the two fixed points')
+  const auto placeless = [&](Boundary b) { if (n.theory != ORBIFOLD || !stuck(b)) b.at = 0.5; return b; };
   if (n.silent) { // (a key gone past the last primary: what it plays fades out, as a make-over's old lines do)
     if (v.silent) return;
     v.silent = true; v.eps = v.holds = 0; v.held = false;
@@ -1394,6 +1331,7 @@ void CftEngine::follow(Voice &v, const Named &n, double dt) {
   const double holds = wasOp ? v.holds : v.eps; // (what its lines hold)
   if (n.fixedR != v.fixedR) v.lnR = n.fixedR > 0 ? fd::log(n.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
   v.fixedR = n.fixedR;
+  if (!tree.massive) v.mass = 0;
   if (n.theory != GENERIC) v.charge = 0;
   else if (g.theory != GENERIC) v.charge = generic::keptC(P[p::charge]);
   g.start(n.theory, n.probe == QUENCH, n.bound, n.open, n.ends);
@@ -1443,7 +1381,7 @@ void CftEngine::noteOn(int key, double velocity) {
 // said: the ring's answer (Mode: Fusion), that primary's, on a ring of its own. echo: its answer (Mode: Canon), the image
 // of a note, on a ring sized to it.
 void CftEngine::strike(int key, double velocity, int rung, const KeyField *said, const Echo *echo) {
-  lock.set((int)P[p::lock]);
+  lock.set(lockOf(P.data()));
   const bool reply = said || echo;
   Named n = named(said ? KEY_FIRST : echo ? -1 : key, rung);
   if (said) { n.probe = said->probe; n.primary = keptPrimary(n.theory, said->probe, said->primary, KEY_CHARGE); }
@@ -1466,15 +1404,11 @@ void CftEngine::strike(int key, double velocity, int rung, const KeyField *said,
     v->bend = w * (reply ? 1 : expr.bendOf(key));
     v->fixedR = n.fixedR;
     v->lnR = n.fixedR > 0 ? fd::log(n.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
-    const int to = slideTarget(n.theory, n.fixedR > 0 ? n.fixedR : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)))));
-    v->omega = std::clamp(P[p::rotation] + (reply ? 0 : slideSpin(key, to)), -OMEGA_MAX, OMEGA_MAX); // a slide adds to Rotation, or to Flux
-    v->flux = P[p::flux] + (reply ? 0 : slideFlux(key, to));
-    v->mass = P[p::mass] + (reply ? 0 : slideMass(key, to));
-    v->gauge = P[p::gauge];
+    v->omega = spinOf(key, reply); // (a slide adds to Rotation, or to Flux or Mass)
+    v->flux = fluxOn(key, reply); v->mass = massOn(key, reply); v->gauge = tree.gauge(P[p::gauge]);
     v->charge = n.theory == GENERIC ? generic::keptC(P[p::charge]) : 0;
     v->ring.start(n.theory, n.probe == QUENCH, n.bound, n.open, n.ends);
     v->probe = n.probe; v->primary = n.primary; v->keyed = n.keyed;
-    if (v->closed()) { v->flux = v->mass = v->gauge = 0; } // (the Primaries keyboard's ring, and the Arpeggio's: conformal, with no flux)
   }
   if (rung >= 0) {
     // brought down by whole octaves until it is within Octaves of the key (a ring as many times larger)
@@ -1536,7 +1470,7 @@ bool CftEngine::holding() const {
 // The next step, a strike: after the last one in its Order. A step is named by 128 × its primary + its key, so that Up
 // takes every held key at one primary before it goes on to the next, and keys that come and go leave its place alone.
 void CftEngine::step() {
-  lock.set((int)P[p::lock]);
+  lock.set(lockOf(P.data()));
   const int n = rungs(), order = (int)std::lround(P[p::arpOrder]);
   const auto held = [&](int s) { return heldVel[s % 128] > 0; };
   const auto from = [&](int s, int by) { for (s += by; s >= 0 && s < 128 * n; s += by) if (held(s)) return s; return -1; };
@@ -1842,11 +1776,10 @@ void CftEngine::chunk(float *L, float *R, int n) {
   const bool linked = link != pickupLink_::independent, mirrored = link == pickupLink_::mirrored;
   const double thetaL = P[p::pickupL] * (TAU / 360), thetaR = linked ? thetaL : P[p::pickupR] * (TAU / 360);
   const int readL = static_cast<int>(P[p::readL]), readR = !linked ? static_cast<int>(P[p::readR]) : mirrored ? mirrorRead(readL) : readL;
-  const int earL = static_cast<int>(P[p::earL]), earR = !linked ? static_cast<int>(P[p::earR]) : mirrored ? mirrorOp(earL) : earL;
-  const bool dual = std::lround(P[p::channel]) == channel_::dual; // (Channel: Ring::update)
+  const int earL = tree.ear((int)std::lround(P[p::earL])), earR = !linked ? tree.ear((int)std::lround(P[p::earR])) : mirrored ? mirrorOp(earL) : earL;
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
-  lock.set((int)P[p::lock]); // the Radius's rational lock (its table built again only when it changes)
+  lock.set(lockOf(P.data())); // the Radius's rational lock (its table built again only when it changes)
   arpeggiate(dt);
   converse(dt);
   repeat(dt);
@@ -1867,20 +1800,19 @@ void CftEngine::chunk(float *L, float *R, int n) {
         n.probe = v.probe; n.primary = v.primary;
       } else if (v.closed() && !v.silent && n.theory == v.ring.theory && n.fixedR == v.fixedR && onLine(n.theory)) { n.probe = v.probe; n.primary = v.primary; n.silent = false; }
       follow(v, n, dt);
-    } else follow(v, asNamed.bySlide && !v.reply ? named(v.key) : asNamed, dt);
+    } else follow(v, asNamed, dt);
     // the radius, the rim speed (Rotation, or the note's own slide) and the size, gliding; the
     // energy: cooling, the damper, the heater
     const double lnTarget = v.fixedR > 0 ? fd::log(v.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
-    const int to = slideTarget(v.ring.theory, fd::exp(lnTarget));
-    v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + (v.reply ? 0 : slideSpin(v.key, to)), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
-    const double fluxTo = v.closed() ? 0 : P[p::flux] + (v.reply ? 0 : slideFlux(v.key, to));
+    v.omega = glideTo(v.omega, spinOf(v.key, v.reply), dt, R_GLIDE);
+    const double fluxTo = v.closed() ? 0 : fluxOn(v.key, v.reply);
     v.flux = glideTo(v.flux, fluxTo, dt, R_GLIDE);
     if (std::fabs(v.flux - fluxTo) < FLUX_LAND) v.flux = fluxTo;
-    const double massTo = v.closed() ? 0 : P[p::mass] + (v.reply ? 0 : slideMass(v.key, to));
+    const double massTo = v.closed() ? 0 : massOn(v.key, v.reply);
     v.mass = glideTo(v.mass, massTo, dt, R_GLIDE);
     if (std::fabs(v.mass - massTo) < MASS_LAND) v.mass = massTo;
-    const double gaugeTo = v.closed() ? 0 : P[p::gauge];
+    const double gaugeTo = v.closed() ? 0 : tree.gauge(P[p::gauge]);
     v.gauge = glideTo(v.gauge, gaugeTo, dt, R_GLIDE);
     if (std::fabs(v.gauge - gaugeTo) < GAUGE_LAND) v.gauge = gaugeTo;
     if (v.ring.theory == GENERIC) { // (its c, in ln c as the radius in ln R; landing on it, so that its spectrum stops being made again)
@@ -1901,7 +1833,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
-      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend * climbed, v.eps, fmax, 4, v.flux, massOf(v, lnTarget), dual, v.gauge);
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend * climbed, v.eps, fmax, 4, v.flux, v.mass, tree.dual, v.gauge);
       // (its states each ring at a phase of their own, so only how far apart the pickups are matters)
       k = v.ring.lines(v.K, thetaL + thetaR, scratch, {keys, freqs, amps, cpsi, spsi});
       for (int j = 0; j < k; j++) { lre[j] = 1; lim[j] = 0; }
@@ -1957,11 +1889,10 @@ void CftEngine::chunk(float *L, float *R, int n) {
       // so too the rim speed, the flux, the pickups, the Ring temperature, the generic theory's c and the pulse (a change
       // of the pickups or the temperature would otherwise have every ring's spectrum computed again in one chunk)
       const int turn = static_cast<int>(&v - voices.data());
-      const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
+      const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp] * tree.warmth(v.probe, v.primary, R);
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
       const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      const int opL = v.closed() ? (int)EAR_SAME : earOpOf(earL, v.probe, t), opR = v.closed() ? (int)EAR_SAME : earOpOf(earR, v.probe, t); // (a key's pickups hear its own operator)
-      const Ear ears[2] = {{-thetaL, readL, opL}, {thetaR, readR, opR, mirrored && mirrorFlips(readL, opL)}};
+      const Ear ears[2] = {{-thetaL, readL, earL}, {thetaR, readR, earR, mirrored && mirrorFlips(readL, earL)}};
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC || v.tau != v.specTau) && (chunks + turn) % every == 0)) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge; v.specTau = v.tau;
       }
