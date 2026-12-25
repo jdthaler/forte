@@ -19,7 +19,7 @@
 // (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
 // that says so beside the view's title; on the desktop and the phone), what a screen reader finds (every
 // control named in words, the views' canvases named, sliders' values said as shown; on the desktop
-// and the phone), and the front page's Listen buttons (one for each instrument with a demo, and two
+// and the phone), and the front page's Listen buttons (one for each instrument with a demo and each in Start here, and two
 // in turn play).
 //
 // Usage: node tools/check-pages.mjs [--base <git ref>] [--base-json <files>] [--json <file>]
@@ -41,7 +41,7 @@ import { readFile, stat, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { availableParallelism, tmpdir } from 'node:os';
 import { extname, join, normalize, resolve, sep } from 'node:path';
-import { INSTRUMENTS } from '../shared/registry.js';
+import { INSTRUMENTS, START } from '../shared/registry.js';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
@@ -54,7 +54,7 @@ const timeoutS = Number(opt('--timeout') ?? 300);
 const filter = args[0] || '';
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const DEMOS = JSON.parse(await readFile(join(ROOT, 'examples/index.json'), 'utf8'));
-const LISTEN = INSTRUMENTS.filter((i) => i.ready && DEMOS[i.id]?.length).length; // the front page's Listen buttons
+const LISTEN = [...INSTRUMENTS.filter((i) => i.ready), ...START].filter((i) => DEMOS[i.id]?.length).length; // the front page's Listen buttons
 
 async function playwright() {
   try { return await import('playwright'); } catch { /* not local: try the global install */ }
@@ -604,7 +604,7 @@ async function viewPage(browser, url, page, size, at) {
 function failures(r, instrument, combine = false) {
   const f = [...r.errors.map((e) => `error: ${e}`), ...r.wide.map((w) => `scrolls sideways: ${w}`), ...r.broken];
   const c = r.counts;
-  if (c && r.page === 'index' && c.listen !== LISTEN) f.push(`${c.listen} Listen buttons, not ${LISTEN} (one for each instrument with a demo)`);
+  if (c && r.page === 'index' && c.listen !== LISTEN) f.push(`${c.listen} Listen buttons, not ${LISTEN} (one for each instrument with a demo, and for each in Start here)`);
   if (!c || !(instrument || combine)) return f;
   if (!c.keys) f.push('no keys');
   if (!c.info) f.push('no ⓘ buttons');

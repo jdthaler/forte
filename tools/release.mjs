@@ -115,6 +115,12 @@ export function plan(notes, date = new Date().toISOString().slice(0, 10)) {
   return { changes, entry };
 }
 
+// The registry with the day of each first release, which the front page marks New (isNew).
+export function dated(reg, changes, date) {
+  for (const c of changes.filter((x) => x.kind === 'new')) reg = reg.replace(new RegExp(`^(.*\\bid: '${c.id}',.*\\bversion: '[^']*',)(?! added:)`, 'm'), `$1 added: '${date}',`);
+  return reg;
+}
+
 export function apply({ changes, entry }, notes) {
   const forte = changes.find((c) => c.id === 'forte');
   let reg = read('shared/registry.js');
@@ -128,6 +134,7 @@ export function apply({ changes, entry }, notes) {
     if (!line.test(reg)) throw new Error(`shared/registry.js: no "id: '${c.id}', … version: '…'" line`);
     reg = reg.replace(line, `$1${c.to}$2`);
   }
+  reg = dated(reg, changes, entry.slice(3, 13));
   writeFileSync(new URL('shared/registry.js', R), reg);
 
   const log = read('CHANGELOG.md'), at = log.indexOf('\n## ');

@@ -53,6 +53,22 @@ export const FILTERS = [
   ] },
 ];
 
+// The front page's Start here row: a few instruments for a first visit, easy to like and far apart
+// in sound, each with why in a line.
+export const START = [
+  { id: 'piano', why: 'The familiar one: a concert grand, until you swap its strings for ribbons.' },
+  { id: 'tines', why: 'The stage piano: a bell when you play softly, a bark when you dig in.' },
+  { id: 'bowed', why: 'Leonardo’s bowed keyboard: strings that sing for as long as you hold them.' },
+  { id: 'gongs', why: 'A bell when you strike softly, a crash when you strike hard.' },
+  { id: 'blackhole', why: 'Every key a spinning black hole, ringing down like the ones LIGO hears.' },
+  { id: 'cavity', why: 'A particle accelerator’s cavities, rung like bells by the beam.' },
+];
+
+// `added` is the day an instrument was first released (tools/release.mjs writes it), and the front
+// page marks it New for the six weeks after.
+const NEW_DAYS = 42;
+export const isNew = ({ added }, now = Date.now()) => !!added && now - Date.parse(added) < NEW_DAYS * 86400e3;
+
 export const INSTRUMENTS = [
   {
     id: 'piano', name: 'Ribbon Piano', section: 'traditional', ready: true, version: '0.17.1', trim: 3,
@@ -225,7 +241,7 @@ export const INSTRUMENTS = [
     accent: '#e8cf7a',
   },
   {
-    id: 'fortepiano', name: 'Fortepiano', section: 'traditional', ready: true, version: '0.1.0', trim: -0.5,
+    id: 'fortepiano', name: 'Fortepiano', section: 'traditional', ready: true, version: '0.1.0', added: '2026-12-19', trim: -0.5,
     plugin: { code: 'Fort', ready: true },
     after: 'the Viennese fortepiano of Anton Walter, Mozart’s piano (about 1790)',
     tagline: 'Light hammers covered in leather strike thin brass and iron strings on a thin soundboard: a quick, clear, speaking tone. A knee lever slides a strip of cloth between hammers and strings.',
@@ -369,7 +385,7 @@ export const INSTRUMENTS = [
     accent: '#e08a5f',
   },
   {
-    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', ready: true, version: '0.1.1', trim: -3.5,
+    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', ready: true, version: '0.1.1', added: '2026-12-19', trim: -3.5,
     plugin: { code: 'ClEl', ready: true },
     after: 'Jean-Baptiste Delaborde’s electric harpsichord (1759)',
     tagline: 'An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.',
@@ -378,7 +394,7 @@ export const INSTRUMENTS = [
     accent: '#9fb8ff',
   },
   {
-    id: 'calliope', name: 'Steam Calliope', section: 'experimental', ready: true, version: '0.1.0', trim: -3,
+    id: 'calliope', name: 'Steam Calliope', section: 'experimental', ready: true, version: '0.1.0', added: '2026-12-19', trim: -3,
     plugin: { code: 'Call', ready: true },
     after: 'Joshua Stoddard’s steam calliope (1855) and the Delta Queen’s (1923)',
     tagline: 'Whistles blown by a boiler’s steam: cold bells sound flat until the steam warms them, chords sag the pressure, and far across the water the air takes the top off.',
@@ -632,7 +648,7 @@ export const INSTRUMENTS = [
     accent: '#ff6ad5',
   },
   {
-    id: '2dcft', name: '2d CFTs', section: 'phenomena', ready: true, version: '0.13.0', trim: -2,
+    id: '2dcft', name: '2d CFTs', section: 'phenomena', ready: true, version: '0.13.0', added: '2026-12-12', trim: -2,
     plugin: { code: 'Ckey', ready: true, ns: 'cft' },
     tagline: 'Every key a ring of a two-dimensional conformal field theory, from the Ising model through the whole catalog with central charge 1 to the known theories past it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
     physics: 'Conformal field theory · minimal models · the c = 1 catalog · thermal equilibrium on a ring · T-duality · spin and rotation',
