@@ -901,7 +901,8 @@ int pairLines(Theory t, double R, double beta, double omega, double theta, doubl
   }
   if (dc) { dc[0] = (dc[0] + dm[0]) / 2 + dx[0]; dc[1] = (dc[1] - dm[1]) / 2 + dx[1]; }
   // the lines at one w are one (as probeLines merges a vertex operator's), and a sum under 0 is rounding
-  std::sort(sum, sum + m, [](const ProbeLine &a, const ProbeLine &b) { return a.w < b.w; });
+  const auto byW = [](const ProbeLine &a, const ProbeLine &b) { return a.w < b.w; };
+  std::sort(sum, sum + m, byW);
   int k = 0;
   for (int i = 0; i < m;) {
     ProbeLine l = sum[i];
@@ -920,7 +921,7 @@ int pairLines(Theory t, double R, double beta, double omega, double theta, doubl
     const auto reached = [&](const ProbeLine &l) { return l.w * (l.pa + l.pe) * fd::exp(-reach * l.w * l.w); };
     std::nth_element(sum, sum + max, sum + k, [&](const ProbeLine &a, const ProbeLine &b) { return reached(a) > reached(b); });
     k = max;
-    std::sort(sum, sum + k, [](const ProbeLine &a, const ProbeLine &b) { return a.w < b.w; });
+    std::sort(sum, sum + k, byW);
   }
   std::copy(sum, sum + k, out);
   return k;
