@@ -129,7 +129,12 @@ export function probeDensity(probe, delta, note, tau, cooled, opts, field = null
     const l = half([4, 0], [2, 0], 'left'), r = half([0, 4], [0, 2], 'right');
     return { left: l.d.map((v) => v / 2), right: r.d.map((v) => v / 2), mean: (l.mean + r.mean) / 2 };
   }
-  if (field) return familyDensity(field.h, field.hb, amp, opts); // a primary of weights (h, h̄)
+  if (field) { // a primary of weights (h, h̄); with its mirror image (pair), half each, the image's halves the other way round
+    const own = familyDensity(field.h, field.hb, amp, opts);
+    if (!field.pair) return own;
+    const both = own.left.map((v, i) => (v + own.right[i]) / 2);
+    return { ...own, left: both, right: both };
+  }
   return familyDensity(delta / 2, delta / 2, amp, opts);
 }
 
