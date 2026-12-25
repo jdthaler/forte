@@ -74,7 +74,9 @@ const silentKey = (P) => {
   const pq = onLine(t) ? model.rationalSquare(R) : null;
   const name = onLine(t) ? `the ${t} at ${pq ? `R² = ${pq.p}${pq.q > 1 ? `/${pq.q}` : ''}` : `R = ${R.toFixed(3)}`}` : nameOf(t).replace(/:.*$/, '');
   if (n === 1) return `On the Primaries keyboard only ${noteName(KEY_FIRST)}, 𝟙, plays: the primaries of ${name} are a continuum, none of them a key’s.`;
-  return `On the Primaries keyboard ${n > 48 ? `the 48 lightest primaries of ${name} are on the keys from ${noteName(KEY_FIRST)} to ${last}` : `${name} has ${n} keys, ${noteName(KEY_FIRST)} to ${last}`}: this one plays nothing.`;
+  // (more primaries than keys, or than the model lists: 48)
+  const more = n > 48 || (!onLine(t) && model.primaries(t).length >= 48);
+  return `On the Primaries keyboard ${more ? `the lightest primaries of ${name} are on the keys from ${noteName(KEY_FIRST)} to ${last}` : `${name} has ${n} keys, ${noteName(KEY_FIRST)} to ${last}`}: this one plays nothing.`;
 };
 
 let focus = 60;                     // the last key struck
@@ -111,16 +113,17 @@ const modeKey = (P) => (keyed(P) ? keyOf(P, focus) ?? keysOf(P)[0] : keysOf(P)[1
 const askedPrimary = (P) => (byPrimary(P) ? modeKey(P).primary : { m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
 const probeName = (r) => {
   if (r.probe !== 'primary') return PROBE_NAMES[r.probe];
-  const f = model.primary(r.theory, r.R, r.primary);
-  return `the primary h = ${asFraction(f.h)}, h̄ = ${asFraction(f.hb)}`;
+  const f = model.primary(r.theory, r.R, r.primary), h = asFraction(f.h), hb = asFraction(f.hb);
+  return r.primary.pair ? `the primaries (${h}, ${hb}) + (${hb}, ${h})` : `the primary h = ${h}, h̄ = ${hb}`;
 };
 // a hot ring under a probe, where the engine computes it (2dcft-model.h probeHot): T + T̄ in every theory; every probe
 // on the circle; on the orbifold the modulus, the lightest, σ and the cosines up to h, h̄ ≤ 3/2; on the Ising model σ and ε
 const heatable = (r) => model.probeHot(r.probe, r.theory, r.R, r.primary);
 // the primary a Primary strike puts into the ring (the lightest too: a scalar whose Δ is its note), as (h, h̄); none for
-// another probe. States circles it, and the Kac table (Theory space) its cells
+// another probe; pair: with its mirror image (h̄, h), the two's sum. States circles it, and the Kac table (Theory space)
+// its cells
 const struckField = (probe, t, R, primary) => {
-  if (probe === 'primary') return model.primary(t, R, primary);
+  if (probe === 'primary') return { ...model.primary(t, R, primary), pair: !!primary.pair };
   if (probe !== 'lightest') return null;
   const note = model.probeNote('lightest', t, R);
   return { h: note / 2, hb: note / 2 };
@@ -754,9 +757,9 @@ function energyRound(ring, beta, P, heatGlow, by) {
   const glowOf = (rho) => 1 - Math.exp(-rho / full);
   let pulse = null, glow = 0, peak = 1;
   if (operator) {
-    const field = ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, was = pulses[by];
+    const field = ring.probe === 'primary' ? struckField('primary', t, R, ring.primary) : null, was = pulses[by];
     const c = t === 'generic' ? ring.c ?? chargeOf(P) : cOf(t); // (Λ's shape is c's)
-    const delta = ring.probe === 'lightest' || field ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse} ${field ? `${field.h} ${field.hb}` : ''} ${ring.probe === 'lambda' ? c : ''}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
+    const delta = ring.probe === 'lightest' || field ? note : 2, base = `${ring.probe} ${t} ${R.toFixed(4)} ${P.pulse} ${field ? `${field.h} ${field.hb} ${field.pair}` : ''} ${ring.probe === 'lambda' ? c : ''}`, key = `${base} ${(Math.round((ring.cooled || 0) * 20) / 20).toFixed(2)}`;
     if (!was || was.key !== key) {
       const fresh = was?.base === base ? was.fresh : probeDensity(ring.probe, delta, note, P.pulse, 0, { G: 256, c }, field);
       const top = fresh.mean > 0 ? Math.max(...fresh.left.map((v, i) => v + fresh.right[i])) / fresh.mean : 1;
@@ -1333,7 +1336,8 @@ const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // An operator's family over the vacuum (a cold ring): the states it reaches, (h, h̄) → weight. A scalar
 // of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (2dcft-model.h); T + T̄ the
 // Virasoro modes, (k, 0) and (0, k) with (k³ − k)/12.
-// A primary's (field: { h, hb }) family: h + a, h̄ + b with (2h)_a (2h̄)_b/(a! b!).
+// A primary's (field: { h, hb }) family: h + a, h̄ + b with (2h)_a (2h̄)_b/(a! b!); with its mirror image (pair), half
+// of it and half of its image's, h̄ + b, h + a.
 // Under a flux on the circle (tw: { a, R, primary }: a = fluxOf, 2dcft-model.h), from the twisted ground state
 // (h0, h0), h0 = a²/4r²: T + T̄'s modes (h0 + k, h0) and (h0, h0 + k) with 2k h0 + (k³ − k)/12; the modulus's
 // (h0 + i, h0) and (h0, h0 + j) with 2h0·i (2h0·j), and (h0 + i, h0 + j) with i·j; a vertex operator's (mq, nq)
@@ -1371,7 +1375,9 @@ function family(probe, g, top, field, tw, c = 1) {
   const h = field ? field.h : probe === 'modulus' ? 1 : g / 2, hb = field ? field.hb : h;
   const poch = (x) => { const c = [1]; for (let a = 1; a <= top + 1; a++) c.push((c[a - 1] * (2 * x + a - 1)) / a); return c; };
   const pa = poch(h), pb = poch(hb);
-  for (let a = 0; h + hb + a <= top; a++) for (let b = 0; h + hb + a + b <= top; b++) out.set(at(h + a, hb + b), pa[a] * pb[b]);
+  for (let a = 0; h + hb + a <= top; a++) for (let b = 0; h + hb + a + b <= top; b++) {
+    if (field?.pair) { for (const st of [at(h + a, hb + b), at(hb + b, h + a)]) out.set(st, (out.get(st) ?? 0) + (pa[a] * pb[b]) / 2); } else out.set(at(h + a, hb + b), pa[a] * pb[b]);
+  }
   return out;
 }
 // A strip's states: the open strings between its ends, which have no spin. Across, where each kind belongs (2dcft-strip.h
@@ -1527,7 +1533,7 @@ animate(() => {
     weight = (st) => { const d = st.h + st.hb - d0; return (quenchOf.weights.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-beta * d); };
     what = ' · lit by its boundary state';
   } else if (ring.probe !== 'heat' && beta === Infinity) {
-    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? model.primary(t, R, ring.primary) : null, { a, R, primary: ring.primary }, cOf(t));
+    const note = model.probeNote(ring.probe, t, R, ring.primary), fam = family(ring.probe, g, STATES_TOP * g, ring.probe === 'primary' ? struckField('primary', t, R, ring.primary) : null, { a, R, primary: ring.primary }, cOf(t));
     weight = (st) => {
       const d = st.h + st.hb - d0, a = d / note;
       return (fam.get(at(st.h, st.hb)) ?? 0) * d * Math.exp(-((2 * Math.PI * a * P.pulse) ** 2) - (Math.max(a, 0.5) - 1) * (ring.cooled || 0));
@@ -1553,10 +1559,10 @@ animate(() => {
   }
   ctx.globalAlpha = 1;
   // the primary that struck it (Probe: a primary, the lightest too), circled: its own state, h − h̄ across and Δ up (on
-  // the circle under a flux its twisted states, as family has them: the lightest's two, m = ±1)
+  // the circle under a flux its twisted states, as family has them: the lightest's two, m = ±1; a pair, both)
   const field = kind || gauge ? null : struckField(ring.probe, t, R, ring.primary);
   if (field) {
-    let heads = [[field.h, field.hb]];
+    let heads = field.pair ? [[field.h, field.hb], [field.hb, field.h]] : [[field.h, field.hb]];
     if (a) {
       const r = R >= 1 ? R : 1 / R, ops = ring.probe === 'lightest' ? [[1, 0], [-1, 0]] : [[R >= 1 ? ring.primary.m : ring.primary.n, R >= 1 ? ring.primary.n : ring.primary.m]];
       heads = ops.map(([mq, nq]) => [((mq + a) / r + nq * r) ** 2 / 4, ((mq + a) / r - nq * r) ** 2 / 4]);
