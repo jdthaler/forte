@@ -5,6 +5,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // (written so that the plugins can write the same: tools/gen-native-params.mjs)
 const seconds = (v) => `${v < 0.995 ? v.toFixed(2) : v.toFixed(1)} s`;
@@ -1033,7 +1034,6 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 // radii where the self-dual point is R = 1 (his r × √2). The isolated theories have no radius:
 // there the radius and the mod wheel change nothing.
 // The presets, under a heading each in the Presets menu (group).
-const under = (group, list) => list.map((pr) => ({ ...pr, group }));
 export const PRESETS = [
   ...under('Central charge 1: the catalog', [
     { name: 'Golden radius: a bell', p: {} },
