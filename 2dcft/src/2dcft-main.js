@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, fusing, primaryCount, keyName } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, fusing, canon, primaryCount, keyName } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { handles } from '../../shared/handles.js';
@@ -105,6 +105,28 @@ function hear(m) {
   shell.keys?.focus(c && m.c.key >= 0 ? KEY_FIRST + m.c.key : null);
 }
 
+// Mode: Canon (2dcft-canon.h): what you played and what the ring gives back, each note with when it starts (now()'s seconds), its
+// length (null: not known yet), its frequency and its climb
+let roll = [];
+const ROLL_S = 6; // s: how far back and how far ahead the Ring view shows it
+function jot(m) {
+  if (m.what === 'cleared') { roll = roll.filter((n) => !n.ring && n.length !== null); return; }
+  if (m.what === 'yours' || m.what === 'answer') {
+    roll = roll.filter((n) => n.length === null || n.at + n.length > now() - ROLL_S - 1);
+    roll.push({ ring: m.what === 'answer', id: m.id, at: now() + m.in, length: m.length, f: m.f, climb: m.climb, until: m.until });
+  } else { const n = roll.findLast((x) => x.id === m.id && x.ring === (m.what === 'answerEnds')); if (n) n.length = m.length; }
+}
+const climbed = (n, t) => n.f / (1 - n.climb * Math.min(t, n.until)) ** 2;
+// the views follow the ring last struck, a note or its answer (the key nearest it, which the keyboard marks while it sounds)
+let answered = null;
+function follow(r) {
+  const n = roll.findLast((x) => x.ring && x.at <= now() && (x.length === null || x.at + x.length > now())) ?? null;
+  if (n && n !== answered) struck = { at: now(), seed: seed() };
+  answered = n;
+  if (r) focus = r.key;
+  shell.keys?.focus(n && r ? r.key : null);
+}
+
 const shell = createShell({
   ...INSTRUMENT,
   keyNames, silentKey,
@@ -112,10 +134,10 @@ const shell = createShell({
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
   onParam: () => { play = null; },
-  onPanic: () => { frame = { at: now(), rings: [] }; said = null; },
+  onPanic: () => { frame = { at: now(), rings: [] }; said = null; roll = []; },
   // (the engine's rings come last struck first: in the Arpeggio the views follow its steps from key to key, and in Fusion
-  // the ring's answers)
-  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; if (arpeggio(shell.P) || fusing(shell.P)) stepped(m.rings[0]); play = null; } else if (m.type === 'said') hear(m); },
+  // and Canon the ring's answers)
+  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; if (arpeggio(shell.P) || fusing(shell.P)) stepped(m.rings[0]); if (canon(shell.P)) follow(m.rings[0]); play = null; } else if (m.type === 'said') hear(m); else if (m.type === 'note') jot(m); },
 });
 
 
@@ -912,6 +934,32 @@ function drawFusion(ctx, box, t) {
   }
   ctx.restore();
 }
+// Mode: Canon, under the ring: the last seconds and the next, now in the middle: your notes, each as long as it was held and as
+// high as it sounded, and the ring's, still to come and as they sound
+function drawRoll(ctx, box) {
+  const mid = (box.l + box.r) / 2, per = (box.r - mid) / ROLL_S, t0 = now();
+  const seen = roll.filter((n) => n.at < t0 + ROLL_S && n.at + (n.length ?? t0 - n.at) > t0 - ROLL_S);
+  ctx.save();
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
+  ctx.fillStyle = css('--grid'); ctx.fillRect(mid, box.t, 1, box.b - box.t);
+  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
+  if (!seen.length) { ctx.fillText('play a phrase, and pause: the ring gives it back', box.l + 4, (box.t + box.b) / 2 + 4, box.r - box.l - 8); ctx.restore(); return; }
+  const oct = seen.flatMap((n) => [Math.log2(n.f), Math.log2(climbed(n, n.length ?? 0))]), lo = Math.min(...oct), hi = Math.max(...oct, lo + 1);
+  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${ROLL_S} s ahead`, box.r - 4, box.t + 11);
+  ctx.textAlign = 'left'; ctx.fillStyle = css('--text'); ctx.fillText('you', box.l + 4, box.t + 11);
+  ctx.fillStyle = css('--accent'); ctx.fillText('the ring', box.l + 26, box.t + 11);
+  const top = box.t + 18, y = (f) => box.b - 5 - ((box.b - top - 5) * (Math.log2(f) - lo)) / (hi - lo);
+  ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
+  ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (const n of seen) {
+    const long = n.length ?? Math.max(0, t0 - n.at), sounding = n.at <= t0 && n.at + long >= t0;
+    ctx.strokeStyle = css(n.ring ? '--accent' : '--text'); ctx.globalAlpha = sounding ? 1 : 0.55;
+    ctx.beginPath();
+    for (let i = 0; i <= (n.climb ? 12 : 1); i++) { const t = (long * i) / (n.climb ? 12 : 1), x = mid + (n.at + t - t0) * per; if (i) ctx.lineTo(x + 0.01, y(climbed(n, t))); else ctx.moveTo(x, y(climbed(n, t))); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 const ringTrace = [];
 let ringSpin = 0, ringLast = now(), ringGeom = null;
 // the angle of a point from the top, clockwise, in degrees (−180 … 180)
@@ -922,7 +970,7 @@ animate(() => {
   ringHands.begin(ctx);
   const { ring, beta, kT } = playing(), P = inNote(shell.P, ring), t = ring.theory, dt = Math.min(0.1, now() - ringLast);
   ringLast = now();
-  const strip = Math.round(Math.max(26, Math.min(48, h * 0.18))), cx = w / 2, cy = (h - strip) / 2 + 2;
+  const strip = Math.round(canon(shell.P) ? Math.max(44, Math.min(96, h * 0.3)) : Math.max(26, Math.min(48, h * 0.18))), cx = w / 2, cy = (h - strip) / 2 + 2;
   const R = Math.max(14, Math.min(w * 0.36, (h - strip) / 2 - 24));
   ringGeom = { cx, cy, R };
   // the ring's temperature: a heated ring's, or the warm ring an operator strikes (Ring temperature)
@@ -1059,11 +1107,13 @@ animate(() => {
     ctx.fillText(name, tx, ty + 4);
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('strike', sx, sy + 22); }
-  // its energy over the last ten seconds (quanta of the note); in Fusion, what the ring was asked and what it answered
+  // its energy over the last ten seconds (quanta of the note); in Fusion, what the ring was asked and what it answered; in
+  // Canon, the phrase and its answer
   ringTrace.push({ at: now(), eps: ring.live ? ring.eps : 0 });
   while (ringTrace.length && ringTrace[0].at < now() - 10) ringTrace.shift();
   const box = { l: 8, r: w - 8, t: h - strip + 4, b: h - 4 };
   if (fusing(shell.P)) drawFusion(ctx, box, t);
+  else if (canon(shell.P)) drawRoll(ctx, box);
   else {
     const top = Math.max(P.energy, ...ringTrace.map((p) => p.eps)) * 1.1;
     ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
