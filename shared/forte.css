@@ -205,6 +205,26 @@ body[data-instrument] .forte-update { bottom: calc(var(--footer-h, calc(var(--kb
   color: var(--text, #ece8e1); font: 400 23px/1.25 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 .forte-notes-text h3 { margin: 24px 0 6px; color: var(--text, #ece8e1); font-size: 16px; }
+/* long notes, folded under their headings (markdown.js fold) */
+.forte-notes-text summary { display: flex; align-items: baseline; gap: 10px; list-style: none; cursor: pointer; }
+.forte-notes-text summary::-webkit-details-marker { display: none; }
+.forte-notes-text summary::before {
+  content: ""; flex: none; width: 7px; height: 7px; border: solid var(--muted, #9a9284); border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(-45deg); transition: transform 0.15s;
+}
+.forte-notes-text details[open] > summary::before { transform: translateY(-3px) rotate(45deg); }
+.forte-notes-text summary:hover::before { border-color: var(--accent, #f0b35a); }
+.forte-notes-text summary:focus-visible { outline: 2px solid var(--accent, #f0b35a); outline-offset: 2px; border-radius: 4px; }
+.forte-notes-text details > summary > h2 { flex: 1; margin: 0; padding: 12px 0; border: 0; }
+.forte-notes-text details:has(> summary > h2) { border-top: 1px solid var(--line, #2b2833); }
+.forte-notes-text details[open]:has(> summary > h2) { padding-bottom: 16px; }
+.forte-notes-text details > summary > h3 { flex: 1; margin: 0; padding: 7px 0; }
+.forte-notes-text details details { padding-left: 2px; }
+.forte-notes-all {
+  display: block; margin: 18px 0 14px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line, #2b2833); cursor: pointer;
+  background: rgba(255, 255, 255, 0.04); color: var(--text, #ece8e1); font: 600 13px system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.forte-notes-all:hover { border-color: var(--accent, #f0b35a); }
 .forte-notes-text h4 { margin: 18px 0 4px; color: var(--text, #ece8e1); font-size: 15px; }
 .forte-notes-text p { margin: 12px 0; }
 .forte-notes-text ul, .forte-notes-text ol { margin: 12px 0; padding-left: 24px; }
