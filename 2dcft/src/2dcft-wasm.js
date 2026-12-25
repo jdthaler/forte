@@ -27,10 +27,13 @@ export const EAR_IDS = ['same', 'tmt', 't', 'tb', 'mod', 'j', 'jb', 'eps'];
 // boundary state (boundaryOf), a primary's operator, the flux through it (flux quanta), and a strip's ends a and b (null: a
 // ring). The engine sends a frame as several messages, each saying how many rings are
 // still to come.
-// A primary's operator from the engine's one number (2dcft-engine.h primaryCode): m + 128 + 256(n + 128) + 65536 sector
-// + 196608 index.
+// A primary's operator from the engine's one number (2dcft-engine.h primaryCode): m + 128 + 256(n + 128) + 65536 × its
+// sector's code + 262144 index. The code (2dcft-keys.h sectorCode) is the sector's place here, or 3 for a pair: a primary
+// with spin and its mirror image, O + Ō, a key of the Primaries keyboard.
 export const SECTORS = ['untwisted', 'sigma', 'tau'];
-export const primaryOfCode = (code) => ({ m: (code % 256) - 128, n: (Math.floor(code / 256) % 256) - 128, sector: Math.floor(code / 65536) % 3, index: Math.floor(code / 196608) });
+const PAIR = 3;
+const operatorOf = (m, n, code, index) => ({ m, n, sector: code === PAIR ? 0 : code, index, pair: code === PAIR });
+export const primaryOfCode = (code) => operatorOf((code % 256) - 128, (Math.floor(code / 256) % 256) - 128, Math.floor(code / 65536) % 4, Math.floor(code / 262144));
 // A boundary state from the engine's one number (2dcft-engine.h boundaryCode): neumann + 2r + 64s + 2048 × 1024 at.
 export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(code / 2) % 32, s: Math.floor(code / 64) % 32, at: Math.floor(code / 2048) / 1024 });
 function views(m, at) {
@@ -63,8 +66,8 @@ export async function wasmModel() {
   const K = (kind) => (kind === 'dirac' ? 2 : kind === 'ising' ? 1 : 0);
   // a boundary state as the exports take it: Neumann, its place on the orbifold, a minimal model's (r, s)
   const B = ({ neumann = false, at = 0, r = 1, s = 1 } = {}) => [neumann ? 1 : 0, at, r, s];
-  // a primary's operator as the exports take it: m, n, sector (0 untwisted, 1 σ, 2 τ, or its name), index
-  const Q = ({ m = 1, n = 0, sector = 0, index = 1 } = {}) => [m, n, typeof sector === 'string' ? Math.max(0, SECTORS.indexOf(sector)) : sector, index];
+  // a primary's operator as the exports take it: m, n, its sector's code (0 untwisted, 1 σ, 2 τ, or its name; 3 a pair), index
+  const Q = ({ m = 1, n = 0, sector = 0, index = 1, pair = false } = {}) => [m, n, pair ? PAIR : typeof sector === 'string' ? Math.max(0, SECTORS.indexOf(sector)) : sector, index];
   // a call that writes up to `max` records of `width` numbers: into the scratch, or a buffer of its own when
   // bigger (copied out before it is freed)
   const call = (width, max, fn) => {
@@ -126,9 +129,9 @@ export async function wasmModel() {
     primaries: (t) => (generic(t) ? [] : call(2, 64, (at) => x.cft_primaries(T(t), at, 64)).map(([h, hb]) => ({ h, hb }))),
     virasoroPrimaries: (t, R, D, max = 4000) => call(3, max, (at) => x.cft_virasoro_primaries(T(t), R, D, at, max)).map(([h, hb, count]) => ({ h, hb, count })),
     // the Primaries keyboard (2dcft-keys.h): theory t's keys at radius R from middle C up, the identity's first, each
-    // { probe, primary: { m, n, sector, index }, h, hb }; the circle's 2pq classes at R² = p/q, [{ h, hb }]; and R² as
+    // { probe, primary: { m, n, sector, index, pair }, h, hb } (pair: O + Ō); the circle's 2pq classes at R² = p/q, [{ h, hb }]; and R² as
     // p/q in lowest terms with 2pq ≤ 128, { p, q }, or null
-    keys: (t, R = 1) => call(7, 49, (at) => x.cft_keys(T(t), R, at, 49)).map(([p, m, n, sector, index, h, hb]) => ({ probe: PROBES[p], primary: { m, n, sector, index }, h, hb })),
+    keys: (t, R = 1) => call(7, 49, (at) => x.cft_keys(T(t), R, at, 49)).map(([p, m, n, code, index, h, hb]) => ({ probe: PROBES[p], primary: operatorOf(m, n, code, index), h, hb })),
     circleClasses: (p, q, max = 256) => call(2, max, (at) => x.cft_circle_classes(p, q, at, max)).map(([h, hb]) => ({ h, hb })),
     rationalSquare(R) { return x.cft_rational_square(R, s.at) ? (([p, q]) => ({ p, q }))(s.f64(2)) : null; },
     // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
