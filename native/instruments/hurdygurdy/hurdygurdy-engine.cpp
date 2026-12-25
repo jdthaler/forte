@@ -253,6 +253,8 @@ void HurdyGurdyEngine::run(float *Lo, float *Ro, int n) {
   double e = 0;
   for (int m = 0; m < M; m++) e += q1[m] * q1[m];
   bodyE = e;
+  for (Biquad &b : hp) b.settle();
+  mass.settle();
   retire();
   if (messages && t - lastPost >= POST_EVERY) report();
 }

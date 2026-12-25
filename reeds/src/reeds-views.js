@@ -1,6 +1,7 @@
 // reeds-views.js — the slow-motion reed and slot, and the pickup's C(y).
 
 import { fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { capAt, SLOT_GEOM, PICKUP } from './reeds-data.js';
 import { makeSlot, placeReed, relax } from './slot-field.js';
 
@@ -9,7 +10,8 @@ const mmFmt = (v) => `${v.toFixed(2)} mm`;
 // ---------------------------------------------------------------------------
 // Side view of the reed, hammer and comb, and the slot end-on with its field.
 export class MotionView {
-  constructor(canvas) {
+  constructor(canvas, shell) {
+    this.shell = shell; this.hands = handles(shell, canvas);
     this.cv = canvas; this.D = null; this.yNow = null; this.slot = null; this.img = null;
     this.t0 = performance.now();
     animate(() => this.draw(), canvas);
@@ -45,6 +47,7 @@ export class MotionView {
   draw() {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
+    this.hands.begin(ctx);
     const D = this.D, muted = css('--muted');
     if (!D) {
       ctx.fillStyle = muted; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -95,7 +98,9 @@ export class MotionView {
     ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'left';
     ctx.fillText(`t = ${(tSim * 1000).toFixed(2)} ms · height ×${(sy / sx).toFixed(0)}`, 8, 14);
     ctx.fillText(`reed ${(info.L * 1000).toFixed(1)} mm · solder ${(info.M * 1000).toFixed(info.M < 1e-4 ? 3 : 2)} g`, 8, 28);
-    ctx.textAlign = 'center';
+    this.hands.handle({ x: xc1, y: Y(-y0), params: ['offset'], cursor: 'ns-resize', set: (nx, ny) => ({ offset: ((ny - yc) / sy) * 1e3 }) });
+    this.hands.handle({ x: X(this.shell.P.strike * info.L), y: h - 24, params: ['strike'], cursor: 'ew-resize', set: (nx) => ({ strike: (nx - xb) / Lpx }) });
+    ctx.fillStyle = muted; ctx.textAlign = 'center';
     ctx.fillText('comb', (xc0 + xc1) / 2, Y(-y0 - t / 2) + 13);
     ctx.fillText('hammer', xh, h - 4);
 
@@ -134,7 +139,8 @@ export class MotionView {
 // ---------------------------------------------------------------------------
 // C(y) with the swing band, and the comb voltage it makes.
 export class PickupView {
-  constructor(canvas, motion) {
+  constructor(canvas, motion, shell) {
+    this.shell = shell; this.hands = handles(shell, canvas);
     this.cv = canvas; this.motion = motion; this.D = null;
     animate(() => this.draw(), canvas);
   }
@@ -142,6 +148,7 @@ export class PickupView {
   draw() {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
+    this.hands.begin(ctx);
     const D = this.D;
     if (!D) return;
     const muted = css('--muted'), grid = css('--grid'), accent = css('--accent'), acc2 = css('--accent-2');
@@ -179,6 +186,7 @@ export class PickupView {
     ctx.stroke(); ctx.setLineDash([]);
     // rest height and the reed's position now (from the slow-motion view)
     ctx.strokeStyle = acc2; ctx.beginPath(); ctx.moveTo(X(y0), top); ctx.lineTo(X(y0), mid - 12); ctx.stroke();
+    this.hands.handle({ x: X(y0), y: mid - 16, params: ['offset'], cursor: 'ew-resize', area: [pad, top, w - pad, mid - 12], set: (x) => ({ offset: (((x - pad) * 2 * span) / (w - 2 * pad) - span) * 1e3 }) });
     if (this.motion.yNow !== null && this.motion.D) {
       const yy = y0 + this.motion.yNow;
       ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(yy), Yc(capAt(T, yy).C), 4, 0, 2 * Math.PI); ctx.fill();

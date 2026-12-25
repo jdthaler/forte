@@ -181,6 +181,8 @@ export function rotarySelector(labels, pick) {
     // (six positions or more put two legends near the top, under 50 px apart: they lean out more)
     const out = n >= 6 ? 12 * Math.sign(s) * (1 - Math.abs(s)) : 0;
     leg.style.left = `${cx + (54 + 10 * Math.abs(s)) * s + out}px`; leg.style.top = `${cy - 50 * c}px`;
+    // (beside its dot a long one starts clear of it: Cathedral)
+    if (Math.abs(c) < 0.5) { const x = (18 + 10 * Math.abs(s)) * Math.abs(s) - 6; leg.style.transform = `translate(${s > 0 ? `max(-50%, -${x}px)` : `min(-50%, calc(${x}px - 100%))`}, -50%)`; }
     leg.addEventListener('click', () => pick(i));
     el.append(dot, leg); dots.push(dot); legs.push(leg);
   });

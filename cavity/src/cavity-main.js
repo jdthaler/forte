@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './cavity-instrument.js';
 import { wasmModel, BAND_NAMES } from './cavity-wasm.js';
 
@@ -48,9 +49,11 @@ function update() {
 
 // The cells, in section along the beam: each cell's accelerating field (its arrow and glow, in
 // slow motion: the field turns once a second instead of f times), the bunch crossing, a quench.
+const cellHands = handles(shell, $('#cells'));
 animate(() => {
   const { ctx, w, h } = fit($('#cells'));
   ctx.clearRect(0, 0, w, h);
+  cellHands.begin(ctx);
   const P = shell.P, N = Math.round(P.cells), cy = h / 2;
   const pipe = Math.max(10, w * 0.05), L = w - 2 * pipe - 12, d = L / N, x0 = 6 + pipe;
   const Re = Math.min(h / 2 - 8, d * 1.05), Ri = Re * 0.39; // TESLA's equator and iris radii, 103.3 and 35 mm
@@ -91,6 +94,10 @@ animate(() => {
     ctx.lineTo(xc + len - Math.sign(len) * 5, cy - 4); ctx.moveTo(xc + len, cy); ctx.lineTo(xc + len - Math.sign(len) * 5, cy + 4);
     ctx.stroke();
   }
+  // the beam's path, off the axis by the offset
+  const yPath = cy - P.offset * Ri;
+  ctx.globalAlpha = 0.5; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(6, yPath); ctx.lineTo(w - 6, yPath); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  cellHands.handle({ x: 6 + pipe / 2, y: yPath, params: ['offset'], cursor: 'ns-resize', set: (x, y) => ({ offset: (cy - y) / Ri }) });
   // the bunch: it crosses in a few tenths of a second, in slow motion
   const age = (performance.now() - struck) / 1000;
   if (age < 0.7) {

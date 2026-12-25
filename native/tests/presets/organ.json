@@ -5,7 +5,7 @@
   "instrumentVersion": "0.8.0",
   "presets": [
     {
-      "name": "Single wheel — 00 8000 000, dry",
+      "name": "One wheel, dry: 00 8000 000",
       "values": {
         "tuning": "gears",
         "mains": 60,

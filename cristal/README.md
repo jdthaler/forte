@@ -233,7 +233,7 @@ phase, so they sweep across the harmonics: a sparkle in the highs.
 - **The rod lower on its stem** (30 %): C3–G3 waver between two modes.
 - **The radiators**: *The bare collector* is faint and thin; the cones give
   the body; the flame a metallic halo.
-- **The whiskers** (*Swaying whiskers*, high notes): harmonics that come
+- **The whiskers** (*Steel whiskers alone, swaying*, high notes): harmonics that come
   and go.
 
 ## Files

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const sci = (v) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)}×10${String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
 const mpa = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} kPa` : v < 1000 ? `${v.toPrecision(2)} MPa` : `${(v / 1000).toFixed(1)} GPa`);
@@ -78,16 +79,62 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Bronze gong: bell when soft, crash when hard', p: {} },
-  { name: 'Tam-tam: thin, big soft beater, off centre', p: { thick: 0.004, mass: 0.15, hardness: 1, strike: 0.3, speed: 4 } },
-  { name: 'Opera gong, pitch bends up (2.5 h dome, centre)', p: { rise: 2.5, strike: 0.03 } },
-  { name: 'Opera gong, pitch bends down (flat, centre)', p: { rise: 0, strike: 0.03, speed: 5.5 } },
-  { name: 'Thick bronze: stays linear (a bell plate)', p: { thick: 0.03, hardness: 20 } },
-  { name: 'Steel sheet struck near the rim', p: { material: 'steel', thick: 0.005, strike: 0.75, hardness: 300 } },
-  { name: 'Clamped rim (held, free to slide in its plane)', p: { bc: 'clamped', strike: 0.2 } },
-  { name: 'Struck dead centre (no asymmetric modes)', p: { strike: 0 } },
-  { name: 'Perfectly round: the twins in tune, no shimmer', p: { asym: 0 } },
-  { name: 'Aluminium gong: light, and quick to die', p: { material: 'aluminium' } },
-  { name: 'Wind gong: thin and flat, struck near the rim', p: { thick: 0.004, rise: 0, strike: 0.8, hardness: 2, speed: 4 } },
-  { name: 'A hand on the gong: choked on release', p: { release: 30 } },
+  ...under('Gongs and tam-tams', [
+    { name: 'Bronze gong: bell when soft, crash when hard', p: {} },
+    { name: 'Tam-tam: thin, a big soft beater, off centre', p: { thick: 0.004, mass: 0.15, hardness: 1, strike: 0.3, speed: 4 } },
+    { name: 'A metre-wide tam-tam, struck on its centre', p: { thick: 0.003, rise: 0.2, strike: 0.03, mass: 0.25, hardness: 0.4, speed: 3 } },
+    { name: 'A 60 cm gong, dished 5 mm: a deep hum', p: { thick: 0.0067, rise: 2.5, strike: 0.05, mass: 0.2, hardness: 0.4, speed: 7 } },
+    { name: 'Wind gong: thin and flat, struck near the rim', p: { thick: 0.004, rise: 0, strike: 0.8, hardness: 2, speed: 4 } },
+    { name: 'Dinner gong: a round, mellow note', p: { thick: 0.015, hardness: 2, mass: 0.3, strike: 0.2, speed: 12, asym: 1.2 } },
+    { name: 'A low gong that sways: two tones, one slow beat', p: { asym: 0.4, strike: 0.6, strikeAngle: 22, hardness: 0.5, mass: 0.3, speed: 8, eta: 3e-5, thick: 0.02, listen: 0.2, release: 15 } },
+    { name: 'Ear close to a tam-tam: the hum under the crash', p: { thick: 0.003, rise: 0.2, listen: 0, strike: 0.6, hardness: 30, mass: 0.02, speed: 6 } },
+  ]),
+  ...under('Opera gongs', [
+    { name: 'Small opera gong: the pitch slides up', p: { thick: 0.014, rise: 1.4, strike: 0, speed: 10, mass: 0.1, hardness: 3, asym: 0.2 } },
+    { name: 'Large opera gong: the pitch slides down', p: { thick: 0.013, rise: 0, strike: 0.03, speed: 10, mass: 0.15 } },
+    { name: 'Dome of 0.95 h: struck hard, the pitch stays', p: { rise: 0.95, strike: 0, speed: 5.5 } },
+  ]),
+  ...under('Small gongs and plates', [
+    { name: 'Steel gong from Sarawak: a hard, clear ring', p: { thick: 0.0145, rise: 2, material: 'steel', hardness: 20, strike: 0.05, mass: 0.25, speed: 12, asym: 1 } },
+    { name: 'Kkwaenggwari: a wooden beater, a quick hand', p: { thick: 0.011, rise: 0.3, hardness: 2000, strike: 0.25, mass: 0.08, speed: 8, release: 0.1 } },
+    { name: 'Gangsa with a stick: bright, then stopped', p: { thick: 0.02, rise: 0, hardness: 1000, strike: 0.5, mass: 0.04, speed: 7, release: 0.3, asym: 1.5 } },
+    { name: 'Gangsa with the palms: a soft drum', p: { thick: 0.02, rise: 0, hardness: 0.1, strike: 0.4, mass: 0.3, speed: 12, release: 0.15, asym: 1.5 } },
+    { name: 'Gold pan: a flat steel bottom, held at its rim', p: { thick: 0.0046, rise: 0, material: 'steel', bc: 'clamped', strike: 0.3, hardness: 5, mass: 0.08, speed: 5 } },
+    { name: 'Anvil: thick steel held in a frame', p: { material: 'steel', thick: 0.03, bc: 'clamped', hardness: 3000, mass: 0.04, strike: 0.4, release: 0.3, listen: 0.2, speed: 12 } },
+    { name: 'Thick plate, hard tip: a ringing chime', p: { thick: 0.03, hardness: 3000, mass: 0.02, strike: 0.9, thermal: 0, rise: 0, asym: 0.2 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Soft gong vibraphone: pure and in tune', p: { material: 'aluminium', thick: 0.025, hardness: 3, mass: 0.05, strike: 0, speed: 12, eta: 2e-5, thermal: 0.1, asym: 0, radiation: 0.5, release: 0.5 } },
+    { name: 'Talking gong: a slow climb of an octave', p: { rise: 4, strike: 0, speed: 12, thick: 0.008, mass: 0.15, release: 0.3 } },
+    { name: 'Falling tom: a thin plate that dives an octave', p: { rise: 0, eta: 0.006, hardness: 3, strike: 0, speed: 12, thick: 0.006, listen: 0, release: 0.5, mass: 0.1 } },
+    { name: 'Choked stabs: hit, crash, silence', p: { release: 0.1, hardness: 30, speed: 10, thick: 0.007, strike: 0.4 } },
+    { name: 'Thunder sheet: thin steel, a big soft beater', p: { material: 'steel', thick: 0.0055, rise: 0, hardness: 0.6, mass: 0.3, strike: 0.85, speed: 4, release: 10 } },
+    { name: 'Ice: domed aluminium and a plastic mallet', p: { material: 'aluminium', thick: 0.012, rise: 3.5, hardness: 1500, mass: 0.02, strike: 0.3, listen: 1, speed: 6 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Thick bronze: stays linear, like a bell plate', p: { thick: 0.03, hardness: 20 } },
+    { name: 'Steel sheet struck near the rim', p: { material: 'steel', thick: 0.005, strike: 0.75, hardness: 300 } },
+    { name: 'Clamped rim: a bronze plate held all round', p: { bc: 'clamped', strike: 0.2 } },
+    { name: 'Aluminium gong: light, and quick to die', p: { material: 'aluminium' } },
+    { name: 'A bronze drumhead, its rim clamped', p: { bc: 'clamped', thick: 0.004, rise: 0, speed: 5, hardness: 3, mass: 0.15, strike: 0.4 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'A hand on the gong: choked on release', p: { release: 0.12 } },
+    { name: 'A knitting needle on the edge of a tam-tam', p: { thick: 0.004, hardness: 3000, mass: 0.01, strike: 0.95, listen: 0.3, speed: 7 } },
+    { name: 'Only the hum: a soft beater on the rim', p: { strike: 0.95, hardness: 0.3, speed: 6, listen: 0, rise: 2 } },
+    { name: 'A deep dome: rings clear, then shatters', p: { rise: 3, thick: 0.006, speed: 8, strike: 0.05 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Struck dead centre: one clear tone', p: { strike: 0 } },
+    { name: 'Perfectly round: no shimmer', p: { asym: 0 } },
+    { name: 'Lopsided by 3 %: every note beats', p: { asym: 3, strikeAngle: 45, strike: 0.5, speed: 5, listen: 0.4 } },
+    { name: 'A lopsided gong: the note flutters', p: { asym: 3, strike: 0.65, strikeAngle: 22, hardness: 1, speed: 7, mass: 0.15, thick: 0.015, listen: 0.3, eta: 5e-5 } },
+    { name: 'Struck on its own node: the strike tone vanishes', p: { strike: 0.68, speed: 3, rise: 0, asym: 0.2, listen: 0.3 } },
+    { name: 'Dome of 0.8 h: the note wakes an octave below', p: { rise: 0.8, strike: 0.05, listen: 0, asym: 0, hardness: 2, mass: 0.1 } },
+    { name: 'As lossy as wood: a thud with a pitch', p: { eta: 0.01, thick: 0.02, hardness: 30, speed: 12 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'A gong with nothing to lose: it hardly fades', p: { eta: 1e-5, thermal: 0, radiation: 0, thick: 0.02, hardness: 8, speed: 6, release: 30, asym: 0.3 } },
+    { name: 'A gong that loses nothing: the energy wanders', p: { radiation: 0, thermal: 0, eta: 1e-5, listen: 0, speed: 7 } },
+  ]),
 ];

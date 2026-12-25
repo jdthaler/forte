@@ -78,7 +78,7 @@ const demos = [
   ['06-the-singers-formant', formant],
   ['07-a-sopranos-high-ee-jaw-shut-then-open', soprano],
   ['08-bass-to-child', singers],
-  ['09-daisy-bell-as-in-1961', () => daisy(preset('Straight tone'), 0.42)],
+  ['09-daisy-bell-as-in-1961', () => daisy(P({ vibrato: 0, jitter: 0, vowel: 2, losses: 0.6 }), 0.42)],
 ];
 
 const only = process.argv.slice(2);

@@ -7,6 +7,7 @@ import { INSTRUMENT } from './blackhole-instrument.js';
 import { fmtSpin, spinFromU } from './ringdown-params.js';
 import { wasmModel } from './blackhole-wasm.js';
 import { SpectrogramView, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { drawPlane, drawKerr, WaveView, Lazy } from './ringdown-viz.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { unfocus } from '../../shared/focus.js';
@@ -42,7 +43,7 @@ const P = () => shell.P;
 // focus key: views
 
 const wave = new WaveView($('#wave'));
-const plane = new Lazy($('#plane')), kerr = new Lazy($('#kerr'));
+const plane = new Lazy($('#plane'), handles(shell, $('#plane'))), kerr = new Lazy($('#kerr'), handles(shell, $('#kerr')));
 let focusVoice = null, focusDue = false;
 // Views follow the last key played. A chord's keys arrive together, so the
 // work is done once, on the next animation frame.
@@ -62,7 +63,7 @@ function renderFocus() {
 
 function showInfo(v) {
   const i = v.info, m220 = v.modes.find((m) => m.l === 2 && m.m === 2 && m.n === 0);
-  $('#bh-title').textContent = `The black hole under ${noteName(v.key)}`;
+  $('#bh-title').textContent = noteName(v.key);
   $('#plane-read').textContent = `${fmtSpin(P().spinU)} · q = ${P().massRatio.toFixed(2)} · ι = ${P().inclination.toFixed(0)}°`;
   const rows = [
     ['Mass', `${i.Msun.toFixed(1)} M☉`],
@@ -84,8 +85,8 @@ function showInfo(v) {
 
 // Views redraw only when something changed, and only while visible.
 const lvl = (m) => Math.hypot(m.cpr, m.cpi) + Math.hypot(m.cxr, m.cxi);
-plane.draw = () => drawPlane(plane.cv, model.bank, spinFromU(P().spinU), focusVoice.modes.map((m) => ({ l: m.l, m: m.m, n: m.n, level: lvl(m) })));
-kerr.draw = () => drawKerr(kerr.cv, spinFromU(P().spinU), P().inclination);
+plane.draw = () => drawPlane(plane.cv, model.bank, spinFromU(P().spinU), focusVoice.modes.map((m) => ({ l: m.l, m: m.m, n: m.n, level: lvl(m) })), plane.hands);
+kerr.draw = () => drawKerr(kerr.cv, spinFromU(P().spinU), P().inclination, kerr.hands);
 function frame() {
   if (focusDue) renderFocus();
   if (focusVoice) { plane.frame(); kerr.frame(); }

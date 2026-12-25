@@ -4,6 +4,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const ms = (v) => (v < 0.01 ? `${(v * 1000).toFixed(1)} ms` : `${(v * 1000).toFixed(0)} ms`);
@@ -57,16 +58,60 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Canary whistle (Hopf onset)', p: {} },
-  { name: 'Canary trill: a mini-breath a syllable', p: { syllable: 'trill', rate: 12, duty: 0.55 } },
-  { name: 'Zebra finch: born at zero frequency (SNILC)', p: { tension: 0, drive: 0.03, track: false, oec: 4000, q: 3, trachea: 3.5, reflect: 0.85 } },
-  { name: 'Upsweeps', p: { syllable: 'up', rate: 6, duty: 0.7, sweep: 0.6 } },
-  { name: 'Downsweeps', p: { syllable: 'down', rate: 5, duty: 0.75, sweep: 0.6 } },
-  { name: 'Warble', p: { syllable: 'warble', rate: 9, sweep: 0.35 } },
-  { name: 'Fast trill (25 a second)', p: { syllable: 'trill', rate: 25, duty: 0.5, inhale: 0.004, exhale: 0.006 } },
-  { name: 'Buzzy calls: trill near the saddle-node', p: { syllable: 'trill', rate: 7, duty: 0.6, tension: 0.05, drive: 0.02, track: false, oec: 3500, q: 2.5 } },
-  { name: 'Sweeps across the bifurcation', p: { syllable: 'down', rate: 3, duty: 0.85, tension: 0.3, sweep: 0.9, drive: 0.05, track: false, oec: 3000, q: 1.5 } },
-  { name: 'Long trachea (12 cm)', p: { trachea: 12, reflect: 0.9, track: false, oec: 2000, q: 1.2, tension: 0.15, drive: 0.06 } },
-  { name: 'Turbulent, near onset', p: { drive: 0.012, noise: 0.03 } },
-  { name: 'Hard breath: wide, fast swings', p: { drive: 0.4, q: 1, track: false, oec: 5000 } },
+  ...under('Birds', [
+    { name: 'Canary whistle (Hopf onset)', p: {} },
+    { name: 'Canary trill: a mini-breath a syllable', p: { syllable: 'trill', rate: 12, duty: 0.55 } },
+    { name: 'Canary’s courting phrase: 17 broad sweeps a second', p: { syllable: 'down', rate: 17, duty: 0.5, sweep: 0.9, tension: 0.55, q: 1.5, inhale: 0.004, exhale: 0.006 } },
+    { name: 'Zebra finch: born at zero frequency (SNILC)', p: { tension: 0, drive: 0.03, track: false, oec: 4000, q: 3, trachea: 3.5, reflect: 0.85 } },
+    { name: 'Northern cardinal: long whistled slurs', p: { syllable: 'down', rate: 1.8, duty: 0.85, sweep: 0.9, tension: 0.7, q: 5, inhale: 0.02, exhale: 0.03 } },
+    { name: 'Great kiskadee: the breath alone bends the pitch', p: { syllable: 'trill', rate: 1.6, duty: 0.7, tension: 0.02, drive: 0.2, inhale: 0.15, exhale: 0.2, track: false, oec: 2500, q: 1 } },
+    { name: 'Rufous-collared sparrow: the closing trill', p: { syllable: 'down', rate: 9, duty: 0.5, sweep: 0.9, tension: 0.9, q: 5, inhale: 0.005, exhale: 0.008 } },
+    { name: 'Hermit thrush: flute tones, just intonation', p: { tension: 1, q: 8, inhale: 0.05, exhale: 0.12, drive: 0.06, temperament: 'just', venue: 'recital', room: 0.45 } },
+    { name: 'Winter wren: 36 notes a second', p: { syllable: 'up', rate: 36, duty: 0.7, sweep: 0.9, tension: 0.6, inhale: 0.002, exhale: 0.002 } },
+    { name: 'Nightjar’s churr: 32 notes a second', p: { syllable: 'trill', rate: 32, inhale: 0.004, exhale: 0.006, tension: 0.1, drive: 0.05, track: false, oec: 1900, q: 1.5 } },
+    { name: 'A crow’s caw', p: { syllable: 'trill', rate: 1.5, duty: 0.5, tension: -0.05, drive: 0.12, noise: 0.05, trachea: 10, reflect: 0.9, track: false, oec: 1500, q: 1, inhale: 0.03, exhale: 0.05 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Whistling lead: a slow breath and a vibrato', p: { syllable: 'warble', rate: 5.3, sweep: 0.05, tension: 0.8, inhale: 0.05, exhale: 0.1, noise: 0.008, q: 1.2 } },
+    { name: 'Reedy lead: labia near the saddle-node', p: { tension: 0.02, drive: 0.12, track: false, oec: 1300, q: 1.2, trachea: 6, reflect: 0.6, noise: 0.004 } },
+    { name: 'Buzzing bass: a giant bird’s throat', p: { tension: -0.1, drive: 0.05, track: false, oec: 500, q: 0.9, trachea: 12, reflect: 0.85, inhale: 0.004, exhale: 0.04 } },
+    { name: 'Vowel bass: a mouth that rings at 900 Hz', p: { tension: 0, drive: 0.03, track: false, oec: 900, q: 9, trachea: 12, reflect: 0, inhale: 0.004 } },
+    { name: 'Tremolo: 14 reedy strokes a second', p: { syllable: 'trill', rate: 14, duty: 0.8, tension: 0.05, drive: 0.05, track: false, oec: 1800, q: 1, inhale: 0.003, exhale: 0.008 } },
+    { name: 'A low hoot, breathed slowly in', p: { syllable: 'warble', rate: 7, sweep: 0.06, inhale: 0.12, exhale: 0.2, q: 6, noise: 0.008, drive: 0.05 } },
+    { name: 'Hoots from the woods at night', p: { tension: 1, trachea: 12, reflect: 0.9, inhale: 0.06, exhale: 0.12, q: 1, syllable: 'trill', rate: 1, duty: 0.45, noise: 0.012, venue: 'hall', room: 0.6 } },
+  ]),
+  ...under('Syllables', [
+    { name: 'Upsweeps: the tension climbs in each syllable', p: { syllable: 'up', rate: 6, duty: 0.7, sweep: 0.6 } },
+    { name: 'Downsweeps: the tension lets go in each syllable', p: { syllable: 'down', rate: 5, duty: 0.75, sweep: 0.6 } },
+    { name: 'Warble: one breath, the pitch rocking', p: { syllable: 'warble', rate: 9, sweep: 0.35 } },
+    { name: 'Fast trill (25 a second)', p: { syllable: 'trill', rate: 25, duty: 0.5, inhale: 0.004, exhale: 0.006 } },
+    { name: 'Slow downslurs through a mouth that follows', p: { syllable: 'down', rate: 2.2, duty: 0.8, sweep: 0.9, tension: 0.6, q: 6, inhale: 0.03, exhale: 0.04 } },
+    { name: 'Siren: one long rise a second', p: { syllable: 'up', rate: 1, sweep: 0.9, duty: 0.95 } },
+    { name: 'Falling zaps: two a second', p: { syllable: 'down', rate: 2, sweep: 0.9, duty: 0.5, inhale: 0.002, exhale: 0.02, tension: 0.6 } },
+    { name: 'Robot chatter: 13 upsweeps a second', p: { syllable: 'up', rate: 13, sweep: 0.9, track: false, oec: 2500, tension: 0.35 } },
+    { name: 'Ticks: a dry pulse, eight a second', p: { syllable: 'trill', duty: 0.15, tension: -0.1, drive: 0.03, inhale: 0.002, exhale: 0.004, track: false, oec: 2200, q: 3 } },
+    { name: 'Insect: 40 pulses a second', p: { syllable: 'trill', rate: 40, duty: 0.4, tension: 0.6, drive: 0.3, inhale: 0.002, exhale: 0.003 } },
+    { name: 'Dawn chorus: hold a high chord', p: { syllable: 'warble', rate: 3, sweep: 0.6, tension: 0.6, noise: 0.012, drive: 0.12, venue: 'hall', room: 0.6 } },
+  ]),
+  ...under('How a note is born', [
+    { name: 'Slow breath, Hopf onset: it swells from nothing', p: { inhale: 0.2, exhale: 0.2, noise: 0.001 } },
+    { name: 'Slow breath, saddle-node: clicks become a note', p: { tension: 0, drive: 0.03, inhale: 0.2, exhale: 0.2, noise: 0.001, track: false, q: 3, reflect: 0.85 } },
+    { name: 'Barely past the saddle-node: a buzz of clicks', p: { tension: -0.1, drive: 0.005, noise: 0, track: false, oec: 5000, q: 1, reflect: 0.3 } },
+    { name: 'Buzzy calls: trill near the saddle-node', p: { syllable: 'trill', rate: 7, duty: 0.6, tension: 0.05, drive: 0.02, track: false, oec: 3500, q: 2.5 } },
+    { name: 'Sweeps across the bifurcation', p: { syllable: 'down', rate: 3, duty: 0.85, tension: 0.3, sweep: 0.9, drive: 0.05, track: false, oec: 3000, q: 1.5 } },
+    { name: 'Barely past a Hopf onset, in rough air: it rasps', p: { drive: 0.012, noise: 0.03 } },
+    { name: 'Turbulence flips the labia on and off: a sputter', p: { tension: 0, drive: 0.01, noise: 0.05, track: false, oec: 3500 } },
+    { name: 'Hard, slow breath: pitch climbs with the pressure', p: { tension: 0.3, drive: 0.4, inhale: 0.2, exhale: 0.25, q: 3, noise: 0.001 } },
+    { name: 'Hard breath: wide, fast swings', p: { drive: 0.4, q: 1, track: false, oec: 5000 } },
+    { name: 'Sputtering engine: rough breath, slack labia', p: { tension: -0.2, drive: 0.01, noise: 0.05, track: false, oec: 700, q: 1, trachea: 10 } },
+  ]),
+  ...under('The mouth and the windpipe', [
+    { name: 'Zebra finch, mouth tuned: the buzz whistles', p: { tension: 0, drive: 0.03, q: 8, reflect: 0.85 } },
+    { name: 'The mouth held still: one harmonic lights up', p: { tension: -0.1, drive: 0.01, track: false, oec: 2000, q: 12, reflect: 0, noise: 0.001 } },
+    { name: 'Bare syrinx: no windpipe, hardly a mouth', p: { tension: 0.05, track: false, oec: 1500, q: 0.7, reflect: 0, trachea: 1 } },
+    { name: 'Long trachea (12 cm)', p: { trachea: 12, reflect: 0.9, track: false, oec: 2000, q: 1.2, tension: 0.15, drive: 0.06 } },
+  ]),
+  ...under('Beyond a songbird', [
+    { name: 'Warble at 40 a second: a wobble becomes a colour', p: { syllable: 'warble', rate: 40, sweep: 0.6, q: 1 } },
+  ]),
 ];

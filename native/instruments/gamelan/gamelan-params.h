@@ -109,36 +109,80 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::instrument, 1}, {p::ombak, 0}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::instrument, 4}, {p::ombak, 0}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::ombak, 0}, {p::damping, 2}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::damping, 2}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::instrument, 3}, {p::damping, 2}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::instrument, 3}, {p::damping, 2}, {p::curvature, 0}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::ombak, 8}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::ombak, 2}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::along, 0}, {p::across, 0}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::across, 0.8}, {p::along, 0.4}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::thick, 2.5}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::tubes, 0}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::damping, 2}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::laras, 1}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::ombak, 8}, {p::temperament, 9}, {p::cents2, -33.3}, {p::cents4, 9}, {p::cents7, 20}, {p::cents9, 19}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::ombak, 6.5}, {p::mallet, 0.8}, {p::thick, 0.7}, {p::along, 0.25}, {p::damping, 1}, {p::hand, 0.06}, {p::t60, 5}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::instrument, 4}, {p::ombak, 7}, {p::mallet, 0.6}, {p::damping, 1}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::ombak, 2}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::instrument, 1}, {p::ombak, 0}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::ombak, 0}, {p::mallet, 3.5}, {p::thick, 0.35}, {p::tubes, 1.4}, {p::damping, 1}, {p::hand, 0.25}, {p::t60, 9}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::instrument, 1}, {p::ombak, 0}, {p::thick, 2.4}, {p::mallet, 0.4}, {p::along, 0.35}, {p::pitch, 2}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::instrument, 4}, {p::ombak, 0}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::ombak, 0}, {p::damping, 2}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::damping, 2}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::ombak, 0}, {p::mallet, 0.5}, {p::damping, 2}, {p::gongStrike, 0.18}, {p::curvature, 2}, {p::t60, 8}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::ombak, 0}, {p::gongStrike, 0.7}, {p::mallet, 1.6}, {p::t60, 3}, {p::hand, 0.06}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::ombak, 8}, {p::mallet, 1.8}, {p::gongStrike, 1}, {p::damping, 1}, {p::hand, 0.05}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::instrument, 2}, {p::damping, 2}, {p::ombak, 1.5}, {p::mallet, 2.2}, {p::t60, 20}, {p::laras, 1}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::instrument, 3}, {p::damping, 2}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::instrument, 3}, {p::damping, 2}, {p::mallet, 1.3}, {p::t60, 20}, {p::gongBeat, 1.2}, {p::curvature, 3}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::instrument, 3}, {p::damping, 2}, {p::curvature, 0}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::instrument, 3}, {p::damping, 2}, {p::gongStrike, 0.8}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::instrument, 3}, {p::damping, 2}, {p::gongBeat, 0}, {p::curvature, 3}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::laras, 1}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::laras, 1}, {p::ombak, 3}, {p::mallet, 3}, {p::tubes, 1.6}, {p::damping, 1}, {p::hand, 0.5}, {p::t60, 9}, {p::across, 0}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::laras, 1}, {p::instrument, 1}, {p::ombak, 0}, {p::damping, 1}, {p::hand, 0.03}, {p::t60, 1.2}, {p::mallet, 0.4}, {p::along, 0.45}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::instrument, 4}, {p::laras, 1}, {p::ombak, 4}, {p::mallet, 1.7}, {p::damping, 2}, {p::t60, 14}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::along, 0}, {p::across, 0}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::across, 0.8}, {p::along, 0.4}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::ombak, 0}, {p::along, 0}, {p::across, 0}, {p::mallet, 4}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::ombak, 0.5}, {p::damping, 2}, {p::t60, 12}, {p::mallet, 3}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::ombak, 1.5}, {p::along, 0.7}, {p::across, 0}, {p::tubes, 0}, {p::rolloff, 0}, {p::t60, 10}, {p::damping, 2}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::ombak, 15}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::tubes, 0}, {p::ombak, 0}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::tubes, 2}, {p::ombak, 0}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::thick, 2.5}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::thick, 0.25}, {p::along, 0.6}, {p::across, 0.05}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::instrument, 1}, {p::ombak, 1}, {p::rolloff, 0}, {p::along, 0.8}, {p::across, 0.4}, {p::damping, 2}, {p::t60, 12}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::instrument, 1}, {p::thick, 0.25}, {p::ombak, 3}, {p::along, 0.7}, {p::across, 0}, {p::damping, 1}, {p::t60, 12}, {p::rolloff, 0.4}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::t60, 0.5}, {p::rolloff, 0}};
 inline const Preset kPresets[] = {
   {"Gangsa pair: the shimmer", kPreset0, 1},
-  {"Javanese saron (no pairs)", kPreset1, 3},
-  {"The whole gamelan, by register", kPreset2, 3},
-  {"Bonang: kettle gongs on cords", kPreset3, 4},
-  {"Paired bonang (reyong)", kPreset4, 3},
-  {"Gong ageng: its own slow beat", kPreset5, 3},
-  {"A flat gong: no curvature, no beat", kPreset6, 4},
-  {"Fast shimmer (8 Hz)", kPreset7, 2},
-  {"Slow shimmer (2 Hz)", kPreset8, 2},
-  {"Struck at the centre: no 2.76", kPreset9, 3},
-  {"Struck off the axis: the bar twists", kPreset10, 3},
-  {"Thick bars: overtones flatten", kPreset11, 2},
-  {"Bars without tubes", kPreset12, 2},
-  {"Let every note ring", kPreset13, 2},
-  {"Twelve notes (the keyboard’s tuning)", kPreset14, 2},
+  {"Gong kebyar of Peliatan: 8 Hz, its own pélog", kPreset1, 7},
+  {"Gendèr wayang: wooden mallets, sléndro", kPreset2, 8},
+  {"Bali, everyone at once: fast, bright, stopped", kPreset3, 5},
+  {"Slow shimmer (2 Hz)", kPreset4, 2},
+  {"Javanese saron (no pairs)", kPreset5, 3},
+  {"Gendèr barung: padded mallets, tubes, damping", kPreset6, 8},
+  {"Gamelan Sekaten: big, low, loud sarons", kPreset7, 7},
+  {"The whole gamelan, by register", kPreset8, 3},
+  {"Bonang: kettle gongs on cords", kPreset9, 4},
+  {"Paired bonang (reyong)", kPreset10, 3},
+  {"Kulintang: a melody on a row of gongs", kPreset11, 8},
+  {"Kettles struck on the face: a clanging groove", kPreset12, 7},
+  {"Reyong on the rim: chattering accents", kPreset13, 7},
+  {"Singing kettles: soft sticks, a 1.5 Hz tide", kPreset14, 7},
+  {"Gong ageng: its own slow beat", kPreset15, 3},
+  {"Great gong as a drone: soft and very long", kPreset16, 7},
+  {"A flat gong: no curvature, no beat", kPreset17, 4},
+  {"Gong struck out on its face: a clang", kPreset18, 4},
+  {"Gong tuned 1 : 2: the octave blooms", kPreset19, 5},
+  {"Twelve notes (the keyboard’s tuning)", kPreset20, 2},
+  {"Bronze ballad: twelve notes, soft, slow shimmer", kPreset21, 9},
+  {"Staccato bronze: struck and stopped", kPreset22, 9},
+  {"Night pad: the whole gamelan left ringing", kPreset23, 7},
+  {"Struck at the centre: no 2.76", kPreset24, 3},
+  {"Struck off the axis: the bar twists", kPreset25, 3},
+  {"One bar, soft and dead centre: a pure tone", kPreset26, 5},
+  {"½ Hz: every note breathes", kPreset27, 5},
+  {"Three beats at once: 1.5, 4 and 8 Hz", kPreset28, 8},
+  {"15 Hz: the shimmer turns rough", kPreset29, 2},
+  {"One bar without its tube: quieter, longer", kPreset30, 3},
+  {"Twice the tube: louder, soon gone", kPreset31, 3},
+  {"Thick bars: overtones flatten", kPreset32, 2},
+  {"Thin bars: the overtones speak up", kPreset33, 4},
+  {"Overtones that never fade: bronze as glass", kPreset34, 8},
+  {"Paper-thin bars: a long metallic glitter", kPreset35, 9},
+  {"Dead bronze: gone in half a second", kPreset36, 3},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::mallet}, {109, p::along}, {111, p::gongStrike}, {113, p::across}, {114, p::ombak}};
@@ -157,7 +201,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Bronze bars over bamboo tubes and bossed gongs, in pélog and sléndro; in Bali every bar has a partner tuned a few hertz away, so each note shimmers as the pair beats.", .auSubtype = "Gmln",
     .vst3Id = {0x26, 0xc7, 0xf7, 0xb1, 0xed, 0xe5, 0xa8, 0x93, 0x2e, 0x54, 0x6b, 0xaa, 0x60, 0x05, 0xc8, 0xa9},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 15,
+    .presets = kPresets, .presetCount = 37,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::ombak, .modWheelMax = 15,

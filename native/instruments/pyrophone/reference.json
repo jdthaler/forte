@@ -535,7 +535,7 @@
    }
   },
   {
-   "name": "preset: Tubes that remember (key-up in the bistable band)",
+   "name": "preset: Flame pad: slow swells in a cathedral",
    "preset": 1,
    "seconds": 1.6,
    "events": [
@@ -552,33 +552,33 @@
     ]
    ],
    "summary": {
-    "peak": -14.36,
-    "rms": -21.75,
+    "peak": -16.37,
+    "rms": -25.09,
     "env": [
-     -41.25,
-     -24.26,
-     -20.11,
-     -19.98,
-     -19.95,
-     -19.98,
-     -19.94,
-     -19.96,
-     -19.93,
-     -19.93,
-     -21.84,
-     -24.51,
-     -24.98,
-     -25.02,
-     -25.03,
-     -25.04
+     -43.34,
+     -38.83,
+     -29.9,
+     -22.88,
+     -21.8,
+     -21.86,
+     -22.01,
+     -21.91,
+     -21.8,
+     -21.72,
+     -24.64,
+     -32.85,
+     -41.21,
+     -49.62,
+     -57.43,
+     -64.56
     ],
-    "partial": 260.986,
-    "centroid": 730,
-    "decay": 3.71
+    "partial": 260.492,
+    "centroid": 1007,
+    "decay": 19.25
    }
   },
   {
-   "name": "preset: Just past threshold: slow sighs",
+   "name": "preset: Flame flute: breathy, wide glass, quick to speak",
    "preset": 2,
    "seconds": 1.6,
    "events": [
@@ -595,34 +595,378 @@
     ]
    ],
    "summary": {
-    "peak": -28.94,
-    "rms": -42.13,
+    "peak": -13.86,
+    "rms": -23.15,
     "env": [
-     -55.94,
-     -59.45,
-     -55.65,
-     -50.04,
-     -48.1,
-     -46.95,
-     -43.69,
-     -40.79,
-     -38.06,
-     -34.72,
-     -35.81,
-     -44.09,
-     -52.84,
-     -61.79,
-     -71.13,
-     -110.84
+     -27.47,
+     -21.4,
+     -21.14,
+     -20.75,
+     -20.69,
+     -21.08,
+     -20.98,
+     -20.81,
+     -20.79,
+     -20.59,
+     -26.04,
+     -42.71,
+     -57.82,
+     -64.84,
+     -63.35,
+     -67.76
     ],
-    "partial": 260.331,
-    "centroid": 1338,
-    "decay": 29.08
+    "partial": 260.777,
+    "centroid": 866,
+    "decay": 0.58
+   }
+  },
+  {
+   "name": "preset: Slender tubes: a bright, reedy lead",
+   "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.16,
+    "rms": -21.85,
+    "env": [
+     -37.45,
+     -21.21,
+     -19.37,
+     -19.33,
+     -19.38,
+     -19.35,
+     -19.35,
+     -19.31,
+     -19.32,
+     -19.28,
+     -24.7,
+     -41.87,
+     -57.61,
+     -70.57,
+     -105.82,
+     -120
+    ],
+    "partial": 260.659,
+    "centroid": 1075,
+    "decay": 1.61
+   }
+  },
+  {
+   "name": "preset: Flames a sixth of the way up: brassy",
+   "preset": 4,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -7.59,
+    "rms": -20.18,
+    "env": [
+     -47.04,
+     -31.25,
+     -19.16,
+     -17.21,
+     -16.55,
+     -15.82,
+     -19.74,
+     -18.62,
+     -17.6,
+     -17,
+     -20.25,
+     -28.1,
+     -34.08,
+     -39.54,
+     -44.96,
+     -50.35
+    ],
+    "partial": 522.615,
+    "centroid": 1037,
+    "decay": 10.88
+   }
+  },
+  {
+   "name": "preset: Tubes that will not go out: reedy and slender",
+   "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.58,
+    "rms": -24.03,
+    "env": [
+     -42.62,
+     -30.6,
+     -22.82,
+     -21.95,
+     -22.01,
+     -21.99,
+     -21.9,
+     -21.93,
+     -21.96,
+     -21.78,
+     -24.29,
+     -27.23,
+     -27.72,
+     -27.86,
+     -27.92,
+     -27.93
+    ],
+    "partial": 260.95,
+    "centroid": 974,
+    "decay": 7.75
+   }
+  },
+  {
+   "name": "preset: Scooped notes: cold glass, quick to warm",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.55,
+    "rms": -23.42,
+    "env": [
+     -47.93,
+     -29.34,
+     -21.81,
+     -20.76,
+     -20.61,
+     -20.62,
+     -20.56,
+     -20.57,
+     -20.53,
+     -20.58,
+     -24.32,
+     -33.75,
+     -42.5,
+     -50.94,
+     -59.21,
+     -68.22
+    ],
+    "partial": 254.286,
+    "centroid": 753,
+    "decay": 8.15
+   }
+  },
+  {
+   "name": "preset: Turbulent flames: breathy",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.89,
+    "rms": -22.24,
+    "env": [
+     -30.71,
+     -20.92,
+     -20.13,
+     -19.82,
+     -19.99,
+     -20.2,
+     -20.07,
+     -19.9,
+     -19.84,
+     -19.82,
+     -22.84,
+     -31.43,
+     -39.77,
+     -47.72,
+     -55.84,
+     -61.47
+    ],
+    "partial": 260.688,
+    "centroid": 894,
+    "decay": 0.92
+   }
+  },
+  {
+   "name": "preset: Hydrogen flame low in a glass tube",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8,
+    "rms": -20.18,
+    "env": [
+     -55.57,
+     -36.96,
+     -20.94,
+     -18.05,
+     -17.42,
+     -17.16,
+     -16.84,
+     -16.76,
+     -16.82,
+     -16.75,
+     -21.03,
+     -31.99,
+     -41.04,
+     -49.8,
+     -58.6,
+     -67.09
+    ],
+    "partial": 512.556,
+    "centroid": 1027,
+    "decay": 19.73
+   }
+  },
+  {
+   "name": "preset: Rijke’s glass tube, 1859: it outlives the key",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.08,
+    "rms": -25.85,
+    "env": [
+     -43.91,
+     -29.93,
+     -24.07,
+     -23.69,
+     -23.62,
+     -23.65,
+     -23.68,
+     -23.69,
+     -23.63,
+     -23.55,
+     -25.86,
+     -28.73,
+     -29.99,
+     -31.39,
+     -33.29,
+     -35.75
+    ],
+    "partial": 251.563,
+    "centroid": 860,
+    "decay": 5.48
+   }
+  },
+  {
+   "name": "preset: Rayleigh’s iron pipe: it shook the room",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.64,
+    "rms": -21.95,
+    "env": [
+     -31.16,
+     -21.12,
+     -19.89,
+     -19.63,
+     -19.59,
+     -19.29,
+     -19.59,
+     -19.65,
+     -19.45,
+     -19.5,
+     -23.34,
+     -32.92,
+     -41.04,
+     -49.42,
+     -57.37,
+     -64.83
+    ],
+    "partial": 261.254,
+    "centroid": 947,
+    "decay": 1.58
    }
   },
   {
    "name": "preset: Flame high (68 %): the octave sings",
-   "preset": 3,
+   "preset": 11,
    "seconds": 1.6,
    "events": [
     [
@@ -665,7 +1009,7 @@
   },
   {
    "name": "preset: Flame at ⅝: octave plus subharmonic (period doubling)",
-   "preset": 4,
+   "preset": 12,
    "seconds": 1.6,
    "events": [
     [
@@ -708,7 +1052,7 @@
   },
   {
    "name": "preset: Flame low (8 %), quick flame: the octave takes over",
-   "preset": 5,
+   "preset": 13,
    "seconds": 1.6,
    "events": [
     [
@@ -750,8 +1094,180 @@
    }
   },
   {
+   "name": "preset: Slow flame near the bottom: a twelfth in each note",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.4,
+    "rms": -23.62,
+    "env": [
+     -52.34,
+     -40.08,
+     -25.96,
+     -22.37,
+     -21.12,
+     -20.21,
+     -20.09,
+     -20.01,
+     -20.02,
+     -20.03,
+     -24.24,
+     -33.98,
+     -42.58,
+     -51.09,
+     -59.84,
+     -68.21
+    ],
+    "partial": 261.609,
+    "centroid": 896,
+    "decay": 21.18
+   }
+  },
+  {
+   "name": "preset: Slow flame at ¾: Rayleigh’s rule turned over",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.31,
+    "rms": -24.65,
+    "env": [
+     -49.78,
+     -37.07,
+     -24.56,
+     -21.93,
+     -21.67,
+     -21.67,
+     -21.67,
+     -21.65,
+     -21.61,
+     -21.59,
+     -24.98,
+     -33.81,
+     -42.33,
+     -50.89,
+     -59.61,
+     -68.88
+    ],
+    "partial": 261.509,
+    "centroid": 825,
+    "decay": 14.71
+   }
+  },
+  {
+   "name": "preset: Flame at 77 %: the twelfth sings instead",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.47,
+    "rms": -19.04,
+    "env": [
+     -49.58,
+     -41.98,
+     -31.2,
+     -20.98,
+     -15.33,
+     -15.14,
+     -15.16,
+     -15.13,
+     -15.1,
+     -15.13,
+     -20.99,
+     -48.8,
+     -70.42,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 782.075,
+    "centroid": 1130,
+    "decay": 34.07
+   }
+  },
+  {
+   "name": "preset: Slender tubes, flames at 44 %: the twelfth sings",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.5,
+    "rms": -17.42,
+    "env": [
+     -43.74,
+     -36.66,
+     -28.29,
+     -17.23,
+     -13.78,
+     -13.67,
+     -13.68,
+     -13.62,
+     -13.64,
+     -13.65,
+     -19.35,
+     -44.15,
+     -66.95,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 782.02,
+    "centroid": 980,
+    "decay": 29.2
+   }
+  },
+  {
    "name": "preset: Cold glass: big warm-up drift",
-   "preset": 6,
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -793,8 +1309,223 @@
    }
   },
   {
+   "name": "preset: Lossy tubes: they speak at once and stop at once",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.87,
+    "rms": -22,
+    "env": [
+     -21.96,
+     -19.91,
+     -19.86,
+     -19.89,
+     -19.9,
+     -19.91,
+     -19.93,
+     -19.9,
+     -19.84,
+     -19.93,
+     -26.18,
+     -55.9,
+     -86.26,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 260.405,
+    "centroid": 939,
+    "decay": 0.02
+   }
+  },
+  {
+   "name": "preset: Low-loss tubes: slow to wake, long to ring",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.83,
+    "rms": -22.47,
+    "env": [
+     -49.17,
+     -40.16,
+     -27.67,
+     -20.58,
+     -19.52,
+     -19.51,
+     -19.45,
+     -19.44,
+     -19.39,
+     -19.36,
+     -21.17,
+     -25.7,
+     -29.91,
+     -34.18,
+     -38.44,
+     -42.71
+    ],
+    "partial": 262.269,
+    "centroid": 694,
+    "decay": 22.61
+   }
+  },
+  {
+   "name": "preset: Stubby flues, big flames: quick and breathy",
+   "preset": 21,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.85,
+    "rms": -20.51,
+    "env": [
+     -19.9,
+     -18.54,
+     -18.5,
+     -18.41,
+     -18.44,
+     -18.51,
+     -18.54,
+     -18.47,
+     -18.36,
+     -18.45,
+     -23.99,
+     -49.26,
+     -66.61,
+     -66.09,
+     -120,
+     -120
+    ],
+    "partial": 262.267,
+    "centroid": 999,
+    "decay": 0.11
+   }
+  },
+  {
+   "name": "preset: Wide chimneys: round, quick and nearly pure",
+   "preset": 22,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.96,
+    "rms": -21.94,
+    "env": [
+     -21.91,
+     -19.88,
+     -19.79,
+     -19.82,
+     -19.86,
+     -19.91,
+     -19.94,
+     -19.88,
+     -19.75,
+     -19.85,
+     -25.48,
+     -49.54,
+     -68.15,
+     -76.75,
+     -120,
+     -120
+    ],
+    "partial": 260.358,
+    "centroid": 787,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Narrow glass (1 : 100): thin and still",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.91,
+    "rms": -24.88,
+    "env": [
+     -51.41,
+     -35.09,
+     -22.8,
+     -21.97,
+     -21.95,
+     -21.98,
+     -21.96,
+     -21.99,
+     -21.97,
+     -21.95,
+     -27.29,
+     -47.99,
+     -69.32,
+     -114.84,
+     -120,
+     -120
+    ],
+    "partial": 261.938,
+    "centroid": 858,
+    "decay": 11.42
+   }
+  },
+  {
    "name": "preset: Hot-wire Rijke tube (short lag, wide bore, at ¼)",
-   "preset": 7,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -836,8 +1567,180 @@
    }
   },
   {
+   "name": "preset: Tubes that remember (key-up in the bistable band)",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.36,
+    "rms": -21.75,
+    "env": [
+     -41.25,
+     -24.26,
+     -20.11,
+     -19.98,
+     -19.95,
+     -19.98,
+     -19.94,
+     -19.96,
+     -19.93,
+     -19.93,
+     -21.84,
+     -24.51,
+     -24.98,
+     -25.02,
+     -25.03,
+     -25.04
+    ],
+    "partial": 260.986,
+    "centroid": 730,
+    "decay": 3.71
+   }
+  },
+  {
+   "name": "preset: Just past threshold: slow sighs",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -28.94,
+    "rms": -42.13,
+    "env": [
+     -55.94,
+     -59.45,
+     -55.65,
+     -50.04,
+     -48.1,
+     -46.95,
+     -43.69,
+     -40.79,
+     -38.06,
+     -34.72,
+     -35.81,
+     -44.09,
+     -52.84,
+     -61.79,
+     -71.13,
+     -110.84
+    ],
+    "partial": 260.331,
+    "centroid": 1338,
+    "decay": 29.08
+   }
+  },
+  {
+   "name": "preset: At the threshold: turbulence kicks it into song",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.22,
+    "rms": -36.25,
+    "env": [
+     -46.46,
+     -47.59,
+     -44.37,
+     -40.46,
+     -41.11,
+     -38.69,
+     -35.08,
+     -33.22,
+     -31.42,
+     -29.91,
+     -31.22,
+     -39.49,
+     -47.31,
+     -54.11,
+     -60.36,
+     -64.32
+    ],
+    "partial": 260.823,
+    "centroid": 1350,
+    "decay": 22.32
+   }
+  },
+  {
    "name": "preset: Heard side-on: the octave cancels, a hollow tone",
-   "preset": 8,
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.37,
+    "rms": -22.62,
+    "env": [
+     -41.34,
+     -24.33,
+     -20.25,
+     -20.13,
+     -20.09,
+     -20.13,
+     -20.09,
+     -20.1,
+     -20.07,
+     -20.07,
+     -22.98,
+     -31.3,
+     -39.85,
+     -48.37,
+     -57.02,
+     -65.54
+    ],
+    "partial": 260.967,
+    "centroid": 652,
+    "decay": 3.65
+   }
+  },
+  {
+   "name": "preset: At the top mouth: every harmonic, octave and all",
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -879,8 +1782,8 @@
    }
   },
   {
-   "name": "preset: Turbulent flames: breathy",
-   "preset": 9,
+   "name": "preset: Full flame, quiet gas: fast and bright",
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -896,29 +1799,72 @@
     ]
    ],
    "summary": {
-    "peak": -13.89,
-    "rms": -22.24,
+    "peak": -12.23,
+    "rms": -20.55,
     "env": [
-     -30.71,
-     -20.92,
-     -20.13,
-     -19.82,
-     -19.99,
-     -20.2,
-     -20.07,
-     -19.9,
-     -19.84,
-     -19.82,
-     -22.84,
-     -31.43,
-     -39.77,
-     -47.72,
-     -55.84,
-     -61.47
+     -40.84,
+     -19.66,
+     -18.27,
+     -18.19,
+     -18.17,
+     -18.16,
+     -18.15,
+     -18.18,
+     -18.18,
+     -18.17,
+     -21.29,
+     -29.84,
+     -38.22,
+     -46.76,
+     -55.18,
+     -63.81
     ],
-    "partial": 260.688,
-    "centroid": 894,
-    "decay": 0.92
+    "partial": 260.539,
+    "centroid": 791,
+    "decay": 1.3
+   }
+  },
+  {
+   "name": "preset: Embers: held chords that flicker by themselves",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -31.84,
+    "rms": -44.42,
+    "env": [
+     -47.33,
+     -48.32,
+     -46.82,
+     -44.44,
+     -45.62,
+     -42.25,
+     -41.22,
+     -40.52,
+     -39.01,
+     -41.57,
+     -44.97,
+     -51.63,
+     -58.17,
+     -61.92,
+     -62.83,
+     -65.15
+    ],
+    "partial": 260.651,
+    "centroid": 1399,
+    "decay": 13.06
    }
   }
  ]

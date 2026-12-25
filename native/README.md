@@ -108,7 +108,8 @@ JavaScript computes (`tests/js-vectors.h`) and `tests/shared-tests.cpp` compares
   0.1 s for the cathedral); until it is ready the old room plays on, and then it rings out.
 - Real-time plumbing: `queue.h` (lock-free single-producer, single-consumer), `Message` and
   `Engine::post` for what an engine tells a page, `denormals.h` (flush to zero while
-  processing), `guard.h` (shared/guard.js), and `background.h`: per-key data built on a worker
+  processing) and `settle.h` (the same by hand, once a block, for the WebAssembly, which
+  cannot), `guard.h` (shared/guard.js), and `background.h`: per-key data built on a worker
   thread (a page's `noteData`) and handed to the audio thread without locks or allocation,
   freed once no voice holds it. Without threads (WebAssembly) it builds in place.
 
@@ -119,7 +120,8 @@ description (`InstrumentInfo`, from the JavaScript descriptor by `tools/gen-nati
 clap-wrapper builds the VST3, AU v2 and standalone from the CLAP. Each plugin:
 
 - takes notes and MIDI as the pages do: velocity through a *Velocity curve* parameter (Soft,
-  Normal, Hard), the sustain pedal or Hold (CC64), sostenuto (CC66) and the soft pedal (CC67)
+  Normal, Hard), the sustain pedal or Hold (CC64; a continuous pedal
+  rests an instrument's dampers part way), sostenuto (CC66) and the soft pedal (CC67)
   where the instrument maps neither, the mod wheel (CC1), aftertouch (channel, polyphonic, and
   CLAP's pressure expression), pitch bend (±2 semitones where the instrument bends), and All
   Notes Off (CC120, CC123);
@@ -135,7 +137,14 @@ clap-wrapper builds the VST3, AU v2 and standalone from the CLAP. Each plugin:
   (notes, CLAP's note events, poly pressure and note expressions), each note-off going where its
   note-on went (`moveOn`); the window's own keys play what they show. The Forte app keeps the
   three across instruments and sets them for both parts of a layer or split, as the controller's;
-- saves its state as text (`forte <slug> <version>`, then `<id> <value>` per line), so a
+- moves what the player chose with a controller's faders and pad (CC 107, 109, 111, 113, 114)
+  and with Strike, Glide, Slide, Press and Lift (`moves.h`, the pages' `shared/moves.js` in C++):
+  a fader sets its parameter and tells the host; a dimension moves its own for every note, in
+  what the engine and the chain are given only (`give()`, at most every 8 ms, and before a note
+  starts), the parameter staying as it is. The choices are the window's (*MPE and faders*), not
+  parameters of the host's;
+- saves its state as text (`forte <slug> <version>`, then `<id> <value>` per line, and
+  `move.<slot> <id> <to>` for each choice of what a fader or a dimension moves), so a
   project survives parameters being added;
 - plays through the output chain, with flush-to-zero, a NaN guard, and engine blocks of at
   most 128 samples split at each event, whatever the host's block; a new sample rate makes a
@@ -160,7 +169,10 @@ clap-wrapper builds the VST3, AU v2 and standalone from the CLAP. Each plugin:
   host's notes come with their velocities (`vel`). An instrument whose page's translator reads
   the engine's memory gives `forte_add_plugin` a `VIEWS` source (`<slug>-views.cpp`, the plugins'
   only) whose `forte::Views` copies that data out on the audio thread with its message, and
-  turns on what the engine keeps for its views (`site.h`); it comes in `poll`'s `md`.
+  turns on what the engine keeps for its views (`site.h`); it comes in `poll`'s `md`. An
+  instrument with keys that play nothing (2d CFTs' Primaries keyboard, past the theory's last)
+  says which there too (`Views::plays`): `poll`'s `quiet` lists the keys held that play nothing,
+  those and the ones past the keys that play, and the window marks them.
 
 Identifiers: CLAP `net.jthaler.forte.<slug>`, vendor Forte, AU manufacturer `Frte` with the
 instrument's subtype from the registry (`plugin.code`), VST3 class id from `ids.json`.
@@ -185,7 +197,9 @@ the host sees the first's parameters; a note goes to the parts whose keys it is 
 goes where it began, wherever the keys or the octave have moved since (a part's octave is one
 more shift in its `keyShift`, so its `moved` table remembers it); the window's keys go the same
 way; the pedals, the wheels, aftertouch and Panic reach every part; a program change goes to the
-part the window shows; Quality, MPE, Transpose and Octave are set on all. Each part after the
+part the window shows; Quality, MPE, Transpose and Octave are set on all. What the faders and MPE
+move is each instrument's own: chosen again, an instrument has it as it was left, and the state
+keeps it for those not playing (`kept.<slug> move.<slot> …`). Each part after the
 first plays into a buffer of its own, added to the first's at its level, and a limiter at −1 dB
 (no makeup gain) catches what they add up to. A new instrument is made and activated on the main thread, which publishes the
 parts as a `Rig`; the audio thread takes the latest at its next block, and the main thread deletes

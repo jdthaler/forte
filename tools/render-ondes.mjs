@@ -68,7 +68,7 @@ function intensity() {
 }
 
 // Chords on the keys, an ondes for each, through the tam-tam: its halo rings on between them.
-const chords = () => play(preset('Métallique', { dP: 0.4 }), 8, [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]].flatMap((c, i) => c.flatMap((k) => note(0.05 + 1.8 * i, k, 1.3, 0.7))));
+const chords = () => play(P({ dP: 0.4, dPalme: 0, dM: 1 }), 8, [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]].flatMap((c, i) => c.flatMap((k) => note(0.05 + 1.8 * i, k, 1.3, 0.7))));
 
 // Warming up: a slow line with the drift on; the low notes wander most in cents.
 const drift = () => play(preset('Warming up'), 8, [[45, 0], [52, 1.9], [57, 3.8], [33, 5.7]].flatMap(([k, t]) => note(t, k, 1.8, 0.75)));

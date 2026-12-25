@@ -14,8 +14,9 @@ lands, the pickup's offset, how fast the black hole spins.
 ## Instruments
 
 The front page sorts them into five kinds, as here, and finds them by a search
-(name, origins, tagline or physics) and by filters: what sounds (strings, bars and
-bells, air, circuits, space, particles) and whether the notes ring out or sustain.
+(name, origins, tagline, physics, or another word people know it by) and by filters: what sounds (strings, bars and
+bells, air, circuits, space, particles) and whether the notes ring out or sustain. **Start here** at its top holds six to begin with, and an
+instrument is marked **New** for the six weeks after its first release.
 
 ### Traditional instruments
 
@@ -94,7 +95,7 @@ bells, air, circuits, space, particles) and whether the notes ring out or sustai
 | ✅ | [Pulsars](pulsars/) | spinning neutron stars, every key a pulsar turning at the note: the beam's core and cone from the rotating vector model, as wide as the open field lines at the emission height and capped by the light cylinder, an interpulse from the other pole; on the way here dispersion (4.15 ms × DM / f²) and Bhat et al.'s scattering tails, the band's upper and lower halves in stereo, undedispersed, through a filterbank or coherently dedispersed |
 | ✅ | [Singing Dunes](dunes/) | avalanches down a dune's slip face, each key a sand whose grains shear at the note (f = 0.4·√(g/d), Douady 2006): patches of grains as Kuramoto oscillators pulled into step by the flowing layer above a threshold speed, so a slow slide rumbles and a fast one booms; sorting and water raise the threshold; or, the other theory, a dry layer ringing as a waveguide (Vriend 2007) |
 | ✅ | [Breit-Wigner Keyboard](breitwigner/) | the plainest resonance there is: every key an unstable particle with a mass, the note, and a width Γ, and nothing else. Struck, its amplitude turns at its mass and dies at half its width (e^(−iMt)·e^(−Γt/2), exact to the sample), so the note is one decaying sine whose spectrum is the Breit–Wigner line and whose lifetime is ħ/Γ. The presets are real resonances by Γ/M, from the Particle Data Group: a ρ meson's thud (19 %), a Z boson's knock (2.7 %), a φ's soft mallet (0.42 %), a J/ψ's needle that rings for minutes (30 ppm); the width from key to key as Mⁿ (Sargent's rule, n = 5: a bass that rings under a treble of ticks); partial widths that add (letting a key go opens a second decay channel, a firm press a third); a boost on pitch bend (energy γM, and time dilation: γ times the life); and a key struck again adds its amplitude to what still rings |
-| ✅ | [2d CFTs](2dcft/) | every unitary two-dimensional conformal field theory with central charge 1, the whole catalog (the free boson on a circle of radius R, its orbifold, and SU(2)₁ divided by the rotations of the tetrahedron, octahedron and icosahedron), as a ring under each key sized so that its lightest state is the note. A strike heats the ring to the temperature whose mean energy it leaves, and every state sounds at its energy, Δ/Δ_gap × the note, as loud as the heat it holds: a plain note when soft, a crowd of lines when hard, the overtones cooling away first. The radius moves the lines from a harmonic series at the self-dual point to a bell, the same at R and 1/R (T-duality); the presets are the catalog's special points (a Dirac fermion, Kosterlitz–Thouless, two Ising models, the four-state Potts model); two pickups hear each state's spin, and the ring can turn. Below c = 1, the minimal models (every unitary theory there, sixty up to m = 30, from the Ising model up), each a chord |
+| ✅ | [2d CFTs](2dcft/) | every unitary two-dimensional conformal field theory with central charge 1, the whole catalog (the free boson on a circle of radius R, its orbifold, and SU(2)₁ divided by the rotations of the tetrahedron, octahedron and icosahedron), as a ring under each key sized so that its lightest state is the note. A strike heats the ring to the temperature whose mean energy it leaves, and every state sounds at its energy, Δ/Δ_gap × the note, as loud as the heat it holds: a plain note when soft, a crowd of lines when hard, the overtones cooling away first. The radius moves the lines from a harmonic series at the self-dual point to a bell, the same at R and 1/R (T-duality); the presets are the catalog's special points (a Dirac fermion, Kosterlitz–Thouless, two Ising models, the four-state Potts model); two pickups hear each state's spin, and the ring can turn. Below c = 1, the minimal models (every unitary theory there, sixty up to m = 30, from the Ising model up), each a chord; past it, the theories known up to c = 3/2; and a generic theory of any c, up to where a black hole forms. A key can strike with a local operator or let go of a boundary state instead, or be one primary of a single ring |
 
 ### Devices built to study physics
 
@@ -129,8 +130,10 @@ is hidden there),
 including velocity (with a Soft, Normal or Hard curve, in Global settings'
 Velocity section), the sustain,
 sostenuto and soft pedals, aftertouch and, where it means something, the
-mod wheel and pitch bend. Once MIDI is on, every other instrument page
-turns it on by itself.
+mod wheel and pitch bend. A sustain pedal that sends how far down it is can
+be half pressed on the pianos, electric pianos, bars, tubes and cimbalom: the
+felts then rest lightly, and notes die away slowly under them. Once MIDI is
+on, every other instrument page turns it on by itself.
 
 **The MIDI devices drawer**, at the right of every page where the browser
 has Web MIDI (Chrome, Edge, Firefox; not Safari, iPhone or iPad), is the
@@ -185,6 +188,32 @@ in the Forte app, and any controller sending those CCs does the same. Each
 moves its control across the slider's whole range; a fader on a stop pulls
 it at halfway up. The first touch of each shows which control it moves. Pad Y
 is the mod wheel's control wherever the instrument has one.
+
+**Choosing what each moves:** on the pages, the *MPE and faders* group of the
+Controls (its toggle is off until you press it), and the RISE's panel beside
+its drawing, have a dropdown for each of the faders (1, 2, 3), the pad's X and
+Y, and Strike, Glide, Slide, Press and Lift. A fader takes any control of the
+instrument, slider, dropdown or stop, or nothing. A dimension does what the
+instrument gives it, for its own note (on the 2d CFTs' Slide, its ring's
+Rotation, Flux or Mass), or takes any slider for every note at once: from
+where the slider stands to the end you set under *As far as*, at the top of
+the key, six semitones of glide, the hardest strike, a full press or the
+fastest lift. Slide and Glide go as far the other way too. The newest finger
+leads, or for Press the one pressing hardest, and a slide or a glide stays
+where its last finger left it until the next note. Strike and Lift go on
+setting how loud a note is and how it ends. The choices are kept in the
+browser for each instrument, whatever preset is chosen, and hold on the
+Combinations page too; *Back to the instrument's own* undoes them all. A
+plugin's window has the same dropdowns in a card of its own, *MPE and faders*,
+last among the controls (click its name to unfold it); there the choices are
+kept with the song.
+
+**Seeing it move:** while MPE has a slider away from where it is set, a bright
+line marks where, one for each finger that moves it alone, with the slot lit
+from the slider's cap to the line and the value beside it in white; the cap
+stays where you set it. It marks a dimension's chosen control, a note's own
+slide, and a press or a glide that comes to moving a control (more wind, a
+heavier bow). The plugins' windows mark their sliders the same way.
 
 **Expression:** every instrument's Expression group has a switch for each
 of the five ways a key is played beyond which key it is, as a Seaboard names
@@ -268,7 +297,7 @@ squeezed, the Breit-Wigner Keyboard's boost (up only: the state's energy is
 (its sidebands move; its pitch can't).
 
 **The RISE's panel:** while a Seaboard is plugged in, each page draws it in
-the MIDI devices drawer: its faders and pad with the controls they move and where they are,
+the MIDI devices drawer: its faders and pad with the controls they move (each a dropdown, as above) and where they are,
 its keywave with a dot for each finger (across: the key and its Glide; up:
 its Slide; size: its Press), and its five dimensions (Strike, Glide, Slide,
 Press and Lift), each lit as it comes in, with what it does on that
@@ -455,12 +484,20 @@ of the physics as it plays, and below them the instrument's own controls,
 grouped. Each has a bar on top: the views' turns each view on or off and
 holds the mode, the controls' turns each group of controls on or off.
 The main views and every group are on at first, and the page remembers
-your choice. Drag the handle on the controls' bar to share the height
+your choice. On most instruments you can play with the pictures too: a view
+with a hand beside its title can be changed where it is drawn. Drag a white
+ring (where the hammer strikes, how far off the pickup sits, how the star
+is tilted) and its control moves with it, tap a figure, a level or a theory
+to choose it, or press a drawn note, a pan's or a pipe, to play it; a
+double click on a ring puts its control back. The hand says what a view
+offers. Drag the handle on the controls' bar to share the height
 between the two, all the way to either end, or fold either away with the
 chevron at the end of its bar. The few you reach for mid-phrase (the
 volume, the computer keys' velocity, a pedal) sit in the keyboard's own
 bar, right above the keys, each with its name and its value.
-Explanations wait behind ⓘ buttons. The button at the left of that bar
+Explanations wait behind ⓘ buttons: each opens in a small window over the
+page, one at a time, and stays while you play and move what it explains, until
+you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the left of that bar
 folds the keys away when a MIDI keyboard is doing the playing (the computer
 keys still play), and brings them back.
 
@@ -474,7 +511,9 @@ narrower window or on an iPad held upright it opens over the views from that
 rail, and on a phone from the button at the left of the header. Over the
 page it leaves the keys uncovered, so you can try presets as you play.
 
-The menu names the preset the controls are set to, however they got there;
+The presets come under headings: the instrument's own first (its stops, its
+makers, its real machines), then voices to play, other ways to play and to
+build it, physics to hear, and what could never be built. The menu names the preset the controls are set to, however they got there;
 once a control has moved away from every preset it says **Custom
 configuration**.
 
@@ -508,8 +547,9 @@ purest in D). **Custom** sets each note's cents from equal temperament
 by hand, or from a **Scala file** (`.scl`, twelve notes to the octave):
 *Load a Scala file* opens one. The instrument is retuned, not
 resampled: at 415 Hz the strings are slacker, the bars and bells cut for
-their new notes. Presets keep your tuning; your own presets and links
-carry it.
+their new notes. Presets keep your tuning, but for the few that need one of
+their own (a baroque organ, a gamelan's scale): the next preset gives yours
+back. Your own presets and links carry it.
 
 **Quality**, beside the CPU readout at the top of the page (the share of the
 time the audio takes; hover over it for the worst moment and the voices
@@ -551,6 +591,14 @@ plays the notes, pedals, wheel, bend and pressure, and leaves out the
 program changes, volume and drums; a song whose notes would mostly fall
 beyond the instrument's keys moves by whole octaves to fit them. Panic,
 ✕ or Esc stops it.
+
+**Your part**, on the same card, makes a song wait for you. With *The
+tune*, its top line is yours and the song plays the rest; with *Every
+note*, all of it is. The keys to play next are ringed (the ones after them
+faintly) and named on the card, with the letters that play them, and the
+song stops at each until you have played them, on the screen, the
+computer's keys or a MIDI keyboard. It goes on in time from there, at the
+speed you choose, and catches up if you are ahead of it.
 
 **The keys** fill the width at the key size you choose (− +), like
 GarageBand's: a phone shows an octave or so, a laptop most of the range.
@@ -607,7 +655,8 @@ plays it again.
 
 A plugin's window also shows the instrument's views from its page: press **Views**, beside
 the pedal, and they draw what the plugin plays, whether the notes come from the DAW, a MIDI
-keyboard or the window's keys.
+keyboard or the window's keys. What can be dragged, tapped or pressed on the page can be there
+too: it moves the plugin's own parameters, so the project keeps them and the DAW can record them.
 
 In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU, as a page's two do (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
 one as a file in a presets folder for that instrument (`~/Library/Audio/Presets/Forte/<id>` on a

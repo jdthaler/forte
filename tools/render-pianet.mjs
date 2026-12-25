@@ -10,7 +10,8 @@ import { renderEngine, withRoom, saveExample } from './audio-util.mjs';
 
 const FS = 48000, SLUG = 'pianet';
 const PianetEngine = await loadEngine(INSTRUMENT);
-const preset = (i, o = {}) => ({ ...DEFAULTS, ...PRESETS[i].p, ...o });
+const P = (o = {}) => ({ ...DEFAULTS, ...o });
+const preset = (name, o = {}) => P({ ...PRESETS.find((p) => p.name.startsWith(name)).p, ...o });
 const play = (P, seconds, events) => { const e = new PianetEngine(FS); e.setParams(P); const out = renderEngine(e, seconds, events, FS); e.destroy(); return out; };
 const notes = (t0, dt, keys, vel, len = dt) => keys.flatMap((k, i) => [[t0 + i * dt, 'on', k, vel], [t0 + i * dt + len, 'off', k]]);
 const chord = (t, keys, vel, len) => keys.flatMap((k) => [[t, 'on', k, vel], [t + len, 'off', k]]);
@@ -54,20 +55,20 @@ const short = (t0, bars = 2) => [ // the phrase's first bars, for A/B comparison
 const SHORT_LEN = (bars = 2) => 4 * bars * B + 0.7;
 
 const demos = [
-  ['01-moody-minor-phrase', () => play(preset(0), PHRASE_LEN, phrase())],
-  ['02-key-speed-3-to-40-cm-per-s-rate-dependent-tack', () => play(preset(0), 6.2,
+  ['01-moody-minor-phrase', () => play(P(), PHRASE_LEN, phrase())],
+  ['02-key-speed-3-to-40-cm-per-s-rate-dependent-tack', () => play(P(), 6.2,
     [0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].flatMap((vel, i) => [...chord(0.1 + 0.75 * i, [57], vel, 0.5), ...chord(0.1 + 0.75 * i, [64], vel, 0.5)]))],
-  ['03-fresh-pads-then-aged-then-nearly-dead', () => cat(...[0.25, 0.04, 0.012].map((tack) => play(preset(0, { tack }), SHORT_LEN(1), short(0.1, 1))))],
-  ['04-magnetic-pickup-T-then-electrostatic-N', () => cat(play(preset(0), SHORT_LEN(), short(0.1)), play(preset(1), SHORT_LEN(), short(0.1)))],
+  ['03-fresh-pads-then-aged-then-nearly-dead', () => cat(...[0.25, 0.04, 0.012].map((tack) => play(P({ tack }), SHORT_LEN(1), short(0.1, 1))))],
+  ['04-magnetic-pickup-T-then-electrostatic-N', () => cat(play(P(), SHORT_LEN(), short(0.1)), play(preset('Pianet N: leather pads, electrostatic pickup'), SHORT_LEN(), short(0.1)))],
   ['05-staccato-chokes-then-the-same-with-sustain', () => {
     const stabs = (t0) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => chord(t0 + i * 0.3, i < 4 ? [48, 55, 60, 63] : [46, 53, 58, 62], 0.75, 0.08));
-    return cat(play(preset(0), 2.9, stabs(0.1)), play(preset(0), 3.6, [[0, 'sus', true], ...stabs(0.1), [3.0, 'sus', false]]));
+    return cat(play(P(), 2.9, stabs(0.1)), play(P(), 3.6, [[0, 'sus', true], ...stabs(0.1), [3.0, 'sus', false]]));
   }],
   ['06-plate-edge-level-then-raised-odd-then-even-harmonics', () => cat(
-    play(preset(6), 3.2, notes(0.1, 0.75, [45, 52, 57, 64], 0.75, 0.65)), play(preset(1), 3.2, notes(0.1, 0.75, [45, 52, 57, 64], 0.75, 0.65)))],
+    play(preset('Plate edge level with the reed (odd harmonics)'), 3.2, notes(0.1, 0.75, [45, 52, 57, 64], 0.75, 0.65)), play(preset('Pianet N: leather pads, electrostatic pickup'), 3.2, notes(0.1, 0.75, [45, 52, 57, 64], 0.75, 0.65)))],
   ['07-light-then-heavy-solder-tips', () => cat(
-    play(preset(0, { tipMass: 0.25 }), 3.4, notes(0.1, 0.8, [48, 55, 60, 67], 0.8, 0.7)), play(preset(0, { tipMass: 3 }), 3.4, notes(0.1, 0.8, [48, 55, 60, 67], 0.8, 0.7)))],
-  ['08-phrase-through-a-valve-combo', () => play(preset(9), PHRASE_LEN, phrase())],
+    play(P({ tipMass: 0.25 }), 3.4, notes(0.1, 0.8, [48, 55, 60, 67], 0.8, 0.7)), play(P({ tipMass: 3 }), 3.4, notes(0.1, 0.8, [48, 55, 60, 67], 0.8, 0.7)))],
+  ['08-phrase-through-a-valve-combo', () => play(preset('Through a valve combo'), PHRASE_LEN, phrase())],
 ];
 
 const only = process.argv.slice(2);

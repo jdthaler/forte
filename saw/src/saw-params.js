@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s`);
 const secs = (v) => `${v.toFixed(v < 10 ? 1 : 0)} s`;
@@ -53,14 +54,44 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Bowed saw', p: {} },
-  { name: 'One saw, sliding from note to note', p: { mode: 'saw', vibrato: 16 } },
-  { name: 'Struck with a felt mallet', p: { excite: 'mallet' } },
-  { name: 'A still knee: no vibrato', p: { vibrato: 0 } },
-  { name: 'Loose bend: the note leaks to the hands', p: { bend: 2 } },
-  { name: 'Bent into a J: no inflection, no note', p: { shape: 'J', excite: 'mallet' } },
-  { name: 'Bowed 5 cm off the sweet spot: silent, or the next mode up', p: { place: 5 } },
-  { name: 'Pressing too hard: the bow bites', p: { force: 9, speed: 0.5 } },
-  { name: 'Thick blade, tight bend', p: { thickness: 1.1, bend: 14 } },
-  { name: 'Slow, wide vibrato, long ring', p: { mode: 'saw', vibrato: 30, vibRate: 4, ring: 6, glide: 0.3 } },
+  ...under('Voices to play', [
+    { name: 'Bowed saw', p: {} },
+    { name: 'Ballad: one saw, wide slides, a slow knee', p: { mode: 'saw', glide: 0.35, vibrato: 26, vibRate: 5, ring: 5, speed: 0.16, force: 4, room: 0.45, venue: 'recital' } },
+    { name: 'One saw, sliding slowly from note to note', p: { mode: 'saw', glide: 0.9, vibrato: 40, vibRate: 3.5, ring: 8, force: 3 } },
+    { name: 'Saws in a cathedral: a wordless choir', p: { vibrato: 25, vibRate: 5, ring: 5, force: 3, speed: 0.15, venue: 'cathedral', room: 0.6 } },
+    { name: 'Quick saw: clean steps, speaks at once', p: { mode: 'saw', glide: 0.03, force: 5.5, speed: 0.22, vibrato: 14, vibRate: 6 } },
+    { name: 'Light bow, drawn fast: each note swells in', p: { force: 1.5, speed: 0.4, vibrato: 14 } },
+    { name: 'Thin blade, gentle bend: quick to sing', p: { thickness: 0.5, bend: 3.5, vibrato: 20, force: 3 } },
+    { name: 'Flying saucer: long swoops, a wide fast shake', p: { mode: 'saw', glide: 0.9, vibrato: 48, vibRate: 6.8, force: 5 } },
+    { name: 'Slow, wide vibrato, long ring', p: { mode: 'saw', vibrato: 30, vibRate: 4, ring: 6, glide: 0.3 } },
+  ]),
+  ...under('Struck, not bowed', [
+    { name: 'Struck with a felt mallet', p: { excite: 'mallet' } },
+    { name: 'Steel chimes: a soft mallet and a long ring', p: { excite: 'mallet', ring: 12, bend: 14, contact: 3, vibrato: 0, thickness: 0.6 } },
+    { name: 'Struck, a tight S: trapped, it rings on', p: { excite: 'mallet', bend: 16, ring: 12, contact: 3 } },
+    { name: 'Soft mallet, long ring: glassy chimes', p: { excite: 'mallet', contact: 3, ring: 10, vibrato: 6, bend: 12 } },
+    { name: 'Struck once, then bent: one ring, many notes', p: { mode: 'saw', excite: 'mallet', glide: 0.35, ring: 12, vibrato: 30, vibRate: 4.5, contact: 1 } },
+    { name: 'One saw, struck, then bent while it rings', p: { mode: 'saw', excite: 'mallet', ring: 12, glide: 0.5, vibrato: 20, contact: 3 } },
+    { name: 'Struck, then shaken: one blade, sliding', p: { mode: 'saw', excite: 'mallet', contact: 0.4, vibrato: 30, vibRate: 6.5, glide: 0.1, ring: 4 } },
+    { name: 'Hard beater, fast deep shake: a cartoon ghost', p: { excite: 'mallet', contact: 0.2, vibrato: 55, vibRate: 8.5, ring: 2, thickness: 0.5, bend: 10 } },
+    { name: 'Dry knocks: a stiff blade, barely bent', p: { excite: 'mallet', bend: 1.8, thickness: 1.2, contact: 0.8, vibrato: 0 } },
+    { name: 'Loose bend, hard beater: plucked tin', p: { excite: 'mallet', contact: 0.3, bend: 2.2, vibrato: 0, ring: 1.5 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'A still knee: no vibrato', p: { vibrato: 0 } },
+    { name: 'Heavy bow, drawn slowly: it speaks at once', p: { force: 7, speed: 0.12, vibrato: 20, vibRate: 4.5 } },
+    { name: 'Quick blade, quick bow: short notes speak', p: { ring: 0.9, force: 2, speed: 0.25, vibrato: 0 } },
+    { name: 'A shaking leg: ±60 ¢, nine times a second', p: { vibrato: 60, vibRate: 9 } },
+    { name: 'Siren: the widest, slowest sway', p: { mode: 'saw', vibrato: 60, vibRate: 2, glide: 1.5, force: 4 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Barely past the threshold: one pure line', p: { force: 1.5, speed: 0.08, vibrato: 0, ring: 2 } },
+    { name: 'Bent into a J: no inflection, no note', p: { shape: 'J', excite: 'mallet' } },
+    { name: 'A hard mallet off centre: three trapped modes', p: { excite: 'mallet', contact: 0.2, place: 5, ring: 8, vibrato: 0 } },
+    { name: 'Struck, a loose S: it leaks into the hands', p: { excite: 'mallet', bend: 1.8, contact: 3 } },
+    { name: 'Bowed 7 cm off the spot: other modes answer', p: { place: 7, force: 6, speed: 0.12 } },
+    { name: 'Hard mallet, dead steel: a tuned tick', p: { excite: 'mallet', contact: 0.2, ring: 0.6, vibrato: 0 } },
+    { name: 'Pressing too hard: some notes leap up a tenth', p: { force: 9, speed: 0.11 } },
+    { name: 'Whistling blade: every note jumps up a tenth', p: { bend: 3, force: 9, vibrato: 0, speed: 0.12, thickness: 0.6 } },
+  ]),
 ];

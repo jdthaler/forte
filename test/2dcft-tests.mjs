@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds, keyName } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds, keyName, strikeOf, warmth } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -715,7 +715,10 @@ function freeFermions(kind, mu, beta, omega = 0, af = 0) {
   }
   return { Z, mean: E / Z, P: Pm / Z };
 }
-const ISING = controlsOf('A3'), DIRAC = { theory: 'circle', radius: 1.414214 };
+// (the two free fermions, off criticality with a mass; the Dirac fermion's below 0 with a flux, which only that side takes;
+// and at it)
+const ISING = { theory: 'fermions', fermion: 'ising', criticality: 'mass' }, DIRAC = { theory: 'fermions', fermion: 'dirac', criticality: 'mass' }, DIRAC_FLUX = { ...DIRAC, criticality: 'massFlux' };
+const ISING_AT = { ...ISING, criticality: 'critical' }, DIRAC_AT = { ...DIRAC, criticality: 'critical' };
 test('off criticality: a Majorana fermion\'s ground states on the ring, E_NS and E_R, are Poisson\'s sums of Bessel functions, (μ/π) Σ (±1)ⁿ K₁(2πμn)/n (to 1e-12), −1/24 and 1/12 at T_c; the effective central charge −12 E_NS per Majorana falls from c to 0 as mL grows, never rising', () => {
   for (const mu of [0, 0.02, 0.1, 0.3, 1, 2.5, 4]) {
     const a = M.massive.casimir(mu), b = casimirBessel(mu);
@@ -785,26 +788,31 @@ test('off criticality, the engine plays the model\'s lines: each at its E/E_gap 
     }
   }
 });
-test('off criticality: a mass turned back to 0 as the ring rings glides it to the critical ring, whose lines it then plays (within 0.5 dB); the mass does nothing where no free fermion is (the circle off √2, the orbifold, A4, the D and E series: bit-identical), and under a mass every probe and a quench strike with heat, and on the Dirac point\'s right a Flux does nothing (its control hides)', () => {
+test('off criticality: a mass turned back to 0 as the ring rings glides it to the critical ring, whose lines it then plays (within 0.5 dB); the mass does nothing on every other family, nor on the free fermions at criticality (bit-identical), and off criticality every probe and a quench strike with heat, at a mass of 0 too, and with Criticality on a mass alone a Flux does nothing (its control hides)', () => {
   const f = keyFreq(45), t = at(0.1), x = mono(P({ ...ISING, mass: 1, energy: 6, cooling: 20, pickupR: 0 }), [[0, 'on', 45, 1], [t, 'param', 'mass', 0]], 1.6);
   const ring = M.ring({ theory: 'A3', f, eps: 6 * Math.exp(-1.3 / 20) });
   for (const l of ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5)) {
     const got = phasor(x, l.f, 1, 1.6).amp / OUT;
     assert.ok(Math.abs(20 * Math.log10(got / l.amp)) < 0.5, `critical again: the line at ${(l.f / f).toFixed(3)} × the note: ${got.toFixed(4)} vs ${l.amp.toFixed(4)}`);
   }
-  for (const o of [{ theory: 'circle', radius: 1.5 }, { theory: 'orbifold', radius: 1.414214 }, controlsOf('A4'), controlsOf('D5'), controlsOf('E11'), controlsOf('IA4')]) {
+  for (const o of [{ theory: 'circle', radius: 1.5 }, { theory: 'circle', radius: 1.414214 }, { theory: 'orbifold', radius: 1.414214 }, controlsOf('A3'), controlsOf('A4'), controlsOf('D5'), controlsOf('E11'), controlsOf('IA4')].flatMap((o) => [o, { ...o, criticality: 'mass' }]).concat([ISING_AT, DIRAC_AT])) {
     const a = mono(P({ ...o, mass: 1.2 }), [[0, 'on', 57, 0.8]], 0.3), b = mono(P(o), [[0, 'on', 57, 0.8]], 0.3);
     assert.ok(a.every((v, i) => v === b[i]), `${JSON.stringify(o)}: inert`);
   }
-  for (const o of [{ ...ISING, mass: 0.7 }, { ...DIRAC, mass: -1 }]) {
+  for (const o of [{ ...ISING, mass: 0.7 }, { ...DIRAC, mass: -1 }, { ...DIRAC_FLUX, mass: 1, flux: 0.3 }, ISING, DIRAC]) {
     const heat = mono(P({ ...o, probe: 'heat' }), [[0, 'on', 57, 0.8]], 0.3);
     for (const probe of ['lightest', 'energy', 'modulus', 'quench', 'primary']) {
       const a = mono(P({ ...o, probe }), [[0, 'on', 57, 0.8]], 0.3);
       assert.ok(a.every((v, i) => v === heat[i]), `${JSON.stringify(o)} ${probe}: heat`);
     }
   }
-  const fluxed = mono(P({ ...DIRAC, mass: 1, flux: 0.3 }), [[0, 'on', 57, 0.8]], 0.3), unfluxed = mono(P({ ...DIRAC, mass: 1 }), [[0, 'on', 57, 0.8]], 0.3);
-  assert.ok(fluxed.every((v, i) => v === unfluxed[i]), 'the Dirac fermion under its mass above 0: no flux');
+  for (const mass of [1, -1]) {
+    const fluxed = mono(P({ ...DIRAC, mass, flux: 0.3 }), [[0, 'on', 57, 0.8]], 0.3), unfluxed = mono(P({ ...DIRAC, mass }), [[0, 'on', 57, 0.8]], 0.3);
+    assert.ok(fluxed.every((v, i) => v === unfluxed[i]), `the Dirac fermion under a mass of ${mass} alone: no flux`);
+  }
+  // (and with a flux, the mass's size alone counts, below 0 as the engine has it)
+  const [up, down] = [1, -1].map((mass) => mono(P({ ...DIRAC_FLUX, mass, flux: 0.3 }), [[0, 'on', 57, 0.8]], 0.3));
+  assert.ok(up.every((v, i) => v === down[i]) && up.some((v) => v !== 0), 'the Dirac fermion under a mass and a flux: either sign alike');
 });
 // The Dirac point's left side (its mass cos(2X/R), the charge kept): a flux Φ shifts its fermions by a_f = fluxOf(Φ)/2
 const fermionFlux = (flux) => M.fluxOf(flux) / 2;
@@ -839,13 +847,13 @@ test('the Dirac point\'s two vacua in the engine: the note their tunnelling, 2(E
   const x = mono(P({ ...DIRAC, mass: -0.3, energy: 8, cooling: 20 }), [[0, 'on', 45, 1]], 0.8);
   for (const fr of [f, (f * 2 * Math.hypot(0.3, 0.5)) / split(-0.3)]) assert.ok(Math.abs(cents(peak(x, fr, 0.1, 0.8), fr)) < 0.5, `the line at ${(fr / f).toFixed(3)} × the note`);
   for (const [mu, flux] of [[-0.3, 0.1], [-0.3, 0.25], [-0.8, 0.4]]) {
-    const y = mono(P({ ...DIRAC, mass: mu, flux, cooling: 20 }), [[0, 'on', 45, 0.25]], 0.8), fr = (f * split(mu, flux)) / split(mu);
+    const y = mono(P({ ...DIRAC_FLUX, mass: mu, flux, cooling: 20 }), [[0, 'on', 45, 0.25]], 0.8), fr = (f * split(mu, flux)) / split(mu);
     assert.ok(Math.abs(cents(peak(y, fr, 0.1, 0.8), fr)) < 0.5, `μ = ${mu}, Φ = ${flux}: the note bent to ${(fr / f).toFixed(4)} × (${cents(peak(y, fr, 0.1, 0.8), fr).toFixed(2)} ¢)`);
   }
   const loud = (y) => Math.sqrt(y.reduce((a, v) => a + v * v, 0) / y.length);
-  const none = mono(P({ ...DIRAC, mass: -0.8, cooling: 20 }), [[0, 'on', 45, 0.5]], 0.5), half = mono(P({ ...DIRAC, mass: -0.8, flux: 0.5, cooling: 20 }), [[0, 'on', 45, 0.5]], 0.5);
+  const none = mono(P({ ...DIRAC, mass: -0.8, cooling: 20 }), [[0, 'on', 45, 0.5]], 0.5), half = mono(P({ ...DIRAC_FLUX, mass: -0.8, flux: 0.5, cooling: 20 }), [[0, 'on', 45, 0.5]], 0.5);
   assert.ok(dB(loud(half) ** 2 / loud(none) ** 2) < -60, `half a quantum: silent (${dB(loud(half) ** 2 / loud(none) ** 2).toFixed(1)} dB)`);
-  for (const [o, eps] of [[{ ...DIRAC, mass: -0.4, flux: 0.3 }, 6], [{ ...DIRAC, mass: -0.2, flux: 0.15, rotation: 0.4 }, 4], [{ ...DIRAC, mass: -0.6, flux: 0.45 }, 12]]) {
+  for (const [o, eps] of [[{ ...DIRAC_FLUX, mass: -0.4, flux: 0.3 }, 6], [{ ...DIRAC_FLUX, mass: -0.2, flux: 0.15, rotation: 0.4 }, 4], [{ ...DIRAC_FLUX, mass: -0.6, flux: 0.45 }, 12]]) {
     const params = P({ cooling: 20, pickupR: 0, energy: eps, ...o });
     const y = mono(params, [[0, 'on', 45, 1]], 0.7);
     const ring = M.ring({ theory: 'circle', R: radiusOf(params), omega: params.rotation, f, eps: eps * Math.exp(-0.4 / 20), mass: o.mass, flux: o.flux });
@@ -857,11 +865,11 @@ test('the Dirac point\'s two vacua in the engine: the note their tunnelling, 2(E
     }
   }
   const p = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'rotation'), fluxAt = (u) => (0.5 * slideValue(p, u, slideOf(INSTRUMENT))) / 0.6;
-  const slid = mono(P({ ...DIRAC, mass: -0.5, slideTo: 'flux' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.4), knob = mono(P({ ...DIRAC, mass: -0.5, flux: fluxAt(1) }), [[0, 'on', 57, 0.7]], 0.4);
+  const slid = mono(P({ ...DIRAC_FLUX, mass: -0.5, slideTo: 'flux' }), [[0, 'slide', 57, 1], [0, 'on', 57, 0.7]], 0.4), knob = mono(P({ ...DIRAC_FLUX, mass: -0.5, flux: fluxAt(1) }), [[0, 'on', 57, 0.7]], 0.4);
   assert.ok(slid.every((v, i) => v === knob[i]), 'a flux slide to the key\'s end is Flux at ½');
   // (and the right side's, with no flux: the ring at R = 1.414214 is played at √2, where the circle's lines that meet are one)
   for (const [mu, flux] of [[-0.3, 0.3], [-0.3, 0], [1, 0]]) {
-    const t = at(0.1), z = mono(P({ ...DIRAC, mass: mu, flux, energy: 6, cooling: 20, pickupR: 0 }), [[0, 'on', 45, 1], [t, 'param', 'mass', 0]], 1.6);
+    const t = at(0.1), z = mono(P({ ...(flux ? DIRAC_FLUX : DIRAC), mass: mu, flux, energy: 6, cooling: 20, pickupR: 0 }), [[0, 'on', 45, 1], [t, 'param', 'mass', 0]], 1.6);
     const ring = M.ring({ theory: 'circle', R: Math.SQRT2, f, eps: 6 * Math.exp(-1.3 / 20), flux });
     for (const l of ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((a, b) => b.amp - a.amp).slice(0, 5)) {
       const got = phasor(z, l.f, 1, 1.6).amp / OUT;
@@ -891,14 +899,16 @@ test('A slide moves the mass: a note\'s own slide adds up to 2 (mL = 4π) to Mas
     assert.ok(Math.abs(20 * Math.log10(got / want)) < 0.5, `slid: the line at ${(l.f / f).toFixed(3)} × the note: ${got / OUT} vs ${want / OUT}`);
   }
 });
-test('A slide moves offers what the theory has: the rotation everywhere, Flux on the circle (not under the Dirac point\'s mass above 0, where the Flux control hides too), Mass at the free-fermion points, the control shown only where that is more than one; a choice the theory lacks shows Rotation and a slide then turns the ring, bit for bit, as in the engine', () => {
+test('A slide moves offers what the theory has: the rotation everywhere, Flux on the circle and the Dirac fermion (not off criticality by a mass alone, where the Flux control hides too), Mass on the free fermions off criticality, whatever it is set to, the control shown only where that is more than one; a choice the theory lacks shows Rotation and a slide then turns the ring, bit for bit, as in the engine', () => {
   const params = INSTRUMENT.groups.flatMap((g) => g.params), slideTo = params.find((q) => q.id === 'slideTo'), flux = params.find((q) => q.id === 'flux');
   const cases = [
     [{ theory: 'circle', radius: 1.5 }, ['spin', 'flux']],
-    [DIRAC, ['spin', 'flux', 'mass']],
-    [{ ...DIRAC, mass: 1 }, ['spin', 'mass']],
-    [{ ...DIRAC, mass: -1 }, ['spin', 'flux', 'mass']],
-    [ISING, ['spin', 'mass']],
+    [{ theory: 'circle', radius: 1.414214 }, ['spin', 'flux']],
+    [DIRAC_AT, ['spin', 'flux']],
+    ...[0, 1, -1].flatMap((mass) => [[{ ...DIRAC, mass }, ['spin', 'mass']], [{ ...DIRAC_FLUX, mass }, ['spin', 'flux', 'mass']], [{ ...ISING, mass }, ['spin', 'mass']]]),
+    [ISING_AT, ['spin']],
+    [controlsOf('A3'), ['spin']],
+    [{ theory: 'gauged' }, ['spin']],
     [{ theory: 'orbifold', radius: 1.414214 }, ['spin']],
     [controlsOf('D5'), ['spin']],
     [controlsOf('A4'), ['spin']],
@@ -1059,12 +1069,33 @@ test('warm probes past the circle: the orbifold\'s modulus, lightest operator, t
     assert.equal(M.probeHot(probe, t, R, primary), false, `${probe} ${JSON.stringify(primary)} on ${t}: cold`);
   }
 });
-test('the orbifold\'s excited twist field τ hears its ring at most 1.5 quanta warm (its note is 9 times σ\'s, so its ring is 9 times as hot at one Ring temperature: TAU_KT); up to there, as warm as Ring temperature says', () => {
+test('the orbifold\'s excited twist field τ hears its ring at most 1.5 quanta of its own note warm (TAU_KT), 13.5 of σ\'s, the lightest state\'s, that Ring temperature counts: up to there, as warm as Ring temperature says', () => {
   const o = { probe: 'primary', theory: 'orbifold', R: 1.3, primary: { sector: 2 }, K: 400, f: 100, theta: 0.5 }, at = (kT) => M.probeLines({ ...o, kT }).lines;
-  assert.deepEqual(at(4), at(1.5));
-  assert.deepEqual(at(2.2), at(1.5));
-  assert.notDeepEqual(at(1.2), at(1.5));
-  assert.notDeepEqual(at(1.2), at(0.8));
+  near(M.kTUnit('primary', 'orbifold', 1.3, o.primary), 1 / 8, 1e-15, 'τ: quanta of σ\'s Δ');
+  assert.deepEqual(at(20), at(13.5));
+  assert.deepEqual(at(15), at(13.5));
+  assert.notDeepEqual(at(12), at(13.5));
+  assert.notDeepEqual(at(4), at(3));
+});
+test('a Primary strike\'s Ring temperature counts quanta of the theory\'s lightest state whichever primary strikes (kTUnit: its gap), the other probes\' quanta of their note, so every primary strikes one ring; and a warm ring screens a pickup away from the strike by its light cone\'s tail, e^(−4πh̄Tx): e^(2iX/R) at R = 1 four quanta warm loses 4πh̄T·π/6 every 30° (within 3 dB), one quantum warm it reaches 60° within 60 dB of its strike point, where e^(iX/R) loses less, and the chiral J⁺ reaches every pickup whole, warm or cold', () => {
+  for (const [t, R, qs] of [['circle', 1, [{ m: 1, n: 0 }, { m: 2, n: 0 }, { m: 1, n: 1 }]], ['circle', 1.618034, [{ m: 2, n: 0 }, { m: 0, n: 1 }, { m: 3, n: 2 }]], ['circle', 0.7, [{ m: 2, n: 0 }]],
+    ['orbifold', 1.3, [{ sector: 1 }, { sector: 2 }, { m: 1, n: 1, sector: 0 }]], ['orbifold', 2.6, [{ m: 2, n: 0, sector: 0 }]], ['A3', 1, [{ index: 1 }, { index: 2 }]]]) {
+    for (const q of qs) near(M.kTUnit('primary', t, R, q), M.gapOf(t, R), 1e-15, `${t} ${R} ${JSON.stringify(q)}: quanta of the gap`);
+    for (const p of ['energy', 'modulus', 'lightest']) if (M.probeExists(p, t)) near(M.kTUnit(p, t, R), M.probeNote(p, t, R), 1e-15, `${t} ${R} ${p}: quanta of its note`);
+  }
+  // a pickup θ round against the strike point: the power each hears, the pulse's lines as the engine plays them
+  const heard = (q, kT, deg) => {
+    const { lines } = M.probeLines({ probe: 'primary', R: 1, kT, theta: deg * DEG, primary: q, f: 220 });
+    let at = 0, there = 0, worst = 0;
+    for (const l of lines) { const gl = Math.hypot(...l.gl), gr = Math.hypot(...l.gr); at += (l.amp * gl) ** 2; there += (l.amp * gr) ** 2; worst = Math.max(worst, Math.abs(gr - gl)); }
+    return { dB: 10 * Math.log10(there / at), worst };
+  };
+  const two = { m: 2, n: 0 }, T = 4 * M.gapOf('circle', 1), step = 20 * Math.log10(Math.E) * 4 * Math.PI * 1 * T * (Math.PI / 6); // h̄ = 1
+  const hot = [30, 60, 90].map((d) => heard(two, 4, d).dB);
+  for (let i = 1; i < hot.length; i++) near(hot[i - 1] - hot[i], step, 3 / step, `(2, 0) four quanta warm, ${30 * i}° to ${30 * (i + 1)}°: ${(hot[i - 1] - hot[i]).toFixed(1)} dB, the tail ${step.toFixed(1)}`);
+  const warm = heard(two, 1, 60).dB, light = heard({ m: 1, n: 0 }, 1, 60).dB;
+  assert.ok(warm > -60 && light > warm + 20, `one quantum warm, 60° round: (2, 0) ${warm.toFixed(1)} dB, (1, 0) ${light.toFixed(1)} dB`);
+  for (const kT of [0, 1, 4]) for (const d of [30, 60, 90]) assert.ok(heard({ m: 1, n: 1 }, kT, d).worst < 1e-12, `J⁺ at kT ${kT}, ${d}°: every line whole`);
 });
 test('the orbifold at R = 1 is the circle at R = 2 (Ginsparg): its twist fields, warm, turning or not, ring as the circle\'s operators of the same weights there, σ as the lightest, cos(X/2), both h = h̄ = 1/16, and τ as e^(3iX/2), both 9/16, line by line (to 1e-9 of all)', () => {
   for (const [beta, omega, th, sector, cq] of [[2, 0, 0.4, 1], [3, 0.3, 1.1, 1], [4, -0.4, 0.2, 1], [2, 0, 0.4, 2, { m: 3, n: 0 }], [3, 0.3, 1.1, 2, { m: 3, n: 0 }], [0.6, -0.2, 0.7, 2, { m: 3, n: 0 }]]) {
@@ -1078,21 +1109,31 @@ test('the orbifold at R = 1 is the circle at R = 2 (Ginsparg): its twist fields,
     }
   }
 });
-test('Ring temperature shows where a probe\'s warm sound is computed, as the engine has it (probeHot): T + T̄ everywhere, every probe on the circle, the orbifold\'s modulus, lightest operator, twist fields σ and τ and cosines up to h, h̄ ≤ 3/2 at the ring\'s radius, the Ising model\'s σ and ε; and a ring whose radius moves between the engine\'s computings of its weights plays its lines where a ring struck there would (σ\'s and τ\'s jumps to the twisted sector too)', () => {
+test('Ring temperature shows where a probe\'s warm sound is computed, as the engine has it (probeHot): T + T̄ everywhere, every probe on the circle, the Dirac fermion, the orbifold and the free Ising model, whatever the radius and the operator; a cosine on the orbifold finds all of it up to h, h̄ ≤ 1.1, less and less of it to 3/2, where the engine\'s warm sound ends, and none past; and a ring whose radius moves between the engine\'s computings of its weights plays its lines where a ring struck there would (σ\'s and τ\'s jumps to the twisted sector too)', () => {
   const show = GROUPS.flatMap((g) => g.params).find((q) => q.id === 'ringTemp').showIf;
   let warm = 0;
-  for (const t of ['circle', 'orbifold', 'A3', 'A4', 'D5', 'E11', 'tetrahedral', 'Z5', 'N5']) for (const probe of ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary']) for (const radius of [1, 1.2, 1.7, 2.45, 2.5, 4]) {
-    for (const [momentum, winding, twist, primary] of [[1, 0, 'untwisted', 1], [2, 0, 'untwisted', 2], [0, 1, 'untwisted', 3], [1, 1, 'untwisted', 1], [3, 0, 'untwisted', 1], [0, 0, 'untwisted', 1], [1, 0, 'sigma', 1], [1, 0, 'tau', 2]]) {
-      const p = P({ ...theoryP(t), probe, radius, momentum, winding, twist, primary }), q = { m: momentum, n: winding, sector: twist, index: primary }, id = theoryId(p);
-      const want = probe !== 'heat' && probe !== 'quench' && M.probeExists(probe, id, q) && M.probeHot(probe, id, radiusOf(p), q);
-      assert.equal(show(p), want, `${probe} ${JSON.stringify(q)} on ${id} at R = ${radius}`);
-      warm += want && id !== 'circle' && probe !== 'energy';
+  for (const theory of [...['circle', 'orbifold', 'A3', 'A4', 'D5', 'E11', 'tetrahedral', 'Z5', 'N5'].map(theoryP), ISING_AT, DIRAC_AT]) for (const probe of ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary']) {
+    const has = [];
+    for (const radius of [1, 1.2, 1.7, 2.45, 2.5, 4]) for (const [momentum, winding, twist, primary] of [[1, 0, 'untwisted', 1], [2, 0, 'untwisted', 2], [0, 1, 'untwisted', 3], [1, 1, 'untwisted', 1], [3, 0, 'untwisted', 1], [0, 0, 'untwisted', 1], [1, 0, 'sigma', 1], [1, 0, 'tau', 2]]) {
+      const p = P({ ...theory, probe, radius, momentum, winding, twist, primary }), id = theoryId(p), R = radiusOf(p), s = strikeOf(p), what = `${probe} ${JSON.stringify(s.primary)} on ${id} at R = ${radius}`;
+      has.push(show(p));
+      if (s.probe === 'heat' || s.probe === 'quench') { assert.equal(show(p), false, what); continue; }
+      // what the ring is warmed by, and that the engine computes it so
+      const f = s.probe === 'primary' ? M.primary(id, R, s.primary) : null, share = warmth(p, s, f), hot = M.probeHot(s.probe, id, R, s.primary);
+      if (share > 0) assert.ok(hot, `${what}: warm`);
+      const cosine = id === 'orbifold' && s.probe === 'primary' && s.primary.sector === 'untwisted', top = f ? Math.max(f.h, f.hb) : 0;
+      if (show(p) && p.theory !== 'generic') near(1 + share, 1 + (cosine ? Math.min(1, Math.max(0, (1.5 - top) / 0.4)) : 1), 1e-9, `${what}: its share`);
+      else assert.equal(share, s.probe === 'energy' ? 1 : 0, `${what}: cold`);
+      warm += share > 0 && id !== 'circle' && s.probe !== 'energy';
     }
+    if (probe !== 'primary' || theory.theory !== 'minimal') assert.ok(has.every((x) => x === has[0]), `${JSON.stringify(theory)} ${probe}: shown whatever the sliders`);
   }
   assert.ok(warm > 50, `${warm} warm operator probes past the circle`);
   for (const [probe, theory, primary, madeAt, R] of [['lightest', 'orbifold', {}, 1.3, 1.4], ['lightest', 'orbifold', {}, 2.6, 2.8], ['lightest', 'orbifold', {}, 0.7, 0.75], ['primary', 'orbifold', { sector: 1 }, 1.3, 1.45], ['primary', 'orbifold', { sector: 1 }, 0.8, 0.7], ['primary', 'orbifold', { sector: 2 }, 1.3, 1.45],
     ['primary', 'orbifold', { m: 1, n: 0 }, 1.3, 1.4], ['primary', 'orbifold', { m: 1, n: 1 }, 0.9, 0.85], ['modulus', 'orbifold', {}, 1.3, 1.5], ['lightest', 'circle', {}, 1.3, 1.4], ['primary', 'circle', { m: 2, n: 1 }, 1.3, 1.35]]) {
-    const o = { probe, theory, R, kT: 1, primary, K: 400, f: 100, theta: 0.5 }, fresh = M.probeLines(o).lines, moved = M.probeLines({ ...o, madeAt }).lines;
+    // (a ring a quantum of its operator's note warm, at most the 4 of the lightest state's that Ring temperature reaches)
+    const kT = Math.min(4, M.probeNote(probe, theory, madeAt, primary) / M.kTUnit(probe, theory, madeAt, primary));
+    const o = { probe, theory, R, kT, primary, K: 400, f: 100, theta: 0.5 }, fresh = M.probeLines(o).lines, moved = M.probeLines({ ...o, madeAt }).lines;
     let common = 0;
     for (const l of moved) { const x = fresh.find((y) => y.key === l.key); if (x) { common++; near(l.f, x.f, 1e-12, `${probe} ${JSON.stringify(primary)} on ${theory}, made at ${madeAt}, at ${R}: key ${l.key}`); } }
     assert.ok(common >= 0.9 * fresh.length, `${probe} on ${theory}: ${common} of ${fresh.length} lines in both`);
@@ -1411,22 +1452,23 @@ test('under a flux, cold: cos(X/R) is two families over the twisted ground state
 const opOf = (o) => ({ m: Math.round(o.momentum ?? DEFAULTS.momentum), n: Math.round(o.winding ?? DEFAULTS.winding), sector: o.twist ?? DEFAULTS.twist, index: Math.round(o.primary ?? DEFAULTS.primary) });
 const probeOf = (o, eps, cooled, f) => M.probeLines({ probe: o.probe, theory: theoryId(P(o)), R: o.radius ?? DEFAULTS.radius, kT: o.ringTemp ?? 0, omega: o.rotation ?? 0, f, eps, cooled, pulse: o.pulse ?? DEFAULTS.pulse, theta: (o.pickupR ?? 0) * DEG, primary: opOf(o), flux: o.flux ?? 0,
   thetaL: (o.pickupL ?? 0) * DEG, readL: o.readL ?? 'o', readR: o.readR ?? 'o', earL: o.earL ?? 'same', earR: o.earR ?? 'same' });
-test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, the strike\'s energy shared among them (the strongest 96 played, with the others\' share)', () => {
+test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note and as loud (within 0.5 dB): the energy it carries, w(S(w) + S(−w)), as the pulse e^(−(2πfτ)²) reaches it, going out over the last 8 of Δ under 64, the strike\'s energy shared among them (the strongest 96 played, with the others\' share)', () => {
   for (const o of [{ probe: 'energy' }, { probe: 'energy', ringTemp: 1.5, ...controlsOf('octahedral') }, { probe: 'modulus', ringTemp: 1, rotation: 0.4 }, { probe: 'lightest', radius: 1 }, { probe: 'lightest', ringTemp: 2 }, { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.02 },
     { probe: 'primary', momentum: 1, winding: 1, radius: 1, ringTemp: 1, pulse: 0.03 }, { probe: 'primary', momentum: 2, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.02, dense: true }, { probe: 'primary', momentum: 1, winding: 1, radius: 2.2 }, { probe: 'primary', ...controlsOf('D5'), primary: 7, pulse: 0.03 }, { probe: 'primary', theory: 'orbifold', twist: 'tau', radius: 1.5 },
     { probe: 'lightest', flux: 0.3, ringTemp: 1 }, { probe: 'lightest', flux: 0.5, radius: 1.3 }, { probe: 'energy', flux: 0.4, radius: 2.2 }, { probe: 'modulus', flux: 0.25, ringTemp: 1.2, rotation: 0.3 }, { probe: 'primary', momentum: 1, winding: 1, radius: 1.3, flux: 0.4, pulse: 0.03 }, { probe: 'primary', momentum: 0, winding: 1, radius: 1.6, flux: 0.3, ringTemp: 1, pulse: 0.03 },
     // warm past the circle (2dcft-warm.h)
-    { probe: 'lightest', theory: 'orbifold', radius: 1.3, ringTemp: 1, pulse: 0.02 }, { probe: 'primary', theory: 'orbifold', twist: 'sigma', radius: 1.7, ringTemp: 1.5, pulse: 0.02 }, { probe: 'lightest', theory: 'orbifold', radius: 2.6, ringTemp: 1, pulse: 0.03 },
-    { probe: 'primary', theory: 'orbifold', twist: 'untwisted', momentum: 1, winding: 1, radius: 1.3, ringTemp: 1, pulse: 0.03 }, { probe: 'modulus', theory: 'orbifold', radius: 1.7, ringTemp: 1, rotation: 0.3 }, { probe: 'lightest', ...controlsOf('A3'), ringTemp: 1.5, pulse: 0.02 },
-    { probe: 'primary', ...controlsOf('A3'), primary: 2, ringTemp: 0.8 }]) {
+    { probe: 'lightest', theory: 'orbifold', radius: 1.3, ringTemp: 1, pulse: 0.02 }, { probe: 'primary', theory: 'orbifold', twist: 'sigma', radius: 1.7, ringTemp: 1.5, pulse: 0.02 }, { probe: 'primary', theory: 'orbifold', twist: 'untwisted', momentum: 1, winding: 0, radius: 2.6, ringTemp: 1, pulse: 0.03 },
+    { probe: 'primary', theory: 'orbifold', twist: 'untwisted', momentum: 1, winding: 1, radius: 1.3, ringTemp: 4, pulse: 0.03 }, { probe: 'modulus', theory: 'orbifold', radius: 1.7, ringTemp: 1, rotation: 0.3 }, { probe: 'lightest', ...ISING_AT, ringTemp: 1.5, pulse: 0.02 },
+    { probe: 'primary', ...ISING_AT, primary: 2, ringTemp: 4 }, { probe: 'primary', momentum: 2, winding: 0, radius: 1, ringTemp: 1, pulse: 0.03 }]) {
     const params = P({ cooling: 20, pickupR: 0, energy: 6, ...o }), f = keyFreq(45);
     const x = o.dense ? null : mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
     // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
     // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
-    const q = opOf(params), note = M.probeNote(o.probe, theoryId(params), params.radius, q);
-    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * note * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse, flux: params.flux });
+    // (Ring temperature in quanta of the note, a Primary strike's of the theory's lightest state, its gap)
+    const q = opOf(params), note = M.probeNote(o.probe, theoryId(params), params.radius, q), unit = o.probe === 'primary' ? M.gapOf(theoryId(params), params.radius) : note;
+    const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * unit * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse, flux: params.flux });
     const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
-    const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0))), W = share.reduce((a, b) => a + b, 0);
+    const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0)) * Math.min(1, Math.max(0, (64 - l.w) / 8)) ** 2), W = share.reduce((a, b) => a + b, 0);
     // each line's power cooled, and the strongest K = 96 of those over 1e−8 of them all played, their share theirs and the rest's
     const pow = heard.map((l, i) => (2 * 6 * Math.exp(-0.4 / 20) * share[i] * Math.exp(-(Math.max(l.w / note, 0.5) - 1) * (0.4 / 20))) / W), all = pow.reduce((a, b) => a + b, 0);
     const kept = pow.filter((x) => x > 1e-8 * all).sort((a, b) => b - a).slice(0, 96).reduce((a, b) => a + b, 0);
@@ -1444,7 +1486,7 @@ test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note an
     }
   }
 });
-test('a Primary strike plays the operator the controls name (the engine\'s frames): a vertex operator (m, n), on the orbifold its cosine, (−m, −n) the same; a twist field; the index-th of a theory\'s list, the last past its end. The identity (m = n = 0) heats the ring; a ringing key follows the operator the controls name, struck again or not: one ring, of the new operator', () => {
+test('a Primary strike plays the operator the controls name (the engine\'s frames): a vertex operator (m, n), on the orbifold its cosine, (−m, −n) the same; a twist field; the index-th of a theory\'s list, the last past its end. The identity (m = n = 0) strikes T + T̄, its family\'s first; on the orbifold the lightest operator is σ at any radius; a ringing key follows the operator the controls name, struck again or not: one ring, of the new operator', () => {
   const bL = new Float32Array(BL), bR = new Float32Array(BL);
   const rings = (o, after = [], again = true) => {
     const e = new Engine(FS);
@@ -1460,15 +1502,16 @@ test('a Primary strike plays the operator the controls name (the engine\'s frame
     } finally { e.destroy?.(); }
     return got;
   };
-  const op = (o) => { const r = rings(o)[0]; return { probe: r.probe, ...r.primary }; };
+  const op = (o) => { const r = rings(o)[0], { pair, ...q } = r.primary; assert.equal(pair, false, 'a primary alone'); return { probe: r.probe, ...q }; };
   assert.deepEqual(op({ momentum: 2, winding: -1 }), { probe: 'primary', m: 2, n: -1, sector: 0, index: 1 }, 'circle');
   assert.deepEqual(op({ theory: 'orbifold', momentum: -1, winding: 2 }), { probe: 'primary', m: 1, n: -2, sector: 0, index: 1 }, 'orbifold: (−m, −n) is (m, n)');
   assert.deepEqual(op({ theory: 'orbifold', twist: 'tau' }), { probe: 'primary', m: 0, n: 0, sector: 2, index: 1 }, 'orbifold: τ');
   assert.deepEqual(op({ ...controlsOf('D5'), primary: 7 }), { probe: 'primary', m: 0, n: 0, sector: 0, index: 7 }, 'Potts: the seventh');
   assert.deepEqual(op({ ...controlsOf('A3'), primary: 30 }), { probe: 'primary', m: 0, n: 0, sector: 0, index: 2 }, 'Ising: its last');
-  assert.equal(op({ momentum: 0, winding: 0 }).probe, 'heat', 'the identity heats');
-  const id = mono(P({ probe: 'primary', momentum: 0 }), [[0, 'on', 57, 0.8]], 0.3), heat = mono(P(), [[0, 'on', 57, 0.8]], 0.3);
-  assert.ok(id.every((v, i) => v === heat[i]), 'the identity: as heat, sample for sample');
+  assert.equal(op({ momentum: 0, winding: 0 }).probe, 'energy', 'the identity: T + T̄');
+  const id = mono(P({ probe: 'primary', momentum: 0 }), [[0, 'on', 57, 0.8]], 0.3), energy = mono(P({ probe: 'energy' }), [[0, 'on', 57, 0.8]], 0.3);
+  assert.ok(id.every((v, i) => v === energy[i]), 'the identity: as T + T̄, sample for sample');
+  for (const radius of [1.3, 2.6]) assert.deepEqual(op({ probe: 'lightest', theory: 'orbifold', radius }), { probe: 'primary', m: 0, n: 0, sector: 1, index: 1 }, `the orbifold's lightest at ${radius}: σ`);
   const moved = rings({}, [['winding', 1]]), held = rings({}, [['winding', 1]], false), same = rings({}, [['radius', 1.618034]]);
   assert.equal(same.length, 1, 'struck again unchanged: one ring');
   assert.deepEqual(moved.map((r) => [r.primary.m, r.primary.n]), [[1, 1]], 'struck again after the winding changed: one ring, made over into the new operator');
@@ -1680,7 +1723,7 @@ test('Left operator and Right operator on the Ising model: ε hears a line of T 
 test('Left operator and Right operator: the list names an operator that hears nothing of the strike with the settings, and why (ε on a cold ring and on a hot one; the modulus on a cold ring without a Flux, and at R = 1; the currents without a Flux, and at half a quantum; T − T̄ at rest at the strike point and opposite it), and the sound agrees: that pickup under a ten-thousandth of the other\'s, T + T̄ at the strike, and above it where none is named', () => {
   earLines.of = (o) => M.probeLines(o);
   try {
-    const all = GROUPS.flatMap((g) => g.params), list = { L: all.find((q) => q.id === 'earL'), R: all.find((q) => q.id === 'earR') }, A3 = controlsOf('A3');
+    const all = GROUPS.flatMap((g) => g.params), list = { L: all.find((q) => q.id === 'earL'), R: all.find((q) => q.id === 'earR') }, A3 = ISING_AT;
     for (const [o, ear, side, why] of [
       [A3, 'eps', 'R', 'on a cold ring'], [{ ...A3, ringTemp: 2 }, 'eps', 'L', 'on a ring this hot'], [{ ...A3, ringTemp: 0.2 }, 'eps', 'R', null], [{ ...A3, ringTemp: 1, rotation: 0.3 }, 'eps', 'L', null],
       [{ radius: 2 }, 'mod', 'L', 'on a cold ring without a Flux'], [{ radius: 1, ringTemp: 1 }, 'mod', 'R', 'at R = 1'], [{ radius: 2, ringTemp: 1 }, 'mod', 'L', null], [{ radius: 2, flux: 0.3 }, 'mod', 'R', null],
@@ -2014,7 +2057,7 @@ test('a quench lets the ring go from the boundary state the controls name: Ising
   const free = hear({ ...controlsOf('A3'), cardyS: 2 }), fixed = hear(controlsOf('A3'));
   assert.ok(amp(free, 1) < 1e-3 * amp(free, 8), `free: the note ${dB((amp(free, 1) / amp(free, 8)) ** 2).toFixed(1)} dB under ε`);
   assert.ok(amp(fixed, 1) > 0.3 * amp(fixed, 8), 'fixed: the note');
-  const middle = hear({ theory: 'orbifold', radius: 2, braneAt: 90 }), end = hear({ theory: 'orbifold', radius: 2 });
+  const middle = hear({ theory: 'orbifold', radius: 2, place: 'free', braneAt: 90 }), end = hear({ theory: 'orbifold', radius: 2 });
   for (const k of [1, 9]) assert.ok(amp(middle, k) < 1e-3 * amp(middle, 4), `halfway: nothing at ${k} × the note`);
   assert.ok(amp(end, 1) > 0.3 * amp(end, 4), 'at an end: the note (m = 1 and the twisted state)');
   const R = 1.2, wrapped = hear({ radius: R, brane: 'neumann' });
@@ -2027,7 +2070,7 @@ test('a quench lets the ring go from the boundary state the controls name: Ising
   assert.ok(Math.abs(dB(power(x, 0.5, 1) / power(along, 0.5, 1))) < 0.2 && Math.abs(dB((phasor(x, 8 * f, 0.5, 1).amp / phasor(along, 8 * f, 0.5, 1).amp) ** 2)) < 0.2, 'made free: as a free ring');
   // a brane moved from the orbifold's end to its middle as it rings: 4 × the note on, and nothing at 1 or 9, as there all along
   // (the brane glides there as the radius does, over 0.05 s: 0.5 s later it is there)
-  const orb = (o) => P({ probe: 'quench', cooling: 20, energy: 4, theory: 'orbifold', radius: 2, ...o });
+  const orb = (o) => P({ probe: 'quench', cooling: 20, energy: 4, theory: 'orbifold', radius: 2, place: 'free', ...o });
   const y = mono(orb({}), [[0, 'on', 45, 1], [t, 'param', 'braneAt', 90]], 1.3), there = mono(orb({ braneAt: 90 }), [[0, 'on', 45, 1]], 1.3);
   assert.ok(phasor(y, f, 0.05, 0.25).amp > 0.3 * phasor(y, 4 * f, 0.05, 0.25).amp, 'at the end: the note');
   for (const k of [1, 9]) assert.ok(phasor(y, k * f, 0.8, 1.3).amp < 1e-3 * phasor(y, 4 * f, 0.8, 1.3).amp, `moved halfway: nothing at ${k} × the note`);
@@ -2205,16 +2248,20 @@ test('the Ring view\'s tags step through a minimal model\'s boundary states, eac
     assert.ok(x.every((v, i) => v === y[i]), `${id}: (${m - 1}, 2) and its kept (${k.r}, ${k.s}) sound alike`);
   }
   assert.deepEqual(keptQuench(P({ brane: 'neumann', braneAt: 72 })), { neumann: true, at: 0 }, 'the circle: every point alike');
-  assert.deepEqual(keptQuench(P({ theory: 'orbifold', braneAt: 72 })), { neumann: false, at: 0.4 });
+  assert.deepEqual(keptQuench(P({ theory: 'orbifold', place: 'free', braneAt: 72 })), { neumann: false, at: 0.4 });
+  for (const [place, at] of [['zero', 0], ['pi', 1]]) assert.deepEqual(keptQuench(P({ theory: 'orbifold', place, braneAt: 72 })), { neumann: false, at }, `stuck: ${place}`);
   assert.deepEqual(stripEnds(P({ braneAtA: 90, braneAtB: 180 })).a.at, 0.5);
   assert.deepEqual(stripEnds(P({ braneAt: 90 })).a.at, 0, 'a quench\'s brane is not a strip\'s end');
   assert.equal(endName('circle', stripEnds(P({ braneAtB: 72 })).b), 'Dirichlet at 72°');
-  assert.equal(endName('orbifold', stripEnds(P({ braneAtB: 180 })).b, true), 'frac 180°');
+  assert.equal(endName('orbifold', stripEnds(P({ theory: 'orbifold', placeB: 'pi' })).b, true), 'frac 180°');
+  assert.equal(endName('orbifold', stripEnds(P({ theory: 'orbifold', placeB: 'free', braneAtB: 180 })).b, true), 'D 180°', 'a free brane at a fixed point is whole there');
 });
 // The controls of a strip, as the page and the engine read them: End a and End b, in The ring (a quench's are its own)
 const stripP = (o = {}) => P({ shape: 'strip', cooling: 20, energy: 4, ...o });
 // (a brane's place: Brane position is the angle φ = X/R round the target in degrees, the model's at = φ/180°: X = at·πR)
-const endsOf = (p) => ({ a: { neumann: p.braneA === 'neumann', at: p.braneAtA / 180, r: p.cardyRA, s: p.cardySA }, b: { neumann: p.braneB === 'neumann', at: p.braneAtB / 180, r: p.cardyRB, s: p.cardySB } });
+// (on the orbifold free there, or stuck at one of its fixed points: End a's and End b's place)
+const placeOf = (p, end) => (p.theory !== 'orbifold' || p[`place${end}`] === 'free' ? p[`braneAt${end}`] / 180 : p[`place${end}`] === 'pi' ? 1 : 0);
+const endsOf = (p) => ({ a: { neumann: p.braneA === 'neumann', at: placeOf(p, 'A'), r: p.cardyRA, s: p.cardySA }, b: { neumann: p.braneB === 'neumann', at: placeOf(p, 'B'), r: p.cardyRB, s: p.cardySB } });
 const STRIPS = [
   ['Ising, up to down', { ...controlsOf('A3'), cardySB: 3 }],
   ['Ising, free to free', { ...controlsOf('A3'), cardySA: 2, cardySB: 2 }],
@@ -2222,20 +2269,20 @@ const STRIPS = [
   ['tricritical Ising, (1, 2) to (2, 2)', { ...controlsOf('A4'), cardySA: 2, cardyRB: 2, cardySB: 2 }],
   ['circle, Dirichlet 54° apart', { radius: 1.618034, braneAtB: 54 }],
   ['circle, Dirichlet to Neumann', { radius: 2.2, braneB: 'neumann' }],
-  ['circle, Neumann, Wilson lines 90° apart', { radius: 1.3, braneA: 'neumann', braneB: 'neumann', braneAtB: 90 }],
-  ['orbifold, two bulk branes', { theory: 'orbifold', radius: 2, braneAtA: 36, braneAtB: 99 }],
-  ['orbifold, a fractional brane at each end', { theory: 'orbifold', radius: 1.7, braneAtA: 0, braneAtB: 180 }],
+  ['circle, Neumann, Wilson lines 90° apart', { radius: 1.3, braneA: 'neumann', braneB: 'neumann', braneAtB: 90 }, 0.5], // (over the ground w = 0, h = δ²/R² at δ = ¼, the string w = −1 at ((¾)² − (¼)²)/R², half of the 1/R² its unwound neighbours have at δ = 0)
+  ['orbifold, two bulk branes', { theory: 'orbifold', radius: 2, placeA: 'free', placeB: 'free', braneAtA: 36, braneAtB: 99 }, 0.44], // (strings w + δ at δ = (φ_a ± φ_b)/360°, R²δ²: 4 (0.375² − 0.175²) over the ground, the note a quantum)
+  ['orbifold, a fractional brane at each end', { theory: 'orbifold', radius: 1.7, placeA: 'zero', placeB: 'pi' }],
 ];
-test('a strip in the engine: each key\'s strip sounds its gap on the key\'s note (within 0.3 ¢), and the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), heat shared out over the open strings\' states between its ends; its sound\'s power is OUT² × the strike\'s energy; both pickups hear it alike', () => {
-  for (const [what, o] of STRIPS) {
+test('a strip in the engine: each key\'s strip sounds its gap, its two branes brought together, on the key\'s note, and its lowest line there (within 0.3 ¢) or, its branes apart, where the string between them is, and the model\'s lines, each at Δ/Δ_gap × the note and as loud (within 0.5 dB), heat shared out over the open strings\' states between its ends; its sound\'s power is OUT² × the strike\'s energy; both pickups hear it alike', () => {
+  for (const [what, o, low = 1] of STRIPS) {
     const params = stripP({ pickupR: 60, ...o }), f = keyFreq(45), t = theoryId(params), R = radiusOf(params), { a, b } = endsOf(params);
     const [x, y] = play(params, [[0, 'on', 45, 1]], 0.7);
     assert.ok(x.every((v, i) => v === y[i]), `${what}: both pickups hear the same`);
     const eps = 4 * Math.exp(-0.4 / 20), ring = M.stripRing({ theory: t, R, f, eps, a, b });
     near(ring.lines.reduce((s, l) => s + (l.amp * l.amp) / 2, 0), eps, 1e-6, `${what}: the lines hold the strike's energy`);
     const lowest = ring.lines.reduce((m, l) => (l.f < m.f ? l : m));
-    assert.ok(Math.abs(cents(lowest.f, f)) < 1e-6, `${what}: the lowest line is the note (${(lowest.f / f).toFixed(4)} × it)`);
-    assert.ok(Math.abs(cents(peak(x, f, 0.1, 0.7), f)) < 0.3, `${what}: the note sounds, ${cents(peak(x, f, 0.1, 0.7), f).toFixed(2)} ¢`);
+    assert.ok(Math.abs(cents(lowest.f, low * f)) < 1e-6, `${what}: the lowest line is at ${low} × the note (${(lowest.f / f).toFixed(4)} × it)`);
+    assert.ok(Math.abs(cents(peak(x, low * f, 0.1, 0.7), low * f)) < 0.3, `${what}: it sounds, ${cents(peak(x, low * f, 0.1, 0.7), low * f).toFixed(2)} ¢`);
     const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((p, q) => q.amp - p.amp).slice(0, 6);
     assert.ok(clear.length >= 3, `${what}: ${clear.length} lines`);
     for (const l of clear) {
@@ -2254,7 +2301,7 @@ test('a strip is heated, whatever the Probe, and has no rotation, flux, mass or 
       assert.ok(play(stripP({ ...o, ...more }), events, 0.4)[0].every((v, i) => v === plain[i]), `${what}: ${JSON.stringify(more)} changes nothing`);
     }
   }
-  const ising = { ...controlsOf('A3'), cardySB: 2 }, plain = play(stripP(ising), events, 0.4)[0];
+  const ising = { ...ISING_AT, cardySB: 2 }, plain = play(stripP(ising), events, 0.4)[0];
   assert.ok(play(stripP({ ...ising, mass: 1.5 }), events, 0.4)[0].every((v, i) => v === plain[i]), 'Ising: a mass changes nothing');
   for (const theory of [...SOLIDS, 'Z5', 'N5']) {
     const ring = play(P(controlsOf(theory)), events, 0.4)[0], strip = play(stripP({ ...controlsOf(theory), energy: P().energy, cooling: P().cooling }), events, 0.4)[0];
@@ -2286,7 +2333,7 @@ test('a strip\'s brane moved as it rings glides there, its lines with it: on the
 });
 test('a strip\'s two ends are part of the ring (End a and End b, in The ring, shown on a strip alone), and a quench\'s boundary state is the strike\'s (in The key, shown under a quench alone): each plays only where it is shown (bit for bit)', () => {
   const group = (id) => GROUPS.find((g) => g.params.some((q) => q.id === id)).title, param = (id) => GROUPS.flatMap((g) => g.params).find((q) => q.id === id);
-  const STRIP = ['braneA', 'braneAtA', 'cardyRA', 'cardySA', 'braneB', 'braneAtB', 'cardyRB', 'cardySB'], QUENCH = ['brane', 'braneAt', 'cardyR', 'cardyS'];
+  const STRIP = ['braneA', 'placeA', 'braneAtA', 'cardyRA', 'cardySA', 'braneB', 'placeB', 'braneAtB', 'cardyRB', 'cardySB'], QUENCH = ['brane', 'place', 'braneAt', 'cardyR', 'cardyS'];
   for (const id of STRIP) assert.equal(group(id), 'The ring', id);
   for (const id of QUENCH) assert.equal(group(id), 'The key', id);
   const shown = (ids, o) => ids.filter((id) => param(id).showIf(P(o)));
@@ -2304,8 +2351,9 @@ test('a strip\'s two ends are part of the ring (End a and End b, in The ring, sh
   assert.ok(alike(mono({ ...quench, cardySA: 2 }, ev, 0.2), mono(quench, ev, 0.2)), 'a quench: End a changes nothing');
   assert.ok(!alike(mono({ ...quench, cardyS: 2 }, ev, 0.2), mono(quench, ev, 0.2)), 'a quench from free sounds otherwise');
   const orb = stripP({ theory: 'orbifold', radius: 2 });
-  assert.ok(alike(mono({ ...orb, braneAt: 90, brane: 'neumann' }, ev, 0.2), mono(orb, ev, 0.2)), 'an orbifold strip: the quench\'s brane changes nothing');
-  assert.ok(!alike(mono({ ...orb, braneAtA: 90 }, ev, 0.2), mono(orb, ev, 0.2)), 'an orbifold strip: End a moved sounds otherwise');
+  assert.ok(alike(mono({ ...orb, place: 'free', braneAt: 90, brane: 'neumann' }, ev, 0.2), mono(orb, ev, 0.2)), 'an orbifold strip: the quench\'s brane changes nothing');
+  assert.ok(alike(mono({ ...orb, braneAtA: 90 }, ev, 0.2), mono(orb, ev, 0.2)), 'an orbifold strip: End a stuck at X = 0 has no position');
+  assert.ok(!alike(mono({ ...orb, placeA: 'free', braneAtA: 90 }, ev, 0.2), mono(orb, ev, 0.2)), 'an orbifold strip: End a freed and moved sounds otherwise');
 });
 
 // ---- Channel: the S-dual channel (2dcft-engine.h Ring), the torus turned on its side ----
@@ -2396,7 +2444,7 @@ test('S-dual, a quench of B plays its open channel, the strip (B, B), at β̃ = 
     againstLevels(s, M.quenchLines(t, R, 40, 200000, B).map((l) => ({ d: l.d, count: l.w })), s.beta, f, gq, eps, `${what} ε = ${eps}, the strip as its quench`);
   }
 });
-test('S-dual only where there is one: under a flux off whole quanta, a mass, on a strip with two different ends or a quench with no strips (Ising × a minimal model), the channel plays the direct one, bit for bit', () => {
+test('S-dual only where there is one: in the model under a flux off whole quanta, a mass, on a strip with two different ends or a quench with no strips (Ising × a minimal model), it plays the direct one, bit for bit; and in the engine the controls offer it only where there is one, where a ring takes no flux and a strip its end a at both ends', () => {
   const same = (a, b, what) => { assert.equal(b.crossed, false, `${what}: not crossed`); assert.deepEqual(b.lines, a.lines, what); };
   same(M.ring({ R: 1.3, eps: 3, flux: 0.3 }), M.ring({ R: 1.3, eps: 3, flux: 0.3, dual: true }), 'a flux');
   assert.ok(M.ring({ R: 1.3, eps: 3, flux: 1, dual: true }).crossed, 'a whole quantum of flux twists nothing');
@@ -2408,9 +2456,18 @@ test('S-dual only where there is one: under a flux off whole quanta, a mass, on 
   same(M.quench({ theory: ib, eps: 3 }), M.quench({ theory: ib, eps: 3, dual: true }), `${ib}: a quench`);
   // in the engine: the controls that have no dual play as Direct does
   const ev = [[0, 'on', 45, 1], [at(0.2), 'on', 52, 0.7]];
-  for (const o of [{ ...theoryP('circle'), flux: 0.3 }, { ...theoryP('A3'), mass: 1.2 }, stripP({ ...controlsOf('A3'), cardySB: 3 }), { ...theoryP('A3'), probe: 'energy' }]) {
+  const shows = (id, o) => GROUPS.flatMap((g) => g.params).find((q) => q.id === id).showIf(P(o));
+  for (const o of [{ ...ISING, mass: 1.2 }, { ...DIRAC_FLUX, mass: 1, flux: 0.3 }, { ...theoryP('A3'), probe: 'energy' }, { ...theoryP(ib), probe: 'quench' }]) {
     const direct = mono(P(o), ev, 0.4);
+    assert.ok(!shows('channel', o), `${JSON.stringify(o)}: no Channel`);
     assert.ok(mono(P({ ...o, channel: 'dual' }), ev, 0.4).every((v, i) => v === direct[i]), `${JSON.stringify(o)}: as Direct`);
+  }
+  // (what S-dual leaves out hides, and does nothing: the sound jumps where Channel is switched, and nowhere on a slider)
+  for (const [o, more, hidden] of [[theoryP('circle'), { flux: 0.3 }, 'flux'], [stripP(controlsOf('A3')), { cardySB: 3 }, 'cardySB'], [stripP({ theory: 'orbifold', braneA: 'neumann' }), { placeB: 'pi' }, 'placeB'], [stripP({}), { braneAtB: 60 }, 'braneAtB']]) {
+    const dual = P({ ...o, channel: 'dual' }), plain = mono(dual, ev, 0.4), direct = mono(P(o), ev, 0.4);
+    assert.ok(shows(hidden, o) && !shows(hidden, dual), `${hidden}: hidden in S-dual`);
+    assert.ok(mono({ ...dual, ...more }, ev, 0.4).every((v, i) => v === plain[i]), `${hidden}: does nothing there`);
+    assert.ok(plain.some((v, i) => v !== direct[i]), `${hidden}: S-dual plays`);
   }
 });
 test('S-dual in the engine: a key\'s ring sounds the model\'s dual lines (within 0.5 dB), its lightest the note, at the strike\'s power; a quench sounds its strip and a strip (a, a) its quench, mono; Channel switched while a note rings moves it to the other channel', () => {
@@ -2492,11 +2549,11 @@ test('Gauge: its fixed lines are the circle\'s and its orbifold\'s, one line eac
   assert.deepEqual(M.ring({ ...base, gauge: 0.4, flux: 0.3 }), M.ring({ ...base, gauge: 0.4 }), 'no flux');
   assert.deepEqual(M.ring({ ...base, R: Math.SQRT2, gauge: 0.4, mass: -1 }), M.ring({ ...base, R: Math.SQRT2, gauge: 0.4 }), 'no mass');
 });
-test('Gauge in the engine: a key struck under it sounds the mixture\'s lines (within 0.5 dB) at the strike\'s power, the twisted ground state two octaves under the note at R = 1; every Probe heats it, and it takes no flux, mass or slide of either (bit for bit); moved while the note rings, it glides the twisted lines in; the controls show it on the circle\'s ring alone, and hide Flux and Mass under it', () => {
+test('Gauge in the engine: a key struck under it sounds the mixture\'s lines (within 0.5 dB) at the strike\'s power, the twisted ground state two octaves under the note at R = 1; every Probe heats it, and it takes no flux, mass or slide of either (bit for bit); moved while the note rings, it glides the twisted lines in; it is a family of its own, whose controls have no Flux, Mass, Shape or Probe, and which plays the circle at Gauge 0 (bit for bit)', () => {
   const f = keyFreq(45), eps = 4 * Math.exp(-0.4 / 20);
   for (const [what, o, model] of [
-    ['R = 1, halfway', { radius: 1, gauge: 0.5 }, () => M.ring({ R: 1, f, eps, gauge: 0.5 })],
-    ['the golden ratio, the orbifold, turning', { radius: 1.618034, gauge: 1, rotation: 0.3 }, () => M.ring({ R: 1.618034, f, eps, omega: 0.3, gauge: 1 })],
+    ['R = 1, halfway', { theory: 'gauged', radius: 1, gauge: 0.5 }, () => M.ring({ R: 1, f, eps, gauge: 0.5 })],
+    ['the golden ratio, the orbifold, turning', { theory: 'gauged', radius: 1.618034, gauge: 1, rotation: 0.3 }, () => M.ring({ R: 1.618034, f, eps, omega: 0.3, gauge: 1 })],
   ]) {
     const params = P({ ...o, cooling: 20, energy: 4 }), x = mono(params, [[0, 'on', 45, 1]], 0.7), ring = model();
     const clear = ring.lines.filter((l) => ring.lines.every((m) => m === l || Math.abs(m.f - l.f) > 20)).sort((p, q) => q.amp - p.amp).slice(0, 6);
@@ -2509,20 +2566,25 @@ test('Gauge in the engine: a key struck under it sounds the mixture\'s lines (wi
     assert.ok(Math.abs(dB(power(x, 0.1, 0.6) / want)) < 0.3, `${what}: power ${dB(power(x, 0.1, 0.6) / want).toFixed(2)} dB`);
   }
   assert.ok(M.ring({ R: 1, f, eps: 1, gauge: 0.5 }).lines.some((l) => Math.abs(cents(l.f, f / 4)) < 1e-6), 'R = 1: σ two octaves under the note');
-  const ev = [[0, 'on', 45, 1], [at(0.1), 'on', 52, 0.7]], gauged = mono(P({ radius: 1.3, gauge: 0.4 }), ev, 0.4);
-  for (const o of [{ probe: 'energy' }, { probe: 'quench' }, { flux: 0.3 }, { slideTo: 'flux' }]) {
-    assert.ok(mono(P({ radius: 1.3, gauge: 0.4, ...o }), ev, 0.4).every((v, i) => v === gauged[i]), `${JSON.stringify(o)}: as plain heat`);
+  const ev = [[0, 'on', 45, 1], [at(0.1), 'on', 52, 0.7]], gauged = mono(P({ theory: 'gauged', radius: 1.3, gauge: 0.4 }), ev, 0.4);
+  for (const o of [{ probe: 'energy' }, { probe: 'quench' }, { flux: 0.3 }, { slideTo: 'flux' }, { shape: 'strip' }]) {
+    assert.ok(mono(P({ theory: 'gauged', radius: 1.3, gauge: 0.4, ...o }), ev, 0.4).every((v, i) => v === gauged[i]), `${JSON.stringify(o)}: as plain heat`);
   }
-  const dirac = mono(P({ radius: Math.SQRT2, gauge: 0.4 }), ev, 0.4);
-  assert.ok(mono(P({ radius: Math.SQRT2, gauge: 0.4, mass: -1 }), ev, 0.4).every((v, i) => v === dirac[i]), 'no mass');
+  const dirac = mono(P({ theory: 'gauged', radius: Math.SQRT2, gauge: 0.4 }), ev, 0.4);
+  assert.ok(mono(P({ theory: 'gauged', radius: Math.SQRT2, gauge: 0.4, criticality: 'mass', mass: -1 }), ev, 0.4).every((v, i) => v === dirac[i]), 'no mass');
+  const none = mono(P({ theory: 'gauged', radius: 1.3 }), ev, 0.4), circle = mono(P({ radius: 1.3 }), ev, 0.4), other = mono(P({ radius: 1.3, gauge: 0.4 }), ev, 0.4);
+  assert.ok(none.every((v, i) => v === circle[i]), 'Gauge 0: the circle');
+  assert.ok(other.every((v, i) => v === circle[i]), 'and the circle has none');
   // Gauge up from 0 while a note rings at R = 1: σ, two octaves under, comes in
-  const x = mono(P({ radius: 1, cooling: 20, energy: 2 }), [[0, 'on', 45, 1], [at(0.5), 'param', 'gauge', 1]], 1.2);
+  const x = mono(P({ theory: 'gauged', radius: 1, cooling: 20, energy: 2 }), [[0, 'on', 45, 1], [at(0.5), 'param', 'gauge', 1]], 1.2);
   const sigma = (a, b) => phasor(x, f / 4, a, b).amp ** 2 / (2 * power(x, a, b));
   assert.ok(sigma(0.1, 0.45) < 1e-6 && sigma(0.7, 1.2) > 0.01, `σ's share: ${sigma(0.1, 0.45).toExponential(2)}, then ${sigma(0.7, 1.2).toFixed(3)}`);
   const show = (id, o) => GROUPS.flatMap((g) => g.params).find((q) => q.id === id).showIf(P(o));
-  assert.ok(show('gauge', {}) && !show('gauge', { shape: 'strip' }) && !show('gauge', { theory: 'orbifold' }) && !show('gauge', theoryP('A3')), 'Gauge on the circle\'s ring');
-  assert.ok(show('flux', {}) && !show('flux', { gauge: 0.2 }) && !show('mass', { radius: Math.SQRT2, gauge: 0.2 }) && show('mass', { radius: Math.SQRT2 }), 'no Flux or Mass under it');
-  assert.deepEqual(slideTargets(P({ radius: Math.SQRT2, gauge: 0.2 })), ['spin'], 'a slide only turns it');
+  for (const gauge of [0, 0.2, 1]) {
+    for (const id of ['flux', 'mass', 'shape', 'probe']) assert.ok(!show(id, { theory: 'gauged', gauge }), `Gauge ${gauge}: no ${id}`);
+    assert.deepEqual(slideTargets(P({ theory: 'gauged', radius: Math.SQRT2, gauge })), ['spin'], `Gauge ${gauge}: a slide only turns it`);
+  }
+  assert.ok(show('gauge', { theory: 'gauged' }) && !show('gauge', {}) && !show('gauge', { theory: 'orbifold' }) && !show('gauge', theoryP('A3')), 'Gauge on its family alone');
 });
 // ---- A quench's light cone (Light cone: 2dcft-engine.cpp quenchCorrelation) ----
 // the two pickups' correlation over [a, b) s, ΣLR/√(ΣL² ΣR²)
@@ -2727,21 +2789,23 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
     assert.ok(list.offers('none', P({ theory })), `${theory}: —`);
     for (const key of offered(theory)) assert.equal(list.sets(key, P({ theory })).theory, theory, `${key}, chosen with ${theory} on show, stays there`);
   }
-  assert.equal(namedOf(P({ theory: 'circle', radius: 1.3, lock: 24 })), 'dirac', 'the lock holding R² = 2: the Dirac fermion');
+  assert.equal(namedOf(P({ theory: 'circle', radius: 1.3, lock: 'n24' })), 'dirac', 'the lock holding R² = 2: the Dirac fermion');
   assert.equal(namedOf(P({ theory: 'circle', radius: 1.3 })), 'none');
-  assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 2 })), { theory: 'circle', radius: Math.SQRT2, lock: 0 }, 'R² = 2 is past a lock at 2');
-  assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 24 })), { theory: 'circle', radius: Math.SQRT2 }, 'and held by a lock at 24');
+  assert.deepEqual(namedControls('n2', P({ theory: 'circle', lock: 'n4' })), { theory: 'circle', radius: Math.sqrt(1.5), lock: 'off' }, 'R² = 3/2 is past a lock at 4');
+  assert.deepEqual(namedControls('dirac', P({ theory: 'circle', lock: 'n24' })), { theory: 'circle', radius: Math.SQRT2 }, 'and held by a lock at 24');
 });
 const param = (id) => GROUPS.flatMap((g) => g.params).find((p) => p.id === id);
-test('the Probe list offers what the theory has: the modulus on the two lines (∂X∂̄X) and on T, O and I (Σ JᵃJ̄ᵃ), a quench everywhere but T, O and I, the lightest operator and any primary as one entry, Λ everywhere, and under a mass Heat alone; a probe the theory lacks shows as Heat, which the engine plays', () => {
+test('the Probe list offers what the theory has: the modulus on the two lines (∂X∂̄X) and on T, O and I (Σ JᵃJ̄ᵃ), a quench everywhere but T, O and I, the lightest operator and any primary as one entry, Λ everywhere, and off criticality, gauged or on a strip no list, only Heat; a probe the theory lacks shows as Heat, which the engine plays', () => {
   const probe = param('probe'), offered = (o) => probe.options.map(([k]) => k).filter((k) => probe.offers(k, P(o))).join(' ');
   for (const [o, want] of [[{ theory: 'circle' }, 'heat energy modulus lightest quench lambda'], [{ theory: 'orbifold' }, 'heat energy modulus lightest quench lambda'],
     [{ theory: 'isolated', isolated: 'octahedral' }, 'heat energy modulus lightest lambda'], [{ theory: 'minimal', series: 'D', m: 5 }, 'heat energy lightest quench lambda'],
-    [{ theory: 'parafermions', k: 5 }, 'heat energy lightest quench lambda'], [{ theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat'], [{ theory: 'circle', radius: Math.SQRT2, mass: -1 }, 'heat']]) {
+    [{ theory: 'parafermions', k: 5 }, 'heat energy lightest quench lambda'], [ISING_AT, 'heat energy lightest quench lambda'], [DIRAC_AT, 'heat energy modulus lightest quench lambda']]) {
     assert.equal(offered(o), want, JSON.stringify(o));
+    assert.ok(probe.showIf(P(o)), `${JSON.stringify(o)}: shown`);
   }
+  for (const o of [ISING, { ...ISING, mass: 0.5 }, DIRAC, { ...DIRAC_FLUX, mass: 1 }, { theory: 'gauged' }, { shape: 'strip' }]) assert.ok(!probe.showIf(P(o)), `${JSON.stringify(o)}: not shown`);
   for (const [o, want] of [[{ probe: 'primary' }, 'lightest'], [{ probe: 'lightest' }, 'lightest'], [{ probe: 'modulus', theory: 'minimal' }, 'heat'], [{ probe: 'quench', theory: 'isolated' }, 'heat'],
-    [{ probe: 'energy', theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat'], [{ probe: 'primary', theory: 'minimal', series: 'A', m: 3, mass: 0.5 }, 'heat']]) {
+    [{ probe: 'energy', ...ISING, mass: 0.5 }, 'heat'], [{ probe: 'primary', ...ISING, mass: 0.5 }, 'heat']]) {
     assert.equal(probe.shows(P(o)), want, JSON.stringify(o));
     // (what it shows is what the engine plays: a probe the theory lacks heats)
     if (want === 'heat') { const a = mono(P(o), [[0, 'on', 57, 0.7]], 0.2), b = mono(P({ ...o, probe: 'heat' }), [[0, 'on', 57, 0.7]], 0.2); assert.ok(a.every((v, i) => v === b[i]), `${JSON.stringify(o)} plays Heat`); }
@@ -2754,7 +2818,7 @@ test('Named primary: each name it offers sets the Probe\'s controls to that prim
   try {
     const np = param('namedPrimary'), primary = param('primary');
     const keys = (o) => np.options.map(([k]) => k).filter((k) => np.offers(k, P(o)));
-    for (const o of [{ theory: 'circle', radius: 1 }, { theory: 'circle', radius: 1.618034 }, { theory: 'orbifold', radius: 1.5 }, { theory: 'minimal', series: 'A', m: 3 }, { theory: 'minimal', series: 'D', m: 5 }, { theory: 'parafermions', k: 5 }, { theory: 'isolated', isolated: 'icosahedral' }]) {
+    for (const o of [{ theory: 'circle', radius: 1 }, { theory: 'circle', radius: 1.618034 }, { theory: 'orbifold', radius: 1.5 }, { theory: 'minimal', series: 'A', m: 3 }, { theory: 'minimal', series: 'D', m: 5 }, { theory: 'parafermions', k: 5 }, { theory: 'isolated', isolated: 'icosahedral' }, ISING_AT, DIRAC_AT]) {
       const t = theoryId(P(o)), n = t === 'circle' || t === 'orbifold' ? null : Math.min(48, M.primaries(t).length);
       if (n) assert.equal(keys(o).length, n, `${t}: one name for each of its primaries`);
       for (const k of keys(o)) assert.equal(np.shows(P({ ...o, ...np.sets(k, P(o)) })), k, `${t}: ${k}`);
@@ -2764,7 +2828,8 @@ test('Named primary: each name it offers sets the Probe\'s controls to that prim
     assert.equal(np.optionName('v11', P({ theory: 'circle', radius: 1 })), 'J⁺, the SU(2) current: h = 1, h̄ = 0');
     const potts = keys({ theory: 'minimal', series: 'D', m: 5 }).map((k) => np.optionName(k, P({ theory: 'minimal', series: 'D', m: 5 })));
     assert.ok(potts.some((x) => /^W, the W₃ current: h = 3, h̄ = 0/.test(x)) && potts.some((x) => /^W̄/.test(x)), potts.join(' | '));
-    assert.deepEqual(keys({ theory: 'orbifold' }), ['lightest', 'sigma', 'tau', 'v10', 'v01']);
+    assert.deepEqual(keys({ theory: 'orbifold' }), ['sigma', 'tau', 'v10', 'v01'], 'the orbifold: its lightest is σ');
+    assert.equal(np.shows(P({ theory: 'orbifold', probe: 'lightest' })), 'sigma');
     assert.deepEqual(np.sets('lightest', P()), { probe: 'lightest' });
   } finally { primaryList.of = null; }
 });
@@ -2784,7 +2849,7 @@ test('the sliders of a few values stop where the theory lets them, one stop each
   }
   for (const m of stops('m', { theory: 'minimal', series: 'E' })) assert.equal(mOf(P({ theory: 'minimal', series: 'E', m })), m);
   for (const l of stops('cl', { theory: 'coset', ck: 3 })) assert.equal(lOf(P({ theory: 'coset', ck: 3, cl: l })), l);
-  for (const id of ['k', 'p', 'ck', 'lock', 'momentum', 'winding']) assert.ok(param(id).stops === true, `${id}: every step a stop`);
+  for (const id of ['k', 'p', 'ck', 'momentum', 'winding']) assert.ok(param(id).stops === true, `${id}: every step a stop`);
 });
 test('a click in the views strikes with a primary: a Kac cell\'s (its scalar where it has one), and a state\'s family\'s head, the nearest primary below it by whole numbers, a vertex operator on the lines (the positive of ±(m, n)), the twist fields on the orbifold', () => {
   primaryList.of = (t) => M.primaries(t);
@@ -2809,22 +2874,22 @@ test('a click in the views strikes with a primary: a Kac cell\'s (its scalar whe
 });
 test('the Radius readout shows the R² the lock holds the ring on, and the knob\'s own radius with the lock off, off the two lines, and wherever the other settings are not given (the plugins\' text, its widest)', () => {
   const radius = GROUPS.flatMap((g) => g.params).find((p) => p.id === 'radius');
-  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 24 }), 'R² = 2');
-  assert.equal(radius.fmt(0.9, { theory: 'orbifold', lock: 24 }), 'R² = 1');
-  assert.equal(radius.fmt(1.22, { theory: 'circle', lock: 12 }), 'R² = 3/2');
-  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 0 }), '1.300 √α′');
-  assert.equal(radius.fmt(1.3, { theory: 'minimal', lock: 24 }), '1.300 √α′');
+  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 'n24' }), 'R² = 2');
+  assert.equal(radius.fmt(0.9, { theory: 'orbifold', lock: 'n24' }), 'R² = 1');
+  assert.equal(radius.fmt(1.22, { theory: 'circle', lock: 'n12' }), 'R² = 3/2');
+  assert.equal(radius.fmt(1.3, { theory: 'circle', lock: 'off' }), '1.300 √α′');
+  assert.equal(radius.fmt(1.3, { theory: 'minimal', lock: 'n24' }), '1.300 √α′');
   assert.equal(radius.fmt(1.3), '1.300 √α′');
 });
 test('the engine takes the locked radius: a knob near R = 1 with the lock on plays R = 1, the lock elsewhere plays its radius, and the wheel full up still reaches R = 8', () => {
-  const ref = mono(P({ radius: 1 }), [[0, 'on', 57, 0.7]], 0.4), held = mono(P({ radius: 1.08, lock: 2 }), [[0, 'on', 57, 0.7]], 0.4);
+  const ref = mono(P({ radius: 1 }), [[0, 'on', 57, 0.7]], 0.4), held = mono(P({ radius: 1.08, lock: 'n4' }), [[0, 'on', 57, 0.7]], 0.4);
   assert.ok(held.every((v, i) => v === ref[i]), 'R = 1.08 held at 1');
   for (const [K, N] of [[1.45, 4], [1.3, 12], [1.618034, 24]]) {
-    const R = M.lockedRadius(K, N), a = mono(P({ radius: K, lock: N }), [[0, 'on', 57, 0.7]], 0.4), b = mono(P({ radius: R }), [[0, 'on', 57, 0.7]], 0.4);
+    const R = M.lockedRadius(K, N), a = mono(P({ radius: K, lock: `n${N}` }), [[0, 'on', 57, 0.7]], 0.4), b = mono(P({ radius: R }), [[0, 'on', 57, 0.7]], 0.4);
     const diff = Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / b.reduce((s, v) => s + v * v, 0));
     assert.ok(diff < 1e-6, `knob ${K} lock ${N} plays R = ${R.toFixed(6)}: ${diff.toExponential(2)}`);
   }
-  const wheel = mono(P({ lock: 128 }), [[0, 'wheel', 127], [0, 'on', 57, 0.7]], 0.4), eight = mono(P({ radius: 8 }), [[0, 'on', 57, 0.7]], 0.4);
+  const wheel = mono(P({ lock: 'n128' }), [[0, 'wheel', 127], [0, 'on', 57, 0.7]], 0.4), eight = mono(P({ radius: 8 }), [[0, 'on', 57, 0.7]], 0.4);
   const diff = Math.sqrt(wheel.reduce((s, v, i) => s + (v - eight[i]) ** 2, 0) / eight.reduce((s, v) => s + v * v, 0));
   assert.ok(diff < 1e-6, `the wheel full up with the lock at 128 is R = 8: ${diff.toExponential(2)}`);
 });
@@ -3114,17 +3179,17 @@ test('the generic theory\'s controls: the Probe list offers T + T̄ and Λ alone
 });
 test('Λ in the engine and the controls: the Probe list offers it on every theory and shows it, heat in its place under a mass, on a strip and gauged as the engine heats them (bit for bit); Ring temperature shows with it on the generic theory alone; the engine plays the model\'s lines, cold on the Ising model, the icosahedral theory and the circle under a flux and cold or warm on the generic theory (within 0.5 dB), and its frames name it; a held key follows a switch to it, with no hit', () => {
   const probe = param('probe'), f = keyFreq(45);
-  for (const o of [{ theory: 'circle' }, { theory: 'orbifold' }, controlsOf('icosahedral'), ISING, controlsOf(BEYOND[0]), { theory: 'generic' }]) {
+  for (const o of [{ theory: 'circle' }, { theory: 'orbifold' }, controlsOf('icosahedral'), ISING_AT, controlsOf(BEYOND[0]), { theory: 'generic' }]) {
     assert.ok(probe.offers('lambda', P(o)), `${JSON.stringify(o)}: offered`);
     assert.equal(probe.shows(P({ ...o, probe: 'lambda' })), 'lambda', `${JSON.stringify(o)}: shown`);
     assert.equal(param('ringTemp').showIf(P({ ...o, probe: 'lambda' })), o.theory === 'generic', `${JSON.stringify(o)}: Ring temperature`);
   }
-  for (const o of [{ ...ISING, mass: 0.7 }, { ...DIRAC, mass: -1 }, { shape: 'strip' }, { gauge: 0.5 }]) {
-    assert.ok(!probe.offers('lambda', P(o)) || o.shape || o.gauge, `${JSON.stringify(o)}: not offered`);
+  for (const o of [{ ...ISING, mass: 0.7 }, { ...DIRAC, mass: -1 }, { shape: 'strip' }, { theory: 'gauged', gauge: 0.5 }]) {
+    assert.ok(!probe.showIf(P(o)), `${JSON.stringify(o)}: not offered`);
     const a = mono(P({ ...o, probe: 'lambda' }), [[0, 'on', 57, 0.8]], 0.3), b = mono(P({ ...o, probe: 'heat' }), [[0, 'on', 57, 0.8]], 0.3);
     assert.ok(a.every((v, i) => v === b[i]), `${JSON.stringify(o)}: heated`);
   }
-  for (const [o, kT, c] of [[ISING, 0], [controlsOf('icosahedral'), 0], [{ theory: 'circle', radius: 1.618, flux: 0.25 }, 0], [{ theory: 'generic', charge: 1 }, 0, 1], [{ theory: 'generic', charge: 1 }, 0.3, 1], [{ theory: 'generic', charge: 1000 }, 0.17, 1000]]) {
+  for (const [o, kT, c] of [[ISING_AT, 0], [controlsOf('icosahedral'), 0], [{ theory: 'circle', radius: 1.618, flux: 0.25 }, 0], [{ theory: 'generic', charge: 1 }, 0, 1], [{ theory: 'generic', charge: 1 }, 0.3, 1], [{ theory: 'generic', charge: 1000 }, 0.17, 1000]]) {
     const params = P({ ...o, probe: 'lambda', ringTemp: kT, cooling: 20, pickupR: 0, energy: 6 }), x = mono(params, [[0, 'on', 45, 1]], 0.7);
     const want = M.probeLines({ probe: 'lambda', theory: theoryId(params), R: radiusOf(params), flux: o.flux ?? 0, kT, f, eps: 6 * Math.exp(-0.4 / 20), cooled: 0.4 / 20, pulse: params.pulse, c }).lines;
     assert.ok(want.length > 3, `${JSON.stringify(o)}: lines`);
@@ -3136,7 +3201,7 @@ test('Λ in the engine and the controls: the Probe list offers it on every theor
   const bL = new Float32Array(BL), bR = new Float32Array(BL), e = new Engine(FS);
   let got = null;
   e.post = (msg) => { if (msg.type === 'frame' && msg.rings.length) got = msg.rings[0]; };
-  try { e.setParams(P({ ...ISING, probe: 'lambda' })); e.noteOn(57, 0.7); for (let b = 0; b < 40 && !got; b++) e.process(bL, bR, BL); } finally { e.destroy?.(); }
+  try { e.setParams(P({ ...ISING_AT, probe: 'lambda' })); e.noteOn(57, 0.7); for (let b = 0; b < 40 && !got; b++) e.process(bL, bR, BL); } finally { e.destroy?.(); }
   assert.equal(got?.probe, 'lambda', 'its frames: struck by Λ');
   // a held key follows a switch from T + T̄ to Λ: its lines as Λ would have left them, as far cooled (line k over line 5,
   // against Λ struck alike), with no hit
@@ -3283,8 +3348,8 @@ test('CPU: five rings struck by a cosine on a warm turning orbifold (momentum an
   const share = (performance.now() - t0) / 1000;
   assert.ok(share < 0.45, `${(100 * share).toFixed(1)} % of real time`);
 });
-// (τ's blocks are σ's dressed, on a ring 9 times as hot at one Ring temperature: held at 1.5, TAU_KT)
-test('CPU: five rings struck by the excited twist field τ on a hot turning orbifold (Ring temperature 4, held at 1.5), each slid to its own rim speed as the wheel moves the radius, render in under 45 % of real time, and a strike holds up no block past 10 ms', () => {
+// (τ's blocks are σ's dressed; its hottest ring, 1.5 quanta of its own note (TAU_KT), only the Primaries keyboard's reaches)
+test('CPU: five rings struck by the excited twist field τ on a hot turning orbifold (Ring temperature 4 quanta of σ\'s, 4/9 of its own; the Primaries keyboard\'s hottest, held at 1.5 of its own, is what this was before a Primary strike counted the gap\'s quanta), each slid to its own rim speed as the wheel moves the radius, render in under 45 % of real time, and a strike holds up no block past 10 ms', () => {
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL), o = { theory: 'orbifold', probe: 'primary', twist: 'tau', ringTemp: 4, rotation: 0.5, cooling: 20 };
   e.setParams(P(o));
   let worst = 0;
@@ -3343,15 +3408,15 @@ test('CPU: ten rings of the N = 1 minimal model at m = 30 struck by T + T̄ on a
   assert.ok(share < 0.8, `${(100 * share).toFixed(1)} % of real time`);
 });
 test('CPU: ten heated rings of the Ising model off T_c, struck hard and held, render in under 80 % of real time', () => {
-  const share = cpuShare({ ...controlsOf('A3'), mass: 1, energy: 16, cooling: 20 }, 10, false);
+  const share = cpuShare({ ...ISING, mass: 1, energy: 16, cooling: 20 }, 10, false);
   assert.ok(share < 0.8, `${(100 * share).toFixed(1)} % of real time`);
 });
 test('CPU: ten heated rings of the Dirac fermion off criticality, each slid along its key (A slide moves the mass), render in under 90 % of real time', () => {
-  const share = cpuShare({ theory: 'circle', radius: 1.414214, mass: 0.3, slideTo: 'mass', energy: 16, cooling: 20 }, 10, true);
+  const share = cpuShare({ ...DIRAC, mass: 0.3, slideTo: 'mass', energy: 16, cooling: 20 }, 10, true);
   assert.ok(share < 0.9, `${(100 * share).toFixed(1)} % of real time`);
 });
 test('CPU: ten heated rings of the Ising model, each slid through T_c (A slide moves the mass), render in under 90 % of real time', () => {
-  const share = cpuShare({ ...controlsOf('A3'), mass: -0.3, slideTo: 'mass', energy: 16, cooling: 20 }, 10, true);
+  const share = cpuShare({ ...ISING, mass: -0.3, slideTo: 'mass', energy: 16, cooling: 20 }, 10, true);
   assert.ok(share < 0.9, `${(100 * share).toFixed(1)} % of real time`);
 });
 test('CPU: changing Pickups apart and Ring temperature under ten hot vertex operators, each ring at its own rim speed, holds up no block past 10 ms (the rings take turns computing their spectra again)', () => {
@@ -3372,8 +3437,8 @@ test('CPU: changing Pickups apart and Ring temperature under ten hot vertex oper
 test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', () => {
   PRESETS.forEach((pr, i) => {
     let pk = 0;
-    // (on the Primaries keyboard its first keys: the Ising model has three)
-    for (const k of pr.p.keys === 'primaries' ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1]], 0.3)) pk = Math.max(pk, Math.abs(v));
+    // (on the Primaries keyboard its first keys: the Ising model has three; in Fusion and Mirror for long enough to hear the answer too, and in Canon a short note and its image)
+    for (const k of ['primaries', 'fusion'].includes(pr.p.mode) ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1], ...(pr.p.mode === 'canon' ? [[0.1, 'off', k]] : [])], ['fusion', 'mirror'].includes(pr.p.mode) ? 0.9 : pr.p.mode === 'canon' ? 0.4 + P(pr.p).answerAfter : 0.3)) pk = Math.max(pk, Math.abs(v));
     assert.ok(pk > 0.02 && pk < 1, `${pr.name}: peak ${pk}`);
   });
 });
@@ -3411,9 +3476,9 @@ test('CPU: ten rings, struck hard and held, render in under 30 % of real time', 
   assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
 });
 
-// ---- Keys: Primaries (2dcft-keys.h): one ring, a primary on each key -------------------------------------
+// ---- Mode: Primaries (2dcft-keys.h): one ring, a primary on each key -------------------------------------
 const KEY_FIRST = 60;
-const KP = (o = {}) => P({ keys: 'primaries', ...o });
+const KP = (o = {}) => P({ mode: 'primaries', ...o });
 const pairsOf = (list) => list.map((k) => [k.h, k.hb]);
 const sortPairs = (l) => [...l].sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]) || b[0] - b[1]);
 const samePairs = (a, b, what) => {
@@ -3431,16 +3496,20 @@ function latticeClasses(p, q) {
   return [...seen.values()];
 }
 const distinct = (pairs) => [...new Map(pairs.map(([h, hb]) => [`${h.toFixed(9)} ${hb.toFixed(9)}`, [h, hb]])).values()];
+// a key for each weights and their mirror image (h̄, h), the one of h ≥ h̄; and both of what a keyboard's keys strike
+const unmirrored = (pairs) => distinct(pairs).filter(([h, hb]) => h > hb - 1e-9);
+const struckBy = (keys) => keys.flatMap((k) => (k.primary.pair ? [[k.h, k.hb], [k.hb, k.h]] : [[k.h, k.hb]]));
 const RATIONALS = [[1, 1], [2, 1], [3, 2], [4, 1], [5, 2], [4, 3], [5, 3], [7, 2], [8, 1], [5, 4], [7, 4]];
-test('Primaries keyboard, the circle at R² = p/q: the extended algebra\'s 2pq classes (j, j̄) = (mq + np, mq − np) mod 2pq, as its lattice reduces them (h = j²/4pq), and pq + 1 keys (each class with its conjugate one, (0, 0) and (pq, pq) their own), every one of the classes\' weights once, lightest first; its R and 1/R one keyboard', () => {
+test('Primaries keyboard, the circle at R² = p/q: the extended algebra\'s 2pq classes (j, j̄) = (mq + np, mq − np) mod 2pq, as its lattice reduces them (h = j²/4pq), and (p + 1)(q + 1)/2 keys (each class with its conjugate and their mirror images one), every one of the classes\' weights struck once, lightest first; its R and 1/R one keyboard', () => {
   for (const [p, q] of RATIONALS) {
     const R = Math.sqrt(p / q), lattice = latticeClasses(p, q);
     assert.equal(lattice.length, 2 * p * q, `R² = ${p}/${q}: the lattice's classes`);
     samePairs(M.circleClasses(p, q).map((c) => [c.h, c.hb]), lattice, `R² = ${p}/${q}: the classes`);
     const keys = M.keys('circle', R);
-    assert.equal(keys.length, p * q + 1, `R² = ${p}/${q}: keys`);
+    assert.equal(keys.length, ((p + 1) * (q + 1)) / 2, `R² = ${p}/${q}: keys`);
     assert.equal(keys[0].probe, 'energy', `R² = ${p}/${q}: 𝟙 first`);
-    samePairs(pairsOf(keys), distinct(lattice), `R² = ${p}/${q}: the keys' weights`);
+    samePairs(pairsOf(keys), unmirrored(lattice), `R² = ${p}/${q}: the keys' weights`);
+    samePairs(struckBy(keys), distinct(lattice), `R² = ${p}/${q}: the weights the keys strike`);
     for (let i = 1; i < keys.length; i++) assert.ok(keys[i].h + keys[i].hb >= keys[i - 1].h + keys[i - 1].hb - 1e-12, `R² = ${p}/${q}: key ${i} lighter than the one before`);
     // and each key's operator has its class's weights at R (the model's own vertex operator)
     for (const k of keys.slice(1)) { const f = M.primary('circle', R, k.primary); assert.ok(Math.abs(f.h - k.h) < 1e-6 && Math.abs(f.hb - k.hb) < 1e-6, `R² = ${p}/${q}: (${k.primary.m}, ${k.primary.n}) is (${f.h}, ${f.hb}), its key (${k.h}, ${k.hb})`); }
@@ -3451,8 +3520,8 @@ test('Primaries keyboard, the circle at R² = p/q: the extended algebra\'s 2pq c
   assert.deepEqual(M.rationalSquare(1.414214), { p: 2, q: 1 }); assert.deepEqual(M.rationalSquare(1.224745), { p: 3, q: 2 });
   assert.equal(M.rationalSquare(1.618034), null, 'the golden radius');
 });
-test('Primaries keyboard, the orbifold: pq + 4 keys at R² = p/q (Dijkgraaf, Verlinde and Verlinde\'s N + 7 primaries at N = pq, the conjugate cosines one key, σ and τ at the two fixed points one key each); at R = 1 the circle at R = 2\'s (Δ = 1/8, 1/2, 9/8, 2), at R = √2 Ising²\'s (the products of 𝟙, σ and ε: Δ = 1/8, 1/4, 1, 9/8, 2)', () => {
-  for (const [p, q] of RATIONALS) assert.equal(M.keys('orbifold', Math.sqrt(p / q)).length, p * q + 4, `R² = ${p}/${q}`);
+test('Primaries keyboard, the orbifold: 3 keys more than the circle\'s at R² = p/q (Dijkgraaf, Verlinde and Verlinde\'s N + 7 primaries at N = pq, the conjugate cosines and their mirror images one key, σ and τ at the two fixed points one key each); at R = 1 the circle at R = 2\'s (Δ = 1/8, 1/2, 9/8, 2), at R = √2 Ising²\'s (the products of 𝟙, σ and ε: Δ = 1/8, 1/4, 1, 9/8, 2)', () => {
+  for (const [p, q] of RATIONALS) assert.equal(M.keys('orbifold', Math.sqrt(p / q)).length, ((p + 1) * (q + 1)) / 2 + 3, `R² = ${p}/${q}`);
   samePairs(pairsOf(M.keys('orbifold', 1)), pairsOf(M.keys('circle', 2)), 'the orbifold at R = 1 and the circle at R = 2');
   const ising = [[0, 0], [1 / 16, 1 / 16], [1 / 2, 1 / 2]], squared = [];
   for (const [a, b] of ising) for (const [c, d] of ising) squared.push([a + c, b + d]);
@@ -3460,20 +3529,28 @@ test('Primaries keyboard, the orbifold: pq + 4 keys at R² = p/q (Dijkgraaf, Ver
   const o = M.keys('orbifold', Math.SQRT2);
   assert.deepEqual(o.map((k) => k.probe), ['energy', 'primary', 'primary', 'primary', 'primary', 'modulus'], 'σ, the cosines, τ and ∂X∂̄X');
 });
-test('Primaries keyboard elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them), the Potts model\'s ten, the theories past c = 1 their chiral algebra\'s, up to 48 primaries after 𝟙 (T, O and I and the circle off the rationals: a keyboard that runs on), the generic theory 𝟙 alone', () => {
+test('Primaries keyboard elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them), the Potts model\'s eight, the theories past c = 1 their chiral algebra\'s, of up to 48 primaries (T, O and I and the circle off the rationals: a keyboard that runs on), in every theory a primary and its mirror image on one key, the generic theory 𝟙 alone', () => {
   for (let m = 3; m <= 10; m++) assert.equal(M.keys(`A${m}`).length, (m * (m - 1)) / 2, `A${m}`);
-  assert.equal(M.keys('D5').length, 10, 'Potts');
-  for (const t of [...BEYOND, ...SOLIDS]) assert.equal(M.keys(t).length, Math.min(49, 1 + M.primaries(t).length), t);
+  assert.equal(M.keys('D5').length, 8, 'Potts');
+  for (const t of M.THEORIES.filter((x) => !ON_LINE.includes(x))) {
+    // (a list cut at 48 can end between a primary and its image: the key strikes both all the same)
+    const list = M.primaries(t).map((f) => [f.h, f.hb]), keys = M.keys(t).slice(1), key = ([h, hb]) => `${h.toFixed(7)} ${hb.toFixed(7)}`, struck = new Set(struckBy(keys).map(key));
+    samePairs(pairsOf(keys), unmirrored(list), t);
+    for (const x of list) assert.ok(struck.has(key(x)), `${t}: (${x}) on no key`);
+    assert.ok(struck.size === list.length || (list.length === 48 && struck.size === 49), `${t}: ${struck.size} primaries struck of ${list.length}`);
+    for (const k of keys) assert.equal(k.primary.pair, k.h > k.hb + 1e-9, `${t}: (${k.h}, ${k.hb}) a pair`);
+  }
   samePairs(pairsOf(M.keys('A11')).slice(1), M.primaries('A11').slice(0, 48).map((f) => [f.h, f.hb]), 'A11\'s first 48');
   assert.equal(M.keys('circle', 1.618034).length, 49, 'the golden radius');
   assert.equal(M.keys('generic').length, 1, 'the generic theory');
   // and the names the keys show (2dcft-params.js keyName)
   assert.deepEqual(M.keys('A3').map((k) => keyName('A3', k)), ['𝟙', 'σ', 'ε']);
   assert.deepEqual(M.keys('orbifold', Math.SQRT2).map((k) => keyName('orbifold', k)), ['𝟙', 'σ', '1/4', '1', 'τ', '∂X∂̄X']);
-  assert.deepEqual(M.keys('circle', 1.224745).map((k) => keyName('circle', k)), ['𝟙', '1/3', '3/4', '13/12⁺', '13/12⁻', '4/3', '3']);
+  assert.deepEqual(M.keys('circle', 1.224745).map((k) => keyName('circle', k)), ['𝟙', '1/3', '3/4', '13/12±', '4/3', '3']);
+  assert.deepEqual(M.keys('D5').map((k) => keyName('D5', k)), ['𝟙', 'σ', 'ε', 'Z', '9/5±', 'X', 'W+W̄', 'Y']);
 });
 // the Ising model's keys, on a ring whose Δ = 1 is 440 Hz
-const ISING_KEYS = KP(theoryP('A3'));
+const ISING_KEYS = KP(ISING_AT);
 const lineDb = (x, f, a = 0.1, b = 0.9) => 20 * Math.log10(phasor(x, f, a, b).amp + 1e-30);
 test('Primaries keyboard, cold: one ring, each key its primary\'s family, lines at (Δ + N) × the Ring note: Ising\'s σ at 55 and 495 Hz (not 440), ε at 440, 880 and 1320 Hz (not 55), 𝟙 T + T̄\'s 880 and 1320 Hz (the note itself missing), every key as loud within 3 dB, keys past ε and below middle C silent; the circle at R² = 3/2 each key\'s lowest line at Δ × 440 Hz', () => {
   const x = [60, 61, 62].map((k) => mono(ISING_KEYS, [[0, 'on', k, 0.7]], 1));
@@ -3500,7 +3577,7 @@ test('Primaries keyboard, warm (kT = 0.3 quanta of the Ring note): Ising\'s σ g
   for (const [key, k] of [[61, M.keys('A3')[1]], [62, M.keys('A3')[2]]]) {
     const d = k.h + k.hb, kT = 0.3, pulse = DEFAULTS.pulse;
     const y = mono({ ...ISING_KEYS, ringTemp: kT, cooling: 20 }, [[0, 'on', key, 0.7]], 0.6);
-    const { lines } = M.probeLines({ probe: 'primary', theory: 'A3', kT: kT / d, f: 440 * d, eps: 1, pulse: pulse * d, primary: k.primary, K: 96 });
+    const { lines } = M.probeLines({ probe: 'primary', theory: 'A3', kT: kT / M.gapOf('A3', 1), f: 440 * d, eps: 1, pulse: pulse * d, primary: k.primary, K: 96 });
     const top = [...lines].sort((a, b) => b.amp - a.amp).slice(0, 4), ref = top[0];
     for (const l of top.slice(1)) {
       const got = lineDb(y, l.f, 0.1, 0.6) - lineDb(y, ref.f, 0.1, 0.6), want = 20 * Math.log10(l.amp / ref.amp);
@@ -3515,6 +3592,595 @@ test('Primaries keyboard: a held key on the circle keeps its primary as the radi
   assert.ok(lineDb(x, 343.75, 1.7, 2.4) > lineDb(x, 343.75, 0.9, 1.45) + 40, 'struck again: (2, 0)');
   const y = mono(KP({ radius: 1.224745 }), [[0, 'on', 61, 0.7], [0.3, 'param', 'theory', 'minimal'], [0.3, 'param', 'm', 3]], 1.2);
   assert.ok(lineDb(y, 55, 0.6, 1.2) > lineDb(y, 440 / 3, 0.6, 1.2) + 40, 'made over into Ising\'s σ');
+});
+// ---- A pair: a primary with spin and its mirror image struck as one, (O + Ō)/√2 (2dcft-keys.h Operator) -----
+// a primary strike's spectral function; both sides of its w as one map, ν → [P, Re X, Im X] (the ring taking ν: pa and xa at w,
+// giving it: pe at −w, its spin the other way, xe*)
+const struckSpectrum = (theory, R, primary, { beta = 0, omega = 0, theta = 0, D = 12 } = {}) => M.probeSpectrum({ probe: 'primary', theory, R, beta, omega, theta, D, max: 8000, primary });
+const bothSides = ({ lines }) => new Map(lines.flatMap((l) => [[l.w, [l.pa, ...l.xa]], [-l.w, [l.pe, l.xe[0], -l.xe[1]]]]));
+const strongest = (m) => Math.max(...[...m.values()].map((v) => v[0]));
+test('a pair on a ring at rest: its primary\'s own lines, each as strong, heard at an angle by Re X (as T + T̄, a wave each way round): cold in every kind of theory, and warm on the circle', () => {
+  const spinning = (t, R) => M.keys(t, R).filter((k) => k.primary.pair).slice(0, 3);
+  for (const [t, R, beta] of [['circle', Math.sqrt(1.5), 0], ['circle', 1.618, 0], ['orbifold', 1.3, 0], ['D5', 1, 0], ['tetrahedral', 1, 0], ['circle', Math.sqrt(1.5), 1.5], ['circle', 1.618, 0.7]]) {
+    const ks = spinning(t, R);
+    assert.ok(ks.length > 0, `${t}: a pair`);
+    for (const { primary } of ks) for (const theta of [0, 0.6, 2]) {
+      const both = struckSpectrum(t, R, primary, { beta, theta }).lines, own = struckSpectrum(t, R, { ...primary, pair: false }, { beta, theta }).lines;
+      assert.equal(both.length, own.length, `${t}: lines`);
+      both.forEach((l, i) => {
+        const o = own[i], scale = o.pa + o.pe;
+        assert.ok(l.key === o.key && l.w === o.w && Math.abs(l.pa - o.pa) + Math.abs(l.pe - o.pe) < 1e-12 * scale, `${t}, w = ${l.w}: its strength`);
+        assert.ok(Math.abs(l.xa[0] - o.xa[0]) + Math.abs(l.xe[0] - o.xe[0]) < 1e-12 * scale && l.xa[1] === 0 && l.xe[1] === 0, `${t}, w = ${l.w}: at ${theta}`);
+      });
+    }
+  }
+});
+test('a pair on a warm turning circle: half its primary\'s lines and half its mirror image\'s, (m, −n) on the same ring, at the strike and round it (the charges differ, so ⟨O Ō⟩ = 0)', () => {
+  for (const [R, m, n, beta, omega, theta] of [[Math.sqrt(1.5), 1, 1, 1.5, 0.4, 0.7], [1.618, 1, 1, 0.8, -0.3, 2], [0.8, 2, 1, 1, 0.5, 1.2]]) {
+    const o = { beta, omega, theta }, sum = bothSides(struckSpectrum('circle', R, { m, n, pair: true }, o)), a = bothSides(struckSpectrum('circle', R, { m, n }, o)), b = bothSides(struckSpectrum('circle', R, { m, n: -n }, o)), top = strongest(sum);
+    // (the lines at one w: each list's nearest)
+    const of = (s, w) => { for (const [x, v] of s) if (Math.abs(x - w) < 1e-7) return v; return [0, 0, 0]; };
+    let worst = 0, lopsided = 0;
+    for (const [w, v] of sum) {
+      const x = of(a, w), y = of(b, w);
+      v.forEach((c, i) => { worst = Math.max(worst, Math.abs(c - (x[i] + y[i]) / 2) / top); });
+      lopsided = Math.max(lopsided, Math.abs(x[0] - y[0]) / top);
+    }
+    assert.ok(worst < 1e-9 && lopsided > 0.01, `R = ${R}: off by ${worst}, the two themselves ${lopsided} apart`);
+  }
+});
+test('a pair on the warm orbifold at R = √2, two Ising models: the weights 9/8 and ⅛ are σ̇₁σ₂ − σ₁σ̇₂, so its lines are Σ P_μ P_ν (μ − ν)² at μ + ν, P the warm Ising σ\'s; at rest and turning, at the strike and round the ring, to a part in 10⁶, where without ⟨O Ō⟩ lines would be off by over a quarter', () => {
+  for (const [beta, omega, theta] of [[2, 0, 0.7], [1.3, 0.35, 0.6], [0.6, -0.3, 2]]) {
+    const o = { beta, omega, theta }, sigma = bothSides(struckSpectrum('A3', 1, { index: 1 }, { ...o, D: 60 })), want = new Map();
+    for (const [mu, [p, xr, xi]] of sigma) for (const [nu, [q, yr, yi]] of sigma) {
+      const w = Math.round(8 * (mu + nu)) / 8, d = 2 * (mu - nu) ** 2, v = want.get(w) ?? want.set(w, [0, 0, 0]).get(w);
+      v[0] += d * p * q; v[1] += d * (xr * yr - xi * yi); v[2] += d * (xr * yi + xi * yr);
+    }
+    const got = bothSides(struckSpectrum('orbifold', Math.SQRT2, { m: 1, n: 1, pair: true }, o)), own = bothSides(struckSpectrum('orbifold', Math.SQRT2, { m: 1, n: 1 }, o)), top = strongest(got);
+    let seen = 0, off = 0;
+    for (const [w, x] of want) {
+      if (w === 0 || Math.abs(w) > 8 || x[0] < 1e-9 * top) continue;
+      const g = [...got].find(([y]) => Math.abs(y - w) < 1e-6)?.[1];
+      assert.ok(g && Math.abs(g[0] - x[0]) < 1e-6 * x[0] && Math.hypot(g[1] - x[1], g[2] - x[2]) < 1e-6 * x[0], `β = ${beta}, w = ${w}: ${g}, not ${x}`);
+      if (omega === 0) off = Math.max(off, Math.abs(([...own].find(([y]) => Math.abs(y - w) < 1e-6)?.[1][0] ?? 0) / x[0] - 1));
+      seen++;
+    }
+    assert.ok(seen > 30, `${seen} lines`);
+    if (omega === 0) assert.ok(off > 0.25, `the most a line is off without it: ${off}`);
+  }
+});
+test('⟨O Ō⟩ on the warm orbifold at every radius: on the square torus, β = 2π, unchanged by a right angle\'s turn, time for space (its sectors exchanged); and the same at R and 1/R', () => {
+  // C(t, θ) = Σ_ν P(ν) e^(−νt + isθ), the pair's less its primary's own (at rest: their real part)
+  const C = (R, t, theta) => {
+    const at = (primary) => { const s = struckSpectrum('orbifold', R, { m: 1, n: 1, ...primary }, { beta: TAU, theta, D: 64 }); return s.lines.reduce((x, l) => x + l.xa[0] * Math.exp(-l.w * t) + l.xe[0] * Math.exp(l.w * t), s.dc[0]); };
+    return at({ pair: true }) - at({ pair: false });
+  };
+  for (const R of [0.7, 1.05, 1.3, 1.6, Math.sqrt(3), 1.9]) for (const [t, theta] of [[1.2, 0.8], [2, 1.1]]) {
+    const a = C(R, t, theta), b = C(R, theta, t);
+    assert.ok(a > 0.01 && Math.abs(a / b - 1) < 1e-8, `R = ${R}: ${a} and ${b}`);
+  }
+  const x = struckSpectrum('orbifold', 1.6, { m: 1, n: 1, pair: true }, { beta: 1, omega: 0.3, theta: 0.5 }).lines, y = struckSpectrum('orbifold', 1 / 1.6, { m: 1, n: 1, pair: true }, { beta: 1, omega: 0.3, theta: 0.5 }).lines;
+  assert.equal(x.length, y.length);
+  x.forEach((l, i) => assert.ok(Math.abs(l.pa - y[i].pa) < 1e-9 && Math.abs(l.xa[1] - y[i].xa[1]) < 1e-9, `w = ${l.w}`));
+});
+test('Primaries keyboard, a pair\'s key (the circle at R² = 3/2, 13/12±): both ways round alike, so pickups as far each side of the strike hear one sound at rest, and not on a warm turning ring; a pickup a quarter round hears the note\'s cos sφ, a node; its lines as the model\'s, warm, turning', () => {
+  const at = M.keys('circle', 1.224745).findIndex((k) => k.primary.pair), note = KEY_FIRST + at, k = M.keys('circle', 1.224745)[at], f = 440 * (k.h + k.hb), C = KP({ radius: 1.224745, pickupL: 40, pickupR: 40 });
+  assert.ok(at > 0 && Math.abs(k.h + k.hb - 13 / 12) < 1e-9 && Math.abs(k.h - k.hb - 1) < 1e-9, 'the key');
+  const apart = ([l, r]) => dB(l.reduce((x, v, i) => x + (v - r[i]) ** 2, 0) / l.reduce((x, v) => x + v * v, 0));
+  assert.ok(apart(play(C, [[0, 'on', note, 0.7]], 0.6)) < -100, 'at rest');
+  assert.ok(apart(play({ ...C, ringTemp: 0.5 }, [[0, 'on', note, 0.7]], 0.6)) < -100, 'warm, at rest');
+  assert.ok(apart(play({ ...C, ringTemp: 0.5, rotation: 0.5 }, [[0, 'on', note, 0.7]], 0.6)) > -20, 'warm and turning');
+  const [l, r] = play({ ...C, pickupL: 0, pickupR: 90 }, [[0, 'on', note, 0.7]], 0.6);
+  assert.ok(lineDb(r, f, 0.1, 0.6) < lineDb(l, f, 0.1, 0.6) - 60, `a quarter round: ${(lineDb(r, f, 0.1, 0.6) - lineDb(l, f, 0.1, 0.6)).toFixed(1)} dB`);
+  // off the rationals, where each line stands alone: the circle turning, and the orbifold with its ⟨O Ō⟩
+  for (const [theory, R, om] of [['circle', 1.618, 0.5], ['orbifold', 1.3, 0]]) {
+    const n = M.keys(theory, R).findIndex((q) => q.primary.pair), q = M.keys(theory, R)[n], d = q.h + q.hb, kT = 0.5;
+    const x = mono(KP({ ...theoryP(theory), radius: R, pickupR: 0, ringTemp: kT, rotation: om, cooling: 20 }), [[0, 'on', KEY_FIRST + n, 0.7]], 0.8);
+    const { lines } = M.probeLines({ probe: 'primary', theory, R, kT: kT / M.gapOf(theory, R), omega: om, f: 440 * d, eps: 1, pulse: DEFAULTS.pulse * d, primary: q.primary, K: 96 });
+    const loud = Math.max(...lines.map((z) => z.amp)), top = lines.filter((z) => z.amp > 0.1 * loud && lines.every((y) => y === z || Math.abs(y.f - z.f) > 10 || y.amp < 0.01 * z.amp)).sort((a, b) => b.amp - a.amp).slice(0, 5);
+    assert.ok(top.length > 2, `${theory}: ${top.length} lines apart from the rest`);
+    for (const z of top.slice(1)) { const got = lineDb(x, z.f, 0.1, 0.8) - lineDb(x, top[0].f, 0.1, 0.8), want = 20 * Math.log10(z.amp / top[0].amp); assert.ok(Math.abs(got - want) < 0.5, `${theory}, ${z.f.toFixed(1)} Hz: ${got.toFixed(2)} dB, the model ${want.toFixed(2)}`); }
+  }
+});
+
+// ---- Mode: Arpeggio (2dcft-engine.h): the theory's primaries, step by step, on each held key's ring --------------
+const AP = (o = {}) => P({ mode: 'arpeggio', ...o });
+// the steps the engine takes, from its frames (a frame every block it is asked for: the newest ring's key and note), as
+// [time, key, Hz], a step each time the newest ring's strike count moves (its energy goes up or its ring changes)
+function steps(p, events, sec, { every = 1 / 750 } = {}) {
+  const pl = new Player(INSTRUMENT, Engine, FS, p), out = [], ev = [...events].sort((a, b) => a[0] - b[0]);
+  const L = new Float32Array(BL), R = new Float32Array(BL);
+  try {
+    let was = null;
+    pl.engine.post = (m) => { if (m.type === 'frame') now = m.rings[0] ?? null; };
+    let now = null;
+    for (let i = 0; i * BL < sec * FS; i++) {
+      const t = (i * BL) / FS;
+      while (ev.length && ev[0][0] <= t) pl.event(ev.shift().slice(1));
+      pl.engine.process(L, R, BL);
+      if (now && (!was || now.key !== was.key || Math.abs(now.f - was.f) > 0.01 || now.eps > was.eps * 1.001)) out.push([t, now.key, now.f]);
+      was = now;
+    }
+  } finally { pl.engine.destroy?.(); }
+  return out;
+}
+const hz = (list) => list.map(([, , f]) => f);
+const like = (got, want, what) => { assert.equal(got.length, want.length, `${what}: ${got.map((x) => x.toFixed(0))}, not ${want.map((x) => x.toFixed(0))}`); got.forEach((f, i) => assert.ok(Math.abs(cents(f, want[i])) < 1, `${what}: step ${i + 1} ${f.toFixed(2)} Hz, not ${want[i].toFixed(2)}`)); };
+// (frames come thirty times a second: the steps' rate here is under that, and each step's time is read from the sound)
+test('Arpeggio, one key: the Ising model\'s σ and ε in turn, Δ = ⅛ on the key and 1 three octaves up, five steps a second from the key on, each in its own window of the sound and not in the other\'s; the circle\'s vertex operators at (m²/R² + n²R²)/2 over the lightest\'s; the generic theory\'s T + T̄ alone, on the key', () => {
+  const f = keyFreq(45), x = mono(AP({ ...theoryP('A3'), arpLength: 0.3, damper: 0.02, arpRate: 5 }), [[0, 'on', 45, 0.7]], 2);
+  for (let i = 0; i < 10; i++) {
+    const a = i / 5 + 0.005, b = a + 0.06, lo = lineDb(x, f, a, b), hi = lineDb(x, 8 * f, a, b);
+    assert.ok(i % 2 ? hi > lo + 25 : lo > hi + 25, `step ${i + 1}: σ's ${lo.toFixed(1)} dB, ε's ${hi.toFixed(1)}`);
+    // (its damper has fallen before the next: the steps apart)
+    assert.ok(dB(power(x, a + 0.16, a + 0.19) / power(x, a, b)) < -20, `step ${i + 1} still rings`);
+  }
+  const R = 1.3, list = [];
+  for (let m = 0; m <= 6; m++) for (let n = 0; n <= 6; n++) if (m > 0 || n > 0) list.push((m * m) / (R * R) / 2 + (n * n * R * R) / 2);
+  // (each Δ once: (m, n) and (m, −n) are mirror images, one step, as they are one key of the Primaries keyboard)
+  list.sort((a, b) => a - b);
+  const want = list.slice(0, 6).map((d) => (keyFreq(57) * d) / list[0]);
+  like(hz(steps(AP({ radius: R, arpRate: 4, arpPrimaries: 6 }), [[0, 'on', 57, 0.7]], 1.45)), want, 'the circle at R = 1.3');
+  const g = steps(AP({ theory: 'generic', arpRate: 4, damper: 0.02, arpLength: 0.3 }), [[0, 'on', 57, 0.7]], 0.9);
+  assert.ok(g.length >= 3 && g.every(([, k, f0]) => k === 57 && Math.abs(cents(f0, keyFreq(57))) < 1), 'the generic theory');
+});
+test('Arpeggio, a chord: every held key low to high at the lightest primary, then at the next (up, down, up and down), whatever order they were pressed in; Primaries 1, a plain arpeggio on the keys\' own notes; a key added joins in its turn and one let go leaves; let go of, it stops, and the instrument is silent', () => {
+  const f = (k, d = 1) => keyFreq(k) * d, chord = [[0, 'on', 67, 0.7], [0, 'on', 60, 0.7], [0, 'on', 64, 0.7]], O = { ...theoryP('A3'), arpRate: 8 };
+  like(hz(steps(AP({ ...O, arpPrimaries: 1 }), [[0, 'on', 60, 0.7], [0, 'on', 67, 0.7], [0, 'on', 64, 0.7]], 0.85)), [60, 64, 67, 60, 64, 67, 60].map((k) => f(k)), 'Primaries 1');
+  // (the first key pressed starts it, here the 67)
+  like(hz(steps(AP(O), chord, 0.95)), [f(67), f(60, 8), f(64, 8), f(67, 8), f(60), f(64), f(67), f(60, 8)], 'up');
+  like(hz(steps(AP({ ...O, arpOrder: 'down' }), chord, 0.95)), [f(67, 8), f(64, 8), f(60, 8), f(67), f(64), f(60), f(67, 8), f(64, 8)], 'down');
+  like(hz(steps(AP({ ...O, arpOrder: 'updown' }), [[0, 'on', 60, 0.7], [0, 'on', 64, 0.7]], 1.1)), [f(60), f(64), f(60, 8), f(64, 8), f(60, 8), f(64), f(60), f(64), f(60, 8)], 'up and down');
+  like(hz(steps(AP({ ...O, arpPrimaries: 1 }), [[0, 'on', 60, 0.7], [0.3, 'on', 64, 0.7], [0.55, 'off', 60]], 0.95)).filter((x, i, a) => i === 0 || Math.abs(x - a[i - 1]) > 0.01), [f(60), f(64), f(60), f(64)], 'a key added, a key let go');
+  const x = mono(AP(O), [[0, 'on', 60, 0.7], [1, 'off', 60]], 5);
+  assert.ok(power(x, 0.5, 1) > 0 && x.slice(Math.round(4.5 * FS)).every((v) => v === 0), 'let go of: silent');
+});
+test('Arpeggio, Random never strikes one step twice running and reaches every one; By heat, each primary as often as its Boltzmann factor e^(−(Δ − Δ₁)/kT) says (the tricritical Ising model at kT = 2 quanta of σ: 0.075, 0.2, 0.875 …), and on a cold ring the lightest alone', () => {
+  const T = theoryP('A4'), D = [3 / 40, 1 / 5, 7 / 8, 6 / 5, 3];
+  const which = (list, k = 40) => list.map(([, , f]) => D.findIndex((d) => Math.abs(cents(f, (keyFreq(k) * d) / D[0])) < 2));
+  const r = which(steps(AP({ ...T, arpOrder: 'random', arpRate: 12 }), [[0, 'on', 40, 0.7]], 12));
+  assert.ok(r.length > 130 && !r.includes(-1) && r.every((x, i) => i === 0 || x !== r[i - 1]) && new Set(r).size === 5, `random: ${r.length} steps, ${new Set(r).size} of five`);
+  const warm = which(steps(AP({ ...T, arpOrder: 'heat', ringTemp: 2, arpRate: 14, arpLength: 0.3, damper: 0.02, cooling: 0.2 }), [[0, 'on', 40, 0.7]], 60));
+  const w = D.map((d) => Math.exp(-(d / D[0] - 1) / 2)), Z = w.reduce((a, b) => a + b, 0), n = warm.length;
+  // (each count within four standard deviations of its binomial)
+  D.forEach((_, i) => { const p = w[i] / Z, got = warm.filter((x) => x === i).length; assert.ok(Math.abs(got - n * p) < 4 * Math.sqrt(n * p * (1 - p)) + 1, `by heat, primary ${i + 1}: ${got} of ${n}, not ${(n * p).toFixed(0)}`); });
+  assert.ok(which(steps(AP({ ...T, arpOrder: 'heat', arpRate: 12 }), [[0, 'on', 40, 0.7]], 1.5)).every((x) => x === 0), 'cold: the lightest alone');
+});
+test('Arpeggio, Within: a primary past it comes down by whole octaves (Ising\'s ε, three octaves up, an octave up within two and on the key within one), and nothing within it moves (Potts, Δ = 2/15, 4/5, 4/3: 1, 6 and 10 × the key, within three octaves 1, 6 and 5)', () => {
+  const at = (o, n, k = 45) => hz(steps(AP({ arpRate: 6, arpPrimaries: 3, ...o }), [[0, 'on', k, 0.7]], n / 6 - 0.03)), f = keyFreq(45);
+  like(at({ ...theoryP('A3'), arpOctaves: 2 }, 4), [f, 2 * f, f, 2 * f], 'Ising within two');
+  like(at({ ...theoryP('D5') }, 3), [f, 6 * f, 10 * f], 'Potts');
+  like(at({ ...theoryP('D5'), arpOctaves: 3 }, 3), [f, 6 * f, 5 * f], 'Potts within three');
+});
+test('Arpeggio: a step sounds as the Primary probe strikes that primary in Ring sizes on a ring sized to the step\'s note (its lines within 0.5 dB), cold and warm', () => {
+  // Potts' ε, the second step on A2: 6 × 110 Hz, against the model's lines on that note
+  const f0 = 6 * keyFreq(45), k = M.keys('D5')[2], pulse = 0.02;
+  const y = mono(AP({ ...theoryP('D5'), arpRate: 1, arpLength: 0.9, cooling: 20, pulse, damper: 0.02 }), [[0, 'on', 45, 0.7]], 1.8);
+  const { lines } = M.probeLines({ probe: 'primary', theory: 'D5', f: f0, eps: 1, pulse, primary: k.primary, K: 96 });
+  const top = [...lines].sort((a, b) => b.amp - a.amp).slice(0, 4);
+  for (const l of top.slice(1)) near(lineDb(y, l.f, 1.05, 1.8) - lineDb(y, top[0].f, 1.05, 1.8) + 100, 20 * Math.log10(l.amp / top[0].amp) + 100, 0.005, `${l.f.toFixed(0)} Hz`);
+  const warm = mono(AP({ ...ISING_AT, ringTemp: 1.5, arpRate: 1, cooling: 20, pulse: 0.03 }), [[0, 'on', 45, 0.7]], 0.9), same = mono(P({ ...ISING_AT, probe: 'lightest', ringTemp: 1.5, cooling: 20, pulse: 0.03 }), [[0, 'on', 45, 0.7]], 0.9);
+  for (const h of [1, 7, 9]) assert.ok(Math.abs(lineDb(warm, h * 110) - lineDb(same, h * 110)) < 0.2, `warm σ, ${h} ×: ${lineDb(warm, h * 110).toFixed(2)} dB, ${lineDb(same, h * 110).toFixed(2)}`);
+});
+test('Arpeggio: the pedal keeps it going once the keys are up, and its lift stops it; into it, a held key\'s ring gives way to the steps, and out of it the last step\'s ring becomes the key\'s own, on its note, with no strike of its own; a key held through a flux, a mass or a strip still climbs', () => {
+  const s = steps(AP({ ...theoryP('A3'), arpRate: 8 }), [[0, 'pedal', true], [0, 'on', 45, 0.7], [0.1, 'off', 45], [0.9, 'pedal', false]], 2.5);
+  assert.ok(s.length === 8 && s[7][0] < 0.95, `${s.length} steps, the last at ${s.at(-1)[0].toFixed(2)} s`);
+  const f = keyFreq(45), moves = [[0, 'on', 45, 0.7], [0.5, 'param', 'mode', 'arpeggio'], [1.5, 'param', 'mode', 'rings']], x = mono(P(theoryP('A3')), moves, 2.5);
+  like(hz(steps(P(theoryP('A3')), moves, 1.4)), [f, f, 8 * f, f, 8 * f, f, 8 * f], 'into it');
+  assert.ok(lineDb(x, f, 1.8, 2.4) > -60, 'out of it, the key\'s own note');
+  const level = (a) => dB(power(x, a, a + 0.05)); // (no strike: its level goes nowhere but down from the step's)
+  assert.ok(level(1.75) < level(1.4) + 1.5, `${level(1.4).toFixed(1)}, then ${level(1.75).toFixed(1)} dB`);
+  for (const o of [{ ...ISING, mass: 1 }, { shape: 'strip' }, { ...theoryP('circle'), radius: 2, flux: 0.3 }, { theory: 'gauged', radius: 2, gauge: 0.5 }]) {
+    const p = { ...theoryP('A3'), ...o }, want = o.radius ? 4 : 8;
+    like(hz(steps(AP({ ...p, arpRate: 8, arpPrimaries: 2 }), [[0, 'on', 45, 0.7]], 0.22)), [f, want * f], JSON.stringify(o));
+  }
+});
+test('CPU: an arpeggio of a four-note chord at 8 steps a second, each ringing for two, on a warm orbifold, renders in under 30 % of real time', () => {
+  const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
+  e.setParams(AP({ theory: 'orbifold', radius: 1.3, ringTemp: 1, arpRate: 8, arpLength: 2, arpPrimaries: 6 }));
+  for (const k of [45, 52, 57, 60]) e.noteOn(k, 1);
+  for (let b = 0; b < 400; b++) e.process(bL, bR, BL);
+  const n = Math.round(FS / BL), t0 = performance.now();
+  for (let b = 0; b < n; b++) e.process(bL, bR, BL);
+  const share = (performance.now() - t0) / 1000;
+  e.destroy();
+  assert.ok(share < 0.3, `${(100 * share).toFixed(1)} % of real time`);
+});
+
+// ---- Mode: Fusion (2dcft-fusion.h): the ring holds a primary, and answers a strike with what the two make ------------
+const FP = (o = {}) => P({ mode: 'fusion', answerAfter: 0.3, ...o });
+const PHI = (1 + Math.sqrt(5)) / 2;
+// what keys i and j of a theory make, as { key: odds } (and that they are odds: they add up to 1)
+const made = (t, i, j, R = 1, tau = 0.06) => {
+  const K = M.keys(t, R), list = M.fuse(t, R, K[i], K[j], tau), out = {};
+  for (const c of list) out[c.key] = (out[c.key] ?? 0) + c.p;
+  near(list.reduce((s, c) => s + c.p, 0), 1, 1e-9, `${t}: ${i} × ${j}'s odds together`);
+  return out;
+};
+const odds = (got, want, what) => {
+  for (const k of new Set([...Object.keys(got), ...Object.keys(want)])) assert.ok(Math.abs((got[k] ?? 0) - (want[k] ?? 0)) < 1e-9, `${what}: ${k} ${got[k] ?? 0}, not ${want[k] ?? 0}`);
+};
+test('Fusion, the rules by hand: Ising\'s σ × σ = 𝟙 + ε, evenly; the tricritical Ising model\'s, Ising\'s times Fibonacci\'s (ε × ε = 𝟙 + ε′, 1 : φ); the Potts model\'s σ, its ℤ₃ and Fibonacci\'s: to 𝟙\'s and Z\'s W₃ families 1/2φ² each, to ε\'s and σ\'s 1/2φ', () => {
+  odds(made('A3', 1, 1), { 0: 1 / 2, 2: 1 / 2 }, 'σ × σ'); odds(made('A3', 1, 2), { 1: 1 }, 'σ × ε'); odds(made('A3', 2, 2), { 0: 1 }, 'ε × ε');
+  // 𝟙 σ ε σ′ ε′ ε″ (Δ = 0, 3/40, 1/5, 7/8, 6/5, 3): σ = (σ, τ), σ′ = (σ, 1), ε″ = (ε, 1), ε and ε′ = (ε, τ) and (1, τ)
+  const one = 1 / PHI ** 2, tau = 1 / PHI;
+  odds(made('A4', 2, 2), { 0: one, 4: tau }, 'ε × ε'); odds(made('A4', 2, 4), { 5: one, 2: tau }, 'ε × ε′'); odds(made('A4', 3, 3), { 0: 1 / 2, 5: 1 / 2 }, 'σ′ × σ′');
+  odds(made('A4', 1, 1), { 0: one / 2, 5: one / 2, 2: tau / 2, 4: tau / 2 }, 'σ × σ'); odds(made('A4', 5, 1), { 1: 1 }, 'ε″ × σ'); odds(made('A4', 1, 3), { 2: 1 / 2, 4: 1 / 2 }, 'σ × σ′');
+  // 𝟙 σ ε Z 9/5± X W+W̄ Y: the W₃ families 𝟙 + W + W̄ + Y, ε + 9/5± + X, two Zs and two σs
+  const p = made('D5', 1, 1);
+  near(p[0] + p[6] + p[7], one / 2, 1e-9, 'σ × σ to 𝟙\'s family'); near(p[2] + p[4] + p[5], tau / 2, 1e-9, 'to ε\'s'); near(p[3], one / 2, 1e-9, 'to Z'); near(p[1], tau / 2, 1e-9, 'to σ');
+  odds(made('D5', 6, 2), { 4: 1 }, 'W × ε = 9/5');
+});
+test('Fusion of the A series: Verlinde\'s numbers from the characters\' S, each outcome as N d_c/(d_a d_b), for every two primaries (m = 3 … 8)', () => {
+  for (let m = 3; m <= 8; m++) {
+    const t = `A${m}`, K = M.keys(t), q = M.minimal(t), n = K.length, at = [];
+    // each key's label in the S matrix, by its weight
+    const labels = q.pairs().filter((p) => p.mult).map((p) => p.a);
+    for (let i = 0; i < n; i++) at.push(i ? labels.find((a) => Math.abs(q.h(a) - K[i].h) < 1e-9) : q.vacuum);
+    const S = (i, j) => q.S(at[i], at[j]), d = (i) => S(i, 0) / S(0, 0);
+    for (let a = 0; a < n; a++) for (let b = a; b < n; b++) {
+      const got = made(t, a, b);
+      for (let c = 0; c < n; c++) {
+        let N = 0;
+        for (let s = 0; s < n; s++) N += (S(a, s) * S(b, s) * S(c, s)) / S(0, s);
+        assert.ok(Math.abs((got[c] ?? 0) - (N * d(c)) / (d(a) * d(b))) < 1e-9, `${t}: ${a} × ${b} to ${c}: ${got[c] ?? 0}, not ${(N * d(c)) / (d(a) * d(b))}`);
+      }
+    }
+  }
+});
+test('Fusion in the other rational theories: struck by one key for ever, the ring holds each primary as often as an infinitely hot ring does, d² of the model\'s own S matrices and characters (detailed balance; the D series, the parafermions, W₃, the cosets, Ising times each)', () => {
+  const is = (f, h, hb) => Math.abs(f.h - h) < 2e-3 && Math.abs(f.hb - hb) < 2e-3;
+  const kac = (id) => { const q = M.minimal(id), d = (a) => q.S(q.vacuum, a) / q.S(q.vacuum, q.vacuum); return q.pairs().filter((p) => p.mult).map((p) => ({ h: q.h(p.a), hb: q.h(p.b), d2: p.mult * d(p.a) * d(p.b) })); };
+  // a family's weights and quantum dimensions, from its characters cold and hot
+  const chars = (...of) => {
+    const f = M.family(...of), all = [];
+    for (let l = 0; l < f.labels; l++) all.push({ h: -Math.log(f.character(l, 16) / f.character(l, 14)) / 2, x: f.character(l, 0.02, true) });
+    const v = all.find((o) => Math.abs(o.h) < 1e-3).x;
+    return all.map(({ h, x }) => ({ h, hb: h, d2: (x / v) ** 2 }));
+  };
+  const times = (A, B) => A.flatMap((a) => B.map((b) => ({ h: a.h + b.h, hb: a.hb + b.hb, d2: a.d2 * b.d2 })));
+  let theories = 0, seen = 0;
+  for (const [id, fields] of [...['D5', 'D6', 'D7', 'D8', 'D9', 'D10'].map((x) => [x, () => kac(x)]), ...['A3', 'A5', 'A6', 'D5', 'D6'].map((x) => [`I${x}`, () => times(kac('A3'), kac(x))]),
+    ...[5, 6, 7, 8, 9].map((k) => [`Z${k}`, () => chars('Z', k)]), ['N5', () => chars('C', 3, 2)], ['W5', () => chars('W', 5)], ['C33', () => chars('C', 3, 3)], ['TT', () => times(kac('A4'), kac('A4'))]]) {
+    const K = M.keys(id), F = fields(), pi = K.map((k, i) => F.filter((f) => (i ? is(f, k.h, k.hb) || (k.primary.pair && is(f, k.hb, k.h)) : is(f, 0, 0))).reduce((s, f) => s + f.d2, 0)), all = F.reduce((s, f) => s + f.d2, 0);
+    near(pi.reduce((s, x) => s + x, 0), all, 1e-6, `${id}: every primary on a key`);
+    for (let b = 1; b < K.length; b++) {
+      const next = K.map(() => 0);
+      for (let a = 0; a < K.length; a++) for (const [c, p] of Object.entries(made(id, a, b))) next[c] += pi[a] * p;
+      next.forEach((x, c) => { seen++; near(x, pi[c], 1e-6, `${id}, struck by ${b}: ${c}`); });
+    }
+    theories++;
+  }
+  assert.ok(theories === 20 && seen > 2000, `${theories} theories, ${seen} checked`);
+});
+test('Fusion of the E series: wherever every outcome is on the keyboard, E₆\'s and E₈\'s odds (the graph\'s structure constants) add up to 1 by themselves, and come to SU(2)\'s on one label times Ising\'s (E₆) or Fibonacci\'s (E₈) between the invariant\'s blocks', () => {
+  const su2 = (h, i, j, k) => (k > Math.abs(i - j) && k < Math.min(i + j, 2 * h - i - j) && (i + j + k) % 2 ? (Math.sin((Math.PI * k) / h) * Math.sin(Math.PI / h)) / (Math.sin((Math.PI * i) / h) * Math.sin((Math.PI * j) / h)) : 0);
+  const ISING = (a, b, c) => (a === 1 && b === 1 ? (c === 1 ? 0 : 1 / 2) : a === 1 || b === 1 ? +(c === 1) : +(c === (a === b ? 0 : 2)));
+  const FIB = (a, b, c) => (a && b ? (c ? 1 / PHI : 1 / PHI ** 2) : +(c === a + b));
+  for (const [t, m, H, blocks, rule] of [['E11', 11, 12, [[1, 7], [4, 8], [5, 11]], ISING], ['E12', 12, 12, [[1, 7], [4, 8], [5, 11]], ISING], ['E29', 29, 30, [[1, 11, 19, 29], [7, 13, 17, 23]], FIB], ['E30', 30, 30, [[1, 11, 19, 29], [7, 13, 17, 23]], FIB]]) {
+    // each key's A label (the odd one of a and h′ − a, or at an odd height the one whose partner is not) and its block, by its h
+    const other = H === m ? m + 1 : m, K = M.keys(t), at = K.map((k) => {
+      for (let a = 1; a < other; a++) if (other % 2 === 0 || a % 2) for (const [b, list] of blocks.entries()) for (const l of list) {
+        const u = H === m ? l * (m + 1) - a * m : a * (m + 1) - l * m;
+        if (Math.abs((u * u - 1) / (4 * m * (m + 1)) - k.h) < 1e-9) return [a, b];
+      }
+      return null;
+    });
+    assert.ok(at.every(Boolean), `${t}: every key's labels`);
+    let whole = 0;
+    for (let i = 1; i < K.length; i++) for (let j = i; j < K.length; j++) {
+      const got = made(t, i, j), all = M.fused();
+      assert.ok(all < 1 + 1e-9, `${t}: ${i} × ${j}, ${all}`);
+      if (all < 1 - 1e-9) continue;
+      whole++;
+      const by = {};
+      for (const [k, p] of Object.entries(got)) by[at[k]] = (by[at[k]] ?? 0) + p;
+      for (const [k, p] of Object.entries(by)) { const [a, b] = k.split(',').map(Number), want = su2(other, at[i][0], at[j][0], a) * rule(at[i][1], at[j][1], b); assert.ok(Math.abs(p - want) < 1e-9, `${t}: ${i} × ${j} to (${k}): ${p}, not ${want}`); }
+    }
+    assert.ok(whole > 40, `${t}: ${whole} pairs whole`);
+  }
+});
+test('Fusion on the circle: charges add. Every outcome of (m, n) × (m′, n′) is one of (m ± m′, n ± n′) and their mirror images, as often each; at R² = p/q modulo its extended algebra, and at R and 1/R alike', () => {
+  for (const [p, q] of [[1, 1], [2, 1], [3, 2], [5, 2]]) {
+    const R = Math.sqrt(p / q), K = M.keys('circle', R), N = 2 * p * q;
+    // a key's classes: (j, j̄) = (mq + np, mq − np) mod 2pq, their conjugates and mirror images
+    const mod = (x) => ((x % N) + N) % N, name = (j, jb) => `${mod(j)} ${mod(jb)}`, all = (k) => { const m = k.probe === 'primary' ? k.primary.m : 0, n = k.probe === 'primary' ? k.primary.n : 0; return [[m, n], [-m, -n], ...(k.primary.pair ? [[m, -n], [-m, n]] : [])]; };
+    const keyAt = new Map(K.flatMap((k, i) => all(k).map(([m, n]) => [name(m * q + n * p, m * q - n * p), i])));
+    for (let i = 0; i < K.length; i++) for (let j = 0; j < K.length; j++) {
+      const want = {}, A = all(K[i]), B = all(K[j]);
+      for (const [m, n] of A) for (const [k, l] of B) { const c = keyAt.get(name((m + k) * q + (n + l) * p, (m + k) * q - (n + l) * p)); want[c] = (want[c] ?? 0) + 1 / (A.length * B.length); }
+      odds(made('circle', i, j, R), want, `R² = ${p}/${q}: ${i} × ${j}`);
+      odds(made('circle', i, j, 1 / R), want, `R² = ${q}/${p}: ${i} × ${j}`);
+    }
+  }
+  // off the rationals: (1, 0) × (1, 0) at the golden radius is 𝟙 or (2, 0), (1, 0) × (0, 1) always (1, 1)
+  const K = M.keys('circle', 1.618034), of = (m, n) => K.findIndex((k) => k.probe === 'primary' && Math.abs(k.primary.m) === m && Math.abs(k.primary.n) === n);
+  odds(made('circle', of(1, 0), of(1, 0), 1.618034), { 0: 1 / 2, [of(2, 0)]: 1 / 2 }, '(1, 0) twice'); odds(made('circle', of(1, 0), of(0, 1), 1.618034), { [of(1, 1)]: 1 }, '(1, 0) × (0, 1)');
+});
+test('Fusion on the orbifold, two ways round: at R = √2 it is two Ising models (each by itself), and at R = 1 the circle at R = 2, for every two keys', () => {
+  // the products of 𝟙, σ and ε, each with its image under the swap of the two models one key: its weights' alone
+  const O = M.keys('orbifold', Math.SQRT2), I = [0, 1, 2], W = [0, 1 / 16, 1 / 2], rule = { 11: { 0: 1 / 2, 2: 1 / 2 }, 12: { 1: 1 }, 21: { 1: 1 }, 22: { 0: 1 } }, one = (a, b) => (a * b ? rule[`${a}${b}`] : { [a + b]: 1 });
+  const at = (a, b) => O.findIndex((k, i) => (i ? k.probe !== 'energy' && Math.abs(k.h - W[a] - W[b]) < 1e-9 && Math.abs(k.hb - W[a] - W[b]) < 1e-9 && !(k.probe === 'modulus' && a * b !== 4) : !(a + b)));
+  const fields = O.map((k, i) => I.flatMap((a) => I.map((b) => [a, b])).filter(([a, b]) => at(a, b) === i));
+  assert.deepEqual(fields.map((f) => f.length), [1, 2, 1, 2, 2, 1], 'the products on their keys');
+  for (let i = 0; i < O.length; i++) for (let j = 0; j < O.length; j++) {
+    const want = {}, n = fields[i].length * fields[j].length;
+    for (const [a, b] of fields[i]) for (const [c, d] of fields[j]) for (const [e, p] of Object.entries(one(a, c))) for (const [f, r] of Object.entries(one(b, d))) { const k = at(+e, +f); want[k] = (want[k] ?? 0) + (p * r) / n; }
+    odds(made('orbifold', i, j, Math.SQRT2), want, `Ising²: ${i} × ${j}`);
+  }
+  const A = M.keys('orbifold', 1), C = M.keys('circle', 2), to = A.map((k, i) => (i ? C.findIndex((c, n) => n && Math.abs(c.h - k.h) < 1e-9 && Math.abs(c.hb - k.hb) < 1e-9) : 0));
+  assert.equal(new Set(to).size, A.length);
+  for (let i = 0; i < A.length; i++) for (let j = 0; j < A.length; j++) odds(Object.fromEntries(Object.entries(made('orbifold', i, j, 1)).map(([k, p]) => [to[k], p])), made('circle', to[i], to[j], 2), `R = 1: ${i} × ${j}`);
+});
+test('Fusion of two twist fields off the rationals: q^Δ of every cosine, q the nome of the strikes\' cross ratio x = e^(−4π τ); near R = √2, Ising\'s own: the share of ε\'s half of σ₁ × σ₁ is (1 − √(1 − x))/2, from ⟨σσσσ⟩ in closed form; and a sharper strike reaches higher', () => {
+  let was = 0;
+  for (const tau of [0.3, 0.12, 0.06, 0.03]) {
+    // (at R² a few millionths off 2: a keyboard without end, all but two Ising models. σ₁σ₂'s cosines have m odd; of the rest,
+    // Δ = k² + n² at m = 2k, those of k + n odd are ε₁'s and ε₂'s, and the even ones 𝟙's)
+    const R = Math.SQRT2 * (1 + 4e-6), K = M.keys('orbifold', R), s = K.findIndex((k) => k.primary.sector === 1), list = M.fuse('orbifold', R, K[s], K[s], tau);
+    const sum = (f) => list.filter(f).reduce((x, c) => x + c.p, 0), mn = (c) => (c.probe === 'primary' ? [Math.abs(c.primary.m), Math.abs(c.primary.n)] : [0, 0]);
+    near(sum(() => true), 1, 1e-9, 'the odds');
+    const even = sum((c) => mn(c)[0] % 2 === 0), eps = sum((c) => mn(c)[0] % 2 === 0 && (mn(c)[0] / 2 + mn(c)[1]) % 2 === 1), x = Math.exp(-4 * Math.PI * tau);
+    near(eps / even, (1 - Math.sqrt(1 - x)) / 2, 1e-4, `τ = ${tau}: ε's share`);
+    const heavy = list.reduce((y, c) => y + c.p * (c.h + c.hb), 0);
+    assert.ok(heavy > was, `τ = ${tau}: ⟨Δ⟩ = ${heavy}`); was = heavy;
+  }
+  const R = 1.3, K = M.keys('orbifold', R), s = K.findIndex((k) => k.primary.sector === 1), t = K.findIndex((k) => k.primary.sector === 2), mod = K.findIndex((k) => k.probe === 'modulus');
+  assert.ok((made('orbifold', s, s, R)[mod] ?? 0) === 0 && (made('orbifold', s, t, R)[0] ?? 0) === 0 && made('orbifold', s, t, R)[mod] > 0.3, 'σ × σ has 𝟙, σ × τ ∂X∂̄X');
+  odds(made('orbifold', mod, s, R), { [t]: 1 }, '∂X∂̄X × σ = τ');
+});
+test('Fusion is silent where its rules are not built: T, O, I and the generic theory; every other theory has them, and a key past the ones listed never comes up in a rational one', () => {
+  for (const t of [...M.THEORIES, 'generic']) assert.equal(M.fuses(t), ![...SOLIDS, 'generic'].includes(t), t);
+  assert.equal(M.fuse('tetrahedral', 1, M.keys('tetrahedral')[1], M.keys('tetrahedral')[1]).length, 0);
+  for (const t of ['A12', 'E17', 'ID11', 'N7', 'C43']) { const K = M.keys(t); for (let i = 1; i < K.length; i += 5) for (let j = i; j < K.length; j += 7) for (const c of M.fuse(t, 1, K[i], K[j])) assert.ok(c.key >= 0 && c.p > 0, `${t}: ${i} × ${j}`); }
+});
+// The dialogue as the engine holds it: what it says (a strike asked, its answer), each with the time it was said
+function talk(p, events, sec, { quality, sound, type = 'said' } = {}) {
+  const pl = new Player(INSTRUMENT, Engine, FS, p, { quality }), out = [], ev = [...events].sort((a, b) => a[0] - b[0]), L = new Float32Array(BL), R = new Float32Array(BL);
+  let t = 0;
+  try {
+    pl.engine.post = (m) => { if (m.type === type) out.push({ ...m, t }); };
+    for (let i = 0; i * BL < sec * FS; i++) {
+      t = (i * BL) / FS;
+      while (ev.length && ev[0][0] <= t) { const e = ev.shift().slice(1); if (e[0] === 'panic') pl.panic(); else pl.event(e); }
+      L.fill(0); R.fill(0);
+      pl.engine.process(L, R, BL);
+      sound?.set(L.subarray(0, Math.min(BL, sound.length - i * BL)), i * BL);
+    }
+    out.voices = pl.engine.voiceCount();
+  } finally { pl.engine.destroy?.(); }
+  return out;
+}
+const answers = (l) => l.filter((m) => m.what === 'answered');
+const tap = (t, k, v = 0.7) => [[t, 'on', k, v], [t + 0.04, 'off', k]];
+test('Mode: Fusion: each strike is answered Answer after later, in the phrase\'s own rhythm, by what it makes of the primary the ring holds; the answer sounds at its Δ × the Ring note, for Answer length; 𝟙 asks what the ring holds; then it is silent, and Panic, or another theory, empties the ring', () => {
+  const s = 61, eps = 62, x = new Float32Array(4 * FS);
+  // σ on the empty ring is σ; ε makes σ of it; 𝟙 asks, and hears σ again
+  const said = talk(FP({ ...theoryP('A3'), answerLength: 0.25, damper: 0.02, ringNote: 880 }), [...tap(0, s), ...tap(0.7, eps), ...tap(1.5, 60)], 4, { sound: x }), a = answers(said);
+  assert.deepEqual(said.filter((m) => m.what === 'asked').map((m) => m.b.key), [1, 2, 0], 'asked');
+  assert.deepEqual(a.map((m) => [m.a.key, m.b.key, m.c.key]), [[0, 1, 1], [1, 2, 1], [1, 0, 1]], 'answered');
+  a.forEach((m, i) => assert.ok(Math.abs(m.t - [0.3, 1, 1.8][i]) < 0.006 && Math.abs(m.p - 1) < 1e-6, `answer ${i + 1} at ${m.t.toFixed(3)} s`));
+  // σ at 110 Hz answers ε's 880, and dies away Answer length after
+  assert.ok(lineDb(x, 110, 1.02, 1.2) > lineDb(x, 880, 1.02, 1.2) + 20, 'σ answers ε');
+  assert.ok(dB(power(x, 1.4, 1.48) / power(x, 1.02, 1.2)) < -40, 'for its length');
+  assert.ok(x.slice(Math.round(3.6 * FS)).every((v) => v === 0) && said.voices === 0, 'then silence');
+  // emptied: the next σ finds 𝟙, and so is σ, where a ring that held σ would half the time have made ε
+  for (const [what, move] of [['Panic', ['panic']], ['another theory', ['param', 'm', 4]]]) for (let i = 0; i < 6; i++) {
+    const l = talk(FP({ ...theoryP('A3'), answerAfter: 0.05 }), [...tap(0, s), [0.2 + i / 1000, ...move], ...tap(0.3, s)], 0.4);
+    assert.ok(l.some((m) => m.what === 'emptied') && answers(l).at(-1).a.key === 0 && answers(l).at(-1).c.key === 1, what);
+  }
+});
+test('Mode: Fusion: over many strikes the answers come as often as their odds (Potts\' σ, asked 900 times: χ² of what it made of each primary it held), each the next one\'s start', () => {
+  const N = 900, dt = 0.055, ev = [];
+  for (let i = 0; i < N; i++) ev.push(...tap(i * dt, 61, 0.3));
+  const a = answers(talk(FP({ ...theoryP('D5'), answerAfter: 0.05, answerLength: 0.1, damper: 0.02 }), ev, N * dt + 0.2, { quality: 'low' }));
+  assert.equal(a.length, N);
+  a.forEach((m, i) => { if (i) assert.equal(m.a.key, a[i - 1].c.key, `strike ${i + 1}`); });
+  let chi = 0, free = 0;
+  for (let k = 0; k < 8; k++) {
+    const from = a.filter((m) => m.a.key === k), want = made('D5', k, 1);
+    for (const m of from) assert.ok(want[m.c.key] > 0 && Math.abs(want[m.c.key] - m.p) < 1e-6, `${k} × σ to ${m.c.key}`);
+    if (from.length < 20) continue;
+    for (const [c, p] of Object.entries(want)) if (from.length * p > 4) { const n = from.filter((m) => m.c.key === +c).length; chi += (n - from.length * p) ** 2 / (from.length * p); free++; }
+    free--;
+  }
+  assert.ok(free > 10 && chi < free + 4 * Math.sqrt(2 * free), `χ² = ${chi.toFixed(1)} for ${free}`);
+});
+test('Mode: Fusion: an answer is brought within Within octaves of the lightest primary and under 4 kHz; a held key is not let go by it nor it by the key; the pedal holds its damper off; T, O and I, a key past the last and a ring in another mode give none', () => {
+  const E = { ...theoryP('A3'), answerAfter: 0.2, answerLength: 0.3, damper: 0.02, cooling: 20 }, line = (o, ev, f, a, b, sec = 1.2) => { const x = new Float32Array(Math.round(sec * FS)); talk(FP({ ...E, ...o }), ev, sec, { sound: x }); return lineDb(x, f, a, b); };
+  // ε (Δ = 1, three octaves over σ) on a Ring note of 880: at 880, or within one octave of σ's 110 at 110
+  assert.ok(line({ ringNote: 880 }, tap(0, 62), 880, 0.24, 0.48) > line({ ringNote: 880 }, tap(0, 62), 110, 0.24, 0.48) + 30, 'as it is');
+  assert.ok(line({ ringNote: 880, arpOctaves: 1 }, tap(0, 62), 110, 0.24, 0.48) > line({ ringNote: 880, arpOctaves: 1 }, tap(0, 62), 880, 0.24, 0.48) + 6, 'within one');
+  // the tricritical ε″ (Δ = 3) at 1760 × 3 comes down an octave
+  assert.ok(line({ ...theoryP('A4'), ringNote: 1760 }, tap(0, 65), 2640, 0.24, 0.48) > line({ ...theoryP('A4'), ringNote: 1760 }, tap(0, 65), 2640, 0, 0.04) + 60, 'under 4 kHz');
+  // the key held past its answer's end sounds on; the answer let go by nothing but its length, or by the pedal's lift
+  assert.ok(line({ ringNote: 880 }, [[0, 'on', 61, 0.7]], 110, 0.8, 1.1) > line({ ringNote: 880 }, tap(0, 61), 110, 0.8, 1.1) + 40, 'the key rings on');
+  assert.ok(line({ ringNote: 880 }, [[0.1, 'pedal', true], ...tap(0, 61)], 110, 0.8, 1.1) > line({ ringNote: 880 }, tap(0, 61), 110, 0.8, 1.1) + 40, 'under the pedal');
+  assert.equal(answers(talk(FP({ ...theoryP('tetrahedral') }), tap(0, 61), 0.6)).length, 0, 'T');
+  assert.equal(talk(FP(E), tap(0, 70), 0.6).filter((m) => m.what !== 'emptied').length, 0, 'past the last');
+  assert.equal(talk(KP(E), tap(0, 61), 0.6).filter((m) => m.what !== 'emptied').length, 0, 'Primaries');
+});
+
+// ---- Mode: Canon (2dcft-canon.h): the ring gives the phrase back through a conformal map ------------
+const CP = (o = {}) => P({ mode: 'canon', answerAfter: 0.3, damper: 0.03, ...o });
+const rollOf = (p, ev, sec, o) => talk(p, ev, sec, { ...o, type: 'note' }), images = (l) => l.filter((m) => m.what === 'answer').sort((a, b) => a.id - b.id);
+// a phrase of three notes, on the blocks' edges: [key, on, off]
+const PHRASE = [[57, 0, 0.4], [61, 0.4, 0.6], [64, 0.7, 1.2]].map(([k, a, b]) => [k, at(a), at(b)]), PLAYED = PHRASE.flatMap(([k, a, b]) => [[a, 'on', k, 0.7], [b, 'off', k]]);
+const T_END = PHRASE[2][2];
+// what each note of it became: [start after the answer's start, length, frequency]
+const became = (o, ev = PLAYED) => { const l = images(rollOf(CP(o), ev, T_END + 0.4)); return { t: l[0]?.t, notes: l.map((m) => [m.in, m.length, m.f]) }; };
+const sameNotes = (got, want, what) => { assert.equal(got.length, want.length, `${what}: ${got.length} notes`); got.forEach((n, i) => { for (const j of [0, 1]) assert.ok(Math.abs(n[j] - want[i][j]) < 1e-4, `${what}, note ${i + 1}: ${n} vs ${want[i]}`); near(n[2], want[i][2], 1e-5, `${what}, note ${i + 1}: Hz`); }); };
+test('Mode: Canon: once every key has been up for Answer after the phrase comes back, dilated (s = 2^(Interval/12): times/s, pitches × s), reversed (each note\'s end its beginning), climbing (t → t/(1 + κt), its rate 1 at the start and 2^(Climb/12) at the end) or in the mirror (f₀²/f, in its own time)', () => {
+  for (const st of [12, 7, 0, -12]) {
+    const s = 2 ** (st / 12), d = became({ canonInterval: st }), r = became({ canonMap: 'reverse', canonInterval: st });
+    assert.ok(Math.abs(d.t - T_END - 0.3) < 2 * BL / FS, `begins at ${d.t}`);
+    sameNotes(d.notes, PHRASE.map(([k, a, b]) => [a / s, (b - a) / s, keyFreq(k) * s]), `dilated by ${st}`);
+    sameNotes(r.notes, PHRASE.map(([k, a, b]) => [(T_END - b) / s, (b - a) / s, keyFreq(k) * s]), `reversed at ${st}`);
+  }
+  for (const st of [12, 24, -7]) {
+    // the map by its three facts alone: a Möbius map with t′(0) = 0, dt/dt′ = 1 there and 2^(st/12) at T, as 1/t′ − 1/t is the same for all t
+    const c = became({ canonMap: 'climb', canonClimb: st }).notes, g = 2 ** (st / 24), image = (t) => (t === 0 ? 0 : 1 / (1 / t + (g - 1) / T_END)), rate = (t) => (1 + ((g - 1) * t) / T_END) ** 2;
+    near(rate(T_END), 2 ** (st / 12), 1e-12, 'at the end');
+    sameNotes(c, PHRASE.map(([k, a, b]) => [image(a), image(b) - image(a), keyFreq(k) * rate(a)]), `climbing ${st}`);
+  }
+  sameNotes(became({ canonMap: 'invert', canonMirror: 62 }).notes, PHRASE.map(([k, a, b]) => [a, b - a, keyFreq(124 - k)]), 'in the mirror of D4');
+});
+test('Mode: Canon: the dilated answer is a tape of the phrase at s times the speed: every line s times as high and as loud as it was at the moment s times as late, to 0.01 dB while it is held, and as it is damped to what the damper takes in a block (struck by T + T̄ and by the lightest operator, up an octave and down a fifth)', () => {
+  for (const [probe, lines] of [['energy', [2, 3, 4, 5]], ['lightest', [1, 1 + 1 / M.gapOf('circle', DEFAULTS.radius)]]]) for (const st of [12, -7]) {
+    const s = 2 ** (st / 12), k = 57, off = at(0.9), x = new Float32Array(4 * FS);
+    const l = rollOf(CP({ probe, canonInterval: st, cooling: 1.5, damper: 0.2, answerAfter: 1 }), [[0, 'on', k, 0.7], [off, 'off', k]], 4, { sound: x }), t0 = images(l)[0].t, f = keyFreq(k);
+    for (const n of lines) for (const [a, b] of [[0.05, 0.3], [0.5, 0.75], [0.92, 1.02]]) {
+      const was = lineDb(x, n * f, a, b), is = lineDb(x, n * f * s, t0 + a / s, t0 + b / s);
+      assert.ok(was > -80 && Math.abs(is - was) < (b < 0.9 ? 0.01 : 0.13 * n), `${probe} ${st} st, line ${n}, ${a} s: ${is.toFixed(2)} vs ${was.toFixed(2)} dB`);
+    }
+  }
+});
+test('Mode: Canon, climbing: a held note glides as the map has it, its phase t′ after it starts the phrase\'s own at t (counted in periods over the whole of it, within a twentieth of one)', () => {
+  const k = 57, f = keyFreq(k), T = at(1), g = Math.SQRT2, x = new Float32Array(3 * FS);
+  const l = rollOf(CP({ probe: 'lightest', theory: 'minimal', series: 'A', m: 3, canonMap: 'climb', canonClimb: 12, cooling: 20 }), [[0, 'on', k, 0.7], [T, 'off', k]], 3, { sound: x }), t0 = images(l)[0].t;
+  // t′ = t/(1 + κt), so t = t′/(1 − κt′): the line at f in the phrase is here a chirp of phase 2πf t(t′); mixed down by it, what is left stands still
+  const kap = (g - 1) / T, against = (a, b) => { let c = 0, s = 0; const i0 = Math.round((t0 + a) * FS), i1 = Math.round((t0 + b) * FS); for (let i = i0; i < i1; i++) { const u = i / FS - t0, w = 0.5 - 0.5 * Math.cos((TAU * (i - i0)) / (i1 - i0)), ph = (TAU * f * u) / (1 - kap * u); c += w * x[i] * Math.cos(ph); s += w * x[i] * Math.sin(ph); } return { amp: (4 * Math.hypot(c, s)) / (i1 - i0), phase: Math.atan2(c, s) }; };
+  const end = T / (1 + kap * T), at0 = against(0.05, 0.15), db = lineDb(x, f, 0.05, 0.15);
+  for (const a of [0.15, 0.3, 0.45, end - 0.12]) {
+    const p = against(a, a + 0.1), turn = (p.phase - at0.phase) / TAU, off = Math.abs(turn - Math.round(turn));
+    assert.ok(off < 0.05, `${a} s: ${off.toFixed(3)} of a period out`);
+    assert.ok(Math.abs(20 * Math.log10(p.amp) - db) < 1.5, `${a} s: ${(20 * Math.log10(p.amp)).toFixed(1)} vs ${db.toFixed(1)} dB`);
+  }
+});
+test('Mode: Canon, while you play: each note comes Answer after behind, at the canon\'s own speed; a faster voice that has caught up starts again as far behind; a slower one falls behind; a note\'s image ends when its key\'s length is known', () => {
+  const run = (o, ev = PLAYED) => rollOf(CP({ canonWhen: 'along', ...o }), ev, 4), starts = (l) => images(l).map((m) => m.t + m.in);
+  const slow = run({ canonInterval: -12 }), same = run({ canonMap: 'invert' }), fast = run({ canonInterval: 12 });
+  PHRASE.forEach(([, a, b], i) => {
+    assert.ok(Math.abs(starts(slow)[i] - (0.3 + 2 * a)) < 2 * BL / FS, `slower: ${starts(slow)}`);
+    assert.ok(Math.abs(starts(same)[i] - (0.3 + a)) < 2 * BL / FS, `inverted: ${starts(same)}`);
+    near(slow.find((m) => m.what === 'answerEnds' && m.id === images(slow)[i].id).length, 2 * (b - a), 1e-3, 'its length');
+  });
+  // twice as fast from 0.3 behind, it would be level at 0.6: the note at 0.4 comes at 0.5, and the one at 0.7 starts again, at 1.0
+  [0.3, 0.5, 1].forEach((t, i) => assert.ok(Math.abs(starts(fast)[i] - t) < 3 * BL / FS, `faster: ${starts(fast)}`));
+  assert.equal(images(slow).length, 3, 'and not again at the rest');
+  // a phrase after a rest starts afresh, Answer after behind
+  const again = run({ canonInterval: -12 }, [...PLAYED, ...PLAYED.map(([t, ...e]) => [t + at(2), ...e])]);
+  assert.ok(Math.abs(starts(again)[3] - at(2) - 0.3) < 2 * BL / FS, `again: ${starts(again)}`);
+  // reversed, or climbing, it has to wait for the end whatever When says
+  for (const canonMap of ['reverse', 'climb']) assert.ok(images(run({ canonMap }))[0].t > T_END + 0.29, canonMap);
+});
+test('Mode: Canon: a phrase lasts while any key is down; bends, slides and presses move your notes and not the answer, and a control turned while it sounds leaves its pitch; the pedal holds its dampers off; Panic, an all-notes-off and another Mode end it; it is heard as a voice while it waits', () => {
+  const k = 57, held = rollOf(CP(), [[0, 'on', k, 0.7], [at(0.1), 'on', 64, 0.7], [at(0.2), 'off', 64], [at(1), 'off', k]], 1.5);
+  assert.ok(Math.abs(images(held)[0].t - at(1) - 0.3) < 2 * BL / FS && images(held).length === 2, 'one phrase');
+  const Q = { probe: 'lightest', cooling: 20, canonInterval: 0 }, sound = (ev, o = {}) => { const x = new Float32Array(1.6 * FS); rollOf(CP({ ...Q, ...o }), [[0, 'on', k, 0.7], [at(0.4), 'off', k], ...ev], 1.6, { sound: x }); return x; };
+  const plain = sound([]), moved = sound([[at(0.1), 'noteBend', k, 2], [at(0.1), 'notePressure', k, 1], [at(0.1), 'slide', k, 1]]), level = (x, a, b) => lineDb(x, keyFreq(k), a, b);
+  assert.ok(Math.abs(level(plain, 0.75, 1.05) - level(moved, 0.75, 1.05)) < 0.1 && level(plain, 0.15, 0.35) - level(moved, 0.15, 0.35) > 10, `${level(moved, 0.75, 1.05)} vs ${level(plain, 0.75, 1.05)}`);
+  assert.ok(level(sound([[at(0.5), 'pedal', true]]), 1.3, 1.5) > level(plain, 1.3, 1.5) + 40, 'under the pedal');
+  const loud = level(plain, 0.75, 1.05), fifth = sound([[at(0.75), 'param', 'cooling', 19]], { canonInterval: 7 });
+  assert.ok(lineDb(fifth, keyFreq(k) * 2 ** (7 / 12), 0.8, 0.96) > level(fifth, 0.8, 0.96) + 40, 'a control turned while it sounds');
+  assert.ok(level(sound([[at(0.6), 'panic']]), 0.75, 1.05) < loud - 60, 'Panic');
+  assert.ok(level(sound([[at(0.6), 'param', 'mode', 'rings']]), 0.75, 1.05) < loud - 60, 'the Mode changed');
+  assert.equal(rollOf(CP(), [[0, 'on', k, 0.7], [at(0.05), 'off', k]], 0.29, {}).voices > 0, true, 'waiting');
+  assert.equal(images(rollOf(P(), PLAYED, 2)).length, 0, 'Ring sizes: none');
+});
+test('Mode: Canon: a setting its Answer hides does nothing (Climb and the Mirror under a dilation, the Interval under a climb and in the mirror, When where the phrase has to be over)', () => {
+  const same = (o, hidden) => assert.deepEqual(became({ ...o, ...hidden }), became(o), JSON.stringify({ ...o, ...hidden }));
+  same({ canonMap: 'dilate' }, { canonClimb: -5, canonMirror: 70 });
+  same({ canonMap: 'reverse' }, { canonClimb: -5, canonMirror: 70, canonWhen: 'along' });
+  same({ canonMap: 'climb' }, { canonInterval: -5, canonMirror: 70, canonWhen: 'along' });
+  same({ canonMap: 'invert' }, { canonInterval: -5, canonClimb: 5 });
+});
+
+// ---- Mode: Mirror (2dcft-mirror.h): each strike answered by its ring's torus turned (S, ST, ST⁻¹), or by T-duality ------------
+const MP = (o = {}) => P({ mode: 'mirror', answerAfter: 0.3, answerLength: 0.4, damper: 0.02, cooling: 20, ...o });
+// what each strike was told to become, the frames, and the sound of both pickups
+function turns(p, ev, sec) {
+  const pl = new Player(INSTRUMENT, Engine, FS, p, {}), told = [], frames = [], n = Math.round(sec * FS), x = new Float32Array(n + BL), y = new Float32Array(n + BL), q = [...ev].sort((a, b) => a[0] - b[0]);
+  let t = 0;
+  pl.engine.post = (m) => { if (m.type === 'turned') told.push({ ...m, t }); else if (m.type === 'frame') frames.push({ t, rings: m.rings }); };
+  for (let i = 0; i * BL < n; i++) { t = (i * BL) / FS; while (q.length && q[0][0] <= t) pl.event(q.shift().slice(1)); pl.engine.process(x.subarray(i * BL, (i + 1) * BL), y.subarray(i * BL, (i + 1) * BL), BL); }
+  pl.engine.destroy?.();
+  return { told, frames, x, y, at: (s) => frames.findLast((f) => f.t <= s)?.rings ?? [] };
+}
+const hit = (k, v, t = 0) => [[at(t), 'on', k, v], [at(t + 0.1), 'off', k]];
+test('Mirror: S, ST and ST⁻¹ are the same torus: with the answer\'s own circumference, temperature and twist its partition function, summed here from the circle\'s momenta and windings over |η|², is the struck ring\'s, at every strength', () => {
+  const R = 1.37, k = 57, f = keyFreq(k), gap = 1 / (2 * R * R);
+  // Z at β′ with e^(isθ) on spin s, from the lattice and the partitions of integers (N, N̄ ≤ 60)
+  const p = [1]; for (let n = 1; n <= 60; n++) { let s = 0; for (let j = 1; j <= n; j++) for (const g of [(j * (3 * j - 1)) / 2, (j * (3 * j + 1)) / 2]) if (g <= n) s += (j % 2 ? 1 : -1) * p[n - g]; p.push(s); }
+  const Z = (b, th) => {
+    let osc = [0, 0], lat = 0; // Σ_N p(N) e^(−bN + iNθ), and its square modulus; the lattice's spins mn come in pairs
+    p.forEach((c, N) => { osc[0] += c * Math.exp(-b * N) * Math.cos(N * th); osc[1] += c * Math.exp(-b * N) * Math.sin(N * th); });
+    for (let m = -40; m <= 40; m++) for (let n = -40; n <= 40; n++) lat += Math.exp(-b * ((m / R) ** 2 + (n * R) ** 2) / 2) * Math.cos(m * n * th);
+    return Math.exp(b / 12) * lat * (osc[0] ** 2 + osc[1] ** 2);
+  };
+  for (const [duality, v] of [['s', 0.35], ['s', 0.6], ['st', 0.3], ['st', 0.6], ['sti', 0.6]]) {
+    const { told, at: ringsAt } = turns(MP({ duality, radius: R }), hit(k, v), 0.5), [m] = told, ring = ringsAt(0.45)[0];
+    assert.equal(told.length, 1); assert.equal(m.turn, duality);
+    const y = m.y, own = Z(TAU * y, 0);
+    // the ring: ⟨Δ⟩ = 6 v² gaps at its own β, from ln Z's slope
+    const h = 1e-4, mean = 1 / 12 - (Math.log(Z(TAU * y + h, 0)) - Math.log(Z(TAU * y - h, 0))) / (2 * h);
+    near(mean, DEFAULTS.energy * v * v * gap, 1e-4, `${duality} ${v}: the struck ring's energy`);
+    // the answer: L′/L = f/f′, and its y′ from the torus's area, y L² = y′ L′²; kT′ in quanta of its own note
+    const long = f / m.to, y2 = y / long ** 2;
+    near(Z(TAU * y2, m.twist), own, 2e-5, `${duality} ${v}: Z`);
+    near(long, duality === 's' ? y : Math.hypot(1, y), 1e-6, `${duality} ${v}: its loop`);
+    near(ring.f, m.to, 1e-5, 'as it sounds');
+    near(ring.kT, 1 / (TAU * y2 * gap), 2e-2, `${duality} ${v}: its temperature`);
+  }
+});
+test('Mirror, the twist: the answer by ST or ST⁻¹ is heard with its right pickup turned by it: on the line of the spinning primaries (1, ±1) the two pickups are as far out of phase as their angle, plus the twist one way or the other', () => {
+  const R = 1.618034, D = (1 / R ** 2 + R ** 2) / 2, k = 69;
+  for (const duality of ['st', 'sti']) for (const pickupR of [0, 40]) {
+    const { told: [m], x, y } = turns(MP({ duality, radius: R, pickupR, answerLength: 1 }), hit(k, 0.5), 1.2), f = m.to * D * 2 * R * R;
+    const a = phasor(x, f, 0.5, 1.2), b = phasor(y, f, 0.5, 1.2);
+    near(Math.cos(a.phase - b.phase), Math.cos(pickupR * DEG + m.twist), 0.03, `${duality}, pickup at ${pickupR}°`);
+    near(Math.abs(m.twist), TAU / (1 + m.y ** 2), 1e-5, 'the twist');
+  }
+});
+test('Mirror: the harder a key is struck the higher S answers, one ring at the self-dual strike; the answer is as loud as the strike (within 1 dB), comes Answer after it, for Answer length, and between 27.5 Hz and 4 kHz by octaves; the pedal holds it; Rotation turns it the other way', () => {
+  const k = 57, V = [0.15, 0.3, 0.5, 0.75, 1], up = V.map((v) => turns(MP(), hit(k, v), 0.1).told[0].to);
+  up.forEach((f, i) => assert.ok(i === 0 || f > up[i - 1], `${up}`));
+  assert.ok(up[0] < keyFreq(k) && up[4] > 2 * keyFreq(k), `${up}`);
+  // the self-dual energy: ⟨Δ⟩ = c/12 at β = 2π, where Z(β) = Z(4π²/β) has its turning point
+  for (const [o, gap, c] of [[{ radius: 1.618034 }, 1 / (2 * 1.618034 ** 2), 1], [theoryP('A3'), 1 / 8, 0.5]]) near(turns(MP({ ...o, energy: c / 12 / gap }), hit(k, 1), 0.1).told[0].to, keyFreq(k), 1e-5, 'self-dual');
+  const rms = (x, a, b) => { let s = 0; for (let i = Math.round(a * FS); i < b * FS; i++) s += x[i] ** 2; return dB(s / ((b - a) * FS) + 1e-30); };
+  for (const duality of ['s', 'st', 't']) for (const v of [0.3, 1]) {
+    const { x } = turns(MP({ duality, answerAfter: 0.4 }), hit(k, v), 1.2);
+    assert.ok(Math.abs(rms(x, 0.02, 0.09) - rms(x, 0.45, 0.75)) < 1.5, `${duality} ${v}: ${rms(x, 0.02, 0.09).toFixed(1)}, ${rms(x, 0.45, 0.75).toFixed(1)} dB`);
+    assert.ok(rms(x, 0.3, 0.39) < rms(x, 0.45, 0.75) - 40 && rms(x, 1.05, 1.2) < rms(x, 0.45, 0.75) - 40, `${duality} ${v}: before and after`);
+  }
+  for (const [o, key] of [[{}, 100], [{ theory: 'isolated', isolated: 'icosahedral' }, 24], [{ duality: 't', radius: 5 }, 57], [{ duality: 't', radius: 5, momentum: 0, winding: 1 }, 57]]) {
+    const f = turns(MP(o), hit(key, 0.7), 0.1).told[0].to;
+    assert.ok(f >= 27.5 && f <= 4000, `${f} Hz`);
+  }
+  const held = turns(MP(), [[0, 'pedal', true], ...hit(k, 0.7)], 1.2).x, let_ = turns(MP(), hit(k, 0.7), 1.2).x;
+  assert.ok(rms(held, 1.05, 1.2) > rms(let_, 1.05, 1.2) + 40, 'under the pedal');
+  const spun = turns(MP({ rotation: 0.4 }), [[0, 'on', k, 0.7]], 0.5).at(0.45);
+  assert.ok(spun.length === 2 && Math.abs(spun.find((r) => r.key === k).omega - 0.4) < 1e-3 && Math.abs(spun.find((r) => r.key !== k).omega + 0.4) < 1e-3, JSON.stringify(spun.map((r) => [r.key, r.omega])));
+});
+test('Mirror by T-duality: (m, n) is answered by (n, m), Δ′/Δ times as high (R⁴ for a momentum); the radius moves the answer as it sounds and leaves the note; a twist field and 𝟙 (its T + T̄) are answered as they are; off the two lines T is S', () => {
+  const k = 57, f = keyFreq(k), D = (m, n, R) => ((m / R) ** 2 + (n * R) ** 2) / 2, T = (o) => turns(MP({ duality: 't', ...o }), hit(k, 0.7), 0.6);
+  for (const [m, n, radius] of [[1, 0, 2 ** 0.25], [1, 0, 1.3], [0, 1, 1.3], [2, 1, 1.4], [1, -1, 1.7]]) for (const theory of ['circle', 'orbifold']) {
+    const { told: [a], x } = T({ theory, radius, momentum: m, winding: n }), to = (f * D(n, m, radius)) / D(m, n, radius);
+    near(a.to, to, 1e-5, `${theory} (${m}, ${n}) at ${radius}`);
+    // heard: each of its first four lines, Δ′ + N, as loud as a key's own struck by (n, m) in Ring sizes
+    const own = turns(P({ probe: 'primary', theory, radius, momentum: n, winding: m, damper: 0.02, cooling: 20 }), [[0, 'on', k, 0.7]], 0.4).x, d = D(n, m, radius);
+    for (let N = 0; N < 4; N++) { const was = lineDb(own, (f * (d + N)) / d, 0.05, 0.3), is = lineDb(x, (to * (d + N)) / d, 0.35, 0.6); if (was > -60) assert.ok(Math.abs(is - was) < 0.3, `${theory} (${m}, ${n}) at ${radius}, line ${N}: ${is} vs ${was}`); }
+  }
+  // from an octave to two, the key held
+  const swept = turns(MP({ duality: 't', radius: 2 ** 0.25, answerLength: 1.5 }), [[0, 'on', k, 0.7], [at(0.5), 'param', 'radius', Math.SQRT2]], 1.5).at(1.45);
+  assert.deepEqual(swept.map((r) => Math.round(1200 * Math.log2(r.f / f))).sort((a, b) => a - b), [0, 2400], 'swept');
+  near(T({ theory: 'orbifold', twist: 'sigma' }).told[0].to, f, 1e-6, 'σ');
+  near(T({ momentum: 0, winding: 0 }).told[0].to, f, 1e-6, '𝟙');
+  for (const id of ['A3', 'icosahedral']) assert.deepEqual(T(theoryP(id)).told.map((m) => [m.turn, m.to]), turns(MP(theoryP(id)), hit(k, 0.7), 0.6).told.map((m) => [m.turn, m.to]), id);
+  assert.equal(T(theoryP('generic')).told.length, 0, 'the generic theory: none');
+});
+test('Mirror: the settings it hides do nothing (Shape, Mass, Gauge, Flux, Channel, the Probe; Rotation under ST), and another Mode ends an answer', () => {
+  const sound = (o, ev = hit(57, 0.7)) => turns(MP(o), ev, 0.6).x, same = (o, hidden) => assert.deepEqual(sound({ ...o, ...hidden }), sound(o), JSON.stringify({ ...o, ...hidden }));
+  same({}, { flux: 0.3, gauge: 0.5, channel: 'dual', probe: 'energy' });
+  same({}, { shape: 'strip', braneAtB: 40 });
+  same({ theory: 'fermions', fermion: 'dirac' }, { criticality: 'massFlux', mass: 1, flux: 0.3 });
+  same({ theory: 'fermions', fermion: 'ising', duality: 'st' }, { criticality: 'mass', mass: 1 });
+  same({ theory: 'gauged' }, { gauge: 0.7 });
+  same({ duality: 'st' }, { rotation: 0.5 });
+  same({ duality: 't' }, { probe: 'quench', flux: 0.3 });
+  const cut = sound({}, [...hit(57, 0.7), [at(0.32), 'param', 'mode', 'rings']]), whole = sound({}), end = (x) => { let s = 0; for (let i = Math.round(0.5 * FS); i < 0.58 * FS; i++) s += x[i] ** 2; return dB(s + 1e-30); };
+  assert.ok(end(cut) < end(whole) - 40, `${end(cut)} vs ${end(whole)}`);
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

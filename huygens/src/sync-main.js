@@ -8,6 +8,7 @@ import { keyFreq, noteName, nearestRatio, intervalName } from './tuning.js';
 import { TUNING_KEEP, tuningRatio } from '../../shared/tuning.js';
 import { wasmModel } from './huygens-wasm.js';
 import { SpectrumView, SpectrogramView, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { StairView, RasterView } from './sync-viz.js';
 import { FiringLog } from './lock-analysis.js';
 
@@ -50,7 +51,7 @@ function retuneSounding() { shell.post({ type: 'retune', list: shell.activeKeys(
 // ---------------------------------------------------------------------------
 // analysis + views
 
-const stair = new StairView($('#stair'));
+const stair = new StairView($('#stair'), handles(shell, $('#stair')));
 const raster = new RasterView($('#raster'));
 let worker = null, stairTimer = 0;
 function recomputeStair(full) {

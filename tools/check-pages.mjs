@@ -15,9 +15,11 @@
 // in sight and folds away again, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), Songs (♪ in the header; a song plays its
-// keys and stops when closed; on the desktop and the phone), what a screen reader finds (every
+// keys and stops when closed; on the desktop and the phone), the views that can be changed
+// (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
+// that says so beside the view's title; on the desktop and the phone), what a screen reader finds (every
 // control named in words, the views' canvases named, sliders' values said as shown; on the desktop
-// and the phone), and the front page's Listen buttons (one for each instrument with a demo, and two
+// and the phone), and the front page's Listen buttons (one for each instrument with a demo and each in Start here, and two
 // in turn play).
 //
 // Usage: node tools/check-pages.mjs [--base <git ref>] [--base-json <files>] [--json <file>]
@@ -39,7 +41,7 @@ import { readFile, stat, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { availableParallelism, tmpdir } from 'node:os';
 import { extname, join, normalize, resolve, sep } from 'node:path';
-import { INSTRUMENTS } from '../shared/registry.js';
+import { INSTRUMENTS, START } from '../shared/registry.js';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
@@ -52,7 +54,7 @@ const timeoutS = Number(opt('--timeout') ?? 300);
 const filter = args[0] || '';
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const DEMOS = JSON.parse(await readFile(join(ROOT, 'examples/index.json'), 'utf8'));
-const LISTEN = INSTRUMENTS.filter((i) => i.ready && DEMOS[i.id]?.length).length; // the front page's Listen buttons
+const LISTEN = [...INSTRUMENTS.filter((i) => i.ready), ...START].filter((i) => DEMOS[i.id]?.length).length; // the front page's Listen buttons
 
 async function playwright() {
   try { return await import('playwright'); } catch { /* not local: try the global install */ }
@@ -109,6 +111,7 @@ const COUNT = () => {
     keys: n('.wk'),
     views: n('.forte-view-toggles button'),
     controlGroups: n('.forte-control-toggles button'),
+    hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
     drawerPresets: n('#forte-drawer [data-drawer="presets"]'),
@@ -301,6 +304,50 @@ async function midiDrawer(tab) {
   return out;
 }
 
+// An ⓘ (shared/info.js) opens a small window inside the page's, over it: nothing else on the page
+// moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
+// view's, a control's and, where one is in sight, a drawer's and the strip's.
+const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
+  .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
+const INFO = () => {
+  const p = document.querySelector('.forte-info-pop'), r = p?.checkVisibility() ? p.getBoundingClientRect() : null;
+  return { n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
+    inside: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 };
+};
+// (On a phone the header, the controls' bar and the keys stick over the page as it scrolls: the ⓘ is
+// scrolled clear of them, or the click lands on one of those. False where nothing clears it.)
+const CLEAR = (b) => {
+  const clear = () => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; };
+  b.scrollIntoView({ block: 'center' });
+  for (let y = innerHeight - 20; y > 0 && !clear(); y -= 15) window.scrollBy(0, b.getBoundingClientRect().y - y);
+  return clear();
+};
+async function infoWindows(tab) {
+  const out = [];
+  let last = null;
+  for (const [where, sel] of [['a view', '#views'], ['a control', '#controls'], ['the drawer', '#forte-drawer'], ['the strip', '.forte-perform']]) {
+    const b = tab.locator(`${sel} .forte-info:visible`).first();
+    if (!(await b.count())) continue;
+    if (!(await b.evaluate(CLEAR))) { // under the explanation still open, perhaps
+      await tab.keyboard.press('Escape');
+      if (!(await b.evaluate(CLEAR))) { out.push(`the ⓘ of ${where} is covered wherever the page is scrolled`); continue; }
+    }
+    await tab.waitForTimeout(100);
+    const before = await tab.evaluate(PLACES), at = await b.boundingBox();
+    await tab.mouse.click(at.x + at.width / 2, at.y + at.height / 2); // (not click(), which may scroll the page first)
+    await tab.waitForTimeout(100);
+    const s = await tab.evaluate(INFO);
+    if (s.n !== 1 || !s.title || !s.text) out.push(`the ⓘ of ${where} opens ${s.n} explanation(s)${s.title && !s.text ? ', with no text' : ''}`);
+    else if (!s.inside) out.push(`the explanation of ${where} ("${s.title}") runs out of the window`);
+    if (await tab.evaluate(PLACES) !== before) out.push(`the ⓘ of ${where} moves the page`);
+    last = s;
+  }
+  if (!last) return out;
+  await tab.keyboard.press('Escape');
+  if ((await tab.evaluate(INFO)).title) out.push('Escape doesn\'t close an explanation');
+  return out;
+}
+
 // The guided tour (shared/tour.js), from Tour to Done: every step shows its card and at least one
 // view, the page doesn't scroll sideways, and once it ends every control is as it was.
 const CONTROLS = () => [...document.querySelectorAll('#controls [id^="p-"]')].map((e) => `${e.id}=${e.type === 'checkbox' ? e.checked : e.value}`).join(' ');
@@ -350,9 +397,50 @@ async function songs(tab) {
   return out;
 }
 
+// A key held that plays nothing (B♭-1, past every instrument's keys, as a MIDI keyboard would send it) is
+// named at the keyboard's edge and lights nothing, until it is let go (shared/keyboard.js silent).
+async function silentKey(tab) {
+  const send = (...data) => tab.evaluate(async (d) => {
+    const { pageMIDI } = await import(new URL('/shared/midi.js', location.href).href);
+    const was = document.querySelectorAll('#keyboard .down').length;
+    pageMIDI().onMIDI({ data: new Uint8Array(d) });
+    return { edge: document.querySelector('#keyboard .kb-beyond.low')?.textContent ?? '', lit: document.querySelectorAll('#keyboard .down').length - was };
+  }, data);
+  const held = await send(0x90, 10, 90), after = await send(0x80, 10, 0), out = [];
+  if (!held.edge.includes('B♭-1')) out.push('a key held past the instrument\'s range isn\'t named at the keyboard\'s edge');
+  if (held.lit) out.push('a key held that plays nothing lights a key');
+  if (after.edge) out.push('a silent key let go is still named at the keyboard\'s edge');
+  return out;
+}
+
 // What a screen reader finds, from Chromium's accessibility tree: every control named in words
 // (not ◀ or ⌨), every view's canvas named, every slider's value said as the page shows it.
 const CONTROL_ROLES = new Set(['button', 'checkbox', 'slider', 'combobox', 'link', 'textbox', 'searchbox', 'radio', 'switch', 'tab', 'menuitem', 'spinbutton', 'DisclosureTriangle']);
+// The views that can be changed (shared/handles.js), every one on: each ring dragged 30 px one way or another
+// moves the control it stands for (its label by the pointer says so), and is let go where it was.
+async function rings(tab) {
+  await tab.evaluate(() => { for (const b of document.querySelectorAll('.forte-view-toggles button[aria-pressed="false"]')) b.click(); });
+  await tab.waitForTimeout(400);
+  return tab.evaluate(() => {
+    const out = [], tip = () => document.querySelector('.forte-view-tip')?.textContent;
+    for (const cv of document.querySelectorAll('canvas')) {
+      if (!cv.handles || cv.offsetParent === null) continue;
+      const list = cv.handles.list(), card = cv.closest('.card'), name = card?.dataset.view ?? cv.id;
+      if (list.length && !card?.querySelector('.forte-hand:not([hidden])')) out.push(`no hand beside "${name}", which can be changed`);
+      const b = cv.getBoundingClientRect(), point = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { pointerId: 99, pointerType: 'mouse', bubbles: true, button: type === 'pointermove' ? -1 : 0, clientX: b.left + x, clientY: b.top + y }));
+      for (const t of list.filter((x) => x.how === 'handle')) {
+        const what = `the ring for ${t.params.join(', ')} in "${name}"`;
+        if (t.x < 0 || t.y < 0 || t.x > b.width || t.y > b.height) { out.push(`${what} is outside it (${Math.round(t.x)}, ${Math.round(t.y)} in ${Math.round(b.width)} × ${Math.round(b.height)})`); continue; }
+        point('pointerdown', t.x, t.y);
+        const was = tip();
+        const moved = [[30, 0], [-30, 0], [0, 30], [0, -30]].some(([dx, dy]) => { point('pointermove', t.x + dx, t.y + dy); return tip() !== was; });
+        point('pointermove', t.x, t.y); point('pointerup', t.x, t.y);
+        if (!moved) out.push(`dragging ${what} moves nothing`);
+      }
+    }
+    return out;
+  });
+}
 async function accessible(ctx, tab) {
   const out = [], cdp = await ctx.newCDPSession(tab);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
@@ -466,6 +554,8 @@ async function viewPage(browser, url, page, size, at) {
     if (await click('details.forte-switch > summary')) { step('measuring the open menu'); await sideways('menu open'); step('closing the menu'); await click('details.forte-switch > summary'); }
     step('opening Controls');
     if (await click('.forte-more')) { await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); }
+    step('opening explanations');
+    if (counts.info) broken.push(...await infoWindows(tab));
     step('turning the views and controls off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
     step('reloading, folding and Perform');
@@ -494,10 +584,14 @@ async function viewPage(browser, url, page, size, at) {
       const q = await tab.evaluate(() => { const s = document.querySelector('#quality'); if (!s) return false; for (const v of ['low', 'medium', 'high']) { s.value = v; s.dispatchEvent(new Event('change')); } return true; });
       if (q) await tab.waitForTimeout(250);
     }
+    step('holding a key that plays nothing');
+    if (counts.keys) broken.push(...await silentKey(tab));
     step('taking the guided tour');
     if ((name === 'desktop' || name === 'phone') && counts.tour) broken.push(...await guidedTour(tab));
     step('playing a song');
     if ((name === 'desktop' || name === 'phone') && counts.songs) broken.push(...await songs(tab));
+    step('dragging the views’ rings');
+    if ((name === 'desktop' || name === 'phone') && counts.hands) broken.push(...await rings(tab));
     step('done');
     return { page: page || 'index', size: name, counts, errors, wide, broken };
   } catch (e) {
@@ -510,7 +604,7 @@ async function viewPage(browser, url, page, size, at) {
 function failures(r, instrument, combine = false) {
   const f = [...r.errors.map((e) => `error: ${e}`), ...r.wide.map((w) => `scrolls sideways: ${w}`), ...r.broken];
   const c = r.counts;
-  if (c && r.page === 'index' && c.listen !== LISTEN) f.push(`${c.listen} Listen buttons, not ${LISTEN} (one for each instrument with a demo)`);
+  if (c && r.page === 'index' && c.listen !== LISTEN) f.push(`${c.listen} Listen buttons, not ${LISTEN} (one for each instrument with a demo, and for each in Start here)`);
   if (!c || !(instrument || combine)) return f;
   if (!c.keys) f.push('no keys');
   if (!c.info) f.push('no ⓘ buttons');

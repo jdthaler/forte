@@ -70,7 +70,7 @@ const demos = [
   ['05-iron-clapper-then-soft-insert', () => cat(play(P(), 4.5, arp(0.1, ['C5', 'E5', 'G5', 'C6'], 0.5, 0.8)), play(preset('Soft clapper'), 4.5, arp(0.1, ['C5', 'E5', 'G5', 'C6'], 0.5, 0.8))), 0.15],
   ['06-tuned-bells-then-historic-untuned-bells', () => cat(play(P(), 5.5, tune2(0.2)), play(preset('Historic'), 5.5, tune2(0.2))), 0.15],
   ['07-under-the-tower-then-across-the-town-square', () => cat(
-    play(preset('Under the tower'), 5, tune2(0.2)).map((x) => x.map((v) => v * 0.33)),
+    play(P({ distance: 10, room: 0.08 }), 5, tune2(0.2)).map((x) => x.map((v) => v * 0.33)),
     play(preset('Across the town square'), 5, tune2(0.2)).map((x) => x.map((v) => v * 10))), 0.2],
 ];
 

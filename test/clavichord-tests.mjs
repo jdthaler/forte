@@ -350,6 +350,12 @@ test('without the soundboard: the bridge force, still the note, its board resona
   assert.ok(rms(off, 0, 0.8 * FS) > 0.1 * rms(on, 0, 0.8 * FS), 'audible');
   assert.ok(Math.abs(cents(peakFreq(off, 0.3 * FS, 0.8 * FS, f), peakFreq(on, 0.3 * FS, 0.8 * FS, f))) < 0.5, 'at the same pitch');
 });
+test('without the soundboard a chord is its notes\' sum on either side (each side\'s high-pass its own)', () => {
+  // (the two sides once shared one, scaled by the chord\'s left-right ratio, which runs away wherever the notes cancel)
+  const p = P({ soundboard: false }), keys = [36, 53, 72, 89], play = (ks) => run(p, ks.map((k) => [0, 'on', k, 0.8]), 0.5);
+  const all = play(keys), one = keys.map((k) => play([k]));
+  for (const s of ['L', 'R']) { const n = all[s].length, d = rms(all[s].map((v, i) => v - one.reduce((t, o) => t + o[s][i], 0)), 0, n) / rms(all[s], 0, n); assert.ok(d < 1e-3, `${s}: off by ${d}`); }
+});
 test('every key from A0 to C8 plays, with no NaN; its fundamental where the tangent\'s give leaves it (within 3 ¢) from FF up', () => {
   for (let k = 21; k <= 108; k += 3) {
     // the deep bass over a longer window, to resolve its fundamental from the 2nd partial's leakage

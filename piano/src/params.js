@@ -8,6 +8,7 @@
 import { MATERIALS, SHAPES } from './materials.js';
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const x = (v) => `×${v < 1 ? v.toFixed(2) : v.toFixed(v < 10 ? 2 : 1)}`;
 // MIDI velocity (0..1) → the hammer's speed, 0.25 … 6 m/s (the descriptor's midiVelocity), and back
@@ -126,21 +127,61 @@ export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Concert grand (steel wire)', p: {} },
-  { name: 'Square bar', p: { shape: 'square' } },
-  { name: 'Triangular bar', p: { shape: 'triangle' } },
-  { name: 'Ribbon, face-on', p: { shape: 'ribbon', aspect: 12 } },
-  { name: 'Ribbon, twisted by an off-centre strike', p: { shape: 'ribbon', aspect: 12, offset: 0.8 } },
-  { name: 'Ribbon, rolled 30° (both bending axes)', p: { shape: 'ribbon', aspect: 12, roll: 30 } },
-  { name: 'Ribbon, edge-on (hard axis)', p: { shape: 'ribbon', aspect: 12, roll: 90 } },
-  { name: 'Thin ribbon 40:1 (torsion ≈ transverse)', p: { shape: 'ribbon', aspect: 40, offset: 0.6 } },
-  { name: 'Triangular (tapered) ribbon', p: { shape: 'ribbon', aspect: 12, taper: 0.9, offset: 0.4 } },
-  // low-density materials get thicker so the tension (and loudness) is piano-like
-  { name: 'Carbon-fibre ribbon (soft in shear)', p: { material: 'carbon', shape: 'ribbon', aspect: 12, offset: 0.6, gauge: 2.2 } },
-  { name: 'Nylon strings', p: { material: 'nylon', gauge: 2.4 } },
-  { name: 'Hammer at the middle (odd partials only)', p: { strikePos: 0.5 } },
-  { name: 'Thick, stiff wire (very inharmonic)', p: { gauge: 2.2 } },
-  { name: 'Brass strings', p: { material: 'brass' } },
-  { name: 'Titanium strings', p: { material: 'titanium' } },
-  { name: 'Three strings a note, una corda', p: { unisons: 3, unaCorda: true } },
+  ...under('Voices to play', [
+    { name: 'Concert grand (steel wire)', p: {} },
+    { name: 'Concert grand, three strings a note', p: { unisons: 3, unisonDetune: 0.6 } },
+    { name: 'Felt piano: soft hammers, close and quiet', p: { hardness: 0.1, hammerMass: 0.6, hammerWidth: 3, strikePos: 0.16, lossHigh: 3.5, unaCorda: true, damper: 15 } },
+    { name: 'Rock piano: hard hammers that cut through', p: { hardness: 4, hysteresis: 0.0002, hammerMass: 1.4, unisons: 3, unisonDetune: 1.8, strikePos: 0.09 } },
+    { name: 'Saloon tack piano: hard points, sour strings', p: { hardness: 10, feltExp: -0.4, hammerWidth: 0.1, hammerMass: 0.5, unisons: 3, unisonDetune: 8, bridge: 2 } },
+    { name: 'Attic piano: dull felt, drifting strings', p: { hardness: 0.25, unisons: 3, unisonDetune: 7, damper: 5, lossHigh: 3, sympathy: 0.6, hammerWidth: 2 } },
+    { name: 'Hammered dulcimer: light, hard hammers, no damping', p: { hammerMass: 0.25, hardness: 6, strikePos: 0.06, bridge: 2.5, unisons: 3, unisonDetune: 5, damper: 2 } },
+    { name: 'Slow pad: strings that keep their sound', p: { hardness: 0.12, hammerMass: 4, bridge: 0.3, lossLow: 0.1, lossHigh: 0.2, unisonDetune: 1.5, damper: 4, sympathy: 0.6, voicing: 4 } },
+    { name: 'Dead strings: woody bass and pizzicato', p: { material: 'nylon', gauge: 2.2, lossLow: 10, lossHigh: 8, hardness: 0.5, bridge: 4, strikePos: 0.25, unisons: 1 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Longest grand: a piano 5.7 m long', p: { lengthScale: 2, unisons: 3, unisonDetune: 0.6 } },
+    { name: 'Smallest upright: short, stiff strings', p: { lengthScale: 0.55, unisons: 3, unisonDetune: 1.6, bridge: 1.5, soundboard: 0.85, hardness: 0.8 } },
+    { name: 'After Cristofori, 1726: brass, light hammers', p: { material: 'brass', lengthScale: 0.92, gauge: 0.6, hammerMass: 0.25, hardness: 1.5, unisonDetune: 1.2, soundboard: 0.85, pitch: 415 } },
+    { name: 'Small grand at A = 435, soft felt', p: { unisons: 3, hardness: 0.35, lossHigh: 1.6, pitch: 435, lengthScale: 0.85 } },
+    { name: 'Nylon strings', p: { material: 'nylon', gauge: 2.4 } },
+    { name: 'Brass strings, shortened until they hold', p: { material: 'brass', lengthScale: 0.6 } },
+    { name: 'Titanium strings: lighter wire', p: { material: 'titanium' } },
+    { name: 'Banjo-like: a bridge that gives way', p: { bridge: 10, strikePos: 0.06, hardness: 5, hammerMass: 0.4, unisons: 1, lossHigh: 0.5 } },
+  ]),
+  ...under('Bars and ribbons for strings', [
+    { name: 'Triangular bar: bends almost like round wire', p: { shape: 'triangle' } },
+    { name: 'Ribbon struck face-on: nearly harmonic', p: { shape: 'ribbon', aspect: 12 } },
+    { name: 'Ribbon, twisted by an off-centre strike', p: { shape: 'ribbon', aspect: 12, offset: 0.8 } },
+    { name: 'Ribbon, rolled 30° (both bending axes)', p: { shape: 'ribbon', aspect: 12, roll: 30 } },
+    { name: 'Ribbon, edge-on (hard axis)', p: { shape: 'ribbon', aspect: 12, roll: 90 } },
+    { name: 'Thin ribbon, 40 : 1: beats with its own twist', p: { shape: 'ribbon', aspect: 40, offset: 0.6 } },
+    { name: 'Tapered ribbon, struck off-centre', p: { shape: 'ribbon', aspect: 12, taper: 0.9, offset: 0.4 } },
+    // low-density materials get thicker so the tension (and loudness) is piano-like
+    { name: 'Carbon-fibre ribbon (soft in shear)', p: { material: 'carbon', shape: 'ribbon', aspect: 12, offset: 0.6, gauge: 2.2 } },
+    { name: 'Nylon harp: ribbons that ring on', p: { material: 'nylon', shape: 'ribbon', aspect: 10, gauge: 2, strikePos: 0.35, hardness: 0.35, hammerMass: 0.6, damper: 4 } },
+    { name: 'Chimes: ribbons struck on edge', p: { shape: 'ribbon', aspect: 30, roll: 90, hardness: 3, bridge: 0.4, lossHigh: 0.3, lossLow: 0.4, damper: 3, strikePos: 0.2 } },
+    { name: 'Carbon ribbons: bending and twist that clash', p: { material: 'carbon', shape: 'ribbon', aspect: 25, roll: 25, offset: 1, torsionLoss: 0.3, hardness: 0.4, gauge: 1.8, gainT: 1.5, damper: 3, unisons: 1, bridge: 1.5 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Una corda: two of the three strings struck', p: { unisons: 3, unaCorda: true } },
+    { name: 'Dampers raised, una corda: a haze', p: { damper: 2, sympathy: 1, unaCorda: true, unisons: 3 } },
+    { name: 'Worn dampers: every note trails away', p: { damper: 2, sympathy: 1, unisons: 3 } },
+    { name: 'Hammer at the middle: odd partials only', p: { strikePos: 0.5 } },
+    { name: 'Struck close to the end by a light hammer', p: { strikePos: 0.04, hardness: 3, hammerMass: 0.4 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'One string alone: a single, straight decay', p: { unisons: 1, bridge: 3 } },
+    { name: 'Two in perfect unison: gone twice as fast', p: { bridge: 3, unisonDetune: 0 } },
+    { name: 'Two strings 0.8 ¢ apart: falls, then hangs on', p: { bridge: 3 } },
+    { name: 'One string beating with itself', p: { unisons: 1, roll: 45, polDetune: 5 } },
+    { name: 'Thick, stiff wire (very inharmonic)', p: { gauge: 2.2 } },
+    { name: 'Phantom partials: a bass that clangs', p: { longi: 4, hammerMass: 2.5 } },
+    { name: 'Slack strings: the pitch falls after the blow', p: { material: 'carbon', lengthScale: 0.5, gauge: 1.2, hammerMass: 4, hardness: 2, strikePos: 0.4 } },
+    { name: 'A twist about a fifth above the note', p: { shape: 'ribbon', aspect: 17.5, offset: 1, gainT: 1.5, torsionLoss: 0.5 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'The twist alone: its pitch is not the key’s', p: { shape: 'ribbon', offset: 1, gainV: 0, gainH: 0, gainT: 2, torsionLoss: 0.4 } },
+    { name: 'Ribbons heard only by their twist', p: { shape: 'ribbon', aspect: 60, offset: 1, gainV: 0, gainH: 0, gainT: 2, torsionLoss: 0.4 } },
+    { name: 'Halfway from a string to a bar', p: { material: 'carbon', lengthScale: 0.6, gauge: 2.5, kc: false } },
+  ]),
 ];

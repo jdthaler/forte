@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './clavicylinder-instrument.js';
 import { wasmModel, TRACE } from './clavicylinder-wasm.js';
 
@@ -78,9 +79,11 @@ animate((t) => {
 
 // The bar from the side, with the glass cylinder over its rubbed point: its bending in slow
 // motion from the engine's modal state (each mode's q cos s + (q̇/ω) sin s), hugely exaggerated.
+const barHands = handles(shell, $('#bar'));
 function drawBar() {
   const { ctx, w, h } = fit($('#bar'));
   ctx.clearRect(0, 0, w, h);
+  barHands.begin(ctx);
   if (!bar) return;
   const b = bar, st = state && state.key === focus ? state : null;
   // to scale: the bar across most of the width, the cylinder (6.8 cm) as large as that allows
@@ -144,28 +147,36 @@ function drawBar() {
   ctx.textAlign = ccx > w / 2 ? 'right' : 'left';
   ctx.fillText('wet glass', ccx + (ccx > w / 2 ? -R - 6 : R + 6), cy - R * 0.5);
   ctx.textAlign = 'left'; ctx.fillText('front', x0, yBar - 8); ctx.textAlign = 'right'; ctx.fillText('back', x1, yBar - 8);
+  // the cord nearer the front, and the glass over the post (the bent-up end of a high key's bar stays under it)
+  barHands.handle({ x: X(b.xs), y: yBar + 9, params: ['cords'], cursor: 'ew-resize', set: (x) => ({ cords: (x - bx0) / len - phys.NODE }) });
+  if (b.post) barHands.handle({ x: xr, y: yBar - lift, params: ['contact'], cursor: 'ew-resize', set: (x) => ({ contact: (x - bx0) / len - phys.POST_AT }) });
 }
 
 // Slip speed under the cloth (glass minus cloth), last TRACE samples.
+const slipHands = handles(shell, $('#contact'));
 function drawContact() {
   const { ctx, w, h } = fit($('#contact'));
   ctx.clearRect(0, 0, w, h);
+  slipHands.begin(ctx);
   const st = state && state.key === focus ? state : null;
   const padL = 34, padB = 16, y0 = h - padB - 4, top = 8, fs = shell.audio ? shell.audio.ctx.sampleRate : 48000;
   const V = st && st.V > 0 ? st.V : glassSpeed(shell.P);
   let vmax = 1.6 * V, vmin = -0.2 * V;
   if (st) for (let i = 0; i < TRACE; i++) { vmax = Math.max(vmax, st.trS[i] * 1.05); vmin = Math.min(vmin, st.trS[i] * 1.05); }
+  [vmin, vmax] = slipHands.steady('speed', [vmin, vmax]);
   const X = (i) => padL + ((w - padL - 6) * i) / (TRACE - 1), Y = (v) => y0 - ((y0 - top) * (v - vmin)) / (vmax - vmin);
   ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right';
   for (const v of [0, V]) { ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w - 6, Y(v)); ctx.stroke(); ctx.fillText(v ? 'V' : '0', padL - 4, Y(v) + 3); }
   ctx.textAlign = 'center'; ctx.fillText(`${((1000 * TRACE) / fs).toFixed(0)} ms`, w / 2, h - 3);
-  if (!st || !st.touch) { $('#contact-read').textContent = 'key up: the bar is off the glass'; return; }
+  const speedRing = () => slipHands.handle({ x: w - 14, y: Y(glassSpeed(shell.P)), params: ['speed'], cursor: 'ns-resize', set: (_, y) => ({ speed: (shell.P.speed * (vmin + ((y0 - y) * (vmax - vmin)) / (y0 - top))) / glassSpeed(shell.P) }) });
+  if (!st || !st.touch) { $('#contact-read').textContent = 'key up: the bar is off the glass'; speedRing(); return; }
   let sticks = 0;
   ctx.fillStyle = 'rgba(125,220,154,0.18)';
   for (let i = 0; i < TRACE; i++) if (Math.abs(st.trS[i]) < 1e-6 * V) { sticks++; ctx.fillRect(X(i) - 0.5, top, (w - padL) / TRACE + 1, y0 - top); }
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.beginPath();
   for (let i = 0; i < TRACE; i++) { const x = X(i), y = Y(st.trS[i]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
   ctx.stroke(); ctx.lineWidth = 1;
+  speedRing();
   $('#contact-read').textContent = `${st.N.toFixed(2)} N on the glass · stuck ${((100 * sticks) / TRACE).toFixed(0)} % of the time`;
 }
 

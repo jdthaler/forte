@@ -199,6 +199,40 @@ TEST("plugin: a note past the keys that play is counted for the window, which sa
   in.run(128, 128, open);
   CHECK(miss() == "[3, 30, 21, 108, false, 0, 0]");
 }
+TEST("plugin: a key held past the keys that play is told to the window until it is let go, on every channel holding it") {
+  Instance in(48000);
+  auto bridge = (const forte::EditorBridge *)in.p->get_extension(in.p, forte::kEditorBridge);
+  auto list = [&](const char *name) { // poll()'s "keys" or "quiet", as it reads
+    const std::string r = bridge->call(in.p, "[\"poll\"]");
+    const size_t at = r.find('[', r.find(std::string("\"") + name + "\":"));
+    return at == std::string::npos ? std::string() : r.substr(at, r.find(']', at) + 1 - at);
+  };
+  auto play = [&](std::initializer_list<std::array<int, 3>> midi) {
+    Events ev;
+    for (auto &m : midi) ev.midi(0, (uint8_t)m[0], (uint8_t)m[1], (uint8_t)m[2]);
+    in.run(128, 128, ev);
+  };
+  CHECK(list("quiet") == "[]");
+  play({{0x90, 60, 100}, {0x90, 100, 100}, {0x91, 100, 100}, {0x90, 20, 100}}); // the compass is 36–96
+  CHECK(list("keys") == "[60]" && list("quiet") == "[20, 100]");
+  play({{0x80, 100, 0}});
+  CHECK(list("quiet") == "[20, 100]"); // the other channel's still down
+  play({{0x81, 100, 0}, {0x80, 20, 0}});
+  CHECK(list("keys") == "[60]" && list("quiet") == "[]");
+  Events up;
+  up.param(0, in.id("Octave"), 5); // an octave up: 90 plays 102, past the compass, and its note-off finds it
+  up.midi(1, 0x90, 90, 100);
+  in.run(128, 128, up);
+  CHECK(list("quiet") == "[102]");
+  Events back;
+  back.param(0, in.id("Octave"), 4);
+  back.midi(1, 0x80, 90, 0);
+  back.midi(2, 0x90, 99, 100);
+  in.run(128, 128, back);
+  CHECK(list("quiet") == "[99]");
+  play({{0xb0, 123, 0}}); // All Notes Off lets go of them too
+  CHECK(list("keys") == "[]" && list("quiet") == "[]");
+}
 TEST("plugin: the velocity curve bends MIDI velocity; the soft pedal strikes softer") {
   auto level = [](int curve, bool softPedal) {
     Instance in(48000);
@@ -413,6 +447,33 @@ TEST("plugin: Morph's top is the sound as it is when the window moves a control 
   in.run(128, 128, none);
   CHECK(in.value("Morph from") == 1 && in.value("Morph") == 0);
 }
+TEST("plugin: the mod wheel starts from where its control stands, a preset's or a hand's value, and comes back to it, after a song saved with the wheel up too") {
+  Instance in(48000);
+  auto wheel = [](Instance &in, int v) { Events ev; ev.midi(0, 0xb0, 1, (uint8_t)v); in.run(128, 128, ev); return in.value("Ring time"); };
+  Events hand;
+  hand.param(0, in.id("Ring time"), 3);
+  in.run(128, 128, hand);
+  CHECK(wheel(in, 0) == 3);                    // at rest: nothing moves
+  CHECK(wheel(in, 1) > 3 && wheel(in, 1) < 3.2); // a touch: from there
+  CHECK_NEAR(wheel(in, 127), 10, 1e-9);
+  std::string saved;
+  clap_ostream_t os{&saved, [](const clap_ostream_t *s, const void *b, uint64_t n) -> int64_t { ((std::string *)s->ctx)->append((const char *)b, n); return (int64_t)n; }};
+  CHECK(in.state->save(in.p, &os));
+  CHECK(saved.find("\nwheelRest 3\n") != std::string::npos);
+  CHECK(wheel(in, 0) == 3);
+  Instance again(48000);
+  struct Reader { const std::string &t; size_t at = 0; } r{saved};
+  clap_istream_t is{&r, [](const clap_istream_t *s, void *b, uint64_t n) -> int64_t { auto *r = (Reader *)s->ctx; n = std::min<uint64_t>(n, r->t.size() - r->at); std::memcpy(b, r->t.data() + r->at, n); r->at += n; return (int64_t)n; }};
+  CHECK(again.state->load(again.p, &is));
+  CHECK_NEAR(wheel(again, 64), 3 * std::pow(10 / 3.0, 64 / 127.0), 0.1);
+  CHECK(wheel(again, 0) == 3);
+  Events preset;                               // a preset chosen with the wheel up: from its value
+  wheel(in, 127);
+  preset.param(0, in.id("Preset"), 1);
+  in.run(128, 128, preset);
+  const double at = in.value("Ring time");
+  CHECK(wheel(in, 0) == at);
+}
 TEST("plugin: the mod wheel moves its parameter from the default (at rest) to the maximum") {
   Instance in(48000);
   Events ev;
@@ -449,6 +510,17 @@ TEST("plugin: a foot controller: CC80 is the sustain pedal, CC81 the sostenuto, 
   sev.midi(200, 0x80, 60, 0);
   auto S = s.run(24000, 128, sev);
   CHECK(peak(S, 14400, 19200) > 0.001);
+}
+TEST("plugin: a continuous sustain pedal is a switch where the dampers have no part way: up to 63 it is up, from 64 down") {
+  auto left = [](int cc) {
+    Instance in(48000);
+    Events ev;
+    ev.midi(0, 0xb0, 64, (uint8_t)cc);
+    ev.midi(10, 0x90, 64, 100);
+    ev.midi(4800, 0x80, 64, 0);
+    return peak(in.run(24000, 128, ev), 19200, 24000);
+  };
+  CHECK(left(63) == left(0) && left(64) == left(127) && left(127) > 10 * left(0));
 }
 TEST("plugin: the volume (CC7) and expression (CC11) pedals turn the output down, (v/127)² each, smoothly; full until they move") {
   auto run = [](std::initializer_list<std::pair<int, int>> ccs) {
@@ -584,7 +656,7 @@ TEST("plugin: the editor's calls set parameters, play notes and show what the ho
   CHECK(call("[\"gesture\", 0, 1]") == "null");
   CHECK(call("[\"set\", 0, 0.5]").find("\"text\": \"1.00 s\"") != std::string::npos);
   CHECK(std::fabs(in.value("Ring time") - 1) < 1e-9); // the host reads it at once
-  call("[\"set\", 1, 0.75]");
+  CHECK(call("[\"set\", 1, 0.75]").find("\"v\": 1.5") != std::string::npos); // its value, for the views (they don't hear of it by the poll:)
   CHECK(call("[\"poll\"]").find("\"p\": []") != std::string::npos); // the editor's own changes don't come back
   call("[\"gesture\", 0, 0]");
   Events ev;
@@ -816,6 +888,163 @@ TEST("plugin: the Expression switches: off, Strike plays every note as hard as t
   CHECK_NEAR(lift(false, 0) / lift(false, 1), 1, 0.01);
   Instance in(48000);
   for (const char *name : {"Strike", "Glide", "Slide", "Press", "Lift"}) CHECK(in.value(name) == 1); // all on by default
+}
+
+// ---- what the faders and MPE move, as the player chose it (moves.h, shared/moves.js) ------------------
+// the slots and what they can move here: 0 fader 1, 5 strike, 6 glide, 7 slide, 8 press, 9 lift; the smoke
+// instrument's Ring time (0: 0.1 … 10 s, log) and Volume (1: 0 … 2, 0.8 at first)
+void choose(Instance &in, int slot, int what, double to = 0) {
+  auto bridge = (const forte::EditorBridge *)in.p->get_extension(in.p, forte::kEditorBridge);
+  bridge->call(in.p, ("[\"move\", " + std::to_string(slot) + ", " + std::to_string(what) + ", " + std::to_string(to) + "]").c_str());
+}
+std::string stateOf(Instance &in) {
+  std::string saved;
+  clap_ostream_t os{&saved, [](const clap_ostream_t *s, const void *b, uint64_t n) -> int64_t { ((std::string *)s->ctx)->append((const char *)b, n); return (int64_t)n; }};
+  CHECK(in.state->save(in.p, &os));
+  return saved;
+}
+bool loadInto(Instance &in, const std::string &state) {
+  struct Reader { std::string s; size_t at = 0; } r{state};
+  clap_istream_t is{&r, [](const clap_istream_t *s, void *b, uint64_t n) -> int64_t {
+    auto *r = (Reader *)s->ctx; const size_t k = std::min<size_t>(n, r->s.size() - r->at);
+    std::memcpy(b, r->s.data() + r->at, k); r->at += k; return (int64_t)k; }};
+  return in.state->load(in.p, &is);
+}
+
+TEST("plugin: a fader moves the parameter chosen for it, or nothing, or the instrument's own again") {
+  Instance in(48000);
+  auto fader = [&](int v) { Events ev; ev.midi(0, 0xb0, 107, (uint8_t)v); in.run(128, 128, ev); return ev.out.size(); };
+  choose(in, 0, 1); // fader 1: the volume
+  CHECK(fader(127) > 0 && in.value("Volume") == 2 && in.value("Ring time") == 1); // and the host is told
+  choose(in, 0, 2); // Full range, a switch: on from halfway
+  fader(64); CHECK(in.value("Full range") == 1);
+  fader(63); CHECK(in.value("Full range") == 0);
+  choose(in, 0, -2); // nothing
+  CHECK(fader(0) == 0 && in.value("Volume") == 2 && in.value("Ring time") == 1);
+  choose(in, 0, -1); // its own
+  fader(127); CHECK(std::fabs(in.value("Ring time") - 10) < 1e-9);
+}
+
+TEST("plugin: a dimension moves the slider chosen for it, for every note, as far as its end, in place of its own Glide, Slide or Press; the slider stays put") {
+  // Press on the volume, to 2: a full press plays 2 / 0.8 as loud (the smoke test's own press would double the note besides), half of one 1.4 / 0.8
+  for (double press : {1.0, 0.5}) {
+    Instance in(48000);
+    Events ev;
+    ev.param(0, in.id("Ring time"), 10);
+    in.run(128, 128, ev);
+    choose(in, 8, 1, 2);
+    Events play;
+    play.note(0, true, 0, 60, 0.03); play.note(0, true, 0, 72, 0.03);
+    play.expression(9600, CLAP_NOTE_EXPRESSION_PRESSURE, 0, 60, press);
+    auto L = in.run(24000, 128, play); // (the chain's volume follows in some 20 ms)
+    const auto rung = [](double samples) { return std::exp(-6.9 / 10 * samples / 48000); };
+    for (double f : {kC4, 2 * kC4}) CHECK_NEAR(tone(L, f, 48000, 19200, 24000) / tone(L, f, 48000, 4800, 9600), (0.8 + 1.2 * press) / 0.8 * rung(14400), 0.02);
+    CHECK(in.value("Volume") == 0.8);
+  }
+  // Glide on the volume, to 2: three semitones down is half as far the other way, to 0.2; the pitch stays,
+  // and with the finger gone the volume too, until the next note starts plain
+  {
+    Instance in(48000);
+    Events ev;
+    ev.param(0, in.id("Ring time"), 10);
+    in.run(128, 128, ev);
+    choose(in, 6, 1, 2);
+    Events play;
+    play.note(0, true, 0, 60, 0.03);
+    play.expression(9600, CLAP_NOTE_EXPRESSION_TUNING, 0, 60, -3);
+    play.midi(24000, 0xb0, 64, 127); play.note(24000, false, 0, 60, 0); // held by the pedal
+    play.note(33600, true, 0, 72, 0.03);
+    auto L = in.run(48000, 128, play);
+    const auto rung = [](double samples) { return std::exp(-6.9 / 10 * samples / 48000); };
+    CHECK(loudest(L, {kC4, up(kC4, -3)}, 19200, 24000) == 0);
+    const double plain = tone(L, kC4, 48000, 4800, 9600);
+    CHECK_NEAR(tone(L, kC4, 48000, 19200, 24000) / plain, 0.25 * rung(14400), 0.01);
+    CHECK_NEAR(tone(L, kC4, 48000, 28800, 33600) / plain, 0.25 * rung(24000), 0.01);
+    CHECK_NEAR(tone(L, kC4, 48000, 43200, 48000) / plain, rung(38400), 0.05);
+  }
+  // Slide where the slider has no room below (the volume at 0): down is the way up, or with One-way slide on
+  // Up only, none
+  for (int upOnly : {0, 1}) {
+    Instance in(48000);
+    Events ev;
+    ev.param(0, in.id("Volume"), 0);
+    if (upOnly) ev.param(0, in.id("One-way slide"), 1);
+    in.run(128, 128, ev);
+    choose(in, 7, 1, 2);
+    Events play;
+    play.note(0, true, 0, 60, 0.3);
+    play.expression(0, CLAP_NOTE_EXPRESSION_BRIGHTNESS, 0, 60, 1); // it lands at the key's top end
+    play.expression(2400, CLAP_NOTE_EXPRESSION_BRIGHTNESS, 0, 60, 0); // and slides down to its bottom
+    auto L = in.run(9600, 128, play);
+    CHECK(peak(L, 0, 2400) < 1e-6);
+    CHECK(upOnly ? peak(L) < 1e-6 : tone(L, kC4, 48000, 7200, 9600) > 0.03);
+    auto bridge = (const forte::EditorBridge *)in.p->get_extension(in.p, forte::kEditorBridge);
+    CHECK(std::string(bridge->call(in.p, "[\"poll\"]")).find("\"touch\": {\"f\": [[0.0, -1, 0.0") != std::string::npos); // the window marks where the finger is
+  }
+  // an MPE key struck again before its note-off: its finger is still down, pressing as it was
+  {
+    Instance in(48000);
+    Events ev;
+    ev.param(0, in.id("Ring time"), 10); ev.mcm(0, 0, 15);
+    in.run(128, 128, ev);
+    choose(in, 8, 1, 2);
+    Events play;
+    play.midi(0, 0x91, 60, 40); play.midi(2400, 0xd1, 127, 0);
+    play.midi(9600, 0x91, 60, 40);
+    auto L = in.run(24000, 128, play);
+    CHECK(tone(L, kC4, 48000, 19200, 24000) > 1.8 * tone(L, kC4, 48000, 0, 2400)); // (2 / 0.8 as loud, less the ring's decay)
+  }
+  // a finger on a key past those that play, sliding: gone with its note-off
+  {
+    Instance in(48000);
+    auto bridge = (const forte::EditorBridge *)in.p->get_extension(in.p, forte::kEditorBridge);
+    auto fingers = [&] { return std::string(bridge->call(in.p, "[\"poll\"]")).find("\"touch\": {\"f\": [[") != std::string::npos; };
+    Events ev, up;
+    ev.mcm(0, 0, 15); ev.midi(10, 0x91, 100, 100); ev.midi(20, 0xb1, 74, 64); ev.midi(30, 0xb1, 74, 100);
+    in.run(128, 128, ev);
+    CHECK(fingers());
+    up.midi(0, 0x81, 100, 0);
+    in.run(128, 128, up);
+    CHECK(!fingers());
+  }
+}
+
+TEST("plugin: what a strike moves is there as the note starts: the same sound as with the slider set there") {
+  auto play = [](bool chosen, double vel) {
+    Instance in(48000);
+    Events ev;
+    if (!chosen) ev.param(0, in.id("Ring time"), std::pow(10, vel)); // from 1 s toward 10 s, along a log slider
+    in.run(128, 128, ev);
+    if (chosen) choose(in, 5, 0, 10);
+    Events note;
+    note.note(37, true, 0, 60, vel);
+    return in.run(9600, 128, note);
+  };
+  for (double vel : {0.25, 1.0}) {
+    const auto a = play(true, vel), b = play(false, vel);
+    double d = 0;
+    for (size_t i = 0; i < a.size(); i++) d = std::max(d, (double)std::fabs(a[i] - b[i]));
+    CHECK(peak(b) > 0.02 && d < 1e-6);
+  }
+}
+
+TEST("plugin: what the faders and MPE move is saved with the song, only where the player chose, and the window is told") {
+  Instance a(48000);
+  CHECK(stateOf(a).find("move.") == std::string::npos);
+  choose(a, 0, 1); choose(a, 1, -2); choose(a, 7, 0, 0.5);
+  choose(a, 8, 2, 1);  // a switch: no dimension moves one
+  choose(a, 9, 99, 1); // no such parameter
+  const std::string saved = stateOf(a);
+  CHECK(saved.find("\nmove.fader1 volume\nmove.fader2 -\nmove.slide decay 0.5\n") != std::string::npos);
+  CHECK(saved.find("move.press") == std::string::npos && saved.find("move.lift") == std::string::npos);
+  Instance b(48000);
+  choose(b, 8, 1, 2); // gone with the state's
+  CHECK(loadInto(b, saved + "move.lift gone 3\nmove.nothing volume 1\n"));
+  CHECK(stateOf(b) == saved);
+  auto bridge = (const forte::EditorBridge *)b.p->get_extension(b.p, forte::kEditorBridge);
+  CHECK(std::string(bridge->call(b.p, "[\"poll\"]")).find("\"moves\": [[1, 0.0], [-2, 0.0], [-1, 0.0], [-1, 0.0], [-1, 0.0], [-1, 0.0], [-1, 0.0], [0, 0.5], [-1, ") != std::string::npos);
+  CHECK(std::string(bridge->call(b.p, "[\"poll\"]")).find("\"moves\"") == std::string::npos); // once
+  CHECK(loadInto(b, stateOf(b).substr(0, saved.find("move."))) && stateOf(b).find("move.") == std::string::npos);
 }
 
 TEST("plugin: Octave and Transpose move the MIDI keys, not the window's; a note held while they change ends where it began; saved") {

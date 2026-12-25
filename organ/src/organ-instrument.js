@@ -36,6 +36,7 @@ export const INSTRUMENT = {
   mpe: { bend: 2, slide: { param: 'travel', max: 0.5 } }, // MPE: the newest held key's own bend turns the motor (one motor: the whole organ); a key's slide holds it part way down
   glide: 'the motor’s speed: the newest note’s bend, the whole organ with it', // what a note's own bend does
   aftertouch: 'the swell pedal: the newest note’s press opens it the rest of the way', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: { of: 'newest', at: (x, P) => ({ expression: P.expression + (1 - P.expression) * x }) } }, // what those come to on a control, for its mark (shared/moves.js)
   console: CONSOLE,                       // the drawbars and switches as plugin parameters
   faders: ['drawbar1', 'drawbar3', 'drawbar4', 'drive', 'expression'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/organ), built as WebAssembly; it takes all

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 
@@ -26,7 +27,7 @@ export const GROUPS = [
         options: [['pll', 'Phase-locked to the string'], ['open', 'Open loop (at the tuned pitch)']],
         hint: 'Locked, a phase-locked loop follows the string’s own pitch from the soundboard pickup and pushes in step with it: the loudest, steadiest tone. Open, the coil is driven at the keyboard’s pitch, which the string’s stretched partials and its detuned unisons miss: weaker, and the unisons beat.' },
       { id: 'phase', label: 'Phase error', perform: true, min: -180, max: 180, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
-        hint: 'The push’s phase against the string’s motion, away from the calibrated best (McPherson tuned it by ear, note by note, for the loudest tone). At ±90° the coil only pulls the pitch and puts little energy in; at 180° it pushes against the string, so nothing grows, and a struck note dies a little sooner.' },
+        hint: 'The push’s phase against the string’s motion, away from the calibrated best (McPherson tuned it by ear, note by note, for the loudest tone). At ±90° the coil only pulls the pitch and puts little energy in; at 180° it pushes against the string, so nothing grows, and a struck note dies in half the time.' },
       { id: 'guard', label: 'Interference guard', type: 'checkbox', def: true,
         hint: 'Filters a semitone either side of each note: when a neighbour’s string is louder in the pickup than the note’s own, the loop stops following and holds its pitch, so it cannot lock onto the wrong string.' },
     ],
@@ -71,14 +72,49 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Grown from silence', p: {} },
-  { name: 'Struck, then sustained', p: { hammer: 0.6, attack: 0.05, drive: 0.5 } },
-  { name: 'Octave harmonic', p: { harmonic: '2', wave: 'sine', drive: 0.8 } },
-  { name: 'Twelfth, no fundamental', p: { harmonic: '3', wave: 'sine', drive: 0.9 } },
-  { name: 'Two partials locked', p: { harmonic: '12', wave: 'sine', drive: 0.8 } },
-  { name: 'Bowed (noise)', p: { wave: 'noise', drive: 0.9, attack: 0.6 } },
-  { name: 'Bright drive', p: { bright: 0.9, bias: 0.7, drive: 0.7 } },
-  { name: 'Open loop, beating', p: { loop: 'open', unison: 2 } },
-  { name: '4th harmonic on its node (C4)', p: { harmonic: '4', wave: 'sine', drive: 0.9 } },
-  { name: 'Too close: buzzing', p: { gap: 0.55, drive: 0.4, bias: 1.5 } },
+  ...under('Voices to play', [
+    { name: 'Grown from silence', p: {} },
+    { name: 'A lead that never dies', p: { drive: 0.75, attack: 0.05, bright: 0.6, hammer: 0.25, gap: 1.3, losses: 0.8 } },
+    { name: 'Tide: chords that take three seconds to rise', p: { attack: 2.5, drive: 1, bright: 0.1, losses: 0.6, unison: 2, soundboard: 1, gap: 1.2 } },
+    { name: 'Struck, then sustained', p: { hammer: 0.6, attack: 0.05, drive: 0.5 } },
+    { name: 'Struck, then an octave blooms above', p: { hammer: 0.6, harmonic: '2', wave: 'sine', attack: 1, drive: 0.8 } },
+    { name: 'A bar piano that won’t stop', p: { loop: 'open', unison: 4, hammer: 0.5, drive: 0.5 } },
+    { name: 'Bass with a fuzz: a clipped drive, up close', p: { bias: 0.2, gap: 0.8, bright: 1, drive: 0.8, attack: 0.03, hammer: 0.3 } },
+    { name: 'Mixture: octave and twelfth from one string', p: { harmonic: '123', wave: 'sine', drive: 0.8, attack: 0.1 } },
+    { name: 'Nearly a sine: high bias, a gentle current', p: { wave: 'sine', bias: 2.5, drive: 0.35, attack: 0.05, soundboard: 0.2 } },
+    { name: 'Hollow reeds: odd harmonics, the coil far out', p: { wave: 'odd', bright: 0.9, drive: 0.7, attack: 0.08, unison: 0, coil: 0.5 } },
+    { name: 'Blue seventh: struck, with its flat seventh', p: { hammer: 0.5, harmonic: '7', wave: 'sine', attack: 0.7 } },
+    { name: 'Struck, then wind: noise for a tail', p: { wave: 'noise', hammer: 0.3, attack: 2.5, drive: 1, bright: 0.9, gap: 0.9 } },
+  ]),
+  ...under('Magnets and strings before it', [
+    { name: 'Eisenmann’s electric piano (1893)', p: { bias: 0.3, bright: 0.6, attack: 0.05, drive: 0.8 } },
+    { name: 'Boston, 1909: magnets fed by an interrupter', p: { loop: 'open', bright: 0.95, bias: 0.2, attack: 0.05, drive: 0.9, unison: 0.3 } },
+    { name: 'Boston, 1909: struck, then held by magnets', p: { loop: 'open', bright: 0.7, bias: 0.2, attack: 0.05, drive: 0.7, unison: 0.4, hammer: 0.6 } },
+    { name: 'Prepared with magnets: a shimmer of noise', p: { wave: 'noise', loop: 'open', bias: 3, drive: 1, bright: 0.8, attack: 1.5, gap: 0.8, losses: 0.5 } },
+    { name: 'Prepared with magnets: sines that beat', p: { wave: 'sine', loop: 'open', bias: 3, drive: 0.55, attack: 1.5, unison: 1.5 } },
+  ]),
+  ...under('One harmonic at a time', [
+    { name: 'Octave harmonic', p: { harmonic: '2', wave: 'sine' } },
+    { name: 'Twelfth, no fundamental', p: { harmonic: '3', wave: 'sine', coil: 0.5 } },
+    { name: '4th harmonic: C4 falls silent, on its node', p: { harmonic: '4', wave: 'sine', drive: 0.9 } },
+    { name: '5th harmonic: a pure third, 14 ¢ low', p: { harmonic: '5', wave: 'sine', drive: 0.65, coil: 0.7 } },
+    { name: '7th harmonic: flatter than any piano’s seventh', p: { harmonic: '7', wave: 'sine', drive: 0.55 } },
+    { name: 'Two partials locked', p: { harmonic: '12', wave: 'sine', drive: 0.8 } },
+    { name: 'Fundamental, octave and twelfth locked', p: { harmonic: '123', wave: 'sine', drive: 0.7, attack: 0.8 } },
+    { name: 'Struck, then only its twelfth swells', p: { hammer: 0.5, harmonic: '3', coil: 0.5, wave: 'sine', attack: 1.2, drive: 0.7 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Fast coil, damped strings: as quick as an organ', p: { attack: 0.01, losses: 3, drive: 0.45, gap: 1.4 } },
+    { name: 'Long strings, slow dawn: chords from nothing', p: { attack: 2, losses: 0.4, drive: 0.9 } },
+    { name: 'Noise drive: a breath on the strings', p: { wave: 'noise', drive: 0.9, attack: 0.6 } },
+    { name: 'Noise in singing strings: a breath with a pitch', p: { wave: 'noise', losses: 0.3, drive: 1, gap: 0.9, attack: 1 } },
+    { name: 'Bright drive', p: { bright: 0.9, bias: 0.7, drive: 0.7 } },
+    { name: 'Odd harmonics: hollow and reedy', p: { wave: 'odd', bright: 1 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Pushed out of step: the note turns to its octave', p: { hammer: 0.7, phase: 180, drive: 1 } },
+    { name: 'Coil at the string’s middle: only odd partials', p: { coil: 2, bright: 1 } },
+    { name: 'Open loop, beating', p: { loop: 'open', unison: 2 } },
+    { name: 'Too close: the string slaps the coil', p: { gap: 0.55, drive: 0.22, bias: 1.5 } },
+  ]),
 ];

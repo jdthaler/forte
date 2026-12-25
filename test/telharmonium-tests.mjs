@@ -332,7 +332,7 @@ test('touch: at 0 velocity changes nothing; at 1 the level is the velocity; afte
 });
 
 test('release: a lifted key\'s windings leave its buses and the output falls silent within a second', () => {
-  for (const name of ['Telharmonic', 'Heavy thumps', '160 km']) {
+  for (const name of ['Telharmonic', 'Slow windings', '160 km']) {
     const e = engine(preset(name));
     for (const k of [36, 60, 64]) e.noteOn(k, 0.9);
     run(e, 0.5);

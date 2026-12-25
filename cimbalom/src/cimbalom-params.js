@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
@@ -77,16 +78,45 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Concert cimbalom, cotton hammers', p: {} },
-  { name: 'Cimbalom tremolo', p: { roll: 12 } },
-  { name: 'Cimbalom as built: the pedal lifts the dampers', p: { dampers: 'pedal' } },
-  { name: 'Hammered dulcimer, bare wood', p: { build: 'dulcimer', head: 'wood', dampers: 'none', strike: 0.1, detune: 1.5 } },
-  { name: 'Dulcimer with leather hammers', p: { build: 'dulcimer', head: 'leather', dampers: 'none' } },
-  { name: 'Whippy bamboo sticks', p: { stick: 40, head: 'leather' } },
-  { name: 'Struck near the bridge', p: { strike: 0.04, head: 'leather' } },
-  { name: 'Struck at the middle: hollow', p: { strike: 0.5 } },
-  { name: 'Heavy hammers', p: { mass: 12 } },
-  { name: 'Unisons in perfect tune', p: { detune: 0 } },
-  { name: 'Out-of-tune tavern cimbalom', p: { detune: 6, bridge: 1.5 } },
-  { name: 'Dulcimer drone cloud', p: { build: 'dulcimer', head: 'wood', dampers: 'none', sympathy: 1, bridge: 1.6 } },
+  ...under('Voices to play', [
+    { name: 'Concert cimbalom, cotton hammers', p: {} },
+    { name: 'Cimbalom tremolo', p: { roll: 12 } },
+    { name: 'Cimbalom as built: the pedal lifts the dampers', p: { dampers: 'pedal' } },
+    { name: 'Out-of-tune tavern cimbalom', p: { detune: 6, bridge: 1.5 } },
+    { name: 'Spy film: nervous leather near the bridge', p: { head: 'leather', strike: 0.06, detune: 3, mass: 1.8, stick: 300, bridge: 1.4, sympathy: 0.7 } },
+    { name: 'Cimbalom bass: heavy stiff hammers', p: { mass: 20, stick: 2000, strike: 0.22, bridge: 0.5, sympathy: 0.1, detune: 0.3 } },
+    { name: 'Dry and short: a plucked groove', p: { loss: 4, bridge: 4, head: 'leather', mass: 2, strike: 0.15, sympathy: 0 } },
+    { name: 'Pulse: hold a chord, hear sixteenths at 120', p: { roll: 8, head: 'leather', mass: 2.5, sympathy: 0.2, loss: 1.6 } },
+    { name: 'Tremolo cloud: soft hammers, nothing damped', p: { roll: 18, dampers: 'none', sympathy: 1, mass: 4, strike: 0.35, bridge: 0.6 } },
+  ]),
+  ...under('Dulcimer and its relatives', [
+    { name: 'Hammered dulcimer, bare wood', p: { build: 'dulcimer', head: 'wood', dampers: 'none', strike: 0.1, detune: 1.5 } },
+    { name: 'Dulcimer with light leather near the bridge', p: { build: 'dulcimer', head: 'leather', dampers: 'none', mass: 2, strike: 0.06, detune: 2 } },
+    { name: 'Dulcimer drone cloud', p: { build: 'dulcimer', head: 'wood', dampers: 'none', sympathy: 1, bridge: 1.6 } },
+    { name: 'Dulcimer struck mid-string: a wooden flute', p: { build: 'dulcimer', head: 'wood', strike: 0.5, dampers: 'none', detune: 0.5, sympathy: 0.3, mass: 6 } },
+    { name: 'East Anglian dulcimer: cane bound with wool', p: { build: 'dulcimer', stick: 45, mass: 2.5, dampers: 'none', detune: 3 } },
+    { name: 'Hebenstreit’s pantaleon: one cloud of strings', p: { head: 'wood', dampers: 'none', sympathy: 1, mass: 6, pitch: 415, bridge: 0.7 } },
+    { name: 'Țambal: a small cimbalom round the neck', p: { dampers: 'none', bridge: 2.8, mass: 2, detune: 2.5 } },
+    { name: 'Persian santur in Shur: light wooden sticks', p: { head: 'wood', mass: 1.3, dampers: 'none', strike: 0.08, detune: 1.5, bridge: 1.5, temperament: 'custom', tuningRoot: 7, cents1: -10, cents2: -65, cents3: -5, cents4: -60, cents6: 30, cents8: -10, cents9: -65, cents10: -5 } },
+    { name: 'Yangqin: springy bamboo beaters', p: { head: 'leather', stick: 90, mass: 2, dampers: 'none', strike: 0.09 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Struck near the bridge', p: { strike: 0.04, head: 'leather' } },
+    { name: 'Struck at the middle: hollow', p: { strike: 0.5 } },
+    { name: 'Heavy hammers', p: { mass: 12 } },
+    { name: 'Twenty strokes a second: nearly a bow', p: { roll: 20, mass: 5, strike: 0.2, velocity: 0.5 } },
+    { name: 'Dulcimer roll on whippy sticks', p: { build: 'dulcimer', roll: 14, head: 'leather', dampers: 'none', stick: 60 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Unisons in perfect tune: one straight decay', p: { bridge: 4, detune: 0, loss: 0.25, sympathy: 0 } },
+    { name: 'Two-stage decay: a quick fall, a long tail', p: { bridge: 4, detune: 3, loss: 0.25, sympathy: 0 } },
+    { name: 'Struck at a third: every third partial missing', p: { strike: 0.3333, head: 'leather', mass: 2 } },
+    { name: 'Featherweight wooden hammers: one gram', p: { mass: 1, head: 'wood', strike: 0.08, stick: 2000 } },
+    { name: 'Strings 8 ¢ apart: every note a chorus', p: { detune: 8, bridge: 0.5, loss: 0.5 } },
+    { name: 'Wire-bright: tiny wooden hammers at the bridge', p: { head: 'wood', mass: 1, stick: 2000, strike: 0.03, loss: 0.4, sympathy: 0.2, detune: 0.5 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Frozen strings: a stiff bridge, hardly any loss', p: { loss: 0.25, bridge: 0.25, detune: 0.4, head: 'leather', strike: 0.2 } },
+    { name: 'Eight cents of chorus: struck mid-string', p: { detune: 8, strike: 0.3, bridge: 0.4, mass: 6, loss: 0.5 } },
+  ]),
 ];

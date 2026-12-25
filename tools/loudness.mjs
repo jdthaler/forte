@@ -59,9 +59,10 @@ export async function measureAll() {
 // (clamped to the instrument's range), each at the computer keys' velocity for the preset, through
 // the same dry chain; a preset's figure is its loudest key, in LU against the defaults at that key.
 // A first pass listens to 1.2 s; a preset that seems quiet is heard again for 4 s, since a
-// bowed or blown note may take its time to speak.
+// bowed or blown note may take its time to speak. With `enough` (LU) a preset is heard only until a
+// key reaches it, which is all the test asks and a fifth of the work.
 export const PRESET_KEYS = [60, 67, 72, 79, 84];
-export async function measurePresets({ only } = {}) {
+export async function measurePresets({ only, enough = Infinity } = {}) {
   const rows = [];
   const { INSTRUMENTS } = await mod('shared/registry.js');
   const { loadInstrument, Player, applyChain, defaultsOf, withPreset } = await mod('tools/headless.mjs');
@@ -70,18 +71,22 @@ export async function measurePresets({ only } = {}) {
     const I = await loadInstrument(id), Engine = await loadEngine(I);
     if (!I.presets?.length) continue;
     const keys = [...new Set(PRESET_KEYS.map((k) => Math.min(Math.max(k, I.range[0]), I.range[1])))];
-    const levels = (P, sec) => keys.map((key) => {
+    const level = (P, sec, key) => {
       const pl = new Player(I, Engine, FS, P);
       const out = pl.render(sec, [[0, 'on', key, P.velocity ?? I.keyVelocity ?? 0.75]]);
       pl.engine.destroy?.(); // a WebAssembly engine's memory is its own until it is let go
       return measure(applyChain({ ...I, id: '' }, out, P, FS, { room: false }), sec).lufs;
-    });
-    const best = (a, b) => Math.max(...a.map((x, j) => x - b[j]));
-    const def = { 1.2: levels(defaultsOf(I), 1.2) };
+    };
+    const def = {}, base = (sec) => (def[sec] ??= keys.map((key) => level(defaultsOf(I), sec, key)));
+    const best = (P, sec) => {
+      let lu = -Infinity;
+      for (const [j, key] of keys.entries()) if ((lu = Math.max(lu, level(P, sec, key) - base(sec)[j])) >= enough) break;
+      return lu;
+    };
     I.presets.forEach((pr, k) => {
       const P = withPreset(I, k);
-      let lu = best(levels(P, 1.2), def[1.2]);
-      if (lu < PRESET_FLOOR) { def[4] ??= levels(defaultsOf(I), 4); lu = best(levels(P, 4), def[4]); }
+      let lu = best(P, 1.2);
+      if (lu < PRESET_FLOOR) lu = best(P, 4);
       rows.push({ id, name: pr.name, lu });
     });
   }

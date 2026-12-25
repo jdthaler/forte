@@ -23,7 +23,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/glass/>
 | MIDI | notes and velocity; **aftertouch presses harder**; **mod wheel = treadle speed** (rest = 0.5 rev/s, full = 1 rev/s); sustain pedal = hold |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: the finger presses harder |
 
-The mod wheel turns the treadle from its default up to twice as fast: louder
+The mod wheel turns the treadle from where it stands up to twice as fast as it opens: louder
 (the rim moves faster) and a faster warble. It stops at 1 rev/s, where every
 bowl still speaks; the *Treadle speed* slider goes on to 3 rev/s, where the
 big bowls cannot hold their pattern (below).
@@ -172,7 +172,7 @@ harder and N(−μ′) approaches the skin's own damping. The pad itself becomes
 unstable and the skin **squeals** in the bowl's (3,0)–(6,0) modes. A squeal is
 loud: those modes radiate far better than (2,0), whose quadrupole is a poor
 radiator (ε₂ = 0.008 for G3 against ≈ 1 for (6,0)). The squeal starts at about
-10× threshold in the bass (the *Pressing hard* preset, peaks 0.5 against
+10× threshold in the bass (the pressure of the *Pressing hard* preset, peaks 0.5 against
 0.08–0.25 for a sung note); at 16× the middle bowls squeal too, peaking at
 1.6, and at 20× with full aftertouch and velocity up to 3, which the page's
 limiter catches. Nothing in the model limits a squeal but the friction itself; a

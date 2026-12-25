@@ -535,8 +535,610 @@
    }
   },
   {
-   "name": "preset: Orthogonal rotator: main pulse and interpulse",
+   "name": "preset: PSR B1937+21 (DM 71): the first millisecond pulsar",
    "preset": 1,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.28,
+    "rms": -28.38,
+    "env": [
+     -26.55,
+     -25.66,
+     -26.4,
+     -26.21,
+     -26.08,
+     -25.77,
+     -25.85,
+     -27.2,
+     -26.87,
+     -27.15,
+     -45.8,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 2093.037,
+    "centroid": 1390,
+    "decay": -1.32
+   }
+  },
+  {
+   "name": "preset: PSR J1748−2446ad: the fastest, F5 at 716 Hz",
+   "preset": 2,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.98,
+    "rms": -28.82,
+    "env": [
+     -26.98,
+     -26.11,
+     -26.85,
+     -26.65,
+     -26.39,
+     -26.34,
+     -26.33,
+     -27.67,
+     -27.23,
+     -27.64,
+     -43.13,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 784.855,
+    "centroid": 1148,
+    "decay": -1.3
+   }
+  },
+  {
+   "name": "preset: PSR J0437−4715: nearest, brightest, play F3",
+   "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.96,
+    "rms": -26.18,
+    "env": [
+     -24.35,
+     -23.43,
+     -24.25,
+     -24,
+     -23.75,
+     -23.68,
+     -23.68,
+     -25.04,
+     -24.61,
+     -25,
+     -41.17,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 1446,
+    "decay": -1.33
+   }
+  },
+  {
+   "name": "preset: PSR J0737−3039A: the double pulsar, F1",
+   "preset": 4,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.67,
+    "rms": -25.95,
+    "env": [
+     -24.07,
+     -23.24,
+     -24,
+     -23.77,
+     -23.58,
+     -23.39,
+     -23.45,
+     -24.8,
+     -24.43,
+     -24.75,
+     -43.11,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 1046.544,
+    "centroid": 1852,
+    "decay": -1.33
+   }
+  },
+  {
+   "name": "preset: Sawtooth bass: one pulse and its scattering tail",
+   "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.04,
+    "rms": -30.25,
+    "env": [
+     -28.3,
+     -28.1,
+     -28.27,
+     -28.1,
+     -28.12,
+     -28.19,
+     -28.16,
+     -28.35,
+     -28.29,
+     -28.26,
+     -52.07,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.673,
+    "centroid": 710,
+    "decay": -0.24
+   }
+  },
+  {
+   "name": "preset: A soft organ: wide beams, blurred on the way",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.49,
+    "rms": -30.18,
+    "env": [
+     -28.25,
+     -28.16,
+     -28.16,
+     -28.03,
+     -28.16,
+     -28.16,
+     -28.16,
+     -28.16,
+     -28.16,
+     -28.03,
+     -57.05,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 974,
+    "decay": -0.05
+   }
+  },
+  {
+   "name": "preset: A vowel: the hollow cone alone",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.72,
+    "rms": -25.58,
+    "env": [
+     -23.62,
+     -23.26,
+     -23.59,
+     -23.5,
+     -23.29,
+     -23.45,
+     -23.41,
+     -23.83,
+     -23.66,
+     -23.85,
+     -41.2,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 784.854,
+    "centroid": 1652,
+    "decay": -0.46
+   }
+  },
+  {
+   "name": "preset: Double reed: grazing the cone, close to the star",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -7.3,
+    "rms": -22.38,
+    "env": [
+     -20.44,
+     -19.98,
+     -20.4,
+     -20.22,
+     -20.06,
+     -20.19,
+     -20.14,
+     -20.8,
+     -20.56,
+     -20.65,
+     -48.85,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.673,
+    "centroid": 1322,
+    "decay": -0.71
+   }
+  },
+  {
+   "name": "preset: Broken radio: wild pulses from the beam’s edge",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.97,
+    "rms": -31.68,
+    "env": [
+     -31.2,
+     -27.63,
+     -29.13,
+     -29.12,
+     -30.39,
+     -28.06,
+     -28.35,
+     -31.98,
+     -30.73,
+     -32.81,
+     -57.82,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.667,
+    "centroid": 492,
+    "decay": -3.73
+   }
+  },
+  {
+   "name": "preset: A rumbling drone: a wide beam that flickers",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -6.39,
+    "rms": -22.68,
+    "env": [
+     -21.35,
+     -19.48,
+     -20.55,
+     -20.3,
+     -20.85,
+     -19.34,
+     -19.6,
+     -22.23,
+     -21.78,
+     -22.26,
+     -39.33,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 523.218,
+    "centroid": 476,
+    "decay": -2.49
+   }
+  },
+  {
+   "name": "preset: An octave up: two equal pulses a turn",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.55,
+    "rms": -24.35,
+    "env": [
+     -22.36,
+     -22.07,
+     -22.38,
+     -22.22,
+     -22.12,
+     -22.21,
+     -22.11,
+     -22.6,
+     -22.49,
+     -22.54,
+     -46.3,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 523.214,
+    "centroid": 1950,
+    "decay": -0.45
+   }
+  },
+  {
+   "name": "preset: Soft reed: a round pulse from high up",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.94,
+    "rms": -25.76,
+    "env": [
+     -23.81,
+     -23.48,
+     -23.77,
+     -23.61,
+     -23.51,
+     -23.64,
+     -23.6,
+     -24.02,
+     -23.88,
+     -23.88,
+     -52.1,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.673,
+    "centroid": 984,
+    "decay": -0.49
+   }
+  },
+  {
+   "name": "preset: Flute: nearly aligned, grazed",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.99,
+    "rms": -22.68,
+    "env": [
+     -20.74,
+     -20.65,
+     -20.61,
+     -20.6,
+     -20.65,
+     -20.64,
+     -20.64,
+     -20.65,
+     -20.62,
+     -20.59,
+     -45.1,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 455,
+    "decay": -0.01
+   }
+  },
+  {
+   "name": "preset: Buzzing lead: the same beam from 20 km up",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.41,
+    "rms": -25.67,
+    "env": [
+     -23.74,
+     -23.65,
+     -23.62,
+     -23.54,
+     -23.65,
+     -23.65,
+     -23.65,
+     -23.65,
+     -23.65,
+     -23.5,
+     -53.63,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 1686,
+    "decay": -0.06
+   }
+  },
+  {
+   "name": "preset: Orthogonal rotator: main pulse and interpulse",
+   "preset": 15,
    "seconds": 1.6,
    "events": [
     [
@@ -578,8 +1180,8 @@
    }
   },
   {
-   "name": "preset: Nearly aligned: the beam never leaves us",
-   "preset": 2,
+   "name": "preset: Nearly aligned (α = 6°): the beam never leaves us",
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -595,34 +1197,34 @@
     ]
    ],
    "summary": {
-    "peak": -22.47,
-    "rms": -35.69,
+    "peak": -15.27,
+    "rms": -23.26,
     "env": [
-     -33.79,
-     -32.98,
-     -33.72,
-     -33.52,
-     -33.42,
-     -33.02,
-     -33.14,
-     -34.53,
-     -34.25,
-     -34.51,
-     -54.64,
+     -21.31,
+     -20.98,
+     -21.27,
+     -21.17,
+     -21.04,
+     -21.09,
+     -21.06,
+     -21.53,
+     -21.37,
+     -21.47,
+     -43.4,
      -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 261.672,
-    "centroid": 323,
-    "decay": -1.36
+    "partial": 261.673,
+    "centroid": 305,
+    "decay": -0.45
    }
   },
   {
    "name": "preset: Grazing the cone: one narrow pulse",
-   "preset": 3,
+   "preset": 17,
    "seconds": 1.6,
    "events": [
     [
@@ -665,7 +1267,7 @@
   },
   {
    "name": "preset: Through the core: a triple pulse",
-   "preset": 4,
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -707,8 +1309,8 @@
    }
   },
   {
-   "name": "preset: No dedispersion: the pulses smear and sweep",
-   "preset": 5,
+   "name": "preset: Hollow cone: two pulses and the gap between",
+   "preset": 19,
    "seconds": 1.6,
    "events": [
     [
@@ -724,34 +1326,34 @@
     ]
    ],
    "summary": {
-    "peak": -18.3,
-    "rms": -32.07,
+    "peak": -10.98,
+    "rms": -25.52,
     "env": [
-     -30.26,
-     -29.38,
-     -30.12,
-     -29.9,
-     -29.72,
-     -29.54,
-     -29.6,
-     -30.87,
-     -30.49,
-     -30.83,
-     -46.33,
+     -23.56,
+     -23.19,
+     -23.55,
+     -23.44,
+     -23.24,
+     -23.39,
+     -23.36,
+     -23.76,
+     -23.62,
+     -23.79,
+     -41.4,
      -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 261.672,
-    "centroid": 701,
-    "decay": -1.24
+    "partial": 784.854,
+    "centroid": 1539,
+    "decay": -0.47
    }
   },
   {
-   "name": "preset: Coherent dedispersion: sharp across the Galaxy",
-   "preset": 6,
+   "name": "preset: α = 56°: the other pole just reaches us",
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -767,20 +1369,20 @@
     ]
    ],
    "summary": {
-    "peak": -8.23,
-    "rms": -26.57,
+    "peak": -14.31,
+    "rms": -27.32,
     "env": [
-     -24.74,
-     -23.85,
-     -24.61,
-     -24.39,
-     -24.13,
-     -24.09,
-     -24.08,
-     -25.46,
-     -24.99,
-     -25.43,
-     -40.43,
+     -25.38,
+     -25.29,
+     -25.24,
+     -25.24,
+     -25.29,
+     -25.29,
+     -25.28,
+     -25.29,
+     -25.24,
+     -25.28,
+     -44.46,
      -120,
      -120,
      -120,
@@ -788,13 +1390,13 @@
      -120
     ],
     "partial": 784.855,
-    "centroid": 1685,
-    "decay": -1.34
+    "centroid": 1971,
+    "decay": 0
    }
   },
   {
-   "name": "preset: LOFAR at 150 MHz: scattering tails",
-   "preset": 7,
+   "name": "preset: Exactly orthogonal: both poles alike, an octave up",
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -810,120 +1412,34 @@
     ]
    ],
    "summary": {
-    "peak": -15.75,
-    "rms": -32.45,
+    "peak": -12.54,
+    "rms": -24.64,
     "env": [
-     -30.65,
-     -29.74,
-     -30.48,
-     -30.29,
-     -30.08,
-     -29.93,
-     -29.95,
-     -31.29,
-     -30.88,
-     -31.25,
-     -47.28,
+     -22.68,
+     -22.61,
+     -22.59,
+     -22.56,
+     -22.61,
+     -22.61,
+     -22.55,
+     -22.61,
+     -22.61,
+     -22.55,
+     -46.5,
      -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 261.672,
-    "centroid": 1017,
-    "decay": -1.29
-   }
-  },
-  {
-   "name": "preset: Deep in the Galaxy: DM 400 at 3 GHz",
-   "preset": 8,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.9,
-    "rms": -31.91,
-    "env": [
-     -30.09,
-     -29.21,
-     -29.93,
-     -29.75,
-     -29.52,
-     -29.41,
-     -29.41,
-     -30.73,
-     -30.32,
-     -30.69,
-     -46.83,
-     -120,
-     -120,
-     -120,
-     -120,
-     -120
-    ],
-    "partial": 261.672,
-    "centroid": 799,
-    "decay": -1.27
-   }
-  },
-  {
-   "name": "preset: Flickering single pulses",
-   "preset": 9,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": 0.16,
-    "rms": -24.3,
-    "env": [
-     -23.7,
-     -20.15,
-     -21.97,
-     -21.81,
-     -22.84,
-     -20.55,
-     -20.86,
-     -24.95,
-     -23.67,
-     -25.74,
-     -36.94,
-     -120,
-     -120,
-     -120,
-     -120,
-     -120
-    ],
-    "partial": 784.857,
-    "centroid": 1595,
-    "decay": -4.1
+    "partial": 523.215,
+    "centroid": 1442,
+    "decay": -0.01
    }
   },
   {
    "name": "preset: Low in the beam: sharp, buzzy pulses",
-   "preset": 10,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -965,8 +1481,8 @@
    }
   },
   {
-   "name": "preset: PSR B1937+21 (DM 71): the first millisecond pulsar",
-   "preset": 11,
+   "name": "preset: Flickering single pulses",
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -982,29 +1498,459 @@
     ]
    ],
    "summary": {
-    "peak": -13.28,
-    "rms": -28.38,
+    "peak": 0.16,
+    "rms": -24.3,
     "env": [
-     -26.55,
-     -25.66,
-     -26.4,
-     -26.21,
-     -26.08,
-     -25.77,
-     -25.85,
-     -27.2,
-     -26.87,
-     -27.15,
-     -45.8,
+     -23.7,
+     -20.15,
+     -21.97,
+     -21.81,
+     -22.84,
+     -20.55,
+     -20.86,
+     -24.95,
+     -23.67,
+     -25.74,
+     -36.94,
      -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 2093.037,
-    "centroid": 1390,
-    "decay": -1.32
+    "partial": 784.857,
+    "centroid": 1595,
+    "decay": -4.1
+   }
+  },
+  {
+   "name": "preset: Just outside the beam: its faint edge",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.19,
+    "rms": -26.63,
+    "env": [
+     -24.6,
+     -24.35,
+     -24.66,
+     -24.54,
+     -24.43,
+     -24.4,
+     -24.41,
+     -24.87,
+     -24.78,
+     -24.9,
+     -45.65,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 1046.544,
+    "centroid": 1572,
+    "decay": -0.43
+   }
+  },
+  {
+   "name": "preset: No dedispersion: the pulses smear and sweep",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.3,
+    "rms": -32.07,
+    "env": [
+     -30.26,
+     -29.38,
+     -30.12,
+     -29.9,
+     -29.72,
+     -29.54,
+     -29.6,
+     -30.87,
+     -30.49,
+     -30.83,
+     -46.33,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 701,
+    "decay": -1.24
+   }
+  },
+  {
+   "name": "preset: A frozen phaser: raise the dispersion, it sweeps",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.82,
+    "rms": -30.18,
+    "env": [
+     -28.23,
+     -27.9,
+     -28.17,
+     -28.1,
+     -27.92,
+     -28.04,
+     -28.02,
+     -28.42,
+     -28.27,
+     -28.43,
+     -45.66,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.673,
+    "centroid": 914,
+    "decay": -0.44
+   }
+  },
+  {
+   "name": "preset: Wide stereo: the right ear hears the pulse late",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.07,
+    "rms": -26.12,
+    "env": [
+     -24.18,
+     -23.97,
+     -24.07,
+     -24.07,
+     -23.93,
+     -24.06,
+     -24.04,
+     -24.24,
+     -24.12,
+     -24.25,
+     -41.64,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 784.854,
+    "centroid": 1430,
+    "decay": -0.23
+   }
+  },
+  {
+   "name": "preset: Smeared past a turn: only the bass survives",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -24.26,
+    "rms": -38.45,
+    "env": [
+     -36.8,
+     -35.81,
+     -36.43,
+     -36.33,
+     -36.27,
+     -35.86,
+     -35.97,
+     -37.1,
+     -36.87,
+     -37.06,
+     -51.23,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.673,
+    "centroid": 549,
+    "decay": -1.1
+   }
+  },
+  {
+   "name": "preset: LOFAR at 150 MHz: scattering tails",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.75,
+    "rms": -32.45,
+    "env": [
+     -30.65,
+     -29.74,
+     -30.48,
+     -30.29,
+     -30.08,
+     -29.93,
+     -29.95,
+     -31.29,
+     -30.88,
+     -31.25,
+     -47.28,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 1017,
+    "decay": -1.29
+   }
+  },
+  {
+   "name": "preset: Deep in the Galaxy (DM 400) at 3 GHz: softened",
+   "preset": 30,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.9,
+    "rms": -31.91,
+    "env": [
+     -30.09,
+     -29.21,
+     -29.93,
+     -29.75,
+     -29.52,
+     -29.41,
+     -29.41,
+     -30.73,
+     -30.32,
+     -30.69,
+     -46.83,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 799,
+    "decay": -1.27
+   }
+  },
+  {
+   "name": "preset: Coherent dedispersion: sharp from across the Galaxy",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -5.6,
+    "rms": -26.2,
+    "env": [
+     -24.38,
+     -23.48,
+     -24.25,
+     -24,
+     -23.76,
+     -23.75,
+     -23.71,
+     -25.1,
+     -24.59,
+     -24.9,
+     -54.02,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 2669,
+    "decay": -1.33
+   }
+  },
+  {
+   "name": "preset: Eight channels at DM 10: the smear left over",
+   "preset": 32,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.28,
+    "rms": -34.61,
+    "env": [
+     -32.8,
+     -31.95,
+     -32.63,
+     -32.45,
+     -32.3,
+     -32.08,
+     -32.1,
+     -33.38,
+     -33.01,
+     -33.26,
+     -52.63,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 524,
+    "decay": -1.18
+   }
+  },
+  {
+   "name": "preset: The Parkes survey’s 96 channels, DM 150",
+   "preset": 33,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.1,
+    "rms": -36.06,
+    "env": [
+     -34.29,
+     -33.43,
+     -34.09,
+     -33.91,
+     -33.8,
+     -33.53,
+     -33.55,
+     -34.82,
+     -34.44,
+     -34.65,
+     -55.61,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.673,
+    "centroid": 432,
+    "decay": -1.12
    }
   }
  ]

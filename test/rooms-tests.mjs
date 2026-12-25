@@ -7,6 +7,7 @@ import { BANDS, VENUES, reverbTimes, roomIR, splitBands, venueGain, venueIR, ven
 import { VENUE } from '../shared/chain.js';
 import { FS_SHIM, webAudioIR } from '../tools/audio-util.mjs';
 import { INSTRUMENTS } from '../shared/registry.js';
+import { choosePreset } from '../shared/presets.js';
 import { loadInstrument } from '../tools/headless.mjs';
 
 let failures = 0;
@@ -53,6 +54,13 @@ await test('the halls, in order: the studio is shortest and the cathedral longes
   assert.ok(mid[0] > 0.3 && mid[0] < 0.5 && mid.at(-1) > 4 && mid.at(-1) < 7);
   for (const v of halls) { const T = reverbTimes(v); assert.ok(T[6] < T[4] && T[5] < T[4], v.id); }
 });
+await test('at any sample rate a host may ask for, down to 1234.5678 Hz, each hall is finite and as loud as its walls make it: the bands above half the rate are silent', () => {
+  for (const fs of [1234.5678, 8000, 11025, 22050]) for (const v of halls) {
+    const b = venueIR(FS_SHIM(fs), v.id), x = b.getChannelData(0), peak = x.reduce((m, s) => Math.max(m, Math.abs(s)), 0);
+    assert.ok(x.every(Number.isFinite) && peak > 0 && peak < 2, `${v.id} at ${fs} Hz peaks at ${peak}`);
+    splitBands(x, fs).forEach((band, k) => { if (k && 2 * Math.sqrt(BANDS[k - 1] * BANDS[k]) >= fs) assert.ok(band.every((s) => s === 0), `${v.id} at ${fs} Hz sounds in the ${BANDS[k]} Hz band`); });
+  }
+});
 await test('early reflections: nothing before the first image source arrives, (d − r)/c after the direct sound', () => {
   for (const v of halls) {
     const x = irs.get(v.id).getChannelData(0), first = x.findIndex((s) => s !== 0);
@@ -80,7 +88,7 @@ await test("level: once Web Audio normalises it, each hall carries the 2 s room'
     assert.ok(Math.abs(10 * Math.log10((g * g * (energy(s[0]) + energy(s[1]))) / e0)) < 0.1, v.id);
   }
 });
-await test('every instrument with a room offers the venue beside it, keeps it across presets, and its chain hears it', async () => {
+await test('every instrument with a room offers the venue beside it, keeps it across presets (one that names a venue only borrows it), and its chain hears it', async () => {
   for (const { id } of INSTRUMENTS.filter((i) => i.ready)) {
     const I = await loadInstrument(id), all = I.groups.flatMap((g) => g.params);
     if (!I.chain.room) continue;
@@ -88,7 +96,13 @@ await test('every instrument with a room offers the venue beside it, keeps it ac
     assert.ok(group.params.includes(VENUE), `${id}: Venue beside Room`);
     assert.equal(I.chain.venue, 'venue', id);
     assert.ok(I.keep.includes('venue'), `${id}: keep`);
-    assert.ok(I.presets.every((p) => !('venue' in p.p)), `${id}: a preset sets the venue`);
+    const defaults = Object.fromEntries(all.map((p) => [p.id, p.def])), mine = { ...defaults, venue: 'recital' }, dry = I.presets.find((p) => !('venue' in p.p));
+    for (const pr of I.presets.filter((p) => 'venue' in p.p)) {
+      assert.ok(VENUE.options.some(([v]) => v === pr.p.venue), `${id}, ${pr.name}: ${pr.p.venue}`);
+      const there = choosePreset(I, pr, mine, defaults, {});
+      assert.equal(there.P.venue, pr.p.venue, `${id}, ${pr.name}: its own venue`);
+      assert.equal(choosePreset(I, dry, there.P, defaults, there.lent).P.venue, 'recital', `${id}, ${pr.name}: the player's venue comes back`);
+    }
     assert.equal(all.filter((p) => p.id === 'venue').length, 1, id);
   }
 });

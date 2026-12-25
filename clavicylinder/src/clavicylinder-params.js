@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 
@@ -56,16 +57,46 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Chladni’s clavicylinder (1800)', p: {} },
-  { name: 'Light touch (slow to speak)', p: { press: 0.25 } },
-  { name: 'Pressing hard (louder, harsher)', p: { press: 4 } },
-  { name: 'Cloth soaked (dull; the treble fails)', p: { wet: 0.95 } },
-  { name: 'Soaped strips (softer tone)', p: { grip: -0.7 } },
-  { name: 'Pumice on the glass (cutting)', p: { grip: 0.8 } },
-  { name: 'Posts all the way up', p: { build: 1 } },
-  { name: 'Cords on the wrong nodes (an overtone takes over)', p: { cords: -0.092 } },
-  { name: 'Light flywheel (chords drag the cylinder)', p: { flywheel: 0.4 } },
-  { name: 'Slow treadle', p: { speed: 0.4 } },
-  { name: 'One layer of cloth: the key’s knock shows', p: { layers: 1 } },
-  { name: 'Heavy flywheel: chords keep the speed', p: { flywheel: 10 } },
+  ...under('Voices to play', [
+    { name: 'Chladni’s clavicylinder (1800)', p: {} },
+    { name: 'Small quiet organ: thick damp cloth, meantone', p: { layers: 4, wet: 0.6, grip: -0.4, t60: 1.2, speed: 0.7, flywheel: 10, treadle: 0, temperament: 'meantone' } },
+    { name: 'Deep iron: a rubbed bass down to A0', p: { fullRange: true, build: 1, press: 3, speed: 2, t60: 1.5 } },
+    { name: 'Heavy bars, slow to wake, for a solo line', p: { thick: 4, build: 2, press: 5, speed: 2.2, t60: 1.5 } },
+    { name: 'Quick and dry: trills and runs', p: { press: 3, t60: 0.9, speed: 1.3, velocity: 0.7 } },
+    { name: 'Fast glass with pumice: loud and cutting', p: { speed: 1.9, press: 2.5, grip: 0.7, layers: 2 } },
+    { name: 'Iron that rings on, in a cathedral', p: { t60: 30, press: 0.8, thick: 2, speed: 0.7, room: 0.5, venue: 'cathedral' } },
+    { name: 'Whole keyboard of thick iron bars', p: { fullRange: true, thick: 3, press: 2, t60: 12 } },
+  ]),
+  ...under('As its first listeners heard it', [
+    { name: 'Thick iron, four cloths: a bassoon’s bass', p: { thick: 3.6, layers: 4, press: 3, t60: 8 } },
+    { name: 'Thin bars on bent ends: flute and clarinet', p: { thick: 1.3, build: 2, press: 0.8, grip: 0.3, t60: 2, speed: 0.8 } },
+    { name: 'From medium to nothing, as the Institut heard', p: { press: 0.5, grip: -0.4, speed: 0.7, flywheel: 8, t60: 8, layers: 4 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Light touch: slow to speak', p: { press: 0.25 } },
+    { name: 'Pressing hard: louder, harsher', p: { press: 4 } },
+    { name: 'Cylinder at 3 turns a second: full voice', p: { speed: 3, press: 3 } },
+    { name: 'Cylinder at a crawl: a whisper', p: { speed: 0.2, press: 0.5 } },
+    { name: 'Stops dead: it sings only while you press', p: { t60: 0.5, press: 2.5 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Cloth soaked: dull, and the treble fails', p: { wet: 0.95 } },
+    { name: 'Everything soft: soap, four cloths, wet glass', p: { grip: -1, layers: 4, wet: 0.7, press: 1.5, board: 1, build: 1 } },
+    { name: 'Pumice on the glass: cutting', p: { grip: 0.8 } },
+    { name: 'One layer of cloth: the key’s knock shows', p: { layers: 1 } },
+    { name: 'Everything cutting: pumice, one cloth, bent ends', p: { grip: 0.7, build: 2, layers: 1, press: 1.5 } },
+    { name: 'Iron that rings half a minute', p: { t60: 30, press: 0.15 } },
+    { name: 'Thin bars: light and quick', p: { thick: 1.2, press: 0.6 } },
+    { name: 'Thick bars, 4 mm: heavy and slow to answer', p: { thick: 4, press: 3 } },
+    { name: 'Thick bars, bent ends all the way down', p: { build: 2, thick: 3, press: 2.5, grip: 0.5 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Rubbed off the mark: the bass leaps 3 octaves', p: { contact: 0.08 } },
+    { name: 'Cords on the wrong nodes: an overtone takes over', p: { cords: -0.092 } },
+    { name: 'Cords set inward: the bass whistles', p: { cords: 0.05, press: 3, t60: 25, thick: 3 } },
+    { name: 'A weak flywheel: big chords lurch with the foot', p: { flywheel: 0.3, treadle: 0.6, press: 4 } },
+    { name: 'Out of nowhere: barely enough pressure', p: { press: 0.22, t60: 14, speed: 1.6, grip: -0.3 } },
+    { name: 'Scraped iron: dry cloth, pumice, slow glass', p: { layers: 1, grip: 1, wet: 0.1, press: 6, speed: 0.3, cords: 0.04 } },
+    { name: 'Buzzing cloth: four dry layers, hard pressed', p: { layers: 4, speed: 1.8, press: 6, grip: 1, wet: 0.25 } },
+  ]),
 ];

@@ -7,6 +7,7 @@
 import { DRAWBARS } from './tonewheels.js';
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const f1 = (u) => (v) => `${v.toFixed(1)} ${u}`;
 const f2 = (u) => (v) => `${v.toFixed(2)} ${u}`;
@@ -183,16 +184,62 @@ export const DEFAULTS = {
 const reg = (s) => s.replace(/\s/g, '').split('').map(Number);
 
 export const PRESETS = [
-  { name: 'Jazz trio — 88 8000 000, 3rd perc fast', p: { drawbars: reg('888000000'), percOn: true, percThird: true, percFast: true, vib: 'C3', leslie: 'slow' } },
-  { name: 'Full organ — 88 8888 888, Leslie fast', p: { drawbars: reg('888888888'), vib: 'C3', leslie: 'fast', drive: 0.35 } },
-  { name: 'Gospel — 88 8800 000', p: { drawbars: reg('888800000'), vib: 'C3', leslie: 'fast', drive: 0.3 } },
-  { name: 'Ballad — 80 8000 000', p: { drawbars: reg('808000000'), vib: 'C3', leslie: 'slow' } },
-  { name: 'Rock grind — 88 8800 000, overdriven', p: { drawbars: reg('888800000'), vib: 'C3', leslie: 'fast', drive: 0.75 } },
-  { name: 'Bright whistle — 80 0000 888', p: { drawbars: reg('800000888'), vib: 'V2', leslie: 'slow' } },
-  { name: 'Single wheel — 00 8000 000, dry', p: { drawbars: reg('008000000'), vib: 'off', leslieOn: false, drive: 0 } },
-  { name: '2nd perc only — 00 8000 000, slow decay', p: { drawbars: reg('008000000'), percOn: true, percThird: false, percFast: false, vib: 'off', leslie: 'slow' } },
-  { name: 'Full drawbars, dry — compare tunings', p: { drawbars: reg('888888888'), vib: 'off', leslieOn: false, drive: 0, room: 0.1 } },
-  { name: '50 Hz mains — 88 8000 000, a minor third flat', p: { drawbars: reg('888000000'), mains: 50, vib: 'C3', leslie: 'slow' } },
-  { name: 'Old B-3 — 88 8000 000, drifted capacitors, leaky wheels', p: { drawbars: reg('888000000'), drift: 40, leakage: -50, crosstalk: -35, vib: 'C3', leslie: 'slow' } },
-  { name: 'Key click — 88 8000 000, worn contacts', p: { drawbars: reg('888000000'), contactTime: 0, bounce: 1.5, spread: 3, vib: 'off', leslie: 'slow' } },
+  ...under('Jazz, gospel and rock', [
+    { name: 'Jazz trio: 88 8000 000, third percussion, fast', p: { drawbars: reg('888000000'), percOn: true, percThird: true, percFast: true, vib: 'C3', leslie: 'slow' } },
+    { name: 'Gospel shout: 88 8800 000, Leslie fast', p: { drawbars: reg('888800000'), vib: 'C3', leslie: 'fast', drive: 0.3 } },
+    { name: 'Ballad: 80 8000 000, Leslie slow', p: { drawbars: reg('808000000'), vib: 'C3', leslie: 'slow' } },
+    { name: 'Rock grind: 88 8800 000, overdriven', p: { drawbars: reg('888800000'), vib: 'C3', leslie: 'fast', drive: 0.75 } },
+    { name: 'Full organ: 88 8888 888, Leslie fast', p: { drawbars: reg('888888888'), vib: 'C3', leslie: 'fast', drive: 0.35 } },
+    { name: 'Block chords: 80 0000 008, top and bottom only', p: { drawbars: reg('800000008') } },
+    { name: 'Walking bass: 83 8000 000, all through the drum', p: { drawbars: reg('838000000'), vib: 'off', leslie: 'stop', balance: -1, crossover: 2000 } },
+    { name: 'Offbeat bubble: 60 6000 000, short percussion', p: { drawbars: reg('606000000'), percOn: true, percLevel: 2.5, percFastTau: 0.07, vib: 'off', contactTime: 0, spread: 3, bounce: 1 } },
+    { name: 'Into a guitar amp: 88 8000 000, no Leslie', p: { drawbars: reg('888000000'), percOn: true, percLevel: 2, leslieOn: false, drive: 0.9, expression: 0.8 } },
+    { name: 'Slow procession: 68 8600 000, soft percussion', p: { drawbars: reg('688600000'), percOn: true, percThird: false, percSoft: true, percFast: false, vib: 'C2' } },
+    { name: 'Pad without a click: 40 6746 035', p: { drawbars: reg('406746035'), contactTime: 3000, spread: 6, bounce: 0, sections: 28, scanRate: 4, drive: 0, hornSlow: 0.3, drumSlow: 0.3 } },
+  ]),
+  ...under('Orchestral and theatre registrations', [
+    { name: 'Theatre organ: tibia with a sob, 00 8240 000', p: { drawbars: reg('008240000'), vib: 'V3', leslie: 'fast', drive: 0 } },
+    { name: 'Theatre flutes: 00 8030 000, Leslie fast', p: { drawbars: reg('008030000'), vib: 'V3', leslie: 'fast' } },
+    { name: 'French horn: 00 7531 000, no vibrato', p: { drawbars: reg('007531000'), vib: 'off', leslieOn: false, drive: 0, venue: 'recital' } },
+    { name: 'Theatre clarinet: 00 8382 700', p: { drawbars: reg('008382700'), vib: 'off', leslieOn: false, drive: 0 } },
+    { name: 'Oboe: 00 4764 210, thin and plaintive', p: { drawbars: reg('004764210'), vib: 'off', leslieOn: false, drive: 0 } },
+    { name: 'Vox humana: 00 3453 542, full vibrato', p: { drawbars: reg('003453542'), vib: 'V3', leslieOn: false, drive: 0 } },
+    { name: 'In church: full great with mixture, 23 5767 264', p: { drawbars: reg('235767264'), vib: 'off', leslieOn: false, drive: 0, venue: 'cathedral' } },
+    { name: 'Skating rink: 80 8080 808, Leslie fast', p: { drawbars: reg('808080808'), vib: 'V3', leslie: 'fast', drive: 0.05 } },
+    { name: 'Bright whistle: 80 0000 888', p: { drawbars: reg('800000888'), vib: 'V2', leslie: 'slow' } },
+    { name: 'One wheel, dry: 00 8000 000', p: { drawbars: reg('008000000'), vib: 'off', leslieOn: false, drive: 0 } },
+  ]),
+  ...under('Percussion alone', [
+    { name: 'A bell on a flute: 00 8000 000, slow percussion', p: { drawbars: reg('008000000'), percOn: true, percThird: false, percFast: false, vib: 'off', leslie: 'slow' } },
+    { name: 'Percussion alone: an electric mallet', p: { drawbars: reg('000000000'), percOn: true, percThird: false, percFastTau: 0.12, percLevel: 2.5, vib: 'off', leslieOn: false } },
+    { name: 'Percussion alone: a slow chime, Leslie fast', p: { drawbars: reg('000000000'), percOn: true, percFast: false, percSlowTau: 3, percLevel: 2.5, vib: 'off', leslie: 'fast' } },
+    { name: 'Percussion alone: a slow bell', p: { drawbars: reg('000000000'), percOn: true, percThird: false, percFast: false, percLevel: 2.5, percSlowTau: 1.6, vib: 'C1' } },
+  ]),
+  ...under('The rotating speaker and the scanner', [
+    { name: 'The first Leslies: tremolo or nothing', p: { drawbars: reg('888000008'), vib: 'off', leslie: 'fast', drive: 0.25, hornSlow: 0.2, drumSlow: 0.2 } },
+    { name: 'Rotors on the brake: 88 8800 008, chorus only', p: { drawbars: reg('888800008'), leslie: 'stop', drive: 0.4 } },
+    { name: 'Horn only: the pitch sweeps', p: { drawbars: reg('888800008'), vib: 'off', leslie: 'fast', crossover: 300, balance: 1 } },
+    { name: 'Drum only: the loudness throbs', p: { drawbars: reg('888800008'), vib: 'off', leslie: 'fast', crossover: 2000, balance: -1 } },
+    { name: 'Horn 35 cm out at 540 rpm: a semitone each way', p: { drawbars: reg('008806004'), vib: 'off', leslie: 'fast', hornRadius: 0.35, hornFast: 9, crossover: 300, balance: 1 } },
+    { name: 'Giant horn: 35 cm at 9 turns a second', p: { drawbars: reg('888800008'), hornRadius: 0.35, hornFast: 9, leslie: 'fast', vib: 'off', reflections: 0.8, micDist: 0.5, micSpread: 180 } },
+    { name: 'A vibrato line stretched to a semitone each way', p: { drawbars: reg('008800000'), vib: 'V3', sections: 40, sectionDelay: 105, leslieOn: false } },
+  ]),
+  ...under('Wheels, wires and keys', [
+    { name: 'Real gears, all drawbars, dry: chords lock', p: { drawbars: reg('888888888'), vib: 'off', drive: 0, leslieOn: false, room: 0.1 } },
+    { name: 'Ideal harmonics, all drawbars, dry: chords beat', p: { drawbars: reg('888888888'), vib: 'off', drive: 0, leslieOn: false, tuning: 'harmonic', room: 0.1 } },
+    { name: 'On 50 Hz mains: a minor third flat', p: { drawbars: reg('888000000'), mains: 50, vib: 'C3', leslie: 'slow' } },
+    { name: 'Old B-3: drifted capacitors, leaky wheels', p: { drawbars: reg('888000000'), drift: 40, leakage: -50, crosstalk: -35, vib: 'C3', leslie: 'slow' } },
+    { name: 'Haunted generator: 50 3000 000, leaky wheels', p: { drawbars: reg('503000000'), leakage: -40, crosstalk: -20, drift: 60, relief: 0.5, vib: 'V3', scanRate: 3.2, sections: 40, leslie: 'stop' } },
+    { name: 'Key click: worn contacts', p: { drawbars: reg('888000000'), contactTime: 0, bounce: 1.5, spread: 3, vib: 'off', leslie: 'slow' } },
+    { name: 'Half-pressed keys: a few drawbars on each', p: { drawbars: reg('888888888'), vib: 'off', travel: 0.4 } },
+    { name: 'Half-pressed keys: slide each one deeper', p: { drawbars: reg('888888888'), travel: 0.5, vib: 'V1' } },
+    { name: 'Loaded busbars: a big chord softer than one note', p: { drawbars: reg('888800000'), loading: 2, percOn: true } },
+    { name: 'Deep-cut teeth: one wheel with its own harmonics', p: { drawbars: reg('008000000'), vib: 'off', drive: 0, leslieOn: false, relief: 0.6, levels: 'flat' } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'A square wave’s spectrum: 00 8050 300', p: { drawbars: reg('008050300'), vib: 'off', drive: 0, leslieOn: false } },
+    { name: 'A sawtooth’s spectrum: 00 8654 332', p: { drawbars: reg('008654332'), vib: 'off', drive: 0, leslieOn: false } },
+    { name: '5⅓′ and 8′: the ear adds the 16′', p: { drawbars: reg('088000000'), vib: 'off', drive: 0, leslieOn: false } },
+    { name: '5⅓′ and 8′ overdriven: the tubes make the 16′', p: { drawbars: reg('088000000'), vib: 'off', drive: 0.9, leslieOn: false } },
+  ]),
 ];

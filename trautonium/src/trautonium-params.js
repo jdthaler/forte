@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s`);
@@ -39,7 +40,7 @@ export const GROUPS = [
   {
     title: 'Lamp',
     params: [
-      { id: 'supply', label: 'Supply voltage', min: 95, max: 400, def: 150, log: true, fmt: (v) => `${v.toFixed(0)} V`, hint: 'The voltage the capacitor charges toward through the wire, between the neon lamp’s striking voltage (90 V) and its going out (60 V). Near 90 V the charging curve bends over before the lamp fires: a rounder, darker sawtooth. Far above, the ramp is straight and bright. Every key is retuned for it, so the pitch stays.' },
+      { id: 'supply', label: 'Supply voltage', min: 95, max: 400, def: 150, log: true, fmt: (v) => `${v.toFixed(0)} V`, hint: 'The voltage the capacitor charges toward through the wire, between the neon lamp’s striking voltage (90 V) and its going out (60 V). Near 90 V the charging curve bends over before the lamp fires; far above, the ramp is straight. The Lamps view shows the bend, but the ear hardly can: the jump back, which makes the harmonics, is the same. Every key is retuned for it, so the pitch stays.' },
     ],
   },
   {
@@ -78,18 +79,59 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Trautonium (Trautwein, 1930)', p: {} },
-  { name: 'Mixtur: the undertones ÷2 ÷3 ÷4 ÷5', p: { master: 0.8, sub1: 0.7, sub2: 0.55, sub3: 0.45, sub4: 0.35 } },
-  { name: 'Subharmonic bass (÷2 and ÷4)', p: { master: 0.6, div1: 2, div2: 4, sub1: 0.8, sub2: 0.6 } },
-  { name: 'One wire, sliding between keys', p: { mode: 'wire' } },
-  { name: 'The bare lamp (no resonant circuits)', p: { dry: 1, g1: 0, g2: 0 } },
-  { name: 'Vowel “ee” (300 Hz and 2.3 kHz)', p: { f1: 300, f2: 2300, q1: 10, q2: 12, g2: 0.8, dry: 0.15 } },
-  { name: 'Vowel “oo” (300 and 800 Hz)', p: { f1: 300, f2: 800, q1: 10, q2: 10, g2: 0.7, dry: 0.1 } },
-  { name: 'Ringing circuits (Q 40)', p: { q1: 40, q2: 40, dry: 0.1 } },
-  { name: 'Wing beats: ÷24 rings the circuits', p: { master: 0, div1: 24, sub1: 1, dry: 0, q1: 25, q2: 25, g3: 0.5 } },
-  { name: 'Weak sync: the dividers slip', p: { sync: 0.004, master: 0.8, sub1: 0.7, sub2: 0.55, sub3: 0.45, sub4: 0.35 } },
-  { name: 'Strong sync: ÷10 and ÷16 fire a pulse early', p: { sync: 0.1, div1: 2, div2: 5, div3: 10, div4: 16, master: 0.6, sub1: 0.7, sub2: 0.7, sub3: 0.6, sub4: 0.5 } },
-  { name: 'Supply near the strike voltage (rounded ramps)', p: { supply: 100 } },
-  { name: 'Vowel “ah” (700 Hz and 1.1 kHz)', p: { f1: 700, f2: 1100, q1: 10, q2: 10, g2: 0.8, dry: 0.15 } },
-  { name: 'All four circuits', p: { g3: 0.5, g4: 0.4 } },
+  ...under('Voices to play', [
+    { name: 'Trautonium (Trautwein, 1930)', p: {} },
+    { name: 'Cello on one wire', p: { mode: 'wire', glide: 0.08, press: 0.09, lift: 0.12, f1: 230, q1: 4, f2: 480, q2: 5, g2: 0.8, f3: 1300, q3: 5, g3: 0.4, f4: 2800, q4: 4, g4: 0.25, dry: 0.12, supply: 120 } },
+    { name: 'Fat lead: one wire over its sub-octave', p: { mode: 'wire', glide: 0.05, sub1: 0.7, master: 0.7, dry: 0.6, f1: 900, f2: 2200, q1: 3, q2: 3, supply: 400, press: 0.004 } },
+    { name: 'Squelch bass: one sharp circuit on the wheel', p: { mode: 'wire', glide: 0.06, f1: 350, q1: 22, g2: 0, sub1: 0.6, press: 0.003, master: 0.8 } },
+    { name: 'Muted brass: two high circuits', p: { f1: 1500, q1: 4, f2: 2500, q2: 6, g2: 0.9, dry: 0.03, press: 0.025, lift: 0.06 } },
+    { name: 'A choir of “ah”', p: { press: 0.25, lift: 0.6, f1: 650, q1: 7, f2: 1080, q2: 9, g2: 0.7, f3: 2650, q3: 14, g3: 0.35, f4: 2900, q4: 16, g4: 0.3, dry: 0.05, supply: 130 } },
+    { name: 'Dark pad: a soft lamp and two undertones', p: { press: 0.3, lift: 1, sub1: 0.8, sub3: 0.5, master: 0.6, f1: 220, q1: 2, f2: 500, q2: 2, g2: 0.4, dry: 0.1 } },
+    { name: 'Power fifth: ÷2 and ÷3, the master silent', p: { master: 0, sub1: 0.8, sub2: 0.9, dry: 0.6, f1: 300, f2: 1200, press: 0.003 } },
+  ]),
+  ...under('Undertones', [
+    { name: 'Mixtur: the undertones ÷2 ÷3 ÷4 ÷5', p: { master: 0.8, sub1: 0.7, sub2: 0.55, sub3: 0.45, sub4: 0.35 } },
+    { name: 'Mixtur solo: one wire over its own undertones', p: { mode: 'wire', glide: 0.2, sub1: 0.5, sub2: 0.35, press: 0.04, lift: 0.12, f1: 600, q1: 5, master: 0.8 } },
+    { name: 'Subharmonic bass (÷2 and ÷4)', p: { master: 0.6, div1: 2, div2: 4, sub1: 0.8, sub2: 0.6 } },
+    { name: 'Undertones ÷4 ÷5 ÷6: every key a minor chord', p: { master: 0, div1: 4, sub1: 0.9, div2: 5, sub2: 0.8, div3: 6, sub3: 0.9, dry: 0.4 } },
+    { name: 'Undertones ÷4 to ÷7: the seventh, upside down', p: { master: 0, div1: 4, sub1: 0.8, div2: 5, sub2: 0.8, div3: 6, sub3: 0.8, div4: 7, sub4: 0.8, dry: 0.3 } },
+    { name: 'Major seventh from one key: ÷8, ÷10, ÷12 and ÷15', p: { master: 0, div1: 8, div2: 10, div3: 12, div4: 15, sub1: 0.7, sub2: 0.7, sub3: 0.7, sub4: 0.8, q1: 4, q2: 4, press: 0.06, lift: 0.25 } },
+    { name: 'Organum: octaves and fifths below every note', p: { master: 0.5, div4: 6, sub1: 0.35, sub2: 0.4, sub3: 0.3, sub4: 0.35, dry: 0.35, press: 0.06, lift: 0.2 } },
+    { name: 'Octaves below: ÷2 ÷4 ÷8 ÷16', p: { master: 0.5, sub1: 0.5, div2: 4, sub2: 0.5, div3: 8, sub3: 0.5, div4: 16, sub4: 0.5, dry: 0.2 } },
+    { name: 'Three on two: ÷16 against ÷24 on a low key', p: { master: 0, div1: 24, div2: 16, sub1: 1, sub2: 0.8, dry: 0, f1: 120, q1: 12, f2: 250, q2: 12, press: 0.002 } },
+    { name: 'Growl: ÷8 rattling through a vowel', p: { master: 0, div1: 8, sub1: 1, f1: 450, q1: 10, f2: 1700, q2: 12, g2: 0.9, f3: 2500, g3: 0.5, dry: 0.15 } },
+  ]),
+  ...under('Vowels and instruments', [
+    { name: 'Vowel “ah” (700 Hz and 1.1 kHz)', p: { f1: 700, f2: 1100, q1: 10, q2: 10, g2: 0.8, dry: 0.15 } },
+    { name: 'Vowel “ee” (300 Hz and 2.3 kHz)', p: { f1: 300, f2: 2300, q1: 10, q2: 12, g2: 0.8, dry: 0.15 } },
+    { name: 'Vowel “oo” (300 and 800 Hz)', p: { f1: 300, f2: 800, q1: 10, q2: 10, g2: 0.7, dry: 0.1 } },
+    { name: 'A sung “ah”: four formants, two near 3 kHz', p: { f1: 650, q1: 9, f2: 1080, q2: 12, g2: 0.8, f3: 2650, q3: 18, g3: 0.6, f4: 2900, q4: 20, g4: 0.6, dry: 0 } },
+    { name: 'Bassoon: 480 and 1250 Hz, an octave down', p: { f1: 480, q1: 6, f2: 1250, q2: 6, dry: 0.1, master: 0.6, sub1: 0.8 } },
+    { name: 'Oboe: 1400 and 3000 Hz', p: { f1: 1400, q1: 6, f2: 3000, g2: 0.7, dry: 0.05 } },
+    { name: 'Cor anglais: 930 and 2300 Hz, a slow press', p: { f1: 930, q1: 7, f2: 2300, g2: 0.5, dry: 0.05, press: 0.03 } },
+    { name: 'Tuba: 300 Hz, an octave down', p: { f1: 300, q1: 3, g2: 0, dry: 0.03, press: 0.04, master: 0.4, sub1: 1 } },
+    { name: 'Bowed: slow fingers on three broad circuits', p: { press: 0.12, lift: 0.25, f1: 300, q1: 5, f2: 1000, q2: 5, g2: 0.7, f3: 2300, q3: 6, g3: 0.4, dry: 0.1 } },
+  ]),
+  ...under('The wire', [
+    { name: 'One wire, sliding between keys', p: { mode: 'wire' } },
+    { name: 'Siren: a finger that takes a second and a half', p: { mode: 'wire', glide: 1.5, press: 0.2, lift: 0.4, f1: 800, q1: 25, f2: 1600, q2: 25, g2: 0.8, dry: 0.05, sub1: 0.5 } },
+    { name: 'A slow slide: quick up high, slow down low', p: { mode: 'wire', glide: 1.5, master: 0.6, sub1: 0.5, dry: 0.15, q1: 14, q2: 14 } },
+  ]),
+  ...under('Sounds for film', [
+    { name: 'Bird screams, after Sala’s for The Birds (1963)', p: { mode: 'wire', glide: 0.03, master: 0.2, div1: 3, div2: 5, div3: 7, div4: 11, sub1: 0.6, sub2: 0.8, sub3: 0.8, sub4: 0.8, sync: 0.012, f1: 2600, q1: 14, f2: 3800, q2: 18, g2: 1, f3: 5200, q3: 20, g3: 0.8, dry: 0, press: 0.004 } },
+    { name: 'Hammering: a beak on wood', p: { master: 0, div1: 24, div2: 23, sub1: 1, sub2: 0.9, dry: 0, q1: 12, q2: 12, f1: 300, f2: 900, press: 0.001 } },
+    { name: 'Wing beats: slow pulses ring the circuits', p: { master: 0, div1: 24, sub1: 1, dry: 0, q1: 25, q2: 25, g3: 0.5 } },
+    { name: 'Glass whistling over a drone', p: { f1: 3000, q1: 40, f2: 4200, q2: 40, g2: 0.8, dry: 0.12, sub1: 0.7, master: 0.5, press: 0.25, lift: 0.7 } },
+    { name: 'Drum machine: 2 against 3 on the lowest keys', p: { master: 0, div1: 24, sub1: 1, div2: 16, sub2: 0.8, dry: 0, f1: 80, q1: 25, f2: 190, q2: 20, g2: 0.7, f3: 900, g3: 0.4, f4: 4000, q4: 2, g4: 0.3 } },
+  ]),
+  ...under('The lamp and its circuits', [
+    { name: 'The bare lamp (no resonant circuits)', p: { dry: 1, g1: 0, g2: 0 } },
+    { name: 'Ringing circuits (Q 40)', p: { q1: 40, q2: 40, dry: 0.1 } },
+    { name: 'All four circuits, ringing', p: { g1: 0.8, g2: 0.8, g3: 0.8, g4: 0.8, q1: 14, q2: 14, q3: 16, q4: 18, dry: 0 } },
+    { name: 'One sharp circuit picks out single harmonics', p: { f1: 1200, q1: 40, g2: 1, f2: 300, q2: 6, dry: 0 } },
+    { name: 'Whistling circuits: the note is only a rhythm', p: { mode: 'wire', glide: 0.08, f1: 3000, q1: 40, f2: 3600, q2: 40, g2: 1, dry: 0, sub1: 0.6 } },
+    { name: 'Weak sync: the dividers slip', p: { sync: 0.004, master: 0.8, sub1: 0.7, sub2: 0.55, sub3: 0.45, sub4: 0.35 } },
+    { name: 'Strong sync: ÷10 and ÷16 fire a pulse early', p: { sync: 0.1, div1: 2, div2: 5, div3: 10, div4: 16, master: 0.6, sub1: 0.7, sub2: 0.7, sub3: 0.6, sub4: 0.5 } },
+    { name: 'Dividers cut loose: a slow beat with the master', p: { sync: 0, slack: 0.004, master: 0.7, div1: 1, sub1: 0.7, div2: 2, sub2: 0.5 } },
+  ]),
 ];

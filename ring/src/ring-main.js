@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './ring-instrument.js';
 import { PICKUP_SIGMA } from './ring-model.js';
 import { wasmModel } from './ring-wasm.js';
@@ -63,11 +64,13 @@ const parts = (() => {
 
 // Phase space, in the frame turning with the tune: each particle's phase slips by its amplitude
 // detuning and its chromatic phase, (Q′/Qs)·δ's swing; radiation pulls them back to equilibrium.
+const phaseHands = handles(shell, $('#phase'));
 animate(() => {
   const { ctx, w, h } = fit($('#phase'));
   ctx.clearRect(0, 0, w, h);
+  phaseHands.begin(ctx);
   const P = shell.P, r = model.ringOf(focus, P), N = (Math.max(0, performance.now() - injected) / 1000) * r.frev;
-  const cx = w / 2, cy = h / 2, sc = Math.min(w, h) / (2 * (Math.max(kick, 1) + 3.2));
+  const cx = w / 2, cy = h / 2, sc = phaseHands.steady('sigma', Math.min(w, h) / (2 * (Math.max(kick, P.kick, 1) + 3.2)));
   ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
   for (const rr of [1, 2, 3]) { ctx.beginPath(); ctx.arc(cx, cy, rr * sc, 0, 2 * Math.PI); ctx.stroke(); }
@@ -89,6 +92,7 @@ animate(() => {
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
   ctx.fillText(`turn ${Math.floor(N)}`, 8, 14);
   ctx.fillText('x / σ', w - 34, cy - 4);
+  phaseHands.handle({ x: cx + P.kick * sc, y: cy, params: ['kick'], cursor: 'ew-resize', set: (x) => ({ kick: (x - cx) / sc }) }); // where the next bunch is kicked to
 }, $('#phase'));
 
 // The pickup's reading on every turn since the last note (the last two seconds of it), and the

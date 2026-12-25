@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './cellulophone-instrument.js';
 import { wasmModel } from './cellulophone-wasm.js';
 
@@ -77,6 +78,7 @@ function update() {
 }
 
 // ---- views -----------------------------------------------------------------------
+const [KEY_LO, KEY_HI] = INSTRUMENT.range;
 const visible = (cv) => cv.offsetParent !== null;
 // a CSS colour (#rrggbb or rgb(…)) as its three channels
 function rgbOf(c) {
@@ -87,11 +89,13 @@ function rgbOf(c) {
 }
 
 // The disc of the focused key's octave: twelve rings of slots turning, the windows above the axle.
+const discHands = handles(shell, $('#disc'));
 animate((t) => {
   const cv = $('#disc');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  discHands.begin(ctx);
   const P = shell.P, c0 = c0Of(P), oct = model.keyNote(focus, c0, P).octave;
   const notes = Array.from({ length: 12 }, (_, pc) => model.keyNote(12 * (oct + 1) + pc, c0, P));
   const cx = w / 2, cy = h / 2, R = Math.max(8, Math.min(w, h) / 2 - 6), r0 = R * 0.3, dr = (R - r0) / 12;
@@ -110,6 +114,8 @@ animate((t) => {
       ctx.moveTo(cx + ri * Math.cos(a), cy + ri * Math.sin(a)); ctx.lineTo(cx + ro * Math.cos(a), cy + ro * Math.sin(a));
     }
     ctx.stroke();
+    const key = 12 * (oct + 1) + pc;
+    if (key >= KEY_LO && key <= KEY_HI) discHands.note({ band: [cx, cy, r0 + dr * pc, r0 + dr * (pc + 1)], key });
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
   // the windows, in a line above the axle

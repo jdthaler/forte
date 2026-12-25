@@ -119,7 +119,7 @@ class CristalEngine : public Engine {
   double ca1 = 0, ca2 = 0, cb = 0, cA = 0, cA1 = 0, cB = 0, cB1 = 0;
   // the radiators: each cone a piston (a first-order high-pass where ka = 1) behind its breakup
   // (a resonant low-pass), the collector's own small face, and the flame's modes
-  struct Piston { double al = 0, x1 = 0, y1 = 0; Biquad breakup; double run(double x); };
+  struct Piston { double al = 0, x1 = 0, y1 = 0; Biquad breakup; double run(double x); void settle() { forte::settle(x1, y1); breakup.settle(); } };
   Piston bigCone, smallCone, bare, plate;
   struct Bank { double a1, a2, b, g, y = 0, y1 = 0; };
   std::array<Bank, FLAME_MODES> flame{};

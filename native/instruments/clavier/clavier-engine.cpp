@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "forte/settle.h"
+
 namespace forte::clavier {
 
 constexpr double OUT = 0.1;   // pickup signal (m/s) → output
@@ -373,6 +375,7 @@ void ClavierEngine::block(float *L, float *R, int n) {
     dcx = y; dcy = d;
     L[i] = (float)(g * d); R[i] = (float)(g * d);
   }
+  settle(tz1, tz2, shL.z1, shL.z2, shH.z1, shH.z2, dcx, dcy);
   gain = g;
 }
 

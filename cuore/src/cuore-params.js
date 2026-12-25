@@ -6,6 +6,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const seconds = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : v < 60 ? `${v.toFixed(2)} s` : `${(v / 60).toFixed(1)} min`);
 
@@ -29,7 +30,7 @@ export const GROUPS = [
       { id: 'clamp', label: 'Teflon holders', min: 1, max: 100, def: 10, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} nW/K`,
         hint: 'The thermal conductance of the PTFE clips that hold each crystal in its copper frame, and of the frame’s link to the heat sink: the way the heat leaves. Firmer (more conductance) and each pulse drains faster: a shorter pulse, a brighter note with less pile-up. Looser and the heat lingers.' },
       { id: 'side', label: 'Crystal side', min: 1, max: 10, def: 5, step: 0.1, fmt: (v) => `${v.toFixed(1)} cm`,
-        hint: 'The edge of the TeO₂ cube: CUORE’s are 5 cm and 750 g, Cuoricino’s smaller ones 3 cm. Its heat capacity grows with its volume (Debye’s T³ law, Θ = 232 K), so a bigger crystal warms less for the same pulse, and is quieter, and holds the heat longer, so its pulses are slower and the note darker.' },
+        hint: 'The edge of the TeO₂ cube: CUORE’s are 5 cm and 750 g; Cuoricino’s small ones, 3 × 3 × 6 cm, hold as much as a 3.8 cm cube. Its heat capacity grows with its volume (Debye’s T³ law, Θ = 232 K), so a bigger crystal warms less for the same pulse, and is quieter, and holds the heat longer, so its pulses are slower and the note darker.' },
     ],
   },
   {
@@ -59,14 +60,32 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'A CUORE crystal at 10 mK', p: {} },
-  { name: 'The real heater: a pulse every 300 s on A4', p: { periodA4: 300 } },
-  { name: 'Warmer: 12.5 mK, quieter and darker', p: { tbase: 12.5, gain: 40000 } },
-  { name: 'Colder: 8 mK, hot electrons', p: { tbase: 8, gain: 1500 } },
-  { name: 'Big pulses: the thermistor saturates', p: { energy: 40, gain: 700 } },
-  { name: 'Cuoricino’s small crystal (3 cm)', p: { side: 3, gain: 1500 } },
-  { name: 'Long wires: a soft attack', p: { wire: 3000 } },
-  { name: 'Piled up: a pulse every 0.5 s on A4', p: { periodA4: 0.5, gain: 2500 } },
-  { name: 'Firm holders: the heat drains fast, short pulses', p: { clamp: 80 } },
-  { name: 'Loose holders: the heat lingers', p: { clamp: 1.5 } },
+  ...under('Real crystals and runs', [
+    { name: 'A CUORE crystal at 10 mK', p: {} },
+    { name: 'The real heater: a pulse every 300 s on A4', p: { periodA4: 300 } },
+    { name: 'CUORE’s first data, at 15 mK: dark and round', p: { tbase: 15, gain: 100000 } },
+    { name: 'As cold as it goes, 7 mK: thin and sharp', p: { tbase: 7, gain: 2000 } },
+    { name: 'A muon straight through: hard keys saturate', p: { energy: 50, gain: 700 } },
+    { name: 'Cuoricino’s small crystal, 3 × 3 × 6 cm', p: { side: 3.8, gain: 2500 } },
+    { name: 'Milan’s first crystal, 6 g, 1991: a glassy buzz', p: { side: 1, gain: 1200 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'A choir’s “ah”: cold, on long wires', p: { tbase: 7.8, wire: 5000, bias: 3.5, gain: 3000 } },
+    { name: 'A darker “oh” for the left hand', p: { tbase: 7.5, t0: 3.7, wire: 1500, bias: 1, gain: 2000 } },
+    { name: 'Overtone singing: a whistle over any drone', p: { tbase: 7.6, wire: 2500, bias: 3.5, gain: 2500 } },
+    { name: 'A whistled “ee”: bright enough for a solo', p: { tbase: 7.3, wire: 1500, bias: 6, gain: 3500 } },
+    { name: 'Nasal lead: an edge at 4.4 kHz', p: { tbase: 7.2, wire: 2500, bias: 12, periodA4: 4 } },
+    { name: 'Vowel bass: big pulses close together', p: { tbase: 8, wire: 5000, bias: 3.5, periodA4: 1.4, energy: 4, gain: 1700 } },
+    { name: 'Thin reed: a small crystal held tight', p: { side: 2, clamp: 60, wire: 50, gain: 15000 } },
+    { name: 'A pulse every 30 s on A4: a bright reed', p: { periodA4: 30, gain: 18000 } },
+  ]),
+  ...under('Heat in, heat out', [
+    { name: 'Long wires: a soft attack', p: { wire: 3000 } },
+    { name: 'Firm holders: the heat drains fast, short pulses', p: { clamp: 80 } },
+    { name: 'Loose holders: the heat lingers', p: { clamp: 1.5 } },
+    { name: 'A pulse every 20 s on A4: a thin, bright buzz', p: { periodA4: 20, tbase: 8, gain: 3000 } },
+    { name: 'Piled up: a pulse every 0.5 s on A4', p: { periodA4: 0.5, gain: 2500 } },
+    { name: '8 mK, long wires: every pulse rings at 1.1 kHz', p: { tbase: 8, wire: 5000, gain: 3200 } },
+    { name: '8 mK at half the speed-up: it rings at 550 Hz', p: { tbase: 8, wire: 5000, periodA4: 1.5, gain: 2300 } },
+  ]),
 ];

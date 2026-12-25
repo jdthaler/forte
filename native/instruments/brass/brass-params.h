@@ -88,28 +88,80 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::breath, 1.8}};
-inline const PresetValue kPreset2[] = {{p::breath, 1.8}, {p::shock, 0}};
-inline const PresetValue kPreset3[] = {{p::horn, 1}};
-inline const PresetValue kPreset4[] = {{p::horn, 1}, {p::breath, 1.8}};
-inline const PresetValue kPreset5[] = {{p::horn, 2}, {p::breath, 1.4}};
-inline const PresetValue kPreset6[] = {{p::plunger, 0.6}};
-inline const PresetValue kPreset7[] = {{p::tongue, 60}, {p::breath, 0.6}};
-inline const PresetValue kPreset8[] = {{p::lipTension, 150}, {p::lipQ, 5}};
-inline const PresetValue kPreset9[] = {{p::bellSize, 0.65}};
-inline const PresetValue kPreset10[] = {{p::shock, 2}, {p::breath, 1.4}};
+inline const PresetValue kPreset1[] = {{p::breath, 0.75}, {p::tongue, 35}, {p::lipQ, 14}, {p::bellSize, 1.15}};
+inline const PresetValue kPreset2[] = {{p::tongue, 2}, {p::lipQ, 20}, {p::breath, 1.2}};
+inline const PresetValue kPreset3[] = {{p::breath, 0.7}, {p::plunger, 0.3}, {p::tongue, 45}, {p::lipQ, 14}, {p::bellSize, 0.85}, {p::venue, 4}, {p::room, 0.7}};
+inline const PresetValue kPreset4[] = {{p::breath, 1.2}, {p::tongue, 2}, {p::lipQ, 18}, {p::lipTension, 70}};
+inline const PresetValue kPreset5[] = {{p::tongue, 60}, {p::breath, 0.6}};
+inline const PresetValue kPreset6[] = {{p::bellSize, 0.6}, {p::breath, 0.8}, {p::tongue, 25}, {p::shock, 0.5}};
+inline const PresetValue kPreset7[] = {{p::bellSize, 1.5}, {p::lipQ, 15}, {p::tongue, 5}, {p::breath, 1.25}};
+inline const PresetValue kPreset8[] = {{p::horn, 1}};
+inline const PresetValue kPreset9[] = {{p::horn, 1}, {p::breath, 1.3}, {p::tongue, 4}, {p::lipQ, 12}, {p::bellSize, 1.3}, {p::shock, 1.5}, {p::lipTension, 100}};
+inline const PresetValue kPreset10[] = {{p::horn, 1}, {p::breath, 1.45}, {p::tongue, 3}, {p::bellSize, 0.85}, {p::lipQ, 13}, {p::venue, 4}, {p::room, 0.45}};
+inline const PresetValue kPreset11[] = {{p::horn, 1}, {p::breath, 0.75}, {p::venue, 3}, {p::room, 0.85}};
+inline const PresetValue kPreset12[] = {{p::horn, 1}, {p::breath, 0.6}, {p::tongue, 40}, {p::lipTension, -60}, {p::bellSize, 1.4}};
+inline const PresetValue kPreset13[] = {{p::horn, 2}, {p::breath, 0.9}, {p::tongue, 45}, {p::lipQ, 7}};
+inline const PresetValue kPreset14[] = {{p::horn, 2}, {p::breath, 0.75}, {p::tongue, 40}, {p::lipQ, 12}, {p::bellSize, 1.1}};
+inline const PresetValue kPreset15[] = {{p::horn, 2}, {p::breath, 1.3}, {p::tongue, 6}, {p::lipQ, 20}, {p::lipTension, 40}, {p::bellSize, 1.3}};
+inline const PresetValue kPreset16[] = {{p::plunger, 0.6}};
+inline const PresetValue kPreset17[] = {{p::plunger, 0.88}, {p::breath, 1.5}, {p::lipQ, 14}, {p::tongue, 6}};
+inline const PresetValue kPreset18[] = {{p::plunger, 0.95}, {p::breath, 1.5}, {p::lipQ, 14}, {p::tongue, 5}};
+inline const PresetValue kPreset19[] = {{p::plunger, 1}};
+inline const PresetValue kPreset20[] = {{p::horn, 1}, {p::plunger, 0.7}, {p::breath, 1.4}, {p::tongue, 6}};
+inline const PresetValue kPreset21[] = {{p::horn, 1}, {p::plunger, 0.9}, {p::breath, 1.4}};
+inline const PresetValue kPreset22[] = {{p::horn, 2}, {p::plunger, 0.7}, {p::breath, 1.2}, {p::tongue, 25}};
+inline const PresetValue kPreset23[] = {{p::breath, 1.8}};
+inline const PresetValue kPreset24[] = {{p::breath, 1.8}, {p::shock, 0}};
+inline const PresetValue kPreset25[] = {{p::horn, 1}, {p::breath, 1.8}};
+inline const PresetValue kPreset26[] = {{p::horn, 1}, {p::breath, 1.8}, {p::shock, 0}};
+inline const PresetValue kPreset27[] = {{p::horn, 2}, {p::breath, 1.8}};
+inline const PresetValue kPreset28[] = {{p::horn, 2}, {p::breath, 1.8}, {p::shock, 2}};
+inline const PresetValue kPreset29[] = {{p::breath, 0.9}, {p::shock, 2}};
+inline const PresetValue kPreset30[] = {{p::lipTension, 200}, {p::breath, 1.2}};
+inline const PresetValue kPreset31[] = {{p::lipTension, 280}, {p::breath, 0.9}};
+inline const PresetValue kPreset32[] = {{p::breath, 1.3}, {p::tongue, 20}, {p::lipTension, -150}};
+inline const PresetValue kPreset33[] = {{p::shock, 2}, {p::breath, 1.4}};
+inline const PresetValue kPreset34[] = {{p::bellSize, 0.6}, {p::breath, 1.9}, {p::shock, 2}, {p::lipTension, 80}, {p::lipQ, 14}};
+inline const PresetValue kPreset35[] = {{p::horn, 2}, {p::breath, 1.45}, {p::shock, 2}, {p::lipQ, 16}, {p::tongue, 6}};
+inline const PresetValue kPreset36[] = {{p::breath, 1.3}, {p::shock, 2}, {p::bellSize, 1.5}, {p::tongue, 30}, {p::lipQ, 18}, {p::lipTension, 100}, {p::venue, 3}, {p::room, 0.5}};
 inline const Preset kPresets[] = {
   {"Tenor trombone", nullptr, 0},
-  {"Trombone fortissimo: shock waves", kPreset1, 1},
-  {"Trombone fortissimo in linear air: no shocks", kPreset2, 2},
-  {"Trumpet", kPreset3, 1},
-  {"Trumpet, blazing", kPreset4, 2},
-  {"Flugelhorn: the cone stays mellow", kPreset5, 2},
-  {"Plunger half closed: wah", kPreset6, 1},
-  {"Soft breath attacks", kPreset7, 2},
-  {"Tight lips: bright and edgy", kPreset8, 2},
-  {"Narrow bell: dark and covered", kPreset9, 1},
-  {"Twice as nonlinear as air", kPreset10, 2},
+  {"Ballad trombone: soft breath, open bell", kPreset1, 4},
+  {"Trombone marcato: hard tongue, firm lips", kPreset2, 3},
+  {"Trombone chorale in a cathedral", kPreset3, 7},
+  {"Brass bass: firm lips, quick and biting", kPreset4, 4},
+  {"Soft breath attacks", kPreset5, 2},
+  {"Narrow bell, softly blown: dark and covered", kPreset6, 4},
+  {"Wide bell, firm lips, hard tongue: big and open", kPreset7, 4},
+  {"Trumpet", kPreset8, 1},
+  {"Lead trumpet: a hard tongue and tight lips", kPreset9, 7},
+  {"Fanfare trumpets under a high vault", kPreset10, 7},
+  {"Offstage trumpet, as in Leonore No. 3", kPreset11, 4},
+  {"Trumpet at a whisper: loose lips, wide bell", kPreset12, 5},
+  {"Flugelhorn ballad: soft breath, no edge", kPreset13, 4},
+  {"Late-night flugelhorn: barely blown", kPreset14, 5},
+  {"Round bass: the flugelhorn built big", kPreset15, 6},
+  {"Plunger half closed: wah", kPreset16, 1},
+  {"Plunger trombone, nearly shut: talking", kPreset17, 4},
+  {"Plunger shut and blown hard: pinched and nasal", kPreset18, 4},
+  {"Plunger shut tight: only low harmonics get out", kPreset19, 1},
+  {"Plunger trumpet, half shut: hollow as a voice", kPreset20, 4},
+  {"Trumpet, plunger shut: a small far-off horn", kPreset21, 3},
+  {"Flugelhorn in a cupped hand", kPreset22, 4},
+  {"Trombone fortissimo: shock waves", kPreset23, 1},
+  {"The same fortissimo, linear air: never brassy", kPreset24, 2},
+  {"Trumpet fortissimo: mostly cylinder, it blazes", kPreset25, 2},
+  {"Trumpet fortissimo in linear air: only louder", kPreset26, 3},
+  {"Flugelhorn fortissimo: mostly cone, mellow", kPreset27, 2},
+  {"Flugelhorn, air twice as nonlinear: still mellow", kPreset28, 3},
+  {"Half the breath, air twice as nonlinear: brassy", kPreset29, 2},
+  {"Tight lips: bright and edgy", kPreset30, 2},
+  {"Lips too tight: some notes crack and split", kPreset31, 2},
+  {"Loose lips: dark and slow to speak", kPreset32, 3},
+  {"Twice as nonlinear as air", kPreset33, 2},
+  {"As brassy as it gets: narrow bell, double shocks", kPreset34, 5},
+  {"Flugelhorn in denser shocks: the cone buzzes too", kPreset35, 5},
+  {"Film-score brass: a wall of shock waves", kPreset36, 8},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::shock}, {109, p::lipTension}, {111, p::tongue}, {113, p::breath}, {114, p::plunger}};
@@ -128,7 +180,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "A player’s lips buzz into a mouthpiece and a bore of travelling waves: play loud and the wave steepens into a shock on its way down the tubing, which is where brass gets its blare.", .auSubtype = "Bras",
     .vst3Id = {0x5b, 0x05, 0x5d, 0x6f, 0x42, 0xb5, 0x5a, 0x5c, 0x11, 0x75, 0x34, 0x8c, 0x67, 0x95, 0xd6, 0xc2},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 11,
+    .presets = kPresets, .presetCount = 37,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::plunger, .modWheelMax = 1,

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const s = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
 const notHO = (P) => P.potential !== 'harmonic';
@@ -72,17 +73,54 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Square well, revivals on the beat', p: {} },
-  { name: 'Morse molecule: octave echoes at T_rev/4', p: { potential: 'morse' } },
-  { name: 'Rydberg atom: revivals and a super-revival (C3)', p: { potential: 'hydrogen', lock: false, nbar: 44, sigma: 1.3, detector: 'x', T1: 20 } },
-  { name: 'Bouncing atom on a mirror', p: { potential: 'bouncer' } },
-  { name: 'Harmonic oscillator: never dephases', p: { potential: 'harmonic' } },
-  { name: 'Dephasing: no way back', p: { dephase: 3 } },
-  { name: 'Fixed n̄: chords revive in polyrhythm', p: { lock: false, nbar: 60 } },
-  { name: 'Three levels: a chord of Bohr lines', p: { sigma: 0.6, detector: 'x' } },
-  { name: 'Tight packet: bright, brief, many echoes', p: { sigma: 4 } },
-  { name: 'Coherent restrike: Ramsey fringes', p: { ramsey: true } },
-  { name: 'Morse molecule near dissociation: bright and lopsided', p: { potential: 'morse', eta: 0.9 } },
-  { name: 'Long revivals: eight beats', p: { beats: 8 } },
-  { name: 'Velocity detector: softer overtones', p: { detector: 'v' } },
+  ...under('The wells', [
+    { name: 'Square well, revivals on the beat', p: {} },
+    { name: 'Morse molecule: octave echoes at T_rev/4', p: { potential: 'morse' } },
+    { name: 'Rydberg atom: revivals and a super-revival (C3)', p: { potential: 'hydrogen', lock: false, nbar: 44, sigma: 1.3, detector: 'x', T1: 20 } },
+    { name: 'Bouncing atom on a mirror', p: { potential: 'bouncer' } },
+    { name: 'Harmonic oscillator: never dephases', p: { potential: 'harmonic' } },
+    { name: 'Morse molecule near dissociation: bright and lopsided', p: { potential: 'morse', eta: 0.9 } },
+  ]),
+  ...under('Real molecules, atoms and neutrons', [
+    { name: 'Iodine: a molecule’s swing, lost and regained', p: { potential: 'morse', lock: false, nbar: 17, eta: 0.38, sigma: 1.5, T1: 15 } },
+    { name: 'Bromine: halves and quarters of a revival', p: { potential: 'morse', lock: false, nbar: 14, eta: 0.49, sigma: 2.5, T1: 15, detector: 'v' } },
+    { name: 'Heavy hydrogen’s ion: gone in a few swings', p: { potential: 'morse', lock: false, nbar: 5, eta: 0.35, sigma: 2.5, T1: 10 } },
+    { name: 'Neutrons bouncing on a mirror (Grenoble)', p: { potential: 'bouncer', lock: false, nbar: 3, sigma: 0.8, T1: 20, detector: 'x' } },
+    { name: 'Potassium’s far electron: lost, then back', p: { potential: 'hydrogen', lock: false, nbar: 65, T1: 20 } },
+    { name: 'Low in the atom (n̄ = 5): a few Bohr lines', p: { potential: 'hydrogen', lock: false, nbar: 5, sigma: 0.5, T1: 10 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Dotted-eighth echoes at 120 BPM', p: { potential: 'morse', eta: 0.45, bpm: 120, beats: 1.5, sigma: 1.6, T1: 3, detector: 'v' } },
+    { name: 'A plucked string: the packet never comes back', p: { potential: 'morse', eta: 0.6, beats: 8, bpm: 40, sigma: 2.5, T1: 1.2, detector: 'v', release: 0.15 } },
+    { name: 'A bright plectrum: a tight packet, one burst', p: { beats: 8, bpm: 40, sigma: 4, T1: 0.7, release: 0.08 } },
+    { name: 'A round bass: an atom dropped on a mirror', p: { potential: 'bouncer', beats: 8, bpm: 40, sigma: 1.5, T1: 2.5, detector: 'v', release: 0.08 } },
+    { name: 'Soft mallets: low in the Morse well', p: { potential: 'morse', eta: 0.15, beats: 8, bpm: 40, sigma: 1.2, T1: 0.35, release: 0.4 } },
+    { name: 'Tremolo organ: nearly seven revivals a second', p: { bpm: 200, beats: 0.5, sigma: 0.8, T1: 30, detector: 'v', release: 0.1 } },
+    { name: 'A glass pad: two or three lines, half a minute', p: { potential: 'hydrogen', lock: false, nbar: 300, sigma: 0.5, T1: 30, detector: 'v', release: 1.5 } },
+    { name: 'A bell from the bottom of the box (n̄ = 5)', p: { lock: false, nbar: 5, sigma: 1.2, T1: 5, detector: 'v', release: 1.2 } },
+    { name: 'A gong: a Rydberg atom near n = 8', p: { potential: 'hydrogen', lock: false, nbar: 8, sigma: 1.5, T1: 8, detector: 'x', release: 1.5 } },
+    { name: 'Soft echoes: a molecule on the electrode', p: { potential: 'morse', eta: 0.3, detector: 'x', T1: 6, bpm: 80 } },
+  ]),
+  ...under('Revivals, quick and slow', [
+    { name: 'Square well, eight beats to the revival', p: { beats: 8 } },
+    { name: 'Sixteenths an octave up: a molecule at 120 BPM', p: { potential: 'morse', eta: 0.8, bpm: 120, beats: 1, sigma: 3 } },
+    { name: 'A bar long: each note arpeggiates its harmonics', p: { bpm: 100, beats: 4, sigma: 3, T1: 10 } },
+    { name: 'Bouncing balls: quicker the higher you play', p: { potential: 'bouncer', lock: false, nbar: 14, sigma: 1.2, T1: 1.5, detector: 'v' } },
+    { name: 'Slow revival, molecule: an octave at the quarter', p: { potential: 'morse', eta: 0.6, bpm: 60, beats: 4, sigma: 3, T1: 20 } },
+    { name: 'Slow revival, square well: silence at the quarter', p: { bpm: 60, beats: 4, sigma: 3, T1: 20 } },
+    { name: 'Fixed n̄: chords revive in polyrhythm', p: { lock: false, nbar: 60 } },
+    { name: 'Strike, silence, strike: a restrike undoes it', p: { ramsey: true, ramseyPhase: 180, bpm: 120, T1: 30, sigma: 1.5, release: 2 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Dephasing: no way back', p: { dephase: 3 } },
+    { name: 'Slow revival, dephased: only the whole echoes', p: { potential: 'morse', eta: 0.6, bpm: 60, beats: 4, sigma: 3, T1: 20, dephase: 0.3 } },
+    { name: 'Dry pluck: decoherence eats the echoes', p: { potential: 'morse', eta: 0.9, dephase: 6, T1: 0.8, sigma: 3, detector: 'v' } },
+    { name: 'Three levels: a chord of Bohr lines', p: { sigma: 0.6, detector: 'x' } },
+    { name: 'Tight packet: bright, brief, many echoes', p: { sigma: 4 } },
+    { name: 'Velocity detector: softer overtones', p: { detector: 'v' } },
+    { name: 'Coherent restrike in phase: the strikes add up', p: { ramsey: true } },
+    { name: 'Restrike at φ = 180°: the second strike erases', p: { ramsey: true, ramseyPhase: 180, T1: 30 } },
+    { name: 'Box at n̄ = 1000: nearly classical', p: { lock: false, nbar: 1000, T1: 20 } },
+    { name: 'Rydberg atom at n̄ = 12: a stretched chord', p: { potential: 'hydrogen', lock: false, nbar: 12, sigma: 1, T1: 8, detector: 'x' } },
+  ]),
 ];

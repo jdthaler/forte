@@ -63,7 +63,7 @@ void FortepianoEngine::Voice::start(const FortepianoEngine &eng, Data::Ref r, ui
   keyDown = true; damped = false; killing = false; dead = false;
   hammerOn = false; peak = 0; quiet = 0; age = 0; struck = -INFINITY;
   eta = 0; etaPrev = 0; dPrev = -1; F = 0; FV = 0; FH = 0; Fmax = 0; contactSamples = 0; hammerSamples = 0; contact = false;
-  liftK = 1; press = Press{}; sus = Sustainer{}; nd = 0; bent = eng.expr.bendOf(key); // bent before it was struck
+  liftK = 1; grip = 1; press = Press{}; sus = Sustainer{}; nd = 0; bent = eng.expr.bendOf(key); // bent before it was struck
   setDamper(eng.P[p::damper]);
   startLong(eng, d);
 }
@@ -143,6 +143,30 @@ void FortepianoEngine::Voice::coef(double *A1, double *A2, bool kill, double sd)
     const double aa = std::exp(-2 * s * k), R2 = (aa - bt) / (1 + bt), R = std::sqrt(R2), st = -std::log(R) / k;
     A1[i] = 2 * R * (1 + bt) * std::cos(std::sqrt(std::max(w * w - st * st, 1e-6)) * k); A2[i] = aa;
   }
+}
+
+// The damper's recursion, at sd s⁻¹ (part of it, the pedal part way: the poles drawn in).
+void FortepianoEngine::Voice::setDamper(double sd) {
+  damperSigma = sd; bentIn = false;
+  if (killing || grip >= 1 || bent != 1) { coef(a1d, a2d, killing, sd * grip / liftK); return; }
+  const double x = sd * grip / liftK * k;
+  for (int i = 0; i < N; i++) drawIn(a1[i], a2[i], x * dmp[i], a1d[i], a2d[i]);
+}
+
+void FortepianoEngine::Voice::updateDamping(const FortepianoEngine &eng) {
+  if (killing) { damped = true; return; }
+  const bool off = keyDown || eng.sustain || !hasDamper;
+  const double g = off || eng.pedal.up() ? 1 : eng.pedal.grip(swing());
+  if (g != grip) { grip = g; setDamper(damperSigma); }
+  damped = !off && g > 0;
+}
+
+// A string of mass μL moves by √(2/μL) sin(kx) for each unit of a mode, so under the felt, where
+// dmp is the mean of 2 sin², by √(Σ dmp B² / μL), B each mode's amplitude; the mean over the strings.
+double FortepianoEngine::Voice::swing() const {
+  double s = 0;
+  for (int i = 0; i < nVa; i++) { const double B = twoPoleAmplitude(q[i], q1[i], a1[i], a2[i]); s += dmp[i] * B * B; }
+  return std::sqrt(s / (ns * b->d.S.mu * b->d.S.L));
 }
 
 // Press: tune the sustainer on the fundamental as the hammer leaves (the first vertical mode: the
@@ -377,7 +401,7 @@ void FortepianoEngine::Voice::render(double *SEG, int n, FortepianoEngine &eng) 
   }
   if (!hammerOn) {
     dropTop();
-    quiet = pk < (damped ? 1e-5 : quietThr) ? quiet + 1 : 0;
+    quiet = pk < (damped && grip >= 1 ? 1e-5 : quietThr) ? quiet + 1 : 0;
     if (quiet > 40) dead = true;
   }
 }
@@ -417,6 +441,10 @@ void FortepianoEngine::BoardSlot::run(const double *SEG, double *ML, double *MR,
     e0.fill(0); e1.fill(0); lp.fill(0);
     for (Biquad &f : c.rf) f.reset();
     for (Biquad &f : c.rh) f.reset();
+  } else { // its fast modes are gone long before it is quiet
+    settleAll(e0.data(), K); settleAll(e1.data(), K); settleAll(lp.data(), lp.size());
+    for (Biquad &f : c.rf) f.settle();
+    for (Biquad &f : c.rh) f.settle();
   }
 }
 
@@ -610,9 +638,11 @@ void FortepianoEngine::noteOff(int key, double velocity) {
   if (Voice *v = byKey[key]) { v->keyDown = false; v->lifted(liftScale(velocity)); v->updateDamping(*this); }
 }
 
-void FortepianoEngine::setSustain(bool on) {
-  sustain = on;
-  for (int i = 0; i < nVoices; i++) { if (!on) voices[i]->lifted(1); voices[i]->updateDamping(*this); } // the pedal's dampers fall as they always did
+void FortepianoEngine::setPedal(double x) {
+  pedal.x = x;
+  const bool falls = sustain && !pedal.down();
+  sustain = pedal.down();
+  for (int i = 0; i < nVoices; i++) { if (falls) voices[i]->lifted(1); voices[i]->updateDamping(*this); } // the pedal's dampers fall as they always did
 }
 
 void FortepianoEngine::allNotesOff() {
@@ -660,6 +690,7 @@ void FortepianoEngine::run(float *L, float *R, int n) {
   if (hasParams) {
     for (int i = 0; i < nVoices; i++) {
       Voice &v = *voices[i];
+      if (pedal.part()) v.updateDamping(*this); // the felt part way off: what it still reaches
       v.press.follow(v.keyDown && !v.killing ? presses.of(v.key) : 0, n, fs); // Press: the sustainer (render)
       const double to = expr.bendOf(v.key), was = v.bent; // Glide: the strings retuned as the bend glides
       if (was != to) v.bent = glideTo(was, to, n / fs, BEND_T);
@@ -767,7 +798,7 @@ void FortepianoEngine::symRun(double *SEG, int n) {
     for (int key = KEY_MIN; key <= KEY_MAX && still; key++) still = sym.silent(key);
     if (still) return;
   }
-  for (int key = KEY_MIN; key <= KEY_MAX; key++) sym.damp(key, off || !(sustain || down[key] || !symDamper[key]));
+  for (int key = KEY_MIN; key <= KEY_MAX; key++) sym.damp(key, off || !(sustain || down[key] || !symDamper[key]), off ? 1 : pedal.grip(0));
   // Σ u Δq ≈ k√(2k) Σ c q̇ (u = ±√β, β ≈ c² k/2)
   const double toS = 1 / ((1 / fs) * std::sqrt(2 / fs));
   bool any = false;

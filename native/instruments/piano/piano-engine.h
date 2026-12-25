@@ -32,6 +32,7 @@
 #include <vector>
 
 #include "forte/background.h"
+#include "forte/damper.h"
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/lift.h"
@@ -69,7 +70,8 @@ class PianoEngine : public Engine {
   void noteBend(double ratio, int key) override { expr.setBend(ratio, key); }
   // Press: a sustainer over a held note's strings (an EBow): it swells and holds the note
   void pressure(double value, int key) override { presses.set(value, key); }
-  void setSustain(bool on) override;
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override; // part way down, the felts rest partly on what they damp (forte/damper.h)
   void allNotesOff() override;
   int voiceCount() const override { return nVoices; }
   void process(float *L, float *R, int n) override;
@@ -113,6 +115,8 @@ class PianoEngine : public Engine {
     int contactSamples = 0, hammerSamples = 0, quiet = 0;
     double Fmax = 0, peak = 0, age = 0, damperSigma = 0;
     double liftK = 1; // how many times longer than usual its damper takes (forte/lift.h)
+    double grip = 1;  // the share of its damper on the strings, the pedal part way (forte/damper.h)
+    double swing() const; // m: how far its strings swing where the hammer strikes, the damper over it
     Press press;      // how hard its key is pressed (forte/press.h)
     // Press: a sustainer over the strings where the hammer strikes (an EBow), on the modes its
     // amplifier's band reaches (drv: up to DRIVEN of them, below DRIVE_TOP times the fundamental)
@@ -190,7 +194,8 @@ class PianoEngine : public Engine {
   NoteExpression expr{0, 1};                // each key's own bend: up only, a semitone at most
   static std::array<double, 128> nanKeys() { std::array<double, 128> a; a.fill(NAN); return a; }
   bool hasParams = false;
-  bool sustain = false;
+  bool sustain = false; // the pedal is down, clear of the strings
+  DamperPedal pedal;
   const double k;
   const int hammerMaxSamples;
   const double aSm; // one-pole glide of live gains and pan (no zipper noise)

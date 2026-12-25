@@ -90,28 +90,74 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::speed, 0.4}};
-inline const PresetValue kPreset2[] = {{p::sorting, 0.6}};
-inline const PresetValue kPreset3[] = {{p::sorting, 1.2}};
-inline const PresetValue kPreset4[] = {{p::damp, 0.3}};
-inline const PresetValue kPreset5[] = {{p::contact, 0.12}};
-inline const PresetValue kPreset6[] = {{p::contact, 0.45}};
-inline const PresetValue kPreset7[] = {{p::stop, 2.5}};
-inline const PresetValue kPreset8[] = {{p::theory, 1}};
-inline const PresetValue kPreset9[] = {{p::theory, 1}, {p::layerQ, 8}};
-inline const PresetValue kPreset10[] = {{p::hiss, 0}};
+inline const PresetValue kPreset1[] = {{p::contact, 0.5}, {p::sorting, 0.1}, {p::hiss, 0}, {p::stop, 0.12}, {p::speed, 1.3}};
+inline const PresetValue kPreset2[] = {{p::contact, 0.1}, {p::sorting, 0.1}, {p::hiss, 0.15}, {p::speed, 1.4}, {p::stop, 0.3}};
+inline const PresetValue kPreset3[] = {{p::theory, 1}, {p::layerQ, 100}, {p::hiss, 0.05}, {p::stop, 0.15}, {p::speed, 1.3}};
+inline const PresetValue kPreset4[] = {{p::sorting, 0.9}, {p::speed, 1.1}, {p::contact, 0.35}, {p::hiss, 0.1}, {p::stop, 1.2}};
+inline const PresetValue kPreset5[] = {{p::theory, 1}, {p::layerQ, 5}, {p::hiss, 0.6}, {p::stop, 3}, {p::speed, 0.9}};
+inline const PresetValue kPreset6[] = {{p::sorting, 0.12}, {p::contact, 0.14}, {p::hiss, 0}, {p::stop, 0.12}, {p::speed, 1.3}};
+inline const PresetValue kPreset7[] = {{p::damp, 1}, {p::hiss, 1}, {p::speed, 2.5}, {p::stop, 0.1}};
+inline const PresetValue kPreset8[] = {{p::sorting, 0.1}, {p::contact, 0.2}, {p::speed, 0.7}, {p::stop, 1.2}, {p::hiss, 0.2}};
+inline const PresetValue kPreset9[] = {{p::sorting, 0.52}, {p::contact, 0.2}, {p::speed, 0.7}, {p::stop, 1.2}, {p::hiss, 0.35}};
+inline const PresetValue kPreset10[] = {{p::sorting, 0.13}, {p::contact, 0.35}, {p::stop, 0.15}, {p::hiss, 0.05}};
+inline const PresetValue kPreset11[] = {{p::stop, 0.1}, {p::sorting, 0.15}, {p::speed, 2.2}, {p::contact, 0.12}, {p::hiss, 0.1}};
+inline const PresetValue kPreset12[] = {{p::sorting, 1.5}, {p::damp, 0.15}, {p::hiss, 1}, {p::speed, 2.5}};
+inline const PresetValue kPreset13[] = {{p::sorting, 0.6}, {p::contact, 0.1}, {p::speed, 1.3}, {p::stop, 2}, {p::hiss, 0.1}};
+inline const PresetValue kPreset14[] = {{p::contact, 0.1}, {p::sorting, 0.2}, {p::speed, 1.8}, {p::hiss, 0.15}, {p::stop, 1.5}};
+inline const PresetValue kPreset15[] = {{p::sorting, 0.15}, {p::contact, 0.5}, {p::speed, 0.7}, {p::stop, 2}, {p::hiss, 0}, {p::venue, 3}, {p::room, 0.4}};
+inline const PresetValue kPreset16[] = {{p::speed, 0.3}};
+inline const PresetValue kPreset17[] = {{p::speed, 0.4}};
+inline const PresetValue kPreset18[] = {{p::stop, 2.5}};
+inline const PresetValue kPreset19[] = {{p::sorting, 1.5}, {p::speed, 2.2}, {p::contact, 0.12}, {p::stop, 3}, {p::hiss, 0.7}};
+inline const PresetValue kPreset20[] = {{p::sorting, 0.6}, {p::speed, 2.2}, {p::hiss, 1}, {p::stop, 1}};
+inline const PresetValue kPreset21[] = {{p::sorting, 0.6}};
+inline const PresetValue kPreset22[] = {{p::sorting, 1.2}};
+inline const PresetValue kPreset23[] = {{p::sorting, 1.2}, {p::speed, 2.2}};
+inline const PresetValue kPreset24[] = {{p::sorting, 0.1}, {p::speed, 0.4}};
+inline const PresetValue kPreset25[] = {{p::damp, 0.3}};
+inline const PresetValue kPreset26[] = {{p::damp, 0.25}, {p::speed, 2.5}};
+inline const PresetValue kPreset27[] = {{p::contact, 0.12}};
+inline const PresetValue kPreset28[] = {{p::contact, 0.45}};
+inline const PresetValue kPreset29[] = {{p::hiss, 0}};
+inline const PresetValue kPreset30[] = {{p::theory, 1}};
+inline const PresetValue kPreset31[] = {{p::theory, 1}, {p::speed, 0.3}, {p::layerQ, 60}};
+inline const PresetValue kPreset32[] = {{p::theory, 1}, {p::layerQ, 8}};
+inline const PresetValue kPreset33[] = {{p::theory, 1}, {p::speed, 2}, {p::stop, 2.5}, {p::layerQ, 45}, {p::hiss, 0.15}};
 inline const Preset kPresets[] = {
   {"Desert sand, very well sorted: in step", nullptr, 0},
-  {"A slow slide, at the threshold", kPreset1, 1},
-  {"Moderately sorted: a rougher song", kPreset2, 1},
-  {"Poorly sorted: it only roars", kPreset3, 1},
-  {"Damp after rain: the song dies", kPreset4, 1},
-  {"Short collisions: a buzzing boom", kPreset5, 1},
-  {"Long collisions: a pure hum", kPreset6, 1},
-  {"A long avalanche, slow to stop", kPreset7, 1},
-  {"A layered dune (Vriend): the waveguide sings", kPreset8, 1},
-  {"A leaky layer: a breathy drone", kPreset9, 2},
-  {"No hiss: only the song", kPreset10, 1},
+  {"Dune bass: a pure hum that stops at once", kPreset1, 5},
+  {"Buzzing drone: short knocks, perfect sand", kPreset2, 5},
+  {"Breathy organ: a layer that traps its waves", kPreset3, 5},
+  {"Shimmering choir: grains half in step", kPreset4, 5},
+  {"Desert wind: an avalanche with no edge", kPreset5, 5},
+  {"Short knocks, dead stop: a bass to play tunes on", kPreset6, 5},
+  {"Wet sand shaker: only the rustle", kPreset7, 4},
+  {"Tarfaya, Morocco: one clear note (G♯2)", kPreset8, 5},
+  {"Al-Askharah, Oman: mixed sand, many notes", kPreset9, 5},
+  {"Oman’s sand, sieved, in the laboratory", kPreset10, 4},
+  {"Squeaking beach: short, high footsteps", kPreset11, 5},
+  {"An ordinary dune: a rush of sand and no song", kPreset12, 4},
+  {"Drums in the sand", kPreset13, 5},
+  {"Propeller plane: loud, buzzing, all in step", kPreset14, 5},
+  {"A cello’s open string, far away", kPreset15, 7},
+  {"Just under the threshold: it only mutters", kPreset16, 1},
+  {"Just over the threshold: the grains fall in step", kPreset17, 1},
+  {"A long avalanche, slow to stop", kPreset18, 1},
+  {"Landslide: a coarse roar, slow to settle", kPreset19, 5},
+  {"Lean on the key: a hiss that breaks into song", kPreset20, 4},
+  {"Moderately sorted: a rougher song", kPreset21, 1},
+  {"Poorly sorted: it only roars", kPreset22, 1},
+  {"Badly sorted sand, run fast enough to sing", kPreset23, 2},
+  {"Sieved sand: slow, and in step at once", kPreset24, 2},
+  {"Damp after rain: the song dies", kPreset25, 1},
+  {"Damp sand, run fast: the song comes back", kPreset26, 2},
+  {"Short collisions: a buzzing boom", kPreset27, 1},
+  {"Long collisions: a pure hum", kPreset28, 1},
+  {"No hiss: only the song", kPreset29, 1},
+  {"Dumont Dunes’ layer: the waveguide sings", kPreset30, 1},
+  {"The same slow slide on a layered dune: it sings", kPreset31, 3},
+  {"A leaky layer: a breathy drone", kPreset32, 2},
+  {"Sliding down Dumont’s face at 2 m/s", kPreset33, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::sorting}, {109, p::damp}, {111, p::speed}, {113, p::contact}, {114, p::push}};
@@ -130,7 +176,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key an avalanche down a desert dune’s slip face, booming as the dunes of Morocco, Chile and Nevada do: the sheared grains fall into step, their note set by their size, or a buried layer rings as a waveguide. How dunes sing is still argued over, so it plays both.", .auSubtype = "Dune",
     .vst3Id = {0x1b, 0x12, 0x53, 0xc1, 0x6f, 0x09, 0xcd, 0x22, 0x34, 0x8b, 0xf7, 0x68, 0x91, 0x95, 0xe4, 0x7c},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 11,
+    .presets = kPresets, .presetCount = 34,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::push, .modWheelMax = 1,

@@ -17,7 +17,9 @@
      away from the button at the left of their bar. Above the controls, the instrument’s views (the shown part’s):
      its own page from the site, served from the plugin (editor.h), in a frame that shows only them
      (shared/in-plugin.js), fed by the plugin’s sound and its engine’s messages; the Views button
-     folds them away, and the handle under them shares the height with the controls. Opened as a
+     folds them away, and the handle under them shares the height with the controls. Last among the
+     controls, MPE and faders, a card that folds: what a controller’s faders and pad and each way of
+     touching a key move (shared/moves.js, moves.h), with a mark on every slider a finger moves. Opened as a
      file, it plays a made-up instrument, to work on it in a browser (?suite: as the Forte app);
      served with the site (npm run serve) as native/plugin/editor.html?instrument=<slug>, that
      instrument’s WebAssembly engine, views and all. -->
@@ -227,6 +229,29 @@
   input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 4px 0 0; background: transparent; cursor: pointer; }
   input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill, 0%), #34343c var(--fill, 0%)); }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #f2f2f4; border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); }
+  /* where a finger has taken it (shared/moves.js markSlider): a bright line at each one's place, the track lit
+     between it and the thumb, which stays where it is set; the value, bright too, says what it is there */
+  :root { --mark: #fff; --mark-glow: color-mix(in srgb, var(--accent) 45%, rgb(255 255 255 / 0.55)); }
+  .param[data-moved] input[type=range] { background: var(--marks, none); }
+  .param[data-moved] input[type=range]::-webkit-slider-runnable-track { background: var(--marks, none), var(--trail, none), linear-gradient(to right, var(--accent) var(--fill, 0%), #34343c var(--fill, 0%)); }
+  .param[data-moved] .val { color: var(--mark); }
+  /* what the faders, the pad and MPE move (movesGroup): a slot's name and its dropdown on one line; under a
+     dimension's, how far it takes the control chosen for it, and what it does here */
+  .forte-moves > summary { list-style: none; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); cursor: pointer; }
+  .forte-moves > summary::-webkit-details-marker { display: none; }
+  .forte-moves > summary::after { content: "▾"; }
+  .forte-moves:not([open]) > summary::after { content: "▸"; }
+  .forte-moves[open] > summary { margin-bottom: 4px; }
+  .forte-move-param { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; column-gap: 8px; }
+  .forte-move-param > :is(.forte-reach, .forte-move-what) { grid-column: 1 / -1; }
+  .param select.forte-move { margin-top: 0; min-width: 0; }
+  .forte-move-what { margin: 2px 0 0; font-size: 11px; line-height: 1.35; color: var(--muted); }
+  .forte-reach { display: grid; grid-template-columns: auto minmax(40px, 1fr) minmax(0, auto); align-items: center; column-gap: 8px; margin-top: 4px; color: var(--muted); }
+  .forte-reach[hidden] { display: none; }
+  .forte-reach input[type=range] { margin: 0; }
+  .forte-reach .val { min-width: 7ch; text-align: right; }
+  .forte-move-reset { margin-top: 6px; }
+  .forte-move-reset:disabled { opacity: 0.45; cursor: default; }
   input[type=range]:focus-visible { outline: none; }
   input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent-2); }
   input[type=checkbox] {
@@ -262,6 +287,15 @@
   .bk.down.other { background: var(--held); }
   .wk .c-label { position: absolute; bottom: 18px; color: #8a8a85; font-size: 9px; }
   .k-label { pointer-events: none; }
+  /* a key held down that plays nothing: hatched and outlined, not lit, with its note's name; off the screen, its
+     name at the edge it lies beyond (as the pages', shared/keyboard.js silent) */
+  .wk.silent { background: repeating-linear-gradient(-45deg, #dcdcd8 0 4px, #a9a9a6 4px 8px); box-shadow: inset 0 0 0 2px #55555e; }
+  .bk.silent { background: repeating-linear-gradient(-45deg, #2b2b30 0 3px, #6a6a74 3px 6px); box-shadow: inset 0 0 0 2px #c9c9d2; }
+  .silent .c-label { display: none; }
+  .s-label { position: absolute; bottom: 17px; padding: 0 2px; border-radius: 3px; background: #26262c; color: #fff; font-size: 9px; font-weight: 600; line-height: 12px; white-space: nowrap; pointer-events: none; }
+  .kb-beyond { position: absolute; top: 6px; z-index: 3; padding: 2px 7px; border: 1px solid #c9c9d2; border-radius: 5px; background: #26262c; color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
+  .kb-beyond.low { left: 4px; }
+  .kb-beyond.high { right: 4px; }
 
   /* saving your own preset: a sheet over the window */
   #save { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(4, 4, 8, 0.66); }
@@ -436,6 +470,12 @@ async function set(i, x) {
   unnamed(i);
   const r = await forte('set', i, x);
   if (r) show(i, r.x, r.text);
+  // the views and the shortcuts follow the window's own controls too (the poll brings only what others changed)
+  if (r?.v !== undefined) {
+    texts[i] = r.text; naturals[i] = r.v;
+    follow();
+    for (const f of listeners) try { f({ p: [[i, r.x, r.text, r.v]], keys: last?.keys ?? [], vel: last?.vel ?? [], pedal: !!last?.pedal }); } catch { /* the views' trouble, not the window's */ }
+  }
   // one of the instrument's own moved by hand, with Morph on: the top is the sound as it is
   if (morph.on && i !== D.presets && ![morph.from, morph.to, morph.t].includes(i) && !OWN.includes(D.params[i]?.id)) forte('morphHere', i);
 }
@@ -445,14 +485,35 @@ async function set(i, x) {
 // of the plugin's: drawn here from the page's own code, in its group after the control before it
 // there, it sets the parameters it names as a hand would, and follows them as they move.
 let follow = () => {};
-async function buildShortcuts() {
+// the page's code for this instrument: its descriptor I, its parameters as this plugin numbers them (list, and
+// at: id → index), settings(), their values as the page has them (null until the plugin has said them), and
+// put(id, value), one of them set as a hand would. null: a window without the site's code, or with another's
+const pageCode = async () => {
   let I, list;
   try {
     ({ INSTRUMENT: I } = await import(`/${D.slug}/src/${D.slug}-instrument.js`));
-    list = (await import('/shared/wasm.js')).nativeParams(I);
-  } catch { return; } // (a window without the site's code)
-  if (list.some((p, i) => D.params[i]?.id !== p.id)) return; // not this plugin's parameters
+    list = (await import('/shared/wasm.js')).pluginParams(I);
+  } catch { return null; }
+  if (list.some((p, i) => D.params[i]?.id !== p.id)) return null; // not this plugin's parameters
   const at = new Map(list.map((p, i) => [p.id, i]));
+  const settings = () => { // from the plugin's: a choice's key, a toggle's state, a value as it is
+    if (list.some((p, i) => naturals[i] === undefined)) return null;
+    return Object.fromEntries(list.map((p, i) => [p.id, p.type === 'select' ? p.options[Math.round(naturals[i])]?.[0] : p.type === 'checkbox' ? naturals[i] > 0.5 : naturals[i]]));
+  };
+  const put = async (id, v) => {
+    const i = at.get(id), p = list[i];
+    if (i === undefined) return;
+    const x = p.type === 'select' ? Math.max(0, p.options.findIndex((o) => o[0] === v)) : p.type === 'checkbox' ? (v ? 1 : 0)
+      : p.log ? Math.log(v / p.min) / Math.log(p.max / p.min) : (v - p.min) / (p.max - p.min);
+    forte('gesture', i, 1);
+    const r = await forte('set', i, x);
+    forte('gesture', i, 0);
+    if (r) show(i, r.x, r.text);
+    naturals[i] = p.type === 'select' || p.type === 'checkbox' ? x : v;
+  };
+  return { I, list, at, settings, put };
+};
+function buildShortcuts({ I, settings, put }) {
   const shortcuts = [];
   for (const g of I.groups) g.params.forEach((s, k) => {
     const before = g.params.slice(0, k).reverse().find((q) => boxes.has(q.id));
@@ -472,26 +533,11 @@ async function buildShortcuts() {
       const P = settings();
       if (!P) return;
       unnamed();
-      for (const [id, v] of Object.entries(s.sets(el.value, P))) {
-        const i = at.get(id), p = list[i];
-        if (i === undefined) continue;
-        const x = p.type === 'select' ? Math.max(0, p.options.findIndex((o) => o[0] === v)) : p.type === 'checkbox' ? (v ? 1 : 0)
-          : p.log ? Math.log(v / p.min) / Math.log(p.max / p.min) : (v - p.min) / (p.max - p.min);
-        forte('gesture', i, 1);
-        const r = await forte('set', i, x);
-        forte('gesture', i, 0);
-        if (r) show(i, r.x, r.text);
-        naturals[i] = p.type === 'select' || p.type === 'checkbox' ? x : v;
-      }
+      for (const [id, v] of Object.entries(s.sets(el.value, P))) await put(id, v);
       follow();
     });
     shortcuts.push({ s, el });
   });
-  // the page's values, from the plugin's (a choice's key, a toggle's state, a value as it is)
-  const settings = () => {
-    if (list.some((p, i) => naturals[i] === undefined)) return null;
-    return Object.fromEntries(list.map((p, i) => [p.id, p.type === 'select' ? p.options[Math.round(naturals[i])]?.[0] : p.type === 'checkbox' ? naturals[i] > 0.5 : naturals[i]]));
-  };
   // each names what the settings are now, among the options it offers with them (offers(value, P)), named as
   // they say (optionName(value, P))
   follow = () => {
@@ -504,6 +550,75 @@ async function buildShortcuts() {
   };
   follow();
 }
+
+// ---- MPE and faders: what a controller's faders and pad and the five dimensions of a held key move
+// (native/plugin/moves.h), with the page's own dropdowns and words (shared/moves.js), in a card that folds;
+// and on every slider a mark where a finger has taken it (poll()'s touch), its value reading what it is there.
+let moved = () => {}; // hears every poll
+async function buildMoves({ I, list, at, settings, put }) {
+  const { createMoves, movesGroup, markSlider, SLOTS } = await import('/shared/moves.js');
+  const first = Object.fromEntries(list.map((p) => [p.id, p.def]));
+  const P = () => settings() ?? first, own = (id) => values[D.params.findIndex((p) => p.id === id)];
+  const moves = createMoves({
+    I, P, store: '', shown: (id) => { const p = list[at.get(id)]; return !!p && (!p.showIf || p.showIf(P())); },
+    set: (id, v) => { unnamed(at.get(id)); put(id, v); },
+    mode: () => ['auto', 'on', 'off'][own('mpe')] ?? 'auto', oneWay: () => (own('oneWaySlide') === 1 ? 'up' : 'both'),
+    chose: (id) => {
+      const c = moves.chosen[id], slot = SLOTS.findIndex((x) => x.id === id);
+      forte('move', slot, c === undefined ? -1 : c === '' ? -2 : at.get(c.param ?? c), c?.to ?? 0);
+    },
+  });
+  const card = movesGroup(moves);
+  delete card.dataset.off; // (the page's own toggle for it)
+  card.open = opened()['MPE and faders'] ?? false;
+  card.addEventListener('toggle', () => { opened()['MPE and faders'] = card.open; keep(); });
+  for (const h of card.querySelectorAll('.hint')) { h.parentElement.title = h.textContent; h.remove(); }
+  $('#groups').append(card);
+  const choice = boxes.get(I.mpe?.slide?.choice), its = choice?.closest('.group'); // what its own slide moves (2d CFTs): Slide's own choices here
+  choice?.remove();
+  if (its && !its.querySelector('.param')) its.remove();
+
+  const marked = new Set();
+  const sliders = (i) => (controls.get(i) ?? []).filter((c) => c.el.type === 'range' && c.val);
+  let listed = '';
+  moved = (r) => {
+    if (r.moves) {
+      const choices = {};
+      r.moves.forEach(([what, to], k) => {
+        const s = SLOTS[k];
+        if (what === -1 || (what >= 0 && !list[what])) return;
+        choices[s.id] = what < 0 ? '' : s.dim ? { param: list[what].id, to } : list[what].id;
+      });
+      moves.follow({ choices });
+    }
+    if (r.touch) moves.follow({ touch: r.touch });
+    if (r.p.length) { // the lists follow the settings
+      const now = P(), key = list.map((p) => (!p.showIf || p.showIf(now) ? 1 : 0)).join('') + ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn', 'mpe', I.mpe?.slide?.choice].map((id) => (id ? own(id) : '')).join();
+      if (key !== listed) { listed = key; moves.tell(); }
+    }
+    if (!r.moves && !r.touch && !(r.p.length && marked.size)) return;
+    const marks = moves.marks(), now = P();
+    for (const i of marked) if (!marks.has(list[i].id)) {
+      marked.delete(i);
+      for (const c of sliders(i)) {
+        const box = c.el.closest('.param');
+        for (const v of ['--marks', '--trail', '--ring']) box.style.removeProperty(v);
+        delete box.dataset.moved;
+        c.val.textContent = texts[i] ?? '';
+      }
+    }
+    for (const [id, m] of marks) {
+      const i = at.get(id), p = list[i];
+      for (const c of sliders(i)) {
+        marked.add(i);
+        markSlider(c.el.closest('.param'), m.at, values[i]);
+        c.val.textContent = p.fmt ? p.fmt(m.value, { ...now, [id]: m.value }) : String(m.value);
+      }
+    }
+  };
+  if (last) moved({ ...last, moves: known });
+}
+let known; // what each slot moves, as the plugin last said
 
 function build() {
   document.title = D.name;
@@ -799,6 +914,7 @@ function buildMorph(list) {
   // offers its custom configuration only while it is one
   const top = sec.querySelector('.top'), bottom = sec.querySelector('.bottom');
   for (const el of [top, bottom]) D.params[morph.from].choices.forEach((c, k) => el.appendChild(option(c, k)));
+  headPresets(top, bottom);
   for (const el of [top, bottom]) el.options[morph.custom].disabled = true;
   top.addEventListener('change', () => { top.blur(); if (+top.value !== morph.custom) { played = ''; set(D.presets, +top.value); } });
   bottom.addEventListener('change', () => { bottom.blur(); set(morph.to, +bottom.value); });
@@ -901,11 +1017,29 @@ const menu = $('#preset'), custom = document.createElement('option');
 const mineGroup = document.createElement('optgroup'), saveGroup = document.createElement('optgroup');
 let mine = [], folder = '', before = '';
 const option = (text, value) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
+// A menu's presets under their headings, for an instrument with many (2d CFTs): the page's code
+// has them (a preset's group), as it has the shortcuts above.
+async function headPresets(...menus) {
+  let presets;
+  try { presets = (await import(`/${D.slug}/src/${D.slug}-instrument.js`)).INSTRUMENT.presets ?? []; } catch { return; }
+  for (const el of menus) {
+    const v = el.value;
+    let under = null;
+    for (const pr of presets) {
+      const o = pr.group && [...el.children].find((x) => x.tagName === 'OPTION' && x.textContent === pr.name);
+      if (!o) continue;
+      if (under?.label !== pr.group) { under = document.createElement('optgroup'); under.label = pr.group; o.before(under); }
+      under.append(o);
+    }
+    el.value = v;
+  }
+}
 const mineValue = (u) => `u${u[2]}:${u[1]}`; // a preset of yours: its place in its file, and the file
 function buildPresets() {
   custom.value = ''; custom.textContent = 'Custom configuration'; custom.disabled = true; // the settings are no preset's
   menu.appendChild(custom);
   if (D.presets >= 0) D.params[D.presets].choices.forEach((c, k) => menu.appendChild(option(c, k)));
+  headPresets(menu);
   mineGroup.label = 'Your presets';
   saveGroup.label = 'Save';
   saveGroup.append(option('Save these settings…', 'save'), option('Open the presets folder', 'folder'));
@@ -1097,12 +1231,16 @@ function toast(text) {
 
 // ---- notes --------------------------------------------------------------------------------------
 const local = new Map(); // key → how many hands (pointer fingers, computer keys) hold it here
+const past = new Map();  // and the keys held here past those that play → how many hands
+let quiet = new Set();   // the keys the plugin says are held and play nothing (poll's quiet)
 let remote = new Set(), pedal = false, pedalHere = false;
 function down(key, vel) {
   if (learning) { learn(key); return; }
   if (key < LO || key > HI) { // a computer key past the keys that play (every part's)
     const closed = !many() && D.compass && !(values[D.compass[2]] > 0.5) && key >= D.keyLo && key <= D.keyHi;
     toast(rangeWarning(key, LO, HI, { open: closed ? D.params[D.compass[2]]?.label ?? '' : '' }));
+    past.set(key, (past.get(key) || 0) + 1);
+    paintKey(key); beyond();
     return;
   }
   const n = (local.get(key) || 0) + 1;
@@ -1111,6 +1249,12 @@ function down(key, vel) {
   paintKey(key);
 }
 function up(key) {
+  if (past.has(key)) {
+    const n = past.get(key) - 1;
+    if (n > 0) past.set(key, n); else past.delete(key);
+    paintKey(key); beyond();
+    return;
+  }
   const n = (local.get(key) || 0) - 1;
   if (n > 0) { local.set(key, n); return; }
   local.delete(key);
@@ -1118,13 +1262,16 @@ function up(key) {
   paintKey(key);
 }
 function setPedal(on) { pedal = pedalHere = on; forte('pedal', on ? 1 : 0); if (D.space !== 'switch') $('#pedal').setAttribute('aria-pressed', String(on)); }
-function panic() { local.clear(); held.clear(); forte('panic'); pedal = pedalHere = false; $('#pedal').setAttribute('aria-pressed', 'false'); paintAll(); }
+function panic() { local.clear(); past.clear(); held.clear(); forte('panic'); pedal = pedalHere = false; $('#pedal').setAttribute('aria-pressed', 'false'); paintAll(); }
 
 // ---- the keyboard (shared/keyboard.js): a window onto the range that fits the width ------------
 const kbRoot = $('#keyboard');
 let wLo = 48, wHi = 84, base = 48;
 const els = new Map();
-const isDown = (m) => local.has(m) || remote.has(m);
+// a key held that sounds, and one held that plays nothing (past every part's keys, or without a sound
+// with these settings)
+const isDown = (m) => !quiet.has(m) && (remote.has(m) || (local.has(m) && (!many() || parts.some((p) => plays(p, m)))));
+const isSilent = (m) => !isDown(m) && (quiet.has(m) || past.has(m) || local.has(m) || remote.has(m));
 // the part whose colour a held key shows: the one shown if it plays it, else the first that does
 function holder(m) {
   if (!many()) return focus;
@@ -1136,11 +1283,27 @@ function paintKey(m) {
   const el = els.get(m);
   if (!el) return;
   const down = isDown(m), j = down ? holder(m) : focus;
+  const silent = isSilent(m);
   el.classList.toggle('down', down);
+  el.classList.toggle('silent', silent);
+  let s = el.querySelector('.s-label');
+  if (silent && !s) { s = document.createElement('span'); s.className = 's-label'; s.textContent = noteName(m); el.appendChild(s); }
+  else if (!silent) s?.remove();
   el.classList.toggle('other', j !== focus);
   if (j !== focus) { el.style.setProperty('--held', parts[j].accent); el.style.setProperty('--held-down', lighter(parts[j].accent, 0.55)); }
 }
-function paintAll() { for (const m of els.keys()) paintKey(m); }
+function paintAll() { for (const m of els.keys()) paintKey(m); beyond(); }
+// the silent keys held that are not on screen, named at the edge they lie beyond, the nearest first
+function beyond() {
+  const off = [...new Set([...quiet, ...past.keys(), ...local.keys()])].filter((m) => (m < wLo || m > wHi) && isSilent(m)).sort((a, b) => a - b);
+  for (const [side, keys] of [['low', off.filter((m) => m < wLo).reverse()], ['high', off.filter((m) => m > wHi)]]) {
+    let tag = kbRoot.querySelector(`.kb-beyond.${side}`);
+    if (!keys.length) { tag?.remove(); continue; }
+    if (!tag) { tag = document.createElement('span'); tag.className = `kb-beyond ${side}`; kbRoot.appendChild(tag); }
+    const names = keys.slice(0, 3).map(noteName).join(' ') + (keys.length > 3 ? ' …' : '');
+    tag.textContent = side === 'low' ? `← ${names}` : `${names} →`;
+  }
+}
 function labels() {
   const map = new Map();
   LOW_LBL.forEach((l, i) => map.set(base + i, l));
@@ -1171,6 +1334,7 @@ function buildKeys() {
     kbRoot.appendChild(el); els.set(m, el);
     paintKey(m);
   }
+  beyond();
   $('#range').textContent = `${noteName(wLo)}–${noteName(wHi)}`;
   $('#down').disabled = wLo <= LO; $('#up').disabled = wHi >= HI;
 }
@@ -1302,6 +1466,8 @@ async function poll() {
     if (r) {
       for (const [i, x, text, v] of r.p) { show(i, x, text); texts[i] = text; naturals[i] = v; }
       if (r.p.length) follow();
+      if (r.moves) known = r.moves;
+      moved(r);
       if (r.named !== undefined) { named = r.named; yours = !!r.mine; menuShown(); } // which preset the sound is (plugin.cpp named())
       last = r;
       for (const f of listeners) try { f(r); } catch { /* the views' trouble, not the window's */ }
@@ -1309,12 +1475,15 @@ async function poll() {
       const nextParts = (r.parts ?? []).map((a) => new Set(a));
       const next = r.parts ? new Set(r.parts.flat()) : new Set(r.keys);
       const was = (j, m) => partKeys[j]?.has(m) ?? false;
-      const changed = new Set([...next, ...remote].filter((k) => next.has(k) !== remote.has(k) || nextParts.some((q, j) => q.has(k) !== was(j, k))));
+      const hush = new Set(r.quiet ?? []), hushed = [...hush].filter((k) => !quiet.has(k));
+      const changed = new Set([...next, ...remote, ...hush, ...quiet].filter((k) => next.has(k) !== remote.has(k) || hush.has(k) !== quiet.has(k) || nextParts.some((q, j) => q.has(k) !== was(j, k))));
       // a MIDI key struck while a card waits for one
       if (learning) { const k = [...next].find((m) => !remote.has(m) && !local.has(m)); if (k !== undefined) learn(k); }
-      remote = next; partKeys = nextParts;
+      remote = next; partKeys = nextParts; quiet = hush;
       for (const k of changed) paintKey(k);
+      if (changed.size) beyond();
       missed(r);
+      if (hushed.some((k) => next.has(k))) toast('This key plays nothing with these settings.'); // (the plugin plays it, to no sound)
       if (D.space && D.space !== 'switch' && r.pedal !== pedal) { pedal = r.pedal; $('#pedal').setAttribute('aria-pressed', String(pedal)); }
     }
   } catch { /* the plugin went away */ }
@@ -1367,6 +1536,8 @@ async function showViews(on) {
       listeners.push(f);
       f({ p: D.params.map((_, i) => [i, values[i], texts[i] ?? '', naturals[i]]).filter((e) => e[3] !== undefined), keys: last?.keys ?? [], vel: last?.vel ?? [], pedal: !!last?.pedal });
     },
+    // a view moved a control by hand (shared/handles.js), as a control here would
+    set(i, x) { set(i, x); }, gesture(i, on) { forte('gesture', i, on ? 1 : 0); }, note(key, vel) { if (vel > 0) down(key, vel); else up(key); },
   };
   const frame = document.createElement('iframe');
   frame.title = `${D.name}: the views`;
@@ -1415,7 +1586,7 @@ function setupViews() {
   // the computer's lower row starts on C3, or the first C the instrument has
   base = 48 >= LO && 48 <= HI - 12 ? 48 : Math.min(Math.ceil(LO / 12) * 12, Math.max(LO, HI - 12));
   build();
-  buildShortcuts();
+  pageCode().then((page) => { if (!page) return; buildShortcuts(page); return buildMoves(page); }).catch((e) => console.error(e));
   layoutKeys();
   setupViews();
   poll();
@@ -1563,10 +1734,10 @@ function siteForte(slug) {
   let ready = null;
   const load = async () => {
     const { INSTRUMENT: I } = await import(`/${slug}/src/${slug}-instrument.js`);
-    const { nativeParams } = await import('/shared/wasm.js');
+    const { pluginParams } = await import('/shared/wasm.js');
     const E = (await import(I.wasm.module))[I.wasm.name];
     await E.ready();
-    const fs = 48000, e = new E(fs), x = E.exports, list = nativeParams(I);
+    const fs = 48000, e = new E(fs), x = E.exports, list = pluginParams(I);
     const params = list.map((p) => ({
       id: p.id, label: p.label, group: (I.groups.find((g) => g.params.includes(p)) || {}).title || 'Sound',
       kind: p.type === 'select' ? 'choice' : p.type === 'checkbox' ? 'toggle' : 'continuous', perform: !!p.perform,
@@ -1586,6 +1757,9 @@ function siteForte(slug) {
       springs: { data: (s) => s.data },
     }[slug];
     let pedal = false, viewsOn = false;
+    // what the faders and MPE move, kept as the plugin keeps it; a key held from here leans, strikes and lifts, but the sound here isn't moved
+    const choices = Array.from({ length: 10 }, () => [-1, 0]), lean = new Map();
+    let told = false, amounts = [0, 0, 0, 0, 0];
     const L = new Float32Array(128), R = new Float32Array(128);
     let t0 = performance.now(), done = 0;
     setInterval(() => { // play what the time since asks for
@@ -1609,8 +1783,13 @@ function siteForte(slug) {
     const text = (p, v) => (p.type === 'select' ? p.options.find((o) => o[0] === v)?.[1] ?? '' : p.type === 'checkbox' ? (v ? 'on' : 'off') : p.fmt ? p.fmt(v) : String(v));
     return async (m, ...a) => {
       if (m === 'describe') return { slug, name: I.name || slug, version: 'site', accent: getComputedStyle(document.documentElement).getPropertyValue('--accent'), keyLo: I.range?.[0] ?? 21, keyHi: I.range?.[1] ?? 108, space: I.space || '', presets: -1, page: `${slug}/index.html`, params };
-      if (m === 'set') { const p = list[a[0]]; P[p.id] = from(p, a[1]); e.setParams(P); return { x: along(p, P[p.id]), text: text(p, P[p.id]) }; }
-      if (m === 'note') { if (a[1] > 0) { keys.set(a[0], a[1]); e.noteOn(a[0], a[1]); } else { keys.delete(a[0]); e.noteOff(a[0], -1); } return null; }
+      if (m === 'set') { const p = list[a[0]]; P[p.id] = from(p, a[1]); e.setParams(P); return { x: along(p, P[p.id]), text: text(p, P[p.id]), v: native(p, P[p.id]) }; }
+      if (m === 'note') {
+        if (a[1] > 0) { keys.set(a[0], a[1]); e.noteOn(a[0], a[1]); lean.set(a[0], 0); amounts[0] = a[1]; } else { keys.delete(a[0]); e.noteOff(a[0], -1); lean.delete(a[0]); }
+        return null;
+      }
+      if (m === 'pressure') { if (lean.has(a[0])) lean.set(a[0], a[1]); return null; }
+      if (m === 'move') { choices[a[0]] = [a[1], a[2]]; return null; }
       if (m === 'pedal') { pedal = !!a[0]; e.setSustain?.(pedal); return null; }
       if (m === 'panic') { keys.clear(); e.allNotesOff?.(); return null; }
       if (m === 'views') { viewsOn = !!a[0]; heard.length = raw.length = rawData.length = 0; ATTACH?.listen?.(viewsOn); return { fs }; }
@@ -1618,6 +1797,9 @@ function siteForte(slug) {
         const p = [];
         list.forEach((q, i) => { const v = native(q, P[q.id]); if (v !== sent[i]) { sent[i] = v; p.push([i, along(q, P[q.id]), text(q, P[q.id]), v]); } });
         const r = { p, keys: [...keys.keys()], vel: [...keys.values()], pedal };
+        amounts[3] = Math.max(0, ...lean.values());
+        if (!told) { told = true; r.moves = choices; }
+        r.touch = { f: [...lean.values()].map((x) => [0, 0, x]), a: amounts, ch: 0 };
         if (viewsOn) { r.m = raw.splice(0); r.md = rawData.splice(0); r.s = b64(heard.splice(0)); }
         return r;
       }

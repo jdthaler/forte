@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 // Folk and Ward's (1957) words for a sand's sorting, by its spread in φ units
@@ -60,15 +61,50 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Desert sand, very well sorted: in step', p: {} },
-  { name: 'A slow slide, at the threshold', p: { speed: 0.4 } },
-  { name: 'Moderately sorted: a rougher song', p: { sorting: 0.6 } },
-  { name: 'Poorly sorted: it only roars', p: { sorting: 1.2 } },
-  { name: 'Damp after rain: the song dies', p: { damp: 0.3 } },
-  { name: 'Short collisions: a buzzing boom', p: { contact: 0.12 } },
-  { name: 'Long collisions: a pure hum', p: { contact: 0.45 } },
-  { name: 'A long avalanche, slow to stop', p: { stop: 2.5 } },
-  { name: 'A layered dune (Vriend): the waveguide sings', p: { theory: 'layer' } },
-  { name: 'A leaky layer: a breathy drone', p: { theory: 'layer', layerQ: 8 } },
-  { name: 'No hiss: only the song', p: { hiss: 0 } },
+  ...under('Voices to play', [
+    { name: 'Desert sand, very well sorted: in step', p: {} },
+    { name: 'Dune bass: a pure hum that stops at once', p: { contact: 0.5, sorting: 0.1, hiss: 0, stop: 0.12, speed: 1.3 } },
+    { name: 'Buzzing drone: short knocks, perfect sand', p: { contact: 0.1, sorting: 0.1, hiss: 0.15, speed: 1.4, stop: 0.3 } },
+    { name: 'Breathy organ: a layer that traps its waves', p: { theory: 'layer', layerQ: 100, hiss: 0.05, stop: 0.15, speed: 1.3 } },
+    { name: 'Shimmering choir: grains half in step', p: { sorting: 0.9, speed: 1.1, contact: 0.35, hiss: 0.1, stop: 1.2 } },
+    { name: 'Desert wind: an avalanche with no edge', p: { theory: 'layer', layerQ: 5, hiss: 0.6, stop: 3, speed: 0.9 } },
+    { name: 'Short knocks, dead stop: a bass to play tunes on', p: { sorting: 0.12, contact: 0.14, hiss: 0, stop: 0.12, speed: 1.3 } },
+    { name: 'Wet sand shaker: only the rustle', p: { damp: 1, hiss: 1, speed: 2.5, stop: 0.1 } },
+  ]),
+  ...under('Dunes and beaches', [
+    { name: 'Tarfaya, Morocco: one clear note (G♯2)', p: { sorting: 0.1, contact: 0.2, speed: 0.7, stop: 1.2, hiss: 0.2 } },
+    { name: 'Al-Askharah, Oman: mixed sand, many notes', p: { sorting: 0.52, contact: 0.2, speed: 0.7, stop: 1.2, hiss: 0.35 } },
+    { name: 'Oman’s sand, sieved, in the laboratory', p: { sorting: 0.13, contact: 0.35, stop: 0.15, hiss: 0.05 } },
+    { name: 'Squeaking beach: short, high footsteps', p: { stop: 0.1, sorting: 0.15, speed: 2.2, contact: 0.12, hiss: 0.1 } },
+    { name: 'An ordinary dune: a rush of sand and no song', p: { sorting: 1.5, damp: 0.15, hiss: 1, speed: 2.5 } },
+  ]),
+  ...under('What the song is likened to', [
+    { name: 'Drums in the sand', p: { sorting: 0.6, contact: 0.1, speed: 1.3, stop: 2, hiss: 0.1 } },
+    { name: 'Propeller plane: loud, buzzing, all in step', p: { contact: 0.1, sorting: 0.2, speed: 1.8, hiss: 0.15, stop: 1.5 } },
+    { name: 'A cello’s open string, far away', p: { sorting: 0.15, contact: 0.5, speed: 0.7, stop: 2, hiss: 0, venue: 'hall', room: 0.4 } },
+  ]),
+  ...under('How the sand slides', [
+    { name: 'Just under the threshold: it only mutters', p: { speed: 0.3 } },
+    { name: 'Just over the threshold: the grains fall in step', p: { speed: 0.4 } },
+    { name: 'A long avalanche, slow to stop', p: { stop: 2.5 } },
+    { name: 'Landslide: a coarse roar, slow to settle', p: { sorting: 1.5, speed: 2.2, contact: 0.12, stop: 3, hiss: 0.7 } },
+    { name: 'Lean on the key: a hiss that breaks into song', p: { sorting: 0.6, speed: 2.2, velocity: 0.3, hiss: 1, stop: 1 } },
+  ]),
+  ...under('Sand and water', [
+    { name: 'Moderately sorted: a rougher song', p: { sorting: 0.6 } },
+    { name: 'Poorly sorted: it only roars', p: { sorting: 1.2 } },
+    { name: 'Badly sorted sand, run fast enough to sing', p: { sorting: 1.2, speed: 2.2 } },
+    { name: 'Sieved sand: slow, and in step at once', p: { sorting: 0.1, speed: 0.4 } },
+    { name: 'Damp after rain: the song dies', p: { damp: 0.3 } },
+    { name: 'Damp sand, run fast: the song comes back', p: { damp: 0.25, speed: 2.5 } },
+    { name: 'Short collisions: a buzzing boom', p: { contact: 0.12 } },
+    { name: 'Long collisions: a pure hum', p: { contact: 0.45 } },
+    { name: 'No hiss: only the song', p: { hiss: 0 } },
+  ]),
+  ...under('The other theory: the dune’s layer', [
+    { name: 'Dumont Dunes’ layer: the waveguide sings', p: { theory: 'layer' } },
+    { name: 'The same slow slide on a layered dune: it sings', p: { theory: 'layer', speed: 0.3, layerQ: 60 } },
+    { name: 'A leaky layer: a breathy drone', p: { theory: 'layer', layerQ: 8 } },
+    { name: 'Sliding down Dumont’s face at 2 m/s', p: { theory: 'layer', speed: 2, stop: 2.5, layerQ: 45, hiss: 0.15 } },
+  ]),
 ];

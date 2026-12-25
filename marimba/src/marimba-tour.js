@@ -41,7 +41,8 @@ But mode 2 rocks the bar about its centre, where the mouth sits: one half pushes
   {
     title: 'Mallets',
     views: ['Bar and modes', 'Spectrum'],
-    preset: 'Soft yarn: dark and round',
+    preset: 'Marimba: medium yarn mallets',
+    set: { hardness: 80, mass: 20 },
     play: [chord('C4 E4 G4', { dur: 2.2, vel: 0.8 }), { at: 2.3, set: { hardness: 12000, mass: 12 } }, chord('C4 E4 G4', { at: 2.4, dur: 2.2, vel: 0.8 })],
     text: `A mallet head is a spring that stiffens as it is squashed. A soft yarn head stays on the bar for over a millisecond, longer than a period of the upper modes, and wakes only the fundamental. A hard plastic one leaves in a fraction of that and rings everything: the **contact time** in the bar view sets the colour as much as the cut does.`,
   },

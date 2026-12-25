@@ -25,6 +25,7 @@ export const INSTRUMENT = {
   aftertouch: 'a firm press: a bow on the bar holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // F3–F6, 53–89, until Full range opens the rest
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
+  partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'speed',                    // CC1: the motor's speed
   faders: ['hardness', 'gap', 'damp', 'strike', 'speed'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/vibraphone), built as WebAssembly. The page

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './pulsars-instrument.js';
 import { wasmModel } from './pulsars-wasm.js';
@@ -65,9 +66,11 @@ function hull(pts) {
   for (const q of p.reverse()) { while (hi.length > 1 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
   return lo.slice(0, -1).concat(hi.slice(0, -1));
 }
+const beamHands = handles(shell, $('#beam'));
 animate(() => {
   const { ctx, w, h } = fit($('#beam'));
   ctx.clearRect(0, 0, w, h);
+  beamHands.begin(ctx);
   if (!geo || !prof) return;
   const cx = w * 0.42, cy = h * 0.52, Lb = Math.max(10, Math.min(w * 0.36, h * 0.44)), rs = Math.max(4, Lb * 0.12);
   const phi = 2 * Math.PI * (((performance.now() - t0) / 1000) * STROBE % 1);
@@ -112,6 +115,10 @@ animate(() => {
   ctx.beginPath(); ctx.arc(...end, 4 + 8 * lit, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   ctx.fillText('to the Earth', end[0] - 26, end[1] - 12);
+  // the magnetic axis as it swings past the Earth's side, and the sightline: each by its angle from the spin axis
+  const from = (x, y) => Math.max(0, Math.atan2(x - cx, cy - y)), axis = proj([1.1 * Math.sin(al), 0, 1.1 * Math.cos(al)]);
+  beamHands.handle({ x: axis[0], y: axis[1], params: ['alpha'], set: (x, y) => ({ alpha: from(x, y) * DEG }) });
+  beamHands.handle({ x: end[0], y: end[1], params: ['sightline'], set: (x, y) => ({ sightline: (from(x, y) - al) / rho }) });
   ctx.fillText(`α ${(al * DEG).toFixed(0)}°  ζ ${(ze * DEG).toFixed(0)}°  ρ ${(rho * DEG).toFixed(0)}°`, 6, h - 6);
   ctx.fillText(`strobed: ${STROBE} turns a second shown, ${fmtF(geo.f)} really`, 6, 12);
 }, $('#beam'));

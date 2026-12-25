@@ -2,8 +2,9 @@
 // instruments a query and the chosen filter options match, and where to mark what matched.
 //
 // A query matches an instrument when each of its words starts a word somewhere in the
-// instrument's name, what it is after, its tagline, its physics or its section, ignoring case
-// and accents ("karman" finds Kármán, "rhodes" the Tine Piano). A word of four letters or more
+// instrument's name, what it is after, its tagline, its physics, its section or the other words
+// people look for it by (ALSO), ignoring case and accents ("karman" finds Kármán, "rhodes" the
+// Tine Piano, "theremin" the Ondes Martenot). A word of four letters or more
 // that starts no word of any instrument is taken as a typing slip (correct): it stands for the
 // word starts one letter away (two from nine letters on), a letter wrong, missing, extra or two
 // swapped ("harpsicord", "vibrophone", "schroedinger"). The chosen options match when the
@@ -13,6 +14,66 @@ import { SECTIONS, FILTERS } from './registry.js';
 
 // The text a card shows, and so marks: the name, what it is after, the tagline, the physics.
 export const FIELDS = ['name', 'after', 'tagline', 'physics'];
+
+// What else people type for an instrument, which its card doesn't say: other names, what it is
+// close to where Forte hasn't the thing itself, where it is heard, what its physics is known for.
+export const ALSO = {
+  piano: 'grand piano, acoustic piano',
+  harpsichord: 'baroque, guitar',
+  pipes: 'church organ, cathedral, flute, recorder',
+  harmonium: 'concertina, harmonica, melodica, squeezebox',
+  vibraphone: 'vibes, jazz, mallets',
+  carillon: 'church bells, tower bells',
+  celesta: 'glockenspiel, Nutcracker, music box',
+  kalimba: 'thumb piano, music box',
+  steelpan: 'steel drums, Caribbean',
+  hydraulis: 'Roman, ancient, Greek',
+  brass: 'horn, tuba, cornet, wind',
+  drums: 'kettledrums, percussion, Indian',
+  marimba: 'mallets, percussion, balafon',
+  gamelan: 'Indonesia, gongs, percussion',
+  cimbalom: 'zither, santur, Hungarian',
+  saw: 'theremin, violin',
+  tubular: 'church bells, percussion',
+  fortepiano: 'Beethoven, Haydn, period piano',
+  grand: 'electric piano',
+  organ: 'jazz, gospel, rock, electric organ',
+  tines: 'electric piano, jazz',
+  reeds: 'electric piano, soul',
+  clavier: 'funk, guitar',
+  pianet: 'electric piano',
+  trautonium: 'synthesizer, theremin',
+  telharmonium: 'synthesizer',
+  resonator: 'EBow, sustainer',
+  ondes: 'theremin, Messiaen, synthesizer',
+  bowed: 'violin, cello, string orchestra, fiddle',
+  glass: 'wine glasses, singing bowl, glass harmonica',
+  hurdygurdy: 'fiddle, violin, bagpipes, folk, medieval',
+  calliope: 'circus, steamboat',
+  voice: 'choir, vocal, vowels, speech, soprano',
+  gongs: 'cymbal, tam-tam, percussion',
+  blackhole: 'gravitational waves, LIGO, relativity, astronomy',
+  quantum: 'atom',
+  stars: 'astronomy, astrophysics',
+  windharp: 'aeolian harp',
+  ring: 'synchrotron, particle accelerator',
+  cavity: 'particle accelerator, collider',
+  showers: 'LHC, particle physics, detector',
+  whistlers: 'lightning, magnetosphere, radio',
+  universe: 'big bang, cosmology, cosmic microwave background, CMB',
+  hydrogen: 'atom, spectroscopy',
+  project8: 'neutrino, tritium',
+  abracadabra: 'dark matter, axion',
+  tess: 'exoplanets, astronomy',
+  cuore: 'neutrino, double beta decay',
+  ionchain: 'quantum computer, trapped ions',
+  chladni: 'sand, violin plate',
+  planets: 'earthquake, seismology, Moon, Mars',
+  pulsars: 'neutron stars, astronomy',
+  nmr: 'MRI, magnetic resonance',
+  breitwigner: 'Higgs boson, particle physics',
+  '2dcft': 'string theory, conformal bootstrap, critical phenomena, statistical mechanics',
+};
 
 // Lower case, accents off, every character that is no letter or digit a space. `at[j]` is where
 // the folded text's j-th character came from in s, and at[length] is s.length.
@@ -57,7 +118,7 @@ const looked = new Map();
 function haystack(i) {
   if (!looked.has(i)) {
     const sec = SECTIONS.find((s) => s.id === i.section);
-    const all = [i.id, ...FIELDS.map((k) => i[k]), sec?.title, sec?.short].filter(Boolean).join(' · ');
+    const all = [i.id, ...FIELDS.map((k) => i[k]), sec?.title, sec?.short, ALSO[i.id]].filter(Boolean).join(' · ');
     looked.set(i, ` ${fold(all).text}`);
   }
   return looked.get(i);

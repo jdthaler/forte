@@ -22,7 +22,8 @@
 //                 the group says while showIf hides every one of its controls; stops: true (or stops(P), the
 //                 values the settings allow) on a slider that picks one of a few values clicks it into each,
 //                 on a scale that marks them
-//   presets       [{ name, p: { …overrides } }]   (and your own, and links: shared/user-presets.js)
+//   presets       [{ name, p: { …overrides }, group? }]   (group: its heading in the menu, where there are
+//                 many; and your own, and links: shared/user-presets.js)
 //   keep          param ids kept when switching presets (e.g. ['volume', 'room'])
 //   range         [lowest MIDI key, highest MIDI key]   (default [36, 96])
 //   compass       { keys: [lo, hi], param }: a historical compass inside `range`, the keys that play
@@ -47,9 +48,11 @@
 //                 engine so the audio thread needn't build it (e.g. a key's model, from its WebAssembly model)
 //   space         'sustain' (Space / CC64 = damper pedal, sent to the engine) | 'hold' (keys latch
 //                 while Space is down; shell sends the noteOffs on release) | null
+//   partPedal     true when the engine takes the pedal part way down (native/core forte/damper.h:
+//                 its felts rest lightly on what they damp), not only up or down from half way
 //   arrows        { param: id, step } — ↑/↓ nudge that parameter (by `step`; a log parameter by 1/24 of its range)
-//   modWheel      param id driven by MIDI CC1 (wheel at rest = the default, fully up = the maximum),
-//                 or { param, max } to stop short of the slider's maximum
+//   modWheel      param id driven by MIDI CC1 (wheel at rest = where the control stands, as a preset or a hand
+//                 set it, fully up = the maximum), or { param, max } to stop short of the slider's maximum
 //   holdHint      { text, ms } for an instrument that speaks only while a key is held: the first
 //                 time a key is let go within `ms` (default 300), `text` shows as a toast
 // Hooks (all optional, all in addition to the default engine messages):
@@ -73,14 +76,17 @@
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
+import { presetOptions } from './dropdown.js';
 import { trimGain, paramsStore } from './registry.js';
 import { controlOwns, unfocus } from './focus.js';
-import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelValue, SOFT_PEDAL, touched, createSostenuto, pageMpe, controllersOf, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
+import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelMove, SOFT_PEDAL, touched, createSostenuto, pageMpe, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
 import { attachPresets } from './user-presets.js';
+import { choosePreset } from './presets.js';
 import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
 import { dress, faceOf } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
+import { createMoves, markSlider, movesGroup, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
 
 const $ = (s) => document.querySelector(s);
@@ -142,13 +148,15 @@ export function createShell(cfg) {
   };
   // Settings the page froze at (a sum that never ends, say) would freeze it again at every load. So settings
   // are kept with a mark (UNSURE) that a timer takes off a second later, once the page has run on; the page
-  // takes it off too as it goes (pagehide). A load that finds it (the page stopped within that second and was
-  // reloaded or closed) starts from the defaults instead. (Not in a plugin's window: the host keeps its settings.)
+  // takes it off too as it goes (pagehide) or goes out of sight, where a phone may end it. A load that finds it
+  // (the page stopped within that second and was reloaded or closed) starts from the defaults instead, unless the
+  // mark is fresh: then another tab of this instrument put it there just now (a browser reopening its tabs), for
+  // nobody closes a frozen page that fast. (Not in a plugin's window: the host keeps its settings.)
   const UNSURE = `${STORE}/unsure`;
   let sureTimer = 0, distrusted = false;
   const unsure = () => {
     if (host) return;
-    try { localStorage.setItem(UNSURE, '1'); } catch { return; }
+    try { localStorage.setItem(UNSURE, String(Date.now())); } catch { return; }
     clearTimeout(sureTimer);
     sureTimer = setTimeout(sure, 1000);
   };
@@ -156,7 +164,8 @@ export function createShell(cfg) {
   const load = () => {
     let s = null;
     try {
-      if (!host && localStorage.getItem(UNSURE) && localStorage.getItem(STORE)) { distrusted = true; localStorage.removeItem(STORE); }
+      const mark = localStorage.getItem(UNSURE);
+      if (!host && mark && !(Math.abs(Date.now() - +mark) < 1500) && localStorage.getItem(STORE)) { distrusted = true; localStorage.removeItem(STORE); }
       s = JSON.parse(localStorage.getItem(STORE) || 'null');
     } catch { /* corrupt */ }
     const P = Object.fromEntries(ALL.map((p) => [p.id, s && p.id in s ? valid(p, s[p.id]) : p.def]));
@@ -167,8 +176,9 @@ export function createShell(cfg) {
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(shell.P)); unsure(); } catch { /* storage unavailable */ } };
   const forget = () => { try { localStorage.removeItem(STORE); } catch { /* storage unavailable */ } sure(); };
   addEventListener('pagehide', sure);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sure(); });
 
-  const shell = { P: load(), DEFAULTS, ALL, audio: null, base: cfg.base ?? 48, sustain: false };
+  const shell = { P: load(), DEFAULTS, ALL, audio: null, base: cfg.base ?? 48, sustain: false, pedal: 0 };
   const bounds = () => (cfg.compass && !shell.P[cfg.compass.param] ? cfg.compass.keys : RANGE);
   [LO, HI] = bounds();
   // never a whole row of computer keys out of range at the start either (as shiftOctave and rebound keep it)
@@ -234,7 +244,7 @@ export function createShell(cfg) {
       // posted in order (shell.post), so a quick note-off can never overtake its note-on.
       node.port.postMessage(paramsMessage());
       connectQuality(node, { toast }); // the device's Quality (shared/quality.js)
-      if (cfg.space === 'sustain') node.port.postMessage({ type: 'sustain', on: shell.sustain });
+      if (cfg.space === 'sustain') node.port.postMessage({ type: 'sustain', value: shell.pedal });
       if (ctx.state !== 'running') await ctx.resume();
       shell.audio = { ctx, node, tone: chain.tone, master: chain.master, roomGain: chain.roomGain, analyser, chain };
       shell.applyMix();
@@ -249,15 +259,26 @@ export function createShell(cfg) {
     return starting;
   };
   // swap: a preset's change, which the processor fades across so it doesn't click (shared/worklet.js)
-  const paramsMessage = (swap = false) => ({ type: 'params', P: { ...shell.P }, ...(swap && { swap }) });
+  // … as they are played: with what a fader-like dimension has moved, moved (shared/moves.js)
+  const paramsMessage = (swap = false) => ({ type: 'params', P: { ...moves.apply(shell.P) }, ...(swap && { swap }) });
   const sendParams = (swap) => shell.post(paramsMessage(swap));
   shell.sendParams = sendParams;
   shell.post = (m) => { if (host) return; if (shell.audio) shell.audio.node.port.postMessage(m); else if (starting) starting.then((a) => a.node.port.postMessage(m), () => {}); };
-  shell.applyMix = () => { if (shell.audio) shell.audio.chain.apply(shell.P, trimGain(cfg.id)); };
+  shell.applyMix = () => { if (shell.audio) shell.audio.chain.apply(moves.apply(shell.P), trimGain(cfg.id)); };
 
   // ---- notes ---------------------------------------------------------------
   // MPE: a member channel's bend, slide and pressure are its note's (a note-on's go with it)
-  const notes = pageMpe({ post: (m) => shell.post(m), params: () => shell.P, slide: slideOf(cfg), groups: cfg.groups });
+  // What a controller's faders and pad, and the notes' Strike, Glide, Slide, Press and Lift move, as the player
+  // chose it (shared/moves.js), with the marks on the sliders MPE has moved
+  let painting = 0;
+  const moves = createMoves({
+    I: cfg, P: () => (CON ? { ...shell.P, ...CON.get(shell.P) } : shell.P),
+    shown: (id) => !controls.get(id)?.wrap.hidden,
+    set: (id, v) => shell.setParam(id, v),
+    changed: () => { shell.applyMix(); sendParams(); },
+    paint: () => { painting ||= requestAnimationFrame(() => { painting = 0; showMarks(); }); },
+  });
+  const notes = pageMpe({ post: (m) => shell.post(m), params: () => shell.P, slide: slideOf(cfg), groups: cfg.groups, moves });
   shell.mpe = notes.mpe;
   // an instrument that speaks only while held says so the first time a key is let go too soon
   const pressedAt = new Map();
@@ -268,25 +289,43 @@ export function createShell(cfg) {
     const closed = cfg.compass && !shell.P[cfg.compass.param] && key >= RANGE[0] && key <= RANGE[1];
     toast(rangeWarning(key, LO, HI, { ...(midi && shiftOf()), open: closed ? ALL.find((p) => p.id === cfg.compass.param)?.label : '' }));
   }
+  // the keys held that play nothing (past the ends, or without a name) and how many hands hold each:
+  // the keyboard marks them, so a player sees where their hands are
+  const quiet = new Map();
+  function hush(key) { quiet.set(key, (quiet.get(key) || 0) + 1); shell.keys.silent(key, true); }
   // own: the note's own expression (MPE), posted just before it; without, a key that had some
   // starts plain again; midi: from a MIDI key
-  async function down(key, vel, own, midi = false) {
-    if (key < LO || key > HI) { outside(key, midi); return; }
-    if (named && !named.has(key)) { toast(cfg.silentKey?.(shell.P, key) ?? 'This key plays nothing with these settings.'); return; }
+  // hard: the strike, 0…1, where vel is in the engine's units
+  const velocityP = ALL.find((p) => p.id === 'velocity');
+  async function down(key, vel, own, midi = false, hard = velocityP ? sliderAt(velocityP, vel) : vel) {
+    if (key < LO || key > HI) { hush(key); outside(key, midi); return; }
+    if (named && !named.has(key)) { hush(key); toast(cfg.silentKey?.(shell.P, key) ?? 'This key plays nothing with these settings.'); return; }
     if (cfg.holdHint) pressedAt.set(key, performance.now());
     latched.delete(key); sost.strike(key);
-    sounding.set(key, (sounding.get(key) || 0) + 1);
+    // (hands already on it, silent until a setting gave it a sound, hold its note too)
+    sounding.set(key, (sounding.get(key) || 0) + (quiet.get(key) || 0) + 1);
+    if (quiet.delete(key)) shell.keys.silent(key, false);
     shell.keys.set(key, true);
     if (shell.audio) shell.startAudio(); // resumes a suspended context; no await, so order is kept
     else try { await shell.startAudio(); } catch { return; }
+    moves.strike(key, hard); moves.flush(); // (the engine has what the strike moved before the note)
     for (const m of notes.strike(key, own)) shell.post(m);
-    shell.post({ type: 'noteOn', key, velocity: vel, data: cfg.noteData?.(key, vel, shell.P, shell.audio.ctx.sampleRate) });
+    shell.post({ type: 'noteOn', key, velocity: vel, data: cfg.noteData?.(key, vel, moves.apply(shell.P), shell.audio.ctx.sampleRate) });
     cfg.onNoteOn?.(key, vel);
   }
   function up(key, velocity) { // velocity: a MIDI note-off's release velocity (0..1), if it sent one
+    if (quiet.has(key)) { // a key that never sounded (past the ends, or silent): Hold mustn't latch it
+      const n = quiet.get(key) - 1;
+      if (n > 0) { quiet.set(key, n); return; }
+      quiet.delete(key); shell.keys.silent(key, false);
+      if (!sounding.has(key)) moves.lift(key);
+      return;
+    }
+    if (!sounding.has(key)) { moves.lift(key); return; } // (Panic let it go already)
     const n = (sounding.get(key) || 0) - 1;
     if (n > 0) { sounding.set(key, n); return; }
     sounding.delete(key);
+    moves.lift(key, velocity);
     if (cfg.holdHint && !holdHinted && !shell.sustain && performance.now() - (pressedAt.get(key) ?? -Infinity) < (cfg.holdHint.ms ?? 300)) {
       holdHinted = true; toast(cfg.holdHint.text);
     }
@@ -307,17 +346,21 @@ export function createShell(cfg) {
   const setSostenuto = (on) => { for (const k of sost.set(on, [...sounding.keys(), ...latched])) if (!sounding.has(k)) release(k); };
   shell.noteOn = down; shell.noteOff = up;
   shell.activeKeys = () => [...new Set([...sounding.keys(), ...latched, ...sost.keys()])].sort((a, b) => a - b);
-  function setSustain(on) {
-    shell.sustain = on;
+  // the pedal, down (true) or up (false), or where a continuous one stands, 0 … 1: an engine whose
+  // dampers can rest part way takes that (native/core forte/damper.h); all else is on from half way
+  function setSustain(at) {
+    const on = at >= 0.5, turned = on !== shell.sustain;
+    shell.pedal = +at; shell.sustain = on;
+    if (cfg.space === 'sustain') shell.post({ type: 'sustain', value: shell.pedal });
+    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); // the on-screen pedal and Latch follow
+    if (!turned) return;
     const el = $('#hold');
     if (el) { el.textContent = on ? 'on' : 'off'; el.className = on ? 'on' : 'off'; }
-    if (cfg.space === 'sustain') shell.post({ type: 'sustain', on });
     if (cfg.space === 'hold' && !on) { for (const k of latched) { shell.keys.set(k, false); shell.post({ type: 'noteOff', key: k }); cfg.onNoteOff?.(k); } latched.clear(); }
     cfg.onSustain?.(on);
-    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: on })); // the on-screen pedal and Latch follow
   }
   // Panic lets go of everything, the pedal (and Latch) included
-  shell.panic = () => { sounding.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.sustain) setSustain(false); shell.post({ type: 'panic' }); cfg.onPanic?.(); };
+  shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); moves.panic(); cfg.onPanic?.(); };
 
   // ---- computer keyboard -----------------------------------------------------
   const codeToKey = (code) => { let i = LOW.indexOf(code); if (i >= 0) return shell.base + i; i = HIGH.indexOf(code); return i >= 0 ? shell.base + 12 + i : null; };
@@ -377,39 +420,54 @@ export function createShell(cfg) {
     }
   }
 
+  // aftertouch, a key's or (null) the channel's
+  function press(key, value) {
+    moves.press(key, value);
+    if (!moves.takes('press')) shell.post({ type: 'pressure', value, key });
+    cfg.onPressure?.(value, key);
+  }
+
   // ---- on-screen keyboard (multi-touch; shared/keyboard.js) ----------------------
+  if (cfg.partPedal) document.body.dataset.partPedal = '';
   if (cfg.space && !document.body.dataset.space) document.body.dataset.space = cfg.space === 'hold' ? 'Hold' : 'Sustain';
   shell.keys = createKeyboard($('#keyboard'), {
-    lo: LO, hi: HI, onDown: (k, f) => down(k, engineVelocity(0.2 + 0.8 * f)), onUp: up,
-    onPressure: (key, value) => { shell.post({ type: 'pressure', value, key }); cfg.onPressure?.(value, key); }, // as MIDI poly aftertouch
+    lo: LO, hi: HI, onDown: (k, f) => down(k, engineVelocity(0.2 + 0.8 * f), undefined, false, 0.2 + 0.8 * f), onUp: up,
+    onPressure: press, // as MIDI poly aftertouch
   });
 
   // ---- MIDI ----------------------------------------------------------------------
   function initMIDI() {
     startMIDI({ onMIDI, status: (t) => { if ($('#midi')) $('#midi').textContent = t; }, button: $('#midi-btn'), controllers: ccs });
   }
-  const ccs = controllersOf(cfg), ccLast = {}; // the descriptor's controllers and faders
+  const ccs = moves.map, ccLast = {}; // the descriptor's controllers, and the faders as the player has them
   pageMIDI({ onMIDI, controllers: ccs }); // a song played from a MIDI file (shared/songs.js) plays it as a keyboard would
   // a volume pedal (CC7) moves the Volume control, as the mod wheel moves its control (shared/midi.js)
   const volumeP = cfg.chain?.volume && ALL.find((q) => q.id === cfg.chain.volume);
   if (volumeP) volumePedal((v) => shell.setParam(volumeP.id, pedalVolume(volumeP, v)));
+  // the mod wheel's rest and what it set (wheelMove), kept with the settings: a page left with the
+  // wheel up comes back to the same rest
+  const WHEEL = `${STORE}/wheel`;
+  let wheel = null;
+  try { wheel = JSON.parse(localStorage.getItem(WHEEL) || 'null'); } catch { /* corrupt */ }
   function onMIDI(ev) {
     const [st, d1, d2] = ev.data, cmd = st & 0xf0;
     const { own: its, with: own } = notes.midi(ev.data);
     if (its) return;
-    if (cmd === 0x90 && d2 > 0) down(d1, engineVelocity(touched(d2 / 127) * (soft ? SOFT_PEDAL : 1)), own, true); // the velocity curve, the soft pedal
+    if (cmd === 0x90 && d2 > 0) { const hard = touched(d2 / 127) * (soft ? SOFT_PEDAL : 1); down(d1, engineVelocity(hard), own, true, hard); } // the velocity curve, the soft pedal
     else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) up(d1, cmd === 0x80 ? d2 / 127 : undefined);
     else if (cmd === 0xb0) {
-      if (d1 === 64 && cfg.space) setSustain(d2 >= 64);
+      if (d1 === 64 && cfg.space) setSustain(d2 / 127);
       else if (d1 === 66 && !(66 in ccs)) setSostenuto(d2 >= 64);
       else if (d1 === 67 && !(67 in ccs)) soft = d2 >= 64; // unless the descriptor gives it a parameter (the Regal's tremulant), as the plugins do
       else if (d1 === 1 && cfg.modWheel) {
-        // The wheel rests at 0, so rest = the parameter's default and full = its maximum
-        // (a resting wheel must not drag the instrument to the bottom of its range).
+        // The wheel rests at 0, so rest = where the control stands and full = its maximum (a resting
+        // wheel must neither drag the instrument to the bottom of its range nor undo its preset).
         const mw = typeof cfg.modWheel === 'string' ? { param: cfg.modWheel } : cfg.modWheel;
         const p = ALL.find((q) => q.id === mw.param);
-        shell.setParam(p.id, wheelValue(p, d2, mw.max ?? p.max));
-      } else if (d1 === 120 || d1 === 123) shell.panic();
+        wheel = wheelMove(p, d2, mw.max ?? p.max, shell.P[p.id], wheel);
+        try { localStorage.setItem(WHEEL, JSON.stringify(wheel)); } catch { /* storage unavailable */ }
+        shell.setParam(p.id, wheel.set);
+      } else if (d1 === 120) shell.panic(); // (All Notes Off, 123, comes as note-offs: createInput)
       else {
         const set = controlled(ccs, [...ALL, ...CON_PARAMS], CON ? { ...shell.P, ...CON.get(shell.P) } : shell.P, d1, d2, ccLast);
         const desk = set && CON_PARAMS.find((q) => q.id === set[0]); // a console's: through its state
@@ -419,8 +477,7 @@ export function createShell(cfg) {
       cfg.onCC?.(d1, d2);
     } else if (cmd === 0xd0 || cmd === 0xa0) { // channel / polyphonic aftertouch
       const value = (cmd === 0xd0 ? d1 : d2) / 127, key = cmd === 0xa0 ? d1 : null;
-      shell.post({ type: 'pressure', value, key });
-      cfg.onPressure?.(value, key);
+      press(key, value);
     } else if (cmd === 0xe0) { // pitch bend, −1 … 1
       const value = Math.max(-1, ((d2 << 7) + d1 - 8192) / 8191);
       shell.post({ type: 'bend', value });
@@ -429,8 +486,8 @@ export function createShell(cfg) {
   }
 
   // ---- parameters ------------------------------------------------------------------
-  const controls = new Map();
-  const toSlider = (p, v) => (p.log ? (1000 * Math.log(v / p.min)) / Math.log(p.max / p.min) : (1000 * (v - p.min)) / (p.max - p.min));
+  const controls = new Map(), marked = new Set(); // marked: those MPE is moving now
+  const toSlider = (p, v) => 1000 * sliderAt(p, v), fromSlider = (p, t) => sliderValue(p, t / 1000);
   // the widest values a slider shows, across its travel, ends and default included: shared/
   // layout.css keeps the room the widest takes (data-widest), so the value doesn't grow and
   // shrink, nor move what sits beside it. A few of the longest (digits counted alike: they are tabular)
@@ -458,11 +515,6 @@ export function createShell(cfg) {
     gloss.className = 'gloss'; gloss.textContent = m[2];
     c.val.replaceChildren(m[1], gloss);
   };
-  const fromSlider = (p, t) => {
-    let v = p.log ? p.min * (p.max / p.min) ** (t / 1000) : p.min + ((p.max - p.min) * t) / 1000;
-    if (p.step) v = Math.round(v / p.step) * p.step;
-    return Math.min(p.max, Math.max(p.min, v));
-  };
   // A slider that picks one of a few values (stops: true, every step from min to max; or stops(P), the values the
   // other settings allow, in order): a position for each, one apart, which its cap clicks into and its scale marks
   // (data-stops, --stops: shared/layout.css). A value between them shows at the nearest; the value stays as it is.
@@ -480,7 +532,9 @@ export function createShell(cfg) {
     return true;
   };
   const groupNotes = [];
+  const slides = cfg.mpe?.slide?.choice; // the dropdown for what a slide moves: in MPE and faders (shared/moves.js)
   for (const g of cfg.groups) {
+    if (g.params.every((p) => p.id === slides)) continue;
     const det = document.createElement('details');
     det.className = 'group'; det.open = g.open !== false;
     det.innerHTML = `<summary>${g.title}</summary>`;
@@ -488,6 +542,7 @@ export function createShell(cfg) {
     // faces first, side by side, then the rest (the page's order, not the parameters')
     for (const p of [...g.params].sort((a, b) => !!faceOf(b) - !!faceOf(a))) {
       if (EXPRESSION_IDS.includes(p.id) && !responds(cfg, p.id)) continue; // a switch for what this instrument doesn't answer to (yet)
+      if (p.id === slides) continue;
       const wrap = document.createElement('div');
       wrap.className = 'param';
       if (p.strip) wrap.dataset.perform = ''; // in the strip above the keys (shared/layout.js)
@@ -535,6 +590,11 @@ export function createShell(cfg) {
     groupNotes.push([none, g.params.map((p) => p.id)]);
     $('#groups').appendChild(det);
   }
+  // what the faders and MPE move, where a MIDI keyboard can play the page (no iPhone or iPad browser has Web MIDI)
+  if (!host && navigator.requestMIDIAccess) $('#groups').appendChild(movesGroup(moves));
+  pageMoves(moves); // … and on a Seaboard's panel (shared/rise.js)
+  // one just chosen (or let go): the notes held let go of what the engine had of it
+  document.addEventListener('forte-moves', (e) => { if (e.detail && moves.takes(e.detail)) notes.settle(e.detail); });
   qualityControl(); // the device's Quality, after the instrument's groups
   function refresh(id, dragging = false) {
     const c = controls.get(id);
@@ -548,6 +608,27 @@ export function createShell(cfg) {
       c.face?.show();
       readout(c, c.p.fmt ? c.p.fmt(v, shell.P) : String(v)); // a format may read the other settings (fmt(v, P))
       c.input.setAttribute('aria-valuetext', c.val.textContent);
+      if (marked.has(id)) showMarks(); // (its readout is where it is moved to)
+    }
+  }
+  // Where MPE has the sliders now (moves.marks): a mark on each for each finger that moves it, and its readout there
+  // while one does; its cap stays where it is set (shared/layout.css --marks, --trail, --ring)
+  function showMarks() {
+    const now = moves.marks();
+    for (const id of marked) {
+      if (now.has(id)) continue;
+      marked.delete(id);
+      const c = controls.get(id);
+      for (const v of ['--marks', '--trail', '--ring']) c.wrap.style.removeProperty(v);
+      delete c.wrap.dataset.moved;
+      refresh(id);
+    }
+    for (const [id, m] of now) {
+      const c = controls.get(id);
+      if (c?.input.type !== 'range' || !c.val) continue;
+      marked.add(id);
+      markSlider(c.wrap, m.at, sliderAt(c.p, shell.P[id]));
+      readout(c, c.p.fmt ? c.p.fmt(m.value, { ...shell.P, [id]: m.value }) : String(m.value));
     }
   }
   // a dropdown's list, a shortcut's or a parameter's that offers(value, P): the options it offers with the settings as
@@ -573,6 +654,8 @@ export function createShell(cfg) {
     shell.keys.setBounds(LO, HI);
     for (const k of shell.activeKeys()) {
       if (k >= LO && k <= HI) continue;
+      const hands = sounding.get(k); // still on it, though it plays nothing now
+      if (hands) { quiet.set(k, hands); shell.keys.silent(k, true); }
       sounding.delete(k); latched.delete(k); sost.strike(k); shell.keys.set(k, false);
       shell.post({ type: 'noteOff', key: k }); cfg.onNoteOff?.(k);
     }
@@ -583,7 +666,11 @@ export function createShell(cfg) {
     for (const c of controls.values()) if (typeof c.p.stops === 'function' && c.stops && restop(c)) refresh(c.p.id);
     for (const c of controls.values()) if (c.p.offers) offer(c);
     for (const [note, ids] of groupNotes) note.hidden = ids.some((id) => !controls.get(id)?.wrap.hidden);
+    // MPE and faders lists the controls that show, and follows the switches
+    const key = [...controls.values()].map((c) => +c.wrap.hidden).join('') + [...EXPRESSION_IDS, slides].map((id) => shell.P[id]).join() + (slides ? ALL.find((p) => p.id === slides).shows?.(shell.P) : '');
+    if (key !== listed) { listed = key; moves.tell(); }
   };
+  let listed = '';
   // a control moved: the menu names the preset the sound is now, or says Custom configuration, and
   // with Morph on the top is the sound as it is (shared/user-presets.js, shared/morph.js), unless it
   // was one a preset keeps as it was (the volume, the room: cfg.keep) and the chosen preset doesn't
@@ -598,7 +685,7 @@ export function createShell(cfg) {
   };
   shell.setParam = (id, v, dragging = false) => {
     if (shell.P[id] === v) return;
-    shell.P[id] = v;
+    shell.P[id] = v; moves.rest(id);
     if (id === cfg.compass?.param) rebound();
     refresh(id, dragging); readOthers([id]); refreshVisibility(); rename(); save(); updateHelp();
     unchoose([id]);
@@ -609,15 +696,24 @@ export function createShell(cfg) {
   shell.set = (changes, dragging = false) => {
     const ids = Object.keys(changes).filter((k) => JSON.stringify(shell.P[k]) !== JSON.stringify(changes[k]));
     if (!ids.length) return;
-    for (const k of ids) { shell.P[k] = structuredClone(changes[k]); if (k === cfg.compass?.param) rebound(); refresh(k, dragging); }
+    for (const k of ids) { shell.P[k] = structuredClone(changes[k]); moves.rest(k); if (k === cfg.compass?.param) rebound(); refresh(k, dragging); }
     readOthers(ids); refreshVisibility(); rename(); save(); updateHelp();
     unchoose(ids);
     shell.applyMix(); sendParams();
     if (ids.length === 1) cfg.onParam?.(ids[0], shell.P[ids[0]], shell.P, ALL.find((q) => q.id === ids[0]) ?? null, dragging);
     else cfg.onParam?.('*', null, shell.P, null, dragging);
   };
-  shell.setAll = (np, { swap = false } = {}) => {
+  // what the preset chosen last borrowed of the parameters a preset leaves alone (cfg.keep), which the
+  // next one puts back (shared/presets.js choosePreset); remembered with the settings
+  const LENT = `${STORE}/lent`;
+  let lent = {};
+  try { lent = JSON.parse(localStorage.getItem(LENT) || 'null') ?? {}; } catch { /* corrupt */ }
+  const lend = (l) => { lent = l; try { if (Object.keys(l).length) localStorage.setItem(LENT, JSON.stringify(l)); else localStorage.removeItem(LENT); } catch { /* storage unavailable */ } };
+  shell.setAll = (np, { swap = false, lent: l = {} } = {}) => {
+    if (swap) lend(l); // a preset, or the defaults
     shell.P = structuredClone({ ...DEFAULTS, ...np });
+    wheel = null; // the wheel starts from the preset's value
+    moves.rest();
     for (const id of controls.keys()) refresh(id);
     if (cfg.compass) rebound();
     refreshVisibility(); rename(); save(); updateHelp(); shell.applyMix(); sendParams(swap);
@@ -627,11 +723,11 @@ export function createShell(cfg) {
   if ($('#preset')) {
     const ps = $('#preset');
     ps.add(new Option('Custom configuration', '')); // the settings are no preset's (shared/user-presets.js)
-    (cfg.presets || []).forEach((pr, i) => ps.add(new Option(pr.name, i)));
+    ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i)));
     ps.addEventListener('change', () => {
       if (ps.value === '') return;
-      const keep = Object.fromEntries((cfg.keep || []).map((k) => [k, shell.P[k]]));
-      shell.setAll({ ...DEFAULTS, ...keep, ...cfg.presets[+ps.value].p }, { swap: true });
+      const got = choosePreset(cfg, cfg.presets[+ps.value], shell.P, DEFAULTS, lent);
+      shell.setAll(got.P, { swap: true, lent: got.lent });
       unfocus(ps);
     });
   }
@@ -656,7 +752,7 @@ export function createShell(cfg) {
   const pluginKeys = keysFrom({
     on: (key, vel) => { shell.keys.set(key, true); cfg.onNoteOn?.(key, vel); },
     off: (key) => { shell.keys.set(key, false); cfg.onNoteOff?.(key); },
-    pedal: (on) => { shell.sustain = on; cfg.onSustain?.(on); document.dispatchEvent(new CustomEvent('forte-sustain', { detail: on })); },
+    pedal: (on) => { shell.sustain = on; shell.pedal = +on; cfg.onSustain?.(on); document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); },
   });
   shell.fromPlugin = (u) => {
     const changed = [], desk = {};

@@ -22,6 +22,17 @@ foreach(slug template bubbles vibraphone carillon glass gongs piano harpsichord 
   endif()
 endforeach()
 
+# every instrument let go and left for a minute (idle-tests.cpp): nothing grows, nothing decays on
+# into subnormal numbers
+if (NOT EMSCRIPTEN)
+  get_property(forte_all GLOBAL PROPERTY FORTE_INSTRUMENTS)
+  foreach(slug ${forte_all})
+    add_executable(forte_${slug}_idle_tests idle-tests.cpp)
+    target_link_libraries(forte_${slug}_idle_tests PRIVATE forte_${slug})
+    add_test(NAME ${slug}-idle COMMAND forte_${slug}_idle_tests)
+  endforeach()
+endif()
+
 if (FORTE_PLUGINS)
   # the shared plugin driven as a host drives it, on a test instrument (tests/smoke) with a mod
   # wheel, a pedal and a preset

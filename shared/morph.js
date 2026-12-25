@@ -23,7 +23,9 @@
 // slider and Swap (native/plugin/editor.html).
 
 import { morph, complete } from './presets.js';
+import { presetOptions } from './dropdown.js';
 import { unfocus } from './focus.js';
+import { explains } from './info.js';
 import { morphControl } from './midi.js';
 
 export const CUSTOM = 'custom', CUSTOM_NAME = 'Custom configuration';
@@ -33,7 +35,8 @@ const clamp01 = (x) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
 // attachMorph({ instrument, params, book, now, set, keep, rename, toast }) once the page has its
 // presets. book is the menu's presets by key, 'default', 'f:<index>' (the instrument's) or
 // 'u:<name>' (yours), from shared/user-presets.js: { factory (how many the instrument has),
-// keys(), valuesOf(key) (complete by contract id), nameOf(key), match(values, prefer) (the key
+// presets (the instrument's own, for their headings), keys(), valuesOf(key) (complete by
+// contract id), nameOf(key), match(values, prefer) (the key
 // of the preset whose sound the values are, prefer tried first, or null) }. now() is the page's
 // values; set(values) applies them as a preset would; rename() puts the Presets menu on the
 // preset the sound is (with Morph on, on the top); toast(text) the page's. Returns { refresh,
@@ -54,7 +57,7 @@ export function attachMorph({ instrument: I, params, book, now, set, keep = [], 
     <div class="param forte-morph-fade" data-placed>
       <div class="forte-fader" id="forte-morph-t" role="slider" tabindex="0" aria-label="Morph" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-describedby="forte-morph-hint"><i></i></div>
       <button type="button" class="forte-morph-swap" title="Swap the top and the bottom: the slider turns over with them, so the sound stays as it is">${SWAP}Swap</button>
-      <button type="button" class="forte-info" aria-label="About Morph" aria-expanded="false" aria-controls="forte-morph-hint">i</button>
+      <button type="button" class="forte-info" aria-label="About Morph" aria-expanded="false">i</button>
       <div class="hint" id="forte-morph-hint">Slide down from the preset at the top, the Presets menu, to the one at the bottom: every setting the two give moves part of the way, a number smoothly and a choice or a switch halfway down. Volume, the room and the tuning stay as you have them. Choosing a preset from the Presets menu puts it at the top. Moving a control yourself makes the top the sound as it is then, a custom configuration unless it is a preset’s, with the slider at the top. Swap trades the top and the bottom, leaving the sound as it is. Switching Morph off goes back to the top; Keep this mix switches it off and leaves the controls where the slider put them, to change or save as they are. An FC-300’s EXP 2 pedal moves the slider: toe down is the top, heel down the bottom.</div>
     </div>
     <select id="forte-morph-to" class="forte-display" aria-label="Morph to: the bottom" title="Morph to: the bottom"></select>
@@ -103,7 +106,9 @@ export function attachMorph({ instrument: I, params, book, now, set, keep = [], 
       return og;
     };
     const keys = book.keys();
-    to.replaceChildren(new Option(book.nameOf('default'), 'default'), g('Presets', keys.filter((k) => k.startsWith('f:'))));
+    const factory = keys.filter((k) => k.startsWith('f:'));
+    to.replaceChildren(new Option(book.nameOf('default'), 'default'), ...(book.presets.some((pr) => pr.group)
+      ? presetOptions(book.presets, (pr, i) => new Option(pr.name, factory[i])) : [g('Presets', factory)]));
     const yours = keys.filter((k) => k.startsWith('u:'));
     if (yours.length) to.append(g('Your presets', yours));
     // a custom configuration that is a preset now (one you saved) is that preset; a preset of yours
@@ -190,7 +195,7 @@ export function attachMorph({ instrument: I, params, book, now, set, keep = [], 
   head.querySelector('span').addEventListener('click', () => turn(!state.on));
   keeper.addEventListener('click', () => { keepMix(); unfocus(keeper); });
   det.querySelector('.forte-morph-swap').addEventListener('click', (e) => { swap(); unfocus(e.currentTarget); });
-  info.addEventListener('click', () => { info.setAttribute('aria-expanded', String(fade.classList.toggle('hint-open'))); unfocus(info); });
+  explains(info, { title: 'Morph', text: fade.querySelector('.hint'), near: fade });
   to.addEventListener('change', () => {
     state.to = to.value;
     if (state.to !== CUSTOM) state.custom.to = null;

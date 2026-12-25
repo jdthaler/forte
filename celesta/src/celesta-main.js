@@ -3,6 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { tuningRatio } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './celesta-instrument.js';
 import { wasmModel } from './celesta-wasm.js';
 
@@ -65,11 +66,12 @@ function update() {
 
 // ---- the bar on its box, and its modes ----------------------------------------------------------
 const MODE_COL = ['#e6c15a', '#ef8a5a', '#d860a0'];
-const bcv = $('#bar');
+const bcv = $('#bar'), hands = handles(shell, bcv);
 animate(() => {
   if (!B) return;
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   const P = shell.P, x0 = 18, x1 = w - 18, sx = (x1 - x0) / B.L, X = (x) => x0 + x * sx;
   const fresh = live && live.key === focus;
   // the bar, to scale along its length, thickness ×4; the box below, its depth to the same scale (cut off at the bottom)
@@ -95,9 +97,10 @@ animate(() => {
   const xs = X(P.strike * B.L);
   const hamUp = fresh && live.hammerOn ? 2 : 12;
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - hamUp + 10); ctx.lineTo(xs - 6, top - hamUp); ctx.lineTo(xs + 6, top - hamUp); ctx.closePath(); ctx.fill();
-  const damped = fresh ? live.damp > 0.5 : !(shell.sustain || P.pedalLock);
-  ctx.fillStyle = damped ? '#8a6d5a' : 'rgba(138,109,90,0.35)';
-  ctx.fillRect(X((DAMPER_X - DAMPER_W / 2) * B.L), top - (damped ? 5 : 11), Math.max(6, DAMPER_W * B.L * sx), 4);
+  hands.handle({ x: xs, y: top - 8, params: ['strike'], cursor: 'ew-resize', area: [x0, 0, (x0 + x1) / 2, yb], set: (x) => ({ strike: (x - x0) / (x1 - x0) }) });
+  const lift = fresh ? 1 - Math.min(1, live.damp) : P.pedalLock ? 1 : shell.pedal; // how far off the bar the damper is
+  ctx.fillStyle = `rgba(138,109,90,${1 - 0.65 * lift})`;
+  ctx.fillRect(X((DAMPER_X - DAMPER_W / 2) * B.L), top - 5 - 6 * lift, Math.max(6, DAMPER_W * B.L * sx), 4);
   // bending modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)
   const now = performance.now() / 1000, rowH = (h - rowTop - 4) / 3;
   const bends = B.modes.filter((m) => m.kind === 'bend').slice(0, 3);

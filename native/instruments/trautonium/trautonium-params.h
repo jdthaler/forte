@@ -132,34 +132,92 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::master, 0.8}, {p::sub1, 0.7}, {p::sub2, 0.55}, {p::sub3, 0.45}, {p::sub4, 0.35}};
-inline const PresetValue kPreset2[] = {{p::master, 0.6}, {p::div1, 2}, {p::div2, 4}, {p::sub1, 0.8}, {p::sub2, 0.6}};
-inline const PresetValue kPreset3[] = {{p::mode, 1}};
-inline const PresetValue kPreset4[] = {{p::dry, 1}, {p::g1, 0}, {p::g2, 0}};
-inline const PresetValue kPreset5[] = {{p::f1, 300}, {p::f2, 2300}, {p::q1, 10}, {p::q2, 12}, {p::g2, 0.8}, {p::dry, 0.15}};
-inline const PresetValue kPreset6[] = {{p::f1, 300}, {p::f2, 800}, {p::q1, 10}, {p::q2, 10}, {p::g2, 0.7}, {p::dry, 0.1}};
-inline const PresetValue kPreset7[] = {{p::q1, 40}, {p::q2, 40}, {p::dry, 0.1}};
-inline const PresetValue kPreset8[] = {{p::master, 0}, {p::div1, 24}, {p::sub1, 1}, {p::dry, 0}, {p::q1, 25}, {p::q2, 25}, {p::g3, 0.5}};
-inline const PresetValue kPreset9[] = {{p::sync, 0.004}, {p::master, 0.8}, {p::sub1, 0.7}, {p::sub2, 0.55}, {p::sub3, 0.45}, {p::sub4, 0.35}};
-inline const PresetValue kPreset10[] = {{p::sync, 0.1}, {p::div1, 2}, {p::div2, 5}, {p::div3, 10}, {p::div4, 16}, {p::master, 0.6}, {p::sub1, 0.7}, {p::sub2, 0.7}, {p::sub3, 0.6}, {p::sub4, 0.5}};
-inline const PresetValue kPreset11[] = {{p::supply, 100}};
-inline const PresetValue kPreset12[] = {{p::f1, 700}, {p::f2, 1100}, {p::q1, 10}, {p::q2, 10}, {p::g2, 0.8}, {p::dry, 0.15}};
-inline const PresetValue kPreset13[] = {{p::g3, 0.5}, {p::g4, 0.4}};
+inline const PresetValue kPreset1[] = {{p::mode, 1}, {p::glide, 0.08}, {p::press, 0.09}, {p::lift, 0.12}, {p::f1, 230}, {p::q1, 4}, {p::f2, 480}, {p::q2, 5}, {p::g2, 0.8}, {p::f3, 1300}, {p::q3, 5}, {p::g3, 0.4}, {p::f4, 2800}, {p::q4, 4}, {p::g4, 0.25}, {p::dry, 0.12}, {p::supply, 120}};
+inline const PresetValue kPreset2[] = {{p::mode, 1}, {p::glide, 0.05}, {p::sub1, 0.7}, {p::master, 0.7}, {p::dry, 0.6}, {p::f1, 900}, {p::f2, 2200}, {p::q1, 3}, {p::q2, 3}, {p::supply, 400}, {p::press, 0.004}};
+inline const PresetValue kPreset3[] = {{p::mode, 1}, {p::glide, 0.06}, {p::f1, 350}, {p::q1, 22}, {p::g2, 0}, {p::sub1, 0.6}, {p::press, 0.003}, {p::master, 0.8}};
+inline const PresetValue kPreset4[] = {{p::f1, 1500}, {p::q1, 4}, {p::f2, 2500}, {p::q2, 6}, {p::g2, 0.9}, {p::dry, 0.03}, {p::press, 0.025}, {p::lift, 0.06}};
+inline const PresetValue kPreset5[] = {{p::press, 0.25}, {p::lift, 0.6}, {p::f1, 650}, {p::q1, 7}, {p::f2, 1080}, {p::q2, 9}, {p::g2, 0.7}, {p::f3, 2650}, {p::q3, 14}, {p::g3, 0.35}, {p::f4, 2900}, {p::q4, 16}, {p::g4, 0.3}, {p::dry, 0.05}, {p::supply, 130}};
+inline const PresetValue kPreset6[] = {{p::press, 0.3}, {p::lift, 1}, {p::sub1, 0.8}, {p::sub3, 0.5}, {p::master, 0.6}, {p::f1, 220}, {p::q1, 2}, {p::f2, 500}, {p::q2, 2}, {p::g2, 0.4}, {p::dry, 0.1}};
+inline const PresetValue kPreset7[] = {{p::master, 0}, {p::sub1, 0.8}, {p::sub2, 0.9}, {p::dry, 0.6}, {p::f1, 300}, {p::f2, 1200}, {p::press, 0.003}};
+inline const PresetValue kPreset8[] = {{p::master, 0.8}, {p::sub1, 0.7}, {p::sub2, 0.55}, {p::sub3, 0.45}, {p::sub4, 0.35}};
+inline const PresetValue kPreset9[] = {{p::mode, 1}, {p::glide, 0.2}, {p::sub1, 0.5}, {p::sub2, 0.35}, {p::press, 0.04}, {p::lift, 0.12}, {p::f1, 600}, {p::q1, 5}, {p::master, 0.8}};
+inline const PresetValue kPreset10[] = {{p::master, 0.6}, {p::div1, 2}, {p::div2, 4}, {p::sub1, 0.8}, {p::sub2, 0.6}};
+inline const PresetValue kPreset11[] = {{p::master, 0}, {p::div1, 4}, {p::sub1, 0.9}, {p::div2, 5}, {p::sub2, 0.8}, {p::div3, 6}, {p::sub3, 0.9}, {p::dry, 0.4}};
+inline const PresetValue kPreset12[] = {{p::master, 0}, {p::div1, 4}, {p::sub1, 0.8}, {p::div2, 5}, {p::sub2, 0.8}, {p::div3, 6}, {p::sub3, 0.8}, {p::div4, 7}, {p::sub4, 0.8}, {p::dry, 0.3}};
+inline const PresetValue kPreset13[] = {{p::master, 0}, {p::div1, 8}, {p::div2, 10}, {p::div3, 12}, {p::div4, 15}, {p::sub1, 0.7}, {p::sub2, 0.7}, {p::sub3, 0.7}, {p::sub4, 0.8}, {p::q1, 4}, {p::q2, 4}, {p::press, 0.06}, {p::lift, 0.25}};
+inline const PresetValue kPreset14[] = {{p::master, 0.5}, {p::div4, 6}, {p::sub1, 0.35}, {p::sub2, 0.4}, {p::sub3, 0.3}, {p::sub4, 0.35}, {p::dry, 0.35}, {p::press, 0.06}, {p::lift, 0.2}};
+inline const PresetValue kPreset15[] = {{p::master, 0.5}, {p::sub1, 0.5}, {p::div2, 4}, {p::sub2, 0.5}, {p::div3, 8}, {p::sub3, 0.5}, {p::div4, 16}, {p::sub4, 0.5}, {p::dry, 0.2}};
+inline const PresetValue kPreset16[] = {{p::master, 0}, {p::div1, 24}, {p::div2, 16}, {p::sub1, 1}, {p::sub2, 0.8}, {p::dry, 0}, {p::f1, 120}, {p::q1, 12}, {p::f2, 250}, {p::q2, 12}, {p::press, 0.002}};
+inline const PresetValue kPreset17[] = {{p::master, 0}, {p::div1, 8}, {p::sub1, 1}, {p::f1, 450}, {p::q1, 10}, {p::f2, 1700}, {p::q2, 12}, {p::g2, 0.9}, {p::f3, 2500}, {p::g3, 0.5}, {p::dry, 0.15}};
+inline const PresetValue kPreset18[] = {{p::f1, 700}, {p::f2, 1100}, {p::q1, 10}, {p::q2, 10}, {p::g2, 0.8}, {p::dry, 0.15}};
+inline const PresetValue kPreset19[] = {{p::f1, 300}, {p::f2, 2300}, {p::q1, 10}, {p::q2, 12}, {p::g2, 0.8}, {p::dry, 0.15}};
+inline const PresetValue kPreset20[] = {{p::f1, 300}, {p::f2, 800}, {p::q1, 10}, {p::q2, 10}, {p::g2, 0.7}, {p::dry, 0.1}};
+inline const PresetValue kPreset21[] = {{p::f1, 650}, {p::q1, 9}, {p::f2, 1080}, {p::q2, 12}, {p::g2, 0.8}, {p::f3, 2650}, {p::q3, 18}, {p::g3, 0.6}, {p::f4, 2900}, {p::q4, 20}, {p::g4, 0.6}, {p::dry, 0}};
+inline const PresetValue kPreset22[] = {{p::f1, 480}, {p::q1, 6}, {p::f2, 1250}, {p::q2, 6}, {p::dry, 0.1}, {p::master, 0.6}, {p::sub1, 0.8}};
+inline const PresetValue kPreset23[] = {{p::f1, 1400}, {p::q1, 6}, {p::f2, 3000}, {p::g2, 0.7}, {p::dry, 0.05}};
+inline const PresetValue kPreset24[] = {{p::f1, 930}, {p::q1, 7}, {p::f2, 2300}, {p::g2, 0.5}, {p::dry, 0.05}, {p::press, 0.03}};
+inline const PresetValue kPreset25[] = {{p::f1, 300}, {p::q1, 3}, {p::g2, 0}, {p::dry, 0.03}, {p::press, 0.04}, {p::master, 0.4}, {p::sub1, 1}};
+inline const PresetValue kPreset26[] = {{p::press, 0.12}, {p::lift, 0.25}, {p::f1, 300}, {p::q1, 5}, {p::f2, 1000}, {p::q2, 5}, {p::g2, 0.7}, {p::f3, 2300}, {p::q3, 6}, {p::g3, 0.4}, {p::dry, 0.1}};
+inline const PresetValue kPreset27[] = {{p::mode, 1}};
+inline const PresetValue kPreset28[] = {{p::mode, 1}, {p::glide, 1.5}, {p::press, 0.2}, {p::lift, 0.4}, {p::f1, 800}, {p::q1, 25}, {p::f2, 1600}, {p::q2, 25}, {p::g2, 0.8}, {p::dry, 0.05}, {p::sub1, 0.5}};
+inline const PresetValue kPreset29[] = {{p::mode, 1}, {p::glide, 1.5}, {p::master, 0.6}, {p::sub1, 0.5}, {p::dry, 0.15}, {p::q1, 14}, {p::q2, 14}};
+inline const PresetValue kPreset30[] = {{p::mode, 1}, {p::glide, 0.03}, {p::master, 0.2}, {p::div1, 3}, {p::div2, 5}, {p::div3, 7}, {p::div4, 11}, {p::sub1, 0.6}, {p::sub2, 0.8}, {p::sub3, 0.8}, {p::sub4, 0.8}, {p::sync, 0.012}, {p::f1, 2600}, {p::q1, 14}, {p::f2, 3800}, {p::q2, 18}, {p::g2, 1}, {p::f3, 5200}, {p::q3, 20}, {p::g3, 0.8}, {p::dry, 0}, {p::press, 0.004}};
+inline const PresetValue kPreset31[] = {{p::master, 0}, {p::div1, 24}, {p::div2, 23}, {p::sub1, 1}, {p::sub2, 0.9}, {p::dry, 0}, {p::q1, 12}, {p::q2, 12}, {p::f1, 300}, {p::f2, 900}, {p::press, 0.001}};
+inline const PresetValue kPreset32[] = {{p::master, 0}, {p::div1, 24}, {p::sub1, 1}, {p::dry, 0}, {p::q1, 25}, {p::q2, 25}, {p::g3, 0.5}};
+inline const PresetValue kPreset33[] = {{p::f1, 3000}, {p::q1, 40}, {p::f2, 4200}, {p::q2, 40}, {p::g2, 0.8}, {p::dry, 0.12}, {p::sub1, 0.7}, {p::master, 0.5}, {p::press, 0.25}, {p::lift, 0.7}};
+inline const PresetValue kPreset34[] = {{p::master, 0}, {p::div1, 24}, {p::sub1, 1}, {p::div2, 16}, {p::sub2, 0.8}, {p::dry, 0}, {p::f1, 80}, {p::q1, 25}, {p::f2, 190}, {p::q2, 20}, {p::g2, 0.7}, {p::f3, 900}, {p::g3, 0.4}, {p::f4, 4000}, {p::q4, 2}, {p::g4, 0.3}};
+inline const PresetValue kPreset35[] = {{p::dry, 1}, {p::g1, 0}, {p::g2, 0}};
+inline const PresetValue kPreset36[] = {{p::q1, 40}, {p::q2, 40}, {p::dry, 0.1}};
+inline const PresetValue kPreset37[] = {{p::g1, 0.8}, {p::g2, 0.8}, {p::g3, 0.8}, {p::g4, 0.8}, {p::q1, 14}, {p::q2, 14}, {p::q3, 16}, {p::q4, 18}, {p::dry, 0}};
+inline const PresetValue kPreset38[] = {{p::f1, 1200}, {p::q1, 40}, {p::g2, 1}, {p::f2, 300}, {p::q2, 6}, {p::dry, 0}};
+inline const PresetValue kPreset39[] = {{p::mode, 1}, {p::glide, 0.08}, {p::f1, 3000}, {p::q1, 40}, {p::f2, 3600}, {p::q2, 40}, {p::g2, 1}, {p::dry, 0}, {p::sub1, 0.6}};
+inline const PresetValue kPreset40[] = {{p::sync, 0.004}, {p::master, 0.8}, {p::sub1, 0.7}, {p::sub2, 0.55}, {p::sub3, 0.45}, {p::sub4, 0.35}};
+inline const PresetValue kPreset41[] = {{p::sync, 0.1}, {p::div1, 2}, {p::div2, 5}, {p::div3, 10}, {p::div4, 16}, {p::master, 0.6}, {p::sub1, 0.7}, {p::sub2, 0.7}, {p::sub3, 0.6}, {p::sub4, 0.5}};
+inline const PresetValue kPreset42[] = {{p::sync, 0}, {p::slack, 0.004}, {p::master, 0.7}, {p::div1, 1}, {p::sub1, 0.7}, {p::div2, 2}, {p::sub2, 0.5}};
 inline const Preset kPresets[] = {
   {"Trautonium (Trautwein, 1930)", nullptr, 0},
-  {"Mixtur: the undertones ÷2 ÷3 ÷4 ÷5", kPreset1, 5},
-  {"Subharmonic bass (÷2 and ÷4)", kPreset2, 5},
-  {"One wire, sliding between keys", kPreset3, 1},
-  {"The bare lamp (no resonant circuits)", kPreset4, 3},
-  {"Vowel “ee” (300 Hz and 2.3 kHz)", kPreset5, 6},
-  {"Vowel “oo” (300 and 800 Hz)", kPreset6, 6},
-  {"Ringing circuits (Q 40)", kPreset7, 3},
-  {"Wing beats: ÷24 rings the circuits", kPreset8, 7},
-  {"Weak sync: the dividers slip", kPreset9, 6},
-  {"Strong sync: ÷10 and ÷16 fire a pulse early", kPreset10, 10},
-  {"Supply near the strike voltage (rounded ramps)", kPreset11, 1},
-  {"Vowel “ah” (700 Hz and 1.1 kHz)", kPreset12, 6},
-  {"All four circuits", kPreset13, 2},
+  {"Cello on one wire", kPreset1, 17},
+  {"Fat lead: one wire over its sub-octave", kPreset2, 11},
+  {"Squelch bass: one sharp circuit on the wheel", kPreset3, 8},
+  {"Muted brass: two high circuits", kPreset4, 8},
+  {"A choir of “ah”", kPreset5, 15},
+  {"Dark pad: a soft lamp and two undertones", kPreset6, 11},
+  {"Power fifth: ÷2 and ÷3, the master silent", kPreset7, 7},
+  {"Mixtur: the undertones ÷2 ÷3 ÷4 ÷5", kPreset8, 5},
+  {"Mixtur solo: one wire over its own undertones", kPreset9, 9},
+  {"Subharmonic bass (÷2 and ÷4)", kPreset10, 5},
+  {"Undertones ÷4 ÷5 ÷6: every key a minor chord", kPreset11, 8},
+  {"Undertones ÷4 to ÷7: the seventh, upside down", kPreset12, 10},
+  {"Major seventh from one key: ÷8, ÷10, ÷12 and ÷15", kPreset13, 13},
+  {"Organum: octaves and fifths below every note", kPreset14, 9},
+  {"Octaves below: ÷2 ÷4 ÷8 ÷16", kPreset15, 9},
+  {"Three on two: ÷16 against ÷24 on a low key", kPreset16, 11},
+  {"Growl: ÷8 rattling through a vowel", kPreset17, 11},
+  {"Vowel “ah” (700 Hz and 1.1 kHz)", kPreset18, 6},
+  {"Vowel “ee” (300 Hz and 2.3 kHz)", kPreset19, 6},
+  {"Vowel “oo” (300 and 800 Hz)", kPreset20, 6},
+  {"A sung “ah”: four formants, two near 3 kHz", kPreset21, 12},
+  {"Bassoon: 480 and 1250 Hz, an octave down", kPreset22, 7},
+  {"Oboe: 1400 and 3000 Hz", kPreset23, 5},
+  {"Cor anglais: 930 and 2300 Hz, a slow press", kPreset24, 6},
+  {"Tuba: 300 Hz, an octave down", kPreset25, 7},
+  {"Bowed: slow fingers on three broad circuits", kPreset26, 11},
+  {"One wire, sliding between keys", kPreset27, 1},
+  {"Siren: a finger that takes a second and a half", kPreset28, 11},
+  {"A slow slide: quick up high, slow down low", kPreset29, 7},
+  {"Bird screams, after Sala’s for The Birds (1963)", kPreset30, 22},
+  {"Hammering: a beak on wood", kPreset31, 11},
+  {"Wing beats: slow pulses ring the circuits", kPreset32, 7},
+  {"Glass whistling over a drone", kPreset33, 10},
+  {"Drum machine: 2 against 3 on the lowest keys", kPreset34, 16},
+  {"The bare lamp (no resonant circuits)", kPreset35, 3},
+  {"Ringing circuits (Q 40)", kPreset36, 3},
+  {"All four circuits, ringing", kPreset37, 9},
+  {"One sharp circuit picks out single harmonics", kPreset38, 6},
+  {"Whistling circuits: the note is only a rhythm", kPreset39, 9},
+  {"Weak sync: the dividers slip", kPreset40, 6},
+  {"Strong sync: ÷10 and ÷16 fire a pulse early", kPreset41, 10},
+  {"Dividers cut loose: a slow beat with the master", kPreset42, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::swell, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{11, p::swell}, {107, p::sync}, {109, p::q1}, {111, p::q2}, {113, p::f2}, {114, p::f1}};
@@ -178,7 +236,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "A neon lamp flashing as its capacitor charges through a wire pressed onto a rail: the finger slides the pitch, lamps that fire on every n-th flash add the subharmonics, and every flash rings fixed resonant circuits like a voice’s formants.", .auSubtype = "Trau",
     .vst3Id = {0x55, 0x20, 0x56, 0xdd, 0xac, 0x79, 0x4b, 0xcb, 0x7a, 0x60, 0x02, 0x07, 0x01, 0xa9, 0xeb, 0x4b},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 43,
     .keep = kKeep, .keepCount = 18,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::f1, .modWheelMax = 6000,

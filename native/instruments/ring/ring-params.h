@@ -100,26 +100,80 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::kick, 0}, {p::phase, 0}};
-inline const PresetValue kPreset2[] = {{p::pickup, 2}, {p::kick, 3}, {p::chroma, 28}};
-inline const PresetValue kPreset3[] = {{p::chroma, 2}, {p::octupole, 12}, {p::kick, 3.5}};
-inline const PresetValue kPreset4[] = {{p::bunch, 0.08}, {p::synch, 1.2}, {p::chroma, 8}};
-inline const PresetValue kPreset5[] = {{p::tune, 0.48}, {p::chroma, 12}};
-inline const PresetValue kPreset6[] = {{p::lifetime, 1.5}, {p::bunch, 0.012}, {p::damping, 0.6}};
-inline const PresetValue kPreset7[] = {{p::pickup, 1}};
-inline const PresetValue kPreset8[] = {{p::cutoff, 1500}};
-inline const PresetValue kPreset9[] = {{p::lifetime, 600}, {p::damping, 15}};
+inline const PresetValue kPreset1[] = {{p::chroma, 2}, {p::octupole, 12}, {p::kick, 3.5}, {p::pickup, 2}};
+inline const PresetValue kPreset2[] = {{p::kick, 1}, {p::octupole, 4}, {p::chroma, 0}, {p::pickup, 2}, {p::damping, 20}, {p::phase, 0}};
+inline const PresetValue kPreset3[] = {{p::kick, 6}, {p::octupole, 4}, {p::chroma, 0}, {p::pickup, 2}, {p::damping, 20}, {p::phase, 0}};
+inline const PresetValue kPreset4[] = {{p::lifetime, 1.5}, {p::bunch, 0.012}, {p::damping, 0.6}};
+inline const PresetValue kPreset5[] = {{p::pickup, 2}, {p::tune, 0.41}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 0.35}, {p::kick, 2}, {p::phase, 0}, {p::bunch, 0.045}, {p::scrape, 1.5}};
+inline const PresetValue kPreset6[] = {{p::pickup, 2}, {p::chroma, 40}, {p::synch, 2}, {p::octupole, 0.1}, {p::damping, 20}, {p::kick, 2}, {p::phase, 0}};
+inline const PresetValue kPreset7[] = {{p::pickup, 2}, {p::synch, 12}, {p::chroma, 30}, {p::spread, 0.0038}, {p::octupole, 0.1}, {p::damping, 3}, {p::kick, 2}, {p::phase, 0}, {p::bunch, 0.02}};
+inline const PresetValue kPreset8[] = {{p::kick, 0}, {p::phase, 0}};
+inline const PresetValue kPreset9[] = {{p::pickup, 2}, {p::tune, 0.5}, {p::kick, 1}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 20}, {p::bunch, 0.03}, {p::phase, 0.3}, {p::cutoff, 60}};
+inline const PresetValue kPreset10[] = {{p::pickup, 2}, {p::tune, 0.5}, {p::kick, 2}, {p::chroma, 0}, {p::octupole, 1.5}, {p::damping, 1.2}, {p::bunch, 0.06}, {p::phase, 0}, {p::cutoff, 20}, {p::scrape, 0.12}};
+inline const PresetValue kPreset11[] = {{p::kick, 0}, {p::phase, 2.5}, {p::synch, 5.5}, {p::bunch, 0.05}, {p::damping, 20}, {p::cutoff, 40}, {p::scrape, 0.15}};
+inline const PresetValue kPreset12[] = {{p::kick, 0}, {p::synch, 5}, {p::bunch, 0.125}, {p::cutoff, 10}, {p::damping, 20}, {p::scrape, 0.25}};
+inline const PresetValue kPreset13[] = {{p::tune, 0.382}, {p::kick, 4}, {p::size, 0.25}, {p::synch, 0.5}, {p::chroma, 1}, {p::octupole, 0.1}, {p::damping, 20}, {p::bunch, 0.05}, {p::scrape, 2}, {p::phase, 2}, {p::lifetime, 600}};
+inline const PresetValue kPreset14[] = {{p::pickup, 2}, {p::tune, 0.5}, {p::kick, 1.5}, {p::chroma, 25}, {p::octupole, 0.1}, {p::damping, 20}, {p::bunch, 0.03}, {p::phase, 0}};
+inline const PresetValue kPreset15[] = {{p::bunch, 0.005}, {p::cutoff, 3000}, {p::kick, 0}, {p::phase, 0.5}, {p::synch, 6}, {p::damping, 20}, {p::scrape, 0.05}};
+inline const PresetValue kPreset16[] = {{p::lifetime, 600}, {p::damping, 15}, {p::scrape, 2}, {p::octupole, 0.3}, {p::kick, 3}, {p::size, 0.2}};
+inline const PresetValue kPreset17[] = {{p::chroma, 15}, {p::synch, 0.5}, {p::spread, 0.00011}, {p::damping, 20}, {p::lifetime, 600}, {p::bunch, 0.02}, {p::octupole, 0.2}, {p::kick, 3}, {p::phase, 0}, {p::size, 0.25}, {p::pickup, 1}};
+inline const PresetValue kPreset18[] = {{p::tune, 0.34}, {p::chroma, 2}, {p::synch, 20}, {p::spread, 0.0015}, {p::damping, 0.23}, {p::kick, 4}, {p::phase, 3}, {p::bunch, 0.02}, {p::size, 0.2}, {p::pickup, 1}, {p::octupole, 0.2}};
+inline const PresetValue kPreset19[] = {{p::tune, 0.506}, {p::chroma, 1}, {p::synch, 6.4}, {p::spread, 0.0007}, {p::damping, 16}, {p::kick, 3}, {p::phase, 0}, {p::bunch, 0.03}, {p::octupole, 0.1}, {p::pickup, 2}};
+inline const PresetValue kPreset20[] = {{p::tune, 0.944}, {p::chroma, 0}, {p::phase, 0}, {p::octupole, 0.6}, {p::kick, 3}, {p::size, 0.25}, {p::bunch, 0.13}, {p::lifetime, 1.65}, {p::damping, 20}, {p::scrape, 0.05}, {p::cutoff, 10}, {p::pickup, 1}};
+inline const PresetValue kPreset21[] = {{p::tune, 0.667}, {p::chroma, 0}, {p::phase, 0}, {p::octupole, 0.1}, {p::kick, 4}, {p::size, 0.2}, {p::bunch, 0.03}, {p::damping, 20}, {p::pickup, 1}, {p::lifetime, 4.8}};
+inline const PresetValue kPreset22[] = {{p::tune, 0.3}, {p::chroma, 0}, {p::phase, 0}, {p::octupole, 27}, {p::kick, 3}, {p::size, 0.2}, {p::bunch, 0.03}, {p::damping, 20}, {p::pickup, 2}};
+inline const PresetValue kPreset23[] = {{p::tune, 0.48}, {p::kick, 4}, {p::size, 0.25}, {p::chroma, 4}, {p::octupole, 0.1}, {p::damping, 15}, {p::pickup, 1}};
+inline const PresetValue kPreset24[] = {{p::pickup, 1}, {p::tune, 0.3333}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 20}, {p::kick, 3}, {p::size, 0.3}, {p::phase, 0}};
+inline const PresetValue kPreset25[] = {{p::pickup, 2}, {p::tune, 0.25}, {p::kick, 1.2}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 20}, {p::bunch, 0.05}, {p::phase, 0}, {p::cutoff, 20}, {p::scrape, 0.12}};
+inline const PresetValue kPreset26[] = {{p::pickup, 2}, {p::tune, 0.4}, {p::kick, 1}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 20}, {p::bunch, 0.06}, {p::phase, 0.5}, {p::cutoff, 20}, {p::scrape, 0.2}};
+inline const PresetValue kPreset27[] = {{p::pickup, 2}, {p::tune, 0.382}, {p::kick, 3}, {p::chroma, 0}, {p::octupole, 0.6}, {p::damping, 1.5}, {p::bunch, 0.05}, {p::phase, 0}, {p::scrape, 1.5}};
+inline const PresetValue kPreset28[] = {{p::pickup, 1}, {p::tune, 0.382}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 20}, {p::kick, 3}, {p::size, 0.3}, {p::phase, 0}};
+inline const PresetValue kPreset29[] = {{p::tune, 0.05}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 20}, {p::kick, 3}, {p::size, 0.3}, {p::phase, 0}};
+inline const PresetValue kPreset30[] = {{p::pickup, 1}, {p::tune, 0.5}, {p::kick, 4}, {p::size, 0.25}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 0.7}, {p::phase, 0}, {p::bunch, 0.04}, {p::scrape, 0.2}};
+inline const PresetValue kPreset31[] = {{p::tune, 0.5}, {p::kick, 4}, {p::size, 0.25}, {p::chroma, 0}, {p::octupole, 0.1}, {p::damping, 20}, {p::phase, 0}, {p::bunch, 0.05}, {p::scrape, 0.15}};
+inline const PresetValue kPreset32[] = {{p::pickup, 2}, {p::kick, 3}, {p::chroma, 28}};
+inline const PresetValue kPreset33[] = {{p::bunch, 0.08}, {p::synch, 1.2}, {p::chroma, 8}};
+inline const PresetValue kPreset34[] = {{p::cutoff, 1500}};
+inline const PresetValue kPreset35[] = {{p::bunch, 0.012}, {p::cutoff, 10}, {p::kick, 0.5}, {p::phase, 0.6}, {p::synch, 5}, {p::damping, 20}};
+inline const PresetValue kPreset36[] = {{p::bunch, 0.045}, {p::size, 0.2}, {p::tune, 0.06}, {p::chroma, 4}, {p::synch, 0.7}, {p::octupole, 0.1}, {p::damping, 20}, {p::scrape, 1.2}, {p::phase, 0.5}};
 inline const Preset kPresets[] = {
   {"Kicked beam, recohering", nullptr, 0},
-  {"Clean injection: the bare bunch train", kPreset1, 2},
-  {"Difference signal: only the oscillation", kPreset2, 3},
-  {"Octupoles on: filaments for good", kPreset3, 3},
-  {"Long bunch, slow RF", kPreset4, 3},
-  {"Near the half-integer", kPreset5, 2},
-  {"Short lifetime: plucked beam", kPreset6, 3},
-  {"One button pickup on both channels", kPreset7, 1},
-  {"A slow pickup: the low harmonics weakened", kPreset8, 1},
-  {"A long-lived beam: slow damping, long notes", kPreset9, 2},
+  {"Octupoles on: filaments for good", kPreset1, 4},
+  {"A soft kick through the octupoles: it lingers", kPreset2, 6},
+  {"A hard kick through the same octupoles: a pluck", kPreset3, 6},
+  {"Short lifetime: plucked beam", kPreset4, 3},
+  {"Betatron bells: struck, then damped", kPreset5, 9},
+  {"Echoes: the oscillation is back twice a second", kPreset6, 7},
+  {"Recoherence at 12 Hz: a mandolin’s tremolo", kPreset7, 9},
+  {"Clean injection: the bare bunch train", kPreset8, 2},
+  {"Hollow reed: tune ½ sounds an octave down", kPreset9, 9},
+  {"Plucked bass: tune ½, stopped by octupoles", kPreset10, 10},
+  {"Singing lead: a late bunch, a steady vibrato", kPreset11, 7},
+  {"Soft flute: a long bunch", kPreset12, 6},
+  {"Slow tide: a pad that breathes every two seconds", kPreset13, 11},
+  {"Eighth notes at 120: recoherence as a gate", kPreset14, 8},
+  {"Wire-thin lead: the shortest bunch", kPreset15, 7},
+  {"A stored beam: notes that outlast the key", kPreset16, 6},
+  {"The LHC: the kick comes back every 2 s", kPreset17, 11},
+  {"LEP at 104 GeV: damped in 60 turns", kPreset18, 11},
+  {"KEKB, tune 0.506: beats an octave down", kPreset19, 10},
+  {"The Muon g−2 ring: a tremolo that decays", kPreset20, 12},
+  {"SPS on the third integer: a twelfth down", kPreset21, 10},
+  {"IOTA’s octupoles: a quick sliding zap", kPreset22, 9},
+  {"Near the half-integer: a throbbing octave down", kPreset23, 7},
+  {"Tune ⅓: the root drops an octave and a fifth", kPreset24, 8},
+  {"Tune ¼: two octaves down", kPreset25, 10},
+  {"Tune ⅖: every key plays a fifth", kPreset26, 10},
+  {"The golden tune: a bell that never agrees", kPreset27, 9},
+  {"Tune 0.382, the golden mean: nothing locks", kPreset28, 8},
+  {"Tune 0.05: the sound swings from ear to ear", kPreset29, 7},
+  {"Starts an octave low, settles on the key", kPreset30, 10},
+  {"Turn by turn, left and right: a wide octave", kPreset31, 9},
+  {"Difference signal: only the oscillation", kPreset32, 3},
+  {"Long bunch, slow RF", kPreset33, 3},
+  {"A small button: the low harmonics weakened", kPreset34, 1},
+  {"A short bunch: a bright, reedy buzz", kPreset35, 6},
+  {"Slow RF, tune near an integer: a breathing pad", kPreset36, 9},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::tune}, {109, p::octupole}, {111, p::spread}, {113, p::kick}, {114, p::chroma}};
@@ -138,7 +192,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.", .auSubtype = "Stor",
     .vst3Id = {0xd7, 0xba, 0x48, 0x74, 0x09, 0x42, 0x23, 0x18, 0x27, 0x2b, 0x55, 0x6f, 0xa4, 0xcf, 0x4a, 0x55},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 10,
+    .presets = kPresets, .presetCount = 37,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::chroma, .modWheelMax = 60,

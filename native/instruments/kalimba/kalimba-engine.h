@@ -21,6 +21,7 @@ class Body {
   void set(const Box &box, int caps);
   // One sample: generalised forces on the plate modes in, sound pressure (Pa at 1 m) out.
   double run(const double *F);
+  void settle(); // once a block: no subnormal numbers as it dies away
   // A tine pressed down with force F at weights w before it is let go: the top's static sag
   // under it (and the force the trapezoidal rule last saw), so the release starts from rest.
   void preload(double F, const double *w);

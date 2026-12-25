@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { FORMAT, presetParams, presetFile, readPresetFile, linkHash, readLinkHash, complete, pick, valid, morph } from '../shared/presets.js';
+import { FORMAT, choosePreset, presetParams, presetFile, readPresetFile, linkHash, readLinkHash, complete, pick, valid, morph } from '../shared/presets.js';
 import { INSTRUMENTS, byId } from '../shared/registry.js';
 import { loadInstrument, withPreset } from '../tools/headless.mjs';
 
@@ -95,6 +95,28 @@ await test('what an older or a damaged preset has is made sound: unknown ids ign
   const H = all.get('harpsichord'), pitch = presetParams(H).find((p) => p.id === 'pitch'), lute = presetParams(H).find((p) => p.id === 'lute');
   assert.equal(valid(pitch, '415'), 415); assert.equal(valid(pitch, 999), 440);
   assert.equal(valid(lute, 1), true); assert.equal(valid(lute, 'yes'), false);
+});
+
+await test('a preset that sets a kept parameter (a pitch, a venue) only borrows it: the next one puts it back as it was, unless it was moved since', () => {
+  const I = { keep: ['volume', 'pitch'], presets: [{ p: { x: 1 } }, { p: { pitch: 392 } }, { p: { pitch: 466, x: 2 } }] }, D = { x: 0, volume: 0.8, pitch: 440 };
+  const [plain, low, high] = I.presets;
+  let s = { P: { ...D, volume: 0.5, pitch: 415 }, lent: {} };
+  const choose = (pr) => { s = choosePreset(I, pr, s.P, D, s.lent); return s.P; };
+  assert.deepEqual(choose(low), { x: 0, volume: 0.5, pitch: 392 });
+  assert.deepEqual(choose(high), { x: 2, volume: 0.5, pitch: 466 });
+  assert.deepEqual(choose(plain), { x: 1, volume: 0.5, pitch: 415 }, 'the player\'s pitch, from before either');
+  choose(low); s.P.pitch = 430;
+  assert.deepEqual(choose(plain), { x: 1, volume: 0.5, pitch: 430 }, 'moved since: the player\'s');
+  choose(low); choose(low);
+  assert.equal(choose(plain).pitch, 430, 'the same preset twice');
+  // on every instrument: whichever preset was chosen before, the next one sounds the same
+  for (const [id, I] of all) {
+    const D = withPreset(I, 0), sets = I.presets.filter((pr) => I.keep.some((k) => k in pr.p)), free = I.presets.find((pr) => !I.keep.some((k) => k in pr.p));
+    for (const pr of sets) {
+      const got = choosePreset(I, pr, D, D);
+      assert.deepEqual(choosePreset(I, free, got.P, D, got.lent).P, choosePreset(I, free, D, D).P, `${id}: after ${pr.name}`);
+    }
+  }
 });
 
 await test('a file that is not presets, or is another instrument\'s, says so; a newer format is read with a warning', () => {

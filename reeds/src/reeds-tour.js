@@ -22,7 +22,7 @@ A soft note swings over a nearly straight stretch of the curve: a near-sine. A h
   {
     title: 'Voicing: where the reed rides',
     views: ['Pickup capacitance C(y)', 'Spectrum'],
-    preset: 'Reed centred in the slot (octave)',
+    preset: 'Reed centred in the slot: the octave alone',
     play: [run('A3 C4 E4 A4', { step: 0.5, dur: 1 }), { at: 2.2, set: { offset: 0.3 } }, run('A3 C4 E4 A4', { at: 2.3, step: 0.5, dur: 1 }), { at: 4.5, set: { offset: 1.2 } }, run('A3 C4 E4 A4', { at: 4.6, step: 0.5, dur: 1 })],
     text: `Centred in the slot, the reed sees the same capacitance swinging up as down: the curve is symmetric, so the output repeats **twice per cycle** and everything sounds an octave up, hollow.
 

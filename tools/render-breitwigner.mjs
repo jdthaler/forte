@@ -28,7 +28,7 @@ const demos = [
     ...notes(5.9, 0.36, [55, 62, 67, 71], 0.75, 0.34), ...chord(7.35, [45, 57, 64, 69], 0.8, 1.2)])],
   // the same phrase as a ρ, a Δ, a Z, an ω, a φ and a J/ψ: from thuds to tones that ring on
   ['02-wide-is-short-narrow-is-long', () => cat(
-    ...['ρ', 'Δ', 'Z', 'ω', 'φ'].map((w) => play(preset(w), 1.9, notes(0.1, 0.4, PHRASE, 0.85, 0.38))),
+    ...[preset('ρ'), preset('Δ'), preset('Z'), P({ width: 0.0111 }), preset('φ')].map((p) => play(p, 1.9, notes(0.1, 0.4, PHRASE, 0.85, 0.38))),
     play(preset('J/ψ'), 4.5, notes(0.1, 0.4, PHRASE, 0.6, 2.4)))],
   // four octaves of one Γ/M: each lives the same number of turns, so the bass lasts longest
   ['03-the-same-width-on-four-octaves', () => play(P({ width: 0.002 }), 8, [[0, 'sus', true], ...notes(0.1, 0.9, [45, 57, 69, 81], 0.8, 0.5), ...notes(4.2, 0.45, [81, 69, 57, 45], 0.8, 0.3)])],

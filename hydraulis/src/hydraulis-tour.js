@@ -22,7 +22,7 @@ Watch the bubbles and the wind trace pinned at the top.`,
   {
     title: 'Tired pumpers',
     views: ['The wind', 'Spectrogram'],
-    preset: 'Tired pumpers: the wind sags under chords',
+    preset: 'Tired pumpers: chords sag, single notes hold',
     play: [chord('G3 B3 D4 G4', { dur: 6 }), { at: 6, set: { effort: 0.95 } }, chord('G3 B3 D4 G4', { at: 6.1, dur: 4 })],
     text: `A chord on three ranks takes more air than tired pumpers supply. The bowl empties, the wind **sags**, and the pipes droop in pitch and thin out.
 

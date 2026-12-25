@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // The model's constants that the page and the knobs' readouts need (as clavier-model.h has them).
 export const LO = 29, HI = 88;                 // F1 … E6, the D6's 60 keys: the compass
@@ -84,16 +85,50 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'D6 · both pickups, medium + treble', p: {} },
-  { name: 'Mellow · lower pickup, soft', p: { pickup: 'lower', soft: true, medium: false, treble: false, gain: 11 } },
-  { name: 'Bright · upper pickup, treble + brilliant', p: { pickup: 'upper', medium: false, brilliant: true } },
-  { name: 'Thin · pickups out of phase', p: { pickup: 'diff', medium: false, brilliant: true, gain: -4 } },
-  { name: 'Muted staccato', p: { muteOn: true, mute: 0.7 } },
-  { name: 'Worn tips · bouncing, buzzing', p: { tipLoss: 0.1, tip: 0.45, press: 2.2, keyMass: 14 } },
-  { name: 'Soft tips · wide vibrato', p: { tip: 0.6, wrap: 1.5 } },
-  { name: 'No yarn · release rings a minor third down', p: { yarn: 30 } },
-  { name: 'Ideal string · no stiffness, no glide', p: { stiff: 0, kc: false } },
-  { name: 'Funk · upper pickup, brilliant, muted', p: { pickup: 'upper', medium: false, brilliant: true, muteOn: true, mute: 0.4, gain: 6 } },
-  { name: 'Growl · magnets close, loud notes double', p: { field: 0.7 } },
-  { name: 'Hard tips · little squeeze, little bend', p: { tip: 0.08 } },
+  ...under('Voices to play', [
+    { name: 'D6: both pickups, medium and treble', p: {} },
+    { name: 'Funk: upper pickup, brilliant, muted', p: { pickup: 'upper', medium: false, brilliant: true, muteOn: true, mute: 0.4, gain: 6 } },
+    { name: 'Half-muted: a palm barely on the strings', p: { muteOn: true, mute: 0.12, muteX: 3, t60: 40, hf: 0, gain: 1 } },
+    { name: 'Reggae bubble: soft tab under the mute', p: { pickup: 'lower', soft: true, medium: false, treble: false, muteOn: true, mute: 0.35, gain: 13 } },
+    { name: 'Rhythm guitar: lower pickup, brilliant alone', p: { pickup: 'lower', medium: false, treble: false, brilliant: true } },
+    { name: 'Finger bass: soft tab, a touch of mute', p: { pickup: 'lower', soft: true, treble: false, muteOn: true, mute: 0.25, muteX: 10, gain: 13 } },
+    { name: 'Round bass: long strings, no twang', p: { pickup: 'lower', soft: true, medium: false, treble: false, t60: 30, hf: 4, stiff: 0.2, gap: 1.4, gain: 10, fullRange: true, knock: 0.3 } },
+    { name: 'Nylon guitar: short, warm, no metal', p: { t60: 4, hf: 8, treble: false, pickup: 'lower', xLower: 25, gain: 4 } },
+    { name: 'Dark lead: upper pickup, soft tab', p: { pickup: 'upper', soft: true, medium: false, treble: false, gain: 14 } },
+    { name: 'Nasal lead: pickups moved out and opposed', p: { pickup: 'diff', xLower: 22, xUpper: 9, field: 0.7, t60: 30, hf: 0.1 } },
+    { name: 'Zither: no yarn, brilliant, endless', p: { yarn: 20, t60: 40, hf: 0, brilliant: true, medium: false, pickup: 'upper', knock: 0 } },
+  ]),
+  ...under('Tabs and pickups', [
+    { name: 'Mellow: lower pickup, soft tab', p: { pickup: 'lower', soft: true, medium: false, treble: false, gain: 11 } },
+    { name: 'Bright: upper pickup, treble and brilliant', p: { pickup: 'upper', medium: false, brilliant: true } },
+    { name: 'Thin: pickups out of phase', p: { pickup: 'diff', medium: false, brilliant: true, gain: -4 } },
+    { name: 'Hollow: pickups out of phase, warm tabs', p: { pickup: 'diff', gain: 2 } },
+    { name: 'All four tabs down: full and level', p: { soft: true, brilliant: true, gain: 6 } },
+    { name: 'Brilliant tab alone: all edge', p: { medium: false, treble: false, brilliant: true } },
+    { name: 'Upper pickup, treble tab: ready for a wah pedal', p: { pickup: 'upper', medium: false, gain: 2 } },
+    { name: 'Hollow: both pickups far from the end', p: { xLower: 30, xUpper: 15, treble: false } },
+    { name: 'Razor: a pickup at the string’s very end', p: { pickup: 'upper', xUpper: 1.2, medium: false, brilliant: true, gap: 0.2, hf: 0, t60: 25, gain: -6 } },
+  ]),
+  ...under('Mutes, tips and wear', [
+    { name: 'Muted staccato', p: { muteOn: true, mute: 0.7 } },
+    { name: 'Mute pushed far in: a wooden thud', p: { muteOn: true, mute: 1, muteX: 50, pickup: 'lower', gain: 5 } },
+    { name: 'Ghost notes: all knock, hardly any string', p: { knock: 3, muteOn: true, mute: 1, muteX: 45 } },
+    { name: 'Worn tips: bouncing, buzzing, flat', p: { tipLoss: 0.1, tip: 0.45, press: 2.2, keyMass: 14 } },
+    { name: 'Soft tips: lean on a key and it bends far', p: { tip: 0.8, wrap: 1.2 } },
+    { name: 'No yarn: release rings a minor third down', p: { yarn: 30 } },
+    { name: 'New strings: a long, glassy twang', p: { hf: 0.05, t60: 32 } },
+    { name: 'Old strings: the twang has gone', p: { hf: 6, t60: 5 } },
+    { name: 'Baroque at home: A = 415, meantone', p: { press: 2.5, pickup: 'lower', pitch: 415, temperament: 'meantone' } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Ideal string: no stiffness, no friction', p: { t60: 40, hf: 0, stiff: 0, kc: false } },
+    { name: 'Hairline gap: bright at any touch', p: { gap: 0.2 } },
+    { name: '2 mm gap: dull until struck hard', p: { gap: 2 } },
+    { name: 'Pickup at half the string: no even partials at C4', p: { pickup: 'lower', xLower: 24.9 } },
+    { name: 'Pressed too lightly: strings slip the anvil', p: { press: 0.5 } },
+    { name: 'Leaned on with 16 N: a sour, sharp bass', p: { press: 16 } },
+    { name: 'Snarl: wide swings through a short field', p: { field: 0.5, gap: 2, hf: 1, xLower: 20 } },
+    { name: 'Stray harmonics: the felt far along', p: { muteOn: true, muteX: 60, gain: 8, t60: 40, hf: 0 } },
+    { name: 'A felt that lets one partial through', p: { muteOn: true, mute: 1, muteX: 45, gain: 6, hf: 0.1, t60: 40 } },
+  ]),
 ];

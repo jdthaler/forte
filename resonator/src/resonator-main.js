@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './resonator-instrument.js';
 import { wasmModel } from './resonator-wasm.js';
 
@@ -67,6 +68,7 @@ function info() {
 let strobe = 0, lastT = 0, infoT = 0;
 const visible = (cv) => cv.offsetParent !== null;
 const loop = (cv, draw) => animate((t) => { if (visible(cv)) draw(t); }, cv);
+const stringHands = handles(shell, $('#string'));
 loop($('#string'), drawString);
 loop($('#swell'), drawSwell);
 loop($('#coil'), drawCoil);
@@ -82,6 +84,7 @@ function drawString() {
   const { ctx, w, h } = fit($('#string'));
   ctx.clearRect(0, 0, w, h);
   if (!str) return;
+  stringHands.begin(ctx);
   const st = state && state.key === focus ? state : null, P = shell.P;
   const x0 = 30, x1 = w - 30, yc = h * 0.58, X = (u) => x0 + u * (x1 - x0);
   const amp = st ? st.amp : [], ph = st ? st.phase : [];
@@ -96,16 +99,17 @@ function drawString() {
   ctx.fillRect(x0 - 6, yc - 12, 6, 24); ctx.fillRect(x1, yc - 12, 6, 24);
   ctx.textAlign = 'left'; ctx.fillText('front', x0 - 6, yc + 26); ctx.textAlign = 'right'; ctx.fillText('bridge', x1 + 6, yc + 26);
   // the dampers, over the strings just past the hammer, lifted while the key or the pedal holds them
-  const up = (st && st.keyDown) || shell.sustain || !str.damper;
+  const lift = (st && st.keyDown) || !str.damper ? 1 : shell.pedal;
   const xd = X(str.xh + 0.06);
-  ctx.fillStyle = up ? css('--grid') : '#8a8a8a';
-  if (str.damper) ctx.fillRect(xd - 9, yc - (up ? 34 : 14), 18, 10);
+  ctx.fillStyle = lift > 0.5 ? css('--grid') : '#8a8a8a';
+  if (str.damper) ctx.fillRect(xd - 9, yc - 14 - 20 * lift, 18, 10);
   // the coil: a copper winding over the strings, glowing with its current
   const glow = st ? Math.min(1, st.current / 1.5) : 0, xa = X(str.xa), cw = Math.max(10, (M.COIL_W / str.L) * (x1 - x0));
   if (glow > 0.01) { const g = ctx.createRadialGradient(xa, yc - 30, 2, xa, yc - 30, 50); g.addColorStop(0, `rgba(232,178,92,${0.55 * glow})`); g.addColorStop(1, 'rgba(232,178,92,0)'); ctx.fillStyle = g; ctx.fillRect(xa - 60, yc - 90, 120, 120); }
   ctx.fillStyle = css('--accent'); ctx.fillRect(xa - cw / 2, yc - 44, cw, 22);
   ctx.strokeStyle = css('--accent-ink'); for (let i = 1; i < 6; i++) { const y = yc - 44 + (22 * i) / 6; ctx.beginPath(); ctx.moveTo(xa - cw / 2, y); ctx.lineTo(xa + cw / 2, y); ctx.stroke(); }
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.fillText(st && st.current > 0.005 ? `coil ${st.current.toFixed(2)} A` : 'coil', xa, yc - 50);
+  stringHands.handle({ x: xa, y: yc - 33, params: ['coil'], cursor: 'ew-resize', set: (x) => ({ coil: (x - x0) / (x1 - x0) / M.coilPlace(focus) }) });
   // the hammer below, at an eighth of the length
   const xh = X(str.xh);
   ctx.fillStyle = P.hammer > 0 ? '#d9d3c4' : css('--grid'); ctx.beginPath(); ctx.ellipse(xh, yc + 22, 9, 7, 0, 0, TAU); ctx.fill();

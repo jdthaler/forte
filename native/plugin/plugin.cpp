@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -33,6 +34,7 @@
 #include "forte/mpe.h"
 #include "forte/queue.h"
 #include "forte/tuning.h"
+#include "moves.h"
 #include "presets.h"
 #ifdef FORTE_EDITOR
 #include "editor.h"
@@ -140,6 +142,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
   int endsAt = 0, nAll = 0;              // past the parameters, in P (shown, pending), the values of the custom configurations Morph from and Morph to can name, paramCount each
   std::vector<double> morphA, morphB;  // the two ends' values while morphing (audio thread)
   std::vector<double> scratch;         // a preset's values, on the main thread (named())
+  std::vector<double> lentWas, lentNow; // each kept parameter before a preset set it, and what it set (choose())
   std::vector<double> loaded;          // the values of the preset of yours played last (main thread; empty: none)
   std::vector<uint32_t> ids; // hashed parameter ids, by index
 
@@ -149,6 +152,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
   std::unique_ptr<std::atomic<double>[]> shown; // what the host reads (main thread)
   std::vector<double> pending;         // values from a state load, for the audio thread
   std::atomic<bool> loadPending{false};
+  std::atomic<double> wheelRest{NAN}, wheelSet{NAN}; // the mod wheel's rest and what it set last (modWheel)
+  double pendingRest = NAN;            // the rest a state load brings, for the audio thread (NaN: the wheel was down)
   std::atomic<bool> processing{false};
   bool dirty = true;                   // the engine needs setParams
   bool offline = false;                // the host renders offline (CLAP's render extension): High
@@ -159,7 +164,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
   std::atomic<int> partShift{0}; // in the Forte app, how far its part's octave moves the MIDI keys (Suite::Zone; the Suite moves the window's)
   uint8_t sounding[128]{};
   bool latched[128]{};
-  bool sustain = false;
+  bool sustain = false; // the sustain pedal, half way down or more
+  double pedalAt = 0;   // where it stands, 0 (up) to 1 (down)
   bool sostenuto = false, soft = false;
   bool caught[128]{};   // the keys sounding when the sostenuto pedal went down: they keep sounding
   bool sostHeld[128]{}; // let go while caught: the sostenuto holds them
@@ -186,6 +192,12 @@ struct Plugin : Instance, MpeDecoder::Sink {
   enum { kStrike, kGlide, kSlide, kPress, kLift, kSwitches };
   int switchAt[kSwitches];
   bool switchOn[kSwitches] = {true, true, true, true, true}; // as the engine last had them
+  // what the faders, the pad and the five dimensions move, as the player chose it in the window
+  // (moves.h), and the values with what they have moved moved, as the engine is given them
+  Moves moves;
+  std::vector<double> movedP;
+  bool movesShown = false;    // the window was last told of a finger or an amount (main thread)
+  uint32_t movesTold = ~0u;   // the choices it knows, by moves.changes
   bool pressed[129]{}; // the keys (and, at 128, the channel) the engine was given pressure for
   static constexpr double kKeysVelocity = 0.75; // the window's keys, with no velocity parameter (editor.html)
   bool on(int k) const { return switchAt[k] < 0 || P[switchAt[k]] >= 0.5; }
@@ -203,6 +215,12 @@ struct Plugin : Instance, MpeDecoder::Sink {
   std::atomic<uint32_t> misses{0};
   std::atomic<int> missed{-1};
   std::atomic<bool> missedMidi{false};
+  // the keys held that play nothing, which the window marks so that a player finds their hands by them:
+  // past[key], the channels (a bit each) holding one struck outside the keys that play; mute[key], one
+  // the engine has but the settings leave without a sound (Views::plays), until it is struck again
+  uint16_t past[128]{};
+  bool mute[128]{};
+  std::atomic<uint64_t> quiet[2]{};
   // the views (the instrument's page in the window, editor.html): while they show, the engine's
   // messages (Engine::post), each with the data its views read from the engine (site.h, Views),
   // and its sound before the chain, as the page's analyser hears it. The engine posts into fresh
@@ -242,11 +260,14 @@ struct Plugin : Instance, MpeDecoder::Sink {
     morphA.resize(I.paramCount);
     morphB.resize(I.paramCount);
     scratch.resize(I.paramCount);
+    lentWas.assign(I.keepCount, 0);
+    lentNow.assign(I.keepCount, NAN);
     const char *tuningIds[3] = {"pitch", "temperament", "tuningRoot"};
     for (int k = 0; k < 3 + kCustomCents; k++) tuningAt[k] = paramIndex(k < 3 ? tuningIds[k] : ("cents" + std::to_string(k - 2)).c_str());
     const char *switchIds[kSwitches] = {"strikeOn", "glideOn", "slideOn", "pressOn", "liftOn"};
     for (int k = 0; k < kSwitches; k++) switchAt[k] = paramIndex(switchIds[k]);
     P.resize(nAll);
+    movedP.resize(nAll);
     pending.resize(nAll);
     shown.reset(new std::atomic<double>[nAll]);
     for (int i = 0; i < I.paramCount; i++) P[i] = I.params[i].def;
@@ -270,8 +291,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
 
   // ---- parameters ---------------------------------------------------------------------------
   // Set parameter i (audio thread, or main thread while not processing). A change of Preset
-  // applies it: the defaults, then the kept parameters, then the preset's values (shell.js); and
-  // it is where Morph starts now, at 0 (shared/morph.js). A change of Morph, Morph from or Morph
+  // applies it (choose()), and it is where Morph starts now, at 0 (shared/morph.js). A change of Morph, Morph from or Morph
   // to applies the morph.
   void set(int i, double v, const clap_output_events_t *out) {
     if (i == touchAt) { P[i] = constrain(touchParam(), v); shown[i] = P[i]; return; }
@@ -281,10 +301,12 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (i == presetAt) {
       int k = (int)std::lround(v);
       k = k < 0 ? 0 : k > I.presetCount ? I.presetCount : k;
-      presetValues(k, morphA);
+      choose(k, morphA);
       swapIn();
       for (int j = 0; j < I.paramCount; j++) if (morphA[j] != P[j]) { P[j] = morphA[j]; shown[j] = P[j]; tell(j, out); }
       P[i] = k; shown[i] = k;
+      wheelSet = NAN; // the wheel starts from the preset's value
+      moves.rest();
       put(fromAt, k, out); put(morphAt, 0, out);
       dirty = true;
       return;
@@ -299,6 +321,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     v = constrain(I.params[i], v);
     if (v == P[i]) return;
     P[i] = v; shown[i] = v;
+    moves.rest(i);
     dirty = true;
   }
   // preset k's values (0: the defaults), the kept parameters as they are (main: as the host sees
@@ -309,6 +332,36 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (k > 0) for (int j = 0; j < I.presets[k - 1].count; j++) {
       const PresetValue &pv = I.presets[k - 1].values[j];
       next[pv.param] = constrain(I.params[pv.param], pv.value);
+    }
+  }
+  // Preset k as it is chosen (shared/presets.js choosePreset): the defaults, the kept parameters, then
+  // the preset's values. A preset that sets a kept parameter (a pitch, a venue) only borrows it: the
+  // next one puts it back as it was, unless it was moved since (lentNow, NaN when it isn't borrowed).
+  void choose(int k, std::vector<double> &next) {
+    for (int j = 0; j < I.keepCount; j++) if (!same(P[I.keep[j]], lentNow[j])) lentWas[j] = P[I.keep[j]];
+    presetValues(k, next);
+    for (int j = 0; j < I.keepCount; j++) {
+      const int i = I.keep[j];
+      const bool sets = presetSets(k, i);
+      if (!sets) next[i] = lentWas[j];
+      lentNow[j] = sets ? next[i] : NAN;
+    }
+  }
+  bool presetSets(int k, int i) const {
+    if (k > 0 && k <= I.presetCount) for (int j = 0; j < I.presets[k - 1].count; j++) if (I.presets[k - 1].values[j].param == i) return true;
+    return false;
+  }
+  static bool same(double a, double b) { return std::abs(a - b) <= 1e-9 * std::max(1.0, std::abs(a)); }
+  // A state read back says which preset was chosen, not what it borrowed: a kept parameter still at
+  // the preset's value goes back to its default
+  void lend() {
+    if (!hasPresets) return;
+    const int k = (int)std::lround(P[presetAt]);
+    presetValues(k, morphA);
+    for (int j = 0; j < I.keepCount; j++) {
+      const int i = I.keep[j];
+      lentWas[j] = I.params[i].def;
+      lentNow[j] = presetSets(k, i) && same(P[i], morphA[i]) ? P[i] : NAN;
     }
   }
   // The preset whose values the parameters have, the kept ones aside unless the preset sets them
@@ -329,8 +382,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
   // its custom configuration's, the kept parameters as they are
   void endValues(int end, std::vector<double> &next) const {
     const int k = (int)P[end ? toAt : fromAt];
-    if (k != customAt) { presetValues(k, next); return; }
-    for (int j = 0; j < I.paramCount; j++) next[j] = P[endsAt + end * I.paramCount + j];
+    if (k != customAt) presetValues(k, next);
+    else for (int j = 0; j < I.paramCount; j++) next[j] = P[endsAt + end * I.paramCount + j];
     for (int j = 0; j < I.keepCount; j++) next[I.keep[j]] = P[I.keep[j]];
   }
   void setEnd(int end, int j, double v) { const int i = endsAt + end * I.paramCount + j; P[i] = v; shown[i] = v; }
@@ -350,6 +403,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
       if (v != P[j]) { P[j] = v; shown[j] = v; tell(j, out); }
     }
     if ((t <= 0 && a != customAt) || (t >= 1 && b != customAt)) put(presetAt, t <= 0 ? a : b, out);
+    moves.rest();
     dirty = true;
   }
   // Keep this mix (the window's): Morph back at 0 with every value where it is, so the mix is the
@@ -414,22 +468,30 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (key < I.keyLo || key > I.keyHi || (I.compass >= 0 && P[I.compass] < 0.5 && (key < I.compassLo || key > I.compassHi))) { // outside the keys that play
       missed.store(key, std::memory_order_relaxed); missedMidi.store(fromMidi, std::memory_order_relaxed);
       misses.fetch_add(1, std::memory_order_release);
+      moves.lift(key, -1); // (an MPE member's came before its note)
+      if (key >= 0 && key < 128) past[key] |= (uint16_t)(1 << ch);
       return;
     }
+    past[key] &= (uint16_t)~(1 << ch); mute[key] = false;
     if (fromMidi) vel = std::pow(vel, kTouchGamma[(int)P[touchAt]]) * (soft ? kSoftPedal : 1);
+    moves.strike(key, vel);
+    if (moves.due(true)) give(); // the engine has what the strike moved before the note
     if (!on(kStrike)) vel = kKeysVelocity; // Strike off: every note as hard as the window's keys
-    if (held[ch][key]) noteOff(ch, key, -1); // struck again before its note-off: let it go first
+    if (held[ch][key]) noteOff(ch, key, -1, true); // struck again before its note-off: let it go first
     held[ch][key] = 1; sounding[key]++; latched[key] = false; sostHeld[key] = false;
     if (!mpe.isMember(ch)) plain(key); // an MPE member's note came with its own (MpeDecoder::midi)
     if (I.midiVelocity) vel = I.midiVelocity(vel);
     struck[key].store((float)vel, std::memory_order_relaxed);
     if (engine) engine->noteOn(key, vel);
   }
-  void noteOff(int ch, int key, double vel) {
-    if (key < 0 || key > 127 || ch < 0 || ch > 15 || !held[ch][key]) return; // not down on this channel
-    if (!on(kLift)) vel = -1; // Lift off: released at the instrument's own speed
+  void noteOff(int ch, int key, double vel, bool again = false) { // again: as its finger strikes it again, so it stays down
+    if (key < 0 || key > 127 || ch < 0 || ch > 15) return;
+    past[key] &= (uint16_t)~(1 << ch);
+    if (!held[ch][key]) { if (!sounding[key]) moves.lift(key, -1); return; } // not down on this channel (one that plays nothing, perhaps)
     held[ch][key] = 0;
     if (--sounding[key] > 0) return;
+    if (!again) moves.lift(key, vel);
+    if (!on(kLift)) vel = -1; // Lift off: released at the instrument's own speed
     if (sostenuto && caught[key]) { sostHeld[key] = true; return; }
     release(key, vel);
   }
@@ -449,20 +511,25 @@ struct Plugin : Instance, MpeDecoder::Sink {
       if (sostHeld[k]) { sostHeld[k] = false; if (!sounding[k]) release(k, -1); }
     }
   }
-  void pedal(bool on) {
-    if (on == sustain) return;
-    sustain = on;
-    if (I.space == Space::sustain && engine) engine->setSustain(on);
-    if (I.space == Space::hold && !on)
+  // the sustain pedal, 0 (up) to 1 (down): an engine whose dampers can rest part way takes where it
+  // stands (forte/damper.h); all else is on from half way
+  void pedal(double at) {
+    const bool on = at >= 0.5, turned = on != sustain;
+    if (at == pedalAt) return;
+    pedalAt = at; sustain = on;
+    if (I.space == Space::sustain && engine) engine->setPedal(at);
+    if (I.space == Space::hold && turned && !on)
       for (int k = 0; k < 128; k++) if (latched[k]) { latched[k] = false; if (engine) engine->noteOff(k, -1); }
   }
   void panic() {
     std::memset(held, 0, sizeof held); std::memset(sounding, 0, sizeof sounding); std::memset(latched, 0, sizeof latched);
     std::memset(caught, 0, sizeof caught); std::memset(sostHeld, 0, sizeof sostHeld);
     std::memset(moved, -1, sizeof moved);
+    std::memset(past, 0, sizeof past);
     std::memset(pressed, 0, sizeof pressed);
+    moves.panic();
     sostenuto = false; soft = false;
-    if (sustain) pedal(false);
+    pedal(0);
     if (engine) engine->allNotesOff();
   }
   double levelTarget() const { const double a = volumePedal / 127.0, b = expressionPedal / 127.0; return a * a * b * b; }
@@ -477,21 +544,30 @@ struct Plugin : Instance, MpeDecoder::Sink {
     set(presetAt, n + 1, out);
     tell(presetAt, out);
   }
-  // parameter p a fraction u (0..1) of the way from its default to `to` (shared/midi.js toward)
-  static double toward(const ParamInfo &p, double u, double to) {
-    if (u <= 0) return p.def;
-    return constrain(p, p.log ? p.def * std::pow(to / p.def, u) : p.def + (to - p.def) * u);
+  // parameter p a fraction u (0..1) of the way from `from` to `to` (shared/midi.js toward)
+  static double toward(const ParamInfo &p, double u, double to, double from) {
+    if (u <= 0) return from;
+    return constrain(p, p.log ? from * std::pow(to / from, u) : from + (to - from) * u);
   }
-  // the mod wheel's parameter at u (0..1): at rest its default, fully up modWheelMax (shared/midi.js)
-  double wheelValue(double u) const { return toward(I.params[I.modWheel], u, I.modWheelMax); }
-
+  // The mod wheel on its parameter: at rest where the control stands, as a preset, the host or a
+  // hand left it, fully up modWheelMax (shared/midi.js wheelMove). wheelRest is the value it comes
+  // back to and wheelSet the one it set last: while the parameter is still that (or a host's
+  // single-precision echo of it), the wheel goes on from the same rest. Both are in the state, so a
+  // song saved with the wheel up comes back to its rest.
   void modWheel(int cc, const clap_output_events_t *out) {
     if (I.modWheel < 0) return;
-    const double v = wheelValue(cc / 127.0);
-    int i = I.modWheel;
-    double before = P[i];
-    set(i, v, out);
+    const int i = I.modWheel;
+    const double before = P[i];
+    if (!wheelHeld(before, wheelSet.load())) wheelRest = before;
+    set(i, toward(I.params[i], cc / 127.0, I.modWheelMax, wheelRest.load()), out);
+    wheelSet = P[i];
     if (P[i] != before) tell(i, out);
+  }
+  // a state's rest for the wheel, once its values are in place (NaN: the wheel was down)
+  void restWheel(double rest) { wheelRest = rest; wheelSet = rest == rest ? P[I.modWheel] : NAN; }
+  bool wheelHeld(double v, double w) const {
+    const ParamInfo &p = I.params[I.modWheel];
+    return std::fabs(v - w) <= 1e-6 * (p.max - p.min); // (false while w is NaN: the wheel hasn't moved)
   }
   // a controller (0..127) across a parameter's whole range, as its slider moves it (shared/midi.js
   // ccValue): in log(value) for a log one, a toggle on at 64 and above, a choice's options in turn
@@ -507,6 +583,14 @@ struct Plugin : Instance, MpeDecoder::Sink {
   void controller(int cc, int v, const clap_output_events_t *out) {
     const bool press = v >= 64 && ccLast[cc & 127] < 64;
     ccLast[cc & 127] = (uint8_t)v;
+    if (const int s = moves.fader(cc); s >= 0) { // the player's choice for it (moves.h)
+      const int k = moves.choice[s].load(std::memory_order_relaxed);
+      if (k < 0) return;
+      const double before = P[k];
+      set(k, ccValue(I.params[k], v), out);
+      if (P[k] != before) tell(k, out);
+      return;
+    }
     for (int i = 0; i < I.controllerCount; i++) if (I.controllers[i].cc == cc) {
       const Controller &c = I.controllers[i];
       const int k = c.param;
@@ -536,39 +620,51 @@ struct Plugin : Instance, MpeDecoder::Sink {
   // ---- one note's own expression: MPE (forte/mpe.h), or the host's per-note expressions ----------
   // its bend in semitones, along the tuning
   void noteBend(int key, double semitones) override {
-    if (key < 0 || key > 127 || !engine || !on(kGlide)) return;
+    if (key < 0 || key > 127) return;
+    moves.glide(key, semitones);
+    if (!engine || !sounds(kGlide)) return;
     expressed[key] = true;
     engine->noteBend(bendRatio(tuning, key, semitones), key);
   }
   // its slide −1..1 (down or up the key from where it landed; NaN: none) sets its own value of the
   // slide's parameter (the mod wheel's, or the one its descriptor names: shared/expression.js slideOf)
   void noteSlide(int key, double value) override {
-    if (key < 0 || key > 127 || !engine || I.slide < 0 || (!on(kSlide) && value == value)) return;
+    if (key < 0 || key > 127) return;
+    const double x = I.slide >= 0 && value == value ? slideValue(value) : NAN;
+    moves.slide(key, value, x);
+    if (!engine || I.slide < 0 || (!sounds(kSlide) && value == value)) return;
     expressed[key] = true;
-    engine->slide(value == value ? slideValue(value) : NAN, key);
+    engine->slide(x, key);
   }
-  // a note's own slide s (−1..1) on the slide's parameter: none its default, up the key toward
+  // a note's own slide s (−1..1) on the slide's parameter: none its own value, up the key toward
   // slideMax, down it toward slideMin (shared/midi.js slideValue); down a one-way slide (slideMin
-  // is slideMax), there too, or with One-way slide on Up only, none (NaN: the parameter's own)
+  // is slideMax), there too, or with One-way slide on Up only, none (NaN: the parameter's own). One
+  // that goes as far each way about a default of 0 is added to the parameter by the engine (2d
+  // CFTs' Rotation), so it always starts from 0.
   double slideValue(double s) const {
     const ParamInfo &p = I.params[I.slide];
-    if (s >= 0) return toward(p, s, I.slideMax);
-    return I.slideMin == I.slideMax && (int)P[oneWayAt] == 1 ? NAN : toward(p, -s, I.slideMin);
+    const double from = p.def == 0 && I.slideMin == -I.slideMax ? 0 : P[I.slide];
+    if (s >= 0) return toward(p, s, I.slideMax, from);
+    return I.slideMin == I.slideMax && (int)P[oneWayAt] == 1 ? NAN : toward(p, -s, I.slideMin, from);
   }
   void notePressure(int key, double value) override { pressure(value, key, true); }
   // aftertouch (key −1: the channel's), unless Press is off; own: a note's own (MPE, a host's note
   // expression), which on the instruments whose notes hold sets the level a note holds at
   void pressure(double value, int key, bool own = false) {
-    if (!engine || !on(kPress) || key < -1 || key > 127) return;
+    if (key < -1 || key > 127) return;
+    if (own || key < 0 || sounding[key]) moves.press(key, value);
+    if (!engine || !sounds(kPress)) return;
     pressed[key < 0 ? 128 : key] = value > 0;
     if (own && key >= 0) engine->notePressure(value, key);
     else engine->pressure(value, key);
   }
+  // whether the engine is to hear of dimension k: its switch on, and no parameter chosen in its place
+  bool sounds(int k) const { return on(k) && !moves.takes(Moves::kStrike + k); }
   // a switch turned off since the engine last had them: what it let through lets go (as the
   // worklet's gate does, shared/expression.js)
   void switches() {
     bool now[kSwitches];
-    for (int k = 0; k < kSwitches; k++) now[k] = on(k);
+    for (int k = 0; k < kSwitches; k++) now[k] = sounds(k);
     if (engine && switchOn[kGlide] && !now[kGlide]) for (int k = 0; k < 128; k++) if (expressed[k]) engine->noteBend(1, k);
     if (engine && switchOn[kSlide] && !now[kSlide]) for (int k = 0; k < 128; k++) if (expressed[k]) engine->slide(NAN, k);
     if (engine && switchOn[kPress] && !now[kPress])
@@ -591,12 +687,14 @@ struct Plugin : Instance, MpeDecoder::Sink {
 
   // ---- Octave and Transpose: where a MIDI key plays ------------------------------------------------
   int keyShift() const { return 12 * ((int)P[octaveAt] - kOctaves) + (int)P[transposeAt] - kSemitones + partShift.load(std::memory_order_relaxed); }
+  // Octave's and Transpose's, as the window shows them (main thread)
+  int shownShift() const { return 12 * ((int)shown[octaveAt].load() - kOctaves) + (int)shown[transposeAt].load() - kSemitones; }
   // a note-on for MIDI key `key` on channel ch: the key it plays (−1: moved past MIDI's 0…127),
   // remembered for its note-off; one still sounding there from before lets go first
   int moveOn(int ch, int key) {
     if (key < 0 || key > 127) return -1;
-    if (moved[ch][key] >= 0) noteOff(ch, moved[ch][key], -1);
-    const int k = key + keyShift();
+    const int k = key + keyShift(), was = moved[ch][key];
+    if (was >= 0) noteOff(ch, was, -1, was == k);
     return moved[ch][key] = (int8_t)(k >= 0 && k <= 127 ? k : -1);
   }
   // its note-off: where its note-on went, and then nowhere
@@ -625,7 +723,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     else if (cmd == 0x80 || cmd == 0x90) noteOff(ch, d[1], cmd == 0x80 ? d[2] / 127.0 : -1);
     else if (cmd == 0xb0) {
       const int cc = mapped(d[1]) ? d[1] : footSwitch(d[1]);
-      if (cc == 64 && I.space != Space::none) pedal(d[2] >= 64);
+      if (cc == 64 && I.space != Space::none) pedal(d[2] / 127.0);
       else if (cc == 66 && !mapped(66)) sostenutoPedal(d[2] >= 64);
       else if (cc == 67 && !mapped(67)) soft = d[2] >= 64;
       else if (cc == 1 && I.modWheel >= 0) modWheel(d[2], out);
@@ -698,9 +796,23 @@ struct Plugin : Instance, MpeDecoder::Sink {
   }
 
   // ---- audio -----------------------------------------------------------------------------------
+  // the engine and the chain take the values, with what the player's hands have moved, moved
+  void give() {
+    if (!engine || swap.state == 1) { dirty = true; return; } // (a preset's change waits for the bottom of its fade)
+    const std::vector<double> &Q = moves.apply(I, P, movedP, (int)P[oneWayAt] == 1) ? movedP : P;
+    switches();
+    engine->setQuality(quality());
+    engine->setParams(Q.data());
+    chain.setParams(Q.data());
+    retune();
+    dirty = false;
+  }
   void takePending() {
     if (!loadPending.load(std::memory_order_acquire)) return;
     for (int i = 0; i < nAll; i++) { P[i] = pending[i]; shown[i] = P[i]; }
+    lend();
+    restWheel(pendingRest);
+    moves.rest();
     dirty = true;
     mpeMode();
     loadPending.store(false, std::memory_order_release);
@@ -732,8 +844,10 @@ struct Plugin : Instance, MpeDecoder::Sink {
       }
       uint32_t end = pos + kBlock < n ? pos + kBlock : n;
       if (next < count) { uint32_t t = in->get(in, next)->time; if (t < end) end = t; }
-      if (dirty && engine && swap.state != 1) { switches(); engine->setQuality(quality()); engine->setParams(P.data()); chain.setParams(P.data()); retune(); dirty = false; }
+      if (moves.due()) dirty = true;
+      if (dirty) give();
       if (L) render(L + pos, R ? R + pos : spare, end - pos);
+      moves.tick((end - pos) / fs);
       pos = end;
     }
     while (next < count) event(in->get(in, next++), proc->out_events);
@@ -804,7 +918,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
       case UiEvent::on: noteOn(0, e.i, e.v, false); break;
       case UiEvent::off: noteOff(0, e.i, -1); break;
       case UiEvent::pedal:
-        if (I.space != Space::none) pedal(e.v > 0);
+        if (I.space != Space::none) pedal(e.v > 0 ? 1 : 0);
         else if (spaceSwitch()) controller(64, e.v > 0 ? 127 : 0, out);
         break;
       case UiEvent::pressure: pressure(e.v, e.i); break;
@@ -823,10 +937,16 @@ struct Plugin : Instance, MpeDecoder::Sink {
     out->try_push(out, &g.header);
   }
   void publishKeys() {
-    uint64_t k[2] = {0, 0};
-    for (int key = 0; key < 128; key++) if (sounding[key] || latched[key] || sostHeld[key]) k[key >> 6] |= 1ull << (key & 63);
-    keysDown[0].store(k[0], std::memory_order_relaxed);
-    keysDown[1].store(k[1], std::memory_order_relaxed);
+    uint64_t k[2] = {0, 0}, q[2] = {0, 0};
+    for (int key = 0; key < 128; key++) {
+      const uint64_t bit = 1ull << (key & 63);
+      if (sounding[key] || latched[key] || sostHeld[key]) {
+        k[key >> 6] |= bit;
+        if (engine && views && views->plays && !views->plays(*engine, key)) mute[key] = true;
+        if (mute[key]) q[key >> 6] |= bit;
+      } else if (past[key]) q[key >> 6] |= bit;
+    }
+    for (int j = 0; j < 2; j++) { keysDown[j].store(k[j], std::memory_order_relaxed); quiet[j].store(q[j], std::memory_order_relaxed); }
     pedalDown.store(sustain, std::memory_order_relaxed);
   }
   void toAudio(UiEvent e) {
@@ -845,11 +965,15 @@ struct Plugin : Instance, MpeDecoder::Sink {
   //                       the data of m[i] (site.h, Views: base64 of float64s), and s: its sound
   //                       since (mono, before the chain: base64 of float32s)
   //   views(on)           the views shown or not; { fs }, the sample rate
-  //   set(i, x)           a parameter: x along a slider (0..1), a choice's index, a toggle's 0/1
+  //   set(i, x)           a parameter: x along a slider (0..1), a choice's index, a toggle's 0/1;
+  //                       { x, text, v } as it took it, v its value
   //   gesture(i, on)      a slider grabbed or let go (the host records automation between)
   //   note(key, vel)      a key: vel 0..1 as MIDI velocity / 127, 0 to let go
   //   pressure(key, v)  pedal(on)  panic()
   //                       (pedal: Space; with space "switch", CC64's switch, as describe's switch says)
+  //   move(slot, i, to)   what fader or dimension `slot` moves (moves.h, Slot): parameter i, a dimension as
+  //                       far as `to` (in its units); −1 what the instrument gives it, −2 nothing (a fader).
+  //                       poll() says them back, and where the fingers are (movesValue())
   //   keepMix()           Keep this mix: Morph to 0, every value as Morph put it (keepMix())
   //   morphHere(i)        Morph's top is the sound as it is, parameter i having moved (here())
   //   morphSwap()         Morph's Swap (swapEnds())
@@ -918,6 +1042,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     d.addMember("params", params);
     if (site) d.addMember("page", std::string(I.slug) + "/index.html");
     sent.assign(nParams, NAN); // the next poll sends every value
+    movesTold = ~0u; movesShown = true;
     return d;
   }
   choc::value::Value poll() {
@@ -939,7 +1064,9 @@ struct Plugin : Instance, MpeDecoder::Sink {
     r.addMember("keys", keysValue());
     r.addMember("vel", vel);
     r.addMember("pedal", pedalDown.load(std::memory_order_relaxed));
+    r.addMember("quiet", keysIn(quiet));
     r.addMember("miss", missValue());
+    movesValue(r);
     if (viewsOn.load()) {
       Value ms = createEmptyArray(), md = createEmptyArray();
       std::vector<double> data;
@@ -963,6 +1090,46 @@ struct Plugin : Instance, MpeDecoder::Sink {
       r.addMember("s", choc::base64::encodeToString(x.data(), x.size() * sizeof(float)));
     }
     return r;
+  }
+  // What the faders and the dimensions move (moves.h), for the window's dropdowns and its sliders'
+  // marks (shared/moves.js follow()): "moves", each slot's choice (−1 the instrument's own, −2 nothing,
+  // or a parameter's index) and its end, when they changed; "touch", while a finger is down or what one
+  // moved stays moved (and once after): { f: [[glide, slide, press, its own slide's value]…], the newest
+  // last, a: the five amounts, ch: the channel's pressure }
+  void movesValue(choc::value::Value &r) {
+    using namespace choc::value;
+    if (const uint32_t c = moves.changes.load(std::memory_order_acquire); c != movesTold) {
+      movesTold = c;
+      Value list = createEmptyArray();
+      for (int s = 0; s < Moves::kSlots; s++) {
+        Value e = createEmptyArray();
+        e.addArrayElement(moves.choice[s].load()); e.addArrayElement(moves.to[s].load());
+        list.addArrayElement(e);
+      }
+      r.addMember("moves", list);
+    }
+    std::vector<std::pair<uint32_t, int>> down;
+    for (int k = 0; k < 128; k++) if (const uint32_t o = moves.finger[k].order.load(std::memory_order_relaxed)) down.emplace_back(o, k);
+    std::sort(down.begin(), down.end());
+    Value fingers = createEmptyArray(), amounts = createEmptyArray();
+    for (const auto &[order, k] : down) {
+      const Moves::Finger &f = moves.finger[k];
+      Value e = createEmptyArray();
+      e.addArrayElement(f.glide.load(std::memory_order_relaxed)); e.addArrayElement(f.slide.load(std::memory_order_relaxed)); e.addArrayElement(f.press.load(std::memory_order_relaxed));
+      if (const double own = f.own.load(std::memory_order_relaxed); own == own) e.addArrayElement(own);
+      fingers.addArrayElement(e);
+    }
+    const double ch = moves.channel.load(std::memory_order_relaxed);
+    bool any = !down.empty() || ch != 0;
+    for (const auto &a : moves.amount) { const double x = a.load(std::memory_order_relaxed); any = any || x != 0; amounts.addArrayElement(x); }
+    if (any || movesShown) {
+      Value t = createObject("");
+      t.addMember("f", fingers);
+      t.addMember("a", amounts);
+      t.addMember("ch", ch);
+      r.addMember("touch", t);
+    }
+    movesShown = any;
   }
   // What the Preset menu says (poll(), when a value has changed): named, the preset whose values
   // the parameters have (the Preset parameter's, if it is one), or −1, Custom configuration; mine,
@@ -1009,10 +1176,12 @@ struct Plugin : Instance, MpeDecoder::Sink {
     a.addArrayElement(fromMidi ? (int)shown[transposeAt].load() - kSemitones : 0);
     return a;
   }
-  // the keys sounding, as poll() gives them
-  choc::value::Value keysValue() const {
+  // the keys the engine has, as poll() gives them, and (quiet) those held that play nothing
+  choc::value::Value keysValue() const { return keysIn(keysDown); }
+  static bool has(const std::atomic<uint64_t> *keys, int k) { return keys[k >> 6].load(std::memory_order_relaxed) >> (k & 63) & 1; }
+  static choc::value::Value keysIn(const std::atomic<uint64_t> *set) {
     choc::value::Value keys = choc::value::createEmptyArray();
-    for (int k = 0; k < 128; k++) if (keysDown[k >> 6].load(std::memory_order_relaxed) >> (k & 63) & 1) keys.addArrayElement(k);
+    for (int k = 0; k < 128; k++) if (has(set, k)) keys.addArrayElement(k);
     return keys;
   }
   choc::value::Value call(const choc::value::ValueView &args) override {
@@ -1041,6 +1210,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
       Value r = createObject("");
       r.addMember("x", along(i, v));
       r.addMember("text", text(i, v));
+      r.addMember("v", v); // (for the views and the shortcuts: poll() has it as sent)
       return r;
     }
     if (m == "gesture") { const int i = index(1); if (i >= 0 && (i < I.paramCount || i == morphAt)) toAudio({num(2) > 0 ? UiEvent::begin : UiEvent::end, (int16_t)i, 0}); return {}; }
@@ -1053,6 +1223,12 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (m == "pressure") { const int key = (int)num(1); if (key >= 0 && key < 128) toAudio({UiEvent::pressure, (int16_t)key, num(2)}); return {}; }
     if (m == "pedal") { toAudio({UiEvent::pedal, 0, num(1)}); return {}; }
     if (m == "panic") { toAudio({UiEvent::panic, 0, 0}); return {}; }
+    if (m == "move") { // (the window knows what it chose: poll() needn't say it back)
+      const bool knew = movesTold == moves.changes.load();
+      moves.choose(I, (int)num(1), (int)num(2), num(3));
+      if (knew) movesTold = moves.changes.load();
+      return {};
+    }
     if (m == "keepMix") { toAudio({UiEvent::keep, 0, 0}); return {}; }
     if (m == "morphHere") { toAudio({UiEvent::here, (int16_t)(args.size() > 1 ? (int)num(1) : -1), 0}); return {}; }
     if (m == "morphSwap") { toAudio({UiEvent::ends, 0, 0}); return {}; }
@@ -1138,6 +1314,11 @@ struct Plugin : Instance, MpeDecoder::Sink {
       std::snprintf(buf, sizeof buf, " %.17g\n", shown[i].load());
       t += (i < I.paramCount ? I.params[i].id : infoOf(i).id) + std::string(buf);
     }
+    // the mod wheel up: "wheelRest <value>", where its parameter goes back to when it comes down
+    if (I.modWheel >= 0) {
+      const double now = shown[I.modWheel].load(), rest = wheelRest.load();
+      if (wheelHeld(now, wheelSet.load()) && rest != now) { std::snprintf(buf, sizeof buf, "wheelRest %.17g\n", rest); t += buf; }
+    }
     // a custom configuration at an end of Morph: "morphFrom.<id> <value>" (or morphTo.) per parameter
     if (hasPresets) for (int end = 0; end < 2; end++) {
       if ((int)std::lround(shown[end ? toAt : fromAt].load()) != customAt) continue;
@@ -1146,6 +1327,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
         t += std::string(end ? "morphTo." : "morphFrom.") + I.params[j].id + buf;
       }
     }
+    t += moves.text(I); // what the faders and the dimensions move, where the player chose
     const char *p = t.data();
     size_t left = t.size();
     while (left) {
@@ -1171,6 +1353,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
     v[octaveAt] = kOctaves;
     v[oneWayAt] = 0;
     if (hasPresets) { v[fromAt] = 0; v[toAt] = 1; v[morphAt] = 0; }
+    double rest = NAN; // the mod wheel's, where the state was saved with the wheel up
+    moves.reset();
     size_t at = t.find('\n');
     while (at != std::string::npos && at + 1 < t.size()) {
       size_t eol = t.find('\n', at + 1);
@@ -1186,6 +1370,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
         else if (id == "midiTranspose") v[transposeAt] = constrain(transposeParam(), x);
         else if (id == "midiOctave") v[octaveAt] = constrain(octaveParam(), x);
         else if (id == "oneWaySlide") v[oneWayAt] = constrain(oneWayParam(), x);
+        else if (id.rfind("move.", 0) == 0) moves.line(I, id, line.substr(sp + 1));
+        else if (id == "wheelRest" && I.modWheel >= 0) rest = constrain(I.params[I.modWheel], x);
         else if (hasPresets && (id == "morphFrom" || id == "morphTo" || id == "morph")) { const int i = id == "morph" ? morphAt : id == "morphTo" ? toAt : fromAt; v[i] = constrain(infoOf(i), x); }
         else if (hasPresets && (id.rfind("morphFrom.", 0) == 0 || id.rfind("morphTo.", 0) == 0)) {
           const bool to = id[5] == 'T';
@@ -1198,6 +1384,9 @@ struct Plugin : Instance, MpeDecoder::Sink {
     }
     if (!processing.load()) {
       for (int i = 0; i < nAll; i++) { P[i] = v[i]; shown[i] = v[i]; }
+      lend();
+      restWheel(rest);
+      moves.rest();
       dirty = true;
       mpeMode();
       rescan();
@@ -1206,6 +1395,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     // the audio thread takes them at its next block
     for (int tries = 0; loadPending.load(std::memory_order_acquire) && tries < 500; tries++) std::this_thread::sleep_for(std::chrono::milliseconds(1));
     pending = v;
+    pendingRest = rest;
     for (int i = 0; i < nAll; i++) shown[i] = v[i];
     loadPending.store(true, std::memory_order_release);
     rescan();
@@ -1464,7 +1654,6 @@ bool pluginActivate(const clap_plugin_t *p, double fs, uint32_t, uint32_t) {
   s->level = s->levelTarget();
   s->swap = {};
   s->panic();
-  if (s->I.space == Space::sustain) s->engine->setSustain(false);
   s->dirty = true;
   return true;
 }
@@ -1522,6 +1711,7 @@ struct Suite : Instance {
   std::unique_ptr<Plugin> part[kParts];   // the parts in order, the first always there (main thread)
   Zone zone[kParts];                      // each one's keys
   int focus = 0;                          // the part whose controls the window shows
+  std::map<std::string, std::string> kept; // what the faders and MPE move on instruments played before, by slug (Moves::text): chosen again, each has its own (main thread)
   std::string combination;                // the combination of yours playing, by name, until something changes (main thread)
   std::atomic<int> focused{0};            // the same, for the audio thread: a program change plays its preset
   // the hand-off: every change publishes a Rig and the audio thread takes the latest (audio());
@@ -1539,6 +1729,11 @@ struct Suite : Instance {
   // the audio thread's: which parts each held note went to (bit k: part k), the events each part
   // gets, a part's sound before it joins the first's, and a limiter on them all together
   uint8_t routed[16][128]{};
+  // the MIDI keys held that strike no part (the channels holding each, a bit each), for the window to
+  // mark; its Panic lets go of them
+  uint16_t loose[128]{};
+  std::atomic<uint64_t> looseKeys[2]{};
+  std::atomic<bool> letGo{false};
   std::vector<const clap_event_header_t *> events[kParts];
   std::vector<float> spareL, spareR;
   Limiter sum;
@@ -1574,6 +1769,11 @@ struct Suite : Instance {
   // controller's (MPE's mode and the zones it announced), so it takes them from the first
   std::unique_ptr<Plugin> make(int k) {
     std::unique_ptr<Plugin> p(new Plugin(host, list[k].info(), clap.desc, list[k].accent, list[k].site, list[k].views));
+    for (const auto &q : part) if (q) remember(*q);
+    if (const auto was = kept.find(p->I.slug); was != kept.end()) { // what its faders and MPE moved last
+      std::istringstream lines(was->second);
+      for (std::string l; std::getline(lines, l);) if (const size_t sp = l.find(' '); sp != std::string::npos) p->moves.line(p->I, l.substr(0, sp), l.substr(sp + 1));
+    }
     if (const Plugin *c = part[0].get()) {
       p->P[p->qualityAt] = c->shown[c->qualityAt].load(); p->shown[p->qualityAt] = p->P[p->qualityAt]; p->offline = c->offline;
       p->P[p->mpeAt] = c->shown[c->mpeAt].load(); p->shown[p->mpeAt] = p->P[p->mpeAt];
@@ -1586,7 +1786,8 @@ struct Suite : Instance {
     if (active) { pluginActivate(&p->clap, fs, minFrames, maxFrames); p->processing = processing.load(); }
     return p;
   }
-  void retire(std::unique_ptr<Plugin> p) { if (p) retired.emplace_back(gen + 1, std::move(p)); } // before publish()
+  void retire(std::unique_ptr<Plugin> p) { if (!p) return; remember(*p); retired.emplace_back(gen + 1, std::move(p)); } // before publish()
+  void remember(const Plugin &p) { const std::string t = p.moves.text(p.I); if (t.empty()) kept.erase(p.I.slug); else kept[p.I.slug] = t; }
   void publish() {
     const int n = parts();
     if (n < 2) zone[0] = Zone{}; // alone, every key as pressed
@@ -1771,6 +1972,7 @@ struct Suite : Instance {
         const int cmd = d[0] & 0xf0;
         ch = d[0] & 0x0f;
         if (cmd == 0x90 || cmd == 0x80) { key = d[1]; on = cmd == 0x90 && d[2] > 0; }
+        else if (cmd == 0xb0 && (d[1] == 120 || d[1] == 123)) std::memset(loose, 0, sizeof loose);
         else if (cmd == 0xc0) { const int f = focused.load(std::memory_order_relaxed); return (uint8_t)(1 << (f < r->n ? f : 0)); }
         break;
       }
@@ -1778,14 +1980,20 @@ struct Suite : Instance {
       default: break;
     }
     if (on < 0 || key < 0 || key > 127) return all;
-    if (on) return routed[ch][key] = strikes(r->zone, r->n, key);
+    loose[key] &= (uint16_t)~(1 << ch);
+    if (on) {
+      const uint8_t to = routed[ch][key] = strikes(r->zone, r->n, key);
+      if (!to) loose[key] |= (uint16_t)(1 << ch);
+      return to;
+    }
     const uint8_t m = routed[ch][key] ? routed[ch][key] : all;
     routed[ch][key] = 0;
     return m;
   }
   clap_process_status process(const clap_process_t *proc) {
     Rig *r = audio();
-    if (r->n < 2) return r->part[0]->process(proc);
+    if (r->n < 2) { letGo = true; return r->part[0]->process(proc); } // (one part has every key)
+    if (letGo.exchange(false)) std::memset(loose, 0, sizeof loose);
     for (auto &e : events) e.clear();
     const clap_input_events_t *in = proc->in_events;
     for (uint32_t k = 0, n = in ? in->size(in) : 0; k < n; k++) {
@@ -1793,6 +2001,9 @@ struct Suite : Instance {
       const uint8_t to = partsOf(r, h);
       for (int j = 0; j < r->n; j++) if (to >> j & 1 && events[j].size() < events[j].capacity()) events[j].push_back(h);
     }
+    uint64_t none[2] = {0, 0};
+    for (int k = 0; k < 128; k++) if (loose[k]) none[k >> 6] |= 1ull << (k & 63);
+    for (int j = 0; j < 2; j++) looseKeys[j].store(none[j], std::memory_order_relaxed);
     auto size = [](const clap_input_events_t *l) { return (uint32_t)((const std::vector<const clap_event_header_t *> *)l->ctx)->size(); };
     auto get = [](const clap_input_events_t *l, uint32_t i) { return (*(const std::vector<const clap_event_header_t *> *)l->ctx)[i]; };
     clap_input_events_t ins[kParts];
@@ -1838,7 +2049,7 @@ struct Suite : Instance {
   // "combination", the name of yours playing until something changes since ("" none). describe() adds "instruments" (every one, {slug,
   // name} by name), "parts" ({slug, name, accent, keyLo, keyHi, lo, hi, oct, level, on} each),
   // "focus" and "most" (four); with two parts or more, poll() adds "parts", the keys each part
-  // sounds, where they are pressed. The window's keys go to the parts their key strikes, moved by
+  // sounds, where they are pressed, and its "quiet" is the keys held that sound in none of them. The window's keys go to the parts their key strikes, moved by
   // each part's octave; the pedal and Panic reach every part.
   choc::value::Value call(const choc::value::ValueView &args) override {
     using namespace choc::value;
@@ -1920,7 +2131,7 @@ struct Suite : Instance {
       return {};
     }
     if (m == "pedal" || m == "panic") {
-      if (m == "panic") std::memset(uiKey, -1, sizeof uiKey);
+      if (m == "panic") { std::memset(uiKey, -1, sizeof uiKey); letGo = true; }
       for (auto &p : part) if (p) p->call(args);
       return {};
     }
@@ -1950,6 +2161,19 @@ struct Suite : Instance {
       }
       r.addMember("parts", all);
       r.addMember("misses", misses);
+      // the keys held that play in no part: past the keys of those they strike, or striking none
+      bool sounds[128]{}, silent[128]{};
+      for (int j = 0; j < n; j++) for (int k = 0; k < 128; k++) {
+        const int at = k - 12 * zone[j].oct; // where it was pressed
+        if (at < 0 || at > 127) continue;
+        if (Plugin::has(part[j]->quiet, k)) silent[at] = true;
+        else if (Plugin::has(part[j]->keysDown, k)) sounds[at] = true;
+      }
+      const int moved = f->shownShift(); // by Octave and Transpose, as the parts' keys are
+      for (int k = 0; k < 128; k++) if (Plugin::has(looseKeys, k) && k + moved >= 0 && k + moved <= 127) silent[k + moved] = true;
+      Value quiet = createEmptyArray();
+      for (int k = 0; k < 128; k++) if (silent[k] && !sounds[k]) quiet.addArrayElement(k);
+      r.setMember("quiet", quiet);
     }
     if (m == "describe") {
       Value all = createEmptyArray();
@@ -1984,7 +2208,8 @@ struct Suite : Instance {
     return r;
   }
 
-  // ---- state: "forte-suite <slug>" then the first's own; with more parts, "forte-first <lo> <hi>
+  // ---- state: "forte-suite <slug>" then the first's own, and "kept.<slug> move.<slot> …" for each choice
+  // of what the faders and MPE move on an instrument not playing (Moves::text); with more parts, "forte-first <lo> <hi>
   // <octave> <level> <on> <part shown>", the first's keys, then for each other part "forte-part
   // <slug> <lo> <hi> <octave> <level> <on>" and its own -------------------------------------------
   static bool write(const clap_ostream_t *s, const std::string &t) {
@@ -2032,6 +2257,14 @@ struct Suite : Instance {
     auto line = [](std::string &t) { if (!t.empty() && t.back() != '\n') t += '\n'; };
     std::string t = std::string("forte-suite ") + part[0]->I.slug + "\n" + saved(*part[0]);
     const int n = parts();
+    for (const auto &[slug, text] : kept) {
+      bool playing = false;
+      for (const auto &q : part) playing = playing || (q && slug == q->I.slug);
+      if (playing) continue; // in its own state
+      line(t);
+      std::istringstream lines(text);
+      for (std::string l; std::getline(lines, l);) t += "kept." + slug + " " + l + "\n";
+    }
     if (n > 1) {
       line(t);
       t += "forte-first " + zoneText(zone[0]) + " " + std::to_string(focus) + "\n";
@@ -2095,6 +2328,9 @@ struct Suite : Instance {
       if (!body.empty()) ok = loadText(*part[j], body);
     }
     focus = std::clamp(shown, 0, parts() - 1); focused = focus;
+    kept.clear();
+    std::istringstream lines(t);
+    for (std::string l; std::getline(lines, l);) if (l.rfind("kept.", 0) == 0) if (const size_t sp = l.find(' '); sp != std::string::npos) kept[l.substr(5, sp - 5)] += l.substr(sp + 1) + "\n";
     publish();
     return ok;
   }

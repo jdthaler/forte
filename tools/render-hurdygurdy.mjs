@@ -79,7 +79,7 @@ function rhythms() {
 function secGras() {
   const line = [[G5, 2], [Fs5, 1], [E5, 1], [D5, 2], [B4, 2], [C5, 1], [D5, 1], [E5, 1], [C5, 1], [D5, 4]];
   const phrase = (p) => { const { ev, end } = tune(line, 0.24, 0.3); return play(p, end + 1.2, ev); };
-  return cat(phrase(preset('Sec')), phrase(preset('Gras')));
+  return cat(phrase(P({ tirant: 3.2, coup: 1, coups: 'two' })), phrase(P({ tirant: 2.1, crank: 1, coups: 'two', coup: 0.3 })));
 }
 
 // The tangents to the top: a scale up the two octaves from the open G4 to G6, and down again.

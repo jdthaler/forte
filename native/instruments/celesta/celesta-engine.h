@@ -19,6 +19,7 @@
 
 #include "celesta-model.h"
 #include "celesta-params.h"
+#include "forte/damper.h"
 #include "forte/engine.h"
 #include "forte/lift.h"
 #include "forte/press.h"
@@ -46,7 +47,8 @@ class CelestaEngine : public Engine {
   void setParams(const double *P) override;
   void noteOn(int key, double velocity) override;
   void noteOff(int key, double velocity) override;
-  void setSustain(bool on) override { sustain = on; }
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override { pedal.x = x; } // part way down, the felt rests partly on what it damps (forte/damper.h)
   void slide(double value, int key) override { expr.setSlide(value, key); } // the key's hammer felt, at its next strike
   // Glide: a finger resting on the bar, loading it: a few cents flat, and duller
   void noteBend(double ratio, int key) override { expr.setBend(ratio, key); }
@@ -74,6 +76,7 @@ class CelestaEngine : public Engine {
     double Fmax = 0, lastContactMs = 0;
     bool released = false;
     double damp = 0, dampSet = -1;
+    double swing() const; // m: how far the bar swings under the damper (forte/damper.h)
     // Press (forte/press.h): a sustainer, a driver coil at the hammer's point on the steel bar,
     // tuned on the fundamental as the hammer leaves (tuneNow), at its decay with its box (sigEff:
     // the box takes the fundamental's energy and radiates it)
@@ -119,7 +122,7 @@ class CelestaEngine : public Engine {
   // the knobs that glide: gap (m), detune, boxes
   enum { gGap, gDetune, gBoxes, gCount };
   std::array<double, gCount> S{}, T{};
-  bool sustain = false;
+  DamperPedal pedal;
   Presses presses; // each key's pressure and the channel's (forte/press.h)
   NoteExpression expr{GLIDE_CENTS / 100, 0}; // each key's own felt, and its bend (down only, a few cents)
   forte::Tuning tuning; // the keyboard's (forte/tuning.h)

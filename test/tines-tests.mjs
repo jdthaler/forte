@@ -218,6 +218,22 @@ test('Quality: Medium and Low sound fewer voices and drop decayed modes; A4 keep
     assert.ok(Math.abs(level[q] - level.high) < 1.5, `${q}: ${(level[q] - level.high).toFixed(2)} dB from High`);
   }
 });
+// the modes Medium dropped come back for the next strike, each with its own weights at the hammer's place
+test('Quality: at Medium a key struck again further out along the tine (Slide) plays as at High', () => {
+  const again = (q) => {
+    const e = new TinesEngine(FS), bl = 128, L = new Float32Array(bl), R = new Float32Array(bl), x = [];
+    e.setQuality(q); e.setParams({ ...P(), ...DRY }); e.noteOn(52, 1.8);
+    for (let b = 0; b < 675; b++) {
+      if (b === 562) { e.handle({ type: 'slide', key: 52, value: 9 }); e.noteOff(52); e.noteOn(52, 1.8); } // at 1.5 s
+      e.process(L, R, bl);
+      if (b >= 562) x.push(...L);
+    }
+    return x;
+  };
+  const high = again('high'), medium = again('medium');
+  let d = 0, e = 0; high.forEach((v, i) => { d += (v - medium[i]) ** 2; e += v * v; });
+  assert.ok(10 * Math.log10(d / e) < -40, `${(10 * Math.log10(d / e)).toFixed(1)} dB apart`);
+});
 
 console.log('performance');
 test('CPU: 20 sounding keys render in under 40 % of one core', () => {

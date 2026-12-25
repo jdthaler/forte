@@ -1,11 +1,11 @@
 // landing.js — the front page: tabs for the kinds of instrument (from the registry's
 // SECTIONS; the URL's #hash remembers the choice), a search box and filter chips (the
 // registry's FILTERS, matched by shared/search.js; the URL's ?q=…&vibrates=…&notes=…
-// remembers them), instrument cards with demo playback, three overlays (About, All Plugins and
+// remembers them), a Start here row with what is new, instrument cards with demo playback, three overlays (About, All Plugins and
 // Credits, also at #about, #plugins and #credits), and a background of standing waves (a
 // string's normal modes, slowly beating).
 
-import { INSTRUMENTS, SECTIONS, FILTERS, FORTE_VERSION } from './shared/registry.js';
+import { INSTRUMENTS, SECTIONS, FILTERS, START, isNew, FORTE_VERSION } from './shared/registry.js';
 import { downloadLinks, withPlugins, latestRelease, releaseLine } from './shared/plugins.js';
 import { renderMarkdown } from './shared/markdown.js';
 import { FIELDS, words, hits, matches, correct } from './shared/search.js';
@@ -56,27 +56,47 @@ function marked(s, ws) {
   return out + attr(s.slice(k));
 }
 
-function card(inst) {
+// a card's button that plays the instrument's first demo
+function listenButton(inst) {
   const demo = (examples[inst.id] || [])[0];
+  return demo ? `<button type="button" data-src="examples/${inst.id}/${demo.file}" data-name="${attr(inst.name)}" title="${attr(demo.title)}" aria-label="Listen to ${attr(inst.name)}">▶ Listen</button>` : '';
+}
+const NEW = '<span class="new">New</span>';
+function card(inst) {
   return `
     <article class="card ready" style="--c: ${inst.accent}" data-id="${inst.id}">
-      <h3><a class="card-link" href="${inst.id}/" data-f="name">${attr(inst.name)}</a><span class="meta">${inst.plugin?.ready ? `<a class="plug" href="${inst.id}/#plugin" title="Download the ${attr(inst.name)} as a plugin for your DAW" aria-label="${attr(inst.name)} plugin">↓ Plugin</a>` : ''}<span class="ver">v${inst.version}</span></span></h3>
+      <h3><a class="card-link" href="${inst.id}/" data-f="name">${attr(inst.name)}</a>${isNew(inst) ? ` ${NEW}` : ''}<span class="meta">${inst.plugin?.ready ? `<a class="plug" href="${inst.id}/#plugin" title="Download the ${attr(inst.name)} as a plugin for your DAW" aria-label="${attr(inst.name)} plugin">↓ Plugin</a>` : ''}<span class="ver">v${inst.version}</span></span></h3>
       ${inst.after ? `<div class="after">after <span data-f="after">${attr(inst.after)}</span></div>` : ''}
       <p data-f="tagline">${attr(inst.tagline)}</p>
       <div class="tags" data-f="physics">${attr(inst.physics)}</div>
       <div class="actions">
         <a class="play" href="${inst.id}/" tabindex="-1" aria-hidden="true">Play <span>→</span></a>
-        ${demo ? `<button type="button" data-src="examples/${inst.id}/${demo.file}" data-name="${attr(inst.name)}" title="${attr(demo.title)}" aria-label="Listen to ${attr(inst.name)}">▶ Listen</button>` : ''}
+        ${listenButton(inst)}
         <a href="${inst.id}/#about" title="The physics of the ${attr(inst.name)}" aria-label="How it works: ${attr(inst.name)}">How it works</a>
       </div>
     </article>`;
+}
+
+// Above the sections on a plain visit (the All tab, nothing searched for or filtered): a few to
+// begin with (the registry's START), and what is new, the newest first
+function startHere() {
+  const news = ready.filter((i) => isNew(i)).sort((a, b) => b.added.localeCompare(a.added));
+  return `
+    <section class="section start" id="start-here" aria-labelledby="h-start">
+      <div class="section-head"><h2 id="h-start">Start here</h2></div>
+      <div class="start-row">${START.map(({ id, why }) => {
+    const inst = ready.find((i) => i.id === id);
+    return `<article class="card" style="--c: ${inst.accent}"><h3><a class="card-link" href="${id}/">${attr(inst.name)}</a></h3><p>${attr(why)}</p><div class="actions">${listenButton(inst)}</div></article>`;
+  }).join('')}</div>
+      ${news.length ? `<p class="news">${NEW} ${news.map((i) => `<a href="${i.id}/" style="--c: ${i.accent}" title="${attr(i.tagline)}">${attr(i.name)}</a>`).join(' ')}</p>` : ''}
+    </section>`;
 }
 
 // Every section's cards, built once (and again when the demos arrive); the tabs, the search and
 // the filters then only hide what they leave out (apply).
 function render() {
   if (playing) player.pause();
-  main.innerHTML = SECTIONS.map((sec) => {
+  main.innerHTML = startHere() + SECTIONS.map((sec) => {
     const list = INSTRUMENTS.filter((i) => i.section === sec.id);
     const soon = list.filter((i) => !i.ready);
     return `
@@ -140,6 +160,9 @@ function apply() {
   renderTabs(counts, cur);
   renderChips(ws, cur);
   let shownCards = 0;
+  const start = $('#start-here');
+  start.hidden = cur !== ALL || on;
+  if (start.hidden && playing && start.contains(playing)) player.pause();
   for (const sec of main.querySelectorAll('section[data-sec]')) {
     const inTab = cur === ALL || sec.dataset.sec === cur;
     let n = 0;
@@ -325,6 +348,8 @@ cbody.addEventListener('click', (e) => {
 });
 
 $('#forte-version').textContent = FORTE_VERSION;
+$('#top-version').textContent = `v${FORTE_VERSION}`;
+$('#top-version').title = `Forte ${FORTE_VERSION}: what has changed`;
 $('#about-version').textContent = FORTE_VERSION;
 readQuery();
 render();

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const ms = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} ms`;
 const s = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`;
@@ -80,16 +81,54 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Tenor pan', p: {} },
-  { name: 'Double tenor (1 : 2 : 4)', p: { tuning: 'double', aspect: 1.2 } },
-  { name: 'Six bass', p: { t60: 3, contact: 1.4, rise: 2.5, along: 0.3 } },
-  { name: 'Let it ring', p: { letRing: true, coupling: 0.004 } },
-  { name: 'Rolled', p: { roll: 0.6, letRing: true } },
-  { name: 'Hard sticks, high domes', p: { contact: 0.3, rise: 8 } },
-  { name: 'Flat notes (no dome)', p: { rise: 0 } },
-  { name: 'Untuned, as sunk', p: { tuning: 'raw' } },
-  { name: 'Chromatic layout', p: { layout: 'chromatic', letRing: true, coupling: 0.004 } },
-  { name: 'Struck at the centre: the octave from the dome alone', p: { along: 0 } },
-  { name: 'A rough tuning (15 ¢): the partials beat', p: { accuracy: 15 } },
-  { name: 'Cello pans: long skirts, warm and long', p: { skirt: 2.2, t60: 2.4, contact: 1, rise: 2.5 } },
+  ...under('Voices to play', [
+    { name: 'Tenor pan', p: {} },
+    { name: 'Lullaby pan: soft tips on the note’s centre', p: { along: 0, across: 0, contact: 1.8, rise: 1, t60: 4, letRing: true } },
+    { name: 'Singing pan: a soft roll that swells', p: { roll: 0.7, rollRate: 22, contact: 1.5, letRing: true, rise: 4, t60: 3, coupling: 0.003 } },
+    { name: 'Rolled', p: { roll: 0.6, letRing: true } },
+    { name: 'Pulse: hold a chord, hear sixteenths at 120', p: { roll: 1, rollRate: 8, contact: 0.5, t60: 0.9, mute: 0.08 } },
+    { name: 'Strumming pan: short off-beat chops', p: { tuning: 'double', mute: 0.06, t60: 0.6, contact: 0.5, along: 0.55, rise: 3.5, skirt: 0.6 } },
+    { name: 'Cutting lead: short skirt, hard sticks', p: { skirt: 0.25, contact: 0.25, rise: 1, along: 0.6, across: 0.7, t60: 1.2 } },
+    { name: 'Towards a handpan: struck by hand, long ring', p: { contact: 1.6, rise: 0.8, t60: 5, letRing: true, coupling: 0.004, skirt: 3, along: 0.6, across: 0.4, damping: 0.3, wall: 0 } },
+    { name: 'Let it ring', p: { letRing: true, coupling: 0.004 } },
+  ]),
+  ...under('Pans of the band', [
+    { name: 'Double tenor (1 : 2 : 4)', p: { tuning: 'double', aspect: 1.2 } },
+    { name: 'Double seconds, strumming the chords', p: { skirt: 1.4, contact: 0.9, t60: 2, roll: 0.35, rollRate: 16 } },
+    { name: 'Cello pans: long skirts, warm and long', p: { skirt: 2.2, t60: 2.4, contact: 1, rise: 2.5 } },
+    { name: 'Six bass', p: { t60: 3, contact: 1.4, rise: 2.5, along: 0.3 } },
+    { name: 'Bass pans, sponge-rubber ball for a stick', p: { contact: 3, skirt: 3, t60: 3.5, along: 0.2, rise: 2 } },
+    { name: 'Bass pans: a walking line, quick hands', p: { fullRange: true, skirt: 3, contact: 2, rise: 5, t60: 2.2, along: 0.15, mute: 0.1, across: 0 } },
+  ]),
+  ...under('The pan’s history', [
+    { name: 'Before the pan: bins, buckets, brake drums', p: { tuning: 'raw', rise: 0, skirt: 0.3, t60: 0.25, contact: 0.2, damping: 0.6, layout: 'chromatic' } },
+    { name: 'Ping pong, 1940s: before tuned harmonics', p: { tuning: 'raw', layout: 'chromatic', contact: 0.3, rise: 1.5, t60: 0.9 } },
+    { name: 'Untuned: the notes as sunk, before tuning', p: { tuning: 'raw' } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Hard sticks, high domes', p: { contact: 0.3, rise: 8 } },
+    { name: 'Struck at the centre: the octave from the dome alone', p: { along: 0 } },
+    { name: 'Rolled so fast it hums: 24 strokes a second', p: { roll: 0.4, rollRate: 24, letRing: true, contact: 1.6, t60: 3 } },
+    { name: 'Notes stopped dead: 0.2 s of steel', p: { t60: 0.2, contact: 0.3 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Chromatic layout', p: { layout: 'chromatic', letRing: true, coupling: 0.004 } },
+    { name: 'Highest domes: each stroke turns to brass', p: { rise: 10, contact: 0.9, t60: 3.5, along: 0.7, across: 0.5, skirt: 1.8 } },
+    { name: 'Thumb-piano pan: flat notes, dull steel', p: { damping: 1.8, contact: 0.3, rise: 0, along: 0.8, across: 0.6, t60: 2.5 } },
+    { name: 'Overtones that die first: nearly a marimba', p: { damping: 2, contact: 1, t60: 1.4 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Flat note, struck dead centre: nearly pure', p: { rise: 0, along: 0, across: 0, contact: 1.8, t60: 4, letRing: true } },
+    { name: 'High dome, the same stroke: harmonics climb', p: { along: 0, across: 0, contact: 1.8, rise: 10, t60: 4, letRing: true } },
+    { name: 'A rough tuning (15 ¢): the partials beat', p: { accuracy: 15 } },
+    { name: 'Square notes, untuned: a major third inside', p: { tuning: 'raw', aspect: 1, along: 0.5, across: 0.5 } },
+    { name: 'Untuned at √2 : 1: 1 : 2 : 3 by shape alone', p: { tuning: 'raw', aspect: 1.41, along: 0.5, across: 0.4 } },
+    { name: 'Untuned at √5 : 1: a fifth inside every note', p: { tuning: 'raw', aspect: 2.24, along: 0.5, across: 0.5 } },
+    { name: 'The neighbours answer: tightly coupled notes', p: { coupling: 0.01, wall: 0, letRing: true, t60: 4 } },
+    { name: 'The skirt drinks the partials', p: { wall: 0.01, coupling: 0, letRing: true, t60: 4 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Ten-thickness domes that ring for eight seconds', p: { rise: 10, t60: 8, letRing: true, contact: 1 } },
+    { name: 'Haunted yard: untuned notes that wake each other', p: { layout: 'chromatic', tuning: 'raw', letRing: true, coupling: 0.01, wall: 0.01, t60: 5, contact: 1.4 } },
+  ]),
 ];

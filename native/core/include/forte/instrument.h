@@ -57,7 +57,7 @@ struct InstrumentInfo {
   int compassLo = 0, compassHi = 127; // a historical compass inside them: the keys that play until
   int compass = -1;        // this toggle opens the whole range (-1: no compass, every key plays)
   Space space;
-  int modWheel = -1;       // CC1 drives this parameter: at rest its default, fully up modWheelMax
+  int modWheel = -1;       // CC1 drives this parameter: at rest its own value, fully up modWheelMax
   double modWheelMax = 0;
   int slide = -1;          // a note's own slide (MPE CC74) sets this parameter for it alone (engine.h
   double slideMax = 0;     // slide): where the finger landed its own value, at the key's top end

@@ -20,6 +20,7 @@
 #include <memory>
 
 #include "forte/background.h"
+#include "forte/damper.h"
 #include "forte/dsp.h"
 #include "forte/engine.h"
 #include "forte/lift.h"
@@ -41,7 +42,8 @@ class ReedEngine : public Engine {
   void setParams(const double *P) override;
   void noteOn(int key, double velocity) override;
   void noteOff(int key, double velocity) override;
-  void setSustain(bool on) override;
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override; // part way down, the felts rest partly on what they damp (forte/damper.h)
   void allNotesOff() override;
   void bend(double value) override; // every reed's bending stiffness ×r², its notes ×r
   void noteBend(double ratio, int key) override; // one reed's stiffness ×r², on top of the wheel's
@@ -64,6 +66,8 @@ class ReedEngine : public Engine {
     double k = 0;
     int os = OS, hMax = 0; // this voice's oversampling (Medium and Low play their reeds at the output rate), the hammer's longest flight
     double liftK = 1; // how many times longer than usual its damper takes (forte/lift.h)
+    double grip = 1;  // the share of its damper on the reed, the pedal part way (forte/damper.h)
+    double swing() const; // m: how far the reed swings under the damper
     double prune = 0, deathRel = 0, loudest = 0; // Medium, Low: a mode / the voice ends this far below the loudest
     std::array<double, MAX_MODES> q{}, q1{}, a1{}, a2{}, a1d{}, a2d{}, w{}, w0{}, bw{}, pk{}, bp{}, om{}, sig{}, dw{}, om0{};
     // om0: the modes unbent; bend: the ratio om is tuned to, the wheel's × the note's own (own, gliding to its key's)
@@ -80,7 +84,7 @@ class ReedEngine : public Engine {
     void start(const ReedEngine &eng, int key, const VoiceData &d);
     void setDamper(double sd);
     void tune(double r); // the modes at r × om0: a1, a2, bw, bp, comp, the stop (then setDamper)
-    void updateDamping(const ReedEngine &eng) { damped = killing || (!keyDown && !eng.sustain); }
+    void updateDamping(const ReedEngine &eng);
     Press press;   // how hard its key is pressed (forte/press.h)
     Sustainer sus; // Press: a driver coil under the reed's tip, fed from the pickup, pushing the tip (bp)
     double struckAt = 0; // m/s: its last strike's hammer speed
@@ -112,7 +116,8 @@ class ReedEngine : public Engine {
   double kF = 0, nodeA = 0, nodeB = 0;
   double *capA, *capB; // C(y) for the current gap and, while it glides, the next block's
   double y0 = 0, y0N = 0, cRest = 0, cRestN = 0, dRest = 0, dRestN = 0;
-  bool blend = false, twoTables = false, sustain = false;
+  bool blend = false, twoTables = false, sustain = false; // sustain: the pedal is down, clear of the reeds
+  DamperPedal pedal;
   // A test's own signal added to the comb's δC (2 × the block's samples), once, in the next block.
   std::array<double, BLOCK * OS> extra{};
   bool hasExtra = false;

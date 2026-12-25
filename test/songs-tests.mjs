@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parseMIDI, writeMIDI, playable, fit, transpose } from '../shared/midifile.js';
 import { createInput, setShift } from '../shared/midi.js';
+import { partOf, Along, catchUp } from '../shared/play-along.js';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { SONGS, songFile } from '../tools/make-songs.mjs';
 import { kept } from '../tools/offline.mjs';
@@ -101,6 +102,22 @@ await test('a song\'s messages are cleaned as a keyboard\'s: a re-strike lets go
   assert.deepEqual(sent, [[0x90, 60, 90], [0x80, 60, 0], [0x90, 60, 70], [0xb0, 64, 127], [0x90, 64, 80], [0x80, 64, 0], [0x80, 60, 0], [0xb0, 64, 0]]);
 });
 
+await test('All Notes Off lets the channel\'s keys up and leaves the pedal; All Sound Off goes on to the page; Reset All Controllers puts pedals, bend and pressure at rest', () => {
+  const sent = [], input = createInput((d) => sent.push([...d]));
+  const got = (...msgs) => { sent.length = 0; for (const m of msgs) input.take(m); return sent.map((d) => [...d]); };
+  got([0xb0, 64, 127], [0x90, 60, 90], [0x90, 64, 90], [0x91, 67, 90]);
+  assert.deepEqual(got([0xb0, 123, 0]), [[0x90, 60, 0], [0x90, 64, 0]]); // channel 2's note and the pedal stay
+  assert.deepEqual(got([0x80, 60, 0]), []);                              // already up
+  assert.deepEqual(got([0xb0, 120, 0]), [[0xb0, 120, 0]]);
+  got([0xb0, 64, 127], [0xb0, 66, 127], [0xe0, 0, 96], [0xd0, 50], [0xb1, 64, 127]);
+  assert.deepEqual(got([0xb0, 121, 0]), [[0xb0, 64, 0], [0xb0, 66, 0], [0xe0, 0, 64], [0xd0, 0], [0xb0, 121, 0]]); // its channel's alone
+  assert.deepEqual(got([0xb0, 121, 0]), [[0xb0, 121, 0]]);               // nothing left to put at rest
+  got([0xe0, 0, 96]); sent.length = 0; input.letGo();                    // unplugged with the wheel up and channel 2's pedal down
+  assert.deepEqual(sent, [[0xb1, 64, 0], [0xe0, 0, 64]]);
+  got([0xb0, 64, 40]); sent.length = 0; input.letGo();                   // a continuous pedal a third of the way down
+  assert.deepEqual(sent, [[0xb0, 64, 0]]);
+});
+
 await test('a song doesn\'t follow the player\'s Octave and Transpose (it fits itself); a device does', () => {
   setShift({ octave: -2, transpose: 3 });
   try {
@@ -150,6 +167,60 @@ await test('every page gives Songs its MIDI handler (shared/shell.js, or pageMID
   }
   assert.deepEqual(missing, []);
   assert.match(readFileSync(new URL('shared/shell.js', R), 'utf8'), /pageMIDI\(\{ onMIDI/);
+});
+
+console.log('your part (shared/play-along.js)');
+// a right hand (track 1) over a left hand (track 2): [t, end, key]
+const played = (right, left = []) => [[right, 1], [left, 2]].flatMap(([ns, track]) => ns.flatMap(([t, end, key]) => [{ t, data: [0x90, key, 80], track }, { t: end, data: [0x80, key, 0], track }])).sort((a, b) => a.t - b.t || (a.data[0] & 0x10) - (b.data[0] & 0x10));
+const keys = (steps) => steps.map((s) => s.keys.join('+')).join(' ');
+await test('the tune is the top line of the voice on top the most: the left hand under it, or alone while it rests, is the song\'s', () => {
+  const events = played([[0, 1, 72], [0, 1, 67], [1, 2, 74], [3, 4, 76]], [[0, 2, 48], [0.5, 1, 55], [2, 2.5, 60], [2.5, 3, 64], [3, 4, 48]]);
+  const { steps, rest } = partOf(events, 'tune');
+  assert.deepEqual(steps, [{ t: 0, keys: [72] }, { t: 1, keys: [74] }, { t: 3, keys: [76] }]);
+  assert.equal(rest.length, events.length - 6);
+  assert.ok(rest.some((e) => e.data[1] === 67) && !rest.some((e) => [72, 74, 76].includes(e.data[1])), 'the chord\'s lower note is the song\'s');
+});
+await test('every note: a chord rolled within 45 ms is one step, a key both hands play is asked for once, and the song keeps only the pedal', () => {
+  const events = [{ t: 0, data: [0xb0, 64, 127] }, ...played([[0, 1, 60], [0.02, 1, 64], [1, 2, 60]], [[0.04, 1, 60], [0.5, 1, 48]])];
+  const { steps, rest } = partOf(events, 'all');
+  assert.equal(keys(steps), '60+64 48 60');
+  assert.deepEqual(rest, [events[0]]);
+});
+await test('another voice\'s note on the key you play with it is left out, and one alone on that key is not', () => {
+  const { steps, rest } = partOf(played([[0, 1, 72], [1, 2, 74]], [[0.01, 0.9, 72], [1.5, 2, 72]]), 'tune');
+  assert.equal(keys(steps), '72 74');
+  assert.deepEqual(rest.map((e) => [e.t, ...e.data]), [[1.5, 0x90, 72, 80], [2, 0x80, 72, 0]]);
+});
+await test('a key the instrument does not sound is never asked for', () => {
+  const { steps, rest } = partOf(played([[0, 1, 72], [1, 2, 110], [2, 3, 74]]), 'tune', { plays: (k) => k <= 108 });
+  assert.equal(keys(steps), '72 74');
+  assert.deepEqual(rest.map((e) => e.data[1]), [110, 110]);
+});
+await test('the song waits for all of a chord in any order, whatever else is played, and starts from where it is put', () => {
+  const along = new Along([{ t: 0, keys: [60, 64] }, { t: 1, keys: [60] }, { t: 2, keys: [62] }]);
+  assert.deepEqual([along.t, along.keys, along.then], [0, [60, 64], [60]]);
+  assert.ok(!along.press(61) && !along.press(64) && !along.press(64));
+  assert.deepEqual([along.t, along.keys], [0, [60]]);
+  assert.ok(along.press(60));
+  assert.deepEqual([along.was, along.t, along.keys, along.then], [0, 1, [60], [62]]); // the same key again: a new press
+  assert.ok(along.press(60) && along.press(62));
+  assert.deepEqual([along.t, along.keys], [Infinity, []]);
+  assert.ok(!along.press(62), 'no more to play');
+  assert.equal(new Along([{ t: 0, keys: [60] }, { t: 1, keys: [62] }], 0.5).t, 1);
+});
+await test('ahead of the song: what would have ended by then is skipped, what would still sound starts, what sounds is let go', () => {
+  const between = [[0.4, 0x80, 40, 0], [0.5, 0x90, 60, 80], [0.6, 0xb0, 64, 127], [0.7, 0x90, 48, 80], [0.8, 0x80, 60, 0]].map(([t, ...data]) => ({ t, data }));
+  assert.deepEqual(catchUp(between, 1).map((e) => e.data), [[0x80, 40, 0], [0xb0, 64, 127], [0x90, 48, 80]]);
+});
+await test('Forte\'s songs: each has a tune, one note at a time, on the keys a computer keyboard reaches (or nearly: the Prelude is all tune); every note leaves the song none', () => {
+  for (const s of SONGS) {
+    const events = playable(parseMIDI(songFile(s)).events), tune = partOf(events, 'tune'), all = partOf(events, 'all');
+    const k = tune.steps.flatMap((x) => x.keys), ons = (l) => l.filter((e) => (e.data[0] & 0xf0) === 0x90 && e.data[2] > 0).length;
+    assert.ok(tune.steps.length > 20 && tune.steps.length <= all.steps.length, s.file);
+    if (s.file !== 'prelude-in-c.mid') assert.ok(Math.max(...k) - Math.min(...k) <= 31, `${s.file}: ${Math.min(...k)} to ${Math.max(...k)}`);
+    assert.equal(ons(all.rest), 0, s.file);
+    assert.ok(tune.steps.every((x) => x.keys.length === 1), `${s.file}: a tune is one note at a time`);
+  }
 });
 
 if (failures) { console.log(`\n${failures} failed`); process.exit(1); }

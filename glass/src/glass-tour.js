@@ -13,7 +13,7 @@ The bowl view shows the rim’s vibration hugely exaggerated: the rim bends into
   {
     title: 'Why it warbles',
     views: ['The (2,0) doublet, zoomed', 'Spectrogram'],
-    preset: 'Perfect bowls, even treadle (no warble)',
+    preset: 'Perfect bowls, even treadle: no warble',
     play: [note('A4', { dur: 3.5 }), { at: 3.5, set: { split: 25, treadle: 0.06 } }, note('A4', { at: 3.6, dur: 4.5 })],
     text: `A perfectly round bowl’s modes come in pairs of twins at one frequency. A hand-blown bowl is never perfectly round, so its twins are **split** a little, along two axes fixed in the glass.
 
@@ -22,7 +22,7 @@ The finger stays put while the glass turns, so those axes sweep past it: the bow
   {
     title: 'The treadle’s speed',
     views: ['Spectrogram', 'Bowl'],
-    preset: 'Lazy treadle (slow warble)',
+    preset: 'Lazy treadle: a slow warble',
     play: [note('G5', { dur: 3.5 }), { at: 3.5, set: { speed: 1.2 } }, note('G5', { at: 3.6, dur: 3.5 })],
     text: `The same note with the spindle turning slowly, then four times faster. The warble speeds up with it, and the note is **louder**: the faster the glass moves under the finger, the more energy each stick and slip puts in.`,
   },

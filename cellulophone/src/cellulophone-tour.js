@@ -23,7 +23,7 @@ One held A3 as the stops change the screens: sine, clarinet (odd harmonics only)
   {
     title: 'The slot averages the screen',
     views: ['Window and screen', 'Spectrogram'],
-    preset: 'Violon',
+    preset: 'Violon: every harmonic, bright and buzzing',
     play: [note('C3', { dur: 9 }), { at: 2, set: { slot: 0.15 } }, { at: 4, set: { slot: 0.3 } }, { at: 6, set: { slot: 0.025 } }],
     text: `A slot is not a line: it lets through the screen across its whole width at once, so the light is the drawing **averaged over the slot**. Harmonic n is weighted by sinc(n·a), a the slot’s width over the slot pitch: it vanishes where n·a is a whole number.
 
@@ -40,7 +40,7 @@ A C major chord on the 54-slot disc, then on one sixteen times as fine, then D m
   {
     title: 'Touch: depth and push',
     views: ['Window and screen', 'Spectrum'],
-    preset: 'Hautbois',
+    preset: 'Hautbois: a thin, nasal reed',
     play: [run('G3 B3 D4 G4', { step: 0.5, dur: 0.45, vel: 0.3 }), run('G3 B3 D4 G4', { at: 2.2, step: 0.5, dur: 0.45, vel: 1 }), note('D4', { at: 4.6, dur: 5 }), { at: 5.6, set: { push: 0.5 } }, { at: 7.2, set: { push: 1 } }],
     text: `Toulon’s keys move two screens. Pressed **down**, a key slides a screen whose clearness grows evenly with depth into its beam: a light touch lets little light through. Pushed **back**, it slides a narrowing slit into its window; stacked screens multiply, so the light comes in shorter, brighter flashes.
 

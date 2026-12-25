@@ -91,26 +91,70 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::keyup, 0.93}};
-inline const PresetValue kPreset2[] = {{p::flame, 1.58}};
-inline const PresetValue kPreset3[] = {{p::xf, 0.68}, {p::listen, 0.2}, {p::flame, 2.1}};
-inline const PresetValue kPreset4[] = {{p::xf, 0.625}, {p::listen, 0.2}, {p::flame, 2.72}};
-inline const PresetValue kPreset5[] = {{p::xf, 0.08}, {p::lag, 0.2}, {p::flame, 1.44}, {p::listen, 0.2}};
-inline const PresetValue kPreset6[] = {{p::drift, 30}, {p::warm, 3}};
-inline const PresetValue kPreset7[] = {{p::lag, 0.1}, {p::bore, 0.05}, {p::xf, 0.25}, {p::flame, 3.34}};
-inline const PresetValue kPreset8[] = {{p::listen, 0}};
-inline const PresetValue kPreset9[] = {{p::noise, 0.08}};
+inline const PresetValue kPreset1[] = {{p::flame, 2.1}, {p::noise, 0.05}, {p::warm, 2}, {p::drift, 8}, {p::listen, 0.35}, {p::venue, 4}, {p::room, 0.7}};
+inline const PresetValue kPreset2[] = {{p::xf, 0.25}, {p::bore, 0.09}, {p::noise, 0.08}, {p::flame, 3}, {p::listen, 0}};
+inline const PresetValue kPreset3[] = {{p::bore, 0.014}, {p::flame, 3}, {p::xf, 0.25}, {p::lag, 0.4}, {p::listen, 0.1}};
+inline const PresetValue kPreset4[] = {{p::flame, 2.6}, {p::xf, 0.15}, {p::lag, 0.12}, {p::listen, 0.1}, {p::damp, 0.6}};
+inline const PresetValue kPreset5[] = {{p::keyup, 0.95}, {p::flame, 2.4}, {p::noise, 0.04}, {p::xf, 0.25}, {p::lag, 0.35}, {p::listen, 0.15}, {p::bore, 0.02}};
+inline const PresetValue kPreset6[] = {{p::drift, 60}, {p::warm, 0.25}, {p::xf, 0.25}, {p::bore, 0.05}, {p::listen, 0.2}};
+inline const PresetValue kPreset7[] = {{p::noise, 0.08}};
+inline const PresetValue kPreset8[] = {{p::bore, 0.03}, {p::xf, 0.18}, {p::lag, 0.15}, {p::flame, 3}, {p::noise, 0.005}, {p::drift, 15}, {p::warm, 1.5}, {p::listen, 0.3}};
+inline const PresetValue kPreset9[] = {{p::bore, 0.022}, {p::xf, 0.25}, {p::lag, 0.15}, {p::flame, 4}, {p::drift, 40}, {p::warm, 1.5}, {p::keyup, 0.8}};
+inline const PresetValue kPreset10[] = {{p::bore, 0.04}, {p::xf, 0.25}, {p::lag, 0.12}, {p::flame, 6}, {p::listen, 0.2}, {p::noise, 0.03}};
+inline const PresetValue kPreset11[] = {{p::xf, 0.68}, {p::listen, 0.2}, {p::flame, 2.1}};
+inline const PresetValue kPreset12[] = {{p::xf, 0.625}, {p::listen, 0.2}, {p::flame, 2.72}};
+inline const PresetValue kPreset13[] = {{p::xf, 0.08}, {p::lag, 0.2}, {p::flame, 1.44}, {p::listen, 0.2}};
+inline const PresetValue kPreset14[] = {{p::xf, 0.12}, {p::lag, 0.5}, {p::flame, 3}};
+inline const PresetValue kPreset15[] = {{p::xf, 0.75}, {p::lag, 1.3}, {p::flame, 3}};
+inline const PresetValue kPreset16[] = {{p::xf, 0.77}, {p::flame, 1.5}};
+inline const PresetValue kPreset17[] = {{p::bore, 0.018}, {p::xf, 0.44}, {p::flame, 1.6}, {p::listen, 0.4}};
+inline const PresetValue kPreset18[] = {{p::drift, 30}, {p::warm, 3}};
+inline const PresetValue kPreset19[] = {{p::damp, 4}};
+inline const PresetValue kPreset20[] = {{p::damp, 0.5}, {p::flame, 4}};
+inline const PresetValue kPreset21[] = {{p::bore, 0.12}, {p::flame, 5}, {p::noise, 0.06}, {p::listen, 0.3}};
+inline const PresetValue kPreset22[] = {{p::bore, 0.12}, {p::listen, 1}, {p::noise, 0.04}};
+inline const PresetValue kPreset23[] = {{p::bore, 0.01}, {p::flame, 2}, {p::noise, 0.005}};
+inline const PresetValue kPreset24[] = {{p::lag, 0.1}, {p::bore, 0.05}, {p::xf, 0.25}, {p::flame, 3.34}};
+inline const PresetValue kPreset25[] = {{p::keyup, 0.93}};
+inline const PresetValue kPreset26[] = {{p::flame, 1.58}};
+inline const PresetValue kPreset27[] = {{p::flame, 1.3}, {p::noise, 0.1}};
+inline const PresetValue kPreset28[] = {{p::listen, 1}};
+inline const PresetValue kPreset29[] = {{p::listen, 0}};
+inline const PresetValue kPreset30[] = {{p::flame, 6}, {p::noise, 0.002}};
+inline const PresetValue kPreset31[] = {{p::flame, 1.12}, {p::noise, 0.1}, {p::listen, 0.3}};
 inline const Preset kPresets[] = {
   {"Kastner’s pyrophone (flames at ⅓)", nullptr, 0},
-  {"Tubes that remember (key-up in the bistable band)", kPreset1, 1},
-  {"Just past threshold: slow sighs", kPreset2, 1},
-  {"Flame high (68 %): the octave sings", kPreset3, 3},
-  {"Flame at ⅝: octave plus subharmonic (period doubling)", kPreset4, 3},
-  {"Flame low (8 %), quick flame: the octave takes over", kPreset5, 4},
-  {"Cold glass: big warm-up drift", kPreset6, 2},
-  {"Hot-wire Rijke tube (short lag, wide bore, at ¼)", kPreset7, 4},
-  {"Heard side-on: the octave cancels, a hollow tone", kPreset8, 1},
-  {"Turbulent flames: breathy", kPreset9, 1},
+  {"Flame pad: slow swells in a cathedral", kPreset1, 7},
+  {"Flame flute: breathy, wide glass, quick to speak", kPreset2, 5},
+  {"Slender tubes: a bright, reedy lead", kPreset3, 5},
+  {"Flames a sixth of the way up: brassy", kPreset4, 5},
+  {"Tubes that will not go out: reedy and slender", kPreset5, 7},
+  {"Scooped notes: cold glass, quick to warm", kPreset6, 5},
+  {"Turbulent flames: breathy", kPreset7, 1},
+  {"Hydrogen flame low in a glass tube", kPreset8, 8},
+  {"Rijke’s glass tube, 1859: it outlives the key", kPreset9, 7},
+  {"Rayleigh’s iron pipe: it shook the room", kPreset10, 6},
+  {"Flame high (68 %): the octave sings", kPreset11, 3},
+  {"Flame at ⅝: octave plus subharmonic (period doubling)", kPreset12, 3},
+  {"Flame low (8 %), quick flame: the octave takes over", kPreset13, 4},
+  {"Slow flame near the bottom: a twelfth in each note", kPreset14, 3},
+  {"Slow flame at ¾: Rayleigh’s rule turned over", kPreset15, 3},
+  {"Flame at 77 %: the twelfth sings instead", kPreset16, 2},
+  {"Slender tubes, flames at 44 %: the twelfth sings", kPreset17, 4},
+  {"Cold glass: big warm-up drift", kPreset18, 2},
+  {"Lossy tubes: they speak at once and stop at once", kPreset19, 1},
+  {"Low-loss tubes: slow to wake, long to ring", kPreset20, 2},
+  {"Stubby flues, big flames: quick and breathy", kPreset21, 4},
+  {"Wide chimneys: round, quick and nearly pure", kPreset22, 3},
+  {"Narrow glass (1 : 100): thin and still", kPreset23, 3},
+  {"Hot-wire Rijke tube (short lag, wide bore, at ¼)", kPreset24, 4},
+  {"Tubes that remember (key-up in the bistable band)", kPreset25, 1},
+  {"Just past threshold: slow sighs", kPreset26, 1},
+  {"At the threshold: turbulence kicks it into song", kPreset27, 2},
+  {"Heard side-on: the octave cancels, a hollow tone", kPreset28, 1},
+  {"At the top mouth: every harmonic, octave and all", kPreset29, 1},
+  {"Full flame, quiet gas: fast and bright", kPreset30, 2},
+  {"Embers: held chords that flicker by themselves", kPreset31, 3},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::lag}, {109, p::noise}, {111, p::listen}, {113, p::xf}, {114, p::flame}};
@@ -129,7 +173,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Flames in glass tubes sing by themselves once they cross a threshold — and remember having sung.", .auSubtype = "Pyro",
     .vst3Id = {0x9e, 0xa6, 0xc7, 0x5b, 0xa8, 0x75, 0x1a, 0x16, 0x7c, 0x9b, 0x9d, 0xb6, 0x40, 0xb5, 0xf9, 0x7b},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 10,
+    .presets = kPresets, .presetCount = 32,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::flame, .modWheelMax = 6,

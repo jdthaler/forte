@@ -87,24 +87,27 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `dsp.js` | `modeCoeffs` (exact two-pole modal resonator), `Biquad`, `OnePole`, `DCBlock`, `Delay` (fractional), `keyPan`, `keyFreq`, `sigmaFromT60` |
 | `linalg.js` | `symEig`, `genEig` (generalised symmetric), `cholesky` |
 | `views.js` | `fit`, `css`, `animate` (every view's loop: four times a second with Reduce Motion on), `SpectrumView` (live spectrum + model markers), `SpectrogramView` (scrolling spectrogram, the markers as ticks), `ScopeView` |
+| `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. A view that fits its scale to what it shows holds it still under a drag with `steady`; one that draws only on a change asks `awake` each frame. Every page's views do it through this one file (see *To fit in*, below). |
 | `impulses.js` | the rooms: `roomIR` (the pages' original synthetic room) and the venues (`VENUES`: a studio and three halls built from their size, walls and air: image sources, then a tail decaying in each octave in Eyring's time) |
 | `tuning.js`, `tuning-ui.js` | the keyboard's tuning, the same on every instrument and in the plugins (`native/core` `tuning.h`): the pitch standard (A4), the temperament (equal, meantone, the well temperaments, Pythagorean, just, custom) on a root key, and a custom temperament's cents; `readScala` reads a Scala file (`.scl`) into them. `tuning-ui.js` is the pages' *Load a Scala file* button, which `user-presets.js` adds under Temperament. |
 | `quality.js` | the Quality setting (High, Medium, Low): how much of its physics the engine plays, for phones and older computers. One choice per browser, for every page, shown in the header beside the CPU readout (`qualityControl()`, one pill with it and the latency once the audio plays) and in no preset or link; `connectQuality(node)` sends it to the page's engine and suggests a lower setting when the audio drops out. `cpuReadout(el, load)` writes the CPU readout, its number at a width that holds. |
 | `latency.js` | the latency readout beside the CPU's (`showLatency(ctx)`, which the shell and the Combinations page call with each CPU report): the browser's audio buffer (`baseLatency`) and the audio device's share (`outputLatency`; a Safari before 18.4 has only the first, and the readout says ≥), in whole ms at a width that holds, its two shares in the tooltip. On wide screens the pill reads "CPU 12 % \| Latency 21 ms \| High"; where How it works is just its icon, the two readouts stack. A plugin's window has none: the host owns the latency. |
-| `registry.js`, `search.js` | the instrument list behind the landing page and the menus, with the sections and the front page's filters (`FILTERS`); `search.js` is the front page's search over it (word starts, without case or accents) |
+| `registry.js`, `search.js` | the instrument list behind the landing page and the menus, with the sections, the front page's filters (`FILTERS`), its *Start here* row (`START`) and which instruments it marks New (`isNew`, six weeks from the day `tools/release.mjs` writes as `added`); `search.js` is the front page's search over it (word starts, without case or accents) and over `ALSO`, the other words people look for an instrument by that its card doesn't say (add a new instrument's there) |
 | `presets.js`, `user-presets.js` | your own presets and shared links. `presets.js` is the format, the same in the plugins (`native/plugin/presets.cpp`): every parameter of the contract by id, in a versioned file or in a link's fragment. `user-presets.js` adds them to the Presets menu (save, link, a sheet to play, link, save to a file, delete and open files); the shell attaches it, and a page with its own state calls `attachPresets` with how to get and set its parameters by contract id (the organ's console is `CONSOLE.get` and `CONSOLE.put`) and its `DEFAULTS`. |
 | `morph.js` | Morph, in the drawer's Presets section on every page: a switch beside the heading; on, the Presets menu is the top, and under it a vertical slider (a `role=slider` fader, `#forte-morph-t`: 0 at the top, 1 at the bottom, as the FC-300's EXP 2 from toe to heel) runs down to the bottom's menu (Default settings, the instrument's presets, your own), with Swap and an ⓘ beside it and Keep this mix under. Each end is a preset's key or a custom configuration (its values kept with the state). `presets.js` `morph` is the blend (a number in a straight line, or by equal ratios on a log control, on its step; a choice or a switch halfway), and the page's `keep` stays as it is. `user-presets.js` attaches it and names the preset the sound is in the menu (by its values, the kept ones aside; else its blank, *Custom configuration*), or with Morph on the top; `shell.js` tells it when a control moves by hand, which makes the top the sound as it is, at 0. Choosing a preset makes it the top, at 0; Swap trades the ends and turns the slider over; off goes back to the top; Keep this mix goes off leaving the values. The plugins have the same as three parameters, Morph from, Morph to (with a custom configuration, its values in the state) and Morph (`native/plugin/plugin.cpp`), so a song can automate it; their window has the switch, the menus, the slider and Swap (`editor.html`). |
-| `midi.js` | Web MIDI for every page (through the shell): `startMIDI` listens to every input and cleans each one's notes (a re-strike lets the note go first, a stray note-off is dropped, an unplugged device lets go of its notes and pedal); `resumeMIDI` turns MIDI back on, without a click, on the next page; `wheelValue` puts the mod wheel at rest on a parameter's default; `touched` applies the Soft/Normal/Hard velocity curve chosen in Global settings' Velocity section (`touchControl`), `SOFT_PEDAL` is CC67's velocity scale and `createSostenuto` keeps the keys CC66 holds, for pages with their own MIDI handling; `createInput` is one source's cleaning (a device's, which follows Octave and Transpose, or a song's, which doesn't), and `pageMIDI` the page's handler, for the songs (`songs.js`); `pageMpe` decodes MPE for a page (below) and turns it into the engine's `noteBend`, `slide` and `pressure` messages; Octave and Transpose (`keyShift`, `setShift`; the MIDI settings at the bottom of the MIDI devices drawer: `midiSettings`, under `midiDevices`, the devices plugged in and the MPE switch, `mpeSwitch`, which sets `mpeMode` to Auto or Off for every page and says so with a `forte-mpe` event) move every MIDI key as `startMIDI` cleans it, a note-off and poly pressure going where their note-on went, so a page's own MIDI handling gets them for nothing. A foot controller is `startMIDI`'s too, so every page has it: `SWITCHES` turns CC80, 81 and 82 into CC64, 66 and 67, a device's volume pedal (CC7) moves the page's Volume control (`volumePedal`, which the shell gives, and `pedalVolume`: its top toe down, silent heel down), the expression pedal (CC11), and CC7 from a song or on a page without a Volume control, set `pedalGain`, which `chain.js` applies after the limiter, and a program change plays a preset from `#preset` (`choosePreset`; a Seaboard's preset arrows step from the preset playing instead, `riseProgram`, so they keep in step with a foot controller and the menu); a page passes its `controllers` (`controllersOf`) so that a CC its instrument maps (an organ's CC11) stays the instrument's. An FC-300's switches (CC80–83) open its section of the drawer (`fc300.js`). The plugins do the same (`native/plugin/plugin.cpp`), but for CC7, which stays a gain there. |
-| `rise.js` | a Seaboard RISE's panel, a section of the page's MIDI devices drawer while one is plugged in (`midi.js` opens it and hands it that input's messages): `riseModel` reads each finger's Strike, Glide, Slide, Press and Lift, the faders and the pad; `risePanel` draws them with what each moves or does here (`faders`, `mpe`, `modWheel`, `aftertouch` from the descriptor) and each dimension's Expression switch (the shell's own, kept in step with the `forte-switches` and `forte-switch` events), and under *On the RISE* its own settings, read and written over SysEx. |
+| `midi.js` | Web MIDI for every page (through the shell): `startMIDI` listens to every input and cleans each one's notes (a re-strike lets the note go first, a stray note-off is dropped, All Notes Off, CC123, becomes the note-offs it stands for, so a pedal goes on holding, an unplugged device lets go of its notes and pedal); `resumeMIDI` turns MIDI back on, without a click, on the next page; `wheelMove` puts the mod wheel at rest where its control stands, as a preset or a hand left it (kept with the page's settings, and in a plugin's state, `wheelRest`, while the wheel is up); `touched` applies the Soft/Normal/Hard velocity curve chosen in Global settings' Velocity section (`touchControl`), `SOFT_PEDAL` is CC67's velocity scale and `createSostenuto` keeps the keys CC66 holds, for pages with their own MIDI handling; `createInput` is one source's cleaning (a device's, which follows Octave and Transpose, or a song's, which doesn't), and `pageMIDI` the page's handler, for the songs (`songs.js`); `pageMpe` decodes MPE for a page (below) and turns it into the engine's `noteBend`, `slide` and `pressure` messages; Octave and Transpose (`keyShift`, `setShift`; the MIDI settings at the bottom of the MIDI devices drawer: `midiSettings`, under `midiDevices`, the devices plugged in and the MPE switch, `mpeSwitch`, which sets `mpeMode` to Auto or Off for every page and says so with a `forte-mpe` event) move every MIDI key as `startMIDI` cleans it, a note-off and poly pressure going where their note-on went, so a page's own MIDI handling gets them for nothing. A foot controller is `startMIDI`'s too, so every page has it: `SWITCHES` turns CC80, 81 and 82 into CC64, 66 and 67, a device's volume pedal (CC7) moves the page's Volume control (`volumePedal`, which the shell gives, and `pedalVolume`: its top toe down, silent heel down), the expression pedal (CC11), and CC7 from a song or on a page without a Volume control, set `pedalGain`, which `chain.js` applies after the limiter, and a program change plays a preset from `#preset` (`choosePreset`; a Seaboard's preset arrows step from the preset playing instead, `riseProgram`, so they keep in step with a foot controller and the menu); a page passes its `controllers` (`controllersOf`) so that a CC its instrument maps (an organ's CC11) stays the instrument's. An FC-300's switches (CC80–83) open its section of the drawer (`fc300.js`). The plugins do the same (`native/plugin/plugin.cpp`), but for CC7, which stays a gain there. |
+| `moves.js` | what a controller's faders and pad and the five dimensions move, as the player chose (`createMoves`, one for each page, given by the shell: `pageMoves()`): `map`, the page's `controllers`; `takes(d)`, whether a control is chosen for Glide, Slide or Press in place of what the instrument gives it (`pageMpe` then sends the engine none of its own); `apply(P)`, the settings with what is moved moved, which the engine, the chain and `noteData` are given (`shell.P`, the views and `onParam` keep the sliders' own); `marks()`, where the sliders have been moved to, which the shell draws (`markSlider`: `--marks`, `--trail` and `--ring` in `layout.css`). `movesGroup` is the Controls' *MPE and faders* group, off until its toggle is pressed and only where the browser has Web MIDI; `movePicker` and `moveReach` are its dropdowns and *As far as* sliders, which `rise.js` has too, kept in step by a `forte-moves` event. Kept in `forte/<id>/moves/v1`, only what differs from the descriptor's; no preset or link sets them. A plugin's window has the same group and marks (`native/plugin/editor.html`, `chose` and `follow`), the plugin moving the controls itself (`native/plugin/moves.h`). |
+| `rise.js` | a Seaboard RISE's panel, a section of the page's MIDI devices drawer while one is plugged in (`midi.js` opens it and hands it that input's messages): `riseModel` reads each finger's Strike, Glide, Slide, Press and Lift, the faders and the pad; `risePanel` draws them with what each moves or does here (`moves.js`: its dropdowns, and `says`) and each dimension's Expression switch (the shell's own, kept in step with the `forte-switches` and `forte-switch` events), and under *On the RISE* its own settings, read and written over SysEx. |
 | `fc300.js` | a Roland FC-300's section of the page's MIDI devices drawer, once one is known (it comes through a MIDI interface, whose name says nothing of it: `midi.js` opens it when an input sends CC80–83, comes by the interface the last one came by, answers the panel's `seek` over SysEx where the browser already allows it, or the player says so in the menu each plugged-in device has, `midiDeviceIs`; only then is its CC1, EXP 2, Morph and not a mod wheel): `footModel` reads its switches and pedals, as it comes or over SysEx; the section draws its top panel, each switch lit while down and each expression pedal as far down as it is, with what each does here; *Let Forte drive it* puts it in its System Exclusive mode, where `drive` turns each pedal into what Forte plays (every switch down only while held, ▲ ▼ and the number pedals the presets) and `face` shows the preset on its lights, display and LCD. |
 | `fc300-sysex.js` | the FC-300's System Exclusive mode, from Roland's MIDI implementation in its manual: Roland's RQ1 and DT1 with their checksum on its Foot Controller model (00 00 20), the mode it is in and into that mode, each pedal's report read (`event`), its lights, its three-digit display and its LCD. Bytes only: `fc300.js` does the sending. Its stored pedal settings are in a bulk-dump format Roland doesn't document, which nothing here writes. |
 | `rise-sysex.js` | the RISE's settings over SysEx, as ROLI Dashboard reads and writes them (the protocol [GRAB](https://github.com/demixme/GRAB) decoded): the identify message and its reply parsed, one setting's `3D` message, the MIDI-mode, Press, octave and transpose RPNs and NRPNs, and `forForte()`, what *Set up for Forte* sends. Bytes only: `rise.js` does the sending. |
 | `mpe.js` | MPE (MIDI Polyphonic Expression), message for message as the plugins' `forte/mpe.h`: zones from the MPE Configuration Message, member channels' bend (±48 semitones unless RPN 0 says otherwise), pressure and CC74, the Auto/On/Off mode, and `bendRatio`, a note's bend along the keyboard's tuning. |
 | `focus.js` | who gets a key press: a control reached with Tab keeps the keys it uses (Space ticks a stop, arrows move a slider); one last touched with the mouse or a finger hands them back to the instrument. Every page's key handler asks `controlOwns(e)` first. After a click or a change, `unfocus(el)` lets go of the focus only if the pointer gave it: a control reached with Tab keeps it, so Tab goes on to the next one and a screen reader keeps its place. |
-| `songs.js`, `midifile.js` | **♪ Songs**: a song from a MIDI file played live on the page's instrument (Forte's own, in `songs/`, written by `tools/make-songs.mjs`, or a `.mid` opened or dropped on the page). `midifile.js` reads and writes Standard MIDI Files and chooses what a page plays of one (`playable`, `fit`); `songs.js` plays it through `midi.js` `createInput` into the handler the page gave `pageMIDI`, so it plays exactly as a MIDI keyboard would. `nav.js` brings it to every page; a page with its own MIDI handling calls `pageMIDI({ onMIDI, controllers })` once as it builds itself, as `shell.js` does |
+| `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be an element (a view's `.caption`): the window follows it as the page rewrites it. |
+| `songs.js`, `midifile.js`, `play-along.js` | **♪ Songs**: a song from a MIDI file played live on the page's instrument (Forte's own, in `songs/`, written by `tools/make-songs.mjs`, or a `.mid` opened or dropped on the page). `midifile.js` reads and writes Standard MIDI Files and chooses what a page plays of one (`playable`, `fit`); `songs.js` plays it through `midi.js` `createInput` into the handler the page gave `pageMIDI`, so it plays exactly as a MIDI keyboard would. `play-along.js` is the card's *Your part*: which notes are the player's (`partOf`: every note, or the tune, the top line of the voice on top the most), and the keys the song waits for (`Along`), which `keyboard.js` rings (`kb.cue`) and hears (`kb.onPress`). `nav.js` brings it to every page; a page with its own MIDI handling calls `pageMIDI({ onMIDI, controllers })` once as it builds itself, as `shell.js` does |
 | `tour.js` | the guided tour of an instrument's physics: *Tour* in the header, before How it works, and the card that steps through `<slug>-tour.js` ("The guided tour", below) |
 | `backing.js` | **PI Requests**: a 1980s home keyboard's rhythm box and auto-accompaniment (preset rhythms, Start, Synchro, Fill in, tempo, bass and chords from the left hand's chord below middle C), in a group of its own after the instrument's. Page only: Web Audio nodes into the output's limiter, settings kept in the browser, in no preset or link, nothing in the plugins. A page calls `attachBacking(shell, { id, styles, about })` and passes its `onNoteOn` and `onPanic` on (`noteOn()`, `stop()`); ABRACADABRA and CUORE have it, with their experiments' own rhythms (the pulse tube, the Mediterranean). |
-| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`) |
+| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). A README too long to read through gets a `## Where to start` section near its top: the page then folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
 
 Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, Tine Piano, and
@@ -139,6 +142,7 @@ export const INSTRUMENT = {
   range: [21, 108],                     // the MIDI keys it plays: all 88 (A0–C8), unless the physics stops short
   compass: { keys: [36, 84], param: 'fullRange' }, // a historical compass: only these play until the checkbox opens the range
   space: 'sustain',                     // Space and CC64: 'sustain' (a damper, sent to the engine), 'hold' (keys latch) or null
+  partPedal: true,                      // the engine takes the pedal part way down (setPedal, forte/damper.h), not only up or down
   modWheel: 'strike',                   // CC1 (or { param, max })
   mpe: { bend: 48, slide: true },       // MPE: how far one note bends (semitones, up to 96; 0: none), and
                                         // whether CC74 slides the mod wheel's parameter for that note alone
@@ -158,6 +162,9 @@ export const INSTRUMENT = {
                                         // forte/lift.h: liftScale stretches a release, liftPast drives
                                         // what only a fast lift does; none, −1, and 0.5 play as before)
   strike: 'how fast the key closes its contact', // only when velocity isn't how loud (the Singing Arc, the Huygens Keyboard): what it is; false when it changes nothing
+  shows: { press: (x, P) => ({ pressure: P.pressure * (1 + x) }) }, // where a press (0…1) or a glide (semitones) comes to moving a
+                                        // slider: the value the engine then plays with, which the page marks on it (shared/moves.js);
+                                        // { of: 'hardest' | 'newest', at: (x, P) => … } when one finger's is every note's
   controllers: { 67: 'unaCorda' },      // other MIDI controllers → parameters (a toggle is on at 64);
                                         // { param, values: [a, b] } picks b from 64 up, { param, toggle: [a, b] } flips on each press
   faders: ['hardness', 'mass', 'listen', 'strikeAngle', 'strike'], // a Seaboard RISE's faders 1–3 (CC 107, 109, 111), then
@@ -197,13 +204,21 @@ instrument), `room` or `velocity` (`test/site-tests.mjs` checks). Each moves its
 the slider's whole range, in log(value) for a log one; a checkbox is on from halfway up. The
 pages (`shared/shell.js`), the plugins (as more `controllers`) and `tools/headless.mjs` all
 take them from `controllersOf` in `shared/midi.js`; README.md lists them, so update its table.
+They are where the player starts: the *MPE and faders* group, on a page or in a plugin's window,
+gives each any other control (`shared/moves.js`). There too a slide's dropdown of its own (`mpe.slide.choice`, the 2d CFTs'
+`slideTo`) shows as Slide's choices rather than as a control.
+
+`shows` must be true of the engine: `test/moves-tests.mjs` plays a held note pressed and one with
+the control where `shows` puts it, and compares them. Leave it out where a press does something no
+slider does.
 
 Page-only settings (`base`, `arrows`, `holdHint`, `noteData`, `keyNames` and the `on…` hooks)
 stay in the page. `keyNames(P)` is for keys that are not all notes (2d CFTs' Primaries keyboard,
 a primary on each key): it returns the keys that play with the settings P, a Map from key to the
 name the key shows, and every other key is dimmed and plays nothing, a press on one toasting
 `silentKey(P, key)` (`shared/shell.js`, `shared/keyboard.js` names); the engine must stay silent
-on those keys too, for the plugins, whose window shows no names.
+on those keys too, for the plugins, whose window shows no names (`forte::Views`' `plays`,
+native/README.md, tells it which keys they are).
 
 ### Engine contract
 
@@ -217,7 +232,7 @@ export class GongWasmEngine {
   setParams(P) { … }               // the whole parameter object
   noteOn(key, velocity, data) { … } // velocity 0..1; data: what the page offers with the note (its noteData), if anything
   noteOff(key, velocity) { … }      // velocity: MIDI release velocity 0..1, or undefined
-  setSustain(on) { … }             // optional
+  setSustain(at) { … }             // optional: the pedal, 0 (up) … 1 (down), as a continuous one sends it
   allNotesOff() { … }              // optional (Panic)
   handle(msg) { … }                // optional: other messages, incl. MIDI { type: 'pressure', value, key } and { type: 'bend', value },
                                    // and MPE's { type: 'noteBend', key, value } and { type: 'slide', key, value } (below)
@@ -250,7 +265,8 @@ an Osmose) bends, slides and presses each note alone. `shared/mpe.js` and the pl
   `mpe.slide` names: `slideOf`), in its units (NaN: the parameter's own again). The slide is how
   far the finger has moved from where it landed, and which way (`slideFrom`, −1 … 1; a host's
   per-note brightness likewise from its first value), so a finger resting mid-key leaves the note
-  as the computer keys play it. Up the key it goes as the wheel goes up, from the default to
+  as the computer keys play it. Up the key it goes as the wheel goes up, from where the
+  control stands (but for one the engine adds to its control, 2d CFTs' Rotation, from 0) to
   `max` at the key's top end; down the key the other way, to `min` at its bottom end, which
   `slideOf` sets as far the other way from the default (in log(value) for a log parameter), or
   to the end of the range where that is nearer (`slideBottom`). Where the range leaves no room
@@ -349,7 +365,14 @@ in a group of their own (the Ribbon Piano's Listening, the bubbles'
 Hydrophones). Keep `velocity`
 (the computer keyboard's strike velocity) if the instrument is
 velocity-sensitive. Presets override defaults. Make each preset show one
-physical idea and give it a descriptive name.
+physical idea, or be a voice worth playing, and give it a name that says what it is
+(up to about 50 characters, so that it fits the menu). Put them under headings with
+`...under('Voices to play', [ … ])` (`shared/under.js`, which sets `group` on each); the menus on
+the page and in the plugin's window show them. Headings most instruments share, in this order:
+the instrument's own first (its stops, its makers, its real machines), *Voices to play*, *Played
+another way*, *Built another way*, *Physics to hear* and *Beyond what could be built*. The first
+preset is the defaults. A preset may set a kept parameter (a pitch, a temperament, a venue) when the
+idea needs it: leaving the preset puts it back, unless the player has moved it since.
 
 Mark only the controls a player changes *while playing* with
 `perform: true`: stops and registrations, pedals and mutes, tremolo and
@@ -364,7 +387,8 @@ The page's strip is smaller: only what matters mid-phrase, marked
 above the keys. That is `volume`, `velocity` (the
 computer keys') and a pedal or what stands in for one (the vibraphone's and
 celesta's held pedal, the piano's una corda, the clavier's mute, the viola
-organista's lifted dampers, the kalimba's and steel pan's let-ring);
+organista's lifted dampers, the kalimba's and steel pan's let-ring, 2d CFTs'
+Answer after, there in the modes that answer you: a strip control can have a `showIf`);
 `test/site-tests.mjs` allows three at most, `volume` among them. Every other
 control stays in its group in the Controls panel, which is never far from the
 keys, and a strip control stays there too: `shared/layout.js` leaves a twin of
@@ -436,7 +460,13 @@ instrument. Every view gets a one-line caption that says what to look
 at.
 
 Space is `sustain` (a damper pedal sent to the engine) or `hold` (the shell
-latches keys while Space is down). Pick whichever makes physical sense,
+latches keys while Space is down). A continuous MIDI pedal's place goes to the
+engine too (`{ type: 'sustain', value }`, 0 to 1; in C++ `Engine::setPedal`):
+most take it as a switch at half way (`setSustain`), and one whose felts a
+pedal lifts takes it as it is, through `forte/damper.h`'s `DamperPedal`, whose
+`grip(swing)` is the share of the damper left on what swings that far under it
+(half-pedalling; the descriptor says `partPedal: true`, and `test/pedal-tests.mjs`
+holds both kinds to it). Pick whichever makes physical sense,
 and say which in the footer help.
 
 **Tablets, phones and layout.** `shared/layout.js` and `shared/layout.css`
@@ -504,18 +534,23 @@ and say which in the footer help.
   one stacks them; a short last row stretches across. At first only the cards
   marked `data-perform` (one or two: `test/site-tests.mjs` checks) are on,
   and their toggles come first. A card's `.caption` waits behind an ⓘ in
-  its title.
+  its title, and opens in a small window beside the view (`shared/info.js`).
 - **The Controls panel**, `#controls`. A card marked `data-control` is a
   control surface, not a view (the organ's drawbars and switches): it
   heads the panel, with a toggle of its own named by its `data-view`.
   Then the parameters, grouped (the groups side by side), where each hint
-  waits behind an ⓘ.
+  waits behind an ⓘ, which opens it in the same small window, one at a
+  time, without moving the page.
 - **The keyboard bar and the keys** (`shared/keyboard.js`: multi-touch,
   glissando across the keys, aftertouch from leaning on a held key along
   its length or from Pencil pressure). As many keys as fit the width at the
   chosen key size (− +), like GarageBand: ◀ ▶ move an octave, and an
   overview of the whole range, with the keys on screen framed, drags
-  anywhere. Then the `strip: true` parameters, each a small tile (a
+  anywhere. A key held that plays nothing (past the instrument's range or a
+  closed compass, one `keyNames` leaves out, a combination's between its
+  instruments' keys) is hatched and named, not lit, and named at the
+  keyboard's edge when it is off the screen (`silent`), so a player always
+  sees where their hands are. Then the `strip: true` parameters, each a small tile (a
   dropdown with a few short choices becomes a row of buttons), the key
   size and the pedal button, which presses Space. Where they don't fit on
   one line (a phone held upright, a tablet, a narrow window) the strip
@@ -559,9 +594,20 @@ To fit in:
   captions and canvas text and grow to fill the screen, so draw them to
   read as pictures, and let their canvases stretch (Perform sizes them
   with flex, overriding a fixed height).
-- Keep controls out of the views. A custom control surface (drawbars, a
-  console) is a `.card` with `data-control`; it heads the Controls
-  panel. Only small things fit the keyboard bar.
+- Keep sliders, menus and buttons out of the views. A custom control
+  surface (drawbars, a console) is a `.card` with `data-control`; it
+  heads the Controls panel. Only small things fit the keyboard bar.
+- Where a view draws what a control sets (where the hammer strikes, how
+  far off the pickup sits, which figure rings), let it be changed there,
+  through `shared/handles.js`: a white ring to drag, an outline to tap, a
+  drawn note to press. Its header says how. The view only moves the
+  control, so the two always agree, and a view never strikes a note of its
+  own accord. Put the ring where the picture shows the thing, on a scale
+  that stands still while it is dragged (one fitted to the value being
+  dragged runs away from the pointer: hold it with `steady`), and say in
+  the caption what can be dragged, tapped or pressed, in those words
+  (`test/site-tests.mjs` looks for them). Every instrument has at least one. Draw nothing else as a white circle. `tools/check-pages.mjs`
+  drags every ring on every page.
 - Draw every view through `animate(draw, canvas)` (`shared/views.js`),
   never a `requestAnimationFrame` loop of the page's own
   (`test/site-tests.mjs` checks): it skips hidden canvases, and with the
@@ -605,7 +651,7 @@ export const TOUR = tour('gongs', [
   {
     title: 'Harder: the crash',
     views: ['Spectrogram', 'Energy cascade'],
-    preset: 'Tam-tam: thin, big soft beater, off centre',
+    preset: 'Tam-tam: thin, a big soft beater, off centre',
     set: { strike: 0.3 },
     play: [note('A3', { dur: 3, vel: 0.1 }), note('A3', { at: 3, dur: 5, vel: 1 }), { at: 8, set: { thick: 0.004 } }],
     text: `What to listen for, in the notes' Markdown…`,
@@ -644,8 +690,14 @@ the whole file under ~30 s. Aim for 10–25 tests that cover:
    instrument is deliberately inharmonic, its intended frequencies);
 3. the engine against the model (pitch, decay, spectral content);
 4. each advertised effect (the hint text should be true);
-5. sane output level, no NaNs, no denormal blow-ups, and silence after
-   release;
+5. sane output level, no NaNs, and silence after release. What an engine
+   keeps between blocks once its notes are gone (a soundboard's modes, a
+   filter) is settled to zero once a block (`forte/settle.h`): WebAssembly
+   has no flush-to-zero, and on Intel and AMD processors a mode decaying
+   through subnormal numbers costs up to a hundred times one that sounds.
+   `native/tests/idle-tests.cpp` plays every instrument and waits a minute:
+   nothing may grow, keep an offset or go on into subnormals (`all` as its
+   argument does it for every preset);
 6. CPU: a rough timing check that 10 voices render faster than real time
    by a healthy margin. Name it `CPU: …`: timing tests are skipped on CI
    (`process.env.CI`), whose shared machines are too slow and noisy to

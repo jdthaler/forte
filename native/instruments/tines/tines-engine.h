@@ -21,10 +21,12 @@
 #include <vector>
 
 #include "forte/background.h"
+#include "forte/damper.h"
 #include "forte/engine.h"
 #include "forte/lift.h"
 #include "forte/press.h"
 #include "forte/expression.h"
+#include "forte/settle.h"
 #include "tines-model.h"
 #include "tines-params.h"
 
@@ -52,7 +54,8 @@ class TinesEngine : public Engine {
   void setParams(const double *P) override;
   void noteOn(int key, double velocity) override; // velocity: the hammer's speed in m/s
   void noteOff(int key, double velocity) override;
-  void setSustain(bool on) override;
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override; // part way down, the felts rest partly on what they damp (forte/damper.h)
   void allNotesOff() override;
   void bend(double value) override; // the tuning springs slide: every fork's stiffness ×r², its notes ×r
   void noteBend(double ratio, int key) override; // one fork's spring slides: its stiffness ×r², on top of the wheel's
@@ -77,6 +80,7 @@ class TinesEngine : public Engine {
       z2 = b2 * x - a2 * y;
       return y;
     }
+    void settle() { forte::settle(z1, z2); }
   };
 
   struct Voice {
@@ -98,6 +102,8 @@ class TinesEngine : public Engine {
     int contactSamples = 0, hammerSamples = 0, quiet = 0;
     double Fmax = 0, peak = 0, age = 0, yMin = 0, yMax = 0, damperSigma = 0;
     double liftK = 1; // how many times longer than usual its damper takes
+    double grip = 1;  // the share of its damper on the tine, the pedal part way (forte/damper.h)
+    double swing() const; // m: how far the tine swings under the damper
     void lifted(double scale) { if (scale != liftK) { liftK = scale; setDamper(damperSigma); } }
     double eta = 0, etaPrev = 0, dPrev = -1, kOverM = 0, alphaK = 0;
 
@@ -106,7 +112,7 @@ class TinesEngine : public Engine {
     void retargetPickup(const Pickup &pu);
     void setDamper(double sd);
     void tune(double r); // the modes at r × om0: a1, a2, bw, bp, comp (then setDamper for a1d, a2d)
-    void updateDamping(const TinesEngine &eng) { damped = killing || (!keyDown && !eng.sustain && hasDamper); }
+    void updateDamping(const TinesEngine &eng);
     Press press;   // how hard its key is pressed (forte/press.h)
     Sustainer sus; // Press: a driver coil beside the pickup, fed from it, pushing the tine's tip (bp)
     double struckAt = 0; // m/s: its last strike's hammer speed
@@ -140,7 +146,8 @@ class TinesEngine : public Engine {
 
   std::array<double, p::count> P{};
   bool hasParams = false;
-  bool sustain = false;
+  bool sustain = false; // the pedal is down, clear of the tines
+  DamperPedal pedal;
   const double fs2;
   const int hammerMax;
   const double aSm, aPick, aPick1; // aPick1: for Low's voices, at the output rate

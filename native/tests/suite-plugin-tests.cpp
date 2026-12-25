@@ -114,6 +114,13 @@ struct App {
     for (uint32_t i = 0; i < r["keys"].size(); i++) k.push_back(r["keys"][i].get<int>());
     return k;
   }
+  // the keys held that play nothing (poll's "quiet")
+  std::vector<int> quiet() {
+    const auto r = choc::json::parse(call("[\"poll\"]"));
+    std::vector<int> k;
+    for (uint32_t i = 0; i < r["quiet"].size(); i++) k.push_back(r["quiet"][i].get<int>());
+    return k;
+  }
   // the keys part j sounds, where they are pressed (poll's "parts", with two parts or more)
   std::vector<int> part(int j) {
     const auto r = choc::json::parse(call("[\"poll\"]"));
@@ -191,6 +198,22 @@ TEST("suite: switches instrument while the audio runs: its parameters, its keys,
   CHECK(app.run(24000, (app.number(v, "keyLo") + app.number(v, "keyHi")) / 2) > 0.001);
 }
 
+TEST("suite: CC64 is where the pedal stands: with the tine piano's felts part way, a note let go stops later than with it up and sooner than with it down") {
+  auto left = [](int cc) { // the peak a second after the key comes up (the room has died away), against the note's
+    App app;
+    app.call("[\"choose\", \"tines\"]");
+    app.run(512);
+    app.play({{-1, false, {0xb0, 64, (uint8_t)cc}}, {60, true}});
+    const double note = app.run(12288);
+    app.play({{60, false}});
+    app.run(48128);
+    return app.run(2048) / note;
+  };
+  const double up = left(0), third = left(38), part = left(80), down = left(127);
+  std::printf("       (left of it: %.1e up, %.1e at 38, %.1e at 80, %.1e down)\n", up, third, part, down);
+  CHECK(third < 0.2 * part); // the pedal's free travel
+  CHECK(up < 0.2 * part && part < 0.5 * down);
+}
 TEST("suite: the views get what their pages read from the engine's memory: Huygens's lamp firings, the springs' echo") {
   App app;
   for (const char *slug : {"huygens", "springs", "gongs"}) {
@@ -459,6 +482,63 @@ TEST("parts: a key past a part's own keys (its octave can move it there) is coun
   CHECK(holds(app.part(0), 100));
   app.play({{100, false}});
 }
+TEST("parts: a key held that plays in no part is told to the window: past the keys of the one it strikes, or striking none") {
+  using Keys = std::vector<int>;
+  App app;
+  app.call("[\"choose\", \"grand\"]");
+  app.call("[\"add\", \"tines\"]");
+  app.call("[\"zone\", 0, 0, 59, 0, 0, true]");
+  app.call("[\"zone\", 1, 72, 127, 1, 0, true]");
+  app.run(512);
+  // C3 the Electric Grand's; C5 the tine piano's, as C6; F4 between them; E7 the tine piano's E8, past C8
+  app.play({{48, true}, {72, true}, {65, true}, {100, true}});
+  CHECK(app.quiet() == (Keys{65, 100}));
+  CHECK(holds(app.part(0), 48) && holds(app.part(1), 72));
+  app.play({{65, false}, {72, false}});
+  CHECK(app.quiet() == Keys{100});
+  // one part or another playing it, it plays
+  app.call("[\"zone\", 0, 0, 127, 0, 0, true]");
+  app.play({{100, false}, {100, true}});
+  CHECK(app.quiet().empty() && holds(app.part(0), 100));
+  app.play({{100, false}});
+  // the window's Panic lets go of one whose note-off never came
+  app.call("[\"zone\", 0, 0, 59, 0, 0, true]");
+  app.run(512);
+  app.play({{65, true}});
+  CHECK(app.quiet() == Keys{65});
+  app.call("[\"panic\"]");
+  app.run(512);
+  CHECK(app.quiet().empty());
+  // Octave moves it as it moves the keys that sound
+  app.call("[\"set\", " + std::to_string(app.index("Octave")) + ", 5]");
+  app.run(512);
+  app.play({{50, true}, {65, true}});
+  CHECK(app.quiet() == Keys{77} && holds(app.part(0), 62));
+}
+TEST("2d CFTs: a key of the Primaries keyboard that names no primary is told to the window as playing nothing, one that does isn't") {
+  using Keys = std::vector<int>;
+  App app;
+  app.call("[\"choose\", \"2dcft\"]");
+  app.run(512);
+  app.play({{59, true}, {60, true}});
+  CHECK(app.quiet().empty());                // Mode: Ring sizes: every key plays
+  app.play({{59, false}, {60, false}});
+  const int at = paramAt(app.describe(), "mode");
+  CHECK(at >= 0);
+  app.call("[\"set\", " + std::to_string(at) + ", 1]");
+  app.run(512);
+  app.play({{59, true}, {60, true}});        // the identity is on middle C, and nothing is below it
+  CHECK(app.quiet() == Keys{59} && holds(app.keys(), 60));
+  app.play({{59, false}});
+  CHECK(app.quiet().empty() && holds(app.keys(), 60));
+  // held as the keyboard goes back to Ring sizes, it plays only once struck again
+  app.play({{59, true}});
+  app.call("[\"set\", " + std::to_string(at) + ", 0]");
+  app.run(512);
+  CHECK(app.quiet() == Keys{59});
+  app.play({{59, false}, {59, true}});
+  CHECK(app.quiet().empty() && holds(app.keys(), 59));
+}
 TEST("parts: a part's level, in dB, is how loud it joins the rest") {
   // the same note, the Electric Grand at 0 dB and at −20 dB, with the tine piano off
   auto peak = [](double level) {
@@ -591,6 +671,37 @@ TEST("parts: the state keeps every instrument, its keys, octave, level and on/of
   CHECK(b.load(other));
   d = b.describe();
   CHECK(d["parts"].size() == 2 && b.describe()["parts"][1]["slug"].getString() == "celesta" && d["parts"][0]["slug"].getString() == "carillon");
+}
+
+TEST("suite: what the faders and MPE move is each instrument's own: chosen again, it is as it was left, and the state keeps it for every one") {
+  // the choices poll() gives after describe(): slot 7 is Slide's, 0 fader 1's
+  auto moves = [](App &a) { a.call("[\"describe\"]"); const std::string r = a.call("[\"poll\"]"); const size_t at = r.find("\"moves\": "); return r.substr(at, r.find("]]", at) + 2 - at); };
+  App app;
+  app.call("[\"choose\", \"glass\"]");
+  const std::string own = moves(app);
+  app.call("[\"move\", 0, " + std::to_string(paramAt(app.describe(), "volume")) + ", 0]");
+  app.call("[\"move\", 7, " + std::to_string(paramAt(app.describe(), "volume")) + ", 1.5]");
+  const std::string glass = moves(app);
+  CHECK(glass != own);
+  app.call("[\"choose\", \"carillon\"]");
+  app.run(512);
+  CHECK(moves(app) == own);
+  app.call("[\"move\", 1, -2, 0]");
+  const std::string carillon = moves(app);
+  const std::string saved = app.saveState();
+  CHECK(saved.find("\nmove.fader2 -\n") != std::string::npos);
+  CHECK(saved.find("\nkept.glass move.fader1 volume\nkept.glass move.slide volume 1.5\n") != std::string::npos);
+  app.call("[\"choose\", \"glass\"]");
+  app.run(512);
+  CHECK(moves(app) == glass);
+  App b;
+  CHECK(b.load(saved));
+  b.run(512);
+  CHECK(moves(b) == carillon);
+  b.call("[\"add\", \"glass\"]");
+  b.run(512);
+  CHECK(moves(b) == glass); // the one added, which the window shows
+  CHECK(b.saveState().find("kept.") == std::string::npos); // both play: each in its own state
 }
 
 // A song saved with an earlier release opens as it was saved: the instrument, and every value
@@ -794,7 +905,7 @@ TEST("your combinations: the site's file plays in the window, each instrument on
     organ.call("[\"choose\", \"organ\"]");
     organ.run(512);
     double k = -1;
-    CHECK(organ.params->text_to_value(organ.p, 0x7ffffffe, "Ballad — 80 8000 000", &k) && k > 0);
+    CHECK(organ.params->text_to_value(organ.p, 0x7ffffffe, "Ballad: 80 8000 000, Leslie slow", &k) && k > 0);
     organ.call("[\"set\", " + std::to_string(organ.number(organ.call("[\"describe\"]"), "presets")) + ", " + std::to_string((int)k) + "]");
     organ.run(512);
     want = values(organ);

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 
@@ -49,16 +50,48 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Franklin’s armonica', p: {} },
-  { name: 'Perfect bowls, even treadle (no warble)', p: { split: 0, treadle: 0 } },
-  { name: 'Lazy treadle (slow warble)', p: { speed: 0.25 } },
-  { name: 'Fast treadle (big bowls struggle)', p: { speed: 1.2 } },
-  { name: 'Badly blown bowls (deep warble)', p: { split: 30 } },
-  { name: 'Dry fingers (no grip)', p: { wet: 0.1, press: 20 } },
-  { name: 'Pressing hard (the skin squeals)', p: { press: 10 } },
-  { name: 'Bowls half full of water', p: { water: 0.5 } },
-  { name: 'Lead crystal (rings for ages)', p: { loss: 1e-4 } },
-  { name: 'Ridged fingertips: a breath of hiss', p: { rough: 0.08 } },
-  { name: 'An uneven foot: a big treadle swing', p: { treadle: 0.25 } },
-  { name: 'Lossy glass: the bowls stop soon after the finger', p: { loss: 0.002 } },
+  ...under('Voices to play', [
+    { name: 'Franklin’s armonica', p: {} },
+    { name: 'Pure quartz bowls on a motor', p: { loss: 3e-5, split: 3, treadle: 0, speed: 0.6 } },
+    { name: 'Glass choir in a cathedral', p: { loss: 4e-5, split: 16, press: 5, speed: 0.4, rough: 0.05, room: 0.6, venue: 'cathedral' } },
+    { name: 'Slow foot, light fingers: soft and steady', p: { press: 5, speed: 0.35, loss: 0.0002, split: 8 } },
+    { name: 'Singing vibrato: wavy bowls, a quick treadle', p: { split: 34, speed: 1, press: 12, treadle: 0.03 } },
+    { name: 'Rubbed below the rim, firmly: full and calm', p: { rub: 3.5, press: 9, split: 4, speed: 0.6 } },
+    { name: 'Quick wet fingers: a tune at walking pace', p: { press: 5.5, loss: 0.0025, rough: 0.1, speed: 0.55, wet: 0.95, split: 3 } },
+    { name: 'Breath on the glass: half-dry fingers', p: { rough: 0.1, wet: 0.5, press: 12, speed: 0.35, loss: 0.0002 } },
+  ]),
+  ...under('Glasses of the past', [
+    { name: 'Musical glasses tuned with water, pre-Franklin', p: { water: 0.45, split: 8, treadle: 0, speed: 0.7, loss: 0.0006 } },
+    { name: 'A few wine glasses, a third full', p: { speed: 0.8, split: 10, treadle: 0.2, loss: 0.0008, press: 10, rough: 0.06, water: 0.3 } },
+    { name: 'Uneven tavern glasses: a wobble, soon silent', p: { split: 35, loss: 0.0015, speed: 0.8, treadle: 0, press: 8 } },
+    { name: 'A finger circling a wine glass: it throbs', p: { speed: 1, split: 20, treadle: 0, press: 8 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Lazy treadle: a slow warble', p: { speed: 0.25 } },
+    { name: 'Fast treadle: the big bowls struggle', p: { speed: 1.2 } },
+    { name: 'Chalk on wet fingers: the bowls catch at once', p: { wet: 1, press: 5, rough: 0.05, v0: 0.3 } },
+    { name: 'Rubbed below the rim: a darker voice', p: { rub: 4, press: 7, split: 16, speed: 0.6 } },
+    { name: 'Ridged fingertips: a breath of hiss', p: { rough: 0.08 } },
+    { name: 'Half-dry fingers: a chirp, then the note', p: { wet: 0.5, press: 14, rough: 0.05 } },
+    { name: 'Damp fingers: half breath, half note', p: { wet: 0.55, rough: 0.1, press: 8 } },
+    { name: 'Dry fingers: no grip', p: { wet: 0.1, press: 20 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Perfect bowls, even treadle: no warble', p: { split: 0, treadle: 0 } },
+    { name: 'Badly blown bowls: a deep warble', p: { split: 30 } },
+    { name: 'Lead crystal: rings for ages', p: { loss: 1e-4 } },
+    { name: 'Lossy glass: the bowls stop soon after the finger', p: { loss: 0.002 } },
+    { name: 'Bowls half full of water', p: { water: 0.5 } },
+    { name: 'Nearly full bowls: a scale stretched wide', p: { water: 0.6, press: 5, split: 8 } },
+    { name: 'Whole keyboard: bowls for all 88 keys', p: { fullRange: true, press: 5, loss: 0.0002 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Finger lifted: the note circles round you', p: { split: 0, treadle: 0, loss: 0.0001 } },
+    { name: 'Just past the threshold: notes slow to come', p: { press: 3.2, rough: 0.04 } },
+    { name: 'Slowly turning: the pitch wanders ±14 ¢', p: { split: 30, speed: 0.3, v0: 0.42 } },
+    { name: 'Barely turning: every bowl sings its next mode', p: { speed: 0.1, v0: 0.1, split: 4 } },
+    { name: 'A seasick foot: pitch and loudness both sway', p: { treadle: 0.3, split: 30, speed: 0.35, v0: 0.4 } },
+    { name: 'Pressing hard: the bass bowls squeal', p: { press: 10, speed: 0.25 } },
+    { name: 'Fast bowls, uneven glass: a vibrato', p: { split: 40, speed: 1.5, v0: 1.2, press: 20 } },
+  ]),
 ];

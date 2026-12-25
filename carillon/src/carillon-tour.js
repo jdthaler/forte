@@ -38,7 +38,8 @@ Struck on an axis, the clapper excites only one twin: a steady tone. Struck betw
   {
     title: 'Under the tower, across the square',
     views: ['Spectrum', 'Spectrogram'],
-    preset: 'Under the tower (10 m)',
+    preset: 'Concert carillon: minor-third bells, iron clappers',
+    set: { distance: 10, room: 0.08 },
     play: [run('C5 D5 E5 G5 E5 C5', { step: 0.45, dur: 1.5 }), { at: 3, set: { distance: 300, room: 0.3 } }, run('C5 D5 E5 G5 E5 C5', { at: 3.1, step: 0.45, dur: 1.5 })],
     text: `The same phrase heard from 10 m and from 300 m (the levels matched by ear: the far one is really much quieter). **Air absorbs** high frequencies far more than low ones, so with distance the top of each bell goes first.
 

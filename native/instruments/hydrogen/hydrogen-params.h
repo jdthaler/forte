@@ -99,54 +99,106 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::excitation, 1}, {p::temperature, 10000}, {p::caseB, 1}, {p::density, 1000}};
-inline const PresetValue kPreset2[] = {{p::window, 1}};
-inline const PresetValue kPreset3[] = {{p::window, 2}, {p::excitation, 1}, {p::temperature, 10000}};
-inline const PresetValue kPreset4[] = {{p::window, 3}, {p::excitation, 1}, {p::temperature, 10000}};
-inline const PresetValue kPreset5[] = {{p::excitation, 2}, {p::laserLevel, 3}, {p::window, 3}};
-inline const PresetValue kPreset6[] = {{p::excitation, 2}, {p::laserLevel, 12}, {p::window, 3}};
+inline const PresetValue kPreset1[] = {{p::temperature, 5000}};
+inline const PresetValue kPreset2[] = {{p::temperature, 80000}};
+inline const PresetValue kPreset3[] = {{p::window, 1}};
+inline const PresetValue kPreset4[] = {{p::window, 2}, {p::excitation, 1}, {p::temperature, 10000}};
+inline const PresetValue kPreset5[] = {{p::window, 3}, {p::excitation, 1}, {p::temperature, 10000}};
+inline const PresetValue kPreset6[] = {{p::excitation, 1}, {p::temperature, 10000}, {p::window, 3}, {p::caseB, 1}};
 inline const PresetValue kPreset7[] = {{p::density, 30000000000000000}, {p::temperature, 30000}};
-inline const PresetValue kPreset8[] = {{p::alphaScale, 12}, {p::slowmo, 300000000}};
-inline const PresetValue kPreset9[] = {{p::slowmo, 5000000}};
-inline const PresetValue kPreset10[] = {{p::slowmo, 300000000}, {p::glow, 30}};
-inline const PresetValue kPreset11[] = {{p::temperature, 5000}};
-inline const PresetValue kPreset12[] = {{p::temperature, 80000}};
-inline const PresetValue kPreset13[] = {{p::gas, 1}};
-inline const PresetValue kPreset14[] = {{p::gas, 1}, {p::excitation, 1}, {p::temperature, 10000}, {p::caseB, 1}, {p::density, 1000}};
-inline const PresetValue kPreset15[] = {{p::gas, 1}, {p::temperature, 80000}};
-inline const PresetValue kPreset16[] = {{p::gas, 1}, {p::window, 2}};
-inline const PresetValue kPreset17[] = {{p::gas, 1}, {p::alphaScale, 12}, {p::slowmo, 300000000}};
-inline const PresetValue kPreset18[] = {{p::gas, 1}, {p::excitation, 2}, {p::laserLevel, 3}, {p::window, 3}};
-inline const PresetValue kPreset19[] = {{p::gas, 2}, {p::excitation, 1}, {p::caseB, 1}, {p::window, 2}, {p::atoms, 0}};
-inline const PresetValue kPreset20[] = {{p::gas, 2}, {p::excitation, 3}, {p::temperature, 2000}, {p::window, 2}, {p::atoms, 0}};
-inline const PresetValue kPreset21[] = {{p::gas, 2}, {p::window, 0}};
-inline const PresetValue kPreset22[] = {{p::gas, 2}, {p::window, 1}, {p::atoms, 0}};
-inline const PresetValue kPreset23[] = {{p::gas, 2}, {p::excitation, 2}, {p::laserLevel, 5}, {p::window, 3}};
+inline const PresetValue kPreset8[] = {{p::excitation, 3}, {p::temperature, 15000}, {p::density, 100000000000000000}};
+inline const PresetValue kPreset9[] = {{p::excitation, 1}, {p::temperature, 10000}, {p::caseB, 1}, {p::density, 1000}};
+inline const PresetValue kPreset10[] = {{p::excitation, 1}, {p::temperature, 9000}, {p::caseB, 1}, {p::density, 9000}, {p::window, 3}};
+inline const PresetValue kPreset11[] = {{p::excitation, 3}, {p::temperature, 28000}, {p::density, 500000000000000000}, {p::slowmo, 5000000}, {p::shutter, 0.3}};
+inline const PresetValue kPreset12[] = {{p::gas, 2}, {p::window, 1}, {p::atoms, 40}, {p::temperature, 100000}};
+inline const PresetValue kPreset13[] = {{p::gas, 2}, {p::excitation, 1}, {p::window, 3}, {p::atoms, 0}, {p::caseB, 1}};
+inline const PresetValue kPreset14[] = {{p::excitation, 2}, {p::laserLevel, 2}, {p::window, 1}};
+inline const PresetValue kPreset15[] = {{p::excitation, 2}, {p::laserLevel, 3}};
+inline const PresetValue kPreset16[] = {{p::excitation, 2}, {p::laserLevel, 4}};
+inline const PresetValue kPreset17[] = {{p::excitation, 2}, {p::laserLevel, 3}, {p::window, 3}};
+inline const PresetValue kPreset18[] = {{p::excitation, 2}, {p::laserLevel, 12}, {p::window, 3}};
+inline const PresetValue kPreset19[] = {{p::excitation, 2}, {p::laserLevel, 30}, {p::window, 2}};
+inline const PresetValue kPreset20[] = {{p::excitation, 2}, {p::laserLevel, 3}, {p::density, 400000000000000000}, {p::shutter, 0.3}};
+inline const PresetValue kPreset21[] = {{p::shutter, 30}};
+inline const PresetValue kPreset22[] = {{p::excitation, 1}, {p::temperature, 1500}, {p::caseB, 1}, {p::density, 6000000000000000}, {p::slowmo, 40000000}, {p::shutter, 2.5}};
+inline const PresetValue kPreset23[] = {{p::gas, 1}, {p::slowmo, 200000000}, {p::glow, 100}, {p::shutter, 6}, {p::temperature, 12000}};
+inline const PresetValue kPreset24[] = {{p::slowmo, 1000000}, {p::glow, 2000}, {p::shutter, 0.1}};
+inline const PresetValue kPreset25[] = {{p::excitation, 2}, {p::laserLevel, 2}, {p::window, 1}, {p::slowmo, 80000000}, {p::shutter, 0.6}};
+inline const PresetValue kPreset26[] = {{p::gas, 1}, {p::excitation, 2}, {p::laserLevel, 6}, {p::slowmo, 80000000}, {p::shutter, 4}};
+inline const PresetValue kPreset27[] = {{p::gas, 2}, {p::excitation, 1}, {p::caseB, 1}, {p::window, 2}, {p::atoms, 0}, {p::slowmo, 500000000}, {p::glow, 300}, {p::shutter, 5}};
+inline const PresetValue kPreset28[] = {{p::excitation, 1}, {p::temperature, 10000}, {p::caseB, 1}, {p::slowmo, 100000000}, {p::glow, 200}, {p::shutter, 6}};
+inline const PresetValue kPreset29[] = {{p::gas, 1}};
+inline const PresetValue kPreset30[] = {{p::gas, 1}, {p::excitation, 1}, {p::temperature, 10000}, {p::caseB, 1}, {p::density, 1000}};
+inline const PresetValue kPreset31[] = {{p::gas, 1}, {p::excitation, 1}, {p::temperature, 8000}, {p::caseB, 1}, {p::density, 10000000000}, {p::window, 3}};
+inline const PresetValue kPreset32[] = {{p::gas, 1}, {p::temperature, 80000}};
+inline const PresetValue kPreset33[] = {{p::gas, 1}, {p::window, 2}};
+inline const PresetValue kPreset34[] = {{p::gas, 1}, {p::window, 1}, {p::temperature, 60000}};
+inline const PresetValue kPreset35[] = {{p::gas, 1}, {p::alphaScale, 12}, {p::slowmo, 300000000}};
+inline const PresetValue kPreset36[] = {{p::gas, 1}, {p::excitation, 2}, {p::laserLevel, 3}, {p::window, 3}};
+inline const PresetValue kPreset37[] = {{p::gas, 1}, {p::excitation, 2}, {p::laserLevel, 8}, {p::slowmo, 60000000}};
+inline const PresetValue kPreset38[] = {{p::gas, 1}, {p::temperature, 8000}, {p::slowmo, 60000000}};
+inline const PresetValue kPreset39[] = {{p::gas, 2}, {p::excitation, 1}, {p::caseB, 1}, {p::window, 2}, {p::atoms, 0}};
+inline const PresetValue kPreset40[] = {{p::gas, 2}, {p::excitation, 3}, {p::temperature, 2000}, {p::window, 2}, {p::atoms, 0}};
+inline const PresetValue kPreset41[] = {{p::gas, 2}, {p::window, 0}};
+inline const PresetValue kPreset42[] = {{p::gas, 2}, {p::window, 1}, {p::atoms, 0}};
+inline const PresetValue kPreset43[] = {{p::gas, 2}, {p::excitation, 2}, {p::laserLevel, 5}, {p::window, 3}};
+inline const PresetValue kPreset44[] = {{p::gas, 2}, {p::excitation, 3}, {p::temperature, 1000}, {p::window, 2}, {p::atoms, 0}};
+inline const PresetValue kPreset45[] = {{p::gas, 2}, {p::excitation, 3}, {p::temperature, 5000}, {p::window, 2}, {p::atoms, 0}};
+inline const PresetValue kPreset46[] = {{p::slowmo, 5000000}};
+inline const PresetValue kPreset47[] = {{p::slowmo, 300000000}, {p::glow, 30}};
+inline const PresetValue kPreset48[] = {{p::alphaScale, 12}, {p::slowmo, 300000000}};
+inline const PresetValue kPreset49[] = {{p::alphaScale, 40}, {p::slowmo, 300000000}};
 inline const Preset kPresets[] = {
   {"A hydrogen lamp: the Balmer series", nullptr, 0},
-  {"A nebula: Case B recombination", kPreset1, 4},
-  {"The Lyman series: two octaves and a fourth up", kPreset2, 1},
-  {"The infrared: Paschen, Brackett and Pfund", kPreset3, 3},
-  {"Every line, as far as hearing goes", kPreset4, 3},
-  {"Laser to 3p: Lyman β and Hα", kPreset5, 3},
-  {"Laser to 12p: a long cascade", kPreset6, 3},
-  {"A dense plasma: Stark-broadened lines", kPreset7, 2},
-  {"Fine structure, 12 × the real α", kPreset8, 2},
-  {"Quick and rough: less slow motion", kPreset9, 1},
-  {"Pure and slow: more slow motion", kPreset10, 2},
-  {"A cool lamp (5,000 K): only the first lines", kPreset11, 1},
-  {"A hot lamp (80,000 K): far up the series", kPreset12, 1},
-  {"Helium: the yellow D₃ line on the note", kPreset13, 1},
-  {"Helium in a nebula: the lines that weigh the Big Bang’s helium", kPreset14, 5},
-  {"Helium, a hot discharge: the singlets catch up", kPreset15, 2},
-  {"Helium’s infrared: 1083 nm and 2058 nm", kPreset16, 2},
-  {"Helium’s fine structure, 12 × the real α", kPreset17, 3},
-  {"Helium, laser to 3¹P", kPreset18, 4},
-  {"Molecular hydrogen: a starlit cloud’s infrared glow", kPreset19, 5},
-  {"Molecular hydrogen: a shock at 2000 K", kPreset20, 5},
-  {"Molecular hydrogen: the Fulcher band of a hydrogen tube", kPreset21, 2},
-  {"Molecular hydrogen: the Lyman and Werner bands", kPreset22, 3},
-  {"Molecular hydrogen, laser to B v′ = 3", kPreset23, 4},
+  {"A cool lamp (5,000 K): only the first lines", kPreset1, 1},
+  {"A hot lamp (80,000 K): far up the series", kPreset2, 1},
+  {"The Lyman series: two octaves and a fourth up", kPreset3, 1},
+  {"The infrared: Paschen, Brackett and Pfund", kPreset4, 3},
+  {"Thin gas (Case A): every line, Lyman on top", kPreset5, 3},
+  {"Thick gas (Case B): the Lyman lines trapped", kPreset6, 4},
+  {"A dense plasma (3 × 10¹⁶ cm⁻³): high lines smear", kPreset7, 2},
+  {"As dense as a white dwarf’s surface (10¹⁷ cm⁻³)", kPreset8, 3},
+  {"A nebula: Case B recombination", kPreset9, 4},
+  {"The Orion Nebula: every line", kPreset10, 5},
+  {"Lightning: its red Hα, blurred by the crowd", kPreset11, 5},
+  {"Jupiter’s aurora: hydrogen’s ultraviolet", kPreset12, 4},
+  {"A starlit cloud: every line of H₂", kPreset13, 5},
+  {"Antihydrogen’s one line (CERN, 2018)", kPreset14, 3},
+  {"Hα alone: one red line", kPreset15, 2},
+  {"Hα and Hβ alone: a wide fourth, 27 : 20", kPreset16, 2},
+  {"Laser to 3p: Lyman β and Hα", kPreset17, 3},
+  {"Laser to 12p: a long cascade", kPreset18, 3},
+  {"Laser to 30p, infrared: down thirty floors", kPreset19, 3},
+  {"Breath: one red line blurred into wind", kPreset20, 4},
+  {"Shutter open: the lamps fade in their own time", kPreset21, 1},
+  {"A soft choir: a cool nebula, its lines blurred", kPreset22, 6},
+  {"A slow pad: helium in heavy slow motion", kPreset23, 5},
+  {"Gravel: no time to settle on a pitch", kPreset24, 3},
+  {"A glass whistle: one ultraviolet line, play it low", kPreset25, 5},
+  {"An eerie chord: helium, a laser to 6¹P", kPreset26, 5},
+  {"A drifting cluster: H₂ in starlight, slowed down", kPreset27, 8},
+  {"A slow nebula: a pad that lights line by line", kPreset28, 6},
+  {"Helium: the yellow D₃ line on the note", kPreset29, 1},
+  {"Helium in a nebula: it weighs the Big Bang’s helium", kPreset30, 5},
+  {"A solar prominence’s helium, 1868", kPreset31, 6},
+  {"Helium, a hot discharge: the singlets catch up", kPreset32, 2},
+  {"Helium’s infrared: 1083 nm and 2058 nm", kPreset33, 2},
+  {"Helium’s ultraviolet: 58.4 nm and up", kPreset34, 3},
+  {"Helium’s fine structure, 12 × the real α", kPreset35, 3},
+  {"Helium, laser to 3¹P", kPreset36, 4},
+  {"Parhelium: the singlets alone, no yellow line", kPreset37, 4},
+  {"Orthohelium: the triplets, from a cool discharge", kPreset38, 3},
+  {"Molecular hydrogen: a starlit cloud’s infrared glow", kPreset39, 5},
+  {"Molecular hydrogen: a shock at 2000 K", kPreset40, 5},
+  {"Molecular hydrogen: the Fulcher band of a hydrogen tube", kPreset41, 2},
+  {"Molecular hydrogen: the Lyman and Werner bands", kPreset42, 3},
+  {"Molecular hydrogen, laser to B v′ = 3", kPreset43, 4},
+  {"H₂ at 1000 K: the molecule only turns", kPreset44, 5},
+  {"H₂ at 5000 K: every vibration awake", kPreset45, 5},
+  {"Quick and rough: less slow motion", kPreset46, 1},
+  {"Pure and slow: more slow motion", kPreset47, 2},
+  {"Fine structure, 12 × the real α", kPreset48, 2},
+  {"α at 40 times its value: each line a cluster", kPreset49, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::shutter}, {109, p::glow}, {111, p::laserLevel}, {113, p::temperature}, {114, p::density}};
@@ -165,7 +217,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a tube of glowing hydrogen, its spectral lines played at their exact ratios with the red Hα line on the note: the atoms cascade down the levels in slow motion, so the lines light one after another, each as wide as its levels’ lifetimes, the atoms’ heat and the ions’ fields make it.", .auSubtype = "Hydr",
     .vst3Id = {0x7e, 0x82, 0xc5, 0x8d, 0x40, 0x0f, 0xb0, 0xd6, 0x00, 0x78, 0xce, 0x1d, 0xfa, 0x1c, 0x40, 0x47},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 24,
+    .presets = kPresets, .presetCount = 50,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::density, .modWheelMax = 1000000000000000000,

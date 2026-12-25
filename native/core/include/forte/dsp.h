@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+#include "forte/settle.h"
+
 namespace forte {
 
 constexpr double TAU = 2 * std::numbers::pi;
@@ -46,6 +48,7 @@ class Biquad {
     return y;
   }
   void reset() { z1 = z2 = 0; }
+  void settle() { forte::settle(z1, z2); }
   double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
 };
 
@@ -55,6 +58,7 @@ class OnePole {
   OnePole(double f = 1000, double fs = 48000) { set(f, fs); }
   OnePole &set(double f, double fs) { g = 1 - std::exp((-TAU * f) / fs); return *this; }
   double run(double x) { y += g * (x - y); return y; }
+  void settle() { forte::settle(y); }
   double g = 0, y = 0;
 };
 
@@ -63,6 +67,7 @@ class DCBlock {
  public:
   DCBlock(double f = 10, double fs = 48000) : R(std::exp((-TAU * f) / fs)) {}
   double run(double x) { const double y = x - x1 + R * y1; x1 = x; y1 = y; return y; }
+  void settle() { forte::settle(x1, y1); }
   double R, x1 = 0, y1 = 0;
 };
 

@@ -174,6 +174,7 @@ void TessEngine::process(float *L, float *R, int n) {
   }
   // the light's mean (the dips' average) is no sound
   for (int i = 0; i < n; i++) { L[i] = (float)dcL.run(L[i]); R[i] = (float)dcR.run(R[i]); }
+  dcL.settle(); dcR.settle();
 }
 
 } // namespace forte::tess

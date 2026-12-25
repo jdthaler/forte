@@ -21,7 +21,7 @@ The fastest frequency, the **nose**, is the note you play. Above it a short risi
   {
     title: 'Echoes',
     views: ['The field line', 'Spectrogram'],
-    preset: 'Echo train',
+    preset: 'Echo train: hold the key',
     play: [note('C4', { dur: 8 })],
     text: `At the far end the wave partly reflects off the ionosphere and comes back along the same line, then back again: an **echo train**. Each echo has travelled further through the same dispersive plasma, so it arrives later, slower and fainter.
 

@@ -56,10 +56,11 @@ it (Schwandt's account in *Funkschau* calls it the Hittorf circuit, and the
 flash's pulses what the formants need).
 
 **Supply voltage.** At the default 150 V the ramp takes ln(90/60) = 0.405 of
-a time constant, the gentle start of the curve, so it is nearly straight: a
-bright sawtooth. Near 90 V the capacitor is close to full as the lamp fires
-(at 95 V the ramp takes 1.95 time constants), the ramp bends over, and the
-sound goes rounder and darker. Every key's resistance is set for the supply,
+a time constant, the gentle start of the curve, so it is nearly straight. Near
+90 V the capacitor is close to full as the lamp fires (at 95 V the ramp takes
+1.95 time constants) and the ramp bends over. You can see it, but hardly hear
+it: the jump back, which makes the harmonics, is the same height, and none of
+the first sixteen moves by more than half a decibel. Every key's resistance is set for the supply,
 so the pitch stays.
 
 **The wire.** With C = 50 nF the wire is 112 kΩ from the finger to its end at

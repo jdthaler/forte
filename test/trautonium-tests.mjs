@@ -290,7 +290,8 @@ test('the volume pedal (CC11) scales the output', () => {
 test('the output transformer passes no DC: a held note C3–C6 is centred, on every preset (the circuits alone left up to 29 % of its peak)', () => {
   // a first-order high-pass, H(z) = (1 − z⁻¹)/(1 − ρz⁻¹), is zero at z = 1: whatever offset the
   // circuits' ringing leaves, the mean of a held note is gone once the corner's 16 ms have passed
-  const mean = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i]; return s / (b - a); };
+  // (a Hann-weighted mean: a subharmonic's period, 60 ms and more, need not fit the window a whole number of times)
+  const mean = (x, a, b) => { let s = 0, q = 0; for (let i = a; i < b; i++) { const w = 1 - Math.cos((2 * Math.PI * (i - a + 0.5)) / (b - a)); s += w * x[i]; q += w; } return s / q; };
   const peakOf = (x, a, b) => { let m = 0; for (let i = a; i < b; i++) m = Math.max(m, Math.abs(x[i])); return m; };
   for (const p of [{ name: 'defaults', p: {} }, ...PRESETS]) for (const key of [48, 60, 72, 84]) {
     const x = render(key, P(p.p), 0.8, 2), a = FS / 2, b = x.length;

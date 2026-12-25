@@ -10,10 +10,11 @@
 //   - until the page has had a click or a key press, notes are dropped with a toast saying so:
 //     a MIDI key is not a user gesture, so the browser would not let it start the sound (and
 //     MIDI turned on by resumeMIDI comes before any click).
-//   wheelValue(p, cc, max?) maps the mod wheel onto a parameter: at rest (0) its default, fully up
-//   its maximum, so a wheel at rest never drags the instrument to the bottom of its range.
-//   slideValue(p, s, slide) does the same for a note's own slide, which goes both ways: up the key
-//   as the wheel goes up, down the key the other way.
+//   wheelMove(p, cc, max, now, last) maps the mod wheel onto a parameter: at rest (0) where the
+//   control stands (what a preset or a hand set), fully up its maximum, so the wheel neither drags
+//   the instrument to the bottom of its range nor throws away its preset.
+//   slideValue(p, s, slide, oneWay, now) does the same for a note's own slide, which goes both ways:
+//   up the key as the wheel goes up, down the key the other way.
 //   touch() is the velocity curve the player chose (every page shares it: touchControl, in the
 //   Velocity section of the page's Global settings drawer, shared/layout.js), touched(v) a MIDI
 //   velocity (0..1) through it; SOFT_PEDAL scales the velocity of keys struck under CC67;
@@ -386,16 +387,25 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
  * its volume and expression pedals the page's output level, a program change a preset. With
  * shift (a device's), the keys move by the player's Octave and Transpose (keyShift); a note-off
  * and its poly pressure go where its note-on went. A song has fitted itself to the keys already.
+ * All Notes Off comes out as the note-offs it stands for, Reset All Controllers with its pedals up and
+ * its bend and pressure at rest first.
  * A device's (device, as shift by default) volume pedal moves the page's Volume control (volumePedal).
  *   const input = createInput(send, controllers, { shift, device })
  *   input.take(data)   one message
- *   input.letGo()      the source went away: its notes and pedals let go, its levels full again
+ *   input.letGo()      the source went away: its notes and pedals let go, its bend and pressure at
+ *                      rest, its levels full again
  */
 export function createInput(send, controllers = {}, { shift = false, device = shift } = {}) {
   // notes: 'channel:key' → the key it plays (−1 when moved past MIDI's 0…127); pedals: 'channel:cc'; held: cc
-  const notes = new Map(), pedals = new Set(), held = new Set();
+  // bent, pressed: the channels whose bend and pressure are off their rest
+  const notes = new Map(), pedals = new Set(), held = new Set(), bent = new Set(), pressed = new Set();
   const mine = (cc) => Object.hasOwn(controllers, cc); // the instrument's own
   const moved = () => (shift ? keyShift() : 0);
+  const rest = (ch) => {
+    for (const pc of [...pedals]) { const [c, cc] = pc.split(':').map(Number); if (c === ch) { pedals.delete(pc); send([0xb0 | ch, cc, 0]); } }
+    if (bent.delete(ch)) send([0xe0 | ch, 0, 64]);
+    if (pressed.delete(ch)) send([0xd0 | ch, 0]);
+  };
   return {
     take(data) {
       if (data[0] === 0xf0) return; // SysEx: a RISE's settings, which shared/rise.js reads itself
@@ -406,7 +416,14 @@ export function createInput(send, controllers = {}, { shift = false, device = sh
       if (cmd === 0xc0) choosePreset(d1);
       if (cmd === 0xb0 && d1 === 7 && device && volumeTo && !mine(7)) volumeTo(d2); // the page's Volume control moves with the pedal
       else if (cmd === 0xb0 && (d1 === 7 || d1 === 11) && !mine(d1)) { setLevel(d1, d2); if (d2 < 127) held.add(d1); else held.delete(d1); }
-      if (cmd === 0xb0 && d1 === 121) { for (const cc of [7, 11]) if (!mine(cc)) setLevel(cc, 127); held.clear(); } // Reset All Controllers
+      if (cmd === 0xb0 && d1 === 121) { // Reset All Controllers: the levels full, the channel's pedals up, its bend and pressure at rest
+        for (const cc of [7, 11]) if (!mine(cc)) setLevel(cc, 127);
+        held.clear();
+        rest(ch);
+      }
+      // All Notes Off: the channel's keys come up, and a pedal still down goes on holding what it holds (some
+      // keyboards send it each time the last key comes up). All Sound Off (120) silences everything.
+      if (cmd === 0xb0 && d1 === 123) { for (const [n, k] of [...notes]) if (+n.split(':')[0] === ch) { notes.delete(n); if (k >= 0) send([0x90 | ch, k, 0]); } return; }
       if (cmd === 0x90 && d2 > 0 && !mayPlay()) { needClick(); return; }
       if (cmd === 0x90 && d2 > 0) {
         if (notes.has(nk)) off(0x80 | ch, 0);
@@ -420,15 +437,19 @@ export function createInput(send, controllers = {}, { shift = false, device = sh
         if (k < 0 || k > 127) return;
         data = [st, k, d2];
       }
-      else if (cmd === 0xb0 && (d1 === 64 || d1 === 66 || d1 === 67)) { if (d2 >= 64) pedals.add(`${ch}:${d1}`); else pedals.delete(`${ch}:${d1}`); }
-      else if (cmd === 0xb0 && (d1 === 120 || d1 === 123)) { notes.clear(); pedals.clear(); }
+      else if (cmd === 0xb0 && (d1 === 64 || d1 === 66 || d1 === 67)) { if (d2 > 0) pedals.add(`${ch}:${d1}`); else pedals.delete(`${ch}:${d1}`); } // part way down counts: letGo lifts it
+      else if (cmd === 0xb0 && d1 === 120) { notes.clear(); pedals.clear(); }
+      else if (cmd === 0xe0) { if (d1 === 0 && d2 === 64) bent.delete(ch); else bent.add(ch); }
+      else if (cmd === 0xd0) { if (d1) pressed.add(ch); else pressed.delete(ch); }
       send(data);
     },
     letGo() {
       for (const [nk, k] of notes) if (k >= 0) send([0x80 | +nk.split(':')[0], k, 0]);
       for (const pc of pedals) { const [ch, cc] = pc.split(':').map(Number); send([0xb0 | ch, cc, 0]); }
+      for (const ch of bent) send([0xe0 | ch, 0, 64]);
+      for (const ch of pressed) send([0xd0 | ch, 0]);
       for (const cc of held) setLevel(cc, 127); // a volume pedal unplugged heel down: full again
-      notes.clear(); pedals.clear(); held.clear();
+      notes.clear(); pedals.clear(); held.clear(); bent.clear(); pressed.clear();
     },
   };
 }
@@ -689,20 +710,26 @@ export function createSostenuto() {
  *   notes.strike(key, own)       what to post before a key's noteOn: its own (r.with), or, for a note
  *                                without, a reset if the key had some
  * A bend becomes { type: 'noteBend', key, value: the frequency ratio along the tuning }, a slide
- * { type: 'slide', key, value: the slide's parameter, up or down from its default (slideValue; NaN: none) },
+ * { type: 'slide', key, value: the slide's parameter, up or down from where it stands (slideValue; NaN: none) },
  * pressure { type: 'pressure', value, key, own: true } (a note's own, which on the instruments whose
  * notes hold sets the level a note holds at: forte/engine.h notePressure).
+ * moves (shared/moves.js) hears them all, and has those the player gave a control of their own (moves.takes)
+ * to itself: the engine isn't sent them. notes.settle(d) lets go of what the engine was sent of dimension d.
  */
-export function pageMpe({ post, params, slide, modWheel, groups = [] }) {
+export function pageMpe({ post, params, slide, modWheel, groups = [], moves = null }) {
   const wheel = slide ?? (modWheel && (typeof modWheel === 'string' ? { param: modWheel } : modWheel));
   const p = wheel && groups.flatMap((g) => g.params).find((q) => q.id === wheel.param);
   const expressed = new Set(); // keys the engine was given their own bend or slide
   let gathering = null;        // a note-on's own, gathered to go with it
   const express = (m) => { expressed.add(m.key); if (gathering) gathering.push(m); else post(m); };
   const mpe = createMpe({
-    noteBend: (key, semitones) => express({ type: 'noteBend', key, value: bendRatio(params(), key, semitones) }),
-    noteSlide: (key, s) => { if (p) express({ type: 'slide', key, value: Number.isNaN(s) ? NaN : slideValue(p, s, wheel, oneWaySlide()) }); },
-    notePressure: (key, value) => post({ type: 'pressure', value, key, own: true }),
+    noteBend: (key, semitones) => { moves?.glide(key, semitones); if (!moves?.takes('glide')) express({ type: 'noteBend', key, value: bendRatio(params(), key, semitones) }); },
+    noteSlide: (key, s) => {
+      const value = p && !Number.isNaN(s) ? slideValue(p, s, wheel, oneWaySlide(), params()[p.id]) : NaN;
+      moves?.slide(key, s, value);
+      if (p && !moves?.takes('slide')) express({ type: 'slide', key, value });
+    },
+    notePressure: (key, value) => { moves?.press(key, value); if (!moves?.takes('press')) post({ type: 'pressure', value, key, own: true }); },
   });
   let on = false;
   return {
@@ -724,6 +751,11 @@ export function pageMpe({ post, params, slide, modWheel, groups = [] }) {
       expressed.delete(key);
       return [{ type: 'noteBend', key, value: 1 }, { type: 'slide', key, value: NaN }];
     },
+    settle(d) {
+      if (d === 'press') post({ type: 'pressure', value: 0, key: null });
+      else if (d === 'glide') for (const key of expressed) post({ type: 'noteBend', key, value: 1 });
+      else if (d === 'slide') for (const key of expressed) post({ type: 'slide', key, value: NaN });
+    },
   };
 }
 
@@ -743,12 +775,14 @@ export function controllersOf(I) {
 
 /**
  * A controller (0..127) across parameter p's whole range, as its slider moves it (in log(value)
- * for a log one): a checkbox is on at 64 and above, a choice's options follow in turn.
+ * for a log one): a checkbox is on at 64 and above, a choice's options follow in turn. With the
+ * page's settings P, only the options (or a stopped slider's values) they leave room for.
  */
-export function ccValue(p, v) {
-  const u = Math.min(1, Math.max(0, v / 127));
+export function ccValue(p, v, P = null) {
+  const u = Math.min(1, Math.max(0, v / 127)), of = (list) => list[Math.round(u * (list.length - 1))];
   if (p.type === 'checkbox') return v >= 64;
-  if (p.type === 'select') return p.options[Math.round(u * (p.options.length - 1))][0];
+  if (p.type === 'select') { const open = P && p.offers ? p.options.filter(([k]) => p.offers(k, P)) : []; return of(open.length ? open : p.options)[0]; }
+  if (P && typeof p.stops === 'function') { const list = p.stops(P); if (list.length) return of(list); }
   let x = p.log ? p.min * (p.max / p.min) ** u : p.min + (p.max - p.min) * u;
   if (p.step) x = Math.round(x / p.step) * p.step;
   return Math.min(p.max, Math.max(p.min, x));
@@ -771,7 +805,7 @@ export function controlled(map, params, P, cc, v, last) {
     return v >= 64 && before < 64 ? [c.param, now === a ? b : a] : null;
   }
   const p = params.find((q) => q.id === c);
-  return p ? [c, ccValue(p, v)] : null;
+  return p ? [c, ccValue(p, v, P)] : null;
 }
 
 // The first time a fader or the pad moves a control, a toast says which
@@ -793,23 +827,38 @@ export async function resumeMIDI(start) {
   } catch { /* 'midi' is not a permission this browser can be asked about: wait for the button */ }
 }
 
-// parameter p a fraction u (0..1) of the way from its default to `to` (in log(value) for a log one)
-function toward(p, u, to) {
-  if (u <= 0) return p.def;
-  let v = p.log ? p.def * (to / p.def) ** u : p.def + (to - p.def) * u;
+// parameter p a fraction u (0..1) of the way from `from` to `to` (in log(value) for a log one)
+function toward(p, u, to, from) {
+  if (u <= 0) return from;
+  let v = p.log ? from * (to / from) ** u : from + (to - from) * u;
   if (p.step) v = Math.round(v / p.step) * p.step;
   return Math.min(p.max, Math.max(p.min, v));
 }
 
-/** The mod wheel (CC value 0..127) on parameter p: at rest its default, fully up `top` (its max). */
-export const wheelValue = (p, cc, top = p.max) => toward(p, cc / 127, top);
+/** The mod wheel (CC value 0..127) on parameter p: at rest `from` (its default), fully up `top` (its max). */
+export const wheelValue = (p, cc, top = p.max, from = p.def) => toward(p, cc / 127, top, from);
+
+/**
+ * The mod wheel moved, on a parameter whose value is `now`: { rest, set }, the value the wheel
+ * comes back to at rest and the one it sets now. It starts from where the control stands, as a
+ * preset or a hand left it. `last` is what this returned the last time (null at first): while the
+ * parameter is still what the wheel set, the wheel goes on from the same rest.
+ */
+export function wheelMove(p, cc, top, now, last = null) {
+  const rest = last && last.set === now ? last.rest : now;
+  return { rest, set: wheelValue(p, cc, top, rest) };
+}
 
 /**
  * A note's own slide s (−1..1, shared/mpe.js slideFrom) on parameter p, as `slide` has it
- * (shared/expression.js slideOf): none (0) its default, up to the key's top end (1) slide.max as the
- * wheel goes, down to its bottom end (−1) slide.min. A one-way slide (slide.min is slide.max) goes
+ * (shared/expression.js slideOf): none (0) the parameter's own value (`now`; its default unless
+ * given), up to the key's top end (1) slide.max as the wheel goes, down to its bottom end (−1)
+ * slide.min. One that goes as far each way about a default of 0 is added to the control by the
+ * engine (2d CFTs' Rotation), so it always starts from 0. A one-way slide (slide.min is slide.max) goes
  * there down the key too, unless `oneWay` is 'up' (the One-way slide setting, oneWaySlide): then
  * sliding down is none (NaN, the parameter's own).
  */
-export const slideValue = (p, s, { max = p.max, min = max } = {}, oneWay = 'both') =>
-  s >= 0 ? toward(p, s, max) : oneWay === 'up' && min === max ? NaN : toward(p, -s, min);
+export function slideValue(p, s, { max = p.max, min = max } = {}, oneWay = 'both', now = p.def) {
+  const from = p.def === 0 && min === -max ? 0 : now;
+  return s >= 0 ? toward(p, s, max, from) : oneWay === 'up' && min === max ? NaN : toward(p, -s, min, from);
+}

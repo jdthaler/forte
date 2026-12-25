@@ -38,7 +38,7 @@ Helium conducts heat so well that it rings duller and rises in pitch less than i
   {
     title: 'Rising to the surface',
     views: ['Tank', 'Latest bubble'],
-    preset: 'Shallow tank (10 cm): big bubbles rise in pitch as they surface',
+    preset: 'Shallow tank (10 cm): notes climb as they rise',
     play: [note('A3', { dur: 0.3 }), note('C4', { at: 1.5, dur: 0.3 }), note('E4', { at: 3, dur: 0.3 })],
     text: `A bubble near the free surface rings against its own mirror image, which makes it ring **higher**. Released only 10 cm down, each big bubble’s pitch climbs as it rises toward the surface, until it bursts.
 

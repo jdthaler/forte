@@ -65,6 +65,12 @@ struct Instance {
     p->process(p, &proc);
     return L;
   }
+  // the Preset parameter's value for a preset, by its name
+  double preset(const char *name) {
+    double k = -1;
+    CHECK(params->text_to_value(p, 0x7ffffffe, name, &k) && k > 0);
+    return k;
+  }
   int iv(const char *pid) { return (int)std::lround(value(pid)); }
   int cc(int n, int v) { Events ev; ev.midi(0, 0xb0, (uint8_t)n, (uint8_t)v); run(128, ev); return iv("leslie"); }
 };
@@ -81,11 +87,34 @@ TEST("organ plugin: the console is parameters, and a preset sets all of it") {
   CHECK(in.iv("leslie") == leslie_::slow && in.iv("vib") == vib_::C3 && in.value("drawbar3") == 8 && in.value("motor") == 1);
   Events ev;
   ev.param(0, forte::paramHash("drawbar5"), 6); ev.param(0, forte::paramHash("percOn"), 1);
-  ev.param(0, 0x7ffffffe, 7); // the Preset: "Single wheel — 00 8000 000, dry"
+  ev.param(0, 0x7ffffffe, in.preset("One wheel, dry: 00 8000 000"));
   in.run(256, ev);
   CHECK(in.iv("leslie") == leslie_::bypass && in.iv("vib") == vib_::off && in.value("drive") == 0);
   for (int d = 1; d <= 9; d++) CHECK(in.value(("drawbar" + std::to_string(d)).c_str()) == (d == 3 ? 8 : 0));
   CHECK(in.value("percOn") == 0 && told(ev, in.id("drawbar5"), 0) && told(ev, in.id("leslie"), leslie_::bypass));
+}
+
+TEST("organ plugin: a preset that sets a kept parameter (a church's room) only borrows it: the next one puts it back as it was, unless it was moved since") {
+  Instance in(48000);
+  const int studio = in.iv("venue");
+  Events own;
+  own.param(0, in.id("room"), 0.21);
+  in.run(128, own);
+  auto choose = [&](const char *name) { Events e; e.param(0, 0x7ffffffe, in.preset(name)); in.run(128, e); };
+  choose("In church: full great with mixture, 23 5767 264");
+  const int cathedral = in.iv("venue");
+  CHECK(cathedral != studio && in.value("room") == 0.21);
+  choose("French horn: 00 7531 000, no vibrato"); // another room of its own
+  CHECK(in.iv("venue") != cathedral && in.iv("venue") != studio);
+  choose("Ballad: 80 8000 000, Leslie slow");     // none: the player's
+  CHECK(in.iv("venue") == studio && in.value("room") == 0.21);
+  choose("Real gears, all drawbars, dry: chords lock"); // a dry room
+  CHECK(in.iv("venue") == studio && in.value("room") == 0.1);
+  Events moved;
+  moved.param(0, in.id("room"), 0.33);
+  in.run(128, moved);
+  choose("Ballad: 80 8000 000, Leslie slow");
+  CHECK(in.iv("venue") == studio && in.value("room") == 0.33); // moved since: the player's
 }
 
 TEST("organ plugin: the mod wheel switches the Leslie, a sustain pedal's press flips it, bypassed it stays") {

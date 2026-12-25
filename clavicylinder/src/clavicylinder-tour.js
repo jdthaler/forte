@@ -21,7 +21,7 @@ Chladni’s instrument could swell and fade on one held note, which no harpsicho
   {
     title: 'Only the lowest mode',
     views: ['Spectrum', 'Mode table'],
-    preset: 'Cords on the wrong nodes (an overtone takes over)',
+    preset: 'Cords on the wrong nodes: an overtone takes over',
     set: { cords: 0 },
     play: [note('C4', { dur: 3 }), { at: 3, set: { cords: -0.092 } }, note('C4', { at: 3.1, dur: 3.5 })],
     text: `A free bar’s overtones lie at 2.76 and 5.40 times its note, not on the harmonics. Stick–slip makes **true harmonics** of whichever mode it locks to, and the cloth is placed to drive the lowest.

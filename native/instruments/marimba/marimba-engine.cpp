@@ -7,6 +7,8 @@
 #include <memory>
 #include <numbers>
 
+#include "forte/settle.h"
+
 namespace forte::marimba {
 
 using std::numbers::pi;
@@ -229,6 +231,7 @@ void MarimbaEngine::Voice::render(float *L, float *Rt, int n, MarimbaEngine &eng
   }
   fade = fade_;
   age += n / fs;
+  settleAll(q.data(), N); settleAll(q1.data(), N);
   // Press: the fundamental's decay rate as it rings (sigEff): what the bar and its tube lose, over
   // twice the bar's own energy in it; the bow, tuned on the fundamental as the mallet has left
   // (struck as hard as the key went down), pays for it

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const LIGNE = 0.0022558; // m: the French line, a twelfth of the pouce
 const kv = (v) => `${(v / 1000).toFixed(1)} kV`;
@@ -82,19 +83,49 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Delaborde’s clavecin, the globe kept turning', p: {} },
-  { name: 'Charged once, then played: it runs down', p: { globe: 0 } },
-  { name: 'With a Leyden jar: one charge lasts', p: { globe: 0, jar: true } },
-  { name: 'A damp day: the charge leaks away', p: { leak: 4, globe: 1e-7 } },
-  { name: 'Low charge: slow, soft strokes', p: { limit: 7500 } },
-  { name: 'Charged high: brisk strokes, louder sparks', p: { limit: 17500 } },
-  { name: 'Close-hung clappers: quick on a low charge', p: { gap: 1.5 * LIGNE, limit: 9000 } },
-  { name: 'Wide gaps: a slow tremolo', p: { gap: 5 * LIGNE } },
-  { name: 'Long silk threads: stirring on the faintest charge', p: { thread: 0.4, limit: 3000 } },
-  { name: 'Heavy clappers: slower, harder strokes', p: { ball: 0.005 } },
-  { name: 'Bells in perfect unison', p: { unison: 0 } },
-  { name: 'Bells a little apart: a wavering unison', p: { unison: 12 } },
-  { name: 'Silent sparks: the bells alone', p: { crack: 0 } },
-  { name: 'Levers short of earth: a tremolo that tires and revives', p: { leverGap: 0.003 } },
-  { name: 'Struck high on the bowl', p: { strike: 0.3 } },
+  ...under('Voices to play', [
+    { name: 'Delaborde’s clavecin, the globe kept turning', p: {} },
+    { name: 'Shimmer: strokes that melt into one chord', p: { eta: 5e-5, bounce: 0.85, ball: 0.0015, crack: 0, strike: 0.2, unison: 8, room: 0.5, venue: 'cathedral' } },
+    { name: 'Lullaby box: light clappers, no sparks', p: { crack: 0, strike: 0.3, eta: 0.00012, limit: 10500, unison: 1.5, ball: 0.0024 } },
+    { name: 'The whole keyboard: great bells to tiny ones', p: { fullRange: true, ball: 0.0045, limit: 17000, eta: 0.00015, crack: 0.0003 } },
+    { name: 'Electric carillon: big clappers, bells below c²', p: { fullRange: true, ball: 0.006, limit: 18000, bounce: 0.6, unison: 6 } },
+    { name: 'Fairground: bells a fifth of a semitone apart', p: { unison: 20, eta: 0.0001, limit: 16500, bounce: 0.7 } },
+    { name: 'Alarm bell: dry, quick and urgent', p: { eta: 0.002, bounce: 0.8, limit: 17000, strike: 0, ball: 0.0025 } },
+  ]),
+  ...under('Electric bells of the past', [
+    { name: 'Franklin’s house bells (1752): a thundercloud', p: { globe: 1e-6, limit: 16800, crack: 0.006, unison: 20 } },
+    { name: 'Franklin’s bells under a passing dark cloud', p: { globe: 5e-8, leak: 60, limit: 9000, unison: 20, crack: 0.003 } },
+    { name: 'The Oxford Electric Bell (1840): slow taps', p: { globe: 1e-8, limit: 4400, ball: 0.002, thread: 0.4, gap: 0.0112558, eta: 6e-5, strike: 0, unison: 0, crack: 0 } },
+  ]),
+  ...under('The charge', [
+    { name: 'Charged once, then played: it runs down', p: { globe: 0 } },
+    { name: 'Leyden jar, charged once: it lasts for minutes', p: { globe: 0, jar: true } },
+    { name: 'Leyden jar and heavy clappers: loud and lasting', p: { jar: true, limit: 17000, globe: 1e-6, ball: 0.005, gap: 0.0078558 } },
+    { name: 'A damp day: the charge leaks away', p: { leak: 4, globe: 1e-7 } },
+    { name: 'Low charge: slow, soft strokes', p: { limit: 7500 } },
+    { name: 'Charged high: brisk strokes, louder sparks', p: { limit: 17500 } },
+  ]),
+  ...under('Clappers and bells', [
+    { name: 'Close-hung clappers: quick on a low charge', p: { gap: 1.5 * LIGNE, limit: 9000 } },
+    { name: 'Wide gaps: a slow tremolo', p: { gap: 5 * LIGNE } },
+    { name: 'Heavy clappers: slower, harder strokes', p: { ball: 0.005 } },
+    { name: 'Long silk threads: stirring on the faintest charge', p: { thread: 0.4, limit: 3000 } },
+    { name: 'Cicadas: tiny clappers on a short leash', p: { ball: 0.0015, bounce: 0.9, gap: 0.003, limit: 10000, eta: 0.0012 } },
+    { name: 'Bells in perfect unison', p: { unison: 0 } },
+    { name: 'Bells a little apart: a wavering unison', p: { unison: 12 } },
+    { name: 'Struck near the crown: a softer, purer ting', p: { strike: 0.45, crack: 0 } },
+    { name: 'Dull metal: each stroke a separate tick', p: { eta: 0.002, strike: 0, crack: 0.0003 } },
+    { name: 'Levers short of earth: a tremolo that tires and revives', p: { leverGap: 0.003 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Three strokes a second: count them', p: { gap: 0.011279, ball: 0.0045, thread: 0.4, bounce: 0.2, limit: 12000 } },
+    { name: 'Big clappers, full charge: nine blows a second', p: { ball: 0.006, limit: 18000, bounce: 0.8 } },
+    { name: '67 strokes a second: the tremolo growls', p: { gap: 0.0022558, ball: 0.0015, bounce: 0.9, limit: 8000 } },
+    { name: 'Just past 4 kV: the clappers barely stir', p: { limit: 4300 } },
+    { name: 'Clappers that hardly bounce: soft, even taps', p: { bounce: 0.1, crack: 0, strike: 0.2 } },
+    { name: 'Dull bells, loud sparks: ticks in the dark', p: { eta: 0.002, crack: 0.006, strike: 0.35 } },
+    { name: 'Spark first, bell second', p: { crack: 0.01, limit: 17500, strike: 0.4, eta: 0.0006 } },
+    { name: 'One great charge: sparks, then the bells wake', p: { globe: 0, limit: 20000, crack: 0.003 } },
+    { name: 'Past 18.5 kV: sparks jump, the bells fall silent', p: { limit: 20000, crack: 0.01, globe: 2e-6 } },
+  ]),
 ];

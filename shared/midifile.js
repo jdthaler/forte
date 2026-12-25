@@ -4,8 +4,9 @@
 //
 //   const song = parseMIDI(bytes)   bytes: a Uint8Array or ArrayBuffer of a .mid (format 0, 1 or 2,
 //                                   or the same in a RIFF .rmi). Throws an Error saying what's wrong.
-//     song.events    [{ t, data }] in time order: t in seconds (the tempo map applied), data a
-//                    channel message ([status, d1, d2] or [status, d1]); meta events and SysEx left out
+//     song.events    [{ t, data, track }] in time order: t in seconds (the tempo map applied), data a
+//                    channel message ([status, d1, d2] or [status, d1]), track the file's, from 0;
+//                    meta events and SysEx left out
 //     song.duration  seconds to the last event (the end of the longest track)
 //     song.name      the first track's name, if it has one
 //   playable(song.events, { controllers })   what a page plays (below)
@@ -69,7 +70,7 @@ export function parseMIDI(input) {
       if (at + (two ? 2 : 1) > end) throw new Error('MIDI file cut short');
       const data = two ? [st, b[at] & 0x7f, b[at + 1] & 0x7f] : [st, b[at] & 0x7f];
       at += two ? 2 : 1;
-      raw.push({ tick, order: order++, data });
+      raw.push({ tick, order: order++, data, track: tr });
     }
     at = end;
   }
@@ -91,7 +92,7 @@ export function parseMIDI(input) {
       return m.t + ((tick - m.tick) * m.us) / (div * 1e6);
     };
   })();
-  const events = raw.map(({ tick, data }) => ({ t: seconds(tick), data }));
+  const events = raw.map(({ tick, data, track }) => ({ t: seconds(tick), data, track }));
   return { format, tracks: ntracks, name, events, duration: events.length ? events.at(-1).t : 0 };
 }
 

@@ -46,7 +46,7 @@ await test('a preset that changes the sound at once (the clavichord without its 
   const play = async (swap) => {
     const { I, p, send } = await processor('clavichord');
     send({ type: 'params', P: defaultsOf(I) });
-    const k = I.presets.findIndex((q) => /without the soundboard/i.test(q.name));
+    const k = I.presets.findIndex((q) => /^No soundboard/.test(q.name));
     assert.ok(k >= 0, 'the preset');
     let sent = false;
     const x = render(p, 1.2, (t) => {
@@ -97,7 +97,7 @@ await test('an engine that fails (a NaN, or a throw) is replaced by a fresh one 
     constructor(fs) { this.fs = fs; this.notes = new Set(); this.calls = []; this.mode = 'ok'; made.push(this); }
     setParams(P) { this.calls.push(['params', P]); }
     setQuality(q) { this.calls.push(['quality', q]); }
-    setSustain(on) { this.calls.push(['sustain', on]); }
+    setSustain(at) { this.calls.push(['sustain', at]); }
     noteOn(key) { this.notes.add(key); }
     noteOff(key) { this.notes.delete(key); }
     allNotesOff() { this.notes.clear(); this.calls.push(['allOff']); }
@@ -113,7 +113,7 @@ await test('an engine that fails (a NaN, or a throw) is replaced by a fresh one 
   p.port.postMessage = (m) => posted.push(m);
   const send = (m) => p.port.onmessage({ data: m });
   const P = { volume: 0.5, theory: 'circle' };
-  send({ type: 'params', P }); send({ type: 'quality', level: 'low' }); send({ type: 'sustain', on: true });
+  send({ type: 'params', P }); send({ type: 'quality', level: 'low' }); send({ type: 'sustain', value: 0.6 });
   send({ type: 'noteOn', key: 60, velocity: 0.7 });
   const block = () => { const out = [[new Float32Array(128), new Float32Array(128)]]; p.process([], out); return out[0][0]; };
   assert.ok(block()[0] > 0, 'it plays');
@@ -122,7 +122,7 @@ await test('an engine that fails (a NaN, or a throw) is replaced by a fresh one 
   assert.ok(silent.every((x) => x === 0), 'the failed block is silence, not NaN');
   assert.equal(made.length, 2, 'a fresh engine'); assert.ok(made[0].destroyed, 'the old one destroyed');
   assert.equal(p.engine, made[1]);
-  assert.deepEqual(made[1].calls, [['params', P], ['quality', 'low'], ['sustain', true]], 'at the same settings');
+  assert.deepEqual(made[1].calls, [['params', P], ['quality', 'low'], ['sustain', 0.6]], 'at the same settings');
   assert.equal(made[1].notes.size, 0, 'with no notes');
   assert.equal(posted.filter((m) => m.type === 'error').length, 1);
   assert.equal(posted.find((m) => m.type === 'error').failed, true);

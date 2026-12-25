@@ -12,6 +12,7 @@ import { INSTRUMENT, DEFAULTS, PRESETS, RESONATORS, KEY_LO, KEY_HI } from '../re
 import { wasmModel } from '../regal/src/regal-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { isEqual440, tunedFreq } from '../shared/tuning.js';
 
 const RegalEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -147,22 +148,25 @@ test('the engine plays them in tune at 44.1, 48 and 96 kHz alike (within 4 ¢ on
   }
 });
 
-test('the voicer\'s retuning: every preset in tune (within 0.6 ¢), though the same reeds unretuned sound up to semitones off; knobs moved together are put right from the second press of a key (within 2 ¢)', () => {
+test('the voicer\'s retuning: every preset in tune (within 0.6 ¢; one with a pitch or temperament of its own, whose notes fall between the voicer\'s, within 4 ¢ of them and 2 ¢ from the second press), though the same reeds unretuned sound up to semitones off; knobs moved together are put right from the second press of a key (within 2 ¢)', () => {
   let raw = 0;
   for (const pr of PRESETS) {
-    const p = P(pr.p);
+    const p = P(pr.p), own = !isEqual440(p); // the voicer's table is measured on the notes of A = 440 Hz
     for (const key of [KEY_LO, 43, 48, 55, 60, 67, 72, 79, KEY_HI]) {
-      const c = soundsOff(key, 1, p);
-      assert.ok(Math.abs(c) < 0.6, `${pr.name} ${key}: ${c.toFixed(2)} ¢`);
+      const c = soundsOff(key, 1, p) - cents(tunedFreq(p, key), keyFreq(key));
+      assert.ok(Math.abs(c) < (own ? 4 : 0.6), `${pr.name} ${key}: ${c.toFixed(2)} ¢`);
       raw = Math.max(raw, Math.abs(c + M.voicingCents(key, 1, p, p.pressure)));
     }
   }
   assert.ok(raw > 100, `unretuned at most ${raw.toFixed(0)} ¢ off`);
-  const p = P({ curve: 0.9, thickness: 1.3, q: 200, resLength: 0.7, bellows: 'blower' }), e = new RegalEngine(FS);
-  for (const key of [41, 48, 60]) {
-    const press = () => { const { L } = run(p, [[0, 'on', key, 0.7], [1.6, 'off', key]], 2.1, { engine: e }); return cents(freqAt(L, keyFreq(key), 0.8 * FS, 1.6 * FS), keyFreq(key)); };
-    const first = press(), second = press();
-    assert.ok(Math.abs(second) < 2, `${key}: ${first.toFixed(1)} ¢, then ${second.toFixed(1)} ¢`);
+  const together = P({ curve: 0.9, thickness: 1.3, q: 200, resLength: 0.7, bellows: 'blower' }), bible = P({ resonator: 'none', pressure: 850, pitch: 466, temperament: 'meantone', bellows: 'blower' });
+  for (const p of [together, bible]) {
+    const e = new RegalEngine(FS);
+    for (const key of [41, 48, 60]) {
+      const f = tunedFreq(p, key), press = () => { const { L } = run(p, [[0, 'on', key, 0.7], [1.6, 'off', key]], 2.1, { engine: e }); return cents(freqAt(L, f, 0.8 * FS, 1.6 * FS), f); };
+      const first = press(), second = press();
+      assert.ok(Math.abs(second) < 2, `${key}: ${first.toFixed(1)} ¢, then ${second.toFixed(1)} ¢`);
+    }
   }
   console.log(`        (presets unretuned up to ${raw.toFixed(0)} ¢ off)`);
 });

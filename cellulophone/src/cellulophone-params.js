@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 
@@ -83,21 +84,56 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Flûte, as built: the 54-slot disc', p: {} },
-  { name: 'A pure sine screen', p: { screen: 'sine' } },
-  { name: 'Clarinette: the odd harmonics', p: { screen: 'clarinet' } },
-  { name: 'Hautbois', p: { screen: 'oboe' } },
-  { name: 'Trompe de chasse with its tremolo', p: { screen: 'horn', tremolo: 0.6, tremRate: 9 } },
-  { name: 'Violon', p: { screen: 'violin' } },
-  { name: 'Voix humaine, slow tremolo', p: { screen: 'voix', tremolo: 0.3, tremRate: 6 } },
-  { name: 'Eight timbres: a screen for each octave', p: { screen: 'octaves' } },
-  { name: 'Piano: the damping arcs', p: { screen: 'violin', damping: 2.5, mirror: 3 } },
-  { name: 'In tune: a disc sixteen times as fine', p: { disc: '864' } },
-  { name: 'Narrow slots: bright and faint', p: { screen: 'oboe', slot: 0.025 } },
-  { name: 'Wide slots: dull and loud', p: { screen: 'oboe', slot: 0.3 } },
-  { name: 'Lamps on the Paris mains: a 100 Hz hum', p: { lamp: '50' } },
-  { name: 'A selenium cell (the one Toulon ruled out)', p: { cell: 'selenium' } },
-  { name: 'A worn disc on a hunting motor', p: { wear: 0.03, hunt: 8 } },
-  { name: 'Horn loudspeaker, driven hard', p: { screen: 'horn', speaker: 'horn', drive: 0.7 } },
-  { name: 'No loudspeaker: the amplifier’s output', p: { speaker: 'none' } },
+  ...under('Toulon’s screens', [
+    { name: 'Flûte, as built: the 54-slot disc', p: {} },
+    { name: 'A pure sine screen', p: { screen: 'sine' } },
+    { name: 'Clarinette: the odd harmonics', p: { screen: 'clarinet' } },
+    { name: 'Hautbois: a thin, nasal reed', p: { screen: 'oboe' } },
+    { name: 'Trompe de chasse with its tremolo', p: { screen: 'horn', tremolo: 0.6, tremRate: 9 } },
+    { name: 'Violon: every harmonic, bright and buzzing', p: { screen: 'violin' } },
+    { name: 'Voix humaine, slow tremolo', p: { screen: 'voix', tremolo: 0.3, tremRate: 6 } },
+    { name: 'Eight timbres: a screen for each octave', p: { screen: 'octaves' } },
+    { name: 'Piano: the damping arcs', p: { screen: 'violin', damping: 2.5, mirror: 3 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Electric vibes: a sine that fades and throbs', p: { screen: 'sine', damping: 4.5, tremolo: 0.75, tremRate: 5.5, mirror: 2, disc: '864', keyTouch: 0.9 } },
+    { name: 'Stage piano: a Flûte that dies away, warm valves', p: { damping: 3.5, drive: 0.6, mirror: 1.5, keyTouch: 1, tremolo: 0.4, tremRate: 4.5, push: 0.25 } },
+    { name: 'Choir: Voix humaine on slow mirrors', p: { screen: 'voix', mirror: 40, hunt: 7, tremolo: 0.12, tremRate: 4.5, slot: 0.15 } },
+    { name: 'String machine: a Violon that wanders', p: { screen: 'violin', mirror: 40, hunt: 6, tremolo: 0.2, tremRate: 6, slot: 0.12, drive: 0.4 } },
+    { name: 'Fuzz bass: Clarinette, valves at full drive', p: { screen: 'clarinet', push: 0.8, drive: 1, speaker: 'none', mirror: 2, keyTouch: 0.3 } },
+    { name: 'Plucked and nasal: a short, bright Clarinette', p: { screen: 'clarinet', damping: 1.4, mirror: 1, push: 0.9, drive: 0.5, slot: 0.03 } },
+    { name: 'Musical box: short sine flashes', p: { screen: 'sine', damping: 0.9, mirror: 1, push: 0.5, disc: '864' } },
+    { name: 'Marimba of light: a sine, quickly damped', p: { screen: 'sine', damping: 0.4, mirror: 1 } },
+    { name: 'Harp of light: notes that close like shutters', p: { damping: 1.5, mirror: 2 } },
+    { name: 'Clavecin: narrow slots, plucked by a mirror', p: { screen: 'violin', slot: 0.03, damping: 0.8, mirror: 1, push: 0.4, drive: 0.3 } },
+    { name: 'Voix humaine, pushed back: a closed-mouth choir', p: { screen: 'voix', push: 0.8, tremolo: 0.25, tremRate: 5.5, mirror: 20 } },
+  ]),
+  ...under('Discs and motor', [
+    { name: 'In tune: a disc sixteen times as fine', p: { disc: '864' } },
+    { name: 'Clarinettes in meantone, on a disc cut to fit', p: { disc: '864', temperament: 'meantone', screen: 'clarinet', slot: 0.1, mirror: 15 } },
+    { name: 'A badly cut disc on a steady motor', p: { wear: 0.05, hunt: 0, screen: 'sine' } },
+    { name: 'A motor that hunts: 20 ¢ each way, together', p: { screen: 'sine', hunt: 20, disc: '864' } },
+    { name: 'A worn disc on a hunting motor', p: { wear: 0.03, hunt: 8 } },
+    { name: 'Falling to bits: worn slots, a lurching motor', p: { screen: 'octaves', wear: 0.05, hunt: 18, lamp: '50', drive: 0.6, tremolo: 0.4, tremRate: 4 } },
+  ]),
+  ...under('Slots, light and cell', [
+    { name: 'Wide slots: dull and loud', p: { screen: 'oboe', slot: 0.3 } },
+    { name: 'Key pushed right back: a flute turned to a reed', p: { push: 1 } },
+    { name: 'Keys pushed back: a sine cut into flashes', p: { screen: 'sine', push: 1 } },
+    { name: 'Slots half the pitch: every even harmonic gone', p: { screen: 'oboe', slot: 0.5 } },
+    { name: 'Slots a third the pitch: the 3rd harmonic gone', p: { screen: 'oboe', slot: 0.333 } },
+    { name: 'Slots nine-tenths open: bright as narrow ones', p: { screen: 'violin', slot: 0.9 } },
+    { name: 'Slow mirrors: a choir that swells in and out', p: { screen: 'voix', mirror: 40, tremolo: 0.2, tremRate: 5 } },
+    { name: 'Flutter: the tremolo at 12 a second, full depth', p: { screen: 'clarinet', tremolo: 1, tremRate: 12 } },
+    { name: 'Chopped light: the beam cut eight times a second', p: { screen: 'violin', tremolo: 1, tremRate: 8, drive: 0.5, mirror: 2, push: 0.4 } },
+    { name: 'Lamps on the Paris mains: a 100 Hz hum', p: { lamp: '50' } },
+    { name: 'A selenium cell (the one Toulon ruled out)', p: { cell: 'selenium' } },
+    { name: 'Selenium and pure tones: a growl under chords', p: { screen: 'sine', cell: 'selenium', disc: '864', hunt: 0 } },
+  ]),
+  ...under('Amplifier and loudspeaker', [
+    { name: 'Horn loudspeaker, driven hard', p: { screen: 'horn', speaker: 'horn', drive: 0.7 } },
+    { name: 'No loudspeaker: the amplifier’s output', p: { screen: 'violin', slot: 0.02, speaker: 'none' } },
+    { name: 'Old film soundtrack: selenium, mains hum, a horn', p: { screen: 'voix', cell: 'selenium', lamp: '50', speaker: 'horn', hunt: 6, wear: 0.015 } },
+    { name: 'All Toulon ruled out: selenium, mains, wear', p: { cell: 'selenium', lamp: '50', slot: 0.15, wear: 0.03, hunt: 5, screen: 'oboe' } },
+  ]),
 ];

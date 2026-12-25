@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(2)} s`);
@@ -81,16 +82,53 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Ondes Martenot (principal and palme)', p: {} },
-  { name: 'Ribbon: one voice, sliding', p: { mode: 'ribbon', vibrato: 12 } },
-  { name: 'Gambe on the ribbon, through the tam-tam', p: { mode: 'ribbon', glide: 0.25, tO: false, tG: true, dP: 0.7, dM: 0.8, dPalme: 0, vibrato: 18 } },
-  { name: 'Pure onde (no diffuseur colour)', p: { dPalme: 0, balance: 0.1 } },
-  { name: 'Métallique: the tam-tam alone', p: { dP: 0, dPalme: 0, dM: 1 } },
-  { name: 'Résonance: the springs', p: { dP: 0.6, dPalme: 0, dR: 1 } },
-  { name: 'Palme: the strings ringing', p: { dP: 0.5, dPalme: 1, palmeT60: 8 } },
-  { name: 'Creux and octaviant', p: { tO: false, tC: true, octave: 0.5 } },
-  { name: 'Nasillard (narrow pulse)', p: { tO: false, tN: true, width: 0.1 } },
-  { name: 'Petit gambe with souffle', p: { tO: false, tg: true, souffle: 0.25 } },
-  { name: 'Strong pulling: the low notes buzz and lock', p: { pull: 25, balance: 0.1, dPalme: 0 } },
-  { name: 'Warming up (thermal drift)', p: { drift: 1.2 } },
+  ...under('Voices to play', [
+    { name: 'Ondes Martenot (principal and palme)', p: {} },
+    { name: 'Creux on the ribbon, singing into the palme', p: { tO: false, tC: true, mode: 'ribbon', glide: 0.1, vibrato: 20, vibRate: 5, dPalme: 1, dP: 0.6, press: 0.06 } },
+    { name: 'A slow song over the palme’s strings', p: { mode: 'ribbon', glide: 0.25, vibrato: 14, vibRate: 5, press: 0.25, lift: 0.2, dP: 0.6, dPalme: 0.6, palmeT60: 10 } },
+    { name: 'Like a theremin: long slides, a wide vibrato', p: { mode: 'ribbon', glide: 0.25, vibrato: 35, vibRate: 6, dPalme: 0, balance: 0.5, press: 0.08, lift: 0.1 } },
+    { name: 'Square lead: gambe and nasillard, a quick ring', p: { mode: 'ribbon', glide: 0.05, tO: false, tG: true, tN: true, width: 0.3, dPalme: 0, press: 0.004 } },
+    { name: 'Bass: creux and gambe, straight from the cone', p: { tC: true, tG: true, balance: 1, dPalme: 0, press: 0.004, lift: 0.02 } },
+    { name: 'Breathy flute: onde, octaviant and souffle', p: { octave: 0.4, dPalme: 0.4, souffle: 0.4, press: 0.06, balance: 0.05, lift: 0.08, vibrato: 8, vibRate: 5 } },
+    { name: 'Slow swell into the palme: notes that bloom', p: { press: 0.45, lift: 0.6, dPalme: 0.8, palmeT60: 8 } },
+    { name: 'Six ondes together: organ-like chords', p: { octave: 0.5, tg: true, vibrato: 6, vibRate: 6, press: 0.05 } },
+    { name: 'Ghost choir: soft voices over ringing strings', p: { tg: true, souffle: 0.35, press: 0.35, lift: 0.6, dP: 0.5, dPalme: 1, palmeT60: 9, vibrato: 9, vibRate: 5 } },
+    { name: 'Nasillard twang: a thin pulse in the springs', p: { tO: false, tN: true, width: 0.06, dP: 0.2, dR: 0.8, dPalme: 0, springT60: 5 } },
+  ]),
+  ...under('Timbres from the drawer', [
+    { name: 'Pure onde (no diffuseur colour)', p: { dPalme: 0, balance: 0.1 } },
+    { name: 'Creux and octaviant', p: { tO: false, tC: true, octave: 0.5 } },
+    { name: 'Nasillard (narrow pulse)', p: { tO: false, tN: true, width: 0.1 } },
+    { name: 'Petit gambe with souffle', p: { tO: false, tg: true, souffle: 0.25 } },
+    { name: 'Every switch down: the whole drawer at once', p: { tC: true, tg: true, tG: true, tN: true, octave: 0.6, dP: 0.7, dPalme: 0.1 } },
+    { name: 'Octaviant alone: a rectifier plays the octave', p: { tO: false, octave: 1, dPalme: 0.5 } },
+    { name: 'Nasillard a third wide: no 3rd harmonic', p: { tO: false, tN: true, width: 0.33 } },
+    { name: 'Creux on the palme: hollow, with a long tail', p: { tO: false, tC: true, dPalme: 1, dP: 0.3 } },
+  ]),
+  ...under('Martenot’s loudspeakers', [
+    { name: 'Palme: the strings ringing', p: { dP: 0.5, dPalme: 1, palmeT60: 8 } },
+    { name: 'Résonance: chirping springs behind the note', p: { dP: 0.6, dPalme: 0, dR: 0.3 } },
+    { name: 'Métallique: a bronze halo round every note', p: { dP: 0.3, dPalme: 0, dM: 0.3 } },
+    { name: 'Gambe on the ribbon, through the tam-tam', p: { mode: 'ribbon', glide: 0.25, tO: false, tG: true, dP: 0.4, dM: 0.4, dPalme: 0, vibrato: 18 } },
+    { name: 'Great tam-tam: gambe on 75 cm of bronze', p: { tG: true, tO: false, dP: 0.1, dPalme: 0, dM: 0.4, gongD: 75, gongT60: 15, press: 0.2, lift: 0.3 } },
+    { name: 'Gambe and octave over a small, bright tam-tam', p: { tO: false, tG: true, octave: 0.4, dP: 0.6, dM: 0.35, dPalme: 0, gongD: 45, gongT60: 7 } },
+    { name: 'Gambe into the palme: a string section’s wake', p: { tO: false, tG: true, dPalme: 1, dP: 0.2, palmeT60: 15 } },
+    { name: 'Nasillard into long springs', p: { tO: false, tN: true, width: 0.2, dP: 0.7, dPalme: 0, dR: 0.35, springT60: 5 } },
+    { name: 'Struck palme: a pulse, then only its strings', p: { press: 0.002, lift: 0.3, dP: 0, dPalme: 1, palmeT60: 15, tO: false, tN: true, width: 0.1 } },
+    { name: 'Breath through the palme: twelve strings answer', p: { tO: false, souffle: 1, dP: 0, dPalme: 1, palmeT60: 12 } },
+    { name: 'Breath through the tam-tam: a bronze wind', p: { tO: false, souffle: 0.8, dP: 0, dPalme: 0, dM: 1 } },
+    { name: 'Struck harp: short notes, strings that ring on', p: { press: 0.002, lift: 0.002, dP: 0.1, dPalme: 1, palmeT60: 15, tg: true } },
+  ]),
+  ...under('On the ribbon', [
+    { name: 'Ribbon: one voice, sliding', p: { mode: 'ribbon', vibrato: 12 } },
+    { name: 'Paris, 1928: a ring on a wire, one loudspeaker', p: { mode: 'ribbon', glide: 0.35, dPalme: 0, pitch: 435, balance: 0.6, vibrato: 10, vibRate: 5, press: 0.06 } },
+    { name: 'A slow slide: even in semitones all the way', p: { mode: 'ribbon', glide: 1.5, balance: 0.6, dPalme: 0.6 } },
+    { name: 'Whale song: creux sliding into the springs', p: { mode: 'ribbon', glide: 1.5, tC: true, tO: false, dPalme: 0, dR: 0.3, springT60: 4, press: 0.4, lift: 0.8, dP: 0.4, vibrato: 15, vibRate: 3 } },
+  ]),
+  ...under('Valves near 100 kHz', [
+    { name: 'Strong pulling: the low notes buzz', p: { pull: 40, balance: 0.1, dPalme: 0 } },
+    { name: 'Two equal oscillators: their beat has corners', p: { balance: 1, dPalme: 0 } },
+    { name: 'Warming up (thermal drift)', p: { drift: 1.2 } },
+    { name: 'Out of order: drifting, buzzing, locking', p: { drift: 3, pull: 40, dR: 0.4, tN: true, width: 0.05, dPalme: 0, dP: 0.6 } },
+  ]),
 ];

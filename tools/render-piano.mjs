@@ -1,9 +1,9 @@
-// Render every preset playing the same short phrase to examples/piano/*.wav, so the
-// variants can be compared by ear without touching the controls.
-// Usage: node tools/render-piano.mjs [presetIndex ...]
+// Render thirteen strings and strikes playing the same short phrase to examples/piano/*.wav, so
+// they can be compared by ear without touching the controls.
+// Usage: node tools/render-piano.mjs [number ...]
 
 import { mkdirSync } from 'node:fs';
-import { INSTRUMENT, DEFAULTS, PRESETS } from '../piano/src/piano-instrument.js';
+import { INSTRUMENT, DEFAULTS } from '../piano/src/piano-instrument.js';
 import { loadEngine } from './engine.mjs';
 import { soundboardIR, roomIR } from '../shared/impulses.js';
 import { convolve, writeWav, FS_SHIM, webAudioIR } from './audio-util.mjs';
@@ -18,6 +18,23 @@ const PHRASE = [
   [0.0, 48, 2.2, 0.3], [0.32, 55, 2.2, 0.3], [0.64, 60, 2.4, 0.3], [0.96, 64, 2.4, 0.3],
   [1.28, 67, 2.6, 0.3], [1.6, 72, 2.8, 0.3], [1.92, 76, 2.8, 0.3], [2.24, 84, 3.0, 0.5],
   [3.0, 36, 3.2, 3.2], [3.0, 48, 2.6, 3.2], [3.0, 55, 2.4, 3.2], [3.0, 64, 2.4, 3.2], [3.0, 72, 2.2, 3.2],
+];
+
+// [what is changed from the concert grand's steel wire, the settings]
+const DEMOS = [
+  ['Concert grand (steel wire)', {}],
+  ['Square bar', { shape: 'square' }],
+  ['Triangular bar', { shape: 'triangle' }],
+  ['Ribbon, face-on', { shape: 'ribbon', aspect: 12 }],
+  ['Ribbon, twisted by an off-centre strike', { shape: 'ribbon', aspect: 12, offset: 0.8 }],
+  ['Ribbon, rolled 30° (both bending axes)', { shape: 'ribbon', aspect: 12, roll: 30 }],
+  ['Ribbon, edge-on (hard axis)', { shape: 'ribbon', aspect: 12, roll: 90 }],
+  ['Thin ribbon 40:1 (torsion ≈ transverse)', { shape: 'ribbon', aspect: 40, offset: 0.6 }],
+  ['Triangular (tapered) ribbon', { shape: 'ribbon', aspect: 12, taper: 0.9, offset: 0.4 }],
+  ['Carbon-fibre ribbon (soft in shear)', { material: 'carbon', shape: 'ribbon', aspect: 12, offset: 0.6, gauge: 2.2 }],
+  ['Nylon strings', { material: 'nylon', gauge: 2.4 }],
+  ['Hammer at the middle (odd partials only)', { strikePos: 0.5 }],
+  ['Thick, stiff wire (very inharmonic)', { gauge: 2.2 }],
 ];
 
 function renderDry(P) {
@@ -63,17 +80,17 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 mkdirSync(new URL('../examples/piano/', import.meta.url), { recursive: true });
 const which = process.argv.slice(2).map(Number);
 let gain = null;
-PRESETS.forEach((pr, i) => {
+DEMOS.forEach(([name, o], i) => {
   if (which.length && !which.includes(i)) return;
-  const P = { ...DEFAULTS, ...pr.p };
+  const P = { ...DEFAULTS, ...o };
   const t0 = performance.now();
   const out = mix(renderDry(P), P);
-  if (gain === null) { // one gain for every file, set by the first preset, so loudness compares honestly
+  if (gain === null) { // one gain for every file, set by the first demo, so loudness compares honestly
     let pk = 0;
     for (const ch of out) for (const v of ch) pk = Math.max(pk, Math.abs(v));
     gain = 0.6 / pk;
   }
-  const file = `examples/piano/${String(i).padStart(2, '0')}-${slug(pr.name)}.wav`;
+  const file = `examples/piano/${String(i).padStart(2, '0')}-${slug(name)}.wav`;
   writeWav(new URL(`../${file}`, import.meta.url), out, gain, FS);
   console.log(`${file}  (${((performance.now() - t0) / 1000).toFixed(1)} s)`);
 });

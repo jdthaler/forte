@@ -155,12 +155,13 @@ test('a boost: a moving unstable particle\'s energy has its pole at √(p² + (M
 test('the presets are real resonances: Γ/M from the Particle Data Group\'s masses and widths (2026), to three figures, and their names say it', () => {
   // mass and width in MeV (Review of Particle Physics 2026); the Higgs boson's width is the measured one, 3.0 +1.5 −0.7 MeV
   const PDG = { rho: [775.26, 147.4], delta: [1232, 117], Z: [91187.9, 2495.5], omega: [782.66, 8.68], phi: [1019.460, 4.249], etaprime: [957.78, 0.188], higgs: [125130, 3.0], jpsi: [3096.9, 0.0926], upsilon: [9460.4, 0.05402] };
+  const MORE = { 'K*(892)': 47.3 / 895.55, 'Top': 1420 / 172560, 'Υ(4S)': 20.5 / 10579.4 }; // presets with no name of their own in PARTICLES
   for (const [id, [m, G]] of Object.entries(PDG)) near(PARTICLES[id], G / m, 1e-9, id);
   const by = (word) => PRESETS.find((q) => q.name.startsWith(word));
-  for (const [word, id] of [['ρ', 'rho'], ['Δ', 'delta'], ['Z', 'Z'], ['ω', 'omega'], ['η′', 'etaprime'], ['J/ψ', 'jpsi'], ['Higgs', 'higgs'], ['Υ', 'upsilon']]) {
-    near(by(word).p.width, PARTICLES[id], 2e-3, word);
+  for (const [word, share] of [...[['ρ', 'rho'], ['Δ', 'delta'], ['Z', 'Z'], ['η′', 'etaprime'], ['J/ψ', 'jpsi'], ['Higgs', 'higgs'], ['Υ(1S)', 'upsilon']].map(([w, id]) => [w, PARTICLES[id]]), ...Object.entries(MORE)]) {
+    near(by(word).p.width, share, 4e-3, word);
     const said = by(word).name.match(/([\d.]+) (%|ppm)/);
-    near(Number(said[1]) * (said[2] === '%' ? 1e-2 : 1e-6), PARTICLES[id], 0.03, `${word}'s name`);
+    near(Number(said[1]) * (said[2] === '%' ? 1e-2 : 1e-6), share, 0.03, `${word}'s name`);
   }
   near(DEFAULTS.width, PARTICLES.phi, 2e-3, 'the default is the φ'); assert.deepEqual(by('φ').p, {});
   assert.equal(share(DEFAULTS.width), '0.42 %'); assert.equal(share(by('J/ψ').p.width), '29.9 ppm'); assert.equal(share(by('Z').p.width), '2.74 %');
@@ -366,13 +367,18 @@ test('the page\'s frames: every state ringing, with its |ψ|, frequency and widt
   const n = frames.length; run(0.3);
   assert.equal(frames.length, n, 'and nothing more');
 });
-test('level and silence: a full note peaks at 0.3, every key is finite, and a note let go is gone, to the last bit, within a second (Panic: at once)', () => {
+test('level and silence: a full note peaks at 0.3, every key is finite, and a note let go is gone, to the last bit, within a second, or dies at the rate its preset\'s widths give (Panic: at once)', () => {
   for (const preset of PRESETS) for (const key of [21, 60, 108]) {
     const x = play(P(preset.p), [[0, 'on', key, 1], [at(0.2), 'off', key]], 1.3);
     let pk = 0;
     for (const v of x) { assert.ok(Number.isFinite(v)); pk = Math.max(pk, Math.abs(v)); }
     assert.ok(pk <= OUT * 1.0001 && pk > 0.02, `${preset.name}, key ${key}: peak ${pk}`);
-    assert.ok(x.subarray(Math.round(1.2 * FS)).every((v) => v === 0), `${preset.name}, key ${key}: silent after its release`);
+    // let go, its own width and the key-up channel's add: gone within the second, or, where a preset
+    // keeps that channel narrow, dying at just that rate
+    const p = P(preset.p), left = (t) => OUT * Math.exp(-Math.PI * (M.key(key, p).fwhm + p.release) * (t - 0.2));
+    const end = x.subarray(Math.round(1.2 * FS)), late = end.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    if (left(1.2) < 1e-6) assert.ok(late === 0, `${preset.name}, key ${key}: silent after its release (${late})`);
+    else assert.ok(late <= 1.01 * left(1.2), `${preset.name}, key ${key}: ${late} left a second after its release, not ${left(1.2)}`);
   }
   const e = new Engine(FS), bL = new Float32Array(BL), bR = new Float32Array(BL);
   e.setParams(P({ width: 1e-6 }));

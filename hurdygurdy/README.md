@@ -82,7 +82,7 @@ as on the instrument.
 
 ## The wheel
 
-The wheel's rim moves at v_B = π·D·n for n turns a second (37 cm/s at the
+The wheel's rim moves at v_B = π·D·n for n turns a second (57 cm/s at the
 default 1.2 turns/s). Each string bears on it with a force set by the cotton
 wound on it and the paper shims under it, and the rosin's friction follows
 Smith and Woodhouse's thermal model: the hyperbolic curve from μs = 0.8
@@ -170,7 +170,7 @@ dense modes above.
   adds the petit bourdon.
 * **The melody's bite**: *Slow crank* (the top notes crunch, the force too
   great for the speed); *Wheel pressure* up (raucous) or down (airy);
-  *Wide unison* (the two chanterelles beating).
+  *Two chanterelles apart, alone* (the pair beating).
 
 ## Files
 

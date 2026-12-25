@@ -39,7 +39,7 @@ The same notes, then with a long L/R and contacts that close at once: each one s
   {
     title: 'The motor sags under a chord',
     views: ['Pitch-shafts', 'Spectrogram'],
-    preset: 'A struggling motor: big droop, light flywheel',
+    preset: 'A struggling motor: full chords sink',
     set: { m1: 8, m2: 8, m3: 8, m4: 8, a1: 8, a2: 8, a3: 8, a4: 8 },
     play: [note('C5', { dur: 9 }), chord('C2 G2 C3 E3 G3 C4 E4 G4', { at: 2, dur: 4, vel: 1 })],
     text: `All the shafts were geared to one motor, and the alternators’ electrical load slowed it. Under a big chord the **whole machine sags flat**, every note together, and comes back as the notes let go; the flywheel sets how quickly.
@@ -57,7 +57,7 @@ The same phrase in the hall, then 25 km down a city cable, mostly R and C, which
   {
     title: 'The receiver: a growl and a phantom bass',
     views: ['Line and receiver', 'Spectrum'],
-    preset: 'Harmonics without the ground tone (Hope-Jones’s resultant)',
+    preset: 'No ground tone: the ear supplies it (Hope-Jones)',
     play: [run('C2 C2 G2 F2 E2 D2 B1 C2', { step: 0.7, dur: 0.62, vel: 0.9 }), { at: 5.7, set: { magnet: 2000 } }, run('C2 G2 C2', { at: 5.8, step: 0.7, dur: 0.62, vel: 0.9 })],
     text: `The receiver is a magnet pulling an iron diaphragm with the **square** of the flux, so the music adds its own square: sum and difference tones. Here the buses carry no ground tone, only harmonics 2 to 8, yet a bass sounds, the "phantom low note" the organ builder Hope-Jones heard.
 

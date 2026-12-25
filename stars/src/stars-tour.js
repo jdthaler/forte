@@ -37,7 +37,7 @@ As the star swells its density falls, so its modes slow and crowd: the combs clo
   {
     title: 'Rotation splits the modes',
     views: ['The star', 'Power spectrum'],
-    preset: 'Equator-on, spinning fast: split multiplets',
+    preset: 'Spinning fast, seen equator-on: modes split',
     play: [note('C6', { dur: 3 }), { at: 3, set: { incl: 0 } }, note('C6', { at: 3.1, dur: 3 })],
     text: `A spinning star turns its patterns: those going with the rotation are carried faster and those against it slower, so each mode **splits** into 2l + 1 components (m from −l to l). The note beats and shimmers.
 

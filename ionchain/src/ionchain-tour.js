@@ -37,7 +37,7 @@ In every second mode (the breathing mode among them) the two halves move in mirr
   {
     title: 'A beam along the axis',
     views: ['Modes', 'Spectrum'],
-    preset: 'A beam along the axis: the centre of mass alone',
+    preset: 'Twenty ions pushed alike: one pure tone',
     set: { angle: 30 },
     play: [note('A3', { dur: 3 }), { at: 3.2, set: { angle: 0 } }, note('A3', { at: 3.3, dur: 3.5 })],
     text: `The laser at 30° to the chain, then along it. A beam along the axis pushes every ion it lights the same way, and if it lights them evenly the push goes into the **centre of mass** alone: a pure tone, whatever the number of ions.
@@ -47,7 +47,7 @@ The centre-of-mass mode is untouched by the ions’ repulsion, which pulls on th
   {
     title: 'What the electrodes hear',
     views: ['Modes', 'Spectrogram'],
-    preset: 'Far electrodes, as in a real trap: the centre of mass alone',
+    preset: 'Far electrodes, as in a real trap: one mode heard',
     set: { distance: 2 },
     play: [note('A3', { dur: 4 }), { at: 4.2, set: { distance: 60 } }, note('A3', { at: 4.3, dur: 5 })],
     text: `The sound is the current the moving ions induce in the trap’s electrodes, which is how a real trap listens to its ions. Close by, each electrode hears the nearest ions most and picks up every mode.
@@ -57,7 +57,7 @@ Moved far away, its field is the same at every ion, so only the centre of mass s
   {
     title: 'The zigzag',
     views: ['Crystal', 'Spectrogram'],
-    preset: 'A zigzag of eight ions',
+    preset: 'Eight ions buckled into a zigzag',
     set: { aniso: 6 },
     play: [
       { at: 0, pedal: true }, note('A3', { dur: 10, vel: 0.7 }),

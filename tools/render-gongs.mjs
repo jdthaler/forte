@@ -27,9 +27,9 @@ const demos = [
     ...hit(0.05, 57, 0.28, 2.9), ...hit(3.05, 57, 0.6, 2.9), ...hit(6.05, 57, 1, 3.6)])],
   // The same opera-gong strike on a flat plate (it stiffens: the pitch slides down) and on a 2.5 h dome (it softens: the pitch slides up).
   ['03-flat-glides-down-dome-glides-up', () => cat(
-    play(preset('Opera gong, pitch bends down'), 3.6, hit(0.05, 64, 0.65)),
-    play(preset('Opera gong, pitch bends down'), 0.4, []),
-    play(preset('Opera gong, pitch bends up'), 3.6, hit(0.05, 64, 0.65)))],
+    play(P({ rise: 0, strike: 0.03, speed: 5.5 }), 3.6, hit(0.05, 64, 0.65)),
+    play(P({ rise: 0, strike: 0.03, speed: 5.5 }), 0.4, []),
+    play(P({ rise: 2.5, strike: 0.03 }), 3.6, hit(0.05, 64, 0.65)))],
   // The same strike (4.4 m/s) on a thick gong (h/a = 2 %: it stays a bell) and a thin one (0.4 %: it crashes).
   ['04-thick-stays-a-bell-thin-crashes', () => cat(
     play(P({ thick: 0.02, strike: 0.25, release: 1 }), 4, hit(0.05, 52, 0.7, 3)),

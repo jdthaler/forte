@@ -109,23 +109,65 @@ inline const PresetValue kPreset2[] = {{p::kick, 0.01}};
 inline const PresetValue kPreset3[] = {{p::kick, 0.045}};
 inline const PresetValue kPreset4[] = {{p::kick, 0.07}};
 inline const PresetValue kPreset5[] = {{p::kick, 0.11}};
-inline const PresetValue kPreset6[] = {{p::mistune, 25}, {p::kick, 0.06}};
-inline const PresetValue kPreset7[] = {{p::drift, 12}, {p::driftRate, 0.4}, {p::kick, 0.05}};
-inline const PresetValue kPreset8[] = {{p::tuning, 1}, {p::tonic, 0}, {p::kick, 0}};
-inline const PresetValue kPreset9[] = {{p::kick, 0}, {p::rSrc, 150000}};
-inline const PresetValue kPreset10[] = {{p::vNom, 380}};
+inline const PresetValue kPreset6[] = {{p::kick, 0.15}};
+inline const PresetValue kPreset7[] = {{p::pitchHold, 0}, {p::kick, 0.045}, {p::attack, 0.03}, {p::release, 0.45}, {p::tone, 4200}, {p::body, 0.85}, {p::width, 1}, {p::drift, 6}, {p::driftRate, 0.5}};
+inline const PresetValue kPreset8[] = {{p::kick, 0.07}, {p::attack, 0.006}, {p::release, 0.9}, {p::tone, 900}, {p::body, 0.8}, {p::width, 0.9}};
+inline const PresetValue kPreset9[] = {{p::vNom, 112}, {p::vStrike, 110}, {p::vExt, 40}, {p::kick, 0.008}, {p::tone, 1400}, {p::attack, 0.006}, {p::release, 0.12}, {p::body, 0.3}};
+inline const PresetValue kPreset10[] = {{p::vNom, 400}, {p::kick, 0}, {p::tone, 14000}, {p::body, 0}, {p::width, 0.1}, {p::attack, 0.002}, {p::release, 0.02}};
+inline const PresetValue kPreset11[] = {{p::pitchHold, 0}, {p::vNom, 300}, {p::tone, 5500}, {p::attack, 0.045}, {p::release, 0.07}, {p::body, 0.6}, {p::width, 0.6}, {p::kick, 0.07}};
+inline const PresetValue kPreset12[] = {{p::tone, 420}, {p::body, 0.15}, {p::width, 0}, {p::attack, 0.002}, {p::release, 0.06}, {p::vNom, 300}, {p::kick, 0.05}};
+inline const PresetValue kPreset13[] = {{p::kick, 0}, {p::mistune, 28}, {p::tone, 5000}, {p::body, 1}, {p::width, 1}, {p::release, 0.05}};
+inline const PresetValue kPreset14[] = {{p::attack, 0.15}, {p::release, 0.6}, {p::tone, 900}, {p::body, 1}, {p::width, 1}, {p::drift, 4}, {p::driftRate, 0.2}};
+inline const PresetValue kPreset15[] = {{p::tone, 6000}, {p::body, 1}, {p::attack, 0.01}, {p::release, 0.05}, {p::mistune, 8}, {p::drift, 3}, {p::driftRate, 1}, {p::width, 1}, {p::kick, 0.01}};
+inline const PresetValue kPreset16[] = {{p::attack, 0.3}, {p::release, 1}, {p::tone, 900}};
+inline const PresetValue kPreset17[] = {{p::pitchHold, 0}, {p::attack, 0.15}, {p::release, 0.35}, {p::tone, 3200}, {p::kick, 0.05}, {p::width, 0.8}};
+inline const PresetValue kPreset18[] = {{p::kick, 0}, {p::drift, 20}, {p::driftRate, 2}, {p::tone, 7000}, {p::body, 0.2}, {p::width, 1}, {p::release, 0.4}};
+inline const PresetValue kPreset19[] = {{p::mistune, 25}, {p::kick, 0}};
+inline const PresetValue kPreset20[] = {{p::mistune, 25}, {p::kick, 0.06}};
+inline const PresetValue kPreset21[] = {{p::drift, 12}, {p::driftRate, 0.4}, {p::kick, 0}};
+inline const PresetValue kPreset22[] = {{p::drift, 12}, {p::driftRate, 0.4}, {p::kick, 0.05}};
+inline const PresetValue kPreset23[] = {{p::tuning, 1}, {p::tonic, 0}, {p::kick, 0}};
+inline const PresetValue kPreset24[] = {{p::tuning, 1}};
+inline const PresetValue kPreset25[] = {{p::temperament, 1}, {p::kick, 0}};
+inline const PresetValue kPreset26[] = {{p::temperament, 1}};
+inline const PresetValue kPreset27[] = {{p::vNom, 112}, {p::vStrike, 110}, {p::vExt, 40}, {p::pitchHold, 0}};
+inline const PresetValue kPreset28[] = {{p::vNom, 100}, {p::tone, 1200}};
+inline const PresetValue kPreset29[] = {{p::tone, 14000}, {p::body, 0}, {p::attack, 0.001}, {p::release, 0.015}};
+inline const PresetValue kPreset30[] = {{p::vNom, 350}, {p::tone, 5000}, {p::body, 0.8}, {p::attack, 0.02}, {p::release, 0.15}, {p::kick, 0}};
+inline const PresetValue kPreset31[] = {{p::kick, 0.07}, {p::pitchHold, 0}};
 inline const Preset kPresets[] = {
-  {"Default (5.5%): triads lock just in every voicing; bare semitones merge", nullptr, 0},
-  {"Uncoupled: plain equal temperament", kPreset1, 1},
-  {"Barely coupled (1%): octaves, fifths, fourths lock; thirds beat", kPreset2, 1},
-  {"Weaker (4.5%): semitones stay apart, minor sixths miss 8:5", kPreset3, 1},
-  {"Strong (7%): minor 7th → 7:4, semitones merge", kPreset4, 1},
-  {"Very strong (11%): minor 6ths collapse into fifths", kPreset5, 1},
-  {"Badly tuned, rescued by coupling", kPreset6, 2},
-  {"Drifting resistors, held together", kPreset7, 3},
-  {"Just-tuned in C, no coupling (compare)", kPreset8, 3},
-  {"Rail sag only (slow, weak coupling)", kPreset9, 2},
-  {"High supply (380 V): straighter, brighter ramps", kPreset10, 1},
+  {"Coupled neon lamps (5.5 %): triads lock pure", nullptr, 0},
+  {"0 %: uncoupled, plain equal temperament", kPreset1, 1},
+  {"1 %: fifths and fourths lock, thirds still beat", kPreset2, 1},
+  {"4.5 %: semitones stay apart, minor sixths miss 8:5", kPreset3, 1},
+  {"7 %: C–E–G–B♭ locks as 4 : 5 : 6 : 7", kPreset4, 1},
+  {"11 %: minor sixths collapse into fifths", kPreset5, 1},
+  {"15 %: seconds and minor thirds fuse into one", kPreset6, 1},
+  {"String ensemble: wandering lamps, pulled together", kPreset7, 9},
+  {"A dark pad: sevenths lock to 4 : 5 : 6 : 7", kPreset8, 6},
+  {"Round and warm: lamps that strike late", kPreset9, 8},
+  {"Bare sawtooth lead", kPreset10, 7},
+  {"Brass section: a scoop into chords that lock", kPreset11, 8},
+  {"A bass from one lamp", kPreset12, 7},
+  {"Honky-tonk organ: every key off, nothing pulls", kPreset13, 6},
+  {"Choir of lamps: slow, soft and wide", kPreset14, 7},
+  {"Street organ: bright, boxy, a shade out of tune", kPreset15, 9},
+  {"Slow lamps: an organ that breathes", kPreset16, 3},
+  {"Lamps warming up: every note climbs to its pitch", kPreset17, 6},
+  {"A nervous swarm: fast drift, no coupling", kPreset18, 7},
+  {"Badly tuned, uncoupled: before the rescue", kPreset19, 2},
+  {"Badly tuned, rescued by coupling", kPreset20, 2},
+  {"Drifting resistors, uncoupled: they come apart", kPreset21, 3},
+  {"Drifting resistors, held together", kPreset22, 3},
+  {"Just in C, uncoupled: play D–A, a comma narrow", kPreset23, 3},
+  {"Just in C, coupled: D–A heals to a pure fifth", kPreset24, 1},
+  {"The wolf itself: meantone, uncoupled", kPreset25, 2},
+  {"The wolf tamed: meantone, coupled 5.5%", kPreset26, 1},
+  {"Lamps on the brink: the bass follows the tune", kPreset27, 4},
+  {"A 100 V bench supply: rounded, dark ramps", kPreset28, 2},
+  {"Raw sawtooths: no box, no filter", kPreset29, 4},
+  {"Glow-lamp solo, near the Trautonium", kPreset30, 6},
+  {"4 : 5 : 6 : 7, no pitch hold: it runs sharp", kPreset31, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::tone, p::body, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::rSrc}, {109, p::mistune}, {111, p::body}, {113, p::tone}, {114, p::kick}};
@@ -144,7 +186,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Relaxation oscillators that pull each other into just intonation — Arnold tongues you can play.", .auSubtype = "Huyg",
     .vst3Id = {0xdd, 0x73, 0xc0, 0xe3, 0xf6, 0x2e, 0xde, 0xa6, 0x13, 0x1b, 0xe3, 0xc4, 0xe8, 0x15, 0x0a, 0x9c},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 11,
+    .presets = kPresets, .presetCount = 32,
     .keep = kKeep, .keepCount = 19,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::kick, .modWheelMax = 0.15,

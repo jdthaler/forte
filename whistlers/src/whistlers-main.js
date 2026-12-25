@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './whistlers-instrument.js';
 import { wasmModel } from './whistlers-wasm.js';
@@ -200,9 +201,11 @@ animate(() => {
 }, $('#dispersion'));
 
 // The equatorial density against L, with the keys' lines along the top.
+const densityHands = handles(shell, $('#density'));
 animate(() => {
   const { ctx, w, h } = fit($('#density'));
   ctx.clearRect(0, 0, w, h);
+  densityHands.begin(ctx);
   if (!line) return;
   const P = shell.P, L0 = 2, L1 = 30, n0 = 0.1, n1 = 1e4;
   const padL = 40, padB = 18, padT = 18, padR = 8, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
@@ -223,6 +226,10 @@ animate(() => {
   ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--muted');
   for (const c of cs) { ctx.fillRect(X(c.L) - 0.5, padT - 6, 1, 6); ctx.fillText(noteName(c.key), X(c.L) - 6, padT - 8); }
+  densityHands.handle({ x: X(P.plasmapause), y: Y(model.density(P.plasmapause, P.plasmapause, P.density)), params: ['plasmapause', 'density'], set: (x, y) => {
+    const L = Math.max(2.5, Math.min(9, L0 * (L1 / L0) ** ((x - padL) / W)));
+    return { plasmapause: L, density: (n0 * (n1 / n0) ** (1 - (y - padT) / H)) / model.density(L, L, 1) };
+  } });
   ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(line.L), Y(Math.min(n1, Math.max(n0, line.neq))), 3.5, 0, 2 * Math.PI); ctx.fill();
 }, $('#density'));
 

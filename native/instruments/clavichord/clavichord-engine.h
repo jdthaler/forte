@@ -150,7 +150,7 @@ class ClavichordEngine : public Engine {
   NoteExpression expr{0, GLIDE_REACH}; // each key's own bend: up only, as far as a full press
   std::array<double, NSEG * BLOCK> seg{};
   std::array<double, BLOCK> bL{}, bR{}, dir{};
-  double dcx = 0, dcy = 0;
+  double dcx[2] = {}, dcy[2] = {}; // the direct path's high-pass, left and right
   Board board;
   int focus = -1, tick = 0;
   std::array<Piece, 2 * (J_OPEN + N_MAX + M_AFTER + 2)> scratch{};

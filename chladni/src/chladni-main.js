@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './chladni-instrument.js';
 import { FIGURES } from './chladni-params.js';
 import { wasmModel } from './chladni-wasm.js';
@@ -133,6 +134,7 @@ const shadeImage = Object.assign(document.createElement('canvas'), { width: 48, 
 const PLATE_COLOUR = ['#c9a646', '#9fc6d4', '#9aa3ad', '#c7ccd2'];
 let lastT = 0, infoT = 0, peakAcc = 0;
 const visible = (cv) => cv.offsetParent !== null;
+const plateHands = handles(shell, $('#plate')), figureHands = handles(shell, $('#figures'));
 animate((t) => {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   peakAcc = shake(dt);
@@ -146,6 +148,7 @@ animate((t) => {
 function drawPlate() {
   const { ctx, w, h } = fit($('#plate'));
   ctx.clearRect(0, 0, w, h);
+  plateHands.begin(ctx);
   if (!kp) return;
   const P = shell.P, S = Math.max(10, Math.min(w, h) - 36), x0 = (w - S) / 2, y0 = (h - S) / 2;
   const X = (x) => x0 + ((x + 1) / 2) * S, Y = (y) => y0 + ((1 - y) / 2) * S;
@@ -184,6 +187,9 @@ function drawPlate() {
   const L = 0.16 * S, T = 6;
   if (bx === 1) ctx.fillRect(X(1) - T / 2, Y(by) - L / 2, T + 6, L);
   else ctx.fillRect(X(bx) - L / 2, Y(1) - 6 - T / 2, L, T + 6);
+  // dragged along the edge: the shift whose place is nearest
+  const nearestShift = (x, y) => { let best = 0, bd = Infinity; for (let s = 0; s <= 100; s++) { const [px, py] = phys.pathPoint(phys.pathShift(sp.bow, s / 100)), d = Math.hypot(X(px) - x, Y(py) - y); if (d < bd) { bd = d; best = s / 100; } } return best; };
+  plateHands.handle({ x: bx === 1 ? X(1) + 3 : X(bx), y: bx === 1 ? Y(by) : Y(1) - 6, params: ['shift'], set: (x, y) => ({ shift: nearestShift(x, y) }) });
   // the fingers
   if (P.finger) {
     ctx.strokeStyle = 'rgba(160,60,40,0.9)'; ctx.fillStyle = 'rgba(230,150,120,0.45)'; ctx.lineWidth = 2;
@@ -213,6 +219,7 @@ function figureImage(n, px) {
 function drawFigures() {
   const { ctx, w, h } = fit($('#figures'));
   ctx.clearRect(0, 0, w, h);
+  figureHands.begin(ctx);
   if (!modes.length) return;
   const cols = w > 1.6 * h ? 5 : w > 0.9 * h ? 4 : 2, rows = Math.ceil(FIGURES.length / cols);
   const cell = Math.min((w - 8) / cols, (h - 8) / rows), size = Math.max(8, cell - 18);
@@ -232,6 +239,7 @@ function drawFigures() {
     if (n === loud) { ctx.fillStyle = css('--accent-2'); ctx.fillRect(cx - size / 2, cy + size + 2, size, 3); }
     ctx.fillStyle = css('--muted');
     ctx.fillText(`${(modes[n].lambda / lowest).toFixed(2)} ×`, cx, cy + size + 14);
+    figureHands.choice({ box: [cx - size / 2, cy, cx + size / 2, cy + size + 16], params: ['figure'], set: () => ({ figure: f }) });
   });
   $('#figures-read').textContent = loud >= 0 ? `sounding: mode ${loud + 1}` : '';
 }

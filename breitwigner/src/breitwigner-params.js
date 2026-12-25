@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // A width over a mass, Γ/M: per cent, or parts per million below a thousandth (three figures)
 const figures = (x) => (x < 9.995 ? x.toFixed(2) : x < 99.95 ? x.toFixed(1) : x.toFixed(0));
@@ -56,17 +57,48 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 const of = (x) => Number(x.toPrecision(3));
 
 export const PRESETS = [
-  { name: 'φ meson: 0.42 % wide, a soft mallet', p: {} },
-  { name: 'ρ meson: 19 % wide, a thud with hardly a pitch', p: { width: of(PARTICLES.rho) } },
-  { name: 'Δ(1232): 9.5 %, a tap', p: { width: of(PARTICLES.delta) } },
-  { name: 'Z boson: 2.7 %, a knock on wood', p: { width: of(PARTICLES.Z) } },
-  { name: 'ω meson: 1.1 %, a short bar', p: { width: of(PARTICLES.omega) } },
-  { name: 'η′ meson: 196 ppm, a bar that rings for seconds', p: { width: of(PARTICLES.etaprime) } },
-  { name: 'J/ψ: 30 ppm, a needle that rings for minutes', p: { width: of(PARTICLES.jpsi) } },
-  { name: 'Higgs boson: 24 ppm, as measured so far', p: { width: of(PARTICLES.higgs) } },
-  { name: 'Υ(1S): 5.7 ppm, the narrowest here', p: { width: of(PARTICLES.upsilon) } },
-  { name: 'Formed slowly: the η′ swells for 0.3 s, then rings', p: { width: of(PARTICLES.etaprime), formation: 0.3 } },
-  { name: 'A ρ fed while held: a steady tone, formation balancing decay', p: { width: of(PARTICLES.rho), formation: 1 } },
-  { name: 'Sargent’s rule: Γ ∝ M⁵, a bass that rings under a treble of ticks', p: { width: 0.002, power: 5 } },
-  { name: 'One lifetime for every key: Γ the same in hertz', p: { width: 0.002, power: 0 } },
+  ...under('Particles', [
+    { name: 'φ meson: 0.42 % wide, a soft mallet', p: {} },
+    { name: 'ρ meson: 19 % wide, a thud with hardly a pitch', p: { width: of(PARTICLES.rho) } },
+    { name: 'Δ(1232): 9.5 %, a tap', p: { width: of(PARTICLES.delta) } },
+    { name: 'K*(892): 5.3 %, a woodblock', p: { width: 0.0528 } },
+    { name: 'Z boson: 2.7 %, a knock on wood', p: { width: of(PARTICLES.Z) } },
+    { name: 'Top quark: 0.8 %, a marimba bar', p: { width: 0.0082 } },
+    { name: 'Υ(4S): 0.19 %, a B factory’s ringing bar', p: { width: 0.00194 } },
+    { name: 'η′ meson: 196 ppm, a bar that rings for seconds', p: { width: of(PARTICLES.etaprime) } },
+    { name: 'J/ψ: 30 ppm, a needle that rings for minutes', p: { width: of(PARTICLES.jpsi) } },
+    { name: 'Higgs boson: 24 ppm, swelling in', p: { width: 2.4e-5, formation: 0.6 } },
+    { name: 'Υ(1S), 5.7 ppm: two strikes add or cancel', p: { width: 5.71e-6, release: 0.4 } },
+  ]),
+  ...under('Nuclei and atoms', [
+    { name: 'Cadmium-113 and a neutron: a soft organ thump', p: { width: 0.63, formation: 0.4 } },
+    { name: 'Helium with both electrons raised: a bell', p: { width: 0.00062 } },
+    { name: 'An atom’s light, Γ ∝ f³: the treble goes first', p: { width: 0.001, power: 3 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Sine vibraphone: rings, and stops with the key', p: { width: 0.001, release: 1.5 } },
+    { name: 'Undamped harp: the key only plucks', p: { width: 0.0015, release: 0.05 } },
+    { name: 'Round sine bass, the same length on every key', p: { width: 0.004, power: 0, formation: 0.012, release: 60 } },
+    { name: 'Pad: seven tenths of a second to form', p: { width: 0.0008, formation: 0.7, release: 0.6 } },
+    { name: 'Soft tubes: a breath, then a long ring', p: { width: 0.0002, formation: 0.12, release: 0.15 } },
+    { name: 'Bowed: swells while held, then sighs', p: { width: 0.003, power: 0, formation: 0.18, release: 3 } },
+    { name: 'Backwards tape: swells, then snaps shut', p: { width: 0.0005, formation: 1, release: 500 } },
+    { name: 'Quarter-second gate: hold for a dotted groove', p: { width: 0.15, formation: 0.25, release: 500 } },
+    { name: 'Bass under, wood blocks over', p: { width: 0.04, power: 3.5, release: 8 } },
+    { name: 'Kick to tick: a drum kit of one sine', p: { width: 0.06, power: 0, release: 40 } },
+  ]),
+  ...under('Fed while held', [
+    { name: 'Formed slowly: the η′ swells for 0.3 s, then rings', p: { width: of(PARTICLES.etaprime), formation: 0.3 } },
+    { name: 'A ρ fed while held: a steady tone', p: { width: of(PARTICLES.rho), formation: 1 } },
+    { name: 'Fed for a second: a flute that speaks slowly', p: { width: 0.011, formation: 1, release: 4 } },
+    { name: '100 ppm, fed for most of a second: a rubbed glass', p: { width: 0.0001, formation: 0.9, release: 0.8 } },
+    { name: 'The Z fed for 80 ms: a soft, clear thump', p: { width: 0.0274, formation: 0.08 } },
+    { name: 'Fed for an eighth of a second: a soft blip', p: { width: 0.02, formation: 0.12, power: 0 } },
+  ]),
+  ...under('How the width runs', [
+    { name: 'Sargent’s rule, Γ ∝ M⁵: ringing bass, ticking top', p: { width: 0.002, power: 5 } },
+    { name: 'One lifetime for every key: Γ the same in hertz', p: { width: 0.002, power: 0 } },
+    { name: 'Γ ∝ M²: a mallet keyboard’s balance', p: { width: 0.0025, power: 2, release: 2 } },
+    { name: '8 ms on every key: a thud below, a pitch above', p: { width: 0.045, power: 0 } },
+  ]),
 ];

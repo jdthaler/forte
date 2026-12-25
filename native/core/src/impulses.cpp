@@ -129,13 +129,16 @@ void venueIR(double fs, int venue, double roomSeconds, std::vector<float> (&out)
     // the octave bands: Linkwitz–Riley crossovers between each two
     std::vector<double> rest = noise, band;
     for (int b = 0; b < kBandCount; b++) {
-      if (b < kBandCount - 1) {
-        const double f = std::sqrt(kBands[b] * kBands[b + 1]);
+      const double f = b < kBandCount - 1 ? std::sqrt(kBands[b] * kBands[b + 1]) : fs;
+      if (2 * f < fs) {
         const Coef lo = butterworth(false, f, fs), hi = butterworth(true, f, fs);
         band = rest;
         filter(lo, band); filter(lo, band);
         filter(hi, rest); filter(hi, rest);
-      } else band = rest;
+      } else { // the last band, or nothing sounds above half the rate
+        band = rest;
+        std::fill(rest.begin(), rest.end(), 0.0);
+      }
       double e = std::exp((-6.9 * r0) / kSound / T[b]); // what the band has lost since emission
       for (int t = 0; t < n; t++) { y[t] += band[t] * e; e *= decay[b]; }
     }

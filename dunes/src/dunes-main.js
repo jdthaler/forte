@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './dunes-instrument.js';
 import { sortingWord } from './dunes-params.js';
@@ -191,11 +192,13 @@ animate(() => {
 }, $('#order'));
 
 // What sets the pitch: the shear law and Douady's dunes, or the waveguide and Vriend's.
+const lawHands = handles(shell, $('#law')), [KEY_LO, KEY_HI] = INSTRUMENT.range;
 animate(() => {
   const cv = $('#law');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  lawHands.begin(ctx);
   const P = shell.P, L = layer(), padL = 46, padB = 18, x0 = padL, x1 = w - 8, y0 = 6, y1 = h - padB;
   const fLo = 25, fHi = 4500, X = (f) => x0 + (Math.log(f / fLo) / Math.log(fHi / fLo)) * (x1 - x0);
   const [vLo, vHi] = L ? [0.02, 8] : [5e-8, 4e-3]; // m: layer depth, or grain diameter
@@ -233,7 +236,9 @@ animate(() => {
   if (w > 260) ctx.fillText(L ? VRIEND.name : 'four singing dunes (Douady 2006)', X(140), Y(L ? VRIEND.H : 250e-6) + (L ? -6 : 4));
   // the key just played
   const f = tunedFreq(P, focus), v = L ? model.layerDepth(f) : model.grainDiameter(f);
-  ctx.strokeStyle = css('--text'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(f), Y(Math.min(vHi, Math.max(vLo, v))), 6, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+  ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(f), Y(Math.min(vHi, Math.max(vLo, v))), 5, 0, 2 * Math.PI); ctx.fill();
+  // every key's place on the line, to press
+  for (let key = KEY_LO; key <= KEY_HI; key++) { const g = tunedFreq(P, key); lawHands.note({ x: X(g), y: Y(L ? model.layerDepth(g) : model.grainDiameter(g)), key }); }
 }, $('#law'));
 
 update();

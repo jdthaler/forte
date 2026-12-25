@@ -13,7 +13,9 @@
 //   setParams(P)                  the full parameter object ({ type: 'params', P, swap: true }: a
 //                                 preset, which changes the sound at once: the output fades out,
 //                                 the engine takes P, and it fades back in, so the change doesn't click)
-//   setSustain?(on)   allNotesOff?()   handle?(msg)   (any other message type: { type: 'pressure',
+//   setSustain?(at)               the pedal, 0 (up) … 1 (down) as a continuous one sends it ({ type:
+//                                 'sustain', value }): the engine reads what is between its own way
+//   allNotesOff?()   handle?(msg)                     (any other message type: { type: 'pressure',
 //                                 value, key }, 'bend', and one note's own { type: 'noteBend', value
 //                                 (a frequency ratio), key } and { type: 'slide', value, key }, MPE's)
 //   setQuality?(level)            'high', 'medium' or 'low' (shared/quality.js)
@@ -60,7 +62,7 @@ class ForteProcessor extends AudioWorkletProcessor {
     e.post = (m) => this.port.postMessage(m);
     if (k.P) e.setParams(k.P);
     if (k.quality !== undefined) e.setQuality?.(k.quality);
-    if (k.sustain) e.setSustain?.(true);
+    if (k.sustain) e.setSustain?.(k.sustain);
     try { this.engine.destroy?.(); } catch { /* it is gone either way */ }
     this.engine = e;
   }
@@ -92,7 +94,7 @@ class ForteProcessor extends AudioWorkletProcessor {
         case 'noteOn': e.noteOn(m.key, m.velocity, m.data); break;
         case 'noteOff': e.noteOff(m.key, m.velocity); break;
         case 'params': if (m.swap) this.swapTo(m.P); else if (this.swap?.out) this.swap.P = m.P; else e.setParams(this.kept.P = m.P); break;
-        case 'sustain': e.setSustain?.(this.kept.sustain = m.on); break;
+        case 'sustain': e.setSustain?.(this.kept.sustain = m.value); break;
         case 'panic': e.allNotesOff?.(); break;
         case 'quality': e.setQuality?.(this.kept.quality = m.level); break;
         default: e.handle?.(m);

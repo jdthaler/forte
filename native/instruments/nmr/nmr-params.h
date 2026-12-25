@@ -101,35 +101,67 @@ inline const ParamInfo kParams[p::count] = {
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
 inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::sample, 2}};
-inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::sample, 2}, {p::shim, 20}, {p::t2, 3}, {p::t1, 3}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::train, 1}, {p::shim, 20}, {p::t2, 3}, {p::t1, 3}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::sample, 1}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::sample, 3}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::sample, 4}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::shim, 0.3}, {p::t2, 4}, {p::t1, 5}, {p::acquire, 1}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::shim, 200}, {p::sample, 1}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::profile, 2}, {p::shim, 30}, {p::t2, 3}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::sample, 2}, {p::profile, 2}, {p::shim, 1500}, {p::t2, 3}, {p::t1, 3}, {p::acquire, 1}};
-inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::flip, 30}, {p::t1, 3}};
-inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::flip, 90}, {p::t1, 10}, {p::t2, 2}};
-inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::t2, 0.08}, {p::t1, 0.3}};
-inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::noise, -32}, {p::shim, 20}, {p::t2, 3}};
+inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::sample, 1}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::sample, 3}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::sample, 4}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::sample, 2}, {p::shim, 4}, {p::t2, 1.5}, {p::noise, -90}, {p::profile, 1}, {p::flip, 40}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::sample, 3}, {p::shim, 40}, {p::profile, 1}, {p::t2, 3}, {p::t1, 1}, {p::acquire, 1}, {p::noise, -90}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::sample, 1}, {p::shim, 12}, {p::t2, 1.2}, {p::t1, 1.2}, {p::acquire, 1}, {p::noise, -90}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::sample, 4}, {p::shim, 0.5}, {p::t2, 6}, {p::t1, 6}, {p::noise, -90}, {p::flip, 45}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::sample, 3}, {p::shim, 0.2}, {p::t2, 20}, {p::t1, 20}, {p::acquire, 1}, {p::noise, -90}, {p::flip, 45}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::sample, 3}, {p::shim, 0.5}, {p::t2, 1.5}, {p::acquire, 1}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::sample, 1}, {p::shim, 0.5}, {p::t2, 0.2}, {p::t1, 0.4}, {p::acquire, 1}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::sample, 3}, {p::train, 1}, {p::spacing, 0.125}, {p::shim, 50}, {p::t2, 6}, {p::t1, 6}, {p::acquire, 1}, {p::noise, -90}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::sample, 2}, {p::shim, 20}, {p::t2, 3}, {p::t1, 3}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::train, 1}, {p::shim, 20}, {p::t2, 3}, {p::t1, 3}};
+inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::sample, 2}, {p::train, 1}, {p::spacing, 0.25}, {p::shim, 150}, {p::profile, 1}, {p::t2, 4}, {p::t1, 4}, {p::acquire, 1}, {p::noise, -90}, {p::flip, 45}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::sample, 2}, {p::shim, 200}, {p::profile, 1}, {p::t2, 8}, {p::t1, 8}, {p::acquire, 1}};
+inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::sample, 3}, {p::shim, 60}, {p::t2, 3}, {p::t1, 3}, {p::train, 1}, {p::spacing, 0.08}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::sample, 2}, {p::profile, 2}, {p::shim, 1500}, {p::t2, 3}, {p::t1, 3}, {p::acquire, 1}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::shim, 60}, {p::profile, 1}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::sample, 2}, {p::train, 1}, {p::shim, 100}, {p::profile, 2}, {p::t2, 2}, {p::t1, 2.3}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::sample, 2}, {p::t2, 0.275}, {p::t1, 1.932}};
+inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::sample, 2}, {p::t2, 0.069}, {p::t1, 1.084}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::shim, 0.3}, {p::t2, 4}, {p::t1, 5}, {p::acquire, 1}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::sample, 4}, {p::shim, 0.2}, {p::t2, 12}, {p::t1, 12}, {p::flip, 60}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::sample, 2}, {p::profile, 2}, {p::shim, 40}, {p::t2, 8}, {p::t1, 8}, {p::flip, 45}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::t2, 0.08}, {p::t1, 0.3}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::noise, -32}, {p::shim, 20}, {p::t2, 3}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::sample, 1}, {p::flip, 180}, {p::shim, 3}, {p::t2, 3}, {p::t1, 0.4}};
+inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::flip, 30}, {p::t1, 3}, {p::t2, 0.5}, {p::shim, 2}, {p::sample, 1}, {p::acquire, 1}, {p::noise, -90}};
+inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::flip, 90}, {p::t1, 10}, {p::t2, 2}};
 inline const Preset kPresets[] = {
   {"Ethanol: a chord of three groups", kPreset0, 1},
   {"Water: one line", kPreset1, 2},
-  {"Hahn’s echo: hold a key, press the pedal", kPreset2, 5},
-  {"Echo train: hold the pedal", kPreset3, 5},
-  {"Ethanol with its OH exchanging", kPreset4, 2},
-  {"Ethyl acetate: a triplet, a singlet and a quartet", kPreset5, 2},
-  {"2-Propanol: a doublet and a septet", kPreset6, 2},
-  {"Perfect shim: the couplings beat", kPreset7, 5},
-  {"Early NMR: lines without their fine structure", kPreset8, 3},
-  {"A gradient: sinc fades", kPreset9, 4},
-  {"Diffusion steals late echoes", kPreset10, 7},
-  {"Small tip angles: repeat notes freely", kPreset11, 3},
-  {"Saturated: long T₁, full pulses", kPreset12, 4},
-  {"Viscous: short T₂", kPreset13, 3},
-  {"Noisy probe: dilute sample", kPreset14, 4},
+  {"Ethanol with its OH exchanging", kPreset2, 2},
+  {"Ethyl acetate: a triplet, a singlet and a quartet", kPreset3, 2},
+  {"2-Propanol: a doublet and a septet", kPreset4, 2},
+  {"Sine keys: water in a fair magnet", kPreset5, 7},
+  {"Mallet chords: ethyl acetate, struck", kPreset6, 8},
+  {"Plucked ethanol: rings on by itself", kPreset7, 7},
+  {"Throbbing bass: propanol’s doublet", kPreset8, 7},
+  {"Endless drone: a perfect magnet", kPreset9, 8},
+  {"Ethyl acetate chimes", kPreset10, 5},
+  {"Ethanol on a marimba", kPreset11, 6},
+  {"Flutter: a chord chopped by the pedal", kPreset12, 9},
+  {"Hahn’s echo: hold a key, press the pedal", kPreset13, 5},
+  {"Echo train: hold the pedal", kPreset14, 5},
+  {"Tape echo: play, then hold the pedal", kPreset15, 11},
+  {"Spin memory: play a run, press the pedal", kPreset16, 7},
+  {"Twelve pulses a second: the pedal is a tremolo", kPreset17, 7},
+  {"Diffusion steals late echoes", kPreset18, 7},
+  {"Ethanol as first seen, 1951: three blurred lines", kPreset19, 3},
+  {"Carr and Purcell’s water, 1954: hold the pedal", kPreset20, 7},
+  {"Blood at 3 tesla: one line, a slow fade", kPreset21, 4},
+  {"White matter at 3 tesla: a short, dry note", kPreset22, 4},
+  {"Perfect shim: the couplings beat", kPreset23, 5},
+  {"2-Propanol in a perfect magnet: it beats", kPreset24, 6},
+  {"A gradient: the note dies and comes back", kPreset25, 7},
+  {"Viscous: short T₂", kPreset26, 3},
+  {"Noisy probe: dilute sample", kPreset27, 4},
+  {"Upside down: play hard and it vanishes", kPreset28, 6},
+  {"Small tip angles: repeat notes freely", kPreset29, 8},
+  {"Saturated: repeated notes fade away", kPreset30, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::flip}, {109, p::t2}, {111, p::noise}, {113, p::spacing}, {114, p::shim}};
@@ -148,7 +180,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a tube of liquid in an NMR magnet, its field set so the sample’s lowest line is the note: a pulse tips the protons’ spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal’s π pulse calls them back as Hahn’s echo.", .auSubtype = "Nmrs",
     .vst3Id = {0x8e, 0x4a, 0x4c, 0x7c, 0x64, 0xa3, 0x93, 0x7d, 0x8a, 0x58, 0xff, 0x52, 0xbb, 0x1d, 0xf5, 0x10},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 15,
+    .presets = kPresets, .presetCount = 31,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::shim, .modWheelMax = 500,

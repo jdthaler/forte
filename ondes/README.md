@@ -92,7 +92,7 @@ So every key is in tune at any pull (the tests play every key within 1 ¢,
 pulled hard or not, at A = 440 and 415, and in meantone), and the pull is
 heard only in the waveform: the low notes, where K/Δ is largest, turn
 buzzy. With the default 1.5 Hz lock range that is a few percent of second
-harmonic on the bottom octave; the *Strong pulling* preset (25 Hz) makes
+harmonic on the bottom octave; the *Strong pulling* preset (40 Hz) makes
 the bottom of the keyboard snap.
 
 The **Beat** view draws the phase going round a circle, with its speed
@@ -227,8 +227,16 @@ octave and the back ones an octave higher, in the keyboard's tuning. Each
 string is a delay loop (Karplus–Strong, with Jaffe and Smith's tuning
 allpass and a one-pole loss), fed by the bridge: a note rings the strings of
 its own pitch class and those its harmonics land on, and they ring on after
-it, for the *palme strings' ring* time. The sound box also sounds the note
-itself, through the principal's filters.
+it, for the *palme strings' ring* time. The one-pole takes the overtones out
+faster than the fundamental, but never more than half of what the fundamental
+loses: the loop has to lose a little at every frequency, at 0 Hz too, or an
+offset too small to hear would grow in it without end. The sound box also
+sounds the note itself, through the principal's filters.
+
+The detector's current has an offset, which no loudspeaker sounds and no
+transformer passes: the amplifier's output transformer is a first-order
+high-pass at 10 Hz before the diffuseurs, which takes the lowest A (27.5 Hz)
+down by half a decibel.
 
 The **Diffuseurs** view draws each one's lines (the springs' modes, the
 tam-tam's, the palme's strings) on one axis with the note's harmonics below:

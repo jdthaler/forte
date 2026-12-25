@@ -100,29 +100,93 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset1[] = {{p::syllable, 1}, {p::rate, 12}, {p::duty, 0.55}};
-inline const PresetValue kPreset2[] = {{p::tension, 0}, {p::drive, 0.03}, {p::track, 0}, {p::oec, 4000}, {p::q, 3}, {p::trachea, 3.5}, {p::reflect, 0.85}};
-inline const PresetValue kPreset3[] = {{p::syllable, 2}, {p::rate, 6}, {p::duty, 0.7}, {p::sweep, 0.6}};
-inline const PresetValue kPreset4[] = {{p::syllable, 3}, {p::rate, 5}, {p::duty, 0.75}, {p::sweep, 0.6}};
-inline const PresetValue kPreset5[] = {{p::syllable, 4}, {p::rate, 9}, {p::sweep, 0.35}};
-inline const PresetValue kPreset6[] = {{p::syllable, 1}, {p::rate, 25}, {p::duty, 0.5}, {p::inhale, 0.004}, {p::exhale, 0.006}};
-inline const PresetValue kPreset7[] = {{p::syllable, 1}, {p::rate, 7}, {p::duty, 0.6}, {p::tension, 0.05}, {p::drive, 0.02}, {p::track, 0}, {p::oec, 3500}, {p::q, 2.5}};
-inline const PresetValue kPreset8[] = {{p::syllable, 3}, {p::rate, 3}, {p::duty, 0.85}, {p::tension, 0.3}, {p::sweep, 0.9}, {p::drive, 0.05}, {p::track, 0}, {p::oec, 3000}, {p::q, 1.5}};
-inline const PresetValue kPreset9[] = {{p::trachea, 12}, {p::reflect, 0.9}, {p::track, 0}, {p::oec, 2000}, {p::q, 1.2}, {p::tension, 0.15}, {p::drive, 0.06}};
-inline const PresetValue kPreset10[] = {{p::drive, 0.012}, {p::noise, 0.03}};
-inline const PresetValue kPreset11[] = {{p::drive, 0.4}, {p::q, 1}, {p::track, 0}, {p::oec, 5000}};
+inline const PresetValue kPreset2[] = {{p::syllable, 3}, {p::rate, 17}, {p::duty, 0.5}, {p::sweep, 0.9}, {p::tension, 0.55}, {p::q, 1.5}, {p::inhale, 0.004}, {p::exhale, 0.006}};
+inline const PresetValue kPreset3[] = {{p::tension, 0}, {p::drive, 0.03}, {p::track, 0}, {p::oec, 4000}, {p::q, 3}, {p::trachea, 3.5}, {p::reflect, 0.85}};
+inline const PresetValue kPreset4[] = {{p::syllable, 3}, {p::rate, 1.8}, {p::duty, 0.85}, {p::sweep, 0.9}, {p::tension, 0.7}, {p::q, 5}, {p::inhale, 0.02}, {p::exhale, 0.03}};
+inline const PresetValue kPreset5[] = {{p::syllable, 1}, {p::rate, 1.6}, {p::duty, 0.7}, {p::tension, 0.02}, {p::drive, 0.2}, {p::inhale, 0.15}, {p::exhale, 0.2}, {p::track, 0}, {p::oec, 2500}, {p::q, 1}};
+inline const PresetValue kPreset6[] = {{p::syllable, 3}, {p::rate, 9}, {p::duty, 0.5}, {p::sweep, 0.9}, {p::tension, 0.9}, {p::q, 5}, {p::inhale, 0.005}, {p::exhale, 0.008}};
+inline const PresetValue kPreset7[] = {{p::tension, 1}, {p::q, 8}, {p::inhale, 0.05}, {p::exhale, 0.12}, {p::drive, 0.06}, {p::temperament, 8}, {p::venue, 2}, {p::room, 0.45}};
+inline const PresetValue kPreset8[] = {{p::syllable, 2}, {p::rate, 36}, {p::duty, 0.7}, {p::sweep, 0.9}, {p::tension, 0.6}, {p::inhale, 0.002}, {p::exhale, 0.002}};
+inline const PresetValue kPreset9[] = {{p::syllable, 1}, {p::rate, 32}, {p::inhale, 0.004}, {p::exhale, 0.006}, {p::tension, 0.1}, {p::drive, 0.05}, {p::track, 0}, {p::oec, 1900}, {p::q, 1.5}};
+inline const PresetValue kPreset10[] = {{p::syllable, 1}, {p::rate, 1.5}, {p::duty, 0.5}, {p::tension, -0.05}, {p::drive, 0.12}, {p::noise, 0.05}, {p::trachea, 10}, {p::reflect, 0.9}, {p::track, 0}, {p::oec, 1500}, {p::q, 1}, {p::inhale, 0.03}, {p::exhale, 0.05}};
+inline const PresetValue kPreset11[] = {{p::syllable, 4}, {p::rate, 5.3}, {p::sweep, 0.05}, {p::tension, 0.8}, {p::inhale, 0.05}, {p::exhale, 0.1}, {p::noise, 0.008}, {p::q, 1.2}};
+inline const PresetValue kPreset12[] = {{p::tension, 0.02}, {p::drive, 0.12}, {p::track, 0}, {p::oec, 1300}, {p::q, 1.2}, {p::trachea, 6}, {p::reflect, 0.6}, {p::noise, 0.004}};
+inline const PresetValue kPreset13[] = {{p::tension, -0.1}, {p::drive, 0.05}, {p::track, 0}, {p::oec, 500}, {p::q, 0.9}, {p::trachea, 12}, {p::reflect, 0.85}, {p::inhale, 0.004}, {p::exhale, 0.04}};
+inline const PresetValue kPreset14[] = {{p::tension, 0}, {p::drive, 0.03}, {p::track, 0}, {p::oec, 900}, {p::q, 9}, {p::trachea, 12}, {p::reflect, 0}, {p::inhale, 0.004}};
+inline const PresetValue kPreset15[] = {{p::syllable, 1}, {p::rate, 14}, {p::duty, 0.8}, {p::tension, 0.05}, {p::drive, 0.05}, {p::track, 0}, {p::oec, 1800}, {p::q, 1}, {p::inhale, 0.003}, {p::exhale, 0.008}};
+inline const PresetValue kPreset16[] = {{p::syllable, 4}, {p::rate, 7}, {p::sweep, 0.06}, {p::inhale, 0.12}, {p::exhale, 0.2}, {p::q, 6}, {p::noise, 0.008}, {p::drive, 0.05}};
+inline const PresetValue kPreset17[] = {{p::tension, 1}, {p::trachea, 12}, {p::reflect, 0.9}, {p::inhale, 0.06}, {p::exhale, 0.12}, {p::q, 1}, {p::syllable, 1}, {p::rate, 1}, {p::duty, 0.45}, {p::noise, 0.012}, {p::venue, 3}, {p::room, 0.6}};
+inline const PresetValue kPreset18[] = {{p::syllable, 2}, {p::rate, 6}, {p::duty, 0.7}, {p::sweep, 0.6}};
+inline const PresetValue kPreset19[] = {{p::syllable, 3}, {p::rate, 5}, {p::duty, 0.75}, {p::sweep, 0.6}};
+inline const PresetValue kPreset20[] = {{p::syllable, 4}, {p::rate, 9}, {p::sweep, 0.35}};
+inline const PresetValue kPreset21[] = {{p::syllable, 1}, {p::rate, 25}, {p::duty, 0.5}, {p::inhale, 0.004}, {p::exhale, 0.006}};
+inline const PresetValue kPreset22[] = {{p::syllable, 3}, {p::rate, 2.2}, {p::duty, 0.8}, {p::sweep, 0.9}, {p::tension, 0.6}, {p::q, 6}, {p::inhale, 0.03}, {p::exhale, 0.04}};
+inline const PresetValue kPreset23[] = {{p::syllable, 2}, {p::rate, 1}, {p::sweep, 0.9}, {p::duty, 0.95}};
+inline const PresetValue kPreset24[] = {{p::syllable, 3}, {p::rate, 2}, {p::sweep, 0.9}, {p::duty, 0.5}, {p::inhale, 0.002}, {p::exhale, 0.02}, {p::tension, 0.6}};
+inline const PresetValue kPreset25[] = {{p::syllable, 2}, {p::rate, 13}, {p::sweep, 0.9}, {p::track, 0}, {p::oec, 2500}, {p::tension, 0.35}};
+inline const PresetValue kPreset26[] = {{p::syllable, 1}, {p::duty, 0.15}, {p::tension, -0.1}, {p::drive, 0.03}, {p::inhale, 0.002}, {p::exhale, 0.004}, {p::track, 0}, {p::oec, 2200}, {p::q, 3}};
+inline const PresetValue kPreset27[] = {{p::syllable, 1}, {p::rate, 40}, {p::duty, 0.4}, {p::tension, 0.6}, {p::drive, 0.3}, {p::inhale, 0.002}, {p::exhale, 0.003}};
+inline const PresetValue kPreset28[] = {{p::syllable, 4}, {p::rate, 3}, {p::sweep, 0.6}, {p::tension, 0.6}, {p::noise, 0.012}, {p::drive, 0.12}, {p::venue, 3}, {p::room, 0.6}};
+inline const PresetValue kPreset29[] = {{p::inhale, 0.2}, {p::exhale, 0.2}, {p::noise, 0.001}};
+inline const PresetValue kPreset30[] = {{p::tension, 0}, {p::drive, 0.03}, {p::inhale, 0.2}, {p::exhale, 0.2}, {p::noise, 0.001}, {p::track, 0}, {p::q, 3}, {p::reflect, 0.85}};
+inline const PresetValue kPreset31[] = {{p::tension, -0.1}, {p::drive, 0.005}, {p::noise, 0}, {p::track, 0}, {p::oec, 5000}, {p::q, 1}, {p::reflect, 0.3}};
+inline const PresetValue kPreset32[] = {{p::syllable, 1}, {p::rate, 7}, {p::duty, 0.6}, {p::tension, 0.05}, {p::drive, 0.02}, {p::track, 0}, {p::oec, 3500}, {p::q, 2.5}};
+inline const PresetValue kPreset33[] = {{p::syllable, 3}, {p::rate, 3}, {p::duty, 0.85}, {p::tension, 0.3}, {p::sweep, 0.9}, {p::drive, 0.05}, {p::track, 0}, {p::oec, 3000}, {p::q, 1.5}};
+inline const PresetValue kPreset34[] = {{p::drive, 0.012}, {p::noise, 0.03}};
+inline const PresetValue kPreset35[] = {{p::tension, 0}, {p::drive, 0.01}, {p::noise, 0.05}, {p::track, 0}, {p::oec, 3500}};
+inline const PresetValue kPreset36[] = {{p::tension, 0.3}, {p::drive, 0.4}, {p::inhale, 0.2}, {p::exhale, 0.25}, {p::q, 3}, {p::noise, 0.001}};
+inline const PresetValue kPreset37[] = {{p::drive, 0.4}, {p::q, 1}, {p::track, 0}, {p::oec, 5000}};
+inline const PresetValue kPreset38[] = {{p::tension, -0.2}, {p::drive, 0.01}, {p::noise, 0.05}, {p::track, 0}, {p::oec, 700}, {p::q, 1}, {p::trachea, 10}};
+inline const PresetValue kPreset39[] = {{p::tension, 0}, {p::drive, 0.03}, {p::q, 8}, {p::reflect, 0.85}};
+inline const PresetValue kPreset40[] = {{p::tension, -0.1}, {p::drive, 0.01}, {p::track, 0}, {p::oec, 2000}, {p::q, 12}, {p::reflect, 0}, {p::noise, 0.001}};
+inline const PresetValue kPreset41[] = {{p::tension, 0.05}, {p::track, 0}, {p::oec, 1500}, {p::q, 0.7}, {p::reflect, 0}, {p::trachea, 1}};
+inline const PresetValue kPreset42[] = {{p::trachea, 12}, {p::reflect, 0.9}, {p::track, 0}, {p::oec, 2000}, {p::q, 1.2}, {p::tension, 0.15}, {p::drive, 0.06}};
+inline const PresetValue kPreset43[] = {{p::syllable, 4}, {p::rate, 40}, {p::sweep, 0.6}, {p::q, 1}};
 inline const Preset kPresets[] = {
   {"Canary whistle (Hopf onset)", nullptr, 0},
   {"Canary trill: a mini-breath a syllable", kPreset1, 3},
-  {"Zebra finch: born at zero frequency (SNILC)", kPreset2, 7},
-  {"Upsweeps", kPreset3, 4},
-  {"Downsweeps", kPreset4, 4},
-  {"Warble", kPreset5, 3},
-  {"Fast trill (25 a second)", kPreset6, 5},
-  {"Buzzy calls: trill near the saddle-node", kPreset7, 8},
-  {"Sweeps across the bifurcation", kPreset8, 9},
-  {"Long trachea (12 cm)", kPreset9, 7},
-  {"Turbulent, near onset", kPreset10, 2},
-  {"Hard breath: wide, fast swings", kPreset11, 4},
+  {"Canary’s courting phrase: 17 broad sweeps a second", kPreset2, 8},
+  {"Zebra finch: born at zero frequency (SNILC)", kPreset3, 7},
+  {"Northern cardinal: long whistled slurs", kPreset4, 8},
+  {"Great kiskadee: the breath alone bends the pitch", kPreset5, 10},
+  {"Rufous-collared sparrow: the closing trill", kPreset6, 8},
+  {"Hermit thrush: flute tones, just intonation", kPreset7, 8},
+  {"Winter wren: 36 notes a second", kPreset8, 7},
+  {"Nightjar’s churr: 32 notes a second", kPreset9, 9},
+  {"A crow’s caw", kPreset10, 13},
+  {"Whistling lead: a slow breath and a vibrato", kPreset11, 8},
+  {"Reedy lead: labia near the saddle-node", kPreset12, 8},
+  {"Buzzing bass: a giant bird’s throat", kPreset13, 9},
+  {"Vowel bass: a mouth that rings at 900 Hz", kPreset14, 8},
+  {"Tremolo: 14 reedy strokes a second", kPreset15, 10},
+  {"A low hoot, breathed slowly in", kPreset16, 8},
+  {"Hoots from the woods at night", kPreset17, 12},
+  {"Upsweeps: the tension climbs in each syllable", kPreset18, 4},
+  {"Downsweeps: the tension lets go in each syllable", kPreset19, 4},
+  {"Warble: one breath, the pitch rocking", kPreset20, 3},
+  {"Fast trill (25 a second)", kPreset21, 5},
+  {"Slow downslurs through a mouth that follows", kPreset22, 8},
+  {"Siren: one long rise a second", kPreset23, 4},
+  {"Falling zaps: two a second", kPreset24, 7},
+  {"Robot chatter: 13 upsweeps a second", kPreset25, 6},
+  {"Ticks: a dry pulse, eight a second", kPreset26, 9},
+  {"Insect: 40 pulses a second", kPreset27, 7},
+  {"Dawn chorus: hold a high chord", kPreset28, 8},
+  {"Slow breath, Hopf onset: it swells from nothing", kPreset29, 3},
+  {"Slow breath, saddle-node: clicks become a note", kPreset30, 8},
+  {"Barely past the saddle-node: a buzz of clicks", kPreset31, 7},
+  {"Buzzy calls: trill near the saddle-node", kPreset32, 8},
+  {"Sweeps across the bifurcation", kPreset33, 9},
+  {"Barely past a Hopf onset, in rough air: it rasps", kPreset34, 2},
+  {"Turbulence flips the labia on and off: a sputter", kPreset35, 5},
+  {"Hard, slow breath: pitch climbs with the pressure", kPreset36, 6},
+  {"Hard breath: wide, fast swings", kPreset37, 4},
+  {"Sputtering engine: rough breath, slack labia", kPreset38, 7},
+  {"Zebra finch, mouth tuned: the buzz whistles", kPreset39, 4},
+  {"The mouth held still: one harmonic lights up", kPreset40, 7},
+  {"Bare syrinx: no windpipe, hardly a mouth", kPreset41, 6},
+  {"Long trachea (12 cm)", kPreset42, 7},
+  {"Warble at 40 a second: a wobble becomes a colour", kPreset43, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::drive}, {109, p::sweep}, {111, p::trachea}, {113, p::tension}, {114, p::rate}};
@@ -141,7 +205,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a songbird: air from its air sacs sets the labia of its syrinx swinging, one nonlinear oscillator whose pure Hopf whistles and buzzy saddle-node calls are a canary’s and a zebra finch’s, sung through its trachea and a mouth it tunes to the note.", .auSubtype = "Bird",
     .vst3Id = {0x0f, 0xf6, 0x85, 0x4f, 0x34, 0x30, 0x98, 0x3b, 0x03, 0x55, 0x22, 0x1e, 0x4d, 0x6a, 0x7a, 0xbc},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 44,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::rate, .modWheelMax = 40,

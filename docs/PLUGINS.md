@@ -52,7 +52,7 @@ so the factory presets are a Preset parameter in every format.
 - **Engines** are plain JavaScript classes with no browser dependencies (the
   contract is in `shared/worklet.js` and `docs/INSTRUMENT_GUIDE.md`):
   `new Engine(fs)`, `setParams(P)`, `noteOn(key, velocity, data)`,
-  `noteOff(key, velocity)`, `setSustain?(on)`, `allNotesOff?()`,
+  `noteOff(key, velocity)`, `setSustain?(at)`, `allNotesOff?()`,
   `handle?(msg)` (pressure, bend), `voiceCount?()`, `process(L, R, n)`.
   They don't allocate in `process`.
 - **About 20,500 lines** of portable code (engines, models, parameters) across
