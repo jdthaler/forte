@@ -107,7 +107,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `songs.js`, `midifile.js`, `play-along.js` | **♪ Songs**: a song from a MIDI file played live on the page's instrument (Forte's own, in `songs/`, written by `tools/make-songs.mjs`, or a `.mid` opened or dropped on the page). `midifile.js` reads and writes Standard MIDI Files and chooses what a page plays of one (`playable`, `fit`); `songs.js` plays it through `midi.js` `createInput` into the handler the page gave `pageMIDI`, so it plays exactly as a MIDI keyboard would. `play-along.js` is the card's *Your part*: which notes are the player's (`partOf`: every note, or the tune, the top line of the voice on top the most), and the keys the song waits for (`Along`), which `keyboard.js` rings (`kb.cue`) and hears (`kb.onPress`). `nav.js` brings it to every page; a page with its own MIDI handling calls `pageMIDI({ onMIDI, controllers })` once as it builds itself, as `shell.js` does |
 | `tour.js` | the guided tour of an instrument's physics: *Tour* in the header, before How it works, and the card that steps through `<slug>-tour.js` ("The guided tour", below) |
 | `backing.js` | **PI Requests**: a 1980s home keyboard's rhythm box and auto-accompaniment (preset rhythms, Start, Synchro, Fill in, tempo, bass and chords from the left hand's chord below middle C), in a group of its own after the instrument's. Page only: Web Audio nodes into the output's limiter, settings kept in the browser, in no preset or link, nothing in the plugins. A page calls `attachBacking(shell, { id, styles, about })` and passes its `onNoteOn` and `onPanic` on (`noteOn()`, `stop()`); ABRACADABRA and CUORE have it, with their experiments' own rhythms (the pulse tube, the Mediterranean). |
-| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`) |
+| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). A README too long to read through gets a `## Where to start` section near its top: the page then folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
 
 Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, Tine Piano, and
@@ -387,7 +387,8 @@ The page's strip is smaller: only what matters mid-phrase, marked
 above the keys. That is `volume`, `velocity` (the
 computer keys') and a pedal or what stands in for one (the vibraphone's and
 celesta's held pedal, the piano's una corda, the clavier's mute, the viola
-organista's lifted dampers, the kalimba's and steel pan's let-ring);
+organista's lifted dampers, the kalimba's and steel pan's let-ring, 2d CFTs'
+Answer after, there in the modes that answer you: a strip control can have a `showIf`);
 `test/site-tests.mjs` allows three at most, `volume` among them. Every other
 control stays in its group in the Controls panel, which is never far from the
 keys, and a strip control stays there too: `shared/layout.js` leaves a twin of

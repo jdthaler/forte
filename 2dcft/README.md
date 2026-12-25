@@ -94,6 +94,7 @@ of the physics, and drawn by a view:
   phrase back through the conformal map Answer picks, with that map's own setting under it, and When
   and Answer after for the time it comes (§22). **Mirror**: Ring sizes' keyboard, each ring closed and
   heated, and each strike answered by the same torus turned the way Duality says, or by its T-dual (§23).
+  In these last three Answer after sits above the keys too, to change as you play.
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past

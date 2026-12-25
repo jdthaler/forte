@@ -3,7 +3,8 @@
 // instrument's version. The button sits next to the page title; a link to
 // …/#about opens the notes straight away.
 // The README's "Files" section (for developers) is left out; its links point
-// at the repository. An instrument with plugins (`plugin.ready`) gets a second dialog, Plugin,
+// at the repository. Notes with a "Where to start" section fold what comes after it under its headings.
+// An instrument with plugins (`plugin.ready`) gets a second dialog, Plugin,
 // with their downloads: the ↓ Plugin button by How it works opens it, as does …/#plugin, and on
 // phones (no room for that button) a line at the top of the notes. Imported by shared/nav.js.
 
@@ -13,6 +14,7 @@ import { downloadLinks, INSTALL, latestRelease, releaseLine } from './plugins.js
 
 const REPO = 'https://github.com/jdthaler/forte/blob/live/';
 const HASH = '#about';
+const GUIDE = 'Where to start'; // a README's section that long notes open at, the rest folded after it
 const root = new URL(document.body.dataset.root ?? '../', location.href);
 const here = new URL('.', location.href);
 const dir = here.pathname.startsWith(root.pathname) ? here.pathname.slice(root.pathname.length) : ''; // e.g. 'gongs/'
@@ -106,8 +108,27 @@ function build() {
     if (!a) return;
     e.preventDefault();
     if (a.getAttribute('href') === '#plugin') openPlugin();
-    else body.querySelector(a.getAttribute('href'))?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    else {
+      const to = body.querySelector(a.getAttribute('href'));
+      for (let d = to?.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+      to?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
   });
+}
+
+// Folded notes (markdown.js) get a button that opens every section, to read through or to search
+function folds(text) {
+  const all = [...text.querySelectorAll('details')];
+  if (!all.length) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'forte-notes-all';
+  const open = () => all.every((d) => d.open);
+  const say = () => { toggle.textContent = open() ? 'Fold every section' : 'Open every section'; };
+  toggle.addEventListener('click', () => { const to = !open(); for (const d of all) d.open = to; say(); });
+  for (const d of all) d.addEventListener('toggle', say);
+  say();
+  all[0].before(toggle);
 }
 
 function load() {
@@ -116,12 +137,13 @@ function load() {
     .then((md) => {
       // the README's line for GitHub readers ("Part of Forte. Play it at …") says nothing on the page itself
       md = md.replace(/^Part of \[Forte\]\(\.\.\/README\.md\)[^]*?(?:\n[ \t]*\n|(?![^]))/m, '');
-      const { html, sections } = renderMarkdown(md, { base: REPO + dir, skip: ['Files'], idPrefix: 'about-' });
+      const { html, sections } = renderMarkdown(md, { base: REPO + dir, skip: ['Files'], idPrefix: 'about-', fold: GUIDE });
       const toc = sections.length > 2
         ? `<nav class="forte-notes-toc" aria-label="Contents">${sections.map((s) => `<a href="#${s.id}">${esc(s.text)}</a>`).join('')}</nav>`
         : '';
       body.innerHTML = `${pluginLink()}${toc}<article class="forte-notes-text">${html}</article>
         <p class="forte-notes-src">These notes are this instrument’s <a href="${REPO}${dir}README.md" target="_blank" rel="noopener">README</a>, with its source code.</p>`;
+      folds(body.querySelector('.forte-notes-text'));
     })
     .catch(() => {
       loaded = null; // try again next time

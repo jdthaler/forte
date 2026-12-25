@@ -5,11 +5,13 @@
 // two or more spaces is a display equation and is kept exactly as written.
 // All text is escaped; no HTML in the source passes through.
 //
-//   renderMarkdown(src, { base, skip, idPrefix })
+//   renderMarkdown(src, { base, skip, idPrefix, fold })
 //     → { title, html, sections: [{ id, text }] }
 //   base      URL that relative links resolve against (e.g. the file's folder on GitHub)
 //   skip      titles of ## sections to leave out (e.g. ['Files'])
 //   idPrefix  prefix for heading ids, so they cannot clash with the page's own
+//   fold      title of a ## section after which each ## section folds under its heading, and each ###
+//             in it under its own (<details>); in that section, "§8" links to the heading "8. …"
 //   title is the first # heading (not included in html); sections are the ## headings.
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
@@ -48,11 +50,24 @@ const interrupts = (lines, i) => {
   return HEADING.test(l) || FENCE.test(l) || isTableAt(lines, i) || (!!m && m[3] !== '' && (!/\d/.test(m[2]) || /^1\D/.test(m[2])));
 };
 
-export function renderMarkdown(src, { base = '', skip = [], idPrefix = '' } = {}) {
+export function renderMarkdown(src, { base = '', skip = [], idPrefix = '', fold = '' } = {}) {
   const ctx = { base, idPrefix, ids: new Set(), title: '', sections: [], held: [] };
   const lines = dropSections(src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n'), skip);
   const html = blocks(lines, ctx);
-  return { title: ctx.title, html, sections: ctx.sections };
+  return { title: ctx.title, html: fold ? folded(html, ctx.sections.find((s) => s.text === fold)?.id) : html, sections: ctx.sections };
+}
+
+function folded(html, id) {
+  const parts = html.split(/(?=<h2 id=)/), at = parts.findIndex((p) => p.startsWith(`<h2 id="${id}"`));
+  if (at < 0) return html;
+  const under = (part, tag) => part.replace(new RegExp(`^(<${tag} .*?</${tag}>)([^]*)`), (_, h, rest) => `<details><summary>${h}</summary>${rest}</details>\n`);
+  const after = parts.slice(at + 1).map((p) => {
+    const [head, ...subs] = p.split(/(?=<h3 id=)/);
+    return under(head + subs.map((s) => under(s, 'h3')).join(''), 'h2');
+  });
+  const numbered = new Map([...html.matchAll(/<h[23] id="([^"]+)">(\d+)\./g)].map((m) => [m[2], m[1]]));
+  parts[at] = parts[at].replace(/§(\d+)/g, (s, n) => (numbered.has(n) ? `<a href="#${numbered.get(n)}">${s}</a>` : s));
+  return [...parts.slice(0, at + 1), ...after].join('');
 }
 
 // Leave out each ## section whose title is in `skip`, up to the next # or ## heading.
