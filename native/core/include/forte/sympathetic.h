@@ -27,6 +27,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "forte/damper.h"
+
 namespace forte {
 
 // One partial of a sympathetic string, as an engine describes it.
@@ -48,8 +50,8 @@ class Sympathetic {
       : G(groups), M(perGroup), B(maxBlock), k(1 / fs), vel(velocity), n_(groups, 0), e0(groups, 0), e1(groups, 0), damped_(groups, 1),
         silent_(groups, 1), par(groups, 0), nt(groups, 0), taps(groups), bV(groups, 0), bH(groups, 0), ownV(groups, nullptr),
         ownH(groups, nullptr), live(groups), zero(maxBlock, 0.0), out((size_t)2 * groups * maxBlock), a1((size_t)groups * perGroup),
-        a2(a1.size()), a1d(a1.size()), a2d(a1.size()), iV(a1.size()), iH(a1.size()), sV(a1.size()), sH(a1.size()), oV(a1.size()),
-        oH(a1.size()), ld(a1.size()), qa(a1.size()), qb(a1.size()) {}
+        a2(a1.size()), a1d(a1.size()), a2d(a1.size()), a1p(a1.size()), a2p(a1.size()), dx(a1.size()), grip_(groups, 1), iV(a1.size()),
+        iH(a1.size()), sV(a1.size()), sH(a1.size()), oV(a1.size()), oH(a1.size()), ld(a1.size()), qa(a1.size()), qb(a1.size()) {}
 
   int groups() const { return G; }
   int size(int g) const { return n_[g]; }
@@ -72,6 +74,7 @@ class Sympathetic {
       const size_t j = at + to[chan(d)]++;
       coef(d.omega, d.sigma, a1[j], a2[j]);
       coef(d.omega, d.damped, a1d[j], a2d[j]);
+      dx[j] = (d.damped - d.sigma) * k;
       const double r = std::exp(-d.sigma * k), wd = std::sqrt(std::max(d.omega * d.omega - d.sigma * d.sigma, 1e-6));
       const double b = (k * r * std::sin(wd * k)) / wd; // impulse-invariant input gain
       iV[j] = b * d.cV; iH[j] = b * d.cH;
@@ -79,6 +82,7 @@ class Sympathetic {
       oV[j] = d.oV; oH[j] = d.oH; ld[j] = d.loud;
     }
     n_[g] = n; e0[g] = kind[0]; e1[g] = kind[0] + kind[1];
+    if (grip_[g] < 1) partWay(g);
   }
   void clear(int g) {
     const size_t at = (size_t)g * M;
@@ -87,7 +91,15 @@ class Sympathetic {
     silent_[g] = 1; bV[g] = bH[g] = 0;
   }
   void remove(int g) { clear(g); n_[g] = 0; }
-  void damp(int g, bool on) { damped_[g] = on; }
+  // Group g's damper: down (on), or up. grip: the share of it left on the strings, with the damper
+  // pedal part way (forte/damper.h); a group under part of a damper still rings along.
+  void damp(int g, bool on, double grip = 1) {
+    damped_[g] = on && grip >= 1;
+    grip = on ? std::min(grip, 1.0) : 0;
+    if (grip == grip_[g]) return;
+    grip_[g] = grip;
+    if (grip < 1) partWay(g);
+  }
   bool damped(int g) const { return damped_[g]; }
   // still: its state is (as good as) zero
   bool silent(int g) const { return silent_[g]; }
@@ -118,10 +130,10 @@ class Sympathetic {
       const size_t at = (size_t)g * M;
       // every running group's q and q1 swap roles on the same samples: line up a group that sat out
       if (par[g] != flip) { std::swap_ranges(qa.begin() + at, qa.begin() + at + n_[g], qb.begin() + at); par[g] = flip; }
-      const bool dm = damped_[g];
+      const bool dm = damped_[g], part = !dm && grip_[g] > 0;
       Live &v = live[L++];
       v.g = g; v.n = n_[g]; v.a = e0[g]; v.b = e1[g];
-      v.r = Run{(dm ? a1d.data() : a1.data()) + at, (dm ? a2d.data() : a2.data()) + at, iV.data() + at, iH.data() + at, sV.data() + at,
+      v.r = Run{(dm ? a1d.data() : part ? a1p.data() : a1.data()) + at, (dm ? a2d.data() : part ? a2p.data() : a2.data()) + at, iV.data() + at, iH.data() + at, sV.data() + at,
                 sH.data() + at, oV.data() + at, oH.data() + at, (flip ? qb.data() : qa.data()) + at, (flip ? qa.data() : qb.data()) + at};
       v.ownV = ownV[g] ? ownV[g] : zero.data(); v.ownH = ownH[g] ? ownH[g] : zero.data();
       v.bv = bV[g]; v.bh = bH[g];
@@ -199,6 +211,11 @@ class Sympathetic {
     const double r = std::exp(-sg * k), wd = std::sqrt(std::max(w * w - sg * sg, 1e-6));
     A1 = 2 * r * std::cos(wd * k); A2 = r * r;
   }
+  // group g's recursions under part of its damper
+  void partWay(int g) {
+    const size_t at = (size_t)g * M;
+    if (grip_[g] > 0) for (size_t j = at; j < at + n_[g]; j++) drawIn(a1[j], a2[j], grip_[g] * dx[j], a1p[j], a2p[j]);
+  }
   struct Run { const double *A1, *A2, *IV, *IH, *SV, *SH, *OV, *OH; double *q, *q1; };
   // a group running this block
   struct Live {
@@ -256,7 +273,9 @@ class Sympathetic {
   std::vector<const double *> ownV, ownH;
   std::vector<Live> live;
   std::vector<double> zero, out; // a block of nothing (no own voices); each running group's outputs
-  std::vector<double> a1, a2, a1d, a2d, iV, iH, sV, sH, oV, oH, ld, qa, qb;
+  std::vector<double> a1, a2, a1d, a2d, a1p, a2p, dx; // each partial's recursion: free, damped, under part of its damper; the damper's loss a step
+  std::vector<double> grip_;                          // the share of its damper on each group
+  std::vector<double> iV, iH, sV, sH, oV, oH, ld, qa, qb;
 };
 
 } // namespace forte

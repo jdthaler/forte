@@ -126,6 +126,21 @@ A damped course's partials decay at σ + 28 s⁻¹ (T₆₀ ≈ 0.25 s) under th
   (pressing a key does not lift it, so without the pedal every note is short);
 * *None*: the hammered dulcimer, which has none.
 
+**Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to 127), the felts can
+rest part way, and the notes die away slowly under them instead of stopping while the other
+strings ring along less. A string that swings wide enough to reach them is braked until it falls
+short of them, and then rings on, as a loud bass course does here. The first three tenths of the
+pedal's travel are free; from there to seven tenths it takes up the weight that presses the
+felts 0.5 mm into the strings, and then it lifts them clear. The felt is a hammer's, F = K [δ³ +
+α d(δ³)/dt], so what it takes from a small swing falls as the square of what is left of its
+compression, and once clear it takes only from a swing wide enough to reach it: the damper's
+rate is multiplied by (1/π) ∫ cos²θ (a sin θ − h)² dθ over the contact, h the felt's face over
+the string at rest and a the swing there, in units of those 0.5 mm. Lehtonen, Askenfelt and
+Välimäki measured three such stages on a grand piano, a free decay, a braked one and a free one
+again ([2009](https://doi.org/10.1121/1.3162438)). The 0.5 mm and the shares of the travel are
+choices, and the felt's stiffness, which would sharpen the string a little while it touches, is
+left out. Space, and a pedal that is only a switch, send the ends alone.
+
 Every course the bar does not hold also rings along with the bridge, through
 `forte/sympathetic.h`: each key's course as its in-phase mode (its lowest eight partials),
 driven by the bridge signals of every sounding course but its own, with a share κ of the bridge's
@@ -244,6 +259,10 @@ tools/render-cimbalom.mjs                 the demos
   model for a struck string using finite difference methods." *J. Acoust. Soc. Am.* 95(2),
   1112–1118. [doi:10.1121/1.408459](https://doi.org/10.1121/1.408459): the felt hammer's
   nonlinear spring and the struck stiff string.
+* Lehtonen, H.-M., Askenfelt, A. & Välimäki, V. (2009). "Analysis of the part-pedaling effect in
+  the piano." *J. Acoust. Soc. Am.* 126(2), EL49–EL54.
+  [doi:10.1121/1.3162438](https://doi.org/10.1121/1.3162438): what a string does under a grand
+  piano's dampers part way.
 * Hunt, K. H. & Crossley, F. R. E. (1975). "Coefficient of restitution interpreted as damping in
   vibroimpact." *J. Appl. Mech.* 42(2), 440–445.
   [doi:10.1115/1.3423596](https://doi.org/10.1115/1.3423596): the contact's losses.

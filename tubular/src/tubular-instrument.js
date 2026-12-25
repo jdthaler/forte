@@ -22,6 +22,7 @@ export const INSTRUMENT = {
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C4–F5, 60–77, until Full range opens the rest
   space: 'sustain',                     // Space and CC64: the damper pedal, which lifts the frame's damper bar
+  partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'hardness',                 // CC1: the mallet's face, from its default up to brass
   mpe: { bend: 0.1, slide: true },     // a note's own bend, its tube swinging (a Doppler shift, ten cents either way at most); its slide, its mallet's face, at the strike
   glide: 'the tube swinging on its cord: a slow Doppler shift of a few cents', // what a note's own bend does

@@ -129,8 +129,10 @@ is hidden there),
 including velocity (with a Soft, Normal or Hard curve, in Global settings'
 Velocity section), the sustain,
 sostenuto and soft pedals, aftertouch and, where it means something, the
-mod wheel and pitch bend. Once MIDI is on, every other instrument page
-turns it on by itself.
+mod wheel and pitch bend. A sustain pedal that sends how far down it is can
+be half pressed on the pianos, electric pianos, bars, tubes and cimbalom: the
+felts then rest lightly, and notes die away slowly under them. Once MIDI is
+on, every other instrument page turns it on by itself.
 
 **The MIDI devices drawer**, at the right of every page where the browser
 has Web MIDI (Chrome, Edge, Firefox; not Safari, iPhone or iPad), is the

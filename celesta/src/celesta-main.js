@@ -95,9 +95,9 @@ animate(() => {
   const xs = X(P.strike * B.L);
   const hamUp = fresh && live.hammerOn ? 2 : 12;
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - hamUp + 10); ctx.lineTo(xs - 6, top - hamUp); ctx.lineTo(xs + 6, top - hamUp); ctx.closePath(); ctx.fill();
-  const damped = fresh ? live.damp > 0.5 : !(shell.sustain || P.pedalLock);
-  ctx.fillStyle = damped ? '#8a6d5a' : 'rgba(138,109,90,0.35)';
-  ctx.fillRect(X((DAMPER_X - DAMPER_W / 2) * B.L), top - (damped ? 5 : 11), Math.max(6, DAMPER_W * B.L * sx), 4);
+  const lift = fresh ? 1 - Math.min(1, live.damp) : P.pedalLock ? 1 : shell.pedal; // how far off the bar the damper is
+  ctx.fillStyle = `rgba(138,109,90,${1 - 0.65 * lift})`;
+  ctx.fillRect(X((DAMPER_X - DAMPER_W / 2) * B.L), top - 5 - 6 * lift, Math.max(6, DAMPER_W * B.L * sx), 4);
   // bending modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)
   const now = performance.now() / 1000, rowH = (h - rowTop - 4) / 3;
   const bends = B.modes.filter((m) => m.kind === 'bend').slice(0, 3);

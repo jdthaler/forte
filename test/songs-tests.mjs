@@ -113,6 +113,8 @@ await test('All Notes Off lets the channel\'s keys up and leaves the pedal; All 
   assert.deepEqual(got([0xb0, 121, 0]), [[0xb0, 121, 0]]);               // nothing left to put at rest
   got([0xe0, 0, 96]); sent.length = 0; input.letGo();                    // unplugged with the wheel up and channel 2's pedal down
   assert.deepEqual(sent, [[0xb1, 64, 0], [0xe0, 0, 64]]);
+  got([0xb0, 64, 40]); sent.length = 0; input.letGo();                   // a continuous pedal a third of the way down
+  assert.deepEqual(sent, [[0xb0, 64, 0]]);
 });
 
 await test('a song doesn\'t follow the player\'s Octave and Transpose (it fits itself); a device does', () => {
