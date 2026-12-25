@@ -52,7 +52,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with A slide moves set to Flux, up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with Slide on Flux in MPE and faders (the plugins' A slide moves), up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
 
 ## Where to start
 
@@ -452,7 +452,7 @@ against its torus two-point function. Only the circle has the flux: the orbifold
 flips the U(1), and T, O, I and every theory with c ≠ 1 here have no continuous symmetry to thread.
 Under a quench a Dirichlet brane holds the shifted momenta; a Neumann brane has no boundary state
 in the twisted sector, so it keeps its own lines. A Flux slider sets it for every ring; with
-A slide moves set to Flux, an MPE note's own slide threads up to half a quantum more through its own
+Slide on Flux, an MPE note's own slide threads up to half a quantum more through its own
 ring at the key's top end and half a quantum less at its bottom (§7), the note gliding into the
 antiperiodic ladder and back, its lines landing and merging where they meet. A flux and its opposite
 give one spectrum (Φ → −Φ, the charge conjugate), so from no flux the two ways sound alike; from a
@@ -506,8 +506,8 @@ in all (and nothing again as the finger returns to where it landed): from rest, 
 opposite ways, and its spinning lines go across the stereo field to opposite sides. Unlike the
 radius, which moves every line's pitch, the rim speed only reweighs the lines and moves the spinning
 ones across the stereo field, so a finger sliding on a key changes the note gently. The radius stays
-on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together. With A slide moves
-set to Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
+on the slider, the mod wheel and a Seaboard RISE's XY pad, every ring together. With Slide
+on Flux, the slide threads a flux through its ring instead (§6) and Rotation stays the slider's.
 
 So the four real directions of the torus's two complex numbers are all on the instrument:
 
