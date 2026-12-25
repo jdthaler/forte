@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './carillon-instrument.js';
 import { PARTIAL_NAMES, DESIGNATION, idealRatio } from './partials.js';
 import { geomOf, innerAt, outerAt } from './bell-profile.js';
@@ -105,11 +106,12 @@ $('#partials').addEventListener('click', (e) => {
 setInterval(() => { if (B && isLive()) drawTable(); }, 250);
 
 // ---- the bell, a mode's shape, from the side and from below -------------------------------------------
-const bcv = $('#bell');
+const bcv = $('#bell'), hands = handles(shell, bcv);
 animate(() => {
   if (!B) return;
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   const P = shell.P, md = MODES[sel], tm = B.rib.modes[md.j], now = performance.now() / 1000;
   const stripH = Math.max(22, Math.min(40, h * 0.16)), top = 8, bot = h - stripH - 12;
   // side view: the section to scale, the bell's axis in the middle
@@ -142,6 +144,7 @@ animate(() => {
   const br = 0.05, bx = X(ri - br - 0.004), by = Y(zi);
   ctx.strokeStyle = '#8b9099'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(H - 0.04)); ctx.lineTo(bx, by); ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.arc(bx, by, Math.max(3, br * sc), 0, TAU); ctx.fill();
+  hands.handle({ x: bx, y: by, params: ['strikeHeight'], cursor: 'ns-resize', set: (x, y) => ({ strikeHeight: (bot - y) / sc / H }) });
   // seen from below: the lip's 2m lobes, nodal meridians, the doublet's axes, the strike point, the listener
   const tx = cx + sideW / 2 + 10, tw = w - tx - 6;
   if (tw > 60 && md.m > 0) {
@@ -166,6 +169,9 @@ animate(() => {
     ctx.moveTo(ox + 0.86 * R * Math.cos(al), oy - 0.86 * R * Math.sin(al)); ctx.lineTo(ox + 0.66 * R * Math.cos(al + 0.13), oy - 0.66 * R * Math.sin(al + 0.13)); ctx.lineTo(ox + 0.66 * R * Math.cos(al - 0.13), oy - 0.66 * R * Math.sin(al - 0.13)); ctx.closePath(); ctx.fill();
     ctx.fillStyle = css('--text'); const lx = ox + 1.5 * R * Math.cos(be), ly = oy - 1.5 * R * Math.sin(be);
     ctx.beginPath(); ctx.moveTo(lx, ly - 5); ctx.lineTo(lx + 5, ly); ctx.lineTo(lx, ly + 5); ctx.lineTo(lx - 5, ly); ctx.closePath(); ctx.fill();
+    const round = (x, y) => (Math.atan2(oy - y, x - ox) * 180) / Math.PI;
+    hands.handle({ x: ox + 0.76 * R * Math.cos(al), y: oy - 0.76 * R * Math.sin(al), params: ['strikeAngle'], set: (x, y) => ({ strikeAngle: round(x, y) }) });
+    hands.handle({ x: lx, y: ly, params: ['around'], set: (x, y) => ({ around: (((round(x, y) - shell.P.strikeAngle + 90) % 360) + 360) % 360 - 90 }) });
     ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(`${2 * md.m} nodal meridians`, ox, Math.min(bot + 8, oy + 1.4 * R + 12));
     ctx.textAlign = 'left';

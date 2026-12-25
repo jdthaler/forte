@@ -2,6 +2,7 @@
 
 import { barShape } from './tine.js';
 import { animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 
 function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function fit(cv) {
@@ -23,7 +24,8 @@ export function modeKind(md) {
 
 // ---------------------------------------------------------------------------
 export class MotionView {
-  constructor(canvas) {
+  constructor(canvas, shell) {
+    this.shell = shell; this.hands = handles(shell, canvas);
     this.cv = canvas;
     this.D = null;
     this.speed = 0.005;
@@ -66,6 +68,7 @@ export class MotionView {
   draw() {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
+    this.hands.begin(ctx);
     const D = this.D, muted = css('--muted');
     if (!D) {
       ctx.fillStyle = muted; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -131,6 +134,11 @@ export class MotionView {
       ctx.fillStyle = '#1f1f24'; ctx.fillRect(xh - 9, top + 8, 18, 34);
       ctx.fillStyle = '#5a5a63'; ctx.fillRect(xh - 9, top, 18, 9);
     }
+    const P = this.shell.P;
+    ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('hammer', X(P.strike * 1e-3) + 14, h - 10);
+    this.hands.handle({ x: tipX + 42, y: Y(-P.offset * pu.wid), params: ['offset'], cursor: 'ns-resize', set: (x, y) => ({ offset: (y - yc) / sy / pu.wid }) });
+    this.hands.handle({ x: X(P.strike * 1e-3), y: h - 14, params: ['strike'], cursor: 'ew-resize', set: (x) => ({ strike: ((x - xb) / sx) * 1e3 }) });
+    this.hands.handle({ x: xb + P.springPos * Lpx, y: Y(disp[si]), params: ['springPos'], cursor: 'ew-resize', set: (x) => ({ springPos: (x - xb) / Lpx }) });
     // labels
     ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = css('--text'); ctx.textAlign = 'left';
     ctx.fillText(`t = ${(tSim * 1000).toFixed(2)} ms`, 12, 20);
@@ -146,7 +154,8 @@ export class MotionView {
 
 // ---------------------------------------------------------------------------
 export class PickupView {
-  constructor(canvas) {
+  constructor(canvas, shell) {
+    this.shell = shell; this.hands = handles(shell, canvas);
     this.cv = canvas;
     this.D = null;
     animate(() => this.draw(), this.cv); // skipped while hidden (shared/views.js)
@@ -155,6 +164,7 @@ export class PickupView {
   draw() {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
+    this.hands.begin(ctx);
     const D = this.D;
     if (!D) return;
     const muted = css('--muted'), grid = css('--grid'), accent = css('--accent');
@@ -187,6 +197,7 @@ export class PickupView {
     ctx.textAlign = 'left';
     ctx.fillText('Φ(Y)', pad + 2, top + 10);
     ctx.fillStyle = 'rgba(239,90,74,0.7)'; ctx.fillText('dΦ/dY (dashed)', pad + 34, top + 10);
+    this.hands.handle({ x: X(this.shell.P.offset * wid), y: mid - 12, params: ['offset'], cursor: 'ew-resize', area: [pad, top, w - pad, mid - 8], set: (x) => ({ offset: (((x - pad) * 2 * span) / (w - 2 * pad) - span) / wid }) });
     // output waveform
     const wave = D.wave;
     if (wave && wave.length) {

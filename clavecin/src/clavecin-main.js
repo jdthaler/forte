@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP, tuningRatio } from '../../shared/tuning.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './clavecin-instrument.js';
 import { wasmModel } from './clavecin-wasm.js';
@@ -98,20 +99,16 @@ function star(ctx, x, y, age, size) {
 // ---- view 1: the row of bells --------------------------------------------------------------------------
 // Every pair along the rod, to scale (a log scale with the full range open), each clapper where the
 // engine has it, and a flash at each spark.
-const rcv = $('#row');
+const rcv = $('#row'), rowHands = handles(shell, rcv);
 let rowCache = null;
 function rowGeom(w, h) {
   const [lo, hi] = shell.P.fullRange ? INSTRUMENT.range : [KEY_LO, KEY_HI];
   return { lo, hi, cw: (w - 12) / (hi - lo + 1), x0: 6, rod: 0.2 * h };
 }
-rcv.addEventListener('pointerdown', (ev) => { // a tap on a pair shows it close up
-  const r = rcv.getBoundingClientRect(), R = rowGeom(r.width, r.height);
-  const key = R.lo + Math.floor((ev.clientX - r.left - R.x0) / R.cw);
-  if (key >= R.lo && key <= R.hi) { focus = key; update(); }
-});
 animate(() => {
   const { ctx, w, h } = fit(rcv);
   ctx.clearRect(0, 0, w, h);
+  rowHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   const P = shell.P, R = rowGeom(w, h), n = R.hi - R.lo + 1, ink = css('--muted');
   if (!rowCache || rowCache.lo !== R.lo || rowCache.hi !== R.hi) {
@@ -134,6 +131,7 @@ animate(() => {
       ctx.strokeStyle = wire; ctx.beginPath(); ctx.moveTo(x, R.rod); ctx.lineTo(x, lip - r); ctx.stroke();
       ctx.fillStyle = BRONZE; ctx.beginPath(); ctx.arc(x, lip, r, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fill();
     }
+    rowHands.note({ box: [cx - R.cw / 2, R.rod, cx + R.cw / 2, earth], key });
     const xr = live.get(key), sounding = xr !== undefined;
     ctx.strokeStyle = SILK; ctx.beginPath(); ctx.moveTo(cx, R.rod); ctx.lineTo(cx + (sounding ? xr * g : 0), lip - 0.3 * r); ctx.stroke();
     ctx.fillStyle = sounding ? css('--accent') : '#8a7a5a';
@@ -195,11 +193,12 @@ animate(() => {
 // ---- view 3: a pair, close up -------------------------------------------------------------------------
 // The two bowls to scale, mouths down, the clapper between their lips where the engine has it, the
 // lever below on its charged rod or the earthed one; in the dark, only the sparks and the corona.
-const pcv = $('#pair'), darkBtn = $('#dark');
+const pcv = $('#pair'), pairHands = handles(shell, pcv), darkBtn = $('#dark');
 darkBtn.addEventListener('click', () => { dark = !dark; darkBtn.setAttribute('aria-pressed', String(dark)); });
 animate(() => {
   const { ctx, w, h } = fit(pcv);
   ctx.clearRect(0, 0, w, h);
+  pairHands.begin(ctx);
   if (!B) return;
   const P = shell.P, m = msg && msg.key === focus ? msg : null, live = msg?.pairs.find((p) => p.key === focus);
   if (dark) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); }
@@ -241,6 +240,7 @@ animate(() => {
     ctx.strokeStyle = 'rgba(120, 130, 170, 0.25)';
     for (const X0 of [aX, bX]) { ctx.beginPath(); ctx.arc(X0, lipY, R * s, Math.PI, 2 * Math.PI); ctx.stroke(); }
   }
+  if (!dark) pairHands.handle({ x: cx, y: strikeY, params: ['strike'], cursor: 'ns-resize', set: (nx, ny) => ({ strike: (lipY - ny) / (B.H * s) }) });
   const f = flashes.get(focus), big = Math.max(5, 2.2 * r * s);
   if (f) {
     star(ctx, aX + R * s, strikeY, clock - f.A, big);

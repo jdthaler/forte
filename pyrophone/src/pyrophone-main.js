@@ -3,6 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './pyrophone-instrument.js';
 import { betaOn, N_MODES, C_HOT } from './pyrophone-model.js';
 import { drawBif, drawTube, drawPhase } from './pyrophone-views.js';
@@ -135,7 +136,7 @@ animate(() => {
 
 // the tube: the live strobe snapshot while the focused key sounds, else the
 // model's predicted cycle for a key at the current velocity, in slow motion
-const cvTube = $('#tube');
+const cvTube = $('#tube'), tubeHands = handles(shell, cvTube);
 animate(() => {
   if (!shown(cvTube)) return;
   const { P, fresh, bNow } = now();
@@ -152,7 +153,7 @@ animate(() => {
   let uf = 0;
   for (let j = 0; j < N_MODES; j++) uf += bif.sys.cf[j] * eta[j];
   const q = (bNow / betaOn(P, 1, tune.betaH, tune.betaMax)) * (0.4 + model.heat(uf) + 0.58);
-  drawTube(cvTube, { eta, vel, xf: P.xf, q, scale, label });
+  drawTube(cvTube, { eta, vel, xf: P.xf, q, scale, label, hands: tubeHands });
 }, cvTube);
 
 // phase portrait with the predicted stable and unstable cycles at this gain

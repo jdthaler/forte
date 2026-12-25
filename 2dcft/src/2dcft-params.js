@@ -499,7 +499,7 @@ const namePrimary = (key, P) => {
   const sym = named ? `${named[2]}${kac ? ` = ${kac}` : ''}${named[3] ? `, ${named[3]}` : ''}` : kac ?? `№ ${k}`;
   return `${sym}: ${weights(f)}${k === 1 ? ' (the lightest)' : ''}`;
 };
-// What a click in the views strikes with (2dcft-main.js), as a probe's controls. primaryAt: theory t's primary of weights
+// What a tap in the views strikes with (2dcft-main.js), as a probe's controls. primaryAt: theory t's primary of weights
 // (h, h̄), or with hb left out the lightest with h on either side, a scalar first (a Kac cell: on a D or E model it may
 // pair only with another); none past the 48 the engine keeps. familyHead: the primary whose family holds the state
 // (h, h̄), the nearest below it by whole numbers on both sides: on the lines a vertex operator (m, n), each up to 6, at

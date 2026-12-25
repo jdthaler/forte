@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { strikeSpeed, STRENGTH, REST_GAP, PRESS_MAX } from './clavier-params.js';
 import { INSTRUMENT } from './clavier-instrument.js';
 import { wasmModel } from './clavier-wasm.js';
@@ -156,12 +157,14 @@ function runSim() {
   simT0 = performance.now();
 }
 
+const stringHands = handles(shell, $('#string'));
 animate(() => {
   const cv = $('#string');
   if (cv.offsetParent === null) return;
   kickSim();
   const { ctx, w, h } = fit(cv), muted = css('--muted');
   ctx.clearRect(0, 0, w, h);
+  stringHands.begin(ctx);
   if (!sim) {
     ctx.fillStyle = muted; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('Play a note to see the tangent pin its string', w / 2, h / 2);
@@ -178,9 +181,11 @@ animate(() => {
   ctx.strokeStyle = 'rgba(200,204,212,0.22)'; ctx.setLineDash([4, 5]);
   ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke(); ctx.setLineDash([]);
   // pickups (A under the string, B over it), drawn where they sit along the speaking length
-  const [gl, gu] = model.pickupMix(P.pickup);
-  for (const [x, up, on, lbl] of [[X.lower, false, gl !== 0, 'A'], [X.upper, true, gu !== 0, 'B']]) {
+  const [gl, gu] = model.pickupMix(shell.P.pickup), Xnow = model.pickupX(sim.key, shell.P);
+  for (const [id, x, up, on, lbl] of [['xLower', Xnow.lower, false, gl !== 0, 'A'], ['xUpper', Xnow.upper, true, gu !== 0, 'B']]) {
     const px = XP(Lt - x), py = up ? Y(lo) + 2 : Y(hi) - 16;
+    // (each key's own place follows the bar's slant: what a control's centimetre adds to it here is the same on all)
+    if (on) stringHands.handle({ x: px, y: up ? py + 26 : py - 12, params: [id], cursor: 'ew-resize', set: (nx) => ({ [id]: shell.P[id] + (Lt - (nx - x0) / sx - x) * 100 }) });
     ctx.globalAlpha = on ? 1 : 0.35;
     ctx.fillStyle = '#3a2420'; ctx.fillRect(px - 9, py, 18, 14);
     ctx.strokeStyle = css('--accent-2'); ctx.strokeRect(px - 9, py, 18, 14);
@@ -188,7 +193,7 @@ animate(() => {
     ctx.globalAlpha = 1;
   }
   // mute felt (the Mute checkbox, or Space)
-  if (felt) { const mx = XP(Lt - P.muteX * 1e-3); ctx.fillStyle = 'rgba(160,140,120,0.6)'; ctx.fillRect(mx - 6, Y(0) - 14, 12, 12); }
+  if (felt) { const mx = XP(Lt - shell.P.muteX * 1e-3); stringHands.handle({ x: mx, y: Y(0) - 26, params: ['muteX'], cursor: 'ew-resize', set: (nx) => ({ muteX: (Lt - (nx - x0) / sx) * 1e3 }) }); ctx.fillStyle = 'rgba(160,140,120,0.6)'; ctx.fillRect(mx - 6, Y(0) - 14, 12, 12); }
   // anvil (below) and tailpiece / tuning pin
   ctx.fillStyle = '#7d828c'; ctx.fillRect(xa - 5, Y(g), 10, Math.max(2, Y(hi) - Y(g)));
   ctx.fillStyle = '#4a4d55'; ctx.fillRect(x1, Y(0) - 18, 8, 36);

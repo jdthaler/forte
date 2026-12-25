@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './trautonium-instrument.js';
 import { wasmModel } from './trautonium-wasm.js';
 import { tunedFreq } from '../../shared/tuning.js';
@@ -140,12 +141,13 @@ animate((t) => {
 }, $('#lamps'));
 
 // The circuits' response (the model's), with the focused note's harmonics on it.
-const F_LO = 30, F_HI = 12000;
+const F_LO = 30, F_HI = 12000, hands = handles(shell, $('#circuits'));
 animate(() => {
   const cv = $('#circuits');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   const P = shell.P, { f, divs } = predict(P);
   const padL = 30, padR = 8, padT = 8, padB = 18, top = 20, range = 50;
   const X = (x) => padL + ((w - padL - padR) * Math.log(x / F_LO)) / Math.log(F_HI / F_LO);
@@ -178,6 +180,19 @@ animate(() => {
   ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; ctx.beginPath();
   fsx.forEach((x, i) => { const y = Math.max(padT, Math.min(h - padB, Y(dB(rs[i])))); if (i) ctx.lineTo(X(x), y); else ctx.moveTo(X(x), y); });
   ctx.stroke(); ctx.lineWidth = 1;
+  // each circuit's ring on the curve at its frequency: along to tune it, up and down for the level that takes the curve there
+  for (const i of [1, 2, 3, 4]) {
+    const at = P[`f${i}`];
+    hands.handle({
+      x: X(at), y: Math.max(padT, Math.min(h - padB, Y(dB(model.response([at], P)[0])))), params: [`f${i}`, `g${i}`],
+      set: (x, y) => {
+        const fi = Math.max(80, Math.min(6000, F_LO * (F_HI / F_LO) ** ((x - padL) / (w - padL - padR)))), want = 10 ** ((top - ((y - padT) / (h - padT - padB)) * range) / 20);
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 12; k++) { const g = (lo + hi) / 2; if (model.response([fi], { ...shell.P, [`f${i}`]: fi, [`g${i}`]: g })[0] < want) lo = g; else hi = g; }
+        return { [`f${i}`]: fi, [`g${i}`]: hi > 0.999 ? 1 : lo < 0.001 ? 0 : hi };
+      },
+    });
+  }
 }, $('#circuits'));
 
 update();

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './gongs-instrument.js';
 import { wasmModel, MICS } from './gongs-wasm.js';
 
@@ -83,11 +84,12 @@ function platePixels(S, Nv, al) {
   off.width = off.height = GRID;
   return { RB, rad, cosm, mMax, Rk, phase0, img, off, w: new Float32Array(GRID * GRID), Wm: new Float32Array(2 * (mMax + 1) * RB), scale: 0 };
 }
-const pcv = $('#plate');
+const pcv = $('#plate'), hands = handles(shell, pcv);
 animate(() => {
   if (pcv.offsetParent === null || !G) return;
   const { ctx, w, h } = fit(pcv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   const { S, Nv } = G, P = shell.P;
   const al = (P.strikeAngle * Math.PI) / 180;
   if (!plateCache) plateCache = platePixels(S, Nv, al);
@@ -127,10 +129,12 @@ animate(() => {
   if (P.asym > 0) { // the asymmetry's heavy axis
     const ux = Math.cos(al), uy = Math.sin(al);
     ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(cx - R * ux, cy - R * uy); ctx.lineTo(cx + R * ux, cy + R * uy); ctx.stroke(); ctx.setLineDash([]);
+    hands.handle({ x: cx + R * ux, y: cy + R * uy, params: ['strikeAngle'], set: (x, y) => ({ strikeAngle: (Math.atan2(y - cy, x - cx) * 180) / Math.PI }) });
   }
   // mallet and microphones
   ctx.fillStyle = css('--text');
   ctx.beginPath(); ctx.arc(cx + P.strike * R, cy, Math.max(1, R * 0.035), 0, 2 * Math.PI); ctx.fill();
+  hands.handle({ x: cx + P.strike * R, y: cy, params: ['strike'], area: (x, y) => Math.hypot(x - cx, y - cy) <= R, set: (x, y) => ({ strike: Math.hypot(x - cx, y - cy) / R }) });
   for (const [r, th] of MICS) { const s = Math.max(2, R * 0.05); ctx.fillRect(cx + r * R * Math.cos(th) - s / 2, cy - r * R * Math.sin(th) - s / 2, s, s); }
   if (fresh) {
     let peak = 0; for (let i = 0; i < Nv; i++) peak = Math.max(peak, amp[i] * Math.abs(model.interpR(S.R[i], 0)));

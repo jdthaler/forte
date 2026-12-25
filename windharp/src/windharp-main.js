@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './windharp-instrument.js';
 import { TAU, U_REF, U_MAX, AIR, RE_C } from './windharp-model.js';
 import { wasmModel } from './windharp-wasm.js';
@@ -75,11 +76,13 @@ function table() {
 
 // ---- the lock-in map ------------------------------------------------------------------------------
 const mapCv = $('#map'), trail = [];
+const mapHands = handles(shell, mapCv);
 animate(() => {
   refine();
   if (!F) return;
   const { ctx, w, h } = fit(mapCv);
   ctx.clearRect(0, 0, w, h);
+  mapHands.begin(ctx);
   const S = F.S, padL = 40, padR = 22, padT = 8, padB = 20, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
   const u0 = 1, u1 = U_MAX, fLo = 0.75 * S.f0, fHi = Math.min(S.f[S.N - 1] * 1.08, shedding(u1, S.D).fs * 1.2);
   const X = (U) => padL + (W * (U - u0)) / (u1 - u0), Y = (f) => padT + H * (1 - Math.log(f / fLo) / Math.log(fHi / fLo));
@@ -89,7 +92,7 @@ animate(() => {
   if (Uc > u0) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(padL, padT, Math.min(W, X(Uc) - padL), H); ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('Re < 47', padL + 4, padT + 12); }
   // axes
   ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (let U = 1; U <= u1; U++) { ctx.beginPath(); ctx.moveTo(X(U), padT); ctx.lineTo(X(U), padT + H); ctx.stroke(); ctx.fillText(`${U}`, X(U), h - 6); }
+  for (let U = 1; U <= u1; U++) { ctx.beginPath(); ctx.moveTo(X(U), padT); ctx.lineTo(X(U), padT + H); ctx.stroke(); if (Math.abs(U - shell.P.wind) * W > 11 * (u1 - u0)) ctx.fillText(`${U}`, X(U), h - 6); } // (the wind's ring takes its number's place)
   ctx.textAlign = 'right'; ctx.fillText('m/s', w - 2, h - 6);
   ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.moveTo(X(U_REF), padT); ctx.lineTo(X(U_REF), padT + H); ctx.stroke(); ctx.setLineDash([]);
   // harmonics, their bands and locked ranges
@@ -114,6 +117,8 @@ animate(() => {
   let started = false;
   for (let i = 0; i <= 200; i++) { const U = u0 + ((u1 - u0) * i) / 200; if (U < Uc) continue; const f = shedding(U, S.D).fs, y = Y(f); if (y < padT) break; if (started) ctx.lineTo(X(U), y); else { ctx.moveTo(X(U), y); started = true; } }
   ctx.stroke(); ctx.lineWidth = 1;
+  // the wind set, by the axis (the gusts blow about it)
+  mapHands.handle({ x: X(shell.P.wind), y: padT + H, params: ['wind'], cursor: 'ew-resize', area: [padL, padT, padL + W, h], set: (x) => ({ wind: u0 + ((x - padL) * (u1 - u0)) / W }) });
   // the wind now, and its recent past
   if (harp && harp.key === focus) {
     const U = harp.Uv;
