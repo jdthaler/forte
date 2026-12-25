@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './kalimba-instrument.js';
 import { wasmModel } from './kalimba-wasm.js';
 
@@ -43,9 +44,11 @@ function update() {
 // The tine of the last key, side on: the clamp, the bridge and the free tip, moving in slow
 // motion (its fundamental at 1.5 Hz, each mode at its own ratio above it) and dying away in
 // real time. The thumb's mark is where it was pushed down.
+const hands = handles(shell, $('#tine'));
 animate(() => {
   const { ctx, w, h } = fit($('#tine'));
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   if (!tine) return;
   const P = shell.P, r = P.back, x0 = 0.06 * w, x1 = 0.96 * w, yc = 0.45 * h;
   const X = (xi) => x0 + ((xi + r) / (1 + r)) * (x1 - x0);
@@ -69,7 +72,9 @@ animate(() => {
   ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(X(P.pluck), yc - 12, 5, 0, 2 * Math.PI); ctx.fill();
   ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('clamp', X(-r), yc + 0.3 * h); ctx.fillText('bridge', X(0), yc + 0.3 * h); ctx.fillText('tip', X(1), yc + 0.3 * h);
-  ctx.fillText('thumb', X(P.pluck), yc - 22); ctx.textAlign = 'left';
+  ctx.fillText('thumb', X(P.pluck), yc - 24); ctx.textAlign = 'left';
+  hands.handle({ x: X(0), y: yc + 0.09 * h, params: ['back'], cursor: 'ew-resize', set: (x) => { const u = Math.min(0.9, Math.max(0, (x - x0) / (x1 - x0))); return { back: u / (1 - u) }; } });
+  hands.handle({ x: X(P.pluck), y: yc - 12, params: ['pluck'], cursor: 'ew-resize', area: [X(0), 0, x1, yc], set: (x) => ({ pluck: ((x - x0) / (x1 - x0)) * (1 + shell.P.back) - shell.P.back }) });
 }, $('#tine'));
 
 // The box: its sound per newton at this tine's place on the bridge (dB), the hole as it is now,

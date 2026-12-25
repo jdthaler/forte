@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './tess-instrument.js';
 import { wasmModel } from './tess-wasm.js';
 
@@ -96,9 +97,11 @@ function update() {
 
 // The star and its planets: the limb-darkened disc, and each sounding key's planet crossing it
 // on its chord, slowed down (the A4 planet goes round in four seconds).
+const transitHands = handles(shell, $('#transit'));
 animate(() => {
   const { ctx, w, h } = fit($('#transit'));
   ctx.clearRect(0, 0, w, h);
+  transitHands.begin(ctx);
   if (!curve) return;
   const P = shell.P, o = curve.o, R = Math.min(w / 4.6, h / 2.6), cx = w / 2, cy = h / 2;
   const [cr, cg, cb] = starColour(P.teff);
@@ -112,6 +115,10 @@ animate(() => {
   const yb = cy + o.b * R, rp = Math.max(1.5, o.k * R);
   ctx.strokeStyle = css('--grid'); ctx.setLineDash([4, 5]);
   ctx.beginPath(); ctx.moveTo(0, yb); ctx.lineTo(w, yb); ctx.stroke(); ctx.setLineDash([]);
+  // the planet at mid-transit, by its edge; the chord, by its left
+  ctx.globalAlpha = 0.6; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.arc(cx, yb, rp, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  transitHands.handle({ x: cx - 1.6 * R, y: yb, params: ['impact'], cursor: 'ns-resize', set: (x, y) => ({ impact: (y - cy) / R / (1 + o.k) }) });
+  transitHands.handle({ x: cx + rp, y: yb, params: ['planetRadius'], cursor: 'ew-resize', set: (x) => ({ planetRadius: (P.planetRadius * (x - cx)) / (o.k * R) }) });
   const t = now();
   for (const [key, p] of planets) {
     const q = model.orbit(key, P);

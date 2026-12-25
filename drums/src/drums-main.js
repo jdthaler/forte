@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './drums-instrument.js';
 import { DRUMS } from './drums-params.js';
 import { wasmModel } from './drums-wasm.js';
@@ -60,9 +61,11 @@ function update() {
 // mode's shape under the beater over its frequency (the displacement an impulse gives it).
 const RINGS = 28, SPOKES = 72, SLOW = 0.6, FAINT = 0.3; // the principal turns at 0.6 Hz
 let phase = [], lastT = 0, scale = 0, shapesOf = null, shapes = null;
+const hands = handles(shell, $('#head'));
 animate((t) => {
   const { ctx, w, h } = fit($('#head'));
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   if (!kd) return;
   const P = shell.P, R = Math.max(8, Math.min(w, h) / 2 - 10), cx = w / 2, cy = h / 2;
   const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
@@ -103,7 +106,9 @@ animate((t) => {
   const [sx, sy] = mark(P.strike, 1);
   ctx.fillStyle = css('--text') || '#fff';
   ctx.beginPath(); ctx.arc(sx, sy, live && live.force > 0 ? 6 : 4, 0, TAU); ctx.fill();
-  if (P.rest) { const rx = cx - P.restAt * R, ry = cy; /* a quarter turn round from the strike */ ctx.strokeStyle = css('--text') || '#fff'; ctx.beginPath(); ctx.arc(rx, ry, 7, 0, TAU); ctx.stroke(); }
+  const out = (x, y) => Math.hypot(x - cx, y - cy) / R;
+  hands.handle({ x: sx, y: sy, params: ['strike'], area: (x, y) => out(x, y) <= 1, set: (x, y) => ({ strike: out(x, y) }) });
+  if (P.rest) { const rx = cx - P.restAt * R, ry = cy; /* a quarter turn round from the strike */ ctx.strokeStyle = css('--text') || '#fff'; ctx.beginPath(); ctx.arc(rx, ry, 7, 0, TAU); ctx.stroke(); hands.handle({ x: rx, y: ry, params: ['restAt'], cursor: 'ew-resize', set: (x) => ({ restAt: (cx - x) / R }) }); }
   if (live && live.press > 0.01) {
     const [hx, hy] = mark(0.7, -1), s = 4 + 6 * live.press;
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;

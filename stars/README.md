@@ -451,7 +451,7 @@ rather than a physical one.
 On the page, the **échelle diagram** shows the focus star's modes, each dot
 sized by its power at that moment: the ridges of l = 0, 1, 2 and 3 for a
 dwarf; for a red giant the dipole modes scatter off their ridge, the mixed
-modes. Click a mode to show it on **the star**, which draws its surface
+modes. Tap a mode to show it on **the star**, which draws its surface
 pattern on a sphere, turning with the rotation and tilted by the
 inclination. The **power spectrum** shows every multiplet's power now
 against the model's Gaussian envelope, with the live output's spectrum.

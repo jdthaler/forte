@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP, tuningCents, tuningRatio } from '../../shared/tuning.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './hydraulis-instrument.js';
 import { wasmModel } from './hydraulis-wasm.js';
@@ -230,15 +231,11 @@ function rows(P) {
   for (let key = lo; key <= hi; key++) keys.push(RANKS.map((r, i) => { const R = M.pipeModel(M.pipeFreq(key, i), r.stopped, { bore: P.bore }); return { L: Math.max(R.L, 1e-3), D: R.D }; }));
   return (row = { full: !!P.fullRange, lo, hi, keys });
 }
-const pcv = $('#pipes');
-pcv.addEventListener('pointerdown', (ev) => { // a tap shows that key's pipes
-  const r = pcv.getBoundingClientRect(), R = rows(shell.P), n = R.hi - R.lo + 1;
-  const key = R.lo + Math.floor(((ev.clientX - r.left - 30) / (r.width - 34)) * n);
-  if (key >= R.lo && key <= R.hi) { focus = key; update(); }
-});
+const pcv = $('#pipes'), pipeHands = handles(shell, pcv);
 animate(() => {
   const { ctx, w, h } = fit(pcv);
   ctx.clearRect(0, 0, w, h);
+  pipeHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   const P = shell.P, R = rows(P), n = R.hi - R.lo + 1, o = on(P);
   const open = new Map((msg ? msg.keys : []).map((k) => [k.key, k.open]));
@@ -249,6 +246,7 @@ animate(() => {
   const Dmax = Math.max(...R.keys.flat().map((p) => p.D));
   for (let r = 0; r < 4; r++) {
     const yb = (r + 1) * band;
+    pipeHands.choice({ box: [0, yb - band + 2, x0 - 2, yb], params: [RANKS[r].id], set: () => ({ [RANKS[r].id]: !shell.P[RANKS[r].id] }) }); // its stopcock
     ctx.fillStyle = o[r] ? css('--text') : css('--muted'); ctx.textAlign = 'left'; ctx.font = '9px system-ui, sans-serif';
     ctx.fillText(['open', 'stop', '8vb', '8va'][r], 2, yb - 2); ctx.font = '10px system-ui, sans-serif';
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(w - 4, yb); ctx.stroke();
@@ -264,10 +262,11 @@ animate(() => {
       ctx.globalAlpha = 1;
     }
   }
+  for (let i = 0; i < n; i++) pipeHands.note({ box: [x0 + i * cw, 0, x0 + (i + 1) * cw, 4 * band], key: R.lo + i });
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
   ctx.fillText(noteName(R.lo), x0, h - 2); ctx.textAlign = 'right'; ctx.fillText(noteName(R.hi), w - 4, h - 2);
   ctx.textAlign = 'center'; ctx.fillText(R.full ? 'lengths on a log scale' : 'lengths to scale', (x0 + w) / 2, h - 2);
-  $('#pipe-read').textContent = `${o.filter(Boolean).length} of 4 ranks on · tap a pipe`;
+  $('#pipe-read').textContent = `${o.filter(Boolean).length} of 4 ranks on`;
 }, pcv);
 
 update();

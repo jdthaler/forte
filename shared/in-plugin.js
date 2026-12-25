@@ -18,6 +18,9 @@
 //                   m[i]'s data, as base64 float64]…] (what a translator would read from the
 //                   engine's memory: native/plugin/site.h, Views), s: the sound since the last
 //                   poll, as base64 float32 }
+//   set(i, x)       a parameter moved in a view (shared/handles.js), by its index, x as the window's own
+//                   control has it (pluginValue); gesture(i, on) round it, so the host records it; and
+//   note(key, vel)  a note played in a view (vel 0: let go)
 
 export const host = (() => {
   try { return window.parent !== window ? window.parent.forteViews ?? null : null; } catch { return null; } // another origin's frame: not ours
@@ -179,6 +182,14 @@ export function pageValue(p, v) {
   if (p.type === 'select') return (p.options[Math.round(v)] ?? p.options.find(([k]) => k === p.def) ?? [p.def])[0];
   if (p.type === 'checkbox') return v > 0.5;
   return v;
+}
+
+// and back: where the plugin's window has the control for the page's value (a choice's index, a toggle's 0 or 1, a
+// slider's place, 0 to 1)
+export function pluginValue(p, v) {
+  if (p.type === 'select') return Math.max(0, p.options.findIndex(([k]) => k === v));
+  if (p.type === 'checkbox') return v ? 1 : 0;
+  return p.log ? Math.log(v / p.min) / Math.log(p.max / p.min) : (v - p.min) / (p.max - p.min);
 }
 
 // The keys and the pedal as the plugin has them: calls on(key, velocity) and off(key) for each

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './hurdygurdy-instrument.js';
 import { RANGE } from './hurdygurdy-params.js';
 import { wasmModel, TRACE } from './hurdygurdy-wasm.js';
@@ -77,11 +78,13 @@ animate((t) => { if (t - infoT > 250 && visible($('#info'))) { infoT = t; info()
 // x along the strings (tail left, nut right), the six strings across: the drones at the sides,
 // the chanterelles in the keybox.
 let phaseNow = 0, lastT = 0;
+const wheelHands = handles(shell, $('#wheel'));
 animate((t) => {
   const cv = $('#wheel');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  wheelHands.begin(ctx);
   const P = shell.P, st = live();
   const rate = st ? st.rate : 0;
   phaseNow = (phaseNow + (rate * (t - lastT)) / 1000) % 1; lastT = t;
@@ -109,6 +112,7 @@ animate((t) => {
   order.forEach((id, i) => {
     const y = rowY(i), on = !!P[PARAM[id]], sounding = st ? (st.sounding >> id) & 1 : 0;
     const d = model.stringDesign(id, P), end = id <= 1 ? model.stopLength(melody, P) : d.L;
+    if (id !== 1) wheelHands.choice({ seg: [X(P.wheelPos) + ww, y, X(end), y], params: [PARAM[id]], set: () => ({ [PARAM[id]]: !shell.P[PARAM[id]] }) });
     ctx.strokeStyle = id <= 1 ? acc : acc2; ctx.globalAlpha = on ? 1 : 0.3;
     ctx.lineWidth = 1 + (id >= 3 ? 1 : 0);
     // the vibrating length, as a lens of its amplitude (Helmholtz: ∝ v_B / f)
@@ -128,6 +132,7 @@ animate((t) => {
       ctx.fillStyle = tilt > 0.05 ? buzz : wood; ctx.fillRect(-3, -10, 6, 20); ctx.restore();
     }
   });
+  wheelHands.handle({ x: wx, y: h * 0.08 + 6, params: ['wheelPos'], cursor: 'ew-resize', set: (x) => ({ wheelPos: ((x - x0) / (x1 - x0)) * L0 }) });
   ctx.lineWidth = 1;
   $('#wheel-read').textContent = st ? `${turns(st.rate)}${st.running ? '' : ' · stopping'}` : '';
 }, $('#wheel'));
