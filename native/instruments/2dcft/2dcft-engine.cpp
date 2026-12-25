@@ -1122,13 +1122,17 @@ Member memberOf(const double *P) {
 Probe probeOf(double v) { return static_cast<Probe>(std::clamp((int)std::lround(v), 0, static_cast<int>(LAMBDA))); }
 static_assert(static_cast<int>(probe_::lambda) == static_cast<int>(LAMBDA), "the Probe control's Λ is the engine's LAMBDA");
 bool onLine(Theory t) { return t == CIRCLE || t == ORBIFOLD; }
+// The Δ the Arpeggio puts on a held key's note: the theory's lightest state's, its first primary's (the generic theory's
+// T + T̄ its own note)
+double arpNote(Probe p, Theory t, double R) { return t == GENERIC ? probeNote(modelProbe(p), t, R) : kTUnit(PRIMARY, t, R); }
+constexpr int ARP_WITHIN = 6; // Octaves: past this, every primary where its Δ puts it
 } // namespace
 
 void CftEngine::Voice::clear() {
   on = down = damped = false;
   count = 0; freeCount = SLOTS; stale = 0; madeOver = -1;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; keyed = silent = false; cooled = 0; tau = 0; specTau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; keyed = silent = false; rung = -1; octave = 0; fNote = gate = 0; cooled = 0; tau = 0; specTau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
@@ -1143,23 +1147,27 @@ void CftEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   hasParams = true;
   const Tuning tuning = tuningOf(P.data());
-  for (Voice &v : voices) if (v.on) v.fKey = keyFreq(v.key) * tuning.ratio(v.key); // the tuning may have moved
+  for (Voice &v : voices) if (v.on) v.fKey = v.fNote = keyFreq(v.key) * tuning.ratio(v.key); // the tuning may have moved
 }
 
 int CftEngine::voiceCount() const {
   int n = 0;
   for (const Voice &v : voices) n += v.on;
-  return n;
+  return n == 0 && stepping ? 1 : n; // (an arpeggio between two steps still plays)
 }
 
 void CftEngine::setSustain(bool on) {
   sustain = on;
+  if (!on) for (int k = 0; k < 128; k++) if (!heldDown[k]) heldVel[k] = 0; // (the pedal holds an arpeggio's keys too)
   if (!on) for (Voice &v : voices) if (v.on && !v.down) v.damped = true;
 }
 
 void CftEngine::allNotesOff() {
   for (Voice &v : voices) v.clear();
   presses.clear();
+  std::fill(std::begin(heldVel), std::end(heldVel), 0.0);
+  std::fill(std::begin(heldDown), std::end(heldDown), false);
+  stepping = false;
 }
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
@@ -1207,7 +1215,7 @@ constexpr double MASS_SLIDE = 2;
 // free-fermion points
 int CftEngine::slideTarget(Theory t, double R) const {
   const int to = (int)std::lround(P[p::slideTo]);
-  if (keyed()) return slideTo_::spin; // (the Primaries keyboard: no flux, no mass, its ring a conformal one)
+  if (byPrimary()) return slideTo_::spin; // (the Primaries keyboard and the Arpeggio: no flux, no mass, a conformal ring)
   if (t == CIRCLE && P[p::gauge] > 0) return slideTo_::spin; // (a gauged circle holds no flux and no mass: Ring)
   const bool free = massive::kindOf(t, R) != massive::NONE;
   if (to == slideTo_::flux && t == CIRCLE && !(free && P[p::mass] > 0)) return to;
@@ -1225,16 +1233,17 @@ double CftEngine::massOf(const Voice &v, double lnTarget) const {
 }
 
 // The ring a strike on key makes now, as the controls name it.
-CftEngine::Named CftEngine::named(int key) const {
+CftEngine::Named CftEngine::named(int key, int rung) const {
   Named n;
   const Member member = memberOf(P.data());
   n.theory = member.theory; n.fixedR = member.R;
-  if (keyed()) {
-    // Keys: Primaries (2dcft-keys.h): one closed ring at the radius the controls name, and the key's own primary (none:
-    // a key past the last, silent); no strip, no gauge, no mass, no flux, no boundary state
-    n.keyed = true;
+  if (byPrimary()) {
+    // Mode: Primaries (2dcft-keys.h): one closed ring at the radius the controls name, and the key's own primary (none:
+    // a key past the last, silent); no strip, no gauge, no mass, no flux, no boundary state. Mode: Arpeggio: the key's own
+    // ring, as closed, and the step's primary (the generic theory's, whose primaries are a continuum: its T + T̄)
+    n.keyed = keyed();
     const double R = n.fixedR > 0 ? n.fixedR : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
-    const KeyField *k = keyOf(n.theory, R, key);
+    const KeyField *k = keyOf(n.theory, R, n.keyed ? key : n.theory == GENERIC ? KEY_FIRST : KEY_FIRST + 1 + std::max(0, rung));
     if (!k) { n.silent = true; n.probe = ENERGY; return n; }
     n.probe = k->probe;
     n.primary = keptPrimary(n.theory, k->probe, k->primary, KEY_CHARGE);
@@ -1346,10 +1355,20 @@ void CftEngine::follow(Voice &v, const Named &n, double dt) {
 void CftEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key > 127 || !(velocity > 0)) return;
   presses.reset(key);
+  heldVel[key] = velocity; heldDown[key] = true;
+  if (!arpeggio()) { strike(key, velocity); return; }
+  // Mode: Arpeggio: the first key of a chord starts the steps at once, and the others join in as their turns come
+  if (wasMode != mode_::arpeggio) arpeggiate(0); // (the Mode changed since the last chunk: what rang under it let go)
+  if (!stepping) { stepping = true; lastStep = -1; stepUp = 1; step(); toStep = 1 / P[p::arpRate]; }
+}
+
+// A strike on key's ring, by its own operator or (rung ≥ 0) as a step of the Arpeggio: a ring for each primary a key's
+// steps strike, so that the one before rings on (operators' strikes add up, on one ring or on several of one size).
+void CftEngine::strike(int key, double velocity, int rung) {
   lock.set((int)P[p::lock]);
-  const Named n = named(key);
+  const Named n = named(key, rung);
   Voice *v = nullptr;
-  for (Voice &x : voices) if (x.on && x.key == key) { v = &x; break; }
+  for (Voice &x : voices) if (x.on && x.key == key && x.rung == rung) { v = &x; break; }
   if (n.silent) { if (v) follow(*v, n, INFINITY); return; } // (a key past the theory's last primary plays nothing)
   if (v) follow(*v, n, INFINITY);
   else {
@@ -1359,10 +1378,10 @@ void CftEngine::noteOn(int key, double velocity) {
       for (Voice &x : voices) if (x.eps < v->eps) v = &x;
     }
     v->clear();
-    v->on = true; v->key = key;
+    v->on = true; v->key = key; v->rung = rung;
     v->K = pick(MAX_LINES, MAX_LINES / 2, MAX_LINES / 4);
     v->seed = mix(0x6366740000000000ull + 1000003ull * (uint64_t)key + strikes);
-    v->fKey = keyFreq(key) * tuningOf(P.data()).ratio(key);
+    v->fKey = v->fNote = keyFreq(key) * tuningOf(P.data()).ratio(key);
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * expr.bendOf(key);
     v->fixedR = n.fixedR;
@@ -1375,7 +1394,14 @@ void CftEngine::noteOn(int key, double velocity) {
     v->charge = n.theory == GENERIC ? generic::keptC(P[p::charge]) : 0;
     v->ring.start(n.theory, n.probe == QUENCH, n.bound, n.open, n.ends);
     v->probe = n.probe; v->primary = n.primary; v->keyed = n.keyed;
-    if (n.keyed) { v->flux = v->mass = v->gauge = 0; } // (the Primaries keyboard's ring: conformal, with no flux)
+    if (v->closed()) { v->flux = v->mass = v->gauge = 0; } // (the Primaries keyboard's ring, and the Arpeggio's: conformal, with no flux)
+  }
+  if (rung >= 0) {
+    // brought down by whole octaves until it is within Octaves of the key (a ring as many times larger)
+    const double R = onLine(n.theory) ? fd::exp(v->lnR) : 1, up = fd::log2(probeNote(modelProbe(v->probe), n.theory, R, v->primary) / arpNote(v->probe, n.theory, R));
+    const int within = (int)std::lround(P[p::arpOctaves]);
+    v->octave = within > ARP_WITHIN ? 0 : std::max(0, (int)std::floor(up + 1e-9) - within + 1);
+    v->gate = P[p::arpLength] / P[p::arpRate];
   }
   const double add = P[p::energy] * velocity * velocity;
   if (v->probe != HEAT && v->probe != QUENCH) {
@@ -1402,9 +1428,110 @@ void CftEngine::noteOn(int key, double velocity) {
   }
 }
 
+// ---- Mode: Arpeggio (2dcft-engine.h) ----
+
+int CftEngine::rungs() const {
+  const Member m = memberOf(P.data());
+  const int asked = std::max(1, (int)std::lround(P[p::arpPrimaries]));
+  if (m.theory == GENERIC) return 1; // (its T + T̄ alone)
+  const double R = m.R > 0 ? m.R : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
+  keyOf(m.theory, R, KEY_FIRST);
+  return std::clamp(keyCount - 1, 1, asked);
+}
+
+bool CftEngine::holding() const {
+  for (double v : heldVel) if (v > 0) return true;
+  return false;
+}
+
+// The next step, a strike: after the last one in its Order. A step is named by 128 × its primary + its key, so that Up
+// takes every held key at one primary before it goes on to the next, and keys that come and go leave its place alone.
+void CftEngine::step() {
+  lock.set((int)P[p::lock]);
+  const int n = rungs(), order = (int)std::lround(P[p::arpOrder]);
+  const auto held = [&](int s) { return heldVel[s % 128] > 0; };
+  const auto from = [&](int s, int by) { for (s += by; s >= 0 && s < 128 * n; s += by) if (held(s)) return s; return -1; };
+  const auto roll = [&] { return (double)(mix(dice++) >> 11) * 0x1.0p-53; };
+  int next = -1;
+  if (order == arpOrder_::up) { next = from(lastStep, 1); if (next < 0) next = from(-1, 1); }
+  else if (order == arpOrder_::down) { next = lastStep < 0 ? -1 : from(std::min(lastStep, 128 * n), -1); if (next < 0) next = from(128 * n, -1); }
+  else if (order == arpOrder_::updown) { // (its two ends once each)
+    next = from(stepUp > 0 ? lastStep : std::min(lastStep, 128 * n), stepUp);
+    if (next < 0) { stepUp = -stepUp; next = from(stepUp > 0 ? std::max(lastStep, -1) : std::min(lastStep, 128 * n), stepUp); }
+    if (next < 0) next = from(-1, 1); // (one step alone, or the keys changed)
+  } else {
+    // Random: any held key and primary, but the last step again; By heat: any held key, and each primary as often as a ring
+    // at the Ring temperature holds it, its Boltzmann factor e^(−(Δ − Δ₁)/kT) (a cold ring: the lightest alone)
+    const bool heat = order == arpOrder_::heat;
+    const Member m = memberOf(P.data());
+    const double R = m.R > 0 ? m.R : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)))), kT = P[p::ringTemp];
+    double weight[KEY_PRIMARIES], sum = 0;
+    int keys = 0;
+    for (double v : heldVel) keys += v > 0;
+    for (int r = 0; r < n; r++) {
+      const KeyField *k = heat && r > 0 ? keyOf(m.theory, R, KEY_FIRST + 1 + r) : nullptr, *one = k ? keyOf(m.theory, R, KEY_FIRST + 1) : nullptr;
+      weight[r] = !k ? 1 : kT > 0 ? fd::exp(-((k->h + k->hb) / (one->h + one->hb) - 1) / kT) : 0;
+      sum += weight[r];
+    }
+    const bool again = heat || keys * n < 2; // (By heat may strike one twice running: it is a draw)
+    for (int tries = 0; tries < 64 && next < 0 && keys > 0; tries++) {
+      double x = roll() * sum;
+      int r = 0;
+      while (r < n - 1 && x >= weight[r]) x -= weight[r++];
+      int at = (int)(roll() * keys), key = 0;
+      for (key = 0; key < 128; key++) if (heldVel[key] > 0 && at-- == 0) break;
+      if (key < 128 && (again || 128 * r + key != lastStep)) next = 128 * r + key;
+    }
+    if (next < 0) next = from(-1, 1);
+  }
+  if (next < 0) { stepping = false; return; }
+  lastStep = next;
+  strike(next % 128, heldVel[next % 128], next / 128);
+}
+
+void CftEngine::arpeggiate(double dt) {
+  const int mode = (int)std::lround(P[p::mode]);
+  if (mode != wasMode) {
+    // the Mode moved under held keys: into the Arpeggio, their rings are let go and the steps take them up; out of it, each
+    // held key keeps the ring its last step struck, which the controls now make over (follow), and the others are let go
+    const bool in = mode == mode_::arpeggio, out = wasMode == mode_::arpeggio;
+    if (in || out) for (Voice &v : voices) {
+      if (!v.on) continue;
+      bool keep = false;
+      if (out && v.rung >= 0 && heldVel[v.key] > 0 && !v.damped) {
+        keep = true;
+        for (const Voice &x : voices) keep &= !(x.on && x.key == v.key && x.rung >= 0 && x.age > v.age);
+      }
+      if (!keep) { v.down = false; v.damped = true; v.lift = 1; }
+      else { v.rung = -1; v.octave = 0; v.down = heldDown[v.key]; v.fKey = v.fNote; }
+    }
+    stepping = false;
+    if (in && holding()) { stepping = true; lastStep = -1; stepUp = 1; toStep = 0; }
+    wasMode = mode;
+  }
+  if (mode != mode_::arpeggio) return;
+  // the steps let go of once their Step length is up (the pedal keeps their dampers off, as a key's)
+  for (Voice &v : voices) {
+    if (!v.on || v.rung < 0 || !v.down) continue;
+    v.gate -= dt;
+    if (v.gate <= 0) { v.down = false; if (!sustain) v.damped = true; }
+  }
+  if (!stepping) return;
+  if (!holding()) { stepping = false; return; }
+  // (its clock keeps its time whatever the chunks; a chunk's strikes are made at its start)
+  toStep -= dt;
+  const double every = 1 / P[p::arpRate];
+  if (toStep > every) toStep = every; // (a faster Rate from now on)
+  if (toStep <= 0) { step(); toStep = std::max(toStep + every, 0.0); }
+}
+
 // Key up: the damper comes down on the ring, unless the pedal holds it off. Lift: a slow lift lets
 // it down twice as slowly, a fast one twice as fast.
 void CftEngine::noteOff(int key, double velocity) {
+  if (key < 0 || key > 127) return;
+  heldDown[key] = false;
+  if (!sustain) heldVel[key] = 0;
+  else if (arpeggio()) return; // (the pedal keeps its steps going)
   for (Voice &v : voices) {
     if (!v.on || v.key != key || !v.down) continue;
     v.down = false;
@@ -1414,14 +1541,24 @@ void CftEngine::noteOff(int key, double velocity) {
 }
 
 void CftEngine::frame() {
-  int left = voiceCount();
+  int left = 0;
+  for (const Voice &v : voices) left += v.on;
   if (left == 0 && told) return;
   told = left == 0;
   Message m;
   m.type = kFrame;
   int c = 0;
+  // the last struck first: the Arpeggio's rings, a key's each, in the order the page is to show them
+  const Voice *order[kMaxVoices];
+  int rings = 0;
   for (const Voice &v : voices) {
     if (!v.on) continue;
+    int i = rings++;
+    while (i > 0 && order[i - 1]->age < v.age) { order[i] = order[i - 1]; i--; }
+    order[i] = &v;
+  }
+  for (int r = 0; r < rings; r++) {
+    const Voice &v = *order[r];
     const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.crossed ? -v.ring.omega : v.ring.omega,
                                        v.ring.open ? strip::endCode(v.ring.ends.a) : boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux, v.ring.open ? strip::endCode(v.ring.ends.b) : 0};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
@@ -1456,15 +1593,20 @@ void CftEngine::chunk(float *L, float *R, int n) {
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
   lock.set((int)P[p::lock]); // the Radius's rational lock (its table built again only when it changes)
-  const Named asNamed = named(-1); // (what the controls name for every key: named)
+  arpeggiate(dt);
+  const bool arp = arpeggio();
+  const Named asNamed = arp ? Named{} : named(-1); // (what the controls name for every key: named)
   for (Voice &v : voices) {
     if (!v.on) continue;
     // what it is, as the controls name it now (follow)
     // (on the Primaries keyboard each key names its own; a held key on the lines keeps its primary as the radius moves,
     // its pitch gliding with its Δ, until it is struck again: a strike plays what the key is then)
-    if (asNamed.keyed) {
-      Named n = named(v.key);
-      if (v.keyed && !v.silent && n.theory == v.ring.theory && n.fixedR == v.fixedR && onLine(n.theory)) { n.probe = v.probe; n.primary = v.primary; n.silent = false; }
+    // (an Arpeggio's step its own primary, kept so too as the radius moves; and what a change of the Mode has let go of
+    // fades out as it is: arpeggiate)
+    if (arp != (v.rung >= 0)) {
+    } else if (asNamed.keyed || arp) {
+      Named n = named(v.key, v.rung);
+      if (v.closed() && !v.silent && n.theory == v.ring.theory && n.fixedR == v.fixedR && onLine(n.theory)) { n.probe = v.probe; n.primary = v.primary; n.silent = false; }
       follow(v, n, dt);
     } else follow(v, asNamed.bySlide ? named(v.key) : asNamed, dt);
     // the radius, the rim speed (Rotation, or the note's own slide) and the size, gliding; the
@@ -1473,13 +1615,13 @@ void CftEngine::chunk(float *L, float *R, int n) {
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
     const int to = slideTarget(v.ring.theory, fd::exp(lnTarget));
     v.omega = glideTo(v.omega, std::clamp(P[p::rotation] + slideSpin(v.key, to), -OMEGA_MAX, OMEGA_MAX), dt, R_GLIDE);
-    const double fluxTo = v.keyed ? 0 : P[p::flux] + slideFlux(v.key, to);
+    const double fluxTo = v.closed() ? 0 : P[p::flux] + slideFlux(v.key, to);
     v.flux = glideTo(v.flux, fluxTo, dt, R_GLIDE);
     if (std::fabs(v.flux - fluxTo) < FLUX_LAND) v.flux = fluxTo;
-    const double massTo = v.keyed ? 0 : P[p::mass] + slideMass(v.key, to);
+    const double massTo = v.closed() ? 0 : P[p::mass] + slideMass(v.key, to);
     v.mass = glideTo(v.mass, massTo, dt, R_GLIDE);
     if (std::fabs(v.mass - massTo) < MASS_LAND) v.mass = massTo;
-    const double gaugeTo = v.keyed ? 0 : P[p::gauge];
+    const double gaugeTo = v.closed() ? 0 : P[p::gauge];
     v.gauge = glideTo(v.gauge, gaugeTo, dt, R_GLIDE);
     if (std::fabs(v.gauge - gaugeTo) < GAUGE_LAND) v.gauge = gaugeTo;
     if (v.ring.theory == GENERIC) { // (its c, in ln c as the radius in ln R; landing on it, so that its spectrum stops being made again)
@@ -1527,6 +1669,8 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1;
       const double note = probeNote(modelProbe(v.probe), t, R, v.primary);
       if (v.keyed) v.fKey = note * P[p::ringNote];
+      // (a step of the Arpeggio: its primary's Δ over the lightest's on the key's note)
+      if (v.rung >= 0) v.fKey = v.fNote * note / arpNote(v.probe, t, R) * std::ldexp(1.0, -v.octave);
       const double f0 = v.fKey * v.bend, tauTo = v.keyed ? P[p::pulse] * note : P[p::pulse];
       if (v.keyed) rate = note / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0);
       if (v.tau != tauTo) {
@@ -1554,14 +1698,15 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp];
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
       const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      const int opL = v.keyed ? (int)EAR_SAME : earOpOf(earL, v.probe, t), opR = v.keyed ? (int)EAR_SAME : earOpOf(earR, v.probe, t); // (a key's pickups hear its own operator)
+      const int opL = v.closed() ? (int)EAR_SAME : earOpOf(earL, v.probe, t), opR = v.closed() ? (int)EAR_SAME : earOpOf(earR, v.probe, t); // (a key's pickups hear its own operator)
       const Ear ears[2] = {{-thetaL, readL, opL}, {thetaR, readR, opR, mirrored && mirrorFlips(readL, opL)}};
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC || v.tau != v.specTau) && (chunks + turn) % every == 0)) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge; v.specTau = v.tau;
       }
       const double Rs = v.specR;
       // (the Ring temperature in quanta of kTUnit's Δ; on the Primaries keyboard, of the Ring note: every key's ring as warm)
-      const double kTs = v.keyed ? v.specKT / kTUnit(v.probe, t, Rs, v.primary) : v.specKT;
+      // (and in the Arpeggio, of the lightest's: the orbifold's ∂X∂̄X, whose own quanta are heavier, on a ring as warm)
+      const double kTs = v.keyed ? v.specKT / kTUnit(v.probe, t, Rs, v.primary) : v.rung >= 0 ? v.specKT * arpNote(v.probe, t, Rs) / kTUnit(v.probe, t, Rs, v.primary) : v.specKT;
       const ProbeSpectrum &S = spectrumOf(v.probe, t, Rs, probeBeta(v.probe, t, Rs, kTs, v.specOm, v.primary), v.specOm, v.specEars, v.primary, v.specTau, v.specA, v.fKey, v.specC);
       double total = 0;
       k = probeRingLines(S, R, note, f0, fmax, v.eps, v.cooled, v.tau / f0, v.K, scratch, {keys, freqs, amps, cpsi, spsi, lre, lim}, &total, a);

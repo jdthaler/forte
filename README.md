@@ -488,7 +488,9 @@ between the two, all the way to either end, or fold either away with the
 chevron at the end of its bar. The few you reach for mid-phrase (the
 volume, the computer keys' velocity, a pedal) sit in the keyboard's own
 bar, right above the keys, each with its name and its value.
-Explanations wait behind ⓘ buttons. The button at the left of that bar
+Explanations wait behind ⓘ buttons: each opens in a small window over the
+page, one at a time, and stays while you play and move what it explains, until
+you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the left of that bar
 folds the keys away when a MIDI keyboard is doing the playing (the computer
 keys still play), and brings them back.
 
