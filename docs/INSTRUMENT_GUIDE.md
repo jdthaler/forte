@@ -101,6 +101,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `rise-sysex.js` | the RISE's settings over SysEx, as ROLI Dashboard reads and writes them (the protocol [GRAB](https://github.com/demixme/GRAB) decoded): the identify message and its reply parsed, one setting's `3D` message, the MIDI-mode, Press, octave and transpose RPNs and NRPNs, and `forForte()`, what *Set up for Forte* sends. Bytes only: `rise.js` does the sending. |
 | `mpe.js` | MPE (MIDI Polyphonic Expression), message for message as the plugins' `forte/mpe.h`: zones from the MPE Configuration Message, member channels' bend (±48 semitones unless RPN 0 says otherwise), pressure and CC74, the Auto/On/Off mode, and `bendRatio`, a note's bend along the keyboard's tuning. |
 | `focus.js` | who gets a key press: a control reached with Tab keeps the keys it uses (Space ticks a stop, arrows move a slider); one last touched with the mouse or a finger hands them back to the instrument. Every page's key handler asks `controlOwns(e)` first. After a click or a change, `unfocus(el)` lets go of the focus only if the pointer gave it: a control reached with Tab keeps it, so Tab goes on to the next one and a screen reader keeps its place. |
+| `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be an element (a view's `.caption`): the window follows it as the page rewrites it. |
 | `songs.js`, `midifile.js` | **♪ Songs**: a song from a MIDI file played live on the page's instrument (Forte's own, in `songs/`, written by `tools/make-songs.mjs`, or a `.mid` opened or dropped on the page). `midifile.js` reads and writes Standard MIDI Files and chooses what a page plays of one (`playable`, `fit`); `songs.js` plays it through `midi.js` `createInput` into the handler the page gave `pageMIDI`, so it plays exactly as a MIDI keyboard would. `nav.js` brings it to every page; a page with its own MIDI handling calls `pageMIDI({ onMIDI, controllers })` once as it builds itself, as `shell.js` does |
 | `tour.js` | the guided tour of an instrument's physics: *Tour* in the header, before How it works, and the card that steps through `<slug>-tour.js` ("The guided tour", below) |
 | `backing.js` | **PI Requests**: a 1980s home keyboard's rhythm box and auto-accompaniment (preset rhythms, Start, Synchro, Fill in, tempo, bass and chords from the left hand's chord below middle C), in a group of its own after the instrument's. Page only: Web Audio nodes into the output's limiter, settings kept in the browser, in no preset or link, nothing in the plugins. A page calls `attachBacking(shell, { id, styles, about })` and passes its `onNoteOn` and `onPanic` on (`noteOn()`, `stop()`); ABRACADABRA and CUORE have it, with their experiments' own rhythms (the pulse tube, the Mediterranean). |
@@ -507,12 +508,13 @@ and say which in the footer help.
   one stacks them; a short last row stretches across. At first only the cards
   marked `data-perform` (one or two: `test/site-tests.mjs` checks) are on,
   and their toggles come first. A card's `.caption` waits behind an ⓘ in
-  its title.
+  its title, and opens in a small window beside the view (`shared/info.js`).
 - **The Controls panel**, `#controls`. A card marked `data-control` is a
   control surface, not a view (the organ's drawbars and switches): it
   heads the panel, with a toggle of its own named by its `data-view`.
   Then the parameters, grouped (the groups side by side), where each hint
-  waits behind an ⓘ.
+  waits behind an ⓘ, which opens it in the same small window, one at a
+  time, without moving the page.
 - **The keyboard bar and the keys** (`shared/keyboard.js`: multi-touch,
   glissando across the keys, aftertouch from leaning on a held key along
   its length or from Pencil pressure). As many keys as fit the width at the
