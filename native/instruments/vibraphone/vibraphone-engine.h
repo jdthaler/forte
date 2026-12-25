@@ -18,6 +18,7 @@
 #include <memory>
 
 #include "forte/background.h"
+#include "forte/damper.h"
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/lift.h"
@@ -51,7 +52,8 @@ class VibraphoneEngine : public Engine {
   // Glide: a hard mallet pressed on the bar and dragged along it: up to a semitone flat
   void noteBend(double ratio, int key) override { own.setBend(ratio, key); }
   void pressure(double value, int key) override { presses.set(value, key); } // a bow drawn on the bar's end: the note swells and holds
-  void setSustain(bool on) override { sustain = on; }
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override { pedal.x = x; } // part way down, the felt rests partly on what it damps (forte/damper.h)
   void allNotesOff() override;
   int voiceCount() const override { return nVoices; }
   void process(float *L, float *R, int n) override;
@@ -82,6 +84,8 @@ class VibraphoneEngine : public Engine {
     double Fmax = 0, lastContactMs = 0;
     bool released = false;
     double damp = 0, dampSet = -1;
+    double dampAt = 0;    // the fundamental's shape under the damper
+    double swing() const; // m: how far the bar swings there (forte/damper.h)
     // Press (forte/press.h): a bow drawn across the bar's end, a sustainer there (its friction feeds
     // the bar's motion in step with it until the bow's grip saturates), tuned on the fundamental
     // once the mallet has left (tuneNow), at its decay with its tube (sigEff); we: each mode's
@@ -134,7 +138,7 @@ class VibraphoneEngine : public Engine {
   // the knobs that glide: gap (m), detune, temp, cd, tubes, twist, shaft2
   enum { gGap, gDetune, gTemp, gCd, gTubes, gTwist, gShaft2, gCount };
   std::array<double, gCount> S{}, T{};
-  bool sustain = false;
+  DamperPedal pedal;
   // the bars' version: a new one when the depth or the tuning changes; its snapshot (a ring, read
   // by the builder) holds what that version's bars are cut for
   uint64_t version = 0;

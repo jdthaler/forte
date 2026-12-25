@@ -61,11 +61,11 @@ export class Player {
     if (this.I.space === 'hold' && this.sustained) { this.latched.add(key); return; }
     this.engine.noteOff(key, vel);
   }
-  // Space or CC64: the damper ('sustain') or the latch ('hold')
-  pedal(on) {
-    this.sustained = on;
-    if (this.I.space === 'sustain') this.engine.setSustain?.(on);
-    if (this.I.space === 'hold' && !on) { for (const k of this.latched) this.engine.noteOff(k); this.latched.clear(); }
+  // Space (true, false) or CC64 (0 … 1, where it stands): the damper ('sustain') or the latch ('hold')
+  pedal(at) {
+    this.sustained = at >= 0.5;
+    if (this.I.space === 'sustain') this.engine.setSustain?.(at);
+    if (this.I.space === 'hold' && !this.sustained) { for (const k of this.latched) this.engine.noteOff(k); this.latched.clear(); }
   }
   // CC1, 0..127: rest = the parameter's default, full = its maximum (or the descriptor's max)
   modWheel(v) {
@@ -97,7 +97,7 @@ export class Player {
   }
   panic() { this.latched.clear(); this.sustained = false; this.engine.allNotesOff?.(); }
 
-  // Play `events` for `seconds`: [t, 'on', key, vel] | [t, 'off', key] | [t, 'pedal', bool] |
+  // Play `events` for `seconds`: [t, 'on', key, vel] | [t, 'off', key] | [t, 'pedal', bool or 0..1] |
   // [t, 'wheel', 0..127] | [t, 'cc', n, 0..127] | [t, 'pressure', value, key?] | [t, 'notePressure', value, key]
   // (a note's own, as MPE sends it) | [t, 'bend', value] |
   // [t, 'noteBend', key, semitones] | [t, 'slide', key, −1..1] | [t, 'param', id, value] | [t, 'preset', i]

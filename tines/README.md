@@ -66,6 +66,23 @@ the coil is heard as a soft thump rather than a click. The tine, tone-bar,
 hammer and damping sliders rebuild the key's modes, so you hear them from
 the next note.
 
+**Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to
+127), the felts can rest part way, and a note dies away slowly under them
+instead of stopping. One whose tine swings wide enough to reach the felt is
+braked until it falls short of it, and then rings on, as Lehtonen, Askenfelt
+and Välimäki measured on a grand piano's strings
+([2009](https://doi.org/10.1121/1.3162438)). The first three tenths of the
+pedal's travel are free; from there to seven tenths it takes up the weight
+that presses the felts 0.5 mm into the tines, and then it lifts them clear.
+The felt is a hammer's, F = K [δ³ + α d(δ³)/dt], so what it takes from a small
+swing falls as the square of what is left of its compression, and once clear
+it takes only from a swing wide enough to reach it: the damper's rate is
+multiplied by (1/π) ∫ cos²θ (a sin θ − h)² dθ over the contact, h the felt's
+face over the tine at rest and a the swing there, in units of those 0.5 mm.
+The 0.5 mm and the shares of the travel are choices, and the felt's stiffness,
+which would sharpen the tine a little while it touches, is left out. Space,
+and a pedal that is only a switch, send the ends alone.
+
 **Electrical and amp.** About 1 H of pickup coils against the cable
 capacitance makes a resonant low-pass (≈5 kHz with 1 nF). After that come the
 Suitcase-style stereo vibrato (an auto-pan), a soft-clipping power amp, a

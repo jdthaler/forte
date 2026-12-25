@@ -477,6 +477,17 @@ TEST("plugin: a foot controller: CC80 is the sustain pedal, CC81 the sostenuto, 
   auto S = s.run(24000, 128, sev);
   CHECK(peak(S, 14400, 19200) > 0.001);
 }
+TEST("plugin: a continuous sustain pedal is a switch where the dampers have no part way: up to 63 it is up, from 64 down") {
+  auto left = [](int cc) {
+    Instance in(48000);
+    Events ev;
+    ev.midi(0, 0xb0, 64, (uint8_t)cc);
+    ev.midi(10, 0x90, 64, 100);
+    ev.midi(4800, 0x80, 64, 0);
+    return peak(in.run(24000, 128, ev), 19200, 24000);
+  };
+  CHECK(left(63) == left(0) && left(64) == left(127) && left(127) > 10 * left(0));
+}
 TEST("plugin: the volume (CC7) and expression (CC11) pedals turn the output down, (v/127)² each, smoothly; full until they move") {
   auto run = [](std::initializer_list<std::pair<int, int>> ccs) {
     Instance in(48000);

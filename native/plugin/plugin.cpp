@@ -161,7 +161,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
   std::atomic<int> partShift{0}; // in the Forte app, how far its part's octave moves the MIDI keys (Suite::Zone; the Suite moves the window's)
   uint8_t sounding[128]{};
   bool latched[128]{};
-  bool sustain = false;
+  bool sustain = false; // the sustain pedal, half way down or more
+  double pedalAt = 0;   // where it stands, 0 (up) to 1 (down)
   bool sostenuto = false, soft = false;
   bool caught[128]{};   // the keys sounding when the sostenuto pedal went down: they keep sounding
   bool sostHeld[128]{}; // let go while caught: the sostenuto holds them
@@ -452,11 +453,14 @@ struct Plugin : Instance, MpeDecoder::Sink {
       if (sostHeld[k]) { sostHeld[k] = false; if (!sounding[k]) release(k, -1); }
     }
   }
-  void pedal(bool on) {
-    if (on == sustain) return;
-    sustain = on;
-    if (I.space == Space::sustain && engine) engine->setSustain(on);
-    if (I.space == Space::hold && !on)
+  // the sustain pedal, 0 (up) to 1 (down): an engine whose dampers can rest part way takes where it
+  // stands (forte/damper.h); all else is on from half way
+  void pedal(double at) {
+    const bool on = at >= 0.5, turned = on != sustain;
+    if (at == pedalAt) return;
+    pedalAt = at; sustain = on;
+    if (I.space == Space::sustain && engine) engine->setPedal(at);
+    if (I.space == Space::hold && turned && !on)
       for (int k = 0; k < 128; k++) if (latched[k]) { latched[k] = false; if (engine) engine->noteOff(k, -1); }
   }
   void panic() {
@@ -465,7 +469,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     std::memset(moved, -1, sizeof moved);
     std::memset(pressed, 0, sizeof pressed);
     sostenuto = false; soft = false;
-    if (sustain) pedal(false);
+    pedal(0);
     if (engine) engine->allNotesOff();
   }
   double levelTarget() const { const double a = volumePedal / 127.0, b = expressionPedal / 127.0; return a * a * b * b; }
@@ -640,7 +644,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     else if (cmd == 0x80 || cmd == 0x90) noteOff(ch, d[1], cmd == 0x80 ? d[2] / 127.0 : -1);
     else if (cmd == 0xb0) {
       const int cc = mapped(d[1]) ? d[1] : footSwitch(d[1]);
-      if (cc == 64 && I.space != Space::none) pedal(d[2] >= 64);
+      if (cc == 64 && I.space != Space::none) pedal(d[2] / 127.0);
       else if (cc == 66 && !mapped(66)) sostenutoPedal(d[2] >= 64);
       else if (cc == 67 && !mapped(67)) soft = d[2] >= 64;
       else if (cc == 1 && I.modWheel >= 0) modWheel(d[2], out);
@@ -820,7 +824,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
       case UiEvent::on: noteOn(0, e.i, e.v, false); break;
       case UiEvent::off: noteOff(0, e.i, -1); break;
       case UiEvent::pedal:
-        if (I.space != Space::none) pedal(e.v > 0);
+        if (I.space != Space::none) pedal(e.v > 0 ? 1 : 0);
         else if (spaceSwitch()) controller(64, e.v > 0 ? 127 : 0, out);
         break;
       case UiEvent::pressure: pressure(e.v, e.i); break;
@@ -1491,7 +1495,6 @@ bool pluginActivate(const clap_plugin_t *p, double fs, uint32_t, uint32_t) {
   s->level = s->levelTarget();
   s->swap = {};
   s->panic();
-  if (s->I.space == Space::sustain) s->engine->setSustain(false);
   s->dirty = true;
   return true;
 }

@@ -82,7 +82,7 @@ void PianoEngine::Voice::start(PianoEngine &eng, int key_, const VoiceData &d, i
   outH = d.outH * OUT_SCALE;
   hasDamper = d.hasDamper;
   damperSigma = eng.P[p::damper];
-  liftK = 1;
+  liftK = 1; grip = 1;
   computeDamped();
   setPan(eng, true);
   startLong(eng, d);
@@ -137,6 +137,7 @@ void PianoEngine::Voice::startLong(const PianoEngine &eng, const VoiceData &d) {
 
 void PianoEngine::Voice::computeDamped() {
   const double extra = killing ? KILL_SIGMA : damperSigma / liftK; // a slow lift lowers the damper gently
+  if (!killing && grip < 1) { for (int i = 0; i < N; i++) drawIn(a1[i], a2[i], extra * grip * k, a1d[i], a2d[i]); return; }
   for (int i = 0; i < N; i++) {
     const double s = sig[i] + extra, o = om[i] * bent;
     const double r = std::exp(-s * k);
@@ -188,7 +189,19 @@ void PianoEngine::Voice::setPan(const PianoEngine &eng, bool snap) {
 }
 
 void PianoEngine::Voice::updateDamping(const PianoEngine &eng) {
-  damped = killing || (!keyDown && !eng.sustain && hasDamper);
+  if (killing) { damped = true; return; }
+  const bool off = keyDown || eng.sustain || !hasDamper;
+  const double g = off || eng.pedal.up() ? 1 : eng.pedal.grip(swing());
+  if (g != grip) { grip = g; computeDamped(); }
+  damped = !off && g > 0;
+}
+
+// Σ w q is the strings' mean displacement under the hammer (each w a string's shape there / ν), so a
+// string swings by √(ν Σ w² B²), B each mode's amplitude.
+double PianoEngine::Voice::swing() const {
+  double s = 0;
+  for (int i = 0; i < N; i++) if (wN[i] != 0) { const double B = wN[i] * twoPoleAmplitude(q[i], q1[i], a1[i], a2[i]); s += B * B; }
+  return std::sqrt(nu * s);
 }
 
 void PianoEngine::Voice::kill() {
@@ -412,7 +425,7 @@ void PianoEngine::Voice::render(float *L, float *R, int n, PianoEngine &eng) {
     return;
   }
   if (!hammerOn) {
-    const double thr = damped ? 1e-4 : eng.pick(1e-5, 2e-5, 5e-5); // (Quality: a fading voice goes sooner)
+    const double thr = damped && grip >= 1 ? 1e-4 : eng.pick(1e-5, 2e-5, 5e-5); // (Quality: a fading voice goes sooner)
     quiet = pk < thr ? quiet + 1 : 0;
     if (quiet > 30) dead = true;
   }
@@ -583,9 +596,11 @@ void PianoEngine::noteOff(int key, double velocity) {
   if (Voice *v = byKey[key]) { v->keyDown = false; v->lifted(liftScale(velocity)); v->updateDamping(*this); }
 }
 
-void PianoEngine::setSustain(bool on) {
-  sustain = on;
-  for (int i = 0; i < nVoices; i++) { if (!on) voices[i]->lifted(1); voices[i]->updateDamping(*this); } // the pedal's dampers fall as they always did
+void PianoEngine::setPedal(double x) {
+  pedal.x = x;
+  const bool falls = sustain && !pedal.down();
+  sustain = pedal.down();
+  for (int i = 0; i < nVoices; i++) { if (falls) voices[i]->lifted(1); voices[i]->updateDamping(*this); } // the pedal's dampers fall as they always did
 }
 
 void PianoEngine::allNotesOff() {
@@ -654,6 +669,7 @@ void PianoEngine::process(float *L, float *R, int n) {
     for (int i = 0; i < nVoices; i++) {
       Voice &v = *voices[i];
       if (v.dead) continue;
+      if (pedal.part()) v.updateDamping(*this); // the felt part way off: what it still reaches
       v.press.follow(v.keyDown ? presses.of(v.key) : 0, m, fs); // Press: the sustainer, while the key is held (render)
       if (const double to = expr.bendOf(v.key); v.bent != to) v.retune(glideTo(v.bent, to, m / fs, BEND_T)); // Glide
       v.render(L + off, R + off, m, *this);
@@ -761,7 +777,7 @@ void PianoEngine::symRun(float *L, float *R, int n, const double *GV, const doub
     for (int key = KEY_LO; key <= KEY_HI && still; key++) still = sym.silent(key);
     if (still) return;
   }
-  for (int key = KEY_LO; key <= KEY_HI; key++) sym.damp(key, off || !(sustain || down[key] || !symDamper[key]));
+  for (int key = KEY_LO; key <= KEY_HI; key++) sym.damp(key, off || !(sustain || down[key] || !symDamper[key]), off ? 1 : pedal.grip(0));
   bool any = false;
   symStamp++;
   std::fill(tV.begin(), tV.begin() + n, 0.0); std::fill(tH.begin(), tH.begin() + n, 0.0);

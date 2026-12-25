@@ -99,10 +99,10 @@ function drawString() {
   ctx.fillRect(x0 - 6, yc - 12, 6, 24); ctx.fillRect(x1, yc - 12, 6, 24);
   ctx.textAlign = 'left'; ctx.fillText('front', x0 - 6, yc + 26); ctx.textAlign = 'right'; ctx.fillText('bridge', x1 + 6, yc + 26);
   // the dampers, over the strings just past the hammer, lifted while the key or the pedal holds them
-  const up = (st && st.keyDown) || shell.sustain || !str.damper;
+  const lift = (st && st.keyDown) || !str.damper ? 1 : shell.pedal;
   const xd = X(str.xh + 0.06);
-  ctx.fillStyle = up ? css('--grid') : '#8a8a8a';
-  if (str.damper) ctx.fillRect(xd - 9, yc - (up ? 34 : 14), 18, 10);
+  ctx.fillStyle = lift > 0.5 ? css('--grid') : '#8a8a8a';
+  if (str.damper) ctx.fillRect(xd - 9, yc - 14 - 20 * lift, 18, 10);
   // the coil: a copper winding over the strings, glowing with its current
   const glow = st ? Math.min(1, st.current / 1.5) : 0, xa = X(str.xa), cw = Math.max(10, (M.COIL_W / str.L) * (x1 - x0));
   if (glow > 0.01) { const g = ctx.createRadialGradient(xa, yc - 30, 2, xa, yc - 30, 50); g.addColorStop(0, `rgba(232,178,92,${0.55 * glow})`); g.addColorStop(1, 'rgba(232,178,92,0)'); ctx.fillStyle = g; ctx.fillRect(xa - 60, yc - 90, 120, 120); }

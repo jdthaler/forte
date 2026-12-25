@@ -12,6 +12,7 @@
 #include "forte/background.h"
 #include "forte/chain.h"
 #include "forte/convolver.h"
+#include "forte/damper.h"
 #include "forte/denormals.h"
 #include "forte/dsp.h"
 #include "forte/guard.h"
@@ -267,6 +268,50 @@ TEST("chain: a tone at or above Nyquist passes the sound unchanged, as Web Audio
   double y = 0;
   for (int i = 0; i < 8000; i++) y = f.run(1);
   CHECK_NEAR(y, 1, 1e-9);
+}
+
+TEST("damper: a felt part way (feltGrip) takes from a swing what a felt F = K [\xce\xb4\xc2\xb3 + \xce\xb1 d(\xce\xb4\xc2\xb3)/dt] integrated in time does") {
+  // x'' = -w^2 x - k (d^3 + alpha 3 d^2 d'), d = x - h in contact, in the felt's compressions at rest;
+  // the whole damper's rate is sigma = k alpha 3 / 2
+  const double w = 2 * std::numbers::pi, k = 0.02, sigma = 0.02, alpha = 2 * sigma / (3 * k);
+  auto acc = [&](double x, double v, double h) {
+    const double d = std::max(0.0, x - h);
+    return -w * w * x - k * (d * d * d + alpha * 3 * d * d * v);
+  };
+  double worst = 0;
+  for (const auto [h, a0] : {std::pair{-0.9, 0.05}, {-0.6, 0.3}, {-0.6, 1.4}, {-0.2, 1.5}, {0.0, 1.0}, {0.4, 1.6}, {1.5, 2.6}, {2.0, 1.9}}) {
+    const double dt = 1.0 / 400; // of a period, for 30 of them (RK4)
+    double x = 0, v = a0 * w;
+    for (int i = 0; i < 400 * 30; i++) {
+      const double k1 = v, l1 = acc(x, v, h), k2 = v + 0.5 * dt * l1, l2 = acc(x + 0.5 * dt * k1, k2, h);
+      const double k3 = v + 0.5 * dt * l2, l3 = acc(x + 0.5 * dt * k2, k3, h), k4 = v + dt * l3, l4 = acc(x + dt * k3, k4, h);
+      x += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); v += dt / 6 * (l1 + 2 * l2 + 2 * l3 + l4);
+    }
+    // its amplitude by its energy, out of the felt, at the last crossing it can be read
+    while (x > h) { v += dt * acc(x, v, h); x += dt * v; if (h < 0 && x < 0) break; }
+    const double got = std::log(a0 / std::hypot(x, v / w));
+    double a = a0;
+    for (int i = 0; i < 3000; i++) a -= 0.01 * sigma * feltGrip(h, a) * a;
+    const double want = std::log(a0 / a);
+    worst = std::max(worst, std::fabs(got - want));
+    CHECK_NEAR(got, want, 0.02 * want + 0.004);
+  }
+  std::printf("       (the furthest apart, %.4f nepers after 30 periods)\n", worst);
+}
+TEST("damper: the pedal's travel: free, then the felts' weight comes up, then they clear; the ends are a switch's") {
+  DamperPedal p;
+  double last = 1;
+  for (int cc = 0; cc < 128; cc++) {
+    p.x = cc / 127.0;
+    const double g = p.grip(0);
+    CHECK(g <= last && g >= 0);
+    CHECK((g == 1) == (p.x <= DamperPedal::TAKE));       // up: the whole damper
+    CHECK((g == 0) == (p.x >= DamperPedal::CLEAR));      // clear of what is still
+    if (p.x >= DamperPedal::DOWN) CHECK(p.grip(1) == 0); // down: clear of any swing
+    last = g;
+  }
+  p.x = 0.75;
+  CHECK(p.grip(0.1 * DamperPedal::SINK) == 0 && p.grip(3 * DamperPedal::SINK) > 0); // a wide swing reaches them
 }
 
 TEST("sympathetic: strings tuned alike trade their energy through the bridge and make none; a group never feels its own voice") {
