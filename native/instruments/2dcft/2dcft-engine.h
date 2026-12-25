@@ -211,7 +211,7 @@ constexpr double F_LOW = 20; // Hz: a probe's lines under this are not played (a
 constexpr double LEVEL_MAX = 100; // the pickups are levelled by at most this, 40 dB (probeRingLines)
 struct ProbeSpectrum {
   Probe probe = HEAT;
-  Primary primary;   // PRIMARY's operator
+  Operator primary;  // PRIMARY's operator
   Theory theory = CIRCLE;
   double R = -1, beta = 0, omega = 0;
   double theta = 0;  // the angle its lines' xa and xe were made at (a pickup's, to save making them again there)
@@ -229,9 +229,16 @@ struct ProbeSpectrum {
   ProbeSpectrum() : lines(PROBE_LINES) { for (int e = 0; e < 2; e++) { g[e].resize(PROBE_LINES); ref[e].resize(PROBE_LINES); } }
 };
 // What pickupWeights works in, allocated once: a spectrum's lines made again at another angle, and their weights there
+// (and for a pair O + Ō, 2dcft-keys.h, its mirror image's lines and the two's together: at most `max` of each)
+constexpr int CROSS_LINES = 1024; // the warm orbifold's ⟨O Ō⟩ (warm::cosineSectors: 511 of the trace with g, 64 of the twisted sectors)
+struct PairWork {
+  std::vector<ProbeLine> mirror, sum;
+  explicit PairWork(int max = PROBE_LINES) : mirror(max), sum(2 * max + CROSS_LINES) {}
+};
 struct EarWork {
   std::vector<ProbeLine> lines;
   std::vector<std::complex<double>> x, xp, xm;
+  PairWork pair;
   EarWork() : lines(PROBE_LINES), x(PROBE_LINES), xp(PROBE_LINES), xm(PROBE_LINES) {}
 };
 // S's pickups' weights (S.g, S.ref) on its lines, from S.ears (note: the Δ on the note, which a descendant's
@@ -242,8 +249,13 @@ struct EarWork {
 // T̄ (2dcft-engine.cpp pickupWeights).
 void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew);
 // S's probe's lines (2dcft-model.h probeLines) at the angle theta, up to S.D, into out (PROBE_LINES): the model's, or on
-// the generic theory T + T̄'s at its c (2dcft-generic.h energyLines)
-int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWork &work, double reach);
+// the generic theory T + T̄'s at its c (2dcft-generic.h energyLines), or a pair of primaries' (pairLines)
+int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWork &work, PairWork &pw, double reach);
+// The lines of a pair's sum (O + Ō)/√2 (2dcft-keys.h Operator), as probeLines gives one primary's, each O's own: O's and
+// its mirror image's, half each, and the warm orbifold's ⟨O Ō⟩ (crossSectors); `max` of them at most (pw's). (No flux: a
+// pair is the Primaries keyboard's, whose ring has none.)
+int pairLines(Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, PairWork &pw,
+              double *dc, const Primary &q, double reach);
 // what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
 double reachOf(double tau, double note);
 // How far a warm ring's lines past the circle are made (the orbifold's and the Ising model's operators, but the modulus):
@@ -298,9 +310,9 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
 // PRIMARY's operator as a ring of theory t keeps it: m and n on the lines ((m, n) and (−m, −n) one on the orbifold),
 // the sector there, the index elsewhere (held to the theory's list); the default when not that probe. (m and n held to
 // ±charge: the controls' PRIMARY_CHARGE, a key's of the Primaries keyboard KEY_CHARGE)
-Primary keptPrimary(Theory t, Probe p, const Primary &q, int charge = PRIMARY_CHARGE);
-// and as one number a float holds exactly: m + 128 + 256(n + 128) + 65536 sector + 196608 index
-double primaryCode(const Primary &q);
+Operator keptPrimary(Theory t, Probe p, const Operator &q, int charge = PRIMARY_CHARGE);
+// and as one number a float holds exactly: m + 128 + 256(n + 128) + 65536 sectorCode + 262144 index
+double primaryCode(const Operator &q);
 // a boundary state as one number a float holds exactly: neumann + 2r + 64s + 2048 × round(1024 at)
 double boundaryCode(const Boundary &b);
 constexpr double FRAME_T = 1.0 / 30;
@@ -334,7 +346,7 @@ class CftEngine : public Engine {
     double eps = 0;      // its energy, in quanta of its lightest state
     double lift = 1;     // its damper's time over the control's (Lift)
     Probe probe = HEAT;  // what struck it
-    Primary primary;     // and, a primary, which
+    Operator primary;    // and, a primary, which
     bool keyed = false;  // a key of the Primaries keyboard (Keys: Primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
     bool silent = false; // and one whose key has gone past the theory's last primary (its radius moved): fading out
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
@@ -389,7 +401,7 @@ class CftEngine : public Engine {
     Theory theory = CIRCLE;
     double fixedR = 0;
     Probe probe = HEAT;
-    Primary primary;
+    Operator primary;
     Boundary bound;
     bool open = false;
     strip::Ends ends;
@@ -411,7 +423,7 @@ class CftEngine : public Engine {
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
   // anything else named makes it over into the ring a strike would make now, holding the energy it holds.
   void follow(Voice &v, const Named &n, double dt);
-  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
+  const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Operator &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
   // a note's own slide (MPE) on its ring, signed (up the key or down): added to Rotation, or (A slide moves: Flux) to the flux, half a quantum more or less at the key's ends,
   // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
   int slideTarget(Theory t, double R) const;

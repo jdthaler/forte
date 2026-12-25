@@ -407,15 +407,16 @@ const PRIMARY_NAMES = {
 const close = (a, b) => Math.abs(a - b) < 1e-7;
 // A key's name on the Primaries keyboard (Keys: Primaries; 2dcft-main.js keyNames, from the model's keys, 2dcft-keys.h):
 // 𝟙 for the identity's, a primary's symbol where it has one (σ, ε …; the orbifold's twist fields σ and τ and its ∂X∂̄X),
-// else its Δ, a fraction where it is one with a denominator up to 99, with ⁺ or ⁻ for the sign of its spin
+// else its Δ, a fraction where it is one with a denominator up to 99. A primary with spin shares its key with its mirror
+// image, which the key adds to it: W+W̄, or Δ with ± for the two signs of its spin
 export const keyName = (t, k) => {
   if (k.probe === 'energy') return '𝟙';
   if (k.probe === 'modulus') return '∂X∂̄X';
   if (t === 'orbifold' && k.probe === 'primary' && k.primary.sector) return k.primary.sector === 1 ? 'σ' : 'τ';
-  const named = PRIMARY_NAMES[t]?.find(([h, hb]) => close(h, k.h) && close(hb, k.hb));
-  if (named) return named[2];
-  const d = k.h + k.hb, s = k.h - k.hb, f = asFraction(d, 99);
-  return (f.includes('.') ? d.toPrecision(2) : f) + (Math.abs(s) < 1e-9 ? '' : s > 0 ? '⁺' : '⁻');
+  const symbol = (a, b) => PRIMARY_NAMES[t]?.find(([h, hb]) => close(h, a) && close(hb, b))?.[2], own = symbol(k.h, k.hb);
+  if (own) return k.primary.pair ? `${own}+${symbol(k.hb, k.h)}` : own;
+  const d = k.h + k.hb, f = asFraction(d, 99);
+  return (f.includes('.') ? d.toPrecision(2) : f) + (k.primary.pair ? '±' : '');
 };
 // an A-series primary's Kac label (r, s), the lowest r of the two it has, as φᵣ,ₛ
 const kacLabel = (t, h) => {
@@ -687,7 +688,7 @@ export const GROUPS = [
     title: 'The theory',
     params: [
       { id: 'keys', label: 'Keys', type: 'select', def: 'rings', options: [['rings', 'Ring sizes: each key a ring, its note the Probe’s'], ['primaries', 'Primaries: one ring, each key a primary']],
-        hint: 'What a key is. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once, a primary and its mirror image (h̄, h) a key each, and each key shows its primary’s symbol, or its Δ (with ⁺ or ⁻ for its spin’s sign). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model ten, the circle at R² = p/q pq + 1 (its extended algebra’s 2pq primaries, each with its conjugate on one key) and the orbifold there pq + 4; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the 48 lightest take a key each), and so do T, O and I’s here (their Virasoro primaries, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own.' },
+        hint: 'What a key is. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once. A primary with spin and its mirror image, of weights (h̄, h), share a key, which strikes their sum, as T + T̄ is one: one wave each way round the ring. Each key shows its primary’s symbol, or its Δ (with ± where it is such a pair, for the two signs of its spin). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model eight, the circle at R² = p/q (p + 1)(q + 1)/2 (its extended algebra’s 2pq primaries, each with its conjugate and their mirror images on one key) and the orbifold there three more; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the lightest take the 48 keys after 𝟙), and so do T, O and I’s here (their Virasoro primaries, the 48 lightest, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own.' },
       { id: 'ringNote', label: 'Ring note (Δ = 1)', min: 55, max: 1760, def: 440, log: true, fmt: (v) => `${v.toFixed(v < 99.95 ? 1 : 0)} Hz`, showIf: (P) => keyed(P),
         hint: 'The ring’s size, as the pitch of a state of Δ = 1: f₁ = v/L for a ring of circumference L whose waves travel at v. Every line on the Primaries keyboard sounds at its Δ times this, a key at its primary’s: at 440 Hz the Ising model’s σ (Δ = ⅛) is 55 Hz and ε (Δ = 1) 440 Hz. A smaller ring is higher, every key together. Each key’s overtones are this far apart, the ring’s own L₋₁.' },
       { id: 'theory', label: 'Family', type: 'select', perform: true, def: 'circle', options: FAMILIES,
@@ -927,8 +928,8 @@ export const PRESETS = [
     // Keys: Primaries (2dcft-keys.h): one ring, the theory's primaries on the keys from middle C up
     { name: 'Primaries: the Ising model’s three keys, 𝟙, σ and ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3 } },
     { name: 'Primaries: the tricritical Ising model’s six keys', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 4 } },
-    { name: 'Primaries: the three-state Potts model’s ten keys', p: { keys: 'primaries', theory: 'minimal', series: 'D', m: 5 } },
-    { name: 'Primaries: the circle at R² = 3/2, seven keys', p: { keys: 'primaries', radius: 1.224745 } },
+    { name: 'Primaries: the three-state Potts model’s eight keys', p: { keys: 'primaries', theory: 'minimal', series: 'D', m: 5 } },
+    { name: 'Primaries: the circle at R² = 3/2, six keys', p: { keys: 'primaries', radius: 1.224745 } },
     { name: 'Primaries: Ising², six keys', p: { keys: 'primaries', theory: 'orbifold', radius: 1.414214 } },
     { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.3 } },
     { name: 'Primaries at the golden radius: a keyboard without end', p: { keys: 'primaries' } },

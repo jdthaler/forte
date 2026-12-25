@@ -63,13 +63,13 @@ FORTE_EXPORT void cft_ensemble(int t, double R, double beta, double omega, doubl
 // A probe's spectral function on a ring at β (≤ 0: cold) turning at omega, the second pickup theta
 // round: (key, w, pa, pe, Re xa, Im xa, Re xe, Im xe) for each line up to D, the strongest max of
 // them; then the weight at w = 0 (Re, Im) at out[8·max], out[8·max + 1].
-// (PRIMARY's operator, Primary, is the last four arguments of these: m, n, sector, index)
-static Primary primaryArg(int qm, int qn, int qs, int qi) { return {qm, qn, qs, qi}; }
+// (PRIMARY's operator is the last four arguments of these: m, n, sector (2dcft-keys.h sectorCode: 3, a pair O + Ō), index)
+static Operator primaryArg(int qm, int qn, int qs, int qi) { return operatorOf(qm, qn, qs, qi); }
 // (c: the generic theory's central charge, which T + T̄ and Λ strike, 2dcft-generic.h and 2dcft-lambda.h)
 FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double omega, double theta, double D, double *out, int max, int qm, int qn, int qs, int qi, double pulse, double flux, double c) {
   std::vector<ProbeLine> ls(std::max(max, (int)D + 1));
   double dc[2] = {0, 0};
-  const Primary q = primaryArg(qm, qn, qs, qi);
+  const Operator q = primaryArg(qm, qn, qs, qi);
   const double om = turnable(omega), bt = beta > 0 && std::isfinite(beta) ? beta : 0;
   // (Λ: the instrument's own, 2dcft-lambda.h; warm on the generic theory, else cold, under a flux in the circle's ground state)
   const bool generic = theoryOrGeneric(t) == GENERIC;
@@ -78,6 +78,9 @@ FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double 
     const ZeroModes g = !generic && theoryOf(t) == CIRCLE && fluxOf(flux) != 0 ? zeroModes(CIRCLE, R, 0, 0, fluxOf(flux)) : ZeroModes{};
     n = std::min(max, generic ? lambda::genericLines(c, bt * (1 - om), bt * (1 + om), std::min(D, D_MAX), theta, ls.data())
                               : lambda::coldLines(centralCharge(theoryOf(t)), g.h, g.hb, std::min(D, D_MAX), theta, ls.data()));
+  } else if (probeOf(p) == PRIMARY && !generic && q.pair) {
+    PairWork pw(max);
+    n = pairLines(theoryOf(t), R, bt, omega, theta, D, ls.data(), max, work(), pw, dc, q, reachOf(pulse, probeNote(PRIMARY, theoryOf(t), R, q)));
   } else n = generic ? std::min(max, generic::energyLines(c, bt * (1 - om), bt * (1 + om), std::min(D, D_MAX), theta, ls.data()))
                      : probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, probeNote(probeOf(p), theoryOf(t), R, q)), flux);
   for (int i = 0; i < n; i++) {
@@ -110,14 +113,14 @@ FORTE_EXPORT int cft_primaries(int t, double *out, int max) {
   return n;
 }
 // The Primaries keyboard (2dcft-keys.h): theory t's keys at radius R, the identity's first, each (probe, m, n,
-// sector, index, h, h̄) (returns how many); the circle's 2pq classes at R² = p/q, (h, h̄) each; and whether R² is such a
+// sector's code (sectorCode), index, h, h̄) (returns how many); the circle's 2pq classes at R² = p/q, (h, h̄) each; and whether R² is such a
 // fraction, p and q in out
 FORTE_EXPORT int cft_keys(int t, double R, double *out, int max) {
   KeyField k[KEY_PRIMARIES + 1];
   const int n = keyFields(theoryOrGeneric(t), R, k, std::min(max, KEY_PRIMARIES + 1));
   for (int i = 0; i < n; i++) {
     double *o = out + 7 * i;
-    o[0] = k[i].probe; o[1] = k[i].primary.m; o[2] = k[i].primary.n; o[3] = k[i].primary.sector; o[4] = k[i].primary.index; o[5] = k[i].h; o[6] = k[i].hb;
+    o[0] = k[i].probe; o[1] = k[i].primary.m; o[2] = k[i].primary.n; o[3] = sectorCode(k[i].primary); o[4] = k[i].primary.index; o[5] = k[i].h; o[6] = k[i].hb;
   }
   return n;
 }
@@ -157,7 +160,7 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   const Theory th = theoryOrGeneric(t);
   Probe pr = probeOf(p);
   if (th == GENERIC && pr != LAMBDA) pr = ENERGY; // (the generic theory's: T + T̄ or Λ)
-  const Primary q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi), KEY_CHARGE);
+  const Operator q = keptPrimary(th, pr, primaryArg(qm, qn, qs, qi), KEY_CHARGE);
   if (th != CIRCLE && th != ORBIFOLD) R = madeAt = 1;
   const double Rm = madeAt > 0 ? madeAt : R, beta = probeBeta(pr, th, Rm, kT, omega, q);
   const double a = th == CIRCLE ? fluxOf(flux) : 0;
@@ -171,7 +174,7 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   S->theta = theta != 0 ? std::abs(theta) : std::abs(thetaL);
   const double note = probeNote(modelProbe(pr), th, Rm, q);
   S->D = S->beta > 0 && th != CIRCLE && pr != MODULUS ? reachedD(reachOf(S->tau, note), note, f) : D_MAX; // (as the engine's)
-  S->n = spectrumLines(*S, S->theta, S->lines.data(), work(), reachOf(S->tau, note));
+  S->n = spectrumLines(*S, S->theta, S->lines.data(), work(), ew->pair, reachOf(S->tau, note));
   pickupWeights(*S, note, work(), *ew);
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K), lre(K), lim(K);

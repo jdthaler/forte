@@ -1432,12 +1432,38 @@ family's states at level N; warm, also what its operator does between the ring's
 
 The keyboard starts at middle C with the identity, 𝟙, whose key strikes T + T̄, the first operator
 of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing). The primaries follow
-it up the keys, lightest first: by Δ, then by |s| = |h − h̄|, then the larger h (the order the model
-lists a theory's primaries in), each pair of weights (h, h̄) once. Operators of one (h, h̄) sound
-alike (e^(iX/R) and e^(−iX/R), the orbifold's two σs at its two fixed points), so they share a key;
-a primary and its mirror image (h̄, h) sound different on a turning ring or with the pickups apart,
-so each has its own. Each key shows its primary's symbol, or its Δ with ⁺ or ⁻ for its spin's
-sign, and a key past the last is dimmed and plays nothing.
+it up the keys, lightest first: by Δ, then by |s| = |h − h̄| (the order the model lists a theory's
+primaries in), each pair of weights (h, h̄) once. Operators of one (h, h̄) sound alike (e^(iX/R) and
+e^(−iX/R), the orbifold's two σs at its two fixed points), so they share a key. So do a primary with
+spin, O of weights (h, h̄), and its mirror image Ō, of (h̄, h): every theory here is its own mirror
+image, so the two come together, and their key strikes the sum (O + Ō)/√2, as the identity's
+strikes T + T̄ (Jesse's idea too). Each key shows its primary's symbol, or its Δ, with ± where it is
+such a pair (Potts's 9/5±, W+W̄), and a key past the last is dimmed and plays nothing.
+
+A pair's sound comes from its two primaries' own and from what they share:
+
+  ⟨(O + Ō)(O + Ō)⟩/2 = (⟨O O⟩ + ⟨Ō Ō⟩)/2 + ⟨O Ō⟩ (the last symmetrised).
+
+Ō on a ring turning at Ω is O on one turning at −Ω, seen in a mirror. So on a ring at rest, as every
+cold one is, the pair's lines are O's, each as strong, and where O alone sends most of a line one
+way round, e^(isφ) at a pickup φ from the strike, the pair sends as much each way: cos sφ, a wave
+standing on the ring, with nodes, as T + T̄'s are. ⟨O Ō⟩ is 0 on a cold ring, where two different
+primaries are orthogonal, and on the circle at any temperature, where their charges differ. It is
+not on the warm orbifold: O = cos(mX/R + nRX̃) takes the states of momentum ±m and winding 0 to
+momentum 0 and winding ±n, and so does Ō = cos(mX/R − nRX̃), so there their amplitudes add. With
+a = (m/R + nR)/2 and b = (m/R − nR)/2 (h = a², h̄ = b²) and δ = |a| − |b|, it is the correlator of a
+cosine of weights (|ab|, |ab|) in the orbifold's sectors (§8), without the circle's own, times on
+each side, at that side's β,
+
+  e^(−βδ²/4) exp(2δ² Σ_{r = 1, 2, …} 1/(r(e^(βr) + 1)))  in the untwisted states' trace with X → −X,
+  4^(−δ²) exp(−2δ² Σ_{r = ½, 3/2, …} n_r/r)  in the twisted states', n_r = 1/(e^(βr) − 1), and
+  −1/(e^(βr) + 1) in their trace with X → −X.
+
+Two things check it. At R = √2 the orbifold is two Ising models, and the pair of weights 9/8 and ⅛
+is σ̇₁σ₂ − σ₁σ̇₂, so its warm spectrum is that of two Ising σs, each pair of their lines μ and ν at
+μ + ν weighed by (μ − ν)²: the two agree to a part in 10⁶ or better, at rest and turning, at the
+strike and round the ring. And at every radius ⟨O Ō⟩ is unchanged when a ring at β = 2π, a square
+torus, is turned by a right angle, space for time, which exchanges its sectors.
 
 A **rational** theory has finitely many primaries of its chiral algebra, so a finite keyboard:
 
@@ -1445,10 +1471,10 @@ A **rational** theory has finitely many primaries of its chiral algebra, so a fi
 |---|---|---|
 | Ising | 3 | σ ⅛, ε 1 |
 | Tricritical Ising | 6 | σ 3/40, ε ⅕, σ′ 7/8, ε′ 6/5, ε″ 3 |
-| Three-state Potts | 10 | σ 2/15, ε ⅘, Z 4/3, 9/5 twice (spin ±1), X 14/5, W and W̄ 3, Y 6 |
+| Three-state Potts | 8 | σ 2/15, ε ⅘, Z 4/3, 9/5± (spins ±1), X 14/5, W+W̄ 3, Y 6 |
 | A series, m | m(m − 1)/2 | the Kac table's, each pair of labels once |
-| Circle at R² = p/q | pq + 1 | j²/4pq + j̄²/4pq for the classes below |
-| Orbifold at R² = p/q | pq + 4 | the cosines', ⅛ (σ), 9/8 (τ), 2 (∂X∂̄X) |
+| Circle at R² = p/q | (p + 1)(q + 1)/2 | j²/4pq + j̄²/4pq for the classes below |
+| Orbifold at R² = p/q | (p + 1)(q + 1)/2 + 3 | the cosines', ⅛ (σ), 9/8 (τ), 2 (∂X∂̄X) |
 
 On the circle at R² = p/q (lowest terms), the states of h̄ = 0 and h = pq (and their mirrors)
 extend the chiral algebra, and its primaries are the classes of the charges
@@ -1456,20 +1482,20 @@ extend the chiral algebra, and its primaries are the classes of the charges
   (j, j̄) = (mq + np, mq − np) mod 2pq,   h = j²/4pq,   h̄ = j̄²/4pq,
 
 j and j̄ taken in (−pq, pq], where each class is at its lightest: 2pq of them (Dijkgraaf, Vafa,
-Verlinde and Verlinde). A class and its conjugate (−j, −j̄) are one key, and only (0, 0) and
-(pq, pq) are their own, so the keyboard has pq + 1 keys: 2 at the self-dual point (𝟙 and the
-SU(2) doublet's (¼, ¼)), 3 at the Dirac point R² = 2, 7 at R² = 3/2. The orbifold there keeps the
-cosines of those classes (pq − 1 keys), splits the class (pq, pq) into two primaries of one
-(h, h̄) (a key), and adds the twist fields σ and τ at each fixed point and ∂X∂̄X, the primary of the
-vacuum family's odd half: the N + 7 primaries of Dijkgraaf, Vafa, Verlinde and Verlinde at
-N = pq, on pq + 4 keys. Two of its points check it: at R = 1 it is the circle at R = 2 (Δ = ⅛, ½,
+Verlinde and Verlinde). A class and its conjugate (−j, −j̄) are one key, with their mirror images
+±(j̄, j): that is, a key is a pair |m| ≤ p, |n| ≤ q, and (p − |m|, q − |n|) names the same one. So
+the keyboard has (p + 1)(q + 1)/2 keys: 2 at the self-dual point (𝟙 and the SU(2) doublet's (¼, ¼)),
+3 at the Dirac point R² = 2, 6 at R² = 3/2. The orbifold there keeps the cosines of those classes
+(that of (pq, pq) it splits into two primaries of one (h, h̄), a key), and adds the twist fields σ
+and τ at each fixed point and ∂X∂̄X, the primary of the vacuum family's odd half: the N + 7
+primaries of Dijkgraaf, Vafa, Verlinde and Verlinde at N = pq, on three keys more than the circle's. Two of its points check it: at R = 1 it is the circle at R = 2 (Δ = ⅛, ½,
 9/8, 2 both ways), and at R = √2 two Ising models, whose primaries are the products of 𝟙, σ and ε
 (Δ = ⅛, ¼, 1, 9/8, 2). A radius counts as R² = p/q within a part in a million of it, as the
 presets give radii to six places (√2 as 1.414214), and 2pq is held to 128, as the Rational lock is.
 
 At any other radius every vertex operator e^(i(mX/R + nRX̃)) (on the orbifold every cosine) is a
-primary of the U(1) currents, and the keyboard never ends: the 48 lightest take a key each, up to
-C8. So do T, O and I's here: they are rational, but their extended algebras are not built, so
+primary of the U(1) currents, and the keyboard never ends: the lightest take the 48 keys after 𝟙, up
+to C8. So do T, O and I's here: they are rational, but their extended algebras are not built, so
 their keys are their Virasoro primaries. The minimal models and the theories past c = 1 keep the
 model's own list, the chiral algebra's representations, up to 48 (the A series has more from A11
 on, and the heaviest are left off). The generic theory's primaries are a continuum, and only 𝟙 plays.
