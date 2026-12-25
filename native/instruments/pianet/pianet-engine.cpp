@@ -342,6 +342,8 @@ void PianetEngine::processBlock(float *L, float *R, int n) {
       L[s >> 1] = R[s >> 1] = (float)(x * duck);
     }
   }
+  coil.settle(); toneLP.settle();
+  for (Biquad &b : spk) b.settle();
 }
 
 } // namespace forte::pianet

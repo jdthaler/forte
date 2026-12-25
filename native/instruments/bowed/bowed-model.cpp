@@ -136,7 +136,7 @@ double frictionForceMem(double vh, double vB, double FN, double Y, const Frictio
   double f, du;
   if (std::fabs(dv) <= lim) { f = -dv / Y; du = 0; state.s = 0; }
   else { state.s = dv > 0 ? 1 : -1; f = -state.s * m * FN; du = std::fabs(dv) - lim; }
-  state.u += a * (du - state.u);
+  state.u = settled(state.u + a * (du - state.u));
   return f;
 }
 

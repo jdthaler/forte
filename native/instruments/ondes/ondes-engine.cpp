@@ -23,6 +23,7 @@ static constexpr double STEAL_T = 0.004;  // s: a stolen voice's key comes up th
 static constexpr double DRIFT_T = 4;      // s: how long the oscillators' drift takes to wander
 static constexpr double LN1000 = 6.907755278982137;
 static constexpr double TOP = 0.3;        // a note plays at most 0.3 fs
+static constexpr double XFMR_CUT = 10;    // Hz: the output transformer, which passes no DC
 
 // polyBLEP and polyBLAMP: what a unit step (or a unit change of slope, per sample) at t = 0 leaves
 // at a sample t from it, |t| < 1, once band-limited.
@@ -45,7 +46,7 @@ void Bank<N>::normalise() {
   norm = power > 0 ? 1 / std::sqrt(power) : 0;
 }
 
-OndesEngine::OndesEngine(double fs) : Engine(fs) {
+OndesEngine::OndesEngine(double fs) : Engine(fs), transformer(XFMR_CUT, fs) {
   plateModes(); // solved now, not on the audio thread
   stateEvery = 128 * (int)std::ceil(fs / 128 / 30);
   for (int i = 0; i < kPool; i++) voices[i].seed = 0x2545F491u * (uint32_t)(i + 1);
@@ -115,6 +116,15 @@ void OndesEngine::setParams(const double *p) {
   }
 }
 
+// The one-pole loss filter's c for a string whose loop keeps d of its fundamental (at w, per sample)
+// each time round: LOSS_C, or less where that filter would take more than half the loss in dB (its gain
+// at w under √d). The rest of the loss is the loop's gain, d/|H(w)| ≤ √d, the most the loop has at any
+// frequency (the filter's gain is 1 at zero and falls from there), so every frequency dies away.
+static double palmeLoss(double d, double w) {
+  const double A = 1 - d, B = 1 - d * cos(w); // (1 − c)² = d (1 − 2c cos w + c²)
+  return std::min(PalmeString::LOSS_C, A / (B + std::sqrt(B * B - A * A)));
+}
+
 // The diffuseurs' filters, modes and strings, rebuilt when what they depend on changes.
 void OndesEngine::buildDiffuseurs() {
   const double fmax = std::min(pick(6000.0, 3000.0, 1500.0), 0.45 * fs);
@@ -159,12 +169,14 @@ void OndesEngine::buildDiffuseurs() {
   for (int i = 0; i < PALME; i++) {
     PalmeString &s = palme[i];
     const double f = keyTarget[palmeKey(i)], D = fs / f, w = 2 * PI * f / fs;
+    const double round = pow(10.0, -3 / (t60p * f)); // the fundamental's share left after each time round
+    s.c = palmeLoss(round, w);
     const double tlp = atan2(s.c * sin(w), 1 - s.c * cos(w)) / w; // the loss filter's phase delay
     s.N = std::clamp((int)std::floor(D - tlp - 0.5), 2, PalmeString::SIZE - 2);
     const double d = D - tlp - s.N;
     s.a = (1 - d) / (1 + d);
     const double hl = (1 - s.c) / std::sqrt(1 - 2 * s.c * cos(w) + s.c * s.c);
-    s.g = pow(10.0, -3 / (t60p * f)) / hl;
+    s.g = round / hl;
     s.weight = 1 - s.g * hl; // a sine on its note rings it to about its own level
     for (double &b : s.buf) b = 0;
     s.x1 = s.y1 = s.l1 = 0;
@@ -383,7 +395,7 @@ void OndesEngine::process(float *L, float *R, int n) {
       if (!v.held && v.F < F_OPEN) v.alive = false;
     }
     for (int i = 0; i < m; i++) {
-      const double s = OUT * buf[i];
+      const double s = transformer.run(OUT * buf[i]);
       double d[4] = {0, 0, 0, 0};
       const double sp = lpP.run(hpP.run(s));
       if (dP > 0) d[0] = sp;
@@ -398,6 +410,9 @@ void OndesEngine::process(float *L, float *R, int n) {
       for (int k = 0; k < 4; k++) if (lev[k] > 0) { l += lev[k] * gl[k] * d[k]; r += lev[k] * gr[k] * d[k]; }
       L[at + i] = (float)l; R[at + i] = (float)r;
     }
+    transformer.settle(); hpP.settle(); lpP.settle(); hpR.settle();
+    springs.settle(); gong.settle();
+    for (PalmeString &ps : palme) settle(ps.x1, ps.y1, ps.l1);
     t += m;
   }
   if ((sinceState += n) >= stateEvery) {

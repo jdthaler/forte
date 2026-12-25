@@ -558,7 +558,9 @@ void ReedEngine::processBlock(float *L, float *R, int n) {
       if (mx != mixT) mx = mixT > mx ? std::min(mixT, mx + mStep) : std::max(mixT, mx - mStep);
     }
   }
-  u = uu; xPrev = xp; ldr = lr; tremPhase = ph; hi = h; mix = mx;
+  u = settled(uu); xPrev = xp; ldr = settled(lr); tremPhase = ph; hi = h; mix = mx;
+  dc.settle(); settle(hpX1, hpY1);
+  for (Biquad &b : spk) b.settle();
   for (int i = 0; i < n; i++) R[i] = L[i];
 }
 

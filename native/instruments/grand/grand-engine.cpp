@@ -397,6 +397,10 @@ void GrandEngine::BoardSlot::run(const double *SEG, double *ML, double *MR, int 
     e0.fill(0); e1.fill(0); lp.fill(0);
     for (Biquad &f : c.rf) f.reset();
     for (Biquad &f : c.rh) f.reset();
+  } else { // its fast modes are gone long before it is quiet
+    settleAll(e0.data(), K); settleAll(e1.data(), K); settleAll(lp.data(), lp.size());
+    for (Biquad &f : c.rf) f.settle();
+    for (Biquad &f : c.rh) f.settle();
   }
 }
 
@@ -687,7 +691,8 @@ void GrandEngine::run(float *L, float *R, int n) {
     R[s] = (float)(gp * r + (b ? mix * mR[s] : 0));
   }
   tremPhase = ph;
-  ldr = {lL, lR};
+  ldr = {settled(lL), settled(lR)};
+  for (int c = 0; c < 2; c++) { hp[c].settle(); lo[c].settle(); mid[c].settle(); hi[c].settle(); }
   // turned off: once the depth has glided to nothing, the output is exactly as without it
   tremDepth = depth == 0 && d < 1e-6 ? 0 : d;
   int j = 0;

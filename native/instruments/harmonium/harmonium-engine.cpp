@@ -468,6 +468,7 @@ void HarmoniumEngine::run(float *L, float *R, int n) {
     UtotLast = Utot; Usum += Utot; Ucnt++;
     if (f) record(*f); // the focused reed's trace, for the views
   }
+  settle(pd, Uk, UkPrev, Wlast); // the cassotto rings on after the reeds
   this->Utot = UtotLast;
   this->Pt = Pt; this->afterS = afterS; this->cOn = cOn; this->Pres = Pres;
   decimate(L, R, n);

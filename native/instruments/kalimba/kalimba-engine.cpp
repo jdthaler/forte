@@ -154,6 +154,13 @@ double Body::run(const double *F) {
   return RHO_AIR * Qdd / (4 * std::numbers::pi) + CAP_PA * capOut;
 }
 
+void Body::settle() {
+  settleAll(s, 4);
+  settleAll(fPrev.data(), fPrev.size());
+  for (Mode &m : modes) forte::settle(m.x, m.v);
+  for (int c = 0; c < capCount; c++) for (int k = 0; k < 2; k++) forte::settle(caps[c].y1[k], caps[c].y2[k]);
+}
+
 KalimbaEngine::KalimbaEngine(double fs) : Engine(fs), body(fs) { voices.reserve(kMaxVoices + 2); }
 
 void KalimbaEngine::rebuildBody() {
@@ -271,6 +278,7 @@ void KalimbaEngine::process(float *L, float *R, int n) {
     const float out = (float)(OUT * body.run(F));
     L[i] = R[i] = out;
   }
+  body.settle();
   // voices that have died away (−100 dB from their pluck, or Quality's floor), in place
   std::erase_if(voices, [](const Voice &v) {
     double s = 0;

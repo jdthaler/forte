@@ -103,7 +103,7 @@ void FluePipe::step(double uj, double iU, double nz) {
     double u = (et - y0) * ib;
     u = u > 3 ? 1 : u < -3 ? -1 : (u * (27 + u * u)) / (27 + 9 * u * u); // tanh, Padé (C¹ at ±3)
     qn = bH * uj * (1 + u);
-  } else l *= 0.99;
+  } else l = settled(0.99 * l);
   lp = l; eta = et;
   // the modes' free motion over the step, then the pressure: the jet's drive Ks·dQ_in/dt, and the
   // vortex-shedding loss −Kl·v|v| at the new mouth speed v = v_free + cv·F (implicit: a quadratic)

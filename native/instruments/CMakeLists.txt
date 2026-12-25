@@ -4,5 +4,8 @@ file(GLOB forte_instruments LIST_DIRECTORIES true RELATIVE ${CMAKE_CURRENT_SOURC
 foreach(dir ${forte_instruments})
   if (IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${dir} AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${dir}/CMakeLists.txt)
     add_subdirectory(${dir})
+    if (TARGET forte_${dir})
+      set_property(GLOBAL APPEND PROPERTY FORTE_INSTRUMENTS ${dir})
+    endif()
   endif()
 endforeach()

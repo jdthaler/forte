@@ -644,8 +644,14 @@ the whole file under ~30 s. Aim for 10–25 tests that cover:
    instrument is deliberately inharmonic, its intended frequencies);
 3. the engine against the model (pitch, decay, spectral content);
 4. each advertised effect (the hint text should be true);
-5. sane output level, no NaNs, no denormal blow-ups, and silence after
-   release;
+5. sane output level, no NaNs, and silence after release. What an engine
+   keeps between blocks once its notes are gone (a soundboard's modes, a
+   filter) is settled to zero once a block (`forte/settle.h`): WebAssembly
+   has no flush-to-zero, and on Intel and AMD processors a mode decaying
+   through subnormal numbers costs up to a hundred times one that sounds.
+   `native/tests/idle-tests.cpp` plays every instrument and waits a minute:
+   nothing may grow, keep an offset or go on into subnormals (`all` as its
+   argument does it for every preset);
 6. CPU: a rough timing check that 10 voices render faster than real time
    by a healthy margin. Name it `CPU: …`: timing tests are skipped on CI
    (`process.env.CI`), whose shared machines are too slow and noisy to

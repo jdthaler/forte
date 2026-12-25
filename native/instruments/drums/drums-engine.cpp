@@ -358,6 +358,7 @@ void DrumEngine::run(float *L, float *R, int n) {
         R[i] = (float)(R[i] + v.gr * s);
       }
     }
+    settleAll(q, M); settleAll(u, M);
     if (!v.mallet && v.peak > 0 && v.energy < QUIET[(int)quality] * v.peak) kill(v);
     else if (!(v.energy < 1e6)) kill(v); // a numerical failure never sounds
   }

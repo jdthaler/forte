@@ -417,6 +417,10 @@ void FortepianoEngine::BoardSlot::run(const double *SEG, double *ML, double *MR,
     e0.fill(0); e1.fill(0); lp.fill(0);
     for (Biquad &f : c.rf) f.reset();
     for (Biquad &f : c.rh) f.reset();
+  } else { // its fast modes are gone long before it is quiet
+    settleAll(e0.data(), K); settleAll(e1.data(), K); settleAll(lp.data(), lp.size());
+    for (Biquad &f : c.rf) f.settle();
+    for (Biquad &f : c.rh) f.settle();
   }
 }
 

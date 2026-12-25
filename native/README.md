@@ -108,7 +108,8 @@ JavaScript computes (`tests/js-vectors.h`) and `tests/shared-tests.cpp` compares
   0.1 s for the cathedral); until it is ready the old room plays on, and then it rings out.
 - Real-time plumbing: `queue.h` (lock-free single-producer, single-consumer), `Message` and
   `Engine::post` for what an engine tells a page, `denormals.h` (flush to zero while
-  processing), `guard.h` (shared/guard.js), and `background.h`: per-key data built on a worker
+  processing) and `settle.h` (the same by hand, once a block, for the WebAssembly, which
+  cannot), `guard.h` (shared/guard.js), and `background.h`: per-key data built on a worker
   thread (a page's `noteData`) and handed to the audio thread without locks or allocation,
   freed once no voice holds it. Without threads (WebAssembly) it builds in place.
 

@@ -69,6 +69,7 @@ class RC1 {
   RC1 &lowShelf(double f, double g, double fs);
   RC1 &highShelf(double f, double g, double fs);
   double run(double x) { const double y = B0 * x + B1 * x1 - A1 * y1; x1 = x; y1 = y; return y; }
+  void settle() { forte::settle(x1, y1); }
 
  private:
   double B0 = 1, B1 = 0, A1 = 0, x1 = 0, y1 = 0;

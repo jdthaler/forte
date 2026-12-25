@@ -452,6 +452,7 @@ void TelharmoniumEngine::run(float *L, float *R, int n) {
       man[m][i] = (float)(y * swellNow);
     }
   }
+  settleAll(hpY, MANUALS);
   if (tap == 1) { for (int i = 0; i < n; i++) { L[i] = man[0][i]; R[i] = man[1][i]; } return; }
   // the lines
   for (int m = 0; m < MANUALS; m++) {
