@@ -18,6 +18,7 @@ export const INSTRUMENT = {
   space: 'sustain',                     // Space and CC64: sent to the engine, which reads it as the mute bar
   mpe: { bend: 2, press: true, slide: { param: 'mute', max: 1, oneWay: true } }, // a note's own bend presses its key as the wheel does: up to 2 semitones, tens of cents; its slide lays the mute bar's felt on its strings alone, up or down the key alike (there is no less felt than none)
   aftertouch: 'the tangent presses harder: the pitch rises', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: (x, P) => ({ press: P.press + 12 * x }), glide: (s, P) => ({ press: P.press + 12 * Math.min(1, Math.max(0, s / 12)) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the tangent leaves the string: a fast lift pulls it off sharply, with its thwack; a slow one eases it off', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['mute', 'press', 'hf', 'xUpper', 'gain'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/clavier), built as WebAssembly

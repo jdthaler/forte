@@ -23,6 +23,7 @@ export const INSTRUMENT = {
   modWheel: 'pressure',                 // CC1: the weight on the bellows, from its default up to its maximum
   mpe: { bend: 7, slide: { param: 'pallet', max: 0.03 } }, // MPE: a key's own bend runs its reeds faster or slower; its slide holds its pallet part open
   aftertouch: 'more weight on the bellows', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: { of: 'hardest', at: (x, P) => ({ pressure: P.pressure * (1 + 0.25 * x) }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast its pallet closes', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   controllers: { 67: 'tremulant' },     // the soft pedal: the tremulant while it is down
   faders: ['tremRate', 'curve', 'q', 'resLength', 'pressure'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
