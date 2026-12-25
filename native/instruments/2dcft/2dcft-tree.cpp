@@ -104,7 +104,14 @@ Tree treeOf(const double *P) {
   const auto is = [b](auto... of) { return ((b == of) || ...); };
   const int mode = at(P, p::mode);
   t.byPrimary = mode == mode_::primaries || mode == mode_::fusion || mode == mode_::arpeggio;
-  const bool rings = !t.byPrimary;
+  // Mode: Mirror: the ring's torus, so a closed conformal ring, heated; by T-duality, on the two lines, struck by a primary
+  t.mirrors = mode == mode_::mirror;
+  if (t.mirrors) {
+    t.turn = static_cast<mirror::Turn>(whole(P, p::duality, mirror::S, mirror::T_DUAL));
+    if (t.turn == mirror::T_DUAL && !is(Branch::circle, Branch::orbifold, Branch::dirac)) t.turn = mirror::S;
+    t.still = t.turn == mirror::ST || t.turn == mirror::ST_INVERSE;
+  }
+  const bool rings = !t.byPrimary && !t.mirrors;
   // off criticality, gauged, or cut open where boundary states with a choice of two are built: heated
   t.massive = rings && is(Branch::ising, Branch::dirac) && at(P, p::criticality) != criticality_::critical;
   t.massFlux = t.massive && b == Branch::dirac && at(P, p::criticality) == criticality_::massFlux;
@@ -114,7 +121,8 @@ Tree treeOf(const double *P) {
   // the Probe, where the branch has it: no modulus but on the c = 1 catalog, a quench everywhere but on T, O and I, and
   // on the generic theory T + T̄ and Λ alone
   Probe probe = probeOf(P[p::probe]);
-  if (b == Branch::generic) probe = probe == LAMBDA ? LAMBDA : ENERGY;
+  if (b == Branch::generic) probe = probe == LAMBDA && !t.mirrors ? LAMBDA : ENERGY;
+  else if (t.mirrors) probe = t.turn == mirror::T_DUAL ? PRIMARY : HEAT;
   else if (t.massive || t.gauged || t.open) probe = HEAT;
   else if (probe == MODULUS && !is(Branch::circle, Branch::orbifold, Branch::isolated, Branch::dirac)) probe = HEAT;
   else if (probe == QUENCH && b == Branch::isolated) probe = HEAT;
