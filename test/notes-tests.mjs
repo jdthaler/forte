@@ -18,7 +18,7 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').repla
 // The tags the renderer writes must nest properly.
 function balanced(html) {
   const stack = [];
-  for (const [, close, tag] of html.matchAll(/<(\/?)(h[1-6]|p|ul|ol|li|div|table|thead|tbody|tr|th|td|pre|code|strong|em|a)\b[^>]*>/g)) {
+  for (const [, close, tag] of html.matchAll(/<(\/?)(h[1-6]|p|ul|ol|li|div|table|thead|tbody|tr|th|td|pre|code|strong|em|a|details|summary)\b[^>]*>/g)) {
     if (!close) stack.push(tag);
     else assert.equal(stack.pop(), tag, `</${tag}> closes <${stack[stack.length] ?? 'nothing'}>`);
   }
@@ -85,6 +85,26 @@ test('fenced code is kept as written; skipped sections are left out', () => {
   assert.match(md('```\n  a  *b*\n```'), /<pre><code>a  \*b\*<\/code><\/pre>/);
   const h = md('## Keep\n\nx\n\n## Files\n\n```\n## not a heading\n```\n\n## Also kept\n\ny', { skip: ['Files'] });
   assert.ok(/Keep/.test(h) && /Also kept/.test(h) && !/Files|not a heading/.test(h), h);
+});
+
+test('folds what comes after a section under its headings, and links its §s to them', () => {
+  const src = 'Lead, §1.\n\n## Start\n\nTry §1, then §2 and §9.\n\n## Physics\n\nIntro.\n\n### 1. One\n\nA\n\n### 2. Two\n\nB, §1\n\n## End\n\nC';
+  const h = md(src, { idPrefix: 'x-', fold: 'Start' });
+  balanced(h);
+  assert.equal(h.replace(/\n/g, ''), '<p>Lead, §1.</p><h2 id="x-start">Start</h2><p>Try <a href="#x-1-one">§1</a>, then <a href="#x-2-two">§2</a> and §9.</p>'
+    + '<details><summary><h2 id="x-physics">Physics</h2></summary><p>Intro.</p>'
+    + '<details><summary><h3 id="x-1-one">1. One</h3></summary><p>A</p></details><details><summary><h3 id="x-2-two">2. Two</h3></summary><p>B, §1</p></details></details>'
+    + '<details><summary><h2 id="x-end">End</h2></summary><p>C</p></details>');
+  assert.equal(md(src, { fold: 'Elsewhere' }), md(src), 'no such section: nothing folds');
+});
+test('2d CFTs, the longest notes, open on Where to start: its §s all lead somewhere, and every word is still there', () => {
+  const src = readFileSync(new URL('2dcft/README.md', R), 'utf8'), o = { skip: ['Files'], idPrefix: 'about-' };
+  const all = md(src, o), h = md(src, { ...o, fold: 'Where to start' });
+  balanced(h);
+  const seen = h.replace(/<details>[^]*<\/details>/, '');
+  assert.ok(text(seen).split(/\s+/).length < 1500, `${text(seen).split(/\s+/).length} words before the first fold`);
+  assert.ok(!/(?<!">)§\d/.test(seen.slice(seen.indexOf('Where to start'))), 'a § that is no link');
+  assert.ok(text(h).replace(/\s+/g, '') === text(all).replace(/\s+/g, ''), 'the same text, folded');
 });
 
 console.log('every instrument README');
