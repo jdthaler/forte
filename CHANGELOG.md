@@ -16,6 +16,613 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-25 — 2d CFTs' answer time above the keys; 2d CFTs that answer: Canon; 2d CFTs that answer: Fusion; 2d CFTs that answer: Mirror; a primary and its mirror image on one key of 2d CFTs; one ring for every primary on 2d CFTs; 2d CFTs' settings as a tree; 2d CFTs’ mode panel, and an arpeggio; choosing what faders and MPE move, and seeing it on the sliders; 2d CFTs' How it works folds after Where to start; half-pedalling: a continuous sustain pedal rests the dampers part way; idle instruments cost nothing, and the Ondes Martenot’s growing offset; ⓘ buttons open a small window, one at a time; MPE and faders in the plugins; play along with a song: it waits for you; presets revisited on every instrument; the mod wheel and Slide keep the preset, All Notes Off keeps the pedal, 2d CFTs' presets under headings, a search that knows other names; the key you press shows even when it plays nothing; where to begin, and what is new, on the front page; Forte's version in the front page's corner; views you can change on every instrument; views you can change
+
+### Forte 0.63.0
+- The row of controls above the keys makes room when one of them comes or goes with the settings.
+- A key's name wider than the key (2d CFTs' 13/12±, W+W̄) goes on to another line instead of being cut
+  off, stands clear of the C labels on a phone held sideways, and is dark on a lit black key.
+- **Choose what each fader and each way of touching a key moves:** a new group of Controls on every instrument, *MPE and faders* (press its toggle), and the Seaboard RISE's panel have a dropdown for faders 1, 2 and 3, the pad's X and Y, and Strike, Glide, Slide, Press and Lift. A fader takes any control or none. A dimension keeps what the instrument gives it, or moves any slider for every note at once, as far as you set. Kept in the browser for each instrument, whatever the preset.
+- **See what MPE is moving:** a bright line on a slider shows where a slide, a press or a glide has taken it, one for each finger that moves it alone, and its value reads what it is now; the slider's cap stays where you set it.
+- A fader on a dropdown goes through the options the other settings leave it.
+- The RISE's panel keeps its width as the faders' values change.
+- **Long notes fold.** In a How it works with a *Where to start* section, what comes after it is a short
+  list of headings, each opening its own text, with a button that opens every section at once. The
+  contents, and the section numbers in *Where to start*, open what they point at.
+- **A sustain pedal that sends how far down it is can be half pressed**, on the site, in Combinations
+  and in the plugins. The ten instruments whose pedal lifts felts off what they damp (below) take its
+  place; the others switch at half way, as before. The pedal above the keys goes down as far as yours,
+  and a song from a MIDI file plays its part pedalling.
+- `tools/release.mjs` refuses an option it doesn’t know, which made the release until now.
+- **An ⓘ opens its explanation in a small window over the page** instead of making room for it in the
+  page, so no control or view moves or changes size. It opens beside what it explains and off the
+  keys, on every page, in the drawers and in the plugins' views, and only one is open at a time.
+  It stays while you play and while you use the control or the view it explains, and closes with ✕,
+  Escape, the same ⓘ or a press anywhere else.
+- **On a phone held sideways the controls' bar no longer covers the first controls** (and their ⓘs) of
+  the Controls panel. It sat a header's height too low.
+- **The plugins' windows have *MPE and faders* too:** a card, last among the controls, that chooses what faders 1, 2 and 3, the pad's X and Y, and Strike, Glide, Slide, Press and Lift move, as the pages have it. The choices are saved with the song; in the Forte app each instrument keeps its own.
+- **And the marks:** a bright line on each slider where a finger has taken it, its value reading what it is there.
+- **Your part, on the Songs card.** Choose *The tune* or *Every note*, and the song waits for you: the keys to
+  play next are ringed on the keyboard and named on the card, with the computer keys' letters, and the
+  song goes on once you have played them, playing the rest itself. It works with Forte's six songs and any
+  MIDI file, on every instrument and on Combinations, from the screen, the computer's keys or a MIDI
+  keyboard.
+- On a phone, the song list folds away while you play along, so the card never covers the keys.
+- **Many more presets, under headings, on every instrument**: 2,408 on 67 instruments, where there were
+  873. The instrument’s own come first (its stops, its makers, its real machines), then voices to play,
+  other ways to play and to build it, physics to hear, and what could never be built. Many old ones are
+  kept, some renamed or retuned, and those that said the same thing twice are gone.
+- **A preset’s pitch, temperament or room no longer stays on after it**: a preset that sets one of the
+  settings the others leave alone (the pitch, the temperament, the venue, the room…) only borrows it, and
+  the next preset puts it back as you had it, unless you have moved it since. The same on the pages, on
+  Combinations and in the plugins.
+- In the plugins Morph leaves those settings alone, as it does on the pages, even where one of its two
+  presets sets them.
+- The halls’ reverb stays finite at sample rates under 11.3 kHz, which a plugin host may ask for.
+- **The mod wheel and Slide start from where their control stands**, as a preset or a hand left it.
+  They started from its default, so the first touch of the wheel, or the first movement of a finger
+  along a Seaboard's key, threw away what the preset had set: *Self-dual point* on 2d CFTs jumped from
+  R = 1 to 1.64. That was 207 presets on 55 instruments for the wheel, and 167 on 53 for Slide. The
+  wheel fully down comes back to the preset's value, in the plugins too, and in a song saved with the
+  wheel up.
+- **All Notes Off lets the keys go and leaves the rest alone.** Some keyboards and sequencers send it
+  (CC123) whenever the last key comes up, and it silenced everything at once: strings ringing
+  under the pedal, bells still sounding. It is now the note-offs it stands for, so a pedal that is
+  down goes on holding. All Sound Off (CC120) still silences at once, and Reset All Controllers
+  (CC121) now also brings the pedals, the pitch bend and the pressure back to rest.
+- **The front page's search knows other names**: glockenspiel finds the Celesta, theremin the Ondes
+  Martenot, church the Pipe Organ, choir the Singing Voice, neutrino Project 8 and CUORE.
+- **A preset can have a heading** in the Presets, Morph and Combinations menus and in the plugins'
+  window, for an instrument with many; a long list keeps the heading in sight as it scrolls.
+- **Settings changed just before leaving a page are kept.** A page that a phone closed within a
+  second of a change, or that was opened in a second tab in that second, was taken for one that had
+  frozen, and started from the defaults.
+- **Hold no longer latches a key that made no sound** (one that plays nothing, or out of range).
+- **Play, Stop, Play on a song while the audio starts** no longer plays the song twice over itself.
+- The Venue dial's "Cathedral" no longer covers its dot, the computer keys' letters on the
+  Combinations page's keys stand clear of the coloured bands, and the Songs panel's speed fits
+  beside its arrow.
+- **A key held that plays nothing now shows where it is:** hatched and outlined, with its note's name, where a sounding key is lit. It is so for a key outside an instrument's range or its closed compass, one past the last primary on 2d CFTs' Primaries keyboard, and one between the instruments' keys in a combination (which lit as if it played). A key that is off the screen is named at the edge of the keyboard it lies beyond, and the overview above the keys shows it in grey. From the computer keys, a finger or MIDI.
+- **The plugins' window and the Forte app mark them too**, from MIDI as well, and say so when a key plays nothing with the settings as they are.
+- **Start here.** The front page opens with six instruments to begin with, far apart in sound: the Ribbon
+  Piano, Tine Piano, Viola Organista, Gong Keyboard, Black-Hole Keyboard and RF Cavity Bells, each with
+  a line on why and a Listen button. Choosing a tab, searching or filtering puts the row away.
+- **New.** An instrument is marked New on its card, and named under Start here, for the six weeks after
+  its first release.
+- **The version, where you can see it.** The front page shows Forte's version in its upper right corner,
+  linked to the changelog. It was only in the footer and in About Forte.
+- **Every instrument now has a view you can change**: rings to drag, things to tap and notes to press on the
+  26 instruments that had none. A ring stays under the pointer in a view that fits its scale to what it shows, which
+  fits itself again when you let go (`shared/handles.js`).
+- **Change the instrument in its pictures**: where a view draws something a control sets, take hold of it
+  there. Drag a white ring and its control moves, tap a figure, a level or a theory to choose it, press a
+  drawn note to play it. A hand beside the view’s title says what it offers and lights it up, the control’s
+  name and value show by the pointer, and a double click on a ring puts the control back to its default. On 42
+  instruments (`shared/handles.js`).
+- In the plugins’ windows too, through the Views pane, where the DAW can record it.
+- The Views pane now follows the window’s own sliders as they are moved.
+
+### Ribbon Piano 0.18.0
+- **Half-pedalling.** Part way down, the pedal leaves some of the dampers' weight on the strings: the
+  notes die away slowly instead of stopping, and the other strings ring along less.
+- 44 presets, where there were 16, under six headings: *Voices to play*, *Built another way*, *Bars and
+  ribbons for strings*, *Played another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the hammer along the string.
+
+### Harpsichord 0.14.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 50 presets, where there were 22, under six headings: *Voices to play*, *Stops and registrations*,
+  *Schools and makers*, *Virginals*, *Lute-harpsichords*, *Physics to hear*.
+- **In the views**: drag a row’s jacks nearer the nut or farther off.
+
+### Pipe Organ 0.12.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 46 presets, where there were 17, under five headings: *Registrations*, *Organs of other times and
+  places*, *The wind and the key*, *The voicer’s bench*, *Overblowing, and what the ear adds*.
+- The Mouth cut-up’s hint no longer says that a high mouth is flat: it is a little sharp.
+- **In the views**: drag the labium’s edge: along the jet to cut the mouth up higher, across it to set the edge off
+  the jet.
+
+### Free-Reed Organ 0.12.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 47 presets, where there were 17, under six headings: *Voices to play*, *Harmoniums and reed organs*,
+  *Accordions and concertinas*, *The bellows and the key*, *The reed voicer’s bench*, *Physics to hear*.
+- **In the views**: drag the tongue’s tip to set the reed nearer its slot or farther off, and the wind’s trace to
+  change the pressure.
+
+### Vibraphone 0.15.0
+- **Half-pedalling**, with a continuous pedal: a note let go dies away slowly instead of stopping. The
+  bar's view draws the damper as far off it as it is.
+- 35 presets, where there were 14, under six headings: *Voices to play*, *From the instrument’s history*,
+  *Built another way*, *Played another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the mallet along the bar, and tap the disc to stop or start the motor.
+
+### Carillon 0.11.0
+- 30 presets, where there were 13, under six headings: *Voices to play*, *Bells of the past*, *Built
+  another way*, *The clapper*, *Where you listen*, *Physics to hear*.
+- **In the views**: drag the clapper up or down the bell, and the strike point and the listener round it.
+
+### Celesta 0.10.0
+- **Half-pedalling**, with a continuous pedal: a note let go dies away slowly instead of stopping. The
+  bar's view draws the damper as far off it as it is.
+- 32 presets, where there were 13, under six headings: *Voices to play*, *From the instrument’s history*,
+  *Built another way*, *Played another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the hammer along the bar.
+
+### Kalimba 0.9.0
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  10 % of a core and more, now 0.3 %.
+- 29 presets, where there were 11, under six headings: *Voices to play*, *African lamellaphones*, *Bass
+  boxes*, *Built another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the thumb and the bridge along the tine.
+
+### Steel Pan 0.9.0
+- 36 presets, where there were 12, under seven headings: *Voices to play*, *Pans of the band*, *The pan’s
+  history*, *Played another way*, *Built another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: press a drawn note to play it, and drag where the stick lands on it.
+
+### Hydraulis 0.4.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 37 presets, where there were 16, under four headings: *The ranks*, *Ancient organs and their tunings*,
+  *Pumps, water and wind*, *Keys, slides and jets*.
+- **In the views**: press a pipe to play it, and tap a rank’s name for its stopcock.
+
+### Regal 0.3.0
+- 42 presets, where there were 14, under five headings: *Voices to play*, *Regals great and small*, *What
+  sits on the reed*, *Wind and pallets*, *The tongue cutter’s bench*.
+- **In the views**: drag the tongue’s tip to curve it more, and the resonator’s end to lengthen it; tap the bellows to
+  change how the wind is raised.
+
+### Clavichord 0.4.0
+- **Without the soundboard, a chord no longer spikes**: the two sides shared one high-pass, scaled by the
+  chord’s left-right ratio, which ran away wherever the notes cancelled (up to 260 times full scale,
+  held by the limiter). Each side now has its own.
+- Costs nothing more once its notes have died away.
+- 25 presets, where there were 10, under four headings: *Voices to play*, *Makers and regions*, *Played
+  another way*, *Physics to hear*.
+- The hint of Key and finger says what the mass does: a light key lets the note leak away, and sounds
+  sharp in the bass.
+- **In the views**: drag the force scale’s ring to press the key harder or lighter.
+
+### Brass 0.4.0
+- 37 presets, where there were 11, under six headings: *Trombone*, *Trumpet*, *Flugelhorn*, *Under a
+  plunger*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the bell’s rim to widen it.
+
+### Timpani and Tabla 0.4.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 39 presets, where there were 13, under five headings: *Timpani*, *Tabla*, *Other drums*, *Physics to
+  hear*, *Beyond what could be built*.
+- Two hints corrected: a bigger drum’s overtones spread wider above the note, not lower, and the dayan is
+  tuned by its second harmonic.
+- **In the views**: drag the strike point across the head, and the resting finger.
+
+### Marimba and Xylophone 0.5.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 37 presets, where there were 15, under seven headings: *Marimba*, *Xylophone*, *Wooden bars around the
+  world*, *Played another way*, *Built another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the mallet along the bar, and the tube under it.
+
+### Gamelan 0.5.0
+- 37 presets, where there were 15, under seven headings: *Bali*, *Java*, *Kettle gongs*, *The great
+  gongs*, *In the keyboard’s twelve notes*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: press a drawn key to play it, and drag where the mallet lands.
+
+### Cimbalom 0.4.0
+- **Half-pedalling**, with a continuous pedal: the notes die away slowly instead of stopping, and a loud
+  bass course is braked until its swing falls short of the damper bar, and then rings on.
+- 31 presets, where there were 12, under five headings: *Voices to play*, *Dulcimer and its relatives*,
+  *Played another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the hammer along the string.
+
+### Musical Saw 0.4.0
+- 32 presets, where there were 10, under four headings: *Voices to play*, *Struck, not bowed*, *Played
+  another way*, *Physics to hear*.
+- **In the views**: drag the bow or the mallet along the blade.
+
+### Tubular Bells 0.5.0
+- **Half-pedalling**, with a continuous pedal: a peal thins out slowly instead of stopping.
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 31 presets, where there were 12, under six headings: *Voices to play*, *Bells and chimes of the past*,
+  *Mallets and touch*, *Tubes built another way*, *Where you listen*, *Beyond what could be built*.
+- **In the views**: press a drawn tube to play it, and drag the mallet down it.
+
+### Fortepiano 0.2.0
+- **The damper lever part way**, with a continuous pedal: the notes die away slowly instead of stopping.
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  100 % of a core ten seconds after the last note, now 0.05 %.
+- 41 presets, where there were 14, under six headings: *Voices to play*, *Makers and dates*, *Built
+  another way*, *Played another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the hammer along the string.
+
+### Electric Grand 0.16.0
+- **Half-pedalling.** Part way down, the pedal leaves some of the dampers' weight on the strings. Near
+  where they clear, a loud bass note is braked until its swing falls short of the felts and then rings
+  on, as measured on a grand piano.
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  5 % of a core, now 0.15 %.
+- 40 presets, where there were 14, under five headings: *Voices to play*, *Acoustic pianos from the same
+  strings*, *Built another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the hammer along the string.
+
+### Tonewheel Organ 0.15.0
+- 46 presets, where there were 12, under six headings: *Jazz, gospel and rock*, *Orchestral and theatre
+  registrations*, *Percussion alone*, *The rotating speaker and the scanner*, *Wheels, wires and keys*,
+  *Physics to hear*.
+- **In the views**: drag the right microphone to move the pair nearer the Leslie, farther off, wider or closer
+  together, and tap the cabinet to change its speed.
+- The Leslie’s view explains itself behind an ⓘ, as the others do.
+
+### Tine Piano 0.17.0
+- **Half-pedalling**, with a continuous pedal: a note let go dies away slowly instead of stopping.
+- At Medium and Low quality, a key struck again with Slide moved played with the wrong mix of partials
+  once the note had rung a while. It plays as at High.
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  13 % of a core, now 0.2 %.
+- 40 presets, where there were 12, under five headings: *Voices to play*, *Years and models*, *Built
+  another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the pickup, the tuning spring and the hammer.
+
+### Reed Piano 0.16.0
+- **Half-pedalling**, with a continuous pedal: a note let go dies away slowly instead of stopping.
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  13 % of a core, now 0.2 %.
+- 37 presets, where there were 12, under five headings: *Voices to play*, *Years and models*, *Built
+  another way*, *Physics to hear*, *Beyond what could be built*.
+- **In the views**: drag the reed’s rest height and the hammer.
+
+### Tangent Clavier 0.12.0
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  3 % of a core, now 0.03 %.
+- 38 presets, where there were 12, under four headings: *Voices to play*, *Tabs and pickups*, *Mutes, tips
+  and wear*, *Physics to hear*.
+- **In the views**: drag either pickup, or the mute felt, along the string.
+
+### Sticky-Pad Piano 0.15.0
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  8 % of a core, now 0.2 %.
+- 31 presets, where there were 12, under four headings: *Voices to play*, *Models and years*, *Pads and
+  reeds*, *Physics to hear*.
+- **In the views**: drag the pickup nearer the reed or farther off.
+
+### Trautonium 0.7.0
+- 43 presets, where there were 14, under six headings: *Voices to play*, *Undertones*, *Vowels and
+  instruments*, *The wire*, *Sounds for film*, *The lamp and its circuits*.
+- The Supply voltage’s hint and How it works no longer promise a darker sound near 90 V: the ramp bends,
+  but the ear hardly tells.
+- **In the views**: drag a circuit’s peak to tune it and set its level.
+
+### Telharmonium 0.5.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 39 presets, where there were 17, under six headings: *Voices to play*, *Imitating the orchestra*, *The
+  machines, 1901 to 1911*, *Down the wire*, *Shafts, relays and motor*, *What the harmonics do*.
+- **In the views**: tap a harmonic’s bus at a height to set its stop there, or at its foot to shut it.
+
+### Magnetic Resonator Piano 0.4.0
+- **Half-pedalling**, with a continuous pedal: a note let go dies away slowly instead of stopping.
+- 35 presets, where there were 10, under five headings: *Voices to play*, *Magnets and strings before it*,
+  *One harmonic at a time*, *Played another way*, *Physics to hear*.
+- The Phase error’s hint says how soon a note driven backwards dies: in half the time.
+- **In the views**: drag the driving coil along the string.
+
+### Ondes Martenot 0.4.0
+- **No more creeping offset** (issue 394, thank you Basic-hash): the palme’s highest strings gained a
+  little at 0 Hz each time round, so after any note an inaudible offset grew without end, past full
+  scale within a minute at 44.1 kHz. Every string’s loop now loses at every frequency, and the highest
+  ones ring for the time set. The amplifier’s output transformer (a 10 Hz high-pass) keeps the
+  detector’s own offset from the diffuseurs; the lowest A is half a decibel quieter for it.
+- Costs nothing more once its notes have died away.
+- 39 presets, where there were 12, under five headings: *Voices to play*, *Timbres from the drawer*,
+  *Martenot’s loudspeakers*, *On the ribbon*, *Valves near 100 kHz*.
+- **In the views**: tap a diffuseur to switch it on or off.
+
+### Cellulophone 0.5.0
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  3 % of a core, now 0.6 %.
+- 42 presets, where there were 17, under five headings: *Toulon’s screens*, *Voices to play*, *Discs and
+  motor*, *Slots, light and cell*, *Amplifier and loudspeaker*.
+- **In the views**: press a ring of the disc to play its note.
+
+### Viola Organista 0.14.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 33 presets, where there were 12, under five headings: *Voices to play*, *From the instrument’s history*,
+  *Played another way*, *Built another way*, *Physics to hear*.
+- **In the views**: drag the wheel’s ring along the string, or drag in the bow maps to change the force
+  with it.
+
+### Glass Armonica 0.13.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 34 presets, where there were 12, under five headings: *Voices to play*, *Glasses of the past*, *Played
+  another way*, *Built another way*, *Physics to hear*.
+- **In the views**: drag V to turn the glass faster or slower, and one of the doublet’s lines to make the bowl more or
+  less uneven.
+
+### Clavicylinder 0.7.0
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  18 % of a core, now 0.3 %.
+- 32 presets, where there were 12, under five headings: *Voices to play*, *As its first listeners heard
+  it*, *Played another way*, *Built another way*, *Physics to hear*.
+- **In the views**: drag a cord to tie the bar off its nodes, the cloth to rub it elsewhere, and V to turn the
+  cylinder faster or slower.
+
+### Hurdy-Gurdy 0.5.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 41 presets, where there were 14, under six headings: *Tunes and drones*, *Rhythms of the wrist*, *The
+  chien, set another way*, *Strings, rosin and wood*, *Physics to hear*, *Beyond what could be built*.
+- How it works gives the wheel’s speed right: 57 cm/s at 1.2 turns a second.
+- **In the views**: drag the wheel along the strings, and tap a string to hook it on or off.
+
+### Clavecin électrique 0.2.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 35 presets, where there were 15, under five headings: *Voices to play*, *Electric bells of the past*,
+  *The charge*, *Clappers and bells*, *Physics to hear*.
+- **In the views**: press a pair of bells to play it, and drag the clapper up them.
+
+### Steam Calliope 0.2.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 38 presets, where there were 15, under five headings: *On the river*, *Voices to play*, *Steam and
+  boiler*, *At the valves*, *Bells and lips*.
+- **In the views**: press a whistle to sound it.
+
+### Pyrophone 0.13.0
+- 32 presets, where there were 10, under five headings: *Voices to play*, *Singing flames of the past*,
+  *Where the flame sits*, *Built another way*, *Physics to hear*.
+- **In the views**: drag the flame up or down the tube.
+
+### Singing Arc 0.11.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 31 presets, where there were 14, under five headings: *Voices to play*, *Lamps of the past*, *The arc
+  itself*, *The circuit*, *The talking arc*.
+- **In the views**: drag the operating point to set the current and the gap together, or a carbon to open the gap.
+
+### Singing Voice 0.5.0
+- 41 presets, where there were 12, under five headings: *Singers*, *Voices to play*, *Ways of singing*,
+  *Physics to hear*, *Beyond a human throat*.
+- **In the views**: drag the dot across the vowel chart, or tap a vowel.
+
+### Cristal Baschet 0.5.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 33 presets, where there were 14, under four headings: *Voices to play*, *Played another way*, *Built
+  another way*, *Physics to hear*.
+- **In the views**: drag the clamp up or down the stem.
+
+### Huygens Keyboard 0.13.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 32 presets, where there were 11, under four headings: *How strongly the lamps pull*, *Voices to play*,
+  *Out of tune, then pulled in*, *The circuit on the bench*.
+- **In the views**: drag the coupling up and down the map of tongues.
+
+### Gong Keyboard 0.15.0
+- 42 presets, where there were 12, under eight headings: *Gongs and tam-tams*, *Opera gongs*, *Small gongs
+  and plates*, *Voices to play*, *Built another way*, *Played another way*, *Physics to hear*, *Beyond
+  what could be built*.
+- **In the views**: drag the mallet across the gong, and the heavy axis round it.
+
+### Black-Hole Keyboard 0.14.0
+- 33 presets, where there were 13, under five headings: *Real black holes*, *Bells to play*, *Where you
+  stand*, *Physics to hear*, *Beyond any merger*.
+- **In the views**: drag the fundamental along its line to spin the hole up or down, and yourself round the hole to
+  look at it from another angle.
+- The black hole’s view explains itself behind an ⓘ, as the others do.
+
+### Quantum Keyboard 0.13.0
+- 40 presets, where there were 13, under five headings: *The wells*, *Real molecules, atoms and neutrons*,
+  *Voices to play*, *Revivals, quick and slow*, *Physics to hear*.
+- **In the views**: drag the packet up or down the Morse well, and the first revival to give it more or fewer beats.
+
+### Bubble Organ 0.11.0
+- 40 presets, where there were 17, under five headings: *Voices to play*, *Brooks and drips*, *Gases and
+  liquids*, *Depth and pressure*, *Physics to hear*.
+- **In the views**: press a nozzle to blow its bubbles, and drag the water’s surface to fill the tank or drain it.
+
+### Spring Keyboard 0.11.0
+- 39 presets, where there were 12, under seven headings: *Voices to play*, *Springs you know*, *Reverb
+  tanks*, *Built another way*, *Played another way*, *Physics to hear*, *Slinkys*.
+- **In the views**: drag F_C for a thicker or a thinner wire.
+
+### Star Keyboard 0.10.0
+- 31 presets, where there were 13, under four headings: *Kinds of star*, *Voices to play*, *Watching a
+  star turn*, *Convection and flares*.
+- **In the views**: drag the pole to tilt the star; tap a mode to look at it, as before.
+
+### Wind Harp 0.10.0
+- **Rests once its notes have died away**: on Intel and AMD processors what rang on in silence cost
+  5 % of a core after three minutes, now 0.1 %.
+- 29 presets, where there were 8, under four headings: *Voices to play*, *Harps of the past*, *The wind*,
+  *The strings*.
+- **In the views**: drag the wind along the map’s axis.
+
+### Storage Ring 0.8.0
+- 37 presets, where there were 10, under five headings: *Kicked beams*, *Voices to play*, *Real machines*,
+  *The tune*, *The bunch and the pickup*.
+- **In the views**: drag the next bunch’s kick along the axis.
+
+### RF Cavity Bells 0.7.0
+- 36 presets, where there were 12, under five headings: *Real cavities*, *Voices to play*, *Built another
+  way*, *The beam*, *The walls: heat, force and quench*.
+- **In the views**: drag the beam farther off the axis.
+
+### Collider Showers 0.7.0
+- 36 presets, where there were 14, under five headings: *What strikes the crystal*, *Voices to play*,
+  *Where it strikes*, *The crystal*, *The sensor*.
+- **In the views**: drag where the particle enters the crystals.
+
+### Whistlers 0.7.0
+- 34 presets, where there were 12, under six headings: *Whistlers to play*, *Heard on Earth*, *Echoes and
+  paths*, *The plasma*, *Tweeks and the crack*, *Chorus at dawn*.
+- **In the views**: drag the plasmapause, in or out and up or down for how dense the plasma is.
+
+### Early Universe 0.8.0
+- 28 presets, where there were 14, under five headings: *Our universe and others*, *Voices to play*, *One
+  ingredient at a time*, *Inside the plasma*, *Physics to hear*.
+- **In the views**: drag equality earlier or later for more or less dark matter.
+
+### Hydrogen Lamp 0.7.0
+- 50 presets, where there were 24, under seven headings: *Hydrogen*, *In the sky and the laboratory*,
+  *Lifted by a laser*, *Voices to play*, *Helium*, *Molecular hydrogen*, *Slow motion and α*.
+- **In the views**: tap a level to pump the atoms to it with a laser.
+
+### Project 8 0.7.0
+- 25 presets, where there were 11, under four headings: *The experiment*, *Voices to play*, *The trap and
+  the gas*, *Physics to hear*.
+- **In the views**: drag the trap’s wall out for a longer trap and up for a deeper one; tap krypton’s line or the
+  endpoint to take the electrons from there, or drag an energy of your own.
+
+### ABRACADABRA 0.9.0
+- 23 presets, where there were 9, under three headings: *The experiment*, *Voices to play*, *The dark
+  matter’s wind*.
+- **In the views**: drag this universe’s line to change the coupling, and the noise floor to make the SQUID quieter or
+  noisier.
+
+### TESS 0.6.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 24 presets, where there were 10, under three headings: *Planets round other stars*, *Voices to play*,
+  *The light curve*.
+- **In the views**: drag the planet’s path across the star, and its edge to size it.
+
+### CUORE 0.7.0
+- Costs nothing more once its notes have died away (on Intel and AMD processors).
+- 22 presets, where there were 10, under three headings: *Real crystals and runs*, *Voices to play*, *Heat
+  in, heat out*.
+- The Crystal side’s hint gives Cuoricino’s small crystals their size, 3 × 3 × 6 cm.
+- **In the views**: drag the pulse’s peak to change the energy each pulse leaves.
+
+### Ion Chain 0.4.0
+- 41 presets, where there were 12, under six headings: *Chains of ions*, *Real traps*, *Voices to play*,
+  *Tuned crystals: bells and chords*, *Laser and electrodes*, *Off the line*.
+- **In the views**: drag the laser along the chain, and turn its beam.
+
+### Chladni Plate 0.5.0
+- 35 presets, where there were 11, under five headings: *Figures in the sand*, *Voices to play*,
+  *Chladni’s plates and others*, *Under the bow*, *Modes that fight*.
+- **In the views**: drag the bow along the plate’s edge, or tap a figure to bow it.
+
+### Birdsong 0.4.0
+- 44 presets, where there were 12, under six headings: *Birds*, *Voices to play*, *Syllables*, *How a note
+  is born*, *The mouth and the windpipe*, *Beyond a songbird*.
+- **In the views**: drag the ring to change the tension and the breath together.
+
+### Ringing Planets 0.5.0
+- 36 presets, where there were 11, under six headings: *Earth’s great quakes*, *Mars and the Moon*,
+  *Voices to play*, *Where you listen*, *Physics to hear*, *Beyond real planets*.
+- **In the views**: drag the quake deeper into the planet.
+
+### Pulsars 0.5.0
+- 34 presets, where there were 12, under five headings: *Pulsars to hear*, *Voices to play*, *Where the
+  beam points*, *Across the Galaxy*, *The telescope*.
+- **In the views**: drag the magnetic axis’s tilt, and the Earth across the beam.
+
+### Singing Dunes 0.4.0
+- 34 presets, where there were 11, under six headings: *Voices to play*, *Dunes and beaches*, *What the
+  song is likened to*, *How the sand slides*, *Sand and water*, *The other theory: the dune’s layer*.
+- **In the views**: press the line to play the note it gives there.
+
+### NMR Spin Echo 0.6.0
+- 31 presets, where there were 15, under six headings: *Molecules as chords*, *Voices to play*, *Echoes:
+  use the pedal*, *Famous experiments and living tissue*, *Magnets, good and bad*, *Pulses and memory*.
+- **In the views**: drag the side of the strongest line to spoil the field or sharpen it, and the dashed line to tip
+  the spins farther or less.
+
+### Breit-Wigner Keyboard 0.4.0
+- 34 presets, where there were 13, under five headings: *Particles*, *Nuclei and atoms*, *Voices to play*,
+  *Fed while held*, *How the width runs*.
+- **In the views**: drag the line under the glass wider for a shorter life, or narrower.
+
+### 2d CFTs 0.14.0
+- **Answer after**, how long the ring waits before it answers you, is a slider above the keys in Fusion, Canon
+  and Mirror, in Discover and in Perform, and in the row above the plugins' keyboard. It is still in The mode too.
+- **Mode: Canon**, a second dialogue: play a phrase, pause, and the ring gives it back moved by one of the
+  theory's own symmetries, a conformal map. **Dilated**: an interval and a tempo at once, since a conformal
+  theory has no size of its own: an octave up is twice as fast. **Reversed**: the last note first.
+  **Climbing**: the special conformal map, faster and higher as it goes, within each note too. **Inverted**: high
+  for low, about a mirror key.
+- Dilated and inverted answers can also come while you play, a second voice that follows Answer after behind.
+- The Ring view draws your phrase and its answer as a piano roll, and the views and the keyboard follow the
+  answer. It works with every theory and every probe, and in the plugins.
+- Six canon presets, and a section in How it works (§22).
+- **Mode: Fusion**, a dialogue with the theory, after Dan Tepfer's *Natural Machines*. The keyboard is
+  Primaries', and the ring remembers: it holds a primary, each key you strike fuses with it, and a moment
+  later the ring answers with one of the primaries the two can make, which it holds for your next note.
+  The theory's fusion rules say which can come (on the Ising model σ × σ = 𝟙 + ε, and nothing else) and its
+  quantum dimensions how often. Middle C, 𝟙, asks the ring what it holds.
+- Answer after sets how long the ring waits, so that a phrase comes back in its own rhythm, Answer length
+  how long it rings, and Within how far above the lightest primary it may reach.
+- The Ring view shows the exchange: what was struck, everything it could have made, each as wide as its
+  odds, and what came. The views and the keyboard follow the answers. It plays in the plugins too.
+- Every theory answers but T, O, I and the generic one, whose rules are not built here.
+- Six fusion presets, and a section in How it works (§21).
+- **Mode: Mirror**, the third dialogue: each strike is answered by its dual. A ring at a temperature is a torus,
+  and the theory can't tell its circumference from its inverse temperature. **S** exchanges them, so how
+  hard you play sets the pitch of the answer: softly it is under your note, hard as much as two octaves over it.
+  **ST** and **ST⁻¹** answer from the torus's two diagonals, never above the note and always bright, their images turned opposite ways.
+- **T-dual**, on the circle, the Dirac fermion and the orbifold: a strike by momentum is answered by winding, R⁴ times as high, so
+  the Radius sets the interval (an octave at R = 1.19) and moves the answer while your note stays put.
+- The Ring view draws the torus and the loop that answers.
+- Five mirror presets, and a section in How it works (§23).
+- **On the Primaries keyboard a primary with spin and its mirror image share a key**, which strikes
+  their sum, as T + T̄ is one (Jesse's idea). Two keys that differed only by a sign, 13/12⁺ and
+  13/12⁻, are now one, 13/12±: a wave each way round the ring. The three-state Potts model has eight
+  keys (W+W̄ and 9/5± among them) where it had ten, and the circle at R² = p/q has (p + 1)(q + 1)/2:
+  six at R² = 3/2, where it had seven.
+- The sum is exact on warm and turning rings too. On the warm orbifold, where a primary and its
+  mirror image move the ring between the same states, their amplitudes add: at R = √2 the pair's
+  spectrum is two Ising models' to a part in 10⁶.
+- The keyboard off the rational radii reaches heavier primaries, as each pair takes one key.
+- **Ring temperature under a Primary strike counts quanta of the theory's lightest state**, whichever
+  primary strikes, so every primary strikes the same ring (Jesse asked why the circle's m = 2, n = 0
+  went silent). Before, it counted quanta of the primary's own note, so a heavier primary struck a
+  hotter ring: e^(2iX/R) one four times as hot as e^(iX/R)'s. A warm ring screens a pickup away from
+  the strike, by about e^(−4πh̄Tx) along the light cone, so at R = 1, one quantum warm, e^(2iX/R)
+  60° round fell 200 dB under its strike point; it is now 47 dB under.
+- The Ring temperature hint and How it works (§8) say how heat screens a pickup away from the strike,
+  and what it does not screen (T + T̄ and chiral currents such as J⁺).
+- The warm J⁺, orbifold cosine and τ presets are set to the new count (τ's 4 quanta of σ's are 4/9
+  of a quantum of its own, cooler than before: the slider stops at 4).
+- **Any slider can be moved freely.** The menus now choose what the ring is, and the sliders only move
+  within that: no slider hides another setting, takes away a menu's choice, or makes the sound jump by
+  crossing into a place where another setting stops making sense. Before, 19 of them could (m leaving the
+  Ising model took its mass and its warm σ away, the Radius leaving √2 the Dirac fermion's mass, Gauge
+  leaving 0 the Probe, a brane reaching the end of the orbifold its twisted lines). A setting that is
+  hidden does nothing until it shows again.
+- **Free fermions**, a new family: the Ising model and the Dirac fermion, with a **Criticality** menu that
+  gives them a mass, or on the Dirac fermion a mass and a flux together. The Mass slider lives there.
+- **Circle, gauged toward its orbifold**, a new family: the Radius and the Gauge slider.
+- On the orbifold a brane has a **Place**: stuck at either end of the segment, a fractional brane with its
+  twisted lines, or free, where its position moves it the whole way without a jump. Heard S-dual, only the
+  stuck ones are offered.
+- The orbifold's lightest operator is σ at every radius, and a cosine struck into a warm ring cools it as
+  the Radius takes it toward h = 3/2, instead of all at once there.
+- A strip's brane positions move its lines and no longer its pitch, and a fast Rotation under a flux stops
+  short of where the ring would drop from line to line.
+- A struck ring with more than 96 lines plays the ones the pickups hear loudest, not the ones struck
+  hardest, so a line you hear no longer drops out as the Radius moves; and a heavy primary's lines fade out
+  toward the top of the spectrum instead of ending there.
+- Rational lock is a menu.
+- S-dual, a strip with Neumann ends no longer falls silent on a soft strike.
+- **The mode**, a group of its own at the top of the controls, holds how the keyboard plays the theory
+  (Jesse’s ask): Ring sizes and Primaries, which were The theory’s Keys, and the new Arpeggio. The Ring
+  note is there too. A song or link saved with Keys on Primaries opens in Ring sizes.
+- **Arpeggio**: held keys climb the theory’s spectrum. Every held key is a ring of its own, and the
+  theory’s primaries strike the held rings one after another, lightest first, each at its Δ over the
+  lightest’s times the key’s note. Steps sets the rate, Order the way through (up, down, up and down,
+  random, or by heat: each primary as often as a ring at the Ring temperature holds it), Primaries how
+  many, Within how many octaves above the key they may reach, and Step length how long each rings. The
+  pedal keeps it going. It plays in the plugins too, and the views follow each step.
+- Six arpeggio presets, and a section in How it works (§20).
+- **Slide's choices are in *MPE and faders*:** each ring's own Rotation, Flux or Mass (was the MPE group's A slide moves), or any slider for every ring, the Radius among them; so can Glide, Press, Strike and Lift.
+- The Rotation, Flux or Mass slider marks where each finger's slide has its ring.
+- Its How it works, the longest at 31,000 words, opens on *Where to start*, with the rest folded by section.
+- **The 88 presets are under twelve headings** (the catalog, primaries as keys, operators,
+  quenches, open strips, black holes …). The groups are together now, so many presets' numbers
+  change: a song that automates the Preset parameter, or a program change, plays another one.
+- **How it works opens with Where to start**: seven presets in the order to try them, with what to
+  listen for in each.
+- The page, the front page and the plugin describe the whole instrument, not the c = 1 theories alone.
+- The plugin tells its window which keys of the Primaries keyboard play nothing, so that they are marked when held.
+- The views that choose (**Theory space**, **Ring**, **States**) show what can be dragged or tapped as every
+  instrument’s do, with a label by the pointer, and work in the plugin’s window too.
+
 ## 2026-12-21 — primaries as keys on 2d CFTs
 
 ### Forte 0.62.0
