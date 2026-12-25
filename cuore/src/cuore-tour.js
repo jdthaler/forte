@@ -21,16 +21,16 @@ So as the note moves up the scale, its harmonics stay loud in **one band**, like
   {
     title: 'Warmer, quieter, darker',
     views: ['The pulses', 'The bolometer'],
-    preset: 'Warmer: 12.5 mK, quieter and darker',
+    preset: 'CUORE’s first data, at 15 mK: dark and round',
     play: [note('A3', { dur: 3 }), { at: 3, set: { tbase: 10, gain: 5000 } }, note('A3', { at: 3.1, dur: 3 })],
-    text: `A crystal’s heat capacity grows as **T³** (Debye), and the thermistor’s resistance falls steeply with temperature. At 12.5 mK the same pulse warms the crystal far less and the thermistor answers less: the note is much quieter (here amplified to match) and the pulses linger, so it darkens.
+    text: `A crystal’s heat capacity grows as **T³** (Debye), and the thermistor’s resistance falls steeply with temperature. At 15 mK, where CUORE took its first data, the same pulse warms the crystal far less and the thermistor answers less: the note is much quieter (here amplified to match) and the pulses linger, so it darkens.
 
 Every millikelvin matters: that is why the cryostat is the coldest cubic metre in the known universe.`,
   },
   {
     title: 'Saturation',
     views: ['The pulses', 'Spectrum'],
-    preset: 'Big pulses: the thermistor saturates',
+    preset: 'A muon straight through: hard keys saturate',
     play: [note('A3', { dur: 2.5, vel: 1 }), note('A3', { at: 2.5, dur: 2.5, vel: 0.15 })],
     text: `A big pulse warms the crystal so far that the thermistor no longer answers in proportion (the solid pulse falls short of the dashed one): it **saturates**, and its peak is blunted.
 
@@ -39,9 +39,9 @@ Play hard, then soft: the hard notes are mellower as well as louder. CUORE corre
   {
     title: 'A smaller crystal',
     views: ['The bolometer', 'The pulses'],
-    preset: "Cuoricino’s small crystal (3 cm)",
+    preset: 'Cuoricino’s small crystal, 3 × 3 × 6 cm',
     play: [note('A3', { dur: 3 }), { at: 3, set: { side: 5, gain: 5000 } }, note('A3', { at: 3.1, dur: 3 })],
-    text: `Cuoricino, CUORE’s forerunner, also ran smaller crystals. A 3 cm cube has a fifth of the heat capacity of CUORE’s 5 cm ones, so more than twice the signal for the same energy, and pulses that fall faster.
+    text: `Cuoricino, CUORE’s forerunner, also ran smaller crystals, 3 × 3 × 6 cm. They have under half the heat capacity of CUORE’s 5 cm cubes, so about twice the signal for the same energy, and pulses that fall faster.
 
 Bigger crystals hold more tellurium per channel, which is what a rare-decay search needs: a trade between mass and sensitivity.`,
   },

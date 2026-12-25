@@ -44,12 +44,12 @@ const demos = [
   // a xylophone's tubes centred under the bars (mode 2 can't drive them), then off centre: the twelfth sings
   ['04-xylophone-tubes-centred-then-off-centre', () => {
     const ph = notes(0.1, 0.5, [69, 76, 81], 0.7, 0.4);
-    return cat(play(preset('Xylophone, tubes off', { offset: 0 }), 2.4, ph), play(preset('Xylophone, tubes off'), 2.4, ph));
+    return cat(play(P({ kind: 'xylophone', hardness: 12000, mass: 12, offset: 0, strike: 0.15 }), 2.4, ph), play(P({ kind: 'xylophone', hardness: 12000, mass: 12, offset: 0.2, strike: 0.15 }), 2.4, ph));
   }],
   // soft yarn, then hard plastic mallets, on the same arpeggio
   ['05-soft-yarn-then-hard-plastic-mallets', () => {
     const ph = notes(0.1, 0.28, [60, 64, 67, 72, 76], 0.75, 0.25);
-    return cat(play(preset('Soft yarn'), 2.6, ph), play(P({ hardness: 12000, mass: 12 }), 2.6, ph));
+    return cat(play(P({ hardness: 80, mass: 20 }), 2.6, ph), play(P({ hardness: 12000, mass: 12 }), 2.6, ph));
   }],
   // tuned 1 : 4 : 10 bars, then plain bars (1 : 2.76 : 5.40), struck near the end so the overtones speak
   ['06-tuned-bars-then-plain-bars', () => {

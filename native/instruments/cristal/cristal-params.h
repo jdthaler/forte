@@ -94,34 +94,72 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::press, 2.5}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::press, 120}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::wet, 0.2}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::stroke, 0.04}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::stroke, 0.25}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::strokes, 1}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::strokes, 2}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::height, 0.3}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::loss, 0.006}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::radiator, 3}, {p::whiskers, 0}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::radiator, 1}, {p::whiskers, 0}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::radiator, 2}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::sway, 1}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::strokes, 2}, {p::stroke, 0.14}, {p::press, 11}, {p::sway, 1}, {p::loss, 0.0003}, {p::radiator, 1}, {p::venue, 4}, {p::room, 0.6}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::strokes, 2}, {p::press, 5}, {p::loss, 0.0002}, {p::sway, 0.8}, {p::stroke, 0.07}, {p::room, 0.55}, {p::venue, 4}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::radiator, 1}, {p::stroke, 0.18}, {p::press, 9}, {p::whiskers, 0}, {p::loss, 0.002}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::strokes, 1}, {p::stroke, 0.27}, {p::press, 5}, {p::loss, 0.004}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::loss, 0.008}, {p::press, 16}, {p::stroke, 0.12}, {p::whiskers, 0}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::press, 25}, {p::stroke, 0.16}, {p::radiator, 1}, {p::whiskers, 0}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::radiator, 2}, {p::sway, 1}, {p::press, 4}, {p::loss, 0.0002}, {p::stroke, 0.16}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::press, 12}, {p::stroke, 0.16}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::press, 2.5}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::stroke, 0.04}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::stroke, 0.25}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::stroke, 0.02}, {p::strokes, 2}, {p::radiator, 1}, {p::whiskers, 0}, {p::press, 5}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::strokes, 1}, {p::stroke, 0.2}, {p::loss, 0.004}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::wet, 0.45}, {p::press, 14}, {p::stroke, 0.08}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::wet, 0.35}, {p::press, 60}, {p::stroke, 0.15}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::wet, 0.45}, {p::press, 60}, {p::stroke, 0.2}, {p::radiator, 2}, {p::loss, 0.004}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::loss, 0.0002}, {p::press, 6}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::loss, 0.01}, {p::press, 15}, {p::stroke, 0.15}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::radiator, 3}, {p::whiskers, 0}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::radiator, 2}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::radiator, 2}, {p::stroke, 0.22}, {p::sway, 1}, {p::loss, 0.002}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::sway, 1}, {p::radiator, 2}, {p::stroke, 0.16}, {p::press, 25}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::radiator, 3}, {p::sway, 1}, {p::stroke, 0.35}, {p::press, 20}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::radiator, 3}, {p::sway, 1}, {p::stroke, 0.35}, {p::press, 14}, {p::loss, 0.0003}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::radiator, 3}, {p::sway, 1}, {p::stroke, 0.25}, {p::press, 12}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::wet, 0.2}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::press, 120}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::press, 50}, {p::strokes, 2}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::press, 300}, {p::stroke, 0.03}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::press, 300}, {p::stroke, 0.06}, {p::loss, 0.004}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::height, 0.3}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::height, 0.12}, {p::press, 80}, {p::stroke, 0.06}};
 inline const Preset kPresets[] = {
   {"The Baschets’ cristal", kPreset0, 1},
-  {"A light touch: the note takes its time", kPreset1, 2},
-  {"Pressing too hard: the tone crackles", kPreset2, 2},
-  {"Dry fingers: no grip", kPreset3, 2},
-  {"Slow strokes: soft and pure", kPreset4, 2},
-  {"Fast strokes: loud and bright", kPreset5, 2},
-  {"Strokes toward you, lifting between", kPreset6, 2},
-  {"One endless stroke", kPreset7, 2},
-  {"Rods low on their stems: two modes argue", kPreset8, 2},
-  {"Lossy stems: the rods stop with the finger", kPreset9, 2},
-  {"The bare collector: no radiators, no whiskers", kPreset10, 3},
-  {"Cones only, no whiskers", kPreset11, 3},
-  {"The flame alone", kPreset12, 2},
-  {"Swaying whiskers: a sparkle in the highs", kPreset13, 2},
+  {"Glass choir in a cathedral: no finger lifts", kPreset1, 9},
+  {"Glass pad: one endless stroke, swaying wires", kPreset2, 8},
+  {"Glass bass: down to A0 on the cones", kPreset3, 7},
+  {"Quick strokes, stopped short: for fast tunes", kPreset4, 5},
+  {"Quick notes: rods that stop with the finger", kPreset5, 5},
+  {"Rasp: firm fingers, the cones, no wires", kPreset6, 5},
+  {"Spectres: the flame alone, all halo", kPreset7, 6},
+  {"Whole keyboard, down to A0", kPreset8, 4},
+  {"A light touch: the note takes its time", kPreset9, 2},
+  {"Slow strokes: soft and pure", kPreset10, 2},
+  {"Fast strokes: loud and bright", kPreset11, 2},
+  {"Two centimetres a second: a whisper", kPreset12, 6},
+  {"Strokes toward you: each one a new start", kPreset13, 4},
+  {"Damp finger: half a second to catch", kPreset14, 4},
+  {"Half-dry fingers pressed hard: a breathy rub", kPreset15, 4},
+  {"A squeaky window: damp fingers, bare flame", kPreset16, 6},
+  {"Low-loss stems: rods that ring for a minute", kPreset17, 3},
+  {"Lossy stems, firm fingers: quick enough to dance", kPreset18, 4},
+  {"The bare collector: no radiators, no whiskers", kPreset19, 3},
+  {"The flame alone", kPreset20, 2},
+  {"Flame and wires, fast strokes: metallic", kPreset21, 5},
+  {"Flame and swaying whiskers: metal shimmer", kPreset22, 5},
+  {"Steel whiskers alone, swaying", kPreset23, 5},
+  {"A bright thread: no radiators, all the wires", kPreset24, 6},
+  {"The bar and its wires: no cones, no flame", kPreset25, 5},
+  {"Dry fingers: no grip", kPreset26, 2},
+  {"Pressing too hard: the tone crackles", kPreset27, 2},
+  {"At half the limit: rich, and a semitone flat", kPreset28, 3},
+  {"Far past the limit: a growl a fourth flat", kPreset29, 3},
+  {"Pressed to the limit: every note drops a fifth", kPreset30, 4},
+  {"Rods low on their stems: two modes argue", kPreset31, 2},
+  {"Split voices: rods clamped low, pressed hard", kPreset32, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::wet}, {109, p::height}, {111, p::sway}, {113, p::press}, {114, p::stroke}};
@@ -140,7 +178,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Wet fingers stroke glass rods, and stick–slip friction bends the steel stem each rod is clamped on at its note; the stems’ collector carries it to fibreglass cones, a cut-steel flame and long steel whiskers that ring in sympathy.", .auSubtype = "Cris",
     .vst3Id = {0xf2, 0x04, 0x07, 0x83, 0x90, 0x85, 0x18, 0x2f, 0x6f, 0x1a, 0x83, 0xec, 0xff, 0x1b, 0x2d, 0xd1},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 33,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 36, .compassHi = 84, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::stroke, .modWheelMax = 0.2,

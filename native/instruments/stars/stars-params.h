@@ -95,31 +95,67 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset1[] = {{p::mass, 1.5}};
-inline const PresetValue kPreset2[] = {{p::incl, 0}, {p::spin, 8}};
-inline const PresetValue kPreset3[] = {{p::incl, 90}, {p::spin, 15}};
-inline const PresetValue kPreset4[] = {{p::spin, 0}};
-inline const PresetValue kPreset5[] = {{p::damping, 0.2}};
-inline const PresetValue kPreset6[] = {{p::damping, 4}};
-inline const PresetValue kPreset7[] = {{p::driving, 0}, {p::flare, 2}};
-inline const PresetValue kPreset8[] = {{p::coreRatio, 25}, {p::spin, 2}};
-inline const PresetValue kPreset9[] = {{p::speedup, 350000}};
-inline const PresetValue kPreset10[] = {{p::family, 1}, {p::spin, 20}, {p::flare, 1}};
-inline const PresetValue kPreset11[] = {{p::mass, 0.9}};
-inline const PresetValue kPreset12[] = {{p::slope, 2}};
+inline const PresetValue kPreset2[] = {{p::speedup, 350000}};
+inline const PresetValue kPreset3[] = {{p::coreRatio, 25}, {p::spin, 2}};
+inline const PresetValue kPreset4[] = {{p::speedup, 1000000}, {p::mass, 1.8}};
+inline const PresetValue kPreset5[] = {{p::mass, 1.3}, {p::spin, 0.34}, {p::coreRatio, 12}, {p::incl, 47}};
+inline const PresetValue kPreset6[] = {{p::mass, 1.25}, {p::spin, 2.3}, {p::incl, 36}};
+inline const PresetValue kPreset7[] = {{p::mass, 0.95}, {p::spin, 9.8}, {p::flare, 2}};
+inline const PresetValue kPreset8[] = {{p::family, 1}, {p::spin, 20}, {p::flare, 1}};
+inline const PresetValue kPreset9[] = {{p::family, 1}, {p::spin, 0}, {p::growth, 0.05}, {p::flare, 1}};
+inline const PresetValue kPreset10[] = {{p::family, 1}, {p::spin, 0.254}, {p::incl, 70}, {p::flare, 0.3}, {p::growth, 1.2}};
+inline const PresetValue kPreset11[] = {{p::driving, 0}, {p::flare, 2}, {p::damping, 0.3}, {p::slope, 0}, {p::spin, 0}, {p::incl, 0}};
+inline const PresetValue kPreset12[] = {{p::damping, 6}, {p::slope, 0.3}, {p::flare, 0}, {p::mass, 1.3}, {p::driving, 1.2}};
+inline const PresetValue kPreset13[] = {{p::damping, 0.1}, {p::spin, 0}, {p::slope, 0}, {p::flare, 1.8}, {p::driving, 0.4}};
+inline const PresetValue kPreset14[] = {{p::driving, 0}, {p::flare, 3}, {p::damping, 10}, {p::spin, 0}, {p::slope, 0.5}};
+inline const PresetValue kPreset15[] = {{p::spin, 30}, {p::damping, 2}, {p::mass, 1.6}, {p::flare, 0.2}};
+inline const PresetValue kPreset16[] = {{p::driving, 1.5}, {p::flare, 2.4}, {p::damping, 3}, {p::slope, 0}, {p::spin, 10}};
+inline const PresetValue kPreset17[] = {{p::family, 1}, {p::growth, 0.4}, {p::spin, 3}, {p::flare, 0.15}, {p::incl, 45}};
+inline const PresetValue kPreset18[] = {{p::flare, 0.1}, {p::damping, 0.3}, {p::spin, 4}, {p::incl, 90}};
+inline const PresetValue kPreset19[] = {{p::incl, 83}, {p::flare, 0}};
+inline const PresetValue kPreset20[] = {{p::spin, 15}, {p::incl, 0}};
+inline const PresetValue kPreset21[] = {{p::incl, 90}, {p::spin, 15}};
+inline const PresetValue kPreset22[] = {{p::spin, 0}};
+inline const PresetValue kPreset23[] = {{p::flare, 0.3}, {p::damping, 0.1}, {p::spin, 30}, {p::incl, 90}};
+inline const PresetValue kPreset24[] = {{p::damping, 0.2}};
+inline const PresetValue kPreset25[] = {{p::damping, 4}};
+inline const PresetValue kPreset26[] = {{p::driving, 0}, {p::flare, 2}};
+inline const PresetValue kPreset27[] = {{p::slope, 2}, {p::damping, 2}, {p::driving, 0}, {p::flare, 2}};
+inline const PresetValue kPreset28[] = {{p::slope, 0}, {p::damping, 2}, {p::driving, 0}, {p::flare, 2}};
+inline const PresetValue kPreset29[] = {{p::mass, 1.8}, {p::speedup, 350000}, {p::driving, 0}, {p::flare, 3}};
+inline const PresetValue kPreset30[] = {{p::speedup, 1000000}, {p::driving, 0}, {p::flare, 2.5}, {p::spin, 0}};
 inline const Preset kPresets[] = {
   {"The Sun’s track (1 M☉)", nullptr, 0},
-  {"A heavier track (1.5 M☉): hot dwarfs, broad modes", kPreset1, 1},
-  {"Pole-on: only m = 0", kPreset2, 2},
-  {"Equator-on, spinning fast: split multiplets", kPreset3, 2},
-  {"No rotation: single lines", kPreset4, 1},
-  {"Narrow modes: long lifetimes", kPreset5, 1},
-  {"Broad modes: quick breathing", kPreset6, 1},
-  {"Struck, not driven: the flare alone", kPreset7, 2},
-  {"Red giants with fast cores", kPreset8, 2},
-  {"A smaller speed-up: younger stars on every key", kPreset9, 1},
-  {"δ Scuti: self-excited modes", kPreset10, 3},
-  {"A lighter track (0.9 M☉)", kPreset11, 1},
-  {"Steep linewidths: the high modes blur", kPreset12, 1},
+  {"Procyon’s track (1.5 M☉): hot, broad modes", kPreset1, 1},
+  {"A smaller speed-up: younger stars on every key", kPreset2, 1},
+  {"Red giants with fast cores: play the low keys", kPreset3, 2},
+  {"Sped up a million times, as ξ Hydrae was", kPreset4, 2},
+  {"Kepler-56: a giant leaning from its planets", kPreset5, 4},
+  {"HD 52265: turning 2.3 times the Sun’s rate", kPreset6, 3},
+  {"EK Draconis: a young Sun, a 2.6-day turn", kPreset7, 3},
+  {"δ Scuti spinning fast: split nonradial modes", kPreset8, 3},
+  {"High-amplitude δ Scuti: 1 : 1.29 : 1.61, steady", kPreset9, 4},
+  {"KIC 11145123, the roundest star known", kPreset10, 5},
+  {"Echoes in a red giant: one flare, play low", kPreset11, 6},
+  {"A breathy choir: broad modes, no flare", kPreset12, 5},
+  {"A glass organ: modes that hardly move", kPreset13, 5},
+  {"Pizzicato stars: a flare, damped at once", kPreset14, 5},
+  {"A string section: fast spinners, warm wind", kPreset15, 4},
+  {"A stormy surface: hard driving, a hard flare", kPreset16, 5},
+  {"δ Scuti swell: a second to bloom", kPreset17, 5},
+  {"Pad: narrow modes that fade in", kPreset18, 4},
+  {"The Sun as it is: side-on, nothing strikes it", kPreset19, 2},
+  {"Spinning fast, seen pole-on: no splitting", kPreset20, 2},
+  {"Spinning fast, seen equator-on: modes split", kPreset21, 2},
+  {"No rotation: single lines", kPreset22, 1},
+  {"A star that turns in 20 hours: glassy chorus", kPreset23, 4},
+  {"Narrow modes: long lifetimes", kPreset24, 1},
+  {"Broad modes: quick breathing", kPreset25, 1},
+  {"Struck, not driven: the flare alone", kPreset26, 2},
+  {"Steep linewidths, struck: the top dies first", kPreset27, 4},
+  {"One linewidth for all, struck: the colour stays", kPreset28, 4},
+  {"Hot dwarfs, struck: a pitched knock", kPreset29, 4},
+  {"Red giants, struck: the cores ring on", kPreset30, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::flare}, {109, p::incl}, {111, p::coreRatio}, {113, p::driving}, {114, p::spin}};
@@ -138,7 +174,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a star whose oscillations are rung continuously by convection, from dwarfs like the Sun to red giants: combs of modes that breathe rather than strike.", .auSubtype = "Star",
     .vst3Id = {0xa6, 0x1a, 0x0b, 0x1f, 0xcc, 0xe5, 0x83, 0xb4, 0x0f, 0xb9, 0x13, 0xe4, 0x1d, 0xf9, 0x68, 0x3b},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 13,
+    .presets = kPresets, .presetCount = 31,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::spin, .modWheelMax = 30,

@@ -39,7 +39,7 @@ On the crack between two crystals, both share the shower: two notes a semitone a
   {
     title: 'Pile-up',
     views: ['Spectrogram', 'The event'],
-    preset: 'Pile-up: the collisions keep coming',
+    preset: 'HL-LHC pile-up: 200 extra hits a second',
     play: [chord('C4 E4 G4', { dur: 6 })],
     text: `At the LHC, bunches cross 40 million times a second, and each crossing has dozens of collisions. The crystals keep being hit by soft photons from all of them: **pile-up**.
 

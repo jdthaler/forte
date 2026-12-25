@@ -101,34 +101,90 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::regal4, 1}};
-inline const PresetValue kPreset2[] = {{p::regal16, 1}, {p::regal4, 1}};
-inline const PresetValue kPreset3[] = {{p::resonator, 1}};
-inline const PresetValue kPreset4[] = {{p::resonator, 2}};
-inline const PresetValue kPreset5[] = {{p::resonator, 3}};
-inline const PresetValue kPreset6[] = {{p::tremulant, 1}};
-inline const PresetValue kPreset7[] = {{p::facing, 1}};
-inline const PresetValue kPreset8[] = {{p::curve, 1.2}};
-inline const PresetValue kPreset9[] = {{p::curve, 0.3}};
-inline const PresetValue kPreset10[] = {{p::pressure, 950}};
-inline const PresetValue kPreset11[] = {{p::pressure, 450}};
-inline const PresetValue kPreset12[] = {{p::resLength, 1.6}};
-inline const PresetValue kPreset13[] = {{p::bellows, 1}};
+inline const PresetValue kPreset1[] = {{p::regal16, 1}, {p::resonator, 1}, {p::facing, 1}, {p::bellows, 1}};
+inline const PresetValue kPreset2[] = {{p::regal16, 1}, {p::resonator, 2}, {p::facing, 1}};
+inline const PresetValue kPreset3[] = {{p::regal8, 0}, {p::regal16, 1}};
+inline const PresetValue kPreset4[] = {{p::resonator, 1}, {p::regal4, 1}, {p::facing, 1}, {p::tremulant, 1}, {p::tremRate, 6.5}};
+inline const PresetValue kPreset5[] = {{p::regal16, 1}, {p::resonator, 3}, {p::pressure, 950}, {p::bellows, 1}};
+inline const PresetValue kPreset6[] = {{p::facing, 1}, {p::resonator, 2}};
+inline const PresetValue kPreset7[] = {{p::regal8, 0}, {p::regal16, 1}, {p::regal4, 1}, {p::resonator, 2}, {p::facing, 1}};
+inline const PresetValue kPreset8[] = {{p::regal8, 0}, {p::regal4, 1}, {p::resonator, 3}, {p::facing, 1}};
+inline const PresetValue kPreset9[] = {{p::regal8, 0}, {p::regal4, 1}, {p::resonator, 3}, {p::curve, 0.3}};
+inline const PresetValue kPreset10[] = {{p::resonator, 3}, {p::pressure, 850}, {p::pitch, 8}, {p::temperament, 1}};
+inline const PresetValue kPreset11[] = {{p::regal4, 1}};
+inline const PresetValue kPreset12[] = {{p::resonator, 1}, {p::regal16, 1}, {p::pitch, 8}, {p::temperament, 1}, {p::venue, 2}};
+inline const PresetValue kPreset13[] = {{p::regal16, 1}, {p::regal4, 1}, {p::pitch, 8}, {p::temperament, 1}, {p::venue, 2}};
+inline const PresetValue kPreset14[] = {{p::regal16, 1}, {p::regal4, 1}};
+inline const PresetValue kPreset15[] = {{p::resonator, 2}, {p::tremulant, 1}, {p::tremRate, 4.5}};
+inline const PresetValue kPreset16[] = {{p::regal8, 0}, {p::regal16, 1}, {p::resonator, 2}, {p::temperament, 1}};
+inline const PresetValue kPreset17[] = {{p::regal8, 0}, {p::regal4, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset18[] = {{p::regal8, 0}, {p::regal16, 1}, {p::facing, 1}};
+inline const PresetValue kPreset19[] = {{p::resonator, 1}, {p::regal4, 1}, {p::pressure, 775}};
+inline const PresetValue kPreset20[] = {{p::resonator, 1}};
+inline const PresetValue kPreset21[] = {{p::resonator, 2}};
+inline const PresetValue kPreset22[] = {{p::resonator, 3}};
+inline const PresetValue kPreset23[] = {{p::resLength, 1.6}};
+inline const PresetValue kPreset24[] = {{p::resonator, 1}, {p::resLength, 1.7}};
+inline const PresetValue kPreset25[] = {{p::resonator, 1}, {p::resLength, 0.6}};
+inline const PresetValue kPreset26[] = {{p::regal8, 0}, {p::regal4, 1}, {p::resonator, 2}};
+inline const PresetValue kPreset27[] = {{p::regal16, 1}, {p::regal4, 1}, {p::resonator, 1}};
+inline const PresetValue kPreset28[] = {{p::tremulant, 1}};
+inline const PresetValue kPreset29[] = {{p::tremulant, 1}, {p::tremRate, 3}, {p::facing, 1}, {p::regal4, 1}, {p::bellows, 1}};
+inline const PresetValue kPreset30[] = {{p::tremulant, 1}, {p::tremRate, 9}, {p::regal4, 1}, {p::resLength, 0.6}};
+inline const PresetValue kPreset31[] = {{p::regal8, 0}, {p::regal16, 1}, {p::resonator, 2}, {p::tremulant, 1}, {p::tremRate, 3}, {p::venue, 4}, {p::room, 0.6}};
+inline const PresetValue kPreset32[] = {{p::pressure, 950}};
+inline const PresetValue kPreset33[] = {{p::pressure, 450}};
+inline const PresetValue kPreset34[] = {{p::bellows, 1}};
+inline const PresetValue kPreset35[] = {{p::facing, 1}};
+inline const PresetValue kPreset36[] = {{p::curve, 1.2}};
+inline const PresetValue kPreset37[] = {{p::curve, 0.3}};
+inline const PresetValue kPreset38[] = {{p::thickness, 1.4}, {p::facing, 1}};
+inline const PresetValue kPreset39[] = {{p::thickness, 0.7}};
+inline const PresetValue kPreset40[] = {{p::resonator, 3}, {p::facing, 1}};
+inline const PresetValue kPreset41[] = {{p::temperament, 1}, {p::regal4, 1}, {p::facing, 1}};
 inline const Preset kPresets[] = {
   {"Regal 8′: short brass resonators", nullptr, 0},
-  {"Charon’s regal: 8′ and 4′ (Monteverdi, Orfeo)", kPreset1, 1},
-  {"Full regal: Sordun 16′, 8′ and 4′", kPreset2, 2},
-  {"Funnel regal (Trichterregal): open and bright", kPreset3, 1},
-  {"Apple regal (Apfelregal): capped and muffled", kPreset4, 1},
-  {"Bare shallots: the tongues alone", kPreset5, 1},
-  {"Tremulant: the wind pulses", kPreset6, 1},
-  {"Leathered shallots: soft and round", kPreset7, 1},
-  {"Much curve: loud and brassy", kPreset8, 1},
-  {"Little curve: a thin, quiet buzz", kPreset9, 1},
-  {"Strong wind: loud, brassy and sharp", kPreset10, 1},
-  {"Gentle wind: slow to speak, the treble shy", kPreset11, 1},
-  {"Long resonators: darker, more nasal", kPreset12, 1},
-  {"Steady blower: no bellows to sink or shake", kPreset13, 1},
+  {"Brass section: leathered funnels, 16′ and 8′", kPreset1, 4},
+  {"Muted horns: leathered apples, 16′ and 8′", kPreset2, 3},
+  {"Reed bass: the Sordun 16′ alone", kPreset3, 2},
+  {"Street organ: funnels and a quick tremulant", kPreset4, 5},
+  {"Fuzz: 16′ and 8′ on bare shallots, strong wind", kPreset5, 4},
+  {"Leathered apple regal: a muffled hum", kPreset6, 2},
+  {"Hollow octaves: 16′ and 4′ with nothing between", kPreset7, 5},
+  {"Little voice: the 4′ on leather, no resonators", kPreset8, 4},
+  {"Bees in a box: bare 4′ tongues, hardly curved", kPreset9, 4},
+  {"Bible regal: bare reeds that fold into a book", kPreset10, 4},
+  {"Regal 8′ and 4′: brighter, singing", kPreset11, 1},
+  {"Charon’s regal: a growl at Hades (Orfeo, 1607)", kPreset12, 5},
+  {"Great court regal: 16′, 8′ and 4′ in meantone", kPreset13, 5},
+  {"Full regal: Sordun 16′, 8′ and 4′", kPreset14, 2},
+  {"Vox humana: capped reeds and a slow tremulant", kPreset15, 3},
+  {"Rankett 16′: a humming bass (Compenius, 1610)", kPreset16, 4},
+  {"Klein Regal 4′ alone: a tune an octave up", kPreset17, 3},
+  {"Sordun 16′ alone, leathered: a soft bassoon", kPreset18, 3},
+  {"Funnels at 8′ and 4′: a small brass band", kPreset19, 3},
+  {"Funnel regal (Trichterregal): open and bright", kPreset20, 1},
+  {"Apple regal (Apfelregal): capped and muffled", kPreset21, 1},
+  {"Bare shallots: the tongues alone", kPreset22, 1},
+  {"Long resonators: darker, more nasal", kPreset23, 1},
+  {"Long funnels: a formant near the 3rd harmonic", kPreset24, 2},
+  {"Short funnels: a formant near the 7th harmonic", kPreset25, 2},
+  {"Regal 4′ alone, on capped balls", kPreset26, 3},
+  {"Full regal on funnels: 16′, 8′ and 4′", kPreset27, 3},
+  {"Tremulant: the wind shakes the pitch", kPreset28, 1},
+  {"Slow tremulant on leather: the pitch rocks", kPreset29, 5},
+  {"Bleating: the tremulant at nine beats a second", kPreset30, 4},
+  {"Underworld: Sordun 16′, capped, a slow tremulant", kPreset31, 7},
+  {"Strong wind: loud and brassy", kPreset32, 1},
+  {"Gentle wind: slow to speak, the treble shy", kPreset33, 1},
+  {"Steady blower: hold a chord, nothing shakes", kPreset34, 1},
+  {"Leathered shallots: soft and round", kPreset35, 1},
+  {"Much curve: loud and brassy", kPreset36, 1},
+  {"Little curve: a thin, quiet buzz", kPreset37, 1},
+  {"Heavy tongues on leather: dark and slow", kPreset38, 2},
+  {"Thin tongues on bare brass: quick and light", kPreset39, 1},
+  {"Bare leathered shallots: a soft purr", kPreset40, 2},
+  {"Meantone regal on leather: thirds that settle", kPreset41, 3},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{67, p::tremulant}, {107, p::tremRate}, {109, p::curve}, {111, p::q}, {113, p::resLength}, {114, p::pressure}};
@@ -147,7 +203,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Brass tongues beat on their shallots under short resonators, blown from two hand-worked wedge bellows: the tongue sets the pitch, so the wind gives, sinks and shakes in every chord.", .auSubtype = "Rega",
     .vst3Id = {0xc6, 0x5e, 0xe4, 0x24, 0xd7, 0xa2, 0x62, 0x27, 0x43, 0xea, 0x1f, 0x91, 0x63, 0x0f, 0x4d, 0xb8},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 42,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 36, .compassHi = 84, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::pressure, .modWheelMax = 1000,

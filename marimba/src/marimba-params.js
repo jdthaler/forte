@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const sci = (v) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)}×10${String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
 const head = (v) => (v < 120 ? 'soft yarn' : v < 400 ? 'medium-soft yarn' : v < 1500 ? 'medium yarn' : v < 4000 ? 'hard yarn or rubber' : 'hard rubber or plastic');
@@ -69,19 +70,55 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Marimba: medium yarn mallets', p: {} },
-  { name: 'Xylophone: hard plastic mallets', p: { kind: 'xylophone', hardness: 12000, mass: 12, strike: 0.45 } },
-  { name: 'Marimba rolled: a chorale', p: { roll: 0.55, rollRate: 10, hardness: 200 } },
-  { name: 'Soft yarn: dark and round', p: { hardness: 80, mass: 20 } },
-  { name: 'Marimba with xylophone mallets', p: { hardness: 12000, mass: 12 } },
-  { name: 'Xylophone with yarn mallets', p: { kind: 'xylophone' } },
-  { name: 'Xylophone, tubes off centre: the twelfth sings', p: { kind: 'xylophone', hardness: 12000, mass: 12, offset: 0.2, strike: 0.15 } },
-  { name: 'No resonators: the bars alone', p: { tubes: false } },
-  { name: 'Tubes pressed close: bar and tube trade energy', p: { gap: 6 } },
-  { name: 'Tubes a semitone sharp', p: { detune: 100 } },
-  { name: 'Plain bars, 1 : 2.76 : 5.40', p: { depth: 0 } },
-  { name: 'Struck at the node: the fundamental drops out', p: { strike: 0.22, hardness: 1500 } },
-  { name: 'Struck off the edge: the bars twist', p: { across: 0.85, hardness: 1500 } },
-  { name: 'Dry wood: a dead, lossy bar', p: { eta: 0.025 } },
-  { name: 'A ringing bar: low-loss wood', p: { eta: 0.0012 } },
+  ...under('Marimba', [
+    { name: 'Marimba: medium yarn mallets', p: {} },
+    { name: 'Bass marimba: great soft heads for the low bars', p: { hardness: 70, mass: 35, gap: 14, strike: 0.5, eta: 0.0025, across: 0, speedMax: 1.7 } },
+    { name: 'Marimba rolled: a chorale', p: { roll: 0.55, rollRate: 10, hardness: 200 } },
+    { name: 'Rubber mallets: a cutting lead', p: { hardness: 4000, mass: 9, strike: 0.3, gap: 12, across: 0.25, speedMax: 4 } },
+    { name: 'Lullaby: soft heads on wood that rings', p: { hardness: 110, strike: 0.5, across: 0, eta: 0.0012, gap: 35 } },
+    { name: 'Muffled bass: heavy heads on dead wood', p: { eta: 0.02, hardness: 250, mass: 40, gap: 10, strike: 0.5, speedMax: 2 } },
+    { name: 'Bass roll: soft, heavy mallets', p: { hardness: 60, mass: 30, strike: 0.5, roll: 0.6, rollRate: 8, speedMax: 2 } },
+    { name: 'Pulse: hold a chord, hear sixteenths at 120', p: { roll: 0.85, rollRate: 8, hardness: 1200, gap: 12, strike: 0.35, speedMax: 2.5 } },
+  ]),
+  ...under('Xylophone', [
+    { name: 'Xylophone: hard plastic mallets', p: { kind: 'xylophone', hardness: 12000, mass: 12, strike: 0.45 } },
+    { name: 'Ragtime solo: hard mallets, dry bars', p: { kind: 'xylophone', hardness: 25000, mass: 16, strike: 0.33, gap: 10, eta: 0.007 } },
+    { name: 'Xylophone with yarn mallets', p: { kind: 'xylophone' } },
+    { name: 'Xylophone tremolo', p: { kind: 'xylophone', hardness: 12000, roll: 0.75, rollRate: 14 } },
+    { name: 'Xylophone, tubes off centre: the twelfth sings', p: { kind: 'xylophone', offset: 0.3, strike: 0.33, gap: 8, hardness: 8000, mass: 12, eta: 0.001 } },
+    { name: 'Xylophone without tubes: bare and dry', p: { kind: 'xylophone', hardness: 30000, mass: 10, tubes: false, strike: 0.1, speedMax: 5 } },
+  ]),
+  ...under('Wooden bars around the world', [
+    { name: 'Amadinda of Buganda: logs on banana stems', p: { kind: 'xylophone', tubes: false, depth: 0.15, strike: 0.03, hardness: 25000, mass: 30, eta: 0.01, temperament: 'custom', tuningRoot: 6, cents2: 40, cents4: 80, cents7: 20, cents9: 60 } },
+    { name: 'Ranat ek, hard mallets: seven equal steps', p: { kind: 'xylophone', depth: 0.6, gap: 50, hardness: 20000, mass: 10, eta: 0.007, strike: 0.4, temperament: 'custom', cents2: -28.57, cents4: -57.14, cents5: 14.29, cents7: -14.29, cents9: -42.86, cents11: -71.43 } },
+    { name: 'Ranat ek, padded mallets: for slower tunes', p: { kind: 'xylophone', depth: 0.6, gap: 50, hardness: 400, mass: 16, eta: 0.007, strike: 0.4, temperament: 'custom', cents2: -28.57, cents4: -57.14, cents5: 14.29, cents7: -14.29, cents9: -42.86, cents11: -71.43 } },
+    { name: 'Marimba de chonta: palm wood over bamboo', p: { eta: 0.014, depth: 0.5, gap: 15, hardness: 2000, mass: 20, strike: 0.4, temperament: 'custom', cents2: -28.57, cents4: -57.14, cents5: 14.29, cents7: -14.29, cents9: -42.86, cents11: -71.43 } },
+    { name: 'Straw fiddle, 1830s: crude bars, spoon sticks', p: { kind: 'xylophone', depth: 0, tubes: false, hardness: 30000, mass: 7, eta: 0.012, strike: 0.35 } },
+    { name: 'Txalaparta: two planks, heavy wooden sticks', p: { tubes: false, depth: 0, eta: 0.01, hardness: 15000, mass: 40, strike: 0.4, speedMax: 5 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Marimba with xylophone mallets', p: { hardness: 12000, mass: 12 } },
+    { name: 'Struck near the long edge: the bars twist', p: { across: 0.85, hardness: 1500 } },
+    { name: 'Slow roll: five strokes you can count', p: { roll: 0.8, rollRate: 5, hardness: 180, mass: 18 } },
+    { name: 'Storm: hard mallets rolled on bare bars', p: { roll: 1, rollRate: 18, hardness: 9000, mass: 30, strike: 0.05, eta: 0.002, across: 0.6, tubes: false, speedMax: 2 } },
+    { name: 'Wooden organ: rolled until the strokes vanish', p: { roll: 0.6, rollRate: 24, eta: 0.001, hardness: 130, mass: 16, strike: 0.5, across: 0, gap: 30, speedMax: 2.3 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Dry wood: a dead, lossy bar', p: { eta: 0.025 } },
+    { name: 'A ringing bar: low-loss wood', p: { eta: 0.0012 } },
+    { name: 'Woodblocks: short plain bars, no tubes', p: { depth: 0, tubes: false, eta: 0.03, hardness: 20000, mass: 20, strike: 0.4, across: 0.5, speedMax: 5 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Tubes pressed close: bar and tube trade energy', p: { gap: 6 } },
+    { name: 'Tubes a semitone sharp', p: { detune: 100 } },
+    { name: 'Struck at the node: the fundamental drops out', p: { strike: 0.22, hardness: 1500 } },
+    { name: 'Plain bars, 1 : 2.76 : 5.40', p: { depth: 0 } },
+    { name: 'No resonators: the bars alone', p: { tubes: false } },
+    { name: 'Cut too deep: 1 : 4.4 : 13', p: { depth: 1.2, hardness: 4000, strike: 0.35 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Plain bars that hardly lose: a stony ring', p: { kind: 'xylophone', depth: 0, eta: 0.001, tubes: false, hardness: 20000, strike: 0.1, speedMax: 4 } },
+    { name: 'Wood that hardly loses, over low tubes: 8 s', p: { eta: 0.001, gap: 80, hardness: 900 } },
+    { name: 'Glass xylophone: no loss, tubes out of tune', p: { kind: 'xylophone', eta: 0.001, hardness: 20000, mass: 10, strike: 0.12, detune: 80 } },
+  ]),
 ];

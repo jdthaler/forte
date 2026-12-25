@@ -106,30 +106,78 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::cells, 1}};
-inline const PresetValue kPreset2[] = {{p::coupling, 0.05}, {p::cells, 7}};
-inline const PresetValue kPreset3[] = {{p::beta, 0.8}, {p::offset, 0.05}};
-inline const PresetValue kPreset4[] = {{p::beta, 0.61}, {p::betag, 0.61}, {p::cells, 6}};
-inline const PresetValue kPreset5[] = {{p::qhom, 100000000000}, {p::offset, 0.35}, {p::bunch, 0.02}};
-inline const PresetValue kPreset6[] = {{p::temp, 4.2}};
-inline const PresetValue kPreset7[] = {{p::current, 1}, {p::quench, 1.2}, {p::lorentz, 0.5}, {p::recovery, 0.6}};
-inline const PresetValue kPreset8[] = {{p::lorentz, 30}, {p::mech, 5}};
-inline const PresetValue kPreset9[] = {{p::probe, 1}};
-inline const PresetValue kPreset10[] = {{p::bunch, 0.25}};
-inline const PresetValue kPreset11[] = {{p::offset, 0.5}};
+inline const PresetValue kPreset1[] = {{p::cells, 5}, {p::coupling, 0.0309}, {p::current, 0.7}, {p::spacing, 3}, {p::bunch, 0.03}, {p::offset, 0.1}};
+inline const PresetValue kPreset2[] = {{p::cells, 11}, {p::coupling, 0.047}, {p::offset, 0.25}, {p::bunch, 0.02}, {p::qhom, 3000000000}};
+inline const PresetValue kPreset3[] = {{p::cells, 4}, {p::temp, 4.5}, {p::bunch, 0.012}, {p::offset, 0.05}, {p::qhom, 1000000000}};
+inline const PresetValue kPreset4[] = {{p::cells, 4}, {p::lorentz, 60}, {p::mech, 3}, {p::current, 0.7}, {p::spacing, 1}, {p::probe, 1}};
+inline const PresetValue kPreset5[] = {{p::cells, 1}, {p::qhom, 1000000}, {p::qext, 20000000}, {p::release, 10000000}, {p::bunch, 0.01}, {p::offset, 0.3}};
+inline const PresetValue kPreset6[] = {{p::cells, 6}, {p::betag, 0.61}, {p::beta, 0.55}, {p::coupling, 0.0153}, {p::bunch, 0.03}, {p::probe, 1}};
+inline const PresetValue kPreset7[] = {{p::cells, 6}, {p::betag, 0.61}, {p::beta, 0.61}, {p::coupling, 0.0153}, {p::bunch, 0.03}, {p::probe, 1}, {p::current, 0.2}, {p::spacing, 2}};
+inline const PresetValue kPreset8[] = {{p::cells, 1}, {p::qext, 100000000000}, {p::qhom, 100000000000}, {p::temp, 1.6}, {p::release, 300000000}, {p::bunch, 0.04}, {p::offset, 0}};
+inline const PresetValue kPreset9[] = {{p::cells, 7}, {p::coupling, 0.022}, {p::current, 0.3}, {p::spacing, 1}, {p::qhom, 1000000}, {p::quench, 6}};
+inline const PresetValue kPreset10[] = {{p::cells, 2}, {p::coupling, 0.045}, {p::beta, 0.72}, {p::offset, 0}, {p::qext, 3000000000}, {p::release, 200000000}, {p::bunch, 0.05}};
+inline const PresetValue kPreset11[] = {{p::cells, 1}, {p::beta, 0.4}, {p::betag, 0.4}, {p::bunch, 0.01}, {p::offset, 0.35}, {p::qext, 600000000}, {p::qhom, 400000000}, {p::release, 100000000}};
+inline const PresetValue kPreset12[] = {{p::cells, 1}, {p::qext, 120000000}, {p::qhom, 2000000}, {p::bunch, 0.04}, {p::offset, 0.2}, {p::lorentz, 0}, {p::release, 100000000}};
+inline const PresetValue kPreset13[] = {{p::release, 1000000000}, {p::bunch, 0.05}, {p::qhom, 30000000}, {p::cells, 5}};
+inline const PresetValue kPreset14[] = {{p::cells, 12}, {p::beta, 0.55}, {p::qhom, 100000000000}, {p::qext, 3000000000}, {p::bunch, 0.015}, {p::offset, 0.45}, {p::coupling, 0.03}, {p::release, 300000000}};
+inline const PresetValue kPreset15[] = {{p::temp, 7}, {p::cells, 2}, {p::bunch, 0.08}, {p::offset, 0.1}, {p::lorentz, 60}, {p::mech, 25}};
+inline const PresetValue kPreset16[] = {{p::current, 0.6}, {p::spacing, 1}, {p::qext, 400000000}, {p::quench, 6}, {p::lorentz, 0}, {p::offset, 0}, {p::bunch, 0.12}};
+inline const PresetValue kPreset17[] = {{p::current, 1}, {p::spacing, 2}, {p::quench, 1.1}, {p::recovery, 0.05}, {p::bunch, 0.05}, {p::lorentz, 0}, {p::release, 10000000}};
+inline const PresetValue kPreset18[] = {{p::cells, 1}};
+inline const PresetValue kPreset19[] = {{p::cells, 10}, {p::coupling, 0.06}, {p::beta, 0.78}, {p::offset, 0}, {p::qhom, 5000000}, {p::qext, 3000000000}};
+inline const PresetValue kPreset20[] = {{p::cells, 12}, {p::coupling, 0.06}, {p::beta, 0.75}, {p::qhom, 10000000000}, {p::offset, 0.4}, {p::bunch, 0.02}};
+inline const PresetValue kPreset21[] = {{p::cells, 2}, {p::coupling, 0.02}, {p::beta, 0.667}, {p::offset, 0}, {p::bunch, 0.1}};
+inline const PresetValue kPreset22[] = {{p::qhom, 100000000000}, {p::offset, 0.35}, {p::bunch, 0.02}};
+inline const PresetValue kPreset23[] = {{p::beta, 0.8}, {p::offset, 0.05}};
+inline const PresetValue kPreset24[] = {{p::bunch, 0.25}};
+inline const PresetValue kPreset25[] = {{p::offset, 0.48}, {p::qhom, 3000000000}};
+inline const PresetValue kPreset26[] = {{p::beta, 0.5}, {p::qhom, 100000000000}, {p::bunch, 0.02}, {p::offset, 0.3}};
+inline const PresetValue kPreset27[] = {{p::beta, 0.3333}, {p::qhom, 100000000000}, {p::bunch, 0.02}, {p::offset, 0.3}};
+inline const PresetValue kPreset28[] = {{p::current, 1}, {p::spacing, 3}, {p::qext, 30000000}, {p::qhom, 10000000}, {p::quench, 6}, {p::lorentz, 0}, {p::bunch, 0.02}};
+inline const PresetValue kPreset29[] = {{p::temp, 4.2}};
+inline const PresetValue kPreset30[] = {{p::temp, 9}, {p::offset, 0.35}, {p::bunch, 0.02}};
+inline const PresetValue kPreset31[] = {{p::lorentz, 60}, {p::mech, 1.5}, {p::bunch, 0.1}, {p::offset, 0}, {p::cells, 3}, {p::release, 200000000}};
+inline const PresetValue kPreset32[] = {{p::cells, 7}, {p::lorentz, 60}, {p::mech, 2.5}, {p::offset, 0.45}, {p::bunch, 0.025}, {p::qhom, 2000000000}, {p::coupling, 0.03}};
+inline const PresetValue kPreset33[] = {{p::current, 1}, {p::quench, 1.2}, {p::lorentz, 0.5}, {p::recovery, 0.6}};
+inline const PresetValue kPreset34[] = {{p::current, 1}, {p::spacing, 1}, {p::quench, 0.5}, {p::recovery, 0.08}, {p::lorentz, 0.5}};
+inline const PresetValue kPreset35[] = {{p::current, 0.7}, {p::spacing, 1}, {p::quench, 6}, {p::lorentz, 25}, {p::mech, 5}};
 inline const Preset kPresets[] = {
   {"TESLA nine-cell at 2 K", nullptr, 0},
-  {"A single pillbox cell", kPreset1, 1},
-  {"Wide passband: strong coupling", kPreset2, 2},
-  {"Out of step: the passband beats", kPreset3, 2},
-  {"Slow protons (β = 0.61)", kPreset4, 3},
-  {"No HOM couplers: a bright bell", kPreset5, 3},
-  {"Warm: liquid helium at 4.2 K", kPreset6, 1},
-  {"Beam loading to a quench", kPreset7, 4},
-  {"Lorentz detuning, ringing walls", kPreset8, 2},
-  {"Read at the far end: the transmitted power alone", kPreset9, 1},
-  {"Long bunches: only the lowest modes", kPreset10, 1},
-  {"Far off the axis: the dipole band rings", kPreset11, 1},
+  {"CEBAF’s five cells: every third wave filled", kPreset1, 6},
+  {"Cornell’s eleven cells, 1975: a jangling bell", kPreset2, 5},
+  {"Four cells at 4.5 K, as in LEP: a short bell", kPreset3, 5},
+  {"LEP2’s cavity: the walls shake the note", kPreset4, 6},
+  {"KEKB’s one-cell cavity: a tick", kPreset5, 6},
+  {"Protons too slow: Oak Ridge’s first cells", kPreset6, 6},
+  {"Oak Ridge’s proton cavity, in step (β = 0.61)", kPreset7, 8},
+  {"Dark SRF, Q = 3×10¹⁰: rings on after the key", kPreset8, 7},
+  {"An energy-recovery linac: every wave filled", kPreset9, 6},
+  {"Paired bells: two cells that beat", kPreset10, 7},
+  {"Toy celesta: one short cell, a short bunch", kPreset11, 8},
+  {"Dry mallet: an overcoupled pillbox", kPreset12, 7},
+  {"Open strings: nothing is damped on release", kPreset13, 4},
+  {"A gong of trapped modes", kPreset14, 8},
+  {"Damp drum: niobium at 7 K", kPreset15, 6},
+  {"Beam loading in step: a note swells and holds", kPreset16, 7},
+  {"Stutter: it quenches and climbs back", kPreset17, 7},
+  {"A single pillbox cell", kPreset18, 1},
+  {"Strong coupling, out of step: a semitone cluster", kPreset19, 6},
+  {"Twelve cells, wide open and out of step: a cloud", kPreset20, 6},
+  {"Two cells: the field swaps from ear to ear", kPreset21, 5},
+  {"No HOM couplers: a bright bell", kPreset22, 3},
+  {"Out of step: the passband beats", kPreset23, 2},
+  {"Long bunches: only the lowest modes", kPreset24, 1},
+  {"Far off the axis: the dipole band rings", kPreset25, 2},
+  {"At half the speed of light the note vanishes", kPreset26, 4},
+  {"At a third of the speed of light it comes back", kPreset27, 4},
+  {"A bunch every third period: undertones", kPreset28, 7},
+  {"Warm: liquid helium at 4.2 K", kPreset29, 1},
+  {"9 K, just short of normal metal: a wooden bar", kPreset30, 3},
+  {"Soft walls: each strike sags and climbs back", kPreset31, 6},
+  {"Soft walls: a gong whose pitch climbs", kPreset32, 7},
+  {"Beam loading to a quench", kPreset33, 4},
+  {"On the edge of a quench: a stutter", kPreset34, 5},
+  {"Beam against walls: the note shakes itself", kPreset35, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::bunch}, {109, p::spacing}, {111, p::lorentz}, {113, p::current}, {114, p::offset}};
@@ -148,7 +196,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell’s partials.", .auSubtype = "Rfca",
     .vst3Id = {0x56, 0x5a, 0xa0, 0x43, 0xa9, 0xfa, 0x3d, 0x18, 0x9a, 0x40, 0x34, 0x0f, 0x39, 0xdc, 0x2c, 0xa4},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 36,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::offset, .modWheelMax = 0.6,

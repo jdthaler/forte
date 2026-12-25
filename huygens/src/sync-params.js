@@ -6,6 +6,7 @@
 import { PC } from './tuning.js';
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const cents = (v) => `${v.toFixed(1)} ¢`;
 
@@ -80,15 +81,44 @@ export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Default (5.5%): triads lock just in every voicing; bare semitones merge', p: {} },
-  { name: 'Uncoupled: plain equal temperament', p: { kick: 0 } },
-  { name: 'Barely coupled (1%): octaves, fifths, fourths lock; thirds beat', p: { kick: 0.01 } },
-  { name: 'Weaker (4.5%): semitones stay apart, minor sixths miss 8:5', p: { kick: 0.045 } },
-  { name: 'Strong (7%): minor 7th → 7:4, semitones merge', p: { kick: 0.07 } },
-  { name: 'Very strong (11%): minor 6ths collapse into fifths', p: { kick: 0.11 } },
-  { name: 'Badly tuned, rescued by coupling', p: { mistune: 25, kick: 0.06 } },
-  { name: 'Drifting resistors, held together', p: { drift: 12, driftRate: 0.4, kick: 0.05 } },
-  { name: 'Just-tuned in C, no coupling (compare)', p: { tuning: 'just', tonic: 0, kick: 0 } },
-  { name: 'Rail sag only (slow, weak coupling)', p: { kick: 0, rSrc: 150e3 } },
-  { name: 'High supply (380 V): straighter, brighter ramps', p: { vNom: 380 } },
+  ...under('How strongly the lamps pull', [
+    { name: 'Coupled neon lamps (5.5 %): triads lock pure', p: {} },
+    { name: '0 %: uncoupled, plain equal temperament', p: { kick: 0 } },
+    { name: '1 %: fifths and fourths lock, thirds still beat', p: { kick: 0.01 } },
+    { name: '4.5 %: semitones stay apart, minor sixths miss 8:5', p: { kick: 0.045 } },
+    { name: '7 %: C–E–G–B♭ locks as 4 : 5 : 6 : 7', p: { kick: 0.07 } },
+    { name: '11 %: minor sixths collapse into fifths', p: { kick: 0.11 } },
+    { name: '15 %: seconds and minor thirds fuse into one', p: { kick: 0.15 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'String ensemble: wandering lamps, pulled together', p: { pitchHold: false, kick: 0.045, attack: 0.03, release: 0.45, tone: 4200, body: 0.85, width: 1, drift: 6, driftRate: 0.5 } },
+    { name: 'A dark pad: sevenths lock to 4 : 5 : 6 : 7', p: { kick: 0.07, attack: 0.006, release: 0.9, tone: 900, body: 0.8, width: 0.9 } },
+    { name: 'Round and warm: lamps that strike late', p: { vNom: 112, vStrike: 110, vExt: 40, kick: 0.008, tone: 1400, attack: 0.006, release: 0.12, body: 0.3 } },
+    { name: 'Bare sawtooth lead', p: { vNom: 400, kick: 0, tone: 14000, body: 0, width: 0.1, attack: 0.002, release: 0.02 } },
+    { name: 'Brass section: a scoop into chords that lock', p: { pitchHold: false, vNom: 300, tone: 5500, attack: 0.045, release: 0.07, body: 0.6, width: 0.6, kick: 0.07 } },
+    { name: 'A bass from one lamp', p: { tone: 420, body: 0.15, width: 0, attack: 0.002, release: 0.06, vNom: 300, kick: 0.05 } },
+    { name: 'Honky-tonk organ: every key off, nothing pulls', p: { kick: 0, mistune: 28, tone: 5000, body: 1, width: 1, release: 0.05 } },
+    { name: 'Choir of lamps: slow, soft and wide', p: { attack: 0.15, release: 0.6, tone: 900, body: 1, width: 1, drift: 4, driftRate: 0.2 } },
+    { name: 'Street organ: bright, boxy, a shade out of tune', p: { tone: 6000, body: 1, attack: 0.01, release: 0.05, mistune: 8, drift: 3, driftRate: 1, width: 1, kick: 0.01 } },
+    { name: 'Slow lamps: an organ that breathes', p: { attack: 0.3, release: 1, tone: 900 } },
+    { name: 'Lamps warming up: every note climbs to its pitch', p: { pitchHold: false, attack: 0.15, release: 0.35, tone: 3200, kick: 0.05, width: 0.8 } },
+    { name: 'A nervous swarm: fast drift, no coupling', p: { kick: 0, drift: 20, driftRate: 2, tone: 7000, body: 0.2, width: 1, release: 0.4 } },
+  ]),
+  ...under('Out of tune, then pulled in', [
+    { name: 'Badly tuned, uncoupled: before the rescue', p: { mistune: 25, kick: 0 } },
+    { name: 'Badly tuned, rescued by coupling', p: { mistune: 25, kick: 0.06 } },
+    { name: 'Drifting resistors, uncoupled: they come apart', p: { drift: 12, driftRate: 0.4, kick: 0 } },
+    { name: 'Drifting resistors, held together', p: { drift: 12, driftRate: 0.4, kick: 0.05 } },
+    { name: 'Just in C, uncoupled: play D–A, a comma narrow', p: { tuning: 'just', tonic: 0, kick: 0 } },
+    { name: 'Just in C, coupled: D–A heals to a pure fifth', p: { tuning: 'just' } },
+    { name: 'The wolf itself: meantone, uncoupled', p: { temperament: 'meantone', kick: 0 } },
+    { name: 'The wolf tamed: meantone, coupled 5.5%', p: { temperament: 'meantone' } },
+  ]),
+  ...under('The circuit on the bench', [
+    { name: 'Lamps on the brink: the bass follows the tune', p: { vNom: 112, vStrike: 110, vExt: 40, pitchHold: false } },
+    { name: 'A 100 V bench supply: rounded, dark ramps', p: { vNom: 100, tone: 1200 } },
+    { name: 'Raw sawtooths: no box, no filter', p: { tone: 14000, body: 0, attack: 0.001, release: 0.015 } },
+    { name: 'Glow-lamp solo, near the Trautonium', p: { vNom: 350, tone: 5000, body: 0.8, attack: 0.02, release: 0.15, kick: 0 } },
+    { name: '4 : 5 : 6 : 7, no pitch hold: it runs sharp', p: { kick: 0.07, pitchHold: false } },
+  ]),
 ];

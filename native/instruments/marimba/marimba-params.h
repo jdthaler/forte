@@ -100,36 +100,80 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::hardness, 12000}, {p::mass, 12}, {p::strike, 0.45}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 70}, {p::mass, 35}, {p::gap, 14}, {p::strike, 0.5}, {p::eta, 0.0025}, {p::across, 0}, {p::speedMax, 1.7}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.55}, {p::rollRate, 10}, {p::hardness, 200}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 80}, {p::mass, 20}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 12000}, {p::mass, 12}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::hardness, 12000}, {p::mass, 12}, {p::offset, 0.2}, {p::strike, 0.15}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tubes, 0}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::gap, 6}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::detune, 100}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::depth, 0}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strike, 0.22}, {p::hardness, 1500}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::across, 0.85}, {p::hardness, 1500}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.025}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.0012}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 4000}, {p::mass, 9}, {p::strike, 0.3}, {p::gap, 12}, {p::across, 0.25}, {p::speedMax, 4}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 110}, {p::strike, 0.5}, {p::across, 0}, {p::eta, 0.0012}, {p::gap, 35}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.02}, {p::hardness, 250}, {p::mass, 40}, {p::gap, 10}, {p::strike, 0.5}, {p::speedMax, 2}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 60}, {p::mass, 30}, {p::strike, 0.5}, {p::roll, 0.6}, {p::rollRate, 8}, {p::speedMax, 2}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.85}, {p::rollRate, 8}, {p::hardness, 1200}, {p::gap, 12}, {p::strike, 0.35}, {p::speedMax, 2.5}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::hardness, 12000}, {p::mass, 12}, {p::strike, 0.45}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::hardness, 25000}, {p::mass, 16}, {p::strike, 0.33}, {p::gap, 10}, {p::eta, 0.007}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::hardness, 12000}, {p::roll, 0.75}, {p::rollRate, 14}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::offset, 0.3}, {p::strike, 0.33}, {p::gap, 8}, {p::hardness, 8000}, {p::mass, 12}, {p::eta, 0.001}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::hardness, 30000}, {p::mass, 10}, {p::tubes, 0}, {p::strike, 0.1}, {p::speedMax, 5}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::tubes, 0}, {p::depth, 0.15}, {p::strike, 0.03}, {p::hardness, 25000}, {p::mass, 30}, {p::eta, 0.01}, {p::temperament, 9}, {p::tuningRoot, 6}, {p::cents2, 40}, {p::cents4, 80}, {p::cents7, 20}, {p::cents9, 60}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::depth, 0.6}, {p::gap, 50}, {p::hardness, 20000}, {p::mass, 10}, {p::eta, 0.007}, {p::strike, 0.4}, {p::temperament, 9}, {p::cents2, -28.57}, {p::cents4, -57.14}, {p::cents5, 14.29}, {p::cents7, -14.29}, {p::cents9, -42.86}, {p::cents11, -71.43}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::depth, 0.6}, {p::gap, 50}, {p::hardness, 400}, {p::mass, 16}, {p::eta, 0.007}, {p::strike, 0.4}, {p::temperament, 9}, {p::cents2, -28.57}, {p::cents4, -57.14}, {p::cents5, 14.29}, {p::cents7, -14.29}, {p::cents9, -42.86}, {p::cents11, -71.43}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.014}, {p::depth, 0.5}, {p::gap, 15}, {p::hardness, 2000}, {p::mass, 20}, {p::strike, 0.4}, {p::temperament, 9}, {p::cents2, -28.57}, {p::cents4, -57.14}, {p::cents5, 14.29}, {p::cents7, -14.29}, {p::cents9, -42.86}, {p::cents11, -71.43}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::depth, 0}, {p::tubes, 0}, {p::hardness, 30000}, {p::mass, 7}, {p::eta, 0.012}, {p::strike, 0.35}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tubes, 0}, {p::depth, 0}, {p::eta, 0.01}, {p::hardness, 15000}, {p::mass, 40}, {p::strike, 0.4}, {p::speedMax, 5}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 12000}, {p::mass, 12}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::across, 0.85}, {p::hardness, 1500}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.8}, {p::rollRate, 5}, {p::hardness, 180}, {p::mass, 18}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 1}, {p::rollRate, 18}, {p::hardness, 9000}, {p::mass, 30}, {p::strike, 0.05}, {p::eta, 0.002}, {p::across, 0.6}, {p::tubes, 0}, {p::speedMax, 2}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.6}, {p::rollRate, 24}, {p::eta, 0.001}, {p::hardness, 130}, {p::mass, 16}, {p::strike, 0.5}, {p::across, 0}, {p::gap, 30}, {p::speedMax, 2.3}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.025}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.0012}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::depth, 0}, {p::tubes, 0}, {p::eta, 0.03}, {p::hardness, 20000}, {p::mass, 20}, {p::strike, 0.4}, {p::across, 0.5}, {p::speedMax, 5}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::gap, 6}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::detune, 100}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strike, 0.22}, {p::hardness, 1500}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::depth, 0}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tubes, 0}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::depth, 1.2}, {p::hardness, 4000}, {p::strike, 0.35}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::depth, 0}, {p::eta, 0.001}, {p::tubes, 0}, {p::hardness, 20000}, {p::strike, 0.1}, {p::speedMax, 4}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.001}, {p::gap, 80}, {p::hardness, 900}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::kind, 1}, {p::eta, 0.001}, {p::hardness, 20000}, {p::mass, 10}, {p::strike, 0.12}, {p::detune, 80}};
 inline const Preset kPresets[] = {
   {"Marimba: medium yarn mallets", kPreset0, 2},
-  {"Xylophone: hard plastic mallets", kPreset1, 6},
+  {"Bass marimba: great soft heads for the low bars", kPreset1, 9},
   {"Marimba rolled: a chorale", kPreset2, 5},
-  {"Soft yarn: dark and round", kPreset3, 4},
-  {"Marimba with xylophone mallets", kPreset4, 4},
-  {"Xylophone with yarn mallets", kPreset5, 3},
-  {"Xylophone, tubes off centre: the twelfth sings", kPreset6, 7},
-  {"No resonators: the bars alone", kPreset7, 3},
-  {"Tubes pressed close: bar and tube trade energy", kPreset8, 3},
-  {"Tubes a semitone sharp", kPreset9, 3},
-  {"Plain bars, 1 : 2.76 : 5.40", kPreset10, 3},
-  {"Struck at the node: the fundamental drops out", kPreset11, 4},
-  {"Struck off the edge: the bars twist", kPreset12, 4},
-  {"Dry wood: a dead, lossy bar", kPreset13, 3},
-  {"A ringing bar: low-loss wood", kPreset14, 3},
+  {"Rubber mallets: a cutting lead", kPreset3, 8},
+  {"Lullaby: soft heads on wood that rings", kPreset4, 7},
+  {"Muffled bass: heavy heads on dead wood", kPreset5, 8},
+  {"Bass roll: soft, heavy mallets", kPreset6, 8},
+  {"Pulse: hold a chord, hear sixteenths at 120", kPreset7, 8},
+  {"Xylophone: hard plastic mallets", kPreset8, 6},
+  {"Ragtime solo: hard mallets, dry bars", kPreset9, 8},
+  {"Xylophone with yarn mallets", kPreset10, 3},
+  {"Xylophone tremolo", kPreset11, 6},
+  {"Xylophone, tubes off centre: the twelfth sings", kPreset12, 9},
+  {"Xylophone without tubes: bare and dry", kPreset13, 8},
+  {"Amadinda of Buganda: logs on banana stems", kPreset14, 15},
+  {"Ranat ek, hard mallets: seven equal steps", kPreset15, 16},
+  {"Ranat ek, padded mallets: for slower tunes", kPreset16, 16},
+  {"Marimba de chonta: palm wood over bamboo", kPreset17, 15},
+  {"Straw fiddle, 1830s: crude bars, spoon sticks", kPreset18, 9},
+  {"Txalaparta: two planks, heavy wooden sticks", kPreset19, 9},
+  {"Marimba with xylophone mallets", kPreset20, 4},
+  {"Struck near the long edge: the bars twist", kPreset21, 4},
+  {"Slow roll: five strokes you can count", kPreset22, 6},
+  {"Storm: hard mallets rolled on bare bars", kPreset23, 11},
+  {"Wooden organ: rolled until the strokes vanish", kPreset24, 11},
+  {"Dry wood: a dead, lossy bar", kPreset25, 3},
+  {"A ringing bar: low-loss wood", kPreset26, 3},
+  {"Woodblocks: short plain bars, no tubes", kPreset27, 10},
+  {"Tubes pressed close: bar and tube trade energy", kPreset28, 3},
+  {"Tubes a semitone sharp", kPreset29, 3},
+  {"Struck at the node: the fundamental drops out", kPreset30, 4},
+  {"Plain bars, 1 : 2.76 : 5.40", kPreset31, 3},
+  {"No resonators: the bars alone", kPreset32, 3},
+  {"Cut too deep: 1 : 4.4 : 13", kPreset33, 5},
+  {"Plain bars that hardly lose: a stony ring", kPreset34, 9},
+  {"Wood that hardly loses, over low tubes: 8 s", kPreset35, 5},
+  {"Glass xylophone: no loss, tubes out of tune", kPreset36, 8},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::hardness}, {109, p::gap}, {111, p::rollRate}, {113, p::strike}, {114, p::roll}};
@@ -148,7 +192,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Rosewood bars, undercut so their partials land on a chord (1 : 4 : 10 for the marimba, a twelfth for the xylophone), over stopped tubes that drink the sound out of them. Roll a held note to sustain it.", .auSubtype = "Mrmb",
     .vst3Id = {0x12, 0xbe, 0x41, 0x1c, 0xcb, 0x02, 0xc2, 0x07, 0x3c, 0x29, 0x88, 0x42, 0x2c, 0x1c, 0x41, 0x47},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 15,
+    .presets = kPresets, .presetCount = 37,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::roll, .modWheelMax = 1,

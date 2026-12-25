@@ -7,6 +7,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const sec = (v) => (v < 0.1 ? `${(v * 1000).toFixed(0)} ms` : v < 10 ? `${v.toFixed(2)} s` : `${v.toFixed(1)} s`);
 
@@ -85,19 +86,47 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Ethanol: a chord of three groups', p: {} },
-  { name: 'Water: one line', p: { sample: 'water' } },
-  { name: 'Hahn’s echo: hold a key, press the pedal', p: { sample: 'water', shim: 20, t2: 3, t1: 3 } },
-  { name: 'Echo train: hold the pedal', p: { train: true, shim: 20, t2: 3, t1: 3 } },
-  { name: 'Ethanol with its OH exchanging', p: { sample: 'ethanolFast' } },
-  { name: 'Ethyl acetate: a triplet, a singlet and a quartet', p: { sample: 'ethylAcetate' } },
-  { name: '2-Propanol: a doublet and a septet', p: { sample: 'propanol' } },
-  { name: 'Perfect shim: the couplings beat', p: { shim: 0.3, t2: 4, t1: 5, acquire: 'ring' } },
-  { name: 'Early NMR: lines without their fine structure', p: { shim: 200, sample: 'ethanolFast' } },
-  { name: 'A gradient: sinc fades', p: { profile: 'gradient', shim: 30, t2: 3 } },
-  { name: 'Diffusion steals late echoes', p: { sample: 'water', profile: 'gradient', shim: 1500, t2: 3, t1: 3, acquire: 'ring' } },
-  { name: 'Small tip angles: repeat notes freely', p: { flip: 30, t1: 3 } },
-  { name: 'Saturated: long T₁, full pulses', p: { flip: 90, t1: 10, t2: 2 } },
-  { name: 'Viscous: short T₂', p: { t2: 0.08, t1: 0.3 } },
-  { name: 'Noisy probe: dilute sample', p: { noise: -32, shim: 20, t2: 3 } },
+  ...under('Molecules as chords', [
+    { name: 'Ethanol: a chord of three groups', p: {} },
+    { name: 'Water: one line', p: { sample: 'water' } },
+    { name: 'Ethanol with its OH exchanging', p: { sample: 'ethanolFast' } },
+    { name: 'Ethyl acetate: a triplet, a singlet and a quartet', p: { sample: 'ethylAcetate' } },
+    { name: '2-Propanol: a doublet and a septet', p: { sample: 'propanol' } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Sine keys: water in a fair magnet', p: { sample: 'water', shim: 4, t2: 1.5, noise: -90, profile: 'gauss', flip: 40 } },
+    { name: 'Mallet chords: ethyl acetate, struck', p: { sample: 'ethylAcetate', shim: 40, profile: 'gauss', t2: 3, t1: 1, acquire: 'ring', noise: -90 } },
+    { name: 'Plucked ethanol: rings on by itself', p: { sample: 'ethanolFast', shim: 12, t2: 1.2, t1: 1.2, acquire: 'ring', noise: -90 } },
+    { name: 'Throbbing bass: propanol’s doublet', p: { sample: 'propanol', shim: 0.5, t2: 6, t1: 6, noise: -90, flip: 45 } },
+    { name: 'Endless drone: a perfect magnet', p: { sample: 'ethylAcetate', shim: 0.2, t2: 20, t1: 20, acquire: 'ring', noise: -90, flip: 45 } },
+    { name: 'Ethyl acetate chimes', p: { sample: 'ethylAcetate', shim: 0.5, t2: 1.5, acquire: 'ring' } },
+    { name: 'Ethanol on a marimba', p: { sample: 'ethanolFast', shim: 0.5, t2: 0.2, t1: 0.4, acquire: 'ring' } },
+    { name: 'Flutter: a chord chopped by the pedal', p: { sample: 'ethylAcetate', train: true, spacing: 0.125, shim: 50, t2: 6, t1: 6, acquire: 'ring', noise: -90 } },
+  ]),
+  ...under('Echoes: use the pedal', [
+    { name: 'Hahn’s echo: hold a key, press the pedal', p: { sample: 'water', shim: 20, t2: 3, t1: 3 } },
+    { name: 'Echo train: hold the pedal', p: { train: true, shim: 20, t2: 3, t1: 3 } },
+    { name: 'Tape echo: play, then hold the pedal', p: { sample: 'water', train: true, spacing: 0.25, shim: 150, profile: 'gauss', t2: 4, t1: 4, acquire: 'ring', noise: -90, flip: 45 } },
+    { name: 'Spin memory: play a run, press the pedal', p: { sample: 'water', shim: 200, profile: 'gauss', t2: 8, t1: 8, acquire: 'ring' } },
+    { name: 'Twelve pulses a second: the pedal is a tremolo', p: { sample: 'ethylAcetate', shim: 60, t2: 3, t1: 3, train: true, spacing: 0.08 } },
+    { name: 'Diffusion steals late echoes', p: { sample: 'water', profile: 'gradient', shim: 1500, t2: 3, t1: 3, acquire: 'ring' } },
+  ]),
+  ...under('Famous experiments and living tissue', [
+    { name: 'Ethanol as first seen, 1951: three blurred lines', p: { shim: 60, profile: 'gauss' } },
+    { name: 'Carr and Purcell’s water, 1954: hold the pedal', p: { sample: 'water', train: true, shim: 100, profile: 'gradient', t2: 2, t1: 2.3 } },
+    { name: 'Blood at 3 tesla: one line, a slow fade', p: { sample: 'water', t2: 0.275, t1: 1.932 } },
+    { name: 'White matter at 3 tesla: a short, dry note', p: { sample: 'water', t2: 0.069, t1: 1.084 } },
+  ]),
+  ...under('Magnets, good and bad', [
+    { name: 'Perfect shim: the couplings beat', p: { shim: 0.3, t2: 4, t1: 5, acquire: 'ring' } },
+    { name: '2-Propanol in a perfect magnet: it beats', p: { sample: 'propanol', shim: 0.2, t2: 12, t1: 12, flip: 60 } },
+    { name: 'A gradient: the note dies and comes back', p: { sample: 'water', profile: 'gradient', shim: 40, t2: 8, t1: 8, flip: 45 } },
+    { name: 'Viscous: short T₂', p: { t2: 0.08, t1: 0.3 } },
+    { name: 'Noisy probe: dilute sample', p: { noise: -32, shim: 20, t2: 3 } },
+  ]),
+  ...under('Pulses and memory', [
+    { name: 'Upside down: play hard and it vanishes', p: { sample: 'ethanolFast', flip: 180, shim: 3, t2: 3, t1: 0.4 } },
+    { name: 'Small tip angles: repeat notes freely', p: { flip: 30, t1: 3, t2: 0.5, shim: 2, sample: 'ethanolFast', acquire: 'ring', noise: -90 } },
+    { name: 'Saturated: repeated notes fade away', p: { flip: 90, t1: 10, t2: 2 } },
+  ]),
 ];

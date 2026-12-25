@@ -93,26 +93,56 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::fretting, 1}};
-inline const PresetValue kPreset2[] = {{p::octave, 1}};
-inline const PresetValue kPreset3[] = {{p::bebung, 0.45}};
-inline const PresetValue kPreset4[] = {{p::press, 0.35}};
-inline const PresetValue kPreset5[] = {{p::press, 2}};
-inline const PresetValue kPreset6[] = {{p::mass, 32}};
-inline const PresetValue kPreset7[] = {{p::listing, 0.03}};
-inline const PresetValue kPreset8[] = {{p::fretting, 1}, {p::pitch, 1}, {p::temperament, 1}};
-inline const PresetValue kPreset9[] = {{p::soundboard, 0}};
+inline const PresetValue kPreset1[] = {{p::bebung, 0.9}, {p::rate, 3}, {p::loss, 0.4}, {p::press, 1.1}};
+inline const PresetValue kPreset2[] = {{p::loss, 0.3}, {p::fmax, 15}, {p::detune, 0.5}};
+inline const PresetValue kPreset3[] = {{p::mass, 28}, {p::loss, 0.3}, {p::bebung, 0.2}, {p::rate, 5.2}, {p::fullRange, 1}};
+inline const PresetValue kPreset4[] = {{p::listing, 0.02}, {p::detune, 4}, {p::octave, 1}, {p::loss, 0.25}};
+inline const PresetValue kPreset5[] = {{p::loss, 4}, {p::listing, 4}};
+inline const PresetValue kPreset6[] = {{p::soundboard, 0}, {p::octave, 1}, {p::loss, 0.3}, {p::listing, 0.15}, {p::press, 0.3}, {p::detune, 4}, {p::mass, 6}};
+inline const PresetValue kPreset7[] = {{p::octave, 1}};
+inline const PresetValue kPreset8[] = {{p::pitch, 4}, {p::temperament, 4}};
+inline const PresetValue kPreset9[] = {{p::fretting, 1}, {p::pitch, 8}, {p::temperament, 1}, {p::press, 1}};
+inline const PresetValue kPreset10[] = {{p::fretting, 1}, {p::pitch, 2}, {p::press, 0.6}};
+inline const PresetValue kPreset11[] = {{p::fretting, 1}};
+inline const PresetValue kPreset12[] = {{p::fretting, 1}, {p::pitch, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset13[] = {{p::loss, 2.8}, {p::detune, 6}, {p::listing, 0.12}};
+inline const PresetValue kPreset14[] = {{p::bebung, 0.45}};
+inline const PresetValue kPreset15[] = {{p::press, 0.35}};
+inline const PresetValue kPreset16[] = {{p::press, 2}};
+inline const PresetValue kPreset17[] = {{p::mass, 32}};
+inline const PresetValue kPreset18[] = {{p::mass, 5}, {p::press, 0.55}};
+inline const PresetValue kPreset19[] = {{p::listing, 0.03}};
+inline const PresetValue kPreset20[] = {{p::listing, 0.02}, {p::loss, 0.4}, {p::press, 0.6}};
+inline const PresetValue kPreset21[] = {{p::detune, 8}, {p::octave, 1}, {p::loss, 0.4}};
+inline const PresetValue kPreset22[] = {{p::mass, 4}};
+inline const PresetValue kPreset23[] = {{p::fullRange, 1}, {p::loss, 0.6}};
+inline const PresetValue kPreset24[] = {{p::soundboard, 0}, {p::press, 0.4}, {p::mass, 6}};
 inline const Preset kPresets[] = {
   {"Unfretted: two strings to every key", nullptr, 0},
-  {"Double-fretted: neighbouring keys share strings", kPreset1, 1},
-  {"4′ strings in the bass", kPreset2, 1},
-  {"Bebung: the finger rocks the key", kPreset3, 1},
-  {"Light touch: flat and thin", kPreset4, 1},
-  {"Heavy touch: pressed sharp", kPreset5, 1},
-  {"Heavy key, heavy finger: notes start sharp", kPreset6, 1},
-  {"No listing: the afterlengths ring", kPreset7, 1},
-  {"Fretted in ¼-comma meantone, at A = 415 Hz", kPreset8, 3},
-  {"Without the soundboard (bridge force)", kPreset9, 1},
+  {"Singing slow movement: long notes, wide bebung", kPreset1, 4},
+  {"Freshly strung: a long, clear ring", kPreset2, 3},
+  {"Fretless bass: heavy fingers, long strings", kPreset3, 5},
+  {"Zither: nothing stops the strings", kPreset4, 4},
+  {"Mandolin mutes: thick listing, dead strings", kPreset5, 2},
+  {"Electric clavichord: a pickup on the bridge", kPreset6, 7},
+  {"After Hass, Hamburg 1743: 4′ strings in the bass", kPreset7, 1},
+  {"Classical clavichord, A = 430, Kirnberger III", kPreset8, 2},
+  {"Organist’s practice clavichord, at Chorton", kPreset9, 4},
+  {"Fretted clavichord at A = 392: slack strings", kPreset10, 3},
+  {"Double-fretted: neighbours cut each other off", kPreset11, 1},
+  {"Fretted in ¼-comma meantone, at A = 415 Hz", kPreset12, 3},
+  {"Unrestored: dull wire, thin listing", kPreset13, 3},
+  {"Bebung: the finger rocks the key", kPreset14, 1},
+  {"Light touch: flat and thin", kPreset15, 1},
+  {"Heavy touch: pressed sharp", kPreset16, 1},
+  {"Heavy key, heavy finger: a firmer, longer note", kPreset17, 1},
+  {"Light key, light finger: quick, short notes", kPreset18, 2},
+  {"No listing: the afterlengths ring", kPreset19, 1},
+  {"Ghosts: bare afterlengths under a light touch", kPreset20, 3},
+  {"Sour pairs: strings eight cents apart", kPreset21, 3},
+  {"A 4 g key: the note leaks into the finger", kPreset22, 1},
+  {"Below the compass: pitch without a fundamental", kPreset23, 2},
+  {"No soundboard: the bridge alone", kPreset24, 3},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::rate}, {109, p::listing}, {111, p::detune}, {113, p::press}, {114, p::bebung}};
@@ -131,7 +161,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "A brass tangent strikes the strings and stays on them, holding the note for as long as the finger does: press harder and it goes sharp, rock the finger and it sings with a vibrato.", .auSubtype = "Clvd",
     .vst3Id = {0xe6, 0xf8, 0x8f, 0x39, 0x46, 0x70, 0x97, 0xf6, 0x8b, 0x8c, 0xfc, 0x69, 0xef, 0xab, 0x79, 0xfa},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 10,
+    .presets = kPresets, .presetCount = 25,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 29, .compassHi = 89, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::bebung, .modWheelMax = 1,

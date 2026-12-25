@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 export const RANGE = [67, 91];  // the keys: the open chanterelles (G4) and the 24 tangents above, to G6
 export const WHEEL_D = 0.15;    // m: the wheel's diameter (hurdygurdy-model.h)
@@ -101,18 +102,57 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Vielle à roue, drones in G', p: {} },
-  { name: 'Drones in C: trompette C4, petit bourdon', p: { tromNote: 'c4', petit: true, gros: false, tirant: 2.4 } },
-  { name: 'Bourrée: two coups a turn', p: { coups: 'two' } },
-  { name: 'Mazurka: three coups a turn', p: { coups: 'three', crank: 1.1 } },
-  { name: 'Une traînée: crank fast, a long buzz', p: { crank: 2.2 } },
-  { name: 'Sec: a tight tirant, hard coups', p: { tirant: 3.2, coup: 1.0, coups: 'two' } },
-  { name: 'Gras: a loose tirant buzzes at a touch', p: { tirant: 2.1, crank: 1.0, coups: 'two', coup: 0.3 } },
-  { name: 'Rattling chien: light and bouncy', p: { chienMass: 0.0005, bounce: 0.75, coups: 'one' } },
-  { name: 'Chanterelles alone', p: { trompette: false, mouche: false, gros: false } },
-  { name: 'Drones alone, turning', p: { chanterelles: false, keep: true } },
-  { name: 'Slow crank: the top notes crunch', p: { crank: 0.35 } },
-  { name: 'Wide unison: two chanterelles apart', p: { unison: 9 } },
-  { name: 'Four coups a turn', p: { coups: 'four' } },
-  { name: 'Cotton on the strings: a soft, wide grip', p: { v0: 0.4 } },
+  ...under('Tunes and drones', [
+    { name: 'Vielle à roue: drones in G', p: {} },
+    { name: 'Drones in C: trompette C4, petit bourdon', p: { tromNote: 'c4', petit: true, gros: false, tirant: 2.4 } },
+    { name: 'Every drone at once, in C', p: { tromNote: 'c4', petit: true, crank: 1.3, tirant: 2.4 } },
+    { name: 'All four drones: a wall of fifths and fourths', p: { tromNote: 'c4', petit: true, tirant: 8, keep: true, start: 0.4 } },
+    { name: 'Lira of the blind lirnyky: a drone of a fifth', p: { trompette: false, gros: false, petit: true, unison: 0, crank: 0.9, uneven: 0.05 } },
+    { name: 'Old French pitch, A = 392 Hz, for tunes in C', p: { pitch: 392, tromNote: 'c4', petit: true, gros: false, mouche: false, temperament: 'sixth', v0: 0.2, tirant: 2.6, coups: 'two', coup: 0.5 } },
+    { name: 'Bagpipe manner: bright, steady, never stopping', p: { keep: true, crank: 1.5, wheelPos: 0.016, unison: 6, pressure: 1.2, uneven: 0, losses: 0.5, tirant: 8 } },
+    { name: 'Pure against the drones: just intonation on G', p: { temperament: 'just', tuningRoot: 7, keep: true, tirant: 5 } },
+    { name: 'No chien, soft wheel, Pythagorean fifths', p: { trompette: false, unison: 0, crank: 0.8, pressure: 0.6, v0: 0.25, grain: 0.03, wheelPos: 0.034, temperament: 'pythagorean' } },
+    { name: 'Cradle song: no chien, soft cotton, slow hand', p: { trompette: false, gros: false, crank: 0.8, v0: 0.4, losses: 2, unison: 4, uneven: 0.01, pressure: 0.7, grain: 0.003, start: 0.35 } },
+    { name: 'Tune and chien, no bourdons', p: { mouche: false, gros: false, coups: 'two', crank: 1.3, coup: 0.8 } },
+    { name: 'Chanterelles alone', p: { trompette: false, mouche: false, gros: false } },
+    { name: 'Drones alone, turning', p: { chanterelles: false, keep: true } },
+    { name: 'Two chanterelles apart, alone: a slow beat', p: { unison: 14, trompette: false, mouche: false, gros: false } },
+  ]),
+  ...under('Rhythms of the wrist', [
+    { name: 'Bourrée: two coups a turn', p: { coups: 'two', coup: 1, tirant: 2.4 } },
+    { name: 'Mazurka: three coups a turn', p: { coups: 'three', crank: 1.1, coup: 0.9, tirant: 2.3 } },
+    { name: 'Four coups a turn', p: { coups: 'four', coup: 0.9, tirant: 2.3 } },
+    { name: 'Jig at 120: six coups a turn, a heavy chien', p: { crank: 1, coups: 'six', coup: 1, tirant: 2.3, chienMass: 0.0022 } },
+    { name: 'Sixteenths at 120: eight coups a turn', p: { crank: 1, coups: 'eight', coup: 0.9, tirant: 2.3, uneven: 0.01, start: 0.04 } },
+    { name: 'Une traînée: crank fast, a long buzz', p: { crank: 2.2 } },
+    { name: 'Eight coups at two turns a second: a drum roll', p: { coups: 'eight', crank: 2, tirant: 4, coup: 0.9 } },
+    { name: 'One great coup a turn: the drones heave', p: { start: 0.6, uneven: 0.2, crank: 1.1, coups: 'one', coup: 1.2 } },
+    { name: 'A numb hand on the crank: slow and uneven', p: { trompette: false, gros: false, petit: true, crank: 0.5, uneven: 0.2, unison: 9, pressure: 0.55, start: 0.4, grain: 0.025 } },
+    { name: 'The chien as a drum: trompette alone', p: { crank: 1, coups: 'eight', coup: 1, tirant: 2.2, mouche: false, gros: false, chanterelles: false, keep: true } },
+  ]),
+  ...under('The chien, set another way', [
+    { name: 'Sec: a tight tirant, hard coups', p: { tirant: 3.2, coup: 1.5, crank: 1.5, coups: 'two' } },
+    { name: 'Gras: a loose tirant buzzes at a touch', p: { tirant: 1.9, crank: 0.9, coups: 'two', coup: 0.5 } },
+    { name: 'Heavy chien: a low, lingering buzz', p: { chienMass: 0.004, bounce: 0.1, tirant: 1.9, crank: 1.3 } },
+    { name: 'A light, springy chien: it snarls all the time', p: { chienMass: 0.0003, bounce: 0.8, crank: 1.3, tirant: 2.1 } },
+    { name: 'A heavy, springy chien: the buzz turns to chaos', p: { chienMass: 0.005, bounce: 0.85, tirant: 0.75, pressure: 0.42 } },
+    { name: 'Loose peg, light chien: it never stops buzzing', p: { tirant: 1.4, crank: 1.4, mouche: false, chienMass: 0.0008, bounce: 0.5 } },
+  ]),
+  ...under('Strings, rosin and wood', [
+    { name: 'Cotton on the strings: a soft, wide grip', p: { v0: 0.4 } },
+    { name: 'Bare gut on fresh rosin: a raw bite', p: { v0: 0.03, grain: 0.05, mus: 1.1, pressure: 1.3, crank: 1.4 } },
+    { name: 'Wheel near the bridge: thin and bright', p: { wheelPos: 0.016, pressure: 1.6, crank: 1.3, trompette: false } },
+    { name: 'Wheel 5 cm from the bridge: hollow and veiled', p: { wheelPos: 0.05, trompette: false } },
+    { name: 'An old dry wheel: little rosin, much scratch', p: { mus: 0.45, mud: 0.35, grain: 0.05, crank: 0.9, trompette: false } },
+    { name: 'A body that booms and hums on', p: { mobility: 4, boardEta: 0.005 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Poised on the threshold: a buzz once a turn', p: { crank: 1.5, uneven: 0.15 } },
+    { name: 'Slow crank: the top notes crunch', p: { crank: 0.35 } },
+    { name: 'The wheel barely touching: airy and whistling', p: { pressure: 0.15, trompette: false } },
+    { name: 'Bearing down on a slow wheel: raucous drones', p: { pressure: 2.2, crank: 0.8, tirant: 4 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Rock solo: a fast crank, the chien never lands', p: { crank: 3, tirant: 3.8, unison: 10, wheelPos: 0.02, pressure: 1.5, mouche: false, mobility: 0.6, chienMass: 0.0006 } },
+  ]),
 ];

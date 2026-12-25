@@ -93,40 +93,86 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::depth, 20}};
-inline const PresetValue kPreset2[] = {{p::pressure, 0.25}};
-inline const PresetValue kPreset3[] = {{p::gas, 1}};
-inline const PresetValue kPreset4[] = {{p::gas, 2}};
-inline const PresetValue kPreset5[] = {{p::gas, 3}};
-inline const PresetValue kPreset6[] = {{p::liquid, 2}};
-inline const PresetValue kPreset7[] = {{p::depth, 0.1}, {p::rate, 2}};
-inline const PresetValue kPreset8[] = {{p::depth, 20}, {p::keepInTune, 1}};
-inline const PresetValue kPreset9[] = {{p::rate, 30}, {p::irregular, 1}, {p::spread, 6}};
-inline const PresetValue kPreset10[] = {{p::snap, 1}};
+inline const PresetValue kPreset1[] = {{p::gas, 3}, {p::keepInTune, 1}, {p::rate, 0.5}, {p::irregular, 0}, {p::spread, 0}, {p::snap, 0.02}};
+inline const PresetValue kPreset2[] = {{p::gas, 3}, {p::rate, 1.5}, {p::spread, 0.4}, {p::irregular, 0.6}, {p::depth, 0.5}, {p::keepInTune, 1}};
+inline const PresetValue kPreset3[] = {{p::gas, 3}, {p::pressure, 0.297}, {p::rate, 1.5}, {p::irregular, 0}, {p::spread, 0}, {p::snap, 0.1}};
+inline const PresetValue kPreset4[] = {{p::gas, 2}, {p::keepInTune, 1}, {p::rate, 9}, {p::irregular, 0.7}, {p::spread, 0.4}, {p::snap, 0.5}};
+inline const PresetValue kPreset5[] = {{p::rate, 16}, {p::irregular, 0}, {p::spread, 0}};
+inline const PresetValue kPreset6[] = {{p::liquid, 2}, {p::keepInTune, 1}, {p::rate, 4}, {p::irregular, 0}, {p::spread, 0}, {p::snap, 0.02}};
+inline const PresetValue kPreset7[] = {{p::depth, 0.12}, {p::keepInTune, 1}, {p::gas, 3}, {p::rate, 2.5}, {p::irregular, 0.6}, {p::spread, 5}};
+inline const PresetValue kPreset8[] = {{p::gas, 1}, {p::pressure, 4}, {p::rate, 7}, {p::irregular, 0.6}, {p::spread, 4}, {p::snap, 0.02}};
+inline const PresetValue kPreset9[] = {{p::rate, 1.2}, {p::irregular, 1}, {p::spread, 0.5}, {p::venue, 4}, {p::room, 0.8}};
+inline const PresetValue kPreset10[] = {{p::depth, 0.1}, {p::rate, 1}, {p::irregular, 0.05}, {p::spread, 0.8}, {p::snap, 0.02}};
 inline const PresetValue kPreset11[] = {{p::rate, 2.5}, {p::irregular, 0}, {p::spread, 0}};
-inline const PresetValue kPreset12[] = {{p::pressure, 0.25}, {p::vapour, 1}};
-inline const PresetValue kPreset13[] = {{p::echo, 1}};
-inline const PresetValue kPreset14[] = {{p::echo, 1}, {p::depth, 20}};
-inline const PresetValue kPreset15[] = {{p::pressure, 4}};
-inline const PresetValue kPreset16[] = {{p::liquid, 1}};
+inline const PresetValue kPreset12[] = {{p::rate, 2.5}, {p::irregular, 1}, {p::spread, 0}};
+inline const PresetValue kPreset13[] = {{p::rate, 30}, {p::irregular, 1}, {p::spread, 6}};
+inline const PresetValue kPreset14[] = {{p::rate, 40}, {p::irregular, 1}, {p::spread, 15}, {p::depth, 0.15}, {p::snap, 0.02}};
+inline const PresetValue kPreset15[] = {{p::rate, 40}, {p::irregular, 1}, {p::spread, 15}, {p::snap, 0.01}, {p::depth, 1}};
+inline const PresetValue kPreset16[] = {{p::depth, 0.4}, {p::rate, 40}, {p::irregular, 0.2}, {p::spread, 3}};
+inline const PresetValue kPreset17[] = {{p::depth, 30}, {p::rate, 40}, {p::irregular, 1}, {p::spread, 12}, {p::echo, 1}};
+inline const PresetValue kPreset18[] = {{p::liquid, 2}, {p::rate, 1.5}, {p::irregular, 1}, {p::spread, 15}, {p::depth, 0.1}, {p::snap, 0.3}};
+inline const PresetValue kPreset19[] = {{p::gas, 1}};
+inline const PresetValue kPreset20[] = {{p::gas, 2}};
+inline const PresetValue kPreset21[] = {{p::gas, 3}};
+inline const PresetValue kPreset22[] = {{p::gas, 3}, {p::rate, 0.5}, {p::spread, 0}, {p::irregular, 0}, {p::depth, 0.6}};
+inline const PresetValue kPreset23[] = {{p::liquid, 2}};
+inline const PresetValue kPreset24[] = {{p::liquid, 1}};
+inline const PresetValue kPreset25[] = {{p::liquid, 2}, {p::gas, 3}, {p::pressure, 0.25}, {p::rate, 1.5}, {p::irregular, 1}, {p::spread, 8}};
+inline const PresetValue kPreset26[] = {{p::depth, 20}};
+inline const PresetValue kPreset27[] = {{p::depth, 20}, {p::keepInTune, 1}};
+inline const PresetValue kPreset28[] = {{p::pressure, 0.25}};
+inline const PresetValue kPreset29[] = {{p::pressure, 0.25}, {p::vapour, 1}};
+inline const PresetValue kPreset30[] = {{p::pressure, 4}};
+inline const PresetValue kPreset31[] = {{p::pressure, 0.33}, {p::vapour, 1}, {p::rate, 3}, {p::spread, 3}};
+inline const PresetValue kPreset32[] = {{p::depth, 0.1}, {p::rate, 2}};
+inline const PresetValue kPreset33[] = {{p::gas, 1}, {p::depth, 100}, {p::rate, 16}};
+inline const PresetValue kPreset34[] = {{p::depth, 62}, {p::gas, 1}, {p::echo, 1}, {p::rate, 14}};
+inline const PresetValue kPreset35[] = {{p::gas, 3}, {p::pressure, 0.25}, {p::vapour, 1}, {p::rate, 1}};
+inline const PresetValue kPreset36[] = {{p::echo, 1}};
+inline const PresetValue kPreset37[] = {{p::echo, 1}, {p::depth, 0.2}, {p::rate, 4}};
+inline const PresetValue kPreset38[] = {{p::rate, 40}, {p::irregular, 0}, {p::spread, 0}, {p::snap, 0.02}};
+inline const PresetValue kPreset39[] = {{p::snap, 1}};
 inline const Preset kPresets[] = {
   {"Brook: air bubbles 30 cm down in water", nullptr, 0},
-  {"Nozzles 20 m down: everything a major sixth up", kPreset1, 1},
-  {"Partial vacuum (¼ atm): about an octave down", kPreset2, 1},
-  {"Helium: up less than √γ, and duller", kPreset3, 1},
-  {"Argon: helium’s γ, but it stays adiabatic", kPreset4, 1},
-  {"SF₆ (γ = 1.10): two semitones down", kPreset5, 1},
-  {"Glycerol: viscosity kills the treble", kPreset6, 1},
-  {"Shallow tank (10 cm): big bubbles rise in pitch as they surface", kPreset7, 2},
-  {"20 m down, kept in tune: bigger bubbles, same notes", kPreset8, 2},
-  {"Torrent: 30 bubbles a second, 6 % spread", kPreset9, 3},
-  {"Slow pinch-off (1 ms): the treble hardly rings", kPreset10, 1},
-  {"Metronome: even bubbles, all the same size", kPreset11, 3},
-  {"Water vapour, a quarter atmosphere: ¾ of a semitone flatter", kPreset12, 2},
-  {"Surface echo: the hydrophones hear the surface too", kPreset13, 1},
-  {"Surface echo 20 m down: a slap after every bubble", kPreset14, 2},
-  {"Pressurised tank (4 atm): about an octave up", kPreset15, 1},
-  {"90 % glycerol: thick, but the treble still rings", kPreset16, 1},
+  {"Water marimba: SF₆ bubbles, one a press", kPreset1, 6},
+  {"Singing brook: SF₆, kept in tune", kPreset2, 6},
+  {"Water bass: SF₆ at 0.3 atm, an octave down", kPreset3, 6},
+  {"Argon stream: notes that run together", kPreset4, 6},
+  {"Tremolo: 16 even bubbles a second", kPreset5, 3},
+  {"Woodblock pulse: glycerol, four a second", kPreset6, 6},
+  {"Swooping bubbles: SF₆ just under the surface", kPreset7, 6},
+  {"Glass beads: helium at 4 atm, tiny and high", kPreset8, 6},
+  {"Drips in a cave", kPreset9, 5},
+  {"Dripping tap: a plink a second", kPreset10, 5},
+  {"Metronome: 2.5 bubbles a second, dead even", kPreset11, 3},
+  {"Poisson bubbles: the metronome’s rate, at random", kPreset12, 3},
+  {"Torrent: 30 bubbles a second, 6 % spread", kPreset13, 3},
+  {"Rain on a pond: 40 a second, every size", kPreset14, 5},
+  {"Fizz: forty a second, every size, quick snaps", kPreset15, 5},
+  {"Air stone in a fish tank", kPreset16, 4},
+  {"Diver’s breath, 30 m down", kPreset17, 5},
+  {"Thick plops, like a mud pot", kPreset18, 6},
+  {"Helium: up less than √γ, and duller", kPreset19, 1},
+  {"Argon: helium’s γ, but it stays adiabatic", kPreset20, 1},
+  {"SF₆ (γ = 1.10): two semitones down", kPreset21, 1},
+  {"SF₆: each bubble sings until it bursts", kPreset22, 5},
+  {"Glycerol: viscosity kills the treble", kPreset23, 1},
+  {"90 % glycerol: thick, but the treble still rings", kPreset24, 1},
+  {"Glycerol, thinned air: slow, thick plops", kPreset25, 6},
+  {"Nozzles 20 m down: everything a major sixth up", kPreset26, 1},
+  {"20 m down, kept in tune: bigger bubbles, same notes", kPreset27, 2},
+  {"Quarter of an atmosphere: about an octave down", kPreset28, 1},
+  {"Water vapour at ¼ atm: ¾ of a semitone flatter", kPreset29, 2},
+  {"Four atmospheres: about an octave up", kPreset30, 1},
+  {"A brook under Everest’s air (⅓ atm)", kPreset31, 4},
+  {"Shallow tank (10 cm): notes climb as they rise", kPreset32, 2},
+  {"Helium, 100 m down: high, dry ticks", kPreset33, 3},
+  {"Helium at 62 m, SEALAB II’s depth", kPreset34, 4},
+  {"The lowest tank: SF₆ at a quarter atmosphere", kPreset35, 4},
+  {"Surface echo: the hydrophones hear the surface too", kPreset36, 1},
+  {"Shallow tank with its echo: the bass cancels", kPreset37, 3},
+  {"Forty a second, dead even: a hum at 40 Hz", kPreset38, 4},
+  {"Slow pinch-off (1 ms): the treble hardly rings", kPreset39, 1},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::spread}, {109, p::depth}, {111, p::pressure}, {113, p::irregular}, {114, p::rate}};
@@ -145,7 +191,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every note a bubble ringing at its Minnaert frequency; depth, gas and pressure retune it.", .auSubtype = "Bubl",
     .vst3Id = {0xa1, 0x7f, 0x90, 0x48, 0xe8, 0xde, 0x36, 0x79, 0xa0, 0x70, 0x8f, 0x25, 0xb7, 0x5b, 0xca, 0x19},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 17,
+    .presets = kPresets, .presetCount = 40,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 57, .keyHi = 108, .space = Space::hold,
     .modWheel = p::rate, .modWheelMax = 40,

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // The model's constants that the page needs (as clavichord-model.h has them).
 export const KEY_LO = 29, KEY_HI = 89;    // FF – f³: the compass
@@ -23,7 +24,7 @@ export const GROUPS = [
       { id: 'rate', label: 'Bebung rate', perform: true, min: 2, max: 9, def: 5, step: 0.1, fmt: (v) => `${v.toFixed(1)} Hz`,
         hint: 'How fast the finger rocks.' },
       { id: 'mass', label: 'Key and finger (mass at the tangent)', min: 4, max: 40, def: 12, log: true, fmt: (v) => `${v.toFixed(0)} g`,
-        hint: 'What the tangent carries into the strings: the key and the finger on it. A heavier stroke pushes the strings further before the finger’s pressure holds them, so its notes start sharper and settle.' },
+        hint: 'What holds the strings’ end: the key and the finger on it. A heavy one stays put, for a firm, long note. A light one gives as the strings swing, so the note leaks into the finger: it dies much sooner, and in the bass it sounds sharp.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => `${v.toFixed(2)} · tangent ${(4 * 10 ** v).toFixed(0)} cm/s`,
         hint: 'How fast the tangent meets the strings. Faster is louder and brighter: the tangent is brass, so it starts every partial at once.' },
     ],
@@ -64,14 +65,37 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Unfretted: two strings to every key', p: {} },
-  { name: 'Double-fretted: neighbouring keys share strings', p: { fretting: 'fretted' } },
-  { name: '4′ strings in the bass', p: { octave: true } },
-  { name: 'Bebung: the finger rocks the key', p: { bebung: 0.45 } },
-  { name: 'Light touch: flat and thin', p: { press: 0.35 } },
-  { name: 'Heavy touch: pressed sharp', p: { press: 2 } },
-  { name: 'Heavy key, heavy finger: notes start sharp', p: { mass: 32 } },
-  { name: 'No listing: the afterlengths ring', p: { listing: 0.03 } },
-  { name: 'Fretted in ¼-comma meantone, at A = 415 Hz', p: { fretting: 'fretted', pitch: 415, temperament: 'meantone' } },
-  { name: 'Without the soundboard (bridge force)', p: { soundboard: false } },
+  ...under('Voices to play', [
+    { name: 'Unfretted: two strings to every key', p: {} },
+    { name: 'Singing slow movement: long notes, wide bebung', p: { bebung: 0.9, rate: 3, loss: 0.4, press: 1.1 } },
+    { name: 'Freshly strung: a long, clear ring', p: { loss: 0.3, fmax: 15, detune: 0.5 } },
+    { name: 'Fretless bass: heavy fingers, long strings', p: { mass: 28, loss: 0.3, bebung: 0.2, rate: 5.2, fullRange: true } },
+    { name: 'Zither: nothing stops the strings', p: { listing: 0.02, detune: 4, octave: true, loss: 0.25 } },
+    { name: 'Mandolin mutes: thick listing, dead strings', p: { loss: 4, listing: 4 } },
+    { name: 'Electric clavichord: a pickup on the bridge', p: { soundboard: false, octave: true, loss: 0.3, listing: 0.15, press: 0.3, detune: 4, mass: 6 } },
+  ]),
+  ...under('Makers and regions', [
+    { name: 'After Hass, Hamburg 1743: 4′ strings in the bass', p: { octave: true } },
+    { name: 'Classical clavichord, A = 430, Kirnberger III', p: { pitch: 430, temperament: 'kirnberger' } },
+    { name: 'Organist’s practice clavichord, at Chorton', p: { fretting: 'fretted', pitch: 466, temperament: 'meantone', press: 1 } },
+    { name: 'Fretted clavichord at A = 392: slack strings', p: { fretting: 'fretted', pitch: 392, press: 0.6 } },
+    { name: 'Double-fretted: neighbours cut each other off', p: { fretting: 'fretted' } },
+    { name: 'Fretted in ¼-comma meantone, at A = 415 Hz', p: { fretting: 'fretted', pitch: 415, temperament: 'meantone' } },
+    { name: 'Unrestored: dull wire, thin listing', p: { loss: 2.8, detune: 6, listing: 0.12 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Bebung: the finger rocks the key', p: { bebung: 0.45 } },
+    { name: 'Light touch: flat and thin', p: { press: 0.35 } },
+    { name: 'Heavy touch: pressed sharp', p: { press: 2 } },
+    { name: 'Heavy key, heavy finger: a firmer, longer note', p: { mass: 32 } },
+    { name: 'Light key, light finger: quick, short notes', p: { mass: 5, press: 0.55 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'No listing: the afterlengths ring', p: { listing: 0.03 } },
+    { name: 'Ghosts: bare afterlengths under a light touch', p: { listing: 0.02, loss: 0.4, press: 0.6 } },
+    { name: 'Sour pairs: strings eight cents apart', p: { detune: 8, octave: true, loss: 0.4 } },
+    { name: 'A 4 g key: the note leaks into the finger', p: { mass: 4 } },
+    { name: 'Below the compass: pitch without a fundamental', p: { fullRange: true, loss: 0.6 } },
+    { name: 'No soundboard: the bridge alone', p: { soundboard: false, press: 0.4, mass: 6 } },
+  ]),
 ];

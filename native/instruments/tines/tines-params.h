@@ -125,30 +125,86 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::slideOn, 0}, {p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 0.6}, {p::offset, 0.55}, {p::drive, 0.35}};
-inline const PresetValue kPreset2[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 2.8}, {p::offset, 0.3}, {p::tone, 4000}};
-inline const PresetValue kPreset3[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0}};
-inline const PresetValue kPreset4[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 3}, {p::hfLoss, 0.4}};
-inline const PresetValue kPreset5[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barMass, 0.01}};
-inline const PresetValue kPreset6[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barTune, 40}};
-inline const PresetValue kPreset7[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.25}, {p::hysteresis, 0.0006}, {p::hammerMass, 1.3}};
-inline const PresetValue kPreset8[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.7}, {p::tremRate, 4.5}};
-inline const PresetValue kPreset9[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::springMass, 1.2}, {p::springPos, 0.95}};
-inline const PresetValue kPreset10[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::cable, 5000}};
-inline const PresetValue kPreset11[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 0.8}};
+inline const PresetValue kPreset1[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 1.6}, {p::offset, 0.45}, {p::tone, 1900}, {p::cable, 3000}, {p::tremDepth, 0.5}, {p::tremRate, 1.4}, {p::hardness, 0.35}, {p::drive, 0.35}, {p::damper, 14}};
+inline const PresetValue kPreset2[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 0.6}, {p::offset, 0.55}, {p::drive, 0.35}};
+inline const PresetValue kPreset3[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 2.8}, {p::offset, 0.3}, {p::tone, 4000}};
+inline const PresetValue kPreset4[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 5}, {p::strike, 3.5}, {p::gap, 0.8}, {p::tone, 14000}, {p::cable, 250}, {p::drive, 0.03}, {p::springMass, 0.2}, {p::tremDepth, 0.35}, {p::tremRate, 5}, {p::hfLoss, 0.4}, {p::hammerMass, 2}};
+inline const PresetValue kPreset5[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tineDiameter, 2.7}, {p::hardness, 0.35}, {p::gap, 0.7}, {p::offset, 0.55}, {p::tone, 2500}, {p::voicing, -6}, {p::drive, 0.45}, {p::hammerMass, 1.8}};
+inline const PresetValue kPreset6[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::cable, 3500}, {p::resQ, 6}, {p::gap, 1.1}, {p::offset, 0.55}, {p::drive, 0.35}, {p::hardness, 2.5}};
+inline const PresetValue kPreset7[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 3}, {p::offset, 1}, {p::tineLoss, 0.25}, {p::hfLoss, 6}, {p::tremDepth, 0.8}, {p::tremRate, 6.5}, {p::hardness, 0.8}, {p::strike, 12}, {p::voicing, -1.5}};
+inline const PresetValue kPreset8[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 1}, {p::gap, 0.5}, {p::offset, 0.9}, {p::tone, 4500}};
+inline const PresetValue kPreset9[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.2}, {p::tone, 1500}, {p::tremDepth, 0.8}, {p::tremRate, 0.5}, {p::tineLoss, 0.3}, {p::damper, 3}, {p::gap, 0.9}, {p::hammerMass, 2}};
+inline const PresetValue kPreset10[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 4}, {p::gap, 1}, {p::offset, 0.95}, {p::hfLoss, 0.4}, {p::hardness, 2.5}, {p::tone, 13000}, {p::cable, 300}, {p::tremDepth, 0.45}, {p::tremRate, 5.5}};
+inline const PresetValue kPreset11[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barMass, 0.01}, {p::tineLoss, 10}, {p::hfLoss, 3}, {p::hardness, 0.5}, {p::strike, 25}, {p::gap, 4}, {p::mountRatio, 0.2}, {p::mountDamp, 0.1}, {p::blockMass, 400}, {p::voicing, -1}};
+inline const PresetValue kPreset12[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.25}, {p::hysteresis, 0.0006}, {p::hammerMass, 1.3}};
+inline const PresetValue kPreset13[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 2.2}, {p::drive, 0.25}};
+inline const PresetValue kPreset14[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 5}, {p::gap, 1.7}, {p::offset, 0.55}, {p::hfLoss, 0.45}, {p::hardness, 1.6}, {p::tone, 11000}};
+inline const PresetValue kPreset15[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hammerMass, 1.8}, {p::hardness, 1.3}, {p::gap, 0.9}, {p::offset, 0.5}, {p::drive, 0.1}, {p::tone, 9000}};
+inline const PresetValue kPreset16[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barTune, -60}, {p::offset, 0.1}, {p::hardness, 4}, {p::gap, 2}, {p::tineLoss, 2}};
+inline const PresetValue kPreset17[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 3}, {p::hfLoss, 0.4}, {p::hammerMass, 2.5}, {p::gap, 0.9}};
+inline const PresetValue kPreset18[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::springMass, 1.2}, {p::springPos, 0.95}};
+inline const PresetValue kPreset19[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::springMass, 0}, {p::strike, 5}};
+inline const PresetValue kPreset20[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tineDiameter, 1.3}, {p::hammerMass, 0.8}, {p::drive, 0.05}, {p::offset, 0.6}};
+inline const PresetValue kPreset21[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tineDiameter, 2.6}, {p::gap, 0.8}, {p::offset, 0.45}};
+inline const PresetValue kPreset22[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barMass, 0.01}};
+inline const PresetValue kPreset23[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::mountRatio, 0.12}, {p::mountDamp, 0.05}, {p::blockMass, 20}};
+inline const PresetValue kPreset24[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barTune, 70}, {p::blockMass, 6}, {p::mountDamp, 0.05}};
+inline const PresetValue kPreset25[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.7}, {p::tremRate, 4.5}};
+inline const PresetValue kPreset26[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 0.8}};
+inline const PresetValue kPreset27[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 0.4}, {p::offset, 1}, {p::poleRadius, 0.3}, {p::drive, 1}, {p::cable, 2500}, {p::resQ, 4}, {p::hardness, 2}, {p::tineLoss, 0.4}};
+inline const PresetValue kPreset28[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0}};
+inline const PresetValue kPreset29[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 0.5}, {p::poleRadius, 0.3}, {p::offset, 0}, {p::drive, 0.05}};
+inline const PresetValue kPreset30[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::springMass, 1.4}, {p::springPos, 0.38}, {p::strike, 4}, {p::hfLoss, 0.15}, {p::hardness, 3}, {p::hammerMass, 1.5}};
+inline const PresetValue kPreset31[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::springMass, 0.5}, {p::springPos, 0.31}, {p::strike, 4}, {p::hfLoss, 0.15}, {p::hardness, 3}, {p::hammerMass, 1.5}};
+inline const PresetValue kPreset32[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::springMass, 0.3}, {p::strike, 2.3}, {p::hardness, 10}, {p::hammerMass, 1.2}, {p::hfLoss, 0.15}, {p::gap, 0.7}, {p::tone, 14000}, {p::cable, 250}, {p::drive, 0.02}};
+inline const PresetValue kPreset33[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barTune, 40}};
+inline const PresetValue kPreset34[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barTune, -100}, {p::hammerMass, 2}};
+inline const PresetValue kPreset35[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barMass, 1.5}, {p::mountRatio, 3}, {p::mountDamp, 0.02}, {p::blockMass, 10}};
+inline const PresetValue kPreset36[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barMass, 0.01}, {p::mountRatio, 1}, {p::mountDamp, 0.02}, {p::blockMass, 400}, {p::hardness, 0.5}};
+inline const PresetValue kPreset37[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::barMass, 0.01}, {p::hardness, 5}, {p::hammerMass, 0.3}, {p::strike, 6}, {p::tineDiameter, 1.4}, {p::springMass, 0}, {p::drive, 0}, {p::gap, 2}, {p::poleRadius, 2}};
+inline const PresetValue kPreset38[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tineLoss, 0.1}, {p::barLoss, 0.1}, {p::hfLoss, 0.1}};
+inline const PresetValue kPreset39[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0}, {p::gap, 1}, {p::hfLoss, 8}, {p::tineLoss, 0.2}, {p::hardness, 0.8}, {p::drive, 0.3}, {p::hammerMass, 2}};
 inline const Preset kPresets[] = {
   {"Stage piano (default voicing)", kPreset0, 2},
-  {"Bark — pickups close, voiced off-centre", kPreset1, 5},
-  {"Mellow — pickups pulled back", kPreset2, 5},
-  {"Centred tine — the octave trick", kPreset3, 3},
-  {"Bell — strike right at the clamp", kPreset4, 4},
-  {"No tone bar — bare tine on its mount", kPreset5, 3},
-  {"Detuned tone bar (+40 ¢)", kPreset6, 3},
-  {"Soft felt hammers (early style)", kPreset7, 5},
-  {"Suitcase stereo vibrato", kPreset8, 4},
-  {"Heavy tuning springs (stretched bell)", kPreset9, 4},
-  {"Long cable: the top end rolled off", kPreset10, 3},
-  {"Amp pushed: tines into a breaking amp", kPreset11, 3},
+  {"Smoky ballad: dark, with a slow drift", kPreset1, 11},
+  {"Bark: pickups close, voiced off-centre", kPreset2, 5},
+  {"Mellow: pickups pulled back", kPreset3, 5},
+  {"Eighties glass: hard tips, bright bells", kPreset4, 13},
+  {"Tine bass: thick tines, soft tips, warm amp", kPreset5, 10},
+  {"Quack: a long cable, sharply resonant", kPreset6, 8},
+  {"Vibes: pure tines and a motor’s throb", kPreset7, 11},
+  {"Overdriven lead: pickups close, dark speaker", kPreset8, 6},
+  {"Underwater: slow, soft, and dim", kPreset9, 10},
+  {"Studio bell: close to the clamp, slow vibrato", kPreset10, 11},
+  {"Thumb piano: no tone bars, quick to die", kPreset11, 12},
+  {"Felt hammer tips, 1969: dark and mellow", kPreset12, 5},
+  {"Early seventies: cube tips, a harder front", kPreset13, 4},
+  {"Mark II, 1979: more bell, less bark", kPreset14, 8},
+  {"The 1984 action: heavier blow, wider range", kPreset15, 8},
+  {"Neglected: grooved tips, tone bars adrift", kPreset16, 7},
+  {"Bell: struck right at the clamp", kPreset17, 6},
+  {"Heavy tuning springs (stretched bell)", kPreset18, 4},
+  {"No tuning springs: the bell sits lower", kPreset19, 4},
+  {"Thin tines: a big swing, growl at any touch", kPreset20, 6},
+  {"Fat 2.6 mm tines", kPreset21, 5},
+  {"No tone bar: a bare tine soon dies", kPreset22, 3},
+  {"Perished grommets: the harp shakes", kPreset23, 5},
+  {"Loose harp: every stroke shakes the frame", kPreset24, 5},
+  {"Suitcase stereo vibrato", kPreset25, 4},
+  {"Amp pushed: tines into a breaking amp", kPreset26, 3},
+  {"Lead on fire: tines through a dying amp", kPreset27, 10},
+  {"Centred tine: the octave trick", kPreset28, 3},
+  {"Centred over a needle pole: buzzing octaves", kPreset29, 6},
+  {"Bell in tune: 4 and 16 times the note", kPreset30, 8},
+  {"Bell a pure third: 5 times the note", kPreset31, 8},
+  {"Celesta tines: a bell tuned three octaves up", kPreset32, 11},
+  {"Detuned tone bar (+40 ¢)", kPreset33, 3},
+  {"Tone bar a semitone flat: the fork fails", kPreset34, 4},
+  {"Coupled pendulums: tine and bar trade energy", kPreset35, 6},
+  {"Mount tuned to the tine: a note split in two", kPreset36, 7},
+  {"A bare bar: its overtone 6.27 times up", kPreset37, 11},
+  {"Frictionless steel: a chord for a minute", kPreset38, 5},
+  {"Octave flute: centred tines without a bell", kPreset39, 9},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::drive}, {109, p::tone}, {111, p::hardness}, {113, p::tremRate}, {114, p::tremDepth}};
@@ -167,7 +223,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Each key an asymmetric tuning fork of steel tine and brass bar, heard through a nonlinear magnetic pickup.", .auSubtype = "Tine",
     .vst3Id = {0x1d, 0x97, 0xd5, 0xc7, 0xfa, 0xb5, 0x30, 0xc2, 0x4a, 0x63, 0xd6, 0x69, 0x60, 0x78, 0x21, 0xdc},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 40,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::tremDepth, .modWheelMax = 1,

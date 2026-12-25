@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // The speed-up K: chosen so that the Sun itself is a key, G6 (1568 Hz), on the 1 M☉ track.
 export const K0 = 510800;
@@ -65,17 +66,43 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'The Sun’s track (1 M☉)', p: {} },
-  { name: 'A heavier track (1.5 M☉): hot dwarfs, broad modes', p: { mass: 1.5 } },
-  { name: 'Pole-on: only m = 0', p: { incl: 0, spin: 8 } },
-  { name: 'Equator-on, spinning fast: split multiplets', p: { incl: 90, spin: 15 } },
-  { name: 'No rotation: single lines', p: { spin: 0 } },
-  { name: 'Narrow modes: long lifetimes', p: { damping: 0.2 } },
-  { name: 'Broad modes: quick breathing', p: { damping: 4 } },
-  { name: 'Struck, not driven: the flare alone', p: { driving: 0, flare: 2 } },
-  { name: 'Red giants with fast cores', p: { coreRatio: 25, spin: 2 } },
-  { name: 'A smaller speed-up: younger stars on every key', p: { speedup: 350000 } },
-  { name: 'δ Scuti: self-excited modes', p: { family: 'dscuti', spin: 20, flare: 1 } },
-  { name: 'A lighter track (0.9 M☉)', p: { mass: 0.9 } },
-  { name: 'Steep linewidths: the high modes blur', p: { slope: 2 } },
+  ...under('Kinds of star', [
+    { name: 'The Sun’s track (1 M☉)', p: {} },
+    { name: 'Procyon’s track (1.5 M☉): hot, broad modes', p: { mass: 1.5 } },
+    { name: 'A smaller speed-up: younger stars on every key', p: { speedup: 350000 } },
+    { name: 'Red giants with fast cores: play the low keys', p: { coreRatio: 25, spin: 2 } },
+    { name: 'Sped up a million times, as ξ Hydrae was', p: { speedup: 1000000, mass: 1.8 } },
+    { name: 'Kepler-56: a giant leaning from its planets', p: { mass: 1.3, spin: 0.34, coreRatio: 12, incl: 47 } },
+    { name: 'HD 52265: turning 2.3 times the Sun’s rate', p: { mass: 1.25, spin: 2.3, incl: 36 } },
+    { name: 'EK Draconis: a young Sun, a 2.6-day turn', p: { mass: 0.95, spin: 9.8, flare: 2 } },
+    { name: 'δ Scuti spinning fast: split nonradial modes', p: { family: 'dscuti', spin: 20, flare: 1 } },
+    { name: 'High-amplitude δ Scuti: 1 : 1.29 : 1.61, steady', p: { family: 'dscuti', spin: 0, growth: 0.05, flare: 1 } },
+    { name: 'KIC 11145123, the roundest star known', p: { family: 'dscuti', spin: 0.254, incl: 70, flare: 0.3, growth: 1.2 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Echoes in a red giant: one flare, play low', p: { driving: 0, flare: 2, damping: 0.3, slope: 0, spin: 0, incl: 0 } },
+    { name: 'A breathy choir: broad modes, no flare', p: { damping: 6, slope: 0.3, flare: 0, mass: 1.3, driving: 1.2 } },
+    { name: 'A glass organ: modes that hardly move', p: { damping: 0.1, spin: 0, slope: 0, flare: 1.8, driving: 0.4 } },
+    { name: 'Pizzicato stars: a flare, damped at once', p: { driving: 0, flare: 3, damping: 10, spin: 0, slope: 0.5 } },
+    { name: 'A string section: fast spinners, warm wind', p: { spin: 30, damping: 2, mass: 1.6, flare: 0.2 } },
+    { name: 'A stormy surface: hard driving, a hard flare', p: { driving: 1.5, flare: 2.4, damping: 3, slope: 0, spin: 10 } },
+    { name: 'δ Scuti swell: a second to bloom', p: { family: 'dscuti', growth: 0.4, spin: 3, flare: 0.15, incl: 45 } },
+    { name: 'Pad: narrow modes that fade in', p: { flare: 0.1, damping: 0.3, spin: 4, incl: 90 } },
+  ]),
+  ...under('Watching a star turn', [
+    { name: 'The Sun as it is: side-on, nothing strikes it', p: { incl: 83, flare: 0 } },
+    { name: 'Spinning fast, seen pole-on: no splitting', p: { spin: 15, incl: 0 } },
+    { name: 'Spinning fast, seen equator-on: modes split', p: { incl: 90, spin: 15 } },
+    { name: 'No rotation: single lines', p: { spin: 0 } },
+    { name: 'A star that turns in 20 hours: glassy chorus', p: { flare: 0.3, damping: 0.1, spin: 30, incl: 90 } },
+  ]),
+  ...under('Convection and flares', [
+    { name: 'Narrow modes: long lifetimes', p: { damping: 0.2 } },
+    { name: 'Broad modes: quick breathing', p: { damping: 4 } },
+    { name: 'Struck, not driven: the flare alone', p: { driving: 0, flare: 2 } },
+    { name: 'Steep linewidths, struck: the top dies first', p: { slope: 2, damping: 2, driving: 0, flare: 2 } },
+    { name: 'One linewidth for all, struck: the colour stays', p: { slope: 0, damping: 2, driving: 0, flare: 2 } },
+    { name: 'Hot dwarfs, struck: a pitched knock', p: { mass: 1.8, speedup: 350000, driving: 0, flare: 3 } },
+    { name: 'Red giants, struck: the cores ring on', p: { speedup: 1000000, driving: 0, flare: 2.5, spin: 0 } },
+  ]),
 ];

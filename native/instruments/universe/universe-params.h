@@ -89,34 +89,62 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::baryons, 0.002}};
-inline const PresetValue kPreset2[] = {{p::baryons, 0.06}};
-inline const PresetValue kPreset3[] = {{p::darkMatter, 0.04}};
-inline const PresetValue kPreset4[] = {{p::darkMatter, 0.45}};
-inline const PresetValue kPreset5[] = {{p::neutrinos, 6}};
-inline const PresetValue kPreset6[] = {{p::helium, 0.45}};
-inline const PresetValue kPreset7[] = {{p::tilt, 1}};
-inline const PresetValue kPreset8[] = {{p::listener, 1}};
-inline const PresetValue kPreset9[] = {{p::doppler, 0}};
-inline const PresetValue kPreset10[] = {{p::recombination, 10}};
-inline const PresetValue kPreset11[] = {{p::neutrinos, 0}};
-inline const PresetValue kPreset12[] = {{p::tilt, 0.9}};
-inline const PresetValue kPreset13[] = {{p::helium, 0}};
+inline const PresetValue kPreset1[] = {{p::recombination, 0.1}};
+inline const PresetValue kPreset2[] = {{p::baryons, 0.1}, {p::darkMatter, 0.02}, {p::tilt, 1}, {p::recombination, 4}};
+inline const PresetValue kPreset3[] = {{p::baryons, 0.001}, {p::darkMatter, 0.02}, {p::neutrinos, 8}, {p::tilt, 1}};
+inline const PresetValue kPreset4[] = {{p::darkMatter, 0.02}, {p::baryons, 0.1}, {p::recombination, 1}};
+inline const PresetValue kPreset5[] = {{p::listener, 1}, {p::recombination, 0.2}, {p::release, 0.1}, {p::tilt, 1.25}, {p::helium, 0}};
+inline const PresetValue kPreset6[] = {{p::listener, 1}, {p::recombination, 0.5}, {p::release, 0.3}, {p::tilt, 0.7}, {p::baryons, 0.05}, {p::neutrinos, 8}};
+inline const PresetValue kPreset7[] = {{p::baryons, 0.1}, {p::darkMatter, 0.5}, {p::doppler, 0}, {p::tilt, 1.2}, {p::recombination, 0.25}, {p::release, 0.08}};
+inline const PresetValue kPreset8[] = {{p::tilt, 1.3}, {p::helium, 0}, {p::baryons, 0.03}, {p::darkMatter, 0.03}, {p::recombination, 0.6}, {p::release, 0.15}};
+inline const PresetValue kPreset9[] = {{p::doppler, 0}, {p::tilt, 0.7}, {p::helium, 0.5}, {p::baryons, 0.06}, {p::recombination, 0.3}, {p::release, 0.2}};
+inline const PresetValue kPreset10[] = {{p::recombination, 6}, {p::release, 2.5}, {p::tilt, 0.75}, {p::baryons, 0.05}, {p::darkMatter, 0.05}};
+inline const PresetValue kPreset11[] = {{p::recombination, 0.8}, {p::release, 5}};
+inline const PresetValue kPreset12[] = {{p::recombination, 3}, {p::release, 4}, {p::baryons, 0.004}, {p::tilt, 0.8}};
+inline const PresetValue kPreset13[] = {{p::baryons, 0.001}, {p::recombination, 0.1}};
+inline const PresetValue kPreset14[] = {{p::baryons, 0.1}, {p::recombination, 0.1}};
+inline const PresetValue kPreset15[] = {{p::darkMatter, 0.02}, {p::baryons, 0.1}, {p::recombination, 0.1}};
+inline const PresetValue kPreset16[] = {{p::darkMatter, 0.6}, {p::recombination, 0.1}};
+inline const PresetValue kPreset17[] = {{p::helium, 0.5}, {p::neutrinos, 8}, {p::baryons, 0.001}};
+inline const PresetValue kPreset18[] = {{p::recombination, 0.1}, {p::helium, 0.5}, {p::tilt, 0.7}, {p::neutrinos, 8}};
+inline const PresetValue kPreset19[] = {{p::recombination, 0.1}, {p::helium, 0}, {p::tilt, 1.3}, {p::neutrinos, 0}};
+inline const PresetValue kPreset20[] = {{p::recombination, 0.1}, {p::darkMatter, 0.6}, {p::neutrinos, 0}, {p::baryons, 0.03}};
+inline const PresetValue kPreset21[] = {{p::listener, 1}};
+inline const PresetValue kPreset22[] = {{p::listener, 1}, {p::recombination, 0.5}};
+inline const PresetValue kPreset23[] = {{p::listener, 1}, {p::recombination, 0.12}, {p::baryons, 0.1}, {p::helium, 0}, {p::tilt, 1.2}};
+inline const PresetValue kPreset24[] = {{p::recombination, 20}, {p::listener, 1}};
+inline const PresetValue kPreset25[] = {{p::doppler, 0}};
+inline const PresetValue kPreset26[] = {{p::recombination, 10}};
+inline const PresetValue kPreset27[] = {{p::recombination, 20}, {p::release, 5}, {p::tilt, 1.25}, {p::helium, 0}};
 inline const Preset kPresets[] = {
   {"Our universe (Planck 2018)", nullptr, 0},
-  {"Hardly any baryons: odd and even alike", kPreset1, 1},
-  {"Heavy with baryons: the odd harmonics ring", kPreset2, 1},
-  {"Little dark matter: driven by radiation", kPreset3, 1},
-  {"Much dark matter: wells that stay", kPreset4, 1},
-  {"More neutrinos: a later equality", kPreset5, 1},
-  {"Helium-rich: the light diffuses", kPreset6, 1},
-  {"Scale-invariant ripples (n_s = 1)", kPreset7, 1},
-  {"Inside the plasma: the light streams away", kPreset8, 1},
-  {"Without the Doppler shift", kPreset9, 1},
-  {"A slow universe: ten seconds to recombination", kPreset10, 1},
-  {"No neutrinos: an earlier equality", kPreset11, 1},
-  {"A red tilt (n_s = 0.9): the low harmonics loud", kPreset12, 1},
-  {"No helium: the plasma holds the light longer", kPreset13, 1},
+  {"Our universe’s finished sky, at once", kPreset1, 1},
+  {"Before dark matter: a universe of 1970", kPreset2, 4},
+  {"Hardly any matter: light rings by itself", kPreset3, 4},
+  {"Ordinary matter nearly alone", kPreset4, 3},
+  {"Pizzicato: recombination in a fifth of a second", kPreset5, 5},
+  {"Soft mallets: half a second inside the plasma", kPreset6, 6},
+  {"A hollow reed: heavy baryons, no Doppler shift", kPreset7, 6},
+  {"Bright brass: a blue tilt, quick to swell", kPreset8, 6},
+  {"A soft flute: a red tilt, no Doppler shift", kPreset9, 6},
+  {"A pad that blooms: six seconds, a long goodbye", kPreset10, 5},
+  {"Let go and it echoes away for half a minute", kPreset11, 2},
+  {"Pad: three seconds to form, four to leave", kPreset12, 4},
+  {"Hardly any baryons: the harmonics fall away", kPreset13, 2},
+  {"Heavy with baryons: the odd harmonics stand out", kPreset14, 2},
+  {"Baryons for dark matter: the third harmonic sinks", kPreset15, 3},
+  {"Much dark matter: wells that stay, a hollow tone", kPreset16, 2},
+  {"A leaky plasma: the light diffuses, the top goes", kPreset17, 3},
+  {"All that blurs: helium, neutrinos, red ripples", kPreset18, 4},
+  {"All that sharpens: no helium, blue ripples", kPreset19, 4},
+  {"Hollow sky: deep wells, no neutrinos", kPreset20, 4},
+  {"Inside the plasma: the light streams away", kPreset21, 1},
+  {"Light set free in half a second: a pluck", kPreset22, 2},
+  {"Light set free at once: a short mallet", kPreset23, 5},
+  {"Twenty seconds inside the plasma", kPreset24, 2},
+  {"Without the Doppler shift", kPreset25, 1},
+  {"A slow universe: ten seconds to recombination", kPreset26, 1},
+  {"Twenty seconds of sweeping harmonics", kPreset27, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::darkMatter}, {109, p::recombination}, {111, p::neutrinos}, {113, p::baryons}, {114, p::tilt}};
@@ -135,7 +163,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a young universe, its plasma ringing with the sound waves the microwave background shows: baryons make the odd harmonics louder, diffusion fades the high ones.", .auSubtype = "Univ",
     .vst3Id = {0x38, 0xa4, 0x22, 0x12, 0x30, 0xeb, 0x5c, 0x9c, 0xd2, 0xd6, 0xc5, 0xe5, 0x73, 0x9f, 0x1c, 0x64},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 28,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::tilt, .modWheelMax = 1.3,

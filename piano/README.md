@@ -243,9 +243,9 @@ numbers below are for C4 and come from the model:
 
 ## What to listen for
 
-`examples/piano/` has the first thirteen presets playing the same phrase:
-an arpeggio from C3 to C6, then a chord held over C2. Every file has the
-same gain, so loudness compares honestly. The cents are the 10th partial's
+`examples/piano/` has thirteen strings and strikes, most of them among the
+presets, playing the same phrase: an arpeggio from C3 to C6, then a chord
+held over C2. Every file has the same gain, so loudness compares honestly. The cents are the 10th partial's
 stretch above 10 f₁ at C4, from the model.
 
 1. **Concert grand (steel wire), Square bar, Triangular bar** (00–02): almost
@@ -270,8 +270,7 @@ stretch above 10 f₁ at C4, from the model.
 11. **Thick, stiff wire** (12): +166 ¢, and the 20th partial is +533 ¢, more
     than a fourth sharp: very inharmonic.
 
-Regenerate the demos with `node tools/render-piano.mjs` (it renders every
-preset). Run the tests with `node test/piano-tests.mjs`.
+Regenerate the demos with `node tools/render-piano.mjs`. Run the tests with `node test/piano-tests.mjs`.
 
 ## Files
 
@@ -286,7 +285,7 @@ src/piano-wasm.js         the engine and model as WebAssembly (wasm/piano.wasm; 
 ../shared/impulses.js     synthetic soundboard and room impulse responses
 src/params.js             every parameter, with ranges, hints and presets
 ../test/piano-tests.mjs   physics + engine checks:  node test/piano-tests.mjs
-../tools/render-piano.mjs offline renders of the presets
+../tools/render-piano.mjs offline renders of the demos
 ```
 
 ## Simplifications

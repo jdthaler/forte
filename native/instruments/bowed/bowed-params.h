@@ -103,30 +103,72 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::beta, 0.06}, {p::force, 1.6}};
-inline const PresetValue kPreset2[] = {{p::beta, 0.25}, {p::force, 0.6}};
-inline const PresetValue kPreset3[] = {{p::force, 0.15}};
-inline const PresetValue kPreset4[] = {{p::force, 3}};
-inline const PresetValue kPreset5[] = {{p::speed, 0.12}, {p::treadle, 0.12}, {p::treadleRate, 0.7}};
-inline const PresetValue kPreset6[] = {{p::attack, 80}};
-inline const PresetValue kPreset7[] = {{p::lifted, 1}};
-inline const PresetValue kPreset8[] = {{p::memory, 0}};
-inline const PresetValue kPreset9[] = {{p::treadle, 0}};
-inline const PresetValue kPreset10[] = {{p::grain, 0.03}};
-inline const PresetValue kPreset11[] = {{p::mobility, 3}, {p::boardEta, 0.015}};
+inline const PresetValue kPreset1[] = {{p::losses, 2.5}, {p::beta, 0.13}, {p::attack, 18}, {p::force, 0.7}, {p::treadle, 0.005}, {p::mobility, 0.5}, {p::speed, 0.22}, {p::grain, 0.01}, {p::temperament, 1}};
+inline const PresetValue kPreset2[] = {{p::damper, 3}, {p::losses, 0.5}, {p::beta, 0.13}, {p::attack, 35}, {p::force, 0.6}, {p::speed, 0.18}, {p::room, 0.6}, {p::venue, 4}};
+inline const PresetValue kPreset3[] = {{p::beta, 0.33}, {p::force, 0.35}, {p::speed, 0.6}, {p::losses, 0.3}, {p::attack, 10}};
+inline const PresetValue kPreset4[] = {{p::mobility, 0.2}, {p::losses, 3}, {p::boardEta, 0.1}, {p::force, 0.8}, {p::attack, 20}, {p::speed, 0.3}, {p::v0, 0.3}};
+inline const PresetValue kPreset5[] = {{p::attack, 1.5}, {p::damper, 0.04}, {p::force, 1.5}, {p::speed, 0.4}, {p::mobility, 2.5}, {p::boardEta, 0.09}, {p::beta, 0.1}, {p::grain, 0.012}};
+inline const PresetValue kPreset6[] = {{p::attack, 150}, {p::force, 0.45}, {p::beta, 0.13}, {p::speed, 0.13}, {p::losses, 0.7}, {p::treadle, 0.15}, {p::treadleRate, 0.3}, {p::damper, 2}};
+inline const PresetValue kPreset7[] = {{p::beta, 0.06}, {p::force, 2.6}, {p::speed, 0.35}, {p::attack, 2}, {p::damper, 0.08}, {p::losses, 0.5}};
+inline const PresetValue kPreset8[] = {{p::losses, 2.5}, {p::torsionQ, 15}, {p::grain, 0.02}, {p::v0, 0.2}, {p::mobility, 1.5}, {p::damper, 0.8}, {p::treadle, 0.05}};
+inline const PresetValue kPreset9[] = {{p::v0, 0.25}, {p::grain, 0.012}, {p::force, 0.9}, {p::beta, 0.15}, {p::mobility, 1.3}, {p::damper, 0.12}, {p::attack, 20}};
+inline const PresetValue kPreset10[] = {{p::force, 0.55}, {p::beta, 0.17}, {p::speed, 0.17}, {p::mus, 0.6}, {p::attack, 30}, {p::treadle, 0}, {p::mobility, 0.6}};
+inline const PresetValue kPreset11[] = {{p::grain, 0.05}, {p::mus, 0.95}, {p::v0, 0.07}, {p::damper, 0.6}};
+inline const PresetValue kPreset12[] = {{p::beta, 0.06}, {p::force, 1.6}};
+inline const PresetValue kPreset13[] = {{p::beta, 0.25}, {p::force, 0.6}};
+inline const PresetValue kPreset14[] = {{p::beta, 0.04}, {p::grain, 0.04}, {p::force, 0.35}, {p::attack, 60}};
+inline const PresetValue kPreset15[] = {{p::speed, 0.7}, {p::force, 2.5}};
+inline const PresetValue kPreset16[] = {{p::speed, 0.05}, {p::force, 0.22}, {p::grain, 0.02}};
+inline const PresetValue kPreset17[] = {{p::attack, 80}};
+inline const PresetValue kPreset18[] = {{p::speed, 0.12}, {p::force, 0.5}, {p::treadle, 0.2}, {p::treadleRate, 0.7}};
+inline const PresetValue kPreset19[] = {{p::treadle, 0.2}, {p::treadleRate, 3}, {p::beta, 0.09}, {p::force, 1.3}, {p::speed, 0.2}, {p::attack, 3}};
+inline const PresetValue kPreset20[] = {{p::lifted, 1}};
+inline const PresetValue kPreset21[] = {{p::lifted, 1}, {p::losses, 0.2}, {p::mobility, 0.4}, {p::boardEta, 0.01}};
+inline const PresetValue kPreset22[] = {{p::mobility, 0.2}, {p::damper, 3}, {p::losses, 0.3}};
+inline const PresetValue kPreset23[] = {{p::mobility, 3}, {p::boardEta, 0.015}};
+inline const PresetValue kPreset24[] = {{p::mobility, 5}, {p::boardEta, 0.005}, {p::speed, 0.18}};
+inline const PresetValue kPreset25[] = {{p::grain, 0.03}};
+inline const PresetValue kPreset26[] = {{p::force, 0.15}};
+inline const PresetValue kPreset27[] = {{p::force, 3}};
+inline const PresetValue kPreset28[] = {{p::speed, 0.05}, {p::force, 4}};
+inline const PresetValue kPreset29[] = {{p::attack, 150}, {p::force, 0.4}, {p::grain, 0.03}};
+inline const PresetValue kPreset30[] = {{p::beta, 0.3333}, {p::force, 0.6}};
+inline const PresetValue kPreset31[] = {{p::beta, 0.4}, {p::force, 0.2}};
+inline const PresetValue kPreset32[] = {{p::memory, 0}};
 inline const Preset kPresets[] = {
   {"Viola organista", nullptr, 0},
-  {"Sul ponticello: wheel near the bridge", kPreset1, 2},
-  {"Sul tasto: wheel far from the bridge", kPreset2, 2},
-  {"Surface sound: too little force", kPreset3, 1},
-  {"Raucous: too much force", kPreset4, 1},
-  {"Slow treadle, fast treadle swing", kPreset5, 3},
-  {"Lazy keys: slow attacks", kPreset6, 1},
-  {"Dampers lifted: sympathetic strings", kPreset7, 1},
-  {"Classic friction curve (no rosin lag)", kPreset8, 1},
-  {"Motor drive: no treadle swing", kPreset9, 1},
-  {"Coarse rosin: a grainy tone", kPreset10, 1},
-  {"Lively soundboard: louder, shorter notes", kPreset11, 2},
+  {"Still consort in meantone: pure held thirds", kPreset1, 9},
+  {"Cathedral strings: every note lingers", kPreset2, 8},
+  {"Flautando: a fast, light wheel far up", kPreset3, 5},
+  {"Muted: a heavy bridge, a dead board", kPreset4, 7},
+  {"Short dry bows for an ostinato", kPreset5, 8},
+  {"Dawn: notes that take their time to arrive", kPreset6, 8},
+  {"Growling bass: near the bridge, pressed hard", kPreset7, 6},
+  {"Geigenwerk, after Praetorius (1619): gut", kPreset8, 7},
+  {"Parchment wheels, after Obuchi: a viol consort", kPreset9, 7},
+  {"Celestina stop (1772): a resined silk thread", kPreset10, 7},
+  {"Clogged with resin, as Kirkman complained", kPreset11, 4},
+  {"Sul ponticello: wheel near the bridge", kPreset12, 2},
+  {"Sul tasto: far from the bridge, soft and flutey", kPreset13, 2},
+  {"Icy ponticello: the harmonics without the note", kPreset14, 4},
+  {"Full treadle, firm keys: the loudest clean tone", kPreset15, 2},
+  {"Wheels creeping at 5 cm/s: a whisper", kPreset16, 3},
+  {"Lazy keys: slow attacks", kPreset17, 1},
+  {"A slow wheel, a heavy foot: swells every stroke", kPreset18, 4},
+  {"Pulsing chords: three treadle strokes a second", kPreset19, 6},
+  {"Dampers lifted: sympathetic strings", kPreset20, 1},
+  {"All strings free: chords hang in the air", kPreset21, 4},
+  {"A stiff bridge, lazy felts: notes with a tail", kPreset22, 3},
+  {"Lively soundboard: louder, shorter notes", kPreset23, 2},
+  {"A booming board: some notes leap out", kPreset24, 3},
+  {"Coarse rosin: a grainy tone", kPreset25, 1},
+  {"Surface sound: too little force", kPreset26, 1},
+  {"Raucous: too much force", kPreset27, 1},
+  {"Creaking door: wheel almost still, keys pressed", kPreset28, 2},
+  {"Notes that bloom out of a hiss", kPreset29, 3},
+  {"Wheels a third along: no third harmonic", kPreset30, 2},
+  {"Wheels at two fifths: overtones break out", kPreset31, 2},
+  {"Rosin with no lag: the textbook friction curve", kPreset32, 1},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::force}, {109, p::treadle}, {111, p::grain}, {113, p::beta}, {114, p::speed}};
@@ -145,7 +187,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Rosined wheels bow the strings while you hold the keys: stick–slip friction, from scratch.", .auSubtype = "Viol",
     .vst3Id = {0x8f, 0x96, 0xa7, 0x75, 0x8f, 0xce, 0x93, 0xf2, 0x83, 0xec, 0xa4, 0x57, 0x6e, 0xab, 0xc3, 0x2c},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 33,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 98, .space = Space::hold,
     .modWheel = p::speed, .modWheelMax = 1,

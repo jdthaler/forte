@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const s = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`;
 const BARS = ['gangsa', 'saron', 'ensemble'], GONGS = ['bonang', 'gong', 'ensemble'];
@@ -92,19 +93,55 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Gangsa pair: the shimmer', p: {} },
-  { name: 'Javanese saron (no pairs)', p: { instrument: 'saron', ombak: 0 } },
-  { name: 'The whole gamelan, by register', p: { instrument: 'ensemble', ombak: 0 } },
-  { name: 'Bonang: kettle gongs on cords', p: { instrument: 'bonang', ombak: 0, damping: 'ring' } },
-  { name: 'Paired bonang (reyong)', p: { instrument: 'bonang', damping: 'ring' } },
-  { name: 'Gong ageng: its own slow beat', p: { instrument: 'gong', damping: 'ring' } },
-  { name: 'A flat gong: no curvature, no beat', p: { instrument: 'gong', damping: 'ring', curvature: 0 } },
-  { name: 'Fast shimmer (8 Hz)', p: { ombak: 8 } },
-  { name: 'Slow shimmer (2 Hz)', p: { ombak: 2 } },
-  { name: 'Struck at the centre: no 2.76', p: { along: 0, across: 0 } },
-  { name: 'Struck off the axis: the bar twists', p: { across: 0.8, along: 0.4 } },
-  { name: 'Thick bars: overtones flatten', p: { thick: 2.5 } },
-  { name: 'Bars without tubes', p: { tubes: 0 } },
-  { name: 'Let every note ring', p: { damping: 'ring' } },
-  { name: 'Twelve notes (the keyboard’s tuning)', p: { laras: 'keyboard' } },
+  ...under('Bali', [
+    { name: 'Gangsa pair: the shimmer', p: {} },
+    { name: 'Gong kebyar of Peliatan: 8 Hz, its own pélog', p: { ombak: 8, temperament: 'custom', cents2: -33.3, cents4: 9, cents7: 20, cents9: 19 } },
+    { name: 'Gendèr wayang: wooden mallets, sléndro', p: { ombak: 6.5, mallet: 0.8, thick: 0.7, along: 0.25, damping: 'release', hand: 0.06, t60: 5 } },
+    { name: 'Bali, everyone at once: fast, bright, stopped', p: { instrument: 'ensemble', ombak: 7, mallet: 0.6, damping: 'release' } },
+    { name: 'Slow shimmer (2 Hz)', p: { ombak: 2 } },
+  ]),
+  ...under('Java', [
+    { name: 'Javanese saron (no pairs)', p: { instrument: 'saron', ombak: 0 } },
+    { name: 'Gendèr barung: padded mallets, tubes, damping', p: { ombak: 0, mallet: 3.5, thick: 0.35, tubes: 1.4, damping: 'release', hand: 0.25, t60: 9 } },
+    { name: 'Gamelan Sekaten: big, low, loud sarons', p: { instrument: 'saron', ombak: 0, thick: 2.4, mallet: 0.4, along: 0.35, pitch: 392 } },
+    { name: 'The whole gamelan, by register', p: { instrument: 'ensemble', ombak: 0 } },
+  ]),
+  ...under('Kettle gongs', [
+    { name: 'Bonang: kettle gongs on cords', p: { instrument: 'bonang', ombak: 0, damping: 'ring' } },
+    { name: 'Paired bonang (reyong)', p: { instrument: 'bonang', damping: 'ring' } },
+    { name: 'Kulintang: a melody on a row of gongs', p: { instrument: 'bonang', ombak: 0, mallet: 0.5, damping: 'ring', gongStrike: 0.18, curvature: 2, t60: 8 } },
+    { name: 'Kettles struck on the face: a clanging groove', p: { instrument: 'bonang', ombak: 0, gongStrike: 0.7, mallet: 1.6, t60: 3, hand: 0.06 } },
+    { name: 'Reyong on the rim: chattering accents', p: { instrument: 'bonang', ombak: 8, mallet: 1.8, gongStrike: 1, damping: 'release', hand: 0.05 } },
+    { name: 'Singing kettles: soft sticks, a 1.5 Hz tide', p: { instrument: 'bonang', damping: 'ring', ombak: 1.5, mallet: 2.2, t60: 20, laras: 'keyboard' } },
+  ]),
+  ...under('The great gongs', [
+    { name: 'Gong ageng: its own slow beat', p: { instrument: 'gong', damping: 'ring' } },
+    { name: 'Great gong as a drone: soft and very long', p: { instrument: 'gong', damping: 'ring', mallet: 1.3, t60: 20, gongBeat: 1.2, curvature: 3 } },
+    { name: 'A flat gong: no curvature, no beat', p: { instrument: 'gong', damping: 'ring', curvature: 0 } },
+    { name: 'Gong struck out on its face: a clang', p: { instrument: 'gong', damping: 'ring', gongStrike: 0.8 } },
+    { name: 'Gong tuned 1 : 2: the octave blooms', p: { instrument: 'gong', damping: 'ring', gongBeat: 0, curvature: 3 } },
+  ]),
+  ...under('In the keyboard’s twelve notes', [
+    { name: 'Twelve notes (the keyboard’s tuning)', p: { laras: 'keyboard' } },
+    { name: 'Bronze ballad: twelve notes, soft, slow shimmer', p: { laras: 'keyboard', ombak: 3, mallet: 3, tubes: 1.6, damping: 'release', hand: 0.5, t60: 9, across: 0 } },
+    { name: 'Staccato bronze: struck and stopped', p: { laras: 'keyboard', instrument: 'saron', ombak: 0, damping: 'release', hand: 0.03, t60: 1.2, mallet: 0.4, along: 0.45 } },
+    { name: 'Night pad: the whole gamelan left ringing', p: { instrument: 'ensemble', laras: 'keyboard', ombak: 4, mallet: 1.7, damping: 'ring', t60: 14 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Struck at the centre: no 2.76', p: { along: 0, across: 0 } },
+    { name: 'Struck off the axis: the bar twists', p: { across: 0.8, along: 0.4 } },
+    { name: 'One bar, soft and dead centre: a pure tone', p: { ombak: 0, along: 0, across: 0, mallet: 4 } },
+    { name: '½ Hz: every note breathes', p: { ombak: 0.5, damping: 'ring', t60: 12, mallet: 3 } },
+    { name: 'Three beats at once: 1.5, 4 and 8 Hz', p: { ombak: 1.5, along: 0.7, across: 0, tubes: 0, rolloff: 0, t60: 10, damping: 'ring' } },
+    { name: '15 Hz: the shimmer turns rough', p: { ombak: 15 } },
+    { name: 'One bar without its tube: quieter, longer', p: { tubes: 0, ombak: 0 } },
+    { name: 'Twice the tube: louder, soon gone', p: { tubes: 2, ombak: 0 } },
+    { name: 'Thick bars: overtones flatten', p: { thick: 2.5 } },
+    { name: 'Thin bars: the overtones speak up', p: { thick: 0.25, along: 0.6, across: 0.05 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Overtones that never fade: bronze as glass', p: { instrument: 'saron', ombak: 1, rolloff: 0, along: 0.8, across: 0.4, damping: 'ring', t60: 12 } },
+    { name: 'Paper-thin bars: a long metallic glitter', p: { instrument: 'saron', thick: 0.25, ombak: 3, along: 0.7, across: 0, damping: 'release', t60: 12, rolloff: 0.4 } },
+    { name: 'Dead bronze: gone in half a second', p: { t60: 0.5, rolloff: 0 } },
+  ]),
 ];

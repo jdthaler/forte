@@ -8,6 +8,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const x = (v) => `×${v < 1 ? v.toFixed(2) : v.toFixed(v < 10 ? 2 : 0)}`;
 // MIDI velocity (0..1) → the hammer's speed, 0.25 … 5 m/s (the descriptor's midiVelocity), and back
@@ -109,16 +110,54 @@ export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Stage piano (default voicing)', p: {} },
-  { name: 'Bark — pickups close, voiced off-centre', p: { gap: 0.6, offset: 0.55, drive: 0.35 } },
-  { name: 'Mellow — pickups pulled back', p: { gap: 2.8, offset: 0.3, tone: 4000 } },
-  { name: 'Centred tine — the octave trick', p: { offset: 0 } },
-  { name: 'Bell — strike right at the clamp', p: { strike: 3, hfLoss: 0.4 } },
-  { name: 'No tone bar — bare tine on its mount', p: { barMass: 0.01 } },
-  { name: 'Detuned tone bar (+40 ¢)', p: { barTune: 40 } },
-  { name: 'Soft felt hammers (early style)', p: { hardness: 0.25, hysteresis: 6e-4, hammerMass: 1.3 } },
-  { name: 'Suitcase stereo vibrato', p: { tremDepth: 0.7, tremRate: 4.5 } },
-  { name: 'Heavy tuning springs (stretched bell)', p: { springMass: 1.2, springPos: 0.95 } },
-  { name: 'Long cable: the top end rolled off', p: { cable: 5000 } },
-  { name: 'Amp pushed: tines into a breaking amp', p: { drive: 0.8 } },
+  ...under('Voices to play', [
+    { name: 'Stage piano (default voicing)', p: {} },
+    { name: 'Smoky ballad: dark, with a slow drift', p: { gap: 1.6, offset: 0.45, tone: 1900, cable: 3000, tremDepth: 0.5, tremRate: 1.4, hardness: 0.35, drive: 0.35, damper: 14 } },
+    { name: 'Bark: pickups close, voiced off-centre', p: { gap: 0.6, offset: 0.55, drive: 0.35 } },
+    { name: 'Mellow: pickups pulled back', p: { gap: 2.8, offset: 0.3, tone: 4000 } },
+    { name: 'Eighties glass: hard tips, bright bells', p: { hardness: 5, strike: 3.5, gap: 0.8, tone: 14000, cable: 250, drive: 0.03, springMass: 0.2, tremDepth: 0.35, tremRate: 5, hfLoss: 0.4, hammerMass: 2 } },
+    { name: 'Tine bass: thick tines, soft tips, warm amp', p: { tineDiameter: 2.7, hardness: 0.35, gap: 0.7, offset: 0.55, tone: 2500, voicing: -6, drive: 0.45, hammerMass: 1.8 } },
+    { name: 'Quack: a long cable, sharply resonant', p: { cable: 3500, resQ: 6, gap: 1.1, offset: 0.55, drive: 0.35, hardness: 2.5 } },
+    { name: 'Vibes: pure tines and a motor’s throb', p: { gap: 3, offset: 1, tineLoss: 0.25, hfLoss: 6, tremDepth: 0.8, tremRate: 6.5, hardness: 0.8, strike: 12, voicing: -1.5 } },
+    { name: 'Overdriven lead: pickups close, dark speaker', p: { drive: 1, gap: 0.5, offset: 0.9, tone: 4500 } },
+    { name: 'Underwater: slow, soft, and dim', p: { hardness: 0.2, tone: 1500, tremDepth: 0.8, tremRate: 0.5, tineLoss: 0.3, damper: 3, gap: 0.9, hammerMass: 2 } },
+    { name: 'Studio bell: close to the clamp, slow vibrato', p: { strike: 4, gap: 1, offset: 0.95, hfLoss: 0.4, hardness: 2.5, tone: 13000, cable: 300, tremDepth: 0.45, tremRate: 5.5 } },
+    { name: 'Thumb piano: no tone bars, quick to die', p: { barMass: 0.01, tineLoss: 10, hfLoss: 3, hardness: 0.5, strike: 25, gap: 4, mountRatio: 0.2, mountDamp: 0.1, blockMass: 400, voicing: -1 } },
+  ]),
+  ...under('Years and models', [
+    { name: 'Felt hammer tips, 1969: dark and mellow', p: { hardness: 0.25, hysteresis: 6e-4, hammerMass: 1.3 } },
+    { name: 'Early seventies: cube tips, a harder front', p: { hardness: 2.2, drive: 0.25 } },
+    { name: 'Mark II, 1979: more bell, less bark', p: { strike: 5, gap: 1.7, offset: 0.55, hfLoss: 0.45, hardness: 1.6, tone: 11000 } },
+    { name: 'The 1984 action: heavier blow, wider range', p: { hammerMass: 1.8, hardness: 1.3, gap: 0.9, offset: 0.5, drive: 0.1, tone: 9000 } },
+    { name: 'Neglected: grooved tips, tone bars adrift', p: { barTune: -60, offset: 0.1, hardness: 4, gap: 2, tineLoss: 2 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Bell: struck right at the clamp', p: { strike: 3, hfLoss: 0.4, hammerMass: 2.5, gap: 0.9 } },
+    { name: 'Heavy tuning springs (stretched bell)', p: { springMass: 1.2, springPos: 0.95 } },
+    { name: 'No tuning springs: the bell sits lower', p: { springMass: 0, strike: 5 } },
+    { name: 'Thin tines: a big swing, growl at any touch', p: { tineDiameter: 1.3, hammerMass: 0.8, drive: 0.05, offset: 0.6 } },
+    { name: 'Fat 2.6 mm tines', p: { tineDiameter: 2.6, gap: 0.8, offset: 0.45 } },
+    { name: 'No tone bar: a bare tine soon dies', p: { barMass: 0.01 } },
+    { name: 'Perished grommets: the harp shakes', p: { mountRatio: 0.12, mountDamp: 0.05, blockMass: 20 } },
+    { name: 'Loose harp: every stroke shakes the frame', p: { barTune: 70, blockMass: 6, mountDamp: 0.05 } },
+    { name: 'Suitcase stereo vibrato', p: { tremDepth: 0.7, tremRate: 4.5 } },
+    { name: 'Amp pushed: tines into a breaking amp', p: { drive: 0.8 } },
+    { name: 'Lead on fire: tines through a dying amp', p: { gap: 0.4, offset: 1, poleRadius: 0.3, drive: 1, cable: 2500, resQ: 4, hardness: 2, tineLoss: 0.4 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Centred tine: the octave trick', p: { offset: 0 } },
+    { name: 'Centred over a needle pole: buzzing octaves', p: { gap: 0.5, poleRadius: 0.3, offset: 0, drive: 0.05 } },
+    { name: 'Bell in tune: 4 and 16 times the note', p: { springMass: 1.4, springPos: 0.38, strike: 4, hfLoss: 0.15, hardness: 3, hammerMass: 1.5 } },
+    { name: 'Bell a pure third: 5 times the note', p: { springMass: 0.5, springPos: 0.31, strike: 4, hfLoss: 0.15, hardness: 3, hammerMass: 1.5 } },
+    { name: 'Celesta tines: a bell tuned three octaves up', p: { springMass: 0.3, strike: 2.3, hardness: 10, hammerMass: 1.2, hfLoss: 0.15, gap: 0.7, tone: 14000, cable: 250, drive: 0.02 } },
+    { name: 'Detuned tone bar (+40 ¢)', p: { barTune: 40 } },
+    { name: 'Tone bar a semitone flat: the fork fails', p: { barTune: -100, hammerMass: 2 } },
+    { name: 'Coupled pendulums: tine and bar trade energy', p: { barMass: 1.5, mountRatio: 3, mountDamp: 0.02, blockMass: 10 } },
+    { name: 'Mount tuned to the tine: a note split in two', p: { barMass: 0.01, mountRatio: 1, mountDamp: 0.02, blockMass: 400, hardness: 0.5 } },
+    { name: 'A bare bar: its overtone 6.27 times up', p: { barMass: 0.01, hardness: 5, hammerMass: 0.3, strike: 6, tineDiameter: 1.4, springMass: 0, drive: 0, gap: 2, poleRadius: 2 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Frictionless steel: a chord for a minute', p: { tineLoss: 0.1, barLoss: 0.1, hfLoss: 0.1 } },
+    { name: 'Octave flute: centred tines without a bell', p: { offset: 0, gap: 1, hfLoss: 8, tineLoss: 0.2, hardness: 0.8, drive: 0.3, hammerMass: 2 } },
+  ]),
 ];

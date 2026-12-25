@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // spin slider: u = −log10(1 − a), from 0 (Schwarzschild) to 6 (a = 1 − 10⁻⁶)
 export const spinFromU = (u) => 1 - 10 ** -u;
@@ -71,17 +72,47 @@ export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'GW150914-like remnant (a = 0.69, q = 1.2)', p: {} },
-  { name: 'Schwarzschild (a = 0): two cycles and gone', p: { spinU: 0 } },
-  { name: 'Rapid spin (a = 0.99)', p: { spinU: 2 } },
-  { name: 'Near-extremal (a = 1 − 10⁻⁴): a harmonic bell', p: { spinU: 4, t0: 10, overtones: 0.4 } },
-  { name: 'Extremal edge (a = 1 − 10⁻⁶): rings for a second', p: { spinU: 6, t0: 10, overtones: 0.4, releaseMute: true } },
-  { name: 'Lopsided merger (q = 8): odd modes appear', p: { massRatio: 8 } },
-  { name: 'Seen edge-on (ι = 90°): linear polarisation', p: { inclination: 90 } },
-  { name: 'Early ringdown (t₀ = 0): overtone burst', p: { t0: 0, overtones: 1.5 } },
-  { name: 'Inspiral + merger + ringdown (LIGO chirp)', p: { inspiral: true, inspiralOct: 1.5 } },
-  { name: 'Counter-rotating modes too', p: { retrograde: 0.7, massRatio: 3 } },
-  { name: 'GW190814-like: a lopsided merger (q = 9, a = 0.28)', p: { spinU: 0.1427, massRatio: 9 } },
-  { name: 'Seen face-on (ι = 0°): circular polarisation', p: { inclination: 0 } },
-  { name: 'A long inspiral: three octaves of chirp', p: { inspiral: true, inspiralOct: 3 } },
+  ...under('Real black holes', [
+    { name: 'GW150914-like remnant (a = 0.69, q = 1.2)', p: {} },
+    { name: 'GW150914 whole: inspiral, merger, ringdown', p: { inspiral: true } },
+    { name: 'GW190521: 85 + 66 Suns, hardly an inspiral', p: { spinU: 0.5528, massRatio: 1.29, inspiral: true, inspiralOct: 0.25 } },
+    { name: 'GW190412: 30 + 8 Suns, two octaves of chirp', p: { spinU: 0.4815, massRatio: 3.6, inclination: 41, inspiral: true, inspiralOct: 2 } },
+    { name: 'GW151226 (Boxing Day 2015): a long chirp', p: { spinU: 0.585, massRatio: 1.9, inspiral: true, inspiralOct: 2.4 } },
+    { name: 'GW190814: 23 + 2.6 Suns, three octaves of chirp', p: { spinU: 0.1427, massRatio: 9, inspiral: true, inspiralOct: 3 } },
+    { name: 'GW231123: 137 + 101 Suns, seen from the side', p: { spinU: 0.7959, massRatio: 1.36, inclination: 74 } },
+    { name: 'As fast as a merger leaves it (a = 0.95)', p: { spinU: 1.301, massRatio: 1 } },
+    { name: 'If Cygnus X-1 were struck (a = 0.9985)', p: { spinU: 2.8239, inclination: 27.5, massRatio: 20, t0: 10, overtones: 0.4 } },
+  ]),
+  ...under('Bells to play', [
+    { name: 'A long bell with a fifth inside (2 : 3 : 4)', p: { spinU: 5.8, massRatio: 16, inclination: 65, t0: 12, overtones: 0.3 } },
+    { name: 'Soft mallets (a = 0.999): dark and round', p: { spinU: 3.2, massRatio: 2, inclination: 50, t0: 16, overtones: 0, tone: 900 } },
+    { name: 'A plucked bass, in the middle', p: { spinU: 4.4, massRatio: 4, inclination: 60, t0: 3, overtones: 1.2, tone: 500, stereo: false, releaseMute: true } },
+    { name: 'Woodblocks (a = 0.95)', p: { spinU: 1.3, massRatio: 1, inclination: 15, t0: 2, overtones: 1.2 } },
+    { name: 'Log drums (a = 0.996): a rough fifth on top', p: { spinU: 2.4, massRatio: 20, inclination: 65, t0: 4, overtones: 0.6, tone: 5000 } },
+    { name: 'A hammered bell: every mode at the peak', p: { spinU: 5, t0: 0, overtones: 2, retrograde: 1, massRatio: 6, inclination: 65 } },
+    { name: 'Press and it sings: a thud, held by falling matter', p: { spinU: 1.8, massRatio: 5, inclination: 65, t0: 14, overtones: 0, tone: 3000 } },
+    { name: 'Whooping lead: each note slides up from the dark', p: { inspiral: true, inspiralOct: 0.25, spinU: 5.7, massRatio: 8, inclination: 65, t0: 10, overtones: 0.3, releaseMute: true, tone: 7000 } },
+    { name: 'Zap drum: a snap of chirp into a dead stop', p: { spinU: 0, inspiral: true, inspiralOct: 0.5, massRatio: 7, inclination: 50, t0: 0, overtones: 1.6 } },
+    { name: 'A riser into a bell: hold a high key', p: { inspiral: true, inspiralOct: 2.6, spinU: 5.2, massRatio: 6, inclination: 65, t0: 8, overtones: 0.5 } },
+  ]),
+  ...under('Where you stand', [
+    { name: 'Seen edge-on (ι = 90°): the right channel falls silent', p: { inclination: 90, spinU: 2.5, t0: 10, overtones: 0.4 } },
+    { name: 'Seen face-on (ι = 0°): left and right ¼ cycle apart', p: { inclination: 0, spinU: 2.5, t0: 10, overtones: 0.4 } },
+    { name: 'Side view (q = 20, a = 0.99): a fifth joins below', p: { spinU: 2, massRatio: 20, inclination: 75, overtones: 0, t0: 0 } },
+    { name: 'Lopsided (q = 8), seen from the side: odd modes', p: { massRatio: 8, inclination: 70, spinU: 1.312 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Schwarzschild (a = 0): two cycles and gone', p: { spinU: 0 } },
+    { name: 'Rapid spin (a = 0.99)', p: { spinU: 2 } },
+    { name: 'From the peak (t₀ = 0): overtones up, a hard knock', p: { spinU: 1.312, t0: 0, overtones: 2 } },
+    { name: 'Counter-rotating modes: a thud below the ring', p: { spinU: 2, retrograde: 1, overtones: 0, t0: 0 } },
+    { name: 'Chirp at q = 20: five times the cycles', p: { inspiral: true, massRatio: 20, spinU: 0.0706 } },
+  ]),
+  ...under('Beyond any merger', [
+    { name: 'Near-extremal (a = 1 − 10⁻⁴): a harmonic bell', p: { spinU: 4, t0: 10, overtones: 0.4 } },
+    { name: 'Extremal edge (a = 1 − 10⁻⁶): rings for a second', p: { spinU: 6, t0: 10, overtones: 0.4, releaseMute: true } },
+    { name: 'Struck bell (a = 1 − 10⁻⁵): overtones in step', p: { spinU: 5, overtones: 2, t0: 0 } },
+    { name: 'Horizon chord: the note, its fifth, its octave', p: { spinU: 5, massRatio: 10, inclination: 70, overtones: 0 } },
+    { name: 'Chirp into a bell (a = 1 − 10⁻⁴)', p: { inspiral: true, inspiralOct: 1, spinU: 4, overtones: 0.4, t0: 10 } },
+  ]),
 ];

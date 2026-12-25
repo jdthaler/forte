@@ -4,6 +4,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (d) => (v) => `${(v * 100).toFixed(d)} %`;
 const sec = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
@@ -74,14 +75,51 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Kicked beam, recohering', p: {} },
-  { name: 'Clean injection: the bare bunch train', p: { kick: 0, phase: 0 } },
-  { name: 'Difference signal: only the oscillation', p: { pickup: 'delta', kick: 3, chroma: 28 } },
-  { name: 'Octupoles on: filaments for good', p: { chroma: 2, octupole: 12, kick: 3.5 } },
-  { name: 'Long bunch, slow RF', p: { bunch: 0.08, synch: 1.2, chroma: 8 } },
-  { name: 'Near the half-integer', p: { tune: 0.48, chroma: 12 } },
-  { name: 'Short lifetime: plucked beam', p: { lifetime: 1.5, bunch: 0.012, damping: 0.6 } },
-  { name: 'One button pickup on both channels', p: { pickup: 'single' } },
-  { name: 'A slow pickup: the low harmonics weakened', p: { cutoff: 1500 } },
-  { name: 'A long-lived beam: slow damping, long notes', p: { lifetime: 600, damping: 15 } },
+  ...under('Kicked beams', [
+    { name: 'Kicked beam, recohering', p: {} },
+    { name: 'Octupoles on: filaments for good', p: { chroma: 2, octupole: 12, kick: 3.5, pickup: 'delta' } },
+    { name: 'A soft kick through the octupoles: it lingers', p: { kick: 1, octupole: 4, chroma: 0, pickup: 'delta', damping: 20, phase: 0 } },
+    { name: 'A hard kick through the same octupoles: a pluck', p: { kick: 6, octupole: 4, chroma: 0, pickup: 'delta', damping: 20, phase: 0 } },
+    { name: 'Short lifetime: plucked beam', p: { lifetime: 1.5, bunch: 0.012, damping: 0.6 } },
+    { name: 'Betatron bells: struck, then damped', p: { pickup: 'delta', tune: 0.41, chroma: 0, octupole: 0.1, damping: 0.35, kick: 2, phase: 0, bunch: 0.045, scrape: 1.5 } },
+    { name: 'Echoes: the oscillation is back twice a second', p: { pickup: 'delta', chroma: 40, synch: 2, octupole: 0.1, damping: 20, kick: 2, phase: 0 } },
+    { name: 'Recoherence at 12 Hz: a mandolin’s tremolo', p: { pickup: 'delta', synch: 12, chroma: 30, spread: 0.0038, octupole: 0.1, damping: 3, kick: 2, phase: 0, bunch: 0.02 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Clean injection: the bare bunch train', p: { kick: 0, phase: 0 } },
+    { name: 'Hollow reed: tune ½ sounds an octave down', p: { pickup: 'delta', tune: 0.5, kick: 1, chroma: 0, octupole: 0.1, damping: 20, bunch: 0.03, phase: 0.3, cutoff: 60 } },
+    { name: 'Plucked bass: tune ½, stopped by octupoles', p: { pickup: 'delta', tune: 0.5, kick: 2, chroma: 0, octupole: 1.5, damping: 1.2, bunch: 0.06, phase: 0, cutoff: 20, scrape: 0.12 } },
+    { name: 'Singing lead: a late bunch, a steady vibrato', p: { kick: 0, phase: 2.5, synch: 5.5, bunch: 0.05, damping: 20, cutoff: 40, scrape: 0.15 } },
+    { name: 'Soft flute: a long bunch', p: { kick: 0, synch: 5, bunch: 0.125, cutoff: 10, damping: 20, scrape: 0.25 } },
+    { name: 'Slow tide: a pad that breathes every two seconds', p: { tune: 0.382, kick: 4, size: 0.25, synch: 0.5, chroma: 1, octupole: 0.1, damping: 20, bunch: 0.05, scrape: 2, phase: 2, lifetime: 600 } },
+    { name: 'Eighth notes at 120: recoherence as a gate', p: { pickup: 'delta', tune: 0.5, kick: 1.5, chroma: 25, octupole: 0.1, damping: 20, bunch: 0.03, phase: 0 } },
+    { name: 'Wire-thin lead: the shortest bunch', p: { bunch: 0.005, cutoff: 3000, kick: 0, phase: 0.5, synch: 6, damping: 20, scrape: 0.05 } },
+    { name: 'A stored beam: notes that outlast the key', p: { lifetime: 600, damping: 15, scrape: 2, octupole: 0.3, kick: 3, size: 0.2 } },
+  ]),
+  ...under('Real machines', [
+    { name: 'The LHC: the kick comes back every 2 s', p: { chroma: 15, synch: 0.5, spread: 0.00011, damping: 20, lifetime: 600, bunch: 0.02, octupole: 0.2, kick: 3, phase: 0, size: 0.25, pickup: 'single' } },
+    { name: 'LEP at 104 GeV: damped in 60 turns', p: { tune: 0.34, chroma: 2, synch: 20, spread: 0.0015, damping: 0.23, kick: 4, phase: 3, bunch: 0.02, size: 0.2, pickup: 'single', octupole: 0.2 } },
+    { name: 'KEKB, tune 0.506: beats an octave down', p: { tune: 0.506, chroma: 1, synch: 6.4, spread: 0.0007, damping: 16, kick: 3, phase: 0, bunch: 0.03, octupole: 0.1, pickup: 'delta' } },
+    { name: 'The Muon g−2 ring: a tremolo that decays', p: { tune: 0.944, chroma: 0, phase: 0, octupole: 0.6, kick: 3, size: 0.25, bunch: 0.13, lifetime: 1.65, damping: 20, scrape: 0.05, cutoff: 10, pickup: 'single' } },
+    { name: 'SPS on the third integer: a twelfth down', p: { tune: 0.667, chroma: 0, phase: 0, octupole: 0.1, kick: 4, size: 0.2, bunch: 0.03, damping: 20, pickup: 'single', lifetime: 4.8 } },
+    { name: 'IOTA’s octupoles: a quick sliding zap', p: { tune: 0.3, chroma: 0, phase: 0, octupole: 27, kick: 3, size: 0.2, bunch: 0.03, damping: 20, pickup: 'delta' } },
+  ]),
+  ...under('The tune', [
+    { name: 'Near the half-integer: a throbbing octave down', p: { tune: 0.48, kick: 4, size: 0.25, chroma: 4, octupole: 0.1, damping: 15, pickup: 'single' } },
+    { name: 'Tune ⅓: the root drops an octave and a fifth', p: { pickup: 'single', tune: 0.3333, chroma: 0, octupole: 0.1, damping: 20, kick: 3, size: 0.3, phase: 0 } },
+    { name: 'Tune ¼: two octaves down', p: { pickup: 'delta', tune: 0.25, kick: 1.2, chroma: 0, octupole: 0.1, damping: 20, bunch: 0.05, phase: 0, cutoff: 20, scrape: 0.12 } },
+    { name: 'Tune ⅖: every key plays a fifth', p: { pickup: 'delta', tune: 0.4, kick: 1, chroma: 0, octupole: 0.1, damping: 20, bunch: 0.06, phase: 0.5, cutoff: 20, scrape: 0.2 } },
+    { name: 'The golden tune: a bell that never agrees', p: { pickup: 'delta', tune: 0.382, kick: 3, chroma: 0, octupole: 0.6, damping: 1.5, bunch: 0.05, phase: 0, scrape: 1.5 } },
+    { name: 'Tune 0.382, the golden mean: nothing locks', p: { pickup: 'single', tune: 0.382, chroma: 0, octupole: 0.1, damping: 20, kick: 3, size: 0.3, phase: 0 } },
+    { name: 'Tune 0.05: the sound swings from ear to ear', p: { tune: 0.05, chroma: 0, octupole: 0.1, damping: 20, kick: 3, size: 0.3, phase: 0 } },
+    { name: 'Starts an octave low, settles on the key', p: { pickup: 'single', tune: 0.5, kick: 4, size: 0.25, chroma: 0, octupole: 0.1, damping: 0.7, phase: 0, bunch: 0.04, scrape: 0.2 } },
+    { name: 'Turn by turn, left and right: a wide octave', p: { tune: 0.5, kick: 4, size: 0.25, chroma: 0, octupole: 0.1, damping: 20, phase: 0, bunch: 0.05, scrape: 0.15 } },
+  ]),
+  ...under('The bunch and the pickup', [
+    { name: 'Difference signal: only the oscillation', p: { pickup: 'delta', kick: 3, chroma: 28 } },
+    { name: 'Long bunch, slow RF', p: { bunch: 0.08, synch: 1.2, chroma: 8 } },
+    { name: 'A small button: the low harmonics weakened', p: { cutoff: 1500 } },
+    { name: 'A short bunch: a bright, reedy buzz', p: { bunch: 0.012, cutoff: 10, kick: 0.5, phase: 0.6, synch: 5, damping: 20 } },
+    { name: 'Slow RF, tune near an integer: a breathing pad', p: { bunch: 0.045, size: 0.2, tune: 0.06, chroma: 4, synch: 0.7, octupole: 0.1, damping: 20, scrape: 1.2, phase: 0.5 } },
+  ]),
 ];

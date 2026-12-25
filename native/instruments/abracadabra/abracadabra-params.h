@@ -89,22 +89,50 @@ inline const ParamInfo kParams[p::count] = {
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
 inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::coupling, 6.6e-11}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::coupling, 6.6e-11}, {p::size, 100}, {p::field, 5}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::stream, 0.3}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 40}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 1200}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::ramp, 1.5}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::noise, 0}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::stream, 0.4}, {p::streamSpeed, 700}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::ramp, 1.5}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::noise, 0}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 92}, {p::noise, 0}, {p::ramp, 0.005}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::coupling, 5e-12}, {p::size, 300}, {p::field, 4}, {p::ramp, 4}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 90}, {p::noise, 0.1}, {p::ramp, 0.5}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 500}, {p::noise, 0}, {p::ramp, 0.3}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 100}, {p::stream, 0.5}, {p::streamSpeed, 800}, {p::noise, 0}, {p::ramp, 0.05}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 2600}, {p::noise, 0}, {p::ramp, 0.06}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 300}, {p::stream, 0.3}, {p::noise, 0.2}, {p::ramp, 4}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 3000}, {p::coupling, 1.5e-7}, {p::ramp, 1.5}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 120}, {p::coupling, 1.2e-7}, {p::ramp, 0.15}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 20}, {p::noise, 0}, {p::ramp, 0.03}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 20}, {p::noise, 2.5}, {p::ramp, 0.06}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 60}, {p::stream, 0.4}, {p::noise, 0.5}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::stream, 0.1}, {p::streamSpeed, 550}, {p::noise, 0}, {p::ramp, 0.4}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 40}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 92}, {p::noise, 0}, {p::ramp, 0.5}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 1430}, {p::noise, 0}, {p::ramp, 0.25}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 3000}, {p::noise, 0}, {p::ramp, 0.3}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::halo, 2500}, {p::stream, 0.3}, {p::streamSpeed, 300}, {p::noise, 0}};
 inline const Preset kPresets[] = {
   {"ABRACADABRA-10 cm and a strongly coupled axion", kPreset0, 2},
   {"At the CAST limit: lost in the SQUID’s noise", kPreset1, 3},
   {"A meter-scale toroid at 5 T hears it", kPreset2, 5},
-  {"A cold stream beside the halo: beats", kPreset3, 3},
-  {"A cold halo: long, slow swells", kPreset4, 3},
-  {"A galaxy cluster’s hot halo: a band of noise", kPreset5, 3},
-  {"A slow magnet: notes that charge up", kPreset6, 3},
-  {"A noiseless SQUID: the axion alone", kPreset7, 3},
-  {"A fast stream (700 km/s): a second line, sharp of the halo", kPreset8, 4},
+  {"A slow magnet: notes that charge up", kPreset3, 3},
+  {"A noiseless SQUID: the axion alone", kPreset4, 3},
+  {"The magnet snapped on: a clean organ", kPreset5, 5},
+  {"A 3 m toroid finds a hidden axion", kPreset6, 6},
+  {"Glass harmonica: a cold halo, a slow magnet", kPreset7, 5},
+  {"String section: every note swells on its own", kPreset8, 5},
+  {"Tremolo: two cold lines that beat", kPreset9, 7},
+  {"Blown bottles: a hot halo", kPreset10, 5},
+  {"Film swell: a magnet that takes four seconds", kPreset11, 6},
+  {"Wind that knows the key", kPreset12, 5},
+  {"A voice on the short wave", kPreset13, 5},
+  {"The coldest halo, no hiss: a steady organ stop", kPreset14, 5},
+  {"A cold halo and a noisy SQUID: a breathy flute", kPreset15, 5},
+  {"A cold stream beside a cool halo: slow beats", kPreset16, 5},
+  {"The S1 stream: a second line over the swells", kPreset17, 6},
+  {"A cold halo: long, slow swells", kPreset18, 3},
+  {"The Large Magellanic Cloud: slow swells", kPreset19, 5},
+  {"The Coma cluster’s halo: a band of noise", kPreset20, 5},
+  {"3,000 km/s: the note becomes wind", kPreset21, 5},
+  {"A cold stream in a hot halo: a whistle in the wind", kPreset22, 6},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::streamSpeed}, {109, p::stream}, {111, p::noise}, {113, p::coupling}, {114, p::halo}};
@@ -123,7 +151,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a universe whose dark matter is an axion of that key’s mass, heard as the ABRACADABRA experiment would hear it: a toroidal magnet turns the axion into a faint flux through a pickup loop, a tone that swells and fades as the halo’s waves drift in and out of step, over the hiss of the SQUID.", .auSubtype = "Abra",
     .vst3Id = {0x20, 0x40, 0x96, 0xbe, 0x6f, 0x77, 0xac, 0xeb, 0x6f, 0x8e, 0x3b, 0xa8, 0x09, 0x7a, 0x76, 0x47},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 9,
+    .presets = kPresets, .presetCount = 23,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::halo, .modWheelMax = 2000,

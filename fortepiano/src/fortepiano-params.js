@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // Key velocity 0..1 → hammer speed, 0.2 … 4 m/s, as the engine maps it (fortepiano-model.h), for the readout.
 export const hammerSpeed = (vel) => 0.2 * 20 ** Math.min(1, Math.max(0, vel));
@@ -65,18 +66,57 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Viennese fortepiano, after Walter', p: {} },
-  { name: 'Moderator: through the cloth', p: { moderator: true } },
-  { name: 'Moderator through 2 mm of cloth', p: { moderator: true, cloth: 2 } },
-  { name: 'Worn, hard leather (brighter)', p: { hardness: 4 } },
-  { name: 'Freshly voiced, soft leather', p: { hardness: 0.35 } },
-  { name: 'Three strings in the treble (as on a Walter of about 1796)', p: { stringing: 'three' } },
-  { name: 'Iron strings throughout', p: { wire: 'iron' } },
-  { name: 'Brass strings throughout', p: { wire: 'brass' } },
-  { name: 'Heavy hammers (eight times the mass)', p: { hammerMass: 8, hardness: 0.5 } },
-  { name: 'Struck at the middle (odd partials)', p: { strike: 0.5 } },
-  { name: 'Thick soundboard (7 mm): a longer sustain', p: { boardH: 7 } },
-  { name: 'Ideal flexible strings (harmonic)', p: { stiffness: 0 } },
-  { name: 'Honky-tonk unisons (10 ¢)', p: { detune: 10 } },
-  { name: 'Strong sympathetic resonance (hold the knee lever)', p: { sympathy: 0.8 } },
+  ...under('Voices to play', [
+    { name: 'Viennese fortepiano, after Walter', p: {} },
+    { name: 'Nocturne: moderator, with long, soft tails', p: { moderator: true, cloth: 0.7, loss: 0.35, sympathy: 0.7, boardH: 6.5, damper: 5 } },
+    { name: 'Parlour piano: three soft strings, a bit sour', p: { detune: 5, hardness: 0.35, stringing: 'three', boardH: 5, hammerMass: 2.5 } },
+    { name: 'Moderator: through the cloth', p: { moderator: true } },
+    { name: 'Veiled and lingering: thick cloth, thick board', p: { moderator: true, cloth: 3, hammerMass: 3, boardH: 7, sympathy: 0.8 } },
+    { name: 'Dulcimer: hard hammers, spread strings', p: { hardness: 5, detune: 8, stringing: 'three', strike: 0.05, damper: 2, loss: 0.4, boardH: 5 } },
+    { name: 'Long song: iron, three strings, a thick board', p: { boardH: 9, stringing: 'three', wire: 'iron', loss: 0.25, hammerMass: 3 } },
+    { name: 'Music box: one hard-struck string that rings', p: { stringing: 'one', boardH: 9, loss: 0.25, hardness: 5, hammerMass: 0.5, strike: 0.04, damper: 3 } },
+    { name: 'Brass bass: single strings and a long growl', p: { wire: 'brass', hammerMass: 7, fullRange: true, longi: 4, loss: 0.4, boardH: 7, stringing: 'one' } },
+  ]),
+  ...under('Makers and dates', [
+    { name: 'After Cristofori, 1726: brass, tiny hammers', p: { wire: 'brass', boardH: 3.5, hammerMass: 0.8, hardness: 0.7, pitch: 415 } },
+    { name: 'Cristofori’s una corda: one string of each pair', p: { stringing: 'one', wire: 'brass', boardH: 3.5, hammerMass: 0.8, hardness: 0.7, pitch: 415 } },
+    { name: 'After Walter, about 1796: three-string treble', p: { stringing: 'three' } },
+    { name: 'Vienna, 1780s: A = 430, Kirnberger tuning', p: { pitch: 430, temperament: 'kirnberger', damper: 28 } },
+    { name: 'After Nannette Streicher, 1813: a fuller tone', p: { stringing: 'three', boardH: 5.5, hammerMass: 1.8, hardness: 0.7, pitch: 435, fullRange: true } },
+    { name: 'After Graf, 1830s: three strings, big hammers', p: { stringing: 'three', boardH: 8, hammerMass: 3, hardness: 0.5, pitch: 435, fullRange: true } },
+    { name: 'Graf’s double moderator: two layers of cloth', p: { stringing: 'three', boardH: 8, hammerMass: 3, hardness: 0.5, moderator: true, cloth: 2.2, pitch: 435, fullRange: true } },
+    { name: 'Tangent piano: bare wood on the strings', p: { hardness: 5, hammerMass: 0.5, strike: 0.04, longi: 2 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Brass strings throughout', p: { wire: 'brass' } },
+    { name: 'Iron, three strings, heavier hammers', p: { wire: 'iron', stringing: 'three', hammerMass: 2, boardH: 5 } },
+    { name: 'Heavy hammers (eight times the mass)', p: { hammerMass: 8, hardness: 0.5 } },
+    { name: 'Thick soundboard (7 mm): a longer sustain', p: { boardH: 7 } },
+    { name: '2 mm soundboard: louder, sooner gone', p: { boardH: 2 } },
+    { name: 'Worn, hard leather (brighter)', p: { hardness: 4 } },
+    { name: 'Soft, thick leather: a rounder Walter', p: { hardness: 0.2, hammerMass: 2.5 } },
+    { name: 'Light domestic piano: thin board, light hammers', p: { boardH: 2.5, hammerMass: 0.6, hardness: 2, loss: 1.6 } },
+    { name: 'Slack brass, soft leather: almost a guitar', p: { wire: 'brass', stringing: 'one', hardness: 0.2, strike: 0.25, boardH: 2.5, loss: 2.5 } },
+    { name: 'As found: hard leather, tired wire', p: { hardness: 4.5, detune: 8, loss: 2.2, boardH: 3 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Whisper: thick cloth, soft leather', p: { moderator: true, cloth: 3, hardness: 0.3 } },
+    { name: 'Moderator bass: 3 mm of cloth, heavy hammers', p: { moderator: true, cloth: 3, hammerMass: 8, strike: 0.3, stringing: 'one' } },
+    { name: 'Pantalon: bare hammers, no dampers', p: { hardness: 5, hammerMass: 0.6, damper: 2, sympathy: 1, detune: 4 } },
+    { name: 'Halo: hold the knee lever and strings answer', p: { sympathy: 0.8 } },
+    { name: 'Harp-like: single strings through thick cloth', p: { stringing: 'one', moderator: true, cloth: 2.5, damper: 3, boardH: 5 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'One string a note: a single decay', p: { stringing: 'one' } },
+    { name: 'Two in perfect unison: no aftersound', p: { detune: 0 } },
+    { name: 'Honky-tonk unisons (10 ¢)', p: { detune: 10 } },
+    { name: 'Struck at the middle (odd partials)', p: { strike: 0.5 } },
+    { name: 'Moderator through 2 mm of cloth', p: { moderator: true, cloth: 2 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: '9 mm soundboard, single strings: it rings on', p: { boardH: 9, loss: 0.25, stringing: 'one' } },
+    { name: 'Stiff wire, tiny hard hammers: a music box', p: { stiffness: 4, hammerMass: 0.5, hardness: 5, stringing: 'one', strike: 0.03, boardH: 8 } },
+    { name: 'Gone in half a second', p: { loss: 4, boardH: 2, hardness: 0.3, hammerMass: 3 } },
+    { name: 'Glass tones: struck in the middle, no stiffness', p: { stiffness: 0, strike: 0.5, hardness: 0.2, loss: 0.25, boardH: 8, hammerMass: 4, stringing: 'one', damper: 4 } },
+  ]),
 ];

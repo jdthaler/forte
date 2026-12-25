@@ -24,7 +24,8 @@ Soft, the lines stay apart. Hard, the space between them **fills up to the top**
   {
     title: 'Opera gongs: pitch that glides',
     views: ['Spectrogram', 'Energy cascade'],
-    preset: 'Opera gong, pitch bends down (flat, centre)',
+    preset: 'Large opera gong: the pitch slides down',
+    set: { thick: 0.01, mass: 0.06, speed: 5.5 },
     play: [note('E4', { dur: 3.5, vel: 1 }), { at: 3.5, set: { rise: 2.5 } }, note('E4', { at: 3.6, dur: 4, vel: 1 })],
     text: `Struck hard at the centre, a **flat** plate is a hardening spring: the stretching stiffens it, so the note starts sharp and **falls** into tune as it rings down (about +220 ¢ at first).
 
@@ -42,7 +43,7 @@ Near the rim the modes with nodal diameters join in, among them the (2,0), which
   {
     title: 'Thick bells, thin crashes',
     views: ['Spectrogram', 'Energy cascade'],
-    preset: 'Thick bronze: stays linear (a bell plate)',
+    preset: 'Thick bronze: stays linear, like a bell plate',
     play: [note('A3', { dur: 3.5, vel: 0.5 }), { at: 3.5, set: { thick: 0.004 } }, note('A3', { at: 3.6, dur: 4.5, vel: 0.5 })],
     text: `What matters is the vibration’s size **relative to the thickness**. The same strike on a plate whose thickness is 3 % of its radius moves it a small fraction of that thickness: it stays linear, a bell plate. (The mallet’s head is harder than usual here, or so heavy a plate would hardly stir.)
 
@@ -51,7 +52,7 @@ On a plate seven times thinner the same strike is several thicknesses deep, and 
   {
     title: 'A tam-tam roll',
     views: ['Gong surface', 'Spectrogram'],
-    preset: 'Tam-tam: thin, big soft beater, off centre',
+    preset: 'Tam-tam: thin, a big soft beater, off centre',
     play: [roll('A2', 0, 40), { at: 0, pedal: true }, { at: 9, pedal: false }],
     text: `A thin tam-tam, rolled with a big soft beater. At first only a low hum grows. The cascade has a **threshold**: past a certain amplitude, energy starts to flow upward faster than damping takes it away, and the shimmer blooms, half the energy above 2 kHz.
 

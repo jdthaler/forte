@@ -95,34 +95,78 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::particle, 1}};
+inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::particle, 1}, {p::energy, 62.5}};
 inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::particle, 2}, {p::energy, 100}};
 inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::energy, 2}};
 inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::energy, 3000}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::offset, 0.25}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::offset, 0.5}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::width, 0.5}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::depth, 9}, {p::energy, 500}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::pileup, 150}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::sensor, 1}};
-inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::depth, 50}, {p::energy, 3000}};
-inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::q, 200}};
-inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::piezo, 0.5}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::particle, 1}, {p::energy, 3}, {p::depth, 20.2}, {p::pileup, 400}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::energy, 2.2}, {p::depth, 20.2}, {p::width, 1.05}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::particle, 1}, {p::energy, 62.5}, {p::pileup, 200}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::pileup, 400}, {p::energy, 3000}, {p::q, 12000}, {p::damper, 300}, {p::piezo, 0.5}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::sensor, 1}, {p::energy, 1.5}, {p::q, 2500}, {p::damper, 400}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::energy, 400}, {p::q, 900}, {p::damper, 500}, {p::piezo, 0.12}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::q, 100}, {p::damper, 80}, {p::depth, 14}, {p::width, 4}, {p::offset, 0.2}, {p::energy, 5}, {p::piezo, 0.5}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::offset, 0.2}, {p::q, 20000}, {p::damper, 500}, {p::energy, 2000}, {p::piezo, 0.5}, {p::width, 1.6}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::depth, 10}, {p::width, 2.5}, {p::energy, 1}, {p::offset, 0.15}, {p::q, 500}, {p::damper, 40}, {p::piezo, 0.12}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::energy, 10000}, {p::piezo, 0.5}, {p::q, 600}, {p::damper, 15}};
+inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::particle, 2}, {p::energy, 5000}, {p::depth, 60}, {p::offset, 0.4}, {p::pileup, 400}, {p::q, 400}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::depth, 60}, {p::width, 0.5}, {p::offset, 0.5}, {p::energy, 10000}, {p::q, 3000}, {p::piezo, 0.05}};
+inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::q, 100}, {p::damper, 3}, {p::sensor, 1}, {p::energy, 5}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::offset, 0.25}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::offset, 0.5}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::particle, 2}, {p::energy, 3000}, {p::offset, 0.3}, {p::depth, 45}, {p::q, 600}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::particle, 2}, {p::energy, 20}, {p::offset, 0.2}};
+inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::width, 0.5}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::depth, 9}, {p::energy, 500}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::depth, 50}, {p::energy, 3000}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::depth, 13.8}, {p::width, 3}, {p::offset, 0.3}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::depth, 13.8}, {p::width, 3}, {p::offset, 0.3}, {p::q, 120}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::depth, 22.7}, {p::width, 2.5}, {p::offset, 0.3}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::energy, 2}, {p::depth, 22.5}, {p::width, 0.77}, {p::offset, 0.15}};
+inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::energy, 300}, {p::depth, 24.7}, {p::width, 1.46}};
+inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::q, 20000}, {p::damper, 500}, {p::energy, 300}};
+inline const PresetValue kPreset31[] = {{p::liftOn, 0}, {p::sensor, 1}};
+inline const PresetValue kPreset32[] = {{p::liftOn, 0}, {p::sensor, 1}, {p::energy, 2}, {p::depth, 40}, {p::q, 800}};
+inline const PresetValue kPreset33[] = {{p::liftOn, 0}, {p::piezo, 0.5}};
+inline const PresetValue kPreset34[] = {{p::liftOn, 0}, {p::piezo, 0.333}, {p::energy, 2}};
+inline const PresetValue kPreset35[] = {{p::liftOn, 0}, {p::energy, 3000}, {p::piezo, 0.5}, {p::depth, 22}};
 inline const Preset kPresets[] = {
   {"CMS crystal, 50 GeV electrons", kPreset0, 1},
-  {"Photons: each converts somewhere new", kPreset1, 2},
+  {"Photons of 62.5 GeV: two keys for a Higgs boson", kPreset1, 3},
   {"Pions: no two showers alike", kPreset2, 3},
   {"Low energy: shallow and bright", kPreset3, 2},
   {"TeV electrons: deep and hollow", kPreset4, 2},
-  {"Off the axis: the crystal bends", kPreset5, 2},
-  {"On the crack: two crystals share", kPreset6, 2},
-  {"Narrow crystals: the shower spreads", kPreset7, 2},
-  {"Short crystal: the shower leaks", kPreset8, 3},
-  {"Pile-up: the collisions keep coming", kPreset9, 2},
-  {"Accelerometer: the harmonics alone", kPreset10, 2},
-  {"A long crystal (50 X₀): nothing leaks", kPreset11, 3},
-  {"A lossy crystal (Q 200): short notes", kPreset12, 2},
-  {"Piezo at the middle: the even harmonics silent", kPreset13, 2},
+  {"ALICE’s photons from a fireball", kPreset5, 5},
+  {"The proton’s radius: 2.2 GeV electrons", kPreset6, 4},
+  {"HL-LHC pile-up: 200 extra hits a second", kPreset7, 4},
+  {"A pad from pile-up: photons bow the crystal", kPreset8, 6},
+  {"A music box: gentle hits, bright crystals", kPreset9, 5},
+  {"A harp: notes that ring on after you let go", kPreset10, 5},
+  {"Wooden bars: Q 100 in a stubby crystal", kPreset11, 8},
+  {"Singing bowls: off the axis at Q 20,000", kPreset12, 7},
+  {"A toy piano: a stubby crystal, struck off-centre", kPreset13, 8},
+  {"A hollow bass: 10 TeV, the piezo in the middle", kPreset14, 5},
+  {"Hail on a glass bar: pions and pile-up", kPreset15, 7},
+  {"Needles: long, thin crystals hit on the crack", kPreset16, 7},
+  {"Dry stab: hardly any ring, all harmonics", kPreset17, 5},
+  {"Off the axis: the crystal bends", kPreset18, 2},
+  {"On the crack: two crystals share", kPreset19, 2},
+  {"Pions, off the axis: every note another clank", kPreset20, 6},
+  {"Soft pions at the crystal’s side", kPreset21, 4},
+  {"Narrow crystals: the shower spreads", kPreset22, 2},
+  {"Short crystal: the shower leaks", kPreset23, 3},
+  {"A long crystal (50 X₀): bright, nothing leaks", kPreset24, 3},
+  {"Tuned bar: bends at the note, 1 : 2.76", kPreset25, 4},
+  {"Woody knock: the tuned bar with Q = 120", kPreset26, 5},
+  {"Sub-octave bar: bends an octave below the note", kPreset27, 4},
+  {"Slender crystals beside the beam (CLAS12)", kPreset28, 5},
+  {"The CMS endcap: a wider, shorter crystal", kPreset29, 4},
+  {"Hardly any loss (Q = 20 000): notes that hang", kPreset30, 4},
+  {"Accelerometer: the harmonics alone", kPreset31, 2},
+  {"Low energy on an accelerometer: thin and glassy", kPreset32, 5},
+  {"Piezo at the middle: the even harmonics silent", kPreset33, 2},
+  {"Piezo at a third: the 3rd and 6th harmonics silent", kPreset34, 3},
+  {"TeV shower, piezo mid-bar: nearly a pure tone", kPreset35, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::pileup}, {109, p::piezo}, {111, p::q}, {113, p::energy}, {114, p::offset}};
@@ -141,7 +185,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a crystal of a collider’s calorimeter, rung by the heat of the particle shower inside it: deeper showers for higher energies, a darker note.", .auSubtype = "Shwr",
     .vst3Id = {0xeb, 0xa2, 0x6c, 0xcb, 0x29, 0xff, 0xb3, 0x9e, 0x84, 0x6d, 0x20, 0xed, 0x81, 0xf0, 0x14, 0xc6},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 36,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::offset, .modWheelMax = 0.5,

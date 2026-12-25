@@ -535,7 +535,7 @@
    }
   },
   {
-   "name": "preset: Just steamed up: cold whistles",
+   "name": "preset: The Mississippi Queen’s way: tuned at 15 psi",
    "preset": 1,
    "seconds": 1.6,
    "events": [
@@ -552,34 +552,77 @@
     ]
    ],
    "summary": {
-    "peak": -15.47,
-    "rms": -24.11,
+    "peak": -15.56,
+    "rms": -25.07,
     "env": [
-     -30.52,
-     -22.94,
-     -21.91,
-     -21.84,
-     -21.74,
-     -21.68,
-     -21.63,
-     -21.56,
-     -21.5,
-     -21.45,
-     -28,
-     -49.66,
-     -69.99,
-     -90.44,
-     -110.63,
+     -36.34,
+     -24.56,
+     -22.55,
+     -22.5,
+     -22.47,
+     -22.51,
+     -22.51,
+     -22.48,
+     -22.51,
+     -22.49,
+     -29.45,
+     -53.18,
+     -75.61,
+     -97.93,
+     -120,
      -120
     ],
-    "partial": 221.533,
-    "centroid": 9843,
-    "decay": 1.49
+    "partial": 258.079,
+    "centroid": 9433,
+    "decay": 1.74
+   }
+  },
+  {
+   "name": "preset: Summer evening on the levee: soft valves, 16 psi",
+   "preset": 2,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.36,
+    "rms": -28.51,
+    "env": [
+     -50.38,
+     -31.84,
+     -26.57,
+     -26.07,
+     -25.97,
+     -26.05,
+     -26.05,
+     -26,
+     -26.04,
+     -26.06,
+     -26.69,
+     -40.99,
+     -64.2,
+     -87.17,
+     -110.17,
+     -120
+    ],
+    "partial": 257.685,
+    "centroid": 2067,
+    "decay": 5.17
    }
   },
   {
    "name": "preset: Heard from the levee",
-   "preset": 2,
+   "preset": 3,
    "seconds": 1.6,
    "events": [
     [
@@ -622,7 +665,7 @@
   },
   {
    "name": "preset: Across the river, a mile off",
-   "preset": 3,
+   "preset": 4,
    "seconds": 1.6,
    "events": [
     [
@@ -665,7 +708,7 @@
   },
   {
    "name": "preset: Five miles off on a dry day",
-   "preset": 4,
+   "preset": 5,
    "seconds": 1.6,
    "events": [
     [
@@ -707,50 +750,7 @@
    }
   },
   {
-   "name": "preset: Straight from a small boiler: chords sag",
-   "preset": 5,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -13.4,
-    "rms": -22.83,
-    "env": [
-     -31.67,
-     -21.88,
-     -20.34,
-     -20.27,
-     -20.26,
-     -20.31,
-     -20.31,
-     -20.33,
-     -20.34,
-     -20.37,
-     -27.37,
-     -51.59,
-     -74.56,
-     -97.44,
-     -120,
-     -120
-    ],
-    "partial": 261.438,
-    "centroid": 9806,
-    "decay": 1.27
-   }
-  },
-  {
-   "name": "preset: A big boiler with steam to spare",
+   "name": "preset: Winter morning on the levee: cold, out of tune",
    "preset": 6,
    "seconds": 1.6,
    "events": [
@@ -767,33 +767,33 @@
     ]
    ],
    "summary": {
-    "peak": -13.54,
-    "rms": -22.8,
+    "peak": -18.1,
+    "rms": -25.59,
     "env": [
-     -31.67,
-     -21.88,
-     -20.34,
-     -20.27,
-     -20.26,
-     -20.29,
-     -20.27,
-     -20.28,
-     -20.27,
-     -20.28,
-     -27.2,
-     -51.4,
-     -74.34,
-     -97.25,
-     -120,
+     -35.29,
+     -24.7,
+     -23.43,
+     -23.32,
+     -23.23,
+     -23.19,
+     -23.12,
+     -23.04,
+     -22.97,
+     -22.95,
+     -27.56,
+     -47.9,
+     -67.74,
+     -87.27,
+     -106.77,
      -120
     ],
-    "partial": 261.438,
-    "centroid": 9806,
-    "decay": 1.37
+    "partial": 212.207,
+    "centroid": 1318,
+    "decay": 1.75
    }
   },
   {
-   "name": "preset: Narrow steam line: chords sag at once",
+   "name": "preset: Bass calliope: the scale carried down to A₀",
    "preset": 7,
    "seconds": 1.6,
    "events": [
@@ -810,34 +810,378 @@
     ]
    ],
    "summary": {
-    "peak": -13.54,
-    "rms": -22.8,
+    "peak": -13.75,
+    "rms": -22.7,
     "env": [
-     -31.67,
-     -21.88,
-     -20.34,
-     -20.27,
+     -28.61,
+     -20.97,
+     -20.3,
+     -20.28,
      -20.26,
+     -20.27,
+     -20.28,
      -20.29,
-     -20.27,
      -20.28,
      -20.27,
-     -20.28,
-     -27.2,
-     -51.4,
-     -74.34,
-     -97.25,
+     -28.04,
+     -52.21,
+     -75.15,
+     -98.21,
      -120,
      -120
     ],
-    "partial": 261.438,
-    "centroid": 9806,
-    "decay": 1.37
+    "partial": 261.441,
+    "centroid": 9595,
+    "decay": 0.58
    }
   },
   {
-   "name": "preset: Low steam: a gentle calliope (10 psi)",
+   "name": "preset: Softly: 20 psi, no hiss, gentle jets",
    "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.17,
+    "rms": -27.63,
+    "env": [
+     -50.62,
+     -45.36,
+     -31.85,
+     -25.5,
+     -24.3,
+     -24.19,
+     -24.18,
+     -24.2,
+     -24.2,
+     -24.17,
+     -28.88,
+     -51.52,
+     -74.59,
+     -97.43,
+     -120,
+     -120
+    ],
+    "partial": 257.773,
+    "centroid": 10988,
+    "decay": 22.67
+   }
+  },
+  {
+   "name": "preset: A flute choir of steam: 17 psi, centred lips",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.33,
+    "rms": -25.24,
+    "env": [
+     -47.75,
+     -29.95,
+     -23,
+     -22.5,
+     -22.45,
+     -22.46,
+     -22.47,
+     -22.48,
+     -22.46,
+     -22.46,
+     -26.59,
+     -48.82,
+     -71.5,
+     -94.05,
+     -116.57,
+     -120
+    ],
+    "partial": 258.471,
+    "centroid": 7808,
+    "decay": 6.56
+   }
+  },
+  {
+   "name": "preset: Steam lead: lips well off centre, a strong jet",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": 3.01,
+    "rms": -18.21,
+    "env": [
+     -17.36,
+     -16.22,
+     -16.06,
+     -16.15,
+     -16.03,
+     -16.09,
+     -16.21,
+     -16.08,
+     -16.07,
+     -16.09,
+     -25.58,
+     -50.99,
+     -73.86,
+     -96.59,
+     -119.22,
+     -120
+    ],
+    "partial": 262.005,
+    "centroid": 9895,
+    "decay": 0.08
+   }
+  },
+  {
+   "name": "preset: Tail of the circus parade: raw boiler steam",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -6.26,
+    "rms": -20.17,
+    "env": [
+     -20.76,
+     -18.09,
+     -17.95,
+     -17.96,
+     -17.97,
+     -18.02,
+     -17.98,
+     -17.99,
+     -17.99,
+     -18.08,
+     -25.49,
+     -50.13,
+     -73.03,
+     -96.02,
+     -118.98,
+     -120
+    ],
+    "partial": 262.906,
+    "centroid": 10665,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Locomotive whistles, quilled",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.97,
+    "rms": -23.48,
+    "env": [
+     -27.34,
+     -21.95,
+     -21.27,
+     -21.22,
+     -21.15,
+     -21.26,
+     -21.2,
+     -21.17,
+     -21.24,
+     -21.25,
+     -24.98,
+     -47.29,
+     -70.61,
+     -93.59,
+     -116.79,
+     -120
+    ],
+    "partial": 260.614,
+    "centroid": 10563,
+    "decay": 0.65
+   }
+  },
+  {
+   "name": "preset: Night train, a mile off: slow, half-open valves",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.3,
+    "rms": -27.53,
+    "env": [
+     -51.59,
+     -28.96,
+     -25.23,
+     -25.02,
+     -25.02,
+     -24.98,
+     -24.99,
+     -24.97,
+     -25,
+     -25,
+     -27.45,
+     -47.56,
+     -70.53,
+     -93.59,
+     -116.45,
+     -120
+    ],
+    "partial": 259.276,
+    "centroid": 537,
+    "decay": 3.47
+   }
+  },
+  {
+   "name": "preset: Paper-thin bells on a cold day: notes swoop up",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.56,
+    "rms": -23.68,
+    "env": [
+     -29.97,
+     -22.98,
+     -21.92,
+     -21.66,
+     -21.46,
+     -21.28,
+     -21.1,
+     -20.94,
+     -20.75,
+     -20.61,
+     -27.41,
+     -50.84,
+     -73,
+     -95.29,
+     -117.35,
+     -120
+    ],
+    "partial": 218.734,
+    "centroid": 9329,
+    "decay": 2.66
+   }
+  },
+  {
+   "name": "preset: A great whistle a mile off, on slow valves",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.45,
+    "rms": -25.56,
+    "env": [
+     -53.85,
+     -27.27,
+     -23.43,
+     -23.22,
+     -23.21,
+     -23.24,
+     -23.23,
+     -23.23,
+     -23.24,
+     -23.23,
+     -23.62,
+     -33.53,
+     -58.75,
+     -81.62,
+     -104.58,
+     -120
+    ],
+    "partial": 260.765,
+    "centroid": 545,
+    "decay": 3.47
+   }
+  },
+  {
+   "name": "preset: Crystal Palace, 1859: the player rules the steam",
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -880,7 +1224,7 @@
   },
   {
    "name": "preset: High steam: louder (80 psi)",
-   "preset": 9,
+   "preset": 17,
    "seconds": 1.6,
    "events": [
     [
@@ -922,8 +1266,8 @@
    }
   },
   {
-   "name": "preset: Cold day, cooling bells",
-   "preset": 10,
+   "name": "preset: Pressure pedal down on a 200 psi boiler",
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -939,7 +1283,265 @@
     ]
    ],
    "summary": {
-    "peak": -13.53,
+    "peak": -8.67,
+    "rms": -20.19,
+    "env": [
+     -28.73,
+     -19.41,
+     -17.84,
+     -17.7,
+     -17.63,
+     -17.61,
+     -17.61,
+     -17.61,
+     -17.63,
+     -17.66,
+     -24.85,
+     -49.52,
+     -72.45,
+     -95.52,
+     -118.35,
+     -120
+    ],
+    "partial": 263.917,
+    "centroid": 10421,
+    "decay": 1.65
+   }
+  },
+  {
+   "name": "preset: Five pounds of steam: soft, hollow and flat",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.88,
+    "rms": -27.51,
+    "env": [
+     -39.73,
+     -26.4,
+     -25.01,
+     -24.98,
+     -24.99,
+     -24.98,
+     -24.98,
+     -25,
+     -24.98,
+     -24.98,
+     -31.91,
+     -54.92,
+     -76.16,
+     -97.31,
+     -118.48,
+     -120
+    ],
+    "partial": 253.234,
+    "centroid": 5068,
+    "decay": 1.19
+   }
+  },
+  {
+   "name": "preset: Straight from a small boiler: chords sag",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.4,
+    "rms": -22.83,
+    "env": [
+     -31.67,
+     -21.88,
+     -20.34,
+     -20.27,
+     -20.26,
+     -20.31,
+     -20.31,
+     -20.33,
+     -20.34,
+     -20.37,
+     -27.37,
+     -51.59,
+     -74.56,
+     -97.44,
+     -120,
+     -120
+    ],
+    "partial": 261.438,
+    "centroid": 9806,
+    "decay": 1.27
+   }
+  },
+  {
+   "name": "preset: The fire is out: chords use up the steam",
+   "preset": 21,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.2,
+    "rms": -24.37,
+    "env": [
+     -33.61,
+     -23.36,
+     -21.5,
+     -21.54,
+     -21.63,
+     -21.79,
+     -21.91,
+     -22.03,
+     -22.16,
+     -22.32,
+     -29.31,
+     -53.13,
+     -76.23,
+     -99.14,
+     -120,
+     -120
+    ],
+    "partial": 260.411,
+    "centroid": 9759,
+    "decay": 0.53
+   }
+  },
+  {
+   "name": "preset: Abandoned fairground: cold bells, a dying boiler",
+   "preset": 22,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.79,
+    "rms": -24.3,
+    "env": [
+     -30.53,
+     -22.99,
+     -21.98,
+     -21.89,
+     -21.9,
+     -21.87,
+     -21.85,
+     -21.83,
+     -21.8,
+     -21.8,
+     -28.23,
+     -49.53,
+     -69.49,
+     -89.51,
+     -109.33,
+     -120
+    ],
+    "partial": 220.741,
+    "centroid": 9848,
+    "decay": 1.1
+   }
+  },
+  {
+   "name": "preset: A big boiler: full chords never sag",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.54,
+    "rms": -22.8,
+    "env": [
+     -31.67,
+     -21.88,
+     -20.34,
+     -20.27,
+     -20.26,
+     -20.29,
+     -20.27,
+     -20.28,
+     -20.27,
+     -20.28,
+     -27.2,
+     -51.4,
+     -74.34,
+     -97.25,
+     -120,
+     -120
+    ],
+    "partial": 261.438,
+    "centroid": 9806,
+    "decay": 1.37
+   }
+  },
+  {
+   "name": "preset: Narrow steam line: chords sag at once",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.54,
     "rms": -22.8,
     "env": [
      -31.67,
@@ -966,7 +1568,7 @@
   },
   {
    "name": "preset: Quilled: valves part open",
-   "preset": 11,
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1009,7 +1611,7 @@
   },
   {
    "name": "preset: Slow valves: every note slides up",
-   "preset": 12,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1051,8 +1653,309 @@
    }
   },
   {
+   "name": "preset: Mostly steam: chuffs with hardly a note",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.62,
+    "rms": -35.38,
+    "env": [
+     -33.28,
+     -33.24,
+     -33.45,
+     -33.43,
+     -33.17,
+     -33.39,
+     -33.5,
+     -33.24,
+     -33.28,
+     -33.53,
+     -50.05,
+     -87.8,
+     -110.58,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 253.173,
+    "centroid": 11972,
+    "decay": 0.04
+   }
+  },
+  {
+   "name": "preset: Hissing steam: leaky, windy whistles",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.84,
+    "rms": -22.15,
+    "env": [
+     -23.21,
+     -20.27,
+     -19.95,
+     -19.92,
+     -19.9,
+     -19.96,
+     -19.93,
+     -19.92,
+     -19.88,
+     -19.9,
+     -27.28,
+     -51.58,
+     -74.62,
+     -97.45,
+     -120,
+     -120
+    ],
+    "partial": 261.459,
+    "centroid": 10956,
+    "decay": 0.33
+   }
+  },
+  {
+   "name": "preset: Just steamed up: cold whistles",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.47,
+    "rms": -24.11,
+    "env": [
+     -30.52,
+     -22.94,
+     -21.91,
+     -21.84,
+     -21.74,
+     -21.68,
+     -21.63,
+     -21.56,
+     -21.5,
+     -21.45,
+     -28,
+     -49.66,
+     -69.99,
+     -90.44,
+     -110.63,
+     -120
+    ],
+    "partial": 221.533,
+    "centroid": 9843,
+    "decay": 1.49
+   }
+  },
+  {
+   "name": "preset: Thick bells from cold: ten seconds to pitch",
+   "preset": 30,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.61,
+    "rms": -24.39,
+    "env": [
+     -30.53,
+     -23.03,
+     -22.06,
+     -22,
+     -21.98,
+     -21.96,
+     -21.95,
+     -21.93,
+     -21.92,
+     -21.89,
+     -28.38,
+     -49.21,
+     -68.68,
+     -88.25,
+     -107.57,
+     -120
+    ],
+    "partial": 219.625,
+    "centroid": 9966,
+    "decay": 1.02
+   }
+  },
+  {
+   "name": "preset: Thin bells from cold: they swoop up to pitch",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.29,
+    "rms": -23.4,
+    "env": [
+     -30.38,
+     -22.7,
+     -21.53,
+     -21.3,
+     -21.11,
+     -20.94,
+     -20.79,
+     -20.63,
+     -20.53,
+     -20.51,
+     -27.4,
+     -51.07,
+     -73.5,
+     -95.84,
+     -118.16,
+     -120
+    ],
+    "partial": 227.301,
+    "centroid": 9383,
+    "decay": 2.55
+   }
+  },
+  {
+   "name": "preset: Cast bronze whistles, just steamed up",
+   "preset": 32,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14,
+    "rms": -24.21,
+    "env": [
+     -27.78,
+     -22.71,
+     -21.95,
+     -21.9,
+     -21.85,
+     -21.86,
+     -21.84,
+     -21.82,
+     -21.82,
+     -21.8,
+     -28.47,
+     -49.35,
+     -68.77,
+     -88.31,
+     -107.72,
+     -120
+    ],
+    "partial": 219.612,
+    "centroid": 10755,
+    "decay": 0.84
+   }
+  },
+  {
+   "name": "preset: Cold day, cooling bells",
+   "preset": 33,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.56,
+    "rms": -24.58,
+    "env": [
+     -30.16,
+     -23.42,
+     -22.48,
+     -22.33,
+     -22.26,
+     -22.2,
+     -22.12,
+     -22.04,
+     -21.96,
+     -21.89,
+     -28.3,
+     -49.04,
+     -68.73,
+     -88.06,
+     -107.64,
+     -120
+    ],
+    "partial": 210.357,
+    "centroid": 9952,
+    "decay": 1.56
+   }
+  },
+  {
    "name": "preset: Raised bells: soft and slow to speak",
-   "preset": 13,
+   "preset": 34,
    "seconds": 1.6,
    "events": [
     [
@@ -1094,8 +1997,8 @@
    }
   },
   {
-   "name": "preset: Hissing steam",
-   "preset": 14,
+   "name": "preset: Jets turned up: raw, loud and piercing",
+   "preset": 35,
    "seconds": 1.6,
    "events": [
     [
@@ -1111,29 +2014,115 @@
     ]
    ],
    "summary": {
-    "peak": -9.84,
-    "rms": -22.15,
+    "peak": 6.75,
+    "rms": -16.21,
     "env": [
-     -23.21,
-     -20.27,
-     -19.95,
-     -19.92,
-     -19.9,
-     -19.96,
-     -19.93,
-     -19.92,
-     -19.88,
-     -19.9,
-     -27.28,
-     -51.58,
-     -74.62,
-     -97.45,
+     -13.72,
+     -14.38,
+     -14.17,
+     -14.33,
+     -14.26,
+     -14.1,
+     -14.51,
+     -14.2,
+     -14.24,
+     -14.28,
+     -24.12,
+     -50.61,
+     -74.23,
+     -97.8,
      -120,
      -120
     ],
-    "partial": 261.459,
-    "centroid": 10956,
-    "decay": 0.33
+    "partial": 265.141,
+    "centroid": 11353,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Centred lips, no hiss: nearly a pure tone",
+   "preset": 36,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.31,
+    "rms": -31.25,
+    "env": [
+     -54.34,
+     -48.56,
+     -43.03,
+     -37.85,
+     -33.29,
+     -29.76,
+     -27.5,
+     -26.32,
+     -25.78,
+     -25.53,
+     -31.71,
+     -55.17,
+     -78,
+     -100.75,
+     -120,
+     -120
+    ],
+    "partial": 261.031,
+    "centroid": 262,
+    "decay": 33.05
+   }
+  },
+  {
+   "name": "preset: Bells too high for the jet: steam and no note",
+   "preset": 37,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.34,
+    "rms": -32.25,
+    "env": [
+     -30.6,
+     -30.23,
+     -30.41,
+     -30.39,
+     -30.13,
+     -30.36,
+     -30.46,
+     -30.2,
+     -30.24,
+     -30.48,
+     -35.11,
+     -79.74,
+     -104.48,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 3689.053,
+    "centroid": 12039,
+    "decay": 0.06
    }
   }
  ]

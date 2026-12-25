@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(2)} s`);
 
@@ -75,16 +76,55 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Baritone singing ah', p: {} },
-  { name: 'Bass: a long tract, a dark oh', p: { length: 19.5, vowel: 0.7, vibrato: 25, pressure: 10 } },
-  { name: 'Tenor with the singer’s formant', p: { length: 17, larynx: 0.45, pressure: 12, vibrato: 40 } },
-  { name: 'Alto', p: { length: 15.5, thick: 0.8, vibrato: 35 } },
-  { name: 'Soprano, head voice', p: { length: 14.5, thick: 0.6, vowel: 2.4, larynx: 0.6, pressure: 11, vibrato: 45, vibRate: 6 } },
-  { name: 'Child (a short tract)', p: { length: 11.5, thick: 0.7, vibrato: 0, jitter: 6, vowel: 3 } },
-  { name: 'Straight tone, as in 1961', p: { vibrato: 0, jitter: 0, vowel: 2, losses: 0.6 } },
-  { name: 'Breathy voice (folds apart)', p: { gap: 10, vibrato: 15, pressure: 6 } },
-  { name: 'Whisper (folds too far apart to move)', p: { gap: 26, pressure: 5, vibrato: 0, vowel: 3 } },
-  { name: 'Pressed voice (folds squeezed)', p: { gap: -2, pressure: 11, thick: 1.3 } },
-  { name: 'Falsetto (thin folds)', p: { thick: 0.45, gap: 4, vowel: 1, vibrato: 20 } },
-  { name: 'Belting (high pressure)', p: { pressure: 18, thick: 1.2, vowel: 3, larynx: 0.8 } },
+  ...under('Singers', [
+    { name: 'Baritone singing ah', p: {} },
+    { name: 'Basso profondo', p: { length: 21, thick: 1.35, vowel: 1.1, vibrato: 12, pressure: 14, gap: 0, onset: 0.1, fullRange: true } },
+    { name: 'Bass: a long tract, a dark oh', p: { length: 19.5, vowel: 0.7, vibrato: 25, pressure: 10 } },
+    { name: 'Tenor, singer’s formant: a ring near 3 kHz', p: { length: 17, larynx: 0.45, pressure: 12, vibrato: 40 } },
+    { name: 'Countertenor: thin folds, a man’s tract', p: { thick: 0.6, length: 17, gap: 1, vowel: 2.2, vibrato: 20, larynx: 0.6, pressure: 9 } },
+    { name: 'Alto', p: { length: 15.5, thick: 0.8, vibrato: 35 } },
+    { name: 'Soprano, head voice', p: { length: 14.5, thick: 0.6, vowel: 2.4, larynx: 0.6, pressure: 11, vibrato: 45, vibRate: 6 } },
+    { name: 'Treble in a stone chapel', p: { length: 13, thick: 0.7, vowel: 0.6, vibrato: 0, jitter: 3, gap: 2, pressure: 9, onset: 0.07, venue: 'cathedral', room: 0.45 } },
+    { name: 'Child: a short tract, no vibrato', p: { length: 11.5, thick: 0.7, vibrato: 0, jitter: 6, vowel: 3 } },
+    { name: 'Castrato, as it may have been', p: { length: 17, thick: 0.55, larynx: 0.5, pressure: 13, vibrato: 25, vibRate: 6, onset: 0.15, gap: 0 } },
+    { name: 'Nesyamun, an Egyptian priest: “eh”', p: { length: 15, vowel: 2.8, vibrato: 0, jitter: 0, losses: 0.5, thick: 1.2, onset: 0.01, release: 0.02 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Choir pad: soft, slow to open', p: { vowel: 0.7, thick: 0.95, gap: 2.5, vibrato: 15, jitter: 14, onset: 0.22, release: 0.6, pressure: 9.5, length: 16 } },
+    { name: 'Crooner: close and breathy', p: { pressure: 6.5, gap: 4.5, thick: 1.2, length: 18.5, vowel: 1.4, vibrato: 28, vibRate: 5, onset: 0.07, release: 0.15 } },
+    { name: 'Soul lead: raw, with a quick vibrato', p: { thick: 1.3, vowel: 2.6, pressure: 11, length: 15.5, vibrato: 50, vibRate: 6.5, gap: 5, larynx: 2, onset: 0.02, jitter: 10 } },
+    { name: 'Voice bass: tight and dry, wah on the wheel', p: { thick: 1.4, vowel: 0.6, pressure: 13, length: 19, onset: 0.005, release: 0.04, vibrato: 0, jitter: 1, larynx: 0.8 } },
+    { name: 'Plainchant in a cathedral', p: { vibrato: 0, vowel: 1.2, jitter: 7, pressure: 6, onset: 0.12, release: 0.25, venue: 'cathedral', room: 0.55 } },
+    { name: 'Ghost choir: slow breath, wavering', p: { gap: 5, vibrato: 60, vibRate: 3.6, vowel: 0.2, thick: 0.95, onset: 0.35, release: 0.9, jitter: 18, pressure: 11, length: 19 } },
+    { name: 'A crowd: no two hold the note', p: { jitter: 30, vibrato: 45, vowel: 2.3, pressure: 9, length: 16, onset: 0.12, release: 0.3 } },
+    { name: 'Whispered puffs: a hi-hat made of breath', p: { gap: 26, pressure: 9, onset: 0.005, release: 0.015, vibrato: 0, vowel: 3.6, length: 12 } },
+  ]),
+  ...under('Ways of singing', [
+    { name: 'Straight and plain, as the computer sang in 1961', p: { vibrato: 0, jitter: 0, vowel: 2, losses: 0.6 } },
+    { name: 'Breathy voice (folds apart)', p: { gap: 17, vibrato: 15, pressure: 10 } },
+    { name: 'Whisper: folds too far apart to move', p: { gap: 26, pressure: 5, vibrato: 0, vowel: 3 } },
+    { name: 'Pressed voice: folds squeezed', p: { gap: -2, pressure: 11, thick: 1.3 } },
+    { name: 'Falsetto: thin folds', p: { thick: 0.45, gap: 4, vowel: 1, vibrato: 20 } },
+    { name: 'Belting: high pressure', p: { pressure: 18, thick: 1.2, vowel: 3, larynx: 0.8 } },
+    { name: 'Bulgarian open throat: bright and straight', p: { length: 14.5, vibrato: 0, thick: 1.2, gap: -1.5, pressure: 14, onset: 0.012, jitter: 8 } },
+    { name: 'Kulning: calling the cattle home', p: { length: 14.5, thick: 0.8, vowel: 3.7, larynx: 0.4, pressure: 15, vibrato: 0, gap: -1.5, jitter: 3, onset: 0.012 } },
+    { name: 'Overtone singing: a whistle above the drone', p: { losses: 0.2, larynx: 0.3, vowel: 1, vibrato: 0, jitter: 0, gap: -1.5, thick: 1.3 } },
+    { name: 'Operatic wobble: wide, slow vibrato', p: { length: 15.5, larynx: 0.4, vowel: 1.2, vibrato: 100, vibRate: 3.9, pressure: 13, thick: 0.75, onset: 0.1 } },
+    { name: 'A tired voice: the wobble', p: { vibrato: 100, vibRate: 4, jitter: 20, gap: 3, larynx: 0.6, pressure: 12, length: 15, thick: 0.9 } },
+    { name: 'Vocal fry: every pulse heard', p: { fullRange: true, thick: 1.4, pressure: 4, gap: -1, vibrato: 0, jitter: 20, vowel: 2.3 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'The same tenor, larynx wide: the ring is gone', p: { length: 17, larynx: 3, pressure: 12, vibrato: 40 } },
+    { name: 'High ee with the jaw kept shut: it chokes', p: { tuning: false, vowel: 4, length: 14.5, thick: 0.6, vibrato: 40, pressure: 10 } },
+    { name: 'High ee, jaw opening with the note: it sings out', p: { vowel: 4, length: 14.5, thick: 0.6, vibrato: 40, pressure: 10 } },
+    { name: 'Wide vibrato, hard walls: harmonics flash by', p: { vibrato: 100, vibRate: 5, losses: 0.3, jitter: 0, pressure: 7 } },
+    { name: 'As if on helium: formants up, the note the same', p: { length: 10 } },
+    { name: 'As if on SF₆: formants down, the note the same', p: { length: 24 } },
+    { name: 'Folds almost too far apart: low keys whisper', p: { gap: 18, vibrato: 0, pressure: 7 } },
+  ]),
+  ...under('Beyond a human throat', [
+    { name: 'Giant: a throat 24 cm long', p: { length: 24, thick: 1.4, vowel: 1.6, pressure: 12, vibrato: 12, vibRate: 3.5, onset: 0.1, release: 0.3 } },
+    { name: 'Toy voice: a throat 10 cm long', p: { length: 10, thick: 0.7, vowel: 3.5, vibrato: 45, vibRate: 7.5, pressure: 10, jitter: 12 } },
+    { name: 'Hard-walled giant: a tract of glass, 24 cm long', p: { length: 24, losses: 0.2, thick: 1.4, larynx: 1, vowel: 2.6, vibrato: 8, vibRate: 3.5, jitter: 2, pressure: 6, release: 0.3 } },
+  ]),
 ];

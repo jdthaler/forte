@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const kpa = (v) => `${v.toFixed(1)} kPa`;
 const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
@@ -59,15 +60,53 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Tenor trombone', p: {} },
-  { name: 'Trombone fortissimo: shock waves', p: { breath: 1.8 } },
-  { name: 'Trombone fortissimo in linear air: no shocks', p: { breath: 1.8, shock: 0 } },
-  { name: 'Trumpet', p: { horn: 'trumpet' } },
-  { name: 'Trumpet, blazing', p: { horn: 'trumpet', breath: 1.8 } },
-  { name: 'Flugelhorn: the cone stays mellow', p: { horn: 'flugelhorn', breath: 1.4 } },
-  { name: 'Plunger half closed: wah', p: { plunger: 0.6 } },
-  { name: 'Soft breath attacks', p: { tongue: 60, breath: 0.6 } },
-  { name: 'Tight lips: bright and edgy', p: { lipTension: 150, lipQ: 5 } },
-  { name: 'Narrow bell: dark and covered', p: { bellSize: 0.65 } },
-  { name: 'Twice as nonlinear as air', p: { shock: 2, breath: 1.4 } },
+  ...under('Trombone', [
+    { name: 'Tenor trombone', p: {} },
+    { name: 'Ballad trombone: soft breath, open bell', p: { breath: 0.75, tongue: 35, lipQ: 14, bellSize: 1.15 } },
+    { name: 'Trombone marcato: hard tongue, firm lips', p: { tongue: 2, lipQ: 20, breath: 1.2 } },
+    { name: 'Trombone chorale in a cathedral', p: { breath: 0.7, plunger: 0.3, tongue: 45, lipQ: 14, bellSize: 0.85, venue: 'cathedral', room: 0.7 } },
+    { name: 'Brass bass: firm lips, quick and biting', p: { breath: 1.2, tongue: 2, lipQ: 18, lipTension: 70 } },
+    { name: 'Soft breath attacks', p: { tongue: 60, breath: 0.6 } },
+    { name: 'Narrow bell, softly blown: dark and covered', p: { bellSize: 0.6, breath: 0.8, tongue: 25, shock: 0.5 } },
+    { name: 'Wide bell, firm lips, hard tongue: big and open', p: { bellSize: 1.5, lipQ: 15, tongue: 5, breath: 1.25 } },
+  ]),
+  ...under('Trumpet', [
+    { name: 'Trumpet', p: { horn: 'trumpet' } },
+    { name: 'Lead trumpet: a hard tongue and tight lips', p: { horn: 'trumpet', breath: 1.3, tongue: 4, lipQ: 12, bellSize: 1.3, shock: 1.5, lipTension: 100 } },
+    { name: 'Fanfare trumpets under a high vault', p: { horn: 'trumpet', breath: 1.45, tongue: 3, bellSize: 0.85, lipQ: 13, venue: 'cathedral', room: 0.45 } },
+    { name: 'Offstage trumpet, as in Leonore No. 3', p: { horn: 'trumpet', breath: 0.75, venue: 'hall', room: 0.85 } },
+    { name: 'Trumpet at a whisper: loose lips, wide bell', p: { horn: 'trumpet', breath: 0.6, tongue: 40, lipTension: -60, bellSize: 1.4 } },
+  ]),
+  ...under('Flugelhorn', [
+    { name: 'Flugelhorn ballad: soft breath, no edge', p: { horn: 'flugelhorn', breath: 0.9, tongue: 45, lipQ: 7 } },
+    { name: 'Late-night flugelhorn: barely blown', p: { horn: 'flugelhorn', breath: 0.75, tongue: 40, lipQ: 12, bellSize: 1.1 } },
+    { name: 'Round bass: the flugelhorn built big', p: { horn: 'flugelhorn', breath: 1.3, tongue: 6, lipQ: 20, lipTension: 40, bellSize: 1.3 } },
+  ]),
+  ...under('Under a plunger', [
+    { name: 'Plunger half closed: wah', p: { plunger: 0.6 } },
+    { name: 'Plunger trombone, nearly shut: talking', p: { plunger: 0.88, breath: 1.5, lipQ: 14, tongue: 6 } },
+    { name: 'Plunger shut and blown hard: pinched and nasal', p: { plunger: 0.95, breath: 1.5, lipQ: 14, tongue: 5 } },
+    { name: 'Plunger shut tight: only low harmonics get out', p: { plunger: 1 } },
+    { name: 'Plunger trumpet, half shut: hollow as a voice', p: { horn: 'trumpet', plunger: 0.7, breath: 1.4, tongue: 6 } },
+    { name: 'Trumpet, plunger shut: a small far-off horn', p: { horn: 'trumpet', plunger: 0.9, breath: 1.4 } },
+    { name: 'Flugelhorn in a cupped hand', p: { horn: 'flugelhorn', plunger: 0.7, breath: 1.2, tongue: 25 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Trombone fortissimo: shock waves', p: { breath: 1.8 } },
+    { name: 'The same fortissimo, linear air: never brassy', p: { breath: 1.8, shock: 0 } },
+    { name: 'Trumpet fortissimo: mostly cylinder, it blazes', p: { horn: 'trumpet', breath: 1.8 } },
+    { name: 'Trumpet fortissimo in linear air: only louder', p: { horn: 'trumpet', breath: 1.8, shock: 0 } },
+    { name: 'Flugelhorn fortissimo: mostly cone, mellow', p: { horn: 'flugelhorn', breath: 1.8 } },
+    { name: 'Flugelhorn, air twice as nonlinear: still mellow', p: { horn: 'flugelhorn', breath: 1.8, shock: 2 } },
+    { name: 'Half the breath, air twice as nonlinear: brassy', p: { breath: 0.9, shock: 2 } },
+    { name: 'Tight lips: bright and edgy', p: { lipTension: 200, breath: 1.2 } },
+    { name: 'Lips too tight: some notes crack and split', p: { lipTension: 280, breath: 0.9 } },
+    { name: 'Loose lips: dark and slow to speak', p: { breath: 1.3, tongue: 20, lipTension: -150 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Twice as nonlinear as air', p: { shock: 2, breath: 1.4 } },
+    { name: 'As brassy as it gets: narrow bell, double shocks', p: { bellSize: 0.6, breath: 1.9, shock: 2, lipTension: 80, lipQ: 14 } },
+    { name: 'Flugelhorn in denser shocks: the cone buzzes too', p: { horn: 'flugelhorn', breath: 1.45, shock: 2, lipQ: 16, tongue: 6 } },
+    { name: 'Film-score brass: a wall of shock waves', p: { breath: 1.3, shock: 2, bellSize: 1.5, tongue: 30, lipQ: 18, lipTension: 100, venue: 'hall', room: 0.5 } },
+  ]),
 ];

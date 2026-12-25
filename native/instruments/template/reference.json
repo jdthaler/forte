@@ -1,6 +1,6 @@
 {
  "slug": "template",
- "engine": "js",
+ "engine": "wasm",
  "fs": 48000,
  "frame": 0.1,
  "scripts": [

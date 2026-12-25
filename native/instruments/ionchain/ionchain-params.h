@@ -95,29 +95,87 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset1[] = {{p::ions, 1}};
-inline const PresetValue kPreset2[] = {{p::ions, 2}};
+inline const PresetValue kPreset2[] = {{p::ions, 2}, {p::distance, 1.2}};
 inline const PresetValue kPreset3[] = {{p::ions, 3}};
 inline const PresetValue kPreset4[] = {{p::ions, 7}, {p::beam, 0}};
-inline const PresetValue kPreset5[] = {{p::angle, 0}};
-inline const PresetValue kPreset6[] = {{p::distance, 60}};
-inline const PresetValue kPreset7[] = {{p::ions, 12}, {p::pulse, 1}};
-inline const PresetValue kPreset8[] = {{p::ions, 20}, {p::aniso, 12}, {p::distance, 1.4}};
-inline const PresetValue kPreset9[] = {{p::ions, 8}, {p::aniso, 3.2}, {p::angle, 50}};
-inline const PresetValue kPreset10[] = {{p::side, 90}, {p::angle, 75}, {p::aniso, 3}};
-inline const PresetValue kPreset11[] = {{p::ions, 8}, {p::coolOn, 1}, {p::cool, 0.15}};
+inline const PresetValue kPreset5[] = {{p::ions, 12}, {p::pulse, 1}};
+inline const PresetValue kPreset6[] = {{p::ions, 10}, {p::pulse, 0.6}, {p::distance, 1.3}, {p::cool, 1.2}};
+inline const PresetValue kPreset7[] = {{p::ions, 20}, {p::aniso, 12}, {p::distance, 1.4}, {p::angle, 0}};
+inline const PresetValue kPreset8[] = {{p::ions, 8}, {p::beam, 0.4}, {p::distance, 1.2}};
+inline const PresetValue kPreset9[] = {{p::ions, 2}, {p::aniso, 2.18}, {p::angle, 45}, {p::side, 45}, {p::distance, 1.5}, {p::coolOn, 1}};
+inline const PresetValue kPreset10[] = {{p::ions, 3}, {p::aniso, 2.909}, {p::angle, 90}, {p::side, 90}, {p::distance, 1.5}};
+inline const PresetValue kPreset11[] = {{p::ions, 20}, {p::aniso, 12.33}, {p::distance, 1.15}, {p::beam, 0.05}, {p::waist, 0.4}};
+inline const PresetValue kPreset12[] = {{p::ions, 10}, {p::aniso, 4}, {p::angle, 50}, {p::distance, 1.5}};
+inline const PresetValue kPreset13[] = {{p::ions, 7}, {p::aniso, 1.2}, {p::angle, 45}, {p::distance, 1.5}, {p::side, 20}};
+inline const PresetValue kPreset14[] = {{p::ions, 15}, {p::aniso, 1.4}, {p::angle, 45}, {p::distance, 1.3}, {p::side, 20}, {p::waist, 0.8}};
+inline const PresetValue kPreset15[] = {{p::ions, 10}, {p::distance, 50}, {p::waist, 20}, {p::resist, 6}};
+inline const PresetValue kPreset16[] = {{p::ions, 3}, {p::distance, 3.5}, {p::resist, 8}, {p::pulse, 0.25}, {p::cool, 0.35}};
+inline const PresetValue kPreset17[] = {{p::ions, 3}, {p::beam, 0}, {p::waist, 0.4}, {p::distance, 1.6}, {p::resist, 1.2}, {p::pulse, 0.2}, {p::cool, 0.12}};
+inline const PresetValue kPreset18[] = {{p::ions, 10}, {p::distance, 1.6}, {p::resist, 0.7}, {p::pulse, 0.4}, {p::cool, 0.05}};
+inline const PresetValue kPreset19[] = {{p::ions, 2}, {p::distance, 1.25}, {p::resist, 2}, {p::cool, 0.6}};
+inline const PresetValue kPreset20[] = {{p::ions, 4}, {p::beam, 0.32}, {p::distance, 2.5}, {p::resist, 120}, {p::pulse, 0.4}, {p::cool, 5}};
+inline const PresetValue kPreset21[] = {{p::ions, 2}, {p::angle, 90}, {p::side, 45}, {p::distance, 1.3}, {p::resist, 40}, {p::cool, 0.6}};
+inline const PresetValue kPreset22[] = {{p::ions, 3}, {p::distance, 1.2}, {p::cool, 3.5}, {p::resist, 40}};
+inline const PresetValue kPreset23[] = {{p::ions, 2}, {p::aniso, 1.25}, {p::angle, 35}, {p::side, 38}, {p::distance, 1.2}};
+inline const PresetValue kPreset24[] = {{p::ions, 2}, {p::aniso, 1.2019}, {p::angle, 35}, {p::side, 38}, {p::distance, 1.2}};
+inline const PresetValue kPreset25[] = {{p::ions, 4}, {p::aniso, 0.718}, {p::angle, 45}, {p::distance, 1.6}, {p::resist, 60}, {p::cool, 0.6}};
+inline const PresetValue kPreset26[] = {{p::aniso, 2.144}, {p::distance, 1.6}, {p::resist, 40}, {p::cool, 0.8}};
+inline const PresetValue kPreset27[] = {{p::ions, 4}, {p::aniso, 2}, {p::angle, 35}, {p::side, 40}, {p::distance, 1.6}, {p::resist, 30}, {p::cool, 0.4}};
+inline const PresetValue kPreset28[] = {{p::ions, 3}, {p::aniso, 0.663}, {p::angle, 55}, {p::side, 45}, {p::distance, 1.6}, {p::resist, 30}};
+inline const PresetValue kPreset29[] = {{p::ions, 6}, {p::aniso, 1.365}, {p::angle, 40}, {p::distance, 1.6}, {p::resist, 30}, {p::cool, 0.4}};
+inline const PresetValue kPreset30[] = {{p::ions, 4}, {p::aniso, 3}, {p::angle, 85}, {p::side, 80}, {p::distance, 1.2}, {p::resist, 2}};
+inline const PresetValue kPreset31[] = {{p::distance, 60}};
+inline const PresetValue kPreset32[] = {{p::side, 90}, {p::angle, 75}, {p::aniso, 3}};
+inline const PresetValue kPreset33[] = {{p::ions, 8}, {p::coolOn, 1}, {p::cool, 0.05}, {p::aniso, 4.5}, {p::angle, 45}, {p::side, 30}, {p::distance, 1.3}};
+inline const PresetValue kPreset34[] = {{p::distance, 1.15}, {p::resist, 0.6}};
+inline const PresetValue kPreset35[] = {{p::ions, 8}, {p::aniso, 4}, {p::angle, 35}, {p::side, 25}, {p::distance, 1.4}};
+inline const PresetValue kPreset36[] = {{p::ions, 8}, {p::aniso, 3.2}, {p::angle, 35}, {p::side, 25}, {p::distance, 1.4}};
+inline const PresetValue kPreset37[] = {{p::ions, 20}, {p::aniso, 1}, {p::angle, 40}, {p::side, 30}, {p::distance, 1.2}, {p::cool, 1.5}};
+inline const PresetValue kPreset38[] = {{p::ions, 20}, {p::aniso, 0.8}, {p::angle, 60}, {p::distance, 1.6}, {p::waist, 1}, {p::side, 20}, {p::resist, 60}, {p::cool, 2.5}};
+inline const PresetValue kPreset39[] = {{p::ions, 2}, {p::aniso, 1.0308}, {p::angle, 40}, {p::side, 40}, {p::distance, 1.2}};
+inline const PresetValue kPreset40[] = {{p::ions, 1}, {p::aniso, 1.008}, {p::angle, 45}, {p::side, 45}};
 inline const Preset kPresets[] = {
   {"Five calcium ions, the end one kicked", nullptr, 0},
   {"One ion: a pure tone", kPreset1, 1},
-  {"Two ions: 1 and √3", kPreset2, 1},
+  {"Two ions: 1 and √3", kPreset2, 2},
   {"Three ions: 1, √3 and √(29/5)", kPreset3, 1},
   {"The centre ion kicked: the even modes fall silent", kPreset4, 2},
-  {"A beam along the axis: the centre of mass alone", kPreset5, 1},
-  {"Far electrodes, as in a real trap: the centre of mass alone", kPreset6, 1},
-  {"Twelve ions, a long pulse", kPreset7, 2},
-  {"Twenty ions", kPreset8, 3},
-  {"A zigzag of eight ions", kPreset9, 3},
-  {"Electrodes beside the chain: the radial modes", kPreset10, 3},
-  {"Sympathetic cooling: only the end ion cooled", kPreset11, 3},
+  {"Twelve ions, a long pulse", kPreset5, 2},
+  {"Ten ions, a long pulse: a soft mallet", kPreset6, 4},
+  {"Twenty ions pushed alike: one pure tone", kPreset7, 4},
+  {"The quantum byte: eight calcium ions, 2005", kPreset8, 3},
+  {"NIST’s aluminium clock: two ions, one cooled", kPreset9, 6},
+  {"Three ytterbium ions, kicked sideways", kPreset10, 5},
+  {"Innsbruck’s twenty qubits, 2018", kPreset11, 5},
+  {"Los Alamos’s zigzag of ten ions, 2000", kPreset12, 4},
+  {"Seven in a flat crystal: six round one", kPreset13, 5},
+  {"Fifteen mercury ions: five inside ten", kPreset14, 6},
+  {"Cooled by its own current: ten ions, a pluck", kPreset15, 4},
+  {"Ballad keys: a soft push from far away", kPreset16, 5},
+  {"Thumb piano: three ions, a damped circuit", kPreset17, 7},
+  {"Log drum: ten ions stopped at once", kPreset18, 5},
+  {"Music box: two ions, a light damper", kPreset19, 4},
+  {"Glass bowl: rings on long after the key", kPreset20, 6},
+  {"Shimmer: bells three octaves up", kPreset21, 6},
+  {"Three ions, cooled slowly: chimes", kPreset22, 4},
+  {"Two ions, ω_x = 5⁄4 ω_z: a major chord, with 7th", kPreset23, 5},
+  {"Two ions, ω_x = 6⁄5 ω_z: a minor chord", kPreset24, 5},
+  {"A fifth in every key: a warm, beating bell", kPreset25, 6},
+  {"A minor third in every key: a tolling bell", kPreset26, 4},
+  {"A sixth chord in every key: four ions", kPreset27, 7},
+  {"Stacked fifths: a fifth below and above", kPreset28, 6},
+  {"Fourth and octave: a bright open bell", kPreset29, 6},
+  {"Four ions rung sideways: glass, a twelfth up", kPreset30, 6},
+  {"Far electrodes, as in a real trap: one mode heard", kPreset31, 1},
+  {"Electrodes beside the chain: the radial modes", kPreset32, 3},
+  {"Sympathetic cooling: only the end ion cooled", kPreset33, 7},
+  {"A hungry amplifier: the note is eaten first", kPreset34, 2},
+  {"Eight ions in a line, just short of a zigzag", kPreset35, 5},
+  {"Eight ions buckled into a zigzag", kPreset36, 5},
+  {"Twenty ions in a round trap: a gong", kPreset37, 6},
+  {"Zigzag gong: twenty ions, squeezed", kPreset38, 8},
+  {"About to turn: a mode two octaves below", kPreset39, 5},
+  {"One ion in a nearly round trap: its path turns", kPreset40, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::beam}, {109, p::angle}, {111, p::distance}, {113, p::pulse}, {114, p::aniso}};
@@ -136,7 +194,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap’s frequency, more with every ion), and the trap’s electrodes hear the current they drive.", .auSubtype = "Ionc",
     .vst3Id = {0xa4, 0xfa, 0xf1, 0xdb, 0xed, 0xa4, 0x76, 0xf9, 0xcc, 0xea, 0x58, 0x3c, 0x65, 0x98, 0xa6, 0x43},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 41,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::aniso, .modWheelMax = 0.6,

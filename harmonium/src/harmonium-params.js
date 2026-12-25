@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pa = (v) => `${v.toFixed(0)} Pa (${(v / 9.81).toFixed(0)} mm of water)`;
 const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
@@ -81,21 +82,63 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Harmonium 8′: one brass reed a key', p: {} },
-  { name: 'Musette: three reeds 12 ¢ apart (accordion)', p: { musette: 'three' } },
-  { name: 'Voix céleste: two reeds, a slow 4 ¢ shimmer', p: { musette: 'two', detune: 4 } },
-  { name: 'Wet musette: three reeds 30 ¢ apart', p: { musette: 'three', detune: 30 } },
-  { name: 'Full organ: 16′, 8′ and 4′', p: { bourdon: true, piccolo: true } },
-  { name: 'Accordion: musette in the cassotto, bellows direct', p: { musette: 'two', cassotto: true, expression: true } },
-  { name: 'Percussion: a hammer starts each reed', p: { percussion: true } },
-  { name: 'Pumped through the expression stop', p: { expression: true, pump: 1.2 } },
-  { name: 'Gentle wind: near threshold, slow to speak', p: { pressure: 250 } },
-  { name: 'Strong wind: loud, bright, a little flat', p: { pressure: 1800 } },
-  { name: 'Little set: prompt, soft and bright', p: { set: 0.4 } },
-  { name: 'Much set: slow to speak, loud and round', p: { set: 2.2 } },
-  { name: 'Loose slot: a leaky, duller reed', p: { clearance: 150 } },
-  { name: 'Big reed cells: darker and a little flatter', p: { cell: 4 } },
-  { name: 'Little air mass: slow, dark speech', p: { throat: 0.3 } },
-  { name: '16′ and 8′: the bourdon under the note', p: { bourdon: true } },
-  { name: 'Lossy reeds (Q 80): they need more wind to start', p: { q: 80 } },
+  ...under('Voices to play', [
+    { name: 'Harmonium 8′: one brass reed a key', p: {} },
+    { name: 'Voix céleste: two reeds, a slow 4 ¢ shimmer', p: { musette: 'two', detune: 4 } },
+    { name: 'Full organ: 16′, 8′ and 4′', p: { bourdon: true, piccolo: true } },
+    { name: 'Slow turning pad: three reeds 1.5 ¢ apart', p: { musette: 'three', detune: 1.5, bourdon: true, piccolo: true, pressure: 600, pallet: 0.4, set: 1.4 } },
+    { name: '16′ and 8′: the bourdon under the note', p: { bourdon: true } },
+    { name: 'Drone and song: 16′ and two 8′s, pumped by hand', p: { bourdon: true, musette: 'two', detune: 2, pump: 0.8, pressure: 900, clearance: 70 } },
+    { name: 'Bass line: hammered 16′ and 8′ in a dark box', p: { bourdon: true, percussion: true, pressure: 1600, cassotto: true, cassF: 700, expression: true } },
+    { name: 'Octave reeds: 8′ and 4′, bellows direct', p: { piccolo: true, expression: true, pressure: 1100, set: 0.7 } },
+    { name: 'Mouth-blown: one reed on the breath', p: { expression: true, pressure: 1500, set: 0.6, cell: 2.2, clearance: 60 } },
+    { name: 'From the attic: sour reeds, loose slots', p: { musette: 'three', detune: 38, clearance: 130, q: 150, expression: true, pump: 2.5, pressure: 500 } },
+  ]),
+  ...under('Harmoniums and reed organs', [
+    { name: 'Grand jeu: a French harmonium, all stops out', p: { bourdon: true, piccolo: true, musette: 'two', detune: 5, percussion: true, expression: true, pressure: 900, pitch: 435 } },
+    { name: 'Grenié’s orgue expressif, 1810: a free swell', p: { expression: true, pressure: 350, velocity: 0.4, throat: 1.5, pitch: 435 } },
+    { name: 'Parlour reed organ: soft reeds in big cells', p: { bourdon: true, pressure: 450, cell: 2.5, set: 0.6, q: 300 } },
+    { name: 'Kolkata harmonium: three banks, hand-pumped', p: { bourdon: true, musette: 'two', detune: 3, expression: true, pump: 0.5, pressure: 650, clearance: 70 } },
+    { name: 'Shruti box: hold a fifth and breathe', p: { bourdon: true, expression: true, pump: 1, pressure: 400, temperament: 'just' } },
+    { name: 'Expression stop pumped under a voix céleste', p: { expression: true, pump: 1.2, musette: 'two', detune: 4, pressure: 600 } },
+  ]),
+  ...under('Accordions and concertinas', [
+    { name: 'Musette: three reeds, ±12 ¢', p: { musette: 'three' } },
+    { name: 'French musette: three reeds, ±22 ¢', p: { musette: 'three', detune: 22, expression: true, pressure: 1500, set: 0.7 } },
+    { name: 'Bandoneon switch: 16′ and 8′ in the tone chamber', p: { bourdon: true, cassotto: true, cassF: 900, expression: true, pressure: 900 } },
+    { name: 'Jazz accordion: 16′ and 8′ in the cassotto', p: { bourdon: true, cassotto: true, cassF: 800, expression: true, pressure: 1000 } },
+    { name: 'Every reed on: 16′, three 8′s and 4′', p: { bourdon: true, musette: 'three', detune: 16, piccolo: true, expression: true, pressure: 1050 } },
+    { name: 'Bassoon register: the 16′ alone, in the cassotto', p: { principal: false, bourdon: true, cassotto: true, cassF: 900, expression: true } },
+    { name: 'Accordion: two tremolo reeds in the cassotto', p: { musette: 'two', cassotto: true, cassF: 1000, expression: true, pressure: 700 } },
+    { name: 'Octaves with a gap: 16′ and 4′', p: { principal: false, bourdon: true, piccolo: true, expression: true } },
+    { name: 'Concertina: one close-fitted reed, meantone', p: { expression: true, pressure: 1100, clearance: 25, set: 0.5, temperament: 'meantone' } },
+    { name: 'Toy accordion: the small 4′ reeds alone', p: { principal: false, piccolo: true, expression: true, set: 0.55, pressure: 1000 } },
+  ]),
+  ...under('The bellows and the key', [
+    { name: 'Gentle wind: near threshold, slow to speak', p: { pressure: 250 } },
+    { name: 'Strong wind: loud, bright and a few cents flat', p: { pressure: 1800 } },
+    { name: '140 Pa: reeds that grow out of nothing', p: { pressure: 140 } },
+    { name: 'Reeds on a breath: 8′, 4′ and céleste at 200 Pa', p: { pressure: 200, piccolo: true, musette: 'two', detune: 5 } },
+    { name: 'Percussion: a hammer starts each reed', p: { percussion: true, velocity: 1, pressure: 300, set: 1.4 } },
+    { name: 'Lossy reeds (Q 80): they need more wind to start', p: { q: 80 } },
+  ]),
+  ...under('The reed voicer’s bench', [
+    { name: 'Little set: prompt, soft and bright', p: { set: 0.4 } },
+    { name: 'Much set: slow to speak, loud and round', p: { set: 2.2 } },
+    { name: 'Loose slot: a leaky, duller reed', p: { clearance: 150 } },
+    { name: 'Big reed cells: darker and a little flatter', p: { cell: 4 } },
+    { name: 'Little air mass: slow, dark speech', p: { throat: 0.3 } },
+    { name: 'Long throats, tiny cells: a thin, piercing reed', p: { throat: 3, cell: 0.2 } },
+    { name: 'A worn-out harmonium: loose slots, little wind', p: { clearance: 200, set: 1.8, throat: 0.4, pressure: 500 } },
+    { name: 'Foghorn: the big reeds alone, bent far up', p: { principal: false, bourdon: true, fullRange: true, set: 2.4, pressure: 1000, clearance: 80 } },
+    { name: 'Behind a closed door: a 300 Hz tone chamber', p: { bourdon: true, musette: 'two', detune: 9, cassotto: true, cassF: 300, expression: true } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Two reeds 40 ¢ apart: beats low, rough high', p: { musette: 'two', detune: 40 } },
+    { name: 'Low reeds you can count: the 16′ down to 14 Hz', p: { principal: false, bourdon: true, fullRange: true, pressure: 1200 } },
+    { name: 'Cell tuned to the octave: no 2nd harmonic', p: { cell: 2.25 } },
+    { name: 'Cell resonance brought down onto the reed', p: { throat: 2.25, cell: 4 } },
+    { name: 'Just intonation: chords without beats', p: { temperament: 'just', piccolo: true } },
+    { name: 'Pythagorean tuning: pure fifths, beating thirds', p: { temperament: 'pythagorean', piccolo: true } },
+  ]),
 ];

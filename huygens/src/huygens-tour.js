@@ -5,7 +5,7 @@ export const TOUR = tour('huygens', [
   {
     title: 'Oscillators that pull each other',
     views: ['Lamp firings', 'What the chord is actually playing'],
-    preset: 'Uncoupled: plain equal temperament',
+    preset: '0 %: uncoupled, plain equal temperament',
     play: [chord('C4 E4 G4', { dur: 4 }), { at: 4, set: { kick: 0.055 } }, chord('C4 E4 G4', { at: 4.1, dur: 4 })],
     text: `In 1665 Christiaan Huygens, ill in bed, noticed two pendulum clocks on one beam swinging in perfect step, however he disturbed them: the first observation of **synchronisation**.
 
@@ -14,7 +14,7 @@ Here each key is a neon-lamp oscillator, a capacitor charging until its lamp fla
   {
     title: 'Locked chords stop beating',
     views: ['Spectrogram', 'Spectrum'],
-    preset: 'Uncoupled: plain equal temperament',
+    preset: '0 %: uncoupled, plain equal temperament',
     play: [chord('A3 C#4 E4 A4', { dur: 4.5 }), { at: 4.5, set: { kick: 0.055 } }, chord('A3 C#4 E4 A4', { at: 4.6, dur: 4.5 })],
     text: `Each oscillator is a sawtooth with a full comb of harmonics. In equal temperament the major third is 14 ¢ wide, so the 5th harmonic of the root and the 4th of the third sit close but apart, and **beat**: neighbouring lines in the spectrogram wobble.
 
@@ -31,7 +31,7 @@ The fifth (3 : 2) locks almost at once; the major third (5 : 4) from about 2.6 %
   {
     title: 'Too strong: intervals collapse',
     views: ['Where two oscillators lock', 'What the chord is actually playing'],
-    preset: 'Very strong (11%): minor 6ths collapse into fifths',
+    preset: '11 %: minor sixths collapse into fifths',
     play: [chord('E4 C5', { dur: 3.5 }), chord('C4 C#4', { at: 3.5, dur: 3.5 })],
     text: `Coupling cuts both ways. Strong enough, and the tongues of simple ratios swallow their neighbours: a minor sixth (8 : 5) is pulled all the way into a **fifth**, and a semitone merges into a **unison**.
 

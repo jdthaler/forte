@@ -905,7 +905,7 @@ TEST("your combinations: the site's file plays in the window, each instrument on
     organ.call("[\"choose\", \"organ\"]");
     organ.run(512);
     double k = -1;
-    CHECK(organ.params->text_to_value(organ.p, 0x7ffffffe, "Ballad — 80 8000 000", &k) && k > 0);
+    CHECK(organ.params->text_to_value(organ.p, 0x7ffffffe, "Ballad: 80 8000 000, Leslie slow", &k) && k > 0);
     organ.call("[\"set\", " + std::to_string(organ.number(organ.call("[\"describe\"]"), "presets")) + ", " + std::to_string((int)k) + "]");
     organ.run(512);
     want = values(organ);

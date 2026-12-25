@@ -4,6 +4,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2);
 
@@ -69,18 +70,45 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Duddell’s singing arc', p: {} },
-  { name: 'Singing and hissing (9 A)', p: { current: 9 } },
-  { name: 'Second kind: out and re-struck every cycle', p: { restrike: 2.2 } },
-  { name: 'Slow column (τ 150 µs): the top keys fall silent', p: { tau: 150 } },
-  { name: 'Quick column (τ 6 µs): the arc follows its curve', p: { tau: 6 } },
-  { name: 'Capacitors cut by Kelvin’s formula: 1 % flat', p: { tune: 'kelvin' } },
-  { name: 'Small coil, big capacitors (4 mH)', p: { coil: 4 } },
-  { name: 'Big coil, small capacitors (80 mH)', p: { coil: 80 } },
-  { name: 'A long arc (6 mm)', p: { gap: 6 } },
-  { name: 'Several arcs (6 lamps)', p: { mode: 'poly', arcs: 6 } },
-  { name: 'Simon’s talking arc', p: { mode: 'talk' } },
-  { name: 'A short arc (1 mm): low voltage, a gentle curve', p: { gap: 1 } },
-  { name: 'A lossy coil: the notes grow slowly and quietly', p: { coilR: 1.5 } },
-  { name: 'Low current (1.5 A): the steepest curve', p: { current: 1.5 } },
+  ...under('Voices to play', [
+    { name: 'Duddell’s singing arc', p: {} },
+    { name: 'Fat bass: a heavy arc, out and back every cycle', p: { restrike: 2.5, coil: 6, current: 6, gap: 6, tau: 30, dist: 2.3 } },
+    { name: 'Arc strings: four lamps that swell in', p: { mode: 'poly', coil: 70, coilR: 1.6 } },
+    { name: 'Arc cellos: a rasp that speaks late', p: { mode: 'poly', restrike: 2.5, coil: 60, current: 6, gap: 6, tau: 6, dist: 1.5 } },
+    { name: 'Buzzing organ in a gale: four lamps hissing', p: { mode: 'poly', current: 7.5, hiss: 2, coil: 10, restrike: 2.2, dist: 2 } },
+    { name: 'Six lamps: play chords, one arc a key', p: { mode: 'poly', arcs: 6 } },
+    { name: 'Six slow lamps: chords', p: { mode: 'poly', arcs: 6, coil: 100, coilR: 2, tau: 15 } },
+    { name: 'Two lamps for a tune and a drone', p: { mode: 'poly', arcs: 2, gap: 6, coil: 60 } },
+  ]),
+  ...under('Lamps of the past', [
+    { name: 'Enclosed arc lamp: a long, slow arc', p: { gap: 8, current: 6.6, coil: 40, dist: 2.5 } },
+    { name: 'A street of open arc lamps, hissing', p: { mode: 'poly', current: 9.6, hiss: 0.6, dist: 5 } },
+    { name: 'Thick carbons: fat and reedy, silent at the top', p: { tau: 60, restrike: 1.9, coil: 8 } },
+    { name: 'Poulsen’s radio arc, slowed to sound: it snarls', p: { tau: 5, restrike: 2.5, coil: 6, dist: 2 } },
+  ]),
+  ...under('The arc itself', [
+    { name: 'Nine amperes: singing and hissing at once', p: { current: 9 } },
+    { name: 'Nine amperes, no hiss: a second to wake', p: { current: 9, hiss: 0 } },
+    { name: 'Buzzing: the arc goes out and re-strikes', p: { restrike: 2.2 } },
+    { name: 'Torn arc: a snarl that breaks up below C4', p: { restrike: 2.5, coil: 3, gap: 6, tau: 6, dist: 2.4 } },
+    { name: 'A short arc (1 mm): low voltage, a gentle curve', p: { gap: 1 } },
+    { name: 'A long arc (6 mm)', p: { gap: 6 } },
+    { name: 'The longest arc: eight millimetres of flame', p: { gap: 8, coil: 30, restrike: 1.15, dist: 2 } },
+    { name: 'Slow column (τ 150 µs): the top keys fall silent', p: { tau: 150 } },
+  ]),
+  ...under('The circuit', [
+    { name: 'Small coil, big capacitors (4 mH)', p: { coil: 4 } },
+    { name: 'Big coil, small capacitors (80 mH)', p: { coil: 80 } },
+    { name: 'Capacitors cut by Kelvin’s formula: 1 % flat', p: { tune: 'kelvin' } },
+    { name: 'Kelvin’s formula on a small coil: the bass sinks', p: { coil: 4, tune: 'kelvin' } },
+    { name: 'A lossy coil: the notes grow slowly and quietly', p: { coilR: 1.5 } },
+    { name: 'Coil almost as lossy as the arc is generous', p: { coilR: 4 } },
+  ]),
+  ...under('The talking arc', [
+    { name: 'Simon’s talking arc', p: { mode: 'talk' } },
+    { name: 'Talking arc, spoken to softly', p: { mode: 'talk', current: 4.5, voice: 0.6, gap: 2 } },
+    { name: 'The talking arc shouts: microphone turned up', p: { mode: 'talk', voice: 6, current: 9, dist: 4 } },
+    { name: 'Talking arc at 8 A: a voice through static', p: { mode: 'talk', current: 8, voice: 4, dist: 3 } },
+    { name: 'The talking arc howls: too little current', p: { mode: 'talk', voice: 3, current: 1.8, gap: 6, dist: 2.5 } },
+  ]),
 ];

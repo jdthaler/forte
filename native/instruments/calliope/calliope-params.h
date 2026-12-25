@@ -113,36 +113,82 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::start, 1}};
-inline const PresetValue kPreset2[] = {{p::listen, 1}};
-inline const PresetValue kPreset3[] = {{p::listen, 2}};
-inline const PresetValue kPreset4[] = {{p::listen, 3}, {p::humidity, 25}};
-inline const PresetValue kPreset5[] = {{p::boiler, 275790}, {p::water, 40}, {p::steaming, 0.15}};
-inline const PresetValue kPreset6[] = {{p::water, 2000}, {p::steaming, 5}, {p::line, 0.15}};
-inline const PresetValue kPreset7[] = {{p::line, 0.03}};
-inline const PresetValue kPreset8[] = {{p::pressure, 68948}};
-inline const PresetValue kPreset9[] = {{p::pressure, 551580}};
-inline const PresetValue kPreset10[] = {{p::airTemp, -5}, {p::held, 0.6}};
-inline const PresetValue kPreset11[] = {{p::travel, 0.2}};
-inline const PresetValue kPreset12[] = {{p::open, 150}, {p::close, 120}};
-inline const PresetValue kPreset13[] = {{p::cutup, 1.3}};
-inline const PresetValue kPreset14[] = {{p::noise, 3}};
+inline const PresetValue kPreset1[] = {{p::pressure, 103400}, {p::boiler, 344700}, {p::cutup, 0.85}};
+inline const PresetValue kPreset2[] = {{p::pressure, 110000}, {p::open, 60}, {p::close, 120}, {p::listen, 1}};
+inline const PresetValue kPreset3[] = {{p::listen, 1}};
+inline const PresetValue kPreset4[] = {{p::listen, 2}};
+inline const PresetValue kPreset5[] = {{p::listen, 3}, {p::humidity, 25}};
+inline const PresetValue kPreset6[] = {{p::start, 1}, {p::airTemp, -5}, {p::held, 0.4}, {p::listen, 1}};
+inline const PresetValue kPreset7[] = {{p::fullRange, 1}, {p::open, 3}, {p::close, 4}, {p::water, 2000}, {p::steaming, 5}, {p::line, 0.15}};
+inline const PresetValue kPreset8[] = {{p::pressure, 137900}, {p::noise, 0.3}, {p::offset, 0.1}, {p::gain, 0.7}, {p::open, 25}, {p::close, 30}};
+inline const PresetValue kPreset9[] = {{p::pressure, 120000}, {p::cutup, 0.9}, {p::offset, 0.1}, {p::open, 25}, {p::close, 40}, {p::noise, 0.3}};
+inline const PresetValue kPreset10[] = {{p::offset, 1.5}, {p::gain, 2}, {p::open, 3}, {p::cutup, 0.85}};
+inline const PresetValue kPreset11[] = {{p::pressure, 620500}, {p::boiler, 620500}, {p::water, 60}, {p::steaming, 0.2}, {p::noise, 2}, {p::held, 0.7}, {p::room, 0}, {p::offset, 0.8}};
+inline const PresetValue kPreset12[] = {{p::travel, 0.35}, {p::open, 200}, {p::close, 200}, {p::noise, 2.5}, {p::wall, 0.003}, {p::gain, 1.5}};
+inline const PresetValue kPreset13[] = {{p::travel, 0.3}, {p::open, 140}, {p::close, 280}, {p::listen, 2}, {p::fullRange, 1}};
+inline const PresetValue kPreset14[] = {{p::wall, 0.0003}, {p::held, 0}, {p::airTemp, -5}, {p::start, 1}};
+inline const PresetValue kPreset15[] = {{p::fullRange, 1}, {p::open, 200}, {p::close, 300}, {p::listen, 2}, {p::travel, 0.5}};
+inline const PresetValue kPreset16[] = {{p::pressure, 68948}, {p::boiler, 1034000}, {p::water, 1000}, {p::steaming, 2}, {p::line, 0.12}};
+inline const PresetValue kPreset17[] = {{p::pressure, 551580}};
+inline const PresetValue kPreset18[] = {{p::raise, 1}, {p::boiler, 1400000}};
+inline const PresetValue kPreset19[] = {{p::pressure, 35000}, {p::cutup, 0.6}, {p::noise, 0.3}};
+inline const PresetValue kPreset20[] = {{p::boiler, 275790}, {p::water, 40}, {p::steaming, 0.15}};
+inline const PresetValue kPreset21[] = {{p::boiler, 200000}, {p::water, 10}, {p::steaming, 0.05}};
+inline const PresetValue kPreset22[] = {{p::start, 1}, {p::held, 0.3}, {p::boiler, 275800}, {p::water, 25}, {p::steaming, 0.12}, {p::wall, 0.0015}};
+inline const PresetValue kPreset23[] = {{p::water, 2000}, {p::steaming, 5}, {p::line, 0.15}};
+inline const PresetValue kPreset24[] = {{p::line, 0.03}};
+inline const PresetValue kPreset25[] = {{p::travel, 0.2}};
+inline const PresetValue kPreset26[] = {{p::open, 150}, {p::close, 120}};
+inline const PresetValue kPreset27[] = {{p::noise, 4}, {p::travel, 0.14}, {p::gain, 0.8}, {p::open, 3}, {p::close, 60}};
+inline const PresetValue kPreset28[] = {{p::noise, 3}};
+inline const PresetValue kPreset29[] = {{p::start, 1}};
+inline const PresetValue kPreset30[] = {{p::start, 1}, {p::wall, 0.004}};
+inline const PresetValue kPreset31[] = {{p::start, 1}, {p::wall, 0.0003}, {p::held, 0}};
+inline const PresetValue kPreset32[] = {{p::wall, 0.004}, {p::held, 0.5}, {p::start, 1}, {p::noise, 1.6}};
+inline const PresetValue kPreset33[] = {{p::airTemp, -10}, {p::held, 0}, {p::start, 1}};
+inline const PresetValue kPreset34[] = {{p::cutup, 1.3}};
+inline const PresetValue kPreset35[] = {{p::gain, 2.5}, {p::offset, 1.5}, {p::noise, 2}, {p::pressure, 551580}};
+inline const PresetValue kPreset36[] = {{p::gain, 0.4}, {p::noise, 0}, {p::offset, 0}};
+inline const PresetValue kPreset37[] = {{p::cutup, 1.6}, {p::noise, 4}, {p::gain, 0.4}, {p::open, 20}, {p::close, 60}};
 inline const Preset kPresets[] = {
   {"Riverboat calliope: 40 psi, warm whistles", nullptr, 0},
-  {"Just steamed up: cold whistles", kPreset1, 1},
-  {"Heard from the levee", kPreset2, 1},
-  {"Across the river, a mile off", kPreset3, 1},
-  {"Five miles off on a dry day", kPreset4, 2},
-  {"Straight from a small boiler: chords sag", kPreset5, 3},
-  {"A big boiler with steam to spare", kPreset6, 3},
-  {"Narrow steam line: chords sag at once", kPreset7, 1},
-  {"Low steam: a gentle calliope (10 psi)", kPreset8, 1},
-  {"High steam: louder (80 psi)", kPreset9, 1},
-  {"Cold day, cooling bells", kPreset10, 2},
-  {"Quilled: valves part open", kPreset11, 1},
-  {"Slow valves: every note slides up", kPreset12, 2},
-  {"Raised bells: soft and slow to speak", kPreset13, 1},
-  {"Hissing steam", kPreset14, 1},
+  {"The Mississippi Queen’s way: tuned at 15 psi", kPreset1, 3},
+  {"Summer evening on the levee: soft valves, 16 psi", kPreset2, 4},
+  {"Heard from the levee", kPreset3, 1},
+  {"Across the river, a mile off", kPreset4, 1},
+  {"Five miles off on a dry day", kPreset5, 2},
+  {"Winter morning on the levee: cold, out of tune", kPreset6, 4},
+  {"Bass calliope: the scale carried down to A₀", kPreset7, 6},
+  {"Softly: 20 psi, no hiss, gentle jets", kPreset8, 6},
+  {"A flute choir of steam: 17 psi, centred lips", kPreset9, 6},
+  {"Steam lead: lips well off centre, a strong jet", kPreset10, 4},
+  {"Tail of the circus parade: raw boiler steam", kPreset11, 8},
+  {"Locomotive whistles, quilled", kPreset12, 6},
+  {"Night train, a mile off: slow, half-open valves", kPreset13, 5},
+  {"Paper-thin bells on a cold day: notes swoop up", kPreset14, 4},
+  {"A great whistle a mile off, on slow valves", kPreset15, 5},
+  {"Crystal Palace, 1859: the player rules the steam", kPreset16, 5},
+  {"High steam: louder (80 psi)", kPreset17, 1},
+  {"Pressure pedal down on a 200 psi boiler", kPreset18, 2},
+  {"Five pounds of steam: soft, hollow and flat", kPreset19, 3},
+  {"Straight from a small boiler: chords sag", kPreset20, 3},
+  {"The fire is out: chords use up the steam", kPreset21, 3},
+  {"Abandoned fairground: cold bells, a dying boiler", kPreset22, 6},
+  {"A big boiler: full chords never sag", kPreset23, 3},
+  {"Narrow steam line: chords sag at once", kPreset24, 1},
+  {"Quilled: valves part open", kPreset25, 1},
+  {"Slow valves: every note slides up", kPreset26, 2},
+  {"Mostly steam: chuffs with hardly a note", kPreset27, 5},
+  {"Hissing steam: leaky, windy whistles", kPreset28, 1},
+  {"Just steamed up: cold whistles", kPreset29, 1},
+  {"Thick bells from cold: ten seconds to pitch", kPreset30, 2},
+  {"Thin bells from cold: they swoop up to pitch", kPreset31, 3},
+  {"Cast bronze whistles, just steamed up", kPreset32, 4},
+  {"Cold day, cooling bells", kPreset33, 3},
+  {"Raised bells: soft and slow to speak", kPreset34, 1},
+  {"Jets turned up: raw, loud and piercing", kPreset35, 4},
+  {"Centred lips, no hiss: nearly a pure tone", kPreset36, 3},
+  {"Bells too high for the jet: steam and no note", kPreset37, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::pressure}, {109, p::line}, {111, p::held}, {113, p::travel}, {114, p::raise}};
@@ -161,7 +207,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Whistles blown by a boiler’s steam: cold bells sound flat until the steam warms them, chords sag the pressure, and far across the water the air takes the top off.", .auSubtype = "Call",
     .vst3Id = {0x60, 0x21, 0x72, 0xc6, 0xf3, 0xb6, 0x96, 0x33, 0xc7, 0xb5, 0x8a, 0x7e, 0xc2, 0xb1, 0xbb, 0xf4},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 15,
+    .presets = kPresets, .presetCount = 38,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 60, .compassHi = 91, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::raise, .modWheelMax = 1,

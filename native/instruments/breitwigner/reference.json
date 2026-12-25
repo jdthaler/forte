@@ -621,8 +621,51 @@
    }
   },
   {
-   "name": "preset: Z boson: 2.7 %, a knock on wood",
+   "name": "preset: K*(892): 5.3 %, a woodblock",
    "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.91,
+    "rms": -38,
+    "env": [
+     -25.95,
+     -63.54,
+     -101.45,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.603,
+    "centroid": 263,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Z boson: 2.7 %, a knock on wood",
+   "preset": 4,
    "seconds": 1.6,
    "events": [
     [
@@ -664,8 +707,8 @@
    }
   },
   {
-   "name": "preset: ω meson: 1.1 %, a short bar",
-   "preset": 4,
+   "name": "preset: Top quark: 0.8 %, a marimba bar",
+   "preset": 5,
    "seconds": 1.6,
    "events": [
     [
@@ -681,34 +724,77 @@
     ]
    ],
    "summary": {
-    "peak": -13.63,
-    "rms": -31.22,
+    "peak": -13.61,
+    "rms": -29.9,
     "env": [
-     -19.95,
-     -27.84,
-     -35.81,
-     -43.72,
-     -51.61,
-     -59.58,
-     -67.5,
-     -75.38,
-     -83.35,
-     -91.28,
-     -103.28,
-     -120,
+     -19.17,
+     -25,
+     -30.89,
+     -36.74,
+     -42.56,
+     -48.45,
+     -54.31,
+     -60.12,
+     -66.01,
+     -71.87,
+     -82.15,
+     -104.55,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 261.646,
+    "partial": 261.656,
     "centroid": 262,
-    "decay": -79.25
+    "decay": -58.55
+   }
+  },
+  {
+   "name": "preset: Υ(4S): 0.19 %, a B factory’s ringing bar",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.57,
+    "rms": -23.81,
+    "env": [
+     -17.25,
+     -18.6,
+     -20.02,
+     -21.41,
+     -22.76,
+     -24.17,
+     -25.57,
+     -26.91,
+     -28.32,
+     -29.72,
+     -36.55,
+     -54.38,
+     -72.15,
+     -89.82,
+     -107.84,
+     -120
+    ],
+    "partial": 261.671,
+    "centroid": 262,
+    "decay": -13.85
    }
   },
   {
    "name": "preset: η′ meson: 196 ppm, a bar that rings for seconds",
-   "preset": 5,
+   "preset": 7,
    "seconds": 1.6,
    "events": [
     [
@@ -751,7 +837,7 @@
   },
   {
    "name": "preset: J/ψ: 30 ppm, a needle that rings for minutes",
-   "preset": 6,
+   "preset": 8,
    "seconds": 1.6,
    "events": [
     [
@@ -793,8 +879,8 @@
    }
   },
   {
-   "name": "preset: Higgs boson: 24 ppm, as measured so far",
-   "preset": 7,
+   "name": "preset: Higgs boson: 24 ppm, swelling in",
+   "preset": 9,
    "seconds": 1.6,
    "events": [
     [
@@ -811,33 +897,33 @@
    ],
    "summary": {
     "peak": -13.56,
-    "rms": -18.58,
+    "rms": -20.66,
     "env": [
+     -36.89,
+     -28.39,
+     -24.09,
+     -21.22,
+     -19.01,
+     -17.31,
      -16.59,
      -16.57,
-     -16.62,
-     -16.64,
-     -16.62,
-     -16.66,
-     -16.69,
-     -16.67,
-     -16.71,
-     -16.75,
-     -22.55,
-     -39.01,
-     -55.42,
-     -71.72,
-     -88.18,
-     -104.63
+     -16.61,
+     -16.65,
+     -22.45,
+     -38.91,
+     -55.31,
+     -71.62,
+     -88.07,
+     -104.52
     ],
-    "partial": 261.672,
+    "partial": 261.658,
     "centroid": 262,
-    "decay": -0.17
+    "decay": 16.15
    }
   },
   {
-   "name": "preset: Υ(1S): 5.7 ppm, the narrowest here",
-   "preset": 8,
+   "name": "preset: Υ(1S), 5.7 ppm: two strikes add or cancel",
+   "preset": 10,
    "seconds": 1.6,
    "events": [
     [
@@ -854,7 +940,7 @@
    ],
    "summary": {
     "peak": -13.56,
-    "rms": -18.51,
+    "rms": -17.46,
     "env": [
      -16.58,
      -16.55,
@@ -866,12 +952,12 @@
      -16.58,
      -16.6,
      -16.62,
-     -22.42,
-     -38.87,
-     -55.26,
-     -71.55,
-     -87.99,
-     -104.43
+     -17.12,
+     -18.24,
+     -19.35,
+     -20.41,
+     -21.52,
+     -22.64
     ],
     "partial": 261.672,
     "centroid": 262,
@@ -879,8 +965,567 @@
    }
   },
   {
+   "name": "preset: Cadmium-113 and a neutron: a soft organ thump",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -22.61,
+    "env": [
+     -16.71,
+     -16.54,
+     -16.57,
+     -16.58,
+     -35.53,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 262,
+    "decay": -56.98
+   }
+  },
+  {
+   "name": "preset: Helium with both electrons raised: a bell",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -20.57,
+    "env": [
+     -16.8,
+     -17.21,
+     -17.68,
+     -18.13,
+     -18.53,
+     -19,
+     -19.46,
+     -19.86,
+     -20.33,
+     -20.79,
+     -26.91,
+     -43.8,
+     -60.62,
+     -77.36,
+     -94.24,
+     -111.61
+    ],
+    "partial": 261.672,
+    "centroid": 262,
+    "decay": -4.43
+   }
+  },
+  {
+   "name": "preset: An atom’s light, Γ ∝ f³: the treble goes first",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -19.73,
+    "env": [
+     -16.7,
+     -16.92,
+     -17.2,
+     -17.46,
+     -17.68,
+     -17.96,
+     -18.22,
+     -18.44,
+     -18.71,
+     -18.98,
+     -24.96,
+     -41.66,
+     -58.3,
+     -74.84,
+     -91.53,
+     -108.42
+    ],
+    "partial": 261.672,
+    "centroid": 262,
+    "decay": -2.53
+   }
+  },
+  {
+   "name": "preset: Sine vibraphone: rings, and stops with the key",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -21.55,
+    "env": [
+     -16.93,
+     -17.61,
+     -18.35,
+     -19.07,
+     -19.75,
+     -20.49,
+     -21.22,
+     -21.89,
+     -22.63,
+     -23.36,
+     -25.86,
+     -30.7,
+     -35.52,
+     -40.29,
+     -45.12,
+     -49.95
+    ],
+    "partial": 261.672,
+    "centroid": 262,
+    "decay": -7.15
+   }
+  },
+  {
+   "name": "preset: Undamped harp: the key only plucks",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.57,
+    "rms": -22.63,
+    "env": [
+     -17.1,
+     -18.14,
+     -19.24,
+     -20.32,
+     -21.35,
+     -22.45,
+     -23.53,
+     -24.57,
+     -25.66,
+     -26.75,
+     -27.84,
+     -29.07,
+     -30.3,
+     -31.47,
+     -32.69,
+     -33.92
+    ],
+    "partial": 261.672,
+    "centroid": 262,
+    "decay": -10.72
+   }
+  },
+  {
+   "name": "preset: Round sine bass, the same length on every key",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.58,
+    "rms": -28.85,
+    "env": [
+     -18.77,
+     -22.95,
+     -27.79,
+     -32.59,
+     -37.36,
+     -42.2,
+     -47,
+     -51.76,
+     -56.6,
+     -61.41,
+     -79.41,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.661,
+    "centroid": 262,
+    "decay": -48.03
+   }
+  },
+  {
+   "name": "preset: Pad: seven tenths of a second to form",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -20.58,
+    "env": [
+     -36.57,
+     -28.3,
+     -24.25,
+     -21.65,
+     -19.71,
+     -18.26,
+     -17.09,
+     -16.83,
+     -17.42,
+     -18.01,
+     -19.32,
+     -21.55,
+     -23.77,
+     -25.94,
+     -28.17,
+     -30.4
+    ],
+    "partial": 261.658,
+    "centroid": 262,
+    "decay": 15.28
+   }
+  },
+  {
+   "name": "preset: Soft tubes: a breath, then a long ring",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -18.12,
+    "env": [
+     -22.93,
+     -16.73,
+     -16.76,
+     -16.91,
+     -17.02,
+     -17.18,
+     -17.34,
+     -17.44,
+     -17.61,
+     -17.77,
+     -18.08,
+     -18.65,
+     -19.22,
+     -19.73,
+     -20.3,
+     -20.88
+    ],
+    "partial": 261.662,
+    "centroid": 262,
+    "decay": -1.31
+   }
+  },
+  {
+   "name": "preset: Bowed: swells while held, then sighs",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.58,
+    "rms": -25.77,
+    "env": [
+     -24.74,
+     -17.81,
+     -18.98,
+     -22.58,
+     -26.14,
+     -29.78,
+     -33.39,
+     -36.95,
+     -40.58,
+     -44.19,
+     -50.7,
+     -62.54,
+     -74.34,
+     -86.06,
+     -97.9,
+     -110.05
+    ],
+    "partial": 261.644,
+    "centroid": 263,
+    "decay": -33.97
+   }
+  },
+  {
+   "name": "preset: Backwards tape: swells, then snaps shut",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.57,
+    "rms": -22.94,
+    "env": [
+     -39.78,
+     -31.43,
+     -27.28,
+     -24.57,
+     -22.54,
+     -20.99,
+     -19.73,
+     -18.62,
+     -17.72,
+     -16.95,
+     -39.68,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.658,
+    "centroid": 262,
+    "decay": 18.49
+   }
+  },
+  {
+   "name": "preset: Quarter-second gate: hold for a dotted groove",
+   "preset": 21,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -24.77,
+    "env": [
+     -17.14,
+     -16.54,
+     -19.26,
+     -84.1,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.664,
+    "centroid": 268,
+    "decay": -337.8
+   }
+  },
+  {
+   "name": "preset: Bass under, wood blocks over",
+   "preset": 22,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.63,
+    "rms": -31.14,
+    "env": [
+     -19.9,
+     -27.65,
+     -35.48,
+     -43.26,
+     -51,
+     -58.84,
+     -66.62,
+     -74.36,
+     -82.19,
+     -89.98,
+     -102.71,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.647,
+    "centroid": 262,
+    "decay": -77.87
+   }
+  },
+  {
+   "name": "preset: Kick to tick: a drum kit of one sine",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.23,
+    "rms": -40.82,
+    "env": [
+     -28.77,
+     -100.61,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.617,
+    "centroid": 268,
+    "decay": 0
+   }
+  },
+  {
    "name": "preset: Formed slowly: the η′ swells for 0.3 s, then rings",
-   "preset": 9,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -922,8 +1567,8 @@
    }
   },
   {
-   "name": "preset: A ρ fed while held: a steady tone, formation balancing decay",
-   "preset": 10,
+   "name": "preset: A ρ fed while held: a steady tone",
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -965,8 +1610,180 @@
    }
   },
   {
-   "name": "preset: Sargent’s rule: Γ ∝ M⁵, a bass that rings under a treble of ticks",
-   "preset": 11,
+   "name": "preset: Fed for a second: a flute that speaks slowly",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -19.27,
+    "env": [
+     -24.95,
+     -19.2,
+     -17.56,
+     -16.97,
+     -16.7,
+     -16.63,
+     -16.61,
+     -16.55,
+     -16.57,
+     -16.59,
+     -22.92,
+     -41.77,
+     -60.55,
+     -79.23,
+     -98.07,
+     -119.6
+    ],
+    "partial": 261.663,
+    "centroid": 262,
+    "decay": 2.93
+   }
+  },
+  {
+   "name": "preset: 100 ppm, fed for most of a second: a rubbed glass",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -20.93,
+    "env": [
+     -40.17,
+     -31.69,
+     -27.41,
+     -24.57,
+     -22.39,
+     -20.71,
+     -19.32,
+     -18.07,
+     -17.04,
+     -16.62,
+     -17.69,
+     -19.97,
+     -22.24,
+     -24.46,
+     -26.73,
+     -29.01
+    ],
+    "partial": 261.658,
+    "centroid": 262,
+    "decay": 19.84
+   }
+  },
+  {
+   "name": "preset: The Z fed for 80 ms: a soft, clear thump",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.58,
+    "rms": -30.71,
+    "env": [
+     -19.37,
+     -27.01,
+     -46.67,
+     -66.2,
+     -85.69,
+     -105.44,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.601,
+    "centroid": 264,
+    "decay": -195.57
+   }
+  },
+  {
+   "name": "preset: Fed for an eighth of a second: a soft blip",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.56,
+    "rms": -28.99,
+    "env": [
+     -19.26,
+     -20.81,
+     -43.28,
+     -67.25,
+     -91.17,
+     -116.52,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.61,
+    "centroid": 266,
+    "decay": -235.05
+   }
+  },
+  {
+   "name": "preset: Sargent’s rule, Γ ∝ M⁵: ringing bass, ticking top",
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -1009,7 +1826,7 @@
   },
   {
    "name": "preset: One lifetime for every key: Γ the same in hertz",
-   "preset": 12,
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -1048,6 +1865,92 @@
     "partial": 261.669,
     "centroid": 262,
     "decay": -24.02
+   }
+  },
+  {
+   "name": "preset: Γ ∝ M²: a mallet keyboard’s balance",
+   "preset": 32,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.57,
+    "rms": -22.82,
+    "env": [
+     -17.1,
+     -18.12,
+     -19.22,
+     -20.28,
+     -21.31,
+     -22.4,
+     -23.47,
+     -24.49,
+     -25.58,
+     -26.66,
+     -30.01,
+     -36.56,
+     -43.1,
+     -49.57,
+     -56.11,
+     -62.65
+    ],
+    "partial": 261.672,
+    "centroid": 262,
+    "decay": -10.62
+   }
+  },
+  {
+   "name": "preset: 8 ms on every key: a thud below, a pitch above",
+   "preset": 33,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.07,
+    "rms": -39.56,
+    "env": [
+     -27.52,
+     -81.39,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.611,
+    "centroid": 265,
+    "decay": 0
    }
   }
  ]

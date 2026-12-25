@@ -92,7 +92,7 @@ So every key is in tune at any pull (the tests play every key within 1 ¢,
 pulled hard or not, at A = 440 and 415, and in meantone), and the pull is
 heard only in the waveform: the low notes, where K/Δ is largest, turn
 buzzy. With the default 1.5 Hz lock range that is a few percent of second
-harmonic on the bottom octave; the *Strong pulling* preset (25 Hz) makes
+harmonic on the bottom octave; the *Strong pulling* preset (40 Hz) makes
 the bottom of the keyboard snap.
 
 The **Beat** view draws the phase going round a circle, with its speed

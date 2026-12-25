@@ -370,15 +370,18 @@ test('voice stealing: past 24 keys the quietest one let go fades out (no click),
   assert.ok(late < 1e-3 * amp, `the stolen voice is gone: ${late}`);
 });
 test('every preset plays: sane level (peak 0.02 – 1), no NaN, silent after release', () => {
+  // a loaded Q after release (the couplers' add as 1/Q), the slowest modes'; the default's rings out
+  // within three seconds, and a preset that lets notes ring gets as many times longer as its Q
+  const Qoff = (p) => 1 / (1 / p.release + 1 / Math.max(p.qext, p.qhom)), Q0 = Qoff(DEFAULTS);
   for (const pr of PRESETS) {
-    const params = P(pr.p), keys = [24, 48, 60, 72, 96, 108];
-    const [L, R, e] = render(params, 4, [...keys.map((k) => [0, (x) => x.noteOn(k, 1)]), ...keys.map((k) => [0.5, (x) => x.noteOff(k)])]);
+    const params = P(pr.p), keys = [24, 48, 60, 72, 96, 108], sec = 0.5 + 3.5 * Math.max(1, Qoff(params) / Q0);
+    const [L, R, e] = render(params, sec, [...keys.map((k) => [0, (x) => x.noteOn(k, 1)]), ...keys.map((k) => [0.5, (x) => x.noteOff(k)])]);
     let pk = 0;
     for (let i = 0; i < 0.5 * FS; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
     assert.ok(L.every(Number.isFinite) && R.every(Number.isFinite), `${pr.name}: NaN`);
     assert.ok(pk > 0.02 && pk < 1.2, `${pr.name}: peak ${pk.toFixed(3)} (six keys)`);
     let tail = 0;
-    for (let i = 3.5 * FS; i < 4 * FS; i++) tail = Math.max(tail, Math.abs(L[i]));
+    for (let i = L.length - FS / 2; i < L.length; i++) tail = Math.max(tail, Math.abs(L[i]));
     assert.ok(tail < 1e-3, `${pr.name}: ${tail} after release`);
     assert.equal(e.voiceCount(), 0, `${pr.name}: voices finish`);
   }

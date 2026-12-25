@@ -57,7 +57,7 @@ First a cloud lit by starlight: ultraviolet lifts the molecules high and they ca
   {
     title: 'Crowded by ions: Stark broadening',
     views: ['Spectrum', 'Spectrogram'],
-    preset: 'A dense plasma: Stark-broadened lines',
+    preset: 'A dense plasma (3 × 10¹⁶ cm⁻³): high lines smear',
     play: [chord('A3 E4', { dur: 6 })],
     text: `In a dense plasma every atom feels the electric fields of the ions around it, which shift its levels (the **Stark effect**). The high levels, big and loosely bound, are shifted most: the lines from the top of the series smear into bands and merge.
 

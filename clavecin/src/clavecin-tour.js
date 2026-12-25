@@ -55,7 +55,7 @@ No two bells are cast alike, so each note’s pair sounds a few cents apart and 
   {
     title: 'A Leyden jar',
     views: ['Charge', 'Bells'],
-    preset: 'With a Leyden jar: one charge lasts',
+    preset: 'Leyden jar, charged once: it lasts for minutes',
     play: [chord('C5 E5 G5 C6 E6 G6', { dur: 9 })],
     text: `Delaborde tried joining a Leyden phial, half full of water and standing in water, to the conductor: the clappers grew livelier, and he got shocks. Here it stores about **eighteen times** the conductor’s charge, so the same six notes, with the globe still, take a minute to run the charge down by a third.`,
   },

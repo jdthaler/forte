@@ -119,7 +119,9 @@ export function splitBands(x, fs) {
   const out = [];
   let rest = Float64Array.from(x);
   for (let j = 1; j < BANDS.length; j++) {
-    const f = Math.sqrt(BANDS[j - 1] * BANDS[j]), lo = butterworth(false, f, fs), hi = butterworth(true, f, fs);
+    const f = Math.sqrt(BANDS[j - 1] * BANDS[j]);
+    if (2 * f >= fs) { out.push(rest); rest = new Float64Array(x.length); continue; } // nothing sounds above half the rate
+    const lo = butterworth(false, f, fs), hi = butterworth(true, f, fs);
     out.push(filter(lo, filter(lo, Float64Array.from(rest))));
     rest = filter(hi, filter(hi, rest));
   }

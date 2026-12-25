@@ -23,7 +23,7 @@ Here the same A3, soft to hard. The levels come from Quartier and colleagues’ 
   {
     title: 'Pulling: the oscillators tug each other',
     views: ['Beat', 'Spectrum'],
-    preset: 'Strong pulling: the low notes buzz and lock',
+    preset: 'Strong pulling: the low notes buzz',
     set: { pull: 0 },
     play: [run('A1 E2', { step: 2, dur: 1.9 }), { at: 4.2, set: { pull: 25 } }, run('A1 E2', { at: 4.5, step: 2, dur: 1.9 })],
     text: `Two oscillators this close **pull** on each other, as Huygens’s clocks did (Adler’s equation, 1946). The phase between them lingers where they are nearly in step and hurries past elsewhere, so the beat is no longer a sine: it leans, and its harmonics grow, each a constant fraction of the one below.

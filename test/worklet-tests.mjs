@@ -46,7 +46,7 @@ await test('a preset that changes the sound at once (the clavichord without its 
   const play = async (swap) => {
     const { I, p, send } = await processor('clavichord');
     send({ type: 'params', P: defaultsOf(I) });
-    const k = I.presets.findIndex((q) => /without the soundboard/i.test(q.name));
+    const k = I.presets.findIndex((q) => /^No soundboard/.test(q.name));
     assert.ok(k >= 0, 'the preset');
     let sent = false;
     const x = render(p, 1.2, (t) => {

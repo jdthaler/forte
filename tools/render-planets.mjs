@@ -11,7 +11,8 @@ const PlanetEngine = await loadEngine(INSTRUMENT);
 
 const FS = 48000, SLUG = 'planets';
 const named = (name) => { const p = PRESETS.find((x) => x.name.startsWith(name)); if (!p) throw new Error(name); return p.p; };
-const preset = (name, o = {}) => ({ ...DEFAULTS, ...named(name), ...o });
+const P = (o = {}) => ({ ...DEFAULTS, ...o });
+const preset = (name, o = {}) => P({ ...named(name), ...o });
 const play = (P, seconds, events) => { const e = new PlanetEngine(FS); e.setParams(P); return renderEngine(e, seconds, events, FS); };
 const notes = (t0, dt, keys, vel, len = dt) => keys.flatMap((k, i) => [[t0 + i * dt, 'on', k, vel], [t0 + i * dt + len, 'off', k]]);
 const cat = (...parts) => [0, 1].map((c) => Float64Array.from(parts.flatMap((p) => [...p[c]])));
@@ -44,8 +45,8 @@ const demos = [
   // the same key on the Earth, Mars and the Moon: Mars's lossy mantle dies fast, the dry Moon rings on
   ['06-earth-mars-moon', () => cat(
     ring(preset('Earth: a great megathrust'), 60, 3.5),
-    ring(preset('Mars: a great marsquake'), 60, 3.5),
-    ring(preset('Moon: a meteorite'), 60, 6))],
+    ring(P({ planet: 'mars', depth: 40, distance: 70 }), 60, 3.5),
+    ring(P({ planet: 'moon', mech: 'explosion', depth: 0, distance: 40 }), 60, 6))],
   // a strike-slip quake heard sideways, north on the left and east on the right: the twisting (toroidal) modes
   ['07-twisting-modes-in-stereo', () => play(preset('Earth: twisting modes'), 7, [
     [0, 'sus', true], ...notes(0.1, 1.2, [52, 59, 64, 67], 0.85, 0.4),

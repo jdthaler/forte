@@ -13,7 +13,8 @@ The air sloshing in and out of the pipe deflects the jet at the flue; the bend g
   {
     title: 'Chiff: the attack',
     views: ['Spectrogram', 'Jet in the mouth'],
-    preset: 'Fast pallet: the upper modes speak first (chiff)',
+    preset: 'Principal 8′: the organ’s own voice',
+    set: { rise: 1.5 },
     play: [run('C3 G3 C4', { step: 1.1, dur: 1 }), { at: 3.4, set: { rise: 60 } }, run('C3 G3 C4', { at: 3.5, step: 1.1, dur: 1 })],
     text: `When the pallet under the pipe snaps open, the jet starts before the air column has settled on its fundamental, and for a few tens of milliseconds the **upper modes speak first**: the organ’s chiff, the consonant before the vowel. Watch the top of each note in the spectrogram.
 
@@ -31,7 +32,7 @@ Then the Principal, an open pipe with every harmonic: the organ’s own voice.`,
   {
     title: 'Overblowing, with a memory',
     views: ['Pressure and flow', 'Spectrum'],
-    preset: 'Low cut-up: bright, close to overblowing',
+    preset: 'Low cut-up: push the wind and the octave stays',
     set: { pressure: 300 },
     play: [note('C4', { dur: 9.5, vel: 0.7 }), { at: 1.5, set: { pressure: 1000 } }, { at: 3, set: { pressure: 2200 } }, { at: 4.5, set: { pressure: 3000 } }, { at: 6, set: { pressure: 1000 } }, { at: 7.5, set: { pressure: 300 } }],
     text: `One pipe while the wind rises and falls back. A faster jet takes less time to cross the mouth, which favours a higher mode: near 2 kPa the pipe **jumps to its octave**. The steps in the pressure-against-flow loop are the jet flipping across the labium.
@@ -41,7 +42,7 @@ On the way down it stays on the octave until the wind is much weaker than where 
   {
     title: 'A wind that breathes',
     views: ['The wind', 'Spectrogram'],
-    preset: 'Flexible wind: the plenum breathes',
+    preset: 'Flexible wind: big chords make it breathe',
     play: [note('C4', { dur: 6 }), chord('C3 E3 G3 C5 E5 G5 C6', { at: 2, dur: 3.5 })],
     text: `All the pipes draw from one chest fed by bellows. A big chord takes a lot of air: on a **flexible** wind the pressure sags and rings like a spring, and the held note sways with it.
 

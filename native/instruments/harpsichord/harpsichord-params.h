@@ -121,50 +121,106 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::back8, 0}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::back8, 0}, {p::front8, 0}, {p::four, 1}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::front8, 0}, {p::lute, 1}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::buff, 1}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 1000}, {p::overlap, 0.35}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 4000}, {p::overlap, 0.9}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::xBack, 178}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::pitch, 1}, {p::temperament, 1}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::soundboard, 0}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::hooks, 1}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::buff, 1}};
-inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::material, 1}, {p::pitch, 1}, {p::temperament, 1}};
-inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}};
-inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::four, 1}};
-inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::coupler, 0}, {p::front8, 0}, {p::buff, 1}};
-inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::manual, 1}, {p::front8, 0}, {p::lute, 1}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}, {p::coupler, 0}, {p::front8, 0}, {p::stiff, 1600}, {p::overlap, 0.5}, {p::pitch, 1}, {p::temperament, 5}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::detune, 8}, {p::loss, 0.4}, {p::damper, 0.2}, {p::xFour, 80}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::front8, 0}, {p::lute, 1}, {p::buff, 1}, {p::soundboard, 0}, {p::stiff, 5000}, {p::overlap, 1}, {p::damper, 3}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::soundboard, 0}, {p::four, 1}, {p::detune, 4}, {p::loss, 0.5}, {p::stiff, 3500}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::buff, 1}, {p::stiff, 4500}, {p::overlap, 0.9}, {p::jackLine, 80}, {p::fullRange, 1}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::coupler, 0}, {p::front8, 0}, {p::xBack, 170}, {p::loss, 0.3}, {p::damper, 0.1}, {p::sympathy, 0.8}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::back8, 0}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::back8, 0}, {p::front8, 0}, {p::four, 1}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::front8, 0}, {p::lute, 1}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::buff, 1}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::buff, 1}, {p::four, 1}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::lute, 1}, {p::front8, 0}, {p::back8, 0}, {p::four, 1}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::back8, 0}, {p::front8, 0}, {p::four, 1}, {p::xFour, 20}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 1000}, {p::overlap, 0.35}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 4000}, {p::overlap, 0.9}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::back8, 0}, {p::four, 1}, {p::material, 1}, {p::pitch, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::back8, 0}, {p::lute, 1}, {p::material, 1}, {p::pitch, 8}, {p::temperament, 1}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::xBack, 117}, {p::material, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::material, 1}, {p::stiff, 2000}, {p::pitch, 2}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::back8, 0}, {p::material, 1}, {p::stiff, 1400}, {p::overlap, 0.4}, {p::pitch, 2}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::material, 1}, {p::stiff, 4000}, {p::overlap, 0.8}, {p::pitch, 3}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::pitch, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::hooks, 1}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::buff, 1}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::material, 1}, {p::pitch, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::jackLine, 35}, {p::material, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::hooks, 1}, {p::material, 1}, {p::pitch, 1}, {p::temperament, 1}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::hooks, 1}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::jackLine, -120}, {p::loss, 4}, {p::damper, 3}, {p::stiff, 3500}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::coupler, 0}, {p::front8, 0}, {p::pitch, 1}};
+inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::four, 1}};
+inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::coupler, 0}, {p::front8, 0}, {p::buff, 1}, {p::four, 1}, {p::pitch, 1}};
+inline const PresetValue kPreset39[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::coupler, 0}, {p::front8, 0}, {p::buff, 1}};
+inline const PresetValue kPreset40[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::manual, 1}, {p::front8, 0}, {p::lute, 1}};
+inline const PresetValue kPreset41[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::loss, 0.25}, {p::side, 0.6}};
+inline const PresetValue kPreset42[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::xBack, 178}};
+inline const PresetValue kPreset43[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 8}};
+inline const PresetValue kPreset44[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::stagger, 2}};
+inline const PresetValue kPreset45[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::soundboard, 0}};
+inline const PresetValue kPreset46[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::jackLine, 120}, {p::loss, 0.25}, {p::stiff, 2000}, {p::overlap, 0.7}, {p::side, 0}};
+inline const PresetValue kPreset47[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::back8, 0}, {p::front8, 0}, {p::four, 1}, {p::xFour, 10}, {p::loss, 0.25}};
+inline const PresetValue kPreset48[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::hooks, 1}, {p::loss, 0.25}, {p::damper, 0.15}, {p::sympathy, 1}, {p::jackLine, -60}};
+inline const PresetValue kPreset49[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::detune, 8}, {p::loss, 0.25}, {p::side, 1}, {p::damper, 0.1}, {p::four, 1}, {p::sympathy, 1}};
 inline const Preset kPresets[] = {
-  {"Two 8′s coupled (front and back)", kPreset0, 3},
-  {"Front 8′ alone: plucked near the nut, bright", kPreset1, 5},
-  {"Back 8′ alone: plucked further in, round", kPreset2, 5},
-  {"Full: 8′ 8′ 4′ coupled", kPreset3, 4},
-  {"4′ alone: its own strings, an octave up", kPreset4, 7},
-  {"Lute row: plucked 12 mm from the nut", kPreset5, 6},
-  {"Buff stop: leather on the back 8′", kPreset6, 6},
-  {"Quill plectra", kPreset7, 4},
-  {"Light voicing: soft plectra, little overlap", kPreset8, 5},
-  {"Heavy voicing: stiff plectra, deep overlap", kPreset9, 5},
-  {"Back 8′ plucked at the middle (c²): no even partials", kPreset10, 6},
-  {"Baroque pitch, ¼-comma meantone", kPreset11, 5},
-  {"Without the soundboard (bridge force)", kPreset12, 4},
-  {"Virginal: muselar, plucked near the middle", kPreset13, 4},
-  {"Virginal: spinett, plucked near one end", kPreset14, 4},
-  {"Muselar with the arpichordium: buzzing bass", kPreset15, 5},
-  {"Muselar with the buff: a pizzicato virginal", kPreset16, 5},
-  {"Spinett, quill plectra, ¼-comma meantone", kPreset17, 7},
-  {"Lute-harpsichord: two gut 8′s coupled", kPreset18, 4},
-  {"Lute-harpsichord: gut and the brass 4′", kPreset19, 5},
-  {"Lute-harpsichord with the buff: like a theorbo", kPreset20, 7},
-  {"Lute-harpsichord: lute row on gut", kPreset21, 7},
+  {"Two 8′ stops coupled: the usual sound", kPreset0, 3},
+  {"Continuo for a singer: light quill, A = 415", kPreset1, 10},
+  {"Twelve-string: 8′ 8′ 4′ loosely tuned", kPreset2, 8},
+  {"Muted lute row: a funky, clipped chop", kPreset3, 11},
+  {"Electric harpsichord: strings into a pickup", kPreset4, 8},
+  {"Walking bass: muselar, buffed and heavy", kPreset5, 9},
+  {"Gut harp: plucked at the middle, left to ring", kPreset6, 10},
+  {"Full: 8′ 8′ 4′ coupled", kPreset7, 4},
+  {"Front 8′ alone: plucked near the nut, bright", kPreset8, 5},
+  {"Back 8′ alone: plucked further in, round", kPreset9, 5},
+  {"4′ alone: its own strings, an octave up", kPreset10, 7},
+  {"Lute row: plucked 12 mm from the nut", kPreset11, 6},
+  {"Buff stop: leather on the back 8′", kPreset12, 6},
+  {"C. P. E. Bach, 1747: buffed 8′ with the 4′", kPreset13, 7},
+  {"Lute row and 4′: nasal, with an octave above", kPreset14, 7},
+  {"4′ plucked close to its nut: tiny and bright", kPreset15, 8},
+  {"Quill plectra", kPreset16, 4},
+  {"Light voicing: soft plectra, little overlap", kPreset17, 5},
+  {"Heavy voicing: stiff plectra, deep overlap", kPreset18, 5},
+  {"Antwerp single: one 8′ and the 4′", kPreset19, 8},
+  {"German, about 1630: 8′ with the nasal row", kPreset20, 8},
+  {"Venetian harpsichord, 1531: plucked far in", kPreset21, 8},
+  {"French double, all stops, at A = 392", kPreset22, 7},
+  {"French half voice: the upper manual alone", kPreset23, 9},
+  {"English double, all stops, at Handel’s pitch", kPreset24, 8},
+  {"Baroque pitch, ¼-comma meantone", kPreset25, 5},
+  {"Virginal: muselar, plucked near the middle", kPreset26, 4},
+  {"Virginal: spinett, plucked near one end", kPreset27, 4},
+  {"Muselar with the arpichordium: buzzing bass", kPreset28, 5},
+  {"Muselar with the buff: a pizzicato virginal", kPreset29, 5},
+  {"Antwerp spinett: quill, meantone, A = 415", kPreset30, 7},
+  {"Venetian virginal, 1540: plucked a quarter along", kPreset31, 7},
+  {"Muselar like the one Vermeer painted", kPreset32, 8},
+  {"Spinett with the arpichordium", kPreset33, 5},
+  {"Banjo virginal: plucked at the very end", kPreset34, 8},
+  {"Lute-harpsichord: two gut 8′s coupled", kPreset35, 4},
+  {"Lute-harpsichord, one stop: like a theorbo", kPreset36, 7},
+  {"Lute-harpsichord: gut and the brass 4′", kPreset37, 5},
+  {"Lute-harpsichord to fool a lutenist", kPreset38, 9},
+  {"Lute-harpsichord with the buff: dry pizzicato", kPreset39, 7},
+  {"Lute-harpsichord: lute row on gut", kPreset40, 7},
+  {"One string, two decays", kPreset41, 7},
+  {"Back 8′ plucked at the middle: hollow", kPreset42, 6},
+  {"Two 8′s 8 ¢ apart: a slow shimmer", kPreset43, 4},
+  {"Rows 2 mm apart: slow keys ripple", kPreset44, 5},
+  {"No soundboard: the bridge alone, thin and dry", kPreset45, 4},
+  {"Hollow virginal: odd partials that sing", kPreset46, 9},
+  {"4′ plucked 10 mm from its nut: glass", kPreset47, 9},
+  {"Buzzing drone: hooks on long-ringing strings", kPreset48, 9},
+  {"Haunted: gut and brass that hardly stop", kPreset49, 10},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::front8}, {109, p::back8}, {111, p::four}, {113, p::xFront}, {114, p::xBack}};
@@ -183,7 +239,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "A quill bends, slips off the string and plucks it; stops change where and how it plucks.", .auSubtype = "Hrps",
     .vst3Id = {0x18, 0x59, 0x2d, 0x3a, 0x06, 0xd1, 0x15, 0xaa, 0xe2, 0x04, 0xb7, 0x13, 0x16, 0x1e, 0x91, 0xb3},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 22,
+    .presets = kPresets, .presetCount = 50,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 29, .compassHi = 89, .compass = p::fullRange, .space = Space::hold,
     .modWheel = -1, .modWheelMax = 0,

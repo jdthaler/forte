@@ -365,9 +365,14 @@ in a group of their own (the Ribbon Piano's Listening, the bubbles'
 Hydrophones). Keep `velocity`
 (the computer keyboard's strike velocity) if the instrument is
 velocity-sensitive. Presets override defaults. Make each preset show one
-physical idea and give it a descriptive name. An instrument with many can put them under
-headings (`group` on each, those of one group together), as 2d CFTs does with its 88; the menus on
-the page and in the plugin's window show them.
+physical idea, or be a voice worth playing, and give it a name that says what it is
+(up to about 50 characters, so that it fits the menu). Put them under headings with
+`...under('Voices to play', [ … ])` (`shared/under.js`, which sets `group` on each); the menus on
+the page and in the plugin's window show them. Headings most instruments share, in this order:
+the instrument's own first (its stops, its makers, its real machines), *Voices to play*, *Played
+another way*, *Built another way*, *Physics to hear* and *Beyond what could be built*. The first
+preset is the defaults. A preset may set a kept parameter (a pitch, a temperament, a venue) when the
+idea needs it: leaving the preset puts it back, unless the player has moved it since.
 
 Mark only the controls a player changes *while playing* with
 `perform: true`: stops and registrations, pedals and mutes, tremolo and
@@ -646,7 +651,7 @@ export const TOUR = tour('gongs', [
   {
     title: 'Harder: the crash',
     views: ['Spectrogram', 'Energy cascade'],
-    preset: 'Tam-tam: thin, big soft beater, off centre',
+    preset: 'Tam-tam: thin, a big soft beater, off centre',
     set: { strike: 0.3 },
     play: [note('A3', { dur: 3, vel: 0.1 }), note('A3', { at: 3, dur: 5, vel: 1 }), { at: 8, set: { thick: 0.004 } }],
     text: `What to listen for, in the notes' Markdown…`,

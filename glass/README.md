@@ -172,7 +172,7 @@ harder and N(−μ′) approaches the skin's own damping. The pad itself becomes
 unstable and the skin **squeals** in the bowl's (3,0)–(6,0) modes. A squeal is
 loud: those modes radiate far better than (2,0), whose quadrupole is a poor
 radiator (ε₂ = 0.008 for G3 against ≈ 1 for (6,0)). The squeal starts at about
-10× threshold in the bass (the *Pressing hard* preset, peaks 0.5 against
+10× threshold in the bass (the pressure of the *Pressing hard* preset, peaks 0.5 against
 0.08–0.25 for a sung note); at 16× the middle bowls squeal too, peaking at
 1.6, and at 20× with full aftertouch and velocity up to 3, which the page's
 limiter catches. Nothing in the model limits a squeal but the friction itself; a

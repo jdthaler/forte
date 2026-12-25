@@ -252,11 +252,12 @@ block, so they glide.
   the stroke. **Tubes pressed close** brings bar and tube nearer to sharing
   their energy.
 * **The twelfth through the tube.** **Xylophone, tubes off centre**: struck
-  near the end, the 3 × f₁ partial grows louder and shorter as the mouth
+  a third of the way in, the 3 × f₁ partial grows louder and shorter as the mouth
   moves off centre; with the mouth centred the tube cannot hear it.
 * **Wood.** **Dry wood** and **A ringing bar** move η by a factor of 20:
   the difference between a dead bar and something nearer a vibraphone's.
-* **Mallets.** **Soft yarn** against **Marimba with xylophone mallets**:
+* **Mallets.** **Lullaby: soft heads on wood that rings** against **Marimba with
+  xylophone mallets**:
   the contact time in the bar view decides the colour.
 * **The roll.** **Marimba rolled: a chorale**: hold chords; the mod wheel
   sets how hard the mallets roll.

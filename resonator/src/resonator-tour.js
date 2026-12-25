@@ -48,7 +48,7 @@ In the spectrum one peak stands up at a time. A stiff string’s partials are a 
   {
     title: 'A partial on the coil’s node',
     views: ['Coil', 'Strings'],
-    preset: '4th harmonic on its node (C4)',
+    preset: '4th harmonic: C4 falls silent, on its node',
     play: [note('C4', { dur: 4, vel: 0.8 }), note('C3', { at: 4.5, dur: 4, vel: 0.8 })],
     text: `A coil can only push a partial where that partial moves. At C4 the coil sits a quarter of the way along the string, exactly on a **node** of the 4th partial: the coil pulls, the string doesn’t move there, and the note will not speak.
 
@@ -66,7 +66,7 @@ With the **phase-locked loop**, the drive follows what the pickup hears: the str
   {
     title: 'Bowed by noise',
     views: ['Strings', 'Spectrogram'],
-    preset: 'Bowed (noise)',
+    preset: 'Noise drive: a breath on the strings',
     play: [chord('D3 A3 F4', { dur: 6, vel: 0.8 }), chord('C3 G3 E4', { at: 6.2, dur: 6, vel: 0.8 })],
     text: `Fed **noise** instead of a tone, the coil gives the strings random pushes in the band around the note. Each string still picks out its own partials from them, so the chord comes out breathy and moving, between a bowed string and the wind.
 

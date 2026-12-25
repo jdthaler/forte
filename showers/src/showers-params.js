@@ -6,6 +6,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const gev = (v) => (v >= 1000 ? `${(v / 1000).toFixed(v < 10000 ? 2 : 1)} TeV` : v >= 10 ? `${v.toFixed(0)} GeV` : `${v.toFixed(1)} GeV`);
 
@@ -64,18 +65,50 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'CMS crystal, 50 GeV electrons', p: {} },
-  { name: 'Photons: each converts somewhere new', p: { particle: 'photon' } },
-  { name: 'Pions: no two showers alike', p: { particle: 'pion', energy: 100 } },
-  { name: 'Low energy: shallow and bright', p: { energy: 2 } },
-  { name: 'TeV electrons: deep and hollow', p: { energy: 3000 } },
-  { name: 'Off the axis: the crystal bends', p: { offset: 0.25 } },
-  { name: 'On the crack: two crystals share', p: { offset: 0.5 } },
-  { name: 'Narrow crystals: the shower spreads', p: { width: 0.5 } },
-  { name: 'Short crystal: the shower leaks', p: { depth: 9, energy: 500 } },
-  { name: 'Pile-up: the collisions keep coming', p: { pileup: 150 } },
-  { name: 'Accelerometer: the harmonics alone', p: { sensor: 'accel' } },
-  { name: 'A long crystal (50 X₀): nothing leaks', p: { depth: 50, energy: 3000 } },
-  { name: 'A lossy crystal (Q 200): short notes', p: { q: 200 } },
-  { name: 'Piezo at the middle: the even harmonics silent', p: { piezo: 0.5 } },
+  ...under('What strikes the crystal', [
+    { name: 'CMS crystal, 50 GeV electrons', p: {} },
+    { name: 'Photons of 62.5 GeV: two keys for a Higgs boson', p: { particle: 'photon', energy: 62.5 } },
+    { name: 'Pions: no two showers alike', p: { particle: 'pion', energy: 100 } },
+    { name: 'Low energy: shallow and bright', p: { energy: 2 } },
+    { name: 'TeV electrons: deep and hollow', p: { energy: 3000 } },
+    { name: 'ALICE’s photons from a fireball', p: { particle: 'photon', energy: 3, depth: 20.2, pileup: 400 } },
+    { name: 'The proton’s radius: 2.2 GeV electrons', p: { energy: 2.2, depth: 20.2, width: 1.05 } },
+    { name: 'HL-LHC pile-up: 200 extra hits a second', p: { particle: 'photon', energy: 62.5, pileup: 200 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'A pad from pile-up: photons bow the crystal', p: { pileup: 400, energy: 3000, q: 12000, damper: 300, piezo: 0.5 } },
+    { name: 'A music box: gentle hits, bright crystals', p: { sensor: 'accel', energy: 1.5, q: 2500, damper: 400 } },
+    { name: 'A harp: notes that ring on after you let go', p: { energy: 400, q: 900, damper: 500, piezo: 0.12 } },
+    { name: 'Wooden bars: Q 100 in a stubby crystal', p: { q: 100, damper: 80, depth: 14, width: 4, offset: 0.2, energy: 5, piezo: 0.5 } },
+    { name: 'Singing bowls: off the axis at Q 20,000', p: { offset: 0.2, q: 20000, damper: 500, energy: 2000, piezo: 0.5, width: 1.6 } },
+    { name: 'A toy piano: a stubby crystal, struck off-centre', p: { depth: 10, width: 2.5, energy: 1, offset: 0.15, q: 500, damper: 40, piezo: 0.12 } },
+    { name: 'A hollow bass: 10 TeV, the piezo in the middle', p: { energy: 10000, piezo: 0.5, q: 600, damper: 15 } },
+    { name: 'Hail on a glass bar: pions and pile-up', p: { particle: 'pion', energy: 5000, depth: 60, offset: 0.4, pileup: 400, q: 400 } },
+    { name: 'Needles: long, thin crystals hit on the crack', p: { depth: 60, width: 0.5, offset: 0.5, energy: 10000, q: 3000, piezo: 0.05 } },
+    { name: 'Dry stab: hardly any ring, all harmonics', p: { q: 100, damper: 3, sensor: 'accel', energy: 5 } },
+  ]),
+  ...under('Where it strikes', [
+    { name: 'Off the axis: the crystal bends', p: { offset: 0.25 } },
+    { name: 'On the crack: two crystals share', p: { offset: 0.5 } },
+    { name: 'Pions, off the axis: every note another clank', p: { particle: 'pion', energy: 3000, offset: 0.3, depth: 45, q: 600 } },
+    { name: 'Soft pions at the crystal’s side', p: { particle: 'pion', energy: 20, offset: 0.2 } },
+  ]),
+  ...under('The crystal', [
+    { name: 'Narrow crystals: the shower spreads', p: { width: 0.5 } },
+    { name: 'Short crystal: the shower leaks', p: { depth: 9, energy: 500 } },
+    { name: 'A long crystal (50 X₀): bright, nothing leaks', p: { depth: 50, energy: 3000 } },
+    { name: 'Tuned bar: bends at the note, 1 : 2.76', p: { depth: 13.8, width: 3, offset: 0.3 } },
+    { name: 'Woody knock: the tuned bar with Q = 120', p: { depth: 13.8, width: 3, offset: 0.3, q: 120 } },
+    { name: 'Sub-octave bar: bends an octave below the note', p: { depth: 22.7, width: 2.5, offset: 0.3 } },
+    { name: 'Slender crystals beside the beam (CLAS12)', p: { energy: 2, depth: 22.5, width: 0.77, offset: 0.15 } },
+    { name: 'The CMS endcap: a wider, shorter crystal', p: { energy: 300, depth: 24.7, width: 1.46 } },
+    { name: 'Hardly any loss (Q = 20 000): notes that hang', p: { q: 20000, damper: 500, energy: 300 } },
+  ]),
+  ...under('The sensor', [
+    { name: 'Accelerometer: the harmonics alone', p: { sensor: 'accel' } },
+    { name: 'Low energy on an accelerometer: thin and glassy', p: { sensor: 'accel', energy: 2, depth: 40, q: 800 } },
+    { name: 'Piezo at the middle: the even harmonics silent', p: { piezo: 0.5 } },
+    { name: 'Piezo at a third: the 3rd and 6th harmonics silent', p: { piezo: 0.333, energy: 2 } },
+    { name: 'TeV shower, piezo mid-bar: nearly a pure tone', p: { energy: 3000, piezo: 0.5, depth: 22 } },
+  ]),
 ];

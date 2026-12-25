@@ -108,31 +108,83 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset1[] = {{p::beater, 3}};
-inline const PresetValue kPreset2[] = {{p::strike, 0}};
-inline const PresetValue kPreset3[] = {{p::air, 0}};
-inline const PresetValue kPreset4[] = {{p::under, 1}};
-inline const PresetValue kPreset5[] = {{p::head, 2}, {p::ring, 0}};
-inline const PresetValue kPreset6[] = {{p::drum, 1}, {p::strike, 0.92}, {p::rest, 1}, {p::restAt, 0.5}};
-inline const PresetValue kPreset7[] = {{p::drum, 1}, {p::strike, 0.75}, {p::rest, 1}, {p::restAt, 0.47}};
-inline const PresetValue kPreset8[] = {{p::drum, 1}, {p::strike, 0.08}};
-inline const PresetValue kPreset9[] = {{p::drum, 1}, {p::strike, 0.15}, {p::stays, 1}};
-inline const PresetValue kPreset10[] = {{p::drum, 1}, {p::syahi, 0}, {p::strike, 0.6}};
-inline const PresetValue kPreset11[] = {{p::drum, 2}, {p::strike, 0.6}, {p::push, 10}};
-inline const PresetValue kPreset12[] = {{p::drum, 2}, {p::strike, 0.3}, {p::stays, 1}};
+inline const PresetValue kPreset2[] = {{p::head, 3}, {p::pitch, 7}};
+inline const PresetValue kPreset3[] = {{p::head, 2}, {p::beater, 1}, {p::venue, 4}, {p::room, 0.6}};
+inline const PresetValue kPreset4[] = {{p::head, 2}, {p::beater, 3}, {p::size, 0.75}, {p::depth, 1.3}, {p::pitch, 1}};
+inline const PresetValue kPreset5[] = {{p::head, 2}, {p::beater, 3}, {p::size, 1.25}, {p::depth, 1.3}, {p::pitch, 3}};
+inline const PresetValue kPreset6[] = {{p::head, 2}, {p::beater, 1}, {p::loss, 8}, {p::rest, 1}, {p::size, 0.8}};
+inline const PresetValue kPreset7[] = {{p::pedal, 7}, {p::push, 20}, {p::size, 1.5}, {p::air, 0.6}, {p::loss, 0.4}, {p::beater, 2}};
+inline const PresetValue kPreset8[] = {{p::air, 0.2}, {p::loss, 0.25}, {p::beater, 1}};
+inline const PresetValue kPreset9[] = {{p::drum, 1}, {p::strike, 0.92}, {p::rest, 1}, {p::restAt, 0.5}};
+inline const PresetValue kPreset10[] = {{p::drum, 1}, {p::strike, 0.75}, {p::rest, 1}, {p::restAt, 0.47}};
+inline const PresetValue kPreset11[] = {{p::drum, 1}, {p::strike, 0.08}};
+inline const PresetValue kPreset12[] = {{p::drum, 1}, {p::strike, 0.15}, {p::stays, 1}};
+inline const PresetValue kPreset13[] = {{p::drum, 2}, {p::strike, 0.6}, {p::push, 10}};
+inline const PresetValue kPreset14[] = {{p::drum, 2}, {p::strike, 0.3}, {p::stays, 1}};
+inline const PresetValue kPreset15[] = {{p::drum, 1}, {p::strike, 0.45}, {p::loss, 0.6}};
+inline const PresetValue kPreset16[] = {{p::drum, 2}, {p::syahi, 1.5}, {p::loss, 3}, {p::strike, 0.45}, {p::push, 15}};
+inline const PresetValue kPreset17[] = {{p::size, 1.6}, {p::beater, 1}, {p::strike, 0.4}, {p::depth, 3}, {p::loss, 0.15}, {p::air, 0.3}, {p::head, 1}};
+inline const PresetValue kPreset18[] = {{p::strike, 0.05}, {p::beater, 2}, {p::loss, 10}, {p::size, 1.5}, {p::mic, 0}, {p::depth, 0.25}};
+inline const PresetValue kPreset19[] = {{p::under, 1}, {p::beater, 2}, {p::strike, 0.3}, {p::loss, 3}, {p::size, 0.8}, {p::head, 1}, {p::mic, 40}};
+inline const PresetValue kPreset20[] = {{p::under, 1}, {p::head, 3}, {p::beater, 4}, {p::strike, 0.88}, {p::size, 1.4}};
+inline const PresetValue kPreset21[] = {{p::head, 3}, {p::under, 1}, {p::size, 0.6}, {p::beater, 4}, {p::strike, 0.75}, {p::loss, 3}};
+inline const PresetValue kPreset22[] = {{p::size, 0.6}, {p::head, 3}, {p::beater, 3}, {p::strike, 0.6}};
+inline const PresetValue kPreset23[] = {{p::size, 1.6}, {p::head, 2}, {p::beater, 1}, {p::strike, 0.05}, {p::loss, 2}};
+inline const PresetValue kPreset24[] = {{p::drum, 1}, {p::beater, 2}, {p::strike, 0.9}, {p::loss, 0.15}};
+inline const PresetValue kPreset25[] = {{p::drum, 2}, {p::strike, 0.08}, {p::push, 20}, {p::loss, 0.5}, {p::size, 1.5}, {p::air, 0.2}, {p::beater, 1}, {p::mic, 80}, {p::pedal, 7}};
+inline const PresetValue kPreset26[] = {{p::strike, 0}};
+inline const PresetValue kPreset27[] = {{p::under, 1}};
+inline const PresetValue kPreset28[] = {{p::drum, 1}, {p::syahi, 0}, {p::strike, 0.6}};
+inline const PresetValue kPreset29[] = {{p::rest, 1}, {p::restAt, 0.75}};
+inline const PresetValue kPreset30[] = {{p::mic, 0}};
+inline const PresetValue kPreset31[] = {{p::air, 0.39}};
+inline const PresetValue kPreset32[] = {{p::air, 3}};
+inline const PresetValue kPreset33[] = {{p::depth, 0.25}};
+inline const PresetValue kPreset34[] = {{p::drum, 2}, {p::size, 0.6}, {p::strike, 0.2}};
+inline const PresetValue kPreset35[] = {{p::size, 1.6}};
+inline const PresetValue kPreset36[] = {{p::size, 0.6}};
+inline const PresetValue kPreset37[] = {{p::air, 0}, {p::strike, 0.9}};
+inline const PresetValue kPreset38[] = {{p::air, 0.1}, {p::loss, 0.1}, {p::beater, 3}};
 inline const Preset kPresets[] = {
   {"Timpani, felt mallets", nullptr, 0},
   {"Timpani, wooden mallets", kPreset1, 1},
-  {"Timpani struck at the centre", kPreset2, 1},
-  {"Timpani in a vacuum (bare Bessel ratios)", kPreset3, 1},
-  {"Timpani without its kettle", kPreset4, 1},
-  {"Calfskin timpani, damped", kPreset5, 2},
-  {"Dayan: Na (rim, finger on the syahi edge)", kPreset6, 4},
-  {"Dayan: Tin (finger on the syahi edge)", kPreset7, 4},
-  {"Dayan: Tun (centre, open)", kPreset8, 2},
-  {"Dayan: Te (closed slap)", kPreset9, 3},
-  {"Dayan without its syahi", kPreset10, 3},
-  {"Bayan: Ge (press for the swoop)", kPreset11, 3},
-  {"Bayan: Ke (flat hand)", kPreset12, 3},
+  {"Vienna’s timpani: goatskin heads, A = 443", kPreset2, 2},
+  {"Berlioz’s Requiem, 1837: calfskin, sponge sticks", kPreset3, 4},
+  {"Baroque pair: small, deep, wooden sticks", kPreset4, 5},
+  {"Handel’s artillery drums from the Tower", kPreset5, 5},
+  {"Dead march: covered sticks, a muffled skin", kPreset6, 5},
+  {"Loose heads for sliding: a wide pedal", kPreset7, 6},
+  {"Timpani in thin air: notes that hang", kPreset8, 3},
+  {"Dayan: Na (rim, finger on the syahi edge)", kPreset9, 4},
+  {"Dayan: Tin (finger on the syahi edge)", kPreset10, 4},
+  {"Dayan: Tun (centre, open)", kPreset11, 2},
+  {"Dayan: Te (closed slap)", kPreset12, 3},
+  {"Bayan: Ge (press for the swoop)", kPreset13, 3},
+  {"Bayan: Ke (flat hand)", kPreset14, 3},
+  {"Tabla tarang: a melody on tuned dayans", kPreset15, 3},
+  {"Punjab’s bass drum: wet dough on the skin", kPreset16, 5},
+  {"Trailer drum: a huge loose head, soft mallet", kPreset17, 7},
+  {"Kick drum: dead centre, all thump", kPreset18, 6},
+  {"Concert toms: open below, felt mallets", kPreset19, 7},
+  {"Frame drum: goatskin, fingertips, no kettle", kPreset20, 5},
+  {"Small hand drums: goatskin, open below", kPreset21, 6},
+  {"Naqqara: small kettledrums for the dance", kPreset22, 4},
+  {"Bass drum: big calfskin, struck at the centre", kPreset23, 5},
+  {"Dayan with a felt mallet: a ringing lead", kPreset24, 4},
+  {"Bayan sub bass: press and it slides", kPreset25, 9},
+  {"Timpani struck at the centre", kPreset26, 1},
+  {"Timpani without its kettle", kPreset27, 1},
+  {"Dayan without its syahi", kPreset28, 3},
+  {"A finger on the nodal line: the fifth goes", kPreset29, 2},
+  {"Heard from straight above: the note vanishes", kPreset30, 1},
+  {"Thin air, as on Everest: 1 : 1.46 : 1.88", kPreset31, 1},
+  {"Air three times as heavy: 1 : 1.65 : 2.27", kPreset32, 1},
+  {"A kettle a quarter as deep: 1 : 1.76 : 2.5", kPreset33, 1},
+  {"Slack skin hit hard: the pitch falls", kPreset34, 3},
+  {"Oversized drums: overtones in even steps", kPreset35, 1},
+  {"Undersized drums: a long, clear ring", kPreset36, 1},
+  {"Timpani in a vacuum (bare Bessel ratios)", kPreset37, 2},
+  {"A drum that rings like a bell", kPreset38, 3},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::air}, {109, p::mic}, {111, p::push}, {113, p::restAt}, {114, p::strike}};
@@ -151,7 +203,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a drumhead: a timpani whose kettle and air pull its Bessel modes into a near-harmonic series, or a tabla whose black syahi patch does the same, as Raman found. Press into the bayan to make it swoop.", .auSubtype = "Drum",
     .vst3Id = {0xe8, 0xd4, 0x68, 0x8a, 0x3b, 0xd2, 0x1d, 0xe9, 0xae, 0x7f, 0xf8, 0x49, 0x42, 0x85, 0x4f, 0xe9},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 13,
+    .presets = kPresets, .presetCount = 39,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::strike, .modWheelMax = 0.95,

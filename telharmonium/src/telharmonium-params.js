@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(1)} s`);
@@ -105,21 +106,55 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 const both = (v) => Object.fromEntries(v.flatMap((x, i) => [[`a${i + 1}`, x], [`m${i + 1}`, x]]));
 
 export const PRESETS = [
-  { name: 'Telharmonic Hall, 1906: flute and oboe', p: {} },
-  { name: 'As built: eight shafts at A = 435 Hz', p: { shafts: 'eight', pitch: 435, keyTouch: 0 } },
-  { name: 'Pierce’s just thirds and sevenths', p: { intonation: 'pierce' } },
-  { name: 'Pure ground tone (sine alternators)', p: { ...both([8, 0, 0, 0, 0, 0, 0, 0]), tooth: 0 } },
-  { name: 'Clarinet: the odd harmonics', p: both([8, 0, 7, 0, 5, 0, 4, 0]) },
-  { name: 'Horn, with the seventh harmonic (1907)', p: both([7, 8, 8, 7, 6, 5, 5, 4]) },
-  { name: 'Cello: every harmonic, falling', p: both([6, 8, 7, 7, 6, 6, 5, 5]) },
-  { name: 'Harmonics without the ground tone (Hope-Jones’s resultant)', p: { ...both([0, 8, 7, 6, 5, 4, 0, 3]), magnet: 40 } },
-  { name: 'Robbing: soft stops, many notes', p: { ...both([6, 6, 5, 5, 4, 0, 0, 0]), robbing: 0.5 } },
-  { name: 'Down Broadway to the Café Martin (2 km of cable)', p: { distance: 2 } },
-  { name: '160 km of open wire (Cahill, 1904)', p: { cable: 'open', distance: 160 } },
-  { name: 'Far down a city cable (25 km)', p: { distance: 25 } },
-  { name: 'Growling bass: a weak receiver magnet', p: { magnet: 20, split: 48 } },
-  { name: 'Arthur Cahill’s receiver (1911)', p: { receiver: 'arthur', magnet: 1000 } },
-  { name: 'The bare receiver (no horn)', p: { horn: 0 } },
-  { name: 'A struggling motor: big droop, light flywheel', p: { droop: 40, flywheel: 0.8 } },
-  { name: 'Heavy thumps: a long L/R', p: { tau: 25, keyTouch: 0 } },
+  ...under('Voices to play', [
+    { name: 'Telharmonic Hall, 1906: flute and oboe', p: {} },
+    { name: 'Soft flutes that answer the touch', p: { a2: 4, a3: 1, a4: 0, a5: 0, m1: 8, m2: 6, m3: 2, m4: 1, m5: 0, m6: 0, m7: 0, m8: 0, keyTouch: 1, contact: 12, tau: 1 } },
+    { name: 'Cello left hand, flute right', p: { a1: 6, a2: 8, a3: 7, a4: 7, a5: 6, a6: 6, a7: 5, a8: 5, m1: 8, m2: 3, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0 } },
+    { name: 'Sine bass, clarinet melody', p: { a2: 2, a3: 0, a4: 0, a5: 0, m1: 8, m2: 0, m4: 0, m5: 6, m6: 0, m7: 5, m8: 0 } },
+    { name: 'Octaves only: a cool, clear organ', p: { a2: 7, a3: 0, a4: 6, a5: 0, a8: 5, m1: 8, m2: 7, m3: 0, m5: 0, m6: 0, m7: 0, m8: 5, top: 16000 } },
+    { name: 'Power chord: harmonics 2 and 3, a weak magnet', p: { a1: 0, a2: 8, a3: 8, a4: 0, a5: 0, m1: 0, m3: 8, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0, magnet: 15 } },
+    { name: 'Sub bass: Arthur Cahill’s receiver on a 3 m horn', p: { a2: 2, a3: 0, a4: 0, a5: 0, m1: 8, m2: 2, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0, receiver: 'arthur', magnet: 150, horn: 3, swell: 0.2, tau: 1 } },
+    { name: 'Glass: ground tone and three octaves up', p: { a2: 0, a3: 0, a4: 0, a5: 0, a8: 6, m1: 8, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 6, top: 16000, tau: 0.5, contact: 12, keyTouch: 1 } },
+  ]),
+  ...under('Imitating the orchestra', [
+    { name: 'Pure ground tone (sine alternators)', p: { ...both([8, 0, 0, 0, 0, 0, 0, 0]), tooth: 0 } },
+    { name: 'Clarinet: the odd harmonics', p: both([8, 0, 7, 0, 5, 0, 4, 0]) },
+    { name: 'Horn, with the seventh harmonic (1907)', p: both([7, 8, 8, 7, 6, 5, 5, 4]) },
+    { name: 'Cello: every harmonic, falling', p: both([6, 8, 7, 7, 6, 6, 5, 5]) },
+    { name: 'Flute over clarinets: two pure colours', p: { a2: 0, a3: 7, a4: 0, a5: 4, m1: 8, m2: 4, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0 } },
+    { name: 'Bassoon: the third harmonic strongest', p: { a1: 4, m1: 4, a2: 7, m2: 7, a3: 8, m3: 8, a4: 6, a5: 3, m5: 3, a6: 1, m6: 1, m7: 0, m8: 0 } },
+  ]),
+  ...under('The machines, 1901 to 1911', [
+    { name: 'The first machine, 1901: play the white keys', p: { shafts: 'eight', pitch: 435, keyTouch: 0, a4: 0, a5: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0, horn: 0.6 } },
+    { name: 'As built: eight shafts at A = 435 Hz', p: { shafts: 'eight', pitch: 435, keyTouch: 0 } },
+    { name: 'Unvoiced: what the bare diaphragm likes', p: { voicing: 0, keyTouch: 0, pitch: 435, contact: 2 } },
+    { name: 'Pierce’s just thirds and sevenths: no beats', p: { intonation: 'pierce', a1: 4, m1: 4, m2: 5, a3: 5, m3: 5, a4: 8, m4: 8, a5: 8, m5: 8, a6: 5, m6: 5, m7: 0, m8: 0 } },
+    { name: 'Tempered thirds on the same stops: they beat', p: { a1: 4, m1: 4, m2: 5, a3: 5, m3: 5, a4: 8, m4: 8, a5: 8, m5: 8, a6: 5, m6: 5, m7: 0, m8: 0 } },
+    { name: 'Third machine, 1911: big receivers, touch keys', p: { receiver: 'arthur', magnet: 600, keyTouch: 1, top: 8000, swell: 0.35 } },
+    { name: 'Barbershop: rich stops, just thirds and sevenths', p: { a1: 5, a2: 7, a3: 8, a4: 8, a5: 7, a6: 6, a7: 6, a8: 4, m1: 5, m2: 7, m3: 8, m4: 8, m5: 7, m6: 6, m7: 6, m8: 4, intonation: 'pierce', swell: 0.4 } },
+  ]),
+  ...under('Down the wire', [
+    { name: 'At the Café Martin: 2 km of cable down Broadway', p: { distance: 2 } },
+    { name: 'Far down a city cable (25 km)', p: { distance: 25 } },
+    { name: '160 km of open wire (Cahill, 1904)', p: { cable: 'open', distance: 160 } },
+    { name: 'On hold: 12 km of cable, a bare receiver', p: { a1: 6, a2: 8, a3: 8, a4: 7, a5: 6, a6: 5, a7: 5, a8: 4, m3: 8, m4: 7, m5: 6, m6: 5, m7: 5, m8: 4, distance: 12, voicing: 0, horn: 0, magnet: 40 } },
+    { name: 'The bare receiver (no horn)', p: { horn: 0 } },
+    { name: 'A 30 cm horn: it honks near 570 Hz', p: { horn: 0.3 } },
+    { name: 'Growling bass: a weak receiver magnet', p: { magnet: 20, split: 48 } },
+  ]),
+  ...under('Shafts, relays and motor', [
+    { name: 'Robbing: soft stops, many notes', p: { ...both([6, 6, 5, 5, 4, 0, 0, 0]), robbing: 0.5 } },
+    { name: 'Slow windings: a thump under every note', p: { tau: 25, keyTouch: 0 } },
+    { name: 'Instant relays: a mallet’s rap on every note', p: { contact: 0, tau: 1, keyTouch: 0 } },
+    { name: 'Metal mallets: relays that snap shut', p: { contact: 0, tau: 2, keyTouch: 0, a2: 3, a3: 0, a4: 0, a5: 0, m1: 8, m2: 3, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, m8: 0 } },
+    { name: 'A struggling motor: full chords sink', p: { a2: 8, a3: 8, a4: 8, a5: 8, a6: 8, a7: 8, a8: 8, m1: 8, m3: 8, m4: 8, m5: 8, m6: 8, m7: 8, m8: 8, droop: 60, flywheel: 0.5, keyTouch: 0, swell: 0.35 } },
+    { name: 'Rough-cut rotors: every sine brings its twelfth', p: { m1: 8, a2: 0, m2: 0, a3: 0, m3: 0, a4: 0, m4: 0, a5: 0, m5: 0, m6: 0, m7: 0, m8: 0, tooth: 0.1 } },
+  ]),
+  ...under('What the harmonics do', [
+    { name: 'No ground tone: the ear supplies it (Hope-Jones)', p: { ...both([0, 8, 7, 6, 5, 4, 0, 3]), magnet: 40 } },
+    { name: 'One key, a just seventh chord: stops 4, 5, 6, 7', p: { a1: 0, m1: 0, a2: 0, m2: 0, a3: 0, m3: 0, a4: 6, a5: 6, m5: 6, a6: 6, m6: 6, a7: 6, m7: 6, m8: 0, top: 16000, magnet: 2000 } },
+    { name: 'A sawtooth’s spectrum, up to 16 kHz', p: { m1: 8, a2: 6, m2: 6, a3: 5, m3: 5, a4: 4, m4: 4, a5: 3, m5: 3, a6: 3, m6: 3, a7: 2, a8: 2, m8: 2, top: 16000 } },
+    { name: 'Ground and seventh: an interval no piano has', p: { a1: 5, m1: 5, a2: 0, m2: 0, a3: 0, m3: 0, a4: 0, m4: 0, a5: 0, m5: 0, m6: 0, a7: 8, m7: 8, m8: 0, top: 16000 } },
+    { name: 'Never built: every shaft carried to 16 kHz', p: { a2: 8, a3: 8, a4: 8, a5: 8, a6: 8, a7: 8, a8: 8, m1: 8, m3: 8, m4: 8, m5: 8, m6: 8, m7: 8, m8: 8, top: 16000, magnet: 2000, horn: 1, swell: 0.35 } },
+  ]),
 ];

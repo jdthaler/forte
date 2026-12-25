@@ -13,7 +13,7 @@ The note-area view draws each area’s tuned modes seen from above, and where th
   {
     title: 'The tuner’s harmonics',
     views: ['Spectrum', 'Note area'],
-    preset: 'Untuned, as sunk',
+    preset: 'Untuned: the notes as sunk, before tuning',
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { tuning: 'twelfth' } }, note('C4', { at: 2.6, dur: 3 })],
     text: `First the note as sunk: its first three modes are a semitone or more away from any harmonic, and it clangs. The **tuner** then hammers the area, stiffening it here and slackening it there, until those modes sit at 1, 2 and 3 times the note (the octave and twelfth), or 1 : 2 : 4 on some pans.
 
@@ -30,7 +30,8 @@ Soft, each mode simply decays. Hard, energy is **pumped** from the fundamental i
   {
     title: 'Flat notes, high domes',
     views: ['Energy flow', 'Spectrum'],
-    preset: 'Flat notes (no dome)',
+    preset: 'Tenor pan',
+    set: { rise: 0 },
     play: [run('C4 G4 C5', { step: 0.8, dur: 0.8, vel: 0.95 }), { at: 2.6, set: { rise: 8 } }, run('C4 G4 C5', { at: 2.7, step: 0.8, dur: 0.8, vel: 0.95 })],
     text: `The same hard phrase on **flat** notes, then on high domes. A flat plate has no quadratic term (bending up and down are the same), so its tone is fixed however hard it is struck.
 

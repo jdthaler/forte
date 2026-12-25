@@ -101,28 +101,78 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::sensor, 2}, {p::mwTop, 9.3}, {p::rupture, 1.5}};
+inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::sensor, 2}, {p::mwTop, 9.5}, {p::lat, -38.1}, {p::strike, 7}, {p::depth, 25}, {p::distance, 83}, {p::azimuth, 324}};
 inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::mech, 2}, {p::depth, 640}, {p::lat, -13.8}, {p::strike, 300}, {p::mwTop, 9}, {p::distance, 80}, {p::azimuth, 20}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::distance, 179}, {p::azimuth, 0}, {p::mwTop, 8.6}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 90}, {p::depth, 10}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::sensor, 3}, {p::mech, 1}, {p::strike, 0}, {p::azimuth, 30}, {p::depth, 15}, {p::mwTop, 8.8}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::spin, 0}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::spin, 8}, {p::lat, 60}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::planet, 1}, {p::depth, 40}, {p::distance, 70}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::mwTop, 9.2}, {p::rupture, 2.7}, {p::distance, 86}, {p::azimuth, 318}, {p::strike, 329}, {p::lat, 3.3}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::sensor, 3}, {p::lat, 37.5}, {p::strike, 203}, {p::depth, 20}, {p::distance, 82}, {p::azimuth, 329}, {p::rupture, 0.9}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::mech, 1}, {p::mwTop, 8.8}, {p::lat, 2.3}, {p::strike, 199}, {p::distance, 85}, {p::azimuth, 318}, {p::sensor, 3}, {p::rupture, 0.95}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::mwTop, 9.2}, {p::lat, 60.9}, {p::strike, 246}, {p::depth, 25}, {p::distance, 31}, {p::azimuth, 131}, {p::sensor, 3}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::planet, 1}, {p::depth, 40}, {p::distance, 37}, {p::lat, -3}, {p::azimuth, 281}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::planet, 1}, {p::mech, 3}, {p::depth, 0}, {p::distance, 58.5}, {p::mwTop, 9}, {p::lat, 35}, {p::azimuth, 252}};
 inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 2}, {p::depth, 900}, {p::distance, 90}, {p::mwTop, 8.5}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 40}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 4.5}, {p::lat, -3}, {p::mwTop, 8}, {p::sensor, 1}, {p::azimuth, 93}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 2}, {p::depth, 867}, {p::distance, 18}, {p::lat, -15.7}, {p::mwTop, 8.5}, {p::azimuth, 47}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 40}, {p::mwTop, 8.4}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::rupture, 4}, {p::mwTop, 9.2}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 1}, {p::depth, 60}, {p::sensor, 3}, {p::azimuth, 30}, {p::distance, 70}, {p::mwTop, 8.65}};
+inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::rupture, 4}, {p::mwTop, 9.5}, {p::atten, 0.5}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::planet, 1}, {p::atten, 4}, {p::rupture, 3}, {p::mwTop, 9.4}, {p::mech, 3}, {p::depth, 60}, {p::distance, 50}};
+inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::atten, 0.2}, {p::spin, 10}, {p::lat, 45}, {p::mwTop, 9}, {p::depth, 60}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::planet, 1}, {p::sensor, 1}, {p::rupture, 0.25}, {p::mwTop, 8.6}, {p::atten, 0.5}, {p::depth, 300}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::atten, 0.1}, {p::rupture, 2}, {p::spin, 0}, {p::mwTop, 8.95}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 180}, {p::mwTop, 9}, {p::rupture, 4}, {p::spin, 0}, {p::atten, 0.4}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::distance, 179}, {p::azimuth, 0}, {p::mwTop, 8.6}};
+inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::mech, 3}, {p::mwTop, 8.5}, {p::lat, 21.3}, {p::depth, 0}, {p::distance, 180}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 90}, {p::depth, 10}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::sensor, 3}, {p::mech, 1}, {p::strike, 0}, {p::azimuth, 30}, {p::depth, 15}, {p::mwTop, 8.8}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 54.74}, {p::depth, 10}, {p::spin, 0}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 54.74}, {p::depth, 10}, {p::spin, 0.15}, {p::lat, 0}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::sensor, 3}, {p::mech, 1}, {p::strike, 45}, {p::depth, 15}, {p::spin, 0}, {p::mwTop, 8.8}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 180}, {p::sensor, 1}, {p::atten, 4}, {p::mwTop, 8}};
+inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::spin, 0}};
+inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::mwTop, 9.5}, {p::rupture, 4}};
+inline const PresetValue kPreset31[] = {{p::liftOn, 0}, {p::sensor, 1}, {p::rupture, 0.25}, {p::mwTop, 9.2}};
+inline const PresetValue kPreset32[] = {{p::liftOn, 0}, {p::atten, 0.15}, {p::mwTop, 8.9}};
+inline const PresetValue kPreset33[] = {{p::liftOn, 0}, {p::atten, 4}, {p::mwTop, 9.3}};
+inline const PresetValue kPreset34[] = {{p::liftOn, 0}, {p::spin, 6.35}, {p::lat, 60}};
+inline const PresetValue kPreset35[] = {{p::liftOn, 0}, {p::spin, 10}, {p::lat, 60}, {p::atten, 0.3}, {p::mwTop, 9.3}, {p::rupture, 3}};
 inline const Preset kPresets[] = {
   {"Earth: a great megathrust quake", kPreset0, 1},
-  {"Earth: heard on a gravimeter", kPreset1, 4},
+  {"Earth: Chile 1960 on a gravimeter in California", kPreset1, 8},
   {"Earth: a deep quake 640 km down (like Bolivia, 1994)", kPreset2, 8},
-  {"Earth: at the antipode, every wave comes back", kPreset3, 4},
-  {"Earth: an explosion heard 90° away (odd degrees silent)", kPreset4, 4},
-  {"Earth: twisting modes, heard sideways", kPreset5, 7},
-  {"Earth, not turning: one tone each", kPreset6, 2},
-  {"Earth spun up eight times", kPreset7, 3},
-  {"Mars: a great marsquake", kPreset8, 4},
+  {"Earth: Sumatra 2004, a slow rupture", kPreset3, 7},
+  {"Earth: Tohoku 2011, heard sideways", kPreset4, 8},
+  {"Earth: Indian Ocean 2012, plates sliding past", kPreset5, 9},
+  {"Earth: Alaska 1964, felt in California", kPreset6, 8},
+  {"Mars: where its largest quake struck, 2022", kPreset7, 6},
+  {"Mars: a crater 150 m wide, 24 December 2021", kPreset8, 8},
   {"Moon: a deep moonquake (900 km)", kPreset9, 6},
-  {"Moon: a meteorite strikes", kPreset10, 5},
+  {"Moon: Apollo 13’s rocket stage strikes, 1970", kPreset10, 9},
+  {"Moon: the A1 nest, heard by Apollo 12", kPreset11, 8},
+  {"Moon: a meteorite strikes", kPreset12, 6},
+  {"The Moon as a singing bowl: a soft, slow impact", kPreset13, 6},
+  {"The Moon in wide stereo: twisting modes", kPreset14, 8},
+  {"Felt mallets: a quake that takes its time", kPreset15, 4},
+  {"Mars as a drum: heavy losses, a slow break", kPreset16, 8},
+  {"A shimmering gong: ten turns a day", kPreset17, 6},
+  {"Glass: Mars on a seismometer, a sharp break", kPreset18, 7},
+  {"Bells: an Earth as dry as the Moon", kPreset19, 5},
+  {"Earth bell: a slow push, from the far side", kPreset20, 7},
+  {"Earth: at the antipode, every wave comes back", kPreset21, 4},
+  {"Earth: an asteroid’s blow, at its antipode", kPreset22, 6},
+  {"Earth: an explosion heard 90° away (odd degrees silent)", kPreset23, 4},
+  {"Earth: twisting modes, heard sideways", kPreset24, 7},
+  {"On the note’s own nodal line (54.7°)", kPreset25, 5},
+  {"On the nodal line, turning: the note creeps in", kPreset26, 6},
+  {"Twisting modes alone: standing along the fault", kPreset27, 7},
+  {"A crack on the Moon’s far side", kPreset28, 8},
+  {"Earth, not turning: one tone each", kPreset29, 2},
+  {"The slowest rupture: only the gravest tones", kPreset30, 3},
+  {"The quickest rupture, on a seismometer: a crack", kPreset31, 4},
+  {"A dry Earth: losses like the Moon’s", kPreset32, 3},
+  {"A soft Earth: four times the losses", kPreset33, 3},
+  {"A newborn Earth, a day under four hours", kPreset34, 3},
+  {"A 2.4-hour day: tones that come in swarms", kPreset35, 6},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::depth}, {109, p::distance}, {111, p::azimuth}, {113, p::atten}, {114, p::spin}};
@@ -141,7 +191,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key the whole Earth, Mars or Moon ringing after a great quake, sped up until its gravest tone, the hour-long football mode, is the note: hundreds of standing waves of the planet, each split by its spin into tones that beat.", .auSubtype = "Plnt",
     .vst3Id = {0x99, 0x4d, 0x82, 0x07, 0x60, 0x55, 0x46, 0x6f, 0xe7, 0x29, 0x29, 0x9f, 0x1e, 0xd4, 0x94, 0xe2},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 11,
+    .presets = kPresets, .presetCount = 36,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::spin, .modWheelMax = 10,

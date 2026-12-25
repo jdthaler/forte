@@ -75,6 +75,20 @@ export function readPresetFile(text, I, names = {}) {
   return { presets, warning };
 }
 
+// ---- choosing one of the instrument's own ----------------------------------------------------------
+// The settings P after choosing the instrument's preset pr (one of I.presets): the defaults, the
+// parameters a preset leaves alone (I.keep: the volume, the room, the pitch…) as they are, then the
+// preset's own. A preset that sets one of the kept ones only borrows it: `lent` has what each was
+// before and is meant to be now ({ id: { was, now } }), and the next preset puts it back, unless it
+// was moved since. The caller keeps the lent it gets for the next choice. The plugins do the same
+// (native/plugin/plugin.cpp choose).
+export function choosePreset(I, pr, P, defaults, lent = {}) {
+  const next = { ...defaults }, borrowed = {};
+  for (const k of I.keep ?? []) next[k] = Object.hasOwn(lent, k) && P[k] === lent[k].now ? lent[k].was : P[k];
+  for (const k of I.keep ?? []) if (Object.hasOwn(pr.p, k)) borrowed[k] = { was: next[k], now: pr.p[k] };
+  return { P: { ...next, ...pr.p }, lent: borrowed };
+}
+
 // ---- shared links -------------------------------------------------------------------------------
 const num = (v) => String(Number(v.toPrecision(6)));
 const same = (p, a, b) => (typeof a === 'number' && typeof b === 'number' ? num(a) === num(b) : a === b);

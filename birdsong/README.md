@@ -192,8 +192,8 @@ before reaching it.
   the same labia come out as a whistle. With a fixed mouth, play up the
   keyboard and hear different harmonics light up under the 4 kHz resonance,
   and the trachea's resonance at c/4L (a *Long trachea* puts it at 715 Hz).
-* **Turbulence.** *Turbulent, near onset* breathes just past the onset with
-  noisy flow: the swing wanders and rasps.
+* **Turbulence.** *Barely past a Hopf onset, in rough air* breathes just
+  past the onset with noisy flow: the swing wanders and rasps.
 
 ## Files
 

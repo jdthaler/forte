@@ -535,7 +535,7 @@
    }
   },
   {
-   "name": "preset: Photons: each converts somewhere new",
+   "name": "preset: Photons of 62.5 GeV: two keys for a Higgs boson",
    "preset": 1,
    "seconds": 1.6,
    "events": [
@@ -552,29 +552,29 @@
     ]
    ],
    "summary": {
-    "peak": -16.6,
-    "rms": -31.33,
+    "peak": -16.95,
+    "rms": -31.4,
     "env": [
-     -26.68,
-     -27.94,
-     -28.41,
-     -28.94,
-     -29.48,
-     -29.95,
-     -30.44,
-     -30.96,
-     -31.43,
-     -31.91,
-     -40.51,
-     -69.5,
-     -98.4,
+     -26.83,
+     -28.01,
+     -28.47,
+     -29,
+     -29.53,
+     -30,
+     -30.48,
+     -31,
+     -31.47,
+     -31.94,
+     -40.54,
+     -69.51,
+     -98.41,
      -120,
      -120,
      -120
     ],
     "partial": 261.672,
-    "centroid": 444,
-    "decay": -5.02
+    "centroid": 431,
+    "decay": -4.97
    }
   },
   {
@@ -707,8 +707,567 @@
    }
   },
   {
-   "name": "preset: Off the axis: the crystal bends",
+   "name": "preset: ALICE’s photons from a fireball",
    "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.33,
+    "rms": -30.26,
+    "env": [
+     -26.51,
+     -27.83,
+     -28.26,
+     -27.78,
+     -27.75,
+     -28.24,
+     -29.12,
+     -29.06,
+     -29.17,
+     -29.96,
+     -38.49,
+     -59.58,
+     -68.65,
+     -76.02,
+     -83.23,
+     -90.52
+    ],
+    "partial": 261.837,
+    "centroid": 522,
+    "decay": -2.13
+   }
+  },
+  {
+   "name": "preset: The proton’s radius: 2.2 GeV electrons",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.62,
+    "rms": -31.44,
+    "env": [
+     -26.07,
+     -27.78,
+     -28.4,
+     -29.07,
+     -29.76,
+     -30.34,
+     -30.97,
+     -31.63,
+     -32.19,
+     -32.77,
+     -42.09,
+     -71.43,
+     -100.44,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 420,
+    "decay": -6.35
+   }
+  },
+  {
+   "name": "preset: HL-LHC pile-up: 200 extra hits a second",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.95,
+    "rms": -31.15,
+    "env": [
+     -26.68,
+     -28.11,
+     -28.64,
+     -28.59,
+     -29.09,
+     -29.92,
+     -29.74,
+     -30.57,
+     -30.94,
+     -31.47,
+     -38.99,
+     -53.2,
+     -60.54,
+     -66.57,
+     -72.48,
+     -78.04
+    ],
+    "partial": 261.648,
+    "centroid": 437,
+    "decay": -4.02
+   }
+  },
+  {
+   "name": "preset: A pad from pile-up: photons bow the crystal",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.69,
+    "rms": -27,
+    "env": [
+     -25.16,
+     -25.98,
+     -25.92,
+     -26.25,
+     -25.65,
+     -25.54,
+     -26.71,
+     -26.89,
+     -26.34,
+     -26.25,
+     -26.72,
+     -28.21,
+     -29.32,
+     -30.46,
+     -31.58,
+     -31.94
+    ],
+    "partial": 261.658,
+    "centroid": 322,
+    "decay": -1.03
+   }
+  },
+  {
+   "name": "preset: A music box: gentle hits, bright crystals",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.06,
+    "rms": -26.8,
+    "env": [
+     -22.12,
+     -22.92,
+     -23.66,
+     -24.44,
+     -25.1,
+     -25.83,
+     -26.48,
+     -27.2,
+     -27.83,
+     -28.52,
+     -30.86,
+     -34.86,
+     -38.35,
+     -41.5,
+     -44.23,
+     -46.79
+    ],
+    "partial": 522.241,
+    "centroid": 776,
+    "decay": -7.01
+   }
+  },
+  {
+   "name": "preset: A harp: notes that ring on after you let go",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.67,
+    "rms": -38.69,
+    "env": [
+     -32.93,
+     -34.31,
+     -35.44,
+     -36.5,
+     -37.55,
+     -38.45,
+     -39.36,
+     -40.26,
+     -41.11,
+     -41.95,
+     -43.47,
+     -45.81,
+     -47.9,
+     -50.29,
+     -52.27,
+     -54.49
+    ],
+    "partial": 261.672,
+    "centroid": 537,
+    "decay": -9.66
+   }
+  },
+  {
+   "name": "preset: Wooden bars: Q 100 in a stubby crystal",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.38,
+    "rms": -34.76,
+    "env": [
+     -23.27,
+     -32.64,
+     -41,
+     -48.46,
+     -56.15,
+     -63.59,
+     -70.73,
+     -78.14,
+     -85.25,
+     -92.39,
+     -102.4,
+     -118.33,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.65,
+    "centroid": 307,
+    "decay": -74.79
+   }
+  },
+  {
+   "name": "preset: Singing bowls: off the axis at Q 20,000",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.99,
+    "rms": -22.13,
+    "env": [
+     -20.83,
+     -21.12,
+     -21.75,
+     -21.06,
+     -21.9,
+     -21.19,
+     -21.82,
+     -21.42,
+     -21.49,
+     -21.77,
+     -21.86,
+     -23.16,
+     -23.2,
+     -24.66,
+     -24.61,
+     -25.56
+    ],
+    "partial": 73.551,
+    "centroid": 240,
+    "decay": -0.3
+   }
+  },
+  {
+   "name": "preset: A toy piano: a stubby crystal, struck off-centre",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.71,
+    "rms": -41.23,
+    "env": [
+     -33.56,
+     -36.38,
+     -37.85,
+     -39.37,
+     -40.86,
+     -42.29,
+     -43.74,
+     -45.18,
+     -46.6,
+     -47.99,
+     -55,
+     -74.54,
+     -94.02,
+     -113.58,
+     -120,
+     -120
+    ],
+    "partial": 261.671,
+    "centroid": 467,
+    "decay": -14.61
+   }
+  },
+  {
+   "name": "preset: A hollow bass: 10 TeV, the piezo in the middle",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.98,
+    "rms": -32.82,
+    "env": [
+     -26.08,
+     -28.09,
+     -29.29,
+     -30.5,
+     -31.74,
+     -32.91,
+     -34.09,
+     -35.32,
+     -36.49,
+     -37.67,
+     -48.95,
+     -97.52,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 339,
+    "decay": -12.01
+   }
+  },
+  {
+   "name": "preset: Hail on a glass bar: pions and pile-up",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.4,
+    "rms": -34.48,
+    "env": [
+     -28.87,
+     -32.08,
+     -34.46,
+     -34.24,
+     -36,
+     -35.91,
+     -34.15,
+     -33.12,
+     -33.25,
+     -31.43,
+     -34.94,
+     -40.66,
+     -44.08,
+     -47.79,
+     -50.53,
+     -53.29
+    ],
+    "partial": 294.779,
+    "centroid": 574,
+    "decay": -0.13
+   }
+  },
+  {
+   "name": "preset: Needles: long, thin crystals hit on the crack",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -24.19,
+    "rms": -43.74,
+    "env": [
+     -38.98,
+     -39.92,
+     -40.79,
+     -41.43,
+     -42.12,
+     -42.81,
+     -42.98,
+     -43.81,
+     -44,
+     -44.35,
+     -51.28,
+     -56.97,
+     -62.3,
+     -65.13,
+     -68.62,
+     -71.96
+    ],
+    "partial": 523.179,
+    "centroid": 842,
+    "decay": -5.83
+   }
+  },
+  {
+   "name": "preset: Dry stab: hardly any ring, all harmonics",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.15,
+    "rms": -40.9,
+    "env": [
+     -29.19,
+     -40.96,
+     -49.37,
+     -56.79,
+     -64.03,
+     -71.14,
+     -78.29,
+     -85.47,
+     -92.57,
+     -99.7,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.65,
+    "centroid": 503,
+    "decay": -73.02
+   }
+  },
+  {
+   "name": "preset: Off the axis: the crystal bends",
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -751,7 +1310,7 @@
   },
   {
    "name": "preset: On the crack: two crystals share",
-   "preset": 6,
+   "preset": 19,
    "seconds": 1.6,
    "events": [
     [
@@ -793,8 +1352,94 @@
    }
   },
   {
+   "name": "preset: Pions, off the axis: every note another clank",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.1,
+    "rms": -30.86,
+    "env": [
+     -25.49,
+     -26.86,
+     -28.1,
+     -28.92,
+     -29.44,
+     -30,
+     -30.6,
+     -31.06,
+     -31.57,
+     -32.11,
+     -36.33,
+     -43.17,
+     -47.66,
+     -51.37,
+     -54.93,
+     -58.45
+    ],
+    "partial": 81.184,
+    "centroid": 366,
+    "decay": -6.35
+   }
+  },
+  {
+   "name": "preset: Soft pions at the crystal’s side",
+   "preset": 21,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -24.12,
+    "rms": -39.27,
+    "env": [
+     -34.01,
+     -34.93,
+     -36.18,
+     -36.9,
+     -37.74,
+     -38.56,
+     -39.05,
+     -39.83,
+     -40.38,
+     -40.79,
+     -47.92,
+     -58.56,
+     -65.17,
+     -70.75,
+     -76.48,
+     -82.39
+    ],
+    "partial": 522.24,
+    "centroid": 641,
+    "decay": -7.58
+   }
+  },
+  {
    "name": "preset: Narrow crystals: the shower spreads",
-   "preset": 7,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -837,7 +1482,7 @@
   },
   {
    "name": "preset: Short crystal: the shower leaks",
-   "preset": 8,
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -879,94 +1524,8 @@
    }
   },
   {
-   "name": "preset: Pile-up: the collisions keep coming",
-   "preset": 9,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.03,
-    "rms": -30.37,
-    "env": [
-     -25.56,
-     -27.39,
-     -28.13,
-     -28.14,
-     -28.26,
-     -28.68,
-     -28.98,
-     -29.65,
-     -30.65,
-     -30.64,
-     -40.08,
-     -58.3,
-     -66.93,
-     -72.75,
-     -78.48,
-     -84.35
-    ],
-    "partial": 261.711,
-    "centroid": 459,
-    "decay": -3.97
-   }
-  },
-  {
-   "name": "preset: Accelerometer: the harmonics alone",
-   "preset": 10,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -17.15,
-    "rms": -31.79,
-    "env": [
-     -26.36,
-     -27.48,
-     -28.47,
-     -29.37,
-     -30.21,
-     -31.01,
-     -31.71,
-     -32.49,
-     -33.15,
-     -33.79,
-     -43.46,
-     -73.19,
-     -102.2,
-     -120,
-     -120,
-     -120
-    ],
-    "partial": 522.24,
-    "centroid": 794,
-    "decay": -8.05
-   }
-  },
-  {
-   "name": "preset: A long crystal (50 X₀): nothing leaks",
-   "preset": 11,
+   "name": "preset: A long crystal (50 X₀): bright, nothing leaks",
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -1008,8 +1567,8 @@
    }
   },
   {
-   "name": "preset: A lossy crystal (Q 200): short notes",
-   "preset": 12,
+   "name": "preset: Tuned bar: bends at the note, 1 : 2.76",
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1025,34 +1584,335 @@
     ]
    ],
    "summary": {
-    "peak": -15.06,
-    "rms": -37.44,
+    "peak": -12.01,
+    "rms": -24.48,
     "env": [
-     -26.98,
-     -32.89,
-     -36.74,
-     -40.51,
-     -44.18,
-     -47.75,
-     -51.33,
-     -54.94,
-     -58.48,
-     -62.04,
-     -72.75,
-     -104.62,
+     -20.25,
+     -21.02,
+     -21.5,
+     -21.99,
+     -22.53,
+     -23,
+     -23.48,
+     -24.01,
+     -24.48,
+     -24.95,
+     -33.58,
+     -62.53,
+     -91.51,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.65,
+    "centroid": 528,
+    "decay": -4.97
+   }
+  },
+  {
+   "name": "preset: Woody knock: the tuned bar with Q = 120",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.13,
+    "rms": -33.49,
+    "env": [
+     -22.6,
+     -29.04,
+     -34.96,
+     -40.91,
+     -46.91,
+     -52.82,
+     -58.77,
+     -64.77,
+     -70.7,
+     -76.64,
+     -89.07,
+     -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 261.666,
-    "centroid": 358,
-    "decay": -36.45
+    "partial": 261.634,
+    "centroid": 300,
+    "decay": -59.54
+   }
+  },
+  {
+   "name": "preset: Sub-octave bar: bends an octave below the note",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.06,
+    "rms": -23.86,
+    "env": [
+     -19.4,
+     -20.91,
+     -21.34,
+     -21.65,
+     -22.04,
+     -22.38,
+     -22.76,
+     -23.12,
+     -23.45,
+     -23.81,
+     -29.82,
+     -45.19,
+     -59.86,
+     -74.4,
+     -88.84,
+     -103.29
+    ],
+    "partial": 130.849,
+    "centroid": 313,
+    "decay": -3.61
+   }
+  },
+  {
+   "name": "preset: Slender crystals beside the beam (CLAS12)",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.49,
+    "rms": -31.25,
+    "env": [
+     -26.18,
+     -27.97,
+     -28.51,
+     -29.1,
+     -29.62,
+     -30.1,
+     -30.57,
+     -31.02,
+     -31.36,
+     -31.71,
+     -37.71,
+     -45.22,
+     -50.02,
+     -54.54,
+     -59.01,
+     -63.47
+    ],
+    "partial": 261.673,
+    "centroid": 355,
+    "decay": -4.9
+   }
+  },
+  {
+   "name": "preset: The CMS endcap: a wider, shorter crystal",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.54,
+    "rms": -30.84,
+    "env": [
+     -26.15,
+     -27.44,
+     -27.93,
+     -28.43,
+     -28.98,
+     -29.46,
+     -29.94,
+     -30.48,
+     -30.96,
+     -31.43,
+     -40.05,
+     -69.09,
+     -98.1,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 405,
+    "decay": -5.05
+   }
+  },
+  {
+   "name": "preset: Hardly any loss (Q = 20 000): notes that hang",
+   "preset": 30,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.51,
+    "rms": -28.41,
+    "env": [
+     -26.32,
+     -27.22,
+     -27.18,
+     -27.26,
+     -27.35,
+     -27.37,
+     -27.41,
+     -27.48,
+     -27.52,
+     -27.56,
+     -28.37,
+     -30.05,
+     -31.49,
+     -33.15,
+     -34.54,
+     -36.04
+    ],
+    "partial": 261.673,
+    "centroid": 436,
+    "decay": -0.48
+   }
+  },
+  {
+   "name": "preset: Accelerometer: the harmonics alone",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.15,
+    "rms": -31.79,
+    "env": [
+     -26.36,
+     -27.48,
+     -28.47,
+     -29.37,
+     -30.21,
+     -31.01,
+     -31.71,
+     -32.49,
+     -33.15,
+     -33.79,
+     -43.46,
+     -73.19,
+     -102.2,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 522.24,
+    "centroid": 794,
+    "decay": -8.05
+   }
+  },
+  {
+   "name": "preset: Low energy on an accelerometer: thin and glassy",
+   "preset": 32,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -4.72,
+    "rms": -27.27,
+    "env": [
+     -18.23,
+     -21.56,
+     -24.55,
+     -27.26,
+     -29.78,
+     -32.08,
+     -34.21,
+     -36.2,
+     -38.05,
+     -39.76,
+     -50.4,
+     -82.51,
+     -111.95,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 783.162,
+    "centroid": 1039,
+    "decay": -23.43
    }
   },
   {
    "name": "preset: Piezo at the middle: the even harmonics silent",
-   "preset": 13,
+   "preset": 33,
    "seconds": 1.6,
    "events": [
     [
@@ -1091,6 +1951,92 @@
     "partial": 261.673,
     "centroid": 371,
     "decay": -4.81
+   }
+  },
+  {
+   "name": "preset: Piezo at a third: the 3rd and 6th harmonics silent",
+   "preset": 34,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.81,
+    "rms": -31.02,
+    "env": [
+     -25.78,
+     -27.12,
+     -27.83,
+     -28.58,
+     -29.3,
+     -29.97,
+     -30.65,
+     -31.32,
+     -31.95,
+     -32.58,
+     -41.8,
+     -71.65,
+     -100.58,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 522.24,
+    "centroid": 505,
+    "decay": -6.92
+   }
+  },
+  {
+   "name": "preset: TeV shower, piezo mid-bar: nearly a pure tone",
+   "preset": 35,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.89,
+    "rms": -31.01,
+    "env": [
+     -26.5,
+     -27.65,
+     -28.11,
+     -28.6,
+     -29.12,
+     -29.57,
+     -30.04,
+     -30.57,
+     -31.02,
+     -31.48,
+     -40.09,
+     -69,
+     -98.01,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.672,
+    "centroid": 330,
+    "decay": -4.84
    }
   }
  ]

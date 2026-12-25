@@ -98,30 +98,74 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::plasmapause, 6}};
-inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::plasmapause, 3}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::ducts, 5}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::echo, 0.8}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::receiver, 1}, {p::echo, 0.6}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::travel, 1}, {p::sferic, 0.6}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::density, 0.05}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::chorus, 10}, {p::sferic, 0.1}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::sferic, 1}, {p::distance, 7000}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::iono, 70}};
-inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::density, 5}};
+inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::density, 0.01}, {p::sferic, 0}, {p::echo, 0}, {p::release, 0.2}};
+inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::density, 10}, {p::receiver, 1}, {p::sferic, 0}, {p::release, 6}, {p::ducts, 3}, {p::spread, 0.01}, {p::echo, 0.6}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::sferic, 0.9}, {p::distance, 500}, {p::chorus, 18}, {p::element, 0.2}, {p::density, 0.3}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::density, 10}, {p::ducts, 3}, {p::spread, 0.006}, {p::echo, 0.9}, {p::release, 8}, {p::sferic, 0.4}, {p::distance, 6000}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::density, 0.04}, {p::echo, 0}, {p::sferic, 0.12}, {p::distance, 300}, {p::release, 0.6}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::ducts, 2}, {p::spread, 0.002}, {p::density, 2}, {p::sferic, 0}, {p::release, 2}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::ducts, 5}, {p::spread, 0.002}, {p::sferic, 0}, {p::density, 3}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::plasmapause, 8}, {p::sferic, 0}, {p::echo, 0}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::receiver, 1}, {p::sferic, 0.8}, {p::distance, 300}, {p::echo, 0.7}, {p::release, 4}, {p::plasmapause, 8}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::ducts, 3}, {p::spread, 0.03}, {p::echo, 0.5}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::echo, 0.85}, {p::density, 0.15}, {p::release, 3}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::density, 0.012}, {p::echo, 0.93}, {p::sferic, 0}, {p::release, 6}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::density, 0.01}, {p::sferic, 0}, {p::echo, 0.9}, {p::release, 4}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::density, 0.01}, {p::sferic, 0}, {p::echo, 0.9}, {p::release, 4}, {p::receiver, 1}};
+inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::receiver, 1}, {p::echo, 0.6}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::ducts, 5}};
+inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::ducts, 5}, {p::spread, 0.05}, {p::density, 0.6}, {p::echo, 0}, {p::sferic, 0.15}, {p::release, 3}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::density, 0.05}, {p::ducts, 5}, {p::spread, 0.05}, {p::sferic, 0}, {p::echo, 0.5}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::travel, 1}, {p::sferic, 0.6}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::density, 0.05}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::density, 5}};
+inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::density, 10}, {p::receiver, 1}, {p::sferic, 0}, {p::release, 0.6}, {p::echo, 0}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::plasmapause, 9}, {p::sferic, 0.1}, {p::echo, 0.5}, {p::release, 2.5}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::sferic, 1}, {p::distance, 7000}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::travel, 1}, {p::sferic, 1}, {p::density, 10}, {p::distance, 6000}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::travel, 1}, {p::sferic, 1}, {p::density, 10}, {p::distance, 6000}, {p::iono, 70}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::travel, 1}, {p::sferic, 1}, {p::distance, 6000}, {p::iono, 87}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::chorus, 10}, {p::sferic, 0.1}};
+inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::chorus, 22}, {p::element, 0.12}, {p::sferic, 0}, {p::plasmapause, 4}};
+inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::chorus, 6}, {p::element, 0.45}, {p::sferic, 0}, {p::plasmapause, 4}};
+inline const PresetValue kPreset31[] = {{p::liftOn, 0}, {p::chorus, 4}, {p::element, 2}, {p::sferic, 0}, {p::release, 3}, {p::echo, 0}};
+inline const PresetValue kPreset32[] = {{p::liftOn, 0}, {p::chorus, 35}, {p::element, 0.06}, {p::sferic, 0}, {p::release, 0.3}};
+inline const PresetValue kPreset33[] = {{p::liftOn, 0}, {p::chorus, 30}, {p::element, 0.08}, {p::sferic, 0}, {p::density, 0.01}};
 inline const Preset kPresets[] = {
   {"Whistlers at night (Kp 2)", kPreset0, 1},
-  {"Quiet week: the plasmasphere out to L = 6", kPreset1, 2},
-  {"Magnetic storm: the plasmapause at L = 3", kPreset2, 2},
-  {"Multi-path: five ducts", kPreset3, 2},
-  {"Echo train", kPreset4, 2},
-  {"Near the lightning: two-hop whistlers", kPreset5, 3},
-  {"Real travel time: the crack, then the whistler", kPreset6, 3},
-  {"Thin plasma: quick whistlers", kPreset7, 2},
-  {"Dawn chorus", kPreset8, 3},
-  {"Distant storms: long tweeks", kPreset9, 3},
-  {"By day: a low ionosphere (70 km), higher tweeks", kPreset10, 2},
-  {"Dense plasma: slow, drawn-out whistlers", kPreset11, 2},
+  {"Zaps: hardly any plasma, over in a blink", kPreset1, 5},
+  {"Slow, crossing glides, like whales", kPreset2, 8},
+  {"A crack, a fall and a flock of birds", kPreset3, 6},
+  {"A sinking ending: dense plasma, eight-second fade", kPreset4, 8},
+  {"Falling toms: thin plasma, low keys", kPreset5, 6},
+  {"A doubled glide: two ducts a hair apart", kPreset6, 6},
+  {"Five ducts close together: a shimmer", kPreset7, 5},
+  {"Field telephones of 1914–18: the whistle alone", kPreset8, 4},
+  {"Storey’s long whistlers, Cambridge 1953", kPreset9, 7},
+  {"Halley, Antarctica: three whistlers at once", kPreset10, 4},
+  {"Echo train: hold the key", kPreset11, 4},
+  {"Echoes up and down the line: quicker up high", kPreset12, 5},
+  {"Echoes at 1, 3, 5 hops: at the far end", kPreset13, 5},
+  {"Echoes at 2, 4, 6 hops: near the lightning", kPreset14, 6},
+  {"Near the lightning: two-hop whistlers", kPreset15, 3},
+  {"Multi-path: five ducts", kPreset16, 2},
+  {"A strum of ducts: five whistlers, one by one", kPreset17, 7},
+  {"Five ducts far apart: a chord that scatters", kPreset18, 6},
+  {"Real travel time: the crack, then the whistler", kPreset19, 3},
+  {"Thin plasma: quick whistlers", kPreset20, 2},
+  {"Dense plasma: slow, drawn-out whistlers", kPreset21, 2},
+  {"Dense plasma, two hops: notes that hold pitch", kPreset22, 6},
+  {"Plasmapause at L = 9: slow above A4, quick below", kPreset23, 5},
+  {"Distant storms: long tweeks", kPreset24, 3},
+  {"Tweeks alone: the lightning’s ping on 1.76 kHz", kPreset25, 5},
+  {"Tweeks alone, ionosphere at 70 km: a third higher", kPreset26, 6},
+  {"Tweeks: 6,000 km under the night sky", kPreset27, 5},
+  {"Dawn chorus", kPreset28, 3},
+  {"Night chorus: elements of 0.12 s", kPreset29, 5},
+  {"Day-side chorus: slower, longer calls", kPreset30, 5},
+  {"Slow risers: chorus elements two seconds long", kPreset31, 6},
+  {"Frogs and crickets: short, crowded chorus", kPreset32, 5},
+  {"Dawn chorus as birdsong: short, quick chirps", kPreset33, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::ducts}, {109, p::echo}, {111, p::density}, {113, p::sferic}, {114, p::chorus}};
@@ -140,7 +184,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Lightning’s radio crack, drawn out along the Earth’s magnetic field into falling tones: every key a field line, its whistler’s nose the note.", .auSubtype = "Whis",
     .vst3Id = {0x70, 0xb9, 0x5b, 0x48, 0x9d, 0x58, 0xaa, 0x03, 0x12, 0x9b, 0x7d, 0x12, 0xe0, 0xb0, 0xa0, 0x5d},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 34,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::chorus, .modWheelMax = 20,

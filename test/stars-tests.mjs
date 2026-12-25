@@ -453,7 +453,7 @@ test('level: a forte note peaks at 0.1–0.5 across the compass at 44.1 and 48 k
   const c4 = stereoPeak(P(), [36, 43, 48, 52].map((k) => [0, 'on', k, 1]), 2), c6 = stereoPeak(P(), [60, 64, 67, 72, 76, 79].map((k) => [0, 'on', k, 1]), 2);
   console.log(`         forte peaks ${Math.min(...pk).toFixed(2)}–${Math.max(...pk).toFixed(2)}; chords ${c4.toFixed(2)}, ${c6.toFixed(2)}`);
   assert.ok(c4 < 1 && c6 < 1, `chords ${c4.toFixed(3)}, ${c6.toFixed(3)}`);
-  const phrase = (p) => { const x = run(p, [48, 55, 60, 64, 67].map((k, i) => [0.15 * i, 'on', k, 0.7]), 2.5); return 10 * Math.log10(msOf(x, FS)); };
+  const phrase = (p) => { const x = run(p, [48, 55, 60, 64, 67].map((k, i) => [0.15 * i, 'on', k, 0.7]), 2.5); return 10 * Math.log10(msOf(x)); };
   const ref = phrase(P());
   for (const pr of PRESETS) { const d = phrase(P(pr.p)) - ref; assert.ok(Math.abs(d) < 10, `${pr.name}: ${d.toFixed(1)} dB`); }
 });

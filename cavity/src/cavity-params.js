@@ -5,6 +5,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (d) => (v) => `${(v * 100).toFixed(d)} %`;
 const sec = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
@@ -86,16 +87,50 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'TESLA nine-cell at 2 K', p: {} },
-  { name: 'A single pillbox cell', p: { cells: 1 } },
-  { name: 'Wide passband: strong coupling', p: { coupling: 0.05, cells: 7 } },
-  { name: 'Out of step: the passband beats', p: { beta: 0.8, offset: 0.05 } },
-  { name: 'Slow protons (β = 0.61)', p: { beta: 0.61, betag: 0.61, cells: 6 } },
-  { name: 'No HOM couplers: a bright bell', p: { qhom: 1e11, offset: 0.35, bunch: 0.02 } },
-  { name: 'Warm: liquid helium at 4.2 K', p: { temp: 4.2 } },
-  { name: 'Beam loading to a quench', p: { current: 1, quench: 1.2, lorentz: 0.5, recovery: 0.6 } },
-  { name: 'Lorentz detuning, ringing walls', p: { lorentz: 30, mech: 5 } },
-  { name: 'Read at the far end: the transmitted power alone', p: { probe: 'far' } },
-  { name: 'Long bunches: only the lowest modes', p: { bunch: 0.25 } },
-  { name: 'Far off the axis: the dipole band rings', p: { offset: 0.5 } },
+  ...under('Real cavities', [
+    { name: 'TESLA nine-cell at 2 K', p: {} },
+    { name: 'CEBAF’s five cells: every third wave filled', p: { cells: 5, coupling: 0.0309, current: 0.7, spacing: 3, bunch: 0.03, offset: 0.1 } },
+    { name: 'Cornell’s eleven cells, 1975: a jangling bell', p: { cells: 11, coupling: 0.047, offset: 0.25, bunch: 0.02, qhom: 3e9 } },
+    { name: 'Four cells at 4.5 K, as in LEP: a short bell', p: { cells: 4, temp: 4.5, bunch: 0.012, offset: 0.05, qhom: 1e9 } },
+    { name: 'LEP2’s cavity: the walls shake the note', p: { cells: 4, lorentz: 60, mech: 3, current: 0.7, spacing: 1, probe: 'far' } },
+    { name: 'KEKB’s one-cell cavity: a tick', p: { cells: 1, qhom: 1000000, qext: 2e7, release: 1e7, bunch: 0.01, offset: 0.3 } },
+    { name: 'Protons too slow: Oak Ridge’s first cells', p: { cells: 6, betag: 0.61, beta: 0.55, coupling: 0.0153, bunch: 0.03, probe: 'far' } },
+    { name: 'Oak Ridge’s proton cavity, in step (β = 0.61)', p: { cells: 6, betag: 0.61, beta: 0.61, coupling: 0.0153, bunch: 0.03, probe: 'far', current: 0.2, spacing: 2 } },
+    { name: 'Dark SRF, Q = 3×10¹⁰: rings on after the key', p: { cells: 1, qext: 1e11, qhom: 1e11, temp: 1.6, release: 3e8, bunch: 0.04, offset: 0 } },
+    { name: 'An energy-recovery linac: every wave filled', p: { cells: 7, coupling: 0.022, current: 0.3, spacing: 1, qhom: 1000000, quench: 6 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Paired bells: two cells that beat', p: { cells: 2, coupling: 0.045, beta: 0.72, offset: 0, qext: 3e9, release: 2e8, bunch: 0.05 } },
+    { name: 'Toy celesta: one short cell, a short bunch', p: { cells: 1, beta: 0.4, betag: 0.4, bunch: 0.01, offset: 0.35, qext: 6e8, qhom: 4e8, release: 1e8 } },
+    { name: 'Dry mallet: an overcoupled pillbox', p: { cells: 1, qext: 1.2e8, qhom: 2000000, bunch: 0.04, offset: 0.2, lorentz: 0, release: 1e8 } },
+    { name: 'Open strings: nothing is damped on release', p: { release: 1e9, bunch: 0.05, qhom: 3e7, cells: 5 } },
+    { name: 'A gong of trapped modes', p: { cells: 12, beta: 0.55, qhom: 1e11, qext: 3e9, bunch: 0.015, offset: 0.45, coupling: 0.03, release: 3e8 } },
+    { name: 'Damp drum: niobium at 7 K', p: { temp: 7, cells: 2, bunch: 0.08, offset: 0.1, lorentz: 60, mech: 25 } },
+    { name: 'Beam loading in step: a note swells and holds', p: { current: 0.6, spacing: 1, qext: 4e8, quench: 6, lorentz: 0, offset: 0, bunch: 0.12 } },
+    { name: 'Stutter: it quenches and climbs back', p: { current: 1, spacing: 2, quench: 1.1, recovery: 0.05, bunch: 0.05, lorentz: 0, release: 1e7 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'A single pillbox cell', p: { cells: 1 } },
+    { name: 'Strong coupling, out of step: a semitone cluster', p: { cells: 10, coupling: 0.06, beta: 0.78, offset: 0, qhom: 5000000, qext: 3e9 } },
+    { name: 'Twelve cells, wide open and out of step: a cloud', p: { cells: 12, coupling: 0.06, beta: 0.75, qhom: 1e10, offset: 0.4, bunch: 0.02 } },
+    { name: 'Two cells: the field swaps from ear to ear', p: { cells: 2, coupling: 0.02, beta: 0.667, offset: 0, bunch: 0.1 } },
+    { name: 'No HOM couplers: a bright bell', p: { qhom: 1e11, offset: 0.35, bunch: 0.02 } },
+  ]),
+  ...under('The beam', [
+    { name: 'Out of step: the passband beats', p: { beta: 0.8, offset: 0.05 } },
+    { name: 'Long bunches: only the lowest modes', p: { bunch: 0.25 } },
+    { name: 'Far off the axis: the dipole band rings', p: { offset: 0.48, qhom: 3e9 } },
+    { name: 'At half the speed of light the note vanishes', p: { beta: 0.5, qhom: 1e11, bunch: 0.02, offset: 0.3 } },
+    { name: 'At a third of the speed of light it comes back', p: { beta: 0.3333, qhom: 1e11, bunch: 0.02, offset: 0.3 } },
+    { name: 'A bunch every third period: undertones', p: { current: 1, spacing: 3, qext: 3e7, qhom: 1e7, quench: 6, lorentz: 0, bunch: 0.02 } },
+  ]),
+  ...under('The walls: heat, force and quench', [
+    { name: 'Warm: liquid helium at 4.2 K', p: { temp: 4.2 } },
+    { name: '9 K, just short of normal metal: a wooden bar', p: { temp: 9, offset: 0.35, bunch: 0.02 } },
+    { name: 'Soft walls: each strike sags and climbs back', p: { lorentz: 60, mech: 1.5, bunch: 0.1, offset: 0, cells: 3, release: 2e8 } },
+    { name: 'Soft walls: a gong whose pitch climbs', p: { cells: 7, lorentz: 60, mech: 2.5, offset: 0.45, bunch: 0.025, qhom: 2e9, coupling: 0.03 } },
+    { name: 'Beam loading to a quench', p: { current: 1, quench: 1.2, lorentz: 0.5, recovery: 0.6 } },
+    { name: 'On the edge of a quench: a stutter', p: { current: 1, spacing: 1, quench: 0.5, recovery: 0.08, lorentz: 0.5 } },
+    { name: 'Beam against walls: the note shakes itself', p: { current: 0.7, spacing: 1, quench: 6, lorentz: 25, mech: 5 } },
+  ]),
 ];

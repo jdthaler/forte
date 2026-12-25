@@ -50,7 +50,7 @@ A narrow state, here the η′, takes the whole time to grow: a swell, which the
   {
     title: 'A keyboard of weak decays',
     views: ['Lines', 'Decay law'],
-    preset: 'Sargent’s rule: Γ ∝ M⁵, a bass that rings under a treble of ticks',
+    preset: 'Sargent’s rule, Γ ∝ M⁵: ringing bass, ticking top',
     play: [run('A1 A2 A3 A4 A5 A6', { step: 0.7, dur: 6, vel: 0.8 }), { at: 0, pedal: true }, { at: 9, pedal: false }],
     text: `How should the width change from key to key? Until now Γ/M was the same on every key. But a weak decay’s rate grows as the **fifth power** of the energy it releases (Sargent’s rule: it is why the muon lives two millionths of a second and the tau 0.3 trillionths).
 

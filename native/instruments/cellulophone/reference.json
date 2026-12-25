@@ -621,7 +621,7 @@
    }
   },
   {
-   "name": "preset: Hautbois",
+   "name": "preset: Hautbois: a thin, nasal reed",
    "preset": 3,
    "seconds": 1.6,
    "events": [
@@ -707,7 +707,7 @@
    }
   },
   {
-   "name": "preset: Violon",
+   "name": "preset: Violon: every harmonic, bright and buzzing",
    "preset": 5,
    "seconds": 1.6,
    "events": [
@@ -879,8 +879,481 @@
    }
   },
   {
-   "name": "preset: In tune: a disc sixteen times as fine",
+   "name": "preset: Electric vibes: a sine that fades and throbs",
    "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.58,
+    "rms": -24.24,
+    "env": [
+     -21.59,
+     -20.49,
+     -23.97,
+     -20.14,
+     -25.92,
+     -20.41,
+     -25.84,
+     -21.26,
+     -24.43,
+     -22.77,
+     -47.86,
+     -108.79,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.709,
+    "centroid": 409,
+    "decay": -3.05
+   }
+  },
+  {
+   "name": "preset: Stage piano: a Flûte that dies away, warm valves",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.45,
+    "rms": -24.37,
+    "env": [
+     -20.97,
+     -22.21,
+     -20.73,
+     -23.52,
+     -20.95,
+     -24.26,
+     -21.69,
+     -24.23,
+     -22.84,
+     -24.02,
+     -42.62,
+     -106.72,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.239,
+    "centroid": 688,
+    "decay": -2.35
+   }
+  },
+  {
+   "name": "preset: Choir: Voix humaine on slow mirrors",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -7.2,
+    "rms": -17.98,
+    "env": [
+     -16.84,
+     -16.1,
+     -15.65,
+     -16.29,
+     -15.54,
+     -16.24,
+     -15.57,
+     -16.19,
+     -15.73,
+     -15.96,
+     -25.05,
+     -83.41,
+     -110.7,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.924,
+    "centroid": 1151,
+    "decay": 0.16
+   }
+  },
+  {
+   "name": "preset: String machine: a Violon that wanders",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -5.96,
+    "rms": -15.1,
+    "env": [
+     -14.35,
+     -12.69,
+     -13.52,
+     -12.65,
+     -13.2,
+     -13.19,
+     -12.67,
+     -13.55,
+     -12.67,
+     -13.19,
+     -20.54,
+     -84.68,
+     -111.97,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.799,
+    "centroid": 822,
+    "decay": -0.01
+   }
+  },
+  {
+   "name": "preset: Fuzz bass: Clarinette, valves at full drive",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -7.58,
+    "rms": -19.2,
+    "env": [
+     -17.04,
+     -17.27,
+     -17.25,
+     -17.24,
+     -17.24,
+     -17.25,
+     -17.25,
+     -17.25,
+     -17.19,
+     -17.2,
+     -25.98,
+     -53.01,
+     -80.3,
+     -107.59,
+     -120,
+     -120
+    ],
+    "partial": 261.254,
+    "centroid": 985,
+    "decay": 0.06
+   }
+  },
+  {
+   "name": "preset: Plucked and nasal: a short, bright Clarinette",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.89,
+    "rms": -28.78,
+    "env": [
+     -23.68,
+     -24.31,
+     -25.03,
+     -25.82,
+     -26.69,
+     -27.65,
+     -28.73,
+     -29.96,
+     -31.35,
+     -33.11,
+     -53.14,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.251,
+    "centroid": 701,
+    "decay": -9.95
+   }
+  },
+  {
+   "name": "preset: Musical box: short sine flashes",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.31,
+    "rms": -25.57,
+    "env": [
+     -18.81,
+     -19.87,
+     -21.15,
+     -22.54,
+     -24.25,
+     -26.49,
+     -29.35,
+     -33.7,
+     -42.12,
+     -92.05,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.795,
+    "centroid": 511,
+    "decay": -28.71
+   }
+  },
+  {
+   "name": "preset: Marimba of light: a sine, quickly damped",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.35,
+    "rms": -27.96,
+    "env": [
+     -18.3,
+     -21.19,
+     -25.5,
+     -33.88,
+     -83.88,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.236,
+    "centroid": 453,
+    "decay": -196.45
+   }
+  },
+  {
+   "name": "preset: Harp of light: notes that close like shutters",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.11,
+    "rms": -22.42,
+    "env": [
+     -17.52,
+     -18.14,
+     -18.8,
+     -19.5,
+     -20.28,
+     -21.16,
+     -22.14,
+     -23.19,
+     -24.46,
+     -25.91,
+     -42.18,
+     -106.94,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.252,
+    "centroid": 649,
+    "decay": -8.93
+   }
+  },
+  {
+   "name": "preset: Clavecin: narrow slots, plucked by a mirror",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.31,
+    "rms": -33.92,
+    "env": [
+     -26.66,
+     -27.98,
+     -29.41,
+     -31.12,
+     -33.28,
+     -36.17,
+     -40.6,
+     -49.1,
+     -94.68,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.249,
+    "centroid": 1597,
+    "decay": -71.03
+   }
+  },
+  {
+   "name": "preset: Voix humaine, pushed back: a closed-mouth choir",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.5,
+    "rms": -21.09,
+    "env": [
+     -19.67,
+     -18.71,
+     -19.57,
+     -18.45,
+     -19.8,
+     -18.39,
+     -19.74,
+     -18.52,
+     -19.27,
+     -18.93,
+     -32.28,
+     -103.04,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.236,
+    "centroid": 891,
+    "decay": -0.13
+   }
+  },
+  {
+   "name": "preset: In tune: a disc sixteen times as fine",
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -922,8 +1395,8 @@
    }
   },
   {
-   "name": "preset: Narrow slots: bright and faint",
-   "preset": 10,
+   "name": "preset: Clarinettes in meantone, on a disc cut to fit",
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -939,34 +1412,206 @@
     ]
    ],
    "summary": {
-    "peak": -18.26,
-    "rms": -27.18,
+    "peak": -7.79,
+    "rms": -15.61,
     "env": [
-     -25.27,
-     -25.14,
-     -25.15,
-     -25.15,
-     -25.14,
-     -25.13,
-     -25.16,
-     -25.15,
-     -25.13,
-     -25.15,
-     -39.7,
-     -102.61,
+     -13.86,
+     -13.59,
+     -13.58,
+     -13.53,
+     -13.58,
+     -13.57,
+     -13.54,
+     -13.58,
+     -13.55,
+     -13.54,
+     -26.46,
+     -91.09,
+     -118.38,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 263.366,
+    "centroid": 874,
+    "decay": 0.03
+   }
+  },
+  {
+   "name": "preset: A badly cut disc on a steady motor",
+   "preset": 22,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.37,
+    "rms": -19.19,
+    "env": [
+     -17.26,
+     -17.21,
+     -17.14,
+     -17.14,
+     -17.13,
+     -17.13,
+     -17.21,
+     -17.13,
+     -17.21,
+     -17.05,
+     -32.36,
+     -98.22,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 783.654,
-    "centroid": 1357,
-    "decay": 0.01
+    "partial": 261.232,
+    "centroid": 1040,
+    "decay": -0.02
+   }
+  },
+  {
+   "name": "preset: A motor that hunts: 20 ¢ each way, together",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.67,
+    "rms": -19.21,
+    "env": [
+     -17.32,
+     -17.18,
+     -17.19,
+     -17.16,
+     -17.15,
+     -17.17,
+     -17.15,
+     -17.16,
+     -17.16,
+     -17.18,
+     -31.55,
+     -98.29,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 263.911,
+    "centroid": 466,
+    "decay": 0.04
+   }
+  },
+  {
+   "name": "preset: A worn disc on a hunting motor",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.89,
+    "rms": -19.25,
+    "env": [
+     -17.32,
+     -17.26,
+     -17.19,
+     -17.21,
+     -17.18,
+     -17.19,
+     -17.23,
+     -17.2,
+     -17.24,
+     -17.15,
+     -32.01,
+     -97.14,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.059,
+    "centroid": 1191,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Falling to bits: worn slots, a lurching motor",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.82,
+    "rms": -21.94,
+    "env": [
+     -19.62,
+     -21.48,
+     -18.54,
+     -21.39,
+     -19.43,
+     -19.45,
+     -21.45,
+     -18.5,
+     -21.5,
+     -19.38,
+     -33.26,
+     -95.55,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 526.479,
+    "centroid": 1328,
+    "decay": -0.02
    }
   },
   {
    "name": "preset: Wide slots: dull and loud",
-   "preset": 11,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1008,8 +1653,352 @@
    }
   },
   {
+   "name": "preset: Key pushed right back: a flute turned to a reed",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.26,
+    "rms": -20.61,
+    "env": [
+     -18.72,
+     -18.57,
+     -18.58,
+     -18.58,
+     -18.58,
+     -18.58,
+     -18.57,
+     -18.49,
+     -18.57,
+     -18.56,
+     -34.72,
+     -107.27,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.255,
+    "centroid": 823,
+    "decay": 0.06
+   }
+  },
+  {
+   "name": "preset: Keys pushed back: a sine cut into flashes",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.48,
+    "rms": -20.49,
+    "env": [
+     -18.59,
+     -18.46,
+     -18.45,
+     -18.46,
+     -18.46,
+     -18.46,
+     -18.47,
+     -18.46,
+     -18.42,
+     -18.4,
+     -34.77,
+     -106.9,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.253,
+    "centroid": 551,
+    "decay": 0.02
+   }
+  },
+  {
+   "name": "preset: Slots half the pitch: every even harmonic gone",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -2.82,
+    "rms": -14.31,
+    "env": [
+     -11.98,
+     -12.38,
+     -12.35,
+     -12.38,
+     -12.38,
+     -12.36,
+     -12.37,
+     -12.37,
+     -12.38,
+     -12.37,
+     -21.13,
+     -76.59,
+     -103.87,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.254,
+    "centroid": 924,
+    "decay": -0.01
+   }
+  },
+  {
+   "name": "preset: Slots a third the pitch: the 3rd harmonic gone",
+   "preset": 30,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -5.14,
+    "rms": -14.69,
+    "env": [
+     -12.55,
+     -12.71,
+     -12.7,
+     -12.71,
+     -12.68,
+     -12.69,
+     -12.71,
+     -12.67,
+     -12.66,
+     -12.69,
+     -24.05,
+     -80.12,
+     -107.4,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.254,
+    "centroid": 814,
+    "decay": 0.06
+   }
+  },
+  {
+   "name": "preset: Slots nine-tenths open: bright as narrow ones",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -1.43,
+    "rms": -15.17,
+    "env": [
+     -11.78,
+     -13.51,
+     -13.5,
+     -13.5,
+     -13.48,
+     -13.5,
+     -13.51,
+     -13.5,
+     -13.44,
+     -13.46,
+     -17.68,
+     -71.6,
+     -98.87,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.254,
+    "centroid": 929,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Slow mirrors: a choir that swells in and out",
+   "preset": 32,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.46,
+    "rms": -21.7,
+    "env": [
+     -20.74,
+     -19.64,
+     -19.63,
+     -19.64,
+     -19.63,
+     -19.63,
+     -19.65,
+     -19.65,
+     -19.6,
+     -19.63,
+     -27.33,
+     -90.72,
+     -118,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 1306.07,
+    "centroid": 1398,
+    "decay": 0.02
+   }
+  },
+  {
+   "name": "preset: Flutter: the tremolo at 12 a second, full depth",
+   "preset": 33,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.74,
+    "rms": -23.86,
+    "env": [
+     -21.4,
+     -22.27,
+     -22.6,
+     -22.28,
+     -21.07,
+     -21.12,
+     -22.26,
+     -22.6,
+     -22.28,
+     -21.08,
+     -32.56,
+     -100.63,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.275,
+    "centroid": 1023,
+    "decay": -0.01
+   }
+  },
+  {
+   "name": "preset: Chopped light: the beam cut eight times a second",
+   "preset": 34,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.47,
+    "rms": -26.8,
+    "env": [
+     -26.11,
+     -24.2,
+     -23.84,
+     -24.24,
+     -26.16,
+     -26.1,
+     -24.26,
+     -23.84,
+     -24.21,
+     -26.22,
+     -34.94,
+     -102.98,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.302,
+    "centroid": 1148,
+    "decay": -0.01
+   }
+  },
+  {
    "name": "preset: Lamps on the Paris mains: a 100 Hz hum",
-   "preset": 12,
+   "preset": 35,
    "seconds": 1.6,
    "events": [
     [
@@ -1052,7 +2041,7 @@
   },
   {
    "name": "preset: A selenium cell (the one Toulon ruled out)",
-   "preset": 13,
+   "preset": 36,
    "seconds": 1.6,
    "events": [
     [
@@ -1094,8 +2083,8 @@
    }
   },
   {
-   "name": "preset: A worn disc on a hunting motor",
-   "preset": 14,
+   "name": "preset: Selenium and pure tones: a growl under chords",
+   "preset": 37,
    "seconds": 1.6,
    "events": [
     [
@@ -1111,34 +2100,34 @@
     ]
    ],
    "summary": {
-    "peak": -11.89,
-    "rms": -19.25,
+    "peak": -16.63,
+    "rms": -24.75,
     "env": [
-     -17.32,
-     -17.26,
-     -17.19,
-     -17.21,
-     -17.18,
-     -17.19,
-     -17.23,
-     -17.2,
-     -17.24,
-     -17.15,
-     -32.01,
-     -97.14,
-     -120,
+     -22.83,
+     -22.7,
+     -22.71,
+     -22.74,
+     -22.71,
+     -22.71,
+     -22.74,
+     -22.71,
+     -22.69,
+     -22.75,
+     -35.25,
+     -90.66,
+     -112.38,
      -120,
      -120,
      -120
     ],
-    "partial": 262.059,
-    "centroid": 1191,
-    "decay": 0
+    "partial": 261.691,
+    "centroid": 328,
+    "decay": 0.01
    }
   },
   {
    "name": "preset: Horn loudspeaker, driven hard",
-   "preset": 15,
+   "preset": 38,
    "seconds": 1.6,
    "events": [
     [
@@ -1181,7 +2170,7 @@
   },
   {
    "name": "preset: No loudspeaker: the amplifier’s output",
-   "preset": 16,
+   "preset": 39,
    "seconds": 1.6,
    "events": [
     [
@@ -1197,29 +2186,115 @@
     ]
    ],
    "summary": {
-    "peak": -9.05,
-    "rms": -19.24,
+    "peak": -17.32,
+    "rms": -28.58,
     "env": [
-     -16.18,
-     -17.54,
-     -17.54,
-     -17.53,
-     -17.5,
-     -17.51,
-     -17.54,
-     -17.52,
-     -17.53,
-     -17.52,
-     -21.33,
-     -47.5,
-     -74.78,
-     -102.07,
+     -25.02,
+     -27.05,
+     -27.07,
+     -27.04,
+     -27,
+     -27.05,
+     -27.06,
+     -27.06,
+     -27.06,
+     -27.05,
+     -28.88,
+     -54.98,
+     -82.26,
+     -109.55,
      -120,
      -120
     ],
     "partial": 261.254,
-    "centroid": 1505,
-    "decay": 0.02
+    "centroid": 2819,
+    "decay": -0.02
+   }
+  },
+  {
+   "name": "preset: Old film soundtrack: selenium, mains hum, a horn",
+   "preset": 40,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -24.82,
+    "rms": -35.13,
+    "env": [
+     -33.14,
+     -33.16,
+     -33.12,
+     -33.14,
+     -33.13,
+     -33.09,
+     -33.08,
+     -33.1,
+     -33.09,
+     -33.08,
+     -46.08,
+     -100.43,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.833,
+    "centroid": 1180,
+    "decay": 0.1
+   }
+  },
+  {
+   "name": "preset: All Toulon ruled out: selenium, mains, wear",
+   "preset": 41,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.59,
+    "rms": -30.39,
+    "env": [
+     -27.52,
+     -28.53,
+     -28.61,
+     -28.64,
+     -28.44,
+     -28.56,
+     -28.53,
+     -28.41,
+     -28.6,
+     -28.64,
+     -35.17,
+     -83.21,
+     -104.93,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.752,
+    "centroid": 654,
+    "decay": 0.09
    }
   }
  ]

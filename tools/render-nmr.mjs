@@ -46,7 +46,7 @@ const demos = [
   ['07-weak-magnets-lean-then-strong-ones', () => play(preset('Perfect shim'), 7, [...note(0.05, 21, 3.3), ...note(3.5, 81, 3.3)])],
   // a gradient: sinc fades; with a poor shim, diffusion takes the later echoes of a single π pulse
   ['08-a-gradient-and-diffusion', () => cat(
-    play(preset('A gradient'), 2.5, [...chord(0.05, [50, 57], 2.3)]),
+    play(P({ profile: 'gradient', shim: 30, t2: 3 }), 2.5, [...chord(0.05, [50, 57], 2.3)]),
     play(preset('Diffusion steals'), 2, [...note(0.05, 72, 1.8), [0.15, 'sus', true], [0.3, 'sus', false]]),
     play(preset('Diffusion steals'), 2, [...note(0.05, 72, 1.8), [0.45, 'sus', true], [0.6, 'sus', false]]))],
 ];

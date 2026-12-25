@@ -38,7 +38,7 @@ On a strong wind they speak at once, louder and brighter, and **a few cents flat
   {
     title: 'The bellows',
     views: ['The wind', 'Musette beats'],
-    preset: 'Pumped through the expression stop',
+    preset: 'Expression stop pumped under a voix céleste',
     play: [chord('C3 G3 E4 C5', { dur: 7 })],
     text: `A harmonium is pumped by the feet. Usually a **reservoir** smooths the strokes; with the *expression stop* drawn, the reeds blow straight from the pumping bellows, so the chord **swells with every stroke** (1.2 a second here).
 
@@ -47,7 +47,7 @@ That gives the player dynamics, foot by foot: the expressive harmonium of Franck
   {
     title: 'The accordion’s cassotto',
     views: ['Spectrum', 'Spectrogram'],
-    preset: 'Accordion: musette in the cassotto, bellows direct',
+    preset: 'Accordion: two tremolo reeds in the cassotto',
     set: { cassotto: false },
     play: [run('E4 G4 B4 E5 B4 G4', { step: 0.45, dur: 0.45 }), { at: 2.8, set: { cassotto: true } }, run('E4 G4 B4 E5 B4 G4', { at: 2.9, step: 0.45, dur: 0.45 })],
     text: `An accordion’s musette, out in the open, then through the **cassotto**: a wooden chamber the reeds sound into, whose air acts as a low-pass filter and takes the edge off the upper harmonics.

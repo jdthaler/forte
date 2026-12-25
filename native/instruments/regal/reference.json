@@ -535,8 +535,438 @@
    }
   },
   {
-   "name": "preset: Charon’s regal: 8′ and 4′ (Monteverdi, Orfeo)",
+   "name": "preset: Brass section: leathered funnels, 16′ and 8′",
    "preset": 1,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.07,
+    "rms": -27.18,
+    "env": [
+     -26.13,
+     -24.97,
+     -24.99,
+     -25.02,
+     -25.07,
+     -25.09,
+     -25.13,
+     -25.15,
+     -25.15,
+     -25.16,
+     -35.41,
+     -84.1,
+     -104.37,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 784.484,
+    "centroid": 1413,
+    "decay": -0.29
+   }
+  },
+  {
+   "name": "preset: Muted horns: leathered apples, 16′ and 8′",
+   "preset": 2,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.17,
+    "rms": -26.73,
+    "env": [
+     -25.62,
+     -24.44,
+     -24.52,
+     -24.56,
+     -24.66,
+     -24.7,
+     -24.72,
+     -24.73,
+     -24.76,
+     -24.78,
+     -34.34,
+     -90.88,
+     -103.65,
+     -116.69,
+     -120,
+     -120
+    ],
+    "partial": 1046.045,
+    "centroid": 1885,
+    "decay": -0.45
+   }
+  },
+  {
+   "name": "preset: Reed bass: the Sordun 16′ alone",
+   "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.67,
+    "rms": -26.71,
+    "env": [
+     -25.89,
+     -24.63,
+     -24.63,
+     -24.63,
+     -24.63,
+     -24.63,
+     -24.6,
+     -24.6,
+     -24.6,
+     -24.6,
+     -33.57,
+     -83.16,
+     -105.77,
+     -117.94,
+     -120,
+     -120
+    ],
+    "partial": 784.729,
+    "centroid": 1285,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Street organ: funnels and a quick tremulant",
+   "preset": 4,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.12,
+    "rms": -31.78,
+    "env": [
+     -30.47,
+     -30.05,
+     -28.94,
+     -29.56,
+     -29.87,
+     -29.51,
+     -30.22,
+     -29.41,
+     -29.67,
+     -30.49,
+     -38.88,
+     -67.37,
+     -82.14,
+     -96.49,
+     -110.5,
+     -120
+    ],
+    "partial": 521.963,
+    "centroid": 2250,
+    "decay": -0.16
+   }
+  },
+  {
+   "name": "preset: Fuzz: 16′ and 8′ on bare shallots, strong wind",
+   "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.47,
+    "rms": -22.06,
+    "env": [
+     -21.09,
+     -19.96,
+     -19.99,
+     -20.01,
+     -20.02,
+     -20.01,
+     -19.99,
+     -19.97,
+     -19.93,
+     -19.89,
+     -29.04,
+     -79.69,
+     -93.87,
+     -104.16,
+     -112.76,
+     -120
+    ],
+    "partial": 2091.431,
+    "centroid": 3187,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Leathered apple regal: a muffled hum",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -21.53,
+    "rms": -31.96,
+    "env": [
+     -30.91,
+     -29.89,
+     -29.87,
+     -29.83,
+     -29.85,
+     -29.88,
+     -29.88,
+     -29.89,
+     -29.88,
+     -29.82,
+     -40.12,
+     -92.2,
+     -105.57,
+     -117.39,
+     -120,
+     -120
+    ],
+    "partial": 1831.268,
+    "centroid": 2269,
+    "decay": -0.02
+   }
+  },
+  {
+   "name": "preset: Hollow octaves: 16′ and 4′ with nothing between",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.85,
+    "rms": -26,
+    "env": [
+     -24.87,
+     -23.58,
+     -23.68,
+     -23.78,
+     -23.9,
+     -23.97,
+     -24,
+     -24.07,
+     -24.13,
+     -24.13,
+     -33.96,
+     -68.81,
+     -83.82,
+     -98.16,
+     -112.13,
+     -120
+    ],
+    "partial": 1046.222,
+    "centroid": 1617,
+    "decay": -0.78
+   }
+  },
+  {
+   "name": "preset: Little voice: the 4′ on leather, no resonators",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -26.52,
+    "rms": -34.44,
+    "env": [
+     -33.88,
+     -32.32,
+     -32.28,
+     -32.32,
+     -32.32,
+     -32.29,
+     -32.32,
+     -32.32,
+     -32.29,
+     -32.32,
+     -42.31,
+     -70.68,
+     -86.65,
+     -101.23,
+     -115.26,
+     -120
+    ],
+    "partial": 523.201,
+    "centroid": 1716,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Bees in a box: bare 4′ tongues, hardly curved",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -31.53,
+    "rms": -39.09,
+    "env": [
+     -38.01,
+     -37,
+     -36.99,
+     -37.01,
+     -37,
+     -36.99,
+     -37.01,
+     -37.01,
+     -36.98,
+     -37,
+     -47.35,
+     -71.24,
+     -86.67,
+     -100.57,
+     -113.67,
+     -120
+    ],
+    "partial": 523.204,
+    "centroid": 2651,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Bible regal: bare reeds that fold into a book",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.91,
+    "rms": -30.11,
+    "env": [
+     -29.06,
+     -28.01,
+     -28.01,
+     -28.01,
+     -28.01,
+     -28.01,
+     -28.07,
+     -28.05,
+     -28,
+     -28,
+     -38.41,
+     -80.95,
+     -95.69,
+     -107.13,
+     -117.19,
+     -120
+    ],
+    "partial": 278.59,
+    "centroid": 2500,
+    "decay": -0.04
+   }
+  },
+  {
+   "name": "preset: Regal 8′ and 4′: brighter, singing",
+   "preset": 11,
    "seconds": 1.6,
    "events": [
     [
@@ -578,8 +1008,94 @@
    }
   },
   {
+   "name": "preset: Charon’s regal: a growl at Hades (Orfeo, 1607)",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.76,
+    "rms": -24.96,
+    "env": [
+     -25.08,
+     -23.51,
+     -22.95,
+     -22.43,
+     -22.76,
+     -23.5,
+     -22.79,
+     -21.92,
+     -22.21,
+     -23.27,
+     -32.53,
+     -80.31,
+     -91.4,
+     -101.64,
+     -112.56,
+     -120
+    ],
+    "partial": 1392.581,
+    "centroid": 2111,
+    "decay": 1.48
+   }
+  },
+  {
+   "name": "preset: Great court regal: 16′, 8′ and 4′ in meantone",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.59,
+    "rms": -24.04,
+    "env": [
+     -23.84,
+     -22.24,
+     -22.06,
+     -21.95,
+     -21.92,
+     -21.9,
+     -21.79,
+     -21.74,
+     -21.75,
+     -21.75,
+     -30.81,
+     -64.07,
+     -77.64,
+     -90.96,
+     -103.98,
+     -116.92
+    ],
+    "partial": 836.299,
+    "centroid": 1924,
+    "decay": 0.66
+   }
+  },
+  {
    "name": "preset: Full regal: Sordun 16′, 8′ and 4′",
-   "preset": 2,
+   "preset": 14,
    "seconds": 1.6,
    "events": [
     [
@@ -621,8 +1137,223 @@
    }
   },
   {
+   "name": "preset: Vox humana: capped reeds and a slow tremulant",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.16,
+    "rms": -28.06,
+    "env": [
+     -28.78,
+     -25.09,
+     -27.12,
+     -25.03,
+     -26.57,
+     -25.34,
+     -26.03,
+     -25.79,
+     -25.78,
+     -26.72,
+     -33.16,
+     -89.65,
+     -101.78,
+     -112.4,
+     -120,
+     -120
+    ],
+    "partial": 1831.707,
+    "centroid": 2319,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Rankett 16′: a humming bass (Compenius, 1610)",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.35,
+    "rms": -26.55,
+    "env": [
+     -25.56,
+     -24.51,
+     -24.51,
+     -24.45,
+     -24.4,
+     -24.49,
+     -24.46,
+     -24.5,
+     -24.5,
+     -24.47,
+     -32.63,
+     -95.56,
+     -110.29,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 1052.831,
+    "centroid": 1270,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Klein Regal 4′ alone: a tune an octave up",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.03,
+    "rms": -32.05,
+    "env": [
+     -31.59,
+     -29.91,
+     -29.89,
+     -29.93,
+     -29.9,
+     -29.89,
+     -29.93,
+     -29.89,
+     -29.9,
+     -29.93,
+     -40.06,
+     -64.34,
+     -77.28,
+     -90.3,
+     -103.11,
+     -115.65
+    ],
+    "partial": 2631.847,
+    "centroid": 2893,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Sordun 16′ alone, leathered: a soft bassoon",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -21.72,
+    "rms": -31.23,
+    "env": [
+     -30.18,
+     -29.17,
+     -29.16,
+     -29.1,
+     -29.12,
+     -29.14,
+     -29.14,
+     -29.15,
+     -29.15,
+     -29.15,
+     -38.95,
+     -82.72,
+     -107,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 915.513,
+    "centroid": 1902,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Funnels at 8′ and 4′: a small brass band",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.2,
+    "rms": -25.49,
+    "env": [
+     -24.29,
+     -23.24,
+     -23.33,
+     -23.39,
+     -23.43,
+     -23.47,
+     -23.45,
+     -23.45,
+     -23.48,
+     -23.5,
+     -33.51,
+     -65.93,
+     -79.11,
+     -92.04,
+     -104.55,
+     -116.89
+    ],
+    "partial": 1307.737,
+    "centroid": 2755,
+    "decay": -0.3
+   }
+  },
+  {
    "name": "preset: Funnel regal (Trichterregal): open and bright",
-   "preset": 3,
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -665,7 +1396,7 @@
   },
   {
    "name": "preset: Apple regal (Apfelregal): capped and muffled",
-   "preset": 4,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -708,7 +1439,7 @@
   },
   {
    "name": "preset: Bare shallots: the tongues alone",
-   "preset": 5,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -750,8 +1481,223 @@
    }
   },
   {
-   "name": "preset: Tremulant: the wind pulses",
-   "preset": 6,
+   "name": "preset: Long resonators: darker, more nasal",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.9,
+    "rms": -31.75,
+    "env": [
+     -30.77,
+     -29.63,
+     -29.65,
+     -29.65,
+     -29.66,
+     -29.66,
+     -29.66,
+     -29.62,
+     -29.64,
+     -29.65,
+     -39.81,
+     -83.46,
+     -95.89,
+     -107.02,
+     -117.65,
+     -120
+    ],
+    "partial": 1046.399,
+    "centroid": 1584,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Long funnels: a formant near the 3rd harmonic",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.88,
+    "rms": -27.06,
+    "env": [
+     -26.29,
+     -24.98,
+     -24.92,
+     -24.97,
+     -24.96,
+     -24.96,
+     -24.98,
+     -24.97,
+     -24.9,
+     -24.97,
+     -34.4,
+     -91.21,
+     -103.74,
+     -114.63,
+     -120,
+     -120
+    ],
+    "partial": 1831.107,
+    "centroid": 1907,
+    "decay": 0.03
+   }
+  },
+  {
+   "name": "preset: Short funnels: a formant near the 7th harmonic",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.71,
+    "rms": -32.11,
+    "env": [
+     -31.52,
+     -29.99,
+     -29.91,
+     -29.99,
+     -30,
+     -30.01,
+     -30.01,
+     -30,
+     -29.91,
+     -29.97,
+     -40.78,
+     -91.88,
+     -105.61,
+     -116.57,
+     -120,
+     -120
+    ],
+    "partial": 1831,
+    "centroid": 2492,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Regal 4′ alone, on capped balls",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.97,
+    "rms": -30.56,
+    "env": [
+     -30.11,
+     -28.42,
+     -28.4,
+     -28.42,
+     -28.42,
+     -28.4,
+     -28.42,
+     -28.42,
+     -28.4,
+     -28.42,
+     -38.93,
+     -66.75,
+     -80.48,
+     -93.67,
+     -106.44,
+     -118.97
+    ],
+    "partial": 2092.897,
+    "centroid": 2213,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Full regal on funnels: 16′, 8′ and 4′",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.21,
+    "rms": -22.92,
+    "env": [
+     -22.35,
+     -20.7,
+     -20.59,
+     -20.59,
+     -20.62,
+     -20.71,
+     -20.76,
+     -20.96,
+     -21.05,
+     -21.17,
+     -31.22,
+     -65.6,
+     -79.1,
+     -92.29,
+     -105.21,
+     -117.88
+    ],
+    "partial": 1307.358,
+    "centroid": 2154,
+    "decay": -0.58
+   }
+  },
+  {
+   "name": "preset: Tremulant: the wind shakes the pitch",
+   "preset": 28,
    "seconds": 1.6,
    "events": [
     [
@@ -793,8 +1739,8 @@
    }
   },
   {
-   "name": "preset: Leathered shallots: soft and round",
-   "preset": 7,
+   "name": "preset: Slow tremulant on leather: the pitch rocks",
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -810,34 +1756,34 @@
     ]
    ],
    "summary": {
-    "peak": -25.19,
-    "rms": -33.83,
+    "peak": -20.7,
+    "rms": -31.58,
     "env": [
-     -32.79,
-     -31.76,
-     -31.74,
-     -31.69,
-     -31.74,
-     -31.75,
-     -31.75,
-     -31.76,
-     -31.75,
-     -31.69,
-     -41.91,
-     -90.49,
-     -103.76,
-     -115.64,
-     -120,
+     -30.26,
+     -28.88,
+     -28.54,
+     -28.66,
+     -30.34,
+     -30.43,
+     -30.42,
+     -30.43,
+     -29.26,
+     -29.31,
+     -39.37,
+     -65.21,
+     -79.27,
+     -93.33,
+     -107.22,
      -120
     ],
-    "partial": 1569.544,
-    "centroid": 2184,
-    "decay": -0.03
+    "partial": 522.442,
+    "centroid": 2794,
+    "decay": -2.08
    }
   },
   {
-   "name": "preset: Much curve: loud and brassy",
-   "preset": 8,
+   "name": "preset: Bleating: the tremulant at nine beats a second",
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -853,34 +1799,34 @@
     ]
    ],
    "summary": {
-    "peak": -20.34,
-    "rms": -28.42,
+    "peak": -12.62,
+    "rms": -28.67,
     "env": [
-     -36.14,
-     -26.03,
-     -26.03,
+     -28.16,
+     -26.88,
+     -27,
+     -27.21,
+     -27.31,
+     -26.78,
+     -26.45,
      -26.01,
-     -26.01,
-     -26.02,
-     -26.02,
-     -26.02,
-     -26.03,
-     -26,
-     -35.55,
-     -87.31,
-     -100.07,
-     -111.5,
-     -120,
-     -120
+     -25.78,
+     -25.82,
+     -35.4,
+     -61.7,
+     -72.31,
+     -83.84,
+     -95.97,
+     -108.29
     ],
-    "partial": 1569.402,
-    "centroid": 1559,
-    "decay": 0
+    "partial": 1830.04,
+    "centroid": 2774,
+    "decay": 1.84
    }
   },
   {
-   "name": "preset: Little curve: a thin, quiet buzz",
-   "preset": 9,
+   "name": "preset: Underworld: Sordun 16′, capped, a slow tremulant",
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -896,34 +1842,34 @@
     ]
    ],
    "summary": {
-    "peak": -23.31,
-    "rms": -33.43,
+    "peak": -14.48,
+    "rms": -26.09,
     "env": [
-     -32.23,
-     -31.37,
-     -31.37,
-     -31.33,
-     -31.32,
-     -31.35,
-     -31.36,
-     -31.37,
-     -31.37,
-     -31.34,
-     -41.16,
-     -90.22,
-     -101.95,
-     -112.05,
+     -26.63,
+     -23.3,
+     -23.95,
+     -24.47,
+     -24.08,
+     -23.6,
+     -23.98,
+     -25.19,
+     -23.09,
+     -23.87,
+     -32.09,
+     -96.29,
+     -110.46,
+     -120,
      -120,
      -120
     ],
-    "partial": 1046.453,
-    "centroid": 1958,
-    "decay": -0.01
+    "partial": 1050.474,
+    "centroid": 1369,
+    "decay": -0.33
    }
   },
   {
-   "name": "preset: Strong wind: loud, brassy and sharp",
-   "preset": 10,
+   "name": "preset: Strong wind: loud and brassy",
+   "preset": 32,
    "seconds": 1.6,
    "events": [
     [
@@ -966,7 +1912,7 @@
   },
   {
    "name": "preset: Gentle wind: slow to speak, the treble shy",
-   "preset": 11,
+   "preset": 33,
    "seconds": 1.6,
    "events": [
     [
@@ -1008,51 +1954,8 @@
    }
   },
   {
-   "name": "preset: Long resonators: darker, more nasal",
-   "preset": 12,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -23.9,
-    "rms": -31.75,
-    "env": [
-     -30.77,
-     -29.63,
-     -29.65,
-     -29.65,
-     -29.66,
-     -29.66,
-     -29.66,
-     -29.62,
-     -29.64,
-     -29.65,
-     -39.81,
-     -83.46,
-     -95.89,
-     -107.02,
-     -117.65,
-     -120
-    ],
-    "partial": 1046.399,
-    "centroid": 1584,
-    "decay": 0.01
-   }
-  },
-  {
-   "name": "preset: Steady blower: no bellows to sink or shake",
-   "preset": 13,
+   "name": "preset: Steady blower: hold a chord, nothing shakes",
+   "preset": 34,
    "seconds": 1.6,
    "events": [
     [
@@ -1091,6 +1994,307 @@
     "partial": 1307.931,
     "centroid": 1844,
     "decay": -0.01
+   }
+  },
+  {
+   "name": "preset: Leathered shallots: soft and round",
+   "preset": 35,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.19,
+    "rms": -33.83,
+    "env": [
+     -32.79,
+     -31.76,
+     -31.74,
+     -31.69,
+     -31.74,
+     -31.75,
+     -31.75,
+     -31.76,
+     -31.75,
+     -31.69,
+     -41.91,
+     -90.49,
+     -103.76,
+     -115.64,
+     -120,
+     -120
+    ],
+    "partial": 1569.544,
+    "centroid": 2184,
+    "decay": -0.03
+   }
+  },
+  {
+   "name": "preset: Much curve: loud and brassy",
+   "preset": 36,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.34,
+    "rms": -28.42,
+    "env": [
+     -36.14,
+     -26.03,
+     -26.03,
+     -26.01,
+     -26.01,
+     -26.02,
+     -26.02,
+     -26.02,
+     -26.03,
+     -26,
+     -35.55,
+     -87.31,
+     -100.07,
+     -111.5,
+     -120,
+     -120
+    ],
+    "partial": 1569.402,
+    "centroid": 1559,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Little curve: a thin, quiet buzz",
+   "preset": 37,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.31,
+    "rms": -33.43,
+    "env": [
+     -32.23,
+     -31.37,
+     -31.37,
+     -31.33,
+     -31.32,
+     -31.35,
+     -31.36,
+     -31.37,
+     -31.37,
+     -31.34,
+     -41.16,
+     -90.22,
+     -101.95,
+     -112.05,
+     -120,
+     -120
+    ],
+    "partial": 1046.453,
+    "centroid": 1958,
+    "decay": -0.01
+   }
+  },
+  {
+   "name": "preset: Heavy tongues on leather: dark and slow",
+   "preset": 38,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.31,
+    "rms": -31.05,
+    "env": [
+     -31.74,
+     -28.82,
+     -28.83,
+     -28.84,
+     -28.84,
+     -28.85,
+     -28.84,
+     -28.8,
+     -28.83,
+     -28.84,
+     -39.1,
+     -87.76,
+     -100.89,
+     -112.91,
+     -120,
+     -120
+    ],
+    "partial": 1569.574,
+    "centroid": 1804,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Thin tongues on bare brass: quick and light",
+   "preset": 39,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.85,
+    "rms": -30.99,
+    "env": [
+     -29.81,
+     -28.93,
+     -28.93,
+     -28.93,
+     -28.89,
+     -28.88,
+     -28.91,
+     -28.92,
+     -28.92,
+     -28.93,
+     -38.52,
+     -89.97,
+     -102.38,
+     -112.78,
+     -120,
+     -120
+    ],
+    "partial": 1569.349,
+    "centroid": 2091,
+    "decay": 0.02
+   }
+  },
+  {
+   "name": "preset: Bare leathered shallots: a soft purr",
+   "preset": 40,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -26.54,
+    "rms": -36.24,
+    "env": [
+     -34.97,
+     -34.11,
+     -34.2,
+     -34.2,
+     -34.19,
+     -34.2,
+     -34.2,
+     -34.1,
+     -34.19,
+     -34.19,
+     -43.82,
+     -88.87,
+     -105.17,
+     -118.3,
+     -120,
+     -120
+    ],
+    "partial": 261.65,
+    "centroid": 1245,
+    "decay": -0.01
+   }
+  },
+  {
+   "name": "preset: Meantone regal on leather: thirds that settle",
+   "preset": 41,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.64,
+    "rms": -30.78,
+    "env": [
+     -29.64,
+     -28.41,
+     -28.55,
+     -28.63,
+     -28.62,
+     -28.72,
+     -28.8,
+     -28.78,
+     -28.84,
+     -28.91,
+     -39.08,
+     -65.73,
+     -79.84,
+     -94.14,
+     -108.02,
+     -120
+    ],
+    "partial": 526.278,
+    "centroid": 2091,
+    "decay": -0.57
    }
   }
  ]

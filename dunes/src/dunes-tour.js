@@ -54,7 +54,7 @@ The same E2 with pushes over 45 %, 25 % and 12 % of the cycle: watch the harmoni
   {
     title: 'The other theory: a layered dune',
     views: ['Slip face', 'What sets the pitch'],
-    preset: 'A layered dune (Vriend): the waveguide sings',
+    preset: 'Dumont Dunes’ layer: the waveguide sings',
     play: [note('G2', { dur: 4.5, vel: 0.85 }), note('G2', { at: 5, dur: 4, vel: 0.4 }), { at: 9.2, set: { layerQ: 8 } }, note('G2', { at: 9.4, dur: 4.5, vel: 0.85 })],
     text: `Vriend, Hunt and their colleagues found something else at Dumont Dunes: a dry, loose layer about 1.5 m deep over firmer sand, a **waveguide** that rings at f = c₁ / 2H√(1 − c₁²/c₂²) and its harmonics, whatever the grains. Here each key is a layer depth, rung by grains rattling at random: no threshold, so a soft slide rings too.
 

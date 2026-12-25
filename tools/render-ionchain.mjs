@@ -58,7 +58,7 @@ const cooling = () => cat(...['all', 'end'].map((coolOn) => play(P({ ions: 8, co
 const beam = () => cat(...[0, 40].map((angle) => play(P({ angle }), 2.2, [57, 64].flatMap((k) => note(0.02, k, 1.5, 0.8)))));
 
 // Twenty ions: a long crystal, its modes climbing to 11.9 times the note.
-const twenty = () => play(preset('Twenty ions'), 5, [36, 43, 48, 55].flatMap((k, i) => note(0.02 + 0.6 * i, k, 2.6 - 0.6 * i, 0.7)));
+const twenty = () => play(P({ ions: 20, aniso: 12, distance: 1.4 }), 5, [36, 43, 48, 55].flatMap((k, i) => note(0.02 + 0.6 * i, k, 2.6 - 0.6 * i, 0.7)));
 
 const demos = [
   ['01-a-chorale-of-ion-chains', chorale],

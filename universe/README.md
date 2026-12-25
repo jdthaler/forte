@@ -220,14 +220,14 @@ nothing more.
   early, since there are few electrons to hold the light. **Heavy with
   baryons**: the odd harmonics stand well above the even ones, the third
   twice the fourth.
-* **Little dark matter**: a late equality, every harmonic driven hard by
+* **Little dark matter** (*Dark matter density* down to 0.04): a late equality, every harmonic driven hard by
   radiation. **Much dark matter**: the wells stay, and the fundamental is
   quieter against the rest.
-* **More neutrinos**: radiation lasts longer, the waves are driven harder and
+* **More neutrinos** (six species): radiation lasts longer, the waves are driven harder and
   the upper ones a little damped.
-* **Helium-rich**: fewer free electrons, the light diffuses further, a duller
+* **Helium-rich** (45 %): fewer free electrons, the light diffuses further, a duller
   note.
-* **Scale-invariant ripples**: a little brighter than ours. The mod wheel
+* **Scale-invariant ripples** (n_s = 1): a little brighter than ours. The mod wheel
   sweeps the tilt on a held chord.
 * **One note's baryons**: with an MPE controller, hold a chord and slide one
   finger up: that note's odd harmonics swell over its even ones; down, they
