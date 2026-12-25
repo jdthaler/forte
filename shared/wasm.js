@@ -104,7 +104,7 @@ export function wasmEngine(I, { messages } = {}) {
     }
     noteOn(key, velocity) { x.forte_note_on(this.h, key, velocity); }
     noteOff(key, velocity) { x.forte_note_off(this.h, key, velocity ?? -1); }
-    setSustain(on) { x.forte_set_sustain(this.h, on ? 1 : 0); }
+    setSustain(at) { x.forte_set_sustain(this.h, +at); } // the pedal, 0 (up) … 1 (down), or a switch's true and false
     allNotesOff() { x.forte_all_notes_off(this.h); }
     handle(m) {
       if (m.type === 'pressure') (m.own && m.key != null ? x.forte_note_pressure : x.forte_pressure)(this.h, m.value, m.key ?? -1); // own: a note's own (MPE: forte/engine.h notePressure)

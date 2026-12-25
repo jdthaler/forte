@@ -201,6 +201,25 @@ note, as on a real CP-70; a soundboard's bridge moves about 20 times more,
 and the strings ring along about 14 times as strongly. With the pedal down
 841 partials run, about twice what four sustained notes cost.
 
+**Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to
+127), the felts can rest part way, and the notes die away slowly under them
+instead of stopping while the other strings ring along less. A string that
+swings wide enough to reach them is braked until it falls short of them, and
+then rings on, as a loud bass note does here. The first three tenths of the
+pedal's travel are free; from there to seven tenths it takes up the weight
+that presses the felts 0.5 mm into the strings, and then it lifts them clear.
+The felt is a hammer's, F = K [δ³ + α d(δ³)/dt], so what it takes from a small
+swing falls as the square of what is left of its compression, and once clear
+it takes only from a swing wide enough to reach it: the damper's rate is
+multiplied by (1/π) ∫ cos²θ (a sin θ − h)² dθ over the contact, h the felt's
+face over the string at rest and a the swing there, in units of those 0.5 mm.
+Lehtonen, Askenfelt and Välimäki measured three such stages on a grand piano,
+a free decay, a braked one and a free one again
+([2009](https://doi.org/10.1121/1.3162438)). The 0.5 mm and the shares of the
+travel are choices, and the felt's stiffness, which would sharpen the string a
+little while it touches, is left out. Space, and a pedal that is only a
+switch, send the ends alone.
+
 **No soundboard: the frame.** The CP-70's bridge sits on the cast harp. We
 take its admittance to be G = 5·10⁻⁵ s/kg (*Frame admittance*), 30× below a
 soundboard's mean. That figure is an estimate; we found no measurement. At
@@ -524,6 +543,10 @@ this page draws on directly:
 * Askenfelt, A. & Jansson, E. V. (1991). "From touch to string vibrations.
   II: The motion of the key and hammer." *J. Acoust. Soc. Am.* 90,
   2383–2393. [doi:10.1121/1.402043](https://doi.org/10.1121/1.402043)
+* Lehtonen, H.-M., Askenfelt, A. & Välimäki, V. (2009). "Analysis of the
+  part-pedaling effect in the piano." *J. Acoust. Soc. Am.* 126(2), EL49–EL54.
+  [doi:10.1121/1.3162438](https://doi.org/10.1121/1.3162438): what a string
+  does under a grand piano's dampers part way.
 * Chaigne, A. & Askenfelt, A. (1994). "Numerical simulations of piano
   strings. I. A physical model for a struck string using finite difference
   methods." *J. Acoust. Soc. Am.* 95, 1112–1118.

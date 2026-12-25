@@ -112,7 +112,7 @@ void CimbalomEngine::build(Voice &v) {
     }
   }
   v.nOsc = o;
-  v.liftK = 1; v.bent = 1;
+  v.liftK = 1; v.grip = 1; v.bent = 1;
   if (expr.bendOf(v.key) != 1) retune(v, expr.bendOf(v.key)); // bent before it was struck
   v.ver = version; v.built = quality;
   v.S = 0; v.fade = 1; v.fadeStep = 0; v.peak = 0; v.level = 0; v.age = 0; v.quiet = 0; v.strokes = 0;
@@ -161,11 +161,24 @@ void CimbalomEngine::noteOn(int key, double velocity) {
   launch(*v, hammerSpeed(velocity));
 }
 
-void CimbalomEngine::damper(Voice &v, double scale) {
-  if (scale == v.liftK) return;
-  v.liftK = scale;
+void CimbalomEngine::damper(Voice &v, double scale, double grip) {
+  if (scale == v.liftK && grip == v.grip) return;
+  v.liftK = scale; v.grip = grip;
+  if (grip < 1) {
+    for (int o = 0; o < v.nOsc; o++) drawIn(v.A1[o], v.A2[o], SIGMA_DAMPER * grip / (scale * fs), v.D1[o], v.D2[o]);
+    return;
+  }
   double bd = 0;
   for (int o = 0; o < v.nOsc; o++) coef(v.wq[o] * v.bent, v.sq[o] + SIGMA_DAMPER / scale, 1 / fs, v.D1[o], v.D2[o], bd);
+}
+
+// ψ/ν is each partial's share of the course's mean height under the hammer, so a string swings by
+// √(ν Σ (ψ/ν)² B²), B the partials' amplitudes; the felt is taken to meet it there.
+double CimbalomEngine::grip(const Voice &v) const {
+  if (!pedal.part()) return pedal.up() ? 1 : 0;
+  double s = 0;
+  for (int o = 0; o < v.nOsc; o++) if (v.psiy[o] != 0) { const double B = v.psiy[o] * twoPoleAmplitude(v.q[o], v.q1[o], v.A1[o], v.A2[o]); s += B * B; }
+  return pedal.grip(std::sqrt(v.strings * s));
 }
 
 // The course tightened (or let go) to sound × r: every partial's recursions, struck and far side,
@@ -175,7 +188,7 @@ void CimbalomEngine::retune(Voice &v, double r) {
   double b = 0;
   for (int o = 0; o < v.nOsc; o++) {
     coef(v.wq[o] * r, v.sq[o], 1 / fs, v.A1[o], v.A2[o], b);
-    coef(v.wq[o] * r, v.sq[o] + SIGMA_DAMPER / v.liftK, 1 / fs, v.D1[o], v.D2[o], b);
+    coef(v.wq[o] * r, v.sq[o] + SIGMA_DAMPER * v.grip / v.liftK, 1 / fs, v.D1[o], v.D2[o], b);
   }
 }
 
@@ -184,7 +197,7 @@ void CimbalomEngine::retune(Voice &v, double r) {
 void CimbalomEngine::noteOff(int key, double velocity) {
   if (key < 0 || key > 127) return;
   down[key] = 0;
-  for (int i = 0; i < nVoices; i++) if (voices[i]->key == key) { voices[i]->down = false; damper(*voices[i], sustain || mp.dampers != dampers_::keys ? 1 : liftScale(velocity)); }
+  for (int i = 0; i < nVoices; i++) if (voices[i]->key == key) { voices[i]->down = false; damper(*voices[i], pedal.down() || mp.dampers != dampers_::keys ? 1 : liftScale(velocity)); }
 }
 
 void CimbalomEngine::allNotesOff() {
@@ -203,6 +216,10 @@ void CimbalomEngine::slide(double value, int key) { if (key >= 0 && key < 128) s
 void CimbalomEngine::render(Voice &v, int n, double *sg) {
   const double k = 1 / fs;
   if (const double to = expr.bendOf(v.key); v.bent != to) retune(v, glideTo(v.bent, to, n * k, BEND_T)); // Glide
+  // the damper, unless there is none, the pedal has lifted it clear or the key holds it off
+  const double on = mp.dampers == dampers_::none || (mp.dampers == dampers_::keys && v.down) ? 0 : grip(v);
+  if (on > 0) damper(v, v.liftK, on);
+  v.damped = on > 0;
   Hammer &h = v.h;
   const bool histOn = v.key == focus && !historyDone;
   double blockPeak = 0;
@@ -218,7 +235,6 @@ void CimbalomEngine::render(Voice &v, int n, double *sg) {
         launch(v, hammerSpeed(v.vel) * pr);
       }
     }
-    v.damped = mp.dampers != dampers_::none && !sustain && !(mp.dampers == dampers_::keys && v.down);
     const double *a1 = v.damped ? v.D1.data() : v.A1.data(), *a2 = v.damped ? v.D2.data() : v.A2.data();
     const double S0 = v.S;
     double S = 0, Fb = 0;
@@ -343,7 +359,7 @@ void CimbalomEngine::process(float *L, float *R, int n) {
     // the sympathetic strings, driven by every voice but their own key's
     if (hasParams) {
       const double kap = KAPPA * mp.sympathy;
-      for (int key = KEY_MIN; key <= KEY_MAX; key++) sym.damp(key, mp.dampers != dampers_::none && !sustain && !(mp.dampers == dampers_::keys && down[key]));
+      for (int key = KEY_MIN; key <= KEY_MAX; key++) sym.damp(key, mp.dampers != dampers_::none && !pedal.down() && !(mp.dampers == dampers_::keys && down[key]), pedal.grip(0));
       for (int i = 0; i < nVoices; i++) if (sym.size(voices[i]->key)) sym.own(voices[i]->key, voices[i]->Sblock.data(), nullptr);
       if (kap > 0 && symModes() > 0) sym.run(kap, Sall.data(), zeros.data(), nVoices > 0, m, bus.data());
       else { for (int key = KEY_MIN; key <= KEY_MAX; key++) sym.clear(key); sym.running = 0; }

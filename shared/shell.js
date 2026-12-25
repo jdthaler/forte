@@ -48,6 +48,8 @@
 //                 engine so the audio thread needn't build it (e.g. a key's model, from its WebAssembly model)
 //   space         'sustain' (Space / CC64 = damper pedal, sent to the engine) | 'hold' (keys latch
 //                 while Space is down; shell sends the noteOffs on release) | null
+//   partPedal     true when the engine takes the pedal part way down (native/core forte/damper.h:
+//                 its felts rest lightly on what they damp), not only up or down from half way
 //   arrows        { param: id, step } — ↑/↓ nudge that parameter (by `step`; a log parameter by 1/24 of its range)
 //   modWheel      param id driven by MIDI CC1 (wheel at rest = where the control stands, as a preset or a hand
 //                 set it, fully up = the maximum), or { param, max } to stop short of the slider's maximum
@@ -174,7 +176,7 @@ export function createShell(cfg) {
   addEventListener('pagehide', sure);
   document.addEventListener('visibilitychange', () => { if (document.hidden) sure(); });
 
-  const shell = { P: load(), DEFAULTS, ALL, audio: null, base: cfg.base ?? 48, sustain: false };
+  const shell = { P: load(), DEFAULTS, ALL, audio: null, base: cfg.base ?? 48, sustain: false, pedal: 0 };
   const bounds = () => (cfg.compass && !shell.P[cfg.compass.param] ? cfg.compass.keys : RANGE);
   [LO, HI] = bounds();
   // never a whole row of computer keys out of range at the start either (as shiftOctave and rebound keep it)
@@ -240,7 +242,7 @@ export function createShell(cfg) {
       // posted in order (shell.post), so a quick note-off can never overtake its note-on.
       node.port.postMessage(paramsMessage());
       connectQuality(node, { toast }); // the device's Quality (shared/quality.js)
-      if (cfg.space === 'sustain') node.port.postMessage({ type: 'sustain', on: shell.sustain });
+      if (cfg.space === 'sustain') node.port.postMessage({ type: 'sustain', value: shell.pedal });
       if (ctx.state !== 'running') await ctx.resume();
       shell.audio = { ctx, node, tone: chain.tone, master: chain.master, roomGain: chain.roomGain, analyser, chain };
       shell.applyMix();
@@ -325,17 +327,21 @@ export function createShell(cfg) {
   const setSostenuto = (on) => { for (const k of sost.set(on, [...sounding.keys(), ...latched])) if (!sounding.has(k)) release(k); };
   shell.noteOn = down; shell.noteOff = up;
   shell.activeKeys = () => [...new Set([...sounding.keys(), ...latched, ...sost.keys()])].sort((a, b) => a - b);
-  function setSustain(on) {
-    shell.sustain = on;
+  // the pedal, down (true) or up (false), or where a continuous one stands, 0 … 1: an engine whose
+  // dampers can rest part way takes that (native/core forte/damper.h); all else is on from half way
+  function setSustain(at) {
+    const on = at >= 0.5, turned = on !== shell.sustain;
+    shell.pedal = +at; shell.sustain = on;
+    if (cfg.space === 'sustain') shell.post({ type: 'sustain', value: shell.pedal });
+    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); // the on-screen pedal and Latch follow
+    if (!turned) return;
     const el = $('#hold');
     if (el) { el.textContent = on ? 'on' : 'off'; el.className = on ? 'on' : 'off'; }
-    if (cfg.space === 'sustain') shell.post({ type: 'sustain', on });
     if (cfg.space === 'hold' && !on) { for (const k of latched) { shell.keys.set(k, false); shell.post({ type: 'noteOff', key: k }); cfg.onNoteOff?.(k); } latched.clear(); }
     cfg.onSustain?.(on);
-    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: on })); // the on-screen pedal and Latch follow
   }
   // Panic lets go of everything, the pedal (and Latch) included
-  shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.sustain) setSustain(false); shell.post({ type: 'panic' }); cfg.onPanic?.(); };
+  shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); cfg.onPanic?.(); };
 
   // ---- computer keyboard -----------------------------------------------------
   const codeToKey = (code) => { let i = LOW.indexOf(code); if (i >= 0) return shell.base + i; i = HIGH.indexOf(code); return i >= 0 ? shell.base + 12 + i : null; };
@@ -396,6 +402,7 @@ export function createShell(cfg) {
   }
 
   // ---- on-screen keyboard (multi-touch; shared/keyboard.js) ----------------------
+  if (cfg.partPedal) document.body.dataset.partPedal = '';
   if (cfg.space && !document.body.dataset.space) document.body.dataset.space = cfg.space === 'hold' ? 'Hold' : 'Sustain';
   shell.keys = createKeyboard($('#keyboard'), {
     lo: LO, hi: HI, onDown: (k, f) => down(k, engineVelocity(0.2 + 0.8 * f)), onUp: up,
@@ -423,7 +430,7 @@ export function createShell(cfg) {
     if (cmd === 0x90 && d2 > 0) down(d1, engineVelocity(touched(d2 / 127) * (soft ? SOFT_PEDAL : 1)), own, true); // the velocity curve, the soft pedal
     else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) up(d1, cmd === 0x80 ? d2 / 127 : undefined);
     else if (cmd === 0xb0) {
-      if (d1 === 64 && cfg.space) setSustain(d2 >= 64);
+      if (d1 === 64 && cfg.space) setSustain(d2 / 127);
       else if (d1 === 66 && !(66 in ccs)) setSostenuto(d2 >= 64);
       else if (d1 === 67 && !(67 in ccs)) soft = d2 >= 64; // unless the descriptor gives it a parameter (the Regal's tremulant), as the plugins do
       else if (d1 === 1 && cfg.modWheel) {
@@ -684,7 +691,7 @@ export function createShell(cfg) {
   const pluginKeys = keysFrom({
     on: (key, vel) => { shell.keys.set(key, true); cfg.onNoteOn?.(key, vel); },
     off: (key) => { shell.keys.set(key, false); cfg.onNoteOff?.(key); },
-    pedal: (on) => { shell.sustain = on; cfg.onSustain?.(on); document.dispatchEvent(new CustomEvent('forte-sustain', { detail: on })); },
+    pedal: (on) => { shell.sustain = on; shell.pedal = +on; cfg.onSustain?.(on); document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); },
   });
   shell.fromPlugin = (u) => {
     const changed = [], desk = {};

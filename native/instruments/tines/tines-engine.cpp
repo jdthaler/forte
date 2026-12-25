@@ -88,12 +88,32 @@ void TinesEngine::Voice::retargetPickup(const Pickup &pu) {
 }
 
 void TinesEngine::Voice::setDamper(double sd) {
+  damperSigma = sd;
+  if (!killing && grip < 1) { // the pedal part way: the poles drawn in by the part of it left
+    for (int i = 0; i < Nall; i++) drawIn(a1[i], a2[i], sd * grip * dw[i] / liftK * k, a1d[i], a2d[i]);
+    return;
+  }
   for (int i = 0; i < Nall; i++) {
     const double s = sig[i] + (killing ? 300 : sd * dw[i] / liftK), o = om[i];
     const double r = std::exp(-s * k), od = std::sqrt(std::max(o * o - s * s, 1e-6));
     a1d[i] = 2 * r * std::cos(od * k); a2d[i] = r * r;
   }
-  damperSigma = sd;
+}
+
+void TinesEngine::Voice::updateDamping(const TinesEngine &eng) {
+  if (killing) { damped = true; return; }
+  const bool off = keyDown || eng.sustain || !hasDamper;
+  const double g = off || eng.pedal.up() ? 1 : eng.pedal.grip(swing());
+  if (g != grip) { grip = g; setDamper(damperSigma); }
+  damped = !off && g > 0;
+}
+
+// The tip's swing (pk its share of each mode), and the felt at 60 % of the tine, where a bar
+// clamped at one end moves 0.46 as far as at its tip.
+double TinesEngine::Voice::swing() const {
+  double s = 0;
+  for (int i = 0; i < N; i++) { const double B = pk[i] * twoPoleAmplitude(q[i], q1[i], a1[i], a2[i]); s += B * B; }
+  return 0.46 * std::sqrt(s);
 }
 
 // Strike the tine mm from the clamp from now on (NaN: where the data was built for), its modes
@@ -243,7 +263,7 @@ void TinesEngine::Voice::render(double *buf, int n, TinesEngine &eng) {
   }
   if (pkMax > loudest) loudest = pkMax;
   if (!hammerOn) {
-    quiet = pkMax < std::max(damped ? 2e-5 : 2e-6, deathRel * loudest) ? quiet + 1 : 0;
+    quiet = pkMax < std::max(damped && grip >= 1 ? 2e-5 : 2e-6, deathRel * loudest) ? quiet + 1 : 0;
     if (quiet > 60) dead = true;
     if (prune > 0) pruneModes();
   }
@@ -268,7 +288,8 @@ void TinesEngine::Voice::pruneModes() {
     if (e[i] >= thr) continue;
     const int j = --N;
     if (i == j) continue;
-    for (auto *a : {&q, &q1, &a1, &a2, &a1d, &a2d, &w, &bw, &pk, &om, &sig, &dw, &om0}) std::swap((*a)[i], (*a)[j]);
+    for (auto *a : {&q, &q1, &a1, &a2, &a1d, &a2d, &w, &w0, &bw, &pk, &bp, &om, &sig, &dw, &om0}) std::swap((*a)[i], (*a)[j]);
+    std::swap_ranges(&ws[(size_t)i * STRIKES], &ws[(size_t)i * STRIKES] + STRIKES, &ws[(size_t)j * STRIKES]); // its weights along the strike line with it (aim)
     std::swap(e[i], e[j]);
   }
 }
@@ -437,9 +458,11 @@ void TinesEngine::noteOff(int key, double velocity) {
   if (Voice *v = byKey[key]) { v->keyDown = false; v->lifted(liftScale(velocity)); v->updateDamping(*this); }
 }
 
-void TinesEngine::setSustain(bool on) {
-  sustain = on;
-  for (int i = 0; i < nVoices; i++) { if (!on) voices[i]->lifted(1); voices[i]->updateDamping(*this); } // the pedal's dampers fall as they always did
+void TinesEngine::setPedal(double x) {
+  pedal.x = x;
+  const bool falls = sustain && !pedal.down();
+  sustain = pedal.down();
+  for (int i = 0; i < nVoices; i++) { if (falls) voices[i]->lifted(1); voices[i]->updateDamping(*this); } // the pedal's dampers fall as they always did
 }
 
 void TinesEngine::bend(double value) {
@@ -470,6 +493,7 @@ void TinesEngine::process(float *L, float *R, int n) {
       Voice &v = *voices[i];
       v.own = glideTo(v.own, expr.bendOf(v.key), m / fs, BEND_T);
       if (v.bend != bendNow * v.own) { v.tune(bendNow * v.own); v.setDamper(v.damperSigma); }
+      if (pedal.part()) v.updateDamping(*this); // the felt part way off: what it still reaches
       v.press.follow(v.keyDown ? presses.of(v.key) : 0, m, fs); // Press: the sustainer (render)
     }
     block(L, R, off, m);

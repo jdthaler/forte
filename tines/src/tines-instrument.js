@@ -19,6 +19,7 @@ export const INSTRUMENT = {
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: 88, A0–C8 (the 73-key models: E1–E7)
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
+  partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   midiVelocity: hammerSpeed,            // MIDI velocity / 127 → hammer speed, 0.25 … 5 m/s
   mpe: { bend: 48, slide: { param: 'strike', max: 14 } }, // MPE: a note's own bend slides its fork's tuning spring, ±48 semitones; its slide moves its hammer out along the tine, at the strike: a fuller blow
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)

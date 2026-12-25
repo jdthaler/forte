@@ -149,7 +149,7 @@ async function wake(s) {
     s.chain.apply(s.P, trimGain(s.id));
     s.unquality = connectQuality(node, { toast });
     node.port.postMessage({ type: 'params', P: { ...s.P } });
-    if (s.I.space === 'sustain') node.port.postMessage({ type: 'sustain', on: s.sustain });
+    if (s.I.space === 'sustain') node.port.postMessage({ type: 'sustain', value: s.pedal });
     s.node = node;
     for (const m of s.queue.splice(0)) node.port.postMessage(m);
   } catch (err) {
@@ -186,7 +186,7 @@ function add(spec, P = null) {
   if (parts.length >= MAX_PARTS || !ready(spec.id)) return null;
   const s = {
     uid: ++uids, ...part(spec), preset: label(spec.preset) ?? (P ? null : 'own'), P, wheel: spec.wheel ?? null, I: null, params: [], node: null, chain: null, gain: null, queue: [],
-    sounding: new Map(), latched: new Set(), sustain: pedalDown, soft: false, ccLast: {}, load: 0, peak: 0, menu: null,
+    sounding: new Map(), latched: new Set(), sustain: pedalAt >= 0.5, pedal: pedalAt, soft: false, ccLast: {}, load: 0, peak: 0, menu: null,
   };
   parts.push(s);
   load(s).then(() => { save(); draw(); }, (err) => {
@@ -236,11 +236,13 @@ function up(s, key, velocity) {
   if (s.I.space === 'hold' && s.sustain) { s.latched.add(key); return; }
   post(s, { type: 'noteOff', key, velocity });
 }
-function pedal(s, on) {
-  if (s.sustain === on) return;
-  s.sustain = on;
+// at: 0 (up) … 1 (down), where a continuous pedal stands (shared/shell.js setSustain)
+function pedal(s, at) {
+  if (s.pedal === at) return;
+  const on = at >= 0.5;
+  s.pedal = at; s.sustain = on;
   if (!s.I) return;
-  if (s.I.space === 'sustain') post(s, { type: 'sustain', on });
+  if (s.I.space === 'sustain') post(s, { type: 'sustain', value: at });
   if (s.I.space === 'hold' && !on) { for (const k of s.latched) post(s, { type: 'noteOff', key: k }); s.latched.clear(); }
 }
 // how hard: as each instrument's own page would play it
@@ -293,23 +295,24 @@ function noteOff(src, key, velocity) {
   if (n > 0) lit.set(key, n); else lit.delete(key);
   light(key);
 }
-let pedalDown = false;
-function setSustain(on) {
-  pedalDown = on;
-  for (const s of parts) pedal(s, on);
+let pedalAt = 0;
+function setSustain(at) {
+  const on = at >= 0.5;
+  pedalAt = +at;
+  for (const s of parts) pedal(s, pedalAt);
   const h = $('#hold');
   if (h) { h.textContent = on ? 'on' : 'off'; h.className = on ? 'on' : 'off'; }
-  document.dispatchEvent(new CustomEvent('forte-sustain', { detail: on })); // the on-screen pedal and Latch follow
+  document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: pedalAt } })); // the on-screen pedal and Latch follow
 }
 function panic() {
   held.clear(); lit.clear(); mute.clear();
   for (const s of parts) {
     s.sounding.clear(); s.latched.clear(); s.soft = false;
-    if (s.I && s.sustain && s.I.space === 'sustain') post(s, { type: 'sustain', on: false });
-    s.sustain = false;
+    if (s.I && s.pedal && s.I.space === 'sustain') post(s, { type: 'sustain', value: 0 });
+    s.sustain = false; s.pedal = 0;
     post(s, { type: 'panic' });
   }
-  if (pedalDown) setSustain(false);
+  if (pedalAt) setSustain(false);
   kb?.clearAll();
 }
 
@@ -319,7 +322,7 @@ function onMIDI(ev) {
   const decoded = new Map(live().map((s) => [s, s.mpe.midi(ev.data)])); // each instrument's MPE
   if (cmd === 0x90 && d2 > 0) { noteOn(`midi:${ch}:${d1}`, d1, 'midi', d2 / 127, decoded); return; }
   if (cmd === 0x80 || cmd === 0x90) { noteOff(`midi:${ch}:${d1}`, d1, cmd === 0x80 ? d2 / 127 : undefined); return; }
-  if (cmd === 0xb0 && d1 === 64) { setSustain(d2 >= 64); return; }
+  if (cmd === 0xb0 && d1 === 64) { setSustain(d2 / 127); return; }
   if (cmd === 0xb0 && d1 === 120) { panic(); return; }
   for (const s of live()) {
     if (decoded.get(s).own) continue; // a member channel's bend, slide or pressure: its own decoder took it

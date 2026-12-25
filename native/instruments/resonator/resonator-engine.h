@@ -28,6 +28,7 @@
 #include <array>
 #include <cstdint>
 
+#include "forte/damper.h"
 #include "forte/dsp.h"
 #include "forte/engine.h"
 #include "forte/lift.h"
@@ -58,7 +59,8 @@ class ResonatorEngine : public Engine {
   void setParams(const double *P) override;
   void noteOn(int key, double velocity) override;
   void noteOff(int key, double velocity) override;
-  void setSustain(bool on) override;
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override; // part way down, the felts rest partly on what they damp (forte/damper.h)
   void allNotesOff() override;
   void pressure(double value, int key) override; // pressing a held key harder: more current
   void slide(double value, int key) override;    // MPE: the note's own brightness
@@ -88,6 +90,7 @@ class ResonatorEngine : public Engine {
     double vel = 0, press = 0, bright = 0;
     Held hold; // Strike its attack, Press its current once its own pressure comes (forte/press.h)
     double liftK = 1; // how many times longer than usual its drive and damper take to stop it (forte/lift.h)
+    double grip = 0;  // the share of its damper on the strings (forte/damper.h): part of it with the pedal part way
     double env = 0, current = 0, Inote = 0; // the drive's envelope, the coil's current (A), the note's signal current (A)
     uint64_t order = 0;     // when it was given its channel
     int nLoops = 1, N = 0, np = 0, nu = 1, quiet = 0;
@@ -114,7 +117,7 @@ class ResonatorEngine : public Engine {
 
  private:
   void build(Voice &v, int key);
-  void setDamper(Voice &v);
+  void setDamper(Voice &v, bool anew = false); // where its damper stands (anew: its recursions have changed)
   void lifted(Voice &v, double scale); // the damper's recursions for a lift `scale` times as long as usual
   void drive(Voice &v, double velocity);
   void loopsFor(Voice &v);
@@ -122,7 +125,8 @@ class ResonatorEngine : public Engine {
   void report();
 
   std::array<double, p::count> P{};
-  bool hasParams = false, sustain = false;
+  bool hasParams = false, sustain = false; // sustain: the pedal is down, clear of the strings
+  DamperPedal pedal;
   const double k;
   int D = 128;                    // the pickup's latency (samples)
   std::array<float, RING> ring{}; // the pickup's signal

@@ -198,6 +198,22 @@ TEST("suite: switches instrument while the audio runs: its parameters, its keys,
   CHECK(app.run(24000, (app.number(v, "keyLo") + app.number(v, "keyHi")) / 2) > 0.001);
 }
 
+TEST("suite: CC64 is where the pedal stands: with the tine piano's felts part way, a note let go stops later than with it up and sooner than with it down") {
+  auto left = [](int cc) { // the peak a second after the key comes up (the room has died away), against the note's
+    App app;
+    app.call("[\"choose\", \"tines\"]");
+    app.run(512);
+    app.play({{-1, false, {0xb0, 64, (uint8_t)cc}}, {60, true}});
+    const double note = app.run(12288);
+    app.play({{60, false}});
+    app.run(48128);
+    return app.run(2048) / note;
+  };
+  const double up = left(0), third = left(38), part = left(80), down = left(127);
+  std::printf("       (left of it: %.1e up, %.1e at 38, %.1e at 80, %.1e down)\n", up, third, part, down);
+  CHECK(third < 0.2 * part); // the pedal's free travel
+  CHECK(up < 0.2 * part && part < 0.5 * down);
+}
 TEST("suite: the views get what their pages read from the engine's memory: Huygens's lamp firings, the springs' echo") {
   App app;
   for (const char *slug : {"huygens", "springs", "gongs"}) {

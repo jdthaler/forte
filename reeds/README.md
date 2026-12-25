@@ -88,6 +88,23 @@ because a stiffer reed loads its clamp harder for the same energy (below).
 * σ = σ_d (φₙ(x_d)/φ₁(x_d))² from the damper felt at 70 % of the length,
   once the key is up and the pedal is off (σ_d = 30 s⁻¹).
 
+**Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to
+127), the felts can rest part way, and a note dies away slowly under them
+instead of stopping. One whose reed swings wide enough to reach the felt is
+braked until it falls short of it, and then rings on, as Lehtonen, Askenfelt
+and Välimäki measured on a grand piano's strings
+([2009](https://doi.org/10.1121/1.3162438)). The first three tenths of the
+pedal's travel are free; from there to seven tenths it takes up the weight
+that presses the felts 0.5 mm into the reeds, and then it lifts them clear.
+The felt is a hammer's, F = K [δ³ + α d(δ³)/dt], so what it takes from a small
+swing falls as the square of what is left of its compression, and once clear
+it takes only from a swing wide enough to reach it: the damper's rate is
+multiplied by (1/π) ∫ cos²θ (a sin θ − h)² dθ over the contact, h the felt's
+face over the reed at rest and a the swing there, in units of those 0.5 mm.
+The 0.5 mm and the shares of the travel are choices, and the felt's stiffness,
+which would sharpen the reed a little while it touches, is left out. Space,
+and a pedal that is only a switch, send the ends alone.
+
 Y_w and Y_θ are *not* measured. They are set so that middle C rings about
 5 s, split 30 : 70 between shear and moment. The rest of the table (12 s at
 A1, 0.65 s at C7, and every overtone) follows from the mode shapes. Air
