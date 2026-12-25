@@ -8,7 +8,7 @@ target_include_directories(forte_2dcft PUBLIC .)
 target_link_libraries(forte_2dcft PUBLIC forte_core cft_model)
 
 if (FORTE_PLUGINS)
-  forte_add_plugin(2dcft NAME "${FORTE_NAME}" VERSION ${FORTE_VERSION} AU_SUBTYPE ${FORTE_AU_SUBTYPE} INSTRUMENT forte_2dcft)
+  forte_add_plugin(2dcft NAME "${FORTE_NAME}" VERSION ${FORTE_VERSION} AU_SUBTYPE ${FORTE_AU_SUBTYPE} INSTRUMENT forte_2dcft VIEWS ${CMAKE_CURRENT_SOURCE_DIR}/2dcft-views.cpp)
 endif()
 if (EMSCRIPTEN)
   forte_add_wasm(2dcft INSTRUMENT forte_2dcft SOURCES 2dcft-web.cpp OUT ${FORTE_ROOT}/2dcft/wasm/2dcft.wasm)

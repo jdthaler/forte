@@ -415,6 +415,8 @@ class CftEngine : public Engine {
   };
   // read by the tests (through the WebAssembly's hooks)
   std::vector<Voice> voices;
+  // whether a key plays anything with the settings as they are: on the Primaries keyboard, one past the last doesn't
+  bool plays(int key) const { return !keyed() || !named(key).silent; }
 
  private:
   void chunk(float *L, float *R, int n);

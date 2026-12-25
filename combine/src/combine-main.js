@@ -269,6 +269,10 @@ function velocityOf(s, from, value) {
 // keys it plays, so that its note-off goes where its note-on went whatever changes meanwhile.
 const held = new Map();
 const lit = new Map(); // a key on screen: how many sources hold it
+const mute = new Map(); // and the sources whose key plays in no instrument → that key
+// a key held: lit, or marked as playing nothing when none of the sources holding it plays any instrument
+const plays = (key) => (lit.get(key) || 0) > [...mute.values()].filter((k) => k === key).length;
+const light = (key) => { kb.set(key, plays(key)); kb.silent(key, lit.has(key) && !plays(key)); };
 let learning = null;   // { s, end: 'lo' | 'hi' }: the next key played sets a part's lowest or highest key
 let lastKey = 60;
 function noteOn(src, key, from, value, decoded = null) {
@@ -288,18 +292,20 @@ function noteOn(src, key, from, value, decoded = null) {
     list.push([s, k]);
   }
   held.set(src, list);
+  if (!list.length) mute.set(src, key);
   lit.set(key, (lit.get(key) || 0) + 1);
-  kb.set(key, true);
+  light(key);
   lastKey = key;
   spectrum.set(keyFreq(key));
 }
 function noteOff(src, key, velocity) {
   const list = held.get(src);
   if (!list) return;
-  held.delete(src);
+  held.delete(src); mute.delete(src);
   for (const [s, k] of list) if (parts.includes(s) && s.I) up(s, k, velocity);
   const n = (lit.get(key) || 1) - 1;
-  if (n > 0) lit.set(key, n); else { lit.delete(key); kb.set(key, false); }
+  if (n > 0) lit.set(key, n); else lit.delete(key);
+  light(key);
 }
 let pedalAt = 0;
 function setSustain(at) {
@@ -311,7 +317,7 @@ function setSustain(at) {
   document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: pedalAt } })); // the on-screen pedal and Latch follow
 }
 function panic() {
-  held.clear(); lit.clear();
+  held.clear(); lit.clear(); mute.clear();
   for (const s of parts) {
     s.sounding.clear(); s.latched.clear(); s.soft = false;
     s.moves?.panic();
@@ -472,8 +478,7 @@ animate(() => {
   // the octaves, and the keys held
   g.font = '10px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = css('--muted'); g.strokeStyle = css('--grid');
   for (let m = 24; m <= KEYS[1]; m += 12) { g.beginPath(); g.moveTo(X(m), padT); g.lineTo(X(m), h - axis); g.stroke(); g.fillText(noteName(m), X(m), h - 4); }
-  g.fillStyle = css('--accent');
-  for (const m of lit.keys()) g.fillRect(X(m), h - axis - 3, Math.max(2, X(m + 1) - X(m)), 3);
+  for (const m of lit.keys()) { g.fillStyle = css(plays(m) ? '--accent' : '--muted'); g.fillRect(X(m), h - axis - 3, Math.max(2, X(m + 1) - X(m)), 3); }
   if (!parts.length) { g.textAlign = 'center'; g.fillStyle = css('--muted'); g.fillText('No instruments: add one in Controls', w / 2, padT + lane / 2); return; }
   parts.forEach((s, i) => {
     const y = padT + i * lane, c = colourOf(s), bar = Math.max(4, lane - 6);
