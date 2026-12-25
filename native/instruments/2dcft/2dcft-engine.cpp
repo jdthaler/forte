@@ -1209,7 +1209,8 @@ void CftEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   hasParams = true;
   const Tuning tuning = tuningOf(P.data());
-  for (Voice &v : voices) if (v.on) v.fKey = v.fNote = keyFreq(v.key) * tuning.ratio(v.key); // the tuning may have moved
+  // the tuning may have moved (a Canon's answer, on no key, keeps the pitch it was given)
+  for (Voice &v : voices) if (v.on && (!v.reply || v.keyed)) v.fKey = v.fNote = keyFreq(v.key) * tuning.ratio(v.key);
 }
 
 int CftEngine::voiceCount() const {

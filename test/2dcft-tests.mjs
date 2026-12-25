@@ -4023,14 +4023,15 @@ test('Mode: Canon, while you play: each note comes Answer after behind, at the c
   // reversed, or climbing, it has to wait for the end whatever When says
   for (const canonMap of ['reverse', 'climb']) assert.ok(images(run({ canonMap }))[0].t > T_END + 0.29, canonMap);
 });
-test('Mode: Canon: a phrase lasts while any key is down; bends, slides and presses move your notes and not the answer; the pedal holds its dampers off; Panic, an all-notes-off and another Mode end it; it is heard as a voice while it waits', () => {
+test('Mode: Canon: a phrase lasts while any key is down; bends, slides and presses move your notes and not the answer, and a control turned while it sounds leaves its pitch; the pedal holds its dampers off; Panic, an all-notes-off and another Mode end it; it is heard as a voice while it waits', () => {
   const k = 57, held = rollOf(CP(), [[0, 'on', k, 0.7], [at(0.1), 'on', 64, 0.7], [at(0.2), 'off', 64], [at(1), 'off', k]], 1.5);
   assert.ok(Math.abs(images(held)[0].t - at(1) - 0.3) < 2 * BL / FS && images(held).length === 2, 'one phrase');
   const Q = { probe: 'lightest', cooling: 20, canonInterval: 0 }, sound = (ev, o = {}) => { const x = new Float32Array(1.6 * FS); rollOf(CP({ ...Q, ...o }), [[0, 'on', k, 0.7], [at(0.4), 'off', k], ...ev], 1.6, { sound: x }); return x; };
   const plain = sound([]), moved = sound([[at(0.1), 'noteBend', k, 2], [at(0.1), 'notePressure', k, 1], [at(0.1), 'slide', k, 1]]), level = (x, a, b) => lineDb(x, keyFreq(k), a, b);
   assert.ok(Math.abs(level(plain, 0.75, 1.05) - level(moved, 0.75, 1.05)) < 0.1 && level(plain, 0.15, 0.35) - level(moved, 0.15, 0.35) > 10, `${level(moved, 0.75, 1.05)} vs ${level(plain, 0.75, 1.05)}`);
   assert.ok(level(sound([[at(0.5), 'pedal', true]]), 1.3, 1.5) > level(plain, 1.3, 1.5) + 40, 'under the pedal');
-  const loud = level(plain, 0.75, 1.05);
+  const loud = level(plain, 0.75, 1.05), fifth = sound([[at(0.75), 'param', 'cooling', 19]], { canonInterval: 7 });
+  assert.ok(lineDb(fifth, keyFreq(k) * 2 ** (7 / 12), 0.8, 0.96) > level(fifth, 0.8, 0.96) + 40, 'a control turned while it sounds');
   assert.ok(level(sound([[at(0.6), 'panic']]), 0.75, 1.05) < loud - 60, 'Panic');
   assert.ok(level(sound([[at(0.6), 'param', 'mode', 'rings']]), 0.75, 1.05) < loud - 60, 'the Mode changed');
   assert.equal(rollOf(CP(), [[0, 'on', k, 0.7], [at(0.05), 'off', k]], 0.29, {}).voices > 0, true, 'waiting');
