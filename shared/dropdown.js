@@ -21,6 +21,9 @@ const CSS = `
   margin: 7px 8px 3px; color: #8a8a96; font: 600 10.5px/1.2 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
   letter-spacing: 0.7px; text-transform: uppercase;
 }
+.forte-dropdown.long .forte-dropdown-group { /* a long list keeps in sight the heading its rows are under */
+  position: sticky; top: -5px; z-index: 1; margin: 5px 0 1px; padding: 6px 8px 4px; background: #1b1b20;
+}
 .forte-dropdown-group:first-child { margin-top: 3px; }
 .forte-dropdown-option {
   position: relative; padding: 5px 12px 5px 26px; border-radius: 6px; cursor: pointer; white-space: nowrap;
@@ -70,9 +73,24 @@ export function installDropdowns() {
   addEventListener('blur', () => close());
 }
 
+/**
+ * A menu's options for an instrument's presets, in order, those with a group (2d CFTs has 88
+ * presets) under its heading. option(preset, index) makes each one.
+ */
+export function presetOptions(presets, option) {
+  const out = [];
+  let under = null;
+  presets.forEach((pr, i) => {
+    if (!pr.group) under = null;
+    else if (under?.label !== pr.group) { under = document.createElement('optgroup'); under.label = pr.group; out.push(under); }
+    if (under) under.append(option(pr, i)); else out.push(option(pr, i));
+  });
+  return out;
+}
+
 function show(sel) {
   const panel = document.createElement('div');
-  panel.className = 'forte-dropdown';
+  panel.className = `forte-dropdown${sel.options.length > 30 ? ' long' : ''}`;
   panel.setAttribute('role', 'listbox');
   panel.setAttribute('aria-label', sel.getAttribute('aria-label') || sel.title || sel.labels?.[0]?.textContent || 'Choices');
   const accent = getComputedStyle(sel).getPropertyValue('--accent').trim();

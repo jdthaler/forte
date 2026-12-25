@@ -22,7 +22,8 @@
 //                 the group says while showIf hides every one of its controls; stops: true (or stops(P), the
 //                 values the settings allow) on a slider that picks one of a few values clicks it into each,
 //                 on a scale that marks them
-//   presets       [{ name, p: { …overrides } }]   (and your own, and links: shared/user-presets.js)
+//   presets       [{ name, p: { …overrides }, group? }]   (group: its heading in the menu, where there are
+//                 many; and your own, and links: shared/user-presets.js)
 //   keep          param ids kept when switching presets (e.g. ['volume', 'room'])
 //   range         [lowest MIDI key, highest MIDI key]   (default [36, 96])
 //   compass       { keys: [lo, hi], param }: a historical compass inside `range`, the keys that play
@@ -48,8 +49,8 @@
 //   space         'sustain' (Space / CC64 = damper pedal, sent to the engine) | 'hold' (keys latch
 //                 while Space is down; shell sends the noteOffs on release) | null
 //   arrows        { param: id, step } — ↑/↓ nudge that parameter (by `step`; a log parameter by 1/24 of its range)
-//   modWheel      param id driven by MIDI CC1 (wheel at rest = the default, fully up = the maximum),
-//                 or { param, max } to stop short of the slider's maximum
+//   modWheel      param id driven by MIDI CC1 (wheel at rest = where the control stands, as a preset or a hand
+//                 set it, fully up = the maximum), or { param, max } to stop short of the slider's maximum
 //   holdHint      { text, ms } for an instrument that speaks only while a key is held: the first
 //                 time a key is let go within `ms` (default 300), `text` shows as a toast
 // Hooks (all optional, all in addition to the default engine messages):
@@ -73,9 +74,10 @@
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
+import { presetOptions } from './dropdown.js';
 import { trimGain, paramsStore } from './registry.js';
 import { controlOwns, unfocus } from './focus.js';
-import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelValue, SOFT_PEDAL, touched, createSostenuto, pageMpe, controllersOf, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
+import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelMove, SOFT_PEDAL, touched, createSostenuto, pageMpe, controllersOf, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
 import { attachPresets } from './user-presets.js';
 import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
@@ -142,13 +144,15 @@ export function createShell(cfg) {
   };
   // Settings the page froze at (a sum that never ends, say) would freeze it again at every load. So settings
   // are kept with a mark (UNSURE) that a timer takes off a second later, once the page has run on; the page
-  // takes it off too as it goes (pagehide). A load that finds it (the page stopped within that second and was
-  // reloaded or closed) starts from the defaults instead. (Not in a plugin's window: the host keeps its settings.)
+  // takes it off too as it goes (pagehide) or goes out of sight, where a phone may end it. A load that finds it
+  // (the page stopped within that second and was reloaded or closed) starts from the defaults instead, unless the
+  // mark is fresh: then another tab of this instrument put it there just now (a browser reopening its tabs), for
+  // nobody closes a frozen page that fast. (Not in a plugin's window: the host keeps its settings.)
   const UNSURE = `${STORE}/unsure`;
   let sureTimer = 0, distrusted = false;
   const unsure = () => {
     if (host) return;
-    try { localStorage.setItem(UNSURE, '1'); } catch { return; }
+    try { localStorage.setItem(UNSURE, String(Date.now())); } catch { return; }
     clearTimeout(sureTimer);
     sureTimer = setTimeout(sure, 1000);
   };
@@ -156,7 +160,8 @@ export function createShell(cfg) {
   const load = () => {
     let s = null;
     try {
-      if (!host && localStorage.getItem(UNSURE) && localStorage.getItem(STORE)) { distrusted = true; localStorage.removeItem(STORE); }
+      const mark = localStorage.getItem(UNSURE);
+      if (!host && mark && !(Math.abs(Date.now() - +mark) < 1500) && localStorage.getItem(STORE)) { distrusted = true; localStorage.removeItem(STORE); }
       s = JSON.parse(localStorage.getItem(STORE) || 'null');
     } catch { /* corrupt */ }
     const P = Object.fromEntries(ALL.map((p) => [p.id, s && p.id in s ? valid(p, s[p.id]) : p.def]));
@@ -167,6 +172,7 @@ export function createShell(cfg) {
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(shell.P)); unsure(); } catch { /* storage unavailable */ } };
   const forget = () => { try { localStorage.removeItem(STORE); } catch { /* storage unavailable */ } sure(); };
   addEventListener('pagehide', sure);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sure(); });
 
   const shell = { P: load(), DEFAULTS, ALL, audio: null, base: cfg.base ?? 48, sustain: false };
   const bounds = () => (cfg.compass && !shell.P[cfg.compass.param] ? cfg.compass.keys : RANGE);
@@ -284,6 +290,7 @@ export function createShell(cfg) {
     cfg.onNoteOn?.(key, vel);
   }
   function up(key, velocity) { // velocity: a MIDI note-off's release velocity (0..1), if it sent one
+    if (!sounding.has(key)) return; // a key that never sounded (past the ends, or silent): Hold mustn't latch it
     const n = (sounding.get(key) || 0) - 1;
     if (n > 0) { sounding.set(key, n); return; }
     sounding.delete(key);
@@ -393,6 +400,11 @@ export function createShell(cfg) {
   // a volume pedal (CC7) moves the Volume control, as the mod wheel moves its control (shared/midi.js)
   const volumeP = cfg.chain?.volume && ALL.find((q) => q.id === cfg.chain.volume);
   if (volumeP) volumePedal((v) => shell.setParam(volumeP.id, pedalVolume(volumeP, v)));
+  // the mod wheel's rest and what it set (wheelMove), kept with the settings: a page left with the
+  // wheel up comes back to the same rest
+  const WHEEL = `${STORE}/wheel`;
+  let wheel = null;
+  try { wheel = JSON.parse(localStorage.getItem(WHEEL) || 'null'); } catch { /* corrupt */ }
   function onMIDI(ev) {
     const [st, d1, d2] = ev.data, cmd = st & 0xf0;
     const { own: its, with: own } = notes.midi(ev.data);
@@ -404,12 +416,14 @@ export function createShell(cfg) {
       else if (d1 === 66 && !(66 in ccs)) setSostenuto(d2 >= 64);
       else if (d1 === 67 && !(67 in ccs)) soft = d2 >= 64; // unless the descriptor gives it a parameter (the Regal's tremulant), as the plugins do
       else if (d1 === 1 && cfg.modWheel) {
-        // The wheel rests at 0, so rest = the parameter's default and full = its maximum
-        // (a resting wheel must not drag the instrument to the bottom of its range).
+        // The wheel rests at 0, so rest = where the control stands and full = its maximum (a resting
+        // wheel must neither drag the instrument to the bottom of its range nor undo its preset).
         const mw = typeof cfg.modWheel === 'string' ? { param: cfg.modWheel } : cfg.modWheel;
         const p = ALL.find((q) => q.id === mw.param);
-        shell.setParam(p.id, wheelValue(p, d2, mw.max ?? p.max));
-      } else if (d1 === 120 || d1 === 123) shell.panic();
+        wheel = wheelMove(p, d2, mw.max ?? p.max, shell.P[p.id], wheel);
+        try { localStorage.setItem(WHEEL, JSON.stringify(wheel)); } catch { /* storage unavailable */ }
+        shell.setParam(p.id, wheel.set);
+      } else if (d1 === 120) shell.panic(); // (All Notes Off, 123, comes as note-offs: createInput)
       else {
         const set = controlled(ccs, [...ALL, ...CON_PARAMS], CON ? { ...shell.P, ...CON.get(shell.P) } : shell.P, d1, d2, ccLast);
         const desk = set && CON_PARAMS.find((q) => q.id === set[0]); // a console's: through its state
@@ -618,6 +632,7 @@ export function createShell(cfg) {
   };
   shell.setAll = (np, { swap = false } = {}) => {
     shell.P = structuredClone({ ...DEFAULTS, ...np });
+    wheel = null; // the wheel starts from the preset's value
     for (const id of controls.keys()) refresh(id);
     if (cfg.compass) rebound();
     refreshVisibility(); rename(); save(); updateHelp(); shell.applyMix(); sendParams(swap);
@@ -627,7 +642,7 @@ export function createShell(cfg) {
   if ($('#preset')) {
     const ps = $('#preset');
     ps.add(new Option('Custom configuration', '')); // the settings are no preset's (shared/user-presets.js)
-    (cfg.presets || []).forEach((pr, i) => ps.add(new Option(pr.name, i)));
+    ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i)));
     ps.addEventListener('change', () => {
       if (ps.value === '') return;
       const keep = Object.fromEntries((cfg.keep || []).map((k) => [k, shell.P[k]]));

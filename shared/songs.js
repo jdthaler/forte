@@ -110,6 +110,7 @@ function mount() {
 
   // ---- playing ----------------------------------------------------------------------------
   let song = null; // { name, events, duration, shift }
+  let turn = 0; // which press of Play is playing
   let pos = 0, playing = false, t0 = 0, rate = 1, next = 0, timer = 0, input = null, dragging = false;
   const now = () => ((performance.now() - t0) / 1000) * rate;
 
@@ -145,13 +146,14 @@ function mount() {
     const page = pageMIDI();
     if (!page) { toast('This page can’t play songs yet'); return; }
     playing = true;
+    const mine = ++turn;
     show();
     // the keys in sight, and the audio running before the first note (as a tour's)
     const keys = song.events.filter((e) => (e.data[0] & 0xf0) === 0x90).map((e) => e.data[1]);
     if (keys.length) tourLayout.keys?.reveal(Math.min(...keys), Math.max(...keys));
     $('#start')?.click();
     for (let i = 0; i < 80 && !tourLayout.audio(); i++) await new Promise((r) => setTimeout(r, 100));
-    if (!playing) return;
+    if (!playing || mine !== turn) return; // stopped while the audio started (and played again)
     input = createInput((data) => page.onMIDI({ data }), page.controllers);
     if (pos >= song.duration) pos = 0;
     t0 = performance.now() - (pos / rate) * 1000;

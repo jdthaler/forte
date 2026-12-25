@@ -90,6 +90,7 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
   const plain = complete(params, values(base)), kept = new Set(I.keep ?? []);
   const book = {
     factory: factory.length,
+    presets: I.presets ?? [],
     keys: () => ['default', ...factory.map((_, i) => `f:${i}`), ...mine.map((pr) => `u:${pr.name}`)],
     valuesOf: (key) => (key === 'default' ? plain : key?.startsWith('f:') ? factory[+key.slice(2)]?.values : key?.startsWith('u:') ? mine[find(key.slice(2))]?.values : undefined),
     nameOf: (key) => (key === 'default' ? 'Default settings' : key?.startsWith('f:') ? factory[+key.slice(2)]?.name ?? '' : key?.startsWith('u:') ? key.slice(2) : ''),

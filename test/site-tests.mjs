@@ -7,16 +7,16 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { INSTRUMENTS, SECTIONS, FILTERS, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
-import { words, hits, matches, correct } from '../shared/search.js';
+import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
-import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, morphControl, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
+import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, morphControl, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
-import { EXPRESSION } from '../shared/expression.js';
+import { EXPRESSION, slideOf } from '../shared/expression.js';
 import { latencyOf, latencyHint, LATE_MS } from '../shared/latency.js';
 import { strays, fix as typesetFile } from '../tools/apostrophes.mjs';
 
@@ -132,10 +132,25 @@ test('the sostenuto pedal holds the keys sounding as it goes down, and only thos
   assert.deepEqual(s.set(false, []), [60]); // coming up lets go of what it held
   assert.equal(s.holds(60), false);
 });
-test('the mod wheel at rest is the parameter\'s default, fully up its maximum', () => {
+test('the mod wheel at rest is where the control stands, as a preset or a hand left it, fully up its maximum', () => {
   const p = { min: 0, max: 10, def: 2 };
   assert.equal(wheelValue(p, 0), 2);
   assert.equal(wheelValue(p, 127), 10);
+  let now = 5, w = null;
+  const wheel = (cc) => { w = wheelMove(p, cc, p.max, now, w); return (now = w.set); };
+  assert.equal(wheel(0), 5, 'a touch at rest moves nothing');
+  assert.ok(wheel(1) > 5 && now < 5.1, 'it starts from there');
+  assert.equal(wheel(127), 10);
+  assert.equal(wheel(0), 5, 'and comes back');
+  wheel(64); now = 3; // a hand or a preset moves the control with the wheel up
+  assert.equal(wheel(0), 3);
+  assert.equal(wheelValue({ min: 1, max: 100, def: 10, log: true }, 63.5, 100, 25), 50, 'a log control in log(value)');
+});
+test('a note\'s own slide starts from where the control stands too, but for one the engine adds to it (2d CFTs\' Rotation)', () => {
+  const p = { min: 0, max: 10, def: 2 };
+  assert.deepEqual([0, 1, -1].map((s) => slideValue(p, s, { max: 8, min: 1 }, 'both', 5)), [5, 8, 1]);
+  assert.equal(slideValue(p, 0, { max: 8, min: 1 }), 2, 'its default unless given');
+  assert.equal(slideValue({ min: -1, max: 1, def: 0 }, 0, { max: 0.6, min: -0.6 }, 'both', 0.3), 0);
 });
 test('a Seaboard RISE\'s faders and pad: CC 107, 109, 111, 113, 114, across each control\'s whole range', () => {
   assert.deepEqual(FADERS.map(([cc]) => cc), [107, 109, 111, 113, 114]);
@@ -338,6 +353,9 @@ test('the front page\'s search finds words by their start, without case or accen
   assert.deepEqual(find('flame organ'), ['pyrophone'], 'every word');
   assert.equal(find('').length, INSTRUMENTS.filter((i) => i.ready).length, 'nothing typed: everything');
   assert.ok(find('phenomena').includes('blackhole'), 'its section');
+  assert.deepEqual(find('glockenspiel'), ['celesta'], 'another name for it (ALSO)');
+  assert.ok(find('theremin').includes('ondes') && find('church').includes('pipes') && find('dark matter').includes('abracadabra'), 'what is close to it, where it is heard, what it is for');
+  for (const id of Object.keys(ALSO)) assert.ok(INSTRUMENTS.some((i) => i.id === id), `ALSO.${id} (shared/search.js) is no instrument`);
   const strings = find('', new Map([['vibrates', new Set(['strings'])]]));
   assert.ok(strings.includes('piano') && !strings.includes('pipes'), 'a filter');
   const either = find('', new Map([['vibrates', new Set(['strings', 'air'])], ['notes', new Set(['hold'])]]));
@@ -355,7 +373,8 @@ test('the front page\'s search forgives a slip in a longer word, but only when t
   assert.deepEqual(find('karmen'), ['gongs'], 'a short word, one letter');
   assert.ok(find('tubluar').includes('tubular'), 'two letters swapped');
   assert.deepEqual(find('xyzzy'), [], 'nothing near: nothing');
-  assert.deepEqual(find('theremin'), [], 'eight letters: one slip only');
+  assert.deepEqual(find('saxaphon'), [], 'eight letters: one slip only');
+  assert.deepEqual(find('glockenspeil'), ['celesta'], 'a slip in a word no card shows');
   assert.deepEqual(correct(words('organ glas'), list), ['organ', 'glas'], 'words that find something stay as they are');
   assert.deepEqual(correct(words('ogn'), list), ['ogn'], 'under four letters: as typed');
   assert.deepEqual(hits('Harpsichord', correct(words('harpsicord'), list)), [[0, 11]], 'the word it was taken for is marked');
@@ -670,6 +689,7 @@ console.log('parameters and presets');
 for (const i of ready) {
   const file = readdirSync(new URL(`${i.id}/src/`, R)).find((f) => /params\.js$/.test(f));
   const mod = await import(new URL(`${i.id}/src/${file}`, R));
+  const { INSTRUMENT } = await import(new URL(`${i.id}/src/${i.id}-instrument.js`, R));
   // the organ's console (its drawbars and switches) sits above the keys too
   test(`${i.name}: a few performance controls (perform: true), volume among them`, () => {
     const perform = [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params).filter((p) => p.perform);
@@ -684,6 +704,14 @@ for (const i of ready) {
     assert.ok(strip.some((p) => p.id === 'volume'), 'volume');
     assert.ok(strip.length <= 3, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
+  });
+  test(`${i.name}: a note's own slide starts from its control's value, or is added to it by the engine (2d CFTs alone)`, () => {
+    const s = slideOf(INSTRUMENT), p = s && INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === s.param);
+    assert.equal(!!p && p.def === 0 && s.min === -s.max, i.id === '2dcft', 'a slide as far each way about a default of 0 is taken as one the engine adds to the control (shared/midi.js slideValue)');
+  });
+  test(`${i.name}: the presets under one heading are together`, () => {
+    const runs = mod.PRESETS.map((pr) => pr.group ?? '').filter((g, k, all) => g && g !== all[k - 1]);
+    assert.deepEqual(runs, [...new Set(runs)], 'a program change and the menus follow the list’s order');
   });
   test(`${i.name}: presets use real parameters, with values in range`, () => {
     const params = new Map(mod.GROUPS.flatMap((g) => g.params).map((p) => [p.id, p]));

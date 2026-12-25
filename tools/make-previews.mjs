@@ -39,7 +39,7 @@ export function tagsFor(i, html) {
   const title = own ? `${i.name} · Forte` : html.match(/<title>([^<]*)<\/title>/)[1];
   const description = own ? esc(i.tagline) : html.match(/<meta name="description" content="([^"]*)">/)[1];
   const social = own ? description : html.match(/<meta property="og:description" content="([^"]*)">/)?.[1] ?? description;
-  const alt = own ? `The ${esc(i.name)}’s page in Forte, playing a chord` : i ? esc(i.alt) : 'Forte: keyboard instruments built from physics';
+  const alt = own ? `The ${esc(i.name)}${i.name.endsWith('s') ? '’' : '’s'} page in Forte, playing a chord` : i ? esc(i.alt) : 'Forte: keyboard instruments built from physics';
   return [
     `<meta name="description" content="${description}">`,
     `<meta property="og:type" content="website">`,

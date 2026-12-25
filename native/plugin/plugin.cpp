@@ -149,6 +149,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
   std::unique_ptr<std::atomic<double>[]> shown; // what the host reads (main thread)
   std::vector<double> pending;         // values from a state load, for the audio thread
   std::atomic<bool> loadPending{false};
+  std::atomic<double> wheelRest{NAN}, wheelSet{NAN}; // the mod wheel's rest and what it set last (modWheel)
+  double pendingRest = NAN;            // the rest a state load brings, for the audio thread (NaN: the wheel was down)
   std::atomic<bool> processing{false};
   bool dirty = true;                   // the engine needs setParams
   bool offline = false;                // the host renders offline (CLAP's render extension): High
@@ -285,6 +287,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
       swapIn();
       for (int j = 0; j < I.paramCount; j++) if (morphA[j] != P[j]) { P[j] = morphA[j]; shown[j] = P[j]; tell(j, out); }
       P[i] = k; shown[i] = k;
+      wheelSet = NAN; // the wheel starts from the preset's value
       put(fromAt, k, out); put(morphAt, 0, out);
       dirty = true;
       return;
@@ -477,21 +480,30 @@ struct Plugin : Instance, MpeDecoder::Sink {
     set(presetAt, n + 1, out);
     tell(presetAt, out);
   }
-  // parameter p a fraction u (0..1) of the way from its default to `to` (shared/midi.js toward)
-  static double toward(const ParamInfo &p, double u, double to) {
-    if (u <= 0) return p.def;
-    return constrain(p, p.log ? p.def * std::pow(to / p.def, u) : p.def + (to - p.def) * u);
+  // parameter p a fraction u (0..1) of the way from `from` to `to` (shared/midi.js toward)
+  static double toward(const ParamInfo &p, double u, double to, double from) {
+    if (u <= 0) return from;
+    return constrain(p, p.log ? from * std::pow(to / from, u) : from + (to - from) * u);
   }
-  // the mod wheel's parameter at u (0..1): at rest its default, fully up modWheelMax (shared/midi.js)
-  double wheelValue(double u) const { return toward(I.params[I.modWheel], u, I.modWheelMax); }
-
+  // The mod wheel on its parameter: at rest where the control stands, as a preset, the host or a
+  // hand left it, fully up modWheelMax (shared/midi.js wheelMove). wheelRest is the value it comes
+  // back to and wheelSet the one it set last: while the parameter is still that (or a host's
+  // single-precision echo of it), the wheel goes on from the same rest. Both are in the state, so a
+  // song saved with the wheel up comes back to its rest.
   void modWheel(int cc, const clap_output_events_t *out) {
     if (I.modWheel < 0) return;
-    const double v = wheelValue(cc / 127.0);
-    int i = I.modWheel;
-    double before = P[i];
-    set(i, v, out);
+    const int i = I.modWheel;
+    const double before = P[i];
+    if (!wheelHeld(before, wheelSet.load())) wheelRest = before;
+    set(i, toward(I.params[i], cc / 127.0, I.modWheelMax, wheelRest.load()), out);
+    wheelSet = P[i];
     if (P[i] != before) tell(i, out);
+  }
+  // a state's rest for the wheel, once its values are in place (NaN: the wheel was down)
+  void restWheel(double rest) { wheelRest = rest; wheelSet = rest == rest ? P[I.modWheel] : NAN; }
+  bool wheelHeld(double v, double w) const {
+    const ParamInfo &p = I.params[I.modWheel];
+    return std::fabs(v - w) <= 1e-6 * (p.max - p.min); // (false while w is NaN: the wheel hasn't moved)
   }
   // a controller (0..127) across a parameter's whole range, as its slider moves it (shared/midi.js
   // ccValue): in log(value) for a log one, a toggle on at 64 and above, a choice's options in turn
@@ -547,13 +559,16 @@ struct Plugin : Instance, MpeDecoder::Sink {
     expressed[key] = true;
     engine->slide(value == value ? slideValue(value) : NAN, key);
   }
-  // a note's own slide s (−1..1) on the slide's parameter: none its default, up the key toward
+  // a note's own slide s (−1..1) on the slide's parameter: none its own value, up the key toward
   // slideMax, down it toward slideMin (shared/midi.js slideValue); down a one-way slide (slideMin
-  // is slideMax), there too, or with One-way slide on Up only, none (NaN: the parameter's own)
+  // is slideMax), there too, or with One-way slide on Up only, none (NaN: the parameter's own). One
+  // that goes as far each way about a default of 0 is added to the parameter by the engine (2d
+  // CFTs' Rotation), so it always starts from 0.
   double slideValue(double s) const {
     const ParamInfo &p = I.params[I.slide];
-    if (s >= 0) return toward(p, s, I.slideMax);
-    return I.slideMin == I.slideMax && (int)P[oneWayAt] == 1 ? NAN : toward(p, -s, I.slideMin);
+    const double from = p.def == 0 && I.slideMin == -I.slideMax ? 0 : P[I.slide];
+    if (s >= 0) return toward(p, s, I.slideMax, from);
+    return I.slideMin == I.slideMax && (int)P[oneWayAt] == 1 ? NAN : toward(p, -s, I.slideMin, from);
   }
   void notePressure(int key, double value) override { pressure(value, key, true); }
   // aftertouch (key −1: the channel's), unless Press is off; own: a note's own (MPE, a host's note
@@ -701,6 +716,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
   void takePending() {
     if (!loadPending.load(std::memory_order_acquire)) return;
     for (int i = 0; i < nAll; i++) { P[i] = pending[i]; shown[i] = P[i]; }
+    restWheel(pendingRest);
     dirty = true;
     mpeMode();
     loadPending.store(false, std::memory_order_release);
@@ -1138,6 +1154,11 @@ struct Plugin : Instance, MpeDecoder::Sink {
       std::snprintf(buf, sizeof buf, " %.17g\n", shown[i].load());
       t += (i < I.paramCount ? I.params[i].id : infoOf(i).id) + std::string(buf);
     }
+    // the mod wheel up: "wheelRest <value>", where its parameter goes back to when it comes down
+    if (I.modWheel >= 0) {
+      const double now = shown[I.modWheel].load(), rest = wheelRest.load();
+      if (wheelHeld(now, wheelSet.load()) && rest != now) { std::snprintf(buf, sizeof buf, "wheelRest %.17g\n", rest); t += buf; }
+    }
     // a custom configuration at an end of Morph: "morphFrom.<id> <value>" (or morphTo.) per parameter
     if (hasPresets) for (int end = 0; end < 2; end++) {
       if ((int)std::lround(shown[end ? toAt : fromAt].load()) != customAt) continue;
@@ -1171,6 +1192,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     v[octaveAt] = kOctaves;
     v[oneWayAt] = 0;
     if (hasPresets) { v[fromAt] = 0; v[toAt] = 1; v[morphAt] = 0; }
+    double rest = NAN; // the mod wheel's, where the state was saved with the wheel up
     size_t at = t.find('\n');
     while (at != std::string::npos && at + 1 < t.size()) {
       size_t eol = t.find('\n', at + 1);
@@ -1186,6 +1208,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
         else if (id == "midiTranspose") v[transposeAt] = constrain(transposeParam(), x);
         else if (id == "midiOctave") v[octaveAt] = constrain(octaveParam(), x);
         else if (id == "oneWaySlide") v[oneWayAt] = constrain(oneWayParam(), x);
+        else if (id == "wheelRest" && I.modWheel >= 0) rest = constrain(I.params[I.modWheel], x);
         else if (hasPresets && (id == "morphFrom" || id == "morphTo" || id == "morph")) { const int i = id == "morph" ? morphAt : id == "morphTo" ? toAt : fromAt; v[i] = constrain(infoOf(i), x); }
         else if (hasPresets && (id.rfind("morphFrom.", 0) == 0 || id.rfind("morphTo.", 0) == 0)) {
           const bool to = id[5] == 'T';
@@ -1198,6 +1221,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     }
     if (!processing.load()) {
       for (int i = 0; i < nAll; i++) { P[i] = v[i]; shown[i] = v[i]; }
+      restWheel(rest);
       dirty = true;
       mpeMode();
       rescan();
@@ -1206,6 +1230,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     // the audio thread takes them at its next block
     for (int tries = 0; loadPending.load(std::memory_order_acquire) && tries < 500; tries++) std::this_thread::sleep_for(std::chrono::milliseconds(1));
     pending = v;
+    pendingRest = rest;
     for (int i = 0; i < nAll; i++) shown[i] = v[i];
     loadPending.store(true, std::memory_order_release);
     rescan();

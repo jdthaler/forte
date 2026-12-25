@@ -112,7 +112,7 @@ export function restore(saved, ready) {
   const parts = (Array.isArray(s.parts) ? s.parts : [])
     .filter((p) => p && typeof p === 'object' && ready(p.id))
     .slice(0, MAX_PARTS)
-    .map((p) => ({ ...part(p), P: isObject(p.P) ? p.P : null, preset: label(p.preset) }));
+    .map((p) => ({ ...part(p), P: isObject(p.P) ? p.P : null, preset: label(p.preset), ...(Number.isFinite(p.wheel?.rest) && Number.isFinite(p.wheel.set) && { wheel: { rest: p.wheel.rest, set: p.wheel.set } }) }));
   const volume = Number.isFinite(s.volume) ? clamp(s.volume, VOLUME.min, VOLUME.max) : VOLUME.def;
   return { parts, volume, combination: typeof s.combination === 'string' ? s.combination : null };
 }

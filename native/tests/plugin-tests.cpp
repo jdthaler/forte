@@ -413,6 +413,33 @@ TEST("plugin: Morph's top is the sound as it is when the window moves a control 
   in.run(128, 128, none);
   CHECK(in.value("Morph from") == 1 && in.value("Morph") == 0);
 }
+TEST("plugin: the mod wheel starts from where its control stands, a preset's or a hand's value, and comes back to it, after a song saved with the wheel up too") {
+  Instance in(48000);
+  auto wheel = [](Instance &in, int v) { Events ev; ev.midi(0, 0xb0, 1, (uint8_t)v); in.run(128, 128, ev); return in.value("Ring time"); };
+  Events hand;
+  hand.param(0, in.id("Ring time"), 3);
+  in.run(128, 128, hand);
+  CHECK(wheel(in, 0) == 3);                    // at rest: nothing moves
+  CHECK(wheel(in, 1) > 3 && wheel(in, 1) < 3.2); // a touch: from there
+  CHECK_NEAR(wheel(in, 127), 10, 1e-9);
+  std::string saved;
+  clap_ostream_t os{&saved, [](const clap_ostream_t *s, const void *b, uint64_t n) -> int64_t { ((std::string *)s->ctx)->append((const char *)b, n); return (int64_t)n; }};
+  CHECK(in.state->save(in.p, &os));
+  CHECK(saved.find("\nwheelRest 3\n") != std::string::npos);
+  CHECK(wheel(in, 0) == 3);
+  Instance again(48000);
+  struct Reader { const std::string &t; size_t at = 0; } r{saved};
+  clap_istream_t is{&r, [](const clap_istream_t *s, void *b, uint64_t n) -> int64_t { auto *r = (Reader *)s->ctx; n = std::min<uint64_t>(n, r->t.size() - r->at); std::memcpy(b, r->t.data() + r->at, n); r->at += n; return (int64_t)n; }};
+  CHECK(again.state->load(again.p, &is));
+  CHECK_NEAR(wheel(again, 64), 3 * std::pow(10 / 3.0, 64 / 127.0), 0.1);
+  CHECK(wheel(again, 0) == 3);
+  Events preset;                               // a preset chosen with the wheel up: from its value
+  wheel(in, 127);
+  preset.param(0, in.id("Preset"), 1);
+  in.run(128, 128, preset);
+  const double at = in.value("Ring time");
+  CHECK(wheel(in, 0) == at);
+}
 TEST("plugin: the mod wheel moves its parameter from the default (at rest) to the maximum") {
   Instance in(48000);
   Events ev;

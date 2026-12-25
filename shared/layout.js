@@ -707,7 +707,7 @@ function addDefaults() {
   const ps = document.querySelector('#preset'), reset = document.querySelector('#reset');
   const blank = ps && [...ps.options].findIndex((o) => o.value === ''); // "Custom configuration", once the page has filled the menu
   if (!reset || !(blank >= 0) || ps.querySelector('option[value="__default"]')) return;
-  ps.add(new Option('Default settings', '__default'), ps.options[blank + 1] ?? null);
+  ps.options[blank].after(new Option('Default settings', '__default')); // (add() would put it under the next one's heading)
 }
 
 // ---------------------------------------------------------------------------
