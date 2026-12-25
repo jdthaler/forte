@@ -753,7 +753,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   .forte-kbbar:has(> .forte-perform:not(:empty)) .forte-kbmap { flex: 0 1 72px; min-width: 0; }
   body[data-instrument] #keyboard { height: min(var(--kb-h, 115px), 24svh); } /* a third shorter than 36svh, for the views */
   /* the controls' bar heads the controls and scrolls with them: the views keep the room */
-  body[data-instrument] .forte-controls-bar { position: relative; }
+  body[data-instrument] .forte-controls-bar { position: relative; inset: auto; } /* (not where it sticks upright: that moved it down over the first controls) */
   body.perform:not(.no-views) #views .card { height: max(140px, calc(100svh - var(--header-h, 40px) - var(--footer-h, 200px) - 20px)); }
   /* one row: the name keeps its width and the CPU readout gives way */
   body[data-instrument] .brand { flex: 0 0.1 auto; }

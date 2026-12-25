@@ -305,11 +305,19 @@ async function midiDrawer(tab) {
 // moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
 // view's, a control's and, where one is in sight, a drawer's and the strip's.
 const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
-  .map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
+  .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
 const INFO = () => {
   const p = document.querySelector('.forte-info-pop'), r = p?.checkVisibility() ? p.getBoundingClientRect() : null;
   return { n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
     inside: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 };
+};
+// (On a phone the header, the controls' bar and the keys stick over the page as it scrolls: the ⓘ is
+// scrolled clear of them, or the click lands on one of those. False where nothing clears it.)
+const CLEAR = (b) => {
+  const clear = () => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; };
+  b.scrollIntoView({ block: 'center' });
+  for (let y = innerHeight - 20; y > 0 && !clear(); y -= 15) window.scrollBy(0, b.getBoundingClientRect().y - y);
+  return clear();
 };
 async function infoWindows(tab) {
   const out = [];
@@ -317,10 +325,13 @@ async function infoWindows(tab) {
   for (const [where, sel] of [['a view', '#views'], ['a control', '#controls'], ['the drawer', '#forte-drawer'], ['the strip', '.forte-perform']]) {
     const b = tab.locator(`${sel} .forte-info:visible`).first();
     if (!(await b.count())) continue;
-    await b.scrollIntoViewIfNeeded().catch(() => {});
+    if (!(await b.evaluate(CLEAR))) { // under the explanation still open, perhaps
+      await tab.keyboard.press('Escape');
+      if (!(await b.evaluate(CLEAR))) { out.push(`the ⓘ of ${where} is covered wherever the page is scrolled`); continue; }
+    }
     await tab.waitForTimeout(100);
-    const before = await tab.evaluate(PLACES);
-    await b.click(CLICK).catch(() => {});
+    const before = await tab.evaluate(PLACES), at = await b.boundingBox();
+    await tab.mouse.click(at.x + at.width / 2, at.y + at.height / 2); // (not click(), which may scroll the page first)
     await tab.waitForTimeout(100);
     const s = await tab.evaluate(INFO);
     if (s.n !== 1 || !s.title || !s.text) out.push(`the ⓘ of ${where} opens ${s.n} explanation(s)${s.title && !s.text ? ', with no text' : ''}`);
