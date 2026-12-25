@@ -151,6 +151,32 @@ test('the soundboard: plate modes from a few hundred hertz, its admittance posit
   assert.ok(b[0].f > 150 && b[0].f < 400, `first mode ${b[0].f}`);
   for (const f of [50, 200, 500, 1000, 3000, 8000]) for (const k of [36, 60, 84]) assert.ok(M.admittance(k, f).re > 0, `${k} at ${f}`);
 });
+test('the soundboard loses to the sound it makes: each mode\'s rate is the wood\'s η ω/2 (η = 3 %) plus half its Rayleigh resistance in a baffle, ρc k²/2π ∫∫∫∫ φ φ′ sin(kr)/kr, less the short circuit round the case', () => {
+  const a = 0.5, b = 0.26, aniso = 12, G0 = 0.012, sq = 1 / (64 * G0 * G0), Dy = sq / Math.sqrt(aniso), Dx = aniso * Dy;
+  const freq = (m, n) => (PI / 2) * Math.sqrt(Dx * (m / a) ** 4 + sq * (m / a) ** 2 * (n / b) ** 2 + Dy * (n / b) ** 4), modes = M.boardModes();
+  for (const [m, n] of [[1, 1], [2, 1], [1, 2]]) {
+    const f = freq(m, n), got = modes.find((x) => Math.abs(x.f / f - 1) < 1e-6);
+    assert.ok(got, `a mode at ${f.toFixed(1)} Hz`);
+    const k = (2 * PI * f) / 343, nx = 20, ny = 12, pts = [], dA = (a * b) / (nx * ny);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const x = ((i + 0.5) * a) / nx, y = ((j + 0.5) * b) / ny;
+      pts.push([x, y, (2 / Math.sqrt(a * b)) * Math.sin((m * PI * x) / a) * Math.sin((n * PI * y) / b) * dA]);
+    }
+    let sum = 0;
+    for (const p of pts) for (const q of pts) { const r = k * Math.hypot(p[0] - q[0], p[1] - q[1]); sum += p[2] * q[2] * (r > 1e-9 ? Math.sin(r) / r : 1); }
+    const R = ((1.2 * 343 * k * k) / (2 * PI)) * sum, hp = f / 100 / Math.hypot(1, f / 100), want = 0.03 * PI * f + 0.5 * R * hp * hp;
+    near(got.sigma / want, 1, 0.03, `(${m},${n}) at ${f.toFixed(0)} Hz: ${got.sigma.toFixed(1)} vs ${want.toFixed(1)} 1/s`);
+  }
+});
+test('no note leaps out: each key from A2 to C6 is under 7 dB over the mean of the six either side (A3, on the board\'s lowest resonance, was 14; Thwaites and Fletcher measured up to 5 on theirs)', () => {
+  const lev = new Map();
+  for (let k = 39; k <= 90; k++) { const { L } = hold(k, 0.6, 0.4); lev.set(k, 10 * Math.log10(L.reduce((s, x) => s + x * x, 0) / L.length)); }
+  for (let k = 45; k <= 84; k++) {
+    let mean = 0;
+    for (let d = 1; d <= 6; d++) mean += (lev.get(k - d) + lev.get(k + d)) / 12;
+    assert.ok(lev.get(k) - mean < 7, `${k}: ${(lev.get(k) - mean).toFixed(1)} dB over its neighbours`);
+  }
+});
 test('the board as heard: under its lowest resonance the pressure falls as f² (this as f⁴), and no resonance stands out of the two-octave mean', () => {
   for (const k of [KEY_LO, 60, KEY_HI]) {
     // a board moving against its stiffness: pressure ∝ acceleration ∝ f² for a given force, and each

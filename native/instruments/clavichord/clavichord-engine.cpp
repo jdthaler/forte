@@ -12,7 +12,7 @@ namespace forte::clavichord {
 
 using std::numbers::pi;
 
-constexpr double OUT_BOARD = 0.056; // the microphones' pressure, as heard
+constexpr double OUT_BOARD = 0.063; // the microphones' pressure, as heard
 constexpr double OUT_DIRECT = 4.5;  // the bridge force, as heard without the board
 constexpr double FINGER_T = 0.003;  // s: how quickly the finger's pressure follows what it means
 constexpr double BEB_IN = 0.25;     // s: the Bebung grows in after the stroke
