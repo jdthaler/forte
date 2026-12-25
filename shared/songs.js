@@ -11,9 +11,15 @@
 // (shared/midifile.js playable: no program changes, volume or percussion), and the song moves by
 // whole octaves to fit the instrument's keys (fit) when most of it would fall outside them.
 // Panic, a tour starting, or leaving the page stops it. The page's settings stay as they are.
+//
+// Your part, the tune or every note, is yours to play (shared/play-along.js): the next keys are
+// ringed on the keyboard, and the song, playing the rest itself, waits at each until you have
+// played them, on any keyboard that plays the page. Ahead of it, it catches up; the speed is yours.
 
 import { parseMIDI, playable, fit, transpose } from './midifile.js';
 import { createInput, pageMIDI } from './midi.js';
+import { noteName } from './keyboard.js';
+import { partOf, Along, catchUp } from './play-along.js';
 import { tourLayout } from './layout.js';
 import { inPlugin } from './in-plugin.js';
 
@@ -23,6 +29,7 @@ const btn = (text, title, cls) => { const b = el('button', cls, text); b.type = 
 const toast = (msg) => import('./shell.js').then((m) => m.toast(msg), () => {});
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5];
+const PARTS = [['', 'None', 'Listen: the song plays every note'], ['tune', 'The tune', 'Play its top line yourself; the song plays the rest and waits for you'], ['all', 'Every note', 'Play every note yourself; the song waits for you']];
 const MIDI_FILE = /\.(mid|midi|smf|kar|rmi)$/i;
 
 const root = document.body.dataset.root ?? '../';
@@ -70,14 +77,30 @@ function mount() {
   for (const s of SPEEDS) speed.add(new Option(`${Math.round(s * 100)} %`, s));
   speed.value = '1';
   transport.append(play, where, time, speed);
+  // which of its notes are yours
+  const parts = el('div', 'forte-songs-part');
+  parts.setAttribute('role', 'radiogroup');
+  parts.setAttribute('aria-label', 'Your part');
+  parts.append(el('span', 'forte-songs-part-label', 'Your part'));
+  for (const [id, text, title] of PARTS) {
+    const b = btn(text, title);
+    b.dataset.part = id;
+    b.setAttribute('aria-label', text);
+    b.setAttribute('role', 'radio');
+    b.addEventListener('click', () => { b.blur(); take(id); });
+    parts.append(b);
+  }
+  const cue = el('p', 'forte-songs-cue');
+  cue.hidden = true;
   const fileRow = el('div', 'forte-songs-file');
   const open = btn('Open a MIDI file…', 'Play a MIDI file of your own (.mid) on this instrument', 'forte-songs-open');
   const picker = Object.assign(document.createElement('input'), { type: 'file', accept: '.mid,.midi,.smf,.kar,.rmi,audio/midi,audio/x-midi', hidden: true });
   fileRow.append(open, el('span', 'forte-songs-or', 'or drop one on the page'), picker);
   const note = el('p', 'forte-songs-note');
   note.hidden = true;
-  card.append(head, title, transport, note, list, fileRow); // the transport high, in sight on a phone
+  card.append(head, title, transport, parts, cue, note, list, fileRow); // the transport high, in sight on a phone
   const phone = matchMedia('(max-width: 600px), (max-width: 1050px) and (max-height: 500px)'); // as shared/layout.css
+  const touch = matchMedia('(hover: none)');
   const views = $('#views');
   const put = () => { if (phone.matches && views) views.prepend(card); else document.body.appendChild(card); };
   put();
@@ -110,6 +133,8 @@ function mount() {
 
   // ---- playing ----------------------------------------------------------------------------
   let song = null; // { name, events, duration, shift }
+  let part = '', along = null, rest = null; // your part, where you are in it, the song's own events
+  let sending = false, listening = false; // its own keys going down; whether yours are heard
   let turn = 0; // which press of Play is playing
   let pos = 0, playing = false, t0 = 0, rate = 1, next = 0, timer = 0, input = null, dragging = false;
   const now = () => ((performance.now() - t0) / 1000) * rate;
@@ -150,31 +175,100 @@ function mount() {
     show();
     // the keys in sight, and the audio running before the first note (as a tour's)
     const keys = song.events.filter((e) => (e.data[0] & 0xf0) === 0x90).map((e) => e.data[1]);
-    if (keys.length) tourLayout.keys?.reveal(Math.min(...keys), Math.max(...keys));
+    if (keys.length && !part) tourLayout.keys?.reveal(Math.min(...keys), Math.max(...keys));
+    const kb = tourLayout.keys?.kb;
+    along = null;
+    rest = song.events;
+    if (part && kb) {
+      const [lo, hi] = kb.bounds(), named = kb.named();
+      const yours = partOf(song.events, part, { plays: (k) => k >= lo && k <= hi && (!named || named.has(k)) });
+      if (yours.steps.length) {
+        if (pos >= song.duration) pos = 0;
+        ({ rest } = yours);
+        along = new Along(yours.steps, pos);
+        letters(kb, yours.steps.flatMap((s) => s.keys));
+        if (!listening) { listening = true; kb.onPress((key, on) => { if (on) played(key); }); }
+      }
+    }
     $('#start')?.click();
     for (let i = 0; i < 80 && !tourLayout.audio(); i++) await new Promise((r) => setTimeout(r, 100));
     if (!playing || mine !== turn) return; // stopped while the audio started (and played again)
-    input = createInput((data) => page.onMIDI({ data }), page.controllers);
+    input = createInput((data) => { sending = true; try { page.onMIDI({ data }); } finally { sending = false; } }, page.controllers);
     if (pos >= song.duration) pos = 0;
+    next = rest.findIndex((e) => e.t >= pos);
+    if (next < 0) next = rest.length;
+    ring();
+    if (along) inSight(); // what to play next is on the card
+    go();
+  }
+  // from pos on, in time
+  function go() {
+    clearTimeout(timer);
     t0 = performance.now() - (pos / rate) * 1000;
-    next = song.events.findIndex((e) => e.t >= pos);
-    if (next < 0) next = song.events.length;
     tick();
   }
   function tick() {
     if (!playing) return;
-    const t = now();
-    while (next < song.events.length && song.events[next].t <= t + 0.002) input.take(song.events[next++].data);
+    // no further than the notes it waits for you to play, nor its own with them (your next key goes on: played)
+    const end = along?.t ?? Infinity, t = Math.min(now(), end);
+    while (next < rest.length && rest[next].t <= t + 0.002 && rest[next].t < end) input.take(rest[next++].data);
     pos = Math.min(t, song.duration);
     show();
-    if (next >= song.events.length && t >= song.duration) { stop(); pos = 0; show(); return; }
-    const wait = next < song.events.length ? ((song.events[next].t - t) * 1000) / rate : 50;
+    if (t === end) return;
+    if (next >= rest.length && t >= song.duration) { stop(); pos = 0; show(); return; }
+    const wait = ((Math.min(rest[next]?.t ?? Infinity, end) - t) * 1000) / rate;
     timer = setTimeout(tick, Math.max(0, Math.min(50, wait)));
   }
+
+  // ---- your part ----------------------------------------------------------------------------
+  function take(id) {
+    if (id === part) return;
+    const was = playing;
+    stop();
+    part = id;
+    show();
+    if (was) begin();
+  }
+  // a key you play, on the screen, the computer's keys or a MIDI keyboard (not one of the song's own)
+  function played(key) {
+    if (!playing || !along || sending || !input) return;
+    if (!along.press(key)) { ring(); return; }
+    // on from there: at once if the song was waiting, and caught up if you are ahead of it
+    pos = along.was;
+    let to = next;
+    while (to < rest.length && rest[to].t < pos) to++;
+    for (const e of catchUp(rest.slice(next, to), pos)) input.take(e.data);
+    next = to;
+    ring();
+    go();
+  }
+  // the keys to play next, ringed and in sight, and named on the card with the computer keys' letters
+  function ring() {
+    const kb = tourLayout.keys?.kb;
+    kb?.cue(along?.keys, along?.then);
+    card.classList.toggle('along', !!along);
+    const keys = along?.keys ?? [];
+    if (keys.length) tourLayout.keys.reveal(Math.min(...keys), Math.max(...keys));
+    const letter = kb?.letters();
+    cue.hidden = !part;
+    const name = (k) => (letter?.has(k) && !touch.matches ? `${noteName(k)} (${letter.get(k)})` : noteName(k));
+    cue.textContent = keys.length ? `Play ${[...keys].sort((a, b) => a - b).map(name).join(' + ')}` : along ? 'The song plays on to its end' : 'The song waits at each of your notes until you play the ringed key.';
+  }
+  // the computer keys' letters over as many of your keys as they can, by the page's own ← and →
+  function letters(kb, keys) {
+    const at = [...kb.letters().keys()];
+    if (!at.length) return;
+    const covered = (d) => keys.filter((k) => at.includes(k - d)).length;
+    const best = [0, 12, -12, 24, -24, 36, -36].reduce((a, d) => (covered(d) > covered(a) ? d : a));
+    for (let i = 0; i < Math.abs(best) / 12; i++) for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: best > 0 ? 'ArrowRight' : 'ArrowLeft', key: best > 0 ? 'ArrowRight' : 'ArrowLeft' }));
+  }
+
   function stop() {
     if (!playing) return;
     playing = false;
     clearTimeout(timer);
+    along = null;
+    ring();
     input?.letGo();
     input = null;
     show();
@@ -197,6 +291,8 @@ function mount() {
     where.setAttribute('aria-valuetext', `${clock(pos)} of ${clock(d)}`);
     time.textContent = song ? `${clock(pos)} / ${clock(d)}` : '0:00';
     start.classList.toggle('playing', playing);
+    for (const b of parts.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.part === part));
+    if (!along) ring();
   }
   show();
 
@@ -210,10 +306,15 @@ function mount() {
     document.body.classList.add('songs-card');
     start.setAttribute('aria-pressed', 'true');
     load();
-    if (phone.matches) {
-      const top = card.getBoundingClientRect().top, under = $('body > header')?.getBoundingClientRect().bottom ?? 0;
-      if (top < under || top > innerHeight / 2) scrollTo({ top: Math.max(0, scrollY + top - under - 8) });
-    }
+    inSight();
+  }
+  // on a phone the card is among the views, and scrolls with them
+  function inSight() {
+    if (!phone.matches) return;
+    const top = card.getBoundingClientRect().top, under = $('body > header')?.getBoundingClientRect().bottom ?? 0;
+    // the keys to play next above the keyboard, where there isn't room for all of the card (a phone on its side)
+    const hid = along ? cue.getBoundingClientRect().bottom - ($('body > footer')?.getBoundingClientRect().top ?? innerHeight) : -Infinity;
+    if (top < under || top > innerHeight / 2 || hid > 0) scrollTo({ top: Math.max(0, scrollY + Math.max(top - under - 8, hid + 8)) });
   }
   function shut() {
     stop();

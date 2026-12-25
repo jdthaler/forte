@@ -853,7 +853,12 @@ body[data-instrument] .forte-songs-play { flex: none; min-width: 78px; padding: 
 body[data-instrument] .forte-songs-play:disabled { opacity: 0.45; }
 .forte-songs-where { flex: 1 1 auto; min-width: 60px; accent-color: var(--accent); }
 .forte-songs-time { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-body[data-instrument] .forte-songs-speed { flex: none; width: auto; padding: 3px 24px 3px 8px; font-size: 12px; }
+body[data-instrument] .forte-songs-speed { flex: none; width: auto; padding: 3px 32px 3px 8px; font-size: 12px; }
+.forte-songs-part { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12.5px; }
+.forte-songs-part-label { color: var(--muted); margin-right: 2px; }
+body[data-instrument] .forte-songs-part button { padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+body[data-instrument] .forte-songs-part button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink, #111); border-color: transparent; }
+.forte-songs-cue { margin: 0; font-size: 13.5px; line-height: 1.4; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .forte-songs-note { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 .forte-songs-file { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
 body[data-instrument] .forte-songs-open { padding: 4px 10px; border-radius: 8px; }
@@ -868,10 +873,11 @@ body[data-instrument] .forte-songs-open { padding: 4px 10px; border-radius: 8px;
 .forte-songs-drop[hidden] { display: none; }
 .forte-songs-drop-text { padding: 12px 18px; border-radius: 12px; background: var(--panel); color: var(--text); font-size: 16px; font-weight: 600; }
 @media (max-width: 600px), (max-width: 1050px) and (max-height: 500px) {
-  .forte-songs { position: static; width: auto; max-height: none; margin: 0 0 10px; padding: 8px 12px 10px; box-shadow: none; }
+  .forte-songs { position: static; z-index: auto; width: auto; max-height: none; margin: 0 0 10px; padding: 8px 12px 10px; box-shadow: none; } /* (in the views' grid a z-index counts: it would cover the keys) */
+  .forte-songs.along :is(.forte-songs-list, .forte-songs-note, .forte-songs-file) { display: none; } /* you are playing: room for the keys and what is next */
   .forte-songs-title { font-size: 15px; }
   .forte-songs-list { overflow: visible; grid-template-columns: 1fr 1fr; }
-  body[data-instrument] .forte-songs :is(.forte-songs-play, .forte-songs-open, .forte-songs-speed) { min-height: 36px; }
+  body[data-instrument] .forte-songs :is(.forte-songs-play, .forte-songs-open, .forte-songs-speed, .forte-songs-part button) { min-height: 36px; }
 }
 /* the Combinations page's instruments on each key (keyboard.js zones): a band along the key's front
    edge, a row of stripes for each instrument, coloured where it plays */

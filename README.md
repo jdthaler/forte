@@ -554,6 +554,14 @@ program changes, volume and drums; a song whose notes would mostly fall
 beyond the instrument's keys moves by whole octaves to fit them. Panic,
 ✕ or Esc stops it.
 
+**Your part**, on the same card, makes a song wait for you. With *The
+tune*, its top line is yours and the song plays the rest; with *Every
+note*, all of it is. The keys to play next are ringed (the ones after them
+faintly) and named on the card, with the letters that play them, and the
+song stops at each until you have played them, on the screen, the
+computer's keys or a MIDI keyboard. It goes on in time from there, at the
+speed you choose, and catches up if you are ahead of it.
+
 **The keys** fill the width at the key size you choose (− +), like
 GarageBand's: a phone shows an octave or so, a laptop most of the range.
 ◀ ▶ move an octave, and the overview of the whole range above them drags
