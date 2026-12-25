@@ -932,7 +932,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
   //                       the data of m[i] (site.h, Views: base64 of float64s), and s: its sound
   //                       since (mono, before the chain: base64 of float32s)
   //   views(on)           the views shown or not; { fs }, the sample rate
-  //   set(i, x)           a parameter: x along a slider (0..1), a choice's index, a toggle's 0/1
+  //   set(i, x)           a parameter: x along a slider (0..1), a choice's index, a toggle's 0/1;
+  //                       { x, text, v } as it took it, v its value
   //   gesture(i, on)      a slider grabbed or let go (the host records automation between)
   //   note(key, vel)      a key: vel 0..1 as MIDI velocity / 127, 0 to let go
   //   pressure(key, v)  pedal(on)  panic()
@@ -1176,6 +1177,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
       Value r = createObject("");
       r.addMember("x", along(i, v));
       r.addMember("text", text(i, v));
+      r.addMember("v", v); // (for the views and the shortcuts: poll() has it as sent)
       return r;
     }
     if (m == "gesture") { const int i = index(1); if (i >= 0 && (i < I.paramCount || i == morphAt)) toAudio({num(2) > 0 ? UiEvent::begin : UiEvent::end, (int16_t)i, 0}); return {}; }

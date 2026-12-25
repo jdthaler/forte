@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './birdsong-instrument.js';
 import { wasmModel } from './birdsong-wasm.js';
 import { tunedFreq } from '../../shared/tuning.js';
@@ -64,11 +65,13 @@ const visible = (cv) => cv.offsetParent !== null;
 
 // ---- the pressure–tension plane ------------------------------------------------------
 const T_LO = -0.2, T_HI = 1, A_TOP = -0.45, A_BOT = ALPHA_REST + 0.02;
+const planeHands = handles(shell, $('#plane'));
 animate(() => {
   const cv = $('#plane');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  planeHands.begin(ctx);
   const P = shell.P, { alpha, d } = predict(P), st = live();
   const padL = 34, padR = 10, padT = 10, padB = 30;
   const X = (t) => padL + ((w - padL - padR) * (t - T_LO)) / (T_HI - T_LO);
@@ -97,7 +100,10 @@ animate(() => {
   ctx.save(); ctx.translate(11, (Y(A_TOP) + Y(A_BOT)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('pressure (−α) →', 0, 0); ctx.restore();
   for (const t of [0, 0.25, 0.5, 0.75, 1]) ctx.fillText(t.toFixed(2), X(t), h - padB + 12);
   // where the note's breath is headed, and the gesture so far
-  ctx.strokeStyle = ink; ctx.beginPath(); ctx.arc(X(P.tension), Y(alpha), 5, 0, 2 * Math.PI); ctx.stroke();
+  planeHands.handle({ x: X(P.tension), y: Y(alpha), params: ['tension', 'drive'], area: [padL, padT, w - padR, h - padB], set: (x, y) => {
+    const tension = Math.max(-0.2, Math.min(1, T_LO + ((x - padL) * (T_HI - T_LO)) / (w - padL - padR))), a = A_TOP + ((y - padT) * (A_BOT - A_TOP)) / (h - padT - padB);
+    return { tension, drive: ((model.onset(-tension) - a) * P.drive) / d };
+  } });
   if (st && path.length) {
     ctx.strokeStyle = acc; ctx.globalAlpha = 0.6; ctx.beginPath();
     path.forEach(([t, a], i) => (i ? ctx.lineTo(X(t), Y(a)) : ctx.moveTo(X(t), Y(a))));

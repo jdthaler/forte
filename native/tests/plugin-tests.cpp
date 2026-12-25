@@ -656,7 +656,7 @@ TEST("plugin: the editor's calls set parameters, play notes and show what the ho
   CHECK(call("[\"gesture\", 0, 1]") == "null");
   CHECK(call("[\"set\", 0, 0.5]").find("\"text\": \"1.00 s\"") != std::string::npos);
   CHECK(std::fabs(in.value("Ring time") - 1) < 1e-9); // the host reads it at once
-  call("[\"set\", 1, 0.75]");
+  CHECK(call("[\"set\", 1, 0.75]").find("\"v\": 1.5") != std::string::npos); // its value, for the views (they don't hear of it by the poll:)
   CHECK(call("[\"poll\"]").find("\"p\": []") != std::string::npos); // the editor's own changes don't come back
   call("[\"gesture\", 0, 0]");
   Events ev;

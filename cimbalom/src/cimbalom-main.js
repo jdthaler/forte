@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { INSTRUMENT } from './cimbalom-instrument.js';
 import { wasmModel } from './cimbalom-wasm.js';
@@ -57,11 +58,12 @@ function read() {
 }
 
 // ---- view 1: one string of the course, its far side, the hammer and the dampers -----------------
-const scv = $('#strings');
+const scv = $('#strings'), hands = handles(shell, scv);
 let ampScale = 1e-3;
 animate(() => {
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!course) return;
   const s = state && state.key === focus && state.shaped ? state : null;
@@ -108,6 +110,7 @@ animate(() => {
   const hy = Math.max(10, yc + y0 * sy - 7 - Math.min(gap * 6, 0.35 * h));
   ctx.fillStyle = HEAD; ctx.beginPath(); ctx.ellipse(X(xh), hy, 9, 6, 0, 0, 2 * Math.PI); ctx.fill();
   ctx.strokeStyle = HEAD; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(xh), hy - 5); ctx.lineTo(X(xh) + (leftward ? 40 : -40), hy - 30); ctx.stroke(); ctx.lineWidth = 1;
+  hands.handle({ x: X(shell.P.strike * L), y: hy, params: ['strike'], cursor: 'ew-resize', set: (x) => ({ strike: ((leftward ? bridgeX - x : x - bridgeX) / sx) / L }) });
   // labels
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   ctx.fillText(`${course.f0.toFixed(1)} Hz`, (X(0) + X(L)) / 2, h - 6);

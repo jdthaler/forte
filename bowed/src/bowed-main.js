@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './bowed-instrument.js';
 import { wasmModel } from './bowed-wasm.js';
 
@@ -70,10 +71,12 @@ function info() {
 // ---- the string ---------------------------------------------------------------
 const cvS = $('#string');
 let wheelAngle = 0;
+const stringHands = handles(shell, cvS);
 animate(() => {
   if (cvS.offsetParent === null) return;
   const { ctx, w, h } = fit(cvS);
   ctx.clearRect(0, 0, w, h);
+  stringHands.begin(ctx);
   const L = design();
   const x0 = 26, x1 = Math.max(x0 + 10, w - 26), yc = h * 0.42, X = (u) => x0 + u * (x1 - x0);
   const xb = X(L.beta), R = Math.max(2, Math.min(h * 0.22, 60));
@@ -120,14 +123,17 @@ animate(() => {
   ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
   ctx.fillText(`displacement × ${(g / 1000).toFixed(0)} px/mm`, x0, 12);
+  stringHands.handle({ x: xb, y: wy, params: ['beta'], cursor: 'ew-resize', set: (x) => ({ beta: (x - x0) / (x1 - x0) }) }); // the wheel's axle
 }, cvS);
 
 // ---- Schelleng diagram -----------------------------------------------------------
 const cvD = $('#schelleng');
+const mapHands = handles(shell, cvD);
 animate(() => {
   if (cvD.offsetParent === null) return;
   const { ctx, w, h } = fit(cvD);
   ctx.clearRect(0, 0, w, h);
+  mapHands.begin(ctx);
   const P = shell.P, L = design();
   const bLo = 0.02, bHi = 0.5;
   const S = (b) => phys.schelleng({ ...L, beta: b }, P, b, L.vB);
@@ -171,7 +177,10 @@ animate(() => {
   const live = st && st.key === focus && st.active && st.FN > fLo;
   const F = live ? st.FN : phys.keyForce(focus, P.velocity, P.force);
   ctx.beginPath(); ctx.arc(X(L.beta), Y(Math.max(F, fLo)), 6, 0, 2 * Math.PI);
-  if (live) { ctx.fillStyle = col(st.kind); ctx.fill(); } else { ctx.strokeStyle = css('--text'); ctx.stroke(); }
+  if (live) { ctx.fillStyle = col(st.kind); ctx.fill(); }
+  // where the controls put a key at rest: the wheel's place and the force
+  mapHands.handle({ x: X(L.beta), y: Y(Math.max(phys.keyForce(focus, P.velocity, P.force), fLo)), params: ['beta', 'force'], area: [pl, pt, pl + W, pt + H],
+    set: (x, y) => ({ beta: bLo * (bHi / bLo) ** ((x - pl) / W), force: (fHi * (fLo / fHi) ** ((y - pt) / H)) / phys.keyForce(focus, P.velocity, 1) }) });
 }, cvD);
 
 // ---- bow-point velocity ---------------------------------------------------------------
@@ -229,11 +238,13 @@ const attackMap = (() => {
   };
 })();
 attackMap.invalidate();
+const attackHands = handles(shell, cvA);
 animate(() => {
   if (cvA.offsetParent === null) return;
   attackMap.step(6);
   const { ctx, w, h } = fit(cvA);
   ctx.clearRect(0, 0, w, h);
+  attackHands.begin(ctx);
   const { NX, NY, rises, fracs, grid } = attackMap;
   const pl = 44, pr = 70, pt = 6, pb = 24, W = Math.max(1, w - pl - pr), H = Math.max(1, h - pt - pb), cw = W / NX, ch = H / NY;
   const shade = (p) => { // periods to settle → light (fast) … dark (slow)
@@ -265,7 +276,10 @@ animate(() => {
   // this key's touch
   const P = shell.P, rise = phys.riseTime(P.velocity, P.attack) * 1000, frac = phys.keyForce(focus, P.velocity, P.force) / attackMap.Fmax;
   const xx = XR(Math.max(1, Math.min(150, rise))), yy = YF(Math.max(0.08, Math.min(1.04, frac)));
-  ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(xx, yy, Math.max(1, Math.min(7, cw / 2)), 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+  attackHands.handle({ x: xx, y: yy, params: ['attack', 'force'], area: [pl, pt, pl + W, pt + H], set: (x, y) => ({
+    attack: 150 ** (((x - pl) / cw - 0.5) / (NX - 1)) / (phys.riseTime(P.velocity, 1) * 1000),
+    force: ((fracs[0] + (((pt + H - y) / ch - 0.5) / (NY - 1)) * (fracs[NY - 1] - fracs[0])) * attackMap.Fmax) / phys.keyForce(focus, P.velocity, 1),
+  }) });
   $('#attack-read').textContent = attackMap.done < NX * NY ? `computing ${Math.round((100 * attackMap.done) / (NX * NY))} %` : `touch: ${rise.toFixed(0)} ms rise, ${frac.toFixed(2)} F_max`;
 }, cvA);
 

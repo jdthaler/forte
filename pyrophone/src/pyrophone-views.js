@@ -112,6 +112,7 @@ export function drawTube(cv, s) {
   const N = s.eta.length, acc = css('--accent'), acc2 = css('--accent-2'), muted = css('--muted'), text = css('--text');
   const top = 14, bot = h - 18, tx = Math.min(w * 0.3, 120), tw = Math.min(46, w * 0.12);
   const Yx = (x) => bot - (bot - top) * x;
+  s.hands?.begin(ctx);
   // fields along the tube
   const M = 80, u = new Float64Array(M + 1), p = new Float64Array(M + 1), xi = new Float64Array(M + 1);
   let pm = 1e-9, um = 1e-9;
@@ -145,6 +146,7 @@ export function drawTube(cv, s) {
   ctx.fillText('flame', tx - tw / 2 - 6, yf + 3);
   ctx.fillText('top', tx - tw / 2 - 6, top + 8); ctx.fillText('bottom', tx - tw / 2 - 6, bot);
   ctx.fillText(`x_f = ${(s.xf * 100).toFixed(0)} %`, tx - tw / 2 - 6, yf + 15);
+  s.hands?.handle({ x: tx, y: yf, params: ['xf'], cursor: 'ns-resize', area: [tx - tw / 2, top, tx + tw / 2, bot], set: (x, y) => ({ xf: (bot - y) / (bot - top) }) });
   // profiles
   const px0 = tx + tw / 2 + 24, pw = w - px0 - 12;
   if (pw > 40) {

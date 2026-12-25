@@ -395,6 +395,23 @@ test('every ready instrument, the front page, Combinations and the credits have 
     assert.equal(html, withTags(html, i), `${page}: its tags are up to date (node tools/make-previews.mjs --tags)`);
   }
 });
+test('every view that can be changed says so in its caption', () => {
+  // shared/handles.js marks what can be taken hold of; the caption says what it does
+  const dirs = ready.map((i) => i.id);
+  let views = 0;
+  for (const d of dirs) {
+    const src = readdirSync(new URL(`${d}/src/`, R)).filter((n) => n.endsWith('.js')).map((n) => read(`${d}/src/${n}`)).join('\n'), html = read(`${d}/index.html`);
+    const named = new Map([...src.matchAll(/(\w+) = \$\('#(\w+)'\)/g)].map((m) => [m[1], m[2]])); // const cv = $('#bar')
+    for (const m of [...src.matchAll(/\bhandles\((?:this\.)?shell, (?:\$\('#(\w+)'\)|(\w+))\)/g)]) {
+      const id = m[1] ?? named.get(m[2]);
+      if (!id) { assert.equal(m[2], 'canvas', `${d}: which canvas is ${m[2]}?`); continue; } // (a view's class: its canvas is its maker's)
+      views++;
+      const card = html.slice(html.indexOf(`<canvas id="${id}"`)), cap = card.match(/class="caption"[^>]*>([\s\S]*?)<\/(?:div|p)>/)?.[1] ?? '';
+      assert.match(cap, /\b([Dd]rag|[Tt]ap|[Pp]ress)/, `${d}: the caption of #${id} says what can be done in it`);
+    }
+  }
+  assert.ok(views > 40, `${views} views found`);
+});
 test('every page\'s views animate through shared/views.js (so Reduce Motion slows them all)', () => {
   // animate(draw, canvas) draws a few times a second, not every frame, with Reduce Motion on; a
   // loop of the page's own would keep moving

@@ -470,6 +470,12 @@ async function set(i, x) {
   unnamed(i);
   const r = await forte('set', i, x);
   if (r) show(i, r.x, r.text);
+  // the views and the shortcuts follow the window's own controls too (the poll brings only what others changed)
+  if (r?.v !== undefined) {
+    texts[i] = r.text; naturals[i] = r.v;
+    follow();
+    for (const f of listeners) try { f({ p: [[i, r.x, r.text, r.v]], keys: last?.keys ?? [], vel: last?.vel ?? [], pedal: !!last?.pedal }); } catch { /* the views' trouble, not the window's */ }
+  }
   // one of the instrument's own moved by hand, with Morph on: the top is the sound as it is
   if (morph.on && i !== D.presets && ![morph.from, morph.to, morph.t].includes(i) && !OWN.includes(D.params[i]?.id)) forte('morphHere', i);
 }
@@ -1530,6 +1536,8 @@ async function showViews(on) {
       listeners.push(f);
       f({ p: D.params.map((_, i) => [i, values[i], texts[i] ?? '', naturals[i]]).filter((e) => e[3] !== undefined), keys: last?.keys ?? [], vel: last?.vel ?? [], pedal: !!last?.pedal });
     },
+    // a view moved a control by hand (shared/handles.js), as a control here would
+    set(i, x) { set(i, x); }, gesture(i, on) { forte('gesture', i, on ? 1 : 0); }, note(key, vel) { if (vel > 0) down(key, vel); else up(key); },
   };
   const frame = document.createElement('iframe');
   frame.title = `${D.name}: the views`;
@@ -1775,7 +1783,7 @@ function siteForte(slug) {
     const text = (p, v) => (p.type === 'select' ? p.options.find((o) => o[0] === v)?.[1] ?? '' : p.type === 'checkbox' ? (v ? 'on' : 'off') : p.fmt ? p.fmt(v) : String(v));
     return async (m, ...a) => {
       if (m === 'describe') return { slug, name: I.name || slug, version: 'site', accent: getComputedStyle(document.documentElement).getPropertyValue('--accent'), keyLo: I.range?.[0] ?? 21, keyHi: I.range?.[1] ?? 108, space: I.space || '', presets: -1, page: `${slug}/index.html`, params };
-      if (m === 'set') { const p = list[a[0]]; P[p.id] = from(p, a[1]); e.setParams(P); return { x: along(p, P[p.id]), text: text(p, P[p.id]) }; }
+      if (m === 'set') { const p = list[a[0]]; P[p.id] = from(p, a[1]); e.setParams(P); return { x: along(p, P[p.id]), text: text(p, P[p.id]), v: native(p, P[p.id]) }; }
       if (m === 'note') {
         if (a[1] > 0) { keys.set(a[0], a[1]); e.noteOn(a[0], a[1]); lean.set(a[0], 0); amounts[0] = a[1]; } else { keys.delete(a[0]); e.noteOff(a[0], -1); lean.delete(a[0]); }
         return null;

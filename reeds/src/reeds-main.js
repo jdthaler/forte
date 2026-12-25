@@ -11,8 +11,6 @@ const $ = (s) => document.querySelector(s);
 const FS = 48000; // the views' rate
 const spectrum = new SpectrumView($('#spectrum'));
 new SpectrogramView($('#spectrogram'), { spectrum });
-const motion = new MotionView($('#motion'));
-const pickup = new PickupView($('#pickup'), motion);
 let focus = 60, lastVel = 0.6, traceTimer = 0;
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
@@ -37,6 +35,8 @@ const shell = createShell({
     if (!dragging) update(false);
   },
 });
+const motion = new MotionView($('#motion'), shell);
+const pickup = new PickupView($('#pickup'), motion, shell);
 
 function update(retrace) {
   const P = shell.P, M = model, km = modelFor(focus), info = km.info, T = M.capCurve(P.gap);

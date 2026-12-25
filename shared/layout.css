@@ -312,6 +312,23 @@ body[data-instrument]:not(.perform) #views .forte-stage > .card canvas {
 /* a view's caption waits behind ⓘ in its title */
 #views .card.has-notes .caption { display: none; }
 body[data-instrument] .card-head h2 .forte-info { margin-left: 7px; vertical-align: 1px; }
+/* a view you can change (shared/handles.js): a hand beside its ⓘ, and the name and value of what the
+   pointer holds beside it */
+body[data-instrument] .forte-hand {
+  position: relative; display: inline-grid; place-items: center; width: 19px; height: 19px; min-height: 0; margin: -2px 0 -2px 8px; padding: 0;
+  border: 0; background: transparent; color: var(--accent); vertical-align: -3px; cursor: pointer;
+}
+body[data-instrument] .forte-hand[hidden] { display: none; }
+body[data-instrument] .forte-hand::after { content: ""; position: absolute; inset: -8px; } /* a finger-sized target */
+body[data-instrument] .forte-hand:hover { color: var(--text); }
+canvas.forte-handled { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.forte-view-tip {
+  position: fixed; z-index: 60; pointer-events: none; max-width: min(320px, calc(100vw - 12px)); padding: 4px 9px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.5); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums;
+}
+.forte-view-tip[hidden] { display: none; }
+.forte-view-tip b { color: var(--text); font-weight: 600; }
 @keyframes forte-reveal { from { opacity: 0; transform: translateY(-4px); } }
 
 /* ---- a control surface (the organ's drawbars) comes first among the groups, two columns wide ---- */
