@@ -7,6 +7,8 @@
 #include <cstdlib>
 #include <numeric>
 
+#include "forte/fdlibm.h"
+
 namespace forte::cft {
 
 namespace {
@@ -14,29 +16,30 @@ namespace {
 constexpr double SAME = 1e-9;   // two weights this close are one
 constexpr double RATIONAL_NEAR = 1e-6; // R² this close to p/q (relatively) is p/q: the presets' radii to six places, as the
                                        // Dirac point's (2dcft-massive.h DIRAC_NEAR)
+constexpr double LN4 = 1.38629436111989061883;
 constexpr double KEY_D = 64;    // the heaviest Δ a key reaches for (the highest a ring plays, D_MAX)
 
 double spinOf(const KeyField &k) { return k.h - k.hb; }
 // a kind of operator: a vertex operator or cosine (with its (h, h̄)), σ, τ, ∂X∂̄X, or one of a theory's list
 int kindOf(const KeyField &k) { return k.probe == MODULUS ? 3 : k.primary.sector; }
-// lighter first: by Δ, then |s|, then the larger h (as the model lists a theory's primaries: 2dcft-model.h primaries),
-// then its kind (on the orbifold a cosine before σ or τ of the same weights)
+// lighter first: by Δ, then its spin (as the model lists a theory's primaries: 2dcft-model.h primaries), then its kind
+// (on the orbifold a cosine before σ or τ of the same weights)
 bool lighter(const KeyField &a, const KeyField &b) {
   const double da = a.h + a.hb, db = b.h + b.hb;
   if (std::fabs(da - db) > SAME) return da < db;
-  const double sa = spinOf(a), sb = spinOf(b);
-  if (std::fabs(std::fabs(sa) - std::fabs(sb)) > SAME) return std::fabs(sa) < std::fabs(sb);
-  if (std::fabs(sa - sb) > SAME) return sa > sb;
+  if (std::fabs(spinOf(a) - spinOf(b)) > SAME) return spinOf(a) < spinOf(b);
   return kindOf(a) < kindOf(b);
 }
 bool sameKey(const KeyField &a, const KeyField &b) { return kindOf(a) == kindOf(b) && std::fabs(a.h - b.h) <= SAME && std::fabs(a.hb - b.hb) <= SAME; }
 
 // The lightest `max` keys, kept in order as candidates come: a candidate one already has (the same kind, of the same
-// weights) is not taken again; past max the heaviest goes.
+// weights) is not taken again; past max the heaviest goes. Of a primary with spin and its mirror image only the one of
+// h > h̄ is taken, for the two (every theory's primaries come with their mirror images).
 struct Lightest {
   KeyField *out; int max, n = 0;
-  void take(const KeyField &k) {
-    if (max <= 0) return;
+  void take(KeyField k) {
+    if (max <= 0 || spinOf(k) < -SAME) return;
+    k.primary.pair = spinOf(k) > SAME;
     for (int i = 0; i < n; i++) if (sameKey(out[i], k)) return;
     if (n == max && !lighter(k, out[n - 1])) return;
     int i = n < max ? n++ : n - 1;
@@ -82,6 +85,24 @@ int circleClasses(int p, int q, double *h, double *hb, int max) {
   return std::min(n, max);
 }
 
+CrossSectors crossSectors(double h, double hb, double bL, double bR, double Ug, double T, double Tg) {
+  namespace fd = forte::fdlibm;
+  const double a = std::sqrt(h), b = std::sqrt(hb), d2 = (a - b) * (a - b);
+  double lug = 0, lt = 0, ltg = 0;
+  for (const double beta : {bL, bR}) {
+    double ug = 0, tw = 0, tg = 0; // Σ 1/(r(e^(βr) + 1)); Σ n_r/r; Σ 1/(r(e^(βr) + 1)) over the half-integers
+    for (int i = 1; 0.5 * i * beta < 40; i++) {
+      const double r = 0.5 * i, e = fd::exp(beta * r);
+      if (i % 2 == 0) ug += 1 / (r * (e + 1));
+      else { tw += 1 / (r * (e - 1)); tg += 1 / (r * (e + 1)); }
+    }
+    lug += -beta * d2 / 4 + 2 * d2 * ug;
+    lt += -LN4 * d2 - 2 * d2 * tw;
+    ltg += -LN4 * d2 + 2 * d2 * tg;
+  }
+  return {a * b, Ug * fd::exp(lug), T * fd::exp(lt), Tg * fd::exp(ltg)};
+}
+
 int keyFields(Theory t, double R, KeyField *out, int max) {
   if (max <= 0) return 0;
   out[0] = KeyField{}; // the identity's: T + T̄
@@ -121,9 +142,9 @@ int keyFields(Theory t, double R, KeyField *out, int max) {
     return 1 + keys.n;
   }
   const std::vector<Field> &f = primaries(t);
-  for (int i = 0; i < (int)f.size() && keys.n < keys.max; i++) {
+  for (int i = 0; i < (int)f.size(); i++) {
     KeyField k; k.probe = PRIMARY; k.primary.m = 0; k.primary.n = 0; k.primary.index = i + 1; k.h = f[i].h; k.hb = f[i].hb;
-    keys.out[keys.n++] = k; // (the list is in order already, each (h, h̄) once)
+    keys.take(k);
   }
   return 1 + keys.n;
 }

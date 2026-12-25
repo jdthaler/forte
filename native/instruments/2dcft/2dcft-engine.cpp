@@ -784,9 +784,10 @@ double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Pri
   return T > 0 ? 1 / (T * (1 - std::abs(turnable(omega)))) : 0;
 }
 
-Primary keptPrimary(Theory t, Probe p, const Primary &q, int charge) {
-  Primary k;
+Operator keptPrimary(Theory t, Probe p, const Operator &q, int charge) {
+  Operator k;
   if (p != PRIMARY) return k;
+  k.pair = q.pair && !(t == ORBIFOLD && q.sector > 0); // (σ and τ are their own mirror images)
   if (t == CIRCLE || (t == ORBIFOLD && q.sector <= 0)) {
     k.m = std::clamp(q.m, -charge, charge); k.n = std::clamp(q.n, -charge, charge);
     if (t == ORBIFOLD && (k.m < 0 || (k.m == 0 && k.n < 0))) { k.m = -k.m; k.n = -k.n; } // cos: (m, n) and (−m, −n) one
@@ -806,7 +807,7 @@ double reachedD(double reach, double note, double fKey) {
   return std::min(D_MAX, std::ceil(std::sqrt(w0 * w0 + REACHED / reach))); // (whole, so that a radius moving moves it seldom)
 }
 
-double primaryCode(const Primary &q) { return (q.m + 128) + 256 * (q.n + 128) + 65536 * q.sector + 196608 * q.index; }
+double primaryCode(const Operator &q) { return (q.m + 128) + 256 * (q.n + 128) + 65536 * sectorCode(q) + 262144 * q.index; }
 
 double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a) {
   if (S.theory != CIRCLE) a = 0;
@@ -866,7 +867,66 @@ int earOpOf(int op, Probe p, Theory t) {
   return op;
 }
 
-int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWork &work, double reach) {
+int pairLines(Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, PairWork &pw,
+              double *dc, const Primary &q, double reach) {
+  max = std::min(max, static_cast<int>(pw.mirror.size()));
+  const bool warm = beta > 0 && beta < 1e290 && probeHot(PRIMARY, t, q, R); // (probeLines' own bounds)
+  const double om = warm ? turnable(omega) : 0;
+  int n = probeLines(PRIMARY, t, R, beta, om, theta, D, out, max, work, dc, q, reach);
+  if (om == 0 && !(warm && t == ORBIFOLD)) { // Ō's lines are O's, heard the other way round
+    for (int i = 0; i < n; i++) out[i].xai = out[i].xei = 0;
+    if (dc) dc[1] = 0;
+    return n;
+  }
+  ProbeLine *sum = pw.sum.data();
+  int m = 0;
+  const auto half = [&](const ProbeLine *l, int k, double sign) {
+    for (int i = 0; i < k; i++) sum[m++] = {l[i].key, l[i].w, l[i].pa / 2, l[i].pe / 2, l[i].xar / 2, sign * l[i].xai / 2, l[i].xer / 2, sign * l[i].xei / 2};
+  };
+  double dm[2] = {dc ? dc[0] : 0, dc ? dc[1] : 0}, dx[2] = {0, 0};
+  half(out, n, 1);
+  if (om != 0) n = probeLines(PRIMARY, t, R, beta, -om, theta, D, pw.mirror.data(), max, work, dm, q, reach);
+  half(om != 0 ? pw.mirror.data() : out, n, -1);
+  if (t == ORBIFOLD) {
+    const double bL = beta * (1 - om), bR = beta * (1 + om);
+    const warm::Sectors s = warm::sectors(ensemble(CIRCLE, R, beta, om).Z, bL, bR);
+    const Field f = primaryOf(t, R, q);
+    const CrossSectors c = crossSectors(f.h, f.hb, bL, bR, s.Ug, s.T, s.Tg);
+    // keyed as O's lines are (2dcft-model.cpp vertexLines, in its frame), the trace with g's between (±m, 0) and (0, ±n):
+    // w = |m²/2r² − n²r²/2| + N, which is mj/2r² + nkr²/2 + N at (j, k) = ±(m, −n)
+    const double r = dual(R);
+    const int mq = R >= 1 ? q.m : q.n, nq = R >= 1 ? q.n : q.m, up = std::abs(mq) / r >= std::abs(nq) * r ? 1 : -1;
+    m += warm::cosineSectors(c.h, c.h, up * mq, -up * nq, bL, bR, theta, std::min(D, 64.0), {0, c.Ug, c.T, c.Tg}, sum + m, std::min(CROSS_LINES, static_cast<int>(pw.sum.size()) - m), work, dx,
+                             [](int j, int k, int N) { return static_cast<uint32_t>(((j + 256) * 2048 + (k + 1024)) * 512 + (N + 256)); });
+  }
+  if (dc) { dc[0] = (dc[0] + dm[0]) / 2 + dx[0]; dc[1] = (dc[1] - dm[1]) / 2 + dx[1]; }
+  // the lines at one w are one (as probeLines merges a vertex operator's), and a sum under 0 is rounding
+  std::sort(sum, sum + m, [](const ProbeLine &a, const ProbeLine &b) { return a.w < b.w; });
+  int k = 0;
+  for (int i = 0; i < m;) {
+    ProbeLine l = sum[i];
+    int j = i + 1;
+    for (; j < m && sum[j].w - sum[i].w < 1e-6; j++) {
+      const ProbeLine &o = sum[j];
+      l.key = std::min(l.key, o.key);
+      l.pa += o.pa; l.pe += o.pe; l.xar += o.xar; l.xai += o.xai; l.xer += o.xer; l.xei += o.xei;
+    }
+    i = j;
+    if (!(l.pa > 0)) l.pa = l.xar = l.xai = 0;
+    if (!(l.pe > 0)) l.pe = l.xer = l.xei = 0;
+    if (l.pa + l.pe > 0) sum[k++] = l;
+  }
+  if (k > max) { // the strongest the pulse reaches, in increasing w
+    const auto reached = [&](const ProbeLine &l) { return l.w * (l.pa + l.pe) * fd::exp(-reach * l.w * l.w); };
+    std::nth_element(sum, sum + max, sum + k, [&](const ProbeLine &a, const ProbeLine &b) { return reached(a) > reached(b); });
+    k = max;
+    std::sort(sum, sum + k, [](const ProbeLine &a, const ProbeLine &b) { return a.w < b.w; });
+  }
+  std::copy(sum, sum + k, out);
+  return k;
+}
+
+int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWork &work, PairWork &pw, double reach) {
   if (S.probe == LAMBDA) {
     // Λ: on the generic theory warm (its two saddles); else cold, in the vacuum or, under a flux, the circle's ground state
     const double om = turnable(S.omega);
@@ -878,6 +938,7 @@ int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWor
     const double om = turnable(S.omega);
     return generic::energyLines(S.c, S.beta * (1 - om), S.beta * (1 + om), S.D, theta, out);
   }
+  if (S.probe == PRIMARY && S.primary.pair) return pairLines(S.theory, S.R, S.beta, S.omega, theta, S.D, out, PROBE_LINES, work, pw, nullptr, S.primary, reach);
   return probeLines(S.probe, S.theory, S.R, S.beta, S.omega, theta, S.D, out, PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
 }
 
@@ -892,7 +953,7 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
     const ProbeLine *src = S.lines.data();
     int nX = n;
     if (std::abs(phi) != S.theta) {
-      nX = spectrumLines(S, std::abs(phi), ew.lines.data(), work, reach);
+      nX = spectrumLines(S, std::abs(phi), ew.lines.data(), work, ew.pair, reach);
       src = ew.lines.data();
     }
     for (int i = 0, j = 0; i < n; i++) {
@@ -1172,7 +1233,7 @@ void CftEngine::allNotesOff() {
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
 // longest ago). What it does not depend on is left out of its name, so that more rings share it.
-const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Primary &q, double tau, double flux, double fKey, double c) {
+const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Operator &q, double tau, double flux, double fKey, double c) {
   if (t != GENERIC) c = 0;
   const bool hot = beta > 0 && ringHot(p, t, q, R);
   if (!hot) { beta = 0; omega = 0; }
@@ -1198,7 +1259,7 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
   const double theta = ears[1].phi != 0 ? std::abs(ears[1].phi) : std::abs(ears[0].phi);
   S->probe = p; S->primary = q; S->theory = t; S->R = R; S->beta = beta; S->omega = omega; S->theta = theta; S->tau = tau; S->flux = a; S->D = D; S->c = c; S->used = ++uses;
   S->ears[0] = ears[0]; S->ears[1] = ears[1];
-  S->n = spectrumLines(*S, theta, S->lines.data(), work, reachOf(tau, note));
+  S->n = spectrumLines(*S, theta, S->lines.data(), work, earWork.pair, reachOf(tau, note));
   pickupWeights(*S, note, work, earWork);
   return *S;
 }
@@ -1254,7 +1315,7 @@ CftEngine::Named CftEngine::named(int key, int rung) const {
   Probe probe = probeOf(P[p::probe]);
   if (n.theory == GENERIC && probe != LAMBDA) probe = ENERGY;
   // a primary's operator, as the controls name it
-  const Primary asked = keptPrimary(n.theory, probe, {(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])});
+  const Operator asked = keptPrimary(n.theory, probe, {{(int)std::lround(P[p::momentum]), (int)std::lround(P[p::winding]), (int)std::lround(P[p::twist]), (int)std::lround(P[p::primary])}});
   if (n.theory != GENERIC && probe != LAMBDA && !probeExists(probe, n.theory, asked)) probe = HEAT; // no boundary state built, no modulus, or the identity: struck with heat
   // cut open (Shape: a strip, where the theory has them: 2dcft-strip.h), between the two ends the controls name (End a
   // and End b, beside Shape): heated
@@ -1271,7 +1332,7 @@ CftEngine::Named CftEngine::named(int key, int rung) const {
   n.bySlide = probe != HEAT && massive::kindOf(n.theory, R) != massive::NONE;
   if (n.bySlide && P[p::mass] + slideMass(key, slideTarget(n.theory, R)) != 0) probe = HEAT;
   n.probe = probe;
-  n.primary = probe == PRIMARY ? asked : Primary{};
+  n.primary = probe == PRIMARY ? asked : Operator{};
   // a quench's boundary state, as the controls name it (and as a ring keeps it, to compare)
   n.bound = keptBoundary(n.theory, probe == QUENCH, {std::lround(P[p::brane]) == brane_::neumann, P[p::braneAt] / 180, (int)std::lround(P[p::cardyR]), (int)std::lround(P[p::cardyS])});
   return n;

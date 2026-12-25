@@ -1484,7 +1484,7 @@ test('a Primary strike plays the operator the controls name (the engine\'s frame
     } finally { e.destroy?.(); }
     return got;
   };
-  const op = (o) => { const r = rings(o)[0]; return { probe: r.probe, ...r.primary }; };
+  const op = (o) => { const r = rings(o)[0], { pair, ...q } = r.primary; assert.equal(pair, false, 'a primary alone'); return { probe: r.probe, ...q }; };
   assert.deepEqual(op({ momentum: 2, winding: -1 }), { probe: 'primary', m: 2, n: -1, sector: 0, index: 1 }, 'circle');
   assert.deepEqual(op({ theory: 'orbifold', momentum: -1, winding: 2 }), { probe: 'primary', m: 1, n: -2, sector: 0, index: 1 }, 'orbifold: (−m, −n) is (m, n)');
   assert.deepEqual(op({ theory: 'orbifold', twist: 'tau' }), { probe: 'primary', m: 0, n: 0, sector: 2, index: 1 }, 'orbifold: τ');
@@ -3455,16 +3455,20 @@ function latticeClasses(p, q) {
   return [...seen.values()];
 }
 const distinct = (pairs) => [...new Map(pairs.map(([h, hb]) => [`${h.toFixed(9)} ${hb.toFixed(9)}`, [h, hb]])).values()];
+// a key for each weights and their mirror image (h̄, h), the one of h ≥ h̄; and both of what a keyboard's keys strike
+const unmirrored = (pairs) => distinct(pairs).filter(([h, hb]) => h > hb - 1e-9);
+const struckBy = (keys) => keys.flatMap((k) => (k.primary.pair ? [[k.h, k.hb], [k.hb, k.h]] : [[k.h, k.hb]]));
 const RATIONALS = [[1, 1], [2, 1], [3, 2], [4, 1], [5, 2], [4, 3], [5, 3], [7, 2], [8, 1], [5, 4], [7, 4]];
-test('Primaries keyboard, the circle at R² = p/q: the extended algebra\'s 2pq classes (j, j̄) = (mq + np, mq − np) mod 2pq, as its lattice reduces them (h = j²/4pq), and pq + 1 keys (each class with its conjugate one, (0, 0) and (pq, pq) their own), every one of the classes\' weights once, lightest first; its R and 1/R one keyboard', () => {
+test('Primaries keyboard, the circle at R² = p/q: the extended algebra\'s 2pq classes (j, j̄) = (mq + np, mq − np) mod 2pq, as its lattice reduces them (h = j²/4pq), and (p + 1)(q + 1)/2 keys (each class with its conjugate and their mirror images one), every one of the classes\' weights struck once, lightest first; its R and 1/R one keyboard', () => {
   for (const [p, q] of RATIONALS) {
     const R = Math.sqrt(p / q), lattice = latticeClasses(p, q);
     assert.equal(lattice.length, 2 * p * q, `R² = ${p}/${q}: the lattice's classes`);
     samePairs(M.circleClasses(p, q).map((c) => [c.h, c.hb]), lattice, `R² = ${p}/${q}: the classes`);
     const keys = M.keys('circle', R);
-    assert.equal(keys.length, p * q + 1, `R² = ${p}/${q}: keys`);
+    assert.equal(keys.length, ((p + 1) * (q + 1)) / 2, `R² = ${p}/${q}: keys`);
     assert.equal(keys[0].probe, 'energy', `R² = ${p}/${q}: 𝟙 first`);
-    samePairs(pairsOf(keys), distinct(lattice), `R² = ${p}/${q}: the keys' weights`);
+    samePairs(pairsOf(keys), unmirrored(lattice), `R² = ${p}/${q}: the keys' weights`);
+    samePairs(struckBy(keys), distinct(lattice), `R² = ${p}/${q}: the weights the keys strike`);
     for (let i = 1; i < keys.length; i++) assert.ok(keys[i].h + keys[i].hb >= keys[i - 1].h + keys[i - 1].hb - 1e-12, `R² = ${p}/${q}: key ${i} lighter than the one before`);
     // and each key's operator has its class's weights at R (the model's own vertex operator)
     for (const k of keys.slice(1)) { const f = M.primary('circle', R, k.primary); assert.ok(Math.abs(f.h - k.h) < 1e-6 && Math.abs(f.hb - k.hb) < 1e-6, `R² = ${p}/${q}: (${k.primary.m}, ${k.primary.n}) is (${f.h}, ${f.hb}), its key (${k.h}, ${k.hb})`); }
@@ -3475,8 +3479,8 @@ test('Primaries keyboard, the circle at R² = p/q: the extended algebra\'s 2pq c
   assert.deepEqual(M.rationalSquare(1.414214), { p: 2, q: 1 }); assert.deepEqual(M.rationalSquare(1.224745), { p: 3, q: 2 });
   assert.equal(M.rationalSquare(1.618034), null, 'the golden radius');
 });
-test('Primaries keyboard, the orbifold: pq + 4 keys at R² = p/q (Dijkgraaf, Verlinde and Verlinde\'s N + 7 primaries at N = pq, the conjugate cosines one key, σ and τ at the two fixed points one key each); at R = 1 the circle at R = 2\'s (Δ = 1/8, 1/2, 9/8, 2), at R = √2 Ising²\'s (the products of 𝟙, σ and ε: Δ = 1/8, 1/4, 1, 9/8, 2)', () => {
-  for (const [p, q] of RATIONALS) assert.equal(M.keys('orbifold', Math.sqrt(p / q)).length, p * q + 4, `R² = ${p}/${q}`);
+test('Primaries keyboard, the orbifold: 3 keys more than the circle\'s at R² = p/q (Dijkgraaf, Verlinde and Verlinde\'s N + 7 primaries at N = pq, the conjugate cosines and their mirror images one key, σ and τ at the two fixed points one key each); at R = 1 the circle at R = 2\'s (Δ = 1/8, 1/2, 9/8, 2), at R = √2 Ising²\'s (the products of 𝟙, σ and ε: Δ = 1/8, 1/4, 1, 9/8, 2)', () => {
+  for (const [p, q] of RATIONALS) assert.equal(M.keys('orbifold', Math.sqrt(p / q)).length, ((p + 1) * (q + 1)) / 2 + 3, `R² = ${p}/${q}`);
   samePairs(pairsOf(M.keys('orbifold', 1)), pairsOf(M.keys('circle', 2)), 'the orbifold at R = 1 and the circle at R = 2');
   const ising = [[0, 0], [1 / 16, 1 / 16], [1 / 2, 1 / 2]], squared = [];
   for (const [a, b] of ising) for (const [c, d] of ising) squared.push([a + c, b + d]);
@@ -3484,17 +3488,25 @@ test('Primaries keyboard, the orbifold: pq + 4 keys at R² = p/q (Dijkgraaf, Ver
   const o = M.keys('orbifold', Math.SQRT2);
   assert.deepEqual(o.map((k) => k.probe), ['energy', 'primary', 'primary', 'primary', 'primary', 'modulus'], 'σ, the cosines, τ and ∂X∂̄X');
 });
-test('Primaries keyboard elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them), the Potts model\'s ten, the theories past c = 1 their chiral algebra\'s, up to 48 primaries after 𝟙 (T, O and I and the circle off the rationals: a keyboard that runs on), the generic theory 𝟙 alone', () => {
+test('Primaries keyboard elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them), the Potts model\'s eight, the theories past c = 1 their chiral algebra\'s, of up to 48 primaries (T, O and I and the circle off the rationals: a keyboard that runs on), in every theory a primary and its mirror image on one key, the generic theory 𝟙 alone', () => {
   for (let m = 3; m <= 10; m++) assert.equal(M.keys(`A${m}`).length, (m * (m - 1)) / 2, `A${m}`);
-  assert.equal(M.keys('D5').length, 10, 'Potts');
-  for (const t of [...BEYOND, ...SOLIDS]) assert.equal(M.keys(t).length, Math.min(49, 1 + M.primaries(t).length), t);
+  assert.equal(M.keys('D5').length, 8, 'Potts');
+  for (const t of M.THEORIES.filter((x) => !ON_LINE.includes(x))) {
+    // (a list cut at 48 can end between a primary and its image: the key strikes both all the same)
+    const list = M.primaries(t).map((f) => [f.h, f.hb]), keys = M.keys(t).slice(1), key = ([h, hb]) => `${h.toFixed(7)} ${hb.toFixed(7)}`, struck = new Set(struckBy(keys).map(key));
+    samePairs(pairsOf(keys), unmirrored(list), t);
+    for (const x of list) assert.ok(struck.has(key(x)), `${t}: (${x}) on no key`);
+    assert.ok(struck.size === list.length || (list.length === 48 && struck.size === 49), `${t}: ${struck.size} primaries struck of ${list.length}`);
+    for (const k of keys) assert.equal(k.primary.pair, k.h > k.hb + 1e-9, `${t}: (${k.h}, ${k.hb}) a pair`);
+  }
   samePairs(pairsOf(M.keys('A11')).slice(1), M.primaries('A11').slice(0, 48).map((f) => [f.h, f.hb]), 'A11\'s first 48');
   assert.equal(M.keys('circle', 1.618034).length, 49, 'the golden radius');
   assert.equal(M.keys('generic').length, 1, 'the generic theory');
   // and the names the keys show (2dcft-params.js keyName)
   assert.deepEqual(M.keys('A3').map((k) => keyName('A3', k)), ['𝟙', 'σ', 'ε']);
   assert.deepEqual(M.keys('orbifold', Math.SQRT2).map((k) => keyName('orbifold', k)), ['𝟙', 'σ', '1/4', '1', 'τ', '∂X∂̄X']);
-  assert.deepEqual(M.keys('circle', 1.224745).map((k) => keyName('circle', k)), ['𝟙', '1/3', '3/4', '13/12⁺', '13/12⁻', '4/3', '3']);
+  assert.deepEqual(M.keys('circle', 1.224745).map((k) => keyName('circle', k)), ['𝟙', '1/3', '3/4', '13/12±', '4/3', '3']);
+  assert.deepEqual(M.keys('D5').map((k) => keyName('D5', k)), ['𝟙', 'σ', 'ε', 'Z', '9/5±', 'X', 'W+W̄', 'Y']);
 });
 // the Ising model's keys, on a ring whose Δ = 1 is 440 Hz
 const ISING_KEYS = KP(theoryP('A3'));
@@ -3540,6 +3552,95 @@ test('Primaries keyboard: a held key on the circle keeps its primary as the radi
   const y = mono(KP({ radius: 1.224745 }), [[0, 'on', 61, 0.7], [0.3, 'param', 'theory', 'minimal'], [0.3, 'param', 'm', 3]], 1.2);
   assert.ok(lineDb(y, 55, 0.6, 1.2) > lineDb(y, 440 / 3, 0.6, 1.2) + 40, 'made over into Ising\'s σ');
 });
+// ---- A pair: a primary with spin and its mirror image struck as one, (O + Ō)/√2 (2dcft-keys.h Operator) -----
+// a primary strike's spectral function; both sides of its w as one map, ν → [P, Re X, Im X] (the ring taking ν: pa and xa at w,
+// giving it: pe at −w, its spin the other way, xe*)
+const struckSpectrum = (theory, R, primary, { beta = 0, omega = 0, theta = 0, D = 12 } = {}) => M.probeSpectrum({ probe: 'primary', theory, R, beta, omega, theta, D, max: 8000, primary });
+const bothSides = ({ lines }) => new Map(lines.flatMap((l) => [[l.w, [l.pa, ...l.xa]], [-l.w, [l.pe, l.xe[0], -l.xe[1]]]]));
+const strongest = (m) => Math.max(...[...m.values()].map((v) => v[0]));
+test('a pair on a ring at rest: its primary\'s own lines, each as strong, heard at an angle by Re X (as T + T̄, a wave each way round): cold in every kind of theory, and warm on the circle', () => {
+  const spinning = (t, R) => M.keys(t, R).filter((k) => k.primary.pair).slice(0, 3);
+  for (const [t, R, beta] of [['circle', Math.sqrt(1.5), 0], ['circle', 1.618, 0], ['orbifold', 1.3, 0], ['D5', 1, 0], ['tetrahedral', 1, 0], ['circle', Math.sqrt(1.5), 1.5], ['circle', 1.618, 0.7]]) {
+    const ks = spinning(t, R);
+    assert.ok(ks.length > 0, `${t}: a pair`);
+    for (const { primary } of ks) for (const theta of [0, 0.6, 2]) {
+      const both = struckSpectrum(t, R, primary, { beta, theta }).lines, own = struckSpectrum(t, R, { ...primary, pair: false }, { beta, theta }).lines;
+      assert.equal(both.length, own.length, `${t}: lines`);
+      both.forEach((l, i) => {
+        const o = own[i], scale = o.pa + o.pe;
+        assert.ok(l.key === o.key && l.w === o.w && Math.abs(l.pa - o.pa) + Math.abs(l.pe - o.pe) < 1e-12 * scale, `${t}, w = ${l.w}: its strength`);
+        assert.ok(Math.abs(l.xa[0] - o.xa[0]) + Math.abs(l.xe[0] - o.xe[0]) < 1e-12 * scale && l.xa[1] === 0 && l.xe[1] === 0, `${t}, w = ${l.w}: at ${theta}`);
+      });
+    }
+  }
+});
+test('a pair on a warm turning circle: half its primary\'s lines and half its mirror image\'s, (m, −n) on the same ring, at the strike and round it (the charges differ, so ⟨O Ō⟩ = 0)', () => {
+  for (const [R, m, n, beta, omega, theta] of [[Math.sqrt(1.5), 1, 1, 1.5, 0.4, 0.7], [1.618, 1, 1, 0.8, -0.3, 2], [0.8, 2, 1, 1, 0.5, 1.2]]) {
+    const o = { beta, omega, theta }, sum = bothSides(struckSpectrum('circle', R, { m, n, pair: true }, o)), a = bothSides(struckSpectrum('circle', R, { m, n }, o)), b = bothSides(struckSpectrum('circle', R, { m, n: -n }, o)), top = strongest(sum);
+    // (the lines at one w: each list's nearest)
+    const of = (s, w) => { for (const [x, v] of s) if (Math.abs(x - w) < 1e-7) return v; return [0, 0, 0]; };
+    let worst = 0, lopsided = 0;
+    for (const [w, v] of sum) {
+      const x = of(a, w), y = of(b, w);
+      v.forEach((c, i) => { worst = Math.max(worst, Math.abs(c - (x[i] + y[i]) / 2) / top); });
+      lopsided = Math.max(lopsided, Math.abs(x[0] - y[0]) / top);
+    }
+    assert.ok(worst < 1e-9 && lopsided > 0.01, `R = ${R}: off by ${worst}, the two themselves ${lopsided} apart`);
+  }
+});
+test('a pair on the warm orbifold at R = √2, two Ising models: the weights 9/8 and ⅛ are σ̇₁σ₂ − σ₁σ̇₂, so its lines are Σ P_μ P_ν (μ − ν)² at μ + ν, P the warm Ising σ\'s; at rest and turning, at the strike and round the ring, to a part in 10⁶, where without ⟨O Ō⟩ lines would be off by over a quarter', () => {
+  for (const [beta, omega, theta] of [[2, 0, 0.7], [1.3, 0.35, 0.6], [0.6, -0.3, 2]]) {
+    const o = { beta, omega, theta }, sigma = bothSides(struckSpectrum('A3', 1, { index: 1 }, { ...o, D: 60 })), want = new Map();
+    for (const [mu, [p, xr, xi]] of sigma) for (const [nu, [q, yr, yi]] of sigma) {
+      const w = Math.round(8 * (mu + nu)) / 8, d = 2 * (mu - nu) ** 2, v = want.get(w) ?? want.set(w, [0, 0, 0]).get(w);
+      v[0] += d * p * q; v[1] += d * (xr * yr - xi * yi); v[2] += d * (xr * yi + xi * yr);
+    }
+    const got = bothSides(struckSpectrum('orbifold', Math.SQRT2, { m: 1, n: 1, pair: true }, o)), own = bothSides(struckSpectrum('orbifold', Math.SQRT2, { m: 1, n: 1 }, o)), top = strongest(got);
+    let seen = 0, off = 0;
+    for (const [w, x] of want) {
+      if (w === 0 || Math.abs(w) > 8 || x[0] < 1e-9 * top) continue;
+      const g = [...got].find(([y]) => Math.abs(y - w) < 1e-6)?.[1];
+      assert.ok(g && Math.abs(g[0] - x[0]) < 1e-6 * x[0] && Math.hypot(g[1] - x[1], g[2] - x[2]) < 1e-6 * x[0], `β = ${beta}, w = ${w}: ${g}, not ${x}`);
+      if (omega === 0) off = Math.max(off, Math.abs(([...own].find(([y]) => Math.abs(y - w) < 1e-6)?.[1][0] ?? 0) / x[0] - 1));
+      seen++;
+    }
+    assert.ok(seen > 30, `${seen} lines`);
+    if (omega === 0) assert.ok(off > 0.25, `the most a line is off without it: ${off}`);
+  }
+});
+test('⟨O Ō⟩ on the warm orbifold at every radius: on the square torus, β = 2π, unchanged by a right angle\'s turn, time for space (its sectors exchanged); and the same at R and 1/R', () => {
+  // C(t, θ) = Σ_ν P(ν) e^(−νt + isθ), the pair's less its primary's own (at rest: their real part)
+  const C = (R, t, theta) => {
+    const at = (primary) => { const s = struckSpectrum('orbifold', R, { m: 1, n: 1, ...primary }, { beta: TAU, theta, D: 64 }); return s.lines.reduce((x, l) => x + l.xa[0] * Math.exp(-l.w * t) + l.xe[0] * Math.exp(l.w * t), s.dc[0]); };
+    return at({ pair: true }) - at({ pair: false });
+  };
+  for (const R of [0.7, 1.05, 1.3, 1.6, Math.sqrt(3), 1.9]) for (const [t, theta] of [[1.2, 0.8], [2, 1.1]]) {
+    const a = C(R, t, theta), b = C(R, theta, t);
+    assert.ok(a > 0.01 && Math.abs(a / b - 1) < 1e-8, `R = ${R}: ${a} and ${b}`);
+  }
+  const x = struckSpectrum('orbifold', 1.6, { m: 1, n: 1, pair: true }, { beta: 1, omega: 0.3, theta: 0.5 }).lines, y = struckSpectrum('orbifold', 1 / 1.6, { m: 1, n: 1, pair: true }, { beta: 1, omega: 0.3, theta: 0.5 }).lines;
+  assert.equal(x.length, y.length);
+  x.forEach((l, i) => assert.ok(Math.abs(l.pa - y[i].pa) < 1e-9 && Math.abs(l.xa[1] - y[i].xa[1]) < 1e-9, `w = ${l.w}`));
+});
+test('Primaries keyboard, a pair\'s key (the circle at R² = 3/2, 13/12±): both ways round alike, so pickups as far each side of the strike hear one sound at rest, and not on a warm turning ring; a pickup a quarter round hears the note\'s cos sφ, a node; its lines as the model\'s, warm, turning', () => {
+  const at = M.keys('circle', 1.224745).findIndex((k) => k.primary.pair), note = KEY_FIRST + at, k = M.keys('circle', 1.224745)[at], f = 440 * (k.h + k.hb), C = KP({ radius: 1.224745, pickupL: 40, pickupR: 40 });
+  assert.ok(at > 0 && Math.abs(k.h + k.hb - 13 / 12) < 1e-9 && Math.abs(k.h - k.hb - 1) < 1e-9, 'the key');
+  const apart = ([l, r]) => dB(l.reduce((x, v, i) => x + (v - r[i]) ** 2, 0) / l.reduce((x, v) => x + v * v, 0));
+  assert.ok(apart(play(C, [[0, 'on', note, 0.7]], 0.6)) < -100, 'at rest');
+  assert.ok(apart(play({ ...C, ringTemp: 0.5 }, [[0, 'on', note, 0.7]], 0.6)) < -100, 'warm, at rest');
+  assert.ok(apart(play({ ...C, ringTemp: 0.5, rotation: 0.5 }, [[0, 'on', note, 0.7]], 0.6)) > -20, 'warm and turning');
+  const [l, r] = play({ ...C, pickupL: 0, pickupR: 90 }, [[0, 'on', note, 0.7]], 0.6);
+  assert.ok(lineDb(r, f, 0.1, 0.6) < lineDb(l, f, 0.1, 0.6) - 60, `a quarter round: ${(lineDb(r, f, 0.1, 0.6) - lineDb(l, f, 0.1, 0.6)).toFixed(1)} dB`);
+  // off the rationals, where each line stands alone: the circle turning, and the orbifold with its ⟨O Ō⟩
+  for (const [theory, R, om] of [['circle', 1.618, 0.5], ['orbifold', 1.3, 0]]) {
+    const n = M.keys(theory, R).findIndex((q) => q.primary.pair), q = M.keys(theory, R)[n], d = q.h + q.hb, kT = 0.5;
+    const x = mono(KP({ ...theoryP(theory), radius: R, pickupR: 0, ringTemp: kT, rotation: om, cooling: 20 }), [[0, 'on', KEY_FIRST + n, 0.7]], 0.8);
+    const { lines } = M.probeLines({ probe: 'primary', theory, R, kT: kT / M.gapOf(theory, R), omega: om, f: 440 * d, eps: 1, pulse: DEFAULTS.pulse * d, primary: q.primary, K: 96 });
+    const loud = Math.max(...lines.map((z) => z.amp)), top = lines.filter((z) => z.amp > 0.1 * loud && lines.every((y) => y === z || Math.abs(y.f - z.f) > 10 || y.amp < 0.01 * z.amp)).sort((a, b) => b.amp - a.amp).slice(0, 5);
+    assert.ok(top.length > 2, `${theory}: ${top.length} lines apart from the rest`);
+    for (const z of top.slice(1)) { const got = lineDb(x, z.f, 0.1, 0.8) - lineDb(x, top[0].f, 0.1, 0.8), want = 20 * Math.log10(z.amp / top[0].amp); assert.ok(Math.abs(got - want) < 0.5, `${theory}, ${z.f.toFixed(1)} Hz: ${got.toFixed(2)} dB, the model ${want.toFixed(2)}`); }
+  }
+});
 
 // ---- Mode: Arpeggio (2dcft-engine.h): the theory's primaries, step by step, on each held key's ring --------------
 const AP = (o = {}) => P({ mode: 'arpeggio', ...o });
@@ -3574,10 +3675,10 @@ test('Arpeggio, one key: the Ising model\'s σ and ε in turn, Δ = ⅛ on the k
     assert.ok(dB(power(x, a + 0.16, a + 0.19) / power(x, a, b)) < -20, `step ${i + 1} still rings`);
   }
   const R = 1.3, list = [];
-  for (let m = 0; m <= 6; m++) for (let n = -6; n <= 6; n++) if (m > 0 || n > 0) list.push([(m * m) / (R * R) / 2 + (n * n * R * R) / 2, Math.abs(m * n)]);
-  // (each Δ once a pair of weights: (m, n) and (m, −n) are mirror images, a key each on the Primaries keyboard)
-  list.sort((a, b) => a[0] - b[0]);
-  const want = list.slice(0, 6).map(([d]) => (keyFreq(57) * d) / list[0][0]);
+  for (let m = 0; m <= 6; m++) for (let n = 0; n <= 6; n++) if (m > 0 || n > 0) list.push((m * m) / (R * R) / 2 + (n * n * R * R) / 2);
+  // (each Δ once: (m, n) and (m, −n) are mirror images, one step, as they are one key of the Primaries keyboard)
+  list.sort((a, b) => a - b);
+  const want = list.slice(0, 6).map((d) => (keyFreq(57) * d) / list[0]);
   like(hz(steps(AP({ radius: R, arpRate: 4, arpPrimaries: 6 }), [[0, 'on', 57, 0.7]], 1.45)), want, 'the circle at R = 1.3');
   const g = steps(AP({ theory: 'generic', arpRate: 4, damper: 0.02, arpLength: 0.3 }), [[0, 'on', 57, 0.7]], 0.9);
   assert.ok(g.length >= 3 && g.every(([, k, f0]) => k === 57 && Math.abs(cents(f0, keyFreq(57))) < 1), 'the generic theory');
