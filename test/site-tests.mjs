@@ -6,11 +6,11 @@ import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFil
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { INSTRUMENTS, SECTIONS, FILTERS, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
+import { INSTRUMENTS, SECTIONS, FILTERS, START, isNew, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
-import { readNotes, parseNote, plan, bump, frontPage } from '../tools/release.mjs';
+import { readNotes, parseNote, plan, bump, frontPage, dated } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, morphControl, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
@@ -618,6 +618,27 @@ test('the landing page has the category tabs, the instrument list and the About,
     assert.ok(html.includes(`data-sheet="${id}"`), `a button opens #${id}`);
   }
   assert.ok(html.includes('src="icons/icon-192.png"'), 'About shows the app icon');
+});
+test('Start here: six ready instruments from every section, each with a demo and why in a line', () => {
+  const picks = START.map(({ id }) => ready.find((i) => i.id === id));
+  assert.equal(new Set(picks).size, 6);
+  for (const s of SECTIONS) assert.ok(picks.some((i) => i?.section === s.id), s.id);
+  const demos = JSON.parse(read('examples/index.json'));
+  for (const { id, why } of START) assert.ok(demos[id]?.length && why.length <= 80 && why.endsWith('.'), id);
+});
+test('New: an instrument for six weeks from its first release, whose day the release writes and the changelog agrees with', () => {
+  const at = Date.parse('2026-12-25');
+  assert.deepEqual(['2026-12-19', '2026-11-14', '2026-11-12', undefined].map((added) => isNew({ added }, at)), [true, true, false, false]);
+  const reg = read('shared/registry.js'), one = [{ id: 'piano', kind: 'new' }, { id: 'organ', kind: 'minor' }];
+  const after = dated(reg, one, '2027-01-02').split('\n').filter((l, i) => l !== reg.split('\n')[i]);
+  assert.equal(after.length, 1);
+  assert.match(after[0], /^    id: 'piano', .*version: '[^']*', added: '2027-01-02',/);
+  assert.equal(dated(dated(reg, one, '2027-01-02'), one, '2027-02-02'), dated(reg, one, '2027-01-02'), 'the first release\'s day stays');
+  // the releases that name what is new on the front page, from the first that wrote its day here on
+  for (const m of read('CHANGELOG.md').matchAll(/^## (\S+) [^]*?(?=^## |$(?![^]))/gm)) {
+    const names = m[0].match(/^- New on the front page: (.*)\.$/m)?.[1].split(/, | and (?=[^,]*$)/) ?? [];
+    if (m[1] >= '2026-12-19') for (const i of ready.filter((x) => names.includes(x.name))) assert.equal(i.added, m[1], i.name);
+  }
 });
 test('the site links to the repository\'s files on live, the branch it is published from', () => {
   const files = ['index.html', 'landing.js', 'credits/index.html', 'credits/credits.js',
