@@ -22,6 +22,7 @@ export const INSTRUMENT = {
   mpe: { bend: 48, slide: true },
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'the lungs push harder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: (x, P) => ({ pressure: P.pressure * (1 + 0.8 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the breath falls: a slow lift is a sighing release, a fast one a clean stop', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['pressure', 'gap', 'vibrato', 'larynx', 'vowel'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/voice), built as WebAssembly

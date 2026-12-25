@@ -2,7 +2,7 @@
 // to play it. The page (2dcft-main.js), the Node tools and tests, and the native
 // plugins (tools/gen-native-params.mjs) all start here. No DOM, no Web Audio.
 
-import { GROUPS, DEFAULTS, PRESETS, PAGE_ONLY } from './2dcft-params.js';
+import { GROUPS, DEFAULTS, PRESETS, PAGE_ONLY, slideShows } from './2dcft-params.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { EXPRESSION } from '../../shared/expression.js';
 
@@ -17,9 +17,10 @@ export const INSTRUMENT = {
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the pedal keeps the dampers off, sent to the engine
   modWheel: { param: 'radius', max: 8 }, // CC1: the radius, from the preset's out to R = 8 (a quantum rotor)
-  mpe: { bend: 24, slide: { param: 'rotation', max: 0.6 } }, // MPE: a note's own bend is its ring's size; its slide turns its own ring, up to 0.6 v on top of Rotation sliding up the key and 0.6 v the other way sliding down, or (A slide moves: Flux) threads up to ½ a flux quantum more or less through it, the engine taking the slide's −0.6 … 0.6 for that (the radius stays on the knob, the wheel and the pad)
+  mpe: { bend: 24, slide: { param: 'rotation', max: 0.6, choice: 'slideTo' } }, // MPE: a note's own bend is its ring's size; its slide turns its own ring, up to 0.6 v on top of Rotation sliding up the key and 0.6 v the other way sliding down, or (A slide moves: Flux) threads up to ½ a flux quantum more or less through it, the engine taking the slide's −0.6 … 0.6 for that (the radius stays on the knob, the wheel and the pad)
   glide: 'the ring’s size: a smaller ring is higher, every line together', // what a note's own bend does
   aftertouch: 'a firm press turns on a heater that holds the ring as hot as the press', // pressing into a held key (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { slide: slideShows },           // where that slide has its control now, for its mark (shared/moves.js)
   lift: 'a slow lift lets the damper down gently, twice as slow; a fast one cools the ring twice as fast', // a slow or a fast release (release velocity: a Seaboard's Lift)
   faders: ['energy', 'cooling', 'pickupR', 'rotation', 'radius'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/2dcft), built as WebAssembly
