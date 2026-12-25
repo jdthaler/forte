@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { INSTRUMENT } from './regal-instrument.js';
 import { wasmModel } from './regal-wasm.js';
@@ -62,11 +63,12 @@ function update() {
 }
 
 // ---- view 1: the tongue on its shallot, one cycle slowed down -----------------------------------
-const tcv = $('#tongue');
+const tcv = $('#tongue'), tongueHands = handles(shell, tcv);
 let t0 = performance.now();
 animate(() => {
   const { ctx, w, h } = fit(tcv);
   ctx.clearRect(0, 0, w, h);
+  tongueHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!reed) return;
   const m = msg && msg.key === focus && msg.n > 8 ? msg : null;
@@ -81,7 +83,7 @@ animate(() => {
   }
   // the picture: the shallot's face along the bottom of the upper part, the tongue above it
   const top = 14, pic = 0.55 * h, x0 = 0.08 * w, x1 = 0.92 * w, face = top + 0.78 * (pic - top);
-  const vs = (0.5 * (pic - top)) / Math.max(h0, 1e-6); // the tongue's height, exaggerated
+  const vs = tongueHands.steady('height', (0.5 * (pic - top)) / Math.max(h0, 1e-6)); // the tongue's height, exaggerated
   const sx = (u) => x0 + u * (x1 - x0);
   // the boot (wind) and the shallot below the face (its pressure as its tint)
   const pd = m ? m.pd[idx] : 0, Pb = m ? m.Pb[idx] : 0, Pref = Math.max(200, shell.P.pressure);
@@ -118,6 +120,8 @@ animate(() => {
   }
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
   ctx.fillText(m ? (gTip > 0 ? `open ${mm(gTip, 2)}` : 'shut') : 'play a key', x1, top + 10);
+  // the tip as it is bent, off the shallot
+  tongueHands.handle({ x: sx(1), y: face - 1.5 - reed.h0 * vs, params: ['curve'], cursor: 'ns-resize', set: (_, y) => ({ curve: (shell.P.curve * (face - 1.5 - y)) / vs / reed.h0 }) });
   // the traces: the last period, with a cursor at the replay
   const ty0 = pic + 12, ty1 = h - 4, tm = (ty0 + ty1) / 2, th = (ty1 - ty0) / 2;
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, tm); ctx.lineTo(x1, tm); ctx.stroke();
@@ -143,16 +147,17 @@ animate(() => {
 }, tcv);
 
 // ---- view 2: the resonator to scale, and its impedance ------------------------------------------
-const rcv = $('#resonator');
+const rcv = $('#resonator'), tubeHands = handles(shell, rcv);
 animate(() => {
   const { ctx, w, h } = fit(rcv);
   ctx.clearRect(0, 0, w, h);
+  tubeHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!reed) return;
   const tube = reed.tube, total = tube.reduce((s, t) => s + t.len, 0);
   const rMax = Math.max(...tube.map((t) => Math.sqrt(t.area / Math.PI)));
   const pTop = 8, pH = 0.36 * h, x0 = 16, x1 = w - 16;
-  const sc = Math.min((x1 - x0) / total, (0.45 * pH) / rMax), yc = pTop + pH / 2;
+  const sc = tubeHands.steady('scale', Math.min((x1 - x0) / total, (0.45 * pH) / rMax)), yc = pTop + pH / 2;
   let x = x0;
   ctx.fillStyle = 'rgba(217, 164, 65, 0.25)'; ctx.strokeStyle = css('--accent');
   tube.forEach((t, i) => {
@@ -166,6 +171,8 @@ animate(() => {
   ctx.fillText('reed ▸ shallot', x0, pTop + pH + 2);
   ctx.textAlign = 'right';
   ctx.fillText(`${len(total)} to the mouth`, Math.max(x, x0 + 120), pTop + pH + 2);
+  // the resonator past the shallot, cut longer or shorter
+  if (tube.length > 1) tubeHands.handle({ x, y: yc, params: ['resLength'], cursor: 'ew-resize', set: (px) => ({ resLength: (shell.P.resLength * ((px - x0) / sc - tube[0].len)) / (total - tube[0].len) }) });
   // |Z(f)|, log, with the harmonics
   if (!Zcurve) return;
   const g0 = pTop + pH + 14, g1 = h - 14, f0 = reed.f0, fl = Zcurve.f[0], fh = Zcurve.f[Zcurve.f.length - 1];
@@ -181,10 +188,11 @@ animate(() => {
 }, rcv);
 
 // ---- view 3: the bellows and the wind -----------------------------------------------------------
-const wcv = $('#wind');
+const wcv = $('#wind'), windHands = handles(shell, wcv);
 animate(() => {
   const { ctx, w, h } = fit(wcv);
   ctx.clearRect(0, 0, w, h);
+  windHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   const m = windMsg, hand = m ? m.hand > 0 : shell.P.bellows === 'hand';
   // the two wedge bellows, hinged at the left, each opened by its fill
@@ -200,6 +208,7 @@ animate(() => {
     ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
     ctx.fillText(hand ? `${k ? 'B' : 'A'}${m && m.active === k ? ' (sinking)' : ''}` : 'blower', bx + 2, y - 3);
   }
+  windHands.choice({ box: [bx, 4, bx + bw, h - 4], params: ['bellows'], set: () => ({ bellows: shell.P.bellows === 'hand' ? 'blower' : 'hand' }) });
   // the last eight seconds of the wind
   const gx0 = bx + bw + 24, gx1 = w - 8, g0 = 10, g1 = h - 14;
   const N = hist.t.length, cnt = Math.min(hist.n, N);

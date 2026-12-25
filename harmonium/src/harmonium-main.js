@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './harmonium-instrument.js';
 import { RANKS, AIR, CD, areaAt, engaged } from './harmonium-data.js';
 import { wasmModel } from './harmonium-wasm.js';
@@ -90,10 +91,11 @@ function period(m) {
 }
 const lerp = (arr, u) => { const i = Math.max(0, Math.min(arr.length - 2, Math.floor(u))), f = u - i; return arr[i] + (arr[i + 1] - arr[i]) * f; };
 let frozen = null;
-const scv = $('#slot');
+const scv = $('#slot'), slotHands = handles(shell, scv);
 animate(() => {
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
+  slotHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!model) return;
   const g = model.geo, live = msg && msg.key === focus && msg.n ? msg : null;
@@ -111,7 +113,7 @@ animate(() => {
   }
   // layout: the cut on the left, the open-area bar on the right
   const barW = 22, x0 = 8, x1 = w - barW - 16;
-  const span = g.L * 1.25, top = yMin - g.h - 0.08 * g.L, bot = Math.max(yMax, g.e + g.h) + 0.08 * g.L;
+  const span = g.L * 1.25, [top, bot] = slotHands.steady('swing', [yMin - g.h - 0.08 * g.L, Math.max(yMax, g.e + g.h) + 0.08 * g.L]);
   const s = Math.min((x1 - x0) / span, (h - 34) / (bot - top));
   const ox = x0 + 0.12 * g.L * s + ((x1 - x0) - span * s) / 2, oy = 22 + ((h - 34) - (bot - top) * s) / 2;
   const X = (x) => ox + x * s, Y = (wv) => oy + (wv - top) * s;
@@ -165,20 +167,24 @@ animate(() => {
     const f = live ? live.f[shown] : 0, T = (fr.per.b - fr.per.a) * fr.dt;
     ctx.fillText(`${f ? f.toFixed(1) : (1 / T).toFixed(1)} Hz, shown ${(2 / T).toFixed(0)}× slower · tip ${(y * 1e3).toFixed(2)} mm`, x0, 12);
   } else ctx.fillText('at rest: play a key', x0, 12);
+  // the set: how far the tongue's tip rests off the plate
+  slotHands.handle({ x: X(g.L), y: Y(-g.y0), params: ['set'], cursor: 'ns-resize', set: (_, y) => ({ set: (shell.P.set * -(top + (y - oy) / s)) / g.y0 }) });
 }, scv);
 
 // ---- view 2: flow against displacement --------------------------------------------------------
-const lcv = $('#loop');
+const lcv = $('#loop'), loopHands = handles(shell, lcv);
 animate(() => {
   const { ctx, w, h } = fit(lcv);
   ctx.clearRect(0, 0, w, h);
+  loopHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!model) return;
   const g = model.geo, fr = frozen && msg && msg.key === focus ? frozen : null;
   const P = fr ? fr.P : shell.P.pressure, xq = Math.sqrt((2 * Math.max(P, 0)) / AIR.rho);
   let yLo = -g.y0 - 0.1 * g.L, yHi = g.e + g.h + 0.1 * g.L;
   if (fr) for (let i = 0; i < fr.y.length; i++) { yLo = Math.min(yLo, fr.y[i]); yHi = Math.max(yHi, fr.y[i]); }
-  const pad = 0.05 * (yHi - yLo); yLo -= pad; yHi += pad;
+  const pad = 0.05 * (yHi - yLo);
+  [yLo, yHi] = loopHands.steady('tip', [yLo - pad, yHi + pad]);
   const q = { A: 0, dA: 0 }, qs = (yv) => CD * areaAt(model.table, yv, q).A * xq;
   let uMax = 1e-9, uMin = 0;
   for (let i = 0; i <= 100; i++) uMax = Math.max(uMax, qs(yLo + ((yHi - yLo) * i) / 100));
@@ -201,6 +207,7 @@ animate(() => {
   // the set
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(-g.y0), padT); ctx.lineTo(X(-g.y0), h - padB); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillText('set', X(-g.y0) + 3, h - padB - 14);
+  loopHands.handle({ x: X(-g.y0), y: Math.max((padT + h - padB) / 2, h - padB - 32), params: ['set'], cursor: 'ew-resize', set: (x) => ({ set: (shell.P.set * -(yLo + ((x - padL) / (w - padL - padR)) * (yHi - yLo))) / g.y0 }) });
   // quasi-steady: c_d A(y) √(2P/ρ)
   ctx.strokeStyle = '#9fb4c8'; ctx.setLineDash([4, 3]); ctx.beginPath();
   for (let i = 0; i <= 160; i++) { const yv = yLo + ((yHi - yLo) * i) / 160; if (i) ctx.lineTo(X(yv), Y(qs(yv))); else ctx.moveTo(X(yv), Y(qs(yv))); }
@@ -290,16 +297,18 @@ animate(() => {
 }, bcv);
 
 // ---- view 4: the wind ------------------------------------------------------------------------------
-const wcv = $('#wind');
+const wcv = $('#wind'), windHands = handles(shell, wcv);
 animate(() => {
   const { ctx, w, h } = fit(wcv);
   ctx.clearRect(0, 0, w, h);
+  windHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   const padL = 40, padR = 36, padT = 8, padB = 16, N = windHist.t.length, n = Math.min(windHist.n, N);
   const tEnd = clock, t0 = tEnd - WIND_SEC;
   const X = (t) => padL + ((t - t0) / WIND_SEC) * (w - padL - padR);
   let pMax = Math.max(shell.P.pressure * 1.25, thr ? thr.P * 1.2 : 0, 200), uMax = 1e-3;
   for (let k = 0; k < n; k++) { const i = (windHist.n - 1 - k) % N; if (windHist.t[i] < t0) break; pMax = Math.max(pMax, windHist.P[i] * 1.1, windHist.E[i] * 1.1); uMax = Math.max(uMax, windHist.U[i] * 1.2); }
+  pMax = windHands.steady('pressure', pMax);
   const Y = (p) => h - padB - (p / pMax) * (h - padT - padB), YU = (u) => h - padB - (u / uMax) * (h - padT - padB);
   ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
   const st = [100, 200, 250, 500, 1000].find((s) => pMax / s < 6) || 1000;
@@ -322,6 +331,7 @@ animate(() => {
     ctx.strokeStyle = '#ff6b6b'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(padL, Y(thr.P)); ctx.lineTo(w - padR, Y(thr.P)); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#ff6b6b'; ctx.fillText(`${noteName(focus)} ${RANKS[shown].name} starts above ${thr.P.toFixed(0)} Pa`, padL + 4, Y(thr.P) - 3);
   }
+  windHands.handle({ x: w - padR, y: Y(shell.P.pressure), params: ['pressure'], cursor: 'ns-resize', set: (_, y) => ({ pressure: ((h - padB - y) / (h - padT - padB)) * pMax }) });
 }, wcv);
 
 updateModel();

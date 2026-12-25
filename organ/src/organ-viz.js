@@ -91,8 +91,8 @@ export class GeneratorView {
 
 // ---------------------------------------------------------------------------
 export class LeslieView {
-  constructor(canvas) {
-    this.cv = canvas;
+  constructor(canvas, hands) {
+    this.cv = canvas; this.hands = hands;
     this.st = null;
     this.t = 0;
   }
@@ -100,6 +100,7 @@ export class LeslieView {
   draw(P) {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
+    this.hands.begin(ctx);
     const muted = css('--muted'), text = css('--text');
     const st = this.st;
     const dt = st ? (performance.now() - this.t) / 1000 : 0;
@@ -110,7 +111,7 @@ export class LeslieView {
     const cab = wall - 0.02; // wall is the reflecting surface; draw the panel just inside it
     const top = cab + 0.06;
     const xMax = Math.max(0.4, cab + 0.1, Math.sin(sp) * D + 0.15), yMax = Math.max(0.45, cab + 0.1, Math.cos(sp) * D + 0.15);
-    const s = Math.min((w - 20) / (2 * xMax), (h - 30) / (yMax + top + 0.04));
+    const s = this.hands.steady('scale', Math.min((w - 20) / (2 * xMax), (h - 30) / (yMax + top + 0.04)));
     if (!(s > 5)) return; // too small to draw
     const cx = w / 2, cy = 14 + top * s;
     const X = (x) => cx + x * s, Y = (y) => cy + y * s;
@@ -162,6 +163,10 @@ export class LeslieView {
     ctx.textAlign = 'left';
     ctx.fillStyle = text;
     if (!P.leslieOn) { ctx.fillStyle = muted; ctx.fillText('bypassed', 8, h - 8); }
+    // the right microphone (the left one mirrors it), and the cabinet, tapped as Space does it
+    const [mx, my] = mics[1];
+    this.hands.handle({ x: X(mx), y: Y(my), params: ['micDist', 'micSpread'], set: (x, y) => { const right = Math.max(0, x - cx); return { micDist: Math.hypot(right, y - cy) / s, micSpread: (Math.atan2(right, y - cy) * 360) / Math.PI }; } });
+    this.hands.choice({ box: [X(-cab), Y(-cab), X(cab), Y(cab)], params: ['leslie'], set: () => ({ leslie: P.leslie === 'fast' ? 'slow' : 'fast', leslieOn: true }) });
   }
 }
 

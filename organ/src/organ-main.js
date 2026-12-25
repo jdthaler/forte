@@ -8,6 +8,7 @@ import { ALL_PARAMS } from './organ-params.js';
 import { DRAWBARS, NUM_WHEELS, PC_NAMES } from './tonewheels.js';
 import { wasmModel } from './organ-wasm.js';
 import { SpectrogramView, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { GeneratorView, LeslieView, OutputView, drawScanner, BAR_COLORS, useModel } from './organ-viz.js';
 import { controlOwns, focusedByPointer, unfocus } from '../../shared/focus.js';
 import { tuningRatio } from '../../shared/tuning.js';
@@ -181,7 +182,7 @@ const genView = new GeneratorView($('#generator'), (w) => {
     + (users.length ? ` · now feeding ${users.join(', ')}` : '');
 });
 const defaultCaption = $('#gen-caption').textContent;
-const leslieView = new LeslieView($('#leslie-view'));
+const leslieView = new LeslieView($('#leslie-view'), handles(shell, $('#leslie-view')));
 const output = new OutputView($('#output'));
 const spectro = new SpectrogramView($('#spectrogram'), { fLo: 30, fHi: 12000 });
 

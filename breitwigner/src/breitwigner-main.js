@@ -2,6 +2,7 @@
 
 import { createShell, noteName, keyFreq } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './breitwigner-instrument.js';
 import { wasmModel } from './breitwigner-wasm.js';
 
@@ -85,9 +86,11 @@ function update() {
 // On the keyboard's scale all but the widest lines are needles, so the last key's line is drawn
 // again at the right under a glass, ±4 Γ across.
 const F_LO = 24, F_HI = 9000;
+const lineHands = handles(shell, $('#lines'));
 animate(() => {
   const { ctx, w, h } = fit($('#lines'));
   ctx.clearRect(0, 0, w, h);
+  lineHands.begin(ctx);
   const gw = Math.round(Math.min(260, Math.max(96, 0.36 * w))), gx0 = w - gw - 6; // the glass
   const padL = 10, padR = gw + 20, padT = 12, padB = 18, y0 = h - padB, H = y0 - padT, span = Math.log(F_HI / F_LO);
   const X = (f) => padL + ((w - padL - padR) * Math.log(Math.max(f, 1e-3) / F_LO)) / span;
@@ -120,19 +123,19 @@ animate(() => {
     ctx.lineTo(Math.max(xb, xp), y0);
     style(color, ghost);
   };
-  // the same line under the glass: u = (f − M)/Γ from −4 to 4
+  // the same line under the glass: u = (f − M)/Γ from −4 to 4 (Γ as it was, while the line is being dragged wider)
   const U = (u) => gx0 + gw / 2 + (u * gw) / 8;
   const glass = (height, ghost) => {
     if (!(height > 0)) return;
     ctx.beginPath(); ctx.moveTo(gx0, y0);
-    for (let x = gx0; x <= gx0 + gw; x++) { const u = ((x - gx0 - gw / 2) * 8) / gw; ctx.lineTo(x, y0 - (H * height) / (1 + 4 * u * u)); }
+    for (let x = gx0; x <= gx0 + gw; x++) { const u = (((x - gx0 - gw / 2) * 8) / gw) * (seen / G); ctx.lineTo(x, y0 - (H * height) / (1 + 4 * u * u)); }
     ctx.lineTo(gx0 + gw, y0);
     style(css('--accent'), ghost);
   };
   // the last key's line whole, dashed, as the engine has it now (or the controls, once it has gone);
   // within it, what is left of its state, and every other ringing key's
   const ringing = live(), mine = ringing.find((s) => s.key === focus), k = model.key(focus, shell.P);
-  const f0 = mine ? mine.f : k.mass, G = mine ? mine.fwhm : k.fwhm, left = mine ? mine.amp * mine.amp : 0;
+  const f0 = mine ? mine.f : k.mass, G = mine ? mine.fwhm : k.fwhm, left = mine ? mine.amp * mine.amp : 0, seen = lineHands.steady('width', G);
   for (const s of ringing) if (s.key !== focus) draw(s.f, s.fwhm, s.amp * s.amp, css('--accent-2'));
   draw(f0, G, 1, css('--accent'), true);
   if (mine) draw(f0, G, left, css('--accent'));
@@ -148,11 +151,13 @@ animate(() => {
   glass(left, false);
   const y = y0 - H / 2;
   ctx.strokeStyle = css('--text'); ctx.fillStyle = css('--text'); ctx.globalAlpha = 0.8;
-  ctx.beginPath(); ctx.moveTo(U(-0.5), y); ctx.lineTo(U(0.5), y); ctx.moveTo(U(-0.5), y - 3); ctx.lineTo(U(-0.5), y + 3); ctx.moveTo(U(0.5), y - 3); ctx.lineTo(U(0.5), y + 3); ctx.stroke();
+  const side = (0.5 * G) / seen;
+  ctx.beginPath(); ctx.moveTo(U(-side), y); ctx.lineTo(U(side), y); ctx.moveTo(U(-side), y - 3); ctx.lineTo(U(-side), y + 3); ctx.moveTo(U(side), y - 3); ctx.lineTo(U(side), y + 3); ctx.stroke();
   const said = [`Γ = ${fmtHz(G)}`, `Γ ${fmtHz(G)}`].find((text) => ctx.measureText(text).width < gw / 2 - 14); // beside the peak, where it fits
   ctx.textAlign = 'left'; if (said) ctx.fillText(said, gx0 + 5, padT + 13);
   ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.fillStyle = css('--muted');
   ctx.fillText(fmtHz(f0), U(0), h - 5);
+  lineHands.handle({ x: U((0.5 * k.fwhm) / seen), y, params: ['width'], cursor: 'ew-resize', set: (x) => ({ width: (shell.P.width * Math.max(0.01, ((x - U(0)) * 16) / gw) * seen) / k.fwhm }) });
 }, $('#lines'));
 
 // ---- Decay law: |ψ|² of every ringing key against time, on a logarithmic scale ---------------------

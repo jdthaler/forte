@@ -43,7 +43,8 @@ Primaries**): one ring, and each key one of its primaries, so that a rational th
 keyboard, the Ising model's three keys 𝟙, σ and ε. Or held keys can climb the theory's spectrum
 step by step, one primary after another (**Mode: Arpeggio**). Or the ring can answer you: it holds a
 primary, each key you strike fuses with it, and what they make is its reply (**Mode: Fusion**); or it hears
-your phrase out and gives it back moved by a conformal map (**Mode: Canon**). Nothing is sampled: every line is a state of the
+your phrase out and gives it back moved by a conformal map (**Mode: Canon**); or it answers each note with the
+same torus turned on its side, or with its T-dual (**Mode: Mirror**). Nothing is sampled: every line is a state of the
 theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -59,7 +60,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 
 ## Where to start
 
-Ten presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
+Eleven presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
 softly and then hard, before moving on.
 
 | Preset | What to hear | More |
@@ -74,6 +75,7 @@ softly and then hard, before moving on.
 | Arpeggio: up the golden circle's spectrum | hold one key, then a chord: the primaries strike the held rings one after another | §20 |
 | Fusion: the Ising model, σ × σ = 𝟙 + ε | strike C♯4 (σ) again and again, leaving room: the ring answers 𝟙 or ε when it held σ, and σ when it held either | §21 |
 | Canon: your phrase, an octave up and twice as fast | play a short phrase and stop: half a second later the ring plays it back as a tape at double speed would | §22 |
+| Mirror: S, how hard you play is how high it answers | strike one key softly, then harder and harder: the answer starts under the note and climbs two octaves over it | §23 |
 
 The Tour, in the header, plays through the first eight sections' ideas in eight steps. The rest of
 these notes is the physics, section by section, to look things up in.
@@ -90,7 +92,8 @@ of the physics, and drawn by a view:
   keyboard, and the ring answers each strike with a primary it makes with the one it holds, Answer
   after and Answer length under it (§21). **Canon**: Ring sizes' keyboard, and the ring gives your
   phrase back through the conformal map Answer picks, with that map's own setting under it, and When
-  and Answer after for the time it comes (§22).
+  and Answer after for the time it comes (§22). **Mirror**: Ring sizes' keyboard, each ring closed and
+  heated, and each strike answered by the same torus turned the way Duality says, or by its T-dual (§23).
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
@@ -1728,6 +1731,51 @@ the dilated answer against the phrase's own sound at s times the speed, line by 
 a climbing note's phase against 2πf t(t′), over its whole length, to a twentieth of a period; the voice that
 catches up; and that each Answer does nothing with the settings it hides.
 
+### 23. A mirror: the same torus, turned
+
+**Mode: Mirror** answers each strike with its dual. The keyboard is Ring sizes', every ring closed and
+struck with heat, and **Answer after** later the ring is played again as one of the other rings it
+is, for **Answer length**. **Duality** says which.
+
+A ring of circumference L at inverse temperature β sweeps a torus in imaginary time: L round the ring one
+way, y L the other, with y = ħβv/L. The theory's partition function knows the torus, and not which of its loops
+was called space (§14). So every loop that goes once round is the circumference of a ring with the same Z:
+
+| Duality | the loop | how many times as high | its own y | twist |
+|---|---|---|---|---|
+| **S** | straight up the torus, y L | 1/y | 1/y | none |
+| **ST** | the diagonal, √(1 + y²) L | 1/√(1 + y²) | y/(1 + y²) | −1/(1 + y²) of a turn |
+| **ST⁻¹** | the other diagonal | the same | the same | +1/(1 + y²) of a turn |
+
+* **S.** The harder you strike the hotter the ring, the smaller y, and the higher its answer; softly, the answer is under
+  the note. And the answer's temperature is ħv/L: the note's own pitch. So how hard you play sets the pitch of the
+  answer, and your pitch how hot it is. On the golden circle a strike at 0.2 is answered seven semitones
+  down, one at 1 nearly two octaves up. Between them is the self-dual strike, y = 1, whose answer is itself.
+* **ST** is never above the note, and never cold: y/(1 + y²) is ½ at most, so a soft plain note is answered by a
+  bright one. On its way up the torus the ring turns by a part of itself, which weighs a state of spin s by
+  e^(2πisθ). Two pickups θ apart hear exactly that, so it is played as the right pickup moved round by θ.
+* **ST⁻¹** turns the other way. In a still ring as many states spin one way as the other, so with the
+  pickups together the two sound alike; apart, their images differ.
+* **T-dual** is another kind: the radius R read as 1/R, the same theory with momentum and winding exchanged
+  (§6). The spectrum is the same, so a heated ring would answer with itself. So here the strike is by one
+  operator, the vertex operator (m, n) that Momentum and Winding name, and the same ring answers with (n, m), Δ′/Δ times
+  as high. For a pure momentum that is R⁴: a unison at R = 1, an octave at R = 2^¼ = 1.19, two at the
+  Dirac fermion's √2. Turn the Radius while both sound, and the answer moves while your note stays put. A twist field of
+  the orbifold keeps its Δ and so its pitch, and m = n = 0, the identity, strikes T + T̄, its own partner. The other
+  families have no radius to exchange, and there Duality leaves T out.
+
+The answer is a ring of its own. It has the temperature the turn gives it and the loudness of the strike (its own
+energy may be a hundredth of the strike's, or ten times it), and it cools as every ring does. One that would sound over 4 kHz or under
+27.5 Hz is brought back by whole octaves. Under S, Rotation turns the answer the other way (§14); under ST the
+loop of a turning ring would lie partly in real time, so there the ring is still. The Ring view draws the torus
+to scale under the ring, L along the bottom and the loop that answers in mint.
+
+The checks (`test/2dcft-tests.mjs`): from each answer's pitch and twist, the torus it sweeps, whose Z, summed
+in the test from the circle's lattice and the partitions of integers, is the struck ring's to 2 parts in 10⁵;
+the temperature it sounds at; the twist, read from the phase between the two pickups on the (1, ±1) line; the
+self-dual strike, ⟨Δ⟩ = c/12, answered at the unison on the circle and the Ising model; and (n, m) for (m, n) on
+both lines, line by line against a key struck by it.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1777,9 +1825,9 @@ native/instruments/2dcft/             the physics in C++: the massive free fermi
                                       Λ (2dcft-lambda), the Primaries keyboard's keys
                                       (2dcft-keys), what two primaries fuse into
                                       (2dcft-fusion), the canon's maps of time (2dcft-canon),
-                                      what the menus have chosen (2dcft-tree)
-                                      and the engine (2dcft-engine), for the plugins and the
-                                      WebAssembly
+                                      the torus turned (2dcft-mirror), what the menus have
+                                      chosen (2dcft-tree) and the engine (2dcft-engine), for
+                                      the plugins and the WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
                                       (2dcft-rational), with its own tests; shared with
@@ -1812,6 +1860,11 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   move your own notes. The climbing map is applied to the phrase's times and to each ring's own; the rings are
   apart, so nothing passes between them that a map of the whole plane would have to move too. An answer's image under
   the pedal is damped when the pedal is lifted, as your notes are.
+
+* **A Mirror's answer is taken at the strike.** Your ring goes on cooling, and its torus with it, but the
+  answer is the torus of the moment you struck, a ring of a size that stays. One colder than its energy
+  could tell (under 10⁻⁷ quanta) is held there: its lightest line is all there is to hear. The generic
+  theory is not heated here (§17), and has no answer.
 
 * **The generic theory is its vacuum and its S image, nothing else.** Its continuum's spins
   h − h̄ = P² − P̄² are not whole numbers, so it is not invariant under T (τ → τ + 1) and is no
@@ -2202,7 +2255,7 @@ does it with an atom's lines.
 * D. Tepfer, *Natural Machines* (2019,
   [NPR's Tiny Desk](https://www.npr.org/2019/08/29/754542733/dan-tepfer-tiny-desk-concert)):
   improvisations with a computer-driven piano that answers each note by a rule, an octave up or inverted
-  about the middle of the keyboard: where the idea of a dialogue (§21, §22) comes from.
+  about the middle of the keyboard: where the idea of a dialogue (§21 to §23) comes from.
 * M. Blencowe, M. Casey and K. Tan, "Notes on Quantum Soundscapes and Music" (2025),
   [arXiv:2504.04624](https://arxiv.org/abs/2504.04624): measured power spectra of mechanical
   oscillators near their quantum ground state, played back as sound with random phases.

@@ -1,7 +1,8 @@
 {
   "slug": "2dcft",
   "params": [
-    {"id":"mode","kind":"choice","def":"rings","options":["rings","primaries","arpeggio","fusion","canon"]},
+    {"id":"mode","kind":"choice","def":"rings","options":["rings","primaries","arpeggio","fusion","canon","mirror"]},
+    {"id":"duality","kind":"choice","def":"s","options":["s","st","sti","t"]},
     {"id":"canonMap","kind":"choice","def":"dilate","options":["dilate","reverse","climb","invert"]},
     {"id":"canonWhen","kind":"choice","def":"pause","options":["pause","along"]},
     {"id":"canonInterval","kind":"continuous","min":-24,"max":24,"def":12,"step":1,"log":false},
@@ -143,6 +144,11 @@
     {"name":"Canon backwards: the self-dual ring, last note first","values":{"mode":"canon","canonMap":"reverse","canonInterval":0,"radius":1,"cooling":3}},
     {"name":"Canon climbing two octaves, faster all the way","values":{"mode":"canon","canonMap":"climb","canonClimb":24,"theory":"isolated","isolated":"icosahedral","cooling":4}},
     {"name":"Canon in the mirror of D4, high for low","values":{"mode":"canon","canonMap":"invert","canonWhen":"along","answerAfter":0.5,"probe":"lightest","cooling":4}},
+    {"name":"Mirror: S, how hard you play is how high it answers","values":{"mode":"mirror","cooling":4}},
+    {"name":"Mirror: S on the icosahedral theory, answered from below","values":{"mode":"mirror","theory":"isolated","isolated":"icosahedral","energy":4,"answerAfter":0.35,"cooling":4}},
+    {"name":"Mirror: ST, the diagonal, bright however soft","values":{"mode":"mirror","duality":"st","theory":"minimal","series":"A","m":4,"answerAfter":0.3,"cooling":4}},
+    {"name":"Mirror: T-dual at R = 2^¼, momentum answered by winding, an octave up","values":{"mode":"mirror","duality":"t","radius":1.189207115002721,"answerAfter":0.4,"answerLength":1,"cooling":4}},
+    {"name":"Mirror: T-dual on the orbifold at R² = 3/2, a ninth up","values":{"mode":"mirror","duality":"t","theory":"orbifold","radius":1.224744871391589,"answerAfter":0.25,"answerLength":0.6,"cooling":3}},
     {"name":"Energy density on the vacuum: a missing fundamental","values":{"probe":"energy","cooling":2.5}},
     {"name":"Energy density on a warm ring","values":{"probe":"energy","ringTemp":1.5,"cooling":2.5}},
     {"name":"The modulus on a warm circle: spins apart","values":{"probe":"modulus","ringTemp":1.5,"pickupR":90,"cooling":2.5}},

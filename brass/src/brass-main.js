@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { INSTRUMENT } from './brass-instrument.js';
 import { wasmModel } from './brass-wasm.js';
@@ -70,17 +71,18 @@ function read() {
 }
 
 // ---- view 1: the horn unrolled, with its waves -------------------------------------------------
-const hcv = $('#horn');
+const hcv = $('#horn'), hornHands = handles(shell, hcv);
 animate(() => {
   const { ctx, w, h } = fit(hcv);
   ctx.clearRect(0, 0, w, h);
+  hornHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!segs) return;
   const snap = bore && bore.key === focus ? bore : null, s = state && state.key === focus ? state : null;
   const total = snap ? snap.length : segs.reduce((a, t) => a + t.len, 0);
   const x0 = 12, x1 = w - 12, sx = (x1 - x0) / total, X = (x) => x0 + x * sx;
   // the bore: its radius, magnified to fill the top third
-  const rMax = Math.max(...segs.map((t) => t.r)), top = 6, bh = 0.34 * h, yc = top + bh / 2, sr = (0.48 * bh) / rMax;
+  const rMax = Math.max(...segs.map((t) => t.r)), top = 6, bh = 0.34 * h, yc = top + bh / 2, sr = hornHands.steady('radius', (0.48 * bh) / rMax);
   // the long, narrow tubes where the wave steepens, shaded
   const xNl = s ? s.xNl : null;
   if (xNl) { ctx.fillStyle = 'rgba(232, 178, 58, 0.08)'; ctx.fillRect(X(0), top, X(xNl) - X(0), h - top); }
@@ -97,6 +99,7 @@ animate(() => {
   ctx.fillText('mouthpiece', x0, top + bh + 10);
   ctx.textAlign = 'right';
   ctx.fillText(`bell · radius × ${Math.round(sr / sx)}`, x1, top + bh + 10);
+  hornHands.handle({ x: x1 - 2, y: yc - rMax * sr, params: ['bellSize'], cursor: 'ns-resize', set: (_, y) => ({ bellSize: (shell.P.bellSize * (yc - y)) / sr / rMax }) });
   // the waves along it
   const g0 = top + bh + 18, g1 = h - 6, gm = (g0 + g1) / 2, gh = (g1 - g0) / 2;
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, gm); ctx.lineTo(x1, gm); ctx.stroke();

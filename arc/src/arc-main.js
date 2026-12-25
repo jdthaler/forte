@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, bankParams } from './arc-instrument.js';
 import { KEY_LO, KEY_HI, TAU, SUPPLY, TALK, ayrtonV, kelvinC, tuneKey } from './arc-model.js';
 import { wasmModel } from './arc-wasm.js';
@@ -96,15 +97,16 @@ function readouts() {
 }
 
 // ---- the V–I plane ---------------------------------------------------------------------------
-const viCv = $('#vi');
+const viCv = $('#vi'), viHands = handles(shell, viCv), P0 = Object.fromEntries(shell.ALL.map((p) => [p.id, p]));
 animate(() => {
   if (!op) return;
   const { ctx, w, h } = fit(viCv), P = shell.P, o = op;
   ctx.clearRect(0, 0, w, h);
+  viHands.begin(ctx);
   const f = msg && msg.trail ? msg : null, tr = f?.trail, N = tr ? tr.length / 2 : 0;
   let tiMax = 0, tuMax = 0;
   for (let k = 0; k < N; k++) { tiMax = Math.max(tiMax, tr[2 * k]); tuMax = Math.max(tuMax, tr[2 * k + 1]); }
-  const Ih = model.hissCurrent(P.gap), iMax = Math.max(2.5 * o.I0, 1.08 * tiMax, Math.min(1.15 * Ih, 4 * o.I0)), uMax = Math.max(1.3 * o.Ur, 1.08 * tuMax, 1.25 * o.u0);
+  const Ih = model.hissCurrent(P.gap), [iMax, uMax] = viHands.steady('scale', [Math.max(2.5 * o.I0, 1.08 * tiMax, Math.min(1.15 * Ih, 4 * o.I0)), Math.max(1.3 * o.Ur, 1.08 * tuMax, 1.25 * o.u0)]);
   const padL = 36, padR = 10, padT = 8, padB = 20, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
   const X = (i) => padL + (W * i) / iMax, Y = (u) => padT + H * (1 - u / uMax);
   ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
@@ -143,7 +145,11 @@ animate(() => {
     const last = (ti + N - 1) % N;
     ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.arc(X(tr[2 * last]), Y(tr[2 * last + 1]), 4, 0, TAU); ctx.fill();
   }
-  ctx.strokeStyle = css('--text'); ctx.beginPath(); ctx.arc(X(o.I0), Y(o.u0), 4, 0, TAU); ctx.stroke();
+  // the operating point: along to the supply's current, up to the gap that holds that voltage at it
+  viHands.handle({ x: X(o.I0), y: Y(o.u0), params: ['current', 'gap'], set: (x, y) => {
+    const I = Math.max(P0.current.min, Math.min(P0.current.max, ((x - padL) * iMax) / W)), u = (1 - (y - padT) / H) * uMax, u0 = ayrtonV(I, 0);
+    return { current: I, gap: (u - u0) / (ayrtonV(I, 1) - u0) };
+  } });
   // what it is doing
   const a = msg?.arcs?.[msg.focus];
   let say = 'silent: play a key';
@@ -158,12 +164,13 @@ animate(() => {
 }, viCv);
 
 // ---- the arc's glow, strobed: one cycle a second or so -------------------------------------------------
-const glowCv = $('#glow');
+const glowCv = $('#glow'), glowHands = handles(shell, glowCv);
 let strobe = 0, flick = 0;
 animate(() => {
   if (!op) return;
   const { ctx, w, h } = fit(glowCv), P = shell.P, o = op;
   ctx.fillStyle = '#07070a'; ctx.fillRect(0, 0, w, h);
+  glowHands.begin(ctx);
   const arcs = msg?.arcs?.length ? msg.arcs : [{ P: o.u0 * o.I0, keys: [], out: 0 }];
   const n = arcs.length, P0 = o.u0 * o.I0, tr = msg?.trail, N = tr ? tr.length / 2 : 0;
   strobe = (strobe + 1 / 70) % 1;
@@ -188,6 +195,7 @@ animate(() => {
     ctx.fillStyle = `rgba(255,${200 + 40 * bright},${120 + 100 * bright},${0.6 + 0.4 * bright})`;
     ctx.beginPath(); ctx.ellipse(xa, cy, rod * 0.35, rod * 0.95, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = `rgba(255,190,120,${0.5 + 0.3 * bright})`; ctx.beginPath(); ctx.arc(xb, cy, rod * 0.3, 0, TAU); ctx.fill();
+    if (k === (msg?.focus ?? 0)) glowHands.handle({ x: xb, y: cy, params: ['gap'], cursor: 'ew-resize', set: (x) => ({ gap: ((2 * (x - cx) - 6) * 8) / (cw * 0.5) }) });
     if (n > 1) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.font = '10px system-ui, sans-serif'; ctx.fillText(arcs[k].keys.map(noteName).join(' ') || '·', cx, h - 6); }
   }
   const a = arcs[msg?.focus ?? 0];

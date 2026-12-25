@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, KEY_MIN, KEY_MAX } from './springs-instrument.js';
 import { wasmModel } from './springs-wasm.js';
 
@@ -164,12 +165,13 @@ animate(() => {
 }, ecv);
 
 // ---- dispersion and group delay ----------------------------------------------------------------------------------
-const dcv = $('#disp');
+const dcv = $('#disp'), dispHands = handles(shell, dcv);
 animate(() => {
   if (!FX) return;
   const { ctx, w, h } = fit(dcv);
   ctx.clearRect(0, 0, w, h);
-  const { sp, curve, fTop, s0 } = FX, A = sp.solver.rc.A, R = sp.R, L = s0.L;
+  dispHands.begin(ctx);
+  const { sp, curve, s0 } = FX, fTop = dispHands.steady('top', FX.fTop), A = sp.solver.rc.A, R = sp.R, L = s0.L;
   const gap = 34, padL = 36, padB = 18, padT = 6, half = Math.max(40, (w - padL * 2 - gap) / 2), H = Math.max(10, h - padB - padT);
   const kTop = Math.max(...curve[0].map((p) => p.k)) * R;
   const XL = (kR) => padL + (half * kR) / kTop, YF = (f) => padT + H * (1 - f / fTop);
@@ -215,6 +217,8 @@ animate(() => {
   ctx.fillText('kR (wavenumber × coil radius)', padL + half / 2, h - 4);
   ctx.fillText('frequency', x2 + half2 / 2, h - 4);
   ctx.fillText('1/R', XL(k0), padT + 10);
+  // F_C goes as the wire's thickness
+  if (sp.Fc < fTop) dispHands.handle({ x: padL + half - 10, y: YF(sp.Fc), params: ['wire'], cursor: 'ns-resize', set: (_, y) => ({ wire: (shell.P.wire * (1 - (y - padT) / H) * fTop) / sp.Fc }) });
   ctx.textAlign = 'right';
   const fStep = fTop > 8000 ? 4000 : fTop > 3000 ? 1000 : fTop > 1200 ? 500 : 200;
   for (let f = fStep; f < fTop; f += fStep) ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, padL - 3, YF(f) + 3);

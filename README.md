@@ -15,7 +15,8 @@ lands, the pickup's offset, how fast the black hole spins.
 
 The front page sorts them into five kinds, as here, and finds them by a search
 (name, origins, tagline, physics, or another word people know it by) and by filters: what sounds (strings, bars and
-bells, air, circuits, space, particles) and whether the notes ring out or sustain.
+bells, air, circuits, space, particles) and whether the notes ring out or sustain. **Start here** at its top holds six to begin with, and an
+instrument is marked **New** for the six weeks after its first release.
 
 ### Traditional instruments
 

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './abracadabra-instrument.js';
 import { sci } from './abracadabra-params.js';
@@ -162,9 +163,11 @@ animate(() => {
 
 // The search: the averaged spectrum near the last key's axion, with the noise floor and the line
 // the halo predicts.
+const searchHands = handles(shell, $('#search'));
 animate(() => {
   const { ctx, w, h } = fit($('#search'));
   ctx.clearRect(0, 0, w, h);
+  searchHands.begin(ctx);
   const P = shell.P, key = search.key >= 0 ? search.key : focus, fa = faOf(P, key);
   const bins = search.sum ? search.bins : binsFor(P, key), df = search.rate / SEG;
   const sig = model.squidFlux(P.coupling, K.RHO_DM, P.field, P.size / 100) * (frame.voices.find((x) => x.key === key)?.charge ?? 1);
@@ -182,6 +185,7 @@ animate(() => {
   const all = [...expect, ...(avg ?? [])].filter((v) => v > 0);
   let lo = Math.log10(Math.max(1e-6, Math.min(...all, floor || 1e9) * 0.5)), hi = Math.log10(Math.max(...all) * 2);
   if (!(hi > lo)) { lo = -2; hi = 2; }
+  [lo, hi] = searchHands.steady('decades', [lo, hi]);
   const padL = 34, padB = 16, X = (d) => padL + ((d - bins[0] + df / 2) / (bins.length * df)) * (w - padL - 6);
   const Y = (v) => h - padB - ((Math.log10(Math.max(v, 10 ** lo)) - lo) / (hi - lo)) * (h - padB - 8);
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid');
@@ -198,6 +202,8 @@ animate(() => {
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.beginPath();
   expect.forEach((v, b) => { const x0 = X(bins[b] - df / 2), x1 = X(bins[b] + df / 2), y = Y(v); if (b) ctx.lineTo(x0, y); else ctx.moveTo(x0, y); ctx.lineTo(x1, y); });
   ctx.stroke(); ctx.lineWidth = 1;
+  // the floor is the SQUID's noise, squared
+  searchHands.handle({ x: w - 14, y: Y(floor), params: ['noise'], cursor: 'ns-resize', set: (_, y) => ({ noise: y >= h - padB ? 0 : Math.sqrt(10 ** (lo + ((h - padB - y) * (hi - lo)) / (h - padB - 8))) }) });
   // the readout: how long it has averaged, and how far the axion's bins stand above the noise
   let read = `${noteName(key)}: hold a key to average`;
   if (avg && search.n > 0) {
@@ -219,9 +225,11 @@ function streamPdf(d, fa, vs) {
 }
 
 // Where it sits: coupling against mass, log–log.
+const planeHands = handles(shell, $('#plane'));
 animate(() => {
   const { ctx, w, h } = fit($('#plane'));
   ctx.clearRect(0, 0, w, h);
+  planeHands.begin(ctx);
   const P = shell.P, m0 = -11, m1 = -6, g0 = -20, g1 = -5, padL = 34, padB = 16;
   const X = (m) => padL + ((Math.log10(m) - m0) / (m1 - m0)) * (w - padL - 6), Y = (g) => h - padB - ((Math.log10(g) - g0) / (g1 - g0)) * (h - padB - 6);
   ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
@@ -249,6 +257,7 @@ animate(() => {
   // this universe's coupling, and the keys sounding
   ctx.strokeStyle = css('--accent'); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(kLo), Y(P.coupling)); ctx.lineTo(X(kHi), Y(P.coupling)); ctx.stroke(); ctx.setLineDash([]);
   for (const v of frame.voices) { ctx.fillStyle = hue(v.key); ctx.beginPath(); ctx.arc(X(model.axionMass(faOf(P, v.key))), Y(P.coupling), 3 + 3 * Math.min(1, v.field * v.charge), 0, 2 * Math.PI); ctx.fill(); }
+  planeHands.handle({ x: X(kHi) + 9, y: Y(P.coupling), params: ['coupling'], cursor: 'ns-resize', set: (_, y) => ({ coupling: 10 ** (g0 + ((h - padB - y) * (g1 - g0)) / (h - padB - 6)) }) });
 }, $('#plane'));
 
 update();

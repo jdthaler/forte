@@ -82,7 +82,7 @@ test('menus choose, sliders move: in every configuration of the menus, no slider
   console.log(`       (${moves} moves in ${n} configurations)`);
 });
 
-test('the engine reads the settings as the page does, whatever the hidden ones are left at: the theory and its radius, what a strike does and its operator, its boundary states, the mass, flux, gauge and channel, what a slide moves, what the pickups hear and how warm the ring is', () => {
+test('the engine reads the settings as the page does, whatever the hidden ones are left at: the theory and its radius, what a strike does and its operator, its boundary states, the mass, flux, gauge and channel, what a slide moves, which way a mirror is turned, what the pickups hear and how warm the ring is', () => {
   let n = 0;
   for (let round = 0; round < 3; round++) {
     const base = round ? Object.fromEntries(params.map((p) => [p.id, anywhere(p)])) : {};
@@ -91,7 +91,7 @@ test('the engine reads the settings as the page does, whatever the hidden ones a
       const id = C.theoryId(P), R = C.radiusOf(P), t = M.tree(P, R), what = () => `${named(P)} ${JSON.stringify(Object.fromEntries(sliders.filter((p) => shown(p, P)).map((p) => [p.id, P[p.id]])))}`;
       const same = (name, page, engine) => assert.ok(typeof page === 'number' ? Math.abs(page - engine) < 1e-9 : JSON.stringify(page) === JSON.stringify(engine), `${name}: the page ${JSON.stringify(page)}, the engine ${JSON.stringify(engine)}: ${what()}`);
       for (const [name, page, engine] of [['theory', id, t.theory], ['radius', C.member(P).R ?? 0, t.fixedR], ['branch', C.branchOf(P), t.branch], ['strip', C.opened(P), t.open], ['S-dual', C.dualOn(P), t.dual], ['off criticality', C.massOn(P), t.massive], ['gauged', C.gaugeOn(P), t.gauged],
-        ['slide', C.slideTarget(P), t.slides], ['mass', C.massNow(P), t.mass], ['flux', C.fluxOn(P) ? P.flux : 0, t.flux], ['gauge', C.gaugeOn(P) ? P.gauge : 0, t.gauge], ['lock', C.lockOf(P), t.lock]]) same(name, page, engine);
+        ['slide', C.slideTarget(P), t.slides], ['mass', C.massNow(P), t.mass], ['flux', C.fluxOn(P) ? P.flux : 0, t.flux], ['gauge', C.gaugeOn(P) ? P.gauge : 0, t.gauge], ['lock', C.lockOf(P), t.lock], ['a mirror’s turn', C.mirroring(P) ? C.turnOf(P) : null, t.turn], ['rotation', C.upright(P) ? 0 : P.rotation, t.rotation]]) same(name, page, engine);
       if (C.byPrimary(P)) continue; // (each key's or step's operator is its own)
       const s = C.strikeOf(P);
       same('probe', s.probe, t.probe);
@@ -172,6 +172,8 @@ test('no slider makes the sound jump: in every kind of configuration, each slide
   const all = function* () {
     for (const P of configurations({}, kinds)) if (P.probe !== 'primary') yield { ...P, ...FROM[i++ % FROM.length] };
     for (const P of configurations({}, { ...kinds, shape: ['ring'], probe: ['primary'] })) for (const from of FROM) yield { ...P, ...from };
+    // (Mirror's rings: heated, or by T struck by a primary and its partner)
+    for (const P of configurations({}, { ...kinds, mode: ['mirror'], duality: ['s', 't'] })) for (const from of FROM) yield { ...P, ...from };
   };
   for (const P of all()) {
     for (const p of moving) {
