@@ -52,7 +52,7 @@ FORTE_EXPORT double *forte_params(Handle *h) { return h->P.get(); }
 FORTE_EXPORT void forte_set_params(Handle *h) { h->engine->setParams(h->P.get()); }
 FORTE_EXPORT void forte_note_on(Handle *h, int key, double velocity) { h->engine->noteOn(key, velocity); }
 FORTE_EXPORT void forte_note_off(Handle *h, int key, double velocity) { h->engine->noteOff(key, velocity); }
-FORTE_EXPORT void forte_set_sustain(Handle *h, int on) { h->engine->setSustain(on != 0); }
+FORTE_EXPORT void forte_set_sustain(Handle *h, double x) { h->engine->setPedal(x); } // the damper pedal, 0 (up) to 1 (down)
 FORTE_EXPORT void forte_all_notes_off(Handle *h) { h->engine->allNotesOff(); }
 FORTE_EXPORT void forte_pressure(Handle *h, double value, int key) { h->engine->pressure(value, key); }
 FORTE_EXPORT void forte_note_pressure(Handle *h, double value, int key) { h->engine->notePressure(value, key); } // a note's own (MPE)
