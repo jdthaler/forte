@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './project8-instrument.js';
 import { wasmModel } from './project8-wasm.js';
@@ -102,11 +103,14 @@ animate(() => {
 }, $('#waterfall'));
 
 // The trap: the field along the axis, and every trapped electron bouncing in it.
+const trapHands = handles(shell, $('#trap'));
 animate(() => {
   const { ctx, w, h } = fit($('#trap'));
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, pad = 16, x0 = pad, x1 = w - pad, yTop = 20, yBot = h - 22, xm = (x0 + x1) / 2, half = (x1 - x0) / 2 / 1.2;
-  const X = (u) => xm + u * half, Y = (b) => yBot - b * (yBot - yTop) / 1.45; // u = z / z_wall; b = (B − B₀) / depth
+  trapHands.begin(ctx);
+  const P = shell.P, pad = 16, x0 = pad, x1 = w - pad, yTop = 20, yBot = h - 22, xm = (x0 + x1) / 2, zw = model.trap(P, refEnergy(P)).zWall;
+  const perM = trapHands.steady('along', (x1 - x0) / 2 / 1.2 / zw), perT = trapHands.steady('up', (yBot - yTop) / 1.45 / P.depth); // px a metre and a millitesla
+  const X = (u) => xm + u * zw * perM, Y = (b) => yBot - b * P.depth * perT; // u = z / z_wall; b = (B − B₀) / depth
   // the field: rising as z² to the walls, then held there (the trap's end coils)
   ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; ctx.beginPath();
   for (let i = 0; i <= 120; i++) { const u = -1.2 + (2.4 * i) / 120, b = Math.min(1, u * u) + (Math.abs(u) > 1 ? 0.3 * Math.min(1, (Math.abs(u) - 1) * 6) : 0); if (i) ctx.lineTo(X(u), Y(b)); else ctx.moveTo(X(u), Y(b)); }
@@ -115,9 +119,8 @@ animate(() => {
   for (const u of [-1, 1]) { ctx.beginPath(); ctx.moveTo(X(u), yTop); ctx.lineTo(X(u), yBot); ctx.stroke(); }
   ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke(); ctx.setLineDash([]);
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  const zw = model.trap(P, refEnergy(P)).zWall;
   ctx.fillText(`B₀ = ${P.field.toFixed(3)} T`, x0, yBot + 14);
-  ctx.textAlign = 'right'; ctx.fillText(`+${P.depth < 1 ? P.depth.toFixed(2) : P.depth.toFixed(1)} mT`, X(1) - 4, Y(1) - 2); ctx.textAlign = 'left';
+  ctx.textAlign = 'right'; ctx.fillText(`+${P.depth < 1 ? P.depth.toFixed(2) : P.depth.toFixed(1)} mT`, X(1) - 14, Y(1) - 2); ctx.textAlign = 'left';
   ctx.fillText(`z = ±${(zw * 1000).toFixed(zw < 0.01 ? 2 : 1)} mm`, X(1) - 64, yBot + 14);
   // the electrons: z = depth · sin ψ of the wall, ψ carried on from the last frame at the bounce frequency
   const dt = now() - frame.at;
@@ -128,13 +131,16 @@ animate(() => {
     ctx.globalAlpha = 1; ctx.fillStyle = hue(v.key);
     ctx.beginPath(); ctx.arc(X(u), Y(b) - 4, 2.5 + 4 * Math.min(1, v.amp), 0, 2 * Math.PI); ctx.fill();
   }
+  trapHands.handle({ x: X(1), y: Y(1), params: ['length', 'depth'], set: (x, y) => ({ length: (P.length * (x - xm)) / perM / zw, depth: (yBot - y) / perT }) }); // the wall's top
 }, $('#trap'));
 
 // The energies of the electrons played, over tritium's β spectrum.
+const energyHands = handles(shell, $('#energies'));
 animate(() => {
   const { ctx, w, h } = fit($('#energies'));
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, padL = 8, padB = 16, top = Math.max(19, P.source === 'energy' ? P.energy * 1.1 : 19);
+  energyHands.begin(ctx);
+  const P = shell.P, padL = 8, padB = 16, top = energyHands.steady('top', Math.max(19, P.source === 'energy' ? P.energy * 1.1 : 19));
   const X = (k) => padL + (k / top) * (w - 2 * padL), base = h - padB;
   const bins = 76, width = top / bins, counts = new Array(bins).fill(0);
   for (const k of births) { const i = Math.floor(k / width); if (i >= 0 && i < bins) counts[i]++; }
@@ -155,7 +161,9 @@ animate(() => {
   for (const [k, c, name] of [[K.KR_K / 1000, css('--accent-2'), 'Kr'], [K.T2_ENDPOINT / 1000, css('--text'), 'E₀']]) {
     ctx.strokeStyle = c; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(k), 8); ctx.lineTo(X(k), base); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = c; ctx.fillText(name, X(k) + (name === 'Kr' ? -16 : 3), 16);
+    energyHands.choice({ seg: [X(k), 8, X(k), base], params: ['source'], set: () => ({ source: name === 'Kr' ? 'krypton' : 'tritium' }) });
   }
+  if (P.source === 'energy') energyHands.handle({ x: X(P.energy), y: base, params: ['energy'], cursor: 'ew-resize', set: (x) => ({ energy: ((x - padL) / (w - 2 * padL)) * top }) });
   ctx.fillStyle = css('--muted'); ctx.fillText(`${births.length} electron${births.length === 1 ? '' : 's'}`, padL + 2, 12);
 }, $('#energies'));
 

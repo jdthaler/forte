@@ -2,6 +2,7 @@
 
 import { createShell } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { keyFreq } from '../../shared/dsp.js';
 import { INSTRUMENT } from './pipes-instrument.js';
 import { RANKS, STOPS, CP, AIR, engaged, organName, footage } from './pipes-data.js';
@@ -120,10 +121,11 @@ let infoTimer = 0;
 // ---- view 1: the jet in the mouth -------------------------------------------------------------------
 // A cut through the mouth turned on its side: the jet runs left to right from the flue to the
 // labium; outside the pipe is up, inside is down. Sideways (in and out) is drawn wider than along.
-const jcv = $('#jet');
+const jcv = $('#jet'), jetHands = handles(shell, jcv);
 animate(() => {
   const { ctx, w, h } = fit(jcv);
   ctx.clearRect(0, 0, w, h);
+  jetHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!model) return;
   if (performance.now() - infoTimer > 250) { infoTimer = performance.now(); info(); }
@@ -134,9 +136,9 @@ animate(() => {
   let etaMax = 3 * g.b;
   if (fr) for (let i = 0; i < fr.eta.length; i++) etaMax = Math.max(etaMax, Math.abs(fr.eta[i]));
   // along the jet: the cut-up fills ~60 % of the width; across: the swing fills ~70 % of the height
-  const x0 = Math.max(60, 0.2 * w), x1 = w - Math.max(90, 0.3 * w), sxA = (x1 - x0) / g.W;
+  const x0 = Math.max(60, 0.2 * w), x1 = w - Math.max(90, 0.3 * w), sxA = jetHands.steady('along', (x1 - x0) / g.W);
   const top = 18, bot = h - 6, ym = (top + bot) / 2;
-  const sy = Math.min((0.36 * (bot - top)) / (etaMax + g.b), 40 * sxA);
+  const sy = jetHands.steady('across', Math.min((0.36 * (bot - top)) / (etaMax + g.b), 40 * sxA));
   const X = (x) => x0 + x * sxA, Y = (eta) => ym + eta * sy; // + is into the pipe (down)
   const exag = sy / sxA;
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
@@ -202,6 +204,8 @@ animate(() => {
     ctx.fillStyle = css('--text'); ctx.textAlign = 'left';
     ctx.fillText(`${(1 / T).toFixed(1)} Hz, ${(2 / T).toFixed(0)}× slower · ${(100 * q).toFixed(0)} % of the jet into the pipe · across ×${exag.toFixed(0)}`, 4, 11);
   } else { ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('at rest: play a key', 4, 11); }
+  const W0 = g.W / shell.P.cutup; // the mouth as it is cut to begin with
+  jetHands.handle({ x: xl, y: yl, params: ['cutup', 'offset'], set: (x, y) => ({ cutup: (x - x0) / sxA / W0, offset: (y - ym) / sy / g.b }) });
 }, jcv);
 
 // ---- view 2: pressure against flow at the mouth ------------------------------------------------------

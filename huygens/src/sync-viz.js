@@ -27,19 +27,20 @@ function lockColor(code) {
 
 // Redraw a view only when it has changed, it is visible, and the page is
 // animating: data changes call touch(); size changes (including being shown
-// again from the Views menu) are caught by a ResizeObserver.
+// again from the Views menu) are caught by a ResizeObserver, and its hands (shared/handles.js) wake it.
 class Lazy {
   constructor(canvas) {
     this.cv = canvas; this.dirty = true;
     if (globalThis.ResizeObserver) new ResizeObserver(() => { this.dirty = true; }).observe(canvas);
   }
   touch() { this.dirty = true; }
-  frame() { if (this.dirty && this.cv.offsetParent !== null) { this.dirty = false; this.draw(); } }
+  frame() { const due = this.hands?.awake() || this.dirty; if (due && this.cv.offsetParent !== null) { this.dirty = false; this.draw(); } }
 }
 
 export class StairView extends Lazy {
-  constructor(canvas) {
+  constructor(canvas, hands = null) {
     super(canvas);
+    this.hands = hands;
     this.stair = null;       // { xs, ys }
     this.rows = [];          // tongue rows: { kick, xs, row }
     this.nRows = 24; this.kmax = 0.15;
@@ -50,6 +51,7 @@ export class StairView extends Lazy {
   draw() {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
+    this.hands?.begin(ctx);
     const muted = css('--muted'), grid = css('--grid'), text = css('--text');
     const padL = 40, padR = 10, top = 16, mid = Math.round(h * 0.46), gap = 22, bot = h - 18;
     const X = (c) => padL + ((w - padL - padR) * c) / 1200;
@@ -112,6 +114,7 @@ export class StairView extends Lazy {
       ctx.beginPath(); ctx.arc(X(c), YK(this.kick), 4.5, 0, 2 * Math.PI); ctx.fill();
       ctx.beginPath(); ctx.arc(X(c), Y(0), 3.5, 0, 2 * Math.PI); ctx.fill();
     }
+    this.hands?.handle({ x: w - padR - 8, y: YK(this.kick), params: ['kick'], cursor: 'ns-resize', area: [padL, t0, w - padR, bot], set: (_, y) => ({ kick: ((bot - y) * this.kmax) / (bot - t0) }) });
   }
 }
 

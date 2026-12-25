@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './clavichord-instrument.js';
 import { tangentSpeed } from './clavichord-params.js';
 import { wasmModel } from './clavichord-wasm.js';
@@ -184,18 +185,20 @@ function readout(st) {
 }
 
 // ---- pitch and pressure over the last five seconds -----------------------------------
-const tc = $('#trace');
+const tc = $('#trace'), traceHands = handles(shell, tc);
 animate(() => {
   const { ctx, w, h } = fit(tc);
   ctx.clearRect(0, 0, w, h);
+  traceHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   const padL = 34, padR = 34, padT = 8, padB = 16, now = performance.now() / 1000, span = 5;
   const X = (t) => padL + ((t - (now - span)) / span) * (w - padL - padR);
   // ranges: the pitch's, at least ±5 ¢, and the finger's, at least 0–2 N
   // (the pitch's from most of the trace: a stroke's brief overshoot is drawn clipped, not scaled to)
-  let fMax = 2;
+  let fMax = Math.max(2, shell.P.press * 1.15);
   const cs = [];
   for (const [, cc, F, on] of trace) if (on) { cs.push(Math.abs(cc)); fMax = Math.max(fMax, F * 1.15); }
+  fMax = traceHands.steady('force', fMax);
   cs.sort((a, b) => a - b);
   const cMax = Math.ceil(Math.max(5, 1.15 * (cs[Math.floor(0.9 * (cs.length - 1))] ?? 0)) / 5) * 5;
   const Yc = (cc) => padT + ((h - padT - padB) * (cMax - cc)) / (2 * cMax), Yf = (F) => padT + ((h - padT - padB) * (fMax - F)) / fMax;
@@ -221,6 +224,7 @@ animate(() => {
   line(2, Yf, css('--accent-2'));
   line(1, Yc, css('--accent'));
   ctx.restore();
+  traceHands.handle({ x: w - padR, y: Yf(shell.P.press), params: ['press'], cursor: 'ns-resize', set: (_, y) => ({ press: fMax * (1 - (y - padT) / (h - padT - padB)) }) });
   const last = trace.at(-1);
   $('#trace-read').textContent = last && last[3] ? `${signed(last[1], 2)} ¢ at ${last[2].toFixed(2)} N` : 'hold a key; try aftertouch or the Bebung';
 }, tc);

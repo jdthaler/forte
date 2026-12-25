@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './cristal-instrument.js';
 import { wasmModel, TRACE } from './cristal-wasm.js';
@@ -90,9 +91,11 @@ function bend(x, a) {
   return b * b * x * x * (3 * a - 3 * a * x - b * x);
 }
 
+const rodHands = handles(shell, $('#resonator'));
 function drawResonator() {
   const { ctx, w, h } = fit($('#resonator'));
   ctx.clearRect(0, 0, w, h);
+  rodHands.begin(ctx);
   if (!stem) return;
   const live = state && state.key === focus ? state : null;
   const top = 18, bot = h - 22, H = Math.max(10, bot - top), cx = w * 0.32;
@@ -119,6 +122,7 @@ function drawResonator() {
   ctx.lineCap = 'butt';
   const wb = 6 + Math.min(14, 40 * Math.sqrt(stem.weight));
   ctx.fillStyle = css('--accent-2'); ctx.fillRect(rx - wb / 2, ry + 5, wb, wb * 0.6);
+  rodHands.handle({ x: cx, y: ry, params: ['height'], cursor: 'ns-resize', set: (_, y) => ({ height: (bot - y) / H }) });
   // the finger along the rod
   if (live && (live.touch || live.N > 0)) {
     const along = Math.min(1, live.pos / model.STROKE), dir = live.uf >= 0 ? 1 : -1;

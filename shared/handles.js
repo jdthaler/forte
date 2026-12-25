@@ -31,11 +31,17 @@
 //   area      [left, top, right, bottom], or a test (x, y) → boolean: where a tap (or a mouse pressed) puts the ring
 //   id        tells apart two handles that move the same controls (default: the params)
 //   cursor    'ew-resize' or 'ns-resize' for one that moves only along or only up and down
-// choice({ box | x, y, r? | seg, params, set, id? }): a box [l, t, r, b], a point (within r, default 12 px) or a line
-//   seg [x0, y0, x1, y1]; set(x, y) → the controls it chooses, or null for nothing there. The nearest wins, a point
-//   before the line it is on. The hand names it by its params, or by name ('a theory'). With { name, act() } in place
-//   of params and set, one that changes only what is shown (a mode to look at), named by name.
-// note({ box | x, y, r?, key }): a note drawn: pressed, it plays that key.
+// choice({ box | x, y, r? | seg | band, params, set, id? }): a box [l, t, r, b], a point (within r, default 12 px), a line
+//   seg [x0, y0, x1, y1] or a ring drawn round a point, band [x, y, r0, r1]; set(x, y) → the controls it chooses, or
+//   null for nothing there. The nearest wins, a point before the line it is on. The hand names it by its params, or by
+//   name ('a theory'). With { name, act() } in place of params and set, one that changes only what is shown (a mode to
+//   look at), named by name.
+// note({ box | x, y, r? | seg | band, key }): a note drawn: pressed, it plays that key.
+// steady(name, value): for a view whose scale fits what it shows, so that a ring stays under the pointer: the value
+//   as it is, but while a ring here is held the value it had when it was taken. The view fits itself again once it is
+//   let go, so a ring there goes no farther than the picture's edge: const top = hands.steady('top', Math.max(...));
+// awake(): for a view that draws only when something changes: whether its hands need this frame drawn too. Ask it once
+//   a frame.
 //
 // A page with controls of its own (not shared/shell.js's) passes { P, ALL, DEFAULTS, set(changes) } in place of a shell
 // (P a getter where it is replaced). test/handles-tests.mjs checks this file, and tools/check-pages.mjs drags every
@@ -60,6 +66,7 @@ const inside = (a, x, y) => (typeof a === 'function' ? !!a(x, y) : x >= a[0] && 
 /** How far (x, y) is from a choice, px (0 inside a box; Infinity out of its reach). */
 export function distance(t, x, y) {
   if (t.box) return inside(t.box, x, y) ? 0 : Infinity;
+  if (t.band) { const d = Math.hypot(x - t.band[0], y - t.band[1]); return d >= t.band[2] && d <= t.band[3] ? 0 : Infinity; }
   if (!t.seg) { const d = Math.hypot(x - t.x, y - t.y); return d <= Math.max(NEAR, t.r ?? 0) ? d : Infinity; }
   const [x0, y0, x1, y1] = t.seg, dx = x1 - x0, dy = y1 - y0;
   const u = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
@@ -110,7 +117,8 @@ function tip(lines, x, y, ms = 0) {
 const HAND = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6.2 8.6V2.9a1.15 1.15 0 0 1 2.3 0v4.2l3.9.8c.8.2 1.3.9 1.2 1.7l-.5 3.1c-.2 1.2-1.1 2-2.3 2H8.3c-.7 0-1.3-.3-1.8-.8L3.1 10.3a1.05 1.05 0 0 1 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 
 export function handles(shell, canvas) {
-  let list = [], ctx = null, near = 0, lit = 0, over = null;
+  let list = [], ctx = null, near = 0, lit = 0, over = null, stirred = true, performed = false;
+  const kept = new Map(); // a fitted view's scales, by name
   const drags = new Map(), taps = new Map(), played = new Map(); // by pointer
   const byId = new Map(shell.ALL.map((p) => [p.id, p]));
   const at = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -161,6 +169,7 @@ export function handles(shell, canvas) {
   const outline = (t, hot) => {
     ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = hot ? 0.95 : 0.6; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath();
     if (t.box) { const [l, tp, r, b] = t.box; ctx.roundRect(l - 1, tp - 1, r - l + 2, b - tp + 2, 4); }
+    else if (t.band) { const [x, y, r0, r1] = t.band; ctx.arc(x, y, r1, 0, 2 * Math.PI); ctx.moveTo(x + r0, y); ctx.arc(x, y, r0, 0, 2 * Math.PI); }
     else if (t.seg) { ctx.globalAlpha *= 0.5; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.moveTo(t.seg[0], t.seg[1]); ctx.lineTo(t.seg[2], t.seg[3]); }
     else ctx.arc(t.x, t.y, Math.max(7, t.r ?? 0), 0, 2 * Math.PI);
     ctx.stroke(); ctx.restore();
@@ -209,12 +218,26 @@ export function handles(shell, canvas) {
       if (hot || now() < lit) outline(t, hot);
     },
     note(t) { api.choice(t); list[list.length - 1].how = 'note'; },
+    /** A fitted view's scale: as it is, or, while a ring here is held, as it was when the ring was taken. */
+    steady(name, value) {
+      if (drags.size && kept.has(name)) return kept.get(name);
+      kept.set(name, value);
+      return value;
+    },
+    /** For a view that draws only on a change: whether to draw this frame for its hands (and one more once they rest). */
+    awake() {
+      const p = performing(), on = drags.size > 0 || !!over || now() < Math.max(near, lit) || p !== performed || (list.length > 0 && told === null);
+      const due = on || stirred;
+      stirred = on; performed = p;
+      return due;
+    },
     list: () => list,
   };
   canvas.handles = api; // (for tools/check-pages.mjs)
 
   // ---- the pointer ------------------------------------------------------------------------------------------
-  const sameAs = (t) => (u) => (t.box && u.box ? t.box.every((v, i) => Math.abs(v - u.box[i]) < 1) : t.seg && u.seg ? t.seg.every((v, i) => Math.abs(v - u.seg[i]) < 1) : !t.box && !t.seg && !u.box && !u.seg && Math.hypot(t.x - u.x, t.y - u.y) < 1);
+  const shapeOf = (t) => t.box ?? t.seg ?? t.band ?? [t.x, t.y], kindOf = (t) => ['box', 'seg', 'band'].find((k) => t[k]);
+  const sameAs = (t) => (u) => kindOf(t) === kindOf(u) && shapeOf(t).every((v, i) => Math.abs(v - shapeOf(u)[i]) < 1);
   const showTip = (lines, e, up) => tip(lines, e.clientX, e.clientY - up);
   function hover(e) {
     const [x, y] = at(e);
@@ -242,7 +265,9 @@ export function handles(shell, canvas) {
   function move(d, e) {
     const [x, y] = at(e);
     d.t = list.find((t) => t.how === 'handle' && nameOf(t) === d.id) ?? d.t; // as the view last drew it
-    apply(d.t.set(x - d.dx, y - d.dy));
+    let to = [x - d.dx, y - d.dy];
+    if (kept.size) { const b = canvas.getBoundingClientRect(); to = [b.width, b.height].map((size, i) => Math.max(RING, Math.min(size - RING, to[i]))); } // off its picture, a fitted view's ring would be out of sight
+    apply(d.t.set(...to));
     showTip(values(d.t), e, e.pointerType === 'mouse' ? 16 : 44);
   }
   const start = (e, t, dx, dy) => {

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './universe-instrument.js';
 import { wasmModel } from './universe-wasm.js';
@@ -139,9 +140,11 @@ function table() {
 }
 
 // The waves: every wavelength's temperature now, the harmonics as bars, and the history below.
+const waveHands = handles(shell, $('#waves'));
 animate(() => {
   const { ctx, w, h } = fit($('#waves'));
   ctx.clearRect(0, 0, w, h);
+  waveHands.begin(ctx);
   if (!uni) return;
   const t = now(), padL = 8, padR = 8, padT = 10, histH = 26, padB = 16 + histH, W = Math.max(10, w - padL - padR), Hh = Math.max(10, h - padT - padB);
   const hmax = Math.max(4, Math.min(HMAX, Math.floor(W / 28))), X = (x) => padL + (W * x) / hmax, y0 = padT + Hh / 2;
@@ -190,6 +193,12 @@ animate(() => {
   const ueq = bg.tauEq / bg.tauStar;
   ctx.fillStyle = css('--muted');
   if (ueq < 1) { ctx.fillRect(HX(ueq) - 0.5, hy - 5, 1, 10); ctx.fillText('equality', Math.min(HX(ueq) + 3, hx1 - 110), hy + 13); }
+  // Equality's place: with a the scale factor, a/a_eq = (1 + (√2 − 1)τ/τ_eq)² − 1, and a_eq goes as 1 over all the
+  // matter there is. More dark matter: sooner.
+  waveHands.handle({ x: HX(ueq), y: hy, params: ['darkMatter'], cursor: 'ew-resize', set: (x) => {
+    const u = Math.max(0.02, (x - hx0) / (hx1 - hx0)), sinceEq = (1 + bg.zEq) / (1 + bg.zStar), want = (1 + (Math.SQRT2 - 1) / u) ** 2 - 1;
+    return { darkMatter: ((shell.P.darkMatter + shell.P.baryons) * want) / sinceEq - shell.P.baryons };
+  } });
   ctx.fillRect(HX(1) - 0.5, hy - 6, 1, 12);
   ctx.textAlign = 'right'; ctx.fillText('recombination', HX(1), hy + 13); ctx.textAlign = 'left';
   const label = t.idle ? 'at recombination' : t.streaming ? 'the light streams away' : `${fmtN(ageAt(t.u * bg.tauStar))} years`;

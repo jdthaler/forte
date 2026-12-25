@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './telharmonium-instrument.js';
 import { wasmModel } from './telharmonium-wasm.js';
 import { tunedFreq } from '../../shared/tuning.js';
@@ -128,11 +129,13 @@ animate((t) => {
 
 // The buses: each manual's eight, the current one note gets now (the robbing law, with the notes on
 // it), over the tick of what a single note gets at that stop.
+const busHands = handles(shell, $('#buses')), NOTCHES = [1, 2, 3, 4, 5, 6, 7, 8]; // a stop's notches, 0 its off
 animate(() => {
   const cv = $('#buses');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  busHands.begin(ctx);
   const P = shell.P, N = [new Array(HARMONICS).fill(0), new Array(HARMONICS).fill(0)];
   for (const key of relays.keys()) { const k = harmonicsOf(key, P); for (const x of k.harmonics) if (x.exists) N[k.manual][x.h - 1]++; }
   const padT = 26, padB = 16, top = 0, range = 36, gap = 10;
@@ -155,6 +158,9 @@ animate(() => {
         ctx.beginPath(); ctx.moveTo(x - 2, Y(dB(level))); ctx.lineTo(x + bw + 2, Y(dB(level))); ctx.stroke(); ctx.lineWidth = 1;
         if (n > 1) { ctx.fillStyle = css('--text'); ctx.textAlign = 'center'; ctx.fillText(`×${n}`, x + bw / 2, Math.min(Y(dB(g)), Y(dB(level))) - 4); }
       }
+      // the stop: tapped, its tick goes to the notch nearest that height (0 at the foot)
+      const id = `${m ? 'm' : 'a'}${i + 1}`;
+      busHands.choice({ box: [x0 + i * colW, padT - 8, x0 + (i + 1) * colW, h], params: [id], name: 'a stop, at the height you want it', set: (_, y) => ({ [id]: y > h - padB ? 0 : NOTCHES.reduce((a, b) => (Math.abs(Y(dB(model.stopLevel(b))) - y) < Math.abs(Y(dB(model.stopLevel(a))) - y) ? b : a)) }) });
       ctx.fillStyle = level > 0 ? css('--text') : css('--muted'); ctx.textAlign = 'center';
       ctx.fillText(`${i + 1}`, x + bw / 2, h - 4);
     }

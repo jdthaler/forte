@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './nmr-instrument.js';
 import { wasmModel } from './nmr-wasm.js';
@@ -168,9 +169,11 @@ animate(() => {
 }, $('#receiver'));
 
 // The NMR spectrum of the key's magnet: ppm falling to the right, as chemists plot it, and in hertz below.
+const specHands = handles(shell, $('#nmrspec'));
 animate(() => {
   const { ctx, w, h } = fit($('#nmrspec'));
   ctx.clearRect(0, 0, w, h);
+  specHands.begin(ctx);
   const P = shell.P, names = NAMES[P.sample] ?? [], pad = 10, padB = 28, top = 16;
   const ppms = smp.groups.map((g) => g.ppm);
   const lo = Math.min(...ppms) - 0.45, hi = Math.max(...ppms) + 0.45; // ppm
@@ -207,12 +210,22 @@ animate(() => {
   ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
   smp.groups.forEach((g, i) => ctx.fillText(names[i] ?? '', X(g.ppm), top - 2));
   ctx.textAlign = 'left';
+  // the strongest line's side, on whichever has more room, half its width off its middle: the field's spread, over
+  // what T₂ leaves anyway (a field so poor that the line's side is off the picture leaves the ring at the edge)
+  const tall = sys.lines.reduce((a, b) => (b.intensity > a.intensity ? b : a)), mid = X((tall.f / f0) * 1e6), to = mid < w / 2 ? 1 : -1;
+  const side = Math.max(pad, Math.min(w - pad, mid + (to * width) / 2 / hzPerPx)), at = Math.max(0, Math.min(n, Math.round(((side - pad) * n) / (w - 2 * pad))));
+  specHands.handle({ x: side, y: base - (ys[at] / most) * (base - top - 10), params: ['shim'], cursor: 'ew-resize', set: (x) => {
+    const W = 2 * to * (Math.max(pad, Math.min(w - pad, x)) - mid) * hzPerPx, shim = (W - (widthOf(P, f0) - spreadOf(P, f0))) / (1e-9 * f0);
+    return { shim: W > 1.51 * hzPerPx ? shim : Math.min(P.shim, shim) }; // (sharper than a pixel shows: no wider for being touched)
+  } });
 }, $('#nmrspec'));
 
 // Every key's magnetisation along the field, growing back toward equilibrium by T₁.
+const mzHands = handles(shell, $('#mz'));
 animate(() => {
   const { ctx, w, h } = fit($('#mz'));
   ctx.clearRect(0, 0, w, h);
+  mzHands.begin(ctx);
   const P = shell.P, t = now(), pad = 6, mid = h / 2, amp = h / 2 - 10, n = 88, bw = (w - 2 * pad) / n;
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(pad, mid); ctx.lineTo(w - pad, mid); ctx.stroke();
   ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(pad, mid - amp); ctx.lineTo(w - pad, mid - amp); ctx.moveTo(pad, mid + amp); ctx.lineTo(w - pad, mid + amp); ctx.stroke(); ctx.setLineDash([]);
@@ -227,6 +240,10 @@ animate(() => {
   ctx.globalAlpha = 1;
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   ctx.fillText('+M₀', pad + 2, mid - amp - 2); ctx.fillText('−M₀', pad + 2, mid + amp + 9);
+  // where the hardest strike leaves a rested key: M₀ cos θ
+  const left = mid - Math.cos((P.flip * Math.PI) / 180) * amp;
+  ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(pad, left); ctx.lineTo(w - pad, left); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  mzHands.handle({ x: w - pad - 9, y: left, params: ['flip'], cursor: 'ns-resize', set: (_, y) => ({ flip: (Math.acos(Math.max(-1, Math.min(1, (mid - y) / amp))) * 180) / Math.PI }) });
 }, $('#mz'));
 
 update();

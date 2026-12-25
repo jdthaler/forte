@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './bubbles-instrument.js';
 import { KEY_LO, KEY_HI, ROW, HYDRO, P_ATM, G, keyFreq, nozzleX, liquidOf, gasOf } from './bubbles-tank.js';
 import { wasmModel } from './bubbles-wasm.js';
@@ -64,15 +65,16 @@ function update() {
 }
 
 // ---- the tank ---------------------------------------------------------------------------------------
-const tcv = $('#tank');
+const tcv = $('#tank'), tankHands = handles(shell, tcv);
 const VIEW_H = 0.45; // m of water shown above the nozzles at most
 animate(() => {
   const { ctx, w, h } = fit(tcv);
   ctx.clearRect(0, 0, w, h);
+  tankHands.begin(ctx);
   const P = shell.P, t = now(), depth = P.depth, liq = liquidOf(P);
   const showH = Math.min(depth, VIEW_H), surfaceShown = depth <= VIEW_H;
   const marginX = 0.06, top = surfaceShown ? 22 : 14, bottom = 24;
-  const s = Math.max(1, Math.min((w - 16) / (ROW + 2 * marginX), (h - top - bottom) / showH)); // px per metre
+  const s = tankHands.steady('scale', Math.max(1, Math.min((w - 16) / (ROW + 2 * marginX), (h - top - bottom) / showH))); // px per metre
   const x0 = (w - s * (ROW + 2 * marginX)) / 2 + s * marginX, yb = h - bottom, ys = yb - s * showH;
   const X = (x) => x0 + s * x, Y = (d) => yb - s * (depth - d); // d: depth below the surface
   if (surfaceShown && ys > top) { // the air above the water (a tall canvas shows more of it)
@@ -92,6 +94,8 @@ animate(() => {
   } else {
     ctx.fillText(`the surface is ${depth < 10 ? depth.toFixed(1) : depth.toFixed(0)} m above the nozzles ↑`, X(-marginX), ys - 3);
   }
+  // the surface, as high as the picture goes (a deep tank's is far above it)
+  if (surfaceShown) tankHands.handle({ x: X(ROW * 0.6), y: ys, params: ['depth'], cursor: 'ns-resize', set: (_, y) => ({ depth: Math.min(VIEW_H, (yb - y) / s) }) });
   // scale bar: 10 cm
   ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(X(ROW + marginX) - s * 0.1, ys - 6); ctx.lineTo(X(ROW + marginX), ys - 6); ctx.stroke();
   ctx.textAlign = 'right'; ctx.fillText('10 cm', X(ROW + marginX) - s * 0.1 - 4, ys - 3); ctx.textAlign = 'left';
@@ -100,6 +104,7 @@ animate(() => {
     const on = held.has(k), x = X(nozzleX(k));
     ctx.fillStyle = on ? pitchColour(rows[k - KEY_LO]?.fd ?? 440) : '#5a5a66';
     ctx.fillRect(x - 1.5, yb, 3, on ? 7 : 4);
+    tankHands.note({ x, y: yb + 2, r: 9, key: k });
   }
   ctx.fillStyle = css('--text'); ctx.textAlign = 'center';
   HYDRO.x.forEach((hx, i) => {
