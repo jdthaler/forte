@@ -336,6 +336,28 @@ double BoardModel::shape(int k, double x, double y) const {
   return N0 * std::sin(mm[k] * pi * x / BOARD::a) * std::sin(nn[k] * pi * y / BOARD::b);
 }
 
+// What a mode of the board loses to the sound it makes, as a rate (its amplitude's, in 1/s): half its
+// radiation resistance over its mass (1), set in a baffle with air on one side (the case closes the
+// other), R = ρc k²/4π² ∫∫ |φ̂(k sin θ, ψ)|² sin θ dθ dψ over the half space, φ̂ the shape's Fourier
+// transform; less the short circuit round the case, as the microphones hear it (hp100).
+static double radiationSigma(double f, int m, int n, double N0) {
+  constexpr double RHO_C = 1.2 * 343, C = 343;
+  constexpr int NT = 24, NP = 24; // θ over 0..π/2, ψ over a quarter turn (|φ̂|² is even in both)
+  const auto side = [](double kx, int m, double len) { // |∫₀^len sin(mπx/len) e^(−ikx x) dx|²
+    const double p = m * pi / len, d = p * p - kx * kx;
+    if (std::fabs(d) < 1e-6 * p * p) return len * len / 4;
+    return p * p * 2 * (1 - (m % 2 ? -1 : 1) * std::cos(kx * len)) / (d * d);
+  };
+  const double k = TAU * f / C;
+  double sum = 0;
+  for (int i = 0; i < NT; i++) for (int j = 0; j < NP; j++) {
+    const double th = (i + 0.5) * pi / 2 / NT, ps = (j + 0.5) * pi / 2 / NP, kr = k * std::sin(th);
+    sum += side(kr * std::cos(ps), m, BOARD::a) * side(kr * std::sin(ps), n, BOARD::b) * std::sin(th);
+  }
+  const double R = RHO_C * k * k / (4 * pi * pi) * N0 * N0 * 4 * sum * (pi / 2 / NT) * (pi / 2 / NP), hp = hp100(f);
+  return 0.5 * R * hp * hp;
+}
+
 static BoardModel buildBoard() {
   using namespace BOARD;
   BoardModel B;
@@ -357,7 +379,8 @@ static BoardModel buildBoard() {
   for (int s = 0; s < NSEG; s++) pts[s] = bridgePoint(KEY_LO + 0.5 * s * (KEY_HI - KEY_LO));
   constexpr double MIC_W = 0.1;
   for (int k = 0; k < K; k++) {
-    B.f[k] = all[k].w / TAU; B.sigma[k] = eta * all[k].w / 2;
+    B.f[k] = all[k].w / TAU;
+    B.sigma[k] = eta * all[k].w / 2 + radiationSigma(B.f[k], B.mm[k], B.nn[k], B.N0); // its own loss, and the sound it makes
     for (int s = 0; s < NSEG; s++) B.phi[k * NSEG + s] = B.shape(k, pts[s][0], pts[s][1]);
     for (int j = 0; j < 2; j++) { // ∫∫ φ g dA over the microphone's Gaussian patch (normalised)
       const double cx = MICS[j][0] * a, cy = MICS[j][1] * b;

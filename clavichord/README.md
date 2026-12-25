@@ -209,7 +209,16 @@ The bridge sits on a small, thin spruce soundboard, modelled as an
 orthotropic plate 50 × 26 cm (1 kg/m², 12 times stiffer along the grain),
 simply supported, with 48 modes from 220 Hz; three points along the bridge
 drive it, two microphones hear its acceleration, and a residual path
-carries the force above the modal band. The board takes each partial's
+carries the force above the modal band. Each mode loses energy in
+the wood and glue (a loss factor of 3 %, a Q of 33: Thwaites and Fletcher give
+about 30 for dry timber) and more to the sound it makes: its radiation
+resistance as a plate in a baffle, sounding on one side since the case closes
+the other, less the short circuit round the case. That is most of the lowest
+mode's loss, and its Q is 12, not 33, so its note stands out without leaping
+out: A3 sounds about 7 dB over its neighbours (with the wood's loss alone, 14).
+On the instrument Thwaites and Fletcher measured, the notes at the board's
+resonances rose up to 5 dB. The damped strings hardly load the board: they
+found its peaks almost unchanged once it was strung. The board takes each partial's
 energy at a rate from its admittance at the key's bridge point,
 σ_B = Re Y(f) b²/(2ω²). *Soundboard* off plays the bridge force directly, as
 a contact pickup would.
@@ -287,8 +296,10 @@ tools/render-clavichord.mjs               node tools/render-clavichord.mjs → e
 * **The listing is a uniform dashpot** over its width, not a woven cloth;
   the open string after release has the same listing.
 * **No sympathetic resonance** of the other courses, and no case or
-  cavity: the soundboard is an equivalent rectangular plate, its loss factor
-  a single number, as the harpsichord's.
+  cavity: the soundboard is an equivalent rectangular plate, its wood's loss
+  factor a single number, as the harpsichord's. On a real clavichord the air
+  under the board, open through the mousehole, splits its lowest mode in two
+  (140 and 330 Hz on Thwaites and Fletcher's).
 * **The tuner's ear is a weighted mean.** Each partial's shift counts by
   the stroke's 1/n² and the board's smoothed response, not by a model of
   hearing; and it is the tangent's give that is tuned out, not the wire's
@@ -328,7 +339,8 @@ loudest. A note keeps its pitch and its level; it loses some brightness at Low.
   [PDF](https://www.phys.unsw.edu.au/music/people/publications/Thwaitesetal1981.pdf):
   the tangent's travel (about 3 mm to the strings, 1–2 mm more to deflect
   them), its admittance (mostly a mass), the losses (bridge, tangent, the
-  felt beyond it) and an instrument's gauges.
+  felt beyond it), an instrument's gauges, its soundboard's admittance before
+  and after stringing, and every note's level.
 * d'Alessandro, C. (2010). "On the dynamics of the clavichord: from tangent
   motion to sound." *J. Acoust. Soc. Am.* 128(4), 2173–2181.
   [doi:10.1121/1.3478783](https://doi.org/10.1121/1.3478783): the
