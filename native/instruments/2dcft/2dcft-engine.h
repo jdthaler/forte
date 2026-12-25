@@ -30,6 +30,7 @@ namespace forte::cft {
 constexpr int MAX_LINES = 96;       // lines a ring sounds at once, at High (Medium 48, Low 24)
 constexpr int MAX_FAMILIES = 2048;  // moving families a ring keeps (fewer: its cut comes down)
 constexpr double D_MAX = 64;        // the highest Δ a ring ever plays
+constexpr double EDGE = 8;          // a probe's lines go out over this much of Δ under it (probeRingLines)
 constexpr double LINE_FLOOR = 1e-8; // a line's power under which it is not played, over the ring's (−80 dB)
 // The generic theory of any central charge c (2dcft-generic.h), one past the model's catalog: no states of its own to
 // list, so only an operator's ring is ever of it (T + T̄'s), and nothing of the model's is asked of it.

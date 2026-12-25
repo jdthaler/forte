@@ -17,5 +17,8 @@
   the Radius takes it toward h = 3/2, instead of all at once there.
 - A strip's brane positions move its lines and no longer its pitch, and a fast Rotation under a flux stops
   short of where the ring would drop from line to line.
+- A struck ring with more than 96 lines plays the ones the pickups hear loudest, not the ones struck
+  hardest, so a line you hear no longer drops out as the Radius moves; and a heavy primary's lines fade out
+  toward the top of the spectrum instead of ending there.
 - Rational lock is a menu.
 - S-dual, a strip with Neumann ends no longer falls silent on a soft strike.

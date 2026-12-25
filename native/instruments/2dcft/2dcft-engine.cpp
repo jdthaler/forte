@@ -1092,7 +1092,10 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
     const double w = s.power[i], f = toF * w;
     ws[i] = w; s.power[i] = 0;
     if (f < F_LOW || f >= fmax) continue;
-    const double pw = w * (l.pa + l.pe) * fd::exp(-c * (f * f - flo * flo));
+    // (a heavy operator's lines grow with w up to the last that is made, D_MAX, so they go out over the EDGE before it: a
+    // line the radius takes there does not end at its loudest)
+    const double edge = w > D_MAX - EDGE ? std::max(0.0, (D_MAX - w) / EDGE) : 1;
+    const double pw = w * (l.pa + l.pe) * fd::exp(-c * (f * f - flo * flo)) * edge * edge;
     s.power[i] = pw; W += pw;
   }
   if (!(W > 0)) return 0;
@@ -1108,22 +1111,24 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
   if (total) *total = heard / 2;
   int n = 0;
   for (int i = 0; i < S.n; i++) if (s.power[i] > LINE_FLOOR * heard) s.index[n++] = i;
+  // the K the pickups hear loudest: away from the strike they can hear a line far weaker than others that pass them by, and
+  // a line they hear is not to be lost to one they don't as a slider moves (at the strike each is as loud as it is strong)
   if (n > K) {
-    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int a, int b) { return s.power[a] > s.power[b]; });
+    const auto heardAs = [&](int i) { return s.power[i] * (std::max(std::norm(S.g[0][i]), std::norm(S.g[1][i])) + 1e-12); };
+    std::nth_element(s.index.begin(), s.index.begin() + K, s.index.begin() + n, [&](int a, int b) { return heardAs(a) > heardAs(b); });
     n = K;
   }
-  double kept = 0;
-  for (int j = 0; j < n; j++) kept += s.power[s.index[j]];
-  const double share = kept > 0 ? std::sqrt(heard / kept) : 0;
   // the pickups levelled together: the louder of them, reading the struck operator's own descendant where it sits, as
-  // loud as a pickup at the strike reading O (so one at a node, or reading the quieter half, keeps its share)
-  double loudest = 0;
+  // loud as a pickup at the strike reading O (so one at a node, or reading the quieter half, keeps its share); and the
+  // lines kept carrying what all of them give the pickups so
+  double all[2] = {0, 0}, own[2] = {0, 0};
   for (int e = 0; e < 2; e++) {
-    double at = 0;
-    for (int j = 0; j < n; j++) at += s.power[s.index[j]] * std::norm(S.ref[e][s.index[j]]);
-    loudest = std::max(loudest, at);
+    for (int i = 0; i < S.n; i++) if (s.power[i] > 0) all[e] += s.power[i] * std::norm(S.ref[e][i]);
+    for (int j = 0; j < n; j++) own[e] += s.power[s.index[j]] * std::norm(S.ref[e][s.index[j]]);
   }
-  const double lv = loudest > 1e-24 * kept ? std::min(std::sqrt(kept / loudest), LEVEL_MAX) : 1, level[2] = {lv, lv};
+  const double loudest = std::max(all[0], all[1]), kept = own[0] + own[1];
+  const double share = kept > 0 ? std::sqrt((all[0] + all[1]) / kept) : 0;
+  const double lv = loudest > 1e-24 * heard ? std::min(std::sqrt(heard / loudest), LEVEL_MAX) : 1, level[2] = {lv, lv};
   // in key order, as the engine's oscillators are
   int ord[MAX_LINES];
   for (int j = 0; j < n; j++) ord[j] = s.index[j];

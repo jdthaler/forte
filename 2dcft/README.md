@@ -1869,7 +1869,9 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
   (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
   not every Virasoro primary.
-* **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64, at 96 levels in each oscillator
+* **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64 (its lines going out over the last 8 of
+  it, so that a heavy primary's, which grow all the way there under a short pulse, don't end at their
+  loudest as the Radius takes them across), at 96 levels in each oscillator
   sum, and on the warm circle at momenta |m| ≤ 64 and windings within 200 of the likeliest (a vertex
   operator's at the 16384 lines of its likeliest starts: past them is under 0.5 % of its energy, every
   line weaker than the 512th kept); in the FFT a weight under 10⁻¹³ of the strongest (after the tilt,
@@ -1903,8 +1905,8 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   between the ears, not how loud the ring is (by at most 40 dB).
 * **Cooling is Newton's law**, one time constant for the whole ring and the ring in equilibrium
   throughout; what carries the heat away is not modelled. A strike thermalises at once.
-* **Lines are cut** at 96 per ring (the faintest give their power to the ones kept, so the level
-  holds), at 20 kHz (the power above is lost, as it would be unheard), and at Δ = 64 (800 gaps on
+* **Lines are cut** at 96 per ring (the faintest, on a struck ring the faintest at the pickups, give their
+  power to the ones kept, so the level holds), at 20 kHz (the power above is lost, as it would be unheard), and at Δ = 64 (800 gaps on
   the solids); the ring's energy above those is under 10⁻⁶ of its whole except in the hottest
   rings at the largest radii.
 * **The flux on the circle only, and Neumann branes without it.** The orbifold, T, O, I and the

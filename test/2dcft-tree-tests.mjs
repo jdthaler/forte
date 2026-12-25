@@ -26,13 +26,15 @@ const params = C.GROUPS.flatMap((g) => g.params).filter((p) => !C.PAGE_ONLY.incl
 const isMenu = (p) => p.type === 'select' && !p.slider;
 const menus = params.filter(isMenu), sliders = params.filter((p) => !isMenu(p));
 const shown = (p, P) => !p.showIf || p.showIf(P);
+// what a menu offers (Probe its A primary too, where it lists it with the lightest operator, as one entry: Named primary)
+const offered = (p, v, P) => !p.offers || p.offers(p.id === 'probe' && v === 'primary' ? 'lightest' : v, P);
 // Every configuration the menus make from the settings `base`: down the list, each menu that shows takes each choice it
 // offers; `only`: a menu's choices to those given
 function* configurations(base, only = {}, P = { ...DEFAULTS, ...base }, i = 0) {
   while (i < menus.length && !shown(menus[i], P)) i++;
   if (i === menus.length) { yield P; return; }
   const p = menus[i];
-  for (const [v] of p.options) if ((!only[p.id] || only[p.id].includes(v)) && (!p.offers || p.offers(v, P))) yield* configurations(base, only, { ...P, [p.id]: v }, i + 1);
+  for (const [v] of p.options) if ((!only[p.id] || only[p.id].includes(v)) && offered(p, v, P)) yield* configurations(base, only, { ...P, [p.id]: v }, i + 1);
 }
 const LOCKS = { lock: ['off', 'n24'] };
 // (a canon plays the ring of Ring sizes, whatever its map: its own menus once, on the circle)
@@ -164,8 +166,14 @@ test('no slider makes the sound jump: in every kind of configuration, each slide
   const moving = sliders.filter((p) => !LEFT_OUT.includes(p.id) && !(p.step >= 1 && !/^braneAt|^pickup/.test(p.id)));
   const jumps = [];
   let i = 0;
-  for (const P0 of configurations({}, { ...KINDS, mode: ['rings', 'primaries'], below: ['A3'], one: ['tetrahedral'] })) {
-    const P = { ...P0, ...FROM[i++ % FROM.length] };
+  // (Ring sizes: on Primaries' keyboard a strike of a key is another primary's wherever two change places as the radius
+  // moves, and a held key keeps its own, 2dcft-tests.mjs)
+  const kinds = { ...KINDS, mode: ['rings'], below: ['A3'], one: ['tetrahedral'] };
+  const all = function* () {
+    for (const P of configurations({}, kinds)) if (P.probe !== 'primary') yield { ...P, ...FROM[i++ % FROM.length] };
+    for (const P of configurations({}, { ...kinds, shape: ['ring'], probe: ['primary'] })) for (const from of FROM) yield { ...P, ...from };
+  };
+  for (const P of all()) {
     for (const p of moving) {
       if (!shown(p, P)) continue;
       const [min, max] = p.id === 'rotation' ? [-0.99, 0.99] : [p.min, p.max], value = (u) => (p.log ? min * (max / min) ** u : min + (max - min) * u), hear = (u) => heard({ ...P, [p.id]: value(u) });
