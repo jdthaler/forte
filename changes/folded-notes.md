@@ -6,4 +6,4 @@
   contents, and the section numbers in *Where to start*, open what they point at.
 
 ### 2d CFTs (patch)
-- Its How it works, the longest at 26,000 words, opens on *Where to start*, with the rest folded by section.
+- Its How it works, the longest at 31,000 words, opens on *Where to start*, with the rest folded by section.
