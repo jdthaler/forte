@@ -799,6 +799,7 @@ function buildMorph(list) {
   // offers its custom configuration only while it is one
   const top = sec.querySelector('.top'), bottom = sec.querySelector('.bottom');
   for (const el of [top, bottom]) D.params[morph.from].choices.forEach((c, k) => el.appendChild(option(c, k)));
+  headPresets(top, bottom);
   for (const el of [top, bottom]) el.options[morph.custom].disabled = true;
   top.addEventListener('change', () => { top.blur(); if (+top.value !== morph.custom) { played = ''; set(D.presets, +top.value); } });
   bottom.addEventListener('change', () => { bottom.blur(); set(morph.to, +bottom.value); });
@@ -901,11 +902,29 @@ const menu = $('#preset'), custom = document.createElement('option');
 const mineGroup = document.createElement('optgroup'), saveGroup = document.createElement('optgroup');
 let mine = [], folder = '', before = '';
 const option = (text, value) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
+// A menu's presets under their headings, for an instrument with many (2d CFTs): the page's code
+// has them (a preset's group), as it has the shortcuts above.
+async function headPresets(...menus) {
+  let presets;
+  try { presets = (await import(`/${D.slug}/src/${D.slug}-instrument.js`)).INSTRUMENT.presets ?? []; } catch { return; }
+  for (const el of menus) {
+    const v = el.value;
+    let under = null;
+    for (const pr of presets) {
+      const o = pr.group && [...el.children].find((x) => x.tagName === 'OPTION' && x.textContent === pr.name);
+      if (!o) continue;
+      if (under?.label !== pr.group) { under = document.createElement('optgroup'); under.label = pr.group; o.before(under); }
+      under.append(o);
+    }
+    el.value = v;
+  }
+}
 const mineValue = (u) => `u${u[2]}:${u[1]}`; // a preset of yours: its place in its file, and the file
 function buildPresets() {
   custom.value = ''; custom.textContent = 'Custom configuration'; custom.disabled = true; // the settings are no preset's
   menu.appendChild(custom);
   if (D.presets >= 0) D.params[D.presets].choices.forEach((c, k) => menu.appendChild(option(c, k)));
+  headPresets(menu);
   mineGroup.label = 'Your presets';
   saveGroup.label = 'Save';
   saveGroup.append(option('Save these settings…', 'save'), option('Open the presets folder', 'folder'));

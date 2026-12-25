@@ -54,6 +54,24 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
 | MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with A slide moves set to Flux, up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
 
+## Where to start
+
+Seven presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
+softly and then hard, before moving on.
+
+| Preset | What to hear | More |
+|---|---|---|
+| Golden radius: a bell | the instrument as it opens: a plain note when soft, a crowd of inharmonic lines when hard, the heavy ones dying first | §3, §5 |
+| Self-dual point: SU(2) × SU(2) | the same boson at R = 1, every line a harmonic of the note; now turn the Radius (or the mod wheel) and hear it come apart | §6 |
+| Ising model: c = ½ | the simplest theory there is, three primaries: the note, and lines at 8, 9, 16, 17 … × it | §1 |
+| Energy density on the vacuum: a missing fundamental | an operator instead of heat: lines at 2, 3, 4 … × a note that isn't there | §8 |
+| Quench: a brane on the circle | a boundary state let go: lines at 1, 4, 9 … × the note | §8 |
+| Generic c = 1000 just under Hawking–Page, then just over | a black hole forming: the note is missing below the transition and comes in above it | §17 |
+| Primaries: the Ising model's three keys | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
+
+The Tour, in the header, plays through the first eight sections' ideas in eight steps. The rest of
+these notes is the physics, section by section, to look things up in.
+
 ## The controls
 
 The controls come in four groups, each one part of the physics, and each drawn by a view:

@@ -20,6 +20,7 @@ import { startMIDI, resumeMIDI, pageMIDI, touched, SOFT_PEDAL, wheelValue, pageM
 import { connectQuality, qualityControl, cpuReadout } from '../../shared/quality.js';
 import { showLatency } from '../../shared/latency.js';
 import { complete, pick, presetParams } from '../../shared/presets.js';
+import { presetOptions } from '../../shared/dropdown.js';
 import { withExpression, slideOf } from '../../shared/expression.js';
 import { controlOwns, unfocus } from '../../shared/focus.js';
 import { SpectrumView, SpectrogramView, animate, fit, css } from '../../shared/views.js';
@@ -312,7 +313,7 @@ function onMIDI(ev) {
   if (cmd === 0x90 && d2 > 0) { noteOn(`midi:${ch}:${d1}`, d1, 'midi', d2 / 127, decoded); return; }
   if (cmd === 0x80 || cmd === 0x90) { noteOff(`midi:${ch}:${d1}`, d1, cmd === 0x80 ? d2 / 127 : undefined); return; }
   if (cmd === 0xb0 && d1 === 64) { setSustain(d2 >= 64); return; }
-  if (cmd === 0xb0 && (d1 === 120 || d1 === 123)) { panic(); return; }
+  if (cmd === 0xb0 && d1 === 120) { panic(); return; }
   for (const s of live()) {
     if (decoded.get(s).own) continue; // a member channel's bend, slide or pressure: its own decoder took it
     if (cmd === 0xb0) {
@@ -535,7 +536,7 @@ function card(s) {
   // the menu names the one it plays, until a control moves its settings
   const pre = el('select', 'forte-display');
   pre.setAttribute('aria-label', `The ${entry.name}’s preset`);
-  pre.append(new Option('Presets…', ''), ...(s.I.presets ?? []).map((p) => new Option(p.name, `f:${p.name}`)));
+  pre.append(new Option('Presets…', ''), ...presetOptions(s.I.presets ?? [], (p) => new Option(p.name, `f:${p.name}`)));
   const yours = yoursFor(s.id);
   if (yours.length) { const g = el('optgroup'); g.label = 'Your presets'; g.append(...yours.map((p) => new Option(p.name, `u:${p.name}`))); pre.append(g); }
   pre.append(new Option('Default settings', 'default'), new Option('As on its own page', 'own'));

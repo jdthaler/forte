@@ -23,6 +23,7 @@
 // slider and Swap (native/plugin/editor.html).
 
 import { morph, complete } from './presets.js';
+import { presetOptions } from './dropdown.js';
 import { unfocus } from './focus.js';
 import { morphControl } from './midi.js';
 
@@ -33,7 +34,8 @@ const clamp01 = (x) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
 // attachMorph({ instrument, params, book, now, set, keep, rename, toast }) once the page has its
 // presets. book is the menu's presets by key, 'default', 'f:<index>' (the instrument's) or
 // 'u:<name>' (yours), from shared/user-presets.js: { factory (how many the instrument has),
-// keys(), valuesOf(key) (complete by contract id), nameOf(key), match(values, prefer) (the key
+// presets (the instrument's own, for their headings), keys(), valuesOf(key) (complete by
+// contract id), nameOf(key), match(values, prefer) (the key
 // of the preset whose sound the values are, prefer tried first, or null) }. now() is the page's
 // values; set(values) applies them as a preset would; rename() puts the Presets menu on the
 // preset the sound is (with Morph on, on the top); toast(text) the page's. Returns { refresh,
@@ -103,7 +105,9 @@ export function attachMorph({ instrument: I, params, book, now, set, keep = [], 
       return og;
     };
     const keys = book.keys();
-    to.replaceChildren(new Option(book.nameOf('default'), 'default'), g('Presets', keys.filter((k) => k.startsWith('f:'))));
+    const factory = keys.filter((k) => k.startsWith('f:'));
+    to.replaceChildren(new Option(book.nameOf('default'), 'default'), ...(book.presets.some((pr) => pr.group)
+      ? presetOptions(book.presets, (pr, i) => new Option(pr.name, factory[i])) : [g('Presets', factory)]));
     const yours = keys.filter((k) => k.startsWith('u:'));
     if (yours.length) to.append(g('Your presets', yours));
     // a custom configuration that is a preset now (one you saved) is that preset; a preset of yours

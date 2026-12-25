@@ -891,109 +891,132 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 // The special points of the catalog (Ginsparg, Applied conformal field theory, fig. 14), in
 // radii where the self-dual point is R = 1 (his r × √2). The isolated theories have no radius:
 // there the radius and the mod wheel change nothing.
+// The presets, under a heading each in the Presets menu (group).
+const under = (group, list) => list.map((pr) => ({ ...pr, group }));
 export const PRESETS = [
-  { name: 'Golden radius: a bell', p: {} },
-  { name: 'Self-dual point: SU(2) × SU(2)', p: { radius: 1 } },
-  { name: 'N = 2 superconformal point', p: { radius: 1.224745 } },
-  { name: 'Dirac fermion', p: { radius: 1.414214 } },
-  { name: 'Kosterlitz–Thouless point', p: { radius: 2 } },
-  { name: 'Large radius: a quantum rotor', p: { radius: 6 } },
-  { name: 'Ising²: two Ising models', p: { theory: 'orbifold', radius: 1.414214 } },
-  { name: 'ℤ₄ parafermions', p: { theory: 'orbifold', radius: 1.732051 } },
-  { name: 'Four-state Potts model', p: { theory: 'orbifold', radius: 2 } },
-  { name: 'Tetrahedral: SU(2)₁ / T', p: { theory: 'isolated', isolated: 'tetrahedral' } },
-  { name: 'Octahedral: SU(2)₁ / O', p: { theory: 'isolated', isolated: 'octahedral' } },
-  { name: 'Icosahedral: SU(2)₁ / I', p: { theory: 'isolated', isolated: 'icosahedral' } },
-  // c < 1: the minimal models
-  { name: 'Ising model: c = ½', p: { theory: 'minimal', series: 'A', m: 3 } },
-  { name: 'Tricritical Ising model: c = 7/10', p: { theory: 'minimal', series: 'A', m: 4 } },
-  { name: 'Three-state Potts model: c = 4/5', p: { theory: 'minimal', series: 'D', m: 5 } },
-  { name: 'E₈ minimal model, m = 29: c = 144/145', p: { theory: 'minimal', series: 'E', m: 29 } },
-  // past c = 1: the known theories there
-  { name: 'ℤ₅ parafermions: c = 8/7', p: { theory: 'parafermions', k: 5 } },
-  { name: 'N = 1 minimal model, m = 5: c = 81/70', p: { theory: 'superconformal', m: 5 } },
-  { name: 'W₃ minimal model W₃(5, 6): c = 6/5', p: { theory: 'w3', p: 5 } },
-  { name: 'Ising × tricritical Ising: c = 6/5', p: { theory: 'ising', series: 'A', m: 4 } },
-  { name: 'White hot: the note melts', p: { radius: 1, energy: 16, cooling: 3 } },
-  { name: 'Rational radii: the wheel walks the rational theories', p: { lock: 24, cooling: 6 } },
-  // a local operator struck into the ring (the Probe group)
-  { name: 'Energy density on the vacuum: a missing fundamental', p: { probe: 'energy', cooling: 2.5 } },
-  { name: 'Energy density on a warm ring', p: { probe: 'energy', ringTemp: 1.5, cooling: 2.5 } },
-  { name: 'The modulus on a warm circle: spins apart', p: { probe: 'modulus', ringTemp: 1.5, pickupR: 90, cooling: 2.5 } },
-  { name: 'Lightest operator at R = 1: odd harmonics', p: { probe: 'lightest', radius: 1, cooling: 2.5 } },
-  { name: 'Twist field of Ising²', p: { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.015, cooling: 2.5 } },
-  { name: 'A hot rotor, probed by its lightest operator', p: { probe: 'lightest', radius: 3, ringTemp: 2, cooling: 2.5 } },
-  // let go from a boundary state
-  { name: 'Quench: a brane on the circle', p: { probe: 'quench', radius: 2, energy: 4 } },
-  { name: 'Quench of the orbifold: twisted states join', p: { probe: 'quench', theory: 'orbifold', radius: 3, energy: 4 } },
-  { name: 'Quench of the tricritical Ising model', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 4, energy: 4 } },
-  { name: 'Quench of the ℤ₅ parafermions', p: { probe: 'quench', theory: 'parafermions', k: 5, energy: 4 } },
-  { name: 'Quench of Ising from its free boundary: no σ', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, cardyS: 2, energy: 4 } },
-  { name: 'Quench of the Potts model from its free boundary', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, cardyS: 2, energy: 4 } },
-  { name: 'Quench of the orbifold from its middle: even momenta', p: { probe: 'quench', theory: 'orbifold', radius: 2, braneAt: 90, energy: 4 } },
-  { name: 'Quench from a wrapped brane (Neumann)', p: { probe: 'quench', brane: 'neumann', radius: 1.2, energy: 4 } },
-  { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 2, pickupR: 90, cooling: 2.5 } },
-  { name: 'Three-state Potts model: its W current (3, 0)', p: { probe: 'primary', theory: 'minimal', series: 'D', m: 5, primary: 7, cooling: 2.5 } },
-  { name: 'The excited twist field τ of the four-state Potts model', p: { probe: 'primary', theory: 'orbifold', radius: 2, twist: 'tau', cooling: 2.5 } },
-  // a flux through the ring (the circle's)
-  { name: 'Half a flux quantum: the antiperiodic ring', p: { flux: 0.5, radius: 3 } },
-  { name: 'A quarter flux quantum: each momentum split', p: { flux: 0.25, radius: 3 } },
-  { name: 'Slide threads a flux through each key’s ring', p: { slideTo: 'flux', radius: 3 } },
-  // off criticality: the free fermions with a mass
-  { name: 'Ising above T_c: one particle, moving round the ring', p: { theory: 'minimal', series: 'A', m: 3, mass: 1 } },
-  { name: 'Ising below T_c: its two ordered states tunnelling', p: { theory: 'minimal', series: 'A', m: 3, mass: -0.25 } },
-  { name: 'A massive Dirac fermion', p: { radius: 1.414214, mass: 1.5 } },
-  { name: 'Slide takes the Ising model through T_c', p: { theory: 'minimal', series: 'A', m: 3, mass: -1, slideTo: 'mass', cooling: 4 } },
-  { name: 'The Dirac fermion’s other mass: two vacua tunnelling', p: { radius: 1.414214, mass: -0.3 } },
-  { name: 'Slide threads a flux between the Dirac fermion’s two vacua', p: { radius: 1.414214, mass: -0.5, slideTo: 'flux', cooling: 4 } },
-  // the open strip (2dcft-strip.h): a boundary state at each end
-  { name: 'Ising strip, spins up at one end and down at the other', p: { theory: 'minimal', series: 'A', m: 3, shape: 'strip', cardySB: 3 } },
-  { name: 'Ising strip, free at both ends', p: { theory: 'minimal', series: 'A', m: 3, shape: 'strip', cardySA: 2, cardySB: 2 } },
-  { name: 'Potts strip between two fixed states', p: { theory: 'minimal', series: 'D', m: 5, shape: 'strip', cardySB: 3 } },
-  { name: 'Tricritical Ising strip, (1, 2) to (2, 2)', p: { theory: 'minimal', series: 'A', m: 4, shape: 'strip', cardySA: 2, cardyRB: 2, cardySB: 2 } },
-  { name: 'A string stretched between two branes', p: { shape: 'strip', braneAtB: 72 } },
-  { name: 'A string held at one end, free at the other', p: { radius: 2.2, shape: 'strip', braneB: 'neumann' } },
-  // the S-dual channel (Channel: 2dcft-engine.h Ring), the torus turned on its side
-  { name: 'S-dual Ising: a hard strike heard cold, brightening as it cools', p: { theory: 'minimal', series: 'A', m: 3, channel: 'dual', cooling: 4 } },
-  { name: 'S-dual icosahedral: a cold ring heard hot', p: { theory: 'isolated', isolated: 'icosahedral', channel: 'dual', energy: 16 } },
-  { name: 'S-dual quench: the strip with the brane at both ends', p: { radius: 1.618034, probe: 'quench', channel: 'dual' } },
-  { name: 'S-dual Potts strip, free at both ends: its quench', p: { theory: 'minimal', series: 'D', m: 5, shape: 'strip', cardySA: 2, cardySB: 2, channel: 'dual' } },
-  // what each pickup reads
-  { name: 'A struck drum: the energy density’s odd lines on a node', p: { probe: 'energy', pickupR: 90, cooling: 2.5 } },
-  { name: 'T − T̄ on a turning ring: the momentum density', p: { probe: 'energy', rotation: 0.5, ringTemp: 1, pickupR: 0, earR: 'tmt', cooling: 2.5 } },
-  { name: 'ε on the Ising model: silent cold, heard warm', p: { probe: 'energy', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.2, pickupR: 0, earR: 'eps', cooling: 2.5 } },
-  { name: 'The modulus at a pickup: momentum against winding', p: { probe: 'energy', radius: 1.618, ringTemp: 0.2, pickupR: 0, earR: 'mod', cooling: 2.5 } },
-  { name: 'A spinning vertex operator: ∂O left, ∂̄O right', p: { probe: 'primary', radius: 1.618, momentum: 1, winding: 1, pickupR: 0, readL: 'd', readR: 'db', cooling: 2.5 } },
-  // Gauge (2dcft-gauge.h): the circle gauged part of the way to its orbifold
-  { name: 'Gauge halfway at R = 1: the twisted strings come in two octaves down', p: { radius: 1, gauge: 0.5 } },
-  { name: 'The golden circle gauged all the way: its orbifold, on the circle’s note', p: { radius: 1.618034, gauge: 1 } },
-  { name: 'Gauge at the Kosterlitz–Thouless point: the twisted strings on the note', p: { radius: 2, gauge: 0.5 } },
-  // a quench's light cone (Light cone: 2dcft-engine.cpp quenchCorrelation), slowed, heard between pickups apart
-  { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickupL: 90, pickupR: 90, lightCone: 1.5 } },
-  { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickupL: 90, pickupR: 90, lightCone: 2.5 } },
-  { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickupL: 60, pickupR: 60, lightCone: 2 } },
-  // warm operators past the circle (2dcft-warm.h): the orbifold's twisted sectors and the Ising model's fermion
-  { name: 'The twist field σ in a warm orbifold: the lattice’s momenta round its note', p: { theory: 'orbifold', radius: 1.618034, probe: 'primary', twist: 'sigma', ringTemp: 1, cooling: 3 } },
-  { name: 'The Ising spin field in a warm ring: 7 × its note joins 1 and 9', p: { theory: 'minimal', series: 'A', m: 3, probe: 'lightest', ringTemp: 1.5, pulse: 0.03, cooling: 3 } },
-  { name: 'A cosine in a warm orbifold: its twisted sectors at whole Δ', p: { theory: 'orbifold', radius: 1.3, probe: 'primary', twist: 'untwisted', momentum: 1, winding: 1, ringTemp: 4, cooling: 3 } },
-  { name: 'The excited twist field τ, warm: a harmonic series a whole tone under its note', p: { theory: 'orbifold', radius: 2, probe: 'primary', twist: 'tau', ringTemp: 4, cooling: 3 } },
-  // the generic theory (2dcft-generic.h) either side of the Hawking–Page point, kT = 1/2π ≈ 0.159
-  { name: 'Generic c = 1000 just under Hawking–Page: thermal AdS, no note', p: { theory: 'generic', charge: 1000, ringTemp: 0.15, cooling: 3 } },
-  { name: 'Generic c = 1000 just over Hawking–Page: a black hole, the note comes in', p: { theory: 'generic', charge: 1000, ringTemp: 0.17, cooling: 3 } },
-  { name: 'Generic c = 1 at Hawking–Page: vacuum and black hole even', p: { theory: 'generic', charge: 1, ringTemp: 0.16, cooling: 3 } },
-  // Pickups: duplicated and mirrored (pickupsOf)
-  { name: 'Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart', p: { probe: 'energy', pickupLink: 'mirrored', pickupL: 45, readL: 'd', ringTemp: 0.6, rotation: 0.4, cooling: 2.5 } },
-  { name: 'Duplicated pickups reading ∂O: each line turned opposite ways', p: { probe: 'energy', pickupLink: 'duplicate', pickupL: 30, readL: 'd', ringTemp: 0.6, cooling: 2.5 } },
-  // Λ, the vacuum's next operator (2dcft-lambda.h): c heard in its sound
-  { name: 'Λ at c = 1: bright, its 6th harmonic loudest', p: { theory: 'generic', charge: 1, probe: 'lambda', cooling: 3 } },
-  { name: 'Λ at c = 1000: darker, nearly T + T̄’s', p: { theory: 'generic', charge: 1000, probe: 'lambda', cooling: 3 } },
-  { name: 'Λ at c = 1000 just over Hawking–Page: the black hole brings the note in', p: { theory: 'generic', charge: 1000, probe: 'lambda', ringTemp: 0.17, cooling: 3 } },
-  // Keys: Primaries (2dcft-keys.h): one ring, the theory's primaries on the keys from middle C up
-  { name: 'Primaries: the Ising model’s three keys, 𝟙, σ and ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3 } },
-  { name: 'Primaries: the tricritical Ising model’s six keys', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 4 } },
-  { name: 'Primaries: the three-state Potts model’s ten keys', p: { keys: 'primaries', theory: 'minimal', series: 'D', m: 5 } },
-  { name: 'Primaries: the circle at R² = 3/2, seven keys', p: { keys: 'primaries', radius: 1.224745 } },
-  { name: 'Primaries: Ising², six keys', p: { keys: 'primaries', theory: 'orbifold', radius: 1.414214 } },
-  { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.3 } },
-  { name: 'Primaries at the golden radius: a keyboard without end', p: { keys: 'primaries' } },
+  ...under('Central charge 1: the catalog', [
+    { name: 'Golden radius: a bell', p: {} },
+    { name: 'Self-dual point: SU(2) × SU(2)', p: { radius: 1 } },
+    { name: 'N = 2 superconformal point', p: { radius: 1.224745 } },
+    { name: 'Dirac fermion', p: { radius: 1.414214 } },
+    { name: 'Kosterlitz–Thouless point', p: { radius: 2 } },
+    { name: 'Large radius: a quantum rotor', p: { radius: 6 } },
+    { name: 'Ising²: two Ising models', p: { theory: 'orbifold', radius: 1.414214 } },
+    { name: 'ℤ₄ parafermions', p: { theory: 'orbifold', radius: 1.732051 } },
+    { name: 'Four-state Potts model', p: { theory: 'orbifold', radius: 2 } },
+    { name: 'Tetrahedral: SU(2)₁ / T', p: { theory: 'isolated', isolated: 'tetrahedral' } },
+    { name: 'Octahedral: SU(2)₁ / O', p: { theory: 'isolated', isolated: 'octahedral' } },
+    { name: 'Icosahedral: SU(2)₁ / I', p: { theory: 'isolated', isolated: 'icosahedral' } },
+  ]),
+  ...under('Below c = 1, and past it', [
+    // c < 1: the minimal models; past c = 1: the known theories there
+    { name: 'Ising model: c = ½', p: { theory: 'minimal', series: 'A', m: 3 } },
+    { name: 'Tricritical Ising model: c = 7/10', p: { theory: 'minimal', series: 'A', m: 4 } },
+    { name: 'Three-state Potts model: c = 4/5', p: { theory: 'minimal', series: 'D', m: 5 } },
+    { name: 'E₈ minimal model, m = 29: c = 144/145', p: { theory: 'minimal', series: 'E', m: 29 } },
+    { name: 'ℤ₅ parafermions: c = 8/7', p: { theory: 'parafermions', k: 5 } },
+    { name: 'N = 1 minimal model, m = 5: c = 81/70', p: { theory: 'superconformal', m: 5 } },
+    { name: 'W₃ minimal model W₃(5, 6): c = 6/5', p: { theory: 'w3', p: 5 } },
+    { name: 'Ising × tricritical Ising: c = 6/5', p: { theory: 'ising', series: 'A', m: 4 } },
+  ]),
+  ...under('Heat, and the wheel', [
+    { name: 'White hot: the note melts', p: { radius: 1, energy: 16, cooling: 3 } },
+    { name: 'Rational radii: the wheel walks the rational theories', p: { lock: 24, cooling: 6 } },
+  ]),
+  ...under('Primaries as keys', [
+    // Keys: Primaries (2dcft-keys.h): one ring, the theory's primaries on the keys from middle C up
+    { name: 'Primaries: the Ising model’s three keys, 𝟙, σ and ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3 } },
+    { name: 'Primaries: the tricritical Ising model’s six keys', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 4 } },
+    { name: 'Primaries: the three-state Potts model’s ten keys', p: { keys: 'primaries', theory: 'minimal', series: 'D', m: 5 } },
+    { name: 'Primaries: the circle at R² = 3/2, seven keys', p: { keys: 'primaries', radius: 1.224745 } },
+    { name: 'Primaries: Ising², six keys', p: { keys: 'primaries', theory: 'orbifold', radius: 1.414214 } },
+    { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { keys: 'primaries', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.3 } },
+    { name: 'Primaries at the golden radius: a keyboard without end', p: { keys: 'primaries' } },
+  ]),
+  ...under('Struck by an operator', [
+    // Probe: a local operator struck into the ring; warm past the circle too (2dcft-warm.h), the
+    // orbifold's twisted sectors and the Ising model's fermion
+    { name: 'Energy density on the vacuum: a missing fundamental', p: { probe: 'energy', cooling: 2.5 } },
+    { name: 'Energy density on a warm ring', p: { probe: 'energy', ringTemp: 1.5, cooling: 2.5 } },
+    { name: 'The modulus on a warm circle: spins apart', p: { probe: 'modulus', ringTemp: 1.5, pickupR: 90, cooling: 2.5 } },
+    { name: 'Lightest operator at R = 1: odd harmonics', p: { probe: 'lightest', radius: 1, cooling: 2.5 } },
+    { name: 'Twist field of Ising²', p: { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.015, cooling: 2.5 } },
+    { name: 'A hot rotor, probed by its lightest operator', p: { probe: 'lightest', radius: 3, ringTemp: 2, cooling: 2.5 } },
+    { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 2, pickupR: 90, cooling: 2.5 } },
+    { name: 'Three-state Potts model: its W current (3, 0)', p: { probe: 'primary', theory: 'minimal', series: 'D', m: 5, primary: 7, cooling: 2.5 } },
+    { name: 'The excited twist field τ of the four-state Potts model', p: { probe: 'primary', theory: 'orbifold', radius: 2, twist: 'tau', cooling: 2.5 } },
+    { name: 'The twist field σ in a warm orbifold: the lattice’s momenta round its note', p: { theory: 'orbifold', radius: 1.618034, probe: 'primary', twist: 'sigma', ringTemp: 1, cooling: 3 } },
+    { name: 'The Ising spin field in a warm ring: 7 × its note joins 1 and 9', p: { theory: 'minimal', series: 'A', m: 3, probe: 'lightest', ringTemp: 1.5, pulse: 0.03, cooling: 3 } },
+    { name: 'A cosine in a warm orbifold: its twisted sectors at whole Δ', p: { theory: 'orbifold', radius: 1.3, probe: 'primary', twist: 'untwisted', momentum: 1, winding: 1, ringTemp: 4, cooling: 3 } },
+    { name: 'The excited twist field τ, warm: a harmonic series a whole tone under its note', p: { theory: 'orbifold', radius: 2, probe: 'primary', twist: 'tau', ringTemp: 4, cooling: 3 } },
+  ]),
+  ...under('What each pickup reads', [
+    // the pickups' operators and what they read of them, and Pickups duplicated and mirrored (pickupsOf)
+    { name: 'A struck drum: the energy density’s odd lines on a node', p: { probe: 'energy', pickupR: 90, cooling: 2.5 } },
+    { name: 'T − T̄ on a turning ring: the momentum density', p: { probe: 'energy', rotation: 0.5, ringTemp: 1, pickupR: 0, earR: 'tmt', cooling: 2.5 } },
+    { name: 'ε on the Ising model: silent cold, heard warm', p: { probe: 'energy', theory: 'minimal', series: 'A', m: 3, ringTemp: 0.2, pickupR: 0, earR: 'eps', cooling: 2.5 } },
+    { name: 'The modulus at a pickup: momentum against winding', p: { probe: 'energy', radius: 1.618, ringTemp: 0.2, pickupR: 0, earR: 'mod', cooling: 2.5 } },
+    { name: 'A spinning vertex operator: ∂O left, ∂̄O right', p: { probe: 'primary', radius: 1.618, momentum: 1, winding: 1, pickupR: 0, readL: 'd', readR: 'db', cooling: 2.5 } },
+    { name: 'Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart', p: { probe: 'energy', pickupLink: 'mirrored', pickupL: 45, readL: 'd', ringTemp: 0.6, rotation: 0.4, cooling: 2.5 } },
+    { name: 'Duplicated pickups reading ∂O: each line turned opposite ways', p: { probe: 'energy', pickupLink: 'duplicate', pickupL: 30, readL: 'd', ringTemp: 0.6, cooling: 2.5 } },
+  ]),
+  ...under('Quenches', [
+    // let go from a boundary state; the last three slowed to hear the light cone (2dcft-engine.cpp
+    // quenchCorrelation) between pickups apart
+    { name: 'Quench: a brane on the circle', p: { probe: 'quench', radius: 2, energy: 4 } },
+    { name: 'Quench of the orbifold: twisted states join', p: { probe: 'quench', theory: 'orbifold', radius: 3, energy: 4 } },
+    { name: 'Quench of the tricritical Ising model', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 4, energy: 4 } },
+    { name: 'Quench of the ℤ₅ parafermions', p: { probe: 'quench', theory: 'parafermions', k: 5, energy: 4 } },
+    { name: 'Quench of Ising from its free boundary: no σ', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, cardyS: 2, energy: 4 } },
+    { name: 'Quench of the Potts model from its free boundary', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, cardyS: 2, energy: 4 } },
+    { name: 'Quench of the orbifold from its middle: even momenta', p: { probe: 'quench', theory: 'orbifold', radius: 2, braneAt: 90, energy: 4 } },
+    { name: 'Quench from a wrapped brane (Neumann)', p: { probe: 'quench', brane: 'neumann', radius: 1.2, energy: 4 } },
+    { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickupL: 90, pickupR: 90, lightCone: 1.5 } },
+    { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickupL: 90, pickupR: 90, lightCone: 2.5 } },
+    { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickupL: 60, pickupR: 60, lightCone: 2 } },
+  ]),
+  ...under('Flux and gauge', [
+    // a flux through the ring, and the circle gauged part of the way to its orbifold (2dcft-gauge.h)
+    { name: 'Half a flux quantum: the antiperiodic ring', p: { flux: 0.5, radius: 3 } },
+    { name: 'A quarter flux quantum: each momentum split', p: { flux: 0.25, radius: 3 } },
+    { name: 'Slide threads a flux through each key’s ring', p: { slideTo: 'flux', radius: 3 } },
+    { name: 'Gauge halfway at R = 1: the twisted strings come in two octaves down', p: { radius: 1, gauge: 0.5 } },
+    { name: 'The golden circle gauged all the way: its orbifold, on the circle’s note', p: { radius: 1.618034, gauge: 1 } },
+    { name: 'Gauge at the Kosterlitz–Thouless point: the twisted strings on the note', p: { radius: 2, gauge: 0.5 } },
+  ]),
+  ...under('Off criticality: a mass', [
+    // the free fermions with a mass
+    { name: 'Ising above T_c: one particle, moving round the ring', p: { theory: 'minimal', series: 'A', m: 3, mass: 1 } },
+    { name: 'Ising below T_c: its two ordered states tunnelling', p: { theory: 'minimal', series: 'A', m: 3, mass: -0.25 } },
+    { name: 'A massive Dirac fermion', p: { radius: 1.414214, mass: 1.5 } },
+    { name: 'Slide takes the Ising model through T_c', p: { theory: 'minimal', series: 'A', m: 3, mass: -1, slideTo: 'mass', cooling: 4 } },
+    { name: 'The Dirac fermion’s other mass: two vacua tunnelling', p: { radius: 1.414214, mass: -0.3 } },
+    { name: 'Slide threads a flux between the Dirac fermion’s two vacua', p: { radius: 1.414214, mass: -0.5, slideTo: 'flux', cooling: 4 } },
+  ]),
+  ...under('Open strips', [
+    // a boundary state at each end (2dcft-strip.h)
+    { name: 'Ising strip, spins up at one end and down at the other', p: { theory: 'minimal', series: 'A', m: 3, shape: 'strip', cardySB: 3 } },
+    { name: 'Ising strip, free at both ends', p: { theory: 'minimal', series: 'A', m: 3, shape: 'strip', cardySA: 2, cardySB: 2 } },
+    { name: 'Potts strip between two fixed states', p: { theory: 'minimal', series: 'D', m: 5, shape: 'strip', cardySB: 3 } },
+    { name: 'Tricritical Ising strip, (1, 2) to (2, 2)', p: { theory: 'minimal', series: 'A', m: 4, shape: 'strip', cardySA: 2, cardyRB: 2, cardySB: 2 } },
+    { name: 'A string stretched between two branes', p: { shape: 'strip', braneAtB: 72 } },
+    { name: 'A string held at one end, free at the other', p: { radius: 2.2, shape: 'strip', braneB: 'neumann' } },
+  ]),
+  ...under('The S-dual channel', [
+    // Channel (2dcft-engine.h Ring), the torus turned on its side
+    { name: 'S-dual Ising: a hard strike heard cold, brightening as it cools', p: { theory: 'minimal', series: 'A', m: 3, channel: 'dual', cooling: 4 } },
+    { name: 'S-dual icosahedral: a cold ring heard hot', p: { theory: 'isolated', isolated: 'icosahedral', channel: 'dual', energy: 16 } },
+    { name: 'S-dual quench: the strip with the brane at both ends', p: { radius: 1.618034, probe: 'quench', channel: 'dual' } },
+    { name: 'S-dual Potts strip, free at both ends: its quench', p: { theory: 'minimal', series: 'D', m: 5, shape: 'strip', cardySA: 2, cardySB: 2, channel: 'dual' } },
+  ]),
+  ...under('Any c: black holes', [
+    // the generic theory (2dcft-generic.h) either side of the Hawking–Page point, kT = 1/2π ≈ 0.159,
+    // and Λ, the vacuum's next operator (2dcft-lambda.h), whose sound c shapes
+    { name: 'Generic c = 1000 just under Hawking–Page: thermal AdS, no note', p: { theory: 'generic', charge: 1000, ringTemp: 0.15, cooling: 3 } },
+    { name: 'Generic c = 1000 just over Hawking–Page: a black hole, the note comes in', p: { theory: 'generic', charge: 1000, ringTemp: 0.17, cooling: 3 } },
+    { name: 'Generic c = 1 at Hawking–Page: vacuum and black hole even', p: { theory: 'generic', charge: 1, ringTemp: 0.16, cooling: 3 } },
+    { name: 'Λ at c = 1: bright, its 6th harmonic loudest', p: { theory: 'generic', charge: 1, probe: 'lambda', cooling: 3 } },
+    { name: 'Λ at c = 1000: darker, nearly T + T̄’s', p: { theory: 'generic', charge: 1000, probe: 'lambda', cooling: 3 } },
+    { name: 'Λ at c = 1000 just over Hawking–Page: the black hole brings the note in', p: { theory: 'generic', charge: 1000, probe: 'lambda', ringTemp: 0.17, cooling: 3 } },
+  ]),
 ];

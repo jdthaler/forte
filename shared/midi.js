@@ -386,16 +386,25 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
  * its volume and expression pedals the page's output level, a program change a preset. With
  * shift (a device's), the keys move by the player's Octave and Transpose (keyShift); a note-off
  * and its poly pressure go where its note-on went. A song has fitted itself to the keys already.
+ * All Notes Off comes out as the note-offs it stands for, Reset All Controllers with its pedals up and
+ * its bend and pressure at rest first.
  * A device's (device, as shift by default) volume pedal moves the page's Volume control (volumePedal).
  *   const input = createInput(send, controllers, { shift, device })
  *   input.take(data)   one message
- *   input.letGo()      the source went away: its notes and pedals let go, its levels full again
+ *   input.letGo()      the source went away: its notes and pedals let go, its bend and pressure at
+ *                      rest, its levels full again
  */
 export function createInput(send, controllers = {}, { shift = false, device = shift } = {}) {
   // notes: 'channel:key' → the key it plays (−1 when moved past MIDI's 0…127); pedals: 'channel:cc'; held: cc
-  const notes = new Map(), pedals = new Set(), held = new Set();
+  // bent, pressed: the channels whose bend and pressure are off their rest
+  const notes = new Map(), pedals = new Set(), held = new Set(), bent = new Set(), pressed = new Set();
   const mine = (cc) => Object.hasOwn(controllers, cc); // the instrument's own
   const moved = () => (shift ? keyShift() : 0);
+  const rest = (ch) => {
+    for (const pc of [...pedals]) { const [c, cc] = pc.split(':').map(Number); if (c === ch) { pedals.delete(pc); send([0xb0 | ch, cc, 0]); } }
+    if (bent.delete(ch)) send([0xe0 | ch, 0, 64]);
+    if (pressed.delete(ch)) send([0xd0 | ch, 0]);
+  };
   return {
     take(data) {
       if (data[0] === 0xf0) return; // SysEx: a RISE's settings, which shared/rise.js reads itself
@@ -406,7 +415,14 @@ export function createInput(send, controllers = {}, { shift = false, device = sh
       if (cmd === 0xc0) choosePreset(d1);
       if (cmd === 0xb0 && d1 === 7 && device && volumeTo && !mine(7)) volumeTo(d2); // the page's Volume control moves with the pedal
       else if (cmd === 0xb0 && (d1 === 7 || d1 === 11) && !mine(d1)) { setLevel(d1, d2); if (d2 < 127) held.add(d1); else held.delete(d1); }
-      if (cmd === 0xb0 && d1 === 121) { for (const cc of [7, 11]) if (!mine(cc)) setLevel(cc, 127); held.clear(); } // Reset All Controllers
+      if (cmd === 0xb0 && d1 === 121) { // Reset All Controllers: the levels full, the channel's pedals up, its bend and pressure at rest
+        for (const cc of [7, 11]) if (!mine(cc)) setLevel(cc, 127);
+        held.clear();
+        rest(ch);
+      }
+      // All Notes Off: the channel's keys come up, and a pedal still down goes on holding what it holds (some
+      // keyboards send it each time the last key comes up). All Sound Off (120) silences everything.
+      if (cmd === 0xb0 && d1 === 123) { for (const [n, k] of [...notes]) if (+n.split(':')[0] === ch) { notes.delete(n); if (k >= 0) send([0x90 | ch, k, 0]); } return; }
       if (cmd === 0x90 && d2 > 0 && !mayPlay()) { needClick(); return; }
       if (cmd === 0x90 && d2 > 0) {
         if (notes.has(nk)) off(0x80 | ch, 0);
@@ -421,14 +437,18 @@ export function createInput(send, controllers = {}, { shift = false, device = sh
         data = [st, k, d2];
       }
       else if (cmd === 0xb0 && (d1 === 64 || d1 === 66 || d1 === 67)) { if (d2 >= 64) pedals.add(`${ch}:${d1}`); else pedals.delete(`${ch}:${d1}`); }
-      else if (cmd === 0xb0 && (d1 === 120 || d1 === 123)) { notes.clear(); pedals.clear(); }
+      else if (cmd === 0xb0 && d1 === 120) { notes.clear(); pedals.clear(); }
+      else if (cmd === 0xe0) { if (d1 === 0 && d2 === 64) bent.delete(ch); else bent.add(ch); }
+      else if (cmd === 0xd0) { if (d1) pressed.add(ch); else pressed.delete(ch); }
       send(data);
     },
     letGo() {
       for (const [nk, k] of notes) if (k >= 0) send([0x80 | +nk.split(':')[0], k, 0]);
       for (const pc of pedals) { const [ch, cc] = pc.split(':').map(Number); send([0xb0 | ch, cc, 0]); }
+      for (const ch of bent) send([0xe0 | ch, 0, 64]);
+      for (const ch of pressed) send([0xd0 | ch, 0]);
       for (const cc of held) setLevel(cc, 127); // a volume pedal unplugged heel down: full again
-      notes.clear(); pedals.clear(); held.clear();
+      notes.clear(); pedals.clear(); held.clear(); bent.clear(); pressed.clear();
     },
   };
 }

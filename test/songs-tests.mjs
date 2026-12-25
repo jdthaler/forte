@@ -101,6 +101,20 @@ await test('a song\'s messages are cleaned as a keyboard\'s: a re-strike lets go
   assert.deepEqual(sent, [[0x90, 60, 90], [0x80, 60, 0], [0x90, 60, 70], [0xb0, 64, 127], [0x90, 64, 80], [0x80, 64, 0], [0x80, 60, 0], [0xb0, 64, 0]]);
 });
 
+await test('All Notes Off lets the channel\'s keys up and leaves the pedal; All Sound Off goes on to the page; Reset All Controllers puts pedals, bend and pressure at rest', () => {
+  const sent = [], input = createInput((d) => sent.push([...d]));
+  const got = (...msgs) => { sent.length = 0; for (const m of msgs) input.take(m); return sent.map((d) => [...d]); };
+  got([0xb0, 64, 127], [0x90, 60, 90], [0x90, 64, 90], [0x91, 67, 90]);
+  assert.deepEqual(got([0xb0, 123, 0]), [[0x90, 60, 0], [0x90, 64, 0]]); // channel 2's note and the pedal stay
+  assert.deepEqual(got([0x80, 60, 0]), []);                              // already up
+  assert.deepEqual(got([0xb0, 120, 0]), [[0xb0, 120, 0]]);
+  got([0xb0, 64, 127], [0xb0, 66, 127], [0xe0, 0, 96], [0xd0, 50], [0xb1, 64, 127]);
+  assert.deepEqual(got([0xb0, 121, 0]), [[0xb0, 64, 0], [0xb0, 66, 0], [0xe0, 0, 64], [0xd0, 0], [0xb0, 121, 0]]); // its channel's alone
+  assert.deepEqual(got([0xb0, 121, 0]), [[0xb0, 121, 0]]);               // nothing left to put at rest
+  got([0xe0, 0, 96]); sent.length = 0; input.letGo();                    // unplugged with the wheel up and channel 2's pedal down
+  assert.deepEqual(sent, [[0xb1, 64, 0], [0xe0, 0, 64]]);
+});
+
 await test('a song doesn\'t follow the player\'s Octave and Transpose (it fits itself); a device does', () => {
   setShift({ octave: -2, transpose: 3 });
   try {

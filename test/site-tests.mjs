@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { INSTRUMENTS, SECTIONS, FILTERS, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
-import { words, hits, matches, correct } from '../shared/search.js';
+import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage } from '../tools/release.mjs';
@@ -338,6 +338,9 @@ test('the front page\'s search finds words by their start, without case or accen
   assert.deepEqual(find('flame organ'), ['pyrophone'], 'every word');
   assert.equal(find('').length, INSTRUMENTS.filter((i) => i.ready).length, 'nothing typed: everything');
   assert.ok(find('phenomena').includes('blackhole'), 'its section');
+  assert.deepEqual(find('glockenspiel'), ['celesta'], 'another name for it (ALSO)');
+  assert.ok(find('theremin').includes('ondes') && find('church').includes('pipes') && find('dark matter').includes('abracadabra'), 'what is close to it, where it is heard, what it is for');
+  for (const id of Object.keys(ALSO)) assert.ok(INSTRUMENTS.some((i) => i.id === id), `ALSO.${id} (shared/search.js) is no instrument`);
   const strings = find('', new Map([['vibrates', new Set(['strings'])]]));
   assert.ok(strings.includes('piano') && !strings.includes('pipes'), 'a filter');
   const either = find('', new Map([['vibrates', new Set(['strings', 'air'])], ['notes', new Set(['hold'])]]));
@@ -355,7 +358,8 @@ test('the front page\'s search forgives a slip in a longer word, but only when t
   assert.deepEqual(find('karmen'), ['gongs'], 'a short word, one letter');
   assert.ok(find('tubluar').includes('tubular'), 'two letters swapped');
   assert.deepEqual(find('xyzzy'), [], 'nothing near: nothing');
-  assert.deepEqual(find('theremin'), [], 'eight letters: one slip only');
+  assert.deepEqual(find('saxaphon'), [], 'eight letters: one slip only');
+  assert.deepEqual(find('glockenspeil'), ['celesta'], 'a slip in a word no card shows');
   assert.deepEqual(correct(words('organ glas'), list), ['organ', 'glas'], 'words that find something stay as they are');
   assert.deepEqual(correct(words('ogn'), list), ['ogn'], 'under four letters: as typed');
   assert.deepEqual(hits('Harpsichord', correct(words('harpsicord'), list)), [[0, 11]], 'the word it was taken for is marked');
@@ -684,6 +688,10 @@ for (const i of ready) {
     assert.ok(strip.some((p) => p.id === 'volume'), 'volume');
     assert.ok(strip.length <= 3, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
+  });
+  test(`${i.name}: the presets under one heading are together`, () => {
+    const runs = mod.PRESETS.map((pr) => pr.group ?? '').filter((g, k, all) => g && g !== all[k - 1]);
+    assert.deepEqual(runs, [...new Set(runs)], 'a program change and the menus follow the list’s order');
   });
   test(`${i.name}: presets use real parameters, with values in range`, () => {
     const params = new Map(mod.GROUPS.flatMap((g) => g.params).map((p) => [p.id, p]));

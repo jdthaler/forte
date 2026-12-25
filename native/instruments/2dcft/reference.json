@@ -1438,8 +1438,309 @@
    }
   },
   {
-   "name": "preset: Energy density on the vacuum: a missing fundamental",
+   "name": "preset: Primaries: the Ising model’s three keys, 𝟙, σ and ε",
    "preset": 22,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.11,
+    "rms": -31.55,
+    "env": [
+     -25.61,
+     -26.72,
+     -27.92,
+     -29.09,
+     -30.22,
+     -31.33,
+     -32.41,
+     -33.46,
+     -34.48,
+     -35.48,
+     -40.08,
+     -48.88,
+     -56.35,
+     -63.23,
+     -69.83,
+     -76.31
+    ],
+    "partial": 1319.976,
+    "centroid": 1431,
+    "decay": -11.08
+   }
+  },
+  {
+   "name": "preset: Primaries: the tricritical Ising model’s six keys",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.11,
+    "rms": -31.55,
+    "env": [
+     -25.61,
+     -26.72,
+     -27.92,
+     -29.09,
+     -30.22,
+     -31.33,
+     -32.41,
+     -33.46,
+     -34.48,
+     -35.48,
+     -40.08,
+     -48.88,
+     -56.35,
+     -63.23,
+     -69.83,
+     -76.31
+    ],
+    "partial": 1319.976,
+    "centroid": 1431,
+    "decay": -11.08
+   }
+  },
+  {
+   "name": "preset: Primaries: the three-state Potts model’s ten keys",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.11,
+    "rms": -31.55,
+    "env": [
+     -25.61,
+     -26.72,
+     -27.92,
+     -29.09,
+     -30.22,
+     -31.33,
+     -32.41,
+     -33.46,
+     -34.48,
+     -35.48,
+     -40.08,
+     -48.88,
+     -56.35,
+     -63.23,
+     -69.83,
+     -76.31
+    ],
+    "partial": 1319.976,
+    "centroid": 1431,
+    "decay": -11.08
+   }
+  },
+  {
+   "name": "preset: Primaries: the circle at R² = 3/2, seven keys",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.11,
+    "rms": -31.55,
+    "env": [
+     -25.61,
+     -26.72,
+     -27.92,
+     -29.09,
+     -30.22,
+     -31.33,
+     -32.41,
+     -33.46,
+     -34.48,
+     -35.48,
+     -40.08,
+     -48.88,
+     -56.35,
+     -63.23,
+     -69.83,
+     -76.31
+    ],
+    "partial": 1319.976,
+    "centroid": 1431,
+    "decay": -11.08
+   }
+  },
+  {
+   "name": "preset: Primaries: Ising², six keys",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.11,
+    "rms": -31.55,
+    "env": [
+     -25.61,
+     -26.72,
+     -27.92,
+     -29.09,
+     -30.22,
+     -31.33,
+     -32.41,
+     -33.46,
+     -34.48,
+     -35.48,
+     -40.08,
+     -48.88,
+     -56.35,
+     -63.23,
+     -69.83,
+     -76.31
+    ],
+    "partial": 1319.976,
+    "centroid": 1431,
+    "decay": -11.08
+   }
+  },
+  {
+   "name": "preset: Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.82,
+    "rms": -31.27,
+    "env": [
+     -25.63,
+     -26.66,
+     -27.76,
+     -28.82,
+     -29.85,
+     -30.84,
+     -31.79,
+     -32.71,
+     -33.59,
+     -34.44,
+     -38.28,
+     -44.69,
+     -49.4,
+     -53.33,
+     -56.87,
+     -60.23
+    ],
+    "partial": 880.04,
+    "centroid": 1209,
+    "decay": -9.9
+   }
+  },
+  {
+   "name": "preset: Primaries at the golden radius: a keyboard without end",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.11,
+    "rms": -31.55,
+    "env": [
+     -25.61,
+     -26.72,
+     -27.92,
+     -29.09,
+     -30.22,
+     -31.33,
+     -32.41,
+     -33.46,
+     -34.48,
+     -35.48,
+     -40.08,
+     -48.88,
+     -56.35,
+     -63.23,
+     -69.83,
+     -76.31
+    ],
+    "partial": 1319.976,
+    "centroid": 1431,
+    "decay": -11.08
+   }
+  },
+  {
+   "name": "preset: Energy density on the vacuum: a missing fundamental",
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -1482,7 +1783,7 @@
   },
   {
    "name": "preset: Energy density on a warm ring",
-   "preset": 23,
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -1525,7 +1826,7 @@
   },
   {
    "name": "preset: The modulus on a warm circle: spins apart",
-   "preset": 24,
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -1568,7 +1869,7 @@
   },
   {
    "name": "preset: Lightest operator at R = 1: odd harmonics",
-   "preset": 25,
+   "preset": 32,
    "seconds": 1.6,
    "events": [
     [
@@ -1611,7 +1912,7 @@
   },
   {
    "name": "preset: Twist field of Ising²",
-   "preset": 26,
+   "preset": 33,
    "seconds": 1.6,
    "events": [
     [
@@ -1654,7 +1955,7 @@
   },
   {
    "name": "preset: A hot rotor, probed by its lightest operator",
-   "preset": 27,
+   "preset": 34,
    "seconds": 1.6,
    "events": [
     [
@@ -1696,352 +1997,8 @@
    }
   },
   {
-   "name": "preset: Quench: a brane on the circle",
-   "preset": 28,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -16.55,
-    "rms": -28.07,
-    "env": [
-     -25.28,
-     -25.48,
-     -25.75,
-     -26.06,
-     -26.34,
-     -26.63,
-     -26.9,
-     -27.23,
-     -27.49,
-     -27.79,
-     -29.43,
-     -32.6,
-     -35.78,
-     -39.01,
-     -42.16,
-     -45.33
-    ],
-    "partial": 1046.544,
-    "centroid": 2535,
-    "decay": -2.89
-   }
-  },
-  {
-   "name": "preset: Quench of the orbifold: twisted states join",
-   "preset": 29,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -16.99,
-    "rms": -28.07,
-    "env": [
-     -25.29,
-     -25.5,
-     -25.75,
-     -26.02,
-     -26.36,
-     -26.65,
-     -26.89,
-     -27.21,
-     -27.52,
-     -27.77,
-     -29.42,
-     -32.64,
-     -35.77,
-     -38.98,
-     -42.17,
-     -45.34
-    ],
-    "partial": 588.641,
-    "centroid": 1302,
-    "decay": -2.9
-   }
-  },
-  {
-   "name": "preset: Quench of the tricritical Ising model",
-   "preset": 30,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.93,
-    "rms": -28.07,
-    "env": [
-     -25.29,
-     -25.47,
-     -25.76,
-     -26.06,
-     -26.33,
-     -26.65,
-     -26.89,
-     -27.22,
-     -27.5,
-     -27.75,
-     -29.46,
-     -32.59,
-     -35.79,
-     -39.01,
-     -42.16,
-     -45.33
-    ],
-    "partial": 697.699,
-    "centroid": 3179,
-    "decay": -2.9
-   }
-  },
-  {
-   "name": "preset: Quench of the ℤ₅ parafermions",
-   "preset": 31,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -16.76,
-    "rms": -28.06,
-    "env": [
-     -25.26,
-     -25.48,
-     -25.78,
-     -26.07,
-     -26.35,
-     -26.64,
-     -26.9,
-     -27.2,
-     -27.48,
-     -27.74,
-     -29.46,
-     -32.62,
-     -35.84,
-     -39.04,
-     -42.2,
-     -45.36
-    ],
-    "partial": 392.427,
-    "centroid": 2235,
-    "decay": -2.84
-   }
-  },
-  {
-   "name": "preset: Quench of Ising from its free boundary: no σ",
-   "preset": 32,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -18.72,
-    "rms": -28.07,
-    "env": [
-     -25.3,
-     -25.49,
-     -25.77,
-     -26.05,
-     -26.34,
-     -26.63,
-     -26.92,
-     -27.21,
-     -27.5,
-     -27.78,
-     -29.43,
-     -32.61,
-     -35.8,
-     -38.98,
-     -42.16,
-     -45.35
-    ],
-    "partial": 2093.031,
-    "centroid": 5118,
-    "decay": -2.88
-   }
-  },
-  {
-   "name": "preset: Quench of the Potts model from its free boundary",
-   "preset": 33,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -19.62,
-    "rms": -28.07,
-    "env": [
-     -25.29,
-     -25.48,
-     -25.77,
-     -26.05,
-     -26.34,
-     -26.63,
-     -26.92,
-     -27.21,
-     -27.5,
-     -27.79,
-     -29.43,
-     -32.61,
-     -35.8,
-     -38.98,
-     -42.17,
-     -45.35
-    ],
-    "partial": 1569.718,
-    "centroid": 3539,
-    "decay": -2.89
-   }
-  },
-  {
-   "name": "preset: Quench of the orbifold from its middle: even momenta",
-   "preset": 34,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -18.92,
-    "rms": -28.07,
-    "env": [
-     -25.29,
-     -25.47,
-     -25.76,
-     -26.05,
-     -26.34,
-     -26.62,
-     -26.92,
-     -27.21,
-     -27.49,
-     -27.79,
-     -29.43,
-     -32.61,
-     -35.8,
-     -38.99,
-     -42.16,
-     -45.35
-    ],
-    "partial": 1046.544,
-    "centroid": 2689,
-    "decay": -2.89
-   }
-  },
-  {
-   "name": "preset: Quench from a wrapped brane (Neumann)",
-   "preset": 35,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -16.78,
-    "rms": -28.07,
-    "env": [
-     -25.3,
-     -25.47,
-     -25.78,
-     -26.05,
-     -26.34,
-     -26.63,
-     -26.93,
-     -27.22,
-     -27.49,
-     -27.79,
-     -29.42,
-     -32.61,
-     -35.8,
-     -38.98,
-     -42.17,
-     -45.35
-    ],
-    "partial": 542.539,
-    "centroid": 2580,
-    "decay": -2.89
-   }
-  },
-  {
    "name": "preset: The SU(2) current J⁺ on a warm ring at R = 1",
-   "preset": 36,
+   "preset": 35,
    "seconds": 1.6,
    "events": [
     [
@@ -2084,7 +2041,7 @@
   },
   {
    "name": "preset: Three-state Potts model: its W current (3, 0)",
-   "preset": 37,
+   "preset": 36,
    "seconds": 1.6,
    "events": [
     [
@@ -2127,7 +2084,7 @@
   },
   {
    "name": "preset: The excited twist field τ of the four-state Potts model",
-   "preset": 38,
+   "preset": 37,
    "seconds": 1.6,
    "events": [
     [
@@ -2169,7 +2126,50 @@
    }
   },
   {
-   "name": "preset: Half a flux quantum: the antiperiodic ring",
+   "name": "preset: The twist field σ in a warm orbifold: the lattice’s momenta round its note",
+   "preset": 38,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.31,
+    "rms": -25.39,
+    "env": [
+     -23.43,
+     -23.46,
+     -23.69,
+     -23.66,
+     -23.89,
+     -24.06,
+     -24.04,
+     -24.31,
+     -24.42,
+     -24.44,
+     -25.92,
+     -28.4,
+     -30.82,
+     -33.36,
+     -35.41,
+     -37.59
+    ],
+    "partial": 261.672,
+    "centroid": 309,
+    "decay": -1.32
+   }
+  },
+  {
+   "name": "preset: The Ising spin field in a warm ring: 7 × its note joins 1 and 9",
    "preset": 39,
    "seconds": 1.6,
    "events": [
@@ -2186,33 +2186,33 @@
     ]
    ],
    "summary": {
-    "peak": -15.16,
-    "rms": -26.3,
+    "peak": -18.15,
+    "rms": -26.04,
     "env": [
-     -23.53,
-     -23.71,
-     -23.99,
-     -24.29,
-     -24.58,
-     -24.86,
+     -23.57,
+     -23.75,
+     -23.97,
+     -24.22,
+     -24.44,
+     -24.61,
+     -24.82,
+     -25.02,
      -25.16,
-     -25.45,
-     -25.73,
-     -26.03,
-     -27.66,
-     -30.85,
-     -34.04,
-     -37.21,
-     -40.42,
-     -43.58
+     -25.34,
+     -26.94,
+     -29.96,
+     -33.03,
+     -36.09,
+     -39.09,
+     -42.15
     ],
-    "partial": 1569.714,
-    "centroid": 4254,
-    "decay": -2.9
+    "partial": 261.672,
+    "centroid": 891,
+    "decay": -2.03
    }
   },
   {
-   "name": "preset: A quarter flux quantum: each momentum split",
+   "name": "preset: A cosine in a warm orbifold: its twisted sectors at whole Δ",
    "preset": 40,
    "seconds": 1.6,
    "events": [
@@ -2229,33 +2229,33 @@
     ]
    ],
    "summary": {
-    "peak": -12.96,
-    "rms": -26.3,
+    "peak": -12.53,
+    "rms": -27.59,
     "env": [
-     -23.52,
-     -23.7,
-     -24,
-     -24.3,
-     -24.54,
-     -24.88,
-     -25.17,
-     -25.44,
-     -25.75,
-     -26,
-     -27.69,
-     -30.85,
-     -34.03,
-     -37.24,
-     -40.38,
-     -43.56
+     -24.11,
+     -24.45,
+     -24.83,
+     -25.39,
+     -25.7,
+     -26.06,
+     -26.49,
+     -26.99,
+     -27.3,
+     -27.59,
+     -30.8,
+     -36.44,
+     -40.58,
+     -43.95,
+     -46.82,
+     -49.21
     ],
-    "partial": 784.855,
-    "centroid": 4094,
-    "decay": -2.92
+    "partial": 687.928,
+    "centroid": 666,
+    "decay": -4.1
    }
   },
   {
-   "name": "preset: Slide threads a flux through each key’s ring",
+   "name": "preset: The excited twist field τ, warm: a harmonic series a whole tone under its note",
    "preset": 41,
    "seconds": 1.6,
    "events": [
@@ -2272,722 +2272,34 @@
     ]
    ],
    "summary": {
-    "peak": -14.37,
-    "rms": -26.3,
-    "env": [
-     -23.53,
-     -23.71,
-     -24,
-     -24.29,
-     -24.59,
-     -24.86,
-     -25.16,
-     -25.44,
-     -25.74,
-     -26.02,
-     -27.69,
-     -30.83,
-     -34.04,
-     -37.24,
-     -40.39,
-     -43.58
-    ],
-    "partial": 1046.544,
-    "centroid": 4092,
-    "decay": -2.89
-   }
-  },
-  {
-   "name": "preset: Ising above T_c: one particle, moving round the ring",
-   "preset": 42,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -11.36,
-    "rms": -26.51,
-    "env": [
-     -23.66,
-     -24.19,
-     -24.17,
-     -24.69,
-     -24.7,
-     -25.29,
-     -25.2,
-     -25.78,
-     -25.67,
-     -26.24,
-     -27.64,
-     -30.79,
-     -34.01,
-     -37.1,
-     -40.27,
-     -43.52
-    ],
-    "partial": 763.633,
-    "centroid": 1518,
-    "decay": -2.44
-   }
-  },
-  {
-   "name": "preset: Ising below T_c: its two ordered states tunnelling",
-   "preset": 43,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -13.31,
-    "rms": -26.37,
-    "env": [
-     -23.63,
-     -23.8,
-     -24.08,
-     -24.38,
-     -24.64,
-     -24.92,
-     -25.22,
-     -25.49,
-     -25.77,
-     -26.07,
-     -27.68,
-     -30.84,
-     -34.04,
-     -37.24,
-     -40.38,
-     -43.59
-    ],
-    "partial": 8594.88,
-    "centroid": 9173,
-    "decay": -2.81
-   }
-  },
-  {
-   "name": "preset: A massive Dirac fermion",
-   "preset": 44,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -11.56,
-    "rms": -26.37,
-    "env": [
-     -23.5,
-     -23.82,
-     -24.16,
-     -24.47,
-     -24.57,
-     -24.87,
-     -25.41,
-     -25.43,
-     -25.82,
-     -26.04,
-     -27.58,
-     -30.78,
-     -34.17,
-     -37.26,
-     -40.24,
-     -43.63
-    ],
-    "partial": 645.776,
-    "centroid": 1125,
-    "decay": -2.79
-   }
-  },
-  {
-   "name": "preset: Slide takes the Ising model through T_c",
-   "preset": 45,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -27.96,
-    "rms": -31.71,
-    "env": [
-     -31.08,
-     -30.99,
-     -30.95,
-     -30.98,
-     -30.99,
-     -30.95,
-     -30.98,
-     -30.99,
-     -30.96,
-     -30.98,
-     -30.99,
-     -30.96,
-     -31.86,
-     -34.81,
-     -37.77,
-     -40.8
-    ],
-    "partial": 261.672,
-    "centroid": 262,
-    "decay": 0.01
-   }
-  },
-  {
-   "name": "preset: The Dirac fermion’s other mass: two vacua tunnelling",
-   "preset": 46,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -14.17,
-    "rms": -26.3,
-    "env": [
-     -23.52,
-     -23.71,
-     -24.01,
-     -24.28,
-     -24.58,
-     -24.87,
-     -25.15,
-     -25.45,
-     -25.74,
-     -26.02,
-     -27.66,
-     -30.86,
-     -34.05,
-     -37.2,
-     -40.41,
-     -43.61
-    ],
-    "partial": 4883.612,
-    "centroid": 5896,
-    "decay": -2.89
-   }
-  },
-  {
-   "name": "preset: Slide threads a flux between the Dirac fermion’s two vacua",
-   "preset": 47,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.02,
-    "rms": -25.72,
-    "env": [
-     -23.88,
-     -23.87,
-     -23.97,
-     -24.07,
-     -24.16,
-     -24.27,
-     -24.36,
-     -24.46,
-     -24.56,
-     -24.66,
-     -26.02,
-     -28.85,
-     -31.8,
-     -34.76,
-     -37.8,
-     -40.81
-    ],
-    "partial": 17131.508,
-    "centroid": 13068,
-    "decay": -0.98
-   }
-  },
-  {
-   "name": "preset: Ising strip, spins up at one end and down at the other",
-   "preset": 48,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
     "peak": -13.74,
-    "rms": -26.3,
+    "rms": -29.1,
     "env": [
-     -23.52,
-     -23.72,
-     -24.01,
-     -24.26,
-     -24.57,
-     -24.87,
-     -25.14,
-     -25.46,
-     -25.75,
-     -26.01,
-     -27.66,
-     -30.85,
-     -34.02,
-     -37.25,
-     -40.43,
-     -43.6
-    ],
-    "partial": 1046.544,
-    "centroid": 2450,
-    "decay": -2.9
-   }
-  },
-  {
-   "name": "preset: Ising strip, free at both ends",
-   "preset": 49,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -13.3,
-    "rms": -26.3,
-    "env": [
-     -23.53,
-     -23.71,
-     -23.99,
-     -24.3,
-     -24.59,
-     -24.83,
-     -25.17,
-     -25.44,
-     -25.72,
-     -26.04,
-     -27.67,
-     -30.83,
-     -34.04,
-     -37.22,
-     -40.42,
-     -43.57
-    ],
-    "partial": 784.855,
-    "centroid": 2920,
-    "decay": -2.88
-   }
-  },
-  {
-   "name": "preset: Potts strip between two fixed states",
-   "preset": 50,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -13.47,
-    "rms": -26.3,
-    "env": [
-     -23.52,
-     -23.72,
-     -24.02,
-     -24.26,
-     -24.58,
-     -24.87,
-     -25.14,
-     -25.47,
-     -25.76,
-     -26.01,
-     -27.67,
-     -30.84,
-     -34.01,
-     -37.25,
-     -40.43,
-     -43.6
-    ],
-    "partial": 1046.544,
-    "centroid": 2140,
-    "decay": -2.91
-   }
-  },
-  {
-   "name": "preset: Tricritical Ising strip, (1, 2) to (2, 2)",
-   "preset": 51,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.23,
-    "rms": -26.3,
-    "env": [
-     -23.52,
-     -23.69,
-     -24.01,
-     -24.31,
-     -24.58,
-     -24.82,
-     -25.17,
-     -25.46,
-     -25.74,
-     -26.02,
-     -27.65,
-     -30.87,
-     -34.02,
-     -37.23,
-     -40.4,
-     -43.58
-    ],
-    "partial": 1962.147,
-    "centroid": 2724,
-    "decay": -2.91
-   }
-  },
-  {
-   "name": "preset: A string stretched between two branes",
-   "preset": 52,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -11.68,
-    "rms": -26.31,
-    "env": [
-     -23.58,
-     -23.68,
-     -24.03,
-     -24.27,
-     -24.59,
-     -24.9,
-     -25.14,
-     -25.45,
      -25.67,
-     -26.08,
-     -27.66,
-     -30.91,
-     -33.97,
-     -37.18,
-     -40.48,
-     -43.6
+     -26.06,
+     -26.41,
+     -26.87,
+     -27.23,
+     -27.65,
+     -27.93,
+     -28.37,
+     -28.88,
+     -29.12,
+     -31.91,
+     -37.34,
+     -41.44,
+     -44.62,
+     -47.46,
+     -50.05
     ],
-    "partial": 784.855,
-    "centroid": 1961,
-    "decay": -2.85
-   }
-  },
-  {
-   "name": "preset: A string held at one end, free at the other",
-   "preset": 53,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -16.51,
-    "rms": -26.3,
-    "env": [
-     -23.5,
-     -23.72,
-     -24,
-     -24.3,
-     -24.56,
-     -24.85,
-     -25.17,
-     -25.46,
-     -25.74,
-     -26.03,
-     -27.62,
-     -30.88,
-     -34.07,
-     -37.22,
-     -40.4,
-     -43.6
-    ],
-    "partial": 784.855,
-    "centroid": 2293,
-    "decay": -2.9
-   }
-  },
-  {
-   "name": "preset: S-dual Ising: a hard strike heard cold, brightening as it cools",
-   "preset": 54,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -20.27,
-    "rms": -25.35,
-    "env": [
-     -23.44,
-     -23.45,
-     -23.52,
-     -23.66,
-     -23.78,
-     -23.85,
-     -23.99,
-     -24.11,
-     -24.18,
-     -24.31,
-     -25.79,
-     -28.76,
-     -31.79,
-     -34.81,
-     -37.78,
-     -40.79
-    ],
-    "partial": 261.672,
-    "centroid": 263,
-    "decay": -1.09
-   }
-  },
-  {
-   "name": "preset: S-dual icosahedral: a cold ring heard hot",
-   "preset": 55,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -8.45,
-    "rms": -22.18,
-    "env": [
-     -19.25,
-     -19.47,
-     -19.73,
-     -20.03,
-     -20.31,
-     -20.62,
-     -20.88,
-     -21.19,
-     -21.47,
-     -21.77,
-     -23.65,
-     -29.48,
-     -39.12,
-     -48.89,
-     -52.11,
-     -55.29
-    ],
-    "partial": 1635.19,
-    "centroid": 2961,
-    "decay": -2.88
-   }
-  },
-  {
-   "name": "preset: S-dual quench: the strip with the brane at both ends",
-   "preset": 56,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -20.27,
-    "rms": -26.3,
-    "env": [
-     -23.52,
-     -23.71,
-     -24.02,
-     -24.27,
-     -24.58,
-     -24.89,
-     -25.14,
-     -25.44,
-     -25.76,
-     -26.01,
-     -27.67,
-     -30.86,
-     -34.02,
-     -37.21,
-     -40.44,
-     -43.64
-    ],
-    "partial": 261.672,
-    "centroid": 262,
-    "decay": -2.9
-   }
-  },
-  {
-   "name": "preset: S-dual Potts strip, free at both ends: its quench",
-   "preset": 57,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -20.28,
-    "rms": -26.3,
-    "env": [
-     -23.53,
-     -23.71,
-     -24,
-     -24.29,
-     -24.58,
-     -24.87,
-     -25.16,
-     -25.45,
-     -25.74,
-     -26.02,
-     -27.67,
-     -30.85,
-     -34.04,
-     -37.22,
-     -40.41,
-     -43.59
-    ],
-    "partial": 1569.714,
-    "centroid": 1570,
-    "decay": -2.9
+    "partial": 697.699,
+    "centroid": 776,
+    "decay": -3.95
    }
   },
   {
    "name": "preset: A struck drum: the energy density’s odd lines on a node",
-   "preset": 58,
+   "preset": 42,
    "seconds": 1.6,
    "events": [
     [
@@ -3030,7 +2342,7 @@
   },
   {
    "name": "preset: T − T̄ on a turning ring: the momentum density",
-   "preset": 59,
+   "preset": 43,
    "seconds": 1.6,
    "events": [
     [
@@ -3073,7 +2385,7 @@
   },
   {
    "name": "preset: ε on the Ising model: silent cold, heard warm",
-   "preset": 60,
+   "preset": 44,
    "seconds": 1.6,
    "events": [
     [
@@ -3116,7 +2428,7 @@
   },
   {
    "name": "preset: The modulus at a pickup: momentum against winding",
-   "preset": 61,
+   "preset": 45,
    "seconds": 1.6,
    "events": [
     [
@@ -3159,7 +2471,7 @@
   },
   {
    "name": "preset: A spinning vertex operator: ∂O left, ∂̄O right",
-   "preset": 62,
+   "preset": 46,
    "seconds": 1.6,
    "events": [
     [
@@ -3198,6 +2510,694 @@
     "partial": 1133.734,
     "centroid": 1186,
     "decay": -5.62
+   }
+  },
+  {
+   "name": "preset: Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart",
+   "preset": 47,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.71,
+    "rms": -29.32,
+    "env": [
+     -25.1,
+     -25.67,
+     -26.28,
+     -26.86,
+     -27.46,
+     -27.98,
+     -28.59,
+     -29.16,
+     -29.7,
+     -30.21,
+     -34.2,
+     -41.02,
+     -45.86,
+     -49.73,
+     -53.14,
+     -56.46
+    ],
+    "partial": 1046.544,
+    "centroid": 1208,
+    "decay": -5.75
+   }
+  },
+  {
+   "name": "preset: Duplicated pickups reading ∂O: each line turned opposite ways",
+   "preset": 48,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.61,
+    "rms": -27.65,
+    "env": [
+     -23.68,
+     -24.17,
+     -24.72,
+     -25.26,
+     -25.76,
+     -26.29,
+     -26.82,
+     -27.31,
+     -27.78,
+     -28.25,
+     -31.96,
+     -37.97,
+     -42.23,
+     -45.78,
+     -49.08,
+     -52.26
+    ],
+    "partial": 1308.124,
+    "centroid": 1295,
+    "decay": -5.17
+   }
+  },
+  {
+   "name": "preset: Quench: a brane on the circle",
+   "preset": 49,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.55,
+    "rms": -28.07,
+    "env": [
+     -25.28,
+     -25.48,
+     -25.75,
+     -26.06,
+     -26.34,
+     -26.63,
+     -26.9,
+     -27.23,
+     -27.49,
+     -27.79,
+     -29.43,
+     -32.6,
+     -35.78,
+     -39.01,
+     -42.16,
+     -45.33
+    ],
+    "partial": 1046.544,
+    "centroid": 2535,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: Quench of the orbifold: twisted states join",
+   "preset": 50,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.99,
+    "rms": -28.07,
+    "env": [
+     -25.29,
+     -25.5,
+     -25.75,
+     -26.02,
+     -26.36,
+     -26.65,
+     -26.89,
+     -27.21,
+     -27.52,
+     -27.77,
+     -29.42,
+     -32.64,
+     -35.77,
+     -38.98,
+     -42.17,
+     -45.34
+    ],
+    "partial": 588.641,
+    "centroid": 1302,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: Quench of the tricritical Ising model",
+   "preset": 51,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.93,
+    "rms": -28.07,
+    "env": [
+     -25.29,
+     -25.47,
+     -25.76,
+     -26.06,
+     -26.33,
+     -26.65,
+     -26.89,
+     -27.22,
+     -27.5,
+     -27.75,
+     -29.46,
+     -32.59,
+     -35.79,
+     -39.01,
+     -42.16,
+     -45.33
+    ],
+    "partial": 697.699,
+    "centroid": 3179,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: Quench of the ℤ₅ parafermions",
+   "preset": 52,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.76,
+    "rms": -28.06,
+    "env": [
+     -25.26,
+     -25.48,
+     -25.78,
+     -26.07,
+     -26.35,
+     -26.64,
+     -26.9,
+     -27.2,
+     -27.48,
+     -27.74,
+     -29.46,
+     -32.62,
+     -35.84,
+     -39.04,
+     -42.2,
+     -45.36
+    ],
+    "partial": 392.427,
+    "centroid": 2235,
+    "decay": -2.84
+   }
+  },
+  {
+   "name": "preset: Quench of Ising from its free boundary: no σ",
+   "preset": 53,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.72,
+    "rms": -28.07,
+    "env": [
+     -25.3,
+     -25.49,
+     -25.77,
+     -26.05,
+     -26.34,
+     -26.63,
+     -26.92,
+     -27.21,
+     -27.5,
+     -27.78,
+     -29.43,
+     -32.61,
+     -35.8,
+     -38.98,
+     -42.16,
+     -45.35
+    ],
+    "partial": 2093.031,
+    "centroid": 5118,
+    "decay": -2.88
+   }
+  },
+  {
+   "name": "preset: Quench of the Potts model from its free boundary",
+   "preset": 54,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.62,
+    "rms": -28.07,
+    "env": [
+     -25.29,
+     -25.48,
+     -25.77,
+     -26.05,
+     -26.34,
+     -26.63,
+     -26.92,
+     -27.21,
+     -27.5,
+     -27.79,
+     -29.43,
+     -32.61,
+     -35.8,
+     -38.98,
+     -42.17,
+     -45.35
+    ],
+    "partial": 1569.718,
+    "centroid": 3539,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: Quench of the orbifold from its middle: even momenta",
+   "preset": 55,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.92,
+    "rms": -28.07,
+    "env": [
+     -25.29,
+     -25.47,
+     -25.76,
+     -26.05,
+     -26.34,
+     -26.62,
+     -26.92,
+     -27.21,
+     -27.49,
+     -27.79,
+     -29.43,
+     -32.61,
+     -35.8,
+     -38.99,
+     -42.16,
+     -45.35
+    ],
+    "partial": 1046.544,
+    "centroid": 2689,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: Quench from a wrapped brane (Neumann)",
+   "preset": 56,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.78,
+    "rms": -28.07,
+    "env": [
+     -25.3,
+     -25.47,
+     -25.78,
+     -26.05,
+     -26.34,
+     -26.63,
+     -26.93,
+     -27.22,
+     -27.49,
+     -27.79,
+     -29.42,
+     -32.61,
+     -35.8,
+     -38.98,
+     -42.17,
+     -45.35
+    ],
+    "partial": 542.539,
+    "centroid": 2580,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: Light cone: a brane let go, heard from opposite sides",
+   "preset": 57,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.64,
+    "rms": -28.06,
+    "env": [
+     -25.29,
+     -25.46,
+     -25.76,
+     -26.06,
+     -26.33,
+     -26.63,
+     -26.91,
+     -27.21,
+     -27.5,
+     -27.79,
+     -29.42,
+     -32.61,
+     -35.8,
+     -38.99,
+     -42.17,
+     -45.34
+    ],
+    "partial": 1046.544,
+    "centroid": 2340,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: Light cone: a soft Ising quench, its front slow and wide",
+   "preset": 58,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.77,
+    "rms": -34.08,
+    "env": [
+     -31.31,
+     -31.48,
+     -31.78,
+     -32.09,
+     -32.34,
+     -32.64,
+     -32.96,
+     -33.21,
+     -33.51,
+     -33.83,
+     -35.43,
+     -38.62,
+     -41.84,
+     -44.99,
+     -48.18,
+     -51.4
+    ],
+    "partial": 261.672,
+    "centroid": 478,
+    "decay": -2.89
+   }
+  },
+  {
+   "name": "preset: Light cone: a hard Potts quench, its front sharp",
+   "preset": 59,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.48,
+    "rms": -22.06,
+    "env": [
+     -19.31,
+     -19.48,
+     -19.76,
+     -20.05,
+     -20.33,
+     -20.62,
+     -20.9,
+     -21.18,
+     -21.49,
+     -21.77,
+     -23.41,
+     -26.6,
+     -29.77,
+     -32.97,
+     -36.15,
+     -39.31
+    ],
+    "partial": 4185.972,
+    "centroid": 7735,
+    "decay": -2.86
+   }
+  },
+  {
+   "name": "preset: Half a flux quantum: the antiperiodic ring",
+   "preset": 60,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.16,
+    "rms": -26.3,
+    "env": [
+     -23.53,
+     -23.71,
+     -23.99,
+     -24.29,
+     -24.58,
+     -24.86,
+     -25.16,
+     -25.45,
+     -25.73,
+     -26.03,
+     -27.66,
+     -30.85,
+     -34.04,
+     -37.21,
+     -40.42,
+     -43.58
+    ],
+    "partial": 1569.714,
+    "centroid": 4254,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: A quarter flux quantum: each momentum split",
+   "preset": 61,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.96,
+    "rms": -26.3,
+    "env": [
+     -23.52,
+     -23.7,
+     -24,
+     -24.3,
+     -24.54,
+     -24.88,
+     -25.17,
+     -25.44,
+     -25.75,
+     -26,
+     -27.69,
+     -30.85,
+     -34.03,
+     -37.24,
+     -40.38,
+     -43.56
+    ],
+    "partial": 784.855,
+    "centroid": 4094,
+    "decay": -2.92
+   }
+  },
+  {
+   "name": "preset: Slide threads a flux through each key’s ring",
+   "preset": 62,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.37,
+    "rms": -26.3,
+    "env": [
+     -23.53,
+     -23.71,
+     -24,
+     -24.29,
+     -24.59,
+     -24.86,
+     -25.16,
+     -25.44,
+     -25.74,
+     -26.02,
+     -27.69,
+     -30.83,
+     -34.04,
+     -37.24,
+     -40.39,
+     -43.58
+    ],
+    "partial": 1046.544,
+    "centroid": 4092,
+    "decay": -2.89
    }
   },
   {
@@ -3330,7 +3330,7 @@
    }
   },
   {
-   "name": "preset: Light cone: a brane let go, heard from opposite sides",
+   "name": "preset: Ising above T_c: one particle, moving round the ring",
    "preset": 66,
    "seconds": 1.6,
    "events": [
@@ -3347,33 +3347,33 @@
     ]
    ],
    "summary": {
-    "peak": -16.64,
-    "rms": -28.06,
+    "peak": -11.36,
+    "rms": -26.51,
     "env": [
+     -23.66,
+     -24.19,
+     -24.17,
+     -24.69,
+     -24.7,
      -25.29,
-     -25.46,
-     -25.76,
-     -26.06,
-     -26.33,
-     -26.63,
-     -26.91,
-     -27.21,
-     -27.5,
-     -27.79,
-     -29.42,
-     -32.61,
-     -35.8,
-     -38.99,
-     -42.17,
-     -45.34
+     -25.2,
+     -25.78,
+     -25.67,
+     -26.24,
+     -27.64,
+     -30.79,
+     -34.01,
+     -37.1,
+     -40.27,
+     -43.52
     ],
-    "partial": 1046.544,
-    "centroid": 2340,
-    "decay": -2.9
+    "partial": 763.633,
+    "centroid": 1518,
+    "decay": -2.44
    }
   },
   {
-   "name": "preset: Light cone: a soft Ising quench, its front slow and wide",
+   "name": "preset: Ising below T_c: its two ordered states tunnelling",
    "preset": 67,
    "seconds": 1.6,
    "events": [
@@ -3390,33 +3390,33 @@
     ]
    ],
    "summary": {
-    "peak": -25.77,
-    "rms": -34.08,
+    "peak": -13.31,
+    "rms": -26.37,
     "env": [
-     -31.31,
-     -31.48,
-     -31.78,
-     -32.09,
-     -32.34,
-     -32.64,
-     -32.96,
-     -33.21,
-     -33.51,
-     -33.83,
-     -35.43,
-     -38.62,
-     -41.84,
-     -44.99,
-     -48.18,
-     -51.4
+     -23.63,
+     -23.8,
+     -24.08,
+     -24.38,
+     -24.64,
+     -24.92,
+     -25.22,
+     -25.49,
+     -25.77,
+     -26.07,
+     -27.68,
+     -30.84,
+     -34.04,
+     -37.24,
+     -40.38,
+     -43.59
     ],
-    "partial": 261.672,
-    "centroid": 478,
-    "decay": -2.89
+    "partial": 8594.88,
+    "centroid": 9173,
+    "decay": -2.81
    }
   },
   {
-   "name": "preset: Light cone: a hard Potts quench, its front sharp",
+   "name": "preset: A massive Dirac fermion",
    "preset": 68,
    "seconds": 1.6,
    "events": [
@@ -3433,33 +3433,33 @@
     ]
    ],
    "summary": {
-    "peak": -9.48,
-    "rms": -22.06,
+    "peak": -11.56,
+    "rms": -26.37,
     "env": [
-     -19.31,
-     -19.48,
-     -19.76,
-     -20.05,
-     -20.33,
-     -20.62,
-     -20.9,
-     -21.18,
-     -21.49,
-     -21.77,
-     -23.41,
-     -26.6,
-     -29.77,
-     -32.97,
-     -36.15,
-     -39.31
+     -23.5,
+     -23.82,
+     -24.16,
+     -24.47,
+     -24.57,
+     -24.87,
+     -25.41,
+     -25.43,
+     -25.82,
+     -26.04,
+     -27.58,
+     -30.78,
+     -34.17,
+     -37.26,
+     -40.24,
+     -43.63
     ],
-    "partial": 4185.972,
-    "centroid": 7735,
-    "decay": -2.86
+    "partial": 645.776,
+    "centroid": 1125,
+    "decay": -2.79
    }
   },
   {
-   "name": "preset: The twist field σ in a warm orbifold: the lattice’s momenta round its note",
+   "name": "preset: Slide takes the Ising model through T_c",
    "preset": 69,
    "seconds": 1.6,
    "events": [
@@ -3476,33 +3476,33 @@
     ]
    ],
    "summary": {
-    "peak": -17.31,
-    "rms": -25.39,
+    "peak": -27.96,
+    "rms": -31.71,
     "env": [
-     -23.43,
-     -23.46,
-     -23.69,
-     -23.66,
-     -23.89,
-     -24.06,
-     -24.04,
-     -24.31,
-     -24.42,
-     -24.44,
-     -25.92,
-     -28.4,
-     -30.82,
-     -33.36,
-     -35.41,
-     -37.59
+     -31.08,
+     -30.99,
+     -30.95,
+     -30.98,
+     -30.99,
+     -30.95,
+     -30.98,
+     -30.99,
+     -30.96,
+     -30.98,
+     -30.99,
+     -30.96,
+     -31.86,
+     -34.81,
+     -37.77,
+     -40.8
     ],
     "partial": 261.672,
-    "centroid": 309,
-    "decay": -1.32
+    "centroid": 262,
+    "decay": 0.01
    }
   },
   {
-   "name": "preset: The Ising spin field in a warm ring: 7 × its note joins 1 and 9",
+   "name": "preset: The Dirac fermion’s other mass: two vacua tunnelling",
    "preset": 70,
    "seconds": 1.6,
    "events": [
@@ -3519,33 +3519,33 @@
     ]
    ],
    "summary": {
-    "peak": -18.15,
-    "rms": -26.04,
+    "peak": -14.17,
+    "rms": -26.3,
     "env": [
-     -23.57,
-     -23.75,
-     -23.97,
-     -24.22,
-     -24.44,
-     -24.61,
-     -24.82,
-     -25.02,
-     -25.16,
-     -25.34,
-     -26.94,
-     -29.96,
-     -33.03,
-     -36.09,
-     -39.09,
-     -42.15
+     -23.52,
+     -23.71,
+     -24.01,
+     -24.28,
+     -24.58,
+     -24.87,
+     -25.15,
+     -25.45,
+     -25.74,
+     -26.02,
+     -27.66,
+     -30.86,
+     -34.05,
+     -37.2,
+     -40.41,
+     -43.61
     ],
-    "partial": 261.672,
-    "centroid": 891,
-    "decay": -2.03
+    "partial": 4883.612,
+    "centroid": 5896,
+    "decay": -2.89
    }
   },
   {
-   "name": "preset: A cosine in a warm orbifold: its twisted sectors at whole Δ",
+   "name": "preset: Slide threads a flux between the Dirac fermion’s two vacua",
    "preset": 71,
    "seconds": 1.6,
    "events": [
@@ -3562,33 +3562,33 @@
     ]
    ],
    "summary": {
-    "peak": -12.53,
-    "rms": -27.59,
+    "peak": -15.02,
+    "rms": -25.72,
     "env": [
-     -24.11,
-     -24.45,
-     -24.83,
-     -25.39,
-     -25.7,
-     -26.06,
-     -26.49,
-     -26.99,
-     -27.3,
-     -27.59,
-     -30.8,
-     -36.44,
-     -40.58,
-     -43.95,
-     -46.82,
-     -49.21
+     -23.88,
+     -23.87,
+     -23.97,
+     -24.07,
+     -24.16,
+     -24.27,
+     -24.36,
+     -24.46,
+     -24.56,
+     -24.66,
+     -26.02,
+     -28.85,
+     -31.8,
+     -34.76,
+     -37.8,
+     -40.81
     ],
-    "partial": 687.928,
-    "centroid": 666,
-    "decay": -4.1
+    "partial": 17131.508,
+    "centroid": 13068,
+    "decay": -0.98
    }
   },
   {
-   "name": "preset: The excited twist field τ, warm: a harmonic series a whole tone under its note",
+   "name": "preset: Ising strip, spins up at one end and down at the other",
    "preset": 72,
    "seconds": 1.6,
    "events": [
@@ -3606,33 +3606,420 @@
    ],
    "summary": {
     "peak": -13.74,
-    "rms": -29.1,
+    "rms": -26.3,
     "env": [
-     -25.67,
-     -26.06,
-     -26.41,
-     -26.87,
-     -27.23,
-     -27.65,
-     -27.93,
-     -28.37,
-     -28.88,
-     -29.12,
-     -31.91,
-     -37.34,
-     -41.44,
-     -44.62,
-     -47.46,
-     -50.05
+     -23.52,
+     -23.72,
+     -24.01,
+     -24.26,
+     -24.57,
+     -24.87,
+     -25.14,
+     -25.46,
+     -25.75,
+     -26.01,
+     -27.66,
+     -30.85,
+     -34.02,
+     -37.25,
+     -40.43,
+     -43.6
     ],
-    "partial": 697.699,
-    "centroid": 776,
-    "decay": -3.95
+    "partial": 1046.544,
+    "centroid": 2450,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: Ising strip, free at both ends",
+   "preset": 73,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.3,
+    "rms": -26.3,
+    "env": [
+     -23.53,
+     -23.71,
+     -23.99,
+     -24.3,
+     -24.59,
+     -24.83,
+     -25.17,
+     -25.44,
+     -25.72,
+     -26.04,
+     -27.67,
+     -30.83,
+     -34.04,
+     -37.22,
+     -40.42,
+     -43.57
+    ],
+    "partial": 784.855,
+    "centroid": 2920,
+    "decay": -2.88
+   }
+  },
+  {
+   "name": "preset: Potts strip between two fixed states",
+   "preset": 74,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.47,
+    "rms": -26.3,
+    "env": [
+     -23.52,
+     -23.72,
+     -24.02,
+     -24.26,
+     -24.58,
+     -24.87,
+     -25.14,
+     -25.47,
+     -25.76,
+     -26.01,
+     -27.67,
+     -30.84,
+     -34.01,
+     -37.25,
+     -40.43,
+     -43.6
+    ],
+    "partial": 1046.544,
+    "centroid": 2140,
+    "decay": -2.91
+   }
+  },
+  {
+   "name": "preset: Tricritical Ising strip, (1, 2) to (2, 2)",
+   "preset": 75,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.23,
+    "rms": -26.3,
+    "env": [
+     -23.52,
+     -23.69,
+     -24.01,
+     -24.31,
+     -24.58,
+     -24.82,
+     -25.17,
+     -25.46,
+     -25.74,
+     -26.02,
+     -27.65,
+     -30.87,
+     -34.02,
+     -37.23,
+     -40.4,
+     -43.58
+    ],
+    "partial": 1962.147,
+    "centroid": 2724,
+    "decay": -2.91
+   }
+  },
+  {
+   "name": "preset: A string stretched between two branes",
+   "preset": 76,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.68,
+    "rms": -26.31,
+    "env": [
+     -23.58,
+     -23.68,
+     -24.03,
+     -24.27,
+     -24.59,
+     -24.9,
+     -25.14,
+     -25.45,
+     -25.67,
+     -26.08,
+     -27.66,
+     -30.91,
+     -33.97,
+     -37.18,
+     -40.48,
+     -43.6
+    ],
+    "partial": 784.855,
+    "centroid": 1961,
+    "decay": -2.85
+   }
+  },
+  {
+   "name": "preset: A string held at one end, free at the other",
+   "preset": 77,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.51,
+    "rms": -26.3,
+    "env": [
+     -23.5,
+     -23.72,
+     -24,
+     -24.3,
+     -24.56,
+     -24.85,
+     -25.17,
+     -25.46,
+     -25.74,
+     -26.03,
+     -27.62,
+     -30.88,
+     -34.07,
+     -37.22,
+     -40.4,
+     -43.6
+    ],
+    "partial": 784.855,
+    "centroid": 2293,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: S-dual Ising: a hard strike heard cold, brightening as it cools",
+   "preset": 78,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.27,
+    "rms": -25.35,
+    "env": [
+     -23.44,
+     -23.45,
+     -23.52,
+     -23.66,
+     -23.78,
+     -23.85,
+     -23.99,
+     -24.11,
+     -24.18,
+     -24.31,
+     -25.79,
+     -28.76,
+     -31.79,
+     -34.81,
+     -37.78,
+     -40.79
+    ],
+    "partial": 261.672,
+    "centroid": 263,
+    "decay": -1.09
+   }
+  },
+  {
+   "name": "preset: S-dual icosahedral: a cold ring heard hot",
+   "preset": 79,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.45,
+    "rms": -22.18,
+    "env": [
+     -19.25,
+     -19.47,
+     -19.73,
+     -20.03,
+     -20.31,
+     -20.62,
+     -20.88,
+     -21.19,
+     -21.47,
+     -21.77,
+     -23.65,
+     -29.48,
+     -39.12,
+     -48.89,
+     -52.11,
+     -55.29
+    ],
+    "partial": 1635.19,
+    "centroid": 2961,
+    "decay": -2.88
+   }
+  },
+  {
+   "name": "preset: S-dual quench: the strip with the brane at both ends",
+   "preset": 80,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.27,
+    "rms": -26.3,
+    "env": [
+     -23.52,
+     -23.71,
+     -24.02,
+     -24.27,
+     -24.58,
+     -24.89,
+     -25.14,
+     -25.44,
+     -25.76,
+     -26.01,
+     -27.67,
+     -30.86,
+     -34.02,
+     -37.21,
+     -40.44,
+     -43.64
+    ],
+    "partial": 261.672,
+    "centroid": 262,
+    "decay": -2.9
+   }
+  },
+  {
+   "name": "preset: S-dual Potts strip, free at both ends: its quench",
+   "preset": 81,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.28,
+    "rms": -26.3,
+    "env": [
+     -23.53,
+     -23.71,
+     -24,
+     -24.29,
+     -24.58,
+     -24.87,
+     -25.16,
+     -25.45,
+     -25.74,
+     -26.02,
+     -27.67,
+     -30.85,
+     -34.04,
+     -37.22,
+     -40.41,
+     -43.59
+    ],
+    "partial": 1569.714,
+    "centroid": 1570,
+    "decay": -2.9
    }
   },
   {
    "name": "preset: Generic c = 1000 just under Hawking–Page: thermal AdS, no note",
-   "preset": 73,
+   "preset": 82,
    "seconds": 1.6,
    "events": [
     [
@@ -3675,7 +4062,7 @@
   },
   {
    "name": "preset: Generic c = 1000 just over Hawking–Page: a black hole, the note comes in",
-   "preset": 74,
+   "preset": 83,
    "seconds": 1.6,
    "events": [
     [
@@ -3718,7 +4105,7 @@
   },
   {
    "name": "preset: Generic c = 1 at Hawking–Page: vacuum and black hole even",
-   "preset": 75,
+   "preset": 84,
    "seconds": 1.6,
    "events": [
     [
@@ -3760,94 +4147,8 @@
    }
   },
   {
-   "name": "preset: Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart",
-   "preset": 76,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.71,
-    "rms": -29.32,
-    "env": [
-     -25.1,
-     -25.67,
-     -26.28,
-     -26.86,
-     -27.46,
-     -27.98,
-     -28.59,
-     -29.16,
-     -29.7,
-     -30.21,
-     -34.2,
-     -41.02,
-     -45.86,
-     -49.73,
-     -53.14,
-     -56.46
-    ],
-    "partial": 1046.544,
-    "centroid": 1208,
-    "decay": -5.75
-   }
-  },
-  {
-   "name": "preset: Duplicated pickups reading ∂O: each line turned opposite ways",
-   "preset": 77,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.61,
-    "rms": -27.65,
-    "env": [
-     -23.68,
-     -24.17,
-     -24.72,
-     -25.26,
-     -25.76,
-     -26.29,
-     -26.82,
-     -27.31,
-     -27.78,
-     -28.25,
-     -31.96,
-     -37.97,
-     -42.23,
-     -45.78,
-     -49.08,
-     -52.26
-    ],
-    "partial": 1308.124,
-    "centroid": 1295,
-    "decay": -5.17
-   }
-  },
-  {
    "name": "preset: Λ at c = 1: bright, its 6th harmonic loudest",
-   "preset": 78,
+   "preset": 85,
    "seconds": 1.6,
    "events": [
     [
@@ -3890,7 +4191,7 @@
   },
   {
    "name": "preset: Λ at c = 1000: darker, nearly T + T̄’s",
-   "preset": 79,
+   "preset": 86,
    "seconds": 1.6,
    "events": [
     [
@@ -3933,7 +4234,7 @@
   },
   {
    "name": "preset: Λ at c = 1000 just over Hawking–Page: the black hole brings the note in",
-   "preset": 80,
+   "preset": 87,
    "seconds": 1.6,
    "events": [
     [
@@ -3972,307 +4273,6 @@
     "partial": 784.855,
     "centroid": 777,
     "decay": -5.65
-   }
-  },
-  {
-   "name": "preset: Primaries: the Ising model’s three keys, 𝟙, σ and ε",
-   "preset": 81,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.11,
-    "rms": -31.55,
-    "env": [
-     -25.61,
-     -26.72,
-     -27.92,
-     -29.09,
-     -30.22,
-     -31.33,
-     -32.41,
-     -33.46,
-     -34.48,
-     -35.48,
-     -40.08,
-     -48.88,
-     -56.35,
-     -63.23,
-     -69.83,
-     -76.31
-    ],
-    "partial": 1319.976,
-    "centroid": 1431,
-    "decay": -11.08
-   }
-  },
-  {
-   "name": "preset: Primaries: the tricritical Ising model’s six keys",
-   "preset": 82,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.11,
-    "rms": -31.55,
-    "env": [
-     -25.61,
-     -26.72,
-     -27.92,
-     -29.09,
-     -30.22,
-     -31.33,
-     -32.41,
-     -33.46,
-     -34.48,
-     -35.48,
-     -40.08,
-     -48.88,
-     -56.35,
-     -63.23,
-     -69.83,
-     -76.31
-    ],
-    "partial": 1319.976,
-    "centroid": 1431,
-    "decay": -11.08
-   }
-  },
-  {
-   "name": "preset: Primaries: the three-state Potts model’s ten keys",
-   "preset": 83,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.11,
-    "rms": -31.55,
-    "env": [
-     -25.61,
-     -26.72,
-     -27.92,
-     -29.09,
-     -30.22,
-     -31.33,
-     -32.41,
-     -33.46,
-     -34.48,
-     -35.48,
-     -40.08,
-     -48.88,
-     -56.35,
-     -63.23,
-     -69.83,
-     -76.31
-    ],
-    "partial": 1319.976,
-    "centroid": 1431,
-    "decay": -11.08
-   }
-  },
-  {
-   "name": "preset: Primaries: the circle at R² = 3/2, seven keys",
-   "preset": 84,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.11,
-    "rms": -31.55,
-    "env": [
-     -25.61,
-     -26.72,
-     -27.92,
-     -29.09,
-     -30.22,
-     -31.33,
-     -32.41,
-     -33.46,
-     -34.48,
-     -35.48,
-     -40.08,
-     -48.88,
-     -56.35,
-     -63.23,
-     -69.83,
-     -76.31
-    ],
-    "partial": 1319.976,
-    "centroid": 1431,
-    "decay": -11.08
-   }
-  },
-  {
-   "name": "preset: Primaries: Ising², six keys",
-   "preset": 85,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.11,
-    "rms": -31.55,
-    "env": [
-     -25.61,
-     -26.72,
-     -27.92,
-     -29.09,
-     -30.22,
-     -31.33,
-     -32.41,
-     -33.46,
-     -34.48,
-     -35.48,
-     -40.08,
-     -48.88,
-     -56.35,
-     -63.23,
-     -69.83,
-     -76.31
-    ],
-    "partial": 1319.976,
-    "centroid": 1431,
-    "decay": -11.08
-   }
-  },
-  {
-   "name": "preset: Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε",
-   "preset": 86,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.82,
-    "rms": -31.27,
-    "env": [
-     -25.63,
-     -26.66,
-     -27.76,
-     -28.82,
-     -29.85,
-     -30.84,
-     -31.79,
-     -32.71,
-     -33.59,
-     -34.44,
-     -38.28,
-     -44.69,
-     -49.4,
-     -53.33,
-     -56.87,
-     -60.23
-    ],
-    "partial": 880.04,
-    "centroid": 1209,
-    "decay": -9.9
-   }
-  },
-  {
-   "name": "preset: Primaries at the golden radius: a keyboard without end",
-   "preset": 87,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -15.11,
-    "rms": -31.55,
-    "env": [
-     -25.61,
-     -26.72,
-     -27.92,
-     -29.09,
-     -30.22,
-     -31.33,
-     -32.41,
-     -33.46,
-     -34.48,
-     -35.48,
-     -40.08,
-     -48.88,
-     -56.35,
-     -63.23,
-     -69.83,
-     -76.31
-    ],
-    "partial": 1319.976,
-    "centroid": 1431,
-    "decay": -11.08
    }
   }
  ]
