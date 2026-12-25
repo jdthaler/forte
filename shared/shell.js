@@ -288,16 +288,22 @@ export function createShell(cfg) {
     const closed = cfg.compass && !shell.P[cfg.compass.param] && key >= RANGE[0] && key <= RANGE[1];
     toast(rangeWarning(key, LO, HI, { ...(midi && shiftOf()), open: closed ? ALL.find((p) => p.id === cfg.compass.param)?.label : '' }));
   }
+  // the keys held that play nothing (past the ends, or without a name) and how many hands hold each:
+  // the keyboard marks them, so a player sees where their hands are
+  const quiet = new Map();
+  function hush(key) { quiet.set(key, (quiet.get(key) || 0) + 1); shell.keys.silent(key, true); }
   // own: the note's own expression (MPE), posted just before it; without, a key that had some
   // starts plain again; midi: from a MIDI key
   // hard: the strike, 0…1, where vel is in the engine's units
   const velocityP = ALL.find((p) => p.id === 'velocity');
   async function down(key, vel, own, midi = false, hard = velocityP ? sliderAt(velocityP, vel) : vel) {
-    if (key < LO || key > HI) { outside(key, midi); return; }
-    if (named && !named.has(key)) { toast(cfg.silentKey?.(shell.P, key) ?? 'This key plays nothing with these settings.'); return; }
+    if (key < LO || key > HI) { hush(key); outside(key, midi); return; }
+    if (named && !named.has(key)) { hush(key); toast(cfg.silentKey?.(shell.P, key) ?? 'This key plays nothing with these settings.'); return; }
     if (cfg.holdHint) pressedAt.set(key, performance.now());
     latched.delete(key); sost.strike(key);
-    sounding.set(key, (sounding.get(key) || 0) + 1);
+    // (hands already on it, silent until a setting gave it a sound, hold its note too)
+    sounding.set(key, (sounding.get(key) || 0) + (quiet.get(key) || 0) + 1);
+    if (quiet.delete(key)) shell.keys.silent(key, false);
     shell.keys.set(key, true);
     if (shell.audio) shell.startAudio(); // resumes a suspended context; no await, so order is kept
     else try { await shell.startAudio(); } catch { return; }
@@ -307,7 +313,14 @@ export function createShell(cfg) {
     cfg.onNoteOn?.(key, vel);
   }
   function up(key, velocity) { // velocity: a MIDI note-off's release velocity (0..1), if it sent one
-    if (!sounding.has(key)) { moves.lift(key); return; } // a key that never sounded (past the ends, or silent): Hold mustn't latch it
+    if (quiet.has(key)) { // a key that never sounded (past the ends, or silent): Hold mustn't latch it
+      const n = quiet.get(key) - 1;
+      if (n > 0) { quiet.set(key, n); return; }
+      quiet.delete(key); shell.keys.silent(key, false);
+      if (!sounding.has(key)) moves.lift(key);
+      return;
+    }
+    if (!sounding.has(key)) { moves.lift(key); return; } // (Panic let it go already)
     const n = (sounding.get(key) || 0) - 1;
     if (n > 0) { sounding.set(key, n); return; }
     sounding.delete(key);
@@ -346,7 +359,7 @@ export function createShell(cfg) {
     cfg.onSustain?.(on);
   }
   // Panic lets go of everything, the pedal (and Latch) included
-  shell.panic = () => { sounding.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); moves.panic(); cfg.onPanic?.(); };
+  shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); moves.panic(); cfg.onPanic?.(); };
 
   // ---- computer keyboard -----------------------------------------------------
   const codeToKey = (code) => { let i = LOW.indexOf(code); if (i >= 0) return shell.base + i; i = HIGH.indexOf(code); return i >= 0 ? shell.base + 12 + i : null; };
@@ -640,6 +653,8 @@ export function createShell(cfg) {
     shell.keys.setBounds(LO, HI);
     for (const k of shell.activeKeys()) {
       if (k >= LO && k <= HI) continue;
+      const hands = sounding.get(k); // still on it, though it plays nothing now
+      if (hands) { quiet.set(k, hands); shell.keys.silent(k, true); }
       sounding.delete(k); latched.delete(k); sost.strike(k); shell.keys.set(k, false);
       shell.post({ type: 'noteOff', key: k }); cfg.onNoteOff?.(k);
     }

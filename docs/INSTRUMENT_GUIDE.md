@@ -216,7 +216,8 @@ stay in the page. `keyNames(P)` is for keys that are not all notes (2d CFTs' Pri
 a primary on each key): it returns the keys that play with the settings P, a Map from key to the
 name the key shows, and every other key is dimmed and plays nothing, a press on one toasting
 `silentKey(P, key)` (`shared/shell.js`, `shared/keyboard.js` names); the engine must stay silent
-on those keys too, for the plugins, whose window shows no names.
+on those keys too, for the plugins, whose window shows no names (`forte::Views`' `plays`,
+native/README.md, tells it which keys they are).
 
 ### Engine contract
 
@@ -538,7 +539,11 @@ and say which in the footer help.
   its length or from Pencil pressure). As many keys as fit the width at the
   chosen key size (− +), like GarageBand: ◀ ▶ move an octave, and an
   overview of the whole range, with the keys on screen framed, drags
-  anywhere. Then the `strip: true` parameters, each a small tile (a
+  anywhere. A key held that plays nothing (past the instrument's range or a
+  closed compass, one `keyNames` leaves out, a combination's between its
+  instruments' keys) is hatched and named, not lit, and named at the
+  keyboard's edge when it is off the screen (`silent`), so a player always
+  sees where their hands are. Then the `strip: true` parameters, each a small tile (a
   dropdown with a few short choices becomes a row of buttons), the key
   size and the pedal button, which presses Space. Where they don't fit on
   one line (a phone held upright, a tablet, a narrow window) the strip
