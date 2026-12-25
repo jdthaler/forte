@@ -23,6 +23,7 @@ export const INSTRUMENT = {
   mpe: { bend: 1, press: true, slide: true },
   glide: 'the finger rocking onto the key, as Press does: the note goes sharp', // what a note's own bend does
   aftertouch: 'the tangent presses harder: the note goes sharp', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: (x, P) => ({ press: P.press * (1 + 1.5 * x) }), glide: (s, P) => ({ press: P.press * (1 + 1.5 * Math.min(1, Math.max(0, s))) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the tangent leaves the strings', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['rate', 'listing', 'detune', 'press', 'bebung'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/clavichord), built as WebAssembly

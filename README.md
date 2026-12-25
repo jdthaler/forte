@@ -188,6 +188,30 @@ moves its control across the slider's whole range; a fader on a stop pulls
 it at halfway up. The first touch of each shows which control it moves. Pad Y
 is the mod wheel's control wherever the instrument has one.
 
+**Choosing what each moves:** on the pages, the *MPE and faders* group of the
+Controls (its toggle is off until you press it), and the RISE's panel beside
+its drawing, have a dropdown for each of the faders (1, 2, 3), the pad's X and
+Y, and Strike, Glide, Slide, Press and Lift. A fader takes any control of the
+instrument, slider, dropdown or stop, or nothing. A dimension does what the
+instrument gives it, for its own note (on the 2d CFTs' Slide, its ring's
+Rotation, Flux or Mass), or takes any slider for every note at once: from
+where the slider stands to the end you set under *As far as*, at the top of
+the key, six semitones of glide, the hardest strike, a full press or the
+fastest lift. Slide and Glide go as far the other way too. The newest finger
+leads, or for Press the one pressing hardest, and a slide or a glide stays
+where its last finger left it until the next note. Strike and Lift go on
+setting how loud a note is and how it ends. The choices are kept in the
+browser for each instrument, whatever preset is chosen, and hold on the
+Combinations page too; *Back to the instrument's own* undoes them all. (The
+plugins keep the instrument's own.)
+
+**Seeing it move:** while MPE has a slider away from where it is set, a bright
+line marks where, one for each finger that moves it alone, with the slot lit
+from the slider's cap to the line and the value beside it in white; the cap
+stays where you set it. It marks a dimension's chosen control, a note's own
+slide, and a press or a glide that comes to moving a control (more wind, a
+heavier bow).
+
 **Expression:** every instrument's Expression group has a switch for each
 of the five ways a key is played beyond which key it is, as a Seaboard names
 them: Strike (how hard it goes down), Glide (a note's own pitch bend), Slide
@@ -270,7 +294,7 @@ squeezed, the Breit-Wigner Keyboard's boost (up only: the state's energy is
 (its sidebands move; its pitch can't).
 
 **The RISE's panel:** while a Seaboard is plugged in, each page draws it in
-the MIDI devices drawer: its faders and pad with the controls they move and where they are,
+the MIDI devices drawer: its faders and pad with the controls they move (each a dropdown, as above) and where they are,
 its keywave with a dot for each finger (across: the key and its Glide; up:
 its Slide; size: its Press), and its five dimensions (Strike, Glide, Slide,
 Press and Lift), each lit as it comes in, with what it does on that

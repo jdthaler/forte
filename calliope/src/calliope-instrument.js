@@ -23,6 +23,7 @@ export const INSTRUMENT = {
   mpe: { bend: 12, slide: { param: 'travel', max: 0.5 } }, // MPE: a key's own bend slides its whistle shorter or longer; its slide holds its valve part open
   glide: 'its whistle slides shorter or longer, bell and cup together, so it stays in voice', // what a note's own bend does
   aftertouch: 'opens the reducing valve to the boiler: louder and a little sharper', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: { of: 'hardest', at: (x, P) => ({ raise: Math.max(P.raise, x) }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how the valve shuts: a slow lift lets it close gently, the note drooping as it dies; a fast one snaps it shut', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['pressure', 'line', 'held', 'travel', 'raise'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/calliope), built as WebAssembly

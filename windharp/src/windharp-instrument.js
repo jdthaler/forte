@@ -24,6 +24,7 @@ export const INSTRUMENT = {
   // felt more or less, as the Gustiness knob would there.
   mpe: { bend: 12, slide: { param: 'gust', max: 0.3 } },
   aftertouch: 'the wind blows harder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: (x, P) => ({ wind: P.wind * (1 + 0.5 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the shutter closes on the wind', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['gustTime', 'q', 'mass', 'gust', 'wind'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/windharp), built as WebAssembly

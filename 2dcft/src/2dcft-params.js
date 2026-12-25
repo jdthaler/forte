@@ -319,6 +319,9 @@ export const fluxOn = (P) => !opened(P) && !keyed(P) && theoryId(P) === 'circle'
 // slideTarget)
 export const slideTargets = (P) => ['spin', ...(fluxOn(P) ? ['flux'] : []), ...(massOn(P) ? ['mass'] : [])];
 export const slideTarget = (P) => (slideTargets(P).includes(P.slideTo) ? P.slideTo : 'spin');
+// … and where a slide that arrives as v, −0.6 … 0.6 of the Rotation (2dcft-instrument.js), has taken it: added to what the
+// control sets, up to 0.6 of v, half a flux quantum or 2 of the mass’s mL/2π (2dcft-engine.cpp slideSpin, slideFlux, slideMass)
+export const slideShows = (v, P) => ({ spin: { rotation: P.rotation + v }, flux: { flux: P.flux + (0.5 * v) / 0.6 }, mass: { mass: P.mass + (2 * v) / 0.6 } })[slideTarget(P)];
 // what a strike does: the probe, or heat where the theory lacks it (no modulus but on the c = 1 catalog; a quench
 // everywhere but T, O and I, whose boundary states are not built; nothing but heat under a mass or a Gauge)
 const struck = (P) => {
@@ -865,7 +868,7 @@ export const GROUPS = [
     ],
   },
   {
-    title: 'MPE',
+    title: 'MPE', // (the page has it as Slide’s own choices in MPE and faders: shared/moves.js; the plugin as a group)
     empty: 'On this theory a note’s own slide (MPE) turns its ring alone: sliding up the key one way, sliding down it the other, up to 60 % of v on top of the Rotation. On the circle, the Ising model and the Dirac point, A slide moves here chooses what else it can move: a flux through the ring, or the mass.',
     params: [
       { id: 'slideTo', label: 'A slide moves', type: 'select', def: 'spin', options: [['spin', 'Rotation: the ring turns'], ['flux', 'Flux: through the ring'], ['mass', 'Mass: off criticality']],
