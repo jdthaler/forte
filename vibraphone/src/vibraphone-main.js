@@ -125,9 +125,9 @@ animate(() => {
   ctx.lineWidth = 1;
   const xs = X(P.strike * g.L);
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - 2); ctx.lineTo(xs - 5, top - 11); ctx.lineTo(xs + 5, top - 11); ctx.closePath(); ctx.fill();
-  const damped = !(shell.sustain || P.pedalLock);
-  ctx.fillStyle = damped ? '#8a6d5a' : 'rgba(138,109,90,0.35)';
-  ctx.fillRect(X((1 - DAMPER_X) * g.L) - 4, top - (damped ? 5 : 10), 8, 4);
+  const lift = P.pedalLock ? 1 : shell.pedal; // how far off the bar the damper is
+  ctx.fillStyle = `rgba(138,109,90,${1 - 0.65 * lift})`;
+  ctx.fillRect(X((1 - DAMPER_X) * g.L) - 4, top - 5 - 5 * lift, 8, 4);
   // modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)
   const now = performance.now() / 1000, rowTop = yb + 22, rowH = (h - rowTop - 4) / 3;
   let amax = 1e-12;

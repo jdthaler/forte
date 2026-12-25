@@ -44,6 +44,7 @@ void VibraphoneEngine::Voice::start(VibraphoneEngine &eng, Data::Ref r, uint64_t
   top = eng.pick(NYQUIST * eng.fs, std::min(NYQUIST * eng.fs, 16000.0), std::min(NYQUIST * eng.fs, 12000.0));
   floor = eng.pick(1e-9, 1e-7, 1e-6);
   bent = eng.own.bendOf(key); // bent before it was struck
+  dampAt = d->w[(size_t)std::lround((1 - DAMPER_X) * (d->nx - 1))];
   coefs(eng);
 }
 
@@ -61,6 +62,14 @@ void VibraphoneEngine::Voice::coefs(const VibraphoneEngine &eng) {
     accOut[i] = om * om * d->out[i];
   }
   dampSet = damp;
+}
+
+// Each mode's amplitude under the damper: the fundamental's from its place and speed, the others'
+// from their recursions.
+double VibraphoneEngine::Voice::swing() const {
+  double s = qb * qb + vb * vb / K11;
+  for (int i = 1; i < N; i++) if (!cut[i]) { const double B = twoPoleAmplitude(q[i], q1[i], a1[i], a2[i]); s += d->dampW[i] * B * B; }
+  return std::fabs(dampAt) * std::sqrt(s);
 }
 
 // The resonator's state for the knobs as they stand (at the block's end).
@@ -399,8 +408,9 @@ void VibraphoneEngine::processBlock(float *L, float *R, int n) {
   const bool lock = P[p::pedalLock] != 0;
   for (int i = 0; i < nVoices; i++) {
     Voice *v = voices[i];
-    // the damper felt: on every bar not held by a key, unless the pedal is down
-    double want = v->released && !sustain && !lock ? 1 : 0;
+    // the damper felt: on every bar not held by a key, unless the pedal is down (part way, the part
+    // of it that still reaches the bar)
+    double want = v->released && !pedal.down() && !lock ? (pedal.part() ? pedal.grip(v->swing()) : 1) : 0;
     if (v->touchLeft > 0) { want += v->touch; v->touchLeft -= n; } // and a mallet's touch after a fast lift
     v->press.follow(v->released ? 0 : presses.of(v->key), n, fs); // Press: the bow (render)
     if (v->damp != want) v->damp = want > v->damp ? std::min(want, v->damp + dStep) : std::max(want, v->damp - dStep);

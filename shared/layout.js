@@ -603,7 +603,7 @@ function pedalParam(label, buttons) {
   head.append(el('span', 'forte-pedal-name', name), info);
   const keys = el('div', 'forte-pedal-pair');
   keys.append(...buttons);
-  const hint = el('div', 'hint', `${pedal ? `The ${label.toLowerCase()} pedal: the` : 'The'} same as holding the Space bar, or a MIDI sustain pedal (CC64). Press and hold it, or Latch it to keep it down until it is tapped again. It is the one above the keys too.`);
+  const hint = el('div', 'hint', `${pedal ? `The ${label.toLowerCase()} pedal: the` : 'The'} same as holding the Space bar, or a MIDI sustain pedal (CC64). Press and hold it, or Latch it to keep it down until it is tapped again. It is the one above the keys too.${document.body.dataset.partPedal === undefined ? '' : ' A continuous MIDI pedal plays part way down too: the felts only just touch, and a note dies away slowly under them.'}`);
   info.addEventListener('click', () => { info.setAttribute('aria-expanded', String(p.classList.toggle('hint-open'))); unfocus(info); });
   p.append(head, keys, hint);
   return p;
@@ -1293,8 +1293,9 @@ export function attachKeyboard(kb) {
       };
       // the pedal follows the page: Space, a MIDI pedal and Panic light it or let it go too
       document.addEventListener('forte-sustain', (e) => {
-        on = e.detail;
+        on = e.detail.on;
         if (!on && latched) latched = false;
+        for (const b of pedals) b.style.setProperty('--at', e.detail.at); // drawn as far down as a continuous pedal is
         showAll();
       });
       bar.append(...pair(pedal));

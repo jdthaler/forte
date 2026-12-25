@@ -174,6 +174,19 @@ mode's mean square under the pad relative to mode 1's: a pad, not a line, so no
 mode can hide on a node. The damper pedal (Space, CC64) or **Pedal held down** lifts
 them all.
 
+**Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to 127),
+the felts can rest part way, and a note dies away slowly under them instead of
+stopping. The first three tenths of the pedal's travel are free; from there to seven
+tenths it takes up the weight that presses the felts 0.5 mm into the bars, and then
+it lifts them clear. The felt is a hammer's, F = K [δ³ + α d(δ³)/dt], so what it
+takes from a small swing falls as the square of what is left of its compression, and
+once clear it takes only from a swing wide enough to reach it: the damper's rate is
+multiplied by (1/π) ∫ cos²θ (a sin θ − h)² dθ over the contact, h the felt's face
+over the bar at rest and a the swing there, in units of those 0.5 mm. The 0.5 mm and
+the shares of the travel are choices, and the felt's stiffness, which would sharpen
+the bar a little while it touches, is left out. Space, and a pedal that is only a
+switch, send the ends alone.
+
 ### 7. What you hear
 
 The box radiates its volume acceleration Ẍ as a monopole, and each bar mode radiates

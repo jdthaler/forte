@@ -24,9 +24,11 @@
 
 #include "cimbalom-model.h"
 #include "cimbalom-params.h"
+#include "forte/damper.h"
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/lift.h"
+#include "forte/press.h"
 #include "forte/sympathetic.h"
 
 namespace forte::cimbalom {
@@ -53,7 +55,8 @@ class CimbalomEngine : public Engine {
   void setParams(const double *P) override;
   void noteOn(int key, double velocity) override;
   void noteOff(int key, double velocity) override;
-  void setSustain(bool on) override { sustain = on; }
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override { pedal.x = x; } // part way down, the felt rests partly on what it damps (forte/damper.h)
   void allNotesOff() override;
   void pressure(double value, int key) override;
   void slide(double value, int key) override; // MPE: the note's own strike point
@@ -101,6 +104,7 @@ class CimbalomEngine : public Engine {
     std::array<double, OSC> q{}, q1{}, A1{}, A2{}, D1{}, D2{}, bg{}, bc{}, cK{}, bpsi{}, psiy{}, beta{}, tmp{};
     std::array<double, OSC> wq{}, sq{}; // each partial's ω and own loss, for the damper's recursions
     double liftK = 1;                   // how many times longer than usual the damper takes (forte/lift.h)
+    double grip = 1;                    // the share of the damper on it, the pedal part way (forte/damper.h)
     double bent = 1;                    // its partials × this (a note's own bend)
     std::array<double, BLOCK> Sblock{}; // its bridge signal this block (the sympathetic strings take it out of their own)
   };
@@ -132,14 +136,16 @@ class CimbalomEngine : public Engine {
 
   Voice *allocate(int key);
   void build(Voice &v);
-  void damper(Voice &v, double scale); // the damper's recursions, at `scale` times its usual time
+  void damper(Voice &v, double scale, double grip = 1); // the damper's recursions, at `scale` times its usual time, `grip` of it on the strings
+  double grip(const Voice &v) const; // how much of the damper is on them, the pedal where it is
   void launch(Voice &v, double speed);
   void render(Voice &v, int n, double *seg);
   void symRefresh();
   void report();
 
   std::array<double, p::count> P{};
-  bool hasParams = false, sustain = false;
+  bool hasParams = false;
+  DamperPedal pedal;
   int built = -1; // the board the engine was built for
   std::array<Board, 2> boards;
   std::array<Voice, POOL> pool{};

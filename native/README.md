@@ -120,7 +120,8 @@ description (`InstrumentInfo`, from the JavaScript descriptor by `tools/gen-nati
 clap-wrapper builds the VST3, AU v2 and standalone from the CLAP. Each plugin:
 
 - takes notes and MIDI as the pages do: velocity through a *Velocity curve* parameter (Soft,
-  Normal, Hard), the sustain pedal or Hold (CC64), sostenuto (CC66) and the soft pedal (CC67)
+  Normal, Hard), the sustain pedal or Hold (CC64; a continuous pedal
+  rests an instrument's dampers part way), sostenuto (CC66) and the soft pedal (CC67)
   where the instrument maps neither, the mod wheel (CC1), aftertouch (channel, polyphonic, and
   CLAP's pressure expression), pitch bend (±2 semitones where the instrument bends), and All
   Notes Off (CC120, CC123);
