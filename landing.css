@@ -34,6 +34,13 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
   padding: max(26px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 22px max(24px, env(safe-area-inset-left));
 }
 .title { flex: 1 1 520px; min-width: 0; }
+/* Forte's version, in the corner over the links, level with the top of the name */
+.top-version {
+  position: absolute; z-index: 1; top: max(26px, env(safe-area-inset-top)); right: max(24px, env(safe-area-inset-right));
+  color: var(--muted); text-decoration: none; font: 13px/1.4 ui-monospace, Menlo, monospace;
+}
+.top-version::after { content: ""; position: absolute; inset: -12px; } /* a finger-sized target */
+.top-version:hover { color: var(--text); text-decoration: underline; }
 .top h1 {
   font: 400 clamp(46px, 7vw, 72px)/0.95 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   letter-spacing: 1px;
@@ -198,6 +205,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 4px max(24px, env(safe-area-i
 @media (max-width: 600px) {
   .top-inner { padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); }
   .title { flex-basis: 100%; }
+  .top-version { top: max(18px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
   .top-links .button { padding: 6px 12px; font-size: 13.5px; }
   .cats-inner { flex-wrap: wrap; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
   .cats a { padding: 5px 11px; font-size: 14px; gap: 6px; }
