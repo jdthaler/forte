@@ -348,6 +348,8 @@ cbody.addEventListener('click', (e) => {
 });
 
 $('#forte-version').textContent = FORTE_VERSION;
+$('#top-version').textContent = `v${FORTE_VERSION}`;
+$('#top-version').title = `Forte ${FORTE_VERSION}: what has changed`;
 $('#about-version').textContent = FORTE_VERSION;
 readQuery();
 render();
