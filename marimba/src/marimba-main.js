@@ -3,6 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { tuningRatio, TUNING_KEEP } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, TARGETS } from './marimba-instrument.js';
 import { wasmModel } from './marimba-wasm.js';
 
@@ -96,11 +97,12 @@ function update() {
 
 // ---- the bar and its modes ----------------------------------------------------------------------
 const MODE_COL = ['#e6c15a', '#ef8a5a', '#d860a0'];
-const bcv = $('#bar');
+const bcv = $('#bar'), barHands = handles(shell, bcv);
 animate(() => {
   if (!B) return;
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
+  barHands.begin(ctx);
   const P = shell.P, g = B.geom, x0 = 18, x1 = w - 18, sx = (x1 - x0) / g.L;
   const fresh = live && live.key === focus;
   // the bar, to scale along its length, thickness ×2
@@ -117,12 +119,13 @@ animate(() => {
   ctx.strokeStyle = css('--accent'); ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(X(xc - T.a), yb + 10); ctx.lineTo(X(xc - T.a), yb + 4); ctx.lineTo(X(xc + T.a), yb + 4); ctx.lineTo(X(xc + T.a), yb + 10); ctx.stroke();
   ctx.setLineDash([]);
-  // cords, mallet
-  ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5;
-  for (const xn of B.nodes) { ctx.beginPath(); ctx.arc(X(xn), top + ex * g.h0 * 0.5, Math.max(2, ex * 0.0015), 0, TAU); ctx.stroke(); }
-  ctx.lineWidth = 1;
+  // the cords’ holes (dark: a white ring is something to drag), mallet
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  for (const xn of B.nodes) { ctx.beginPath(); ctx.arc(X(xn), top + ex * g.h0 * 0.5, Math.max(2, ex * 0.0015), 0, TAU); ctx.fill(); }
   const xs = X(P.strike * g.L);
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - 2); ctx.lineTo(xs - 5, top - 11); ctx.lineTo(xs + 5, top - 11); ctx.closePath(); ctx.fill();
+  barHands.handle({ x: xs, y: top - 7, params: ['strike'], cursor: 'ew-resize', area: [x0, 0, (x0 + x1) / 2, yb], set: (x) => ({ strike: (x - x0) / (x1 - x0) }) });
+  if (P.tubes) barHands.handle({ x: X(xc), y: yb + 8, params: ['offset'], cursor: 'ew-resize', set: (x) => ({ offset: (x - x0) / (x1 - x0) - 0.5 }) });
   // modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)
   const now = performance.now() / 1000, rowTop = yb + 22, rowH = (h - rowTop - 4) / 3;
   let amax = 1e-12;

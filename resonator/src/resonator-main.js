@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './resonator-instrument.js';
 import { wasmModel } from './resonator-wasm.js';
 
@@ -67,6 +68,7 @@ function info() {
 let strobe = 0, lastT = 0, infoT = 0;
 const visible = (cv) => cv.offsetParent !== null;
 const loop = (cv, draw) => animate((t) => { if (visible(cv)) draw(t); }, cv);
+const stringHands = handles(shell, $('#string'));
 loop($('#string'), drawString);
 loop($('#swell'), drawSwell);
 loop($('#coil'), drawCoil);
@@ -82,6 +84,7 @@ function drawString() {
   const { ctx, w, h } = fit($('#string'));
   ctx.clearRect(0, 0, w, h);
   if (!str) return;
+  stringHands.begin(ctx);
   const st = state && state.key === focus ? state : null, P = shell.P;
   const x0 = 30, x1 = w - 30, yc = h * 0.58, X = (u) => x0 + u * (x1 - x0);
   const amp = st ? st.amp : [], ph = st ? st.phase : [];
@@ -106,6 +109,7 @@ function drawString() {
   ctx.fillStyle = css('--accent'); ctx.fillRect(xa - cw / 2, yc - 44, cw, 22);
   ctx.strokeStyle = css('--accent-ink'); for (let i = 1; i < 6; i++) { const y = yc - 44 + (22 * i) / 6; ctx.beginPath(); ctx.moveTo(xa - cw / 2, y); ctx.lineTo(xa + cw / 2, y); ctx.stroke(); }
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.fillText(st && st.current > 0.005 ? `coil ${st.current.toFixed(2)} A` : 'coil', xa, yc - 50);
+  stringHands.handle({ x: xa, y: yc - 33, params: ['coil'], cursor: 'ew-resize', set: (x) => ({ coil: (x - x0) / (x1 - x0) / M.coilPlace(focus) }) });
   // the hammer below, at an eighth of the length
   const xh = X(str.xh);
   ctx.fillStyle = P.hammer > 0 ? '#d9d3c4' : css('--grid'); ctx.beginPath(); ctx.ellipse(xh, yc + 22, 9, 7, 0, 0, TAU); ctx.fill();

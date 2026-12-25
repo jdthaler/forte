@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './saw-instrument.js';
 import { wasmModel } from './saw-wasm.js';
@@ -74,11 +75,13 @@ const curvature = (x) => {
 };
 
 // The saw: the S from the side, the blade from above with the mode glowing.
+const sawHands = handles(shell, $('#saw'));
 animate((t) => {
   const cv = $('#saw');
   if (!visible(cv) || !plan) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  sawHands.begin(ctx);
   const P = shell.P, s = live(), A = swing();
   const x0 = 22, x1 = w - 22, Lb = model.LEN, sc = (x1 - x0) / Lb; // px per metre of the 26-inch blade
   const zs = plan.s; // the inflection, as a fraction of the length
@@ -127,6 +130,7 @@ animate((t) => {
     const down = s && s.mallet ? 0 : 10;
     ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(bx, by - 7 - down, 5, 0, 2 * Math.PI); ctx.fill();
   }
+  sawHands.handle({ x: bx, y: by, params: ['place'], cursor: 'ew-resize', set: (x) => ({ place: (((x - x0) / (x1 - x0) - zs) * Lb) / 0.01 }) });
   // ---- the top view, bottom half: the tapered blade and the mode on it
   const yc = h * 0.72, wPx = Math.min(h * 0.4, (model.W_HEEL / Lb) * (x1 - x0)) / model.W_HEEL; // px per metre across
   const half = (z) => (model.widthAt(z) * wPx) / 2;

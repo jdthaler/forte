@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP, tuningCents, tuningRatio } from '../../shared/tuning.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './calliope-instrument.js';
 import { wasmModel } from './calliope-wasm.js';
@@ -105,12 +106,7 @@ const wallColour = (T) => {
   const a = [90, 140, 210], b = [214, 140, 70];
   return `rgb(${a.map((v, i) => Math.round(v + u * (b[i] - v))).join(',')})`;
 };
-const scv = $('#steam');
-scv.addEventListener('pointerdown', (ev) => { // a tap on a whistle shows its bell
-  const r = scv.getBoundingClientRect(), R = rowGeom(r.width, r.height, shell.P);
-  const key = R.lo + Math.floor((ev.clientX - r.left - R.x0) / R.cw);
-  if (key >= R.lo && key <= R.hi) { focus = key; update(); }
-});
+const scv = $('#steam'), steamHands = handles(shell, scv);
 function rowGeom(w, h, P) {
   const [lo, hi] = P.fullRange ? INSTRUMENT.range : [KEY_LO, KEY_HI];
   const x0 = Math.min(0.3 * w, 150), cw = (w - x0 - 6) / (hi - lo + 1);
@@ -119,10 +115,12 @@ function rowGeom(w, h, P) {
 animate(() => {
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
+  steamHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   const P = shell.P, m = msg, ink = css('--muted'), copper = '#b87333', iron = '#5e5a55';
   const pb = m ? psi(m.pb) : P.boiler / PSI, pm = m ? psi(m.pm) : Math.min(P.pressure, P.boiler) / PSI;
   const R = rowGeom(w, h, P);
+  for (let key = R.lo; key <= R.hi; key++) steamHands.note({ box: [R.x0 + (key - R.lo) * R.cw, 0, R.x0 + (key - R.lo + 1) * R.cw, R.base + 8], key });
   // the boiler: a drum with its water, the fire under it glowing with what it burns
   const bx = 6, bw = Math.max(40, R.x0 - 56), by = 0.42 * h, bh = 0.4 * h;
   const fireOn = m ? Math.min(1, m.fire / Math.max(1e-6, P.steaming)) : 0;

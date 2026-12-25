@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './showers-instrument.js';
 import { wasmModel } from './showers-wasm.js';
 
@@ -73,9 +74,11 @@ function cascade(m) {
 }
 
 // The row of crystals: the heat each shower left, and the crystal ringing in slow motion.
+const eventHands = handles(shell, $('#event'));
 animate(() => {
   const { ctx, w, h } = fit($('#event'));
   ctx.clearRect(0, 0, w, h);
+  eventHands.begin(ctx);
   const P = shell.P, now = performance.now(), t = now / 1000;
   const rowsN = 7, ip = Math.max(34, w * 0.07), x0 = ip + 6, x1 = w - 10, L = x1 - x0;
   const pitch = h / rowsN, hh = Math.max(4, Math.min(pitch * 0.62, (L / model.slenderness(P.depth, P.width)) * 1.1));
@@ -128,6 +131,7 @@ animate(() => {
   }
   // the particle coming in, and its cascade in the struck crystal
   const age = (now - struck) / 1000, yIn = h / 2 + P.offset * pitch;
+  eventHands.handle({ x: x0, y: yIn, params: ['offset'], cursor: 'ns-resize', set: (x, y) => ({ offset: (y - h / 2) / pitch }) }); // where it comes in
   if (age < 0.6) {
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.globalAlpha = 1 - age / 0.6;
     ctx.beginPath(); ctx.moveTo(ip * 0.75, h / 2); ctx.lineTo(x0, yIn); ctx.stroke();

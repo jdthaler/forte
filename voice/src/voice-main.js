@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './voice-instrument.js';
 import { VOWEL_NAMES, vowelLabel } from './voice-params.js';
@@ -158,11 +159,13 @@ animate(() => {
 // The vowel chart: F2 to the left, F1 down, on log axes.
 const F1_LO = 200, F1_HI = 1000, F2_LO = 600, F2_HI = 3200;
 let pathCache = { key: '', path: [] };
+const chartHands = handles(shell, $('#chart'));
 animate(() => {
   const cv = $('#chart');
   if (!visible(cv) || !T) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  chartHands.begin(ctx);
   const P = shell.P, pad = 22;
   const X = (f2) => w - pad - ((w - 2 * pad) * Math.log(f2 / F2_LO)) / Math.log(F2_HI / F2_LO);
   const Y = (f1) => pad + ((h - 2 * pad) * Math.log(f1 / F1_LO)) / Math.log(F1_HI / F1_LO);
@@ -186,6 +189,17 @@ animate(() => {
   if (T.formants.length >= 2) {
     ctx.fillStyle = css('--accent');
     ctx.beginPath(); ctx.arc(X(T.formants[1]), Y(T.formants[0]), 5, 0, 2 * Math.PI); ctx.fill();
+    // dragged, or put where the chart is tapped: the vowel on the path nearest there
+    const nearest = (x, y) => {
+      const pts = pathCache.path.map(([f1, f2]) => [X(f2), Y(f1)]);
+      let best = 0, bd = Infinity;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [ax, ay] = pts[i], dx = pts[i + 1][0] - ax, dy = pts[i + 1][1] - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - ax - u * dx, y - ay - u * dy);
+        if (d < bd) { bd = d; best = (i + u) / 10; }
+      }
+      return best;
+    };
+    chartHands.handle({ x: X(T.formants[1]), y: Y(T.formants[0]), params: ['vowel'], area: [pad, pad, w - pad, h - pad], set: (x, y) => ({ vowel: nearest(x, y) }) });
   }
 }, $('#chart'));
 

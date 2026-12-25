@@ -4,6 +4,7 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { TUNING_KEEP, tuningRatio } from '../../shared/tuning.js';
 import { keyFreq } from '../../shared/dsp.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, KEY_LO, KEY_HI, KEY_MIN, KEY_MAX } from './tubular-instrument.js';
 import { wasmModel } from './tubular-wasm.js';
 
@@ -110,11 +111,12 @@ function shown() { // the orchestral set, or the eighteen tubes around the key p
   const lo = Math.max(KEY_MIN, Math.min(KEY_MAX - 17, focus - 8));
   return { lo, hi: lo + 17 };
 }
-const fcv = $('#frame');
+const fcv = $('#frame'), hands = handles(shell, fcv);
 animate(() => {
   if (!T) return;
   const { ctx, w, h } = fit(fcv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   const P = shell.P, { lo, hi } = shown();
   const keys = []; for (let k = lo; k <= hi; k++) keys.push(k);
   const L = keys.map((k) => (k === focus ? T.L : lengthOf(k, P))), Lmax = Math.max(...L);
@@ -128,6 +130,7 @@ animate(() => {
   const fresh = live && live.key === focus;
   const damped = fresh ? live.damp > 0.5 : !(shell.sustain || P.pedalLock);
   const now = performance.now() / 1000;
+  let mallet = null; // its ring goes on last, over the tubes
   keys.forEach((k, j) => {
     const back = model.place(k).y > 0, xc = X(xs[j]), len = L[j] * sy;
     ctx.strokeStyle = 'rgba(200,180,140,0.5)'; ctx.beginPath(); ctx.moveTo(xc, top - 7); ctx.lineTo(xc, top); ctx.stroke(); // the cord
@@ -154,9 +157,12 @@ animate(() => {
       // the mallet, at the strike point
       const ys = top + P.strike * len, gap = fresh && live.malletOn ? 2 : 10;
       ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xc - tw / 2 - gap, ys); ctx.lineTo(xc - tw / 2 - gap - 9, ys - 6); ctx.lineTo(xc - tw / 2 - gap - 9, ys + 6); ctx.closePath(); ctx.fill();
+      mallet = { x: xc - tw / 2 - gap - 5, y: ys, params: ['strike'], cursor: 'ns-resize', reach: 16, set: (x, y) => ({ strike: (y - top) / len }) };
     }
     if (P.cap > 0.5) { ctx.fillStyle = '#8c7340'; ctx.fillRect(xc - tw / 2 - 1, top, tw + 2, Math.max(2, 0.025 * sy)); }
   });
+  keys.forEach((k, j) => hands.note({ box: [X(xs[j]) - Math.max(tw / 2, 5), top, X(xs[j]) + Math.max(tw / 2, 5), top + L[j] * sy], key: k }));
+  if (mallet) hands.handle(mallet);
   const yd = top + model.DAMPER_Z * sy;
   ctx.fillStyle = damped ? '#4a3a2e' : 'rgba(110,90,70,0.35)';
   ctx.fillRect(4, yd - (damped ? 2 : 4), w - 8, 4);

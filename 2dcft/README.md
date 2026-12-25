@@ -120,7 +120,7 @@ state's r and s, Momentum m and Winding n, Primary, the Rational lock) clicks in
 its scale, and goes only as far as the theory lets it: Primary to the theory's own count (48 at
 most), m on the E series only to 11, 12, 17, 18, 29 and 30, a Cardy state to its Kac table or graph.
 
-The views choose too. Click a theory in **Theory space** to play it (a point on the circle or the
+The views choose too. Tap a theory in **Theory space** to play it (a point on the circle or the
 orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
 table to strike with its primary, or a state in **States** to strike with the primary whose family
 holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
@@ -1353,7 +1353,7 @@ large c and the fundamental switches on as the black hole forms; at c = 1 it fad
 **Theory space** draws c across and the Ring temperature up (on a scale with 1/2π halfway), each
 place shaded from blue (thermal AdS) to orange (the black hole) by its share at the controls'
 Rotation, the line where it is half dashed (turning, it rises to √((1 + |Ω|)/(1 − |Ω|))/2π, Ring
-temperature being the hotter movers'); a click there sets c and the temperature. **Spectral
+temperature being the hotter movers'); a tap there sets c and the temperature. **Spectral
 flow** draws its states against c: the vacuum's family flat across (T and T̄ at Δ = 2), the
 primaries shaded from Δ = (c − 1)/12, which passes T at c = 25. **States** draws the vacuum's
 family, lit by the probe (T + T̄ or Λ) cold or by its heat warm, and the primaries' wedge h, h̄ ≥ (c − 1)/24,

@@ -3,6 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { tuningRatio, TUNING_KEEP } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './vibraphone-instrument.js';
 import { EB_RATIOS } from './bar.js';
 import { wasmModel } from './vibraphone-wasm.js';
@@ -98,11 +99,12 @@ function update() {
 
 // ---- the bar and its modes ----------------------------------------------------------------------
 const MODE_COL = ['#e6c15a', '#ef8a5a', '#d860a0'];
-const bcv = $('#bar');
+const bcv = $('#bar'), barHands = handles(shell, bcv);
 animate(() => {
   if (!B) return;
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
+  barHands.begin(ctx);
   const P = shell.P, g = B.geom, x0 = 18, x1 = w - 18, sx = (x1 - x0) / g.L;
   const fresh = live && live.key === focus;
   // the bar, to scale along its length, thickness ×3
@@ -119,12 +121,12 @@ animate(() => {
   ctx.strokeStyle = css('--accent'); ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(X(g.L / 2 - TG.a), yb + 10); ctx.lineTo(X(g.L / 2 - TG.a), yb + 4); ctx.lineTo(X(g.L / 2 + TG.a), yb + 4); ctx.lineTo(X(g.L / 2 + TG.a), yb + 10); ctx.stroke();
   ctx.setLineDash([]);
-  // cords, mallet, damper
-  ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5;
-  for (const xn of B.nodes) { ctx.beginPath(); ctx.arc(X(xn), top + ex * g.h0 * 0.5, Math.max(2, ex * 0.0015), 0, TAU); ctx.stroke(); }
-  ctx.lineWidth = 1;
+  // the cords’ holes (dark: a white ring is something to drag), mallet, damper
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  for (const xn of B.nodes) { ctx.beginPath(); ctx.arc(X(xn), top + ex * g.h0 * 0.5, Math.max(2, ex * 0.0015), 0, TAU); ctx.fill(); }
   const xs = X(P.strike * g.L);
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - 2); ctx.lineTo(xs - 5, top - 11); ctx.lineTo(xs + 5, top - 11); ctx.closePath(); ctx.fill();
+  barHands.handle({ x: xs, y: top - 7, params: ['strike'], cursor: 'ew-resize', area: [x0, 0, (x0 + x1) / 2, yb], set: (x) => ({ strike: (x - x0) / (x1 - x0) }) });
   const damped = !(shell.sustain || P.pedalLock);
   ctx.fillStyle = damped ? '#8a6d5a' : 'rgba(138,109,90,0.35)';
   ctx.fillRect(X((1 - DAMPER_X) * g.L) - 4, top - (damped ? 5 : 10), 8, 4);
@@ -155,11 +157,12 @@ animate(() => {
 }, bcv);
 
 // ---- the tube, its disc, the coupling over one turn, and the energy exchange ----------------------
-const tcv = $('#tube');
+const tcv = $('#tube'), tubeHands = handles(shell, tcv);
 animate(() => {
   if (!B || !TS) return;
   const { ctx, w, h } = fit(tcv);
   ctx.clearRect(0, 0, w, h);
+  tubeHands.begin(ctx);
   const P = shell.P, fresh = live && live.key === focus, f1 = B.modes[0].f * model.barTempScale(P.temp);
   const theta = live ? (fresh ? live.theta : live.shaft) : 0;
   // left: tube (closed at the bottom), bar section on top, disc in the mouth
@@ -184,6 +187,7 @@ animate(() => {
   ctx.strokeStyle = '#e6c15a'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(cx - dx, ty + 6 - dy * 0.9); ctx.lineTo(cx + dx, ty + 6 + dy * 0.9); ctx.stroke();
   ctx.lineWidth = 1; ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(cx, ty + 6, 2.5, 0, TAU); ctx.fill();
+  if (P.tubes) tubeHands.choice({ x: cx, y: ty + 6, r: tw / 2, params: ['motor'], set: () => ({ motor: { run: 'open', open: 'closed', closed: 'run' }[shell.P.motor] }) });
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(`${(100 * TS.length).toFixed(1)} cm`, cx, ty + th + 9 > h ? h - 1 : ty + th + 9);
   ctx.textAlign = 'left';

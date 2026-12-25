@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './stars-instrument.js';
 import { wasmModel, starId } from './stars-wasm.js';
 
@@ -108,8 +109,7 @@ function expected(d) {
 }
 
 // ---- échelle diagram ---------------------------------------------------------------------------------------
-const ecv = $('#echelle');
-let echMap = []; // [x, y, mode index] of the drawn dots, for clicks
+const ecv = $('#echelle'), echHands = handles(shell, ecv);
 animate(() => {
   if (!FX) return;
   const { ctx, w, h } = fit(ecv);
@@ -140,7 +140,7 @@ animate(() => {
   ctx.globalAlpha = 1;
   const live = livePower(d), exp = expected(d);
   let emax = 0; for (const e of exp) emax = Math.max(emax, e);
-  echMap = [];
+  echHands.begin(ctx);
   for (let i = 0; i < d.N; i++) {
     const nu = splitNu(d, i);
     if (nu < lo || nu > hi) continue;
@@ -148,17 +148,11 @@ animate(() => {
     const x = X(nu), y = Y(nu);
     ctx.fillStyle = cols[md.l[i]]; ctx.globalAlpha = live.live ? 0.9 : 0.55;
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-    echMap.push([x, y, i]);
+    echHands.choice({ x, y, r, name: 'Show this mode on the star', act: () => { selected = i; } });
     if (i === shown) { ctx.globalAlpha = 1; ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, TAU); ctx.stroke(); ctx.lineWidth = 1; }
   }
   ctx.globalAlpha = 1;
 }, ecv);
-ecv.addEventListener('click', (e) => {
-  const r = ecv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  let best = -1, bd = 14 * 14;
-  for (const [px, py, i] of echMap) { const dd = (px - x) ** 2 + (py - y) ** 2; if (dd < bd) { bd = dd; best = i; } }
-  selected = best;
-});
 
 // ---- the power spectrum ---------------------------------------------------------------------------------------
 const pcv = $('#spectrum');
@@ -227,7 +221,7 @@ function sumMax(d) { // the largest multiplet's expected observed power (the 0 d
 }
 
 // ---- the star: one mode's pattern on the sphere ---------------------------------------------------------------
-const scv = $('#sphere');
+const scv = $('#sphere'), starHands = handles(shell, scv);
 let grid = null, img = null, off = null;
 function starColour(T) { // a rough blackbody colour
   const tab = [[3500, [255, 166, 90]], [4500, [255, 196, 137]], [5000, [255, 214, 170]], [5800, [255, 236, 214]], [6600, [252, 246, 250]], [7500, [228, 234, 255]], [9000, [205, 218, 255]]];
@@ -287,19 +281,21 @@ animate((t) => {
   const D = Math.min(w, h) * 0.86, x0 = (w - D) / 2, y0 = (h - D) / 2;
   ctx.fillStyle = css('--space'); ctx.fillRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x0, y0, D, D);
+  starHands.begin(ctx);
   // the rotation axis: from the pole toward us, foreshortened by the inclination
   const si = Math.sin(inc), ci = Math.cos(inc), cx = w / 2, cy = h / 2, R = D / 2;
   ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(cx, cy - R * si); ctx.lineTo(cx, cy - R * si - 0.16 * R * Math.max(0.15, si)); ctx.stroke();
   if (ci > 0.02) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(cx, cy - R * si, 2.5, 0, TAU); ctx.fill(); }
   ctx.lineWidth = 1;
+  if (selected >= 0) starHands.choice({ box: [x0, y0, x0 + D, y0 + D], name: 'Back to the strongest mode', act: () => { selected = -1; } });
+  starHands.handle({ x: cx, y: cy - R * si, params: ['incl'], cursor: 'ns-resize', set: (x, y) => ({ incl: (Math.asin(Math.max(0, Math.min(1, (cy - y) / R))) * 180) / Math.PI }) });
   if (i >= 0) {
     const nu = splitNu(d, i), z = md.zeta[i];
     $('#sph-mode').textContent = `l = ${l}, m = ${m >= 0 ? (m ? '+' : '') : '−'}${Math.abs(m)}`;
     $('#sph-read').textContent = `${nu.toFixed(nu < 100 ? 2 : 1)} μHz → ${fmtHz(nu * d.K * 1e-6)}${z > 0.02 ? ` · ζ = ${z.toFixed(2)}: ${z > 0.5 ? 'mostly g, in the core' : 'mostly p'}` : ''}${selected >= 0 ? ' · clicked' : ''}`;
   }
 }, scv);
-scv.addEventListener('click', () => { selected = -1; });
 
 // ---- the keyboard's stars on a Hertzsprung–Russell diagram -----------------------------------------------------------
 const hcv = $('#hr');

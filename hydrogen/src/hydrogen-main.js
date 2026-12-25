@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './hydrogen-instrument.js';
 import { wasmModel } from './hydrogen-wasm.js';
 
@@ -181,9 +182,11 @@ animate(() => {
 
 // The energy levels (a Grotrian diagram): each nl up to n = 7, higher for more energy, lit by its
 // population, and the lines heard drawn between the levels they join. (Helium's: drawLevels.)
+const levelHands = handles(shell, $('#levels'));
 animate(() => {
   const { ctx, w, h } = fit($('#levels'));
   ctx.clearRect(0, 0, w, h);
+  levelHands.begin(ctx);
   if (shell.P.gas === 'molecular') { drawMolecule(ctx, w, h); return; }
   if (shell.P.gas !== 'hydrogen') { drawLevels(ctx, w, h); return; }
   const NL = 6, N = 7, x0 = 34, colW = (w - x0 - 10) / NL, y0 = h - 16, y1 = 18;
@@ -218,6 +221,7 @@ animate(() => {
     }
     ctx.lineWidth = 1;
   }
+  for (let n = 2; n <= N; n++) levelHands.choice({ seg: [X(0) - colW * 0.32, Y(n), X(Math.min(n, NL) - 1) + colW * 0.32, Y(n)], params: ['excitation', 'laserLevel'], set: () => ({ excitation: 'laser', laserLevel: n }) }); // a laser tuned to it
   let label = Infinity; // the last label's y: the crowded upper levels are named only where there is room
   for (let n = 1; n <= N; n++) {
     for (let l = 0; l < Math.min(n, NL); l++) {

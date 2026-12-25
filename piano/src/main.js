@@ -80,7 +80,7 @@ function pqTick() {
 // ---------------------------------------------------------------------------
 // focus key: info panel, cross-section, slow motion, partials
 
-const motion = new MotionView($('#motion'));
+const motion = new MotionView($('#motion'), shell);
 const spectrum = new SpectrumView($('#spectrum'));
 const spectro = new SpectrogramView($('#spectrogram'), { fLo: 25, fHi: 16000 });
 let lastVelocity = 2.5;

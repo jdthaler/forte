@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './steelpan-instrument.js';
 import { wasmModel } from './steelpan-wasm.js';
 
@@ -59,6 +60,7 @@ function ringOrder(layout) { // pitch classes round the ring, from C
 animate(() => {
   const { ctx, w, h } = fit($('#pan'));
   ctx.clearRect(0, 0, w, h);
+  panHands.begin(ctx);
   const P = shell.P, cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 6, order = ringOrder(P.layout);
   if (R < 20) return;
   ctx.fillStyle = css('--panel'); ctx.strokeStyle = css('--steel');
@@ -81,6 +83,7 @@ animate(() => {
       const px = Math.min(R / 14, 0.7 * size * R);
       ctx.font = `${Math.round(px)}px system-ui, sans-serif`;
       if (px >= 8) { ctx.fillStyle = glow > 0.5 ? css('--accent-ink') : css('--muted'); ctx.fillText(noteName(key), x, y); }
+      panHands.note({ x, y, r: (size * R) / Math.sqrt(P.aspect), key });
     }
   }
   $('#pan-read').textContent = sounding ? `${sounding} note${sounding > 1 ? 's' : ''} ringing` : '';
@@ -107,9 +110,11 @@ animate(() => {
 }, $('#flow'));
 
 // The note area from above, its tuned modes' shapes, and the stick.
+const panHands = handles(shell, $('#pan')), areaHands = handles(shell, $('#area'));
 animate(() => {
   const { ctx, w, h } = fit($('#area'));
   ctx.clearRect(0, 0, w, h);
+  areaHands.begin(ctx);
   const P = shell.P, modes = model.noteModes(focus, P).slice(0, 4), n = modes.length, gap = 8;
   const pw = (w - gap * (n + 1)) / n, ar = P.aspect, bw = Math.min(pw, (h - 30) * ar), bh = bw / ar;
   if (bw < 16) return;
@@ -129,6 +134,7 @@ animate(() => {
     const sx = x0 + ((1 + P.along) * bw) / 2, sy = y0 + ((1 + P.across) * bh) / 2;
     ctx.strokeStyle = css('--text'); ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(sx - 5, sy - 5); ctx.lineTo(sx + 5, sy + 5); ctx.moveTo(sx + 5, sy - 5); ctx.lineTo(sx - 5, sy + 5); ctx.stroke(); ctx.lineWidth = 1;
+    areaHands.handle({ id: `stick ${k}`, x: sx, y: sy, params: ['along', 'across'], area: [x0 + bw / 2, y0 + bh / 2, x0 + bw, y0 + bh], set: (x, y) => ({ along: (2 * (x - x0)) / bw - 1, across: (2 * (y - y0)) / bh - 1 }) });
     ctx.fillStyle = css('--muted');
     ctx.fillText(`${k < 3 ? NAMES[k] : PATTERN(m)} · ${(m.f / modes[0].f).toFixed(2)}`, x0 + bw / 2, y0 - 6);
   });

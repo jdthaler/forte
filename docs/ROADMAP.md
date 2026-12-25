@@ -98,6 +98,7 @@ Every other idea only adds, and can come before or after 1.0.
 
 | Idea | Size | Notes |
 |------|------|-------|
+| Views you can change | M | Done (2026-12-25): drag a ring in a view and its control moves (where a hammer strikes, a pickup, a star's tilt), tap a figure, a level or a theory to choose it, press a drawn note to play it, on 42 instruments and in the plugins' Views pane, all through `shared/handles.js`. |
 | The site's views in the plugin window | M | Done: the window's *Views* pane shows the page's own views (`docs/PLUGINS.md`, step 6). |
 | Each page's own control layout in the plugin window | S–M | Hints, `showIf`, grouping. |
 | MIDI device picker in the Mac app | S | A clap-wrapper patch. |

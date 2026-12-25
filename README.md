@@ -455,7 +455,13 @@ of the physics as it plays, and below them the instrument's own controls,
 grouped. Each has a bar on top: the views' turns each view on or off and
 holds the mode, the controls' turns each group of controls on or off.
 The main views and every group are on at first, and the page remembers
-your choice. Drag the handle on the controls' bar to share the height
+your choice. On most instruments you can play with the pictures too: a view
+with a hand beside its title can be changed where it is drawn. Drag a white
+ring (where the hammer strikes, how far off the pickup sits, how the star
+is tilted) and its control moves with it, tap a figure, a level or a theory
+to choose it, or press a drawn note, a pan's or a pipe, to play it; a
+double click on a ring puts its control back. The hand says what a view
+offers. Drag the handle on the controls' bar to share the height
 between the two, all the way to either end, or fold either away with the
 chevron at the end of its bar. The few you reach for mid-phrase (the
 volume, the computer keys' velocity, a pedal) sit in the keyboard's own
@@ -607,7 +613,8 @@ plays it again.
 
 A plugin's window also shows the instrument's views from its page: press **Views**, beside
 the pedal, and they draw what the plugin plays, whether the notes come from the DAW, a MIDI
-keyboard or the window's keys.
+keyboard or the window's keys. What can be dragged, tapped or pressed on the page can be there
+too: it moves the plugin's own parameters, so the project keeps them and the DAW can record them.
 
 In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU, as a page's two do (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
 one as a file in a presets folder for that instrument (`~/Library/Audio/Presets/Forte/<id>` on a
