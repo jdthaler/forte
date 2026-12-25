@@ -609,6 +609,37 @@ TEST("parts: the state keeps every instrument, its keys, octave, level and on/of
   CHECK(d["parts"].size() == 2 && b.describe()["parts"][1]["slug"].getString() == "celesta" && d["parts"][0]["slug"].getString() == "carillon");
 }
 
+TEST("suite: what the faders and MPE move is each instrument's own: chosen again, it is as it was left, and the state keeps it for every one") {
+  // the choices poll() gives after describe(): slot 7 is Slide's, 0 fader 1's
+  auto moves = [](App &a) { a.call("[\"describe\"]"); const std::string r = a.call("[\"poll\"]"); const size_t at = r.find("\"moves\": "); return r.substr(at, r.find("]]", at) + 2 - at); };
+  App app;
+  app.call("[\"choose\", \"glass\"]");
+  const std::string own = moves(app);
+  app.call("[\"move\", 0, " + std::to_string(paramAt(app.describe(), "volume")) + ", 0]");
+  app.call("[\"move\", 7, " + std::to_string(paramAt(app.describe(), "volume")) + ", 1.5]");
+  const std::string glass = moves(app);
+  CHECK(glass != own);
+  app.call("[\"choose\", \"carillon\"]");
+  app.run(512);
+  CHECK(moves(app) == own);
+  app.call("[\"move\", 1, -2, 0]");
+  const std::string carillon = moves(app);
+  const std::string saved = app.saveState();
+  CHECK(saved.find("\nmove.fader2 -\n") != std::string::npos);
+  CHECK(saved.find("\nkept.glass move.fader1 volume\nkept.glass move.slide volume 1.5\n") != std::string::npos);
+  app.call("[\"choose\", \"glass\"]");
+  app.run(512);
+  CHECK(moves(app) == glass);
+  App b;
+  CHECK(b.load(saved));
+  b.run(512);
+  CHECK(moves(b) == carillon);
+  b.call("[\"add\", \"glass\"]");
+  b.run(512);
+  CHECK(moves(b) == glass); // the one added, which the window shows
+  CHECK(b.saveState().find("kept.") == std::string::npos); // both play: each in its own state
+}
+
 // A song saved with an earlier release opens as it was saved: the instrument, and every value
 // (tools/contract.mjs says which changes break this; from 1.0 on they need a major version).
 TEST("suite: every saved state in tests/states loads into today's plugin with its values") {

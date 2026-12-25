@@ -202,15 +202,17 @@ leads, or for Press the one pressing hardest, and a slide or a glide stays
 where its last finger left it until the next note. Strike and Lift go on
 setting how loud a note is and how it ends. The choices are kept in the
 browser for each instrument, whatever preset is chosen, and hold on the
-Combinations page too; *Back to the instrument's own* undoes them all. (The
-plugins keep the instrument's own.)
+Combinations page too; *Back to the instrument's own* undoes them all. A
+plugin's window has the same dropdowns in a card of its own, *MPE and faders*,
+last among the controls (click its name to unfold it); there the choices are
+kept with the song.
 
 **Seeing it move:** while MPE has a slider away from where it is set, a bright
 line marks where, one for each finger that moves it alone, with the slot lit
 from the slider's cap to the line and the value beside it in white; the cap
 stays where you set it. It marks a dimension's chosen control, a note's own
 slide, and a press or a glide that comes to moving a control (more wind, a
-heavier bow).
+heavier bow). The plugins' windows mark their sliders the same way.
 
 **Expression:** every instrument's Expression group has a switch for each
 of the five ways a key is played beyond which key it is, as a Seaboard names

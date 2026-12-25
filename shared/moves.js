@@ -88,9 +88,12 @@ const isSlider = (p) => !p.type && !p.stops;
  * An instrument's moves. I: its descriptor (with `console` for the parameters it keeps its own way); P(): its
  * parameters' values now (a console's among them); shown(id): whether its page shows a control with the
  * settings as they are; set(id, value): a parameter moved by hand; changed(): the engine is due what apply()
- * gives (at most every 8 ms; flush() at once); paint(): the marks moved.
+ * gives (at most every 8 ms; flush() at once); paint(): the marks moved. store: where the browser keeps the
+ * choices ('' : nowhere). mode() and oneWay(): MPE's mode and what a slide down does without room for it.
+ * In a plugin's window (native/plugin/editor.html) the plugin keeps the choices and moves the controls
+ * (native/plugin/moves.h): chose(slot id) hands it one made here, and follow() takes what it says.
  */
-export function createMoves({ I, P, shown = () => true, set = () => {}, changed = () => {}, paint = () => {}, store = `forte/${I.id}/moves/v1` }) {
+export function createMoves({ I, P, shown = () => true, set = () => {}, changed = () => {}, paint = () => {}, store = `forte/${I.id}/moves/v1`, mode = mpeMode, oneWay = oneWaySlide, chose = () => {} }) {
   const groups = [...I.groups, ...(I.console?.groups ?? [])];
   const never = new Set([...(I.pageOnly ?? []), ...EXPRESSION_IDS, ...TUNING_KEEP]);
   const params = groups.flatMap((g) => g.params);
@@ -104,14 +107,14 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
   // ---- the choices, kept in this browser ----
   const chosen = {}; // a fader: a parameter's id, or '' for nothing; a dimension: { param, to }
   try {
-    for (const [id, c] of Object.entries(JSON.parse(localStorage.getItem(store) || '{}'))) {
+    for (const [id, c] of Object.entries(JSON.parse((store && localStorage.getItem(store)) || '{}'))) {
       const slot = slotOf(id);
       if (!slot) continue;
       if (!slot.dim) { if (c === '' || can(slot, byId.get(c))) chosen[id] = c; }
       else if (can(slot, byId.get(c?.param)) && Number.isFinite(c.to)) { const p = byId.get(c.param); chosen[id] = { param: p.id, to: clamp(c.to, p.min, p.max) }; }
     }
   } catch { /* corrupt, or storage blocked */ }
-  const save = () => { try { if (Object.keys(chosen).length) localStorage.setItem(store, JSON.stringify(chosen)); else localStorage.removeItem(store); } catch { /* storage blocked */ } };
+  const save = () => { if (store) try { if (Object.keys(chosen).length) localStorage.setItem(store, JSON.stringify(chosen)); else localStorage.removeItem(store); } catch { /* storage blocked */ } };
   const remap = () => {
     for (const s of SLOTS) if (!s.dim) { if (s.id in chosen) { if (chosen[s.id]) map[s.cc] = chosen[s.id]; else delete map[s.cc]; } else if (s.cc in own) map[s.cc] = own[s.cc]; else delete map[s.cc]; }
   };
@@ -142,7 +145,7 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
   };
 
   // what the dimensions with a control chosen make of it now: { id: value }
-  const live = (now = P()) => moveAll(DIMS.filter((d) => chosen[d] && amount[d]).map((d) => [byId.get(chosen[d].param), now[chosen[d].param], chosen[d].to, amount[d]]), oneWaySlide());
+  const live = (now = P()) => moveAll(DIMS.filter((d) => chosen[d] && amount[d]).map((d) => [byId.get(chosen[d].param), now[chosen[d].param], chosen[d].to, amount[d]]), oneWay());
 
   const switchOf = (d) => `${d}On`;
   const isOn = (d) => P()[switchOf(d)] !== false;
@@ -254,21 +257,38 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
         const p = byId.get(value);
         chosen[id] = { param: value, to: farEnd(p, P()[value]) };
       }
-      save(); due(); paint(); tell(id);
+      save(); due(); paint(); tell(id); chose(id);
     },
     /** How far dimension id takes the control chosen for it: its end's value (null: none chosen). */
     reach: (id) => chosen[id]?.to ?? null,
-    setReach(id, to) { if (!chosen[id]) return; chosen[id].to = to; save(); due(); paint(); tell(); },
+    setReach(id, to) { if (!chosen[id]) return; chosen[id].to = to; save(); due(); paint(); tell(); chose(id); },
     /** Whether anything is chosen that isn't the instrument's own. */
     any: () => Object.keys(chosen).length > 0,
     /** Every slot back to what the instrument gives it. */
-    reset() { for (const id of Object.keys(chosen)) delete chosen[id]; remap(); save(); due(); paint(); tell(); },
+    reset() { const were = Object.keys(chosen); for (const id of were) delete chosen[id]; remap(); save(); due(); paint(); tell(); were.forEach((id) => chose(id)); },
+    /**
+     * A plugin's (its poll, native/plugin/plugin.cpp movesValue): what each slot moves, { slot id: as chosen has it },
+     * and touch, its fingers and amounts ({ f, a, ch }; null: none).
+     */
+    follow({ choices, touch } = {}) {
+      if (choices) {
+        for (const id of Object.keys(chosen)) delete chosen[id];
+        Object.assign(chosen, choices);
+        remap(); tell();
+      }
+      if (touch !== undefined) {
+        fingers.clear();
+        (touch?.f ?? []).forEach(([glide, slide, press, own = NaN], i) => fingers.set(i, { glide, slide, press, own }));
+        DIMS.forEach((d, i) => { amount[d] = touch?.a[i] ?? 0; });
+        channel = touch?.ch ?? 0;
+      }
+    },
     /** In a line, what dimension d does here. */
     says(d) {
       const c = chosen[d];
-      if (!c) return says(I, params, d, isOn(d));
+      if (!c) return says(I, params, d, isOn(d), mode());
       const name = plain(byId.get(c.param).label);
-      if (mpeMode() === 'off' && (d === 'glide' || d === 'slide')) return UNHEARD;
+      if (mode() === 'off' && (d === 'glide' || d === 'slide')) return UNHEARD;
       return {
         strike: `the hardest strike takes ${name} there, for every note, besides how loud it is`,
         glide: `gliding ${GLIDE_REACH} semitones up takes ${name} there, for every note, and down as far the other way; no pitch bends`,
@@ -284,11 +304,11 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
 const plain = (label) => label.replace(/\u00ad/g, '');
 const UNHEARD = 'nothing while MPE is off (its switch is with the MIDI devices)';
 
-/** What dimension d does on instrument I as its descriptor has it, in a line; on: its Expression switch. */
-export function says(I, params, d, on = true) {
+/** What dimension d does on instrument I as its descriptor has it, in a line; on: its Expression switch; mode: MPE's. */
+export function says(I, params, d, on = true, mode = mpeMode()) {
   if (!I) return '';
   const { bend = 0, slide = false, press = false } = I.mpe ?? {};
-  if (mpeMode() === 'off' && (d === 'glide' || d === 'slide')) return UNHEARD;
+  if (mode === 'off' && (d === 'glide' || d === 'slide')) return UNHEARD;
   if (!on) { const hint = EXPRESSION.params.find((q) => q.id === `${d}On`).hint; return hint.slice(hint.indexOf('Off:')); } // 'Off: …', what the switch off does
   const wp = params.find((p) => p.id === slideOf(I)?.param); // what a slide moves (shared/expression.js)
   switch (d) {
