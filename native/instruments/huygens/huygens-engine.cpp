@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "forte/fdlibm.h"
+#include "forte/settle.h"
 
 namespace forte::huygens {
 
@@ -379,6 +380,7 @@ void NeonEngine::process(float *L, float *R, int n) {
     L[i] = (float)(g * l); R[i] = (float)(g * r);
     t++;
   }
+  settle(Ilp, Glp);
   int j = 0;
   for (int i = 0; i < nos; i++) {
     Osc *o = osc[i];

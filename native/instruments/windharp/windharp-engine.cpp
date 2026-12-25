@@ -487,6 +487,8 @@ void WindHarpEngine::process(float *L, float *R, int n) {
     shelfZ[0] = shelf[1] * l - shelf[2] * yl; shelfZ[1] = shelf[1] * r - shelf[2] * yr;
     L[i] = (float)(OUT * (yl + dipL[i])); R[i] = (float)(OUT * (yr + dipR[i]));
   }
+  for (Biquad &b : bp) b.settle();
+  settleAll(shelfZ, 2);
   // drop dead voices in place
   int j = 0;
   for (int i = 0; i < nv; i++) {

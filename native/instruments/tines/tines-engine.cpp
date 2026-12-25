@@ -231,6 +231,7 @@ void TinesEngine::Voice::render(double *buf, int n, TinesEngine &eng) {
     }
     wid = wid_; yoff = yoff_; gain = gain_; wid1 = wid1_; yoff1 = yoff1_; gain1 = gain1_;
   }
+  settleAll(q.data(), N); settleAll(q1.data(), N);
   phiPrev = phiP; yMin = yLo; yMax = yHi;
   peak = pkMax; age += n;
   if (!(pkMax < 1e3)) {
@@ -570,6 +571,7 @@ void TinesEngine::block(float *L, float *R, int off, int n) {
     }
     sDepth = depth; sMaster = master; sDrive = drive;
   }
+  for (Biquad *b : {&harp, &hpL, &hpR, &lpL, &lpR}) b->settle();
 }
 
 } // namespace forte::tines

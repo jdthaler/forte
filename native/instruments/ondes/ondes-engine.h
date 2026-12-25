@@ -74,23 +74,27 @@ struct Bank {
     return norm * y;
   }
   void clear() { for (int k = 0; k < N; k++) zr[k] = zi[k] = 0; live = false; }
+  void settle() { settleAll(zr, n); settleAll(zi, n); }
   void add(double f, double sigma, double gain, double fs);
   void normalise(); // white noise in, the same power out
 };
 
 // One of the palme's strings: a delay loop with a first-order Thiran allpass for the fraction and a
-// one-pole loss filter, driven where it crosses the bridge.
+// one-pole loss filter, driven where it crosses the bridge. c is at most LOSS_C, less where that filter
+// alone would take more than half the loop's loss (palmeLoss): the loop's gain must stay under 1 at
+// every frequency, zero too, or what little there is there grows without end.
 struct PalmeString {
+  static constexpr double LOSS_C = 0.2;
   static constexpr int SIZE = 2048;
   double buf[SIZE] = {};
   int w = 0, N = 100;
-  double a = 0, g = 0, c = 0.2, x1 = 0, y1 = 0, l1 = 0, weight = 0;
+  double a = 0, g = 0, c = LOSS_C, x1 = 0, y1 = 0, l1 = 0, weight = 0;
   double run(double in) {
     const double yN = buf[(w - N + SIZE) & (SIZE - 1)];
     const double ap = a * yN + x1 - a * y1;
     x1 = yN; y1 = ap;
     l1 = (1 - c) * ap + c * l1;
-    const double loop = g * l1;
+    const double loop = settled(g * l1); // (the loop decays by the turn, not the block)
     buf[w] = loop + in;
     w = (w + 1) & (SIZE - 1);
     return weight * loop;
@@ -147,6 +151,7 @@ class OndesEngine : public Engine {
   int stack[128] = {}, held = 0; // Ribbon: the keys down, oldest first
   uint32_t rng = 0x9E3779B9u;
   // the diffuseurs
+  DCBlock transformer; // the amplifier's output transformer: no DC reaches the diffuseurs
   Biquad hpP, lpP, hpR;
   double dP = 1, dR = 0, dM = 0, dPalme = 0;
   double builtFor[8] = {-1};

@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cstring>
 
+#include "forte/settle.h"
+
 namespace forte::clavecin {
 
 namespace {
@@ -286,6 +288,7 @@ void ClavecinEngine::processBlock(float *L, float *R, int n) {
   for (int a = 0; a < na; a++) {
     Voice &v = *act[a];
     v.age += n * dt;
+    for (auto *b : {&v.A, &v.B}) { settleAll(b->y1, b->n); settleAll(b->y2, b->n); }
     double e = 0;
     for (int j = 0; j < v.A.n; j++) e += v.A.y1[j] * v.A.y1[j];
     for (int j = 0; j < v.B.n; j++) e += v.B.y1[j] * v.B.y1[j];

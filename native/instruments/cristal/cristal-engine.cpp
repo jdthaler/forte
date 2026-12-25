@@ -268,6 +268,7 @@ void CristalEngine::run(float *L, float *R, int n) {
       if (av > pk) pk = av;
       if (tr) { trV[tw] = (float)vr; trU[tw] = (float)(Nf > 0 ? uf : NAN); tw = (tw + 1) % TRACE; }
     }
+    settleAll(q, NM); settleAll(q1, NM);
     v.peak = pk;
     if (!v.touch && v.Nn == 0) { v.quiet = pk < QUIET[(int)quality] ? v.quiet + 1 : 0; if (v.quiet > 40) v.dead = true; }
   }
@@ -350,6 +351,11 @@ void CristalEngine::radiate(float *L, float *R, int n) {
     R[i] = (float)(R[i] + r);
   }
   collector = D; whiskerOut = wo;
+  // the bar and all it carries ring on after the last stem
+  settle(cA, cA1, cB, cB1, lastB, lastD);
+  for (int w = 0; w < nw; w++) { Wire &x = wires[ORDER[w]]; settleAll(x.y.data(), x.n); settleAll(x.y1.data(), x.n); }
+  for (Bank &f : flame) settle(f.y, f.y1);
+  for (Piston *p : {&bigCone, &smallCone, &bare, &plate}) p->settle();
 }
 
 // Throttled state for the page's views: the focused rod's trace (oldest first), then the state.

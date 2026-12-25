@@ -276,7 +276,7 @@ void ClavichordEngine::allNotesOff() {
   for (Voice &v : pool) v.inUse = false;
   nVoices = 0;
   board.clear();
-  dcx = dcy = 0;
+  dcx[0] = dcx[1] = dcy[0] = dcy[1] = 0;
 }
 
 void ClavichordEngine::pressure(double value, int key) {
@@ -398,11 +398,12 @@ void ClavichordEngine::block(float *L, float *R, int n) {
   } else {
     // the bridge force itself, its steady pull taken off (a 20 Hz high-pass)
     const double c = std::exp(-TAU * 20 / fs);
-    for (int i = 0; i < n; i++) {
-      const double m = 0.5 * (bL[i] + bR[i]);
-      const double y = m - dcx + c * dcy; dcx = m; dcy = y;
-      const double gl = m != 0 ? bL[i] / m : 1, gr = m != 0 ? bR[i] / m : 1;
-      L[i] = (float)(OUT_DIRECT * y * gl * 0.5 * 1.414); R[i] = (float)(OUT_DIRECT * y * gr * 0.5 * 1.414);
+    for (int side = 0; side < 2; side++) {
+      const double *b = (side ? bR : bL).data();
+      float *out = side ? R : L;
+      double x1 = dcx[side], y = dcy[side];
+      for (int i = 0; i < n; i++) { y = b[i] - x1 + c * y; x1 = b[i]; out[i] = (float)(OUT_DIRECT * y * 0.5 * 1.414); }
+      dcx[side] = settled(x1); dcy[side] = settled(y);
     }
     board.clear();
   }

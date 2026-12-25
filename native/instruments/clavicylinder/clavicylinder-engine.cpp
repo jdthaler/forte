@@ -213,6 +213,7 @@ void ClavicylinderEngine::run(float *L, float *R, int n) {
       if (std::fabs(o) > pk) pk = std::fabs(o);
       if (tr) { trS[tw] = (float)(V[i] - v.u); trF[tw] = (float)F; tw = (tw + 1) % TRACE; }
     }
+    settleAll(q, NM); settleAll(q1, NM);
     v.peak = pk;
     v.sticks = sticks / n;
     drag += fsum / n;

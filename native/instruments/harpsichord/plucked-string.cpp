@@ -7,6 +7,8 @@
 #include <limits>
 #include <numbers>
 
+#include "forte/settle.h"
+
 namespace forte::harpsichord {
 
 using std::numbers::pi;
@@ -112,6 +114,7 @@ double PluckedString::side(int n, double *seg, int stride, const double *wts, in
     if (y < ymin) ymin = y;
     if (y > ymax) ymax = y;
   }
+  settleAll(a, Nn); settleAll(b, Nn);
   return 0.5 * gz * (ymax - ymin);
 }
 

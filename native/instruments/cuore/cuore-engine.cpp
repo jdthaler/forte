@@ -158,6 +158,7 @@ void CuoreEngine::process(float *L, float *R, int n) {
     }
   }
   for (int i = 0; i < n; i++) { L[i] = (float)dcL.run(L[i]); R[i] = (float)dcR.run(R[i]); }
+  dcL.settle(); dcR.settle();
   // the page's frame: each sounding crystal's state (6 a message)
   if ((frame += n) >= FRAME) {
     frame = 0;

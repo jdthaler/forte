@@ -252,13 +252,28 @@ test('the tam-tam\'s modes are the plate\'s for its diameter, driven where the c
     near(6.9078 / got[i].sigma / Math.min(12, 4000 / got[i].f), 1, 1e-4, `T60 of mode ${i}`);
   }
 });
-test('the palme: a note rings its own string on after the key, for about the T60 set', () => {
-  const t60 = 4, k = 57, f = tunedFreq(P(), k), e = engine(P({ dP: 0, dPalme: 1, palmeT60: t60 }));
-  e.noteOn(k, 0.8); run(e, 1); e.noteOff(k);
-  const x = run(e, 2.2);
-  const a1 = tone(x, f, 4800, 4800 + 19200), a2 = tone(x, f, 4800 + 48000 * 1.5, 4800 + 48000 * 1.5 + 19200);
-  const t = (-60 * 1.5) / (20 * Math.log10(a2 / a1));
-  assert.ok(t > 0.7 * t60 && t < 1.3 * t60, `T60 ${t.toFixed(2)} s`);
+test('the palme: a note rings its own string on after the key, for about the T60 set (A3, A4 and the highest string, G♯5)', () => {
+  for (const k of [57, 69, 80]) {
+    const t60 = 4, f = tunedFreq(P(), k), e = engine(P({ dP: 0, dPalme: 1, palmeT60: t60 }));
+    e.noteOn(k, 0.8); run(e, 1); e.noteOff(k);
+    const x = run(e, 2.2);
+    const a1 = tone(x, f, 4800, 4800 + 19200), a2 = tone(x, f, 4800 + 48000 * 1.5, 4800 + 48000 * 1.5 + 19200);
+    const t = (-60 * 1.5) / (20 * Math.log10(a2 / a1));
+    assert.ok(t > 0.7 * t60 && t < 1.3 * t60, `key ${k}: T60 ${t.toFixed(2)} s`);
+  }
+});
+test('no offset: what the palme\'s strings are left with after a note dies away at every rate, however long they ring (issue 394)', () => {
+  // a string loop that gains at 0 Hz takes the oscillators\' slight offset and grows it, inaudibly at first
+  for (const fs of [44100, 48000, 96000]) for (const palmeT60 of [DEFAULTS.palmeT60, 15]) {
+    const e = engine(P({ dPalme: 1, palmeT60 }), undefined, fs);
+    for (const k of [45, 60, 76]) e.noteOn(k, 0.8);
+    run(e, 1, fs);
+    for (const k of [45, 60, 76]) e.noteOff(k);
+    const early = rms(run(e, 1, fs), 0);
+    for (let i = 0; i < 4; i++) run(e, 10, fs);
+    const x = run(e, 1, fs), late = rms(x, 0), mean = x.reduce((m, v) => m + v, 0) / x.length;
+    assert.ok(early > 1e-3 && late < 3e-6 && Math.abs(mean) < 1e-9, `${palmeT60} s at ${fs} Hz: ${late.toExponential(1)} after 40 s, mean ${mean.toExponential(1)}`);
+  }
 });
 test('the diffuseurs stand apart: the principal in the middle, the Résonance left, the Métallique right', () => {
   const lr = (o) => { const e = engine(P({ dP: 0, dPalme: 0, ...o })); e.noteOn(60, 0.7); const [L, R] = run2(e, 0.6); return rms(L, 9600) / rms(R, 9600); };

@@ -25,6 +25,7 @@
 #include "forte/lift.h"
 #include "forte/press.h"
 #include "forte/expression.h"
+#include "forte/settle.h"
 #include "tines-model.h"
 #include "tines-params.h"
 
@@ -77,6 +78,7 @@ class TinesEngine : public Engine {
       z2 = b2 * x - a2 * y;
       return y;
     }
+    void settle() { forte::settle(z1, z2); }
   };
 
   struct Voice {

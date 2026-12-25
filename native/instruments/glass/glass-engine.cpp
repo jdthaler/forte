@@ -293,6 +293,8 @@ void ArmonicaEngine::run(float *L, float *R, int n) {
       if (amp > pk) pk = amp;
       if (tr) { trS[tw] = (float)v.s; trF[tw] = (float)F; tw = (tw + 1) % TRACE; }
     }
+    for (double *q : {qc, qc1, qs, qs1}) settleAll(q, NM);
+    settle(v.x);
     v.peak = pk;
     if (!v.touch && v.Nn == 0) { v.quiet = pk < QUIET[(int)quality] ? v.quiet + 1 : 0; if (v.quiet > 40) v.dead = true; }
   };

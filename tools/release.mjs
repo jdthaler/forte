@@ -211,6 +211,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     } else if (args[0] === '--check') {
       const notes = readNotes();
       console.log(`${notes.length} note${notes.length === 1 ? '' : 's'} in changes/`);
+    } else if (args.some((a) => a !== '--dry-run')) { // (a mistyped option mustn't make a release)
+      throw new Error(`${args.join(' ')}: the options are --dry-run, --check and --check-pr <base> <head>; without one it makes the release`);
     } else {
       const notes = readNotes(), p = plan(notes);
       for (const c of p.changes) console.log(`${c.name} ${c.from === c.to ? `${c.to} (first release)` : `${c.from} → ${c.to}`}`);

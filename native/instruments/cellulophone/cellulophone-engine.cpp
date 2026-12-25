@@ -282,6 +282,8 @@ void CellulophoneEngine::process(float *L, float *R, int n) {
     L[i] = R[i] = (float)out;
     t++;
   }
+  coupling.settle();
+  for (Biquad &b : spk) b.settle();
 }
 
 } // namespace forte::cellulophone

@@ -47,7 +47,7 @@ double Singer::source(double p) {
 double Singer::next() {
   env += (on ? kAtt : kRel) * ((on ? 1 : 0) - env);
   f0 += kGl * (f0t - f0);
-  if (env < 1e-5 && !on) { prev = 0; return 0; }
+  if (env < 1e-5 && !on) { env = prev = 0; return 0; }
   t += 1 / fs;
   if (std::fmod(t * fs, 64) < 1) { double F[3]; formantsAt(t, F); setFormants(F); } // every 64 samples
   vib += (TWO_PI * 5.5) / fs;

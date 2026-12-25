@@ -169,6 +169,7 @@ void TubularEngine::Voice::render(float *L, float *R, int n, TubularEngine &eng)
   }
   fade = fade_;
   age += n / eng.fs;
+  settleAll(q.data(), N); settleAll(q1.data(), N);
   // energy, from two successive samples of each mode
   const double k = 1 / eng.fs;
   double e = 0;
