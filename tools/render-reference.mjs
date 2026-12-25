@@ -45,7 +45,9 @@ export function scripts(I) {
 
 export function play(I, Engine, script) {
   const P = script.preset === undefined ? defaultsOf(I) : withPreset(I, script.preset);
-  return new Player(I, Engine, FS, P).render(script.seconds, script.events);
+  const pl = new Player(I, Engine, FS, P);
+  // (each engine freed: one WebAssembly instance holds them all, and 2d CFTs' hundred presets outgrew its memory)
+  try { return pl.render(script.seconds, script.events); } finally { pl.engine.destroy?.(); }
 }
 
 const db = (x) => Math.round(100 * 20 * Math.log10(Math.max(x, 1e-6))) / 100;

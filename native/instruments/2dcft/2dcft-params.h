@@ -17,13 +17,16 @@
 namespace forte::cft {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { mode, canonMap, canonWhen, canonInterval, canonClimb, canonMirror, ringNote, answerAfter, answerLength, arpRate, arpOrder, arpPrimaries, arpOctaves, arpLength, theory, below, one, above, isolated, fermion, criticality, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, channel, braneA, placeA, braneAtA, cardyRA, cardySA, braneB, placeB, braneAtB, cardyRB, cardySB, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, place, braneAt, cardyR, cardyS, pulse, energy, press, damper, pickupLink, pickupL, pickupR, readL, readR, earL, earR, lightCone, slideTo, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { mode, duality, canonMap, canonWhen, canonInterval, canonClimb, canonMirror, ringNote, answerAfter, answerLength, arpRate, arpOrder, arpPrimaries, arpOctaves, arpLength, theory, below, one, above, isolated, fermion, criticality, series, m, k, p, ck, cl, charge, radius, lock, mass, gauge, shape, channel, braneA, placeA, braneAtA, cardyRA, cardySA, braneB, placeB, braneAtB, cardyRB, cardySB, flux, rotation, ringTemp, cooling, probe, twist, momentum, winding, primary, brane, place, braneAt, cardyR, cardyS, pulse, energy, press, damper, pickupLink, pickupL, pickupR, readL, readR, earL, earR, lightCone, slideTo, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
-inline const char *const kChoices_mode[] = {"Ring sizes: each key a ring", "Primaries: one ring, a key each", "Arpeggio: up the primaries", "Fusion: the ring answers", "Canon: your phrase comes back"};
-inline const char *const kKeys_mode[] = {"rings", "primaries", "arpeggio", "fusion", "canon"};
-namespace mode_ { enum : int { rings, primaries, arpeggio, fusion, canon }; }
+inline const char *const kChoices_mode[] = {"Ring sizes: each key a ring", "Primaries: one ring, a key each", "Arpeggio: up the primaries", "Fusion: the ring answers", "Canon: your phrase comes back", "Mirror: the same torus, turned"};
+inline const char *const kKeys_mode[] = {"rings", "primaries", "arpeggio", "fusion", "canon", "mirror"};
+namespace mode_ { enum : int { rings, primaries, arpeggio, fusion, canon, mirror }; }
+inline const char *const kChoices_duality[] = {"S: space and time exchanged", "ST: round the diagonal", "ST⁻¹: the other diagonal", "T-dual: momentum for winding"};
+inline const char *const kKeys_duality[] = {"s", "st", "sti", "t"};
+namespace duality_ { enum : int { s, st, sti, t }; }
 inline const char *const kChoices_canonMap[] = {"Dilated: higher is faster", "Reversed: backwards in time", "Climbing: faster and higher as it goes", "Inverted: high for low"};
 inline const char *const kKeys_canonMap[] = {"dilate", "reverse", "climb", "invert"};
 namespace canonMap_ { enum : int { dilate, reverse, climb, invert }; }
@@ -175,7 +178,8 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"mode", "Mode", "The mode", ParamKind::choice, 0, 4, 0, 1, false, true, kChoices_mode, 5, nullptr, 0, kKeys_mode},
+  {"mode", "Mode", "The mode", ParamKind::choice, 0, 5, 0, 1, false, true, kChoices_mode, 6, nullptr, 0, kKeys_mode},
+  {"duality", "Duality", "The mode", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_duality, 4, nullptr, 0, kKeys_duality},
   {"canonMap", "Answer", "The mode", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_canonMap, 4, nullptr, 0, kKeys_canonMap},
   {"canonWhen", "When", "The mode", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_canonWhen, 2, nullptr, 0, kKeys_canonWhen},
   {"canonInterval", "Interval and tempo", "The mode", ParamKind::continuous, -24, 24, 12, 1, false, false, nullptr, 0, kFormat_canonInterval, 1},
@@ -316,65 +320,70 @@ inline const PresetValue kPreset43[] = {{p::mode, 4}, {p::canonWhen, 1}, {p::can
 inline const PresetValue kPreset44[] = {{p::mode, 4}, {p::canonMap, 1}, {p::canonInterval, 0}, {p::radius, 1}, {p::cooling, 3}};
 inline const PresetValue kPreset45[] = {{p::mode, 4}, {p::canonMap, 2}, {p::canonClimb, 24}, {p::theory, 7}, {p::isolated, 2}, {p::cooling, 4}};
 inline const PresetValue kPreset46[] = {{p::mode, 4}, {p::canonMap, 3}, {p::canonWhen, 1}, {p::answerAfter, 0.5}, {p::probe, 3}, {p::cooling, 4}};
-inline const PresetValue kPreset47[] = {{p::probe, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset48[] = {{p::probe, 1}, {p::ringTemp, 1.5}, {p::cooling, 2.5}};
-inline const PresetValue kPreset49[] = {{p::probe, 2}, {p::ringTemp, 1.5}, {p::pickupR, 90}, {p::cooling, 2.5}};
-inline const PresetValue kPreset50[] = {{p::probe, 3}, {p::radius, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset51[] = {{p::probe, 3}, {p::theory, 5}, {p::radius, 1.414214}, {p::pulse, 0.015}, {p::cooling, 2.5}};
-inline const PresetValue kPreset52[] = {{p::probe, 3}, {p::radius, 3}, {p::ringTemp, 2}, {p::cooling, 2.5}};
-inline const PresetValue kPreset53[] = {{p::probe, 5}, {p::radius, 1}, {p::momentum, 1}, {p::winding, 1}, {p::ringTemp, 2}, {p::pickupR, 90}, {p::cooling, 2.5}};
-inline const PresetValue kPreset54[] = {{p::probe, 5}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::primary, 7}, {p::cooling, 2.5}};
-inline const PresetValue kPreset55[] = {{p::probe, 5}, {p::theory, 5}, {p::radius, 2}, {p::twist, 2}, {p::cooling, 2.5}};
-inline const PresetValue kPreset56[] = {{p::theory, 5}, {p::radius, 1.618034}, {p::probe, 5}, {p::twist, 1}, {p::ringTemp, 1}, {p::cooling, 3}};
-inline const PresetValue kPreset57[] = {{p::theory, 8}, {p::fermion, 0}, {p::probe, 3}, {p::ringTemp, 1.5}, {p::pulse, 0.03}, {p::cooling, 3}};
-inline const PresetValue kPreset58[] = {{p::theory, 5}, {p::radius, 1.3}, {p::probe, 5}, {p::twist, 0}, {p::momentum, 1}, {p::winding, 1}, {p::ringTemp, 4}, {p::cooling, 3}};
-inline const PresetValue kPreset59[] = {{p::theory, 5}, {p::radius, 2}, {p::probe, 5}, {p::twist, 2}, {p::ringTemp, 4}, {p::cooling, 3}};
-inline const PresetValue kPreset60[] = {{p::probe, 1}, {p::pickupR, 90}, {p::cooling, 2.5}};
-inline const PresetValue kPreset61[] = {{p::probe, 1}, {p::rotation, 0.5}, {p::ringTemp, 1}, {p::pickupR, 0}, {p::earR, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset62[] = {{p::probe, 1}, {p::theory, 8}, {p::fermion, 0}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 7}, {p::cooling, 2.5}};
-inline const PresetValue kPreset63[] = {{p::probe, 1}, {p::radius, 1.618}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 4}, {p::cooling, 2.5}};
-inline const PresetValue kPreset64[] = {{p::probe, 5}, {p::radius, 1.618}, {p::momentum, 1}, {p::winding, 1}, {p::pickupR, 0}, {p::readL, 3}, {p::readR, 4}, {p::cooling, 2.5}};
-inline const PresetValue kPreset65[] = {{p::probe, 1}, {p::pickupLink, 1}, {p::pickupL, 45}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::rotation, 0.4}, {p::cooling, 2.5}};
-inline const PresetValue kPreset66[] = {{p::probe, 1}, {p::pickupLink, 0}, {p::pickupL, 30}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::cooling, 2.5}};
-inline const PresetValue kPreset67[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}};
-inline const PresetValue kPreset68[] = {{p::probe, 4}, {p::theory, 5}, {p::radius, 3}, {p::energy, 4}};
-inline const PresetValue kPreset69[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::energy, 4}};
-inline const PresetValue kPreset70[] = {{p::probe, 4}, {p::theory, 9}, {p::k, 5}, {p::energy, 4}};
-inline const PresetValue kPreset71[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::cardyS, 2}, {p::energy, 4}};
-inline const PresetValue kPreset72[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::cardyS, 2}, {p::energy, 4}};
-inline const PresetValue kPreset73[] = {{p::probe, 4}, {p::theory, 5}, {p::radius, 2}, {p::place, 2}, {p::braneAt, 90}, {p::energy, 4}};
-inline const PresetValue kPreset74[] = {{p::probe, 4}, {p::brane, 1}, {p::radius, 1.2}, {p::energy, 4}};
-inline const PresetValue kPreset75[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 1.5}};
-inline const PresetValue kPreset76[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::energy, 1}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 2.5}};
-inline const PresetValue kPreset77[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::energy, 16}, {p::pickupL, 60}, {p::pickupR, 60}, {p::lightCone, 2}};
-inline const PresetValue kPreset78[] = {{p::flux, 0.5}, {p::radius, 3}};
-inline const PresetValue kPreset79[] = {{p::flux, 0.25}, {p::radius, 3}};
-inline const PresetValue kPreset80[] = {{p::slideTo, 1}, {p::radius, 3}};
-inline const PresetValue kPreset81[] = {{p::theory, 6}, {p::radius, 1}, {p::gauge, 0.5}};
-inline const PresetValue kPreset82[] = {{p::theory, 6}, {p::radius, 1.618034}, {p::gauge, 1}};
-inline const PresetValue kPreset83[] = {{p::theory, 6}, {p::radius, 2}, {p::gauge, 0.5}};
-inline const PresetValue kPreset84[] = {{p::theory, 8}, {p::fermion, 0}, {p::criticality, 1}, {p::mass, 1}};
-inline const PresetValue kPreset85[] = {{p::theory, 8}, {p::fermion, 0}, {p::criticality, 1}, {p::mass, -0.25}};
-inline const PresetValue kPreset86[] = {{p::theory, 8}, {p::fermion, 1}, {p::criticality, 1}, {p::mass, 1.5}};
-inline const PresetValue kPreset87[] = {{p::theory, 8}, {p::fermion, 0}, {p::criticality, 1}, {p::mass, -1}, {p::slideTo, 2}, {p::cooling, 4}};
-inline const PresetValue kPreset88[] = {{p::theory, 8}, {p::fermion, 1}, {p::criticality, 1}, {p::mass, -0.3}};
-inline const PresetValue kPreset89[] = {{p::theory, 8}, {p::fermion, 1}, {p::criticality, 2}, {p::mass, -0.5}, {p::slideTo, 1}, {p::cooling, 4}};
-inline const PresetValue kPreset90[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardySB, 3}};
-inline const PresetValue kPreset91[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardySA, 2}, {p::cardySB, 2}};
-inline const PresetValue kPreset92[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySB, 3}};
-inline const PresetValue kPreset93[] = {{p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::shape, 1}, {p::cardySA, 2}, {p::cardyRB, 2}, {p::cardySB, 2}};
-inline const PresetValue kPreset94[] = {{p::shape, 1}, {p::braneAtB, 72}};
-inline const PresetValue kPreset95[] = {{p::radius, 2.2}, {p::shape, 1}, {p::braneB, 1}};
-inline const PresetValue kPreset96[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::channel, 1}, {p::cooling, 4}};
-inline const PresetValue kPreset97[] = {{p::theory, 7}, {p::isolated, 2}, {p::channel, 1}, {p::energy, 16}};
-inline const PresetValue kPreset98[] = {{p::radius, 1.618034}, {p::probe, 4}, {p::channel, 1}};
-inline const PresetValue kPreset99[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySA, 2}, {p::cardySB, 2}, {p::channel, 1}};
-inline const PresetValue kPreset100[] = {{p::theory, 15}, {p::charge, 1000}, {p::ringTemp, 0.15}, {p::cooling, 3}};
-inline const PresetValue kPreset101[] = {{p::theory, 15}, {p::charge, 1000}, {p::ringTemp, 0.17}, {p::cooling, 3}};
-inline const PresetValue kPreset102[] = {{p::theory, 15}, {p::charge, 1}, {p::ringTemp, 0.16}, {p::cooling, 3}};
-inline const PresetValue kPreset103[] = {{p::theory, 15}, {p::charge, 1}, {p::probe, 6}, {p::cooling, 3}};
-inline const PresetValue kPreset104[] = {{p::theory, 15}, {p::charge, 1000}, {p::probe, 6}, {p::cooling, 3}};
-inline const PresetValue kPreset105[] = {{p::theory, 15}, {p::charge, 1000}, {p::probe, 6}, {p::ringTemp, 0.17}, {p::cooling, 3}};
+inline const PresetValue kPreset47[] = {{p::mode, 5}, {p::cooling, 4}};
+inline const PresetValue kPreset48[] = {{p::mode, 5}, {p::theory, 7}, {p::isolated, 2}, {p::energy, 4}, {p::answerAfter, 0.35}, {p::cooling, 4}};
+inline const PresetValue kPreset49[] = {{p::mode, 5}, {p::duality, 1}, {p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::answerAfter, 0.3}, {p::cooling, 4}};
+inline const PresetValue kPreset50[] = {{p::mode, 5}, {p::duality, 3}, {p::radius, 1.189207115002721}, {p::answerAfter, 0.4}, {p::answerLength, 1}, {p::cooling, 4}};
+inline const PresetValue kPreset51[] = {{p::mode, 5}, {p::duality, 3}, {p::theory, 5}, {p::radius, 1.224744871391589}, {p::answerAfter, 0.25}, {p::answerLength, 0.6}, {p::cooling, 3}};
+inline const PresetValue kPreset52[] = {{p::probe, 1}, {p::cooling, 2.5}};
+inline const PresetValue kPreset53[] = {{p::probe, 1}, {p::ringTemp, 1.5}, {p::cooling, 2.5}};
+inline const PresetValue kPreset54[] = {{p::probe, 2}, {p::ringTemp, 1.5}, {p::pickupR, 90}, {p::cooling, 2.5}};
+inline const PresetValue kPreset55[] = {{p::probe, 3}, {p::radius, 1}, {p::cooling, 2.5}};
+inline const PresetValue kPreset56[] = {{p::probe, 3}, {p::theory, 5}, {p::radius, 1.414214}, {p::pulse, 0.015}, {p::cooling, 2.5}};
+inline const PresetValue kPreset57[] = {{p::probe, 3}, {p::radius, 3}, {p::ringTemp, 2}, {p::cooling, 2.5}};
+inline const PresetValue kPreset58[] = {{p::probe, 5}, {p::radius, 1}, {p::momentum, 1}, {p::winding, 1}, {p::ringTemp, 2}, {p::pickupR, 90}, {p::cooling, 2.5}};
+inline const PresetValue kPreset59[] = {{p::probe, 5}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::primary, 7}, {p::cooling, 2.5}};
+inline const PresetValue kPreset60[] = {{p::probe, 5}, {p::theory, 5}, {p::radius, 2}, {p::twist, 2}, {p::cooling, 2.5}};
+inline const PresetValue kPreset61[] = {{p::theory, 5}, {p::radius, 1.618034}, {p::probe, 5}, {p::twist, 1}, {p::ringTemp, 1}, {p::cooling, 3}};
+inline const PresetValue kPreset62[] = {{p::theory, 8}, {p::fermion, 0}, {p::probe, 3}, {p::ringTemp, 1.5}, {p::pulse, 0.03}, {p::cooling, 3}};
+inline const PresetValue kPreset63[] = {{p::theory, 5}, {p::radius, 1.3}, {p::probe, 5}, {p::twist, 0}, {p::momentum, 1}, {p::winding, 1}, {p::ringTemp, 4}, {p::cooling, 3}};
+inline const PresetValue kPreset64[] = {{p::theory, 5}, {p::radius, 2}, {p::probe, 5}, {p::twist, 2}, {p::ringTemp, 4}, {p::cooling, 3}};
+inline const PresetValue kPreset65[] = {{p::probe, 1}, {p::pickupR, 90}, {p::cooling, 2.5}};
+inline const PresetValue kPreset66[] = {{p::probe, 1}, {p::rotation, 0.5}, {p::ringTemp, 1}, {p::pickupR, 0}, {p::earR, 1}, {p::cooling, 2.5}};
+inline const PresetValue kPreset67[] = {{p::probe, 1}, {p::theory, 8}, {p::fermion, 0}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 7}, {p::cooling, 2.5}};
+inline const PresetValue kPreset68[] = {{p::probe, 1}, {p::radius, 1.618}, {p::ringTemp, 0.2}, {p::pickupR, 0}, {p::earR, 4}, {p::cooling, 2.5}};
+inline const PresetValue kPreset69[] = {{p::probe, 5}, {p::radius, 1.618}, {p::momentum, 1}, {p::winding, 1}, {p::pickupR, 0}, {p::readL, 3}, {p::readR, 4}, {p::cooling, 2.5}};
+inline const PresetValue kPreset70[] = {{p::probe, 1}, {p::pickupLink, 1}, {p::pickupL, 45}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::rotation, 0.4}, {p::cooling, 2.5}};
+inline const PresetValue kPreset71[] = {{p::probe, 1}, {p::pickupLink, 0}, {p::pickupL, 30}, {p::readL, 3}, {p::ringTemp, 0.6}, {p::cooling, 2.5}};
+inline const PresetValue kPreset72[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}};
+inline const PresetValue kPreset73[] = {{p::probe, 4}, {p::theory, 5}, {p::radius, 3}, {p::energy, 4}};
+inline const PresetValue kPreset74[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::energy, 4}};
+inline const PresetValue kPreset75[] = {{p::probe, 4}, {p::theory, 9}, {p::k, 5}, {p::energy, 4}};
+inline const PresetValue kPreset76[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::cardyS, 2}, {p::energy, 4}};
+inline const PresetValue kPreset77[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::cardyS, 2}, {p::energy, 4}};
+inline const PresetValue kPreset78[] = {{p::probe, 4}, {p::theory, 5}, {p::radius, 2}, {p::place, 2}, {p::braneAt, 90}, {p::energy, 4}};
+inline const PresetValue kPreset79[] = {{p::probe, 4}, {p::brane, 1}, {p::radius, 1.2}, {p::energy, 4}};
+inline const PresetValue kPreset80[] = {{p::probe, 4}, {p::radius, 2}, {p::energy, 4}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 1.5}};
+inline const PresetValue kPreset81[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::energy, 1}, {p::pickupL, 90}, {p::pickupR, 90}, {p::lightCone, 2.5}};
+inline const PresetValue kPreset82[] = {{p::probe, 4}, {p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::energy, 16}, {p::pickupL, 60}, {p::pickupR, 60}, {p::lightCone, 2}};
+inline const PresetValue kPreset83[] = {{p::flux, 0.5}, {p::radius, 3}};
+inline const PresetValue kPreset84[] = {{p::flux, 0.25}, {p::radius, 3}};
+inline const PresetValue kPreset85[] = {{p::slideTo, 1}, {p::radius, 3}};
+inline const PresetValue kPreset86[] = {{p::theory, 6}, {p::radius, 1}, {p::gauge, 0.5}};
+inline const PresetValue kPreset87[] = {{p::theory, 6}, {p::radius, 1.618034}, {p::gauge, 1}};
+inline const PresetValue kPreset88[] = {{p::theory, 6}, {p::radius, 2}, {p::gauge, 0.5}};
+inline const PresetValue kPreset89[] = {{p::theory, 8}, {p::fermion, 0}, {p::criticality, 1}, {p::mass, 1}};
+inline const PresetValue kPreset90[] = {{p::theory, 8}, {p::fermion, 0}, {p::criticality, 1}, {p::mass, -0.25}};
+inline const PresetValue kPreset91[] = {{p::theory, 8}, {p::fermion, 1}, {p::criticality, 1}, {p::mass, 1.5}};
+inline const PresetValue kPreset92[] = {{p::theory, 8}, {p::fermion, 0}, {p::criticality, 1}, {p::mass, -1}, {p::slideTo, 2}, {p::cooling, 4}};
+inline const PresetValue kPreset93[] = {{p::theory, 8}, {p::fermion, 1}, {p::criticality, 1}, {p::mass, -0.3}};
+inline const PresetValue kPreset94[] = {{p::theory, 8}, {p::fermion, 1}, {p::criticality, 2}, {p::mass, -0.5}, {p::slideTo, 1}, {p::cooling, 4}};
+inline const PresetValue kPreset95[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardySB, 3}};
+inline const PresetValue kPreset96[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::shape, 1}, {p::cardySA, 2}, {p::cardySB, 2}};
+inline const PresetValue kPreset97[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySB, 3}};
+inline const PresetValue kPreset98[] = {{p::theory, 3}, {p::series, 0}, {p::m, 4}, {p::shape, 1}, {p::cardySA, 2}, {p::cardyRB, 2}, {p::cardySB, 2}};
+inline const PresetValue kPreset99[] = {{p::shape, 1}, {p::braneAtB, 72}};
+inline const PresetValue kPreset100[] = {{p::radius, 2.2}, {p::shape, 1}, {p::braneB, 1}};
+inline const PresetValue kPreset101[] = {{p::theory, 3}, {p::series, 0}, {p::m, 3}, {p::channel, 1}, {p::cooling, 4}};
+inline const PresetValue kPreset102[] = {{p::theory, 7}, {p::isolated, 2}, {p::channel, 1}, {p::energy, 16}};
+inline const PresetValue kPreset103[] = {{p::radius, 1.618034}, {p::probe, 4}, {p::channel, 1}};
+inline const PresetValue kPreset104[] = {{p::theory, 3}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySA, 2}, {p::cardySB, 2}, {p::channel, 1}};
+inline const PresetValue kPreset105[] = {{p::theory, 15}, {p::charge, 1000}, {p::ringTemp, 0.15}, {p::cooling, 3}};
+inline const PresetValue kPreset106[] = {{p::theory, 15}, {p::charge, 1000}, {p::ringTemp, 0.17}, {p::cooling, 3}};
+inline const PresetValue kPreset107[] = {{p::theory, 15}, {p::charge, 1}, {p::ringTemp, 0.16}, {p::cooling, 3}};
+inline const PresetValue kPreset108[] = {{p::theory, 15}, {p::charge, 1}, {p::probe, 6}, {p::cooling, 3}};
+inline const PresetValue kPreset109[] = {{p::theory, 15}, {p::charge, 1000}, {p::probe, 6}, {p::cooling, 3}};
+inline const PresetValue kPreset110[] = {{p::theory, 15}, {p::charge, 1000}, {p::probe, 6}, {p::ringTemp, 0.17}, {p::cooling, 3}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -423,65 +432,70 @@ inline const Preset kPresets[] = {
   {"Canon backwards: the self-dual ring, last note first", kPreset44, 5},
   {"Canon climbing two octaves, faster all the way", kPreset45, 6},
   {"Canon in the mirror of D4, high for low", kPreset46, 6},
-  {"Energy density on the vacuum: a missing fundamental", kPreset47, 2},
-  {"Energy density on a warm ring", kPreset48, 3},
-  {"The modulus on a warm circle: spins apart", kPreset49, 4},
-  {"Lightest operator at R = 1: odd harmonics", kPreset50, 3},
-  {"Twist field of Ising²", kPreset51, 5},
-  {"A hot rotor, probed by its lightest operator", kPreset52, 4},
-  {"The SU(2) current J⁺ on a warm ring at R = 1", kPreset53, 7},
-  {"Three-state Potts model: its W current (3, 0)", kPreset54, 6},
-  {"The excited twist field τ of the four-state Potts model", kPreset55, 5},
-  {"The twist field σ in a warm orbifold: the lattice’s momenta round its note", kPreset56, 6},
-  {"The Ising spin field in a warm ring: 7 × its note joins 1 and 9", kPreset57, 6},
-  {"A cosine in a warm orbifold: its twisted sectors at whole Δ", kPreset58, 8},
-  {"The excited twist field τ, warm: a harmonic series a whole tone under its note", kPreset59, 6},
-  {"A struck drum: the energy density’s odd lines on a node", kPreset60, 3},
-  {"T − T̄ on a turning ring: the momentum density", kPreset61, 6},
-  {"ε on the Ising model: silent cold, heard warm", kPreset62, 7},
-  {"The modulus at a pickup: momentum against winding", kPreset63, 6},
-  {"A spinning vertex operator: ∂O left, ∂̄O right", kPreset64, 8},
-  {"Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart", kPreset65, 7},
-  {"Duplicated pickups reading ∂O: each line turned opposite ways", kPreset66, 6},
-  {"Quench: a brane on the circle", kPreset67, 3},
-  {"Quench of the orbifold: twisted states join", kPreset68, 4},
-  {"Quench of the tricritical Ising model", kPreset69, 5},
-  {"Quench of the ℤ₅ parafermions", kPreset70, 4},
-  {"Quench of Ising from its free boundary: no σ", kPreset71, 6},
-  {"Quench of the Potts model from its free boundary", kPreset72, 6},
-  {"Quench of the orbifold from its middle: even momenta", kPreset73, 6},
-  {"Quench from a wrapped brane (Neumann)", kPreset74, 4},
-  {"Light cone: a brane let go, heard from opposite sides", kPreset75, 6},
-  {"Light cone: a soft Ising quench, its front slow and wide", kPreset76, 8},
-  {"Light cone: a hard Potts quench, its front sharp", kPreset77, 8},
-  {"Half a flux quantum: the antiperiodic ring", kPreset78, 2},
-  {"A quarter flux quantum: each momentum split", kPreset79, 2},
-  {"Slide threads a flux through each key’s ring", kPreset80, 2},
-  {"Gauge halfway at R = 1: the twisted strings come in two octaves down", kPreset81, 3},
-  {"The golden circle gauged all the way: its orbifold, on the circle’s note", kPreset82, 3},
-  {"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note", kPreset83, 3},
-  {"Ising above T_c: one particle, moving round the ring", kPreset84, 4},
-  {"Ising below T_c: its two ordered states tunnelling", kPreset85, 4},
-  {"A massive Dirac fermion", kPreset86, 4},
-  {"Slide takes the Ising model through T_c", kPreset87, 6},
-  {"The Dirac fermion’s other mass: two vacua tunnelling", kPreset88, 4},
-  {"Slide threads a flux between the Dirac fermion’s two vacua", kPreset89, 6},
-  {"Ising strip, spins up at one end and down at the other", kPreset90, 5},
-  {"Ising strip, free at both ends", kPreset91, 6},
-  {"Potts strip between two fixed states", kPreset92, 5},
-  {"Tricritical Ising strip, (1, 2) to (2, 2)", kPreset93, 7},
-  {"A string stretched between two branes", kPreset94, 2},
-  {"A string held at one end, free at the other", kPreset95, 3},
-  {"S-dual Ising: a hard strike heard cold, brightening as it cools", kPreset96, 5},
-  {"S-dual icosahedral: a cold ring heard hot", kPreset97, 4},
-  {"S-dual quench: the strip with the brane at both ends", kPreset98, 3},
-  {"S-dual Potts strip, free at both ends: its quench", kPreset99, 7},
-  {"Generic c = 1000 just under Hawking–Page: thermal AdS, no note", kPreset100, 4},
-  {"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in", kPreset101, 4},
-  {"Generic c = 1 at Hawking–Page: vacuum and black hole even", kPreset102, 4},
-  {"Λ at c = 1: bright, its 6th harmonic loudest", kPreset103, 4},
-  {"Λ at c = 1000: darker, nearly T + T̄’s", kPreset104, 4},
-  {"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in", kPreset105, 5},
+  {"Mirror: S, how hard you play is how high it answers", kPreset47, 2},
+  {"Mirror: S on the icosahedral theory, answered from below", kPreset48, 6},
+  {"Mirror: ST, the diagonal, bright however soft", kPreset49, 7},
+  {"Mirror: T-dual at R = 2^¼, momentum answered by winding, an octave up", kPreset50, 6},
+  {"Mirror: T-dual on the orbifold at R² = 3/2, a ninth up", kPreset51, 7},
+  {"Energy density on the vacuum: a missing fundamental", kPreset52, 2},
+  {"Energy density on a warm ring", kPreset53, 3},
+  {"The modulus on a warm circle: spins apart", kPreset54, 4},
+  {"Lightest operator at R = 1: odd harmonics", kPreset55, 3},
+  {"Twist field of Ising²", kPreset56, 5},
+  {"A hot rotor, probed by its lightest operator", kPreset57, 4},
+  {"The SU(2) current J⁺ on a warm ring at R = 1", kPreset58, 7},
+  {"Three-state Potts model: its W current (3, 0)", kPreset59, 6},
+  {"The excited twist field τ of the four-state Potts model", kPreset60, 5},
+  {"The twist field σ in a warm orbifold: the lattice’s momenta round its note", kPreset61, 6},
+  {"The Ising spin field in a warm ring: 7 × its note joins 1 and 9", kPreset62, 6},
+  {"A cosine in a warm orbifold: its twisted sectors at whole Δ", kPreset63, 8},
+  {"The excited twist field τ, warm: a harmonic series a whole tone under its note", kPreset64, 6},
+  {"A struck drum: the energy density’s odd lines on a node", kPreset65, 3},
+  {"T − T̄ on a turning ring: the momentum density", kPreset66, 6},
+  {"ε on the Ising model: silent cold, heard warm", kPreset67, 7},
+  {"The modulus at a pickup: momentum against winding", kPreset68, 6},
+  {"A spinning vertex operator: ∂O left, ∂̄O right", kPreset69, 8},
+  {"Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart", kPreset70, 7},
+  {"Duplicated pickups reading ∂O: each line turned opposite ways", kPreset71, 6},
+  {"Quench: a brane on the circle", kPreset72, 3},
+  {"Quench of the orbifold: twisted states join", kPreset73, 4},
+  {"Quench of the tricritical Ising model", kPreset74, 5},
+  {"Quench of the ℤ₅ parafermions", kPreset75, 4},
+  {"Quench of Ising from its free boundary: no σ", kPreset76, 6},
+  {"Quench of the Potts model from its free boundary", kPreset77, 6},
+  {"Quench of the orbifold from its middle: even momenta", kPreset78, 6},
+  {"Quench from a wrapped brane (Neumann)", kPreset79, 4},
+  {"Light cone: a brane let go, heard from opposite sides", kPreset80, 6},
+  {"Light cone: a soft Ising quench, its front slow and wide", kPreset81, 8},
+  {"Light cone: a hard Potts quench, its front sharp", kPreset82, 8},
+  {"Half a flux quantum: the antiperiodic ring", kPreset83, 2},
+  {"A quarter flux quantum: each momentum split", kPreset84, 2},
+  {"Slide threads a flux through each key’s ring", kPreset85, 2},
+  {"Gauge halfway at R = 1: the twisted strings come in two octaves down", kPreset86, 3},
+  {"The golden circle gauged all the way: its orbifold, on the circle’s note", kPreset87, 3},
+  {"Gauge at the Kosterlitz–Thouless point: the twisted strings on the note", kPreset88, 3},
+  {"Ising above T_c: one particle, moving round the ring", kPreset89, 4},
+  {"Ising below T_c: its two ordered states tunnelling", kPreset90, 4},
+  {"A massive Dirac fermion", kPreset91, 4},
+  {"Slide takes the Ising model through T_c", kPreset92, 6},
+  {"The Dirac fermion’s other mass: two vacua tunnelling", kPreset93, 4},
+  {"Slide threads a flux between the Dirac fermion’s two vacua", kPreset94, 6},
+  {"Ising strip, spins up at one end and down at the other", kPreset95, 5},
+  {"Ising strip, free at both ends", kPreset96, 6},
+  {"Potts strip between two fixed states", kPreset97, 5},
+  {"Tricritical Ising strip, (1, 2) to (2, 2)", kPreset98, 7},
+  {"A string stretched between two branes", kPreset99, 2},
+  {"A string held at one end, free at the other", kPreset100, 3},
+  {"S-dual Ising: a hard strike heard cold, brightening as it cools", kPreset101, 5},
+  {"S-dual icosahedral: a cold ring heard hot", kPreset102, 4},
+  {"S-dual quench: the strip with the brane at both ends", kPreset103, 3},
+  {"S-dual Potts strip, free at both ends: its quench", kPreset104, 7},
+  {"Generic c = 1000 just under Hawking–Page: thermal AdS, no note", kPreset105, 4},
+  {"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in", kPreset106, 4},
+  {"Generic c = 1 at Hawking–Page: vacuum and black hole even", kPreset107, 4},
+  {"Λ at c = 1: bright, its 6th harmonic loudest", kPreset108, 4},
+  {"Λ at c = 1000: darker, nearly T + T̄’s", kPreset109, 4},
+  {"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in", kPreset110, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickupR}, {113, p::rotation}, {114, p::radius}};
@@ -500,7 +514,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a ring of a two-dimensional conformal field theory, from the Ising model through the whole catalog with central charge 1 to the known theories past it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.", .auSubtype = "Ckey",
     .vst3Id = {0x5d, 0xd7, 0xd2, 0x71, 0xf4, 0xc3, 0x61, 0x8d, 0x9d, 0x8f, 0xcf, 0x99, 0x08, 0x1d, 0x61, 0x42},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 106,
+    .presets = kPresets, .presetCount = 111,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::radius, .modWheelMax = 8,
