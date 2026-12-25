@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, primaryCount, keyName } from './2dcft-params.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
@@ -54,7 +54,7 @@ const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 
 // R² = p/q that R sits on, if the lock holds one there
 const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
-// Keys: Primaries (2dcft-keys.h): one ring, and a primary on each key from middle C up, the identity's first; the keys
+// Mode: Primaries (2dcft-keys.h): one ring, and a primary on each key from middle C up, the identity's first; the keys
 // at the controls' radius (made again only when the theory or the radius changes), a key's, and the keyboard's names
 const KEY_FIRST = 60;
 let keyMemo = { t: null, R: NaN, keys: [] };
@@ -64,6 +64,8 @@ const keysOf = (P) => {
   return keyMemo.keys;
 };
 const keyOf = (P, key) => keysOf(P)[key - KEY_FIRST] ?? null;
+// and how many of them past the identity the Arpeggio climbs (the generic theory's T + T̄ alone)
+primaryCount.of = (P) => Math.max(1, keysOf(P).length - 1);
 const keyNames = (P) => (keyed(P) ? new Map(keysOf(P).map((k, i) => [KEY_FIRST + i, keyName(theoryOf(P), k)])) : null);
 // what a press on a key past the last says
 const silentKey = (P) => {
@@ -80,6 +82,14 @@ let struck = { at: 0, seed: seed() }; // when it was struck, and what its String
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
 const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop when the audio does)
 
+// a step of the Arpeggio taken since the last frame: the key and the primary it struck, the views' until the next
+let lastStep = '';
+function stepped(r) {
+  const name = r ? `${r.key} ${r.f.toFixed(1)}` : '';
+  if (r && name !== lastStep) { focus = r.key; struck = { at: now(), seed: seed() }; }
+  lastStep = name;
+}
+
 const shell = createShell({
   ...INSTRUMENT,
   keyNames, silentKey,
@@ -88,14 +98,17 @@ const shell = createShell({
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
   onParam: () => { play = null; },
   onPanic: () => { frame = { at: now(), rings: [] }; },
-  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
+  // (the engine's rings come last struck first: in the Arpeggio the views follow its steps from key to key)
+  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; if (arpeggio(shell.P)) stepped(m.rings[0]); play = null; } },
 });
 
 
 const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
-// (on the Primaries keyboard, the last key's own: the identity's past the last)
-const askedPrimary = (P) => (keyed(P) ? (keyOf(P, focus) ?? keysOf(P)[0]).primary : { m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
+// (on the Primaries keyboard, the last key's own: the identity's past the last; in the Arpeggio, its first step's, the
+// lightest's)
+const modeKey = (P) => (keyed(P) ? keyOf(P, focus) ?? keysOf(P)[0] : keysOf(P)[1] ?? keysOf(P)[0]);
+const askedPrimary = (P) => (byPrimary(P) ? modeKey(P).primary : { m: Math.round(P.momentum), n: Math.round(P.winding), sector: P.twist, index: Math.round(P.primary) });
 const probeName = (r) => {
   if (r.probe !== 'primary') return PROBE_NAMES[r.probe];
   const f = model.primary(r.theory, r.R, r.primary);
@@ -114,7 +127,7 @@ const struckField = (probe, t, R, primary) => {
 };
 // what a strike with these controls does (a probe the theory lacks heats: a Quench without a boundary state built, the
 // modulus on a minimal model, a primary that is the identity)
-const probeOf = (P) => (keyed(P) ? (keyOf(P, focus) ?? keysOf(P)[0]).probe : theoryOf(P) === 'generic' ? (P.probe === 'lambda' ? 'lambda' : 'energy') : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
+const probeOf = (P) => (byPrimary(P) ? modeKey(P).probe : theoryOf(P) === 'generic' ? (P.probe === 'lambda' ? 'lambda' : 'energy') : !opened(P) && !massive(P) && !gauged(P) && model.probeExists(P.probe, theoryOf(P), askedPrimary(P)) ? P.probe : 'heat');
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -141,7 +154,7 @@ function focusRing() {
   }
   // (on the Primaries keyboard the key's note is Δ × the Ring note, its ring the one ring: no flux, mass or gauge)
   if (keyed(P)) return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: P.ringNote * model.probeNote(probe, t, R, askedPrimary(P)), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: 0, mass: 0, gauge: 0, c, live: false };
-  return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: gauged(P) ? 0 : P.flux, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), c, live: false };
+  return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: gauged(P) || arpeggio(P) ? 0 : P.flux, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), c, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -151,7 +164,9 @@ let play = null;
 // the Ring temperature in its quanta, so in the note's own (as the views read them, and as the engine plays them,
 // 2dcft-engine.cpp pulseOf) the pulse is Δ times as long and the ring Δ times as cold
 function inNote(P, r) {
-  if (!keyed(P) || r.probe === 'heat' || r.probe === 'quench') return P;
+  if (!byPrimary(P) || r.probe === 'heat' || r.probe === 'quench') return P;
+  // (in the Arpeggio every step's ring is as warm in the lightest's quanta, the orbifold's ∂X∂̄X's too)
+  if (arpeggio(P)) return r.probe === 'modulus' ? { ...P, ringTemp: (P.ringTemp * model.gapOf(r.theory, r.R)) / model.kTUnit(r.probe, r.theory, r.R, r.primary) } : P;
   const R = onLine(r.theory) ? r.R : 1, note = model.probeNote(r.probe, r.theory, R, r.primary);
   return { ...P, pulse: P.pulse * note, ringTemp: P.ringTemp / model.kTUnit(r.probe, r.theory, R, r.primary) };
 }
@@ -224,9 +239,9 @@ const go = (id, R = null, exact = false) => {
 };
 // the controls that strike theory t with its primary of weights (h, h̄) (2dcft-params.js primaryAt), or with the primary
 // whose family holds a state (familyHead): none under a mass or a Gauge, which every strike heats
-// (on the Primaries keyboard none: each key strikes its own)
-const strikeWith = (t, h, hb = null) => (massive(shell.P) || gauged(shell.P) || keyed(shell.P) ? null : primaryAt(t, h, hb));
-const headOf = (t, R, h, hb) => (massive(shell.P) || gauged(shell.P) || keyed(shell.P) ? null : familyHead(t, R, h, hb));
+// (in the modes that pick the operator none: each key, or each step, strikes its own)
+const strikeWith = (t, h, hb = null) => (massive(shell.P) || gauged(shell.P) || byPrimary(shell.P) ? null : primaryAt(t, h, hb));
+const headOf = (t, R, h, hb) => (massive(shell.P) || gauged(shell.P) || byPrimary(shell.P) ? null : familyHead(t, R, h, hb));
 
 // ---- Theory space: where the controls' theory is, a map for each family ----------------------------------
 // The minimal models: m across and series down, and the Kac table of the one chosen; the circle, the orbifold and T,

@@ -38,9 +38,10 @@ them. And past every named theory there is the **generic** one, any c from 1 to 
 stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄ or
 by Λ, the one probe whose sound c shapes;
 at large c it is three-dimensional gravity's, and warming it past kT = 1/2π forms a black hole,
-whose arrival brings the note itself in. Or the keyboard can be the theory itself (**Keys:
+whose arrival brings the note itself in. Or the keyboard can be the theory itself (**Mode:
 Primaries**): one ring, and each key one of its primaries, so that a rational theory is a finite
-keyboard, the Ising model's three keys 𝟙, σ and ε. Nothing is sampled: every line is a state of the
+keyboard, the Ising model's three keys 𝟙, σ and ε. Or held keys can climb the theory's spectrum
+step by step, one primary after another (**Mode: Arpeggio**). Nothing is sampled: every line is a state of the
 theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -56,7 +57,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 
 ## Where to start
 
-Seven presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
+Eight presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
 softly and then hard, before moving on.
 
 | Preset | What to hear | More |
@@ -68,17 +69,22 @@ softly and then hard, before moving on.
 | Quench: a brane on the circle | a boundary state let go: lines at 1, 4, 9 … × the note | §8 |
 | Generic c = 1000 just under Hawking–Page, then just over | a black hole forming: the note is missing below the transition and comes in above it | §17 |
 | Primaries: the Ising model's three keys | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
+| Arpeggio: up the golden circle's spectrum | hold one key, then a chord: the primaries strike the held rings one after another | §20 |
 
 The Tour, in the header, plays through the first eight sections' ideas in eight steps. The rest of
 these notes is the physics, section by section, to look things up in.
 
 ## The controls
 
-The controls come in four groups, each one part of the physics, and each drawn by a view:
+The controls come in five groups. The first is how the keyboard plays; each of the others is one part
+of the physics, and drawn by a view:
 
-* **The theory** (drawn by Theory space): which conformal field theory the ring is made of, and
-  first what a key is (Keys: a ring of its own, or a primary of the one ring the Ring note sizes,
-  §19). Family picks a family of theories, Named theory any theory in it with a name of its own, and the
+* **The mode**: what a key is, and what plays. **Ring sizes**: each key a ring of its own, struck as
+  the Probe says. **Primaries**: one ring, which the Ring note sizes, and each key one of its
+  primaries (§19). **Arpeggio**: each held key a ring of its own, struck by the primaries one after
+  another, with the steps' rate, order, reach and length under it (§20).
+* **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
+  Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
   c = 1, the Radius and its Rational lock on the two lines, the Central charge c on the generic
   theory (§17). **Mass** is here too: off criticality is
@@ -1423,7 +1429,7 @@ there would need the ring's moments of L₀ up to the third, which the model doe
 ### 19. Primaries as keys
 
 Everywhere above a key is a ring of its own, sized to its note, and every key plays the same
-operator. **Keys: Primaries** turns that round (Jesse's idea): there is one ring, and each key
+operator. **Mode: Primaries** turns that round (Jesse's idea): there is one ring, and each key
 strikes one of the theory's primaries into it, so that the keyboard's scale is the theory's
 spectrum. The ring's size is the **Ring note** f₁ = v/L, the pitch of a state of Δ = 1 (440 Hz by
 default); every line sounds at its Δ times f₁, and a key at its primary's. Each key is the
@@ -1484,6 +1490,33 @@ states and its own (Δ 1 − ⅛: σ × σ = 𝟙 + ε). A held key on the circl
 pitch gliding with its Δ; struck again, it plays what the key is at the new radius. The ring is
 closed and conformal: no strip, mass, gauge or flux, and the Probe and the pickups' operators are
 each key's own.
+
+### 20. An arpeggio through the spectrum
+
+**Mode: Arpeggio** plays the primaries in time instead of across the keys. Every held key is a ring
+of its own again, sized so that the theory's lightest primary sounds the key's note, and while keys
+are held the primaries strike the held rings one after another, in the order the Primaries keyboard
+has them, the identity left out: every held key, low to high, at the lightest primary, then every
+one at the next, whose note is Δ/Δ₁ times as high (Δ₁ the lightest's), and so on for as many as
+**Primaries** says. An ordinary arpeggiator climbs a chord by octaves; this one climbs it by the
+theory's spectrum. With Primaries at 1 only the chord is left, and with one key only the spectrum:
+on the circle at large R the rotor's ladder, 1, 4, 9 … × the key, on the A series at large m nearly
+the same ladder less one, Δ in proportion to r² − 1, so 1, 8/3, 5, 8 …; the Ising model has two
+steps, σ and, three octaves up, ε.
+
+A step is the Primary probe of §8 with that primary, on that key's ring: the same lines, the
+Probe time and the cooling counted in the step's own note, and the Ring temperature in quanta of the
+lightest state, one temperature for every step. Each step has a ring of its own size in the sound,
+so that one step rings on under the next (**Step length**, or the pedal): operators' strikes are
+linear, so what a ring struck by two of them holds is what two rings alike, struck by one each, do
+together, but for the cross terms, which a cold ring's different families do not have.
+
+**Order** can also be random, or **By heat**: each step a draw from the held keys and the primaries,
+each primary as often as a ring at the Ring temperature holds it against the others, its Boltzmann
+factor e^(−(Δ − Δ₁)/kT). A cold ring repeats its lightest primary, and a warmer one throws heavier
+ones in, as often as heat fills them: what the Heat probe sounds all at once, one at a time.
+**Within** brings a primary that would sound too far above its key down by whole octaves, striking a
+ring twice as large for each.
 
 ## What to listen for
 

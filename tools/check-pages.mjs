@@ -304,6 +304,50 @@ async function midiDrawer(tab) {
   return out;
 }
 
+// An ⓘ (shared/info.js) opens a small window inside the page's, over it: nothing else on the page
+// moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
+// view's, a control's and, where one is in sight, a drawer's and the strip's.
+const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
+  .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
+const INFO = () => {
+  const p = document.querySelector('.forte-info-pop'), r = p?.checkVisibility() ? p.getBoundingClientRect() : null;
+  return { n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
+    inside: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 };
+};
+// (On a phone the header, the controls' bar and the keys stick over the page as it scrolls: the ⓘ is
+// scrolled clear of them, or the click lands on one of those. False where nothing clears it.)
+const CLEAR = (b) => {
+  const clear = () => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; };
+  b.scrollIntoView({ block: 'center' });
+  for (let y = innerHeight - 20; y > 0 && !clear(); y -= 15) window.scrollBy(0, b.getBoundingClientRect().y - y);
+  return clear();
+};
+async function infoWindows(tab) {
+  const out = [];
+  let last = null;
+  for (const [where, sel] of [['a view', '#views'], ['a control', '#controls'], ['the drawer', '#forte-drawer'], ['the strip', '.forte-perform']]) {
+    const b = tab.locator(`${sel} .forte-info:visible`).first();
+    if (!(await b.count())) continue;
+    if (!(await b.evaluate(CLEAR))) { // under the explanation still open, perhaps
+      await tab.keyboard.press('Escape');
+      if (!(await b.evaluate(CLEAR))) { out.push(`the ⓘ of ${where} is covered wherever the page is scrolled`); continue; }
+    }
+    await tab.waitForTimeout(100);
+    const before = await tab.evaluate(PLACES), at = await b.boundingBox();
+    await tab.mouse.click(at.x + at.width / 2, at.y + at.height / 2); // (not click(), which may scroll the page first)
+    await tab.waitForTimeout(100);
+    const s = await tab.evaluate(INFO);
+    if (s.n !== 1 || !s.title || !s.text) out.push(`the ⓘ of ${where} opens ${s.n} explanation(s)${s.title && !s.text ? ', with no text' : ''}`);
+    else if (!s.inside) out.push(`the explanation of ${where} ("${s.title}") runs out of the window`);
+    if (await tab.evaluate(PLACES) !== before) out.push(`the ⓘ of ${where} moves the page`);
+    last = s;
+  }
+  if (!last) return out;
+  await tab.keyboard.press('Escape');
+  if ((await tab.evaluate(INFO)).title) out.push('Escape doesn\'t close an explanation');
+  return out;
+}
+
 // The guided tour (shared/tour.js), from Tour to Done: every step shows its card and at least one
 // view, the page doesn't scroll sideways, and once it ends every control is as it was.
 const CONTROLS = () => [...document.querySelectorAll('#controls [id^="p-"]')].map((e) => `${e.id}=${e.type === 'checkbox' ? e.checked : e.value}`).join(' ');
@@ -494,6 +538,8 @@ async function viewPage(browser, url, page, size, at) {
     if (await click('details.forte-switch > summary')) { step('measuring the open menu'); await sideways('menu open'); step('closing the menu'); await click('details.forte-switch > summary'); }
     step('opening Controls');
     if (await click('.forte-more')) { await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); }
+    step('opening explanations');
+    if (counts.info) broken.push(...await infoWindows(tab));
     step('turning the views and controls off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
     step('reloading, folding and Perform');
