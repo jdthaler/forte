@@ -3396,8 +3396,8 @@ test('CPU: changing Pickups apart and Ring temperature under ten hot vertex oper
 test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', () => {
   PRESETS.forEach((pr, i) => {
     let pk = 0;
-    // (on the Primaries keyboard its first keys: the Ising model has three; in Fusion for long enough to hear the answer too)
-    for (const k of ['primaries', 'fusion'].includes(pr.p.mode) ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1]], pr.p.mode === 'fusion' ? 0.9 : 0.3)) pk = Math.max(pk, Math.abs(v));
+    // (on the Primaries keyboard its first keys: the Ising model has three; in Fusion for long enough to hear the answer too, and in Canon a short note and its image)
+    for (const k of ['primaries', 'fusion'].includes(pr.p.mode) ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1], ...(pr.p.mode === 'canon' ? [[0.1, 'off', k]] : [])], pr.p.mode === 'fusion' ? 0.9 : pr.p.mode === 'canon' ? 0.4 + P(pr.p).answerAfter : 0.3)) pk = Math.max(pk, Math.abs(v));
     assert.ok(pk > 0.02 && pk < 1, `${pr.name}: peak ${pk}`);
   });
 });
@@ -3894,11 +3894,11 @@ test('Fusion is silent where its rules are not built: T, O, I and the generic th
   for (const t of ['A12', 'E17', 'ID11', 'N7', 'C43']) { const K = M.keys(t); for (let i = 1; i < K.length; i += 5) for (let j = i; j < K.length; j += 7) for (const c of M.fuse(t, 1, K[i], K[j])) assert.ok(c.key >= 0 && c.p > 0, `${t}: ${i} × ${j}`); }
 });
 // The dialogue as the engine holds it: what it says (a strike asked, its answer), each with the time it was said
-function talk(p, events, sec, { quality, sound } = {}) {
+function talk(p, events, sec, { quality, sound, type = 'said' } = {}) {
   const pl = new Player(INSTRUMENT, Engine, FS, p, { quality }), out = [], ev = [...events].sort((a, b) => a[0] - b[0]), L = new Float32Array(BL), R = new Float32Array(BL);
   let t = 0;
   try {
-    pl.engine.post = (m) => { if (m.type === 'said') out.push({ ...m, t }); };
+    pl.engine.post = (m) => { if (m.type === type) out.push({ ...m, t }); };
     for (let i = 0; i * BL < sec * FS; i++) {
       t = (i * BL) / FS;
       while (ev.length && ev[0][0] <= t) { const e = ev.shift().slice(1); if (e[0] === 'panic') pl.panic(); else pl.event(e); }
@@ -3958,6 +3958,90 @@ test('Mode: Fusion: an answer is brought within Within octaves of the lightest p
   assert.equal(answers(talk(FP({ ...theoryP('tetrahedral') }), tap(0, 61), 0.6)).length, 0, 'T');
   assert.equal(talk(FP(E), tap(0, 70), 0.6).filter((m) => m.what !== 'emptied').length, 0, 'past the last');
   assert.equal(talk(KP(E), tap(0, 61), 0.6).filter((m) => m.what !== 'emptied').length, 0, 'Primaries');
+});
+
+// ---- Mode: Canon (2dcft-canon.h): the ring gives the phrase back through a conformal map ------------
+const CP = (o = {}) => P({ mode: 'canon', answerAfter: 0.3, damper: 0.03, ...o });
+const rollOf = (p, ev, sec, o) => talk(p, ev, sec, { ...o, type: 'note' }), images = (l) => l.filter((m) => m.what === 'answer').sort((a, b) => a.id - b.id);
+// a phrase of three notes, on the blocks' edges: [key, on, off]
+const PHRASE = [[57, 0, 0.4], [61, 0.4, 0.6], [64, 0.7, 1.2]].map(([k, a, b]) => [k, at(a), at(b)]), PLAYED = PHRASE.flatMap(([k, a, b]) => [[a, 'on', k, 0.7], [b, 'off', k]]);
+const T_END = PHRASE[2][2];
+// what each note of it became: [start after the answer's start, length, frequency]
+const became = (o, ev = PLAYED) => { const l = images(rollOf(CP(o), ev, T_END + 0.4)); return { t: l[0]?.t, notes: l.map((m) => [m.in, m.length, m.f]) }; };
+const sameNotes = (got, want, what) => { assert.equal(got.length, want.length, `${what}: ${got.length} notes`); got.forEach((n, i) => { for (const j of [0, 1]) assert.ok(Math.abs(n[j] - want[i][j]) < 1e-4, `${what}, note ${i + 1}: ${n} vs ${want[i]}`); near(n[2], want[i][2], 1e-5, `${what}, note ${i + 1}: Hz`); }); };
+test('Mode: Canon: once every key has been up for Answer after the phrase comes back, dilated (s = 2^(Interval/12): times/s, pitches × s), reversed (each note\'s end its beginning), climbing (t → t/(1 + κt), its rate 1 at the start and 2^(Climb/12) at the end) or in the mirror (f₀²/f, in its own time)', () => {
+  for (const st of [12, 7, 0, -12]) {
+    const s = 2 ** (st / 12), d = became({ canonInterval: st }), r = became({ canonMap: 'reverse', canonInterval: st });
+    assert.ok(Math.abs(d.t - T_END - 0.3) < 2 * BL / FS, `begins at ${d.t}`);
+    sameNotes(d.notes, PHRASE.map(([k, a, b]) => [a / s, (b - a) / s, keyFreq(k) * s]), `dilated by ${st}`);
+    sameNotes(r.notes, PHRASE.map(([k, a, b]) => [(T_END - b) / s, (b - a) / s, keyFreq(k) * s]), `reversed at ${st}`);
+  }
+  for (const st of [12, 24, -7]) {
+    // the map by its three facts alone: a Möbius map with t′(0) = 0, dt/dt′ = 1 there and 2^(st/12) at T, as 1/t′ − 1/t is the same for all t
+    const c = became({ canonMap: 'climb', canonClimb: st }).notes, g = 2 ** (st / 24), image = (t) => (t === 0 ? 0 : 1 / (1 / t + (g - 1) / T_END)), rate = (t) => (1 + ((g - 1) * t) / T_END) ** 2;
+    near(rate(T_END), 2 ** (st / 12), 1e-12, 'at the end');
+    sameNotes(c, PHRASE.map(([k, a, b]) => [image(a), image(b) - image(a), keyFreq(k) * rate(a)]), `climbing ${st}`);
+  }
+  sameNotes(became({ canonMap: 'invert', canonMirror: 62 }).notes, PHRASE.map(([k, a, b]) => [a, b - a, keyFreq(124 - k)]), 'in the mirror of D4');
+});
+test('Mode: Canon: the dilated answer is a tape of the phrase at s times the speed: every line s times as high and as loud as it was at the moment s times as late, to 0.01 dB while it is held, and as it is damped to what the damper takes in a block (struck by T + T̄ and by the lightest operator, up an octave and down a fifth)', () => {
+  for (const [probe, lines] of [['energy', [2, 3, 4, 5]], ['lightest', [1, 1 + 1 / M.gapOf('circle', DEFAULTS.radius)]]]) for (const st of [12, -7]) {
+    const s = 2 ** (st / 12), k = 57, off = at(0.9), x = new Float32Array(4 * FS);
+    const l = rollOf(CP({ probe, canonInterval: st, cooling: 1.5, damper: 0.2, answerAfter: 1 }), [[0, 'on', k, 0.7], [off, 'off', k]], 4, { sound: x }), t0 = images(l)[0].t, f = keyFreq(k);
+    for (const n of lines) for (const [a, b] of [[0.05, 0.3], [0.5, 0.75], [0.92, 1.02]]) {
+      const was = lineDb(x, n * f, a, b), is = lineDb(x, n * f * s, t0 + a / s, t0 + b / s);
+      assert.ok(was > -80 && Math.abs(is - was) < (b < 0.9 ? 0.01 : 0.13 * n), `${probe} ${st} st, line ${n}, ${a} s: ${is.toFixed(2)} vs ${was.toFixed(2)} dB`);
+    }
+  }
+});
+test('Mode: Canon, climbing: a held note glides as the map has it, its phase t′ after it starts the phrase\'s own at t (counted in periods over the whole of it, within a twentieth of one)', () => {
+  const k = 57, f = keyFreq(k), T = at(1), g = Math.SQRT2, x = new Float32Array(3 * FS);
+  const l = rollOf(CP({ probe: 'lightest', theory: 'minimal', series: 'A', m: 3, canonMap: 'climb', canonClimb: 12, cooling: 20 }), [[0, 'on', k, 0.7], [T, 'off', k]], 3, { sound: x }), t0 = images(l)[0].t;
+  // t′ = t/(1 + κt), so t = t′/(1 − κt′): the line at f in the phrase is here a chirp of phase 2πf t(t′); mixed down by it, what is left stands still
+  const kap = (g - 1) / T, against = (a, b) => { let c = 0, s = 0; const i0 = Math.round((t0 + a) * FS), i1 = Math.round((t0 + b) * FS); for (let i = i0; i < i1; i++) { const u = i / FS - t0, w = 0.5 - 0.5 * Math.cos((TAU * (i - i0)) / (i1 - i0)), ph = (TAU * f * u) / (1 - kap * u); c += w * x[i] * Math.cos(ph); s += w * x[i] * Math.sin(ph); } return { amp: (4 * Math.hypot(c, s)) / (i1 - i0), phase: Math.atan2(c, s) }; };
+  const end = T / (1 + kap * T), at0 = against(0.05, 0.15), db = lineDb(x, f, 0.05, 0.15);
+  for (const a of [0.15, 0.3, 0.45, end - 0.12]) {
+    const p = against(a, a + 0.1), turn = (p.phase - at0.phase) / TAU, off = Math.abs(turn - Math.round(turn));
+    assert.ok(off < 0.05, `${a} s: ${off.toFixed(3)} of a period out`);
+    assert.ok(Math.abs(20 * Math.log10(p.amp) - db) < 1.5, `${a} s: ${(20 * Math.log10(p.amp)).toFixed(1)} vs ${db.toFixed(1)} dB`);
+  }
+});
+test('Mode: Canon, while you play: each note comes Answer after behind, at the canon\'s own speed; a faster voice that has caught up starts again as far behind; a slower one falls behind; a note\'s image ends when its key\'s length is known', () => {
+  const run = (o, ev = PLAYED) => rollOf(CP({ canonWhen: 'along', ...o }), ev, 4), starts = (l) => images(l).map((m) => m.t + m.in);
+  const slow = run({ canonInterval: -12 }), same = run({ canonMap: 'invert' }), fast = run({ canonInterval: 12 });
+  PHRASE.forEach(([, a, b], i) => {
+    assert.ok(Math.abs(starts(slow)[i] - (0.3 + 2 * a)) < 2 * BL / FS, `slower: ${starts(slow)}`);
+    assert.ok(Math.abs(starts(same)[i] - (0.3 + a)) < 2 * BL / FS, `inverted: ${starts(same)}`);
+    near(slow.find((m) => m.what === 'answerEnds' && m.id === images(slow)[i].id).length, 2 * (b - a), 1e-3, 'its length');
+  });
+  // twice as fast from 0.3 behind, it would be level at 0.6: the note at 0.4 comes at 0.5, and the one at 0.7 starts again, at 1.0
+  [0.3, 0.5, 1].forEach((t, i) => assert.ok(Math.abs(starts(fast)[i] - t) < 3 * BL / FS, `faster: ${starts(fast)}`));
+  assert.equal(images(slow).length, 3, 'and not again at the rest');
+  // a phrase after a rest starts afresh, Answer after behind
+  const again = run({ canonInterval: -12 }, [...PLAYED, ...PLAYED.map(([t, ...e]) => [t + at(2), ...e])]);
+  assert.ok(Math.abs(starts(again)[3] - at(2) - 0.3) < 2 * BL / FS, `again: ${starts(again)}`);
+  // reversed, or climbing, it has to wait for the end whatever When says
+  for (const canonMap of ['reverse', 'climb']) assert.ok(images(run({ canonMap }))[0].t > T_END + 0.29, canonMap);
+});
+test('Mode: Canon: a phrase lasts while any key is down; bends, slides and presses move your notes and not the answer; the pedal holds its dampers off; Panic, an all-notes-off and another Mode end it; it is heard as a voice while it waits', () => {
+  const k = 57, held = rollOf(CP(), [[0, 'on', k, 0.7], [at(0.1), 'on', 64, 0.7], [at(0.2), 'off', 64], [at(1), 'off', k]], 1.5);
+  assert.ok(Math.abs(images(held)[0].t - at(1) - 0.3) < 2 * BL / FS && images(held).length === 2, 'one phrase');
+  const Q = { probe: 'lightest', cooling: 20, canonInterval: 0 }, sound = (ev, o = {}) => { const x = new Float32Array(1.6 * FS); rollOf(CP({ ...Q, ...o }), [[0, 'on', k, 0.7], [at(0.4), 'off', k], ...ev], 1.6, { sound: x }); return x; };
+  const plain = sound([]), moved = sound([[at(0.1), 'noteBend', k, 2], [at(0.1), 'notePressure', k, 1], [at(0.1), 'slide', k, 1]]), level = (x, a, b) => lineDb(x, keyFreq(k), a, b);
+  assert.ok(Math.abs(level(plain, 0.75, 1.05) - level(moved, 0.75, 1.05)) < 0.1 && level(plain, 0.15, 0.35) - level(moved, 0.15, 0.35) > 10, `${level(moved, 0.75, 1.05)} vs ${level(plain, 0.75, 1.05)}`);
+  assert.ok(level(sound([[at(0.5), 'pedal', true]]), 1.3, 1.5) > level(plain, 1.3, 1.5) + 40, 'under the pedal');
+  const loud = level(plain, 0.75, 1.05);
+  assert.ok(level(sound([[at(0.6), 'panic']]), 0.75, 1.05) < loud - 60, 'Panic');
+  assert.ok(level(sound([[at(0.6), 'param', 'mode', 'rings']]), 0.75, 1.05) < loud - 60, 'the Mode changed');
+  assert.equal(rollOf(CP(), [[0, 'on', k, 0.7], [at(0.05), 'off', k]], 0.29, {}).voices > 0, true, 'waiting');
+  assert.equal(images(rollOf(P(), PLAYED, 2)).length, 0, 'Ring sizes: none');
+});
+test('Mode: Canon: a setting its Answer hides does nothing (Climb and the Mirror under a dilation, the Interval under a climb and in the mirror, When where the phrase has to be over)', () => {
+  const same = (o, hidden) => assert.deepEqual(became({ ...o, ...hidden }), became(o), JSON.stringify({ ...o, ...hidden }));
+  same({ canonMap: 'dilate' }, { canonClimb: -5, canonMirror: 70 });
+  same({ canonMap: 'reverse' }, { canonClimb: -5, canonMirror: 70, canonWhen: 'along' });
+  same({ canonMap: 'climb' }, { canonInterval: -5, canonMirror: 70, canonWhen: 'along' });
+  same({ canonMap: 'invert' }, { canonInterval: -5, canonClimb: 5 });
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

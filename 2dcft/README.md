@@ -42,7 +42,8 @@ whose arrival brings the note itself in. Or the keyboard can be the theory itsel
 Primaries**): one ring, and each key one of its primaries, so that a rational theory is a finite
 keyboard, the Ising model's three keys 𝟙, σ and ε. Or held keys can climb the theory's spectrum
 step by step, one primary after another (**Mode: Arpeggio**). Or the ring can answer you: it holds a
-primary, each key you strike fuses with it, and what they make is its reply (**Mode: Fusion**). Nothing is sampled: every line is a state of the
+primary, each key you strike fuses with it, and what they make is its reply (**Mode: Fusion**); or it hears
+your phrase out and gives it back moved by a conformal map (**Mode: Canon**). Nothing is sampled: every line is a state of the
 theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -58,7 +59,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 
 ## Where to start
 
-Nine presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
+Ten presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
 softly and then hard, before moving on.
 
 | Preset | What to hear | More |
@@ -72,6 +73,7 @@ softly and then hard, before moving on.
 | Primaries: the Ising model's three keys | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
 | Arpeggio: up the golden circle's spectrum | hold one key, then a chord: the primaries strike the held rings one after another | §20 |
 | Fusion: the Ising model, σ × σ = 𝟙 + ε | strike C♯4 (σ) again and again, leaving room: the ring answers 𝟙 or ε when it held σ, and σ when it held either | §21 |
+| Canon: your phrase, an octave up and twice as fast | play a short phrase and stop: half a second later the ring plays it back as a tape at double speed would | §22 |
 
 The Tour, in the header, plays through the first eight sections' ideas in eight steps. The rest of
 these notes is the physics, section by section, to look things up in.
@@ -86,7 +88,9 @@ of the physics, and drawn by a view:
   primaries (§19). **Arpeggio**: each held key a ring of its own, struck by the primaries one after
   another, with the steps' rate, order, reach and length under it (§20). **Fusion**: Primaries'
   keyboard, and the ring answers each strike with a primary it makes with the one it holds, Answer
-  after and Answer length under it (§21).
+  after and Answer length under it (§21). **Canon**: Ring sizes' keyboard, and the ring gives your
+  phrase back through the conformal map Answer picks, with that map's own setting under it, and When
+  and Answer after for the time it comes (§22).
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
@@ -1620,6 +1624,50 @@ in closed form; and the engine's own answers over 900 strikes.
 **Within** brings an answer down by whole octaves to so many over the lightest primary's note (and one
 over 4 kHz in any case). A new theory, or Panic, empties the ring to 𝟙.
 
+### 22. A canon by conformal symmetry
+
+**Mode: Canon** is the other dialogue. The keyboard is Ring sizes', with every Probe, and the ring
+listens. When every key has been up for **Answer after** your phrase is over, and it comes back moved by
+a symmetry of the theory. *Natural Machines* answers its pianist at the octave and in inversion; here
+the rules are the ones a conformal theory has by itself, the maps that keep angles.
+
+Such a theory has no length of its own. Rings of circumference L/s struck at times t/s are the same
+history as rings of L struck at t, every line s times as high. So an interval and a tempo are one
+thing, one dilation: an octave up *is* twice as fast. That is what a tape does at twice the speed, and
+here it is no trick of the tape: what comes back is the instrument itself, played on smaller rings, which
+cool and are damped s times as fast.
+
+| Answer | the phrase's time | a note at f | set by |
+|---|---|---|---|
+| **Dilated** | t → t/s | s f | Interval and tempo, s = 2^(semitones/12) |
+| **Reversed** | t → (T − t)/s | s f | the same; T is the phrase's end |
+| **Climbing** | t → t/(1 + κt) | (1 + κt)² f, gliding | Climb: (1 + κT)² = 2^(semitones/12) |
+| **Inverted** | t → t | f₀²/f | the Mirror, f₀ |
+
+* **Climbing** is the special conformal map. The maps of a line of times that leave the correlators of what is
+  struck on it alone, but for a scale at each strike, are t → (αt + β)/(γt + δ): a wait, a dilation, and
+  this one, whose rate dt/dt′ = (1 + κt)² changes on the way. The answer starts as you played it and
+  runs faster and higher, within each note too: a ring that shrinks as it sounds. Its state doesn't notice, since
+  only the ratio of a wave to the ring means anything to it, so every line climbs together.
+* **Inverted** is the inversion of the plane a ring lives on, x → r₀² x/|x|², which takes a ring of radius r to
+  one of r₀²/r: a note as far over the mirror as it was under it. In D4's mirror the white and black
+  keys are their own image.
+* **Reversed** turns the order round, each note's end its beginning. Each still begins with a strike and
+  cools after it: the ring's losses are what tells it which way time goes.
+
+**When** has the first and the last of these answer while you play, as a canon's second voice, each note
+Answer after behind you. A slower voice falls further and further behind. A faster one gains on you, and
+once it has caught up it starts again as far behind: a canon can't answer what has not been played. The
+other two need the phrase's end, and wait for it.
+
+The Ring view draws it under the ring: the last six seconds and the next, your notes and the ring's, as
+high as they sound. The views and the keyboard follow the answer.
+
+The checks (`test/2dcft-tests.mjs`): every note's time, length and pitch under each map, worked out by hand;
+the dilated answer against the phrase's own sound at s times the speed, line by line (0.01 dB while held);
+a climbing note's phase against 2πf t(t′), over its whole length, to a twentieth of a period; the voice that
+catches up; and that each Answer does nothing with the settings it hides.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1668,8 +1716,9 @@ native/instruments/2dcft/             the physics in C++: the massive free fermi
                                       generic theory of any c (2dcft-generic), the probe
                                       Λ (2dcft-lambda), the Primaries keyboard's keys
                                       (2dcft-keys), what two primaries fuse into
-                                      (2dcft-fusion) and the engine (2dcft-engine), for the
-                                      plugins and the WebAssembly
+                                      (2dcft-fusion), the canon's maps of time (2dcft-canon)
+                                      and the engine (2dcft-engine), for the plugins and the
+                                      WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
                                       (2dcft-rational), with its own tests; shared with
@@ -1695,6 +1744,12 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   and the generic theory give no answer: their rules are not built. The ring's answer is heard cold or
   warm as its key's strike is, and the state it is left in is that primary alone, with none of its
   descendants, as if it had cooled.
+
+* **A canon repeats strikes, not gestures.** The answer has your notes, how hard you struck them and how long
+  you held them; bends, slides and presses are not repeated, and the wheel and the controls move it as they
+  move your own notes. The climbing map is applied to the phrase's times and to each ring's own; the rings are
+  apart, so nothing passes between them that a map of the whole plane would have to move too. An answer's image under
+  the pedal is damped when the pedal is lifted, as your notes are.
 
 * **The generic theory is its vacuum and its S image, nothing else.** Its continuum's spins
   h − h̄ = P² − P̄² are not whole numbers, so it is not invariant under T (τ → τ + 1) and is no
@@ -1940,7 +1995,7 @@ lines. A probe's rings are trimmed the same way.
 * P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory* (Springer, 1997),
   [doi:10.1007/978-1-4612-2256-9](https://doi.org/10.1007/978-1-4612-2256-9): the free boson,
   its orbifold, theta functions, and the Ising and Dirac partition functions the tests check
-  against.
+  against; and the conformal group, whose maps the Canon plays (chapters 4 and 5; §22).
 
 * R. Kubo, "Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple
   Applications to Magnetic and Conduction Problems", *J. Phys. Soc. Jpn.* 12, 570–586 (1957),
@@ -2084,7 +2139,7 @@ does it with an atom's lines.
 * D. Tepfer, *Natural Machines* (2019,
   [NPR's Tiny Desk](https://www.npr.org/2019/08/29/754542733/dan-tepfer-tiny-desk-concert)):
   improvisations with a computer-driven piano that answers each note by a rule, an octave up or inverted
-  about the middle of the keyboard: where the idea of a dialogue (§21) comes from.
+  about the middle of the keyboard: where the idea of a dialogue (§21, §22) comes from.
 * M. Blencowe, M. Casey and K. Tan, "Notes on Quantum Soundscapes and Music" (2025),
   [arXiv:2504.04624](https://arxiv.org/abs/2504.04624): measured power spectra of mechanical
   oscillators near their quantum ground state, played back as sound with random phases.

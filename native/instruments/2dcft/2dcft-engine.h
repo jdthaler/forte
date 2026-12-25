@@ -13,6 +13,7 @@
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/press.h"
+#include "2dcft-canon.h"
 #include "2dcft-fusion.h"
 #include "2dcft-gauge.h"
 #include "2dcft-generic.h"
@@ -305,7 +306,12 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
 // And in the dialogue modes, what is said: kSaid, at a strike and at its answer (SAID_VALUES numbers: which, Said; then the
 // primary the ring holds, the one struck and the one it answers with, each its key (−1: past the keyboard), its probe and
 // its primaryCode; and the answer's odds), and when the ring is emptied (kEmptied: every one of them the identity).
-enum MessageType : uint16_t { kFrame = 0, kSaid = 1 };
+// In Mode: Canon, the phrase and its answer, a note at a time: kNote, ROLL_VALUES numbers: which, Roll; the note's number (its
+// answer's the same); then, a strike's (yours, or the answer's when it is known), how long until it sounds, its length (−1:
+// not yet known), its frequency, and how that climbs (canon::Image climb, until); a release's, its length.
+enum MessageType : uint16_t { kFrame = 0, kSaid = 1, kNote = 2 };
+enum Roll : int { kYours = 0, kYoursEnds = 1, kAnswer = 2, kAnswerEnds = 3, kCleared = 4 };
+constexpr int ROLL_VALUES = 7;
 enum Said : int { kAsked = 0, kAnswered = 1, kEmptied = 2 };
 constexpr int SAID_VALUES = 11;
 constexpr int FRAME_RINGS = 2;
@@ -361,7 +367,12 @@ class CftEngine : public Engine {
     // how long until its damper falls (Step length)
     int rung = -1, octave = 0;
     double fNote = 0, gate = 0;
-    bool reply = false;  // the ring's answer (Mode: Fusion), its own primary's, on no key: down until its Answer length is up
+    // the ring's answer, on no key: in Mode: Fusion its own primary's, down until its Answer length is up; in Mode: Canon
+    // the image of a note played, `note` that note's number, its time running speed times as fast as the phrase's (and
+    // climbing: canon::Image)
+    bool reply = false;
+    int note = 0;
+    double speed = 1, climb = 0, until = 0, sounded = 0;
     bool closed() const { return keyed || rung >= 0; } // struck by a primary of its own: a closed conformal ring, no flux, mass or gauge
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
@@ -444,7 +455,8 @@ class CftEngine : public Engine {
   bool arpeggio() const { return std::lround(P[p::mode]) == mode_::arpeggio; }
   bool byPrimary() const { return keyed() || arpeggio(); } // (the mode picks the operator: one closed conformal ring, no strip, mass, gauge or flux)
   int rungs() const;             // how many primaries it climbs now
-  void strike(int key, double velocity, int rung = -1, const KeyField *said = nullptr);
+  struct Echo;
+  void strike(int key, double velocity, int rung = -1, const KeyField *said = nullptr, const Echo *echo = nullptr);
   void step();                   // the next step: a strike
   void arpeggiate(double dt);    // the steps' clock, once a chunk; and a change of the Mode under held keys
   bool holding() const;          // whether any key is held (or was, under the pedal)
@@ -473,6 +485,27 @@ class CftEngine : public Engine {
   KeyField heldField;
   int heldKey = 0;
   std::vector<fusion::Channel> channels;
+  // Mode: Canon (2dcft-canon.h). The keyboard is Ring sizes', and the ring listens: a phrase is what is played until every key
+  // has been up for Answer after, and then its image is played, all of it (When: at a rest). While you play (DILATE and
+  // INVERT, which need not know the phrase's end), each note has its image Answer after behind instead, and an image faster than
+  // the phrase, which would catch up with it, starts again as far behind when it does. The controls are the answer's as
+  // they are the phrase's; bends, slides and presses are not repeated.
+  bool canons() const { return std::lround(P[p::mode]) == mode_::canon; }
+  bool answering(const Voice &v) const { return v.keyed ? fuses() : canons(); } // whether an answer's own mode is still on
+  struct Note { int id = 0, key = 0; double velocity = 0, on = 0, off = 0, speed = 1; bool down = false, echoed = false; };
+  struct Echo { int id = 0, key = 0; double velocity = 0, f = 0, in = 0; canon::Image m; }; // (m.length < 0: not known yet, its key still down)
+  static constexpr int NOTES = 256;
+  Note notes[NOTES];              // the phrase
+  Echo echoes[NOTES];             // the images still to sound
+  int noted = 0, echoing = 0, noteId = 0;
+  bool phrase = false;            // one is being played
+  double clock = 0, origin = 0, rest = 0; // s: the phrase's, the time its images are measured from, and how long every key has been up
+  double mirrored(double f) const;       // f in the mirror (INVERT)
+  void listen(int key, double velocity); // a strike heard
+  void letGo(int key);                   // a key up
+  void repeat(double dt);                // the phrase's clock and its images', once a chunk
+  void quiet();                          // the phrase and its images forgotten
+  void roll(Roll what, int id, double in = 0, double length = 0, double f = 0, double climb = 0, double until = 0);
   void say(Said what, const KeyField &b, int bKey, const KeyField &c, int cKey, double odds);
   uint64_t dice = 0x6172706567670000ull; // Random's and By heat's
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
