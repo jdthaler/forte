@@ -207,7 +207,7 @@ animate(() => {
   // the set
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(-g.y0), padT); ctx.lineTo(X(-g.y0), h - padB); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillText('set', X(-g.y0) + 3, h - padB - 14);
-  loopHands.handle({ x: X(-g.y0), y: h - padB - 32, params: ['set'], cursor: 'ew-resize', set: (x) => ({ set: (shell.P.set * -(yLo + ((x - padL) / (w - padL - padR)) * (yHi - yLo))) / g.y0 }) });
+  loopHands.handle({ x: X(-g.y0), y: Math.max((padT + h - padB) / 2, h - padB - 32), params: ['set'], cursor: 'ew-resize', set: (x) => ({ set: (shell.P.set * -(yLo + ((x - padL) / (w - padL - padR)) * (yHi - yLo))) / g.y0 }) });
   // quasi-steady: c_d A(y) √(2P/ρ)
   ctx.strokeStyle = '#9fb4c8'; ctx.setLineDash([4, 3]); ctx.beginPath();
   for (let i = 0; i <= 160; i++) { const yv = yLo + ((yHi - yLo) * i) / 160; if (i) ctx.lineTo(X(yv), Y(qs(yv))); else ctx.moveTo(X(yv), Y(qs(yv))); }
