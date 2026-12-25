@@ -15,7 +15,8 @@ lands, the pickup's offset, how fast the black hole spins.
 
 The front page sorts them into five kinds, as here, and finds them by a search
 (name, origins, tagline, physics, or another word people know it by) and by filters: what sounds (strings, bars and
-bells, air, circuits, space, particles) and whether the notes ring out or sustain.
+bells, air, circuits, space, particles) and whether the notes ring out or sustain. **Start here** at its top holds six to begin with, and an
+instrument is marked **New** for the six weeks after its first release.
 
 ### Traditional instruments
 
@@ -587,6 +588,14 @@ plays the notes, pedals, wheel, bend and pressure, and leaves out the
 program changes, volume and drums; a song whose notes would mostly fall
 beyond the instrument's keys moves by whole octaves to fit them. Panic,
 ✕ or Esc stops it.
+
+**Your part**, on the same card, makes a song wait for you. With *The
+tune*, its top line is yours and the song plays the rest; with *Every
+note*, all of it is. The keys to play next are ringed (the ones after them
+faintly) and named on the card, with the letters that play them, and the
+song stops at each until you have played them, on the screen, the
+computer's keys or a MIDI keyboard. It goes on in time from there, at the
+speed you choose, and catches up if you are ahead of it.
 
 **The keys** fill the width at the key size you choose (− +), like
 GarageBand's: a phone shows an octave or so, a laptop most of the range.

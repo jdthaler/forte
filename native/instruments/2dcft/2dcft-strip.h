@@ -32,7 +32,10 @@
 // built), as under a mass none: a massive strip is not a conformal one.
 //
 // Units: a strip's Δ is its states' h above its ground state's, h₀ (the lightest h it holds), so that, as on the ring,
-// its energy is Δ × the unit (πv/L) and its note the lightest state above the ground, its gap.
+// its energy is Δ × the unit (πv/L) and its note the lightest state above the ground, its gap. But where a brane's
+// position slides the strings between the ends, the note is the gap with the branes together (δ = 0), as a ring's under a
+// flux is its gap with none: a position then moves the lines and never the strip's size, which would follow the shortest
+// string's Δ to 0 as δ nears ½, where two are as short, and jump back to the next state's there.
 #pragma once
 
 #include <cstdint>
@@ -57,7 +60,8 @@ struct Ends {
 // the orbifold's both of a's kind; a Kac label held to the table, as the one of it and its partner with the smaller r;
 // on D and E the A side's index held to its range and the node to the graph's).
 Ends kept(Theory t, const Ends &e);
-// and as one number a float holds exactly (the engine's frames): b's kind + 2r + 64s + 2048 × round(1024 at), as boundaryCode
+// and as one number a float holds exactly (the engine's frames): b's kind + 2r + 64s +
+// 2048 × round(1024 at), 0 and 1024 only where at is 0 or 1 itself (on the orbifold, a brane stuck there)
 double endCode(const Boundary &b);
 
 // One kind of the strip's states: Δ over the ground state, how many states (whole, positive), and its name, kept as R
@@ -76,7 +80,7 @@ class Spectrum {
   void set(Theory t, double R, const Ends &e);
   Theory theory() const { return t; }
   double ground() const { return h0; } // the lightest h the strip holds (absolute)
-  double gap() const { return g; }     // its lightest Δ > 0
+  double gap() const { return g; }     // the Δ on its note: its lightest Δ > 0, a position's branes together (above)
   // The strip in equilibrium at β (in units of the energy per unit Δ): Z = Σ e^(−βΔ) from its ground state, the mean
   // Δ and its variance (−∂⟨Δ⟩/∂β). Exact: on the lines its lattice sums and oscillator products, on a minimal model
   // its representations' characters (2dcft-minimal.h).

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <vector>
 
 #include "forte/web.h"
@@ -10,7 +11,9 @@
 #include "2dcft-gauge.h"
 #include "2dcft-model.h"
 #include "2dcft-minimal.h"
+#include "2dcft-params.h"
 #include "2dcft-rational.h"
+#include "2dcft-tree.h"
 #include "forte/fdlibm.h"
 
 using namespace forte::cft;
@@ -536,5 +539,36 @@ FORTE_EXPORT int cft_massive_states(int k, double mu, double Emax, double *out, 
     }
   }
   return std::min(n, max);
+}
+// ---- The tests' hooks ----
+// What the menus have chosen, as the engine reads the controls P (2dcft-tree.h): the theory and the radius its family pins
+// it at, the branch, what a strike does (the probe the menus ask for), whether it is a strip, S-dual, with a mass, gauged,
+// what a slide moves, the mass, the flux and the gauge the ring has, each pickup's operator, and the Rational lock's N; then
+// what strikes, the probe and its operator (primaryCode), the share of the Ring temperature it finds at radius R, a quench's
+// boundary state and a strip's ends (strip::endCode), into out: 21 numbers
+FORTE_EXPORT void cft_tree(const double *P, double R, double *out) {
+  const Tree t = treeOf(P);
+  const Member m = memberOf(P);
+  const Strike s = t.byPrimary ? Strike{} : struckBy(P, t, m);
+  const strip::Ends e = t.open ? strip::kept(m.theory, endsOf(P, t)) : strip::Ends{};
+  const double v[] = {(double)m.theory, m.R, (double)t.branch, (double)t.asked, (double)t.open, (double)t.dual, (double)t.massive, (double)t.gauged, (double)t.slides,
+                      t.mass(P[p::mass]), t.flux(P[p::flux]), t.gauge(P[p::gauge]), (double)t.ear((int)P[p::earL]), (double)t.ear((int)P[p::earR]), (double)lockOf(P),
+                      (double)s.probe, primaryCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b)};
+  std::copy(std::begin(v), std::end(v), out);
+}
+// The lines an engine sounds now, every ring's: (its key, the line's frequency in Hz, its amplitude, and each pickup's
+// weight on it, the left's re and im, the right's) into out, at most max; returns how many
+FORTE_EXPORT int cft_sounding(forte::Engine *e, double *out, int max) {
+  const auto &engine = *static_cast<CftEngine *>(e);
+  int n = 0;
+  for (const CftEngine::Voice &v : engine.voices) {
+    if (!v.on) continue;
+    for (int i = 0; i < v.count && n < max; i++) {
+      const int s = v.order[i];
+      const double o[] = {(double)v.key, v.w[s] * engine.fs / (2 * 3.14159265358979323846), v.amp[s], v.lr[s], v.li[s], v.rr[s], v.ri[s]};
+      std::copy(std::begin(o), std::end(o), out + 7 * n++);
+    }
+  }
+  return n;
 }
 }
