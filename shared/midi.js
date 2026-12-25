@@ -713,17 +713,23 @@ export function createSostenuto() {
  * { type: 'slide', key, value: the slide's parameter, up or down from where it stands (slideValue; NaN: none) },
  * pressure { type: 'pressure', value, key, own: true } (a note's own, which on the instruments whose
  * notes hold sets the level a note holds at: forte/engine.h notePressure).
+ * moves (shared/moves.js) hears them all, and has those the player gave a control of their own (moves.takes)
+ * to itself: the engine isn't sent them. notes.settle(d) lets go of what the engine was sent of dimension d.
  */
-export function pageMpe({ post, params, slide, modWheel, groups = [] }) {
+export function pageMpe({ post, params, slide, modWheel, groups = [], moves = null }) {
   const wheel = slide ?? (modWheel && (typeof modWheel === 'string' ? { param: modWheel } : modWheel));
   const p = wheel && groups.flatMap((g) => g.params).find((q) => q.id === wheel.param);
   const expressed = new Set(); // keys the engine was given their own bend or slide
   let gathering = null;        // a note-on's own, gathered to go with it
   const express = (m) => { expressed.add(m.key); if (gathering) gathering.push(m); else post(m); };
   const mpe = createMpe({
-    noteBend: (key, semitones) => express({ type: 'noteBend', key, value: bendRatio(params(), key, semitones) }),
-    noteSlide: (key, s) => { if (p) express({ type: 'slide', key, value: Number.isNaN(s) ? NaN : slideValue(p, s, wheel, oneWaySlide(), params()[p.id]) }); },
-    notePressure: (key, value) => post({ type: 'pressure', value, key, own: true }),
+    noteBend: (key, semitones) => { moves?.glide(key, semitones); if (!moves?.takes('glide')) express({ type: 'noteBend', key, value: bendRatio(params(), key, semitones) }); },
+    noteSlide: (key, s) => {
+      const value = p && !Number.isNaN(s) ? slideValue(p, s, wheel, oneWaySlide(), params()[p.id]) : NaN;
+      moves?.slide(key, s, value);
+      if (p && !moves?.takes('slide')) express({ type: 'slide', key, value });
+    },
+    notePressure: (key, value) => { moves?.press(key, value); if (!moves?.takes('press')) post({ type: 'pressure', value, key, own: true }); },
   });
   let on = false;
   return {
@@ -745,6 +751,11 @@ export function pageMpe({ post, params, slide, modWheel, groups = [] }) {
       expressed.delete(key);
       return [{ type: 'noteBend', key, value: 1 }, { type: 'slide', key, value: NaN }];
     },
+    settle(d) {
+      if (d === 'press') post({ type: 'pressure', value: 0, key: null });
+      else if (d === 'glide') for (const key of expressed) post({ type: 'noteBend', key, value: 1 });
+      else if (d === 'slide') for (const key of expressed) post({ type: 'slide', key, value: NaN });
+    },
   };
 }
 
@@ -764,12 +775,14 @@ export function controllersOf(I) {
 
 /**
  * A controller (0..127) across parameter p's whole range, as its slider moves it (in log(value)
- * for a log one): a checkbox is on at 64 and above, a choice's options follow in turn.
+ * for a log one): a checkbox is on at 64 and above, a choice's options follow in turn. With the
+ * page's settings P, only the options (or a stopped slider's values) they leave room for.
  */
-export function ccValue(p, v) {
-  const u = Math.min(1, Math.max(0, v / 127));
+export function ccValue(p, v, P = null) {
+  const u = Math.min(1, Math.max(0, v / 127)), of = (list) => list[Math.round(u * (list.length - 1))];
   if (p.type === 'checkbox') return v >= 64;
-  if (p.type === 'select') return p.options[Math.round(u * (p.options.length - 1))][0];
+  if (p.type === 'select') { const open = P && p.offers ? p.options.filter(([k]) => p.offers(k, P)) : []; return of(open.length ? open : p.options)[0]; }
+  if (P && typeof p.stops === 'function') { const list = p.stops(P); if (list.length) return of(list); }
   let x = p.log ? p.min * (p.max / p.min) ** u : p.min + (p.max - p.min) * u;
   if (p.step) x = Math.round(x / p.step) * p.step;
   return Math.min(p.max, Math.max(p.min, x));
@@ -792,7 +805,7 @@ export function controlled(map, params, P, cc, v, last) {
     return v >= 64 && before < 64 ? [c.param, now === a ? b : a] : null;
   }
   const p = params.find((q) => q.id === c);
-  return p ? [c, ccValue(p, v)] : null;
+  return p ? [c, ccValue(p, v, P)] : null;
 }
 
 // The first time a fader or the pad moves a control, a toast says which

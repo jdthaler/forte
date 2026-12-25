@@ -224,7 +224,8 @@ function arrange() {
 
 // The groups of controls in the Controls panel (the page builds them, maybe after this runs,
 // so each gets its toggle once it has its parameters). A group whose parameters have all moved
-// above the keys has none. The groups start on; folding a group gives way to its toggle.
+// above the keys has none. The groups start on (but for one marked data-off: MPE and faders, shared/moves.js);
+// folding a group gives way to its toggle.
 const groups = [];
 let groupHint = null;
 if (sidebar && mainEl) {
@@ -256,7 +257,7 @@ function addGroups() {
     if (sum) sum.tabIndex = -1;
     det.setAttribute('role', 'group');
     det.setAttribute('aria-label', name);
-    const g = { det, key, on: () => prefs.groups[key] ?? true, toggle: button(name, 'Show or hide these controls') };
+    const g = { det, key, on: () => prefs.groups[key] ?? !('off' in det.dataset), toggle: button(name, 'Show or hide these controls') };
     g.toggle.addEventListener('click', () => { prefs.groups[key] = !g.on(); save(); apply(); unfocus(g.toggle); });
     bars.controls.row.appendChild(g.toggle);
     groups.push(g);
@@ -472,7 +473,7 @@ function onAssign(el, prop, fn) {
 // (in the strip) and never sees the twin: the twin's moves are made on the page's control, as
 // if the player had made them there, and the page's own changes (presets, Reset, MIDI) show on
 // the twin as they happen. Its ids end in -panel.
-const TWIN = '-panel';
+const TWIN = '-panel', MARKS = ['--marks', '--trail', '--ring'];
 function twin(p) {
   const t = p.cloneNode(true);
   t.removeAttribute('data-perform');
@@ -508,11 +509,13 @@ function twin(p) {
     }
     if (valA && valB && valB.textContent !== valA.textContent) valB.textContent = valA.textContent;
     if (t.hidden !== p.hidden) t.hidden = p.hidden;
+    for (const v of MARKS) if (t.style.getPropertyValue(v) !== p.style.getPropertyValue(v)) t.style.setProperty(v, p.style.getPropertyValue(v)); // where MPE has moved it (shared/moves.js)
+    if ('moved' in p.dataset) t.dataset.moved = ''; else delete t.dataset.moved;
   };
   onAssign(a, check ? 'checked' : 'value', pull);
   if (a.tagName === 'SELECT') onAssign(a, 'selectedIndex', pull);
   for (const ev of ['input', 'change']) a.addEventListener(ev, pull);
-  new MutationObserver(pull).observe(p, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'style', 'aria-valuetext', 'max'] });
+  new MutationObserver(pull).observe(p, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'style', 'aria-valuetext', 'max', 'data-moved'] });
   // the twin → the page's control, then its own event there
   const push = (type) => () => {
     if (check) a.checked = b.checked;
