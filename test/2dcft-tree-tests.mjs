@@ -35,6 +35,8 @@ function* configurations(base, only = {}, P = { ...DEFAULTS, ...base }, i = 0) {
   for (const [v] of p.options) if ((!only[p.id] || only[p.id].includes(v)) && (!p.offers || p.offers(v, P))) yield* configurations(base, only, { ...P, [p.id]: v }, i + 1);
 }
 const LOCKS = { lock: ['off', 'n24'] };
+// (a canon plays the ring of Ring sizes, whatever its map: its own menus once, on the circle)
+const CANON = { canonMap: ['dilate'], canonWhen: ['pause'] };
 // what tells a configuration in words: its menus off their defaults, where they show
 const named = (P) => JSON.stringify(Object.fromEntries(menus.filter((p) => shown(p, P) && P[p.id] !== DEFAULTS[p.id]).map((p) => [p.id, P[p.id]])));
 // numbers at random, the same each run
@@ -59,7 +61,8 @@ test('menus choose, sliders move: in every configuration of the menus, no slider
   const reads = ['readL', 'readR', 'earL', 'earR'], rest = Object.fromEntries(reads.map((id) => [id, [DEFAULTS[id]]]));
   let moves = 0, n = 0;
   const all = function* () {
-    yield* configurations({}, { ...LOCKS, ...rest, arpOrder: ['up', 'heat'], below: ['A3', 'D5', 'E11'], above: ['Z5', 'N5', 'TT'] });
+    yield* configurations({}, { ...LOCKS, ...CANON, ...rest, arpOrder: ['up', 'heat'], below: ['A3', 'D5', 'E11'], above: ['Z5', 'N5', 'TT'] });
+    yield* configurations({}, { ...rest, lock: ['off'], mode: ['canon'], theory: ['circle'] });
     yield* configurations({}, { lock: ['off'], mode: ['rings'], theory: ['circle', 'orbifold', 'minimal', 'fermions', 'generic'], shape: ['ring'], channel: ['direct'], slideTo: ['spin'], probe: ['energy', 'lightest'], series: ['A'], readL: ['o', 'd'], readR: ['o'] });
   };
   for (const P of all()) {
@@ -81,7 +84,7 @@ test('the engine reads the settings as the page does, whatever the hidden ones a
   let n = 0;
   for (let round = 0; round < 3; round++) {
     const base = round ? Object.fromEntries(params.map((p) => [p.id, anywhere(p)])) : {};
-    for (const P of configurations(base, { ...LOCKS, arpOrder: ['up'], readL: ['o'], readR: ['o', 'd'], earL: ['same', 't', 'mod'], pickupLink: ['independent'] })) {
+    for (const P of configurations(base, { ...LOCKS, ...CANON, arpOrder: ['up'], readL: ['o'], readR: ['o', 'd'], earL: ['same', 't', 'mod'], pickupLink: ['independent'] })) {
       n++;
       const id = C.theoryId(P), R = C.radiusOf(P), t = M.tree(P, R), what = () => `${named(P)} ${JSON.stringify(Object.fromEntries(sliders.filter((p) => shown(p, P)).map((p) => [p.id, P[p.id]])))}`;
       const same = (name, page, engine) => assert.ok(typeof page === 'number' ? Math.abs(page - engine) < 1e-9 : JSON.stringify(page) === JSON.stringify(engine), `${name}: the page ${JSON.stringify(page)}, the engine ${JSON.stringify(engine)}: ${what()}`);
