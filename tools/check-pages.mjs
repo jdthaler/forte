@@ -15,7 +15,9 @@
 // in sight and folds away again, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), Songs (♪ in the header; a song plays its
-// keys and stops when closed; on the desktop and the phone), what a screen reader finds (every
+// keys and stops when closed; on the desktop and the phone), the views that can be changed
+// (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
+// that says so beside the view's title; on the desktop and the phone), what a screen reader finds (every
 // control named in words, the views' canvases named, sliders' values said as shown; on the desktop
 // and the phone), and the front page's Listen buttons (one for each instrument with a demo, and two
 // in turn play).
@@ -109,6 +111,7 @@ const COUNT = () => {
     keys: n('.wk'),
     views: n('.forte-view-toggles button'),
     controlGroups: n('.forte-control-toggles button'),
+    hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
     drawerPresets: n('#forte-drawer [data-drawer="presets"]'),
@@ -413,6 +416,31 @@ async function silentKey(tab) {
 // What a screen reader finds, from Chromium's accessibility tree: every control named in words
 // (not ◀ or ⌨), every view's canvas named, every slider's value said as the page shows it.
 const CONTROL_ROLES = new Set(['button', 'checkbox', 'slider', 'combobox', 'link', 'textbox', 'searchbox', 'radio', 'switch', 'tab', 'menuitem', 'spinbutton', 'DisclosureTriangle']);
+// The views that can be changed (shared/handles.js), every one on: each ring dragged 30 px one way or another
+// moves the control it stands for (its label by the pointer says so), and is let go where it was.
+async function rings(tab) {
+  await tab.evaluate(() => { for (const b of document.querySelectorAll('.forte-view-toggles button[aria-pressed="false"]')) b.click(); });
+  await tab.waitForTimeout(400);
+  return tab.evaluate(() => {
+    const out = [], tip = () => document.querySelector('.forte-view-tip')?.textContent;
+    for (const cv of document.querySelectorAll('canvas')) {
+      if (!cv.handles || cv.offsetParent === null) continue;
+      const list = cv.handles.list(), card = cv.closest('.card'), name = card?.dataset.view ?? cv.id;
+      if (list.length && !card?.querySelector('.forte-hand:not([hidden])')) out.push(`no hand beside "${name}", which can be changed`);
+      const b = cv.getBoundingClientRect(), point = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { pointerId: 99, pointerType: 'mouse', bubbles: true, button: type === 'pointermove' ? -1 : 0, clientX: b.left + x, clientY: b.top + y }));
+      for (const t of list.filter((x) => x.how === 'handle')) {
+        const what = `the ring for ${t.params.join(', ')} in "${name}"`;
+        if (t.x < 0 || t.y < 0 || t.x > b.width || t.y > b.height) { out.push(`${what} is outside it (${Math.round(t.x)}, ${Math.round(t.y)} in ${Math.round(b.width)} × ${Math.round(b.height)})`); continue; }
+        point('pointerdown', t.x, t.y);
+        const was = tip();
+        const moved = [[30, 0], [-30, 0], [0, 30], [0, -30]].some(([dx, dy]) => { point('pointermove', t.x + dx, t.y + dy); return tip() !== was; });
+        point('pointermove', t.x, t.y); point('pointerup', t.x, t.y);
+        if (!moved) out.push(`dragging ${what} moves nothing`);
+      }
+    }
+    return out;
+  });
+}
 async function accessible(ctx, tab) {
   const out = [], cdp = await ctx.newCDPSession(tab);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
@@ -562,6 +590,8 @@ async function viewPage(browser, url, page, size, at) {
     if ((name === 'desktop' || name === 'phone') && counts.tour) broken.push(...await guidedTour(tab));
     step('playing a song');
     if ((name === 'desktop' || name === 'phone') && counts.songs) broken.push(...await songs(tab));
+    step('dragging the views’ rings');
+    if ((name === 'desktop' || name === 'phone') && counts.hands) broken.push(...await rings(tab));
     step('done');
     return { page: page || 'index', size: name, counts, errors, wide, broken };
   } catch (e) {

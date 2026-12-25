@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './planets-instrument.js';
 import { wasmModel } from './planets-wasm.js';
 import { PLANETS } from './planets-models.js';
@@ -144,9 +145,11 @@ animate(() => {
 }, $('#globe'));
 
 // ---- inside: the layers, coloured by shear-wave speed (liquid: no shear), and the quake ----
+const insideHands = handles(shell, $('#inside'));
 animate(() => {
   const cv = $('#inside'), { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  insideHands.begin(ctx);
   const Pm = PLANETS[planetIndex()], P = shell.P;
   const R = Math.max(4, Math.min((h - 12) / 2, w * 0.42)), cx = 10, cy = h / 2;
   const col = (l) => {
@@ -180,6 +183,7 @@ animate(() => {
   ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 3 : 7; ctx.lineTo(cx + 2 + rr * Math.cos(a), y + rr * Math.sin(a)); } ctx.closePath(); ctx.fill();
   ctx.fillStyle = css('--muted');
   ctx.fillText(`★ the quake, ${d.toFixed(0)} km down`, cx + R * 1.04 + 4, h - 6);
+  insideHands.handle({ x: cx + 2, y, params: ['depth'], cursor: 'ns-resize', set: (nx, ny) => ({ depth: Math.min(planetData().maxDepth, Pm.R - ((cy - ny) * Pm.R) / R) }) });
 }, $('#inside'));
 
 update();

@@ -2,6 +2,7 @@
 
 import { shapeMatrix } from './materials.js';
 import { animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 
 export const FAMILY = [
   { name: 'bending, axis 1', short: 'axis 1', color: '#5aa9ff' },
@@ -26,7 +27,8 @@ function fitCanvas(cv) {
 // Slow motion: the first few ms after the strike, reconstructed from modes.
 
 export class MotionView {
-  constructor(canvas) {
+  constructor(canvas, shell) {
+    this.shell = shell; this.hands = handles(shell, canvas);
     this.cv = canvas;
     this.data = null;
     this.speed = 1 / 300;
@@ -89,6 +91,7 @@ export class MotionView {
   draw() {
     const { ctx, w, h } = fitCanvas(this.cv);
     ctx.clearRect(0, 0, w, h);
+    this.hands.begin(ctx);
     const D = this.data;
     const muted = css('--muted') || '#8b93a7';
     if (!D) {
@@ -132,6 +135,7 @@ export class MotionView {
 
     const P3 = (X, Y, Z) => [X + Z * depth.x, y0 - Y + Z * depth.y];
 
+    this.hands.handle({ x: x0 + this.shell.P.strikePos * (x1 - x0), y: h - 14, params: ['strikePos'], cursor: 'ew-resize', set: (x) => ({ strikePos: (x - x0) / (x1 - x0) }) }); // where the hammer strikes
     // hammer (drawn first, string on top)
     const xh = x0 + D.model.xh * sx;
     const wh = Math.max(6, D.model.wH * sx);

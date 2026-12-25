@@ -5,6 +5,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './pianet-instrument.js';
 import { wasmModel } from './pianet-wasm.js';
 
@@ -63,15 +64,17 @@ function update() {
 }
 
 // ---- slow motion: the reed, the pad, the bond, the pickup ---------------------------
+const reedHands = handles(shell, $('#reed'));
 function drawReed() {
   const { ctx, w, h } = fit($('#reed'));
   ctx.clearRect(0, 0, w, h);
+  reedHands.begin(ctx);
   if (!sim) return;
   const N = sim.t.length, el = ((performance.now() - t0) / 1000) % (SHOW + HOLD);
   const i = (frame = Math.min(N - 1, Math.floor((Math.min(1, el / SHOW)) * (N - 1))));
   const P = shell.P, es = P.pickup === 'es', v = model.voicing(focus), g = es ? P.plateGap * 1e-3 * v : P.gap * 1e-3 * model.voicingT(focus), ye = P.offset * 1e-3 * v;
   const hm = 0.68 * h, yr = 0.5 * hm, xa = 0.1 * w, xb = 0.78 * w, X = (x) => xa + (x / kr.L) * (xb - xa);
-  let ymax = 0.3 * g;
+  let ymax = (es ? 0.3 : 0.75) * g; // (the magnet's pole kept in sight)
   for (let j = 0; j < N; j++) ymax = Math.max(ymax, Math.abs(sim.y[j]), Math.abs(sim.yc[j]));
   const s = (0.32 * hm) / ymax, Y = (y) => yr - s * y;
   const rel = sim.rel, iRel = rel ? sim.t.findIndex((t) => t >= rel.t) : N;
@@ -87,12 +90,14 @@ function drawReed() {
     ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.8; ctx.fillRect(px, Math.min(ey, hm) - 0.32 * hm, 5, 0.32 * hm); ctx.globalAlpha = 1;
     ctx.fillStyle = css('--muted'); ctx.fillText('plate, +300 V', px + 9, Math.max(12, ey - 0.25 * hm));
     ctx.strokeStyle = css('--accent-2'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(px - 8, ey); ctx.lineTo(px + 30, ey); ctx.stroke(); ctx.setLineDash([]);
+    reedHands.handle({ x: px + 3, y: ey, params: ['offset'], cursor: 'ns-resize', set: (nx, ny) => ({ offset: (((yr - ny) / s) * 1e3) / v }) });
   } else {
     const top = Y(-g), pw = 0.09 * (xb - xa);
     ctx.fillStyle = '#6b6f7a'; ctx.fillRect(xb - pw / 2, top, pw, Math.max(4, hm - top));
     ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1;
     for (let k = 0; k < 6; k++) { const yy = top + 8 + k * 4; if (yy > hm) break; ctx.beginPath(); ctx.moveTo(xb - pw / 2 - 4, yy); ctx.lineTo(xb + pw / 2 + 4, yy); ctx.stroke(); }
     ctx.fillStyle = css('--muted'); ctx.fillText('magnet pole + coil', xb + pw / 2 + 8, Math.min(hm - 4, top + 12));
+    reedHands.handle({ x: xb, y: Math.min(hm - 10, top), params: ['gap'], cursor: 'ns-resize', set: (nx, ny) => ({ gap: (((ny - yr) / s) * 1e3) / model.voicingT(focus) }) });
   }
   // the reed: Σ φ_n(x) q_n, and the solder lump
   const q = sim.q[i], shapeY = (j) => { let y = 0; for (let n = 0; n < shapes.length; n++) y += shapes[n][j] * q[n]; return y; };

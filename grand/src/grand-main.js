@@ -7,6 +7,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './grand-instrument.js';
 import { wasmModel } from './grand-wasm.js';
 import { tuningRatio } from '../../shared/tuning.js';
@@ -147,10 +148,12 @@ $('#speed').addEventListener('change', (e) => { speed = +e.target.value; t0 = pe
 $('#replay').addEventListener('click', (e) => { t0 = performance.now(); unfocus(e.currentTarget); });
 
 const motionCanvas = $('#motion'), weightsCanvas = $('#weights');
+const motionHands = handles(shell, motionCanvas);
 animate(() => {
   if (motionCanvas.offsetParent === null) return; // card hidden
   const { ctx, w, h } = fit(motionCanvas);
   ctx.clearRect(0, 0, w, h);
+  motionHands.begin(ctx);
   if (!sim || w < 80 || h < 60) return;
   const { d, S, frames, eta, fB, fC, Fm, Fc, stride, dur, pre, maxY } = sim;
   const total = pre + dur, tw = ((performance.now() - t0) / 1000) % (total / speed + 0.8);
@@ -162,6 +165,7 @@ animate(() => {
   // string, hammer, bridge
   const x0 = 30, x1 = w - 46, hTop = h * 0.56, yc = hTop * 0.45, A = (hTop * 0.32) / maxY;
   const X = (u) => x0 + u * (x1 - x0);
+  motionHands.handle({ x: X(shell.P.strike), y: yc + hTop * 0.36, params: ['strike'], cursor: 'ew-resize', set: (x) => ({ strike: (x - x0) / (x1 - x0) }) }); // where the hammer strikes
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
   ctx.fillStyle = muted; ctx.fillRect(x0 - 8, yc - 14, 8, 28); // agraffe
   ctx.fillText('agraffe', x0 - 10, yc + 26);

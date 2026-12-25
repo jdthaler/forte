@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { inPlugin, hear, graph, fft, pageValue, keysFrom } from '../shared/in-plugin.js';
+import { inPlugin, hear, graph, fft, pageValue, pluginValue, keysFrom } from '../shared/in-plugin.js';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { loadInstrument } from '../tools/headless.mjs';
 
@@ -86,6 +86,15 @@ await test('the plugin\'s values become the page\'s', () => {
   assert.equal(pageValue({ type: 'checkbox' }, 1), true);
   assert.equal(pageValue({ type: 'checkbox' }, 0), false);
   assert.equal(pageValue({ min: 0, max: 1 }, 0.25), 0.25);
+});
+
+await test('a value a view sets goes to the plugin\'s control as its window has it', () => {
+  const select = { type: 'select', def: 'b', options: [['a', 'A'], ['b', 'B'], ['c', 'C']] };
+  assert.equal(pluginValue(select, 'c'), 2);
+  assert.equal(pageValue(select, pluginValue(select, 'a')), 'a', 'and back');
+  assert.equal(pluginValue({ type: 'checkbox' }, true), 1);
+  assert.equal(pluginValue({ min: 2, max: 6 }, 3), 0.25, 'along its slider');
+  near(pluginValue({ min: 1, max: 100, log: true }, 10), 0.5, 1e-12, 'a logarithmic one');
 });
 
 await test('the keys and the pedal follow the plugin\'s', () => {

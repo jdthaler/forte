@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './gamelan-instrument.js';
 import { wasmModel } from './gamelan-wasm.js';
 
@@ -53,9 +54,11 @@ const glowOf = (a) => Math.max(0, Math.min(1, (20 * Math.log10(Math.max(a, 1e-9)
 // The instrument round the struck key: its octave's bars (pélog's seven over sléndro's five, or
 // twelve in a row), or kettles and gongs, each glowing as it rings; a pair's two partners side by
 // side, their glow swelling and fading together at the beat.
+const keyHands = handles(shell, $('#gamelan')), shapeHands = handles(shell, $('#shapes'));
 animate(() => {
   const { ctx, w, h } = fit($('#gamelan'));
   ctx.clearRect(0, 0, w, h);
+  keyHands.begin(ctx);
   const P = shell.P, base = focus - (focus % 12), fam = model.register(focus, P.instrument).family;
   if (w < 40 || h < 30) return;
   const rows = P.laras === 'gamelan' ? [[0, 2, 4, 5, 7, 9, 11], [1, 3, 6, 8, 10]] : [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]];
@@ -68,6 +71,7 @@ animate(() => {
       const key = base + pc;
       if (key < 21 || key > 108) return;
       const a = levels.get(key) ?? 0, cx = cw * (i + 0.5), cy = rowH * (r + 0.5);
+      keyHands.note({ box: [cx - cw * 0.45, cy - rowH * 0.46, cx + cw * 0.45, cy + rowH * 0.46], key });
       // the pair's beat on the struck key: the two partners in and out of step
       const swell = paired && key === focus && beat > 0 ? 0.5 + 0.5 * Math.cos(2 * Math.PI * beat * t) : 1;
       const g = glowOf(a) * (paired && key === focus ? 0.35 + 0.65 * swell : 1);
@@ -131,6 +135,7 @@ animate(() => {
 animate(() => {
   const { ctx, w, h } = fit($('#shapes'));
   ctx.clearRect(0, 0, w, h);
+  shapeHands.begin(ctx);
   const P = shell.P, d = model.design(focus, P, P.velocity);
   if (w < 40 || h < 30) return;
   ctx.font = '10px system-ui, sans-serif';
@@ -147,6 +152,7 @@ animate(() => {
     });
     const xs = x0 + (0.5 + 0.5 * P.along) * (x1 - x0);
     ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(xs, 0); ctx.lineTo(xs, h); ctx.stroke(); ctx.setLineDash([]);
+    shapeHands.handle({ x: xs, y: h / 2, params: ['along'], cursor: 'ew-resize', set: (x) => ({ along: (2 * (x - x0)) / (x1 - x0) - 1 }) });
   } else {
     const ms = d.modes.filter((m) => m.kind !== 'rim').slice(0, 6), n = ms.length, R = Math.min(h / 2 - 12, (w / n) / 2 - 6);
     if (R < 8) return;
@@ -159,7 +165,8 @@ animate(() => {
       else for (let q = 0; q < m.order; q++) { const a = (q * Math.PI) / m.order; ctx.beginPath(); ctx.moveTo(cx - R * Math.cos(a), cy - R * Math.sin(a)); ctx.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); ctx.stroke(); }
       ctx.lineWidth = 1;
       ctx.fillStyle = css('--boss'); ctx.beginPath(); ctx.arc(cx, cy, R * 0.22, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(cx + R * P.gongStrike * 0.95, cy, 3, 0, 2 * Math.PI); ctx.fill();
+      if (i) { ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(cx + R * P.gongStrike * 0.95, cy, 3, 0, 2 * Math.PI); ctx.fill(); }
+      else shapeHands.handle({ x: cx + R * P.gongStrike * 0.95, y: cy, params: ['gongStrike'], cursor: 'ew-resize', set: (x) => ({ gongStrike: (x - cx) / (R * 0.95) }) });
       ctx.fillStyle = css('--muted'); ctx.fillText(`${modeName(m)} · ${(m.f / d.f1).toFixed(2)}`, cx, cy - R - 3);
     });
     ctx.textAlign = 'left';

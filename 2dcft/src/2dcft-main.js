@@ -4,9 +4,9 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
 import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, fusing, primaryCount, keyName } from './2dcft-params.js';
-import { inPlugin } from '../../shared/in-plugin.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
+import { handles } from '../../shared/handles.js';
 import { probeDensity, seed, fieldState, fieldGrid, openString } from './2dcft-sheet.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly, and
@@ -238,29 +238,11 @@ function playing() {
   return play;
 }
 
-// ---- Choosing in the views: a click on a theory in Theory space plays it; on a cell of its Kac table, or a state in
-// States, strikes with that primary. Each view lists its targets as it draws them: a point (x, y), a line of theories
-// (seg: x0, y0, x1, y1, whose pick(x, y) takes the point clicked) or a box (l, t, r, b); a click takes the nearest within
-// REACH, a point before the line it is on. Not in a plugin's window, whose views only show.
-const REACH = 12;
+// ---- Choosing in the views (shared/handles.js): a tap on a theory in Theory space plays it; on a cell of its Kac table,
+// or a state in States, strikes with that primary. Each view lists its targets as it draws them: a point (x, y), a line
+// of theories (seg: x0, y0, x1, y1, whose pick(x, y) takes the point tapped) or a box (l, t, r, b).
 const targets = { space: [] };
-const distance = (t, x, y) => {
-  if (t.box) { const [l, tp, r, b] = t.box; return x >= l && x <= r && y >= tp && y <= b ? 0 : Infinity; }
-  if (!t.seg) return Math.hypot(x - t.x, y - t.y);
-  const [x0, y0, x1, y1] = t.seg, dx = x1 - x0, dy = y1 - y0, u = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - x0 - u * dx, y - y0 - u * dy) + 6;
-};
-const nearestOf = (list, x, y) => {
-  let best = null, bd = REACH;
-  for (const t of list) { const d = distance(t, x, y); if (d <= bd) { best = t; bd = d; } }
-  return best;
-};
-function choosing(canvas, find) {
-  if (inPlugin) return;
-  const where = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  canvas.addEventListener('click', (e) => { const [x, y] = where(e), c = find(x, y)?.(x, y); if (c) shell.set(c); });
-  canvas.addEventListener('pointermove', (e) => { canvas.style.cursor = find(...where(e)) ? 'pointer' : ''; });
-}
+const spaceHands = handles(shell, $('#space')), ringHands = handles(shell, $('#ring')), stateHands = handles(shell, $('#states'));
 // the controls that play theory id (at radius R; exactly there, so the Rational lock lets go where it would move it),
 // in the family on show where that has it (an All family: its own list)
 const go = (id, R = null, exact = false) => {
@@ -310,7 +292,7 @@ function drawModuli(ctx, w, h, P) {
   // circle's R = 2, to 8
   const X = (R) => x0 + ((x1 - x0) * Math.log(R)) / Math.log(RMAX);
   const xKT = X(2), Y = (R) => yC - ((yC - yTop) * Math.log(R)) / Math.log(RMAX);
-  // a click on a line plays its theory at the radius there, on a special point there exactly, on T, O or I that theory
+  // a tap on a line plays its theory at the radius there, on a special point there exactly, on T, O or I that theory
   const radius = (u) => Math.min(RMAX, Math.max(1, Math.exp(u * Math.log(RMAX))));
   targets.space.push({ seg: [X(1), yC, x1, yC], pick: (x) => go('circle', radius((x - x0) / (x1 - x0))) });
   targets.space.push({ seg: [xKT, yC, xKT, yTop], pick: (x, y) => go('orbifold', radius((yC - y) / (yC - yTop))) });
@@ -518,7 +500,7 @@ function drawMinimal(ctx, w, h, P) {
   const fit10 = Math.floor((10 * (cell - 4)) / widest), label = cell >= 19 && fit10 >= 7 ? Math.min(10, fit10) : 0;
   for (const c of k.cells) {
     const x = kx0 + (c.s - 1) * cell, y = ky0 + (c.r - 1) * cell, inset = cell > 6 ? 1 : 0;
-    // a click on a representation the theory has strikes with its primary (the scalar where there is one)
+    // a tap on a representation the theory has strikes with its primary (the scalar where there is one)
     if ((c.self || c.other) && c.n > 0) targets.space.push({ box: [x, y, x + cell, y + cell], pick: () => strikeWith(t, c.n / c.d) });
     ctx.globalAlpha = c.self || c.other ? 0.85 : 0.35;
     ctx.fillStyle = c.self && c.other ? mint : c.self ? mint : c.other ? orange : grid;
@@ -751,11 +733,12 @@ function drawGeneric(ctx, w, h, P) {
 animate(() => {
   const { ctx, w, h } = fit($('#space'));
   ctx.clearRect(0, 0, w, h);
+  spaceHands.begin(ctx);
   const P = shell.P;
   targets.space = [];
   $('#space-read').textContent = P.theory === 'generic' ? drawGeneric(ctx, w, h, P) : BELOW_FAMILIES.includes(P.theory) ? drawMinimal(ctx, w, h, P) : C1_FAMILIES.includes(P.theory) ? drawModuli(ctx, w, h, P) : drawSeries(ctx, w, h, P);
+  for (const { pick, ...t } of targets.space) spaceHands.choice({ name: t.box && P.theory !== 'generic' ? 'a primary' : 'a theory', ...t, params: [], set: pick });
 }, $('#space'));
-choosing($('#space'), (x, y) => nearestOf(targets.space, x, y)?.pick);
 
 // ---- The energy round the last key's ring (String and Ring draw it) -------------------------------------
 // energyAt(σ), 0–1 (1 at the hardest strike's fresh peak) at σ round the ring from where it was struck, a turn a
@@ -812,16 +795,14 @@ const hotColour = (kT) => {
 // (Brane position): a Dirichlet brane a needle to φ, a Neumann brane the whole rim lit with its Wilson line θ a ring on
 // it. Drag a dial round to move its brane, and tap a brane's tag for the other kind (the orbifold's ends are of one
 // kind: either tag turns both). On a minimal model a tag names the boundary state: tap it, or › for the next and ‹ for
-// the one before. In a plugin's window, whose views only show, the tags only name them.
-let ringHits = [];
-const hitAt = (x, y) => ringHits.find((h) => (h.dial ? Math.hypot(x - h.x, y - h.y) <= h.reach : x >= h.box[0] && x <= h.box[2] && y >= h.box[1] && y <= h.box[3])) ?? null;
+// the one before.
 const TAG_H = 18, TAG_STEP = 15;
 const tagWidth = (ctx, text, steps) => { ctx.font = '11px system-ui, sans-serif'; return ctx.measureText(text).width + 14 + (steps ? 2 * TAG_STEP : 0); };
 // a tag: its text in a box beside x (align: 'right' ends it there, 'left' starts it there, 'center' centres it), centred
-// on y; tap acts on a tap on its text, step(±1) on ‹ and › either side of it
-function ringTag(ctx, id, x, y, text, align, { tap = null, step = null } = {}) {
-  const steps = !!step && !inPlugin, bw = tagWidth(ctx, text, steps), l = align === 'right' ? x - bw : align === 'center' ? x - bw / 2 : x, t = y - TAG_H / 2;
-  const acts = !inPlugin && (tap || step);
+// on y; a tap on its text sets the controls tap() gives, on ‹ and › either side of it step(±1)'s
+function ringTag(ctx, x, y, text, align, { tap = null, step = null, tagged = [] } = {}) {
+  const steps = !!step, bw = tagWidth(ctx, text, steps), l = align === 'right' ? x - bw : align === 'center' ? x - bw / 2 : x, t = y - TAG_H / 2;
+  const acts = tap || step;
   ctx.save();
   ctx.fillStyle = css('--panel'); ctx.globalAlpha = 0.9;
   ctx.beginPath(); ctx.roundRect(l + 0.5, t + 0.5, bw - 1, TAG_H - 1, TAG_H / 2); ctx.fill();
@@ -832,14 +813,15 @@ function ringTag(ctx, id, x, y, text, align, { tap = null, step = null } = {}) {
   if (steps) {
     ctx.fillStyle = css('--accent-2'); ctx.font = '600 14px system-ui, sans-serif';
     ctx.fillText('‹', l + TAG_STEP / 2 + 2, y); ctx.fillText('›', l + bw - TAG_STEP / 2 - 2, y);
-    ringHits.push({ id: `${id}-`, box: [l - 4, t - 5, l + TAG_STEP + 2, t + TAG_H + 5], act: () => step(-1) });
-    ringHits.push({ id: `${id}+`, box: [l + bw - TAG_STEP - 2, t - 5, l + bw + 4, t + TAG_H + 5], act: () => step(1) });
+    ringHands.choice({ box: [l - 4, t - 5, l + TAG_STEP + 2, t + TAG_H + 5], params: tagged, set: () => step(-1) });
+    ringHands.choice({ box: [l + bw - TAG_STEP - 2, t - 5, l + bw + 4, t + TAG_H + 5], params: tagged, set: () => step(1) });
   }
-  if (acts) ringHits.push({ id, box: [l + (steps ? TAG_STEP + 2 : -4), t - 5, l + bw - (steps ? TAG_STEP + 2 : -4), t + TAG_H + 5], act: tap ?? (() => step(1)) });
+  if (acts) ringHands.choice({ box: [l + (steps ? TAG_STEP + 2 : -4), t - 5, l + bw - (steps ? TAG_STEP + 2 : -4), t + TAG_H + 5], params: tagged, set: tap ?? (() => step(1)) });
   ctx.restore();
 }
-// a brane on a dial of its target, centred at (x, y), radius r; turn(φ°) moves it (a drag)
-function ringDial(ctx, x, y, r, end, orbifold, turn) {
+// a brane on a dial of its target, centred at (x, y), radius r; a drag round it sets the controls turn(φ°) gives (0 to
+// 180°, the upper half: past either end, the nearer end)
+function ringDial(ctx, x, y, r, end, orbifold, { turn, turned } = {}) {
   const phi = Math.PI * Math.max(0, Math.min(1, end.at)), [px, py] = [x + r * Math.cos(phi), y - r * Math.sin(phi)];
   const rim = () => { ctx.beginPath(); if (orbifold) ctx.arc(x, y, r, Math.PI, 2 * Math.PI); else ctx.arc(x, y, r, 0, 2 * Math.PI); };
   ctx.save();
@@ -851,7 +833,12 @@ function ringDial(ctx, x, y, r, end, orbifold, turn) {
   ctx.fillStyle = end.neumann ? css('--panel') : css('--accent-2');
   ctx.beginPath(); ctx.arc(px, py, 3, 0, 2 * Math.PI); ctx.fill(); if (end.neumann) ctx.stroke();
   ctx.restore();
-  if (turn && !inPlugin) ringHits.push({ dial: true, x, y, reach: Math.max(18, r + 9), turn });
+  if (turn) {
+    ringHands.handle({ x: px, y: py, params: turned, area: (ax, ay) => Math.hypot(ax - x, ay - y) <= r + 9, set: (nx, ny) => {
+      const a = (Math.atan2(y - ny, nx - x) * 180) / Math.PI;
+      return turn(a >= 0 ? Math.round(a) : a > -90 ? 0 : 180);
+    } });
+  }
 }
 // What the view shows of the boundary conditions, from the controls: ends (a strip's a and b) or all (a quench's one
 // boundary state), each with the controls it sets, drawn as the ring is: an S-dual quench is a strip with its state at
@@ -879,18 +866,18 @@ function boundaryShown(P, ring) {
 // what a slot's tag and dial do: on the lines its tag turns the brane to the other kind, and its dial moves it (not a
 // quench's on the circle, where every point is alike); on a minimal model its tag steps through the boundary states
 function slotActions(P, t, slot, quench) {
-  const every = (key, v) => Object.fromEntries(slot.keys.map((k) => [k[key], v]));
+  const every = (key, v) => Object.fromEntries(slot.keys.map((k) => [k[key], v])), ids = (...keys) => keys.flatMap((key) => slot.keys.map((k) => k[key]));
   if (onLine(t)) {
     return {
-      tap: () => shell.set(every('brane', slot.end.neumann ? 'dirichlet' : 'neumann')),
-      turn: quench && t === 'circle' ? null : (deg) => shell.set(every('at', deg)),
+      tagged: ids('brane'), tap: () => every('brane', slot.end.neumann ? 'dirichlet' : 'neumann'),
+      turned: ids('at'), turn: quench && t === 'circle' ? null : (deg) => every('at', deg),
     };
   }
   if (!/^[ADE]\d+$/.test(t)) return {}; // (past c = 1 the identity's alone)
   return {
-    step: (d) => {
+    tagged: ids('r', 's'), step: (d) => {
       const list = boundaryStates(shell.P, quench), i = list.findIndex((k) => k.r === slot.end.r && k.s === slot.end.s), next = list[(((i < 0 ? 0 : i + d) % list.length) + list.length) % list.length];
-      shell.set({ ...every('r', next.r), ...every('s', next.s) });
+      return { ...every('r', next.r), ...every('s', next.s) };
     },
   };
 }
@@ -932,6 +919,7 @@ const angleOf = (x, y) => (Math.atan2(x - ringGeom.cx, ringGeom.cy - y) * 180) /
 animate(() => {
   const cv = $('#ring'), { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  ringHands.begin(ctx);
   const { ring, beta, kT } = playing(), P = inNote(shell.P, ring), t = ring.theory, dt = Math.min(0.1, now() - ringLast);
   ringLast = now();
   const strip = Math.round(Math.max(26, Math.min(48, h * 0.18))), cx = w / 2, cy = (h - strip) / 2 + 2;
@@ -953,15 +941,14 @@ animate(() => {
   ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI / 2 + cut + short, Math.PI / 2 - cut - short + 2 * Math.PI); ctx.stroke();
   ctx.restore();
   // the boundary conditions (as the controls name them, where the view shows them: boundaryShown)
-  ringHits = [];
   const shown = R >= 40 ? boundaryShown(P, ring) : null;
   if (ring.strip) {
     for (const [i, sgn, name] of [[0, 1, 'a'], [1, -1, 'b']]) {
       const ang = Math.PI / 2 + sgn * cut, ex = cx + R * Math.cos(ang), ey = cy + R * Math.sin(ang);
       const slot = shown?.ends[i], end = slot ? slot.end : ring.strip[name], acts = slot ? slotActions(P, t, slot, shown.quench) : {};
-      if (onLine(t)) ringDial(ctx, ex, ey, DIAL, end, t === 'orbifold', acts.turn);
+      if (onLine(t)) ringDial(ctx, ex, ey, DIAL, end, t === 'orbifold', acts);
       else { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, 2 * Math.PI); ctx.fill(); }
-      if (R >= 40) ringTag(ctx, `end-${name}`, ex - sgn * (onLine(t) ? DIAL + 5 : 9), ey + 13, `${name}: ${slotText(t, end, shown?.quench)}`, sgn > 0 ? 'right' : 'left', acts);
+      if (R >= 40) ringTag(ctx, ex - sgn * (onLine(t) ? DIAL + 5 : 9), ey + 13, `${name}: ${slotText(t, end, shown?.quench)}`, sgn > 0 ? 'right' : 'left', acts);
     }
   }
   // a quench: held all round in its boundary state, until the strike lets it go
@@ -1028,11 +1015,11 @@ animate(() => {
   // else under it
   if (shown?.all) {
     const slot = shown.all, acts = slotActions(P, t, slot, shown.quench), text = `|B⟩: ${slotText(t, slot.end, shown.quench)}`;
-    const dial = onLine(t) && acts.turn, tw = tagWidth(ctx, text, !!acts.step && !inPlugin), gw = tw + (dial ? 2 * DIAL + 6 : 0);
+    const dial = onLine(t) && acts.turn, tw = tagWidth(ctx, text, !!acts.step), gw = tw + (dial ? 2 * DIAL + 6 : 0);
     const inside = threaded ? cy + rf + 32 : cy + 24, fits = gw <= 2 * Math.sqrt(Math.max(0, (R - 9) ** 2 - (inside - cy + TAG_H / 2 + 2) ** 2));
     const ty = fits ? inside : cy + R + 14;
-    if (dial) ringDial(ctx, cx - gw / 2 + DIAL, ty + (t === 'orbifold' ? DIAL / 2 : 0), DIAL, slot.end, t === 'orbifold', acts.turn);
-    ringTag(ctx, 'all', cx + gw / 2, ty, text, 'right', acts);
+    if (dial) ringDial(ctx, cx - gw / 2 + DIAL, ty + (t === 'orbifold' ? DIAL / 2 : 0), DIAL, slot.end, t === 'orbifold', acts);
+    ringTag(ctx, cx + gw / 2, ty, text, 'right', acts);
   }
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
@@ -1055,8 +1042,16 @@ animate(() => {
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * Math.PI); ctx.fill(); }
   ctx.font = '600 11px system-ui, sans-serif';
-  for (const [name, sigma] of [['L', -thL * ringGeom.span], ['R', thR * ringGeom.span]]) {
-    const [x, y] = on(sigma), near = Math.abs(sigma) < 0.2 && operator;
+  // (each dragged round, or put where the ring is tapped, 0 to 180° each: the right half of the ring the right pickup's,
+  // the left half the left's; a dragged one takes its nearer end when the pointer crosses the top or the bottom. With
+  // Pickups on Duplicate or Mirrored either drags the left, and the right follows it. On a strip, the arc between the
+  // middle and an end is the pickup's 0 to 180°: no further)
+  const linked = P.pickupLink === 'duplicate' || P.pickupLink === 'mirrored', { span } = ringGeom;
+  for (const [name, sigma] of [['L', -thL * span], ['R', thR * span]]) {
+    const [x, y] = on(sigma), near = Math.abs(sigma) < 0.2 && operator, sgn = name === 'L' ? -1 : 1;
+    ringHands.handle({ id: `pickup${name}`, x, y, params: [linked ? 'pickupL' : `pickup${name}`],
+      area: (ax, ay) => Math.abs(Math.hypot(ax - cx, ay - cy) - R) <= 16 && (angleOf(ax, ay) >= 0) === (sgn > 0),
+      set: (nx, ny) => { const a = angleOf(nx, ny), v = (linked ? Math.abs(a) : sgn * a) / (span || 1); return { [linked ? 'pickupL' : `pickup${name}`]: v > 180 ? 180 : v >= 0 ? Math.round(v) : v > -90 ? 0 : 180 }; } });
     ctx.fillStyle = css('--accent'); ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     // (beside each other at the top, each to its own side)
@@ -1097,47 +1092,6 @@ function heard(ring, P) {
   const link = P.pickupLink === 'mirrored' ? ' (mirrored)' : P.pickupLink === 'duplicate' ? ' (duplicated)' : '';
   return `${one('L', pk.atL)}, ${one('R', pk.atR)}${link}`;
 }
-// the pickups: each dragged round, or put where the ring is tapped (0 to 180° each: the right half of the ring the
-// right pickup's, the left half the left's; a dragged one takes its nearer end when the pointer crosses the top or the
-// bottom); and the boundary conditions' dials, each dragged round (0 to 180°, the upper half: past either end, the
-// nearer end), and their tags, tapped
-if (!inPlugin) {
-  const cv = $('#ring');
-  let dragging = null, dial = null, pressed = null;
-  const where = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  const place = (e, start) => {
-    const [x, y] = where(e), a = angleOf(x, y);
-    // (Pickups on Duplicate or Mirrored: either drags the left, and the right follows it)
-    const linked = shell.P.pickupLink === 'duplicate' || shell.P.pickupLink === 'mirrored';
-    if (start) dragging = linked ? 'pickupL' : a >= 0 ? 'pickupR' : 'pickupL';
-    // (on a strip, the arc between the middle and an end is the pickup's 0 to 180°: no further)
-    const v = (linked ? Math.abs(a) : dragging === 'pickupR' ? a : -a) / (ringGeom.span || 1);
-    shell.setParam(dragging, v > 180 ? 180 : v >= 0 ? Math.round(v) : v > -90 ? 0 : 180);
-  };
-  const turn = (e) => { const [x, y] = where(e), a = (Math.atan2(dial.y - y, x - dial.x) * 180) / Math.PI; dial.turn(a >= 0 ? Math.round(a) : a > -90 ? 0 : 180); };
-  const onRing = (e) => {
-    if (!ringGeom) return false;
-    const [x, y] = where(e), d = Math.hypot(x - ringGeom.cx, y - ringGeom.cy);
-    return Math.abs(d - ringGeom.R) <= 16;
-  };
-  cv.style.touchAction = 'pan-y';
-  cv.addEventListener('pointerdown', (e) => {
-    const hit = hitAt(...where(e));
-    pressed = hit && !hit.dial ? hit.id : null;
-    if (hit?.dial) { cv.setPointerCapture(e.pointerId); dial = hit; turn(e); return; }
-    if (hit || !onRing(e)) return;
-    cv.setPointerCapture(e.pointerId); place(e, true);
-  });
-  cv.addEventListener('pointermove', (e) => {
-    if (dial) turn(e);
-    else if (dragging) place(e, false);
-    else cv.style.cursor = hitAt(...where(e)) || onRing(e) ? 'pointer' : '';
-  });
-  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { dragging = null; dial = null; });
-  // (a tag acts on a tap that began on it)
-  cv.addEventListener('click', (e) => { const hit = hitAt(...where(e)); if (hit && !hit.dial && hit.id === pressed) hit.act(); pressed = null; });
-}
-
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------
 // A line's or a state's colour: its phase ψ between the two pickups, mint (--accent) in phase and
 // blending toward orange (--accent-2) as ψ goes to +π, blue as it goes to −π, by sin(|ψ|/2) =
@@ -1379,7 +1333,7 @@ function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
 
 // ---- States: each state at its spin and energy, lit by what the strike put in it ---------------------
 const STATES_TOP = 24;
-let statesOf = null, quenchOf = null, statesAt = null;
+let statesOf = null, quenchOf = null;
 const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // An operator's family over the vacuum (a cold ring): the states it reaches, (h, h̄) → weight. A scalar
 // of weight h on both sides reaches h + a, h + b with (2h)_a (2h)_b/(a! b!) (2dcft-model.h); T + T̄ the
@@ -1528,9 +1482,10 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
 animate(() => {
   const { ctx, w, h } = fit($('#states'));
   ctx.clearRect(0, 0, w, h);
+  stateHands.begin(ctx);
   const { ring, beta } = playing(), P = inNote(shell.P, ring), t = ring.theory, R = onLine(t) ? ring.R : 1;
-  if (ring.strip) { statesAt = null; drawStripStates(ctx, w, h, ring, beta); return; }
-  if (t === 'generic') { statesAt = null; drawGenericStates(ctx, w, h, ring, beta, P); return; }
+  if (ring.strip) { drawStripStates(ctx, w, h, ring, beta); return; }
+  if (t === 'generic') { drawGenericStates(ctx, w, h, ring, beta, P); return; }
   // under a mass, the free fermion's states, h and h̄ (E ± P)/2 (2dcft-massive.h)
   const kind = ring.mass ? fermionOf(t, R) : null, g = kind ? model.massive.gap(kind, ring.mass) : model.gapOf(t, R);
   // under a flux (the circle's), the twisted sector's states, each Δ from its ground state's, d0 (2dcft-model.h); and
@@ -1591,9 +1546,9 @@ animate(() => {
     weight = (st) => st.count * (st.h + st.hb - d0) * Math.exp(-beta * (st.h + st.hb - d0 - ring.omega * (st.h - st.hb)));
     if (ring.probe !== 'heat') what = ' · lit by its own heat';
   }
-  // what a click finds: the state drawn nearest, whose family's primary it strikes with (the theory the controls
-  // name, uncharged by a flux or a mass: their states are not a primary's family)
-  statesAt = !kind && !a && !gauge && t === theoryOf(P) ? { X, Y, g, t, R } : null;
+  // a tap on a state strikes with the primary whose family it is in (the theory the controls name, uncharged by a
+  // flux or a mass: their states are not a primary's family)
+  const pickable = !kind && !a && !gauge && t === theoryOf(P);
   let most = 0;
   for (const st of statesOf.states) if (st.h + st.hb - d0 > 1e-12) most = Math.max(most, weight(st));
   const pal = palette(), pk = pickupsOf(P), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
@@ -1604,6 +1559,7 @@ animate(() => {
     ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
     ctx.fillStyle = share > 1e-4 ? phaseColour(spinPhase(st.h - st.hb, theta), pal) : css('--muted');
     ctx.beginPath(); ctx.arc(x, y, 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
+    if (pickable) stateHands.choice({ x, y, name: 'a state’s primary', params: [], set: () => headOf(t, R, st.h, st.hb) });
   }
   ctx.globalAlpha = 1;
   // the primary that struck it (Probe: a primary, the lightest too), circled: its own state, h − h̄ across and Δ up (on
@@ -1626,19 +1582,6 @@ animate(() => {
   $('#states-read').textContent = kind ? `${noteName(focus)} · mL = ${(2 * Math.PI * Math.abs(ring.mass)).toFixed(2)} · momentum across, E/E_gap up`
     : `${noteName(focus)}${what}${gauge > 0 ? ` · the circle’s states × ${(1 - gauge).toFixed(2)}, its orbifold’s × ${gauge.toFixed(2)}` : ''} · spin across, Δ/Δ_gap up`;
 }, $('#states'));
-choosing($('#states'), (x, y) => {
-  if (!statesAt || !statesOf) return null;
-  const { X, Y, g, t, R } = statesAt;
-  let best = null, bd = REACH;
-  for (const st of statesOf.states) {
-    const d = st.h + st.hb;
-    if (d <= 1e-12 || d > STATES_TOP * g) continue;
-    const e = Math.hypot(x - X(st.h - st.hb), y - Y(d / g));
-    if (e < bd) { bd = e; best = st; }
-  }
-  const c = best && headOf(t, R, best.h, best.hb);
-  return c ? () => c : null;
-});
 
 // ---- String: the last ring as a closed string on its target (2dcft-sheet.js) --------------------------
 // At each moment the ring's field X(σ) puts each point σ of it somewhere on its target: the circle of radius R

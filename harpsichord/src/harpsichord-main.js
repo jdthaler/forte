@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './harpsichord-instrument.js';
 import { KEY_LO, KEY_HI, ROWS, jackSpeed, isVirginal } from './harpsichord-params.js';
 import { wasmModel } from './harpsichord-wasm.js';
@@ -160,9 +161,11 @@ function update() {
   }
   spectro.set(S.f0, notches);
 }
+const scaleHands = handles(shell, scv);
 animate(() => {
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
+  scaleHands.begin(ctx);
   if (!scaleRows.length) return;
   const x0 = 34, x1 = w - 40, y0 = 8, y1 = h - 18;
   const X = (m) => x0 + ((m - KEY_LO) / (KEY_HI - KEY_LO)) * (x1 - x0);
@@ -201,6 +204,12 @@ animate(() => {
     ctx.fillStyle = ROW_COL[row]; ctx.globalAlpha = rows.includes(row) ? 1 : 0.5; ctx.fillText(rowName(row), X(r.m) + 2, Y(r.x[row]) + dy);
   }
   ctx.globalAlpha = 1;
+  // each row's plucking point is set at c² (a virginal's line of jacks as a whole)
+  const at = scaleRows.find((r) => r.m === 72), metres = (y) => Math.exp(lo + ((y1 - y) / (y1 - y0)) * (hi - lo));
+  if (at) for (const row of ALL_ROWS()) {
+    const id = virginal ? 'jackLine' : { front: 'xFront', back: 'xBack', four: 'xFour', lute: 'xLute' }[row];
+    if (rows.includes(row) || !rows.length) scaleHands.handle({ x: X(72), y: Y(at.x[row]), params: [id], cursor: 'ns-resize', set: (x, y) => ({ [id]: metres(y) * 1000 - (virginal ? at.x[row] * 1000 - shell.P.jackLine : 0) }) });
+  }
   // inharmonicity
   ctx.strokeStyle = '#d8a0ff';
   for (const k of virginal ? ['B8'] : ['B8', 'B4']) { ctx.setLineDash(k === 'B4' ? [3, 3] : []); ctx.beginPath(); scaleRows.forEach((r, i) => { const y = YB(r[k]); if (i) ctx.lineTo(X(r.m), y); else ctx.moveTo(X(r.m), y); }); ctx.stroke(); }

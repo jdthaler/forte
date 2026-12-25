@@ -57,8 +57,8 @@ function precompute() {
   }, 60);
 }
 
-const motion = new MotionView($('#motion'));
-const pickupView = new PickupView($('#pickup'));
+const motion = new MotionView($('#motion'), shell);
+const pickupView = new PickupView($('#pickup'), shell);
 const spectrum = new SpectrumView($('#spectrum'));
 const spectro = new SpectrogramView($('#spectrogram'), { fLo: 25, fHi: 16000 });
 let simTimer = 0;
