@@ -873,8 +873,10 @@ body[data-instrument] .forte-songs-open { padding: 4px 10px; border-radius: 8px;
 .forte-songs-drop[hidden] { display: none; }
 .forte-songs-drop-text { padding: 12px 18px; border-radius: 12px; background: var(--panel); color: var(--text); font-size: 16px; font-weight: 600; }
 @media (max-width: 600px), (max-width: 1050px) and (max-height: 500px) {
-  .forte-songs { position: static; z-index: auto; width: auto; max-height: none; margin: 0 0 10px; padding: 8px 12px 10px; box-shadow: none; } /* (in the views' grid a z-index counts: it would cover the keys) */
-  .forte-songs.along :is(.forte-songs-list, .forte-songs-note, .forte-songs-file) { display: none; } /* you are playing: room for the keys and what is next */
+  .forte-songs { position: static; width: auto; max-height: none; margin: 0 0 10px; padding: 8px 12px 10px; box-shadow: none; }
+  /* you are playing: room for the keys and what is next, the card under the keyboard's bar (among the views its z-index counts) */
+  .forte-songs.along { z-index: auto; }
+  .forte-songs.along :is(.forte-songs-list, .forte-songs-note, .forte-songs-file) { display: none; }
   .forte-songs-title { font-size: 15px; }
   .forte-songs-list { overflow: visible; grid-template-columns: 1fr 1fr; }
   body[data-instrument] .forte-songs :is(.forte-songs-play, .forte-songs-open, .forte-songs-speed, .forte-songs-part button) { min-height: 36px; }

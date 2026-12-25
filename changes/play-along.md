@@ -6,4 +6,4 @@
   song goes on once you have played them, playing the rest itself. It works with Forte's six songs and any
   MIDI file, on every instrument and on Combinations, from the screen, the computer's keys or a MIDI
   keyboard.
-- On a phone, the Songs card no longer covers the keys.
+- On a phone, the song list folds away while you play along, so the card never covers the keys.
