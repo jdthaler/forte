@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "forte/background.h"
+#include "forte/damper.h"
 #include "forte/dsp.h"
 #include "forte/engine.h"
 #include "forte/expression.h"
@@ -112,7 +113,8 @@ class GrandEngine : public Engine {
   void noteBend(double ratio, int key) override { expr.setBend(ratio, key); }
   // Press: a sustainer over a held note's strings (an EBow): it swells and holds the note
   void pressure(double value, int key) override { presses.set(value, key); }
-  void setSustain(bool on) override;
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override; // part way down, the felts rest partly on what they damp (forte/damper.h)
   void allNotesOff() override;
   int voiceCount() const override { return nVoices; }
   void process(float *L, float *R, int n) override;
@@ -196,10 +198,12 @@ class GrandEngine : public Engine {
     bool quietTop(int i1);
     void dropTop();
     void coef(double *A1, double *A2, bool kill, double sd) const;
-    void setDamper(double sd) { coef(a1d, a2d, killing, sd / liftK); damperSigma = sd; bentIn = false; }
+    void setDamper(double sd);
     double liftK = 1; // how many times longer than usual its damper takes
+    double grip = 1;  // the share of its damper on the strings, the pedal part way (forte/damper.h)
+    double swing() const; // m: how far its strings swing under the damper
     void lifted(double scale) { if (scale != liftK) { liftK = scale; setDamper(damperSigma); } }
-    void updateDamping(const GrandEngine &eng) { damped = killing || (!keyDown && !eng.sustain && hasDamper); }
+    void updateDamping(const GrandEngine &eng);
     void kill() { if (killing) return; killing = true; setDamper(damperSigma); damped = true; }
     void strike(double v);
     double contactForce(double dFree);
@@ -243,7 +247,8 @@ class GrandEngine : public Engine {
   Presses presses;                          // each key's pressure and the channel's
   NoteExpression expr{0, 1};                // each key's own bend: up only, a semitone at most
   static std::array<double, 128> nanKeys() { std::array<double, 128> a; a.fill(NAN); return a; }
-  bool hasParams = false, sustain = false;
+  bool hasParams = false, sustain = false; // sustain: the pedal is down, clear of the strings
+  DamperPedal pedal;
   std::array<double, p::count> phys{}; // the physics parameters the key models were built for
   uint64_t version = 0;
   int focus = 60;

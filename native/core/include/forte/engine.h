@@ -44,6 +44,15 @@ class Engine {
   virtual void noteOn(int key, double velocity) = 0;  // velocity 0..1 (or the descriptor's midiVelocity)
   virtual void noteOff(int key, double velocity) = 0; // release velocity 0..1, or −1 if none
   virtual void setSustain(bool) {}
+  // The damper pedal where it stands, 0 (up) to 1 (down): what the hosts call for a pedal, a continuous
+  // one (CC64 / 127) or a switch. An instrument whose dampers can rest part way on what they damp
+  // takes it so (forte/damper.h); the others switch as it passes half way.
+  virtual void setPedal(double x) {
+    const bool was = pedalAt >= 0.5, on = x >= 0.5;
+    pedalAt = x;
+    if (on != was) setSustain(on);
+  }
+  double pedalAt = 0;
   virtual void allNotesOff() {}
   virtual void pressure(double /*value*/, int /*key*/) {} // aftertouch 0..1; key −1 for the channel
   // A note's own pressure, as MPE sends it from the first touch (a Seaboard's Press) or a host as a

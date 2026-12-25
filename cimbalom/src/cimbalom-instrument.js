@@ -18,6 +18,7 @@ export const INSTRUMENT = {
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (the scale carried on past each instrument's compass)
   space: 'sustain',                     // Space and CC64: the damper pedal, which lifts the cimbalom's damper bar
+  partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'strike',                   // CC1: where the hammers land
   // MPE: a note's own bend tightens its course (up only, a semitone at most); the slide moves the
   // note's own strike point.

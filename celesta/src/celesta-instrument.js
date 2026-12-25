@@ -22,6 +22,7 @@ export const INSTRUMENT = {
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C4–C8, 60–108, until Full range opens the rest
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
+  partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'hardness',                 // CC1: the hammers' felt, from its default up to wood or brass
   mpe: { bend: 0.1, way: 'down', slide: true }, // a note's own bend, a finger resting on its bar (down only, ten cents at most); its slide, its hammer's felt, at the strike
   glide: 'a finger resting on the bar: a few cents flat, and duller', // what a note's own bend does

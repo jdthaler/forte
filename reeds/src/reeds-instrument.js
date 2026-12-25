@@ -20,6 +20,7 @@ export const INSTRUMENT = {
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // the 200A's A1–C7, 33–96, until Full range opens the rest
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine
+  partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   mpe: { bend: 48, slide: { param: 'strike', max: 0.5 } }, // MPE: a note's own bend stiffens or softens its reed, ±48 semitones; its slide moves its hammer towards the tip, at the strike: a bigger swing, more bark
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a sustainer on the reed holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)

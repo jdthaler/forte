@@ -21,6 +21,7 @@
 #include <memory>
 
 #include "forte/background.h"
+#include "forte/damper.h"
 #include "forte/engine.h"
 #include "forte/lift.h"
 #include "forte/press.h"
@@ -49,7 +50,8 @@ class TubularEngine : public Engine {
   void setParams(const double *P) override;
   void noteOn(int key, double velocity) override;
   void noteOff(int key, double velocity) override;
-  void setSustain(bool on) override { sustain = on; }
+  void setSustain(bool on) override { setPedal(on ? 1 : 0); }
+  void setPedal(double x) override { pedal.x = x; } // part way down, the felt rests partly on what it damps (forte/damper.h)
   void slide(double value, int key) override { expr.setSlide(value, key); } // the key's mallet face, at its next strike
   // Glide: the tube swinging on its cord, toward the listener or away: a Doppler shift of a few cents
   void noteBend(double ratio, int key) override { expr.setBend(ratio, key); }
@@ -84,6 +86,8 @@ class TubularEngine : public Engine {
     double Fmax = 0, lastContactMs = 0;
     bool released = false;
     double damp = 0, dampSet = -1;
+    double dampAt = 0;    // m²: the strike note's modes' mean square shape under the damper
+    double swing() const; // m: how far the tube swings there (forte/damper.h)
     double bent = 1; // its sound × this (a note's own bend: the tube swinging)
     double liftK = 1; // how many times longer than usual its damper takes to stop it (forte/lift.h)
     Press press; // how hard its key is pressed (forte/press.h)
@@ -123,7 +127,7 @@ class TubularEngine : public Engine {
 
   std::array<double, p::count> P{};
   bool hasParams = false;
-  bool sustain = false;
+  DamperPedal pedal;
   Presses presses; // each key's pressure and the channel's (forte/press.h)
   NoteExpression expr{0.1}; // each key's own mallet face, and its bend (ten cents either way)
   // the tubes' version: a new one when what cuts them changes (the metal, the section, the cap, the

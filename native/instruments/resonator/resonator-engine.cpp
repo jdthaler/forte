@@ -98,15 +98,22 @@ void ResonatorEngine::build(Voice &v, int key) {
   v.contactK = CONTACT_K;
   const auto [pl, pr] = keyPan(key, 0.5, 21, 108);
   v.pl = pl; v.pr = pr;
-  v.damped = true;
-  setDamper(v);
+  setDamper(v, true);
 }
 
-void ResonatorEngine::setDamper(Voice &v) {
-  const bool d = v.s.damper && !v.keyDown && !sustain;
-  if (d == v.damped) return;
-  v.damped = d;
-  for (int i = 0; i < v.N; i++) { v.a1[i] = d ? v.a1d[i] : v.a1f[i]; v.a2[i] = d ? v.a2d[i] : v.a2f[i]; }
+// The damper's share of a string's motion follows how far it swings where the hammer strikes, the
+// damper over it: ψ_H its modes' shapes there, B their amplitudes, the mean over the unison.
+void ResonatorEngine::setDamper(Voice &v, bool anew) {
+  double g = 0;
+  if (v.s.damper && !v.keyDown && !sustain) {
+    double s = 0;
+    if (pedal.part()) for (int i = 0; i < v.N; i++) { const double B = v.psiH[i] * twoPoleAmplitude(v.q[i], v.q1[i], v.a1f[i], v.a2f[i]); s += B * B; }
+    g = pedal.grip(std::sqrt(s / v.nu));
+  }
+  if (g == v.grip && !anew) return;
+  v.grip = g; v.damped = g > 0;
+  if (g > 0 && g < 1) for (int i = 0; i < v.N; i++) drawIn(v.a1f[i], v.a2f[i], g * DAMPER / v.liftK * k, v.a1[i], v.a2[i]);
+  else for (int i = 0; i < v.N; i++) { v.a1[i] = v.damped ? v.a1d[i] : v.a1f[i]; v.a2[i] = v.damped ? v.a2d[i] : v.a2f[i]; }
 }
 
 // The loops for the Harmonic choice, each on its partial: its band-pass and guards, its PLL's
@@ -212,7 +219,7 @@ void ResonatorEngine::lifted(Voice &v, double scale) {
     const ModeCoeffs d = modeCoeffs(v.s.p[j].f[u], v.s.p[j].sigma + DAMPER / scale, fs);
     v.a1d[i] = d.a1; v.a2d[i] = d.a2;
   }
-  if (v.damped) { v.damped = false; setDamper(v); }
+  if (v.damped) setDamper(v, true);
 }
 
 // Lift: how fast the drive ramps down and the damper falls: a slow lift lets the string sing on
@@ -227,9 +234,11 @@ void ResonatorEngine::noteOff(int key, double velocity) {
   }
 }
 
-void ResonatorEngine::setSustain(bool on) {
-  sustain = on;
-  for (int i = 0; i < count; i++) { if (!on) lifted(*voices[i], 1); setDamper(*voices[i]); } // the pedal's dampers fall as they always did
+void ResonatorEngine::setPedal(double x) {
+  pedal.x = x;
+  const bool falls = sustain && !pedal.down();
+  sustain = pedal.down();
+  for (int i = 0; i < count; i++) { if (falls) lifted(*voices[i], 1); setDamper(*voices[i]); } // the pedal's dampers fall as they always did
 }
 
 void ResonatorEngine::allNotesOff() {
@@ -262,6 +271,7 @@ void ResonatorEngine::run(float *L, float *R, int n) {
   const double quiet = QUIET_Q[(int)quality];
   for (int vi = 0; vi < count; vi++) {
     Voice &v = *voices[vi];
+    if (pedal.part()) setDamper(v); // the felt part way off: what it still reaches
     const int N = v.N, np = v.np, nu = v.nu;
     double *q = v.q.data(), *q1 = v.q1.data();
     const double *a1 = v.a1.data(), *a2 = v.a2.data(), *bA = v.bA.data(), *bH = v.bH.data(), *bB = v.bB.data();
