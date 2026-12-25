@@ -572,9 +572,9 @@ body[data-instrument] .forte-move-reset { margin: 4px 0 10px; font-size: 11.5px;
 
 /* a pedal above the keys (the Sustain or Hold button, a checkbox marked `pedal`): a brass pedal that
    goes down */
-.forte-pedal-glyph { flex: none; width: 18px; height: 22px; transition: transform 0.1s; }
+.forte-pedal-glyph { flex: none; width: 18px; height: 22px; transition: transform 0.1s; transform: translateY(calc(2px * var(--at, 0))) scaleY(calc(1 - 0.2 * var(--at, 0))); } /* --at: how far down, 0 to 1 (layout.js) */
 .forte-pedal-glyph path { fill: url(#forte-brass); }
-:is(.forte-pedal.on, .forte-perform .param[data-pedal]:has(input:checked)) .forte-pedal-glyph { transform: translateY(2px) scaleY(0.8); }
+.forte-perform .param[data-pedal]:has(input:checked) { --at: 1; }
 :is(.forte-pedal.on, .forte-perform .param[data-pedal]:has(input:checked)) .forte-pedal-glyph path { fill: url(#forte-brass-down); }
 .forte-pedal { display: inline-flex; align-items: center; gap: 6px; }
 .forte-perform .param[data-pedal] > input[type=checkbox] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }

@@ -75,11 +75,30 @@ void ReedEngine::Voice::stopFor(int n) {
 }
 
 void ReedEngine::Voice::setDamper(double sd) {
+  if (!killing && grip < 1) { // the pedal part way: the poles drawn in by the part of it left
+    for (int i = 0; i < Nall; i++) drawIn(a1[i], a2[i], sd * grip * dw[i] / liftK * k, a1d[i], a2d[i]);
+    return;
+  }
   for (int i = 0; i < Nall; i++) {
     const double s = sig[i] + (killing ? KILL : sd * dw[i] / liftK), o = om[i];
     const double r = std::exp(-s * k), od = std::sqrt(std::max(o * o - s * s, 1e-6));
     a1d[i] = 2 * r * std::cos(od * k); a2d[i] = r * r;
   }
+}
+
+void ReedEngine::Voice::updateDamping(const ReedEngine &eng) {
+  if (killing) { damped = true; return; }
+  const bool off = keyDown || eng.sustain;
+  const double g = off || eng.pedal.up() ? 1 : eng.pedal.grip(swing());
+  if (g != grip) { grip = g; setDamper(eng.damperSigma); }
+  damped = !off && g > 0;
+}
+
+// Under the felt, at 70 % of the reed's length.
+double ReedEngine::Voice::swing() const {
+  double s = 0;
+  for (int i = 0; i < N; i++) { const double B = strikeWeight(&ws[(size_t)i * STRIKES], 0.7) * twoPoleAmplitude(q[i], q1[i], a1[i], a2[i]); s += B * B; }
+  return std::sqrt(s);
 }
 
 // Strike the reed at `at` of its length from now on (NaN: where the data was built for), its
@@ -234,7 +253,7 @@ void ReedEngine::Voice::render(double *buf, int n, const ReedEngine &eng) {
   if (!(pkMax < 0.05)) { dead = true; return; } // 5 cm: numerically blown up
   if (pkMax > loudest) loudest = pkMax;
   if (!hammerOn) {
-    quiet = pkMax < std::max(damped ? 3e-8 : 3e-9, deathRel * loudest) ? quiet + 1 : 0;
+    quiet = pkMax < std::max(damped && grip >= 1 ? 3e-8 : 3e-9, deathRel * loudest) ? quiet + 1 : 0;
     if (quiet > 40) dead = true;
     if (prune > 0) pruneModes();
   }
@@ -257,7 +276,8 @@ void ReedEngine::Voice::pruneModes() {
     if (e[i] >= top * prune * prune) continue;
     const int j = --N;
     if (i == j) continue;
-    for (auto *a : {&q, &q1, &a1, &a2, &a1d, &a2d, &w, &bw, &pk, &bp, &om, &sig, &dw, &om0}) std::swap((*a)[i], (*a)[j]);
+    for (auto *a : {&q, &q1, &a1, &a2, &a1d, &a2d, &w, &w0, &bw, &pk, &bp, &om, &sig, &dw, &om0}) std::swap((*a)[i], (*a)[j]);
+    std::swap_ranges(&ws[(size_t)i * STRIKES], &ws[(size_t)i * STRIKES] + STRIKES, &ws[(size_t)j * STRIKES]); // its weights along the strike line with it (aim)
     std::swap(e[i], e[j]);
   }
   if (N != n0) stopFor(N);
@@ -367,11 +387,13 @@ bool ReedEngine::offer(const double *packed, int n) {
 #endif
 }
 
-void ReedEngine::setSustain(bool on) {
-  sustain = on;
+void ReedEngine::setPedal(double x) {
+  pedal.x = x;
+  const bool falls = sustain && !pedal.down();
+  sustain = pedal.down();
   for (int i = 0; i < nVoices; i++) {
     Voice &v = *voices[i];
-    if (!on && v.liftK != 1) { v.liftK = 1; v.setDamper(damperSigma); } // the pedal's dampers fall as they always did
+    if (falls && v.liftK != 1) { v.liftK = 1; v.setDamper(damperSigma); } // the pedal's dampers fall as they always did
     v.updateDamping(*this);
   }
 }
@@ -499,6 +521,7 @@ void ReedEngine::processBlock(float *L, float *R, int n) {
     Voice &v = *voices[i];
     v.own = glideTo(v.own, expr.bendOf(v.key), n / fs, GLIDE);
     if (v.bend != bendNow * v.own) { v.tune(bendNow * v.own); v.setDamper(damperSigma); }
+    if (pedal.part()) v.updateDamping(*this); // the felt part way off: what it still reaches
     v.press.follow(v.keyDown ? presses.of(v.key) : 0, n, fs); // Press: the sustainer (render)
   }
   if (hasParams) {

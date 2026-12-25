@@ -15,6 +15,7 @@ export const INSTRUMENT = {
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
+  partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   // CC1: the drive's brightness (McPherson played the MRP's timbre on a wheel)
   modWheel: 'bright',
   // MPE: a piano string rings at its own pitch, so a note's own bend moves its loop up (or back down)

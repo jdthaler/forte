@@ -437,7 +437,7 @@ export function createInput(send, controllers = {}, { shift = false, device = sh
         if (k < 0 || k > 127) return;
         data = [st, k, d2];
       }
-      else if (cmd === 0xb0 && (d1 === 64 || d1 === 66 || d1 === 67)) { if (d2 >= 64) pedals.add(`${ch}:${d1}`); else pedals.delete(`${ch}:${d1}`); }
+      else if (cmd === 0xb0 && (d1 === 64 || d1 === 66 || d1 === 67)) { if (d2 > 0) pedals.add(`${ch}:${d1}`); else pedals.delete(`${ch}:${d1}`); } // part way down counts: letGo lifts it
       else if (cmd === 0xb0 && d1 === 120) { notes.clear(); pedals.clear(); }
       else if (cmd === 0xe0) { if (d1 === 0 && d2 === 64) bent.delete(ch); else bent.add(ch); }
       else if (cmd === 0xd0) { if (d1) pressed.add(ch); else pressed.delete(ch); }

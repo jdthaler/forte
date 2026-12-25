@@ -140,6 +140,7 @@ export const INSTRUMENT = {
   range: [21, 108],                     // the MIDI keys it plays: all 88 (A0–C8), unless the physics stops short
   compass: { keys: [36, 84], param: 'fullRange' }, // a historical compass: only these play until the checkbox opens the range
   space: 'sustain',                     // Space and CC64: 'sustain' (a damper, sent to the engine), 'hold' (keys latch) or null
+  partPedal: true,                      // the engine takes the pedal part way down (setPedal, forte/damper.h), not only up or down
   modWheel: 'strike',                   // CC1 (or { param, max })
   mpe: { bend: 48, slide: true },       // MPE: how far one note bends (semitones, up to 96; 0: none), and
                                         // whether CC74 slides the mod wheel's parameter for that note alone
@@ -228,7 +229,7 @@ export class GongWasmEngine {
   setParams(P) { … }               // the whole parameter object
   noteOn(key, velocity, data) { … } // velocity 0..1; data: what the page offers with the note (its noteData), if anything
   noteOff(key, velocity) { … }      // velocity: MIDI release velocity 0..1, or undefined
-  setSustain(on) { … }             // optional
+  setSustain(at) { … }             // optional: the pedal, 0 (up) … 1 (down), as a continuous one sends it
   allNotesOff() { … }              // optional (Panic)
   handle(msg) { … }                // optional: other messages, incl. MIDI { type: 'pressure', value, key } and { type: 'bend', value },
                                    // and MPE's { type: 'noteBend', key, value } and { type: 'slide', key, value } (below)
@@ -450,7 +451,13 @@ instrument. Every view gets a one-line caption that says what to look
 at.
 
 Space is `sustain` (a damper pedal sent to the engine) or `hold` (the shell
-latches keys while Space is down). Pick whichever makes physical sense,
+latches keys while Space is down). A continuous MIDI pedal's place goes to the
+engine too (`{ type: 'sustain', value }`, 0 to 1; in C++ `Engine::setPedal`):
+most take it as a switch at half way (`setSustain`), and one whose felts a
+pedal lifts takes it as it is, through `forte/damper.h`'s `DamperPedal`, whose
+`grip(swing)` is the share of the damper left on what swings that far under it
+(half-pedalling; the descriptor says `partPedal: true`, and `test/pedal-tests.mjs`
+holds both kinds to it). Pick whichever makes physical sense,
 and say which in the footer help.
 
 **Tablets, phones and layout.** `shared/layout.js` and `shared/layout.css`
