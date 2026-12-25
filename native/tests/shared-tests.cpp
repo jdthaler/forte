@@ -104,6 +104,16 @@ TEST("impulses: each venue as shared/impulses.js builds it, and its gain") {
   roomIR(48000, 1.8, b);
   CHECK(a[0] == b[0] && a[1] == b[1] && venueGain(kDefaultVenue, a[0].size(), 48000) == 1); // 'room' is the room
 }
+TEST("impulses: every venue is finite at any rate a host may ask for, down to clap-validator's 1234.5678 Hz") {
+  for (double fs : {1234.5678, 8000.0, 11025.0, 22050.0}) for (int k = 0; k < kVenueCount; k++) {
+    std::vector<float> ir[2];
+    venueIR(fs, k, 2.0, ir);
+    float peak = 0;
+    bool finite = true;
+    for (auto &ch : ir) for (float x : ch) { finite = finite && std::isfinite(x); peak = std::max(peak, std::abs(x)); }
+    CHECK(finite && peak > 0 && peak < 2);
+  }
+}
 TEST("linalg: Eigen's eigenvalues are shared/linalg.js's, and genEig's vectors are M-orthonormal") {
   const int n = 6;
   Matrix K(n, n), M(n, n);

@@ -54,6 +54,13 @@ await test('the halls, in order: the studio is shortest and the cathedral longes
   assert.ok(mid[0] > 0.3 && mid[0] < 0.5 && mid.at(-1) > 4 && mid.at(-1) < 7);
   for (const v of halls) { const T = reverbTimes(v); assert.ok(T[6] < T[4] && T[5] < T[4], v.id); }
 });
+await test('at any sample rate a host may ask for, down to 1234.5678 Hz, each hall is finite and as loud as its walls make it: the bands above half the rate are silent', () => {
+  for (const fs of [1234.5678, 8000, 11025, 22050]) for (const v of halls) {
+    const b = venueIR(FS_SHIM(fs), v.id), x = b.getChannelData(0), peak = x.reduce((m, s) => Math.max(m, Math.abs(s)), 0);
+    assert.ok(x.every(Number.isFinite) && peak > 0 && peak < 2, `${v.id} at ${fs} Hz peaks at ${peak}`);
+    splitBands(x, fs).forEach((band, k) => { if (k && 2 * Math.sqrt(BANDS[k - 1] * BANDS[k]) >= fs) assert.ok(band.every((s) => s === 0), `${v.id} at ${fs} Hz sounds in the ${BANDS[k]} Hz band`); });
+  }
+});
 await test('early reflections: nothing before the first image source arrives, (d − r)/c after the direct sound', () => {
   for (const v of halls) {
     const x = irs.get(v.id).getChannelData(0), first = x.findIndex((s) => s !== 0);
