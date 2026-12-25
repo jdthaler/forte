@@ -535,51 +535,8 @@
    }
   },
   {
-   "name": "preset: Phase II’s gas: tracks a fifth of a millisecond long",
-   "preset": 1,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -20.98,
-    "rms": -47.96,
-    "env": [
-     -41.67,
-     -46.78,
-     -47.59,
-     -47.55,
-     -47.47,
-     -46.16,
-     -44.85,
-     -47.58,
-     -46.88,
-     -47.22,
-     -66.66,
-     -120,
-     -120,
-     -120,
-     -120,
-     -120
-    ],
-    "partial": 255.034,
-    "centroid": 2847,
-    "decay": 1.04
-   }
-  },
-  {
    "name": "preset: Tritium: each electron sharp by its neutrino’s energy",
-   "preset": 2,
+   "preset": 1,
    "seconds": 1.6,
    "events": [
     [
@@ -622,7 +579,7 @@
   },
   {
    "name": "preset: Antenna ring: the harmonics",
-   "preset": 3,
+   "preset": 2,
    "seconds": 1.6,
    "events": [
     [
@@ -664,8 +621,567 @@
    }
   },
   {
-   "name": "preset: A deep trap: wide bounces, deep vibrato",
+   "name": "preset: Tritium in the antenna ring: shifted harmonics",
+   "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -21.82,
+    "rms": -30.67,
+    "env": [
+     -27.81,
+     -28.04,
+     -28,
+     -28.8,
+     -28.94,
+     -28.51,
+     -28.97,
+     -28.97,
+     -29.21,
+     -29.36,
+     -57.87,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 265.777,
+    "centroid": 1591,
+    "decay": -1.56
+   }
+  },
+  {
+   "name": "preset: The first electrons heard, 2014: blips in hiss",
    "preset": 4,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.83,
+    "rms": -30.89,
+    "env": [
+     -21.4,
+     -22.65,
+     -44.14,
+     -43.72,
+     -44.05,
+     -42.61,
+     -41.34,
+     -44.07,
+     -43.36,
+     -43.93,
+     -61.92,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 259.89,
+    "centroid": 1194,
+    "decay": -16.2
+   }
+  },
+  {
+   "name": "preset: A chirp in the amplifier’s hiss",
+   "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -11.01,
+    "rms": -23.26,
+    "env": [
+     -19.93,
+     -19.93,
+     -20.22,
+     -21.1,
+     -20.4,
+     -22.18,
+     -21.8,
+     -22,
+     -22.52,
+     -23.69,
+     -43.38,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.11,
+    "centroid": 2493,
+    "decay": -3.68
+   }
+  },
+  {
+   "name": "preset: Tritium events: blips, each at its own pitch",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.05,
+    "rms": -29.17,
+    "env": [
+     -23.06,
+     -23.49,
+     -24.59,
+     -24.19,
+     -27.81,
+     -36.68,
+     -35.37,
+     -38.08,
+     -37.23,
+     -37.9,
+     -56.39,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 265.274,
+    "centroid": 2013,
+    "decay": -24.53
+   }
+  },
+  {
+   "name": "preset: Phase II’s gas: a click lost in tuned hiss",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.1,
+    "rms": -30.89,
+    "env": [
+     -30.02,
+     -28.72,
+     -29.53,
+     -29.49,
+     -29.41,
+     -28.1,
+     -26.79,
+     -29.52,
+     -28.82,
+     -29.16,
+     -48.6,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 255.035,
+    "centroid": 2847,
+    "decay": 1.04
+   }
+  },
+  {
+   "name": "preset: Seattle’s helium-6 magnet: a 300 keV beta",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.88,
+    "rms": -24.54,
+    "env": [
+     -21.16,
+     -21.44,
+     -21.94,
+     -22.21,
+     -22.46,
+     -22.84,
+     -23.15,
+     -23.41,
+     -23.57,
+     -23.59,
+     -47.96,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 270.402,
+    "centroid": 1133,
+    "decay": -3.03
+   }
+  },
+  {
+   "name": "preset: Breathy flute: a slow electron in the hiss",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.51,
+    "rms": -23.51,
+    "env": [
+     -20.71,
+     -20.69,
+     -21.28,
+     -20.67,
+     -22.16,
+     -22.84,
+     -21.55,
+     -22.21,
+     -21.17,
+     -22.02,
+     -44.11,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.415,
+    "centroid": 2155,
+    "decay": -1.35
+   }
+  },
+  {
+   "name": "preset: Theremin: a deep trap bounced at five a second",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.37,
+    "rms": -23.72,
+    "env": [
+     -21.24,
+     -21.35,
+     -21.44,
+     -21.57,
+     -21.61,
+     -21.78,
+     -21.83,
+     -21.96,
+     -22.01,
+     -22.11,
+     -47.78,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 264.985,
+    "centroid": 511,
+    "decay": -0.97
+   }
+  },
+  {
+   "name": "preset: Mellow reed: 60 keV in the antenna ring",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.77,
+    "rms": -31.02,
+    "env": [
+     -28.31,
+     -28.51,
+     -28.61,
+     -28.84,
+     -28.98,
+     -29.2,
+     -29.18,
+     -29.21,
+     -29.5,
+     -29.61,
+     -53.49,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.615,
+    "centroid": 1246,
+    "decay": -1.33
+   }
+  },
+  {
+   "name": "preset: Riser: a chord that climbs for six seconds",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.6,
+    "rms": -34.63,
+    "env": [
+     -31.98,
+     -32.11,
+     -32.23,
+     -32.34,
+     -32.58,
+     -32.56,
+     -32.89,
+     -33.04,
+     -33.01,
+     -33.37,
+     -52.28,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 267.483,
+    "centroid": 1995,
+    "decay": -1.43
+   }
+  },
+  {
+   "name": "preset: Zap: 300 keV at 3 tesla",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.87,
+    "rms": -41.81,
+    "env": [
+     -32.91,
+     -35.43,
+     -37.72,
+     -40.64,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 326.287,
+    "centroid": 1745,
+    "decay": -26.05
+   }
+  },
+  {
+   "name": "preset: Chance staccato: a collision ends each note",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.27,
+    "rms": -29.51,
+    "env": [
+     -21.23,
+     -21.35,
+     -25.19,
+     -57.99,
+     -57.91,
+     -56.63,
+     -55.33,
+     -58.02,
+     -57.34,
+     -57.68,
+     -77.21,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.05,
+    "centroid": 936,
+    "decay": -48.43
+   }
+  },
+  {
+   "name": "preset: Broken music box: tritium at 3 tesla",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.29,
+    "rms": -36.25,
+    "env": [
+     -28.7,
+     -30.24,
+     -31.85,
+     -33.42,
+     -34.95,
+     -41.4,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 267.875,
+    "centroid": 385,
+    "decay": -25.42
+   }
+  },
+  {
+   "name": "preset: A deep trap: wide bounces, deep vibrato",
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -707,8 +1223,8 @@
    }
   },
   {
-   "name": "preset: A long trap: a slow bounce",
-   "preset": 5,
+   "name": "preset: A meter-long trap: every note drifts on its own",
+   "preset": 17,
    "seconds": 1.6,
    "events": [
     [
@@ -724,34 +1240,163 @@
     ]
    ],
    "summary": {
-    "peak": -16.85,
+    "peak": -17.27,
     "rms": -23.97,
     "env": [
-     -21.19,
-     -21.39,
-     -21.74,
-     -21.79,
-     -21.85,
-     -21.91,
-     -22.08,
-     -22.36,
-     -22.48,
-     -22.78,
-     -44.87,
+     -21.24,
+     -21.41,
+     -21.6,
+     -21.72,
+     -21.88,
+     -22.01,
+     -22.16,
+     -22.33,
+     -22.58,
+     -22.66,
+     -48.66,
      -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 260.571,
-    "centroid": 1176,
-    "decay": -1.39
+    "partial": 260.785,
+    "centroid": 661,
+    "decay": -1.58
+   }
+  },
+  {
+   "name": "preset: A 1 cm trap: the bounce becomes a growl",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.33,
+    "rms": -24,
+    "env": [
+     -21.25,
+     -21.41,
+     -21.54,
+     -21.81,
+     -21.96,
+     -22.14,
+     -22.21,
+     -22.34,
+     -22.52,
+     -22.7,
+     -45.42,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 263.11,
+    "centroid": 574,
+    "decay": -1.57
+   }
+  },
+  {
+   "name": "preset: Perfect vacuum, quiet amplifier",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.41,
+    "rms": -23.97,
+    "env": [
+     -21.25,
+     -21.38,
+     -21.56,
+     -21.72,
+     -21.9,
+     -22.03,
+     -22.18,
+     -22.36,
+     -22.54,
+     -22.66,
+     -46.68,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.718,
+    "centroid": 262,
+    "decay": -1.62
+   }
+  },
+  {
+   "name": "preset: 1 keV in a weak field: a long, pure tone",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.4,
+    "rms": -23.67,
+    "env": [
+     -21.22,
+     -21.28,
+     -21.4,
+     -21.51,
+     -21.57,
+     -21.68,
+     -21.79,
+     -21.85,
+     -21.97,
+     -22.08,
+     -44.33,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.65,
+    "centroid": 262,
+    "decay": -0.96
    }
   },
   {
    "name": "preset: 3 tesla: quick chirps",
-   "preset": 6,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -794,7 +1439,7 @@
   },
   {
    "name": "preset: Relativistic: 300 keV electrons",
-   "preset": 7,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -836,8 +1481,8 @@
    }
   },
   {
-   "name": "preset: Perfect vacuum, quiet amplifier",
-   "preset": 8,
+   "name": "preset: 300 keV at 0.75 T: the climb, 16 times slower",
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -853,34 +1498,34 @@
     ]
    ],
    "summary": {
-    "peak": -17.41,
-    "rms": -23.97,
+    "peak": -19.81,
+    "rms": -34.55,
     "env": [
-     -21.25,
-     -21.38,
-     -21.56,
-     -21.72,
-     -21.9,
-     -22.03,
-     -22.18,
-     -22.36,
-     -22.54,
-     -22.66,
-     -46.68,
+     -31.91,
+     -32.16,
+     -32.16,
+     -32.33,
+     -32.35,
+     -32.68,
+     -32.7,
+     -32.87,
+     -32.91,
+     -33.23,
+     -55.84,
      -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 261.718,
-    "centroid": 262,
-    "decay": -1.62
+    "partial": 532.592,
+    "centroid": 1878,
+    "decay": -1.22
    }
   },
   {
-   "name": "preset: A shallow trap: hardly any vibrato",
-   "preset": 9,
+   "name": "preset: 150 keV in a 1 cm trap: a snarl that climbs",
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -896,72 +1541,29 @@
     ]
    ],
    "summary": {
-    "peak": -16.82,
-    "rms": -23.87,
+    "peak": -17.43,
+    "rms": -25.58,
     "env": [
-     -21.16,
-     -21.27,
-     -21.48,
-     -21.58,
-     -21.77,
-     -21.76,
-     -22.07,
-     -22.43,
-     -22.42,
-     -22.61,
-     -45.69,
+     -21.45,
+     -22.01,
+     -22.5,
+     -23.07,
+     -23.55,
+     -24.07,
+     -24.57,
+     -25.04,
+     -25.52,
+     -26.01,
+     -51.06,
      -120,
      -120,
      -120,
      -120,
      -120
     ],
-    "partial": 262.06,
-    "centroid": 1224,
-    "decay": -1.7
-   }
-  },
-  {
-   "name": "preset: Tritium in the antenna ring: shifted harmonics",
-   "preset": 10,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -21.82,
-    "rms": -30.67,
-    "env": [
-     -27.81,
-     -28.04,
-     -28,
-     -28.8,
-     -28.94,
-     -28.51,
-     -28.97,
-     -28.97,
-     -29.21,
-     -29.36,
-     -57.87,
-     -120,
-     -120,
-     -120,
-     -120,
-     -120
-    ],
-    "partial": 265.777,
-    "centroid": 1591,
-    "decay": -1.56
+    "partial": 272.872,
+    "centroid": 273,
+    "decay": -5.03
    }
   }
  ]

@@ -72,7 +72,7 @@ The tube here is 44 short sections, each a wave scattering at every change of wi
   {
     title: 'Daisy Bell, 1961',
     views: ['Vocal tract', 'Spectrogram'],
-    preset: 'Straight tone, as in 1961',
+    preset: 'Straight and plain, as the computer sang in 1961',
     play: daisy(),
     text: `In 1961 John Kelly, Carol Lochbaum and Max Mathews made an IBM computer at Bell Labs sing *Daisy Bell* through this very kind of tube, one of the first songs a computer sang; Arthur C. Clarke heard it, and HAL sings it in *2001*. Two decades before, Bell Labs’ **Voder** had spoken from a keyboard at the 1939 World’s Fair. Here the mod wheel moves the vowel for each syllable.`,
   },

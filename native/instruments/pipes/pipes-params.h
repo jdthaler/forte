@@ -97,39 +97,97 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset1[] = {{p::octave, 1}, {p::mixture, 1}};
-inline const PresetValue kPreset2[] = {{p::principal, 0}, {p::gedackt, 1}};
-inline const PresetValue kPreset3[] = {{p::principal, 0}, {p::gedackt, 1}, {p::tremulant, 1}};
-inline const PresetValue kPreset4[] = {{p::octave, 1}};
-inline const PresetValue kPreset5[] = {{p::octave, 1}, {p::gedackt, 1}, {p::mixture, 1}};
-inline const PresetValue kPreset6[] = {{p::octave, 1}, {p::mixture, 1}, {p::wind, 1}};
-inline const PresetValue kPreset7[] = {{p::octave, 1}, {p::mixture, 1}, {p::wind, 0}};
-inline const PresetValue kPreset8[] = {{p::rise, 1.5}};
-inline const PresetValue kPreset9[] = {{p::rise, 60}};
-inline const PresetValue kPreset10[] = {{p::cutup, 0.85}};
-inline const PresetValue kPreset11[] = {{p::cutup, 1.5}};
-inline const PresetValue kPreset12[] = {{p::cutup, 0.7}, {p::pressure, 2500}};
-inline const PresetValue kPreset13[] = {{p::pressure, 300}};
-inline const PresetValue kPreset14[] = {{p::offset, 0}};
-inline const PresetValue kPreset15[] = {{p::noise, 4}};
-inline const PresetValue kPreset16[] = {{p::gain, 0.5}};
+inline const PresetValue kPreset2[] = {{p::octave, 1}};
+inline const PresetValue kPreset3[] = {{p::principal, 0}, {p::gedackt, 1}};
+inline const PresetValue kPreset4[] = {{p::principal, 0}, {p::gedackt, 1}, {p::tremulant, 1}};
+inline const PresetValue kPreset5[] = {{p::principal, 0}, {p::gedackt, 1}, {p::octave, 1}, {p::tremulant, 1}, {p::tremRate, 4.2}, {p::tremDepth, 0.3}, {p::rise, 25}};
+inline const PresetValue kPreset6[] = {{p::principal, 0}, {p::gedackt, 1}, {p::octave, 1}, {p::cutup, 1.1}, {p::rise, 20}, {p::venue, 2}, {p::room, 0.3}};
+inline const PresetValue kPreset7[] = {{p::octave, 1}, {p::gedackt, 1}, {p::mixture, 1}};
+inline const PresetValue kPreset8[] = {{p::principal, 0}, {p::gedackt, 1}, {p::mixture, 1}};
+inline const PresetValue kPreset9[] = {{p::octave, 1}, {p::gedackt, 1}, {p::mixture, 1}, {p::pressure, 850}, {p::wind, 0.8}, {p::venue, 4}, {p::room, 0.6}};
+inline const PresetValue kPreset10[] = {{p::octave, 1}, {p::gedackt, 1}, {p::mixture, 1}, {p::tremulant, 1}, {p::tremRate, 7}, {p::tremDepth, 0.35}, {p::pressure, 950}, {p::rise, 2}, {p::wind, 0}};
+inline const PresetValue kPreset11[] = {{p::octave, 1}, {p::mixture, 1}, {p::gain, 1.5}, {p::noise, 2.5}, {p::rise, 30}, {p::wind, 1}, {p::temperament, 7}, {p::venue, 4}};
+inline const PresetValue kPreset12[] = {{p::octave, 1}, {p::pressure, 430}, {p::cutup, 0.9}, {p::rise, 20}, {p::wind, 0.7}, {p::pitch, 8}, {p::temperament, 1}, {p::venue, 4}};
+inline const PresetValue kPreset13[] = {{p::principal, 0}, {p::octave, 1}, {p::pressure, 350}, {p::cutup, 0.75}, {p::gain, 0.8}, {p::wind, 1}, {p::rise, 15}, {p::temperament, 7}};
+inline const PresetValue kPreset14[] = {{p::octave, 1}, {p::mixture, 1}, {p::pressure, 706}, {p::wind, 0.8}, {p::rise, 8}, {p::pitch, 8}, {p::temperament, 4}, {p::venue, 2}};
+inline const PresetValue kPreset15[] = {{p::principal, 0}, {p::gedackt, 1}, {p::octave, 1}, {p::pressure, 600}, {p::rise, 8}, {p::pitch, 1}, {p::temperament, 5}, {p::venue, 2}};
+inline const PresetValue kPreset16[] = {{p::principal, 0}, {p::gedackt, 1}, {p::pressure, 2490}, {p::cutup, 0.95}, {p::gain, 0.7}, {p::noise, 0.3}, {p::wind, 0.5}, {p::tremulant, 1}, {p::tremRate, 6.5}, {p::tremDepth, 1}};
+inline const PresetValue kPreset17[] = {{p::principal, 0}, {p::gedackt, 1}, {p::octave, 1}, {p::pressure, 550}, {p::cutup, 0.9}, {p::gain, 1.6}, {p::noise, 1.5}, {p::rise, 2.5}, {p::wind, 0}};
+inline const PresetValue kPreset18[] = {{p::octave, 1}, {p::gedackt, 1}, {p::mixture, 1}, {p::pressure, 170}, {p::pallet, 0.3}, {p::wind, 1}, {p::noise, 3}};
+inline const PresetValue kPreset19[] = {{p::octave, 1}, {p::mixture, 1}, {p::wind, 1}};
+inline const PresetValue kPreset20[] = {{p::octave, 1}, {p::mixture, 1}, {p::wind, 0}};
+inline const PresetValue kPreset21[] = {{p::principal, 0}, {p::gedackt, 1}, {p::octave, 1}, {p::tremulant, 1}, {p::tremRate, 2}, {p::tremDepth, 1}, {p::wind, 1}, {p::rise, 40}};
+inline const PresetValue kPreset22[] = {{p::gedackt, 1}, {p::tremulant, 1}, {p::wind, 1}};
+inline const PresetValue kPreset23[] = {{p::gedackt, 1}, {p::tremulant, 1}, {p::tremRate, 10}, {p::wind, 1}};
+inline const PresetValue kPreset24[] = {{p::pressure, 300}};
+inline const PresetValue kPreset25[] = {{p::principal, 0}, {p::gedackt, 1}, {p::octave, 1}, {p::rise, 1}, {p::gain, 1.4}, {p::cutup, 0.95}, {p::wind, 0}, {p::fullRange, 1}};
+inline const PresetValue kPreset26[] = {{p::rise, 60}};
+inline const PresetValue kPreset27[] = {{p::octave, 1}, {p::rise, 80}, {p::gain, 0.45}, {p::wind, 1}, {p::noise, 2}};
+inline const PresetValue kPreset28[] = {{p::pallet, 0.15}, {p::noise, 3}};
+inline const PresetValue kPreset29[] = {{p::cutup, 0.83}};
+inline const PresetValue kPreset30[] = {{p::cutup, 1.5}};
+inline const PresetValue kPreset31[] = {{p::offset, 0}};
+inline const PresetValue kPreset32[] = {{p::offset, 1.5}};
+inline const PresetValue kPreset33[] = {{p::noise, 4}};
+inline const PresetValue kPreset34[] = {{p::gain, 0.5}};
+inline const PresetValue kPreset35[] = {{p::principal, 0}, {p::gedackt, 1}, {p::gain, 1.6}, {p::offset, 0}, {p::cutup, 0.92}};
+inline const PresetValue kPreset36[] = {{p::principal, 0}, {p::gedackt, 1}, {p::noise, 4}, {p::gain, 1.3}, {p::cutup, 0.95}, {p::rise, 2}, {p::wind, 0}};
+inline const PresetValue kPreset37[] = {{p::cutup, 0.6}, {p::pressure, 252}};
+inline const PresetValue kPreset38[] = {{p::cutup, 2}, {p::pressure, 2800}};
+inline const PresetValue kPreset39[] = {{p::cutup, 0.7}, {p::pressure, 2500}};
+inline const PresetValue kPreset40[] = {{p::cutup, 0.8}, {p::rise, 6}};
+inline const PresetValue kPreset41[] = {{p::pressure, 180}};
+inline const PresetValue kPreset42[] = {{p::cutup, 0.5}, {p::pressure, 240}, {p::rise, 25}};
+inline const PresetValue kPreset43[] = {{p::fullRange, 1}, {p::gain, 1.3}, {p::gedackt, 1}, {p::venue, 4}, {p::room, 0.4}};
+inline const PresetValue kPreset44[] = {{p::principal, 0}, {p::mixture, 1}};
+inline const PresetValue kPreset45[] = {{p::octave, 1}, {p::mixture, 1}, {p::temperament, 8}, {p::wind, 0}, {p::offset, 0.7}};
 inline const Preset kPresets[] = {
   {"Principal 8′: the organ’s own voice", nullptr, 0},
   {"Plenum: Principal 8′, Octave 4′ and Mixture", kPreset1, 2},
-  {"Gedackt 8′: stopped pipes, odd harmonics", kPreset2, 2},
-  {"Gedackt 8′ with the tremulant", kPreset3, 3},
-  {"Principal 8′ and Octave 4′", kPreset4, 1},
-  {"Full organ: every stop", kPreset5, 3},
-  {"Flexible wind: the plenum breathes", kPreset6, 3},
-  {"Steady wind: a Schwimmer in the chest", kPreset7, 3},
-  {"Fast pallet: the upper modes speak first (chiff)", kPreset8, 1},
-  {"Slow pallet: the pipes swell in", kPreset9, 1},
-  {"Low cut-up: bright, close to overblowing", kPreset10, 1},
-  {"High cut-up: round, slow and flat", kPreset11, 1},
-  {"Overblown: strong wind on a low cut-up", kPreset12, 2},
-  {"Gentle wind: 300 Pa", kPreset13, 1},
-  {"Centred labium: no even harmonics", kPreset14, 1},
-  {"Turbulent jet: breathy", kPreset15, 1},
-  {"Low jet gain: slow, gentle speech", kPreset16, 1},
+  {"Principal 8′ and Octave 4′", kPreset2, 1},
+  {"Gedackt 8′: stopped pipes, odd harmonics", kPreset3, 2},
+  {"Gedackt 8′ with the tremulant", kPreset4, 3},
+  {"Ballad flutes: 8′ and 4′, a slow tremulant", kPreset5, 7},
+  {"Gedackt 8′ and Octave 4′: for a small room", kPreset6, 7},
+  {"Full organ: every stop", kPreset7, 3},
+  {"Gap registration: Gedackt 8′ under the Mixture", kPreset8, 3},
+  {"Full organ in a cathedral, the wind breathing", kPreset9, 7},
+  {"Fairground: every stop on a quick tremulant", kPreset10, 9},
+  {"Medieval Blockwerk: every rank at once", kPreset11, 8},
+  {"Italian principale on 44 mm of wind, meantone", kPreset12, 8},
+  {"Portative: a small organ on the lap", kPreset13, 8},
+  {"Arnstadt, 1703: the young Bach’s plenum", kPreset14, 8},
+  {"Chest organ: Gedackt 8′ and 4′ at A = 415", kPreset15, 8},
+  {"Theatre organ: 10 inches of wind and a deep sob", kPreset16, 10},
+  {"Organ reform movement: a chiff on every note", kPreset17, 9},
+  {"Ligeti’s Harmonies: an organ starved of wind", kPreset18, 7},
+  {"Flexible wind: big chords make it breathe", kPreset19, 3},
+  {"Steady wind: hold a note and add a chord", kPreset20, 3},
+  {"Sobbing organ: two slow, deep gulps a second", kPreset21, 8},
+  {"Tremulant in step with the wind: 5.5 beats/s", kPreset22, 3},
+  {"Tremulant out of step with the wind: 10 beats/s", kPreset23, 4},
+  {"Gentle wind: 300 Pa", kPreset24, 1},
+  {"Groove flutes: chiff on every note", kPreset25, 8},
+  {"Slow pallet: the pipes swell in", kPreset26, 1},
+  {"Slow cloud: pipes that take half a second", kPreset27, 5},
+  {"Pallets barely open: a ghost an octave up", kPreset28, 2},
+  {"Low cut-up: push the wind and the octave stays", kPreset29, 1},
+  {"High cut-up: round and slow to speak", kPreset30, 1},
+  {"Labium on centre: no even harmonics", kPreset31, 1},
+  {"Labium far off centre: every harmonic, stringy", kPreset32, 1},
+  {"Turbulent jet: breathy", kPreset33, 1},
+  {"Low jet gain: slow, gentle speech", kPreset34, 1},
+  {"Gedackt voiced hard: almost a clarinet", kPreset35, 5},
+  {"Pan pipes: stopped, breathy, quick to speak", kPreset36, 7},
+  {"Gentle wind, low mouths: the jet keeps time", kPreset37, 2},
+  {"Strong wind, high mouths: the jet keeps time", kPreset38, 2},
+  {"Overblown: low mouths, strong wind, the octave", kPreset39, 2},
+  {"Two notes in a pipe: soft keys low, hard high", kPreset40, 2},
+  {"180 Pa: a twelfth, from the jet’s second mode", kPreset41, 1},
+  {"Mod wheel up: note, octave, then the twelfth", kPreset42, 3},
+  {"Deep pipes: a whistle, then the note", kPreset43, 5},
+  {"Mixture alone, high up: the ear adds the ground", kPreset44, 2},
+  {"Just intonation: a plenum chord without beats", kPreset45, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::principal}, {109, p::octave}, {111, p::mixture}, {113, p::wind}, {114, p::pressure}};
@@ -148,7 +206,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Air jets flutter against the pipe mouths: each note starts with a chiff, overblows when pushed, and sags when the wind runs short.", .auSubtype = "Pipe",
     .vst3Id = {0x49, 0xc2, 0xd7, 0x5e, 0x94, 0xa4, 0xa8, 0x86, 0x5b, 0x88, 0x22, 0xe7, 0x5b, 0x5a, 0x0f, 0xfb},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 17,
+    .presets = kPresets, .presetCount = 46,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 36, .compassHi = 89, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::pressure, .modWheelMax = 3000,

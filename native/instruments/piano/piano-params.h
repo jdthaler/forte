@@ -142,38 +142,94 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 1}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 2}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::offset, 0.8}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::roll, 30}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::roll, 90}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 40}, {p::offset, 0.6}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::taper, 0.9}, {p::offset, 0.4}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 5}, {p::shape, 3}, {p::aspect, 12}, {p::offset, 0.6}, {p::gauge, 2.2}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::gauge, 2.4}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strikePos, 0.5}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gauge, 2.2}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 3}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 3}, {p::unaCorda, 1}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 3}, {p::unisonDetune, 0.6}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.1}, {p::hammerMass, 0.6}, {p::hammerWidth, 3}, {p::strikePos, 0.16}, {p::lossHigh, 3.5}, {p::unaCorda, 1}, {p::damper, 15}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}, {p::hysteresis, 0.0002}, {p::hammerMass, 1.4}, {p::unisons, 3}, {p::unisonDetune, 1.8}, {p::strikePos, 0.09}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 10}, {p::feltExp, -0.4}, {p::hammerWidth, 0.1}, {p::hammerMass, 0.5}, {p::unisons, 3}, {p::unisonDetune, 8}, {p::bridge, 2}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.25}, {p::unisons, 3}, {p::unisonDetune, 7}, {p::damper, 5}, {p::lossHigh, 3}, {p::sympathy, 0.6}, {p::hammerWidth, 2}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hammerMass, 0.25}, {p::hardness, 6}, {p::strikePos, 0.06}, {p::bridge, 2.5}, {p::unisons, 3}, {p::unisonDetune, 5}, {p::damper, 2}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.12}, {p::hammerMass, 4}, {p::bridge, 0.3}, {p::lossLow, 0.1}, {p::lossHigh, 0.2}, {p::unisonDetune, 1.5}, {p::damper, 4}, {p::sympathy, 0.6}, {p::voicing, 4}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::gauge, 2.2}, {p::lossLow, 10}, {p::lossHigh, 8}, {p::hardness, 0.5}, {p::bridge, 4}, {p::strikePos, 0.25}, {p::unisons, 1}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::lengthScale, 2}, {p::unisons, 3}, {p::unisonDetune, 0.6}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::lengthScale, 0.55}, {p::unisons, 3}, {p::unisonDetune, 1.6}, {p::bridge, 1.5}, {p::soundboard, 0.85}, {p::hardness, 0.8}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}, {p::lengthScale, 0.92}, {p::gauge, 0.6}, {p::hammerMass, 0.25}, {p::hardness, 1.5}, {p::unisonDetune, 1.2}, {p::soundboard, 0.85}, {p::pitch, 1}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 3}, {p::hardness, 0.35}, {p::lossHigh, 1.6}, {p::pitch, 5}, {p::lengthScale, 0.85}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::gauge, 2.4}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}, {p::lengthScale, 0.6}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 3}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 10}, {p::strikePos, 0.06}, {p::hardness, 5}, {p::hammerMass, 0.4}, {p::unisons, 1}, {p::lossHigh, 0.5}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 2}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::offset, 0.8}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::roll, 30}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::roll, 90}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 40}, {p::offset, 0.6}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::taper, 0.9}, {p::offset, 0.4}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 5}, {p::shape, 3}, {p::aspect, 12}, {p::offset, 0.6}, {p::gauge, 2.2}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::shape, 3}, {p::aspect, 10}, {p::gauge, 2}, {p::strikePos, 0.35}, {p::hardness, 0.35}, {p::hammerMass, 0.6}, {p::damper, 4}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 30}, {p::roll, 90}, {p::hardness, 3}, {p::bridge, 0.4}, {p::lossHigh, 0.3}, {p::lossLow, 0.4}, {p::damper, 3}, {p::strikePos, 0.2}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 5}, {p::shape, 3}, {p::aspect, 25}, {p::roll, 25}, {p::offset, 1}, {p::torsionLoss, 0.3}, {p::hardness, 0.4}, {p::gauge, 1.8}, {p::gainT, 1.5}, {p::damper, 3}, {p::unisons, 1}, {p::bridge, 1.5}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 3}, {p::unaCorda, 1}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::damper, 2}, {p::sympathy, 1}, {p::unaCorda, 1}, {p::unisons, 3}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::damper, 2}, {p::sympathy, 1}, {p::unisons, 3}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strikePos, 0.5}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strikePos, 0.04}, {p::hardness, 3}, {p::hammerMass, 0.4}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 1}, {p::bridge, 3}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 3}, {p::unisonDetune, 0}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 3}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 1}, {p::roll, 45}, {p::polDetune, 5}};
+inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gauge, 2.2}};
+inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::longi, 4}, {p::hammerMass, 2.5}};
+inline const PresetValue kPreset39[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 5}, {p::lengthScale, 0.5}, {p::gauge, 1.2}, {p::hammerMass, 4}, {p::hardness, 2}, {p::strikePos, 0.4}};
+inline const PresetValue kPreset40[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 17.5}, {p::offset, 1}, {p::gainT, 1.5}, {p::torsionLoss, 0.5}};
+inline const PresetValue kPreset41[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::offset, 1}, {p::gainV, 0}, {p::gainH, 0}, {p::gainT, 2}, {p::torsionLoss, 0.4}};
+inline const PresetValue kPreset42[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 60}, {p::offset, 1}, {p::gainV, 0}, {p::gainH, 0}, {p::gainT, 2}, {p::torsionLoss, 0.4}};
+inline const PresetValue kPreset43[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 5}, {p::lengthScale, 0.6}, {p::gauge, 2.5}, {p::kc, 0}};
 inline const Preset kPresets[] = {
   {"Concert grand (steel wire)", kPreset0, 3},
-  {"Square bar", kPreset1, 4},
-  {"Triangular bar", kPreset2, 4},
-  {"Ribbon, face-on", kPreset3, 5},
-  {"Ribbon, twisted by an off-centre strike", kPreset4, 6},
-  {"Ribbon, rolled 30° (both bending axes)", kPreset5, 6},
-  {"Ribbon, edge-on (hard axis)", kPreset6, 6},
-  {"Thin ribbon 40:1 (torsion ≈ transverse)", kPreset7, 6},
-  {"Triangular (tapered) ribbon", kPreset8, 7},
-  {"Carbon-fibre ribbon (soft in shear)", kPreset9, 8},
-  {"Nylon strings", kPreset10, 5},
-  {"Hammer at the middle (odd partials only)", kPreset11, 4},
-  {"Thick, stiff wire (very inharmonic)", kPreset12, 4},
-  {"Brass strings", kPreset13, 4},
-  {"Titanium strings", kPreset14, 4},
-  {"Three strings a note, una corda", kPreset15, 5},
+  {"Concert grand, three strings a note", kPreset1, 5},
+  {"Felt piano: soft hammers, close and quiet", kPreset2, 10},
+  {"Rock piano: hard hammers that cut through", kPreset3, 9},
+  {"Saloon tack piano: hard points, sour strings", kPreset4, 10},
+  {"Attic piano: dull felt, drifting strings", kPreset5, 10},
+  {"Hammered dulcimer: light, hard hammers, no damping", kPreset6, 10},
+  {"Slow pad: strings that keep their sound", kPreset7, 12},
+  {"Dead strings: woody bass and pizzicato", kPreset8, 11},
+  {"Longest grand: a piano 5.7 m long", kPreset9, 6},
+  {"Smallest upright: short, stiff strings", kPreset10, 9},
+  {"After Cristofori, 1726: brass, light hammers", kPreset11, 11},
+  {"Small grand at A = 435, soft felt", kPreset12, 8},
+  {"Nylon strings", kPreset13, 5},
+  {"Brass strings, shortened until they hold", kPreset14, 5},
+  {"Titanium strings: lighter wire", kPreset15, 4},
+  {"Banjo-like: a bridge that gives way", kPreset16, 9},
+  {"Triangular bar: bends almost like round wire", kPreset17, 4},
+  {"Ribbon struck face-on: nearly harmonic", kPreset18, 5},
+  {"Ribbon, twisted by an off-centre strike", kPreset19, 6},
+  {"Ribbon, rolled 30° (both bending axes)", kPreset20, 6},
+  {"Ribbon, edge-on (hard axis)", kPreset21, 6},
+  {"Thin ribbon, 40 : 1: beats with its own twist", kPreset22, 6},
+  {"Tapered ribbon, struck off-centre", kPreset23, 7},
+  {"Carbon-fibre ribbon (soft in shear)", kPreset24, 8},
+  {"Nylon harp: ribbons that ring on", kPreset25, 11},
+  {"Chimes: ribbons struck on edge", kPreset26, 12},
+  {"Carbon ribbons: bending and twist that clash", kPreset27, 15},
+  {"Una corda: two of the three strings struck", kPreset28, 5},
+  {"Dampers raised, una corda: a haze", kPreset29, 7},
+  {"Worn dampers: every note trails away", kPreset30, 6},
+  {"Hammer at the middle: odd partials only", kPreset31, 4},
+  {"Struck close to the end by a light hammer", kPreset32, 6},
+  {"One string alone: a single, straight decay", kPreset33, 5},
+  {"Two in perfect unison: gone twice as fast", kPreset34, 5},
+  {"Two strings 0.8 ¢ apart: falls, then hangs on", kPreset35, 4},
+  {"One string beating with itself", kPreset36, 6},
+  {"Thick, stiff wire (very inharmonic)", kPreset37, 4},
+  {"Phantom partials: a bass that clangs", kPreset38, 5},
+  {"Slack strings: the pitch falls after the blow", kPreset39, 9},
+  {"A twist about a fifth above the note", kPreset40, 8},
+  {"The twist alone: its pitch is not the key’s", kPreset41, 9},
+  {"Ribbons heard only by their twist", kPreset42, 10},
+  {"Halfway from a string to a bar", kPreset43, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::soundboard, p::maxFreq, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{67, p::unaCorda}, {107, p::damper}, {109, p::sympathy}, {111, p::soundboard}, {113, p::hardness}, {114, p::strikePos}};
@@ -192,7 +248,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Stiff strings, felt hammers and a shared bridge — then swap the strings for square bars, triangular bars or twisting ribbons.", .auSubtype = "Ribn",
     .vst3Id = {0x5f, 0x2a, 0x6d, 0x7c, 0xcf, 0xff, 0x4c, 0xce, 0x17, 0xf2, 0x4e, 0xad, 0x64, 0xed, 0x0b, 0x4c},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 16,
+    .presets = kPresets, .presetCount = 44,
     .keep = kKeep, .keepCount = 19,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = -1, .modWheelMax = 0,

@@ -15,7 +15,7 @@ The slow motion replays the last key: the tangent’s flight, the string carried
   {
     title: 'Two pickups, a comb',
     views: ['Pickup comb', 'Spectrum'],
-    preset: 'Mellow · lower pickup, soft',
+    preset: 'Mellow: lower pickup, soft tab',
     play: [riff(0), { at: 2, set: { pickup: 'upper', soft: false, medium: false, brilliant: true, gain: 0 } }, riff(2.1), { at: 4.1, set: { pickup: 'diff', brilliant: true, gain: -4 } }, riff(4.2)],
     text: `Each magnetic pickup hears partial n in proportion to \`sin(nπx/L)\`, where x is its distance from the end: partials with a node over a pole vanish. The lower pickup sits further in and is warm; the upper one, near the end, thin and bright.
 

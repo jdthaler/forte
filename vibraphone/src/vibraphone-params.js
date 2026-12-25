@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const sci = (v) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)}×10${String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
 const yarn = (v) => (v < 120 ? 'soft yarn' : v < 400 ? 'medium-soft yarn' : v < 1500 ? 'medium yarn' : v < 4000 ? 'hard yarn' : 'cord or rubber');
@@ -87,18 +88,51 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Vibraphone: motor on, medium yarn mallets', p: {} },
-  { name: 'Motor off, discs open: no tremolo', p: { motor: 'open' } },
-  { name: 'Fast motor: 6 rev/s, a 12 Hz tremolo', p: { speed: 6 } },
-  { name: 'Discs twisted along the shaft: chords shimmer', p: { twist: 40, shaft2: 90 } },
-  { name: 'No resonators: the bars alone', p: { tubes: false, motor: 'open' } },
-  { name: 'Tubes pressed close: bar and tube trade energy', p: { gap: 7, motor: 'open' } },
-  { name: 'Tubes a semitone sharp', p: { detune: 100, motor: 'open' } },
-  { name: 'Plain bars, 1 : 2.76 : 5.40', p: { depth: 0, motor: 'open' } },
-  { name: 'Hard cord mallets, struck near the end', p: { hardness: 6000, strike: 0.06, motor: 'open' } },
-  { name: 'Cold hall (5 °C): tubes fall flat of their bars', p: { temp: 5, motor: 'open' } },
-  { name: 'Motor off, discs closed: dry', p: { motor: 'closed' } },
-  { name: 'Soft yarn mallets: dark and round', p: { hardness: 150, mass: 16 } },
-  { name: 'Slow motor: a lazy 1.6 Hz tremolo', p: { speed: 0.8 } },
-  { name: 'Struck off the edge: the bars twist', p: { across: 0.85, motor: 'open' } },
+  ...under('Voices to play', [
+    { name: 'Vibraphone: motor on, medium yarn mallets', p: {} },
+    { name: '1950s ballad: slow fans, soft mallets', p: { speed: 1.65, hardness: 450, mass: 14, cd: 0.8 } },
+    { name: 'Swing: firm mallets, a fast deep tremolo', p: { speed: 5, cd: 0.9, hardness: 2500, strike: 0.4 } },
+    { name: 'Motor off, discs open: no tremolo', p: { motor: 'open' } },
+    { name: 'Soft yarn mallets: dark and round', p: { hardness: 150, mass: 16 } },
+    { name: 'Tidal pad: every bar swells in its own time', p: { speed: 0.5, cd: 0.97, twist: 35, shaft2: 90, hardness: 150, mass: 20, strike: 0.5, across: 0, pedalLock: true, eta: 4e-5, speedMax: 2 } },
+    { name: 'Bass vibraphone: big soft mallets, low bars', p: { fullRange: true, motor: 'open', hardness: 180, mass: 34, gap: 16, strike: 0.5, damp: 0.12, speedMax: 1.4 } },
+    { name: 'Dry and short, for a groove', p: { motor: 'closed', damp: 0.05, eta: 0.001, hardness: 1200, mass: 10, strike: 0.3, speedMax: 5 } },
+    { name: 'Metal marimba: short, round and close', p: { eta: 0.001, gap: 7, motor: 'open', hardness: 400, mass: 14, strike: 0.5, speedMax: 1.5 } },
+    { name: 'Orchestra bells: plain bars, no tubes', p: { depth: 0, tubes: false, motor: 'open', hardness: 10000, mass: 14, strike: 0.35, pedalLock: true, fullRange: true } },
+    { name: 'Whirlpool: every disc out of step, pedal down', p: { speed: 6, cd: 0.97, twist: 80, shaft2: 90, pedalLock: true, hardness: 250, mass: 20, speedMax: 2.5 } },
+  ]),
+  ...under('From the instrument’s history', [
+    { name: 'Early 1920s: no damper pedal, sour overtones', p: { pedalLock: true, depth: 0.75, speed: 3.2, hardness: 2500, strike: 0.3 } },
+    { name: 'Theatre organ’s metal harp: large felt hammers', p: { motor: 'open', hardness: 150, mass: 22, strike: 0.3, damp: 0.12 } },
+    { name: 'American gamelan, 1971: plain slabs in just D', p: { depth: 0, motor: 'open', temperament: 'just', tuningRoot: 2, hardness: 3000, strike: 0.3, pedalLock: true } },
+    { name: 'Marching front line: no motor, hard cord', p: { motor: 'open', hardness: 10000, mass: 14, strike: 0.35, speedMax: 4, damp: 0.12 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'No resonators: the bars alone', p: { tubes: false, motor: 'open' } },
+    { name: 'Tubes a semitone sharp', p: { detune: 100, motor: 'open' } },
+    { name: 'Discs twisted along the shaft: chords shimmer', p: { twist: 40, shaft2: 90 } },
+    { name: 'Discs that fill the tubes: the deepest tremolo', p: { cd: 0.97, speed: 1.5 } },
+    { name: 'Cut like a xylophone, 1 : 3 : 6', p: { depth: 0.28, motor: 'open', hardness: 5000, strike: 0.1 } },
+    { name: 'Cut too deep: 1 : 4.4 : 13', p: { depth: 1.2, motor: 'open', hardness: 5000, strike: 0.06 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Hard cord mallets, struck near the end', p: { hardness: 6000, strike: 0.06, motor: 'open' } },
+    { name: 'Soft and dead centre: almost a sine wave', p: { strike: 0.5, hardness: 120, mass: 18, across: 0, motor: 'open', speedMax: 2.4 } },
+    { name: 'Struck near the long edge: the bars twist', p: { across: 0.88, hardness: 5000, mass: 10, strike: 0.35, motor: 'open' } },
+    { name: 'Struck on the node: a ghost two octaves up', p: { strike: 0.21, hardness: 700, motor: 'open', across: 0, speedMax: 5 } },
+    { name: 'Slow motor: a lazy 1.6 Hz tremolo', p: { speed: 0.8 } },
+    { name: 'Fans at full tilt: 6 rev/s, a 12 Hz tremolo', p: { speed: 6 } },
+    { name: 'Motor off, discs closed: quieter, longer notes', p: { motor: 'closed' } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Tubes pressed close: bar and tube trade energy', p: { gap: 7, motor: 'open' } },
+    { name: 'Plain bars, 1 : 2.76 : 5.40', p: { depth: 0, motor: 'open', hardness: 5000, strike: 0.06 } },
+    { name: 'Cold hall (5 °C): tubes fall flat of their bars', p: { temp: 5, motor: 'open' } },
+    { name: 'Tubes a little sharp: four pulses a turn', p: { cd: 0.95, detune: 120, speed: 1 } },
+    { name: 'Three-phase tremolo: C, E and G take turns', p: { twist: 30, speed: 0.6 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Frozen: bare bars that hardly lose anything', p: { motor: 'open', tubes: false, eta: 1e-5, pedalLock: true, hardness: 300, mass: 25, speedMax: 5 } },
+    { name: 'Engine-room bass: a 12 Hz flutter to A0', p: { fullRange: true, speed: 6, cd: 0.97, gap: 10, hardness: 2000, strike: 0.35, shaft2: 90 } },
+  ]),
 ];

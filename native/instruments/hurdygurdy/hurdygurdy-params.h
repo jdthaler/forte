@@ -122,33 +122,87 @@ inline const ParamInfo kParams[p::count] = {
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
 inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::tromNote, 0}, {p::petit, 1}, {p::gros, 0}, {p::tirant, 2.4}};
-inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::coups, 2}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::coups, 3}, {p::crank, 1.1}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::crank, 2.2}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::tirant, 3.2}, {p::coup, 1}, {p::coups, 2}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::tirant, 2.1}, {p::crank, 1}, {p::coups, 2}, {p::coup, 0.3}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::chienMass, 0.0005}, {p::bounce, 0.75}, {p::coups, 1}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::trompette, 0}, {p::mouche, 0}, {p::gros, 0}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::chanterelles, 0}, {p::keep, 1}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::crank, 0.35}};
-inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::unison, 9}};
-inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::coups, 4}};
-inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::v0, 0.4}};
+inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::tromNote, 0}, {p::petit, 1}, {p::crank, 1.3}, {p::tirant, 2.4}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::tromNote, 0}, {p::petit, 1}, {p::tirant, 8}, {p::keep, 1}, {p::start, 0.4}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::trompette, 0}, {p::gros, 0}, {p::petit, 1}, {p::unison, 0}, {p::crank, 0.9}, {p::uneven, 0.05}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::pitch, 2}, {p::tromNote, 0}, {p::petit, 1}, {p::gros, 0}, {p::mouche, 0}, {p::temperament, 3}, {p::v0, 0.2}, {p::tirant, 2.6}, {p::coups, 2}, {p::coup, 0.5}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::keep, 1}, {p::crank, 1.5}, {p::wheelPos, 0.016}, {p::unison, 6}, {p::pressure, 1.2}, {p::uneven, 0}, {p::losses, 0.5}, {p::tirant, 8}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::temperament, 8}, {p::tuningRoot, 7}, {p::keep, 1}, {p::tirant, 5}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::trompette, 0}, {p::unison, 0}, {p::crank, 0.8}, {p::pressure, 0.6}, {p::v0, 0.25}, {p::grain, 0.03}, {p::wheelPos, 0.034}, {p::temperament, 7}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::trompette, 0}, {p::gros, 0}, {p::crank, 0.8}, {p::v0, 0.4}, {p::losses, 2}, {p::unison, 4}, {p::uneven, 0.01}, {p::pressure, 0.7}, {p::grain, 0.003}, {p::start, 0.35}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::mouche, 0}, {p::gros, 0}, {p::coups, 2}, {p::crank, 1.3}, {p::coup, 0.8}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::trompette, 0}, {p::mouche, 0}, {p::gros, 0}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::chanterelles, 0}, {p::keep, 1}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::unison, 14}, {p::trompette, 0}, {p::mouche, 0}, {p::gros, 0}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::coups, 2}, {p::coup, 1}, {p::tirant, 2.4}};
+inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::coups, 3}, {p::crank, 1.1}, {p::coup, 0.9}, {p::tirant, 2.3}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::coups, 4}, {p::coup, 0.9}, {p::tirant, 2.3}};
+inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::crank, 1}, {p::coups, 5}, {p::coup, 1}, {p::tirant, 2.3}, {p::chienMass, 0.0022}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::crank, 1}, {p::coups, 6}, {p::coup, 0.9}, {p::tirant, 2.3}, {p::uneven, 0.01}, {p::start, 0.04}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::crank, 2.2}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::coups, 6}, {p::crank, 2}, {p::tirant, 4}, {p::coup, 0.9}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::start, 0.6}, {p::uneven, 0.2}, {p::crank, 1.1}, {p::coups, 1}, {p::coup, 1.2}};
+inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::trompette, 0}, {p::gros, 0}, {p::petit, 1}, {p::crank, 0.5}, {p::uneven, 0.2}, {p::unison, 9}, {p::pressure, 0.55}, {p::start, 0.4}, {p::grain, 0.025}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::crank, 1}, {p::coups, 6}, {p::coup, 1}, {p::tirant, 2.2}, {p::mouche, 0}, {p::gros, 0}, {p::chanterelles, 0}, {p::keep, 1}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::tirant, 3.2}, {p::coup, 1.5}, {p::crank, 1.5}, {p::coups, 2}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::tirant, 1.9}, {p::crank, 0.9}, {p::coups, 2}, {p::coup, 0.5}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::chienMass, 0.004}, {p::bounce, 0.1}, {p::tirant, 1.9}, {p::crank, 1.3}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::chienMass, 0.0003}, {p::bounce, 0.8}, {p::crank, 1.3}, {p::tirant, 2.1}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::chienMass, 0.005}, {p::bounce, 0.85}, {p::tirant, 0.75}, {p::pressure, 0.42}};
+inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::tirant, 1.4}, {p::crank, 1.4}, {p::mouche, 0}, {p::chienMass, 0.0008}, {p::bounce, 0.5}};
+inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::v0, 0.4}};
+inline const PresetValue kPreset31[] = {{p::liftOn, 0}, {p::v0, 0.03}, {p::grain, 0.05}, {p::mus, 1.1}, {p::pressure, 1.3}, {p::crank, 1.4}};
+inline const PresetValue kPreset32[] = {{p::liftOn, 0}, {p::wheelPos, 0.016}, {p::pressure, 1.6}, {p::crank, 1.3}, {p::trompette, 0}};
+inline const PresetValue kPreset33[] = {{p::liftOn, 0}, {p::wheelPos, 0.05}, {p::trompette, 0}};
+inline const PresetValue kPreset34[] = {{p::liftOn, 0}, {p::mus, 0.45}, {p::mud, 0.35}, {p::grain, 0.05}, {p::crank, 0.9}, {p::trompette, 0}};
+inline const PresetValue kPreset35[] = {{p::liftOn, 0}, {p::mobility, 4}, {p::boardEta, 0.005}};
+inline const PresetValue kPreset36[] = {{p::liftOn, 0}, {p::crank, 1.5}, {p::uneven, 0.15}};
+inline const PresetValue kPreset37[] = {{p::liftOn, 0}, {p::crank, 0.35}};
+inline const PresetValue kPreset38[] = {{p::liftOn, 0}, {p::pressure, 0.15}, {p::trompette, 0}};
+inline const PresetValue kPreset39[] = {{p::liftOn, 0}, {p::pressure, 2.2}, {p::crank, 0.8}, {p::tirant, 4}};
+inline const PresetValue kPreset40[] = {{p::liftOn, 0}, {p::crank, 3}, {p::tirant, 3.8}, {p::unison, 10}, {p::wheelPos, 0.02}, {p::pressure, 1.5}, {p::mouche, 0}, {p::mobility, 0.6}, {p::chienMass, 0.0006}};
 inline const Preset kPresets[] = {
-  {"Vielle à roue, drones in G", kPreset0, 1},
+  {"Vielle à roue: drones in G", kPreset0, 1},
   {"Drones in C: trompette C4, petit bourdon", kPreset1, 5},
-  {"Bourrée: two coups a turn", kPreset2, 2},
-  {"Mazurka: three coups a turn", kPreset3, 3},
-  {"Une traînée: crank fast, a long buzz", kPreset4, 2},
-  {"Sec: a tight tirant, hard coups", kPreset5, 4},
-  {"Gras: a loose tirant buzzes at a touch", kPreset6, 5},
-  {"Rattling chien: light and bouncy", kPreset7, 4},
-  {"Chanterelles alone", kPreset8, 4},
-  {"Drones alone, turning", kPreset9, 3},
-  {"Slow crank: the top notes crunch", kPreset10, 2},
-  {"Wide unison: two chanterelles apart", kPreset11, 2},
-  {"Four coups a turn", kPreset12, 2},
-  {"Cotton on the strings: a soft, wide grip", kPreset13, 2},
+  {"Every drone at once, in C", kPreset2, 5},
+  {"All four drones: a wall of fifths and fourths", kPreset3, 6},
+  {"Lira of the blind lirnyky: a drone of a fifth", kPreset4, 7},
+  {"Old French pitch, A = 392 Hz, for tunes in C", kPreset5, 11},
+  {"Bagpipe manner: bright, steady, never stopping", kPreset6, 9},
+  {"Pure against the drones: just intonation on G", kPreset7, 5},
+  {"No chien, soft wheel, Pythagorean fifths", kPreset8, 9},
+  {"Cradle song: no chien, soft cotton, slow hand", kPreset9, 11},
+  {"Tune and chien, no bourdons", kPreset10, 6},
+  {"Chanterelles alone", kPreset11, 4},
+  {"Drones alone, turning", kPreset12, 3},
+  {"Two chanterelles apart, alone: a slow beat", kPreset13, 5},
+  {"Bourrée: two coups a turn", kPreset14, 4},
+  {"Mazurka: three coups a turn", kPreset15, 5},
+  {"Four coups a turn", kPreset16, 4},
+  {"Jig at 120: six coups a turn, a heavy chien", kPreset17, 6},
+  {"Sixteenths at 120: eight coups a turn", kPreset18, 7},
+  {"Une traînée: crank fast, a long buzz", kPreset19, 2},
+  {"Eight coups at two turns a second: a drum roll", kPreset20, 5},
+  {"One great coup a turn: the drones heave", kPreset21, 6},
+  {"A numb hand on the crank: slow and uneven", kPreset22, 10},
+  {"The chien as a drum: trompette alone", kPreset23, 9},
+  {"Sec: a tight tirant, hard coups", kPreset24, 5},
+  {"Gras: a loose tirant buzzes at a touch", kPreset25, 5},
+  {"Heavy chien: a low, lingering buzz", kPreset26, 5},
+  {"A light, springy chien: it snarls all the time", kPreset27, 5},
+  {"A heavy, springy chien: the buzz turns to chaos", kPreset28, 5},
+  {"Loose peg, light chien: it never stops buzzing", kPreset29, 6},
+  {"Cotton on the strings: a soft, wide grip", kPreset30, 2},
+  {"Bare gut on fresh rosin: a raw bite", kPreset31, 6},
+  {"Wheel near the bridge: thin and bright", kPreset32, 5},
+  {"Wheel 5 cm from the bridge: hollow and veiled", kPreset33, 3},
+  {"An old dry wheel: little rosin, much scratch", kPreset34, 6},
+  {"A body that booms and hums on", kPreset35, 3},
+  {"Poised on the threshold: a buzz once a turn", kPreset36, 3},
+  {"Slow crank: the top notes crunch", kPreset37, 2},
+  {"The wheel barely touching: airy and whistling", kPreset38, 3},
+  {"Bearing down on a slow wheel: raucous drones", kPreset39, 4},
+  {"Rock solo: a fast crank, the chien never lands", kPreset40, 9},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::coup}, {109, p::pressure}, {111, p::bounce}, {113, p::tirant}, {114, p::crank}};
@@ -167,7 +221,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "A cranked, rosined wheel bows the melody strings and the drones; turn it faster and the trompette lifts its loose bridge, the chien, which buzzes on the soundboard in time with the hand.", .auSubtype = "Hrdy",
     .vst3Id = {0x77, 0x34, 0x54, 0xc6, 0x84, 0xd9, 0x53, 0xc6, 0xce, 0x2c, 0x7c, 0xdc, 0x37, 0xbc, 0xcf, 0xf7},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 41,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 67, .keyHi = 91, .space = Space::sustain,
     .modWheel = p::crank, .modWheelMax = 4,

@@ -535,8 +535,481 @@
    }
   },
   {
-   "name": "preset: Sul ponticello: wheel near the bridge",
+   "name": "preset: Still consort in meantone: pure held thirds",
    "preset": 1,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.57,
+    "rms": -31.2,
+    "env": [
+     -32.98,
+     -32.59,
+     -29.68,
+     -28.72,
+     -28.77,
+     -28.71,
+     -28.76,
+     -28.81,
+     -28.71,
+     -28.71,
+     -31.96,
+     -50.51,
+     -75.45,
+     -101.55,
+     -120,
+     -120
+    ],
+    "partial": 263.589,
+    "centroid": 4804,
+    "decay": 3.74
+   }
+  },
+  {
+   "name": "preset: Cathedral strings: every note lingers",
+   "preset": 2,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -21.61,
+    "rms": -32.16,
+    "env": [
+     -35.54,
+     -30.76,
+     -30.36,
+     -30.46,
+     -30.52,
+     -30.67,
+     -30.74,
+     -30.7,
+     -30.62,
+     -30.52,
+     -30.73,
+     -33.74,
+     -37.09,
+     -40.55,
+     -44,
+     -47.33
+    ],
+    "partial": 261.84,
+    "centroid": 4654,
+    "decay": -0.2
+   }
+  },
+  {
+   "name": "preset: Flautando: a fast, light wheel far up",
+   "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.52,
+    "rms": -30.79,
+    "env": [
+     -38.45,
+     -29.04,
+     -28.36,
+     -28.34,
+     -28.47,
+     -28.57,
+     -28.68,
+     -28.65,
+     -28.57,
+     -28.43,
+     -31.85,
+     -49.8,
+     -73.06,
+     -97.49,
+     -120,
+     -120
+    ],
+    "partial": 262.625,
+    "centroid": 4238,
+    "decay": 0.09
+   }
+  },
+  {
+   "name": "preset: Muted: a heavy bridge, a dead board",
+   "preset": 4,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.99,
+    "rms": -31.02,
+    "env": [
+     -33.1,
+     -29.57,
+     -28.98,
+     -28.61,
+     -28.73,
+     -28.87,
+     -28.94,
+     -28.84,
+     -28.83,
+     -28.69,
+     -32.83,
+     -56.53,
+     -82.59,
+     -108.33,
+     -120,
+     -120
+    ],
+    "partial": 262.868,
+    "centroid": 4900,
+    "decay": 0.57
+   }
+  },
+  {
+   "name": "preset: Short dry bows for an ostinato",
+   "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.86,
+    "rms": -26.24,
+    "env": [
+     -25.81,
+     -23.98,
+     -24.03,
+     -24.11,
+     -24.2,
+     -24.26,
+     -24.3,
+     -24.33,
+     -24.22,
+     -24.14,
+     -30.23,
+     -66.77,
+     -95.92,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.621,
+    "centroid": 5132,
+    "decay": -0.45
+   }
+  },
+  {
+   "name": "preset: Dawn: notes that take their time to arrive",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -24,
+    "rms": -34.43,
+    "env": [
+     -46.17,
+     -35.37,
+     -32.95,
+     -32.69,
+     -32.47,
+     -32.37,
+     -32.25,
+     -32.21,
+     -32.19,
+     -32.18,
+     -32.76,
+     -36.69,
+     -41.24,
+     -45.66,
+     -50.21,
+     -54.73
+    ],
+    "partial": 262.148,
+    "centroid": 4309,
+    "decay": 3.26
+   }
+  },
+  {
+   "name": "preset: Growling bass: near the bridge, pressed hard",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.95,
+    "rms": -20.5,
+    "env": [
+     -21.23,
+     -19.24,
+     -18.18,
+     -18.15,
+     -18.26,
+     -18.39,
+     -18.46,
+     -18.44,
+     -18.31,
+     -18.22,
+     -23.18,
+     -50.66,
+     -75.81,
+     -101.43,
+     -120,
+     -120
+    ],
+    "partial": 261.173,
+    "centroid": 5817,
+    "decay": 0.49
+   }
+  },
+  {
+   "name": "preset: Geigenwerk, after Praetorius (1619): gut",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.96,
+    "rms": -29.09,
+    "env": [
+     -28.74,
+     -27.01,
+     -26.85,
+     -26.97,
+     -27.26,
+     -27.53,
+     -27.77,
+     -27.76,
+     -27.54,
+     -27.22,
+     -28.4,
+     -36.83,
+     -46.98,
+     -57.08,
+     -67.35,
+     -77.52
+    ],
+    "partial": 261.505,
+    "centroid": 3742,
+    "decay": -1.3
+   }
+  },
+  {
+   "name": "preset: Parchment wheels, after Obuchi: a viol consort",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.31,
+    "rms": -30.98,
+    "env": [
+     -31.92,
+     -28.81,
+     -28.74,
+     -28.76,
+     -28.86,
+     -29.02,
+     -29.08,
+     -29.05,
+     -28.96,
+     -28.86,
+     -32.61,
+     -57.95,
+     -84.73,
+     -111.22,
+     -120,
+     -120
+    ],
+    "partial": 261.595,
+    "centroid": 4285,
+    "decay": -0.44
+   }
+  },
+  {
+   "name": "preset: Celestina stop (1772): a resined silk thread",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -24.11,
+    "rms": -35.51,
+    "env": [
+     -38.56,
+     -33.68,
+     -33.33,
+     -33.33,
+     -33.35,
+     -33.37,
+     -33.39,
+     -33.33,
+     -33.37,
+     -33.34,
+     -36.35,
+     -54.12,
+     -77.19,
+     -101.38,
+     -120,
+     -120
+    ],
+    "partial": 262.134,
+    "centroid": 3916,
+    "decay": 0.23
+   }
+  },
+  {
+   "name": "preset: Clogged with resin, as Kirkman complained",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.41,
+    "rms": -28.93,
+    "env": [
+     -27.85,
+     -27.05,
+     -27.01,
+     -27.03,
+     -27.17,
+     -27.25,
+     -27.31,
+     -27.3,
+     -27.24,
+     -27.12,
+     -28.7,
+     -38.09,
+     -49.38,
+     -61.06,
+     -72.65,
+     -84.18
+    ],
+    "partial": 260.996,
+    "centroid": 5431,
+    "decay": -0.44
+   }
+  },
+  {
+   "name": "preset: Sul ponticello: wheel near the bridge",
+   "preset": 12,
    "seconds": 1.6,
    "events": [
     [
@@ -578,8 +1051,8 @@
    }
   },
   {
-   "name": "preset: Sul tasto: wheel far from the bridge",
-   "preset": 2,
+   "name": "preset: Sul tasto: far from the bridge, soft and flutey",
+   "preset": 13,
    "seconds": 1.6,
    "events": [
     [
@@ -621,8 +1094,524 @@
    }
   },
   {
+   "name": "preset: Icy ponticello: the harmonics without the note",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -21.28,
+    "rms": -35.17,
+    "env": [
+     -39.71,
+     -34.81,
+     -33,
+     -32.74,
+     -32.61,
+     -33.4,
+     -32.86,
+     -33.01,
+     -32.53,
+     -32.09,
+     -37.05,
+     -62.31,
+     -87.81,
+     -112.62,
+     -120,
+     -120
+    ],
+    "partial": 1309.863,
+    "centroid": 6158,
+    "decay": 1.76
+   }
+  },
+  {
+   "name": "preset: Full treadle, firm keys: the loudest clean tone",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.14,
+    "rms": -20.2,
+    "env": [
+     -21.71,
+     -18.48,
+     -17.9,
+     -17.98,
+     -18.08,
+     -18.13,
+     -18.26,
+     -18.21,
+     -18.18,
+     -18.06,
+     -21.09,
+     -39.28,
+     -62.6,
+     -87.09,
+     -112.1,
+     -120
+    ],
+    "partial": 262.006,
+    "centroid": 5117,
+    "decay": -0.04
+   }
+  },
+  {
+   "name": "preset: Wheels creeping at 5 cm/s: a whisper",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -31.2,
+    "rms": -42.76,
+    "env": [
+     -42.61,
+     -40.85,
+     -40.65,
+     -40.64,
+     -40.68,
+     -40.76,
+     -40.84,
+     -40.82,
+     -40.81,
+     -40.67,
+     -44.58,
+     -63.05,
+     -86.19,
+     -110.64,
+     -120,
+     -120
+    ],
+    "partial": 261.619,
+    "centroid": 4014,
+    "decay": -0.15
+   }
+  },
+  {
+   "name": "preset: Lazy keys: slow attacks",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.17,
+    "rms": -29.38,
+    "env": [
+     -34.54,
+     -28.44,
+     -26.9,
+     -26.94,
+     -27.06,
+     -27.19,
+     -27.19,
+     -27.23,
+     -27.13,
+     -27.03,
+     -29.98,
+     -47.86,
+     -71.34,
+     -95.81,
+     -120,
+     -120
+    ],
+    "partial": 261.461,
+    "centroid": 4918,
+    "decay": 0.79
+   }
+  },
+  {
+   "name": "preset: A slow wheel, a heavy foot: swells every stroke",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.22,
+    "rms": -34.92,
+    "env": [
+     -34.95,
+     -32.58,
+     -31.97,
+     -31.88,
+     -31.92,
+     -32.33,
+     -32.91,
+     -33.63,
+     -34.4,
+     -35.11,
+     -38.11,
+     -55.88,
+     -78.83,
+     -103.52,
+     -120,
+     -120
+    ],
+    "partial": 261.816,
+    "centroid": 4314,
+    "decay": -2.92
+   }
+  },
+  {
+   "name": "preset: Pulsing chords: three treadle strokes a second",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.05,
+    "rms": -29.05,
+    "env": [
+     -26.54,
+     -26.56,
+     -28.66,
+     -27.18,
+     -26.24,
+     -28.27,
+     -27.55,
+     -26.05,
+     -27.44,
+     -28.45,
+     -30.71,
+     -48.3,
+     -71.57,
+     -95.88,
+     -120,
+     -120
+    ],
+    "partial": 258.633,
+    "centroid": 5703,
+    "decay": 0.45
+   }
+  },
+  {
+   "name": "preset: Dampers lifted: sympathetic strings",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.1,
+    "rms": -27.34,
+    "env": [
+     -28.92,
+     -26.89,
+     -26.39,
+     -26.4,
+     -26.88,
+     -27.35,
+     -27.79,
+     -27.99,
+     -27.91,
+     -27.6,
+     -27.04,
+     -27.06,
+     -27.13,
+     -27.25,
+     -27.58,
+     -27.95
+    ],
+    "partial": 261.837,
+    "centroid": 4677,
+    "decay": -2.35
+   }
+  },
+  {
+   "name": "preset: All strings free: chords hang in the air",
+   "preset": 21,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.13,
+    "rms": -23.48,
+    "env": [
+     -25.32,
+     -23.83,
+     -22.92,
+     -22.89,
+     -23.4,
+     -23.95,
+     -24.47,
+     -24.66,
+     -24.31,
+     -23.79,
+     -22.87,
+     -22.7,
+     -22.97,
+     -23.08,
+     -22.96,
+     -22.7
+    ],
+    "partial": 261.887,
+    "centroid": 4530,
+    "decay": -2.07
+   }
+  },
+  {
+   "name": "preset: A stiff bridge, lazy felts: notes with a tail",
+   "preset": 22,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.9,
+    "rms": -28.2,
+    "env": [
+     -28.26,
+     -27.01,
+     -26.75,
+     -26.83,
+     -26.97,
+     -27.09,
+     -27.11,
+     -27.13,
+     -27.05,
+     -26.94,
+     -26.97,
+     -29.05,
+     -31.55,
+     -34,
+     -36.4,
+     -38.81
+    ],
+    "partial": 261.683,
+    "centroid": 5261,
+    "decay": -0.37
+   }
+  },
+  {
+   "name": "preset: Lively soundboard: louder, shorter notes",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.41,
+    "rms": -26.88,
+    "env": [
+     -27.47,
+     -25.35,
+     -24.75,
+     -24.7,
+     -24.79,
+     -24.92,
+     -24.97,
+     -25.03,
+     -24.94,
+     -24.77,
+     -27.22,
+     -41.49,
+     -60.46,
+     -80.56,
+     -101.3,
+     -120
+    ],
+    "partial": 261.755,
+    "centroid": 4402,
+    "decay": 0.06
+   }
+  },
+  {
+   "name": "preset: A booming board: some notes leap out",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.18,
+    "rms": -28.29,
+    "env": [
+     -28.74,
+     -26.56,
+     -26.58,
+     -26.28,
+     -26.31,
+     -26.42,
+     -26.53,
+     -26.55,
+     -26.42,
+     -26.27,
+     -27.6,
+     -37.9,
+     -51.02,
+     -64.62,
+     -78.13,
+     -93.09
+    ],
+    "partial": 260.11,
+    "centroid": 4250,
+    "decay": 0.03
+   }
+  },
+  {
+   "name": "preset: Coarse rosin: a grainy tone",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.17,
+    "rms": -29.04,
+    "env": [
+     -28.9,
+     -27.18,
+     -26.88,
+     -26.95,
+     -27.03,
+     -27.15,
+     -27.19,
+     -27.22,
+     -27.14,
+     -27.02,
+     -29.92,
+     -47.86,
+     -71.18,
+     -95.57,
+     -120,
+     -120
+    ],
+    "partial": 261.663,
+    "centroid": 4913,
+    "decay": -0.27
+   }
+  },
+  {
    "name": "preset: Surface sound: too little force",
-   "preset": 3,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -665,7 +1654,7 @@
   },
   {
    "name": "preset: Raucous: too much force",
-   "preset": 4,
+   "preset": 27,
    "seconds": 1.6,
    "events": [
     [
@@ -707,8 +1696,8 @@
    }
   },
   {
-   "name": "preset: Slow treadle, fast treadle swing",
-   "preset": 5,
+   "name": "preset: Creaking door: wheel almost still, keys pressed",
+   "preset": 28,
    "seconds": 1.6,
    "events": [
     [
@@ -724,34 +1713,34 @@
     ]
    ],
    "summary": {
-    "peak": -19.23,
-    "rms": -33.47,
+    "peak": -9.99,
+    "rms": -26.6,
     "env": [
-     -31.9,
-     -32.01,
-     -31.5,
-     -31.33,
-     -31.24,
-     -30.85,
-     -32.37,
-     -31.18,
-     -31.72,
-     -31.41,
-     -37.98,
-     -58.2,
-     -81.12,
-     -105.03,
+     -46.45,
+     -24.37,
+     -22.95,
+     -22.84,
+     -26,
+     -25.3,
+     -25.51,
+     -23.53,
+     -24.94,
+     -23.62,
+     -31,
+     -49.39,
+     -71.91,
+     -96.16,
      -120,
      -120
     ],
-    "partial": 259.516,
-    "centroid": 5271,
-    "decay": 0.11
+    "partial": 46.786,
+    "centroid": 3039,
+    "decay": -1.69
    }
   },
   {
-   "name": "preset: Lazy keys: slow attacks",
-   "preset": 6,
+   "name": "preset: Notes that bloom out of a hiss",
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -767,34 +1756,34 @@
     ]
    ],
    "summary": {
-    "peak": -18.17,
-    "rms": -29.38,
+    "peak": -19.04,
+    "rms": -30.15,
     "env": [
-     -34.54,
-     -28.44,
-     -26.9,
-     -26.94,
-     -27.06,
-     -27.19,
-     -27.19,
-     -27.23,
-     -27.13,
+     -47.53,
+     -36,
+     -31.57,
+     -27.81,
+     -26.98,
      -27.03,
-     -29.98,
-     -47.86,
-     -71.34,
-     -95.81,
+     -27.1,
+     -27.15,
+     -27.04,
+     -26.9,
+     -30.33,
+     -48.63,
+     -71.78,
+     -96.62,
      -120,
      -120
     ],
-    "partial": 261.461,
-    "centroid": 4918,
-    "decay": 0.79
+    "partial": 524.906,
+    "centroid": 5565,
+    "decay": 10.35
    }
   },
   {
-   "name": "preset: Dampers lifted: sympathetic strings",
-   "preset": 7,
+   "name": "preset: Wheels a third along: no third harmonic",
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -810,34 +1799,77 @@
     ]
    ],
    "summary": {
-    "peak": -18.1,
-    "rms": -27.34,
+    "peak": -23.74,
+    "rms": -36.79,
     "env": [
-     -28.92,
-     -26.89,
-     -26.39,
-     -26.4,
-     -26.88,
-     -27.35,
-     -27.79,
-     -27.99,
-     -27.91,
-     -27.6,
-     -27.04,
-     -27.06,
-     -27.13,
-     -27.25,
-     -27.58,
-     -27.95
+     -35.71,
+     -33.97,
+     -33.88,
+     -35.37,
+     -35.79,
+     -34.86,
+     -34.26,
+     -34.85,
+     -35.38,
+     -35.2,
+     -40.15,
+     -63.66,
+     -87.89,
+     -112.25,
+     -120,
+     -120
     ],
-    "partial": 261.837,
-    "centroid": 4677,
-    "decay": -2.35
+    "partial": 515.476,
+    "centroid": 5560,
+    "decay": -1.25
    }
   },
   {
-   "name": "preset: Classic friction curve (no rosin lag)",
-   "preset": 8,
+   "name": "preset: Wheels at two fifths: overtones break out",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.73,
+    "rms": -33.06,
+    "env": [
+     -38.62,
+     -31.48,
+     -30.6,
+     -30.65,
+     -30.71,
+     -30.83,
+     -30.92,
+     -30.9,
+     -30.78,
+     -30.7,
+     -34.66,
+     -55.34,
+     -79.47,
+     -104.4,
+     -120,
+     -120
+    ],
+    "partial": 525.187,
+    "centroid": 3222,
+    "decay": 0.29
+   }
+  },
+  {
+   "name": "preset: Rosin with no lag: the textbook friction curve",
+   "preset": 32,
    "seconds": 1.6,
    "events": [
     [
@@ -876,135 +1908,6 @@
     "partial": 262.728,
     "centroid": 6345,
     "decay": -0.28
-   }
-  },
-  {
-   "name": "preset: Motor drive: no treadle swing",
-   "preset": 9,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -17.98,
-    "rms": -29.08,
-    "env": [
-     -28.93,
-     -27.54,
-     -27.06,
-     -27.03,
-     -27.08,
-     -27.03,
-     -27.09,
-     -27.08,
-     -27.05,
-     -27.02,
-     -30.1,
-     -47.93,
-     -71.07,
-     -95.67,
-     -120,
-     -120
-    ],
-    "partial": 261.684,
-    "centroid": 4792,
-    "decay": 0.38
-   }
-  },
-  {
-   "name": "preset: Coarse rosin: a grainy tone",
-   "preset": 10,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -17.17,
-    "rms": -29.04,
-    "env": [
-     -28.9,
-     -27.18,
-     -26.88,
-     -26.95,
-     -27.03,
-     -27.15,
-     -27.19,
-     -27.22,
-     -27.14,
-     -27.02,
-     -29.92,
-     -47.86,
-     -71.18,
-     -95.57,
-     -120,
-     -120
-    ],
-    "partial": 261.663,
-    "centroid": 4913,
-    "decay": -0.27
-   }
-  },
-  {
-   "name": "preset: Lively soundboard: louder, shorter notes",
-   "preset": 11,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -16.41,
-    "rms": -26.88,
-    "env": [
-     -27.47,
-     -25.35,
-     -24.75,
-     -24.7,
-     -24.79,
-     -24.92,
-     -24.97,
-     -25.03,
-     -24.94,
-     -24.77,
-     -27.22,
-     -41.49,
-     -60.46,
-     -80.56,
-     -101.3,
-     -120
-    ],
-    "partial": 261.755,
-    "centroid": 4402,
-    "decay": 0.06
    }
   }
  ]

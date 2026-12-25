@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const sci = (v) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)}×10${String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
 const felt = (v) => (v < 60 ? 'very soft felt' : v < 200 ? 'soft felt' : v < 700 ? 'medium felt' : v < 2500 ? 'hard felt' : 'wood or brass');
@@ -70,17 +71,48 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Celesta: felt hammers, steel bars, wooden boxes', p: {} },
-  { name: 'Struck at the centre: the second mode silent', p: { strike: 0.5 } },
-  { name: 'Keyboard glockenspiel: brass hammers, no boxes', p: { hardness: 6000, mass: 3, boxes: false, thick: 3.5, strike: 0.3 } },
-  { name: 'No resonators: the bars alone', p: { boxes: false, hardness: 2500, speedMax: 5 } },
-  { name: 'Boxes pressed close: bar and box trade energy', p: { gap: 2.5 } },
-  { name: 'Boxes a semitone sharp', p: { detune: 100 } },
-  { name: 'Thick bars, 5 mm', p: { thick: 5 } },
-  { name: 'Struck on the node: the fundamental drops out', p: { strike: 0.224, hardness: 2500, speedMax: 5 } },
-  { name: 'Struck off the edge: the bars twist', p: { across: 0.85, hardness: 600 } },
-  { name: 'Pedal down: every note rings', p: { pedalLock: true } },
-  { name: 'Soft felt, slow hammers: a hush', p: { hardness: 40, speedMax: 1.2 } },
-  { name: 'Heavy hammers: more fundamental, less shimmer', p: { mass: 10 } },
-  { name: 'Thin bars, 1.5 mm', p: { thick: 1.5 } },
+  ...under('Voices to play', [
+    { name: 'Celesta: felt hammers, steel bars, wooden boxes', p: {} },
+    { name: 'Lullaby: slow soft hammers, notes that linger', p: { hardness: 50, strike: 0.5, across: 0, gap: 18, damp: 1.6, mass: 5, speedMax: 1.3 } },
+    { name: 'Jazz celeste: struck hard, boxes close', p: { hardness: 1500, speedMax: 4.5, gap: 8, strike: 0.15 } },
+    { name: 'Bright lead: hard felt at the bar’s end', p: { hardness: 5000, strike: 0.04, detune: 60, mass: 6, damp: 0.3, speedMax: 2 } },
+    { name: 'Bass celesta: long bars over close boxes', p: { fullRange: true, thick: 5, mass: 12, hardness: 90, gap: 6, strike: 0.4, damp: 0.12, speedMax: 1.2 } },
+    { name: 'Clockwork: tiny ticking notes', p: { damp: 0.03, eta: 0.001, hardness: 3000, mass: 2.5, strike: 0.12, thick: 1.6, across: 0.4 } },
+    { name: 'Steel marimba: lossy bars over close boxes', p: { eta: 0.001, gap: 3.5, hardness: 150, mass: 9, strike: 0.5, thick: 1.5, speedMax: 0.7 } },
+    { name: 'Music-box manner: thin bars, light hard hammers', p: { thick: 1.2, hardness: 4000, mass: 1.2, strike: 0.06, gap: 35, damp: 2.5, speedMax: 4.5 } },
+    { name: 'Soft felt, pedal down: a hush that hangs', p: { hardness: 40, speedMax: 1.6, pedalLock: true, gap: 30 } },
+  ]),
+  ...under('From the instrument’s history', [
+    { name: 'Mustel’s celesta, Paris: 3.3 mm bars, A = 435', p: { thick: 3.3, pitch: 435, fullRange: true } },
+    { name: 'Magic Flute glockenspiel: hard hammers, A = 430', p: { hardness: 6000, mass: 3, boxes: false, thick: 3.5, pitch: 430 } },
+    { name: 'Handel’s “Tubal-cain”: hammers upon anvils', p: { boxes: false, thick: 5, hardness: 10000, mass: 8, strike: 0.1, across: 0.5, pitch: 422.5 } },
+    { name: 'Toy piano: little metal bars, wooden hammers', p: { boxes: false, thick: 1.8, hardness: 8000, mass: 6, strike: 0.12, eta: 0.0008, speedMax: 5, pedalLock: true } },
+    { name: 'Bell lyre: a glockenspiel on the march', p: { boxes: false, pedalLock: true, thick: 5, hardness: 10000, mass: 12, strike: 0.45, speedMax: 4 } },
+    { name: 'Neglected celesta: hard felts, boxes adrift', p: { hardness: 1500, detune: -70, damp: 0.6 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'No resonators: the bars alone', p: { boxes: false, hardness: 2500, speedMax: 5 } },
+    { name: 'Thick bars, 5 mm', p: { thick: 5 } },
+    { name: 'Thin bars, 1.5 mm', p: { thick: 1.5 } },
+    { name: 'Boxes a semitone sharp', p: { detune: 100 } },
+    { name: 'Boxes 40 mm down: quieter, a far longer ring', p: { gap: 40 } },
+    { name: 'Glockenspiel with a pedal: hard and ringing', p: { hardness: 10000, mass: 2, boxes: false, thick: 5, pedalLock: true, speedMax: 4.5 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Struck near the long edge: the bars twist', p: { across: 0.85, hardness: 600 } },
+    { name: 'Light, hard hammers near the end: a glint', p: { hardness: 10000, mass: 1.5, strike: 0.1, speedMax: 5 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Boxes pressed close: bar and box trade energy', p: { gap: 2.5 } },
+    { name: 'Struck on the node: the fundamental drops out', p: { strike: 0.224, hardness: 2500, speedMax: 5 } },
+    { name: 'Bare bars struck at the centre: the 2.76 silent', p: { boxes: false, strike: 0.5, across: 0, hardness: 600, mass: 5, speedMax: 5 } },
+    { name: 'Bare bars struck at 36 %: the 5.4 silent', p: { boxes: false, strike: 0.356, across: 0, hardness: 600, mass: 5, speedMax: 5 } },
+    { name: 'The twist alone: play an octave, hear a fifth', p: { boxes: false, strike: 0.05, across: 0.9, hardness: 3000, speedMax: 4 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Boxes a minor third flat: long and far away', p: { detune: -300, hardness: 900, damp: 1, strike: 0.15, speedMax: 4 } },
+    { name: 'Bars that ring for a minute', p: { gap: 40, thick: 5, eta: 1e-6, mass: 8, pedalLock: true } },
+    { name: 'Frozen lake: bare bars that never tire', p: { pedalLock: true, eta: 1e-6, boxes: false, hardness: 700, strike: 0.4, thick: 4, speedMax: 5 } },
+    { name: 'High chimes: thick bars, no boxes, all ringing', p: { boxes: false, hardness: 400, mass: 10, strike: 0.5, across: 0, pedalLock: true, speedMax: 5, thick: 5 } },
+  ]),
 ];

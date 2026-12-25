@@ -22,7 +22,7 @@ An electron that bounces further sees more field, so it sounds a little sharp; i
   {
     title: 'Gas cuts the tracks',
     views: ['The receiver', 'Spectrogram'],
-    preset: "Phase II’s gas: tracks a fifth of a millisecond long",
+    preset: 'Phase II’s gas: a click lost in tuned hiss',
     play: [note('C4', { dur: 3 }), note('E4', { at: 1, dur: 3 }), note('G4', { at: 2, dur: 3 })],
     text: `The trap is never a perfect vacuum. An electron hitting a gas molecule loses a little energy and **jumps** in frequency (a dot in the receiver view), or is scattered out of the trap and ends (a cross).
 

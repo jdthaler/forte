@@ -40,7 +40,7 @@ Then the listing is thinned almost away: the afterlengths ring at their own pitc
   {
     title: 'Fretted: neighbours share',
     views: ['Strings and tangent', 'Spectrum'],
-    preset: 'Double-fretted: neighbouring keys share strings',
+    preset: 'Double-fretted: neighbours cut each other off',
     play: [note('C5', { dur: 4 }), run('C#5 C#5 C#5 C#5 C#5 C#5', { at: 0.6, step: 0.5, dur: 0.25, vel: 0.5 })],
     text: `On a **fretted** clavichord, neighbouring keys such as C and C♯ share one pair of strings, their tangents a semitone apart along it. The tangent nearer the bridge wins, so the two can’t sound together.
 
@@ -49,7 +49,7 @@ Hold C and trill on C♯: each C♯ takes the strings, and each time it lets go,
   {
     title: '4′ strings in the bass',
     views: ['Spectrum', 'The course'],
-    preset: '4′ strings in the bass',
+    preset: 'After Hass, Hamburg 1743: 4′ strings in the bass',
     play: [run('D2 F2 A2 D3', { step: 0.7, dur: 0.65 }), { at: 2.9, set: { octave: false } }, run('D2 F2 A2 D3', { at: 3, step: 0.7, dur: 0.65 })],
     text: `Some large clavichords, such as Hieronymus Albrecht Hass’s, add a third string an octave up to each bass key, struck by the same tangent and tuned to the pair: it adds to the 4th and 8th partials and takes from the 2nd, a brighter, leaner bass. First with them, then without.`,
   },

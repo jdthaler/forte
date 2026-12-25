@@ -117,32 +117,82 @@ inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::screen, 5}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::screen, 6}, {p::tremolo, 0.3}, {p::tremRate, 6}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::screen, 7}};
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::screen, 5}, {p::damping, 2.5}, {p::mirror, 3}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::disc, 2}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::screen, 3}, {p::slot, 0.025}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::screen, 3}, {p::slot, 0.3}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::lamp, 1}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::cell, 1}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::wear, 0.03}, {p::hunt, 8}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::screen, 4}, {p::speaker, 1}, {p::drive, 0.7}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::speaker, 2}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::screen, 0}, {p::damping, 4.5}, {p::tremolo, 0.75}, {p::tremRate, 5.5}, {p::mirror, 2}, {p::disc, 2}, {p::keyTouch, 0.9}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::damping, 3.5}, {p::drive, 0.6}, {p::mirror, 1.5}, {p::keyTouch, 1}, {p::tremolo, 0.4}, {p::tremRate, 4.5}, {p::push, 0.25}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::screen, 6}, {p::mirror, 40}, {p::hunt, 7}, {p::tremolo, 0.12}, {p::tremRate, 4.5}, {p::slot, 0.15}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::screen, 5}, {p::mirror, 40}, {p::hunt, 6}, {p::tremolo, 0.2}, {p::tremRate, 6}, {p::slot, 0.12}, {p::drive, 0.4}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::screen, 2}, {p::push, 0.8}, {p::drive, 1}, {p::speaker, 2}, {p::mirror, 2}, {p::keyTouch, 0.3}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::screen, 2}, {p::damping, 1.4}, {p::mirror, 1}, {p::push, 0.9}, {p::drive, 0.5}, {p::slot, 0.03}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::screen, 0}, {p::damping, 0.9}, {p::mirror, 1}, {p::push, 0.5}, {p::disc, 2}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::screen, 0}, {p::damping, 0.4}, {p::mirror, 1}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::damping, 1.5}, {p::mirror, 2}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::screen, 5}, {p::slot, 0.03}, {p::damping, 0.8}, {p::mirror, 1}, {p::push, 0.4}, {p::drive, 0.3}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::screen, 6}, {p::push, 0.8}, {p::tremolo, 0.25}, {p::tremRate, 5.5}, {p::mirror, 20}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::disc, 2}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::disc, 2}, {p::temperament, 1}, {p::screen, 2}, {p::slot, 0.1}, {p::mirror, 15}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::wear, 0.05}, {p::hunt, 0}, {p::screen, 0}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::screen, 0}, {p::hunt, 20}, {p::disc, 2}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::wear, 0.03}, {p::hunt, 8}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::screen, 7}, {p::wear, 0.05}, {p::hunt, 18}, {p::lamp, 1}, {p::drive, 0.6}, {p::tremolo, 0.4}, {p::tremRate, 4}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::screen, 3}, {p::slot, 0.3}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::push, 1}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::screen, 0}, {p::push, 1}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::screen, 3}, {p::slot, 0.5}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::screen, 3}, {p::slot, 0.333}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::screen, 5}, {p::slot, 0.9}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::screen, 6}, {p::mirror, 40}, {p::tremolo, 0.2}, {p::tremRate, 5}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::screen, 2}, {p::tremolo, 1}, {p::tremRate, 12}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::screen, 5}, {p::tremolo, 1}, {p::tremRate, 8}, {p::drive, 0.5}, {p::mirror, 2}, {p::push, 0.4}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::lamp, 1}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::cell, 1}};
+inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::screen, 0}, {p::cell, 1}, {p::disc, 2}, {p::hunt, 0}};
+inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::screen, 4}, {p::speaker, 1}, {p::drive, 0.7}};
+inline const PresetValue kPreset39[] = {{p::glideOn, 0}, {p::screen, 5}, {p::slot, 0.02}, {p::speaker, 2}};
+inline const PresetValue kPreset40[] = {{p::glideOn, 0}, {p::screen, 6}, {p::cell, 1}, {p::lamp, 1}, {p::speaker, 1}, {p::hunt, 6}, {p::wear, 0.015}};
+inline const PresetValue kPreset41[] = {{p::glideOn, 0}, {p::cell, 1}, {p::lamp, 1}, {p::slot, 0.15}, {p::wear, 0.03}, {p::hunt, 5}, {p::screen, 3}};
 inline const Preset kPresets[] = {
   {"Flûte, as built: the 54-slot disc", kPreset0, 1},
   {"A pure sine screen", kPreset1, 2},
   {"Clarinette: the odd harmonics", kPreset2, 2},
-  {"Hautbois", kPreset3, 2},
+  {"Hautbois: a thin, nasal reed", kPreset3, 2},
   {"Trompe de chasse with its tremolo", kPreset4, 4},
-  {"Violon", kPreset5, 2},
+  {"Violon: every harmonic, bright and buzzing", kPreset5, 2},
   {"Voix humaine, slow tremolo", kPreset6, 4},
   {"Eight timbres: a screen for each octave", kPreset7, 2},
   {"Piano: the damping arcs", kPreset8, 4},
-  {"In tune: a disc sixteen times as fine", kPreset9, 2},
-  {"Narrow slots: bright and faint", kPreset10, 3},
-  {"Wide slots: dull and loud", kPreset11, 3},
-  {"Lamps on the Paris mains: a 100 Hz hum", kPreset12, 2},
-  {"A selenium cell (the one Toulon ruled out)", kPreset13, 2},
-  {"A worn disc on a hunting motor", kPreset14, 3},
-  {"Horn loudspeaker, driven hard", kPreset15, 4},
-  {"No loudspeaker: the amplifier’s output", kPreset16, 2},
+  {"Electric vibes: a sine that fades and throbs", kPreset9, 8},
+  {"Stage piano: a Flûte that dies away, warm valves", kPreset10, 8},
+  {"Choir: Voix humaine on slow mirrors", kPreset11, 7},
+  {"String machine: a Violon that wanders", kPreset12, 8},
+  {"Fuzz bass: Clarinette, valves at full drive", kPreset13, 7},
+  {"Plucked and nasal: a short, bright Clarinette", kPreset14, 7},
+  {"Musical box: short sine flashes", kPreset15, 6},
+  {"Marimba of light: a sine, quickly damped", kPreset16, 4},
+  {"Harp of light: notes that close like shutters", kPreset17, 3},
+  {"Clavecin: narrow slots, plucked by a mirror", kPreset18, 7},
+  {"Voix humaine, pushed back: a closed-mouth choir", kPreset19, 6},
+  {"In tune: a disc sixteen times as fine", kPreset20, 2},
+  {"Clarinettes in meantone, on a disc cut to fit", kPreset21, 6},
+  {"A badly cut disc on a steady motor", kPreset22, 4},
+  {"A motor that hunts: 20 ¢ each way, together", kPreset23, 4},
+  {"A worn disc on a hunting motor", kPreset24, 3},
+  {"Falling to bits: worn slots, a lurching motor", kPreset25, 8},
+  {"Wide slots: dull and loud", kPreset26, 3},
+  {"Key pushed right back: a flute turned to a reed", kPreset27, 2},
+  {"Keys pushed back: a sine cut into flashes", kPreset28, 3},
+  {"Slots half the pitch: every even harmonic gone", kPreset29, 3},
+  {"Slots a third the pitch: the 3rd harmonic gone", kPreset30, 3},
+  {"Slots nine-tenths open: bright as narrow ones", kPreset31, 3},
+  {"Slow mirrors: a choir that swells in and out", kPreset32, 5},
+  {"Flutter: the tremolo at 12 a second, full depth", kPreset33, 4},
+  {"Chopped light: the beam cut eight times a second", kPreset34, 7},
+  {"Lamps on the Paris mains: a 100 Hz hum", kPreset35, 2},
+  {"A selenium cell (the one Toulon ruled out)", kPreset36, 2},
+  {"Selenium and pure tones: a growl under chords", kPreset37, 5},
+  {"Horn loudspeaker, driven hard", kPreset38, 4},
+  {"No loudspeaker: the amplifier’s output", kPreset39, 4},
+  {"Old film soundtrack: selenium, mains hum, a horn", kPreset40, 7},
+  {"All Toulon ruled out: selenium, mains, wear", kPreset41, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::tremolo}, {109, p::damping}, {111, p::drive}, {113, p::slot}, {114, p::push}};
@@ -161,7 +211,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "A lamp shines through discs of slots turning on one motor, one disc an octave and one ring of slots a note; drawn screens in the windows shape the light into a flute, a clarinet or a horn, and a photocell turns it into sound.", .auSubtype = "Cell",
     .vst3Id = {0x5d, 0x8e, 0x40, 0xe8, 0xff, 0xc4, 0xb7, 0xff, 0x0d, 0x78, 0xdc, 0x9e, 0x17, 0x1c, 0x55, 0x15},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 17,
+    .presets = kPresets, .presetCount = 42,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::push, .modWheelMax = 1,

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const ms = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} ms`;
 const thumb = (v) => (v < 0.3 ? 'thumbnail' : v < 1.5 ? 'nail and flesh' : 'flesh');
@@ -63,15 +64,45 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Box kalimba', p: {} },
-  { name: 'Thumbnail ping', p: { thumb: 0.08 } },
-  { name: 'Soft thumb, hole half covered', p: { thumb: 2.5, cover: 0.5 } },
-  { name: 'Mbira with bottle caps', p: { buzz: 5, box: 6, hole: 90, thick: 1.4, t60: 8 } },
-  { name: 'Marimbula (bass box)', p: { box: 25, hole: 90, thick: 2.5, t60: 10, fullRange: true } },
-  { name: 'Clamped at the bridge (6.27)', p: { back: 0 } },
-  { name: 'Back as long as the front (9th harmonic)', p: { back: 1 } },
-  { name: 'Plucked on the first overtone’s node', p: { pluck: 0.71 } },
-  { name: 'Plucked near the bridge: bright overtones', p: { pluck: 0.4 } },
-  { name: 'Thin tines: soft and quiet in the bass', p: { thick: 0.7 } },
-  { name: 'Two bottle caps on a box kalimba', p: { buzz: 2 } },
+  ...under('Voices to play', [
+    { name: 'Box kalimba', p: {} },
+    { name: 'Thumbnail ping', p: { thumb: 0.08 } },
+    { name: 'Soft thumb, hole half covered', p: { thumb: 2.5, cover: 0.5 } },
+    { name: 'Still water: tines that ring for half a minute', p: { t60: 30, damping: 1, thumb: 1.2, box: 3, hole: 40, thick: 2, fullRange: true } },
+    { name: 'Dub bass: round tines on a 30 L box', p: { fullRange: true, thick: 2.5, box: 30, hole: 100, thumb: 0.9, t60: 3, ring: false, pluck: 0.85 } },
+    { name: 'Log-drum bass: thick tines that stop dead', p: { t60: 0.5, damping: 0.2, thumb: 0.3, pluck: 0.6, thick: 2.5, box: 2, hole: 50, fullRange: true } },
+    { name: 'Stopped short: a dry part for two thumbs', p: { ring: false, t60: 0.9, thumb: 0.4, box: 3, hole: 60, thick: 1.8 } },
+    { name: 'Pocket kalimba: a glass-sized box', p: { box: 0.2, hole: 12, thick: 0.9, t60: 2.5, thumb: 0.25 } },
+    { name: 'Wah: a small box with a big hole', p: { cover: 0.85, hole: 100, box: 0.5, thick: 1.6, thumb: 0.3, t60: 5 } },
+    { name: 'Two bottle caps on a box kalimba', p: { buzz: 2 } },
+  ]),
+  ...under('African lamellaphones', [
+    { name: 'Mbira in its gourd: bottle caps buzzing', p: { buzz: 8, box: 14, hole: 100, thick: 1.7, thumb: 0.12, fullRange: true } },
+    { name: 'The mbira played softly: the caps lie still', p: { buzz: 5, box: 6, hole: 90, thick: 1.4, t60: 8, velocity: 0.15 } },
+    { name: 'Likembe: a small carved box, iron rattles', p: { box: 0.8, hole: 12, buzz: 2, thick: 1, thumb: 0.2, back: 0.6 } },
+    { name: 'Ilimba of the Gogo: tuned to the harmonics', p: { box: 4.5, buzz: 1, thick: 1.4, t60: 10, thumb: 0.3, temperament: 'custom', cents2: 3.91, cents4: -13.69, cents6: -48.68, cents7: 1.96, cents8: 40.53, cents10: -31.17, cents11: -11.73 } },
+  ]),
+  ...under('Bass boxes', [
+    { name: 'Marimbula (bass box)', p: { box: 25, hole: 90, thick: 2.5, t60: 10, fullRange: true } },
+    { name: 'Rumba box: thumped with soft fingertips', p: { box: 30, hole: 100, thick: 2.5, t60: 3, thumb: 2, pluck: 0.95, fullRange: true } },
+    { name: 'Rattling bass: eight caps on a big box', p: { buzz: 8, thick: 2.5, box: 10, hole: 60, t60: 4, fullRange: true, thumb: 0.3 } },
+    { name: 'Saw blades on a crate: a home-made marimbula', p: { box: 30, hole: 100, thick: 0.65, t60: 5, buzz: 4, back: 0.5, fullRange: true } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Music box: a steel comb, plucked at the tips', p: { back: 0, thumb: 0.05, pluck: 0.98, thick: 0.7, box: 0.35, hole: 0, t60: 5, damping: 0.5, fullRange: true } },
+    { name: 'No box: tines on a plain board', p: { box: 0.2, hole: 0, thumb: 0.15, t60: 9 } },
+    { name: 'A 0.2-litre box: thin and bright', p: { box: 0.2, hole: 15, thumb: 0.2 } },
+    { name: 'Eight caps on a small box: every note rattles', p: { buzz: 8, thick: 2.5, box: 0.5, hole: 60 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Clamped at the bridge: overtone at 6.27', p: { back: 0, thumb: 0.1, pluck: 0.55, damping: 0.4 } },
+    { name: 'Back as long as the front: 9th harmonic', p: { back: 1, thumb: 0.1, pluck: 0.736, damping: 0.3 } },
+    { name: 'Overtone at the double octave (1 : 4)', p: { back: 1.458, thumb: 0.08, pluck: 0.76, damping: 0.4, t60: 8 } },
+    { name: 'Overtone two octaves and a third up (1 : 5)', p: { back: 1.237, thumb: 0.08, pluck: 0.77, damping: 0.4, t60: 8 } },
+    { name: 'Plucked near the bridge: bright overtones', p: { pluck: 0.4, thumb: 0.15, damping: 0.4 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Overtones that never fade: a pocket gong', p: { damping: 0, pluck: 0.35, thumb: 0.1, back: 0.4 } },
+    { name: 'Thirty seconds of one note', p: { t60: 30, thumb: 1, damping: 0.2, pluck: 0.95, box: 2, hole: 50 } },
+  ]),
 ];

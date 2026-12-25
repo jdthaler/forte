@@ -96,32 +96,66 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0.6}, {p::strikeAngle, 11.25}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0.6}, {p::strikeAngle, 0}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 1}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 4}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 6}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strikeHeight, 0.33}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::distance, 300}, {p::room, 0.3}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::distance, 10}, {p::room, 0.08}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 1}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::speedMax, 3.8}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}, {p::asym, 0.6}, {p::strikeAngle, 11.25}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1.5}, {p::clapMass, 8}, {p::asym, 0}, {p::eta, 0.00005}, {p::speedMax, 4}, {p::strikeHeight, 0.12}, {p::distance, 15}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}, {p::hardness, 3}, {p::asym, 0}, {p::strikeHeight, 0.09}, {p::eta, 0.00015}, {p::speedMax, 3}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::clapMass, 8}, {p::hardness, 3}, {p::strikeHeight, 0.13}, {p::eta, 0.0001}, {p::asym, 0.35}, {p::strikeAngle, 22.5}, {p::speedMax, 3.5}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strikeHeight, 0.04}, {p::clapMass, 0.5}, {p::speedMax, 3}, {p::hardness, 210}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.002}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::venue, 4}, {p::room, 0.8}, {p::distance, 100}, {p::hardness, 25}, {p::speedMax, 4}, {p::clapMass, 5}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::temperament, 1}, {p::pitch, 1}, {p::distance, 100}, {p::room, 0.2}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 0.35}, {p::asym, 0.8}, {p::strikeAngle, 11.25}, {p::temperament, 1}, {p::pitch, 1}, {p::distance, 60}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 1}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 1.5}, {p::distance, 60}, {p::speedMax, 2.5}, {p::historic, 0.6}, {p::asym, 1.5}, {p::strikeAngle, 22.5}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 1}, {p::asym, 1.5}, {p::clapMass, 4}, {p::distance, 25}, {p::speedMax, 3}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}, {p::asym, 0.6}, {p::strikeAngle, 11.25}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0.6}, {p::strikeAngle, 11.25}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0.6}, {p::strikeAngle, 0}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::clapMass, 6}, {p::hardness, 30}, {p::speedMax, 2.5}, {p::distance, 40}, {p::room, 0.3}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 4}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 6}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 1}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1.5}, {p::clapMass, 5}, {p::speedMax, 3}, {p::distance, 25}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1}, {p::clapMass, 8}, {p::speedMax, 3}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::distance, 300}, {p::room, 0.3}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0}, {p::around, 90}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0}, {p::around, 45}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0}, {p::around, 22.5}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strikeHeight, 0.45}, {p::asym, 0.1}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strikeHeight, 0.22}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 3}, {p::strikeAngle, 15}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 1.2}, {p::strikeAngle, 22.5}};
 inline const Preset kPresets[] = {
   {"Concert carillon: minor-third bells, iron clappers", kPreset0, 2},
-  {"Major-third bells (Eijsbouts–Eindhoven)", kPreset1, 3},
-  {"Warbling bells: uneven walls, struck between the nominal’s axes", kPreset2, 4},
-  {"The same bells struck on an axis: no warble", kPreset3, 4},
-  {"Historic bells, never tuned", kPreset4, 3},
-  {"Soft clapper inserts", kPreset5, 3},
-  {"Heavy clappers", kPreset6, 3},
-  {"Struck high on the waist", kPreset7, 3},
-  {"Across the town square (300 m)", kPreset8, 4},
-  {"Under the tower (10 m)", kPreset9, 4},
-  {"Light clappers (1 kg): a thin, bright strike", kPreset10, 3},
-  {"Hard baton strokes: a brighter, shorter contact", kPreset11, 3},
-  {"Major-third bells, warbling", kPreset12, 5},
+  {"Choir of bells: a soft pad on round bells", kPreset1, 9},
+  {"Major-third bells, soft clappers: for chords", kPreset2, 8},
+  {"Bourdon: great bells to F2, heavy soft clapper", kPreset3, 10},
+  {"Tapped on the lip: thin and glassy", kPreset4, 6},
+  {"Lossy bronze: short notes, clean tunes", kPreset5, 3},
+  {"Heard inside the cathedral", kPreset6, 8},
+  {"Utrecht, 1664: Hemony bells in meantone", kPreset7, 6},
+  {"Utrecht before 1972: worn out of tune", kPreset8, 8},
+  {"Historic bells, never tuned", kPreset9, 3},
+  {"The great hour bell: play the low E", kPreset10, 8},
+  {"Russian zvon: bells left as they were cast", kPreset11, 7},
+  {"Major-third bells (Eijsbouts–Eindhoven)", kPreset12, 3},
+  {"Major-third bells, warbling", kPreset13, 5},
+  {"Warbling bells: struck between the nominal’s axes", kPreset14, 4},
+  {"The same bells struck on an axis: no warble", kPreset15, 4},
+  {"Bass bells down to a 19-tonne F2", kPreset16, 8},
+  {"Soft clapper inserts", kPreset17, 3},
+  {"Heavy clappers", kPreset18, 3},
+  {"Light clappers (1 % of the bell): thin, bright", kPreset19, 3},
+  {"Muffled for mourning: leather on the clappers", kPreset20, 6},
+  {"Muffled clappers: the hum, and little else", kPreset21, 5},
+  {"Across the town square (300 m)", kPreset22, 4},
+  {"Heard from the side (90°): octaves, no third", kPreset23, 4},
+  {"Heard from 45°: the hum and prime fall silent", kPreset24, 4},
+  {"Heard from 22.5°: the nominal falls silent", kPreset25, 4},
+  {"Struck high up: hum, prime and quint, 1 : 2 : 3", kPreset26, 4},
+  {"Struck at 22 % of the height: no prime", kPreset27, 3},
+  {"Uneven bells (3 %): every partial beats", kPreset28, 4},
+  {"The hum throbs while the nominal holds still", kPreset29, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::hardness}, {109, p::strikeHeight}, {111, p::clapMass}, {113, p::around}, {114, p::distance}};
@@ -140,7 +174,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Bronze bells tuned partial by partial; the note you hear, the strike note, is a virtual pitch made by partials an octave and more above it.", .auSubtype = "Carl",
     .vst3Id = {0x97, 0xf5, 0x65, 0xa1, 0xf0, 0xb1, 0x1e, 0x35, 0x6c, 0x30, 0x27, 0xfa, 0xa9, 0x44, 0xda, 0xc1},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 13,
+    .presets = kPresets, .presetCount = 30,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 41, .keyHi = 108, .compassLo = 48, .compassHi = 96, .compass = p::fullRange, .space = Space::none,
     .modWheel = -1, .modWheelMax = 0,

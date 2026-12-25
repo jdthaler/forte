@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 
@@ -59,18 +60,45 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'The Baschets’ cristal', p: {} },
-  { name: 'A light touch: the note takes its time', p: { press: 2.5 } },
-  { name: 'Pressing too hard: the tone crackles', p: { press: 120 } },
-  { name: 'Dry fingers: no grip', p: { wet: 0.2 } },
-  { name: 'Slow strokes: soft and pure', p: { stroke: 0.04 } },
-  { name: 'Fast strokes: loud and bright', p: { stroke: 0.25 } },
-  { name: 'Strokes toward you, lifting between', p: { strokes: 'down' } },
-  { name: 'One endless stroke', p: { strokes: 'endless' } },
-  { name: 'Rods low on their stems: two modes argue', p: { height: 0.3 } },
-  { name: 'Lossy stems: the rods stop with the finger', p: { loss: 0.006 } },
-  { name: 'The bare collector: no radiators, no whiskers', p: { radiator: 'bare', whiskers: 0 } },
-  { name: 'Cones only, no whiskers', p: { radiator: 'cones', whiskers: 0 } },
-  { name: 'The flame alone', p: { radiator: 'flame' } },
-  { name: 'Swaying whiskers: a sparkle in the highs', p: { sway: 1 } },
+  ...under('Voices to play', [
+    { name: 'The Baschets’ cristal', p: {} },
+    { name: 'Glass choir in a cathedral: no finger lifts', p: { strokes: 'endless', stroke: 0.14, press: 11, sway: 1, loss: 0.0003, radiator: 'cones', venue: 'cathedral', room: 0.6 } },
+    { name: 'Glass pad: one endless stroke, swaying wires', p: { strokes: 'endless', press: 5, loss: 0.0002, sway: 0.8, stroke: 0.07, room: 0.55, venue: 'cathedral' } },
+    { name: 'Glass bass: down to A0 on the cones', p: { fullRange: true, radiator: 'cones', stroke: 0.18, press: 9, whiskers: 0, loss: 0.002 } },
+    { name: 'Quick strokes, stopped short: for fast tunes', p: { strokes: 'down', stroke: 0.27, press: 5, loss: 0.004 } },
+    { name: 'Quick notes: rods that stop with the finger', p: { loss: 0.008, press: 16, stroke: 0.12, whiskers: 0 } },
+    { name: 'Rasp: firm fingers, the cones, no wires', p: { press: 25, stroke: 0.16, radiator: 'cones', whiskers: 0 } },
+    { name: 'Spectres: the flame alone, all halo', p: { radiator: 'flame', sway: 1, press: 4, loss: 0.0002, stroke: 0.16 } },
+    { name: 'Whole keyboard, down to A0', p: { fullRange: true, press: 12, stroke: 0.16 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'A light touch: the note takes its time', p: { press: 2.5 } },
+    { name: 'Slow strokes: soft and pure', p: { stroke: 0.04 } },
+    { name: 'Fast strokes: loud and bright', p: { stroke: 0.25 } },
+    { name: 'Two centimetres a second: a whisper', p: { stroke: 0.02, strokes: 'endless', radiator: 'cones', whiskers: 0, press: 5 } },
+    { name: 'Strokes toward you: each one a new start', p: { strokes: 'down', stroke: 0.2, loss: 0.004 } },
+    { name: 'Damp finger: half a second to catch', p: { wet: 0.45, press: 14, stroke: 0.08 } },
+    { name: 'Half-dry fingers pressed hard: a breathy rub', p: { wet: 0.35, press: 60, stroke: 0.15 } },
+    { name: 'A squeaky window: damp fingers, bare flame', p: { wet: 0.45, press: 60, stroke: 0.2, radiator: 'flame', loss: 0.004 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Low-loss stems: rods that ring for a minute', p: { loss: 0.0002, press: 6 } },
+    { name: 'Lossy stems, firm fingers: quick enough to dance', p: { loss: 0.01, press: 15, stroke: 0.15 } },
+    { name: 'The bare collector: no radiators, no whiskers', p: { radiator: 'bare', whiskers: 0 } },
+    { name: 'The flame alone', p: { radiator: 'flame' } },
+    { name: 'Flame and wires, fast strokes: metallic', p: { radiator: 'flame', stroke: 0.22, sway: 1, loss: 0.002 } },
+    { name: 'Flame and swaying whiskers: metal shimmer', p: { sway: 1, radiator: 'flame', stroke: 0.16, press: 25 } },
+    { name: 'Steel whiskers alone, swaying', p: { radiator: 'bare', sway: 1, stroke: 0.35, press: 20 } },
+    { name: 'A bright thread: no radiators, all the wires', p: { radiator: 'bare', sway: 1, stroke: 0.35, press: 14, loss: 0.0003 } },
+    { name: 'The bar and its wires: no cones, no flame', p: { radiator: 'bare', sway: 1, stroke: 0.25, press: 12 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Dry fingers: no grip', p: { wet: 0.2 } },
+    { name: 'Pressing too hard: the tone crackles', p: { press: 120 } },
+    { name: 'At half the limit: rich, and a semitone flat', p: { press: 50, strokes: 'endless' } },
+    { name: 'Far past the limit: a growl a fourth flat', p: { press: 300, stroke: 0.03 } },
+    { name: 'Pressed to the limit: every note drops a fifth', p: { press: 300, stroke: 0.06, loss: 0.004 } },
+    { name: 'Rods low on their stems: two modes argue', p: { height: 0.3 } },
+    { name: 'Split voices: rods clamped low, pressed hard', p: { height: 0.12, press: 80, stroke: 0.06 } },
+  ]),
 ];

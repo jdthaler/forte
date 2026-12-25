@@ -90,25 +90,49 @@ inline const ParamInfo kParams[p::count] = {
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
 inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::periodA4, 300}};
-inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::tbase, 12.5}, {p::gain, 40000}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::tbase, 8}, {p::gain, 1500}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::energy, 40}, {p::gain, 700}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::side, 3}, {p::gain, 1500}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::wire, 3000}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::periodA4, 0.5}, {p::gain, 2500}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::clamp, 80}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::clamp, 1.5}};
+inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::tbase, 15}, {p::gain, 100000}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::tbase, 7}, {p::gain, 2000}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::energy, 50}, {p::gain, 700}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::side, 3.8}, {p::gain, 2500}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::side, 1}, {p::gain, 1200}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::tbase, 7.8}, {p::wire, 5000}, {p::bias, 3.5}, {p::gain, 3000}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::tbase, 7.5}, {p::t0, 3.7}, {p::wire, 1500}, {p::bias, 1}, {p::gain, 2000}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::tbase, 7.6}, {p::wire, 2500}, {p::bias, 3.5}, {p::gain, 2500}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::tbase, 7.3}, {p::wire, 1500}, {p::bias, 6}, {p::gain, 3500}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::tbase, 7.2}, {p::wire, 2500}, {p::bias, 12}, {p::periodA4, 4}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::tbase, 8}, {p::wire, 5000}, {p::bias, 3.5}, {p::periodA4, 1.4}, {p::energy, 4}, {p::gain, 1700}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::side, 2}, {p::clamp, 60}, {p::wire, 50}, {p::gain, 15000}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::periodA4, 30}, {p::gain, 18000}};
+inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::wire, 3000}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::clamp, 80}};
+inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::clamp, 1.5}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::periodA4, 20}, {p::tbase, 8}, {p::gain, 3000}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::periodA4, 0.5}, {p::gain, 2500}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::tbase, 8}, {p::wire, 5000}, {p::gain, 3200}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::tbase, 8}, {p::wire, 5000}, {p::periodA4, 1.5}, {p::gain, 2300}};
 inline const Preset kPresets[] = {
   {"A CUORE crystal at 10 mK", kPreset0, 1},
   {"The real heater: a pulse every 300 s on A4", kPreset1, 2},
-  {"Warmer: 12.5 mK, quieter and darker", kPreset2, 3},
-  {"Colder: 8 mK, hot electrons", kPreset3, 3},
-  {"Big pulses: the thermistor saturates", kPreset4, 3},
-  {"Cuoricino’s small crystal (3 cm)", kPreset5, 3},
-  {"Long wires: a soft attack", kPreset6, 2},
-  {"Piled up: a pulse every 0.5 s on A4", kPreset7, 3},
-  {"Firm holders: the heat drains fast, short pulses", kPreset8, 2},
-  {"Loose holders: the heat lingers", kPreset9, 2},
+  {"CUORE’s first data, at 15 mK: dark and round", kPreset2, 3},
+  {"As cold as it goes, 7 mK: thin and sharp", kPreset3, 3},
+  {"A muon straight through: hard keys saturate", kPreset4, 3},
+  {"Cuoricino’s small crystal, 3 × 3 × 6 cm", kPreset5, 3},
+  {"Milan’s first crystal, 6 g, 1991: a glassy buzz", kPreset6, 3},
+  {"A choir’s “ah”: cold, on long wires", kPreset7, 5},
+  {"A darker “oh” for the left hand", kPreset8, 6},
+  {"Overtone singing: a whistle over any drone", kPreset9, 5},
+  {"A whistled “ee”: bright enough for a solo", kPreset10, 5},
+  {"Nasal lead: an edge at 4.4 kHz", kPreset11, 5},
+  {"Vowel bass: big pulses close together", kPreset12, 7},
+  {"Thin reed: a small crystal held tight", kPreset13, 5},
+  {"A pulse every 30 s on A4: a bright reed", kPreset14, 3},
+  {"Long wires: a soft attack", kPreset15, 2},
+  {"Firm holders: the heat drains fast, short pulses", kPreset16, 2},
+  {"Loose holders: the heat lingers", kPreset17, 2},
+  {"A pulse every 20 s on A4: a thin, bright buzz", kPreset18, 4},
+  {"Piled up: a pulse every 0.5 s on A4", kPreset19, 3},
+  {"8 mK, long wires: every pulse rings at 1.1 kHz", kPreset20, 4},
+  {"8 mK at half the speed-up: it rings at 550 Hz", kPreset21, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::periodA4}, {111, p::bias}, {113, p::clamp}, {114, p::tbase}};
@@ -127,7 +151,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key one of CUORE’s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note’s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.", .auSubtype = "Cuor",
     .vst3Id = {0x53, 0x18, 0x60, 0xe8, 0x14, 0xce, 0xef, 0xce, 0xef, 0x4a, 0x64, 0xcd, 0x4e, 0xf8, 0xfb, 0x04},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 10,
+    .presets = kPresets, .presetCount = 22,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::tbase, .modWheelMax = 14,

@@ -49,7 +49,7 @@ function push() {
 const collisions = () => cat(...[0.45, 0.25, 0.12].map((contact) => play(P({ contact }), 3.6, note(0.05, 40, 2.8))));
 
 // The same three avalanches through the other theory: a layered dune's waveguide, then a leaky one.
-const layer = () => cat(play(preset('A layered dune'), 6, [...note(0.05, 43, 2.4), ...note(2.8, 43, 2.4, 0.4)]), play(preset('A leaky layer'), 3.4, note(0.05, 43, 2.4)));
+const layer = () => cat(play(P({ theory: 'layer' }), 6, [...note(0.05, 43, 2.4), ...note(2.8, 43, 2.4, 0.4)]), play(preset('A leaky layer'), 3.4, note(0.05, 43, 2.4)));
 
 // Let go: the song holds as the sand slows, breaks up, and stops; then a long avalanche, slow to stop.
 const stopping = () => cat(play(P(), 3.6, note(0.05, 42, 2)), play(preset('A long avalanche'), 6, note(0.05, 42, 2)));

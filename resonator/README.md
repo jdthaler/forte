@@ -190,7 +190,7 @@ whose string then rings on by itself while its key is held.
   green trace settles in a fraction of a second.
 * **Harmonics.** *Octave harmonic* and *Twelfth, no fundamental* play a
   partial alone; *Two partials locked* holds two. Try the 5th harmonic below
-  middle C, or *4th harmonic on its node (C4)*: the coil sits on that
+  middle C, or *4th harmonic: C4 falls silent, on its node*: the coil sits on that
   partial's node and it barely speaks, while the keys either side of middle C
   find it.
 * **Struck, then sustained.** The hammer gives the attack and the coil keeps

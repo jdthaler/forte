@@ -65,16 +65,16 @@ function lines() {
 function motor() {
   const ev = note(0, 72, 7.5, 0.8);
   ev.push(...chord(1.5, [36, 43, 48, 52, 55, 60, 64, 67], 3.5, 1));
-  return play(preset('A struggling motor', { ...stops('a', [8, 8, 7, 7, 6, 6, 5, 5]), ...stops('m', [8, 8, 7, 7, 6, 6, 5, 5]) }), 8.5, ev);
+  return play(P({ droop: 40, flywheel: 0.8, ...stops('a', [8, 8, 7, 7, 6, 6, 5, 5]), ...stops('m', [8, 8, 7, 7, 6, 6, 5, 5]) }), 8.5, ev);
 }
 
 // A bass line with no ground tone on the buses: the receivers' magnets square the flux and make
 // it, the phantom low note Hope-Jones heard (Weidenaar, p. 104).
-const resultant = () => play(preset('Harmonics without'), 6.5, [36, 36, 43, 41, 40, 38, 35, 36].flatMap((k, i) => note(0.05 + 0.7 * i, k, 0.62, 0.9)));
+const resultant = () => play(P({ a1: 0, m1: 0, a2: 8, m2: 8, a3: 7, m3: 7, a4: 6, m4: 6, a5: 5, m5: 5, a6: 4, m6: 4, a7: 0, m7: 0, a8: 3, m8: 3, magnet: 40 }), 6.5, [36, 36, 43, 41, 40, 38, 35, 36].flatMap((k, i) => note(0.05 + 0.7 * i, k, 0.62, 0.9)));
 
 // Short notes with a long L/R: every relay's closing leaves its winding's offset to die away, the
 // thump the 1906 listeners complained of.
-const thumps = () => play(preset('Heavy thumps'), 4.5, [36, 40, 43, 48, 43, 40, 36].flatMap((k, i) => note(0.05 + 0.55 * i, k, 0.22, 0.9)));
+const thumps = () => play(P({ tau: 25, keyTouch: 0 }), 4.5, [36, 40, 43, 48, 43, 40, 36].flatMap((k, i) => note(0.05 + 0.55 * i, k, 0.22, 0.9)));
 
 const demos = [
   ['01-a-tune-in-telharmonic-hall', tune],

@@ -28,7 +28,7 @@ So a wind harp sings a string’s harmonics, not its fundamental: here every str
   {
     title: 'A gusty evening',
     views: ['Spectrogram', 'Lock-in map'],
-    preset: 'A gusty evening: strings flicker between harmonics',
+    preset: 'A gusty evening: the notes swell and fade',
     play: [chord('C4 G4 E5', { dur: 10 })],
     text: `Real wind gusts. A string near the edge of a lock-in band **drops out** when a gust carries the wind past it and back in when it returns: notes flicker and hop, and between locks the faint aeolian tone slides with the wind.
 
@@ -37,7 +37,7 @@ That unpredictability is the wind harp’s ghostly charm, much loved by the Roma
   {
     title: 'Kircher’s harp',
     views: ['Spectrum', 'Lock-in map'],
-    preset: 'Kircher’s harp: unison strings, gauges differ',
+    preset: 'Kircher’s harp: one note’s harmonics',
     play: [chord('C4 E4 G4 C5 E5', { dur: 8 })],
     text: `Athanasius Kircher described the aeolian harp in 1650: strings all **tuned to one note**, but of different gauges. In one wind, the thinner strings shed faster and lock onto higher harmonics of the same fundamental.
 

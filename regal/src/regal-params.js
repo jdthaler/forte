@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pa = (v) => `${v.toFixed(0)} Pa (${(v / 9.81).toFixed(0)} mm of water)`;
 const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
@@ -84,18 +85,56 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Regal 8′: short brass resonators', p: {} },
-  { name: 'Charon’s regal: 8′ and 4′ (Monteverdi, Orfeo)', p: { regal4: true } },
-  { name: 'Full regal: Sordun 16′, 8′ and 4′', p: { regal16: true, regal4: true } },
-  { name: 'Funnel regal (Trichterregal): open and bright', p: { resonator: 'funnel' } },
-  { name: 'Apple regal (Apfelregal): capped and muffled', p: { resonator: 'apple' } },
-  { name: 'Bare shallots: the tongues alone', p: { resonator: 'none' } },
-  { name: 'Tremulant: the wind pulses', p: { tremulant: true } },
-  { name: 'Leathered shallots: soft and round', p: { facing: 'leather' } },
-  { name: 'Much curve: loud and brassy', p: { curve: 1.2 } },
-  { name: 'Little curve: a thin, quiet buzz', p: { curve: 0.3 } },
-  { name: 'Strong wind: loud, brassy and sharp', p: { pressure: 950 } },
-  { name: 'Gentle wind: slow to speak, the treble shy', p: { pressure: 450 } },
-  { name: 'Long resonators: darker, more nasal', p: { resLength: 1.6 } },
-  { name: 'Steady blower: no bellows to sink or shake', p: { bellows: 'blower' } },
+  ...under('Voices to play', [
+    { name: 'Regal 8′: short brass resonators', p: {} },
+    { name: 'Brass section: leathered funnels, 16′ and 8′', p: { regal16: true, resonator: 'funnel', facing: 'leather', bellows: 'blower' } },
+    { name: 'Muted horns: leathered apples, 16′ and 8′', p: { regal16: true, resonator: 'apple', facing: 'leather' } },
+    { name: 'Reed bass: the Sordun 16′ alone', p: { regal8: false, regal16: true } },
+    { name: 'Street organ: funnels and a quick tremulant', p: { resonator: 'funnel', regal4: true, facing: 'leather', tremulant: true, tremRate: 6.5 } },
+    { name: 'Fuzz: 16′ and 8′ on bare shallots, strong wind', p: { regal16: true, resonator: 'none', pressure: 950, bellows: 'blower' } },
+    { name: 'Leathered apple regal: a muffled hum', p: { facing: 'leather', resonator: 'apple' } },
+    { name: 'Hollow octaves: 16′ and 4′ with nothing between', p: { regal8: false, regal16: true, regal4: true, resonator: 'apple', facing: 'leather' } },
+    { name: 'Little voice: the 4′ on leather, no resonators', p: { regal8: false, regal4: true, resonator: 'none', facing: 'leather' } },
+    { name: 'Bees in a box: bare 4′ tongues, hardly curved', p: { regal8: false, regal4: true, resonator: 'none', curve: 0.3 } },
+  ]),
+  ...under('Regals great and small', [
+    { name: 'Bible regal: bare reeds that fold into a book', p: { resonator: 'none', pressure: 850, pitch: 466, temperament: 'meantone' } },
+    { name: 'Regal 8′ and 4′: brighter, singing', p: { regal4: true } },
+    { name: 'Charon’s regal: a growl at Hades (Orfeo, 1607)', p: { resonator: 'funnel', regal16: true, pitch: 466, temperament: 'meantone', venue: 'recital' } },
+    { name: 'Great court regal: 16′, 8′ and 4′ in meantone', p: { regal16: true, regal4: true, pitch: 466, temperament: 'meantone', venue: 'recital' } },
+    { name: 'Full regal: Sordun 16′, 8′ and 4′', p: { regal16: true, regal4: true } },
+    { name: 'Vox humana: capped reeds and a slow tremulant', p: { resonator: 'apple', tremulant: true, tremRate: 4.5 } },
+    { name: 'Rankett 16′: a humming bass (Compenius, 1610)', p: { regal8: false, regal16: true, resonator: 'apple', temperament: 'meantone' } },
+    { name: 'Klein Regal 4′ alone: a tune an octave up', p: { regal8: false, regal4: true, temperament: 'meantone' } },
+    { name: 'Sordun 16′ alone, leathered: a soft bassoon', p: { regal8: false, regal16: true, facing: 'leather' } },
+    { name: 'Funnels at 8′ and 4′: a small brass band', p: { resonator: 'funnel', regal4: true, pressure: 775 } },
+  ]),
+  ...under('What sits on the reed', [
+    { name: 'Funnel regal (Trichterregal): open and bright', p: { resonator: 'funnel' } },
+    { name: 'Apple regal (Apfelregal): capped and muffled', p: { resonator: 'apple' } },
+    { name: 'Bare shallots: the tongues alone', p: { resonator: 'none' } },
+    { name: 'Long resonators: darker, more nasal', p: { resLength: 1.6 } },
+    { name: 'Long funnels: a formant near the 3rd harmonic', p: { resonator: 'funnel', resLength: 1.7 } },
+    { name: 'Short funnels: a formant near the 7th harmonic', p: { resonator: 'funnel', resLength: 0.6 } },
+    { name: 'Regal 4′ alone, on capped balls', p: { regal8: false, regal4: true, resonator: 'apple' } },
+    { name: 'Full regal on funnels: 16′, 8′ and 4′', p: { regal16: true, regal4: true, resonator: 'funnel' } },
+  ]),
+  ...under('Wind and pallets', [
+    { name: 'Tremulant: the wind shakes the pitch', p: { tremulant: true } },
+    { name: 'Slow tremulant on leather: the pitch rocks', p: { tremulant: true, tremRate: 3, facing: 'leather', regal4: true, bellows: 'blower' } },
+    { name: 'Bleating: the tremulant at nine beats a second', p: { tremulant: true, tremRate: 9, regal4: true, resLength: 0.6 } },
+    { name: 'Underworld: Sordun 16′, capped, a slow tremulant', p: { regal8: false, regal16: true, resonator: 'apple', tremulant: true, tremRate: 3, venue: 'cathedral', room: 0.6 } },
+    { name: 'Strong wind: loud and brassy', p: { pressure: 950 } },
+    { name: 'Gentle wind: slow to speak, the treble shy', p: { pressure: 450 } },
+    { name: 'Steady blower: hold a chord, nothing shakes', p: { bellows: 'blower' } },
+  ]),
+  ...under('The tongue cutter’s bench', [
+    { name: 'Leathered shallots: soft and round', p: { facing: 'leather' } },
+    { name: 'Much curve: loud and brassy', p: { curve: 1.2 } },
+    { name: 'Little curve: a thin, quiet buzz', p: { curve: 0.3 } },
+    { name: 'Heavy tongues on leather: dark and slow', p: { thickness: 1.4, facing: 'leather' } },
+    { name: 'Thin tongues on bare brass: quick and light', p: { thickness: 0.7 } },
+    { name: 'Bare leathered shallots: a soft purr', p: { resonator: 'none', facing: 'leather' } },
+    { name: 'Meantone regal on leather: thirds that settle', p: { temperament: 'meantone', regal4: true, facing: 'leather' } },
+  ]),
 ];

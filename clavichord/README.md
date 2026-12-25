@@ -186,9 +186,9 @@ cannot sound together.
 
 ### 7. The 4′ strings
 
-*4′ strings in the bass* adds a third string to each course up to e, an
-octave up, on its own bridge at half the speaking length and struck by the
-same tangent, as on some of Hieronymus Albrecht Hass's large clavichords.
+*4′ strings in the bass* (the preset *After Hass, Hamburg 1743*) adds a
+third string to each course up to e, an octave up, on its own bridge at half
+the speaking length and struck by the same tangent, as on some of Hieronymus Albrecht Hass's large clavichords.
 
 It is tuned to its pair, a beatless octave: its fundamental where the
 pair's second partial would be on a rigid nut. The tangent they share then

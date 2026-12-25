@@ -37,7 +37,7 @@ The second note is a concert grand’s long bass string: round and nearly harmon
   {
     title: 'Two strings, two decays',
     views: ['Spectrogram'],
-    preset: 'Weinreich: one string, tilted bridge, soundboard',
+    preset: 'One string, two decays: Weinreich’s aftersound',
     set: { tilt: 0 },
     play: [note('C4', { dur: 4.5, vel: 0.7 }), { at: 4.5, set: { stringing: 'cp70', detune: 1.5, tilt: 10 } }, note('C4', { at: 4.6, dur: 5, vel: 0.7 })],
     text: `One string, struck square on, decays as a single exponential. Two strings a hair out of tune share the bridge: at first they swing together and give energy to it fast (a **prompt** sound), then, as they drift out of phase, the part where they oppose each other hardly moves the bridge and rings on (the **aftersound**).

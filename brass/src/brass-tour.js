@@ -37,7 +37,7 @@ Loud brass is not just louder brass: its treble comes from the air in the tube i
   {
     title: 'A cone stays mellow',
     views: ['Horn', 'Spectrum'],
-    preset: 'Flugelhorn: the cone stays mellow',
+    preset: 'Flugelhorn fortissimo: mostly cone, mellow',
     play: [note('B♭4', { dur: 2.2, vel: 1 }), { at: 2.4, set: { horn: 'trumpet' } }, note('B♭4', { at: 2.6, dur: 2.2, vel: 1 })],
     text: `A **flugelhorn** widens almost all the way from the mouthpiece; a **trumpet** keeps a long narrow cylinder. In a widening bore the loud wave spreads out and weakens before it can steepen, so the flugelhorn stays **round** at a fortissimo that makes the trumpet blaze.
 

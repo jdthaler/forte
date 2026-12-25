@@ -42,7 +42,7 @@ In the spectrogram a trill is a row of identical marks. The last note trills at 
   {
     title: 'Sweeps: the tension moves',
     views: ['Spectrogram', 'Pressure and tension'],
-    preset: 'Upsweeps',
+    preset: 'Upsweeps: the tension climbs in each syllable',
     play: [note('G5', { dur: 3, vel: 0.85 }), { at: 3.2, set: { syllable: 'down' } }, note('C6', { at: 3.3, dur: 3, vel: 0.85 }), { at: 6.5, set: { syllable: 'warble', rate: 9, sweep: 0.35 } }, note('E5', { at: 6.6, dur: 3, vel: 0.85 })],
     text: `The syringeal muscles stretch the labia as the breath goes, so a syllable can slide: the dot moves sideways across the plane while it sings. Gardner, Mindlin and colleagues (2001) rebuilt whole canary songs from such simple paths, one per syllable type: here upsweeps, downsweeps, then a warble that rocks the tension on one breath.`,
   },

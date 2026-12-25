@@ -12,6 +12,7 @@ import { wheelValue, slideValue, controllersOf, controlled } from '../shared/mid
 import { bendRatio } from '../shared/mpe.js';
 import { byId } from '../shared/registry.js';
 import { slideOf } from '../shared/expression.js';
+import { choosePreset } from '../shared/presets.js';
 
 const R = new URL('../', import.meta.url);
 
@@ -33,8 +34,7 @@ export const defaultsOf = (I) => ({ ...Object.fromEntries(paramsOf(I).map((p) =>
 // Parameters after choosing preset i from P (the shell's rule: defaults, then the kept
 // parameters, then the preset's own values).
 export function withPreset(I, i, P = defaultsOf(I)) {
-  const keep = Object.fromEntries((I.keep || []).map((k) => [k, P[k]]));
-  return { ...defaultsOf(I), ...keep, ...I.presets[i].p };
+  return choosePreset(I, I.presets[i], P, defaultsOf(I)).P;
 }
 
 // One instrument, played block by block (128 samples, like the AudioWorklet).

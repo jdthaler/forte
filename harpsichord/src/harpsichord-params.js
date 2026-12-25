@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const mm = (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} mm`;
 
@@ -123,26 +124,66 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Two 8′s coupled (front and back)', p: {} },
-  { name: 'Front 8′ alone: plucked near the nut, bright', p: { manual: 'upper', back8: false } },
-  { name: 'Back 8′ alone: plucked further in, round', p: { coupler: false, front8: false } },
-  { name: 'Full: 8′ 8′ 4′ coupled', p: { four: true } },
-  { name: '4′ alone: its own strings, an octave up', p: { coupler: false, back8: false, front8: false, four: true } },
-  { name: 'Lute row: plucked 12 mm from the nut', p: { manual: 'upper', front8: false, lute: true } },
-  { name: 'Buff stop: leather on the back 8′', p: { coupler: false, front8: false, buff: true } },
-  { name: 'Quill plectra', p: { material: 'quill' } },
-  { name: 'Light voicing: soft plectra, little overlap', p: { stiff: 1000, overlap: 0.35 } },
-  { name: 'Heavy voicing: stiff plectra, deep overlap', p: { stiff: 4000, overlap: 0.9 } },
-  { name: 'Back 8′ plucked at the middle (c²): no even partials', p: { coupler: false, front8: false, xBack: 178 } },
-  { name: 'Baroque pitch, ¼-comma meantone', p: { pitch: 415, temperament: 'meantone' } },
-  { name: 'Without the soundboard (bridge force)', p: { soundboard: false } },
-  { name: 'Virginal: muselar, plucked near the middle', p: { build: 'muselar' } },
-  { name: 'Virginal: spinett, plucked near one end', p: { build: 'spinett' } },
-  { name: 'Muselar with the arpichordium: buzzing bass', p: { build: 'muselar', hooks: true } },
-  { name: 'Muselar with the buff: a pizzicato virginal', p: { build: 'muselar', buff: true } },
-  { name: 'Spinett, quill plectra, ¼-comma meantone', p: { build: 'spinett', material: 'quill', pitch: 415, temperament: 'meantone' } },
-  { name: 'Lute-harpsichord: two gut 8′s coupled', p: { build: 'lauten' } },
-  { name: 'Lute-harpsichord: gut and the brass 4′', p: { build: 'lauten', four: true } },
-  { name: 'Lute-harpsichord with the buff: like a theorbo', p: { build: 'lauten', coupler: false, front8: false, buff: true } },
-  { name: 'Lute-harpsichord: lute row on gut', p: { build: 'lauten', manual: 'upper', front8: false, lute: true } },
+  ...under('Voices to play', [
+    { name: 'Two 8′ stops coupled: the usual sound', p: {} },
+    { name: 'Continuo for a singer: light quill, A = 415', p: { material: 'quill', coupler: false, front8: false, stiff: 1600, overlap: 0.5, pitch: 415, temperament: 'vallotti' } },
+    { name: 'Twelve-string: 8′ 8′ 4′ loosely tuned', p: { four: true, detune: 8, loss: 0.4, damper: 0.2, xFour: 80 } },
+    { name: 'Muted lute row: a funky, clipped chop', p: { manual: 'upper', front8: false, lute: true, buff: true, soundboard: false, stiff: 5000, overlap: 1, damper: 3 } },
+    { name: 'Electric harpsichord: strings into a pickup', p: { soundboard: false, four: true, detune: 4, loss: 0.5, stiff: 3500 } },
+    { name: 'Walking bass: muselar, buffed and heavy', p: { build: 'muselar', buff: true, stiff: 4500, overlap: 0.9, jackLine: 80, fullRange: true } },
+    { name: 'Gut harp: plucked at the middle, left to ring', p: { build: 'lauten', coupler: false, front8: false, xBack: 170, loss: 0.3, damper: 0.1, sympathy: 0.8 } },
+  ]),
+  ...under('Stops and registrations', [
+    { name: 'Full: 8′ 8′ 4′ coupled', p: { four: true } },
+    { name: 'Front 8′ alone: plucked near the nut, bright', p: { manual: 'upper', back8: false } },
+    { name: 'Back 8′ alone: plucked further in, round', p: { coupler: false, front8: false } },
+    { name: '4′ alone: its own strings, an octave up', p: { coupler: false, back8: false, front8: false, four: true } },
+    { name: 'Lute row: plucked 12 mm from the nut', p: { manual: 'upper', front8: false, lute: true } },
+    { name: 'Buff stop: leather on the back 8′', p: { coupler: false, front8: false, buff: true } },
+    { name: 'C. P. E. Bach, 1747: buffed 8′ with the 4′', p: { coupler: false, front8: false, buff: true, four: true } },
+    { name: 'Lute row and 4′: nasal, with an octave above', p: { lute: true, front8: false, back8: false, four: true } },
+    { name: '4′ plucked close to its nut: tiny and bright', p: { coupler: false, back8: false, front8: false, four: true, xFour: 20 } },
+    { name: 'Quill plectra', p: { material: 'quill' } },
+    { name: 'Light voicing: soft plectra, little overlap', p: { stiff: 1000, overlap: 0.35 } },
+    { name: 'Heavy voicing: stiff plectra, deep overlap', p: { stiff: 4000, overlap: 0.9 } },
+  ]),
+  ...under('Schools and makers', [
+    { name: 'Antwerp single: one 8′ and the 4′', p: { back8: false, four: true, material: 'quill', pitch: 415, temperament: 'meantone' } },
+    { name: 'German, about 1630: 8′ with the nasal row', p: { back8: false, lute: true, material: 'quill', pitch: 466, temperament: 'meantone' } },
+    { name: 'Venetian harpsichord, 1531: plucked far in', p: { coupler: false, front8: false, xBack: 117, material: 'quill', temperament: 'meantone' } },
+    { name: 'French double, all stops, at A = 392', p: { four: true, material: 'quill', stiff: 2000, pitch: 392 } },
+    { name: 'French half voice: the upper manual alone', p: { manual: 'upper', back8: false, material: 'quill', stiff: 1400, overlap: 0.4, pitch: 392 } },
+    { name: 'English double, all stops, at Handel’s pitch', p: { four: true, material: 'quill', stiff: 4000, overlap: 0.8, pitch: 422.5 } },
+    { name: 'Baroque pitch, ¼-comma meantone', p: { pitch: 415, temperament: 'meantone' } },
+  ]),
+  ...under('Virginals', [
+    { name: 'Virginal: muselar, plucked near the middle', p: { build: 'muselar' } },
+    { name: 'Virginal: spinett, plucked near one end', p: { build: 'spinett' } },
+    { name: 'Muselar with the arpichordium: buzzing bass', p: { build: 'muselar', hooks: true } },
+    { name: 'Muselar with the buff: a pizzicato virginal', p: { build: 'muselar', buff: true } },
+    { name: 'Antwerp spinett: quill, meantone, A = 415', p: { build: 'spinett', material: 'quill', pitch: 415, temperament: 'meantone' } },
+    { name: 'Venetian virginal, 1540: plucked a quarter along', p: { build: 'spinett', jackLine: 35, material: 'quill', temperament: 'meantone' } },
+    { name: 'Muselar like the one Vermeer painted', p: { build: 'muselar', hooks: true, material: 'quill', pitch: 415, temperament: 'meantone' } },
+    { name: 'Spinett with the arpichordium', p: { build: 'spinett', hooks: true } },
+    { name: 'Banjo virginal: plucked at the very end', p: { build: 'spinett', jackLine: -120, loss: 4, damper: 3, stiff: 3500 } },
+  ]),
+  ...under('Lute-harpsichords', [
+    { name: 'Lute-harpsichord: two gut 8′s coupled', p: { build: 'lauten' } },
+    { name: 'Lute-harpsichord, one stop: like a theorbo', p: { build: 'lauten', coupler: false, front8: false, pitch: 415 } },
+    { name: 'Lute-harpsichord: gut and the brass 4′', p: { build: 'lauten', four: true } },
+    { name: 'Lute-harpsichord to fool a lutenist', p: { build: 'lauten', coupler: false, front8: false, buff: true, four: true, pitch: 415 } },
+    { name: 'Lute-harpsichord with the buff: dry pizzicato', p: { build: 'lauten', coupler: false, front8: false, buff: true } },
+    { name: 'Lute-harpsichord: lute row on gut', p: { build: 'lauten', manual: 'upper', front8: false, lute: true } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'One string, two decays', p: { coupler: false, front8: false, loss: 0.25, side: 0.6 } },
+    { name: 'Back 8′ plucked at the middle: hollow', p: { coupler: false, front8: false, xBack: 178 } },
+    { name: 'Two 8′s 8 ¢ apart: a slow shimmer', p: { detune: 8 } },
+    { name: 'Rows 2 mm apart: slow keys ripple', p: { four: true, stagger: 2 } },
+    { name: 'No soundboard: the bridge alone, thin and dry', p: { soundboard: false } },
+    { name: 'Hollow virginal: odd partials that sing', p: { build: 'muselar', jackLine: 120, loss: 0.25, stiff: 2000, overlap: 0.7, side: 0 } },
+    { name: '4′ plucked 10 mm from its nut: glass', p: { coupler: false, back8: false, front8: false, four: true, xFour: 10, loss: 0.25 } },
+    { name: 'Buzzing drone: hooks on long-ringing strings', p: { build: 'spinett', hooks: true, loss: 0.25, damper: 0.15, sympathy: 1, jackLine: -60 } },
+    { name: 'Haunted: gut and brass that hardly stop', p: { build: 'lauten', detune: 8, loss: 0.25, side: 1, damper: 0.1, four: true, sympathy: 1 } },
+  ]),
 ];

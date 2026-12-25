@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const deg = (v) => `${v.toFixed(0)}°`;
 
@@ -80,15 +81,52 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Earth: a great megathrust quake', p: {} },
-  { name: 'Earth: heard on a gravimeter', p: { sensor: 'gravimeter', mwTop: 9.3, rupture: 1.5 } },
-  { name: 'Earth: a deep quake 640 km down (like Bolivia, 1994)', p: { mech: 'normal', depth: 640, lat: -13.8, strike: 300, mwTop: 9.0, distance: 80, azimuth: 20 } },
-  { name: 'Earth: at the antipode, every wave comes back', p: { distance: 179, azimuth: 0, mwTop: 8.6 } },
-  { name: 'Earth: an explosion heard 90° away (odd degrees silent)', p: { mech: 'explosion', distance: 90, depth: 10 } },
-  { name: 'Earth: twisting modes, heard sideways', p: { sensor: 'horizontal', mech: 'strikeslip', strike: 0, azimuth: 30, depth: 15, mwTop: 8.8 } },
-  { name: 'Earth, not turning: one tone each', p: { spin: 0 } },
-  { name: 'Earth spun up eight times', p: { spin: 8, lat: 60 } },
-  { name: 'Mars: a great marsquake', p: { planet: 'mars', depth: 40, distance: 70 } },
-  { name: 'Moon: a deep moonquake (900 km)', p: { planet: 'moon', mech: 'normal', depth: 900, distance: 90, mwTop: 8.5 } },
-  { name: 'Moon: a meteorite strikes', p: { planet: 'moon', mech: 'explosion', depth: 0, distance: 40 } },
+  ...under('Earth’s great quakes', [
+    { name: 'Earth: a great megathrust quake', p: {} },
+    { name: 'Earth: Chile 1960 on a gravimeter in California', p: { sensor: 'gravimeter', mwTop: 9.5, lat: -38.1, strike: 7, depth: 25, distance: 83, azimuth: 324 } },
+    { name: 'Earth: a deep quake 640 km down (like Bolivia, 1994)', p: { mech: 'normal', depth: 640, lat: -13.8, strike: 300, mwTop: 9.0, distance: 80, azimuth: 20 } },
+    { name: 'Earth: Sumatra 2004, a slow rupture', p: { mwTop: 9.2, rupture: 2.7, distance: 86, azimuth: 318, strike: 329, lat: 3.3 } },
+    { name: 'Earth: Tohoku 2011, heard sideways', p: { sensor: 'horizontal', lat: 37.5, strike: 203, depth: 20, distance: 82, azimuth: 329, rupture: 0.9 } },
+    { name: 'Earth: Indian Ocean 2012, plates sliding past', p: { mech: 'strikeslip', mwTop: 8.8, lat: 2.3, strike: 199, distance: 85, azimuth: 318, sensor: 'horizontal', rupture: 0.95 } },
+    { name: 'Earth: Alaska 1964, felt in California', p: { mwTop: 9.2, lat: 60.9, strike: 246, depth: 25, distance: 31, azimuth: 131, sensor: 'horizontal' } },
+  ]),
+  ...under('Mars and the Moon', [
+    { name: 'Mars: where its largest quake struck, 2022', p: { planet: 'mars', depth: 40, distance: 37, lat: -3, azimuth: 281 } },
+    { name: 'Mars: a crater 150 m wide, 24 December 2021', p: { planet: 'mars', mech: 'explosion', depth: 0, distance: 58.5, mwTop: 9, lat: 35, azimuth: 252 } },
+    { name: 'Moon: a deep moonquake (900 km)', p: { planet: 'moon', mech: 'normal', depth: 900, distance: 90, mwTop: 8.5 } },
+    { name: 'Moon: Apollo 13’s rocket stage strikes, 1970', p: { planet: 'moon', mech: 'explosion', depth: 0, distance: 4.5, lat: -3, mwTop: 8, sensor: 'vertical', azimuth: 93 } },
+    { name: 'Moon: the A1 nest, heard by Apollo 12', p: { planet: 'moon', mech: 'normal', depth: 867, distance: 18, lat: -15.7, mwTop: 8.5, azimuth: 47 } },
+    { name: 'Moon: a meteorite strikes', p: { planet: 'moon', mech: 'explosion', depth: 0, distance: 40, mwTop: 8.4 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'The Moon as a singing bowl: a soft, slow impact', p: { planet: 'moon', mech: 'explosion', depth: 0, rupture: 4, mwTop: 9.2 } },
+    { name: 'The Moon in wide stereo: twisting modes', p: { planet: 'moon', mech: 'strikeslip', depth: 60, sensor: 'horizontal', azimuth: 30, distance: 70, mwTop: 8.65 } },
+    { name: 'Felt mallets: a quake that takes its time', p: { rupture: 4, mwTop: 9.5, atten: 0.5 } },
+    { name: 'Mars as a drum: heavy losses, a slow break', p: { planet: 'mars', atten: 4, rupture: 3, mwTop: 9.4, mech: 'explosion', depth: 60, distance: 50 } },
+    { name: 'A shimmering gong: ten turns a day', p: { atten: 0.2, spin: 10, lat: 45, mwTop: 9, depth: 60 } },
+    { name: 'Glass: Mars on a seismometer, a sharp break', p: { planet: 'mars', sensor: 'vertical', rupture: 0.25, mwTop: 8.6, atten: 0.5, depth: 300 } },
+    { name: 'Bells: an Earth as dry as the Moon', p: { atten: 0.1, rupture: 2, spin: 0, mwTop: 8.95 } },
+    { name: 'Earth bell: a slow push, from the far side', p: { mech: 'explosion', distance: 180, mwTop: 9, rupture: 4, spin: 0, atten: 0.4 } },
+  ]),
+  ...under('Where you listen', [
+    { name: 'Earth: at the antipode, every wave comes back', p: { distance: 179, azimuth: 0, mwTop: 8.6 } },
+    { name: 'Earth: an asteroid’s blow, at its antipode', p: { mech: 'explosion', mwTop: 8.5, lat: 21.3, depth: 0, distance: 180 } },
+    { name: 'Earth: an explosion heard 90° away (odd degrees silent)', p: { mech: 'explosion', distance: 90, depth: 10 } },
+    { name: 'Earth: twisting modes, heard sideways', p: { sensor: 'horizontal', mech: 'strikeslip', strike: 0, azimuth: 30, depth: 15, mwTop: 8.8 } },
+    { name: 'On the note’s own nodal line (54.7°)', p: { mech: 'explosion', distance: 54.74, depth: 10, spin: 0 } },
+    { name: 'On the nodal line, turning: the note creeps in', p: { mech: 'explosion', distance: 54.74, depth: 10, spin: 0.15, lat: 0 } },
+    { name: 'Twisting modes alone: standing along the fault', p: { sensor: 'horizontal', mech: 'strikeslip', strike: 45, depth: 15, spin: 0, mwTop: 8.8 } },
+    { name: 'A crack on the Moon’s far side', p: { planet: 'moon', mech: 'explosion', depth: 0, distance: 180, sensor: 'vertical', atten: 4, mwTop: 8 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Earth, not turning: one tone each', p: { spin: 0 } },
+    { name: 'The slowest rupture: only the gravest tones', p: { mwTop: 9.5, rupture: 4 } },
+    { name: 'The quickest rupture, on a seismometer: a crack', p: { sensor: 'vertical', rupture: 0.25, mwTop: 9.2 } },
+    { name: 'A dry Earth: losses like the Moon’s', p: { atten: 0.15, mwTop: 8.9 } },
+    { name: 'A soft Earth: four times the losses', p: { atten: 4, mwTop: 9.3 } },
+  ]),
+  ...under('Beyond real planets', [
+    { name: 'A newborn Earth, a day under four hours', p: { spin: 6.35, lat: 60 } },
+    { name: 'A 2.4-hour day: tones that come in swarms', p: { spin: 10, lat: 60, atten: 0.3, mwTop: 9.3, rupture: 3 } },
+  ]),
 ];

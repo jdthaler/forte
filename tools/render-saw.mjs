@@ -19,7 +19,7 @@ const cat = (...parts) => [0, 1].map((c) => Float64Array.from(parts.flatMap((p) 
 // A slow tune on one saw: each key goes down just before the last lifts, so the bend slides the
 // note there, the saw's swoop; the knee's vibrato blooms on the long notes.
 function tune() {
-  const p = preset('One saw', { glide: 0.18 });
+  const p = P({ mode: 'saw', vibrato: 16, glide: 0.18 });
   const B = 0.5, line = [[64, 2], [69, 2], [72, 1], [71, 1], [69, 2], [76, 3], [74, 1], [72, 1], [71, 1], [69, 4]];
   const ev = [];
   let beat = 0;
@@ -49,7 +49,7 @@ const demos = [
   ['07-a-still-knee-then-a-shaking-one', () => pair(P({ vibrato: 0 }), P({ vibrato: 30, vibRate: 5 }), note(0.1, 67, 3.2, 0.6), 4)],
   ['08-pressing-harder-until-the-bow-bites', () => cat(
     play(P({ force: 1.7 }), 3, note(0.1, 64, 2.4, 0.5)), play(P(), 3, note(0.1, 64, 2.4, 0.5)),
-    play(preset('Pressing too hard'), 3, note(0.1, 64, 2.4, 0.8)))],
+    play(P({ force: 9, speed: 0.5 }), 3, note(0.1, 64, 2.4, 0.8)))],
 ];
 
 const only = process.argv.slice(2);

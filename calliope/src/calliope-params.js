@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const PSI = 6894.757;
 const kpa = (v) => `${(v / 1000).toFixed(0)} kPa (${(v / PSI).toFixed(0)} psi)`;
@@ -95,19 +96,52 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Riverboat calliope: 40 psi, warm whistles', p: {} },
-  { name: 'Just steamed up: cold whistles', p: { start: 'cold' } },
-  { name: 'Heard from the levee', p: { listen: 'levee' } },
-  { name: 'Across the river, a mile off', p: { listen: 'river' } },
-  { name: 'Five miles off on a dry day', p: { listen: 'miles', humidity: 25 } },
-  { name: 'Straight from a small boiler: chords sag', p: { boiler: 275790, water: 40, steaming: 0.15 } },
-  { name: 'A big boiler with steam to spare', p: { water: 2000, steaming: 5, line: 0.15 } },
-  { name: 'Narrow steam line: chords sag at once', p: { line: 0.03 } },
-  { name: 'Low steam: a gentle calliope (10 psi)', p: { pressure: 68948 } },
-  { name: 'High steam: louder (80 psi)', p: { pressure: 551580 } },
-  { name: 'Cold day, cooling bells', p: { airTemp: -5, held: 0.6 } },
-  { name: 'Quilled: valves part open', p: { travel: 0.2 } },
-  { name: 'Slow valves: every note slides up', p: { open: 150, close: 120 } },
-  { name: 'Raised bells: soft and slow to speak', p: { cutup: 1.3 } },
-  { name: 'Hissing steam', p: { noise: 3 } },
+  ...under('On the river', [
+    { name: 'Riverboat calliope: 40 psi, warm whistles', p: {} },
+    { name: 'The Mississippi Queen’s way: tuned at 15 psi', p: { pressure: 103400, boiler: 344700, cutup: 0.85 } },
+    { name: 'Summer evening on the levee: soft valves, 16 psi', p: { pressure: 110000, open: 60, close: 120, listen: 'levee' } },
+    { name: 'Heard from the levee', p: { listen: 'levee' } },
+    { name: 'Across the river, a mile off', p: { listen: 'river' } },
+    { name: 'Five miles off on a dry day', p: { listen: 'miles', humidity: 25 } },
+    { name: 'Winter morning on the levee: cold, out of tune', p: { start: 'cold', airTemp: -5, held: 0.4, listen: 'levee' } },
+    { name: 'Bass calliope: the scale carried down to A₀', p: { fullRange: true, open: 3, close: 4, water: 2000, steaming: 5, line: 0.15 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Softly: 20 psi, no hiss, gentle jets', p: { pressure: 137900, noise: 0.3, offset: 0.1, gain: 0.7, open: 25, close: 30 } },
+    { name: 'A flute choir of steam: 17 psi, centred lips', p: { pressure: 120000, cutup: 0.9, offset: 0.1, open: 25, close: 40, noise: 0.3 } },
+    { name: 'Steam lead: lips well off centre, a strong jet', p: { offset: 1.5, gain: 2, open: 3, cutup: 0.85 } },
+    { name: 'Tail of the circus parade: raw boiler steam', p: { pressure: 620500, boiler: 620500, water: 60, steaming: 0.2, noise: 2, held: 0.7, room: 0, offset: 0.8 } },
+    { name: 'Locomotive whistles, quilled', p: { travel: 0.35, open: 200, close: 200, noise: 2.5, wall: 0.003, gain: 1.5 } },
+    { name: 'Night train, a mile off: slow, half-open valves', p: { travel: 0.3, open: 140, close: 280, listen: 'river', fullRange: true } },
+    { name: 'Paper-thin bells on a cold day: notes swoop up', p: { wall: 0.0003, held: 0, airTemp: -5, start: 'cold' } },
+    { name: 'A great whistle a mile off, on slow valves', p: { fullRange: true, open: 200, close: 300, listen: 'river', travel: 0.5 } },
+  ]),
+  ...under('Steam and boiler', [
+    { name: 'Crystal Palace, 1859: the player rules the steam', p: { pressure: 68948, boiler: 1034000, water: 1000, steaming: 2, line: 0.12 } },
+    { name: 'High steam: louder (80 psi)', p: { pressure: 551580 } },
+    { name: 'Pressure pedal down on a 200 psi boiler', p: { raise: 1, boiler: 1400000 } },
+    { name: 'Five pounds of steam: soft, hollow and flat', p: { pressure: 35000, cutup: 0.6, noise: 0.3 } },
+    { name: 'Straight from a small boiler: chords sag', p: { boiler: 275790, water: 40, steaming: 0.15 } },
+    { name: 'The fire is out: chords use up the steam', p: { boiler: 200000, water: 10, steaming: 0.05 } },
+    { name: 'Abandoned fairground: cold bells, a dying boiler', p: { start: 'cold', held: 0.3, boiler: 275800, water: 25, steaming: 0.12, wall: 0.0015 } },
+    { name: 'A big boiler: full chords never sag', p: { water: 2000, steaming: 5, line: 0.15 } },
+    { name: 'Narrow steam line: chords sag at once', p: { line: 0.03 } },
+  ]),
+  ...under('At the valves', [
+    { name: 'Quilled: valves part open', p: { travel: 0.2 } },
+    { name: 'Slow valves: every note slides up', p: { open: 150, close: 120 } },
+    { name: 'Mostly steam: chuffs with hardly a note', p: { noise: 4, travel: 0.14, gain: 0.8, open: 3, close: 60 } },
+    { name: 'Hissing steam: leaky, windy whistles', p: { noise: 3 } },
+  ]),
+  ...under('Bells and lips', [
+    { name: 'Just steamed up: cold whistles', p: { start: 'cold' } },
+    { name: 'Thick bells from cold: ten seconds to pitch', p: { start: 'cold', wall: 0.004 } },
+    { name: 'Thin bells from cold: they swoop up to pitch', p: { start: 'cold', wall: 0.0003, held: 0 } },
+    { name: 'Cast bronze whistles, just steamed up', p: { wall: 0.004, held: 0.5, start: 'cold', noise: 1.6 } },
+    { name: 'Cold day, cooling bells', p: { airTemp: -10, held: 0, start: 'cold' } },
+    { name: 'Raised bells: soft and slow to speak', p: { cutup: 1.3 } },
+    { name: 'Jets turned up: raw, loud and piercing', p: { gain: 2.5, offset: 1.5, noise: 2, pressure: 551580 } },
+    { name: 'Centred lips, no hiss: nearly a pure tone', p: { gain: 0.4, noise: 0, offset: 0 } },
+    { name: 'Bells too high for the jet: steam and no note', p: { cutup: 1.6, noise: 4, gain: 0.4, open: 20, close: 60 } },
+  ]),
 ];

@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const depthFmt = (v) => (v < 1 ? `${(v * 100).toFixed(0)} cm` : v < 10 ? `${v.toFixed(2)} m` : `${v.toFixed(1)} m`);
 const atm = (v) => `${v.toFixed(2)} atm${v < 0.995 ? ' (partial vacuum)' : ''}`;
@@ -68,21 +69,54 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Brook: air bubbles 30 cm down in water', p: {} },
-  { name: 'Nozzles 20 m down: everything a major sixth up', p: { depth: 20 } },
-  { name: 'Partial vacuum (¼ atm): about an octave down', p: { pressure: 0.25 } },
-  { name: 'Helium: up less than √γ, and duller', p: { gas: 'helium' } },
-  { name: 'Argon: helium’s γ, but it stays adiabatic', p: { gas: 'argon' } },
-  { name: 'SF₆ (γ = 1.10): two semitones down', p: { gas: 'sf6' } },
-  { name: 'Glycerol: viscosity kills the treble', p: { liquid: 'glycerol' } },
-  { name: 'Shallow tank (10 cm): big bubbles rise in pitch as they surface', p: { depth: 0.1, rate: 2 } },
-  { name: '20 m down, kept in tune: bigger bubbles, same notes', p: { depth: 20, keepInTune: true } },
-  { name: 'Torrent: 30 bubbles a second, 6 % spread', p: { rate: 30, irregular: 1, spread: 6 } },
-  { name: 'Slow pinch-off (1 ms): the treble hardly rings', p: { snap: 1 } },
-  { name: 'Metronome: even bubbles, all the same size', p: { rate: 2.5, irregular: 0, spread: 0 } },
-  { name: 'Water vapour, a quarter atmosphere: ¾ of a semitone flatter', p: { pressure: 0.25, vapour: true } },
-  { name: 'Surface echo: the hydrophones hear the surface too', p: { echo: true } },
-  { name: 'Surface echo 20 m down: a slap after every bubble', p: { echo: true, depth: 20 } },
-  { name: 'Pressurised tank (4 atm): about an octave up', p: { pressure: 4 } },
-  { name: '90 % glycerol: thick, but the treble still rings', p: { liquid: 'gly90' } },
+  ...under('Voices to play', [
+    { name: 'Brook: air bubbles 30 cm down in water', p: {} },
+    { name: 'Water marimba: SF₆ bubbles, one a press', p: { gas: 'sf6', keepInTune: true, rate: 0.5, irregular: 0, spread: 0, snap: 0.02 } },
+    { name: 'Singing brook: SF₆, kept in tune', p: { gas: 'sf6', rate: 1.5, spread: 0.4, irregular: 0.6, depth: 0.5, keepInTune: true } },
+    { name: 'Water bass: SF₆ at 0.3 atm, an octave down', p: { gas: 'sf6', pressure: 0.297, rate: 1.5, irregular: 0, spread: 0, snap: 0.1 } },
+    { name: 'Argon stream: notes that run together', p: { gas: 'argon', keepInTune: true, rate: 9, irregular: 0.7, spread: 0.4, snap: 0.5 } },
+    { name: 'Tremolo: 16 even bubbles a second', p: { rate: 16, irregular: 0, spread: 0 } },
+    { name: 'Woodblock pulse: glycerol, four a second', p: { liquid: 'glycerol', keepInTune: true, rate: 4, irregular: 0, spread: 0, snap: 0.02 } },
+    { name: 'Swooping bubbles: SF₆ just under the surface', p: { depth: 0.12, keepInTune: true, gas: 'sf6', rate: 2.5, irregular: 0.6, spread: 5 } },
+    { name: 'Glass beads: helium at 4 atm, tiny and high', p: { gas: 'helium', pressure: 4, rate: 7, irregular: 0.6, spread: 4, snap: 0.02 } },
+  ]),
+  ...under('Brooks and drips', [
+    { name: 'Drips in a cave', p: { rate: 1.2, irregular: 1, spread: 0.5, venue: 'cathedral', room: 0.8 } },
+    { name: 'Dripping tap: a plink a second', p: { depth: 0.1, rate: 1, irregular: 0.05, spread: 0.8, snap: 0.02, velocity: 0.9 } },
+    { name: 'Metronome: 2.5 bubbles a second, dead even', p: { rate: 2.5, irregular: 0, spread: 0 } },
+    { name: 'Poisson bubbles: the metronome’s rate, at random', p: { rate: 2.5, irregular: 1, spread: 0 } },
+    { name: 'Torrent: 30 bubbles a second, 6 % spread', p: { rate: 30, irregular: 1, spread: 6 } },
+    { name: 'Rain on a pond: 40 a second, every size', p: { rate: 40, irregular: 1, spread: 15, depth: 0.15, snap: 0.02 } },
+    { name: 'Fizz: forty a second, every size, quick snaps', p: { rate: 40, irregular: 1, spread: 15, snap: 0.01, depth: 1 } },
+    { name: 'Air stone in a fish tank', p: { depth: 0.4, rate: 40, irregular: 0.2, spread: 3 } },
+    { name: 'Diver’s breath, 30 m down', p: { depth: 30, rate: 40, irregular: 1, spread: 12, echo: true } },
+    { name: 'Thick plops, like a mud pot', p: { liquid: 'glycerol', rate: 1.5, irregular: 1, spread: 15, depth: 0.1, snap: 0.3 } },
+  ]),
+  ...under('Gases and liquids', [
+    { name: 'Helium: up less than √γ, and duller', p: { gas: 'helium' } },
+    { name: 'Argon: helium’s γ, but it stays adiabatic', p: { gas: 'argon' } },
+    { name: 'SF₆ (γ = 1.10): two semitones down', p: { gas: 'sf6' } },
+    { name: 'SF₆: each bubble sings until it bursts', p: { gas: 'sf6', rate: 0.5, spread: 0, irregular: 0, depth: 0.6 } },
+    { name: 'Glycerol: viscosity kills the treble', p: { liquid: 'glycerol' } },
+    { name: '90 % glycerol: thick, but the treble still rings', p: { liquid: 'gly90' } },
+    { name: 'Glycerol, thinned air: slow, thick plops', p: { liquid: 'glycerol', gas: 'sf6', pressure: 0.25, rate: 1.5, irregular: 1, spread: 8 } },
+  ]),
+  ...under('Depth and pressure', [
+    { name: 'Nozzles 20 m down: everything a major sixth up', p: { depth: 20 } },
+    { name: '20 m down, kept in tune: bigger bubbles, same notes', p: { depth: 20, keepInTune: true } },
+    { name: 'Quarter of an atmosphere: about an octave down', p: { pressure: 0.25 } },
+    { name: 'Water vapour at ¼ atm: ¾ of a semitone flatter', p: { pressure: 0.25, vapour: true } },
+    { name: 'Four atmospheres: about an octave up', p: { pressure: 4 } },
+    { name: 'A brook under Everest’s air (⅓ atm)', p: { pressure: 0.33, vapour: true, rate: 3, spread: 3 } },
+    { name: 'Shallow tank (10 cm): notes climb as they rise', p: { depth: 0.1, rate: 2 } },
+    { name: 'Helium, 100 m down: high, dry ticks', p: { gas: 'helium', depth: 100, rate: 16 } },
+    { name: 'Helium at 62 m, SEALAB II’s depth', p: { depth: 62, gas: 'helium', echo: true, rate: 14 } },
+    { name: 'The lowest tank: SF₆ at a quarter atmosphere', p: { gas: 'sf6', pressure: 0.25, vapour: true, rate: 1 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Surface echo: the hydrophones hear the surface too', p: { echo: true } },
+    { name: 'Shallow tank with its echo: the bass cancels', p: { echo: true, depth: 0.2, rate: 4 } },
+    { name: 'Forty a second, dead even: a hum at 40 Hz', p: { rate: 40, irregular: 0, spread: 0, snap: 0.02 } },
+    { name: 'Slow pinch-off (1 ms): the treble hardly rings', p: { snap: 1 } },
+  ]),
 ];

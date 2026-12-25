@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 
@@ -63,15 +64,49 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Brass plate, the diagonals', p: {} },
-  { name: 'The cross', p: { figure: 1 } },
-  { name: 'A ring', p: { figure: 8 } },
-  { name: 'The star', p: { figure: 6 } },
-  { name: 'Glass plate (Chladni’s)', p: { material: 1, thickness: 2.5, ring: 4 } },
-  { name: 'Free plate, held at a node', p: { hold: 1 } },
-  { name: 'Finger lifted (modes fight)', p: { finger: false } },
-  { name: 'Bow wandering off the figure', p: { shift: 0.7 } },
-  { name: 'Heavy bow (rasp and jumps)', p: { force: 12 } },
-  { name: 'Light, slow bow', p: { force: 1.3, speed: 0.05 } },
-  { name: 'Thin steel, ringing', p: { material: 2, thickness: 0.8, ring: 3, hand: 1.5, force: 4 } },
+  ...under('Figures in the sand', [
+    { name: 'The diagonals', p: {} },
+    { name: 'The cross', p: { figure: 1 } },
+    { name: 'One line through the clamp: the lowest of all', p: { figure: 0 } },
+    { name: 'A line and two arcs', p: { figure: 3 } },
+    { name: 'Three lines: an octave and a twelfth ring along', p: { figure: 5 } },
+    { name: 'Four arcs round the corners: the purest', p: { figure: 4 } },
+    { name: 'A cross between corner arcs', p: { figure: 7 } },
+    { name: 'The star', p: { figure: 6 } },
+    { name: 'A ring', p: { figure: 8 } },
+    { name: 'A cross with an X in each quarter: the busiest', p: { figure: 9 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Quick, even cross: for tunes', p: { figure: 1, force: 4, rosin: 1, ring: 0.8, hand: 0.15 } },
+    { name: 'Glass pad: swells in and rings on', p: { material: 1, thickness: 3, force: 3.8, ring: 3, hand: 2.5, rosin: 0.9 } },
+    { name: 'Loud, glassy lead: a fast bow, hardly any rosin', p: { rosin: 0.05, force: 4, speed: 0.25 } },
+    { name: 'Steel clangs: tap the keys, let the plates ring', p: { material: 2, figure: 6, force: 12, ring: 8, hand: 3 } },
+    { name: 'Thin aluminium, quick bow: speaks at once', p: { material: 3, thickness: 0.6, figure: 3, force: 6, rosin: 0.9, ring: 0.6, hand: 0.15 } },
+    { name: 'Two figures at once: free aluminium, no finger', p: { material: 3, hold: 1, finger: false, force: 3.5 } },
+    { name: 'A long slow bow: the figure swells in', p: { force: 2, ring: 2, hand: 2, speed: 0.12, rosin: 0.4 } },
+  ]),
+  ...under('Chladni’s plates and others', [
+    { name: 'Glass plate (Chladni’s)', p: { material: 1, thickness: 2.5, ring: 4 } },
+    { name: 'Four arcs round the corners, on glass', p: { figure: 4, material: 1, thickness: 2.5, ring: 2.5 } },
+    { name: 'Thin steel, ringing', p: { material: 2, thickness: 0.8, ring: 3, hand: 1.5, force: 4 } },
+    { name: 'A cross between corner arcs, on aluminium', p: { figure: 7, material: 3, thickness: 1, speed: 0.15, ring: 2, hand: 1 } },
+    { name: 'Free plate, held between the fingers', p: { hold: 1 } },
+    { name: 'Glass held in the fingers: the cross', p: { material: 1, figure: 1, hold: 1, thickness: 2, speed: 0.08, ring: 2.5, hand: 1 } },
+    { name: 'Free plate, a ring of glass', p: { hold: 1, figure: 8, material: 1 } },
+    { name: 'Deadened plate: quick and dry', p: { ring: 0.2, force: 3.5, hand: 0.05, speed: 0.12 } },
+    { name: 'Glass, four arcs, a long ring: a bowed bell', p: { material: 1, thickness: 2.5, figure: 4, ring: 8, hand: 3, force: 6 } },
+  ]),
+  ...under('Under the bow', [
+    { name: 'Bow wandering off the figure', p: { shift: 0.7 } },
+    { name: 'Just over the threshold: the note swells in', p: { force: 1.5, speed: 0.08 } },
+    { name: 'Star, bowed hard: the twelfth sings out', p: { figure: 6, force: 5, rosin: 1, ring: 0.8 } },
+    { name: 'Thirty times the threshold: the plate shrieks', p: { force: 30, speed: 0.07 } },
+  ]),
+  ...under('Modes that fight', [
+    { name: 'Finger lifted: the modes fight', p: { finger: false } },
+    { name: 'The finger lifted: a big plate growls', p: { figure: 9, finger: false, force: 8 } },
+    { name: 'Heavy bow: rasp and jumps', p: { force: 12 } },
+    { name: 'The wrong figures win: a low, beating growl', p: { figure: 9, finger: false, force: 4, ring: 2, hand: 1 } },
+    { name: 'Film-cue screech: heaviest bow, no finger', p: { force: 28, finger: false, shift: 0.4, rosin: 1, speed: 0.06 } },
+  ]),
 ];

@@ -535,8 +535,395 @@
    }
   },
   {
-   "name": "preset: Charged once, then played: it runs down",
+   "name": "preset: Shimmer: strokes that melt into one chord",
    "preset": 1,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -15.51,
+    "rms": -32.01,
+    "env": [
+     -42.45,
+     -32.5,
+     -31.81,
+     -30.21,
+     -29.86,
+     -29.5,
+     -29.06,
+     -30.09,
+     -30.3,
+     -30.39,
+     -30.66,
+     -34.86,
+     -37.34,
+     -39.19,
+     -41.1,
+     -42.34
+    ],
+    "partial": 7364.188,
+    "centroid": 8689,
+    "decay": 3.31
+   }
+  },
+  {
+   "name": "preset: Lullaby box: light clappers, no sparks",
+   "preset": 2,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -21.21,
+    "rms": -39.51,
+    "env": [
+     -44.42,
+     -39.77,
+     -38.43,
+     -37.61,
+     -37.93,
+     -37.66,
+     -37.01,
+     -36.79,
+     -36.88,
+     -37.49,
+     -38.86,
+     -44.63,
+     -46.05,
+     -49.05,
+     -52.31,
+     -57.21
+    ],
+    "partial": 7367.321,
+    "centroid": 9465,
+    "decay": 3.63
+   }
+  },
+  {
+   "name": "preset: The whole keyboard: great bells to tiny ones",
+   "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -3.15,
+    "rms": -24.29,
+    "env": [
+     -41.17,
+     -53.17,
+     -53.3,
+     -28.57,
+     -22.99,
+     -21.72,
+     -20.95,
+     -21.29,
+     -21.17,
+     -20.93,
+     -20.45,
+     -25.29,
+     -27.9,
+     -30.51,
+     -33.72,
+     -34.83
+    ],
+    "partial": 7356.754,
+    "centroid": 14971,
+    "decay": 48.59
+   }
+  },
+  {
+   "name": "preset: Electric carillon: big clappers, bells below c²",
+   "preset": 4,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": 1.78,
+    "rms": -30.17,
+    "env": [
+     -33.08,
+     -45.65,
+     -45.64,
+     -45.58,
+     -120,
+     -45.54,
+     -45.52,
+     -120,
+     -45.33,
+     -120,
+     -24.1,
+     -22.04,
+     -26.64,
+     -28.27,
+     -33.96,
+     -32.81
+    ],
+    "partial": 23094.877,
+    "centroid": 15278,
+    "decay": 0.42
+   }
+  },
+  {
+   "name": "preset: Fairground: bells a fifth of a semitone apart",
+   "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -1.24,
+    "rms": -22.22,
+    "env": [
+     -46.07,
+     -29.71,
+     -24.24,
+     -20.54,
+     -20.72,
+     -19.79,
+     -19.28,
+     -19.77,
+     -20.08,
+     -19.42,
+     -20.52,
+     -22.91,
+     -25.93,
+     -28.31,
+     -30.6,
+     -31.11
+    ],
+    "partial": 7448.587,
+    "centroid": 10044,
+    "decay": 11.25
+   }
+  },
+  {
+   "name": "preset: Alarm bell: dry, quick and urgent",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -1.56,
+    "rms": -25.96,
+    "env": [
+     -36.13,
+     -42.45,
+     -27.21,
+     -23.48,
+     -23.83,
+     -22.94,
+     -23.37,
+     -22.87,
+     -23.15,
+     -23.08,
+     -24.63,
+     -30.35,
+     -34.24,
+     -36.43,
+     -38.64,
+     -56.16
+    ],
+    "partial": 7365.756,
+    "centroid": 10141,
+    "decay": 18.81
+   }
+  },
+  {
+   "name": "preset: Franklin’s house bells (1752): a thundercloud",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": 6.33,
+    "rms": -26.74,
+    "env": [
+     -28.51,
+     -38.99,
+     -28.82,
+     -24.31,
+     -24.96,
+     -24.67,
+     -24.17,
+     -24.83,
+     -24.16,
+     -24.38,
+     -23.47,
+     -29.79,
+     -35.5,
+     -37.02,
+     -43.19,
+     -44.83
+    ],
+    "partial": 7363.294,
+    "centroid": 12793,
+    "decay": 14.82
+   }
+  },
+  {
+   "name": "preset: Franklin’s bells under a passing dark cloud",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -2.31,
+    "rms": -32.56,
+    "env": [
+     -37.26,
+     -33.78,
+     -30.9,
+     -30.61,
+     -30.77,
+     -31.75,
+     -31.6,
+     -29.93,
+     -29.95,
+     -29.95,
+     -30.85,
+     -35.86,
+     -37.87,
+     -43.12,
+     -46.83,
+     -45.4
+    ],
+    "partial": 5622.512,
+    "centroid": 10004,
+    "decay": 3.3
+   }
+  },
+  {
+   "name": "preset: The Oxford Electric Bell (1840): slow taps",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -22.67,
+    "rms": -45.86,
+    "env": [
+     -120,
+     -120,
+     -38.18,
+     -46.74,
+     -52.45,
+     -40.63,
+     -49.22,
+     -55.59,
+     -42.22,
+     -45.7,
+     -52.36,
+     -55.47,
+     -44.75,
+     -53.34,
+     -59.56,
+     -62.25
+    ],
+    "partial": 5558.154,
+    "centroid": 8613,
+    "decay": -9.5
+   }
+  },
+  {
+   "name": "preset: Charged once, then played: it runs down",
+   "preset": 10,
    "seconds": 1.6,
    "events": [
     [
@@ -578,8 +965,8 @@
    }
   },
   {
-   "name": "preset: With a Leyden jar: one charge lasts",
-   "preset": 2,
+   "name": "preset: Leyden jar, charged once: it lasts for minutes",
+   "preset": 11,
    "seconds": 1.6,
    "events": [
     [
@@ -621,8 +1008,51 @@
    }
   },
   {
+   "name": "preset: Leyden jar and heavy clappers: loud and lasting",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -0.03,
+    "rms": -22.43,
+    "env": [
+     -36.31,
+     -120,
+     -24.81,
+     -21.29,
+     -18.86,
+     -20.04,
+     -22.09,
+     -18.45,
+     -18.93,
+     -22.02,
+     -19.4,
+     -25.06,
+     -27.07,
+     -32.68,
+     -32.16,
+     -35.04
+    ],
+    "partial": 7363.668,
+    "centroid": 10535,
+    "decay": 7.17
+   }
+  },
+  {
    "name": "preset: A damp day: the charge leaks away",
-   "preset": 3,
+   "preset": 13,
    "seconds": 1.6,
    "events": [
     [
@@ -665,7 +1095,7 @@
   },
   {
    "name": "preset: Low charge: slow, soft strokes",
-   "preset": 4,
+   "preset": 14,
    "seconds": 1.6,
    "events": [
     [
@@ -708,7 +1138,7 @@
   },
   {
    "name": "preset: Charged high: brisk strokes, louder sparks",
-   "preset": 5,
+   "preset": 15,
    "seconds": 1.6,
    "events": [
     [
@@ -751,7 +1181,7 @@
   },
   {
    "name": "preset: Close-hung clappers: quick on a low charge",
-   "preset": 6,
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -794,7 +1224,7 @@
   },
   {
    "name": "preset: Wide gaps: a slow tremolo",
-   "preset": 7,
+   "preset": 17,
    "seconds": 1.6,
    "events": [
     [
@@ -836,51 +1266,8 @@
    }
   },
   {
-   "name": "preset: Long silk threads: stirring on the faintest charge",
-   "preset": 8,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     72,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     72
-    ]
-   ],
-   "summary": {
-    "peak": -16.15,
-    "rms": -45.33,
-    "env": [
-     -51.79,
-     -120,
-     -42.21,
-     -45.4,
-     -54.81,
-     -40.89,
-     -43.26,
-     -52.58,
-     -40.01,
-     -44.37,
-     -49.13,
-     -42.52,
-     -46.34,
-     -55,
-     -58.91,
-     -54.17
-    ],
-    "partial": 7376.317,
-    "centroid": 10538,
-    "decay": 1.35
-   }
-  },
-  {
    "name": "preset: Heavy clappers: slower, harder strokes",
-   "preset": 9,
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -922,8 +1309,94 @@
    }
   },
   {
+   "name": "preset: Long silk threads: stirring on the faintest charge",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -16.15,
+    "rms": -45.33,
+    "env": [
+     -51.79,
+     -120,
+     -42.21,
+     -45.4,
+     -54.81,
+     -40.89,
+     -43.26,
+     -52.58,
+     -40.01,
+     -44.37,
+     -49.13,
+     -42.52,
+     -46.34,
+     -55,
+     -58.91,
+     -54.17
+    ],
+    "partial": 7376.317,
+    "centroid": 10538,
+    "decay": 1.35
+   }
+  },
+  {
+   "name": "preset: Cicadas: tiny clappers on a short leash",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -6.17,
+    "rms": -31.34,
+    "env": [
+     -40.96,
+     -35.58,
+     -30.78,
+     -28.56,
+     -28.74,
+     -28.71,
+     -28.59,
+     -29.08,
+     -28.91,
+     -28.95,
+     -30.38,
+     -36.07,
+     -40.59,
+     -44.41,
+     -48.08,
+     -47.91
+    ],
+    "partial": 5564.349,
+    "centroid": 10205,
+    "decay": 6.56
+   }
+  },
+  {
    "name": "preset: Bells in perfect unison",
-   "preset": 10,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -966,7 +1439,7 @@
   },
   {
    "name": "preset: Bells a little apart: a wavering unison",
-   "preset": 11,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -1008,8 +1481,8 @@
    }
   },
   {
-   "name": "preset: Silent sparks: the bells alone",
-   "preset": 12,
+   "name": "preset: Struck near the crown: a softer, purer ting",
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -1025,34 +1498,77 @@
     ]
    ],
    "summary": {
-    "peak": -9.32,
-    "rms": -28.25,
+    "peak": -16.18,
+    "rms": -35.26,
     "env": [
      -120,
-     -28.34,
-     -26.71,
-     -26.05,
-     -25.36,
-     -25.57,
-     -25.95,
-     -26.8,
-     -26.57,
-     -25.97,
-     -27.82,
-     -30.73,
-     -37.24,
-     -40.64,
-     -46.1,
-     -45.36
+     -35.3,
+     -33.56,
+     -33.44,
+     -32.38,
+     -32.82,
+     -33.11,
+     -33.3,
+     -33.38,
+     -32.5,
+     -35.07,
+     -38.5,
+     -45.96,
+     -49.58,
+     -58.42,
+     -53.23
     ],
-    "partial": 5566.663,
-    "centroid": 9096,
-    "decay": 1.43
+    "partial": 11854.322,
+    "centroid": 10318,
+    "decay": 1.82
+   }
+  },
+  {
+   "name": "preset: Dull metal: each stroke a separate tick",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -7.85,
+    "rms": -31.41,
+    "env": [
+     -43.37,
+     -30.55,
+     -30.05,
+     -29.91,
+     -27.85,
+     -28.73,
+     -29.73,
+     -29.92,
+     -29.9,
+     -27.76,
+     -34.03,
+     -34.32,
+     -41.4,
+     -53.25,
+     -72.77,
+     -48.9
+    ],
+    "partial": 7370.056,
+    "centroid": 9664,
+    "decay": 0.58
    }
   },
   {
    "name": "preset: Levers short of earth: a tremolo that tires and revives",
-   "preset": 13,
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1094,8 +1610,8 @@
    }
   },
   {
-   "name": "preset: Struck high on the bowl",
-   "preset": 14,
+   "name": "preset: Three strokes a second: count them",
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1111,29 +1627,373 @@
     ]
    ],
    "summary": {
-    "peak": -3.03,
-    "rms": -35.27,
+    "peak": -4.55,
+    "rms": -31.6,
     "env": [
-     -38.14,
-     -35.65,
-     -33.99,
-     -33.42,
-     -32.64,
-     -32.93,
-     -33.35,
-     -33.97,
-     -33.78,
-     -33.05,
-     -33.56,
-     -38.34,
-     -44.61,
-     -48.38,
-     -53.19,
-     -52.68
+     -39.75,
+     -33.91,
+     -25.79,
+     -36.79,
+     -42.08,
+     -25.52,
+     -35.05,
+     -39.96,
+     -26.07,
+     -32.49,
+     -37.26,
+     -44.38,
+     -29.84,
+     -39.96,
+     -45.83,
+     -49.7
     ],
-    "partial": 5558.198,
-    "centroid": 11169,
-    "decay": 1.56
+    "partial": 7376.457,
+    "centroid": 9790,
+    "decay": 0.69
+   }
+  },
+  {
+   "name": "preset: Big clappers, full charge: nine blows a second",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": 1.78,
+    "rms": -27.85,
+    "env": [
+     -33.08,
+     -45.65,
+     -45.64,
+     -45.58,
+     -120,
+     -45.54,
+     -45.52,
+     -120,
+     -45.33,
+     -120,
+     -23.11,
+     -21,
+     -22.18,
+     -26.51,
+     -24.52,
+     -30.33
+    ],
+    "partial": 23094.877,
+    "centroid": 15278,
+    "decay": 0.42
+   }
+  },
+  {
+   "name": "preset: 67 strokes a second: the tremolo growls",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -6.57,
+    "rms": -30,
+    "env": [
+     -41.14,
+     -34.74,
+     -29.31,
+     -28.78,
+     -27.88,
+     -27.61,
+     -26.67,
+     -27.41,
+     -27.34,
+     -27.28,
+     -28.53,
+     -34.31,
+     -38.57,
+     -41.5,
+     -43.5,
+     -46.62
+    ],
+    "partial": 11563.328,
+    "centroid": 10165,
+    "decay": 8.08
+   }
+  },
+  {
+   "name": "preset: Just past 4 kV: the clappers barely stir",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -12.65,
+    "rms": -41.22,
+    "env": [
+     -48.66,
+     -62.29,
+     -44.83,
+     -55.1,
+     -37.1,
+     -46.74,
+     -36.15,
+     -42.59,
+     -36.44,
+     -37.73,
+     -38.46,
+     -44.23,
+     -42.96,
+     -54.48,
+     -49.8,
+     -54.43
+    ],
+    "partial": 7376.393,
+    "centroid": 11524,
+    "decay": 28.5
+   }
+  },
+  {
+   "name": "preset: Clappers that hardly bounce: soft, even taps",
+   "preset": 30,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": -19.61,
+    "rms": -38.24,
+    "env": [
+     -120,
+     -36.22,
+     -36.05,
+     -36.57,
+     -37.88,
+     -35.63,
+     -36.2,
+     -35.64,
+     -35.97,
+     -35.63,
+     -40.8,
+     -39.69,
+     -48.7,
+     -52.78,
+     -53.51,
+     -58.32
+    ],
+    "partial": 7375.23,
+    "centroid": 8470,
+    "decay": 0.85
+   }
+  },
+  {
+   "name": "preset: Dull bells, loud sparks: ticks in the dark",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": 4.53,
+    "rms": -37,
+    "env": [
+     -30.36,
+     -38.74,
+     -39.04,
+     -38.91,
+     -36.49,
+     -38.06,
+     -38.79,
+     -38.91,
+     -38.88,
+     -36.46,
+     -30.76,
+     -43.78,
+     -50.89,
+     -64.73,
+     -79.15,
+     -58.74
+    ],
+    "partial": 11849.301,
+    "centroid": 13262,
+    "decay": -0.18
+   }
+  },
+  {
+   "name": "preset: Spark first, bell second",
+   "preset": 32,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": 10.79,
+    "rms": -31.91,
+    "env": [
+     -24.08,
+     -37.94,
+     -35.6,
+     -34.46,
+     -33,
+     -32.99,
+     -34.19,
+     -32.29,
+     -33.25,
+     -33.71,
+     -25.79,
+     -41.36,
+     -56.56,
+     -48.57,
+     -61.41,
+     -57.7
+    ],
+    "partial": 11849.993,
+    "centroid": 14625,
+    "decay": 5.98
+   }
+  },
+  {
+   "name": "preset: One great charge: sparks, then the bells wake",
+   "preset": 33,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": 6.72,
+    "rms": -28,
+    "env": [
+     -26.51,
+     -40.58,
+     -40.87,
+     -37.2,
+     -28.52,
+     -25.96,
+     -25.4,
+     -23.7,
+     -24.21,
+     -24.21,
+     -25.37,
+     -31.67,
+     -34.71,
+     -41.73,
+     -41.93,
+     -45.93
+    ],
+    "partial": 21550.771,
+    "centroid": 15279,
+    "decay": 28.38
+   }
+  },
+  {
+   "name": "preset: Past 18.5 kV: sparks jump, the bells fall silent",
+   "preset": 34,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     72,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     72
+    ]
+   ],
+   "summary": {
+    "peak": 11.96,
+    "rms": -23.48,
+    "env": [
+     -19.02,
+     -22.13,
+     -21.46,
+     -22.19,
+     -22.2,
+     -22.2,
+     -22.2,
+     -21.42,
+     -22.09,
+     -22.2,
+     -26.14,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 16959.955,
+    "centroid": 15295,
+    "decay": 0.05
    }
   }
  ]

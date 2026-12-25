@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pa = (v) => `${v.toFixed(0)} Pa (${(v / 9.81).toFixed(0)} mm of water)`;
 const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
@@ -83,20 +84,49 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Open rank: the bronze pipes of Dion', p: {} },
-  { name: 'Open and stopped ranks together', p: { stopped: true } },
-  { name: 'Stopped rank alone: soft and hollow', p: { open: false, stopped: true } },
-  { name: 'All four ranks, as at Aquincum (hard pumping)', p: { stopped: true, low: true, high: true, effort: 0.9 } },
-  { name: 'Stopped octaves below and above', p: { open: false, low: true, high: true } },
-  { name: 'Tired pumpers: the wind sags under chords', p: { effort: 0.12, stopped: true, low: true } },
-  { name: 'Eager pumpers: a full bowl, gurgling', p: { effort: 0.95 } },
-  { name: 'One pump (Hero): a stroke at a time', p: { pumps: 'one', effort: 0.35 } },
-  { name: 'Small cistern: the wind wobbles', p: { cistern: 0.45, stopped: true } },
-  { name: 'Wide cistern: a steady wind', p: { cistern: 2.4, stopped: true } },
-  { name: 'Deep water: a strong wind', p: { rim: 1500 } },
-  { name: 'Shallow water: a gentle wind', p: { rim: 350 } },
-  { name: 'Quick slides and a stiff iron spring', p: { push: 3, spring: 5 } },
-  { name: 'Slow slides and a soft horn spring', p: { push: 40, spring: 60 } },
-  { name: 'Modern bore: narrowing as Töpfer’s scale', p: { bore: 0.75 } },
-  { name: 'Turbulent jets: breathy', p: { noise: 3 } },
+  ...under('The ranks', [
+    { name: 'Open rank: bronze pipes, bright and reedy', p: {} },
+    { name: 'Stopped rank alone: soft and hollow', p: { open: false, stopped: true } },
+    { name: 'Open and stopped ranks together', p: { stopped: true } },
+    { name: 'Open rank with a hum an octave below', p: { low: true, effort: 0.65 } },
+    { name: 'Stopped octaves below and above', p: { open: false, low: true, high: true } },
+    { name: 'All four ranks, as at Aquincum (hard pumping)', p: { stopped: true, low: true, high: true, effort: 0.9 } },
+    { name: 'The three stopped ranks, without the open one', p: { open: false, stopped: true, low: true, high: true, effort: 0.9 } },
+    { name: 'Stopped octave below, alone: a dark hum', p: { open: false, low: true, effort: 0.4 } },
+    { name: 'Stopped octave above, alone: a little whistle', p: { open: false, high: true } },
+    { name: 'Warm hum: stopped pipes and their octave below', p: { cutup: 1.2, open: false, stopped: true, low: true, push: 25, noise: 0.3, cistern: 2 } },
+    { name: 'Water bass: stopped ranks, slow and deep', p: { open: false, stopped: true, low: true, fullRange: true, effort: 1, cistern: 2 } },
+    { name: 'Soft flute: high mouths, slow slides', p: { open: false, stopped: true, cutup: 1.3, push: 30, spring: 50 } },
+  ]),
+  ...under('Ancient organs and their tunings', [
+    { name: 'Vitruvius’s organ: two pumps, iron springs', p: { stopped: true, high: true, effort: 0.85, spring: 6, push: 7, temperament: 'pythagorean' } },
+    { name: 'Hero’s organ: one pump, slides on horn springs', p: { pumps: 'one', effort: 0.35, spring: 60, push: 40 } },
+    { name: 'Arena: open pipes and whistles on a strong wind', p: { high: true, rim: 1300, effort: 1, push: 4, spring: 6 } },
+    { name: 'Indoors: stopped ranks on shallow, wide water', p: { open: false, stopped: true, low: true, rim: 500, cistern: 2, push: 25, spring: 35, gurgle: 0.3, effort: 0.4 } },
+    { name: 'Archytas’s enharmonic: quarter tones on E and B', p: { low: true, effort: 0.6, temperament: 'custom', tuningRoot: 4, cents1: -37.04, cents2: -88.27, cents3: -5.87, cents5: -1.96, cents7: 1.96, cents8: -35.08, cents9: -86.31, cents10: -3.91 } },
+    { name: 'Pythagorean tuning: pure fifths over a drone', p: { temperament: 'pythagorean', tuningRoot: 7, stopped: true, low: true, effort: 0.8 } },
+  ]),
+  ...under('Pumps, water and wind', [
+    { name: 'Small cistern: the wind wobbles', p: { cistern: 0.45, stopped: true } },
+    { name: 'Wide cistern: a steady wind', p: { cistern: 2.4, stopped: true } },
+    { name: 'One pump (Hero): a stroke at a time', p: { pumps: 'one', effort: 0.4, stopped: true, low: true, cistern: 0.45 } },
+    { name: 'Tired pumpers: chords sag, single notes hold', p: { effort: 0.12, stopped: true, low: true } },
+    { name: 'Pumpers nearly asleep: a chord runs out of wind', p: { effort: 0, stopped: true, low: true, high: true, cistern: 0.7 } },
+    { name: 'Eager pumpers: a full bowl, gurgling', p: { open: false, stopped: true, effort: 1, gurgle: 2, rim: 350 } },
+    { name: 'Shallow water: a gentle wind', p: { rim: 350, open: false, stopped: true } },
+    { name: 'Deep water, mouths cut higher: loud and sure', p: { rim: 1250, cutup: 1.35 } },
+    { name: 'Lullaby: stopped pipes, one pump, uneasy wind', p: { open: false, stopped: true, high: true, cistern: 0.4, pumps: 'one', effort: 0.55, gurgle: 0.3 } },
+  ]),
+  ...under('Keys, slides and jets', [
+    { name: 'Quick slides and a stiff iron spring', p: { push: 3, spring: 5 } },
+    { name: 'Slow slides and a soft horn spring', p: { push: 40, spring: 60 } },
+    { name: 'Keys half pushed: a soft, flat sigh', p: { open: false, stopped: true, travel: 0.4, push: 30, noise: 2 } },
+    { name: 'Turbulent jets: breathy', p: { noise: 3 } },
+    { name: 'Modern bore: narrowing as Töpfer’s scale', p: { bore: 0.75 } },
+    { name: 'Lips off centre: a buzzing, nasal rank', p: { offset: 1.5, gain: 0.8 } },
+    { name: 'Lips on centre: bronze pipes lose their octaves', p: { offset: 0 } },
+    { name: 'Half the jet’s gain: a second to wake each pipe', p: { gain: 0.5, push: 40 } },
+    { name: 'Open pipes overblown: the octave', p: { cutup: 0.65, rim: 1000 } },
+    { name: 'Stopped pipes overblown: a flat twelfth', p: { open: false, stopped: true, cutup: 0.5, rim: 900, gain: 0.6 } },
+  ]),
 ];

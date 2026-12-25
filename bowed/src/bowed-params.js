@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 export const RANGE = [21, 98]; // the keys: A0–D7
 export const KEY_LO = 36, KEY_HI = 84; // C2–C6: the 49 strings the bridge and board are drawn on
@@ -66,16 +67,47 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Viola organista', p: {} },
-  { name: 'Sul ponticello: wheel near the bridge', p: { beta: 0.06, force: 1.6 } },
-  { name: 'Sul tasto: wheel far from the bridge', p: { beta: 0.25, force: 0.6 } },
-  { name: 'Surface sound: too little force', p: { force: 0.15 } },
-  { name: 'Raucous: too much force', p: { force: 3 } },
-  { name: 'Slow treadle, fast treadle swing', p: { speed: 0.12, treadle: 0.12, treadleRate: 0.7 } },
-  { name: 'Lazy keys: slow attacks', p: { attack: 80 } },
-  { name: 'Dampers lifted: sympathetic strings', p: { lifted: true } },
-  { name: 'Classic friction curve (no rosin lag)', p: { memory: 0 } },
-  { name: 'Motor drive: no treadle swing', p: { treadle: 0 } },
-  { name: 'Coarse rosin: a grainy tone', p: { grain: 0.03 } },
-  { name: 'Lively soundboard: louder, shorter notes', p: { mobility: 3, boardEta: 0.015 } },
+  ...under('Voices to play', [
+    { name: 'Viola organista', p: {} },
+    { name: 'Still consort in meantone: pure held thirds', p: { losses: 2.5, beta: 0.13, attack: 18, force: 0.7, treadle: 0.005, mobility: 0.5, speed: 0.22, grain: 0.01, temperament: 'meantone' } },
+    { name: 'Cathedral strings: every note lingers', p: { damper: 3, losses: 0.5, beta: 0.13, attack: 35, force: 0.6, speed: 0.18, room: 0.6, venue: 'cathedral' } },
+    { name: 'Flautando: a fast, light wheel far up', p: { beta: 0.33, force: 0.35, speed: 0.6, losses: 0.3, attack: 10 } },
+    { name: 'Muted: a heavy bridge, a dead board', p: { mobility: 0.2, losses: 3, boardEta: 0.1, force: 0.8, attack: 20, speed: 0.3, v0: 0.3 } },
+    { name: 'Short dry bows for an ostinato', p: { attack: 1.5, damper: 0.04, force: 1.5, speed: 0.4, mobility: 2.5, boardEta: 0.09, beta: 0.1, grain: 0.012 } },
+    { name: 'Dawn: notes that take their time to arrive', p: { attack: 150, force: 0.45, beta: 0.13, speed: 0.13, losses: 0.7, treadle: 0.15, treadleRate: 0.3, damper: 2 } },
+    { name: 'Growling bass: near the bridge, pressed hard', p: { beta: 0.06, force: 2.6, speed: 0.35, attack: 2, damper: 0.08, losses: 0.5 } },
+  ]),
+  ...under('From the instrument’s history', [
+    { name: 'Geigenwerk, after Praetorius (1619): gut', p: { losses: 2.5, torsionQ: 15, grain: 0.02, v0: 0.2, mobility: 1.5, damper: 0.8, treadle: 0.05 } },
+    { name: 'Parchment wheels, after Obuchi: a viol consort', p: { v0: 0.25, grain: 0.012, force: 0.9, beta: 0.15, mobility: 1.3, damper: 0.12, attack: 20 } },
+    { name: 'Celestina stop (1772): a resined silk thread', p: { force: 0.55, beta: 0.17, speed: 0.17, mus: 0.6, attack: 30, treadle: 0, mobility: 0.6 } },
+    { name: 'Clogged with resin, as Kirkman complained', p: { grain: 0.05, mus: 0.95, v0: 0.07, damper: 0.6 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Sul ponticello: wheel near the bridge', p: { beta: 0.06, force: 1.6 } },
+    { name: 'Sul tasto: far from the bridge, soft and flutey', p: { beta: 0.25, force: 0.6 } },
+    { name: 'Icy ponticello: the harmonics without the note', p: { beta: 0.04, grain: 0.04, force: 0.35, attack: 60 } },
+    { name: 'Full treadle, firm keys: the loudest clean tone', p: { speed: 0.7, force: 2.5 } },
+    { name: 'Wheels creeping at 5 cm/s: a whisper', p: { speed: 0.05, force: 0.22, grain: 0.02 } },
+    { name: 'Lazy keys: slow attacks', p: { attack: 80 } },
+    { name: 'A slow wheel, a heavy foot: swells every stroke', p: { speed: 0.12, force: 0.5, treadle: 0.2, treadleRate: 0.7 } },
+    { name: 'Pulsing chords: three treadle strokes a second', p: { treadle: 0.2, treadleRate: 3, beta: 0.09, force: 1.3, speed: 0.2, attack: 3 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Dampers lifted: sympathetic strings', p: { lifted: true } },
+    { name: 'All strings free: chords hang in the air', p: { lifted: true, losses: 0.2, mobility: 0.4, boardEta: 0.01 } },
+    { name: 'A stiff bridge, lazy felts: notes with a tail', p: { mobility: 0.2, damper: 3, losses: 0.3 } },
+    { name: 'Lively soundboard: louder, shorter notes', p: { mobility: 3, boardEta: 0.015 } },
+    { name: 'A booming board: some notes leap out', p: { mobility: 5, boardEta: 0.005, speed: 0.18 } },
+    { name: 'Coarse rosin: a grainy tone', p: { grain: 0.03 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Surface sound: too little force', p: { force: 0.15 } },
+    { name: 'Raucous: too much force', p: { force: 3 } },
+    { name: 'Creaking door: wheel almost still, keys pressed', p: { speed: 0.05, force: 4 } },
+    { name: 'Notes that bloom out of a hiss', p: { attack: 150, force: 0.4, grain: 0.03 } },
+    { name: 'Wheels a third along: no third harmonic', p: { beta: 0.3333, force: 0.6 } },
+    { name: 'Wheels at two fifths: overtones break out', p: { beta: 0.4, force: 0.2 } },
+    { name: 'Rosin with no lag: the textbook friction curve', p: { memory: 0 } },
+  ]),
 ];

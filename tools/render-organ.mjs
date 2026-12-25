@@ -11,7 +11,8 @@ const OrganEngine = await loadEngine(INSTRUMENT);
 
 const FS = 48000;
 const reg = (s) => s.replace(/\s/g, '').split('').map(Number);
-const preset = (i) => ({ ...DEFAULTS, ...PRESETS[i].p });
+const P = (o = {}) => ({ ...DEFAULTS, ...o });
+const preset = (name, o = {}) => P({ ...PRESETS.find((p) => p.name.startsWith(name)).p, ...o });
 
 // events: [time, 'down'|'up', key] or [time, 'set', {params}]
 function render(P0, seconds, events) {
@@ -45,7 +46,7 @@ function finish(out, roomAmt = 0.2) {
 
 const demos = [
   ['01-jazz-comping-perc-3rd-leslie-slow', () => {
-    const P = preset(0);
+    const P = preset('Jazz trio');
     const ev = [
       ...chord(0.0, 0.45, [50, 53, 57, 60]), ...chord(0.6, 1.0, [50, 53, 57, 60]),
       ...chord(1.2, 2.3, [55, 59, 62, 65]), // legato line on top: percussion does not re-trigger
@@ -56,37 +57,37 @@ const demos = [
     return finish(render(P, 7.5, ev));
   }],
   ['02-full-organ-leslie-slow-fast-slow', () => {
-    const P = { ...preset(1), leslie: 'slow' };
+    const P = { ...preset('Full organ'), leslie: 'slow' };
     return finish(render(P, 10, [...chord(0.1, 9.0, [48, 55, 60, 64, 67]), [2.5, 'set', { leslie: 'fast' }], [6.0, 'set', { leslie: 'slow' }]]));
   }],
   ['03-motor-switched-off-mid-chord', () => {
-    const P = { ...preset(0), percOn: false };
+    const P = { ...preset('Jazz trio'), percOn: false };
     return finish(render(P, 9, [...chord(0.1, 8.8, [48, 55, 60, 64]), [2.0, 'set', { motor: false }]]));
   }],
   ['04-tuning-real-gears-then-ideal-harmonics', () => {
-    const base = { ...preset(8), drawbars: reg('888888888') };
+    const base = P({ drawbars: reg('888888888'), vib: 'off', leslieOn: false, drive: 0, room: 0.1 });
     const a = render(base, 3.6, chord(0.1, 3.2, [48, 52, 55, 60]));
     const b = render({ ...base, tuning: 'harmonic' }, 3.6, chord(0.1, 3.2, [48, 52, 55, 60]));
     return finish([0, 1].map((c) => Float64Array.from([...a[c], ...b[c]])), 0.1);
   }],
   ['05-key-click-hard-contacts-then-click-filter', () => {
-    const P = { ...preset(6), drawbars: reg('008800000'), bounce: 1, spread: 2 };
+    const P = { ...preset('One wheel, dry'), drawbars: reg('008800000'), bounce: 1, spread: 2 };
     const notes = [48, 52, 55, 60, 55, 52, 48];
     const ev = notes.flatMap((k, i) => [[0.1 + 0.3 * i, 'down', k], [0.3 + 0.3 * i, 'up', k]]);
     const ev2 = notes.flatMap((k, i) => [[2.6 + 0.3 * i, 'down', k], [2.8 + 0.3 * i, 'up', k]]);
     return finish(render(P, 5, [...ev, [2.4, 'set', { contactTime: 1500, bounce: 0 }], ...ev2]), 0.1);
   }],
   ['06-scanner-vibrato-V3-then-chorus-C3', () => {
-    const P = { ...preset(6), drawbars: reg('008600000'), vib: 'V3', leslieOn: false };
+    const P = { ...preset('One wheel, dry'), drawbars: reg('008600000'), vib: 'V3', leslieOn: false };
     return finish(render(P, 7, [...chord(0.1, 3.1, [60, 64, 67]), [3.3, 'set', { vib: 'C3' }], ...chord(3.5, 6.6, [60, 64, 67])]));
   }],
   ['07-rock-grind-overdrive', () => {
-    const P = preset(4);
+    const P = preset('Rock grind');
     const ev = [...chord(0.0, 0.9, [43, 50, 55]), ...chord(1.0, 1.4, [46, 53, 58]), ...chord(1.5, 1.9, [48, 55, 60]), ...chord(2.0, 3.6, [43, 50, 55, 62]), [2.6, 'set', { leslie: 'fast' }]];
     return finish(render(P, 5, ev));
   }],
   ['08-mains-50Hz-on-a-60Hz-organ', () => {
-    const P = { ...preset(3) };
+    const P = { ...preset('Ballad') };
     return finish(render(P, 6, [...chord(0.1, 2.4, [48, 55, 60, 64]), [2.6, 'set', { mains: 50 }], ...chord(2.8, 5.6, [48, 55, 60, 64])]));
   }],
 ];

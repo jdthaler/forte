@@ -90,32 +90,72 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::spinU, 0}};
-inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::spinU, 2}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::spinU, 4}, {p::t0, 10}, {p::overtones, 0.4}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::spinU, 6}, {p::t0, 10}, {p::overtones, 0.4}, {p::releaseMute, 1}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::massRatio, 8}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::inclination, 90}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::t0, 0}, {p::overtones, 1.5}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::inspiral, 1}, {p::inspiralOct, 1.5}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::retrograde, 0.7}, {p::massRatio, 3}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::spinU, 0.1427}, {p::massRatio, 9}};
-inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::inclination, 0}};
-inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::inspiral, 1}, {p::inspiralOct, 3}};
+inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::inspiral, 1}};
+inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::spinU, 0.5528}, {p::massRatio, 1.29}, {p::inspiral, 1}, {p::inspiralOct, 0.25}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::spinU, 0.4815}, {p::massRatio, 3.6}, {p::inclination, 41}, {p::inspiral, 1}, {p::inspiralOct, 2}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::spinU, 0.585}, {p::massRatio, 1.9}, {p::inspiral, 1}, {p::inspiralOct, 2.4}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::spinU, 0.1427}, {p::massRatio, 9}, {p::inspiral, 1}, {p::inspiralOct, 3}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::spinU, 0.7959}, {p::massRatio, 1.36}, {p::inclination, 74}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::spinU, 1.301}, {p::massRatio, 1}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::spinU, 2.8239}, {p::inclination, 27.5}, {p::massRatio, 20}, {p::t0, 10}, {p::overtones, 0.4}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::spinU, 5.8}, {p::massRatio, 16}, {p::inclination, 65}, {p::t0, 12}, {p::overtones, 0.3}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::spinU, 3.2}, {p::massRatio, 2}, {p::inclination, 50}, {p::t0, 16}, {p::overtones, 0}, {p::tone, 900}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::spinU, 4.4}, {p::massRatio, 4}, {p::inclination, 60}, {p::t0, 3}, {p::overtones, 1.2}, {p::tone, 500}, {p::stereo, 0}, {p::releaseMute, 1}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::spinU, 1.3}, {p::massRatio, 1}, {p::inclination, 15}, {p::t0, 2}, {p::overtones, 1.2}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::spinU, 2.4}, {p::massRatio, 20}, {p::inclination, 65}, {p::t0, 4}, {p::overtones, 0.6}, {p::tone, 5000}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::spinU, 5}, {p::t0, 0}, {p::overtones, 2}, {p::retrograde, 1}, {p::massRatio, 6}, {p::inclination, 65}};
+inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::spinU, 1.8}, {p::massRatio, 5}, {p::inclination, 65}, {p::t0, 14}, {p::overtones, 0}, {p::tone, 3000}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::inspiral, 1}, {p::inspiralOct, 0.25}, {p::spinU, 5.7}, {p::massRatio, 8}, {p::inclination, 65}, {p::t0, 10}, {p::overtones, 0.3}, {p::releaseMute, 1}, {p::tone, 7000}};
+inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::spinU, 0}, {p::inspiral, 1}, {p::inspiralOct, 0.5}, {p::massRatio, 7}, {p::inclination, 50}, {p::t0, 0}, {p::overtones, 1.6}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::inspiral, 1}, {p::inspiralOct, 2.6}, {p::spinU, 5.2}, {p::massRatio, 6}, {p::inclination, 65}, {p::t0, 8}, {p::overtones, 0.5}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::inclination, 90}, {p::spinU, 2.5}, {p::t0, 10}, {p::overtones, 0.4}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::inclination, 0}, {p::spinU, 2.5}, {p::t0, 10}, {p::overtones, 0.4}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::spinU, 2}, {p::massRatio, 20}, {p::inclination, 75}, {p::overtones, 0}, {p::t0, 0}};
+inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::massRatio, 8}, {p::inclination, 70}, {p::spinU, 1.312}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::spinU, 0}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::spinU, 2}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::spinU, 1.312}, {p::t0, 0}, {p::overtones, 2}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::spinU, 2}, {p::retrograde, 1}, {p::overtones, 0}, {p::t0, 0}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::inspiral, 1}, {p::massRatio, 20}, {p::spinU, 0.0706}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::spinU, 4}, {p::t0, 10}, {p::overtones, 0.4}};
+inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::spinU, 6}, {p::t0, 10}, {p::overtones, 0.4}, {p::releaseMute, 1}};
+inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::spinU, 5}, {p::overtones, 2}, {p::t0, 0}};
+inline const PresetValue kPreset31[] = {{p::liftOn, 0}, {p::spinU, 5}, {p::massRatio, 10}, {p::inclination, 70}, {p::overtones, 0}};
+inline const PresetValue kPreset32[] = {{p::liftOn, 0}, {p::inspiral, 1}, {p::inspiralOct, 1}, {p::spinU, 4}, {p::overtones, 0.4}, {p::t0, 10}};
 inline const Preset kPresets[] = {
   {"GW150914-like remnant (a = 0.69, q = 1.2)", kPreset0, 1},
-  {"Schwarzschild (a = 0): two cycles and gone", kPreset1, 2},
-  {"Rapid spin (a = 0.99)", kPreset2, 2},
-  {"Near-extremal (a = 1 − 10⁻⁴): a harmonic bell", kPreset3, 4},
-  {"Extremal edge (a = 1 − 10⁻⁶): rings for a second", kPreset4, 5},
-  {"Lopsided merger (q = 8): odd modes appear", kPreset5, 2},
-  {"Seen edge-on (ι = 90°): linear polarisation", kPreset6, 2},
-  {"Early ringdown (t₀ = 0): overtone burst", kPreset7, 3},
-  {"Inspiral + merger + ringdown (LIGO chirp)", kPreset8, 3},
-  {"Counter-rotating modes too", kPreset9, 3},
-  {"GW190814-like: a lopsided merger (q = 9, a = 0.28)", kPreset10, 3},
-  {"Seen face-on (ι = 0°): circular polarisation", kPreset11, 2},
-  {"A long inspiral: three octaves of chirp", kPreset12, 3},
+  {"GW150914 whole: inspiral, merger, ringdown", kPreset1, 2},
+  {"GW190521: 85 + 66 Suns, hardly an inspiral", kPreset2, 5},
+  {"GW190412: 30 + 8 Suns, two octaves of chirp", kPreset3, 6},
+  {"GW151226 (Boxing Day 2015): a long chirp", kPreset4, 5},
+  {"GW190814: 23 + 2.6 Suns, three octaves of chirp", kPreset5, 5},
+  {"GW231123: 137 + 101 Suns, seen from the side", kPreset6, 4},
+  {"As fast as a merger leaves it (a = 0.95)", kPreset7, 3},
+  {"If Cygnus X-1 were struck (a = 0.9985)", kPreset8, 6},
+  {"A long bell with a fifth inside (2 : 3 : 4)", kPreset9, 6},
+  {"Soft mallets (a = 0.999): dark and round", kPreset10, 7},
+  {"A plucked bass, in the middle", kPreset11, 9},
+  {"Woodblocks (a = 0.95)", kPreset12, 6},
+  {"Log drums (a = 0.996): a rough fifth on top", kPreset13, 7},
+  {"A hammered bell: every mode at the peak", kPreset14, 7},
+  {"Press and it sings: a thud, held by falling matter", kPreset15, 7},
+  {"Whooping lead: each note slides up from the dark", kPreset16, 10},
+  {"Zap drum: a snap of chirp into a dead stop", kPreset17, 8},
+  {"A riser into a bell: hold a high key", kPreset18, 8},
+  {"Seen edge-on (ι = 90°): the right channel falls silent", kPreset19, 5},
+  {"Seen face-on (ι = 0°): left and right ¼ cycle apart", kPreset20, 5},
+  {"Side view (q = 20, a = 0.99): a fifth joins below", kPreset21, 6},
+  {"Lopsided (q = 8), seen from the side: odd modes", kPreset22, 4},
+  {"Schwarzschild (a = 0): two cycles and gone", kPreset23, 2},
+  {"Rapid spin (a = 0.99)", kPreset24, 2},
+  {"From the peak (t₀ = 0): overtones up, a hard knock", kPreset25, 4},
+  {"Counter-rotating modes: a thud below the ring", kPreset26, 5},
+  {"Chirp at q = 20: five times the cycles", kPreset27, 4},
+  {"Near-extremal (a = 1 − 10⁻⁴): a harmonic bell", kPreset28, 4},
+  {"Extremal edge (a = 1 − 10⁻⁶): rings for a second", kPreset29, 5},
+  {"Struck bell (a = 1 − 10⁻⁵): overtones in step", kPreset30, 4},
+  {"Horizon chord: the note, its fifth, its octave", kPreset31, 5},
+  {"Chirp into a bell (a = 1 − 10⁻⁴)", kPreset32, 6},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::tone, p::stereo, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::massRatio}, {109, p::inclination}, {111, p::overtones}, {113, p::tone}, {114, p::spinU}};
@@ -134,7 +174,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a Kerr black hole, ringing in quasinormal modes computed from the Teukolsky equation.", .auSubtype = "BHol",
     .vst3Id = {0x5f, 0xef, 0x66, 0x73, 0x53, 0x79, 0xc9, 0x85, 0x2f, 0x95, 0xda, 0x33, 0x4a, 0xc9, 0x74, 0x92},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 13,
+    .presets = kPresets, .presetCount = 33,
     .keep = kKeep, .keepCount = 19,
     .keyLo = 21, .keyHi = 108, .space = Space::none,
     .modWheel = p::spinU, .modWheelMax = 6,

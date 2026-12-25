@@ -510,7 +510,9 @@ narrower window or on an iPad held upright it opens over the views from that
 rail, and on a phone from the button at the left of the header. Over the
 page it leaves the keys uncovered, so you can try presets as you play.
 
-The menu names the preset the controls are set to, however they got there;
+The presets come under headings: the instrument's own first (its stops, its
+makers, its real machines), then voices to play, other ways to play and to
+build it, physics to hear, and what could never be built. The menu names the preset the controls are set to, however they got there;
 once a control has moved away from every preset it says **Custom
 configuration**.
 
@@ -544,8 +546,9 @@ purest in D). **Custom** sets each note's cents from equal temperament
 by hand, or from a **Scala file** (`.scl`, twelve notes to the octave):
 *Load a Scala file* opens one. The instrument is retuned, not
 resampled: at 415 Hz the strings are slacker, the bars and bells cut for
-their new notes. Presets keep your tuning; your own presets and links
-carry it.
+their new notes. Presets keep your tuning, but for the few that need one of
+their own (a baroque organ, a gamelan's scale): the next preset gives yours
+back. Your own presets and links carry it.
 
 **Quality**, beside the CPU readout at the top of the page (the share of the
 time the audio takes; hover over it for the worst moment and the voices

@@ -19,7 +19,7 @@ import { createKeyboard } from '../../shared/keyboard.js';
 import { startMIDI, resumeMIDI, pageMIDI, touched, SOFT_PEDAL, wheelMove, pageMpe, controlled, rangeWarning, shiftOf } from '../../shared/midi.js';
 import { connectQuality, qualityControl, cpuReadout } from '../../shared/quality.js';
 import { showLatency } from '../../shared/latency.js';
-import { complete, pick, presetParams } from '../../shared/presets.js';
+import { choosePreset, complete, pick, presetParams } from '../../shared/presets.js';
 import { presetOptions } from '../../shared/dropdown.js';
 import { withExpression, slideOf } from '../../shared/expression.js';
 import { createMoves } from '../../shared/moves.js';
@@ -81,9 +81,11 @@ function settings(s, values) {
   return P;
 }
 // a preset, as its page plays one: the defaults, what the instrument keeps across presets, the preset
+// (and what that borrowed of the kept ones, s.lent, which its next preset puts back)
 function presetOf(s, i) {
-  const keep = Object.fromEntries((s.I.keep ?? []).map((k) => [k, s.P[k]]));
-  return { ...defaultsOf(s), ...keep, ...s.I.presets[i].p };
+  const got = choosePreset(s.I, s.I.presets[i], s.P, defaultsOf(s), s.lent);
+  s.lent = got.lent;
+  return got.P;
 }
 // your own presets for it, saved on its own page (shared/user-presets.js): [{ name, values }]
 function yoursFor(id) {
@@ -93,6 +95,7 @@ function yoursFor(id) {
 }
 // the settings a part's Presets menu names (combine-params.js label), or null when there is no such preset
 function settingsOf(s, what) {
+  if (!what?.startsWith('f:')) s.lent = {};
   if (what === 'own') return ownSettings(s);
   if (what === 'default') return defaultsOf(s);
   const name = what?.slice(2);

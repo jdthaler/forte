@@ -117,30 +117,84 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::mode, 1}, {p::vibrato, 12}};
-inline const PresetValue kPreset2[] = {{p::mode, 1}, {p::glide, 0.25}, {p::tO, 0}, {p::tG, 1}, {p::dP, 0.7}, {p::dM, 0.8}, {p::dPalme, 0}, {p::vibrato, 18}};
-inline const PresetValue kPreset3[] = {{p::dPalme, 0}, {p::balance, 0.1}};
-inline const PresetValue kPreset4[] = {{p::dP, 0}, {p::dPalme, 0}, {p::dM, 1}};
-inline const PresetValue kPreset5[] = {{p::dP, 0.6}, {p::dPalme, 0}, {p::dR, 1}};
-inline const PresetValue kPreset6[] = {{p::dP, 0.5}, {p::dPalme, 1}, {p::palmeT60, 8}};
-inline const PresetValue kPreset7[] = {{p::tO, 0}, {p::tC, 1}, {p::octave, 0.5}};
-inline const PresetValue kPreset8[] = {{p::tO, 0}, {p::tN, 1}, {p::width, 0.1}};
-inline const PresetValue kPreset9[] = {{p::tO, 0}, {p::tg, 1}, {p::souffle, 0.25}};
-inline const PresetValue kPreset10[] = {{p::pull, 25}, {p::balance, 0.1}, {p::dPalme, 0}};
-inline const PresetValue kPreset11[] = {{p::drift, 1.2}};
+inline const PresetValue kPreset1[] = {{p::tO, 0}, {p::tC, 1}, {p::mode, 1}, {p::glide, 0.1}, {p::vibrato, 20}, {p::vibRate, 5}, {p::dPalme, 1}, {p::dP, 0.6}, {p::press, 0.06}};
+inline const PresetValue kPreset2[] = {{p::mode, 1}, {p::glide, 0.25}, {p::vibrato, 14}, {p::vibRate, 5}, {p::press, 0.25}, {p::lift, 0.2}, {p::dP, 0.6}, {p::dPalme, 0.6}, {p::palmeT60, 10}};
+inline const PresetValue kPreset3[] = {{p::mode, 1}, {p::glide, 0.25}, {p::vibrato, 35}, {p::vibRate, 6}, {p::dPalme, 0}, {p::balance, 0.5}, {p::press, 0.08}, {p::lift, 0.1}};
+inline const PresetValue kPreset4[] = {{p::mode, 1}, {p::glide, 0.05}, {p::tO, 0}, {p::tG, 1}, {p::tN, 1}, {p::width, 0.3}, {p::dPalme, 0}, {p::press, 0.004}};
+inline const PresetValue kPreset5[] = {{p::tC, 1}, {p::tG, 1}, {p::balance, 1}, {p::dPalme, 0}, {p::press, 0.004}, {p::lift, 0.02}};
+inline const PresetValue kPreset6[] = {{p::octave, 0.4}, {p::dPalme, 0.4}, {p::souffle, 0.4}, {p::press, 0.06}, {p::balance, 0.05}, {p::lift, 0.08}, {p::vibrato, 8}, {p::vibRate, 5}};
+inline const PresetValue kPreset7[] = {{p::press, 0.45}, {p::lift, 0.6}, {p::dPalme, 0.8}, {p::palmeT60, 8}};
+inline const PresetValue kPreset8[] = {{p::octave, 0.5}, {p::tg, 1}, {p::vibrato, 6}, {p::vibRate, 6}, {p::press, 0.05}};
+inline const PresetValue kPreset9[] = {{p::tg, 1}, {p::souffle, 0.35}, {p::press, 0.35}, {p::lift, 0.6}, {p::dP, 0.5}, {p::dPalme, 1}, {p::palmeT60, 9}, {p::vibrato, 9}, {p::vibRate, 5}};
+inline const PresetValue kPreset10[] = {{p::tO, 0}, {p::tN, 1}, {p::width, 0.06}, {p::dP, 0.2}, {p::dR, 0.8}, {p::dPalme, 0}, {p::springT60, 5}};
+inline const PresetValue kPreset11[] = {{p::dPalme, 0}, {p::balance, 0.1}};
+inline const PresetValue kPreset12[] = {{p::tO, 0}, {p::tC, 1}, {p::octave, 0.5}};
+inline const PresetValue kPreset13[] = {{p::tO, 0}, {p::tN, 1}, {p::width, 0.1}};
+inline const PresetValue kPreset14[] = {{p::tO, 0}, {p::tg, 1}, {p::souffle, 0.25}};
+inline const PresetValue kPreset15[] = {{p::tC, 1}, {p::tg, 1}, {p::tG, 1}, {p::tN, 1}, {p::octave, 0.6}, {p::dP, 0.7}, {p::dPalme, 0.1}};
+inline const PresetValue kPreset16[] = {{p::tO, 0}, {p::octave, 1}, {p::dPalme, 0.5}};
+inline const PresetValue kPreset17[] = {{p::tO, 0}, {p::tN, 1}, {p::width, 0.33}};
+inline const PresetValue kPreset18[] = {{p::tO, 0}, {p::tC, 1}, {p::dPalme, 1}, {p::dP, 0.3}};
+inline const PresetValue kPreset19[] = {{p::dP, 0.5}, {p::dPalme, 1}, {p::palmeT60, 8}};
+inline const PresetValue kPreset20[] = {{p::dP, 0.6}, {p::dPalme, 0}, {p::dR, 0.3}};
+inline const PresetValue kPreset21[] = {{p::dP, 0.3}, {p::dPalme, 0}, {p::dM, 0.3}};
+inline const PresetValue kPreset22[] = {{p::mode, 1}, {p::glide, 0.25}, {p::tO, 0}, {p::tG, 1}, {p::dP, 0.4}, {p::dM, 0.4}, {p::dPalme, 0}, {p::vibrato, 18}};
+inline const PresetValue kPreset23[] = {{p::tG, 1}, {p::tO, 0}, {p::dP, 0.1}, {p::dPalme, 0}, {p::dM, 0.4}, {p::gongD, 75}, {p::gongT60, 15}, {p::press, 0.2}, {p::lift, 0.3}};
+inline const PresetValue kPreset24[] = {{p::tO, 0}, {p::tG, 1}, {p::octave, 0.4}, {p::dP, 0.6}, {p::dM, 0.35}, {p::dPalme, 0}, {p::gongD, 45}, {p::gongT60, 7}};
+inline const PresetValue kPreset25[] = {{p::tO, 0}, {p::tG, 1}, {p::dPalme, 1}, {p::dP, 0.2}, {p::palmeT60, 15}};
+inline const PresetValue kPreset26[] = {{p::tO, 0}, {p::tN, 1}, {p::width, 0.2}, {p::dP, 0.7}, {p::dPalme, 0}, {p::dR, 0.35}, {p::springT60, 5}};
+inline const PresetValue kPreset27[] = {{p::press, 0.002}, {p::lift, 0.3}, {p::dP, 0}, {p::dPalme, 1}, {p::palmeT60, 15}, {p::tO, 0}, {p::tN, 1}, {p::width, 0.1}};
+inline const PresetValue kPreset28[] = {{p::tO, 0}, {p::souffle, 1}, {p::dP, 0}, {p::dPalme, 1}, {p::palmeT60, 12}};
+inline const PresetValue kPreset29[] = {{p::tO, 0}, {p::souffle, 0.8}, {p::dP, 0}, {p::dPalme, 0}, {p::dM, 1}};
+inline const PresetValue kPreset30[] = {{p::press, 0.002}, {p::lift, 0.002}, {p::dP, 0.1}, {p::dPalme, 1}, {p::palmeT60, 15}, {p::tg, 1}};
+inline const PresetValue kPreset31[] = {{p::mode, 1}, {p::vibrato, 12}};
+inline const PresetValue kPreset32[] = {{p::mode, 1}, {p::glide, 0.35}, {p::dPalme, 0}, {p::pitch, 5}, {p::balance, 0.6}, {p::vibrato, 10}, {p::vibRate, 5}, {p::press, 0.06}};
+inline const PresetValue kPreset33[] = {{p::mode, 1}, {p::glide, 1.5}, {p::balance, 0.6}, {p::dPalme, 0.6}};
+inline const PresetValue kPreset34[] = {{p::mode, 1}, {p::glide, 1.5}, {p::tC, 1}, {p::tO, 0}, {p::dPalme, 0}, {p::dR, 0.3}, {p::springT60, 4}, {p::press, 0.4}, {p::lift, 0.8}, {p::dP, 0.4}, {p::vibrato, 15}, {p::vibRate, 3}};
+inline const PresetValue kPreset35[] = {{p::pull, 40}, {p::balance, 0.1}, {p::dPalme, 0}};
+inline const PresetValue kPreset36[] = {{p::balance, 1}, {p::dPalme, 0}};
+inline const PresetValue kPreset37[] = {{p::drift, 1.2}};
+inline const PresetValue kPreset38[] = {{p::drift, 3}, {p::pull, 40}, {p::dR, 0.4}, {p::tN, 1}, {p::width, 0.05}, {p::dPalme, 0}, {p::dP, 0.6}};
 inline const Preset kPresets[] = {
   {"Ondes Martenot (principal and palme)", nullptr, 0},
-  {"Ribbon: one voice, sliding", kPreset1, 2},
-  {"Gambe on the ribbon, through the tam-tam", kPreset2, 8},
-  {"Pure onde (no diffuseur colour)", kPreset3, 2},
-  {"Métallique: the tam-tam alone", kPreset4, 3},
-  {"Résonance: the springs", kPreset5, 3},
-  {"Palme: the strings ringing", kPreset6, 3},
-  {"Creux and octaviant", kPreset7, 3},
-  {"Nasillard (narrow pulse)", kPreset8, 3},
-  {"Petit gambe with souffle", kPreset9, 3},
-  {"Strong pulling: the low notes buzz and lock", kPreset10, 3},
-  {"Warming up (thermal drift)", kPreset11, 1},
+  {"Creux on the ribbon, singing into the palme", kPreset1, 9},
+  {"A slow song over the palme’s strings", kPreset2, 9},
+  {"Like a theremin: long slides, a wide vibrato", kPreset3, 8},
+  {"Square lead: gambe and nasillard, a quick ring", kPreset4, 8},
+  {"Bass: creux and gambe, straight from the cone", kPreset5, 6},
+  {"Breathy flute: onde, octaviant and souffle", kPreset6, 8},
+  {"Slow swell into the palme: notes that bloom", kPreset7, 4},
+  {"Six ondes together: organ-like chords", kPreset8, 5},
+  {"Ghost choir: soft voices over ringing strings", kPreset9, 9},
+  {"Nasillard twang: a thin pulse in the springs", kPreset10, 7},
+  {"Pure onde (no diffuseur colour)", kPreset11, 2},
+  {"Creux and octaviant", kPreset12, 3},
+  {"Nasillard (narrow pulse)", kPreset13, 3},
+  {"Petit gambe with souffle", kPreset14, 3},
+  {"Every switch down: the whole drawer at once", kPreset15, 7},
+  {"Octaviant alone: a rectifier plays the octave", kPreset16, 3},
+  {"Nasillard a third wide: no 3rd harmonic", kPreset17, 3},
+  {"Creux on the palme: hollow, with a long tail", kPreset18, 4},
+  {"Palme: the strings ringing", kPreset19, 3},
+  {"Résonance: chirping springs behind the note", kPreset20, 3},
+  {"Métallique: a bronze halo round every note", kPreset21, 3},
+  {"Gambe on the ribbon, through the tam-tam", kPreset22, 8},
+  {"Great tam-tam: gambe on 75 cm of bronze", kPreset23, 9},
+  {"Gambe and octave over a small, bright tam-tam", kPreset24, 8},
+  {"Gambe into the palme: a string section’s wake", kPreset25, 5},
+  {"Nasillard into long springs", kPreset26, 7},
+  {"Struck palme: a pulse, then only its strings", kPreset27, 8},
+  {"Breath through the palme: twelve strings answer", kPreset28, 5},
+  {"Breath through the tam-tam: a bronze wind", kPreset29, 5},
+  {"Struck harp: short notes, strings that ring on", kPreset30, 6},
+  {"Ribbon: one voice, sliding", kPreset31, 2},
+  {"Paris, 1928: a ring on a wire, one loudspeaker", kPreset32, 8},
+  {"A slow slide: even in semitones all the way", kPreset33, 4},
+  {"Whale song: creux sliding into the springs", kPreset34, 12},
+  {"Strong pulling: the low notes buzz", kPreset35, 3},
+  {"Two equal oscillators: their beat has corners", kPreset36, 2},
+  {"Warming up (thermal drift)", kPreset37, 1},
+  {"Out of order: drifting, buzzing, locking", kPreset38, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::pull}, {109, p::octave}, {111, p::souffle}, {113, p::balance}, {114, p::vibrato}};
@@ -159,7 +213,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Two radio-frequency oscillators beating together, pulling on each other as they near: a keyboard and a ribbon for the pitch, a powder-filled key for the loudness, timbre switches, and loudspeakers with springs, a tam-tam and sympathetic strings.", .auSubtype = "Onde",
     .vst3Id = {0xab, 0xb4, 0xd8, 0x5d, 0xe4, 0x5f, 0x90, 0x88, 0xbe, 0x71, 0x65, 0x65, 0x39, 0x3a, 0x5a, 0x40},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 39,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::vibrato, .modWheelMax = 60,

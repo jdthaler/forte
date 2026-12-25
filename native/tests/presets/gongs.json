@@ -5,7 +5,7 @@
   "instrumentVersion": "0.6.0",
   "presets": [
     {
-      "name": "Thick bronze: stays linear (a bell plate)",
+      "name": "Thick bronze: stays linear, like a bell plate",
       "values": {
         "material": "bronze",
         "thick": 0.03,

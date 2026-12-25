@@ -30,7 +30,7 @@ export const COMBINATIONS = [
     { id: 'vibraphone', level: -3 },
   ] },
   { name: 'Organ bass, electric grand above', parts: [
-    { id: 'organ', preset: 'Ballad — 80 8000 000', lo: 21, hi: 47 },
+    { id: 'organ', preset: 'Ballad: 80 8000 000, Leslie slow', lo: 21, hi: 47 },
     { id: 'grand', lo: 48 },
   ] },
   { name: 'Gedackt and harpsichord', parts: [

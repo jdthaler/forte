@@ -91,30 +91,74 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::split, 0}, {p::treadle, 0}};
-inline const PresetValue kPreset2[] = {{p::speed, 0.25}};
-inline const PresetValue kPreset3[] = {{p::speed, 1.2}};
-inline const PresetValue kPreset4[] = {{p::split, 30}};
-inline const PresetValue kPreset5[] = {{p::wet, 0.1}, {p::press, 20}};
-inline const PresetValue kPreset6[] = {{p::press, 10}};
-inline const PresetValue kPreset7[] = {{p::water, 0.5}};
-inline const PresetValue kPreset8[] = {{p::loss, 0.0001}};
-inline const PresetValue kPreset9[] = {{p::rough, 0.08}};
-inline const PresetValue kPreset10[] = {{p::treadle, 0.25}};
-inline const PresetValue kPreset11[] = {{p::loss, 0.002}};
+inline const PresetValue kPreset1[] = {{p::loss, 0.00003}, {p::split, 3}, {p::treadle, 0}, {p::speed, 0.6}};
+inline const PresetValue kPreset2[] = {{p::loss, 0.00004}, {p::split, 16}, {p::press, 5}, {p::speed, 0.4}, {p::rough, 0.05}, {p::room, 0.6}, {p::venue, 4}};
+inline const PresetValue kPreset3[] = {{p::press, 5}, {p::speed, 0.35}, {p::loss, 0.0002}, {p::split, 8}};
+inline const PresetValue kPreset4[] = {{p::split, 34}, {p::speed, 1}, {p::press, 12}, {p::treadle, 0.03}};
+inline const PresetValue kPreset5[] = {{p::rub, 3.5}, {p::press, 9}, {p::split, 4}, {p::speed, 0.6}};
+inline const PresetValue kPreset6[] = {{p::press, 5.5}, {p::loss, 0.0025}, {p::rough, 0.1}, {p::speed, 0.55}, {p::wet, 0.95}, {p::split, 3}};
+inline const PresetValue kPreset7[] = {{p::rough, 0.1}, {p::wet, 0.5}, {p::press, 12}, {p::speed, 0.35}, {p::loss, 0.0002}};
+inline const PresetValue kPreset8[] = {{p::water, 0.45}, {p::split, 8}, {p::treadle, 0}, {p::speed, 0.7}, {p::loss, 0.0006}};
+inline const PresetValue kPreset9[] = {{p::speed, 0.8}, {p::split, 10}, {p::treadle, 0.2}, {p::loss, 0.0008}, {p::press, 10}, {p::rough, 0.06}, {p::water, 0.3}};
+inline const PresetValue kPreset10[] = {{p::split, 35}, {p::loss, 0.0015}, {p::speed, 0.8}, {p::treadle, 0}, {p::press, 8}};
+inline const PresetValue kPreset11[] = {{p::speed, 1}, {p::split, 20}, {p::treadle, 0}, {p::press, 8}};
+inline const PresetValue kPreset12[] = {{p::speed, 0.25}};
+inline const PresetValue kPreset13[] = {{p::speed, 1.2}};
+inline const PresetValue kPreset14[] = {{p::wet, 1}, {p::press, 5}, {p::rough, 0.05}, {p::v0, 0.3}};
+inline const PresetValue kPreset15[] = {{p::rub, 4}, {p::press, 7}, {p::split, 16}, {p::speed, 0.6}};
+inline const PresetValue kPreset16[] = {{p::rough, 0.08}};
+inline const PresetValue kPreset17[] = {{p::wet, 0.5}, {p::press, 14}, {p::rough, 0.05}};
+inline const PresetValue kPreset18[] = {{p::wet, 0.55}, {p::rough, 0.1}, {p::press, 8}};
+inline const PresetValue kPreset19[] = {{p::wet, 0.1}, {p::press, 20}};
+inline const PresetValue kPreset20[] = {{p::split, 0}, {p::treadle, 0}};
+inline const PresetValue kPreset21[] = {{p::split, 30}};
+inline const PresetValue kPreset22[] = {{p::loss, 0.0001}};
+inline const PresetValue kPreset23[] = {{p::loss, 0.002}};
+inline const PresetValue kPreset24[] = {{p::water, 0.5}};
+inline const PresetValue kPreset25[] = {{p::water, 0.6}, {p::press, 5}, {p::split, 8}};
+inline const PresetValue kPreset26[] = {{p::fullRange, 1}, {p::press, 5}, {p::loss, 0.0002}};
+inline const PresetValue kPreset27[] = {{p::split, 0}, {p::treadle, 0}, {p::loss, 0.0001}};
+inline const PresetValue kPreset28[] = {{p::press, 3.2}, {p::rough, 0.04}};
+inline const PresetValue kPreset29[] = {{p::split, 30}, {p::speed, 0.3}, {p::v0, 0.42}};
+inline const PresetValue kPreset30[] = {{p::speed, 0.1}, {p::v0, 0.1}, {p::split, 4}};
+inline const PresetValue kPreset31[] = {{p::treadle, 0.3}, {p::split, 30}, {p::speed, 0.35}, {p::v0, 0.4}};
+inline const PresetValue kPreset32[] = {{p::press, 10}, {p::speed, 0.25}};
+inline const PresetValue kPreset33[] = {{p::split, 40}, {p::speed, 1.5}, {p::v0, 1.2}, {p::press, 20}};
 inline const Preset kPresets[] = {
   {"Franklin’s armonica", nullptr, 0},
-  {"Perfect bowls, even treadle (no warble)", kPreset1, 2},
-  {"Lazy treadle (slow warble)", kPreset2, 1},
-  {"Fast treadle (big bowls struggle)", kPreset3, 1},
-  {"Badly blown bowls (deep warble)", kPreset4, 1},
-  {"Dry fingers (no grip)", kPreset5, 2},
-  {"Pressing hard (the skin squeals)", kPreset6, 1},
-  {"Bowls half full of water", kPreset7, 1},
-  {"Lead crystal (rings for ages)", kPreset8, 1},
-  {"Ridged fingertips: a breath of hiss", kPreset9, 1},
-  {"An uneven foot: a big treadle swing", kPreset10, 1},
-  {"Lossy glass: the bowls stop soon after the finger", kPreset11, 1},
+  {"Pure quartz bowls on a motor", kPreset1, 4},
+  {"Glass choir in a cathedral", kPreset2, 7},
+  {"Slow foot, light fingers: soft and steady", kPreset3, 4},
+  {"Singing vibrato: wavy bowls, a quick treadle", kPreset4, 4},
+  {"Rubbed below the rim, firmly: full and calm", kPreset5, 4},
+  {"Quick wet fingers: a tune at walking pace", kPreset6, 6},
+  {"Breath on the glass: half-dry fingers", kPreset7, 5},
+  {"Musical glasses tuned with water, pre-Franklin", kPreset8, 5},
+  {"A few wine glasses, a third full", kPreset9, 7},
+  {"Uneven tavern glasses: a wobble, soon silent", kPreset10, 5},
+  {"A finger circling a wine glass: it throbs", kPreset11, 4},
+  {"Lazy treadle: a slow warble", kPreset12, 1},
+  {"Fast treadle: the big bowls struggle", kPreset13, 1},
+  {"Chalk on wet fingers: the bowls catch at once", kPreset14, 4},
+  {"Rubbed below the rim: a darker voice", kPreset15, 4},
+  {"Ridged fingertips: a breath of hiss", kPreset16, 1},
+  {"Half-dry fingers: a chirp, then the note", kPreset17, 3},
+  {"Damp fingers: half breath, half note", kPreset18, 3},
+  {"Dry fingers: no grip", kPreset19, 2},
+  {"Perfect bowls, even treadle: no warble", kPreset20, 2},
+  {"Badly blown bowls: a deep warble", kPreset21, 1},
+  {"Lead crystal: rings for ages", kPreset22, 1},
+  {"Lossy glass: the bowls stop soon after the finger", kPreset23, 1},
+  {"Bowls half full of water", kPreset24, 1},
+  {"Nearly full bowls: a scale stretched wide", kPreset25, 3},
+  {"Whole keyboard: bowls for all 88 keys", kPreset26, 3},
+  {"Finger lifted: the note circles round you", kPreset27, 3},
+  {"Just past the threshold: notes slow to come", kPreset28, 2},
+  {"Slowly turning: the pitch wanders ±14 ¢", kPreset29, 3},
+  {"Barely turning: every bowl sings its next mode", kPreset30, 3},
+  {"A seasick foot: pitch and loudness both sway", kPreset31, 4},
+  {"Pressing hard: the bass bowls squeal", kPreset32, 2},
+  {"Fast bowls, uneven glass: a vibrato", kPreset33, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::wet}, {109, p::treadle}, {111, p::water}, {113, p::press}, {114, p::speed}};
@@ -133,7 +177,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Wet fingers on spinning glass bowls: stick–slip friction drives the shell modes, and rotation makes the doublets warble.", .auSubtype = "Glas",
     .vst3Id = {0xe8, 0x61, 0xf8, 0x2c, 0xa6, 0x06, 0xc8, 0xca, 0x74, 0xcb, 0x17, 0x39, 0xf8, 0xa3, 0xcb, 0xee},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 34,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 53, .compassHi = 93, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::speed, .modWheelMax = 1,

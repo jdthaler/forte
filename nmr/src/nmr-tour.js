@@ -52,7 +52,7 @@ This is how T₂ is measured, and how an MRI scanner makes its fast images: one 
   {
     title: 'Saturation: T₁',
     views: ['Magnetisation', 'Receiver'],
-    preset: 'Saturated: long T₁, full pulses',
+    preset: 'Saturated: repeated notes fade away',
     play: [run('C4 C4 C4 C4', { step: 0.6, dur: 0.5, vel: 1 }), { at: 2.6, set: { flip: 25 } }, run('C4 C4 C4 C4', { at: 2.8, step: 0.6, dur: 0.5, vel: 1 })],
     text: `A 90° pulse tips all of a sample’s magnetisation off the field, and it grows back only in **T₁**, here 10 s. Strike the key again too soon and there is little to tip: the repeats fade away (the Magnetisation view).
 

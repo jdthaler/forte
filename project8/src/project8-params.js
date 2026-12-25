@@ -6,6 +6,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // pressures in mbar, as Project 8 quotes them; the lowest setting is no gas at all
 const mbar = (v) => { if (v <= 1e-11) return 'none (a perfect vacuum)'; const [m, e] = v.toExponential(1).split('e'); return `${m}×10${e.replace('+', '').replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])} mbar`; };
@@ -60,15 +61,37 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Krypton-83m in a Phase II trap', p: {} },
-  { name: 'Phase II’s gas: tracks a fifth of a millisecond long', p: { gas: 2e-6 } },
-  { name: 'Tritium: each electron sharp by its neutrino’s energy', p: { source: 'tritium' } },
-  { name: 'Antenna ring: the harmonics', p: { receiver: 'antennas' } },
-  { name: 'A deep trap: wide bounces, deep vibrato', p: { depth: 8 } },
-  { name: 'A long trap: a slow bounce', p: { length: 60, depth: 3 } },
-  { name: '3 tesla: quick chirps', p: { field: 3 } },
-  { name: 'Relativistic: 300 keV electrons', p: { source: 'energy', energy: 300, receiver: 'antennas' } },
-  { name: 'Perfect vacuum, quiet amplifier', p: { gas: 1e-11, noise: 0 } },
-  { name: 'A shallow trap: hardly any vibrato', p: { depth: 0.02 } },
-  { name: 'Tritium in the antenna ring: shifted harmonics', p: { source: 'tritium', receiver: 'antennas' } },
+  ...under('The experiment', [
+    { name: 'Krypton-83m in a Phase II trap', p: {} },
+    { name: 'Tritium: each electron sharp by its neutrino’s energy', p: { source: 'tritium' } },
+    { name: 'Antenna ring: the harmonics', p: { receiver: 'antennas' } },
+    { name: 'Tritium in the antenna ring: shifted harmonics', p: { source: 'tritium', receiver: 'antennas' } },
+    { name: 'The first electrons heard, 2014: blips in hiss', p: { source: 'energy', energy: 30.4, field: 0.947, depth: 8.2, gas: 2e-7, noise: 0.15 } },
+    { name: 'A chirp in the amplifier’s hiss', p: { noise: 1, field: 1.5 } },
+    { name: 'Tritium events: blips, each at its own pitch', p: { source: 'tritium', gas: 3e-8, depth: 2, noise: 0.3 } },
+    { name: 'Phase II’s gas: a click lost in tuned hiss', p: { gas: 2e-6, noise: 0.8 } },
+    { name: 'Seattle’s helium-6 magnet: a 300 keV beta', p: { source: 'energy', energy: 300, field: 1.05, depth: 2 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Breathy flute: a slow electron in the hiss', p: { source: 'energy', energy: 3, noise: 0.45, gas: 1e-11, field: 0.75 } },
+    { name: 'Theremin: a deep trap bounced at five a second', p: { depth: 20, length: 5, noise: 0.02, gas: 1e-11, field: 0.75 } },
+    { name: 'Mellow reed: 60 keV in the antenna ring', p: { source: 'energy', energy: 60, receiver: 'antennas', field: 0.75, depth: 0.1, gas: 1e-11, noise: 0.05 } },
+    { name: 'Riser: a chord that climbs for six seconds', p: { source: 'energy', energy: 300, receiver: 'antennas', field: 0.75, depth: 20, gas: 1e-11, noise: 0.05 } },
+    { name: 'Zap: 300 keV at 3 tesla', p: { source: 'energy', energy: 300, receiver: 'antennas', field: 3, depth: 20, gas: 1e-11, noise: 0 } },
+    { name: 'Chance staccato: a collision ends each note', p: { gas: 3e-9, depth: 0.01, noise: 0.03 } },
+    { name: 'Broken music box: tritium at 3 tesla', p: { source: 'tritium', field: 3, receiver: 'antennas', noise: 0, gas: 1e-11 } },
+  ]),
+  ...under('The trap and the gas', [
+    { name: 'A deep trap: wide bounces, deep vibrato', p: { depth: 8 } },
+    { name: 'A meter-long trap: every note drifts on its own', p: { length: 100, depth: 4, gas: 1e-11, noise: 0.03 } },
+    { name: 'A 1 cm trap: the bounce becomes a growl', p: { length: 1, depth: 20, gas: 1e-11, noise: 0.03 } },
+    { name: 'Perfect vacuum, quiet amplifier', p: { gas: 1e-11, noise: 0 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: '1 keV in a weak field: a long, pure tone', p: { source: 'energy', energy: 1, field: 0.75, gas: 1e-11, noise: 0, depth: 0.05 } },
+    { name: '3 tesla: quick chirps', p: { field: 3 } },
+    { name: 'Relativistic: 300 keV electrons', p: { source: 'energy', energy: 300, receiver: 'antennas' } },
+    { name: '300 keV at 0.75 T: the climb, 16 times slower', p: { source: 'energy', energy: 300, receiver: 'antennas', field: 0.75, gas: 1e-11, noise: 0 } },
+    { name: '150 keV in a 1 cm trap: a snarl that climbs', p: { source: 'energy', energy: 150, field: 1.6, length: 1, depth: 20, gas: 1e-11, noise: 0 } },
+  ]),
 ];

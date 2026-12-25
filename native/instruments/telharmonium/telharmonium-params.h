@@ -149,40 +149,84 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::shafts, 1}, {p::pitch, 5}, {p::keyTouch, 0}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::intonation, 1}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::a1, 8}, {p::m1, 8}, {p::a2, 0}, {p::m2, 0}, {p::a3, 0}, {p::m3, 0}, {p::a4, 0}, {p::m4, 0}, {p::a5, 0}, {p::m5, 0}, {p::a6, 0}, {p::m6, 0}, {p::a7, 0}, {p::m7, 0}, {p::a8, 0}, {p::m8, 0}, {p::tooth, 0}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::a1, 8}, {p::m1, 8}, {p::a2, 0}, {p::m2, 0}, {p::a3, 7}, {p::m3, 7}, {p::a4, 0}, {p::m4, 0}, {p::a5, 5}, {p::m5, 5}, {p::a6, 0}, {p::m6, 0}, {p::a7, 4}, {p::m7, 4}, {p::a8, 0}, {p::m8, 0}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::a1, 7}, {p::m1, 7}, {p::a2, 8}, {p::m2, 8}, {p::a3, 8}, {p::m3, 8}, {p::a4, 7}, {p::m4, 7}, {p::a5, 6}, {p::m5, 6}, {p::a6, 5}, {p::m6, 5}, {p::a7, 5}, {p::m7, 5}, {p::a8, 4}, {p::m8, 4}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::a1, 6}, {p::m1, 6}, {p::a2, 8}, {p::m2, 8}, {p::a3, 7}, {p::m3, 7}, {p::a4, 7}, {p::m4, 7}, {p::a5, 6}, {p::m5, 6}, {p::a6, 6}, {p::m6, 6}, {p::a7, 5}, {p::m7, 5}, {p::a8, 5}, {p::m8, 5}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::a1, 0}, {p::m1, 0}, {p::a2, 8}, {p::m2, 8}, {p::a3, 7}, {p::m3, 7}, {p::a4, 6}, {p::m4, 6}, {p::a5, 5}, {p::m5, 5}, {p::a6, 4}, {p::m6, 4}, {p::a7, 0}, {p::m7, 0}, {p::a8, 3}, {p::m8, 3}, {p::magnet, 40}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::a1, 6}, {p::m1, 6}, {p::a2, 6}, {p::m2, 6}, {p::a3, 5}, {p::m3, 5}, {p::a4, 5}, {p::m4, 5}, {p::a5, 4}, {p::m5, 4}, {p::a6, 0}, {p::m6, 0}, {p::a7, 0}, {p::m7, 0}, {p::a8, 0}, {p::m8, 0}, {p::robbing, 0.5}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::distance, 2}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::cable, 1}, {p::distance, 160}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::distance, 25}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::magnet, 20}, {p::split, 48}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::receiver, 1}, {p::magnet, 1000}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::horn, 0}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::droop, 40}, {p::flywheel, 0.8}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::tau, 25}, {p::keyTouch, 0}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::a2, 4}, {p::a3, 1}, {p::a4, 0}, {p::a5, 0}, {p::m1, 8}, {p::m2, 6}, {p::m3, 2}, {p::m4, 1}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}, {p::keyTouch, 1}, {p::contact, 12}, {p::tau, 1}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::a1, 6}, {p::a2, 8}, {p::a3, 7}, {p::a4, 7}, {p::a5, 6}, {p::a6, 6}, {p::a7, 5}, {p::a8, 5}, {p::m1, 8}, {p::m2, 3}, {p::m3, 0}, {p::m4, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::a2, 2}, {p::a3, 0}, {p::a4, 0}, {p::a5, 0}, {p::m1, 8}, {p::m2, 0}, {p::m4, 0}, {p::m5, 6}, {p::m6, 0}, {p::m7, 5}, {p::m8, 0}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::a2, 7}, {p::a3, 0}, {p::a4, 6}, {p::a5, 0}, {p::a8, 5}, {p::m1, 8}, {p::m2, 7}, {p::m3, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 5}, {p::top, 16000}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::a1, 0}, {p::a2, 8}, {p::a3, 8}, {p::a4, 0}, {p::a5, 0}, {p::m1, 0}, {p::m3, 8}, {p::m4, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}, {p::magnet, 15}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::a2, 2}, {p::a3, 0}, {p::a4, 0}, {p::a5, 0}, {p::m1, 8}, {p::m2, 2}, {p::m3, 0}, {p::m4, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}, {p::receiver, 1}, {p::magnet, 150}, {p::horn, 3}, {p::swell, 0.2}, {p::tau, 1}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::a2, 0}, {p::a3, 0}, {p::a4, 0}, {p::a5, 0}, {p::a8, 6}, {p::m1, 8}, {p::m2, 0}, {p::m3, 0}, {p::m4, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 6}, {p::top, 16000}, {p::tau, 0.5}, {p::contact, 12}, {p::keyTouch, 1}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::a1, 8}, {p::m1, 8}, {p::a2, 0}, {p::m2, 0}, {p::a3, 0}, {p::m3, 0}, {p::a4, 0}, {p::m4, 0}, {p::a5, 0}, {p::m5, 0}, {p::a6, 0}, {p::m6, 0}, {p::a7, 0}, {p::m7, 0}, {p::a8, 0}, {p::m8, 0}, {p::tooth, 0}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::a1, 8}, {p::m1, 8}, {p::a2, 0}, {p::m2, 0}, {p::a3, 7}, {p::m3, 7}, {p::a4, 0}, {p::m4, 0}, {p::a5, 5}, {p::m5, 5}, {p::a6, 0}, {p::m6, 0}, {p::a7, 4}, {p::m7, 4}, {p::a8, 0}, {p::m8, 0}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::a1, 7}, {p::m1, 7}, {p::a2, 8}, {p::m2, 8}, {p::a3, 8}, {p::m3, 8}, {p::a4, 7}, {p::m4, 7}, {p::a5, 6}, {p::m5, 6}, {p::a6, 5}, {p::m6, 5}, {p::a7, 5}, {p::m7, 5}, {p::a8, 4}, {p::m8, 4}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::a1, 6}, {p::m1, 6}, {p::a2, 8}, {p::m2, 8}, {p::a3, 7}, {p::m3, 7}, {p::a4, 7}, {p::m4, 7}, {p::a5, 6}, {p::m5, 6}, {p::a6, 6}, {p::m6, 6}, {p::a7, 5}, {p::m7, 5}, {p::a8, 5}, {p::m8, 5}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::a2, 0}, {p::a3, 7}, {p::a4, 0}, {p::a5, 4}, {p::m1, 8}, {p::m2, 4}, {p::m3, 0}, {p::m4, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::a1, 4}, {p::m1, 4}, {p::a2, 7}, {p::m2, 7}, {p::a3, 8}, {p::m3, 8}, {p::a4, 6}, {p::a5, 3}, {p::m5, 3}, {p::a6, 1}, {p::m6, 1}, {p::m7, 0}, {p::m8, 0}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::shafts, 1}, {p::pitch, 5}, {p::keyTouch, 0}, {p::a4, 0}, {p::a5, 0}, {p::m4, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}, {p::horn, 0.6}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::shafts, 1}, {p::pitch, 5}, {p::keyTouch, 0}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::voicing, 0}, {p::keyTouch, 0}, {p::pitch, 5}, {p::contact, 2}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::intonation, 1}, {p::a1, 4}, {p::m1, 4}, {p::m2, 5}, {p::a3, 5}, {p::m3, 5}, {p::a4, 8}, {p::m4, 8}, {p::a5, 8}, {p::m5, 8}, {p::a6, 5}, {p::m6, 5}, {p::m7, 0}, {p::m8, 0}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::a1, 4}, {p::m1, 4}, {p::m2, 5}, {p::a3, 5}, {p::m3, 5}, {p::a4, 8}, {p::m4, 8}, {p::a5, 8}, {p::m5, 8}, {p::a6, 5}, {p::m6, 5}, {p::m7, 0}, {p::m8, 0}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::receiver, 1}, {p::magnet, 600}, {p::keyTouch, 1}, {p::top, 8000}, {p::swell, 0.35}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::a1, 5}, {p::a2, 7}, {p::a3, 8}, {p::a4, 8}, {p::a5, 7}, {p::a6, 6}, {p::a7, 6}, {p::a8, 4}, {p::m1, 5}, {p::m2, 7}, {p::m3, 8}, {p::m4, 8}, {p::m5, 7}, {p::m6, 6}, {p::m7, 6}, {p::m8, 4}, {p::intonation, 1}, {p::swell, 0.4}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::distance, 2}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::distance, 25}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::cable, 1}, {p::distance, 160}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::a1, 6}, {p::a2, 8}, {p::a3, 8}, {p::a4, 7}, {p::a5, 6}, {p::a6, 5}, {p::a7, 5}, {p::a8, 4}, {p::m3, 8}, {p::m4, 7}, {p::m5, 6}, {p::m6, 5}, {p::m7, 5}, {p::m8, 4}, {p::distance, 12}, {p::voicing, 0}, {p::horn, 0}, {p::magnet, 40}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::horn, 0}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::horn, 0.3}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::magnet, 20}, {p::split, 48}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::a1, 6}, {p::m1, 6}, {p::a2, 6}, {p::m2, 6}, {p::a3, 5}, {p::m3, 5}, {p::a4, 5}, {p::m4, 5}, {p::a5, 4}, {p::m5, 4}, {p::a6, 0}, {p::m6, 0}, {p::a7, 0}, {p::m7, 0}, {p::a8, 0}, {p::m8, 0}, {p::robbing, 0.5}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::tau, 25}, {p::keyTouch, 0}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::contact, 0}, {p::tau, 1}, {p::keyTouch, 0}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::contact, 0}, {p::tau, 2}, {p::keyTouch, 0}, {p::a2, 3}, {p::a3, 0}, {p::a4, 0}, {p::a5, 0}, {p::m1, 8}, {p::m2, 3}, {p::m3, 0}, {p::m4, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::a2, 8}, {p::a3, 8}, {p::a4, 8}, {p::a5, 8}, {p::a6, 8}, {p::a7, 8}, {p::a8, 8}, {p::m1, 8}, {p::m3, 8}, {p::m4, 8}, {p::m5, 8}, {p::m6, 8}, {p::m7, 8}, {p::m8, 8}, {p::droop, 60}, {p::flywheel, 0.5}, {p::keyTouch, 0}, {p::swell, 0.35}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::m1, 8}, {p::a2, 0}, {p::m2, 0}, {p::a3, 0}, {p::m3, 0}, {p::a4, 0}, {p::m4, 0}, {p::a5, 0}, {p::m5, 0}, {p::m6, 0}, {p::m7, 0}, {p::m8, 0}, {p::tooth, 0.1}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::a1, 0}, {p::m1, 0}, {p::a2, 8}, {p::m2, 8}, {p::a3, 7}, {p::m3, 7}, {p::a4, 6}, {p::m4, 6}, {p::a5, 5}, {p::m5, 5}, {p::a6, 4}, {p::m6, 4}, {p::a7, 0}, {p::m7, 0}, {p::a8, 3}, {p::m8, 3}, {p::magnet, 40}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::a1, 0}, {p::m1, 0}, {p::a2, 0}, {p::m2, 0}, {p::a3, 0}, {p::m3, 0}, {p::a4, 6}, {p::a5, 6}, {p::m5, 6}, {p::a6, 6}, {p::m6, 6}, {p::a7, 6}, {p::m7, 6}, {p::m8, 0}, {p::top, 16000}, {p::magnet, 2000}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::m1, 8}, {p::a2, 6}, {p::m2, 6}, {p::a3, 5}, {p::m3, 5}, {p::a4, 4}, {p::m4, 4}, {p::a5, 3}, {p::m5, 3}, {p::a6, 3}, {p::m6, 3}, {p::a7, 2}, {p::a8, 2}, {p::m8, 2}, {p::top, 16000}};
+inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::a1, 5}, {p::m1, 5}, {p::a2, 0}, {p::m2, 0}, {p::a3, 0}, {p::m3, 0}, {p::a4, 0}, {p::m4, 0}, {p::a5, 0}, {p::m5, 0}, {p::m6, 0}, {p::a7, 8}, {p::m7, 8}, {p::m8, 0}, {p::top, 16000}};
+inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::a2, 8}, {p::a3, 8}, {p::a4, 8}, {p::a5, 8}, {p::a6, 8}, {p::a7, 8}, {p::a8, 8}, {p::m1, 8}, {p::m3, 8}, {p::m4, 8}, {p::m5, 8}, {p::m6, 8}, {p::m7, 8}, {p::m8, 8}, {p::top, 16000}, {p::magnet, 2000}, {p::horn, 1}, {p::swell, 0.35}};
 inline const Preset kPresets[] = {
   {"Telharmonic Hall, 1906: flute and oboe", kPreset0, 1},
-  {"As built: eight shafts at A = 435 Hz", kPreset1, 4},
-  {"Pierce’s just thirds and sevenths", kPreset2, 2},
-  {"Pure ground tone (sine alternators)", kPreset3, 18},
-  {"Clarinet: the odd harmonics", kPreset4, 17},
-  {"Horn, with the seventh harmonic (1907)", kPreset5, 17},
-  {"Cello: every harmonic, falling", kPreset6, 17},
-  {"Harmonics without the ground tone (Hope-Jones’s resultant)", kPreset7, 18},
-  {"Robbing: soft stops, many notes", kPreset8, 18},
-  {"Down Broadway to the Café Martin (2 km of cable)", kPreset9, 2},
-  {"160 km of open wire (Cahill, 1904)", kPreset10, 3},
-  {"Far down a city cable (25 km)", kPreset11, 2},
-  {"Growling bass: a weak receiver magnet", kPreset12, 3},
-  {"Arthur Cahill’s receiver (1911)", kPreset13, 3},
-  {"The bare receiver (no horn)", kPreset14, 2},
-  {"A struggling motor: big droop, light flywheel", kPreset15, 3},
-  {"Heavy thumps: a long L/R", kPreset16, 3},
+  {"Soft flutes that answer the touch", kPreset1, 16},
+  {"Cello left hand, flute right", kPreset2, 17},
+  {"Sine bass, clarinet melody", kPreset3, 12},
+  {"Octaves only: a cool, clear organ", kPreset4, 14},
+  {"Power chord: harmonics 2 and 3, a weak magnet", kPreset5, 14},
+  {"Sub bass: Arthur Cahill’s receiver on a 3 m horn", kPreset6, 18},
+  {"Glass: ground tone and three octaves up", kPreset7, 18},
+  {"Pure ground tone (sine alternators)", kPreset8, 18},
+  {"Clarinet: the odd harmonics", kPreset9, 17},
+  {"Horn, with the seventh harmonic (1907)", kPreset10, 17},
+  {"Cello: every harmonic, falling", kPreset11, 17},
+  {"Flute over clarinets: two pure colours", kPreset12, 13},
+  {"Bassoon: the third harmonic strongest", kPreset13, 14},
+  {"The first machine, 1901: play the white keys", kPreset14, 12},
+  {"As built: eight shafts at A = 435 Hz", kPreset15, 4},
+  {"Unvoiced: what the bare diaphragm likes", kPreset16, 5},
+  {"Pierce’s just thirds and sevenths: no beats", kPreset17, 15},
+  {"Tempered thirds on the same stops: they beat", kPreset18, 14},
+  {"Third machine, 1911: big receivers, touch keys", kPreset19, 6},
+  {"Barbershop: rich stops, just thirds and sevenths", kPreset20, 19},
+  {"At the Café Martin: 2 km of cable down Broadway", kPreset21, 2},
+  {"Far down a city cable (25 km)", kPreset22, 2},
+  {"160 km of open wire (Cahill, 1904)", kPreset23, 3},
+  {"On hold: 12 km of cable, a bare receiver", kPreset24, 19},
+  {"The bare receiver (no horn)", kPreset25, 2},
+  {"A 30 cm horn: it honks near 570 Hz", kPreset26, 2},
+  {"Growling bass: a weak receiver magnet", kPreset27, 3},
+  {"Robbing: soft stops, many notes", kPreset28, 18},
+  {"Slow windings: a thump under every note", kPreset29, 3},
+  {"Instant relays: a mallet’s rap on every note", kPreset30, 4},
+  {"Metal mallets: relays that snap shut", kPreset31, 16},
+  {"A struggling motor: full chords sink", kPreset32, 19},
+  {"Rough-cut rotors: every sine brings its twelfth", kPreset33, 14},
+  {"No ground tone: the ear supplies it (Hope-Jones)", kPreset34, 18},
+  {"One key, a just seventh chord: stops 4, 5, 6, 7", kPreset35, 17},
+  {"A sawtooth’s spectrum, up to 16 kHz", kPreset36, 16},
+  {"Ground and seventh: an interval no piano has", kPreset37, 16},
+  {"Never built: every shaft carried to 16 kHz", kPreset38, 19},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::swell, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{11, p::swell}, {107, p::m1}, {109, p::m3}, {111, p::m5}, {113, p::distance}, {114, p::swell}};
@@ -201,7 +245,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Alternators on twelve geared shafts make every note and its harmonics, stops mix them on shared buses that rob one another, and telephone lines carry the music to receivers with paper horns.", .auSubtype = "Telh",
     .vst3Id = {0xd8, 0x77, 0x31, 0xab, 0xe8, 0xbf, 0xb3, 0x23, 0x35, 0x4f, 0x0e, 0x78, 0x2a, 0xff, 0x5a, 0x66},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 17,
+    .presets = kPresets, .presetCount = 39,
     .keep = kKeep, .keepCount = 18,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
     .modWheel = p::swell, .modWheelMax = 1,

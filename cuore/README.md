@@ -148,8 +148,8 @@ the shortest that still leaves it is brought back to its edge.
   92 ms: brighter, and nearly twice as loud.
 - **Saturation**: at 50 MeV a pulse is 83 μV per MeV against 149 at 1 MeV;
   play hard, then soft, and the hard notes are mellower as well as louder.
-- **A smaller crystal**: Cuoricino's 3 cm cube has a fifth of the heat
-  capacity: more than twice the signal, and pulses that fall in 108 ms.
+- **A smaller crystal**: a 3 cm cube, half of one of Cuoricino's small ones,
+  has a fifth of the heat capacity: more than twice the signal, and pulses that fall in 108 ms.
 - **The real heater**: CUORE fires its heaters every 300 s; on A4 the
   speed-up is 132,000, the pulses are a few samples long, and the notes are
   clicks.

@@ -129,34 +129,86 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 1}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 0}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 1}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiffness, 0}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 10}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 2}, {p::mount, 1}, {p::listen, 0}, {p::tilt, 20}, {p::pickH, 0.6}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.5}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::rIn, 22}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bass, 4}, {p::mid, -5}, {p::treble, 7}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.6}, {p::tremRate, 5.5}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.03}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::sympathy, 0.8}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.35}, {p::treble, -6}, {p::bass, 3}, {p::tremDepth, 0.45}, {p::tremRate, 3}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 3.5}, {p::bass, 3}, {p::mid, -4}, {p::treble, 7}, {p::tremDepth, 0.3}, {p::tremRate, 1.2}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 0.4}, {p::hardness, 1.5}, {p::treble, 4}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.25}, {p::bass, 9}, {p::mid, -6}, {p::treble, -15}, {p::scale, 1}, {p::damper, 14}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 2}, {p::hardness, 0.6}, {p::bass, 9}, {p::mid, 4}, {p::treble, -8}, {p::longi, 2.5}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 3.5}, {p::mid, 7}, {p::bass, -5}, {p::treble, 5}, {p::damper, 80}, {p::detune, 4}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gFrame, 0.003}, {p::strike, 0.05}, {p::hardness, 3}, {p::damper, 80}, {p::bass, -6}, {p::mid, 6}, {p::loss, 4}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::rIn, 10}, {p::bass, -15}, {p::mid, 15}, {p::treble, -15}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.33}, {p::hardness, 0.35}, {p::scale, 1}, {p::stringing, 2}, {p::stiffness, 0.2}, {p::treble, 6}, {p::damper, 3}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.2}, {p::loss, 0.25}, {p::gFrame, 0.000001}, {p::detune, 6}, {p::tremDepth, 0.5}, {p::tremRate, 1}, {p::damper, 4}, {p::treble, 4}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 1}, {p::mount, 1}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 1}, {p::mount, 1}, {p::hardness, 0.2}, {p::strike, 0.14}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::mount, 1}, {p::boardH, 7.5}, {p::detune, 2}, {p::hardness, 0.7}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::mount, 1}, {p::boardH, 7.5}, {p::detune, 9}, {p::hardness, 4.5}, {p::loss, 1.5}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 1}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 0}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 0.5}, {p::stringing, 1}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 1}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 2}, {p::detune, 0}, {p::hardness, 0.5}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 4}, {p::hardness, 0.4}, {p::damper, 60}, {p::treble, -8}, {p::bass, 4}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 6}, {p::hardness, 3}, {p::loss, 1.8}, {p::bass, 4}, {p::mid, -4}, {p::treble, 5}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bass, 4}, {p::mid, -5}, {p::treble, 7}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::rIn, 22}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.6}, {p::tremRate, 5.5}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.5}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.03}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 10}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 2}, {p::mount, 1}, {p::listen, 0}, {p::tilt, 20}, {p::pickH, 0.6}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 2}, {p::tilt, 45}, {p::pickH, 1}, {p::kH, 300000}, {p::hRatio, 1}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::longi, 4}, {p::hardness, 2}, {p::strike, 0.2}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::boardH, 5}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::boardH, 16}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gFrame, 0.002}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gFrame, 0.000001}, {p::loss, 0.25}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::sympathy, 1}, {p::damper, 3.5}};
+inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stiffness, 0}, {p::stringing, 2}, {p::gFrame, 0.000001}, {p::loss, 0.4}};
+inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiffness, 4}, {p::hardness, 2}, {p::strike, 0.22}, {p::loss, 0.4}};
+inline const PresetValue kPreset39[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.5}, {p::stiffness, 0}, {p::hardness, 0.25}, {p::loss, 0.25}, {p::gFrame, 0.000001}, {p::stringing, 2}, {p::damper, 5}};
 inline const Preset kPresets[] = {
   {"CP-70", kPreset0, 3},
-  {"Same strings on a soundboard, heard by microphones", kPreset1, 5},
-  {"Same strings on a soundboard, through the piezo", kPreset2, 5},
-  {"Concert-grand scale (long bass strings)", kPreset3, 5},
-  {"Ideal flexible strings (harmonic)", kPreset4, 4},
-  {"Honky-tonk unisons (10 ¢)", kPreset5, 4},
-  {"Weinreich: one string, tilted bridge, soundboard", kPreset6, 8},
-  {"Struck at the middle (odd partials)", kPreset7, 4},
-  {"Low-impedance preamp (thin bass)", kPreset8, 4},
-  {"Stage EQ: bright and scooped", kPreset9, 6},
-  {"Stereo tremolo", kPreset10, 5},
-  {"Hard, worn felt: a bright clank", kPreset11, 4},
-  {"Struck near the end: every partial bright", kPreset12, 4},
-  {"Strong sympathetic resonance (hold the pedal)", kPreset13, 4},
+  {"Ballad: soft felt, slow stereo tremolo", kPreset1, 8},
+  {"Arena ballad: wide, bright, a little sour", kPreset2, 9},
+  {"Straight from the string maker: bright, long", kPreset3, 6},
+  {"Dub chords: dark, round, all low end", kPreset4, 9},
+  {"Piano bass: one long string, mid-forward", kPreset5, 10},
+  {"House stab: hard, mid-forward, tightly damped", kPreset6, 9},
+  {"Muted funk: a bridge that swallows the note", kPreset7, 10},
+  {"Telephone piano: only the middle is left", kPreset8, 7},
+  {"Electric harp: struck a third of the way", kPreset9, 10},
+  {"Glass pad: strings that never quite fade", kPreset10, 11},
+  {"Acoustic concert grand, through microphones", kPreset11, 6},
+  {"Felted grand: a strip of cloth in the way", kPreset12, 8},
+  {"Small upright: short strings on spruce", kPreset13, 8},
+  {"Bar-room upright: hard felt, sour unisons", kPreset14, 9},
+  {"Same strings on a soundboard, heard by microphones", kPreset15, 5},
+  {"Same strings on a soundboard, through the piezo", kPreset16, 5},
+  {"Piezo and microphones mixed", kPreset17, 6},
+  {"Concert-grand strings on the CP-70’s frame", kPreset18, 5},
+  {"Long single strings on an iron frame", kPreset19, 7},
+  {"Hard, worn felt: a bright clank", kPreset20, 4},
+  {"Dead strings, felt dampers down hard", kPreset21, 8},
+  {"Tour-worn CP-70: loose unisons, hard hammers", kPreset22, 9},
+  {"Stage EQ: bright and scooped", kPreset23, 6},
+  {"Low-impedance preamp (thin bass)", kPreset24, 4},
+  {"Stereo tremolo", kPreset25, 5},
+  {"Struck at the middle (odd partials)", kPreset26, 4},
+  {"Struck near the end: every partial bright", kPreset27, 4},
+  {"Honky-tonk unisons (10 ¢)", kPreset28, 4},
+  {"One string, two decays: Weinreich’s aftersound", kPreset29, 8},
+  {"One string beating with itself", kPreset30, 8},
+  {"Phantom partials: hit hard below C3", kPreset31, 6},
+  {"5 mm soundboard: a loud, short bloom", kPreset32, 5},
+  {"16 mm soundboard: quiet, and it lingers", kPreset33, 5},
+  {"Loose frame: the bridge takes the sustain", kPreset34, 4},
+  {"Immovable frame, low-loss wire: it rings on", kPreset35, 5},
+  {"Halo: every open string answers", kPreset36, 5},
+  {"Ideal strings: harmonic, and they ring on", kPreset37, 8},
+  {"Metal rods: wire four times as stiff", kPreset38, 7},
+  {"Glass organ: hollow notes without an end", kPreset39, 10},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::maxFreq, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::bass}, {109, p::mid}, {111, p::treble}, {113, p::tremRate}, {114, p::tremDepth}};
@@ -175,7 +227,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "A real piano action with no soundboard: piezo pickups under the bridge hear the strings directly.", .auSubtype = "EGrd",
     .vst3Id = {0x05, 0xb4, 0x87, 0xca, 0x60, 0x04, 0x56, 0x72, 0x51, 0x4d, 0x75, 0xd6, 0x99, 0xc4, 0x8d, 0x16},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 40,
     .keep = kKeep, .keepCount = 18,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::tremDepth, .modWheelMax = 1,

@@ -333,7 +333,7 @@ test('sensors: a piezo in the middle misses the even harmonics; the acceleromete
   const [La] = note(key, P({ sensor: 'accel', offset: 0.3 }), 0.6), [Lp] = note(key, P({ offset: 0.3 }), 0.6);
   assert.ok(tone(La, fb, 0.05 * FS, 0.6 * FS) < 1e-3 * tone(Lp, fb, 0.05 * FS, 0.6 * FS), 'no bending on the accelerometer');
 });
-test('level: a forte note peaks between 0.05 and 0.6; chords and every preset stay finite; silence after release', () => {
+test('level: a forte note peaks between 0.05 and 0.6; chords and every preset stay finite; silence after release, or dying at the damper\'s Q', () => {
   const [L] = note(60, P(), 1, 1);
   const pk = Math.max(...L.map(Math.abs));
   assert.ok(pk > 0.05 && pk < 0.6, `peak ${pk.toFixed(3)}`);
@@ -341,7 +341,9 @@ test('level: a forte note peaks between 0.05 and 0.6; chords and every preset st
     const p = { ...DEFAULTS, ...pr.p };
     const [A, B, e] = render(p, 2.5, [36, 48, 60, 67, 76, 88, 100].flatMap((k) => [[0, (x) => x.noteOn(k, 1)], [1, (x) => x.noteOff(k)]]));
     for (const v of A) assert.ok(Number.isFinite(v) && Math.abs(v) < 4, `preset ${i} (${pr.name}): ${v}`);
-    assert.ok(rms(A, 2.2 * FS, 2.5 * FS) < 3e-3, `preset ${i} (${pr.name}) after release: ${rms(A, 2.2 * FS, 2.5 * FS)}`);
+    // the lowest key's note rings longest, and the damper takes it down as e^(−πft/Q)
+    const left = rms(A, 0.7 * FS, FS) * Math.exp((-Math.PI * keyFreq(36) * 1.2) / p.damper);
+    assert.ok(rms(A, 2.2 * FS, 2.5 * FS) < Math.max(3e-3, left), `preset ${i} (${pr.name}) after release: ${rms(A, 2.2 * FS, 2.5 * FS)}, where the damper leaves ${left}`);
     assert.ok(e.voiceCount() <= 32, `voices ${e.voiceCount()}`);
     void B;
   }

@@ -21,7 +21,7 @@ This is Weinreich’s double decay, and the long tail of a piano note: the *afte
   {
     title: 'Where the hammer strikes',
     views: ['Partials', 'Spectrogram'],
-    preset: 'Hammer at the middle (odd partials only)',
+    preset: 'Hammer at the middle: odd partials only',
     play: [note('C3', { dur: 3.5, vel: 0.6 }), { at: 3.5, set: { strikePos: 0.12 } }, note('C3', { at: 3.6, dur: 3.5, vel: 0.6 })],
     text: `A mode is excited in proportion to how much it moves where the hammer lands. Struck at the **middle**, every even mode has a node there and stays silent: a hollow, clarinet-like tone.
 

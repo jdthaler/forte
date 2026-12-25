@@ -30,7 +30,7 @@ The signal grows with the magnet’s field and its volume: a **meter-scale** tor
   {
     title: 'The halo’s fingerprint',
     views: ['The search', 'Spectrum'],
-    preset: 'A cold stream beside the halo: beats',
+    preset: 'A cold stream beside a cool halo: slow beats',
     play: [note('A4', { dur: 8 })],
     text: `The line’s shape is the halo’s speed distribution: one-sided, since every speed adds kinetic energy and only raises the frequency. A **cold stream** of dark matter (debris from a dwarf galaxy, say) adds a second, sharp line beside it, and the two **beat**: a slow, steady wobble.
 

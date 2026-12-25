@@ -105,29 +105,67 @@ inline const ParamInfo kParams[p::count] = {
 
 inline const PresetValue kPreset0[] = {{p::slideOn, 0}, {p::pressOn, 0}};
 inline const PresetValue kPreset1[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::tack, 0.3}, {p::rate, 0.5}, {p::padC, 0.35}, {p::tone, 9000}};
-inline const PresetValue kPreset2[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tack, 0.03}};
-inline const PresetValue kPreset3[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tack, 0.4}, {p::rate, 1}, {p::gap, 2}};
-inline const PresetValue kPreset4[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::rate, 0.1}};
-inline const PresetValue kPreset5[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 0.4}};
-inline const PresetValue kPreset6[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::offset, 0}, {p::plateGap, 0.36}};
-inline const PresetValue kPreset7[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tipMass, 3}};
-inline const PresetValue kPreset8[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::padC, 0.02}, {p::padK, 0.2}};
-inline const PresetValue kPreset9[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::amp, 1}, {p::drive, 0.55}};
-inline const PresetValue kPreset10[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::padK, 3}};
-inline const PresetValue kPreset11[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tipMass, 0.45}};
+inline const PresetValue kPreset2[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::tack, 0.4}, {p::rate, 0.5}, {p::padC, 0.35}, {p::amp, 1}, {p::drive, 0.85}, {p::offset, 0.5}, {p::plateGap, 0.18}, {p::tone, 9000}};
+inline const PresetValue kPreset3[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::amp, 1}, {p::drive, 0.55}};
+inline const PresetValue kPreset4[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 0.0002}, {p::padC, 0.02}, {p::padK, 0.15}, {p::gap, 1.4}, {p::tone, 5000}, {p::tipMass, 2}, {p::tack, 0.45}};
+inline const PresetValue kPreset5[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::padC, 2}, {p::padK, 1.5}, {p::loss, 0.006}, {p::tack, 0.4}};
+inline const PresetValue kPreset6[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::offset, 0}, {p::plateGap, 0.45}, {p::amp, 1}, {p::drive, 0.45}, {p::loss, 0.0004}};
+inline const PresetValue kPreset7[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tipMass, 0.1}, {p::grab, 0.6}, {p::tone, 20000}, {p::loss, 0.0003}, {p::tack, 0.5}, {p::padK, 3}, {p::gap, 2.6}};
+inline const PresetValue kPreset8[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::offset, 0.6}, {p::plateGap, 0.15}, {p::amp, 1}, {p::drive, 1}, {p::fullRange, 1}, {p::tone, 6000}, {p::tack, 0.5}, {p::tipMass, 0.3}};
+inline const PresetValue kPreset9[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::grab, 0.5}, {p::loss, 0.02}, {p::tipMass, 0.3}, {p::tack, 0.5}};
+inline const PresetValue kPreset10[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::tack, 0.35}, {p::rate, 0.5}, {p::padC, 0.35}, {p::tone, 9000}, {p::amp, 1}, {p::drive, 0.9}, {p::plateGap, 0.22}, {p::fullRange, 1}};
+inline const PresetValue kPreset11[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::tack, 0.09}, {p::rate, 0.4}, {p::padK, 0.1}, {p::padC, 0.01}, {p::tone, 9000}};
+inline const PresetValue kPreset12[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::tack, 0.2}, {p::rate, 0.5}, {p::padC, 0.35}, {p::tone, 3000}, {p::offset, 0.5}};
+inline const PresetValue kPreset13[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::amp, 1}, {p::drive, 1}, {p::gap, 0.7}, {p::tone, 12000}};
+inline const PresetValue kPreset14[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::tack, 0.05}, {p::plateGap, 0.15}, {p::amp, 1}, {p::drive, 0.9}, {p::offset, 0.1}, {p::loss, 0.004}};
+inline const PresetValue kPreset15[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tack, 0.4}, {p::rate, 1}, {p::gap, 2}};
+inline const PresetValue kPreset16[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::rate, 0.1}};
+inline const PresetValue kPreset17[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tack, 0.03}};
+inline const PresetValue kPreset18[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::padC, 0.01}, {p::padK, 0.1}, {p::loss, 0.0004}};
+inline const PresetValue kPreset19[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 0.0002}, {p::tipMass, 0.5}, {p::padC, 0.01}, {p::padK, 0.1}, {p::tone, 12000}};
+inline const PresetValue kPreset20[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 0.012}, {p::tack, 0.45}, {p::tone, 4000}};
+inline const PresetValue kPreset21[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tipMass, 3}};
+inline const PresetValue kPreset22[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tipMass, 0.45}};
+inline const PresetValue kPreset23[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tipMass, 0.1}, {p::loss, 0.0002}, {p::grab, 0.5}, {p::gap, 0.9}};
+inline const PresetValue kPreset24[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::grab, 0.55}, {p::padC, 1}, {p::loss, 0.004}, {p::tack, 0.4}};
+inline const PresetValue kPreset25[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::pickup, 1}, {p::offset, 0}, {p::plateGap, 0.36}};
+inline const PresetValue kPreset26[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 0.2}, {p::tack, 0.18}, {p::tipMass, 0.7}};
+inline const PresetValue kPreset27[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::grab, 0.5}, {p::tipMass, 0.1}, {p::padK, 5}, {p::tone, 20000}};
+inline const PresetValue kPreset28[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::grab, 0.5}, {p::tipMass, 4}, {p::padK, 5}, {p::tone, 20000}, {p::gap, 0.6}};
+inline const PresetValue kPreset29[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tack, 0.5}, {p::padK, 0.2}};
+inline const PresetValue kPreset30[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 0.0002}};
 inline const Preset kPresets[] = {
   {"Pianet T: silicone pads, magnetic pickups", kPreset0, 2},
   {"Pianet N: leather pads, electrostatic pickup", kPreset1, 7},
-  {"Aged pads: the tack has gone", kPreset2, 3},
-  {"Very tacky, rate-sensitive pads (poles set back)", kPreset3, 5},
-  {"Rate-blind pads: little touch response", kPreset4, 3},
-  {"Poles set close: louder, bass reeds clack", kPreset5, 3},
-  {"Plate edge level with the reed (odd harmonics)", kPreset6, 5},
-  {"Heavy solder tips", kPreset7, 3},
-  {"Limp foam: notes ring after release", kPreset8, 4},
-  {"Through a valve combo", kPreset9, 4},
-  {"Stiff foam: a louder middle and treble", kPreset10, 3},
-  {"Light solder tips: longer reeds, more overtones", kPreset11, 3},
+  {"Beat group: an N into a hot valve combo", kPreset2, 11},
+  {"Through a valve combo", kPreset3, 4},
+  {"Reed vibes: limp pads, reeds that ring", kPreset4, 9},
+  {"Plink: short reeds, wet foam, dry stops", kPreset5, 6},
+  {"Reed clarinet: hollow, long, through the combo", kPreset6, 8},
+  {"Glass reeds: hardly any solder, long ring", kPreset7, 9},
+  {"Fuzz lead: big swings past a close plate", kPreset8, 11},
+  {"Thumb piano: pads near the clamp, dead reeds", kPreset9, 6},
+  {"Pianet N pushed into its 12 W valve amplifier", kPreset10, 11},
+  {"1960s Pianet: the foam has perished", kPreset11, 8},
+  {"Soft N: plate edges raised, dark tone", kPreset12, 8},
+  {"Pianet T overdriven: poles close, amp hot", kPreset13, 6},
+  {"Last legs: worn pads, close plate, hot amp", kPreset14, 9},
+  {"Very tacky, rate-sensitive pads (poles set back)", kPreset15, 5},
+  {"Rate-blind pads: loud and soft much the same", kPreset16, 3},
+  {"Aged pads: the tack has gone", kPreset17, 3},
+  {"Limp foam: notes ring after release", kPreset18, 5},
+  {"Long-ringing reeds, limp pads: a small harp", kPreset19, 7},
+  {"Lossy reeds: a small marimba", kPreset20, 5},
+  {"Heavy solder tips", kPreset21, 3},
+  {"Light solder tips: longer reeds, more overtones", kPreset22, 3},
+  {"Almost no solder: a bell on every reed", kPreset23, 6},
+  {"Plink: stiffly damped, short and dry", kPreset24, 6},
+  {"Plate edge level with the reed (odd harmonics)", kPreset25, 5},
+  {"Poles set close: the reeds hit the magnets", kPreset26, 5},
+  {"Bare reeds: the ping 6.6 times up", kPreset27, 6},
+  {"Loaded tips: the ping 16 times up", kPreset28, 7},
+  {"Strong tack, soft foam: gentle notes come late", kPreset29, 4},
+  {"Only heat and air: how long steel can ring", kPreset30, 3},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::tack}, {109, p::gap}, {111, p::padC}, {113, p::tone}, {114, p::drive}};
@@ -146,7 +184,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "No hammers at all: tacky pads grab each reed and let it go.", .auSubtype = "Pnet",
     .vst3Id = {0x6d, 0x47, 0xa1, 0x16, 0x3a, 0x5b, 0x06, 0x9a, 0xb8, 0x7c, 0x33, 0xf6, 0x6a, 0x4a, 0xa3, 0x80},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 12,
+    .presets = kPresets, .presetCount = 31,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 36, .compassHi = 96, .compass = p::fullRange, .space = Space::sustain,
     .modWheel = -1, .modWheelMax = 0,

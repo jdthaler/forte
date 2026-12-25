@@ -492,7 +492,7 @@
    }
   },
   {
-   "name": "preset: Default (5.5%): triads lock just in every voicing; bare semitones merge",
+   "name": "preset: Coupled neon lamps (5.5 %): triads lock pure",
    "preset": 0,
    "seconds": 1.6,
    "events": [
@@ -535,7 +535,7 @@
    }
   },
   {
-   "name": "preset: Uncoupled: plain equal temperament",
+   "name": "preset: 0 %: uncoupled, plain equal temperament",
    "preset": 1,
    "seconds": 1.6,
    "events": [
@@ -578,7 +578,7 @@
    }
   },
   {
-   "name": "preset: Barely coupled (1%): octaves, fifths, fourths lock; thirds beat",
+   "name": "preset: 1 %: fifths and fourths lock, thirds still beat",
    "preset": 2,
    "seconds": 1.6,
    "events": [
@@ -621,7 +621,7 @@
    }
   },
   {
-   "name": "preset: Weaker (4.5%): semitones stay apart, minor sixths miss 8:5",
+   "name": "preset: 4.5 %: semitones stay apart, minor sixths miss 8:5",
    "preset": 3,
    "seconds": 1.6,
    "events": [
@@ -664,7 +664,7 @@
    }
   },
   {
-   "name": "preset: Strong (7%): minor 7th → 7:4, semitones merge",
+   "name": "preset: 7 %: C–E–G–B♭ locks as 4 : 5 : 6 : 7",
    "preset": 4,
    "seconds": 1.6,
    "events": [
@@ -707,7 +707,7 @@
    }
   },
   {
-   "name": "preset: Very strong (11%): minor 6ths collapse into fifths",
+   "name": "preset: 11 %: minor sixths collapse into fifths",
    "preset": 5,
    "seconds": 1.6,
    "events": [
@@ -750,94 +750,8 @@
    }
   },
   {
-   "name": "preset: Badly tuned, rescued by coupling",
+   "name": "preset: 15 %: seconds and minor thirds fuse into one",
    "preset": 6,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -22.88,
-    "rms": -31.29,
-    "env": [
-     -29.62,
-     -29.31,
-     -29.31,
-     -29.3,
-     -29.29,
-     -29.29,
-     -29.28,
-     -29.28,
-     -29.28,
-     -29.27,
-     -37.54,
-     -54.09,
-     -56.39,
-     -120,
-     -120,
-     -120
-    ],
-    "partial": 261.378,
-    "centroid": 5654,
-    "decay": 0.05
-   }
-  },
-  {
-   "name": "preset: Drifting resistors, held together",
-   "preset": 7,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -22.88,
-    "rms": -31.3,
-    "env": [
-     -29.64,
-     -29.32,
-     -29.28,
-     -29.24,
-     -29.32,
-     -29.31,
-     -29.3,
-     -29.25,
-     -29.27,
-     -29.33,
-     -37.4,
-     -53.83,
-     -55.41,
-     -120,
-     -120,
-     -120
-    ],
-    "partial": 262.518,
-    "centroid": 6477,
-    "decay": 0.04
-   }
-  },
-  {
-   "name": "preset: Just-tuned in C, no coupling (compare)",
-   "preset": 8,
    "seconds": 1.6,
    "events": [
     [
@@ -879,7 +793,93 @@
    }
   },
   {
-   "name": "preset: Rail sag only (slow, weak coupling)",
+   "name": "preset: String ensemble: wandering lamps, pulled together",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.34,
+    "rms": -30.67,
+    "env": [
+     -31.74,
+     -29.43,
+     -29.26,
+     -29.28,
+     -29.31,
+     -29.31,
+     -29.3,
+     -29.27,
+     -29.25,
+     -29.32,
+     -30.25,
+     -32.14,
+     -34.03,
+     -36.01,
+     -37.96,
+     -39.87
+    ],
+    "partial": 259.113,
+    "centroid": 4635,
+    "decay": 0.14
+   }
+  },
+  {
+   "name": "preset: A dark pad: sevenths lock to 4 : 5 : 6 : 7",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.44,
+    "rms": -30.12,
+    "env": [
+     -29.79,
+     -29.34,
+     -29.24,
+     -29.29,
+     -29.33,
+     -29.3,
+     -29.24,
+     -29.28,
+     -29.31,
+     -29.31,
+     -29.76,
+     -30.7,
+     -31.66,
+     -32.68,
+     -33.65,
+     -34.61
+    ],
+    "partial": 263.64,
+    "centroid": 5816,
+    "decay": 0.02
+   }
+  },
+  {
+   "name": "preset: Round and warm: lamps that strike late",
    "preset": 9,
    "seconds": 1.6,
    "events": [
@@ -896,33 +896,33 @@
     ]
    ],
    "summary": {
-    "peak": -22.9,
-    "rms": -31.31,
+    "peak": -13.67,
+    "rms": -24.59,
     "env": [
-     -29.64,
-     -29.35,
-     -29.31,
-     -29.26,
-     -29.36,
-     -29.3,
-     -29.27,
-     -29.35,
-     -29.32,
-     -29.26,
-     -37.6,
-     -54.66,
-     -55.14,
-     -120,
-     -120,
-     -120
+     -23.28,
+     -22.72,
+     -22.77,
+     -22.8,
+     -22.78,
+     -22.71,
+     -22.76,
+     -22.8,
+     -22.79,
+     -22.78,
+     -25.82,
+     -32.97,
+     -39.74,
+     -44.73,
+     -46.64,
+     -47.09
     ],
-    "partial": 266.353,
-    "centroid": 5785,
-    "decay": 0
+    "partial": 263.163,
+    "centroid": 5881,
+    "decay": -0.05
    }
   },
   {
-   "name": "preset: High supply (380 V): straighter, brighter ramps",
+   "name": "preset: Bare sawtooth lead",
    "preset": 10,
    "seconds": 1.6,
    "events": [
@@ -939,29 +939,932 @@
     ]
    ],
    "summary": {
-    "peak": -23.27,
-    "rms": -31.28,
+    "peak": -23.74,
+    "rms": -31.29,
     "env": [
-     -29.55,
-     -29.32,
-     -29.29,
-     -29.23,
-     -29.28,
-     -29.31,
+     -29.42,
+     -29.25,
      -29.3,
-     -29.27,
-     -29.23,
-     -29.27,
-     -37.7,
-     -55.05,
-     -55.14,
+     -29.31,
+     -29.29,
+     -29.26,
+     -29.24,
+     -29.28,
+     -29.3,
+     -29.3,
+     -39.01,
+     -53.85,
+     -120,
      -120,
      -120,
      -120
     ],
-    "partial": 262.816,
-    "centroid": 5929,
-    "decay": 0.06
+    "partial": 262.034,
+    "centroid": 5033,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Brass section: a scoop into chords that lock",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.11,
+    "rms": -31.5,
+    "env": [
+     -33.71,
+     -29.83,
+     -29.34,
+     -29.3,
+     -29.3,
+     -29.3,
+     -29.28,
+     -29.25,
+     -29.24,
+     -29.28,
+     -34.17,
+     -46.01,
+     -53.31,
+     -54.46,
+     -53.46,
+     -54.22
+    ],
+    "partial": 254.863,
+    "centroid": 4277,
+    "decay": 0.55
+   }
+  },
+  {
+   "name": "preset: A bass from one lamp",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.83,
+    "rms": -31.2,
+    "env": [
+     -29.44,
+     -29.23,
+     -29.28,
+     -29.31,
+     -29.3,
+     -29.28,
+     -29.24,
+     -29.25,
+     -29.29,
+     -29.3,
+     -34.64,
+     -48.09,
+     -53.84,
+     -54.51,
+     -54.33,
+     -56.51
+    ],
+    "partial": 261.979,
+    "centroid": 4903,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Honky-tonk organ: every key off, nothing pulls",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.34,
+    "rms": -31.25,
+    "env": [
+     -29.62,
+     -29.31,
+     -29.3,
+     -29.3,
+     -29.29,
+     -29.29,
+     -29.29,
+     -29.29,
+     -29.28,
+     -29.28,
+     -35.28,
+     -50.28,
+     -54.31,
+     -53.92,
+     -55.77,
+     -120
+    ],
+    "partial": 261.223,
+    "centroid": 5647,
+    "decay": 0.03
+   }
+  },
+  {
+   "name": "preset: Choir of lamps: slow, soft and wide",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.41,
+    "rms": -31.4,
+    "env": [
+     -43.29,
+     -35.86,
+     -31.75,
+     -30.52,
+     -29.97,
+     -29.64,
+     -29.5,
+     -29.4,
+     -29.34,
+     -29.36,
+     -30,
+     -31.45,
+     -32.91,
+     -34.38,
+     -35.83,
+     -37.25
+    ],
+    "partial": 120.552,
+    "centroid": 2937,
+    "decay": 7.24
+   }
+  },
+  {
+   "name": "preset: Street organ: bright, boxy, a shade out of tune",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.34,
+    "rms": -31.29,
+    "env": [
+     -30.05,
+     -29.34,
+     -29.25,
+     -29.33,
+     -29.23,
+     -29.31,
+     -29.32,
+     -29.29,
+     -29.24,
+     -29.28,
+     -35.49,
+     -50.49,
+     -56.01,
+     -53.68,
+     -55.64,
+     -120
+    ],
+    "partial": 265.532,
+    "centroid": 5887,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Slow lamps: an organ that breathes",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.74,
+    "rms": -32.36,
+    "env": [
+     -46.43,
+     -53.32,
+     -46.83,
+     -34.01,
+     -31.96,
+     -31.31,
+     -30.71,
+     -30.34,
+     -30.12,
+     -29.83,
+     -30.22,
+     -31.02,
+     -31.97,
+     -32.82,
+     -33.68,
+     -34.55
+    ],
+    "partial": 2.93,
+    "centroid": 1728,
+    "decay": 30.4
+   }
+  },
+  {
+   "name": "preset: Lamps warming up: every note climbs to its pitch",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.58,
+    "rms": -31.81,
+    "env": [
+     -43.29,
+     -35.86,
+     -31.74,
+     -30.52,
+     -29.98,
+     -29.65,
+     -29.48,
+     -29.41,
+     -29.37,
+     -29.32,
+     -30.48,
+     -32.97,
+     -35.45,
+     -37.91,
+     -40.36,
+     -42.77
+    ],
+    "partial": 120.527,
+    "centroid": 2997,
+    "decay": 7.21
+   }
+  },
+  {
+   "name": "preset: A nervous swarm: fast drift, no coupling",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.34,
+    "rms": -30.6,
+    "env": [
+     -29.63,
+     -29.32,
+     -29.26,
+     -29.3,
+     -29.32,
+     -29.29,
+     -29.29,
+     -29.23,
+     -29.35,
+     -29.24,
+     -30.34,
+     -32.52,
+     -34.7,
+     -36.84,
+     -39,
+     -41.14
+    ],
+    "partial": 262.617,
+    "centroid": 6211,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Badly tuned, uncoupled: before the rescue",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.29,
+    "env": [
+     -29.62,
+     -29.31,
+     -29.31,
+     -29.3,
+     -29.29,
+     -29.29,
+     -29.28,
+     -29.28,
+     -29.28,
+     -29.27,
+     -37.54,
+     -54.09,
+     -56.39,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.378,
+    "centroid": 5654,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Badly tuned, rescued by coupling",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.29,
+    "env": [
+     -29.62,
+     -29.31,
+     -29.31,
+     -29.3,
+     -29.29,
+     -29.29,
+     -29.28,
+     -29.28,
+     -29.28,
+     -29.27,
+     -37.54,
+     -54.09,
+     -56.39,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.378,
+    "centroid": 5654,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Drifting resistors, uncoupled: they come apart",
+   "preset": 21,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.3,
+    "env": [
+     -29.64,
+     -29.32,
+     -29.28,
+     -29.24,
+     -29.32,
+     -29.31,
+     -29.3,
+     -29.25,
+     -29.27,
+     -29.33,
+     -37.4,
+     -53.83,
+     -55.41,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.518,
+    "centroid": 6477,
+    "decay": 0.04
+   }
+  },
+  {
+   "name": "preset: Drifting resistors, held together",
+   "preset": 22,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.3,
+    "env": [
+     -29.64,
+     -29.32,
+     -29.28,
+     -29.24,
+     -29.32,
+     -29.31,
+     -29.3,
+     -29.25,
+     -29.27,
+     -29.33,
+     -37.4,
+     -53.83,
+     -55.41,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.518,
+    "centroid": 6477,
+    "decay": 0.04
+   }
+  },
+  {
+   "name": "preset: Just in C, uncoupled: play D–A, a comma narrow",
+   "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.3,
+    "env": [
+     -29.64,
+     -29.32,
+     -29.28,
+     -29.24,
+     -29.3,
+     -29.32,
+     -29.31,
+     -29.28,
+     -29.24,
+     -29.28,
+     -37.7,
+     -53.54,
+     -55.27,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.525,
+    "centroid": 5640,
+    "decay": 0.04
+   }
+  },
+  {
+   "name": "preset: Just in C, coupled: D–A heals to a pure fifth",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.3,
+    "env": [
+     -29.64,
+     -29.32,
+     -29.28,
+     -29.24,
+     -29.3,
+     -29.32,
+     -29.31,
+     -29.28,
+     -29.24,
+     -29.28,
+     -37.7,
+     -53.54,
+     -55.27,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.525,
+    "centroid": 5640,
+    "decay": 0.04
+   }
+  },
+  {
+   "name": "preset: The wolf itself: meantone, uncoupled",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.29,
+    "env": [
+     -29.66,
+     -29.28,
+     -29.26,
+     -29.34,
+     -29.23,
+     -29.31,
+     -29.32,
+     -29.23,
+     -29.32,
+     -29.32,
+     -37.29,
+     -52.77,
+     -54.38,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 264.158,
+    "centroid": 5672,
+    "decay": -0.02
+   }
+  },
+  {
+   "name": "preset: The wolf tamed: meantone, coupled 5.5%",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.29,
+    "env": [
+     -29.66,
+     -29.28,
+     -29.26,
+     -29.34,
+     -29.23,
+     -29.31,
+     -29.32,
+     -29.23,
+     -29.32,
+     -29.32,
+     -37.29,
+     -52.77,
+     -54.38,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 264.158,
+    "centroid": 5672,
+    "decay": -0.02
+   }
+  },
+  {
+   "name": "preset: Lamps on the brink: the bass follows the tune",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.78,
+    "rms": -24.76,
+    "env": [
+     -23.04,
+     -22.77,
+     -22.73,
+     -22.74,
+     -22.79,
+     -22.79,
+     -22.78,
+     -22.78,
+     -22.75,
+     -22.72,
+     -31,
+     -47.34,
+     -47.2,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.669,
+    "centroid": 4497,
+    "decay": -0.03
+   }
+  },
+  {
+   "name": "preset: A 100 V bench supply: rounded, dark ramps",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -21.8,
+    "rms": -31.38,
+    "env": [
+     -29.3,
+     -29.45,
+     -29.44,
+     -29.41,
+     -29.36,
+     -29.42,
+     -29.44,
+     -29.43,
+     -29.41,
+     -29.38,
+     -37.59,
+     -54.32,
+     -55.86,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 262.489,
+    "centroid": 5503,
+    "decay": 0.02
+   }
+  },
+  {
+   "name": "preset: Raw sawtooths: no box, no filter",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.3,
+    "env": [
+     -29.34,
+     -29.29,
+     -29.31,
+     -29.31,
+     -29.3,
+     -29.27,
+     -29.25,
+     -29.28,
+     -29.31,
+     -29.31,
+     -40.19,
+     -59.75,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.722,
+    "centroid": 4324,
+    "decay": 0.03
+   }
+  },
+  {
+   "name": "preset: Glow-lamp solo, near the Trautonium",
+   "preset": 30,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.26,
+    "rms": -31.15,
+    "env": [
+     -31.08,
+     -29.3,
+     -29.28,
+     -29.27,
+     -29.34,
+     -29.22,
+     -29.33,
+     -29.24,
+     -29.26,
+     -29.32,
+     -31.84,
+     -37.58,
+     -43.32,
+     -48.66,
+     -54.35,
+     -53.52
+    ],
+    "partial": 270.387,
+    "centroid": 5467,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: 4 : 5 : 6 : 7, no pitch hold: it runs sharp",
+   "preset": 31,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.88,
+    "rms": -31.3,
+    "env": [
+     -29.63,
+     -29.31,
+     -29.31,
+     -29.29,
+     -29.26,
+     -29.26,
+     -29.3,
+     -29.31,
+     -29.31,
+     -29.29,
+     -37.28,
+     -54.12,
+     -55.5,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.671,
+    "centroid": 4351,
+    "decay": 0
    }
   }
  ]

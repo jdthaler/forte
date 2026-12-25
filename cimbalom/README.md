@@ -178,7 +178,8 @@ so a partial near a strong board mode dies fast: the board's resonances colour e
 * **One string, two notes.** On the dulcimer, play A4 and look at *Strings and hammer*: the far
   side (blue) swings at its own fifth, mostly an octave and a fifth up.
 * **The cloud.** *Dulcimer drone cloud*: a few notes and the whole instrument hums along.
-* **Whippy sticks.** *Whippy bamboo sticks*: the head strikes alone and comes back two or three
+* **Whippy sticks.** *Stick stiffness* down to 40 Hz with leather heads (*Yangqin* and *East
+  Anglian dulcimer* go part of the way): the head strikes alone and comes back two or three
   times, bright and soft.
 * **The tremolo.** *Cimbalom tremolo*: hold a chord.
 

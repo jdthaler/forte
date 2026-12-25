@@ -88,22 +88,64 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::gust, 0.06}, {p::gustTime, 1.2}};
-inline const PresetValue kPreset2[] = {{p::tuning, 1}, {p::unison, 55}};
-inline const PresetValue kPreset3[] = {{p::n0, 6}};
-inline const PresetValue kPreset4[] = {{p::n0, 2}};
-inline const PresetValue kPreset5[] = {{p::mass, 6}};
-inline const PresetValue kPreset6[] = {{p::q, 2000}};
-inline const PresetValue kPreset7[] = {{p::gust, 0.03}, {p::gustTime, 4}};
+inline const PresetValue kPreset1[] = {{p::n0, 4}, {p::gust, 0.012}, {p::gustTime, 6}, {p::q, 900}};
+inline const PresetValue kPreset2[] = {{p::q, 3000}, {p::gust, 0.05}, {p::gustTime, 3}, {p::n0, 5}, {p::mass, 2}, {p::room, 0.6}, {p::venue, 4}};
+inline const PresetValue kPreset3[] = {{p::n0, 2}, {p::gust, 0.03}, {p::gustTime, 4}, {p::venue, 4}, {p::room, 0.6}, {p::q, 700}};
+inline const PresetValue kPreset4[] = {{p::n0, 6}, {p::q, 1500}, {p::mass, 5}, {p::gust, 0.015}, {p::gustTime, 5}};
+inline const PresetValue kPreset5[] = {{p::gust, 0.09}, {p::gustTime, 6}, {p::q, 1500}};
+inline const PresetValue kPreset6[] = {{p::n0, 2}, {p::wind, 2.1}, {p::q, 3000}, {p::gust, 0.06}, {p::gustTime, 3}};
+inline const PresetValue kPreset7[] = {{p::tuning, 1}, {p::unison, 48}, {p::q, 1200}, {p::gust, 0.02}, {p::gustTime, 3}};
+inline const PresetValue kPreset8[] = {{p::tuning, 1}, {p::unison, 43}, {p::gust, 0.1}, {p::q, 2000}};
+inline const PresetValue kPreset9[] = {{p::tuning, 1}, {p::unison, 43}, {p::gust, 0.03}, {p::gustTime, 3}};
+inline const PresetValue kPreset10[] = {{p::tuning, 1}, {p::unison, 60}, {p::q, 700}, {p::gust, 0.02}};
+inline const PresetValue kPreset11[] = {{p::mass, 6.8}, {p::q, 1200}, {p::n0, 6}, {p::gust, 0.01}, {p::gustTime, 4}};
+inline const PresetValue kPreset12[] = {{p::gust, 0.06}, {p::gustTime, 1.2}};
+inline const PresetValue kPreset13[] = {{p::n0, 4}, {p::gust, 0.2}, {p::gustTime, 5}, {p::q, 2500}, {p::wind, 4.5}};
+inline const PresetValue kPreset14[] = {{p::tuning, 1}, {p::gust, 0.1}, {p::gustTime, 4}, {p::q, 1500}};
+inline const PresetValue kPreset15[] = {{p::n0, 2}, {p::wind, 7.5}, {p::q, 250}, {p::gust, 0.03}, {p::gustTime, 4}};
+inline const PresetValue kPreset16[] = {{p::wind, 5.25}, {p::q, 300}};
+inline const PresetValue kPreset17[] = {{p::wind, 2.77}, {p::q, 900}};
+inline const PresetValue kPreset18[] = {{p::wind, 2.69}, {p::gust, 0.03}, {p::q, 2000}};
+inline const PresetValue kPreset19[] = {{p::wind, 6.5}, {p::gust, 0.15}, {p::gustTime, 2}, {p::q, 1500}, {p::mass, 2}, {p::n0, 6}};
+inline const PresetValue kPreset20[] = {{p::wind, 6}, {p::gust, 0.25}, {p::gustTime, 0.8}, {p::q, 1500}, {p::n0, 6}};
+inline const PresetValue kPreset21[] = {{p::n0, 6}};
+inline const PresetValue kPreset22[] = {{p::n0, 2}};
+inline const PresetValue kPreset23[] = {{p::mass, 6}};
+inline const PresetValue kPreset24[] = {{p::q, 2000}};
+inline const PresetValue kPreset25[] = {{p::q, 140}};
+inline const PresetValue kPreset26[] = {{p::q, 120}, {p::n0, 2}};
+inline const PresetValue kPreset27[] = {{p::mass, 4}, {p::q, 2000}};
+inline const PresetValue kPreset28[] = {{p::n0, 6}, {p::wind, 4.63}};
 inline const Preset kPresets[] = {
-  {"Each key on its 3rd harmonic, steady wind", nullptr, 0},
-  {"A gusty evening: strings flicker between harmonics", kPreset1, 2},
-  {"Kircher’s harp: unison strings, gauges differ", kPreset2, 2},
-  {"Close harmonics: tuned on the 6th", kPreset3, 1},
-  {"Low harmonics: tuned on the 2nd", kPreset4, 1},
-  {"Heavy wound strings: high mass ratio", kPreset5, 1},
-  {"Lightly damped strings: loud, sticky lock-in", kPreset6, 1},
-  {"Slow, gentle gusts: the strings sway in and out", kPreset7, 2},
+  {"Aeolian harp: a steady wind", nullptr, 0},
+  {"Lullaby breeze: high harmonics, barely moving", kPreset1, 4},
+  {"Haunted choir: slow gusts, close harmonics", kPreset2, 7},
+  {"Cloister: low harmonics under stone vaults", kPreset3, 6},
+  {"Heavy wires humming on the sixth harmonic", kPreset4, 5},
+  {"Each gust a phrase: swells six seconds long", kPreset5, 3},
+  {"A still night: the strings sink an octave", kPreset6, 5},
+  {"Kircher’s harp: one note’s harmonics", kPreset7, 5},
+  {"Kircher’s harp on G2, in gusts", kPreset8, 4},
+  {"Jones of Nayland’s harp: gut in a low unison", kPreset9, 4},
+  {"Unison harp on C4: the keys pick harmonics", kPreset10, 4},
+  {"Iron wire, like Thoreau’s telegraph harp", kPreset11, 5},
+  {"A gusty evening: the notes swell and fade", kPreset12, 2},
+  {"Gusts up and down the harmonics: bugle calls", kPreset13, 5},
+  {"Unison harp in a draught: notes come and go", kPreset14, 4},
+  {"Wind rising: the treble leaps an octave", kPreset15, 5},
+  {"Wind up to 5.2 m/s: the middle keys hop a fourth", kPreset16, 2},
+  {"Wind down to 2.8 m/s: a fifth lower", kPreset17, 2},
+  {"Light air: strings fall to lower harmonics", kPreset18, 3},
+  {"A storm in the strings", kPreset19, 6},
+  {"A gale: every string hunting for a harmonic", kPreset20, 5},
+  {"Close harmonics: tuned on the 6th", kPreset21, 1},
+  {"Low harmonics: tuned on the 2nd", kPreset22, 1},
+  {"Heavy wound strings: slow to wake", kPreset23, 1},
+  {"Lightly damped strings: loud, sticky lock-in", kPreset24, 1},
+  {"Dead strings: they sound only while it blows", kPreset25, 1},
+  {"Dry strings: quick to start, quick to stop", kPreset26, 2},
+  {"Heavy and nearly lossless: a slow giant", kPreset27, 2},
+  {"On the 7th harmonic: a third no piano has", kPreset28, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::gustTime}, {109, p::q}, {111, p::mass}, {113, p::gust}, {114, p::wind}};
@@ -122,7 +164,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Strings sung by the wind: the vortices they shed lock onto one of their harmonics, and hop up the series as the wind rises.", .auSubtype = "WHrp",
     .vst3Id = {0x7e, 0x1c, 0x2a, 0xe3, 0x7e, 0xf1, 0xfb, 0x28, 0x10, 0x3b, 0x42, 0xa4, 0x07, 0xff, 0x78, 0x87},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 8,
+    .presets = kPresets, .presetCount = 29,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 100, .space = Space::sustain,
     .modWheel = p::wind, .modWheelMax = 8,

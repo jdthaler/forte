@@ -59,7 +59,8 @@ Players hunt for the sweet spot with the bow, and follow it along the blade as t
   {
     title: 'One saw, sliding',
     views: ['The saw', 'Spectrogram'],
-    preset: 'One saw, sliding from note to note',
+    preset: 'One saw, sliding slowly from note to note',
+    set: { glide: 0.3 },
     play: legato('E4 A4 C5 B4 A4 E5 D5 C5', { step: 1.05 }),
     text: `A saw is one blade, so it plays one note at a time, and the player gets from note to note by bending: the S slides along and the note slides with it, the saw’s famous swoop. **One saw** plays it so: each key held while another is down slides there.
 

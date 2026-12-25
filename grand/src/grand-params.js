@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // Key velocity 0..1 → hammer speed, 0.25 … 6 m/s, as the engine maps it (grand-model.h), for the readout.
 const hammerSpeed = (vel) => 0.25 * 24 ** Math.min(1, Math.max(0, vel));
@@ -89,18 +90,54 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'CP-70', p: {} },
-  { name: 'Same strings on a soundboard, heard by microphones', p: { mount: 'board', listen: 1 } },
-  { name: 'Same strings on a soundboard, through the piezo', p: { mount: 'board', listen: 0 } },
-  { name: 'Concert-grand scale (long bass strings)', p: { scale: 'concert', stringing: 'grand' } },
-  { name: 'Ideal flexible strings (harmonic)', p: { stiffness: 0 } },
-  { name: 'Honky-tonk unisons (10 ¢)', p: { detune: 10 } },
-  { name: 'Weinreich: one string, tilted bridge, soundboard', p: { stringing: 'single', mount: 'board', listen: 0, tilt: 20, pickH: 0.6 } },
-  { name: 'Struck at the middle (odd partials)', p: { strike: 0.5 } },
-  { name: 'Low-impedance preamp (thin bass)', p: { rIn: 22 } },
-  { name: 'Stage EQ: bright and scooped', p: { bass: 4, mid: -5, treble: 7 } },
-  { name: 'Stereo tremolo', p: { tremDepth: 0.6, tremRate: 5.5 } },
-  { name: 'Hard, worn felt: a bright clank', p: { hardness: 4 } },
-  { name: 'Struck near the end: every partial bright', p: { strike: 0.03 } },
-  { name: 'Strong sympathetic resonance (hold the pedal)', p: { sympathy: 0.8 } },
+  ...under('Voices to play', [
+    { name: 'CP-70', p: {} },
+    { name: 'Ballad: soft felt, slow stereo tremolo', p: { hardness: 0.35, treble: -6, bass: 3, tremDepth: 0.45, tremRate: 3 } },
+    { name: 'Arena ballad: wide, bright, a little sour', p: { detune: 3.5, bass: 3, mid: -4, treble: 7, tremDepth: 0.3, tremRate: 1.2 } },
+    { name: 'Straight from the string maker: bright, long', p: { loss: 0.4, hardness: 1.5, treble: 4 } },
+    { name: 'Dub chords: dark, round, all low end', p: { hardness: 0.25, bass: 9, mid: -6, treble: -15, scale: 'concert', damper: 14 } },
+    { name: 'Piano bass: one long string, mid-forward', p: { scale: 'concert', stringing: 'single', hardness: 0.6, bass: 9, mid: 4, treble: -8, longi: 2.5 } },
+    { name: 'House stab: hard, mid-forward, tightly damped', p: { hardness: 3.5, mid: 7, bass: -5, treble: 5, damper: 80, detune: 4 } },
+    { name: 'Muted funk: a bridge that swallows the note', p: { gFrame: 0.003, strike: 0.05, hardness: 3, damper: 80, bass: -6, mid: 6, loss: 4 } },
+    { name: 'Telephone piano: only the middle is left', p: { rIn: 10, bass: -15, mid: 15, treble: -15 } },
+    { name: 'Electric harp: struck a third of the way', p: { strike: 0.33, hardness: 0.35, scale: 'concert', stringing: 'single', stiffness: 0.2, treble: 6, damper: 3 } },
+    { name: 'Glass pad: strings that never quite fade', p: { hardness: 0.2, loss: 0.25, gFrame: 1e-6, detune: 6, tremDepth: 0.5, tremRate: 1, damper: 4, treble: 4 } },
+  ]),
+  ...under('Acoustic pianos from the same strings', [
+    { name: 'Acoustic concert grand, through microphones', p: { scale: 'concert', stringing: 'grand', mount: 'board' } },
+    { name: 'Felted grand: a strip of cloth in the way', p: { scale: 'concert', stringing: 'grand', mount: 'board', hardness: 0.2, strike: 0.14 } },
+    { name: 'Small upright: short strings on spruce', p: { stringing: 'grand', mount: 'board', boardH: 7.5, detune: 2, hardness: 0.7 } },
+    { name: 'Bar-room upright: hard felt, sour unisons', p: { stringing: 'grand', mount: 'board', boardH: 7.5, detune: 9, hardness: 4.5, loss: 1.5 } },
+    { name: 'Same strings on a soundboard, heard by microphones', p: { mount: 'board', listen: 1 } },
+    { name: 'Same strings on a soundboard, through the piezo', p: { mount: 'board', listen: 0 } },
+    { name: 'Piezo and microphones mixed', p: { mount: 'board', listen: 0.5, stringing: 'grand' } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Concert-grand strings on the CP-70’s frame', p: { scale: 'concert', stringing: 'grand' } },
+    { name: 'Long single strings on an iron frame', p: { scale: 'concert', stringing: 'single', detune: 0, hardness: 0.5 } },
+    { name: 'Hard, worn felt: a bright clank', p: { hardness: 4 } },
+    { name: 'Dead strings, felt dampers down hard', p: { loss: 4, hardness: 0.4, damper: 60, treble: -8, bass: 4 } },
+    { name: 'Tour-worn CP-70: loose unisons, hard hammers', p: { detune: 6, hardness: 3, loss: 1.8, bass: 4, mid: -4, treble: 5 } },
+    { name: 'Stage EQ: bright and scooped', p: { bass: 4, mid: -5, treble: 7 } },
+    { name: 'Low-impedance preamp (thin bass)', p: { rIn: 22 } },
+    { name: 'Stereo tremolo', p: { tremDepth: 0.6, tremRate: 5.5 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Struck at the middle (odd partials)', p: { strike: 0.5 } },
+    { name: 'Struck near the end: every partial bright', p: { strike: 0.03 } },
+    { name: 'Honky-tonk unisons (10 ¢)', p: { detune: 10 } },
+    { name: 'One string, two decays: Weinreich’s aftersound', p: { stringing: 'single', mount: 'board', listen: 0, tilt: 20, pickH: 0.6 } },
+    { name: 'One string beating with itself', p: { stringing: 'single', tilt: 45, pickH: 1, kH: 300000, hRatio: 1 } },
+    { name: 'Phantom partials: hit hard below C3', p: { longi: 4, hardness: 2, strike: 0.2 } },
+    { name: '5 mm soundboard: a loud, short bloom', p: { mount: 'board', boardH: 5 } },
+    { name: '16 mm soundboard: quiet, and it lingers', p: { mount: 'board', boardH: 16 } },
+    { name: 'Loose frame: the bridge takes the sustain', p: { gFrame: 0.002 } },
+    { name: 'Immovable frame, low-loss wire: it rings on', p: { gFrame: 1e-6, loss: 0.25 } },
+    { name: 'Halo: every open string answers', p: { sympathy: 1, damper: 3.5 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Ideal strings: harmonic, and they ring on', p: { scale: 'concert', stiffness: 0, stringing: 'single', gFrame: 1e-6, loss: 0.4 } },
+    { name: 'Metal rods: wire four times as stiff', p: { stiffness: 4, hardness: 2, strike: 0.22, loss: 0.4 } },
+    { name: 'Glass organ: hollow notes without an end', p: { strike: 0.5, stiffness: 0, hardness: 0.25, loss: 0.25, gFrame: 1e-6, stringing: 'single', damper: 5 } },
+  ]),
 ];

@@ -4,7 +4,7 @@
 import { measurePresets, PRESET_FLOOR } from '../tools/loudness.mjs';
 
 let failures = 0;
-const rows = await measurePresets();
+const rows = await measurePresets({ enough: PRESET_FLOOR });
 console.log(`every factory preset at its loudest key, against its defaults (floor ${PRESET_FLOOR} LU)`);
 for (const r of rows) {
   if (r.lu >= PRESET_FLOOR) continue;

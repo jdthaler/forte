@@ -492,7 +492,7 @@
    }
   },
   {
-   "name": "preset: Each key on its 3rd harmonic, steady wind",
+   "name": "preset: Aeolian harp: a steady wind",
    "preset": 0,
    "seconds": 1.6,
    "events": [
@@ -535,8 +535,481 @@
    }
   },
   {
-   "name": "preset: A gusty evening: strings flicker between harmonics",
+   "name": "preset: Lullaby breeze: high harmonics, barely moving",
    "preset": 1,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.32,
+    "rms": -23.26,
+    "env": [
+     -47.81,
+     -40.07,
+     -33.25,
+     -29.08,
+     -26.14,
+     -24.39,
+     -23.08,
+     -21.92,
+     -20.92,
+     -20.29,
+     -20.16,
+     -20.87,
+     -21.7,
+     -22.48,
+     -23.25,
+     -24.07
+    ],
+    "partial": 261.183,
+    "centroid": 1625,
+    "decay": 25.05
+   }
+  },
+  {
+   "name": "preset: Haunted choir: slow gusts, close harmonics",
+   "preset": 2,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -29.08,
+    "rms": -38.83,
+    "env": [
+     -52.75,
+     -47.51,
+     -41.03,
+     -41.16,
+     -39.4,
+     -39.26,
+     -36.29,
+     -36.23,
+     -37.38,
+     -37.75,
+     -37.93,
+     -38.06,
+     -38.4,
+     -38.55,
+     -38.76,
+     -39.11
+    ],
+    "partial": 262.197,
+    "centroid": 2748,
+    "decay": 13.05
+   }
+  },
+  {
+   "name": "preset: Cloister: low harmonics under stone vaults",
+   "preset": 3,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.44,
+    "rms": -21.34,
+    "env": [
+     -44.93,
+     -36.87,
+     -30.85,
+     -26.42,
+     -23.81,
+     -21.83,
+     -20.28,
+     -19.34,
+     -18.61,
+     -18.2,
+     -18.35,
+     -19.31,
+     -20.29,
+     -21.33,
+     -22.37,
+     -23.36
+    ],
+    "partial": 261.69,
+    "centroid": 1235,
+    "decay": 24.5
+   }
+  },
+  {
+   "name": "preset: Heavy wires humming on the sixth harmonic",
+   "preset": 4,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -28.37,
+    "rms": -38.67,
+    "env": [
+     -52.2,
+     -52.55,
+     -50.19,
+     -48.7,
+     -46.32,
+     -42.98,
+     -42.25,
+     -38.08,
+     -35.76,
+     -34.9,
+     -35.81,
+     -36.1,
+     -36.55,
+     -37.11,
+     -37.51,
+     -38.01
+    ],
+    "partial": 259.72,
+    "centroid": 2681,
+    "decay": 23.9
+   }
+  },
+  {
+   "name": "preset: Each gust a phrase: swells six seconds long",
+   "preset": 5,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.41,
+    "rms": -24.49,
+    "env": [
+     -45.64,
+     -35.46,
+     -30.48,
+     -27.52,
+     -24.84,
+     -23.06,
+     -21.52,
+     -21.38,
+     -21.93,
+     -22.87,
+     -23.69,
+     -24.17,
+     -24.68,
+     -25.14,
+     -25.6,
+     -26.11
+    ],
+    "partial": 261.235,
+    "centroid": 1378,
+    "decay": 19.05
+   }
+  },
+  {
+   "name": "preset: A still night: the strings sink an octave",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -26.3,
+    "rms": -33.89,
+    "env": [
+     -61.21,
+     -46.47,
+     -39.77,
+     -36.64,
+     -35.16,
+     -33.88,
+     -31.51,
+     -31.3,
+     -32.17,
+     -32.68,
+     -32.83,
+     -33.03,
+     -33.15,
+     -33.26,
+     -33.37,
+     -33.49
+    ],
+    "partial": 130.729,
+    "centroid": 971,
+    "decay": 18.94
+   }
+  },
+  {
+   "name": "preset: Kircher’s harp: one note’s harmonics",
+   "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.07,
+    "rms": -18.84,
+    "env": [
+     -44.93,
+     -36.85,
+     -30.29,
+     -25.57,
+     -22.83,
+     -20.64,
+     -19.03,
+     -17.75,
+     -16.87,
+     -16.01,
+     -15.8,
+     -16.33,
+     -16.93,
+     -17.54,
+     -18.11,
+     -18.74
+    ],
+    "partial": 262.038,
+    "centroid": 1187,
+    "decay": 26.71
+   }
+  },
+  {
+   "name": "preset: Kircher’s harp on G2, in gusts",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -20.8,
+    "rms": -31.06,
+    "env": [
+     -53.95,
+     -57.02,
+     -51.61,
+     -52.51,
+     -56.64,
+     -56.95,
+     -49.42,
+     -36.83,
+     -33.72,
+     -28.64,
+     -26.65,
+     -27.02,
+     -27.42,
+     -27.8,
+     -28.21,
+     -28.62
+    ],
+    "partial": 274.005,
+    "centroid": 3717,
+    "decay": 29.28
+   }
+  },
+  {
+   "name": "preset: Jones of Nayland’s harp: gut in a low unison",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -41.19,
+    "rms": -55.94,
+    "env": [
+     -54.48,
+     -58.91,
+     -57.31,
+     -57.23,
+     -57.26,
+     -52.96,
+     -52.27,
+     -55.9,
+     -54.82,
+     -53.81,
+     -54.68,
+     -57.28,
+     -58.55,
+     -59.74,
+     -60.83,
+     -61.88
+    ],
+    "partial": 293.712,
+    "centroid": 3023,
+    "decay": 6.53
+   }
+  },
+  {
+   "name": "preset: Unison harp on C4: the keys pick harmonics",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.3,
+    "rms": -18.35,
+    "env": [
+     -52.18,
+     -38.06,
+     -28.63,
+     -24.12,
+     -20.94,
+     -19.14,
+     -17.67,
+     -16.67,
+     -15.79,
+     -15.15,
+     -15.08,
+     -16.07,
+     -17.09,
+     -18.08,
+     -19.13,
+     -20.15
+    ],
+    "partial": 261.789,
+    "centroid": 1071,
+    "decay": 28.2
+   }
+  },
+  {
+   "name": "preset: Iron wire, like Thoreau’s telegraph harp",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -27.91,
+    "rms": -38.24,
+    "env": [
+     -52.16,
+     -52.49,
+     -50.65,
+     -50.03,
+     -45.72,
+     -42.57,
+     -41.91,
+     -37.46,
+     -34.84,
+     -34.64,
+     -35.09,
+     -35.66,
+     -36.17,
+     -36.87,
+     -37.4,
+     -37.98
+    ],
+    "partial": 259.475,
+    "centroid": 2686,
+    "decay": 25.83
+   }
+  },
+  {
+   "name": "preset: A gusty evening: the notes swell and fade",
+   "preset": 12,
    "seconds": 1.6,
    "events": [
     [
@@ -578,8 +1051,8 @@
    }
   },
   {
-   "name": "preset: Kircher’s harp: unison strings, gauges differ",
-   "preset": 2,
+   "name": "preset: Gusts up and down the harmonics: bugle calls",
+   "preset": 13,
    "seconds": 1.6,
    "events": [
     [
@@ -595,34 +1068,335 @@
     ]
    ],
    "summary": {
-    "peak": -41.96,
-    "rms": -57.05,
+    "peak": -31.81,
+    "rms": -45.7,
     "env": [
-     -59.29,
-     -56.64,
-     -57.98,
-     -52.83,
-     -56.35,
-     -55.13,
-     -54.98,
-     -54.39,
-     -54.46,
-     -54.04,
-     -60.37,
-     -65.28,
-     -67.07,
-     -68.81,
-     -70.26,
-     -71.59
+     -55.11,
+     -49.21,
+     -48.52,
+     -46.26,
+     -46.92,
+     -45.12,
+     -44.25,
+     -42.08,
+     -43.04,
+     -42.02,
+     -45.82,
+     -46.86,
+     -47.16,
+     -47.49,
+     -47.83,
+     -48.35
     ],
-    "partial": 393.667,
-    "centroid": 2747,
-    "decay": 3.33
+    "partial": 262.184,
+    "centroid": 3906,
+    "decay": 9.91
+   }
+  },
+  {
+   "name": "preset: Unison harp in a draught: notes come and go",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -39.68,
+    "rms": -54.15,
+    "env": [
+     -59.33,
+     -56.01,
+     -53.06,
+     -53.1,
+     -55.03,
+     -53.53,
+     -51.69,
+     -52.03,
+     -52.27,
+     -51.38,
+     -54.64,
+     -55.61,
+     -56.16,
+     -56.79,
+     -57.33,
+     -57.8
+    ],
+    "partial": 794.029,
+    "centroid": 3009,
+    "decay": 4.41
+   }
+  },
+  {
+   "name": "preset: Wind rising: the treble leaps an octave",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.42,
+    "rms": -28.87,
+    "env": [
+     -35.87,
+     -34.17,
+     -36.66,
+     -37.82,
+     -33.4,
+     -36.4,
+     -35.85,
+     -36.22,
+     -26.01,
+     -22,
+     -21.57,
+     -26.92,
+     -32.69,
+     -38.48,
+     -44.22,
+     -49.98
+    ],
+    "partial": 527.192,
+    "centroid": 3221,
+    "decay": 7.41
+   }
+  },
+  {
+   "name": "preset: Wind up to 5.2 m/s: the middle keys hop a fourth",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.28,
+    "rms": -21.85,
+    "env": [
+     -37.14,
+     -29.04,
+     -25.91,
+     -22.63,
+     -21.07,
+     -19.91,
+     -19.32,
+     -18.81,
+     -18.55,
+     -18.32,
+     -19.14,
+     -22.17,
+     -25.36,
+     -28.56,
+     -31.77,
+     -34.96
+    ],
+    "partial": 350.394,
+    "centroid": 1599,
+    "decay": 14.29
+   }
+  },
+  {
+   "name": "preset: Wind down to 2.8 m/s: a fifth lower",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.5,
+    "rms": -27.76,
+    "env": [
+     -55.03,
+     -44.74,
+     -38.65,
+     -34.83,
+     -32.55,
+     -30.66,
+     -28.82,
+     -27.24,
+     -25.99,
+     -24.95,
+     -24.56,
+     -25.07,
+     -25.58,
+     -26.07,
+     -26.62,
+     -27.18
+    ],
+    "partial": 174.378,
+    "centroid": 716,
+    "decay": 24.79
+   }
+  },
+  {
+   "name": "preset: Light air: strings fall to lower harmonics",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.58,
+    "rms": -34.06,
+    "env": [
+     -52.45,
+     -45.75,
+     -48.14,
+     -45.15,
+     -43.57,
+     -41.77,
+     -39.32,
+     -35.08,
+     -33.08,
+     -31.58,
+     -30.77,
+     -30.89,
+     -31.15,
+     -31.41,
+     -31.62,
+     -31.84
+    ],
+    "partial": 172.012,
+    "centroid": 1587,
+    "decay": 20.63
+   }
+  },
+  {
+   "name": "preset: A storm in the strings",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22.97,
+    "rms": -37.5,
+    "env": [
+     -40.13,
+     -41.06,
+     -39.54,
+     -38.78,
+     -43.64,
+     -40.17,
+     -36.47,
+     -35.61,
+     -34.69,
+     -35.9,
+     -35.04,
+     -35.87,
+     -36.83,
+     -37.72,
+     -38.7,
+     -39.63
+    ],
+    "partial": 442.125,
+    "centroid": 3859,
+    "decay": 8.89
+   }
+  },
+  {
+   "name": "preset: A gale: every string hunting for a harmonic",
+   "preset": 20,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.51,
+    "rms": -31.53,
+    "env": [
+     -45.69,
+     -41.27,
+     -39.41,
+     -36.57,
+     -36.36,
+     -37.75,
+     -34.7,
+     -31.42,
+     -30.37,
+     -26.84,
+     -27.33,
+     -28.61,
+     -29.6,
+     -30.78,
+     -31.69,
+     -32.75
+    ],
+    "partial": 406.876,
+    "centroid": 5693,
+    "decay": 14.34
    }
   },
   {
    "name": "preset: Close harmonics: tuned on the 6th",
-   "preset": 3,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -665,7 +1439,7 @@
   },
   {
    "name": "preset: Low harmonics: tuned on the 2nd",
-   "preset": 4,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -707,8 +1481,8 @@
    }
   },
   {
-   "name": "preset: Heavy wound strings: high mass ratio",
-   "preset": 5,
+   "name": "preset: Heavy wound strings: slow to wake",
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -751,7 +1525,7 @@
   },
   {
    "name": "preset: Lightly damped strings: loud, sticky lock-in",
-   "preset": 6,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -793,8 +1567,8 @@
    }
   },
   {
-   "name": "preset: Slow, gentle gusts: the strings sway in and out",
-   "preset": 7,
+   "name": "preset: Dead strings: they sound only while it blows",
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -810,29 +1584,158 @@
     ]
    ],
    "summary": {
-    "peak": -15.66,
-    "rms": -24.6,
+    "peak": -24.24,
+    "rms": -33.34,
     "env": [
-     -45.96,
-     -34.29,
-     -29.8,
-     -26.98,
-     -25.1,
-     -23.91,
-     -22.85,
-     -22.18,
-     -21.79,
-     -21.59,
-     -21.86,
-     -23.24,
-     -24.7,
-     -26.12,
-     -27.52,
-     -28.98
+     -47.36,
+     -36.91,
+     -34.13,
+     -32.08,
+     -31.06,
+     -31.02,
+     -30.9,
+     -30.75,
+     -30.41,
+     -30.13,
+     -31.34,
+     -36.17,
+     -41.24,
+     -46.37,
+     -51.46,
+     -56.51
     ],
-    "partial": 261.219,
-    "centroid": 1247,
-    "decay": 16.57
+    "partial": 261.108,
+    "centroid": 1502,
+    "decay": 7.85
+   }
+  },
+  {
+   "name": "preset: Dry strings: quick to start, quick to stop",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -24.11,
+    "rms": -34.16,
+    "env": [
+     -46.8,
+     -41.64,
+     -37.51,
+     -33.97,
+     -32.55,
+     -32.42,
+     -31.3,
+     -30.12,
+     -30.1,
+     -30.27,
+     -32.8,
+     -38.65,
+     -44.58,
+     -50.57,
+     -56.5,
+     -62.42
+    ],
+    "partial": 261.129,
+    "centroid": 1783,
+    "decay": 14.98
+   }
+  },
+  {
+   "name": "preset: Heavy and nearly lossless: a slow giant",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.18,
+    "rms": -20.86,
+    "env": [
+     -45.87,
+     -34.42,
+     -31.26,
+     -27.78,
+     -24.92,
+     -23.39,
+     -22.05,
+     -20.78,
+     -19.53,
+     -18.4,
+     -17.91,
+     -18.24,
+     -18.57,
+     -18.95,
+     -19.31,
+     -19.64
+    ],
+    "partial": 260.963,
+    "centroid": 1245,
+    "decay": 20.88
+   }
+  },
+  {
+   "name": "preset: On the 7th harmonic: a third no piano has",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.09,
+    "rms": -28.14,
+    "env": [
+     -51.15,
+     -45.31,
+     -43.05,
+     -37.1,
+     -33.03,
+     -30.56,
+     -28.08,
+     -26.16,
+     -24.98,
+     -23.94,
+     -23.88,
+     -25.44,
+     -27.11,
+     -28.81,
+     -30.51,
+     -32.17
+    ],
+    "partial": 306.171,
+    "centroid": 2715,
+    "decay": 30.51
    }
   }
  ]

@@ -578,8 +578,51 @@
    }
   },
   {
-   "name": "preset: Gedackt 8′: stopped pipes, odd harmonics",
+   "name": "preset: Principal 8′ and Octave 4′",
    "preset": 2,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.58,
+    "rms": -25.96,
+    "env": [
+     -30.37,
+     -24.51,
+     -23.79,
+     -23.72,
+     -23.67,
+     -23.6,
+     -23.53,
+     -23.47,
+     -23.41,
+     -23.39,
+     -30.27,
+     -45.93,
+     -56.29,
+     -65.82,
+     -75.02,
+     -84.19
+    ],
+    "partial": 261.637,
+    "centroid": 3654,
+    "decay": 1.18
+   }
+  },
+  {
+   "name": "preset: Gedackt 8′: stopped pipes, odd harmonics",
+   "preset": 3,
    "seconds": 1.6,
    "events": [
     [
@@ -622,7 +665,7 @@
   },
   {
    "name": "preset: Gedackt 8′ with the tremulant",
-   "preset": 3,
+   "preset": 4,
    "seconds": 1.6,
    "events": [
     [
@@ -664,8 +707,8 @@
    }
   },
   {
-   "name": "preset: Principal 8′ and Octave 4′",
-   "preset": 4,
+   "name": "preset: Ballad flutes: 8′ and 4′, a slow tremulant",
+   "preset": 5,
    "seconds": 1.6,
    "events": [
     [
@@ -681,34 +724,77 @@
     ]
    ],
    "summary": {
-    "peak": -15.58,
+    "peak": -15.07,
+    "rms": -26.37,
+    "env": [
+     -31.04,
+     -25.58,
+     -23.9,
+     -23.96,
+     -23.87,
+     -23.88,
+     -23.98,
+     -23.88,
+     -24.01,
+     -23.85,
+     -30.55,
+     -46.15,
+     -56.41,
+     -65.88,
+     -75.06,
+     -84.11
+    ],
+    "partial": 261.146,
+    "centroid": 3237,
+    "decay": 1.31
+   }
+  },
+  {
+   "name": "preset: Gedackt 8′ and Octave 4′: for a small room",
+   "preset": 6,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.78,
     "rms": -25.96,
     "env": [
-     -30.37,
-     -24.51,
-     -23.79,
-     -23.72,
-     -23.67,
-     -23.6,
-     -23.53,
+     -30.29,
+     -25.52,
+     -23.63,
+     -23.44,
+     -23.49,
      -23.47,
+     -23.5,
+     -23.5,
      -23.41,
-     -23.39,
-     -30.27,
-     -45.93,
-     -56.29,
-     -65.82,
-     -75.02,
-     -84.19
+     -23.46,
+     -30.3,
+     -45.47,
+     -55.65,
+     -65.11,
+     -74.35,
+     -83.54
     ],
-    "partial": 261.637,
-    "centroid": 3654,
-    "decay": 1.18
+    "partial": 524.432,
+    "centroid": 3355,
+    "decay": 1.82
    }
   },
   {
    "name": "preset: Full organ: every stop",
-   "preset": 5,
+   "preset": 7,
    "seconds": 1.6,
    "events": [
     [
@@ -750,8 +836,481 @@
    }
   },
   {
-   "name": "preset: Flexible wind: the plenum breathes",
-   "preset": 6,
+   "name": "preset: Gap registration: Gedackt 8′ under the Mixture",
+   "preset": 8,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.08,
+    "rms": -26.25,
+    "env": [
+     -27.51,
+     -24.44,
+     -23.91,
+     -23.93,
+     -23.99,
+     -23.99,
+     -24.02,
+     -24.07,
+     -24.07,
+     -24.1,
+     -31.16,
+     -46.29,
+     -56.5,
+     -65.87,
+     -75.05,
+     -84.19
+    ],
+    "partial": 261.354,
+    "centroid": 3855,
+    "decay": 0.18
+   }
+  },
+  {
+   "name": "preset: Full organ in a cathedral, the wind breathing",
+   "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.83,
+    "rms": -23.43,
+    "env": [
+     -26.65,
+     -23.11,
+     -21.65,
+     -20.93,
+     -21.07,
+     -21.86,
+     -22.1,
+     -21.06,
+     -20.26,
+     -19.77,
+     -26.45,
+     -40.22,
+     -53.77,
+     -74.61,
+     -73.1,
+     -78.4
+    ],
+    "partial": 261.886,
+    "centroid": 4236,
+    "decay": 2.21
+   }
+  },
+  {
+   "name": "preset: Fairground: every stop on a quick tremulant",
+   "preset": 10,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.36,
+    "rms": -20.91,
+    "env": [
+     -23.89,
+     -19.13,
+     -18.18,
+     -18.06,
+     -18.71,
+     -18.9,
+     -19.24,
+     -18.69,
+     -18.79,
+     -18.43,
+     -24.94,
+     -42.83,
+     -64.23,
+     -64.47,
+     -69.36,
+     -78.88
+    ],
+    "partial": 787.593,
+    "centroid": 3639,
+    "decay": -0.46
+   }
+  },
+  {
+   "name": "preset: Medieval Blockwerk: every rank at once",
+   "preset": 11,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.27,
+    "rms": -22.66,
+    "env": [
+     -25.61,
+     -20.38,
+     -19.02,
+     -19.64,
+     -21.23,
+     -21.24,
+     -20.78,
+     -20.86,
+     -20.72,
+     -20.11,
+     -28.19,
+     -46,
+     -56.27,
+     -65.7,
+     -74.89,
+     -83.99
+    ],
+    "partial": 780.182,
+    "centroid": 5598,
+    "decay": -1.79
+   }
+  },
+  {
+   "name": "preset: Italian principale on 44 mm of wind, meantone",
+   "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.45,
+    "rms": -28.01,
+    "env": [
+     -33.22,
+     -27.06,
+     -25.27,
+     -24.94,
+     -24.9,
+     -24.93,
+     -25.84,
+     -26.66,
+     -26.65,
+     -25.7,
+     -32.4,
+     -49.34,
+     -60.29,
+     -70.55,
+     -80.46,
+     -90.41
+    ],
+    "partial": 276.462,
+    "centroid": 3244,
+    "decay": -0.81
+   }
+  },
+  {
+   "name": "preset: Portative: a small organ on the lap",
+   "preset": 13,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.85,
+    "rms": -34.62,
+    "env": [
+     -35.53,
+     -32.41,
+     -32.42,
+     -32.44,
+     -32.4,
+     -32.42,
+     -32.44,
+     -32.4,
+     -32.42,
+     -32.44,
+     -40.77,
+     -71.65,
+     -95.17,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 513.231,
+    "centroid": 4195,
+    "decay": 0
+   }
+  },
+  {
+   "name": "preset: Arnstadt, 1703: the young Bach’s plenum",
+   "preset": 14,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.36,
+    "rms": -23.47,
+    "env": [
+     -26.19,
+     -22.39,
+     -21.83,
+     -21.54,
+     -21.25,
+     -21.06,
+     -20.9,
+     -20.75,
+     -20.67,
+     -20.65,
+     -29.22,
+     -47.61,
+     -58.61,
+     -68.84,
+     -78.93,
+     -88.93
+    ],
+    "partial": 835.742,
+    "centroid": 3876,
+    "decay": 2.33
+   }
+  },
+  {
+   "name": "preset: Chest organ: Gedackt 8′ and 4′ at A = 415",
+   "preset": 15,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -15.13,
+    "rms": -26.64,
+    "env": [
+     -30.55,
+     -25.72,
+     -24.27,
+     -24.18,
+     -24.28,
+     -24.2,
+     -24.16,
+     -24.27,
+     -24.21,
+     -24.15,
+     -30.88,
+     -45.46,
+     -55.05,
+     -63.83,
+     -72.37,
+     -80.82
+    ],
+    "partial": 493.98,
+    "centroid": 3100,
+    "decay": 1.27
+   }
+  },
+  {
+   "name": "preset: Theatre organ: 10 inches of wind and a deep sob",
+   "preset": 16,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.59,
+    "rms": -27.77,
+    "env": [
+     -40.81,
+     -27.7,
+     -25.29,
+     -25.19,
+     -25.17,
+     -25.18,
+     -25.21,
+     -25.18,
+     -25.18,
+     -25.18,
+     -31.22,
+     -45.94,
+     -56.23,
+     -65.64,
+     -74.71,
+     -83.67
+    ],
+    "partial": 264.16,
+    "centroid": 3636,
+    "decay": 2.16
+   }
+  },
+  {
+   "name": "preset: Organ reform movement: a chiff on every note",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.81,
+    "rms": -25.94,
+    "env": [
+     -27.34,
+     -23.81,
+     -23.69,
+     -23.79,
+     -23.72,
+     -23.69,
+     -23.77,
+     -23.71,
+     -23.71,
+     -23.71,
+     -31.25,
+     -47.65,
+     -57.98,
+     -67.46,
+     -76.67,
+     -85.78
+    ],
+    "partial": 261.982,
+    "centroid": 3913,
+    "decay": 0.08
+   }
+  },
+  {
+   "name": "preset: Ligeti’s Harmonies: an organ starved of wind",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -27.23,
+    "rms": -40.3,
+    "env": [
+     -62.14,
+     -59.06,
+     -51.95,
+     -44.58,
+     -39.22,
+     -36.83,
+     -36.03,
+     -35.79,
+     -35.74,
+     -35.78,
+     -41.33,
+     -52.62,
+     -62.06,
+     -71.23,
+     -80.44,
+     -89.55
+    ],
+    "partial": 267.355,
+    "centroid": 11043,
+    "decay": 32.39
+   }
+  },
+  {
+   "name": "preset: Flexible wind: big chords make it breathe",
+   "preset": 19,
    "seconds": 1.6,
    "events": [
     [
@@ -793,8 +1352,8 @@
    }
   },
   {
-   "name": "preset: Steady wind: a Schwimmer in the chest",
-   "preset": 7,
+   "name": "preset: Steady wind: hold a note and add a chord",
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -836,8 +1395,8 @@
    }
   },
   {
-   "name": "preset: Fast pallet: the upper modes speak first (chiff)",
-   "preset": 8,
+   "name": "preset: Sobbing organ: two slow, deep gulps a second",
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -853,77 +1412,34 @@
     ]
    ],
    "summary": {
-    "peak": -19.01,
-    "rms": -27.57,
+    "peak": -14.6,
+    "rms": -27.81,
     "env": [
-     -33.76,
-     -25.61,
-     -25.22,
-     -25.21,
-     -25.23,
-     -25.22,
-     -25.22,
-     -25.22,
-     -25.21,
-     -25.21,
-     -31.42,
-     -45.99,
-     -56.31,
-     -65.75,
-     -75.02,
-     -84.23
-    ],
-    "partial": 261.664,
-    "centroid": 3743,
-    "decay": 0.33
-   }
-  },
-  {
-   "name": "preset: Slow pallet: the pipes swell in",
-   "preset": 9,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -19,
-    "rms": -27.84,
-    "env": [
-     -50.41,
-     -28.26,
+     -32.14,
+     -29.31,
+     -27.86,
+     -25.28,
+     -23.35,
+     -24.65,
+     -27.17,
+     -27.71,
      -25.27,
-     -25.2,
-     -25.21,
-     -25.23,
-     -25.23,
-     -25.23,
-     -25.21,
-     -25.21,
-     -31.27,
-     -45.93,
-     -56.23,
-     -65.78,
-     -75,
-     -84.14
+     -23.44,
+     -30.37,
+     -46.07,
+     -56.34,
+     -65.72,
+     -74.9,
+     -84.04
     ],
-    "partial": 261.684,
-    "centroid": 4342,
-    "decay": 2.55
+    "partial": 518.515,
+    "centroid": 3524,
+    "decay": 2.63
    }
   },
   {
-   "name": "preset: Low cut-up: bright, close to overblowing",
-   "preset": 10,
+   "name": "preset: Tremulant in step with the wind: 5.5 beats/s",
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -939,34 +1455,34 @@
     ]
    ],
    "summary": {
-    "peak": -19.57,
-    "rms": -28.74,
+    "peak": -13.27,
+    "rms": -27.36,
     "env": [
-     -36.87,
-     -27.16,
-     -26.31,
-     -26.31,
-     -26.3,
-     -26.3,
-     -26.32,
-     -26.31,
-     -26.31,
-     -26.32,
-     -32.67,
-     -47.92,
-     -58.24,
-     -67.67,
-     -76.85,
-     -85.93
+     -41.68,
+     -29.88,
+     -30.98,
+     -26.53,
+     -27.42,
+     -22.52,
+     -26.82,
+     -20.66,
+     -28.77,
+     -22.37,
+     -41.36,
+     -52.92,
+     -56.46,
+     -65.21,
+     -78.37,
+     -97.45
     ],
-    "partial": 260.782,
-    "centroid": 4060,
-    "decay": 0.7
+    "partial": 260.563,
+    "centroid": 4485,
+    "decay": 7.55
    }
   },
   {
-   "name": "preset: High cut-up: round, slow and flat",
-   "preset": 11,
+   "name": "preset: Tremulant out of step with the wind: 10 beats/s",
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -982,77 +1498,34 @@
     ]
    ],
    "summary": {
-    "peak": -13.62,
-    "rms": -26.17,
+    "peak": -15.12,
+    "rms": -28.54,
     "env": [
-     -43.3,
-     -26.89,
-     -23.76,
-     -23.58,
-     -23.51,
-     -23.5,
-     -23.51,
-     -23.5,
-     -23.51,
-     -23.49,
-     -29.54,
-     -42.58,
-     -52.74,
-     -62.34,
-     -71.85,
-     -81.32
+     -42.7,
+     -28.73,
+     -32.07,
+     -30.72,
+     -28.15,
+     -26.43,
+     -25.45,
+     -24.84,
+     -24.24,
+     -23.33,
+     -29.4,
+     -53.54,
+     -56.16,
+     -60.85,
+     -70.29,
+     -84.67
     ],
-    "partial": 263.88,
-    "centroid": 3791,
-    "decay": 3
-   }
-  },
-  {
-   "name": "preset: Overblown: strong wind on a low cut-up",
-   "preset": 12,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -5.83,
-    "rms": -14.51,
-    "env": [
-     -15.56,
-     -12.29,
-     -12.29,
-     -12.29,
-     -12.29,
-     -12.29,
-     -12.29,
-     -12.28,
-     -12.28,
-     -12.29,
-     -21.43,
-     -67.01,
-     -81.08,
-     -90.07,
-     -99.08,
-     -120
-    ],
-    "partial": 770.314,
-    "centroid": 4064,
-    "decay": 0.01
+    "partial": 260.402,
+    "centroid": 4061,
+    "decay": 10.13
    }
   },
   {
    "name": "preset: Gentle wind: 300 Pa",
-   "preset": 13,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -1094,8 +1567,266 @@
    }
   },
   {
-   "name": "preset: Centred labium: no even harmonics",
-   "preset": 14,
+   "name": "preset: Groove flutes: chiff on every note",
+   "preset": 25,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.77,
+    "rms": -25.28,
+    "env": [
+     -26.66,
+     -23.15,
+     -23.08,
+     -23.09,
+     -23.05,
+     -23.06,
+     -23.05,
+     -23.07,
+     -23.04,
+     -23.11,
+     -30.22,
+     -46.6,
+     -56.97,
+     -66.44,
+     -75.64,
+     -84.75
+    ],
+    "partial": 262.674,
+    "centroid": 3270,
+    "decay": 0.11
+   }
+  },
+  {
+   "name": "preset: Slow pallet: the pipes swell in",
+   "preset": 26,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19,
+    "rms": -27.84,
+    "env": [
+     -50.41,
+     -28.26,
+     -25.27,
+     -25.2,
+     -25.21,
+     -25.23,
+     -25.23,
+     -25.23,
+     -25.21,
+     -25.21,
+     -31.27,
+     -45.93,
+     -56.23,
+     -65.78,
+     -75,
+     -84.14
+    ],
+    "partial": 261.684,
+    "centroid": 4342,
+    "decay": 2.55
+   }
+  },
+  {
+   "name": "preset: Slow cloud: pipes that take half a second",
+   "preset": 27,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.93,
+    "rms": -31.28,
+    "env": [
+     -53.64,
+     -35.53,
+     -31.9,
+     -31.66,
+     -30.21,
+     -28.42,
+     -27.76,
+     -27.47,
+     -27.18,
+     -27.05,
+     -32.77,
+     -47.09,
+     -57.38,
+     -66.8,
+     -76.13,
+     -85.28
+    ],
+    "partial": 524.871,
+    "centroid": 8817,
+    "decay": 11.2
+   }
+  },
+  {
+   "name": "preset: Pallets barely open: a ghost an octave up",
+   "preset": 28,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -22,
+    "rms": -34.64,
+    "env": [
+     -56.92,
+     -50.43,
+     -42.46,
+     -36.14,
+     -32.37,
+     -30.87,
+     -30.5,
+     -30.41,
+     -30.37,
+     -30.36,
+     -38.44,
+     -62.88,
+     -84.69,
+     -99.12,
+     -120,
+     -120
+    ],
+    "partial": 530.742,
+    "centroid": 10305,
+    "decay": 26.08
+   }
+  },
+  {
+   "name": "preset: Low cut-up: push the wind and the octave stays",
+   "preset": 29,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.61,
+    "rms": -28.92,
+    "env": [
+     -36.35,
+     -27.42,
+     -26.5,
+     -26.5,
+     -26.49,
+     -26.48,
+     -26.49,
+     -26.51,
+     -26.49,
+     -26.5,
+     -32.92,
+     -48.22,
+     -58.56,
+     -67.99,
+     -77.14,
+     -86.17
+    ],
+    "partial": 260.688,
+    "centroid": 3996,
+    "decay": 0.77
+   }
+  },
+  {
+   "name": "preset: High cut-up: round and slow to speak",
+   "preset": 30,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.62,
+    "rms": -26.17,
+    "env": [
+     -43.3,
+     -26.89,
+     -23.76,
+     -23.58,
+     -23.51,
+     -23.5,
+     -23.51,
+     -23.5,
+     -23.51,
+     -23.49,
+     -29.54,
+     -42.58,
+     -52.74,
+     -62.34,
+     -71.85,
+     -81.32
+    ],
+    "partial": 263.88,
+    "centroid": 3791,
+    "decay": 3
+   }
+  },
+  {
+   "name": "preset: Labium on centre: no even harmonics",
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -1137,8 +1868,51 @@
    }
   },
   {
+   "name": "preset: Labium far off centre: every harmonic, stringy",
+   "preset": 32,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.78,
+    "rms": -23.62,
+    "env": [
+     -44.56,
+     -22.05,
+     -21.13,
+     -21.09,
+     -21.06,
+     -21.12,
+     -21.11,
+     -21.1,
+     -21.09,
+     -21.11,
+     -29.3,
+     -46.24,
+     -56.46,
+     -65.99,
+     -75.26,
+     -84.38
+    ],
+    "partial": 261.316,
+    "centroid": 4132,
+    "decay": 0.8
+   }
+  },
+  {
    "name": "preset: Turbulent jet: breathy",
-   "preset": 15,
+   "preset": 33,
    "seconds": 1.6,
    "events": [
     [
@@ -1181,7 +1955,7 @@
   },
   {
    "name": "preset: Low jet gain: slow, gentle speech",
-   "preset": 16,
+   "preset": 34,
    "seconds": 1.6,
    "events": [
     [
@@ -1220,6 +1994,479 @@
     "partial": 262.317,
     "centroid": 7348,
     "decay": 11.32
+   }
+  },
+  {
+   "name": "preset: Gedackt voiced hard: almost a clarinet",
+   "preset": 35,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.78,
+    "rms": -27.25,
+    "env": [
+     -29.92,
+     -25.07,
+     -24.99,
+     -25.01,
+     -24.99,
+     -25,
+     -25.01,
+     -24.98,
+     -25.01,
+     -25,
+     -31.59,
+     -47.14,
+     -57.47,
+     -66.95,
+     -76.17,
+     -85.3
+    ],
+    "partial": 263.202,
+    "centroid": 3259,
+    "decay": 0.05
+   }
+  },
+  {
+   "name": "preset: Pan pipes: stopped, breathy, quick to speak",
+   "preset": 36,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -18.26,
+    "rms": -27.6,
+    "env": [
+     -31.84,
+     -25.47,
+     -25.31,
+     -25.29,
+     -25.31,
+     -25.3,
+     -25.3,
+     -25.28,
+     -25.29,
+     -25.3,
+     -31.72,
+     -46.77,
+     -57.08,
+     -66.5,
+     -75.66,
+     -84.76
+    ],
+    "partial": 262.272,
+    "centroid": 6665,
+    "decay": 0.17
+   }
+  },
+  {
+   "name": "preset: Gentle wind, low mouths: the jet keeps time",
+   "preset": 37,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.78,
+    "rms": -33.76,
+    "env": [
+     -42.41,
+     -32.04,
+     -31.32,
+     -31.38,
+     -31.33,
+     -31.34,
+     -31.36,
+     -31.33,
+     -31.38,
+     -31.31,
+     -37.67,
+     -53.2,
+     -63.45,
+     -72.71,
+     -81.68,
+     -90.53
+    ],
+    "partial": 255.85,
+    "centroid": 3498,
+    "decay": 0.55
+   }
+  },
+  {
+   "name": "preset: Strong wind, high mouths: the jet keeps time",
+   "preset": 38,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -10.14,
+    "rms": -19.9,
+    "env": [
+     -27.32,
+     -18.28,
+     -17.52,
+     -17.5,
+     -17.49,
+     -17.5,
+     -17.5,
+     -17.5,
+     -17.5,
+     -17.49,
+     -23.5,
+     -37.06,
+     -47.47,
+     -57.32,
+     -66.99,
+     -76.62
+    ],
+    "partial": 269.845,
+    "centroid": 4815,
+    "decay": 0.66
+   }
+  },
+  {
+   "name": "preset: Overblown: low mouths, strong wind, the octave",
+   "preset": 39,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -5.83,
+    "rms": -14.51,
+    "env": [
+     -15.56,
+     -12.29,
+     -12.29,
+     -12.29,
+     -12.29,
+     -12.29,
+     -12.29,
+     -12.28,
+     -12.28,
+     -12.29,
+     -21.43,
+     -67.01,
+     -81.08,
+     -90.07,
+     -99.08,
+     -120
+    ],
+    "partial": 770.314,
+    "centroid": 4064,
+    "decay": 0.01
+   }
+  },
+  {
+   "name": "preset: Two notes in a pipe: soft keys low, hard high",
+   "preset": 40,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.23,
+    "rms": -23.43,
+    "env": [
+     -31.54,
+     -24.07,
+     -21.54,
+     -20.71,
+     -20.69,
+     -20.7,
+     -20.7,
+     -20.7,
+     -20.71,
+     -20.71,
+     -28.37,
+     -55.45,
+     -76.99,
+     -91.07,
+     -100.74,
+     -120
+    ],
+    "partial": 509.895,
+    "centroid": 3237,
+    "decay": 3.3
+   }
+  },
+  {
+   "name": "preset: 180 Pa: a twelfth, from the jet’s second mode",
+   "preset": 41,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.05,
+    "rms": -23.79,
+    "env": [
+     -57.52,
+     -35.51,
+     -22.78,
+     -20.72,
+     -20.65,
+     -20.66,
+     -20.65,
+     -20.66,
+     -20.65,
+     -20.66,
+     -29.24,
+     -73.06,
+     -93.11,
+     -103.83,
+     -120,
+     -120
+    ],
+    "partial": 785.139,
+    "centroid": 3616,
+    "decay": 13.67
+   }
+  },
+  {
+   "name": "preset: Mod wheel up: note, octave, then the twelfth",
+   "preset": 42,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.74,
+    "rms": -35.66,
+    "env": [
+     -46.45,
+     -34.45,
+     -33.17,
+     -33.19,
+     -33.15,
+     -33.19,
+     -33.15,
+     -33.19,
+     -33.15,
+     -33.18,
+     -39.75,
+     -55.94,
+     -66.05,
+     -75.25,
+     -84.15,
+     -92.84
+    ],
+    "partial": 255.198,
+    "centroid": 3991,
+    "decay": 1.08
+   }
+  },
+  {
+   "name": "preset: Deep pipes: a whistle, then the note",
+   "preset": 43,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -12.23,
+    "rms": -23.73,
+    "env": [
+     -31.17,
+     -21.54,
+     -19.61,
+     -20.57,
+     -22.95,
+     -25.63,
+     -24.97,
+     -21.1,
+     -20.2,
+     -19.7,
+     -28.93,
+     -45.75,
+     -51.06,
+     -68.98,
+     -71.01,
+     -80.39
+    ],
+    "partial": 261.951,
+    "centroid": 3250,
+    "decay": -1.66
+   }
+  },
+  {
+   "name": "preset: Mixture alone, high up: the ear adds the ground",
+   "preset": 44,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.39,
+    "rms": -28.49,
+    "env": [
+     -27.21,
+     -26.43,
+     -26.43,
+     -26.44,
+     -26.42,
+     -26.42,
+     -26.38,
+     -26.42,
+     -26.41,
+     -26.43,
+     -36.06,
+     -88.37,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 784.846,
+    "centroid": 4693,
+    "decay": 0.04
+   }
+  },
+  {
+   "name": "preset: Just intonation: a plenum chord without beats",
+   "preset": 45,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -8.86,
+    "rms": -22.4,
+    "env": [
+     -25.68,
+     -20.61,
+     -19.26,
+     -19.36,
+     -19.93,
+     -20.68,
+     -20.42,
+     -20.81,
+     -20.67,
+     -19.57,
+     -28.1,
+     -46.3,
+     -56.78,
+     -66.33,
+     -75.67,
+     -84.97
+    ],
+    "partial": 790.303,
+    "centroid": 3852,
+    "decay": -1.44
    }
   }
  ]

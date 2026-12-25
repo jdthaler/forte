@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const sci = (v) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)}×10${String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
 const times = (v) => `× ${v.toFixed(2)}`;
@@ -72,16 +73,57 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Two springs per key', p: {} },
-  { name: 'One spring: bare echoes', p: { springs: 1 } },
-  { name: 'Three springs cut apart: a tank’s wash', p: { springs: 3, spread: 3 } },
-  { name: 'Hammond’s oil bath', p: { oil: 6, endLoss: 0.1 } },
-  { name: 'Light beads, stiff mounts: bright and long', p: { bead: 0.3, endLoss: 0.012, eta: 6e-5 } },
-  { name: 'Heavy beads, soft mounts: dark and short', p: { bead: 6, endLoss: 0.3 } },
-  { name: 'Wide coils: the chirps come down', p: { coil: 1.7, springs: 1 } },
-  { name: 'Steep helix: the chirps split', p: { helix: 15, springs: 1 } },
-  { name: 'Driven along the axis', p: { drive: 'axial' } },
-  { name: 'Soft mallet: only the low echoes', p: { mallet: 2 } },
-  { name: 'Slinky: falling whistles', p: { family: 'slinky', springs: 1, helix: 6, endLoss: 0.02, eta: 5e-5, mallet: 0.5, damper: 2 } },
-  { name: 'Thick wire: the chirps go up', p: { wire: 1.8, springs: 1 } },
+  ...under('Voices to play', [
+    { name: 'Two springs per key', p: {} },
+    { name: 'Spring harp: long, even, gently struck', p: { spread: 0.3, bead: 0.6, endLoss: 0.01, mallet: 1.2, eta: 3e-5, damper: 1.2 } },
+    { name: 'Three springs in chorus: a soft shimmer', p: { springs: 3, spread: 0.5, mallet: 1, endLoss: 0.015, damper: 2 } },
+    { name: 'Broken music box: springs a semitone apart', p: { spread: 6, bead: 1.2, mallet: 0.15, endLoss: 0.02, wire: 1.4 } },
+    { name: 'Palm-muted springs: a dry pluck for a groove', p: { springs: 1, hand: 0.4, mallet: 0.5, endLoss: 0.1, damper: 0.08 } },
+    { name: 'Spring bass: heavy beads, thick wire', p: { spread: 0.4, bead: 3, mallet: 2, endLoss: 0.02, wire: 1.6, damper: 0.12 } },
+    { name: 'Icicles: tight coils, a pin-sharp tap', p: { springs: 1, wire: 1.7, coil: 0.8, mallet: 0.15, bead: 4, eta: 2e-5, endLoss: 0.03 } },
+    { name: 'Felt thumb piano', p: { springs: 1, mallet: 0.9, bead: 3, endLoss: 0.15, coil: 0.7, wire: 1.4 } },
+    { name: 'Small stiff coils: a singing bell', p: { springs: 1, coil: 0.6, wire: 1.2, mallet: 1.2, endLoss: 0.008, bead: 0.8, damper: 5, eta: 5e-5 } },
+  ]),
+  ...under('Springs you know', [
+    { name: 'A car’s coil spring, struck', p: { springs: 1, wire: 1.3, helix: 8, bead: 0.7, mallet: 0.25, damper: 4, endLoss: 0.04 } },
+    { name: 'An old mattress spring: boing', p: { springs: 1, coil: 1.8, wire: 0.6, helix: 6, mallet: 0.3, damper: 2.5, endLoss: 0.05, bead: 0.8 } },
+    { name: 'Screen-door spring, twanged lengthwise', p: { springs: 1, coil: 1.4, wire: 0.8, helix: 2, drive: 'axial', mallet: 0.25, damper: 4, endLoss: 0.03, bead: 0.6 } },
+  ]),
+  ...under('Reverb tanks', [
+    { name: 'Three springs cut apart: a tank’s wash', p: { springs: 3, spread: 3 } },
+    { name: 'Kicked reverb tank: three springs crash', p: { springs: 3, spread: 6, mallet: 0.05, endLoss: 0.03, damper: 2.5, coil: 1.4, bead: 1.5 } },
+    { name: 'Dub thunder: a kicked tank of slack springs', p: { springs: 3, spread: 6, endLoss: 0.008, eta: 3e-5, damper: 5, coil: 1.6, mallet: 0.6 } },
+    { name: 'Hammond’s oil bath', p: { oil: 6, endLoss: 0.1 } },
+    { name: 'A telephone engineer’s delay: one dull spring', p: { springs: 1, oil: 1.5, endLoss: 0.3, bead: 4, mallet: 0.8, damper: 1 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'One spring: bare echoes', p: { springs: 1 } },
+    { name: 'Light beads, stiff mounts: bright and long', p: { bead: 0.3, endLoss: 0.012, eta: 6e-5 } },
+    { name: 'Heavy beads, soft mounts: dark and short', p: { bead: 6, endLoss: 0.3 } },
+    { name: 'Wide coils: the chirps come down', p: { coil: 1.7, springs: 1 } },
+    { name: 'Steep helix: the chirps split', p: { helix: 15, springs: 1 } },
+    { name: 'Thick wire, narrow coil: a plain string', p: { coil: 0.5, wire: 2, springs: 1, bead: 0.5, endLoss: 0.03 } },
+    { name: 'Three springs a hair apart: slow beats', p: { springs: 3, spread: 0.4, endLoss: 0.012, eta: 4e-5, mallet: 0.5, bead: 2, damper: 1.5 } },
+    { name: 'Heavy beads on hard mounts: nearly a sine', p: { bead: 30, spread: 0.3, mallet: 1, endLoss: 0.012 } },
+  ]),
+  ...under('Played another way', [
+    { name: 'Hand on the coils: dry, bright plinks', p: { hand: 0.45, mallet: 0.15, springs: 1 } },
+    { name: 'Soft mallet: only the low echoes', p: { mallet: 2 } },
+    { name: 'Driven along the axis of a steep coil: high chirps', p: { drive: 'axial', helix: 18, springs: 1, bead: 0.5, mallet: 0.15 } },
+    { name: 'Lean on a key and the springs sing', p: { springs: 3, spread: 2, mallet: 2, endLoss: 0.03, damper: 1.5 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Thin wire, wide coil: hardly a note, all chirp', p: { coil: 2, wire: 0.5, springs: 1 } },
+    { name: 'Lossy mounts, clean steel: only F_C rings on', p: { coil: 1.425, helix: 2, endLoss: 0.7, eta: 1e-5, bead: 0.3, mallet: 0.15, springs: 1, damper: 1 } },
+    { name: 'Nearly lossless: one tap, a hundred echoes', p: { springs: 1, endLoss: 0.005, eta: 1e-5, bead: 3, mallet: 0.7, damper: 4 } },
+    { name: 'Drooping coils: every echo a falling wah', p: { coil: 1.9, wire: 0.55, springs: 1, mallet: 0.15, endLoss: 0.02 } },
+  ]),
+  ...under('Slinkys', [
+    { name: 'Slinky: falling whistles', p: { family: 'slinky', springs: 1, helix: 6, endLoss: 0.02, eta: 5e-5, mallet: 0.5, damper: 2 } },
+    { name: 'Ray gun: two Slinkys and a hard tap', p: { family: 'slinky', spread: 3, helix: 2, coil: 0.6, endLoss: 0.01, mallet: 0.1, damper: 4 } },
+    { name: 'Slinky snare: three at once, cut short', p: { family: 'slinky', springs: 3, spread: 6, damper: 0.12, mallet: 0.12 } },
+    { name: 'Whale calls: slack Slinkys, softly pushed', p: { family: 'slinky', spread: 5, coil: 1.6, endLoss: 0.01, mallet: 2, damper: 5, bead: 2 } },
+    { name: 'Three loose Slinkies: a cavern of whistles', p: { family: 'slinky', helix: 6, springs: 3, spread: 6, mallet: 0.6, endLoss: 0.01, eta: 3e-5, damper: 4 } },
+    { name: 'Two Slinkys, never quite together', p: { family: 'slinky', spread: 5, helix: 6, endLoss: 0.02, eta: 5e-5, mallet: 0.8, damper: 4 } },
+  ]),
 ];

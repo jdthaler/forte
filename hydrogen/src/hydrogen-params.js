@@ -4,6 +4,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // (written so that the plugins can write the same: tools/gen-native-params.mjs)
 const sig = (v, d = 2) => Number(v.toPrecision(d)).toString();
@@ -70,28 +71,68 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 // Each preset shows one idea.
 export const PRESETS = [
-  { name: 'A hydrogen lamp: the Balmer series', p: {} },
-  { name: 'A nebula: Case B recombination', p: { excitation: 'recombination', temperature: 10000, caseB: true, density: 1000 } },
-  { name: 'The Lyman series: two octaves and a fourth up', p: { window: 'ultraviolet' } },
-  { name: 'The infrared: Paschen, Brackett and Pfund', p: { window: 'infrared', excitation: 'recombination', temperature: 10000 } },
-  { name: 'Every line, as far as hearing goes', p: { window: 'all', excitation: 'recombination', temperature: 10000 } },
-  { name: 'Laser to 3p: Lyman β and Hα', p: { excitation: 'laser', laserLevel: 3, window: 'all' } },
-  { name: 'Laser to 12p: a long cascade', p: { excitation: 'laser', laserLevel: 12, window: 'all' } },
-  { name: 'A dense plasma: Stark-broadened lines', p: { density: 3e16, temperature: 30000 } },
-  { name: 'Fine structure, 12 × the real α', p: { alphaScale: 12, slowmo: 3e8 } },
-  { name: 'Quick and rough: less slow motion', p: { slowmo: 5e6 } },
-  { name: 'Pure and slow: more slow motion', p: { slowmo: 3e8, glow: 30 } },
-  { name: 'A cool lamp (5,000 K): only the first lines', p: { temperature: 5000 } },
-  { name: 'A hot lamp (80,000 K): far up the series', p: { temperature: 80000 } },
-  { name: 'Helium: the yellow D₃ line on the note', p: { gas: 'helium' } },
-  { name: 'Helium in a nebula: the lines that weigh the Big Bang’s helium', p: { gas: 'helium', excitation: 'recombination', temperature: 10000, caseB: true, density: 1000 } },
-  { name: 'Helium, a hot discharge: the singlets catch up', p: { gas: 'helium', temperature: 80000 } },
-  { name: 'Helium’s infrared: 1083 nm and 2058 nm', p: { gas: 'helium', window: 'infrared' } },
-  { name: 'Helium’s fine structure, 12 × the real α', p: { gas: 'helium', alphaScale: 12, slowmo: 3e8 } },
-  { name: 'Helium, laser to 3¹P', p: { gas: 'helium', excitation: 'laser', laserLevel: 3, window: 'all' } },
-  { name: 'Molecular hydrogen: a starlit cloud’s infrared glow', p: { gas: 'molecular', excitation: 'recombination', caseB: true, window: 'infrared', atoms: 0 } },
-  { name: 'Molecular hydrogen: a shock at 2000 K', p: { gas: 'molecular', excitation: 'thermal', temperature: 2000, window: 'infrared', atoms: 0 } },
-  { name: 'Molecular hydrogen: the Fulcher band of a hydrogen tube', p: { gas: 'molecular', window: 'visible' } },
-  { name: 'Molecular hydrogen: the Lyman and Werner bands', p: { gas: 'molecular', window: 'ultraviolet', atoms: 0 } },
-  { name: 'Molecular hydrogen, laser to B v′ = 3', p: { gas: 'molecular', excitation: 'laser', laserLevel: 5, window: 'all' } },
+  ...under('Hydrogen', [
+    { name: 'A hydrogen lamp: the Balmer series', p: {} },
+    { name: 'A cool lamp (5,000 K): only the first lines', p: { temperature: 5000 } },
+    { name: 'A hot lamp (80,000 K): far up the series', p: { temperature: 80000 } },
+    { name: 'The Lyman series: two octaves and a fourth up', p: { window: 'ultraviolet' } },
+    { name: 'The infrared: Paschen, Brackett and Pfund', p: { window: 'infrared', excitation: 'recombination', temperature: 10000 } },
+    { name: 'Thin gas (Case A): every line, Lyman on top', p: { window: 'all', excitation: 'recombination', temperature: 10000 } },
+    { name: 'Thick gas (Case B): the Lyman lines trapped', p: { excitation: 'recombination', temperature: 10000, window: 'all', caseB: true } },
+    { name: 'A dense plasma (3 × 10¹⁶ cm⁻³): high lines smear', p: { density: 3e16, temperature: 30000 } },
+    { name: 'As dense as a white dwarf’s surface (10¹⁷ cm⁻³)', p: { excitation: 'thermal', temperature: 15000, density: 1e17 } },
+  ]),
+  ...under('In the sky and the laboratory', [
+    { name: 'A nebula: Case B recombination', p: { excitation: 'recombination', temperature: 10000, caseB: true, density: 1000 } },
+    { name: 'The Orion Nebula: every line', p: { excitation: 'recombination', temperature: 9000, caseB: true, density: 9000, window: 'all' } },
+    { name: 'Lightning: its red Hα, blurred by the crowd', p: { excitation: 'thermal', temperature: 28000, density: 5e17, slowmo: 5000000, shutter: 0.3 } },
+    { name: 'Jupiter’s aurora: hydrogen’s ultraviolet', p: { gas: 'molecular', window: 'ultraviolet', atoms: 40, temperature: 100000 } },
+    { name: 'A starlit cloud: every line of H₂', p: { gas: 'molecular', excitation: 'recombination', window: 'all', atoms: 0, caseB: true } },
+    { name: 'Antihydrogen’s one line (CERN, 2018)', p: { excitation: 'laser', laserLevel: 2, window: 'ultraviolet' } },
+  ]),
+  ...under('Lifted by a laser', [
+    { name: 'Hα alone: one red line', p: { excitation: 'laser', laserLevel: 3 } },
+    { name: 'Hα and Hβ alone: a wide fourth, 27 : 20', p: { excitation: 'laser', laserLevel: 4 } },
+    { name: 'Laser to 3p: Lyman β and Hα', p: { excitation: 'laser', laserLevel: 3, window: 'all' } },
+    { name: 'Laser to 12p: a long cascade', p: { excitation: 'laser', laserLevel: 12, window: 'all' } },
+    { name: 'Laser to 30p, infrared: down thirty floors', p: { excitation: 'laser', laserLevel: 30, window: 'infrared' } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Breath: one red line blurred into wind', p: { excitation: 'laser', laserLevel: 3, density: 4e17, shutter: 0.3 } },
+    { name: 'Shutter open: the lamps fade in their own time', p: { shutter: 30 } },
+    { name: 'A soft choir: a cool nebula, its lines blurred', p: { excitation: 'recombination', temperature: 1500, caseB: true, density: 6e15, slowmo: 4e7, shutter: 2.5 } },
+    { name: 'A slow pad: helium in heavy slow motion', p: { gas: 'helium', slowmo: 2e8, glow: 100, shutter: 6, temperature: 12000 } },
+    { name: 'Gravel: no time to settle on a pitch', p: { slowmo: 1000000, glow: 2000, shutter: 0.1 } },
+    { name: 'A glass whistle: one ultraviolet line, play it low', p: { excitation: 'laser', laserLevel: 2, window: 'ultraviolet', slowmo: 8e7, shutter: 0.6 } },
+    { name: 'An eerie chord: helium, a laser to 6¹P', p: { gas: 'helium', excitation: 'laser', laserLevel: 6, slowmo: 8e7, shutter: 4 } },
+    { name: 'A drifting cluster: H₂ in starlight, slowed down', p: { gas: 'molecular', excitation: 'recombination', caseB: true, window: 'infrared', atoms: 0, slowmo: 5e8, glow: 300, shutter: 5 } },
+    { name: 'A slow nebula: a pad that lights line by line', p: { excitation: 'recombination', temperature: 10000, caseB: true, slowmo: 1e8, glow: 200, shutter: 6 } },
+  ]),
+  ...under('Helium', [
+    { name: 'Helium: the yellow D₃ line on the note', p: { gas: 'helium' } },
+    { name: 'Helium in a nebula: it weighs the Big Bang’s helium', p: { gas: 'helium', excitation: 'recombination', temperature: 10000, caseB: true, density: 1000 } },
+    { name: 'A solar prominence’s helium, 1868', p: { gas: 'helium', excitation: 'recombination', temperature: 8000, caseB: true, density: 1e10, window: 'all' } },
+    { name: 'Helium, a hot discharge: the singlets catch up', p: { gas: 'helium', temperature: 80000 } },
+    { name: 'Helium’s infrared: 1083 nm and 2058 nm', p: { gas: 'helium', window: 'infrared' } },
+    { name: 'Helium’s ultraviolet: 58.4 nm and up', p: { gas: 'helium', window: 'ultraviolet', temperature: 60000 } },
+    { name: 'Helium’s fine structure, 12 × the real α', p: { gas: 'helium', alphaScale: 12, slowmo: 3e8 } },
+    { name: 'Helium, laser to 3¹P', p: { gas: 'helium', excitation: 'laser', laserLevel: 3, window: 'all' } },
+    { name: 'Parhelium: the singlets alone, no yellow line', p: { gas: 'helium', excitation: 'laser', laserLevel: 8, slowmo: 6e7 } },
+    { name: 'Orthohelium: the triplets, from a cool discharge', p: { gas: 'helium', temperature: 8000, slowmo: 6e7 } },
+  ]),
+  ...under('Molecular hydrogen', [
+    { name: 'Molecular hydrogen: a starlit cloud’s infrared glow', p: { gas: 'molecular', excitation: 'recombination', caseB: true, window: 'infrared', atoms: 0 } },
+    { name: 'Molecular hydrogen: a shock at 2000 K', p: { gas: 'molecular', excitation: 'thermal', temperature: 2000, window: 'infrared', atoms: 0 } },
+    { name: 'Molecular hydrogen: the Fulcher band of a hydrogen tube', p: { gas: 'molecular', window: 'visible' } },
+    { name: 'Molecular hydrogen: the Lyman and Werner bands', p: { gas: 'molecular', window: 'ultraviolet', atoms: 0 } },
+    { name: 'Molecular hydrogen, laser to B v′ = 3', p: { gas: 'molecular', excitation: 'laser', laserLevel: 5, window: 'all' } },
+    { name: 'H₂ at 1000 K: the molecule only turns', p: { gas: 'molecular', excitation: 'thermal', temperature: 1000, window: 'infrared', atoms: 0 } },
+    { name: 'H₂ at 5000 K: every vibration awake', p: { gas: 'molecular', excitation: 'thermal', temperature: 5000, window: 'infrared', atoms: 0 } },
+  ]),
+  ...under('Slow motion and α', [
+    { name: 'Quick and rough: less slow motion', p: { slowmo: 5e6 } },
+    { name: 'Pure and slow: more slow motion', p: { slowmo: 3e8, glow: 30 } },
+    { name: 'Fine structure, 12 × the real α', p: { alphaScale: 12, slowmo: 3e8 } },
+    { name: 'α at 40 times its value: each line a cluster', p: { alphaScale: 40, slowmo: 3e8 } },
+  ]),
 ];

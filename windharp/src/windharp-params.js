@@ -4,6 +4,7 @@
 import { U_REF, U_MAX, noteName } from './windharp-model.js';
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const dB = (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB`;
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
@@ -56,12 +57,41 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Each key on its 3rd harmonic, steady wind', p: {} },
-  { name: 'A gusty evening: strings flicker between harmonics', p: { gust: 0.06, gustTime: 1.2 } },
-  { name: 'Kircher’s harp: unison strings, gauges differ', p: { tuning: 'unison', unison: 55 } },
-  { name: 'Close harmonics: tuned on the 6th', p: { n0: 6 } },
-  { name: 'Low harmonics: tuned on the 2nd', p: { n0: 2 } },
-  { name: 'Heavy wound strings: high mass ratio', p: { mass: 6 } },
-  { name: 'Lightly damped strings: loud, sticky lock-in', p: { q: 2000 } },
-  { name: 'Slow, gentle gusts: the strings sway in and out', p: { gust: 0.03, gustTime: 4 } },
+  ...under('Voices to play', [
+    { name: 'Aeolian harp: a steady wind', p: {} },
+    { name: 'Lullaby breeze: high harmonics, barely moving', p: { n0: 4, gust: 0.012, gustTime: 6, velocity: 0.1, q: 900 } },
+    { name: 'Haunted choir: slow gusts, close harmonics', p: { q: 3000, gust: 0.05, gustTime: 3, n0: 5, mass: 2, room: 0.6, venue: 'cathedral' } },
+    { name: 'Cloister: low harmonics under stone vaults', p: { n0: 2, gust: 0.03, gustTime: 4, venue: 'cathedral', room: 0.6, q: 700 } },
+    { name: 'Heavy wires humming on the sixth harmonic', p: { n0: 6, q: 1500, mass: 5, gust: 0.015, gustTime: 5 } },
+    { name: 'Each gust a phrase: swells six seconds long', p: { gust: 0.09, gustTime: 6, q: 1500 } },
+    { name: 'A still night: the strings sink an octave', p: { n0: 2, wind: 2.1, q: 3000, gust: 0.06, gustTime: 3 } },
+  ]),
+  ...under('Harps of the past', [
+    { name: 'Kircher’s harp: one note’s harmonics', p: { tuning: 'unison', unison: 48, q: 1200, gust: 0.02, gustTime: 3 } },
+    { name: 'Kircher’s harp on G2, in gusts', p: { tuning: 'unison', unison: 43, gust: 0.1, q: 2000 } },
+    { name: 'Jones of Nayland’s harp: gut in a low unison', p: { tuning: 'unison', unison: 43, gust: 0.03, gustTime: 3 } },
+    { name: 'Unison harp on C4: the keys pick harmonics', p: { tuning: 'unison', unison: 60, q: 700, gust: 0.02 } },
+    { name: 'Iron wire, like Thoreau’s telegraph harp', p: { mass: 6.8, q: 1200, n0: 6, gust: 0.01, gustTime: 4 } },
+  ]),
+  ...under('The wind', [
+    { name: 'A gusty evening: the notes swell and fade', p: { gust: 0.06, gustTime: 1.2 } },
+    { name: 'Gusts up and down the harmonics: bugle calls', p: { n0: 4, gust: 0.2, gustTime: 5, q: 2500, wind: 4.5 } },
+    { name: 'Unison harp in a draught: notes come and go', p: { tuning: 'unison', gust: 0.1, gustTime: 4, q: 1500 } },
+    { name: 'Wind rising: the treble leaps an octave', p: { n0: 2, wind: 7.5, q: 250, gust: 0.03, gustTime: 4 } },
+    { name: 'Wind up to 5.2 m/s: the middle keys hop a fourth', p: { wind: 5.25, q: 300 } },
+    { name: 'Wind down to 2.8 m/s: a fifth lower', p: { wind: 2.77, q: 900 } },
+    { name: 'Light air: strings fall to lower harmonics', p: { wind: 2.69, gust: 0.03, q: 2000 } },
+    { name: 'A storm in the strings', p: { wind: 6.5, gust: 0.15, gustTime: 2, q: 1500, mass: 2, n0: 6 } },
+    { name: 'A gale: every string hunting for a harmonic', p: { wind: 6, gust: 0.25, gustTime: 0.8, q: 1500, n0: 6 } },
+  ]),
+  ...under('The strings', [
+    { name: 'Close harmonics: tuned on the 6th', p: { n0: 6 } },
+    { name: 'Low harmonics: tuned on the 2nd', p: { n0: 2 } },
+    { name: 'Heavy wound strings: slow to wake', p: { mass: 6 } },
+    { name: 'Lightly damped strings: loud, sticky lock-in', p: { q: 2000 } },
+    { name: 'Dead strings: they sound only while it blows', p: { q: 140 } },
+    { name: 'Dry strings: quick to start, quick to stop', p: { q: 120, n0: 2 } },
+    { name: 'Heavy and nearly lossless: a slow giant', p: { mass: 4, q: 2000 } },
+    { name: 'On the 7th harmonic: a third no piano has', p: { n0: 6, wind: 4.63 } },
+  ]),
 ];

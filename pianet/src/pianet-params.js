@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const mm = (v) => `${v.toFixed(2)} mm`;
 
@@ -58,16 +59,43 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Pianet T: silicone pads, magnetic pickups', p: {} },
-  { name: 'Pianet N: leather pads, electrostatic pickup', p: { pickup: 'es', tack: 0.3, rate: 0.5, padC: 0.35, tone: 9000 } },
-  { name: 'Aged pads: the tack has gone', p: { tack: 0.03 } },
-  { name: 'Very tacky, rate-sensitive pads (poles set back)', p: { tack: 0.4, rate: 1, gap: 2 } },
-  { name: 'Rate-blind pads: little touch response', p: { rate: 0.1 } },
-  { name: 'Poles set close: louder, bass reeds clack', p: { gap: 0.4 } },
-  { name: 'Plate edge level with the reed (odd harmonics)', p: { pickup: 'es', offset: 0, plateGap: 0.36 } },
-  { name: 'Heavy solder tips', p: { tipMass: 3 } },
-  { name: 'Limp foam: notes ring after release', p: { padC: 0.02, padK: 0.2 } },
-  { name: 'Through a valve combo', p: { amp: 'combo', drive: 0.55 } },
-  { name: 'Stiff foam: a louder middle and treble', p: { padK: 3 } },
-  { name: 'Light solder tips: longer reeds, more overtones', p: { tipMass: 0.45 } },
+  ...under('Voices to play', [
+    { name: 'Pianet T: silicone pads, magnetic pickups', p: {} },
+    { name: 'Pianet N: leather pads, electrostatic pickup', p: { pickup: 'es', tack: 0.3, rate: 0.5, padC: 0.35, tone: 9000 } },
+    { name: 'Beat group: an N into a hot valve combo', p: { pickup: 'es', tack: 0.4, rate: 0.5, padC: 0.35, amp: 'combo', drive: 0.85, offset: 0.5, plateGap: 0.18, tone: 9000 } },
+    { name: 'Through a valve combo', p: { amp: 'combo', drive: 0.55 } },
+    { name: 'Reed vibes: limp pads, reeds that ring', p: { loss: 0.0002, padC: 0.02, padK: 0.15, gap: 1.4, tone: 5000, tipMass: 2, tack: 0.45 } },
+    { name: 'Plink: short reeds, wet foam, dry stops', p: { padC: 2, padK: 1.5, loss: 0.006, tack: 0.4 } },
+    { name: 'Reed clarinet: hollow, long, through the combo', p: { pickup: 'es', offset: 0, plateGap: 0.45, amp: 'combo', drive: 0.45, loss: 0.0004 } },
+    { name: 'Glass reeds: hardly any solder, long ring', p: { tipMass: 0.1, grab: 0.6, tone: 20000, loss: 0.0003, tack: 0.5, padK: 3, gap: 2.6 } },
+    { name: 'Fuzz lead: big swings past a close plate', p: { pickup: 'es', offset: 0.6, plateGap: 0.15, amp: 'combo', drive: 1, fullRange: true, tone: 6000, tack: 0.5, tipMass: 0.3 } },
+    { name: 'Thumb piano: pads near the clamp, dead reeds', p: { grab: 0.5, loss: 0.02, tipMass: 0.3, tack: 0.5 } },
+  ]),
+  ...under('Models and years', [
+    { name: 'Pianet N pushed into its 12 W valve amplifier', p: { pickup: 'es', tack: 0.35, rate: 0.5, padC: 0.35, tone: 9000, amp: 'combo', drive: 0.9, plateGap: 0.22, fullRange: true } },
+    { name: '1960s Pianet: the foam has perished', p: { pickup: 'es', tack: 0.09, rate: 0.4, padK: 0.1, padC: 0.01, tone: 9000 } },
+    { name: 'Soft N: plate edges raised, dark tone', p: { pickup: 'es', tack: 0.2, rate: 0.5, padC: 0.35, tone: 3000, offset: 0.5 } },
+    { name: 'Pianet T overdriven: poles close, amp hot', p: { amp: 'combo', drive: 1, gap: 0.7, tone: 12000 } },
+    { name: 'Last legs: worn pads, close plate, hot amp', p: { pickup: 'es', tack: 0.05, plateGap: 0.15, amp: 'combo', drive: 0.9, offset: 0.1, loss: 0.004 } },
+  ]),
+  ...under('Pads and reeds', [
+    { name: 'Very tacky, rate-sensitive pads (poles set back)', p: { tack: 0.4, rate: 1, gap: 2 } },
+    { name: 'Rate-blind pads: loud and soft much the same', p: { rate: 0.1 } },
+    { name: 'Aged pads: the tack has gone', p: { tack: 0.03 } },
+    { name: 'Limp foam: notes ring after release', p: { padC: 0.01, padK: 0.1, loss: 0.0004 } },
+    { name: 'Long-ringing reeds, limp pads: a small harp', p: { loss: 0.0002, tipMass: 0.5, padC: 0.01, padK: 0.1, tone: 12000 } },
+    { name: 'Lossy reeds: a small marimba', p: { loss: 0.012, tack: 0.45, tone: 4000 } },
+    { name: 'Heavy solder tips', p: { tipMass: 3 } },
+    { name: 'Light solder tips: longer reeds, more overtones', p: { tipMass: 0.45 } },
+    { name: 'Almost no solder: a bell on every reed', p: { tipMass: 0.1, loss: 0.0002, grab: 0.5, gap: 0.9 } },
+    { name: 'Plink: stiffly damped, short and dry', p: { grab: 0.55, padC: 1, loss: 0.004, tack: 0.4 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Plate edge level with the reed (odd harmonics)', p: { pickup: 'es', offset: 0, plateGap: 0.36 } },
+    { name: 'Poles set close: the reeds hit the magnets', p: { gap: 0.2, tack: 0.18, tipMass: 0.7 } },
+    { name: 'Bare reeds: the ping 6.6 times up', p: { grab: 0.5, tipMass: 0.1, padK: 5, tone: 20000 } },
+    { name: 'Loaded tips: the ping 16 times up', p: { grab: 0.5, tipMass: 4, padK: 5, tone: 20000, gap: 0.6 } },
+    { name: 'Strong tack, soft foam: gentle notes come late', p: { tack: 0.5, padK: 0.2 } },
+    { name: 'Only heat and air: how long steel can ring', p: { loss: 0.0002 } },
+  ]),
 ];

@@ -39,7 +39,7 @@ The sidebands glide and die away and do not return: a real ring uses this to dam
   {
     title: 'Near the half-integer',
     views: ['Spectrum', 'Spectrogram'],
-    preset: 'Near the half-integer',
+    preset: 'Near the half-integer: a throbbing octave down',
     play: [note('C4', { dur: 4 }), chord('C4 E4 G4', { at: 4, dur: 4 })],
     text: `With the tune near 0.5, the beam swings almost exactly opposite on alternate turns. The sidebands sit almost **halfway between the harmonics**, which sounds like a note an octave down.
 

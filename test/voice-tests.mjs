@@ -223,7 +223,7 @@ test('velocity and pressure push the lungs: a harder key is louder, and aftertou
 test('folds apart: breathy keeps the pitch with more noise between the harmonics; the whisper\'s folds do not move, and it is all noise', () => {
   const key = 50, f0 = tunedFreq(P(), key), a = Math.round(0.6 * FS);
   const hnr = (x) => { let h = 0, n = 0; for (let k = 1; k <= 20; k++) { h += tone(x, k * f0, a, x.length) ** 2; n += tone(x, (k + 0.5) * f0, a, x.length) ** 2; } return 10 * Math.log10(h / n); };
-  const clear = render(key, P(STEADY), 0.7, 1.2), breathy = render(key, preset('Breathy'), 0.7, 1.2);
+  const clear = render(key, P(STEADY), 0.7, 1.2), breathy = render(key, { ...preset('Breathy'), ...STEADY }, 0.7, 1.2);
   assert.ok(hnr(breathy) < hnr(clear) - 3, `harmonics over noise: ${hnr(clear).toFixed(1)} → ${hnr(breathy).toFixed(1)} dB`);
   const e = engine(preset('Whisper'));
   e.noteOn(key, 0.7);

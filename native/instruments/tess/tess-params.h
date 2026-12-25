@@ -91,23 +91,51 @@ inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
 inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 5.1}, {p::teff, 6037}, {p::starMass, 1.094}, {p::starRadius, 1.1}, {p::planetRadius, 2.042}, {p::impact, 0.58}, {p::periodA4, 6.2679}, {p::scale, 0.0004}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 11.9}, {p::teff, 3036}, {p::starMass, 0.151}, {p::starRadius, 0.189}, {p::planetRadius, 1.323}, {p::impact, 0.175}, {p::periodA4, 0.46293}, {p::scale, 0.006}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 10.9}, {p::teff, 3480}, {p::starMass, 0.416}, {p::starRadius, 0.42}, {p::planetRadius, 1.19}, {p::impact, 0.39}, {p::periodA4, 37.426}, {p::scale, 0.001}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 16.3}, {p::teff, 4710}, {p::starMass, 0.518}, {p::starRadius, 0.0131}, {p::planetRadius, 10.4}, {p::impact, 0.865}, {p::periodA4, 1.40794}, {p::scale, 0.6}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::planetRadius, 1}, {p::impact, 0}, {p::periodA4, 365.256}, {p::scale, 0.00012}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::impact, 0.97}, {p::scale, 0.001}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::noise, 0}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 13}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::teff, 6800}, {p::starMass, 1.5}, {p::starRadius, 1.6}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 16.3}, {p::teff, 4710}, {p::starMass, 0.518}, {p::starRadius, 0.0131}, {p::planetRadius, 10.4}, {p::impact, 0.865}, {p::periodA4, 1.40794}, {p::scale, 0.1}, {p::noise, 0}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 9.79}, {p::teff, 6540}, {p::starMass, 1.453}, {p::starRadius, 1.698}, {p::planetRadius, 15.1}, {p::impact, 0.69}, {p::periodA4, 0.672474}, {p::scale, 0.005}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 7.66}, {p::teff, 5266}, {p::starMass, 0.798}, {p::starRadius, 0.788}, {p::planetRadius, 2.4}, {p::impact, 0.29}, {p::periodA4, 9.11368}, {p::scale, 0.0012}, {p::temperament, 7}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 7.13}, {p::teff, 6065}, {p::starMass, 1.119}, {p::starRadius, 1.155}, {p::planetRadius, 15.23}, {p::impact, 0.452}, {p::periodA4, 3.52475}, {p::scale, 0.009}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 9.9}, {p::teff, 4590}, {p::starMass, 0.781}, {p::starRadius, 0.7242}, {p::planetRadius, 22.75}, {p::impact, 0.908}, {p::periodA4, 0.98097}, {p::scale, 0.007}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 14.9}, {p::teff, 3007}, {p::starMass, 0.207}, {p::starRadius, 0.2276}, {p::planetRadius, 9.58}, {p::impact, 0.128}, {p::periodA4, 3.37077}, {p::scale, 0.12}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 13.61}, {p::teff, 3430}, {p::starMass, 0.392}, {p::starRadius, 0.394}, {p::planetRadius, 11.6}, {p::impact, 0.317}, {p::periodA4, 1.63076}, {p::scale, 0.06}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 8.57}, {p::teff, 5695}, {p::starMass, 1.111}, {p::starRadius, 1.636}, {p::planetRadius, 11.32}, {p::impact, 0.1}, {p::periodA4, 260.79}, {p::scale, 0.001}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::teff, 3584}, {p::starMass, 0.46}, {p::starRadius, 0.45}, {p::planetRadius, 0.61}, {p::impact, 0.1}, {p::periodA4, 0.17689}, {p::scale, 0.0002}, {p::noise, 0}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::starMass, 0.08}, {p::starRadius, 0.3}, {p::planetRadius, 14}, {p::teff, 3000}, {p::impact, 0.4}, {p::periodA4, 0.05}, {p::scale, 0.25}, {p::noise, 0}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::starMass, 0.1}, {p::starRadius, 0.6}, {p::planetRadius, 25}, {p::teff, 3000}, {p::impact, 0.1}, {p::periodA4, 0.12}, {p::scale, 0.2}, {p::noise, 0}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 11.5}, {p::starMass, 0.08}, {p::starRadius, 0.4}, {p::planetRadius, 12}, {p::teff, 3000}, {p::periodA4, 0.06}, {p::scale, 0.12}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::starMass, 0.08}, {p::starRadius, 0.04}, {p::planetRadius, 25}, {p::teff, 7000}, {p::impact, 0}, {p::periodA4, 0.05}, {p::scale, 1}, {p::noise, 0}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::starRadius, 3}, {p::planetRadius, 25}, {p::teff, 4500}, {p::tmag, 6}, {p::impact, 0}, {p::scale, 0.008}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::starRadius, 3}, {p::planetRadius, 25}, {p::tmag, 12}, {p::impact, 0}, {p::scale, 0.008}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::starMass, 0.08}, {p::starRadius, 0.0131}, {p::planetRadius, 25}, {p::impact, 0}, {p::periodA4, 0.05}, {p::tmag, 6}, {p::scale, 0.9}, {p::teff, 7000}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::noise, 0}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 13}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::impact, 0.97}, {p::scale, 0.0004}, {p::noise, 0}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::planetRadius, 1}, {p::impact, 0}, {p::periodA4, 365.256}, {p::scale, 0.00003}, {p::noise, 0}};
 inline const Preset kPresets[] = {
   {"A hot Jupiter round a Sun-like star", kPreset0, 2},
   {"π Mensae c: TESS’s first planet (on A4)", kPreset1, 10},
   {"LHS 3844 b: a hot rock round an M dwarf (on A4)", kPreset2, 10},
   {"TOI-700 d: an Earth in the habitable zone (on A4)", kPreset3, 10},
-  {"WD 1856+534 b: a giant round a white dwarf (on A4)", kPreset4, 10},
-  {"The Earth and the Sun (a year on A4)", kPreset5, 6},
-  {"Grazing: short V-shaped dips", kPreset6, 4},
-  {"A noiseless light curve", kPreset7, 3},
-  {"A faint star (magnitude 13): dips in the hiss", kPreset8, 3},
-  {"A hot star (6,800 K): flat-bottomed dips", kPreset9, 5},
+  {"WD 1856+534 b: a giant hides a white dwarf", kPreset4, 11},
+  {"TOI-2109 b: a 16-hour year round a hot star", kPreset5, 10},
+  {"HD 110067: play A4 D4 G3 C3 G2 D2, its six planets", kPreset6, 11},
+  {"HD 209458 b: the first transit ever seen", kPreset7, 10},
+  {"HIP 65A b: a giant that only grazes its star", kPreset8, 10},
+  {"TOI-6894 b: a giant hides a sixth of its star", kPreset9, 10},
+  {"TOI-5205 b: hides 7 % of a red dwarf (on A4)", kPreset10, 10},
+  {"TOI-2180 b: a year of 261 days, a thin buzz", kPreset11, 10},
+  {"KOI-1843.03: a year of 4.2 hours, a soft tone", kPreset12, 10},
+  {"Flute: a giant skims a red dwarf", kPreset13, 10},
+  {"Round bass: a bloated star, a close giant", kPreset14, 10},
+  {"Breathy recorder: a fainter star", kPreset15, 9},
+  {"Total eclipse: a synth’s pulse wave", kPreset16, 10},
+  {"A swollen star, skimmed: soft, round tones", kPreset17, 8},
+  {"A faint swollen star: a breathy flute", kPreset18, 7},
+  {"A planet wider than its star: a near-square wave", kPreset19, 10},
+  {"A noiseless light curve", kPreset20, 3},
+  {"A faint star (magnitude 13): dips in the hiss", kPreset21, 3},
+  {"Grazing: short V-shaped dips", kPreset22, 5},
+  {"The Earth and the Sun, noiseless (a year on A4)", kPreset23, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::teff}, {109, p::starRadius}, {111, p::periodA4}, {113, p::planetRadius}, {114, p::impact}};
@@ -126,7 +154,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a planet crossing its star, its light played as NASA’s Transiting Exoplanet Survey Satellite records it, sped up until each year is a note: the dips are the waveform, the star’s limb darkening rounds them, and the photon noise hisses under faint stars.", .auSubtype = "Tess",
     .vst3Id = {0x59, 0xff, 0x97, 0x08, 0x94, 0x2b, 0x1b, 0xe5, 0xc6, 0xf0, 0xc3, 0x9f, 0x61, 0xc4, 0xf8, 0xd4},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 10,
+    .presets = kPresets, .presetCount = 24,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::impact, .modWheelMax = 1.1,

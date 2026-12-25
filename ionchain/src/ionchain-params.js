@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
@@ -55,16 +56,57 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Five calcium ions, the end one kicked', p: {} },
-  { name: 'One ion: a pure tone', p: { ions: 1 } },
-  { name: 'Two ions: 1 and √3', p: { ions: 2 } },
-  { name: 'Three ions: 1, √3 and √(29/5)', p: { ions: 3 } },
-  { name: 'The centre ion kicked: the even modes fall silent', p: { ions: 7, beam: 0 } },
-  { name: 'A beam along the axis: the centre of mass alone', p: { angle: 0 } },
-  { name: 'Far electrodes, as in a real trap: the centre of mass alone', p: { distance: 60 } },
-  { name: 'Twelve ions, a long pulse', p: { ions: 12, pulse: 1 } },
-  { name: 'Twenty ions', p: { ions: 20, aniso: 12, distance: 1.4 } },
-  { name: 'A zigzag of eight ions', p: { ions: 8, aniso: 3.2, angle: 50 } },
-  { name: 'Electrodes beside the chain: the radial modes', p: { side: 90, angle: 75, aniso: 3 } },
-  { name: 'Sympathetic cooling: only the end ion cooled', p: { ions: 8, coolOn: 'end', cool: 0.15 } },
+  ...under('Chains of ions', [
+    { name: 'Five calcium ions, the end one kicked', p: {} },
+    { name: 'One ion: a pure tone', p: { ions: 1 } },
+    { name: 'Two ions: 1 and √3', p: { ions: 2, distance: 1.2 } },
+    { name: 'Three ions: 1, √3 and √(29/5)', p: { ions: 3 } },
+    { name: 'The centre ion kicked: the even modes fall silent', p: { ions: 7, beam: 0 } },
+    { name: 'Twelve ions, a long pulse', p: { ions: 12, pulse: 1 } },
+    { name: 'Ten ions, a long pulse: a soft mallet', p: { ions: 10, pulse: 0.6, distance: 1.3, cool: 1.2 } },
+    { name: 'Twenty ions pushed alike: one pure tone', p: { ions: 20, aniso: 12, distance: 1.4, angle: 0 } },
+  ]),
+  ...under('Real traps', [
+    { name: 'The quantum byte: eight calcium ions, 2005', p: { ions: 8, beam: 0.4, distance: 1.2 } },
+    { name: 'NIST’s aluminium clock: two ions, one cooled', p: { ions: 2, aniso: 2.18, angle: 45, side: 45, distance: 1.5, coolOn: 'end' } },
+    { name: 'Three ytterbium ions, kicked sideways', p: { ions: 3, aniso: 2.909, angle: 90, side: 90, distance: 1.5 } },
+    { name: 'Innsbruck’s twenty qubits, 2018', p: { ions: 20, aniso: 12.33, distance: 1.15, beam: 0.05, waist: 0.4 } },
+    { name: 'Los Alamos’s zigzag of ten ions, 2000', p: { ions: 10, aniso: 4, angle: 50, distance: 1.5 } },
+    { name: 'Seven in a flat crystal: six round one', p: { ions: 7, aniso: 1.2, angle: 45, distance: 1.5, side: 20 } },
+    { name: 'Fifteen mercury ions: five inside ten', p: { ions: 15, aniso: 1.4, angle: 45, distance: 1.3, side: 20, waist: 0.8 } },
+    { name: 'Cooled by its own current: ten ions, a pluck', p: { ions: 10, distance: 50, waist: 20, resist: 6 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Ballad keys: a soft push from far away', p: { ions: 3, distance: 3.5, resist: 8, pulse: 0.25, cool: 0.35 } },
+    { name: 'Thumb piano: three ions, a damped circuit', p: { ions: 3, beam: 0, waist: 0.4, distance: 1.6, resist: 1.2, pulse: 0.2, cool: 0.12 } },
+    { name: 'Log drum: ten ions stopped at once', p: { ions: 10, distance: 1.6, resist: 0.7, pulse: 0.4, cool: 0.05 } },
+    { name: 'Music box: two ions, a light damper', p: { ions: 2, distance: 1.25, resist: 2, cool: 0.6 } },
+    { name: 'Glass bowl: rings on long after the key', p: { ions: 4, beam: 0.32, distance: 2.5, resist: 120, pulse: 0.4, cool: 5 } },
+    { name: 'Shimmer: bells three octaves up', p: { ions: 2, angle: 90, side: 45, distance: 1.3, resist: 40, cool: 0.6 } },
+    { name: 'Three ions, cooled slowly: chimes', p: { ions: 3, distance: 1.2, cool: 3.5, resist: 40 } },
+  ]),
+  ...under('Tuned crystals: bells and chords', [
+    { name: 'Two ions, ω_x = 5⁄4 ω_z: a major chord, with 7th', p: { ions: 2, aniso: 1.25, angle: 35, side: 38, distance: 1.2 } },
+    { name: 'Two ions, ω_x = 6⁄5 ω_z: a minor chord', p: { ions: 2, aniso: 1.2019, angle: 35, side: 38, distance: 1.2 } },
+    { name: 'A fifth in every key: a warm, beating bell', p: { ions: 4, aniso: 0.718, angle: 45, distance: 1.6, resist: 60, cool: 0.6 } },
+    { name: 'A minor third in every key: a tolling bell', p: { aniso: 2.144, distance: 1.6, resist: 40, cool: 0.8 } },
+    { name: 'A sixth chord in every key: four ions', p: { ions: 4, aniso: 2, angle: 35, side: 40, distance: 1.6, resist: 30, cool: 0.4 } },
+    { name: 'Stacked fifths: a fifth below and above', p: { ions: 3, aniso: 0.663, angle: 55, side: 45, distance: 1.6, resist: 30 } },
+    { name: 'Fourth and octave: a bright open bell', p: { ions: 6, aniso: 1.365, angle: 40, distance: 1.6, resist: 30, cool: 0.4 } },
+    { name: 'Four ions rung sideways: glass, a twelfth up', p: { ions: 4, aniso: 3, angle: 85, side: 80, distance: 1.2, resist: 2 } },
+  ]),
+  ...under('Laser and electrodes', [
+    { name: 'Far electrodes, as in a real trap: one mode heard', p: { distance: 60 } },
+    { name: 'Electrodes beside the chain: the radial modes', p: { side: 90, angle: 75, aniso: 3 } },
+    { name: 'Sympathetic cooling: only the end ion cooled', p: { ions: 8, coolOn: 'end', cool: 0.05, aniso: 4.5, angle: 45, side: 30, distance: 1.3 } },
+    { name: 'A hungry amplifier: the note is eaten first', p: { distance: 1.15, resist: 0.6 } },
+  ]),
+  ...under('Off the line', [
+    { name: 'Eight ions in a line, just short of a zigzag', p: { ions: 8, aniso: 4, angle: 35, side: 25, distance: 1.4 } },
+    { name: 'Eight ions buckled into a zigzag', p: { ions: 8, aniso: 3.2, angle: 35, side: 25, distance: 1.4 } },
+    { name: 'Twenty ions in a round trap: a gong', p: { ions: 20, aniso: 1, angle: 40, side: 30, distance: 1.2, cool: 1.5 } },
+    { name: 'Zigzag gong: twenty ions, squeezed', p: { ions: 20, aniso: 0.8, angle: 60, distance: 1.6, waist: 1, side: 20, resist: 60, cool: 2.5 } },
+    { name: 'About to turn: a mode two octaves below', p: { ions: 2, aniso: 1.0308, angle: 40, side: 40, distance: 1.2 } },
+    { name: 'One ion in a nearly round trap: its path turns', p: { ions: 1, aniso: 1.008, angle: 45, side: 45 } },
+  ]),
 ];

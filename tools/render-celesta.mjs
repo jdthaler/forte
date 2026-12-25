@@ -49,7 +49,7 @@ const demos = [
   // soft felt hammers, then the keyboard glockenspiel: hard hammers, thicker bars, no boxes
   ['04-soft-felt-then-keyboard-glockenspiel', () => {
     const ph = [[0, 'sus', true], ...notes(0.1, 0.28, [79, 84, 88, 91, 96, 91, 88], 0.7, 0.2), [2.5, 'sus', false]];
-    return cat(play(P({ hardness: 60 }), 3, ph), play(preset('Keyboard glockenspiel'), 3, ph));
+    return cat(play(P({ hardness: 60 }), 3, ph), play(P({ hardness: 6000, mass: 3, boxes: false, thick: 3.5, strike: 0.3 }), 3, ph));
   }],
   // the dampers: short notes with every damper down, then the same with the pedal lifting them
   ['05-dampers-then-pedal', () => {

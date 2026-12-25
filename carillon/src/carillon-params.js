@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const sci = (v) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)}×10${String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
 const face = (v) => (v >= 150 ? 'iron' : v >= 70 ? 'bronze or brass' : v >= 15 ? 'hard insert' : v >= 4 ? 'hardwood or nylon insert' : 'soft insert');
@@ -63,17 +64,46 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'Concert carillon: minor-third bells, iron clappers', p: {} },
-  { name: 'Major-third bells (Eijsbouts–Eindhoven)', p: { profile: 'major' } },
-  { name: 'Warbling bells: uneven walls, struck between the nominal’s axes', p: { asym: 0.6, strikeAngle: 11.25 } },
-  { name: 'The same bells struck on an axis: no warble', p: { asym: 0.6, strikeAngle: 0 } },
-  { name: 'Historic bells, never tuned', p: { historic: 1 } },
-  { name: 'Soft clapper inserts', p: { hardness: 4 } },
-  { name: 'Heavy clappers', p: { clapMass: 6 } },
-  { name: 'Struck high on the waist', p: { strikeHeight: 0.33 } },
-  { name: 'Across the town square (300 m)', p: { distance: 300, room: 0.3 } },
-  { name: 'Under the tower (10 m)', p: { distance: 10, room: 0.08 } },
-  { name: 'Light clappers (1 kg): a thin, bright strike', p: { clapMass: 1 } },
-  { name: 'Hard baton strokes: a brighter, shorter contact', p: { speedMax: 3.8 } },
-  { name: 'Major-third bells, warbling', p: { profile: 'major', asym: 0.6, strikeAngle: 11.25 } },
+  ...under('Voices to play', [
+    { name: 'Concert carillon: minor-third bells, iron clappers', p: {} },
+    { name: 'Choir of bells: a soft pad on round bells', p: { hardness: 1.5, clapMass: 8, asym: 0, eta: 5e-5, speedMax: 4, strikeHeight: 0.12, distance: 15 } },
+    { name: 'Major-third bells, soft clappers: for chords', p: { profile: 'major', hardness: 3, asym: 0, strikeHeight: 0.09, eta: 0.00015, speedMax: 3 } },
+    { name: 'Bourdon: great bells to F2, heavy soft clapper', p: { fullRange: true, clapMass: 8, hardness: 3, strikeHeight: 0.13, eta: 0.0001, asym: 0.35, strikeAngle: 22.5, speedMax: 3.5 } },
+    { name: 'Tapped on the lip: thin and glassy', p: { strikeHeight: 0.04, clapMass: 0.5, speedMax: 3, hardness: 210 } },
+    { name: 'Lossy bronze: short notes, clean tunes', p: { eta: 0.002 } },
+    { name: 'Heard inside the cathedral', p: { venue: 'cathedral', room: 0.8, distance: 100, hardness: 25, speedMax: 4, clapMass: 5 } },
+  ]),
+  ...under('Bells of the past', [
+    { name: 'Utrecht, 1664: Hemony bells in meantone', p: { temperament: 'meantone', pitch: 415, distance: 100, room: 0.2 } },
+    { name: 'Utrecht before 1972: worn out of tune', p: { historic: 0.35, asym: 0.8, strikeAngle: 11.25, temperament: 'meantone', pitch: 415, distance: 60 } },
+    { name: 'Historic bells, never tuned', p: { historic: 1 } },
+    { name: 'The great hour bell: play the low E', p: { clapMass: 1.5, distance: 60, speedMax: 2.5, historic: 0.6, asym: 1.5, strikeAngle: 22.5 } },
+    { name: 'Russian zvon: bells left as they were cast', p: { historic: 1, asym: 1.5, clapMass: 4, distance: 25, speedMax: 3 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Major-third bells (Eijsbouts–Eindhoven)', p: { profile: 'major' } },
+    { name: 'Major-third bells, warbling', p: { profile: 'major', asym: 0.6, strikeAngle: 11.25 } },
+    { name: 'Warbling bells: struck between the nominal’s axes', p: { asym: 0.6, strikeAngle: 11.25 } },
+    { name: 'The same bells struck on an axis: no warble', p: { asym: 0.6, strikeAngle: 0 } },
+    { name: 'Bass bells down to a 19-tonne F2', p: { fullRange: true, clapMass: 6, hardness: 30, speedMax: 2.5, distance: 40, room: 0.3 } },
+  ]),
+  ...under('The clapper', [
+    { name: 'Soft clapper inserts', p: { hardness: 4 } },
+    { name: 'Heavy clappers', p: { clapMass: 6 } },
+    { name: 'Light clappers (1 % of the bell): thin, bright', p: { clapMass: 1 } },
+    { name: 'Muffled for mourning: leather on the clappers', p: { hardness: 1.5, clapMass: 5, speedMax: 3, distance: 25 } },
+    { name: 'Muffled clappers: the hum, and little else', p: { hardness: 1, clapMass: 8, speedMax: 3 } },
+  ]),
+  ...under('Where you listen', [
+    { name: 'Across the town square (300 m)', p: { distance: 300, room: 0.3 } },
+    { name: 'Heard from the side (90°): octaves, no third', p: { asym: 0, around: 90 } },
+    { name: 'Heard from 45°: the hum and prime fall silent', p: { asym: 0, around: 45 } },
+    { name: 'Heard from 22.5°: the nominal falls silent', p: { asym: 0, around: 22.5 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Struck high up: hum, prime and quint, 1 : 2 : 3', p: { strikeHeight: 0.45, asym: 0.1 } },
+    { name: 'Struck at 22 % of the height: no prime', p: { strikeHeight: 0.22 } },
+    { name: 'Uneven bells (3 %): every partial beats', p: { asym: 3, strikeAngle: 15 } },
+    { name: 'The hum throbs while the nominal holds still', p: { asym: 1.2, strikeAngle: 22.5 } },
+  ]),
 ];

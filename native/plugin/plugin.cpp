@@ -142,6 +142,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
   int endsAt = 0, nAll = 0;              // past the parameters, in P (shown, pending), the values of the custom configurations Morph from and Morph to can name, paramCount each
   std::vector<double> morphA, morphB;  // the two ends' values while morphing (audio thread)
   std::vector<double> scratch;         // a preset's values, on the main thread (named())
+  std::vector<double> lentWas, lentNow; // each kept parameter before a preset set it, and what it set (choose())
   std::vector<double> loaded;          // the values of the preset of yours played last (main thread; empty: none)
   std::vector<uint32_t> ids; // hashed parameter ids, by index
 
@@ -259,6 +260,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
     morphA.resize(I.paramCount);
     morphB.resize(I.paramCount);
     scratch.resize(I.paramCount);
+    lentWas.assign(I.keepCount, 0);
+    lentNow.assign(I.keepCount, NAN);
     const char *tuningIds[3] = {"pitch", "temperament", "tuningRoot"};
     for (int k = 0; k < 3 + kCustomCents; k++) tuningAt[k] = paramIndex(k < 3 ? tuningIds[k] : ("cents" + std::to_string(k - 2)).c_str());
     const char *switchIds[kSwitches] = {"strikeOn", "glideOn", "slideOn", "pressOn", "liftOn"};
@@ -288,8 +291,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
 
   // ---- parameters ---------------------------------------------------------------------------
   // Set parameter i (audio thread, or main thread while not processing). A change of Preset
-  // applies it: the defaults, then the kept parameters, then the preset's values (shell.js); and
-  // it is where Morph starts now, at 0 (shared/morph.js). A change of Morph, Morph from or Morph
+  // applies it (choose()), and it is where Morph starts now, at 0 (shared/morph.js). A change of Morph, Morph from or Morph
   // to applies the morph.
   void set(int i, double v, const clap_output_events_t *out) {
     if (i == touchAt) { P[i] = constrain(touchParam(), v); shown[i] = P[i]; return; }
@@ -299,7 +301,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (i == presetAt) {
       int k = (int)std::lround(v);
       k = k < 0 ? 0 : k > I.presetCount ? I.presetCount : k;
-      presetValues(k, morphA);
+      choose(k, morphA);
       swapIn();
       for (int j = 0; j < I.paramCount; j++) if (morphA[j] != P[j]) { P[j] = morphA[j]; shown[j] = P[j]; tell(j, out); }
       P[i] = k; shown[i] = k;
@@ -332,6 +334,36 @@ struct Plugin : Instance, MpeDecoder::Sink {
       next[pv.param] = constrain(I.params[pv.param], pv.value);
     }
   }
+  // Preset k as it is chosen (shared/presets.js choosePreset): the defaults, the kept parameters, then
+  // the preset's values. A preset that sets a kept parameter (a pitch, a venue) only borrows it: the
+  // next one puts it back as it was, unless it was moved since (lentNow, NaN when it isn't borrowed).
+  void choose(int k, std::vector<double> &next) {
+    for (int j = 0; j < I.keepCount; j++) if (!same(P[I.keep[j]], lentNow[j])) lentWas[j] = P[I.keep[j]];
+    presetValues(k, next);
+    for (int j = 0; j < I.keepCount; j++) {
+      const int i = I.keep[j];
+      const bool sets = presetSets(k, i);
+      if (!sets) next[i] = lentWas[j];
+      lentNow[j] = sets ? next[i] : NAN;
+    }
+  }
+  bool presetSets(int k, int i) const {
+    if (k > 0 && k <= I.presetCount) for (int j = 0; j < I.presets[k - 1].count; j++) if (I.presets[k - 1].values[j].param == i) return true;
+    return false;
+  }
+  static bool same(double a, double b) { return std::abs(a - b) <= 1e-9 * std::max(1.0, std::abs(a)); }
+  // A state read back says which preset was chosen, not what it borrowed: a kept parameter still at
+  // the preset's value goes back to its default
+  void lend() {
+    if (!hasPresets) return;
+    const int k = (int)std::lround(P[presetAt]);
+    presetValues(k, morphA);
+    for (int j = 0; j < I.keepCount; j++) {
+      const int i = I.keep[j];
+      lentWas[j] = I.params[i].def;
+      lentNow[j] = presetSets(k, i) && same(P[i], morphA[i]) ? P[i] : NAN;
+    }
+  }
   // The preset whose values the parameters have, the kept ones aside unless the preset sets them
   // (shared/user-presets.js): prefer if it is, else the first that is, else −1. main: as the host
   // sees them, on the main thread, into scratch; else the audio thread's, into morphA.
@@ -350,8 +382,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
   // its custom configuration's, the kept parameters as they are
   void endValues(int end, std::vector<double> &next) const {
     const int k = (int)P[end ? toAt : fromAt];
-    if (k != customAt) { presetValues(k, next); return; }
-    for (int j = 0; j < I.paramCount; j++) next[j] = P[endsAt + end * I.paramCount + j];
+    if (k != customAt) presetValues(k, next);
+    else for (int j = 0; j < I.paramCount; j++) next[j] = P[endsAt + end * I.paramCount + j];
     for (int j = 0; j < I.keepCount; j++) next[I.keep[j]] = P[I.keep[j]];
   }
   void setEnd(int end, int j, double v) { const int i = endsAt + end * I.paramCount + j; P[i] = v; shown[i] = v; }
@@ -778,6 +810,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
   void takePending() {
     if (!loadPending.load(std::memory_order_acquire)) return;
     for (int i = 0; i < nAll; i++) { P[i] = pending[i]; shown[i] = P[i]; }
+    lend();
     restWheel(pendingRest);
     moves.rest();
     dirty = true;
@@ -1351,6 +1384,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     }
     if (!processing.load()) {
       for (int i = 0; i < nAll; i++) { P[i] = v[i]; shown[i] = v[i]; }
+      lend();
       restWheel(rest);
       moves.rest();
       dirty = true;

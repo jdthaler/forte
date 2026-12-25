@@ -107,34 +107,88 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}, {p::cloth, 2}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.35}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::wire, 1}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::wire, 2}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hammerMass, 8}, {p::hardness, 0.5}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.5}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boardH, 7}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiffness, 0}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 10}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::sympathy, 0.8}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}, {p::cloth, 0.7}, {p::loss, 0.35}, {p::sympathy, 0.7}, {p::boardH, 6.5}, {p::damper, 5}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 5}, {p::hardness, 0.35}, {p::stringing, 1}, {p::boardH, 5}, {p::hammerMass, 2.5}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}, {p::cloth, 3}, {p::hammerMass, 3}, {p::boardH, 7}, {p::sympathy, 0.8}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 5}, {p::detune, 8}, {p::stringing, 1}, {p::strike, 0.05}, {p::damper, 2}, {p::loss, 0.4}, {p::boardH, 5}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boardH, 9}, {p::stringing, 1}, {p::wire, 1}, {p::loss, 0.25}, {p::hammerMass, 3}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 2}, {p::boardH, 9}, {p::loss, 0.25}, {p::hardness, 5}, {p::hammerMass, 0.5}, {p::strike, 0.04}, {p::damper, 3}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::wire, 2}, {p::hammerMass, 7}, {p::fullRange, 1}, {p::longi, 4}, {p::loss, 0.4}, {p::boardH, 7}, {p::stringing, 2}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::wire, 2}, {p::boardH, 3.5}, {p::hammerMass, 0.8}, {p::hardness, 0.7}, {p::pitch, 1}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 2}, {p::wire, 2}, {p::boardH, 3.5}, {p::hammerMass, 0.8}, {p::hardness, 0.7}, {p::pitch, 1}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::pitch, 4}, {p::temperament, 4}, {p::damper, 28}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::boardH, 5.5}, {p::hammerMass, 1.8}, {p::hardness, 0.7}, {p::pitch, 5}, {p::fullRange, 1}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::boardH, 8}, {p::hammerMass, 3}, {p::hardness, 0.5}, {p::pitch, 5}, {p::fullRange, 1}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::boardH, 8}, {p::hammerMass, 3}, {p::hardness, 0.5}, {p::moderator, 1}, {p::cloth, 2.2}, {p::pitch, 5}, {p::fullRange, 1}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 5}, {p::hammerMass, 0.5}, {p::strike, 0.04}, {p::longi, 2}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::wire, 2}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::wire, 1}, {p::stringing, 1}, {p::hammerMass, 2}, {p::boardH, 5}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hammerMass, 8}, {p::hardness, 0.5}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boardH, 7}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boardH, 2}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.2}, {p::hammerMass, 2.5}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boardH, 2.5}, {p::hammerMass, 0.6}, {p::hardness, 2}, {p::loss, 1.6}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::wire, 2}, {p::stringing, 2}, {p::hardness, 0.2}, {p::strike, 0.25}, {p::boardH, 2.5}, {p::loss, 2.5}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4.5}, {p::detune, 8}, {p::loss, 2.2}, {p::boardH, 3}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}, {p::cloth, 3}, {p::hardness, 0.3}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}, {p::cloth, 3}, {p::hammerMass, 8}, {p::strike, 0.3}, {p::stringing, 2}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 5}, {p::hammerMass, 0.6}, {p::damper, 2}, {p::sympathy, 1}, {p::detune, 4}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::sympathy, 0.8}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 2}, {p::moderator, 1}, {p::cloth, 2.5}, {p::damper, 3}, {p::boardH, 5}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 2}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 0}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 10}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.5}};
+inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::moderator, 1}, {p::cloth, 2}};
+inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boardH, 9}, {p::loss, 0.25}, {p::stringing, 2}};
+inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiffness, 4}, {p::hammerMass, 0.5}, {p::hardness, 5}, {p::stringing, 2}, {p::strike, 0.03}, {p::boardH, 8}};
+inline const PresetValue kPreset39[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 4}, {p::boardH, 2}, {p::hardness, 0.3}, {p::hammerMass, 3}};
+inline const PresetValue kPreset40[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiffness, 0}, {p::strike, 0.5}, {p::hardness, 0.2}, {p::loss, 0.25}, {p::boardH, 8}, {p::hammerMass, 4}, {p::stringing, 2}, {p::damper, 4}};
 inline const Preset kPresets[] = {
   {"Viennese fortepiano, after Walter", kPreset0, 3},
-  {"Moderator: through the cloth", kPreset1, 4},
-  {"Moderator through 2 mm of cloth", kPreset2, 5},
-  {"Worn, hard leather (brighter)", kPreset3, 4},
-  {"Freshly voiced, soft leather", kPreset4, 4},
-  {"Three strings in the treble (as on a Walter of about 1796)", kPreset5, 4},
-  {"Iron strings throughout", kPreset6, 4},
-  {"Brass strings throughout", kPreset7, 4},
-  {"Heavy hammers (eight times the mass)", kPreset8, 5},
-  {"Struck at the middle (odd partials)", kPreset9, 4},
-  {"Thick soundboard (7 mm): a longer sustain", kPreset10, 4},
-  {"Ideal flexible strings (harmonic)", kPreset11, 4},
-  {"Honky-tonk unisons (10 ¢)", kPreset12, 4},
-  {"Strong sympathetic resonance (hold the knee lever)", kPreset13, 4},
+  {"Nocturne: moderator, with long, soft tails", kPreset1, 9},
+  {"Parlour piano: three soft strings, a bit sour", kPreset2, 8},
+  {"Moderator: through the cloth", kPreset3, 4},
+  {"Veiled and lingering: thick cloth, thick board", kPreset4, 8},
+  {"Dulcimer: hard hammers, spread strings", kPreset5, 10},
+  {"Long song: iron, three strings, a thick board", kPreset6, 8},
+  {"Music box: one hard-struck string that rings", kPreset7, 10},
+  {"Brass bass: single strings and a long growl", kPreset8, 10},
+  {"After Cristofori, 1726: brass, tiny hammers", kPreset9, 8},
+  {"Cristofori’s una corda: one string of each pair", kPreset10, 9},
+  {"After Walter, about 1796: three-string treble", kPreset11, 4},
+  {"Vienna, 1780s: A = 430, Kirnberger tuning", kPreset12, 6},
+  {"After Nannette Streicher, 1813: a fuller tone", kPreset13, 9},
+  {"After Graf, 1830s: three strings, big hammers", kPreset14, 9},
+  {"Graf’s double moderator: two layers of cloth", kPreset15, 11},
+  {"Tangent piano: bare wood on the strings", kPreset16, 7},
+  {"Brass strings throughout", kPreset17, 4},
+  {"Iron, three strings, heavier hammers", kPreset18, 7},
+  {"Heavy hammers (eight times the mass)", kPreset19, 5},
+  {"Thick soundboard (7 mm): a longer sustain", kPreset20, 4},
+  {"2 mm soundboard: louder, sooner gone", kPreset21, 4},
+  {"Worn, hard leather (brighter)", kPreset22, 4},
+  {"Soft, thick leather: a rounder Walter", kPreset23, 5},
+  {"Light domestic piano: thin board, light hammers", kPreset24, 7},
+  {"Slack brass, soft leather: almost a guitar", kPreset25, 9},
+  {"As found: hard leather, tired wire", kPreset26, 7},
+  {"Whisper: thick cloth, soft leather", kPreset27, 6},
+  {"Moderator bass: 3 mm of cloth, heavy hammers", kPreset28, 8},
+  {"Pantalon: bare hammers, no dampers", kPreset29, 8},
+  {"Halo: hold the knee lever and strings answer", kPreset30, 4},
+  {"Harp-like: single strings through thick cloth", kPreset31, 8},
+  {"One string a note: a single decay", kPreset32, 4},
+  {"Two in perfect unison: no aftersound", kPreset33, 4},
+  {"Honky-tonk unisons (10 ¢)", kPreset34, 4},
+  {"Struck at the middle (odd partials)", kPreset35, 4},
+  {"Moderator through 2 mm of cloth", kPreset36, 5},
+  {"9 mm soundboard, single strings: it rings on", kPreset37, 6},
+  {"Stiff wire, tiny hard hammers: a music box", kPreset38, 9},
+  {"Gone in half a second", kPreset39, 7},
+  {"Glass tones: struck in the middle, no stiffness", kPreset40, 11},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::maxFreq, p::fullRange, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{67, p::moderator}, {107, p::hardness}, {109, p::cloth}, {111, p::sympathy}, {113, p::damper}, {114, p::strike}};
@@ -153,7 +207,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Light hammers covered in leather strike thin brass and iron strings on a thin soundboard: a quick, clear, speaking tone. A knee lever slides a strip of cloth between hammers and strings.", .auSubtype = "Fort",
     .vst3Id = {0x5c, 0xfb, 0x7e, 0xba, 0x8a, 0x57, 0x98, 0x9b, 0xf5, 0x48, 0x8c, 0x70, 0x57, 0x82, 0x2c, 0x28},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 14,
+    .presets = kPresets, .presetCount = 41,
     .keep = kKeep, .keepCount = 19,
     .keyLo = 21, .keyHi = 108, .compassLo = 29, .compassHi = 91, .compass = p::fullRange, .space = Space::sustain,
     .modWheel = -1, .modWheelMax = 0,

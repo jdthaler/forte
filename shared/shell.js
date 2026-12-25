@@ -81,6 +81,7 @@ import { trimGain, paramsStore } from './registry.js';
 import { controlOwns, unfocus } from './focus.js';
 import { startMIDI, resumeMIDI, pageMIDI, volumePedal, pedalVolume, wheelMove, SOFT_PEDAL, touched, createSostenuto, pageMpe, controlled, tellFader, rangeWarning, shiftOf } from './midi.js';
 import { attachPresets } from './user-presets.js';
+import { choosePreset } from './presets.js';
 import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
 import { dress, faceOf } from './faces.js';
@@ -702,7 +703,14 @@ export function createShell(cfg) {
     if (ids.length === 1) cfg.onParam?.(ids[0], shell.P[ids[0]], shell.P, ALL.find((q) => q.id === ids[0]) ?? null, dragging);
     else cfg.onParam?.('*', null, shell.P, null, dragging);
   };
-  shell.setAll = (np, { swap = false } = {}) => {
+  // what the preset chosen last borrowed of the parameters a preset leaves alone (cfg.keep), which the
+  // next one puts back (shared/presets.js choosePreset); remembered with the settings
+  const LENT = `${STORE}/lent`;
+  let lent = {};
+  try { lent = JSON.parse(localStorage.getItem(LENT) || 'null') ?? {}; } catch { /* corrupt */ }
+  const lend = (l) => { lent = l; try { if (Object.keys(l).length) localStorage.setItem(LENT, JSON.stringify(l)); else localStorage.removeItem(LENT); } catch { /* storage unavailable */ } };
+  shell.setAll = (np, { swap = false, lent: l = {} } = {}) => {
+    if (swap) lend(l); // a preset, or the defaults
     shell.P = structuredClone({ ...DEFAULTS, ...np });
     wheel = null; // the wheel starts from the preset's value
     moves.rest();
@@ -718,8 +726,8 @@ export function createShell(cfg) {
     ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i)));
     ps.addEventListener('change', () => {
       if (ps.value === '') return;
-      const keep = Object.fromEntries((cfg.keep || []).map((k) => [k, shell.P[k]]));
-      shell.setAll({ ...DEFAULTS, ...keep, ...cfg.presets[+ps.value].p }, { swap: true });
+      const got = choosePreset(cfg, cfg.presets[+ps.value], shell.P, DEFAULTS, lent);
+      shell.setAll(got.P, { swap: true, lent: got.lent });
       unfocus(ps);
     });
   }

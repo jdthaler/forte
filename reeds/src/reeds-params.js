@@ -4,6 +4,7 @@
 import { HAMMER_VMAX } from './reeds-data.js';
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const mm = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)} mm`;
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
@@ -54,16 +55,51 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: '200A as voiced', p: {} },
-  { name: 'Tremolo through the speakers', p: { tremDepth: 0.65 } },
-  { name: 'Direct out, clean', p: { output: 'direct', drive: 0.1 } },
-  { name: 'Reed centred in the slot (octave)', p: { offset: 0 } },
-  { name: 'Reed riding high (thin, clean)', p: { offset: 1.2 } },
-  { name: 'Heavy solder (short reeds, sweet, short sustain)', p: { solder: 3 } },
-  { name: 'Light solder (long reeds, more bark)', p: { solder: 0.15 } },
-  { name: 'Constant-voltage pickup (1 MΩ feed)', p: { rbias: 1 } },
-  { name: 'Barking: tight gap, pushed preamp', p: { gap: 0.18, offset: 0.25, drive: 0.8, hardness: 2 } },
-  { name: 'Fast tremolo (9 Hz)', p: { tremDepth: 0.6, tremRate: 9 } },
-  { name: 'Soft felt hammers: a round attack', p: { hardness: 0.25 } },
-  { name: 'Struck near the clamp: a small, clean swing', p: { strike: 0.15 } },
+  ...under('Voices to play', [
+    { name: '200A as voiced', p: {} },
+    { name: 'Slow ballad: soft hammers, lazy tremolo', p: { hardness: 0.3, tremDepth: 0.45, tremRate: 3.2, drive: 0.2, offset: 0.45, solder: 0.6 } },
+    { name: 'Pop eighths: bright, punchy, driven', p: { hardness: 4, gap: 0.25, offset: 0.8, strike: 0.5, drive: 0.6 } },
+    { name: 'Quiet verse: soft reeds, slow tremolo', p: { hardness: 0.2, output: 'direct', tremDepth: 0.45, tremRate: 3.2, drive: 0.05, strike: 0.3, offset: 0.6 } },
+    { name: 'Reed bass: long reeds, straight out', p: { fullRange: true, output: 'direct', solder: 0.2, strike: 0.65, hardness: 0.4, drive: 0.4, offset: 0.5, gap: 0.45 } },
+    { name: 'Tremolo through the speakers', p: { tremDepth: 0.65 } },
+    { name: 'Breaking up: small speakers, a loud night', p: { drive: 1, gap: 0.14, strike: 0.55, offset: 0.45, hardness: 3 } },
+    { name: 'Direct out, clean', p: { output: 'direct', drive: 0.1 } },
+    { name: 'Octave organ: centred reeds, fast tremolo', p: { offset: 0, hardness: 0.2, tremDepth: 0.8, tremRate: 7, strike: 0.55, output: 'direct', gap: 0.2 } },
+    { name: 'Lullaby: heavy solder, soft felt, slow throb', p: { solder: 3.5, hardness: 0.2, offset: 0.9, tremDepth: 0.35, tremRate: 3, output: 'direct', drive: 0.05 } },
+  ]),
+  ...under('Years and models', [
+    { name: 'Late 1950s: valve amplifier, no tremolo', p: { drive: 1, gap: 0.2, offset: 0.4, hardness: 0.6, solder: 0.7 } },
+    { name: 'Mid-1960s: valve amplifier with tremolo', p: { drive: 0.85, gap: 0.22, tremDepth: 0.45 } },
+    { name: 'No speakers, 1978: direct, with tremolo', p: { output: 'direct', drive: 0.45, tremDepth: 0.5 } },
+    { name: 'Gospel bark: tight comb, long reeds', p: { drive: 0.75, solder: 0.4, strike: 0.55, hardness: 1.5, gap: 0.22 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Heavy solder (short reeds, sweet, short sustain)', p: { solder: 3 } },
+    { name: 'Light solder (long reeds, more bark)', p: { solder: 0.15 } },
+    { name: 'Hardly any solder: long, thin reeds', p: { solder: 0.05, strike: 0.3, output: 'direct', drive: 0.2 } },
+    { name: 'Reed riding high (thin, clean)', p: { offset: 1.2 } },
+    { name: 'Reeds high in a tight comb: round and loud', p: { offset: 0.7, gap: 0.2, drive: 0.6 } },
+    { name: 'Barking: tight gap, pushed preamp', p: { gap: 0.18, offset: 0.25, drive: 0.8, hardness: 2 } },
+    { name: 'Constant-voltage pickup (1 MΩ feed)', p: { rbias: 1 } },
+    { name: 'Very soft felt, sweet reeds: round and clean', p: { hardness: 0.1, solder: 2, drive: 0.1, offset: 0.5 } },
+    { name: 'Toy reeds: thin, bright, all edge', p: { strike: 0.12, hardness: 10, rbias: 0.2, bias: 600, gap: 0.1 } },
+    { name: 'Transistor radio: small, pinched, overdriven', p: { rbias: 0.5, solder: 2, drive: 1, gap: 0.15, bias: 400 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Reed centred in the slot: the octave alone', p: { offset: 0 } },
+    { name: 'Reed at the steepest slope: hardly any octave', p: { offset: 0.59, drive: 0 } },
+    { name: 'Centred reeds swung hard: octave and beyond', p: { solder: 0.05, strike: 0.9, offset: 0, output: 'direct', drive: 0.1 } },
+    { name: 'Reeds almost centred: octave and growl mixed', p: { offset: 0.05, drive: 0.5 } },
+    { name: 'Struck near the clamp: a small, clean swing', p: { strike: 0.15, gap: 0.15, bias: 300 } },
+    { name: 'Struck at the clamp: a chime 6.3 times up', p: { solder: 0.05, strike: 0.1, hardness: 10, output: 'direct', bias: 500, drive: 0.1 } },
+    { name: 'Struck near the tip: a big swing', p: { strike: 0.75 } },
+    { name: 'Reeds riding high and wild: the bass clacks', p: { solder: 0.05, offset: 2, strike: 0.9, hardness: 3 } },
+    { name: 'Slow throb: full depth, twice a second', p: { tremDepth: 1, tremRate: 2, offset: 0.5 } },
+    { name: 'Fast tremolo (9 Hz)', p: { tremDepth: 0.6, tremRate: 9 } },
+  ]),
+  ...under('Beyond what could be built', [
+    { name: 'Square-wave reeds: hollow, hardly dying', p: { offset: 0.59, solder: 0.05, strike: 0.8, output: 'direct', drive: 1, bias: 600 } },
+    { name: '600 V and a hair’s gap: fuzz that sustains', p: { drive: 1, bias: 600, gap: 0.1, output: 'direct' } },
+    { name: 'Octave fuzz: centred reeds, preamp flat out', p: { bias: 600, gap: 0.1, drive: 1, offset: 0, output: 'direct' } },
+  ]),
 ];

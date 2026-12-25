@@ -46,7 +46,7 @@ The voicer retunes each tongue for its shallot, so the pitch stays put.`,
   {
     title: 'The tremulant',
     views: ['Bellows', 'Spectrogram'],
-    preset: 'Tremulant: the wind pulses',
+    preset: 'Tremulant: the wind shakes the pitch',
     play: [chord('D3 A3', { dur: 7 }), run('D4 F4 E4 D4', { at: 0.2, step: 1.7, dur: 1.65 })],
     text: `A sprung flap in the wind trunk opens a vent to the air a few times a second. The chest’s pressure **pulses**, and every reed’s loudness and pitch with it: Charon’s regal in Monteverdi’s *Orfeo* could shiver like this.
 

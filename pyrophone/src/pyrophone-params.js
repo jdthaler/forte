@@ -3,6 +3,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 
@@ -48,14 +49,46 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: "Kastner’s pyrophone (flames at ⅓)", p: {} },
-  { name: 'Tubes that remember (key-up in the bistable band)', p: { keyup: 0.93 } },
-  { name: 'Just past threshold: slow sighs', p: { flame: 1.58 } },
-  { name: 'Flame high (68 %): the octave sings', p: { xf: 0.68, listen: 0.2, flame: 2.1 } },
-  { name: 'Flame at ⅝: octave plus subharmonic (period doubling)', p: { xf: 0.625, listen: 0.2, flame: 2.72 } },
-  { name: 'Flame low (8 %), quick flame: the octave takes over', p: { xf: 0.08, lag: 0.2, flame: 1.44, listen: 0.2 } },
-  { name: 'Cold glass: big warm-up drift', p: { drift: 30, warm: 3 } },
-  { name: 'Hot-wire Rijke tube (short lag, wide bore, at ¼)', p: { lag: 0.1, bore: 0.05, xf: 0.25, flame: 3.34 } },
-  { name: 'Heard side-on: the octave cancels, a hollow tone', p: { listen: 0 } },
-  { name: 'Turbulent flames: breathy', p: { noise: 0.08 } },
+  ...under('Voices to play', [
+    { name: 'Kastner’s pyrophone (flames at ⅓)', p: {} },
+    { name: 'Flame pad: slow swells in a cathedral', p: { flame: 2.1, noise: 0.05, warm: 2, drift: 8, listen: 0.35, venue: 'cathedral', room: 0.7 } },
+    { name: 'Flame flute: breathy, wide glass, quick to speak', p: { xf: 0.25, bore: 0.09, noise: 0.08, flame: 3, listen: 0 } },
+    { name: 'Slender tubes: a bright, reedy lead', p: { bore: 0.014, flame: 3, xf: 0.25, lag: 0.4, listen: 0.1 } },
+    { name: 'Flames a sixth of the way up: brassy', p: { flame: 2.6, xf: 0.15, lag: 0.12, listen: 0.1, damp: 0.6 } },
+    { name: 'Tubes that will not go out: reedy and slender', p: { keyup: 0.95, flame: 2.4, noise: 0.04, xf: 0.25, lag: 0.35, listen: 0.15, bore: 0.02 } },
+    { name: 'Scooped notes: cold glass, quick to warm', p: { drift: 60, warm: 0.25, xf: 0.25, bore: 0.05, listen: 0.2 } },
+    { name: 'Turbulent flames: breathy', p: { noise: 0.08 } },
+  ]),
+  ...under('Singing flames of the past', [
+    { name: 'Hydrogen flame low in a glass tube', p: { bore: 0.03, xf: 0.18, lag: 0.15, flame: 3, noise: 0.005, drift: 15, warm: 1.5, listen: 0.3 } },
+    { name: 'Rijke’s glass tube, 1859: it outlives the key', p: { bore: 0.022, xf: 0.25, lag: 0.15, flame: 4, drift: 40, warm: 1.5, keyup: 0.8 } },
+    { name: 'Rayleigh’s iron pipe: it shook the room', p: { bore: 0.04, xf: 0.25, lag: 0.12, flame: 6, listen: 0.2, noise: 0.03 } },
+  ]),
+  ...under('Where the flame sits', [
+    { name: 'Flame high (68 %): the octave sings', p: { xf: 0.68, listen: 0.2, flame: 2.1 } },
+    { name: 'Flame at ⅝: octave plus subharmonic (period doubling)', p: { xf: 0.625, listen: 0.2, flame: 2.72 } },
+    { name: 'Flame low (8 %), quick flame: the octave takes over', p: { xf: 0.08, lag: 0.2, flame: 1.44, listen: 0.2 } },
+    { name: 'Slow flame near the bottom: a twelfth in each note', p: { xf: 0.12, lag: 0.5, flame: 3 } },
+    { name: 'Slow flame at ¾: Rayleigh’s rule turned over', p: { xf: 0.75, lag: 1.3, flame: 3 } },
+    { name: 'Flame at 77 %: the twelfth sings instead', p: { xf: 0.77, flame: 1.5 } },
+    { name: 'Slender tubes, flames at 44 %: the twelfth sings', p: { bore: 0.018, xf: 0.44, flame: 1.6, listen: 0.4 } },
+  ]),
+  ...under('Built another way', [
+    { name: 'Cold glass: big warm-up drift', p: { drift: 30, warm: 3 } },
+    { name: 'Lossy tubes: they speak at once and stop at once', p: { damp: 4 } },
+    { name: 'Low-loss tubes: slow to wake, long to ring', p: { damp: 0.5, flame: 4 } },
+    { name: 'Stubby flues, big flames: quick and breathy', p: { bore: 0.12, flame: 5, noise: 0.06, listen: 0.3 } },
+    { name: 'Wide chimneys: round, quick and nearly pure', p: { bore: 0.12, listen: 1, noise: 0.04 } },
+    { name: 'Narrow glass (1 : 100): thin and still', p: { bore: 0.01, flame: 2, noise: 0.005 } },
+    { name: 'Hot-wire Rijke tube (short lag, wide bore, at ¼)', p: { lag: 0.1, bore: 0.05, xf: 0.25, flame: 3.34 } },
+  ]),
+  ...under('Physics to hear', [
+    { name: 'Tubes that remember (key-up in the bistable band)', p: { keyup: 0.93 } },
+    { name: 'Just past threshold: slow sighs', p: { flame: 1.58 } },
+    { name: 'At the threshold: turbulence kicks it into song', p: { flame: 1.3, noise: 0.1 } },
+    { name: 'Heard side-on: the octave cancels, a hollow tone', p: { listen: 1 } },
+    { name: 'At the top mouth: every harmonic, octave and all', p: { listen: 0 } },
+    { name: 'Full flame, quiet gas: fast and bright', p: { flame: 6, noise: 0.002 } },
+    { name: 'Embers: held chords that flicker by themselves', p: { flame: 1.12, noise: 0.1, listen: 0.3 } },
+  ]),
 ];

@@ -5,6 +5,7 @@
 
 import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { under } from '../../shared/under.js';
 
 // 3×10⁻⁷ and the like
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -61,13 +62,33 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 export const PRESETS = [
-  { name: 'ABRACADABRA-10 cm and a strongly coupled axion', p: {} },
-  { name: 'At the CAST limit: lost in the SQUID’s noise', p: { coupling: 6.6e-11 } },
-  { name: 'A meter-scale toroid at 5 T hears it', p: { coupling: 6.6e-11, size: 100, field: 5 } },
-  { name: 'A cold stream beside the halo: beats', p: { stream: 0.3 } },
-  { name: 'A cold halo: long, slow swells', p: { halo: 40 } },
-  { name: 'A galaxy cluster’s hot halo: a band of noise', p: { halo: 1200 } },
-  { name: 'A slow magnet: notes that charge up', p: { ramp: 1.5 } },
-  { name: 'A noiseless SQUID: the axion alone', p: { noise: 0 } },
-  { name: 'A fast stream (700 km/s): a second line, sharp of the halo', p: { stream: 0.4, streamSpeed: 700 } },
+  ...under('The experiment', [
+    { name: 'ABRACADABRA-10 cm and a strongly coupled axion', p: {} },
+    { name: 'At the CAST limit: lost in the SQUID’s noise', p: { coupling: 6.6e-11 } },
+    { name: 'A meter-scale toroid at 5 T hears it', p: { coupling: 6.6e-11, size: 100, field: 5 } },
+    { name: 'A slow magnet: notes that charge up', p: { ramp: 1.5 } },
+    { name: 'A noiseless SQUID: the axion alone', p: { noise: 0 } },
+    { name: 'The magnet snapped on: a clean organ', p: { halo: 92, noise: 0, ramp: 0.005 } },
+    { name: 'A 3 m toroid finds a hidden axion', p: { coupling: 5e-12, size: 300, field: 4, ramp: 4 } },
+  ]),
+  ...under('Voices to play', [
+    { name: 'Glass harmonica: a cold halo, a slow magnet', p: { halo: 90, noise: 0.1, ramp: 0.5 } },
+    { name: 'String section: every note swells on its own', p: { halo: 500, noise: 0, ramp: 0.3 } },
+    { name: 'Tremolo: two cold lines that beat', p: { halo: 100, stream: 0.5, streamSpeed: 800, noise: 0, ramp: 0.05 } },
+    { name: 'Blown bottles: a hot halo', p: { halo: 2600, noise: 0, ramp: 0.06 } },
+    { name: 'Film swell: a magnet that takes four seconds', p: { halo: 300, stream: 0.3, noise: 0.2, ramp: 4 } },
+    { name: 'Wind that knows the key', p: { halo: 3000, coupling: 1.5e-7, ramp: 1.5 } },
+    { name: 'A voice on the short wave', p: { halo: 120, coupling: 1.2e-7, ramp: 0.15 } },
+    { name: 'The coldest halo, no hiss: a steady organ stop', p: { halo: 20, noise: 0, ramp: 0.03 } },
+    { name: 'A cold halo and a noisy SQUID: a breathy flute', p: { halo: 20, noise: 2.5, ramp: 0.06 } },
+  ]),
+  ...under('The dark matter’s wind', [
+    { name: 'A cold stream beside a cool halo: slow beats', p: { halo: 60, stream: 0.4, noise: 0.5 } },
+    { name: 'The S1 stream: a second line over the swells', p: { stream: 0.1, streamSpeed: 550, noise: 0, ramp: 0.4 } },
+    { name: 'A cold halo: long, slow swells', p: { halo: 40 } },
+    { name: 'The Large Magellanic Cloud: slow swells', p: { halo: 92, noise: 0, ramp: 0.5 } },
+    { name: 'The Coma cluster’s halo: a band of noise', p: { halo: 1430, noise: 0, ramp: 0.25 } },
+    { name: '3,000 km/s: the note becomes wind', p: { halo: 3000, noise: 0, ramp: 0.3 } },
+    { name: 'A cold stream in a hot halo: a whistle in the wind', p: { halo: 2500, stream: 0.3, streamSpeed: 300, noise: 0 } },
+  ]),
 ];

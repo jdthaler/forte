@@ -13,7 +13,7 @@ A clamped–free bar’s first overtone sits about **6.27 times** the fundamenta
   {
     title: 'Behind the bridge',
     views: ['The tine', 'Spectrum'],
-    preset: 'Clamped at the bridge (6.27)',
+    preset: 'Clamped at the bridge: overtone at 6.27',
     play: [note('C5', { dur: 2 }), { at: 2, set: { back: 1.12 } }, note('C5', { at: 2.1, dur: 2 }), { at: 4.1, set: { back: 1 } }, note('C5', { at: 4.2, dur: 2 })],
     text: `The tine doesn’t stop at the bridge: the part behind it, up to the clamp, moves too, and its length sets where the overtones fall.
 
@@ -39,7 +39,7 @@ As a finger slides over the hole its opening shrinks, the air’s resonance **sl
   {
     title: 'Mbira with bottle caps',
     views: ['Spectrogram', 'The box'],
-    preset: 'Mbira with bottle caps',
+    preset: 'Mbira in its gourd: bottle caps buzzing',
     play: [run('C4 E4 G4 C5', { step: 0.45, dur: 1.5, vel: 0.15 }), run('C4 E4 G4 C5', { at: 2.5, step: 0.45, dur: 1.5, vel: 0.95 })],
     text: `The Zimbabwean mbira has bottle caps or shells fixed loosely to it. Played softly, they lie still. Played hard, the vibration throws them off their seats and they rattle against the wood: a burst of **buzz** high in the spectrum.
 
