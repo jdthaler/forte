@@ -1,4 +1,4 @@
-// 2dcft-keys.h — primaries as keys (Keys: Primaries; Jesse, 2026-12-21): one ring, and each key one of the theory's
+// 2dcft-keys.h — primaries as keys (Mode: Primaries; Jesse, 2026-12-21): one ring, and each key one of the theory's
 // primaries struck into it, so that the theory's spectrum is the keyboard's scale and a rational theory has a finite
 // keyboard.
 //

@@ -310,8 +310,7 @@ body[data-instrument]:not(.perform) #views .forte-stage > .card canvas {
 }
 .forte-no-view { grid-column: 1 / -1; align-self: start; margin: 4px 2px; color: var(--muted); font-size: 12.5px; }
 /* a view's caption waits behind ⓘ in its title */
-#views .card.has-notes:not(.notes-open) .caption { display: none; }
-#views .card.notes-open .caption { animation: forte-reveal 0.18s ease-out; }
+#views .card.has-notes .caption { display: none; }
 body[data-instrument] .card-head h2 .forte-info { margin-left: 7px; vertical-align: 1px; }
 @keyframes forte-reveal { from { opacity: 0; transform: translateY(-4px); } }
 
@@ -358,7 +357,7 @@ body[data-instrument] .forte-seg button[aria-pressed="true"] { background: var(-
 /* the Scala file button under Temperament (shared/tuning-ui.js), as wide as the dropdown above it */
 body[data-instrument] .param.scala button { width: 100%; }
 
-/* ⓘ: a hint above the keys opens in a bubble; in the Controls panel it slides open */
+/* ⓘ: a hint or a caption opens in a small window over the page (shared/info.js) */
 body[data-instrument] .forte-info {
   position: relative; flex: none; display: inline-grid; place-items: center;
   width: 17px; height: 17px; min-height: 0; padding: 0; margin: 0;
@@ -374,14 +373,22 @@ body[data-instrument] .wk .c-label { color: #5f5c55; font-size: 10px; }
    unwrapped it ran into the next column */
 :is(#controls, .forte-drawer) .param:not([data-face]) .row > .val { flex: none; max-width: 62%; white-space: normal; text-align: right; }
 .forte-param-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
-:is(#controls, .forte-drawer) .param:not(.hint-open) > .hint { display: none; }
-:is(#controls, .forte-drawer) .param.hint-open > .hint { animation: forte-reveal 0.18s ease-out; }
-.forte-hint-pop {
-  position: fixed; z-index: 60; max-width: min(340px, calc(100vw - 16px)); padding: 9px 12px;
-  border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); font-size: 12.5px; line-height: 1.45;
+:is(#controls, .forte-drawer) .param > .hint { display: none; }
+.forte-info-pop {
+  position: fixed; z-index: 60; box-sizing: border-box; width: max-content; max-width: min(340px, calc(100vw - 16px)); max-height: min(62vh, 440px);
+  display: flex; flex-direction: column; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); background: var(--panel); color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); font-size: 12.5px; line-height: 1.45; animation: forte-reveal 0.18s ease-out;
 }
-.forte-hint-pop b { display: block; margin-bottom: 3px; color: var(--accent); font-weight: 600; }
+.forte-info-pop.long { max-width: min(480px, calc(100vw - 16px)); }
+.forte-info-pop[hidden] { display: none; }
+.forte-info-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 7px 7px 0 12px; }
+.forte-info-title { flex: 1 1 auto; min-width: 0; padding-top: 2px; color: var(--accent); font-weight: 600; }
+body[data-instrument] .forte-info-close {
+  position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 22px; min-height: 0; padding: 0;
+  border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font-size: 11px;
+}
+body[data-instrument] .forte-info-close::after { content: ""; position: absolute; inset: -9px; } /* a finger-sized target */
+.forte-info-text { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px 12px 10px; user-select: text; -webkit-user-select: text; }
 
 /* ---- faces (shared/faces.js): a control drawn as the instrument has it. The checkbox, range or
    dropdown stays, out of sight but in the tab order; the face is its label (or the knob) ---------- */
@@ -389,7 +396,6 @@ body[data-instrument] { --engrave: "Arial Narrow", "Roboto Condensed", "Helvetic
 body[data-instrument] .param[data-face] { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 5px; vertical-align: top; margin: 4px 12px 14px 0; }
 body[data-instrument] .param[data-face][hidden] { display: none; }
 body[data-instrument] .param[data-face] > :is(input[type=checkbox], input[type=range], select) { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
-body[data-instrument] .param[data-face] .hint { flex-basis: auto; max-width: 180px; text-align: left; }
 body[data-instrument] .param[data-face]:has(> :is(input, select):focus-visible) :is(> label, .forte-knob, .forte-selector-knob, .forte-rockers) { outline: 2px solid var(--accent); outline-offset: 3px; }
 body[data-instrument] .param[data-face]:not([data-face=lever]) .forte-info { position: absolute; top: -4px; right: -6px; z-index: 1; background: var(--panel, #16161a); }
 body[data-instrument] .param[data-face] > label { cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -767,7 +773,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   .forte-kbbar:has(> .forte-perform:not(:empty)) .forte-kbmap { flex: 0 1 72px; min-width: 0; }
   body[data-instrument] #keyboard { height: min(var(--kb-h, 115px), 24svh); } /* a third shorter than 36svh, for the views */
   /* the controls' bar heads the controls and scrolls with them: the views keep the room */
-  body[data-instrument] .forte-controls-bar { position: relative; }
+  body[data-instrument] .forte-controls-bar { position: relative; inset: auto; } /* (not where it sticks upright: that moved it down over the first controls) */
   body.perform:not(.no-views) #views .card { height: max(140px, calc(100svh - var(--header-h, 40px) - var(--footer-h, 200px) - 20px)); }
   /* one row: the name keeps its width and the CPU readout gives way */
   body[data-instrument] .brand { flex: 0 0.1 auto; }
@@ -981,7 +987,6 @@ details.forte-drawer-own:not([open]) > summary::after { content: "▸"; }
 .forte-morph .forte-morph-keep { width: 100%; margin-top: 8px; }
 .forte-morph .forte-morph-keep:disabled { opacity: 0.45; cursor: default; }
 .forte-morph-fade { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: 0; padding: 0 0 0 12px; }
-.forte-morph-fade > .hint { flex-basis: 100%; margin: 0 0 6px; }
 .forte-morph-swap { display: inline-flex; align-items: center; gap: 6px; }
 .forte-morph-swap svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* the slider: a fader standing up, its slot from the menu above to the one below, lit from the
@@ -1033,7 +1038,7 @@ body[data-instrument] .forte-slide:focus-visible { outline: 2px solid var(--acce
 @media (prefers-reduced-motion: reduce) { body[data-instrument] .forte-slide > i { transition: none; } }
 /* the groups from the Controls panel, one above another; a switch keeps its ⓘ on its line */
 .forte-drawer details.group > summary { padding: 6px 0; }
-.forte-drawer .param.check:not(.hint-open) { flex-wrap: nowrap; }
+.forte-drawer .param.check { flex-wrap: nowrap; }
 .forte-drawer .param.check > label { flex: 0 1 auto; min-width: 0; }
 .forte-drawer .param.scala button { width: 100%; }
 /* the MIDI devices plugged in: a lamp lit as each sends, its name, what it is here */

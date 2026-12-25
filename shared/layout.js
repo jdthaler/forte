@@ -21,7 +21,8 @@
 //             keys: as many as fit the width at the chosen key size.
 // A phone has no room to share: there the page scrolls, the views above the controls, and
 // the controls' bar sticks above the keys; its chevron scrolls the controls up into view.
-// Explanations wait behind ⓘ buttons: a parameter's hint, a view's caption.
+// Explanations wait behind ⓘ buttons: a parameter's hint, a view's caption. Each opens in a
+// small window over the page (shared/info.js), one at a time, and nothing moves for it.
 // Discover shows the toggles and every explanation. Perform is for playing and for a
 // projector: the views turned on fill the screen with no toggles, no Controls panel
 // until More controls, and no text in them
@@ -36,6 +37,7 @@
 
 import { rotaryKnob, fillOf } from './faces.js';
 import { focusedByPointer, unfocus } from './focus.js';
+import { explains } from './info.js';
 import { installDropdowns } from './dropdown.js';
 import { inPlugin } from './in-plugin.js';
 import { midiSettings, midiDevices, midiLamp, touchControl } from './midi.js';
@@ -269,14 +271,14 @@ function addGroups() {
   }
   if (groupHint) groupHint.hidden = !groups.length || groups.some((g) => g.on());
 }
-// a view's caption waits behind ⓘ in its title
-for (const c of shown) {
-  const h2 = c.querySelector('.card-head h2') || c.querySelector('h2');
-  if (!h2 || !c.querySelector('.caption')) continue;
-  const b = infoButton(`What ${viewName(c, 0)} shows`);
-  b.addEventListener('click', () => { b.setAttribute('aria-expanded', String(c.classList.toggle('notes-open'))); unfocus(b); });
+// a view's caption waits behind ⓘ in its title; its window opens beside the view, not over it
+for (const { card, name } of views) {
+  const h2 = card.querySelector('.card-head h2') || card.querySelector('h2'), cap = card.querySelector('.caption');
+  if (!h2 || !cap) continue;
+  const b = infoButton(`What ${name} shows`);
+  explains(b, { title: name, text: cap, near: card, sides: ['right', 'left', 'below', 'above'] });
   h2.appendChild(b);
-  c.classList.add('has-notes');
+  card.classList.add('has-notes');
 }
 
 // In Perform the views carry no text, including what their canvases draw: fillText and
@@ -428,36 +430,6 @@ strip.setAttribute('role', 'group');
 strip.setAttribute('aria-label', 'Controls to play with');
 if (footer && sidebar) footer.prepend(strip);
 
-// The hint of a control above the keys opens in a bubble over it; in the Controls
-// panel it slides open under the control. Either way, a tap: tooltips need a mouse.
-const bubble = el('div', 'forte-hint-pop');
-bubble.id = 'forte-hint-pop';
-bubble.setAttribute('role', 'note');
-bubble.setAttribute('aria-live', 'polite'); // read out as it opens: it sits at the end of the page
-bubble.hidden = true;
-let bubbleFor = null;
-function closeHint() {
-  if (!bubbleFor) return;
-  bubbleFor.setAttribute('aria-expanded', 'false');
-  bubbleFor = null; bubble.hidden = true;
-}
-function openHint(btn, tile, title, text) {
-  if (bubbleFor === btn) { closeHint(); return; }
-  closeHint();
-  bubble.replaceChildren(el('b', '', title), el('span', '', text));
-  if (!bubble.isConnected) body.appendChild(bubble);
-  bubble.hidden = false; bubbleFor = btn;
-  btn.setAttribute('aria-expanded', 'true');
-  // above the control, inside the window
-  const r = tile.getBoundingClientRect(), w = bubble.offsetWidth;
-  bubble.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
-  bubble.style.bottom = `${innerHeight - r.top + 6}px`;
-}
-document.addEventListener('pointerdown', (e) => { if (bubbleFor && !bubble.contains(e.target) && !bubbleFor.contains(e.target)) closeHint(); }, true);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHint(); });
-window.addEventListener('resize', closeHint);
-document.addEventListener('scroll', closeHint, true);
-
 // Call fn after every assignment to el[prop] (a page setting a control's value itself, after a
 // preset or a MIDI fader), wrapping whatever setter it has: the element's own, if code here
 // already wrapped it, or its prototype's.
@@ -607,7 +579,7 @@ function pedalParam(label, buttons) {
   const keys = el('div', 'forte-pedal-pair');
   keys.append(...buttons);
   const hint = el('div', 'hint', `${pedal ? `The ${label.toLowerCase()} pedal: the` : 'The'} same as holding the Space bar, or a MIDI sustain pedal (CC64). Press and hold it, or Latch it to keep it down until it is tapped again. It is the one above the keys too.${document.body.dataset.partPedal === undefined ? '' : ' A continuous MIDI pedal plays part way down too: the felts only just touch, and a note dies away slowly under them.'}`);
-  info.addEventListener('click', () => { info.setAttribute('aria-expanded', String(p.classList.toggle('hint-open'))); unfocus(info); });
+  explains(info, { title: name, text: hint, near: p });
   p.append(head, keys, hint);
   return p;
 }
@@ -656,7 +628,7 @@ function placeControls() {
     p.dataset.placed = '';
     speak(p);
     // (a face's label is short, perhaps hyphenated: its control's accessible name is the whole one)
-    const lab = p.querySelector('label'), hint = p.querySelector('.hint')?.textContent;
+    const lab = p.querySelector('label'), hint = p.querySelector('.hint');
     const label = (p.dataset.face && p.querySelector('input, select')?.getAttribute('aria-label')) || (lab?.textContent ?? '').replace(/\u00ad/g, '');
     const row = lab?.closest('.row');
     let info = null;
@@ -674,13 +646,10 @@ function placeControls() {
       if (t) {
         if (keysVelocity) velocityBox.append(t); else p.before(t);
         const ti = t.querySelector('.forte-info');
-        ti?.addEventListener('click', () => { ti.setAttribute('aria-expanded', String(t.classList.toggle('hint-open'))); unfocus(ti); });
+        if (ti) explains(ti, { title: label, text: hint, near: t });
       }
       if (!p.title) p.title = label; // the whole name, when the tile cuts it short
-      if (info) {
-        info.setAttribute('aria-controls', bubble.id);
-        info.addEventListener('click', () => { openHint(info, p, label, hint); unfocus(info); });
-      }
+      if (info) explains(info, { title: label, text: hint, near: p });
       // a switch drawn as the instrument has it (a regal's drawknob) is too big for the bar: there
       // it is a plain checkbox, named as the parameter is; its twin in the panel keeps the face
       if (p.dataset.face && p.classList.contains('check') && lab) {
@@ -699,8 +668,8 @@ function placeControls() {
       if (p.querySelector('#p-velocity')) p.classList.add('keys-only');
       strip.appendChild(p);
     } else {
-      if (info) info.addEventListener('click', () => { info.setAttribute('aria-expanded', String(p.classList.toggle('hint-open'))); unfocus(info); });
       if (keysVelocity) velocityBox.append(p);
+      if (info) explains(info, { title: label, text: hint, near: p });
     }
   }
 }
