@@ -22,6 +22,7 @@
 #include "2dcft-model.h"
 #include "2dcft-params.h"
 #include "2dcft-strip.h"
+#include "2dcft-tree.h"
 
 namespace forte::cft {
 
@@ -149,6 +150,7 @@ class Ring {
   void playStrip(double bt), playQuench(double bq); // (crossed)
   strip::Spectrum spec; // a strip's, at specAt (its radius): its own, or a quench's crossed, (B, B)
   double specAt = -1;
+  double lightest = 0, lightestAt = -1; // a strip's crossed, the quench of its end: that state's lightest line's Δ, at that radius
   strip::Ends specEnds;
   bool dualable = false; // whether its kind has a dual channel at all (a strip of two different ends has none)
   double low = 0;        // crossed, the Δ its lines are listed up to at least (cutNow)
@@ -182,8 +184,8 @@ enum Read : int { READ_O = 0, READ_DT, READ_DTH, READ_D, READ_DB };
 // and with T + T̄ at the strike an operator of its own (earL, earR): T + T̄ itself, T − T̄, T, T̄; on the circle the
 // boson's ∂X∂̄X (the modulus), ∂X and ∂̄X; on the Ising model ε.
 enum EarOp : int { EAR_SAME = 0, EAR_TMT, EAR_T, EAR_TB, EAR_MOD, EAR_J, EAR_JB, EAR_EPS };
-// A pickup's operator as a ring struck by p on theory t takes it: its own only with T + T̄ at the strike, the boson's only
-// on the circle and ε only on the Ising model (the page offers no other: 2dcft-params.js earOffered); else EAR_SAME.
+// Those a ring of theory t struck by p has: an operator of its own only with T + T̄ at the strike, the boson's only on
+// the circle and ε only on the Ising model; else EAR_SAME. (Which of them the settings offer is the tree's: Tree::ear.)
 int earOpOf(int op, Probe p, Theory t);
 // A pickup: where it sits round the ring from the strike (radians, φ: the right's θ_R one way, the left's −θ_L the
 // other), what it reads and its operator, and whether it hears it with the sign changed (a mirrored pickup's: below).
@@ -319,7 +321,7 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
 Operator keptPrimary(Theory t, Probe p, const Operator &q, int charge = PRIMARY_CHARGE);
 // and as one number a float holds exactly: m + 128 + 256(n + 128) + 65536 sectorCode + 262144 index
 double primaryCode(const Operator &q);
-// a boundary state as one number a float holds exactly: neumann + 2r + 64s + 2048 × round(1024 at)
+// a boundary state as one number a float holds exactly: strip::endCode
 double boundaryCode(const Boundary &b);
 constexpr double FRAME_T = 1.0 / 30;
 constexpr double ANSWER_TOP = 4000; // Hz: an answer that would sound higher comes down by octaves
@@ -421,7 +423,6 @@ class CftEngine : public Engine {
     Boundary bound;
     bool open = false;
     strip::Ends ends;
-    bool bySlide = false; // whether a key's own slide can change it (moving a mass: a probe at a free fermion point)
     bool keyed = false;   // Mode: Primaries, the key's own primary (2dcft-keys.h); then each key names its own
     bool silent = false;  // and a key past the theory's last primary, which plays nothing
   };
@@ -481,14 +482,13 @@ class CftEngine : public Engine {
   // anything else named makes it over into the ring a strike would make now, holding the energy it holds.
   void follow(Voice &v, const Named &n, double dt);
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Operator &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
-  // a note's own slide (MPE) on its ring, signed (up the key or down): added to Rotation, or (A slide moves: Flux) to the flux, half a quantum more or less at the key's ends,
-  // or (Mass) to the mass; `to` is what it moves on that ring (slideTarget)
-  int slideTarget(Theory t, double R) const;
-  double slideSpin(int key, int to) const;
-  double slideFlux(int key, int to) const;
-  double slideMass(int key, int to) const;
-  double massOf(const Voice &v, double lnTarget) const;
+  // where a ring's rim speed, flux and mass go: the controls', as the tree has them, with the note's own slide (MPE) on
+  // the one it moves (Tree::slides), signed (up the key or down): up to 0.6 of v, half a flux quantum, or 2 of μ
+  double spinOf(int key, bool reply = false) const; // (an answer of Mode: Fusion's own ring has no slide)
+  double fluxOn(int key) const;
+  double massOn(int key) const;
   std::array<double, p::count> P{};
+  Tree tree; // what P's menus have chosen (setParams)
   bool hasParams = false, sustain = false, told = true;
   double wheel = 0, toFrame = 0;
   uint64_t strikes = 0;

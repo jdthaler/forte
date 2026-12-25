@@ -146,7 +146,10 @@ Ends kept(Theory t, const Ends &e) {
   return k;
 }
 
-double endCode(const Boundary &b) { return (b.neumann ? 1 : 0) + 2 * b.r + 64 * b.s + 2048 * std::round(1024 * std::clamp(b.at, 0.0, 1.0)); }
+double endCode(const Boundary &b) {
+  const double at = b.at <= 0 ? 0 : b.at >= 1 ? 1024 : std::clamp(std::round(1024 * b.at), 1.0, 1023.0);
+  return (b.neumann ? 1 : 0) + 2 * b.r + 64 * b.s + 2048 * at;
+}
 
 void Spectrum::set(Theory theory, double R, const Ends &raw) {
   const Ends e = kept(theory, raw);
@@ -199,12 +202,14 @@ void Spectrum::set(Theory theory, double R, const Ends &raw) {
   // the two lines: in the frame of r = dual(R) ≥ 1, a Dirichlet end's lattice of stretched strings h = r²(w + δ)², a
   // Neumann one's (w + δ)²/r², δ the ends' distance apart as a fraction of the circle, (at_a − at_b)/2
   const double r = dual(std::clamp(R, R_MIN, R_MAX)), u = e.a.neumann ? 1 / (r * r) : r * r;
+  bool placed = false; // whether a position moves its lattice
   const auto lat = [&](double delta, int from) { Term &x = term[terms++]; x.kind = Term::LATTICE; x.u = u; x.delta = delta; x.from = from; x.h = 0; };
   if (t == CIRCLE) {
     if (e.a.neumann != e.b.neumann) { Term &x = term[terms++]; x.kind = Term::HALF; x.h = 1.0 / 16; }
-    else lat(0.5 * (e.a.at - e.b.at), -1 << 20);
+    else { lat(0.5 * (e.a.at - e.b.at), -1 << 20); placed = true; }
   } else {
     const bool fa = e.a.at <= 0 || e.a.at >= 1, fb = e.b.at <= 0 || e.b.at >= 1; // fractional at the segment's ends
+    placed = !fa || !fb;
     if (!fa && !fb) { lat(0.5 * (e.a.at - e.b.at), -1 << 20); lat(0.5 * (e.a.at + e.b.at), -1 << 20); }
     else if (fa != fb) lat(0.5 * (e.a.at - e.b.at), -1 << 20);
     else if ((e.a.at <= 0) == (e.b.at <= 0)) { // both at one end: each |w| > 0 once, and the even oscillations
@@ -212,12 +217,14 @@ void Spectrum::set(Theory theory, double R, const Ends &raw) {
       Term &x = term[terms++]; x.kind = Term::EVEN; x.h = 0;
     } else lat(0.5, 0); // at the two ends: each w ≥ 0 at δ = ½
   }
-  // the ground state and the gap: the lowest states of each term
+  // the ground state and the note's Δ: the lowest states of each term; where a position moves the strings, those of the
+  // branes together, δ = 0 (a string wound once, u, or the first oscillation, 1)
   h0 = 1e300;
   for (int i = 0; i < terms; i++) {
     const Term &x = term[i];
     h0 = std::min(h0, x.kind == Term::LATTICE ? x.h + lattice(x.u, x.delta, x.from, 1).x0 : x.h);
   }
+  if (placed) { g = std::min(u, 1.0); return; }
   Line low[512];
   const int k = std::min(lines(2.5, low, 512), 512);
   g = 1e300;

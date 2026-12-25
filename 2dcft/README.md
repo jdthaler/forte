@@ -91,9 +91,10 @@ of the physics, and drawn by a view:
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
   c = 1, the Radius and its Rational lock on the two lines, the Central charge c on the generic
-  theory (§17). **Mass** is here too: off criticality is
-  another theory, the massive one its mass flows to; and **Gauge**, on the circle, which gauges its
-  reflection part of the way to the orbifold at the same radius (§15).
+  theory (§17). Two families go off the catalog's points: **Free fermions**, the Ising model and the
+  Dirac fermion, which **Criticality** can give a **Mass** (off criticality is another theory, the
+  massive one its mass flows to, §11), and **Circle, gauged toward its orbifold**, whose **Gauge**
+  gauges the circle's reflection part of the way to the orbifold at the same radius (§15).
 * **The ring** (drawn by Ring): where the ring sits and how it moves, whatever theory it is made of.
   Its Shape (a ring, or an open strip with a boundary at each end, §13), and on a strip the
   boundary condition at each of its ends (End a and End b: they decide which states the strip has
@@ -113,10 +114,41 @@ of the physics, and drawn by a view:
 * **MPE**: what a note's own slide (CC74) moves on its ring alone, up the key one way and down it
   the other: its rotation (§7), and where the theory has them a flux through it (§6) or its mass (§11).
 
+**Menus choose, sliders move.** A setting means something only on some theories and some rings: a mass
+only on a free fermion, a brane only where a ring is cut open or let go from one. So the settings are a
+tree. The menus are its branches, each choosing among what the ones before it leave, and the sliders
+are its leaves: they move within what the menus chose, and none of them, wherever it stands, shows or
+hides another setting, or changes what a menu offers. What a menu's choice hides does nothing until it
+shows again. So a slider can always be moved freely, by hand, by the mod wheel or by a host, and the
+sound goes where it goes without a jump: the steps are at the menus, and at the sliders that pick a
+whole number (m, a Cardy state, the Momentum m), one step at each.
+
+| Menu | Offered | What it brings, and takes away |
+|---|---|---|
+| Mode: Primaries, Arpeggio, Fusion | always | the ring's or the steps' own controls; no strip, mass, gauge, flux or Probe |
+| Family: Circle, Orbifold | always | Radius, Rational lock; on the circle a flux |
+| Family: Free fermions | always | Which fermion, Criticality |
+| Criticality: With a mass | on a free fermion | Mass; a closed ring, heated |
+| Criticality: With a mass, and a flux | on the Dirac fermion | Mass and Flux |
+| Family: Circle, gauged toward its orbifold | always | Radius, Gauge; a closed ring, heated |
+| Shape: Open strip | the two lines, the minimal models, the critical free fermions | a boundary condition at each end; no Probe, rotation or flux |
+| Channel: S-dual | under Heat, on a strip, under a quench where there are strips | no flux; one boundary for both ends of a strip |
+| Probe | each where the theory has it | its operator, or its boundary state |
+| Place (End a, End b, a quench's) | on the orbifold | a brane stuck at an end of the segment, or free, and then its position |
+
+The same theory can be met in two families, and has more in the one that is its own. The Ising model is
+the minimal model m = 3, the ℤ₂ parafermions, the coset at k = l = 1; among the Free fermions it has its
+mass, σ and ε struck into a warm ring and ε at a pickup, which its neighbours along those sliders do not
+have, and which would come and go as m, k or l passed it. For the same reason a family that meets c = 1 at a
+point of the orbifold line has there what its other members have, and none of the orbifold's own. The tests hold every
+slider to this, in every configuration the menus make: no slider's move shows or hides anything, the
+engine reads the settings as the page shows them, a hidden setting changes no sample, and no slider
+makes the sound jump (halving its travel wherever the sound changes, down to a millionth of it).
+
 **Probe** offers only what the theory has. The modulus is offered on the circle and the orbifold
 (∂X∂̄X, which moves R) and on T, O and I (their only (1, 1) operator, Σ JᵃJ̄ᵃ); the minimal models
 and the theories past c = 1 have nothing of the kind. A quench is offered wherever its boundary
-states are built (everywhere but T, O and I), and under a mass every strike heats the ring.
+states are built (everywhere but T, O and I), and a ring with a mass or a gauge is always heated.
 Λ, the vacuum's next operator after T, is offered on every theory: the one probe whose sound c
 shapes (§18).
 "A primary" strikes with one of the theory's primaries: the primaries of its chiral algebra
@@ -124,9 +156,9 @@ shapes (§18).
 fields on the two lines), each of weights (h, h̄). **Named primary** chooses one by name where it has
 one (σ and ε on the Ising model; σ, ε, X, Y, Z and the W currents on the three-state Potts model;
 σ and τ on the orbifold; J⁺ on the circle at R = 1), with its weights, and starts with "The lightest",
-which follows the radius: cos(X/R) on the circle, and on the orbifold the twist field σ up to R = 2
-and cos(X/R) past it. A slider that picks one of a few values (m, k, p, the coset levels, a Cardy
-state's r and s, Momentum m and Winding n, Primary, the Rational lock) clicks into each, marked on
+cos(X/R) on the circle. On the orbifold it is the twist field σ by name, at every radius: past R = 2
+cos(X/R) is lighter, and the strike would change from one to the other there. A slider that picks one of a few values (m, k, p, the coset levels, a Cardy
+state's r and s, Momentum m and Winding n, Primary) clicks into each, marked on
 its scale, and goes only as far as the theory lets it: Primary to the theory's own count (48 at
 most), m on the E series only to 11, 12, 17, 18, 29 and 30, a Cardy state to its Kac table or graph.
 
@@ -137,19 +169,22 @@ holds it. In **Ring**, drag either pickup round the ring, or tap the ring where 
 for the right pickup, the left half for the left; duplicated or mirrored, either moves both). Ring shows the boundary conditions too, where they act, and
 changes them there: an open strip's ends a and b at its cut, and the boundary state |B⟩ a quench lets the ring go
 from in its middle. Tap a minimal model's tag for its next boundary state (‹ and › step back and on); tap a brane's
-tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round.
+tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round
+(on the orbifold that frees a stuck brane, but heard S-dual, where it goes to the nearer end).
 Places round a circle are angles in degrees, whichever circle it is: a pickup's round the ring from the strike point,
 a brane's φ = X/R round the target from X = 0 (a brane position, a strip's or a quench's; a Neumann brane's Wilson line θ round the dual circle),
 0° to 180°. When a primary strikes the ring, **States** circles its state, and the Kac table its cells.
 
 **Ring temperature** shows where the warm sound is computed: under T + T̄ in every theory (§8:
 the Virasoro algebra gives its lines warm); every probe on the circle (a free boson); on the
-orbifold the modulus, the lightest operator, the twist fields σ and τ (τ's ring held at 1.5 quanta
-of its own note at most) and the cosines up to h, h̄ ≤ 3/2 at the ring's radius; and the Ising model's σ and ε. Elsewhere an operator probe strikes
+orbifold the modulus, the twist fields σ and τ (τ's ring held at 1.5 quanta
+of its own note at most) and the cosines up to h, h̄ = 3/2 at the ring's radius; and σ and ε on the Ising
+model, among the Free fermions. Elsewhere an operator probe strikes
 a cold ring, since a warm one needs the operator's matrix elements between every pair of states the
 heat fills: the theory's structure constants and its torus conformal blocks, which the model does
 not have yet for the others (the heavier cosines, the other minimal models, T, O, I and the theories
-past c = 1). A Radius that takes a cosine past 3/2 cools it. Heat
+past c = 1). A Radius that takes a cosine toward 3/2 cools its ring on the way, from 1.1 on, until at
+3/2 it is cold, as the heavier ones are. Heat
 and a quench set their own temperature.
 
 ## The physics
@@ -296,7 +331,9 @@ Ising model times the m = 30 minimal models just under 3/2, those of one c in th
 Ising ×, W₃, the cosets, tricritical Ising² (the readout names each). Then the families. Minimal models: a Series list (A, D or E) and an m slider from 3 to 30; where a series
 has no model at the m set (D below 5, E but at 11, 12, 17, 18, 29 and 30), the nearest m it has
 plays, and the m readout names it. Circle and Orbifold: the Radius and Rational lock sliders. T, O, I:
-a list of the three. The families that run across c = 1 keep their members on both sides of it, so a
+a list of the three. Circle, gauged toward its orbifold: the Radius, the Rational lock and Gauge (§15).
+Free fermions: a list of two, the Ising model and the Dirac fermion (the circle held at R = √2), and
+Criticality, which can give either a mass (§11). The families that run across c = 1 keep their members on both sides of it, so a
 theory met elsewhere is one of them too, and plays as itself: ℤ_k parafermions, a k slider from 2
 (the Ising model; 3 the three-state Potts model, 4 the orbifold at R = √3) to 9; N = 1 minimal
 models, an m slider from 3 (the tricritical Ising model; 4 the orbifold at R = √6) to 30; W₃ minimal
@@ -304,7 +341,8 @@ models, a p slider from 4 (the Potts model) to 6; the cosets SU(2)_k × SU(2)_l 
 slider from 1 to 4 and an l slider from 1 to 28 (a level 1 makes the minimal model m = the other
 level + 2, a level 2 the N = 1 one, and l stops where c would reach 3/2); Ising × a minimal model,
 Series and m, from Ising² (the orbifold at R = √2) at m = 3; and tricritical Ising². A member at
-c = 1 plays the orbifold at its radius, whatever the Radius slider says. A Named theory list sets
+c = 1 plays the orbifold at its radius, whatever the Radius slider says, struck by its primaries, which
+Primary counts from the lightest as on the family's other members. A Named theory list sets
 the controls for a theory with a name of its own (the Ising model, the Dirac fermion, the
 Kosterlitz–Thouless point, Ising², T, O, I, the ℤ₅ parafermions …), and nothing else. It lists the
 named theories in the family on show (an All entry's: those with c in its range), each with where it
@@ -430,7 +468,6 @@ on. The plugins show the slider's own radius: a host's text for a value can't re
 
 | Lock | Rationals held (R² ≥ 1, as far as the slider goes) |
 |---|---|
-| 2 | 1 (SU(2)₁) |
 | 4 | 1, 2 (Dirac) |
 | 8 | 1, 2, 3, 4 (Kosterlitz–Thouless) |
 | 12 | 1, 3/2 (N = 2), 2, 3, 4, 5, 6 (N = 2) |
@@ -458,7 +495,7 @@ apart a flux also turns each spinning line between the ears. In time instead of 
 is the symmetry inserted in the trace: the tests check Z_Φ(τ), the momenta shifted, against Z with
 e^(2πian) inserted at −1/τ, to 10⁻¹², and every probe on the twisted ring (the vertex operators
 and cos(X/R), whose two halves e^(±iX/R) now take the momentum up and down by different amounts)
-against its torus two-point function. Only the circle has the flux: the orbifold's reflection
+against its torus two-point function. Only the circle has the flux (and the Dirac fermion, which is the circle at √2): the orbifold's reflection
 flips the U(1), and T, O, I and every theory with c ≠ 1 here have no continuous symmetry to thread.
 Under a quench a Dirichlet brane holds the shifted momenta; a Neumann brane has no boundary state
 in the twisted sector, so it keeps its own lines. A Flux slider sets it for every ring; with
@@ -510,7 +547,12 @@ that spins most along Ω, since e^(βΩs) alone would overflow long before; a mi
 are scaled by their own size, e^((4π²/β − β)c/24), for the same reason.
 
 **Rotation** turns every ring, up to 100 % of v either way (the ring stops at 0.9999 v, a hair
-short of v, where β would be infinite); an MPE note's own slide turns its ring alone, adding up to 0.6 v to
+short of v, where β would be infinite). With a flux through it, it stops a little sooner. A state of
+momentum x = m ± a and winding n has Δ = (x² − a²)/2r² + n²r²/2 over the threaded ring's ground state and
+spin xn, so past Ω_c = 1 + min [(d² − a²)/2r²xn], d = x − nr², it has less energy in the turning frame
+than the ground state has (Landau's critical speed), and a cold ring would drop into it, and into the
+next as it turned faster, its one line jumping from each to each. The ring is held twice as far from v
+as Ω_c, which is 0.96 at the least and goes to 1 with the flux. A massive ring (§11) is held at 0.999 v. An MPE note's own slide turns its ring alone, adding up to 0.6 v to
 that speed as the finger slides up the key and taking as much away as it slides down, to 100 % either way
 in all (and nothing again as the finger returns to where it landed): from rest, up and down turn the ring
 opposite ways, and its spinning lines go across the stereo field to opposite sides. Unlike the
@@ -639,7 +681,8 @@ W^(−1) e^(4πiΠh)], h the block's (m/R ± nR)²/4: the same lines as σ's, wi
 τ is the circle's e^(3iX/2) at R = 2, both 9/16, and at R = √2, where the orbifold is two Ising
 models, it is ε ⊗ σ: the tests check both warm, line by line. Past h or h̄ = 3/2 a cosine's
 twisted sectors need its vacuum series further than the transforms hold at the hot end of the
-range, so those strike a cold ring.
+range, so those strike a cold ring. The Radius moves a cosine's h and h̄ across that, so its ring is cooled
+on the way there: the share of the Ring temperature it is held at falls from 1 at h, h̄ = 1.1 to 0 at 3/2.
 
 **The Ising model, warm.** σ and ε are the Majorana fermion's: ε = iψψ̄ a bilinear, its torus
 correlator a sum over the three even spin structures of each side's fermion propagator, and σ's
@@ -702,15 +745,18 @@ holds it, the same way, staying the boundary state's at each energy.
   oscillation's, 4r²) and the note itself is gone. At R = 1 the two are one.
 * **The orbifold:** at either end of the segment a fractional brane (Oshikawa and Affleck): half the
   circle's, and 1/√2 of the twisted sector's Ishibashi state, e^(−β/8) / Π_k (1 − e^(−β(2k − 1))),
-  the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts. Brane position moves
-  it inside, to the angle φ = X/R round the target, from 0° at one end to 180° at the other
-  (X = πR): there it is a bulk brane, a brane and its mirror image, (|D(Rφ)⟩ + |D(−Rφ)⟩)/√2. Its
+  the twisted states at Δ = ⅛ + K, as many as K has partitions into odd parts. **Place** says which end
+  it is stuck at, X = 0 or X = πR, or sets it free, and then Brane position moves it along the segment,
+  to the angle φ = X/R round the target, from 0° at one end to 180° at the other: a bulk brane, a brane
+  and its mirror image, (|D(Rφ)⟩ + |D(−Rφ)⟩)/√2. Its
   momentum m gets the phases e^(±imφ), so it is held by 2cos²(mφ) = 1 + cos(2mφ) of the circle's,
   and it holds no twisted state:
   (1/(√2 r)) [Σ_m e^(−βm²/(2r²)) + Σ_m cos(2mφ) e^(−βm²/(2r²))] / Π_k (1 − e^(−2βk)). Halfway
   (φ = 90°) only even momenta are left, the ladder 4, 16, 36 … × the note; at 60° every third at
-  full strength and the rest at a quarter. Off an end the twisted lines go at once: the bulk brane
-  at a fixed point is the sum of the two fractional branes there, whose twisted parts cancel. With
+  full strength and the rest at a quarter. The two kinds do not turn into each other: a bulk brane
+  brought to a fixed point is the sum of the two fractional branes there, whose twisted parts cancel, and
+  has no twisted lines there either. So the kind is Place's, a menu, and the position moves only a free
+  brane, without a jump all the way to both ends (it is held 10⁻⁶ of the segment short of them). With
   Neumann the same holds in the frame 1/r, φ then the Wilson line θ round the circle.
 
 Cardy's condition fixes the weights: the same amplitude, times the vacuum's e^(β/12), read in the
@@ -759,14 +805,14 @@ checked.
 * **The theories past c = 1** keep the identity's state, and the Ising model times a minimal model
   the two identities' together, Z the product of theirs.
 
-T, O and I have no boundary state built here: a Quench strikes them with heat.
+T, O and I have no boundary state built here, and no Quench.
 
 **Any primary** is the sixth Probe, the operator you choose:
 
 * **On the circle** a vertex operator e^(i(mX/R + nRX̃)), with **Momentum m** and **Winding n** up
   to ±6: weights h = (m/R + nR)²/4 and h̄ = (m/R − nR)²/4, spin mn. (1, 0) is the lightest operator
   above R = 1, (0, 1) below it, (1, 1) at R = 1 the SU(2) current J⁺ (h = 1, h̄ = 0). m = n = 0 is
-  the identity, which makes nothing: that strike heats the ring.
+  the identity, which makes nothing: there the strike is the first of its family that sounds, T + T̄.
 * **On the orbifold** the cosine of a vertex operator (the orbifold keeps cos, not e^(i…): (m, n)
   and (−m, −n) are one operator), or a twist field: σ (h = h̄ = 1/16) or τ, σ excited by half a
   quantum each way (h = h̄ = 9/16).
@@ -1009,9 +1055,11 @@ a relevant operator that keeps it free when added to its action, its mass term: 
 energy operator ε (h = h̄ = ½, the temperature's distance from T_c), and on the Dirac point two, one
 for each side of the slider, the circle's two scalars of Δ = 1 that open a gap and keep it free: its
 winding operator cos(R X̃) above 0 and its momentum operator cos(2X/R) below. With it nothing is scale invariant any more:
-what the ring sounds depends on how many correlation lengths ξ = 1/m go round it, mL. The **Mass**
-slider is μ = mL/2π, from −4 to 4 (mL up to 8π); it shows on the Ising model and on the circle
-within 10⁻⁶ of √2 (the Named theory, or the lock at R² = 2, puts it there).
+what the ring sounds depends on how many correlation lengths ξ = 1/m go round it, mL. The two are a
+family of their own, **Free fermions**, and its **Criticality** menu gives them a mass: the **Mass**
+slider is then μ = mL/2π, from −4 to 4 (mL up to 8π), and at 0 the ring is the critical one, heated. (The
+Ising model is a minimal model too, and the Dirac fermion a circle, but there m or the Radius would take
+the mass away as it moved off them.)
 
 In units of 2π/L a fermion of momentum k round the ring has energy ε_k = √(μ² + k²), and the ring's
 states are the modes' Fock states, in two sectors: Neveu–Schwarz (NS, the fermion antiperiodic
@@ -1062,8 +1110,9 @@ tunnelling of its two vacua).
 **A flux on the Dirac point's left.** The flux (§6) threads the windings' U(1), whose charge is the
 Dirac fermion's own: a fermion is half a winding (F = 2n), so it takes a_f = a/2 of its quanta, a =
 the Flux's. The mass cos(2X/R) is that charge kept, ψ̄ψ; cos(R X̃) carries winding ±1, a pair of
-fermions made or taken away, and breaks it, so on the right the flux would twist nothing and the
-Flux hides. On the left a particle's momenta are shifted to ℤ + b + a_f and an antiparticle's to
+fermions made or taken away, and breaks it, so on the right the flux would twist nothing. So the flux is a
+choice of its own, **Criticality: With a mass, and a flux**, whose mass is cos(2X/R)'s on both sides of 0 (its
+sign is a shift of the boson, and no physics). With it a particle's momenta are shifted to ℤ + b + a_f and an antiparticle's to
 ℤ + b − a_f (b = ½ NS, 0 R): each |j| parts into an outer and an inner branch, |j| ± a_f, and
 each sector's ground state is the Casimir energy of modes at ℤ + x, per Majorana
 
@@ -1134,14 +1183,19 @@ always sounds a fixed point. Along every one c falls, as Zamolodchikov's c-theor
 
 Shape cuts the ring open: **Open strip** puts a boundary condition at each end of the key's strip,
 a and b, and plays its states, the open strings stretched between them (Cardy). Its two ends are
-the End a and End b controls under Shape, each a boundary condition: a brane and its position on
+the End a and End b controls under Shape, each a boundary condition: a brane and its place on
 the two lines, a Cardy state on the minimal models, of the same kinds a quench lets a ring go
 from. Only one chiral algebra acts on a strip, the two ends tying its
 left and right movers into one, so its states are the representations a and b fuse to, each with
 its descendants, and have no spin: a strip has no Rotation, flux or mass, both pickups hear it
 alike, and a strike only heats it (Probe is not offered). A strip of width L has energies
 E = πv(h − h₀)/L above its ground state h₀; each key's strip is sized so that its gap, the lightest
-state above that, is the key's note, as a ring is (so its width follows the ends). A strike leaves
+state above that, is the key's note, as a ring is (so its width follows the ends' kinds). Where a
+brane's position slides the strings between the ends, the note is the gap with the two branes together,
+as a ring's under a flux is its gap with none: the position then moves the lines and never the key's
+pitch, and the lowest line comes down under the note, or goes over it, as the branes part. (A note on the
+shortest string itself would have the strip's size run away as two strings drew level half way round the
+circle, and jump back at the next.) A strike leaves
 heat as on a ring: each line is as loud as the energy its states hold, n Δ e^(−βΔ) over the gap's
 Z, β solved from the strike's energy, and the strip cools, and a press holds it, the same way.
 
@@ -1176,7 +1230,7 @@ is built:
   cylinder it is the two branes' overlap, (1/√2)Π 1/(1 + q²ⁿ), with no zero modes in common. Moving
   end b's brane stretches the strings that wind one way round and shortens the others: each pair of
   winding lines splits, one coming down and one going up, while the oscillations stay.
-* **The orbifold:** ends of one kind. A brane away from the segment's ends is a brane and its image,
+* **The orbifold:** ends of one kind, each stuck or free (Place, §8). A free brane is a brane and its image,
   so its strings reach b and b's image: two lattices, at δ = (φ_a − φ_b)/360° and (φ_a + φ_b)/360°. A
   fractional brane, at either end of the segment, holds half a brane's strings: to the same end
   every w ≠ 0 once and the even oscillations (½(p(N) + c_N), c from Π 1/(1 + qᵏ)), to the other end
@@ -1234,7 +1288,11 @@ There is no dual to hear under a flux (its twist round the ring becomes a twist 
 potential, whose weights take both signs), off criticality (a mass breaks the conformal symmetry
 the duality is part of), under a probe (an operator's correlator in the other channel is no ring's
 spectrum), or on a strip with two different ends (its closed channel's weights, ⟨a|j⟩⟨j|b⟩, can be
-negative); there Channel is hidden and the ring plays as struck. **Lines**, **Ring** and the views
+negative). So the flux hides while Channel is S-dual, and a strip has end a's boundary at both ends (End b
+hides); under a mass or a probe Channel hides, and the ring plays as struck. On the orbifold only the stuck
+branes are offered S-dual. The strings from a free one to its own image shorten to nothing as it nears an
+end, so a quench's strip would run down out of hearing on the way there; and a strip's quench would leap two
+octaves where the brane crosses the middle of the segment, which holds none of the odd momenta. **Lines**, **Ring** and the views
 show what is heard: a quench's strip as a strip, a strip's quench as a ring, the dual ring turning
 the other way.
 
@@ -1271,9 +1329,10 @@ two octaves down. **Theory space** draws the ring g of the way along a dashed li
 to its orbifold at the same radius, **States** the circle's states and the orbifold's, each lit by
 its share, and **Spectral flow** the twisted lines, dashed, as bright as g.
 
-A gauged ring is heated, and holds no flux (the reflection takes Φ to −Φ, so a ring threaded by one
-has no reflection to gauge) and no mass: Flux and Mass are hidden while Gauge is up, and a slide
-turns the ring. Rotation turns it as it turns the circle.
+It is a family of its own, **Circle, gauged toward its orbifold**, since a gauged ring is only heated, and
+holds no flux (the reflection takes Φ to −Φ, so a ring threaded by one has no reflection to gauge), mass,
+operator or boundary state: at g = 0 it is the circle's heated ring, and Gauge rises from there without
+taking anything away. Rotation turns it as it turns the circle.
 
 ### 16. A quench's light cone
 
@@ -1668,14 +1727,16 @@ native/instruments/2dcft/             the physics in C++: the massive free fermi
                                       generic theory of any c (2dcft-generic), the probe
                                       Λ (2dcft-lambda), the Primaries keyboard's keys
                                       (2dcft-keys), what two primaries fuse into
-                                      (2dcft-fusion) and the engine (2dcft-engine), for the
-                                      plugins and the WebAssembly
+                                      (2dcft-fusion), what the menus have chosen (2dcft-tree)
+                                      and the engine (2dcft-engine), for the plugins and the
+                                      WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
                                       (2dcft-rational), with its own tests; shared with
                                       PhuzzBox's Conformal Ring, fetched at the commit
                                       native/cmake/dependencies.cmake pins
 test/2dcft-tests.mjs                  node test/2dcft-tests.mjs
+test/2dcft-tree-tests.mjs             node test/2dcft-tree-tests.mjs: the tree of settings
 tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2dcft/
 ```
 
@@ -1721,7 +1782,8 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   is held under 64 quanta (where its lines reach some 1500 notes up, past the ear on every key) and
   over 1/40 of a quantum (where its lightest lines are all of its sound, any a gap over them
   e^(−40), 174 dB, under).
-  Between, it is exactly the ring at β′.
+  Between, it is exactly the ring at β′. A strip's quench is held so from its boundary state's own lightest
+  line, which can be far over the ring's.
 * **Gauge heats only.** A gauged ring takes no operator probe or quench: those would need the
   orbifold's operators and boundary states mixed with the circle's, its matrix elements between the
   two theories' states. Nor does it take a mass: the massive orbifold is not built (the Dirac
@@ -1736,7 +1798,8 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   a full computation would bring the pickups in and out of step after it; that is left out.
 * **A warm ring under an operator on the free theories only.** T + T̄ is exact on a warm ring in
   every theory; the modulus, the lightest operator and any primary are computed warm on the
-  circle, on the orbifold (but the cosines past h or h̄ = 3/2) and on the Ising model, where
+  circle, on the orbifold (but the cosines past h or h̄ = 3/2, toward which a ring is cooled from 1.1 on, a
+  fade that is the instrument's and not the ring's) and on the Ising model among the Free fermions, where
   free fields give their correlators on the torus, and elsewhere they hear a cold ring. τ's ring
   is held at 1.5 quanta of its own note at most (13.5 of σ's, past the 4 of the lightest state's
   that Ring temperature goes to, so only the Primaries keyboard's reaches it): its spectrum is a
@@ -1760,7 +1823,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   along it, a fractional brane at either end (the one with the twisted charge +; the − one sounds
   alike). The boundary states at R = 1 that SU(2) adds (a continuous family between Dirichlet and
   Neumann) are not offered, and T, O and I's boundary states (SU(2)₁'s, divided by the solid's group)
-  are not built: there a Quench heats. A quenched ring stays the smoothed boundary state as it cools;
+  are not built: there is no Quench there. A quenched ring stays the smoothed boundary state as it cools;
   it never thermalises. A change of boundary state as it rings makes it over into a ring quenched
   from the new state, holding its energy, as if it had been quenched from it at the strike (its
   light cone too, which spreads from the strike).
@@ -1789,20 +1852,17 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   the solids); the ring's energy above those is under 10⁻⁶ of its whole except in the hottest
   rings at the largest radii.
 * **The flux on the circle only, and Neumann branes without it.** The orbifold, T, O, I and the
-  theories with c ≠ 1 ignore it; a Neumann quench keeps its untwisted lines. A vertex operator on a
+  theories with c ≠ 1 have none; a Neumann quench keeps its untwisted lines. A vertex operator on a
   ring with a flux has no partner of its own spectrum (V and V† are not conjugate there), so line by
   line detailed balance holds for the Hermitian probes only (T + T̄, the modulus, cos(X/R) and a
   zero-momentum vertex operator), which the tests check. A gliding flux lands once within 10⁻³ of
   where it goes, so that lines meeting there merge rather than beat too slowly to hear. Turning near v
-  under a flux, a state with spin can lie under the twisted ground state ((m + a)/r near nr, where
-  Δ − Ωs < Δ₀): the ring's lowest state is then one with momentum and winding, its weights are taken
-  from it (so that none overflows as β grows), and a strike with less energy than that state holds
-  leaves the ring in it, one line, at the strike's loudness.
+  under a flux, a state with spin can lie a little under the twisted ground state ((m + a)/r near nr, where
+  Δ − Ωs < Δ₀), so such a ring stops short of v (§7).
 * **A mass on the two free theories only, heated, and its catalog cut.** Every other theory
-  ignores the Mass (each is interacting off its critical point); under a mass a probe or a quench
-  heats the ring, and the String view draws the critical ring. The flux threads the Dirac point's
-  left side alone, and lets go as a note's slide takes its mass across 0 (the right side's mass
-  breaks what it twists). The lines come from the patterns up to level 24 (Ising), 20 (Dirac, right)
+  is interacting off its critical point; a ring with a mass is only heated, and the String view draws
+  the critical ring. A flux threads the Dirac fermion with the mass cos(2X/R) alone (the other breaks
+  what it twists). The lines come from the patterns up to level 24 (Ising), 20 (Dirac, right)
   and 12 (Dirac, left, by branch): a hot ring at a large mass holds part of
   its energy in states past them (with μ = mL/2π, at μ = 1 a strike of 8 quanta keeps 96 % of it in
   the catalog and 16 quanta 68 %; at μ = 4, 81 % at 4 quanta and 5 % at 16), and that power goes to
@@ -1811,7 +1871,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 * **The vacuum's Casimir energy** (−c/12 quanta) is not heard: the lines are at the states'
   energies above the vacuum's.
 * The radius is limited to 1–8 (below 1, its inverse), and the rim speed stops at 0.9999 v, short of v, where the
-  states turning with the ring would be infinitely hot.
+  states turning with the ring would be infinitely hot (sooner under a flux or a mass, §7).
 * **The minimal models stop at m = 30** (c = 154/155); there are infinitely many more, ever closer
   under c = 1. Their lines are cut at 800 gaps as the solids' are. A Quench lets go of any of their
   boundary states, but of none but the identity's past c = 1.

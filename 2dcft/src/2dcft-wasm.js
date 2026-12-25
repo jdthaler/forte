@@ -3,7 +3,7 @@
 // for the views and the tests.
 
 import { GROUPS, MINIMALS, BEYONDS, PAGE_ONLY } from './2dcft-params.js';
-import { wasmEngine, scratch } from '../../shared/wasm.js';
+import { wasmEngine, scratch, nativeParams, nativeValue } from '../../shared/wasm.js';
 
 // (the descriptor's wasm field names it; this module also runs in the AudioWorklet, which has no URL)
 const BUILD = { id: '2dcft', name: 'CftWasmEngine', groups: GROUPS, pageOnly: PAGE_ONLY, binary: () => new URL('../wasm/2dcft.wasm', import.meta.url).href };
@@ -15,6 +15,7 @@ export const THEORIES = ['circle', 'orbifold', 'tetrahedral', 'octahedral', 'ico
 // (and past them the generic theory of any central charge, 2dcft-generic.h: GENERIC, which T + T̄ and Λ strike)
 export const GENERIC = 'generic';
 const RINGS = [...THEORIES, GENERIC];
+const BRANCHES = ['circle', 'orbifold', 'minimal', 'isolated', 'gauged', 'ising', 'dirac', 'generic', 'series']; // (2dcft-tree.h Branch)
 export const PROBES = ['heat', 'energy', 'modulus', 'lightest', 'quench', 'primary', 'lambda'];
 // what a pickup reads, and its own operator (2dcft-engine.h Read, EarOp; 2dcft-params.js READS, EARS)
 export const READ_IDS = ['o', 'dt', 'dth', 'd', 'db'];
@@ -58,7 +59,15 @@ function views(m, at) {
   return { type: 'frame', rings };
 }
 
-export const CftWasmEngine = wasmEngine(BUILD, { messages: views });
+const Base = wasmEngine(BUILD, { messages: views });
+// The engine, with the tests' hook: e.sounding, every line it sounds now ({ key, f (Hz), amp, L, R: each pickup's weight
+// on it, a complex number's [re, im] })
+export class CftWasmEngine extends Base {
+  get sounding() {
+    const x = Base.exports, s = scratch(x), max = Math.floor(s.size / 56), n = x.cft_sounding(x.forte_engine(this.h), s.at, max), v = s.f64(7 * n);
+    return Array.from({ length: n }, (_, i) => { const o = v.subarray(7 * i, 7 * i + 7); return { key: o[0], f: o[1], amp: o[2], L: [o[3], o[4]], R: [o[5], o[6]] }; });
+  }
+}
 export const ready = () => CftWasmEngine.ready();
 
 // A family's key (2dcft-model.h): a fixed line's index, or MOVING + (m << 16) + (n << 8) + N.
@@ -67,7 +76,7 @@ export const family = (key) => (key >= MOVING ? { m: ((key - MOVING) >> 16) & 25
 
 // The model, computed by the WebAssembly (2dcft-model.cpp), theories by name (THEORIES).
 export async function wasmModel() {
-  const x = await ready(), s = scratch(x);
+  const x = await ready(), s = scratch(x), params = nativeParams(BUILD);
   const T = (t) => Math.max(0, RINGS.indexOf(t));
   const generic = (t) => t === GENERIC;
   const Pr = (p) => Math.max(0, PROBES.indexOf(p));
@@ -140,6 +149,12 @@ export async function wasmModel() {
     // { probe, primary: { m, n, sector, index, pair }, h, hb } (pair: O + Ō); the circle's 2pq classes at R² = p/q, [{ h, hb }]; and R² as
     // p/q in lowest terms with 2pq ≤ 128, { p, q }, or null
     keys: (t, R = 1) => call(7, 49, (at) => x.cft_keys(T(t), R, at, 49)).map(([p, m, n, code, index, h, hb]) => ({ probe: PROBES[p], primary: operatorOf(m, n, code, index), h, hb })),
+    // and those after the identity's as a Primary strike names them by number where a family is at a point of the orbifold
+    // line (2dcft-tree.h struckBy), each alone, without its mirror image: [{ h, hb, name, probe, primary }]
+    pointPrimaries: (t, R) => call(7, 49, (at) => x.cft_keys(T(t), R, at, 49)).slice(1).map(([p, m, n, code, index, h, hb]) => {
+      const primary = { ...operatorOf(m, n, code, index), pair: false };
+      return { h, hb, probe: PROBES[p], primary, name: PROBES[p] === 'modulus' ? '∂X∂̄X' : ['', 'σ, a twist field', 'τ, an excited twist field'][primary.sector] };
+    }),
     fuses: (t) => !!x.cft_fuses(T(t)), // whether theory t's fusion is built here (fuse)
     // what the primaries of two keys (as keys gives them) fuse into (2dcft-fusion.h), struck tau periods of the Ring note
     // long: [{ key: its place in the list, or −1, probe, primary, h, hb, p: its odds }], likeliest first; none where the
@@ -264,6 +279,15 @@ export async function wasmModel() {
         return n;
       }).map(([key, fr, amp, cpsi, spsi]) => ({ key, f: fr, amp, cpsi, spsi }));
       return { lines, kT, beta, crossed: crossed > 0, direct };
+    },
+    // what the menus have chosen as the engine reads the controls P (2dcft-tree.h), at radius R, for the tests
+    tree(P, R = 1) {
+      const n = params.length;
+      s.f64(n).set(params.map((p) => nativeValue(p, P[p.id])));
+      x.cft_tree(s.at, R, s.at + 8 * n);
+      const [theory, fixedR, branch, asked, open, dual, massive, gauged, slides, mass, flux, gauge, earL, earR, lock, probe, primary, warmth, bound, a, b] = s.f64(21, 8 * n);
+      return { theory: RINGS[theory], fixedR, branch: BRANCHES[branch], asked: PROBES[asked], open: !!open, dual: !!dual, massive: !!massive, gauged: !!gauged, slides: ['spin', 'flux', 'mass'][slides], mass, flux, gauge,
+        earL: EAR_IDS[earL], earR: EAR_IDS[earR], lock, probe: PROBES[probe], primary: primaryOfCode(primary), warmth, bound: boundaryOf(bound), a: boundaryOf(a), b: boundaryOf(b) };
     },
     // the lines as the engine lists them: fixed ones, and moving families at R: [{ key, m, n, d0, count }]
     fixedLines: (t, D, max = 4000) => call(5, max, (at) => x.cft_fixed_lines(T(t), D, at, max)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),

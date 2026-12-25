@@ -75,7 +75,7 @@ The **lightest operator** makes its own family, lines at Δ + 1, Δ + 2 … with
       note('A3', { dur: 1.8, vel: 0.7 }),
       { at: 2, set: { ringTemp: 1 } }, note('A3', { at: 2.05, dur: 1.8, vel: 0.7 }),
       { at: 4, set: { ringTemp: 3.5 } }, note('A3', { at: 4.05, dur: 1.8, vel: 0.7 }),
-      { at: 6, set: { probe: 'energy', theory: 'minimal', series: 'A', m: 3, ringTemp: 0, pickupR: 0, earR: 'eps' } }, note('A3', { at: 6.05, dur: 1.8, vel: 0.7 }),
+      { at: 6, set: { probe: 'energy', theory: 'fermions', fermion: 'ising', ringTemp: 0, pickupR: 0, earR: 'eps' } }, note('A3', { at: 6.05, dur: 1.8, vel: 0.7 }),
       { at: 8, set: { ringTemp: 0.2 } }, note('A3', { at: 8.05, dur: 2.5, vel: 0.7 }),
     ],
     text: `Now warm the ring first, with **Ring temperature**, and strike the operator into it. A warm ring is already in many states, and the operator moves each to its neighbours, taking energy or giving it back: you hear the ring’s **thermal spectral function**. At R = 3 the lightest operator is a unit of momentum, e^(iX/R), on a quantum rotor: it moves the rotor from m to m + 1, a line at (2m + 1) × the note. Cold, you hear the note alone; warmer, the odd harmonics come in.
