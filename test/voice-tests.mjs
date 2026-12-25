@@ -118,10 +118,11 @@ test('a longer tract lowers every formant in proportion; the larynx tube narrowe
   const gain = band(M.areas(2, 0.45e-4, 44)) / band(M.areas(2, 1.5e-4, 44));
   assert.ok(gain > 4, `the tract's gain between 2.5 and 3.5 kHz × ${gain.toFixed(1)}`);
 });
-test('formant tuning: for ee at 700 Hz the jaw opens until the tract is inertive at the note; well under F1 it stays shut', () => {
+test('formant tuning: for ee at 700 Hz the jaw opens until F1 is above the note and the tract inertive there; well under F1 it stays shut', () => {
   assert.equal(M.jawFor(2, 1.5e-4, 130, 0.175), 0, 'ah at 130 Hz: nothing to do');
   const J = M.jawFor(4, 1.5e-4, 700, 0.175);
-  assert.ok(J > 0 && J <= 1, `the jaw opens (${J})`);
+  assert.ok(J > 0 && J <= 1.5, `the jaw opens (${J})`);
+  assert.ok(ownResonances(Array.from(M.areas(4, 1.5e-4, 44, J)), 0.175)[0] > 700, 'F1 is above the note');
   assert.ok(M.inputReactance(M.areas(4, 1.5e-4, 44, J), 0.175, 700) >= 1, 'and the tract is inertive at the note');
   assert.ok(M.inputReactance(M.areas(4, 1.5e-4, 44, 0), 0.175, 700) < 1, 'which it was not with the jaw shut');
 });
@@ -236,6 +237,23 @@ test('the singer\'s formant: narrowing the larynx tube lifts the band from 2.5 t
   const share = (larynx) => { const x = render(key, P({ ...STEADY, larynx }), 0.7, 1.2), H = harmonics(x, f0, a, x.length, 40).map((d) => 10 ** (d / 10)); let b = 0, t = 0; H.forEach((v, n) => { t += v; if ((n + 1) * f0 >= 2500 && (n + 1) * f0 <= 3500) b += v; }); return 10 * Math.log10(b / t); };
   const wide = share(1.5), narrow = share(0.45);
   assert.ok(narrow > wide + 5, `${wide.toFixed(1)} → ${narrow.toFixed(1)} dB`);
+});
+test('formant tuning: every key from C5 to C6, on every vowel, from a man\'s and a woman\'s tract, sings one pitch, its own (within 6 ¢, each cycle like the last), and none drops out (12 dB under both neighbours)', () => {
+  for (const length of [17.5, 14.5]) for (let vowel = 0; vowel <= 4; vowel++) {
+    const level = [];
+    for (let key = 72; key <= 84; key++) {
+      const p = P({ ...STEADY, vowel, length }), f = tunedFreq(p, key), x = render(key, p, 0.7, 1.1).subarray(Math.round(0.8 * FS));
+      // the period, from the autocorrelation within six semitones either way
+      const n = 6000, like = (l) => { let z = 0, a = 0, b = 0; for (let i = 0; i < n; i++) { z += x[i] * x[i + l]; a += x[i] ** 2; b += x[i + l] ** 2; } return z / Math.sqrt(a * b); };
+      let at = 0, best = -1;
+      for (let l = Math.floor(FS / f / 1.41); l <= (FS / f) * 1.41; l++) { const c = like(l); if (c > best) { best = c; at = l; } }
+      const u = like(at - 1), w = like(at + 1), c = cents(FS / (at + (0.5 * (u - w)) / (u - 2 * best + w)), f);
+      near(c, 0, 6, `${length} cm, vowel ${vowel}, key ${key}`);
+      assert.ok(best > 0.95, `${length} cm, vowel ${vowel}, key ${key}: two pitches (${best.toFixed(2)})`);
+      level.push(20 * Math.log10(rms(x)));
+    }
+    level.slice(1, -1).forEach((l, i) => assert.ok(l > Math.min(level[i], level[i + 2]) - 12, `${length} cm, vowel ${vowel}, key ${73 + i} is ${(Math.min(level[i], level[i + 2]) - l).toFixed(1)} dB under its neighbours`));
+  }
 });
 test('formant tuning: a soprano\'s ee at G5 sings on pitch with the jaw open; shut, the tract sits above the note and it does not', () => {
   const key = 79, p = P({ ...preset('Soprano'), ...STEADY, vowel: 4 }), f = tunedFreq(p, key), a = Math.round(0.8 * FS);

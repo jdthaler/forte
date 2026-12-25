@@ -72,6 +72,7 @@ struct Osc {
   double loud = 1;               // its keyer's gain (Press: pressed further open, up to twice)
   double couple = 0;             // how strongly a firing kicks it (Slide: the knob's, or its own)
   int64_t bentAt = INT64_MIN / 2; // when it last moved (the servo doesn't hear a lamp mid-bend)
+  int64_t fullAt = -1;            // when its supply was first full (the servo doesn't hear its attack)
 
   // what it is tuned to play: its design frequency, bent
   double target() const { return fTarget * bend; }

@@ -217,7 +217,7 @@ void couple(const Crystal &c, const double *P, Couplings &out) {
     }
   }
   sl = std::sqrt(sl / N); sr = std::sqrt(sr / N);
-  // the laser: a line through the axis at the beam's place, at its angle θ; each ion lit by the
+  // the laser: a line through the chain at the beam's place, at its angle θ; each ion lit by the
   // Gaussian beam's intensity at its distance from that line, pushed along it
   const double th = P[p::angle] * PI / 180, kx = fdlibm::sin(th), kz = fdlibm::cos(th);
   double zEnd = 0;
@@ -225,9 +225,23 @@ void couple(const Crystal &c, const double *P, Couplings &out) {
   for (int j = 0; j < N; j++) if (c.z[j] > c.z[end]) end = j;
   zEnd = N > 1 ? c.z[end] : 0;
   const double zb = P[p::beam] * zEnd, w = P[p::waist] * c.spacing;
+  // a buckled chain is off the axis: aim at the chain itself, on the straight line between the ions
+  // either side of the beam's place along the axis (in a straight chain, the axis)
+  double xb = 0;
+  if (c.zigzag) {
+    int lo = -1, hi = -1;
+    for (int j = 0; j < N; j++) {
+      if (c.z[j] <= zb + 1e-9 && (lo < 0 || c.z[j] > c.z[lo])) lo = j;
+      if (c.z[j] >= zb - 1e-9 && (hi < 0 || c.z[j] < c.z[hi])) hi = j;
+    }
+    if (lo < 0) lo = hi;
+    if (hi < 0) hi = lo;
+    const double gap = c.z[hi] - c.z[lo], u = gap > 1e-9 ? std::clamp((zb - c.z[lo]) / gap, 0.0, 1.0) : 0;
+    xb = c.x[lo] + (c.x[hi] - c.x[lo]) * u;
+  }
   double lit[MAXN], total = 0;
   for (int j = 0; j < N; j++) {
-    const double d = c.x[j] * kz - (c.z[j] - zb) * kx;
+    const double d = (c.x[j] - xb) * kz - (c.z[j] - zb) * kx;
     lit[j] = fdlibm::exp(-2 * d * d / (w * w));
     total += lit[j];
   }

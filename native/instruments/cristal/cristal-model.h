@@ -48,7 +48,7 @@ struct Mode {
 
 // The modes of a stem of length len (m), the rod at height h (0..1) with the weight w (kg), and
 // loss ζ; out, ascending, up to max; the count.
-int stemModes(double len, double h, double w, double zeta, Mode *out, int max);
+int stemModes(double len, double h, double w, double zeta, Mode *out, int max, int elements = ELEMENTS);
 
 // The parameters a stem depends on (P.height, P.loss) and its key's tuning: the ratio of its pitch
 // to equal temperament's at A = 440 Hz (forte/tuning.h), which its stem is cut to.
@@ -56,7 +56,7 @@ struct StemParams { double height = 0.5, loss = 9e-4, ratio = 1; };
 // Everything the engine and the views need for one key.
 struct Stem {
   int key = 0;
-  double f0 = 0, len = 0, weight = 0, height = 0;
+  double f0 = 0, len = 0, weight = 0, height = 0; // (height: P.height, or higher where the note needs it)
   int count = 0, main = 0; // modes kept; which is the note
   std::array<Mode, MODES> modes{};
 };

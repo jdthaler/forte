@@ -158,7 +158,7 @@ inline const Preset kPresets[] = {
   {"At half the limit: rich, and a semitone flat", kPreset28, 3},
   {"Far past the limit: a growl a fourth flat", kPreset29, 3},
   {"Pressed to the limit: every note drops a fifth", kPreset30, 4},
-  {"Rods low on their stems: two modes argue", kPreset31, 2},
+  {"Rods low on their stems: slower to speak", kPreset31, 2},
   {"Split voices: rods clamped low, pressed hard", kPreset32, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};

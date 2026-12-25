@@ -230,6 +230,14 @@ test('soft and loud: the mouthpiece\'s pressure grows with velocity, and so does
   }
 });
 
+test('a loud low attack leaves no hole: E2 and A2 fortissimo peak under 2.7 (they leapt to 6.8, and the limiter ducked the note for most of a second)', () => {
+  for (const [k, p] of [[40, {}], [45, {}], [45, { tongue: 80, breath: 2 }]]) {
+    const { L } = run(P(p), [[0, 'on', k, 1]], 1.2), pk = L.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+    const early = rms(L, 0.3 * FS, 0.5 * FS), late = rms(L, 0.9 * FS, 1.2 * FS), dB = 20 * Math.log10(early / late);
+    assert.ok(pk < 2.7 && Math.abs(dB) < 4, `key ${k}: peak ${pk.toFixed(2)}; at 0.4 s ${dB.toFixed(1)} dB from its steady level`);
+  }
+});
+
 test('brassiness: a fortissimo trombone\'s spectral centroid is over twice its pianissimo\'s; with the air made linear it rises far less (Hirschberg et al. 1996; Myers et al. 2012)', () => {
   const pp = hold(53, P(), 0.15), ff = hold(53, P(), 1), lin = hold(53, P({ shock: 0 }), 1), linpp = hold(53, P({ shock: 0 }), 0.15);
   console.log(`        (F3 centroid, harmonics: pp ${pp.centroid.toFixed(2)}, ff ${ff.centroid.toFixed(2)}; linear air pp ${linpp.centroid.toFixed(2)}, ff ${lin.centroid.toFixed(2)})`);

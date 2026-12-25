@@ -123,6 +123,14 @@ test('a rod off-centre rocks: at 30 % a mode below the note shares the finger\'s
   const b = low.modes[low.main - 1], n = low.modes[low.main];
   assert.ok(n.tip ** 2 / b.tip ** 2 < 5, `mass below ${(1 / b.tip ** 2).toFixed(3)} kg, the note's ${(1 / n.tip ** 2).toFixed(3)}`);
 });
+test('with the rods anywhere on their stems, each stem is cut so that one mode holds the note: D2–B♭4 play within 15 ¢ of it (some sounded a mode an octave or more away)', () => {
+  for (const height of [0.42, 0.35, 0.3, 0.2, 0.12]) for (const key of [38, 47, 50, 53, 55, 56, 57, 58, 60, 65, 70]) {
+    const s = M.stem(key, P({ height })), c = cents(rodPitch(key, P({ height })), keyFreq(key));
+    assert.ok(s.height >= height - 1e-12 && Math.abs(c) < 15, `key ${key} at ${height}: ${c.toFixed(1)} ¢, the rod at ${s.height.toFixed(2)}`);
+  }
+  const low = [0.3, 0.31, 0.32].map((height) => M.stem(72, P({ height })).len);
+  assert.ok(low[0] !== low[1] && low[1] !== low[2]); // the rod's place moves smoothly, not from node to node
+});
 test('the whiskers: clamped–free steel wires, stretching at (2n − 1)c/4L and swaying at 1.875²/(2πL²)·(d/4)·c (cos βL cosh βL = −1)', () => {
   const c = Math.sqrt(2.2e11 / 7900), b1 = 1.8751040687;
   assert.ok(Math.abs(Math.cos(b1) * Math.cosh(b1) + 1) < 1e-8);

@@ -31,7 +31,7 @@ namespace forte::voice {
 // What the engine posts (voice/src/voice-wasm.js).
 namespace msg {
 enum : uint16_t {
-  state = 1, // the newest voice: f measured, f target, Q, Ps (cm H₂O), a1, a2 (mm²), U (cm³/s), vowel, voices, jaw
+  state = 1, // the newest voice: f measured, f target, Q, Ps (cm H₂O), a1, a2 (mm²), U (cm³/s), vowel, voices, jaw, tract (cm)
   cycle = 2, // its last whole cycle: 10 samples each of x1, x2 (mm) and U (cm³/s)
 };
 }

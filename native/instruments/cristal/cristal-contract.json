@@ -66,7 +66,7 @@
     {"name":"At half the limit: rich, and a semitone flat","values":{"glideOn":false,"press":50,"strokes":"endless"}},
     {"name":"Far past the limit: a growl a fourth flat","values":{"glideOn":false,"press":300,"stroke":0.03}},
     {"name":"Pressed to the limit: every note drops a fifth","values":{"glideOn":false,"press":300,"stroke":0.06,"loss":0.004}},
-    {"name":"Rods low on their stems: two modes argue","values":{"glideOn":false,"height":0.3}},
+    {"name":"Rods low on their stems: slower to speak","values":{"glideOn":false,"height":0.3}},
     {"name":"Split voices: rods clamped low, pressed hard","values":{"glideOn":false,"height":0.12,"press":80,"stroke":0.06}}
   ]
 }

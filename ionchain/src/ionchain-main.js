@@ -93,6 +93,20 @@ animate((t) => { if (t - pullT > 120) { pullT = t; if (pull(shell.P) !== pulled)
 // motion the engine reports (its RMS displacement, exaggerated to fit), the electrodes beside it,
 // and the laser's line flashing when a key is struck.
 let scale = 0;
+// how far off the axis the chain is at z: on the straight line between the ions either side (as the
+// engine aims its beam, ionchain-model.cpp)
+function chainAt(c, z) {
+  if (!c.zigzag) return 0;
+  let lo = -1, hi = -1;
+  for (let j = 0; j < c.N; j++) {
+    if (c.z[j] <= z + 1e-9 && (lo < 0 || c.z[j] > c.z[lo])) lo = j;
+    if (c.z[j] >= z - 1e-9 && (hi < 0 || c.z[j] < c.z[hi])) hi = j;
+  }
+  if (lo < 0) lo = hi;
+  if (hi < 0) hi = lo;
+  const gap = c.z[hi] - c.z[lo];
+  return c.x[lo] + (gap > 1e-9 ? ((c.x[hi] - c.x[lo]) * (z - c.z[lo])) / gap : 0);
+}
 const crystalHands = handles(shell, $('#crystal'));
 animate((t) => {
   const cv = $('#crystal');
@@ -121,17 +135,17 @@ animate((t) => {
     ctx.fillRect(0, -Math.min(h * 0.18, 40), 6, 2 * Math.min(h * 0.18, 40));
     ctx.restore();
   }
-  // the laser pulse: a line through the beam's place at its angle, flashing as a key strikes
+  // the laser pulse: a line through the chain at the beam's place and its angle, flashing as a key strikes
   // (faint between strikes: where it will pass, and its angle to take hold of)
   const since = (performance.now() - kickAt) / 1000;
-  const th = (P.angle * Math.PI) / 180, zEnd = c.N > 1 ? Math.max(...c.z) : 0, zb = P.beam * zEnd, L = 4 * Math.max(spanZ, spanX);
+  const th = (P.angle * Math.PI) / 180, zEnd = c.N > 1 ? Math.max(...c.z) : 0, zb = P.beam * zEnd, xb = chainAt(c, zb), L = 4 * Math.max(spanZ, spanX);
   ctx.strokeStyle = `rgba(150,110,255,${since < 0.35 ? 0.55 * (1 - since / 0.35) + 0.12 : 0.12})`;
   ctx.lineWidth = Math.max(2, P.waist * c.spacing * k * 2);
-  ctx.beginPath(); ctx.moveTo(X(zb - L * Math.cos(th)), Y(-L * Math.sin(th))); ctx.lineTo(X(zb + L * Math.cos(th)), Y(L * Math.sin(th))); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(zb - L * Math.cos(th)), Y(xb - L * Math.sin(th))); ctx.lineTo(X(zb + L * Math.cos(th)), Y(xb + L * Math.sin(th))); ctx.stroke();
   ctx.lineWidth = 1;
   const arm = 0.36 * h;
-  crystalHands.handle({ x: X(zb) + arm * Math.cos(th), y: h / 2 - arm * Math.sin(th), params: ['angle'], set: (x, y) => ({ angle: (Math.atan2(h / 2 - y, x - X(zb)) * 180) / Math.PI }) });
-  if (zEnd > 0) crystalHands.handle({ x: X(zb), y: h / 2, params: ['beam'], cursor: 'ew-resize', set: (x) => ({ beam: (x - w / 2) / k / zEnd }) });
+  crystalHands.handle({ x: X(zb) + arm * Math.cos(th), y: Y(xb) - arm * Math.sin(th), params: ['angle'], set: (x, y) => ({ angle: (Math.atan2(Y(xb) - y, x - X(zb)) * 180) / Math.PI }) });
+  if (zEnd > 0) crystalHands.handle({ x: X(zb), y: Y(xb), params: ['beam'], cursor: 'ew-resize', set: (x) => ({ beam: (x - w / 2) / k / zEnd }) });
   // the ions: a glow each, smeared over its motion
   const zs = st?.z ?? [], xs = st?.x ?? [];
   const most = Math.max(1e-12, ...zs, ...xs);

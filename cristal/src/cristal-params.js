@@ -27,7 +27,7 @@ export const GROUPS = [
     title: 'Rods and stems',
     params: [
       { id: 'height', label: 'Rod’s place on the stem', min: 0.1, max: 0.5, def: 0.5, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the way up`,
-        hint: 'Where the glass rod is clamped on its steel stem, between the collector below and the frame above. In the middle the finger’s pull rocks nothing: one bending mode, the note. Lower, the rod also rocks as the stem bends, so a second mode below the note shares the finger’s pull: the threshold rises, and on some keys (around C3–G3 at 30 %) the two modes argue and the tone wavers between them. The stems are re-cut to keep every note in tune.' },
+        hint: 'Where the glass rod is clamped on its steel stem, between the collector below and the frame above. In the middle the finger’s pull rocks nothing: one bending mode, the note. Lower, the rod also rocks as the stem bends, so a second mode below the note shares the finger’s pull: the threshold rises, the notes speak more slowly, and the stem’s foot pulls harder on the collector. The stems are re-cut to keep every note in tune, and where the two modes would argue over the finger (around B2–C♯4 at 30 %) a rod gets a heavier weight, or sits a little higher than you ask.' },
       { id: 'loss', label: 'Stem losses', min: 2e-4, max: 0.01, def: 9e-4, log: true, fmt: (v) => `ζ = ${(v * 100).toFixed(2)} % (Q ${(1 / (2 * v)).toFixed(0)})`,
         hint: 'How much of its motion the stem loses each cycle, in the steel and the bolted joints (0.09 % in Couineaux’s measured resonator). It sets the threshold (less loss, a lighter touch speaks) and how long a rod rings after the finger leaves it.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
@@ -98,7 +98,7 @@ export const PRESETS = [
     { name: 'At half the limit: rich, and a semitone flat', p: { press: 50, strokes: 'endless' } },
     { name: 'Far past the limit: a growl a fourth flat', p: { press: 300, stroke: 0.03 } },
     { name: 'Pressed to the limit: every note drops a fifth', p: { press: 300, stroke: 0.06, loss: 0.004 } },
-    { name: 'Rods low on their stems: two modes argue', p: { height: 0.3 } },
+    { name: 'Rods low on their stems: slower to speak', p: { height: 0.3 } },
     { name: 'Split voices: rods clamped low, pressed hard', p: { height: 0.12, press: 80, stroke: 0.06 } },
   ]),
 ];

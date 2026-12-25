@@ -61,7 +61,7 @@ void VoiceEngine::setParams(const double *p) {
 double VoiceEngine::nominalQ(double f) const { return (f / F_REF) * std::sqrt(P[p::thick]); }
 
 // Formant tuning: the jaw opening that keeps F1 a little above the note (the key's, without the
-// vibrato's wavering), or none.
+// vibrato's wavering), or well behind it (jawFor), or none.
 // (worked out again only when the vowel, the note or the larynx tube moves)
 double VoiceEngine::jawTarget(Voice &v, double vowel) const {
   if (P[p::tuning] < 0.5) return 0;
@@ -96,13 +96,15 @@ void VoiceEngine::start(Voice &v, int key, double velocity) {
   v.alive = true; v.held = true; v.stolen = false;
   v.key = key; v.born = t; v.vel = std::clamp(velocity, 0.0, 1.0); v.after = 0; v.liftK = 1; v.hold.start();
   v.folds = Folds{};
+  v.bend = expr.bendOf(key);
+  const double vw = expr.slideOr(key, P[p::vowel]);
   v.N = std::clamp((int)std::lround((P[p::length] / 100) * fo / C), 8, MAXN);
+  // a high note a little over what the jaw can raise F1 to: sung with the tract drawn shorter
+  if (P[p::tuning] >= 0.5) v.N = std::max(8, sectionsFor(vw, P[p::larynx] * 1e-4, keyFreq(key) * keyboard.ratio(key) * bendNow * v.bend, v.N, C / fo));
   for (int j = 0; j < MAXN; j++) v.F[0][j] = v.B[0][j] = v.F[1][j] = v.B[1][j] = 0;
   v.cur = 0;
   v.lx1 = v.ly1 = v.uL = 0;
-  v.bend = expr.bendOf(key);
   v.jawVowel = -1;
-  const double vw = expr.slideOr(key, P[p::vowel]);
   shape(v, vw, jawTarget(v, vw));
   v.fT = keyFreq(key) * keyboard.ratio(key) * bendNow * v.bend;
   qMax = 1 / ((1 / fo) * std::sqrt((H_RATIO * K1 + K1 + KC) / (M1 * P[p::thick])) * 1.3); // the stiffest step stays stable
@@ -317,9 +319,9 @@ void VoiceEngine::process(float *L, float *R, int n) {
       sinceState = 0;
       const Voice &v = *newest;
       Message m;
-      m.type = msg::state; m.key = (int16_t)v.key; m.count = 10;
-      const double vals[10] = {v.fMeas, v.fT, v.Q, v.Ps / CMH2O, v.folds.a1 * 1e6, v.folds.a2 * 1e6, v.folds.U * 1e6, v.vowel, (double)voiceCount(), v.jaw};
-      for (int i = 0; i < 10; i++) m.values[i] = (float)vals[i];
+      m.type = msg::state; m.key = (int16_t)v.key; m.count = 11;
+      const double vals[11] = {v.fMeas, v.fT, v.Q, v.Ps / CMH2O, v.folds.a1 * 1e6, v.folds.a2 * 1e6, v.folds.U * 1e6, v.vowel, (double)voiceCount(), v.jaw, v.N * C / fo * 100};
+      for (int i = 0; i < 11; i++) m.values[i] = (float)vals[i];
       post(m);
     }
   }

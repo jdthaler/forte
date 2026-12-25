@@ -161,6 +161,7 @@ void HarmoniumEngine::Reed::step() {
     const double dr = Ch * D - dUn + CD * (A + 0.5 * x * dA * gq * D) + dvS * D;
     const double step = r / dr, tol = 1e-2 * (ax + 0.1);
     if (step < tol && step > -tol) { // close enough: take the Newton step, carrying the state along linearly
+      cU = open ? -dUn / D : 0; cX = -(Ch + cU) / dr; cD = D; cA = dA * gq; // (for lean)
       const double dx = -step, dF = 0.5 * D * dx;
       dpn += D * dx; pcn += D * dx; Un += dUn * dx;
       q1 += gq1 * dF; v1 += gv1 * dF; q2 += gq2 * dF; v2 += gv2 * dF;
@@ -177,6 +178,7 @@ void HarmoniumEngine::Reed::step() {
   st[S_X] = x; st[S_DP] = dpn; st[S_PC] = pcn; st[S_UIN] = Un; st[S_A] = A;
   const double Ug = CD * A * x, W = Ug + S1 * v1 + S2 * v2, dW = (W - st[S_W]) * fsr;
   st[S_UG] = Ug; st[S_W] = W; st[S_DW] = dW;
+  cW = cX * (CD * (A + 0.5 * x * cA * cD) + k[K_DVS] * cD);
   if (track) { // live pitch: upward crossings of y through its running mean, and the amplitude
     const double y = q1 + q2, ym = st[S_YM] + k[K_YMA] * (y - st[S_YM]), yc = y - ym, py = st[S_PREVY], t = st[S_T] + 1;
     st[S_YM] = ym; st[S_T] = t;
@@ -189,6 +191,15 @@ void HarmoniumEngine::Reed::step() {
     const double ay = yc < 0 ? -yc : yc, amp = st[S_AMP];
     st[S_AMP] = ay > amp ? ay : amp * ampK;
   }
+}
+
+double HarmoniumEngine::Reed::lean(double dp) {
+  const double dx = cX * dp, dd = cD * dx, dF = 0.5 * dd, dU = -cU * (dp + dd);
+  st[S_X] += dx; st[S_DP] += dd; st[S_PC] += dp + dd; st[S_UIN] += dU;
+  st[S_Q1] += k[K_GQ1] * dF; st[S_V1] += k[K_GV1] * dF; st[S_Q2] += k[K_GQ2] * dF; st[S_V2] += k[K_GV2] * dF;
+  st[S_A] += cA * dF;
+  st[S_UG] = CD * st[S_A] * st[S_X]; st[S_W] += cW * dp;
+  return dU;
 }
 
 // ---- the engine ----------------------------------------------------------------------------
@@ -399,7 +410,7 @@ void HarmoniumEngine::run(float *L, float *R, int n) {
     cass = cassotto(cassF);
   }
   const Cassotto cs = cass;
-  const double cA = cs.C / h, cB = cs.M / h + 0.5 * cs.R, det = cA * cB + 0.25; // trapezoidal Helmholtz step
+  const double cA = cs.C / h, cB = cs.M / h + 0.5 * cs.R, det = cA * cB + 0.25, Z = 0.5 * cB / det; // trapezoidal Helmholtz step
   const bool cassRun = cTarget > 0 || cOn > 1e-6;
   if (!cassRun) { cOn = 0; pd = 0; Uk = 0; UkPrev = 0; Wlast = 0; }
   const double fadeK = 1 - h / FADE;
@@ -423,7 +434,7 @@ void HarmoniumEngine::run(float *L, float *R, int n) {
     double eff = Pt * (1 + afterS);
     if (pumpRate > 0) { eff *= pumpShape(tWind, pumpRate); tWind += h; }
     io[0] = Pres; io[1] = cassRun ? (cOn += g * (cTarget - cOn)) * pd : 0;
-    double Utot = 0, Wtot = 0, l0 = 0, l1 = 0, r0 = 0, r1 = 0;
+    double Utot = 0, Wtot = 0, yield = 0, l0 = 0, l1 = 0, r0 = 0, r1 = 0;
     for (int k = 0; k < count; k++) {
       Voice &v = *voices[k];
       if (v.dead || v.pending) continue;
@@ -431,23 +442,23 @@ void HarmoniumEngine::run(float *L, float *R, int n) {
       double va = vsd[V_A];
       const double at = vsd[V_AT];
       if (va != at) { const double ar = vsd[V_AR]; va = at > va ? std::min(at, va + ar) : std::max(at, va - ar); vsd[V_A] = va; }
-      double s0 = 0, s1 = 0, W = 0;
+      double s0 = 0, s1 = 0, W = 0, dWdp = 0;
       for (int r = 0; r < v.nList; r++) { // each reed at its own rate: two half steps, or one step held
         Reed &rd = *v.list[r];
         double *st = rd.st;
         st[S_AIN] = va * v.amul[r];
         if (rd.os == 2) {
           rd.step(); s0 += st[S_DW]; const double u = st[S_UIN], w = st[S_W];
-          rd.step(); s1 += st[S_DW]; Utot += 0.5 * (u + st[S_UIN]); W += 0.5 * (w + st[S_W]);
+          rd.step(); s1 += st[S_DW]; Utot += 0.5 * (u + st[S_UIN]); W += 0.5 * (w + st[S_W]); dWdp += 0.5 * rd.cW;
         } else {
-          rd.step(); const double d = st[S_DW]; s0 += d; s1 += d; Utot += st[S_UIN]; W += st[S_W];
+          rd.step(); const double d = st[S_DW]; s0 += d; s1 += d; Utot += st[S_UIN]; W += st[S_W]; dWdp += rd.cW;
         }
       }
       double fade = vsd[V_FADE];
       if (v.fading) vsd[V_FADE] = fade *= fadeK;
       const double gF = OUT * (1 - cOn) * fade;
       s0 *= gF; s1 *= gF;
-      Wtot += W * fade;
+      Wtot += W * fade; yield += dWdp * fade;
       l0 += v.gl * s0; l1 += v.gl * s1; r0 += v.gr * s0; r1 += v.gr * s1;
       const double as = s0 < 0 ? -s0 : s0, env = vsd[V_ENV];
       vsd[V_ENV] = as > env ? as : env * 0.9998;
@@ -456,7 +467,16 @@ void HarmoniumEngine::run(float *L, float *R, int n) {
     if (cassRun) { // the cassotto: C dp/dt = ΣW − U_k, M dU_k/dt = p − R U_k (trapezoidal)
       const double p0 = pd, u0 = Uk;
       const double rhs1 = cA * p0 + 0.5 * (Wtot + Wlast - u0), rhs2 = (cs.M / h) * u0 + 0.5 * (p0 - cs.R * u0);
-      const double pn = (rhs1 * cB - 0.5 * rhs2) / det, un = (rhs2 + 0.5 * pn) / cB;
+      // Its air springs back on the reeds within the step: they felt the last step's pressure, so solve
+      // for the one they and it agree on (their flow's slope, `yield` < 0, taken from the step just made)
+      // and lean them by the difference. A step late, that spring fed its own ring near 3 kHz.
+      const double pn = ((rhs1 * cB - 0.5 * rhs2) / det - Z * yield * cOn * p0) / (1 - Z * yield * cOn), un = (rhs2 + 0.5 * pn) / cB, dp = cOn * (pn - p0);
+      for (int k = 0; k < count; k++) {
+        Voice &v = *voices[k];
+        if (v.dead || v.pending) continue;
+        for (int r = 0; r < v.nList; r++) Utot += (v.list[r]->os == 2 ? 0.5 : 1) * v.list[r]->lean(dp);
+      }
+      Wtot += yield * dp;
       pd = pn; Uk = un; Wlast = Wtot;
       const double c = (0.7071 * OUT * cOn * (un - UkPrev)) / h; UkPrev = un;
       l0 += c; l1 += c; r0 += c; r1 += c;

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "forte/settle.h"
 #include "forte/dsp.h"
 
 namespace forte::brass {
@@ -18,14 +19,17 @@ constexpr int MAX_SOUNDING = 12;
 // once and letting it back over 150 ms, a pumping that this rides instead, smoothly. Its detector
 // holds each peak for HOLD (longer than the lowest note's period, so it reads the waveform's crest,
 // shock fronts and all, not one spike), then lets go over LET_GO; the gain follows it down in
-// ATTACK and back up in RECOVER. Above THRESH (re the engine's full scale; the page adds the
-// registry's 2.5 dB trim) the peaks rise 1/RATIO as fast, through a KNEE dB soft knee, so
-// mezzo-forte and below (the regulation's level, brass-levels.h) are untouched; what is left over
-// the ceiling for the limiter is a dB or two.
+// ATTACK and back up in RECOVER. A loud low note's first pulses leap up to 14 dB over the rest: a
+// front the gain is too late for is held to the curve on its own (SPILL), so the limiter hardly
+// ducks for it, and the gain is back within two tenths of a second, so no hole follows. Above
+// THRESH (re the engine's full scale; the page adds the registry's 2.5 dB trim) the peaks rise
+// 1/RATIO as fast, through a KNEE dB soft knee, so mezzo-forte and below (the regulation's level,
+// brass-levels.h) are untouched; what is left over the ceiling for the limiter is a dB or two.
 namespace comp {
 constexpr double THRESH = -4, RATIO = 3, KNEE = 6; // dB, ratio, dB
-constexpr double HOLD = 0.05, LET_GO = 0.3;        // s
-constexpr double ATTACK = 0.004, RECOVER = 0.25;   // s
+constexpr double HOLD = 0.05, LET_GO = 0.05;      // s
+constexpr double ATTACK = 0.004, RECOVER = 0.05;  // s
+constexpr double SPILL = 1.19;                     // how far a front may pass the curve meanwhile (1.5 dB)
 } // namespace comp
 
 BrassEngine::BrassEngine(double fs) : Engine(fs) {
@@ -369,6 +373,7 @@ void BrassEngine::compress(float *L, float *R, int n) {
                kR = 1 - std::exp(-1 / (fs * RECOVER));
   const int hold = (int)(HOLD * fs);
   const double knee0 = std::pow(10.0, (THRESH - KNEE / 2) / 20), slope = 1 - 1 / RATIO;
+  settle(peak);
   for (int i = 0; i < n; i++) {
     const double x = std::max(std::abs((double)L[i]), std::abs((double)R[i]));
     if (x >= peak) { peak = x; peakHold = hold; }
@@ -381,7 +386,9 @@ void BrassEngine::compress(float *L, float *R, int n) {
       want = std::pow(10.0, -cut / 20);
     }
     compGain += (want - compGain) * (want < compGain ? kA : kR);
-    L[i] = (float)(L[i] * compGain); R[i] = (float)(R[i] * compGain);
+    // a front that jumps over the curve before the gain is down is held to it on its own
+    const double g = x * compGain > SPILL * x * want ? SPILL * want : compGain;
+    L[i] = (float)(L[i] * g); R[i] = (float)(R[i] * g);
   }
 }
 

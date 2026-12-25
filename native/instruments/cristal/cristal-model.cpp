@@ -19,11 +19,11 @@ double tuningWeight(int key) { return 0.04 * std::pow(2.0, -(key - 36) / 12.0); 
 // node), both ends clamped. The rod and its weight sit on the node at h: their mass on w, the
 // rod's moment of inertia on θ. A mode's pull on the collector is the reaction at the foot, the
 // row of K − ω²M for the foot's w on the free degrees of freedom.
-int stemModes(double len, double h, double w, double zeta, Mode *out, int max) {
+int stemModes(double len, double h, double w, double zeta, Mode *out, int max, int elements) {
   const double A = PI * STEM_D * STEM_D / 4, I = PI * std::pow(STEM_D, 4) / 64, EI = E_STEEL * I, rA = RHO_STEEL * A;
-  const int NE = ELEMENTS;
+  const int NE = elements;
   const int n1 = std::clamp((int)std::lround(NE * h), 1, NE - 1), n2 = NE - n1;
-  const double s = len * n1 / NE; // the rod's height, on a node
+  const double s = len * h; // the rod's height: a node, with n1 elements below it and n2 above
   std::vector<double> x(NE + 1);
   for (int i = 0; i <= n1; i++) x[i] = (s * i) / n1;
   for (int i = 1; i <= n2; i++) x[n1 + i] = s + ((len - s) * i) / n2;
@@ -57,44 +57,58 @@ int stemModes(double len, double h, double w, double zeta, Mode *out, int max) {
   return c;
 }
 
-// The mode the finger drives first: the lowest threshold, 2 ζ ω m with m = 1/tip².
-static int speaking(const Mode *m, int n) {
-  int b = 0;
-  double best = std::numeric_limits<double>::infinity();
+// Whether mode `main` holds the note against the others under the finger.
+// Once the finger presses well past the thresholds, as it does to play, a mode grows as tip² (one
+// over its mass at the finger); but a slower mode sticks for longer in each cycle and takes over
+// more readily, most of all an octave below, where every other slip of the note feeds it.
+// (And it must swing the rod, not only rock it: a quarter of the swing free of the stem, 1/mass.)
+static bool holds(const Mode *m, int n, int main, double mass) {
+  const double t = m[main].tip * m[main].tip;
+  if (t * mass < 0.25) return false;
   for (int i = 0; i < n; i++) {
-    const double t = (m[i].zeta * m[i].f) / (m[i].tip * m[i].tip);
-    if (t < best) { best = t; b = i; }
+    if (i == main) continue;
+    const double need = i > main ? 1.2 : std::fabs(m[main].f / m[i].f - 2) < 0.12 ? 3 : 1.6;
+    if (t < need * m[i].tip * m[i].tip) return false;
   }
-  return b;
+  return true;
 }
 
-// The stem cut to length so that its speaking mode is on the key's pitch: f ∝ len^(−3/2) near
-// enough, so len ← len (f/f0)^(2/3) converges in a few steps.
+// Cut the stem (s.height and s.weight given) so that mode `main` is at `target`: f ∝ len^(−3/2)
+// near enough, so len ← len (f/target)^(2/3) converges in a few steps.
+static bool cut(Stem &s, int main, double target, double zeta, int elements) {
+  for (int it = 0; it < 60; it++) {
+    s.count = stemModes(s.len, s.height, s.weight, zeta, s.modes.data(), MODES, elements);
+    if (s.count <= main) return false;
+    s.main = main;
+    const double r = s.modes[main].f / target;
+    if (std::fabs(r - 1) < (elements < ELEMENTS ? 1e-6 : 1e-11)) return true;
+    s.len *= std::pow(r, it < 30 ? 2.0 / 3 : 1.0 / 3); // (halved steps if it has not settled)
+  }
+  return false;
+}
+
+// A key's stem, cut to its pitch. With the rod low on the stem, a stem cut for the middle notes can
+// have two modes the finger drives alike, and the rod then sounds whichever wins, not the note. So,
+// as a maker would, try a heavier tuning weight on a shorter stem, and then the rod a little higher
+// up, until one mode holds the note (searched on a coarser stem, a tenth of the work).
 Stem stem(int key, const StemParams &P) {
   Stem s;
-  s.key = key; s.height = P.height; s.weight = tuningWeight(key);
+  s.key = key;
   s.f0 = 440 * std::pow(2.0, (key - 69) / 12.0) * P.ratio;
   // cut sharp by as much as the rod sounds flat at the reference touch (cristal-tuning.h, CUT)
   const double target = s.f0 * std::pow(2.0, (key >= KEY_MIN && key <= KEY_MAX ? CUT[key - KEY_MIN] : 0) / 1200.0);
   const double I = PI * std::pow(STEM_D, 4) / 64, EI = E_STEEL * I;
-  double len = std::cbrt((192 * EI) / (std::pow(2 * PI * target, 2) * (ROD_M + s.weight)));
-  Mode m[MODES];
-  int n = 0, main = 0;
-  double bestErr = std::numeric_limits<double>::infinity(), bestLen = len;
-  for (int it = 0; it < 60; it++) {
-    n = stemModes(len, P.height, s.weight, P.loss, m, MODES);
-    if (!n) break;
-    main = speaking(m, n);
-    const double r = m[main].f / target, err = std::fabs(r - 1);
-    if (err < bestErr) { bestErr = err; bestLen = len; }
-    if (err < 1e-11) break;
-    len *= std::pow(r, it < 30 ? 2.0 / 3 : 1.0 / 3); // (halved steps if it has not settled)
-  }
-  s.len = bestLen;
-  n = stemModes(s.len, P.height, s.weight, P.loss, m, MODES);
-  s.count = n;
-  s.main = speaking(m, n);
-  for (int i = 0; i < n; i++) s.modes[i] = m[i];
+  const auto search = [&]() {
+    for (double h = P.height;; h = std::min(0.5, h + 0.02)) {
+      for (const double w : {1.0, 1.5, 2.25, 3.4}) for (int main = 0; main < 2; main++) {
+        s.height = h; s.weight = w * tuningWeight(key);
+        s.len = std::cbrt((192 * EI) / (std::pow(2 * PI * target, 2) * (ROD_M + s.weight)));
+        if (cut(s, main, target, P.loss, ELEMENTS / 2) && holds(s.modes.data(), s.count, main, ROD_M + s.weight)) return main;
+      }
+      if (h >= 0.5) return 0;
+    }
+  };
+  cut(s, search(), target, P.loss, ELEMENTS);
   return s;
 }
 

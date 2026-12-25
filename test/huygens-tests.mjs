@@ -164,6 +164,19 @@ await test('pitch-hold servo keeps a locked chord at pitch; intervals stay locke
   assert.ok(Math.abs(c(held.f[1] / held.f[0] / 1.25)) < 0.4);
   console.log(`        4:5:6:7 chord: ${mean(free.f).toFixed(1)} ¢ sharp without the servo, ${mean(held.f).toFixed(1)} ¢ with it`);
 });
+await test('a slow attack arrives at pitch: the servo waits for a lamp\'s supply to be up, so no note is ever more than 3 ¢ sharp', () => {
+  for (const attack of [0.004, 0.03, 0.1]) for (const k of [48, 60, 72]) {
+    const e = new HuygensEngine(FS), L = new Float32Array(128), R = new Float32Array(128);
+    e.setParams({ ...DEFAULTS, attack, pitchHold: 1 });
+    e.noteOn(k, 1, { f: keyFreq(k) });
+    for (let s = 0, most = -1e3; s < 1.2 * FS; s += 128) {
+      e.process(L, R, 128);
+      if (s < 0.1 * FS || (s / 128) % 8) continue;
+      most = Math.max(most, c(e.report(0.05)[0].f / keyFreq(k)));
+      assert.ok(most < 3, `key ${k}, attack ${attack} s: ${most.toFixed(1)} ¢ sharp ${(s / FS).toFixed(2)} s in`);
+    }
+  }
+});
 await test('the outer keys play their design pitch; the servo hears A0 (four firings in its 120 ms window) and holds a bass chord on it', () => {
   for (const k of [21, 22, 108]) {
     const r = run([k], { kick: 0 }, 1.5);
