@@ -262,6 +262,15 @@
   .bk.down.other { background: var(--held); }
   .wk .c-label { position: absolute; bottom: 18px; color: #8a8a85; font-size: 9px; }
   .k-label { pointer-events: none; }
+  /* a key held down that plays nothing: hatched and outlined, not lit, with its note's name; off the screen, its
+     name at the edge it lies beyond (as the pages', shared/keyboard.js silent) */
+  .wk.silent { background: repeating-linear-gradient(-45deg, #dcdcd8 0 4px, #a9a9a6 4px 8px); box-shadow: inset 0 0 0 2px #55555e; }
+  .bk.silent { background: repeating-linear-gradient(-45deg, #2b2b30 0 3px, #6a6a74 3px 6px); box-shadow: inset 0 0 0 2px #c9c9d2; }
+  .silent .c-label { display: none; }
+  .s-label { position: absolute; bottom: 17px; padding: 0 2px; border-radius: 3px; background: #26262c; color: #fff; font-size: 9px; font-weight: 600; line-height: 12px; white-space: nowrap; pointer-events: none; }
+  .kb-beyond { position: absolute; top: 6px; z-index: 3; padding: 2px 7px; border: 1px solid #c9c9d2; border-radius: 5px; background: #26262c; color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
+  .kb-beyond.low { left: 4px; }
+  .kb-beyond.high { right: 4px; }
 
   /* saving your own preset: a sheet over the window */
   #save { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(4, 4, 8, 0.66); }
@@ -1122,12 +1131,16 @@ function toast(text) {
 
 // ---- notes --------------------------------------------------------------------------------------
 const local = new Map(); // key → how many hands (pointer fingers, computer keys) hold it here
+const past = new Map();  // and the keys held here past those that play → how many hands
+let quiet = new Set();   // the keys the plugin says are held and play nothing (poll's quiet)
 let remote = new Set(), pedal = false, pedalHere = false;
 function down(key, vel) {
   if (learning) { learn(key); return; }
   if (key < LO || key > HI) { // a computer key past the keys that play (every part's)
     const closed = !many() && D.compass && !(values[D.compass[2]] > 0.5) && key >= D.keyLo && key <= D.keyHi;
     toast(rangeWarning(key, LO, HI, { open: closed ? D.params[D.compass[2]]?.label ?? '' : '' }));
+    past.set(key, (past.get(key) || 0) + 1);
+    paintKey(key); beyond();
     return;
   }
   const n = (local.get(key) || 0) + 1;
@@ -1136,6 +1149,12 @@ function down(key, vel) {
   paintKey(key);
 }
 function up(key) {
+  if (past.has(key)) {
+    const n = past.get(key) - 1;
+    if (n > 0) past.set(key, n); else past.delete(key);
+    paintKey(key); beyond();
+    return;
+  }
   const n = (local.get(key) || 0) - 1;
   if (n > 0) { local.set(key, n); return; }
   local.delete(key);
@@ -1143,13 +1162,16 @@ function up(key) {
   paintKey(key);
 }
 function setPedal(on) { pedal = pedalHere = on; forte('pedal', on ? 1 : 0); if (D.space !== 'switch') $('#pedal').setAttribute('aria-pressed', String(on)); }
-function panic() { local.clear(); held.clear(); forte('panic'); pedal = pedalHere = false; $('#pedal').setAttribute('aria-pressed', 'false'); paintAll(); }
+function panic() { local.clear(); past.clear(); held.clear(); forte('panic'); pedal = pedalHere = false; $('#pedal').setAttribute('aria-pressed', 'false'); paintAll(); }
 
 // ---- the keyboard (shared/keyboard.js): a window onto the range that fits the width ------------
 const kbRoot = $('#keyboard');
 let wLo = 48, wHi = 84, base = 48;
 const els = new Map();
-const isDown = (m) => local.has(m) || remote.has(m);
+// a key held that sounds, and one held that plays nothing (past every part's keys, or without a sound
+// with these settings)
+const isDown = (m) => !quiet.has(m) && (remote.has(m) || (local.has(m) && (!many() || parts.some((p) => plays(p, m)))));
+const isSilent = (m) => !isDown(m) && (quiet.has(m) || past.has(m) || local.has(m) || remote.has(m));
 // the part whose colour a held key shows: the one shown if it plays it, else the first that does
 function holder(m) {
   if (!many()) return focus;
@@ -1161,11 +1183,27 @@ function paintKey(m) {
   const el = els.get(m);
   if (!el) return;
   const down = isDown(m), j = down ? holder(m) : focus;
+  const silent = isSilent(m);
   el.classList.toggle('down', down);
+  el.classList.toggle('silent', silent);
+  let s = el.querySelector('.s-label');
+  if (silent && !s) { s = document.createElement('span'); s.className = 's-label'; s.textContent = noteName(m); el.appendChild(s); }
+  else if (!silent) s?.remove();
   el.classList.toggle('other', j !== focus);
   if (j !== focus) { el.style.setProperty('--held', parts[j].accent); el.style.setProperty('--held-down', lighter(parts[j].accent, 0.55)); }
 }
-function paintAll() { for (const m of els.keys()) paintKey(m); }
+function paintAll() { for (const m of els.keys()) paintKey(m); beyond(); }
+// the silent keys held that are not on screen, named at the edge they lie beyond, the nearest first
+function beyond() {
+  const off = [...new Set([...quiet, ...past.keys(), ...local.keys()])].filter((m) => (m < wLo || m > wHi) && isSilent(m)).sort((a, b) => a - b);
+  for (const [side, keys] of [['low', off.filter((m) => m < wLo).reverse()], ['high', off.filter((m) => m > wHi)]]) {
+    let tag = kbRoot.querySelector(`.kb-beyond.${side}`);
+    if (!keys.length) { tag?.remove(); continue; }
+    if (!tag) { tag = document.createElement('span'); tag.className = `kb-beyond ${side}`; kbRoot.appendChild(tag); }
+    const names = keys.slice(0, 3).map(noteName).join(' ') + (keys.length > 3 ? ' …' : '');
+    tag.textContent = side === 'low' ? `← ${names}` : `${names} →`;
+  }
+}
 function labels() {
   const map = new Map();
   LOW_LBL.forEach((l, i) => map.set(base + i, l));
@@ -1196,6 +1234,7 @@ function buildKeys() {
     kbRoot.appendChild(el); els.set(m, el);
     paintKey(m);
   }
+  beyond();
   $('#range').textContent = `${noteName(wLo)}–${noteName(wHi)}`;
   $('#down').disabled = wLo <= LO; $('#up').disabled = wHi >= HI;
 }
@@ -1334,12 +1373,15 @@ async function poll() {
       const nextParts = (r.parts ?? []).map((a) => new Set(a));
       const next = r.parts ? new Set(r.parts.flat()) : new Set(r.keys);
       const was = (j, m) => partKeys[j]?.has(m) ?? false;
-      const changed = new Set([...next, ...remote].filter((k) => next.has(k) !== remote.has(k) || nextParts.some((q, j) => q.has(k) !== was(j, k))));
+      const hush = new Set(r.quiet ?? []), hushed = [...hush].filter((k) => !quiet.has(k));
+      const changed = new Set([...next, ...remote, ...hush, ...quiet].filter((k) => next.has(k) !== remote.has(k) || hush.has(k) !== quiet.has(k) || nextParts.some((q, j) => q.has(k) !== was(j, k))));
       // a MIDI key struck while a card waits for one
       if (learning) { const k = [...next].find((m) => !remote.has(m) && !local.has(m)); if (k !== undefined) learn(k); }
-      remote = next; partKeys = nextParts;
+      remote = next; partKeys = nextParts; quiet = hush;
       for (const k of changed) paintKey(k);
+      if (changed.size) beyond();
       missed(r);
+      if (hushed.some((k) => next.has(k))) toast('This key plays nothing with these settings.'); // (the plugin plays it, to no sound)
       if (D.space && D.space !== 'switch' && r.pedal !== pedal) { pedal = r.pedal; $('#pedal').setAttribute('aria-pressed', String(pedal)); }
     }
   } catch { /* the plugin went away */ }

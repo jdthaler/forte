@@ -3,10 +3,10 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, primaryCount, keyName } from './2dcft-params.js';
-import { handles } from '../../shared/handles.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, channelOn, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, fusing, primaryCount, keyName } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
+import { handles } from '../../shared/handles.js';
 import { probeDensity, seed, fieldState, fieldGrid, openString } from './2dcft-sheet.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly, and
@@ -92,6 +92,19 @@ function stepped(r) {
   lastStep = name;
 }
 
+// Mode: Fusion (2dcft-fusion.h): the last thing said, a strike or its answer: the primary the ring held (a), the one struck
+// (b), the one it answered with (c, none yet), and what the two could have made, each with its odds; and the names of them
+let said = null;
+const saidField = (t, R, k) => (k.probe === 'primary' ? { ...k, ...model.primary(t, R, k.primary) } : k.probe === 'modulus' ? { ...k, h: 1, hb: 1 } : { ...k, h: 0, hb: 0 });
+const samePrimary = (a, b) => a.probe === b.probe && Math.abs(a.h - b.h) < 1e-6 && Math.abs(a.hb - b.hb) < 1e-6 && (a.probe !== 'primary' || a.primary.sector === b.primary.sector);
+function hear(m) {
+  const P = shell.P, t = theoryOf(P), R = radiusOf(P);
+  if (m.what === 'emptied') { said = null; shell.keys?.focus(null); return; }
+  const a = saidField(t, R, m.a), b = saidField(t, R, m.b), c = m.what === 'answered' ? saidField(t, R, m.c) : null;
+  said = { at: now(), t, a, b, c, odds: model.fuse(t, R, a, b, P.pulse) };
+  shell.keys?.focus(c && m.c.key >= 0 ? KEY_FIRST + m.c.key : null);
+}
+
 const shell = createShell({
   ...INSTRUMENT,
   keyNames, silentKey,
@@ -99,9 +112,10 @@ const shell = createShell({
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
   onParam: () => { play = null; },
-  onPanic: () => { frame = { at: now(), rings: [] }; },
-  // (the engine's rings come last struck first: in the Arpeggio the views follow its steps from key to key)
-  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; if (arpeggio(shell.P)) stepped(m.rings[0]); play = null; } },
+  onPanic: () => { frame = { at: now(), rings: [] }; said = null; },
+  // (the engine's rings come last struck first: in the Arpeggio the views follow its steps from key to key, and in Fusion
+  // the ring's answers)
+  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; if (arpeggio(shell.P) || fusing(shell.P)) stepped(m.rings[0]); play = null; } else if (m.type === 'said') hear(m); },
 });
 
 
@@ -869,6 +883,35 @@ function slotActions(P, t, slot, quench) {
 }
 // a slot's name on its tag: a brane by its kind and place (a quench's on the circle by its kind alone)
 const slotText = (t, end, quench) => (quench && t === 'circle' ? (end.neumann ? 'Neumann' : 'Dirichlet') : /^[ADE]\d+$/.test(t) || onLine(t) ? endName(t, end, true) : 'the identity’s');
+// Mode: Fusion, the last thing said: a × b, and what the ring answered (… until it has)
+const saidText = (t) => `${keyName(t, said.a)} × ${keyName(t, said.b)} → ${said.c ? keyName(t, said.c) : '…'}`;
+// Mode: Fusion, under the ring: the strike's fusion, a × b, and a bar of all it can make, each as wide as its odds, with
+// the one the ring answered with filled; before the first strike, what to do
+function drawFusion(ctx, box, t) {
+  const W = box.r - box.l, name = (k) => keyName(t, k);
+  ctx.save();
+  ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = css('--muted');
+  if (!said || said.t !== t) {
+    const text = !model.fuses(t) ? 'its fusion rules are not built here: the ring gives no answer' : 'the ring holds 𝟙: strike a key, and it answers';
+    ctx.fillText(text, box.l + 4, (box.t + box.b) / 2 + 4, W - 8); ctx.restore(); return;
+  }
+  const { c, odds } = said, hit = c && odds.find((o) => samePrimary(o, c));
+  ctx.fillStyle = css('--text');
+  ctx.fillText(saidText(t), box.l + 1, box.t + 7);
+  if (hit) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(`${(100 * hit.p).toFixed(hit.p < 0.0995 ? 1 : 0)} %`, box.r - 1, box.t + 7); }
+  const top = box.t + 12, H = box.b - top;
+  let x = box.l;
+  ctx.textAlign = 'center';
+  for (const o of odds) {
+    const wide = W * o.p, lit = o === hit;
+    ctx.fillStyle = lit ? css('--accent') : css('--grid');
+    ctx.fillRect(x + 0.5, top, Math.max(0.5, wide - 1), H);
+    const label = name(o);
+    if (ctx.measureText(label).width < wide - 4) { ctx.fillStyle = lit ? '#0b0c0f' : css('--text'); ctx.fillText(label, x + wide / 2, top + H / 2 + 4); }
+    x += wide;
+  }
+  ctx.restore();
+}
 const ringTrace = [];
 let ringSpin = 0, ringLast = now(), ringGeom = null;
 // the angle of a point from the top, clockwise, in degrees (−180 … 180)
@@ -963,8 +1006,9 @@ animate(() => {
   // the note it is sized to
   ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
   // (its frequency too, where the ring is wide enough to hold it clear of a pickup on its rim)
-  const label = `${noteName(focus)} · ${ring.f.toFixed(1)} Hz`;
-  ctx.fillText(ctx.measureText(label).width <= 2 * R - 28 ? label : noteName(focus), cx, threaded ? cy - rf - 6 : cy + 4);
+  // (in Fusion the primary it sounds: an answer has no key of its own to name)
+  const one = fusing(shell.P) && ring.live ? keyName(t, saidField(t, ring.R, ring)) : noteName(focus), label = `${one} · ${ring.f.toFixed(1)} Hz`;
+  ctx.fillText(ctx.measureText(label).width <= 2 * R - 28 ? label : one, cx, threaded ? cy - rf - 6 : cy + 4);
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   if (threaded) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
   // a quench's boundary state, under the note (a brane on the orbifold with its dial), inside the ring where it fits,
@@ -1015,22 +1059,26 @@ animate(() => {
     ctx.fillText(name, tx, ty + 4);
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('strike', sx, sy + 22); }
-  // its energy over the last ten seconds (quanta of the note)
+  // its energy over the last ten seconds (quanta of the note); in Fusion, what the ring was asked and what it answered
   ringTrace.push({ at: now(), eps: ring.live ? ring.eps : 0 });
   while (ringTrace.length && ringTrace[0].at < now() - 10) ringTrace.shift();
-  const box = { l: 8, r: w - 8, t: h - strip + 4, b: h - 4 }, top = Math.max(P.energy, ...ringTrace.map((p) => p.eps)) * 1.1;
-  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
-  ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.beginPath();
-  ringTrace.forEach((p, i) => { const x = box.r - ((box.r - box.l) * (now() - p.at)) / 10, y = box.b - ((box.b - box.t) * p.eps) / top; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
-  ctx.stroke();
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('energy, the last 10 s', box.l + 4, box.t + 11);
-  ctx.textAlign = 'right'; ctx.fillText(`${top.toFixed(1)} quanta`, box.r - 4, box.t + 11);
-  ctx.textAlign = 'left';
+  const box = { l: 8, r: w - 8, t: h - strip + 4, b: h - 4 };
+  if (fusing(shell.P)) drawFusion(ctx, box, t);
+  else {
+    const top = Math.max(P.energy, ...ringTrace.map((p) => p.eps)) * 1.1;
+    ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.beginPath();
+    ringTrace.forEach((p, i) => { const x = box.r - ((box.r - box.l) * (now() - p.at)) / 10, y = box.b - ((box.b - box.t) * p.eps) / top; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.stroke();
+    ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('energy, the last 10 s', box.l + 4, box.t + 11);
+    ctx.textAlign = 'right'; ctx.fillText(`${top.toFixed(1)} quanta`, box.r - 4, box.t + 11);
+    ctx.textAlign = 'left';
+  }
   const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? `quenched from ${quenchName(t, ring.boundary)}` : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
-  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}`;
+  $('#ring-read').textContent = `${fusing(shell.P) && said?.t === t ? saidText(t) : noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}`;
 }, $('#ring'));
 // what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
 const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };

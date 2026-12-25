@@ -206,6 +206,12 @@ struct Plugin : Instance, MpeDecoder::Sink {
   std::atomic<uint32_t> misses{0};
   std::atomic<int> missed{-1};
   std::atomic<bool> missedMidi{false};
+  // the keys held that play nothing, which the window marks so that a player finds their hands by them:
+  // past[key], the channels (a bit each) holding one struck outside the keys that play; mute[key], one
+  // the engine has but the settings leave without a sound (Views::plays), until it is struck again
+  uint16_t past[128]{};
+  bool mute[128]{};
+  std::atomic<uint64_t> quiet[2]{};
   // the views (the instrument's page in the window, editor.html): while they show, the engine's
   // messages (Engine::post), each with the data its views read from the engine (site.h, Views),
   // and its sound before the chain, as the page's analyser hears it. The engine posts into fresh
@@ -418,8 +424,10 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (key < I.keyLo || key > I.keyHi || (I.compass >= 0 && P[I.compass] < 0.5 && (key < I.compassLo || key > I.compassHi))) { // outside the keys that play
       missed.store(key, std::memory_order_relaxed); missedMidi.store(fromMidi, std::memory_order_relaxed);
       misses.fetch_add(1, std::memory_order_release);
+      if (key >= 0 && key < 128) past[key] |= (uint16_t)(1 << ch);
       return;
     }
+    past[key] &= (uint16_t)~(1 << ch); mute[key] = false;
     if (fromMidi) vel = std::pow(vel, kTouchGamma[(int)P[touchAt]]) * (soft ? kSoftPedal : 1);
     if (!on(kStrike)) vel = kKeysVelocity; // Strike off: every note as hard as the window's keys
     if (held[ch][key]) noteOff(ch, key, -1); // struck again before its note-off: let it go first
@@ -430,7 +438,9 @@ struct Plugin : Instance, MpeDecoder::Sink {
     if (engine) engine->noteOn(key, vel);
   }
   void noteOff(int ch, int key, double vel) {
-    if (key < 0 || key > 127 || ch < 0 || ch > 15 || !held[ch][key]) return; // not down on this channel
+    if (key < 0 || key > 127 || ch < 0 || ch > 15) return;
+    past[key] &= (uint16_t)~(1 << ch);
+    if (!held[ch][key]) return; // not down on this channel
     if (!on(kLift)) vel = -1; // Lift off: released at the instrument's own speed
     held[ch][key] = 0;
     if (--sounding[key] > 0) return;
@@ -467,6 +477,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     std::memset(held, 0, sizeof held); std::memset(sounding, 0, sizeof sounding); std::memset(latched, 0, sizeof latched);
     std::memset(caught, 0, sizeof caught); std::memset(sostHeld, 0, sizeof sostHeld);
     std::memset(moved, -1, sizeof moved);
+    std::memset(past, 0, sizeof past);
     std::memset(pressed, 0, sizeof pressed);
     sostenuto = false; soft = false;
     pedal(0);
@@ -610,6 +621,8 @@ struct Plugin : Instance, MpeDecoder::Sink {
 
   // ---- Octave and Transpose: where a MIDI key plays ------------------------------------------------
   int keyShift() const { return 12 * ((int)P[octaveAt] - kOctaves) + (int)P[transposeAt] - kSemitones + partShift.load(std::memory_order_relaxed); }
+  // Octave's and Transpose's, as the window shows them (main thread)
+  int shownShift() const { return 12 * ((int)shown[octaveAt].load() - kOctaves) + (int)shown[transposeAt].load() - kSemitones; }
   // a note-on for MIDI key `key` on channel ch: the key it plays (−1: moved past MIDI's 0…127),
   // remembered for its note-off; one still sounding there from before lets go first
   int moveOn(int ch, int key) {
@@ -843,10 +856,16 @@ struct Plugin : Instance, MpeDecoder::Sink {
     out->try_push(out, &g.header);
   }
   void publishKeys() {
-    uint64_t k[2] = {0, 0};
-    for (int key = 0; key < 128; key++) if (sounding[key] || latched[key] || sostHeld[key]) k[key >> 6] |= 1ull << (key & 63);
-    keysDown[0].store(k[0], std::memory_order_relaxed);
-    keysDown[1].store(k[1], std::memory_order_relaxed);
+    uint64_t k[2] = {0, 0}, q[2] = {0, 0};
+    for (int key = 0; key < 128; key++) {
+      const uint64_t bit = 1ull << (key & 63);
+      if (sounding[key] || latched[key] || sostHeld[key]) {
+        k[key >> 6] |= bit;
+        if (engine && views && views->plays && !views->plays(*engine, key)) mute[key] = true;
+        if (mute[key]) q[key >> 6] |= bit;
+      } else if (past[key]) q[key >> 6] |= bit;
+    }
+    for (int j = 0; j < 2; j++) { keysDown[j].store(k[j], std::memory_order_relaxed); quiet[j].store(q[j], std::memory_order_relaxed); }
     pedalDown.store(sustain, std::memory_order_relaxed);
   }
   void toAudio(UiEvent e) {
@@ -960,6 +979,7 @@ struct Plugin : Instance, MpeDecoder::Sink {
     r.addMember("keys", keysValue());
     r.addMember("vel", vel);
     r.addMember("pedal", pedalDown.load(std::memory_order_relaxed));
+    r.addMember("quiet", keysIn(quiet));
     r.addMember("miss", missValue());
     if (viewsOn.load()) {
       Value ms = createEmptyArray(), md = createEmptyArray();
@@ -1030,10 +1050,12 @@ struct Plugin : Instance, MpeDecoder::Sink {
     a.addArrayElement(fromMidi ? (int)shown[transposeAt].load() - kSemitones : 0);
     return a;
   }
-  // the keys sounding, as poll() gives them
-  choc::value::Value keysValue() const {
+  // the keys the engine has, as poll() gives them, and (quiet) those held that play nothing
+  choc::value::Value keysValue() const { return keysIn(keysDown); }
+  static bool has(const std::atomic<uint64_t> *keys, int k) { return keys[k >> 6].load(std::memory_order_relaxed) >> (k & 63) & 1; }
+  static choc::value::Value keysIn(const std::atomic<uint64_t> *set) {
     choc::value::Value keys = choc::value::createEmptyArray();
-    for (int k = 0; k < 128; k++) if (keysDown[k >> 6].load(std::memory_order_relaxed) >> (k & 63) & 1) keys.addArrayElement(k);
+    for (int k = 0; k < 128; k++) if (has(set, k)) keys.addArrayElement(k);
     return keys;
   }
   choc::value::Value call(const choc::value::ValueView &args) override {
@@ -1569,6 +1591,11 @@ struct Suite : Instance {
   // the audio thread's: which parts each held note went to (bit k: part k), the events each part
   // gets, a part's sound before it joins the first's, and a limiter on them all together
   uint8_t routed[16][128]{};
+  // the MIDI keys held that strike no part (the channels holding each, a bit each), for the window to
+  // mark; its Panic lets go of them
+  uint16_t loose[128]{};
+  std::atomic<uint64_t> looseKeys[2]{};
+  std::atomic<bool> letGo{false};
   std::vector<const clap_event_header_t *> events[kParts];
   std::vector<float> spareL, spareR;
   Limiter sum;
@@ -1801,6 +1828,7 @@ struct Suite : Instance {
         const int cmd = d[0] & 0xf0;
         ch = d[0] & 0x0f;
         if (cmd == 0x90 || cmd == 0x80) { key = d[1]; on = cmd == 0x90 && d[2] > 0; }
+        else if (cmd == 0xb0 && (d[1] == 120 || d[1] == 123)) std::memset(loose, 0, sizeof loose);
         else if (cmd == 0xc0) { const int f = focused.load(std::memory_order_relaxed); return (uint8_t)(1 << (f < r->n ? f : 0)); }
         break;
       }
@@ -1808,14 +1836,20 @@ struct Suite : Instance {
       default: break;
     }
     if (on < 0 || key < 0 || key > 127) return all;
-    if (on) return routed[ch][key] = strikes(r->zone, r->n, key);
+    loose[key] &= (uint16_t)~(1 << ch);
+    if (on) {
+      const uint8_t to = routed[ch][key] = strikes(r->zone, r->n, key);
+      if (!to) loose[key] |= (uint16_t)(1 << ch);
+      return to;
+    }
     const uint8_t m = routed[ch][key] ? routed[ch][key] : all;
     routed[ch][key] = 0;
     return m;
   }
   clap_process_status process(const clap_process_t *proc) {
     Rig *r = audio();
-    if (r->n < 2) return r->part[0]->process(proc);
+    if (r->n < 2) { letGo = true; return r->part[0]->process(proc); } // (one part has every key)
+    if (letGo.exchange(false)) std::memset(loose, 0, sizeof loose);
     for (auto &e : events) e.clear();
     const clap_input_events_t *in = proc->in_events;
     for (uint32_t k = 0, n = in ? in->size(in) : 0; k < n; k++) {
@@ -1823,6 +1857,9 @@ struct Suite : Instance {
       const uint8_t to = partsOf(r, h);
       for (int j = 0; j < r->n; j++) if (to >> j & 1 && events[j].size() < events[j].capacity()) events[j].push_back(h);
     }
+    uint64_t none[2] = {0, 0};
+    for (int k = 0; k < 128; k++) if (loose[k]) none[k >> 6] |= 1ull << (k & 63);
+    for (int j = 0; j < 2; j++) looseKeys[j].store(none[j], std::memory_order_relaxed);
     auto size = [](const clap_input_events_t *l) { return (uint32_t)((const std::vector<const clap_event_header_t *> *)l->ctx)->size(); };
     auto get = [](const clap_input_events_t *l, uint32_t i) { return (*(const std::vector<const clap_event_header_t *> *)l->ctx)[i]; };
     clap_input_events_t ins[kParts];
@@ -1868,7 +1905,7 @@ struct Suite : Instance {
   // "combination", the name of yours playing until something changes since ("" none). describe() adds "instruments" (every one, {slug,
   // name} by name), "parts" ({slug, name, accent, keyLo, keyHi, lo, hi, oct, level, on} each),
   // "focus" and "most" (four); with two parts or more, poll() adds "parts", the keys each part
-  // sounds, where they are pressed. The window's keys go to the parts their key strikes, moved by
+  // sounds, where they are pressed, and its "quiet" is the keys held that sound in none of them. The window's keys go to the parts their key strikes, moved by
   // each part's octave; the pedal and Panic reach every part.
   choc::value::Value call(const choc::value::ValueView &args) override {
     using namespace choc::value;
@@ -1950,7 +1987,7 @@ struct Suite : Instance {
       return {};
     }
     if (m == "pedal" || m == "panic") {
-      if (m == "panic") std::memset(uiKey, -1, sizeof uiKey);
+      if (m == "panic") { std::memset(uiKey, -1, sizeof uiKey); letGo = true; }
       for (auto &p : part) if (p) p->call(args);
       return {};
     }
@@ -1980,6 +2017,19 @@ struct Suite : Instance {
       }
       r.addMember("parts", all);
       r.addMember("misses", misses);
+      // the keys held that play in no part: past the keys of those they strike, or striking none
+      bool sounds[128]{}, silent[128]{};
+      for (int j = 0; j < n; j++) for (int k = 0; k < 128; k++) {
+        const int at = k - 12 * zone[j].oct; // where it was pressed
+        if (at < 0 || at > 127) continue;
+        if (Plugin::has(part[j]->quiet, k)) silent[at] = true;
+        else if (Plugin::has(part[j]->keysDown, k)) sounds[at] = true;
+      }
+      const int moved = f->shownShift(); // by Octave and Transpose, as the parts' keys are
+      for (int k = 0; k < 128; k++) if (Plugin::has(looseKeys, k) && k + moved >= 0 && k + moved <= 127) silent[k + moved] = true;
+      Value quiet = createEmptyArray();
+      for (int k = 0; k < 128; k++) if (silent[k] && !sounds[k]) quiet.addArrayElement(k);
+      r.setMember("quiet", quiet);
     }
     if (m == "describe") {
       Value all = createEmptyArray();

@@ -12,6 +12,11 @@
 //               stays on it; a glissando is a slide across the keys. A finger that leaned sends
 //               0 as it leaves the key (lifted or gliding on), as a keyboard's aftertouch falls.
 //   kb.set(key, on)  kb.focus(key)  kb.clearAll()  kb.labels(Map key → text)
+//   kb.silent(key, on)     a key held down that plays nothing (past the instrument's keys, or named by
+//                          no name): hatched and outlined where a sounding key is lit, with its note's
+//                          name, so a player finds their hands by it; one that is not on screen (past
+//                          the range, or the window) is named at the edge it lies beyond. A key set on
+//                          that kb.names then leaves out looks the same
 //   kb.names(Map key → text | null)   what each key plays, on keys whose notes are not all notes (2d CFTs'
 //                          Primaries keyboard: a primary each): each named key shows its name, and every other key
 //                          is dimmed, as it plays nothing; null: every key plays its note. The window
@@ -32,8 +37,10 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
   let wLo = lo, wHi = hi, focusKey = null, labelMap = new Map(), nameMap = null;
   let zoneOf = null; // the Combinations page's instruments on each key
-  const isDown = new Set(), els = new Map(), listeners = [], keyListeners = [], boundListeners = [], nameListeners = [];
-  const keysChanged = () => { for (const fn of keyListeners) fn(isDown); };
+  const isDown = new Set(), isSilent = new Set(), els = new Map(), listeners = [], keyListeners = [], boundListeners = [], nameListeners = [];
+  // whether a key is held and plays nothing
+  const unheard = (m) => (isDown.has(m) ? !!nameMap && !nameMap.has(m) : isSilent.has(m));
+  const keysChanged = () => { beyond(); for (const fn of keyListeners) fn(isDown, unheard); };
 
   function build() {
     root.replaceChildren(); els.clear();
@@ -59,6 +66,7 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
       paint(m, el);
       root.appendChild(el); els.set(m, el);
     }
+    beyond();
     // to a screen reader the keys are one picture, not a list of letters: they answer a finger or
     // the mouse, and the computer keys and MIDI play the same notes
     root.setAttribute('role', 'img');
@@ -77,7 +85,24 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
   }
 
   function paint(m, el = els.get(m)) {
-    if (el) el.classList.toggle('down', isDown.has(m));
+    if (!el) return;
+    const quiet = unheard(m);
+    el.classList.toggle('down', isDown.has(m) && !quiet);
+    el.classList.toggle('silent', quiet);
+    let s = el.querySelector('.s-label');
+    if (quiet && !s) { s = document.createElement('span'); s.className = 's-label'; s.textContent = noteName(m); el.appendChild(s); }
+    else if (!quiet) s?.remove();
+  }
+  // the silent keys held that are not on screen, named at the edge they lie beyond, the nearest first
+  function beyond() {
+    const off = [...new Set([...isSilent, ...isDown])].filter((m) => (m < wLo || m > wHi) && unheard(m)).sort((a, b) => a - b);
+    for (const [side, keys] of [['low', off.filter((m) => m < wLo).reverse()], ['high', off.filter((m) => m > wHi)]]) {
+      let tag = root.querySelector(`.kb-beyond.${side}`);
+      if (!keys.length) { tag?.remove(); continue; }
+      if (!tag) { tag = document.createElement('span'); tag.className = `kb-beyond ${side}`; root.appendChild(tag); }
+      const names = keys.slice(0, 3).map(noteName).join(' ') + (keys.length > 3 ? ' …' : '');
+      tag.textContent = side === 'low' ? `← ${names}` : `${names} →`;
+    }
   }
   // a key's band: a stripe for each instrument, in its row, coloured where it plays the key
   function zone(el, colours) {
@@ -134,10 +159,11 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
 
   const kb = {
     set(m, on) { if (on) isDown.add(m); else isDown.delete(m); paint(m); keysChanged(); },
+    silent(m, on) { if (on) isSilent.add(m); else isSilent.delete(m); paint(m); keysChanged(); },
     focus(m) { focusKey = m; for (const [k, el] of els) el.classList.toggle('focus', k === m); },
-    clearAll() { isDown.clear(); for (const [m, el] of els) paint(m, el); keysChanged(); },
+    clearAll() { isDown.clear(); isSilent.clear(); for (const [m, el] of els) paint(m, el); keysChanged(); },
     labels(map) { labelMap = map; for (const [m, el] of els) { el.querySelector('.k-label').textContent = map.get(m) ?? ''; el.classList.toggle('mapped', map.has(m)); } },
-    names(map) { nameMap = map; for (const [m, el] of els) named(m, el); for (const fn of nameListeners) fn(map); },
+    names(map) { nameMap = map; for (const [m, el] of els) { named(m, el); paint(m, el); } keysChanged(); for (const fn of nameListeners) fn(map); },
     named: () => nameMap,
     onNames(fn) { nameListeners.push(fn); }, // fn(map), after names (shared/layout.js)
     // the window onto the range (used by shared/layout.js)
@@ -159,7 +185,7 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     },
     zones(fn) { zoneOf = fn; build(); },
     onBounds(fn) { boundListeners.push(fn); }, // fn(lo, hi), after setBounds
-    onKeys(fn) { keyListeners.push(fn); }, // fn(set of keys down), on every change
+    onKeys(fn) { keyListeners.push(fn); }, // fn(set of keys down, silent(key): whether one held plays nothing), on every change
     // a key pressed and let go by code (a guided tour, shared/tour.js), as a finger would
     press, release,
   };

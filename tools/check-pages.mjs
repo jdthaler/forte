@@ -397,6 +397,22 @@ async function songs(tab) {
   return out;
 }
 
+// A key held that plays nothing (B♭-1, past every instrument's keys, as a MIDI keyboard would send it) is
+// named at the keyboard's edge and lights nothing, until it is let go (shared/keyboard.js silent).
+async function silentKey(tab) {
+  const send = (...data) => tab.evaluate(async (d) => {
+    const { pageMIDI } = await import(new URL('/shared/midi.js', location.href).href);
+    const was = document.querySelectorAll('#keyboard .down').length;
+    pageMIDI().onMIDI({ data: new Uint8Array(d) });
+    return { edge: document.querySelector('#keyboard .kb-beyond.low')?.textContent ?? '', lit: document.querySelectorAll('#keyboard .down').length - was };
+  }, data);
+  const held = await send(0x90, 10, 90), after = await send(0x80, 10, 0), out = [];
+  if (!held.edge.includes('B♭-1')) out.push('a key held past the instrument\'s range isn\'t named at the keyboard\'s edge');
+  if (held.lit) out.push('a key held that plays nothing lights a key');
+  if (after.edge) out.push('a silent key let go is still named at the keyboard\'s edge');
+  return out;
+}
+
 // What a screen reader finds, from Chromium's accessibility tree: every control named in words
 // (not ◀ or ⌨), every view's canvas named, every slider's value said as the page shows it.
 const CONTROL_ROLES = new Set(['button', 'checkbox', 'slider', 'combobox', 'link', 'textbox', 'searchbox', 'radio', 'switch', 'tab', 'menuitem', 'spinbutton', 'DisclosureTriangle']);
@@ -568,6 +584,8 @@ async function viewPage(browser, url, page, size, at) {
       const q = await tab.evaluate(() => { const s = document.querySelector('#quality'); if (!s) return false; for (const v of ['low', 'medium', 'high']) { s.value = v; s.dispatchEvent(new Event('change')); } return true; });
       if (q) await tab.waitForTimeout(250);
     }
+    step('holding a key that plays nothing');
+    if (counts.keys) broken.push(...await silentKey(tab));
     step('taking the guided tour');
     if ((name === 'desktop' || name === 'phone') && counts.tour) broken.push(...await guidedTour(tab));
     step('playing a song');
