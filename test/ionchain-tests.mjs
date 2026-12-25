@@ -160,6 +160,12 @@ await test('the centre ion of seven kicked along the axis: the modes that leave 
   const breathing = m.lam.findIndex((l) => Math.abs(l - 3) < 1e-9);
   near(m.kick[breathing], 0, 1e-9, 'breathing');
 });
+await test('the beam follows a buckled chain: aimed at the end ion it pushes it at every radial pull, whatever the shape (it missed some shapes altogether)', () => {
+  for (const ions of [2, 3, 5, 8, 12, 20]) for (const aniso of [0.6, 0.7, 0.9, 1.1, 1.2, 1.4, 1.7, 2.2, 3, 5, 8, 12]) {
+    const m = model.modes(P({ ions, aniso, beam: 1 })), push = Math.sqrt(m.kick.reduce((s, k) => s + k * k, 0));
+    assert.ok(push > 0.3, `${ions} ions at ω_x = ${aniso} ω_z: ${push.toFixed(3)}`);
+  }
+});
 await test('Shockley–Ramo: each electrode\'s weights are its field over the ions, normalised: Σ w² = N; far away only the centre of mass is heard', () => {
   for (const o of [{}, { ions: 12, distance: 1.3 }, { side: 90 }, { ions: 8, aniso: 3 }]) {
     const m = model.modes(P(o));

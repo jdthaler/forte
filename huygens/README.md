@@ -135,6 +135,9 @@ scales with the same function of supply voltage, so a slow servo on the supply
 can hold the average pitch without disturbing any interval. With it on,
 individual notes settle at their just-intonation offsets from equal
 temperament. For C–E–G that's +3.9, −9.8 and +5.9 ¢, the textbook values.
+The servo listens to a lamp only once its supply is fully up: during a slow
+attack every lamp runs flat, and a servo that heard that would push the notes
+sharp once they arrived.
 
 ## Why not strings or pipes?
 

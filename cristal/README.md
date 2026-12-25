@@ -55,7 +55,7 @@ clamped–clamped beam's βL = 4.730 and its static deflection.
 
 **One stem a note.** Each key's stem is cut to length (the real ones are
 tuned by moving their bolts along the thread) until the mode the finger
-drives most easily is on its note: L ← L (f/f₀)^(2/3), since f goes nearly
+drives most is on its note: L ← L (f/f₀)^(2/3), since f goes nearly
 as L^(−3/2). With the rod in the middle that is the stem's first bending
 mode, the rod and weight swinging along its axis:
 
@@ -71,11 +71,19 @@ mode, the rod and weight swinging along its axis:
 can drive is the stem's next symmetric one, far above: the note is nearly a
 single mode, and its higher harmonics come from the stick–slip, not from
 the stem. With the rod lower on the stem, its swing also rocks it, and a
-mode **below** the note shares the finger's pull (at 30 % on C4: 133 Hz with
-145 g at the rod, beside the note's 263 Hz with 66 g). Where that mode
-crosses the note, around C3–G3, the two argue over the finger and the tone
-wavers between them, as Couineaux and his colleagues found a playing mode
-and the rod's mode strongly coupled over part of the rod's travel.
+mode **below** the note shares the finger's pull, as Couineaux and his
+colleagues found a playing mode and the rod's mode strongly coupled over part
+of the rod's travel. Low notes sound the slower of the two, high notes the
+faster. In between, around B2–C♯4, a stem cut the usual way would have two modes
+the finger drives alike, and the rod would sound whichever won, up to an octave
+and a half from its note. So those stems are made as a maker would, until one
+mode holds the note: the tuning weight up to 3.4 times heavier on a shorter
+stem, and, where that is not enough, the rod a little higher up than asked (at
+30 %, C4's sits at 32 % with 34 g beside it, its note's 263 Hz with 110 g at the
+rod against 141 Hz with 179 g; B♭3's sits at 34 %, G3's at 48 %). A mode is
+taken to hold the note when its φ² is 1.6 times every slower mode's (3 times
+one an octave below, which feeds on every other slip) and 1.2 times every faster
+one's; those numbers are ours, from playing the keys, not from the literature.
 
 **Losses.** Couineaux et al. (2023) gave every mode of their model a
 damping ratio of 0.09 %: the *Stem losses* knob, ζ, which sets the
@@ -230,7 +238,8 @@ phase, so they sweep across the harmonics: a sparkle in the highs.
   instead.
 - **Pressing too hard** (120×): rough, irregular, wavering.
 - **Dry fingers**: a faint rub, no note.
-- **The rod lower on its stem** (30 %): C3–G3 waver between two modes.
+- **The rod lower on its stem** (30 %): notes speak more slowly, and many are
+  louder, the stem's foot pulling harder on the collector.
 - **The radiators**: *The bare collector* is faint and thin; the cones give
   the body; the flame a metallic halo.
 - **The whiskers** (*Steel whiskers alone, swaying*, high notes): harmonics that come

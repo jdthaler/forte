@@ -115,6 +115,10 @@ same however many ions it lights (its energy spread over them).
   all of them. The centre ion of an odd number stays still in the breathing mode
   and every other even one, so those fall silent; with an even number of ions
   the centre falls between two, and a narrow beam misses.
+* **When the chain buckles**, the beam follows it: it is aimed at the chain at
+  the place you choose, off the axis if the chain is, so it still lights an ion
+  there. A chain bent into a ring has nothing at its centre, and a beam aimed
+  there still misses.
 * **The pulse's length** τ filters its push: a half-sine pulse gives a mode at f
   the push times |cos(π f τ) / (1 − (2 f τ)²)|, flat for short pulses and zero at
   f = 3/(2τ). τ is in the trap's own time, so a 0.05 µs pulse is short for every

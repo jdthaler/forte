@@ -36,12 +36,17 @@ const SECTIONS = model.SECTIONS;
 // The tract the focused key sings through: its vowel and jaw as the engine has them, or as the
 // controls would make them.
 function tract(P) {
-  const st = live(), length = P.length / 100, f = tunedFreq(P, focus);
+  const st = live(), length = (st ? st.length : P.length) / 100, f = tunedFreq(P, focus);
   const vowel = st ? st.vowel : P.vowel;
   const jaw = st ? st.jaw : P.tuning ? model.jawFor(vowel, P.larynx * 1e-4, f, length) : 0;
   const areas = model.areas(vowel, P.larynx * 1e-4, SECTIONS, jaw);
   return { st, f, length, vowel, jaw, areas, formants: model.formants(areas, length, 4) };
 }
+
+// what formant tuning has done to the mouth: the jaw opened (past its usual most, wide) or, for a note
+// that leaves F1 behind, the lips drawn in; and the tract, drawn shorter for some high notes
+const mouth = (J) => (J > 0.01 ? `jaw ${(J * 100).toFixed(0)} % open` : J < -0.01 ? `lips ${(-J * 100).toFixed(0)} % closer` : '');
+const cm = (t) => `${(t.length * 100).toFixed(1)} cm`;
 
 let T = null;
 function update() {
@@ -49,7 +54,7 @@ function update() {
   T = tract(P);
   $('#focus-name').textContent = noteName(focus);
   spectrum.set(T.f, T.formants.map((f, i) => ({ f, alpha: 0.9 - 0.15 * i })));
-  $('#tract-read').textContent = `${vowelLabel(T.vowel)}${T.jaw > 0.01 ? ` · jaw ${(T.jaw * 100).toFixed(0)} % open` : ''} · ${P.length.toFixed(1)} cm`;
+  $('#tract-read').textContent = `${vowelLabel(T.vowel)}${mouth(T.jaw) ? ` · ${mouth(T.jaw)}` : ''} · ${cm(T)}`;
   info();
 }
 
@@ -59,7 +64,7 @@ function info() {
     ['note', `${noteName(focus)} · ${fmtHz(t.f)}${st && st.f > 0 ? ` · sung at ${fmtHz(st.f)}` : ''}`],
     ['folds', st ? `tension Q ${st.Q.toFixed(2)} (Ishizaka and Flanagan’s folds × ${st.Q.toFixed(2)} stiffer, ÷ ${st.Q.toFixed(2)} lighter) · the glottis ${Math.max(0, Math.min(st.a1, st.a2)).toFixed(1)} mm² open now` : `${P.gap.toFixed(1)} mm² apart at rest, ${(P.thick * 100).toFixed(0)} % thick`],
     ['lungs', st ? `${st.Ps.toFixed(1)} cm H₂O · flow ${st.U.toFixed(0)} cm³/s` : `${P.pressure.toFixed(1)} cm H₂O, more for higher notes and harder keys`],
-    ['tract', `${P.length.toFixed(1)} cm, ${vowelLabel(t.vowel)}${t.jaw > 0.01 ? `, the jaw ${(t.jaw * 100).toFixed(0)} % of the way open` : ''}`],
+    ['tract', `${cm(t)}, ${vowelLabel(t.vowel)}${mouth(t.jaw) ? `, the ${mouth(t.jaw)}` : ''}`],
     ['formants', t.formants.map((f, i) => `F${i + 1} ${fmtHz(f)}`).join(' · ')],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');

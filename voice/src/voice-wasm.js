@@ -14,7 +14,7 @@ const BUILD = { id: 'voice', name: 'VoiceWasmEngine', groups: GROUPS, binary: ()
 // last whole cycle, ten samples each of the two masses' displacements (mm) and the flow (cm³/s).
 function messages(m) {
   const v = m.values;
-  if (m.type === 1) return { type: 'state', key: m.key, f: v[0], fT: v[1], Q: v[2], Ps: v[3], a1: v[4], a2: v[5], U: v[6], vowel: v[7], voices: v[8], jaw: v[9] };
+  if (m.type === 1) return { type: 'state', key: m.key, f: v[0], fT: v[1], Q: v[2], Ps: v[3], a1: v[4], a2: v[5], U: v[6], vowel: v[7], voices: v[8], jaw: v[9], length: v[10] };
   if (m.type === 2) return { type: 'cycle', key: m.key, x1: Array.from(v.slice(0, 10)), x2: Array.from(v.slice(10, 20)), U: Array.from(v.slice(20, 30)) };
   return null;
 }

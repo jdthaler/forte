@@ -129,12 +129,21 @@ resonance F1 its input is inertive, like a mass, and helps them; above F1
 it is compliant and fights them, so a note sung above the vowel's F1 can
 falter or crack (Titze 2008). Sopranos open the jaw and spread the lips to
 raise F1 just above the note (Joliveau, Smith and Wolfe 2004). With
-*Formant tuning* on, each singer singing above three quarters of the
-vowel's F1 opens the jaw by the least amount J that leaves the tract's
-input reactance at the note at least ρc/A₁ (inertive), mixing the
-vowel's log-area toward a horn that widens from 1 cm² at the throat to
-9 cm² at the lips; if a note still finds no steady cycle after a moment, it
-tries a little wider. The vowel drifts toward ah, as a soprano's does.
+*Formant tuning* on, each singer opens the jaw by the least amount J that
+keeps F1 3 % above the note, mixing the vowel's log-area toward a horn that
+widens from 1 cm² at the throat to 9 cm² at the lips (J = 1; up to 1.5,
+wider still). The vowel drifts toward ah, as a soprano's does.
+
+A jaw only raises F1 so far: to about 750 Hz, F♯5, in a man's 17.5 cm. In
+this model the folds sing cleanly with F1 above the note or well below it,
+but with F1 anywhere from 0.8 to 1.02 of the note they break into two
+pitches at once, up to three semitones flat. So a singer whose jaw is not
+enough draws the tract shorter too, by up to a sixth (the larynx raised, the
+lips spread), which carries F1 above notes up to about A5; higher, they let
+F1 go: of the shapes from a mouth half closed (J = −0.5) to one wide open
+that leave the tract inertive again at the note, or nearly (past the
+antiresonance above F1), the one that lets the note out loudest. If a note still finds no
+steady cycle after a moment, the jaw tries elsewhere.
 
 ## What to listen for
 
@@ -188,9 +197,9 @@ tools/render-voice.mjs                       node tools/render-voice.mjs → exa
   no left–right asymmetry), with the contact and damping of Ishizaka and
   Flanagan.
 * **The singer's ear and jaw are rules,** not a model of the brain: a
-  pitch controller on the measured cycle, and a jaw chosen from the tract's
-  input reactance. High oo and ee near C6, and ah within a few semitones
-  of a short tract's highest F1 (around A5), can still waver.
+  pitch controller on the measured cycle, and a mouth chosen from the tract's
+  resonances and input reactance. A few notes above C6 can still waver, or
+  come out fainter than their neighbours.
 * **The level balance** (∝ f^−1.3) is a voicer's choice, so that a scale
   sounds even.
 
@@ -244,5 +253,5 @@ VocalTractLab models a full three-dimensional tract and folds; Neil
 Thapen's [Pink Trombone](https://dood.al/pinktrombone/) (2017) puts a Kelly–Lochbaum tract of 44 sections, as ours, in the browser
 to play with the mouse. What is ours: the vowels fitted to Peterson and
 Barney, the singer's ear that tunes the folds' tension to a keyboard, the
-jaw opening chosen from the tract's input reactance, and playing it as a
+mouth chosen from the tract's resonances and input reactance, and playing it as a
 keyboard of many singers.

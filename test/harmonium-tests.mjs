@@ -363,6 +363,10 @@ test('cassotto: the chamber softens the upper harmonics (the 12th to 24th fall â
   const cs = cassotto(P().cassF);
   assert.ok(rel(1 / (TAU * Math.sqrt(cs.M * cs.C)), P().cassF) < 1e-9);
 });
+test('the cassotto stays quiet in the bass whatever the sample rate: C2 on two ranks into a chamber tuned to 3 kHz peaks the same at 48 and 96 kHz (within 5 %), and under full scale', () => {
+  const pk = [48000, 96000].map((fs) => hold(36, P({ cassotto: true, bourdon: true, pressure: 1000, cassF: 3000 }), 1, { fs }).L.reduce((m, x) => Math.max(m, Math.abs(x)), 0));
+  assert.ok(pk[0] < 0.5 && rel(pk[0], pk[1]) < 0.05, pk.map((x) => x.toFixed(3)).join(' and '));
+});
 
 console.log('voices');
 test('re-pressing a sounding key reopens the same pallet on the same reeds (no second voice); a quick tap still sounds; key up silences it (âˆ’40 dB) within 0.25 s', () => {

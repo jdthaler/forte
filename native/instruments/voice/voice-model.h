@@ -64,12 +64,20 @@ void areaFunction(double v, double larynx, int N, double *out, double J = 0);
 double inputPhase(const double *area, int N, double length, double f);
 // Its reactance there, over the first section's ρc/A.
 double inputReactance(const double *area, int N, double length, double f);
-// The jaw opening (0 to JAW_MAX) a singer would use for vowel v at a note f (Hz) in a tract `length`
-// m long: none while the note is well under F1 (UNDER_F1), nor while the tract's reactance at the note is inertive enough (INERTIVE × the first
-// section's ρc/A), else the least that makes it so, or the one that comes nearest. A note just
-// above F1 gets F1 tuned a little above it.
-constexpr double JAW_MAX = 1, INERTIVE = 1, UNDER_F1 = 0.75;
+// The jaw opening a singer would use for vowel v at a note f (Hz) in a tract `length` m long. The
+// folds sing where the air in the tract is inertive at the note, and break into two pitches at once
+// where F1 lies from a fifth below it to just above (F1/f from 0.8 to 1.02): so the least opening
+// (0 to JAW_WIDE) that keeps F1 above the note (CLEAR), and where none can, the shape, closing
+// (JAW_CLOSE) or opening, that leaves F1 well behind, the tract inertive again above it (or
+// nearly: ENOUGH), and
+// lets the note out loudest.
+constexpr double JAW_MAX = 1, JAW_WIDE = 1.5, JAW_CLOSE = -0.5, CLEAR = 1.03, BEHIND = 0.77;
+constexpr double ENOUGH = -0.6; // × the first section's ρc/A: a reactance the folds still sing against
 double jawFor(double v, double larynx, double f, double length);
+// How many of a tract's N sections (dx m each) a singer would keep for that note: all of them, unless
+// only a shorter tract (the larynx raised and the lips spread, by a sixth at most) takes F1 above it.
+constexpr double SHORTEST = 0.83;
+int sectionsFor(double v, double larynx, double f, int N, double dx);
 
 // The tube's resonances (Hz), lossless, the glottis shut and the lips loaded by the radiation's
 // inductance: the formants. Up to `count` below fMax; returns how many.

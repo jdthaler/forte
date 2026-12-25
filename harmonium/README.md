@@ -272,9 +272,12 @@ Helmholtz resonator,
 
 and the sound is the mouth's volume acceleration. Above f_k (1500 Hz by
 default, the **Cassotto resonance** knob) it falls 12 dB per octave. C4's
-12th to 24th harmonics come out 24 dB weaker against the fundamental, and
+12th to 24th harmonics come out 26 dB weaker against the fundamental, and
 the whole note several dB softer. Its pressure acts back on every reed's
-downstream face and lowers the pitch slightly (0.9 ¢ at C4). The chamber
+downstream face and lowers the pitch slightly (1.0 ¢ at C4). The box is small
+and several bass reeds blow into it at once, so its pressure and their flow are
+solved together within each sample: taken one sample late, the pressure would
+feed a howl of the arithmetic's own. The chamber
 has one mouth, so with it on the sound is mono.
 
 ### 10. The sound

@@ -86,12 +86,15 @@ class HarmoniumEngine : public Engine {
     int ni = 0;
     bool two = false, track = false, asleep = true;
     double k[32] = {}, st[24] = {};
+    // how the last step would have gone with a pascal more in the cassotto: dx, and the slopes there
+    double cX = 0, cD = 0, cU = 0, cA = 0, cW = 0;
     void init(HarmoniumEngine &eng, const ReedModel &model, double r); // r: the bend it starts at
     void stiffen(double r);
     void reset();
     void setSteady(const Equilibrium &e);
     double energy() const;
     void step();
+    double lean(double dp); // the last step again with dp more downstream (to first order); the change in U_in
     double freq() const { const double p = st[S_PER]; return p > 0 ? 1 / (p * h) : 0; }
   };
   enum : int { V_A, V_AT, V_AR, V_FADE, V_ENV };

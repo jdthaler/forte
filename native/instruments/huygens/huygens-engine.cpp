@@ -29,6 +29,7 @@ static double strikeScale(double velocity) {
 static constexpr double BEND_T = 0.02;   // s: a note's bend glides with this time constant
 static constexpr double BEND_TOP = 0.25; // a bent lamp plays at most fs/4: the polyBLEP corrects one reset at a time
 static constexpr double SERVO_WIN = 0.12; // s: the pitch servo's window on each lamp
+static constexpr double FULL = 0.999;     // the share of its supply a lamp plays its pitch at, within 3.5 ¢
 
 double tuneR(double f, const Neon &p) {
   return 1 / (f * p.cap * log((p.vNom - p.vExt) / (p.vNom - p.vStrike)));
@@ -41,6 +42,7 @@ void Osc::start(NeonEngine &eng, int k, double f, double phase, bool settled) {
   C = eng.p.cap;
   driftCents = 0;
   bend = eng.bendOf(k, f); bentAt = INT64_MIN / 2; // a bend starts there
+  fullAt = -1;
   loud = 1; couple = eng.p.kick;
   retune(f, eng.p);
   // initial phase: random (a real key), or given (0 = just fired) for analysis
@@ -285,9 +287,13 @@ double NeonEngine::supplySetpoint(double dt) {
     double err = 0;
     int n = 0;
     for (int i = 0; i < nos; i++) {
-      const Osc &o = *osc[i];
-      if (!o.keyDown || o.power < 0.9 || t - o.bentAt < SERVO_WIN * fs) continue;
-      const double f = o.frequency((double)t, SERVO_WIN, fs);
+      Osc &o = *osc[i];
+      // listen to a lamp only from its full supply on: while the key's attack still raises it the lamp
+      // runs slow, and raising the rail for that would leave the note sharp once it is up
+      if (o.power < FULL) { o.fullAt = -1; continue; }
+      if (o.fullAt < 0) o.fullAt = t;
+      if (!o.keyDown || t - o.bentAt < SERVO_WIN * fs) continue;
+      const double f = o.frequency((double)t, std::min(SERVO_WIN, (double)(t - o.fullAt) / fs), fs);
       if (f > 0) { err += huygens::log2(f / o.target()) + hold; n++; }
     }
     // err: what each would play at the nominal supply, in octaves
