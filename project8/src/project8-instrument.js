@@ -21,6 +21,7 @@ export const INSTRUMENT = {
   modWheel: { param: 'gas', max: 3e-6 }, // CC1: gas into the traps, up to Phase II's pressure
   mpe: { bend: 24, slide: true },       // MPE: each key's own magnet bends its field; CC74 its own gas
   aftertouch: 'its trap deepened, up to four times: the electron stays in it longer', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: (x, P) => ({ depth: P.depth * (1 + 3 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how the trap opens: a slow lift lets the electron drift out, its signal fading; a fast one loses it at once', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   faders: ['field', 'energy', 'noise', 'depth', 'gas'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/project8), built as WebAssembly
