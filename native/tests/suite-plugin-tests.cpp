@@ -521,9 +521,9 @@ TEST("2d CFTs: a key of the Primaries keyboard that names no primary is told to 
   app.call("[\"choose\", \"2dcft\"]");
   app.run(512);
   app.play({{59, true}, {60, true}});
-  CHECK(app.quiet().empty());                // Keys: Rings: every key plays
+  CHECK(app.quiet().empty());                // Mode: Ring sizes: every key plays
   app.play({{59, false}, {60, false}});
-  const int at = paramAt(app.describe(), "keys");
+  const int at = paramAt(app.describe(), "mode");
   CHECK(at >= 0);
   app.call("[\"set\", " + std::to_string(at) + ", 1]");
   app.run(512);
@@ -531,7 +531,7 @@ TEST("2d CFTs: a key of the Primaries keyboard that names no primary is told to 
   CHECK(app.quiet() == Keys{59} && holds(app.keys(), 60));
   app.play({{59, false}});
   CHECK(app.quiet().empty() && holds(app.keys(), 60));
-  // held as the keyboard goes back to Rings, it plays only once struck again
+  // held as the keyboard goes back to Ring sizes, it plays only once struck again
   app.play({{59, true}});
   app.call("[\"set\", " + std::to_string(at) + ", 0]");
   app.run(512);
