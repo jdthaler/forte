@@ -55,7 +55,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with Slide on Flux in MPE and faders (the plugins' A slide moves), up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with Slide on Flux in MPE and faders (a DAW has it as the parameter A slide moves), up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
 
 ## Where to start
 

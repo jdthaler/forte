@@ -4,7 +4,7 @@
 // Run: node test/moves-tests.mjs
 
 import assert from 'node:assert/strict';
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { createMoves, moveAll, sliderAt, sliderValue, farEnd, SLOTS, DIMENSIONS, GLIDE_REACH } from '../shared/moves.js';
 import { FADERS, ccValue, controlled, controllersOf, pageMpe, setMpeMode } from '../shared/midi.js';
 import { EXPRESSION_IDS, responds, slideOf } from '../shared/expression.js';
@@ -194,6 +194,27 @@ await test('a fader on a dropdown goes through the options the settings leave it
   assert.deepEqual([0, 64, 127].map((v) => ccValue(s, v, { stops: [1, 4, 9] })), [1, 4, 9]);
   assert.deepEqual(controlled({ 107: 'a' }, [p], { no: 'x' }, 107, 0, {}), ['a', 'y']);
   assert.equal(SLOTS.filter((x) => x.cc).map((x) => x.cc).join(), FADERS.map(([cc]) => cc).join());
+});
+
+await test('in a plugin’s window: a choice goes to the plugin and nowhere else, what the plugin says is followed, and its slots are these (native/plugin/moves.h)', () => {
+  kept.clear();
+  const P = { ...defaultsOf(I2), rotation: 0.1 }, told = [];
+  const m = createMoves({ I: I2, P: () => P, store: '', chose: (id) => told.push([id, structuredClone(m.chosen[id])]), mode: () => 'off', oneWay: () => 'up' });
+  m.choose('fader1', ''); m.choose('slide', 'radius'); m.setReach('slide', 4); m.reset();
+  assert.deepEqual(told.map(([id]) => id), ['fader1', 'slide', 'slide', 'fader1', 'slide']);
+  assert.equal(told[0][1], ''); assert.equal(told[2][1].to, 4); assert.equal(told[4][1], undefined);
+  assert.equal(kept.size, 0, 'nothing in the browser');
+  assert.match(m.says('glide'), /MPE is off/);
+  m.follow({ choices: { slide: { param: 'radius', to: 8 }, fader2: 'cooling' } });
+  assert.equal(m.now('slide'), 'radius'); assert.equal(m.now('fader2'), 'cooling'); assert.equal(m.map[109], 'cooling');
+  m.follow({ touch: { f: [[0, 0.2, 0, 0.12], [0, 1, 0.5, 0.6]], a: [0.7, 0, 1, 0.5, 0], ch: 0 } });
+  near(m.marks().get('radius').value, 8, 1e-9, 'the slider at its end'); assert.equal(m.marks().get('rotation'), undefined, 'its own slide isn’t played');
+  m.follow({ choices: {} }); assert.equal(m.marks().get('rotation').at.length, 2, 'its own again: one a finger');
+  m.follow({ touch: null }); assert.equal(m.marks().size, 0);
+  const h = readFileSync(new URL('../native/plugin/moves.h', import.meta.url), 'utf8'), list = (name) => h.match(new RegExp(`${name}\\[[^\\]]*\\] = \\{([^}]*)\\}`))[1].split(',').map((x) => x.trim().replace(/"/g, ''));
+  assert.deepEqual(list('kIds'), SLOTS.map((x) => x.id));
+  assert.deepEqual(list('kCc').map(Number), FADERS.map(([cc]) => cc));
+  assert.equal(+h.match(/kGlideReach = ([\d.]+)/)[1], GLIDE_REACH);
 });
 
 // What a press comes to on a control (`shows`): a held note pressed sounds as one played with the control
