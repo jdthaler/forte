@@ -114,6 +114,13 @@ struct App {
     for (uint32_t i = 0; i < r["keys"].size(); i++) k.push_back(r["keys"][i].get<int>());
     return k;
   }
+  // the keys held that play nothing (poll's "quiet")
+  std::vector<int> quiet() {
+    const auto r = choc::json::parse(call("[\"poll\"]"));
+    std::vector<int> k;
+    for (uint32_t i = 0; i < r["quiet"].size(); i++) k.push_back(r["quiet"][i].get<int>());
+    return k;
+  }
   // the keys part j sounds, where they are pressed (poll's "parts", with two parts or more)
   std::vector<int> part(int j) {
     const auto r = choc::json::parse(call("[\"poll\"]"));
@@ -474,6 +481,63 @@ TEST("parts: a key past a part's own keys (its octave can move it there) is coun
   CHECK(r["misses"][1][0].get<int>() == 1 && r["misses"][1][1].get<int>() == 112 && r["misses"][1][3].get<int>() == 108);
   CHECK(holds(app.part(0), 100));
   app.play({{100, false}});
+}
+TEST("parts: a key held that plays in no part is told to the window: past the keys of the one it strikes, or striking none") {
+  using Keys = std::vector<int>;
+  App app;
+  app.call("[\"choose\", \"grand\"]");
+  app.call("[\"add\", \"tines\"]");
+  app.call("[\"zone\", 0, 0, 59, 0, 0, true]");
+  app.call("[\"zone\", 1, 72, 127, 1, 0, true]");
+  app.run(512);
+  // C3 the Electric Grand's; C5 the tine piano's, as C6; F4 between them; E7 the tine piano's E8, past C8
+  app.play({{48, true}, {72, true}, {65, true}, {100, true}});
+  CHECK(app.quiet() == (Keys{65, 100}));
+  CHECK(holds(app.part(0), 48) && holds(app.part(1), 72));
+  app.play({{65, false}, {72, false}});
+  CHECK(app.quiet() == Keys{100});
+  // one part or another playing it, it plays
+  app.call("[\"zone\", 0, 0, 127, 0, 0, true]");
+  app.play({{100, false}, {100, true}});
+  CHECK(app.quiet().empty() && holds(app.part(0), 100));
+  app.play({{100, false}});
+  // the window's Panic lets go of one whose note-off never came
+  app.call("[\"zone\", 0, 0, 59, 0, 0, true]");
+  app.run(512);
+  app.play({{65, true}});
+  CHECK(app.quiet() == Keys{65});
+  app.call("[\"panic\"]");
+  app.run(512);
+  CHECK(app.quiet().empty());
+  // Octave moves it as it moves the keys that sound
+  app.call("[\"set\", " + std::to_string(app.index("Octave")) + ", 5]");
+  app.run(512);
+  app.play({{50, true}, {65, true}});
+  CHECK(app.quiet() == Keys{77} && holds(app.part(0), 62));
+}
+TEST("2d CFTs: a key of the Primaries keyboard that names no primary is told to the window as playing nothing, one that does isn't") {
+  using Keys = std::vector<int>;
+  App app;
+  app.call("[\"choose\", \"2dcft\"]");
+  app.run(512);
+  app.play({{59, true}, {60, true}});
+  CHECK(app.quiet().empty());                // Mode: Ring sizes: every key plays
+  app.play({{59, false}, {60, false}});
+  const int at = paramAt(app.describe(), "mode");
+  CHECK(at >= 0);
+  app.call("[\"set\", " + std::to_string(at) + ", 1]");
+  app.run(512);
+  app.play({{59, true}, {60, true}});        // the identity is on middle C, and nothing is below it
+  CHECK(app.quiet() == Keys{59} && holds(app.keys(), 60));
+  app.play({{59, false}});
+  CHECK(app.quiet().empty() && holds(app.keys(), 60));
+  // held as the keyboard goes back to Ring sizes, it plays only once struck again
+  app.play({{59, true}});
+  app.call("[\"set\", " + std::to_string(at) + ", 0]");
+  app.run(512);
+  CHECK(app.quiet() == Keys{59});
+  app.play({{59, false}, {59, true}});
+  CHECK(app.quiet().empty() && holds(app.keys(), 59));
 }
 TEST("parts: a part's level, in dB, is how loud it joins the rest") {
   // the same note, the Electric Grand at 0 dB and at −20 dB, with the tine piano off

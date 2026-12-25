@@ -169,7 +169,10 @@ clap-wrapper builds the VST3, AU v2 and standalone from the CLAP. Each plugin:
   host's notes come with their velocities (`vel`). An instrument whose page's translator reads
   the engine's memory gives `forte_add_plugin` a `VIEWS` source (`<slug>-views.cpp`, the plugins'
   only) whose `forte::Views` copies that data out on the audio thread with its message, and
-  turns on what the engine keeps for its views (`site.h`); it comes in `poll`'s `md`.
+  turns on what the engine keeps for its views (`site.h`); it comes in `poll`'s `md`. An
+  instrument with keys that play nothing (2d CFTs' Primaries keyboard, past the theory's last)
+  says which there too (`Views::plays`): `poll`'s `quiet` lists the keys held that play nothing,
+  those and the ones past the keys that play, and the window marks them.
 
 Identifiers: CLAP `net.jthaler.forte.<slug>`, vendor Forte, AU manufacturer `Frte` with the
 instrument's subtype from the registry (`plugin.code`), VST3 class id from `ids.json`.

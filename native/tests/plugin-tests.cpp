@@ -199,6 +199,40 @@ TEST("plugin: a note past the keys that play is counted for the window, which sa
   in.run(128, 128, open);
   CHECK(miss() == "[3, 30, 21, 108, false, 0, 0]");
 }
+TEST("plugin: a key held past the keys that play is told to the window until it is let go, on every channel holding it") {
+  Instance in(48000);
+  auto bridge = (const forte::EditorBridge *)in.p->get_extension(in.p, forte::kEditorBridge);
+  auto list = [&](const char *name) { // poll()'s "keys" or "quiet", as it reads
+    const std::string r = bridge->call(in.p, "[\"poll\"]");
+    const size_t at = r.find('[', r.find(std::string("\"") + name + "\":"));
+    return at == std::string::npos ? std::string() : r.substr(at, r.find(']', at) + 1 - at);
+  };
+  auto play = [&](std::initializer_list<std::array<int, 3>> midi) {
+    Events ev;
+    for (auto &m : midi) ev.midi(0, (uint8_t)m[0], (uint8_t)m[1], (uint8_t)m[2]);
+    in.run(128, 128, ev);
+  };
+  CHECK(list("quiet") == "[]");
+  play({{0x90, 60, 100}, {0x90, 100, 100}, {0x91, 100, 100}, {0x90, 20, 100}}); // the compass is 36–96
+  CHECK(list("keys") == "[60]" && list("quiet") == "[20, 100]");
+  play({{0x80, 100, 0}});
+  CHECK(list("quiet") == "[20, 100]"); // the other channel's still down
+  play({{0x81, 100, 0}, {0x80, 20, 0}});
+  CHECK(list("keys") == "[60]" && list("quiet") == "[]");
+  Events up;
+  up.param(0, in.id("Octave"), 5); // an octave up: 90 plays 102, past the compass, and its note-off finds it
+  up.midi(1, 0x90, 90, 100);
+  in.run(128, 128, up);
+  CHECK(list("quiet") == "[102]");
+  Events back;
+  back.param(0, in.id("Octave"), 4);
+  back.midi(1, 0x80, 90, 0);
+  back.midi(2, 0x90, 99, 100);
+  in.run(128, 128, back);
+  CHECK(list("quiet") == "[99]");
+  play({{0xb0, 123, 0}}); // All Notes Off lets go of them too
+  CHECK(list("keys") == "[]" && list("quiet") == "[]");
+}
 TEST("plugin: the velocity curve bends MIDI velocity; the soft pedal strikes softer") {
   auto level = [](int curve, bool softPedal) {
     Instance in(48000);
@@ -946,6 +980,32 @@ TEST("plugin: a dimension moves the slider chosen for it, for every note, as far
     CHECK(upOnly ? peak(L) < 1e-6 : tone(L, kC4, 48000, 7200, 9600) > 0.03);
     auto bridge = (const forte::EditorBridge *)in.p->get_extension(in.p, forte::kEditorBridge);
     CHECK(std::string(bridge->call(in.p, "[\"poll\"]")).find("\"touch\": {\"f\": [[0.0, -1, 0.0") != std::string::npos); // the window marks where the finger is
+  }
+  // an MPE key struck again before its note-off: its finger is still down, pressing as it was
+  {
+    Instance in(48000);
+    Events ev;
+    ev.param(0, in.id("Ring time"), 10); ev.mcm(0, 0, 15);
+    in.run(128, 128, ev);
+    choose(in, 8, 1, 2);
+    Events play;
+    play.midi(0, 0x91, 60, 40); play.midi(2400, 0xd1, 127, 0);
+    play.midi(9600, 0x91, 60, 40);
+    auto L = in.run(24000, 128, play);
+    CHECK(tone(L, kC4, 48000, 19200, 24000) > 1.8 * tone(L, kC4, 48000, 0, 2400)); // (2 / 0.8 as loud, less the ring's decay)
+  }
+  // a finger on a key past those that play, sliding: gone with its note-off
+  {
+    Instance in(48000);
+    auto bridge = (const forte::EditorBridge *)in.p->get_extension(in.p, forte::kEditorBridge);
+    auto fingers = [&] { return std::string(bridge->call(in.p, "[\"poll\"]")).find("\"touch\": {\"f\": [[") != std::string::npos; };
+    Events ev, up;
+    ev.mcm(0, 0, 15); ev.midi(10, 0x91, 100, 100); ev.midi(20, 0xb1, 74, 64); ev.midi(30, 0xb1, 74, 100);
+    in.run(128, 128, ev);
+    CHECK(fingers());
+    up.midi(0, 0x81, 100, 0);
+    in.run(128, 128, up);
+    CHECK(!fingers());
   }
 }
 

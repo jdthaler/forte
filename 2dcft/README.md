@@ -41,7 +41,8 @@ at large c it is three-dimensional gravity's, and warming it past kT = 1/2π for
 whose arrival brings the note itself in. Or the keyboard can be the theory itself (**Mode:
 Primaries**): one ring, and each key one of its primaries, so that a rational theory is a finite
 keyboard, the Ising model's three keys 𝟙, σ and ε. Or held keys can climb the theory's spectrum
-step by step, one primary after another (**Mode: Arpeggio**). Nothing is sampled: every line is a state of the
+step by step, one primary after another (**Mode: Arpeggio**). Or the ring can answer you: it holds a
+primary, each key you strike fuses with it, and what they make is its reply (**Mode: Fusion**). Nothing is sampled: every line is a state of the
 theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -57,7 +58,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 
 ## Where to start
 
-Eight presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
+Nine presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
 softly and then hard, before moving on.
 
 | Preset | What to hear | More |
@@ -70,6 +71,7 @@ softly and then hard, before moving on.
 | Generic c = 1000 just under Hawking–Page, then just over | a black hole forming: the note is missing below the transition and comes in above it | §17 |
 | Primaries: the Ising model's three keys | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
 | Arpeggio: up the golden circle's spectrum | hold one key, then a chord: the primaries strike the held rings one after another | §20 |
+| Fusion: the Ising model, σ × σ = 𝟙 + ε | strike C♯4 (σ) again and again, leaving room: the ring answers 𝟙 or ε when it held σ, and σ when it held either | §21 |
 
 The Tour, in the header, plays through the first eight sections' ideas in eight steps. The rest of
 these notes is the physics, section by section, to look things up in.
@@ -82,7 +84,9 @@ of the physics, and drawn by a view:
 * **The mode**: what a key is, and what plays. **Ring sizes**: each key a ring of its own, struck as
   the Probe says. **Primaries**: one ring, which the Ring note sizes, and each key one of its
   primaries (§19). **Arpeggio**: each held key a ring of its own, struck by the primaries one after
-  another, with the steps' rate, order, reach and length under it (§20).
+  another, with the steps' rate, order, reach and length under it (§20). **Fusion**: Primaries'
+  keyboard, and the ring answers each strike with a primary it makes with the one it holds, Answer
+  after and Answer length under it (§21).
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
@@ -1544,6 +1548,78 @@ ones in, as often as heat fills them: what the Heat probe sounds all at once, on
 **Within** brings a primary that would sound too far above its key down by whole octaves, striking a
 ring twice as large for each.
 
+### 21. A dialogue: fusion
+
+**Mode: Fusion** has the Primaries keyboard, and a ring that remembers. It holds one of the theory's
+primaries, 𝟙 (the empty ring) to begin with. A key strikes its primary into it, the two fuse, and
+**Answer after** later the ring answers with one of the primaries they can make, sounded for
+**Answer length**, which it then holds for the next strike. So each note you play is answered by
+what it made of the last answer, a phrase comes back in its own rhythm, and the theory decides what
+can be said: the idea is from Dan Tepfer's *Natural Machines*, where a piano answers its player by a
+rule. Middle C, 𝟙, changes nothing, so its answer is what the ring holds.
+
+The operator O_b struck on the state |a⟩ of a ring leaves a superposition of states in the families c
+that a × b contains, and the share of c is its term of ⟨a|O_b O_b|a⟩, |𝓕_c|² C_abc² with 𝓕_c the
+conformal block. The sharper the strike the nearer its two O_b, and in that limit each block goes by
+the identity's part of O_b × O_b alone, F_c1, while C_abc² = F_1c/F_c1 (Moore and Seiberg). So a sharp
+strike leaves the ring in family c with probability
+
+  P(c) = F_1c F_c1 = N_ab^c d_c/(d_a d_b),   d_a = S_a1/S_11,
+
+the fusion numbers N weighed by the quantum dimensions d. They add up to 1, as Σ_c N_ab^c d_c = d_a d_b.
+The answer is drawn with these odds, and the Ring view shows them under the ring as a bar: every
+primary the strike could have made, as wide as its odds, with the one that came filled in.
+
+| Theory | Strike | Answers |
+|---|---|---|
+| Ising | σ × σ | 𝟙 ½, ε ½ |
+| | σ × ε | σ, always |
+| Tricritical Ising | ε × ε | 𝟙 1/φ² (38 %), ε′ 1/φ (62 %), φ the golden ratio |
+| | σ × σ | 𝟙 and ε″ 19 % each, ε and ε′ 31 % each |
+| Three-state Potts | σ × σ | σ 31 %, Z 19 %, 9/5± 15 %, W+W̄ 10 %, ε and X 8 % each, 𝟙 and Y 5 % each |
+| Circle, any R | (m, n) × (m′, n′) | the charges added, or one taken from the other |
+| Orbifold at R = √2 | σ × σ | ¼ ½, 𝟙 ¼, 1 ¼: two Ising models' |
+
+Struck by the same key for ever, the ring holds a as often as d_a²/Σd² = S_a1²: P(a → c) d_a² =
+P(c → a) d_c². That is how often an infinitely hot ring is found in each family (Cardy), so a long
+dialogue wanders over the theory as heat would, however it is led.
+
+Which operator a key stands for is part of the draw. A pair O + Ō, a vertex operator and its
+conjugate, or the two Potts σs, strikes as any of its operators as often, since two different ones
+have no identity in their product and a sharp strike does not see them interfere. So on Potts σ × σ
+holds both σ × σ → σ† + ψ† and σ × σ† → 𝟙 + ε, and on the circle a key's charges add or subtract.
+
+Where N, S and C come from:
+
+* **The A series, the parafermions, W₃, the cosets and N = 1**: Verlinde's formula, or SU(2)'s fusion on
+  each of the labels, P = sin(πk/h) sin(π/h)/(sin(πi/h) sin(πj/h)) at Coxeter number h for k in i × j. A
+  product of two theories (Ising's times a minimal model, the tricritical Ising model squared) draws each
+  by itself. The N = 1 models of even m have a label that names two primaries (the
+  Ramond ground state's two halves), which a neutral strike keeps or exchanges.
+* **The D series** is the ℤ₂ orbifold of the A series: its fields keep A's fusion on one label, and carry a
+  charge besides that adds modulo 2.
+* **The E series** has fields whose structure constants are not A's but A's times the graph's, M_λμν =
+  Σ_a ψ_a^λ ψ_a^μ ψ_a^ν/ψ_a^1 with ψ the eigenvectors of the Dynkin graph's adjacency matrix (Petkova and Zuber).
+  The odds so made add up to 1 by themselves on E₆ and E₈, and come to Ising's and Fibonacci's between the
+  blocks of their invariants.
+* **The circle**: at R² = p/q the sum is taken to its class's lightest (§19).
+* **The orbifold**: cos a × cos b = cos(a + b) + cos(a − b), a neutral one being 𝟙 or ∂X∂̄X; ∂X∂̄X exchanges σ and
+  τ; a cosine takes σ to σ or τ; and σ × σ makes 𝟙 and every cosine. At R² = p/q those are finitely many
+  classes, each as often. At any other radius they never end and a perfectly sharp strike would go up for
+  ever, so the strike's width counts: the share of (m, n) is q^Δ, with q the nome of the cross ratio
+  x = e^(−4πτ), τ the Probe time in periods of the Ring note (the correlator of four twist fields is the
+  circle's partition function on the torus that covers the ring twice: Zamolodchikov; Dixon, Friedan,
+  Martinec and Shenker). A shorter Probe time answers higher.
+
+The checks (`test/2dcft-tests.mjs`): Verlinde's formula with the model's S, for every pair of keys, m = 3 to 8; the
+long run above, in twenty other theories, against their S matrices and characters; E₆ and E₈ between their
+blocks; the circle's charges at R and at 1/R; the orbifold at √2 against two Ising models and at 1 against
+the circle at 2, two ways of naming one theory; near √2, ε's share of σ × σ against (1 − √(1 − x))/2, Ising's
+in closed form; and the engine's own answers over 900 strikes.
+
+**Within** brings an answer down by whole octaves to so many over the lightest primary's note (and one
+over 4 kHz in any case). A new theory, or Panic, empties the ring to 𝟙.
+
 ## What to listen for
 
 The demos in `examples/2dcft/`:
@@ -1591,7 +1667,8 @@ native/instruments/2dcft/             the physics in C++: the massive free fermi
                                       circle gauged part of the way (2dcft-gauge), the
                                       generic theory of any c (2dcft-generic), the probe
                                       Λ (2dcft-lambda), the Primaries keyboard's keys
-                                      (2dcft-keys) and the engine (2dcft-engine), for the
+                                      (2dcft-keys), what two primaries fuse into
+                                      (2dcft-fusion) and the engine (2dcft-engine), for the
                                       plugins and the WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
@@ -1608,6 +1685,16 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   algebras are not built, so their keys are their Virasoro primaries, 48 of them; a rational
   radius is one within a part in a million of p/q with 2pq ≤ 128. In the plugins the keys past
   the last play nothing, as on the site, but the plugins' window does not yet name or dim them.
+
+* **Fusion draws from the primaries on the keyboard.** The model lists a theory's 48 lightest, and where a
+  strike can make heavier ones the odds are shared among those listed (where none is, the ring holds the
+  one struck). Its odds are a sharp strike's, but for the orbifold's twist fields off the rational radii:
+  a strike of a width would favour the lighter outcomes a little. On E₇ (m = 17 and 18) they are
+  approximate: some of its fields have a label that is no exponent of the graph, whose constant is taken
+  as SU(2)'s, and the odds come to between 0.6 and 1.7 before they are made to add up to 1. T, O and I
+  and the generic theory give no answer: their rules are not built. The ring's answer is heard cold or
+  warm as its key's strike is, and the state it is left in is that primary alone, with none of its
+  descendants, as if it had cooled.
 
 * **The generic theory is its vacuum and its S image, nothing else.** Its continuum's spins
   h − h̄ = P² − P̄² are not whole numbers, so it is not invariant under T (τ → τ + 1) and is no
@@ -1834,6 +1921,10 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1007/JHEP08(2017)075](https://doi.org/10.1007/JHEP08(2017)075): Z(β + it), the
   partition function continued to complex temperature, whose energy-weighted form is this sound's
   autocorrelation.
+* Al. B. Zamolodchikov, "Conformal scalar field on the hyperelliptic curve and critical Ashkin–Teller
+  multipoint correlation functions", *Nucl. Phys. B* 285, 481–503 (1987),
+  [doi:10.1016/0550-3213(87)90350-6](https://doi.org/10.1016/0550-3213(87)90350-6): four twist fields as
+  the circle's partition function on a torus, the odds of what σ × σ makes in Fusion (§21).
 * L. Dixon, D. Friedan, E. Martinec and S. Shenker, "The conformal field theory of orbifolds",
   *Nucl. Phys. B* 282, 13–73 (1987),
   [doi:10.1016/0550-3213(87)90676-6](https://doi.org/10.1016/0550-3213(87)90676-6): the twist
@@ -1889,6 +1980,12 @@ lines. A probe's rings are trimmed the same way.
   300, 360–376 (1988), [doi:10.1016/0550-3213(88)90603-7](https://doi.org/10.1016/0550-3213(88)90603-7):
   the fusion numbers from the S-matrix, N_ab^c = Σ_j S_aj S_bj S_cj/S₀ⱼ, which Cardy (below) showed
   count the open strings between two of his branes.
+* G. Moore and N. Seiberg, "Polynomial equations for rational conformal field theories", *Phys. Lett. B*
+  212, 451–460 (1988), [doi:10.1016/0370-2693(88)91796-0](https://doi.org/10.1016/0370-2693(88)91796-0):
+  the crossing matrices F and their relations, from which a strike's odds in Fusion follow (§21).
+* V. B. Petkova and J.-B. Zuber, "On structure constants of sl(2) theories", *Nucl. Phys. B* 438,
+  347–372 (1995), [arXiv:hep-th/9410209](https://arxiv.org/abs/hep-th/9410209): the D and E series'
+  structure constants over the A series', from the graph's eigenvectors (§21).
 * J. L. Cardy, "Boundary conditions, fusion rules and the Verlinde formula", *Nucl. Phys. B* 324,
   581–596 (1989), [doi:10.1016/0550-3213(89)90521-X](https://doi.org/10.1016/0550-3213(89)90521-X):
   boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel,
@@ -1984,6 +2081,10 @@ We know of no earlier instrument made from a conformal field theory. A line spec
 sines with random phases is the oldest additive synthesis; Forte's [Hydrogen Lamp](../hydrogen/)
 does it with an atom's lines.
 
+* D. Tepfer, *Natural Machines* (2019,
+  [NPR's Tiny Desk](https://www.npr.org/2019/08/29/754542733/dan-tepfer-tiny-desk-concert)):
+  improvisations with a computer-driven piano that answers each note by a rule, an octave up or inverted
+  about the middle of the keyboard: where the idea of a dialogue (§21) comes from.
 * M. Blencowe, M. Casey and K. Tan, "Notes on Quantum Soundscapes and Music" (2025),
   [arXiv:2504.04624](https://arxiv.org/abs/2504.04624): measured power spectra of mechanical
   oscillators near their quantum ground state, played back as sound with random phases.
