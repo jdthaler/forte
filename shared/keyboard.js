@@ -74,12 +74,13 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     for (const fn of listeners) fn(wLo, wHi);
   }
 
-  // a key's name, and dimmed when it has none (kb.names)
+  // a key's name, and dimmed when it has none (kb.names); a name wider than its key goes on to another line before a
+  // /, + or ± (13/12±, W+W̄)
   function named(m, el) {
     let n = el.querySelector('.n-label');
     const text = nameMap?.get(m) ?? '';
     if (text && !n) { n = document.createElement('span'); n.className = 'n-label'; el.appendChild(n); }
-    if (n) n.textContent = text;
+    if (n) n.textContent = text.replace(/(?<=.)(?=[/+±])/gu, '\u200b');
     el.classList.toggle('mute', !!nameMap && !nameMap.has(m));
   }
 

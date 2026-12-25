@@ -119,9 +119,11 @@ kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 .bk.focus { box-shadow: inset 0 -4px 0 var(--accent-2); }
 .wk .c-label { position: absolute; bottom: 18px; color: #8a8a85; font-size: 9px; }
 /* what a key plays, where its keys are not all notes (keyboard.js names), and a key that plays nothing, dimmed */
-.wk .n-label, .bk .n-label { position: absolute; left: 0; right: 0; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 600; pointer-events: none; }
-.wk .n-label { bottom: 32px; color: #2f6f5e; font-size: 10px; }
+.wk .n-label, .bk .n-label { position: absolute; left: 0; right: 0; text-align: center; overflow: hidden; padding-top: 3px; line-height: 1.05; font-weight: 600; pointer-events: none; }
+.wk .n-label { top: calc(62% - 2px); color: #2f6f5e; font-size: 10px; } /* (just under the black keys, its C's label under it) */
+.wk:has(.n-label) .c-label { bottom: min(18px, calc(38% - 24px)); }
 .bk .n-label { bottom: 16px; color: #e6e6e1; font-size: 9px; }
+.bk.down .n-label { color: #000; }
 .wk.mute { background: #c4c4bf; }
 .bk.mute { background: #3a3a3e; }
 /* a key held down that plays nothing (keyboard.js silent): hatched and outlined, not lit, with its note's name;
