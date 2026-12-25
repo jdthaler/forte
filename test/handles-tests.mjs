@@ -53,6 +53,8 @@ test('how far a choice is', () => {
   assert.equal(distance({ x: 0, y: 0 }, 30, 40), Infinity, 'out of reach');
   assert.equal(distance({ x: 0, y: 0, r: 60 }, 30, 40), 50, 'a big one reaches further');
   assert.equal(distance({ seg: [0, 0, 100, 0] }, 50, 4), 10, 'a line gives way to a point on it by 6 px');
+  assert.equal(distance({ band: [50, 50, 20, 30] }, 50, 75), 0, 'on a ring drawn round a point');
+  assert.equal(distance({ band: [50, 50, 20, 30] }, 50, 60), Infinity, 'inside it');
 });
 
 test('a ring is taken before what it is on, a point before its line, an area last', () => {
@@ -85,6 +87,37 @@ test('a drag moves the control with the pointer, wherever on the ring it took ho
   assert.equal(v.P.strike, 0.5, 'let go');
   v.send('dblclick', 200, 50);
   assert.equal(v.P.strike, 0.1, 'a double click: its default');
+});
+
+test('a view that fits its scale holds it still while a ring is dragged', () => {
+  const x = (P, top) => (200 * P.strike) / top; // the ring always at the same place, whatever its value
+  const fitted = (h, P) => { const top = h.steady('top', 2 * P.strike); h.handle({ x: x(P, top), y: 50, params: ['strike'], set: (px) => ({ strike: (px * top) / 200 }) }); };
+  const v = view(fitted), at = () => v.canvas.handles.list()[0].x;
+  assert.equal(at(), 100);
+  v.send('pointerdown', 100, 50);
+  v.send('pointermove', 150, 50);
+  assert.equal(v.P.strike, 0.15);
+  assert.ok(Math.abs(at() - 150) < 1e-9, 'under the pointer');
+  v.send('pointermove', 200, 50);
+  v.send('pointermove', 150, 50);
+  assert.equal(v.P.strike, 0.15, 'and back again to the same value');
+  v.send('pointerup', 150, 50);
+  assert.equal(at(), 100, 'fitted again once it is let go');
+  v.send('pointerdown', 100, 50);
+  v.send('pointermove', 900, 50);
+  assert.equal(v.P.strike, 0.3, 'no farther than the picture’s edge');
+  v.send('pointerup', 900, 50);
+});
+
+test('a view that draws only on a change is woken for its hands, and rests after', () => {
+  const v = view(bar), awake = () => v.canvas.handles.awake();
+  assert.equal(awake(), true, 'at first');
+  v.send('pointerdown', 40, 50);
+  assert.equal(awake(), true, 'held');
+  v.send('pointerup', 40, 50);
+  v.send('pointerleave', 300, 50);
+  assert.equal(awake(), true, 'once more, to take the ring’s glow away');
+  assert.equal(awake(), false, 'then at rest');
 });
 
 test('a press in its area puts the ring there; a finger only when it taps', () => {

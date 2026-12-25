@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './ondes-instrument.js';
 import { wasmModel } from './ondes-wasm.js';
 import { tunedFreq } from '../../shared/tuning.js';
@@ -128,20 +129,22 @@ animate((t) => {
 
 // The diffuseurs: the springs', the tam-tam's and the palme's lines on a log axis, the note's harmonics below.
 const F_LO = 30, F_HI = 8000;
+const rowHands = handles(shell, $('#diffuseurs'));
 animate(() => {
   const cv = $('#diffuseurs');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  rowHands.begin(ctx);
   const P = shell.P, { f } = note(P);
   const padL = 64, padR = 8, padB = 16;
   const X = (x) => padL + ((w - padL - padR) * Math.log(x / F_LO)) / Math.log(F_HI / F_LO);
   ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   for (const x of [50, 100, 200, 500, 1000, 2000, 5000]) { ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), h - padB); ctx.stroke(); ctx.fillText(x >= 1000 ? `${x / 1000}k` : `${x}`, X(x), h - 4); }
   const rows = [
-    { name: 'springs', level: P.dR, lines: springLines() },
-    { name: 'tam-tam', level: P.dM, lines: gongLines(P.gongD / 100) },
-    { name: 'palme', level: P.dPalme, lines: Array.from({ length: model.PALME }, (_, i) => ({ f: tunedFreq(P, 57 + i), a: 1 })) },
+    { name: 'springs', id: 'dR', level: P.dR, lines: springLines() },
+    { name: 'tam-tam', id: 'dM', level: P.dM, lines: gongLines(P.gongD / 100) },
+    { name: 'palme', id: 'dPalme', level: P.dPalme, lines: Array.from({ length: model.PALME }, (_, i) => ({ f: tunedFreq(P, 57 + i), a: 1 })) },
   ];
   const rowH = (h - padB) / (rows.length + 1);
   const harm = [];
@@ -158,6 +161,7 @@ animate(() => {
       ctx.beginPath(); ctx.moveTo(X(l.f), y0); ctx.lineTo(X(l.f), y1); ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    rowHands.choice({ box: [2, y0, w - padR, y1], params: [r.id], set: () => ({ [r.id]: r.level > 0 ? 0 : shell.DEFAULTS[r.id] || 0.5 }) });
   });
   const y0 = rows.length * rowH + 4, y1 = h - padB - 2;
   ctx.fillStyle = css('--text'); ctx.fillText('note', 4, (y0 + y1) / 2 + 3);

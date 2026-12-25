@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './cuore-instrument.js';
 import { wasmModel } from './cuore-wasm.js';
@@ -86,13 +87,15 @@ function update() {
 
 // The pulses: the thermistor's voltage off its rest (µV, as the bolometer gives it), in the
 // crystal's time, with the proportional answer dashed.
+const pulseHands = handles(shell, $('#pulse'));
 animate(() => {
   const { ctx, w, h } = fit($('#pulse'));
   ctx.clearRect(0, 0, w, h);
+  pulseHands.begin(ctx);
   if (!view) return;
   const { x, lin, span } = view;
   const x0 = 46, x1 = w - 10, y0 = 12, y1 = h - 22;
-  const hi = Math.max(1e-12, ...x, ...lin) * 1.1, lo = Math.min(0, ...x) * 1.1;
+  const [lo, hi] = pulseHands.steady('volts', [Math.min(0, ...x) * 1.1, Math.max(1e-12, ...x, ...lin) * 1.1]);
   const X = (i) => x0 + (i / (x.length - 1)) * (x1 - x0), Y = (v) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0);
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke();
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath();
@@ -103,6 +106,9 @@ animate(() => {
   ctx.fillText(`${sig(hi / 1.1 * 1e6, 2)} µV`, 2, Y(hi / 1.1) + 3);
   ctx.fillText('0', x0 - 12, Y(0) + 3);
   ctx.fillText(`seconds in the crystal’s time: 0 – ${sig(span, 2)}`, x0, h - 6);
+  // the pulse in proportion, whose height is the energy's
+  const peak = lin.reduce((m, v, i) => (v > lin[m] ? i : m), 0);
+  if (lin[peak] > 0) pulseHands.handle({ x: X(peak), y: Y(lin[peak]), params: ['energy'], cursor: 'ns-resize', set: (_, y) => ({ energy: (shell.P.energy * (lo + ((y1 - y) * (hi - lo)) / (y1 - y0))) / lin[peak] }) });
 }, $('#pulse'));
 
 // The bolometer: the crystal, its thermistor and heater, its clips and frame, and the bias

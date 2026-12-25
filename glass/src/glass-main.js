@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './glass-instrument.js';
 import { wasmModel, MIC, TRACE } from './glass-wasm.js';
 
@@ -133,35 +134,42 @@ function drawBowl() {
 }
 
 // Slip speed under the finger (glass minus skin), last TRACE samples.
+const slipHands = handles(shell, $('#contact'));
 function drawContact() {
   const { ctx, w, h } = fit($('#contact'));
   ctx.clearRect(0, 0, w, h);
+  slipHands.begin(ctx);
   const st = state && state.key === focus ? state : null;
   const padL = 34, padB = 16, y0 = h - padB - 4, top = 8;
   const V = phys.rimSpeed(focus, shell.P.speed);
   let vmax = 1.6 * V;
   if (st) for (let i = 0; i < TRACE; i++) vmax = Math.max(vmax, Math.abs(st.trS[i]) * 1.05);
+  vmax = slipHands.steady('speed', vmax);
   const X = (i) => padL + ((w - padL - 6) * i) / (TRACE - 1), Y = (v) => y0 - ((y0 - top) * v) / vmax;
   ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right';
   for (const v of [0, V]) { ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w - 6, Y(v)); ctx.stroke(); ctx.fillText(v ? 'V' : '0', padL - 4, Y(v) + 3); }
   ctx.textAlign = 'center'; ctx.fillText('21 ms', w / 2, h - 3);
-  if (!st || !st.touch) { $('#contact-read').textContent = 'finger lifted'; return; }
+  const speedRing = () => slipHands.handle({ x: w - 14, y: Y(V), params: ['speed'], cursor: 'ns-resize', set: (_, y) => ({ speed: (shell.P.speed * (vmax * (y0 - y))) / (y0 - top) / V }) });
+  if (!st || !st.touch) { $('#contact-read').textContent = 'finger lifted'; speedRing(); return; }
   let sticks = 0;
   ctx.fillStyle = 'rgba(125,220,154,0.18)';
   for (let i = 0; i < TRACE; i++) if (st.trS[i] === 0) { sticks++; ctx.fillRect(X(i) - 0.5, top, (w - padL) / TRACE + 1, y0 - top); }
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.beginPath();
   for (let i = 0; i < TRACE; i++) { const x = X(i), y = Y(st.trS[i]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
   ctx.stroke(); ctx.lineWidth = 1;
+  speedRing();
   $('#contact-read').textContent = `${st.N.toFixed(2)} N · stuck ${((100 * sticks) / TRACE).toFixed(0)} % of the time`;
 }
 
 // Narrow-band view around the (2,0) doublet: live long FFT and the model's lines.
+const zoomHands = handles(shell, $('#zoom'));
 function drawZoom() {
   const { ctx, w, h } = fit($('#zoom'));
   ctx.clearRect(0, 0, w, h);
+  zoomHands.begin(ctx);
   if (!model) return;
   const m2 = model.modes[0], rot = shell.P.speed, lines = phys.freeLines(m2, rot);
-  const span = Math.max(4, 1.6 * Math.max(...lines.map((l) => Math.abs(l.f - m2.f))), 1.2 * (m2.f2 - m2.f1));
+  const span = zoomHands.steady('span', Math.max(4, 1.6 * Math.max(...lines.map((l) => Math.abs(l.f - m2.f))), 1.2 * (m2.f2 - m2.f1)));
   const fLo = m2.f - span, fHi = m2.f + span, padL = 30, padB = 16, top = 6;
   const X = (f) => padL + ((w - padL - 6) * (f - fLo)) / (fHi - fLo), Y = (d) => top + ((h - padB - top) * (-20 - d)) / 80;
   ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -185,6 +193,9 @@ function drawZoom() {
     }
     ctx.stroke(); ctx.globalAlpha = 1;
   }
+  // the upper member, pulled away from the note or back to it
+  const perCent = shell.P.split > 0 ? (m2.f2 - m2.f1) / shell.P.split : (m2.f * Math.LN2) / 1200; // Hz of split per cent of it
+  zoomHands.handle({ x: X(m2.f2), y: top + 14, params: ['split'], cursor: 'ew-resize', set: (x) => ({ split: (2 * (fLo + ((x - padL) * (fHi - fLo)) / (w - padL - 6) - m2.f)) / perCent }) });
   $('#zoom-read').textContent = `split ${(m2.f2 - m2.f1).toFixed(2)} Hz · a free pattern sweeps past a fixed ear at ${(4 * (1 - m2.bryan) * rot).toFixed(2)} Hz`;
 }
 

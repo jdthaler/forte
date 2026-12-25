@@ -1,5 +1,7 @@
 // ringdown-viz.js — QNM plane, Kerr cross-section, strain / spectrum.
 
+import { spinFromU } from './ringdown-params.js';
+
 function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function fit(cv) {
   const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
@@ -14,20 +16,21 @@ export const L_COLORS = { 2: '#7cc0ff', 3: '#ffb35a', 4: '#8fe38f' };
 
 // A canvas view that redraws only when it has changed and is visible: data
 // changes call touch(); size changes (including being shown again from the
-// Views menu) are caught by a ResizeObserver. Subclasses or owners set draw().
+// Views menu) are caught by a ResizeObserver, and its hands (shared/handles.js) wake it. Subclasses or owners set draw().
 export class Lazy {
-  constructor(canvas) {
-    this.cv = canvas; this.dirty = true;
+  constructor(canvas, hands = null) {
+    this.cv = canvas; this.hands = hands; this.dirty = true;
     if (globalThis.ResizeObserver) new ResizeObserver(() => { this.dirty = true; }).observe(canvas);
   }
   touch() { this.dirty = true; }
-  frame() { if (this.dirty && this.cv.offsetParent !== null) { this.dirty = false; this.draw(); } }
+  frame() { const due = this.hands?.awake() || this.dirty; if (due && this.cv.offsetParent !== null) { this.dirty = false; this.draw(); } }
 }
 
 // ---------------------------------------------------------------------------
-export function drawPlane(cv, bank, a, excited) {
+export function drawPlane(cv, bank, a, excited, hands) {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   const muted = css('--muted'), grid = css('--grid');
   const padL = 46, padR = 10, top = 8, bot = h - 22;
   const xMax = 2.1, yMax = 0.75;
@@ -76,12 +79,20 @@ export function drawPlane(cv, bank, a, excited) {
     ctx.fillText(`(${e.l},${e.m},${e.n})`, X(o.re) + r + 3, Y(-o.im) + (e.n ? 10 : -4));
   }
   ctx.lineWidth = 1;
+  // the fundamental, (2, 2, 0), pulled along its line: the spin whose place on it is nearest the pointer
+  const at = (spin) => { const o = bank.omega(2, 2, 0, spin); return [X(o.re), Y(-o.im)]; }, [x, y] = at(a);
+  hands.handle({ x, y, params: ['spinU'], set: (px, py) => {
+    let best = 0, near = Infinity;
+    for (let u = 0; u <= 6; u += 0.02) { const [qx, qy] = at(spinFromU(u)), d = Math.hypot(qx - px, qy - py); if (d < near) { near = d; best = u; } }
+    return { spinU: best };
+  } });
 }
 
 // ---------------------------------------------------------------------------
-export function drawKerr(cv, a, iotaDeg) {
+export function drawKerr(cv, a, iotaDeg, hands) {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  hands.begin(ctx);
   const muted = css('--muted');
   const cx = w * 0.42, cy = h / 2, sc = (h * 0.44) / 2.3;
   const curve = (rOf, close = true) => {
@@ -118,6 +129,8 @@ export function drawKerr(cv, a, iotaDeg) {
   ctx.fillStyle = 'rgba(177,140,255,0.9)'; ctx.fillText('- - ergosphere', lx, 32);
   ctx.fillStyle = '#ff6b6b'; ctx.fillText('• ring singularity', lx, 46);
   ctx.fillStyle = muted; ctx.fillText('↑ spin axis', lx, 60);
+  const l = Math.min(L, h / 2 - 11);
+  hands.handle({ x: cx + l * Math.sin(io), y: cy - l * Math.cos(io), params: ['inclination'], set: (x, y) => ({ inclination: (Math.atan2(Math.max(0, x - cx), cy - y) * 180) / Math.PI }) });
 }
 
 // ---------------------------------------------------------------------------

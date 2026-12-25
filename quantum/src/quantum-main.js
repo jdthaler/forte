@@ -4,6 +4,7 @@
 
 import { createShell, noteName, toast } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, fMax as fMaxAt } from './quantum-instrument.js';
 import { WELLS, density } from './quantum-waves.js';
 import { wasmModel } from './quantum-wasm.js';
@@ -156,6 +157,7 @@ function drawCarpet() {
 
 // ---- the well: V(x), |ψ|² now, the levels and |cₙ|² --------------------------------
 const wellBuf = { d: null };
+const wellHands = handles(shell, $('#well'));
 function drawWell() {
   ensure();
   const cv = $('#well');
@@ -165,7 +167,9 @@ function drawWell() {
   const ladder = Math.max(40, Math.min(110, 0.24 * w)), padL = 8, padB = 16, pw = Math.max(10, w - ladder - padL - 10), ph = Math.max(10, h - padB - 6);
   const rows = Math.max(16, Math.min(400, Math.floor(pw)));
   if (!wellG || wellG.ys.length !== rows) { wellG = model.waveGrid(pk, shell.P, rows); wellBuf.d = new Float64Array(rows); wellBuf.ref = densityRef(wellG); }
-  const G = wellG, [E0, E1] = G.Erange, ys = G.ys;
+  wellHands.begin(ctx);
+  // (a Morse well's depth, in these units, moves with the packet's height in it: held still as a share of the depth)
+  const G = wellG, ys = G.ys, E0 = G.Erange[0], E1 = G.D ? wellHands.steady('top', G.Erange[1] / G.D) * G.D : G.Erange[1];
   const X = (i) => padL + ((i + 0.5) / rows) * pw, Y = (E) => 6 + ph * (1 - (E - E0) / (E1 - E0));
   // the potential
   ctx.strokeStyle = css('--muted'); ctx.lineWidth = 1.5; ctx.beginPath();
@@ -192,6 +196,7 @@ function drawWell() {
   ctx.lineTo(X(rows - 1), base); ctx.closePath();
   ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;
   ctx.strokeStyle = css('--accent'); ctx.stroke();
+  if (G.D) wellHands.handle({ x: padL + pw - 10, y: Y(shell.P.eta * G.D), params: ['eta'], cursor: 'ns-resize', set: (_, y) => ({ eta: (((6 + ph - y) / ph) * E1) / G.D }) });
   // ladder: the packet's levels, |cₙ|² as bars (its own, zoomed energy axis)
   const lx = padL + pw + 10, lw = Math.max(10, ladder - 4), nN = pk.ns.length, Ea = pk.E[0], Eb = pk.E[nN - 1];
   const LY = (E) => 6 + ph * (1 - (Eb === Ea ? 0.5 : 0.04 + 0.92 * (E - Ea) / (Eb - Ea)));
@@ -207,8 +212,9 @@ function drawWell() {
 }
 
 // ---- autocorrelation, with the revival fractions marked ------------------------------
+const acHands = handles(shell, $('#autocorr'));
 function computeAC(width) {
-  const Trev = pk.Trev, span = !Number.isFinite(Trev) ? 1.5 : Math.max(2.25 * Trev, Number.isFinite(pk.Tsr) && pk.Tsr / 2 < 24 * Trev ? 0.55 * pk.Tsr : 0);
+  const Trev = pk.Trev, fitted = !Number.isFinite(Trev) ? 1.5 : Math.max(2.25 * Trev, Number.isFinite(pk.Tsr) && pk.Tsr / 2 < 24 * Trev ? 0.55 * pk.Tsr : 0), span = acHands.steady('span', fitted);
   const N = pk.ns.length, p = pk.c.map((c) => c * c), dt = Math.min(pk.Tcl / 8, span / 2000), steps = Math.ceil(span / dt);
   const w = 2 * Math.PI * pk.scale, Tp = Tphi(), deph = Number.isFinite(Tp);
   const re = new Float64Array(N).fill(1), im = new Float64Array(N), cr = new Float64Array(N), ci = new Float64Array(N);
@@ -241,6 +247,7 @@ function drawAC() {
   if (cv.offsetParent === null || !pk) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
+  acHands.begin(ctx);
   const padL = 26, padB = 16, pw = Math.max(10, w - padL - 6), ph = Math.max(10, h - padB - 6), width = Math.max(8, Math.floor(pw));
   if (!ac || ac.width !== width || ac.Tphi !== Tphi()) { ac = computeAC(width); ac.Tphi = Tphi(); }
   const X = (t) => padL + (t / ac.span) * pw, Y = (v) => 6 + ph * (1 - v);
@@ -266,6 +273,7 @@ function drawAC() {
   if (ac.mixed) curve(ac.mixed, css('--accent-2'), 0.7);
   const tau = onsetAt === null ? -1 : now() - onsetAt;
   if (tau >= 0 && tau <= ac.span) { ctx.strokeStyle = css('--text'); ctx.beginPath(); ctx.moveTo(X(tau), 6); ctx.lineTo(X(tau), 6 + ph); ctx.stroke(); }
+  if (shell.P.lock && shell.P.potential !== 'harmonic' && pxRev > 30) acHands.handle({ x: X(pk.Trev), y: Y(0.75), params: ['beats'], cursor: 'ew-resize', set: (x) => ({ beats: (((x - padL) / pw) * ac.span * shell.P.bpm) / 60 }) });
   $('#ac-info').textContent = `0 – ${fmtT(ac.span)}`;
 }
 
