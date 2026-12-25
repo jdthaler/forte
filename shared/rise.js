@@ -20,18 +20,12 @@
 // It writes only when one of those is pressed or moved.
 
 import { createMpe, MEMBER_BEND, slideFrom } from './mpe.js';
-import { FADERS, controllersOf, ccValue, mpeMode, signed } from './midi.js';
+import { FADERS, ccValue, mpeMode, signed } from './midi.js';
 import { IDENTIFY, parse, differences, forForte, faderLights, set as setting, PARAMS } from './rise-sysex.js';
-import { slideOf, EXPRESSION } from './expression.js';
+import { EXPRESSION } from './expression.js';
+import { DIMENSIONS, SLOTS, movePicker, moveReach, pageMoves, says } from './moves.js'; // what each moves here, and the dropdowns that choose it
 
 export const KEYS = 25;                 // a RISE 25's keywave: two octaves, C to C
-export const DIMENSIONS = [
-  ['strike', 'Strike', 'how fast a finger lands: the velocity'],
-  ['glide', 'Glide', 'a finger moving sideways: the note’s own pitch bend'],
-  ['slide', 'Slide', 'a finger moving up and down the key: CC74'],
-  ['press', 'Press', 'pressing into the key: the note’s own pressure'],
-  ['lift', 'Lift', 'how fast a finger leaves: the release velocity'],
-];
 const FLASH = 0.6; // s: Strike and Lift stay lit this long
 
 /**
@@ -120,27 +114,12 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>';
 const BLACK = [1, 3, 6, 8, 10];
 
-// What each dimension does on this instrument, from its descriptor
-function meanings(I, params) {
-  const out = {};
-  const { bend = 0, slide = false, press = false } = I?.mpe ?? {};
-  const wp = I && params.find((p) => p.id === slideOf(I)?.param); // what a slide moves (shared/expression.js)
-  out.strike = I?.strike === false ? 'nothing here' : typeof I?.strike === 'string' ? I.strike : 'how loud, as a key’s velocity';
-  out.glide = !I ? '' : bend && I.glide ? I.glide : press && bend ? `presses the key as the wheel does, up to ${bend} semitones`
-    : bend ? `bends the note alone, up to ±${bend} semitones` : 'nothing here: each note keeps its own pitch';
-  out.slide = !I ? '' : slide && wp ? `${wp.label}, for that note alone, up or down as the finger slides from where it landed` : 'nothing here';
-  out.press = !I ? '' : I.aftertouch ? I.aftertouch : 'nothing here';
-  out.lift = !I ? '' : I.lift ? I.lift : 'nothing here: every note is let go alike'; // (the descriptor's lift, shared/expression.js)
-  if (mpeMode() === 'off') out.glide = out.slide = out.press = 'nothing while MPE is off (its switch is above)';
-  return out;
-}
-
 let panel = null;
 export function risePanel() {
   if (panel) return panel;
   const model = riseModel();
   const inputs = new Map(); // id → name, the Seaboards connected
-  let I = null, params = [], map = {}, meaning = meanings(null, []);
+  const moves = pageMoves(); // what each fader and dimension moves on this page, as the player has it (none on a page of several instruments)
   let folded = false;
   try { folded = JSON.parse(localStorage.getItem(STORE) || '{}').folded === true; } catch { /* storage blocked */ }
 
@@ -159,14 +138,14 @@ export function risePanel() {
   const slab = el('div', 'forte-rise-slab');
   const side = el('div', 'forte-rise-side');
   // each fader a column of lights with its number; the pad a square with a dot; then a legend: what
-  // each of the five moves on this instrument, and where it is
+  // each of the five moves on this instrument (a dropdown: shared/moves.js), and where it is
   const legend = el('div', 'forte-rise-legend');
   const controls = FADERS.map(([n, name], i) => {
     const tag = i < 3 ? String(i + 1) : name.slice(-1);
-    const row = el('div', 'forte-rise-lrow'), label = el('span', 'forte-rise-llabel'), value = el('span', 'forte-rise-lval');
-    row.append(el('b', '', tag), label, value);
+    const row = el('div', 'forte-rise-lrow'), value = el('span', 'forte-rise-lval'), slot = SLOTS.find((s) => s.cc === n).id;
+    row.append(el('b', '', tag), moves ? movePicker(moves, slot) : el('span', 'forte-rise-llabel', 'each instrument’s own'), value);
     legend.append(row);
-    return { n, name, tag, row, label, value };
+    return { n, name, tag, slot, row, value };
   });
   const faders = controls.slice(0, 3).map((c) => {
     const f = el('div', 'forte-rise-fader');
@@ -203,12 +182,13 @@ export function risePanel() {
     const sw = el('input', 'forte-rise-switch'); sw.type = 'checkbox'; sw.hidden = true;
     sw.setAttribute('aria-label', p.label);
     sw.addEventListener('change', () => { document.dispatchEvent(new CustomEvent('forte-switch', { detail: { id: p.id, on: sw.checked } })); sw.blur(); });
-    r.append(el('span', 'forte-rise-dot'), el('b', '', name), meter, val, sw, what);
+    r.append(el('span', 'forte-rise-dot'), el('b', '', name), meter, val, sw);
+    if (moves) r.append(movePicker(moves, id), moveReach(moves, id));
+    r.append(what);
     return { id, r, meter, val, what, sw, p };
   });
   dims.append(...rows.map((x) => x.r));
   let switches = {}; // the page's Expression switches, as the shell last told them (none: no switch here)
-  const offText = (p) => p.hint.slice(p.hint.indexOf('Off:')); // 'Off: …', what the switch off does
   const note = el('p', 'forte-rise-note');
   // its octave and transpose, once read (and every couple of seconds after): the keywave's notes move
   // with its octave buttons, by as much as they move (a note played puts them right, as before)
@@ -233,42 +213,40 @@ export function risePanel() {
   fold.addEventListener('click', () => { setFolded(!folded); fold.blur(); });
   head.addEventListener('click', (e) => { if (folded && !fold.contains(e.target)) setFolded(false); });
 
-  // the instrument's descriptor: what the faders and the pad move, and what each dimension does
-  const slug = document.body.dataset.instrument;
-  if (slug) {
-    import(new URL(`../${slug}/src/${slug}-instrument.js`, import.meta.url).href).then((m) => {
-      I = m.INSTRUMENT; params = (I.groups ?? []).flatMap((g) => g.params); map = controllersOf(I); meaning = meanings(I, params); labels(); request();
-    }, () => { /* a page without a descriptor: the panel shows the RISE alone */ });
-  }
-  const paramOf = (n) => { const c = map[n]; const id = typeof c === 'object' ? c?.param : c; return params.find((p) => p.id === id) ?? null; };
+  const paramOf = (slot) => moves?.byId.get(moves.now(slot)) ?? null;
   const text = (p, v) => {
     if (!p) return '';
-    const x = ccValue(p, v);
+    const P = moves.P(), x = ccValue(p, v, P);
     if (p.type === 'checkbox') return x ? 'on' : 'off';
     if (p.type === 'select') return p.options.find(([o]) => o === x)?.[1] ?? String(x);
-    try { return p.fmt ? String(p.fmt(x)) : String(+x.toPrecision(3)); } catch { return String(x); }
+    try { return p.fmt ? String(p.fmt(x, P)) : String(+x.toPrecision(3)); } catch { return String(x); }
   };
   function labels() {
     for (const c of controls) {
-      const p = paramOf(c.n);
-      c.label.textContent = p ? p.label : 'nothing here';
+      const p = paramOf(c.slot);
       c.row.classList.toggle('none', !p);
       c.row.title = `${c.name} (CC ${c.n})${p ? `: ${p.label}` : ': moves nothing on this instrument'}`;
       if (c.f) c.f.title = c.row.title;
     }
     for (const x of rows) {
-      const has = x.p.id in switches, on = has ? switches[x.p.id] : true;
+      const has = x.p.id in switches && !moves?.takes(x.id), on = has ? switches[x.p.id] : true; // (one with a control chosen for it needs no switch)
       x.sw.hidden = !has; x.sw.checked = on;
       x.sw.title = has ? `${x.p.label}: ${on ? 'on (uncheck to turn it off)' : 'off'}` : '';
       const unheard = mpeMode() === 'off' && ['glide', 'slide', 'press'].includes(x.id); // MPE off: these move nothing
       x.r.classList.toggle('off', !on || unheard);
-      x.what.textContent = on || unheard ? meaning[x.id] ?? '' : offText(x.p);
+      x.what.textContent = unheard ? says({}, [], 'glide') : moves?.says(x.id) ?? '';
     }
   }
   labels();
   document.addEventListener('forte-switches', (e) => { switches = e.detail ?? {}; labels(); });
   // MPE switched on or off (shared/midi.js mpeSwitch): what Glide, Slide and Press do here
-  document.addEventListener('forte-mpe', () => { meaning = meanings(I, params); labels(); request(); });
+  document.addEventListener('forte-mpe', () => { labels(); request(); });
+  // a fader given another control shows where that stands
+  document.addEventListener('forte-moves', (e) => {
+    const c = controls.find((x) => x.slot === e.detail), p = c && paramOf(c.slot);
+    if (c) { if (p && model.cc[c.n] !== undefined) model.cc[c.n] = position(p, moves.P()[p.id]); else delete model.cc[c.n]; }
+    labels(); request();
+  });
   document.dispatchEvent(new Event('forte-switches?')); // the page's switches as they are now
 
   // A preset puts the faders' and the pad's controls somewhere new (shared/shell.js, 'forte-preset'):
@@ -277,7 +255,7 @@ export function risePanel() {
   const position = (p, x) => { // the CC value (0..127) that puts p nearest x (shared/midi.js ccValue)
     let best = 0, gap = Infinity;
     for (let v = 0; v <= 127; v++) {
-      const y = ccValue(p, v), d = typeof x === 'number' && typeof y === 'number' ? Math.abs(p.log ? Math.log(y / x) : y - x) : y == x ? 0 : 1; // eslint-disable-line eqeqeq
+      const y = ccValue(p, v, moves.P()), d = typeof x === 'number' && typeof y === 'number' ? Math.abs(p.log ? Math.log(y / x) : y - x) : y == x ? 0 : 1; // eslint-disable-line eqeqeq
       if (d < gap) { gap = d; best = v; }
     }
     return best;
@@ -285,7 +263,7 @@ export function risePanel() {
   document.addEventListener('forte-preset', (e) => {
     const P = e.detail ?? {};
     let any = false;
-    for (const c of controls) { const p = paramOf(c.n); if (p && P[p.id] !== undefined) { model.cc[c.n] = position(p, P[p.id]); any = true; } }
+    for (const c of controls) { const p = paramOf(c.slot); if (p && P[p.id] !== undefined) { model.cc[c.n] = position(p, P[p.id]); any = true; } }
     if (!any) return;
     if (model.faderMode === 'midi') own.lights(faders.map((x) => model.cc[x.n] ?? 0));
     request();
@@ -304,7 +282,7 @@ export function risePanel() {
     const t = performance.now() / 1000;
     for (const c of controls) {
       const v = model.cc[c.n];
-      c.value.textContent = v === undefined ? '' : text(paramOf(c.n), v);
+      c.value.textContent = v === undefined ? '' : text(paramOf(c.slot), v);
       c.row.classList.toggle('known', v !== undefined);
     }
     for (const x of faders) {
@@ -349,7 +327,7 @@ export function risePanel() {
       else if (n && x.id === 'press') v = Math.min(1, n.press + m.press);
       else if (n && x.id === 'strike') v = n.strike;
       if (x.id === 'glide' || x.id === 'slide') { // from the middle, either way
-        const R = x.id === 'slide' ? 1 : I?.mpe?.bend > 0 ? I.mpe.bend : 12, u = Number.isNaN(v) ? 0 : Math.max(-1, Math.min(1, v / R)) / 2;
+        const R = x.id === 'slide' ? 1 : moves?.I.mpe?.bend > 0 ? moves.I.mpe.bend : 12, u = Number.isNaN(v) ? 0 : Math.max(-1, Math.min(1, v / R)) / 2;
         x.meter.style.setProperty('--from', 0.5 + Math.min(0, u)); x.meter.style.setProperty('--w', Math.abs(u));
       } else x.meter.style.setProperty('--v', Number.isNaN(v) ? 0 : v);
       x.val.textContent = fmtDim(x.id, v);

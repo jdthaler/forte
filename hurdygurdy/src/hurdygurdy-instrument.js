@@ -20,6 +20,7 @@ export const INSTRUMENT = {
   space: 'sustain',                     // Space and CC64: the coup de poignet, held (the engine's setSustain)
   modWheel: 'crank',                    // CC1: the crank's speed
   aftertouch: 'the hand leans into the crank (every string)', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
+  shows: { press: { of: 'newest', at: (x, P) => ({ crank: P.crank * (1 + P.coup * x) }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'a slow lift lets the tangent sag off the string: the pitch slides down to the next stop or the open string', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   mpe: { bend: 1, way: 'up', slide: { param: 'pressure', max: 3 } }, // MPE: the melody's own bend pushes its tangent harder (up only, a semitone at most); its slide presses the chanterelles harder onto the wheel
   glide: 'the tangent pushed harder into the strings: up to a semitone sharp, the players’ vibrato', // what a note's own bend does

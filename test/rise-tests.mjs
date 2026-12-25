@@ -6,7 +6,8 @@
 // Run: node test/rise-tests.mjs
 
 import assert from 'node:assert/strict';
-import { riseModel, DIMENSIONS, KEYS } from '../shared/rise.js';
+import { riseModel, KEYS } from '../shared/rise.js';
+import { DIMENSIONS } from '../shared/moves.js';
 import { FADERS, riseProgram } from '../shared/midi.js';
 import * as sx from '../shared/rise-sysex.js';
 

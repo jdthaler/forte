@@ -16,12 +16,13 @@
 import { INSTRUMENTS, SECTIONS, FORTE_VERSION, byId, trimGain, paramsStore } from '../../shared/registry.js';
 import { createChain, createLimiter, SUM_LIMITER, ringing } from '../../shared/chain.js';
 import { createKeyboard } from '../../shared/keyboard.js';
-import { startMIDI, resumeMIDI, pageMIDI, touched, SOFT_PEDAL, wheelMove, pageMpe, controllersOf, controlled, rangeWarning, shiftOf } from '../../shared/midi.js';
+import { startMIDI, resumeMIDI, pageMIDI, touched, SOFT_PEDAL, wheelMove, pageMpe, controlled, rangeWarning, shiftOf } from '../../shared/midi.js';
 import { connectQuality, qualityControl, cpuReadout } from '../../shared/quality.js';
 import { showLatency } from '../../shared/latency.js';
 import { complete, pick, presetParams } from '../../shared/presets.js';
 import { presetOptions } from '../../shared/dropdown.js';
 import { withExpression, slideOf } from '../../shared/expression.js';
+import { createMoves } from '../../shared/moves.js';
 import { controlOwns, unfocus } from '../../shared/focus.js';
 import { SpectrumView, SpectrogramView, animate, fit, css } from '../../shared/views.js';
 import { MAX_PARTS, KEYS, OCTAVES, LEVEL, VOLUME, STORE, COMBINATIONS, noteName, part, label, routed, describe, restore } from './combine-params.js';
@@ -119,8 +120,10 @@ async function load(s) {
     const P = settingsOf(s, s.preset);
     if (P) s.P = P; else s.preset = 'own';
   }
-  s.mpe = pageMpe({ post: (m) => post(s, m), params: () => s.P, slide: slideOf(I), groups: I.groups });
-  s.ccs = controllersOf(I);
+  // what its faders and MPE move, as the player chose on its own page (shared/moves.js)
+  s.moves = createMoves({ I, P: () => (I.console ? { ...s.P, ...I.console.get(s.P) } : s.P), changed: () => send(s) });
+  s.mpe = pageMpe({ post: (m) => post(s, m), params: () => s.P, slide: slideOf(I), groups: I.groups, moves: s.moves });
+  s.ccs = s.moves.map;
   refreshControllers();
   if (ctx) wake(s);
 }
@@ -146,9 +149,9 @@ async function wake(s) {
     s.gain.gain.value = dB(s.level);
     s.gain.connect(bus);
     s.chain = createChain(ctx, node, s.I.chain || {}, s.gain);
-    s.chain.apply(s.P, trimGain(s.id));
+    s.chain.apply(s.moves.apply(s.P), trimGain(s.id));
     s.unquality = connectQuality(node, { toast });
-    node.port.postMessage({ type: 'params', P: { ...s.P } });
+    node.port.postMessage({ type: 'params', P: { ...s.moves.apply(s.P) } });
     if (s.I.space === 'sustain') node.port.postMessage({ type: 'sustain', value: s.pedal });
     s.node = node;
     for (const m of s.queue.splice(0)) node.port.postMessage(m);
@@ -169,9 +172,16 @@ function dispose(s) {
 function setParams(s, P, swap = false) {
   s.P = P;
   if (swap) s.wheel = null; // the mod wheel starts from the preset's value (shared/midi.js wheelMove)
-  post(s, { type: 'params', P: { ...P }, ...(swap && { swap }) }); // swap: a preset's change, faded across (shared/worklet.js)
-  if (s.chain) s.chain.apply(P, trimGain(s.id));
+  s.moves?.rest();
+  send(s, swap);
   save();
+}
+// its settings as they are played, with what MPE has moved, moved (shared/moves.js); swap: a preset's change,
+// faded across (shared/worklet.js)
+function send(s, swap = false) {
+  const P = s.moves ? s.moves.apply(s.P) : s.P;
+  post(s, { type: 'params', P: { ...P }, ...(swap && { swap }) });
+  if (s.chain) s.chain.apply(P, trimGain(s.id));
 }
 // a control (a MIDI controller's) moved a part's settings: its menu and the page's name no preset now
 function moved(s) {
@@ -222,9 +232,10 @@ function refreshControllers() {
 
 // ---- notes --------------------------------------------------------------------------------------------
 // a part's note: own is the note's own expression (MPE), posted just before it
-function down(s, key, vel, own) {
+function down(s, key, vel, own, hard) { // hard: the strike, 0…1, where vel is in the engine's units
   s.latched.delete(key);
   s.sounding.set(key, (s.sounding.get(key) || 0) + 1);
+  s.moves.strike(key, hard); s.moves.flush();
   for (const m of s.mpe.strike(key, own)) post(s, m);
   post(s, { type: 'noteOn', key, velocity: vel });
 }
@@ -233,6 +244,7 @@ function up(s, key, velocity) {
   if (n > 0) { s.sounding.set(key, n); return; }
   if (n < 0) return;
   s.sounding.delete(key);
+  s.moves.lift(key, velocity);
   if (s.I.space === 'hold' && s.sustain) { s.latched.add(key); return; }
   post(s, { type: 'noteOff', key, velocity });
 }
@@ -246,10 +258,10 @@ function pedal(s, at) {
   if (s.I.space === 'hold' && !on) { for (const k of s.latched) post(s, { type: 'noteOff', key: k }); s.latched.clear(); }
 }
 // how hard: as each instrument's own page would play it
+const hardness = (s, from, value) => (from === 'midi' ? touched(value) * (s.soft ? SOFT_PEDAL : 1) : from === 'screen' ? 0.2 + 0.8 * value : 0.75);
 function velocityOf(s, from, value) {
-  const I = s.I, mv = (v) => (I.midiVelocity ? I.midiVelocity(v) : v);
-  if (from === 'midi') return mv(touched(value) * (s.soft ? SOFT_PEDAL : 1));
-  if (from === 'screen') return mv(0.2 + 0.8 * value);
+  const I = s.I, v = hardness(s, from, value);
+  if (from === 'midi' || from === 'screen') return I.midiVelocity ? I.midiVelocity(v) : v;
   return s.P.velocity ?? I.keyVelocity ?? 0.75;
 }
 
@@ -276,7 +288,7 @@ function noteOn(src, key, from, value, decoded = null) {
       if (moved !== null) toast(rangeWarning(moved, r[0], r[1], { name: nameOf(s.id), ...(from === 'midi' && shiftOf()) }));
       continue;
     }
-    down(s, k, velocityOf(s, from, value), decoded?.get(s)?.with);
+    down(s, k, velocityOf(s, from, value), decoded?.get(s)?.with, hardness(s, from, value));
     list.push([s, k]);
   }
   held.set(src, list);
@@ -308,12 +320,18 @@ function panic() {
   held.clear(); lit.clear(); mute.clear();
   for (const s of parts) {
     s.sounding.clear(); s.latched.clear(); s.soft = false;
+    s.moves?.panic();
     if (s.I && s.pedal && s.I.space === 'sustain') post(s, { type: 'sustain', value: 0 });
     s.sustain = false; s.pedal = 0;
     post(s, { type: 'panic' });
   }
   if (pedalAt) setSustain(false);
   kb?.clearAll();
+}
+
+function press(s, value, key) {
+  s.moves.press(key, value);
+  if (!s.moves.takes('press')) post(s, { type: 'pressure', value, key });
 }
 
 // ---- MIDI: notes by their keys, the rest to every instrument ---------------------------------------------
@@ -340,8 +358,8 @@ function onMIDI(ev) {
         const set = controlled(s.ccs, s.params, s.P, d1, d2, s.ccLast);
         if (set) { setParams(s, { ...s.P, [set[0]]: set[1] }); moved(s); }
       }
-    } else if (cmd === 0xd0) post(s, { type: 'pressure', value: d1 / 127, key: null });
-    else if (cmd === 0xa0) for (const [p, k] of held.get(`midi:${ch}:${d1}`) ?? []) { if (p === s) post(s, { type: 'pressure', value: d2 / 127, key: k }); }
+    } else if (cmd === 0xd0) press(s, d1 / 127, null);
+    else if (cmd === 0xa0) for (const [p, k] of held.get(`midi:${ch}:${d1}`) ?? []) { if (p === s) press(s, d2 / 127, k); }
     else if (cmd === 0xe0) post(s, { type: 'bend', value: Math.max(-1, ((d2 << 7) + d1 - 8192) / 8191) });
   }
 }
