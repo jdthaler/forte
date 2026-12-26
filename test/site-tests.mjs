@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFil
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
+import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE, THEMES } from '../shared/registry.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
@@ -317,6 +317,33 @@ test('ids are unique slugs; sections and accents are valid', () => {
     assert.ok(SECTIONS.some((s) => s.id === i.section), `${i.id}: section ${i.section}`);
     assert.match(i.accent, /^#[0-9a-f]{6}$/i, i.id);
     assert.ok(i.name && i.tagline && i.physics, i.id);
+  }
+});
+test('every page has its instrument\'s theme: said on its body, and its stylesheet the last', () => {
+  for (const i of [...ready, TEMPLATE]) {
+    assert.ok(THEMES[i.theme], `${i.id}: theme ${i.theme}`);
+    const page = i === TEMPLATE ? 'docs/template/index.html' : `${i.id}/index.html`, html = read(page);
+    assert.match(html, new RegExp(`<body data-instrument="${i.id}" data-theme="${i.theme}"`), `${page}: its body says data-theme="${i.theme}"`);
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
+    assert.match(sheets.at(-1), new RegExp(`/shared/themes/${i.theme}\\.css$`), `${page}: its theme is the last stylesheet`);
+    assert.equal(sheets.filter((s) => s.includes('/themes/')).length, 1, `${page}: one theme`);
+  }
+});
+test('a theme brings the files it names, touches themed pages only, and keeps a slider\'s fill and marks', () => {
+  for (const t of Object.keys(THEMES)) {
+    const f = `shared/themes/${t}.css`, css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, u] of css.matchAll(/url\((?!["']?data:)["']?([^"')]+)/g)) assert.ok(has(`shared/themes/${u}`), `${f}: ${u} exists`);
+    // every rule is for a themed page, so none leaks if a page ever loads two
+    for (const [, sel] of css.matchAll(/(?:^|[}\n])\s*([^{}@\n]+?)\s*\{/g)) {
+      let flat = sel.replace(':where(body[data-theme])', 'body[data-theme]'); // then without what is in brackets, however deep
+      while (/\([^()]*\)/.test(flat)) flat = flat.replace(/\([^()]*\)/g, '');
+      for (const s of flat.split(',')) assert.match(s, /^\s*body\[data-theme\]/, `${f}: "${sel}" is not keyed on body[data-theme]`);
+    }
+    // a slider keeps its fill up to the cap, and the marks moves.js puts on it
+    for (const [, v] of css.matchAll(/--slot: ([^;]+);/g)) assert.ok(v.includes('var(--fill)'), `${f}: the slot is lit up to the cap`);
+    assert.ok(!/input\[type=range\][^{]*\{[^}]*[^-]background:/.test(css), `${f}: a slider's grounds go through --slot and --scale (shared/layout.css), which keep its marks`);
+    // legends are never capitalised: that turns σ into Σ and ms into MS
+    assert.ok(!/text-transform: uppercase/.test(css), `${f}: no capitals`);
   }
 });
 test('five sections, each with a tab name and at least one ready instrument; ready ones listed first', () => {
