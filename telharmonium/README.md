@@ -35,6 +35,23 @@ melody, with its own stops, line and receivers (to the right); the keys
 below play Manual I, the accompaniment (to the left). In New York the two
 went out on separate lines, which let each be balanced on its own.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Telharmonic Hall, 1906: flute and oboe | the machine that sent concerts down telephone lines in 1906: flute on one manual, oboe on the other |
+| Clarinet: the odd harmonics | only the odd harmonics drawn: a clarinet built from pure tones |
+| The first machine, 1901: play the white keys | the first, smaller machine, with too few shafts for the black keys: stay on the white ones |
+| Tempered thirds on the same stops: they beat | hold a major third in the piano's tuning: it beats |
+| Pierce's just thirds and sevenths: no beats | the same stops with a pure third taken from another shaft: it stands still |
+| At the Café Martin: 2 km of cable down Broadway | the same music after two kilometres of cable under Broadway |
+| Robbing: soft stops, many notes | hold one note and add more: each one takes power from the rest |
+| No ground tone: the ear supplies it (Hope-Jones) | the lowest tone left out, and you hear it all the same |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The pitch-shafts and the alternators
 
 An inductor alternator with T teeth on a shaft turning at Ω revolutions a

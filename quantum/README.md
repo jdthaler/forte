@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/quantum/>
 With **Coherent restrike** on, striking a key again while its packet still rings sends a second,
 phase-locked pulse into the same atom, and the two pulses interfere (Ramsey fringes; see below).
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Square well, revivals on the beat | a particle in a box: the note dissolves, then comes back by itself, in time |
+| Morse molecule: octave echoes at T_rev/4 | a vibrating molecule: the echoes between the beats are an octave up |
+| Rydberg atom: revivals and a super-revival (C3) | an electron far from its atom: play near C3 and hear the note flutter, blur and come back |
+| Bouncing atom on a mirror | an atom bouncing on a mirror under gravity |
+| Harmonic oscillator: never dephases | a particle on a perfect spring never spreads out: one steady tone, to compare |
+| Dotted-eighth echoes at 120 BPM | its echoes set to 120 beats a minute: play in time with them |
+| Fixed n̄: chords revive in polyrhythm | hold a chord: each note comes back at its own speed |
+| Dephasing: no way back | a world that keeps disturbing it: the note never returns |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The state.** A short pump pulse excites a band of levels around n̄:

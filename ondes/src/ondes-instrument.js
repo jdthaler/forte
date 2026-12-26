@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'ondes',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Ondes Martenot (principal and palme)',
+    'Creux on the ribbon, singing into the palme',
+    'Like a theremin: long slides, a wide vibrato',
+    'Palme: the strings ringing',
+    'Résonance: chirping springs behind the note',
+    'Métallique: a bronze halo round every note',
+    'Struck harp: short notes, strings that ring on',
+    'Strong pulling: the low notes buzz',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 latch the keys down: the intensity key stays pressed

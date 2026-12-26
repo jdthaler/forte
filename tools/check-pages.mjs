@@ -245,10 +245,26 @@ async function remembered(tab) {
   return out;
 }
 
-// The Presets menu, on the controls' bar: a preset picked from it plays and stays named by it. Then
-// the keys fold away, leaving their bar, and come back.
+// The Presets menu, on the controls' bar: pressed (or tapped), it opens on the eight picks with the
+// headings folded, and one unfolds; a preset picked from it plays and stays named by it. Then the
+// keys fold away, leaving their bar, and come back.
 async function presetsAndKeys(tab) {
   const out = [];
+  await tab.locator('.forte-presets').scrollIntoViewIfNeeded(CLICK).catch(() => {});
+  const at = await tab.locator('.forte-presets').boundingBox().catch(() => null);
+  if (at) {
+    const x = at.x + at.width / 2, y = at.y + at.height / 2;
+    if (await tab.evaluate(() => matchMedia('(any-pointer: coarse)').matches)) await tab.touchscreen.tap(x, y); else await tab.mouse.click(x, y);
+    await tab.waitForTimeout(150);
+    const MENU = () => { const m = document.querySelector('.forte-dropdown'), n = (q) => [...(m?.querySelectorAll(q) ?? [])].filter((e) => e.checkVisibility()).length; return { picks: n(':scope > .forte-dropdown-option[data-pick]'), under: n('[role=group] > .forte-dropdown-option') }; };
+    const shut = await tab.evaluate(MENU);
+    if (shut.picks !== 8) out.push(`the Presets menu opens on ${shut.picks} picks, not eight`);
+    if (shut.under) out.push('the Presets menu opens with a heading unfolded');
+    await tab.evaluate(() => document.querySelector('.forte-dropdown-fold')?.click());
+    if (shut.picks && !(await tab.evaluate(MENU)).under) out.push('a heading of the Presets menu doesn\'t unfold');
+    await tab.keyboard.press('Escape');
+    if (await tab.evaluate(() => !!document.querySelector('.forte-dropdown'))) out.push('Escape doesn\'t shut the Presets menu');
+  }
   const v = await tab.evaluate(() => [...(document.querySelector('#preset')?.options ?? [])].find((o) => o.value && !o.value.startsWith('__') && !o.disabled)?.value);
   if (v) {
     await tab.locator('#preset').selectOption(v).catch(() => {});

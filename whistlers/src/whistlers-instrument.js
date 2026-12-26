@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'whistlers',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Whistlers at night (Kp 2)',
+    'Slow, crossing glides, like whales',
+    'Echo train: hold the key',
+    'Multi-path: five ducts',
+    'Real travel time: the crack, then the whistler',
+    'Distant storms: long tweeks',
+    'Dawn chorus',
+    'Frogs and crickets: short, crowded chorus',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keeps the receivers open

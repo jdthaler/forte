@@ -41,6 +41,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/abracadabra
 | MIDI | notes, velocity (the magnet's charge), sustain pedal (CC64), **mod wheel = the halo's speed**, MPE (each key's own halo, by CC74) |
 | Touch | as the keys |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| ABRACADABRA-10 cm and a strongly coupled axion | if dark matter is a field, it hums: hold a chord and hear each note swell and fade by chance |
+| A slow magnet: notes that charge up | a magnet that takes a second or two to charge: the notes charge up with it |
+| At the CAST limit: lost in the SQUID's noise | the strength real experiments still allow: there is a note in there, lost in the hiss |
+| A meter-scale toroid at 5 T hears it | the same weak signal in a much bigger magnet: it comes back |
+| The S1 stream: a second line over the swells | a stream of dark matter crossing ours: a second tone, and a beat |
+| The Coma cluster's halo: a band of noise | dark matter moving much faster, as in a cluster of galaxies: the note blurs into noise |
+| Glass harmonica: a cold halo, a slow magnet | slow-moving dark matter: steady tones, like glass |
+| Wind that knows the key | moving so fast that only wind is left, and it still follows the keys |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The axion and the effective current

@@ -24,6 +24,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/clavier/>
 | MIDI | notes, velocity, CC64 = mute bar, **aftertouch = key pressure** (channel or polyphonic), pitch wheel up = press every held key harder |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: key pressure: the tangent presses the string harder |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| D6: both pickups, medium and treble | a rubber tip pins each string to an anvil: the funk keyboard of the 1970s |
+| Funk: upper pickup, brilliant, muted | one pickup, the brightest tab and the mute: play short, choppy chords |
+| Half-muted: a palm barely on the strings | felt barely touching the strings: half note, half thud |
+| Thin: pickups out of phase | the two pickups wired against each other: thin and nasal |
+| Finger bass: soft tab, a touch of mute | play low: the softest tab and a touch of felt |
+| Soft tips: lean on a key and it bends far | press into a held key: the string stretches and the note bends up |
+| No yarn: release rings a minor third down | no yarn to stop the strings: let go of a key and hear a second note, a minor third down |
+| Pickup at half the string: no even partials at C4 | a pickup half way along the string at middle C: the even partials are gone |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The string and its scale.** One steel string per key runs from the

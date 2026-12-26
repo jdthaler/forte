@@ -21,6 +21,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/fortepiano/
 | `Space` | the right knee lever (lifts the dampers) |
 | MIDI | notes, velocity, sustain pedal (CC64) for the right knee lever, soft pedal (CC67) for the left, the moderator |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Viennese fortepiano, after Walter | the piano Mozart knew: light leather hammers, thin strings, a quick, clear speech |
+| Moderator: through the cloth | a strip of cloth slides in front of the hammers: the same piano from the next room |
+| After Cristofori, 1726: brass, tiny hammers | the first pianos: brass strings and tiny hammers, nearly a harpsichord |
+| After Graf, 1830s: three strings, big hammers | a generation later: bigger hammers, more strings and a longer tone |
+| Tangent piano: bare wood on the strings | bare wooden slips instead of leather hammers: bright and wiry |
+| Pantalon: bare hammers, no dampers | hard bare hammers and no dampers at all: every note joins a cloud |
+| Halo: hold the knee lever and strings answer | hold the pedal and strike one note hard: the other strings answer it |
+| Struck at the middle (odd partials) | struck half way along: hollow, with only the odd partials |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The instrument.** Anton Walter (1752–1826) built pianos in Vienna from

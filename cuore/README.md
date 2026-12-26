@@ -25,6 +25,23 @@ warm the crystal so far that the thermistor no longer answers in proportion.
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cuore/>
 (or locally, see the [main README](../README.md)).
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| A CUORE crystal at 10 mK | a crystal at a hundredth of a degree above absolute zero, warmed by a pulse of heat in every cycle |
+| As cold as it goes, 7 mK: thin and sharp | colder still: thin and sharp |
+| CUORE's first data, at 15 mK: dark and round | a little warmer: dark and round |
+| A muon straight through: hard keys saturate | play softly, then hard: a hard key overloads the thermometer, and the tone changes |
+| A choir's "ah": cold, on long wires | the resonance of long wires: a choir's "ah" |
+| Overtone singing: a whistle over any drone | change notes and listen above them: a whistle stays where it is |
+| Vowel bass: big pulses close together | play low: big pulses close together |
+| The real heater: a pulse every 300 s on A4 | the real pace, a pulse every five minutes: too short to be a tone, so only clicks |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A crystal at ten millikelvin

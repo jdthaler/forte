@@ -29,6 +29,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cellulophon
 | MIDI | notes and velocity (how deep the key goes, as far as the key touch lets it); aftertouch presses a key deeper; **mod wheel pushes the keys back** (the timbre screen); **pitch bend turns the motor** (every disc, ±2 semitones, as fast as their inertia lets it); sustain pedal = hold |
 | MPE | every disc turns with one motor, so no note bends alone; **slide pushes one key back**, and a note's pressure presses its own key |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Flûte, as built: the 54-slot disc | light through a spinning slotted disc onto a photocell, from the 1920s |
+| A pure sine screen | the light shaped into a sine: a pure tone |
+| Clarinette: the odd harmonics | another drawing in the light's path: only the odd harmonics, a clarinet |
+| Violon: every harmonic, bright and buzzing | every harmonic: a bright, buzzing violin |
+| Piano: the damping arcs | the light closed down along an arc: a note that dies away, as a piano's does |
+| In tune: a disc sixteen times as fine | the first disc could only come near the notes; this one, sixteen times as fine, is in tune. Try chords |
+| Keys pushed back: a sine cut into flashes | the key pushed back: the sine is cut into flashes, and it brightens |
+| Old film soundtrack: selenium, mains hum, a horn | the wrong photocell, lamps on the mains and a horn: an old film's soundtrack |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The discs and their tuning
 
 A disc turning Ω times a second with N equidistant slots on a ring

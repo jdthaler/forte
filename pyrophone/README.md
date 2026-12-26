@@ -21,6 +21,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/pyrophone/>
 | MIDI | notes, velocity, sustain pedal (= hold); **mod wheel = flame power**; aftertouch parts the flames further |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: parts the flames further |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Kastner's pyrophone (flames at ⅓) | gas flames burning inside glass tubes: hold a key, and the flame makes the tube sing |
+| Flame pad: slow swells in a cathedral | hold slow chords: each tube swells in its own time |
+| Rijke's glass tube, 1859: it outlives the key | a heated gauze in a tube, as Rijke found it: once it sings, it goes on after you let go |
+| Flame high (68 %): the octave sings | the flame moved up the tube: it sings its octave instead |
+| Flame at ⅝: octave plus subharmonic (period doubling) | the flame five eighths of the way up: the octave, with another octave under it |
+| Cold glass: big warm-up drift | cold glass: hold a note and it climbs as the air in the tube warms |
+| Tubes that remember (key-up in the bistable band) | let go: the flames stay just hot enough to keep singing |
+| Hot-wire Rijke tube (short lag, wide bore, at ¼) | a hot wire instead of a flame, in a wider tube: a wide, plain tone |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **History.** Higgins (1777) heard a hydrogen flame sing inside a glass tube.

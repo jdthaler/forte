@@ -26,6 +26,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/celesta/>
 The real celesta's compass is the four octaves C4–C8 (written an octave lower);
 **Full range** opens A0–C8.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Celesta: felt hammers, steel bars, wooden boxes | felt hammers on small steel bars, each over a wooden box that gives it body |
+| Lullaby: slow soft hammers, notes that linger | slow, soft hammers: close to a pure tone that hangs in the air |
+| Magic Flute glockenspiel: hard hammers, A = 430 | hard hammers and no boxes: the glockenspiel of Mozart's day |
+| Toy piano: little metal bars, wooden hammers | thin bars and wooden hammers: a child's toy piano |
+| No resonators: the bars alone | the bars on their own: without their boxes they can hardly move the air |
+| Boxes pressed close: bar and box trade energy | the bar almost on its box: the sound swells and beats as the two trade energy |
+| Struck on the node: the fundamental drops out | struck on a still point of the bar: the note itself drops out and leaves its overtones |
+| The twist alone: play an octave, hear a fifth | struck at a corner, so that the bars twist: play an octave and it sounds like a fifth |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The bars: plain steel, solved as Timoshenko beams

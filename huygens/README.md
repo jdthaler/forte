@@ -18,6 +18,23 @@ Play it at <https://forte.jthaler.net/huygens/> (or locally — see the
 | `←` `→` | octave |
 | MIDI | notes (velocity: how fast the key's supply comes on); **mod wheel = coupling**; sustain pedal = latch |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Coupled neon lamps (5.5 %): triads lock pure | neon lamps that hear each other: hold C, E and G, and they pull themselves into perfect tune |
+| 0 %: uncoupled, plain equal temperament | the same chord with the lamps deaf to each other: it beats, as a piano's does |
+| Badly tuned, uncoupled: before the rescue | every key tuned badly, and nothing to help |
+| Badly tuned, rescued by coupling | the same bad tuning with the lamps listening again: chords mend themselves as they sound |
+| 7 %: C–E–G–B♭ locks as 4 : 5 : 6 : 7 | add a B♭ to the chord: it locks to the seventh harmonic, a note no piano has |
+| 15 %: seconds and minor thirds fuse into one | pulled together so hard that close notes merge into one |
+| String ensemble: wandering lamps, pulled together | lamps that wander and are pulled back: a string section |
+| Slow lamps: an organ that breathes | slow and dark: hold chords and let them breathe |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## What each key is
 
 Each key is the circuit van der Pol and van der Mark studied in 1927. A

@@ -34,6 +34,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/project8/>
 | MIDI | notes, velocity, sustain pedal (CC64), **mod wheel = gas pressure**, **pitch bend = the magnetic field** (±2 semitones), MPE (each key's own field and gas) |
 | Touch | as the keys |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Krypton-83m in a Phase II trap | one electron circling in a magnet: as it radiates, its note climbs. Hold a key |
+| Tritium: each electron sharp by its neutrino's energy | electrons from tritium: each comes out at a pitch of its own |
+| Tritium events: blips, each at its own pitch | the same with more gas in the trap: short blips, each cut off by a collision |
+| Antenna ring: the harmonics | a ring of antennas instead of a pipe: now the harmonics are heard too |
+| Breathy flute: a slow electron in the hiss | a slow electron half lost in the hiss: a breathy flute |
+| A deep trap: wide bounces, deep vibrato | a deep trap: the electron swings widely, and the note has vibrato |
+| Riser: a chord that climbs for six seconds | hold a chord: it climbs for six seconds and stays in tune with itself |
+| Relativistic: 300 keV electrons | electrons at more than three quarters of the speed of light: a buzz that climbs most of an octave |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The cyclotron frequency

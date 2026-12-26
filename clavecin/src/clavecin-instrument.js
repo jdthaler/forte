@@ -18,6 +18,16 @@ export const INSTRUMENT = {
   id: 'clavecin',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF),  // its presets, with Press off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Delaborde’s clavecin, the globe kept turning',
+    'Shimmer: strokes that melt into one chord',
+    'Electric carillon: big clappers, bells below c²',
+    'Franklin’s house bells (1752): a thundercloud',
+    'The Oxford Electric Bell (1840): slow taps',
+    'Charged once, then played: it runs down',
+    'Three strokes a second: count them',
+    'Past 18.5 kV: sparks jump, the bells fall silent',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],               // MIDI keys: all 88, A0–C8
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // c²–c⁴ until Full range opens the rest

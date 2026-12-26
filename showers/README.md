@@ -39,6 +39,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/showers/>
 | MIDI | notes, velocity (energy), sustain pedal (CC64), **mod wheel = impact point**, **aftertouch = pile-up** (channel for every crystal, polyphonic for its own) |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch: more pile-up on that crystal |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| CMS crystal, 50 GeV electrons | a crystal from CERN's CMS detector, rung by one electron |
+| Photons of 62.5 GeV: two keys for a Higgs boson | what a Higgs boson leaves behind: play two keys together, one for each photon |
+| Pions: no two showers alike | repeat one key: pions never hit the same way twice |
+| Low energy: shallow and bright | a weak particle stops near the front face: bright |
+| TeV electrons: deep and hollow | a very energetic one goes deep: the even harmonics drop out, and the note is hollow |
+| Off the axis: the crystal bends | a hit away from the middle bends the crystal: low, clashing tones under the note |
+| Accelerometer: the harmonics alone | another sensor, which hears only the crystal's length: clean harmonics |
+| A pad from pile-up: photons bow the crystal | hold a chord: a rain of particles keeps the crystals singing |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The crystal: lead tungstate

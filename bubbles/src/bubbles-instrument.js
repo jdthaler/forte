@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'bubbles',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Brook: air bubbles 30 cm down in water',
+    'Water marimba: SF₆ bubbles, one a press',
+    'Drips in a cave',
+    'Torrent: 30 bubbles a second, 6 % spread',
+    'SF₆ (γ = 1.10): two semitones down',
+    'Glycerol: viscosity kills the treble',
+    'Nozzles 20 m down: everything a major sixth up',
+    'Shallow tank (10 cm): notes climb as they rise',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_LO, KEY_HI],              // MIDI keys: A3–C8, 57–108
   space: 'hold',                        // Space and CC64 latch the keys down; the host sends the noteOffs on release

@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'hurdygurdy',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Vielle à roue: drones in G',
+    'Chanterelles alone',
+    'Drones alone, turning',
+    'Bourrée: two coups a turn',
+    'Jig at 120: six coups a turn, a heavy chien',
+    'Une traînée: crank fast, a long buzz',
+    'Gras: a loose tirant buzzes at a touch',
+    'Rock solo: a fast crank, the chien never lands',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: RANGE,                         // MIDI keys: G4–G6, 67–91 (the open chanterelles and 24 tangents)
   space: 'sustain',                     // Space and CC64: the coup de poignet, held (the engine's setSustain)

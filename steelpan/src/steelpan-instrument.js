@@ -18,6 +18,16 @@ export const INSTRUMENT = {
   id: 'steelpan',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Tenor pan',
+    'Rolled',
+    'Double seconds, strumming the chords',
+    'Bass pans: a walking line, quick hands',
+    'Untuned: the notes as sunk, before tuning',
+    'Flat note, struck dead centre: nearly pure',
+    'High dome, the same stroke: harmonics climb',
+    'The neighbours answer: tightly coupled notes',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // A1–F♯6 until Full range opens the rest

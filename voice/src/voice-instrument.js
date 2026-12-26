@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'voice',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Baritone singing ah',
+    'Soprano, head voice',
+    'Choir pad: soft, slow to open',
+    'Child: a short tract, no vibrato',
+    'Overtone singing: a whistle above the drone',
+    'Straight and plain, as the computer sang in 1961',
+    'Whisper: folds too far apart to move',
+    'As if on helium: formants up, the note the same',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', 'fullRange', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   compass: { keys: [36, 84], param: 'fullRange' }, // C2–C6, a bass's low C to a soprano's top C, until Full range opens the rest

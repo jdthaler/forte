@@ -43,6 +43,23 @@ saw**, the instrument as played: one note at a time, sliding to each key
 pressed while another is held and back when it lets go, as the player
 re-bends the blade.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Bowed saw | a bowed saw: the note doesn't start, it grows |
+| Saws in a cathedral: a wordless choir | hold slow chords: a choir without words |
+| One saw, sliding slowly from note to note | one saw: hold a key and press another, and the note slides there |
+| Struck with a felt mallet | struck instead of bowed: a soft, round ring |
+| Struck once, then bent: one ring, many notes | strike once, then press other keys while holding: one ring bent into a tune |
+| Flying saucer: long swoops, a wide fast shake | long swoops and a wide, fast shake: every old film about flying saucers |
+| Bent into a J: no inflection, no note | the blade bent only one way, with nowhere to trap the sound: a dull clunk |
+| Whistling blade: every note jumps up a tenth | the S bent so tight that every note jumps up a tenth |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A curved blade is stiffer across

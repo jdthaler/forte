@@ -3,7 +3,8 @@
 // instrument's version. The button sits next to the page title; a link to
 // …/#about opens the notes straight away.
 // The README's "Files" section (for developers) is left out; its links point
-// at the repository. Notes with a "Where to start" section fold what comes after it under its headings.
+// at the repository. They open on "Where to start", the eight presets to try first and what to hear in
+// each, with what comes after it folded under its headings.
 // Imported by shared/nav.js.
 
 import { renderMarkdown } from './markdown.js';
@@ -11,7 +12,7 @@ import { byId, FORTE_VERSION } from './registry.js';
 
 const REPO = 'https://github.com/jdthaler/forte/blob/live/';
 const HASH = '#about';
-const GUIDE = 'Where to start'; // a README's section that long notes open at, the rest folded after it
+const GUIDE = 'Where to start'; // the README's section the notes open at, the rest folded after it
 const root = new URL(document.body.dataset.root ?? '../', location.href);
 const here = new URL('.', location.href);
 const dir = here.pathname.startsWith(root.pathname) ? here.pathname.slice(root.pathname.length) : ''; // e.g. 'gongs/'

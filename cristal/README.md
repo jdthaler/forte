@@ -31,6 +31,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cristal/>
 | MPE | slide (CC74) is one finger's own stroke speed, pressure its own pressure |
 | Touch | lean on a held key (slide the finger along it, or press harder with an Apple Pencil) = aftertouch |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| The Baschets' cristal | glass rods stroked with wet fingers, which shake a sheet of metal: the Baschet brothers' sculpture |
+| Glass choir in a cathedral: no finger lifts | one endless stroke in a long echo: hold chords |
+| Glass bass: down to A0 on the cones | play low, through the big fibreglass cones |
+| Slow strokes: soft and pure | slow fingers: soft and pure |
+| Fast strokes: loud and bright | fast fingers: loud and bright |
+| The bare collector: no radiators, no whiskers | nothing to throw the sound into the room: faint and thin |
+| The flame alone | the folded metal sheet alone: a halo of metal |
+| Pressing too hard: the tone crackles | pressed far too hard: it crackles and wavers |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The resonator
 
 **The parts.** Couineaux, Ablitzer and Gautier (2025, Table 1 and Fig. 2)

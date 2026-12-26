@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'huygens',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Coupled neon lamps (5.5 %): triads lock pure',
+    '0 %: uncoupled, plain equal temperament',
+    'Badly tuned, uncoupled: before the rescue',
+    'Badly tuned, rescued by coupling',
+    '7 %: C–E–G–B♭ locks as 4 : 5 : 6 : 7',
+    '15 %: seconds and minor thirds fuse into one',
+    'String ensemble: wandering lamps, pulled together',
+    'Slow lamps: an organ that breathes',
+  ],
   keep: ['volume', 'room', 'venue', 'tone', 'body', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_LO, KEY_HI],                  // MIDI keys: A0–C8, 21–108
   space: 'hold',                            // Space and CC64 latch the keys

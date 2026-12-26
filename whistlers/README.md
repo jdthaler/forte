@@ -32,6 +32,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/whistlers/>
 | MIDI | notes, velocity, sustain pedal (CC64), **mod wheel = chorus**, **aftertouch = more chorus** (channel for every key, polyphonic for its own) |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch: more chorus on that line |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Whistlers at night (Kp 2) | lightning heard from space: the crack is stretched into a falling whistle |
+| Slow, crossing glides, like whales | slow, crossing glides, like whales |
+| Echo train: hold the key | hold a key: the whistle bounces from one end of the Earth to the other, longer each time |
+| Multi-path: five ducts | five paths at once: five whistles, a little apart |
+| Real travel time: the crack, then the whistler | the true delay: first the crack, then a wait, then the whistle |
+| Distant storms: long tweeks | far-off storms: each crack ends in a high ping |
+| Dawn chorus | hold a chord: rising chirps that radio listeners hear at dawn |
+| Frogs and crickets: short, crowded chorus | the same chirps, short and crowded: a pond at night |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The field line

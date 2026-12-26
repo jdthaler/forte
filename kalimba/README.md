@@ -22,6 +22,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/kalimba/>
 | `Space` | keep fingers off released tines (when *Let the tines ring* is off) |
 | MIDI | notes, velocity, sustain pedal (CC64), mod wheel: a finger over the sound hole; a firm press (aftertouch, past half way) drives a sustainer on the held note's tine: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Box kalimba | steel tines on a wooden box, plucked with the thumbs |
+| Mbira in its gourd: bottle caps buzzing | bottle caps on the gourd rattle with every note, as they are meant to |
+| The mbira played softly: the caps lie still | the same kind of instrument played gently: the caps lie still |
+| Wah: a small box with a big hole | a small box with a big hole, mostly covered: the mod wheel slides the cover, for a wah |
+| Marimbula (bass box) | play low: long, thick tongues on a 25-litre box, a bass to sit on |
+| Music box: a steel comb, plucked at the tips | a steel comb plucked at its tips: a music box |
+| Clamped at the bridge: overtone at 6.27 | tines clamped right at the bridge: a clear overtone, far out of tune with the note |
+| Overtone two octaves and a third up (1 : 5) | the tine's back length chosen so that the same overtone falls two octaves and a third up, in tune |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The tine.** A kalimba's tine is pressed down by a bar behind the bridge,

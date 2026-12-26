@@ -29,6 +29,23 @@ sets how hard the tremolo's strokes are. Every key of the 88 plays: past each in
 compass (the modern cimbalom's AA–a‴, a large dulcimer's G2–D6) the same scale of strings
 carries on.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Concert cimbalom, cotton hammers | a big hammered dulcimer with a damper pedal, under cotton-wound hammers |
+| Cimbalom tremolo | hold a chord: the hammers go on repeating it, twelve strokes a second |
+| Hammered dulcimer, bare wood | its folk cousin under bare wooden hammers, with nothing to stop the strings |
+| Dulcimer drone cloud | play a few notes and stop: the other strings go on humming them |
+| Out-of-tune tavern cimbalom | every group of strings a little apart: the sour shimmer of an old café instrument |
+| Persian santur in Shur: light wooden sticks | light wooden sticks and a Persian tuning, built on G, with steps between the piano's keys |
+| Yangqin: springy bamboo beaters | bamboo sticks so springy that the head bounces on the string |
+| Struck at the middle: hollow | struck half way along: every even partial gone, and a hollow, woody tone |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The strings and the scale

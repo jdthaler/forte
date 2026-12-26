@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'calliope',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Riverboat calliope: 40 psi, warm whistles',
+    'Across the river, a mile off',
+    'A flute choir of steam: 17 psi, centred lips',
+    'Locomotive whistles, quilled',
+    'Straight from a small boiler: chords sag',
+    'Quilled: valves part open',
+    'Just steamed up: cold whistles',
+    'Bells too high for the jet: steam and no note',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],               // MIDI keys: all 88, A0–C8
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // c¹–g³ until Full range opens the rest

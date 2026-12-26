@@ -37,6 +37,23 @@ Space is *hold*, not a damper pedal. A bowed note lasts only while its string
 is on the wheel, so the useful pedal keeps keys down. Letting released strings
 ring is a separate switch (*Dampers lifted*).
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Viola organista | a keyboard that bows its strings with turning wheels, from Leonardo's sketches |
+| Cathedral strings: every note lingers | a string orchestra in a long echo: hold slow chords |
+| Sul ponticello: wheel near the bridge | the wheel near the bridge: glassy and loud |
+| Sul tasto: far from the bridge, soft and flutey | the wheel far from the bridge: soft, like a flute |
+| Pulsing chords: three treadle strokes a second | the treadle pushed unevenly: chords pulse three times a second |
+| Dampers lifted: sympathetic strings | nothing damped: the other strings ring along |
+| Surface sound: too little force | too little pressure: a whistling, airy sound without a proper note |
+| Raucous: too much force | too much pressure: a crunch |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The instrument.** Zubrzycki's instrument has 61 steel strings over a spruce

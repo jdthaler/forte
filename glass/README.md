@@ -28,6 +28,23 @@ The mod wheel turns the treadle from where it stands up to twice as fast as it o
 bowl still speaks; the *Treadle speed* slider goes on to 3 rev/s, where the
 big bowls cannot hold their pattern (below).
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Franklin's armonica | wet fingers on spinning glass bowls: Benjamin Franklin's armonica |
+| Glass choir in a cathedral | hold slow chords: a choir of glass |
+| Musical glasses tuned with water, pre-Franklin | wine glasses tuned with water, before Franklin put the bowls on a spindle |
+| Lazy treadle: a slow warble | the bowls turn slowly and are never quite round: each note warbles |
+| Bowls half full of water | water in the bowls: every note is lower, and duller |
+| Dry fingers: no grip | dry fingers can't grip: a faint rub and no note |
+| Finger lifted: the note circles round you | let go of a note and listen on headphones: it circles round you |
+| Pressing hard: the bass bowls squeal | play low and press hard: the bass bowls squeal |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The bowls.** Franklin's glasses were blown "as near as possible in the form

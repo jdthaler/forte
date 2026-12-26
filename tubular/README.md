@@ -14,6 +14,23 @@ on down to a 5.1 m tube at A0 and up to a 29 cm one at C8. Each tube is solved a
 beam with the cap on its top end, struck by a Hertzian mallet, and heard through the air as a
 line of dipoles reaching two microphones in front of the frame.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Orchestral chimes: brass tubes, rawhide mallet | long brass tubes struck at the top; the pitch you hear isn't any tone in the sound |
+| Pedal down: every tube rings | no dampers: every tube rings on, and a peal piles up |
+| Leather-wrapped mallet: the strike note alone | a leather-covered mallet: a mellow note without the clang |
+| Plastic mallet: a brighter clang | a hard plastic mallet: bright and clangy |
+| Garden wind chimes: thin aluminium | thin aluminium tubes, softly struck in the middle: wind chimes |
+| Far off: twelve metres away | heard from twelve metres away: the low tones fade first |
+| Struck midway: the strike note vanishes | struck half way down: the tones that make the pitch fall silent, and it goes |
+| The real fundamental, two octaves down | your ear close to a tube under a heavy, soft mallet: its true lowest tones, far below the key |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### The tube

@@ -29,6 +29,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/breitwigner
 | `Space` | keep the key-up channel shut: the states live out their own lifetimes |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = the width** (from the width set up to a ρ meson's); **pitch bend up = a boost** (to γ = 1.12); aftertouch keeps making the state (production: the note holds as strong as the press); release velocity sets how wide the key-up channel opens; MPE: each note's own boost (two octaves, γ = 4), its own width by slide (CC74) and its own press |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| φ meson: 0.42 % wide, a soft mallet | a particle's mass is the pitch and its lifetime the ring: a φ meson is a soft mallet |
+| ρ meson: 19 % wide, a thud with hardly a pitch | a ρ meson barely exists: a thud with hardly a pitch |
+| J/ψ: 30 ppm, a needle that rings for minutes | a J/ψ lives far longer: it rings for minutes |
+| Higgs boson: 24 ppm, swelling in | a Higgs boson: a long ring that swells in |
+| Υ(1S), 5.7 ppm: two strikes add or cancel | with the pedal down, strike one key again and again: the strokes add or cancel |
+| Sine vibraphone: rings, and stops with the key | a middling width that stops with the key: easy to play |
+| Bowed: swells while held, then sighs | fed while you hold it: it swells, then sighs |
+| Sargent's rule, Γ ∝ M⁵: ringing bass, ticking top | the rule that heavier particles die sooner: a ringing bass and a ticking treble |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. An unstable state

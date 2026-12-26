@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'harpsichord',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Two 8′ stops coupled: the usual sound',
+    'Full: 8′ 8′ 4′ coupled',
+    'Lute row: plucked 12 mm from the nut',
+    'Buff stop: leather on the back 8′',
+    'Baroque pitch, ¼-comma meantone',
+    'Muselar with the arpichordium: buzzing bass',
+    'Lute-harpsichord: two gut 8′s coupled',
+    'Back 8′ plucked at the middle: hollow',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   lift: 'how fast the jack falls back: a slow lift lets the damper settle softly', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

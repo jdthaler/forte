@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'cimbalom',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Concert cimbalom, cotton hammers',
+    'Cimbalom tremolo',
+    'Hammered dulcimer, bare wood',
+    'Dulcimer drone cloud',
+    'Out-of-tune tavern cimbalom',
+    'Persian santur in Shur: light wooden sticks',
+    'Yangqin: springy bamboo beaters',
+    'Struck at the middle: hollow',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (the scale carried on past each instrument's compass)
   space: 'sustain',                     // Space and CC64: the damper pedal, which lifts the cimbalom's damper bar

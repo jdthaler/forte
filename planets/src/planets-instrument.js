@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'planets',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Earth: a great megathrust quake',
+    'Moon: a deep moonquake (900 km)',
+    'Mars: where its largest quake struck, 2022',
+    'Earth: a deep quake 640 km down (like Bolivia, 1994)',
+    'Earth: at the antipode, every wave comes back',
+    'Earth, not turning: one tone each',
+    'A 2.4-hour day: tones that come in swarms',
+    'Felt mallets: a quake that takes its time',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keep recording after the key comes up

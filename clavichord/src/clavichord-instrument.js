@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'clavichord',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Unfretted: two strings to every key',
+    'Bebung: the finger rocks the key',
+    'Singing slow movement: long notes, wide bebung',
+    'Heavy touch: pressed sharp',
+    'Fretted in ¼-comma meantone, at A = 415 Hz',
+    'After Hass, Hamburg 1743: 4′ strings in the bass',
+    'No listing: the afterlengths ring',
+    'Electric clavichord: a pickup on the bridge',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [29, 89], param: 'fullRange' }, // FF–f³, until Full range opens the rest

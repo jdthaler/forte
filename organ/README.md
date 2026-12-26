@@ -19,6 +19,23 @@ Play it at <https://forte.jthaler.net/organ/> (or locally — see the
 | drawbars | drag, scroll, or type a registration like `88 8000 000` |
 | MIDI | notes; CC1 or a sustain pedal (CC64) toggles the Leslie; CC11 = expression |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Jazz trio: 88 8000 000, third percussion, fast | three drawbars and a ping on each first note: a jazz trio's organ. Move the mod wheel for the Leslie |
+| Gospel shout: 88 8800 000, Leslie fast | the fourth drawbar out and the Leslie fast: a gospel shout |
+| Rock grind: 88 8800 000, overdriven | the amplifier pushed until it breaks up: play power chords |
+| Theatre organ: tibia with a sob, 00 8240 000 | flute tones and a sob: an organ for silent films |
+| In church: full great with mixture, 23 5767 264 | a church organ's stops copied with drawbars, in a church |
+| Percussion alone: an electric mallet | only the ping, with no drawbars under it: an electric mallet instrument |
+| Half-pressed keys: a few drawbars on each | keys that stop half way down, so only some of each note's wires touch |
+| 5⅓′ and 8′: the ear adds the 16′ | two drawbars whose tones make your ear add a lower one that isn't there |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The signal chain, and what is physical about each step
 
 **Motor and gears.** A synchronous motor locks to the mains: 1200 rpm, so

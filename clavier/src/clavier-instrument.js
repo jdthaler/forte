@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'clavier',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'D6: both pickups, medium and treble',
+    'Funk: upper pickup, brilliant, muted',
+    'Half-muted: a palm barely on the strings',
+    'Thin: pickups out of phase',
+    'Finger bass: soft tab, a touch of mute',
+    'Soft tips: lean on a key and it bends far',
+    'No yarn: release rings a minor third down',
+    'Pickup at half the string: no even partials at C4',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [LO, HI], param: 'fullRange' }, // the D6's F1–E6, 29–88, until Full range opens the rest

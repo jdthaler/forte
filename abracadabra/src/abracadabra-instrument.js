@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'abracadabra',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'ABRACADABRA-10 cm and a strongly coupled axion',
+    'A slow magnet: notes that charge up',
+    'At the CAST limit: lost in the SQUID’s noise',
+    'A meter-scale toroid at 5 T hears it',
+    'The S1 stream: a second line over the swells',
+    'The Coma cluster’s halo: a band of noise',
+    'Glass harmonica: a cold halo, a slow magnet',
+    'Wind that knows the key',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keep the magnets charged after the keys come up

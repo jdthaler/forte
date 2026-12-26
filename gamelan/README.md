@@ -26,6 +26,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/gamelan/>
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = the pairs' beat** (ombak); a firm press (aftertouch, past half way) bows a held note's bar or gong, each of a pair's partners, holding it as loud as the press (a full press as loud as the hardest stroke), and strikes it no more |
 | MPE | a note's own slide (CC74) is its own pair's beat; bars and gongs do not bend |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Gangsa pair: the shimmer | two bronze bars for each note, tuned a few beats a second apart: the shimmer of Bali |
+| Bali, everyone at once: fast, bright, stopped | the whole Balinese orchestra across the keyboard: fast, bright, and stopped by hand |
+| Javanese saron (no pairs) | a Javanese instrument with single bars: a plain, steady ring |
+| Bonang: kettle gongs on cords | a row of small bronze kettles resting on cords |
+| Gong ageng: its own slow beat | play low: a great hanging gong whose sound slowly throbs by itself |
+| Twelve notes (the keyboard's tuning) | the same bronze tuned to the piano's twelve notes, to play with other instruments |
+| Three beats at once: 1.5, 4 and 8 Hz | overtones left to ring as long as the note, each pair beating at its own speed |
+| Overtones that never fade: bronze as glass | bronze that hardly loses its overtones: it rings on like glass |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instruments

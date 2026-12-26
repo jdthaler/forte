@@ -16,6 +16,23 @@ Play it at <https://forte.jthaler.net/blackhole/> (or locally — see the
 | MIDI | notes and velocity; **mod wheel = spin** |
 | Press | aftertouch or MPE pressure past half way: matter streams in, holding the hole ringing as loud as the press |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| GW150914-like remnant (a = 0.69, q = 1.2) | the black hole left by the first merger ever heard, ringing: a knock, gone in a few cycles |
+| GW150914 whole: inspiral, merger, ringdown | the whole event: two black holes spiral together, merge and ring. Play it low |
+| GW190412: 30 + 8 Suns, two octaves of chirp | a lopsided pair with a longer approach: two octaves of chirp |
+| Schwarzschild (a = 0): two cycles and gone | a black hole that doesn't spin is a very poor bell: two cycles, and silence |
+| A hammered bell: every mode at the peak | one spinning almost as fast as it can, struck so that every tone sounds: a hammered bell |
+| Near-extremal (a = 1 − 10⁻⁴): a harmonic bell | spin it closer still to the limit: the tones line up into harmonics and ring on |
+| Seen edge-on (ι = 90°): the right channel falls silent | seen from the side, on headphones: the right ear loses the note |
+| Horizon chord: the note, its fifth, its octave | each key a chord: the note, about a fifth over it, and its octave |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **Quasinormal modes, computed exactly.** Perturbations of a Kerr hole obey the

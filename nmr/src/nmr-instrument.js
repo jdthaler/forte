@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'nmr',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Ethanol: a chord of three groups',
+    'Water: one line',
+    'Ethyl acetate: a triplet, a singlet and a quartet',
+    'Mallet chords: ethyl acetate, struck',
+    'Perfect shim: the couplings beat',
+    'Hahn’s echo: hold a key, press the pedal',
+    'Echo train: hold the pedal',
+    'Upside down: play hard and it vanishes',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (past E6, ethanol needs a magnet stronger than any built)
   space: 'sustain',                     // Space and CC64: the pedal fires a π pulse at every sounding sample (held, an echo train)
