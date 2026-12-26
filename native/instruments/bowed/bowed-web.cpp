@@ -56,6 +56,10 @@ FORTE_EXPORT void bowed_schelleng(double Z0, double f0, double sigma1, double mu
   out[0] = s.R; out[1] = s.Fmax; out[2] = s.Fmin;
 }
 FORTE_EXPORT double bowed_voiced(int key) { return voiced(key); }
+// the force of a key's touch: keyForce, as the hand presses at a wheel speed and a bow position
+FORTE_EXPORT double bowed_key_force(int key, double vel, double force, double after, double speed, double beta) {
+  return keyForce(key, vel, force, after) * handPlace(beta) * handSpeed(speed);
+}
 FORTE_EXPORT double bowed_torsion_echo(int key) { return torsionEcho(key); }
 FORTE_EXPORT int bowed_oversample(int key, double fs) { return oversample(key, fs); }
 
@@ -78,10 +82,10 @@ FORTE_EXPORT double bowed_vb(OrganistaEngine *e) { return e->vB; }
 FORTE_EXPORT void bowed_key_state(OrganistaEngine *e, int key, double *out) {
   const OrganistaEngine::Key *s = e->string(key);
   if (!s) return;
-  const double v[8] = {s->FN, s->FT, s->down ? 1.0 : 0.0, s->active ? 1.0 : 0.0, s->L.vB, (double)(s->mask + 1), (double)s->os, s->L.f0};
+  const double v[8] = {s->FN, s->aim * e->grip(), s->down ? 1.0 : 0.0, s->active ? 1.0 : 0.0, s->L.vB, (double)(s->mask + 1), (double)s->os, s->L.f0};
   for (int i = 0; i < 8; i++) out[i] = v[i];
 }
-FORTE_EXPORT void bowed_key_set_fn(OrganistaEngine *e, int key, double FN) { if (auto *s = e->string(key)) s->FN = FN; }
+FORTE_EXPORT void bowed_key_set_fn(OrganistaEngine *e, int key, double FN) { if (auto *s = e->string(key)) { s->FN = FN; s->press = FN / e->grip(); } }
 FORTE_EXPORT void bowed_key_init_helmholtz(OrganistaEngine *e, int key, double vB) { if (auto *s = e->string(key)) s->initHelmholtz(vB); }
 // motion(win): slips per period, kind (0 none, 1 helmholtz, 2 multiple, 3 raucous)
 FORTE_EXPORT void bowed_key_motion(OrganistaEngine *e, int key, int win, double *out) {
@@ -132,10 +136,10 @@ FORTE_EXPORT void bowed_string_motion(Alone *a, int win, double *out) {
 }
 
 // ---- the friction junction and the loss filters ------------------------------------------------
-// friction(P): mus, mud, v0, tau, grain
-FORTE_EXPORT void bowed_friction(double mus, double mud, double v0, double memory, double grain, double *out) {
+// friction(P): mus, mud, v0, tau (at that wheel speed), grain
+FORTE_EXPORT void bowed_friction(double mus, double mud, double v0, double memory, double grain, double speed, double *out) {
   Params P = defaults();
-  P.mus = mus; P.mud = mud; P.v0 = v0; P.memory = memory; P.grain = grain;
+  P.mus = mus; P.mud = mud; P.v0 = v0; P.memory = memory; P.grain = grain; P.speed = speed;
   const Friction F = friction(P);
   out[0] = F.mus; out[1] = F.mud; out[2] = F.v0; out[3] = F.tau; out[4] = F.grain;
 }

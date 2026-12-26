@@ -1847,7 +1847,7 @@ inline const Case kC915[] = {{0.1, "0.10"}, {0.2, "0.20"}, {0.3, "0.30"}, {0.4, 
 inline const forte::FormatSegment kF916[] = {{kNoLimit, "", " cm/s", 100, 0, 1, false, false, false, false}};
 inline const Case kC916[] = {{0.01, "1.0 cm/s"}, {0.02154434690031884, "2.2 cm/s"}, {0.04641588833612779, "4.6 cm/s"}, {0.1, "10.0 cm/s"}, {0.21544346900318836, "21.5 cm/s"}, {0.4641588833612779, "46.4 cm/s"}, {1, "100.0 cm/s"}};
 inline const forte::FormatSegment kF917[] = {{kNoLimit, "", " µs", 1000, 0, 0, false, false, false, false}};
-inline const Case kC917[] = {{0, "0 µs"}, {0.035, "35 µs"}, {0.065, "65 µs"}, {0.1, "100 µs"}, {0.135, "135 µs"}, {0.165, "165 µs"}, {0.2, "200 µs"}, {0.02, "20 µs"}};
+inline const Case kC917[] = {{0, "0 µs"}, {0.01, "10 µs"}, {0.015, "15 µs"}, {0.025, "25 µs"}, {0.035, "35 µs"}, {0.04, "40 µs"}, {0.05, "50 µs"}, {0.02, "20 µs"}};
 inline const forte::FormatSegment kF918[] = {{kNoLimit, "", " %", 100, 0, 1, false, false, false, false}};
 inline const Case kC918[] = {{0, "0.0 %"}, {0.008, "0.8 %"}, {0.017, "1.7 %"}, {0.025, "2.5 %"}, {0.033, "3.3 %"}, {0.042, "4.2 %"}, {0.05, "5.0 %"}, {0.005, "0.5 %"}};
 inline const forte::FormatSegment kF919[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
@@ -4573,7 +4573,7 @@ inline const Vector kAll[] = {
   {"bowed.mus", {"mus", "", "", forte::ParamKind::continuous, 0.4, 1.2, 0.8, 0.01, false, false, nullptr, 0, kF914, 1}, kC914, 7},
   {"bowed.mud", {"mud", "", "", forte::ParamKind::continuous, 0.1, 0.7, 0.3, 0.01, false, false, nullptr, 0, kF915, 1}, kC915, 7},
   {"bowed.v0", {"v0", "", "", forte::ParamKind::continuous, 0.01, 1, 0.1, 0, true, false, nullptr, 0, kF916, 1}, kC916, 7},
-  {"bowed.memory", {"memory", "", "", forte::ParamKind::continuous, 0, 0.2, 0.02, 0.005, false, false, nullptr, 0, kF917, 1}, kC917, 8},
+  {"bowed.memory", {"memory", "", "", forte::ParamKind::continuous, 0, 0.05, 0.02, 0.005, false, false, nullptr, 0, kF917, 1}, kC917, 8},
   {"bowed.grain", {"grain", "", "", forte::ParamKind::continuous, 0, 0.05, 0.005, 0.001, false, false, nullptr, 0, kF918, 1}, kC918, 8},
   {"bowed.torsionQ", {"torsionQ", "", "", forte::ParamKind::continuous, 5, 300, 40, 0, true, false, nullptr, 0, kF919, 1}, kC919, 8},
   {"bowed.losses", {"losses", "", "", forte::ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kF920, 1}, kC920, 7},
