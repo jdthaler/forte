@@ -36,6 +36,9 @@ double cents(double f, double g);
 
 // Spring steel
 inline constexpr double STEEL_E = 200e9, STEEL_RHO = 7850, STEEL_NU = 0.29;
+// ... and its heat, for the thermoelastic loss of bent wire: thermal expansion (1/K), specific heat (J/kg K),
+// conductivity (W/m K), at room temperature (K)
+inline constexpr double STEEL_ALPHA = 11.5e-6, STEEL_CP = 475, STEEL_K = 48, ROOM_T = 293;
 extern const double cE; // √(E/ρ)
 double shearK(double nu);
 
@@ -77,6 +80,7 @@ class RodSolver {
   Shape shape;
   RodConstants rc;
   double w[6], Y[36], dw[6];
+  double bend[6]; // the share of each mode's strain energy that bends the wire
   std::string id;
   bool tuned[2] = {false, false}; // the transition for each drive (its cache, 'tune|<drive>')
   Transition tune[2]{};
@@ -104,12 +108,17 @@ struct Spring {
 };
 Spring tuneSpring(int key, const Params &P);
 
-struct Mode { int n, j; double k, f, cg, share, rel; };
+struct Mode { int n, j; double k, f, cg, share, rel, bend; };
 std::vector<Mode> springModes(const Spring &sp, double fMax = 18000, double fMin = 20, double wMin = 1e-3);
 
-// σ of a mode (1/s): oil + steel + the mounts
-double modeSigma(double f, double cg, double L, double endLoss, double eta, double oil);
-double pulseLength(double mallet, double velocity);
+// The thermoelastic loss factor of round wire of radius r bent to and fro at f (Zener)
+double thermoelastic(double f, double r);
+// σ of a mode (1/s) of a wire of length L and radius r, bend the share of its energy in bending: oil +
+// steel (internal friction, and the heat bending drives across the wire) + the mounts
+double modeSigma(double f, double cg, double bend, double L, double r, double endLoss, double eta, double oil);
+// The mallet's contact (s) at a velocity, the knob's (ms) at mf on C4: shorter by half an octave an
+// octave up the tuned springs, whose beads shrink; the Slinky's coil and beads are the same on every key
+double pulseLength(double mallet, double velocity, int key, bool slinky);
 double pulseSpectrum(double f, double tau);
 
 // The virtual pitch (subharmonic summation) of partials (f, a), the strongest candidate within
@@ -122,9 +131,9 @@ inline constexpr double HEAR = 0.4, MF = 0.7;
 
 // One spring of a key as the engine plays it: its length, note and modes
 struct SpringData {
-  double L, f0, TD, Fc, gain;
+  double L, r, f0, TD, Fc, gain;
   int key;
-  std::vector<double> f, cg, rel;
+  std::vector<double> f, cg, rel, bend;
   std::vector<int> n;
 };
 std::vector<Partial> heardPartials(const std::vector<const SpringData *> &springs, const Params &P, double rho = 1);
@@ -141,7 +150,7 @@ KeySprings keySprings(int key, const Params &P, double fs, double wMin = 3e-3);
 
 // Packed as numbers for the page and back (the page's noteData for the WebAssembly engine): the
 // id (two 32-bit halves), fs, key, rho, pitchBefore, pitch, global, the number of springs; then
-// per spring L, f0, TD, Fc, gain, N and f, cg, rel, n (N each).
+// per spring L, r, f0, TD, Fc, gain, N and f, cg, rel, bend, n (N each).
 std::vector<double> packKeySprings(const KeySprings &d);
 bool unpackKeySprings(const double *a, int n, KeySprings &d);
 

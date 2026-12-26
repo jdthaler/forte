@@ -58,7 +58,7 @@ export const ready = () => SpringWasmEngine.ready();
 
 // The model's functions the page, its views and the tests call, computed by the WebAssembly
 // (springs-model.cpp): keySprings(key, P, fs), a key's springs tuned, with their modes (f, c_g, rel,
-// n) and packed for the engine (.packed: the page's noteData), the last few hundred kept;
+// the share of their energy in bending, n) and packed for the engine (.packed: the page's noteData), the last few hundred kept;
 // tuneSpring(key, P), the key's spring before the virtual-pitch correction; dispersionCurve(sp,
 // { fTop, n }), its two acoustic sheets (k, f, c_g, bead share); modeSigma, pulseLength and
 // pulseSpectrum; and, for the tests, rodSolve, Wittrick's rod at any shape and wavenumber.
@@ -76,10 +76,10 @@ export async function wasmModel() {
       const n = x.springs_key_springs(key, writeP(P), fs), a = new Float64Array(x.memory.buffer, x.springs_packed(), n).slice();
       const springs = [];
       for (let i = 9, q = 0; q < a[8]; q++) {
-        const [L, f0, TD, Fc, gain, N] = a.subarray(i, i + 6);
-        i += 6;
+        const [L, r, f0, TD, Fc, gain, N] = a.subarray(i, i + 7);
+        i += 7;
         const take = () => { const v = a.slice(i, i + N); i += N; return v; };
-        springs.push({ L, f0, key, TD, Fc, gain, f: take(), cg: take(), rel: take(), n: Int32Array.from(take()) });
+        springs.push({ L, r, f0, key, TD, Fc, gain, f: take(), cg: take(), rel: take(), bend: take(), n: Int32Array.from(take()) });
       }
       d = { id: geometryId(P), fs, rho: a[4], pitchBefore: a[5], pitch: a[6], global: a[7], springs, packed: a };
       if (built.size > 300) built.delete(built.keys().next().value);
@@ -111,8 +111,9 @@ export async function wasmModel() {
       const a = s.f64(24, OUT).slice();
       return { w: a.subarray(0, 6), dw: a.subarray(6, 12), share: { rotation: a.subarray(12, 18), axial: a.subarray(18, 24) } };
     },
-    modeSigma: (f, cg, L, D) => x.springs_mode_sigma(f, cg, L, D.endLoss, D.eta, D.oil) + (D.extra || 0),
-    pulseLength: (P, velocity) => x.springs_pulse_length(P.mallet, velocity),
+    // (a mode { f, cg, bend } of a spring { L, r } under the losses D)
+    modeSigma: (m, s, D) => x.springs_mode_sigma(m.f, m.cg, m.bend, s.L, s.r, D.endLoss, D.eta, D.oil),
+    pulseLength: (P, velocity, key) => x.springs_pulse_length(P.mallet, velocity, key, P.family === 'slinky' ? 1 : 0),
     pulseSpectrum: (f, tau) => x.springs_pulse_spectrum(f, tau),
   };
   return model;

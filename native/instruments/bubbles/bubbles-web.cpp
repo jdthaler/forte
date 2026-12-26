@@ -57,6 +57,7 @@ FORTE_EXPORT void bubbles_key_radii(const double *P, double *out) {
 FORTE_EXPORT double bubbles_ambient(const double *P) { return nozzleEnv(P).p0; }
 FORTE_EXPORT double bubbles_rise_distance(double t, double U) { return riseDistance(t, U); }
 FORTE_EXPORT double bubbles_rise_speed(double R, int liquid) { return riseSpeed(R, LIQUIDS[liquid]); }
+FORTE_EXPORT double bubbles_fastest_rate(double R, int liquid) { return fastestRate(R, LIQUIDS[liquid]); }
 FORTE_EXPORT double bubbles_peak_pressure(int liquid, double velocity) { return peakPressure(LIQUIDS[liquid], velocity); }
 FORTE_EXPORT double bubbles_snap_gain(double f, double tau) { return snapGain(f, tau); }
 
