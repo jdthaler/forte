@@ -144,15 +144,52 @@ double diracShift(int n, double j, double alphaScale) {
   return MU * (E + 0.5 / (n * n));
 }
 
+// Electrons striking atoms in 1s: Anderson, Ballance, Badnell & Summers (J. Phys. B 33, 2000, 1255),
+// table 2, from R-matrix cross-sections averaged over a Maxwellian, for every nl up to n = 5, at
+// their temperatures up to 10 eV (the lamp's hottest is 8.6; their later set, in OPEN-ADAS, is
+// higher above that); linear in log T between them, level below 0.5 eV. Past n = 5 each l keeps n = 5's
+// strength times (5/n)³, as a Rydberg series' cross-sections fall; l > 4 gets none (5g has already
+// only a hundredth of its shell's).
+double collisionStrength(int n, int l, double T) {
+  constexpr int TEMPS = 5;
+  static constexpr double eV[TEMPS] = {0.5, 1, 3, 5, 10};
+  static constexpr double U[14][TEMPS] = {
+    {.260, .296, .325, .337, .356}, {.427, .536, .857, 1.15, 1.75},                                       // 2s 2p
+    {.0645, .0689, .0772, .0806, .0833}, {.111, .126, .186, .240, .313}, {.0617, .0656, .0781, .0898, .110}, // 3s 3p 3d
+    {.0213, .0251, .0318, .0338, .0348}, {.0381, .0470, .0739, .0941, .123}, {.0287, .0312, .0402, .0472, .0574}, // 4s 4p 4d
+    {.0118, .0111, .0105, .0106, .0111},                                                                  // 4f
+    {.0140, .0169, .0191, .0192, .0188}, {.0260, .0312, .0404, .0474, .0571}, {.0201, .0218, .0247, .0275, .0315}, // 5s 5p 5d
+    {.00879, .00887, .00942, .00995, .0109}, {.00436, .00386, .00279, .00235, .00188}};                   // 5f 5g
+  if (n < 2 || l < 0 || l >= n || l > 4) return 0;
+  if (n > 5) return collisionStrength(5, l, T) * (125.0 / ((double)n * n * n));
+  const double *u = U[stateOf(n, l) - 1];
+  const double E = std::clamp(KB_HARTREE * T * 27.211386245988, eV[0], eV[TEMPS - 1]);
+  int i = 0;
+  while (i < TEMPS - 2 && E > eV[i + 1]) i++;
+  return u[i] + (u[i + 1] - u[i]) * std::log(E / eV[i]) / std::log(eV[i + 1] / eV[i]);
+}
+// (relative to n = 2's Boltzmann factor, which only scales every level alike)
+void hydrogenDischarge(double T, int top, double *p) {
+  const double kT = KB_HARTREE * T;
+  for (int n = 2; n <= top; n++) {
+    const double boltzmann = std::exp(-MU * 0.5 * (0.25 - 1.0 / (n * n)) / kT);
+    for (int l = 0; l < n; l++) p[stateOf(n, l)] = collisionStrength(n, l, T) * boltzmann;
+  }
+}
+
 // The quasi-static Stark effect: the ions' fields split level n into components (3/2) n (n₁ − n₂)
 // e a₀ F, and in a plasma of ion density N the typical field is Holtsmark's normal field
 // F₀ = 2.603 e N^(2/3) / 4πε₀. The line's components spread over (3/2) F₀ [n(n − 1) + m(m − 1)]
 // either side; its FWHM is STARK × F₀ [n(n − 1) + m(m − 1)], with STARK = 4.25 set by Hβ's measured
 // width (4.8 nm at 10¹⁷ cm⁻³: Gigosos, González & Cardeñoso 2003), which then also gives Inglis
-// and Teller's limit (the tests check both).
+// and Teller's limit (the tests check both). Hα is the exception: over a third of its light
+// is in components the field does not shift, so it keeps a sharp centre, 1.098 nm wide at 10¹⁷ cm⁻³ (the
+// same paper), where the rule above would give 5: its size is set to that, 1.74 in place of 8. The
+// other lines with such a centre (Lyα, Paα …) keep the rule, for want of a figure.
+double starkSize(int n, int m) { return n == 3 && m == 2 ? 1.74 : n * (n - 1) + m * (m - 1); }
 double starkWidth(int n, int m, double N) {
   const double F0 = 2.603 * std::pow(N * A0_CM * A0_CM * A0_CM, 2.0 / 3); // atomic units
-  return STARK * F0 * (n * (n - 1) + m * (m - 1)) / (0.5 * (1.0 / (m * m) - 1.0 / (n * n)));
+  return STARK * F0 * starkSize(n, m) / (0.5 * (1.0 / (m * m) - 1.0 / (n * n)));
 }
 
 double dopplerWidth(double T, double mass) { return std::sqrt(8 * std::log(2.0) * KB_HARTREE * T / (MH_C2 * mass)); }
@@ -248,7 +285,7 @@ static Gas hydrogenGas() {
     Line &L = a.line[lineOf(n, m)];
     L.ratio = ratio(n, m);
     L.nm = wavelengthNm(n, m);
-    L.stark = STARK * (n * (n - 1) + m * (m - 1)) / (0.5 * (1.0 / (m * m) - 1.0 / (n * n)));
+    L.stark = STARK * starkSize(n, m) / (0.5 * (1.0 / (m * m) - 1.0 / (n * n)));
     L.upper = stateOf(n, 0); L.lower = stateOf(m, 0);
     L.trapped = m == 1;
   }
@@ -280,16 +317,9 @@ Lamp lampOf(const double *P) {
 
 static void hydrogenPump(const Lamp &lamp, double *p) {
   switch (lamp.excitation) {
-    case Excitation::discharge: {
-      // van Regemorter (1962): C(1s → np) ∝ f (E_H / ΔE) e^(−ΔE/kT), the dipole-allowed excitations
-      // (taken relative to n = 2's Boltzmann factor, which only scales them all)
-      const double kT = KB_HARTREE * lamp.T, dE2 = MU * 0.375;
-      for (int n = 2; n <= NMAX; n++) {
-        const double dE = MU * 0.5 * (1 - 1.0 / (n * n));
-        p[stateOf(n, 1)] = oscillator1s(n) * (0.5 / dE) * std::exp(-(dE - dE2) / kT);
-      }
+    case Excitation::discharge:
+      hydrogenDischarge(lamp.T, NMAX, p);
       break;
-    }
     case Excitation::recombination:
       for (int n = 2; n <= NMAX; n++) for (int l = 0; l < n; l++) p[stateOf(n, l)] = recombination(n, l, lamp.T) * 1e13;
       break;
@@ -474,7 +504,7 @@ void Glow::build(const Lamp &L) {
       order.clear();
       for (int k = 0; k < a.lines; k++) {
         const double nm = a.line[k].nm;
-        if (acc[k] > 1e-10 * top && (nm < 380 ? 0 : nm <= 750 ? 1 : 2) == band) order.push_back(k);
+        if (acc[k] > KEPT * top && (nm < 380 ? 0 : nm <= 750 ? 1 : 2) == band) order.push_back(k);
       }
       if ((int)order.size() <= BAND_KEPT) continue;
       std::nth_element(order.begin(), order.begin() + BAND_KEPT, order.end(), [&](int x, int y) { return acc[x] > acc[y]; });
@@ -482,21 +512,23 @@ void Glow::build(const Lamp &L) {
     }
   }
   for (int k = 0; k < a.lines; k++) {
-    if (!(acc[k] > 1e-10 * top)) continue;
+    if (!(acc[k] > KEPT * top)) continue;
     keptOf[k] = (int)kept.size();
     kept.push_back(k);
     steadyPower.push_back(acc[k]);
     total += acc[k];
   }
   for (size_t j = 0; j < kept.size(); j++) clockOf.push_back(a.line[kept[j]].upper < a.slowStates ? 1 : 0);
-  // natural widths from the levels' radiative rates, weighted by each transition's steady power
-  // (the glow's drain carries atoms away without broadening them)
+  // natural widths from both levels' rates out, weighted by each transition's steady power: their
+  // light (trapped or not) and the glow's drain, which cuts the wave short as a decay does (the
+  // ground state, where the trapped lines end, does not drain)
+  const auto drained = [&](int i) { return (i < a.slowStates ? SLOW_CLOCK : 1) / lamp.glow; };
   for (size_t j = 0; j < kept.size(); j++) {
     double w = 0, s = 0;
     for (int x = a.lineStart[kept[j]]; x < a.lineStart[kept[j] + 1]; x++) {
       const Transition &t = a.tr[a.byLine[x]];
       const double r = t.A * Nss[t.from];
-      w += r * (a.gamma[t.from] + a.gamma[t.to]);
+      w += r * (a.gamma[t.from] + drained(t.from) + a.gamma[t.to] + (a.line[t.line].trapped ? 0 : drained(t.to)));
       s += r;
     }
     width.push_back(s > 0 ? w / s / (2 * PI) : 0);

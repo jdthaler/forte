@@ -51,6 +51,7 @@ export async function wasmModel() {
     gamma: (n, l, caseB = false) => x.hydrogen_gamma(n, l, caseB ? 1 : 0),
     oscillator1s: (n) => x.hydrogen_oscillator_1s(n),
     recombination: (n, l, T) => x.hydrogen_recombination(n, l, T),
+    collisionStrength: (n, l, T) => x.hydrogen_collision_strength(n, l, T),
     sixj: (a, b, c, d, e, f) => x.hydrogen_sixj(a, b, c, d, e, f),
     diracShift: (n, j, scale = 1) => x.hydrogen_dirac_shift(n, j, scale),
     starkWidth: (n, m, N) => x.hydrogen_stark_width(n, m, N),
