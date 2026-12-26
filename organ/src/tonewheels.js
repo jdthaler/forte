@@ -25,14 +25,15 @@ export const NUM_WHEELS = 91;
 export const KEY_LO = 36, KEY_HI = 96; // the B-3's 61-key manual, C2–C7 at 8'
 export const KEY_MIN = 21, KEY_MAX = 108; // what it plays: A0–C8, the wheels folding back an octave where a drawbar runs out
 
+// (hint: what pulling it out adds to the sound)
 export const DRAWBARS = [
-  { name: '16′', label: "16'", offset: -12, harmonic: 0.5, color: 'brown' },
-  { name: '5⅓′', label: "5 1/3'", offset: 7, harmonic: 1.5, color: 'brown' },
-  { name: '8′', label: "8'", offset: 0, harmonic: 1, color: 'white' },
-  { name: '4′', label: "4'", offset: 12, harmonic: 2, color: 'white' },
-  { name: '2⅔′', label: "2 2/3'", offset: 19, harmonic: 3, color: 'black' },
-  { name: '2′', label: "2'", offset: 24, harmonic: 4, color: 'white' },
-  { name: '1⅗′', label: "1 3/5'", offset: 28, harmonic: 5, color: 'black' },
-  { name: '1⅓′', label: "1 1/3'", offset: 31, harmonic: 6, color: 'black' },
-  { name: '1′', label: "1'", offset: 36, harmonic: 8, color: 'white' },
+  { name: '16′', label: "16'", offset: -12, harmonic: 0.5, color: 'brown', hint: 'Adds the octave below the key: weight.' },
+  { name: '5⅓′', label: "5 1/3'", offset: 7, harmonic: 1.5, color: 'brown', hint: 'Adds the fifth above the key: thicker, and with the 8′ the ear hears the octave below.' },
+  { name: '8′', label: "8'", offset: 0, harmonic: 1, color: 'white', hint: 'Adds the key’s own pitch: a plain flute.' },
+  { name: '4′', label: "4'", offset: 12, harmonic: 2, color: 'white', hint: 'Adds the octave above the key: brighter.' },
+  { name: '2⅔′', label: "2 2/3'", offset: 19, harmonic: 3, color: 'black', hint: 'Adds the twelfth above the key: hollow, towards a clarinet.' },
+  { name: '2′', label: "2'", offset: 24, harmonic: 4, color: 'white', hint: 'Adds the note two octaves above the key: brighter still.' },
+  { name: '1⅗′', label: "1 3/5'", offset: 28, harmonic: 5, color: 'black', hint: 'Adds the third two octaves above the key: a reedy, brassy edge.' },
+  { name: '1⅓′', label: "1 1/3'", offset: 31, harmonic: 6, color: 'black', hint: 'Adds the fifth two octaves above the key: a thin, sharp edge.' },
+  { name: '1′', label: "1'", offset: 36, harmonic: 8, color: 'white', hint: 'Adds the note three octaves above the key: a whistle on top.' },
 ];

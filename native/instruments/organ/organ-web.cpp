@@ -38,6 +38,8 @@ FORTE_EXPORT double organ_wheel_level_db(int w) { return wheelLevelDb(w); }
 FORTE_EXPORT double organ_wire_ohms(int key, int d) { return wireOhms(key, d); }
 FORTE_EXPORT double organ_filter_gain(int w, double ratio, double drift) { return filterGain(w, ratio, drift); }
 FORTE_EXPORT void organ_pickup_harmonics(int w, double relief, double *out) { pickupHarmonics(w, relief, out[0], out[1]); }
+// The vibrato's scanner on setting 1–3, its rotor at plate 0…8: the section of the line it hears
+FORTE_EXPORT double organ_scanner_tap(int setting, double plate, double sections) { return scannerTap(setting, plate, sections); }
 // The Leslie cabinet's geometry (leslieGeometry): wall, micDist in out
 FORTE_EXPORT void organ_leslie_geometry(double hornRadius, double micDist, double *out) {
   const Geometry g = leslieGeometry(hornRadius, micDist);

@@ -14,6 +14,7 @@ import { wasmModel } from '../clavecin/src/clavecin-wasm.js';
 import { TIMBRE } from '../clavecin/src/timbre-table.js';
 import { T_D, HOLE, NU, timbreGeom } from '../clavecin/src/timbre.js';
 import { meshWall, modesOf, TAU } from '../carillon/src/bell-fem.js';
+import { surfaceShape, lerp } from '../carillon/src/bell-profile.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { TUNING_KEEP, TUNING_PARAMS } from '../shared/tuning.js';
@@ -145,11 +146,70 @@ test('the clapper: a sphere touching a plane in a field E takes (π²/6)·4πε�
   near(M.contactCharge(r, E) / M.clapperCap(r), r * E, 1e-12, 'its potential above the plane');
   near(M.clapperMass(r), 0.00096133, 1e-4, 'mass');
 });
-test('the Hertz blow: brass on bronze, K = (4/3)E*√r, τ = 3.2145 (m/K)^0.4 v^−0.2 (41 µs at 15 cm/s); a half-sine\'s share of each mode, 1 at 0 and 0 at ωτ = 3π', () => {
+test('the clapper\'s first charge: a ball in a field E among ions of one sign fills until its own field turns them away, 3E at its pole against q/4πε₀r², so q = 12πε₀r²E (Pauthenier), 1.8 times a touch\'s; the clappers halve in radius over three octaves from c²', () => {
+  const r = 0.003, E = 8.1e5, q = M.ionCharge(r, E);
+  near(q / (4 * Math.PI * EPS0 * r * r), 3 * E, 1e-12, 'its own field against the pole\'s');
+  near(q / M.contactCharge(r, E), 18 / Math.PI ** 2, 1e-9, 'against a touch\'s');
+  near(M.clapperRadius(r, 72), r, 1e-12, 'at c²'); near(M.clapperRadius(r, 108), r / 2, 1e-12, 'three octaves up');
+});
+// ---- the blow -------------------------------------------------------------------------------------------
+test('a blow on a block too heavy to move (a bell cast for 3 Hz, tonnes of it): the ball keeps the knob\'s share of its speed, and nearly lossless stays on for Hertz\'s 3.2145 (m/K)^0.4 v^−0.2 (41 µs at 15 cm/s), K = (4/3)E*√r', () => {
   const r = 0.003, Es = 1 / ((1 - 0.34 ** 2) / 100e9 + (1 - 0.33 ** 2) / 105e9);
   near(M.hertzK(r), (4 / 3) * Es * Math.sqrt(r), 1e-9, 'K');
   near(M.hertzTime(M.clapperMass(r), M.hertzK(r), 0.15), 41.2e-6, 0.01, 'τ');
-  near(M.hertzShare(1e-6, 1e-4), 1, 1e-6, 'at 0'); assert.ok(M.hertzShare(3 * Math.PI / 1e-4, 1e-4) < 1e-9, 'at 3π');
+  for (const metal of [0.1, 0.5, 0.9]) for (const speed of [0.05, 0.5]) near(M.blow(3, r, { metal, speed }).bounce, metal, 0.01, `bounce ${metal} at ${speed} m/s`);
+  for (const speed of [0.05, 0.15, 0.5]) near(M.blow(3, r, { metal: 0.9, speed }).time, 3.2145 * (M.clapperMass(r) / M.hertzK(r)) ** 0.4 * speed ** -0.2, 0.04, `contact at ${speed} m/s`);
+});
+test('a blow makes no energy: what rings in the bell, moves it off and goes back with the ball is never more than the ball brought, at every key, for small and big clappers, struck low and high, on hard metal and dull', () => {
+  let most = 0, least = 1;
+  for (let k = 21; k <= 108; k++) for (const ball of [0.0015, 0.003, 0.006]) for (const strike of [0, 0.06, 0.3, 0.5]) for (const metal of [0.2, 0.9]) {
+    const r = M.clapperRadius(ball, k), b = M.blow(keyFreq(k), r, { strike, metal }), E = 0.5 * M.clapperMass(r) * 0.15 ** 2, all = (b.heard + b.rest + b.ball) / E;
+    assert.ok(all <= 1 + 1e-3, `${k}, ball ${ball}, strike ${strike}, metal ${metal}: ${all.toFixed(4)} of the energy`);
+    most = Math.max(most, all); if (metal === 0.9) least = Math.min(least, all);
+  }
+  assert.ok(least > 0.75, `and hard metal loses little: ${least.toFixed(3)} left`);
+  console.log(`        from ${least.toFixed(3)} (hard metal) to ${most.toFixed(3)} of it`);
+});
+test('in the engine too: after a pair\'s first stroke the energy in its bells and its clapper is no more than the clapper brought, at every key of the compass, and more than half of it rings', () => {
+  for (let k = KEY_LO; k <= KEY_HI; k++) {
+    let seen = null;
+    run(P(), [[0.05, 'on', k, 0.7]], 0.6, { tap: (e) => { const p = e.pair(k); if (!seen && p?.strokes === 1) seen = p; } });
+    const { m, stroke, bounce, EA, EB } = seen, E = 0.5 * m * stroke ** 2, rings = (EA + EB) / E;
+    assert.ok(rings + bounce ** 2 <= 1, `${k}: ${(rings + bounce ** 2).toFixed(3)} of the clapper's energy`);
+    assert.ok(rings > (k < 78 ? 0.35 : 0.5), `${k}: only ${rings.toFixed(3)} rings`);
+  }
+});
+test('the blow against the same contact integrated here another way (Runge–Kutta, the FEM\'s modes solved here, the bell free to move off): its bounce at c², g², c³ and the energy of the first three partials', () => {
+  const mesh = meshWall(timbreGeom(T_D, HOLE), 60, 2), H = 0.499081, h = 0.06, modes = [];
+  for (let m = 0; m <= 12; m++) for (const x of modesOf(mesh, m, NU, 9)) {
+    const r = Math.sqrt(x.lambda / TIMBRE.lam2); if (r > 40 || r < 0.01) continue;
+    const lo = surfaceShape({ g: timbreGeom(T_D, HOLE), mesh }, x, 1).filter((p) => p.z < 0.45).sort((a, b) => a.z - b.z);
+    modes.push({ m, r, w: lerp(lo.map((p) => p.z / H), lo.map((p) => p.w), h) });
+  }
+  assert.equal(modes.length, 50, 'modes under 40 × the lowest');
+  const metal = 0.9, u = 0.15;
+  let a = 0.5; for (let i = 0; i < 200; i++) a = a - (a - Math.log(1 + a) + metal * a + Math.log(1 - metal * a)) / (1 - 1 / (1 + a) + metal - metal / (1 - metal * a)); // λu for this bounce off a block, by Newton
+  for (const k of [72, 79, 84]) {
+    const b = M.bell(keyFreq(k)), r = M.clapperRadius(0.003, k), m = M.clapperMass(r), K = M.hertzK(r), n = modes.length;
+    const sw = 1 / Math.sqrt(8700 * b.D ** 3), R = 0.49 * b.D, arm = R / 2 - h * b.H, give = 1 / b.mass + arm * arm / ((5 / 12) * b.mass * R * R);
+    const w = modes.map((x) => 2 * Math.PI * b.f2 * x.r), g = modes.map((x) => x.w * sw);
+    // y: ball x, v; bell x, v; then each mode's displacement and velocity
+    const f = (y) => {
+      const d = new Float64Array(y.length); let lip = y[2], lv = y[3];
+      for (let j = 0; j < n; j++) { lip += g[j] * y[4 + 2 * j]; lv += g[j] * y[5 + 2 * j]; }
+      const c = y[0] - lip, F = c > 0 ? K * c ** 1.5 * (1 + (a / u) * (y[1] - lv)) : 0;
+      d[0] = y[1]; d[1] = -F / m; d[2] = y[3]; d[3] = F * give;
+      for (let j = 0; j < n; j++) { d[4 + 2 * j] = y[5 + 2 * j]; d[5 + 2 * j] = F * g[j] - w[j] ** 2 * y[4 + 2 * j]; }
+      return { d, c };
+    };
+    let y = new Float64Array(4 + 2 * n); y[1] = u;
+    const dt = 2.5e-7, at = (k1, q) => y.map((v, i) => v + q * k1[i]);
+    for (let i = 0; i < 4000; i++) { const k1 = f(y), k2 = f(at(k1.d, dt / 2)), k3 = f(at(k2.d, dt / 2)), k4 = f(at(k3.d, dt)); if (i > 40 && k1.c <= 0) break; y = y.map((v, j) => v + (dt / 6) * (k1.d[j] + 2 * k2.d[j] + 2 * k3.d[j] + k4.d[j])); }
+    const o = M.blow(keyFreq(k), r);
+    assert.equal(o.hits, 1, `${k}: one contact`);
+    assert.ok(Math.abs(o.bounce + y[1] / u) < 0.02, `${k}: bounce ${o.bounce.toFixed(3)} against ${(-y[1] / u).toFixed(3)}`);
+    for (const mm of [2, 3, 4]) { const j = modes.findIndex((x) => x.m === mm && x.r < 5), i = TIMBRE.modes.findIndex((x) => x.m === mm && x.k === 0); near(Math.abs(o.amp[i]) * u, Math.hypot(y[5 + 2 * j], w[j] * y[4 + 2 * j]), 0.02, `${k}: (${mm},0)`); }
+  }
 });
 test('the conductor: with no keys and the globe still its charge leaks as V e^(−t/τ) (within 0.5 %); turned, it settles where the corona carries the globe\'s current off, a few hundred volts over the limit', () => {
   const tau = 30, { e } = run(P({ globe: 0, leak: tau }), [], 10);
@@ -160,25 +220,53 @@ test('the conductor: with no keys and the globe still its charge leaks as V e^(�
 });
 
 // ---- the engine ----------------------------------------------------------------------------------------
-test('the shuttle: at the default 2.5 lignes it will not start below about 4 kV (none at 3 kV), then strikes quicker with the charge (5, 10, 12 strokes a second at 4, 10, 14 kV, ±20 %), at about 15 cm/s at 14 kV', () => {
+test('the shuttle: at the default 2.5 lignes it will not start below about 4 kV (none at 3 kV), then strikes quicker with the charge (5, 10, 12 strokes a second at 4, 10, 14 kV, ±20 %), at about 15 cm/s at c² at 14 kV', () => {
   assert.equal(held({ limit: 3000 }).p.strokes, 0, 'at 3 kV');
   for (const [kv, want] of [[4, 5], [10, 10], [14, 12]]) { const r = held({ limit: kv * 1000 }).rate; assert.ok(Math.abs(r / want - 1) < 0.2, `${kv} kV: ${r.toFixed(1)}/s`); }
-  near(held().p.stroke, 0.15, 0.1, 'stroke speed (m/s)');
+  near(held({}, { key: 72 }).p.stroke, 0.15, 0.1, 'stroke speed at c² (m/s)');
 });
-test('the sparks jump the whole gap past about 18.5 kV (the limit hint): the clapper hovers in a crackle and no longer strikes; closer gaps bridge sooner (1.5 lignes: silent at 13 kV, striking at 11)', () => {
+test('the sparks jump the whole gap past about 19 kV (the limit hint): the clapper hovers in a crackle and no longer strikes, from 19.3 kV at c² to over 20.5 at c⁴; closer gaps bridge sooner (1.5 lignes: silent at 12.5 kV, striking at 11)', () => {
   assert.ok(held({ limit: 18000 }).rate > 9, 'striking at 18 kV');
-  const hi = held({ limit: 19500 });
-  assert.ok(hi.rate === 0 && hi.p.sparks > 50, `at 19.5 kV: ${hi.rate}/s, ${hi.p.sparks} sparks`);
-  assert.equal(held({ gap: 1.5 * LIGNE, limit: 13000 }).rate, 0, '1.5 lignes at 13 kV');
+  const hi = held({ limit: 19500 }, { key: 72 });
+  assert.ok(hi.rate === 0 && hi.p.sparks > 50, `c² at 19.5 kV: ${hi.rate}/s, ${hi.p.sparks} sparks`);
+  assert.ok(held({ limit: 20000 }, { key: 96 }).rate > 9, 'c⁴ still striking at 20 kV');
+  assert.equal(held({ gap: 1.5 * LIGNE, limit: 12500 }).rate, 0, '1.5 lignes at 12.5 kV');
   assert.ok(held({ gap: 1.5 * LIGNE, limit: 11000 }).rate > 9, '1.5 lignes at 11 kV');
 });
+test('a key pressed again always speaks: at every key from c² to c⁴, 8 to 17.5 kV, 30 ms to 14 s after it was let go, its clapper strikes within the time a first press takes and 0.12 s more, and as loud', () => {
+  const again = (key, limit, pause) => {
+    let n = 0, t1 = null, t2 = null; const off = 1, on = off + pause;
+    const { L } = run(P({ limit }), [[0, 'on', key, 0.7], [off, 'off', key], [on, 'on', key, 0.7]], on + 0.9, { tap: (e, t) => {
+      const p = e.pair(key), s = p?.strokes ?? 0;
+      if (t1 === null && s > 0) t1 = t;
+      if (t <= on) n = s; else if (t2 === null && (s > n || s < n)) t2 = t - on;
+    } });
+    return { t1, t2, dB: dB(rms(L, (on + 0.4) * FS, (on + 0.9) * FS), rms(L, 0.4 * FS, 0.9 * FS)) };
+  };
+  let worst = 0, n = 0;
+  for (const key of [72, 79, 84, 91, 96]) for (const limit of [8000, 14000, 17500]) for (const pause of [0.03, 0.08, 0.2, 0.45, 0.8, 1.4, 2.5, 4, 7, 14]) {
+    const { t1, t2, dB: d } = again(key, limit, pause), what = `${key} at ${limit / 1000} kV after ${pause} s`; n++;
+    assert.ok(t2 !== null && t2 < t1 + 0.12, `${what}: ${t2 === null ? 'silent' : `${(1000 * t2).toFixed(0)} ms, against ${(1000 * t1).toFixed(0)}`}`);
+    assert.ok(Math.abs(d) < 5, `${what}: ${d.toFixed(1)} dB from the first`);
+    worst = Math.max(worst, t2);
+  }
+  console.log(`        ${n} repeats, the slowest ${(1000 * worst).toFixed(0)} ms after its key`);
+});
+test('a key held on no charge speaks as the globe brings it up, and a pair pressed again while it rings takes the settings as they are now', () => {
+  const e = run(P({ globe: 0 }), [], 0.01).e; e.setCharge(0); e.noteOn(84, 0.7);
+  const l = new Float32Array(128), r = new Float32Array(128), go = (s) => { for (let i = 0; i < s * FS; i += 128) e.process(l, r, 128); };
+  go(0.5); assert.equal(e.pair(84).strokes, 0, 'silent on no charge');
+  e.setParams(P()); go(2); assert.ok(e.pair(84).strokes > 10, `${e.pair(84).strokes} strokes once charged`);
+  const m = e.pair(84).m; e.noteOff(84, -1); go(1); e.setParams(P({ ball: 0.0015 })); e.noteOn(84, 0.7);
+  near(e.pair(84).m, m / 8, 1e-9, 'the smaller clapper'); assert.ok(e.pair(84).EA > 0, 'the bells ring on');
+});
 test('the lever: the second bell goes to earth in one spark when the lever is the breakdown distance from the rod, at (1 − sparkGap(V)/throw) of the key\'s travel (within a sample block); its energy ½C_B V²', () => {
+  const V = run(P(), [], 1).e.charge().V, C = M.bell(keyFreq(84)).C; // the charge settled before the key goes down
   for (const [vel, ms] of [[0.7, 12], [0.1, 12]]) {
-    let at = null, W = 0, C = 0;
-    run(P(), [[0, 'on', 84, vel]], 0.4, { tap: (e, t) => { const p = e.pair(84); if (at === null && p.leverSparks > 0) { at = t; W = p.lever; } } });
-    const V = run(P(), [], 0.01).e.charge().V, want = (1 - M.sparkGap(V) / M.LEVER_GAP) * M.keyTime(ms, vel);
+    let at = null, W = 0;
+    run(P(), [[1, 'on', 84, vel]], 1.4, { tap: (e, t) => { const p = e.pair(84); if (at === null && p?.leverSparks > 0) { at = t - 1; W = p.lever; } } });
+    const want = (1 - M.sparkGap(V) / M.LEVER_GAP) * M.keyTime(ms, vel);
     assert.ok(Math.abs(at - want) < 2 * 128 / FS, `velocity ${vel}: ${at.toFixed(4)} s against ${want.toFixed(4)} s`);
-    C = M.bell(keyFreq(84)).C;
     near(W, 0.5 * C * V * V, 0.02, `velocity ${vel}: the spark's energy`);
   }
 });
@@ -206,18 +294,25 @@ test('Slide (the Lever knob, and a note\'s own slide): the bell left short of ea
   const own = run(P(), [[0, 'msg', { type: 'slide', key: 84, value: 0.0045 }], [0.05, 'on', 84, 0.7]], 2).e.pair(84);
   assert.equal(own.strokes, 0, 'a note\'s own slide holds its lever there');
 });
-test('Press turns the globe harder: on the defaults the charge climbs over 2 kV, the strokes quicken and the sparks grow; on a fading charge it brings the bells back (+6 dB and more)', () => {
+test('Press turns the globe harder: on the defaults, a full charge, it climbs only a little past the limit (0.4–1 kV), the strokes a little louder; on a fading charge it brings the bells back (+6 dB and more)', () => {
   const at = (o, pr) => { const r = run(P({ ...o, pressOn: true }), [[0.05, 'on', 84, 0.7], [0.05, 'msg', { type: 'pressure', value: pr }]], 8.05); return { V: r.e.charge().V, lvl: rms(r.L, 5 * FS, 8 * FS), p: r.e.pair(84) }; };
   const rest = at({}, 0), full = at({}, 1);
-  assert.ok(full.V > rest.V + 2000, `${rest.V.toFixed(0)} → ${full.V.toFixed(0)} V`);
-  assert.ok(full.p.strokes > rest.p.strokes && full.lvl > rest.lvl, 'quicker and louder');
+  assert.ok(full.V > rest.V + 400 && full.V < rest.V + 1000, `${rest.V.toFixed(0)} → ${full.V.toFixed(0)} V`);
+  assert.ok(full.p.strokes >= rest.p.strokes && full.lvl > rest.lvl, 'no slower, and louder');
   const damp = { leak: 4, globe: 1e-7 };
   assert.ok(dB(at(damp, 1).lvl, at(damp, 0).lvl) > 6, 'a fading charge revived');
 });
-test('the hints\' numbers: 0.3 µA keeps 12 notes within 6 % of the limit; with the globe still one note runs the charge to about 10 kV in 20 s and six to under 4.5 kV; the Leyden jar (18 ×) holds six for a minute to within a third, the bare conductor 4 s', () => {
+test('quick chords: each key let go takes C_B/(C + C_B) of the charge, a tenth at c³, to fill its bell again; four-note chords twice a second for 8 s leave the default globe as loud as they began, and bring 0.3 µA down by over 6 dB', () => {
+  const C = 60e-12, CB = M.bell(keyFreq(84)).C, r0 = run(P({ globe: 0, leak: 3600 }), [[0, 'on', 84, 0.7], [0.03, 'off', 84]], 0.1).e.charge().V; // let go before its clapper has struck
+  near(r0 / P().limit, C / (C + CB), 2e-3, 'what is left of the charge'); assert.ok(CB / (C + CB) > 0.08 && CB / (C + CB) < 0.11);
+  const fall = (o) => { const { L } = run(P(o), Array.from({ length: 16 }, (_, i) => [72, 76, 79, 84].flatMap((k) => [[i / 2, 'on', k, 0.7], [i / 2 + 0.4, 'off', k]])).flat(), 8); return dB(rms(L, 7.5 * FS, 7.9 * FS), rms(L, 0, 0.4 * FS)); };
+  const now = fall({}), slow = fall({ globe: 3e-7 });
+  assert.ok(now > -2, `the default globe: ${now.toFixed(1)} dB`); assert.ok(slow < -6, `0.3 µA: ${slow.toFixed(1)} dB`);
+});
+test('the hints\' numbers: 0.3 µA keeps 12 notes held within 6 % of the limit; with the globe still one note runs the charge to about 10 kV in 20 s and six to under 4.5 kV; the Leyden jar (18 ×) holds six for a minute to within a third, the bare conductor 4 s', () => {
   const keys = [72, 74, 76, 77, 79, 81, 83, 84, 86, 88, 89, 91, 93, 95, 96, 73, 75, 78];
   const V = (o, n, sec) => { let lo = Infinity; const r = run(P(o), keys.slice(0, n).map((k) => [0.05, 'on', k, 0.7]), sec, { tap: (e, t) => { if (t > 1) lo = Math.min(lo, e.charge().V); } }); return { end: r.e.charge().V, lo }; };
-  assert.ok(V({}, 12, 8).lo > 0.94 * P().limit, 'a dozen notes on 0.3 µA');
+  assert.ok(V({ globe: 3e-7 }, 12, 8).lo > 0.94 * P().limit, 'a dozen notes on 0.3 µA');
   const one = V({ globe: 0 }, 1, 20).end; assert.ok(one > 9000 && one < 11500, `one note: ${one.toFixed(0)} V`);
   assert.ok(V({ globe: 0 }, 6, 20).end < 4500, 'six notes');
   near((60e-12 + 1e-9) / 60e-12, 17.7, 0.01, 'the jar\'s store');
@@ -225,18 +320,26 @@ test('the hints\' numbers: 0.3 µA keeps 12 notes within 6 % of the limit; with 
   assert.ok(jar > 0.6 * start && jar < 0.72 * start, `the jar after 60 s: ${(jar / start).toFixed(2)} of the charge`);
   const bare = V({ globe: 0 }, 6, 4).end; assert.ok(bare < 0.72 * start, `bare after 4 s: ${(bare / start).toFixed(2)}`);
 });
-test('the hints\' other claims: a small clapper flutters faster and taps lighter, a big one slower; a 3 cm thread needs about 6 kV to start, a 40 cm one under 3 kV; more bounce, a quicker and louder tremolo; striking higher on the bowl is softer and purer; a damp day holds only a low charge', () => {
+test('the hints\' other claims: a small clapper flutters faster and taps lighter, a big one slower and heavier; a 3 cm thread needs 6 to 9 kV to start, a 40 cm one 2 to 3 kV; less bounce, a slower and softer tremolo at c²; a damp day holds only a low charge', () => {
   const s = held({ ball: 0.0015 }), b = held({ ball: 0.006 }), d = held();
   assert.ok(s.rate > 1.4 * d.rate && b.rate < 0.7 * d.rate, `rates ${s.rate}, ${d.rate}, ${b.rate}`);
   assert.ok(s.p.m * s.p.stroke < d.p.m * d.p.stroke && b.p.m * b.p.stroke > d.p.m * d.p.stroke, 'momentum of a stroke');
-  assert.equal(held({ thread: 0.03, limit: 5000 }).p.strokes, 0, '3 cm at 5 kV'); assert.ok(held({ thread: 0.03, limit: 6500 }).rate > 3, '3 cm at 6.5 kV');
-  assert.ok(held({ thread: 0.4, limit: 2800 }).rate > 2, '40 cm at 2.8 kV');
-  const hb = held({ bounce: 0.9 }), lb = held({ bounce: 0.1 });
-  assert.ok(hb.rate > d.rate && lb.rate < d.rate && rms(hb.L, FS) > rms(d.L, FS), 'bounce');
-  const lo = held(), up = held({ strike: 0.3 }), f = keyFreq(84), r1 = (x) => tone(x.L, f * TIMBRE.modes[1].r, FS, 3 * FS) / tone(x.L, f, FS, 3 * FS);
-  assert.ok(r1(up) < r1(lo) && rms(up.L, FS) < rms(lo.L, FS), `higher on the bowl: (3,0) against (2,0) ${r1(up).toFixed(3)} against ${r1(lo).toFixed(3)}, and softer`);
+  for (const [key, lo, hi] of [[72, 8000, 9000], [96, 5700, 6500]]) { assert.equal(held({ thread: 0.03, limit: lo, globe: 0 }, { key }).p.strokes, 0, `${key}: 3 cm at ${lo} V`); assert.ok(held({ thread: 0.03, limit: hi, globe: 0 }, { key }).p.strokes > 3, `${key}: 3 cm at ${hi} V`); }
+  assert.ok(held({ thread: 0.4, limit: 3000, globe: 0 }, { key: 72 }).p.strokes > 3, '40 cm at 3 kV');
+  const def = held({}, { key: 72 }), lb = held({ bounce: 0.3 }, { key: 72 });
+  assert.ok(lb.rate < def.rate && rms(lb.L, FS) < rms(def.L, FS), 'bounce');
+  assert.ok(def.p.bounce < 0.5 && Math.abs(held({}, { key: 96 }).p.bounce - 1 / 7) < 0.04, 'what the bells leave of it');
   const damp = run(P({ leak: 4, globe: 1e-7 }), [], 20).e.charge().V;
   near(damp, 1e-7 * 4 / 60e-12, 0.03, 'a damp day: V = I τ / C');
+});
+test('where the clapper strikes: a third of the way up it bounces back sooner (at c³ about 17 strokes a second against 12), 1–3 dB softer; higher still (the preset at 45 %), c², g² and c³ sound glassier, their spectrum\'s centre of energy up by over 15 %', () => {
+  const lo = held({ crack: 0 }), up = held({ crack: 0, strike: 0.33 }), soft = dB(rms(up.L, FS), rms(lo.L, FS));
+  assert.ok(lo.rate > 10.5 && lo.rate < 12.5 && up.rate > 16 && up.rate < 18.5, `${lo.rate.toFixed(1)} → ${up.rate.toFixed(1)} a second`);
+  assert.ok(soft < -1 && soft > -3.5, `${soft.toFixed(1)} dB`);
+  const centre = (x) => { // the frequency below and above which the output's energy balances: ⟨ẋ²⟩/⟨x²⟩, from the slope between samples, (2 sin(ω/2fs))²
+    let a = 0, b = 0; for (let i = FS; i < x.length; i++) { a += (x[i] - x[i - 1]) ** 2; b += x[i] ** 2; }
+    return (FS / Math.PI) * Math.asin(Math.min(1, Math.sqrt(a / b) / 2)); };
+  for (const key of [72, 79, 84]) { const a = centre(held({ crack: 0 }, { key }).L), b = centre(held({ crack: 0, strike: 0.45 }, { key }).L); assert.ok(b > 1.15 * a, `${key}: ${a.toFixed(0)} → ${b.toFixed(0)} Hz`); }
 });
 test('the cracks: with crack 0 the sparks are silent and nothing else changes in the strokes; louder cracks raise the peaks, not the tremolo', () => {
   const on = held(), off = held({ crack: 0 }), loud = held({ crack: 0.01 });
