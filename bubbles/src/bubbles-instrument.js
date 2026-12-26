@@ -17,7 +17,7 @@ export const INSTRUMENT = {
     'Brook: air bubbles 30 cm down in water',
     'Water marimba: SF₆ bubbles, one a press',
     'Drips in a cave',
-    'Torrent: 30 bubbles a second, 6 % spread',
+    'Torrent: up to 30 bubbles a second, 6 % spread',
     'SF₆ (γ = 1.10): two semitones down',
     'Glycerol: viscosity kills the treble',
     'Nozzles 20 m down: everything a major sixth up',
@@ -33,7 +33,7 @@ export const INSTRUMENT = {
   mpe: { bend: 24, slide: true },
   aftertouch: 'more gas through the nozzle: more bubbles', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ rate: P.rate * (1 + 2 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
-  lift: 'how fast the nozzle shuts: a slow lift still lets bubbles go as it closes, a fast one snaps it shut on a last small bubble', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  lift: 'how fast the nozzle shuts: a slow lift still lets bubbles go as it closes, a fast one snaps it shut on one last bubble, the louder the faster the lift', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   main: ['gas', 'liquid', 'depth', 'rate', 'irregular'], // the controls its page opens on (shared/layout.js)
   faders: ['spread', 'depth', 'pressure', 'irregular', 'rate'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/bubbles), built as WebAssembly

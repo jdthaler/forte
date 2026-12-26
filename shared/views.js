@@ -19,19 +19,22 @@ export function fit(cv) {
 // Call draw() every animation frame (the browser pauses this in hidden tabs),
 // skipping frames while `canvas` is hidden (a folded or unselected view tab).
 // With the system's Reduce Motion on, a few times a second instead: the views still follow
-// what's played, a step at a time, without scrolling or swinging smoothly. Every page's
-// views draw through this (or call `stepped`).
+// what's played, a step at a time, without scrolling or swinging smoothly; but at once when a
+// view's box changes size (the window's, or views turned on beside it), or it would stand there
+// stretched, its rings (handles.js) out of place, until the next step. Every page's views draw
+// through this (or call `stepped`).
 export const STEP_MS = 250;
 const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 /** Should a frame at time t (ms) be drawn, the last having been drawn at `last`? */
 export const stepped = (t, last) => !reduce.matches || !(t - last < STEP_MS);
 export function animate(draw, canvas = null) {
-  let last = -Infinity;
+  let last = -Infinity, width = 0, height = 0;
   const loop = (t) => {
     requestAnimationFrame(loop);
     if (canvas && canvas.offsetParent === null) return;
-    if (!stepped(t, last)) return;
-    last = t; draw(t);
+    const w = canvas?.clientWidth ?? 0, h = canvas?.clientHeight ?? 0;
+    if (!stepped(t, last) && w === width && h === height) return;
+    last = t; width = w; height = h; draw(t);
   };
   requestAnimationFrame(loop);
 }

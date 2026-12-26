@@ -125,7 +125,7 @@ function cholSolve(A, n, B, m) {
 }
 
 // Degrees of freedom: U and P continuous everywhere, V continuous except where a fluid meets a
-// solid (it slips). Constrained at the centre: U, V (and P for l ≥ 1) vanish there.
+// solid or another fluid (it slips). Constrained at the centre: U, V (and P for l ≥ 1) vanish there.
 function numberSpheroidal(P, els, l) {
   const np = P_ORDER;
   let nS = 0, nP = 0;
@@ -134,10 +134,11 @@ function numberSpheroidal(P, els, l) {
   for (const [ei, e] of els.entries()) {
     const fluid = P.layers[e.layer].vs((e.r0 + e.r1) / 2 / P.R) === 0;
     const prevFluid = ei > 0 ? P.layers[els[ei - 1].layer].vs((els[ei - 1].r0 + els[ei - 1].r1) / 2 / P.R) === 0 : fluid;
+    const slips = fluid !== prevFluid || (fluid && ei > 0 && e.layer !== els[ei - 1].layer);
     const U = [], V = [], Pp = [];
     for (let i = 0; i <= np; i++) {
       const atCentre = ei === 0 && i === 0;
-      if (i === 0 && ei > 0) { U.push(lastU); Pp.push(lastP); V.push(fluid !== prevFluid || l === 0 ? (l === 0 ? -1 : nS++) : lastV); continue; }
+      if (i === 0 && ei > 0) { U.push(lastU); Pp.push(lastP); V.push(slips || l === 0 ? (l === 0 ? -1 : nS++) : lastV); continue; }
       U.push(atCentre ? -1 : nS++);
       V.push(atCentre || l === 0 ? -1 : nS++);
       Pp.push(atCentre && l >= 1 ? -1 : nP++);
@@ -260,12 +261,11 @@ export function evalMode(sol, c, r) {
   return { U, dU, V, dV, P: Pv };
 }
 
-// Q, the spin splitting χ, and how much of the motion is tangential in a fluid (a spurious mode's
-// mark: the fluid's zero-frequency family)
+// Q, the spin splitting χ, and the share of the motion's energy that is in the solid
 export function modeProperties(sol, c) {
   const { els, mat, map, vec, nS, k, type } = sol;
   const k2 = k * k, omega2 = sol.lambda[c];
-  let Ek = 0, Em = 0, T = 0, chiNum = 0, fluidTan = 0;
+  let Ek = 0, Em = 0, T = 0, chiNum = 0, Tfluid = 0;
   for (const [ei] of els.entries()) for (const q of mat[ei]) {
     const { r, w, rho, mu, kappa, jac, B, qmu, qkappa, fluid } = q;
     const get = (idx) => { let v = 0, d = 0; for (let i = 0; i <= P_ORDER; i++) { const gi = idx[i]; if (gi < 0) continue; const x = vec[gi * nS + c]; v += B.N[i] * x; d += B.dN[i] * jac * x; } return [v, d]; };
@@ -279,12 +279,13 @@ export function modeProperties(sol, c) {
     const F = 2 * U - k * V, D = dU + F / r;
     if (kappa > 0) Ek += w * kappa * D * D / qkappa;
     if (mu > 0) Em += w * mu * ((2 * dU - F / r) ** 2 / 3 + (dV - V / r + k * U / r) ** 2 + (k2 - 2) * V * V / (r * r)) / qmu;
-    T += w * rho * (U * U + V * V);
+    const t = w * rho * (U * U + V * V);
+    T += t;
+    if (fluid) Tfluid += t;
     if (k > 0) chiNum += w * rho * (2 * U * V / k + V * V / k2);
-    if (fluid) fluidTan += w * rho * V * V;
   }
   const invQ = (Ek + Em) / (omega2 * T);
-  return { Q: 1 / invQ, chi: type === 'T' ? 1 / k2 : chiNum / T, fluidTan: fluidTan / T };
+  return { Q: 1 / invQ, chi: type === 'T' ? 1 / k2 : chiNum / T, solid: 1 - Tfluid / T };
 }
 
 // Every mode of a planet below fmax (Hz) up to degree lmax.
@@ -294,8 +295,9 @@ export function solvePlanet(P, { fmax = 0.004, fmin = 1e-4, lmax = 40, types = "
   for (const type of types) {
     for (let l = type === 'T' ? 1 : 0; l <= lmax; l++) {
       const sol = type === 'S' ? spheroidal(P, l, { els, mat }) : toroidal(P, l, { els, mat });
-      // n counts every mode of the degree, the trivial ones too: 0S1 (the planet moving whole) and
-      // 0T1 (turning whole), at zero frequency, and modes below fmin (the Earth's Slichter mode 1S1)
+      // n counts every mode that moves the solid, the trivial ones too: 0S1 (the planet moving
+      // whole) and 0T1 (turning whole), at zero frequency, and modes below fmin (the Earth's
+      // Slichter mode 1S1)
       let n = l === 1 ? 1 : 0, any = false;
       for (let c = 0; c < sol.lambda.length; c++) {
         const w2 = sol.lambda[c];
@@ -304,11 +306,14 @@ export function solvePlanet(P, { fmax = 0.004, fmin = 1e-4, lmax = 40, types = "
         if (f0 < 1e-5) continue; // the trivial motions, numerically just off zero
         if (f0 > fmax * 1.05) break;
         const pr = modeProperties(sol, c);
-        if (pr.fluidTan > 0.5) continue; // a fluid's spurious, near-geostrophic motion
+        // a fluid's own motion: spurious ones of nearly zero frequency, and the slow waves on the
+        // boundary between Mars's core and the molten rock over it. They leave the solid all but
+        // still (under 0.2 % of the energy; the modes kept have over 20 %), so no quake rings them
+        if (pr.solid < 0.01) continue;
         if (f0 < fmin) { n++; continue; }
         // physical dispersion: from the model's reference frequency to the mode's
         const f = f0 * (1 + Math.log(f0 / P.fref) / (Math.PI * pr.Q));
-        if (f <= fmax) out.push({ type, n, l, f, f0, Q: pr.Q, chi: pr.chi, fluidTan: pr.fluidTan, sol, c });
+        if (f <= fmax) out.push({ type, n, l, f, f0, Q: pr.Q, chi: pr.chi, solid: pr.solid, sol, c });
         n++; any = true;
       }
       if (log) console.error(type, l, n);
@@ -333,7 +338,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (Math.abs(f) < 0.05) continue;
     const pr = modeProperties(sol, c);
     const fd = f * (1 + Math.log(f / 1000 / P.fref) / (Math.PI * pr.Q));
-    console.log(`f ${f.toFixed(5)} mHz  dispersed ${fd.toFixed(5)}  Q ${pr.Q.toFixed(0)}  χ ${pr.chi.toFixed(4)}  fluidTan ${pr.fluidTan.toFixed(3)}`);
+    console.log(`f ${f.toFixed(5)} mHz  dispersed ${fd.toFixed(5)}  Q ${pr.Q.toFixed(0)}  χ ${pr.chi.toFixed(4)}  solid ${pr.solid.toFixed(3)}`);
     shown++;
   }
 }

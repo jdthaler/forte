@@ -42,7 +42,7 @@ A C major chord on the 54-slot disc, then on one sixteen times as fine, then D m
     views: ['Window and screen', 'Spectrum'],
     preset: 'Hautbois: a thin, nasal reed',
     play: [run('G3 B3 D4 G4', { step: 0.5, dur: 0.45, vel: 0.3 }), run('G3 B3 D4 G4', { at: 2.2, step: 0.5, dur: 0.45, vel: 1 }), note('D4', { at: 4.6, dur: 5 }), { at: 5.6, set: { push: 0.5 } }, { at: 7.2, set: { push: 1 } }],
-    text: `Toulon’s keys move two screens. Pressed **down**, a key slides a screen whose clearness grows evenly with depth into its beam: a light touch lets little light through. Pushed **back**, it slides a narrowing slit into its window; stacked screens multiply, so the light comes in shorter, brighter flashes.
+    text: `Toulon’s keys move two screens. Pressed **down**, a key slides a screen whose clearness grows evenly with depth into its beam: a light touch lets little light through. Pushed **back**, it slides in a second screen, which on Toulon’s held the tones of several instruments. Ours is a narrowing slit; stacked screens multiply, so the light comes in shorter, brighter flashes.
 
 Soft notes, then hard; then a held D4 pushed back (the mod wheel, or MPE slide one key at a time): watch the flashes narrow and the harmonics climb.`,
   },
@@ -55,12 +55,12 @@ Soft notes, then hard; then a held D4 pushed back (the mod wheel, or MPE slide o
 Then a **selenium** cell, which the patent rules out for one "without inertia": it answers slowly and not in proportion to the light, so quick notes smear and a chord sharing a cell grows difference tones.`,
   },
   {
-    title: 'Eight timbres at once, and the damping arcs',
+    title: 'Seven timbres at once, and the damping arcs',
     views: ['Disc', 'Spectrogram'],
-    preset: 'Eight timbres: a screen for each octave',
+    preset: 'Seven timbres: a screen for each octave',
     play: [run('C2 G2 C3 G3 C4 G4 C5 G5 C6', { step: 0.35, dur: 2.6 }), { at: 5.5, set: { damping: 2, screen: 'violin', mirror: 3 } }, run('C4 E4 G4 C5', { at: 5.7, step: 0.6, dur: 3 }), chord('F3 A3 C4 F4', { at: 8.4, dur: 3 })],
-    text: `Each octave has its own disc, so each can carry its own screens: Rhea noted the design allowed **eight different timbres** on one keyboard. Climbing the octaves here moves from violin through horn and oboe to flute and sine.
+    text: `Each octave has its own disc, so each can carry its own screens: Rhea noted the design allowed “eight different timbres” on one keyboard. There are **seven** here: climbing the octaves moves from violin through horn and oboe to flute and sine.
 
-Last, Toulon’s **damping arcs**: slots whose length shortens along an arc, so a note’s light narrows away "like a piano", falling in a straight line rather than a ring’s exponential.`,
+Last, Toulon’s **damping arcs**, for a piano’s tone: lowering a key starts a disc whose slot narrows along its one turn. As the patent draws it, each note has a short accent, holds, then fades to nothing.`,
   },
 ]);

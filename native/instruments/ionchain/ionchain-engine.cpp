@@ -23,7 +23,6 @@ constexpr double DONE = 1e-9;    // a cooled voice ends below this (velocity amp
 // slide farther goes on in steps, each from the crystal before, so the ions keep their own
 // arrangement). A solve that has taken GIVE_UP, forty blocks' work, stops where it got to.
 constexpr double WORK = 16.0 * 40 * 40 * 40, STEP = 1.1, GIVE_UP = 40 * WORK, EACH = 40.0 * 40 * 40;
-constexpr double LAM_SOFT = 0.01; // (ω / ω_z)²: a mode softer than this rings as one this stiff (take)
 } // namespace
 
 IonChainEngine::IonChainEngine(double fs) : Engine(fs) {
@@ -71,16 +70,22 @@ void IonChainEngine::tune(Voice &v, bool keep) {
     const double a = fdlibm::exp(-s / fs);
     v.rr[m] = a * fdlibm::cos(wd / fs); v.ri[m] = a * fdlibm::sin(wd / fs);
     v.sig[m] = s; v.wd[m] = wd;
-    // out = Re(W c) with W = w (−σ + iω_d): the mode's velocity, as each electrode hears it
-    const double heard = fm < nyq ? 1 : 0;
-    v.lr[m] = -s * v.wl[m] * heard; v.li[m] = -wd * v.wl[m] * heard;
-    v.gr[m] = -s * v.wr[m] * heard; v.gi[m] = -wd * v.wr[m] * heard;
+    // out = Re(W c) with W = w (−σ + iω_d): the mode's velocity, as each channel hears it. Where the
+    // two electrodes agree (half their sum) it is in phase in the two channels; what they hear
+    // oppositely (half their difference: the breathing mode) goes to the left an eighth of a cycle
+    // ahead and to the right, inverted, an eighth behind: a quarter of a cycle apart, not half, so
+    // that it is still there where the two channels are mixed to one
+    const double heard = fm < nyq ? sounding(v.lam[m]) : 0;
+    const double both = 0.5 * (v.wl[m] + v.wr[m]) * heard, apart = 0.5 * (v.wl[m] - v.wr[m]) * heard * std::numbers::sqrt2 / 2;
+    const double wl = both + apart, wr = both - apart; // and i · apart in each
+    v.lr[m] = -s * wl - wd * apart; v.li[m] = wd * wl - s * apart;
+    v.gr[m] = -s * wr - wd * apart; v.gi[m] = wd * wr - s * apart;
   }
   if (keep) place(v, q, qd);
 }
 
-// (A mode softer than LAM_SOFT, the crystal at the buckling itself, rings as one that stiff: at
-// zero it would let its ions drift off.)
+// (A mode softer than LAM_SOFT, the crystal at the buckling itself or free to turn, swings as one
+// that stiff: at zero it would let its ions drift off. It isn't heard: sounding.)
 void IonChainEngine::take(Voice &v, const Couplings &k) {
   v.N = v.crys.N; v.M = v.crys.M; v.alpha = v.crys.alpha;
   for (int m = 0; m < v.M; m++) {

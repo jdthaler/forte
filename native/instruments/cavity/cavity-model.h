@@ -19,8 +19,8 @@ constexpr double QSCALE = 6e-7;      // a physical Q in the scaled cavity: Q_ext
 constexpr double G_FACTOR = 270;     // Ω: the geometry factor, Q0 = G/Rs (TESLA's cell)
 constexpr double R_RES = 10e-9;      // Ω: residual surface resistance
 constexpr double TC = 9.25;          // K: niobium's critical temperature
-constexpr double BCS_A = 3.24e-4;    // Ω·K at 1.5 GHz: R_BCS = A (f/1.5 GHz)² / T · exp(−Δ/kT), through
-constexpr double BCS_GAP = 18.0;     // K: Δ/k     TESLA's 15 nΩ at 2 K and 800 nΩ at 4.2 K (Aune et al. 2000)
+constexpr double BCS_A = 2.361e-4;   // Ω·K at 1.5 GHz, and the gap Δ₀/k (K) at 0 K, 1.88 T_c: together
+constexpr double BCS_GAP = 17.39;    // TESLA's 15 nΩ at 2 K and 800 nΩ at 4.2 K (Aune et al. 2000)
 constexpr double R_NORMAL = 1.5e-3;  // Ω at 1.3 GHz: normal niobium near Tc (RRR 300), ∝ √f
 constexpr double TRAIN = 0.05;       // a train's bunch carries this share of the key's charge at full current
 constexpr double Q_MECH = 3;         // the walls' mechanical mode's Q
@@ -39,7 +39,10 @@ double phaseAdvance(bool tunedEnds, int N, int mode);
 // ∫₀¹ cos(pπu) e^{iθu} du: the voltage a charge sees crossing a cell (per unit field and length),
 // θ its transit phase.
 std::complex<double> transit(int p, double theta);
-// The niobium's surface resistance (Ω) and the cavity's wall Q, Q0 = G/Rs, at f (Hz) and T (K).
+// The niobium's surface resistance (Ω) and the cavity's wall Q, Q0 = G/Rs, at f (Hz) and T (K):
+// Mattis and Bardeen's in the limit hf ≪ kT, Δ, less its slow logarithm, with the gap closing at T_c:
+//   R = A f²/T · √(Δ₀/Δ) e^(−Δ/kT) / tanh^(3/2)(Δ/2kT) + R_res,  Δ(T) = Δ₀ √cos(½π(T/T_c)²),
+// which below T_c/2 is the usual A f²/T · e^(−Δ₀/kT); never more than the normal metal's.
 double surfaceResistance(double f, double T);
 inline double wallQ(double f, double T) { return G_FACTOR / surfaceResistance(f, T); }
 // The physical frequency of a mode at f (Hz) in the cavity whose π mode is at fpi.

@@ -22,8 +22,8 @@ const FORMANTS = FORMANT_DEF.flatMap(([f, q, g], i) => [
   { id: `f${i + 1}`, label: `Circuit ${i + 1} tuning`, perform: i < 2, min: 80, max: 6000, def: f, log: true, fmt: hz, hint: i === 0
     ? 'The resonant frequency 1/2π√LC of the first circuit, turned with its rotary capacitor: fixed, whatever note is played, so it lifts whichever harmonics fall near it, as a vowel’s formant does. The mod wheel sweeps it up from here.'
     : `The resonant frequency 1/2π√LC of circuit ${i + 1}, turned with its rotary capacitor: fixed, whatever note is played.` },
-  { id: `q${i + 1}`, label: `Circuit ${i + 1} resonance (Q)`, min: 1, max: 40, def: q, log: true, fmt: (v) => `Q ${v.toFixed(1)}`, hint: 'The circuit’s quality factor, √(L/C)/R: how sharply it picks out the harmonics near its tuning, and how long it rings after each discharge (Q/πf). Each discharge rings it equally hard, so a sharper circuit rings longer and louder. Low notes ring it once a period, so a high Q sounds as a pitched click under them.' },
-  { id: `g${i + 1}`, label: `Circuit ${i + 1} level`, min: 0, max: 1, def: g, step: 0.01, fmt: pct, hint: i < 2 ? 'How much of this circuit goes to the amplifier. Trautwein’s first instrument had two resonant circuits; Sala’s Mixtur-Trautonium four to a manual.' : 'How much of this circuit goes to the amplifier (off on Trautwein’s two-circuit instrument).' },
+  { id: `q${i + 1}`, label: `Circuit ${i + 1} resonance (Q)`, min: 1, max: 40, def: q, log: true, fmt: (v) => `Q ${v.toFixed(1)}`, hint: 'How long the circuit rings after each discharge: a long ring sounds shrill, a short one round. It is the quality factor, √(L/C)/R: a high one also picks out the harmonics near its tuning more sharply. Each discharge rings it equally hard, so a sharper circuit rings longer and louder. Low notes ring it once a period, so a high Q sounds as a pitched click under them.' },
+  { id: `g${i + 1}`, label: `Circuit ${i + 1} level`, min: 0, max: 1, def: g, step: 0.01, fmt: pct, hint: 'How much of this circuit goes to the amplifier. Trautwein’s first instrument had one resonant circuit, Telefunken’s version of 1933 room for a second, and Sala’s Mixtur-Trautonium four to a manual.' },
 ]);
 
 export const GROUPS = [
@@ -31,16 +31,16 @@ export const GROUPS = [
     title: 'Wire',
     params: [
       { id: 'mode', label: 'Playing', type: 'select', def: 'keys', perform: true, options: [['keys', 'Keys: a wire for every key'], ['wire', 'One wire: the tone slides from key to key']], hint: 'The Trautonium is played on a resistance wire over a metal rail: wherever the finger presses the wire onto the rail sets the pitch, and a finger sliding along it glides. Keys gives every key a manual of its own, so chords play; One wire is the instrument as built, a single tone that slides to each key pressed while another is held, and back when it lets go.' },
-      { id: 'glide', label: 'Finger slide (key to key)', perform: true, min: 0.005, max: 1.5, def: 0.15, log: true, fmt: time, showIf: (P) => P.mode === 'wire', hint: 'How long the finger takes to slide along the wire to the next key while the first is held. It slides at a steady speed, and the wire’s resistance grows evenly along it, so the pitch falls in 1/R: quickly through the high notes, slowly through the low ones, as on a string.' },
-      { id: 'press', label: 'Finger’s press (attack)', min: 0.001, max: 0.3, def: 0.012, log: true, fmt: time, hint: 'How long a finger takes to press the wire fully down onto the rail, which sets the loudness through the rail’s pressure sensor (Sala’s manuals; velocity and aftertouch press harder). A hard key presses in half the time, a soft one in one and a half.' },
-      { id: 'lift', label: 'Finger’s lift (release)', min: 0.002, max: 1, def: 0.03, log: true, fmt: time, hint: 'How long the pressure takes to let go when the key is released: then the wire leaves the rail and the lamps stop.' },
+      { id: 'glide', label: 'Finger slide (key to key)', perform: true, min: 0.005, max: 1.5, def: 0.15, log: true, fmt: time, showIf: (P) => P.mode === 'wire', hint: 'How long the finger takes to slide along the wire to the next key while the first is held, whether the two are a semitone or four octaves apart. It moves at a steady speed and the notes lie evenly along the wire, so every semitone on the way takes as long, high or low.' },
+      { id: 'press', label: 'Finger’s press (attack)', min: 0.001, max: 0.3, def: 0.012, log: true, fmt: time, hint: 'How long a note takes to swell to about two thirds of its loudness, as the finger presses the wire onto the rail: longer is a softer, bowed start. The rail’s pressure sensor (Sala’s manuals) sets the loudness; velocity and aftertouch press harder. A hard key takes half as long, a soft one half as long again.' },
+      { id: 'lift', label: 'Finger’s lift (release)', min: 0.002, max: 1, def: 0.03, log: true, fmt: time, hint: 'How long a released note takes to fall to about a third of its loudness, as the finger lets go: then the wire leaves the rail and the lamps stop.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.75, step: 0.01, fmt: (v) => v.toFixed(2), hint: 'How hard the computer keys press the wire. Aftertouch presses harder still.' },
     ],
   },
   {
     title: 'Lamp',
     params: [
-      { id: 'supply', label: 'Supply voltage', min: 95, max: 400, def: 150, log: true, fmt: (v) => `${v.toFixed(0)} V`, hint: 'The voltage the capacitor charges toward through the wire, between the neon lamp’s striking voltage (90 V) and its going out (60 V). Near 90 V the charging curve bends over before the lamp fires; far above, the ramp is straight. The Lamps view shows the bend, but the ear hardly can: the jump back, which makes the harmonics, is the same. Every key is retuned for it, so the pitch stays.' },
+      { id: 'supply', label: 'Supply voltage', min: 95, max: 400, def: 150, log: true, fmt: (v) => `${v.toFixed(0)} V`, hint: 'The voltage the capacitor charges toward through the wire. The neon lamp strikes at 90 V and goes out at 60 V, as a small modern one does (Trautwein’s struck near 130 V). Near 90 V the charging curve bends over before the lamp fires; far above, the ramp is straight. The Lamps view shows the bend, but the ear hardly can: the jump back, which makes the harmonics, is the same. Every key is retuned for it, so the pitch stays.' },
     ],
   },
   {
@@ -115,7 +115,7 @@ export const PRESETS = [
   ...under('The wire', [
     { name: 'One wire, sliding between keys', p: { mode: 'wire' } },
     { name: 'Siren: a finger that takes a second and a half', p: { mode: 'wire', glide: 1.5, press: 0.2, lift: 0.4, f1: 800, q1: 25, f2: 1600, q2: 25, g2: 0.8, dry: 0.05, sub1: 0.5 } },
-    { name: 'A slow slide: quick up high, slow down low', p: { mode: 'wire', glide: 1.5, master: 0.6, sub1: 0.5, dry: 0.15, q1: 14, q2: 14 } },
+    { name: 'A slow slide: every octave as long as the last', p: { mode: 'wire', glide: 1.5, master: 0.6, sub1: 0.5, dry: 0.15, q1: 14, q2: 14 } },
   ]),
   ...under('Sounds for film', [
     { name: 'Bird screams, after Sala’s for The Birds (1963)', p: { mode: 'wire', glide: 0.03, master: 0.2, div1: 3, div2: 5, div3: 7, div4: 11, sub1: 0.6, sub2: 0.8, sub3: 0.8, sub4: 0.8, sync: 0.012, f1: 2600, q1: 14, f2: 3800, q2: 18, g2: 1, f3: 5200, q3: 20, g3: 0.8, dry: 0, press: 0.004 } },

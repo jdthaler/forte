@@ -97,8 +97,8 @@ export async function wasmModel() {
     if (!c || c.version !== version) {
       if (!x.tines_key(key, fs)) throw new Error(`key ${key}: the tine model failed`);
       const h = s.f64(x.tines_model(key, s.at + OUT), OUT).slice();
-      const [, k, , f0, L, d, mt, ms, sAt, xh, f1tine, Mb, M0, fBar, nq, n, iu, ip, nk] = h;
-      let at = 19;
+      const [, k, , f0, L, d, mt, ms, sAt, xh, line, f1tine, Mb, M0, fBar, nq, n, iu, ip, nk] = h;
+      let at = 20;
       const tineRatios = Array.from(h.subarray(at, at + nq)); at += nq;
       const modes = [];
       for (let j = 0; j < nk; j++, at += MODE.length) modes.push(Object.fromEntries(MODE.map((m, i) => [m, h[at + i]])));
@@ -107,7 +107,7 @@ export async function wasmModel() {
       const Gamma = Array.from(s.f64(x.tines_gamma(key, s.at + OUT), OUT));
       const model = {
         key: k, nq, modes, xh,
-        info: { key: k, name: noteName(k), f0, L, d, mt, ms, s: sAt, xh, tineRatios, f1tine, Mb, M0, fBar, gap: 0, wid: 0 },
+        info: { key: k, name: noteName(k), f0, L, d, mt, ms, s: sAt, xh, line, tineRatios, f1tine, Mb, M0, fBar, gap: 0, wid: 0 },
         tine: { L, d, mt, ms, s: sAt, nModes: nq, Gamma, shape: (j, xx) => x.tines_shape(k, j, xx) },
         voice: unpackVoiceData(packed),
         shapes: { X, n, nq, iu, ip },

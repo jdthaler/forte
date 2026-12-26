@@ -4,8 +4,9 @@
 // Both are the C++ (native/instruments/ondes), built as WebAssembly: the model's functions
 // through ondes-wasm.js. The independent checks integrate Adler's equation here, take the
 // intensity key's numbers from Quartier et al. (2015), the free plate's from Leissa (1969) and
-// Fletcher & Rossing, the springs' transition from Parker & Bilbao, and the timbres' spectra from
-// their Fourier series.
+// Fletcher & Rossing, the springs' transition from Parker & Bilbao, the timbres' spectra from
+// their Fourier series, and the nasillard and the palme's strings from the sonagrams and the account
+// of a real one in the Bulletin du GAM 60 (Leipp & Martenot, 1972).
 
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../ondes/src/ondes-instrument.js';
@@ -161,17 +162,35 @@ test('the detector: equal oscillators give a full-wave rectified sine, harmonics
   const h = harmonics(x, f, 3);
   near(h[1], 0.2, 0.006, 'second'); near(h[2], 3 / 35, 0.004, 'third');
 });
-test('the timbres: G odd harmonics 1/n, g 1/n², C the even ones of a half-wave rectifier, N a pulse\'s sin(nπw)/n, 8 the octave', () => {
+test('the timbres: G odd harmonics 1/n, g 1/n², C the even ones of a half-wave rectifier, 8 the octave', () => {
   const k = 57, f = tunedFreq(P(), k), base = { ...DRY, tO: false, pull: 0 };
   const h = (o) => harmonics(render(k, P({ ...base, ...o }), 0.7, 1.4), f, 5);
-  const G = h({ tG: true }), g = h({ tg: true }), C = h({ tC: true }), N = h({ tN: true, width: 0.2 });
+  const G = h({ tG: true }), g = h({ tg: true }), C = h({ tC: true });
   near(G[2], 1 / 3, 0.01, 'G 3rd'); near(G[4], 1 / 5, 0.01, 'G 5th'); assert.ok(G[1] < 0.005, `G 2nd ${G[1]}`);
   near(g[2], 1 / 9, 0.006, 'g 3rd'); near(g[4], 1 / 25, 0.004, 'g 5th'); assert.ok(g[1] < 0.005, `g 2nd ${g[1]}`);
   // ½ cos θ + (2/3π) cos 2θ − (2/15π) cos 4θ …: relative 4/3π and 4/15π, no odd ones past the first
   near(C[1], 4 / (3 * Math.PI), 0.01, 'C 2nd'); near(C[3], 4 / (15 * Math.PI), 0.006, 'C 4th'); assert.ok(C[2] < 0.005, `C 3rd ${C[2]}`);
-  for (const n of [2, 3, 4]) near(N[n - 1], Math.abs(Math.sin(n * Math.PI * 0.2) / (n * Math.sin(Math.PI * 0.2))), 0.012, `N ${n}`);
   const x = render(k, P({ ...base, octave: 1 }), 0.7, 1.4);
   assert.ok(tone(x, f, 19200, 57600) < 0.01 * tone(x, 2 * f, 19200, 57600), 'the octaviant alone: no fundamental');
+});
+test('the nasillard: a pulse\'s sin(nπw)/n through a first-order high-pass at 1.2 kHz, f/√(f² + 1200²)', () => {
+  for (const k of [45, 57, 69]) {
+    const f = tunedFreq(P(), k), w = 0.2, x = render(k, P({ ...DRY, tO: false, tN: true, width: w, pull: 0 }), 0.7, 1.4), h = harmonics(x, f, 4);
+    // the principal's own resonance and roll-off, a second-order Butterworth each way, leave under 1 % between these
+    const a = (n) => (Math.abs(Math.sin(n * Math.PI * w)) / n) * ((n * f) / Math.hypot(n * f, 1200));
+    for (const n of [2, 3, 4]) near(h[n - 1], a(n) / a(1), 0.04 * a(n) / a(1), `key ${k}, harmonic ${n}`);
+  }
+});
+test('the nasillard: near 480 Hz its fundamental is fainter than its 2nd and 3rd harmonics (Leipp\'s sonagram, 1972, fig. 5, row 3), and fainter still below', () => {
+  const lead = (k) => { const f = tunedFreq(P(), k), h = harmonics(render(k, P({ ...DRY, tO: false, tN: true }), 0.7, 1.4), f, 3); return 20 * Math.log10(Math.min(h[1], h[2])); };
+  const [b4, a2] = [lead(71), lead(45)];
+  assert.ok(b4 > 2, `B4: both ${b4.toFixed(1)} dB over the fundamental`); assert.ok(a2 > b4 + 1, `A2 ${a2.toFixed(1)} dB`);
+});
+test('the onde\'s scale: the detector\'s mean and fundamental are its elliptic integrals (at a = 1, 4/π and 8/3π; weak, 1 + a²/4 and a(1 − a²/8))', () => {
+  const one = M.detector(1), weak = M.detector(0.1);
+  // |1 + e^{iφ}| = 2|cos(φ/2)|; and √(1 + a² + 2a cos φ) expanded to a³
+  near(one.mean, 4 / Math.PI, 1e-5, 'mean'); near(one.fund, 8 / (3 * Math.PI), 1e-5, 'fundamental');
+  near(weak.mean, 1 + 0.01 / 4, 1e-5, 'weak: mean'); near(weak.fund, 0.1 * (1 - 0.01 / 8), 1e-5, 'weak: fundamental');
 });
 test('band-limiting: the gamba\'s square at E7 keeps its loudest alias (11th harmonic, folded to 19 kHz) 30 dB down', () => {
   const k = 100, f = tunedFreq(P(), k), x = render(k, P({ ...DRY, tO: false, tG: true, pull: 0, dP: 1 }), 0.7, 1.2);
@@ -210,6 +229,29 @@ test('the ribbon: one voice slides from key to key, evenly in semitones (the geo
   near(cents(e.voices[0].f, f2), 0, 0.01, 'arrived');
   e.noteOff(60); run(e, glide * 1.5);
   near(cents(e.voices[0].f, f1), 0, 0.01, 'back to the key still held');
+});
+test('the ribbon: a key slid to is as loud as it is struck, as Table II says for the two forces, reached in the pressing time', () => {
+  const p = P({ ...DRY, mode: 'ribbon', glide: 0.05 }), dB = (x) => 20 * Math.log10(x);
+  for (const v of [0.15, 0.5, 0.9]) {
+    const e = engine(p);
+    e.noteOn(60, 0.5); run(e, 0.6);
+    const g0 = e.voices[0].gain;
+    e.noteOn(64, v); run(e, 0.6);
+    near(dB(e.voices[0].gain / g0), M.levelDb(0.3 * 10 ** v) - M.levelDb(0.3 * 10 ** 0.5), 0.1, `slid to at ${v}`);
+  }
+  const e = engine(P({ ...DRY, mode: 'ribbon', press: 0.2 })); // the force: 1 − 1/e of the way after the pressing time
+  e.noteOn(60, 0.2); run(e, 2); e.noteOn(62, 0.9); run(e, 0.2);
+  const F0 = 0.3 * 10 ** 0.2, F1 = 0.3 * 10 ** 0.9;
+  near((e.voices[0].F - F0) / (F1 - F0), 1 - Math.exp(-1), 0.01, 'after the pressing time');
+});
+test('the ribbon, MPE: the first finger\'s pressure goes with it when another slides in, and the new one\'s takes over', () => {
+  const e = engine(P({ ...DRY, mode: 'ribbon', press: 0.005 }));
+  e.noteOn(60, 0.3); e.handle({ type: 'pressure', value: 1, key: 60, own: true }); run(e, 1);
+  near(e.voices[0].F, 9.6, 0.05, 'pressed full');
+  e.noteOn(64, 0.3); run(e, 0.3);
+  near(e.voices[0].F, 0.3 * 10 ** 0.3, 0.01, 'the new finger, not pressed yet');
+  e.handle({ type: 'pressure', value: 0.6, key: 64, own: true }); run(e, 1);
+  near(e.voices[0].F, M.keyForce(0.6, 0.6), 0.02, 'the new finger\'s pressure');
 });
 test('the keyboard\'s vibrato: the note swings ±depth cents at the rate set; the mod wheel\'s own slide (MPE) on one key alone', () => {
   const e = engine(P({ ...DRY, vibrato: 30, vibRate: 5 }));
@@ -252,8 +294,8 @@ test('the tam-tam\'s modes are the plate\'s for its diameter, driven where the c
     near(6.9078 / got[i].sigma / Math.min(12, 4000 / got[i].f), 1, 1e-4, `T60 of mode ${i}`);
   }
 });
-test('the palme: a note rings its own string on after the key, for about the T60 set (A3, A4 and the highest string, G♯5)', () => {
-  for (const k of [57, 69, 80]) {
+test('the palme: a note on a string rings it on after the key, for about the T60 set (A3, D4 and the highest string, G♯4)', () => {
+  for (const k of [57, 62, 68]) {
     const t60 = 4, f = tunedFreq(P(), k), e = engine(P({ dP: 0, dPalme: 1, palmeT60: t60 }));
     e.noteOn(k, 0.8); run(e, 1); e.noteOff(k);
     const x = run(e, 2.2);
@@ -261,6 +303,17 @@ test('the palme: a note rings its own string on after the key, for about the T60
     const t = (-60 * 1.5) / (20 * Math.log10(a2 / a1));
     assert.ok(t > 0.7 * t60 && t < 1.3 * t60, `key ${k}: T60 ${t.toFixed(2)} s`);
   }
+});
+test('the palme: both faces have the same tuning, one octave from A3 to G♯4 (Martenot in Leipp, 1972), so A4, which rings the A3s in two, leaves about as much as G♯4', () => {
+  // what each key leaves ringing 0.2 s after it, the strings alone against the note sounding
+  const ring = (k) => { const e = engine(P({ dP: 0, dPalme: 1 })); e.noteOn(k, 0.8); run(e, 1); e.noteOff(k); run(e, 0.2); return 20 * Math.log10(rms(run(e, 0.2))); };
+  assert.equal(M.PALME, 12);
+  const on = Array.from({ length: 12 }, (_, i) => ring(57 + i)), spread = Math.max(...on) - Math.min(...on);
+  assert.ok(spread < 1, `A3 to G♯4 within ${spread.toFixed(2)} dB`);
+  near(ring(69), on[11], 2, 'A4 against G♯4');
+  // below the strings only the harmonics ring them; above, a string rings in two, three or four parts
+  assert.ok(ring(45) < on[0] - 10, `A2 ${ring(45).toFixed(1)} dB against ${on[0].toFixed(1)}`);
+  for (const k of [69, 76, 81]) assert.ok(ring(k) > on[0] - 10, `key ${k}: ${ring(k).toFixed(1)} dB`);
 });
 test('no offset: what the palme\'s strings are left with after a note dies away at every rate, however long they ring (issue 394)', () => {
   // a string loop that gains at 0 Hz takes the oscillators\' slight offset and grows it, inaudibly at first

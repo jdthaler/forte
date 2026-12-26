@@ -64,41 +64,70 @@ function crossings(x, a, b) {
 }
 
 console.log('physics');
-test('a gentle bend is a harmonic well: Ω² → 1 + (2n + 1)√2 ε and widths √((n + ½)√2/ε) as ε → 0 (the table, within 0.1 %)', () => {
-  for (const eps of [0.0012, 0.003, 0.006]) {
-    for (let n = 0; n < 3; n++) {
-      const t = M.trapped(eps, n), W2 = 1 + (2 * n + 1) * Math.SQRT2 * eps, rms = Math.sqrt(((n + 0.5) * Math.SQRT2) / eps);
-      assert.ok(Math.abs(t.Omega ** 2 - W2) < 5e-3 * (W2 - 1), `ε ${eps}, n ${n}: Ω² ${t.Omega ** 2} vs ${W2}`);
-      assert.ok(Math.abs(t.rms / rms - 1) < 0.005, `ε ${eps}, n ${n}: width ${t.rms} vs ${rms}`);
+// The equation's γ and δ, from the shapes across the blade alone: averages of the model's φ (of mean
+// square 1) and its slope and bend by differences, on a unit width, free edges.
+function edges(m, nu = M.NU) {
+  const N = 20000, h = 1 / N, f = (u) => M.cross(m, u);
+  let slope2 = 0, bend = 0;
+  for (let i = 0; i < N; i++) {
+    const u = (i + 0.5) * h, d = 1e-4, lo = Math.max(u, d), c = Math.min(lo, 1 - d); // (the last 10⁻⁴ by its neighbour)
+    slope2 += (((f(c + d) - f(c - d)) / (2 * d)) ** 2) * h;
+    bend += (f(c) * (f(c + d) - 2 * f(c) + f(c - d)) * h) / (d * d);
+  }
+  const b2 = M.BETA[m] ** 2;
+  return { gamma: (2 * (1 - nu) * slope2 - 2 * nu * bend) / b2, delta: -bend / b2 };
+}
+test('a gentle bend is a harmonic well: Ω² → 1 + (2n + 1)√γ ε and widths √((n + ½)√γ/ε) as ε → 0, γ from the shape\'s free edges (the table, within 0.5 %)', () => {
+  for (const m of [0, 1]) {
+    const g = Math.sqrt(edges(m).gamma);
+    for (const eps of [0.0012, 0.003, 0.006]) {
+      for (let n = 0; n < 3; n++) {
+        const t = M.trapped(eps, m, n), W2 = 1 + (2 * n + 1) * g * eps, rms = Math.sqrt(((n + 0.5) * g) / eps);
+        assert.ok(Math.abs(t.Omega ** 2 - W2) < 5e-3 * (W2 - 1), `shape ${m}, ε ${eps}, n ${n}: Ω² ${t.Omega ** 2} vs ${W2}`);
+        assert.ok(Math.abs(t.rms / rms - 1) < 0.005, `shape ${m}, ε ${eps}, n ${n}: width ${t.rms} vs ${rms}`);
+      }
     }
+  }
+});
+test('the trapped modes against a finite-element solve of the whole shell, published: six of Shankar, Bryde & Mahadevan\'s modes (2022, Fig. 3B), within 1 %', () => {
+  // their strip: 1 m × 0.25 m × 1 mm of steel (Y 200 GPa, ρ 7850 kg/m³, ν 0.3), b(x) = x/L² from end to
+  // end (SI, § 2D). Their high-Q peaks read off the figure's axis (±3 rad/s; they print ω as Hz):
+  const FEM = [[728.5, 1026.8, 1242.5], [1630.2, 1857, 2067]]; // two still lines along the strip, then three
+  const h = 1e-3, W = 0.25, slope = 1, c = Math.sqrt(200e9 / 7850), a = (c * h) / Math.sqrt(12 * (1 - 0.3 ** 2));
+  for (let m = 0; m < 2; m++) for (let n = 0; n < 3; n++) {
+    const q = M.BETA[m] / W, w = a * q * q * M.trapped((c * slope) / (a * q ** 3), m, n).Omega;
+    assert.ok(Math.abs(w / FEM[m][n] - 1) < 0.01, `shape ${m}, n ${n}: ${w.toFixed(1)} rad/s vs ${FEM[m][n]}`);
   }
 });
 test('the trapped mode against a Gaussian worked in Fourier space: the table\'s Ω₀² is under the variational bound (to the table\'s 10⁻⁴), and within 5 % of it (ε 0.03 to 1)', () => {
-  // Ω² ≤ [∫ |g|² (1 + k²)² + ε² ∫ |g′|² / (1 + k²)²] / ∫ |g|², g(k) = e^(−k²s²/2), best s
-  const bound = (eps) => {
-    let best = Infinity;
-    for (let ls = -2; ls <= 3; ls += 0.005) {
-      const s = 10 ** ls, K = 12 / s + 12, dk = K / 4000;
-      let a = 0, b = 0, c = 0;
-      for (let k = dk / 2; k < K; k += dk) {
-        const g = Math.exp(-0.5 * k * k * s * s), g1 = -k * s * s * g, q = 1 + k * k;
-        a += g * g * q * q; b += (g1 * g1) / (q * q); c += g * g;
+  // Ω² ≤ [∫ |g|² (k⁴ + γk² + 1) + ε² ∫ |g′|² / (k⁴ + 2δk² + 1)] / ∫ |g|², g(k) = e^(−k²s²/2), best s
+  for (const m of [0, 1]) {
+    const { gamma, delta } = edges(m);
+    const bound = (eps) => {
+      let best = Infinity;
+      for (let ls = -2; ls <= 3; ls += 0.005) {
+        const s = 10 ** ls, K = 12 / s + 12, dk = K / 4000;
+        let a = 0, b = 0, c = 0;
+        for (let k = dk / 2; k < K; k += dk) {
+          const g = Math.exp(-0.5 * k * k * s * s), g1 = -k * s * s * g, k2 = k * k;
+          a += g * g * (k2 * k2 + gamma * k2 + 1); b += (g1 * g1) / (k2 * k2 + 2 * delta * k2 + 1); c += g * g;
+        }
+        best = Math.min(best, (a + eps * eps * b) / c);
       }
-      best = Math.min(best, (a + eps * eps * b) / c);
+      return best;
+    };
+    for (const eps of [0.03, 0.3, 1]) {
+      const W2 = M.trapped(eps, m, 0).Omega ** 2, B = bound(eps);
+      assert.ok(W2 <= B * (1 + 2e-4), `shape ${m}, ε ${eps}: table ${W2} above the bound ${B}`);
+      assert.ok(B - W2 < 0.05 * W2, `shape ${m}, ε ${eps}: table ${W2}, bound ${B}`);
     }
-    return best;
-  };
-  for (const eps of [0.03, 0.3, 1]) {
-    const W2 = M.trapped(eps, 0).Omega ** 2, B = bound(eps);
-    assert.ok(W2 <= B * (1 + 2e-4), `ε ${eps}: table ${W2} above the bound ${B}`);
-    assert.ok(B - W2 < 0.05 * W2, `ε ${eps}: table ${W2}, bound ${B}`);
   }
 });
 test('the trapped-mode table (native/instruments/saw/saw-table.h) is tools/saw-native-table.mjs\'s solve: three entries solved again agree, and a finer grid moves Ω₀ by under 10⁻⁴', () => {
-  for (const eps of [10 ** -2, 10 ** -0.5, 10 ** 0.5]) {
-    const m = solveTrapped(eps), fine = solveTrapped(eps, { span: 13, res: 18, maxN: 560 });
+  for (const [eps, shape] of [[10 ** -2, 0], [10 ** -0.5, 1], [10 ** 0.5, 0]]) {
+    const m = solveTrapped(eps, shape), fine = solveTrapped(eps, shape, { span: 13, res: 18, maxN: 560 });
     for (let n = 0; n < 3; n++) {
-      const t = M.trapped(eps, n);
+      const t = M.trapped(eps, shape, n);
       assert.ok(Math.abs(t.Omega - Math.sqrt(m[n].W2)) < 1e-6 * t.Omega, `ε ${eps}, n ${n}: ${t.Omega} vs ${Math.sqrt(m[n].W2)}`);
     }
     assert.ok(Math.abs(Math.sqrt(fine[0].W2) / Math.sqrt(m[0].W2) - 1) < 1e-4, `ε ${eps}: ${Math.sqrt(fine[0].W2)} vs ${Math.sqrt(m[0].W2)}`);
@@ -118,11 +147,11 @@ test('across the blade: free–free beam shapes, ±2 at the edges and orthonorma
     assert.ok(Math.abs(s - (m === n ? 1 : 0)) < 1e-6, `h${m}·h${n} = ${s}`);
   }
 });
-test('the blade\'s compass: about two octaves (C4 to C♯6), the inflection walking toward the tip as the note rises; keys past it play a scaled saw, f·λ fixed and ε unchanged', () => {
+test('the blade\'s compass: about two octaves (C♯4 to D6), the inflection walking toward the tip as the note rises; keys past it play a scaled saw, f·λ fixed and ε unchanged', () => {
   const lo = M.noteAt(P(), M.S_LO), hi = M.noteAt(P(), M.S_HI);
-  assert.ok(Math.abs(cents(lo, keyF(60))) < 100 && Math.abs(cents(hi, keyF(85))) < 100, `${lo.toFixed(1)} – ${hi.toFixed(1)} Hz`);
+  assert.ok(Math.abs(cents(lo, keyF(61))) < 100 && Math.abs(cents(hi, keyF(86))) < 100, `${lo.toFixed(1)} – ${hi.toFixed(1)} Hz`);
   let s = 0;
-  for (let k = 60; k <= 84; k++) { const p = M.plan(keyF(k), P()); assert.ok(p.s > s && p.lambda === 1, `key ${k}: s ${p.s}`); s = p.s; }
+  for (let k = 62; k <= 85; k++) { const p = M.plan(keyF(k), P()); assert.ok(p.s > s && p.lambda === 1, `key ${k}: s ${p.s}`); s = p.s; }
   const edge = M.plan(lo, P());
   for (const k of [21, 36, 48]) {
     const p = M.plan(keyF(k), P());
@@ -170,17 +199,40 @@ test('struck, the note rings as the model\'s loss says (within 1 dB over a secon
     assert.ok(Math.abs(db - want) < 1, `key ${k}: ${db.toFixed(2)} dB, the model ${want.toFixed(2)} dB`);
   }
 });
-test('a J traps nothing: bowed it stays silent, struck it dies at least ten times faster than the S', () => {
+test('a J traps nothing: bowed it stays silent, struck its notes die as fast as a struck J was measured to (Q = πfτ, τ = 0.25 s at 85 Hz), over five times faster than the S\'s', () => {
   const Jb = note(69, P({ shape: 'J' }), 1.5).x;
   assert.ok(rms(Jb, sec(1), sec(1.5)) < 1e-3, `bowed J ${rms(Jb, sec(1), sec(1.5))}`);
-  const rate = (shape, a, b) => { const { x } = note(69, P({ shape, excite: 'mallet' }), 1); return (20 * Math.log10(rms(x, sec(a), sec(a + 0.01)) / rms(x, sec(b), sec(b + 0.01)))) / (b - a); };
-  const S = rate('S', 0.1, 0.6), J = rate('J', 0.02, 0.07);
-  assert.ok(J > 10 * S, `decay: S ${S.toFixed(1)} dB/s, J ${J.toFixed(1)} dB/s`);
+  const J = M.plan(keyF(69), P({ shape: 'J' })), S = M.plan(keyF(69), P()), Q = (Math.PI * keyF(69)) / J.leak[0];
+  assert.ok(Math.abs(Q / (Math.PI * 85 * 0.25) - 1) < 0.02, `Q ${Q}`);
+  assert.ok(J.sigma[0] > 5 * S.sigma[0], `σ: S ${S.sigma[0].toFixed(1)}, J ${J.sigma[0].toFixed(1)} /s`);
+  const { x } = note(69, P({ shape: 'J', excite: 'mallet' }), 1), W = 8192, f = keyF(69);
+  const db = 20 * Math.log10(tone(x, f, sec(0.25), sec(0.25) + W) / tone(x, f, sec(0.05), sec(0.05) + W)), want = -20 * Math.log10(Math.E) * J.sigma[0] * 0.2;
+  assert.ok(Math.abs(db - want) < 3, `struck J over 0.2 s: ${db.toFixed(1)} dB, the model ${want.toFixed(1)} dB`);
 });
-test('the sweet spot: bowed 5 cm off the inflection, A4 falls silent (30 dB down) and C6 jumps to its second trapped mode', () => {
-  const on = note(69, P(), 2).x, off = note(69, P({ place: 5 }), 2).x;
+test('bowed louder: the bowed edge swings about as fast as the hair moves, so twice the bow speed is 6 dB (within 1); a harder key draws it faster, 4 to 6 dB from velocity 0.3 to 0.9', () => {
+  const lv = (o, vel) => { const { x } = note(76, P(o), 2, { vel }); return 20 * Math.log10(rms(x, sec(1.5), sec(2))); };
+  const twice = lv({ speed: 0.4 }, 0.7) - lv({}, 0.7), harder = lv({}, 0.9) - lv({}, 0.3);
+  assert.ok(Math.abs(twice - 6) < 1, `twice the speed: ${twice.toFixed(1)} dB`);
+  assert.ok(harder > 4 && harder < 6, `velocity 0.3 to 0.9: ${harder.toFixed(1)} dB`);
+});
+test('bowed at any velocity, on a blade of any thickness, the note is the key\'s and not a mode above it (within 12 ¢)', () => {
+  for (const [vel, o] of [[0.5, {}], [1, {}], [0.7, { thickness: 0.5 }], [0.7, { thickness: 1 }], [0.7, { thickness: 1.2 }]]) {
+    for (const k of [45, 60, 69, 79, 91, 100]) {
+      const { x } = note(k, P(o), 1.6, { vel }), zc = crossings(x, sec(1.2), sec(1.6)), c = cents((zc.length - 1) / (zc.at(-1) - zc[0]), keyF(k));
+      assert.ok(Math.abs(c) < 12, `key ${k}, velocity ${vel}, ${JSON.stringify(o)}: ${c.toFixed(1)} ¢`);
+    }
+  }
+});
+test('a blade that rings longer speaks as soon: at a ring of 12 s A4 is within 3 dB of its level in a third of a second, as at 2.5 s', () => {
+  for (const ring of [2.5, 12]) {
+    const { x } = note(69, P({ ring }), 3), end = rms(x, sec(2.5), sec(3)), at = rms(x, sec(0.3), sec(0.35));
+    assert.ok(at > 0.7 * end && at < 1.5 * end, `ring ${ring}: ${(20 * Math.log10(at / end)).toFixed(1)} dB`);
+  }
+});
+test('the sweet spot: bowed 7 cm off the inflection, A4 falls silent (30 dB down); 5 cm off and bowed hard, C6 jumps to its second trapped mode, which moves most there', () => {
+  const on = note(69, P(), 2).x, off = note(69, P({ place: 7 }), 2).x;
   assert.ok(rms(off, sec(1.5), sec(2)) < 0.03 * rms(on, sec(1.5), sec(2)), `A4: ${rms(off, sec(1.5), sec(2))} vs ${rms(on, sec(1.5), sec(2))}`);
-  const f = keyF(84), f1 = M.plan(f, P()).fm[1], { x } = note(84, P({ place: 5 }), 2);
+  const f = keyF(84), f1 = M.plan(f, P()).fm[1], { x } = note(84, P({ place: 5 }), 2, { vel: 1 });
   assert.ok(tone(x, f1, sec(1), sec(2)) > 100 * tone(x, f, sec(1), sec(2)), 'C6 sounds its second mode');
 });
 test('One saw: a key pressed while another is held slides the one note there in about the re-bending time, with the bow on', () => {
@@ -192,6 +244,15 @@ test('One saw: a key pressed while another is held slides the one note there in 
   const zc = crossings(x, sec(1.05), sec(1.15)), mid = (zc.length - 1) / (zc.at(-1) - zc[0]);
   assert.ok(mid > f0 * 1.05 && mid < f1 * 0.97, `halfway through the slide: ${mid.toFixed(1)} Hz`);
   assert.ok(Math.abs(cents(peak(x, f1, sec(1.5), sec(2)), f1)) < 3, 'lands on the second');
+});
+test('One saw, let go and still ringing: the next key slides the ring there in about the re-bending time, with no jump', () => {
+  const p = P({ mode: 'saw', glide: 0.2, ring: 5 });
+  const { x } = play(p, 2, [[0, (e) => { e.setSustain(true); e.noteOn(64, 0.7); }], [0.8, (e) => e.noteOff(64)], [1, (e) => e.noteOn(76, 0.7)]]);
+  const at = (t) => { const z = crossings(x, sec(t), sec(t + 0.03)); return (z.length - 1) / (z.at(-1) - z[0]); };
+  assert.ok(Math.abs(cents(at(0.95), keyF(64))) < 20, `before: ${at(0.95).toFixed(0)} Hz`);
+  assert.ok(Math.abs(cents(at(1.01), keyF(64))) < 200, `as it is pressed: ${at(1.01).toFixed(0)} Hz`);
+  assert.ok(at(1.085) > 1.2 * keyF(64) && at(1.085) < 0.85 * keyF(76), `halfway: ${at(1.085).toFixed(0)} Hz`);
+  assert.ok(Math.abs(cents(at(1.4), keyF(76))) < 20, `after: ${at(1.4).toFixed(0)} Hz`);
 });
 test('the knee\'s vibrato: ±20 ¢ at 5 Hz wobbles the bowed note by ±20 ¢ (within 3 ¢), once it has started', () => {
   const { x } = note(69, P({ vibrato: 20, vibRate: 5 }), 3), zc = crossings(x, sec(1.5), sec(3));

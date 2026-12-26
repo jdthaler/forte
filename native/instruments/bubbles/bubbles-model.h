@@ -58,6 +58,8 @@ inline double diffusivity(const Gas &gas, double p) { return gas.K / (((p * gas.
 // Rise speed (Hadamard–Rybczynski blended with Mendelson) and the distance risen after t seconds.
 double riseSpeed(double R, const Liquid &liq);
 double riseDistance(double t, double U);
+// The most bubbles of radius R a second that one nozzle can release, however hard the gas is pushed.
+double fastestRate(double R, const Liquid &liq);
 
 // Where a bubble is: the liquid pressure at it (Pa), its depth below the free surface (m), the
 // vapour's partial pressure inside it (Pa; 0 for a dry bubble), the liquid and gas, and optionally

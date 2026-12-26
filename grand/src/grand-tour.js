@@ -6,25 +6,25 @@ export const TOUR = tour('grand', [
     title: 'Strings heard through the bridge',
     views: ['Slow motion: hammer, string, bridge force', 'Spectrum'],
     play: [chord('C3 G3 E4', { dur: 3.5, vel: 0.6 }), note('C5', { at: 3.5, dur: 3, vel: 0.6 })],
-    text: `An electric grand (Yamaha’s CP-70) has real hammers and strings but no soundboard: the strings sit on a heavy frame, and a **piezo** pickup under each bridge hears the force the strings put on it.
+    text: `An electric grand (Yamaha’s CP-70) has real hammers and strings but no soundboard: the strings sit on a heavy frame, and under the bridge of each key’s strings a **piezo** pickup hears the force they put on it.
 
 The slow motion shows the hammer leaving a kink that runs to the bridge and back; each time it arrives, the force on the bridge **steps** (the lower trace). That stepping force is the signal.`,
   },
   {
-    title: 'Why the piezo is bright',
-    views: ['Why the piezo is bright', 'Spectrogram'],
+    title: 'What the piezo hears',
+    views: ['What the piezo hears', 'Spectrogram'],
     play: [note('C3', { dur: 5, vel: 0.7 })],
-    text: `A microphone in front of a soundboard hears something like the string’s motion. The piezo hears the **force**, the tension times the string’s slope at the bridge, \`T ∂y/∂x\`, and slope weights partial n by n (more by n(1 + Bn²) on a stiff string).
+    text: `The piezo hears the **force** on the bridge: the tension times the string’s slope there, \`T ∂y/∂x\`. Slope weights partial n by n (on a stiff string by n(1 + Bn²)), so the force is much richer in upper partials than the string’s motion.
 
-So the upper partials come out stronger than on an acoustic piano: the CP-70’s glassy, cutting sound, made for stages.`,
+A soundboard is driven by the same force, so an acoustic piano is not duller for want of it. But the board adds its own resonances and spends the strings’ energy sooner. The piezo gives the pull on the bridge as it is: the CP-70’s clear, glassy sound, made for stages.`,
   },
   {
     title: 'Frame or soundboard',
-    views: ['Spectrogram', 'Why the piezo is bright'],
+    views: ['Spectrogram', 'What the piezo hears'],
     play: [chord('C3 G3 E4', { dur: 3 }), { at: 3, set: { mount: 'board', listen: 0 } }, chord('C3 G3 E4', { at: 3.1, dur: 3 }), { at: 6.1, set: { listen: 1 } }, chord('C3 G3 E4', { at: 6.2, dur: 3 })],
     text: `The same chord on the frame through the piezo, then on a soundboard through the same piezo, then heard by microphones.
 
-A rigid frame barely moves, so the strings keep their energy and **sustain**. A soundboard moves with the bridge: it takes energy from the strings faster (it falls 18 dB in two seconds against 14), and through the microphones you hear its resonant colour and knock.`,
+A rigid frame barely moves, so the strings keep their energy and **sustain**. A soundboard moves with the bridge: it takes energy from the strings faster (it falls 14 dB in two seconds against 10), and through the microphones you hear its resonant colour and knock.`,
   },
   {
     title: 'Short bass strings',
@@ -49,7 +49,7 @@ Gabriel Weinreich explained this double decay in 1977. A bridge that gives a lit
     views: ['Spectrogram'],
     preset: 'Stereo tremolo',
     play: [{ at: 0, pedal: true }, chord('A2 E3 C#4 E4', { dur: 0.8 }), chord('D3 F#3 A3 D4', { at: 3.5, dur: 0.8 }), { at: 7.5, pedal: false }],
-    text: `Not physics of the strings but of the stage: electric pianos of the 1970s often went through a **stereo tremolo**, the sound swept from one speaker to the other. Here a photocell circuit pans it, 5.5 times a second.
+    text: `Not physics of the strings but of the stage: electric pianos of the 1970s often went through a **stereo tremolo**, the sound swept from one speaker to the other. The CP-80’s own dims its two outputs in turn with two photocells, here 5.5 times a second. Without it the instrument is mono: every key’s pickup feeds one preamplifier.
 
 The pedal lifts the dampers so the chords ring on through it.`,
   },

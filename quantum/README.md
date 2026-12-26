@@ -38,7 +38,7 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | Harmonic oscillator: never dephases | a particle on a perfect spring never spreads out: one steady tone, to compare |
 | Dotted-eighth echoes at 120 BPM | its echoes set to 120 beats a minute: play in time with them |
 | Fixed n̄: chords revive in polyrhythm | hold a chord: each note comes back at its own speed |
-| Dephasing: no way back | a world that keeps disturbing it: the note never returns |
+| Dephasing: no way back | a world that keeps disturbing it: almost nothing of the note returns |
 
 The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
@@ -157,7 +157,8 @@ unless noted):
   into the inner wall and lingers outside (+2 dB at η = 0.9). The asymmetric
   motion has all harmonics, so the octave appears at T_rev/4. Fractional revivals of
   vibrational packets are seen in pump–probe experiments on diatomics
-  (e.g. Br₂: Vrakking, Villeneuve & Stolow 1996). The matrix elements are
+  (e.g. Br₂: Vrakking, Villeneuve & Stolow 1996, with a period of 300 fs and
+  T_rev = 16 ps, 53 periods, which is what the Bromine preset has). The matrix elements are
   checked against a finite-difference diagonalisation, to 2·10⁻⁴.
 * **Hydrogen Rydberg packet.** Radial packets with l = 1 (one-photon
   excitation from an s state, as in Yeazell, Mallalieu & Stroud 1990).
@@ -199,22 +200,35 @@ processes act on the density matrix ρ_mn:
   1/T_q: the packet is quenched (ionised). The sustain pedal holds it off.
 * **Pure dephasing Γ_φ = 1/T_φ**: phase noise on the classical motion. To
   leading order in σₙ/n̄, any noisy parameter of the well (its width, its
-  depth, a stray field) shifts the levels linearly in n,
-  δEₙ ≈ ħξ(t)(n − n̄). For white noise this is the Lindblad operator √(2Γ_φ) n̂
+  depth, a stray field across a lopsided well) shifts the levels linearly in n,
+  δEₙ ≈ ħξ(t)(n − n̄). (A uniform field shifts level n by its strength times
+  ⟨x⟩ₙ, which in the box and the harmonic well is the same for every n: there
+  it dephases nothing.) For white noise this is the Lindblad operator √(2Γ_φ) n̂
   (Lindblad 1976; Gorini, Kossakowski & Sudarshan 1976), and the coherences decay as
 
     ρ_mn ∝ e^(−Γ_φ (m−n)² t).
 
-  The k-th harmonic dies k² times faster than the fundamental. Since a
-  q-copy fractional revival lives on the Δn = q coherences, dephasing
-  **erases the fine fractional revivals first, then the half revival, then
-  the full one**. The attack, which is over in t_coll ≪ T_φ, is untouched.
-  This is the difference between the reversible collapse (the quantised
-  analogue of an inhomogeneous T₂*, undone by the revival like a spin echo,
-  Hahn 1950) and irreversible decoherence (Zeh 1970; Zurek 1981; Joos & Zeh
-  1985). The tests check e^(−T_rev/T_φ) for the
-  fundamental at the revival, < 10⁻⁶ for the 3rd harmonic, and a 97 %
-  intact attack.
+  The k-th harmonic dies k² times faster than the fundamental. Its lines are
+  2k/T_rev apart, so it first comes back whole at T_rev/2k, with
+  e^(−kΓ_φT_rev/2) of itself left. So dephasing **erases the finest fractional
+  revivals first, and the half revival outlasts all the rest**. The half
+  revival is one whole copy, and early: it keeps e^(−Γ_φT_rev/2) of its
+  fundamental. The full revival, twice as late, keeps only e^(−Γ_φT_rev), as
+  much as the octave at T_rev/4 does, and the twelfth at T_rev/6 e^(−3Γ_φT_rev/2).
+  In the Morse well at Γ_φ = 1.5 s⁻¹ (C4, T_rev = 1.33 s) the echoes are 26 dB
+  down at T_rev/6, 17 at T_rev/4, 11 at T_rev/2 and 19 at T_rev, against the
+  same note without dephasing.
+
+  The attack stays nearly as loud, but is duller: harmonic k collapses only k
+  times faster than the fundamental, in t_coll/k, and by then dephasing has left
+  e^(−kΓ_φt_coll) of it. On the default C4 at Γ_φ = 3 s⁻¹ the first 20 ms are 1 dB
+  down in all, the third harmonic 2 dB and the fifth 5 dB; with the mod wheel
+  full (10 s⁻¹) the fifth loses 15 dB and the whole 2 dB.
+
+  The collapse is reversible (the quantised analogue of an inhomogeneous T₂*,
+  undone by the revival like a spin echo, Hahn 1950); dephasing is not: it is
+  decoherence (Zeh 1970; Zurek 1981; Joos & Zeh 1985). The tests check each harmonic at the sixth, the quarter, the half and
+  the full revival, and in the attack, against these closed forms.
 
 **Press: the pump held on.** Pressing into a held key (aftertouch, or a Seaboard's Press: past half
 way, as on Forte's other struck instruments) keeps the pump on, as a weak drive with a line on each
@@ -318,8 +332,8 @@ it bit for bit, packets, revivals and the pair budget included.
 4. **A Rydberg atom** (hydrogen, n̄ = 44, electrode, C3). A 4.5 Hz flutter of
    revivals (T_rev = 224 ms) that blurs as the cubic term acts, and comes
    back sharp around T_sr/6 = 1.2 s and 2.5 s.
-5. **The same phrase, coherent, then dephased** (T_φ = 0.3 s). Identical
-   attacks; in the second half nothing comes back.
+5. **The same phrase, coherent, then dephased** (T_φ = 0.3 s). The dephased
+   attacks are nearly as loud, and duller; almost nothing comes back.
 6. **A chord at fixed n̄ = 150**: C–E–G–C revive at rates 4 : 5 : 6 : 8 (the
    top C twice as often as the bottom one).
 7. **Level spread**: σₙ = 0.6 (three levels: a slow beating chord of Bohr
@@ -352,7 +366,7 @@ quantum/src/quantum-waves.js           the views' grid for each well around the 
 quantum/src/quantum-wasm.js            the C++ engine and model as WebAssembly (quantum/wasm/quantum.wasm)
 native/instruments/quantum/            the C++: spectra, matrix elements, packets, time scales, eigenfunctions
                                        (Numerov / closed forms) and the engine (plugins and WebAssembly)
-test/quantum-tests.mjs                 node test/quantum-tests.mjs (46 tests, ~30 s)
+test/quantum-tests.mjs                 node test/quantum-tests.mjs (48 tests, ~30 s)
 tools/render-quantum.mjs               node tools/render-quantum.mjs → examples/quantum/
 ```
 
@@ -377,9 +391,13 @@ tools/render-quantum.mjs               node tools/render-quantum.mjs → example
   them to dephasing, which still decays each coherence as e^(−Γ_φ(m−n)²t); a drive locked to the
   pump's clock alone would also feed new coherence into a dephased packet. Its swell below the
   press's level is the servo's 0.1 s, not a time the well sets.
-* **T₁** removes population uniformly. A real radiative *cascade* (n → n−1)
-  would lower n̄ and glide the pitch. Here the decay goes to states outside
-  the band, as it mostly does for low-l Rydberg states.
+* **T₁** removes population uniformly. Here the decay goes to states outside
+  the band, as it mostly does for low-l Rydberg states. A real radiative
+  *cascade* (n → n−1) would do something else: it would spoil the revivals long
+  before the pitch moved. A photon moves the pitch by about one part in n̄ (12 ¢ at
+  n̄ = 147, in the box), but it comes at a moment that nothing fixes, and the phases
+  that should line up at a revival depend on that moment. At R photons a
+  second a revival at time t keeps only e^(−Rt) of itself.
 * **Dephasing** is white, Markovian and linear in n (the leading order of
   any parametric noise). Coloured noise would make the decay non-exponential.
 * **The electrode** is AC-coupled by a 60 ms raised-cosine fade of the

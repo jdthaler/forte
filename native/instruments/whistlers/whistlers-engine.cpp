@@ -239,19 +239,16 @@ void WhistlersEngine::play(Voice &v, float *L, float *R, int n) {
     v.lp1 = y1; v.lp2 = y2;
     if (v.click > 0 && std::fabs(y1) < 1e-9 && std::fabs(y2) < 1e-9) v.clicked = true;
   }
-  const double ftop = TWEEK_TOP * fs, f1c = tweekCutoff(1, h);
+  const double ftop = TWEEK_TOP * fs, loss = tweekLoss(h, dist, S1); // a little lost at each bounce off the ionosphere
   for (int k = 0; k < v.ntweek; k++) {
     Tweek &tw = v.tweeks[k];
     if (tw.done) continue;
     any = true;
     const double ts = tweekStart(tw.m, h, dist, ftop);
     if (S1 <= ts) continue;
-    const double f = std::min(ftop, tweekFreq(tw.m, h, dist, S1)), fm = tweekCutoff(tw.m, h);
-    // near its cutoff a mode bounces between the ground and the ionosphere f₁ (f_m / f) times a
-    // second, losing a little at each bounce
-    tw.loss *= std::exp(-f1c * (fm / f) * -std::log(BOUNCE_R) * dt);
+    const double f = std::min(ftop, tweekFreq(tw.m, h, dist, S1));
     const double ramp = std::min(1.0, (S1 - ts) / 3e-4);
-    const double a1 = TWEEK * lvl * tweekAmp(tw.m, h, dist, f) * tw.loss * ramp;
+    const double a1 = TWEEK * lvl * tweekAmp(tw.m, h, dist, f) * loss * ramp;
     const double w1 = (TAU * f) / fs, w0 = tw.w > 0 ? tw.w : w1, a0 = tw.a;
     double zr = tw.zr, zi = tw.zi, rr = std::cos(w0), ri = std::sin(w0);
     const double dw = (w1 - w0) / n, dr = std::cos(dw), di = std::sin(dw), da = (a1 - a0) / n;
@@ -267,8 +264,8 @@ void WhistlersEngine::play(Voice &v, float *L, float *R, int n) {
     tw.zr = zr * m; tw.zi = zi * m; tw.w = w1; tw.a = a1;
     if (a1 < SILENT && S1 > ts + 0.01) tw.done = true;
   }
-  // chorus: while the key is held, rising elements on its line, from about a quarter of the
-  // equatorial gyrofrequency up to just under half
+  // chorus: while the key is held, rising elements on its line, from an eighth to a third
+  // of the equatorial gyrofrequency up to just under half
   const double fce = v.tr[0].line.fce;
   const double rate = v.held && !v.stolen ? P[p::chorus] + PRESSURE_RATE * v.press : 0;
   if (rate > 0) {

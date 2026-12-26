@@ -7,8 +7,9 @@
 //   a key: its relay switches up to eight alternators (its harmonics) onto its manual's eight buses.
 //   Each winding's current is y = e/Z_s, the steady part exact for its sine (iωτ/(1 + iωτ)) plus an
 //   offset decaying as e^{−t/τ}; a winding switched in starts where its share of the bus's flux
-//   puts it (y = ρI), so the bus's current stays continuous; one switched out takes its own offset
-//   with it. A bus's current is I = Σy/(1 + Nρ_h): the notes on it rob one another.
+//   puts it (y = ρ_h I), so the bus's current stays continuous, and its contacts' resistance falls as
+//   they close; one switched out takes its own offset with it. A bus's current is I = Σy/(1 + Nρ_h):
+//   the notes on it rob one another.
 //   the output: each manual's buses mixed through the transformers (a 16 Hz high-pass), the swell,
 //   its own line (the telegrapher's line's exact response, as an impulse response), the receiver (a magnet's
 //   pull, the square of the flux, on a diaphragm's first mode) and its paper horn (a waveguide).
@@ -54,9 +55,10 @@ struct Source {
   double c0 = 0;              // its offset when it settled (or was last rebased)
   int64_t t0 = 0;             // then (samples)
   // while its contacts close or open: their engagement (0 → 1 or 1 → 0 over `len` samples), and the
-  // winding's current y, followed step by step (τ y' + y = κ e/R)
+  // winding's y = i + ρ_h I, followed step by step (τκ y' + y = κ e/R + (1 − κ) ρ_h I), its drive at
+  // the last sample, and what of this sample's y and drive goes with the bus's current
   int dir = 0, at = 0, len = 0;
-  double y = 0, uPrev = 0;
+  double y = 0, uPrev = 0, k = 0, w = 0;
 };
 
 struct Key {
@@ -126,7 +128,8 @@ class TelharmoniumEngine : public Engine {
   forte::Tuning keyboard;
   double unit[12] = {}, theta[12] = {};
   std::array<Alternator, kAlts> alts;
-  double C[BUSES] = {}, level[BUSES] = {}, rhoBus[BUSES] = {}, decay = 1, tau = 0.004, rho = 0.15;
+  double C[BUSES] = {}, level[BUSES] = {}, rhoBus[BUSES] = {}, busI[BUSES] = {}; // each bus's offsets, stop, load ratio and current
+  double decay = 1, tau = 0.004, rho = 0.15;
   double top = 4000, tooth = 0, toothNow = 0, touch = 0.5, voicingAmount = 0;
   int contact = 0;            // the relays' contact time (samples)
   int split = 60;

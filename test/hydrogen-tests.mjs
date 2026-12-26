@@ -160,6 +160,22 @@ test('a discharge lights the low levels most: Hα outshines Hβ more than in a n
   const dCool = balmer(cool, 3) / balmer(cool, 4), dHot = balmer(hot, 3) / balmer(hot, 4);
   assert.ok(dCool > 3 && dHot < dCool, `Hα/Hβ ${dCool.toFixed(2)} at 5000 K, ${dHot.toFixed(2)} at 10⁵ K`);
 });
+test('a discharge lifts the atoms to every l, as electrons do: at 20 000 K 24 % of n = 3 to 3s, 52 % to 3p, 24 % to 3d (Anderson et al. 2000), so most of Hα falls to 2p and is as wide as 2p\'s 1.6 ns make it', () => {
+  // their table 2, Υ(1s → 3l) at 1 and 3 eV, read at 20 000 K = 1.7235 eV on a line in log T
+  const x = Math.log(1.7235) / Math.log(3), U = [[0.0689, 0.0772], [0.126, 0.186], [0.0656, 0.0781]].map(([a, b]) => a + x * (b - a)), sum = U[0] + U[1] + U[2];
+  U.forEach((u, l) => near(model.collisionStrength(3, l, 20000), u, 1e-3, `Υ(1s → 3${'spd'[l]})`));
+  [0.24, 0.52, 0.24].forEach((s, l) => assert.ok(Math.abs(U[l] / sum - s) < 0.01, `3${'spd'[l]}: ${(U[l] / sum).toFixed(3)}`));
+  // Hα from n = 3's own excitation, by hand, with NIST's rates (s⁻¹) and the lamp's drain: 3s and
+  // 3d fall to 2p, 3p to 2s. Its share from 3p is small, and its width is the two levels' rates out,
+  // averaged over the three. (The cascade from above, left out here, adds a little of each.)
+  const D = P(), d = 1e9 / D.glow, up = [6.3143e6, 1.6725e8 + 2.2449e7, 6.4651e7], down = [6.2649e8, 0, 6.2649e8], A = [6.3143e6, 2.2449e7, 6.4651e7];
+  const L = U.map((u, l) => (u * A[l]) / (up[l] + d)), all = L[0] + L[1] + L[2];
+  assert.ok(L[1] / all < 0.2, `3p's share of Hα: ${(L[1] / all).toFixed(3)}`);
+  const width = L.reduce((s, p, l) => s + p * (up[l] + down[l] + 2 * d), 0) / all / (2 * Math.PI);
+  near(model.naturalWidth(D, 3, 2), width, 0.06, 'Hα\'s natural width (Hz)');
+  // where a laser to 3p makes only 3p → 2s, whose lower level lasts: 3p\'s own width and the drain\'s
+  near(model.naturalWidth(P({ excitation: 'laser', laserLevel: 3 }), 3, 2), (up[1] + 2 * d) / (2 * Math.PI), 1e-3, 'from 3p alone');
+});
 test('a laser to 3p: the light is Lyβ and Hα, in the ratio of their A × energy; 3s and 3d stay dark', () => {
   const L = model.steadyLines(P({ excitation: 'laser', laserLevel: 3, window: 'all' }));
   const want = (model.einsteinA(3, 1, 1, 0) * model.ratio(3, 1)) / (model.einsteinA(3, 1, 2, 0) * model.ratio(3, 2));
@@ -192,10 +208,12 @@ test('fine structure: 2p splits by 10.94 GHz (Dirac), as α²; Hα\'s components
   near(c.reduce((s, x) => s + x.weight, 0), 1, 1e-9, 'Σ weights');
   assert.ok(Math.abs(model.sixj(2, 1, 1, 1, 2, 0) - 1 / Math.sqrt(6)) < 1e-12, '{1 ½ ½; ½ 1 0} = 1/√6');
 });
-test('Stark broadening: Hβ 4.8 nm wide at 10¹⁷ cm⁻³ (Gigosos et al.), as N^(2/3); the Balmer lines merge where Inglis and Teller say', () => {
+test('Stark broadening: Hβ 4.8 nm wide at 10¹⁷ cm⁻³ and Hα 1.1 (Gigosos et al.), as N^(2/3); the Balmer lines merge where Inglis and Teller say', () => {
   const w = (n, m, N) => model.starkWidth(n, m, N) * model.wavelength(n, m);
   near(w(4, 2, 1e17), 4.8, 0.05, 'Hβ FWHM (nm)');
   near(w(4, 2, 1e16) / w(4, 2, 1e17), 10 ** (-2 / 3), 1e-9, 'N^(2/3)');
+  // Hα, with its unshifted centre: 1.098 nm (N/10¹⁷)^0.678 from the same computations
+  for (const N of [1e16, 1e17, 1e18]) near(w(3, 2, N), 1.098 * (N / 1e17) ** 0.678, 0.05, `Hα FWHM at ${N} (nm)`);
   // Inglis–Teller (ions and electrons): log N = 23.26 − 7.5 log n_max; there a line's width is
   // about the gap to the next
   for (const N of [1e13, 1e15, 1e17]) {
@@ -336,11 +354,11 @@ test('H₂\'s glow keeps at most 400 lines a band, and 1–0 S(1) sounds on the 
 });
 
 console.log('engine');
-// The lines are as wide as their levels' lifetimes in slow motion (Hα and Hβ about 3.5 Hz, from 2p's
+// The lines are as wide as their levels' lifetimes in slow motion (Hα and Hβ about 2 Hz, from 2p's
 // 1.6 ns): their centres are measured on high keys, where a hertz is a small share.
 test('Hα sounds on the key\'s note and Hβ at 27/20 of it: every line at its exact ratio', () => {
   for (const k of [69, 81, 93]) {
-    const x = render(k, P({ density: 100 }), 0.8, 2.5), f = keyFreq(k), a = 0.5 * FS, b = 2.5 * FS;
+    const x = render(k, P({ density: 100 }), 0.8, 6.5), f = keyFreq(k), a = 0.5 * FS, b = 6.5 * FS;
     for (const [n, name] of [[3, 'Hα'], [4, 'Hβ']]) {
       const g = f * model.ratio(n, 2), c = cents(centre(x, g, 10, a, b), g);
       assert.ok(Math.abs(c) < 1.5, `key ${k}: ${name} ${c.toFixed(2)} ¢`);
@@ -367,6 +385,23 @@ test('the window: Lyman lines only through the ultraviolet one, the visible keep
   assert.ok(tone(uv, lyA, a, b) > 100 * tone(vis, lyA, a, b), 'Lyα');
   assert.ok(tone(vis, f, a, b) > 100 * tone(uv, f, a, b), 'Hα');
 });
+test('the lamp keeps its level through every window and at every temperature, from 1000 K (within 2.5 dB of the defaults, over eight notes)', () => {
+  const e = new HydrogenEngine(FS), bL = new Float32Array(128), bR = new Float32Array(128);
+  const level = (o) => { // each note's power from 1 s to 3 s
+    let s = 0;
+    e.setParams(P({ ...o, slowmo: 1e7 }));
+    for (const k of [45, 50, 55, 60, 65, 70, 75, 80]) {
+      e.allNotesOff(); e.noteOn(k, 0.8);
+      for (let b = 0; b < 1125; b++) { e.process(bL, bR, 128); if (b >= 375) for (const v of bL) s += v * v; }
+    }
+    return 10 * Math.log10(s);
+  };
+  const lamp = level({});
+  for (const temperature of [1000, 2000, 5000, 100000]) for (const window of ['visible', 'infrared']) {
+    const d = level({ temperature, window }) - lamp;
+    assert.ok(Math.abs(d) < 2.5, `${temperature} K, ${window}: ${d.toFixed(1)} dB`);
+  }
+});
 test('density widens the lines (the Stark effect): Hβ\'s peak spreads out', () => {
   const k = 81, f = keyFreq(k) * model.ratio(4, 2), a = 0.5 * FS, b = 2.5 * FS;
   // the share of the sound in the bin at Hβ's centre: most when the plasma is thin
@@ -386,11 +421,14 @@ test('pitch bend is a redshift: every line moves by the same ratio', () => {
   }
 });
 test('a lamp goes out after its key: with the shutter open, its lines fade as its levels empty (the slowest in the glow\'s time), then it ends', () => {
-  const x = render(57, P({ shutter: 30 }), 0.8, 16, undefined, 1), e = x.engine;
-  const lit = rms(x, 0.5 * FS, FS), after = rms(x, 3 * FS, 3.5 * FS);
-  assert.ok(lit > 0.01 && after < 0.1 * lit, `${(20 * Math.log10(after / lit)).toFixed(1)} dB 2 s after`);
+  // every level empties at least as fast as the glow drains it, so the light is below e^(−t/τ),
+  // τ = 60 ns in slow motion (3 s), and below −60 dB, where the lamp ends, within ln(10⁶) τ
+  const Q = P({ shutter: 30 }), tau = Q.glow * 1e-9 * Q.slowmo, end = Math.log(1e6) * tau;
+  const x = render(57, Q, 0.8, Math.ceil(2 + end), undefined, 1), e = x.engine;
+  const lit = rms(x, 0.5 * FS, FS), after = rms(x, Math.round((1 + 3 * tau) * FS), Math.round((1.5 + 3 * tau) * FS));
+  assert.ok(lit > 0.01 && after < Math.exp(-1.5) * lit, `${(20 * Math.log10(after / lit)).toFixed(1)} dB after 3 τ`);
   assert.equal(e.voiceCount(), 0, 'it ends');
-  assert.ok(Math.max(...x.slice(15 * FS).map(Math.abs)) === 0, 'silent after');
+  assert.ok(x.subarray(Math.ceil((1 + end) * FS)).every((v) => v === 0), 'silent after');
 });
 test('the shutter closes on release: 60 dB down in its time, then the lamp ends; open, the atoms fade alone', () => {
   const T = 0.5, x = render(57, P({ shutter: T }), 0.8, 3, undefined, 1), e = x.engine;

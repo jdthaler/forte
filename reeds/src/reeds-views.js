@@ -38,7 +38,7 @@ export class MotionView {
   setGap(gapMM) {
     if (this.slot && this.slot.gapMM === gapMM) return;
     const dx = 0.05e-3, g = Math.max(dx, Math.round((gapMM * 1e-3) / dx) * dx);
-    this.slot = makeSlot({ ...SLOT_GEOM, g, tooth: 2.6e-3, H: 2.6e-3 }, dx);
+    this.slot = makeSlot({ ...SLOT_GEOM, g, tooth: 2.6e-3, H: 4e-3 }, dx);
     this.slot.gapMM = gapMM;
     this.img = null;
   }
@@ -125,7 +125,7 @@ export class MotionView {
       px[p + 3] = 255;
     }
     this.octx.putImageData(this.img, 0, 0);
-    const sc = Math.min(pw / W, (h - 30) / H), dw = W * sc, dh = H * sc, ox = x0 + (pw - dw) / 2, oy = 18;
+    const sc = Math.min(pw / W, (h - 36) / H), dw = W * sc, dh = H * sc, ox = x0 + (pw - dw) / 2, oy = 18;
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.oc, ox, oy, dw, dh);
     ctx.strokeStyle = css('--line'); ctx.strokeRect(ox, oy, dw, dh);
@@ -152,7 +152,7 @@ export class PickupView {
     const D = this.D;
     if (!D) return;
     const muted = css('--muted'), grid = css('--grid'), accent = css('--accent'), acc2 = css('--accent-2');
-    const { T, y0 } = D, span = 3e-3, pad = 10, top = 16, mid = h * 0.6, bot = h - 4;
+    const { T, y0 } = D, span = 4e-3, pad = 10, top = 16, mid = h * 0.6, bot = h - 4;
     const X = (y) => pad + ((w - 2 * pad) * (y + span)) / (2 * span);
     let cMax = 0;
     for (let k = 0; k < T.n; k++) cMax = Math.max(cMax, T.c[k]);
@@ -166,7 +166,7 @@ export class PickupView {
       ctx.fillRect(X(y0 + lo), top, Math.max(2, X(y0 + hi) - X(y0 + lo)), mid - 12 - top);
     }
     ctx.strokeStyle = grid;
-    for (const mm of [-3, -2, -1, 0, 1, 2, 3]) { ctx.beginPath(); ctx.moveTo(X(mm * 1e-3), top); ctx.lineTo(X(mm * 1e-3), mid - 12); ctx.stroke(); }
+    for (const mm of [-4, -3, -2, -1, 0, 1, 2, 3, 4]) { ctx.beginPath(); ctx.moveTo(X(mm * 1e-3), top); ctx.lineTo(X(mm * 1e-3), mid - 12); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(pad, Yc(0)); ctx.lineTo(w - pad, Yc(0)); ctx.stroke();
     // comb thickness (where the reed is level with the comb)
     ctx.fillStyle = 'rgba(232,160,200,0.07)';

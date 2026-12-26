@@ -1,18 +1,18 @@
 # Trautonium
 
 Friedrich Trautwein's Trautonium (Berlin, 1930) and Oskar Sala's
-Mixtur-Trautonium (1952). A neon lamp across a capacitor flashes each time
-the capacitor charges up to the lamp's striking voltage, and the capacitor
-charges through a resistance wire stretched over a metal rail: wherever a
-finger presses the wire onto the rail sets the pitch, and a finger sliding
-along it glides. Every flash is a sharp pulse of current, and the pulses ring
-resonant circuits tuned once and left there, so a note keeps the same
+Mixtur-Trautonium (1952). A neon lamp across a capacitor flashes each time the
+capacitor charges up to the lamp's striking voltage, and the capacitor charges
+through a resistance wire stretched over a metal rail: wherever a finger
+presses the wire onto the rail sets the pitch, and a finger sliding along it
+glides. Every flash is a sharp pulse of current, and the pulses ring resonant
+circuits that stay where the player tunes them, so a note keeps the same
 "vowel" wherever it is played. Sala added lamps that fire on every second,
-third … n-th flash of the master: the subharmonics, the undertone series
-under the note. Here every lamp's firing is solved to a fraction of a sample,
-the dividers are caught by the master's sync pulse exactly as their voltages
-say, and the circuits ring from the instant of each flash. You can hear what
-a sample cannot give you: dividers that hold their ratio wherever the finger
+third … n-th flash of the master: the subharmonics, the undertone series under
+the note. Here every lamp's firing is solved to a fraction of a sample, the
+dividers are caught by the master's sync pulse exactly as their voltages say,
+and the circuits ring from the instant of each flash. You can hear what a
+sample cannot give you: dividers that hold their ratio wherever the finger
 goes, then slip flat or jump a pulse early when the sync is too weak or too
 strong; formants that stay put while the pitch slides under them; ÷24 under
 the low keys, a beat of wings.
@@ -68,9 +68,11 @@ and reaches V_s after
   T = R C ln[(S − V_e)/(S − V_s)]
 
 which is the period: a sawtooth, its ramp bowed by the exponential. Pearson
-and Anson described the circuit in 1922; Trautwein's 1930 instrument ran on
-it (Schwandt's account in *Funkschau* calls it the Hittorf circuit, and the
-flash's pulses what the formants need).
+and Anson described the circuit in 1922; Trautwein's 1930 instrument ran on it
+(Schwandt's account in *Funkschau* calls it the Hittorf circuit, and the
+flash's pulses what the formants need). The 90 and 60 V are a small modern
+lamp's: Trautwein's struck near 130 V, from a battery of about 140 V (Noack,
+1933). With his the ramp would bend more, which is hardly heard.
 
 **Supply voltage.** At the default 150 V the ramp takes ln(90/60) = 0.405 of
 a time constant, the gentle start of the curve, so it is nearly straight. Near
@@ -80,12 +82,19 @@ it: the jump back, which makes the harmonics, is the same height, and none of
 the first sixteen moves by more than half a decibel. Every key's resistance is set for the supply,
 so the pitch stays.
 
-**The wire.** With C = 50 nF the wire is 112 kΩ from the finger to its end at
-A4, 1.79 MΩ at A0 and 11.8 kΩ at C8. Since f = 1/(RC ln …), an octave up halves
-the resistance, so on a wire whose resistance grows evenly along it the notes
-are spaced as on a string: an octave halves the length. The *finger slide*
-moves the finger at a steady speed, so 1/f moves evenly: a slide goes quickly
-through the high notes and slowly through the low ones.
+**The wire.** With C = 50 nF the resistance is 112 kΩ with the finger at A4,
+1.79 MΩ at A0 and 11.8 kΩ at C8: f = 1/(RC ln …), so an octave up halves it.
+The notes lie evenly along the wire, the same length for every octave. A
+string's crowd together going up, an octave to half of what is left, and a
+wire of even resistance charging the capacitor by itself would do the same.
+Trautwein avoided it. His wire biased a valve, set on the curved part of its
+characteristic so that the pitch "fairly accurately becomes a logarithmic
+function of the play wire length" and "the distance between the notes is the
+same in all acoustic frequency ranges without becoming smaller as in string
+instruments" (US 2,141,231; the player could also choose the string's
+spacing, or wind the wire unevenly). So the *finger slide*, at a steady
+speed, takes as long over every semitone: halfway through a slide from C2 to
+C5 it is at F♯3.
 
 Each sawtooth is band-limited with polyBLEP: the exact instant of every flash,
 to a fraction of a sample, places the correction. The firing times come from
@@ -140,9 +149,12 @@ harmonics make a major one upward.
 ## The resonant circuits
 
 Trautwein's tone came from fixed resonances: a formant transformer and a
-rotary capacitor made a resonant circuit, tuned once and left alone, and the
-lamp's flashes rang it (*Funkschau*, 1930). His first instrument had two
-such circuits; the Mixtur-Trautonium four to a manual.
+rotary capacitor made a resonant circuit, and the lamp's flashes rang it
+(*Funkschau*, 1930). It stays where the player tunes it, whatever the note;
+turning it while playing changes the tone's colour, which *Funkschau* singled
+out as new. His first instrument had one such circuit, Telefunken's version
+of 1933 room for a second (Noack), and the Mixtur-Trautonium four to a
+manual. The preset named after the first rings two.
 
 Here every discharge of every sounding lamp is a step of its voltage, and
 each step rings each circuit, from the instant it happens, as a damped
@@ -173,20 +185,20 @@ zero and the lowest A (27.5 Hz) down by half a decibel.
 
 Sala's manuals sensed how hard the wire was pressed onto the rail, and that
 set the loudness; the 1930 instrument had a volume pedal (*Funkschau*). Here
-the key's velocity sets how hard the finger presses, and aftertouch presses
-it further, up to fully down (a note struck at 0.3 and leaned on fully gets
-1/0.3 louder). The pressure rises in the *finger's press* time, which a hard
-key halves and a soft one makes one and a half times as long, and falls in
-the *finger's lift* time when the key is released; then the wire leaves the
-rail and the lamps stop. How fast the key comes up (a keyboard's release
-velocity, a Seaboard's Lift) scales that time from a half to twice, and a
-slow lift also lets the pitch fall, by up to a semitone at the slowest: as
-the wire leaves the rail its contact resistance adds up to 6 % to the
-wire's, and f ∝ 1/R. A key pressed again before its note dies lands back on
-its own pitch. The volume pedal (CC11) scales everything. All the
-lamps of a manual start at their extinction voltage when the finger lands,
-as if they had just fired together, so a note speaks within one period (and
-its press), with its dividers in step.
+the key's velocity sets how hard the finger presses, and aftertouch presses it
+further, up to fully down (a note struck at 0.3 and leaned on fully gets 1/0.3
+louder). The pressure rises in the *finger's press* time (to about two thirds
+of the way), which a hard key halves and a soft one makes one and a half times
+as long, and falls in the *finger's lift* time (to about a third) when the key
+is released; then the wire leaves the rail and the lamps stop. How fast the
+key comes up (a keyboard's release velocity, a Seaboard's Lift) scales that
+time from a half to twice, and a slow lift also lets the pitch fall, by up to
+a semitone at the slowest: as the wire leaves the rail its contact resistance
+counts as that much more wire. A key pressed again before its note dies lands
+back on its own pitch. The volume pedal (CC11) scales everything. All the
+lamps of a manual start at their extinction voltage when the finger lands, as
+if they had just fired together, so a note speaks within one period (and its
+press), with its dividers in step.
 
 ## What to listen for
 
@@ -228,11 +240,15 @@ tools/render-trautonium.mjs                     node tools/render-trautonium.mjs
 
 ## Simplifications
 
-* **The wire's resistance charges the capacitor.** In Trautwein's circuit the
+* **The wire and its valve are one resistance.** In Trautwein's circuit the
   wire was a voltage divider setting the grid of a valve that served as the
   lamp's charging resistance, and Sala's master was a thyratron whose grid
-  the wire biased. Here the wire is the resistance, which keeps f ∝ 1/R; how
-  the notes were spaced on a real wire depended on the valve's curve.
+  the wire biased. Here the finger sets the charging resistance directly, and
+  every octave takes exactly the same length of wire; on a real one that held
+  as nearly as the valve's curve allowed.
+* **The sawtooth is as high on every note.** Sala's thyratron fired at a
+  voltage that fell as the pitch rose, so its sawtooth shrank going up
+  (US 2,740,892).
 * **The dividers track the wire.** Sala's patent keeps each divider's own
   timing fixed and feeds it the master's sawtooth through a phase-reversing
   valve, more strongly at higher pitches, which holds it locked over about
@@ -276,10 +292,17 @@ and trimming them would move where the dividers lock.
   "Vorrichtung zur Erzeugung von Musik auf elektrischem Wege" (priority
   1931, published 1933): tone generators made of a glow lamp, a capacitor
   and a resistor.
+* Trautwein, F. [US 2,141,231](https://patents.google.com/patent/US2141231A/en),
+  "Electrical musical instrument" (filed 1936 after a German application of
+  1930, granted 1938): the wire 2 to 3 feet long, the notes evenly spaced
+  along it by the valve's curve or by an uneven winding.
 * Schwandt, E. (1930). ["Elektrische Musik"](https://worldradiohistory.com/INTERNATIONAL/Funkschau/1930/Funkschau-1930-07-05.pdf).
   *Funkschau* (Munich). The glow lamp, capacitor and resistor in the Hittorf
   circuit, the manual resistor, the formant transformer and rotary
   capacitor, the foot pedal.
+* Noack, F. (1933). "More information on the Trautonium." *Radio-Craft*,
+  April, 590–591 and 625. Diagrams of Trautwein's neon-lamp circuit, with one
+  resonant circuit, and of Telefunken's thyratron version, with a second.
 * Sala, O. [DE 917470](https://patents.google.com/patent/DE917470C/de),
   "Synchronisationsvorrichtung für elektrische Musikinstrumente" (filed
   1952, published 1954), and [US 2,740,892](https://patents.google.com/patent/US2740892A/en),

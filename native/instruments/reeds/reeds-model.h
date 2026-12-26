@@ -38,10 +38,13 @@ inline constexpr Steel STEEL = {2.0e11, 7850, 2e-4}; // spring steel; eta = inte
 constexpr double SOLDER_RHO = 8400;                    // 60/40 tin–lead, kg/m³
 struct Reed { double h, b; };
 inline constexpr Reed REED = {SLOT_GEOM.h, SLOT_GEOM.b}; // tongue thickness and width (all keys)
-// Pickup: the reed reaches ell into its slot; C0 = everything on the comb's node.
+// Pickup: the reed reaches ell into its slot; C0 = everything on the comb's node: the 200A's
+// schematic draws 220 pF to ground and 100 pF to the first transistor's collector, which hardly
+// moves; the comb itself adds some 240 pF (an estimate).
 struct Pickup { double ell, C0; };
-inline constexpr Pickup PICKUP = {3e-3, 200e-12};
-constexpr double PREAMP_GAIN = 12; // first-stage voltage gain
+inline constexpr Pickup PICKUP = {3e-3, 560e-12};
+constexpr double PREAMP_GAIN = 6.2; // the reed-bar preamp's voltage gain, its photocell dark and Tremolo depth at 0
+constexpr double AMP_CLIP = 0.3;    // V at the power amplifier's input that take its output to its rails
 // Losses (s⁻¹ per mode, unit modal mass): clamp mobilities Y_w, Y_θ and the damper felt.
 struct Loss { double Yw, Ytheta, damper; };
 inline constexpr Loss LOSS = {1.0e-3, 3.2, 30};
@@ -50,7 +53,8 @@ struct Stop { double y, K; };
 inline constexpr Stop STOP = {SLOT_GEOM.H - SLOT_GEOM.h / 2, 1e6};
 // Bare cantilever overtone ratios.
 inline constexpr double BARE_RATIOS[6] = {1, 6.2669, 17.5475, 34.3861, 56.8426, 84.9126};
-constexpr double HAMMER_VMAX = 2;
+// The hardest blow (m/s): it swings D2's tip ±3.1 mm, as recorded 200As' harmonics ask (README).
+constexpr double HAMMER_VMAX = 4;
 inline double hammerSpeed(double vel) { return HAMMER_VMAX * std::max(0.02, std::min(1.0, vel)); }
 
 // ---- the reed: Euler–Bernoulli cantilever by Hermite finite elements ---------------------------

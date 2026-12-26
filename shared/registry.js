@@ -29,8 +29,8 @@ export const THEMES = {
   wood: 'walnut, brass, ivory and ebony: strings, pipes, reeds, bars and bowed glass',
   foundry: 'verdigris copper, cast iron and rivets: bells, brass, steam and flame',
   electric: 'a black panel, moulded knobs and lit displays: pickups, valves and loudspeakers',
-  lab: 'enamelled rack panels, engraved legends and lit readouts: the devices of physics',
-  paper: 'ink on cream, engraved plates: sand, soap, springs, wind and birds',
+  lab: 'dark enamelled rack panels, engraved legends and lit readouts: the devices of physics',
+  paper: 'pale ink on dark paper, engraved plates: sand, soap, springs, wind and birds',
   sky: 'lines of light on a dark sky, no hardware: black holes, stars, atoms and fields',
 };
 
@@ -74,7 +74,7 @@ export const INSTRUMENTS = [
     accent: '#5aa9ff',
   },
   {
-    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.14.0', trim: -2,
+    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.14.0', trim: 1,
     plugin: { code: 'Hrps', ready: true },
     after: 'the Flemish double-manual harpsichord and virginals (Ruckers, 1600s), and Bach’s gut-strung lute-harpsichord',
     tagline: 'A quill bends, slips off the string and plucks it; stops change where and how it plucks.',
@@ -244,12 +244,12 @@ export const INSTRUMENTS = [
     id: 'tines', name: 'Tine Piano', section: 'electric', theme: 'electric', ready: true, version: '0.17.0', trim: -3,
     plugin: { code: 'Tine', ready: true },
     after: 'the Fender Rhodes',
-    tagline: 'Each key an asymmetric tuning fork of steel tine and brass bar, heard through a nonlinear magnetic pickup.',
+    tagline: 'Each key an asymmetric tuning fork of steel tine and tone bar, heard through a nonlinear magnetic pickup.',
     physics: 'Coupled cantilevers · pickup nonlinearity',
     accent: '#ef5a4a',
   },
   {
-    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: -1,
+    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: 0,
     plugin: { code: 'Reed', ready: true },
     after: 'the Wurlitzer 200A',
     tagline: 'Struck steel reeds tuned with solder, sensed as one plate of a charged capacitor.',
@@ -484,7 +484,7 @@ export const INSTRUMENTS = [
     accent: '#ff9a62',
   },
   {
-    id: 'hydrogen', name: 'Hydrogen Lamp', section: 'phenomena', theme: 'sky', ready: true, version: '0.7.0', trim: -0.5,
+    id: 'hydrogen', name: 'Hydrogen Lamp', section: 'phenomena', theme: 'sky', ready: true, version: '0.7.0', trim: 1,
     plugin: { code: 'Hydr', ready: true },
     tagline: 'Every key a tube of glowing hydrogen, its spectral lines played at their exact ratios with the red Hα line on the note: the atoms cascade down the levels in slow motion, so the lines light one after another, each as wide as its levels’ lifetimes, the atoms’ heat and the ions’ fields make it.',
     physics: 'Atomic physics · Einstein coefficients and the radiative cascade · recombination · Stark and Doppler broadening · fine structure',
@@ -512,7 +512,7 @@ export const INSTRUMENTS = [
     accent: '#ff7b6b',
   },
   {
-    id: 'cuore', name: 'CUORE', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: 11,
+    id: 'cuore', name: 'CUORE', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: 15,
     plugin: { code: 'Cuor', ready: true },
     tagline: 'Every key one of CUORE’s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note’s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.',
     physics: 'Cryogenic calorimetry · Debye’s T³ heat capacity · hopping conduction in NTD germanium · electrothermal feedback',

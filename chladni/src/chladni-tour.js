@@ -21,11 +21,11 @@ Lift them (the second note) and a lower mode takes the bow: the note drops more 
   {
     title: 'A threshold, then a swell',
     views: ['Plate', 'Spectrogram'],
-    set: { force: 1.3 },
-    play: [note('E4', { dur: 5, vel: 0.4 }), { at: 5.3, set: { force: 4 } }, note('E4', { at: 5.5, dur: 4, vel: 0.7 })],
+    set: { force: 1.5 },
+    play: [note('E4', { dur: 4.5, vel: 0.6 }), { at: 4.8, set: { force: 4 } }, note('E4', { at: 5, dur: 3, vel: 0.6 })],
     text: `Friction that falls as the hair slides faster pushes the plate on, like negative damping. It wins only once the bow presses harder than a **threshold**, where it just outweighs the plate’s own losses; **Bow force** is set in multiples of it.
 
-Just above, the note swells in slowly from nothing. At four times the threshold (the second note) it speaks at once.`,
+At one and a half times it, the note takes two seconds to swell in from nothing. At four times (the second note) it speaks in a fifth of a second.`,
   },
   {
     title: 'The bow moved along the edge',
@@ -47,13 +47,13 @@ Each key’s plate is cut to size so the chosen figure sounds the key’s note: 
     title: 'Big plates are slow',
     views: ['Plate', 'Spectrogram'],
     play: [note('A2', { dur: 6, vel: 0.6 }), note('A5', { at: 6.3, dur: 3, vel: 0.6 })],
-    text: `A2’s plate is 42 cm across against A4’s 10.5, and it needs about as many of its own cycles to build up as a small one, so it takes a second or more to speak, as a big plate under a bow does. A5’s speaks at once.`,
+    text: `A2’s plate is 21 cm across against A4’s 10.5, and swings a quarter as often. A note builds up over many of its plate’s own cycles, so this one takes about a second to speak, as a big plate under a bow does. A5’s takes half that.`,
   },
   {
     title: 'Chladni’s glass',
     views: ['Plate', 'Spectrum'],
     preset: 'Glass plate (Chladni’s)',
-    play: [{ at: 0, pedal: true }, run('E4 A4 C5 E5', { step: 1.4, dur: 1.2, vel: 0.6 }), { at: 7.5, pedal: false }],
+    play: [{ at: 0, pedal: true }, run('E4 A4 C5 E5', { step: 1.8, dur: 1.6, vel: 0.6 }), { at: 9.5, pedal: false }],
     text: `Chladni’s own plates were often glass. Glass is stiffer than brass for its weight, and these are thicker, so each note’s plate is bigger (17 cm across at A4), and it rings for longer once the bow lifts: here the pedal keeps the hand off, and each plate rings on under the next.`,
   },
 ]);

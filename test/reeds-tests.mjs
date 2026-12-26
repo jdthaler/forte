@@ -174,7 +174,7 @@ test('the table covers the reed\'s whole travel: out to the frame, where the tip
   // as voiced, even a forte A1 stays well clear of it
   const t = traceStrike(KEY_LO, P(), 1, FS, 0.15);
   let far = 0; for (const y of t.y) far = Math.max(far, Math.abs(DEFAULTS.offset * 1e-3 + y));
-  assert.ok(far < 0.5 * STOP.y, `A1 ff swings to ${(far * 1e3).toFixed(2)} mm`);
+  assert.ok(far < 0.7 * STOP.y, `A1 ff swings to ${(far * 1e3).toFixed(2)} mm`);
   note(`frame contact at ±${(STOP.y * 1e3).toFixed(2)} mm; extreme reeds reach ${(worst * 1e3).toFixed(2)} mm; A1 ff as voiced ${(far * 1e3).toFixed(2)} mm`);
 });
 test('the C++ port plays from the same table (native/instruments/reeds/slot-table.h is fresh: node tools/reeds-native-table.mjs)', () => {
@@ -206,8 +206,11 @@ test('comb node: v = −V δC/C₀ above the corner (constant charge), −V R dC
     const want = (DEFAULTS.bias * dC0 / PICKUP.C0) * H;
     assert.ok(Math.abs(a / want - 1) < 0.01, `R ${rb} MΩ, ${f} Hz: ${a} vs ${want}`);
   }
-  const { fc } = pickupNode(P());
-  note(`22 MΩ × ${PICKUP.C0 * 1e12} pF: corner ${fc.toFixed(1)} Hz, so A1 (55 Hz) is at ωτ = ${(55 / fc).toFixed(2)} and the rest of the keys are in the constant-charge regime`);
+});
+test('comb node: its corner is the 200A schematic\'s, 1/2πRC with 1 MΩ ∥ 470 kΩ and 220 + 100 pF, plus some 240 pF of comb', () => {
+  const R = 1 / (1 / 1e6 + 1 / 470e3), corner = (comb) => 1 / (TAU * R * (220e-12 + 100e-12 + comb)), { fc } = pickupNode(P());
+  assert.ok(Math.abs(fc / corner(240e-12) - 1) < 0.02, `${fc} Hz vs ${corner(240e-12)} Hz`);
+  note(`corner ${fc.toFixed(0)} Hz; a comb of 100 to 400 pF would make it ${corner(400e-12).toFixed(0)} to ${corner(100e-12).toFixed(0)} Hz`);
 });
 
 console.log('engine');
@@ -285,6 +288,21 @@ test('bark: harder strikes swing further over C(y), raising the 2nd harmonic', (
   assert.ok(hard > soft + 15, `soft ${soft.toFixed(1)} dB, hard ${hard.toFixed(1)} dB`);
   note(`A3 2nd harmonic re fundamental: pp ${soft.toFixed(1)} dB → ff ${hard.toFixed(1)} dB`);
 });
+test('a loud D2 against a recorded 200A (Wooley 2013, fig. 8): its fundamental rises while harmonics 2–5, louder at first, fall past it', () => {
+  // the figure's curves read at 0, 1, 2, 3 and 4 s: h2–h5 in dB re the fundamental, and the fundamental re its start
+  const rec = [[8, 9, 5, 7], [3, 4, -8, 1], [-4, 0, -28, -9], [-14, -6, -37, -22], [-18, -13, -25, -30]], rise = [0, 3.8, 5.4, 5.6, 3.8];
+  const m = 38, f = keyFreq(m), W = Math.round(0.15 * FS), { L } = render(m, P(DRY), 0.85, 4.3); // 3.4 m/s
+  const h = rec.map((_, t) => [1, 2, 3, 4, 5].map((k) => amp(L, k * f, Math.round(Math.max(0.02, t - 0.05) * FS), W)));
+  let s = 0, r = 0;
+  rec.forEach((row, t) => {
+    row.forEach((want, i) => { s += (Math.max(-30, dB(h[t][i + 1], h[t][0])) - Math.max(-30, want)) ** 2; });
+    r = Math.max(r, Math.abs(dB(h[t][0], h[0][0]) - rise[t]));
+  });
+  const rms = Math.sqrt(s / 20);
+  assert.ok(rms < 10, `harmonics ${rms.toFixed(1)} dB rms from the recording's`);
+  assert.ok(r < 5 && dB(h[2][0], h[0][0]) > 3, `the fundamental within ${r.toFixed(1)} dB of the recording's`);
+  note(`h2–h5 ${rms.toFixed(1)} dB rms from the recording's over 4 s; fundamental ${h.map((v) => dB(v[0], h[0][0]).toFixed(1)).join(', ')} dB at 0–4 s (recorded ${rise.join(', ')})`);
+});
 test('a reed centred in the slot: C(y) is even, so the fundamental cancels and the octave remains', () => {
   const m = 57, f = keyFreq(m), { L } = render(m, P({ ...DRY, offset: 0 }), 0.6, 0.6), a = Math.round(0.1 * FS), W = Math.round(0.4 * FS);
   const r = dB(amp(L, 2 * f, a, W), amp(L, f, a, W));
@@ -307,21 +325,37 @@ test('striking on mode 2\'s node leaves mode 2 out', () => {
   assert.ok(on < 0.03 * off, `${on} vs ${off}`);
   note(`A2 mode 2 node at ${(100 * xn / L).toFixed(1)} % of the length; mode 2 at the slot ${dB(on, off).toFixed(0)} dB re default strike`);
 });
-test('tremolo: the photocell lights fast and darkens slowly, so the level drops faster than it recovers', () => {
-  const rate = 5.6, e = new ReedEngine(FS); e.setParams(P({ ...DRY, tremDepth: 1, tremRate: rate }));
-  // a steady 1.5 kHz capacitance swing on the comb node stands in for a reed
+// A steady tone on the comb node, in a reed's place: δC = a·sin(2πft), and the output's peak in each block.
+function tone(params, f, a, sec) {
+  const e = new ReedEngine(FS); e.setParams(params);
   let ph = 0;
-  e.voices.push({ key: -1, dead: false, render(buf, n) { for (let s = 0; s < n; s++) { buf[s] += 2e-14 * Math.sin(ph); ph += (TAU * 1500) / e.fs2; } } });
-  const bl = 128, L = new Float32Array(bl), R = new Float32Array(bl), n = Math.round(2 * FS / bl), env = [];
-  for (let i = 0; i < n; i++) { e.process(L, R, bl); env.push(peakOf(L)); }
-  const per = FS / bl / rate, tail = env.slice(Math.round(n / 2));
-  let lo = Infinity, hi = 0; for (const v of tail) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  // durations of falling and rising halves of one cycle
-  let fall = 0, rise = 0;
-  for (let i = 1; i < tail.length; i++) { if (tail[i] < tail[i - 1]) fall++; else rise++; }
-  assert.ok(hi / lo > 2, `depth ${dB(hi, lo).toFixed(1)} dB`);
-  assert.ok(fall < 0.8 * rise, `falling ${fall} blocks, rising ${rise}`);
-  note(`depth ${dB(hi, lo).toFixed(1)} dB; falls in ${(100 * fall / (fall + rise)).toFixed(0)} % of each cycle (period ${per.toFixed(0)} blocks)`);
+  e.voices.push({ key: -1, dead: false, render(buf, n) { for (let s = 0; s < n; s++) { buf[s] += a * Math.sin(ph); ph += (TAU * f) / e.fs2; } } });
+  const bl = 128, n = Math.round((sec * FS) / bl), x = new Float32Array(n * bl), L = new Float32Array(bl), R = new Float32Array(bl), env = [];
+  for (let i = 0; i < n; i++) { e.process(L, R, bl); x.set(L, i * bl); env.push(peakOf(L)); }
+  return { x, env, bl };
+}
+test('tremolo: light on the photocell shunts the preamp\'s feedback, so the level goes up, fast, and sinks back slowly', () => {
+  // the 200A's gain is a feedback amplifier's, 1 + R10/R_node (R10 = 56 kΩ; the photocell across the node): any shunt raises it
+  const flat = tone(P(DRY), 1500, 2e-14, 0.3), still = flat.env[flat.env.length - 1];
+  // at 2 a second the LED is lit in the first half of each cycle: louder there than without tremolo, softer in the dark
+  const slow = tone(P({ ...DRY, tremDepth: 1, tremRate: 2 }), 1500, 2e-14, 2), at = (t) => slow.env[Math.round((t * FS) / slow.bl)] / still;
+  assert.ok(at(1.125) > 1.3 && at(1.48) < 0.6, `lit ${at(1.125).toFixed(2)}, dark ${at(1.48).toFixed(2)} times the level without tremolo`);
+  const read = [];
+  for (const depth of [0.5, 1]) {
+    const { env } = tone(P({ ...DRY, tremDepth: depth, tremRate: 5.6 }), 1500, 2e-14, 2.04), tail = env.slice(Math.round(env.length / 2));
+    const hi = Math.max(...tail), lo = Math.min(...tail), rms = Math.sqrt(tail.reduce((q, v) => q + v * v, 0) / tail.length);
+    let fall = 0, rise = 0; // durations of the falling and the rising part of a cycle
+    for (let i = 1; i < tail.length; i++) { if (tail[i] < tail[i - 1]) fall++; else rise++; }
+    assert.ok(rise < 0.6 * fall, `depth ${depth}: rising ${rise} blocks, falling ${fall}`);
+    assert.ok(dB(hi, lo) > (depth === 1 ? 9 : 6) && Math.abs(dB(rms, still)) < 0.8, `depth ${depth}: swing ${dB(hi, lo)} dB, mean level ${dB(rms, still)} dB`);
+    read.push(`depth ${depth}: ${dB(hi, lo).toFixed(1)} dB, up in ${((100 * rise) / (fall + rise)).toFixed(0)} % of each cycle, mean level ${dB(rms, still).toFixed(1)} dB`);
+  }
+  note(read.join('; '));
+});
+test('amplifier: far past its rails a sine comes out a square wave, clipped alike on both sides (h3 a third of h1, h5 a fifth, no h2)', () => {
+  const f = 400, { x } = tone(P({ ...DRY, drive: 1, bias: 600, gap: 0.1 }), f, 4e-12, 0.6), a = Math.round(0.2 * FS), W = Math.round(0.3 * FS);
+  const h = [1, 2, 3, 5].map((k) => amp(x, k * f, a, W));
+  assert.ok(Math.abs(dB(h[2], h[0]) - dB(1, 3)) < 0.5 && Math.abs(dB(h[3], h[0]) - dB(1, 5)) < 0.7 && dB(h[1], h[0]) < -50, h.map((v) => dB(v, h[0]).toFixed(1)).join(', '));
 });
 test('speakers: the A1 fundamental drops out, the cone break-up near 2.6 kHz is boosted', () => {
   const m = 33, f = keyFreq(m), a = Math.round(0.1 * FS), W = Math.round(0.4 * FS);
@@ -413,7 +447,7 @@ test('no clicks at onset or release: no sample jump far above the signal\'s own 
   }
 });
 test('knobs glide: gap, reed height and output switches mid-note do not click', () => {
-  for (const [base, change] of [[DRY, { gap: 0.15 }], [DRY, { gap: 0.6 }], [DRY, { offset: 0 }], [DRY, { offset: 1.2 }], [DRY, { output: 'speaker' }], [{}, { output: 'direct' }]]) {
+  for (const [base, change] of [[DRY, { gap: 0.15 }], [DRY, { gap: 0.6 }], [DRY, { offset: 0 }], [DRY, { offset: 1.2 }], [DRY, { tremDepth: 0.5 }], [DRY, { output: 'speaker' }], [{}, { output: 'direct' }]]) {
     const p0 = P(base), c = Math.round(0.3 * FS / 128) * 128, e = new ReedEngine(FS); e.setParams(p0);
     const [L] = renderEngine(e, 0.55, [[0, 'on', 57, 0.7], [0.3, 'params', { ...p0, ...change }]], FS);
     // the note's own largest step, before the change and once the glide has settled

@@ -13,12 +13,12 @@ export const MAXMODES = 64;
 // The C++ engine's messages (chladni-engine.h, msg) into the views' 'state': the focused plate's
 // modal amplitudes come first, the state last.
 function views(m, e) {
-  const s = (e.views ??= { type: 'state', key: -1, plate: 0, mode: 0, bow: 0, fingers: [[0, 0], [0, 0]], threshold: 0, finger: true, side: 0, f0: 0, modes: 0, stick: 0, N: 0, touch: false, count: 0, amps: new Float64Array(MAXMODES) });
+  const s = (e.views ??= { type: 'state', key: -1, plate: 0, mode: 0, bow: 0, fingers: [[0, 0], [0, 0]], threshold: 0, speed: 0, finger: true, side: 0, f0: 0, modes: 0, stick: 0, N: 0, touch: false, count: 0, amps: new Float64Array(MAXMODES) });
   const v = m.values;
   switch (m.type) {
     case 2: s.amps.set(v.subarray(1), v[0]); return null;
     case 1:
-      Object.assign(s, { key: m.key, plate: v[0], mode: v[1], bow: v[2], fingers: [[v[3], v[4]], [v[13], v[14]]], finger: v[5] > 0.5, side: v[6], f0: v[7], modes: v[8], stick: v[9], N: v[10], touch: v[11] > 0, count: v[12], threshold: v[15] });
+      Object.assign(s, { key: m.key, plate: v[0], mode: v[1], bow: v[2], fingers: [[v[3], v[4]], [v[13], v[14]]], finger: v[5] > 0.5, side: v[6], f0: v[7], modes: v[8], stick: v[9], N: v[10], touch: v[11] > 0, count: v[12], threshold: v[15], speed: v[16] });
       if (s.modes < MAXMODES) s.amps.fill(0, s.modes);
       return s;
     default: return null;
@@ -75,9 +75,16 @@ export async function wasmModel() {
     // a key's plate for P: side (m), mass (kg), f0, η, the figure's mode, and its modes' f and σ
     keyPlate(key, P) {
       const at = native(P), out = at + 8 * params.length;
-      const n = x.chladni_key_plate(key, at, out), a = new Float64Array(x.memory.buffer, out, 6 + 2 * n);
-      return { side: a[0], mass: a[1], f0: a[2], eta: a[3], target: a[4], threshold: a[5], count: n,
-        f: Array.from({ length: n }, (_, i) => a[6 + 2 * i]), sigma: Array.from({ length: n }, (_, i) => a[7 + 2 * i]) };
+      const n = x.chladni_key_plate(key, at, out), a = new Float64Array(x.memory.buffer, out, 5 + 2 * n);
+      return { side: a[0], mass: a[1], f0: a[2], eta: a[3], target: a[4], count: n,
+        f: Array.from({ length: n }, (_, i) => a[5 + 2 * i]), sigma: Array.from({ length: n }, (_, i) => a[6 + 2 * i]) };
+    },
+    // the bow under a key drawn at `velocity`: its speed (m/s), and the force (N) the figure speaks above at that speed
+    bow(key, P, velocity) {
+      const at = native(P), out = at + 8 * params.length;
+      x.chladni_bow(key, at, velocity, out);
+      const [speed, threshold] = new Float64Array(x.memory.buffer, out, 2);
+      return { speed, threshold };
     },
     // the tests: a plate solved at any Poisson ratio, clamped or not, clamp stiffness kappa
     solve(nu, clamped, kappa = x.chladni_kappa()) {

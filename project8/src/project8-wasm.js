@@ -42,17 +42,18 @@ export async function wasmModel() {
   return {
     constants: { C: C(0), QE: C(1), ME_KG: C(2), ME_EV: C(3), EPS0: C(4), KB: C(5), HBARC_EV_NM: C(6), A0_NM: C(7), ALPHA: C(8), KR_K: C(9),
       T2_ENDPOINT: C(10), T_Z: C(11), SIGMA_INEL: C(12), SIGMA_REF_EV: C(13), ELASTIC_SHARE: C(14), GAS_T: C(15), LOSS_EXC: C(16),
-      LOSS_ION: C(17), INEL_ANGLE: C(18), TF_SCREEN: C(19), GUIDE_A: C(20), TE11: C(21) },
+      LOSS_ION: C(17), INEL_ANGLE: C(18), TF_SCREEN: C(19), GUIDE_A: C(20), TE11: C(21), GUIDE_RUN: C(22) },
     gyro: () => x.project8_gyro(),
     cyclotron: (B, K) => x.project8_cyclotron(B, K),
     coolingTime: (B) => x.project8_cooling_time(B),
     power: (B, K, c) => x.project8_power(B, K, c),
-    // an electron cooled for t s: { K, cos, gpar, uPerp }
-    cool(K, c, B, t, steps = 1) { const at = out(); x.project8_cool(K, c, B, t, steps, at); const a = read(at, 4); return { K: a[0], cos: a[1], gpar: a[2], uPerp: a[3] }; },
+    // an electron cooled for t s in a uniform field, or in a bottle's: { K, cos, gpar, uPerp }
+    cool(K, c, B, t, steps = 1, trapped = false) { const at = out(); x.project8_cool(K, c, B, t, steps, trapped ? 1 : 0, at); const a = read(at, 4); return { K: a[0], cos: a[1], gpar: a[2], uPerp: a[3] }; },
     // the trap for P, with an electron of energy K: { delta, cosMax, zWall, fa, f, hWall }
     trap(P, K) { const at = put(P); x.project8_trap(s.at, K, at); const a = read(at, 6); return { delta: a[0], cosMax: a[1], zWall: a[2], fa: a[3], f: a[4], hWall: a[5] }; },
     axial: (K, c, L) => x.project8_axial(K, c, L),
     guideCutoff: () => x.project8_guide_cutoff(),
+    guideCarries: (f) => x.project8_guide_carries(f),
     guideIndex: (f, L, cot) => x.project8_guide_index(f, L, cot),
     besselJ: (n, v) => x.project8_bessel(n, v),
     besselJd: (n, v) => x.project8_bessel_d(n, v),

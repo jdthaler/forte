@@ -7,22 +7,35 @@
   <!-- GitHub Pages serves this for any address it doesn’t have, at that address: so every link
        here is from the site’s root -->
   <link rel="icon" href="/icons/favicon-32.png">
-  <meta name="theme-color" content="#0b0b0e">
+  <meta name="theme-color" content="#0b0a09">
   <style>
+    /* the front page's lacquer, gilt and lettering (landing.css) */
+    @font-face { font-family: "EB Garamond"; font-weight: 600; font-display: swap; src: url(/shared/themes/fonts/eb-garamond-latin-600-normal.woff2) format("woff2"); }
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-    body { margin: 0; background: #0b0b0e; color: #ece8e1; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: #0b0a09; color: #f1e9da; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
     main { max-width: 760px; margin: 0 auto; padding: 48px max(20px, env(safe-area-inset-right)) 64px max(20px, env(safe-area-inset-left)); }
-    h1 { font: 400 clamp(40px, 9vw, 64px)/1 Georgia, "Times New Roman", serif; margin: 0 0 12px; }
-    p { color: #a8a39a; margin: 0 0 24px; }
-    a { color: #f0b35a; }
-    .home { display: inline-block; padding: 8px 14px; border: 1px solid #2b2833; border-radius: 8px; color: #ece8e1; text-decoration: none; }
-    .home:hover { border-color: #f0b35a; }
-    .mark { color: #f0b35a; font: italic 700 1.2em/1 "Times New Roman", Times, "Liberation Serif", Georgia, serif; }
-    h2 { font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #8d887f; margin: 32px 0 10px; }
+    h1 {
+      font: 600 clamp(48px, 9.5vw, 72px)/1 "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif; margin: 0 0 8px; padding-bottom: 6px;
+      background: linear-gradient(180deg, #fbeaba, #dcb161 42%, #a67a33 58%, #ecca82); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    p { color: #cbc1ae; margin: 0 0 24px; }
+    a { color: #e3b75f; }
+    .home {
+      display: inline-block; padding: 7px 14px; border: 1px solid #0a0807; border-radius: 6px; color: #f3e3c0; text-decoration: none;
+      font: 600 17px/1.35 "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+      background: linear-gradient(180deg, #3a3530, #25211d 55%, #1a1714);
+      box-shadow: 0 0 0 1px rgb(210 165 82 / 0.45), inset 0 1px 0 rgb(255 240 210 / 0.16), 0 2px 3px rgb(0 0 0 / 0.55);
+    }
+    .home:hover { filter: brightness(1.18); }
+    .mark { color: #e3b75f; font: italic 700 1.2em/1 "Times New Roman", Times, "Liberation Serif", Georgia, serif; }
+    h2 {
+      font: 600 24px/1.15 "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif; color: #f6e7c4; margin: 30px 0 12px; padding-bottom: 6px;
+      background: linear-gradient(90deg, #a67d38, rgb(166 125 56 / 0.15)) no-repeat 0 100% / 100% 1px;
+    }
     ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 16px; }
-    li a { color: #ece8e1; text-decoration: none; }
-    li a:hover { color: var(--c, #f0b35a); }
-    li a::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 8px; }
+    li a { color: #f1e9da; text-decoration: none; }
+    li a:hover { color: #fff6df; text-decoration: underline; text-decoration-color: var(--c); }
+    li a::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff, var(--c) 45%); box-shadow: 0 0 7px color-mix(in srgb, var(--c) 70%, transparent); margin-right: 9px; }
   </style>
 </head>
 <body>

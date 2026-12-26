@@ -16,7 +16,7 @@ const Base = wasmEngine(BUILD, { messages });
 
 // A key's voice (blackhole-model.h's keyVoice) goes to and from the WebAssembly packed as doubles
 // (blackhole-web.cpp): key, count, hasChirp, the chirp, the info, then 12 numbers per mode.
-const CHIRP = ['Mc', 'fStart', 'fIsco', 'f220', 'tc', 'cp', 'cx', 'amp', 'psi', 'fPk', 'tauB', 'fadeT'];
+const CHIRP = ['Mc', 'fStart', 'fIsco', 'f220', 'tc', 'cp', 'cx', 'amp', 'psi', 'tcP', 'fJoin', 'tauM', 'fadeT'];
 const INFO = ['key', 'f0', 'a', 'M', 'Msun', 'nu', 'rPlusKm', 'OmegaH', 'hawkingK'];
 const MODE = ['l', 'm', 'n', 'f', 'gamma', 'tau', 'Q', 'amp', 'cpr', 'cpi', 'cxr', 'cxi'];
 const HEAD = 3 + CHIRP.length + INFO.length;

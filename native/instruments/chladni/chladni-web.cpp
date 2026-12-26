@@ -30,13 +30,18 @@ FORTE_EXPORT void chladni_spots(int id, int figure, double *out) {
 }
 FORTE_EXPORT void chladni_path_point(double s, double *out) { pathPoint(s, out[0], out[1]); }
 FORTE_EXPORT double chladni_path_shift(double s, double d) { return pathShift(s, d); }
-// A key's plate for parameters P: side, mass, f0, η, the figure's mode and the mode count; then
-// each mode's frequency and decay (into out: 6 + 2·count values).
+// A key's plate for parameters P: side, mass, f0, η and the figure's mode; then each mode's
+// frequency and decay (into out: 5 + 2·count values). Returns the mode count.
 FORTE_EXPORT int chladni_key_plate(int key, const double *P, double *out) {
   const KeyPlate k = keyPlate(key, P, plateOf(plateId(P)));
-  out[0] = k.side; out[1] = k.mass; out[2] = k.f0; out[3] = k.eta; out[4] = k.target; out[5] = threshold(k, P);
-  for (int n = 0; n < k.count; n++) { out[6 + 2 * n] = k.f[n]; out[7 + 2 * n] = k.sigma[n]; }
+  out[0] = k.side; out[1] = k.mass; out[2] = k.f0; out[3] = k.eta; out[4] = k.target;
+  for (int n = 0; n < k.count; n++) { out[5 + 2 * n] = k.f[n]; out[6 + 2 * n] = k.sigma[n]; }
   return k.count;
+}
+// The bow under a key drawn at `velocity`: its speed (m/s), and the threshold force (N) at that speed.
+FORTE_EXPORT void chladni_bow(int key, const double *P, double velocity, double *out) {
+  out[0] = bowSpeed(P, velocity);
+  out[1] = threshold(keyPlate(key, P, plateOf(plateId(P))), P, out[0]);
 }
 // The tests: solve a plate at Poisson ratio nu, clamped or free, with clamp stiffness kappa; then
 // its Λ and shapes.

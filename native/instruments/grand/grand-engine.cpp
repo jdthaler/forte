@@ -10,6 +10,7 @@
 namespace forte::grand {
 
 constexpr double OUT = 0.012;       // bridge force (N) → full-scale audio
+constexpr double HALF = 0.70710678118654752; // the preamplifier's one signal on its two outputs: half its power on each
 constexpr double KILL_SIGMA = 250;  // s⁻¹, fast fade for stolen / panicked / re-struck voices
 constexpr double BEND_T = 0.02;     // s: a note's own bend glides as the instruments that bend glide theirs
 // Press: a sustainer over the strings at the hammer's point (an EBow: forte/press.h Sustainer),
@@ -71,9 +72,7 @@ void GrandEngine::Voice::start(const GrandEngine &eng, Data::Ref r, uint64_t ver
   aimed = eng.P[p::strike];
   bridgeSums();
   hammer = d.hammer; seg = d.seg; hasDamper = d.hasDamper;
-  const auto [pl, pr] = keyPan(key, 0.5, KEY_LO, KEY_HI);
-  panL = pl; panR = pr;
-  trim = pickupTrim(key); dropThr = eng.pick(DROP, 1e-5, 5e-5) / (OUT * trim); // (Quality: sooner)
+  dropThr = eng.pick(DROP, 1e-5, 5e-5) / OUT; // (Quality: sooner)
   quietThr = eng.pick(2e-6, 5e-6, 1e-5);
   keyDown = true; damped = false; killing = false; dead = false;
   hammerOn = false; peak = 0; quiet = 0; age = 0; struck = -INFINITY;
@@ -295,13 +294,13 @@ inline void kcRun(const KcRun &r, int i0, int i1, double sCorr, double &a, doubl
 }
 } // namespace
 
-// Add this voice's piezo signal (panned) and its vertical bridge force (for the board).
-void GrandEngine::Voice::render(double *PL, double *PR, double *SEG, int n, GrandEngine &eng) {
+// Add this voice's piezo signal and its vertical bridge force (for the board).
+void GrandEngine::Voice::render(double *PZ, double *SEG, int n, GrandEngine &eng) {
   const int h1 = nV + nHa, nva = nVa;
   const double *A1 = damped || bentIn ? a1d : a1, *A2 = damped || bentIn ? a2d : a2;
   const bool drive = !damped && press.on() && sus.ready() && nd > 0; // Press: the sustainer
   if (!drive) sus.rest();
-  const double gH = eng.P[p::pickH], pl = panL * trim * OUT, pr = panR * trim * OUT;
+  const double gH = eng.P[p::pickH], gP = HALF * OUT;
   double *sg = SEG + seg * BLOCK;
   const double iV = invV, iH = invH, kV = kapV, kH = kapH;
   // sv, sh: this sample's bridge sums, whose −u S correction to q is still pending
@@ -360,7 +359,7 @@ void GrandEngine::Voice::render(double *PL, double *PR, double *SEG, int n, Gran
     double yl = 0;
     if (lg != 0) { yl = lg * lon.step(q); lMax = std::max(lMax, std::fabs(yl)); }
     const double y = fv + yl + gH * fh;
-    PL[s] += pl * y; PR[s] += pr * y;
+    PZ[s] += gP * y;
     sg[s] += fv + yl;
     const double ay = (y < 0 ? -y : y) * OUT;
     if (ay > pk) pk = ay;
@@ -371,7 +370,7 @@ void GrandEngine::Voice::render(double *PL, double *PR, double *SEG, int n, Gran
   FV = fv; FH = fh;
   peak = pk; age += n;
   // once the longitudinal force is 140 dB under full scale it only shrinks: stop it
-  if (lg != 0 && !hammerOn && lMax * OUT * trim < 1e-7) lon.quiet();
+  if (lg != 0 && !hammerOn && lMax * OUT < 1e-7) lon.quiet();
   if (!(pk < 1e3)) {
     dead = true;
     Message m;
@@ -526,12 +525,10 @@ void GrandEngine::setParams(const double *p) {
   } else { board = nullptr; wantBoard = NAN; }
   mix = (int)P[p::mount] == mount_::board ? P[p::listen] : 0;
   if (first || oldDamper != P[p::damper]) for (int i = 0; i < nVoices; i++) voices[i]->setDamper(P[p::damper]);
-  for (int c = 0; c < 2; c++) {
-    hp[c].highpass(1 / (TAU * P[p::rIn] * 1e3 * C_PIEZO), fs);
-    lo[c].lowShelf(EQ.bass, std::pow(10.0, P[p::bass] / 20), fs);
-    mid[c].set(Biquad::peak, EQ.mid, EQ.midQ, fs, P[p::mid]);
-    hi[c].highShelf(EQ.treble, std::pow(10.0, P[p::treble] / 20), fs);
-  }
+  hp.highpass(1 / (TAU * P[p::rIn] * 1e3 * C_PIEZO), fs);
+  lo.lowShelf(EQ.bass, std::pow(10.0, P[p::bass] / 20), fs);
+  mid.set(Biquad::peak, EQ.mid, EQ.midQ, fs, P[p::mid]);
+  hi.highShelf(EQ.treble, std::pow(10.0, P[p::treble] / 20), fs);
   tremInc = P[p::tremRate] / fs;
   ldrOn = 1 - std::exp(-1 / (TREM.on * fs)); ldrOff = 1 - std::exp(-1 / (TREM.off * fs));
   tremGlide = 1 - std::exp(-1 / (TREM.glide * fs));
@@ -678,8 +675,8 @@ void GrandEngine::run(float *L, float *R, int n) {
   if (!std::isnan(wantBoard)) {
     if (BoardSlot *b = boardFor(wantBoard)) { board = b; wantBoard = NAN; }
   }
-  double *PL = pL.data(), *PR = pR.data(), *SEG = seg.data();
-  std::fill(PL, PL + n, 0.0); std::fill(PR, PR + n, 0.0);
+  double *PZ = pZ.data(), *SEG = seg.data();
+  std::fill(PZ, PZ + n, 0.0);
   for (int s = 0; s < SEGMENTS; s++) std::fill(SEG + s * BLOCK, SEG + s * BLOCK + n, 0.0);
   if (hasParams) {
     for (int i = 0; i < nVoices; i++) {
@@ -692,9 +689,9 @@ void GrandEngine::run(float *L, float *R, int n) {
       if (v.damped) { if (v.bentIn || retuned) v.setDamper(v.damperSigma); } // the damper's recursion back
       else if (v.bent != 1) { if (retuned || !v.bentIn) { v.coef(v.a1d, v.a2d, false, 0); v.bentIn = true; } } // the string's own, bent
       else if (v.bentIn) v.setDamper(v.damperSigma);
-      v.render(PL, PR, SEG, n, *this);
+      v.render(PZ, SEG, n, *this);
     }
-    symRun(PL, PR, SEG, n);
+    symRun(PZ, SEG, n);
   }
   BoardSlot *b = board;
   if (b) b->run(SEG, mL.data(), mR.data(), n, nVoices > 0);
@@ -702,8 +699,9 @@ void GrandEngine::run(float *L, float *R, int n) {
   const bool trem = depth > 0 || tremDepth > 0;
   double lL = ldr[0], lR = ldr[1], ph = tremPhase, d = tremDepth;
   for (int s = 0; s < n; s++) {
-    double l = hi[0].run(mid[0].run(lo[0].run(hp[0].run(PL[s])))), r = hi[1].run(mid[1].run(lo[1].run(hp[1].run(PR[s]))));
-    // the stereo tremolo, after the EQ: each output's LED lights on its half of the oscillator's
+    // every key's piezo into one preamplifier and one EQ, then two outputs
+    double l = hi.run(mid.run(lo.run(hp.run(PZ[s])))), r = l;
+    // the stereo tremolo between them: each output's LED lights on its half of the oscillator's
     // cycle, and its photocell shunts that output through the depth pot
     ph += tremInc; if (ph >= 1) ph -= 1;
     const double o = std::sin(TAU * ph), eL = std::max(0.0, o), eR = std::max(0.0, -o);
@@ -719,7 +717,7 @@ void GrandEngine::run(float *L, float *R, int n) {
   }
   tremPhase = ph;
   ldr = {settled(lL), settled(lR)};
-  for (int c = 0; c < 2; c++) { hp[c].settle(); lo[c].settle(); mid[c].settle(); hi[c].settle(); }
+  hp.settle(); lo.settle(); mid.settle(); hi.settle();
   // turned off: once the depth has glided to nothing, the output is exactly as without it
   tremDepth = depth == 0 && d < 1e-6 ? 0 : d;
   int j = 0;
@@ -781,7 +779,7 @@ void GrandEngine::symSet(int key, const Built &b, uint64_t ver) {
       md.sigma = d.sigma[i] + 0.5 * c * c;
       md.damped = md.sigma + P[p::damper] * d.damp[i];
       md.oV = hor ? 0 : sq * d.bf[i]; md.oH = hor ? sq * d.bf[i] : 0;
-      md.loud = OUT * pickupTrim(key) * sq * std::fabs(d.bf[i]);
+      md.loud = OUT * sq * std::fabs(d.bf[i]);
       m++; c2 += c * c;
     }
   };
@@ -794,19 +792,17 @@ void GrandEngine::symSet(int key, const Built &b, uint64_t ver) {
   symRoute(key);
 }
 
-// Its outputs: the piezo, panned as the key and trimmed as its voices, and its segment of the
-// bridge (the soundboard).
+// Its outputs: the piezo and its segment of the bridge (the soundboard).
 void GrandEngine::symRoute(int key) {
-  const auto [l, r] = keyPan(key, 0.5, KEY_LO, KEY_HI);
-  const double t = pickupTrim(key) * OUT, gH = sym.horizontal(key) ? P[p::pickH] : 0;
-  const Sympathetic::Tap taps[3] = {{0, l * t, l * t * gH}, {1, r * t, r * t * gH}, {2 + symSeg[key], 1, 0}};
-  sym.route(key, taps, 3);
+  const double t = HALF * OUT, gH = sym.horizontal(key) ? P[p::pickH] : 0;
+  const Sympathetic::Tap taps[2] = {{0, t, t * gH}, {1 + symSeg[key], 1, 0}};
+  sym.route(key, taps, 2);
 }
 
 // After the voices' n samples, the groups': each key's damper is up while the pedal is down, while
 // it is held, or always (the treble's); each group feels the voices' bridge velocities at the
 // steps they are centred on.
-void GrandEngine::symRun(double *PL, double *PR, double *SEG, int n) {
+void GrandEngine::symRun(double *PZ, double *SEG, int n) {
   const double kap = P[p::sympathy];
   if (kap <= 0) return;
   // after Panic the groups stay still until the voices have faded out
@@ -842,7 +838,7 @@ void GrandEngine::symRun(double *PL, double *PR, double *SEG, int n) {
     }
     sym.own(key, ov, oh);
   }
-  double *const buses[2 + SEGMENTS] = {PL, PR, SEG, SEG + BLOCK, SEG + 2 * BLOCK};
+  double *const buses[1 + SEGMENTS] = {PZ, SEG, SEG + BLOCK, SEG + 2 * BLOCK};
   sym.run(off ? 0 : kap, tV.data(), tH.data(), any, n, buses);
 }
 

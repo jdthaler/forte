@@ -13,7 +13,8 @@
 //   the diffuseurs, on the sum of the voices: the principal loudspeaker; the Résonance's speaker
 //   and its seven springs (their modes, from the curved-rod dispersion relation); the Métallique's
 //   tam-tam (the free plate's modes, driven at the voice coil); the Palme's 24 strings
-//   (Karplus–Strong loops through their shared bridge), each placed across the stereo field
+//   (Karplus–Strong loops through their shared bridge, one for each pair tuned alike), each placed
+//   across the stereo field
 //
 // With V8's fdlibm, so the WebAssembly and the plugins play alike. A fixed pool of voices and fixed
 // banks; nothing is allocated after construction.
@@ -52,6 +53,7 @@ struct Voice {
   double zr = 1, zi = 0;            // z = e^{iφ}
   Mobius step{1, 0, 0, 0, 1, 0};    // Adler's step over one sample, for this chunk
   double prev = 0;                  // the timbres, one sample late, for the band-limiting
+  double prevN = 0, lowN = 0;       // the nasillard's pulse, the same, and its low-passed part, taken off it
   uint32_t seed = 1;                // the souffle's noise
   double b0 = 0, b1 = 0, b2 = 0;    // its pink filter
 };
@@ -130,8 +132,8 @@ class OndesEngine : public Engine {
   void update(Voice &v, double dt, int m);
   void letGo(Voice &v, double velocity);
   void start(Voice &v, int key, double velocity);
+  void strike(Voice &v, double velocity);
   void steal(const Voice *keep);
-  void detector();
   void buildDiffuseurs();
   double voiceSample(Voice &v);
   double random(); // uniform in [−1, 1), the engine's own generator (the drift)
@@ -140,8 +142,9 @@ class OndesEngine : public Engine {
   bool hasP = false, ribbon = false;
   double K = 0;                         // the pull, Hz
   double a = 0.3, m0 = 0, c1 = 1;       // the detector's balance, its mean and fundamental
-  double wO = 0, wC = 0, wg = 0, wG = 0, wN = 0, width = 0.15, sN = 1, cN = 0, octave = 0, souffle = 0;
-  struct Edge { double c, s, step, slope; };
+  double wO = 0, wC = 0, wg = 0, wG = 0, wN = 0, width = 0.15, cN = 0, octave = 0, souffle = 0;
+  const double aNasal;                  // the nasillard's high-pass, per sample
+  struct Edge { double c, s, step, slope; bool pulse = false; }; // pulse: the nasillard's
   Edge edges[6] = {};
   int nEdges = 0;
   double bendNow = 1, bendTo = 1, vibPhase = 0;

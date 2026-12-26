@@ -33,7 +33,7 @@ const csardas = (p) => play(p, 9.5, [
 ]);
 // a reel on the dulcimer: D major, its strings undamped
 const REEL = [62, 66, 69, 74, 73, 69, 66, 69, 71, 67, 64, 67, 69, 66, 62, 66, 62, 66, 69, 74, 76, 74, 73, 71, 69, 71, 69, 66, 64, 62, 62, 0];
-const reel = () => play(P({ build: 'dulcimer', head: 'wood', dampers: 'none', strike: 0.1, detune: 1.5 }), 7.5, [
+const reel = () => play(P({ build: 'dulcimer', head: 'wood', mass: 3, dampers: 'none', strike: 0.1, detune: 1.5 }), 7.5, [
   ...line(0.1, 0.17, REEL.map((k) => [k, 1]), 0.7, 1.4),
   ...[0, 8, 16, 24].flatMap((b, i) => chord(0.1 + b * 0.17, i === 1 ? [43, 55] : i === 3 ? [45, 57] : [50, 57], 0.55, 0.3)),
 ]);

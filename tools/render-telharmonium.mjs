@@ -68,8 +68,8 @@ function motor() {
   return play(P({ droop: 40, flywheel: 0.8, ...stops('a', [8, 8, 7, 7, 6, 6, 5, 5]), ...stops('m', [8, 8, 7, 7, 6, 6, 5, 5]) }), 8.5, ev);
 }
 
-// A bass line with no ground tone on the buses: the receivers' magnets square the flux and make
-// it, the phantom low note Hope-Jones heard (Weidenaar, p. 104).
+// A bass line with no ground tone on the buses: the ear supplies it, the phantom low note Hope-Jones
+// heard (Weidenaar, p. 104), and the receivers' magnets, squaring the flux, growl.
 const resultant = () => play(P({ a1: 0, m1: 0, a2: 8, m2: 8, a3: 7, m3: 7, a4: 6, m4: 6, a5: 5, m5: 5, a6: 4, m6: 4, a7: 0, m7: 0, a8: 3, m8: 3, magnet: 40 }), 6.5, [36, 36, 43, 41, 40, 38, 35, 36].flatMap((k, i) => note(0.05 + 0.7 * i, k, 0.62, 0.9)));
 
 // Short notes with a long L/R: every relay's closing leaves its winding's offset to die away, the
