@@ -252,7 +252,7 @@ async function presetsAndKeys(tab) {
   const out = [];
   await tab.locator('.forte-presets').scrollIntoViewIfNeeded(CLICK).catch(() => {});
   const at = await tab.locator('.forte-presets').boundingBox().catch(() => null);
-  if (at) {
+  if (at && !tab.url().includes('/docs/template/')) { // (the template's few presets have no picks)
     const x = at.x + at.width / 2, y = at.y + at.height / 2;
     if (await tab.evaluate(() => matchMedia('(any-pointer: coarse)').matches)) await tab.touchscreen.tap(x, y); else await tab.mouse.click(x, y);
     await tab.waitForTimeout(150);
