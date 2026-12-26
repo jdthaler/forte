@@ -452,7 +452,7 @@ export function createShell(cfg) {
     startMIDI({ onMIDI, status: (t) => { if ($('#midi')) $('#midi').textContent = t; }, button: $('#midi-btn'), controllers: ccs });
   }
   const ccs = moves.map, ccLast = {}; // the descriptor's controllers, and the faders as the player has them
-  pageMIDI({ onMIDI, controllers: ccs }); // a song played from a MIDI file (shared/songs.js) plays it as a keyboard would
+  pageMIDI({ onMIDI, controllers: ccs }); // for what plays the page as a keyboard would (shared/fc300.js)
   // a volume pedal (CC7) moves the Volume control, as the mod wheel moves its control (shared/midi.js)
   const volumeP = cfg.chain?.volume && ALL.find((q) => q.id === cfg.chain.volume);
   if (volumeP) volumePedal((v) => shell.setParam(volumeP.id, pedalVolume(volumeP, v)));

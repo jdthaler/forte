@@ -373,7 +373,7 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
 }
 
 /**
- * One source of MIDI (a device, or a song played from a file: shared/songs.js), its messages
+ * One source of MIDI (a device), its messages
  * cleaned on the way to send(data) as startMIDI says: a re-strike lets the note go first, a
  * note-off for a note that isn't down is dropped, a foot controller's switches are the pedals,
  * its volume and expression pedals the page's output level, a program change a preset. With

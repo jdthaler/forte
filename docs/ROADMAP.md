@@ -37,6 +37,10 @@ Set aside, not dropped: kept in the repository so it can come back if people wan
   every page: the views turned on filling the screen, with no text in them, the presets beside the
   keys, a Full screen button, and the screen kept awake while the audio ran. To bring it back, revert
   the commit "Stash Perform".
+- **Songs** (Jesse, 2026-12-26: they go "beyond the scope of Forte"). ♪ Songs, in every page's header,
+  played six pieces of Forte's own (`songs/`) or a `.mid` of yours live on the instrument, its keys going
+  down, or left you a part and waited for you to play it. To bring it back, revert the commit "Stash
+  Songs", then run `node test/songs-tests.mjs` and `node tools/check-pages.mjs`.
 - **Four modes of the 2d CFTs** (Jesse, 2026-12-26: Fusion and Mirror were "too complicated to think
   about"), each in a commit of its own. *Arpeggio*: held keys climbing the theory's primaries step by
   step. *Fusion*: play two primaries, and the theory answers with what they fuse to. *Canon*: your
@@ -123,8 +127,8 @@ Every other idea only adds, and can come before or after 1.0.
 | Record and download what you play (WAV) | S–M | Decided against (2026-10-19): not wanted. |
 | Share a link with your settings | S | Done: *Copy a link to these settings* in the Presets menu; the link carries the parameters that differ from the defaults. |
 | Works offline, installable on phones | S–M | Done: a service worker (`sw.js`) keeps a copy of the released site, about 5 MB, and serves every page and its WebAssembly from it, online or not; the demos stay online only. A release downloads only the files that changed and takes over on the way to the next page, or with a reload as soon as nobody is using the page; meanwhile a note offers Reload. |
-| Demo songs played from MIDI files | M | Done: ♪ *Songs* in every page's header plays six public-domain pieces (`songs/`) or a `.mid` of your own, opened or dropped on the page, live on the instrument, its keys going down as it plays (`shared/songs.js`). The front page's Listen buttons still play the recorded demos. |
-| Play along with a song | S–M | Done: *Your part* on the Songs card. The tune, or every note, is yours: the next keys are ringed, and the song plays the rest and waits at each until you have played them, on any keyboard. |
+| Demo songs played from MIDI files | M | Done, then stashed (2026-12-26): ♪ *Songs* in every page's header plays six public-domain pieces (`songs/`) or a `.mid` of your own, opened or dropped on the page, live on the instrument, its keys going down as it plays (`shared/songs.js`). The front page's Listen buttons still play the recorded demos. |
+| Play along with a song | S–M | Done, then stashed (2026-12-26): *Your part* on the Songs card. The tune, or every note, is yours: the next keys are ringed, and the song plays the rest and waits at each until you have played them, on any keyboard. |
 | A guided tour of each instrument's physics | M | Done: *Tour* in the header, a few steps per instrument (`shared/tour.js`, `<slug>-tour.js`). |
 | Accessibility pass | M | Done: every control named for screen readers (symbol buttons, the views' canvases, sliders' values as shown, hints read after a control's name), keyboard focus kept after Enter or Space, a focus ring everywhere, and with Reduce Motion the views step four times a second and nothing slides. The page checks fail on an unnamed control. |
 | Search on the front page | S | Done: a search box on the front page (it forgives a slipped letter, and `/` goes to it). Its filters for what sounds and how notes last went on 2026-12-26 (Jesse, simplifying); the search knows their words. |
