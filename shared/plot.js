@@ -45,6 +45,7 @@ export function niceTicks(lo, hi, n = 5) {
   if (!(raw > 0) || !Number.isFinite(raw)) return Object.assign([a], { digits: 0 });
   const p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw * 0.999);
   for (let i = Math.ceil(a / step - 1e-9); i * step <= b + 1e-9 * step; i++) out.push(i * step);
+  if (out.length < 2 && n < 12) return niceTicks(lo, hi, 1.5 * n); // one number alone is no scale
   out.digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
   return out;
 }
