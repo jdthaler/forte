@@ -38,11 +38,12 @@ double scaleDiameter(double m);
 double windingMass(double m);
 int unisonsOf(int key); // 1 below G♯1, 2 below D3, 3 above
 
-struct Hammer { double mass, K, p; };
+struct Hammer { double mass, K, p; }; // the hammer's mass and its felt's stiffness (F = K δᵖ), each over the strings it strikes
 Hammer pianoHammer(double m); // Chaigne & Askenfelt's, as the Ribbon Piano's
 
 // Where the MRP's coil sits on key m's strings, as a fraction of the length from the front: about
-// a fifth in the bass, a quarter at middle C, a third from C5 up (McPherson 2010).
+// a fifth in the bass, a quarter at middle C, a third at C5 (the partials McPherson 2010 finds dead),
+// and a quarter again from C6 up ("less than 1/3 … in the treble", and he drove C6's 3rd partial).
 double coilPlace(int key);
 // The coil's gap on key m's strings, over the treble's: a bass string swings further, so its coil
 // sits further off ("1/16 in the upper registers to 3/16 or more in the bass", McPherson 2010).
@@ -84,6 +85,7 @@ Strings strings(int key, const double *P, double fs = 48000, int most = MAX_PART
 // further for the same pull than a heavy bass one, so the MRP's notes would be far from even; as a
 // technician voices a piano's hammers, each note's current is set (by measurement, at the defaults:
 // the pull goes as the current squared, so half the level's difference in dB) so the notes sound alike.
+// Where the coil can't follow it the engine sends more (sentFor).
 double voicing(int key);
 
 // Which partials the loops drive for the Harmonic choice (its index): up to three.
