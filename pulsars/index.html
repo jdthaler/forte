@@ -72,7 +72,7 @@
         <div class="card" data-view="Phase against frequency">
           <div class="card-head"><h2>Phase against frequency, <b id="focus-name3">C4</b></h2><span class="muted" id="way-read"></span></div>
           <canvas id="sweep"></canvas>
-          <div class="caption">Each channel across the band (top: its highest frequency) with its pulses folded on the turn, two turns shown. With no dedispersion the pulse arrives later down the band, along the dispersion curve (dashed), and wraps round the turn when the delay is longer than a turn; a filterbank or coherent dedispersion stands it upright. Scattering drags a tail out to the right, longest at the bottom of the band.</div>
+          <div class="caption">Each channel across the band (top: its highest frequency) with its pulses folded on the turn, two turns shown. With no dedispersion the pulse arrives later down the band, along the dispersion curve (dashed), and wraps round the turn when the delay is longer than a turn; a filterbank or coherent dedispersion stands it upright, and the dashed curve shows what it took out. Scattering drags a tail out to the right, longest at the bottom of the band.</div>
           <div class="details">
             <h3>On the way here</h3>
             <div class="facts" id="way-info"></div>
@@ -81,6 +81,7 @@
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the spin’s harmonics, as bright as the plasma and the telescope let through</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the harmonics of the star’s turning, as bright as they come through. A short pulse has many. Dispersion and scattering smear the pulse out and take the top ones first.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spin’s harmonics</span></div>

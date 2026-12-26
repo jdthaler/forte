@@ -65,13 +65,14 @@
         <div class="card" data-perform data-view="The light curve">
           <div class="card-head"><h2>The light curve of <b id="focus-name">A4</b></h2><span class="muted" id="lc-read"></span></div>
           <canvas id="lightcurve"></canvas>
-          <div class="caption">The star’s light around one transit, as TESS would record it in one 27-day sector: the model (the line) and two-minute points with the star’s photon noise, every transit of the sector folded on top of one another. The dip is one cycle of the note’s waveform. <span id="lc-snr"></span></div>
+          <div class="caption">The star’s light around one transit, as TESS would record it in one 27-day sector: the model (the line) and two-minute points with the star’s photon noise, every transit of the sector folded on top of one another. The dip is one cycle of the note’s waveform: below it, one whole year to scale, where a low key’s dip is a narrow pulse (a buzz) and a high key’s takes up much of the year (a round tone). <span id="lc-snr"></span></div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the light curve’s harmonics</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the light curve’s harmonics. A low key’s planet crosses its star in a small share of its year, so its dips are short pulses with many harmonics; a high key’s takes up more of the year, and there are few.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the light curve’s harmonics</span></div>

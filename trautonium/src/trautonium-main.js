@@ -88,15 +88,16 @@ animate((t) => {
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, { f, divs } = predict(P), S = P.supply, g = model.periods(S), K = P.sync * SWING;
   const st = live();
-  const lamps = [{ n: 1, level: P.master, m: 1, own: 1, master: true }, ...divs.map((d, i) => ({ ...d, m: st && st.counts[i] > 0 ? st.counts[i] : st ? 0 : d.m }))];
+  const on = divs.map((d, i) => ({ ...d, m: st && st.counts[i] > 0 ? st.counts[i] : st ? 0 : d.m })).filter((d) => d.level > 0); // the dividers that sound
+  const lamps = [{ n: 1, level: P.master, m: 1, own: 1, master: true }, ...on];
   const N = Math.min(25, Math.max(4, ...lamps.map((l) => (l.m || Math.ceil(l.own)) + 1)));
-  const padL = 64, padR = 8, rowH = h / lamps.length;
+  const padL = 64, padR = 8, foot = on.length ? 0 : 18, rowH = (h - foot) / lamps.length;
   const X = (x) => padL + ((w - padL - padR) * x) / N;
   const ink = css('--text'), muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), acc2 = css('--accent-2');
   ctx.font = '10px system-ui, sans-serif';
   // the master's flashes, down every row
   ctx.strokeStyle = grid;
-  for (let k = 0; k <= N; k++) { ctx.beginPath(); ctx.moveTo(X(k), 0); ctx.lineTo(X(k), h); ctx.stroke(); }
+  for (let k = 0; k <= N; k++) { ctx.beginPath(); ctx.moveTo(X(k), 0); ctx.lineTo(X(k), h - foot); ctx.stroke(); }
   lamps.forEach((l, r) => {
     const y0 = r * rowH + rowH * 0.85, y1 = r * rowH + rowH * 0.15;
     const Y = (v) => y0 + ((y1 - y0) * (v - V_EXT)) / SWING;
@@ -137,6 +138,7 @@ animate((t) => {
     }
     ctx.globalAlpha = 1; ctx.lineWidth = 1;
   });
+  if (!on.length) { ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText('No divider sounds: raise a divider’s level to see it here', padL + (w - padL - padR) / 2, h - 6); }
   $('#lamps-read').textContent = `${N} flashes of the master · ${fmtHz(f)}`;
 }, $('#lamps'));
 

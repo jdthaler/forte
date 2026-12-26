@@ -60,7 +60,7 @@
         <div class="card" data-perform data-view="Lamps">
           <div class="card-head"><h2>Lamps of <b id="focus-name">C4</b></h2><span class="muted" id="lamps-read"></span></div>
           <canvas id="lamps"></canvas>
-          <div class="caption">Each lamp’s capacitor voltage over a few of the master’s periods, from extinction (60 V) up toward striking (90 V). The master’s every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can’t reach in time fires on its own and slides past.</div>
+          <div class="caption">The capacitor voltage of each lamp that sounds, over a few of the master’s periods, from extinction (60 V) up toward striking (90 V). The master’s every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can’t reach in time fires on its own and slides past.</div>
           <div class="details">
             <h3>Wire and lamps</h3>
             <dl id="info"></dl>
@@ -76,6 +76,7 @@
         <div class="card" data-perform>
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the master’s harmonics, and the dividers’ notes</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The lamp’s sawtooth holds every harmonic, and the dividers add their own at a half, a third, a quarter of the note. The two resonant circuits raise those that fall in their bands, which stay put as the wire moves.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>

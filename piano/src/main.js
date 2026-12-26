@@ -7,8 +7,9 @@ import { createShell } from '../../shared/shell.js';
 import { INSTRUMENT } from './piano-instrument.js';
 import { noteName, MATERIALS, NMAX_MODES } from './materials.js';
 import { PianoWasmEngine, wasmModel } from './piano-wasm.js'; // (the slow-motion view runs its own engine)
+import { handles } from '../../shared/handles.js';
 import { MotionView, SpectrumView, drawSection, FAMILY } from './viz.js';
-import { SpectrogramView } from '../../shared/views.js';
+import { SpectrogramView, animate } from '../../shared/views.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { unfocus } from '../../shared/focus.js';
 
@@ -81,6 +82,9 @@ function pqTick() {
 // focus key: info panel, cross-section, slow motion, partials
 
 const motion = new MotionView($('#motion'), shell);
+const sectionHands = handles(shell, $('#section')); // the Cross-section: a hand rolls the string
+let sectionOf = null; // the model it draws, whose section no roll changes
+const section = () => { if (sectionOf) drawSection($('#section'), sectionOf, P(), sectionHands); };
 const spectrum = new SpectrumView($('#spectrum'));
 const spectro = new SpectrogramView($('#spectrogram'), { fLo: 25, fHi: 16000 });
 let lastVelocity = 2.5;
@@ -92,7 +96,7 @@ function setFocus(key, velocity) {
   shell.keys.focus(key);
   const c = keyData(key);
   showInfo(c.model);
-  drawSection($('#section'), c.model, P());
+  sectionOf = c.model; section();
   clearTimeout(simTimer);
   simTimer = setTimeout(() => runSim(key, velocity), 30);
 }
@@ -196,7 +200,8 @@ for (const b of document.querySelectorAll('.tab')) {
   b.addEventListener('click', () => { setSpecMode(b.dataset.mode); unfocus(b); });
 }
 setSpecMode('spectrum');
-window.addEventListener('resize', () => drawSection($('#section'), keyData(focusKey).model, P()));
+window.addEventListener('resize', section);
+animate(() => { if (sectionHands.awake()) section(); }, $('#section')); // (else it is drawn when something changes)
 
 setFocus(60, P().velocity);
 precompute();

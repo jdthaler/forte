@@ -50,6 +50,7 @@ function starColour(t) {
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
 
+const YEAR = 1500; // points round the year, as the strip under the light curve draws it
 let curve = null; // the focus key's transit: model and a simulated sector of TESS data
 
 function update() {
@@ -84,7 +85,9 @@ function update() {
     const d = model.dips(focus, P, inT), mean2 = d.reduce((s, x) => s + x * x, 0) / d.length;
     snr = Math.sqrt(transits * (2 * o.phiT * o.period / CADENCE) * mean2) / sigma;
   }
-  curve = { o, w, data, line, model1, snr, transits, spread: P.noise ? binned : 0 };
+  // the whole year, drawn to scale under it: the transit's share of it is the pulse's width
+  const year = model.dips(focus, P, Array.from({ length: YEAR + 1 }, (_, i) => i / YEAR - 0.5));
+  curve = { o, w, data, line, model1, year, snr, transits, spread: P.noise ? binned : 0 };
   $('#focus-name').textContent = noteName(focus);
   $('#lc-read').textContent = o.phiT > 0
     ? `year ${fmtTime(o.period)} · depth ${fmtDepth(o.depth)} · transit ${fmtTime(2 * o.phiT * o.period)} · a = ${sig(o.aR)} R★`
@@ -141,8 +144,8 @@ animate(() => {
   const { ctx, w, h } = fit($('#lightcurve'));
   ctx.clearRect(0, 0, w, h);
   if (!curve) return;
-  const { o, w: half, data, line, model1, spread } = curve;
-  const x0 = 46, x1 = w - 10, y0 = 12, y1 = h - 22;
+  const { o, w: half, data, line, model1, year, spread } = curve;
+  const x0 = 46, x1 = w - 10, y0 = 12, strip = Math.min(34, 0.14 * h), y1 = h - 22 - strip - 26;
   const depth = Math.max(o.depth, 1e-6);
   const lo = -depth * 1.25 - Math.min(spread * 2, depth * 2), hi = depth * 0.35 + Math.min(spread * 2, depth * 2);
   const X = (f) => x0 + ((f + half) / (2 * half)) * (x1 - x0), Y = (v) => y0 + ((hi - v) / (hi - lo)) * (y1 - y0);
@@ -155,7 +158,17 @@ animate(() => {
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
   ctx.fillText('1', x0 - 12, Y(0) + 3);
   ctx.fillText(`−${fmtDepth(o.depth)}`, 2, Y(-o.depth) + 3);
-  ctx.fillText(`hours from mid-transit: ±${sig(half * o.period / 3600, 2)}`, x0, h - 6);
+  ctx.fillText(`hours from mid-transit: ±${sig(half * o.period / 3600, 2)}`, x0, y1 + 14);
+  // one year of the planet, to scale: the same dip, as wide as it is for this key
+  const s0 = y1 + 28, s1 = s0 + strip, S = (f) => x0 + (f + 0.5) * (x1 - x0);
+  ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.14; ctx.fillRect(S(-half), s0 - 4, S(half) - S(-half), strip + 6);
+  ctx.strokeStyle = css('--grid'); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.moveTo(X(-half), y1); ctx.lineTo(S(-half), s0 - 4); ctx.moveTo(X(half), y1); ctx.lineTo(S(half), s0 - 4); ctx.stroke();
+  ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.beginPath();
+  year.forEach((d, i) => { const yy = s0 + (d / depth) * (strip - 4); if (i) ctx.lineTo(S(i / YEAR - 0.5), yy); else ctx.moveTo(S(-0.5), yy); });
+  ctx.stroke(); ctx.lineWidth = 1;
+  ctx.fillStyle = css('--muted');
+  ctx.fillText(o.phiT > 0 ? `one year, to scale: ${sig(200 * o.phiT, 2)} % of it in transit` : 'one year, to scale: no transit', x0, h - 6);
 }, $('#lightcurve'));
 
 update();
