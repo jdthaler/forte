@@ -22,8 +22,8 @@ export const INSTRUMENT = {
     'Bourrée: two coups a turn',
     'Jig at 120: six coups a turn, a heavy chien',
     'Une traînée: crank fast, a long buzz',
-    'Gras: a loose tirant buzzes at a touch',
-    'Rock solo: a fast crank, the chien never lands',
+    'Gras: a tight tirant buzzes at a touch',
+    'Rock solo: a fast crank, the chien sputters',
   ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: RANGE,                         // MIDI keys: G4–G6, 67–91 (the open chanterelles and 24 tangents)

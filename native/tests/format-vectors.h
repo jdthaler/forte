@@ -1997,13 +1997,13 @@ inline const Case kC990[] = {{0, "0 %"}, {0.035, "4 %"}, {0.065, "7 %"}, {0.1, "
 inline const forte::FormatSegment kF991[] = {{kNoLimit, "", " ms", 1000, 0, 0, false, false, false, false}};
 inline const Case kC991[] = {{0.02, "20 ms"}, {0.0352546876653523, "35 ms"}, {0.062144650119077174, "62 ms"}, {0.10954451150103323, "110 ms"}, {0.19309787692112593, "193 ms"}, {0.3403802669848468, "340 ms"}, {0.6, "600 ms"}, {0.15, "150 ms"}};
 inline const forte::FormatSegment kF992[] = {{kNoLimit, "", " ¢ apart", 1, 0, 1, false, false, false, false}};
-inline const Case kC992[] = {{0, "0.0 ¢ apart"}, {2.5, "2.5 ¢ apart"}, {5, "5.0 ¢ apart"}, {7.5, "7.5 ¢ apart"}, {10, "10.0 ¢ apart"}, {12.5, "12.5 ¢ apart"}, {15, "15.0 ¢ apart"}, {1.5, "1.5 ¢ apart"}};
+inline const Case kC992[] = {{0, "0.0 ¢ apart"}, {2.5, "2.5 ¢ apart"}, {5, "5.0 ¢ apart"}, {7.5, "7.5 ¢ apart"}, {10, "10.0 ¢ apart"}, {12.5, "12.5 ¢ apart"}, {15, "15.0 ¢ apart"}, {3, "3.0 ¢ apart"}};
 inline const forte::FormatSegment kF993[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC993[] = {{0.1, "× 0.10"}, {0.19193831036664843, "× 0.19"}, {0.36840314986403866, "× 0.37"}, {0.7071067811865476, "× 0.71"}, {1.3572088082974532, "× 1.36"}, {2.605003654793457, "× 2.61"}, {5, "× 5.00"}, {1, "× 1.00"}};
 inline const forte::FormatSegment kF994[] = {{kNoLimit, "", " mm", 1000, 0, 0, false, false, false, false}};
 inline const Case kC994[] = {{0.015, "15 mm"}, {0.021, "21 mm"}, {0.027, "27 mm"}, {0.033, "33 mm"}, {0.038, "38 mm"}, {0.044, "44 mm"}, {0.05, "50 mm"}, {0.028, "28 mm"}};
 inline const forte::FormatSegment kF995[] = {{kNoLimit, "", " N", 1, 0, 2, false, false, false, false}};
-inline const Case kC995[] = {{0.3, "0.30 N"}, {0.5185405334141486, "0.52 N"}, {0.8962809493114328, "0.90 N"}, {1.5491933384829666, "1.55 N"}, {2.677731800328678, "2.68 N"}, {4.628374920274872, "4.63 N"}, {8, "8.00 N"}, {2.7, "2.70 N"}};
+inline const Case kC995[] = {{0.7, "0.70 N"}, {1.050582182808529, "1.05 N"}, {1.5767470326210484, "1.58 N"}, {2.3664319132398464, "2.37 N"}, {3.551616006970402, "3.55 N"}, {5.33037785300097, "5.33 N"}, {8, "8.00 N"}, {2.7, "2.70 N"}};
 inline const forte::FormatSegment kF996[] = {{kNoLimit, "", " g", 1000, 0, 1, false, false, false, false}};
 inline const Case kC996[] = {{0.0003, "0.3 g"}, {0.0004794714065698453, "0.5 g"}, {0.000766309432393553, "0.8 g"}, {0.001224744871391589, "1.2 g"}, {0.0019574338205844313, "2.0 g"}, {0.003128445157410013, "3.1 g"}, {0.005, "5.0 g"}, {0.0012, "1.2 g"}};
 inline const forte::FormatSegment kF997[] = {{kNoLimit, "e = ", "", 1, 0, 2, false, false, false, false}};
@@ -4648,10 +4648,10 @@ inline const Vector kAll[] = {
   {"hurdygurdy.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF989, 1}, kC989, 8},
   {"hurdygurdy.uneven", {"uneven", "", "", forte::ParamKind::continuous, 0, 0.2, 0.03, 0.005, false, false, nullptr, 0, kF990, 1}, kC990, 8},
   {"hurdygurdy.start", {"start", "", "", forte::ParamKind::continuous, 0.02, 0.6, 0.15, 0, true, false, nullptr, 0, kF991, 1}, kC991, 8},
-  {"hurdygurdy.unison", {"unison", "", "", forte::ParamKind::continuous, 0, 15, 1.5, 0.1, false, false, nullptr, 0, kF992, 1}, kC992, 8},
+  {"hurdygurdy.unison", {"unison", "", "", forte::ParamKind::continuous, 0, 15, 3, 0.1, false, false, nullptr, 0, kF992, 1}, kC992, 8},
   {"hurdygurdy.pressure", {"pressure", "", "", forte::ParamKind::continuous, 0.1, 5, 1, 0, true, false, nullptr, 0, kF993, 1}, kC993, 8},
   {"hurdygurdy.wheelPos", {"wheelPos", "", "", forte::ParamKind::continuous, 0.015, 0.05, 0.028, 0.001, false, false, nullptr, 0, kF994, 1}, kC994, 8},
-  {"hurdygurdy.tirant", {"tirant", "", "", forte::ParamKind::continuous, 0.3, 8, 2.7, 0, true, false, nullptr, 0, kF995, 1}, kC995, 8},
+  {"hurdygurdy.tirant", {"tirant", "", "", forte::ParamKind::continuous, 0.7, 8, 2.7, 0, true, false, nullptr, 0, kF995, 1}, kC995, 8},
   {"hurdygurdy.chienMass", {"chienMass", "", "", forte::ParamKind::continuous, 0.0003, 0.005, 0.0012, 0, true, false, nullptr, 0, kF996, 1}, kC996, 8},
   {"hurdygurdy.bounce", {"bounce", "", "", forte::ParamKind::continuous, 0.05, 0.9, 0.35, 0.01, false, false, nullptr, 0, kF997, 1}, kC997, 8},
   {"hurdygurdy.mus", {"mus", "", "", forte::ParamKind::continuous, 0.4, 1.2, 0.8, 0.01, false, false, nullptr, 0, kF998, 1}, kC998, 7},

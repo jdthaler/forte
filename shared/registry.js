@@ -337,7 +337,7 @@ export const INSTRUMENTS = [
     accent: '#9fd8c4',
   },
   {
-    id: 'hurdygurdy', name: 'Hurdy-Gurdy', section: 'experimental', theme: 'wood', ready: true, version: '0.5.0', trim: -2.5,
+    id: 'hurdygurdy', name: 'Hurdy-Gurdy', section: 'experimental', theme: 'wood', ready: true, version: '0.5.0', trim: -4,
     plugin: { code: 'Hrdy', ready: true },
     after: 'the French vielle à roue (18th century), in G/C',
     tagline: 'A cranked, rosined wheel bows the melody strings and the drones; turn it faster and the trompette lifts its loose bridge, the chien, which buzzes on the soundboard in time with the hand.',
