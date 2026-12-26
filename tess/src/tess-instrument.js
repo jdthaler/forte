@@ -33,7 +33,7 @@ export const INSTRUMENT = {
   aftertouch: 'its planet’s size: up to twice as deep a transit', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   glide: 'a second planet’s tug: the transits early or late, a few cents', // what a note's own bend does
   lift: 'a slow lift fades the light curve out through its dips; a fast one cuts it at once', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['teff', 'starRadius', 'planetRadius', 'impact', 'noise'], // the controls its page opens on (shared/layout.js)
+  main: ['periodA4', 'starRadius', 'planetRadius', 'impact', 'noise'], // the controls its page opens on (shared/layout.js)
   faders: ['teff', 'starRadius', 'periodA4', 'planetRadius', 'impact'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/tess), built as WebAssembly
   wasm: { name: 'TessWasmEngine', module: new URL('./tess-wasm.js', import.meta.url).href, binary: new URL('../wasm/tess.wasm', import.meta.url).href },
