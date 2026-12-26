@@ -155,11 +155,29 @@ test('the keyboard\'s tuning: at A = 415 Hz the grains are coarser and the song 
   assert.ok(Math.abs(cents(peak(x, f, FS, 3 * FS), f)) < 6);
 });
 test('the threshold: a hard avalanche falls into step (R > 0.85) within half a second; one below 0.23 m/s stays scattered (R < 0.4) and is 15 dB quieter at its note', () => {
-  const hard = meanR(P(QUIET), 45, 0.9, 0.5, 2), soft = meanR(P(QUIET), 45, 0.4, 0.5, 2); // 0.81 and 0.16 m/s
+  const SLOW = { ...QUIET, speed: 0.2 }, hard = meanR(P(QUIET), 45, 0.9, 0.5, 2), soft = meanR(P(SLOW), 45, 0.9, 0.5, 2); // 0.81 and 0.16 m/s
   assert.ok(hard > 0.85, `hard: R ${hard.toFixed(2)}`);
   assert.ok(soft < 0.4, `soft: R ${soft.toFixed(2)}`);
-  const f = keyFreq(45), a = render(P(QUIET), [[0, 'on', 45, 0.9]], 2).x, b = render(P(QUIET), [[0, 'on', 45, 0.4]], 2).x;
+  const f = keyFreq(45), a = render(P(QUIET), [[0, 'on', 45, 0.9]], 2).x, b = render(P(SLOW), [[0, 'on', 45, 0.9]], 2).x;
   assert.ok(db(tone(a, f, FS / 2, 2 * FS), tone(b, f, FS / 2, 2 * FS)) > 15, `${db(tone(a, f, FS / 2, 2 * FS), tone(b, f, FS / 2, 2 * FS)).toFixed(1)} dB`);
+});
+test('out of step, the patches’ pushes cancel: at one speed, sand that cannot sing is 20 to 34 dB under sand that does, as Douady\'s team recorded on the dune (Fig. 3B) and in the laboratory (Fig. 4: 24 dB), at every Quality', () => {
+  for (const quality of ['high', 'medium', 'low']) for (const k of [36, 45, 60]) {
+    const level = (o) => rms(render(P({ ...QUIET, ...o }), [[0, 'on', k, 1]], 5, { quality }).x, FS, 5 * FS), song = level({});
+    for (const [what, o] of [['soaked', { damp: 1 }], ['poorly sorted and damp', { sorting: 1.5, damp: 0.15 }]]) {
+      const d = db(song, level(o));
+      assert.ok(d > 20 && d < 34, `${quality}, key ${k}, ${what}: ${d.toFixed(1)} dB under the song`);
+    }
+  }
+});
+test('every key sings at the default settings, however softly it is struck (R > 0.6 from half a second on), and a harder one louder, over 12 to 18 dB', () => {
+  for (const k of [36, 45, 60, 84]) {
+    const at = [0.05, 0.3, 0.6, 1].map((v) => { let s = 0, n = 0; const { x } = render(P(QUIET), [[0, 'on', k, v]], 5, { watch: (e, t) => { if (t > 0.5) { s += e.voice(k).R; n++; } } }); return { R: s / n, level: rms(x, FS, 5 * FS) }; });
+    assert.ok(at.every((a) => a.R > 0.6), `key ${k}: R ${at.map((a) => a.R.toFixed(2)).join(', ')}`);
+    for (let i = 1; i < at.length; i++) assert.ok(at[i].level > at[i - 1].level, `key ${k}: louder with velocity`);
+    const range = db(at[3].level, at[0].level);
+    assert.ok(range > 12 && range < 18, `key ${k}: ${range.toFixed(1)} dB from the softest key to the hardest`);
+  }
 });
 test('near the threshold the song takes longer to start: R passes 0.6 later at 0.26 m/s than at 0.9 m/s', () => {
   const when = (U) => { let t60 = Infinity; render(P({ ...QUIET, speed: U }), [[0, 'on', 45, 1]], 4, { watch: (e, t) => { if (t60 === Infinity && e.voice(45).R > 0.6) t60 = t; } }); return t60; };
@@ -170,10 +188,11 @@ test('sorting: a poorly sorted sand at the same speed never falls into step (R <
   const poor = meanR(P({ ...QUIET, sorting: 1.2 }), 45, 0.8, 0.5, 2), damp = meanR(P({ ...QUIET, damp: 0.3 }), 45, 0.8, 0.5, 2), dry = meanR(P(QUIET), 45, 0.8, 0.5, 2);
   assert.ok(dry > 0.85 && poor < 0.4 && damp < 0.4, `dry ${dry.toFixed(2)}, poorly sorted ${poor.toFixed(2)}, damp ${damp.toFixed(2)}`);
 });
-test('push: the mod wheel (and aftertouch, and MPE slide) runs a soft avalanche up past the threshold, so it starts to sing', () => {
-  const ev = (type) => [[0, 'on', 45, 0.4], [1, type, 45, 1]];
-  const wheel = meanR(P({ ...QUIET, push: 1 }), 45, 0.4, 0.5, 2);
-  const after = meanR(P(QUIET), 45, 0.4, 1.6, 2.6, ev('pressure').slice(1)), slid = meanR(P(QUIET), 45, 0.4, 1.6, 2.6, ev('slide').slice(1));
+test('push: the mod wheel (and aftertouch, and MPE slide) runs a soft avalanche of moderately sorted sand up past its threshold, so it starts to sing', () => {
+  const ev = (type) => [[0, 'on', 45, 0.4], [1, type, 45, 1]], SAND = { ...QUIET, sorting: 0.6 }; // 0.34 m/s, under its 0.44
+  const alone = meanR(P(SAND), 45, 0.4, 0.5, 2), wheel = meanR(P({ ...SAND, push: 1 }), 45, 0.4, 0.5, 2);
+  const after = meanR(P(SAND), 45, 0.4, 1.6, 2.6, ev('pressure').slice(1)), slid = meanR(P(SAND), 45, 0.4, 1.6, 2.6, ev('slide').slice(1));
+  assert.ok(alone < 0.4, `alone ${alone.toFixed(2)}`);
   assert.ok(wheel > 0.85 && after > 0.85 && slid > 0.85, `wheel ${wheel.toFixed(2)}, aftertouch ${after.toFixed(2)}, slide ${slid.toFixed(2)}`);
 });
 test('collisions: short ones carry a stronger third harmonic than long ones (by more than 12 dB, against the note)', () => {
@@ -182,18 +201,18 @@ test('collisions: short ones carry a stronger third harmonic than long ones (by 
   assert.ok(short - long > 12, `short ${short.toFixed(1)} dB, long ${long.toFixed(1)} dB`);
 });
 test('stereo: a scattered avalanche is wide (left and right less alike) and a song in step is centred', () => {
-  const corr = (vel) => { const { x, y } = render(P({ ...QUIET, speed: 1 }), [[0, 'on', 45, vel]], 2); let xy = 0, xx = 0, yy = 0; for (let i = FS; i < 2 * FS; i++) { xy += x[i] * y[i]; xx += x[i] * x[i]; yy += y[i] * y[i]; } return xy / Math.sqrt(xx * yy); };
-  const song = corr(0.9), rumble = corr(0.35);
+  const corr = (speed) => { const { x, y } = render(P({ ...QUIET, speed }), [[0, 'on', 45, 0.9]], 2); let xy = 0, xx = 0, yy = 0; for (let i = FS; i < 2 * FS; i++) { xy += x[i] * y[i]; xx += x[i] * x[i]; yy += y[i] * y[i]; } return xy / Math.sqrt(xx * yy); };
+  const song = corr(1), rumble = corr(0.15);
   assert.ok(song > 0.95 && rumble < song - 0.1, `in step ${song.toFixed(3)}, scattered ${rumble.toFixed(3)}`);
 });
-test('the layer\'s theory: eight modes, lines at n × the note, and no threshold (a soft avalanche rings the same note)', () => {
-  for (const vel of [0.4, 0.9]) {
-    const { x } = render(P({ ...QUIET, theory: 'layer' }), [[0, 'on', 45, vel]], 3), f = keyFreq(45);
+test('the layer\'s theory: eight modes, lines at n × the note, and no threshold (an avalanche at 0.16 m/s rings the same note)', () => {
+  for (const speed of [0.2, 1]) {
+    const { x } = render(P({ ...QUIET, theory: 'layer', speed }), [[0, 'on', 45, 0.9]], 3), f = keyFreq(45);
     // a line rung by noise wanders across its width: its centre, power-weighted over ±100 ¢
     let sw = 0, sf = 0;
     for (let c2 = -100; c2 <= 100; c2 += 2) { const fc = f * 2 ** (c2 / 1200), p2 = tone(x, fc, FS / 2, 3 * FS) ** 2; sw += p2; sf += p2 * c2; }
-    assert.ok(Math.abs(sf / sw) < 8, `${vel}: centred ${(sf / sw).toFixed(1)} ¢ from the note`);
-    for (const n of [1, 2, 3]) assert.ok(tone(x, n * f, FS / 2, 3 * FS) > 4 * tone(x, (n + 0.5) * f, FS / 2, 3 * FS), `${vel}: harmonic ${n} stands out`);
+    assert.ok(Math.abs(sf / sw) < 8, `${speed} m/s: centred ${(sf / sw).toFixed(1)} ¢ from the note`);
+    for (const n of [1, 2, 3]) assert.ok(tone(x, n * f, FS / 2, 3 * FS) > 4 * tone(x, (n + 0.5) * f, FS / 2, 3 * FS), `${speed} m/s: harmonic ${n} stands out`);
   }
   assert.equal(render(P({ ...QUIET, theory: 'layer' }), [[0, 'on', 45, 0.9]], 0.2).e.voice(45).modes, 8);
 });
@@ -217,6 +236,18 @@ test('the hiss grows with the speed of the sand, and water quietens it', () => {
   const hi = (o, vel) => { const { x } = render(P({ hiss: 1, theory: 'layer', ...o }), [[0, 'on', 45, vel]], 1.5); return tone(x, 3000, FS / 2, 1.5 * FS) + tone(x, 4000, FS / 2, 1.5 * FS); };
   assert.ok(hi({}, 1) > 2 * hi({}, 0.6), 'faster: louder hiss');
   assert.ok(hi({ damp: 0.3 }, 1) < 0.3 * hi({}, 1), 'damp: quieter');
+});
+
+test('a wet dune falls silent in the layer\'s theory too (Vriend: no sustained boom at Dumont Dunes in winter): 0.3 % of water quietens it by e², 1 % by over 50 dB', () => {
+  const level = (damp) => rms(render(P({ ...QUIET, theory: 'layer', damp }), [[0, 'on', 45, 0.9]], 3).x, FS, 3 * FS), dry = level(0);
+  assert.ok(Math.abs(db(dry, level(0.3)) - db(Math.E ** 2, 1)) < 0.1, `0.3 %: ${db(dry, level(0.3)).toFixed(2)} dB`);
+  assert.ok(db(dry, level(1)) > 50, `1 %: ${db(dry, level(1)).toFixed(1)} dB`);
+});
+test('the presets named for a sand that does not sing never do, however hard the key (R < 0.5)', () => {
+  for (const name of ['Damp sand shaker', 'An ordinary dune', 'Poorly sorted', 'Damp after rain']) {
+    const { p } = INSTRUMENT.presets.find((q) => q.name.startsWith(name));
+    for (const k of [36, 45, 60]) { const R = meanR(P(p), k, 1, 0.5, 3); assert.ok(R < 0.5, `${name}, key ${k}: R ${R.toFixed(2)}`); }
+  }
 });
 
 // What the Quality setting trims (the README says it): fewer patches, layer modes and avalanches.
