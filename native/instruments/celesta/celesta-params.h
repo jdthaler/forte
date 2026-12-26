@@ -17,7 +17,7 @@
 namespace forte::celesta {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { thick, eta, fullRange, boxes, gap, detune, hardness, mass, strike, across, speedMax, damp, pedalLock, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { thick, eta, fullRange, boxes, gap, detune, hardness, mass, strike, across, speedMax, damp, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -64,11 +64,10 @@ inline const ParamInfo kParams[p::count] = {
   {"detune", "Box tuning", "Resonators", ParamKind::continuous, -300, 300, 0, 1, false, false, nullptr, 0, kFormat_detune, 3},
   {"hardness", "Hammer felt", "Hammers", ParamKind::continuous, 10, 10000, 200, 0, true, false, nullptr, 0, kFormat_hardness, 5},
   {"mass", "Hammer mass", "Hammers", ParamKind::continuous, 1, 12, 4, 0.1, false, false, nullptr, 0, kFormat_mass, 1},
-  {"strike", "Strike point", "Hammers", ParamKind::continuous, 0.02, 0.5, 0.3, 0.005, false, false, nullptr, 0, kFormat_strike, 2},
+  {"strike", "Strike point", "Hammers", ParamKind::continuous, 0.02, 0.5, 0.3, 0.005, false, true, nullptr, 0, kFormat_strike, 2},
   {"across", "Off the centre line", "Hammers", ParamKind::continuous, 0, 0.9, 0.1, 0.01, false, false, nullptr, 0, kFormat_across, 1},
   {"speedMax", "Hammer speed at full velocity", "Hammers", ParamKind::continuous, 0.5, 5, 2.5, 0.1, false, false, nullptr, 0, kFormat_speedMax, 1},
   {"damp", "Damper felt", "Dampers", ParamKind::continuous, 0.03, 3, 0.15, 0, true, false, nullptr, 0, kFormat_damp, 2},
-  {"pedalLock", "Pedal held down (nothing damped)", "Dampers", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -101,19 +100,19 @@ inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pre
 inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::damp, 0.03}, {p::eta, 0.001}, {p::hardness, 3000}, {p::mass, 2.5}, {p::strike, 0.12}, {p::thick, 1.6}, {p::across, 0.4}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::eta, 0.001}, {p::gap, 3.5}, {p::hardness, 150}, {p::mass, 9}, {p::strike, 0.5}, {p::thick, 1.5}, {p::speedMax, 0.7}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::thick, 1.2}, {p::hardness, 4000}, {p::mass, 1.2}, {p::strike, 0.06}, {p::gap, 35}, {p::damp, 2.5}, {p::speedMax, 4.5}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 40}, {p::speedMax, 1.6}, {p::pedalLock, 1}, {p::gap, 30}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 40}, {p::speedMax, 1.6}, {p::gap, 30}};
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::thick, 3.3}, {p::pitch, 5}, {p::fullRange, 1}};
 inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 6000}, {p::mass, 3}, {p::boxes, 0}, {p::thick, 3.5}, {p::pitch, 4}};
 inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::thick, 5}, {p::hardness, 10000}, {p::mass, 8}, {p::strike, 0.1}, {p::across, 0.5}, {p::pitch, 3}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::thick, 1.8}, {p::hardness, 8000}, {p::mass, 6}, {p::strike, 0.12}, {p::eta, 0.0008}, {p::speedMax, 5}, {p::pedalLock, 1}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::pedalLock, 1}, {p::thick, 5}, {p::hardness, 10000}, {p::mass, 12}, {p::strike, 0.45}, {p::speedMax, 4}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::thick, 1.8}, {p::hardness, 8000}, {p::mass, 6}, {p::strike, 0.12}, {p::eta, 0.0008}, {p::speedMax, 5}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::thick, 5}, {p::hardness, 10000}, {p::mass, 12}, {p::strike, 0.45}, {p::speedMax, 4}};
 inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 1500}, {p::detune, -70}, {p::damp, 0.6}};
 inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::hardness, 2500}, {p::speedMax, 5}};
 inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::thick, 5}};
 inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::thick, 1.5}};
 inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 100}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 40}};
-inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 10000}, {p::mass, 2}, {p::boxes, 0}, {p::thick, 5}, {p::pedalLock, 1}, {p::speedMax, 4.5}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 10000}, {p::mass, 2}, {p::boxes, 0}, {p::thick, 5}, {p::speedMax, 4.5}};
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::across, 0.85}, {p::hardness, 600}};
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 10000}, {p::mass, 1.5}, {p::strike, 0.1}, {p::speedMax, 5}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 2.5}};
@@ -122,9 +121,9 @@ inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::strike, 0.356}, {p::across, 0}, {p::hardness, 600}, {p::mass, 5}, {p::speedMax, 5}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::strike, 0.05}, {p::across, 0.9}, {p::hardness, 3000}, {p::speedMax, 4}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, -300}, {p::hardness, 900}, {p::damp, 1}, {p::strike, 0.15}, {p::speedMax, 4}};
-inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 40}, {p::thick, 5}, {p::eta, 0.000001}, {p::mass, 8}, {p::pedalLock, 1}};
-inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::pedalLock, 1}, {p::eta, 0.000001}, {p::boxes, 0}, {p::hardness, 700}, {p::strike, 0.4}, {p::thick, 4}, {p::speedMax, 5}};
-inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::hardness, 400}, {p::mass, 10}, {p::strike, 0.5}, {p::across, 0}, {p::pedalLock, 1}, {p::speedMax, 5}, {p::thick, 5}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 40}, {p::thick, 5}, {p::eta, 0.000001}, {p::mass, 8}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::eta, 0.000001}, {p::boxes, 0}, {p::hardness, 700}, {p::strike, 0.4}, {p::thick, 4}, {p::speedMax, 5}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::boxes, 0}, {p::hardness, 400}, {p::mass, 10}, {p::strike, 0.5}, {p::across, 0}, {p::speedMax, 5}, {p::thick, 5}};
 inline const Preset kPresets[] = {
   {"Celesta: felt hammers, steel bars, wooden boxes", kPreset0, 3},
   {"Lullaby: slow soft hammers, notes that linger", kPreset1, 10},
@@ -134,19 +133,19 @@ inline const Preset kPresets[] = {
   {"Clockwork: tiny ticking notes", kPreset5, 10},
   {"Steel marimba: lossy bars over close boxes", kPreset6, 10},
   {"Music-box manner: thin bars, light hard hammers", kPreset7, 10},
-  {"Soft felt, pedal down: a hush that hangs", kPreset8, 7},
+  {"Soft felt, pedal down: a hush that hangs", kPreset8, 6},
   {"Mustel’s celesta, Paris: 3.3 mm bars, A = 435", kPreset9, 6},
   {"Magic Flute glockenspiel: hard hammers, A = 430", kPreset10, 8},
   {"Handel’s “Tubal-cain”: hammers upon anvils", kPreset11, 10},
-  {"Toy piano: little metal bars, wooden hammers", kPreset12, 11},
-  {"Bell lyre: a glockenspiel on the march", kPreset13, 10},
+  {"Toy piano: little metal bars, wooden hammers", kPreset12, 10},
+  {"Bell lyre: a glockenspiel on the march", kPreset13, 9},
   {"Neglected celesta: hard felts, boxes adrift", kPreset14, 6},
   {"No resonators: the bars alone", kPreset15, 6},
   {"Thick bars, 5 mm", kPreset16, 4},
   {"Thin bars, 1.5 mm", kPreset17, 4},
   {"Boxes a semitone sharp", kPreset18, 4},
   {"Boxes 40 mm down: quieter, a far longer ring", kPreset19, 4},
-  {"Glockenspiel with a pedal: hard and ringing", kPreset20, 9},
+  {"Glockenspiel with a pedal: hard and ringing", kPreset20, 8},
   {"Struck near the long edge: the bars twist", kPreset21, 5},
   {"Light, hard hammers near the end: a glint", kPreset22, 7},
   {"Boxes pressed close: bar and box trade energy", kPreset23, 4},
@@ -155,9 +154,9 @@ inline const Preset kPresets[] = {
   {"Bare bars struck at 36 %: the 5.4 silent", kPreset26, 9},
   {"The twist alone: play an octave, hear a fifth", kPreset27, 8},
   {"Boxes a minor third flat: long and far away", kPreset28, 8},
-  {"Bars that ring for a minute", kPreset29, 8},
-  {"Frozen lake: bare bars that never tire", kPreset30, 10},
-  {"High chimes: thick bars, no boxes, all ringing", kPreset31, 11},
+  {"Bars that ring for a minute", kPreset29, 7},
+  {"Frozen lake: bare bars that never tire", kPreset30, 9},
+  {"High chimes: thick bars, no boxes, all ringing", kPreset31, 10},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::across}, {109, p::damp}, {111, p::detune}, {113, p::strike}, {114, p::hardness}};

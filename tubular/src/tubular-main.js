@@ -128,7 +128,7 @@ animate(() => {
   // the rail and the damper bar
   ctx.fillStyle = '#5a4a3a'; ctx.fillRect(4, top - 12, w - 8, 5);
   const fresh = live && live.key === focus;
-  const lift = fresh ? 1 - Math.min(1, live.damp) : P.pedalLock ? 1 : shell.pedal; // how far off the tubes the damper bar is
+  const lift = fresh ? 1 - Math.min(1, live.damp) : shell.pedal; // how far off the tubes the damper bar is
   const now = performance.now() / 1000;
   let mallet = null; // its ring goes on last, over the tubes
   keys.forEach((k, j) => {

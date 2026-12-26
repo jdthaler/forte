@@ -194,12 +194,12 @@ test('aluminium tubes are longer than brass for the same note', () => {
 
 console.log('engine');
 test('the engine rings at the model’s modes 4–6, and plays no line at the strike note', () => {
-  const { L } = one(64, P({ pedalLock: true }), 0.8, 2.5), T = model.tube(64, P()), a = Math.round(0.3 * FS), b = Math.round(2.4 * FS);
+  const { L } = one(64, P(), 0.8, 2.5), T = model.tube(64, P()), a = Math.round(0.3 * FS), b = Math.round(2.4 * FS);
   for (const i of [3, 4, 5]) { const f = peak(L, T.modes[i].f, a, b); assert.ok(Math.abs(cents(f, T.modes[i].f)) < 1, `mode ${i + 1}: ${f} vs ${T.modes[i].f}`); }
   assert.ok(tone(L, T.f4 / 2, a, b) < 0.03 * tone(L, T.modes[3].f, a, b), 'a line at the strike note');
 });
 test('each mode decays at the model’s rate (the metal and the radiation)', () => {
-  const T = model.tube(64, P()), { L } = one(64, P({ pedalLock: true }), 0.8, 4.2), w = Math.round(0.4 * FS);
+  const T = model.tube(64, P()), { L } = one(64, P(), 0.8, 4.2), w = Math.round(0.4 * FS);
   for (const i of [3, 5, 6]) {
     const m = T.modes[i], a1 = tone(L, m.f, Math.round(0.5 * FS), Math.round(0.5 * FS) + w), a2 = tone(L, m.f, Math.round(3.5 * FS), Math.round(3.5 * FS) + w);
     const sigma = Math.log(a1 / a2) / 3, want = m.sigRad + Math.PI * m.f * DEFAULTS.eta;
@@ -207,16 +207,16 @@ test('each mode decays at the model’s rate (the metal and the radiation)', () 
   }
 });
 test('the mallet: a Hertzian contact of about a millisecond, shorter and brighter for a harder face', () => {
-  const contact = (o) => { const { e } = one(64, P({ pedalLock: true, ...o }), 0.8, 0.1); return e.voices[0].lastContactMs; };
+  const contact = (o) => { const { e } = one(64, P({ ...o }), 0.8, 0.1); return e.voices[0].lastContactMs; };
   const soft = contact({ hardness: 150 }), raw = contact({}), hard = contact({ hardness: 30000 });
   assert.ok(raw > 0.6 && raw < 1.6, `rawhide ${raw} ms`);
   assert.ok(soft > raw * 1.5 && hard < raw / 1.5, `${soft} ${raw} ${hard}`);
-  const bright = (o) => { const { L } = one(64, P({ pedalLock: true, ...o }), 0.8, 0.3); const T = model.tube(64, P()); return tone(L, T.modes[9].f, 0, 0.3 * FS) / tone(L, T.modes[3].f, 0, 0.3 * FS); };
+  const bright = (o) => { const { L } = one(64, P({ ...o }), 0.8, 0.3); const T = model.tube(64, P()); return tone(L, T.modes[9].f, 0, 0.3 * FS) / tone(L, T.modes[3].f, 0, 0.3 * FS); };
   assert.ok(bright({ hardness: 30000 }) > 4 * bright({ hardness: 150 }));
 });
 test('MPE slide: a note’s own mallet face', () => {
   const T = model.tube(64, P()), go = (slide) => {
-    const e = new TubularEngine(FS); e.setParams(P({ pedalLock: true }));
+    const e = new TubularEngine(FS); e.setParams(P());
     if (slide) e.handle({ type: 'slide', key: 64, value: 30000 });
     e.noteOn(64, 0.8);
     const n = 0.3 * FS, L = new Float32Array(n), bl = 128, a = new Float32Array(bl), b = new Float32Array(bl);
@@ -228,20 +228,20 @@ test('MPE slide: a note’s own mallet face', () => {
 test('striking lower down: a mode with its node at the mallet drops out', () => {
   const T = C4, j = T.modes[4].w.reduce((best, v, q) => (q > T.NX / 2 && Math.abs(v) < Math.abs(T.modes[4].w[best]) ? q : best), T.NX - 1);
   const strike = 1 - j / (T.NX - 1);
-  const r = (s) => { const { L } = one(60, P({ pedalLock: true, strike: s }), 0.8, 1); return tone(L, T.modes[4].f, 0.2 * FS, FS) / tone(L, T.modes[3].f, 0.2 * FS, FS); };
+  const r = (s) => { const { L } = one(60, P({ strike: s }), 0.8, 1); return tone(L, T.modes[4].f, 0.2 * FS, FS) / tone(L, T.modes[3].f, 0.2 * FS, FS); };
   assert.ok(r(strike) < 0.2 * r(0), `mode 5 at its node (${(100 * strike).toFixed(1)} %): ${r(strike)} vs ${r(0)}`);
 });
 test('the damper bar: a released key is damped, unless the pedal is down or held', () => {
   const tail = (o, events) => { const { L } = render(P(o), 2, events); return rms(L, 1.5 * FS, 2 * FS) / rms(L, 0.05 * FS, 0.3 * FS); };
   const off = [[0, 'on', 64, 0.8], [0.4, 'off', 64]];
-  const damped = tail({}, off), pedal = tail({}, [[0, 'sus', 1], ...off]), lock = tail({ pedalLock: true }, off), held = tail({}, [[0, 'on', 64, 0.8]]);
+  const damped = tail({}, off), pedal = tail({}, [[0, 'sus', 1], ...off]), held = tail({}, [[0, 'on', 64, 0.8]]);
   assert.ok(damped < 0.01, `damped ${damped}`);
-  assert.ok(pedal > 0.2 && lock > 0.2 && held > 0.2, `${pedal} ${lock} ${held}`);
+  assert.ok(pedal > 0.2 && held > 0.2, `${pedal} ${held}`);
   const { e } = render(P(), 3, off);
   assert.equal(e.voices.length, 0, 'the damped tube’s voice ends');
 });
 test('stereo from the frame: a low tube reaches the left microphone first, a high one the right; the level stays at every distance', () => {
-  const lr = (k, o = {}) => { const { L, R } = one(k, P({ pedalLock: true, ...o }), 0.8, 1); return { L, R }; };
+  const lr = (k, o = {}) => { const { L, R } = one(k, P({ ...o }), 0.8, 1); return { L, R }; };
   const onset = (x) => { let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); return x.findIndex((v) => Math.abs(v) > 0.2 * pk); };
   for (const [k, sign] of [[48, 1], [89, -1]]) {
     const { L, R } = lr(k, { fullRange: true }), lag = onset(R) - onset(L);
@@ -253,31 +253,31 @@ test('stereo from the frame: a low tube reaches the left microphone first, a hig
 });
 test('level: one forte note peaks in 0.05–0.8, no NaN, louder for harder strokes, over all 88 keys', () => {
   for (let k = 21; k <= 108; k += 3) {
-    const { L, R } = one(k, P({ pedalLock: true, fullRange: true }), 1, 0.5);
+    const { L, R } = one(k, P({ fullRange: true }), 1, 0.5);
     let pk = 0; for (let i = 0; i < L.length; i++) { assert.ok(Number.isFinite(L[i]) && Number.isFinite(R[i]), `NaN at key ${k}`); pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); }
     assert.ok(pk > 0.05 && pk < 0.8, `key ${k}: peak ${pk}`);
   }
   assert.ok(rms(one(64, P(), 1, 0.5).L) > 3 * rms(one(64, P(), 0.3, 0.5).L));
 });
 test('a tube the page sends with the note plays the same as the engine’s own', () => {
-  const a = one(66, P({ pedalLock: true }), 0.8, 0.5).L, b = one(66, P({ pedalLock: true }), 0.8, 0.5, { data: (k) => model.voiceData(k, P()) }).L;
+  const a = one(66, P(), 0.8, 0.5).L, b = one(66, P(), 0.8, 0.5, { data: (k) => model.voiceData(k, P()) }).L;
   for (let i = 0; i < a.length; i += 97) assert.equal(a[i], b[i]);
 });
 test('every preset plays', () => {
   for (const pr of PRESETS) { const { L } = one(64, P(pr.p), 0.8, 0.4); assert.ok(rms(L) > 1e-3 && Number.isFinite(rms(L)), pr.name); }
 });
 test('Quality: Medium and Low keep fewer modes and fewer tubes, the same strike note', () => {
-  const count = (q) => { const { e } = one(52, P({ pedalLock: true, fullRange: true }), 0.8, 0.05, { quality: q }); return e.voices[0].sounding; };
+  const count = (q) => { const { e } = one(52, P({ fullRange: true }), 0.8, 0.05, { quality: q }); return e.voices[0].sounding; };
   const [hi, med, lo] = ['high', 'medium', 'low'].map(count);
   assert.ok(hi > med && med > lo && lo >= 6, `${hi} ${med} ${lo}`);
-  const voices = (q) => render(P({ pedalLock: true, fullRange: true }), 0.6, Array.from({ length: 30 }, (_, i) => [0.015 * i, 'on', 40 + i, 0.6]), { quality: q }).e.voices.filter((v) => !v.fading).length;
+  const voices = (q) => render(P({ fullRange: true }), 0.6, Array.from({ length: 30 }, (_, i) => [0.015 * i, 'on', 40 + i, 0.6]), { quality: q }).e.voices.filter((v) => !v.fading).length;
   assert.ok(voices('high') <= 24 && voices('medium') <= 14 && voices('low') <= 8, `${voices('high')} ${voices('medium')} ${voices('low')}`);
-  const T = model.tube(64, P()), f = (q) => peak(one(64, P({ pedalLock: true }), 0.8, 1.5, { quality: q }).L, T.modes[3].f, 0.3 * FS, 1.4 * FS);
+  const T = model.tube(64, P()), f = (q) => peak(one(64, P(), 0.8, 1.5, { quality: q }).L, T.modes[3].f, 0.3 * FS, 1.4 * FS);
   assert.ok(Math.abs(cents(f('low'), f('high'))) < 0.5);
 });
 test('CPU: ten ringing tubes render faster than 5× real time', () => {
   const t0 = performance.now();
-  render(P({ pedalLock: true }), 4, Array.from({ length: 10 }, (_, i) => [0.01 * i, 'on', 60 + i, 0.8]));
+  render(P(), 4, Array.from({ length: 10 }, (_, i) => [0.01 * i, 'on', 60 + i, 0.8]));
   const ms = performance.now() - t0;
   assert.ok(ms < 4000 / 5, `${ms.toFixed(0)} ms for 4 s`);
 });

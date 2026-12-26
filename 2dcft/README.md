@@ -38,9 +38,9 @@ them. And past every named theory there is the **generic** one, any c from 1 to 
 stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄ or
 by Λ, the one probe whose sound c shapes;
 at large c it is three-dimensional gravity's, and warming it past kT = 1/2π forms a black hole,
-whose arrival brings the note itself in. Or the keyboard can be the theory itself (**Mode:
-Primaries**): one ring, and each key one of its primaries, so that a rational theory is a finite
-keyboard, the Ising model's three keys 𝟙, σ and ε. Nothing is sampled: every line is a
+whose arrival brings the note itself in. Or the keyboard can be the theory itself (two
+Modes, **Virasoro primaries** and **Extended primaries**): one ring, and each key one of its
+primaries, so that a rational theory is a finite keyboard, the Ising model's three keys 𝟙, σ and ε. Nothing is sampled: every line is a
 state of the theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -78,8 +78,9 @@ The controls come in five groups. The first is how the keyboard plays; each of t
 of the physics, and drawn by a view:
 
 * **The mode**: what a key is, and what plays. **Ring sizes**: each key a ring of its own, struck as
-  the Probe says. **Primaries**: one ring, which the Ring note sizes, and each key one of its
-  primaries (§19).
+  the Probe says. **Virasoro primaries** and **Extended primaries**: one ring, which the Ring note
+  sizes, and each key one of its primaries, of the conformal symmetry alone or of the theory's whole
+  chiral algebra (§19).
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
@@ -117,7 +118,7 @@ whole number (m, a Cardy state, the Momentum m), one step at each.
 
 | Menu | Offered | What it brings, and takes away |
 |---|---|---|
-| Mode: Primaries | always | the Ring note; no strip, mass, gauge, flux or Probe |
+| Mode: Virasoro primaries, Extended primaries | always | the Ring note; no strip, mass, gauge, flux or Probe |
 | Family: Circle, Orbifold | always | Radius, Rational lock; on the circle a flux |
 | Family: Free fermions | always | Which fermion, Criticality |
 | Criticality: With a mass | on a free fermion | Mass; a closed ring, heated |
@@ -806,7 +807,7 @@ T, O and I have no boundary state built here, and no Quench.
   from its partition function, Cardy's); T, O and I's Virasoro primaries, found from their states by
   taking away each primary's descendants (at c = 1 a primary of weight h has p(N) states N levels up,
   less p(N − k − 1) when h = k²/4 is degenerate); past c = 1 the primaries of each theory's chiral
-  algebra (its own Virasoro primaries are more, and not listed).
+  algebra (its Virasoro primaries are more: §19).
 
 Its Δ goes on the key's note. **Cold** it is its own family, exact in every theory, the scalar's
 formula with each side at its own weight: lines at h + h̄ + N with
@@ -1469,22 +1470,56 @@ there would need the ring's moments of L₀ up to the third, which the model doe
 ### 19. Primaries as keys
 
 Everywhere above a key is a ring of its own, sized to its note, and every key plays the same
-operator. **Mode: Primaries** turns that round (Jesse's idea): there is one ring, and each key
-strikes one of the theory's primaries into it, so that the keyboard's scale is the theory's
-spectrum. The ring's size is the **Ring note** f₁ = v/L, the pitch of a state of Δ = 1 (440 Hz by
-default); every line sounds at its Δ times f₁, and a key at its primary's. Each key is the
-Primary probe of §8 with that primary: cold, its family, lines at (Δ + N) f₁, each as loud as the
-family's states at level N; warm, also what its operator does between the ring's other states.
+operator. Two modes turn that round (Jesse's idea): there is one ring, and each key strikes one of
+the theory's primaries into it, so that the keyboard's scale is the theory's spectrum. The ring's
+size is the **Ring note** f₁ = v/L, the pitch of a state of Δ = 1 (440 Hz by default); every line
+sounds at its Δ times f₁, and a key at its primary's. Each key is the Primary probe of §8 with that
+primary: cold, its family, lines at (Δ + N) f₁, each as loud as the family's states at level N;
+warm, also what its operator does between the ring's other states.
 
-The keyboard starts at middle C with the identity, 𝟙, whose key strikes T + T̄, the first operator
-of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing). The primaries follow
-it up the keys, lightest first: by Δ, then by |s| = |h − h̄| (the order the model lists a theory's
-primaries in), each pair of weights (h, h̄) once. Operators of one (h, h̄) sound alike (e^(iX/R) and
-e^(−iX/R), the orbifold's two σs at its two fixed points), so they share a key. So do a primary with
-spin, O of weights (h, h̄), and its mirror image Ō, of (h̄, h): every theory here is its own mirror
-image, so the two come together, and their key strikes the sum (O + Ō)/√2, as the identity's
-strikes T + T̄ (Jesse's idea too). Each key shows its primary's symbol, or its Δ, with ± where it is
-such a pair (Potts's 9/5±, W+W̄), and a key past the last is dimmed and plays nothing.
+**Two kinds of primary.** A primary is a state that every lowering operator of a symmetry algebra
+annihilates, and the algebra's raising operators make the rest of the theory's states, the
+descendants, from the primaries. So the word means nothing until the algebra is named, and the two
+modes name two:
+
+* **Virasoro primaries**: of the conformal symmetry alone, L_n and L̄_n, which every theory has.
+  Below c = 1 a unitary theory has finitely many of them, the Kac table's. From c = 1 up it has
+  infinitely many (Cardy), and the keyboard runs on.
+* **Extended primaries**: of the theory's whole chiral algebra, T and every other operator of h̄ = 0
+  it has, with their mirror images: the circle's currents, the Potts model's W of weight 3, the
+  vertex operators of h = pq at a rational radius. A larger algebra gathers more states under each
+  primary, so it has fewer. A theory that has finitely many is a **rational** one, and its keyboard
+  ends.
+
+Every extended primary is a Virasoro primary too; the other Virasoro primaries are its descendants.
+The three-state Potts model shows it with the fewest keys. Virasoro's are eight. Under its W₃
+algebra W+W̄ and Y belong to 𝟙, and 9/5± and X to ε, and four are left: 𝟙, σ, ε and Z.
+
+| Theory | Its chiral algebra | Extended primaries, keys | Virasoro primaries, keys |
+|---|---|---|---|
+| A series, m | Virasoro | m(m − 1)/2: Ising 3 (σ ⅛, ε 1), tricritical Ising 6 (σ 3/40, ε ⅕, σ′ 7/8, ε′ 6/5, ε″ 3) | the same |
+| Three-state Potts (D, m = 5) | W₃ | 4: σ 2/15, ε ⅘, Z 4/3 | 8: and 9/5± (spins ±1), X 14/5, W+W̄ 3, Y 6 |
+| D series, graph of an even number of nodes; E₆, E₇, E₈ | larger than Virasoro | the blocks of its invariant, below | the invariant's pairs |
+| D series, graph of an odd number (m = 7, 8, 11, 12 …) | Virasoro | the invariant's pairs | the same |
+| Circle, R² = p/q | the currents, and the vertex operators of h = pq, h̄ = 0 | (p + 1)(q + 1)/2 | no end |
+| Orbifold, R² = p/q | those of the circle's even under X → −X | (p + 1)(q + 1)/2 + 3 | no end |
+| Circle or orbifold, any other radius | the currents; on the orbifold, their even polynomials | no end: every vertex operator or cosine | no end |
+| T, O, I | the operators of SU(2)₁ that the group's turns leave alone | 13, 25, 36 | no end |
+| Ising × a minimal model | the two factors' together | the products: Ising × Potts 12 | no end |
+| Past c = 1, the others | each its own (§1) | the representations the model lists | no end |
+| Generic | Virasoro | 𝟙 alone: the rest are a continuum | the same |
+
+A keyboard of more than 49 keys, or of no end, has 𝟙 and its 48 lightest, up to C8.
+
+**The keys.** The keyboard starts at middle C with the identity, 𝟙, whose key strikes T + T̄, the
+first operator of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing). The
+primaries follow it up the keys, lightest first: by Δ, then by |s| = |h − h̄|, each pair of weights
+(h, h̄) once. Operators of one (h, h̄) sound alike (e^(iX/R) and e^(−iX/R), the orbifold's two σs at
+its two fixed points), so they share a key. So do a primary with spin, O of weights (h, h̄), and its
+mirror image Ō, of (h̄, h): every theory here is its own mirror image, so the two come together, and
+their key strikes the sum (O + Ō)/√2, as the identity's strikes T + T̄ (Jesse's idea too). Each key
+shows its primary's symbol, or its Δ, with ± where it is such a pair (Potts's 9/5±, W+W̄), and a key
+past the last is dimmed and plays nothing.
 
 A pair's sound comes from its two primaries' own and from what they share:
 
@@ -1511,19 +1546,9 @@ is σ̇₁σ₂ − σ₁σ̇₂, so its warm spectrum is that of two Ising σs,
 strike and round the ring. And at every radius ⟨O Ō⟩ is unchanged when a ring at β = 2π, a square
 torus, is turned by a right angle, space for time, which exchanges its sectors.
 
-A **rational** theory has finitely many primaries of its chiral algebra, so a finite keyboard:
-
-| Theory | Keys | Δ of each after 𝟙 |
-|---|---|---|
-| Ising | 3 | σ ⅛, ε 1 |
-| Tricritical Ising | 6 | σ 3/40, ε ⅕, σ′ 7/8, ε′ 6/5, ε″ 3 |
-| Three-state Potts | 8 | σ 2/15, ε ⅘, Z 4/3, 9/5± (spins ±1), X 14/5, W+W̄ 3, Y 6 |
-| A series, m | m(m − 1)/2 | the Kac table's, each pair of labels once |
-| Circle at R² = p/q | (p + 1)(q + 1)/2 | j²/4pq + j̄²/4pq for the classes below |
-| Orbifold at R² = p/q | (p + 1)(q + 1)/2 + 3 | the cosines', ⅛ (σ), 9/8 (τ), 2 (∂X∂̄X) |
-
-On the circle at R² = p/q (lowest terms), the states of h̄ = 0 and h = pq (and their mirrors)
-extend the chiral algebra, and its primaries are the classes of the charges
+**The circle and the orbifold.** On the circle at R² = p/q (lowest terms) the states of h̄ = 0 and
+h = pq (and their mirrors) extend the chiral algebra, and its primaries are the classes of the
+charges
 
   (j, j̄) = (mq + np, mq − np) mod 2pq,   h = j²/4pq,   h̄ = j̄²/4pq,
 
@@ -1534,17 +1559,53 @@ the keyboard has (p + 1)(q + 1)/2 keys: 2 at the self-dual point (𝟙 and the S
 3 at the Dirac point R² = 2, 6 at R² = 3/2. The orbifold there keeps the cosines of those classes
 (that of (pq, pq) it splits into two primaries of one (h, h̄), a key), and adds the twist fields σ
 and τ at each fixed point and ∂X∂̄X, the primary of the vacuum family's odd half: the N + 7
-primaries of Dijkgraaf, Vafa, Verlinde and Verlinde at N = pq, on three keys more than the circle's. Two of its points check it: at R = 1 it is the circle at R = 2 (Δ = ⅛, ½,
-9/8, 2 both ways), and at R = √2 two Ising models, whose primaries are the products of 𝟙, σ and ε
-(Δ = ⅛, ¼, 1, 9/8, 2). A radius counts as R² = p/q within a part in a million of it, as the
-presets give radii to six places (√2 as 1.414214), and 2pq is held to 128, as the Rational lock is.
+primaries of Dijkgraaf, Vafa, Verlinde and Verlinde at N = pq, on three keys more than the circle's.
+Two of its points check it: at R = 1 it is the circle at R = 2 (Δ = ⅛, ½, 9/8, 2 both ways), and at
+R = √2 two Ising models, whose primaries are the products of 𝟙, σ and ε (Δ = ⅛, ¼, 1, 9/8, 2). A
+radius counts as R² = p/q within a part in a million of it, as the presets give radii to six places
+(√2 as 1.414214), and 2pq is held to 128, as the Rational lock is.
 
-At any other radius every vertex operator e^(i(mX/R + nRX̃)) (on the orbifold every cosine) is a
-primary of the U(1) currents, and the keyboard never ends: the lightest take the 48 keys after 𝟙, up
-to C8. So do T, O and I's here: they are rational, but their extended algebras are not built, so
-their keys are their Virasoro primaries. The minimal models and the theories past c = 1 keep the
-model's own list, the chiral algebra's representations, up to 48 (the A series has more from A11
-on, and the heaviest are left off). The generic theory's primaries are a continuum, and only 𝟙 plays.
+Virasoro's are more, at every radius. A vertex operator's family under the currents has the
+character q^(j²)/η on each side (h = j², j = (m/R ± nR)/2). Where 2j is not whole that is one
+Virasoro representation. Where it is, null states part it into one at each (|j| + a)²,
+a = 0, 1, 2 …:
+
+  q^(j²)/η = Σ_a (q^((|j| + a)²) − q^((|j| + a + 1)²))/η.
+
+So over 𝟙 there are primaries at (a², b²) at every radius: the currents' sum ∂X + ∂̄X, on a key at
+Δ = 1; ∂X∂̄X at 2; polynomials in the currents at 4, 5, 8 …. A vertex operator of whole 2j has its
+own above it, and at R = 1, where every one is, the weights are the squares of SU(2)'s spins. The
+orbifold keeps those over 𝟙 with a + b even, and in its twisted sector, whose characters are
+q^(k²/16)/η for odd k, has primaries at (k²/16, l²/16) above σ and τ.
+
+**The minimal models.** A D series whose graph has an even number of nodes, and E₆, E₇ and E₈, have
+operators of h̄ = 0 besides T: in the Potts model, W. Their representations are the blocks of Kac
+labels that Cappelli, Itzykson and Zuber's invariants multiply together, λ running along the
+graph's side, of Coxeter number g: on the D series {λ, g − λ} for odd λ, with g/2 alone and twice;
+on E₆ {1, 7}, {4, 8} and {5, 11}; on E₈ {1, 11, 19, 29} and {7, 13, 17, 23}. E₇ has the blocks of
+the D series at g = 18, with {9} and {3, 15} exchanged on one side (Böckenhauer and Evans), which
+gives it primaries with spin. A block's primary is its lightest label's. A D series of an odd number
+of nodes only permutes the A series' labels, and has no such operator.
+
+**T, O and I.** Each is SU(2)₁ with only the operators that the turns of a tetrahedron, octahedron
+or icosahedron leave alone, and with them the sectors twisted by each turn. Its extended primaries
+all have h = h̄. Untwisted, there is one for each representation of the group's double cover, at
+h = j², j the least spin whose states hold it: T's are at 0, 1, 4, 4, ¼, 9/4 and 9/4. Twisted by a
+turn of 2πa/N about an axis with M-fold turns, they are at (n + a/2N)², n = 0, ½, 1 … mod M and each
+at its least, with n and −n − a/N one where the group turns the axis over: T's threefold turns give
+1/36, 1/9, 4/9, 25/36, 49/36 and 16/9, twice each, and its half turns 1/16 and 9/16. That is 21
+primaries for T (Dong and Jiang), 28 for O, and 37 for I (Wu and Zhang), on 13, 25 and 36 keys. The
+tests make each one's character from the group and find that their |χ|² add up to the theory's
+partition function.
+
+**Past c = 1** Virasoro's are read off the spectrum. No representation of h > 0 has null states
+there (Kac's determinant), so each has p(N) states N levels up, and taking those away from the
+lightest up leaves the primaries. The ℤ₅ parafermions' nine keys become a keyboard without end,
+the first new one the pair at (9/7, 2/7).
+
+Some of Virasoro's primaries are known here by their weights alone: those above a vertex operator or
+a twist field, but for ∂X + ∂̄X, and those past c = 1 that are not the chiral algebra's own. A cold
+family needs no more. On a warm ring they sound as on a cold one.
 
 The Probe time is in periods of the Ring note here, one pulse for the one ring, and the Ring
 temperature in its quanta, one temperature: in a key's own note the pulse is Δ times as long and
@@ -1603,7 +1664,8 @@ native/instruments/2dcft/             the physics in C++: the massive free fermi
                                       (2dcft-massive), the open strip (2dcft-strip), the
                                       circle gauged part of the way (2dcft-gauge), the
                                       generic theory of any c (2dcft-generic), the probe
-                                      Λ (2dcft-lambda), the Primaries keyboard's keys
+                                      Λ (2dcft-lambda), each theory's primaries, Virasoro's and
+                                      its chiral algebra's (2dcft-fields), and their keys
                                       (2dcft-keys), what the menus have chosen (2dcft-tree)
                                       and the engine (2dcft-engine), for the plugins and the
                                       WebAssembly
@@ -1619,9 +1681,10 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 ## Simplifications
 
-* **The Primaries keyboard of T, O and I runs on.** They are rational, but their extended chiral
-  algebras are not built, so their keys are their Virasoro primaries, 48 of them; a rational
-  radius is one within a part in a million of p/q with 2pq ≤ 128.
+* **The keyboards of primaries stop at 49 keys**, 𝟙 and the 48 lightest. A rational radius is one
+  within a part in a million of p/q with 2pq ≤ 128, and a vertex operator's 2j is whole to the same
+  part. The Virasoro primaries known by their weights alone (§19) sound on a warm ring as on a cold
+  one.
 
 * **The generic theory is its vacuum and its S image, nothing else.** Its continuum's spins
   h − h̄ = P² − P̄² are not whole numbers, so it is not invariant under T (τ → τ + 1) and is no
@@ -1668,7 +1731,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   fade that is the instrument's and not the ring's) and on the Ising model among the Free fermions, where
   free fields give their correlators on the torus, and elsewhere they hear a cold ring. τ's ring
   is held at 1.5 quanta of its own note at most (13.5 of σ's, past the 4 of the lightest state's
-  that Ring temperature goes to, so only the Primaries keyboard's reaches it): its spectrum is a
+  that Ring temperature goes to, so only the primaries modes' reaches it): its spectrum is a
   block for each state of the lattice the heat fills, which past 1.5 takes longer to compute than a
   chunk can spare. A ring
   whose radius moves has its spectrum computed again every 4 chunks (128 samples each), a vertex
@@ -1678,7 +1741,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
   (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
   (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
-  not every Virasoro primary.
+  the rest of Virasoro's being on their keyboard only (§19).
 * **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64 (its lines going out over the last 8 of
   it, so that a heavy primary's, which grow all the way there under a short pulse, don't end at their
   loudest as the Radius takes them across), at 96 levels in each oscillator
@@ -1768,8 +1831,13 @@ lines. A probe's rings are trimmed the same way.
 * R. Dijkgraaf, C. Vafa, E. Verlinde and H. Verlinde, "The operator algebra of orbifold models",
   *Commun. Math. Phys.* 123, 485–526 (1989),
   [doi:10.1007/BF01238812](https://doi.org/10.1007/BF01238812): the rational circle's 2N primaries
-  of its extended algebra and the rational orbifold's N + 7, the keys of the Primaries keyboard
-  (§19).
+  of its extended algebra and the rational orbifold's N + 7, the keys of the Extended primaries
+  keyboard (§19).
+* C. Dong and C. Jiang, "Representations of the vertex operator algebra V_{L₂}^{A₄}",
+  [arXiv:1209.1168](https://arxiv.org/abs/1209.1168): T's chiral algebra, its 21 representations and
+  their weights (§19).
+* L. Wu and L. Zhang, "Representations of vertex operator algebras V_{L₂}^{S₄} and V_{L₂}^{A₅}",
+  [arXiv:1603.01797](https://arxiv.org/abs/1603.01797): O's, and I's 37 (§19).
 * L. Dixon, J. A. Harvey, C. Vafa and E. Witten, "Strings on orbifolds", *Nucl. Phys. B* 261,
   678–686 (1985), [doi:10.1016/0550-3213(85)90593-0](https://doi.org/10.1016/0550-3213(85)90593-0):
   the orbifold's partition function as a sum over the twists round the torus, and its twisted
@@ -1810,6 +1878,9 @@ lines. A probe's rings are trimmed the same way.
   conformal invariant theories", *Commun. Math. Phys.* 113, 1–26 (1987),
   [doi:10.1007/BF01221394](https://doi.org/10.1007/BF01221394): every modular invariant of the
   minimal models, the A, D and E series built here.
+* J. Böckenhauer and D. E. Evans, "Modular invariants from subfactors",
+  [arXiv:math/0006114](https://arxiv.org/abs/math/0006114): the E₇ invariant as the D₁₀ one's
+  representations with two of them exchanged on one side (§19).
 
 ### Past c = 1
 

@@ -98,7 +98,7 @@ animate(() => {
   const hamUp = fresh && live.hammerOn ? 2 : 12;
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - hamUp + 10); ctx.lineTo(xs - 6, top - hamUp); ctx.lineTo(xs + 6, top - hamUp); ctx.closePath(); ctx.fill();
   hands.handle({ x: xs, y: top - 8, params: ['strike'], cursor: 'ew-resize', area: [x0, 0, (x0 + x1) / 2, yb], set: (x) => ({ strike: (x - x0) / (x1 - x0) }) });
-  const lift = fresh ? 1 - Math.min(1, live.damp) : P.pedalLock ? 1 : shell.pedal; // how far off the bar the damper is
+  const lift = fresh ? 1 - Math.min(1, live.damp) : shell.pedal; // how far off the bar the damper is
   ctx.fillStyle = `rgba(138,109,90,${1 - 0.65 * lift})`;
   ctx.fillRect(X((DAMPER_X - DAMPER_W / 2) * B.L), top - 5 - 6 * lift, Math.max(6, DAMPER_W * B.L * sx), 4);
   // bending modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)

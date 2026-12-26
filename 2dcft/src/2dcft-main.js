@@ -16,7 +16,7 @@ const model = await wasmModel();
 // the Primary control's list of each theory's primaries (its readout, its stops, Named primary's list), from the
 // engine: before the shell builds the controls
 const listed = new Map();
-// (at a radius R a family pins, a point of the orbifold line, that point's: its Primaries keyboard's after the identity's,
+// (at a radius R a family pins, a point of the orbifold line, that point's: its Extended primaries keyboard's after the identity's,
 // each alone, without its mirror image)
 primaryList.of = (t, R) => {
   const name = R ? `${t} ${R}` : t;
@@ -61,13 +61,14 @@ const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 
 // R² = p/q that R sits on, if the lock holds one there
 const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
-// Mode: Primaries (2dcft-keys.h): one ring, and a primary on each key from middle C up, the identity's first; the keys
-// at the controls' radius (made again only when the theory or the radius changes), a key's, and the keyboard's names
-const KEY_FIRST = 60;
-let keyMemo = { t: null, R: NaN, keys: [] };
+// Modes: Virasoro and Extended primaries (2dcft-keys.h): one ring, and a primary on each key from middle C up, the
+// identity's first; the keys at the controls' radius (made again only when the mode, the theory or the radius changes),
+// a key's, and the keyboard's names; KEYS of them at most
+const KEY_FIRST = 60, KEYS = 49;
+let keyMemo = { a: null, t: null, R: NaN, keys: [] };
 const keysOf = (P) => {
-  const t = theoryOf(P), R = radiusOf(P);
-  if (keyMemo.t !== t || keyMemo.R !== R) keyMemo = { t, R, keys: model.keys(t, R) };
+  const a = P.mode === 'virasoro' ? 'virasoro' : 'extended', t = theoryOf(P), R = radiusOf(P);
+  if (keyMemo.a !== a || keyMemo.t !== t || keyMemo.R !== R) keyMemo = { a, t, R, keys: model.keys(t, R, a) };
   return keyMemo.keys;
 };
 const keyOf = (P, key) => keysOf(P)[key - KEY_FIRST] ?? null;
@@ -78,10 +79,9 @@ const silentKey = (P) => {
   // (the theory by name: on the lines with its radius, R² = p/q where it is one)
   const pq = onLine(t) ? model.rationalSquare(R) : null;
   const name = onLine(t) ? `the ${t} at ${pq ? `R² = ${pq.p}${pq.q > 1 ? `/${pq.q}` : ''}` : `R = ${R.toFixed(3)}`}` : nameOf(t).replace(/:.*$/, '');
-  if (n === 1) return `On the Primaries keyboard only ${noteName(KEY_FIRST)}, 𝟙, plays: the primaries of ${name} are a continuum, none of them a key’s.`;
-  // (more primaries than keys, or than the model lists: 48)
-  const more = n > 48 || (!onLine(t) && model.primaries(t).length >= 48);
-  return `On the Primaries keyboard ${more ? `the lightest primaries of ${name} are on the keys from ${noteName(KEY_FIRST)} to ${last}` : `${name} has ${n} keys, ${noteName(KEY_FIRST)} to ${last}`}: this one plays nothing.`;
+  const Name = name[0].toUpperCase() + name.slice(1);
+  if (n === 1) return `${Name}: only ${noteName(KEY_FIRST)}, 𝟙, plays. Its other primaries are a continuum, none of them a key’s.`;
+  return `${Name}: ${n < KEYS ? `${n}` : `the ${KEYS} lightest`} ${P.mode === 'virasoro' ? 'Virasoro' : 'extended'} primaries, ${noteName(KEY_FIRST)} to ${last}. This key plays nothing.`;
 };
 
 let focus = 60;                     // the last key struck
@@ -95,7 +95,8 @@ const shell = createShell({
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
-  onParam: () => { play = null; },
+  // (a key past the last of the primaries the change leaves is not in the views any more: 𝟙's is)
+  onParam: () => { play = null; if (keyed(shell.P) && !keyOf(shell.P, focus)) focus = KEY_FIRST; },
   onPanic: () => { frame = { at: now(), rings: [] }; },
   onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
@@ -103,7 +104,7 @@ const shell = createShell({
 
 const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
-// (on the Primaries keyboard, the last key's own: the identity's past the last)
+// (in the primaries modes, the last key's own)
 const modeKey = (P) => keyOf(P, focus) ?? keysOf(P)[0];
 const askedPrimary = (P) => (keyed(P) ? modeKey(P) : strikeOf(P)).primary;
 const probeName = (r) => {
@@ -149,7 +150,7 @@ function focusRing() {
     const { a, b } = stripEnds(P);
     return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: 0, boundary, primary: askedPrimary(P), flux: 0, mass: 0, strip: model.stripKept(t, a, b), live: false };
   }
-  // (on the Primaries keyboard the key's note is Δ × the Ring note, its ring the one ring: no flux, mass or gauge)
+  // (in the primaries modes the key's note is Δ × the Ring note, its ring the one ring: no flux, mass or gauge)
   if (keyed(P)) return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: P.ringNote * model.probeNote(probe, t, R, askedPrimary(P)), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: 0, mass: 0, gauge: 0, c, live: false };
   return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: fluxOn(P) ? P.flux : 0, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), c, live: false };
 }
@@ -158,7 +159,7 @@ function focusRing() {
 // temperature's, or ∞)
 let play = null;
 // The controls as a ring's note has them: the Ring temperature as warm as the strike finds the ring (2dcft-params.js
-// warmth: 0 where a primary strikes a cold one); and on the Primaries keyboard, where the Probe time is in periods of the
+// warmth: 0 where a primary strikes a cold one); and in the primaries modes, where the Probe time is in periods of the
 // Ring note and the Ring temperature in its quanta, in the note's own (as the views read them, and as the engine plays
 // them, 2dcft-engine.cpp pulseOf), the pulse Δ times as long and the ring Δ times as cold
 function inNote(P, r) {

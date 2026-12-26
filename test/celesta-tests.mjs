@@ -149,7 +149,7 @@ test('the coupled pair: the two-oscillator frequencies are the roots of det(K �
 console.log('engine');
 test('without boxes, the bar sounds on pitch (within 0.5 ¢) with its overtones where the model puts them', () => {
   for (const k of [60, 79, 96]) {
-    const x = note(k, P({ boxes: false, pedalLock: true }), 0.8, 1.2), a = 4800, b = a + 32768, bar = M.bar(k, DEFAULTS.thick);
+    const x = note(k, P({ boxes: false }), 0.8, 1.2), a = 4800, b = a + 32768, bar = M.bar(k, DEFAULTS.thick);
     assert.ok(Math.abs(cents(peak(x, keyFreq(k), a, b), keyFreq(k))) < 0.5, `${k}: ${peak(x, keyFreq(k), a, b)}`);
     const f2 = bar.modes[1].f;
     if (f2 < 15000) assert.ok(Math.abs(cents(peak(x, f2, a, a + 16384, 20), f2)) < 2, `${k}: mode 2 at ${f2}`);
@@ -157,19 +157,19 @@ test('without boxes, the bar sounds on pitch (within 0.5 ¢) with its overtones 
 });
 test('the keyboard\'s tuning: at A = 415 Hz, and in ¼-comma meantone (E4 −3.42 ¢, C4 +10.26 ¢), the bar is cut to its tuned pitch and sounds there (within 0.5 ¢)', () => {
   for (const [k, o, c] of [[72, { pitch: 415 }, cents(415, 440)], [64, { temperament: 'meantone' }, -3.42], [60, { temperament: 'meantone' }, 10.26]]) {
-    const f = keyFreq(k) * 2 ** (c / 1200), Q = P({ boxes: false, pedalLock: true, ...o }), x = note(k, Q, 0.8, 1.2), a = 4800, b = a + 32768;
+    const f = keyFreq(k) * 2 ** (c / 1200), Q = P({ boxes: false, ...o }), x = note(k, Q, 0.8, 1.2), a = 4800, b = a + 32768;
     assert.ok(Math.abs(cents(M.bar(k, Q.thick, tuningRatio(Q, k)).modes[0].f, f)) < 0.01, `${k}: the model's bar`);
     assert.ok(Math.abs(cents(peak(x, f, a, b), f)) < 0.5, `${k}: ${peak(x, f, a, b)} vs ${f}`);
   }
 });
 test('the box makes the note louder, and shorter', () => {
-  const on = note(72, P({ pedalLock: true }), 0.8, 2), off = note(72, P({ boxes: false, pedalLock: true }), 0.8, 2);
+  const on = note(72, P(), 0.8, 2), off = note(72, P({ boxes: false }), 0.8, 2);
   assert.ok(rms(on, 0, FS / 4) > 4 * rms(off, 0, FS / 4), `${rms(on, 0, FS / 4)} vs ${rms(off, 0, FS / 4)}`);
   const f = keyFreq(72), decay = (x) => tone(x, f, 1.5 * FS - 8192, 1.5 * FS) / tone(x, f, 0.1 * FS, 0.1 * FS + 8192);
   assert.ok(decay(on) < 0.5 * decay(off), `${decay(on)} vs ${decay(off)}`);
 });
 test('the boxes add most low down: about 45 dB at C4, 35 at C5, down to about 16 at C8 (README)', () => {
-  const gain = (k) => 20 * Math.log10(rms(note(k, P({ pedalLock: true }), 0.8, 0.25)) / rms(note(k, P({ boxes: false, pedalLock: true }), 0.8, 0.25)));
+  const gain = (k) => 20 * Math.log10(rms(note(k, P(), 0.8, 0.25)) / rms(note(k, P({ boxes: false }), 0.8, 0.25)));
   const g = [60, 72, 84, 96, 108].map(gain), say = g.map((x) => x.toFixed(1)).join(', ');
   for (let i = 1; i < g.length; i++) assert.ok(g[i] < g[i - 1] + 1, `the gain should fall up the compass: ${say} dB`);
   assert.ok(g[0] > 38 && g[0] < 52, `C4: ${say} dB`);
@@ -179,14 +179,14 @@ test('the boxes add most low down: about 45 dB at C4, 35 at C5, down to about 16
 test('pressed close, bar and box beat: two lines a few hertz apart, as the model says', () => {
   const k = 66, s = M.boxState(k, P({ gap: 2.5 })), f1 = M.bar(k, DEFAULTS.thick).modes[0].f;
   const pair = M.twoOscillator(f1 / Math.sqrt(s.M11), Math.sqrt(s.Ka / s.M22) / (2 * Math.PI), -s.M12 / Math.sqrt(s.M11 * s.M22));
-  const x = note(k, P({ gap: 2.5, pedalLock: true }), 0.8, 1.5), a = 2400, b = a + 65536;
+  const x = note(k, P({ gap: 2.5 }), 0.8, 1.5), a = 2400, b = a + 65536;
   for (const fp of pair) assert.ok(Math.abs(cents(peak(x, fp, a, b, 8), fp)) < 3, `${fp}: found ${peak(x, fp, a, b, 8)}`);
 });
 test('struck at the centre, mode 2 and torsion 1 are silent; on mode 1’s node the fundamental drops out', () => {
   const k = 72, bar = M.bar(k, DEFAULTS.thick), f2 = bar.modes[1].f, a = 480, b = a + 8192;
-  const centre = note(k, P({ strike: 0.5, across: 0, pedalLock: true }), 0.8, 0.3), side = note(k, P({ strike: 0.4, across: 0, pedalLock: true }), 0.8, 0.3);
+  const centre = note(k, P({ strike: 0.5, across: 0 }), 0.8, 0.3), side = note(k, P({ strike: 0.4, across: 0 }), 0.8, 0.3);
   assert.ok(tone(centre, f2, a, b) < 0.02 * tone(side, f2, a, b), 'mode 2 at the centre');
-  const node = note(k, P({ strike: bar.nodes[0] / bar.L, boxes: false, pedalLock: true }), 0.8, 0.3), off = note(k, P({ strike: 0.4, boxes: false, pedalLock: true }), 0.8, 0.3);
+  const node = note(k, P({ strike: bar.nodes[0] / bar.L, boxes: false }), 0.8, 0.3), off = note(k, P({ strike: 0.4, boxes: false }), 0.8, 0.3);
   assert.ok(tone(node, keyFreq(k), a, b) < 0.05 * tone(off, keyFreq(k), a, b), 'the fundamental on the node');
 });
 test('striking off the centre line brings in the torsional modes', () => {
@@ -247,18 +247,16 @@ test('stability: each note\'s own felt swept over its whole range every block, o
 test('the hammer gives the bar no more energy than it brings (½mv²)', () => {
   for (const k of [60, 84, 108]) {
     let Emax = 0;
-    play(P({ pedalLock: true }), 0.1, [[0, 'on', k, 1]], { each: (e) => { const v = e.voices[0]; if (v) Emax = Math.max(Emax, v.E); } });
+    play(P(), 0.1, [[0, 'on', k, 1]], { each: (e) => { const v = e.voices[0]; if (v) Emax = Math.max(Emax, v.E); } });
     const H = M.hammer(k, DEFAULTS), E0 = 0.5 * H.m * DEFAULTS.speedMax ** 2;
     assert.ok(Emax > 0.02 * E0 && Emax <= E0, `${k}: ${Emax} J of ${E0} J`);
   }
 });
-test('letting the key go drops the damper; the pedal (and Pedal held down) keeps it off', () => {
+test('letting the key go drops the damper; the pedal keeps it off', () => {
   const k = 72, f = keyFreq(k), a = 0.6 * FS, w = 4096;
   const damped = play(P(), 1, [[0, 'on', k, 0.8], [0.1, 'off', k]]).L;
   const pedal = play(P(), 1, [[0, 'sus', true], [0, 'on', k, 0.8], [0.1, 'off', k]]).L;
-  const lock = play(P({ pedalLock: true }), 1, [[0, 'on', k, 0.8], [0.1, 'off', k]]).L;
   assert.ok(tone(damped, f, a, a + w) < 1e-3 * tone(pedal, f, a, a + w), 'damped');
-  assert.ok(Math.abs(tone(lock, f, a, a + w) / tone(pedal, f, a, a + w) - 1) < 0.01, 'locked = pedal');
 });
 test('output level is sane (peak 0.01 – 1 at full velocity), with no NaNs, A0–C8', () => {
   let pk = 0;
@@ -303,7 +301,7 @@ test('Quality: Medium and Low let 16 and 10 bars ring at once and let a bar go a
 });
 test('CPU: 16 sounding bars render faster than 5× real time', () => {
   const keys = Array.from({ length: 16 }, (_, i) => 60 + 3 * i), t0 = performance.now();
-  play(P({ pedalLock: true }), 2, keys.map((k, i) => [0.01 * i, 'on', k, 0.8]));
+  play(P(), 2, keys.map((k, i) => [0.01 * i, 'on', k, 0.8]));
   const t = (performance.now() - t0) / 1000;
   assert.ok(t < 2 / 5, `${t.toFixed(2)} s for 2 s`);
 });
