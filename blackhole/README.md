@@ -116,7 +116,9 @@ Equal masses leave the odd-m modes silent; lopsided mergers switch them on.
 These fits come from mergers of non-spinning holes, whose remnant's spin is
 set by the mass ratio: a ≈ 0.69 at q = 1, about 0.3 at q = 8. Here spin and
 mass ratio are separate knobs, so at any other pairing the amplitudes are
-extrapolated off the curve they were fitted on.
+extrapolated off the curve they were fitted on. A later, independent set of
+fits (Cheung et al. 2023) puts (3,3) within 1 dB of these from q = 1.2 to 20, and
+(2,1) and (4,4) within 2.5 dB and 4.5 dB from q = 3 to 20.
 
 The strain at viewing inclination ι is
 
@@ -149,17 +151,39 @@ functions once per spin and inclination and shares them with every key.
 * **Ringdown start** (t₀ after the strain peak): overtones (2,2,1) and (2,2,2)
   damp faster, so starting earlier lets them through. Their amplitudes at the
   peak are illustrative, since NR fits give large, phase-alternating values
-  that depend on the fit.
+  that depend on the fit. They start out of step with the fundamental, so at most
+  spins they hollow out the first cycle: at the defaults it is 2.7 dB lower with them
+  than without. From about a = 0.999 the first cycle is louder with them.
 * **Inspiral** (optional): the leading-order quadrupole chirp,
   f(t) = f₀(1 − t/τ_c)^(−3/8), with the chirp mass of the progenitors. It
   starts a chosen number of octaves below the wave frequency at the innermost
   stable circular orbit (ISCO), f_ISCO = 1/(6√6 πM) for total mass M, but late
-  enough to last at most 2 s. It runs up to the ISCO, rises through a short
-  phenomenological merger bridge, and hands over to the ringdown with the
-  ringdown's own phase and amplitude, so the strain is continuous through the
-  merger: the LIGO "whoop". The amplitude grows as f^(2/3) up to 1.23 f_ISCO
-  and then holds. For the lowest keys the whole inspiral is below 20 Hz, and
-  you hear the merger.
+  enough to last at most 2 s. Past the ISCO the holes plunge: the chirp keeps its
+  course, for a lopsided pair on a clock shorter by (4ν)^(4/5), since a plunge
+  lasts as ν^(−1/5) (Ori & Thorne 2000) and an inspiral as 1/ν. Once that would be
+  the faster, the merger takes over (McWilliams 2019, with the frequency it starts
+  from neglected): z = f/f₂₂₀ follows
+
+    df/dt = f(1 − z⁴)/2τ,  z = (1 + e^{−2t/τ})^(−1/4),
+
+  with τ the (2,2,0) mode's damping time. Above a = 0.95, about the fastest spin a
+  merger of equals leaves, τ stays at the 2.2 cycles it has there. The amplitude is
+  f^(2/3)√(1 − z⁴): the inspiral's f^(2/3), falling as the merger's does. It is
+  largest near 0.7 f₂₂₀, and at 0.9 f₂₂₀ the ringdown takes over with the chirp's phase and
+  amplitude, so the strain is continuous through the merger: the LIGO "whoop".
+  For the lowest keys the whole inspiral is below 20 Hz, and you hear the merger.
+
+  Against the relativity waveform published with GW150914 (q = 1.22, a = 0.69), in
+  cycles of f₂₂₀ before or after the wave passes 0.6 f₂₂₀:
+
+  | f / f₂₂₀ | 0.25 | 0.3 | 0.4 | 0.5 | 0.7 | 0.8 | 0.9 |
+  |---|---|---|---|---|---|---|---|
+  | published | −5.7 | −3.6 | −1.6 | −0.6 | +0.4 | +0.9 | +1.3 |
+  | here | −7.7 | −4.4 | −1.6 | −0.5 | +0.4 | +0.8 | +1.3 |
+
+  The amplitude is within 1 dB of the published one over the last 36 cycles. The
+  leading-order chirp takes about 40 % too long around the ISCO, for want of its higher
+  orders.
 
 The page plots each note's strain from the closed-form sum over modes (and
 the chirp's closed-form schedule), at about two points per pixel. The tests
@@ -227,8 +251,17 @@ tools/render-blackhole.mjs                 node tools/render-blackhole.mjs → e
 
 ## Simplifications
 
-* Mode phases are fixed rather than taken from NR. The merger bridge is
-  phenomenological, and so is the inspiral's amplitude above the ISCO.
+* Mode phases are fixed rather than taken from NR. The plunge's shorter clock for
+  a lopsided pair is a scaling law, not a fit, and the whole chirp is one tone, the
+  (2,2) wave's: the higher modes come in only with the ringdown.
+* Two weak tones of a real merger are left out: the (3,2,0) mode, 30 dB below
+  (2,2,0) for equal masses and 20 dB at q = 8, and the second-order tone that
+  Einstein's equations make at exactly twice (2,2,0), about 17 dB below it at the
+  peak for equal masses and dying twice as fast (Cheung et al. 2023).
+* The ring ends as its modes do. A real one gives way at last to a tail that
+  falls as a power of time (Price 1972), seen in simulated head-on mergers from
+  about 140 M after the peak (De Amicis et al. 2024), 45 ms at middle C. It doesn't
+  oscillate, so there is nothing of it to hear.
 * The excitation model is extrapolated wherever spin and mass ratio are off
   the non-spinning curve it was fitted on (see above). Numerical-relativity
   remnants reach spins of about 0.95 at most, so near-extremal holes are far
@@ -364,6 +397,17 @@ of a note, is left whole.
   synchrotron radiation." *Astrophys. J.* 178, 347.
   [doi:10.1086/151796](https://doi.org/10.1086/151796). Innermost stable
   circular orbits.
+* Ori, A. & Thorne, K. S. (2000). "Transition from inspiral to plunge for a
+  compact body in a circular equatorial orbit around a massive, spinning black
+  hole." *Phys. Rev. D* 62, 124022.
+  [arXiv:gr-qc/0003032](https://arxiv.org/abs/gr-qc/0003032)
+* McWilliams, S. T. (2019). "Analytical black-hole binary merger waveforms."
+  *Phys. Rev. Lett.* 122, 191102.
+  [arXiv:1810.00040](https://arxiv.org/abs/1810.00040). The merger's frequency and
+  amplitude (its Eqs. 5–9).
+* LIGO Scientific Collaboration. "Data release for event GW150914."
+  [GWOSC](https://gwosc.org/events/GW150914/). The relativity waveform of the
+  discovery paper's Fig. 2, which the chirp is checked against.
 * Buonanno, A., Cook, G. B. & Pretorius, F. (2007). "Inspiral, merger, and
   ring-down of equal-mass black-hole binaries." *Phys. Rev. D* 75, 124018.
   [doi:10.1103/PhysRevD.75.124018](https://doi.org/10.1103/PhysRevD.75.124018)
@@ -379,6 +423,16 @@ of a note, is left whole.
 * Kamaretsos, I., Hannam, M. & Sathyaprakash, B. S. (2012). "Is black-hole
   ringdown a memory of its progenitor?" *Phys. Rev. Lett.* 109, 141102.
   [doi:10.1103/PhysRevLett.109.141102](https://doi.org/10.1103/PhysRevLett.109.141102)
+
+* Cheung, M. H.-Y., Berti, E., Baibhav, V. & Cotesta, R. (2023). "Extracting linear and nonlinear quasinormal
+  modes from black hole merger simulations."
+  [arXiv:2310.04489](https://arxiv.org/abs/2310.04489). The amplitudes these are
+  compared with, and the second-order tone.
+* Price, R. H. (1972). "Nonspherical perturbations of relativistic gravitational
+  collapse. I. Scalar and gravitational perturbations." *Phys. Rev. D* 5, 2419–2438.
+  [doi:10.1103/PhysRevD.5.2419](https://doi.org/10.1103/PhysRevD.5.2419)
+* De Amicis, M. et al. (2024). "Late-time tails in nonlinear evolutions of
+  merging black holes." [arXiv:2412.06887](https://arxiv.org/abs/2412.06887)
 
 **Ringdowns observed**
 

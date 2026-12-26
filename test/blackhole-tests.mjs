@@ -174,8 +174,8 @@ test('a key\'s voice and samples are the plugins\' to the last bit (native/tests
   const e = new RingdownEngine(48000), L = new Float32Array(128), R = new Float32Array(128), got = [];
   e.setParams(P); e.noteOn(57, 0.8);
   for (let b = 0; b < 200; b++) { e.process(L, R, 128); if (b % 50 === 0) got.push(L[17], R[99]); }
-  assert.deepEqual(got, [0.000022784630345995538, 0.00011925467697437853, -0.025424161925911903, -0.041929814964532852,
-    -0.066186957061290741, -0.027878062799572945, -0.019828218966722488, -0.047693472355604172].map(Math.fround));
+  assert.deepEqual(got, [0.0000190550181287108, 0.00009874672105070204, -0.021401789039373398, -0.03504764288663864,
+    -0.05541517958045006, -0.023231174796819687, -0.01676204614341259, -0.039880797266960144].map(Math.fround));
 });
 test('the native port\'s copy of the table (native/instruments/blackhole/qnm-table.h) is this one, converted number for number', () => {
   assert.ok(readFileSync(headerFile, 'utf8') === tableHeader(), 'stale: run node tools/blackhole-native-table.mjs');
@@ -230,6 +230,39 @@ test('inspiral chirps up and hands over to the ringdown', () => {
     if (e.voices[0].ring) ringAt = s;
   }
   assert.ok(mono && ringAt > 0);
+});
+test('the chirp follows the relativity waveform published with GW150914 (q = 1.22, a = 0.69) through plunge, merger and into the ring', () => {
+  // gwosc.org, the data of Fig. 2 of PRL 116, 061102 (H1, unfiltered), its ring at 240.2 Hz: from the
+  // intervals between its successive extrema, f/f₂₂₀ against time in cycles of f₂₂₀, 0 at 0.6 f₂₂₀,
+  // and the strain (the geometric mean of the two extrema) against its largest
+  const nr = [[-15.62, 0.174, 0.501], [-7.89, 0.222, 0.591], [-5.76, 0.249, 0.639], [-3.88, 0.287, 0.704], [-2.29, 0.347, 0.792],
+    [-1.01, 0.444, 0.905], [-0.02, 0.594, 1], [0.72, 0.771, 0.976], [1.32, 0.904, 0.791]];
+  const v = keyVoice(60, { ...DEFAULTS, massRatio: 1.22, inspiral: true, inclination: 0 }, 48000), f220 = v.chirp.f220;
+  const e = new RingdownEngine(48000), L = new Float32Array(1), R = new Float32Array(1), rows = [];
+  e.noteOn(60, 1, v);
+  while (!e.voices[0].ring) { e.process(L, R, 1); const c = e.voices[0].chirp; rows.push([rows.length / 48000 * f220, c.f / f220, Math.hypot(L[0], R[0])]); }
+  const t6 = rows.find(([, z]) => z >= 0.6)[0], top = Math.max(...rows.map((r) => r[2]));
+  const seen = [];
+  for (const [t, z, A] of nr) {
+    const r = rows.reduce((best, x) => (Math.abs(x[0] - t6 - t) < Math.abs(best[0] - t6 - t) ? x : best));
+    seen.push(`${z}: ${r[1].toFixed(3)}, ${(20 * Math.log10(r[2] / top / A)).toFixed(1)} dB`);
+    assert.ok(Math.abs(r[1] / z - 1) < 0.14, `${t} cycles: f/f₂₂₀ ${r[1].toFixed(3)}, published ${z}`);
+    assert.ok(Math.abs(20 * Math.log10(r[2] / top / A)) < 1.2, `${t} cycles: strain ${(r[2] / top).toFixed(3)}, published ${A}`);
+  }
+  console.log(`        ${seen.join('; ')}`);
+});
+test('the chirp\'s frequency has no kink: its slope is continuous for equal masses, and its phase is the integral of its frequency', () => {
+  const v = keyVoice(48, { ...DEFAULTS, massRatio: 1, inspiral: true, inspiralOct: 0.5 }, 48000);
+  const e = new RingdownEngine(48000), L = new Float32Array(1), R = new Float32Array(1), f = [], phi = [];
+  e.noteOn(48, 1, v);
+  while (!e.voices[0].ring) { e.process(L, R, 1); const c = e.voices[0].chirp; f.push(c.f); phi.push(c.phi); }
+  f.pop(); phi.pop(); // (the sample the ring starts on)
+  let sum = 0, jump = 0;
+  for (let i = 1; i < f.length; i++) sum += (Math.PI * (f[i] + f[i - 1])) / 48000;
+  assert.ok(Math.abs(sum - (phi.at(-1) - phi[0])) < 1e-3, `∫2πf dt ${sum}, phase ${phi.at(-1) - phi[0]}`);
+  const slope = f.slice(1).map((x, i) => x - f[i]), most = Math.max(...slope);
+  for (let i = 1; i < slope.length; i++) jump = Math.max(jump, Math.abs(slope[i] - slope[i - 1]) / most);
+  assert.ok(jump < 0.02, `the slope jumps by ${(100 * jump).toFixed(1)} % of its largest`);
 });
 test('the strain is continuous through the handover: no notch at the merger', () => {
   // face-on, |h| = √(h₊² + h×²) is the envelope; it must follow the ringdown's, |Σ C ζ(t)|
@@ -474,13 +507,12 @@ test('a note struck bent (the remnant\'s recoil) is the same note Doppler-shifte
 test('slide sweeps across the whole range, sent every block while chords are struck, stay finite and no louder than the same chords at the fastest spin, at 44.1, 48 and 96 kHz', () => {
   for (const fs of [44100, 48000, 96000]) for (const inspiral of [false, true]) {
     const keys = [21, 36, 57, 64, 84, 108], ev = [], chords = [];
-    for (let b = 0; b < (1.2 * fs) / 128; b++) {
-      keys.forEach((k, i) => ev.push([(b * 128) / fs, slide(k, 3 + 3 * Math.sin(b / (3 + i)))]));
-      if (b % 40 === 0) keys.forEach((k) => chords.push([(b * 128) / fs, strike(k, 1)]));
-    }
+    // the same sweeps and chords at each rate, in seconds
+    for (let b = 0; b < (1.2 * fs) / 128; b++) keys.forEach((k, i) => ev.push([(b * 128) / fs, slide(k, 3 + 3 * Math.sin((b * 48000) / fs / (3 + i)))]));
+    for (let j = 0; j * 40 * 128 < 1.2 * 48000; j++) keys.forEach((k) => chords.push([(j * 40 * 128) / 48000, strike(k, 1)]));
     const peak = (x) => { let pk = 0; for (const v of [...x[0], ...x[1]]) { assert.ok(Number.isFinite(v), `${fs} Hz: NaN`); pk = Math.max(pk, Math.abs(v)); } return pk; };
     const pk = peak(ring({ ...DEFAULTS, inspiral }, [...ev, ...chords].sort((a, b) => a[0] - b[0]), 1.2, fs)), top = peak(ring({ ...DEFAULTS, inspiral, spinU: 6 }, chords, 1.2, fs));
-    assert.ok(pk > 0.01 && pk < 1.25 * top, `${fs} Hz, inspiral ${inspiral}: peak ${pk.toFixed(2)}, ${top.toFixed(2)} at the fastest spin`);
+    assert.ok(pk > 0.01 && pk < 1.1 * top, `${fs} Hz, inspiral ${inspiral}: peak ${pk.toFixed(2)}, ${top.toFixed(2)} at the fastest spin`);
   }
 });
 test('Press: matter streaming in. A firm press holds a held key\'s black hole ringing, swelling in over 0.1 s and never struck again, its fundamental tones about as loud as the hardest merger\'s ringing at the firmest, whatever the strike; half as firm, half as loud; a resting finger, or a key let go, nothing', () => {

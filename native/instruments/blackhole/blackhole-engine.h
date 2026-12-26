@@ -4,8 +4,7 @@
 //   each mode a decaying phasor ζ(t) = e^{−γt} e^{−2πift}; h₊ = Re(C₊ζ) and h× = −Im(C×ζ),
 //   summed over modes; left = h₊, right = h× (or mono)
 //   with an inspiral, the note opens with the quadrupole chirp f(t) = f₀(1 − t/τ_c)^(−3/8),
-//   rises through a short merger bridge, and hands over to the ringdown with the same phase and
-//   amplitude
+//   plunges and merges, and hands over to the ringdown with the same phase and amplitude
 //   voices over the limit: the quietest fades out in ~10 ms
 //
 // With V8's fdlibm, so it plays the same samples in the WebAssembly and the plugins. A
@@ -54,12 +53,13 @@ struct Voice {
   // the inspiral (hasChirp): the model's chirp, and its state
   bool hasChirp = false;
   Chirp c;
-  double t = 0, phi = 0, f = 0, A = 0, xfade = 1, bridge = 0;
+  Schedule sched;
+  double t = 0, phi = 0, f = 0, A = 0, xfade = 1;
   int stage = 1;
 
   void start(const RingdownEngine &eng, int key, const KeyVoice &d, double vel);
   void startRing(double phase);
-  void retune(const RingdownEngine &eng); // the modes' turns, the bridge and the rise at bent
+  void retune(const RingdownEngine &eng); // the modes' turns and the rise at bent
   void render(float *L, float *R, int n, const RingdownEngine &eng);
 };
 
