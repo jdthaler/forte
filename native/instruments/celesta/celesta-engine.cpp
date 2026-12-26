@@ -305,7 +305,7 @@ void CelestaEngine::noteOn(int key, double velocity) {
 void CelestaEngine::noteOff(int key, double velocity) {
   if (key < 0 || key > 127) return;
   // how fast its damper falls: a slow lift leaves a longer tail (with the pedal down, the pedal's lets it fall later)
-  if (Voice *v = byKey[key]) { v->released = true; v->liftK = pedal.down() || P[p::pedalLock] != 0 ? 1 : liftScale(velocity); }
+  if (Voice *v = byKey[key]) { v->released = true; v->liftK = pedal.down() ? 1 : liftScale(velocity); }
 }
 
 void CelestaEngine::allNotesOff() {
@@ -334,12 +334,11 @@ void CelestaEngine::processBlock(float *L, float *R, int n) {
     moving = true;
   }
   const double dStep = n / (DAMP_RAMP * fs);
-  const bool lock = P[p::pedalLock] != 0;
   for (int i = 0; i < nVoices; i++) {
     Voice *v = voices[i];
     // the damper felt: on every bar not held by a key, unless the pedal is down (part way, the part
     // of it that still reaches the bar)
-    const double want = v->released && !pedal.down() && !lock ? (pedal.part() ? pedal.grip(v->swing()) : 1) / v->liftK : 0; // a slow lift lowers it gently
+    const double want = v->released && !pedal.down() ? (pedal.part() ? pedal.grip(v->swing()) : 1) / v->liftK : 0; // a slow lift lowers it gently
     v->press.follow(v->released ? 0 : presses.of(v->key), n, fs); // Press: the sustainer (render)
     if (v->damp != want) v->damp = want > v->damp ? std::min(want, v->damp + dStep) : std::max(want, v->damp - dStep);
     const double to = expr.bendOf(v->key), was = v->bent; // Glide: a finger on the bar

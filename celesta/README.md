@@ -171,8 +171,7 @@ Each bar has a felt damper resting on it near one end (a pad 8 % of the bar long
 centred 7 % from the end) until its key goes down. It adds σ = (6.91/T) · w̄ᵢ² to
 mode i, where T is **Damper felt** (the fundamental's T₆₀, 0.15 s) and w̄ᵢ² is the
 mode's mean square under the pad relative to mode 1's: a pad, not a line, so no
-mode can hide on a node. The damper pedal (Space, CC64) or **Pedal held down** lifts
-them all.
+mode can hide on a node. The damper pedal (Space, CC64) lifts them all.
 
 **Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to 127),
 the felts can rest part way, and a note dies away slowly under them instead of

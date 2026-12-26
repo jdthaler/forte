@@ -842,6 +842,11 @@
    "events": [
     [
      0,
+     "pedal",
+     true
+    ],
+    [
+     0,
      "on",
      60,
      0.7
@@ -1014,6 +1019,11 @@
    "events": [
     [
      0,
+     "pedal",
+     true
+    ],
+    [
+     0,
      "on",
      60,
      0.7
@@ -1055,6 +1065,11 @@
    "preset": 13,
    "seconds": 1.6,
    "events": [
+    [
+     0,
+     "pedal",
+     true
+    ],
     [
      0,
      "on",
@@ -1356,6 +1371,11 @@
    "preset": 20,
    "seconds": 1.6,
    "events": [
+    [
+     0,
+     "pedal",
+     true
+    ],
     [
      0,
      "on",
@@ -1745,6 +1765,11 @@
    "events": [
     [
      0,
+     "pedal",
+     true
+    ],
+    [
+     0,
      "on",
      60,
      0.7
@@ -1788,6 +1813,11 @@
    "events": [
     [
      0,
+     "pedal",
+     true
+    ],
+    [
+     0,
      "on",
      60,
      0.7
@@ -1829,6 +1859,11 @@
    "preset": 31,
    "seconds": 1.6,
    "events": [
+    [
+     0,
+     "pedal",
+     true
+    ],
     [
      0,
      "on",

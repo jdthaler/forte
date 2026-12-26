@@ -70,8 +70,6 @@ export const GROUPS = [
     params: [
       { id: 'damp', label: 'Damper felt', min: 0.05, max: 3, def: 0.3, log: true, fmt: (v) => `T₆₀ ${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`,
         hint: 'The felt bar that presses on every bar unless the pedal is down: how fast it stops the fundamental. Space or the pedal lifts it; a held key also keeps it off its own bar.' },
-      { id: 'pedalLock', label: 'Pedal held down (nothing damped)', pedal: true, perform: true, strip: true, type: 'checkbox', def: false,
-        hint: 'Every note rings until it dies away by itself.' },
     ],
   },
   {
@@ -94,17 +92,17 @@ export const PRESETS = [
     { name: 'Swing: firm mallets, a fast deep tremolo', p: { speed: 5, cd: 0.9, hardness: 2500, strike: 0.4 } },
     { name: 'Motor off, discs open: no tremolo', p: { motor: 'open' } },
     { name: 'Soft yarn mallets: dark and round', p: { hardness: 150, mass: 16 } },
-    { name: 'Tidal pad: every bar swells in its own time', p: { speed: 0.5, cd: 0.97, twist: 35, shaft2: 90, hardness: 150, mass: 20, strike: 0.5, across: 0, pedalLock: true, eta: 4e-5, speedMax: 2 } },
+    { name: 'Tidal pad: every bar swells in its own time', pedal: true, p: { speed: 0.5, cd: 0.97, twist: 35, shaft2: 90, hardness: 150, mass: 20, strike: 0.5, across: 0, eta: 4e-5, speedMax: 2 } },
     { name: 'Bass vibraphone: big soft mallets, low bars', p: { fullRange: true, motor: 'open', hardness: 180, mass: 34, gap: 16, strike: 0.5, damp: 0.12, speedMax: 1.4 } },
     { name: 'Dry and short, for a groove', p: { motor: 'closed', damp: 0.05, eta: 0.001, hardness: 1200, mass: 10, strike: 0.3, speedMax: 5 } },
     { name: 'Metal marimba: short, round and close', p: { eta: 0.001, gap: 7, motor: 'open', hardness: 400, mass: 14, strike: 0.5, speedMax: 1.5 } },
-    { name: 'Orchestra bells: plain bars, no tubes', p: { depth: 0, tubes: false, motor: 'open', hardness: 10000, mass: 14, strike: 0.35, pedalLock: true, fullRange: true } },
-    { name: 'Whirlpool: every disc out of step, pedal down', p: { speed: 6, cd: 0.97, twist: 80, shaft2: 90, pedalLock: true, hardness: 250, mass: 20, speedMax: 2.5 } },
+    { name: 'Orchestra bells: plain bars, no tubes', pedal: true, p: { depth: 0, tubes: false, motor: 'open', hardness: 10000, mass: 14, strike: 0.35, fullRange: true } },
+    { name: 'Whirlpool: every disc out of step, pedal down', pedal: true, p: { speed: 6, cd: 0.97, twist: 80, shaft2: 90, hardness: 250, mass: 20, speedMax: 2.5 } },
   ]),
   ...under('From the instrument’s history', [
-    { name: 'Early 1920s: no damper pedal, sour overtones', p: { pedalLock: true, depth: 0.75, speed: 3.2, hardness: 2500, strike: 0.3 } },
+    { name: 'Early 1920s: no damper pedal, sour overtones', pedal: true, p: { depth: 0.75, speed: 3.2, hardness: 2500, strike: 0.3 } },
     { name: 'Theatre organ’s metal harp: large felt hammers', p: { motor: 'open', hardness: 150, mass: 22, strike: 0.3, damp: 0.12 } },
-    { name: 'American gamelan, 1971: plain slabs in just D', p: { depth: 0, motor: 'open', temperament: 'just', tuningRoot: 2, hardness: 3000, strike: 0.3, pedalLock: true } },
+    { name: 'American gamelan, 1971: plain slabs in just D', pedal: true, p: { depth: 0, motor: 'open', temperament: 'just', tuningRoot: 2, hardness: 3000, strike: 0.3 } },
     { name: 'Marching front line: no motor, hard cord', p: { motor: 'open', hardness: 10000, mass: 14, strike: 0.35, speedMax: 4, damp: 0.12 } },
   ]),
   ...under('Built another way', [
@@ -132,7 +130,7 @@ export const PRESETS = [
     { name: 'Three-phase tremolo: C, E and G take turns', p: { twist: 30, speed: 0.6 } },
   ]),
   ...under('Beyond what could be built', [
-    { name: 'Frozen: bare bars that hardly lose anything', p: { motor: 'open', tubes: false, eta: 1e-5, pedalLock: true, hardness: 300, mass: 25, speedMax: 5 } },
+    { name: 'Frozen: bare bars that hardly lose anything', pedal: true, p: { motor: 'open', tubes: false, eta: 1e-5, hardness: 300, mass: 25, speedMax: 5 } },
     { name: 'Engine-room bass: a 12 Hz flutter to A0', p: { fullRange: true, speed: 6, cd: 0.97, gap: 10, hardness: 2000, strike: 0.35, shaft2: 90 } },
   ]),
 ];

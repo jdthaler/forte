@@ -25,8 +25,9 @@
 //   main          ids of the controls the page opens on, in order: those of the real instrument (its stops,
 //                 levers, pedals), then the few that most change its physics; the bar's More controls has the
 //                 rest. As many as it takes; a control surface (the organ's drawbars) is always among them
-//   presets       [{ name, p: { …overrides }, group? }]   (group: its heading in the menu, where there are
-//                 many; and your own, and links: shared/user-presets.js)
+//   presets       [{ name, p: { …overrides }, group?, pedal? }]   (group: its heading in the menu, where there are
+//                 many; pedal: true, played with the pedal down: choosing it presses Sustain and the next one lets
+//                 it go; and your own, and links: shared/user-presets.js)
 //   keep          param ids kept when switching presets (e.g. ['volume', 'room'])
 //   range         [lowest MIDI key, highest MIDI key]   (default [36, 96])
 //   compass       { keys: [lo, hi], param }: a historical compass inside `range`, the keys that play
@@ -351,16 +352,24 @@ export function createShell(cfg) {
   shell.activeKeys = () => [...new Set([...sounding.keys(), ...latched, ...sost.keys()])].sort((a, b) => a - b);
   // the pedal, down (true) or up (false), or where a continuous one stands, 0 … 1: an engine whose
   // dampers can rest part way takes that (native/core forte/damper.h); all else is on from half way
-  function setSustain(at) {
+  // kept: it stays down, as after a tap on its button, until the next one (presetPedal)
+  function setSustain(at, kept = false) {
     const on = at >= 0.5, turned = on !== shell.sustain;
     shell.pedal = +at; shell.sustain = on;
+    if (!on) byPreset = false;
     if (cfg.space === 'sustain') shell.post({ type: 'sustain', value: shell.pedal });
-    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); // the on-screen pedal follows
+    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal, kept } })); // the on-screen pedal follows
     if (!turned) return;
     const el = $('#hold');
     if (el) { el.textContent = on ? 'on' : 'off'; el.className = on ? 'on' : 'off'; }
     if (cfg.space === 'hold' && !on) { for (const k of latched) { shell.keys.set(k, false); shell.post({ type: 'noteOff', key: k }); cfg.onNoteOff?.(k); } latched.clear(); }
     cfg.onSustain?.(on);
+  }
+  // a preset played with the pedal down (pedal: true) presses it, and the next one chosen lets it go again
+  let byPreset = false;
+  function presetPedal(down) {
+    if (!cfg.space) return;
+    if (down) { setSustain(1, true); byPreset = true; } else if (byPreset) setSustain(0);
   }
   // Panic lets go of everything, the pedal included
   shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); moves.panic(); cfg.onPanic?.(); };
@@ -443,7 +452,7 @@ export function createShell(cfg) {
     startMIDI({ onMIDI, status: (t) => { if ($('#midi')) $('#midi').textContent = t; }, button: $('#midi-btn'), controllers: ccs });
   }
   const ccs = moves.map, ccLast = {}; // the descriptor's controllers, and the faders as the player has them
-  pageMIDI({ onMIDI, controllers: ccs }); // a song played from a MIDI file (shared/songs.js) plays it as a keyboard would
+  pageMIDI({ onMIDI, controllers: ccs }); // for what plays the page as a keyboard would (shared/fc300.js)
   // a volume pedal (CC7) moves the Volume control, as the mod wheel moves its control (shared/midi.js)
   const volumeP = cfg.chain?.volume && ALL.find((q) => q.id === cfg.chain.volume);
   if (volumeP) volumePedal((v) => shell.setParam(volumeP.id, pedalVolume(volumeP, v)));
@@ -717,8 +726,8 @@ export function createShell(cfg) {
   let lent = {};
   try { lent = JSON.parse(localStorage.getItem(LENT) || 'null') ?? {}; } catch { /* corrupt */ }
   const lend = (l) => { lent = l; try { if (Object.keys(l).length) localStorage.setItem(LENT, JSON.stringify(l)); else localStorage.removeItem(LENT); } catch { /* storage unavailable */ } };
-  shell.setAll = (np, { swap = false, lent: l = {} } = {}) => {
-    if (swap) lend(l); // a preset, or the defaults
+  shell.setAll = (np, { swap = false, lent: l = {}, pedal = false } = {}) => {
+    if (swap) { lend(l); presetPedal(pedal); } // a preset, or the defaults
     shell.P = structuredClone({ ...DEFAULTS, ...np });
     wheel = null; // the wheel starts from the preset's value
     moves.rest();
@@ -734,8 +743,8 @@ export function createShell(cfg) {
     ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i)));
     ps.addEventListener('change', () => {
       if (ps.value === '') return;
-      const got = choosePreset(cfg, cfg.presets[+ps.value], shell.P, DEFAULTS, lent);
-      shell.setAll(got.P, { swap: true, lent: got.lent });
+      const pr = cfg.presets[+ps.value], got = choosePreset(cfg, pr, shell.P, DEFAULTS, lent);
+      shell.setAll(got.P, { swap: true, lent: got.lent, pedal: pr.pedal });
       unfocus(ps);
     });
   }

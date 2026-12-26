@@ -181,7 +181,7 @@ body[data-instrument] button.primary {
 }
 body[data-instrument] button.primary:hover { filter: brightness(1.07); border-color: color-mix(in srgb, var(--accent) 40%, #000); }
 body[data-instrument] button.primary:active { filter: brightness(0.92); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.05); }
-/* Tour, Songs, How it works: round keys with the instrument's colour in their legend */
+/* Tour, How it works: round keys with the instrument's colour in their legend */
 body[data-instrument] .forte-about { border: 1px solid var(--btn-edge); background: var(--btn); box-shadow: var(--btn-shadow); }
 body[data-instrument] .forte-about:hover { border-color: var(--btn-edge); background: var(--btn-hover); }
 body[data-instrument] .forte-about:active { background: var(--btn-down); box-shadow: var(--btn-down-shadow); }
@@ -260,7 +260,7 @@ body.main-controls #groups { display: none; }
 .forte-main-set.sliders > h3 { grid-column: 1 / -1; }
 .forte-main-set:not(:has(> .param:not([hidden]))) { display: none; } /* the settings leave none of it */
 .forte-main-set > h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
-.forte-main-row { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0 26px; align-items: start; }
+.forte-main-row { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0 26px; align-items: end; }
 .forte-main label > .gloss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still read out */
 .forte-main-row > .param.check { flex-wrap: nowrap; }
 .forte-main-row > .param.check > label { min-width: 0; }
@@ -750,7 +750,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
     position: sticky; top: 0; z-index: 25; gap: 6px 10px;
     padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
   }
-  /* the name, Tour, Songs and How it works need this much: the Quality and Panic go under them */
+  /* the name, Tour and How it works need this much: the Quality and Panic go under them */
   body[data-instrument] .brand { flex: 1 1 250px; gap: 6px; }
   body[data-instrument] .brand h1 { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   body[data-instrument] > header .status { gap: 6px; margin-left: auto; }
@@ -851,68 +851,6 @@ body[data-instrument] #controls .param.forte-tour-mark { outline: 2px solid var(
   body[data-instrument] .forte-tour-nav button { min-height: 36px; }
 }
 
-/* Songs (shared/songs.js): ♪ Songs in the header after Tour, a .forte-about as How it works is
-   (just ♪ where the header is tight), and a card in the tour's place: Forte's songs, a MIDI file
-   of your own, and the song's transport */
-.forte-songs-glyph { font: 700 11px/1 system-ui, sans-serif; }
-body > header .forte-songs-start[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #111); border-color: var(--accent); }
-.forte-songs {
-  position: fixed; z-index: 30; right: 16px; bottom: calc(var(--footer-h, 170px) + 12px);
-  width: min(470px, calc(100vw - 32px)); max-height: calc(100vh - var(--header-h, 50px) - var(--footer-h, 170px) - 36px);
-  display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 12px;
-  border: 1px solid var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--panel) 96%, transparent);
-  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6); color: var(--text);
-}
-.forte-songs[hidden] { display: none; }
-.forte-songs-head { display: flex; align-items: center; gap: 6px; }
-.forte-songs-kicker { flex: 1 1 auto; min-width: 0; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body[data-instrument] .forte-songs :is(.forte-songs-fold, .forte-songs-close) {
-  flex: none; display: grid; place-items: center; width: 28px; height: 26px; min-height: 0; padding: 0;
-  border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted);
-}
-.forte-songs-fold svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
-.forte-songs.folded .forte-songs-fold svg { transform: rotate(180deg); }
-.forte-songs-title { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.forte-songs-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
-body[data-instrument] .forte-songs-song {
-  width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; border-radius: 8px; text-align: left;
-}
-body[data-instrument] .forte-songs-song[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.forte-songs-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
-.forte-songs-by { font-size: 11.5px; color: var(--muted); }
-.forte-songs-transport { display: flex; align-items: center; gap: 8px; }
-body[data-instrument] .forte-songs-play { flex: none; min-width: 78px; padding: 4px 10px; border-radius: 8px; background: var(--accent); color: var(--accent-ink, #111); border-color: transparent; font-weight: 600; white-space: nowrap; }
-body[data-instrument] .forte-songs-play:disabled { opacity: 0.45; }
-.forte-songs-where { flex: 1 1 auto; min-width: 60px; accent-color: var(--accent); }
-.forte-songs-time { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-body[data-instrument] .forte-songs-speed { flex: none; width: auto; padding: 3px 32px 3px 8px; font-size: 12px; }
-.forte-songs-part { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12.5px; }
-.forte-songs-part-label { color: var(--muted); margin-right: 2px; }
-body[data-instrument] .forte-songs-part button { padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
-body[data-instrument] .forte-songs-part button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink, #111); border-color: transparent; }
-.forte-songs-cue { margin: 0; font-size: 13.5px; line-height: 1.4; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.forte-songs-note { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
-.forte-songs-file { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
-body[data-instrument] .forte-songs-open { padding: 4px 10px; border-radius: 8px; }
-.forte-songs-or { font-size: 12px; color: var(--muted); }
-.forte-songs.folded :is(.forte-songs-list, .forte-songs-note, .forte-songs-file) { display: none; }
-.forte-songs.folded .forte-songs-title { font-size: 14px; }
-/* a file dragged over the page: where to drop it */
-.forte-songs-drop {
-  position: fixed; inset: 12px; z-index: 60; display: grid; place-items: center; pointer-events: none;
-  border: 2px dashed var(--accent); border-radius: 16px; background: color-mix(in srgb, var(--bg, #000) 70%, transparent);
-}
-.forte-songs-drop[hidden] { display: none; }
-.forte-songs-drop-text { padding: 12px 18px; border-radius: 12px; background: var(--panel); color: var(--text); font-size: 16px; font-weight: 600; }
-@media (max-width: 600px), (max-width: 1050px) and (max-height: 500px) {
-  .forte-songs { position: static; width: auto; max-height: none; margin: 0 0 10px; padding: 8px 12px 10px; box-shadow: none; }
-  /* you are playing: room for the keys and what is next, the card under the keyboard's bar (among the views its z-index counts) */
-  .forte-songs.along { z-index: auto; }
-  .forte-songs.along :is(.forte-songs-list, .forte-songs-note, .forte-songs-file) { display: none; }
-  .forte-songs-title { font-size: 15px; }
-  .forte-songs-list { overflow: visible; grid-template-columns: 1fr 1fr; }
-  body[data-instrument] .forte-songs :is(.forte-songs-play, .forte-songs-open, .forte-songs-speed, .forte-songs-part button) { min-height: 36px; }
-}
 /* several instruments on the same keys (keyboard.js zones): a band along the key's front
    edge, a row of stripes for each instrument, coloured where it plays */
 #keyboard .zoned::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--zone-h); background: var(--zones); pointer-events: none; }

@@ -13,8 +13,7 @@
 // phone's header) with the devices, the MPE switch, Expression, MPE and faders and the MIDI settings
 // in sight and folds away again, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
-// as it was once it ends; on the desktop and the phone), Songs (♪ in the header; a song plays its
-// keys and stops when closed; on the desktop and the phone), the views that can be changed
+// as it was once it ends; on the desktop and the phone), the views that can be changed
 // (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
 // that says so beside the view's title; on the desktop and the phone), what a screen reader finds (every
 // control named in words, the views' canvases named, sliders' values said as shown; on the desktop
@@ -121,7 +120,6 @@ const COUNT = () => {
     listen: n('button[data-src]'),
     quality: [...document.querySelectorAll('header #quality')].filter((e) => e.checkVisibility()).length,
     tour: [...document.querySelectorAll('body > header .forte-tour-start')].filter((e) => e.checkVisibility()).length,
-    songs: [...document.querySelectorAll('body > header .forte-songs-start')].filter((e) => e.checkVisibility()).length,
   };
 };
 const WIDE = () => document.documentElement.scrollWidth - window.innerWidth;
@@ -379,26 +377,6 @@ async function guidedTour(tab) {
   return out;
 }
 
-// Songs (shared/songs.js): ♪ opens the card, a song of Forte's plays (its keys go down), the page
-// doesn't scroll sideways, and closing the card stops it with no key left down.
-const DOWN = () => document.querySelectorAll('#keyboard .down').length;
-async function songs(tab) {
-  const out = [];
-  await tab.locator('.forte-songs-start').click(CLICK);
-  const song = tab.locator('.forte-songs-song').first();
-  await song.waitFor({ timeout: 5000 }).catch(() => {});
-  if (!(await song.count())) return ['Songs lists no songs'];
-  await song.click(CLICK);
-  const played = await tab.waitForFunction(DOWN, null, { timeout: 6000 }).then(() => true, () => false);
-  if (!played) out.push('a song from Songs plays no keys');
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with Songs open');
-  await tab.locator('.forte-songs-close').click(CLICK);
-  await tab.waitForTimeout(300);
-  if (await tab.locator('.forte-songs').isVisible().catch(() => false)) out.push('✕ doesn\'t close Songs');
-  if (await tab.evaluate(DOWN)) out.push('closing Songs leaves keys down');
-  return out;
-}
-
 // A key held that plays nothing (B♭-1, past every instrument's keys, as a MIDI keyboard would send it) is
 // named at the keyboard's edge and lights nothing, until it is let go (shared/keyboard.js silent).
 async function silentKey(tab) {
@@ -575,7 +553,6 @@ async function viewPage(browser, url, page, size, at) {
     step('taking the guided tour');
     if ((name === 'desktop' || name === 'phone') && counts.tour) broken.push(...await guidedTour(tab));
     step('playing a song');
-    if ((name === 'desktop' || name === 'phone') && counts.songs) broken.push(...await songs(tab));
     step('dragging the views’ rings');
     if ((name === 'desktop' || name === 'phone') && counts.hands) broken.push(...await rings(tab));
     step('done');
@@ -605,7 +582,6 @@ function failures(r, instrument) {
   if (!midi && c.midiDrawer) f.push('a MIDI devices drawer, without Web MIDI');
   if (!c.quality) f.push('no Quality choice in the header');
   if (!c.tour) f.push('no Tour in the header (a guided tour: shared/tour.js)');
-  if (!c.songs) f.push('no ♪ Songs in the header (shared/songs.js)');
   return f;
 }
 

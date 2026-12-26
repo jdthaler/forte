@@ -38,7 +38,7 @@ export const GROUPS = [
         hint: 'The felt’s force when squashed by 1 mm at C4 (F = Kδ^2.5; 40 times harder at C8, where the felt is thin and the hammer half as heavy). Harder felt leaves the bar sooner and reaches its upper modes: a brighter, more bell-like tone, towards a glockenspiel.' },
       { id: 'mass', label: 'Hammer mass', min: 1, max: 12, def: 4, step: 0.1, fmt: (v) => `${v.toFixed(1)} g at C4 → ${(v / 2).toFixed(1)} g at C8`,
         hint: 'A heavier hammer stays on the bar longer: more fundamental, less shimmer, and a louder note for the same speed.' },
-      { id: 'strike', label: 'Strike point', min: 0.02, max: 0.5, def: 0.3, step: 0.005, fmt: (v) => (v >= 0.5 ? 'the centre' : `${(v * 100).toFixed(1)} % from the end`),
+      { id: 'strike', label: 'Strike point', perform: true, min: 0.02, max: 0.5, def: 0.3, step: 0.005, fmt: (v) => (v >= 0.5 ? 'the centre' : `${(v * 100).toFixed(1)} % from the end`),
         hint: 'Where along the bar the hammer lands. At the centre the second mode (2.76 × the pitch, an inharmonic shimmer) has a node and stays silent; on mode 1’s node (22.4 %) the fundamental drops out.' },
       { id: 'across', label: 'Off the centre line', min: 0, max: 0.9, def: 0.1, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the half-width`,
         hint: 'Striking towards a long edge twists the bar: its torsional modes join in, high and inharmonic.' },
@@ -53,8 +53,6 @@ export const GROUPS = [
     params: [
       { id: 'damp', label: 'Damper felt', min: 0.03, max: 3, def: 0.15, log: true, fmt: (v) => `T₆₀ ${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`,
         hint: 'The felt pad that rests on each bar until its key goes down: how fast it stops the fundamental once the key is let go. The pedal lifts every damper.' },
-      { id: 'pedalLock', label: 'Pedal held down (nothing damped)', pedal: true, perform: true, strip: true, type: 'checkbox', def: false,
-        hint: 'Every note rings until it dies away by itself.' },
     ],
   },
   {
@@ -80,14 +78,14 @@ export const PRESETS = [
     { name: 'Clockwork: tiny ticking notes', p: { damp: 0.03, eta: 0.001, hardness: 3000, mass: 2.5, strike: 0.12, thick: 1.6, across: 0.4 } },
     { name: 'Steel marimba: lossy bars over close boxes', p: { eta: 0.001, gap: 3.5, hardness: 150, mass: 9, strike: 0.5, thick: 1.5, speedMax: 0.7 } },
     { name: 'Music-box manner: thin bars, light hard hammers', p: { thick: 1.2, hardness: 4000, mass: 1.2, strike: 0.06, gap: 35, damp: 2.5, speedMax: 4.5 } },
-    { name: 'Soft felt, pedal down: a hush that hangs', p: { hardness: 40, speedMax: 1.6, pedalLock: true, gap: 30 } },
+    { name: 'Soft felt, pedal down: a hush that hangs', pedal: true, p: { hardness: 40, speedMax: 1.6, gap: 30 } },
   ]),
   ...under('From the instrument’s history', [
     { name: 'Mustel’s celesta, Paris: 3.3 mm bars, A = 435', p: { thick: 3.3, pitch: 435, fullRange: true } },
     { name: 'Magic Flute glockenspiel: hard hammers, A = 430', p: { hardness: 6000, mass: 3, boxes: false, thick: 3.5, pitch: 430 } },
     { name: 'Handel’s “Tubal-cain”: hammers upon anvils', p: { boxes: false, thick: 5, hardness: 10000, mass: 8, strike: 0.1, across: 0.5, pitch: 422.5 } },
-    { name: 'Toy piano: little metal bars, wooden hammers', p: { boxes: false, thick: 1.8, hardness: 8000, mass: 6, strike: 0.12, eta: 0.0008, speedMax: 5, pedalLock: true } },
-    { name: 'Bell lyre: a glockenspiel on the march', p: { boxes: false, pedalLock: true, thick: 5, hardness: 10000, mass: 12, strike: 0.45, speedMax: 4 } },
+    { name: 'Toy piano: little metal bars, wooden hammers', pedal: true, p: { boxes: false, thick: 1.8, hardness: 8000, mass: 6, strike: 0.12, eta: 0.0008, speedMax: 5 } },
+    { name: 'Bell lyre: a glockenspiel on the march', pedal: true, p: { boxes: false, thick: 5, hardness: 10000, mass: 12, strike: 0.45, speedMax: 4 } },
     { name: 'Neglected celesta: hard felts, boxes adrift', p: { hardness: 1500, detune: -70, damp: 0.6 } },
   ]),
   ...under('Built another way', [
@@ -96,7 +94,7 @@ export const PRESETS = [
     { name: 'Thin bars, 1.5 mm', p: { thick: 1.5 } },
     { name: 'Boxes a semitone sharp', p: { detune: 100 } },
     { name: 'Boxes 40 mm down: quieter, a far longer ring', p: { gap: 40 } },
-    { name: 'Glockenspiel with a pedal: hard and ringing', p: { hardness: 10000, mass: 2, boxes: false, thick: 5, pedalLock: true, speedMax: 4.5 } },
+    { name: 'Glockenspiel with a pedal: hard and ringing', pedal: true, p: { hardness: 10000, mass: 2, boxes: false, thick: 5, speedMax: 4.5 } },
   ]),
   ...under('Played another way', [
     { name: 'Struck near the long edge: the bars twist', p: { across: 0.85, hardness: 600 } },
@@ -111,8 +109,8 @@ export const PRESETS = [
   ]),
   ...under('Beyond what could be built', [
     { name: 'Boxes a minor third flat: long and far away', p: { detune: -300, hardness: 900, damp: 1, strike: 0.15, speedMax: 4 } },
-    { name: 'Bars that ring for a minute', p: { gap: 40, thick: 5, eta: 1e-6, mass: 8, pedalLock: true } },
-    { name: 'Frozen lake: bare bars that never tire', p: { pedalLock: true, eta: 1e-6, boxes: false, hardness: 700, strike: 0.4, thick: 4, speedMax: 5 } },
-    { name: 'High chimes: thick bars, no boxes, all ringing', p: { boxes: false, hardness: 400, mass: 10, strike: 0.5, across: 0, pedalLock: true, speedMax: 5, thick: 5 } },
+    { name: 'Bars that ring for a minute', pedal: true, p: { gap: 40, thick: 5, eta: 1e-6, mass: 8 } },
+    { name: 'Frozen lake: bare bars that never tire', pedal: true, p: { eta: 1e-6, boxes: false, hardness: 700, strike: 0.4, thick: 4, speedMax: 5 } },
+    { name: 'High chimes: thick bars, no boxes, all ringing', pedal: true, p: { boxes: false, hardness: 400, mass: 10, strike: 0.5, across: 0, speedMax: 5, thick: 5 } },
   ]),
 ];
