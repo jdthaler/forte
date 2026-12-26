@@ -33,8 +33,8 @@ export const GROUPS = [
       { id: 'sigma', label: 'Level spread σₙ', min: 0.4, max: 4, def: 2, log: true, step: 0.01, fmt: (v) => `${v.toFixed(2)} levels`,
         showIf: notHO, hint: 'A short pump pulse excites many levels: a tight, bright packet that collapses fast. Below 1 it is a chord of a few Bohr lines.' },
       { id: 'detector', label: 'Detector', face: 'selector', type: 'select', def: 'a',
-        options: [['x', 'Electrode: dipole ⟨x⟩ (mellow)'], ['v', 'Coil: current ⟨ẋ⟩'], ['a', 'Antenna: radiated field ⟨ẍ⟩ (bright)']],
-        hint: 'Each time derivative weights the k-th Bohr harmonic by k more.' },
+        options: [['x', 'Electrode: dipole ⟨x⟩ (mellow)'], ['v', 'Coil: current ⟨ẋ⟩'], ['a', 'Antenna: radiated field ⟨ẍ⟩ (bright)'], ['w', 'One wall: the packet’s push on it']],
+        hint: 'What listens to the packet. From electrode to coil to antenna, each weights the k-th Bohr harmonic by k more. In the square well all three hear only odd harmonics, and nothing at a quarter revival, when two copies of the packet move against each other. One wall is pushed once a bounce, so it has the even harmonics too, and at the quarter the copies hit it in turn: the note comes back an octave up. The other wells have no second wall to leave out, so there it sounds as the antenna does.' },
     ],
   },
   {
@@ -118,6 +118,7 @@ export const PRESETS = [
     { name: 'Three levels: a chord of Bohr lines', p: { sigma: 0.6, detector: 'x' } },
     { name: 'Tight packet: bright, brief, many echoes', p: { sigma: 4 } },
     { name: 'Velocity detector: softer overtones', p: { detector: 'v' } },
+    { name: 'One wall: an octave up at the quarter revival', p: { detector: 'w', bpm: 60, beats: 4, sigma: 3, T1: 20 } },
     { name: 'Coherent restrike in phase: the strikes add up', p: { ramsey: true } },
     { name: 'Restrike at φ = 180°: the second strike erases', p: { ramsey: true, ramseyPhase: 180, T1: 30 } },
     { name: 'Box at n̄ = 1000: nearly classical', p: { lock: false, nbar: 1000, T1: 20 } },
