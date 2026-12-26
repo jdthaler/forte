@@ -56,7 +56,7 @@ function drones() {
 }
 
 // Une traînée: the crank speeded up from 0.8 to 2.4 turns a second on one held D5 and back.
-// The chien lifts once the wheel's drag beats the tirant, a buzz that grows and fades with speed.
+// The chien lifts once the wheel's drag beats its hold on the board, a buzz that grows and fades with speed.
 function trainee() {
   const ev = [[0, 'on', D5, 0.5], [9, 'off', D5]];
   for (let t = 0; t <= 8.5; t += 0.05) {
@@ -74,8 +74,8 @@ function rhythms() {
   return play(P({ coups: 'one' }), 14.6, ev);
 }
 
-// Sec, then gras: the same phrase with the tirant tight (only hard coups lift the chien: a dry
-// crack) and then loose (the slightest surge buzzes, fat and long).
+// Sec, then gras: the same phrase with the tirant slack (only hard coups lift the chien: a dry
+// crack) and then tight (the slightest surge buzzes, fat and long).
 function secGras() {
   const line = [[G5, 2], [Fs5, 1], [E5, 1], [D5, 2], [B4, 2], [C5, 1], [D5, 1], [E5, 1], [C5, 1], [D5, 4]];
   const phrase = (p) => { const { ev, end } = tune(line, 0.24, 0.3); return play(p, end + 1.2, ev); };

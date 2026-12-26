@@ -7,13 +7,12 @@
 
 using namespace forte::cristal;
 
-// a stem, flat: f0, len, weight, height, count, main, then f, zeta, tip, col for each mode
+// a mode, flat: f, zeta, tip, col, second
+static void putMode(const Mode &m, double *out) { out[0] = m.f; out[1] = m.zeta; out[2] = m.tip; out[3] = m.col; out[4] = m.second; }
+// a stem, flat: f0, len, weight, height, second, count, main, then its modes
 static void putStem(const Stem &s, double *out) {
-  out[0] = s.f0; out[1] = s.len; out[2] = s.weight; out[3] = s.height; out[4] = s.count; out[5] = s.main;
-  for (int i = 0; i < s.count; i++) {
-    const Mode &m = s.modes[i];
-    out[6 + 4 * i] = m.f; out[7 + 4 * i] = m.zeta; out[8 + 4 * i] = m.tip; out[9 + 4 * i] = m.col;
-  }
+  out[0] = s.f0; out[1] = s.len; out[2] = s.weight; out[3] = s.height; out[4] = s.second; out[5] = s.count; out[6] = s.main;
+  for (int i = 0; i < s.count; i++) putMode(s.modes[i], out + 7 + 5 * i);
 }
 
 extern "C" {
@@ -23,13 +22,14 @@ FORTE_EXPORT void cristal_stem(int key, double height, double loss, double ratio
   sp.height = height; sp.loss = loss; sp.ratio = ratio;
   putStem(stem(key, sp), out);
 }
-// stemModes(len, h, w, ζ): the count, and f, zeta, tip, col of each in out
-FORTE_EXPORT int cristal_stem_modes(double len, double h, double w, double zeta, double *out) {
+// stemModes(len, h, w, second shaft's diameter, block's thickness, ζ): the count, and each mode in out
+FORTE_EXPORT int cristal_stem_modes(double len, double h, double w, double second, double block, double zeta, double *out) {
   Mode m[MODES];
-  const int n = stemModes(len, h, w, zeta, m, MODES);
-  for (int i = 0; i < n; i++) { out[4 * i] = m[i].f; out[4 * i + 1] = m[i].zeta; out[4 * i + 2] = m[i].tip; out[4 * i + 3] = m[i].col; }
+  const int n = stemModes({len, h, w, second, block}, zeta, m, MODES);
+  for (int i = 0; i < n; i++) putMode(m[i], out + 5 * i);
   return n;
 }
+FORTE_EXPORT double cristal_second_shaft(double len, double f) { return secondShaft(len, f); }
 // friction(wet): mus, mud, v0, noise
 FORTE_EXPORT void cristal_friction(double wet, double *out) {
   const Friction f = friction(wet);

@@ -8,9 +8,10 @@
 // past its limit. Every held key's lever moves between the charged rod and the earthed one, bell B
 // following it (sparks across what is left of either gap carry its charge). Every clapper is pushed
 // by its charge in the field between its two bells and pulled back by gravity on its thread; at a
-// spark its charge jumps to that bell's, at a touch it also bounces, striking the bell's modes with
-// the impulse of a Hertz contact. The charge it takes from bell A comes from the conductor. Each
-// bell's modes are exact two-pole recursions; each radiates as the Carillon's do, and each spark's
+// spark its charge jumps to that bell's, at a touch it also bounces, striking the bell's modes: what
+// both come away with is worked out once for each pair, its Hertz contact integrated through the
+// bell's own modes (blowOf), and scaled by each stroke's speed. The charge it takes from bell A comes
+// from the conductor. Each bell's modes are exact two-pole recursions; each radiates as the Carillon's do, and each spark's
 // crack is a pressure pulse carrying its share of the spark's energy.
 //
 // One voice per key, holding the pair and its clapper; voices live in a fixed pool, built in noteOn
@@ -58,7 +59,8 @@ class ClavecinEngine : public Engine {
 
   struct Bells { // one bell's modes: two-pole recursions on its modal velocities
     int n = 0;
-    double f[MODES], sigma[MODES], reach[MODES], rad[MODES], a1[MODES], a2[MODES], cs[MODES], y1[MODES], y2[MODES];
+    int j[MODES]; // which of the table's
+    double f[MODES], sigma[MODES], hit[MODES], rad[MODES], a1[MODES], a2[MODES], cs[MODES], y1[MODES], y2[MODES]; // hit: its velocity after a blow, per m/s of the clapper's
   };
   struct Voice {
     int key = 0;
@@ -71,14 +73,15 @@ class ClavecinEngine : public Engine {
     double leverQuiet = 0;         // s: the lever's gaps deionising after a spark
     double leverWait = -1;         // s: a lever's spark waiting for its free electron (< 0: the field is not enough)
     double VB = 0;                 // bell B's potential
-    double r = 0.003, m = 0, gap = 0.005, L = 0.1, e = 0.5, Ceff = 0, K = 0; // the clapper's
+    double r = 0.003, m = 0, gap = 0.005, L = 0.1, e = 0.5, Ceff = 0; // the clapper's; e: the speed it keeps off its bell
     double bent = 1, bentNow = 1;  // the Doppler factor (a note's own bend) wanted and applied
     double peak = 0, level = 0, age = 0, quiet = 0;
     double lastSpark = 0, lastStroke = 0; // J, m/s
     int flags = 0;                 // since the last post: 1 spark A, 2 spark B, 4 stroke A, 8 stroke B, 16 spark at the lever
     int strokes = 0, sparks = 0, leverSparks = 0; // counts (the tests')
     double lastLever = 0;          // J: the lever's last spark
-    bool fresh = true;             // no stroke or spark since its key went down
+    bool fresh = true;             // its key found both bells at the rod's potential, and it has met neither since
+    std::uint32_t cast = 0;        // the settings it was made with (ClavecinEngine::settings)
   };
 
   // read by the tests (through the WebAssembly's hooks)
@@ -94,6 +97,7 @@ class ClavecinEngine : public Engine {
 
  private:
   void build(Voice &v, int key);
+  void cast(Voice &v); // its bells, clapper and blow from the settings, whatever still rings ringing on
   void coefs(Bells &b, double bend);
   void strike(Voice &v, Bells &b, double speed);
   void processBlock(float *L, float *R, int n);
@@ -102,6 +106,7 @@ class ClavecinEngine : public Engine {
   double reachOf(int key) const { return 1 - std::clamp(expr.slideOr(key, P[p::leverGap]), 0.0, 0.5 * LEVER_GAP) / LEVER_GAP; }
 
   std::array<double, p::count> P{};
+  std::uint32_t settings = 0; // counts the changes of the settings a pair is made with
   bool hasParams = false, charged = false;
   const double dt;
   Tuning tuning;

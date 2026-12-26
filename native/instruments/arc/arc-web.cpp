@@ -48,11 +48,11 @@ FORTE_EXPORT void arc_configure(ArcEngine *e, double seed, int quiet, int os) { 
 FORTE_EXPORT void arc_set_table(ArcEngine *e, const double *caps, int current) { e->setTable(caps, current != 0); }
 FORTE_EXPORT void arc_kick(ArcEngine *e, double amps, int k) { if (k >= 0 && k < MAXA) e->kick(amps, k); }
 FORTE_EXPORT int arc_ready(ArcEngine *e, int key) { return e->ready(key); }
-// An arc's state: P, stUmax, nM, nT, active, X, u, ia, is, ic, Imean, uDC, CB
+// An arc's state: P, stUmax, nM, nT, active, X, u, ia, is, ic, Imean, uDC, CB, Q
 FORTE_EXPORT void arc_state(ArcEngine *e, int k, double *out) {
   const Arc &a = e->arcs[k];
-  const double v[13] = {a.P, a.stUmax, (double)a.nM, (double)a.nT, (double)a.active(), a.X, a.u, a.ia, a.is, a.ic, a.Imean, a.uDC, a.CB};
-  for (int i = 0; i < 13; i++) out[i] = v[i];
+  const double v[14] = {a.P, a.stUmax, (double)a.nM, (double)a.nT, (double)a.active(), a.X, a.u, a.ia, a.is, a.ic, a.Imean, a.uDC, a.CB, a.Q};
+  for (int i = 0; i < 14; i++) out[i] = v[i];
 }
 FORTE_EXPORT int arc_has(ArcEngine *e, int k, int key) { return e->arcs[k].has(key); }
 FORTE_EXPORT int arc_holds(ArcEngine *e, int k, int key) { return e->arcs[k].holds(key); }

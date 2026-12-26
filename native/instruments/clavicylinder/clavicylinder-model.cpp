@@ -47,14 +47,6 @@ double rubbedMass(int key, int build, double h) {
   return m / (hx * hx + hy * hy);
 }
 
-// The cents filed off a bar on a post (see bar()): 5 at middle C and a third more for each key
-// down to C2, then less again to none at A0 (where the cloth is small beside the bar); none above.
-static double filing(int key) {
-  if (key >= 75) return 0;
-  if (key >= 36) return std::min(0.0, -5 - (60 - key) / 3.0);
-  return -13 * (key - 21) / 15.0;
-}
-
 Bar bar(int key, const double *P, double fs) {
   Bar B;
   B.key = key;
@@ -66,9 +58,7 @@ Bar bar(int key, const double *P, double fs) {
   // mode: the swing of the lever with the bar's slope, and the bar's own rise. Chladni sets the
   // cylinder to rub it along the lowest mode's swing. He tuned each bar by filing once it was in
   // place with its cloth tied on (§36): the cloth rides on the rubbed point, so the free bar is cut
-  // that much sharp; and the cloth's spring holds the bar to the glass while it sticks, which pulls
-  // a sounding bar on a post sharp again, by 5 cents at middle C and a third of a cent more for
-  // each key below (found by playing every key at the defaults), so he filed that much off.
+  // that much sharp.
   double fbar = B.f1, hx1 = 0, hy1 = 0, n1 = 1;
   for (int pass = 0; pass < 2; pass++) {
     B.L = barLength(fbar, B.h);
@@ -76,7 +66,7 @@ Bar bar(int key, const double *P, double fs) {
     rubbed(key, build, B.L, B.xc, B.arm, B.post, P[p::contact]);
     hx1 = (-B.arm / B.L) * modeSlope(0, B.xc); hy1 = modeShape(0, B.xc); n1 = std::hypot(hx1, hy1);
     const Pad pd = pad(P[p::wet], layersOf(P, B.post), B.L);
-    fbar = B.f1 * std::sqrt(1 + (pd.m * n1 * n1) / B.m) * (B.post ? std::exp2(filing(key) / 1200) : 1);
+    fbar = B.f1 * std::sqrt(1 + (pd.m * n1 * n1) / B.m);
   }
   B.fbar = fbar;
   const double r = B.arm / B.L;
@@ -104,14 +94,38 @@ Bar bar(int key, const double *P, double fs) {
   // the iron's loss factor, from the ring time at middle C (σ = π f η for every mode)
   const double eta = sigmaFromT60(P[p::t60]) / (std::numbers::pi * keyFreq(60));
   const double top = std::min(12000.0, 0.45 * fs);
+  // The strut wedged between the bent-up end and the cord (§67). In the lowest mode the end turns
+  // about the node all but rigidly, so it moves across the line from it to the cord, and a strut
+  // set along (sx, sy), within 2° of that line, is not strained: the note is as it was. The higher
+  // modes bend the end, and pull and push on the strut.
+  const double ex = -ARM * modeSlope(0, 1), ey = modeShape(0, 1) - modeShape(0, 1 - B.xs), er = std::hypot(ex, ey);
+  const double sx = ey / er, sy = -ex / er;
+  constexpr int GIVE = 2 * MODES;
+  std::array<double, GIVE> fn, st; // each mode's frequency, and how much it strains the strut
+  for (int n = 0; n < GIVE; n++) { // (past the modes played, βL = (2n + 3)π/2 and the shape near the end is a half-infinite bar's)
+    const bool lo = n < MODES;
+    const double b = lo ? BETA_L[n] : (n + 1.5) * std::numbers::pi, z = b * B.xs, q = b / BETA_L[0];
+    const double slope = lo ? modeSlope(n, 1) : 2 * b, bent = lo ? modeShape(n, 1) - modeShape(n, 1 - B.xs) : 2 - (std::cos(z) - std::sin(z) + std::exp(-z));
+    fn[n] = B.fbar * q * q;
+    st[n] = -ARM * slope * sx + bent * sy;
+  }
+  // (and past those, where the lean 2βL·ARM is all that counts, Σ 1/(βL)² from there on ≈ 1/(π²(GIVE + 1)))
+  const double rest = std::pow(2 * ARM * sx * BETA_L[0] * BETA_L[0] / (TAU * B.fbar * std::numbers::pi), 2) / (B.m * (GIVE + 1));
   for (int n = 0; n < MODES; n++) {
-    const double q = BETA_L[n] / BETA_L[0], f = B.fbar * q * q;
+    const double f = fn[n];
     if (f > top) break;
     BarMode &M = B.modes[B.count++];
     M.f = f;
     const double p1 = modeShape(n, B.xs), p2 = modeShape(n, 1 - B.xs);
     // each cord a dashpot where it holds the bar: σ = c φ²/(2m) for each
     M.sigma = std::numbers::pi * f * eta + (CORD_DAMP * (p1 * p1 + p2 * p2)) / (2 * B.m);
+    // and the strut one along its length, σ = R s²/(2m) / (1 + (ωRB)²): the bar gives way under it
+    // by the other modes' compliance B = Σ s²/(m(ω′² − ω²)), so too stiff a strut would only hold
+    // the end still, and take less
+    double give = rest;
+    for (int j = 0; j < GIVE; j++) if (j != n) give += (st[j] * st[j]) / (B.m * TAU * TAU * (fn[j] * fn[j] - f * f));
+    const double hold = TAU * f * STRUT * give;
+    M.sigma += (STRUT * st[n] * st[n]) / (2 * B.m * (1 + hold * hold));
     // the lever is iron as thick as the bar: past its own cantilever resonance (damped by the wet
     // cloth on its tip) it no longer follows the bar's slope
     const double u = f / B.flever, lever = 1 / std::sqrt(1 + u * u * u * u);

@@ -50,10 +50,10 @@ function folds() {
   return play(base, 13, [...note(0.05, 53, 12), ...changes(base, [[3, { gap: 8 }], [6, { gap: 26, pressure: 6 }], [9, { gap: -2, pressure: 14 }]])]);
 }
 
-// A G3 with the larynx tube at its usual width, then narrowed: the singer's formant.
+// A G3 with the larynx tube held wide, then narrowed: the singer's formant.
 const formant = () => cat(
-  play(P({ vowel: 2.3 }), 3, note(0.05, 55, 2.6, 0.7)),
-  play(P({ vowel: 2.3, larynx: 0.45 }), 3.5, note(0.05, 55, 2.9, 0.7)));
+  play(P({ vowel: 2.3, larynx: 1.5 }), 3, note(0.05, 55, 2.6, 0.7)),
+  play(P({ vowel: 2.3, larynx: 0.4 }), 3.5, note(0.05, 55, 2.9, 0.7)));
 
 // A soprano's ee: C5 E5 G5 C6, the jaw kept shut (formant tuning off), then opening.
 function soprano() {

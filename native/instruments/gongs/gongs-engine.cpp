@@ -25,6 +25,9 @@ constexpr double LITE_R = 1e-2;
 // MAX_SUB substeps, and at most SUB_VOICES voices substepping at once
 constexpr double UP = 2e-2, DOWN = 2e-3, CALM = 0.02;
 constexpr int MAX_SUB = 2, SUB_VOICES = 2;
+// A strongly nonlinear gong whose strike tone has fewer than 40 steps a period (from about E♭5 up)
+// keeps its substeps: a single coarse step there could hand it more energy than it had
+constexpr double FINE = 2 * pi / 40;
 // passivity: slack over what the mallets put in, while ψ lags, and the bound's bleed per guard
 constexpr double SLACK = 1e-6, LAG = 0.05, BLEED = 1e-3;
 constexpr double FIT_PERIODS = 1.5; // the linear tail's statistics average over this many periods
@@ -230,8 +233,7 @@ void Voice::use() {
   lam = 1 - std::exp((-2 * h * S->Om[S->tuned]) / (2 * pi * FIT_PERIODS));
 }
 void Voice::resetFit() {
-  m1.fill(0); m2.fill(0); zt.fill(0); zT.fill(0); zn.fill(0);
-  std::copy(x.begin(), x.begin() + N, yp.begin());
+  m1.fill(0); m2.fill(0); zt.fill(0); zT.fill(0); zn.fill(0); yp.fill(0);
   n1 = 0; n2 = 0; tf = 0; armed = false;
 }
 
@@ -501,14 +503,14 @@ void Voice::fit() {
   n2 += l * (n1 - n2);
   const double in2 = 1 / n2;
   for (int i = 0; i < N; i++) {
-    const double xi = x[i], u = (m1[i] += l * (xi - m1[i])), mm = (m2[i] += l * (u - m2[i])) * in2, yy = yp[i] - mm, yn = xi - mm;
+    const double xi = x[i], u = (m1[i] += l * (xi - m1[i])), mm = (m2[i] += l * (u - m2[i])) * in2, yy = yp[i], yn = xi - mm;
     if (yy < 0 && yn >= 0 && (i != t || armed)) {
       const double tc = t0 + (dt * yy) / (yy - yn);
       if (zn[i] > 1) zT[i] += 0.3 * (tc - zt[i] - zT[i]); else if (zn[i] > 0) zT[i] = tc - zt[i];
       zt[i] = tc; zn[i]++;
       if (i == t) armed = false;
     }
-    yp[i] = xi;
+    yp[i] = yn; // (its distance from the mean of that moment: from the new one, a mean moving past it would hide a crossing)
     if (i == t && !armed) { const double v = (xi - x1[i]) / (h * S->Om[t]); if (yn < 0 && yn * yn > 0.09 * (yn * yn + v * v)) armed = true; }
   }
   tf = t0 + dt;
@@ -520,6 +522,7 @@ void Voice::render(double *bl, double *br, int n, GongEngine &e) {
   if (nl && wantFit != fitting) { fitting = wantFit; if (fitting) resetFit(); }
   double pk = 0;
   const int t = S->tuned;
+  const double Om = S->Om[t];
   for (int s = 0; s < n; s++) {
     std::copy(x.begin(), x.begin() + N, xs.begin());
     bowF = bowP > 0 ? sus.force(x[t], bowP, 1 / k) : 0; // Press: the bow, once a sample (its band-pass is on the bus's rate)
@@ -531,7 +534,7 @@ void Voice::render(double *bl, double *br, int n, GongEngine &e) {
     if (a > pk) pk = a;
     if (nl && adapt) { // substep control
       if (defect > UP && m < MAX_SUB && e.subVoices < e.pick(SUB_VOICES, SUB_VOICES, 1)) { setSub(2 * m); e.subVoices++; }
-      else if (m > 1 && defect < DOWN) { if ((calm += k / g.w0) > CALM) setSub(m / 2); }
+      else if (m > 1 && defect < DOWN && (nlr < LITE_R || Om * k < FINE)) { if ((calm += k / g.w0) > CALM) setSub(m / 2); }
       else calm = 0;
       defect = 0;
     }
@@ -540,7 +543,7 @@ void Voice::render(double *bl, double *br, int n, GongEngine &e) {
   peak = pk;
   if (tuneNow) { // Press: the bow, on the strike tone as the mallet has left (its speed goes as the velocity²)
     tuneNow = false;
-    const double Om = S->Om[t], X = 0.5 * (x[t] + x1[t]), v = (x[t] - x1[t]) / h;
+    const double X = 0.5 * (x[t] + x1[t]), v = (x[t] - x1[t]) / h;
     sus.tune(sg[t], 1, wd[t] / (2 * pi), hardest(Om * std::sqrt(X * X + (v * v) / (Om * Om)), vImpact, P[p::speed]), HOLD, 1 / k);
   } else if (sus.ready()) sus.decay(sg[S->tuned]); // (as it is now: a bend moves it)
   if (!(pk < 1e3) || x[0] != x[0]) {
@@ -550,7 +553,7 @@ void Voice::render(double *bl, double *br, int n, GongEngine &e) {
     return;
   }
   // pitch of the strike tone, from the phase advance of its modal coordinate about its slow mean
-  const double Om = S->Om[t], X = 0.5 * (x[t] + x1[t]), v = (x[t] - x1[t]) / h, dt = Om * k * n;
+  const double X = 0.5 * (x[t] + x1[t]), v = (x[t] - x1[t]) / h, dt = Om * k * n;
   dc += (1 - std::exp(-dt / 25)) * (X - dc);
   const double p_ = std::atan2(-v / Om, X - dc);
   if (phInit) {

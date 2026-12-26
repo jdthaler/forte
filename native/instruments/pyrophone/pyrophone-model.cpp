@@ -354,6 +354,16 @@ Limit silenceLimit(const Tube &sys) {
   return best;
 }
 
+double gainUnit(const TubeParams &P) {
+  TubeParams r = P;
+  r.xf = P.lag > 1 ? 1 - XF_REF : XF_REF;
+  return silenceLimit(tube(r)).beta;
+}
+double middleLevel(double xf) {
+  const double c = 2 * fd::cos(PI * xf);
+  return std::min(1.0, c * c);
+}
+
 double Tuning::W(double beta) const {
   const double x = std::min(TUNE_N - 1.001, std::max(0.0, (beta - b0) / db));
   const int i = (int)std::floor(x);
@@ -383,6 +393,7 @@ Tuning tuning(const TubeParams &P, const Bifurcation *bif) {
     t.Ws[i] = (!st.empty() && beta >= st[0]->beta ? interp(st, beta, [](const OrbitPt &p) { return p.W; }) : s.im) / j;
   }
   t.betaH = first.beta;
+  t.betaRef = P.xf == XF_REF && P.lag <= 1 ? first.beta : gainUnit(P);
   t.betaMax = screamLimit(sys, first.mode);
   t.mode = first.mode;
   t.fold = fam && fam->found && fam->fold.found && first.mode ? fam->fold.beta : NAN;

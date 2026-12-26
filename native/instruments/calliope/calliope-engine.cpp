@@ -91,9 +91,9 @@ CalliopeEngine::CalliopeEngine(double fs, double fOS)
       }) {
   configure(1, false);
   pipes::halfband(fir);
-  // the jet's speed and the slit's mass flux, on u = √(p₀ − p_a), where both start as √ of it
+  // the jet's speed, how fast it reaches the lip and the slit's mass flux, on u = √(p₀ − p_a), where all start as √ of it
   uStep = std::sqrt(P_MAX) / TABLE_N;
-  for (int i = 0; i <= TABLE_N; i++) { const double u = i * uStep, p0 = P_A + u * u; jetT[i] = jetSpeed(p0); fluxT[i] = massFlux(p0); }
+  for (int i = 0; i <= TABLE_N; i++) { const double u = i * uStep, p0 = P_A + u * u; jetT[i] = jetSpeed(p0); reachT[i] = jetReach(p0); fluxT[i] = massFlux(p0); }
   // each voice's delay line: enough for the longest key at the widest cut-up and the slowest jet
   // it is kept for, in any tuning (a line is longest at the lowest pitch of each oversampling band)
   const double cutMax = kParams[p::cutup].max, rMin = mixSound(T_0C - 30, 0) / AIR.c;
@@ -110,7 +110,7 @@ CalliopeEngine::CalliopeEngine(double fs, double fOS)
 #if FORTE_THREADS
   for (Voice &v : pool) v.lines.assign(lineMax, 0.0);
 #endif
-  wall.fill(T_HOT);
+  wall.fill(tHot());
 }
 
 double CalliopeEngine::rand() { // xorshift32: seeded, so renders repeat exactly
@@ -123,19 +123,13 @@ void CalliopeEngine::configure(uint32_t s, bool tr, bool st) {
   for (int i = 0; i < NOISE_N; i++) noise[i] = rand();
 }
 
-double CalliopeEngine::jetOf(double p0) const {
-  if (p0 <= P_A) return 0;
+CalliopeEngine::Jet CalliopeEngine::jetOf(double p0) const {
+  if (p0 <= P_A) return {};
   const double x = std::sqrt(p0 - P_A) / uStep;
   const int i = std::min(TABLE_N - 1, (int)x);
   const double f = std::min(1.0, x - i);
-  return jetT[i] + f * (jetT[i + 1] - jetT[i]);
-}
-double CalliopeEngine::fluxOf(double p0) const {
-  if (p0 <= P_A) return 0;
-  const double x = std::sqrt(p0 - P_A) / uStep;
-  const int i = std::min(TABLE_N - 1, (int)x);
-  const double f = std::min(1.0, x - i);
-  return fluxT[i] + f * (fluxT[i + 1] - fluxT[i]);
+  const auto at = [&](const std::array<double, TABLE_N + 1> &t) { return t[i] + f * (t[i + 1] - t[i]); };
+  return {at(jetT), at(reachT), at(fluxT)};
 }
 
 bool CalliopeEngine::offer(const double *packed, int n) {
@@ -180,7 +174,7 @@ void CalliopeEngine::setParams(const double *v) {
   }
   if (P[p::start] != startWas) { // the bells start over: warm, or at the air's temperature
     startWas = P[p::start];
-    wall.fill((int)P[p::start] == start_::cold ? T_0C + P[p::airTemp] : T_HOT);
+    wall.fill((int)P[p::start] == start_::cold ? T_0C + P[p::airTemp] : tHot());
   }
   if (!started) { // the boiler at its pressure, the manifold at the steam's, before the first note
     started = true;
@@ -357,16 +351,16 @@ void CalliopeEngine::bend(double value) {
   bendTo = std::pow(2.0, std::clamp(value, -1.0, 1.0) * kBendSemitones / 12);
 }
 
-// Every bell's wall, a block at a time: blowing, it warms towards the steam's temperature; resting,
-// it cools towards what the manifold keeps it at.
+// Every bell's wall, a block at a time: blowing, it warms towards the dew point of what its jet brings
+// it, where steam stops condensing on it; resting, it cools towards what the manifold keeps it at.
 void CalliopeEngine::warmWalls(double dt) {
-  const double t = P[p::wall], Ta = T_0C + P[p::airTemp], Trest = Ta + P[p::held] * (T_HOT - Ta);
+  const double t = P[p::wall], Ta = T_0C + P[p::airTemp], hot = tHot(), Trest = Ta + P[p::held] * (hot - Ta);
   const double kW = 1 - std::exp(-dt / warmTime(t)), kC = 1 - std::exp(-dt / coolTime(t));
   std::array<bool, 128> blowing{};
   for (int i = 0; i < nVoices; i++) { const Voice *v = voices[i]; if (!v->dead && v->lift > BLOW && v->pSlit > 0) blowing[v->key] = true; }
   for (int k = 0; k < 128; k++) {
     double &T = wall[k];
-    if (blowing[k]) T += (std::max(T_HOT, T) - T) * kW;
+    if (blowing[k]) T += (std::max(hot, T) - T) * kW;
     else T += (Trest - T) * kC;
   }
 }
@@ -449,9 +443,10 @@ void CalliopeEngine::processBlock(float *L, float *R, int n) {
       const Whistle &w = v->models->w;
       // the valve's port and the slit in series: the slit's pressure; the steam's jet and its draw
       const double ps = gauge * slitShare(s), p0 = P_A + ps;
-      const double Ux = jetOf(p0), Ue = Ux * (w.Ue / w.Ux);
-      v->pSlit = ps; v->Ux = Ux; v->Ue = Ue;
-      drawn += CD_SLIT * w.slit * fluxOf(p0);
+      const Jet jet = jetOf(p0);
+      const double Ue = w.Ue * jet.reach;
+      v->pSlit = ps; v->Ux = jet.speed; v->Ue = Ue;
+      drawn += CD_SLIT * w.slit * jet.flux;
       const double Uj = Ue / v->rGas, iU = Uj > 0 ? 1 / Uj : 0; // in the bell's own time: a bend scales the whistle whole, its cut-up with its bell, so the jet keeps its voicing
       q.foot = ps; q.Uj = Uj;
       double s1 = 0, s2a = 0, s2b = 0, s4[4] = {0, 0, 0, 0};
@@ -547,7 +542,7 @@ void CalliopeEngine::postView() {
   s.type = msg::state;
   s.key = (int16_t)focusKey;
   const Voice *f = focusKey ? byKey[focusKey] : nullptr;
-  const double Tw = focusKey ? wall[focusKey] : T_HOT, x = bellSteam(Tw), c = bellSound(Tw);
+  const double Tw = focusKey ? wall[focusKey] : tHot(), x = bellSteam(Tw), c = bellSound(Tw);
   const double th = f && f->models ? thetaAt(f->models->pipe, f->Ue, f->rGas) : 0;
   const double v[20] = {pb, pm, pr, sumIn / N, sumDraw / N, sumFire / N, store, P_A + std::min(P[p::pressure], P[p::boiler]), P_A + P[p::boiler], (double)voiceCountNow(),
                         f ? f->lift : 0, f ? f->pSlit : 0, f ? f->Ux : 0, f ? f->Ue : 0, th, celsius(Tw), x, c, 1200 * std::log2(c / cHot()), f ? f->pipe.Uj : 0};

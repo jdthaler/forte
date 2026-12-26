@@ -48,7 +48,8 @@ struct Tube {
 
 // One reed, designed for the frequency it should sound.
 struct Reed {
-  double f0 = 0;          // the note it sounds (Hz)
+  double f0 = 0;          // the note it is cut for (Hz)
+  double rate = 1;        // how much faster it is run to sound its key's own note, between two notes of the table
   double fNat = 0;        // the tongue's own frequency, cut so that it sounds f0 in its tube
   double L = 0, b = 0, h = 0, M = 0; // tongue: length, width, thickness (m), tip weight (kg)
   double m = 0, k = 0, S = 0;        // modal mass, stiffness, pressure area (the tip as coordinate)
@@ -61,6 +62,10 @@ struct Reed {
   double gain = 1;        // the voicer's regulation: its sound's level, so that the treble speaks out
   Tube tube;              // shallot + resonator
 };
+
+// The tube as the engine can step it: a cylinder shorter than `cell` (what sound crosses in a step),
+// before the last, is put together with its neighbour nearest in area, keeping length and volume.
+Tube onGrid(Tube t, double cell);
 
 // The reeds' design, from the note they sound.
 double tongueThickness(double f0, double thick);
@@ -79,7 +84,8 @@ double tuneRatio(double f0, int shape);
 // the bellows weighted to P0, sounds from its note; the engine runs it that much slower.
 double voicingCents(double f0, const Voicing &v, double P0);
 double tuneOffset(double f0, int shape);
-// Design for a key and rank, tuned: the key's frequency in the keyboard's tuning.
+// Design for a key and rank, tuned: the reed of the tuning table's note nearest the key's frequency in
+// the keyboard's tuning, and the rate it runs at to sound it.
 void designKey(int key, int rank, const Voicing &v, const Tuning &tuning, Reed &out);
 double rankFreq(int key, int rank, const Tuning &tuning);
 
@@ -94,8 +100,33 @@ double gapArea(double q, double h0, double bs, double Ls);
 std::complex<double> inputImpedance(const Tube &t, double f, bool lossless = false);
 // The tube's first impedance peak (Hz) above fLo, from its lossless transfer matrix.
 double firstPeak(const Tube &t, double fLo, double fHi);
-// The radiating end's correction (m), 0.61 × its radius.
+// The radiating end's correction (m), 0.61 × its radius: Levine & Schwinger's at low frequencies.
 double endCorrection(const Tube &t);
+
+// The open end: what an unflanged pipe of radius a sends back of a wave reaching its mouth, after
+// Levine & Schwinger (1948), whose |R| falls as 1 − (ka)²/2 and whose end correction starts at 0.6133 a.
+// Two real poles, at ka = 1.08 and 4.35, and the numerator of second order that gives those three (no
+// loss at ka = 0, the correction and the curvature) follow their exact curve up to ka = 2 within 0.013
+// in |R| and 0.006 a in the correction.
+constexpr double LS_END = 0.6133, LS_POLE[2] = {1.08, 4.35};
+// The reflection at ka (its phase the end correction's), R = −N(j ka)/D(j ka).
+std::complex<double> openEnd(double ka);
+// The same end in steps of h, for the engine: x = a/(c h), the poles kept (e^(−1.08/x), e^(−4.35/x)) and
+// the numerator found from the same three conditions in the discrete time, so that they hold at any
+// rate. It delays the wave by its own end correction, 2 × 0.6133 x steps there and back, and by `extra`
+// steps (−0.2 to 0.6) of a tube's fraction besides. Never more than it is given: |R| ≤ 1 everywhere.
+struct EndFilter {
+  double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, s1 = 0, s2 = 0;
+  void design(double x, double extra = 0);
+  void reset() { s1 = s2 = 0; }
+  // the wave sent back, for the wave arriving
+  double tick(double x) {
+    const double y = b0 * x + s1;
+    s1 = b1 * x - a1 * y + s2;
+    s2 = b2 * x - a2 * y;
+    return -y;
+  }
+};
 
 // The wind.
 constexpr double V_BELLOWS = 0.020;  // m³: each of the two wedge bellows, full

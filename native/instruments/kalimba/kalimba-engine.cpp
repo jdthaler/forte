@@ -11,7 +11,7 @@ namespace {
 // Press: a full press holds the fundamental at HOLD times the swing the hardest pluck gives it (the
 // tine swings in proportion to the velocity), however hard it was plucked
 constexpr double HOLD = 1;
-constexpr double OUT = 0.5;
+constexpr double OUT = 0.4;
 constexpr double BEND_T = 0.02; // s: a note's own bend glides as the instruments that bend glide theirs
 constexpr double CAP_PA = 0.8;
 constexpr double FINGER_T60 = 0.3, GRAB_T60 = 0.008; // a fingertip on a tine; the thumb catching it to pluck again
@@ -279,6 +279,8 @@ void KalimbaEngine::process(float *L, float *R, int n) {
     L[i] = R[i] = out;
   }
   body.settle();
+  // an overtone is gone seconds before its tine's fundamental: at rest, not on into subnormal numbers (forte/settle.h)
+  for (Voice &v : voices) for (int m = 0; m < v.count; m++) forte::settle(v.modes[m].y1, v.modes[m].y2);
   // voices that have died away (−100 dB from their pluck, or Quality's floor), in place
   std::erase_if(voices, [](const Voice &v) {
     double s = 0;

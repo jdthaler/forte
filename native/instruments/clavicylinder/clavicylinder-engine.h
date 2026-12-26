@@ -10,6 +10,8 @@
 //      otherwise slips at the speed that solves the friction law (safeguarded Newton);
 //   3. the pad's spring and damper push the bar's modes;
 //   4. output: what each mode passes through the cords to the key and the soundboard.
+// The finger on each key feels its bar swing, and eases off as it comes to the loudness asked
+// (force, asked and run below), a player's part that Chladni describes (§71).
 // The cylinder: a flywheel kept going by the foot, slowed by every bar that drags on it.
 //
 // One voice per key, from a fixed pool; a key's bar is built at its note-on (closed forms, no
@@ -68,6 +70,7 @@ class ClavicylinderEngine : public Engine {
     double x = 0, u = 0;     // the pad: displacement and velocity along the rub
     double slip = 0, F = 0;  // slip speed and friction force (on the pad, along the rub)
     double knock = 0, knockDecay = 0; // a key's knock on the glass: the pulse of normal force (N), and its decay a sample
+    double swing = 0; // the rubbed point's mean square speed, as the finger feels it (m²/s²)
     double peak = 0, sticks = 0;
     int quiet = 0;
     double pl = 0, pr = 0;
@@ -90,6 +93,7 @@ class ClavicylinderEngine : public Engine {
  private:
   void start(Voice &v, int key);
   double force(const Voice &v) const;
+  double asked(const Voice &v) const;
   void run(float *L, float *R, int n);
   void report();
 

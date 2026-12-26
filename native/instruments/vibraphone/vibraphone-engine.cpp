@@ -11,7 +11,7 @@ namespace forte::vibraphone {
 
 using std::numbers::pi;
 
-constexpr double OUT = 0.034;       // output units per m³/s² of volume acceleration
+constexpr double OUT = 0.0238;      // output units per m³/s² of volume acceleration
 constexpr int MAX_VOICES = 16;      // bars sounding at once; the quietest older one fades out beyond this
 constexpr double FADE = 0.03;       // s: a stolen voice fades out over this
 constexpr double YOUNG = 0.05;      // s: a voice this young is never stolen

@@ -29,10 +29,10 @@ The finger stays put while the glass turns, so those axes sweep past it: the bow
   {
     title: 'How hard to press',
     views: ['Under the finger', 'Spectrum'],
-    play: [note('C5', { dur: 9 }), { at: 0, set: { press: 0.5 } }, { at: 2, set: { press: 3 } }, { at: 4, set: { press: 8 } }, { at: 6.5, set: { press: 18 } }],
+    play: [note('C5', { dur: 6.3 }), { at: 0, set: { press: 0.5 } }, { at: 2, set: { press: 3 } }, { at: 4, set: { press: 8 } }, { at: 6.4, set: { press: 10 } }, note('F3', { at: 6.5, dur: 2.5 })],
     text: `One note while the finger presses harder and harder. Too light, and the skin only slides: a whisper of its ridges. Past a **threshold** it grips, and the slip speed (the view) goes flat on zero between slips: stick–slip, and the bowl swells.
 
-Pressed very hard, the stick–slip locks onto a higher family of the bowl’s modes and the skin **squeals**, near 7 kHz.`,
+Last, a big bowl pressed harder still. It never sounds its own note, F3: the stick–slip locks onto the next family of its modes and the skin **squeals**, an octave and a half higher.`,
   },
   {
     title: 'Water in the bowl',

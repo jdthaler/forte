@@ -28,9 +28,9 @@ inline const FormatSegment kFormat_unison[] = {{kNoLimit, "", " ¢ apart", 1, 0,
 inline const FormatSegment kFormat_eta[] = {{kNoLimit, "", "", 1, 0, 1, false, true, false, false}};
 inline const FormatSegment kFormat_strike[] = {{kNoLimit, "", " % of the height above the lip", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_gap[] = {{kNoLimit, "", " mm", 1000, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_ball[] = {{kNoLimit, "", " mm across", 2000, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_ball[] = {{kNoLimit, "", " mm across at c²", 2000, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_thread[] = {{kNoLimit, "", " cm", 100, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_bounce[] = {{kNoLimit, "", " of its speed", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_bounce[] = {{kNoLimit, "", " of its speed, off a solid block", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_travel[] = {{9.999999999999998, "", " ms at velocity 0.7", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms at velocity 0.7", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_leverGap[] = {{0, "on the earthed rod", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " mm short of the earthed rod", 1000, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_crack[] = {{0, "silent", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % of each spark’s energy", 100, 0, 2, false, false, false, false}};
@@ -59,7 +59,7 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"globe", "The globe", "Electricity", ParamKind::continuous, 0, 0.000002, 3e-7, 1e-8, false, true, nullptr, 0, kFormat_globe, 2},
+  {"globe", "The globe", "Electricity", ParamKind::continuous, 0, 0.000002, 0.0000015, 1e-8, false, true, nullptr, 0, kFormat_globe, 2},
   {"limit", "Conductor’s limit", "Electricity", ParamKind::continuous, 3000, 20000, 14000, 100, false, true, nullptr, 0, kFormat_limit, 1},
   {"jar", "Leyden jar", "Electricity", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"leak", "Charge holds for", "Electricity", ParamKind::continuous, 2, 3600, 600, 0, true, false, nullptr, 0, kFormat_leak, 1},
@@ -69,11 +69,11 @@ inline const ParamInfo kParams[p::count] = {
   {"gap", "Gap to each bell", "Clappers", ParamKind::continuous, 0.0022558, 0.011279, 0.0056395, 0.0001, false, false, nullptr, 0, kFormat_gap, 1},
   {"ball", "Clapper’s radius", "Clappers", ParamKind::continuous, 0.0015, 0.006, 0.003, 0.0001, false, false, nullptr, 0, kFormat_ball, 1},
   {"thread", "Silk thread", "Clappers", ParamKind::continuous, 0.03, 0.4, 0.1, 0.005, false, false, nullptr, 0, kFormat_thread, 1},
-  {"bounce", "Bounce", "Clappers", ParamKind::continuous, 0.1, 0.9, 0.5, 0.01, false, false, nullptr, 0, kFormat_bounce, 1},
+  {"bounce", "Bounce", "Clappers", ParamKind::continuous, 0.1, 0.9, 0.9, 0.01, false, false, nullptr, 0, kFormat_bounce, 1},
   {"travel", "Key: the lever’s travel", "Keys", ParamKind::continuous, 2, 200, 12, 0, true, false, nullptr, 0, kFormat_travel, 2},
   {"leverGap", "Lever: stops short of earth", "Keys", ParamKind::continuous, 0, 0.006, 0, 0.0001, false, false, nullptr, 0, kFormat_leverGap, 2},
   {"fullRange", "Full range (A0–C8)", "Keys", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"crack", "Spark crack", "Listening", ParamKind::continuous, 0, 0.01, 0.001, 0.0001, false, false, nullptr, 0, kFormat_crack, 2},
+  {"crack", "Spark crack", "Listening", ParamKind::continuous, 0, 0.01, 0.0005, 0.0001, false, false, nullptr, 0, kFormat_crack, 2},
   {"room", "Room (salon)", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -99,18 +99,18 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::pressOn, 0}, {p::eta, 0.00005}, {p::bounce, 0.85}, {p::ball, 0.0015}, {p::crack, 0}, {p::strike, 0.2}, {p::unison, 8}, {p::room, 0.5}, {p::venue, 4}};
+inline const PresetValue kPreset1[] = {{p::pressOn, 0}, {p::eta, 0.00005}, {p::ball, 0.0015}, {p::crack, 0}, {p::strike, 0.2}, {p::unison, 8}, {p::room, 0.5}, {p::venue, 4}};
 inline const PresetValue kPreset2[] = {{p::pressOn, 0}, {p::crack, 0}, {p::strike, 0.3}, {p::eta, 0.00012}, {p::limit, 10500}, {p::unison, 1.5}, {p::ball, 0.0024}};
-inline const PresetValue kPreset3[] = {{p::pressOn, 0}, {p::fullRange, 1}, {p::ball, 0.0045}, {p::limit, 17000}, {p::eta, 0.00015}, {p::crack, 0.0003}};
-inline const PresetValue kPreset4[] = {{p::pressOn, 0}, {p::fullRange, 1}, {p::ball, 0.006}, {p::limit, 18000}, {p::bounce, 0.6}, {p::unison, 6}};
-inline const PresetValue kPreset5[] = {{p::pressOn, 0}, {p::unison, 20}, {p::eta, 0.0001}, {p::limit, 16500}, {p::bounce, 0.7}};
-inline const PresetValue kPreset6[] = {{p::pressOn, 0}, {p::eta, 0.002}, {p::bounce, 0.8}, {p::limit, 17000}, {p::strike, 0}, {p::ball, 0.0025}};
-inline const PresetValue kPreset7[] = {{p::pressOn, 0}, {p::globe, 0.000001}, {p::limit, 16800}, {p::crack, 0.006}, {p::unison, 20}};
-inline const PresetValue kPreset8[] = {{p::pressOn, 0}, {p::globe, 5e-8}, {p::leak, 60}, {p::limit, 9000}, {p::unison, 20}, {p::crack, 0.003}};
-inline const PresetValue kPreset9[] = {{p::pressOn, 0}, {p::globe, 1e-8}, {p::limit, 4400}, {p::ball, 0.002}, {p::thread, 0.4}, {p::gap, 0.0112558}, {p::eta, 0.00006}, {p::strike, 0}, {p::unison, 0}, {p::crack, 0}};
+inline const PresetValue kPreset3[] = {{p::pressOn, 0}, {p::fullRange, 1}, {p::ball, 0.0035}, {p::limit, 15500}, {p::eta, 0.00015}, {p::crack, 0.0002}};
+inline const PresetValue kPreset4[] = {{p::pressOn, 0}, {p::fullRange, 1}, {p::ball, 0.005}, {p::limit, 16000}, {p::unison, 6}};
+inline const PresetValue kPreset5[] = {{p::pressOn, 0}, {p::unison, 20}, {p::eta, 0.0001}, {p::limit, 16500}};
+inline const PresetValue kPreset6[] = {{p::pressOn, 0}, {p::eta, 0.002}, {p::limit, 17000}, {p::strike, 0}, {p::ball, 0.0025}};
+inline const PresetValue kPreset7[] = {{p::pressOn, 0}, {p::globe, 0.000002}, {p::limit, 16800}, {p::crack, 0.003}, {p::unison, 20}};
+inline const PresetValue kPreset8[] = {{p::pressOn, 0}, {p::globe, 5e-8}, {p::leak, 60}, {p::limit, 9000}, {p::unison, 20}, {p::crack, 0.0015}};
+inline const PresetValue kPreset9[] = {{p::pressOn, 0}, {p::globe, 1e-8}, {p::limit, 5000}, {p::ball, 0.002}, {p::thread, 0.4}, {p::gap, 0.0112558}, {p::eta, 0.00006}, {p::strike, 0}, {p::unison, 0}, {p::crack, 0}};
 inline const PresetValue kPreset10[] = {{p::pressOn, 0}, {p::globe, 0}};
 inline const PresetValue kPreset11[] = {{p::pressOn, 0}, {p::globe, 0}, {p::jar, 1}};
-inline const PresetValue kPreset12[] = {{p::pressOn, 0}, {p::jar, 1}, {p::limit, 17000}, {p::globe, 0.000001}, {p::ball, 0.005}, {p::gap, 0.0078558}};
+inline const PresetValue kPreset12[] = {{p::pressOn, 0}, {p::jar, 1}, {p::limit, 17000}, {p::ball, 0.004}, {p::gap, 0.0078558}};
 inline const PresetValue kPreset13[] = {{p::pressOn, 0}, {p::leak, 4}, {p::globe, 1e-7}};
 inline const PresetValue kPreset14[] = {{p::pressOn, 0}, {p::limit, 7500}};
 inline const PresetValue kPreset15[] = {{p::pressOn, 0}, {p::limit, 17500}};
@@ -118,35 +118,35 @@ inline const PresetValue kPreset16[] = {{p::pressOn, 0}, {p::gap, 0.0033837}, {p
 inline const PresetValue kPreset17[] = {{p::pressOn, 0}, {p::gap, 0.011279}};
 inline const PresetValue kPreset18[] = {{p::pressOn, 0}, {p::ball, 0.005}};
 inline const PresetValue kPreset19[] = {{p::pressOn, 0}, {p::thread, 0.4}, {p::limit, 3000}};
-inline const PresetValue kPreset20[] = {{p::pressOn, 0}, {p::ball, 0.0015}, {p::bounce, 0.9}, {p::gap, 0.003}, {p::limit, 10000}, {p::eta, 0.0012}};
+inline const PresetValue kPreset20[] = {{p::pressOn, 0}, {p::ball, 0.0015}, {p::gap, 0.003}, {p::limit, 10000}, {p::eta, 0.0012}};
 inline const PresetValue kPreset21[] = {{p::pressOn, 0}, {p::unison, 0}};
 inline const PresetValue kPreset22[] = {{p::pressOn, 0}, {p::unison, 12}};
 inline const PresetValue kPreset23[] = {{p::pressOn, 0}, {p::strike, 0.45}, {p::crack, 0}};
-inline const PresetValue kPreset24[] = {{p::pressOn, 0}, {p::eta, 0.002}, {p::strike, 0}, {p::crack, 0.0003}};
+inline const PresetValue kPreset24[] = {{p::pressOn, 0}, {p::eta, 0.002}, {p::strike, 0}, {p::crack, 0.0002}};
 inline const PresetValue kPreset25[] = {{p::pressOn, 0}, {p::leverGap, 0.003}};
 inline const PresetValue kPreset26[] = {{p::pressOn, 0}, {p::gap, 0.011279}, {p::ball, 0.0045}, {p::thread, 0.4}, {p::bounce, 0.2}, {p::limit, 12000}};
-inline const PresetValue kPreset27[] = {{p::pressOn, 0}, {p::ball, 0.006}, {p::limit, 18000}, {p::bounce, 0.8}};
-inline const PresetValue kPreset28[] = {{p::pressOn, 0}, {p::gap, 0.0022558}, {p::ball, 0.0015}, {p::bounce, 0.9}, {p::limit, 8000}};
-inline const PresetValue kPreset29[] = {{p::pressOn, 0}, {p::limit, 4300}};
+inline const PresetValue kPreset27[] = {{p::pressOn, 0}, {p::ball, 0.0045}, {p::limit, 17500}};
+inline const PresetValue kPreset28[] = {{p::pressOn, 0}, {p::gap, 0.0022558}, {p::ball, 0.0015}, {p::limit, 8000}, {p::strike, 0.3}};
+inline const PresetValue kPreset29[] = {{p::pressOn, 0}, {p::limit, 4600}};
 inline const PresetValue kPreset30[] = {{p::pressOn, 0}, {p::bounce, 0.1}, {p::crack, 0}, {p::strike, 0.2}};
-inline const PresetValue kPreset31[] = {{p::pressOn, 0}, {p::eta, 0.002}, {p::crack, 0.006}, {p::strike, 0.35}};
-inline const PresetValue kPreset32[] = {{p::pressOn, 0}, {p::crack, 0.01}, {p::limit, 17500}, {p::strike, 0.4}, {p::eta, 0.0006}};
-inline const PresetValue kPreset33[] = {{p::pressOn, 0}, {p::globe, 0}, {p::limit, 20000}, {p::crack, 0.003}};
-inline const PresetValue kPreset34[] = {{p::pressOn, 0}, {p::limit, 20000}, {p::crack, 0.01}, {p::globe, 0.000002}};
+inline const PresetValue kPreset31[] = {{p::pressOn, 0}, {p::eta, 0.002}, {p::crack, 0.003}, {p::strike, 0.35}};
+inline const PresetValue kPreset32[] = {{p::pressOn, 0}, {p::crack, 0.005}, {p::limit, 17500}, {p::strike, 0.4}, {p::eta, 0.0006}};
+inline const PresetValue kPreset33[] = {{p::pressOn, 0}, {p::globe, 0}, {p::limit, 20000}, {p::gap, 0.0052}, {p::crack, 0.0015}};
+inline const PresetValue kPreset34[] = {{p::pressOn, 0}, {p::limit, 20000}, {p::gap, 0.0052}, {p::crack, 0.005}, {p::globe, 0.000002}};
 inline const Preset kPresets[] = {
   {"Delaborde’s clavecin, the globe kept turning", kPreset0, 1},
-  {"Shimmer: strokes that melt into one chord", kPreset1, 9},
+  {"Shimmer: strokes that melt into one chord", kPreset1, 8},
   {"Lullaby box: light clappers, no sparks", kPreset2, 7},
   {"The whole keyboard: great bells to tiny ones", kPreset3, 6},
-  {"Electric carillon: big clappers, bells below c²", kPreset4, 6},
-  {"Fairground: bells a fifth of a semitone apart", kPreset5, 5},
-  {"Alarm bell: dry, quick and urgent", kPreset6, 6},
+  {"Electric carillon: big clappers, bells below c²", kPreset4, 5},
+  {"Fairground: bells a fifth of a semitone apart", kPreset5, 4},
+  {"Alarm bell: dry, quick and urgent", kPreset6, 5},
   {"Franklin’s house bells (1752): a thundercloud", kPreset7, 5},
   {"Franklin’s bells under a passing dark cloud", kPreset8, 6},
   {"The Oxford Electric Bell (1840): slow taps", kPreset9, 10},
   {"Charged once, then played: it runs down", kPreset10, 2},
   {"Leyden jar, charged once: it lasts for minutes", kPreset11, 3},
-  {"Leyden jar and heavy clappers: loud and lasting", kPreset12, 6},
+  {"Leyden jar and heavy clappers: loud and lasting", kPreset12, 5},
   {"A damp day: the charge leaks away", kPreset13, 3},
   {"Low charge: slow, soft strokes", kPreset14, 2},
   {"Charged high: brisk strokes, louder sparks", kPreset15, 2},
@@ -154,21 +154,21 @@ inline const Preset kPresets[] = {
   {"Wide gaps: a slow tremolo", kPreset17, 2},
   {"Heavy clappers: slower, harder strokes", kPreset18, 2},
   {"Long silk threads: stirring on the faintest charge", kPreset19, 3},
-  {"Cicadas: tiny clappers on a short leash", kPreset20, 6},
+  {"Cicadas: tiny clappers on a short leash", kPreset20, 5},
   {"Bells in perfect unison", kPreset21, 2},
   {"Bells a little apart: a wavering unison", kPreset22, 2},
-  {"Struck near the crown: a softer, purer ting", kPreset23, 3},
+  {"Struck high on the bowl: quicker, glassier strokes", kPreset23, 3},
   {"Dull metal: each stroke a separate tick", kPreset24, 4},
   {"Levers short of earth: a tremolo that tires and revives", kPreset25, 2},
   {"Three strokes a second: count them", kPreset26, 6},
-  {"Big clappers, full charge: nine blows a second", kPreset27, 4},
-  {"67 strokes a second: the tremolo growls", kPreset28, 5},
+  {"Big clappers, full charge: nine blows a second", kPreset27, 3},
+  {"Nearly sixty strokes a second: the tremolo growls", kPreset28, 5},
   {"Just past 4 kV: the clappers barely stir", kPreset29, 2},
   {"Clappers that hardly bounce: soft, even taps", kPreset30, 4},
   {"Dull bells, loud sparks: ticks in the dark", kPreset31, 4},
   {"Spark first, bell second", kPreset32, 5},
-  {"One great charge: sparks, then the bells wake", kPreset33, 4},
-  {"Past 18.5 kV: sparks jump, the bells fall silent", kPreset34, 4},
+  {"One great charge: sparks, then the bells wake", kPreset33, 5},
+  {"Past 18.5 kV: sparks jump, the bells fall silent", kPreset34, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::globe}, {109, p::limit}, {111, p::gap}, {113, p::leverGap}, {114, p::unison}};
@@ -193,7 +193,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .modWheel = p::globe, .modWheelMax = 0.000002,
     .slide = p::leverGap, .slideMax = 0.0035, .slideMin = 0.0035,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -3.5},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 0},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

@@ -25,7 +25,11 @@
 // positive above ωτ = 2w√(K/R₀ − 1): the arc's upper limit.
 //
 // The sound: the column expands with the heat put into it, so it radiates as a small
-// thermophone, p(r, t) = (γ − 1)/(4π c² r) · dP/dt, with P = u·i.
+// thermophone, p(r, t) = (γ − 1)/(4π c² r) · dQ/dt, with Q the part of the power u·i that heats
+// the column (columnPower: the rest heats the carbons' ends).
+//
+// Hissing: past I_h (arc_hiss_current) the voltage falls to a value that no longer depends on
+// the current (hissingV), so the arc has no falling curve left and cannot sing.
 
 import { TUNING_KEEP } from '../../shared/tuning.js';
 
@@ -36,7 +40,13 @@ const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B�
 export const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 
 // Ayrton's constants for solid carbons (positive 11 mm, negative 9 mm), V = a + b·l + (c + d·l)/I.
+// (The Electric Arc, 1902, eq. 3, p. 184)
 export const AYRTON = { a: 38.88, b: 2.074, c: 11.66, d: 10.54 }; // V, V/mm, W (V·A), W/mm
+// The watts that heat the gas between the carbons, b·l·I + e·l (her p. 371).
+export const COLUMN_E = 7.44; // W/mm
+export const columnPower = (I, l) => l * (AYRTON.b * I + COLUMN_E);
+// A hissing arc's voltage, whatever its current (her eq. 20, p. 284).
+export const hissingV = (l) => 29.25 + 2.75 * l;
 // The supply: 220 V DC mains through a rheostat (set for the arc current) and a large choke.
 export const SUPPLY = { E: 220, Lb: 0.5 };
 // Air at 20 °C, for the thermophone.

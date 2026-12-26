@@ -36,6 +36,11 @@ constexpr double PLATE_Q = 3, HOLE_Q = 15;
 constexpr int MAX_MODES = 10;          // a tine's modes (those above F_MAX are not played)
 constexpr double F_MAX = 18000;
 constexpr double F_REF = 261.6255653005986; // C4: the Ring time is the fundamental's here
+// Losses, fitted to recordings rather than derived (README). With Damping vs frequency at d,
+// fundamentals decay as f1^d from tine to tine, and the modes of one tine as
+// (f/f1)^(OVERTONE_LOSS d): 1.68 at the default 0.8, where the first overtones of two recorded
+// kalimbas give 1.76 and 1.61. At d = 0 every mode of every tine rings as long as C4's.
+constexpr double OVERTONE_LOSS = 2.1;
 
 // The tine's shape for back/front ratio r, in units of the front length: βL of each mode (L the
 // front length) and its shape over ξ in [−r, 1] (−r the clamp, 0 the bridge, 1 the tip),

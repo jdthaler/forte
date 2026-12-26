@@ -358,20 +358,20 @@ void modeLoss(Gong &g, const double *P) {
   for (int i = 0; i < g.Nv; i++) {
     const double w = S.Om[i] * w0, f = w / TAU;
     const double wt = w * tth, th = (P[p::thermal] * Delta * w * tth) / (1 + wt * wt);
-    const double srad = radiationEfficiency(f / fc, (2 * AIR.c) / (a * fc), (w * a) / AIR.c);
-    const double rad = P[p::radiation] * ((AIR.rho * AIR.c) / (mat.rho * h * w)) * srad;
+    const double srad = radiationEfficiency(f / fc, (2 * AIR.c) / (a * fc), (w * a) / AIR.c, !S.spec.bc);
+    const double rad = P[p::radiation] * ((2 * AIR.rho * AIR.c) / (mat.rho * h * w)) * srad; // (both faces)
     g.loss[i] = {f, th, rad, srad, P[p::eta], 0.5 * w * (P[p::eta] + th + rad)};
     g.sigma[i] = g.loss[i].sigma;
   }
 }
 
-double radiationEfficiency(double x, double pc, double ka) {
-  const double small = (ka * ka) / (1 + ka * ka);
+double radiationEfficiency(double x, double pc, double ka, bool freeRim) {
+  const double small = (ka * ka) / (1 + ka * ka), rim = x >= 1 ? 1 : freeRim ? 0.1 + 0.9 * x * x : 2 - x * x;
   if (x < 0.98) {
     const double al = std::sqrt(x);
-    return small * std::min(2.0, (pc / (pi * pi)) * (((1 - al * al) * std::log((1 + al) / (1 - al)) + 2 * al) / std::pow(1 - al * al, 1.5)));
+    return small * rim * std::min(2.0, (pc / (4 * pi * pi)) * (((1 - al * al) * std::log((1 + al) / (1 - al)) + 2 * al) / std::pow(1 - al * al, 1.5)));
   }
-  return small * std::min(2.0, 1 / std::sqrt(std::max(1e-3, 1 - 1 / std::max(x, 1.001))));
+  return small * rim * std::min(2.0, 1 / std::sqrt(std::max(1e-3, 1 - 1 / std::max(x, 1.001))));
 }
 
 Mallet mallet(const Gong &g, const double *P, double vel) {
