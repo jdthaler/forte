@@ -94,7 +94,6 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
 dl.info, #info { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
 dl.info dt, #info dt { color: var(--muted); }
 dl.info dd, #info dd { margin: 0; }
-#info-card { overflow: auto; }
 table.modes, #modes { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 table.modes th, table.modes td, #modes th, #modes td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
 table.modes th, #modes th { color: var(--muted); font-weight: 500; }

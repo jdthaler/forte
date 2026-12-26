@@ -188,14 +188,13 @@ animate(() => {
   ctx.setLineDash([5, 4]); ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.4;
   for (const sgn of [1, -1]) { ctx.beginPath(); for (let i = 0; i <= 200; i++) { const tt = t0 + (i / 200) * (T - t0), e = sgn * A * Math.exp(-wave.b * (tt - t0)); if (i) ctx.lineTo(Xt(tt), Yp(e)); else ctx.moveTo(Xt(tt), Yp(e)); } ctx.stroke(); }
   ctx.setLineDash([]); ctx.lineWidth = 1;
-  // readout
-  // readout (as text under the canvas, so it wraps rather than covering the ring)
+  // the numbers behind the view's ⓘ
   if (wave.count !== shownCount || wave.frame !== shownFrame) {
     shownCount = wave.count; shownFrame = wave.frame;
     const fm = measuredFreq(x, wave.dt), t60 = 6.91 / wave.b, dv = wave.dvis < 1e-3 ? wave.dvis.toExponential(1) : wave.dvis.toFixed(4);
-    $('#wave-info').innerHTML = `<span>R ${(1000 * wave.R).toFixed(2)} mm · κ ${wave.kappa.toFixed(3)}</span> · <span>f ${wave.fd.toFixed(1)} Hz at release (model)${fm ? `, ${fm.toFixed(1)} Hz over the ring (engine)` : ''}</span> · `
-      + `<span>δ ${wave.delta.toFixed(4)} = ${wave.dth.toFixed(4)} heat + ${wave.drad.toFixed(4)} radiation + ${dv} viscosity</span> · `
-      + `<span>Q ${(1 / wave.delta).toFixed(0)} · T₆₀ ${t60 < 0.1 ? (t60 * 1000).toFixed(1) + ' ms' : t60.toFixed(2) + ' s'}</span> · <span>rising ${(wave.U * 100).toFixed(wave.U < 0.01 ? 2 : 0)} cm/s</span>`;
+    $('#wave-info').innerHTML = `<span>R ${(1000 * wave.R).toFixed(2)} mm · κ ${wave.kappa.toFixed(3)}</span><span>f ${wave.fd.toFixed(1)} Hz at release (model)${fm ? `, ${fm.toFixed(1)} Hz over the ring (engine)` : ''}</span>`
+      + `<span>δ ${wave.delta.toFixed(4)} = ${wave.dth.toFixed(4)} heat + ${wave.drad.toFixed(4)} radiation + ${dv} viscosity</span>`
+      + `<span>Q ${(1 / wave.delta).toFixed(0)} · T₆₀ ${t60 < 0.1 ? (t60 * 1000).toFixed(1) + ' ms' : t60.toFixed(2) + ' s'}</span><span>rising ${(wave.U * 100).toFixed(wave.U < 0.01 ? 2 : 0)} cm/s</span>`;
   }
   $('#wave-key').textContent = noteName(wave.key);
   $('#wave-read').textContent = `${(1000 * T).toFixed(0)} ms shown`;

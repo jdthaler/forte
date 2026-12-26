@@ -107,7 +107,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `rise-sysex.js` | the RISE's settings over SysEx, as ROLI Dashboard reads and writes them (the protocol [GRAB](https://github.com/demixme/GRAB) decoded): the identify message and its reply parsed, one setting's `3D` message, the MIDI-mode, Press, octave and transpose RPNs and NRPNs, and `forForte()`, what *Set up for Forte* sends. Bytes only: `rise.js` does the sending. |
 | `mpe.js` | MPE (MIDI Polyphonic Expression), message for message as the plugins' `forte/mpe.h`: zones from the MPE Configuration Message, member channels' bend (±48 semitones unless RPN 0 says otherwise), pressure and CC74, the Auto/On/Off mode, and `bendRatio`, a note's bend along the keyboard's tuning. |
 | `focus.js` | who gets a key press: a control reached with Tab keeps the keys it uses (Space ticks a stop, arrows move a slider); one last touched with the mouse or a finger hands them back to the instrument. Every page's key handler asks `controlOwns(e)` first. After a click or a change, `unfocus(el)` lets go of the focus only if the pointer gave it: a control reached with Tab keeps it, so Tab goes on to the next one and a screen reader keeps its place. |
-| `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be an element (a view's `.caption`): the window follows it as the page rewrites it. |
+| `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be elements (a view's `.caption` and `.details`): they move into the window while it is open, so the page goes on writing to them, and back when it closes. |
 | `tour.js` | the guided tour of an instrument's physics: *Tour* in the header, before How it works, and the card that steps through `<slug>-tour.js` ("The guided tour", below) |
 | `backing.js` | **PI Requests**: a 1980s home keyboard's rhythm box and auto-accompaniment (preset rhythms, Start, Synchro, Fill in, tempo, bass and chords from the left hand's chord below middle C), in a group of its own after the instrument's. Page only: Web Audio nodes into the output's limiter, settings kept in the browser, in no preset or link, nothing in the plugins. A page calls `attachBacking(shell, { id, styles, about })` and passes its `onNoteOn` and `onPanic` on (`noteOn()`, `stop()`); ABRACADABRA and CUORE have it, with their experiments' own rhythms (the pulse tube, the Mediterranean). |
 | `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). A README too long to read through gets a `## Where to start` section near its top: the page then folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
@@ -581,7 +581,12 @@ changing one:
   one stacks them; a short last row stretches across. At first only the cards
   marked `data-perform` (one or two: `test/site-tests.mjs` checks) are on,
   and their toggles come first. A card's `.caption` waits behind an ⓘ in
-  its title, and opens in a small window beside the view (`shared/info.js`).
+  its title, and opens in a small window beside the view (`shared/info.js`),
+  with the view's numbers under it: its `.details`, a mode table, a string's
+  length and tension, whatever the picture is drawn from. They stay live
+  there while you play. A view is always a picture: text and tables are
+  never views of their own, and none sit under one (`test/site-tests.mjs`
+  checks); a legend, and a readout of a few words in the title, may.
 - **The Controls panel**, `#controls`. A card marked `data-control` is a
   control surface, not a view (the organ's drawbars and switches): it
   heads the panel, with a toggle of its own named by its `data-view`.
@@ -622,6 +627,10 @@ changing one:
 To fit in:
 - Give a card whose `<h2>` changes at runtime a stable name with
   `data-view="…"`.
+- Put what the numbers of a view are in a `<div class="details">`, last in
+  its card, under an `<h3>`: a `<table class="modes">`, a `<dl id="info">`,
+  or a `<div class="facts">` of `<span>`s, one to a line. Keep the readout in
+  the title (`.muted`) short enough for one line with two views abreast.
 - Mark the one or two views that best show the instrument playing with
   `data-perform` on their `.card`: they are the ones on at first. Draw them to
   read as pictures, and let their canvases stretch: a link's preview
@@ -659,7 +668,7 @@ To fit in:
   shown as a display equation, exactly as written. The `## Files` section
   is left out of the notes. `test/notes-tests.mjs` renders every README.
 - Keep the header to the standard buttons and pills: on a phone it has
-  to fit two rows. Wide tables scroll inside their card.
+  to fit two rows. Wide tables scroll inside their window.
 - Pages that don't use the shell set `data-space="Sustain"` on `<body>`
   (`data-space-mode="tap"` when Space toggles something, `"press"` when it does its work as
   it goes down, as the hurdy-gurdy's coup does, so that a tap doesn't keep it down) for the pedal

@@ -346,6 +346,22 @@ async function infoWindows(tab) {
   if (!last) return out;
   await tab.keyboard.press('Escape');
   if ((await tab.evaluate(INFO)).title) out.push('Escape doesn\'t close an explanation');
+  // a view's numbers (.details) are in its window, and back in the view, out of sight, once it closes
+  out.push(...await tab.evaluate(() => {
+    const bad = [];
+    for (const card of [...document.querySelectorAll('.forte-stage > .card')].filter((c) => c.checkVisibility() && c.querySelector('.details'))) {
+      const name = card.querySelector('h2').textContent, b = card.querySelector('.forte-info'), n = card.querySelectorAll('.details').length;
+      if (card.querySelector('.details').checkVisibility()) bad.push(`the numbers of ${name} show under its picture`);
+      b?.click();
+      const shown = [...document.querySelectorAll('.forte-info-pop .details')].filter((d) => d.checkVisibility());
+      if (shown.length !== n) bad.push(`the ⓘ of ${name} doesn't open its numbers`);
+      // (before a key is played some have none yet, and say so)
+      else if (shown.some((d) => ![...d.children].some((e) => e.tagName !== 'H3' && e.textContent.trim()))) bad.push(`the ⓘ of ${name} opens a heading with nothing under it`);
+      b?.click();
+      if (card.querySelectorAll('.details').length !== n) bad.push(`the numbers of ${name} don't go back when its ⓘ closes`);
+    }
+    return bad;
+  }));
   return out;
 }
 
@@ -519,9 +535,12 @@ async function viewPage(browser, url, page, size, at) {
     step('opening the instrument menu');
     if (await click('details.forte-switch > summary')) { step('measuring the open menu'); await sideways('menu open'); step('closing the menu'); await click('details.forte-switch > summary'); }
     step('opening Controls');
-    // (on a phone the bar's button scrolls to the controls and back, which takes a moment)
-    const still = async () => { for (let y = NaN, i = 0; i < 20; i++) { const now = await tab.evaluate(() => scrollY); if (now === y) return; y = now; await tab.waitForTimeout(100); } };
-    if (await click('.forte-more')) { await still(); await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); await still(); }
+    // (on a phone the bar's button scrolls to the controls and back: at once here, as for anyone who asks
+    // for less motion. A smooth scroll starts when the browser is ready, on a busy machine well after
+    // the click, and then moved the page under the next step)
+    await tab.emulateMedia({ reducedMotion: 'reduce' });
+    if (await click('.forte-more')) { await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); }
+    await tab.emulateMedia({ reducedMotion: null });
     step('opening explanations');
     if (counts.info) broken.push(...await infoWindows(tab));
     step('showing every control');

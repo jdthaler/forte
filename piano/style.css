@@ -135,7 +135,6 @@ input[type=range] {
 .tools { display: flex; gap: 8px; align-items: center; color: var(--muted); }
 .tools select { margin-left: 4px; }
 canvas { width: 100%; flex: 1; min-height: 0; display: block; }
-#section { flex: 0 0 110px; height: 110px; }
 .muted { color: var(--muted); }
 .caption { color: var(--muted); font-size: 11px; margin: -2px 0 4px; }
 

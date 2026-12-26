@@ -614,6 +614,19 @@ test('instrument pages keep their presets in the controls, for the header to tak
     assert.ok(html.includes('id="reset"'), `${i.id}: #reset`);
   }
 });
+test('every view is a picture: tables and lists of numbers wait behind its ⓘ (.details)', () => {
+  for (const i of [...ready, { id: 'docs/template' }]) {
+    const html = read(`${i.id}/index.html`), views = html.slice(html.indexOf('id="views"'), html.indexOf('</main>'));
+    for (const card of views.split(/(?=<div class="card")/).slice(1)) {
+      if (/^<div class="card"[^>]*data-control/.test(card)) continue;
+      const name = card.match(/data-view="([^"]*)"/)?.[1] ?? card.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+      assert.match(card, /<canvas/, `${i.id}: the view "${name}" has no picture: put it in the .details of the view it describes`);
+      const at = card.indexOf('<div class="details">'), shown = at < 0 ? card : card.slice(0, at);
+      assert.doesNotMatch(shown, /<(table|dl)\b|class="readout"/, `${i.id}: the view "${name}" shows numbers under its picture: put them in a .details, last in the card`);
+    }
+  }
+});
+
 test('instrument pages mark the one or two views that are on at first (data-perform)', () => {
   for (const i of [...ready, { id: 'docs/template' }]) {
     const n = (read(`${i.id}/index.html`).match(/<div class="card"[^>]* data-perform[\s>]/g) || []).length;

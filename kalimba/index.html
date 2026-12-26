@@ -60,14 +60,24 @@
         <div class="card" data-perform data-view="The tine">
           <div class="card-head"><h2>The tine of <b class="focus-name">C4</b></h2></div>
           <canvas id="tine"></canvas>
-          <div class="readout" id="tine-read"></div>
           <div class="caption">The steel tine side on, in slow motion: clamped at the left, resting on the bridge, free at the tip. The part behind the bridge moves too, and how long it is sets the overtones. The bright overtones die within moments, leaving the fundamental’s slow swing. Drag the thumb’s ring to pluck it elsewhere, and the bridge’s to change how much of the tine lies behind it.</div>
+          <div class="details">
+            <h3>The tine</h3>
+            <div class="facts" id="tine-read"></div>
+          </div>
+          <div class="details">
+            <h3>Modes of <b class="focus-name">C4</b></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-perform>
           <div class="card-head"><h2>The box</h2></div>
           <canvas id="box"></canvas>
-          <div class="readout" id="box-read"></div>
           <div class="caption">How much sound the box makes per newton on the bridge at each frequency (dB), with the tine’s modes as bars. The low hump is the air bouncing in the sound hole, the next the top’s first mode. Cover the hole (the mod wheel) and watch the air’s hump slide down and vanish.</div>
+          <div class="details">
+            <h3>The box</h3>
+            <div class="facts" id="box-read"></div>
+          </div>
         </div>
       </div>
       <div class="row">
@@ -79,10 +89,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the tine’s modes</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">Each pluck starts with a bright, out-of-tune overtone about five and a half times the note, which fades in a fraction of a second; the fundamental rings on. With the caps on, loud notes add a burst of rattle high up.</div>
-        </div>
-        <div class="card" data-view="Modes">
-          <div class="card-head"><h2>Modes of <b class="focus-name">C4</b></h2></div>
-          <table class="modes" id="modes"></table>
         </div>
       </div>
     </section>

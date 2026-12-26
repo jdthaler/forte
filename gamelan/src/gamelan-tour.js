@@ -13,7 +13,7 @@ Its overtones are a bar’s, at about 2.7 and 5.2 times the note and none of the
   },
   {
     title: 'Pélog and sléndro',
-    views: ['The gamelan', 'Mode table'],
+    views: ['The gamelan', 'Spectrum'],
     set: { ombak: 0 },
     play: [run('C4 D4 E4 F4 G4 A4 B4 C5', { step: 0.42, vel: 0.65 }), run('C#4 D#4 F#4 G#4 A#4 C#5', { at: 3.8, step: 0.5, vel: 0.65 })],
     text: `A gamelan comes in two sets of instruments in two scales that fit no twelve equal notes. **Pélog**, on the white keys, has seven unequal steps, small ones and two large; here it is the subset of nine equal steps an octave that Javanese gamelans lean to. **Sléndro**, on the black keys, has five nearly equal steps of about 240 ¢.
