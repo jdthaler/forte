@@ -35,7 +35,7 @@ It is **single-trigger**: it re-arms only when every key is up. The first phrase
   },
   {
     title: 'The scanner vibrato',
-    views: ['Spectrogram', 'Output'],
+    views: ['Vibrato scanner', 'Spectrogram'],
     set: { ...bars('888000000'), vib: 'off', leslie: 'bypass' },
     play: [chord('C4 E4 G4', { dur: 3 }), { at: 3, set: { vib: 'V3' } }, chord('C4 E4 G4', { at: 3.1, dur: 3 }), { at: 6.1, set: { vib: 'C3' } }, chord('C4 E4 G4', { at: 6.2, dur: 3 })],
     text: `Dry, then vibrato, then chorus. The signal runs down an **LC ladder**, an artificial transmission line, and a rotating capacitive scanner taps it ever further along and back: a delay that swings, so the pitch swings, about ±22 ¢ at V3. The ladder’s cutoff near 6 kHz darkens the tone a little.

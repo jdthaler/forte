@@ -1,6 +1,6 @@
 // make-previews.mjs — the picture and the words a shared link shows (in Messages, Slack, social
-// sites): for each ready instrument, <id>/preview.jpg, its page in Perform at 1200×630 with a
-// chord sounding and the page's buttons hidden, and the tags in its <head> (description, Open
+// sites): for each ready instrument, <id>/preview.jpg, its page at 1200×630 with a chord
+// sounding and the views alone above the keys, with no text in them and no buttons, and the tags in its <head> (description, Open
 // Graph, Twitter card) from its name and tagline in shared/registry.js; for the front page,
 // icons/preview.jpg and the same tags (its words are its own, kept as they are); and the same for
 // the credits (the front page's picture).
@@ -91,7 +91,12 @@ function serve() {
 // What a picture leaves out: the buttons, the bars of choices and the keys' letters, so the
 // views and the keys fill it; the site's address goes where the buttons were.
 const PICTURE_CSS = `
-  body > header .status, .forte-views-bar, .forte-controls-bar, .forte-kbbar, .k-label, .forte-caret { display: none !important; }
+  body > header .status, .forte-views-bar, .forte-controls-bar, #controls, .forte-kbbar, .k-label, .forte-caret,
+  .forte-about, #views .card :is(.card-head, .caption, .legend, .readout, .tabs, dl, table) { display: none !important; }
+  body[data-instrument] { --split-rows: auto minmax(0, 1fr) auto 0 !important; }
+  #views .card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; padding: 4px !important; }
+  #views .card::before, #views .card::after { display: none !important; }
+  #views .card canvas { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
   body > header::after { content: "forte.jthaler.net"; margin-left: auto; align-self: center; font: 500 15px system-ui, sans-serif; color: #8d887f; padding-right: 8px; }
 `;
 
@@ -120,7 +125,12 @@ async function pictures() {
     for (const i of pages) {
       if (i?.page) continue; // another page's picture
       const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(() => { try { localStorage.setItem('forte/mode/v1', 'perform'); } catch { /* a picture in Discover, then */ } });
+      await ctx.addInitScript(() => { // the views draw no text
+        for (const name of ['fillText', 'strokeText']) {
+          const draw = CanvasRenderingContext2D.prototype[name];
+          CanvasRenderingContext2D.prototype[name] = function (...a) { if (!this.canvas.closest?.('#views')) draw.apply(this, a); };
+        }
+      });
       const tab = await ctx.newPage();
       const errors = [];
       tab.on('pageerror', (e) => errors.push(e.message));
@@ -128,7 +138,7 @@ async function pictures() {
       else {
         await tab.goto(url + `${i.id}/`, { waitUntil: 'load' });
         await tab.waitForTimeout(800);
-        await tab.evaluate(() => document.querySelector('#start')?.click()); // hidden in Perform, where a key starts the audio too
+        await tab.evaluate(() => document.querySelector('#start')?.click()); // (hidden: a key starts the audio too)
         await tab.waitForTimeout(1000);
         await tab.addStyleTag({ content: PICTURE_CSS });
         await tab.evaluate(() => window.dispatchEvent(new Event('resize')));

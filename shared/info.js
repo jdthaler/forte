@@ -93,7 +93,7 @@ function follow() {
   requestAnimationFrame(follow);
 }
 
-// its ⓘ scrolled out of sight, or gone with its view, its drawer or Discover: the window goes too
+// its ⓘ scrolled out of sight, or gone with its view or its drawer: the window goes too
 const sight = new IntersectionObserver((seen) => { if (open && seen.some((e) => e.target === open.button) && !seen.at(-1).isIntersecting) closeInfo(); });
 
 export function closeInfo() {

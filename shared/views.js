@@ -17,7 +17,7 @@ export function fit(cv) {
 }
 
 // Call draw() every animation frame (the browser pauses this in hidden tabs),
-// skipping frames while `canvas` is hidden (a folded or unselected view tab, Perform).
+// skipping frames while `canvas` is hidden (a folded or unselected view tab).
 // With the system's Reduce Motion on, a few times a second instead: the views still follow
 // what's played, a step at a time, without scrolling or swinging smoothly. Every page's
 // views draw through this (or call `stepped`).

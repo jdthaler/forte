@@ -9,7 +9,7 @@ import { DRAWBARS, NUM_WHEELS, PC_NAMES } from './tonewheels.js';
 import { wasmModel } from './organ-wasm.js';
 import { SpectrogramView, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
-import { GeneratorView, LeslieView, OutputView, drawScanner, BAR_COLORS, useModel } from './organ-viz.js';
+import { GeneratorView, LeslieView, OutputView, ScannerView, BAR_COLORS, useModel } from './organ-viz.js';
 import { controlOwns, focusedByPointer, unfocus } from '../../shared/focus.js';
 import { tuningRatio } from '../../shared/tuning.js';
 import { rotarySelector } from '../../shared/faces.js';
@@ -34,7 +34,7 @@ const shell = createShell({
   onMessage: (m) => {
     if (m.type !== 'state') return;
     lastState = m;
-    leslieView.set(m);
+    leslieView.set(m); scanView.set(m);
     const rpm = 1200 * m.shaft * (P().mains / 60);
     $('#shaft').textContent = m.shaft > 0.001 ? `${rpm.toFixed(0)} rpm · ${(1200 * Math.log2(m.shaft)).toFixed(0)} ¢` : 'stopped';
     $('#leslie-read').textContent = P().leslieOn ? `horn ${(m.hornHz * 60).toFixed(0)} rpm · drum ${(m.drumHz * 60).toFixed(0)} rpm` : '';
@@ -163,7 +163,7 @@ function refreshConsole() {
   $('#vib').setAttribute('aria-valuetext', `${vibAt}${P().vib === 'off' ? ' (off)' : ''}`);
   press($('#vib-on'), P().vib !== 'off');
   for (const b of document.querySelectorAll('#leslie button')) press(b, P().leslie === b.dataset.v);
-  $('#leslie').style.setProperty('--tilt', `${{ slow: -16, stop: 0, fast: 16 }[P().leslie] ?? 0}deg`);
+  $('#leslie').style.setProperty('--tilt', `${{ slow: -48, stop: 0, fast: 48 }[P().leslie] ?? 0}deg`);
   $('#leslie').classList.toggle('bypassed', !P().leslieOn);
   press($('#leslie-on'), P().leslieOn);
   press($('#motor'), P().motor);
@@ -183,6 +183,7 @@ const genView = new GeneratorView($('#generator'), (w) => {
 });
 const defaultCaption = $('#gen-caption').textContent;
 const leslieView = new LeslieView($('#leslie-view'), handles(shell, $('#leslie-view')));
+const scanView = new ScannerView($('#scanner'), handles(shell, $('#scanner')));
 const output = new OutputView($('#output'));
 const spectro = new SpectrogramView($('#spectrogram'), { fLo: 30, fHi: 12000 });
 
@@ -230,7 +231,10 @@ function frame() {
   if (shown(genView.cv)) genView.draw();
   if (shown(leslieView.cv)) leslieView.draw(P());
   if (shown(output.cv)) output.draw(keyAnalysis(focusKey, P())[2].actual * (lastState ? lastState.shaft : 1));
-  if (shown($('#scanner'))) drawScanner($('#scanner'), lastState, P());
+  if (shown(scanView.cv)) {
+    scanView.draw(P());
+    $('#scan-read').textContent = P().vib === 'off' ? 'off' : `${P().vib} · ±${scanView.swing(P()).toFixed(0)} ¢${P().vib[0] === 'C' ? ', mixed with the dry sound' : ''}`;
+  }
 }
 
 // the swell pedal and the readouts that show the expression

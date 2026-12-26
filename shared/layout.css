@@ -6,9 +6,8 @@
    the end): the page scrolls between the header, stuck to the top, and the keyboard, stuck
    to the bottom.
    Body classes from shared/layout.js:
-     perform          Perform mode: the views turned on fill the screen, with no text in them
-     views-folded     the views folded away, leaving their bar (in Perform on a phone, More controls in their place)
-     controls-folded  the Controls panel folded away, leaving its bar (in Perform, until More controls)
+     views-folded     the views folded away, leaving their bar
+     controls-folded  the Controls panel folded away, leaving its bar
      sharing          the handle being dragged
      no-views         a page with no views: the controls take the space
      no-midi          a browser with no Web MIDI (Safari; every browser on iPhone and iPad): MIDI buttons and hints hidden
@@ -44,14 +43,6 @@ body[data-instrument] .brand h1 { white-space: nowrap; }
 body[data-instrument] .brand .sub { flex: 1 1 0; min-width: 0; contain: inline-size; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1700px) { body[data-instrument] .brand .sub { display: none; } }
 body[data-instrument] > header .status { margin-left: auto; justify-content: flex-end; }
-/* Discover | Perform: a slide switch, its cap at the mode it is in, in a slot cut into the panel */
-.forte-mode { display: inline-flex; flex: none; padding: 2px; gap: 2px; border: 1px solid #060608; border-radius: 9px; background: linear-gradient(180deg, #08080a, #141417); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.75), 0 1px 0 rgb(255 255 255 / 0.06); }
-body[data-instrument] .forte-mode button { border: 1px solid transparent; border-radius: 7px; background: transparent; box-shadow: none; color: var(--muted); padding: 2px 11px; }
-body[data-instrument] .forte-mode button:hover { color: var(--text); background: transparent; }
-body[data-instrument] .forte-mode button[aria-pressed="true"] {
-  color: var(--accent); font-weight: 600; border-color: #060608; text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent);
-  background: linear-gradient(180deg, #44444c, #2c2c33 50%, #222228); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 3px rgb(0 0 0 / 0.8);
-}
 /* The first key starts the audio, so "Start audio" shows only for a MIDI keyboard on a page nothing has
    been clicked on yet (layout.js, needs-click); once the audio is on, the CPU meter (the black hole's
    voice count) and the latency show */
@@ -125,7 +116,6 @@ body[data-instrument] .forte-quality { display: inline-flex; align-items: center
 body[data-instrument] .forte-quality select { border-radius: 999px; padding: 1px 26px 1px 9px; margin: 2px 2px 2px 4px; min-width: 0; }
 body[data-instrument] #start.running ~ .forte-load .forte-quality { padding-left: 2px; }
 body[data-instrument] #start.running ~ .forte-load .forte-quality > span { display: none; }
-body:not(.perform) .forte-fullscreen { display: none; }
 
 /* ---- dropdowns, as hardware. Every menu is a moulded button lit from above, its arrows on a cap
    of their own past a groove, that presses in while it opens. A menu of presets is a window in the
@@ -166,8 +156,8 @@ body[data-instrument] :is(.forte-presets select, select.forte-display):is(:activ
 
 /* ---- buttons, as hardware: moulded keys lit from above that press in, as the dropdowns are. A
    page's own buttons get the face only where they draw nothing of their own (zero specificity);
-   the latching ones (a view's toggle) have a lamp that lights; Discover | Perform is a
-   slide switch; Start audio is a key in the instrument's colour ------------------------------- */
+   the latching ones (a view's toggle) have a lamp that lights; Start
+   audio is a key in the instrument's colour ---------------------------------------------------- */
 :where(body[data-instrument]) button:not(:where(.forte-info, .forte-dropdown *)) {
   --face: linear-gradient(180deg, #36363d, #26262c 55%, #1d1d22);
   color: var(--text); border: 1px solid #060608; background: var(--face);
@@ -238,9 +228,8 @@ body[data-instrument] .forte-toggles button[aria-pressed="true"] { color: var(--
 .forte-bar-tools { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
 .forte-bar-tools:empty { display: none; }
 /* the presets */
-body[data-instrument] :is(.forte-bar, .forte-kbtools) .forte-presets { margin: 0; min-width: 0; }
-body[data-instrument] :is(.forte-bar, .forte-kbtools) .forte-presets select { width: clamp(150px, 15vw, 240px); padding-block: 3px; }
-body[data-instrument] .forte-kbtools .forte-presets select { width: clamp(120px, 12.5vw, 220px); } /* in Perform, beside the keys' tools */
+body[data-instrument] .forte-bar .forte-presets { margin: 0; min-width: 0; }
+body[data-instrument] .forte-bar .forte-presets select { width: clamp(150px, 15vw, 240px); padding-block: 3px; }
 body[data-instrument] .forte-presets #reset { display: none; } /* "Default settings" in the menu presses it */
 /* fold: a chevron that points the way the panel goes */
 body[data-instrument] .forte-fold {
@@ -249,15 +238,16 @@ body[data-instrument] .forte-fold {
 }
 body[data-instrument] .forte-fold:hover { color: var(--text); }
 .forte-fold svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
-.forte-views-bar .forte-fold[aria-expanded="true"] svg, .forte-controls-bar .forte-fold[aria-expanded="false"] svg,
-.forte-controls-bar.below .forte-fold svg { transform: rotate(180deg); } /* on a phone, the controls out of sight below: up they come */
+.forte-views-bar .forte-fold[aria-expanded="true"] svg, .forte-controls-bar .forte-fold[aria-expanded="false"] svg { transform: rotate(180deg); }
 /* a group on show stays open */
 #controls details.group[data-key] > summary { cursor: default; }
 #controls details.group[data-key] > summary::after { content: none; }
-/* All controls, at the end of the bar */
-body[data-instrument] .forte-control-toggles { flex: 1 1 auto; }
-body[data-instrument] .forte-all { margin-left: auto; }
-body[data-instrument] .forte-all[hidden] { display: none; }
+/* the controls' bar: the presets and the volume at the left, More controls at the right (on a phone it
+   ends the main controls instead, and the bar has only its chevron: .forte-more-below) */
+.forte-controls-bar .forte-bar-tools { flex: 0 1 auto; margin-left: 0; }
+.forte-volume .param { height: 30px; }
+body[data-instrument] .forte-more { display: inline-flex; align-items: center; gap: 7px; width: auto; margin-left: auto; padding: 0 9px 0 12px; font-size: 12px; white-space: nowrap; color: var(--text); }
+body[data-instrument] .forte-more-below { display: none; }
 /* the main controls, in a box of their own while they alone are on show (shared/layout.js placeMain):
    those drawn as the instrument has them under their group's name, the rest side by side */
 .forte-main { display: none; }
@@ -276,8 +266,6 @@ body.main-controls #controls .forte-surface { flex: 0 1 auto; min-width: 0; marg
 body.main-controls .forte-main > :not(.forte-surface, .forte-main-set, .forte-main-row) { flex: 0 1 auto; margin: 0; }
 .forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) { display: grid; grid-template-columns: repeat(2, auto); gap: 0 26px; } /* a long row of levers, in two */
 .forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) > h3 { grid-column: 1 / -1; }
-body.main-controls .forte-split { display: none; }
-body.main-controls:not(.perform) .forte-controls-bar { cursor: auto; touch-action: auto; }
 /* the handle on the controls' bar's top edge shares the height; so does the bar itself, where
    it has nothing to tap */
 .forte-split {
@@ -289,15 +277,9 @@ body.main-controls:not(.perform) .forte-controls-bar { cursor: auto; touch-actio
 .forte-split:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
 /* for a finger, a target 36 px tall: up over the views' edge, never down over the bar's buttons */
 @media (pointer: coarse) { .forte-split::after { content: ""; position: absolute; inset: -18px -6px 0; } }
-body:not(.perform) .forte-controls-bar:has(> .forte-split) { cursor: row-resize; touch-action: none; }
+.forte-controls-bar:has(> .forte-split) { cursor: row-resize; touch-action: none; }
 .forte-controls-bar :is(button, select) { cursor: pointer; }
 body.sharing, body.sharing * { cursor: row-resize !important; user-select: none; -webkit-user-select: none; }
-/* in Perform the views' bar is just the mode, over the views' corner, and the controls' just the
-   presets and the chevron that opens the panel (More controls) */
-body.perform .forte-split, body.perform .forte-views-bar .forte-fold { display: none; }
-body.perform .forte-views-bar { position: absolute; z-index: 5; top: 8px; right: calc(var(--midi-w, 0px) + 10px); padding: 0; background: none; border: 0; }
-body.perform .forte-views-bar .forte-mode { background: color-mix(in srgb, var(--bg) 82%, transparent); }
-body.perform .forte-controls-bar { padding-block: 5px; }
 
 /* ---- views: the views turned on, in rows (shared/layout.js sets each card's span of the
    twelve columns, and --rows) ------------------------------------------------------------ */
@@ -306,17 +288,15 @@ body[data-instrument] #views { display: flex; flex-direction: column; gap: 10px;
   flex: 1 1 0; display: grid; gap: 12px; min-height: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), minmax(220px, 1fr));
 }
-body.perform .forte-stage { grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr)); }
 .forte-stage > .card { min-height: 0; overflow: auto; }
 #views .forte-stage > .card[hidden], .forte-no-view[hidden] { display: none; }
 /* ---- the views as instruments on a rack: each card a panel held by four screws, each picture a
-   screen recessed in a dark bezel. No glass over them, so nothing dims what they draw; in Perform
-   the views stand bare, as before ----------------------------------------------------------- */
+   screen recessed in a dark bezel. No glass over them, so nothing dims what they draw --- */
 body[data-instrument] {
   --forte-screw: radial-gradient(circle at 42% 38%, #b9b9c1 0 0.8px, #7a7a83 2px, #3c3c43 3.5px, #0a0a0c 4.1px, transparent 4.6px);
   --forte-slot: linear-gradient(135deg, transparent 40%, rgb(0 0 0 / 0.75) 40% 60%, transparent 60%);
 }
-body[data-instrument]:not(.perform) #views .forte-stage > .card {
+body[data-instrument] #views .forte-stage > .card {
   padding: 12px 16px 12px; border: 1px solid #060608;
   background:
     var(--forte-slot) no-repeat left 6px top 6px / 5px 5px, var(--forte-screw) no-repeat left 4px top 4px / 9px 9px,
@@ -327,7 +307,7 @@ body[data-instrument]:not(.perform) #views .forte-stage > .card {
     var(--card);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.45);
 }
-body[data-instrument]:not(.perform) #views .forte-stage > .card canvas {
+body[data-instrument] #views .forte-stage > .card canvas {
   margin: 5px 0; border-radius: 5px; background-color: color-mix(in srgb, var(--card) 45%, #000);
   box-shadow: 0 0 0 1px #000, 0 0 0 4px #0d0d10, 0 0 0 5px rgb(255 255 255 / 0.07), 0 3px 8px 4px rgb(0 0 0 / 0.35);
 }
@@ -647,10 +627,8 @@ body[data-instrument] .kb-help { display: block; position: relative; margin: 0 0
 /* where the strip doesn't fit beside the rest, it takes a line of its own above it (layout.js
    measures the bar with nothing shrunk and the overview at 140px: .measure) */
 .forte-kbbar.stacked { flex-wrap: wrap; row-gap: 0; }
-.forte-kbbar.stacked > .forte-perform { order: -2; flex: 1 1 auto; flex-wrap: wrap; } /* in Perform the presets wrap below it before it wraps */
-.forte-kbbar.stacked > .forte-kbtools { order: -2; margin-left: auto; }
-.forte-kbbar.stacked > :is(.forte-perform, .forte-kbtools) { margin-bottom: 7px; }
-.forte-kbbar.stacked::after { content: ""; order: -1; flex: 0 0 100%; } /* the end of their line (or lines) */
+.forte-kbbar.stacked > .forte-perform { order: -2; flex: 1 1 auto; flex-wrap: wrap; margin-bottom: 7px; }
+.forte-kbbar.stacked::after { content: ""; order: -1; flex: 0 0 100%; } /* the end of its line (or lines) */
 .forte-kbbar.measure > *, .forte-kbbar.measure > .forte-perform > * { flex-shrink: 0; }
 .forte-kbbar.measure > .forte-kbmap { flex: 0 0 140px; }
 .forte-kbbar.tight > .forte-kbstep { display: none; } /* a phone short of room: the overview alone (layout.js stack) */
@@ -667,11 +645,6 @@ body[data-instrument] .forte-kbbar .forte-info { padding: 0; } /* a circle, not 
 .forte-kbsize { display: flex; gap: 2px; }
 .forte-kbbar > .forte-perform { margin-left: auto; } /* the strip and the pedal to the right */
 .forte-kbbar:not(:has(> .forte-perform:not(:empty))) > .forte-pedal { margin-left: auto; } /* no strip: the pedal on its own */
-/* in Perform, the presets and More controls (layout.js placeTools), and no controls' bar */
-.forte-kbtools { display: flex; align-items: center; gap: 6px; flex: none; }
-.forte-kbtools:empty { display: none; }
-.forte-kbtools .forte-fold[aria-expanded="false"] svg { transform: rotate(180deg); } /* the panel opens above */
-body.tools-below .forte-controls-bar { display: none; }
 body[data-instrument] .forte-kbsize button { width: 32px; padding: 3px 0; font-weight: 600; }
 .forte-pedal { min-width: 84px; }
 body[data-instrument] .forte-pedal.on { color: var(--accent); }
@@ -697,24 +670,6 @@ body.kb-m { --kb-h: 115px; }
 body.kb-l { --kb-h: 165px; }
 body.kb-xl { --kb-h: 230px; }
 #keyboard .wk, #keyboard .bk { touch-action: none; }
-
-/* ---- Perform: the views turned on fill the space, with no toggles and no text in
-   them: no titles, readouts, tools, captions, legends or tables (shared/layout.js
-   also stops their canvases drawing text). */
-body.perform .brand .sub,
-body.perform .forte-about,
-body.perform .forte-info,
-body.perform #midi,
-body.perform #midi-menu,
-body.perform #cpu:not(.hot),
-body.perform :is(#latency, .forte-readouts > #latency), /* (over the stacked readouts' display) */
-body.perform .forte-load:not(:has(.hot)),
-body.perform .forte-toggles,
-body.perform .forte-no-view,
-body.perform #views .card:not([data-keep-text]) :is(.card-head, .caption, .legend, .readout, .tabs, dl, table) { display: none; }
-body.perform #views .card { background: transparent; border-color: transparent; padding: 4px; }
-:root.perform { --card: var(--bg); } /* views draw label backdrops in the card's colour: they vanish too */
-body.perform #views .card:not([data-keep-text]) canvas { flex: 1 1 0; height: auto; min-height: 0; }
 
 /* tablets and narrow windows: a view's pictures shrink to its share of the height (the pages ask
    for 230px at least on a narrow screen, as on a phone, where the page scrolls) */
@@ -749,8 +704,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
    scrolls (and Safari can tuck its toolbars away) under the header, which sticks to the top:
    the views' bar scrolls away with the views, the controls follow them, and the controls' bar
    sticks just above the keys, which stick to the bottom, until it heads the controls (below the
-   header) as they scroll by. In Perform, More
-   controls takes the place of the views. The menus open below the header, inside the screen. */
+   header) as they scroll by. The menus open below the header, inside the screen. */
 @media (max-width: 600px), (max-width: 1050px) and (max-height: 500px) {
   html:has(> body[data-instrument]) { overscroll-behavior-y: none; } /* no pull-to-refresh mid-phrase */
   body[data-instrument] { height: auto; min-height: 100vh; min-height: 100svh; overflow: visible; }
@@ -773,17 +727,24 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   .forte-toggles > div::-webkit-scrollbar { display: none; }
   /* fading under the tools, so the toggles read as going on */
   .forte-toggles > div { -webkit-mask-image: linear-gradient(to left, transparent, #000 18px); mask-image: linear-gradient(to left, transparent, #000 18px); }
-  body.perform .forte-views-bar { position: static; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
   body[data-instrument] .forte-toggles button { flex: none; }
   body.main-controls .forte-main { display: block; padding-top: 0; }
   .forte-main-row { grid-template-columns: minmax(0, 1fr); }
   .forte-main-set { margin-bottom: 8px; }
   .forte-toggles-label { display: none; } /* the bars' places say it */
   body[data-instrument] .forte-toggles button { min-height: 30px; padding-block: 2px; }
-  body[data-instrument] :is(.forte-bar, .forte-kbtools) .forte-presets select { width: clamp(118px, 40vw, 220px); min-height: 32px; padding-block: 2px; }
-  body[data-instrument] .forte-mode button { min-height: 30px; }
+  body[data-instrument] .forte-bar .forte-presets select { width: clamp(118px, 40vw, 220px); min-height: 32px; padding-block: 2px; }
   body[data-instrument] .forte-fold { width: 32px; height: 32px; }
   .forte-split { display: none; }
+  /* the controls' bar, edge to edge: the presets, the volume (its slider without its value) and the chevron */
+  .forte-controls-bar { padding-left: 10px; }
+  .forte-controls-bar .forte-bar-tools { flex: 1 1 auto; }
+  .forte-volume { flex: 1 1 auto; }
+  .forte-volume .param { height: 34px; }
+  .forte-volume .param .val { display: none; }
+  body[data-instrument] .forte-more { width: 32px; padding: 0; justify-content: center; }
+  .forte-more > span { display: none; }
+  body[data-instrument] .forte-more-below:not([hidden]) { display: block; width: 100%; min-height: 40px; margin: 10px 0 4px; }
   body[data-instrument] .forte-controls-bar { position: sticky; z-index: 15; top: var(--header-h, 0px); bottom: var(--footer-h, 0px); cursor: auto; touch-action: auto; }
 
   body[data-instrument] > header {
@@ -801,14 +762,11 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   body[data-instrument] .forte-switch { position: static; }
   body[data-instrument] .forte-menu { top: calc(100% + 4px); max-height: 70vh; max-height: 70svh; overflow: auto; }
   body[data-instrument] .forte-menu { left: max(8px, env(safe-area-inset-left)); width: min(400px, calc(100vw - 16px)); }
-  body[data-instrument] .forte-fullscreen { display: none; }
 
   body[data-instrument] > footer {
     position: sticky; bottom: 0; z-index: 20;
     padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
-  /* Perform: each view fills the room above the keys (the page scrolls between them) */
-  body.perform:not(.no-views) #views .card { height: max(140px, calc(100svh - var(--header-h, 44px) - var(--footer-h, 320px) - var(--bar-h, 46px) - 20px)); }
   .forte-perform .param { flex: 1 1 auto; padding: 0 8px; }
   .forte-perform .param input[type=range] { flex: 1 1 auto; height: 26px; }
   .forte-pedal { min-width: 0; }
@@ -827,19 +785,15 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   body[data-instrument] #keyboard { height: min(var(--kb-h, 115px), 24svh); } /* a third shorter than 36svh, for the views */
   /* the controls' bar heads the controls and scrolls with them: the views keep the room */
   body[data-instrument] .forte-controls-bar { position: relative; inset: auto; } /* (not where it sticks upright: that moved it down over the first controls) */
-  body.perform:not(.no-views) #views .card { height: max(140px, calc(100svh - var(--header-h, 40px) - var(--footer-h, 200px) - 20px)); }
   /* one row: the name keeps its width and the CPU readout gives way */
   body[data-instrument] .brand { flex: 0 0.1 auto; }
   body[data-instrument] > header .status { flex: 0 1 auto; }
-  /* every row above the keys is height the views lose: a slimmer header and keyboard bar, and in
-     Perform, Discover | Perform floating over the views as on a desktop */
+  /* every row above the keys is height the views lose: a slimmer header and keyboard bar */
   body[data-instrument] > header { padding-block: max(4px, env(safe-area-inset-top)) 4px; }
   body[data-instrument] > header :is(button, select, summary) { min-height: 32px; }
   body[data-instrument] .forte-kbbar button { min-height: 36px; }
   body[data-instrument] > footer { padding-block: 5px max(5px, env(safe-area-inset-bottom)); }
   .forte-bar { padding-block: 3px; }
-  body.perform .forte-views-bar { position: absolute; z-index: 5; top: 6px; right: max(8px, env(safe-area-inset-right)); padding: 0; background: none; border: 0; }
-  body[data-instrument] .forte-kbtools .forte-presets select { width: 104px; } /* in Perform, on the keyboard bar's one line */
 }
 /* 16px text in dropdowns on phones, or iOS zooms the page in when one is tapped */
 @media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-width: 1050px) and (max-height: 500px) {
@@ -976,11 +930,11 @@ html.in-plugin body[data-instrument] > :is(header, footer),
 html.in-plugin .forte-edge,
 html.in-plugin .forte-controls-bar,
 html.in-plugin body[data-instrument] #controls,
-html.in-plugin .forte-views-bar :is(.forte-fold, .forte-mode),
+html.in-plugin .forte-views-bar .forte-fold,
 html.in-plugin .forte-tour-start { display: none; }
 html.in-plugin body[data-instrument] > main { grid-template-rows: auto minmax(0, 1fr); }
 html.in-plugin .forte-views-bar { padding-right: 10px; }
-html.in-plugin .forte-stage { grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr)); } /* the views fit the frame, as in Perform */
+html.in-plugin .forte-stage { grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr)); } /* the views fit the frame */
 
 /* ---- the MIDI devices drawer (shared/layout.js), at the right once MIDI is on (has-midi-drawer). Docked
    beside the views and the controls on a desktop, folded to a rail; in a narrower window the rail stays
@@ -1002,7 +956,6 @@ body:not(.has-midi-drawer) .forte-drawer { display: none; }
 .forte-drawer:not(.is-open) { overflow: hidden; cursor: pointer; }
 .forte-drawer:not(.is-open):hover { background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
 .forte-drawer:not(.is-open) .forte-drawer-head { flex-direction: column-reverse; justify-content: flex-end; gap: 12px; padding: 7px 4px; }
-body.perform .forte-drawer:not(.is-open) .forte-drawer-head > b { visibility: hidden; } /* Perform: no text but the keys' */
 .forte-drawer:not(.is-open) .forte-drawer-head > b { writing-mode: vertical-rl; overflow: visible; }
 .forte-drawer:not(.is-open) .forte-drawer-body { display: none; }
 /* the chevron points the way the drawer goes: open, towards its own edge */
