@@ -15,8 +15,9 @@ const { tubeTuning } = await wasmModel();
 
 const FS = 48000, SLUG = 'pyrophone';
 const D = { ...DEFAULTS };
-// The flame power is in units of the tube's threshold β_H; these demos set a heater gain β itself.
-const K = (P, beta) => beta / tubeTuning(P).tune.betaH;
+// The flame power is in units of the threshold with the flames a third of the way up; these demos
+// set a heater gain β itself.
+const K = (P, beta) => beta / tubeTuning(P).tune.betaRef;
 const play = (P, seconds, events) => { const e = new PyrophoneEngine(FS); e.setParams(P); return renderEngine(e, seconds, events, FS); };
 const hold = (t0, t1, keys, vel) => keys.flatMap((k) => [[t0, 'on', k, vel], [t1, 'off', k]]);
 const ramp = (P, t0, t1, f, dt = 0.01) => { const ev = []; for (let t = t0; t <= t1 + 1e-9; t += dt) ev.push([t, 'params', { ...P, ...f((t - t0) / (t1 - t0)) }]); return ev; };

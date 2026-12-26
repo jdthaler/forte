@@ -46,7 +46,11 @@ and none from the upper half. Rayleigh (1878) gave the reason: the heat
 release must be in phase with the pressure oscillation to feed it, the
 thermal analogue of pushing a swing at the right moment. Kastner found that
 flames in a tube sing when they are apart and fall silent when they touch,
-and built a keyboard that moves them apart.
+and built a keyboard that moves them apart. He also moved them along the tube
+(Dunant 1875 prints his account): raised above a third, "the sound will diminish
+gradually", and it ceases by the middle; lowered, it increases down to a quarter,
+and there it does not stop at once when the flames touch, but goes on as a single
+flame's would.
 
 **The tube.** The model is the Galerkin model of a Rijke tube used by
 Balasubramanian & Sujith (2008, *Phys. Fluids* 20, 044103), Juniper (2011,
@@ -103,9 +107,11 @@ coupling,
 which is **Rayleigh's criterion** in one line: mode j is driven where
 sin(2jπx_f)·sin(jπτ) > 0. For the fundamental with a short lag, that means
 the lower half of the tube, best at L/4, exactly as Rijke found. The octave is
-driven in the lowest and third quarters, and nothing is driven in the top
-quarter. Kastner's flames at ⅓ sit on the pressure node of mode 3
-(sin 3π/3 = 0), so the third harmonic is missing (−53 dB) unless you move them.
+driven in the lowest and third quarters. Neither is driven in the top quarter;
+the twelfth (mode 3) is, up to ⅚. Kastner's flames at ⅓ sit on the pressure node
+of mode 3 (sin 3π/3 = 0), so in this model, whose gas is as hot below the flame as
+above it, the third harmonic is missing (−53 dB) unless you move them. In a real
+tube it would not be (*Uniform gas*, under *Simplifications*).
 The defaults (x_f = ⅓, τ = 0.25 L/c, i.e. 45° of the fundamental) put the Hopf
 point at β_H = 0.0884; the one-mode formula gives 0.0896.
 
@@ -124,13 +130,24 @@ amplitude 0.346 ≈ ⅓. When a silent tube is pushed past β_H it does not grow
 gently: it jumps to an amplitude of 0.41. Between fold and Hopf, the dashed
 unstable cycle is the threshold a kick must cross.
 
+**Kastner's quarter.** The band also accounts for what he heard when he joined the
+flames lower down. In units of the threshold with the flames at a third, the fold
+is at 0.87 there and at 0.74 with the same flames at a quarter. So joined flames
+that keep between 76 and 86 % of that threshold fall silent at a third (20 dB down
+in 1–2 s) and sing on at a quarter, 8 dB softer. To hear it, set the key-up power
+to 80 % and let a key go with the flame at each place. The default, 20 %, stops
+the tube quickly at both.
+
 **Keys, velocity, turbulence.** A key parts the flames in 12 ms, setting
-β = K β_H (0.4 + 0.6v) for velocity v and flame power K, which is in units of
-the threshold β_H, so that it means the same for every bore, damping and flame
-position (default K = 3.4: 1.4–3.4× threshold, β = 0.12–0.30 at the defaults).
-Releasing it rejoins them, to β = (key-up power) × β_H (default 20 %), and the
+β = K β_⅓ (0.4 + 0.6v) for velocity v and flame power K. Its unit, β_⅓, is the
+threshold of the same tube with its flames a third of the way up, so K means the
+same for every bore, damping and lag, and the flames keep their gain wherever you
+move them (default K = 3.4: 1.4–3.4× threshold, β = 0.12–0.30 at the defaults).
+A flame slower than half a period (lag over 1 L/c) drives the note in the upper
+half instead, so its unit is taken a third of the way down.
+Releasing a key rejoins the flames, to β = (key-up power) × β_⅓ (default 20 %), and the
 tube rings down at its acoustic damping: T60 = 0.7 s at C4, 1.4 s at C3. If the key-up power is put inside the bistable band (above
-≈ 87 %), a tube that has sung keeps singing after release, and one that has not
+≈ 87 % with the flames at a third), a tube that has sung keeps singing after release, and one that has not
 stays silent. The flame is turbulent: white noise, low-passed at 300 Hz, is
 added to the velocity the flame feels, rms 2 % of the draught by default, plus a
 short puff (×(1 + 3v), decaying in 40 ms) as the flames are pulled apart. This
@@ -149,6 +166,17 @@ physical time that is Re s × c/L, so it is proportional to the pitch:
 At velocity 0.1 (1.6× threshold) C3 takes a second. Chords bloom from the
 top down. Further past threshold the tube also sings louder (amplitude 0.44 at
 β = 0.1, 0.69 at 0.25, 0.88 at 0.55) and brighter.
+
+**Moving the flame.** At the default power (velocity 0.7) the note is as loud with
+the flames at 38 % as at a third, 2 dB softer at 40 %, 9 dB at 42 %, 13 dB at 44 %,
+and silent from 45 %. From about 55 to 70 % the octave sings. Down at a quarter the
+note speaks a little sooner at the same level, and from 20 % down it is 3–4 dB louder,
+its octave and twelfth strong. The fading is part physics, part fitted. King's law limits
+the flow *at the flame*, so in the tube the flow grows as 1/|cos πx_f| while the drive
+falls, and the model alone swells by 7 dB up to 40 % before it stops. Kastner heard
+the sound diminish all the way. So while the note itself speaks first, its level is multiplied
+by (2 cos πx_f)², at most 1: a correction made to follow his account, not derived.
+The views draw the wave without it.
 
 **The scream.** Further still, a higher mode goes unstable as well, out of tune
 with the note, and the tube screams: loud and inharmonic. At the defaults mode
@@ -173,7 +201,10 @@ The flame's reactance raises W above π by 12.7 ¢ at the Hopf point and by
 37 ¢ at β = 0.55. The auto-tuner cuts each tube for its key and velocity: the
 acoustic length is L = W c_hot/(2πf), less the open-end corrections 0.61a per
 end. C4 is 74 cm long with a 5 cm bore, C3 149 cm, C6 19 cm; A0 is a 7 m
-flue, C8 a 5 cm whistle. Where the flame
+flue, C8 a 5 cm whistle. Kastner gives one tube's measurements: 55 cm long, 41 mm
+across outside, walls of 2½ mm (so a/L = 1/31), flames 183 mm up, sounding F natural.
+At the French pitch of his time (A = 435 Hz) the model cuts that F 56.5 cm long, 3 %
+longer. Where the flame
 position makes another mode j speak first, the tube is cut so that mode j
 sounds exactly j times the key's frequency. Turn the auto-tuner off and the tubes
 are cut for velocity 0.7, so playing from v = 0.2 to 1 raises the pitch by
@@ -222,6 +253,8 @@ take about 2 % of a core.
 **The views.** The bifurcation diagram (from harmonic balance) shows the
 stable and unstable branches, the Hopf point, the fold and the bistable band,
 where the keys put β up and down, and a live dot for every sounding tube.
+Drag the flame in the tube view and the keys' β stays where it is, while the
+threshold and the fold slide past it.
 A trail follows the focused tube around the loop. The tube view shows the
 standing wave strobed into slow motion: each frame is the real state 1/48 of
 a cycle later than the last. The phase portrait of mode 1 shows the trajectory
@@ -271,7 +304,7 @@ pyrophone/src/pyrophone-views.js            bifurcation diagram, tube, phase por
 pyrophone/src/pyrophone-wasm.js             the engine and model as WebAssembly (pyrophone/wasm/pyrophone.wasm)
 native/instruments/pyrophone/               the physics in C++: model (modes, losses, King's law, linear stability, harmonic
                                             balance, tuning), engine, generated tables, reference (plugins and WebAssembly)
-test/pyrophone-tests.mjs                    node test/pyrophone-tests.mjs (25 tests, ~15 s)
+test/pyrophone-tests.mjs                    node test/pyrophone-tests.mjs (33 tests, ~40 s)
 tools/render-pyrophone.mjs                  node tools/render-pyrophone.mjs → examples/pyrophone/
 ```
 
@@ -280,13 +313,24 @@ tools/render-pyrophone.mjs                  node tools/render-pyrophone.mjs → 
 * **A hot wire's law for a flame.** King's law with Heckl's 1/3 describes heat
   transfer from a heated wire. A flame's response is a low-pass with a spread of
   delays, and depends on how far apart the flames are. Here the flame is one
-  lag τ and one gain β, and the key simply sets β. *Why* joined flames are
-  silent (Kastner's observation) is not modelled.
+  lag τ and one gain β, and the key simply sets β. *Why* joined flames drive the
+  tube less is not modelled.
+* **The level near the middle** is corrected to follow Kastner's account
+  (*Moving the flame*, above).
 * **Uniform gas.** The mean temperature is the same along the tube, as in the
   papers' horizontal Rijke tube. A real vertical tube is cold below the flame
-  and hot above it, which shifts the modes and weakens coupling in the upper
-  half. The model's symmetric Rayleigh map, with the octave singing with the
-  flame at ⅝, is a property of the uniform-gas model.
+  and hot above it. The same equations with 293 K below the flame and 400 K above
+  put mode 2 at 2.06 times the note and mode 3 at 3.04, and move the place where the
+  note's air stands still from the middle down to 46 %. The missing third harmonic
+  belongs to the uniform tube: with cold gas below, a default note's third comes back
+  at −15 dB, its strongest overtone, and its octave falls from −17 to −22 dB.
+  Measurements side with the cold gas. With his heater at a quarter, Matveev (2003)
+  found the third harmonic inside the tube a small fraction of the second. For a tube
+  like his the uniform model mostly puts the third within 10 dB of the second, and the
+  one with cold gas 15–25 dB under it. The uniform gas is kept because its modes are
+  whole multiples of the note, which lock to it: with cold gas the octave tube loses its
+  subharmonic (the preset at ⅝), and in a narrow tube with its flames above a third the
+  twelfth takes the note over, out of tune.
 * **No mean flow.** The draught only sets the velocity scale. Convection and
   entropy waves are neglected (low Mach number).
 * **Scaled copies.** Every tube has the same bore ratio, flame position and
@@ -303,7 +347,7 @@ tools/render-pyrophone.mjs                  node tools/render-pyrophone.mjs → 
   and a margin from measured onsets, not from a stability analysis of the
   sounding cycle. Where several modes are nearly equally unstable (a flame at
   either end, a lag near 270°), the tube can still fight between neighbouring
-  modes close to threshold; it does so quietly (a note peaks under 0.9).
+  modes close to threshold, and at full power it can be far louder than the note.
 * **The fuel limit** on the heat release (three times its mean) is a plain cap
   on King's law, not a model of a flame's saturation.
 * **Warm-up** is one lumped thermal time constant, with T_hot fixed and
@@ -351,6 +395,10 @@ thermoacoustics literature, used here as published.
     filed 24 December 1874, granted 15 June 1875: the sound is made or stopped
     "by separating or isolating the flames or bringing them together".
     [Google Patents](https://patents.google.com/patent/US164458).
+  * Dunant, J. H. (1875). "The Pyrophone." *Popular Science Monthly* 7, 444
+    (August 1875), with Kastner's own account of his experiments: his tube's
+    measurements, and what moving and joining the flames does.
+    [Wikisource](https://en.wikisource.org/wiki/Popular_Science_Monthly/Volume_7/August_1875/The_Pyrophone).
   * Anon. (1882). "Frederic Kastner." *Nature* 26, 304 (obituary).
     [doi:10.1038/026304a0](https://doi.org/10.1038/026304a0).
 * **Trimpin's [FireOrgan](https://annex.exploratorium.edu/AIDS/trimpin.state.html)**
@@ -385,7 +433,9 @@ thermoacoustics literature, used here as published.
   Combust. Sci.* 19, 313–364.
   [doi:10.1016/0360-1285(93)90007-2](https://doi.org/10.1016/0360-1285(93)90007-2).
 * Matveev, K. I. (2003). *Thermo-acoustic instabilities in the Rijke tube:
-  experiments and modeling*. PhD thesis, California Institute of Technology.
+  experiments and modeling*. PhD thesis, California Institute of Technology
+  (§2.5: the harmonics of the limit cycles).
+  [thesis](https://thesis.library.caltech.edu/859/1/matveev_thesis.pdf).
 * Matveev, K. I. & Culick, F. E. C. (2003). "A study of the transition to
   instability in a Rijke tube with axial temperature gradient." *J. Sound
   Vib.* 264, 689–706.

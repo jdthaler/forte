@@ -41,7 +41,7 @@ void PyrophoneEngine::Voice::init(PyrophoneEngine &eng, int k) {
 // when the gas is fully warm, f = W c_hot / (2π L): the key's note in the keyboard's tuning.
 void PyrophoneEngine::Voice::tune(const PyrophoneEngine &eng, double b) {
   const double *P = eng.P.data();
-  W = eng.tune->W(P[p::autotune] != 0 ? b : betaOn(eng.flameOf(key), 0.7, eng.tune->betaH, eng.tune->betaMax));
+  W = eng.tune->W(P[p::autotune] != 0 ? b : betaOn(eng.flameOf(key), 0.7, eng.tune->betaRef, eng.tune->betaMax));
   hHot = (TAU * (keyFreqJS(key) * eng.keys.ratio(key))) / (W * eng.fs); // L/c_hot units per sample
   // the modes a sample can hold: below 0.45 fs with the wheel bent all the way up (every mode of
   // the keys up to C6; at C8 four or five)
@@ -104,8 +104,8 @@ void PyrophoneEngine::Voice::render(PyrophoneEngine &eng, float *L, float *R, in
   const double puff = 1 + PUFF * (keyDown ? vel0 : 0) * fd::exp(-since / 0.04);
   const double kb = !keyDown && kUp ? kUp : eng.kSep, eps = eng.P[p::noise] * eng.turbNorm * puff, kt = eng.kTurb;
   const double iW2 = 1 / (W * W), c1 = std::fabs(cf[0]);
-  const double og = OUT * gain;
-  double b = beta, tb = turb, g1 = 1, pk = 0, uf2 = 0;
+  const double og = OUT * gain, lvT = eng.level(), kl = eng.kSep;
+  double b = beta, tb = turb, g1 = 1, pk = 0, uf2 = 0, lv = level;
   uint32_t s = eng.seed;
   int w = hw, f = fade;
   for (int i = 0; i < n; i++) {
@@ -127,14 +127,15 @@ void PyrophoneEngine::Voice::render(PyrophoneEngine &eng, float *L, float *R, in
       vel[j] = vn; y += wo[j] * vn;
     }
     if (f > 0) { g1 = std::max(0.0, 1 - (double)f / eng.fadeLen); f++; }
-    const double out = og * g1 * y;
+    lv += kl * (lvT - lv);
+    const double out = og * lv * g1 * y;
     L[i] += panL * out; R[i] += panR * out;
     // mode-1 amplitude at the flame (the bifurcation diagram's y axis)
     const double e1 = eta[0], v1 = vel[0], a = c1 * std::sqrt(e1 * e1 + v1 * v1 * iW2);
     if (a > pk) pk = a;
     if (watch) observe(e1, v1);
   }
-  hw = w; beta = b; turb = tb; eng.seed = s; fade = f;
+  hw = w; beta = b; turb = tb; eng.seed = s; fade = f; level = lv;
   amp = std::sqrt(eta[0] * eta[0] + vel[0] * vel[0] * iW2) * c1;
   amp2 = std::sqrt(eta[1] * eta[1] + vel[1] * vel[1] * iW2 * 0.25) * std::fabs(cf[1]);
   peak = pk; song = std::sqrt(uf2 / n); // rms flow at the flame, whatever mode sings
@@ -185,11 +186,11 @@ bool PyrophoneEngine::offer(const double *a, int n) {
   (void)a; (void)n;
   return false;
 #else
-  if (n != 10 + TUNE_N) return false;
+  if (n != 11 + TUNE_N) return false;
   offered.P = {a[0], a[1], a[2], a[3]};
   offered.betaH = a[4]; offered.betaMax = a[5]; offered.mode = (int)a[6]; offered.fold = a[7];
-  offered.b0 = a[8]; offered.db = a[9];
-  for (int i = 0; i < TUNE_N; i++) offered.Ws[i] = a[10 + i];
+  offered.b0 = a[8]; offered.db = a[9]; offered.betaRef = a[10];
+  for (int i = 0; i < TUNE_N; i++) offered.Ws[i] = a[11 + i];
   hasOffered = pageTables = true;
   return true;
 #endif
@@ -216,10 +217,10 @@ void PyrophoneEngine::retune() {
   for (int i = 0; i < nVoices; i++) { Voice &v = *voices[i]; v.betaT = v.keyDown ? betaDown(v.key, v.hold.vel(v.vel0, v.press), v.press) : betaUp(); }
 }
 
-// flames apart: K β_H (0.4 + 0.6 v), K the key's; aftertouch parts them up to 25 % further (below
+// flames apart: K β_⅓ (0.4 + 0.6 v), K the key's; aftertouch parts them up to 25 % further (below
 // the scream)
 double PyrophoneEngine::betaDown(int key, double vel, double press) {
-  const double b = bH();
+  const double b = unit();
   return std::min(betaMax(), betaOn(flameOf(key), vel, b, betaMax()) * (1 + PRESS * press));
 }
 
@@ -259,7 +260,7 @@ void PyrophoneEngine::noteOn(int key, double velocity) {
 void PyrophoneEngine::start(int key, double velocity) {
   Voice *v = nullptr;
   for (int i = 0; i < nVoices; i++) if (voices[i]->key == key && !voices[i]->fade) { v = voices[i]; break; }
-  const double b = betaOn(flameOf(key), velocity, bH(), betaMax());
+  const double b = betaOn(flameOf(key), velocity, unit(), betaMax());
   if (!v) {
     if (nVoices >= MAXV) steal();
     for (Voice &x : pool) {
@@ -269,6 +270,7 @@ void PyrophoneEngine::start(int key, double velocity) {
     }
     if (!v) return; // every tube of the pool sounds or fades
     v->init(*this, key);
+    v->level = level();
     v->tune(*this, b);
     voices[nVoices++] = v;
   } else if (v->amp < 0.02) v->tune(*this, b); // a silent tube may be re-cut; a singing one keeps its length
