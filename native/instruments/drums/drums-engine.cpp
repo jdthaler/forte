@@ -18,9 +18,15 @@ constexpr double C_STAY = 10;         // N·s/m: fingers (or a mallet) left pres
 constexpr double C_HEEL = 4;          // N·s/m: the heel pressing in, at full pressure
 constexpr double HEEL_FROM = 0.5;     // pressure below this does nothing (a Seaboard's finger at rest); the heel goes in over the rest
 constexpr double HEEL_AT = 0.7;       // where the heel presses, as a fraction of the radius, opposite the strike
+constexpr double HEEL_PAD = 0.2;      // the heel's own radius, as a fraction of the head's
+// The head pressed in by δ under such a pad is stretched by HEEL_DENT · (δ/a)² on average (its mean
+// ½|∇w|²): the static dent −T ∇²w = F/(pad) with its rim held gives δ = FΛ/2πT averaged over the pad,
+// Λ = ln((1 − ρ²)/β) + ¼, and half the work Fδ/2 = T ∫|∇w|²/2 the strain, δ²/(Λ a²).
+const double HEEL_DENT = 1 / (std::log((1 - HEEL_AT * HEEL_AT) / HEEL_PAD) + 0.25);
 constexpr double GLIDE = 0.015;       // s: the pedal's and the heel's glide
 constexpr double FADE = 0.03;         // s: a drum let go of to make room for another stops in about this
 constexpr double MAX_CONTACT = 0.05;  // s: a beater that has not touched the head by then is gone
+constexpr double SHARE_MIN = 0.25, SHARE_MAX = 1.1; // the tension's share of a mode's stiffness: the principal's at least, any mode's at most
 // The Quality: modes a drum plays, drums ringing at once, and how far down a drum stops (−100, −90, −80 dB)
 constexpr int MODES_Q[3] = {MAXMODES, 26, 14};
 constexpr int VOICES_Q[3] = {32, 16, 8};
@@ -124,23 +130,36 @@ void DrumEngine::place(Voice &v) {
   }
 }
 
-// The tension now over the drum's own, as √(T/T₀): the pedal and the note's bend (T × b², so the
-// principal moves by b), the heel's push (a cone of depth δ stretches the head by δ²/2a²) and the
-// head's own swing (its mean square slope, ½ ∫|∇w|² / area).
+// The tension's share of mode n's stiffness, s = d ln ω²/d ln T = ∫|∇Φ|² dA · T₀/ω² (Φ has unit
+// modal mass d(ω²M)/dω², so ∫|∇Φ|² dA is dω²/dT); the air's spring and its mass, which changes with
+// the frequency, are the rest. It is 1 in a vacuum and at most a little over it in open air: a mode
+// solved on the edge of a kettle resonance can come out with next to no mass and a share of many.
+static double tensionShare(const KeyDrum &k, int n) {
+  const double w = TAU * k.mode[n].f;
+  return std::min(k.mode[n].grad * k.T / (w * w), SHARE_MAX);
+}
+
+// The tension now over the drum's own, T/T₀: the pedal and the note's bend (the tension that moves
+// the principal by exactly b, b^(2/s)), and the head's stretch, from the heel's push and from its own
+// swing. The rim holds the skin, so its in-plane shifts come to nothing over the head and the mean
+// strain in area is the mean ½|∇w|², e; by Hooke's law in plane stress N_rr + N_θθ = E·h/(1 − ν) · e,
+// and the tension, the mean of the two, rises by half that.
 double DrumEngine::tensionOf(const Voice &v) const {
   const KeyDrum &k = *v.kd;
-  const double d = (P[p::push] / 1000) * v.press;
-  const double strain = (d * d) / (2 * k.a * k.a) + v.stretch;
-  return std::sqrt(v.bendNow * v.bendNow + (k.Eh * strain) / k.T);
+  const double d = (P[p::push] / 1000) * v.press / k.a;
+  const double strain = HEEL_DENT * d * d + v.stretch;
+  return std::pow(v.bendNow, v.bendPower) + (0.5 * k.Eh * strain) / k.T;
 }
 
 void DrumEngine::coefficients(Voice &v, double tension) {
   v.tension = tension;
   const double dt = 1 / fs;
   const double extra = v.hand ? std::log(1000.0) / (P[p::hand] * v.liftK) : 0;
+  // each mode moves by the tension's share of its stiffness: ω = ω₀ (T/T₀)^(s/2)
+  const double half = 0.5 * std::log(tension);
   v.Y = 0;
   for (int n = 0; n < v.M; n++) {
-    const double w = v.w0[n] * tension, a = v.sig[n] + extra;
+    const double w = v.w[n] = v.w0[n] * std::exp(v.share[n] * half), a = v.sig[n] + extra;
     // (a mode the pedal or the heel pushes past the band is held below Nyquist, so it cannot alias)
     const double wd = std::min(std::sqrt(std::max(w * w - a * a, 1e-4 * w * w)), 0.9 * std::numbers::pi * fs);
     const double e = std::exp(-a * dt), c = std::cos(wd * dt), s = std::sin(wd * dt), w2 = wd * wd + a * a;
@@ -162,7 +181,7 @@ void DrumEngine::start(Voice &v, int key, Data::Ref r) {
   while (v.M > 1 && k.mode[v.M - 1].f > 0.42 * fs) v.M--; // the modes are sorted: none above the band
   for (int n = 0; n < v.M; n++) {
     const Mode &m = k.mode[n];
-    v.w0[n] = TAU * m.f; v.sig[n] = m.sigma; v.grad[n] = m.grad;
+    v.w0[n] = v.w[n] = TAU * m.f; v.sig[n] = m.sigma; v.grad[n] = m.grad; v.share[n] = tensionShare(k, n);
     // the far field: iᵐ × the acceleration; for an odd m the quarter cycle is the velocity's
     const double w = v.w0[n];
     switch (m.m & 3) {
@@ -172,6 +191,10 @@ void DrumEngine::start(Voice &v, int key, Data::Ref r) {
       default: v.outV[n] = w * m.far; break;
     }
   }
+  // (so high a tension as a principal that is nearly all air would need for its bend has no sense)
+  const double s = std::max(tensionShare(k, k.principal), SHARE_MIN);
+  v.bendPower = 2 / s;
+  if (k.principal < v.M) v.share[k.principal] = s;
   std::tie(v.gl, v.gr) = keyPan(key);
   v.press = pressTarget(key);
   v.bendNow = bendAll * expr.bendOf(key);
@@ -297,13 +320,13 @@ void DrumEngine::run(float *L, float *R, int n) {
       v.bendNow = glideTo(v.bendNow, bendAll * expr.bendOf(v.key), bt, GLIDE);
       double E = 0, sw = 0;
       for (int j = 0; j < M; j++) {
-        const double w = v.w0[j] * v.tension, A2 = q[j] * q[j] + (u[j] * u[j]) / (w * w);
+        const double w = v.w[j], A2 = q[j] * q[j] + (u[j] * u[j]) / (w * w);
         E += 0.5 * w * w * A2; sw += v.grad[j] * A2;
       }
-      v.stretch = sw / (4 * std::numbers::pi * v.kd->a * v.kd->a);
+      v.stretch = sw / (4 * std::numbers::pi * v.kd->a * v.kd->a); // the mean ½|∇w|², q² averaging A²/2 over a cycle
       v.energy = E; v.peak = std::max(v.peak, E);
       const double t = tensionOf(v);
-      if (std::fabs(t - v.tension) > 1e-7 * v.tension) coefficients(v, t);
+      if (std::fabs(t - v.tension) > 2e-7 * v.tension) coefficients(v, t);
       const double cHeel = C_HEEL * v.press;
       for (int i = b0; i < b1; i++) {
         for (int j = 0; j < M; j++) {
@@ -378,7 +401,7 @@ void DrumEngine::report() {
   const int k = std::min(v.M, 26);
   m.values[0] = (float)v.tension; m.values[1] = (float)v.F; m.values[2] = (float)k; m.values[3] = (float)v.press;
   for (int j = 0; j < k; j++) {
-    const double w = v.w0[j] * v.tension;
+    const double w = v.w[j];
     m.values[4 + j] = (float)std::sqrt(v.q[j] * v.q[j] + (v.v[j] * v.v[j]) / (w * w));
   }
   m.count = (uint16_t)(4 + k);

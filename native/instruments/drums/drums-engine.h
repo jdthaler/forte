@@ -11,7 +11,9 @@
 //   4. the listener: the far-field pressure each mode sends across the drum, from its acceleration.
 // Every 16 samples the tension is worked out again: the pedal (pitch bend, or one note's own bend),
 // the heel's push stretching the head (pressure), and the head's own stretch as it swings (a hard
-// stroke starts sharp and glides down); the modes follow it as √T.
+// stroke starts sharp and glides down). Each mode follows it by the tension's share s of its
+// stiffness, ω ∝ T^(s/2): as √T where the head's tension is all of it, less where the air's spring
+// holds the mode up.
 //
 // A drum's modes (a few milliseconds to solve) are built off the audio thread in the plugins
 // (forte/background.h); in WebAssembly the page builds them and sends them with the note (offer),
@@ -36,7 +38,7 @@ constexpr int KEY_MIN = 21, KEY_MAX = 108, NK = KEY_MAX - KEY_MIN + 1;
 // What the engine posts for the page (drums/src/drums-wasm.js): the focused drum's state.
 namespace msg {
 enum : uint16_t {
-  state = 1, // key; tension ratio (√(T/T₀)), beater force (N), modes posted, then their amplitudes (m), up to 26
+  state = 1, // key; tension ratio (T/T₀), beater force (N), modes posted, then their amplitudes (m), up to 26
 };
 }
 
@@ -73,9 +75,11 @@ class DrumEngine : public Engine {
     // the modes: state, base frequency and decay, the one-sample map and the beater's response
     std::array<double, MAXMODES> q{}, v{}, w0{}, sig{}, a11{}, a12{}, a21{}, a22{}, bq{}, bv{};
     std::array<double, MAXMODES> phiS{}, phiR{}, phiH{}, outQ{}, outV{}, grad{};
+    std::array<double, MAXMODES> w{}, share{}; // the frequency now, and the tension's share of the stiffness
     double S_s = 0, S_r = 0, S_h = 0; // Σ Φ² at the strike point, the resting finger, the heel
     double Y = 0;                    // the head's compliance under the beater over one sample
-    double tension = 1;              // √(T/T₀) the coefficients were made for
+    double tension = 1;              // T/T₀ the coefficients were made for
+    double bendPower = 2;            // a bend by b takes the tension to b^bendPower
     double gl = 0.7, gr = 0.7;
     // the beater
     bool mallet = false, touched = false, stay = false;
