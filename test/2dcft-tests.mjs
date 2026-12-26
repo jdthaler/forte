@@ -1503,7 +1503,7 @@ test('a Primary strike plays the operator the controls name (the engine\'s frame
     } finally { e.destroy?.(); }
     return got;
   };
-  const op = (o) => { const r = rings(o)[0], { pair, ...q } = r.primary; assert.equal(pair, false, 'a primary alone'); return { probe: r.probe, ...q }; };
+  const op = (o) => { const r = rings(o)[0], { pair, up, upb, ...q } = r.primary; assert.deepEqual([pair, up, upb], [false, 0, 0], 'a primary alone'); return { probe: r.probe, ...q }; };
   assert.deepEqual(op({ momentum: 2, winding: -1 }), { probe: 'primary', m: 2, n: -1, sector: 0, index: 1 }, 'circle');
   assert.deepEqual(op({ theory: 'orbifold', momentum: -1, winding: 2 }), { probe: 'primary', m: 1, n: -2, sector: 0, index: 1 }, 'orbifold: (−m, −n) is (m, n)');
   assert.deepEqual(op({ theory: 'orbifold', twist: 'tau' }), { probe: 'primary', m: 0, n: 0, sector: 2, index: 1 }, 'orbifold: τ');
@@ -3370,7 +3370,7 @@ test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', ()
   PRESETS.forEach((pr, i) => {
     let pk = 0;
     // (on the Primaries keyboard its first keys: the Ising model has three)
-    for (const k of pr.p.mode === 'primaries' ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1]], 0.3)) pk = Math.max(pk, Math.abs(v));
+    for (const k of pr.p.mode ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1]], 0.3)) pk = Math.max(pk, Math.abs(v));
     assert.ok(pk > 0.02 && pk < 1, `${pr.name}: peak ${pk}`);
   });
 });
