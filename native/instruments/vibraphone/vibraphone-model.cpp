@@ -72,36 +72,6 @@ double zener(double h, double f) {
   return (ZENER_DELTA * wt) / (1 + wt * wt);
 }
 
-// A small body moving through air at U is a dipole of strength (its added mass/ρ₀ + its own volume) U
-// (Landau & Lifshitz, Fluid Mechanics, §11). Per unit length of a bar b wide and h thick moving along
-// h: a strip's added mass, πb²/4, raised by the rectangle's thickness (the fit is within ½ % of the
-// potential flow for h/b from 0.05 to 0.5), and its section b·h.
-double dipoleArea(double b, double h) { return (pi * b * b) / 4 * (1 + 0.57 * std::pow(h / b, 0.61)) + b * h; }
-
-// The bar radiates as a line of dipoles: J = ∫(1 − μ²)|I(μ)|² dμ, I the transform along the bar of the
-// mode's shape × strength(X, kr), its dipole strength per unit length X from the centre, for the wave
-// that leaves at angle cosine μ, whose wavenumber across the bar is kr = k√(1 − μ²). A bar as wide as
-// the wavelength can do no more than its two faces sending plane waves up and down, 2ρ₀ω/kr each unit of
-// `faces` (m or m³ per unit length: the square of the motion across the width, integrated over it): s
-// is what the dipole would radiate over that, and 1/√(1 + s²) takes one to the other.
-template <class Strength>
-static double radiationJ(const std::vector<double> &xs, const std::vector<double> &shape, Strength strength, double faces, double k, double L) {
-  const int nx = (int)xs.size(), NM = 24;
-  double J = 0;
-  for (int j = 0; j < NM; j++) {
-    const double mu = -1 + (2 * (j + 0.5)) / NM, kr = k * std::sqrt(1 - mu * mu);
-    double re = 0, im = 0;
-    for (int i = 0; i < nx; i++) {
-      const double wq = (i == 0 || i == nx - 1 ? 0.5 : 1) * (xs[1] - xs[0]), X = xs[i] - L / 2;
-      const double D = strength(X, kr), s = (kr * kr * kr * D * D) / (16 * faces);
-      const double ph = k * X * mu, v = (D * shape[i] * wq) / std::sqrt(std::sqrt(1 + s * s));
-      re += v * std::cos(ph); im += v * std::sin(ph);
-    }
-    J += (1 - mu * mu) * (re * re + im * im) * (2.0 / NM);
-  }
-  return J;
-}
-
 double interp(const std::vector<double> &xs, const std::vector<double> &ys, double x) {
   const int n = (int)xs.size();
   const double u = clamp(((x - xs[0]) / (xs[n - 1] - xs[0])) * (n - 1), 0, n - 1 - 1e-9), i = std::floor(u), f = u - i;
@@ -127,7 +97,7 @@ BarModel barModel(int k, double depth, double ratio) {
   BarModel model{g.key, g, xs, {}, nodes, m.mass, g.h0 - g.cut.d};
   for (size_t n = 0; n < m.bend.size(); n++) {
     const BendMode &md = m.bend[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.w, [&](double X, double) { return dipoleArea(g.b, thickness(g.cut, X)); }, g.b, kw, g.L);
+    const double kw = (TAU * md.f) / c, J = bendingRadiationJ(md.w.data(), (int)xs.size(), g.L, g.b, [&](double X) { return thickness(g.cut, X); }, kw);
     const double sigRad = (rho * c * std::pow(kw, 4) * J) / (32 * pi);
     double eta = 0;
     for (const auto &e : md.elems) eta += e.share * zener(e.h, md.f);
@@ -136,7 +106,7 @@ BarModel barModel(int k, double depth, double ratio) {
   }
   for (size_t n = 0; n < m.tors.size(); n++) {
     const TorsMode &md = m.tors[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.psi, [&](double, double kr) { return (pi * std::pow(g.b, 4) * kr) / 128; }, std::pow(g.b, 3) / 12, kw, g.L);
+    const double kw = (TAU * md.f) / c, J = torsionRadiationJ(md.psi.data(), (int)xs.size(), g.L, g.b, kw);
     const double sigRad = (rho * c * std::pow(kw, 4) * J) / (32 * pi);
     // the cords run through holes across the bar's width: y off the centre line a twisting bar rubs them
     // at y·ψ, whose mean square over the width is ψ²b²/12. No bending, so no thermoelastic loss

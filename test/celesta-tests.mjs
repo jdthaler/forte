@@ -12,6 +12,7 @@ import { wasmModel } from '../celesta/src/celesta-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { tuningRatio } from '../shared/tuning.js';
+import { lineOfDipoles, twoFaces } from './bar-radiation.mjs';
 
 const CelestaEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -170,6 +171,18 @@ test('Saint-Venant torsion: a thin strip’s J → bh³/3, and f = n/(2L)·√(G
   const L = 0.2, b = 0.03, h = 0.0025, Ip = (b * h * (b * b + h * h)) / 12;
   assert.ok(Math.abs(M.torsionFreq(L, b, h, 1) - 2 * Math.sqrt((STEEL.G * M.torsionJ(b, h)) / (STEEL.rho * Ip)) / (2 * L)) < 1e-9);
 });
+test('a bar’s own sound: a line of dipoles while it is narrow against the wave, plane waves from its two faces when wide', () => {
+  const c = 343.2, rho = 1.204, say = [];
+  for (const [k, n] of [[60, 0], [60, 1], [72, 0], [84, 0]]) {
+    const { L, b, h, modes } = M.bar(k), { f, w, sigRad } = modes[n], want = lineOfDipoles({ b, h, L, w, f, c, rho });
+    assert.ok(Math.abs(sigRad / want - 1) < 0.03, `key ${k}, mode ${n + 1}: σ ${sigRad.toExponential(3)}, a line of dipoles ${want.toExponential(3)}`);
+  }
+  for (const [k, n] of [[84, 4], [96, 3], [103, 2]]) { // (kb from 5: the bending wave outruns the air’s, and the bar is wide)
+    const { L, b, h, modes } = M.bar(k), { f, sigRad } = modes[n], q = (2 * Math.PI * f) / c, r = sigRad / twoFaces({ density: STEEL.rho, h, beta: M.BETA_L[n] / L, f, c, rho });
+    say.push(`key ${k}, mode ${n + 1} (kb = ${(q * b).toFixed(1)}): ${r.toFixed(2)}`);
+    assert.ok(q * b > 4.9 && r > 0.8 && r < 1.05, `of the plane waves’, ${say.at(-1)}`);
+  }
+});
 test('every key’s bar is cut so that mode 1 sounds its note (to 0.01 ¢), A0–C8', () => {
   for (let k = KEY_MIN; k <= KEY_MAX; k++) {
     const bar = M.bar(k, DEFAULTS.thick);
@@ -241,13 +254,13 @@ test('the box makes the note louder, and shorter', () => {
   const f = keyFreq(72), decay = (x) => tone(x, f, 1.5 * FS - 8192, 1.5 * FS) / tone(x, f, 0.1 * FS, 0.1 * FS + 8192);
   assert.ok(decay(on) < 0.5 * decay(off), `${decay(on)} vs ${decay(off)}`);
 });
-test('the boxes add most low down: about 31 dB at C4, 29 at C5, down to about 12 at C8 (README)', () => {
+test('the boxes add most low down: about 30 dB at C4, 26 at C5, down to about 8 at C8 (README)', () => {
   const gain = (k) => 20 * Math.log10(rms(note(k, P(), 0.8, 0.25)) / rms(note(k, P({ boxes: false }), 0.8, 0.25)));
   const g = [60, 72, 84, 96, 108].map(gain), say = g.map((x) => x.toFixed(1)).join(', ');
   for (let i = 1; i < g.length; i++) assert.ok(g[i] < g[i - 1] + 1, `the gain should fall up the compass: ${say} dB`);
-  assert.ok(g[0] > 29 && g[0] < 35, `C4: ${say} dB`);
-  assert.ok(g[1] > 26 && g[1] < 32, `C5: ${say} dB`);
-  assert.ok(g[4] > 10 && g[4] < 16, `C8: ${say} dB`);
+  assert.ok(g[0] > 28 && g[0] < 32, `C4: ${say} dB`);
+  assert.ok(g[1] > 24 && g[1] < 28, `C5: ${say} dB`);
+  assert.ok(g[4] > 6 && g[4] < 10, `C8: ${say} dB`);
 });
 // How a note's fundamental swells and dies: its amplitude every millisecond.
 function swell(x, f) {

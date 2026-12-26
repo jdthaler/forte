@@ -16,6 +16,7 @@
 #include <array>
 #include <cmath>
 
+#include "forte/bar-radiation.h"
 #include "forte/dsp.h"
 
 namespace forte::celesta {
