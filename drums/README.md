@@ -77,16 +77,36 @@ node there. The resting finger lies a quarter turn round from the strike, as the
 beside the index: on the nodal line of the struck (1,1) and (3,1), so it spares those and damps the
 round modes and the even ones. A key let go with *Let it ring* off lays a hand flat on the head.
 
-**Tension.** Every 16 samples the head's tension is worked out again from three things, and every
-mode follows it as √T:
+**Tension.** Every 16 samples the head's tension is worked out again from three things:
 
-* the **pedal** (pitch bend, ± the pedal's range; or one note's own bend, MPE): T × b², so the
-  principal moves by b;
+* the **pedal** (pitch bend, ± the pedal's range; or one note's own bend, MPE): the tension that
+  moves the principal by exactly the bend asked for;
 * the **heel** (aftertouch or MPE pressure, from half pressure up: below that a finger resting on a
-  Seaboard would mute every drum) pushing in by δ: a cone of depth δ stretches the head by
-  δ²/2a², and its tension rises by E·h·δ²/2a²(1 − ν);
-* the head's **own swing**: its mean square slope stretches it too, by ½∫|∇w|² dA / πa², so a hard
-  stroke starts a little sharp and glides down as it dies.
+  Seaboard would mute every drum) pressing in by δ, as a round pad whose radius is a fifth of the
+  head's (β = 0.2), 0.7 of the way out from the centre (ρ = 0.7). A membrane dented by δ under such a
+  pad is stretched by
+
+      e = δ² / (Λ a²),    Λ = ln((1 − ρ²)/β) + ¼ = 1.19
+
+* the head's **own swing**, which stretches it too, so a hard stroke starts sharp and glides down as
+  it dies.
+
+The stretch e is the mean of ½|∇w|² over the head: half its mean square slope. The rim holds the skin,
+so however it shifts in its own plane, the area it gains comes to e. Hooke's law in a sheet,
+N_rr + N_θθ = E·h (ε_rr + ε_θθ)/(1 − ν), then raises the tension, the mean of the two, by
+
+    ΔT = E·h·e / 2(1 − ν)
+
+**How the modes follow it.** Tension is only part of what holds a mode up. The rest is the air's: the
+kettle's spring under the round modes, and an added mass that changes with the frequency. A mode's
+ω² grows with the tension by ∫|∇Φ|² dA (Φ having unit modal mass), so the tension's share of it is
+
+    s = T ∫|∇Φ|² dA / ω²,    and the mode moves as ω ∝ T^(s/2)
+
+In a vacuum s is 1 and every mode goes as √T. At D3 the timpani's principal has a share of 0.92 and its
+(0,1) mode, on the kettle's spring, 0.45. The bayan's fundamental has 0.72 at C3 and its (1,1) mode
+1.00: pressed in 10 mm the fundamental rises by 5 semitones and the (1,1) by 7. A bend by a ratio b
+takes the tension to T b^(2/s), with the principal's s.
 
 **The listener** sits across the drum from the player, at the *listening angle* from overhead, three
 of the drum's radii away. Each mode sends there the far field of a baffled source,
@@ -111,11 +131,15 @@ high, as a set of timpani stands in an orchestra.
   2nd harmonic ringing; *Tun* (the centre) is mostly the fundamental; *Te* (the centre, the fingers
   staying) is a dry slap.
 * **The bayan's swoop.** Lean firmly into a held key (aftertouch, or a Seaboard's pressure, past half): the heel
-  stretches the skin and the whole drum slides up. A loose head bends furthest.
+  stretches the skin and the whole drum slides up, its fundamental less than most of its overtones. At
+  C3 the fundamental rises by 1.7 semitones for 5 mm, 5.1 for 10 and 8.5 for 15. A loose head bends
+  furthest.
 * **The pedal.** The pitch-bend wheel changes the tension of every sounding drum, the timpani
   glissando.
-* **A hard stroke.** At full velocity with wooden mallets the note starts a few cents sharp and
-  settles as it dies: the head's own stretch.
+* **A hard stroke.** The head's own stretch starts it sharp, and it settles as it dies. On a timpani
+  at full velocity that is too little to hear: 3 ¢ at A2 as the felt leaves the head, 2 ¢ at D3. The
+  bayan starts 9 ¢ sharp at C3 and 44 ¢ at F2, and the small, slack one of *Slack skin hit hard* a
+  semitone and a half.
 
 ## Files
 
@@ -127,7 +151,7 @@ drums/src/drums-main.js          page wiring and views: the drumhead, the overto
 drums/src/drums-tour.js          the guided tour
 drums/src/drums-wasm.js          the engine and model as WebAssembly (drums/wasm/drums.wasm); the page's drums packed for the engine
 native/instruments/drums/        the physics in C++: model (membrane, air, kettle, syahi), engine, the page's and tests' hooks
-test/drums-tests.mjs             node test/drums-tests.mjs (25 tests)
+test/drums-tests.mjs             node test/drums-tests.mjs (33 tests)
 tools/render-drums.mjs           node tools/render-drums.mjs → examples/drums/
 ```
 
@@ -139,11 +163,18 @@ tools/render-drums.mjs           node tools/render-drums.mjs → examples/drums/
 * **A cylindrical kettle.** The kettle and the tabla's shell are cylinders of the head's radius and
   the same volume. The kettle's vent hole is a 1 % loss.
 * **A round tabla.** The bayan's patch sits off centre on a real bayan; here it is centred, so its
-  modes stay cos mθ. The tabla's second ring of skin (the *kinar*), the braided rim and the tuning
-  blocks are left out: the head is held at its rim.
-* **Sharp tension, √T.** When the tension changes (pedal, heel, the head's swing) every mode follows
-  it as √T, as a membrane's do; the air's share of each mode's mass is kept as it was at the drum's
-  own tension.
+  modes stay cos mθ. The tabla's second ring of skin (the *kinar*), the braided rim, the lacing and
+  the tuning blocks are left out: the head is held at its rim. Real lacing gives as the heel presses,
+  so a real bayan bends less for the same push.
+* **The tension's share of each mode is kept** as it was at the drum's own tension, when the pedal,
+  the heel or the swing changes it. Against the drum solved again at its new tension, the first six
+  modes are within 10 ¢ at ±2 semitones (moving them all alike would be over 100 ¢ off), and the
+  bayan's fundamental within 2 ¢ and its (0,2) mode within 55 ¢ when it is pressed in 10 mm. A mode
+  that meets one of the kettle's own resonances on the way, as the timpani's (1,2) can, is not
+  followed through it.
+* **An even, steady tension.** The stretch is shared out evenly over the head, where a real one is
+  tighter near the heel. The swing's is averaged over a cycle: its pulse twice a cycle, which would
+  raise a mode swinging alone by half as much again, is left out.
 * **Cosine modes only.** The beater and the heel lie on one line through the centre, so the sin mθ
   twin of every mode is never driven and is left out. The resting finger, a quarter turn round,
   would damp those twins and couple them to the driven modes; that is left out too.
