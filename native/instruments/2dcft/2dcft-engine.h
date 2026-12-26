@@ -39,7 +39,7 @@ constexpr Theory GENERIC = static_cast<Theory>(THEORIES);
 // under a flux).
 constexpr Probe LAMBDA = static_cast<Probe>(PROBES);
 inline Probe modelProbe(Probe p) { return p == LAMBDA ? ENERGY : p; }
-inline bool ringHot(Probe p, Theory t, const Primary &q, double R) { return p == LAMBDA ? t == GENERIC : probeHot(p, t, q, R); }
+inline bool ringHot(Probe p, Theory t, const Operator &q, double R) { return p == LAMBDA ? t == GENERIC : warmOf(p, t, q, R); }
 
 // The fixed lines of every theory, built once (the first engine builds them, never the audio thread).
 struct Catalog {
@@ -256,7 +256,7 @@ int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWor
 // its mirror image's, half each, and the warm orbifold's ⟨O Ō⟩ (crossSectors); `max` of them at most (pw's). (No flux: a
 // pair is the Primaries keyboard's, whose ring has none.)
 int pairLines(Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, PairWork &pw,
-              double *dc, const Primary &q, double reach);
+              double *dc, const Operator &q, double reach);
 // what a pulse tau periods of the note long reaches of a line at w, e^(−reach·w²) (probeLines' reach)
 double reachOf(double tau, double note);
 // How far a warm ring's lines past the circle are made (the orbifold's and the Ising model's operators, but the modulus):
@@ -269,7 +269,7 @@ double reachedD(double reach, double note, double fKey);
 // lightest state's (the gap, the default primary's note), whichever primary strikes: so that every primary strikes the
 // same ring, as hot as the one before it. (In quanta of its own note a heavier primary's ring would be hotter, and a
 // pickup away from the strike, which a hot ring screens from it by e^(−4πh̄Tx), would fall silent: README §8.)
-double kTUnit(Probe p, Theory t, double R, const Primary &q = {});
+double kTUnit(Probe p, Theory t, double R, const Operator &q = {});
 // The β of a probe's ring kT quanta of kTUnit warm (0: cold), turning at omega: kT is its hotter
 // movers', kT/(1 − |Ω|) the ring's own, so that a ring turning ever nearer v stays as warm on the side
 // that turns with it and its other side freezes (held at its own kT, it would hold unbounded energy).
@@ -278,7 +278,7 @@ double kTUnit(Probe p, Theory t, double R, const Primary &q = {});
 // (10 ms at 1.5). A Ring temperature of 4 quanta of the gap is under half of it; only the Primaries keyboard's, in quanta
 // of Δ = 1, reaches it.
 constexpr double TAU_KT = 1.5;
-double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Primary &q = {});
+double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const Operator &q = {});
 // A line's w on a ring at radius R under a flux a (fluxOf), of a spectrum computed at S.R and S.flux (the lightest
 // operator's lines move with R: jΔ + N, Δ the gap, and a vertex operator's with R and the flux; the others' do not).
 double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a = 0);
@@ -304,7 +304,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
 enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 2;
-constexpr int FRAME_VALUES = 11;
+constexpr int FRAME_VALUES = 12;
 // A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
 // lines, its place on the orbifold, a minimal model's Kac label in one form), the identity's when not quenched.
 Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
@@ -312,7 +312,7 @@ Boundary keptBoundary(Theory t, bool quench, const Boundary &b);
 // the sector there, the index elsewhere (held to the theory's list); the default when not that probe. (m and n held to
 // ±charge: the controls' PRIMARY_CHARGE, a key's of the Primaries keyboard KEY_CHARGE)
 Operator keptPrimary(Theory t, Probe p, const Operator &q, int charge = PRIMARY_CHARGE);
-// and as one number a float holds exactly: m + 128 + 256(n + 128) + 65536 sectorCode + 262144 index
+// and, but for its place (2dcft-keys.h placeCode), as one number a float holds exactly: m + 128 + 256(n + 128) + 65536 sectorCode
 double primaryCode(const Operator &q);
 // a boundary state as one number a float holds exactly: strip::endCode
 double boundaryCode(const Boundary &b);
@@ -348,7 +348,7 @@ class CftEngine : public Engine {
     double lift = 1;     // its damper's time over the control's (Lift)
     Probe probe = HEAT;  // what struck it
     Operator primary;    // and, a primary, which
-    bool keyed = false;  // a key of the Primaries keyboard (Mode: Primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
+    bool keyed = false;  // a key of the Primaries keyboard (Modes: Virasoro and Extended primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
     bool silent = false; // and one whose key has gone past the theory's last primary (its radius moved): fading out
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
@@ -408,18 +408,20 @@ class CftEngine : public Engine {
     Boundary bound;
     bool open = false;
     strip::Ends ends;
-    bool keyed = false;   // Mode: Primaries, the key's own primary (2dcft-keys.h); then each key names its own
+    bool keyed = false;   // a primaries mode: the key's own primary (2dcft-keys.h); then each key names its own
     bool silent = false;  // and a key past the theory's last primary, which plays nothing
   };
   Named named(int key) const;
-  // Mode: Primaries (2dcft-keys.h): whether it is on; the keys of theory t at radius R, made again only when they change;
+  // Modes: Virasoro and Extended primaries (2dcft-keys.h): whether one is on; the keys of theory t at radius R, made again only when they change;
   // and the pulse a ring struck by p takes, Probe time in periods of its note (on the Primaries keyboard, Probe time is
   // in periods of the Ring note: every key hears one pulse)
-  bool keyed() const { return std::lround(P[p::mode]) == mode_::primaries; }
+  Algebra algebra() const { return std::lround(P[p::mode]) == mode_::virasoro ? Algebra::virasoro : Algebra::extended; } // whose primaries they are
+  bool keyed() const { return tree.byPrimary; }
   const KeyField *keyOf(Theory t, double R, int key) const;
-  double pulseOf(Probe pr, Theory t, double R, const Primary &q) const;
+  double pulseOf(Probe pr, Theory t, double R, const Operator &q) const;
   mutable KeyField keyMap[KEY_PRIMARIES + 1];
   mutable int keyCount = 0;
+  mutable Algebra keyAlgebra = Algebra::extended;
   mutable Theory keyTheory = CIRCLE;
   mutable double keyR = -1;
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
