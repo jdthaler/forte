@@ -88,9 +88,9 @@ FORTE_EXPORT void fortepiano_board_mobility(double boardH, int seg, double f, do
   const auto y = boardMobility(cachedBoard(boardH), seg, f);
   out[0] = y[0]; out[1] = y[1];
 }
-// sinFT(q, κ, a): ∫₀ᵃ sin(qx) e^{iκx} dx, re and im
-FORTE_EXPORT void fortepiano_sin_ft(double q, double kap, double a, double *out) {
-  const auto r = sinFT(q, kap, a);
+// clampedFT(m, κ, a): ∫₀ᵃ X(x) e^{iκx} dx of the board's shape with m half waves, re and im
+FORTE_EXPORT void fortepiano_clamped_ft(int m, double kap, double a, double *out) {
+  const auto r = ClampedShape(m).ft(kap, a);
   out[0] = r[0]; out[1] = r[1];
 }
 FORTE_EXPORT double fortepiano_hammer_speed(double vel) { return hammerSpeed(vel); }

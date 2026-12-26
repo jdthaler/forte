@@ -57,7 +57,7 @@ void FortepianoEngine::Voice::start(const FortepianoEngine &eng, Data::Ref r, ui
   nVa = nVq; nHa = nHq;
   aimed = eng.P[p::strike];
   bridgeSums();
-  hammer = d.hammer; seg = d.seg; hasDamper = d.hasDamper;
+  hammer = d.hammer; seg = d.seg; hasDamper = d.hasDamper; pad = d.pad;
   dropThr = eng.pick(DROP, 1e-5, 5e-5) / OUT; // (Quality: sooner)
   quietThr = eng.pick(2e-6, 5e-6, 1e-5);
   keyDown = true; damped = false; killing = false; dead = false;
@@ -145,11 +145,13 @@ void FortepianoEngine::Voice::coef(double *A1, double *A2, bool kill, double sd)
   }
 }
 
-// The damper's recursion, at sd s⁻¹ (part of it, the pedal part way: the poles drawn in).
+// The damper's recursion, at sd s⁻¹ at middle C and below, faster above (KeyModel::pad); part of it,
+// the pedal part way: the poles drawn in.
 void FortepianoEngine::Voice::setDamper(double sd) {
   damperSigma = sd; bentIn = false;
-  if (killing || grip >= 1 || bent != 1) { coef(a1d, a2d, killing, sd * grip / liftK); return; }
-  const double x = sd * grip / liftK * k;
+  const double rate = sd * pad * grip / liftK;
+  if (killing || grip >= 1 || bent != 1) { coef(a1d, a2d, killing, rate); return; }
+  const double x = rate * k;
   for (int i = 0; i < N; i++) drawIn(a1[i], a2[i], x * dmp[i], a1d[i], a2d[i]);
 }
 
@@ -734,6 +736,11 @@ void FortepianoEngine::symFetch() {
   for (int n = 0, tries = 0; n < (FORTE_THREADS ? 8 : 1) && tries < KEYS; tries++) {
     const int key = KEY_MIN + symNext;
     symNext = (symNext + 1) % KEYS;
+    // Walter's piano has no strings past its compass: they are there with Full range only
+    if (P[p::fullRange] == 0 && (key < KEY_LO || key > KEY_HI)) {
+      if (symVer[key]) { sym.remove(key); symVer[key] = 0; }
+      continue;
+    }
     if (symVer[key] == version) continue;
     n++;
     if (const Data::Ref r = data.get(key, version)) symSet(key, *r.data, version);
@@ -759,7 +766,7 @@ void FortepianoEngine::symSet(int key, const Built &b, uint64_t ver) {
       const double c = sq * d.c[i];
       md.cV = hor ? 0 : c; md.cH = hor ? c : 0;
       md.sigma = d.sigma[i] + 0.5 * c * c;
-      md.damped = md.sigma + P[p::damper] * d.damp[i];
+      md.damped = md.sigma + P[p::damper] * d.pad * d.damp[i];
       md.oV = hor ? 0 : sq * d.bf[i]; md.oH = hor ? sq * d.bf[i] : 0;
       md.loud = OUT * sq * std::fabs(d.bf[i]);
       m++; c2 += c * c;
