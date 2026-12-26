@@ -46,7 +46,7 @@ FORTE_EXPORT int tines_key(int key, double fs) {
 }
 
 // Key m's model into out, returning how many numbers: ok, key, the version; info (f0, L, d, mt,
-// ms, s, xh, f1tine, Mb, M0, fBar); nq, n, iu, ip, the number of kept modes; tineRatios (nq); per
+// ms, s, xh, line, f1tine, Mb, M0, fBar); nq, n, iu, ip, the number of kept modes; tineRatios (nq); per
 // kept mode col, f, sigma, w, pk, dampW, tineFrac, barFrac, blockFrac; the coupled shapes X (n × n).
 FORTE_EXPORT int tines_model(int key, double *out) {
   const Key *c = keys[clampKey(key)].get();
@@ -54,7 +54,7 @@ FORTE_EXPORT int tines_model(int key, double *out) {
   const KeyModel &m = c->model;
   const Info &i = m.info;
   int n = 0;
-  for (double v : {(double)m.ok, (double)m.key, (double)c->version, i.f0, i.L, i.d, i.mt, i.ms, i.s, i.xh, i.f1tine, i.Mb, i.M0, i.fBar,
+  for (double v : {(double)m.ok, (double)m.key, (double)c->version, i.f0, i.L, i.d, i.mt, i.ms, i.s, i.xh, i.line, i.f1tine, i.Mb, i.M0, i.fBar,
                    (double)m.nq, (double)m.n, (double)m.iu, (double)m.ip, (double)m.modes.size()}) out[n++] = v;
   for (double r : i.tineRatios) out[n++] = r;
   for (const Mode &md : m.modes) for (double v : {(double)md.col, md.f, md.sigma, md.w, md.pk, md.dampW, md.tineFrac, md.barFrac, md.blockFrac}) out[n++] = v;

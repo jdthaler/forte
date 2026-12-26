@@ -244,7 +244,7 @@ export const INSTRUMENTS = [
     id: 'tines', name: 'Tine Piano', section: 'electric', theme: 'electric', ready: true, version: '0.17.0', trim: -3,
     plugin: { code: 'Tine', ready: true },
     after: 'the Fender Rhodes',
-    tagline: 'Each key an asymmetric tuning fork of steel tine and brass bar, heard through a nonlinear magnetic pickup.',
+    tagline: 'Each key an asymmetric tuning fork of steel tine and tone bar, heard through a nonlinear magnetic pickup.',
     physics: 'Coupled cantilevers · pickup nonlinearity',
     accent: '#ef5a4a',
   },

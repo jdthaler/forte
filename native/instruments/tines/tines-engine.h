@@ -98,6 +98,7 @@ class TinesEngine : public Engine {
     bool pickupMoving = false;
     double phiPrev = 0;
     bool hasDamper = true;
+    double air = 0; // the air's drag on the fundamental (VoiceData)
     bool keyDown = true, damped = false, killing = false, dead = false, hammerOn = false, contact = false;
     int contactSamples = 0, hammerSamples = 0, quiet = 0;
     double Fmax = 0, peak = 0, age = 0, yMin = 0, yMax = 0, damperSigma = 0;
@@ -118,10 +119,10 @@ class TinesEngine : public Engine {
     double struckAt = 0; // m/s: its last strike's hammer speed
     Blow blow;           // its force on the fundamental, as the hammer strikes (forte/press.h)
     void tuneSustainer();
-    // a note's own slide: where its hammer strikes (mm from the clamp; NaN: the knob's, as built)
+    // a note's own slide: where its hammer strikes (times the factory's line; NaN: the knob's, as built)
     std::array<double, STRIKES * MAX_MODES> ws{};
     double aimed = NAN;
-    void aim(double mm);
+    void aim(double at);
     void kill() { killing = true; setDamper(damperSigma); damped = true; }
     void strike(double v);
     double contactForce(double dFree);

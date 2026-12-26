@@ -8,10 +8,6 @@ export const KEY_MIN = 21, KEY_MAX = 108; // what it plays: the 88-key Mark I an
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const noteName = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
 
-// Uniform cantilever, mode 1, normalised to 2 at the tip (for drawing the bar).
-export function barShape(xi) {
-  const b = 1.8751040687;
-  const sig = (Math.cosh(b) + Math.cos(b)) / (Math.sinh(b) + Math.sin(b));
-  const f = (x) => Math.cosh(b * x) - Math.cos(b * x) - sig * (Math.sinh(b * x) - Math.sin(b * x));
-  return (2 * f(xi)) / f(1);
-}
+// The bar turning stiffly on its thin neck, normalised to unit modal mass as the model's
+// (∫ φ² dx = 1 over a bar of length 1), for drawing it.
+export const barShape = (xi) => Math.sqrt(3) * xi;
