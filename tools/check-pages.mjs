@@ -590,6 +590,7 @@ async function viewPage(browser, url, page, size, at) {
     const counts = await tab.evaluate(COUNT);
     step('reading the accessibility tree');
     if (name === 'desktop' || name === 'phone') broken.push(...await accessible(ctx, tab));
+    if (name === 'desktop') broken.push(...await tab.evaluate(LEGENDS));
     step('playing Listen');
     if (!page) broken.push(...await listen(tab));
     step('opening the instrument menu');
@@ -640,6 +641,18 @@ async function viewPage(browser, url, page, size, at) {
     return { page: page || 'index', size: name, counts: null, errors: [...errors, `${e.message.split('\n')[0]} (while ${at.step})`], wide, broken };
   }
 }
+
+// The swatches of the keys under the views have the colours the views are drawn in: shared/views.js reads
+// them from the page itself, and a theme (shared/themes/) may give the page's body other accents.
+const LEGENDS = () => {
+  const colour = (value) => { const e = document.createElement('i'); e.style.background = value; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
+  const page = getComputedStyle(document.documentElement), f = [];
+  for (const i of document.querySelectorAll('.legend i')) {
+    const name = i.getAttribute('style')?.match(/var\((--[\w-]+)\)/)?.[1];
+    if (name && getComputedStyle(i).backgroundColor !== colour(page.getPropertyValue(name))) f.push(`the key “${i.parentElement.textContent.trim()}” is not in its line's colour`);
+  }
+  return f;
+};
 
 // The checks: what every instrument page must have, whatever else a change does to it.
 function failures(r, instrument) {

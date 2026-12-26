@@ -1953,7 +1953,7 @@ inline const Case kC968[] = {{0, "none: a plain bar"}, {0.2, "20 % of the tuned 
 inline const forte::FormatSegment kF969[] = {{0.009999999999999993, "", "×10⁻³", 1000, 0, 1, false, false, false, false}, {kNoLimit, "", "×10⁻²", 100, 0, 1, false, false, false, false}};
 inline const Case kC969[] = {{0.001, "1.0×10⁻³"}, {0.001762734383267615, "1.8×10⁻³"}, {0.003107232505953859, "3.1×10⁻³"}, {0.005477225575051661, "5.5×10⁻³"}, {0.009654893846056297, "9.7×10⁻³"}, {0.01701901334924234, "1.7×10⁻²"}, {0.03, "3.0×10⁻²"}, {0.004, "4.0×10⁻³"}};
 inline const forte::FormatSegment kF970[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
-inline const Case kC970[] = {{5, "5.0 mm"}, {7.937005259840997, "7.9 mm"}, {12.599210498948732, "12.6 mm"}, {20, "20.0 mm"}, {31.748021039363987, "31.7 mm"}, {50.39684199579494, "50.4 mm"}, {80, "80.0 mm"}, {25, "25.0 mm"}};
+inline const Case kC970[] = {{5, "5.0 mm"}, {7.937005259840997, "7.9 mm"}, {12.599210498948732, "12.6 mm"}, {20, "20.0 mm"}, {31.748021039363987, "31.7 mm"}, {50.39684199579494, "50.4 mm"}, {80, "80.0 mm"}, {28, "28.0 mm"}};
 inline const forte::FormatSegment kF971[] = {{-0.5, "", " ¢", 1, 0, 0, false, false, true, false}, {0, "", " ¢", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢", 1, 0, 0, false, false, true, false}};
 inline const Case kC971[] = {{-200, "-200 ¢"}, {-133, "-133 ¢"}, {-67, "-67 ¢"}, {0, "0 ¢"}, {67, "+67 ¢"}, {133, "+133 ¢"}, {200, "+200 ¢"}};
 inline const forte::FormatSegment kF972[] = {{0, "centred", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % of the bar’s length", 100, 0, 1, false, false, false, false}};
@@ -3459,7 +3459,7 @@ inline const Case kC1721[] = {{0.00001, "1.0×10⁻⁵"}, {0.0000215443469003188
 inline const forte::FormatSegment kF1722[] = {{kNoLimit, "", " °C", 1, 0, 1, false, false, false, false}};
 inline const Case kC1722[] = {{0, "0.0 °C"}, {6.5, "6.5 °C"}, {13.5, "13.5 °C"}, {20, "20.0 °C"}, {26.5, "26.5 °C"}, {33.5, "33.5 °C"}, {40, "40.0 °C"}};
 inline const forte::FormatSegment kF1723[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
-inline const Case kC1723[] = {{5, "5.0 mm"}, {7.937005259840997, "7.9 mm"}, {12.599210498948732, "12.6 mm"}, {20, "20.0 mm"}, {31.748021039363987, "31.7 mm"}, {50.39684199579494, "50.4 mm"}, {80, "80.0 mm"}, {27, "27.0 mm"}};
+inline const Case kC1723[] = {{5, "5.0 mm"}, {7.937005259840997, "7.9 mm"}, {12.599210498948732, "12.6 mm"}, {20, "20.0 mm"}, {31.748021039363987, "31.7 mm"}, {50.39684199579494, "50.4 mm"}, {80, "80.0 mm"}, {36, "36.0 mm"}};
 inline const forte::FormatSegment kF1724[] = {{-0.5, "", " ¢", 1, 0, 0, false, false, true, false}, {0, "", " ¢", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢", 1, 0, 0, false, false, true, false}};
 inline const Case kC1724[] = {{-200, "-200 ¢"}, {-133, "-133 ¢"}, {-67, "-67 ¢"}, {0, "0 ¢"}, {67, "+67 ¢"}, {133, "+133 ¢"}, {200, "+200 ¢"}};
 inline const forte::FormatSegment kF1725[] = {{kNoLimit, "", " rev/s", 1, 0, 2, false, false, false, false}};
@@ -4626,7 +4626,7 @@ inline const Vector kAll[] = {
   {"kalimba.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF967, 1}, kC967, 7},
   {"marimba.depth", {"depth", "", "", forte::ParamKind::continuous, 0, 1.2, 1, 0.01, false, false, nullptr, 0, kF968, 4}, kC968, 7},
   {"marimba.eta", {"eta", "", "", forte::ParamKind::continuous, 0.001, 0.03, 0.004, 0, true, false, nullptr, 0, kF969, 2}, kC969, 8},
-  {"marimba.gap", {"gap", "", "", forte::ParamKind::continuous, 5, 80, 25, 0, true, false, nullptr, 0, kF970, 1}, kC970, 8},
+  {"marimba.gap", {"gap", "", "", forte::ParamKind::continuous, 5, 80, 28, 0, true, false, nullptr, 0, kF970, 1}, kC970, 8},
   {"marimba.detune", {"detune", "", "", forte::ParamKind::continuous, -200, 200, 0, 1, false, false, nullptr, 0, kF971, 3}, kC971, 7},
   {"marimba.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 0.3, 0, 0.005, false, false, nullptr, 0, kF972, 2}, kC972, 7},
   {"marimba.hardness", {"hardness", "", "", forte::ParamKind::continuous, 30, 30000, 400, 0, true, false, nullptr, 0, kF973, 5}, kC973, 8},
@@ -5379,7 +5379,7 @@ inline const Vector kAll[] = {
   {"vibraphone.depth", {"depth", "", "", forte::ParamKind::continuous, 0, 1.2, 1, 0.01, false, false, nullptr, 0, kF1720, 4}, kC1720, 7},
   {"vibraphone.eta", {"eta", "", "", forte::ParamKind::continuous, 0.00001, 0.001, 0.0001, 0, true, false, nullptr, 0, kF1721, 1}, kC1721, 7},
   {"vibraphone.temp", {"temp", "", "", forte::ParamKind::continuous, 0, 40, 20, 0.5, false, false, nullptr, 0, kF1722, 1}, kC1722, 7},
-  {"vibraphone.gap", {"gap", "", "", forte::ParamKind::continuous, 5, 80, 27, 0, true, false, nullptr, 0, kF1723, 1}, kC1723, 8},
+  {"vibraphone.gap", {"gap", "", "", forte::ParamKind::continuous, 5, 80, 36, 0, true, false, nullptr, 0, kF1723, 1}, kC1723, 8},
   {"vibraphone.detune", {"detune", "", "", forte::ParamKind::continuous, -200, 200, 0, 1, false, false, nullptr, 0, kF1724, 3}, kC1724, 7},
   {"vibraphone.speed", {"speed", "", "", forte::ParamKind::continuous, 0.5, 6, 2.25, 0.05, false, false, nullptr, 0, kF1725, 1}, kC1725, 8},
   {"vibraphone.cd", {"cd", "", "", forte::ParamKind::continuous, 0.3, 0.97, 0.7, 0.01, false, false, nullptr, 0, kF1726, 1}, kC1726, 8},

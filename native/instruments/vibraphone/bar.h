@@ -11,6 +11,7 @@
 #pragma once
 
 #include <array>
+#include <cmath>
 #include <vector>
 
 namespace forte::vibraphone {
@@ -35,6 +36,18 @@ struct Cut { double h0, a, c, d; };
 // deepens the tuned cuts stops here; at the whole thickness there is no bar left to solve.)
 inline constexpr double CUT_MAX = 0.95;
 double thickness(const Cut &cut, double X);
+
+// The inertance (kg/m⁴) of the air that escapes between a bar and the tube under it, sharing the
+// bar's mode 1 with the tube: a gap g under a bar b wide and L long, a thin-walled tube of bore radius
+// a. Close, the air leaves through a slot along the tube's lip, 2πa long, whose inertance grows only
+// as ln(1/g): 2/π²a is the slope that conformal mapping gives for a wall ending at a plate. Far, the
+// bar feels the mouth's flow spread out, over a length where its mode 1 changes sign (g against L).
+// 0.6 and 11 are fitted to the potential flow solved round flat bars, within about 15 % from 5 to 80
+// mm (vibraphone/README.md, section 5; test/tube-gap.mjs).
+inline double gapInertance(double rho, double g, double a, double b, double L) {
+  constexpr double PI2 = 9.869604401089358;
+  return (2 * rho * std::log(1 + (0.6 * b) / g)) / (PI2 * a * (1 + (11 * g * g) / (L * L)));
+}
 double torsionJ(double b, double h);
 std::vector<double> halfMesh(const Cut &cut, double L, int fine = 3);
 

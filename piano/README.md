@@ -140,7 +140,9 @@ The pieces that couple to the modes:
   (C4's 10th at 78 dB a second) and keeps its fundamental. An E♭4 string loses
   1.4 dB a second by itself; two swinging against each other, which hardly move
   the bridge, fell at 1.6 and then 1.2 in Weinreich's lecture. A wound string's
-  winding adds up to 2 dB a second.
+  winding adds up to 0.4 dB a second (0.05 s⁻¹, an estimate, as on the
+  Electric Grand). So C2 loses 0.09 s⁻¹ by itself, where Bensa et al. (2003)
+  measured 0.25 on a grand with its soundboard draining it too (tested).
 * **Sympathetic strings**: every other key meets the same bridge, and while its
   damper is up (the pedal down, the key held, or the top keys, which have no
   dampers) it rings along. Each string's motion splits, by superposition, into

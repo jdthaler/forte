@@ -56,10 +56,10 @@ const demos = [
     const ph = notes(0.1, 0.4, [53, 57, 60, 65], 0.7, 0.35);
     return cat(play(P({ strike: 0.1, hardness: 1500 }), 2.6, ph), play(P({ strike: 0.1, hardness: 1500, depth: 0 }), 2.6, ph));
   }],
-  // one low bar with its tube at 25 mm, then pressed to 6 mm: bar and tube trade energy and beat
-  ['07-tube-close-bar-and-tube-beat', () => {
+  // one low bar with its tube at the usual 28 mm, then pressed to 5 mm: louder, and gone in half the time
+  ['07-tube-far-then-pressed-close', () => {
     const ph = notes(0.1, 1, [41], 0.75, 0.3);
-    return cat(play(P(), 3.2, ph), play(P({ gap: 6 }), 3.2, ph));
+    return cat(play(P(), 3.2, ph), play(P({ gap: 5 }), 3.2, ph));
   }],
   // one held note, the roll swelling with the mod wheel from slow to fast
   ['08-roll-swells', () => play(P({ roll: 0.2, rollRate: 8 }), 5, [[0.1, 'on', 64, 0.5],

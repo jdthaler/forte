@@ -107,13 +107,12 @@ inline constexpr double TUBE_LOSS = 3;
 // The two-oscillator model of a bar mode and a tube mode, coupled through the air in the gap, for
 // the tube's first two resonances (quarter and three-quarter wave). m = 0 or 1.
 struct TubeState {
-  double length, le, ma, mg, Rb;
+  double length, le, ma, mg;
   double Ka[2], R[2], ft[2]; // the tube's modes: stiffness, loss, frequency with the bar held still
 };
-// a: the bore; f1: the bar's mode 1, which the tube's first resonance is cut to (× 2^(detune/1200))
+// a: the bore's radius; b, L: the bar's width and length; f1: the bar's mode 1, which the tube's first resonance is cut to (× 2^(detune/1200))
 // with the bar in place at the gap g (m).
-TubeState tubeState(double a, double b, double f1, double gap, double detune);
-inline double gapInertance(double g, double Rb) { return (RHO_AIR * std::log(1 + Rb / g)) / (TAU * g); }
+TubeState tubeState(double a, double b, double L, double f1, double gap, double detune);
 // The pair's mass matrix for a bar mode pushing Sb into the mouth: M11 = 1 + m_g S_b²,
 // M12 = −m_g S_b, M22 = m_a + m_g; and its coupling coefficient κ = −M12/√(M11 M22).
 struct TubePair { double M11, M12, M22, kappa; };

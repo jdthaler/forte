@@ -2,7 +2,7 @@
 
 ### Vibraphone (minor)
 - **Tubes the width of real ones.** Each tube's bore is now 5 % wider than its bar (60 mm at F3, 40 mm at F6; it was 76 to
-  42), and it hangs 27 mm under the bar by default (it was 30). With the discs open and still a low note rings about
+  42), and it hangs 36 mm under the bar by default (it was 30). With the discs open and still a low note rings about
   twice as long and its fundamental is 2 to 4 dB quieter: A3 9.6 s and A5 6.9 s, where Rossing measured 9 and 8 s on a
   real one (they were 5.6 and 7.5). The instrument as a whole is about as loud as it was.
 - **A bar's partials sound sooner and die sooner.** The bar's own radiation left out the air the bar itself takes the

@@ -27,8 +27,8 @@ export const GROUPS = [
     params: [
       { id: 'tubes', label: 'Resonator tubes', type: 'checkbox', def: true,
         hint: 'A stopped tube under each bar, tuned to its fundamental. Off: the bar alone, a weak radiator of its own fundamental.' },
-      { id: 'gap', label: 'Bar–tube gap', min: 5, max: 80, def: 27, log: true, fmt: (v) => `${v.toFixed(1)} mm`,
-        hint: 'How far below the bar the tube’s mouth sits. Closer: more of the bar’s air is pushed into the tube, a louder, shorter note; very close, bar and tube trade energy back and forth (beats).' },
+      { id: 'gap', label: 'Bar–tube gap', min: 5, max: 80, def: 36, log: true, fmt: (v) => `${v.toFixed(1)} mm`,
+        hint: 'How far below the bar the tube’s mouth sits. Closer: more of the bar’s air is pushed into the tube, a louder, shorter note. Very close, a low note gives its energy to the tube, takes some back and sounds again, fainter.' },
       { id: 'detune', label: 'Tube tuning', min: -200, max: 200, def: 0, step: 1, fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(0)} ¢`,
         hint: 'The tube’s own pitch relative to its bar (discs open). Off tune, it takes less energy from the bar: a quieter, longer note, beating at the difference as it starts.' },
     ],
@@ -93,9 +93,9 @@ export const PRESETS = [
     { name: 'Motor off, discs open: no tremolo', p: { motor: 'open' } },
     { name: 'Soft yarn mallets: dark and round', p: { hardness: 150, mass: 16 } },
     { name: 'Tidal pad: every bar swells in its own time', pedal: true, p: { speed: 0.5, cd: 0.97, twist: 35, shaft2: 90, hardness: 150, mass: 20, strike: 0.5, across: 0, eta: 4e-5, speedMax: 2 } },
-    { name: 'Bass vibraphone: big soft mallets, low bars', p: { fullRange: true, motor: 'open', hardness: 180, mass: 34, gap: 16, strike: 0.5, damp: 0.12, speedMax: 1.4 } },
+    { name: 'Bass vibraphone: big soft mallets, low bars', p: { fullRange: true, motor: 'open', hardness: 180, mass: 34, gap: 10, strike: 0.5, damp: 0.12, speedMax: 1.4 } },
     { name: 'Dry and short, for a groove', p: { motor: 'closed', damp: 0.05, eta: 0.001, hardness: 1200, mass: 10, strike: 0.3, speedMax: 5 } },
-    { name: 'Metal marimba: short, round and close', p: { eta: 0.001, gap: 7, motor: 'open', hardness: 400, mass: 14, strike: 0.5, speedMax: 1.5 } },
+    { name: 'Metal marimba: short, round and close', p: { eta: 0.001, gap: 5, motor: 'open', hardness: 400, mass: 14, strike: 0.5, speedMax: 1.5 } },
     { name: 'Orchestra bells: plain bars, no tubes', pedal: true, p: { depth: 0, tubes: false, motor: 'open', hardness: 10000, mass: 14, strike: 0.35, fullRange: true } },
     { name: 'Whirlpool: every disc out of step, pedal down', pedal: true, p: { speed: 6, cd: 0.97, twist: 80, shaft2: 90, hardness: 250, mass: 20, speedMax: 2.5 } },
   ]),
@@ -123,7 +123,7 @@ export const PRESETS = [
     { name: 'Motor off, discs closed: quieter, longer notes', p: { motor: 'closed' } },
   ]),
   ...under('Physics to hear', [
-    { name: 'Tubes pressed close: bar and tube trade energy', p: { gap: 7, motor: 'open' } },
+    { name: 'Tubes pressed close: bar and tube trade energy', p: { gap: 5, motor: 'open' } },
     { name: 'Plain bars, 1 : 2.76 : 5.40', p: { depth: 0, motor: 'open', hardness: 5000, strike: 0.06 } },
     { name: 'Cold hall (5 °C): tubes fall flat of their bars', p: { temp: 5, motor: 'open' } },
     { name: 'Tubes a little sharp: four pulses a turn', p: { cd: 0.95, detune: 120, speed: 1 } },
@@ -131,6 +131,6 @@ export const PRESETS = [
   ]),
   ...under('Beyond what could be built', [
     { name: 'Frozen: bare bars that hardly lose anything', pedal: true, p: { motor: 'open', tubes: false, eta: 1e-5, hardness: 300, mass: 25, speedMax: 5 } },
-    { name: 'Engine-room bass: a 12 Hz flutter to A0', p: { fullRange: true, speed: 6, cd: 0.97, gap: 10, hardness: 2000, strike: 0.35, shaft2: 90 } },
+    { name: 'Engine-room bass: a 12 Hz flutter to A0', p: { fullRange: true, speed: 6, cd: 0.97, gap: 5, hardness: 2000, strike: 0.35, shaft2: 90 } },
   ]),
 ];

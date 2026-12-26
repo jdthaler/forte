@@ -32,7 +32,7 @@ The bar drives the air at the tube’s mouth and the tube radiates it, so the fu
     title: 'The tube’s second resonance',
     views: ['Resonator', 'Spectrum'],
     preset: 'Xylophone: hard plastic mallets',
-    set: { strike: 0.15, gap: 10 },
+    set: { strike: 0.15, gap: 5 },
     play: [note('A4', { dur: 2 }), note('E5', { at: 1, dur: 2 }), { at: 3, set: { offset: 0.2 } }, note('A4', { at: 3.2, dur: 2 }), note('E5', { at: 4.2, dur: 2 })],
     text: `A stopped tube rings only at odd multiples of its first resonance, so it also resonates at **3 × f₁**, right on the xylophone’s first overtone. The textbooks say that is why xylophones are tuned to a twelfth.
 

@@ -21,6 +21,8 @@ import { loadEngine } from '../tools/engine.mjs';
 import { DEFAULTS, GROUPS, PRESETS } from '../vibraphone/src/vibraphone-params.js';
 import { readFileSync } from 'node:fs';
 import { barTableHeader } from '../tools/vibraphone-bars.mjs';
+import { push, endCorrection, discMass } from './tube-gap.mjs';
+import { rectDipole, lineOfDipoles, twoFaces } from './bar-radiation.mjs';
 
 const VibraphoneEngine = await loadEngine(INSTRUMENT);
 const { barModel, tubeGeometry, tubeState, coupling, voiceData } = await wasmModel();
@@ -84,7 +86,7 @@ function envelope(x, f, a, b, hop = 240) {
 }
 // What the tests check the C++ against, from first principles rather than from its code:
 // air as an ideal gas at sea level;
-const air = (T) => ({ c: 331.3 * Math.sqrt((T + 273.15) / 273.15) });
+const air = (T) => ({ c: 331.3 * Math.sqrt((T + 273.15) / 273.15), rho: 101325 / (287.05 * (T + 273.15)) });
 // Saint-Venant torsion of a b × h rectangle, Roark's approximation;
 function torsionJ(b, h) {
   const t = Math.min(b, h), w = Math.max(b, h), r = t / w;
@@ -209,39 +211,20 @@ test('losses: Zener\'s thermoelastic loss (Δ = 4.4×10⁻³ for aluminium) on a
   }
 });
 
-// The dipole strength per unit length and velocity of a b × h rectangle moving along h in two-dimensional potential
-// flow, exactly: the map z′ = C√(1 − 2cos 2α ζ⁻² + ζ⁻⁴) takes the unit circle to the rectangle, with sides
-// h/2 = 2C∫₀^α √(sin²α − sin²φ) dφ and b/2 = 2C∫_α^(π/2) √(sin²φ − sin²α) dφ, and the flow far off is that of a
-// dipole 4πC² cos²α (a strip, α = 0: πb²/4; a square: its known added mass, 1.51 π(b/2)², and its own area b²).
-function rectDipole(b, h) {
-  const int = (f, x0, x1, n = 2000) => { let s = 0; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; s += f(x0 + (x1 - x0) * u * u * (3 - 2 * u)) * (x1 - x0) * 6 * u * (1 - u) / n; } return s; };
-  const sides = (al) => { const s2 = Math.sin(al) ** 2, r = (x) => Math.sqrt(Math.max(0, x)); return [2 * int((p) => r(Math.sin(p) ** 2 - s2), al, Math.PI / 2), 2 * int((p) => r(s2 - Math.sin(p) ** 2), 0, al)]; };
-  let lo = 0, hi = Math.PI / 2;
-  for (let i = 0; i < 50; i++) { const al = (lo + hi) / 2, [B, H] = sides(al); if (H / B < h / b) lo = al; else hi = al; }
-  const al = (lo + hi) / 2, C = b / 2 / sides(al)[0];
-  return 4 * Math.PI * C * C * Math.cos(al) ** 2;
-}
 test('radiation: a bar narrow against the wave is a line of dipoles, each its added mass and its own volume (a strip of no volume would lose 2.3 times too little)', () => {
   assert.ok(Math.abs(rectDipole(1, 1e-6) / (Math.PI / 4) - 1) < 1e-3, 'a strip: πb²/4');
   assert.ok(Math.abs((rectDipole(1, 1) - 1) / (Math.PI / 4) - 1.51) < 0.01, 'a square\'s added mass: 1.51 π(b/2)²');
   const { c } = air(20), rho = 101325 / (287.05 * 293.15);
   for (const k of [KEY_MIN, 33, KEY_LO, 60]) for (const n of [0, 1]) { // plain bars: one section all along
-    const { geom: { b, h0, L }, xs, modes } = barModel(k, 0), { f, w, sigRad } = modes[n], q = (2 * Math.PI * f) / c, D = rectDipole(b, h0), dx = xs[1] - xs[0];
-    let J = 0; // ∫(1 − μ²)|∫ D w e^(iqxμ) dx|² dμ
-    for (let j = 0; j < 200; j++) {
-      const mu = -1 + (2 * (j + 0.5)) / 200; let re = 0, im = 0;
-      xs.forEach((x, i) => { const v = D * w[i] * dx * (i && i < xs.length - 1 ? 1 : 0.5), ph = q * (x - L / 2) * mu; re += v * Math.cos(ph); im += v * Math.sin(ph); });
-      J += ((1 - mu * mu) * (re * re + im * im)) / 100;
-    }
-    const want = (rho * c * q ** 4 * J) / (32 * Math.PI);
+    const { geom: { b, h0, L }, modes } = barModel(k, 0), { f, w, sigRad } = modes[n], q = (2 * Math.PI * f) / c, want = lineOfDipoles({ b, h: h0, L, w, f, c, rho });
     assert.ok(Math.abs(sigRad / want - 1) < 0.02, `key ${k}, mode ${n + 1} (kb = ${(q * b).toFixed(2)}): σ_rad ${sigRad.toExponential(3)}, a line of dipoles ${want.toExponential(3)}`);
   }
 });
 test('radiation: a bar wide against the wave sends a plane wave from each face, and no more: σ = (ρ₀c/ρh)·k/√(k² − β²)', () => {
   const { c } = air(20), rho = 101325 / (287.05 * 293.15);
   for (const k of [KEY_HI, 96, KEY_MAX]) for (const n of [2, 3, 4]) {
-    const { geom: { b, h0, L }, modes } = barModel(k, 0), q = (2 * Math.PI * modes[n].f) / c, beta = BETA_L[n] / L; // β: the bending wave's own number, a wave in the air leaving at sin θ = β/k
-    const r = modes[n].sigRad / (((rho * c) / (AL.rho * h0) * q) / Math.sqrt(q * q - beta * beta));
+    const { geom: { b, h0, L }, modes } = barModel(k, 0), q = (2 * Math.PI * modes[n].f) / c;
+    const r = modes[n].sigRad / twoFaces({ density: AL.rho, h: h0, beta: BETA_L[n] / L, f: modes[n].f, c, rho });
     assert.ok(q * b > 4.9 && r > 0.8 && r < 1.05, `key ${k}, mode ${n + 1} (kb = ${(q * b).toFixed(1)}): ${r.toFixed(2)} of the plane waves'`);
   }
 });
@@ -263,6 +246,22 @@ test('a stopped tube: quarter wave plus the open-end correction 0.61a (bar far a
     const ts = tubeState(tg, f, { gap: 1e6, detune: 0, temp: 20, cd: 0.8 });
     assert.ok(Math.abs(ts.length + 0.61 * tg.a - c / (4 * f)) < 1e-6, `key ${k}: ${ts.length} + 0.61a vs λ/4 = ${c / (4 * f)}`);
     assert.ok(Math.abs(cents(coupling(ts, 0, f).ft, f)) < 1e-3);
+  }
+});
+test('the panels that solve the air round a bar and its tube (test/tube-gap.mjs): a disc carries 8/3 a³ of air with it, and an open pipe’s end adds 0.6133 a', () => {
+  assert.ok(Math.abs(discMass() / (8 / 3) - 1) < 0.03, `disc ${discMass()}`);
+  assert.ok(Math.abs(endCorrection() / 0.6133 - 1) < 0.02, `end ${endCorrection()}`);
+});
+test('the air in the gap: the push of the tube\'s breath on its bar is the potential flow\'s, solved round the two, within 15 % from 6 to 70 mm (nothing fitted in the solution); nearer still it grows as ln(1/g), by 2/π²a', () => {
+  const { rho } = air(20);
+  for (const k of [KEY_LO, 69, KEY_HI]) {
+    const bar = barModel(k), { L, b, h0: h } = bar.geom, tg = tubeGeometry(k, bar), f = bar.modes[0].f, w1 = bar.modes[0].w, n = w1.length - 1, mg = (g) => tubeState(tg, f, { gap: g, cd: 0.7 }).mg / rho;
+    const w = (x) => { const u = (x / L + 0.5) * n, i = Math.min(n - 1, Math.max(0, Math.floor(u))); return w1[i] + (u - i) * (w1[i + 1] - w1[i]); };
+    const got = [6, 20, 70].map((g) => (-tubeState(tg, f, { gap: g / 1000, cd: 0.7 }).M12 / rho) / push({ L, b, h, a: tg.a, g: g / 1000, w }));
+    console.log(`         (key ${k}: ${got.map((r) => r.toFixed(2)).join(', ')} × the solution at 6, 20 and 70 mm)`);
+    got.forEach((r, i) => assert.ok(Math.abs(r - 1) < 0.15, `key ${k}, ${[6, 20, 70][i]} mm: ${r.toFixed(2)} × the solved flow`));
+    // a thin wall ending under a plate, by conformal mapping: the lip's slot, 2πa long, has 4/π · ln(1/g) of inertance a metre
+    assert.ok(Math.abs((mg(1e-3) - mg(2e-3)) / ((2 * Math.LN2) / (Math.PI ** 2 * tg.a)) - 1) < 0.08, `key ${k}: the narrow gap's slope`);
   }
 });
 test('coupled modes: the damped quartic reduces to the two-oscillator formula ω± = ω₀/√(1 ∓ κ) when tuned', () => {
@@ -359,21 +358,39 @@ test('the partials are the model\'s: 4 and 10 × f₁ for the tuned bar, 2.7 and
     }
   }
 });
-test('coupled split: bar and tube pressed close (gap 6 mm) split into the damped two-oscillator pair, and their energy beats at the difference', () => {
-  for (const k of [KEY_LO, 60]) {
-    const bar = barModel(k), tg = tubeGeometry(k, bar), f1 = bar.modes[0].f, p = P({ motor: 'open', gap: 6 });
-    const ts = tubeState(tg, f1, { gap: 0.006, detune: 0, temp: 20, cd: p.cd }), s1 = sigma1(k, p);
-    const [lo, hi] = coupledModes(ts.M11, ts.M12, ts.M22, 2 * s1 * ts.M11, ts.R, (2 * Math.PI * f1) ** 2, ts.Ka);
-    const c = coupling(ts, 0, f1), two = twoOscillator(c.fb, c.ft, c.kappa);
-    assert.ok(Math.abs(two[1] - two[0] - (hi.f - lo.f)) < 0.02 * (hi.f - lo.f), 'damping barely moves the split here');
-    const Et = [], x = run(p, [[0, 'on', k, 0.6]], 1.5, { tap: (e) => Et.push(e.voices[0]?.Et ?? 0) });
-    const mid = (lo.f + hi.f) / 2;
-    const fl = peak(x, lo.f - 3, mid, 1200, 1200 + FS), fh = peak(x, mid, hi.f + 3, 1200, 1200 + FS);
-    assert.ok(Math.abs(fl - lo.f) < 0.1 && Math.abs(fh - hi.f) < 0.1, `${k}: engine ${fl.toFixed(3)}, ${fh.toFixed(3)} Hz; model ${lo.f.toFixed(3)}, ${hi.f.toFixed(3)}`);
-    const maxima = [];
-    for (let i = 1; i < Et.length - 1; i++) if (Et[i] > Et[i - 1] && Et[i] >= Et[i + 1]) maxima.push((i * 128) / FS);
-    const period = (maxima[4] - maxima[0]) / 4;
-    assert.ok(Math.abs(period * (hi.f - lo.f) - 1) < 0.03, `${k}: energy beats every ${period.toFixed(4)} s, 1/Δf = ${(1 / (hi.f - lo.f)).toFixed(4)} s`);
+// The two damped tones near f in x[a, b): x taken down to 0 Hz and smoothed (a tone stays a tone through both), then each
+// sample from the two before it (Prony, least squares); the roots give their frequencies (Hz) and decay rates (1/s).
+function twoTones(x, f, a, b, every = 1200, W = 1920) {
+  const z = [];
+  for (let s = a; s + W < b; s += every) {
+    let re = 0, im = 0;
+    for (let i = 0; i < W; i++) { const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i + 0.5)) / W), p = (2 * Math.PI * f * (s + i)) / FS; re += h * x[s + i] * Math.cos(p); im -= h * x[s + i] * Math.sin(p); }
+    z.push([re, im]);
+  }
+  const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]], add = (p, q, k = 1) => [p[0] + k * q[0], p[1] + k * q[1]], conj = (p) => [p[0], -p[1]];
+  const div = (p, q) => mul(p, conj(q)).map((v) => v / (q[0] ** 2 + q[1] ** 2)), root = (p) => { const r = Math.sqrt(Math.hypot(...p)), t = Math.atan2(p[1], p[0]) / 2; return [r * Math.cos(t), r * Math.sin(t)]; };
+  const S = (u, v) => z.slice(2).reduce((t, _, n) => { const w = 1 / (z[n][0] ** 2 + z[n][1] ** 2 + z[n + 1][0] ** 2 + z[n + 1][1] ** 2); return add(t, mul(conj(z[n + u]), z[n + v]), w); }, [0, 0]);
+  // z[n+2] = p z[n+1] + q z[n], each equation weighed by its size so that the end of the note counts too
+  const A = S(1, 1), B = S(1, 0), C = S(0, 1), D = S(0, 0), E = S(1, 2), F = S(0, 2), det = add(mul(A, D), mul(B, C), -1);
+  const p = div(add(mul(E, D), mul(B, F), -1), det), q = div(add(mul(A, F), mul(C, E), -1), det), d = root(add(mul(p, p), q, 4)), T = every / FS;
+  return [add(p, d), add(p, d, -1)].map((r) => ({ f: f + Math.atan2(r[1], r[0]) / (2 * Math.PI * T), sigma: -Math.log(Math.hypot(...r) / 2) / T })).sort((u, v) => u.f - v.f);
+}
+test('coupled split: bar and tube pressed close (gap 5 mm) ring as the damped two-oscillator pair, a few hertz apart, each at its own rate, and hand their energy back and forth at the difference', () => {
+  for (const k of [KEY_LO, 60, 65]) {
+    const bar = barModel(k), tg = tubeGeometry(k, bar), f1 = bar.modes[0].f, p = P({ motor: 'open', gap: 5 });
+    const ts = tubeState(tg, f1, { gap: 0.005, detune: 0, temp: 20, cd: p.cd }), s1 = sigma1(k, p);
+    const want = coupledModes(ts.M11, ts.M12, ts.M22, 2 * s1 * ts.M11, ts.R, (2 * Math.PI * f1) ** 2, ts.Ka), split = want[1].f - want[0].f;
+    const Eb = [], x = run(p, [[0, 'on', k, 0.6]], 2, { tap: (e) => { const v = e.voices[0]; Eb.push(v ? v.Eb / (v.Eb + v.Et) : 1); } });
+    const got = twoTones(x, f1, Math.round(0.1 * FS), Math.round(1.6 * FS));
+    got.forEach((g, i) => {
+      assert.ok(Math.abs(g.f - want[i].f) < 0.05, `${k}: engine ${g.f.toFixed(3)} Hz; model ${want[i].f.toFixed(3)}`);
+      assert.ok(Math.abs(g.sigma / want[i].sigma - 1) < 0.03, `${k}: engine decays at ${g.sigma.toFixed(3)} /s; model ${want[i].sigma.toFixed(3)}`);
+    });
+    const back = []; // when the tube has handed back all it had
+    for (let i = 3; i < Eb.length - 3; i++) if (i * 128 > 0.5 * FS / split && Eb[i] === Math.max(...Eb.slice(i - 3, i + 4)) && !(back.length && (i * 128) / FS - back.at(-1) < 0.5 / split)) back.push((i * 128) / FS);
+    assert.ok(split > 1 && Math.min(...Eb.slice(0, Math.round((FS / 128) * 1.2 / split))) < 0.6, `${k}: the bar gives up near half its energy or more`);
+    const period = back[1] - back[0];
+    assert.ok(Math.abs(period * split - 1) < 0.03, `${k}: the energy comes back every ${period.toFixed(4)} s, 1/Δf = ${(1 / split).toFixed(4)} s`);
   }
 });
 test('tremolo: the output pulses at revolutions/s × 2 openings per turn; the discs\' phase steps along the shaft', () => {

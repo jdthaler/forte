@@ -248,15 +248,15 @@ double mouthVolume(const double *w, int nx, double L, double b, double a, double
   return Sb;
 }
 
-TubeState tubeState(double a, double b, double f1, double gap, double detune) {
-  const double g = std::max(1e-3, gap), S = pi * a * a, Rb = std::min(b / 2, a);
+TubeState tubeState(double a, double b, double L, double f1, double gap, double detune) {
+  const double g = std::max(1e-3, gap), S = pi * a * a;
   // cut so that, with the bar in place, its first resonance is the bar's (× the detune)
-  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = (std::log(1 + Rb / g) * S) / (TAU * g);
+  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = vibraphone::gapInertance(1, g, a, b, L) * S;
   const double le = -lx + std::sqrt(lx * lx + std::pow((pi * C_AIR) / (2 * wT), 2));
   TubeState ts{};
-  ts.le = le; ts.length = le - 0.61 * a; ts.Rb = Rb;
+  ts.le = le; ts.length = le - 0.61 * a;
   ts.ma = (RHO_AIR * le) / (2 * S);
-  ts.mg = gapInertance(g, Rb);
+  ts.mg = vibraphone::gapInertance(RHO_AIR, g, a, b, L);
   for (int m = 0; m < 2; m++) {
     const double om = ((2 * m + 1) * pi * C_AIR) / (2 * le); // a quarter wave, then three quarters
     ts.Ka[m] = ts.ma * om * om;

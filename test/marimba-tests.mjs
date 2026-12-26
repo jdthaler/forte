@@ -11,6 +11,7 @@ import { INSTRUMENT, DEFAULTS, COMPASS, KEY_MIN, KEY_MAX } from '../marimba/src/
 import { wasmModel } from '../marimba/src/marimba-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { push } from './tube-gap.mjs';
 
 const MarimbaEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -24,7 +25,9 @@ function test(name, fn) {
 }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
-const C_AIR = 343.2;
+const C_AIR = 343.2, RHO_AIR = 1.204;
+// a bar mode's shape at x from the bar's end
+const between = (B, w, x) => { const n = B.xs.length - 1, u = Math.min(1, Math.max(0, x / B.geom.L)) * n, j = Math.min(n - 1, Math.floor(u)); return w[j] + (u - j) * (w[j + 1] - w[j]); };
 
 // Render through the engine, 128-sample blocks like the AudioWorklet. events: [t, fn(e)].
 function run(params, sec, events = [], quality, data) {
@@ -148,7 +151,6 @@ test('a twisting bar rubs its cords: torsion’s loss is the cord’s dashpot un
   // The cord lies across the bar at mode 1's node x, the bar's width b on it. Twisting at ψ̇ about the bar's axis, a point y
   // from it moves at y ψ̇. The dashpot r, spread along b, takes P = (r/b) ∫ y² ψ̇² dy, summed here strip by strip; a mode of
   // unit modal mass loses energy at 2σ E = P with E = ½ψ̇², averaged over a cycle.
-  const between = (B, w, x) => { const u = (x / B.geom.L) * (B.xs.length - 1), j = Math.floor(u); return w[j] + (u - j) * (w[j + 1] - w[j]); };
   for (const [kind, k] of [['marimba', 41], ['marimba', 60], ['xylophone', 77]]) {
     const B = M.barModel(kind, k), b = B.geom.b;
     // the dashpot itself, from a bending mode that moves the cord bodily: σ = ½ r Σ w²
@@ -210,6 +212,14 @@ test('mode 2 rocks the bar about its centre: it pushes no air into a centred mou
   // mode 1's coupling hardly moves: it is broad over the mouth
   const k1 = [0, 0.1].map((offset) => M.tube(B, { gap: 0.025, offset }).modes[0].kappa);
   assert.ok(k1[1] / k1[0] > 0.8, `${k1}`);
+});
+test('the air in the gap: the push of the tube’s breath on its bar is the potential flow’s, solved round the two (test/tube-gap.mjs), within 15 % from 6 to 70 mm', () => {
+  for (const [kind, k] of [['marimba', 36], ['marimba', 60], ['marimba', 96], ['xylophone', 77]]) {
+    const B = M.barModel(kind, k), { L, b, h0: h } = B.geom, w = (x) => between(B, B.modes[0].w, x + L / 2);
+    const got = [6, 20, 70].map((mm) => { const g = mm / 1000, T = M.tube(B, { gap: g }); return -T.modes[0].M12 / RHO_AIR / push({ L, b, h, a: T.a, g, w }); });
+    console.log(`         (${kind} ${k}: ${got.map((r) => r.toFixed(2)).join(', ')} × the solution at 6, 20 and 70 mm)`);
+    got.forEach((r, i) => assert.ok(Math.abs(r - 1) < 0.15, `${kind} ${k}, ${[6, 20, 70][i]} mm: ${r.toFixed(2)} × the solved flow`));
+  }
 });
 test('the gap: closer, more of the bar’s air goes into the tube (κ grows)', () => {
   const B = M.barModel('marimba', 60), k = [6, 12, 25, 50].map((g) => M.tube(B, { gap: g / 1000 }).modes[0].kappa);
