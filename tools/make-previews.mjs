@@ -107,13 +107,14 @@ async function frontPicture() {
   const picked = [];
   for (let k = 0; picked.length < 16; k++) for (const s of sections) { const i = ready.filter((x) => x.section === s)[k]; if (i && picked.length < 16) picked.push(i); }
   const tiles = await Promise.all(picked.map(async (i) => `<img src="data:image/jpeg;base64,${(await readFile(join(ROOT, pictureOf(i.id)))).toString('base64')}" alt="">`));
-  return `<!doctype html><html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#0b0b0e;position:relative">
+  const font = (await readFile(join(ROOT, 'shared/themes/fonts/eb-garamond-latin-600-normal.woff2'))).toString('base64');
+  return `<!doctype html><html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#0b0a09;position:relative">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);width:${W}px">${tiles.join('')}</div>
-    <style>img { width: 100%; display: block; opacity: 0.55; }</style>
-    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse 48% 42% at 50% 50%, rgba(11,11,14,0.92), rgba(11,11,14,0.25));color:#ece8e1;text-align:center">
-      <div style="font:400 120px/1 Georgia,'Times New Roman',serif">Forte</div>
-      <div style="font:400 30px/1.3 system-ui,sans-serif;margin-top:14px;color:#d8d3ca">keyboard instruments built from physics</div>
-      <div style="font:500 20px system-ui,sans-serif;margin-top:22px;color:#f0b35a">forte.jthaler.net</div>
+    <style>@font-face { font-family: "EB Garamond"; src: url(data:font/woff2;base64,${font}); } img { width: 100%; display: block; opacity: 0.55; }</style>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse 48% 42% at 50% 50%, rgba(11,10,9,0.94), rgba(11,10,9,0.25));color:#f1e9da;font-family:'EB Garamond',Georgia,serif;text-align:center">
+      <div style="font-size:150px;line-height:1;padding-bottom:10px;background:linear-gradient(180deg,#fbeaba,#dcb161 42%,#a67a33 58%,#ecca82);-webkit-background-clip:text;background-clip:text;color:transparent">Forte</div>
+      <div style="font-size:36px;line-height:1.3;margin-top:4px;color:#f1e9da">keyboard instruments built from physics</div>
+      <div style="font-size:26px;margin-top:16px;color:#e3b75f">forte.jthaler.net</div>
     </div></body></html>`;
 }
 
@@ -134,7 +135,7 @@ async function pictures() {
       const tab = await ctx.newPage();
       const errors = [];
       tab.on('pageerror', (e) => errors.push(e.message));
-      if (!i) await tab.setContent(await frontPicture());
+      if (!i) { await tab.setContent(await frontPicture()); await tab.evaluate(() => document.fonts.ready); }
       else {
         await tab.goto(url + `${i.id}/`, { waitUntil: 'load' });
         await tab.waitForTimeout(800);
