@@ -329,8 +329,7 @@ jet at the tip, and the open area.
   velocity); the sealed cell's air stops the reed, 40 dB down within 0.25 s
   at C4, though a long bass reed rings on a little.
 - **Allocation.** None in `process()`: reeds and their area tables are built
-  when a key is first pressed and cached per key and voicing (in the
-  plugins, on a worker thread).
+  when a key is first pressed and cached per key and voicing.
 
 ## What to listen for
 

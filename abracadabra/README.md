@@ -197,8 +197,7 @@ on two and four. The rest are the classics: Rock, Disco, 16 Beat, Swing, Slow Ro
 Nova and Samba.
 
 The rhythm box is the page's (`shared/backing.js`), drawn from Web Audio nodes like an analogue
-drum machine, and its settings stay in this browser, in no preset or link. The plugins have none:
-a DAW has its own drums.
+drum machine, and its settings stay in this browser, in no preset or link.
 
 ## Files
 

@@ -30,7 +30,7 @@ test('every page, its scripts, styles, WebAssembly and README, and the icons are
 
 test('the demos, link pictures, tests, tools, the native code and the notes stay online', () => {
   for (const f of ['examples/gongs/01.m4a', 'gongs/preview.jpg', 'icons/preview.jpg', 'test/site-tests.mjs', 'tools/release.mjs',
-    'native/plugin/plugin.cpp', 'changes/README.md', 'docs/template/index.html', 'CHANGELOG.md', 'README.md', 'package.json', 'sw.js', 'CNAME'])
+    'native/plugin/plugin.cpp', 'shared/plugins.js', 'changes/README.md', 'docs/template/index.html', 'CHANGELOG.md', 'README.md', 'package.json', 'sw.js', 'CNAME'])
     assert.ok(!kept(f), `${f} isn't kept`);
   assert.ok(!Object.keys(files).some((f) => /\.(m4a|jpg|wav)$/.test(f)), 'no audio or pictures');
   const bytes = Object.keys(files).reduce((n, f) => n + readFileSync(new URL(f, R)).length, 0);

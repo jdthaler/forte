@@ -376,16 +376,14 @@ On the page, the views show the same physics live:
 * **Attack map**: the Guettler diagram, computed in the page.
 * **Spectrum**.
 
-**In C++**: the engine and model are C++, run as WebAssembly on this page and as
-plugins (CLAP, VST3, AU and a standalone app), where the Space pedal is Hold
-on CC64, the mod wheel drives the treadle (25 cm/s at rest, up to 1 m/s) and
-aftertouch presses the keys harder. Bowed friction is chaotic: a difference
-in the last bit of one number can grow into another attack. So the C++ takes
-its sines, exponentials, logarithms and powers from fdlibm, as V8 computes
-them, and draws the rosin's grain from the same seeded generator: the
-WebAssembly plays what the JavaScript engine played to the last bit. The
-string-alone tests and the tuning tool bow one string of the C++ by itself
-(`bowed_string_*` in `bowed-web.cpp`). Ten strings take about 6 % of a core.
+**In C++**: the engine and model are C++, run as WebAssembly on this page. Bowed
+friction is chaotic: a difference in the last bit of one number can grow into
+another attack. So the C++ takes its sines, exponentials, logarithms and powers
+from fdlibm, as V8 computes them, and draws the rosin's grain from the same
+seeded generator: the WebAssembly plays what the JavaScript engine played to the
+last bit. The string-alone tests and the tuning tool bow one string of the C++
+by itself (`bowed_string_*` in `bowed-web.cpp`). Ten strings take about 6 % of a
+core.
 
 ## Files
 

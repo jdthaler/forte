@@ -1,8 +1,10 @@
 // plugins.js — where the native plugins are downloaded (docs/PLUGINS.md, step 5): the archives
 // of the latest GitHub Release, one per system for every instrument together and one per system
 // for each instrument (`plugin.ready` in the registry). The release-plugins workflow publishes
-// them; the front page, each instrument's How it works, and tools/plugin-release.mjs link them.
-// The site goes live before the plugins finish building (CLAUDE.md), so the downloads also say
+// them, and tools/plugin-release.mjs links them.
+// The plugins are stashed (docs/ROADMAP.md): no page loads this file, and the offline copy leaves
+// it out (tools/offline.mjs). The tools that build and package them by hand still use it.
+// The site goes live before the plugins finish building, so the downloads also say
 // which release they are and which instruments it holds (latestRelease, releaseLine).
 
 import { INSTRUMENTS, FORTE_VERSION } from './registry.js';

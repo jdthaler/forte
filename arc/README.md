@@ -322,13 +322,9 @@ talking arc howls on its own.
   one would.
 - **Randomness** (flicker, hiss, the singer's breath) is seeded.
 - **In C++**: the engine and the model are C++, built as WebAssembly for
-  this page (the views and the page's capacitor bank use the same model) and
-  as plugins (CLAP, VST3, AU and a standalone app), where CC64 latches the
-  keys (Hold) and the mod wheel raises the arc current. A plugin cuts every
-  key's capacitor on a worker thread as soon as a knob it depends on
-  settles, and until a key's is ready it plays that key's last one, or
-  Kelvin's if it never had one. Six singing lamps take about 20 % of a core:
-  the circuit's Newton steps at four times the sample rate.
+  this page (the views and the page's capacitor bank use the same model).
+  Six singing lamps take about 20 % of a core: the circuit's Newton steps at
+  four times the sample rate.
 
 ## What to listen for
 

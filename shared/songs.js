@@ -45,7 +45,7 @@ function mount() {
   start.setAttribute('aria-pressed', 'false');
   start.append(Object.assign(el('span', 'forte-about-i forte-songs-glyph'), { ariaHidden: 'true', textContent: '♪' }), el('span', 'forte-about-label', 'Songs'));
   // How it works (shared/notes.js) is in the header by now; a tour (shared/tour.js) puts Tour before both
-  const about = $('body > header .forte-about:not(.forte-get):not(.forte-tour-start)');
+  const about = $('body > header .forte-about:not(.forte-tour-start)');
   if (about) about.before(start); else $('body > header .brand')?.after(start);
 
   // the card: over the controls, just above the keys, as the tour's; on a phone at the top of the views

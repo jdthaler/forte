@@ -363,10 +363,9 @@ the keyboard stays even.
   the keyboard; a four-key forte chord stays under 1 even though the first
   bubbles of a chord all kick together.
 * **In C++** (`native/instruments/bubbles`): the engine and model run as
-  WebAssembly on this page, in the tests and in the render tool, and as
-  plugins (CLAP, VST3, AU and a standalone app), where the Space pedal is
-  Hold on CC64 and the mod wheel raises the rate. (They began as
-  JavaScript, which the C++ matched to within 10⁻¹⁰ before it was retired.)
+  WebAssembly on this page, in the tests and in the render tool. (They
+  began as JavaScript, which the C++ matched to within 10⁻¹⁰ before it was
+  retired.)
 
 ## What to listen for
 

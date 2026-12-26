@@ -383,12 +383,11 @@ and the treble near the middle.
   set aside in advance, and a key's pipes are voiced off the audio thread
   (below).
 - **In C++**: the engine and the model are C++, run as WebAssembly on this
-  page and as plugins (CLAP, VST3, AU and a standalone app), where the Space
-  pedal is Hold on CC64 and the mod wheel raises the wind from 700 to
-  3000 Pa. A key's six pipes are voiced off the audio thread (the plugins'
-  worker; on the page, its own WebAssembly model, which sends them with the
-  note), and the voices and their delay lines are set aside in advance. The
-  views' pipes come from the WebAssembly model too.
+  page. The mod wheel raises the wind from 700 to 3000 Pa. A key's six pipes
+  are voiced off the audio thread (by the page's own WebAssembly model,
+  which sends them with the note), and the voices and their delay lines are
+  set aside in advance. The views' pipes come from the WebAssembly model
+  too.
 - **Cost.** Ten held keys of Principal, Octave and Gedackt (30 pipes) take
   about 13–16 % of a core at 48 kHz on the shared machine this was built
   on, ten Principal pipes about 7–8 %.

@@ -244,13 +244,9 @@ from one block to the next), so the knobs do not click. *Solder mass*,
 notes. A key struck again after one of them moved gets a new reed, and its
 old one fades out in about 20 ms.
 
-**In C++.** The engine and the model are C++, run as WebAssembly on this
-page and as plugins (CLAP, VST3, AU and a standalone app), where CC64 is the
-damper pedal. The page builds each key's reed with the WebAssembly model,
-which also draws the views, and sends it with the note; a plugin builds every key's
-reed on a worker thread as soon as *Solder mass*, *Strike point* or *Hammer
-felt hardness* settles, and a note whose reed isn't ready yet waits a few
-milliseconds for it. The C(y) table is the same numbers, converted
+**In C++.** The engine and the model are C++, run as WebAssembly on this page. The
+page builds each key's reed with the WebAssembly model, which also draws the views,
+and sends it with the note. The C(y) table is the same numbers, converted
 (`tools/reeds-native-table.mjs`). Ten voices take about 5 % of a core.
 
 ## What to listen for

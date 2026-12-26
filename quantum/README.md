@@ -249,7 +249,7 @@ any other. What you hear depends on where the first packet is when the second pu
   collapsed. Then the second pulse writes fringes across the levels, |1 + ρe^(−iδₙT)|², and the
   note's timbre and its later revivals change with the delay to a fraction of a period. A player's
   hand is not that precise, so from the keys this sounds like a restrike that changes colour each
-  time; a sequencer that puts its notes on the sample (the plugins do) gets the same fringe every time.
+  time; notes that start exactly on the sample would get the same fringe every time.
 
 Averaged over the phase φ the cross terms vanish and the restrike is two incoherent packets again
 (the tests check this sample for sample, in four wells and at delays off any revival). Pure dephasing destroys
@@ -278,14 +278,11 @@ first. 24 such voices struck together each keep their 125 strongest lines
 (91 % of their power).
 
 **In C++** (`native/instruments/quantum`): the engine and the model, run as
-WebAssembly on this page and as plugins (CLAP, VST3, AU and a standalone
-app), where the Space pedal is the damper on CC64 and the mod wheel is the
-dephasing rate. The page's packets and the views' eigenfunctions come from
-the same C++. Each key's packet is built on a worker thread in the plugins,
-for the knobs as they are, and on the page by its WebAssembly model, which
-sends it with the note. The C++ was ported from the JavaScript this page
-first ran, with V8's own `sin`, `cos`, `exp` and `pow`, and played it bit for
-bit, packets, revivals and the pair budget included.
+WebAssembly on this page. The page's packets and the views' eigenfunctions
+come from the same C++. Each key's packet is built by the page's WebAssembly
+model, which sends it with the note. The C++ was ported from the JavaScript
+this page first ran, with V8's own `sin`, `cos`, `exp` and `pow`, and played
+it bit for bit, packets, revivals and the pair budget included.
 
 ## What to listen for
 

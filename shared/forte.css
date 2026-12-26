@@ -168,7 +168,6 @@ body[data-instrument] .forte-update { bottom: calc(var(--footer-h, calc(var(--kb
   display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
   border: 1.5px solid currentColor; font: italic 700 11px/1 Georgia, "Iowan Old Style", serif;
 }
-.forte-get .forte-about-i { font: 700 11px/1 system-ui, sans-serif; } /* ↓, the plugin's downloads */
 
 .forte-notes {
   width: min(880px, calc(100vw - 32px));
@@ -249,30 +248,12 @@ body[data-instrument] .forte-update { bottom: calc(var(--footer-h, calc(var(--kb
 .forte-notes-text table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .forte-notes-text th, .forte-notes-text td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line, #2b2833); text-align: left; vertical-align: top; }
 .forte-notes-text th { color: var(--muted, #9a9284); font-weight: 600; }
-/* an instrument's plugins, in their own dialog (notes.js), as tall as they need */
+/* a dialog as tall as it needs (your own presets, shared/user-presets.js) */
 .forte-notes.forte-sheet { width: min(620px, calc(100vw - 32px)); height: fit-content; max-height: min(88vh, 1100px); max-height: min(88dvh, 1100px); }
 .forte-sheet .forte-notes-body { flex: 0 1 auto; }
-.forte-plugin { margin: 18px 0 0; font-size: 14.5px; }
-.forte-plugin p { margin: 0; }
-/* on phones, the notes' way to the plugin (the ↓ Plugin button is hidden there) */
-.forte-notes-plugin { display: none; margin: 12px 0 0; font-size: 14px; }
-.forte-notes-plugin a { color: var(--accent, #f0b35a); text-decoration: none; }
-.forte-plugin-get { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.forte-plugin-get[hidden] { display: none; }
-.forte-plugin-get .button { display: inline-flex; flex-direction: column; gap: 1px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line, #2b2833); background: rgba(255, 255, 255, 0.04); color: var(--text, #ece8e1); text-decoration: none; font-weight: 600; }
-.forte-plugin-get .button:hover { border-color: var(--accent, #f0b35a); }
-.forte-plugin-get .button span { color: var(--muted, #9a9284); font: 500 11.5px ui-monospace, Menlo, monospace; }
-/* a system's box: All | AU · VST3 · CLAP · app */
-.forte-plugin-get .forte-plugin-sys span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; }
-.forte-plugin-get .forte-plugin-sys .forte-plugin-group { flex-wrap: nowrap; }
-.forte-plugin-sys a { color: var(--accent, #f0b35a); text-decoration: none; }
-.forte-plugin-sys a:hover { text-decoration: underline; }
-.forte-plugin-sys i { font-style: normal; }
-.forte-plugin-get .forte-plugin-sys:hover { border-color: var(--line, #2b2833); }
-@media (pointer: coarse) { .forte-plugin-sys a { padding: 6px 2px; margin: -6px 0; } } /* fingers need a bigger target */
 .forte-plugin-more { color: var(--muted, #9a9284); font-size: 12.5px; }
 .forte-plugin-more a { color: var(--accent, #f0b35a); }
-/* your own presets (shared/user-presets.js), in a dialog like the plugin's */
+/* your own presets (shared/user-presets.js) */
 .forte-mypresets { margin: 16px 0 0; font-size: 14.5px; }
 .forte-mypresets label { display: block; margin: 0 0 6px; color: var(--muted, #9a9284); font-size: 13px; }
 .forte-mypresets h3 { margin: 22px 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted, #9a9284); }
@@ -309,12 +290,6 @@ body[data-instrument] .forte-update { bottom: calc(var(--footer-h, calc(var(--kb
 }
 @media (max-width: 1249px) and (pointer: coarse) {
   .forte-about { width: 36px; height: 36px; }
-}
-/* phones (no plugins to install there, and the title needs the room): the way to the
-   downloads is a line at the top of How it works */
-@media (max-width: 600px), (max-width: 1050px) and (max-height: 500px) {
-  .forte-get { display: none; }
-  .forte-notes-plugin { display: block; }
 }
 /* phones: the notes fill the screen */
 @media (max-width: 600px), (max-width: 1050px) and (max-height: 500px) {

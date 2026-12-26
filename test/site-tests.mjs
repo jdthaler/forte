@@ -437,12 +437,24 @@ test('plugin.ready marks exactly the instruments with a native port', () => {
     assert.equal(!!i.plugin?.ready, ported && i.ready, `${i.id}: plugin.ready should be ${ported && i.ready}`);
   }
 });
-test('the release\'s archives are the ones CI packages and the pages link to', () => {
-  const html = read('index.html'), sh = read('tools/package-plugins.sh');
-  assert.ok(html.includes('id="plugins"') && html.includes('id="plugin-list"'), '#plugins, #plugin-list');
-  // the front page offers every instrument together; each instrument's own download is on its page
-  for (const i of withPlugins()) assert.ok(!html.includes(archive(i.id, 'macos.zip')), `index.html leaves ${i.name}'s own download to its page`);
-  for (const f of Object.values(ASSETS)) assert.ok(html.includes(`${LATEST}${f}`), `index.html links ${f}`);
+// The plugins and the Forte app are stashed (docs/ROADMAP.md): kept, buildable by hand, offered nowhere.
+test('no page offers the plugins, and only a run started by hand builds or releases them', () => {
+  for (const f of ['index.html', 'landing.js', 'shared/notes.js', ...ready.map((i) => `${i.id}/index.html`)]) {
+    const s = read(f);
+    assert.ok(!/plugins\.js|#plugin|releases\/latest|(?<!-)\bplugins?\b/i.test(s), `${f} says nothing of plugins`);
+  }
+  for (const i of ready) {
+    const seen = read(`${i.id}/README.md`).split(/^## Files$/m).map((s, k) => (k ? s.slice(Math.max(0, s.indexOf('\n## '))) : s)).join('');
+    const own = seen.split('\n## Prior art and references')[0]; // (other people's plugins are prior art)
+    assert.ok(!/\bplugins?\b|Forte app/i.test(own), `${i.id}'s How it works says nothing of plugins: ${own.match(/.*(?:\bplugins?\b|Forte app).*/i)?.[0]}`);
+  }
+  const on = (f) => read(`.github/workflows/${f}`).match(/^on:\n((?: .*\n)+)/m)[1];
+  assert.ok(!/workflow_run|push|pull_request/.test(on('release-plugins.yml')), 'release-plugins runs by hand');
+  assert.ok(read('.github/workflows/native.yml').includes("FULL: ${{ github.event_name == 'workflow_dispatch' }}"), 'native builds the plugins by hand');
+});
+test('the archives a plugin release holds are the ones CI packages', () => {
+  const sh = read('tools/package-plugins.sh');
+  for (const f of Object.values(ASSETS)) assert.ok(downloadLinks().includes(`${LATEST}${f}`), `the downloads link ${f}`);
   assert.ok(read('.github/workflows/native.yml').includes('tools/package-plugins.sh ${{ matrix.preset }}'), 'native.yml packages the plugins');
   assert.ok(read('.github/workflows/release-plugins.yml').includes('plugin-release.mjs --files'), 'release-plugins.yml checks every archive');
   // the script names its archives Forte-<id>-<system> and Forte-plugins-<system>, as shared/plugins.js does
@@ -457,20 +469,19 @@ test('the release\'s archives are the ones CI packages and the pages link to', (
   ]);
   assert.ok(sh.includes('pack "Forte-$id-$f"') && sh.includes('pack "Forte-plugins-$f"'), 'package-plugins.sh packs each format alone');
   for (const [, , formats] of SYSTEMS) for (const f of formats) assert.ok(new RegExp(`\\) formats=\\([^)]*\\b${f}\\b`).test(sh), `package-plugins.sh packs ${f}`);
-  assert.ok(read('landing.js').includes("downloadLinks()"), 'All Plugins offers each format alone');
-  // and the Forte app alone, Forte-app-<system>, offered beside every instrument's (not on an instrument's page)
+  // and the Forte app alone, Forte-app-<system>, beside every instrument's (not with one instrument's)
   assert.deepEqual(downloads().map((d) => d.app.file), ['Forte-app-macos.zip', 'Forte-app-windows.zip', 'Forte-app-linux.tar.gz']);
-  assert.ok(downloads('gongs').every((d) => d.app === null), 'an instrument\'s page offers no Forte app');
+  assert.ok(downloads('gongs').every((d) => d.app === null), 'an instrument\'s own downloads have no Forte app');
   assert.ok(sh.includes('pack Forte-app "Forte app" app Forte'), 'package-plugins.sh packs the Forte app alone');
   // and what installs itself, beside every instrument's: Windows' installer, Linux's .deb and .rpm
   assert.deepEqual(downloads().map((d) => d.packages.map((k) => k.file)), [[], ['Forte-plugins-windows-setup.exe'], ['Forte-plugins-linux.deb', 'Forte-plugins-linux.rpm']]);
-  assert.ok(downloads('gongs').every((d) => d.packages.length === 0), 'an instrument\'s page offers no installer or package');
-  assert.ok(downloadLinks().includes(`${LATEST}Forte-plugins-windows-setup.exe`) && downloadLinks().includes(`${LATEST}Forte-plugins-linux.deb`), 'All Plugins links the installer and the packages');
+  assert.ok(downloads('gongs').every((d) => d.packages.length === 0), 'an instrument\'s own downloads have no installer or package');
+  assert.ok(downloadLinks().includes(`${LATEST}Forte-plugins-windows-setup.exe`) && downloadLinks().includes(`${LATEST}Forte-plugins-linux.deb`), 'the downloads link the installer and the packages');
   assert.ok(sh.includes('node tools/windows-installer.mjs "Forte plugins"') && sh.includes('tools/package-linux.sh "$root/Forte-plugins/Forte plugins"'), 'package-plugins.sh makes the installer and the packages');
   const linux = read('tools/package-linux.sh');
   for (const f of ['Forte-plugins-linux.deb', 'Forte-plugins-linux.rpm']) assert.ok(linux.includes(`$out/${f}`), `package-linux.sh writes ${f}`);
   const iss = installerScript('Forte plugins');
-  assert.ok(iss.includes(`OutputBaseFilename=${SETUP}`) && `${SETUP}.exe` === archive(null, 'windows-setup.exe'), 'the installer is named as All Plugins links it');
+  assert.ok(iss.includes(`OutputBaseFilename=${SETUP}`) && `${SETUP}.exe` === archive(null, 'windows-setup.exe'), 'the installer is named as the downloads link it');
   assert.ok(iss.includes(`AppId=${APP_ID.replace('{', '{{')}`), 'the installer keeps its AppId, so a newer one upgrades');
   for (const i of withPlugins()) for (const line of [`Name: "instruments\\${i.id}"; Description: "${i.name}"`, `"Forte plugins\\${fileName(i.name)}.vst3\\*"`, `"Forte plugins\\${fileName(i.name)}.clap"`, `"Forte plugins\\${fileName(i.name)}.exe"`])
     assert.ok(iss.includes(line), `the installer has ${line}`);
@@ -533,11 +544,6 @@ test('the downloads install and verify themselves (make install, make verify, ma
     assert.ok(!has(join(t, 'home/.local/bin/Gong Keyboard')), 'uninstalled');
   } finally { rmSync(t, { recursive: true, force: true }); }
 });
-test('each instrument with plugins offers them on its page (its Plugin dialog, shared/notes.js)', () => {
-  const js = read('shared/notes.js');
-  assert.ok(js.includes('downloadLinks(inst.id)') && js.includes("'#plugin'"), 'notes.js lists the downloads and opens at #plugin');
-  for (const i of withPlugins()) assert.ok(read(`${i.id}/index.html`).includes('../shared/nav.js'), `${i.id} loads nav.js (and notes.js)`);
-});
 test('the downloads say which plugin release they are, read back from its notes (the site goes live first)', () => {
   const rel = parseRelease({ tag_name: 'plugins-v1.2.3', html_url: 'https://github.com/jdthaler/forte/releases/tag/plugins-v1.2.3', body: notes() });
   assert.equal(rel.forte, FORTE_VERSION, 'the notes name the Forte version');
@@ -551,8 +557,6 @@ test('the downloads say which plugin release they are, read back from its notes 
   assert.ok(releaseLine(old, a).ok && releaseLine(old, a).html.includes(`This page is ${a.version}`), 'an older version');
   assert.ok(!releaseLine(old, b).ok && releaseLine(old, b).html.includes('No plugin of'), 'not released yet: no downloads');
   assert.ok(releaseLine(old).html.includes(`The site is Forte ${FORTE_VERSION}`), 'every instrument: an older Forte');
-  for (const f of ['shared/notes.js', 'landing.js']) assert.ok(read(f).includes('releaseLine('), `${f} shows the release`);
-  assert.ok(read('index.html').includes('forte-plugin-rel'), 'All Plugins has the release line');
 });
 
 console.log('credits');
@@ -602,10 +606,10 @@ test('a control surface (data-control) is a control, not a view: never marked fo
     }
   }
 });
-test('the landing page has the category tabs, the instrument list and the About, All Plugins and Credits overlays', () => {
+test('the landing page has the category tabs, the instrument list and the About and Credits overlays', () => {
   const html = read('index.html');
-  for (const id of ['cats', 'instruments', 'about', 'plugins', 'credits']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
-  for (const id of ['about', 'plugins', 'credits']) {
+  for (const id of ['cats', 'instruments', 'about', 'credits']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
+  for (const id of ['about', 'credits']) {
     assert.ok(new RegExp(`<dialog[^>]* id="${id}"`).test(html), `#${id} is a dialog`);
     assert.ok(html.includes(`data-sheet="${id}"`), `a button opens #${id}`);
   }

@@ -56,7 +56,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with Slide on Flux in MPE and faders (a DAW has it as the parameter A slide moves), up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with Slide on Flux in MPE and faders, up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
 
 ## Where to start
 
@@ -356,9 +356,7 @@ the controls for a theory with a name of its own (the Ising model, the Dirac fer
 Kosterlitz–Thouless point, Ising², T, O, I, the ℤ₅ parafermions …), and nothing else. It lists the
 named theories in the family on show (an All entry's: those with c in its range), each with where it
 is there ("Ising model (k = 2)" among the ℤ_k parafermions, "(m = 3, A)" among the minimal models),
-and shows the name of the theory the controls name, if it has one. In the plugins it is
-in the window only, not a parameter of the plugin's: a host saves and automates the controls it
-sets, not the list. The Theory space view draws the family chosen.
+and shows the name of the theory the controls name, if it has one. The Theory space view draws the family chosen.
 
 ### 2. A ring of it
 
@@ -473,7 +471,7 @@ the mod wheel and the XY pad step from one rational theory to the next and never
 (a ringing note glides to the new radius in about 50 ms, as it does for any move of the slider). The
 model's lock is the same for R and 1/R (T-duality), and with the lock off it is the slider itself. The Theory
 space view ticks the rationals held, longer the fewer primaries, and names the one the ring sits
-on. The plugins show the slider's own radius: a host's text for a value can't read the lock.
+on.
 
 | Lock | Rationals held (R² ≥ 1, as far as the slider goes) |
 |---|---|
@@ -1843,8 +1841,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 * **The Primaries keyboard of T, O and I runs on.** They are rational, but their extended chiral
   algebras are not built, so their keys are their Virasoro primaries, 48 of them; a rational
-  radius is one within a part in a million of p/q with 2pq ≤ 128. In the plugins the keys past
-  the last play nothing, as on the site, but the plugins' window does not yet name or dim them.
+  radius is one within a part in a million of p/q with 2pq ≤ 128.
 
 * **Fusion draws from the primaries on the keyboard.** The model lists a theory's 48 lightest, and where a
   strike can make heavier ones the odds are shared among those listed (where none is, the ring holds the

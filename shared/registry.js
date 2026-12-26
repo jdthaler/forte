@@ -12,7 +12,7 @@
 // manufacturer is Frte), for its native plugin (docs/PLUGINS.md). Never change it: hosts
 // find saved projects' plugins by it. The VST3 class ids are in native/ids.json.
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
-// a native/instruments/<id>/ folder); the landing page lists those under Plugins.
+// a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
 export const FORTE_VERSION = '0.63.0';
 

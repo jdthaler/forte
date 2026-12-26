@@ -224,15 +224,14 @@ tools/render-blackhole.mjs                 node tools/render-blackhole.mjs → e
 
 The engine and model are C++, run as WebAssembly on this page, where the
 views (the QNM plane, the strain plot, the black hole's numbers) call them
-too, and as plugins (CLAP, VST3, AU and a standalone app): MIDI velocity maps as on the
-page, the mod wheel raises the spin from where it stands toward 1 − 10⁻⁶, and
-the page's presets are there. The Leaver table is the same one, converted
-number for number to a C++ header (`tools/blackhole-native-table.mjs`); a
-key's voice is cheap to build from it (a few microseconds, no solving), so
-the engine builds it as a note starts, the same voice the views show. The
-Leaver solver (`src/qnm.js`, which makes the table) stays in JavaScript; the
-tests check the C++ against it and against the literature. Ten twelve-mode voices take about 1–2 % of a core in C++. The
-port is in `native/instruments/blackhole/`, its WebAssembly in
+too. The mod wheel raises the spin from where it stands toward 1 − 10⁻⁶. The
+Leaver table is the same one, converted number for number to a C++ header
+(`tools/blackhole-native-table.mjs`); a key's voice is cheap to build from it
+(a few microseconds, no solving), so the engine builds it as a note starts,
+the same voice the views show. The Leaver solver (`src/qnm.js`, which makes
+the table) stays in JavaScript; the tests check the C++ against it and
+against the literature. Ten twelve-mode voices take about 1–2 % of a core in
+C++. The port is in `native/instruments/blackhole/`, its WebAssembly in
 `blackhole/wasm/` (wrapped by `blackhole/src/blackhole-wasm.js`).
 
 ## Quality

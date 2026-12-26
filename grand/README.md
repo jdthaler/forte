@@ -347,12 +347,9 @@ ceiling of 2400.
 
 **In C++.** The engine and model are C++ (`native/instruments/grand`). They
 run as WebAssembly on this page, where the slow-motion view and the mode
-table re-run the strike with them, and as plugins (CLAP, VST3, AU and a
-standalone app), where CC64 is the damper pedal. In the plugins, a key's
-partials (and the soundboard, a few milliseconds) are built on a worker
-thread for the parameters they depend on; the WebAssembly builds them when
-they are first needed. Ten bass-heavy voices take about 6 % of a core in
-C++.
+table re-run the strike with them. A key's partials (and the soundboard, a
+few milliseconds) are built when they are first needed. Ten bass-heavy
+voices take about 6 % of a core in C++.
 
 ## What to listen for
 
