@@ -23,7 +23,7 @@
 //                 values the settings allow) on a slider that picks one of a few values clicks it into each,
 //                 on a scale that marks them
 //   main          ids of the controls the page opens on, in order: those of the real instrument (its stops,
-//                 levers, pedals), then the few that most change its physics; the bar's All controls has the
+//                 levers, pedals), then the few that most change its physics; the bar's More controls has the
 //                 rest. As many as it takes; a control surface (the organ's drawbars) is always among them
 //   presets       [{ name, p: { …overrides }, group? }]   (group: its heading in the menu, where there are
 //                 many; and your own, and links: shared/user-presets.js)
@@ -597,7 +597,7 @@ export function createShell(cfg) {
     groupNotes.push([none, g.params.map((p) => p.id)]);
     $('#groups').appendChild(det);
   }
-  // the controls the page opens on (shared/layout.js shows them, in this order, until All controls)
+  // the controls the page opens on (shared/layout.js shows them, in this order, until More controls)
   cfg.main?.forEach((id, i) => { const c = controls.get(id); if (c) c.wrap.dataset.main = i; });
   // what the faders and MPE move, where a MIDI keyboard can play the page (no iPhone or iPad browser has Web MIDI)
   if (!host && navigator.requestMIDIAccess) $('#groups').appendChild(movesGroup(moves));

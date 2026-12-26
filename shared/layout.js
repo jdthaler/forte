@@ -5,35 +5,29 @@
 //             status) and Panic;
 //   views     a bar, then the pictures only, the ones turned on sharing the space in rows.
 //             The bar has a toggle for each view (a tap turns it on or off: at first the
-//             main views, cards marked data-perform, are on and the rest off), then its
-//             tools (Discover | Perform) and a button that folds the views away;
-//   controls  a bar, then the Controls panel (#controls), which opens on the instrument's main
-//             controls: any control surface a page marks data-control, such as the organ's
+//             main views, cards marked data-perform, are on and the rest off), then a
+//             button that folds the views away;
+//   controls  a bar, with the presets (and "Default settings", which stands in for the page's
+//             Reset button) and the volume at its left, then the Controls panel (#controls),
+//             which opens on the instrument's main controls: any control surface a page marks data-control, such as the organ's
 //             drawbars, then those its descriptor lists (main), a real instrument's own and the
-//             few that most change its physics. The bar's All controls brings every control
-//             instead, the groups side by side; then come its tools (the presets, with "Default
-//             settings", which stands in for the page's Reset button) and a button that folds the
-//             panel away. The main controls take the height they need and the views the rest;
-//             with every control on show the bar's top edge is a handle: dragged, it shares the
-//             height between the views and the controls, down to nothing for either (the bars stay);
+//             few that most change its physics. More controls, at the bar's end, opens the panel
+//             on every control, the groups side by side, and back. The main controls take the
+//             height they need and the views the rest. The bar's top edge is a handle: dragged up
+//             from the main controls it brings every control, and then shares the height between
+//             the views and the controls, down to nothing for either (the bars stay);
 //   footer    the keyboard bar (⌨ for the page's computer-keyboard and MIDI hints, key size, ◀ an
 //             overview of the whole range ▶, the few small controls you reach for mid-phrase,
-//             marked `strip: true` (which the page gives data-perform): the volume, a pedal;
+//             marked `strip: true` (which the page gives data-perform): a pedal, a mute;
 //             then the pedal button) and the
 //             keys: as many as fit the width at the chosen key size.
 // A phone has no room to share: there the page scrolls, the views above the controls, and
-// the controls' bar sticks above the keys; its chevron scrolls the controls up into view.
+// the controls' bar sticks above the keys; its chevron scrolls the controls up into view and
+// back, and More controls is at the end of the main ones.
 // Explanations wait behind ⓘ buttons: a parameter's hint, a view's caption. Each opens in a
 // small window over the page (shared/info.js), one at a time, and nothing moves for it.
-// Discover shows the toggles and every explanation. Perform is for playing and for a
-// projector: the views turned on fill the screen with no toggles, no Controls panel
-// until More controls, and no text in them
-// (no titles, readouts, captions, legends or tables, and nothing drawn by fillText on
-// their canvases; a card with data-keep-text keeps its own). The mode is the same on
-// every page, and so are All controls and how the height is shared; everything else, what's turned
-// on among it, is remembered per instrument. In Perform the controls' bar gives the views its room: the
-// presets and More controls (its chevron) move to the keyboard bar's end, and back in Discover.
-// Also handles iOS audio quirks, and keeps the screen awake in Perform while audio runs. Imported by
+// More controls and how the height is shared are the same on every page; everything else, what's
+// turned on among it, is remembered per instrument. Also handles iOS audio quirks. Imported by
 // shared/nav.js, so it runs before the page's own scripts. Other code can add its own
 // tools to either bar: barTools('views') or barTools('controls').
 
@@ -48,7 +42,6 @@ import { latencyOf, LATE_MS } from './latency.js';
 const body = document.body;
 installDropdowns(); // what a dropdown opens, as a panel (shared/dropdown.js)
 const STORE = `forte/${body.dataset.instrument || 'page'}/layout/v1`;
-const MODE = 'forte/mode/v1';
 const touch = matchMedia('(pointer: coarse)').matches;
 // (in a plugin's window, never: it is a desktop's, however short the views' frame; shared/in-plugin.js)
 const phoneQuery = matchMedia(inPlugin ? 'not all' : '(max-width: 600px), (max-width: 1050px) and (max-height: 500px)'); // as shared/layout.css
@@ -62,15 +55,12 @@ const prefs = (() => {
   const bool = (v, d) => (typeof v === 'boolean' ? v : d);
   const flags = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'boolean'));
   return { // keep only well-formed stored values
-    perform: { controls: bool(s.perform?.controls, false) }, // the controls panel in Perform (More controls)
     views: flags(s.views), // each view turned on or off; the rest as the page has them
     kb: SIZES.includes(s.kb) ? s.kb : touch ? 'l' : 'm',
     start: Number.isInteger(s.start) ? s.start : null, // the first key shown
   };
 })();
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch { /* storage unavailable */ } };
-let mode = (() => { try { return !inPlugin && localStorage.getItem(MODE) === 'perform' ? 'perform' : 'discover'; } catch { return 'discover'; } })();
-const performing = () => mode === 'perform';
 // The views' share of the height the views and the controls have between them, on every page:
 // 0 folds the views away, 1 the controls; `open` is the share to go back to from either.
 const SPLIT = 'forte/split/v1', SHARE = 0.6;
@@ -83,6 +73,10 @@ const split = (() => {
 // The Controls panel's main controls, or every control: the same on every page.
 const CONTROLS = 'forte/controls/v1';
 let every = (() => { try { return localStorage.getItem(CONTROLS) === 'all'; } catch { return false; } })();
+function setEvery(on) {
+  every = on;
+  try { localStorage.setItem(CONTROLS, on ? 'all' : 'main'); } catch { /* storage unavailable */ }
+}
 const saveSplit = () => { try { localStorage.setItem(SPLIT, JSON.stringify(split)); } catch { /* storage unavailable */ } };
 
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -110,24 +104,29 @@ const footer = document.querySelector('body > footer');
 const viewsEl = document.querySelector('#views');
 
 // ---------------------------------------------------------------------------
-// the bars: one heads the views and one the controls. Each has its toggles (which take what
-// room is left, wrapping, or on a phone sliding sideways), then its tools, then a button
-// that folds its panel away.
+// the bars: one heads the views and one the controls. The views' has a toggle for each (they take
+// what room is left, wrapping, or on a phone sliding sideways); then come the bar's tools, and a
+// button that folds the panel away, or for the controls opens it further.
 
 const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>';
 function makeBar(kind, label, aria, panel) {
   const bar = el('div', `forte-bar forte-${kind}-bar`);
-  const toggles = el('div', 'forte-toggles'), row = el('div', `forte-${kind === 'views' ? 'view' : 'control'}-toggles`);
-  row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', aria);
-  row.appendChild(el('span', 'forte-toggles-label', label));
-  toggles.appendChild(row);
+  let row = null;
+  if (label) {
+    const toggles = el('div', 'forte-toggles');
+    row = el('div', 'forte-view-toggles');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', aria);
+    row.appendChild(el('span', 'forte-toggles-label', label));
+    toggles.appendChild(row);
+    bar.append(toggles);
+  }
   const tools = el('div', 'forte-bar-tools');
   const fold = button('');
   fold.className = 'forte-fold';
   fold.innerHTML = CHEVRON;
   fold.setAttribute('aria-controls', panel.id);
-  bar.append(toggles, tools, fold);
+  bar.append(tools, fold);
   panel.before(bar);
   return { bar, row, tools, fold };
 }
@@ -233,25 +232,25 @@ function arrange() {
 // The controls: the Controls panel, and the groups the page builds in it (maybe after this runs).
 // A group whose parameters have all moved above the keys has none.
 const groups = [];
-let mainBox = null, mainHome = null, allButton = null, controlsLabel = null;
+let mainBox = null, moreBelow = null, hasMain = false;
 if (sidebar && mainEl) {
-  bars.controls = makeBar('controls', 'Controls', 'Controls to show', sidebar);
+  bars.controls = makeBar('controls', '', '', sidebar);
+  bars.controls.fold.classList.add('forte-more');
+  bars.controls.fold.prepend(el('span'));
   // the views first in the page's order too, as on screen: Tab and screen readers reach them before the controls
   if (bars.views && viewsEl.parentElement === bars.controls.bar.parentElement) bars.controls.bar.before(bars.views.bar, viewsEl);
-  controlsLabel = bars.controls.row.querySelector('.forte-toggles-label');
-  allButton = button('All controls', 'Show every control of the instrument');
-  allButton.className = 'forte-all';
-  allButton.hidden = true; // until the page has main controls (placeMain)
-  allButton.addEventListener('click', () => {
-    every = !every;
-    try { localStorage.setItem(CONTROLS, every ? 'all' : 'main'); } catch { /* storage unavailable */ }
-    apply(); unfocus(allButton);
-  });
-  bars.controls.row.appendChild(allButton);
   mainBox = el('div', 'forte-main');
   mainBox.setAttribute('role', 'group');
   mainBox.setAttribute('aria-label', 'Main controls');
   sidebar.prepend(mainBox);
+  // on a phone, where the bar's button brings the controls into sight, More controls ends them
+  moreBelow = button('More controls');
+  moreBelow.className = 'forte-more-below';
+  moreBelow.addEventListener('click', () => {
+    setEvery(!every); apply(); unfocus(moreBelow);
+    if (!every) toControls(); // the page is shorter: back to the main ones
+  });
+  sidebar.append(moreBelow);
 }
 // A control surface (the organ's drawbars) comes first among the groups, two columns wide.
 if (bars.controls && surfaces.length) {
@@ -279,7 +278,7 @@ function addGroups() {
 }
 // The main controls: the surfaces, then what the page marks data-main (the descriptor's main,
 // shared/shell.js; the organ's switches), in that order. While they alone are on show they stand in
-// a box of their own, each leaving a mark where it came from, to go back to with All controls: the
+// a box of their own, each leaving a mark where it came from, to go back to with More controls: the
 // ones drawn as the instrument has them (stops, tabs, knobs: shared/faces.js) by their groups, and
 // so is a long run of sliders (the Telharmonium's stops); the rest side by side.
 const homes = new Map(); // a main control → the mark where it came from
@@ -289,13 +288,12 @@ const LONG = 6; // sliders of one group, or more, stand together
 function placeMain() {
   if (!mainBox) return;
   const own = [...sidebar.querySelectorAll('[data-main]')].sort((a, b) => a.dataset.main - b.dataset.main);
-  const some = own.length > 0 || homes.size > 0;
-  const showing = some && !every;
+  hasMain = own.length > 0 || homes.size > 0;
+  const showing = hasMain && !every;
   body.classList.toggle('main-controls', showing);
-  allButton.hidden = !some;
-  allButton.setAttribute('aria-pressed', String(every));
-  allButton.title = every ? 'Show only the main controls' : 'Show every control of the instrument';
-  controlsLabel.textContent = showing ? 'Main controls' : 'Controls';
+  if (moreBelow.parentNode.lastElementChild !== moreBelow) moreBelow.parentNode.append(moreBelow);
+  moreBelow.hidden = !hasMain;
+  moreBelow.textContent = every ? 'Fewer controls' : 'More controls';
   const also = [...marked].filter((p) => !p.hasAttribute('data-main') && !p.hasAttribute('data-twin') && (homes.has(p) || p.closest('#groups')));
   const want = showing ? [...surfaces, ...own, ...also] : [];
   if (want.length === laid.length && want.every((p, i) => p === laid[i])) return;
@@ -338,35 +336,19 @@ for (const { card, name } of views) {
   card.classList.add('has-notes');
 }
 
-// In Perform the views carry no text, including what their canvases draw: fillText and
-// strokeText do nothing on a canvas in #views, unless its card has data-keep-text.
-const quiet = new WeakMap();
-const silenced = (cv) => {
-  if (!quiet.has(cv)) quiet.set(cv, !!cv?.closest?.('#views') && !cv.closest('[data-keep-text]'));
-  return quiet.get(cv);
-};
-for (const name of ['fillText', 'strokeText']) {
-  const proto = window.CanvasRenderingContext2D?.prototype, draw = proto?.[name];
-  if (draw) proto[name] = function (...args) { if (!(performing() && silenced(this.canvas))) draw.apply(this, args); };
-}
-
 // ---------------------------------------------------------------------------
-// sharing the height: the views' share, as shown. In Discover it is the one chosen; in Perform
-// the views fill the room until More controls, which opens the panel at the share last chosen
-// short of either end (on a phone, in place of the views).
+// sharing the height: the views' share, as shown
 
 function share() {
   const v = chosenShare();
-  return touring && v === 0 ? (performing() ? 1 : split.open) : v; // a tour shows its views, folded or not
+  return touring && v === 0 ? split.open : v; // a tour shows its views, folded or not
 }
 function chosenShare() {
   if (!bars.controls || inPlugin) return 1; // in a plugin's window, the views alone: the window has the controls
   if (!bars.views) return 0;
-  if (performing()) return !prefs.perform.controls ? 1 : phoneQuery.matches ? 0 : split.views > 0 && split.views < 1 ? split.views : split.open;
+  if (phoneQuery.matches && split.views === 1) return split.open; // a phone's page scrolls: its controls never fold
   return groups.length ? split.views : 1;
 }
-// what the handle and the fold buttons do: only in Discover, with both bars
-const sharing = () => !performing() && !!bars.views && !!bars.controls && !body.classList.contains('main-controls');
 function setShare(v, keep = true) {
   split.views = clamp(v, 0, 1);
   if (keep) {
@@ -379,7 +361,8 @@ let handle = null;
 if (bars.views && bars.controls) {
   // the handle on the controls' bar's top edge: drag it, or the bar itself where it has
   // nothing to tap; arrows, Home and End move it from the keyboard; a double click goes back
-  // to the usual share
+  // to the usual share. The main controls have the height they need, so from them it goes up to
+  // every control, or down to none.
   handle = el('div', 'forte-split');
   handle.tabIndex = 0;
   handle.setAttribute('role', 'separator');
@@ -391,14 +374,15 @@ if (bars.views && bars.controls) {
   handle.title = 'Drag to share the height between the views and the controls (double-click: as it was)';
   bars.controls.bar.prepend(handle);
   const SNAP = 56; // px: a panel smaller than this folds away
-  let drag = null, tapped = 0;
+  let drag = null, tapped = 0, mainHigh = 180; // px: the main controls' height, as last seen
   const grab = (e) => {
-    if (!sharing() || phoneQuery.matches || e.button > 0) return;
+    if (phoneQuery.matches || e.button > 0) return;
     if (e.target !== handle && e.target.closest('button, select, input, a, label')) return;
     e.preventDefault();
     try { bars.controls.bar.setPointerCapture(e.pointerId); } catch { /* gone */ }
     const v = viewsEl.getBoundingClientRect().height, c = sidebar.getBoundingClientRect().height;
-    drag = { id: e.pointerId, y: e.clientY, v, total: v + c, moved: false, onHandle: e.target === handle };
+    if (c && !every) mainHigh = c;
+    drag = { id: e.pointerId, y: e.clientY, v, total: v + c, main: hasMain && !every ? mainHigh : 0, moved: false, onHandle: e.target === handle };
     body.classList.add('sharing');
   };
   bars.controls.bar.addEventListener('pointerdown', grab);
@@ -407,6 +391,11 @@ if (bars.views && bars.controls) {
     if (Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     if (!drag.moved) return;
     let v = clamp(drag.v + e.clientY - drag.y, 0, drag.total);
+    if (drag.main) {
+      const high = drag.total - v; // what the controls are given
+      setEvery(high > drag.main + SNAP);
+      if (!every) { setShare(high < drag.main / 2 ? 1 : split.open, false); return; }
+    }
     if (v < SNAP) v = 0; else if (drag.total - v < SNAP) v = drag.total;
     setShare(v / drag.total, false);
   });
@@ -422,54 +411,61 @@ if (bars.views && bars.controls) {
   }
   handle.addEventListener('keydown', (e) => {
     const to = { ArrowUp: split.views - 0.05, ArrowDown: split.views + 0.05, Home: 0, End: 1 }[e.key];
-    if (to === undefined || !sharing()) return;
+    if (to === undefined) return;
     e.preventDefault();
+    if (hasMain && !every) { // from the main controls, or from none
+      if (to > split.views || e.key === 'End') { setShare(1); return; }
+      if (split.views === 1) { setShare(split.open); return; }
+      setEvery(true);
+      setShare(e.key === 'Home' ? 0 : split.views);
+      return;
+    }
     setShare(Math.round(to * 20) / 20);
   });
 }
-// Each bar's fold button folds its panel away, and brings it back at the share it had.
-// In Perform the controls' one is More controls.
+// The views' button folds them away, and brings them back at the share they had. The controls' opens
+// their panel like a drawer: from none to the main controls, from those to every control, and back to
+// the main ones. A phone scrolls instead: up to the controls, and back to the views.
 function fold(kind) {
-  if (kind === 'controls' && performing()) { prefs.perform.controls = !prefs.perform.controls; save(); apply(); return; }
-  const end = kind === 'views' ? 0 : 1;
-  if (kind === 'controls' && phoneQuery.matches) {
-    // a phone scrolls instead: controls out of sight below come up, rather than fold away unseen,
-    // and controls opened are scrolled to
+  if (kind === 'views') { setShare(split.views === 0 ? split.open : 0); return; }
+  if (phoneQuery.matches) {
     if (controlsBelow()) { toControls(); return; }
-    if (split.views === end) { setShare(split.open); toControls(); return; }
+    if (split.views === 0) setShare(split.open);
+    scrollTo({ top: 0, behavior: smoothly() });
+    return;
   }
-  setShare(split.views === end ? split.open : end);
+  if (split.views === 1) { setShare(split.open); return; }
+  if (!hasMain) { setShare(1); return; }
+  setEvery(!every);
+  apply();
 }
+const smoothly = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 for (const kind of ['views', 'controls']) {
   const b = bars[kind]?.fold;
   b?.addEventListener('click', () => { fold(kind); unfocus(b); });
 }
 // On a phone the controls' bar sticks above the keys with the controls out of sight below it
-// until the page scrolls them up: so long as it does, its chevron points up and brings them up.
+// until the page scrolls them up: so long as it does, its chevron points up.
 function controlsBelow() {
-  if (!bars.controls || !phoneQuery.matches || performing() || body.classList.contains('controls-folded')) return false;
+  if (!bars.controls || !phoneQuery.matches) return false;
   const kb = footer?.getBoundingClientRect().top ?? innerHeight;
   return sidebar.getBoundingClientRect().top > Math.min(kb, innerHeight) - 48; // less than a row of them shows
 }
 function toControls() {
-  const bar = bars.controls.bar, stuck = parseFloat(getComputedStyle(bar).top) || 0; // under the status bar
-  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  scrollTo({ top: scrollY + sidebar.getBoundingClientRect().top - bar.offsetHeight - stuck, behavior: smooth ? 'smooth' : 'auto' });
+  const bar = bars.controls.bar, stuck = header?.offsetHeight ?? 0; // the bar under the header, which sticks
+  scrollTo({ top: scrollY + sidebar.getBoundingClientRect().top - bar.offsetHeight - stuck, behavior: smoothly() });
 }
 // the fold buttons' labels, and which way they point
 function labelFolds() {
   const v = share();
-  for (const [kind, folded, name] of [['views', v === 0, 'views'], ['controls', v === 1, 'controls']]) {
-    const b = bars[kind]?.fold;
-    if (!b) continue;
-    const below = kind === 'controls' && controlsBelow();
-    bars[kind].bar.classList.toggle('below', below);
-    b.setAttribute('aria-expanded', String(!folded));
-    b.title = kind === 'controls' && performing() ? (folded ? 'More controls' : 'Fewer controls: the views take the room')
-      : below ? 'Show the controls'
-      : folded ? `Show the ${name}` : `Hide the ${name}: the ${name === 'views' ? 'controls' : 'views'} take their room`;
-    b.setAttribute('aria-label', b.title);
-  }
+  const say = (b, open, title) => { b.setAttribute('aria-expanded', String(open)); b.title = title; b.setAttribute('aria-label', title); };
+  if (bars.views) say(bars.views.fold, v !== 0, v === 0 ? 'Show the views' : 'Hide the views: the controls take their room');
+  if (!bars.controls) return;
+  const b = bars.controls.fold;
+  if (phoneQuery.matches) { const below = controlsBelow(); say(b, !below, below ? 'Show the controls' : 'Back to the views'); return; }
+  const open = v < 1 && (every || !hasMain);
+  b.firstElementChild.textContent = v === 1 ? 'Show controls' : open ? 'Fewer controls' : 'More controls';
+  say(b, open, v === 1 ? 'Show the controls' : !hasMain ? 'Hide the controls' : open ? 'Fewer controls: only the main ones' : 'More controls: every control of the instrument');
 }
 if (bars.controls) {
   let queued = false;
@@ -733,6 +729,7 @@ function placeControls() {
     const group = p.closest('details.group'), keysVelocity = velocityBox && p.querySelector('#p-velocity');
     if (keysVelocity) { group?.setAttribute('data-velocity', ''); p.removeAttribute('data-perform'); }
     if (p.hasAttribute('data-perform')) {
+      const volume = bars.controls && p.querySelector('#p-volume');
       // its twin stays in the panel, in its group; the volume (the Output group's) has none
       const t = group?.querySelector('summary')?.textContent.trim() === 'Output' ? null : twin(p);
       if (t) {
@@ -756,7 +753,7 @@ function placeControls() {
       }
       titled(p, label);
       if (p.hasAttribute('data-pedal') && lab) lab.prepend(pedalGlyph());
-      strip.appendChild(p);
+      (volume ? volumeBox : strip).appendChild(p);
     } else {
       if (keysVelocity) velocityBox.append(p);
       if (info) explains(info, { title: label, text: hint, near: p });
@@ -764,6 +761,9 @@ function placeControls() {
   }
   placeController();
 }
+
+// The volume, at the left of the controls' bar beside the presets, whatever the panel shows
+const volumeBox = el('div', 'forte-perform forte-volume');
 
 // The presets menu offers "Default settings", which presses the page's Reset.
 function addDefaults() {
@@ -774,32 +774,8 @@ function addDefaults() {
 }
 
 // ---------------------------------------------------------------------------
-// the bars' tools: Discover | Perform for the views, the presets for the controls; and in the
-// header Full screen and MIDI
+// the controls' bar's tools, at its left: the presets, then the volume; and in the header MIDI
 
-const modeBtns = [];
-function setMode(m) {
-  if (m === mode) return;
-  mode = m;
-  try { localStorage.setItem(MODE, m); } catch { /* storage unavailable */ }
-  apply();
-}
-{
-  const seg = el('div', 'forte-mode');
-  seg.setAttribute('role', 'group');
-  seg.setAttribute('aria-label', 'Mode');
-  for (const [m, text, title] of [
-    ['discover', 'Discover', 'Every control, the views you chose and the explanations'],
-    ['perform', 'Perform', 'The views you chose filling the screen, for playing or a projector'],
-  ]) {
-    const b = button(text, title);
-    b.dataset.mode = m;
-    b.addEventListener('click', () => { setMode(m); unfocus(b); });
-    seg.appendChild(b); modeBtns.push(b);
-  }
-  if (bars.views) bars.views.tools.appendChild(seg);
-  else if (header) header.insertBefore(seg, header.querySelector('.status'));
-}
 const presets = sidebar?.querySelector('.preset-row');
 if (presets) {
   presets.classList.add('forte-presets');
@@ -813,6 +789,7 @@ if (presets) {
     unfocus(e.target);
   }, true);
 }
+bars.controls?.tools.appendChild(volumeBox);
 // ---------------------------------------------------------------------------
 // the MIDI devices drawer, at the right of every instrument page once MIDI is on (Enable MIDI in the
 // header, and from then on every page by itself), where the browser has Web MIDI. It
@@ -825,7 +802,7 @@ if (presets) {
 // desktop the drawer is a column beside the views and the controls, or folded a rail; in a narrower
 // window (a tablet upright) the rail stays and the drawer opens over the views; on a phone it is a
 // sheet over all but the keys, from its button in the header. Docked, it stays as it was left (at
-// first, open in Discover once a device is plugged in, and folded in Perform); over the page, it
+// first, open once a device is plugged in); over the page, it
 // opens only when asked.
 
 const narrowQuery = matchMedia(inPlugin ? 'not all' : '(max-width: 1099px)'); // as shared/layout.css
@@ -838,14 +815,14 @@ const SOCKET = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9
 let midiDrawer = null; // the drawer, where there is Web MIDI
 let devicesIn = false; // a MIDI device plugged in (shared/midi.js's forte-midi-devices event)
 
-// the drawer; opens() whether it starts open, docked in Discover, until the player opens or folds
+// the drawer; opens() whether it starts open, docked, until the player opens or folds
 // it (then as they left it); flag the body's class while it is open
 function makeDrawer({ id, name, fold: foldText, store, sections, opens, flag, lamp }) {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(store) || '{}') || {}; } catch { /* corrupt */ }
   const bool = (v) => (typeof v === 'boolean' ? v : null);
   const prefs = {
-    open: bool(s.open), perform: bool(s.perform) ?? false,
+    open: bool(s.open),
     sections: Object.fromEntries(Object.entries(s.sections && typeof s.sections === 'object' ? s.sections : {}).filter(([, v]) => typeof v === 'boolean')),
   };
   const aside = el('aside', 'forte-drawer');
@@ -866,9 +843,9 @@ function makeDrawer({ id, name, fold: foldText, store, sections, opens, flag, la
   const d = {
     el: aside, body: inner, floating: false, openers: [fold],
     save: () => { try { localStorage.setItem(store, JSON.stringify(prefs)); } catch { /* storage unavailable */ } },
-    isOpen: () => (drawerMode() === 'docked' ? (performing() ? prefs.perform : prefs.open ?? opens()) : d.floating),
+    isOpen: () => (drawerMode() === 'docked' ? (prefs.open ?? opens()) : d.floating),
     set(on) {
-      if (drawerMode() === 'docked') { prefs[performing() ? 'perform' : 'open'] = on; d.save(); } else d.floating = on;
+      if (drawerMode() === 'docked') { prefs.open = on; d.save(); } else d.floating = on;
       showDrawer();
     },
     show() {
@@ -964,37 +941,8 @@ if (mainEl && sidebar && !inPlugin && navigator.requestMIDIAccess) {
   showDrawer();
 }
 
-// In Perform the presets and More controls join the keyboard bar (once it's built), and the
-// controls' bar goes, so the views have its room; in Discover they go back. Not on a phone held
-// sideways: its keyboard bar has no room, and its controls' bar scrolls with the panel, out of sight.
-let kbTools = null, restack = () => {};
-function placeTools() {
-  const perf = performing() && !!kbTools && !sidewaysQuery.matches;
-  const home = bars.controls?.tools;
-  if (presets && home) (perf ? kbTools : home).appendChild(presets);
-  const f = bars.controls?.fold;
-  if (f) (perf ? kbTools : bars.controls.bar).appendChild(f);
-  body.classList.toggle('tools-below', perf && !!bars.controls);
-  restack();
-}
+let restack = () => {}; // the keyboard bar's fitting (attachKeyboard)
 if (header) {
-  const status = header.querySelector('.status');
-  // Full screen, for a projector or a stage (not on iPhone, which has no such thing for pages)
-  const d = document, root = d.documentElement;
-  if (d.fullscreenEnabled || d.webkitFullscreenEnabled) {
-    const fs = button('Full screen', 'Fill the screen with the instrument (Esc to leave)');
-    fs.className = 'forte-fullscreen';
-    const isFull = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
-    fs.addEventListener('click', () => {
-      if (isFull()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-      else Promise.resolve((root.requestFullscreen || root.webkitRequestFullscreen).call(root)).catch(() => {});
-      unfocus(fs);
-    });
-    const label = () => { fs.textContent = isFull() ? 'Leave full screen' : 'Full screen'; };
-    d.addEventListener('fullscreenchange', label);
-    d.addEventListener('webkitfullscreenchange', label);
-    if (status) status.prepend(fs); else header.appendChild(fs);
-  }
   // "MIDI off" says no more than "Enable MIDI" does: the status shows once MIDI is asked for
   // (by the button, or by MIDI turning itself on again, which hides the button with no click);
   // with a MIDI devices drawer, never: that is the status
@@ -1011,11 +959,7 @@ if (header) {
 function apply() {
   placeControls();
   addDefaults();
-  body.classList.toggle('perform', performing());
-  placeTools();
-  showDrawer(); // (Perform has its own: folded at first)
-  document.documentElement.classList.toggle('perform', performing()); // for :root's colours (shared/layout.css)
-  for (const b of modeBtns) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  showDrawer();
   body.classList.toggle('no-views', !shown.length);
   addGroups();
   placeMain();
@@ -1033,7 +977,6 @@ function apply() {
   labelFolds(); // once laid out: on a phone, whether the controls are out of sight below
   for (const s of SIZES) body.classList.toggle(`kb-${s}`, prefs.kb === s);
   window.dispatchEvent(new Event('resize')); // let pages that size on resize refit
-  document.dispatchEvent(new Event('forte-layout')); // for the wake lock, below
 }
 // The page's script builds its controls after this module runs: place them once it has.
 // DOMContentLoaded and load are not enough, as a page that awaits its model (top-level
@@ -1046,7 +989,7 @@ const unplaced = () => sidebar?.querySelector('.param:not([data-placed])')
 const lateControls = new MutationObserver(() => { if (unplaced()) apply(); });
 for (const t of [sidebar, document.querySelector('#preset')]) if (t) lateControls.observe(t, { childList: true, subtree: true });
 phoneQuery.addEventListener('change', apply);
-sidewaysQuery.addEventListener('change', placeTools);
+sidewaysQuery.addEventListener('change', () => restack());
 tall.addEventListener('change', arrange);
 apply();
 document.querySelector('#toast')?.setAttribute('role', 'status');
@@ -1141,14 +1084,14 @@ export function attachKeyboard(kb) {
     stack();
     show(first, false);
   }
-  // The strip (and in Perform the presets) shares the bar's line where it fits beside the rest,
+  // The strip shares the bar's line where it fits beside the rest,
   // with room left for the overview; otherwise it takes a line of its own above it. A phone held
   // sideways keeps one line: where that squeezes something (a pedal button or a control's name cut
   // short), the overview gives up its ◀ ▶ (it still scrolls the keys when dragged or tapped), and
   // where that isn't enough, the key size's − + go too (the size stays as set with the phone upright).
   function stack() {
     bar.classList.remove('stacked', 'tight', 'tighter');
-    if (!(strip.parentNode === bar && strip.childElementCount) && !kbTools?.childElementCount || !bar.isConnected) return;
+    if (!(strip.parentNode === bar && strip.childElementCount) || !bar.isConnected) return;
     if (sidewaysQuery.matches) {
       const squeezed = (e) => e.scrollWidth > e.clientWidth + 1;
       // a name cut inside its control (an ellipsis), which the control's own width doesn't show; a
@@ -1170,7 +1113,7 @@ export function attachKeyboard(kb) {
     }
   }
   function wraps() {
-    const tops = [...bar.children].filter((e) => e !== strip && e !== kbTools && e.offsetWidth).map((e) => e.getBoundingClientRect().top);
+    const tops = [...bar.children].filter((e) => e !== strip && e.offsetWidth).map((e) => e.getBoundingClientRect().top);
     return Math.max(...tops) - Math.min(...tops) > 20; // the overview sits lower than the buttons beside it
   }
   prev.addEventListener('click', () => { show(first - 7); unfocus(prev); });
@@ -1319,12 +1262,8 @@ export function attachKeyboard(kb) {
       placePedal();
     }
   }
-  // in Perform, the presets and More controls, at the end (placeTools)
-  kbTools = el('div', 'forte-kbtools');
-  bar.appendChild(kbTools);
   row.appendChild(bar);
   restack = stack;
-  placeTools();
   new MutationObserver(stack).observe(strip, { childList: true }); // the page builds its controls later
   document.fonts?.ready.then(stack);
   // the range can change (a historical compass opened to every key): the window keeps its first key
@@ -1395,28 +1334,10 @@ for (const name of ['AudioContext', 'webkitAudioContext']) {
       this.addEventListener('statechange', () => {
         if (this.state === 'closed') contexts.delete(this);
         if (this.state === 'running') setTimeout(() => warnLatency(this), 1500); // outputLatency settles once sound flows
-        keepAwake();
       });
     }
   };
 }
-
-// Perform keeps the screen awake while the audio runs (where the browser can: the Screen Wake
-// Lock API, Safari 16.4 on), so a phone or tablet on a stand doesn't dim mid-piece; Discover
-// lets it sleep. The browser lets go when the page is hidden: it's asked again on coming back.
-let wakeLock = null, asking = false;
-async function keepAwake() {
-  if (!navigator.wakeLock || asking) return;
-  const want = performing() && document.visibilityState === 'visible' && [...contexts].some((c) => c.state === 'running');
-  if (!want) { const l = wakeLock; wakeLock = null; l?.release().catch(() => {}); return; }
-  if (wakeLock && !wakeLock.released) return;
-  asking = true;
-  try { wakeLock = await navigator.wakeLock.request('screen'); } catch { wakeLock = null; } // refused (battery saver, a frame)
-  asking = false;
-  if (wakeLock) keepAwake(); // the mode or the audio may have changed meanwhile
-}
-document.addEventListener('forte-layout', keepAwake);
-document.addEventListener('visibilitychange', keepAwake);
 
 // Bluetooth headphones and speakers delay the sound 100–200 ms, more than everything else
 // together: say so once per visit when the browser reports that much (a Safari before 18.4

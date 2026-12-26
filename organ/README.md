@@ -211,7 +211,7 @@ organ/index.html, style.css      UI
 organ/src/tonewheels.js          the manual's keys, the wheels and the drawbars, for the page
 organ/src/organ-instrument.js    the instrument without its page: parameters, presets, engine, output chain
 organ/src/organ-main.js          console, drawbars, keyboard / MIDI, views
-organ/src/organ-viz.js           generator map, Leslie top view, spectrum + scope, scanner
+organ/src/organ-viz.js           generator map, Leslie top view, vibrato scanner, spectrum + scope
 organ/src/organ-params.js        parameters, registrations, and the console as plugin parameters
 organ/src/organ-wasm.js          the engine and model as WebAssembly (organ/wasm/organ.wasm), for the page and the tests
 native/instruments/organ/        the C++: tone generator (gears, wheels, drawbar → wheel map, foldback, analysis), the engine (generator, contacts, busbars, percussion, LC scanner, drive, Leslie), reference (plugins and WebAssembly)

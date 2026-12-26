@@ -587,13 +587,13 @@ test('instrument pages keep their presets in the controls, for the header to tak
     assert.ok(html.includes('id="reset"'), `${i.id}: #reset`);
   }
 });
-test('instrument pages mark one or two views for Perform (data-perform)', () => {
+test('instrument pages mark the one or two views that are on at first (data-perform)', () => {
   for (const i of [...ready, { id: 'docs/template' }]) {
     const n = (read(`${i.id}/index.html`).match(/<div class="card"[^>]* data-perform[\s>]/g) || []).length;
     assert.ok(n >= 1 && n <= 2, `${i.id}: ${n} views marked data-perform`);
   }
 });
-test('a control surface (data-control) is a control, not a view: never marked for Perform', () => {
+test('a control surface (data-control) is a control, not a view: never marked data-perform', () => {
   for (const i of ready) {
     for (const m of read(`${i.id}/index.html`).matchAll(/<div class="card"([^>]*)>/g)) {
       assert.ok(!(m[1].includes('data-control') && m[1].includes('data-perform')), `${i.id}: a card is both`);
