@@ -2255,266 +2255,8 @@
    }
   },
   {
-   "name": "preset: Canon: your phrase, an octave up and twice as fast",
-   "preset": 41,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -12.36,
-    "rms": -24.94,
-    "env": [
-     -23.45,
-     -23.4,
-     -23.56,
-     -23.67,
-     -23.77,
-     -23.87,
-     -23.99,
-     -24.05,
-     -24.22,
-     -24.31,
-     -25.78,
-     -28.77,
-     -31.78,
-     -34.81,
-     -37.77,
-     -23.36
-    ],
-    "partial": 1631.49,
-    "centroid": 2895,
-    "decay": -1.1
-   }
-  },
-  {
-   "name": "preset: Canon at the fifth, three against two, catching you up",
-   "preset": 42,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -12.7,
-    "rms": -25.13,
-    "env": [
-     -23.45,
-     -23.5,
-     -23.63,
-     -23.79,
-     -23.93,
-     -24.06,
-     -24.23,
-     -24.35,
-     -24.51,
-     -24.66,
-     -26.14,
-     -29.21,
-     -32.22,
-     -35.28,
-     -38.31,
-     -23.38
-    ],
-    "partial": 697.699,
-    "centroid": 4937,
-    "decay": -1.44
-   }
-  },
-  {
-   "name": "preset: Canon an octave down at half speed, while you play",
-   "preset": 43,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -8.87,
-    "rms": -22.38,
-    "env": [
-     -23.38,
-     -23.41,
-     -23.57,
-     -23.51,
-     -23.65,
-     -23.81,
-     -20.62,
-     -20.56,
-     -20.65,
-     -20.87,
-     -21.34,
-     -22.25,
-     -23.06,
-     -23.13,
-     -23.4,
-     -23.82
-    ],
-    "partial": 2354.583,
-    "centroid": 3682,
-    "decay": 5.1
-   }
-  },
-  {
-   "name": "preset: Canon backwards: the self-dual ring, last note first",
-   "preset": 44,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -14.57,
-    "rms": -25.15,
-    "env": [
-     -23.48,
-     -23.47,
-     -23.63,
-     -23.78,
-     -23.94,
-     -24.08,
-     -24.22,
-     -24.34,
-     -24.5,
-     -24.64,
-     -26.17,
-     -29.21,
-     -32.23,
-     -35.27,
-     -38.27,
-     -23.58
-    ],
-    "partial": 1046.544,
-    "centroid": 1590,
-    "decay": -1.45
-   }
-  },
-  {
-   "name": "preset: Canon climbing two octaves, faster all the way",
-   "preset": 45,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -12.26,
-    "rms": -24.94,
-    "env": [
-     -23.42,
-     -23.45,
-     -23.53,
-     -23.66,
-     -23.75,
-     -23.89,
-     -23.96,
-     -24.1,
-     -24.18,
-     -24.31,
-     -25.78,
-     -28.83,
-     -31.75,
-     -34.82,
-     -37.75,
-     -23.35
-    ],
-    "partial": 1635.19,
-    "centroid": 2804,
-    "decay": -1.07
-   }
-  },
-  {
-   "name": "preset: Canon in the mirror of D4, high for low",
-   "preset": 46,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -13.92,
-    "rms": -22.49,
-    "env": [
-     -23.45,
-     -23.47,
-     -23.54,
-     -23.68,
-     -23.81,
-     -20.69,
-     -20.82,
-     -20.82,
-     -20.82,
-     -21,
-     -21.86,
-     -22.85,
-     -23.4,
-     -23.8,
-     -24.14,
-     -25.77
-    ],
-    "partial": 261.672,
-    "centroid": 369,
-    "decay": 5.22
-   }
-  },
-  {
    "name": "preset: Energy density on the vacuum: a missing fundamental",
-   "preset": 47,
+   "preset": 41,
    "seconds": 1.6,
    "events": [
     [
@@ -2557,7 +2299,7 @@
   },
   {
    "name": "preset: Energy density on a warm ring",
-   "preset": 48,
+   "preset": 42,
    "seconds": 1.6,
    "events": [
     [
@@ -2600,7 +2342,7 @@
   },
   {
    "name": "preset: The modulus on a warm circle: spins apart",
-   "preset": 49,
+   "preset": 43,
    "seconds": 1.6,
    "events": [
     [
@@ -2643,7 +2385,7 @@
   },
   {
    "name": "preset: Lightest operator at R = 1: odd harmonics",
-   "preset": 50,
+   "preset": 44,
    "seconds": 1.6,
    "events": [
     [
@@ -2686,7 +2428,7 @@
   },
   {
    "name": "preset: Twist field of Ising²",
-   "preset": 51,
+   "preset": 45,
    "seconds": 1.6,
    "events": [
     [
@@ -2729,7 +2471,7 @@
   },
   {
    "name": "preset: A hot rotor, probed by its lightest operator",
-   "preset": 52,
+   "preset": 46,
    "seconds": 1.6,
    "events": [
     [
@@ -2772,7 +2514,7 @@
   },
   {
    "name": "preset: The SU(2) current J⁺ on a warm ring at R = 1",
-   "preset": 53,
+   "preset": 47,
    "seconds": 1.6,
    "events": [
     [
@@ -2815,7 +2557,7 @@
   },
   {
    "name": "preset: Three-state Potts model: its W current (3, 0)",
-   "preset": 54,
+   "preset": 48,
    "seconds": 1.6,
    "events": [
     [
@@ -2858,7 +2600,7 @@
   },
   {
    "name": "preset: The excited twist field τ of the four-state Potts model",
-   "preset": 55,
+   "preset": 49,
    "seconds": 1.6,
    "events": [
     [
@@ -2901,7 +2643,7 @@
   },
   {
    "name": "preset: The twist field σ in a warm orbifold: the lattice’s momenta round its note",
-   "preset": 56,
+   "preset": 50,
    "seconds": 1.6,
    "events": [
     [
@@ -2944,7 +2686,7 @@
   },
   {
    "name": "preset: The Ising spin field in a warm ring: 7 × its note joins 1 and 9",
-   "preset": 57,
+   "preset": 51,
    "seconds": 1.6,
    "events": [
     [
@@ -2987,7 +2729,7 @@
   },
   {
    "name": "preset: A cosine in a warm orbifold: its twisted sectors at whole Δ",
-   "preset": 58,
+   "preset": 52,
    "seconds": 1.6,
    "events": [
     [
@@ -3030,7 +2772,7 @@
   },
   {
    "name": "preset: The excited twist field τ, warm: a harmonic series a whole tone under its note",
-   "preset": 59,
+   "preset": 53,
    "seconds": 1.6,
    "events": [
     [
@@ -3073,7 +2815,7 @@
   },
   {
    "name": "preset: A struck drum: the energy density’s odd lines on a node",
-   "preset": 60,
+   "preset": 54,
    "seconds": 1.6,
    "events": [
     [
@@ -3116,7 +2858,7 @@
   },
   {
    "name": "preset: T − T̄ on a turning ring: the momentum density",
-   "preset": 61,
+   "preset": 55,
    "seconds": 1.6,
    "events": [
     [
@@ -3159,7 +2901,7 @@
   },
   {
    "name": "preset: ε on the Ising model: silent cold, heard warm",
-   "preset": 62,
+   "preset": 56,
    "seconds": 1.6,
    "events": [
     [
@@ -3202,7 +2944,7 @@
   },
   {
    "name": "preset: The modulus at a pickup: momentum against winding",
-   "preset": 63,
+   "preset": 57,
    "seconds": 1.6,
    "events": [
     [
@@ -3245,7 +2987,7 @@
   },
   {
    "name": "preset: A spinning vertex operator: ∂O left, ∂̄O right",
-   "preset": 64,
+   "preset": 58,
    "seconds": 1.6,
    "events": [
     [
@@ -3288,7 +3030,7 @@
   },
   {
    "name": "preset: Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart",
-   "preset": 65,
+   "preset": 59,
    "seconds": 1.6,
    "events": [
     [
@@ -3331,7 +3073,7 @@
   },
   {
    "name": "preset: Duplicated pickups reading ∂O: each line turned opposite ways",
-   "preset": 66,
+   "preset": 60,
    "seconds": 1.6,
    "events": [
     [
@@ -3374,7 +3116,7 @@
   },
   {
    "name": "preset: Quench: a brane on the circle",
-   "preset": 67,
+   "preset": 61,
    "seconds": 1.6,
    "events": [
     [
@@ -3417,7 +3159,7 @@
   },
   {
    "name": "preset: Quench of the orbifold: twisted states join",
-   "preset": 68,
+   "preset": 62,
    "seconds": 1.6,
    "events": [
     [
@@ -3460,7 +3202,7 @@
   },
   {
    "name": "preset: Quench of the tricritical Ising model",
-   "preset": 69,
+   "preset": 63,
    "seconds": 1.6,
    "events": [
     [
@@ -3503,7 +3245,7 @@
   },
   {
    "name": "preset: Quench of the ℤ₅ parafermions",
-   "preset": 70,
+   "preset": 64,
    "seconds": 1.6,
    "events": [
     [
@@ -3546,7 +3288,7 @@
   },
   {
    "name": "preset: Quench of Ising from its free boundary: no σ",
-   "preset": 71,
+   "preset": 65,
    "seconds": 1.6,
    "events": [
     [
@@ -3589,7 +3331,7 @@
   },
   {
    "name": "preset: Quench of the Potts model from its free boundary",
-   "preset": 72,
+   "preset": 66,
    "seconds": 1.6,
    "events": [
     [
@@ -3632,7 +3374,7 @@
   },
   {
    "name": "preset: Quench of the orbifold from its middle: even momenta",
-   "preset": 73,
+   "preset": 67,
    "seconds": 1.6,
    "events": [
     [
@@ -3675,7 +3417,7 @@
   },
   {
    "name": "preset: Quench from a wrapped brane (Neumann)",
-   "preset": 74,
+   "preset": 68,
    "seconds": 1.6,
    "events": [
     [
@@ -3718,7 +3460,7 @@
   },
   {
    "name": "preset: Light cone: a brane let go, heard from opposite sides",
-   "preset": 75,
+   "preset": 69,
    "seconds": 1.6,
    "events": [
     [
@@ -3761,7 +3503,7 @@
   },
   {
    "name": "preset: Light cone: a soft Ising quench, its front slow and wide",
-   "preset": 76,
+   "preset": 70,
    "seconds": 1.6,
    "events": [
     [
@@ -3804,7 +3546,7 @@
   },
   {
    "name": "preset: Light cone: a hard Potts quench, its front sharp",
-   "preset": 77,
+   "preset": 71,
    "seconds": 1.6,
    "events": [
     [
@@ -3847,7 +3589,7 @@
   },
   {
    "name": "preset: Half a flux quantum: the antiperiodic ring",
-   "preset": 78,
+   "preset": 72,
    "seconds": 1.6,
    "events": [
     [
@@ -3890,7 +3632,7 @@
   },
   {
    "name": "preset: A quarter flux quantum: each momentum split",
-   "preset": 79,
+   "preset": 73,
    "seconds": 1.6,
    "events": [
     [
@@ -3933,7 +3675,7 @@
   },
   {
    "name": "preset: Slide threads a flux through each key’s ring",
-   "preset": 80,
+   "preset": 74,
    "seconds": 1.6,
    "events": [
     [
@@ -3976,7 +3718,7 @@
   },
   {
    "name": "preset: Gauge halfway at R = 1: the twisted strings come in two octaves down",
-   "preset": 81,
+   "preset": 75,
    "seconds": 1.6,
    "events": [
     [
@@ -4019,7 +3761,7 @@
   },
   {
    "name": "preset: The golden circle gauged all the way: its orbifold, on the circle’s note",
-   "preset": 82,
+   "preset": 76,
    "seconds": 1.6,
    "events": [
     [
@@ -4062,7 +3804,7 @@
   },
   {
    "name": "preset: Gauge at the Kosterlitz–Thouless point: the twisted strings on the note",
-   "preset": 83,
+   "preset": 77,
    "seconds": 1.6,
    "events": [
     [
@@ -4105,7 +3847,7 @@
   },
   {
    "name": "preset: Ising above T_c: one particle, moving round the ring",
-   "preset": 84,
+   "preset": 78,
    "seconds": 1.6,
    "events": [
     [
@@ -4148,7 +3890,7 @@
   },
   {
    "name": "preset: Ising below T_c: its two ordered states tunnelling",
-   "preset": 85,
+   "preset": 79,
    "seconds": 1.6,
    "events": [
     [
@@ -4191,7 +3933,7 @@
   },
   {
    "name": "preset: A massive Dirac fermion",
-   "preset": 86,
+   "preset": 80,
    "seconds": 1.6,
    "events": [
     [
@@ -4234,7 +3976,7 @@
   },
   {
    "name": "preset: Slide takes the Ising model through T_c",
-   "preset": 87,
+   "preset": 81,
    "seconds": 1.6,
    "events": [
     [
@@ -4277,7 +4019,7 @@
   },
   {
    "name": "preset: The Dirac fermion’s other mass: two vacua tunnelling",
-   "preset": 88,
+   "preset": 82,
    "seconds": 1.6,
    "events": [
     [
@@ -4320,7 +4062,7 @@
   },
   {
    "name": "preset: Slide threads a flux between the Dirac fermion’s two vacua",
-   "preset": 89,
+   "preset": 83,
    "seconds": 1.6,
    "events": [
     [
@@ -4363,7 +4105,7 @@
   },
   {
    "name": "preset: Ising strip, spins up at one end and down at the other",
-   "preset": 90,
+   "preset": 84,
    "seconds": 1.6,
    "events": [
     [
@@ -4406,7 +4148,7 @@
   },
   {
    "name": "preset: Ising strip, free at both ends",
-   "preset": 91,
+   "preset": 85,
    "seconds": 1.6,
    "events": [
     [
@@ -4449,7 +4191,7 @@
   },
   {
    "name": "preset: Potts strip between two fixed states",
-   "preset": 92,
+   "preset": 86,
    "seconds": 1.6,
    "events": [
     [
@@ -4492,7 +4234,7 @@
   },
   {
    "name": "preset: Tricritical Ising strip, (1, 2) to (2, 2)",
-   "preset": 93,
+   "preset": 87,
    "seconds": 1.6,
    "events": [
     [
@@ -4535,7 +4277,7 @@
   },
   {
    "name": "preset: A string stretched between two branes",
-   "preset": 94,
+   "preset": 88,
    "seconds": 1.6,
    "events": [
     [
@@ -4578,7 +4320,7 @@
   },
   {
    "name": "preset: A string held at one end, free at the other",
-   "preset": 95,
+   "preset": 89,
    "seconds": 1.6,
    "events": [
     [
@@ -4621,7 +4363,7 @@
   },
   {
    "name": "preset: S-dual Ising: a hard strike heard cold, brightening as it cools",
-   "preset": 96,
+   "preset": 90,
    "seconds": 1.6,
    "events": [
     [
@@ -4664,7 +4406,7 @@
   },
   {
    "name": "preset: S-dual icosahedral: a cold ring heard hot",
-   "preset": 97,
+   "preset": 91,
    "seconds": 1.6,
    "events": [
     [
@@ -4707,7 +4449,7 @@
   },
   {
    "name": "preset: S-dual quench: the strip with the brane at both ends",
-   "preset": 98,
+   "preset": 92,
    "seconds": 1.6,
    "events": [
     [
@@ -4750,7 +4492,7 @@
   },
   {
    "name": "preset: S-dual Potts strip, free at both ends: its quench",
-   "preset": 99,
+   "preset": 93,
    "seconds": 1.6,
    "events": [
     [
@@ -4793,7 +4535,7 @@
   },
   {
    "name": "preset: Generic c = 1000 just under Hawking–Page: thermal AdS, no note",
-   "preset": 100,
+   "preset": 94,
    "seconds": 1.6,
    "events": [
     [
@@ -4836,7 +4578,7 @@
   },
   {
    "name": "preset: Generic c = 1000 just over Hawking–Page: a black hole, the note comes in",
-   "preset": 101,
+   "preset": 95,
    "seconds": 1.6,
    "events": [
     [
@@ -4879,7 +4621,7 @@
   },
   {
    "name": "preset: Generic c = 1 at Hawking–Page: vacuum and black hole even",
-   "preset": 102,
+   "preset": 96,
    "seconds": 1.6,
    "events": [
     [
@@ -4922,7 +4664,7 @@
   },
   {
    "name": "preset: Λ at c = 1: bright, its 6th harmonic loudest",
-   "preset": 103,
+   "preset": 97,
    "seconds": 1.6,
    "events": [
     [
@@ -4965,7 +4707,7 @@
   },
   {
    "name": "preset: Λ at c = 1000: darker, nearly T + T̄’s",
-   "preset": 104,
+   "preset": 98,
    "seconds": 1.6,
    "events": [
     [
@@ -5008,7 +4750,7 @@
   },
   {
    "name": "preset: Λ at c = 1000 just over Hawking–Page: the black hole brings the note in",
-   "preset": 105,
+   "preset": 99,
    "seconds": 1.6,
    "events": [
     [

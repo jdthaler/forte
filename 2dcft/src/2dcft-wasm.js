@@ -41,16 +41,11 @@ export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(co
 // ring held (a), the one struck (b) and the one it answers with (c), each { key: its place on the Primaries keyboard, or −1,
 // probe, primary }; and that answer's odds.
 export const SAID = ['asked', 'answered', 'emptied'];
-// 'note', in Mode: Canon (2dcft-engine.h kNote): what: 'yours' (a strike), 'yoursEnds', 'answer' (its image, when it is known),
-// 'answerEnds', 'cleared'; the note's id (its answer's the same), and s until it sounds, its length (null: not known yet), its
-// frequency and how that climbs: f/(1 − climb·t)² t after it starts, until `until`.
-export const ROLL = ['yours', 'yoursEnds', 'answer', 'answerEnds', 'cleared'];
 function views(m, at) {
   if (m.type === 1) {
     const v = m.values, one = (i) => ({ key: v[i], probe: PROBES[v[i + 1]], primary: primaryOfCode(v[i + 2]) });
     return { type: 'said', what: SAID[v[0]], a: one(1), b: one(4), c: one(7), p: v[10] };
   }
-  if (m.type === 2) { const v = m.values; return { type: 'note', what: ROLL[v[0]], id: v[1], in: v[2], length: v[3] < 0 ? null : v[3], f: v[4], climb: v[5], until: v[6] }; }
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
   for (let i = 0; i + 10 < v.length; i += 11) {

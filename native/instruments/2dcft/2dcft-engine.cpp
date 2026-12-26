@@ -1164,7 +1164,7 @@ void CftEngine::Voice::clear() {
   on = down = damped = false;
   count = 0; freeCount = SLOTS; stale = 0; madeOver = -1;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; keyed = silent = false; rung = -1; octave = 0; fNote = gate = 0; reply = false; note = 0; speed = 1; climb = until = sounded = 0; cooled = 0; tau = 0; specTau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; keyed = silent = false; rung = -1; octave = 0; fNote = gate = 0; reply = false; cooled = 0; tau = 0; specTau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
@@ -1180,14 +1180,13 @@ void CftEngine::setParams(const double *p) {
   tree = treeOf(P.data());
   hasParams = true;
   const Tuning tuning = tuningOf(P.data());
-  // the tuning may have moved (a Canon's answer, on no key, keeps the pitch it was given)
-  for (Voice &v : voices) if (v.on && (!v.reply || v.keyed)) v.fKey = v.fNote = keyFreq(v.key) * tuning.ratio(v.key);
+  for (Voice &v : voices) if (v.on) v.fKey = v.fNote = keyFreq(v.key) * tuning.ratio(v.key); // the tuning may have moved
 }
 
 int CftEngine::voiceCount() const {
   int n = 0;
   for (const Voice &v : voices) n += v.on;
-  return n == 0 && (stepping || asked > 0 || echoing > 0) ? 1 : n; // (an arpeggio between two steps still plays, and a ring about to answer)
+  return n == 0 && (stepping || asked > 0) ? 1 : n; // (an arpeggio between two steps still plays, and a ring about to answer)
 }
 
 void CftEngine::setSustain(bool on) {
@@ -1203,7 +1202,6 @@ void CftEngine::allNotesOff() {
   std::fill(std::begin(heldDown), std::end(heldDown), false);
   stepping = false;
   empty();
-  if (canons()) quiet();
 }
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
@@ -1361,7 +1359,6 @@ void CftEngine::noteOn(int key, double velocity) {
   heldVel[key] = velocity; heldDown[key] = true;
   if (!arpeggio()) {
     strike(key, velocity);
-    if (canons()) listen(key, velocity);
     if (!fuses()) return;
     // Mode: Fusion: the ring will answer (a key past the theory's last primary strikes nothing)
     converse(0); // (its theory now, if it has changed since the last chunk)
@@ -1378,15 +1375,14 @@ void CftEngine::noteOn(int key, double velocity) {
 
 // A strike on key's ring, by its own operator or (rung ≥ 0) as a step of the Arpeggio: a ring for each primary a key's
 // steps strike, so that the one before rings on (operators' strikes add up, on one ring or on several of one size).
-// said: the ring's answer (Mode: Fusion), that primary's, on a ring of its own. echo: its answer (Mode: Canon), the image
-// of a note, on a ring sized to it.
-void CftEngine::strike(int key, double velocity, int rung, const KeyField *said, const Echo *echo) {
+// said: the ring's answer (Mode: Fusion), that primary's, on a ring of its own.
+void CftEngine::strike(int key, double velocity, int rung, const KeyField *said) {
   lock.set(lockOf(P.data()));
-  const bool reply = said || echo;
-  Named n = named(said ? KEY_FIRST : echo ? -1 : key, rung);
+  const bool reply = said != nullptr;
+  Named n = named(said ? KEY_FIRST : key, rung);
   if (said) { n.probe = said->probe; n.primary = keptPrimary(n.theory, said->probe, said->primary, KEY_CHARGE); }
   Voice *v = nullptr;
-  for (Voice &x : voices) if (x.on && x.key == key && x.rung == rung && x.reply == reply && (!echo || (!x.keyed && x.climb == 0 && echo->m.climb == 0 && std::fabs(x.fKey / echo->f - 1) < 1e-9)) && (!said || (x.probe == n.probe && x.primary == n.primary && x.ring.theory == n.theory))) { v = &x; break; }
+  for (Voice &x : voices) if (x.on && x.key == key && x.rung == rung && x.reply == (said != nullptr) && (!said || (x.probe == n.probe && x.primary == n.primary && x.ring.theory == n.theory))) { v = &x; break; }
   if (n.silent) { if (v) follow(*v, n, INFINITY); return; } // (a key past the theory's last primary plays nothing)
   if (v) follow(*v, n, INFINITY);
   else {
@@ -1396,12 +1392,12 @@ void CftEngine::strike(int key, double velocity, int rung, const KeyField *said,
       for (Voice &x : voices) if (x.eps < v->eps) v = &x;
     }
     v->clear();
-    v->on = true; v->key = key; v->rung = rung; v->reply = reply;
+    v->on = true; v->key = key; v->rung = rung; v->reply = said != nullptr;
     v->K = pick(MAX_LINES, MAX_LINES / 2, MAX_LINES / 4);
     v->seed = mix(0x6366740000000000ull + 1000003ull * (uint64_t)key + strikes);
-    v->fKey = v->fNote = echo ? echo->f : keyFreq(key) * tuningOf(P.data()).ratio(key);
+    v->fKey = v->fNote = keyFreq(key) * tuningOf(P.data()).ratio(key);
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
-    v->bend = w * (reply ? 1 : expr.bendOf(key));
+    v->bend = w * (said ? 1 : expr.bendOf(key));
     v->fixedR = n.fixedR;
     v->lnR = n.fixedR > 0 ? fd::log(n.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v->omega = spinOf(key, reply); // (a slide adds to Rotation, or to Flux or Mass)
@@ -1425,7 +1421,6 @@ void CftEngine::strike(int key, double velocity, int rung, const KeyField *said,
     while (v->octave < 12 && note * P[p::ringNote] * std::ldexp(1.0, -v->octave) > ANSWER_TOP) v->octave++;
     v->gate = P[p::answerLength];
   }
-  if (echo) { v->note = echo->id; v->speed = echo->m.speed; v->climb = echo->m.climb; v->until = echo->m.until; v->sounded = 0; v->gate = echo->m.length < 0 ? INFINITY : echo->m.length; }
   const double add = P[p::energy] * velocity * velocity;
   if (v->probe != HEAT && v->probe != QUENCH) {
     // an operator's strike: its lines start afresh, mixed with what still rings by the energy its lines hold (by eps, which
@@ -1571,13 +1566,12 @@ void CftEngine::empty() {
 
 void CftEngine::converse(double dt) {
   const bool on = fuses();
-  // (an answer, a Canon's too, lets go when its length is up, the pedal holding its damper off; or when the Mode has moved on)
+  // (an answer lets go when its Answer length is up, the pedal holding its damper off; or when the Mode has moved on)
   for (Voice &v : voices) {
     if (!v.on || !v.reply || v.damped) continue;
-    const bool mine = answering(v);
     if (v.down) v.gate -= dt;
-    if (v.gate <= 0 || !mine) v.down = false;
-    if (!v.down && (!sustain || !mine)) v.damped = true;
+    if (v.gate <= 0 || !on) v.down = false;
+    if (!v.down && (!sustain || !on)) v.damped = true;
   }
   if (!on) { asked = 0; return; }
   const Theory t = memberOf(P.data()).theory;
@@ -1610,112 +1604,11 @@ void CftEngine::converse(double dt) {
   asked = left;
 }
 
-// ---- Mode: Canon (2dcft-engine.h, 2dcft-canon.h) ----
-
-void CftEngine::roll(Roll what, int id, double in, double length, double f, double climb, double until) {
-  if (!messages) return;
-  Message m;
-  m.type = kNote; m.key = 0; m.count = ROLL_VALUES;
-  const double vals[ROLL_VALUES] = {(double)what, (double)id, in, length, f, climb, until};
-  for (int i = 0; i < ROLL_VALUES; i++) m.values[i] = (float)vals[i];
-  post(m);
-}
-
-void CftEngine::quiet() {
-  noted = echoing = 0; phrase = false;
-  roll(kCleared, 0);
-}
-
-void CftEngine::listen(int key, double velocity) {
-  letGo(key); // (struck again before it was let go)
-  if (!phrase) { phrase = true; clock = origin = 0; noted = 0; }
-  rest = 0;
-  const double f = keyFreq(key) * tuningOf(P.data()).ratio(key);
-  const int map = (int)std::lround(P[p::canonMap]);
-  noteId = (noteId + 1) % 1000000;
-  roll(kYours, noteId, 0, -1, f);
-  if (noted == NOTES) return;
-  Note &n = notes[noted++];
-  n = {noteId, key, velocity, clock, clock, 1, true, false};
-  if (std::lround(P[p::canonWhen]) != canonWhen_::along || (map != canon::DILATE && map != canon::INVERT) || echoing == NOTES) return;
-  // while you play: the image Answer after behind, or, where it has caught up with you, as far behind again from here
-  const double s = map == canon::DILATE ? fd::pow(2.0, P[p::canonInterval] / 12) : 1, after = P[p::answerAfter];
-  if (after + (clock - origin) / s < clock - origin) origin = clock;
-  Echo &e = echoes[echoing++];
-  e = Echo{};
-  e.id = n.id; e.key = key; e.velocity = velocity;
-  e.in = after + (clock - origin) / s - (clock - origin);
-  e.m.length = -1; e.m.speed = s;
-  e.f = map == canon::INVERT ? mirrored(f) : f * s;
-  n.speed = s; n.echoed = true;
-  roll(kAnswer, e.id, e.in, -1, e.f);
-}
-
-double CftEngine::mirrored(double f) const {
-  const int key = (int)std::lround(P[p::canonMirror]);
-  const double f0 = keyFreq(key) * tuningOf(P.data()).ratio(key);
-  return f0 * f0 / f;
-}
-
-void CftEngine::letGo(int key) {
-  for (int i = 0; i < noted; i++) {
-    Note &n = notes[i];
-    if (!n.down || n.key != key) continue;
-    n.down = false; n.off = clock;
-    roll(kYoursEnds, n.id, 0, n.off - n.on);
-    if (!n.echoed) continue;
-    // its image, sounding or still to sound, now has a length (a faster one may be past it already: it ends here)
-    double length = (n.off - n.on) / n.speed;
-    for (int j = 0; j < echoing; j++) if (echoes[j].id == n.id) echoes[j].m.length = length;
-    for (Voice &v : voices) if (v.on && v.reply && !v.keyed && v.note == n.id && v.down) { v.gate = length - v.sounded; length = std::max(length, v.sounded); }
-    roll(kAnswerEnds, n.id, 0, length);
-    notes[i--] = notes[--noted];
-  }
-}
-
-void CftEngine::repeat(double dt) {
-  if (!canons()) { if (phrase || echoing > 0) quiet(); return; }
-  if (phrase) {
-    clock += dt;
-    bool down = false;
-    double T = 0;
-    for (int i = 0; i < noted; i++) { down |= notes[i].down; T = std::max(T, notes[i].off); }
-    rest = down ? 0 : rest + dt;
-    if (rest >= P[p::answerAfter]) { // the phrase is over: its image, from now
-      const canon::Map map = static_cast<canon::Map>((int)std::lround(P[p::canonMap]));
-      const double by = fd::pow(2.0, P[map == canon::CLIMB ? p::canonClimb : p::canonInterval] / 12);
-      double first = INFINITY; // (the notes' own start: those answered as they were played are not in it)
-      for (int i = 0; i < noted; i++) first = std::min(first, notes[i].on);
-      for (int i = 0; i < noted && echoing < NOTES; i++) {
-        const Note &n = notes[i];
-        const double f = keyFreq(n.key) * tuningOf(P.data()).ratio(n.key);
-        Echo &e = echoes[echoing++];
-        e = Echo{};
-        e.id = n.id; e.key = n.key; e.velocity = n.velocity;
-        e.m = canon::image(map, n.on - first, n.off - first, T - first, by);
-        e.in = e.m.at;
-        e.f = map == canon::INVERT ? mirrored(f) : f * e.m.speed;
-        roll(kAnswer, e.id, e.in, e.m.length, e.f, e.m.climb, e.m.until);
-      }
-      phrase = false; noted = 0;
-    }
-  }
-  int left = 0;
-  for (int i = 0; i < echoing; i++) {
-    Echo e = echoes[i];
-    e.in -= dt;
-    if (e.in > 0) { echoes[left++] = e; continue; }
-    strike(e.key, e.velocity, -1, nullptr, &e);
-  }
-  echoing = left;
-}
-
 // Key up: the damper comes down on the ring, unless the pedal holds it off. Lift: a slow lift lets
 // it down twice as slowly, a fast one twice as fast.
 void CftEngine::noteOff(int key, double velocity) {
   if (key < 0 || key > 127) return;
   heldDown[key] = false;
-  if (canons()) letGo(key);
   if (!sustain) heldVel[key] = 0;
   else if (arpeggio()) return; // (the pedal keeps its steps going)
   for (Voice &v : voices) {
@@ -1745,9 +1638,7 @@ void CftEngine::frame() {
   }
   for (int r = 0; r < rings; r++) {
     const Voice &v = *order[r];
-    // (a Canon's answer is on no key: the one nearest its pitch)
-    const double key = v.reply && !v.keyed ? std::round(69 + 12 * fd::log(v.ring.f / keyFreq(69)) / fd::log(2.0)) : v.key;
-    const double vals[FRAME_VALUES] = {key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.crossed ? -v.ring.omega : v.ring.omega,
+    const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.crossed ? -v.ring.omega : v.ring.omega,
                                        v.ring.open ? strip::endCode(v.ring.ends.a) : boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux, v.ring.open ? strip::endCode(v.ring.ends.b) : 0};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
@@ -1782,7 +1673,6 @@ void CftEngine::chunk(float *L, float *R, int n) {
   lock.set(lockOf(P.data())); // the Radius's rational lock (its table built again only when it changes)
   arpeggiate(dt);
   converse(dt);
-  repeat(dt);
   const bool arp = arpeggio();
   const Named asNamed = arp ? Named{} : named(-1); // (what the controls name for every key: named)
   for (Voice &v : voices) {
@@ -1792,7 +1682,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
     // its pitch gliding with its Δ, until it is struck again: a strike plays what the key is then)
     // (an Arpeggio's step its own primary, kept so too as the radius moves; and what a change of the Mode has let go of
     // fades out as it is: arpeggiate)
-    if (arp != (v.rung >= 0) || (v.reply && !answering(v))) {
+    if (arp != (v.rung >= 0) || (v.reply && !fuses())) {
     } else if (asNamed.keyed || arp) {
       Named n = named(v.key, v.rung);
       if (v.reply) { // (an answer keeps its primary, and falls silent in another theory)
@@ -1821,19 +1711,16 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (std::fabs(v.charge - cTo) < C_LAND * cTo) v.charge = cTo;
     }
     const double omega = v.omega;
-    // (a Canon's image climbing: its own time running faster as it goes, and its pitch with it)
-    const double climbed = v.reply ? canon::rateAt(v.climb, v.until, v.sounded + dt / 2) : 1, speed = v.speed * climbed;
-    v.sounded += dt;
     v.bend = glideTo(v.bend, wheelR * (v.reply ? 1 : expr.bendOf(v.key)), dt, B_GLIDE);
     v.press.follow(v.down && !v.reply ? presses.of(v.key) : 0, n, fs);
-    double rate = speed * (1 / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0));
+    double rate = 1 / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0);
     const double heat = P[p::press] * v.press.p * v.press.p;
     int k = 0;
     if (v.probe == HEAT || v.probe == QUENCH) { // heated or quenched: its energy shared out, cooling
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
-      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend * climbed, v.eps, fmax, 4, v.flux, v.mass, tree.dual, v.gauge);
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, v.mass, tree.dual, v.gauge);
       // (its states each ring at a phase of their own, so only how far apart the pickups are matters)
       k = v.ring.lines(v.K, thetaL + thetaR, scratch, {keys, freqs, amps, cpsi, spsi});
       for (int j = 0; j < k; j++) { lre[j] = 1; lim[j] = 0; }
@@ -1849,7 +1736,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
           lre[j] = fd::cos(phi / 2); lim[j] = -fd::sin(phi / 2); cpsi[j] = fd::cos(phi / 2); spsi[j] = fd::sin(phi / 2);
         }
       }
-      v.since += dt * speed;
+      v.since += dt;
     } else {
       // a probe ring: its lines lose their energy, each at a rate in proportion to its frequency
       // (cooled counts the note's e-folds); a press keeps striking it, so its lines are partly fresh. The press goes by
@@ -1865,7 +1752,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.keyed) v.fKey = note * P[p::ringNote] * std::ldexp(1.0, -v.octave); // (an answer, brought down)
       // (a step of the Arpeggio: its primary's Δ over the lightest's on the key's note)
       if (v.rung >= 0) v.fKey = v.fNote * note / arpNote(v.probe, t, R) * std::ldexp(1.0, -v.octave);
-      const double f0 = v.fKey * v.bend * climbed, tauTo = v.keyed ? P[p::pulse] * note : P[p::pulse];
+      const double f0 = v.fKey * v.bend, tauTo = v.keyed ? P[p::pulse] * note : P[p::pulse];
       if (v.keyed) rate = note / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0);
       if (v.tau != tauTo) {
         v.tau = fd::exp(glideTo(fd::log(v.tau), fd::log(tauTo), dt, R_GLIDE));
