@@ -157,7 +157,7 @@ animate((t) => {
     const xi = x0 + zs * (x1 - x0);
     ctx.strokeStyle = css('--accent'); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xi, yc - half(zs) - 4); ctx.lineTo(xi, yc + half(zs) + 4); ctx.stroke(); ctx.setLineDash([]);
   }
-  const readout = s ? `${fmtHz(s.f)}${P.excite === 'bow' && s.N > 0 ? ` · bow ${(1000 * s.N).toFixed(0)} mN, sticking ${(100 * s.sticks).toFixed(0)} %` : ''}` : '';
+  const readout = s ? `${fmtHz(s.f)}${P.excite === 'bow' && s.N > 0 ? ` · ${(1000 * s.N).toFixed(0)} mN, ${(100 * s.sticks).toFixed(0)} % stuck` : ''}` : '';
   $('#saw-read').textContent = readout;
 }, $('#saw'));
 
