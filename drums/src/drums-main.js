@@ -114,8 +114,8 @@ animate((t) => {
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(hx - s, hy - s); ctx.lineTo(hx + s, hy + s); ctx.moveTo(hx + s, hy - s); ctx.lineTo(hx - s, hy + s); ctx.stroke(); ctx.lineWidth = 1;
   }
-  const tr = live ? live.tension : 1;
-  $('#head-read').textContent = [`${(200 * kd.a).toFixed(0)} cm`, tr > 1.0005 || tr < 0.9995 ? `tension ${tr > 1 ? '+' : ''}${(100 * (tr * tr - 1)).toFixed(1)} %` : '', live && live.force > 0 ? `beater ${live.force.toFixed(1)} N` : ''].filter(Boolean).join(' · ');
+  const tr = live ? live.tension : 1; // T/T₀
+  $('#head-read').textContent = [`${(200 * kd.a).toFixed(0)} cm`, Math.abs(tr - 1) > 0.001 ? `tension ${tr > 1 ? '+' : ''}${(100 * (tr - 1)).toFixed(1)} %` : '', live && live.force > 0 ? `beater ${live.force.toFixed(1)} N` : ''].filter(Boolean).join(' · ');
 }, $('#head'));
 
 // ---- the overtones ladder ------------------------------------------------------------------
