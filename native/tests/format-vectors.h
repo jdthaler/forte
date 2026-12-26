@@ -891,7 +891,7 @@ inline const Case kC437[] = {{0.25, "× 0.25"}, {0.39685026299204984, "× 0.40"}
 inline const forte::FormatSegment kF438[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC438[] = {{0.25, "× 0.25"}, {0.39685026299204984, "× 0.40"}, {0.6299605249474366, "× 0.63"}, {1, "× 1.0"}, {1.5874010519681994, "× 1.6"}, {2.519842099789747, "× 2.5"}, {4, "× 4.0"}};
 inline const forte::FormatSegment kF439[] = {{kNoLimit, "", " g", 1, 0, 1, false, false, false, false}};
-inline const Case kC439[] = {{1, "1.0 g"}, {1.6475489724420656, "1.6 g"}, {2.7144176165949063, "2.7 g"}, {4.47213595499958, "4.5 g"}, {7.368062997280773, "7.4 g"}, {12.139244620058346, "12.1 g"}, {20, "20.0 g"}, {3, "3.0 g"}};
+inline const Case kC439[] = {{1, "1.0 g"}, {1.8493111942973237, "1.8 g"}, {3.4199518933533937, "3.4 g"}, {6.324555320336759, "6.3 g"}, {11.696070952851462, "11.7 g"}, {21.62967494240398, "21.6 g"}, {40, "40.0 g"}, {6, "6.0 g"}};
 inline const forte::FormatSegment kF440[] = {{kNoLimit, "", " Hz", 1, 0, 0, false, false, false, false}};
 inline const Case kC440[] = {{20, "20 Hz"}, {43.08869380063768, "43 Hz"}, {92.83177667225557, "93 Hz"}, {200, "200 Hz"}, {430.8869380063767, "431 Hz"}, {928.3177667225559, "928 Hz"}, {2000, "2000 Hz"}, {800, "800 Hz"}};
 inline const forte::FormatSegment kF441[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -4095,7 +4095,7 @@ inline const Vector kAll[] = {
   {"cimbalom.detune", {"detune", "", "", forte::ParamKind::continuous, 0, 8, 1, 0.05, false, false, nullptr, 0, kF436, 1}, kC436, 8},
   {"cimbalom.bridge", {"bridge", "", "", forte::ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kF437, 2}, kC437, 7},
   {"cimbalom.loss", {"loss", "", "", forte::ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kF438, 2}, kC438, 7},
-  {"cimbalom.mass", {"mass", "", "", forte::ParamKind::continuous, 1, 20, 3, 0, true, false, nullptr, 0, kF439, 1}, kC439, 8},
+  {"cimbalom.mass", {"mass", "", "", forte::ParamKind::continuous, 1, 40, 6, 0, true, false, nullptr, 0, kF439, 1}, kC439, 8},
   {"cimbalom.stick", {"stick", "", "", forte::ParamKind::continuous, 20, 2000, 800, 0, true, false, nullptr, 0, kF440, 1}, kC440, 8},
   {"cimbalom.strike", {"strike", "", "", forte::ParamKind::continuous, 0.03, 0.5, 0.12, 0.005, false, false, nullptr, 0, kF441, 1}, kC441, 8},
   {"cimbalom.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF442, 1}, kC442, 8},

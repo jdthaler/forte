@@ -74,10 +74,10 @@ await test('the ten: the felts come down on a note ringing under the pedal as th
 // pedal: it decays freely, is braked while the damper touches it, and then decays freely again,
 // what is left swinging short of the felt.
 await test('a loud bass string under a pedal a little past where the felts touch: braked at first, then as free as with the pedal down; a soft one is not touched', async () => {
-  for (const [id, key] of [['grand', 33], ['cimbalom', 40]]) {
+  for (const [id, key, at] of [['grand', 33, 0.76], ['cimbalom', 40, 0.75]]) { // (the cimbalom's bass swings less wide)
     const lost = async (vel) => { // dB below the pedal down, over 0.2 s from t
       const go = async (x) => (await player(id, fs)).render(4.4, [[0, 'pedal', x], [0.01, 'on', key, vel], [0.3, 'off', key]]);
-      const half = await go(0.76), free = await go(1);
+      const half = await go(at), free = await go(1);
       return (t) => dB(energy(half, t, t + 0.2)) - dB(energy(free, t, t + 0.2));
     };
     const loud = await lost(1), soft = await lost(0.15), read = `${id}: ${[0.4, 1, 2, 4].map((t) => loud(t).toFixed(2))} dB`;
