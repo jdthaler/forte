@@ -15,8 +15,8 @@ native/core + native/instruments/<slug>   C++: engines and models
 The plugins and the Forte app are stashed (Jesse, 2026-12-26: "I would prefer to only have to
 think about the web interface for now"). What that means:
 
-- **No page offers or mentions them.** The front page's All Plugins, each page's ↓ Plugin and the
-  lines about plugins in the How it works notes are gone.
+- **No page offers them.** The front page's All Plugins, each page's ↓ Plugin and the lines about
+  plugins in the How it works notes are gone. The site names them only among its future directions.
 - **Nothing builds them by itself.** The `native` workflow builds the WebAssembly and tests the
   engines on every pull request that changes them, but the plugins only when it is started by hand
   from the Actions tab. `release-plugins` runs only by hand too.

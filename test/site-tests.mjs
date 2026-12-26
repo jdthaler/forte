@@ -437,12 +437,11 @@ test('plugin.ready marks exactly the instruments with a native port', () => {
     assert.equal(!!i.plugin?.ready, ported && i.ready, `${i.id}: plugin.ready should be ${ported && i.ready}`);
   }
 });
-// The plugins and the Forte app are stashed (docs/ROADMAP.md): kept, buildable by hand, offered nowhere.
+// The plugins and the Forte app are stashed (docs/ROADMAP.md): kept, buildable by hand, offered nowhere
+// (the site may name them among its future directions).
 test('no page offers the plugins, and only a run started by hand builds or releases them', () => {
-  for (const f of ['index.html', 'landing.js', 'shared/notes.js', ...ready.map((i) => `${i.id}/index.html`)]) {
-    const s = read(f);
-    assert.ok(!/plugins\.js|#plugin|releases\/latest|(?<!-)\bplugins?\b/i.test(s), `${f} says nothing of plugins`);
-  }
+  for (const f of ['index.html', 'landing.js', 'shared/notes.js', ...ready.map((i) => `${i.id}/index.html`)])
+    assert.ok(!/plugins\.js|#plugin|releases\/(latest|tag|download)/.test(read(f)), `${f} offers no plugins`);
   for (const i of ready) {
     const seen = read(`${i.id}/README.md`).split(/^## Files$/m).map((s, k) => (k ? s.slice(Math.max(0, s.indexOf('\n## '))) : s)).join('');
     const own = seen.split('\n## Prior art and references')[0]; // (other people's plugins are prior art)

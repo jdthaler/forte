@@ -21,8 +21,8 @@ Read first:
 
 **The plugins and the Forte app are stashed** (Jesse, 2026-12-26; `docs/PLUGINS.md`,
 *Stashed*): work on the website only. A feature goes on the pages, not into
-`native/plugin/`; no page, note or changelog line offers or mentions plugins;
-nothing builds or releases them. Don't suggest work on them. An instrument's
+`native/plugin/`; no page offers plugins (the site names them only among its
+future directions), and nothing builds or releases them. Don't suggest work on them. An instrument's
 engine in `native/instruments/<slug>/` is what its page plays, so that work
 goes on as before.
 
