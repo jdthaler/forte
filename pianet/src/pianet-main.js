@@ -53,7 +53,7 @@ function update() {
     }).join('');
   const es = P.pickup === 'es', v = model.voicing(focus), vT = model.voicingT(focus);
   const rows = [
-    ['reed', `${(kr.L * 1e3).toFixed(1)} × ${(kr.b * 1e3).toFixed(1)} × ${(kr.h * 1e3).toFixed(2)} mm steel, ${(kr.Msolder * 1e3).toFixed(2)} g solder`],
+    ['reed', `${(kr.L * 1e3).toFixed(1)} × ${(kr.b * 1e3).toFixed(1)} × ${(kr.h * 1e3).toFixed(2)} mm steel, ${kr.Msolder < 1e-6 ? 'no' : `${(kr.Msolder * 1e3).toFixed(kr.Msolder < 1e-4 ? 3 : 2)} g`} solder`],
     ['stiffness at pad', `${(kr.kc / 1e3).toFixed(2)} N/mm (pad at ${(kr.xc * 1e3).toFixed(1)} mm)`],
     ['key speed', `${(model.keySpeed(vel()) * 100).toFixed(1)} cm/s at the pad (velocity ${vel().toFixed(2)})`],
     ['release', r ? `${r.F.toFixed(2)} N at ${mm(r.y)} mm, ${(r.t * 1e3).toFixed(1)} ms after the key starts` : 'none: the bond holds'],
@@ -105,7 +105,8 @@ function drawReed() {
   for (let j = 0; j <= 40; j++) { const xx = X((j / 40) * kr.L), yy = Y(shapeY(j)); if (j) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); }
   ctx.stroke(); ctx.lineWidth = 1;
   const yt = Y(shapeY(40)), bw = 0.12 * (xb - xa);
-  ctx.fillStyle = css('--solder'); ctx.fillRect(xb - bw, yt - 5, bw, 8);
+  const lump = 8 * Math.sqrt(kr.r / 1.68); // the solder, 8 px thick on the default C2; a bare reed has none
+  if (lump > 0.5) { ctx.fillStyle = css('--solder'); ctx.fillRect(xb - bw, yt - 1.5 - lump / 2, bw, lump); }
   // the pad: holder, foam, face, and the bond (its width is the bonded radius)
   const xc = X(kr.xc), pw = 0.11 * (xb - xa), face = Y(sim.face[i]) - 2, hold = Math.max(10, Y(sim.h[i]) - 2 - 0.12 * hm);
   ctx.strokeStyle = '#55555f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xc, 0); ctx.lineTo(xc, hold); ctx.stroke(); ctx.lineWidth = 1;
