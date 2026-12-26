@@ -300,11 +300,12 @@ body[data-instrument] .forte-update { bottom: calc(var(--footer-h, calc(var(--kb
 /* Accessibility, on every page. A control reached with Tab shows a ring in the page's colour
    (:where, so a control drawing its own focus keeps it). With the system's Reduce Motion on,
    nothing slides, springs or fades: changes happen at once (the views redraw a few times a
-   second, shared/views.js). */
+   second, shared/views.js). No transitions at all, rather than very short ones: every element has
+   transition-property all, so a short one held each change of layout back until the next frame. */
 :where(button, select, summary, a[href], input, [tabindex]):focus-visible { outline: 2px solid var(--accent, #f0b35a); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    transition-property: none !important; scroll-behavior: auto !important;
   }
 }
