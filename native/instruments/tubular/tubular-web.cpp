@@ -35,11 +35,11 @@ FORTE_EXPORT int tubular_tube(int key, const double *P, double *out) {
   const Tube &t = cachedTube(key, P);
   const Section &s = t.s;
   int n = 0;
-  for (double v : {(double)t.key, t.L, t.mass, t.f4, s.E, s.rho, s.G, s.kappa, s.a, s.ai, s.A, s.I, s.mc, s.Jc, t.place.x, t.place.y, (double)t.count, (double)NX})
+  for (double v : {(double)t.key, t.L, t.mass, t.f4, s.E, s.rho, s.G, s.kappa, s.a, s.ai, s.A, s.I, s.mc, s.Jc, t.place.x, t.place.y, (double)t.count, (double)NX, t.split})
     out[n++] = v;
   for (int i = 0; i < t.count; i++) {
     const Mode &m = t.m[i];
-    for (double v : {m.f, m.sigRad, m.J, m.dampW, m.gain[0].real(), m.gain[0].imag(), m.gain[1].real(), m.gain[1].imag(),
+    for (double v : {m.f, m.sigRad, m.J, m.dampW, m.gain[0].real(), m.gain[0].imag(), m.gain[1].real(), m.gain[1].imag(), m.sigCord,
                      m.r.alpha, m.r.beta, m.r.ka, m.r.kb, m.c[0], m.c[1], m.c[2], m.c[3]})
       out[n++] = v;
     for (int j = 0; j < NX; j++) out[n++] = modeW(m, t.L, (t.L * j) / (NX - 1));

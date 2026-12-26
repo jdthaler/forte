@@ -2,7 +2,7 @@
 //
 // The physics against independent results (Cowper's limits, the Bessel functions' integrals, a
 // finite-element tube, the 2-D cylinder's radiation, Euler–Bernoulli's free bar), then the engine
-// against the model. Both are the C++ (native/instruments/tubular), built as WebAssembly.
+// against the model, and against recordings of two real sets. Both are the C++ (native/instruments/tubular), built as WebAssembly.
 
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS, KEY_LO, KEY_HI } from '../tubular/src/tubular-instrument.js';
@@ -198,11 +198,83 @@ test('the engine rings at the model’s modes 4–6, and plays no line at the st
   for (const i of [3, 4, 5]) { const f = peak(L, T.modes[i].f, a, b); assert.ok(Math.abs(cents(f, T.modes[i].f)) < 1, `mode ${i + 1}: ${f} vs ${T.modes[i].f}`); }
   assert.ok(tone(L, T.f4 / 2, a, b) < 0.03 * tone(L, T.modes[3].f, a, b), 'a line at the strike note');
 });
-test('each mode decays at the model’s rate (the metal and the radiation)', () => {
+test('the hall gives back a mode’s power averaged over directions, by quadrature of its far field over the sphere', () => {
+  // the direct sound of a line of dipoles r away, in the direction (θ from the tube, φ from its motion):
+  // |p| = ½ρa²√χ k sinθ cosφ |∫w e^{−ikx cosθ}dx| / r; sin²θ cos²φ |I|² averaged over the sphere is ¼∫(1 − μ²)|I|²dμ
+  for (const key of [60, 67, 77]) {
+    const T = model.tube(key, P({ distance: 3 })), h = T.L / (T.NX - 1);
+    for (const m of T.modes.slice(1, 7)) {
+      const k = (TAU * m.f) / model.C_AIR, amp = 0.5 * model.RHO_AIR * T.section.a ** 2 * Math.sqrt(model.fat(k * T.section.a)) * k;
+      const I2 = (mu) => { let re = 0, im = 0; m.w.forEach((w, q) => { const g = q === 0 || q === T.NX - 1 ? 0.5 * h : h; re += g * w * Math.cos(k * mu * q * h); im += g * w * Math.sin(k * mu * q * h); }); return re * re + im * im; };
+      let mean = 0;
+      for (let j = 0; j < 400; j++) { const mu = (j + 0.5) / 400; mean += ((1 - mu * mu) * I2(mu)) / 800; } // ¼ × 2 × the integral over 0 … 1
+      const hall2 = (amp * amp * mean) / 9;
+      // what each microphone hears is the direct sound and this, by their squares: far enough off only this is left
+      const far = model.tube(key, P({ distance: 15 })).modes[m.n - 1], near = m;
+      const [a, b] = [near, far].map((q) => q.gain[0][0] ** 2 + q.gain[0][1] ** 2);
+      assert.ok(a > 0.98 * hall2 && b > 0.98 * hall2 && b < 1.6 * hall2, `key ${key} mode ${m.n}: ${a / hall2} at 3 m, ${b / hall2} at 15 m`);
+    }
+  }
+});
+// Two real sets, from recordings on Freesound: an orchestral set of 1¼-inch tubes (sgossner, 192634–192645,
+// 374273, 374275) and an A4 in a church (sandyrb, 85795, 85803, 110403, 110407). For each tube: a stroke about as hard, modes
+// 2–7's ring times (T₆₀, s; a line fitted to each one's level; null where it is lost in the noise)
+// and their levels 0.05–1.05 s after the stroke (dB, beside the loudest).
+const RECORDED = [
+  [60, 0.5, [null, 12.1, 27.4, 25.6, 12.6, 6.4], [-55, -24, -4, 0, -5, -4]],
+  [62, 0.3, [6.3, 10.2, 13.9, 9.9, 10.1, 4.5], [-27, -14, -3, 0, -6, -6]],
+  [64, 0.3, [5.7, 8.4, 30.9, 8.0, 6.5, 4.8], [-29, -15, -9, 0, -6, -20]],
+  [65, 0.3, [10.5, 13.9, 26.0, 11.5, 6.5, 3.3], [-26, -17, -8, 0, -11, -20]],
+  [66, 0.3, [6.7, 18.7, 15.3, 9.9, 6.3, null], [-35, -18, -6, 0, -15, -25]],
+  [67, 0.3, [8.9, 13.9, 17.8, 10.7, 4.2, null], [-26, -21, -5, -1, -5, -25]],
+  [68, 0.3, [8.6, 16.4, 22.9, 8.8, 4.1, null], [-20, -24, -2, 0, -21, -47]],
+  [69, 0.5, [12.3, 13.7, 10.3, 6.8, 4.1, 3.8], [-28, -12, -4, 0, -8, -13]],
+  [73, 0.3, [12.0, 23.7, 10.8, 4.8, null, null], [-12, -6, 0, -20, -49, -49]],
+  [74, 0.3, [12.7, 23.6, 10.5, 3.5, null, null], [-23, -15, 0, -14, -37, -65]],
+  [75, 0.3, [14.1, 35.1, 7.1, 2.9, null, null], [-8, -2, 0, -21, -41, -45]],
+  [76, 0.3, [15.9, 14.4, 8.6, 4.8, null, null], [-24, 0, -19, -37, -49, -64]],
+  [77, 0.3, [13.1, 16.2, 5.0, null, null, null], [-12, 0, -16, -43, -55, -62]],
+];
+const REAL = P({ diameter: 31.75, cap: 75 }); // the tubes whose modes theirs are, within a few cents
+const T60 = (m, eta = DEFAULTS.eta) => 6.91 / (m.sigRad + m.sigCord + Math.PI * m.f * eta);
+// (The cord's length and power were fitted to these ring times; the radiation, which sets the higher modes', was not.)
+test('ring times: modes 2–7 of thirteen recorded tubes, within a factor of 1.5 (their spread), none long or short on the whole', () => {
+  const off = [];
+  for (const [key, , t60] of RECORDED) t60.forEach((t, i) => { if (t) off.push([i + 2, Math.log(T60(model.tube(key, REAL).modes[i + 1]) / t)]); });
+  const rmsOff = Math.exp(Math.sqrt(off.reduce((s, [, x]) => s + x * x, 0) / off.length));
+  assert.ok(off.length > 60 && rmsOff < 1.5, `${off.length} modes, a factor of ${rmsOff.toFixed(2)}`);
+  for (let n = 2; n <= 7; n++) { const x = off.filter(([m]) => m === n).map(([, v]) => v).sort((a, b) => a - b), mid = Math.exp(x[x.length >> 1]); assert.ok(mid > 0.7 && mid < 1.4, `mode ${n}: ${mid.toFixed(2)} × the recorded`); }
+});
+test('balance: modes 2–7 as loud beside each other as in the recordings, within 8 dB rms', () => {
+  let sum = 0, count = 0;
+  for (const [key, vel, , level] of RECORDED) {
+    const { L, R } = one(key, REAL, vel, 1.06), T = model.tube(key, REAL), a = 0.05 * FS, b = 1.05 * FS;
+    const d = level.map((v, i) => [v, 10 * Math.log10(tone(L, T.modes[i + 1].f, a, b) ** 2 + tone(R, T.modes[i + 1].f, a, b) ** 2)]).slice(0, key >= 73 ? 5 : 6).map(([v, x]) => x - v); // (mode 7 is lost in the noise up there)
+    const mean = d.reduce((s, x) => s + x, 0) / d.length;
+    for (const x of d) { sum += (x - mean) ** 2; count++; }
+  }
+  assert.ok(Math.sqrt(sum / count) < 8, `${Math.sqrt(sum / count).toFixed(1)} dB`);
+});
+test('the tail is the strike note: seven seconds on, F4’s mode 3 is under its mode 4 (recorded: 32 dB under)', () => {
+  const { L } = one(65, P(), 0.4, 8.05), T = model.tube(65, P()), at = (i) => tone(L, T.modes[i].f, 7 * FS, 8 * FS);
+  assert.ok(at(2) < at(3), `${(20 * Math.log10(at(2) / at(3))).toFixed(1)} dB`);
+});
+test('each of the lowest modes is a pair: it beats as two lines with 85 and 15 % of the sound do, at the tube’s own split', () => {
+  // recorded tubes: their modes 4–6 are split by the same share of their frequencies, 2e-4 to 12e-4 from tube to tube, the weaker 0.1–0.3 of the stronger
+  for (const key of [60, 64, 74]) {
+    const T = model.tube(key, P()), m = T.modes[3], { L } = one(key, P(), 0.8, 4), w = Math.round(0.2 * FS);
+    assert.ok(T.split > 2.5e-4 && T.split < 13e-4, `${T.split}`);
+    const env = (t) => tone(L, m.f, Math.round((t - 0.1) * FS), Math.round((t - 0.1) * FS) + w) * Math.exp((6.91 / T60(m)) * t);
+    const pair = (t) => { const ph = TAU * m.f * T.split * t; return Math.hypot(0.85 + 0.15 * Math.cos(ph), 0.15 * Math.sin(ph)); };
+    for (const t of [0.6, 1.2, 1.8, 2.4, 3, 3.6]) assert.ok(Math.abs(env(t) / env(0.3) / (pair(t) / pair(0.3)) - 1) < 0.03, `key ${key} at ${t} s: ${env(t) / env(0.3)} vs ${pair(t) / pair(0.3)}`);
+  }
+});
+test('each mode decays at the model’s rate (the metal, the radiation and the cord), beside its beating', () => {
   const T = model.tube(64, P()), { L } = one(64, P(), 0.8, 4.2), w = Math.round(0.4 * FS);
   for (const i of [3, 5, 6]) {
     const m = T.modes[i], a1 = tone(L, m.f, Math.round(0.5 * FS), Math.round(0.5 * FS) + w), a2 = tone(L, m.f, Math.round(3.5 * FS), Math.round(3.5 * FS) + w);
-    const sigma = Math.log(a1 / a2) / 3, want = m.sigRad + Math.PI * m.f * DEFAULTS.eta;
+    const pair = (t) => { const ph = TAU * m.f * T.split * t; return Math.hypot(0.85 + 0.15 * Math.cos(ph), 0.15 * Math.sin(ph)); };
+    const sigma = Math.log(a1 / pair(0.7) / (a2 / pair(3.7))) / 3, want = 6.91 / T60(m);
     assert.ok(Math.abs(sigma / want - 1) < 0.1, `mode ${i + 1}: σ ${sigma} vs ${want}`);
   }
 });
@@ -239,6 +311,12 @@ test('the damper bar: a released key is damped, unless the pedal is down or held
   assert.ok(pedal > 0.2 && held > 0.2, `${pedal} ${held}`);
   const { e } = render(P(), 3, off);
   assert.equal(e.voices.length, 0, 'the damped tube’s voice ends');
+});
+test('the damper bar stops every tube of the set: 30 dB down within a second of the key coming up', () => {
+  for (let k = KEY_LO; k <= KEY_HI; k++) {
+    const { L } = render(P(), 2.1, [[0, 'on', k, 0.6], [1, 'off', k]]), fell = 20 * Math.log10(rms(L, 2 * FS, 2.05 * FS) / rms(L, 0.95 * FS, FS));
+    assert.ok(fell < -30, `key ${k}: ${fell.toFixed(1)} dB`);
+  }
 });
 test('stereo from the frame: a low tube reaches the left microphone first, a high one the right; the level stays at every distance', () => {
   const lr = (k, o = {}) => { const { L, R } = one(k, P({ ...o }), 0.8, 1); return { L, R }; };

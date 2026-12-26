@@ -236,6 +236,12 @@ Place placeOf(int key) {
   return {(idx - CENTRE) * SPACING, BLACK[pc] ? ROW : 0};
 }
 
+// 3e-4 to 11e-4, spread evenly (in ratio) by the golden section
+double splitOf(int key) {
+  const double u = key * 0.6180339887498949;
+  return 5.7e-4 * std::pow(2, 1.9 * (u - std::floor(u)) - 0.95);
+}
+
 // Each mode's far field (J, its radiation loss) and the pressure it makes at the microphones: a
 // line of transverse dipoles, 2πa² of volume per unit length (a cylinder's, in potential flow),
 // summed over short stretches whose path to a microphone is nearly straight, each in closed form.
@@ -274,6 +280,11 @@ void radiate(Tube &t, double distance) {
         A = B;
       }
       m.gain[side] = cx(0, (RHO_AIR * a * a) / 2) * std::sqrt(chi) * G;
+      // and the hall's: all the power the mode radiates, whichever way it goes, comes back as a
+      // field as strong as its sound HALL metres away, averaged over directions (p² = Pρc/4πr²).
+      // The two are not in step, so their squares add; the phase stays the direct sound's.
+      const double direct = std::norm(m.gain[side]) + 1e-300, hall = (2 * m.sigRad * RHO_AIR * C_AIR) / (4 * pi * om * om * HALL * HALL);
+      m.gain[side] *= std::sqrt(1 + hall / direct);
     }
   }
 }
@@ -326,6 +337,7 @@ void buildTube(int key, int material, double diameterMm, double wallMm, double c
   t.L = cutLength(s, keyFreq(key) * ratio);
   const double L = t.L;
   t.mass = s.rho * s.A * L;
+  t.split = splitOf(key);
   t.place = placeOf(key);
   double f[MAX_MODES];
   const double fHi = std::min(20000.0, 0.97 * cutoffFreq(s));
@@ -356,6 +368,10 @@ void buildTube(int key, int material, double diameterMm, double wallMm, double c
     const double mass = s.rho * (s.A * ww + s.I * pp) + s.mc * wL * wL + s.Jc * pL * pL;
     const double sc = (wL < 0 ? -1 : 1) / std::sqrt(mass);
     for (double &c : m.c) c *= sc;
+    // the cord's share: a spring at the top whose stiffness has a lossy part K″ takes ½ωK″w² a
+    // second from the mode's ½ω²q², so σ = K″w²/2ω
+    const double Kl = ((t.mass + s.mc) * GRAVITY * std::sqrt(m.f / CORD_F)) / CORD_LEN;
+    m.sigCord = (Kl * wL * sc * wL * sc) / (2 * TAU * m.f);
   }
   // the damper felt: a pad across the tubes DAMPER_Z below the tops, DAMPER_W tall; each mode feels
   // the mean of its w² under it, relative to the mean of the strike note's modes (4–6)

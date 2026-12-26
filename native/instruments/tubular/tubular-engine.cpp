@@ -11,8 +11,8 @@ namespace forte::tubular {
 
 using std::numbers::pi;
 
-constexpr double OUT = 0.6;         // output units per pascal at the microphones (3 m away; the level is kept at other distances)
-constexpr double DIST_REF = 3;      // m
+constexpr double OUT = 0.149;       // output units per pascal at the microphones, HALL away
+constexpr double NEAR = 0.5;        // the level is kept at other distances: about the tubes' own sound against the hall's, HALL away, for the modes heard most
 constexpr double BEND_T = 0.02;     // s: a note's own bend glides as the instruments that bend glide theirs
 constexpr int MAX_VOICES = 24;      // tubes sounding at once; the quietest older one fades out beyond this
 constexpr double FADE = 0.03;       // s: a stolen voice fades out over this
@@ -23,8 +23,8 @@ constexpr int POST_BLOCKS = 4;      // live view messages every few blocks
 constexpr double NYQUIST = 0.45;    // × fs: modes from here up are left out (they would alias)
 // Press: a full press bows each of the strike note's partials to HOLD times the swing the hardest
 // stroke gives it, however hard the tube was struck (forte/press.h Sustainer): the note as struck,
-// held
-constexpr double HOLD = 1;
+// held. Only the first of each pair is bowed, so it swings that much further for both.
+constexpr double HOLD = 1 / (1 - PAIR_SHARE);
 
 // ---- a voice: one tube ------------------------------------------------------------------------
 
@@ -33,6 +33,9 @@ void TubularEngine::Voice::start(TubularEngine &eng, Data::Ref r, uint64_t ver) 
   inUse = true;
   ref = r; d = r.data; version = ver;
   key = d->key; N = d->count;
+  const int pairs = std::min(N, PAIRS);
+  osc = N + pairs;
+  for (int i = 0; i < osc; i++) dir[i] = i >= N ? std::sqrt(PAIR_SHARE) : i < pairs ? std::sqrt(1 - PAIR_SHARE) : 1;
   eng.data.acquire(r);
   // Quality: Medium and Low leave out the modes above 10 and 6 kHz, and let the tube go at −70 and
   // −60 dB under its loudest instead of −90
@@ -48,29 +51,29 @@ void TubularEngine::Voice::start(TubularEngine &eng, Data::Ref r, uint64_t ver) 
   late = path[1] > path[0] ? 1 : 0;
   lag = std::min(RING - 1, (int)std::floor((std::fabs(path[1] - path[0]) / C_AIR) * eng.fs));
   // each mode's pressure at the microphones, from its state now and a sample ago
-  const double k = 1 / eng.fs, scale = OUT * (d->distance / DIST_REF);
-  for (int i = 0; i < N; i++) {
-    const double om = TAU * d->m[i].f, c = std::cos(om * k), s = std::sin(om * k);
+  const double k = 1 / eng.fs, near = (HALL / d->distance) * (HALL / d->distance), scale = OUT * std::sqrt((1 + NEAR) / (1 + NEAR * near));
+  for (int i = 0; i < osc; i++) {
+    const double om = TAU * freq(i), c = std::cos(om * k), s = std::sin(om * k);
     for (int side = 0; side < 2; side++) {
       const double back = side == late ? om * lag * k : 0;
-      const std::complex<double> H = -om * om * scale * d->m[i].gain[side] * std::complex<double>(std::cos(back), std::sin(back));
+      const std::complex<double> H = -om * om * scale * dir[i] * mode(i).gain[side] * std::complex<double>(std::cos(back), std::sin(back));
       const double c1 = s > 1e-9 ? -H.imag() / s : 0, c0 = H.real() - c1 * c;
       (side ? r0 : l0)[i] = c0; (side ? r1 : l1)[i] = c1;
     }
   }
   bent = eng.expr.bendOf(key); // bent before it was struck
   coefs(eng);
-  for (int b = 0; b < BOWED; b++) wb[b] = FIRST_BOWED + b < N ? modeW(d->m[FIRST_BOWED + b], d->L, d->L) : 0; // (Press: the bow, at the cap)
+  for (int b = 0; b < BOWED; b++) wb[b] = FIRST_BOWED + b < N ? dir[FIRST_BOWED + b] * modeW(d->m[FIRST_BOWED + b], d->L, d->L) : 0; // (Press: the bow, at the cap)
   dampAt = 0;
   for (int i = STRIKE_MODE; i < std::min(N, STRIKE_MODE + 3); i++) dampAt += std::pow(modeW(d->m[i], d->L, d->L - DAMPER_Z), 2) / 3;
 }
 
-// Exact two-pole coefficients for every mode at the current damping (the metal, radiation, the damper).
+// Exact two-pole coefficients for every mode at the current damping (the metal, radiation, the cord, the damper).
 void TubularEngine::Voice::coefs(const TubularEngine &eng) {
   const double k = 1 / eng.fs, sd = (6.91 / eng.P[p::damp]) * damp;
-  for (int i = 0; i < N; i++) {
-    const Mode &m = d->m[i];
-    const double f = m.f * bent, om = TAU * f, s = m.sigRad + pi * f * eng.P[p::eta] + sd * m.dampW;
+  for (int i = 0; i < osc; i++) {
+    const Mode &m = mode(i);
+    const double f = freq(i) * bent, om = TAU * f, s = m.sigRad + m.sigCord + pi * f * eng.P[p::eta] + sd * m.dampW;
     sig[i] = s;
     cut[i] = f >= top;
     if (cut[i]) { a1[i] = a2[i] = bc[i] = 0; continue; } // above what the sample rate holds (or Quality's top): silent, never struck
@@ -83,7 +86,7 @@ void TubularEngine::Voice::coefs(const TubularEngine &eng) {
 // Each mode's amplitude under the damper, its shape's square there dampW of the strike note's.
 double TubularEngine::Voice::swing() const {
   double s = 0;
-  for (int i = 0; i < N; i++) if (!cut[i]) { const double B = twoPoleAmplitude(q[i], q1[i], a1[i], a2[i]); s += d->m[i].dampW * B * B; }
+  for (int i = 0; i < osc; i++) if (!cut[i]) { const double B = twoPoleAmplitude(q[i], q1[i], a1[i], a2[i]); s += mode(i).dampW * B * B; }
   return std::sqrt(dampAt * s);
 }
 
@@ -93,8 +96,8 @@ void TubularEngine::Voice::strike(const TubularEngine &eng, double velocity) {
   const double x = d->L * (1 - std::min(1.0, std::max(0.0, P[p::strike])));
   coefs(eng);
   double comp = 0;
-  for (int i = 0; i < N; i++) {
-    ws[i] = cut[i] ? 0 : modeW(d->m[i], d->L, x);
+  for (int i = 0; i < osc; i++) {
+    ws[i] = cut[i] ? 0 : dir[i] * modeW(mode(i), d->L, x);
     bws[i] = bc[i] * ws[i]; comp += bc[i] * ws[i] * ws[i];
   }
   compModes = comp;
@@ -104,7 +107,7 @@ void TubularEngine::Voice::strike(const TubularEngine &eng, double velocity) {
   mal = M; kOverM = (h * h) / M.m; halfAlpha = M.alpha / (2 * h);
   // launch the mallet 1.5 steps from the tube's surface where it lands (towards the tube positive)
   double uc = 0;
-  for (int i = 0; i < N; i++) uc += ws[i] * q[i];
+  for (int i = 0; i < osc; i++) uc += ws[i] * q[i];
   eta = uc - 1.5 * v * h; etaPrev = eta - v * h;
   dPrev = -1; dPrev2 = -1; malletOn = true; contact = false; inFlight = 0;
   contactSamples = 0; Fmax = 0; struck = velocity;
@@ -145,15 +148,15 @@ void TubularEngine::Voice::render(float *L, float *R, int n, TubularEngine &eng)
   const bool drive = !released && !fading && press.on(); // Press: the bow on the tube
   if (!drive) for (Sustainer &b : sus) b.rest();
   for (int s = 0; s < n; s++) {
-    for (int i = 0; i < N; i++) { const double qn = a1[i] * q[i] - a2[i] * q1[i]; q1[i] = q[i]; q[i] = qn; }
+    for (int i = 0; i < osc; i++) { const double qn = a1[i] * q[i] - a2[i] * q1[i]; q1[i] = q[i]; q[i] = qn; }
     if (malletOn) {
       double uf = 0;
-      for (int i = 0; i < N; i++) uf += ws[i] * q[i];
+      for (int i = 0; i < osc; i++) uf += ws[i] * q[i];
       const double etaF = 2 * eta - etaPrev, C = compModes + kOverM;
       const double Fc = contactForce(etaF - uf, C);
       etaPrev = eta; eta = etaF - kOverM * Fc;
       if (Fc > 0) {
-        for (int i = 0; i < N; i++) q[i] += bws[i] * Fc;
+        for (int i = 0; i < osc; i++) q[i] += bws[i] * Fc;
         contact = true; contactSamples++;
         if (Fc > Fmax) Fmax = Fc;
       }
@@ -168,7 +171,7 @@ void TubularEngine::Voice::render(float *L, float *R, int n, TubularEngine &eng)
       }
     }
     double y[2] = {0, 0};
-    for (int i = 0; i < N; i++) { y[0] += l0[i] * q[i] + l1[i] * q1[i]; y[1] += r0[i] * q[i] + r1[i] * q1[i]; }
+    for (int i = 0; i < osc; i++) { y[0] += l0[i] * q[i] + l1[i] * q1[i]; y[1] += r0[i] * q[i] + r1[i] * q1[i]; }
     // the later channel, through the ring
     ring[at] = (float)y[late];
     y[late] = ring[(at - lag + RING) % RING];
@@ -178,13 +181,13 @@ void TubularEngine::Voice::render(float *L, float *R, int n, TubularEngine &eng)
   }
   fade = fade_;
   age += n / eng.fs;
-  settleAll(q.data(), N); settleAll(q1.data(), N);
+  settleAll(q.data(), osc); settleAll(q1.data(), osc);
   // energy, from two successive samples of each mode
   const double k = 1 / eng.fs;
   double e = 0;
-  for (int i = 0; i < N; i++) {
+  for (int i = 0; i < osc; i++) {
     if (cut[i]) continue;
-    const double om = TAU * d->m[i].f, c = std::cos(om * k), sn = std::sin(om * k), a = q[i], b = q1[i];
+    const double om = TAU * freq(i), c = std::cos(om * k), sn = std::sin(om * k), a = q[i], b = q1[i];
     e += (0.5 * om * om * std::max(0.0, a * a - 2 * c * a * b + b * b)) / (sn * sn);
   }
   E = e;
@@ -379,7 +382,9 @@ void TubularEngine::postFocus() {
   for (int i = 0; i < VIEW_MODES; i++) a[i] = 0;
   for (int i = 0; i < std::min(v->N, VIEW_MODES); i++) {
     if (v->cut[i]) continue;
-    const double om = TAU * v->d->m[i].f, c = std::cos(om * k), qa = v->q[i], qb = v->q1[i];
+    // (a pair's two together, along the mallet: they beat)
+    const int j = i + v->N;
+    const double om = TAU * v->d->m[i].f, c = std::cos(om * k), qa = v->dir[i] * v->q[i] + (j < v->osc ? v->dir[j] * v->q[j] : 0), qb = v->dir[i] * v->q1[i] + (j < v->osc ? v->dir[j] * v->q1[j] : 0);
     a[i] = (float)(std::sqrt(std::max(0.0, qa * qa - 2 * c * qa * qb + qb * qb)) / std::sin(om * k));
   }
   a[VIEW_MODES] = (float)v->E; a[VIEW_MODES + 1] = (float)v->lastContactMs; a[VIEW_MODES + 2] = (float)v->Fmax;
