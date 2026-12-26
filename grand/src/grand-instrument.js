@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'grand',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'CP-70',
+    'Ballad: soft felt, slow stereo tremolo',
+    'Acoustic concert grand, through microphones',
+    'Same strings on a soundboard, through the piezo',
+    'Tour-worn CP-70: loose unisons, hard hammers',
+    'Struck at the middle (odd partials)',
+    'One string, two decays: Weinreich’s aftersound',
+    'Glass organ: hollow notes without an end',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', 'maxFreq', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                                // MIDI keys: A0–C8, the CP-80's 88 (the CP-70 has E1–E7)
   lift: 'how fast the damper falls: a slow lift leaves a longer tail, a fast one stops the strings sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

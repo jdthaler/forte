@@ -31,6 +31,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/tess/>
 | `Space` | sustain: TESS keeps watching after the keys come up |
 | MIDI | notes, velocity (the star's brightness), sustain pedal (CC64); the mod wheel (CC1) moves the planets' path from the star's centre to its edge and off it |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| A hot Jupiter round a Sun-like star | a planet crossing its star, tens of millions of times faster than life: every crossing is one dip in the note |
+| π Mensae c: TESS's first planet (on A4) | the first planet TESS found; its real pitch is on A4 |
+| HD 110067: play A4 D4 G3 C3 G2 D2, its six planets | play A4, D4, G3, C3, G2 and D2: six planets of one star, whose years keep time with each other |
+| WD 1856+534 b: a giant hides a white dwarf | a planet far bigger than its star: the light almost goes out |
+| Total eclipse: a synth's pulse wave | a star hidden completely: the pulse wave of a synthesizer |
+| Flute: a giant skims a red dwarf | a big planet close to a small star: round and soft |
+| Grazing: short V-shaped dips | a planet that only clips the edge: short, thin dips |
+| A faint star (magnitude 13): dips in the hiss | a faint star: the note is nearly buried in the hiss |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A transit

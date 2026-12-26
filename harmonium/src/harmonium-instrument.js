@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'harmonium',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Harmonium 8′: one brass reed a key',
+    'Voix céleste: two reeds, a slow 4 ¢ shimmer',
+    'Full organ: 16′, 8′ and 4′',
+    'Musette: three reeds, ±12 ¢',
+    'Kolkata harmonium: three banks, hand-pumped',
+    '140 Pa: reeds that grow out of nothing',
+    'Expression stop pumped under a voix céleste',
+    'Just intonation: chords without beats',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C2–C7, 36–96, until Full range opens the rest

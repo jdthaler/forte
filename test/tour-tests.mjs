@@ -72,6 +72,7 @@ for (const P of PAGES) {
       if (s.text?.length > 900) bad(`text of ${s.text.length} characters (900 at most: the card is small)`);
       try { renderMarkdown(s.text ?? ''); } catch (e) { bad(`its Markdown: ${e.message}`); }
       if (i === 0 && !s.views?.length) bad('the first step names the views it shows');
+      if (i === 0 && /`|[∝√∂=]/.test(s.text ?? '')) bad('the first step says it in words: a formula waits for a later one');
       for (const v of s.views ?? []) if (!views.some((w) => lower(w.name) === lower(v) || w.key === lower(v))) bad(`no view "${v}" (the page has ${views.map((w) => w.name).join(', ')})`);
       const pr = s.preset ? I.presets.find((p) => p.name === s.preset) : null;
       if (s.preset && !pr) bad(`no preset "${s.preset}"`);

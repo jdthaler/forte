@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'ionchain',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Five calcium ions, the end one kicked',
+    'One ion: a pure tone',
+    'Two ions: 1 and √3',
+    'Two ions, ω_x = 5⁄4 ω_z: a major chord, with 7th',
+    'Glass bowl: rings on long after the key',
+    'Sympathetic cooling: only the end ion cooled',
+    'Eight ions buckled into a zigzag',
+    'Twenty ions in a round trap: a gong',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the cooling laser kept off, so let-go keys ring on

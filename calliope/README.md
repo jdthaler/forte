@@ -24,6 +24,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/calliope/>
 | `Space` | hold: keys stay down while it is held (the valves stay open) |
 | MIDI | notes, velocity (valve speed), hold pedal (CC64); **mod wheel and key pressure = the pressure pedal**; MPE pitch per key (the whistle slides shorter or longer) and slide (the valve part open) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Riverboat calliope: 40 psi, warm whistles | a riverboat's steam whistles, loud and a little wild |
+| Across the river, a mile off | the same boat from a mile away, across the water |
+| A flute choir of steam: 17 psi, centred lips | gentle steam and soft valves: a choir of flutes |
+| Locomotive whistles, quilled | slow, half-open valves: a train at night |
+| Straight from a small boiler: chords sag | hold a big chord: a small boiler can't keep it up, and it sags |
+| Quilled: valves part open | the valves only part open: softer, with more breath in it |
+| Just steamed up: cold whistles | hold a key: a cold whistle starts flat and climbs as the steam warms it |
+| Bells too high for the jet: steam and no note | the whistle's lip out of the jet's reach: steam and no note |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument

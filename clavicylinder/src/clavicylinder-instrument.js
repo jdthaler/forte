@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'clavicylinder',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Chladni’s clavicylinder (1800)',
+    'Iron that rings on, in a cathedral',
+    'Quick and dry: trills and runs',
+    'Thick iron, four cloths: a bassoon’s bass',
+    'From medium to nothing, as the Institut heard',
+    'Cloth soaked: dull, and the treble fails',
+    'Pumice on the glass: cutting',
+    'Cords on the wrong nodes: an overtone takes over',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [36, 89], param: 'fullRange' }, // C2–F6, “four and a half octaves, from the great C to f‴”, until Full range opens the rest

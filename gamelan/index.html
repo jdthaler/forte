@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="gamelan">
+<body data-instrument="gamelan" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -72,10 +73,10 @@
           <div class="card-head"><h2>Mode shapes and the strike</h2></div>
           <canvas id="shapes"></canvas>
           <div class="caption">A bar’s first bending modes along its length and its first twisting mode, and where the mallet lands (dashed): on a node a mode stays silent. A gong’s modes from above, their nodal circles and diameters, the boss at the centre and the beater’s spot. Drag the ring to strike elsewhere.</div>
-        </div>
-        <div class="card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the struck key’s modes</span></div>

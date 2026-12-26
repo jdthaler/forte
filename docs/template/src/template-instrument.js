@@ -12,6 +12,7 @@ export const INSTRUMENT = {
   id: 'template',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  // picks: [ … ], // an instrument names the eight presets its menu opens on, with a line on each in its README's Where to start
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine

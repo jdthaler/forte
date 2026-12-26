@@ -13,7 +13,7 @@ The Beat view draws the phase between the two oscillators going round the circle
   },
   {
     title: 'The intensity key',
-    views: ['Spectrum', 'Oscillators and key'],
+    views: ['Spectrum', 'Beat'],
     preset: 'Pure onde (no diffuseur colour)',
     play: [note('A3', { dur: 1.8, vel: 0.05 }), note('A3', { at: 2, dur: 1.8, vel: 0.3 }), note('A3', { at: 4, dur: 1.8, vel: 0.6 }), note('A3', { at: 6, dur: 2.5, vel: 1 })],
     text: `The left hand plays the *touche d’intensité*: a leaf spring pressing a bag of **graphite and mica powder**, which conducts better the harder it is squeezed. Nothing sounds until the key is pressed; then the level follows the finger.

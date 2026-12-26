@@ -15,6 +15,23 @@ solved for its pitch, and the hammer, pickup gap and grommet graded as at
 E1 or E7. As on the real instrument the top is quiet and short: C8 starts
 about 7 dB below E7 and is gone in half a second.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Stage piano (default voicing) | a hammer, a thin steel tine and a pickup: nearly a pure tone when soft, a bark when hard |
+| Bark: pickups close, voiced off-centre | the pickups moved close: it barks at a lighter touch |
+| Eighties glass: hard tips, bright bells | hard hammer tips and a bright bell on every note: the sound of the 1980s |
+| Suitcase stereo vibrato | on headphones: the sound swings from ear to ear |
+| Centred tine: the octave trick | the tine lined up with its pickup: the note cancels and you hear its octave |
+| No tone bar: a bare tine soon dies | the tine without the heavy bar tuned to match it: a note that dies within a second |
+| Bell in tune: 4 and 16 times the note | the bell overtone tuned to exactly two octaves above the note |
+| Frictionless steel: a chord for a minute | steel with a tenth of its losses: play a chord and wait |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The model
 
 **Tine.** A steel cantilever (Euler–Bernoulli, 24 Hermite finite elements)
@@ -91,9 +108,9 @@ speaker roll-off and a room. Their controls glide to a new setting over about
 
 The model and the engine are C++, run on this page as WebAssembly: the page
 builds each key's modes with the WebAssembly model and sends them with the
-note, and the views (info panel, mode table, slow motion, pickup transfer)
-call that model too. MIDI velocity is the hammer's speed (0.25–5 m/s). The
-two eigen-solves per key are badly conditioned (the tine's finite-element
+note, and the views (slow motion, pickup transfer, the numbers and the mode
+table behind the slow motion's ⓘ) call that model too. MIDI velocity is the
+hammer's speed (0.25–5 m/s). The two eigen-solves per key are badly conditioned (the tine's finite-element
 stiffnesses span about ten decades); they run on Eigen. Ten notes take
 about 13 % of a core.
 

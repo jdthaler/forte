@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'showers',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'CMS crystal, 50 GeV electrons',
+    'Photons of 62.5 GeV: two keys for a Higgs boson',
+    'Pions: no two showers alike',
+    'Low energy: shallow and bright',
+    'TeV electrons: deep and hollow',
+    'Off the axis: the crystal bends',
+    'Accelerometer: the harmonics alone',
+    'A pad from pile-up: photons bow the crystal',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keeps the dampers off the crystals

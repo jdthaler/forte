@@ -23,6 +23,23 @@ The string, hammer and damping sliders rebuild a key's modes, so you hear
 them from the next note. The output gains and the stereo spread act at once,
 gliding over about 10 ms so they don't click.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Concert grand (steel wire) | an ordinary piano: a felt hammer on round steel wire, to compare the others with |
+| Felt piano: soft hammers, close and quiet | the same strings under soft, wide felt and the soft pedal: close and quiet |
+| Hammered dulcimer: light, hard hammers, no damping | small hard hammers near the end of the string, and hardly any damping: bright, with every note left hanging |
+| Ribbon struck face-on: nearly harmonic | round wire swapped for a flat ribbon, struck on its face: purer than wire, close to a harp |
+| Ribbon, twisted by an off-centre strike | the same ribbon struck off its centre line, so it twists as well: a second, clanging series of tones |
+| Ribbon, edge-on (hard axis) | the ribbon turned on its edge, where it is stiffest: all bell |
+| Hammer at the middle: odd partials only | steel wire again, struck exactly half way along: every even partial vanishes and the note turns hollow |
+| Ribbons heard only by their twist | a sound no real piano makes: only the ribbons' twisting, with the bending left out |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## What is being simulated
 
 Each key is a member of length *L* under tension *T*, pinned at the agraffe and

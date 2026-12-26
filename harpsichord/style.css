@@ -6,5 +6,3 @@
   --brass: #d9a441;
   --iron: #9fb4c8;
 }
-#pluck-info { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text); padding-top: 4px; min-height: 2.8em; }
-#pluck-info span { white-space: nowrap; }

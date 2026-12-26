@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="steelpan">
+<body data-instrument="steelpan" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -73,10 +74,10 @@
           <div class="card-head"><h2>The note area</h2><span class="muted" id="area-read"></span></div>
           <canvas id="area"></canvas>
           <div class="caption">The tuned modes’ shapes over the note, seen from above (warm up, cool down, white lines the nodes), and where the stick lands (✕). A stroke on a mode’s node cannot excite it. Drag the stick’s ring to land it elsewhere.</div>
-        </div>
-        <div class="card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the struck note’s modes</span></div>

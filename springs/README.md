@@ -30,6 +30,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/springs/>
 | `Space` | sustain: holds the felt dampers off the springs |
 | MIDI | notes, velocity, release velocity (how fast the damper falls), sustain pedal (CC64); the mod wheel (CC1) lays a hand on the springs; a firm press (aftertouch, past half way) drives a sustainer on the held note's springs, a coil at the driving bead: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Two springs per key | two coil springs for each key, tapped at one end: a note with chirps in it |
+| Spring harp: long, even, gently struck | long, even springs, gently struck: a harp |
+| Small stiff coils: a singing bell | small stiff coils: a singing bell |
+| One spring: bare echoes | one spring by itself: each echo is a separate chirp |
+| Three springs cut apart: a tank's wash | three springs of different lengths: the wash of a guitar amplifier's reverb |
+| Hammond's oil bath | springs in oil, as in Hammond's first reverbs: short and dry |
+| Slinky: falling whistles | a Slinky: every echo is a falling whistle |
+| Ray gun: two Slinkys and a hard tap | two Slinkys and a hard tap: the ray gun of old films |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A spring, and the waves on it

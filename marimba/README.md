@@ -24,6 +24,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/marimba/>
 | `Space` | holds the keys down: held notes keep rolling (a marimba has no dampers) |
 | MIDI | notes, velocity, CC64 (holds the keys); **mod wheel = roll**; MPE slide moves one note's mallets towards the bar's end, at the stroke; a firm press (aftertouch, past half way) bows a held note at the bar's end, holding it as loud as the press (a full press as loud as the hardest stroke), and strikes it no more |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Marimba: medium yarn mallets | wooden bars tuned to two octaves over the note, with a tube under each |
+| Marimba rolled: a chorale | hold a chord: the mallets roll on it, and the mod wheel sets how hard |
+| Xylophone: hard plastic mallets | bars cut to sound a twelfth instead of two octaves, under hard mallets: dry and bright |
+| Amadinda of Buganda: logs on banana stems | logs laid on banana stems and struck at the end, tuned to five nearly equal steps |
+| Txalaparta: two planks, heavy wooden sticks | plain planks and heavy sticks: a Basque instrument for two players |
+| No resonators: the bars alone | the tubes taken away: every note loses its body |
+| Plain bars, 1 : 2.76 : 5.40 | bars with nothing cut out underneath: the overtones clash with the note |
+| Glass xylophone: no loss, tubes out of tune | bars that hardly lose energy: they ring like glass |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The bar: rosewood, cut underneath

@@ -50,6 +50,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/universe/>
 | `Space` | keep the notes: a released note holds its sky until the pedal comes up |
 | MIDI | notes, velocity (the ripples' strength), sustain pedal (CC64), **mod wheel = spectral tilt**, MPE (each note's own sound speed, ±2 semitones, and its own **baryons**: its slide, from Planck's 0.0224 up to 0.1 sliding up and down to 0.005 sliding down) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Our universe (Planck 2018) | hold a key: the sound waves of the first 380,000 years, one harmonic after another |
+| Our universe's finished sky, at once | the same waves already formed: the tone the sky still carries |
+| Hardly any baryons: the harmonics fall away | a universe with hardly any ordinary matter: the higher harmonics are missing |
+| Heavy with baryons: the odd harmonics stand out | far too much ordinary matter: the odd harmonics stand out |
+| Hardly any matter: light rings by itself | hardly any matter of either kind: a different balance of harmonics |
+| Inside the plasma: the light streams away | heard from inside: the sound dissolves by itself as the light goes free |
+| A pad that blooms: six seconds, a long goodbye | six seconds to bloom and a long goodbye: hold chords |
+| Twenty seconds of sweeping harmonics | twenty seconds of history: hold one key and wait |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The expansion

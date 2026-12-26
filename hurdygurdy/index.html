@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="hurdygurdy" data-space="Coup" data-space-mode="press">
+<body data-instrument="hurdygurdy" data-theme="wood" data-space="Coup" data-space-mode="press">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -60,6 +61,10 @@
           <div class="card-head"><h2>Wheel and strings, <b id="focus-name">G4</b></h2><span class="muted" id="wheel-read"></span></div>
           <canvas id="wheel"></canvas>
           <div class="caption">The instrument from above, tail on the left: the wheel turning under the six strings, the chanterelles running through the keybox to the nut, and the drones out at the sides. The tangent of the highest key held stops the chanterelles (the dot): the wheel then sits further along the shorter string. A drone switched off is hooked away from the wheel. The trompette crosses the chien, drawn tilting as it lifts (much enlarged). Drag the wheel’s ring to bow nearer the bridge or farther off; tap a string to hook it on or off the wheel.</div>
+          <div class="details">
+            <h3>Strings</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-perform data-view="Chien">
           <div class="card-head"><h2>The chien</h2><span class="muted" id="chien-read"></span></div>
@@ -82,12 +87,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">The drones run on as steady lines while the melody steps above them. Each coup is a band of broadband buzz across the top of the picture, in time with the hand.</div>
-        </div>
-      </div>
-      <div class="row single">
-        <div class="card" id="info-card" data-view="Strings">
-          <div class="card-head"><h2>Strings</h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

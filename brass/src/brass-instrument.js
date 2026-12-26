@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'brass',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Tenor trombone',
+    'Trumpet',
+    'Flugelhorn ballad: soft breath, no edge',
+    'Plunger half closed: wah',
+    'Trombone chorale in a cathedral',
+    'Trombone fortissimo: shock waves',
+    'The same fortissimo, linear air: never brassy',
+    'As brassy as it gets: narrow bell, double shocks',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (past each horn's compass, the same horn built bigger or smaller by octaves)
   space: 'hold',                        // Space and CC64 latch the keys down (a horn has no damper: the note lasts as long as the breath)

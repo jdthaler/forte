@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="clavier" data-space="Mute bar">
+<body data-instrument="clavier" data-theme="electric" data-space="Mute bar">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -70,11 +71,11 @@
           </div>
           <canvas id="string"></canvas>
           <div class="caption">The key’s last strike, simulated: the tangent carries the string onto the anvil, the speaking length rings against it, and on release the whole string, yarn and all, swings free. Height exaggerated. Drag a pickup’s ring (A under the string, B over it), or the mute felt’s, along the string.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Mode table">
-          <div class="card-head"><h2>String of <b id="focus-name">C4</b></h2><span class="muted" id="focus-sub"></span></div>
-          <dl id="info"></dl>
-          <table class="modes" id="modes"></table>
+          <div class="details">
+            <h3>String of <b id="focus-name">C4</b> <span class="muted" id="focus-sub"></span></h3>
+            <dl id="info"></dl>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">

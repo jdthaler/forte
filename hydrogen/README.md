@@ -33,6 +33,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/hydrogen/>
 | `Space` | sustain: the lamps stay lit after the keys come up |
 | MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the plasma's density; pitch bend is a redshift; MPE gives each lamp its own redshift and, with CC74, its own density |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| A hydrogen lamp: the Balmer series | the light of a hydrogen lamp, slowed down to sound: each key plays all its colours at once |
+| The Lyman series: two octaves and a fourth up | the ultraviolet lines instead: the same atom, far higher. Play low |
+| Laser to 12p: a long cascade | hold a key: a laser lifts the atoms and they fall back floor by floor, one line after another |
+| A nebula: Case B recombination | a glowing cloud in space, where more of the high lines are lit |
+| A dense plasma (3 × 10¹⁶ cm⁻³): high lines smear | the gas crushed: the high lines smear into noise |
+| Helium: the yellow D₃ line on the note | another gas and another chord, with helium's yellow line on the key |
+| Molecular hydrogen: a starlit cloud's infrared glow | hydrogen in pairs of atoms, in starlight: a crowd of infrared lines |
+| Fine structure, 12 × the real α | one of nature's constants made twelve times larger: each line splits, and beats |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 Atomic units throughout (lengths in Bohr radii a₀, energies in hartree), with

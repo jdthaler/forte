@@ -33,6 +33,23 @@ drops its pad onto the ringing reed; once the pad has landed, choked the
 reed and re-tacked to 95 % of its disc (40–55 ms), the key lifts it and
 plucks again, within a dB of a fresh note.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Pianet T: silicone pads, magnetic pickups | sticky pads pull steel reeds until they snap free: a plucked electric piano |
+| Pianet N: leather pads, electrostatic pickup | the older model: leather pads and another kind of pickup, with more twang |
+| Through a valve combo | through a small valve amplifier, as it was usually heard |
+| Reed vibes: limp pads, reeds that ring | pads too limp to stop the reeds: every note rings on |
+| Thumb piano: pads near the clamp, dead reeds | the pads moved in toward the clamp, on reeds that lose their energy fast: a thumb piano |
+| Aged pads: the tack has gone | pads that have lost their stick: a faint, tired pluck |
+| Plate edge level with the reed (odd harmonics) | the pickup's edge level with the reed: hollow, like a clarinet |
+| Poles set close: the reeds hit the magnets | magnets too close: play hard and the reeds hit them |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The reeds

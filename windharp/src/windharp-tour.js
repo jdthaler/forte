@@ -6,7 +6,7 @@ export const TOUR = tour('windharp', [
     title: 'Strings played by the wind',
     views: ['Vortex street', 'Lock-in map'],
     play: [chord('G3 D4 G4', { dur: 6 })],
-    text: `An aeolian harp has no player: wind blowing across a string sheds **vortices** from alternate sides, a von Kármán street, at a frequency set by the wind speed: the Strouhal frequency \`f = St U/D\`, with St ≈ 0.2.
+    text: `An aeolian harp has no player: wind blowing across a string sheds **vortices** from alternate sides, a von Kármán street, at a frequency the wind and the string set together: a faster wind or a thinner string sheds them faster.
 
 Each key opens a shutter onto its string. Watch the vortices peel off alternately behind the string as it swings across the wind.`,
   },
@@ -14,7 +14,7 @@ Each key opens a shutter onto its string. Watch the vortices peel off alternatel
     title: 'Lock-in: wake and string agree',
     views: ['Lock-in map', 'Spectrum'],
     play: [note('G5', { dur: 6 })],
-    text: `The wake behaves like a self-excited oscillator (a van der Pol oscillator). When its Strouhal frequency comes near one of the string’s harmonics, the string’s motion pulls the shedding into step with it: **lock-in**, the dark bands in the map.
+    text: `The wake behaves like a self-excited oscillator (a van der Pol oscillator). When its own frequency, Strouhal’s \`f = St U/D\` (the wind’s speed over the string’s diameter, times St ≈ 0.2), comes near one of the string’s harmonics, the string’s motion pulls the shedding into step with it: **lock-in**, the dark bands in the map.
 
 So a wind harp sings a string’s harmonics, not its fundamental: here every string is cut so the steady wind locks it on its **third** harmonic. The dot is the wind now.`,
   },

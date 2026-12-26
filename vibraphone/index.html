@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="vibraphone">
+<body data-instrument="vibraphone" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -60,10 +61,10 @@
           <div class="card-head"><h2>The bar <b id="bar-key">C4</b></h2><span class="muted" id="bar-read"></span></div>
           <canvas id="bar"></canvas>
           <div class="caption">The struck bar to scale (thickness ×3) and its first three bending modes, moving with their live amplitudes, slowed down. The arch cut underneath is what puts them at 1 : 4 : 10. ○ cords at mode 1’s nodes, ▼ mallet, ▬ damper felt, ⌒ tube mouth. Drag the mallet’s ring along the bar to strike it elsewhere.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">

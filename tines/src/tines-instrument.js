@@ -16,6 +16,16 @@ export const INSTRUMENT = {
   id: 'tines',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Stage piano (default voicing)',
+    'Bark: pickups close, voiced off-centre',
+    'Eighties glass: hard tips, bright bells',
+    'Suitcase stereo vibrato',
+    'Centred tine: the octave trick',
+    'No tone bar: a bare tine soon dies',
+    'Bell in tune: 4 and 16 times the note',
+    'Frictionless steel: a chord for a minute',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: 88, A0–C8 (the 73-key models: E1–E7)
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine

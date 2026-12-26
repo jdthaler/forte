@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'hydraulis',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Open rank: bronze pipes, bright and reedy',
+    'Stopped rank alone: soft and hollow',
+    'All four ranks, as at Aquincum (hard pumping)',
+    'Vitruvius’s organ: two pumps, iron springs',
+    'Pythagorean tuning: pure fifths over a drone',
+    'Tired pumpers: chords sag, single notes hold',
+    'Eager pumpers: a full bowl, gurgling',
+    'Open pipes overblown: the octave',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],               // MIDI keys: all 88, A0–C8
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // G3–G5 until Full range opens the rest

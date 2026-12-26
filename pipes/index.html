@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="pipes">
+<body data-instrument="pipes" data-theme="wood">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -59,8 +60,11 @@
         <div class="card" data-perform data-view="Jet in the mouth">
           <div class="card-head"><h2>The jet in the mouth, slowed down <b id="jet-key">c¹</b></h2><span class="muted" id="jet-read">play a key</span></div>
           <canvas id="jet"></canvas>
-          <div class="readout" id="jet-info"></div>
           <div class="caption">The mouth cut through and turned on its side, one cycle over two seconds: the air moving through the mouth (yellow) bends the jet at the flue; the bend grows on its way across and steers the jet into the pipe or out of it at the labium. Drag the ring on the labium’s edge: along the jet to cut the mouth up higher or lower, across it to set the edge off the jet’s axis.</div>
+          <div class="details">
+            <h3>The pipe and its jet</h3>
+            <div class="facts" id="jet-info"></div>
+          </div>
         </div>
         <div class="card" data-view="Pressure and flow">
           <div class="card-head"><h2>Pressure against flow at the mouth</h2><span class="muted" id="loop-read"></span></div>

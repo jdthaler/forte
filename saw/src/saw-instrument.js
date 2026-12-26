@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'saw',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Bowed saw',
+    'Saws in a cathedral: a wordless choir',
+    'One saw, sliding slowly from note to note',
+    'Struck with a felt mallet',
+    'Struck once, then bent: one ring, many notes',
+    'Flying saucer: long swoops, a wide fast shake',
+    'Bent into a J: no inflection, no note',
+    'Whistling blade: every note jumps up a tenth',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (past a real saw's two octaves, a bigger or smaller blade)
   space: 'sustain',                     // Space and CC64: the hand stays off the blade, so a note rings on after its key

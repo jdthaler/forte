@@ -97,12 +97,13 @@ test('folds what comes after a section under its headings, and links its §s to 
     + '<details><summary><h2 id="x-end">End</h2></summary><p>C</p></details>');
   assert.equal(md(src, { fold: 'Elsewhere' }), md(src), 'no such section: nothing folds');
 });
-test('2d CFTs, the longest notes, open on Where to start: its §s all lead somewhere, and every word is still there', () => {
-  const src = readFileSync(new URL('2dcft/README.md', R), 'utf8'), o = { skip: ['Files'], idPrefix: 'about-' };
+for (const inst of INSTRUMENTS.filter((i) => i.ready)) test(`${inst.name}: opens on Where to start, its §s all lead somewhere, and every word is still there`, () => {
+  const src = readFileSync(new URL(`${inst.id}/README.md`, R), 'utf8'), o = { skip: ['Files'], idPrefix: 'about-' };
   const all = md(src, o), h = md(src, { ...o, fold: 'Where to start' });
   balanced(h);
-  const seen = h.replace(/<details>[^]*<\/details>/, '');
-  assert.ok(text(seen).split(/\s+/).length < 1500, `${text(seen).split(/\s+/).length} words before the first fold`);
+  const seen = h.replace(/<details>[^]*<\/details>/, ''), words = text(seen).split(/\s+/).length;
+  assert.ok(seen.includes('>Where to start</h2>') && seen !== h, 'a Where to start, and the rest folded after it');
+  assert.ok(words < (inst.id === '2dcft' ? 1500 : 800), `${words} words before the first fold`);
   assert.ok(!/(?<!">)§\d/.test(seen.slice(seen.indexOf('Where to start'))), 'a § that is no link');
   assert.ok(text(h).replace(/\s+/g, '') === text(all).replace(/\s+/g, ''), 'the same text, folded');
 });

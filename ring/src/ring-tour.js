@@ -4,7 +4,7 @@ import { tour, note, chord } from '../../shared/tour.js';
 export const TOUR = tour('ring', [
   {
     title: 'A bunch going round',
-    views: ['The ring', 'Pickup, turn by turn'],
+    views: ['Phase space of C4', 'Pickup, turn by turn'],
     preset: 'Clean injection: the bare bunch train',
     play: [note('C4', { dur: 3 }), chord('C3 G3 C4', { at: 3, dur: 3 })],
     text: `A bunch of particles circles a storage ring, and a **pickup** (two electrodes) feels it pass once a turn. Each key is a ring whose revolution frequency is the note.

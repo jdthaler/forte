@@ -8,7 +8,7 @@ export const TOUR = tour('piano', [
     play: [note('C3', { dur: 3, vel: 0.5 }), chord('C4 E4 G4', { at: 3, dur: 3, vel: 0.55 })],
     text: `A felt hammer, a mass on a nonlinear spring, is thrown at two or three strings tuned in unison and bounces off a millisecond later. The slow motion shows the kink it leaves running along the string.
 
-Each string’s modes are nearly harmonic, but not quite: steel wire is **stiff**, so mode n sits at \`fₙ = n f₁ √(1 + B n²)\` and the upper partials sit a little sharp of the harmonics (the ticks in the partials view).`,
+Each string’s modes are nearly harmonic, but not quite: steel wire is **stiff**, so the upper partials sit a little sharp of the harmonics (the ticks in the partials view).`,
   },
   {
     title: 'Two decays, from the unison',
@@ -32,7 +32,7 @@ Real pianos strike about an eighth of the way along (the second note), which wea
     views: ['Partials', 'Spectrogram'],
     preset: 'Thick, stiff wire (very inharmonic)',
     play: [note('C2', { dur: 4, vel: 0.7 }), chord('C2 G2 C3', { at: 4, dur: 4, vel: 0.6 })],
-    text: `The same string, more than twice as thick. Bending stiffness grows as the fourth power of the diameter, so the \`B n²\` term takes over: the partials march off the harmonic ticks and the low notes turn **bell-like** and clangorous.
+    text: `The same string, more than twice as thick. Mode n sits at \`fₙ = n f₁ √(1 + B n²)\`, and bending stiffness grows as the fourth power of the diameter, so the \`B n²\` term takes over: the partials march off the harmonic ticks and the low notes turn **bell-like** and clangorous.
 
 Piano makers fight this with long strings and copper-wound bass strings, which add mass without stiffness.`,
   },

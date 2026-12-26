@@ -40,6 +40,23 @@ another is held slides the ring along the ribbon to it, in the *ring's
 slide* time, and letting it go slides back to the key still down; a key
 pressed alone lands there.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Ondes Martenot (principal and palme) | two radio-frequency oscillators and the difference between them, through two of Martenot's loudspeakers |
+| Creux on the ribbon, singing into the palme | the ring on its ribbon: play a slow tune joined up, and it slides |
+| Like a theremin: long slides, a wide vibrato | long slides and a wide vibrato, like a theremin |
+| Palme: the strings ringing | a loudspeaker with strings across it: they ring after the note |
+| Résonance: chirping springs behind the note | a loudspeaker full of springs: a chirping tail |
+| Métallique: a bronze halo round every note | a loudspeaker driving a gong: a bronze halo round every note |
+| Struck harp: short notes, strings that ring on | play short notes: only the loudspeaker's strings are left, ringing |
+| Strong pulling: the low notes buzz | play low: the two oscillators pull at each other, and the notes buzz |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The heterodyne
 
 Two valve oscillators run near 100 kHz, far above hearing. The note is

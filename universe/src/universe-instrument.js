@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'universe',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Our universe (Planck 2018)',
+    'Our universe’s finished sky, at once',
+    'Hardly any baryons: the harmonics fall away',
+    'Heavy with baryons: the odd harmonics stand out',
+    'Hardly any matter: light rings by itself',
+    'Inside the plasma: the light streams away',
+    'A pad that blooms: six seconds, a long goodbye',
+    'Twenty seconds of sweeping harmonics',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   lift: 'when recombination comes: a fast lift freezes the sound at once, a slow one lets it stream away', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

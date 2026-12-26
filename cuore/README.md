@@ -25,6 +25,23 @@ warm the crystal so far that the thermistor no longer answers in proportion.
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cuore/>
 (or locally, see the [main README](../README.md)).
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| A CUORE crystal at 10 mK | a crystal at a hundredth of a degree above absolute zero, warmed by a pulse of heat in every cycle |
+| As cold as it goes, 7 mK: thin and sharp | colder still: thin and sharp |
+| CUORE's first data, at 15 mK: dark and round | a little warmer: dark and round |
+| A muon straight through: hard keys saturate | play softly, then hard: a hard key overloads the thermometer, and the tone changes |
+| A choir's "ah": cold, on long wires | the resonance of long wires: a choir's "ah" |
+| Overtone singing: a whistle over any drone | change notes and listen above them: a whistle stays where it is |
+| Vowel bass: big pulses close together | play low: big pulses close together |
+| The real heater: a pulse every 300 s on A4 | the real pace, a pulse every five minutes: too short to be a tone, so only clicks |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A crystal at ten millikelvin
@@ -154,31 +171,25 @@ the shortest that still leaves it is brought back to its edge.
   speed-up is 132,000, the pulses are a few samples long, and the notes are
   clicks.
 
-## PI Requests
+## Background vibrations
 
-Asked for by the experiment's PI: the backing of a 1980s home keyboard, in its own group of
-controls. *Rhythm* picks a preset rhythm, *Start* starts it (or *Synchro*, which waits for your
-first key), *Fill in* plays a drum fill at the end of the bar, and with *Drums, bass and chords* a
-bass line and chord stabs follow the chord your left hand holds below middle C (one key for its
-major chord), keeping it after you let go.
+Two sounds from outside shake CUORE's crystals, and you can hear both, last among the instrument's
+own controls, one at a time or together:
 
-The first two rhythms are CUORE's own backing tracks:
+- **Pulse-tube cooler.** The cryostat's coolers let helium at high pressure into their cold heads
+  and out again 1.4 times a second, and their shaking reaches the crystals, so CUORE times them
+  against one another to cancel what it can (D'Addabbo et al., arXiv:1712.02753). You hear one: the
+  valve's thunk, the gas's hiss in and its sigh out half a cycle later, and the valve's motor
+  ticking. *Cooler's rate* slows it down or speeds it up.
+- **The sea.** Waves in the Tyrrhenian and the Adriatic, 50 to 100 km away, shake the Gran Sasso
+  with microseisms, and the detectors' noise near 0.6 Hz rises and falls with the waves' height
+  (the CUORE collaboration, arXiv:2404.13602). You hear surf that rises, falls and brightens with
+  the swell. *Sea state* sets the waves' height and the swell's period (Calm, 3 s, to Storm, 10 s;
+  sea waves run at 0.1–0.4 Hz).
 
-- **Mediterranean weather.** CUORE's crystals hear the sea: waves in the Tyrrhenian and the
-  Adriatic, 50 to 100 km away, shake the Gran Sasso with microseisms, and the detectors' noise
-  near 0.6 Hz rises and falls with the waves' height (the CUORE collaboration, arXiv:2404.13602).
-  Here a southern Italian tarantella in 6/8, on the tamburello, rides the swell, with the surf
-  beneath it. *Sea state* sets the waves' height and the swell's period (Calm, 3 s, to Storm,
-  10 s; sea waves run at 0.1–0.4 Hz): the higher the sea the more the rhythm rises and falls, and
-  from Rough on a big crest brings a fill.
-- **Pulse tube.** The cryostat's pulse-tube coolers let helium at high pressure into their cold
-  heads and out again 1.4 times a second, and their shaking reaches the crystals, so CUORE times
-  them against one another to cancel what it can (D'Addabbo et al., arXiv:1712.02753). Here one
-  keeps the beat at 84 BPM.
-
-Then the classics: Rock, Disco, 16 Beat, Swing, Slow Rock, Waltz, Bossa Nova and Samba. The rhythm
-box is the page's (`shared/backing.js`), drawn from Web Audio nodes like an analogue drum machine,
-and its settings stay in this browser, in no preset or link.
+They are sounds of the page's (`shared/vibrations.js`), drawn from Web Audio nodes, not part of the
+model: they do not shake the crystals you hear. Both are off when the page opens, and their settings
+stay in this browser, in no preset or link.
 
 ## Files
 

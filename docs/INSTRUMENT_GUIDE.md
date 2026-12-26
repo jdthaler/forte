@@ -107,11 +107,13 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `rise-sysex.js` | the RISE's settings over SysEx, as ROLI Dashboard reads and writes them (the protocol [GRAB](https://github.com/demixme/GRAB) decoded): the identify message and its reply parsed, one setting's `3D` message, the MIDI-mode, Press, octave and transpose RPNs and NRPNs, and `forForte()`, what *Set up for Forte* sends. Bytes only: `rise.js` does the sending. |
 | `mpe.js` | MPE (MIDI Polyphonic Expression), message for message as the plugins' `forte/mpe.h`: zones from the MPE Configuration Message, member channels' bend (±48 semitones unless RPN 0 says otherwise), pressure and CC74, the Auto/On/Off mode, and `bendRatio`, a note's bend along the keyboard's tuning. |
 | `focus.js` | who gets a key press: a control reached with Tab keeps the keys it uses (Space ticks a stop, arrows move a slider); one last touched with the mouse or a finger hands them back to the instrument. Every page's key handler asks `controlOwns(e)` first. After a click or a change, `unfocus(el)` lets go of the focus only if the pointer gave it: a control reached with Tab keeps it, so Tab goes on to the next one and a screen reader keeps its place. |
-| `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be an element (a view's `.caption`): the window follows it as the page rewrites it. |
+| `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be elements (a view's `.caption` and `.details`): they move into the window while it is open, so the page goes on writing to them, and back when it closes. |
 | `tour.js` | the guided tour of an instrument's physics: *Tour* in the header, before How it works, and the card that steps through `<slug>-tour.js` ("The guided tour", below) |
-| `backing.js` | **PI Requests**: a 1980s home keyboard's rhythm box and auto-accompaniment (preset rhythms, Start, Synchro, Fill in, tempo, bass and chords from the left hand's chord below middle C), in a group of its own after the instrument's. Page only: Web Audio nodes into the output's limiter, settings kept in the browser, in no preset or link, nothing in the plugins. A page calls `attachBacking(shell, { id, styles, about })` and passes its `onNoteOn` and `onPanic` on (`noteOn()`, `stop()`); ABRACADABRA and CUORE have it, with their experiments' own rhythms (the pulse tube, the Mediterranean). |
-| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). A README too long to read through gets a `## Where to start` section near its top: the page then folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
+| `vibrations.js` | **Background vibrations** on ABRACADABRA and CUORE: the pulse-tube cooler's thump and hiss and (CUORE) the sea, sounds of the page's own, in a group after the instrument's (`attachVibrations(shell, { id, cooler, sea })`, each what its ⓘ says) |
+| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). Every README has a `## Where to start` section near its top, a table of the eight presets to try first (the descriptor's `picks`, in their order) and what to hear in each: the page folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
+| `dropdown.js` | the panel a dropdown opens. The Presets menu's opens on the descriptor's eight `picks` under *Start here*, its other headings folded, by mouse or by finger; every other dropdown keeps the system's picker for a finger |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
+| `themes/` | what an instrument's controls are made of: a stylesheet for each of the six themes, with their fonts and textures ("The themes", below) |
 
 Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, Tine Piano, and
 Black-Hole and Huygens Keyboards) predate it and moved onto it later; the organ's drawbars and
@@ -135,6 +137,8 @@ browser globals when it is imported.
 export const INSTRUMENT = {
   id: 'gongs',
   groups: [...GROUPS, expression(OFF)], presets: offInPresets(PRESETS, OFF), // the Expression switches last, OFF's off (shared/expression.js)
+  picks: ['Bronze gong: bell when soft, crash when hard', …], // the eight presets its menu opens on, by name, each a different idea in the
+                                        // order to try them, with a line on each in the README's Where to start (test/site-tests.mjs checks they agree)
   keep: ['volume', 'room', 'venue', 'velocity'], // kept when a preset is chosen
   range: [21, 108],                     // the MIDI keys it plays: all 88 (A0–C8), unless the physics stops short
   compass: { keys: [36, 84], param: 'fullRange' }, // a historical compass: only these play until the checkbox opens the range
@@ -477,8 +481,43 @@ pedal lifts takes it as it is, through `forte/damper.h`'s `DamperPedal`, whose
 holds both kinds to it). Pick whichever makes physical sense,
 and say which in the footer help.
 
+### The themes
+
+What the controls are made of follows what the instrument is made of. There are six themes, each
+a stylesheet in `shared/themes/`, and an instrument's is its `theme` in `shared/registry.js`:
+
+| theme | made of | for |
+|---|---|---|
+| `wood` | walnut, brass, ivory and ebony | strings, pipes, reeds, bars, bowed glass, the voice |
+| `foundry` | verdigris copper, cast iron, rivets, sight glasses and handwheels | bells, metal bars, brass, steam and flame |
+| `electric` | a black crinkle panel, moulded knobs, lit displays (the plain look of `shared/layout.css`) | pickups, valves, neon lamps, loudspeakers |
+| `lab` | enamelled rack panels, engraved legends, lit readouts | the devices built to study physics |
+| `paper` | ink on cream, as an engraved plate, the views printed in ink | sand, soap, springs, wind, birds |
+| `sky` | lines of light on a dark sky, no hardware | black holes, stars, atoms, fields |
+
+The page says it twice, and `test/site-tests.mjs` checks both against the registry: `data-theme` on its
+`<body>`, and the theme's stylesheet as the last `<link>`, after `shared/layout.css`. A theme comes with
+its instrument and is never a setting. It changes materials, shapes and lettering, and **never where a
+control sits or how it works**, so that learning one instrument teaches the rest. What to know before
+changing one:
+
+- `shared/layout.css` draws buttons and sliders from variables, and a theme sets those: `--btn`,
+  `--btn-hover`, `--btn-down` and their ink, edge and shadows; on a slider `--slot` (with the fill, which
+  must reach `--fill`), `--cap`, `--scale` and their sizes, and on the body `--cap-w`, by which
+  `shared/moves.js` places its marks. So a slider is written once for Chrome, Safari and Firefox.
+  `--sheet` and its shades are the menus and windows that open over the page.
+- Set colours on the body or below it, never on `:root`: the views read `:root` (`css()` in
+  `shared/views.js`), and draw as they always do. `paper` turns them to ink with a filter, and `sky`
+  blends them with the sky.
+- On the two pale themes the instrument's `--accent` is too light to read, so everything in the page gets
+  a dark shade of it; what is lit takes the true one (`--lamp` in `lab`).
+- No capitals: `text-transform` turns σ into Σ and ms into MS.
+- On a phone the header, the controls' bar and the keys stick, so they need a solid ground.
+- The fonts are under the SIL Open Font License (`shared/themes/fonts/OFL.txt`), and
+  `node tools/make-textures.mjs` draws the textures, none of them a photograph.
+
 **Tablets, phones and layout.** `shared/layout.js` and `shared/layout.css`
-(loaded last in `<head>`) give every page the same layout, top to bottom:
+(loaded last in `<head>` but for the theme) give every page the same layout, top to bottom:
 - **The header.** The instrument's name is also the menu (Forte's home
   page and every instrument, from `shared/nav.js`; the page's `<h1>`
   moves into it). Then How it works, MIDI and Panic. The first key starts the
@@ -545,7 +584,12 @@ and say which in the footer help.
   one stacks them; a short last row stretches across. At first only the cards
   marked `data-perform` (one or two: `test/site-tests.mjs` checks) are on,
   and their toggles come first. A card's `.caption` waits behind an ⓘ in
-  its title, and opens in a small window beside the view (`shared/info.js`).
+  its title, and opens in a small window beside the view (`shared/info.js`),
+  with the view's numbers under it: its `.details`, a mode table, a string's
+  length and tension, whatever the picture is drawn from. They stay live
+  there while you play. A view is always a picture: text and tables are
+  never views of their own, and none sit under one (`test/site-tests.mjs`
+  checks); a legend, and a readout of a few words in the title, may.
 - **The Controls panel**, `#controls`. A card marked `data-control` is a
   control surface, not a view (the organ's drawbars and switches): it
   heads the panel, with a toggle of its own named by its `data-view`.
@@ -586,6 +630,10 @@ and say which in the footer help.
 To fit in:
 - Give a card whose `<h2>` changes at runtime a stable name with
   `data-view="…"`.
+- Put what the numbers of a view are in a `<div class="details">`, last in
+  its card, under an `<h3>`: a `<table class="modes">`, a `<dl id="info">`,
+  or a `<div class="facts">` of `<span>`s, one to a line. Keep the readout in
+  the title (`.muted`) short enough for one line with two views abreast.
 - Mark the one or two views that best show the instrument playing with
   `data-perform` on their `.card`: they are the ones on at first. Draw them to
   read as pictures, and let their canvases stretch: a link's preview
@@ -623,7 +671,7 @@ To fit in:
   shown as a display equation, exactly as written. The `## Files` section
   is left out of the notes. `test/notes-tests.mjs` renders every README.
 - Keep the header to the standard buttons and pills: on a phone it has
-  to fit two rows. Wide tables scroll inside their card.
+  to fit two rows. Wide tables scroll inside their window.
 - Pages that don't use the shell set `data-space="Sustain"` on `<body>`
   (`data-space-mode="tap"` when Space toggles something, `"press"` when it does its work as
   it goes down, as the hurdy-gurdy's coup does, so that a tap doesn't keep it down) for the pedal
@@ -659,6 +707,8 @@ export const TOUR = tour('gongs', [
 - Write three to eight steps, from the README's "What to listen for": one idea each, the first
   the instrument at its plainest, then one effect at a time, each heard by contrast (soft then
   hard, off then on: a `{ at, set }` partway through a step). End on something worth playing.
+- The first step is in words alone: what the instrument is and what to hear. A formula waits for a
+  later step, or stays in the README.
 - Keep the text to two short paragraphs (900 characters at most): the card is small, and on a
   phone it pushes the views down. Name what to look for in which view.
 - A step starts from its `preset` (or the defaults) plus its `set`, by contract id
@@ -844,7 +894,8 @@ AU code from its descriptor (`plugin: { code }`, which then leaves the descripto
 in one of the five sections (`phenomena` for physical phenomena, `devices` for the apparatus
 physicists build to study them, `experimental`, `electric` or `traditional`), after the other
 ready ones in it, with `version: '0.1.0'`. Put the words people might look for it by, such as what sounds in it,
-in `ALSO` (`shared/search.js`). Then add a note to `changes/` with a
+in `ALSO` (`shared/search.js`). Give it the `theme` of what it is made of ("The themes", above), and its page
+the same: the template's is `electric`, in its `<body>` and its last stylesheet. Then add a note to `changes/` with a
 `### <Name> (new)` section, which becomes its `CHANGELOG.md` entry when it is released. The landing page (its tabs and search) and
 every menu pick it up, and `test/site-tests.mjs` checks that all of this
 agrees. Then make its picture and tags for shared links (`node tools/make-previews.mjs <slug>`,

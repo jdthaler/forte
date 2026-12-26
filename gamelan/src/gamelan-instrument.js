@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'gamelan',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Gangsa pair: the shimmer',
+    'Bali, everyone at once: fast, bright, stopped',
+    'Javanese saron (no pairs)',
+    'Bonang: kettle gongs on cords',
+    'Gong ageng: its own slow beat',
+    'Twelve notes (the keyboard’s tuning)',
+    'Three beats at once: 1.5, 4 and 8 Hz',
+    'Overtones that never fade: bronze as glass',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: lifts the damping hand

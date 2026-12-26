@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'cristal',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'The Baschets’ cristal',
+    'Glass choir in a cathedral: no finger lifts',
+    'Glass bass: down to A0 on the cones',
+    'Slow strokes: soft and pure',
+    'Fast strokes: loud and bright',
+    'The bare collector: no radiators, no whiskers',
+    'The flame alone',
+    'Pressing too hard: the tone crackles',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [36, 84], param: 'fullRange' }, // C2–C6, the cristal's four octaves, until Full range opens the rest

@@ -42,7 +42,7 @@ const shownRow = () => model.registration(shell.P).rows[0] || null;
 // ---- the slow-motion pluck: the model's own pluck, offline --------------------------------
 function runSim() {
   const row = shownRow();
-  if (!row) { sim = null; $('#pluck-info').textContent = 'No row plucks on this manual: engage a register.'; return; }
+  if (!row) { sim = null; $('#pluck-info').textContent = ''; $('#pluck-read').textContent = 'no row plucks on this manual: engage a register'; return; }
   const r = model.simulatePluck(focus, row, shell.P, { V: jackSpeed(vel), sec: 0.25, every: 2, until: 0.004 });
   sim = { ...r, row, V: jackSpeed(vel) };
   simT0 = performance.now() / 1000;
@@ -53,7 +53,7 @@ function runSim() {
   $('#pluck-info').innerHTML = rel
     ? [`<span>lets go after ${((r.released - tTouch) * 1000).toFixed(1)} ms</span>`, `<span>F = ${rel.F.toFixed(2)} N</span>`, `<span>string up ${(rel.u * 1e3).toFixed(2)} mm</span>`,
       `<span>plectrum bent ${(rel.w * 1e3).toFixed(2)} mm, ${(rel.theta * 180 / Math.PI).toFixed(0)}° at the string</span>`, `<span>slid ${((rel.s - r.pl.s0) * 1e3).toFixed(2)} mm to the tip</span>`,
-      `<span>energy ${(r.st.energy() * 1e3).toFixed(2)} mJ</span>`].join(' · ')
+      `<span>energy ${(r.st.energy() * 1e3).toFixed(2)} mJ</span>`].join('')
     : 'the plectrum did not let go';
 }
 

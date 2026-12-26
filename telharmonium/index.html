@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="telharmonium">
+<body data-instrument="telharmonium" data-theme="electric">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -60,6 +61,10 @@
           <div class="card-head"><h2>Pitch-shafts</h2><span class="muted" id="shafts-read"></span></div>
           <canvas id="shafts"></canvas>
           <div class="caption">The twelve steel shafts, one a pitch class, all geared to one motor. Each drum is an alternator: its teeth sweep past the pole pieces, so it makes its shaft’s turning rate times its teeth. A key lights its own alternator and the ones with 2, 3 … 8 times its teeth on the same shaft, its harmonics. Two keys an octave apart share drums. The motor’s speed, and so every pitch, sags under a big chord.</div>
+          <div class="details">
+            <h3>Key <b id="focus-name">C4</b></h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-perform data-view="Harmonic buses">
           <div class="card-head"><h2>Harmonic buses</h2><span class="muted">bars: a note’s share now · ticks: a note alone</span></div>
@@ -72,10 +77,6 @@
           <div class="card-head"><h2>Line and receiver</h2><span class="muted">response · lines: the note’s harmonics</span></div>
           <canvas id="response"></canvas>
           <div class="caption">How each frequency reaches the listener: the telephone line (dashed; flat in the hall), then the receiver’s diaphragm and its horn (solid), with the alternators’ voicing set against the 1906 receiver. A city cable takes the highs away with distance; the diaphragm rings near its resonance; the horn’s resonances ripple the bass.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Key and shaft">
-          <div class="card-head"><h2><b id="focus-name">C4</b></h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
       <div class="row">

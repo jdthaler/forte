@@ -35,6 +35,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/resonator/>
 | MIDI | notes and velocity (current, and the hammer's speed when the hammers play); **aftertouch pushes more current**; **mod wheel = brightness**; sustain pedal; MPE: each note's own pressure and brightness (CC74), no bend |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Grown from silence | hold a key and wait: a magnet starts the piano string, with no hammer |
+| Struck, then sustained | a hammer starts the note and the magnet keeps it going |
+| A lead that never dies | a lead that lasts as long as you hold it |
+| Eisenmann's electric piano (1893) | an early electric piano, its strings kept sounding by magnets |
+| Octave harmonic | the magnet drives only the second harmonic: the same string, an octave up |
+| Struck, then only its twelfth swells | struck as usual, then its twelfth swells up out of the note |
+| Noise drive: a breath on the strings | the magnet fed with noise: a breath across the strings |
+| Too close: the string slaps the coil | the magnet too close: the string slaps against it |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### The strings

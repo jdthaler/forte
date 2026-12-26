@@ -33,6 +33,23 @@ two octaves and beyond; lower down, each key is the same bird with slower
 labia, singing as no songbird can (its trachea and mouth stay a songbird's
 unless you change them).
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Canary whistle (Hopf onset) | two folds in a bird's throat and its breath: a pure whistle that grows from silence |
+| Canary trill: a mini-breath a syllable | hold a key: a canary's trill, with a tiny breath between the notes |
+| Zebra finch: born at zero frequency (SNILC) | a zebra finch: every note begins as separate clicks |
+| Hermit thrush: flute tones, just intonation | a hermit thrush in a hall: flute tones, purely tuned |
+| A crow's caw | hold a low key: a crow |
+| Whistling lead: a slow breath and a vibrato | a whistled tune with vibrato: play a melody |
+| Dawn chorus: hold a high chord | hold a high chord: a whole wood at dawn |
+| Warble at 40 a second: a wobble becomes a colour | a trill too fast to follow: it turns into the colour of the tone |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The labia: one oscillator, two knobs
 
 Laje, Gardner and Mindlin (2002) modelled the midpoint of a labium as a mass

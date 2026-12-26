@@ -14,6 +14,7 @@ had; Forte's own source, with its changes to clap-wrapper (`native/cmake/patches
 | [2D CFT model](https://github.com/jdthaler/2dcft), shared with PhuzzBox | the 2d CFTs' WebAssembly and plugin, and the app | MIT, © 2026 Jesse Thaler, as Forte |
 | fdlibm, as in [V8](https://github.com/v8/v8)'s `src/base/ieee754.cc` (`native/core/src/fdlibm.cpp`, and the 2D CFT model's copy, `model/2dcft-fdlibm.cpp`) | the WebAssembly, every plugin and app | Sun Microsystems' notice and V8's BSD licence |
 | [Emscripten](https://github.com/emscripten-core/emscripten)'s system libraries: musl, LLVM's libc++, libc++abi and compiler-rt | the WebAssembly | musl: MIT; LLVM: Apache 2.0 with LLVM Exceptions (no notice needed in compiled code) |
+| Fonts, from [Fontsource](https://fontsource.org): [Barlow Semi Condensed](https://github.com/jpt/barlow), [EB Garamond](https://github.com/octaviopardo/EBGaramond12), IM Fell English, Old Standard TT, Share Tech Mono and Zilla Slab | the site (`shared/themes/fonts/`) | SIL Open Font License 1.1, each: [shared/themes/fonts/OFL.txt](shared/themes/fonts/OFL.txt) |
 | [CLAP](https://github.com/free-audio/clap) 1.2.10 | every plugin and app | MIT |
 | [clap-wrapper](https://github.com/free-audio/clap-wrapper) 0.16.0, with Forte's patches | the VST3s, AUs and apps | MIT |
 | [{fmt}](https://github.com/fmtlib/fmt), bundled with clap-wrapper | the VST3s, AUs and apps | MIT, with its exception for compiled code |

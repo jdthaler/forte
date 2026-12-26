@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'dunes',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Desert sand, very well sorted: in step',
+    'Dune bass: a pure hum that stops at once',
+    'Al-Askharah, Oman: mixed sand, many notes',
+    'Just under the threshold: it only mutters',
+    'Poorly sorted: it only roars',
+    'Damp after rain: the song dies',
+    'Short collisions: a buzzing boom',
+    'Dumont Dunes’ layer: the waveguide sings',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down: the avalanche keeps running

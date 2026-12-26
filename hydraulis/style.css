@@ -4,5 +4,4 @@
   --accent-2: #7cb8ff;
   --accent-ink: #1b1403;
 }
-#pipe-info { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text); padding-top: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(21em, 1fr)); gap: 0 1em; }
 #pipe-info .off { color: var(--muted); }

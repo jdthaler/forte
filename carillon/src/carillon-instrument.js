@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'carillon',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Concert carillon: minor-third bells, iron clappers',
+    'Major-third bells (Eijsbouts–Eindhoven)',
+    'Historic bells, never tuned',
+    'Bourdon: great bells to F2, heavy soft clapper',
+    'Warbling bells: struck between the nominal’s axes',
+    'Across the town square (300 m)',
+    'Muffled for mourning: leather on the clappers',
+    'Struck high up: hum, prime and quint, 1 : 2 : 3',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   // MIDI keys: F2–C8 at sounding pitch. Below F2 a bell would outweigh the largest carillon bourdons
   // ever cast (about 20 t), so the range stops there.

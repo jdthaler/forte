@@ -30,7 +30,7 @@ At 0.3 mm above centre (the second phrase) is the normal voicing. Riding high, t
   },
   {
     title: 'Solder tips',
-    views: ['Reed and modes', 'Spectrogram'],
+    views: ['Slow motion: reed, hammer and pickup slot', 'Spectrogram'],
     preset: 'Light solder (long reeds, more bark)',
     play: [run('D4 F4 A4 C5', { step: 0.5, dur: 1 }), { at: 2.2, set: { solder: 3 } }, run('D4 F4 A4 C5', { at: 2.3, step: 0.5, dur: 1 })],
     text: `A reed’s pitch is set by its length and the solder at its tip: more solder, shorter reed, same pitch. A long, light-tipped reed swings further: louder, more bark. Heavy blobs give short reeds: quieter, sweeter, shorter.

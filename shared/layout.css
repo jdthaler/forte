@@ -69,7 +69,7 @@ body[data-instrument] .forte-midi-pill[aria-expanded="true"] { --face: linear-gr
 .forte-midi-pill[data-shift]::after { content: ' · ' attr(data-shift); color: var(--accent); }
 .forte-midi-menu {
   position: fixed; z-index: 60; display: grid; grid-template-columns: auto auto; gap: 8px 12px; align-items: center;
-  padding: 12px 14px; background: linear-gradient(180deg, #202026, var(--card, #161b22) 120px); border: 1px solid #060608; border-radius: 10px;
+  padding: 12px 14px; background: var(--sheet, linear-gradient(180deg, #202026, var(--card, #161b22) 120px)); border: 1px solid #060608; border-radius: 10px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 30px rgba(0, 0, 0, 0.55);
 }
 .forte-midi-menu[hidden] { display: none; }
@@ -154,18 +154,23 @@ body[data-instrument] :is(.forte-presets select, select.forte-display) {
 body[data-instrument] :is(.forte-presets select, select.forte-display):hover { border-color: color-mix(in srgb, var(--accent) 45%, #000); }
 body[data-instrument] :is(.forte-presets select, select.forte-display):is(:active, .forte-open) { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.85), inset 0 0 18px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 0 3px #0b0b0d, 0 0 0 4px rgb(255 255 255 / 0.09); }
 
-/* ---- buttons, as hardware: moulded keys lit from above that press in, as the dropdowns are. A
+/* ---- buttons, as hardware: moulded keys lit from above that press in, as the dropdowns are. Their
+   material is in --btn and the rest, which a theme (shared/themes/) sets its own of. A
    page's own buttons get the face only where they draw nothing of their own (zero specificity);
    the latching ones (a view's toggle) have a lamp that lights; Start
    audio is a key in the instrument's colour ---------------------------------------------------- */
-:where(body[data-instrument]) button:not(:where(.forte-info, .forte-dropdown *)) {
-  --face: linear-gradient(180deg, #36363d, #26262c 55%, #1d1d22);
-  color: var(--text); border: 1px solid #060608; background: var(--face);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.6);
+body[data-instrument] {
+  --btn: linear-gradient(180deg, #36363d, #26262c 55%, #1d1d22); --btn-ink: var(--text); --btn-edge: #060608; /* at rest: its face, legend, edge and shadows */
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.6);
+  --btn-hover: linear-gradient(180deg, #40404a, #2c2c33 55%, #212127);
+  --btn-down: linear-gradient(180deg, #18181c, #232328); --btn-down-shadow: inset 0 2px 4px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.05); /* pressed, or on */
 }
-:where(body[data-instrument]) button:not(:where(.forte-info)):hover { --face: linear-gradient(180deg, #40404a, #2c2c33 55%, #212127); border-color: #060608; }
+:where(body[data-instrument]) button:not(:where(.forte-info, .forte-dropdown *)) {
+  --face: var(--btn); color: var(--btn-ink); border: 1px solid var(--btn-edge); background: var(--face); box-shadow: var(--btn-shadow);
+}
+:where(body[data-instrument]) button:not(:where(.forte-info)):hover { --face: var(--btn-hover); border-color: var(--btn-edge); }
 :where(body[data-instrument]) button:not(:where(.forte-info)):is(:active, .on, [aria-pressed="true"], [aria-expanded="true"]:not(.forte-fold)) {
-  --face: linear-gradient(180deg, #18181c, #232328); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.05);
+  --face: var(--btn-down); box-shadow: var(--btn-down-shadow);
 }
 :where(body[data-instrument]) button:disabled { box-shadow: none; }
 /* Start audio, and a page's other primary button: a key in the instrument's colour */
@@ -177,12 +182,9 @@ body[data-instrument] button.primary {
 body[data-instrument] button.primary:hover { filter: brightness(1.07); border-color: color-mix(in srgb, var(--accent) 40%, #000); }
 body[data-instrument] button.primary:active { filter: brightness(0.92); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.05); }
 /* Tour, How it works: round keys with the instrument's colour in their legend */
-body[data-instrument] .forte-about {
-  border: 1px solid #060608; background: linear-gradient(180deg, #34343b, #24242a 55%, #1c1c21);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.6);
-}
-body[data-instrument] .forte-about:hover { border-color: #060608; background: linear-gradient(180deg, #3e3e46, #2b2b31 55%, #212126); }
-body[data-instrument] .forte-about:active { background: linear-gradient(180deg, #18181c, #232328); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.7); }
+body[data-instrument] .forte-about { border: 1px solid var(--btn-edge); background: var(--btn); box-shadow: var(--btn-shadow); }
+body[data-instrument] .forte-about:hover { border-color: var(--btn-edge); background: var(--btn-hover); }
+body[data-instrument] .forte-about:active { background: var(--btn-down); box-shadow: var(--btn-down-shadow); }
 /* a lamp: dark until it lights in the instrument's colour (a toggle's) */
 body[data-instrument] .forte-toggles button::before {
   content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; border: 0; opacity: 1;
@@ -312,8 +314,8 @@ body[data-instrument] #views .forte-stage > .card canvas {
   box-shadow: 0 0 0 1px #000, 0 0 0 4px #0d0d10, 0 0 0 5px rgb(255 255 255 / 0.07), 0 3px 8px 4px rgb(0 0 0 / 0.35);
 }
 .forte-no-view { grid-column: 1 / -1; align-self: start; margin: 4px 2px; color: var(--muted); font-size: 12.5px; }
-/* a view's caption waits behind ⓘ in its title */
-#views .card.has-notes .caption { display: none; }
+/* a view's caption and its numbers wait behind ⓘ in its title */
+#views .card.has-notes :is(.caption, .details) { display: none; }
 body[data-instrument] .card-head h2 .forte-info { margin-left: 7px; vertical-align: 1px; }
 /* a view you can change (shared/handles.js): a hand beside its ⓘ, and the name and value of what the
    pointer holds beside it */
@@ -402,6 +404,7 @@ body[data-instrument] .wk .c-label { color: #5f5c55; font-size: 10px; }
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); font-size: 12.5px; line-height: 1.45; animation: forte-reveal 0.18s ease-out;
 }
 .forte-info-pop.long { max-width: min(480px, calc(100vw - 16px)); }
+.forte-info-pop.numbers { width: min(540px, calc(100vw - 16px)); max-width: none; max-height: min(70vh, 560px); } /* one width, whatever the numbers */
 .forte-info-pop[hidden] { display: none; }
 .forte-info-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 7px 7px 0 12px; }
 .forte-info-title { flex: 1 1 auto; min-width: 0; padding-top: 2px; color: var(--accent); font-weight: 600; }
@@ -411,6 +414,17 @@ body[data-instrument] .forte-info-close {
 }
 body[data-instrument] .forte-info-close::after { content: ""; position: absolute; inset: -9px; } /* a finger-sized target */
 .forte-info-text { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px 12px 10px; user-select: text; -webkit-user-select: text; }
+.forte-info-text .caption { margin: 0; color: inherit; font-size: inherit; }
+/* a view's numbers, under what it shows: a table, a list of terms, or facts one to a line */
+.forte-info-text .details { overflow-x: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.forte-info-text * + .details { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
+.details h3 { margin: 0 0 5px; font-size: 12.5px; font-weight: 600; }
+.details h3 .muted { margin-left: 6px; font-weight: 400; }
+.details :is(dl, table, p) { margin: 0; }
+.details * + :is(dl, table, p) { margin-top: 6px; }
+.details dl { overflow: visible; }
+.details .facts > span { display: block; }
+.details td:first-child:not([colspan]) { white-space: nowrap; } /* a mode's colour and its name */
 
 /* ---- faces (shared/faces.js): a control drawn as the instrument has it. The checkbox, range or
    dropdown stays, out of sight but in the tab order; the face is its label (or the knob) ---------- */
@@ -540,33 +554,40 @@ body[data-instrument] .param[data-face=dial] .val {
 .forte-dial .forte-knob-mark { z-index: 1; top: 2px; height: 15px; background: var(--accent); box-shadow: 0 0 4px color-mix(in srgb, var(--accent) 60%, transparent); }
 
 /* ---- every other slider is a fader: a cap in a slot, lit from its left end to the cap (--fill,
-   shared/faces.js), over a scale of tenths; every other checkbox a button whose lamp lights ---- */
+   shared/faces.js), over a scale of tenths; every other checkbox a button whose lamp lights. A theme
+   (shared/themes/) draws its own from these: --cap-w, on the body (shared/moves.js marks the slider by
+   it), and on the slider the rest: its slot, lit up to --fill, the cap, and the scale under them ---- */
+body[data-instrument] { --cap-w: 14px; --tick-stop: #9a9aa3; }
 body[data-instrument] input[type=range] {
-  --fill: 0%; -webkit-appearance: none; appearance: none; height: 24px; margin: 3px 0 0; padding: 0; cursor: pointer;
-  background: var(--marks, none), linear-gradient(90deg, #4a4a53 1px, transparent 1px) 7px 100% / calc((100% - 15px) / 10) 4px repeat-x;
+  --fill: 0%;
+  --slot-h: 6px; --slot-r: 3px; --slot-edge: 0; --slot-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06); --slot-rise: 0px;
+  --slot: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, #000) 0 var(--fill), #08080a var(--fill));
+  --cap-h: 22px; --cap-r: 3px; --cap-edge: 1px solid #000; --cap-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+  --cap: linear-gradient(90deg, #3a3a40, #8a8a92 20%, #3a3a40 22%, #2a2a2f 46%, #f3eee6 46% 54%, #2a2a2f 54%, #3a3a40 78%, #8a8a92 80%, #3a3a40);
+  --scale: linear-gradient(90deg, #4a4a53 1px, transparent 1px) calc(var(--cap-w) / 2) 100% / calc((100% - var(--cap-w) - 1px) / 10) 4px repeat-x;
+  -webkit-appearance: none; appearance: none; --range-h: 24px; height: var(--range-h); margin: 3px 0 0; padding: 0; cursor: pointer;
+  background: var(--marks, none), var(--scale);
 }
 /* a slider of a few values (data-stops, shared/shell.js): its scale marks each, where the cap clicks in (--stops,
-   the number of spaces between them; the cap's centre travels from 7px to 7px short of the end) */
+   the number of spaces between them; the cap's centre travels from half its width to that short of the end) */
 body[data-instrument] input[type=range][data-stops] {
-  background: repeating-linear-gradient(90deg, #9a9aa3 0 1px, transparent 1px calc((100% - 1px) / var(--stops, 1))) 7px 100% / calc(100% - 14px) 6px no-repeat;
+  --scale: repeating-linear-gradient(90deg, var(--tick-stop) 0 1px, transparent 1px calc((100% - 1px) / var(--stops, 1))) calc(var(--cap-w) / 2) 100% / calc(100% - var(--cap-w)) 6px no-repeat;
 }
 body[data-instrument] input[type=range]::-webkit-slider-runnable-track {
-  height: 6px; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06);
-  background: var(--marks, none), var(--trail, none), linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, #000) 0 var(--fill), #08080a var(--fill));
+  box-sizing: border-box; height: var(--slot-h); border-radius: var(--slot-r); border: var(--slot-edge); box-shadow: var(--slot-shadow); transform: translateY(var(--slot-rise));
+  background: var(--marks, none), var(--trail, none), var(--slot);
 }
 body[data-instrument] input[type=range]::-moz-range-track {
-  height: 6px; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06);
-  background: var(--marks, none), var(--trail, none), linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, #000) 0 var(--fill), #08080a var(--fill));
+  box-sizing: border-box; height: var(--slot-h); border-radius: var(--slot-r); border: var(--slot-edge); box-shadow: var(--slot-shadow); transform: translateY(var(--slot-rise));
+  background: var(--marks, none), var(--trail, none), var(--slot);
 }
 body[data-instrument] input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 14px; height: 22px; margin-top: -8px; border-radius: 3px; border: 1px solid #000;
-  background: linear-gradient(90deg, #3a3a40, #8a8a92 20%, #3a3a40 22%, #2a2a2f 46%, #f3eee6 46% 54%, #2a2a2f 54%, #3a3a40 78%, #8a8a92 80%, #3a3a40);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--cap-w); height: var(--cap-h); margin-top: calc((var(--slot-h) - var(--cap-h)) / 2);
+  border-radius: var(--cap-r); border: var(--cap-edge); background: var(--cap); box-shadow: var(--cap-shadow);
 }
 body[data-instrument] input[type=range]::-moz-range-thumb {
-  box-sizing: border-box; width: 14px; height: 22px; border-radius: 3px; border: 1px solid #000;
-  background: linear-gradient(90deg, #3a3a40, #8a8a92 20%, #3a3a40 22%, #2a2a2f 46%, #f3eee6 46% 54%, #2a2a2f 54%, #3a3a40 78%, #8a8a92 80%, #3a3a40);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+  box-sizing: border-box; width: var(--cap-w); height: var(--cap-h); transform: translateY(var(--slot-rise));
+  border-radius: var(--cap-r); border: var(--cap-edge); background: var(--cap); box-shadow: var(--cap-shadow);
 }
 /* where MPE has moved it (shared/moves.js markSlider): a bright line at each finger's place, the slot lit
    between it and the cap, which stays where it is set; the readout, bright too, says where. On a knob, on its ring */
@@ -669,7 +690,7 @@ body.kb-xl { --kb-h: 230px; }
 
 /* touch screens: bigger targets, no computer-keyboard hints */
 @media (pointer: coarse) {
-  body[data-instrument] input[type=range] { height: 32px; }
+  body[data-instrument] input[type=range] { height: max(32px, var(--range-h)); }
   body[data-instrument] button, body[data-instrument] select { min-height: 36px; touch-action: manipulation; }
   body[data-instrument] .forte-kbbar button { min-height: 44px; } /* the pedal, ◀ ▶, − +: hit mid-phrase */
   .forte-perform .param { height: 44px; }
@@ -787,7 +808,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
 }
 /* 16px text in dropdowns on phones, or iOS zooms the page in when one is tapped */
 @media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-width: 1050px) and (max-height: 500px) {
-  body[data-instrument] :is(select, .forte-presets select, select.forte-display) { font-size: 16px; }
+  body[data-instrument] :is(select, .forte-presets select, select.forte-display) { font-size: 16px !important; } /* (whatever size a theme gives them) */
 }
 
 /* a guided tour of the physics (shared/tour.js): Tour in the header, and its card over the

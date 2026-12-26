@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/lab.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="cavity">
+<body data-instrument="cavity" data-theme="lab">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -65,6 +66,10 @@
           <div class="card-head"><h2>The passband</h2></div>
           <canvas id="passband"></canvas>
           <div class="caption">The accelerating passband: each mode’s frequency against its phase advance per cell, on the coupled cells’ curve ω = ω_c/√(1 + k cos φ). A dot’s size is how strongly that mode rings now; the dashed line is the beam, which rings the mode it keeps step with. The bars at the right are the higher-order passbands, TM011 to TM120, against the accelerating mode.</div>
+          <div class="details">
+            <h3>Modes of <b id="focus-name2">C4</b> <span class="muted">the strongest rung, loudest first</span></h3>
+            <table class="modes" id="modetab"></table>
+          </div>
         </div>
       </div>
       <div class="row">
@@ -76,10 +81,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">Each passband is a cluster of nine lines. The higher-order ones, damped by their couplers, die first and leave the accelerating mode; a held key’s bunch train pulls every mode onto the train’s harmonics.</div>
-        </div>
-        <div class="card" data-view="Modes">
-          <div class="card-head"><h2>Modes of <b id="focus-name2">C4</b></h2><span class="muted">the strongest rung, loudest first</span></div>
-          <table class="modes" id="modetab"></table>
         </div>
       </div>
     </section>

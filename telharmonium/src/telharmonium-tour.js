@@ -30,7 +30,7 @@ Listen to the held G4 grow quieter as each note joins it, and watch its bars dro
   },
   {
     title: 'The thump of a relay',
-    views: ['Spectrogram', 'Key and shaft'],
+    views: ['Spectrogram', 'Pitch-shafts'],
     play: [run('C3 E3 G3 C4', { step: 0.6, dur: 0.25, vel: 0.9 }), { at: 2.6, set: { tau: 25, contact: 0 } }, run('C3 E3 G3 C4', { at: 2.8, step: 0.6, dur: 0.25, vel: 0.9 })],
     text: `A sine switched into a winding’s resistance and inductance leaves an **offset** that dies away as e^(−t/τ), τ = L/R, as big as the wave was at the instant the relay closed. Listeners heard every note begin with a little puff.
 

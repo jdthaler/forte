@@ -740,7 +740,7 @@ export function createShell(cfg) {
   if ($('#preset')) {
     const ps = $('#preset');
     ps.add(new Option('Custom configuration', '')); // the settings are no preset's (shared/user-presets.js)
-    ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i)));
+    ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i), cfg.picks));
     ps.addEventListener('change', () => {
       if (ps.value === '') return;
       const pr = cfg.presets[+ps.value], got = choosePreset(cfg, pr, shell.P, DEFAULTS, lent);

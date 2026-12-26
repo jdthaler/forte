@@ -99,7 +99,7 @@ function info() {
     span(`Ø ${mm(g.D)}, speaking length ${model.L.toFixed(model.L < 0.1 ? 3 : 2)} m${model.stopped ? ' (stopped)' : ''}`),
     span(`mouth ${mm(g.H)} wide, cut up ${mm(g.W)} (${(g.W / g.H).toFixed(2)} of its width), flue ${mm(g.h, 2)}`),
     span(`jet ${Uj.toFixed(1)} m/s, U/fW = ${th.toFixed(1)}, crosses in ${(tau * 1000).toFixed(2)} ms = ${(tau * model.f).toFixed(2)} of a period`),
-  ].join(' · ');
+  ].join('');
 }
 
 // One period of the trace: between the last two upward crossings of the mouth flow's mean.

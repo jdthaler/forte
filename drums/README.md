@@ -17,6 +17,23 @@ around C♯4, tuned as players tune it, by its harmonics: its (1,1), the second 
 above the note. The bayan, the big left-hand drum, is a 23 cm head around C3 whose fundamental is the
 note, and whose pitch the heel of the hand bends.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Timpani, felt mallets | a kettledrum under felt mallets: the air moving with the head pulls its overtones into tune |
+| Loose heads for sliding: a wide pedal | bend the pitch wheel while a note rings: the pedal slides it by up to seven semitones |
+| Dayan: Na (rim, finger on the syahi edge) | the tabla's right-hand drum, struck at the rim with a finger resting on it: a clear, high note |
+| Bayan: Ge (press for the swoop) | the tabla's left-hand drum: press into a held key and the pitch swoops up |
+| Tabla tarang: a melody on tuned dayans | one tuned tabla for every key: play a tune on them |
+| Kick drum: dead centre, all thump | struck dead centre, with heavy losses: all thump |
+| Timpani without its kettle | the kettle taken away, leaving a bare head: a deep thud comes in under each note |
+| Timpani in a vacuum (bare Bessel ratios) | no air at all: the overtones clang, and ring for seconds |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The head.** A membrane of areal density σ(r) under tension T, held at its rim (r = a):

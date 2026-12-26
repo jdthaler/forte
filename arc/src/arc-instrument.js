@@ -18,6 +18,16 @@ export const INSTRUMENT = {
   id: 'arc',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Duddell’s singing arc',
+    'Arc strings: four lamps that swell in',
+    'Six lamps: play chords, one arc a key',
+    'Poulsen’s radio arc, slowed to sound: it snarls',
+    'Nine amperes: singing and hissing at once',
+    'Buzzing: the arc goes out and re-strikes',
+    'Slow column (τ 150 µs): the top keys fall silent',
+    'Simon’s talking arc',
+  ],
   keep: ['volume', 'room', 'venue', 'dist', ...TUNING_KEEP],  // kept when a preset is chosen
   range: [KEY_LO, KEY_HI],           // MIDI keys: A0–C8, 21–108
   space: 'hold',                     // Space and CC64 latch the keys down; the host sends the noteOffs on release
