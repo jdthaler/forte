@@ -1,8 +1,8 @@
 // moves.js — what a controller's touch controls and the five dimensions of a held key move on an
 // instrument, as the player chooses it, and where they have moved it to. The slots: a Seaboard RISE's
 // faders 1–3 and its XY pad's X and Y (shared/midi.js FADERS), and Strike, Glide, Slide, Press and Lift
-// (shared/expression.js). A page's Controls panel has them in its group MPE and faders (movesGroup), and
-// the Seaboard's panel beside its drawing (shared/rise.js), one set of dropdowns kept in step.
+// (shared/expression.js). A page's MIDI panel has the dropdowns (shared/midi-panel.js, and shared/rise.js the
+// faders' on the Seaboard's drawing); a plugin's window has them in a card of their own (movesGroup).
 //
 // A fader moves a control across its whole range, slider, dropdown or switch, and its slider goes with it:
 // the descriptor's `faders` until another is chosen, or nothing.
@@ -124,6 +124,7 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
   const fingers = new Map(); // key → { glide (semitones), slide (−1…1), press (0…1), own (its slide's value, NaN: none) }, the newest last
   const amount = Object.fromEntries(DIMS.map((d) => [d, 0]));
   let channel = 0; // the channel's pressure, every note's
+  const count = { strike: 0, lift: 0 }, watchers = new Set(); // how many of each so far; who is told as any of it moves (watch)
   const finger = (key) => { let f = fingers.get(key); if (!f) fingers.set(key, f = { glide: 0, slide: 0, press: 0, own: NaN }); return f; };
   const newest = () => { let last = null; for (const f of fingers.values()) last = f; return last; };
 
@@ -142,6 +143,7 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
     const now = DIMS.map((d) => (chosen[d] ? amount[d] : 0)).join();
     if (now !== last) { last = now; due(); }
     paint();
+    for (const fn of watchers) fn();
   };
 
   // what the dimensions with a control chosen make of it now: { id: value }
@@ -168,12 +170,20 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
     tell,
 
     // ---- what the player does ----
-    strike(key, vel) { const f = finger(key); fingers.delete(key); fingers.set(key, f); amount.strike = clamp(vel, 0, 1); update(); },
+    strike(key, vel) { const f = finger(key); fingers.delete(key); fingers.set(key, f); amount.strike = clamp(vel, 0, 1); count.strike++; update(); },
     glide(key, semitones) { finger(key).glide = semitones; update(); },
     /** s: how far it has slid (NaN: none); value: what its own slide sends the engine */
     slide(key, s, value = NaN) { const f = finger(key); f.slide = Number.isNaN(s) ? 0 : s; f.own = value; update(); },
     press(key, x) { if (key === null || key === undefined) channel = x; else if (x || fingers.has(key)) finger(key).press = x; update(); },
-    lift(key, vel) { fingers.delete(key); if (vel !== undefined) amount.lift = clamp(vel, 0, 1); update(); },
+    lift(key, vel) { fingers.delete(key); if (vel !== undefined) { amount.lift = clamp(vel, 0, 1); count.lift++; } update(); },
+    /** fn() after any of these. */
+    watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
+    /** The hands now, as the instrument hears them: the newest finger's strike, glide (semitones) and slide (−1…1), the
+        hardest press, the last lift; down, whether a finger is; count, the strikes and the lifts so far. */
+    hands() {
+      const n = newest();
+      return { strike: amount.strike, glide: n?.glide ?? 0, slide: n?.slide ?? 0, press: amount.press, lift: amount.lift, down: !!n, count: { ...count } };
+    },
     /** A control set by hand, or a preset: with no finger down, what stayed where the last one left it lets go. */
     rest(id = null) {
       if (fingers.size) return;
@@ -302,7 +312,7 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
 }
 
 const plain = (label) => label.replace(/\u00ad/g, '');
-const UNHEARD = 'nothing while MPE is off (its switch is with the MIDI devices)';
+const UNHEARD = 'nothing while MPE is off (its switch is with the devices plugged in)';
 
 /** What dimension d does on instrument I as its descriptor has it, in a line; on: its Expression switch; mode: MPE's. */
 export function says(I, params, d, on = true, mode = mpeMode()) {
@@ -396,7 +406,10 @@ export function moveReach(moves, id, { domId = '' } = {}) {
   return row;
 }
 
-/** The Controls panel's group: every slot with its dropdown, and what each dimension then does (shared/shell.js adds it). */
+/** What a slot's ⓘ says; 'chosen', what choosing a control for a dimension does. */
+export const slotHint = (id) => HINTS[id] ?? `A Seaboard RISE’s three faders and its XY pad, or any controller that sends the same CCs. Each moves the control chosen for it across its whole range, a dropdown through its options and a switch on from halfway, and the control’s own slider moves with it. Kept in this browser for this instrument, whatever the preset.`;
+
+/** A plugin's window's card: every slot with its dropdown, and what each dimension then does (native/plugin/editor.html). */
 export function movesGroup(moves) {
   const det = el('details', 'group forte-moves');
   det.open = true;
@@ -427,6 +440,7 @@ export function movesGroup(moves) {
 }
 const CHOSEN = ' Or choose any slider of the instrument: it then moves for every note, from where it stands as far as the end you set';
 const HINTS = {
+  chosen: 'Or choose any slider of the instrument for one of them: it then moves that control for every note, from where the slider stands as far as the end you set, and a mark on the slider shows where it is. The switch at the end of each line turns it off here.',
   strike: `How fast a finger lands (a MIDI key’s velocity).${CHOSEN} by the hardest strike, and stays there until the next note. The strike still sets how loud the note is; Nothing plays every note alike.`,
   glide: `A finger moving sideways along the keys: the note’s own pitch bend (MPE).${CHOSEN} by a glide of ${GLIDE_REACH} semitones up, and as far the other way down (or the same way, where it has no room), with the newest finger; the notes then keep their pitch.`,
   slide: `A finger moving up or down the key: the note’s own CC74 (MPE).${CHOSEN} at the key’s top end, and as far the other way at its bottom (or the same way, where it has no room), with the newest finger.`,

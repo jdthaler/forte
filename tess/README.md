@@ -257,7 +257,7 @@ tools/render-tess.mjs                     node tools/render-tess.mjs → example
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what plays
+The Quality setting (behind CPU and Latency in the top bar) trims what plays
 at once: 24 planets at Medium and 12 at Low, against 48 at High (the oldest
 ending at its next steady stretch), and the light curve's harmonics, cut at 12
 kHz at Medium and 8 kHz at Low instead of 20 kHz. Notes on the top half of the

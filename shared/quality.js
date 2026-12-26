@@ -7,13 +7,13 @@
 //   connectQuality(node, { toast })  a page's engine (its forte-processor node): sent the choice
 //                                    now and whenever it changes; its CPU reports, watched for
 //                                    dropouts, suggest a lower setting (once a visit)
-//   qualityControl()                 the choice, in the header beside the CPU readout (#cpu)
+//   qualityControl()                 the choice, in the header: what the CPU and latency readouts open
 //   cpuReadout(el, load)             the CPU readout's text, "CPU 12 %", at a width that holds
 //                                    (the latency's beside it: shared/latency.js)
 
 import { unfocus } from './focus.js';
 import { QUALITY_LEVELS } from './wasm.js';
-import { readoutText } from './latency.js';
+import { latencyReadout, readoutText } from './latency.js';
 
 export const QUALITIES = [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']];
 const KEY = 'forte.quality';
@@ -52,7 +52,7 @@ export function connectQuality(node, { toast = () => {} } = {}) {
     if (recent.filter(Boolean).length < 3) return;
     suggested = true;
     const next = level === 'high' ? 'Medium' : 'Low';
-    toast(`The audio is struggling on this device. Try Quality: ${next.toLowerCase()}, beside the CPU readout at the top.`);
+    toast(`The audio is struggling on this device. Press CPU at the top and choose Quality: ${next}.`);
   });
   node.port.start?.();
   return () => nodes.delete(node);
@@ -66,32 +66,36 @@ export function cpuReadout(el, load) {
   if (num.textContent !== text) num.textContent = text;
 }
 
-// The choice, in the header beside the CPU readout: the page's audio load and what to do about it
-// in one place, to change before the audio starts and while it plays. Once the audio plays they
-// share one pill with the latency, "CPU 12 % | Latency 21 ms | High"; until then the choice says
-// what it is.
+// The choice is behind the readouts, in the header: "CPU 12 % | Latency 21 ms" is one button (dashes until
+// the audio plays), the page's audio load and what to do about it in one place, and pressing it opens the
+// three choices. It is a <select> laid over the readouts, out of sight, so a finger, a keyboard and a
+// screen reader have it as they have any menu; its tooltip says what each readout would.
+const WHAT = { high: 'High: all of the physics', medium: 'Medium: less of it, if the sound crackles', low: 'Low: the least, for a slow device' };
 export function qualityControl() {
   if (document.querySelector('#quality')) return null;
   const cpu = document.querySelector('#cpu');
   if (!cpu) return null;
-  const wrap = document.createElement('label');
-  wrap.className = 'forte-quality';
-  wrap.title = QUALITY_HINT;
-  wrap.innerHTML = '<span>Quality</span>';
-  const sel = document.createElement('select');
+  const sel = document.createElement('select'), list = document.createElement('optgroup');
   sel.id = 'quality';
-  sel.setAttribute('aria-label', 'Quality');
-  for (const [id, name] of QUALITIES) sel.add(new Option(name, id));
+  sel.className = 'forte-quality';
+  sel.setAttribute('aria-label', 'CPU, latency and Quality');
+  list.label = 'Quality';
+  for (const [id] of QUALITIES) list.append(new Option(WHAT[id], id));
+  sel.append(list);
   sel.value = level;
   sel.addEventListener('change', () => { setQuality(sel.value); unfocus(sel); });
   listeners.add((q) => { sel.value = q; });
-  wrap.append(sel);
-  const pill = document.createElement('span'); // the readouts and the choice, one pill
+  const pill = document.createElement('span'); // the readouts, with the choice over them
   pill.className = 'forte-load';
   const readouts = document.createElement('span'); // the CPU's, and the latency's after it (shared/latency.js)
   readouts.className = 'forte-readouts';
   cpu.before(pill);
   readouts.append(cpu);
-  pill.append(readouts, wrap);
+  pill.append(readouts, sel);
+  readoutText(cpu, 'CPU', '100', '%').textContent = '–';
+  latencyReadout();
+  const says = () => { sel.title = [cpu.title, document.querySelector('#latency')?.title, `Quality is ${QUALITIES.find(([id]) => id === level)[1]}. ${QUALITY_HINT}`].filter(Boolean).join('\n\n'); };
+  sel.addEventListener('pointerenter', says);
+  says();
   return sel;
 }

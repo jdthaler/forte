@@ -1,9 +1,8 @@
 # eight presets to start with, and Where to start in every How it works
 
 ### Forte (minor)
-- **The Presets menu opens on eight picks**, under Start here: eight different ideas, in the order to
-  try them. The other headings are folded below, each a press away with every preset it had. On a
-  phone or a tablet the menu is Forte's own panel too, since the system's picker can't fold.
+- **The presets open on eight picks**, under Start here: eight different ideas, in the order to
+  try them. The other headings are each a press away, with every preset they had.
 - **How it works opens on Where to start** on every instrument: the same eight presets, with what to
   hear in each. The physics is all there, folded under its headings.
 

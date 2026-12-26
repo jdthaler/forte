@@ -261,7 +261,7 @@ tools/render-cuore.mjs                    node tools/render-cuore.mjs → exampl
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims how many
+The Quality setting (behind CPU and Latency in the top bar) trims how many
 crystals sound and how finely they are stepped: 48 crystals at High, 24 at
 Medium and 12 at Low (past that, the oldest's heater stops), and at most 8
 steps a sample at High, 2 at Medium and 1 at Low. At the defaults a sample

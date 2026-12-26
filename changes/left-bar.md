@@ -1,7 +1,7 @@
-# presets and volume at the left, and the organ's scanner
+# the presets at the left, and the organ's scanner
 
 ### Forte (minor)
-- **Presets and Volume are at the left of the controls' bar**, on every instrument, always in sight.
+- **The presets are at the left of the controls' bar**, on every instrument, always in sight.
 - **One button for the controls**: More controls, at the right of the same bar, brings every control and
   Fewer controls the main ones again. It replaces All controls and the arrow beside it. Dragging the
   handle above the bar does the same, and all the way down it hides the controls. On a phone, More

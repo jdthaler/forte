@@ -30,18 +30,17 @@ body[data-theme] .forte-bar { background: linear-gradient(180deg, rgb(0 0 0 / 0.
 body[data-theme] > footer { background: linear-gradient(180deg, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.5)), var(--walnut) 0 -200px / var(--walnut-size), #1e110a; }
 body[data-theme] #views { background: #160c06; }
 body[data-theme] #controls { background: linear-gradient(180deg, rgb(0 0 0 / 0.28), transparent 26px, transparent calc(100% - 20px), rgb(0 0 0 / 0.3)), var(--walnut) 0 0 / var(--walnut-size), #3b2414; }
-body[data-theme] .forte-drawer { background: linear-gradient(180deg, rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.4)), var(--walnut) -200px 0 / var(--walnut-size), #24140a; border-left-color: #a67d38; }
 
 /* lettering */
-body[data-theme] :is(h1, h2, h3, label, button, select, summary, .val, .forte-toggles-label, .forte-about-label, .forte-load, .forte-main-set, .forte-info-title, .forte-tour-title, .forte-drawer-head) { font-family: var(--serif); }
+body[data-theme] :is(h1, h2, h3, label, button, select, summary, .val, .forte-toggles-label, .forte-about-label, .forte-load, .forte-main-set, .forte-info-title, .forte-tour-title) { font-family: var(--serif); }
 body[data-theme] .brand h1 { font-size: 21px; font-weight: 600; letter-spacing: 0.2px; line-height: 1.1; }
 body[data-theme] .card-head h2 { font-size: 16.5px; font-weight: 600; }
 body[data-theme] .card-head :is(.muted, .tools) { font-family: var(--serif); font-size: 15px; font-weight: 500; }
-body[data-theme] :where(#controls, .forte-drawer, .forte-perform) .param label { font-size: 16px; font-weight: 500; line-height: 1.25; }
+body[data-theme] :where(#controls, .forte-perform) .param label { font-size: 16px; font-weight: 500; line-height: 1.25; }
 body[data-theme] .forte-main-set > h3 { font-size: 17px; font-weight: 600; }
 body[data-theme] details.group > summary { font-size: 17px; }
 body[data-theme] .forte-toggles-label { font: italic 500 15px var(--serif); text-transform: none; letter-spacing: 0; }
-body[data-theme] :where(#controls, .forte-drawer, .forte-perform) .param .val { color: #fbe6b4; font-size: 15.5px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+body[data-theme] :where(#controls, .forte-perform) .param .val { color: #fbe6b4; font-size: 15.5px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
 body[data-theme] :is(.forte-load, #cpu, #latency) { font-variant-numeric: lining-nums tabular-nums; }
 
 /* the name and the buttons */
@@ -69,12 +68,11 @@ body[data-theme] select {
   background: var(--card-arrows) no-repeat right 9px center / 8px 12px, var(--ivory); box-shadow: var(--holder);
 }
 body[data-theme] .param select { margin-top: 7px; }
-body[data-theme] .card select, body[data-theme] .forte-drawer li select { font-size: 14px; padding-block: 1px; }
+body[data-theme] .card select { font-size: 14px; padding-block: 1px; }
 body[data-theme] :is(.forte-presets select, select.forte-display) {
   color: var(--ink); text-shadow: none; font: italic 600 17px/1.2 var(--serif); letter-spacing: 0; border: 1px solid #5c4119; border-radius: 3px;
   background: var(--card-arrows) no-repeat right 9px center / 8px 12px, var(--ivory); box-shadow: var(--holder);
 }
-body[data-theme] .forte-quality select { color: var(--text); font-size: 15px; border: 0; box-shadow: none; background: var(--forte-arrows) no-repeat right 8px center / 8px 12px; }
 body[data-theme] select:is(:hover, :active, .forte-open) { filter: brightness(1.05); }
 
 /* a slider: a turned ivory knob on a brass rod, in a slot in the wood */
@@ -88,9 +86,9 @@ body[data-theme] input[type=range] {
 body[data-theme] .forte-perform .param { border-color: transparent; background: none; padding: 0 6px; }
 body[data-theme] .forte-perform .param.check:has(input:checked) { border-color: #a67d38; background: rgb(0 0 0 / 0.25); }
 /* a switch: a brass-edged button, its bead ivory when on */
-body[data-theme] :is(#controls, .forte-drawer) .param:not([data-face]) > input[type=checkbox] { border-color: #0b0603; background: linear-gradient(#3a2a20, #1a100a); box-shadow: 0 0 0 1px #a67d38, 0 2px 2px 1px rgb(0 0 0 / 0.5); }
-body[data-theme] :is(#controls, .forte-drawer) .param:not([data-face]) > input[type=checkbox]:checked { box-shadow: 0 0 0 1px #d2a552, inset 0 1px 3px #000; }
-body[data-theme] :is(#controls, .forte-drawer) .param:not([data-face]) > input[type=checkbox]:checked::after { width: 9px; height: 9px; margin: -4.5px; background: radial-gradient(circle at 36% 28%, #fffdf6, #efe3c8 60%, #c4974a); box-shadow: 0 0 5px rgb(240 207 134 / 0.7); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox] { border-color: #0b0603; background: linear-gradient(#3a2a20, #1a100a); box-shadow: 0 0 0 1px #a67d38, 0 2px 2px 1px rgb(0 0 0 / 0.5); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked { box-shadow: 0 0 0 1px #d2a552, inset 0 1px 3px #000; }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked::after { width: 9px; height: 9px; margin: -4.5px; background: radial-gradient(circle at 36% 28%, #fffdf6, #efe3c8 60%, #c4974a); box-shadow: 0 0 5px rgb(240 207 134 / 0.7); }
 
 /* drawknobs and levers; knobs, pointers and switches of turned ebony and brass */
 body[data-theme] .param[data-face=drawknob] > label { width: 78px; height: 78px; padding: 0 3px; font: italic 600 11.5px/1.12 var(--serif); letter-spacing: -0.2px; border: 4px solid #24150b; box-shadow: 0 0 0 1px #0c0603, inset 0 0 0 1px #b98d43, 0 3px 5px rgb(0 0 0 / 0.7); }
