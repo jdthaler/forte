@@ -61,6 +61,7 @@ FORTE_EXPORT void clavier_pickup_x(int key, const double *P, double *out) { cons
 FORTE_EXPORT void clavier_pickup_mix(int sel, double *out) { const auto [a, b] = pickupMix(sel); out[0] = a; out[1] = b; }
 FORTE_EXPORT double clavier_pickup_weight(int n, double x, double L) { return pickupWeight(n, x, L); }
 FORTE_EXPORT double clavier_pressure_cents(int key, double F, const double *P) { return pressureCents(key, F, P); }
+FORTE_EXPORT double clavier_loss_sigma(double f, double D, double mu, double T, double EI) { return lossSigma(f, D, mu, T, EI); }
 FORTE_EXPORT double clavier_tone_response(double f, const double *P) { return toneResponse(f, P); }
 // releasedFreqs: how many (0 if the eigenproblem failed)
 FORTE_EXPORT int clavier_released_freqs(int key, const double *P, int count, double *out) { return releasedFreqs(key, P, count, out); }

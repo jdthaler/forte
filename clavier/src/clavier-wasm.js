@@ -74,7 +74,7 @@ export class ClavierWasmEngine extends Base {
 export const ready = () => ClavierWasmEngine.ready();
 
 // The model's functions the views and the tests call (clavier-model.cpp's stringDesign, keyModel,
-// releasedFreqs, pickupX, pickupMix, pickupWeight, pressureCents, toneResponse), computed by the
+// releasedFreqs, pickupX, pickupMix, pickupWeight, pressureCents, lossSigma, toneResponse), computed by the
 // WebAssembly, and the engine the page's slow motion runs.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x), params = nativeParams(BUILD), OUT = 256;
@@ -97,6 +97,7 @@ export async function wasmModel() {
     pickupMix(sel) { x.clavier_pickup_mix(PICKUPS.indexOf(sel), s.at + OUT); return Array.from(out(2)); }, // (−1: both, the default)
     pickupWeight: (n, X, L) => x.clavier_pickup_weight(n, X, L),
     pressureCents: (key, F, P) => x.clavier_pressure_cents(key, F, setP(P)),
+    lossSigma: (f, D, mu, T, EI) => x.clavier_loss_sigma(f, D, mu, T, EI),
     toneResponse: (f, P) => x.clavier_tone_response(f, setP(P)),
   };
   return model;
