@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './ring-instrument.js';
 import { PICKUP_SIGMA } from './ring-model.js';
@@ -106,10 +107,13 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   phaseHands.begin(ctx);
   const P = shell.P, r = model.ringOf(focus, P), N = (Math.max(0, performance.now() - injected) / 1000) * r.frev;
-  const cx = w / 2, cy = h / 2, sc = phaseHands.steady('sigma', Math.min(w, h) / (2 * (Math.max(kick, P.kick, 1) + 3.2)));
+  const reach = phaseHands.steady('sigma', Math.max(kick, P.kick, 1) + 3.2), quiet = { color: css('--muted') };
+  const F = frame(ctx, w, h, { equal: true, x: { lo: -reach, hi: reach, name: 'position x, in beam sizes', short: 'x', unit: 'σ', words: ['left', 'right'] }, y: { lo: -reach, hi: reach, name: 'angle x′, in the beam’s spread', short: 'x′', unit: 'σ′', words: ['heading left', 'heading right'] } });
+  const cx = F.X(0), cy = F.Y(0), sc = F.X(1) - cx;
   ctx.strokeStyle = css('--grid');
-  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+  ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.35;
   for (const rr of [1, 2, 3]) { ctx.beginPath(); ctx.arc(cx, cy, rr * sc, 0, 2 * Math.PI); ctx.stroke(); }
+  ctx.globalAlpha = 1;
   track(performance.now(), r, P);
   let mx = 0, my = 0;
   ctx.fillStyle = css('--accent');
@@ -122,10 +126,11 @@ animate(() => {
   mx /= parts.length; my /= parts.length;
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx + mx * sc, cy - my * sc, 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  if (injected > 0) ctx.fillText(`turn ${Math.floor(N)}`, 8, 14);
-  ctx.fillText('x / σ', w - 34, cy - 4);
+  say(ctx, { basic: 'the middle of the bunch', advanced: 'centroid' }, cx + mx * sc, cy - my * sc - 13, { align: 'center', color: css('--accent-2') });
+  if (injected > 0) say(ctx, { advanced: `turn ${Math.floor(N)}` }, F.box.l + 6, F.box.t + 13, quiet);
+  say(ctx, { advanced: 'rings: 1, 2, 3 σ' }, F.box.r - 4, F.box.b - 6, { align: 'right', ...quiet });
   phaseHands.handle({ x: cx + P.kick * sc, y: cy, params: ['kick'], cursor: 'ew-resize', set: (x) => ({ kick: (x - cx) / sc }) }); // where the next bunch is kicked to
+  F.read();
 }, $('#phase'));
 
 // The same particles from the side: where each is along the bunch, its head (the first to arrive) on
@@ -140,11 +145,11 @@ animate(() => {
   sideHands.begin(ctx);
   const P = shell.P, r = model.ringOf(focus, P), now = performance.now();
   track(now, r, P);
-  const cx = w / 2, cy = h / 2, sy = sideHands.steady('sigma', (h / 2 - 6) / (Math.max(kick, P.kick, 1) + 3)), sx = (w / 2 - 14) / 4;
-  ctx.strokeStyle = css('--grid');
-  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy);
-  for (let t = -4; t <= 4; t++) { ctx.moveTo(cx - t * sx, cy - 4); ctx.lineTo(cx - t * sx, cy + 4); }
-  ctx.stroke();
+  // (the head arrives first: later is to the left)
+  const reach = sideHands.steady('sigma', Math.max(kick, P.kick, 1) + 3);
+  const F = frame(ctx, w, h, { x: { lo: 4.3, hi: -4.3, name: 'arrival, late (+) or early (−), in bunch lengths', short: 'arrival', unit: 'σ_t', words: ['the tail', 'the head'] }, y: { lo: -reach, hi: reach, name: 'position x', unit: 'σ', words: ['left', 'right'] } });
+  const cx = F.X(0), cy = F.Y(0), sy = cy - F.Y(1), sx = F.X(-1) - cx;
+  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(F.box.l, cy); ctx.lineTo(F.box.r, cy); ctx.stroke();
   let mean = 0;
   const slices = Array.from({ length: 33 }, () => ({ n: 0, x: 0 })); // a quarter of a bunch length each, from −4 to 4
   ctx.globalAlpha = 0.85;
@@ -168,38 +173,41 @@ animate(() => {
   }
   ctx.stroke();
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
-  ctx.beginPath(); ctx.moveTo(8, cy - mean * sy); ctx.lineTo(w - 8, cy - mean * sy); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText('tail', 8, h - 6); ctx.fillText('x / σ', 8, 14);
-  ctx.textAlign = 'right'; ctx.fillText('head →', w - 8, h - 6); ctx.textAlign = 'left';
+  ctx.beginPath(); ctx.moveTo(F.box.l, cy - mean * sy); ctx.lineTo(F.box.r, cy - mean * sy); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+  say(ctx, { basic: 'dashed: what the pickup feels', advanced: 'dashed: the centroid ⟨x⟩' }, F.box.l + 6, F.box.t + 13, { color: css('--accent-2') });
+  F.read();
   const since = ((now - injected) / 1000) * r.fsyn;
   $('#side-read').textContent = injected > 0 && since < 99.95 ? `${since.toFixed(1)} synchrotron periods` : '';
   sideHands.handle({ x: cx - P.phase * sx, y: cy - P.kick * sy, params: ['kick', 'phase'], set: (x, y) => ({ kick: (cy - y) / sy, phase: (cx - x) / sx }) }); // where the next bunch goes in
 }, $('#side'));
 
+const bpmTools = viewTools($('#bpm'), { span: { label: 'Shown', options: { n100: '100 turns', s2: '2 s' }, value: 's2' } });
 // The pickup's reading on every turn since the last note (the last two seconds of it), and the
 // model's envelope ±|x̄|.
 animate(() => {
   const { ctx, w, h } = fit($('#bpm'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, r = model.ringOf(focus, P), now = Math.max(0, performance.now() - injected) / 1000;
-  const span = 2, t0 = Math.max(0, now - span), cy = h / 2, sc = (h / 2 - 10) / Math.max(kick, 0.5);
-  const X = (t) => 6 + ((w - 12) * (t - t0)) / span;
+  const turns = viewLevel() === 2 && bpmTools.span === 'n100', span = turns ? 100 / r.frev : 2, t0 = Math.max(0, now - span), most = 1.08 * Math.max(kick, 0.5);
+  const F = frame(ctx, w, h, { x: { lo: turns ? Math.floor(t0 * r.frev) : t0, hi: turns ? Math.floor(t0 * r.frev) + 100 : t0 + span, name: turns ? 'turn' : 'time since the kick', short: 'time', unit: turns ? '' : 's', ...(turns ? { format: (v) => v.toFixed(0) } : {}), words: ['the kick', 'later'] }, y: { lo: -most, hi: most, name: 'mean position ⟨x⟩', short: '⟨x⟩', unit: 'σ', words: ['left', 'right'] } });
+  const { l, r: right, t: top, b: floor } = F.box, cy = F.Y(0), sc = cy - F.Y(1), X = (t) => l + ((right - l) * (t - t0)) / span;
   ctx.strokeStyle = css('--grid');
-  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-  for (let k = Math.ceil(t0 * r.fsyn); k / r.fsyn < t0 + span; k++) { const x = X(k / r.fsyn); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); } // synchrotron periods
-  if (!(kick > 0) || now > 60) return;
+  ctx.beginPath(); ctx.moveTo(l, cy); ctx.lineTo(right, cy); ctx.stroke();
+  ctx.strokeStyle = css('--accent-2'); ctx.globalAlpha = 0.35; ctx.setLineDash([2, 4]);
+  for (let k = Math.max(1, Math.ceil(t0 * r.fsyn)); k / r.fsyn < t0 + span; k++) { const x = X(k / r.fsyn); ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, floor); ctx.stroke(); } // synchrotron periods
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  if (!(kick > 0) || now > 60) { F.read(); return; }
   ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.18; ctx.beginPath();
   const cols = Math.max(2, Math.floor(w / 2)), env = [];
   for (let i = 0; i <= cols; i++) { const t = t0 + (span * i) / cols; env.push(t <= now ? model.centroid(t * r.frev, focus, P, kick).env : 0); }
-  env.forEach((v, i) => { const x = 6 + ((w - 12) * i) / cols; if (i) ctx.lineTo(x, cy - v * sc); else ctx.moveTo(x, cy - v * sc); });
-  for (let i = cols; i >= 0; i--) ctx.lineTo(6 + ((w - 12) * i) / cols, cy + env[i] * sc);
+  env.forEach((v, i) => { const x = l + ((right - l) * i) / cols; if (i) ctx.lineTo(x, cy - v * sc); else ctx.moveTo(x, cy - v * sc); });
+  for (let i = cols; i >= 0; i--) ctx.lineTo(l + ((right - l) * i) / cols, cy + env[i] * sc);
   ctx.fill(); ctx.globalAlpha = 1;
   ctx.fillStyle = css('--accent');
   const n0 = Math.ceil(t0 * r.frev), n1 = Math.floor(now * r.frev), step = Math.max(1, Math.floor((n1 - n0) / 4000));
   for (let n = n0; n <= n1; n += step) { const c = model.centroid(n, focus, P, kick); ctx.fillRect(X(n / r.frev) - 1, cy - c.x * sc - 1, 2, 2); }
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText(`${now.toFixed(2)} s · lines: synchrotron periods`, 8, 14);
+  say(ctx, { basic: 'one dot for each time round', advanced: `dotted: synchrotron periods, ${(1000 / r.fsyn).toFixed(0)} ms` }, l + 6, top + 13, { color: css('--muted') });
+  F.read();
 }, $('#bpm'));
 
 update();

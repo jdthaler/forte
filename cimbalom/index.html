@@ -58,26 +58,26 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Strings and hammer">
-          <div class="card-head"><h2>The strings of <b id="course-key">C4</b></h2><span class="muted" id="course-read">play a key</span></div>
+          <div class="card-head"><h2>The strings of <b id="course-key">C4</b></h2><span class="plain-line">a small hammer hits the strings</span><span class="muted" id="course-read">play a key</span></div>
           <canvas id="strings"></canvas>
           <div class="legend"><span><i style="background:var(--accent)"></i>the struck side</span><span><i style="background:var(--accent-2)"></i>the far side of the bridge</span><span><i style="background:#e8e2d0"></i>the hammer’s head</span></div>
           <div class="caption">One string of the last key’s course as it moves now, its swing magnified, between its bridges, and the hammer where it lands. On the hammered dulcimer the treble bridge divides the string 2 : 3 and the far side rings along, a fifth away. The bar under the string turns red while the dampers are on it. Drag the hammer’s ring along the string to strike it elsewhere.</div>
         </div>
         <div class="card" data-perform data-view="Decay">
-          <div class="card-head"><h2>How the note dies away</h2><span class="muted" id="decay-read"></span></div>
+          <div class="card-head"><h2>How the note dies away</h2><span class="plain-line">it rings long after the stroke</span><span class="muted" id="decay-read"></span></div>
           <canvas id="decay"></canvas>
           <div class="caption">The last key’s force on the bridge, in decibels, over the last eight seconds. Its strings start in step and drain into the bridge together, fast; as their small mistuning pulls them apart they stop driving it together, and the sound falls slower or beats. Perfect unisons give one straight line; a wide spread gives beats.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="From the player’s seat">
-          <div class="card-head"><h2>From the player’s seat</h2><span class="muted" id="map-read"></span></div>
+          <div class="card-head"><h2>From the player’s seat</h2><span class="plain-line">every string: tap one to play it</span><span class="muted" id="map-read"></span></div>
           <canvas id="map"></canvas>
           <div class="legend"><span><i style="background:#d08a4e"></i>copper-wound</span><span><i style="background:#c3d0da"></i>steel</span></div>
           <div class="caption">Every course of strings where the player finds it, the bass nearest. There is no row of keys here: on the cimbalom the low notes come from the left bridge and the right in turn, and farther off one string gives two notes, a fifth or so apart across a bridge (C4 and G4 are the two parts of one string), or even three. The dulcimer’s treble strings are divided the same way. A string lights as it is struck, and faintly when it only rings along with others. Tap a string to play it.</div>
         </div>
         <div class="card" data-view="Hammer contact">
-          <div class="card-head"><h2>The last stroke</h2><span class="muted" id="contact-read"></span></div>
+          <div class="card-head"><h2>The last stroke</h2><span class="plain-line">hammer and string, a tiny moment</span><span class="muted" id="contact-read"></span></div>
           <canvas id="contact"></canvas>
           <div class="caption">The force between the hammer and the strings, against time. Cotton stays on a millisecond or more and rises gently, so it leaves the upper partials out; bare wood jumps at once. A light hammer is thrown back early, often by the wave that returns from the near bridge, and a whippy stick can drive the head back for a second blow.</div>
         </div>
