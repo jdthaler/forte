@@ -894,8 +894,8 @@ if the committed WebAssembly isn't what the source builds. Once the port is done
 Add the instrument to `shared/registry.js` with `ready: true, version: '0.1.0'` and the
 AU code from its descriptor (`plugin: { code }`, which then leaves the descriptor)
 in one of the five sections (`phenomena` for physical phenomena, `devices` for the apparatus
-physicists build to study them, `experimental`, `electric` or `traditional`), after the other
-ready ones in it, with `version: '0.1.0'`. Put the words people might look for it by, such as what sounds in it,
+physicists build to study them, `experimental`, `electric` or `traditional`), in the place it earns there: the most striking or best
+known come first, and the README's table has the same order. Put the words people might look for it by, such as what sounds in it,
 in `ALSO` (`shared/search.js`). Give it the `theme` of what it is made of ("The themes", above), and its page
 the same: the template's is `electric`, in its `<body>` and its last stylesheet. Then add a note to `changes/` with a
 `### <Name> (new)` section, which becomes its `CHANGELOG.md` entry when it is released. The landing page (its tabs and search) and
