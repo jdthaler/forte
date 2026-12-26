@@ -1,5 +1,5 @@
-// search.js — the front page's search and filters (landing.js), over the registry: which
-// instruments a query and the chosen filter options match, and where to mark what matched.
+// search.js — the front page's search (landing.js), over the registry: which instruments a query
+// matches, and where to mark what matched.
 //
 // A query matches an instrument when each of its words starts a word somewhere in the
 // instrument's name, what it is after, its tagline, its physics, its section or the other words
@@ -7,16 +7,17 @@
 // Tine Piano, "theremin" the Ondes Martenot). A word of four letters or more
 // that starts no word of any instrument is taken as a typing slip (correct): it stands for the
 // word starts one letter away (two from nine letters on), a letter wrong, missing, extra or two
-// swapped ("harpsicord", "vibrophone", "schroedinger"). The chosen options match when the
-// instrument has one of each filter's chosen options (none chosen: any).
+// swapped ("harpsicord", "vibrophone", "schroedinger").
 
-import { SECTIONS, FILTERS } from './registry.js';
+import { SECTIONS } from './registry.js';
 
-// The text a card shows, and so marks: the name, what it is after, the tagline, the physics.
+// The text a card marks: the name, the tagline, and what it is after and the physics, which show
+// only where a word is found in them.
 export const FIELDS = ['name', 'after', 'tagline', 'physics'];
 
 // What else people type for an instrument, which its card doesn't say: other names, what it is
-// close to where Forte hasn't the thing itself, where it is heard, what its physics is known for.
+// close to where Forte hasn't the thing itself, where it is heard, what its physics is known for,
+// and what sounds in it (strings, air, circuits, particles, or something out in space).
 export const ALSO = {
   piano: 'grand piano, acoustic piano',
   harpsichord: 'baroque, guitar',
@@ -28,7 +29,7 @@ export const ALSO = {
   kalimba: 'thumb piano, music box',
   steelpan: 'steel drums, Caribbean',
   hydraulis: 'Roman, ancient, Greek',
-  brass: 'horn, tuba, cornet, wind',
+  brass: 'horn, tuba, cornet, wind, air',
   drums: 'kettledrums, percussion, Indian',
   marimba: 'mallets, percussion, balafon',
   gamelan: 'Indonesia, gongs, percussion',
@@ -37,42 +38,49 @@ export const ALSO = {
   tubular: 'church bells, percussion',
   fortepiano: 'Beethoven, Haydn, period piano',
   grand: 'electric piano',
-  organ: 'jazz, gospel, rock, electric organ',
+  organ: 'jazz, gospel, rock, electric organ, circuits',
   tines: 'electric piano, jazz',
   reeds: 'electric piano, soul',
-  clavier: 'funk, guitar',
+  clavier: 'funk, guitar, strings',
   pianet: 'electric piano',
   trautonium: 'synthesizer, theremin',
-  telharmonium: 'synthesizer',
+  telharmonium: 'synthesizer, circuits',
   resonator: 'EBow, sustainer',
-  ondes: 'theremin, Messiaen, synthesizer',
+  ondes: 'theremin, Messiaen, synthesizer, circuits',
   bowed: 'violin, cello, string orchestra, fiddle',
   glass: 'wine glasses, singing bowl, glass harmonica',
   hurdygurdy: 'fiddle, violin, bagpipes, folk, medieval',
   calliope: 'circus, steamboat',
-  voice: 'choir, vocal, vowels, speech, soprano',
+  voice: 'choir, vocal, vowels, speech, soprano, air',
   gongs: 'cymbal, tam-tam, percussion',
-  blackhole: 'gravitational waves, LIGO, relativity, astronomy',
-  quantum: 'atom',
-  stars: 'astronomy, astrophysics',
+  blackhole: 'gravitational waves, LIGO, relativity, astronomy, space',
+  quantum: 'atom, particles',
+  stars: 'astronomy, astrophysics, space',
   windharp: 'aeolian harp',
-  ring: 'synchrotron, particle accelerator',
-  cavity: 'particle accelerator, collider',
-  showers: 'LHC, particle physics, detector',
-  whistlers: 'lightning, magnetosphere, radio',
-  universe: 'big bang, cosmology, cosmic microwave background, CMB',
-  hydrogen: 'atom, spectroscopy',
-  project8: 'neutrino, tritium',
-  abracadabra: 'dark matter, axion',
-  tess: 'exoplanets, astronomy',
-  cuore: 'neutrino, double beta decay',
-  ionchain: 'quantum computer, trapped ions',
+  ring: 'synchrotron, particle accelerator, particles',
+  cavity: 'particle accelerator, collider, circuits',
+  showers: 'LHC, particle physics, detector, particles',
+  whistlers: 'lightning, magnetosphere, radio, space',
+  universe: 'big bang, cosmology, cosmic microwave background, CMB, space',
+  hydrogen: 'atom, spectroscopy, particles',
+  project8: 'neutrino, tritium, particles',
+  abracadabra: 'dark matter, axion, particles',
+  tess: 'exoplanets, astronomy, space',
+  cuore: 'neutrino, double beta decay, particles',
+  ionchain: 'quantum computer, trapped ions, particles',
   chladni: 'sand, violin plate',
-  planets: 'earthquake, seismology, Moon, Mars',
-  pulsars: 'neutron stars, astronomy',
-  nmr: 'MRI, magnetic resonance',
-  breitwigner: 'Higgs boson, particle physics',
-  '2dcft': 'string theory, conformal bootstrap, critical phenomena, statistical mechanics',
+  planets: 'earthquake, seismology, Moon, Mars, space',
+  pulsars: 'neutron stars, astronomy, space',
+  nmr: 'MRI, magnetic resonance, particles',
+  breitwigner: 'Higgs boson, particle physics, particles',
+  '2dcft': 'string theory, conformal bootstrap, critical phenomena, statistical mechanics, particles',
+  regal: 'air',
+  cellulophone: 'circuits',
+  pyrophone: 'air',
+  arc: 'circuits',
+  huygens: 'circuits',
+  bubbles: 'air',
+  dunes: 'particles',
 };
 
 // Lower case, accents off, every character that is no letter or digit a space. `at[j]` is where
@@ -124,12 +132,8 @@ function haystack(i) {
   return looked.get(i);
 }
 
-// Does instrument i match the query's words and the chosen options (filter id → Set of option ids)?
-export function matches(i, ws, chosen = new Map()) {
-  for (const f of FILTERS) {
-    const set = chosen.get(f.id);
-    if (set?.size && !set.has(i[f.id])) return false;
-  }
+// Does instrument i match the query's words?
+export function matches(i, ws) {
   const hay = haystack(i);
   return ws.every((w) => (Array.isArray(w) ? w : [w]).some((v) => hay.includes(` ${v}`)));
 }

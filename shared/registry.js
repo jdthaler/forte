@@ -20,37 +20,18 @@ export const FORTE_VERSION = '0.63.0';
 // instrument's settings from there, as it was left on its own page).
 export const paramsStore = (id) => `forte/${id}/params/v1`;
 
+// What only Forte has comes first (Jesse, 2026-12-26), on the front page and in every page's menu.
 export const SECTIONS = [
-  { id: 'traditional', title: 'Traditional instruments', short: 'Traditional',
-    blurb: 'Acoustic keyboards of strings, pipes, reeds and bars, rebuilt from their physics with every mechanism exposed as a knob.' },
-  { id: 'electric', title: 'Electric instruments', short: 'Electric',
-    blurb: 'Pianos and organs that vibrate metal and listen to it with pickups: tonewheels, tines, reeds, strings and sticky pads, with their electronics modelled too.' },
-  { id: 'experimental', title: 'Experiments from history', short: 'Experimental',
-    blurb: 'Inventions that came and went: strings bowed by wheels, singing glass, flames in tubes, an arc lamp that sings and a voice.' },
   { id: 'phenomena', title: 'Physical phenomena', short: 'Phenomena',
     blurb: 'Keyboards made of phenomena rather than mechanisms: synchronising oscillators, nonlinear plates, black holes, wavefunctions, bubbles, chirping springs, stars, strings sung by the wind, lightning’s whistlers, the early universe’s sound and the ringing of whole planets, each played from the keys. Several have been modelled or sonified before; see the prior art and credits.' },
   { id: 'devices', title: 'Devices built to study physics', short: 'Devices',
     blurb: 'Keyboards made of the apparatus physicists build to study nature: an accelerator’s storage ring and its RF cavities, a collider’s calorimeter crystals, the trap that weighs the neutrino and the magnet that listens for dark matter, each heard through the pickups and antennas that read it out.' },
-];
-
-// The front page's filters, besides the sections: each instrument names one option of each
-// (`vibrates` and `notes`), and the landing page builds its chips from this list.
-// `notes` is how a held note behaves: 'ring' if it dies away while the key is still down (struck,
-// plucked, kicked: a held middle C more than 10 dB down after five seconds at the defaults),
-// 'hold' if it lasts as long as the key (blown, bowed, driven).
-export const FILTERS = [
-  { id: 'vibrates', label: 'What sounds', options: [
-    { id: 'strings', label: 'Strings', title: 'Struck, plucked, bowed and wind-blown strings' },
-    { id: 'solids', label: 'Bars & bells', title: 'Bars, tines, reeds, springs, plates, drumheads, glass and bells' },
-    { id: 'air', label: 'Air', title: 'Pipes, free reeds, flames and bubbles' },
-    { id: 'circuits', label: 'Circuits', title: 'Tonewheels, neon lamps, an electric arc, coupled oscillators and RF cavities' },
-    { id: 'space', label: 'Space', title: 'Black holes, stars, planets, the magnetosphere and the early universe' },
-    { id: 'matter', label: 'Particles', title: 'Atoms, electrons, particle beams, cold crystals and dark matter' },
-  ] },
-  { id: 'notes', label: 'Notes', options: [
-    { id: 'ring', label: 'Ring out', title: 'Struck or plucked: each note dies away, even while its key is held' },
-    { id: 'hold', label: 'Sustain', title: 'Blown, bowed or driven: each note lasts as long as its key is held' },
-  ] },
+  { id: 'experimental', title: 'Experiments from history', short: 'Experimental',
+    blurb: 'Inventions that came and went: strings bowed by wheels, singing glass, flames in tubes, an arc lamp that sings and a voice.' },
+  { id: 'electric', title: 'Electric instruments', short: 'Electric',
+    blurb: 'Pianos and organs that vibrate metal and listen to it with pickups: tonewheels, tines, reeds, strings and sticky pads, with their electronics modelled too.' },
+  { id: 'traditional', title: 'Traditional instruments', short: 'Traditional',
+    blurb: 'Acoustic keyboards of strings, pipes, reeds and bars, rebuilt from their physics with every mechanism exposed as a knob.' },
 ];
 
 // The front page's Start here row: a few instruments for a first visit, easy to like and far apart
@@ -76,7 +57,6 @@ export const INSTRUMENTS = [
     after: 'the concert grand',
     tagline: 'Stiff strings, felt hammers and a shared bridge — then swap the strings for square bars, triangular bars or twisting ribbons.',
     physics: 'Modal strings · nonlinear hammers · torsion',
-    vibrates: 'strings', notes: 'ring',
     accent: '#5aa9ff',
   },
   {
@@ -85,7 +65,6 @@ export const INSTRUMENTS = [
     after: 'the Flemish double-manual harpsichord and virginals (Ruckers, 1600s), and Bach’s gut-strung lute-harpsichord',
     tagline: 'A quill bends, slips off the string and plucks it; stops change where and how it plucks.',
     physics: 'Plectrum contact and release · plucked stiff strings',
-    vibrates: 'strings', notes: 'ring',
     accent: '#f4d39b',
   },
   {
@@ -94,7 +73,6 @@ export const INSTRUMENTS = [
     after: 'the Baroque pipe organ',
     tagline: 'Air jets flutter against the pipe mouths: each note starts with a chiff, overblows when pushed, and sags when the wind runs short.',
     physics: 'Jet–edge feedback · flue pipes · shared wind',
-    vibrates: 'air', notes: 'hold',
     accent: '#9fb4ff',
   },
   {
@@ -103,7 +81,6 @@ export const INSTRUMENTS = [
     after: 'the harmonium and the accordion',
     tagline: 'Brass reeds driven by the airflow they choke; paired reeds tuned a little apart give the musette shimmer.',
     physics: 'Self-excited free reeds · bellows pressure',
-    vibrates: 'air', notes: 'hold',
     accent: '#ff9fb0',
   },
   {
@@ -112,7 +89,6 @@ export const INSTRUMENTS = [
     after: 'the Deagan vibraharp (1927)',
     tagline: 'Undercut aluminium bars over tuned tubes, with motor-driven discs that open and close the resonators.',
     physics: 'Tuned bars · coupled resonators · rotating valves',
-    vibrates: 'solids', notes: 'ring',
     accent: '#5fd0c8',
   },
   {
@@ -121,7 +97,6 @@ export const INSTRUMENTS = [
     after: 'the Flemish carillon (Hemony bells, 1650s)',
     tagline: 'Bronze bells tuned partial by partial; the note you hear, the strike note, is a virtual pitch made by partials an octave and more above it.',
     physics: 'Bell modes by finite elements · Hertz clapper · virtual pitch',
-    vibrates: 'solids', notes: 'ring',
     accent: '#d9b45f',
   },
   {
@@ -130,7 +105,6 @@ export const INSTRUMENTS = [
     after: 'the Mustel celesta (Paris, 1886)',
     tagline: 'Felt hammers strike thin steel bars, each over a wooden box tuned to it: the bell-like sugar-plum sound.',
     physics: 'Timoshenko bars · bar–box air coupling · felt hammers',
-    vibrates: 'solids', notes: 'ring',
     accent: '#b9a4ff',
   },
   {
@@ -139,7 +113,6 @@ export const INSTRUMENTS = [
     after: 'the African mbira and Hugh Tracey’s kalimba (1950s)',
     tagline: 'Steel tines clamped behind a bridge and plucked by the thumbs, over a wooden box whose sound hole a finger can cover.',
     physics: 'Clamped–supported–free beams · Helmholtz box · rattling caps',
-    vibrates: 'solids', notes: 'ring',
     accent: '#d9a066',
   },
   {
@@ -148,7 +121,6 @@ export const INSTRUMENTS = [
     after: 'the Trinidad steelpan (1940s)',
     tagline: 'Domed note areas sunk into an oil drum, hammered until octave and twelfth ring true; struck hard, the dome pumps the octave out of the fundamental.',
     physics: 'Tuned shallow shells · 1 : 2 : 3 internal resonance · coupled notes',
-    vibrates: 'solids', notes: 'ring',
     accent: '#ffb347',
   },
   {
@@ -157,7 +129,6 @@ export const INSTRUMENTS = [
     after: "Ctesibius’s water organ (3rd century BC), and the organs of Dion and Aquincum",
     tagline: 'The first keyboard: hand pumps fill a bowl standing in water, whose weight holds the wind steady, while the pump strokes and the water’s bounce still make it breathe.',
     physics: 'Hydrostatic wind regulator · water bouncing on the air · flue pipes on slides',
-    vibrates: 'air', notes: 'hold',
     accent: '#c9a46a',
   },
   {
@@ -166,12 +137,10 @@ export const INSTRUMENTS = [
     after: 'the Renaissance reed organ of Praetorius and of Charon in Monteverdi’s Orfeo',
     tagline: 'Brass tongues beat on their shallots under short resonators, blown from two hand-worked wedge bellows: the tongue sets the pitch, so the wind gives, sinks and shakes in every chord.',
     physics: 'Beating reeds · short resonators · wedge bellows and a tremulant',
-    vibrates: 'air', notes: 'hold',
     accent: '#d9a441',
   },
   {
     id: 'clavichord', name: 'Clavichord', section: 'traditional', ready: true, version: '0.4.0', trim: 3.5,
-    vibrates: 'strings', notes: 'ring',
     plugin: { code: 'Clvd', ready: true },
     after: 'the German clavichord of C. P. E. Bach’s day (18th century)',
     tagline: 'A brass tangent strikes the strings and stays on them, holding the note for as long as the finger does: press harder and it goes sharp, rock the finger and it sings with a vibrato.',
@@ -184,7 +153,6 @@ export const INSTRUMENTS = [
     after: 'the tenor trombone, the trumpet and the flugelhorn',
     tagline: 'A player’s lips buzz into a mouthpiece and a bore of travelling waves: play loud and the wave steepens into a shock on its way down the tubing, which is where brass gets its blare.',
     physics: 'Lip reed · bore and bell as travelling waves · nonlinear steepening into shocks',
-    vibrates: 'air', notes: 'hold',
     accent: '#e8b23a',
   },
   {
@@ -192,7 +160,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Drum', ready: true },
     tagline: 'Every key a drumhead: a timpani whose kettle and air pull its Bessel modes into a near-harmonic series, or a tabla whose black syahi patch does the same, as Raman found. Press into the bayan to make it swoop.',
     physics: 'Circular membranes · air loading and radiation · kettle air · loaded membranes (Raman) · felt and finger contact',
-    vibrates: 'solids', notes: 'ring',
     accent: '#d9874a',
   },
   {
@@ -201,7 +168,6 @@ export const INSTRUMENTS = [
     after: 'the concert marimba and the orchestral xylophone',
     tagline: 'Rosewood bars, undercut so their partials land on a chord (1 : 4 : 10 for the marimba, a twelfth for the xylophone), over stopped tubes that drink the sound out of them. Roll a held note to sustain it.',
     physics: 'Undercut wooden bars by finite elements · quarter-wave resonators and their second mode · mallet contact',
-    vibrates: 'solids', notes: 'ring',
     accent: '#c8784a',
   },
   {
@@ -210,7 +176,6 @@ export const INSTRUMENTS = [
     after: 'the gamelan of Java and Bali',
     tagline: 'Bronze bars over bamboo tubes and bossed gongs, in pélog and sléndro; in Bali every bar has a partner tuned a few hertz away, so each note shimmers as the pair beats.',
     physics: 'Timoshenko bars · tube resonators · bossed gongs whose curvature beats · paired tuning (ombak)',
-    vibrates: 'solids', notes: 'ring',
     accent: '#e0a43c',
   },
   {
@@ -219,7 +184,6 @@ export const INSTRUMENTS = [
     after: 'Schunda’s concert cimbalom (Budapest, 1874) and the hammered dulcimer',
     tagline: 'Courses of four strings struck by hammers thrown from the player’s hands: their slight mistuning makes each note bloom and fade in two stages, and on the dulcimer the bridge splits each string into two notes a fifth apart.',
     physics: 'Hand-held hammers · unison strings coupled at the bridge (Weinreich) · divided strings · damper bar and sympathetic strings',
-    vibrates: 'strings', notes: 'ring',
     accent: '#e0955a',
   },
   {
@@ -228,7 +192,6 @@ export const INSTRUMENTS = [
     after: 'the singing saw of vaudeville and folk players',
     tagline: 'A steel blade bent into an S and bowed on its edge: the note is a wave trapped where the bend turns over, so it rings on untouched by the hands, and bending the blade slides it.',
     physics: 'Curved thin shell · a mode trapped at the inflection · tunnelling to the hands · bow stick and slip',
-    vibrates: 'solids', notes: 'hold',
     accent: '#9cc8e8',
   },
   {
@@ -237,7 +200,6 @@ export const INSTRUMENTS = [
     after: 'orchestral chimes',
     tagline: 'Brass tubes hung from a frame and struck on their caps. The pitch you hear is played by no mode of the tube: it is the note whose harmonics modes 4, 5 and 6 nearly are, an octave below the fourth.',
     physics: 'Timoshenko tubes with a capped end · Hertzian mallet · line-dipole radiation · virtual pitch',
-    vibrates: 'solids', notes: 'ring',
     accent: '#e8cf7a',
   },
   {
@@ -246,7 +208,6 @@ export const INSTRUMENTS = [
     after: 'the Viennese fortepiano of Anton Walter, Mozart’s piano (about 1790)',
     tagline: 'Light hammers covered in leather strike thin brass and iron strings on a thin soundboard: a quick, clear, speaking tone. A knee lever slides a strip of cloth between hammers and strings.',
     physics: 'Hysteretic leather hammers · cloth in series (moderator) · stiff strings on a plate soundboard',
-    vibrates: 'strings', notes: 'ring',
     accent: '#d9a35b',
   },
   {
@@ -255,7 +216,6 @@ export const INSTRUMENTS = [
     after: 'the Yamaha CP-70',
     tagline: 'A real piano action with no soundboard: piezo pickups under the bridge hear the strings directly.',
     physics: 'Bridge force · piezoelectric pickup',
-    vibrates: 'strings', notes: 'ring',
     accent: '#7fb2ff',
   },
   {
@@ -264,7 +224,6 @@ export const INSTRUMENTS = [
     after: 'the Hammond B-3 and Leslie',
     tagline: '91 spinning gear-driven wheels, bouncing key contacts, a scanner on an LC delay line and a rotating Doppler horn.',
     physics: 'Gear ratios · shared wheels · Doppler',
-    vibrates: 'circuits', notes: 'hold',
     accent: '#f0b35a',
   },
   {
@@ -273,7 +232,6 @@ export const INSTRUMENTS = [
     after: 'the Fender Rhodes',
     tagline: 'Each key an asymmetric tuning fork of steel tine and brass bar, heard through a nonlinear magnetic pickup.',
     physics: 'Coupled cantilevers · pickup nonlinearity',
-    vibrates: 'solids', notes: 'ring',
     accent: '#ef5a4a',
   },
   {
@@ -282,7 +240,6 @@ export const INSTRUMENTS = [
     after: 'the Wurlitzer 200A',
     tagline: 'Struck steel reeds tuned with solder, sensed as one plate of a charged capacitor.',
     physics: 'Cantilever reeds · electrostatic pickup',
-    vibrates: 'solids', notes: 'ring',
     accent: '#e8a0c8',
   },
   {
@@ -291,7 +248,6 @@ export const INSTRUMENTS = [
     after: 'the Hohner Clavinet',
     tagline: 'A rubber tangent pins the string to an anvil; two magnetic pickups comb-filter the twang.',
     physics: 'Impact on an anvil · pickup position',
-    vibrates: 'strings', notes: 'ring',
     accent: '#c6e36a',
   },
   {
@@ -300,7 +256,6 @@ export const INSTRUMENTS = [
     after: 'the Hohner Pianet',
     tagline: 'No hammers at all: tacky pads grab each reed and let it go.',
     physics: 'Adhesion and release · reed pickup',
-    vibrates: 'solids', notes: 'ring',
     accent: '#ffcf70',
   },
   {
@@ -309,7 +264,6 @@ export const INSTRUMENTS = [
     after: 'Friedrich Trautwein’s Trautonium (1930) and Oskar Sala’s Mixtur-Trautonium',
     tagline: 'A neon lamp flashing as its capacitor charges through a wire pressed onto a rail: the finger slides the pitch, lamps that fire on every n-th flash add the subharmonics, and every flash rings fixed resonant circuits like a voice’s formants.',
     physics: 'Neon relaxation oscillator · pulse-synchronised frequency dividers · shock-excited resonant circuits',
-    vibrates: 'circuits', notes: 'hold',
     accent: '#7ee0ff',
   },
   {
@@ -318,7 +272,6 @@ export const INSTRUMENTS = [
     after: 'Thaddeus Cahill’s Telharmonium (1906), the electric music plant on Broadway',
     tagline: 'Alternators on twelve geared shafts make every note and its harmonics, stops mix them on shared buses that rob one another, and telephone lines carry the music to receivers with paper horns.',
     physics: 'Inductor alternators · relay switching transients · robbing buses · telegrapher’s line · magnetic receiver',
-    vibrates: 'circuits', notes: 'hold',
     accent: '#e9b860',
   },
   {
@@ -327,13 +280,11 @@ export const INSTRUMENTS = [
     after: 'Andrew McPherson’s Magnetic Resonator Piano (2009)',
     tagline: 'An electromagnet over every string of a grand piano, fed from a pickup on the soundboard through a phase-locked loop: notes swell out of silence, sustain while the key is held, and sing a single harmonic.',
     physics: 'Electromagnetic string actuation · phase-locked feedback · coupled unison strings',
-    vibrates: 'strings', notes: 'hold',
     accent: '#e8b25c',
   },
   {
     id: 'ondes', name: 'Ondes Martenot', section: 'electric', ready: true, version: '0.4.0', trim: -4.5,
     plugin: { code: 'Onde', ready: true },
-    vibrates: 'circuits', notes: 'hold',
     after: 'Maurice Martenot’s ondes musicales (1928), with its keyboard, ribbon and diffuseurs',
     tagline: 'Two radio-frequency oscillators beating together, pulling on each other as they near: a keyboard and a ribbon for the pitch, a powder-filled key for the loudness, timbre switches, and loudspeakers with springs, a tam-tam and sympathetic strings.',
     physics: 'Heterodyne oscillators with injection pulling (Adler) · powder-resistance intensity key · spring, tam-tam and string diffuseurs',
@@ -342,7 +293,6 @@ export const INSTRUMENTS = [
   {
     id: 'cellulophone', name: 'Cellulophone', section: 'electric', ready: true, version: '0.5.0', trim: -7,
     plugin: { code: 'Cell', ready: true },
-    vibrates: 'circuits', notes: 'hold',
     after: 'Pierre Toulon’s Cellulophone (Paris, 1927), the photoelectric organ',
     tagline: 'A lamp shines through discs of slots turning on one motor, one disc an octave and one ring of slots a note; drawn screens in the windows shape the light into a flute, a clarinet or a horn, and a photocell turns it into sound.',
     physics: 'Optical tone wheels with whole-slot tuning · screens as waveforms, averaged by the slot · photoelectric cells (potassium or selenium) · lamp flicker',
@@ -354,7 +304,6 @@ export const INSTRUMENTS = [
     after: "Leonardo da Vinci’s design (1488)",
     tagline: 'Rosined wheels bow the strings while you hold the keys: stick–slip friction, from scratch.',
     physics: 'Friction · Helmholtz motion',
-    vibrates: 'strings', notes: 'hold',
     accent: '#d79a62',
   },
   {
@@ -363,7 +312,6 @@ export const INSTRUMENTS = [
     after: "Benjamin Franklin’s armonica (1761)",
     tagline: 'Wet fingers on spinning glass bowls: stick–slip friction drives the shell modes, and rotation makes the doublets warble.',
     physics: 'Shell modes · friction · fluid loading',
-    vibrates: 'solids', notes: 'hold',
     accent: '#9fe7ff',
   },
   {
@@ -372,7 +320,6 @@ export const INSTRUMENTS = [
     after: "Ernst Chladni’s clavicylinder (1800)",
     tagline: 'Iron bars pressed by their keys against a turning wet glass cylinder: cloth sticks and slips on the glass and keeps each bar singing as long as the key is down.',
     physics: 'Free–free bars · friction · regulation',
-    vibrates: 'solids', notes: 'hold',
     accent: '#9fd8c4',
   },
   {
@@ -381,7 +328,6 @@ export const INSTRUMENTS = [
     after: 'the French vielle à roue (18th century), in G/C',
     tagline: 'A cranked, rosined wheel bows the melody strings and the drones; turn it faster and the trompette lifts its loose bridge, the chien, which buzzes on the soundboard in time with the hand.',
     physics: 'Friction · tangent-stopped strings · a buzzing bridge',
-    vibrates: 'strings', notes: 'hold',
     accent: '#e08a5f',
   },
   {
@@ -390,7 +336,6 @@ export const INSTRUMENTS = [
     after: 'Jean-Baptiste Delaborde’s electric harpsichord (1759)',
     tagline: 'An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.',
     physics: 'Electrostatics · a charge shuttle · sparks in air · hemispherical bells by finite elements',
-    vibrates: 'solids', notes: 'hold',
     accent: '#9fb8ff',
   },
   {
@@ -399,7 +344,6 @@ export const INSTRUMENTS = [
     after: 'Joshua Stoddard’s steam calliope (1855) and the Delta Queen’s (1923)',
     tagline: 'Whistles blown by a boiler’s steam: cold bells sound flat until the steam warms them, chords sag the pressure, and far across the water the air takes the top off.',
     physics: 'Steam jets · whistles as stopped flue pipes · the speed of sound in a warming bell · boiler and line',
-    vibrates: 'air', notes: 'hold',
     accent: '#e3c06b',
   },
   {
@@ -408,7 +352,6 @@ export const INSTRUMENTS = [
     after: "Frédéric Kastner’s flame organ (1873)",
     tagline: 'Flames in glass tubes sing by themselves once they cross a threshold — and remember having sung.',
     physics: 'Thermoacoustics · Hopf bifurcation',
-    vibrates: 'air', notes: 'hold',
     accent: '#ff7a45',
   },
   {
@@ -417,13 +360,11 @@ export const INSTRUMENTS = [
     after: "William Duddell’s singing arc (1900)",
     tagline: 'An electric arc lamp that sings: its negative resistance drives an LC circuit, and the arc itself is the loudspeaker.',
     physics: 'Negative resistance · LC oscillator · plasma heating',
-    vibrates: 'circuits', notes: 'hold',
     accent: '#ffe36b',
   },
   {
     id: 'voice', name: 'Singing Voice', section: 'experimental', ready: true, version: '0.5.0', trim: -1.5,
     plugin: { code: 'Sing', ready: true },
-    vibrates: 'air', notes: 'hold',
     after: 'the human voice, and Bell Labs’ Voder (1939), the keyboard that spoke',
     tagline: 'Breath sets two vocal folds flapping and a tube from the throat to the lips shapes their buzz into a vowel: the mod wheel moves the tongue and jaw from oo to ee, and every key is sung by its own singer, listening to their own pitch.',
     physics: 'Two-mass vocal folds · Kelly–Lochbaum vocal tract · lip radiation · breath noise',
@@ -435,7 +376,6 @@ export const INSTRUMENTS = [
     after: 'Bernard and François Baschet’s cristal (Paris, 1952)',
     tagline: 'Wet fingers stroke glass rods, and stick–slip friction bends the steel stem each rod is clamped on at its note; the stems’ collector carries it to fibreglass cones, a cut-steel flame and long steel whiskers that ring in sympathy.',
     physics: 'Stick–slip friction · beam modes of a loaded stem · piston radiators · sympathetic whiskers',
-    vibrates: 'solids', notes: 'hold',
     accent: '#a8e6cf',
   },
   {
@@ -443,7 +383,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Huyg', ready: true },
     tagline: 'Relaxation oscillators that pull each other into just intonation — Arnold tongues you can play.',
     physics: 'Pulse-coupled oscillators · mode locking',
-    vibrates: 'circuits', notes: 'hold',
     accent: '#ff8a3d',
   },
   {
@@ -451,7 +390,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Gong', ready: true },
     tagline: 'Thin plates whose stiffness grows with amplitude: strike softly for a bell, hard for a crash.',
     physics: 'Von Kármán plates · wave turbulence',
-    vibrates: 'solids', notes: 'ring',
     accent: '#e6c15a',
   },
   {
@@ -459,7 +397,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'BHol', ready: true },
     tagline: 'Every key a Kerr black hole, ringing in quasinormal modes computed from the Teukolsky equation.',
     physics: 'General relativity · quasinormal modes',
-    vibrates: 'space', notes: 'ring',
     accent: '#b18cff',
   },
   {
@@ -467,7 +404,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Qntm', ready: true },
     tagline: 'Each key a wavepacket in a potential well: notes that collapse, return an octave up as the packet splits, and revive on the beat.',
     physics: 'Schrödinger equation · quantum revivals',
-    vibrates: 'matter', notes: 'ring',
     accent: '#73e2b8',
   },
   {
@@ -475,7 +411,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Bubl', ready: true },
     tagline: 'Every note a bubble ringing at its Minnaert frequency; depth, gas and pressure retune it.',
     physics: 'Bubble acoustics · Minnaert resonance',
-    vibrates: 'air', notes: 'hold',
     accent: '#6fb8ff',
   },
   {
@@ -483,7 +418,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Sprg', ready: true },
     tagline: 'Struck steel coils, each cut to sound its note; their waves travel at different speeds by pitch, so every echo arrives as a chirp.',
     physics: 'Helical rods (Wittrick) · dispersion · chirped echoes',
-    vibrates: 'solids', notes: 'ring',
     accent: '#c0c0d8',
   },
   {
@@ -491,7 +425,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Star', ready: true },
     tagline: 'Every key a star whose oscillations are rung continuously by convection, from dwarfs like the Sun to red giants: combs of modes that breathe rather than strike.',
     physics: 'Asteroseismology · stochastically driven modes',
-    vibrates: 'space', notes: 'hold',
     accent: '#ff6f91',
   },
   {
@@ -499,7 +432,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'WHrp', ready: true },
     tagline: 'Strings sung by the wind: the vortices they shed lock onto one of their harmonics, and hop up the series as the wind rises.',
     physics: 'Vortex shedding · lock-in · wake oscillators',
-    vibrates: 'strings', notes: 'hold',
     accent: '#a8e6a1',
   },
   {
@@ -507,7 +439,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Stor', ready: true },
     tagline: 'Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.',
     physics: 'Accelerator physics · betatron decoherence · synchrotron motion',
-    vibrates: 'matter', notes: 'hold',
     accent: '#6ec6ff',
   },
   {
@@ -515,7 +446,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Rfca', ready: true },
     tagline: 'Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell’s partials.',
     physics: 'RF cavities · coupled-cell passbands · beam loading',
-    vibrates: 'circuits', notes: 'ring',
     accent: '#9fb4ff',
   },
   {
@@ -523,7 +453,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Shwr', ready: true },
     tagline: 'Every key a crystal of a collider’s calorimeter, rung by the heat of the particle shower inside it: deeper showers for higher energies, a darker note.',
     physics: 'Calorimetry · electromagnetic and hadronic showers · the thermo-acoustic effect',
-    vibrates: 'matter', notes: 'ring',
     accent: '#8fd4ff',
   },
   {
@@ -531,7 +460,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Whis', ready: true },
     tagline: 'Lightning’s radio crack, drawn out along the Earth’s magnetic field into falling tones: every key a field line, its whistler’s nose the note.',
     physics: 'Magnetospheric physics · whistler-mode dispersion · the plasmasphere',
-    vibrates: 'space', notes: 'ring',
     accent: '#7dffb0',
   },
   {
@@ -539,7 +467,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Univ', ready: true },
     tagline: 'Every key a young universe, its plasma ringing with the sound waves the microwave background shows: baryons make the odd harmonics louder, diffusion fades the high ones.',
     physics: 'Cosmology · acoustic oscillations of the photon–baryon fluid · recombination and Silk damping',
-    vibrates: 'space', notes: 'hold',
     accent: '#ff9a62',
   },
   {
@@ -547,7 +474,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Hydr', ready: true },
     tagline: 'Every key a tube of glowing hydrogen, its spectral lines played at their exact ratios with the red Hα line on the note: the atoms cascade down the levels in slow motion, so the lines light one after another, each as wide as its levels’ lifetimes, the atoms’ heat and the ions’ fields make it.',
     physics: 'Atomic physics · Einstein coefficients and the radiative cascade · recombination · Stark and Doppler broadening · fine structure',
-    vibrates: 'matter', notes: 'hold',
     accent: '#ff5a6e',
   },
   {
@@ -555,7 +481,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Proj', ready: true },
     tagline: 'Every key a magnetic trap holding one electron, heard by its cyclotron radiation as the Project 8 neutrino-mass experiment hears it: a tone that chirps up as the electron cools, wavers as it bounces, and stops when it escapes.',
     physics: 'Cyclotron radiation emission spectroscopy · relativistic radiation reaction · magnetic bottles',
-    vibrates: 'matter', notes: 'ring',
     accent: '#c99bff',
   },
   {
@@ -563,7 +488,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Abra', ready: true },
     tagline: 'Every key a universe whose dark matter is an axion of that key’s mass, heard as the ABRACADABRA experiment would hear it: a toroidal magnet turns the axion into a faint flux through a pickup loop, a tone that swells and fades as the halo’s waves drift in and out of step, over the hiss of the SQUID.',
     physics: 'Axion electrodynamics · the Standard Halo Model · SQUID readout',
-    vibrates: 'matter', notes: 'hold',
     accent: '#7fd8c4',
   },
   {
@@ -571,7 +495,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Tess', ready: true },
     tagline: 'Every key a planet crossing its star, its light played as NASA’s Transiting Exoplanet Survey Satellite records it, sped up until each year is a note: the dips are the waveform, the star’s limb darkening rounds them, and the photon noise hisses under faint stars.',
     physics: 'Exoplanet transits · Kepler’s third law · limb darkening · photon-counting noise',
-    vibrates: 'space', notes: 'hold',
     accent: '#ff7b6b',
   },
   {
@@ -579,7 +502,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Cuor', ready: true },
     tagline: 'Every key one of CUORE’s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note’s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.',
     physics: 'Cryogenic calorimetry · Debye’s T³ heat capacity · hopping conduction in NTD germanium · electrothermal feedback',
-    vibrates: 'matter', notes: 'hold',
     accent: '#7ab8ff',
   },
   {
@@ -587,7 +509,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Ionc', ready: true },
     tagline: 'Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap’s frequency, more with every ion), and the trap’s electrodes hear the current they drive.',
     physics: 'Paul traps · Coulomb crystals and their normal modes · the linear–zigzag transition · image-current detection',
-    vibrates: 'matter', notes: 'hold',
     accent: '#a98bff',
   },
   {
@@ -595,7 +516,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Chla', ready: true },
     tagline: 'Every key a square brass plate clamped at its centre and bowed at its edge, as Chladni bowed his: a finger on a nodal line picks the figure, and sand on the plate runs to the lines that stay still.',
     physics: 'Kirchhoff plates · Rayleigh–Ritz modes · stick–slip bowing · Chladni figures',
-    vibrates: 'solids', notes: 'hold',
     accent: '#e0b65a',
   },
   {
@@ -603,7 +523,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Bird', ready: true },
     tagline: 'Every key a songbird: air from its air sacs sets the labia of its syrinx swinging, one nonlinear oscillator whose pure Hopf whistles and buzzy saddle-node calls are a canary’s and a zebra finch’s, sung through its trachea and a mouth it tunes to the note.',
     physics: 'Nonlinear dynamics · the normal form of the syrinx · Hopf and saddle-node bifurcations · the vocal tract',
-    vibrates: 'air', notes: 'hold',
     accent: '#f4d438',
   },
   {
@@ -612,7 +531,6 @@ export const INSTRUMENTS = [
     after: 'the free oscillations of the Earth',
     tagline: 'Every key the whole Earth, Mars or Moon ringing after a great quake, sped up until its gravest tone, the hour-long football mode, is the note: hundreds of standing waves of the planet, each split by its spin into tones that beat.',
     physics: 'Self-gravitating elastic spheres · spheroidal and toroidal normal modes · PREM · rotational splitting · moment tensors',
-    vibrates: 'space', notes: 'ring',
     accent: '#5fb3a1',
   },
   {
@@ -620,7 +538,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Puls', ready: true },
     tagline: 'Every key a spinning neutron star whose radio beam sweeps past the Earth at the note, as fast as the millisecond pulsars spin: the shape of the beam and where our sightline cuts it set the tone, and the Galaxy’s plasma smears and sweeps each pulse on its way.',
     physics: 'Neutron stars · the rotating vector model · interstellar dispersion and scattering · dedispersion',
-    vibrates: 'space', notes: 'hold',
     accent: '#7fc7ff',
   },
   {
@@ -628,7 +545,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Dune', ready: true },
     tagline: 'Every key an avalanche down a desert dune’s slip face, booming as the dunes of Morocco, Chile and Nevada do: the sheared grains fall into step, their note set by their size, or a buried layer rings as a waveguide. How dunes sing is still argued over, so it plays both.',
     physics: 'Granular flow · synchronisation (Kuramoto) · seismic waveguides',
-    vibrates: 'matter', notes: 'hold',
     accent: '#e8a65c',
   },
   {
@@ -636,7 +552,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Nmrs', ready: true },
     tagline: 'Every key a tube of liquid in an NMR magnet, its field set so the sample’s lowest line is the note: a pulse tips the protons’ spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal’s π pulse calls them back as Hahn’s echo.',
     physics: 'Nuclear magnetic resonance · chemical shifts and J couplings, solved exactly · Hahn echoes and CPMG trains · T₁ and T₂',
-    vibrates: 'matter', notes: 'ring',
     accent: '#6fc3ff',
   },
   {
@@ -644,7 +559,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Brei', ready: true },
     tagline: 'Every key an unstable particle, the plainest resonance there is: one mass, the note, and one width. Struck, it rings at its mass and dies in its lifetime, so its spectrum is the Breit–Wigner line: a ρ meson’s thud, a Z boson’s knock, a J/ψ’s needle that rings for minutes.',
     physics: 'Unstable states · the Breit–Wigner line · exponential decay · Γτ = ħ · time dilation',
-    vibrates: 'matter', notes: 'ring',
     accent: '#ff6ad5',
   },
   {
@@ -652,7 +566,6 @@ export const INSTRUMENTS = [
     plugin: { code: 'Ckey', ready: true, ns: 'cft' },
     tagline: 'Every key a ring of a two-dimensional conformal field theory, from the Ising model through the whole catalog with central charge 1 to the known theories past it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
     physics: 'Conformal field theory · minimal models · the c = 1 catalog · thermal equilibrium on a ring · T-duality · spin and rotation',
-    vibrates: 'matter', notes: 'ring',
     accent: '#8ef0d2',
   },
 ];

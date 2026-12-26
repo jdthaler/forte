@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFil
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { INSTRUMENTS, SECTIONS, FILTERS, START, isNew, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
+import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
@@ -333,18 +333,8 @@ test('five sections, each with a tab name and at least one ready instrument; rea
     assert.ok(list.findIndex((i) => !i.ready) === -1 || list.slice(list.findIndex((i) => !i.ready)).every((i) => !i.ready), `${sec.id}: a workshop instrument before a ready one`);
   }
 });
-test('every instrument has one option of each front-page filter, and every option has an instrument', () => {
-  for (const f of FILTERS) {
-    assert.ok(f.id && f.label && f.options.length > 1, f.id);
-    for (const o of f.options) assert.ok(o.id && o.label && o.title, `${f.id}.${o.id}`);
-    for (const i of INSTRUMENTS) {
-      assert.ok(f.options.some((o) => o.id === i[f.id]), `${i.id}: ${f.id} should be one of ${f.options.map((o) => `'${o.id}'`).join(', ')} (shared/registry.js, FILTERS), not ${JSON.stringify(i[f.id])}`);
-    }
-    for (const o of f.options) assert.ok(INSTRUMENTS.some((i) => i.ready && i[f.id] === o.id), `${f.id}.${o.id} has no instrument`);
-  }
-});
 test('the front page\'s search finds words by their start, without case or accents', () => {
-  const find = (q, chosen) => INSTRUMENTS.filter((i) => i.ready && matches(i, words(q), chosen)).map((i) => i.id);
+  const find = (q) => INSTRUMENTS.filter((i) => i.ready && matches(i, words(q))).map((i) => i.id);
   assert.deepEqual(find('karman'), ['gongs'], 'Kármán');
   assert.deepEqual(find('SCHRODINGER'), ['quantum'], 'Schrödinger');
   assert.deepEqual(find('rhodes'), ['tines'], 'what it is after');
@@ -356,10 +346,12 @@ test('the front page\'s search finds words by their start, without case or accen
   assert.deepEqual(find('glockenspiel'), ['celesta'], 'another name for it (ALSO)');
   assert.ok(find('theremin').includes('ondes') && find('church').includes('pipes') && find('dark matter').includes('abracadabra'), 'what is close to it, where it is heard, what it is for');
   for (const id of Object.keys(ALSO)) assert.ok(INSTRUMENTS.some((i) => i.id === id), `ALSO.${id} (shared/search.js) is no instrument`);
-  const strings = find('', new Map([['vibrates', new Set(['strings'])]]));
-  assert.ok(strings.includes('piano') && !strings.includes('pipes'), 'a filter');
-  const either = find('', new Map([['vibrates', new Set(['strings', 'air'])], ['notes', new Set(['hold'])]]));
-  assert.ok(either.includes('pipes') && either.includes('bowed') && !either.includes('piano'), 'options of one filter add up; filters narrow');
+  // what sounds in an instrument finds it, though its card may not say
+  for (const [q, some, not] of [['strings', ['piano', 'clavier', 'windharp'], 'pipes'], ['air', ['pipes', 'voice', 'bubbles'], 'piano'], ['circuits', ['organ', 'arc'], 'piano'],
+    ['space', ['blackhole', 'stars', 'planets'], 'piano'], ['particles', ['quantum', 'cuore', 'breitwigner'], 'piano']]) {
+    const got = find(q);
+    assert.ok(some.every((id) => got.includes(id)) && !got.includes(not), `${q}: ${got}`);
+  }
   assert.deepEqual(hits('Von Kármán plates', words('karman pl')), [[4, 10], [11, 13]], 'where to mark');
   assert.deepEqual(hits('Bell modes', []), []);
 });
