@@ -24,7 +24,7 @@ export const INSTRUMENT = {
   ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
-  lift: 'when recombination comes: a fast lift freezes the sound at once, a slow one lets it stream away', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  lift: 'how fast the freed light streams away: a fast lift up to four times sooner, a slow one up to four times later', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   space: 'sustain',                     // Space and CC64: the notes keep sounding after the keys are up
   modWheel: 'tilt',                     // CC1: the primordial spectrum's tilt
   mpe: { bend: 2, slide: 'baryons' },   // MPE: a note's own bend is its plasma's sound speed, its slide its baryons (up the key to the knob's top, down as far below)
