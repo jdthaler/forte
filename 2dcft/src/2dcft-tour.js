@@ -80,7 +80,7 @@ The **lightest operator** makes its own family, lines at Δ + 1, Δ + 2 … with
     ],
     text: `Now warm the ring first, with **Ring temperature**, and strike the operator into it. A warm ring is already in many states, and the operator moves each to its neighbours, taking energy or giving it back: you hear the ring’s **thermal spectral function**. At R = 3 the lightest operator is a unit of momentum, e^(iX/R), on a quantum rotor: it moves the rotor from m to m + 1, a line at (2m + 1) × the note. Cold, you hear the note alone; warmer, the odd harmonics come in.
 
-A pickup can also read an operator of its own (**Right operator**) and hear only what it shares with the strike. Last, T + T̄ strikes the Ising model and the pickups read the energy operator ε, which only the σ states hold: silent on the cold ring, it sounds once warmed. **Right reads** takes a descendant instead: ∂O hears a spinning operator’s left movers, ∂̄O its right movers.`,
+The pickups can also read an operator of their own (**Pickups’ operator**) and hear only what it shares with the strike. Last, T + T̄ strikes the Ising model and the pickups read the energy operator ε, which only the σ states hold: silent on the cold ring, it sounds once warmed. **Pickups read** takes a descendant instead, ∂O in one ear and ∂̄O in the other: a spinning operator’s left movers and its right movers.`,
   },
   {
     title: 'Let go from a boundary state',
