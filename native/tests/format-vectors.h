@@ -2283,7 +2283,7 @@ inline const Case kC1133[] = {{0.01, "10 ms"}, {0.02154434690031884, "22 ms"}, {
 inline const forte::FormatSegment kF1134[] = {{kNoLimit, "", " cm", 1, 0, 1, false, false, false, false}};
 inline const Case kC1134[] = {{10, "10.0 cm"}, {12.3, "12.3 cm"}, {14.700000000000001, "14.7 cm"}, {17, "17.0 cm"}, {19.3, "19.3 cm"}, {21.700000000000003, "21.7 cm"}, {24, "24.0 cm"}, {17.5, "17.5 cm"}};
 inline const forte::FormatSegment kF1135[] = {{kNoLimit, "", " cm²", 1, 0, 2, false, false, false, false}};
-inline const Case kC1135[] = {{0.3, "0.30 cm²"}, {0.44, "0.44 cm²"}, {0.65, "0.65 cm²"}, {0.9500000000000001, "0.95 cm²"}, {1.3900000000000001, "1.39 cm²"}, {2.04, "2.04 cm²"}, {3, "3.00 cm²"}, {1.5, "1.50 cm²"}};
+inline const Case kC1135[] = {{0.3, "0.30 cm²"}, {0.44, "0.44 cm²"}, {0.65, "0.65 cm²"}, {0.9500000000000001, "0.95 cm²"}, {1.3900000000000001, "1.39 cm²"}, {2.04, "2.04 cm²"}, {3, "3.00 cm²"}, {0.6, "0.60 cm²"}};
 inline const forte::FormatSegment kF1136[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const Case kC1136[] = {{0.2, "20 %"}, {0.31, "31 %"}, {0.49, "49 %"}, {0.77, "77 %"}, {1.22, "122 %"}, {1.9100000000000001, "191 %"}, {3, "300 %"}, {1, "100 %"}};
 inline const forte::FormatSegment kF1137[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -4791,7 +4791,7 @@ inline const Vector kAll[] = {
   {"voice.onset", {"onset", "", "", forte::ParamKind::continuous, 0.005, 0.5, 0.04, 0, true, false, nullptr, 0, kF1132, 1}, kC1132, 8},
   {"voice.release", {"release", "", "", forte::ParamKind::continuous, 0.01, 1, 0.08, 0, true, false, nullptr, 0, kF1133, 2}, kC1133, 8},
   {"voice.length", {"length", "", "", forte::ParamKind::continuous, 10, 24, 17.5, 0.1, false, false, nullptr, 0, kF1134, 1}, kC1134, 8},
-  {"voice.larynx", {"larynx", "", "", forte::ParamKind::continuous, 0.3, 3, 1.5, 0.01, true, false, nullptr, 0, kF1135, 1}, kC1135, 8},
+  {"voice.larynx", {"larynx", "", "", forte::ParamKind::continuous, 0.3, 3, 0.6, 0.01, true, false, nullptr, 0, kF1135, 1}, kC1135, 8},
   {"voice.losses", {"losses", "", "", forte::ParamKind::continuous, 0.2, 3, 1, 0.01, true, false, nullptr, 0, kF1136, 1}, kC1136, 8},
   {"voice.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kF1137, 1}, kC1137, 8},
   {"voice.volume", {"volume", "", "", forte::ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kF1138, 2}, kC1138, 8},
