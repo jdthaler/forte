@@ -832,15 +832,20 @@ every rational R²) are merged, and the 512 kept are the strongest as the pulse 
 w(S(w) + S(−w)) e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
 not one near the note.
 
-**The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is
-not the same all round, and each pickup hears it where it sits. A line's states of spin s reach a
-pickup φ round as e^(isφ) (the right pickup's φ = θ, the left's −θ), and the line's weight
-there is its cross-spectrum X(φ) = Σ (pa + pe) e^(isφ) over its weight at the strike, X(0): the
-ring's mean answer, coherent as a drum's. So a line whose states come in pairs of spin ±s stands
-round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note is T's half and T̄'s
-alike, turned opposite ways, and pickups at 90° hear the even lines whole and none of the
-odd, on their nodes. The left pickup hears the conjugate of what a right one reading the same hears
-(the weights are real).
+**The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is not
+the same all round, and each pickup hears it where it sits. A line's states of spin s reach a pickup
+φ round as e^(isφ) (the right pickup's φ = θ, the left's −θ), and the line's weight there is its
+cross-spectrum X(φ) = Σ (pa + pe) e^(isφ) over its weight at the strike, X(0), coherent as a drum's.
+On a ring at rest that ratio is the ring's mean answer's too, whose lines are Σ (pa − pe) e^(isφ)
+(Kubo's formula): one line's states all give back the same share, e^(−βω), of what they take. On a
+turning ring the share goes with their spin, and the two differ. So a line whose states come in
+pairs of spin ±s stands round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note
+is T's half and T̄'s alike, turned opposite ways, and pickups at 90° hear the even lines whole and
+none of the odd, on their nodes. At the default ±15° the 6th line is on a node (6 × 15° = 90°), so
+the presets that T + T̄ or Λ strikes put the pickups at the strike point, unless they are about the
+pickups themselves; the two ears hear one sound there or apart, as long as the ring doesn't turn
+(below). The left pickup hears the conjugate of what a right one reading the same hears (the weights
+are real).
 
 **On a warm ring** a pickup away from the strike hears less, and the heavier the operator the less.
 Heat screens an operator's correlations round the ring. On a ring long against ħ/kT its two-point
@@ -912,7 +917,10 @@ loudly than one at the strike reading O. So the two are levelled by one gain: th
 reading the struck operator's own descendant where it sits, is as loud as a pickup at the strike
 reading O (by at most 40 dB). The other keeps its share, so a pickup on a node is quieter than one
 off it, and ∂O and ∂̄O of a spinning operator differ between the ears by h/h̄. An operator of a
-pickup's own is levelled with T + T̄ there: a silent one stays silent.
+pickup's own is levelled with T + T̄ there: a silent one stays silent. The gain follows the lines as
+they die, so away from the strike they fall a little faster or slower than Cooling time says: struck
+cold by T + T̄ with a Cooling time of 2.5 s, the 2 × line falls 10.4 dB in 3 s at the strike and
+13.3 dB at ±15°.
 
 The tests check each against the algebra: T − T̄ and T at the strike against (A − B)/(A + B) and
 √2 A/(A + B) from the model's ⟨h⟩ and ⟨h̄⟩ (its partition function), on the circle turning either way
@@ -1513,7 +1521,8 @@ algebra W+W̄ and Y belong to 𝟙, and 9/5± and X to ε, and four are left: �
 A keyboard of more than 49 keys, or of no end, has 𝟙 and its 48 lightest, up to C8.
 
 **The keys.** The keyboard starts at middle C with the identity, 𝟙, whose key strikes T + T̄, the
-first operator of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing). The
+first operator of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing, and with
+the pickups at ±15° the 6th too, on its node: §8). The
 primaries follow it up the keys, lightest first: by Δ, then by |s| = |h − h̄|, each pair of weights
 (h, h̄) once. Operators of one (h, h̄) sound alike (e^(iX/R) and e^(−iX/R), the orbifold's two σs at
 its two fixed points), so they share a key. So do a primary with spin, O of weights (h, h̄), and its
@@ -1772,8 +1781,14 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 * **A heated ring's two pickups hear each line fully coherent**, turned by ψ, with their correlation
   on the line (cos ψ) exactly the ring's. Where a line's cross-spectrum is weaker than its power
   (states of several spins in one line), a real pair would be only partly coherent. A struck ring's
-  pickups hear each line's mean answer, coherent as it is (§8, the end), each line at a phase of its
+  pickups hear each line coherent, as the ring's mean answer is (§8, the end), each line at a phase of its
   own (a strike's lines all in phase would be a click).
+* **A warm strike's lines count what the ring gives back as well as what it takes.** Each is as loud
+  as w(S(w) + S(−w)), the energy that goes either way. What a weak strike leaves in the ring, net, is
+  w(S(w) − S(−w)), tanh(βw/2) of that on a ring at rest, so a warm ring's lowest lines are stronger here
+  than the heat they add. Cold, the two are one. Shared out the other way, T + T̄'s note on a ring at 1.5
+  quanta would be 3 dB weaker against the whole, and the 7 and 9 × lines of the Ising model's σ, as warm,
+  3.5 dB stronger; at the Hawking–Page point nothing moves by more than 0.1 dB.
 * **The pickups are levelled together**, so the louder always sounds as loud as one at the strike
   would: moving them, or choosing what they read, changes what they hear and how it divides
   between the ears, not how loud the ring is (by at most 40 dB).

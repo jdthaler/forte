@@ -1667,6 +1667,27 @@ test('the pickups and a probe: a struck ring rings as a drum, T + T̄\'s line k 
   const both = probeOf(P({ probe: 'energy', ringTemp: 1, rotation: 0.5, pickupL: 35, pickupR: 35 }), 6, 0, f).lines;
   for (const l of both) assert.ok(Math.abs(l.gl[0] - l.gr[0]) < 1e-12 && Math.abs(l.gl[1] + l.gr[1]) < 1e-12, `at ${(l.f / f).toFixed(2)}: the left ${l.gl}, the right ${l.gr}`);
 });
+// (the presets as the page plays them, with their own pickups: P() above puts the pickups at the strike)
+test('the presets T + T̄ or Λ strikes sound the lines their names and the README give, where their pickups sit: line k as k·W_k·e^(−(2πkτ)²) of the sound, W_k = k³ − k (T + T̄, cold: Virasoro) or c(5c + 22)/10 · C(k + 3, 7) + c(5c + 22)²/7200 · C(k + 1, 3) (Λ), in both ears within 0.3 dB, the 6th with them, which a drum struck at the top hides at ±15° (cos 6 × 15° = 0); Λ at c = 1 loudest at its 6th; and at c = 1000 the note 17 dB under the sum just over the Hawking–Page point, none just under', () => {
+  const choose = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r *= (n - i) / (i + 1); return n < k ? 0 : r; }, T = (k) => k ** 3 - k;
+  const lambda = (c) => (k) => ((c * (5 * c + 22)) / 10) * choose(k + 3, 7) + ((c * (5 * c + 22) ** 2) / 7200) * choose(k + 1, 3);
+  const f = keyFreq(57), heard = (start, o = {}) => {
+    const found = PRESETS.filter((q) => q.name.startsWith(start)); assert.equal(found.length, 1, start);
+    const p = { ...DEFAULTS, ...found[0].p, cooling: 20, ...o };
+    return [p, play(p, [[0, 'on', 57, 0.7]], 0.9).map((x) => { const w = Array.from({ length: 13 }, (_, k) => (k ? phasor(x, k * f, 0.1, 0.9).amp ** 2 : 0)), all = w.reduce((a, b) => a + b, 0); return w.map((v) => v / all); })];
+  };
+  // (cooled 0.5 s at mid-window, at 20 s: line k by e^(−k/40))
+  const byHand = (W, tau) => { const w = Array.from({ length: 13 }, (_, k) => k * W(k) * Math.exp(-((TAU * tau * k) ** 2) - k * (0.5 / 20))), all = w.reduce((a, b) => a + b, 0); return w.map((v) => v / all); };
+  for (const [start, W] of [['Energy density on the vacuum', T], ['Generic c = 1000 just under', T], ['Λ at c = 1:', lambda(1)], ['Λ at c = 1000: darker', lambda(1000)]]) {
+    const [p, ears] = heard(start), want = byHand(W, p.pulse);
+    for (const e of ears) for (let k = 2; k <= 8; k++) assert.ok(Math.abs(dB(e[k] / want[k])) < 0.3, `${start}: line ${k} ${dB(e[k]).toFixed(2)} dB of the sound vs ${dB(want[k]).toFixed(2)}`);
+    for (const e of heard(start, { pickup: 15 })[1]) assert.ok(e[6] < 1e-10, `${start}: at ±15° its 6th on a node (${e[6]})`);
+    if (start === 'Λ at c = 1:') for (const e of ears) assert.equal(e.indexOf(Math.max(...e)), 6, 'its loudest line');
+  }
+  for (const start of ['Energy density on a warm', 'Generic c = 1000 just over', 'Generic c = 1 at', 'Λ at c = 1000 just over']) for (const e of heard(start)[1]) for (let k = 1; k <= 7; k++) assert.ok(dB(e[k]) > -24, `${start}: line ${k} at ${dB(e[k]).toFixed(1)} dB`);
+  for (const e of heard('Generic c = 1000 just over')[1]) assert.ok(Math.abs(dB(e[1]) + 17) < 0.7, `the note ${dB(e[1]).toFixed(2)} dB`);
+  for (const e of heard('Generic c = 1000 just under')[1]) assert.ok(dB(e[1]) < -100, `no note: ${dB(e[1]).toFixed(1)} dB`);
+});
 test('the pickups\' operator: at the strike T − T̄ and T hear (A − B)/(A + B) and √2 A/(A + B) of each line of T + T̄ (A = W coth(β_L k/2), B = W̄ coth(β_R k/2), W = 2k⟨h⟩ + c(k³ − k)/12 from the partition function), on the circle turning either way and the Ising and tricritical Ising models; T − T̄ is silent on a ring that does not turn', () => {
   const f = keyFreq(45);
   let worst = 0;
