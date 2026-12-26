@@ -15,6 +15,7 @@ export function fit(cv) {
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const ctx = cv.getContext('2d');
   ctx.setTransform(W / w, 0, 0, H / h, 0, 0);
+  cv.said = []; // a new picture: no words on it yet (plot.js's say)
   return { ctx, w, h };
 }
 

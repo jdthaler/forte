@@ -2,17 +2,9 @@
 
 import { noteName } from './tuning.js';
 import { frame, onViews, say, viewLevel, viewTools } from '../../shared/plot.js';
+import { fit } from '../../shared/views.js';
 
 function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function fit(cv) {
-  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
-  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
-  const W = Math.round(w * dpr), H = Math.round(h * dpr); // integers, or the bitmap is reset every frame
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(W / w, 0, 0, H / h, 0, 0);
-  return { ctx, w, h };
-}
 
 export const JUST_MARKS = [
   [1, 1, 'unison'], [16, 15, '16:15'], [9, 8, '9:8'], [7, 6, '7:6'], [6, 5, '6:5'], [5, 4, '5:4'], [4, 3, '4:3'],

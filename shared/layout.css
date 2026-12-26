@@ -1140,7 +1140,15 @@ body[data-instrument] .forte-midi .forte-rise-legend select.forte-move { height:
 html:not([data-views="advanced"]) :is(#views .card-head > .muted, .view-tools), html[data-views="minimal"] #views .legend { display: none; }
 html:not([data-views="basic"]) #views :is(.legend.plain, .plain-line), html[data-views="basic"] #views .legend:not(.plain):has(~ .legend.plain) { display: none; }
 .plain-line { color: var(--muted); font-size: 12.5px; }
-#views :is(.plain-line, .card-head > .muted) { flex: 0 1000 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#views :is(.plain-line, .card-head > .muted) { flex: 1 1 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* a row of views is as tall as its axes, tools and key need, so a small screen scrolls them and never
+   squeezes the pictures (on a phone the page scrolls: each picture has its own height there) */
+@media (min-width: 601px) and (min-height: 501px) {
+  html:not(.in-plugin) .forte-stage { grid-template-rows: repeat(var(--rows, 1), minmax(min-content, 1fr)); }
+  html:not(.in-plugin) .forte-stage > .card { min-height: 220px; }
+  html:not(.in-plugin) body[data-instrument] .forte-stage > .card canvas { min-height: 120px; flex-basis: 0px; } /* (0px, not 0 %: the row must not take the bitmap's height for the picture's need) */
+  html[data-views="advanced"]:not(.in-plugin) body[data-instrument] .forte-stage > .card canvas { min-height: 150px; }
+}
 .view-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 2px 0; font-size: 11.5px; color: var(--muted); }
 .view-tool { display: flex; align-items: center; gap: 6px; }
 .view-seg { display: flex; }

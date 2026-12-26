@@ -102,6 +102,7 @@ function frame() {
 for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b));
   wave.mode = b.dataset.mode; wave.touch(); unfocus(b);
+  $('#wave').nextElementSibling.style.visibility = wave.mode === 'wave' ? '' : 'hidden'; // (the tools are the strain's; their room stays)
 });
 
 setFocus(60);

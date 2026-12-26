@@ -169,7 +169,7 @@ animate(() => {
   if (d) say(ctx, { basic: `${NAMES[d.particle] ?? 'a particle'} hit the crystal: brighter is hotter`, advanced: `${d.particle}, ${d.gev >= 1000 ? `${(d.gev / 1000).toFixed(2)} TeV` : `${d.gev.toFixed(d.gev < 10 ? 1 : 0)} GeV`} · the ringing drawn far larger than it is` }, x0, h - 3, muted);
   else say(ctx, { basic: 'each key is a crystal; play one to send a particle into it', advanced: 'one crystal a key, seen from the side' }, x0, h - 3, muted);
   scaleBar(ctx, x1 - 90, 14, (P.depth * X0_CM) / L, 'cm', { want: 80 });
-  if (viewLevel() === 2) { const [r8, g8, b8] = (css('--accent-2').match(/[0-9a-f]{2}/gi) ?? ['ff', 'c0', '40']).map((q) => parseInt(q, 16)); colourKey(ctx, x1 - 90, h - 34, { at: (u) => `rgba(${r8},${g8},${b8},${shade(Math.max(u, 1e-6))})`, lo: '0', hi: '1', name: 'energy, of the most', width: 80 }); }
+  if (viewLevel() === 2) { const [r8, g8, b8] = (css('--accent-2').match(/[0-9a-f]{2}/gi) ?? ['ff', 'c0', '40']).map((q) => parseInt(q, 16)); colourKey(ctx, x1 - 90, h - 52, { at: (u) => `rgba(${r8},${g8},${b8},${shade(Math.max(u, 1e-6))})`, lo: '0', hi: '1', name: 'energy, of the most', width: 80 }); }
 }, $('#event'));
 
 // The shower's profile along the crystal, the first stretching modes' strain, the piezo that reads it, and the
@@ -225,7 +225,7 @@ animate(() => {
     profileHands.handle({ x: xp, y: padT + H, params: ['piezo'], cursor: 'ew-resize', area: [padL, padT, X(T), padT + H], set: (x) => ({ piezo: (x - padL) / (X(T) - padL) }) });
   }
   // the modes' levels now, in dB under the loudest
-  const B = frame(ctx, side, h, { left: w - side, x: { lo: 0, hi: 1, ticks: [], name: 'its modes now', words: [null, 'its tones'] }, y: { lo: -60, hi: 0, ticks: [0, -20, -40, -60], name: 'level', unit: 'dB' }, lines: false });
+  const B = frame(ctx, side, h, { left: w - side, x: { lo: 0, hi: 1, ticks: [], name: 'its modes now', short: 'modes now', words: [null, 'its tones'] }, y: { lo: -60, hi: 0, ticks: [0, -20, -40, -60], name: 'level', unit: 'dB' }, lines: false });
   const r = rings.get(focus), bx = B.box.l, barsW = B.box.r - bx;
   if (r) {
     const ms = model.modes(focus, P), hear = (flex, k) => Math.abs(ms.find((m) => m.flex === flex && m.n === k)?.hear ?? 0);

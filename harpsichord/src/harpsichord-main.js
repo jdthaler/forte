@@ -122,7 +122,7 @@ animate(() => {
   for (let i = 40; i >= 0; i--) { const z = (len * i) / 40; const y = yj - defl(z) - th2 * (1 - 0.15 * (pl.tau || 0) * (z / len)); ctx.lineTo(X(z), Y(y)); }
   ctx.closePath(); ctx.fillStyle = sim.row === 'four' ? '#7cc8ff' : css('--accent'); ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
   say(ctx, { basic: pl.material === 'quill' ? 'a feather’s quill' : 'plastic plectrum', advanced: `${pl.material === 'quill' ? 'quill' : 'Delrin'} plectrum, ℓ = ${(len * 1e3).toFixed(1)} mm` }, X(0) + 4, sceneH - 4, quiet);
-  scaleBar(ctx, sceneW - 76, 22, 1000 / s, 'mm', { want: 50 });
+  scaleBar(ctx, sceneW - 76, wide ? 22 : 38, 1000 / s, 'mm', { want: 50 });
   // the string: a circle of its diameter (×1), at its height and sideways position
   const relI = sim.released !== null ? Math.round((sim.released - tr.t[0]) / (tr.t[1] - tr.t[0])) : n;
   const zS = k < relI ? tr.z[k] : pl.s0 + (tr.z[Math.max(0, relI - 1)] - pl.s0) * Math.exp(-(k - relI) / 6);

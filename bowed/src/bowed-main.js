@@ -281,7 +281,9 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   attackHands.begin(ctx);
   const { NX, NY, rises, fracs, grid } = attackMap;
-  const pl = 44, pr = 70, pt = 6, pb = 24, W = Math.max(1, w - pl - pr), H = Math.max(1, h - pt - pb), cw = W / NX, ch = H / NY;
+  const half = 0.5 / (NX - 1), step = (fracs[NY - 1] - fracs[0]) / (NY - 1); // (the cells' centres are at the ends of the ranges)
+  const F = frame(ctx, w - 76, h, { lines: false, x: { lo: 150 ** -half, hi: 150 ** (1 + half), scale: 'log', name: 'force rise time', short: 'rise', unit: 'ms', words: ['a quick key', 'a slow one'] }, y: { lo: fracs[0] - step / 2, hi: fracs[NY - 1] + step / 2, name: 'force F / F_max', short: 'F / F_max', words: ['light', 'heavy'] } });
+  const { l: pl, r: right, t: pt, b: floor } = F.box, W = right - pl, H = floor - pt, cw = W / NX, ch = H / NY, { X: XR, Y: YF } = F;
   const shade = (p) => { // periods to settle → light (fast) … dark (slow)
     if (!Number.isFinite(p)) return 'rgb(30,26,34)';
     const u = Math.min(1, Math.log(1 + p) / Math.log(1 + 60));
@@ -293,29 +295,20 @@ animate(() => {
     ctx.fillStyle = shade(p);
     ctx.fillRect(pl + i * cw, pt + (NY - 1 - j) * ch, Math.ceil(cw), Math.ceil(ch));
   }
-  // cell centres: rise time 1 … 150 ms (log) across, F/F_max 0.08 … 1 up
-  const XR = (ms) => pl + (Math.log(ms) / Math.log(150) * (NX - 1) + 0.5) * cw;
-  const YF = (f) => pt + H - (((f - fracs[0]) / (fracs[NY - 1] - fracs[0])) * (NY - 1) + 0.5) * ch;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const r of [1, 3, 10, 30, 100]) ctx.fillText(`${r}`, XR(r), h - 10);
-  ctx.fillText('force rise time (ms)', pl + W / 2, h - 0);
-  ctx.textAlign = 'right';
-  for (const f of [0.2, 0.4, 0.6, 0.8, 1]) ctx.fillText(`${f.toFixed(1)}`, pl - 4, YF(f) + 3);
-  ctx.save(); ctx.translate(10, pt + H / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('F / F_max', 0, 0); ctx.restore();
   // legend
-  ctx.textAlign = 'left';
-  [[2, '2 periods'], [10, '10'], [40, '40'], [Infinity, 'not settled']].forEach(([p, lab], k) => {
+  [[2, '2 periods', 'clean'], [10, '10', ''], [40, '40', ''], [Infinity, 'not settled', 'scratchy']].forEach(([p, advanced, basic], k) => {
     ctx.fillStyle = shade(p); ctx.fillRect(pl + W + 8, pt + 4 + k * 16, 12, 12);
-    ctx.fillStyle = css('--muted'); ctx.fillText(lab, pl + W + 24, pt + 14 + k * 16);
+    say(ctx, { basic, advanced }, pl + W + 24, pt + 14 + k * 16, { color: css('--muted') });
   });
   // this key's touch
   const P = shell.P, rise = phys.riseTime(P.velocity, P.attack) * 1000, frac = phys.keyForce(focus, P.velocity, P) / attackMap.Fmax;
   const xx = XR(Math.max(1, Math.min(150, rise))), yy = YF(Math.max(0.08, Math.min(1.04, frac)));
   attackHands.handle({ x: xx, y: yy, params: ['attack', 'force'], area: [pl, pt, pl + W, pt + H], set: (x, y) => ({
-    attack: 150 ** (((x - pl) / cw - 0.5) / (NX - 1)) / (phys.riseTime(P.velocity, 1) * 1000),
-    force: ((fracs[0] + (((pt + H - y) / ch - 0.5) / (NY - 1)) * (fracs[NY - 1] - fracs[0])) * attackMap.Fmax) / phys.keyForce(focus, P.velocity, { ...P, force: 1 }),
+    attack: F.unX(x) / (phys.riseTime(P.velocity, 1) * 1000),
+    force: (F.unY(y) * attackMap.Fmax) / phys.keyForce(focus, P.velocity, { ...P, force: 1 }),
   }) });
   $('#attack-read').textContent = attackMap.done < NX * NY ? `computing ${Math.round((100 * attackMap.done) / (NX * NY))} %` : `touch: ${rise.toFixed(0)} ms rise, ${frac.toFixed(2)} F_max`;
+  F.read();
 }, cvA);
 
 update();

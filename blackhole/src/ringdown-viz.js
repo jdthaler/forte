@@ -2,17 +2,9 @@
 
 import { spinFromU } from './ringdown-params.js';
 import { frame, say, viewLevel, onViews } from '../../shared/plot.js';
+import { fit } from '../../shared/views.js';
 
 function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function fit(cv) {
-  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
-  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
-  const W = Math.round(w * dpr), H = Math.round(h * dpr); // integers, or the bitmap is reset every frame
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(W / w, 0, 0, H / h, 0, 0);
-  return { ctx, w, h };
-}
 export const L_COLORS = { 2: '#7cc0ff', 3: '#ffb35a', 4: '#8fe38f' };
 
 // A canvas view that redraws only when it has changed and is visible: data
@@ -144,9 +136,7 @@ export class WaveView extends Lazy {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
     const d = this.d, muted = css('--muted'), grid = css('--grid');
-    ctx.font = '10px system-ui, sans-serif';
-    if (!d) { ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText('Play a key', w / 2, h / 2); return; }
-    const padL = 40, padR = 10, top = 8, bot = h - 18;
+    if (!d) { say(ctx, { basic: 'play a key', advanced: 'play a key' }, w / 2, h / 2, { align: 'center', color: muted }); return; }
     if (this.mode === 'wave') {
       const tM = this.tools.time === 'M', log = this.tools.size === 'log', part = this.tools.span === 'start' ? 0.35 : 1;
       const N = d.hp.length, n = Math.max(2, Math.round(N * part)), T = (d.dur * 1000 * (n - 1)) / (N - 1), M = d.Msun * 4.925491e-3; // GM/c³, ms
@@ -173,7 +163,6 @@ export class WaveView extends Lazy {
     } else {
       // Lorentzian lines: |Σ C₊/(γ + 2πi(f − f_n))|
       const fLo = 20, fHi = Math.min(20000, d.fs / 2);
-      const X = (f) => padL + ((w - padL - padR) * Math.log(f / fLo)) / Math.log(fHi / fLo);
       const N = 600, vals = new Float64Array(N);
       let mx = -Infinity;
       for (let i = 0; i < N; i++) {
@@ -189,15 +178,14 @@ export class WaveView extends Lazy {
         vals[i] = 20 * Math.log10(Math.hypot(re, im) + 1e-30);
         mx = Math.max(mx, vals[i]);
       }
-      const Y = (db) => top + ((bot - top) * (mx - db)) / 60;
-      ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.textAlign = 'center';
-      for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { if (f > fHi) continue; ctx.beginPath(); ctx.moveTo(X(f), top); ctx.lineTo(X(f), bot); ctx.stroke(); ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), h - 4); }
+      const F = frame(ctx, w, h, { x: { lo: fLo, hi: fHi, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: -60, hi: 3, name: 'strain h₊, re its peak', short: 'h₊', unit: 'dB', words: ['faint', 'strong'] } }), { X } = F;
       ctx.strokeStyle = css('--plus'); ctx.beginPath();
-      for (let i = 0; i < N; i++) { const f = fLo * (fHi / fLo) ** (i / (N - 1)); const y = Y(Math.max(mx - 60, vals[i])); if (i) ctx.lineTo(X(f), y); else ctx.moveTo(X(f), y); }
+      for (let i = 0; i < N; i++) { const f = fLo * (fHi / fLo) ** (i / (N - 1)); const y = F.Y(Math.max(-60, vals[i] - mx)); if (i) ctx.lineTo(X(f), y); else ctx.moveTo(X(f), y); }
       ctx.stroke();
-      ctx.textAlign = 'left'; ctx.fillStyle = muted;
-      for (const md of d.modes) if (md.n === 0) ctx.fillText(`${md.l}${md.m}${md.n}`, X(md.f) + 2, top + 10);
-      ctx.fillText('h₊ spectrum (dB): each mode a Lorentzian of width γ/π', padL + 4, bot - 4);
+      let free = 0; // (names that would sit on the last one drop a line)
+      for (const md of d.modes.filter((q) => q.n === 0).sort((p, q) => p.f - q.f)) { const x = X(md.f) + 2, under = x < free; say(ctx, { advanced: `${md.l}${md.m}${md.n}` }, x, F.box.t + (under ? 22 : 10), { color: muted }); if (!under) free = x + 24; }
+      say(ctx, { basic: 'each peak is one way the hole can ring', advanced: 'each mode a Lorentzian, γ/π wide' }, F.box.l + 6, F.box.b - 7, { color: muted });
+      F.read();
     }
   }
 }

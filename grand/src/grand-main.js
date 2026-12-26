@@ -191,7 +191,7 @@ animate(() => {
   say(ctx, { basic: 'hammer', advanced: `hammer at ${(100 * d.beta).toFixed(1)} % of L` }, xh, Math.min(hTop - 2, yc + hTop * 0.5), mid0);
   say(ctx, { basic: 'string', advanced: `t = ${((t - pre) * 1000).toFixed(2)} ms` }, x0, 12, quiet);
   scaleBar(ctx, 0.62 * w, hTop - 4, (100 * S.L) / (x1 - x0), 'cm', { want: 70 });
-  scaleBar(ctx, 0.55 * w, hTop - 2, 1000 / A, 'mm', { want: 0.25 * hTop, vertical: true });
+  scaleBar(ctx, 0.46 * w, hTop - 2, 1000 / A, 'mm', { want: 0.25 * hTop, vertical: true });
 
   // force traces
   const adv = viewLevel() === 2, B = frame(ctx, w, h - hTop - 6, { top: hTop + 6, x: { lo: -1000 * pre, hi: 1000 * ((fB.length - 1) / FS - pre), name: 'time', unit: 'ms', words: ['the blow', 'later'] }, y: { lo: -Fm / 0.95, hi: Fm / 0.95, name: 'on the bridge', unit: 'N', words: [null, 'push'] }, y2: adv ? { lo: -Fc / 0.95, hi: Fc / 0.95, name: 'hammer’s', unit: 'N' } : null });

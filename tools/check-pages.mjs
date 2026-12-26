@@ -11,7 +11,8 @@
 // Velocity, Tuning) ends the Controls, that the MIDI panel is there only where the browser has Web
 // MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
 // devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
-// and back and that Keys brings the keys back, and that the header has no MIDI status beside it, and
+// and back and that Keys brings the keys back, that the views open on Basic, that Minimal leaves no word on them and
+// Advanced adds the numbers and tools, and that no picture is squeezed by them, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), the views that can be changed
 // (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
@@ -111,6 +112,8 @@ const COUNT = () => {
     views: n('.forte-view-toggles button'),
     mainControls: [...document.querySelectorAll('.forte-main .param, .forte-main [data-main], .forte-main .forte-surface')].filter((e) => e.checkVisibility()).length, // what the page opens on (a phone: below the views)
     controlLevels: [...document.querySelectorAll('.forte-levels button')].filter((e) => e.checkVisibility()).length, // Minimal, Basic, Advanced
+    viewLevels: [...document.querySelectorAll('.forte-view-levels button')].filter((e) => e.checkVisibility()).length, // and the views' own
+    viewTools: n('.view-tools > *'), // what Advanced lets you change in the views
     controlGroups: n('#controls [data-key]'),
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
@@ -209,12 +212,47 @@ async function controlLevels(tab) {
   await show('Advanced');
   return out;
 }
+// The views' own Minimal | Basic | Advanced (shared/plot.js), with every view on: the page opens on Basic, its plain
+// lines in place of the numbers and tools; Minimal leaves the pictures and their titles, without a word; Advanced
+// has the numbers and the tools, and every picture keeps a size to be read at. Basic is on at the end.
+const SAYS = () => {
+  const seen = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetParent !== null && e.textContent.trim()).length;
+  return {
+    on: [...document.querySelectorAll('.forte-view-levels button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join(),
+    plain: seen('#views :is(.plain-line, .legend.plain)'), exact: seen('#views :is(.card-head > .muted, .view-tools)'), legends: seen('#views .legend'),
+    low: [...document.querySelectorAll('.forte-stage > .card canvas')].filter((c) => c.offsetParent !== null && c.clientHeight < 100).map((c) => `${c.id || 'a picture'} ${c.clientHeight}px`),
+  };
+};
+async function viewLevels(tab) {
+  const out = [], opens = await tab.evaluate(SAYS);
+  if (opens.on !== 'Basic') out.push(`the views open on ${opens.on || 'no level'}`);
+  await tab.evaluate(() => { // the words drawn on the pictures from here on
+    window.forteWords = [];
+    const write = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (t, ...at) { if (this.canvas.offsetParent && this.canvas.closest('.forte-stage')) window.forteWords.push(`${this.canvas.id}: ${t}`); return write.call(this, t, ...at); };
+  });
+  for (const level of ['Minimal', 'Advanced', 'Basic']) {
+    await tab.locator('.forte-view-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(100);
+    await tab.evaluate(() => { window.forteWords.length = 0; }); await tab.waitForTimeout(250);
+    const s = await tab.evaluate(SAYS), words = await tab.evaluate(() => [...new Set(window.forteWords)]);
+    if (s.on !== level) out.push(`${level} pressed for the views, ${s.on || 'nothing'} is on`);
+    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with the views on ${level}`);
+    if (s.low.length) out.push(`the views on ${level} squeeze ${s.low.join(', ')}`);
+    if (level === 'Minimal' && (s.plain || s.exact || s.legends || words.length)) out.push(`Minimal still says something: ${s.plain + s.exact + s.legends} lines${words.length ? `, ${words.slice(0, 3).join('; ')}` : ''}`);
+    if (level === 'Basic' && (!s.plain || s.exact || !words.length)) out.push(`Basic shows ${s.plain} plain lines, ${s.exact} of Advanced's, ${words.length} words on the pictures`);
+    if (level === 'Advanced' && (s.plain || !s.exact || !words.length)) out.push(`Advanced shows ${s.exact} lines of numbers and tools, ${s.plain} plain ones, ${words.length} words on the pictures`);
+  }
+  return out;
+}
 // With everything on: still on after a reload, each panel folded away and back by its bar, the
 // height shared by the handle.
 async function remembered(tab) {
-  const out = [];
+  const out = [], levels = tab.locator('.forte-view-levels button');
+  await levels.filter({ hasText: 'Advanced' }).click(CLICK);
   await tab.reload({ waitUntil: 'networkidle' });
   await tab.waitForTimeout(300);
+  if ((await tab.evaluate(SAYS)).on !== 'Advanced') out.push('the views turned to Advanced are not on it after a reload');
+  await levels.filter({ hasText: 'Basic' }).click(CLICK); // (what most people see: the rest is checked on it)
   for (const [row, items, what] of ROWS) {
     if (!(await tab.evaluate(TOGGLES, row)).every(Boolean) || !(await tab.evaluate(SHOWN, items)).every(Boolean)) out.push(`the ${what} turned on are not on after a reload`);
   }
@@ -629,6 +667,8 @@ async function viewPage(browser, url, page, size, at) {
     if (counts.controlLevels) broken.push(...await controlLevels(tab));
     step('turning the views off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
+    step('changing how much the views say');
+    if (counts.viewLevels) broken.push(...await viewLevels(tab));
     step('reloading and folding');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
     step('choosing a preset and folding the keys');

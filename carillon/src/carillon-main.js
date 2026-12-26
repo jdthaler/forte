@@ -153,7 +153,7 @@ animate(() => {
   // seen from below: the lip's 2m lobes, nodal meridians, the doublet's axes, the strike point, the listener
   const tx = cx + sideW / 2 + 10, tw = w - tx - 6;
   if (tw > 60 && md.m > 0) {
-    const R = Math.min(tw * 0.34, (low - top) * 0.36), ox = tx + tw / 2, oy = top + (low - top) / 2;
+    const R = Math.max(4, Math.min(tw * 0.34, (low - top) * 0.36)), ox = tx + tw / 2, oy = top + (low - top) / 2;
     const as = model.asymmetryOf(md.m, P.asym / 100, B.hist), psi = as.psi, lip = view ? Math.abs(view[view.length - 1]) / wmax : 1;
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.arc(ox, oy, R, 0, TAU); ctx.stroke();
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();

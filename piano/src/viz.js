@@ -179,7 +179,7 @@ export class MotionView {
     say(ctx, { basic: 'felt hammer', advanced: 'hammer' }, xh + wh / 2 + 8, h - 8, { color: muted });
     say(ctx, { basic: 'the string, its swing drawn far too large' }, x0, 18, { color: muted });
     scaleBar(ctx, x1 - 130, h - 8, 100 / sx, 'cm', { want: 90 });
-    scaleBar(ctx, 14, h - 8, 1000 / sy, 'mm', { want: 0.2 * h, vertical: true });
+    scaleBar(ctx, 14, h - 8, 1000 / sy, 'mm', { want: Math.min(0.2 * h, h - y0 - 74), vertical: true });
   }
 }
 

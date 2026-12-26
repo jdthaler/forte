@@ -210,7 +210,7 @@ animate(() => {
     ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   if (P.dedisp === 'none') say(ctx, { basic: 'space holds the low notes back', advanced: `dispersion, DM ${P.dm.toFixed(P.dm < 10 ? 1 : 0)} pc/cm³` }, x0 + 8, yb - 8);
-  else say(ctx, { basic: 'dashed: where it came in, before the telescope lined it up', advanced: `dedispersed; dashed: as it arrives, DM ${P.dm.toFixed(P.dm < 10 ? 1 : 0)} pc/cm³` }, x0 + 8, yb - 8);
+  else say(ctx, { basic: w > 420 ? 'dashed: where it came in, before the telescope lined it up' : 'dashed: as it came in', advanced: `dedispersed; dashed: as it arrives, DM ${P.dm.toFixed(P.dm < 10 ? 1 : 0)} pc/cm³` }, x0 + 8, yb - 8);
   F.read(({ x, y }) => `${fmtMHz(y)} · phase ${(x % 1).toFixed(3)} · ${(((x % 1) / geo.f) * 1000).toFixed(2)} ms`);
 }, $('#sweep'));
 

@@ -194,7 +194,6 @@ animate(() => {
   const st = strokes.get(focus);
   if (st && !st.travel && Math.abs(st.L - line.L) < 1e-6 * line.L) {
     ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(X(st.clock), padT); ctx.lineTo(X(st.clock), padT + H); ctx.stroke();
-    say(ctx, { basic: 'your key', advanced: 'the key' }, X(st.clock) + 3, padT + 11, { color: css('--muted') });
   }
   ctx.setLineDash([]);
   // Eckersley's law, through the lowest frequency
@@ -219,6 +218,7 @@ animate(() => {
   say(ctx, { basic: 'the first to arrive', advanced: `nose, ${fmtF(fn)} at ${fmtT(h0 * line.nose.tau)}` }, X(h0 * line.nose.tau) + 8, Y(fn) + 5);
   say(ctx, { basic: 'then the pitch falls: a whistle', advanced: `dashed: Eckersley’s t = D/√f, D = ${D.toFixed(0)} √s` }, padL + W - 4, padT + H * 0.62, { align: 'right', color: css('--muted') });
   say(ctx, { advanced: `the duct passes no more, ${number(K.DUCT_CUTOFF)} f_ce` }, padL + W - 4, Y(K.DUCT_CUTOFF * line.fce) - 4, { align: 'right', color: css('--accent-2') });
+  if (st && !st.travel && Math.abs(st.L - line.L) < 1e-6 * line.L) say(ctx, { basic: 'your key', advanced: 'the key' }, X(st.clock) + 3, padT + 11, { color: css('--muted') });
   F.read();
 }, $('#dispersion'));
 

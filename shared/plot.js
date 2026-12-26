@@ -112,7 +112,8 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
   ctx.save(); ctx.translate(left, top); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
   if (fill) { ctx.fillStyle = fill; ctx.fillRect(box.l, box.t, box.r - box.l, box.b - box.t); }
   ctx.fillStyle = muted;
-  const upright = (at, text, align, along) => { ctx.save(); ctx.translate(at, along); ctx.rotate(-Math.PI / 2); ctx.textAlign = align; put(ctx, text, 0, 0); ctx.restore(); };
+  const upright = (at, text, align, along) => { ctx.save(); ctx.translate(at, along); ctx.rotate(-Math.PI / 2); ctx.textAlign = align; put(ctx, text, 0, 0); ctx.restore(); const n = ctx.measureText(text).width, y0 = along - { left: n, center: n / 2, right: 0 }[align]; taken(ctx, at - 9, y0, at + 2, y0 + n); };
+  const flat = (text, at, y0) => { put(ctx, text, at, y0); const n = ctx.measureText(text).width, x0 = at - { left: 0, center: n / 2, right: n }[ctx.textAlign]; taken(ctx, x0, y0 - 9, x0 + n, y0 + 2); };
   const line = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
   const fitsIn = (text, room) => ctx.measureText(text).width <= room;
   const fitting = (a, room) => [axisName(a), axisName({ ...a, name: a.short ?? a.name.split(',')[0] }), a.short ?? a.name.split(',')[0]].find((t) => fitsIn(t, room)) ?? a.unit ?? ''; // the longest that fits
@@ -128,9 +129,10 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
         line(at, lines ? box.t : box.b, at, box.b + 3);
         const c = Math.max(half + 1, Math.min(w - half - 1, at));
         if (c - half < clear) continue;
-        put(ctx, t, c, box.b + 14); clear = c + half + 6;
+        flat(t, c, box.b + 14); clear = c + half + 6;
       }
-      put(ctx, fitting(x, w - 4), (box.l + box.r) / 2, box.b + 28);
+      const name = fitting(x, w - 4), half = ctx.measureText(name).width / 2;
+      flat(name, Math.max(half + 2, Math.min(w - half - 2, (box.l + box.r) / 2)), box.b + 28);
     }
     for (const [a, at, side] of [[y, Y, -1], [y2, Y2, 1]]) {
       if (!a) continue;
@@ -142,7 +144,7 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
         if (py < box.t - 0.5 || py > box.b + 0.5) continue;
         line(edge + 3 * side, py, side < 0 && lines ? box.r : edge, py);
         if (py > clear) continue;
-        put(ctx, text(v), edge + 6 * side, py + 3.5); clear = py - 12;
+        flat(text(v), edge + 6 * side, py + 3.5); clear = py - 12;
       }
       upright(side < 0 ? 11 : w - 4, fitting(a, h - 4), 'center', Math.max(h / 2, 0) + (fitsIn(axisName(a), box.b - box.t) ? (box.t + box.b - h) / 2 : 0));
     }
@@ -151,8 +153,8 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
     const fits = (a, room) => ctx.measureText(a.words.filter(Boolean).join('  →   ')).width < room;
     if (x?.words) {
       const [lo, hi] = x.words;
-      if (lo && fits(x, box.r - box.l)) { ctx.textAlign = 'left'; put(ctx, lo, box.l, h - 7); }
-      if (hi) { ctx.textAlign = 'right'; put(ctx, `${hi} →`, box.r, h - 7); }
+      if (lo && fits(x, box.r - box.l)) { ctx.textAlign = 'left'; flat(lo, box.l, h - 7); }
+      if (hi) { ctx.textAlign = 'right'; flat(`${hi} →`, box.r, h - 7); }
     }
     for (const [a, at] of [[y, 15], [y2, w - 8]]) {
       if (!a?.words) continue;
@@ -180,17 +182,53 @@ const reader = (ctx, { unX, unY, unY2, box }, [x, y, y2]) => (more = null) => re
 export function textOnAdvanced(ctx) {
   if (viewLevel() === 2) delete ctx.fillText; else ctx.fillText = () => {};
 }
+// A place with words on it, for the ones said later in the same picture to stay off (canvas.said, emptied by views.js's fit).
+function taken(ctx, x0, y0, x1, y1) {
+  const m = ctx.getTransform?.();
+  if (m && ctx.canvas?.said) ctx.canvas.said.push([m.a * x0 + m.e, m.d * y0 + m.f, m.a * x1 + m.e, m.d * y1 + m.f]);
+}
 const put = (ctx, ...a) => (Object.hasOwn(ctx, 'fillText') ? Object.getPrototypeOf(ctx).fillText : ctx.fillText).apply(ctx, a);
 
-export function say(ctx, words, x, y, { align = 'left', color = null, size = null } = {}) {
+export function say(ctx, words, x, y, { align = 'left', color = null, size = null, fixed = false } = {}) {
   const lv = viewLevel(), text = lv === 2 ? words.advanced : lv === 1 ? words.basic : null;
   if (!text) return;
   ctx.save();
   ctx.font = size ? `${size}px system-ui, sans-serif` : lv === 1 ? PLAIN : FONT;
   ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.globalAlpha = 1; ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(8,8,12,0.75)'; ctx.lineWidth = 3; ctx.fillStyle = color ?? css('--text');
-  text.split('\n').forEach((t, i) => { ctx.strokeText(t, x, y + 14 * i); put(ctx, t, x, y + 14 * i); });
+  const [lines, tx, ty] = within(ctx, text, x, y, align, fixed);
+  lines.forEach((t, i) => { ctx.strokeText(t, tx, ty + 14 * i); put(ctx, t, tx, ty + 14 * i); });
   ctx.restore();
+}
+
+// Words stay in their canvas: one wider than it is broken in two, at a dot, a stop or a space (whichever comes first
+// in that order and lets both halves in), and then it is moved in from the edges. And they stay off the words said
+// before them in this picture (canvas.said, emptied by views.js's fit), a line down or up from where they were put,
+// unless `fixed`. A turned context is left alone.
+function within(ctx, text, x, y, align, fixed) {
+  let lines = text.split('\n');
+  const m = ctx.getTransform?.(), canvas = ctx.canvas;
+  if (!m || !(m.a > 0) || !(m.d > 0) || m.b || m.c || !canvas) return [lines, x, y];
+  const l = 3 - m.e / m.a, r = (canvas.width - m.e) / m.a - 3, t = 11 - m.f / m.d, b = (canvas.height - m.f) / m.d - 4;
+  const wide = (q) => ctx.measureText(q).width, given = lines.length;
+  lines = lines.flatMap((q) => (wide(q) <= r - l ? [q] : halves(q, r - l, wide)));
+  const more = 14 * (lines.length - 1);
+  if (lines.length > given && y > (t + b) / 2) y -= 14 * (lines.length - given); // (low in the picture, the second line goes above)
+  const w = Math.max(...lines.map(wide)), part = align === 'right' ? 1 : align === 'center' ? 0.5 : 0;
+  if (w <= r - l) x = Math.min(Math.max(x, l + w * part), r - w * (1 - part));
+  y = Math.max(t, Math.min(y, b - more));
+  const said = canvas.said ?? [], box = (at) => [m.a * (x - w * part) + m.e, m.d * (at - 9) + m.f, m.a * (x + w * (1 - part)) + m.e, m.d * (at + more + 2) + m.f];
+  const free = (at) => { const [p, q, u, v] = box(at); return !said.some((o) => Math.min(u, o[2]) - Math.max(p, o[0]) > 2 * m.a && Math.min(v, o[3]) - Math.max(q, o[1]) > 3 * m.d); };
+  if (!fixed) y = [0, 13, -13, 26, -26].map((d) => y + d).find((at) => at >= t && at <= b - more && free(at)) ?? y;
+  said.push(box(y));
+  return [lines, x, y];
+}
+function halves(q, room, wide) {
+  for (const [at, keep] of [[/ · /g, 0], [/[;:,] /g, 1], [/ /g, 0]]) {
+    const cuts = [...q.matchAll(at)].map((c) => [q.slice(0, c.index + keep), q.slice(c.index + c[0].length)]).filter((c) => c.every((h) => wide(h) <= room));
+    if (cuts.length) return cuts.sort((c, d) => Math.max(...c.map(wide)) - Math.max(...d.map(wide)))[0];
+  }
+  return [q];
 }
 
 /** The longest round length (1, 2 or 5 × 10ⁿ) up to `want` pixels, at perPx units to the pixel. */
@@ -206,7 +244,7 @@ export function scaleBar(ctx, x, y, perPx, unit, { want = 70, vertical = false }
   for (const [a, b, c, d] of vertical ? [[-q, 0, q, 0], [0, 0, 0, -px], [-q, -px, q, -px]] : [[0, -q, 0, q], [0, 0, px, 0], [px, -q, px, q]]) { ctx.moveTo(x + a, y + b); ctx.lineTo(x + c, y + d); }
   ctx.stroke(); ctx.restore();
   const text = { advanced: `${number(len)} ${unit}` };
-  if (vertical) say(ctx, text, x + 7, y - px / 2 + 4); else say(ctx, text, x + px / 2, y - 6, { align: 'center' });
+  if (vertical) say(ctx, text, x + 7, y - px / 2 + 4, { fixed: true }); else say(ctx, text, x + px / 2, y - 6, { align: 'center', fixed: true });
 }
 
 /**
@@ -222,8 +260,8 @@ export function colourKey(ctx, x, y, { at, lo, hi, name, unit = '', words = null
   ctx.restore();
   if (lv === 2) say(ctx, { advanced: unit ? `${name} (${unit})` : name }, x, y + 9);
   const end = (v) => (typeof v === 'string' ? v : number(v));
-  say(ctx, { basic: words?.[0], advanced: end(lo) }, x, top + 19);
-  say(ctx, { basic: words?.[1], advanced: end(hi) }, x + width, top + 19, { align: 'right' });
+  say(ctx, { basic: words?.[0], advanced: end(lo) }, x, top + 19, { fixed: true });
+  say(ctx, { basic: words?.[1], advanced: end(hi) }, x + width, top + 19, { align: 'right', fixed: true });
 }
 
 /**

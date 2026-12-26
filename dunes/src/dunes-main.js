@@ -242,7 +242,7 @@ animate(() => {
     if (p.dv) { ctx.moveTo(X(p.f), Y(p.v - p.dv)); ctx.lineTo(X(p.f), Y(p.v + p.dv)); }
     ctx.stroke(); ctx.beginPath(); ctx.arc(X(p.f), Y(p.v), 3, 0, 2 * Math.PI); ctx.fill();
   }
-  if (w > 260) say(ctx, { basic: L ? 'a real dune' : 'four real singing dunes', advanced: L ? VRIEND.name : 'four singing dunes (Douady 2006)' }, X(140), Y(L ? VRIEND.H : 250e-6) + (L ? -6 : 4), { color: css('--accent-2') });
+  if (w > 260) say(ctx, { basic: L ? 'a real dune' : w > 420 ? 'four real singing dunes' : 'four real dunes', advanced: L ? VRIEND.name : w > 420 ? 'four singing dunes (Douady 2006)' : 'Douady 2006' }, X(140), Y(L ? VRIEND.H : 250e-6) + (L ? -6 : 4), { color: css('--accent-2') });
   // the key just played
   const f = tunedFreq(P, focus), v = L ? model.layerDepth(f) : model.grainDiameter(f);
   ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(f), Y(Math.min(vHi, Math.max(vLo, v))), 5, 0, 2 * Math.PI); ctx.fill();
