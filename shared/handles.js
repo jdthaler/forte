@@ -1,7 +1,7 @@
 // handles.js — views you can change: a view draws the instrument, and what it draws can be taken hold of. Drag the
 // mallet along the bar, the pickup along the string or a point along its curve and the control it stands for moves;
 // tap a figure, a level or a theory and it is chosen. The controls stay the one place a setting is kept: a view only
-// moves them, by hand, as their sliders would (so the presets, the morph and a link follow), and a note already
+// moves them, by hand, as their sliders would (so the presets and a link follow), and a note already
 // sounding hears it as it hears the slider. Every instrument does it alike:
 //
 //   - what can be dragged wears a white ring, the same in every view, which grows under the pointer; what can be
@@ -12,7 +12,6 @@
 //   - a double click puts the control back to its default, as on its slider;
 //   - on a touch screen a drag starts on its ring, so the page still scrolls from anywhere else in the view, and a tap
 //     elsewhere in the ring's area moves it there;
-//   - in Perform, the views' rings wait for the pointer (or a tap), so the pictures stay pictures;
 //   - in a plugin's window the views move the plugin's parameters, and the host records them.
 //
 //   const hands = handles(shell, canvas);
@@ -117,12 +116,11 @@ function tip(lines, x, y, ms = 0) {
 const HAND = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6.2 8.6V2.9a1.15 1.15 0 0 1 2.3 0v4.2l3.9.8c.8.2 1.3.9 1.2 1.7l-.5 3.1c-.2 1.2-1.1 2-2.3 2H8.3c-.7 0-1.3-.3-1.8-.8L3.1 10.3a1.05 1.05 0 0 1 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 
 export function handles(shell, canvas) {
-  let list = [], ctx = null, near = 0, lit = 0, over = null, stirred = true, performed = false;
+  let list = [], ctx = null, near = 0, lit = 0, over = null, stirred = true;
   const kept = new Map(); // a fitted view's scales, by name
   const drags = new Map(), taps = new Map(), played = new Map(); // by pointer
   const byId = new Map(shell.ALL.map((p) => [p.id, p]));
   const at = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  const performing = () => document.body.classList.contains('perform');
   const now = () => performance.now();
   const names = (t) => (t.name ? [t.name] : t.params.map((id) => byId.get(id)?.label ?? id));
   const values = (t) => t.params.map((id) => [byId.get(id)?.label ?? id, byId.has(id) ? say(byId.get(id), shell.P[id], shell.P) : '']);
@@ -156,7 +154,6 @@ export function handles(shell, canvas) {
 
   // ---- listing them, as the view draws ----------------------------------------------------------------------
   const nameOf = (t) => t.id ?? `${t.how}:${t.params?.join() ?? t.key}`;
-  const shows = () => !performing() || now() < near || drags.size > 0;
   const isOver = (t) => over?.id === nameOf(t) || [...drags.values()].some((d) => d.id === nameOf(t));
   const ring = (x, y, r, hot) => {
     ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1;
@@ -210,7 +207,8 @@ export function handles(shell, canvas) {
     handle(t) {
       if (!Number.isFinite(t.x) || !Number.isFinite(t.y)) return;
       list.push({ ...t, how: 'handle' });
-      if (shows()) { const hot = isOver(list[list.length - 1]) || now() < lit; ring(t.x, t.y, hot ? RING + 3 : RING, hot); }
+      const hot = isOver(list[list.length - 1]) || now() < lit;
+      ring(t.x, t.y, hot ? RING + 3 : RING, hot);
     },
     choice(t) {
       list.push({ ...t, how: 'choice' });
@@ -226,9 +224,9 @@ export function handles(shell, canvas) {
     },
     /** For a view that draws only on a change: whether to draw this frame for its hands (and one more once they rest). */
     awake() {
-      const p = performing(), on = drags.size > 0 || !!over || now() < Math.max(near, lit) || p !== performed || (list.length > 0 && told === null);
+      const on = drags.size > 0 || !!over || now() < Math.max(near, lit) || (list.length > 0 && told === null);
       const due = on || stirred;
-      stirred = on; performed = p;
+      stirred = on;
       return due;
     },
     list: () => list,

@@ -11,6 +11,8 @@ extern "C" {
 FORTE_EXPORT double ondes_beat(double delta, double K) { return beat(delta, K); }
 FORTE_EXPORT double ondes_trim(double f, double K) { return trimFor(f, K); }
 FORTE_EXPORT double ondes_ratio(double delta, double K) { return harmonicRatio(delta, K); }
+// the detector's envelope for a balance: its mean, and its fundamental
+FORTE_EXPORT void ondes_detector(double a, double *out) { const Envelope e = detector(a); out[0] = e.mean; out[1] = e.fund; }
 FORTE_EXPORT double ondes_level_db(double F) { return levelDb(F); }
 FORTE_EXPORT double ondes_key_gain(double F) { return keyGain(F); }
 FORTE_EXPORT double ondes_key_force(double v, double after) { return keyForce(v, after); }
@@ -25,9 +27,9 @@ FORTE_EXPORT double ondes_plate_hz(double diameter) { return plateHzPerLam2(diam
 FORTE_EXPORT double ondes_spring_omega(double k) { return springOmega(k); }
 FORTE_EXPORT double ondes_spring_fc() { return springFc(); }
 // the constants: F_SOFT, F_HARD, F_MAX, F_OPEN, SPRING_R, SPRING_r, BRASS_E, BRASS_RHO, GONG_H,
-// BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME
+// BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME, NASAL_HZ, NASAL_GAIN
 FORTE_EXPORT void ondes_constants(double *out) {
-  const double c[] = {F_SOFT, F_HARD, F_MAX, F_OPEN, SPRING_R, SPRING_r, BRASS_E, BRASS_RHO, GONG_H, BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME};
+  const double c[] = {F_SOFT, F_HARD, F_MAX, F_OPEN, SPRING_R, SPRING_r, BRASS_E, BRASS_RHO, GONG_H, BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME, NASAL_HZ, NASAL_GAIN};
   for (int i = 0; i < (int)(sizeof c / sizeof *c); i++) out[i] = c[i];
 }
 FORTE_EXPORT double ondes_spring_length(int j) { return SPRING_L[j]; }

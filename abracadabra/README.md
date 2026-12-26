@@ -21,8 +21,8 @@ but a sum of many, one for every speed of the dark matter in the Galaxy's halo,
 each a little sharp by v²/2c², so its line is about a millionth of its
 frequency wide: in real hertz, the same in the note. So the tone is not steady:
 its **amplitude wanders**, Rayleigh-distributed, swelling and fading over the
-axion's coherence time, a second at A4, a quarter of a minute at A0, a tenth of
-a second at C8. A key charges its toroid (the velocity is how far); the
+axion's coherence time, 1.3 s at A4, 20 s at A0, 0.13 s
+at C8. A key charges its toroid (the velocity is how far); the
 SQUID's **noise** hisses around each note, per hertz as in the experiment; and
 the axion's **coupling** decides whether you hear it or only the hiss. Nothing
 is sampled: the flux is ABRACADABRA-10 cm's own formula and numbers, the halo
@@ -40,6 +40,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/abracadabra
 | `Space` | keep the magnets charged after the keys come up |
 | MIDI | notes, velocity (the magnet's charge), sustain pedal (CC64), **mod wheel = the halo's speed**, MPE (each key's own halo, by CC74) |
 | Touch | as the keys |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| ABRACADABRA-10 cm and a strongly coupled axion | if dark matter is a field, it hums: hold a chord and hear each note swell and fade by chance |
+| A slow magnet: notes that charge up | a magnet that takes a second or two to charge: the notes charge up with it |
+| At the CAST limit: lost in the SQUID's noise | the strength real experiments still allow: there is a note in there, lost in the hiss |
+| A meter-scale toroid at 5 T hears it | the same weak signal in a much bigger magnet: it comes back |
+| The S1 stream: a second line over the swells | a stream of dark matter crossing ours: a second tone, and a beat |
+| The Coma cluster's halo: a band of noise | dark matter moving much faster, as in a cluster of galaxies: the note blurs into noise |
+| Glass harmonica: a cold halo, a slow magnet | slow-moving dark matter: steady tones, like glass |
+| Wind that knows the key | moving so fast that only wind is left, and it still follows the keys |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -64,7 +81,7 @@ An axion of mass m oscillates at
 
 and the keyboard puts each key's axion at 1000 times the key's frequency: A0
 is 27.5 kHz (0.114 neV), A4 440 kHz (1.82 neV), C8 4.19 MHz (17.3 neV).
-ABRACADABRA-10 cm searched 75 kHz to 2 MHz, D2 to B6.
+ABRACADABRA-10 cm searched 75 kHz to 2 MHz (0.31 to 8.3 neV), D♯2 to B6.
 
 ### 2. The toroid and the pickup
 
@@ -84,9 +101,11 @@ radius in the middle of the hole, and COMSOL gives 𝒢 = 0.027. For
 g = 1.4×10⁻¹⁰ GeV⁻¹, its best limit in 2019, that is 1.4×10⁻⁵ Φ₀ through the
 pickup. The model computes the same integral for a toroid of rectangular cross
 section (Gauss–Legendre over r and z, K and E by the arithmetic–geometric mean):
-it gives 0.021 for ABRACADABRA-10 cm's dimensions (the real windings are
-rounded, and its shield changes the field a little, both in COMSOL's number),
-and for a tall toroid exactly what Ampère's law gives, π a² R ln(R_o / R).
+for ABRACADABRA-10 cm's dimensions it gives 𝒢 V = 21.6 cm³, a tenth below
+COMSOL's 0.027 × 890 = 24.0 cm³ (the real windings are rounded, so they hold 890
+cm³ where the rectangle holds 1018, and the shield changes the field a little;
+COMSOL has both), and for a tall toroid exactly what Ampère's law gives,
+π a² R ln(R_o / R).
 The engine uses the experiment's 𝒢 V, and scales it as the volume for a toroid
 of another size (pickup and all scaled alike).
 
@@ -110,10 +129,15 @@ f (v_lab² + 3/2 v₀²)/2c², 7×10⁻⁷ of the frequency (0.31 Hz at A4), and
 spread is f √(2 v_lab² v₀² + 3/2 v₀⁴)/2c².
 
 The waves' phases are random, so the field is Gaussian (Foster, Rodd and Safdi
-2018): its amplitude is Rayleigh-distributed and its power exponential, and it
-holds its phase and amplitude only for a **coherence time**, which the readout
-gives as 1/(√2 π σ) for a line of spread σ, where its autocorrelation falls to
-1/e: 0.98 s at A4 (about 430 000 cycles), 16 s at A0, 0.1 s at C8. Each key's
+2018): its amplitude is Rayleigh-distributed and its power exponential. Its
+autocorrelation is the line's characteristic function, whose size a time t apart
+is that of a noncentral χ² with three degrees of freedom,
+
+  |Γ(t)| = (1 + x²)^(−3/4) exp[−(v_lab²/v₀²) x² / (1 + x²)],  x = π f (v₀/c)² t
+
+so it holds its phase and amplitude only for a **coherence time**, which the
+readout gives as the time |Γ| takes to fall to 1/e: 1.27 s at A4 (about 560 000
+cycles), 20 s at A0, 0.13 s at C8. Each key's
 field is 64 waves, each a speed drawn from the halo (three Gaussian velocities
 about the lab's) with a complex Gaussian amplitude, so their sum is Gaussian
 whatever their number; the tests check the speeds' moments, the power's
@@ -126,7 +150,9 @@ a small galaxy ours has torn apart, crossing the lab together. O'Hare and Green
 (2017) take one at 400 km/s in the Galaxy, 20 km/s across and 5 % of the
 density, which crosses the lab at 420 km/s: 16 more waves, from 20 km/s about
 the stream's speed, give it a second line, narrower (so steadier) than the
-halo's, which beats against it.
+halo's, which beats against it. The two beat at the difference of their
+frequencies, f |v_str² − v_lab² − 3/2 v₀²| / 2c², least where the stream crosses
+at the halo's own rms speed, 356 km/s.
 
 ### 4. The SQUID and the noise
 
@@ -150,7 +176,34 @@ equation, SNR = (Φ² / S) √(T / Δf), its numbers reach 3.8×10⁻¹⁰ GeV�
 check this is within three times its published 1.4×10⁻¹⁰, whose analysis was a
 full likelihood).
 
-### 5. The magnet, and playing
+### 5. The resonant readout
+
+The R in the name stands for *resonant*: Kahn, Safdi and Thaler (2016) proposed two readouts,
+and ABRACADABRA-10 cm was built with the broadband one. Set **Readout** to *Resonant* and a capacitor
+tunes the pickup's circuit, of inductance L_T, to the key's axion. The flux Φ then drives a
+current not of Φ/L_T but of QΦ/L_T, at resonance; a wave δ off it gets less, by
+1/√(1 + (2Qδ/f)²); and the current takes τ = Q/πf to build up or to die away.
+
+The axion gains Q, a million at the default, but the circuit has a resistance R = ωL_T/Q, and at
+the 1.2 K of the magnet it is noisy. Johnson's 4k_BTR through the same resonance leaves
+
+  ½ L_T ⟨I²⟩ = ½ k_B T,
+
+whatever Q and f are: 2700 μΦ₀ at the SQUID, far above the SQUID's own 9. So the race is between
+Q and heat. At the CAST limit an axion at A4 is 65 dB under the noise of the broadband channel; in the
+circuit it is 14 dB under at Q = 10⁵ and 2 dB over at 10⁶ (at the 0.1 K the proposal assumed, it would be
+13 dB over). More Q would not help as much: 10⁶ is already as narrow as the axion's line, so part of the
+line falls outside the circuit's curve, and the response, 0.99 at 10⁵, is 0.68. A hot halo's line is far wider
+than the circuit, and mostly missed.
+
+What you hear is a key that rings. Notes speak slowly and ring on after the magnet is
+empty, by 1/e in 0.72 s at A4 and in four times that two octaves down. Between the
+axion's swells is the circuit's hum, which wanders like the axion does, in a band as narrow and on the same note: by
+ear the two can hardly be told apart. The search view shows the hum as a dashed hump under the axion's line, and
+the axion a little to its right, as heavy as its motion makes it. This is why the real experiment has to
+measure its noise so well.
+
+### 6. The magnet, and playing
 
 A key charges its toroid to its velocity's share of the field at a steady rate
 (a superconducting magnet charges at a fixed dI/dt), over the ramp time, and
@@ -160,45 +213,51 @@ doing then, loud or nearly silent, and a key struck again within its coherence
 time finds the field where it left it.
 
 The mod wheel heats the halo, up to 2000 km/s, and an MPE controller's slide
-heats each key's own. The axion's mass does not bend, so there is no pitch bend.
+heats each key's own. A hotter halo is also sharper, since a speed only ever adds
+to the axion's frequency: 1 cent at 220 km/s, 30 at a galaxy cluster's 1430, 57 at
+2000 and 126 at 3000. The axion's mass does not bend, so the pitch wheel does
+nothing; with *Glide* on (off to start), an MPE note's own bend moves it by up to
+10 cents, a Doppler shift.
 
 ## What to listen for
 
-- **Swells.** Hold a chord: each note grows and fades on its own, about once
-  a second in the middle of the keyboard, as its waves drift in and out of
+- **Swells.** Hold a chord: each note grows and fades on its own, every two or
+  three seconds in the middle of the keyboard, as its waves drift in and out of
   step. Low notes hold still for many seconds; high ones flicker.
 - **Into the noise.** Turn the coupling down: the tone stays put and the hiss
-  rises over it until, past about 10⁻⁸ GeV⁻¹, it is gone. Then make the
+  rises over it until, somewhere below 10⁻⁷ GeV⁻¹, it is gone. Then make the
   toroid a meter across and give it 5 T: an axion at the CAST limit comes
   back.
 - **The search.** In the search view, hold a key with a faint axion: the
   averaged spectrum's noise calms as the square root of the time, and a line
-  rises out of it just above the axion's rest frequency.
+  rises out of it just above the axion's rest frequency. Each spectrum is four
+  seconds under a Hann window, so its bins are a quarter of a hertz apart and a
+  wave shows in the two beside its own as well; the curve is what the halo's line
+  gives through that window, and the σ in the readout allow for the noise the
+  bins share.
 - **Hot and cold halos.** A cold halo (40 km/s) is a steady tone; a galaxy
-  cluster's (1200 km/s) blurs it into a band of noise.
-- **A stream** beats against the halo's line: a slow, steady wobble.
+  cluster's (1430 km/s) blurs it into a band of noise, a sixth of a tone sharp.
+- **A stream** beats against the halo's line: a steady wobble, slow on low keys, and
+  a second line in the search view from about C6 up, where the two stand far enough
+  apart for it.
+- **The resonant readout.** Choose *Resonant readout: the CAST limit's axion heard*, and hold a key with the
+  search view open: a line rises over the hump of the circuit's hum. Lower the Circuit Q and the line
+  sinks into it.
 - **A slow magnet** makes every note charge up, its timbre the field's of the
   moment.
 
-## PI Requests
+## Background vibrations
 
-Asked for by the experiment's PI: the backing of a 1980s home keyboard, in its own group of
-controls. *Rhythm* picks a preset rhythm, *Start* starts it (or *Synchro*, which waits for your
-first key), *Fill in* plays a drum fill at the end of the bar, and with *Drums, bass and chords* a
-bass line and chord stabs follow the chord your left hand holds below middle C (one key for its
-major chord), keeping it after you let go.
+The dilution refrigerator that cools the magnet is itself cooled by a pulse-tube cooler, whose
+rotary valve lets helium at high pressure into the cold head and out again 1.4 times a second, and
+its thump is one of the experiment's main sources of vibration (Ouellet et al. 2019). **Pulse-tube
+cooler**, last among the instrument's own controls, lets you hear it beside the axions: the
+valve's thunk, the gas's hiss in and its sigh out half a cycle later, and the valve's motor
+ticking. *Cooler's rate* slows it down or speeds it up.
 
-The first rhythm is ABRACADABRA's own: the **pulse tube**. The dilution refrigerator that cools
-the magnet is itself cooled by a pulse-tube cooler, whose rotary valve lets helium at high
-pressure into the cold head and out again 1.4 times a second, and its thump is one of the
-experiment's main sources of vibration (Ouellet et al. 2019). Here it keeps the beat at 84 BPM:
-the valve's thunk, the gas's hiss in and its sigh out, the valve's motor ticking, and a hand clap
-on two and four. The rest are the classics: Rock, Disco, 16 Beat, Swing, Slow Rock, Waltz, Bossa
-Nova and Samba.
-
-The rhythm box is the page's (`shared/backing.js`), drawn from Web Audio nodes like an analogue
-drum machine, and its settings stay in this browser, in no preset or link. The plugins have none:
-a DAW has its own drums.
+It is a sound of the page's (`shared/vibrations.js`), drawn from Web Audio nodes, not part of the
+model: it does not shake the pickup you hear. It is off when the page opens, and its settings stay
+in this browser, in no preset or link.
 
 ## Files
 
@@ -207,9 +266,10 @@ abracadabra/index.html, style.css            page
 abracadabra/src/abracadabra-params.js        parameters and presets
 abracadabra/src/abracadabra-instrument.js    the descriptor: everything but the page
 abracadabra/src/abracadabra-main.js          page wiring and views
+abracadabra/src/abracadabra-search.js        the search view's spectra and the curve through them
 abracadabra/src/abracadabra-wasm.js          the engine and model, the C++ as WebAssembly (abracadabra/wasm/abracadabra.wasm)
 native/instruments/abracadabra/              the physics in C++: model, engine, reference (plugins and WebAssembly)
-test/abracadabra-tests.mjs                   node test/abracadabra-tests.mjs (22 tests, about 2 s)
+test/abracadabra-tests.mjs                   node test/abracadabra-tests.mjs (31 tests, about 6 s)
 tools/render-abracadabra.mjs                 node tools/render-abracadabra.mjs → examples/abracadabra/
 ```
 
@@ -225,12 +285,14 @@ tools/render-abracadabra.mjs                 node tools/render-abracadabra.mjs �
   a real one would match its pickup's inductance to the SQUID.
 - The noise is the SQUID's white floor alone: no vibration below 100 kHz, no
   narrow interference lines above 1 MHz as the experiment saw, no thermal noise
-  of the magnet.
+  of the magnet (the resonant circuit's is in).
 - The field is 64 waves (and 16 for a stream) per key, not infinitely many:
   enough for its statistics, and redrawn for each key once, when the engine
   starts. The halo has no escape speed and no annual modulation.
-- Broadband readout only: no resonant LC circuit, which Kahn, Safdi and Thaler
-  also proposed and DMRadio is building.
+- The resonant circuit is tuned to each key's axion from the start, as if the search had already found
+  its mass; a real one steps slowly through the masses, a bandwidth at a time. The SQUID follows
+  any current without going out of its range, and adds no back-action. When the magnet is empty the hum stops being
+  renewed, so that the note can end.
 - Each listening channel is a second-order band-pass: its skirts let a little
   hiss through far from the note.
 

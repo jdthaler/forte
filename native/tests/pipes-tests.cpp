@@ -1,5 +1,5 @@
-// pipes-tests.cpp — the pipe organ in C++: the pipe against tube acoustics and the retired JavaScript
-// model's numbers, the packed form the page sends, the engine on pitch, the pitch wheel and a key's
+// pipes-tests.cpp — the pipe organ in C++: the pipe against tube acoustics and against the same model
+// written again in Python, the packed form the page sends, the engine on pitch, the pitch wheel and a key's
 // own bend (MPE), a key that waits for its pipes to be voiced (forte/background.h) and keeps them
 // while the voicing changes, the views' messages, and ten keys within the CPU budget. The physics tests are the JavaScript suite's, run
 // on the WebAssembly (node test/pipes-tests.mjs).
@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <memory>
+#include <numbers>
 #include <thread>
 #include <vector>
 
@@ -24,7 +25,7 @@ static std::vector<double> defaults() {
   for (int i = 0; i < p::count; i++) P[i] = kParams[i].def;
   return P;
 }
-static const Voicing VOICED = {1, 1, 0.4};
+static const Voicing VOICED = {1, 1, 0.8};
 static std::vector<float> render(PipeEngine &e, int n, std::vector<float> *right = nullptr) {
   std::vector<float> L(n), R(n);
   for (int i = 0; i < n; i += 128) e.process(L.data() + i, R.data() + i, std::min(128, n - i));
@@ -54,25 +55,27 @@ static double peakNear(const std::vector<float> &x, double f, int a, int b, doub
   return 0.5 * (lo + hi);
 }
 
-TEST("pipe: open modes 1 : 2 : 3 of c/2(L + ΔL_mouth + 0.6133a), stopped 1 : 3 : 5 of c/4(L + ΔL_mouth); Rayleigh's conductivity 2r for a circle") {
+TEST("pipe: the modes solve kX + atan(kΔL_mouth) = nπ (open, X = L + 0.6133a) or (n − ½)π (stopped, X = L), a tube with the mouth's air in series: near 1 : 2 : 3 and 1 : 3 : 5, stretched; Rayleigh's conductivity 2r for a circle") {
   for (double f : {65.41, 261.6, 1046.5}) {
     const PipeModel o = pipeModel(f, false, VOICED), s = pipeModel(f, true, VOICED);
-    for (int i = 0; i < o.nModes; i++) CHECK(rel(o.modes[i].f / o.modes[0].f, i + 1) < 1e-12);
-    for (int i = 0; i < s.nModes; i++) CHECK(rel(s.modes[i].f / s.modes[0].f, 2 * i + 1) < 1e-12);
-    CHECK(rel(o.modes[0].f, AIR.c / (2 * (o.L + o.geo.dLm + LS_END * o.geo.a))) < 1e-12);
-    CHECK(rel(s.modes[0].f, AIR.c / (4 * (s.L + s.geo.dLm))) < 1e-12);
-    CHECK(s.L / o.L > 0.4 && s.L / o.L < 0.6);
+    for (const PipeModel *R : {&o, &s}) for (int i = 0; i < R->nModes; i++) {
+      const double k = R->modes[i].om / AIR.c, X = R->stopped ? R->L : R->L + LS_END * R->geo.a, q = (R->stopped ? i + 0.5 : i + 1) * std::numbers::pi;
+      CHECK(rel(k * X + std::atan(k * R->geo.dLm), q) < 1e-12);
+      const double stretch = R->modes[i].f / R->modes[0].f / (R->stopped ? 2 * i + 1 : i + 1);
+      CHECK(i == 0 || (stretch > 1 && stretch < 1.7));
+    }
+    CHECK(s.L / o.L > 0.3 && s.L / o.L < 0.6);
   }
   CHECK(rel(ellipseConductivity(0.01, 0.01), 0.02) < 1e-12);
   CHECK(rel(toepferD(keyFreq(36)), 0.1555) < 1e-12 && rel(toepferD(keyFreq(52)), 0.1555 / 2) < 1e-12);
 }
 
-TEST("pipe: the JavaScript model's numbers (pipeModel and linearRoot, c¹ Principal, c Gedackt, a Mixture pipe re-voiced) within 1e-12") {
+TEST("pipe: the voicing written again in Python from the README's equations (its modes by bisection, its root by Newton on a numerical slope) gives the same pipes: c¹ Principal, c Gedackt, a Mixture pipe re-voiced, within 1e-8") {
   struct Row { int key, rank; Voicing v; double tune, L, A, fRes, Q1, W, re, im; int n; };
   const Row rows[] = {
-    {60, 0, VOICED, 1.0032613337575829, 0.5476885287830929, 22.134881768925435, 261.51388611393355, 78.16861040222679, 0.009325350829412047, 49.80585441883968, 1648.9419740835356, 10},
-    {48, 2, VOICED, 0.9871796474424915, 0.5498123222916309, 52.83265827332441, 131.48870721196752, 99.7331591870809, 0.02611098232235373, 22.997623830986846, 812.04796174197, 6},
-    {72, 4, {1.3, 0.7, 0.9}, 1.0082308692887532, 0.07721762153619231, 16.1559469689183, 1604.7129931542636, 39.37386318536929, 0.0020204926797059435, 350.2221173460125, 9916.48521920423, 9},
+    {60, 0, VOICED, 1.0026064754807125, 0.5525531824847119, 60.07201513822907, 261.65974900323306, 86.46538035226394, 0.009325350829412047, 45.345351687619406, 1648.0224228188056, 10},
+    {48, 2, VOICED, 0.9975780708529854, 0.5462109192263953, 42.053669169741276, 131.88484402525648, 114.04509619745272, 0.02373725665668521, 22.056535489959735, 820.0180130482747, 6},
+    {72, 4, {1.3, 0.7, 0.9}, 1.0014259072897322, 0.08181513350680765, 27.664597135886332, 1588.0281013466013, 46.45424193061884, 0.0020204926797059435, 288.4405855286718, 9831.202509280094, 7},
   };
   for (const Row &r : rows) {
     const double f = pipeFreq(r.key, r.rank);
@@ -81,9 +84,9 @@ TEST("pipe: the JavaScript model's numbers (pipeModel and linearRoot, c¹ Princi
     ModelOptions o;
     o.tune = tuning(f, stopped);
     PipeModel R = pipeModel(f, stopped, r.v, o);
-    CHECK(rel(R.L, r.L) < 1e-12 && rel(R.A, r.A) < 1e-12 && rel(R.fRes, r.fRes) < 1e-12 && rel(R.Q1, r.Q1) < 1e-12 && rel(R.geo.W, r.W) < 1e-12 && R.nModes == r.n);
+    CHECK(rel(R.L, r.L) < 1e-8 && rel(R.A, r.A) < 1e-8 && rel(R.fRes, r.fRes) < 1e-8 && rel(R.Q1, r.Q1) < 1e-8 && rel(R.geo.W, r.W) < 1e-12 && R.nModes == r.n);
     const auto s = linearRoot(R, P_NOM, 0);
-    CHECK(s && rel(s->re, r.re) < 1e-10 && rel(s->im, r.im) < 1e-12);
+    CHECK(s && rel(s->re, r.re) < 1e-7 && rel(s->im, r.im) < 1e-8);
   }
 }
 
@@ -98,7 +101,7 @@ TEST("pipe: every pipe of every rank speaks (its fundamental's root has Re s > 0
   }
   // the rows from 60 Hz (where C's pipes are read) as they were tuned; the full range's below them
   const auto row = [](const TuneRow *t, size_t n, double x) { for (size_t i = 0; i < n; i++) if (t[i].x == x) return t[i].tune; return 0.0; };
-  CHECK(row(TUNING_OPEN, std::size(TUNING_OPEN), 5.906891) == 1.0035962 && row(TUNING_STOPPED, std::size(TUNING_STOPPED), 5.906891) == 0.9841592);
+  CHECK(row(TUNING_OPEN, std::size(TUNING_OPEN), 5.906891) == 1.0041209 && row(TUNING_STOPPED, std::size(TUNING_STOPPED), 5.906891) == 0.9951376);
   CHECK(TUNING_OPEN[0].x < std::log2(27.5) && TUNING_STOPPED[0].x < std::log2(27.5));
   CHECK(tuning(10, false) == TUNING_OPEN[0].tune && tuning(1e5, true) == TUNING_STOPPED[std::size(TUNING_STOPPED) - 1].tune);
 }
@@ -114,8 +117,8 @@ TEST("packed: a key's pipes round-trip through the page's packed form (all the e
   for (int r = 0; r < RANKS; r++) {
     const PipeModel &x = a.pipes[r], &y = b.pipes[r];
     CHECK(x.f == y.f && x.stopped == y.stopped && x.M == y.M && x.A == y.A && x.nModes == y.nModes);
-    CHECK(x.geo.W == y.geo.W && x.geo.b == y.geo.b && x.geo.H == y.geo.H && x.geo.y0 == y.geo.y0 && x.geo.h == y.geo.h && x.geo.dd == y.geo.dd && x.geo.Sm == y.geo.Sm);
-    for (int m = 0; m < x.nModes; m++) CHECK(x.modes[m].om == y.modes[m].om && x.modes[m].sigma == y.modes[m].sigma);
+    CHECK(x.geo.W == y.geo.W && x.geo.b == y.geo.b && x.geo.H == y.geo.H && x.geo.y0 == y.geo.y0 && x.geo.h == y.geo.h && x.geo.dd == y.geo.dd && x.geo.Sm == y.geo.Sm && x.geo.ul == y.geo.ul);
+    for (int m = 0; m < x.nModes; m++) CHECK(x.modes[m].om == y.modes[m].om && x.modes[m].sigma == y.modes[m].sigma && x.modes[m].M == y.modes[m].M && x.modes[m].top == y.modes[m].top);
   }
   CHECK(!unpackKeyModels(buf.data(), n - 1, b));
 }
@@ -359,7 +362,7 @@ TEST("CPU: ten keys at 48 kHz (Principal 8′; then with Octave 4′ and Gedackt
   }
   // and a key's six pipes, voiced off the audio thread
   const auto t1 = std::chrono::steady_clock::now();
-  for (int k = KEY_LO; k <= KEY_HI; k++) keyModels(k, {1.3, 1, 0.4});
+  for (int k = KEY_LO; k <= KEY_HI; k++) keyModels(k, {1.3, 1, 0.8});
   std::printf("       a key's pipes: %.2f ms to voice\n", 1000 * std::chrono::duration<double>(std::chrono::steady_clock::now() - t1).count() / (KEY_HI - KEY_LO + 1));
 }
 

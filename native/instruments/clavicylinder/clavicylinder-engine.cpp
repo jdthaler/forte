@@ -4,23 +4,30 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 #include "forte/dsp.h"
 
 namespace forte::clavicylinder {
 
 constexpr double BEND_T = 0.02;      // s: a note's own bend glides as the instruments that bend glide theirs
-constexpr double OUT = 2.0;         // the output's scale: the cords' velocity to the key, as heard
+constexpr double OUT = 2.6;         // the output's scale: the cords' velocity to the key, as heard
 constexpr double LAND = 0.006, LIFT = 0.006; // s: the key's travel onto the glass, and off it
 constexpr double KNOCK = 3e-3;      // N·s: the bar's knock on the glass from a key struck at full velocity
 constexpr double KNOCK_T = 4e-4;    // s: how long the knock lasts through each layer of cloth
+// The finger that feels its bar (§71). Its force eases as the bar comes to the swing asked, FEEL
+// times the share it has still to go, from the key's own force down to EASE of it; it feels the
+// swing over two of the bar's periods, and no longer than FEEL_T. The firmest key asks LOUDEST
+// times the glass's own speed, and one pressed harder still at most HARDEST: from about the glass's
+// speed on, the cloth sticks to it.
+constexpr double FEEL = 4.5, EASE = 0.01, FEEL_T = 0.03, LOUDEST = 1.2, HARDEST = 1.3;
 constexpr double FLY_R = 0.12;      // m: the lead's radius on the 10-inch flywheel (§23)
 constexpr double GLASS_I = 4e-4;    // kg·m²: the glass, its wooden core and the iron spindle
 constexpr double FOOT = 0.6;        // s: how soon the foot makes up a lost speed (and learns a steady drag)
 constexpr double FOOT_I = 3.5 * FLY_R * FLY_R + GLASS_I; // kg·m²: the wheel the foot is used to (the default lead)
 constexpr double BEARING = 2e-4;    // N·m·s: the spindle in its leather bearings
 constexpr int REPORT_BLOCKS = 12;   // the page's state every few blocks
-// The Quality: modes a bar plays (the lowest; the fourth already sits 13 times above the note),
+// The Quality: modes a bar plays (the lowest; the fifth already sits 13 times above the note),
 // bars sounding at once before the quietest untouched one is let go, and the peak under which an
 // untouched bar stops (−90, −80, −70 dB)
 constexpr int MODES_Q[3] = {MODES, 4, 2};
@@ -100,9 +107,21 @@ void ClavicylinderEngine::noteOff(int key, double velocity) {
   for (int i = 0; i < count; i++) if (voices[i]->key == key) { voices[i]->touch = false; voices[i]->lamOff = lam; }
 }
 
-// The cloth's force on the glass (N): the slider (at middle C) through the key's regulation,
-// velocity for how firmly the key goes down, aftertouch for pressing harder.
+// The force the key is pressed with (N), the most its cloth puts on the glass: the slider (at
+// middle C) through the key's regulation, velocity for how firmly the key goes down, aftertouch
+// for pressing harder.
 double ClavicylinderEngine::force(const Voice &v) const { return v.touch ? P[p::press] * v.b.reg * (0.5 + v.hold.vel(v.vel, v.after)) * (1 + v.after) : 0; }
+
+// How far the finger wants the rubbed point to swing, as a share of the glass's speed. All the
+// loudness is in the pressure on the key (§70): velocity, aftertouch, and the slider's square
+// root, so that its whole travel grades the note. The Institut heard the note graded far from
+// medium down and little from medium up, and so goes the sine: 20 dB from the softest key to the
+// firmest, the last 3 from half way. Pressed harder still (the slider up, aftertouch) the note is
+// a little louder, with more edge.
+double ClavicylinderEngine::asked(const Voice &v) const {
+  const double a = v.hold.vel(v.vel, v.after) * (1 + v.after) * std::sqrt(P[p::press] / kParams[p::press].def);
+  return LOUDEST * (a < 1 ? std::pow(std::sin(0.5 * std::numbers::pi * a), 1.25) : std::min(a, HARDEST / LOUDEST));
+}
 
 void ClavicylinderEngine::process(float *L, float *R, int n) {
   for (int at = 0; at < n; at += 128) run(L + at, R + at, std::min(128, n - at));
@@ -146,7 +165,12 @@ void ClavicylinderEngine::run(float *L, float *R, int n) {
     const double pk_ = pd.k, pc = pd.c();
     const double D = pk_ * k + pc, g = D / (1 + D * v.Yb), km = k / pd.m, Yp = km / (1 + km * g);
     v.hold.step(n * k);
-    const double Nt = force(v);
+    // The finger: under a dead weight a bar swings until the cloth sticks to the glass, about as
+    // loud at any force that starts it; a finger that feels it lets up as it comes to the loudness
+    // asked, and holds it there.
+    double Nt = force(v);
+    if (v.touch) Nt *= std::clamp(1 + FEEL * (1 - std::sqrt(2 * v.swing) / std::max(1e-6, asked(v) * V[0])), EASE, 1.0);
+    const double feel = 1 - std::exp(-k / std::min(FEEL_T, 2 / v.b.f1));
     const bool tr = focus == v.key;
     double pk = 0, sticks = 0, fsum = 0;
     for (int i = 0; i < n; i++) {
@@ -195,6 +219,8 @@ void ClavicylinderEngine::run(float *L, float *R, int n) {
         }
         v.u = u0 + Yp * F;
         P = P0 + g * v.u;
+        const double vb = vf + v.Yb * P; // the rubbed point's speed
+        v.swing += (vb * vb - v.swing) * feel;
         v.x += k * v.u;
         for (int j = 0; j < NM; j++) q[j] += bf[j] * c[j] * P;
       } else { // off the glass the cloth rides on the bar

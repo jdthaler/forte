@@ -24,19 +24,6 @@ int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, a
   for (int q = 3; q < m; q++) i += 1 + (q >= 5) + hasE(q);
   return i + (series == series_::D ? 1 : series == series_::E ? 1 + (m >= 5) : 0);
 }
-// a theory past c = 1 by its id (All 1 < c < 3/2's keys, 2dcft-params.js KNOWN): Z5 … Z9, N5 … N30, Ising × a minimal
-// model (IA4 …), W5, W6, C33, C43, TT
-Theory knownTheory(const char *id) {
-  const int n = std::atoi(id + (id[0] == 'I' ? 2 : 1));
-  switch (id[0]) {
-    case 'Z': return static_cast<Theory>(BEYOND0 + n - 5);
-    case 'N': return static_cast<Theory>(BEYOND0 + 5 + n - 5);
-    case 'I': return static_cast<Theory>(ISING0 + minimalIndex(id[1] == 'D' ? series_::D : id[1] == 'E' ? series_::E : series_::A, n));
-    case 'W': return static_cast<Theory>(BEYOND0 + 31 + (n == 6));
-    case 'C': return static_cast<Theory>(BEYOND0 + 33 + (id[1] == '4'));
-    default: return static_cast<Theory>(BEYOND0 + 35); // TT
-  }
-}
 } // namespace
 
 Member memberOf(const double *P) {
@@ -72,9 +59,6 @@ Member memberOf(const double *P) {
     }
     case theory_::ising: return {static_cast<Theory>(ISING0 + minimalIndex(series, m))};
     case theory_::tt: return {beyond(35)};
-    case theory_::allBelow: return {static_cast<Theory>(MINIMAL0 + whole(P, p::below, 0, (int)std::size(kKeys_below) - 1))};
-    case theory_::allOne: return {static_cast<Theory>(CIRCLE + whole(P, p::one, 0, (int)std::size(kKeys_one) - 1))};
-    case theory_::allAbove: return {knownTheory(kKeys_above[whole(P, p::above, 0, (int)std::size(kKeys_above) - 1)])};
     case theory_::generic: return {GENERIC};
     default: return {CIRCLE}; // the circle, and gauged
   }
@@ -83,10 +67,9 @@ Member memberOf(const double *P) {
 namespace {
 Branch branchOf(const double *P) {
   switch (whole(P, p::theory, 0, theory_::generic)) {
-    case theory_::minimal: case theory_::allBelow: return Branch::minimal;
+    case theory_::minimal: return Branch::minimal;
     case theory_::circle: return Branch::circle;
     case theory_::orbifold: return Branch::orbifold;
-    case theory_::allOne: return at(P, p::one) == one_::circle ? Branch::circle : at(P, p::one) == one_::orbifold ? Branch::orbifold : Branch::isolated;
     case theory_::isolated: return Branch::isolated;
     case theory_::gauged: return Branch::gauged;
     case theory_::fermions: return at(P, p::fermion) == fermion_::dirac ? Branch::dirac : Branch::ising;
@@ -103,15 +86,8 @@ Tree treeOf(const double *P) {
   const Branch b = t.branch = branchOf(P);
   const auto is = [b](auto... of) { return ((b == of) || ...); };
   const int mode = at(P, p::mode);
-  t.byPrimary = mode == mode_::primaries || mode == mode_::fusion || mode == mode_::arpeggio;
-  // Mode: Mirror: the ring's torus, so a closed conformal ring, heated; by T-duality, on the two lines, struck by a primary
-  t.mirrors = mode == mode_::mirror;
-  if (t.mirrors) {
-    t.turn = static_cast<mirror::Turn>(whole(P, p::duality, mirror::S, mirror::T_DUAL));
-    if (t.turn == mirror::T_DUAL && !is(Branch::circle, Branch::orbifold, Branch::dirac)) t.turn = mirror::S;
-    t.still = t.turn == mirror::ST || t.turn == mirror::ST_INVERSE;
-  }
-  const bool rings = !t.byPrimary && !t.mirrors;
+  t.byPrimary = mode == mode_::virasoro || mode == mode_::extended;
+  const bool rings = !t.byPrimary;
   // off criticality, gauged, or cut open where boundary states with a choice of two are built: heated
   t.massive = rings && is(Branch::ising, Branch::dirac) && at(P, p::criticality) != criticality_::critical;
   t.massFlux = t.massive && b == Branch::dirac && at(P, p::criticality) == criticality_::massFlux;
@@ -121,8 +97,7 @@ Tree treeOf(const double *P) {
   // the Probe, where the branch has it: no modulus but on the c = 1 catalog, a quench everywhere but on T, O and I, and
   // on the generic theory T + T̄ and Λ alone
   Probe probe = probeOf(P[p::probe]);
-  if (b == Branch::generic) probe = probe == LAMBDA && !t.mirrors ? LAMBDA : ENERGY;
-  else if (t.mirrors) probe = t.turn == mirror::T_DUAL ? PRIMARY : HEAT;
+  if (b == Branch::generic) probe = probe == LAMBDA ? LAMBDA : ENERGY;
   else if (t.massive || t.gauged || t.open) probe = HEAT;
   else if (probe == MODULUS && !is(Branch::circle, Branch::orbifold, Branch::isolated, Branch::dirac)) probe = HEAT;
   else if (probe == QUENCH && b == Branch::isolated) probe = HEAT;
@@ -138,7 +113,7 @@ Tree treeOf(const double *P) {
 
 double warmShare(double h, double hb) { return std::clamp((WARM_H - std::max(h, hb)) / (WARM_H - COOLER), 0.0, 1.0); }
 
-double Tree::warmth(Probe p, const Primary &q, double R) const {
+double Tree::warmth(Probe p, const Operator &q, double R) const {
   if (p == ENERGY || p == LAMBDA) return 1;
   switch (branch) {
     case Branch::circle: case Branch::gauged: case Branch::dirac: case Branch::ising: return 1;
@@ -165,7 +140,7 @@ Strike struckBy(const double *P, const Tree &t, const Member &m) {
   if (t.asked != PRIMARY) return s;
   if (m.theory == ORBIFOLD && t.branch == Branch::series) {
     KeyField keys[KEY_PRIMARIES + 1];
-    const int n = keyFields(m.theory, m.R, keys, KEY_PRIMARIES + 1);
+    const int n = keyFields(Algebra::extended, m.theory, m.R, keys, KEY_PRIMARIES + 1);
     if (n < 2) return {ENERGY, {}};
     const KeyField &k = keys[std::clamp(at(P, p::primary), 1, n - 1)];
     s.probe = k.probe;

@@ -21,6 +21,7 @@ export const PARTICLES = {
   etaprime: 0.188 / 957.78,     // η′(958)
   higgs: 3.0e-3 / 125.13,       // Higgs boson (its width as measured so far: 3.0 +1.5 −0.7 MeV)
   jpsi: 92.6e-6 / 3.0969,       // J/ψ(1S)
+  psi2S: 293e-6 / 3.686097,     // ψ(2S), the same quarks in the next state up
   upsilon: 54.02e-6 / 9.4604,   // Υ(1S)
 };
 
@@ -28,17 +29,18 @@ export const GROUPS = [
   {
     title: 'Resonance',
     params: [
-      { id: 'width', label: 'Width Γ/M', perform: true, min: 1e-6, max: 1, def: 0.00417, log: true, fmt: share, hint: 'The line’s full width at half its height, over the mass. Width times lifetime is ħ, so a wider line is a shorter note: τ = 1/Γ. Narrow, a pure tone that rings on; wide, a thud with hardly a pitch.' },
+      { id: 'width', label: 'Width Γ/M', perform: true, min: 1e-6, max: 1, def: 0.00417, log: true, fmt: share, hint: 'The line’s full width at half its height, over the mass. Width times lifetime is ħ, so a wider line is a shorter note: τ = ħ/Γ, or 1/2πΓ with Γ in hertz. Narrow, a pure tone that rings on; wide, a thud with hardly a pitch, and much quieter, as it is over so soon.' },
       { id: 'power', label: 'Width grows as Mⁿ', min: 0, max: 5, def: 1, step: 0.05, fmt: (v) => `Γ ∝ M^${v.toFixed(2)}`, hint: 'How the width changes from key to key, about A4. At 1 every key has the same Γ/M and rings as many cycles; at 0 every key lives as long; at 3 or 5 (Sargent’s rule for weak decays) the heavy treble dies far sooner than the bass.' },
       { id: 'formation', label: 'Formation time', perform: true, min: 0, max: 1, def: 0, step: 0.001, fmt: (v) => `${(v * 1000).toFixed(0)} ms`, hint: 'How long a held key’s source feeds its state. At 0 the state is made at once, struck; longer, the note swells for that long, or until the key comes up, then decays as before. A state that lives shorter than this holds a steady tone while formation balances decay. Never a click.' },
+      { id: 'heavier', label: 'Heavier state ψ(2S)', type: 'checkbox', def: false, hint: 'A strike also makes the note’s heavier state, as far above it as charmonium’s ψ(2S) is above the J/ψ: a second tone 301 cents up, a minor third, 5 dB softer and dying about three times as fast, so a key rings like a small bell. A long Formation time or a press is a source tuned to the note, and hardly makes it.' },
     ],
   },
   {
     title: 'Decay and production',
     params: [
       { id: 'release', label: 'Key-up channel Γ₂', perform: true, min: 0.05, max: 500, def: 6, log: true, fmt: hz, hint: 'Letting a key go opens a second way to decay, this wide on every key (the pedal keeps it shut). Partial widths add, so the note dies sooner and its line widens: 6 Hz ends a note in about a third of a second.' },
-      { id: 'press', label: 'Press production', min: 0.1, max: 3, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} ×`, hint: 'A firm press into a held key (aftertouch) keeps making its state, as a beam at its energy would: at full pressure it builds to this many times the amplitude a key struck at full velocity makes, however hard this one was struck, and holds there while pressed (a lighter press, lower). It swells at the line’s own rate, so a narrow line slowly.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2), hint: 'The amplitude the state is made with.' },
+      { id: 'press', label: 'Press production', min: 0.1, max: 3, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} ×`, hint: 'A firm press into a held key (aftertouch) keeps making its state, as a beam at its energy would: at full pressure it builds to this many times the amplitude a key struck at full velocity makes, however hard this one was struck, and holds there while pressed (a lighter press, lower). It swells at the line’s own rate, so a narrow line slowly. A note that has died away comes back, as long as its key is still down.' },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2), hint: 'How loud the note is: the amplitude its state is made with. Its tone and how fast it dies stay the same.' },
     ],
   },
   {
@@ -46,7 +48,7 @@ export const GROUPS = [
     params: [
       { id: 'room', label: 'Room', perform: true, min: 0, max: 1, def: 0.25, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %` },
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, strip: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
     ],
   },
   TUNING_GROUP,
@@ -67,6 +69,7 @@ export const PRESETS = [
     { name: 'Υ(4S): 0.19 %, a B factory’s ringing bar', p: { width: 0.00194 } },
     { name: 'η′ meson: 196 ppm, a bar that rings for seconds', p: { width: of(PARTICLES.etaprime) } },
     { name: 'J/ψ: 30 ppm, a needle that rings for minutes', p: { width: of(PARTICLES.jpsi) } },
+    { name: 'J/ψ with ψ(2S): a small bell, a minor third apart', p: { width: of(PARTICLES.jpsi), heavier: true } },
     { name: 'Higgs boson: 24 ppm, swelling in', p: { width: 2.4e-5, formation: 0.6 } },
     { name: 'Υ(1S), 5.7 ppm: two strikes add or cancel', p: { width: 5.71e-6, release: 0.4 } },
   ]),

@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'showers',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'CMS crystal, 50 GeV electrons',
+    'Photons of 62.5 GeV: two keys for a Higgs boson',
+    'Pions: no two showers alike',
+    'Low energy: shallow and bright',
+    'TeV electrons: deep and hollow',
+    'Off the axis: the crystal bends',
+    'Accelerometer: the harmonics alone',
+    'A pad from pile-up: photons bow the crystal',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keeps the dampers off the crystals
@@ -24,6 +34,8 @@ export const INSTRUMENT = {
   aftertouch: 'more pile-up', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ pileup: P.pileup + 300 * x }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'a fast lift is a pile-up: a second, smaller shower lands in the crystal', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['particle', 'energy', 'sensor', 'offset', 'depth'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['width', 'q', 'damper', 'pileup', 'piezo'], // those Basic adds
   faders: ['pileup', 'piezo', 'q', 'energy', 'offset'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/showers), built as WebAssembly
   wasm: { name: 'ColliderShowersWasmEngine', module: new URL('./showers-wasm.js', import.meta.url).href, binary: new URL('../wasm/showers.wasm', import.meta.url).href },

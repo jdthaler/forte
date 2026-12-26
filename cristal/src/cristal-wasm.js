@@ -10,7 +10,7 @@ import { tuningRatio } from '../../shared/tuning.js';
 const BUILD = { id: 'cristal', name: 'CristalWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/cristal.wasm', import.meta.url).href };
 
 export const TRACE = 1024; // samples of the rod's motion for the view (cristal-engine.h)
-const MODES = 6;
+const MODES = 8;
 
 // The C++ engine's messages (cristal-engine.h, msg) into the views' 'state': the focused rod's
 // trace comes first, the state last.
@@ -32,11 +32,10 @@ const Base = wasmEngine(BUILD, { messages: views });
 
 // a stem from its flat form (cristal-web.cpp, putStem)
 function stemOf(key, a) {
-  const modes = [];
-  for (let i = 0; i < a[4]; i++) modes.push({ f: a[6 + 4 * i], zeta: a[7 + 4 * i], tip: a[8 + 4 * i], col: a[9 + 4 * i] });
-  return { key, f0: a[0], len: a[1], weight: a[2], height: a[3], main: a[5], modes };
+  return { key, f0: a[0], len: a[1], weight: a[2], height: a[3], second: a[4], main: a[6], modes: modesOf(a, 7, a[5]) };
 }
-const STEM_SIZE = 6 + 4 * MODES;
+const modesOf = (a, at, n) => Array.from({ length: n }, (_, i) => ({ f: a[at + 5 * i], zeta: a[at + 1 + 5 * i], tip: a[at + 2 + 5 * i], col: a[at + 3 + 5 * i], second: a[at + 4 + 5 * i] }));
+const STEM_SIZE = 7 + 5 * MODES;
 const STATE = ['key', 'Nreg', 'Nn', 'touch', 'N', 'uf', 'v', 'F', 'stick', 'phase', 'pos', 'peak'];
 
 // The engine, with the tests' hooks: e.voices (each voice's state and stem), the focused rod's
@@ -81,10 +80,13 @@ export async function wasmModel() {
       if (!cache.has(id)) { if (cache.size > 200) cache.clear(); cache.set(id, stemAt(key, P)); }
       return cache.get(id);
     },
-    stemModes(len, h, w, zeta) {
-      const n = x.cristal_stem_modes(len, h, w, zeta, s.at), a = s.f64(4 * n);
-      return Array.from({ length: n }, (_, i) => ({ f: a[4 * i], zeta: a[4 * i + 1], tip: a[4 * i + 2], col: a[4 * i + 3] }));
+    // a resonator's modes: its stem's length, the rod's height and the weight on it, the second shaft's
+    // diameter, the block's thickness (m; 6 mm is theirs), the loss
+    stemModes(len, h, w, second, zeta = 9e-4, block = 6e-3) {
+      const n = x.cristal_stem_modes(len, h, w, second, block, zeta, s.at);
+      return modesOf(s.f64(5 * n), 0, n);
     },
+    secondShaft: (len, f) => x.cristal_second_shaft(len, f), // its diameter, to bend at f
     friction(wet) { x.cristal_friction(wet, s.at); const a = s.f64(4); return { mus: a[0], mud: a[1], v0: a[2], noise: a[3] }; },
     mu: (u, wet) => x.cristal_mu(u, wet),
     threshold: (m, uf, wet) => x.cristal_threshold(m.f, m.zeta, m.tip, uf, wet),

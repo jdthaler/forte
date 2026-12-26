@@ -16,6 +16,16 @@ export const INSTRUMENT = {
   id: 'vibraphone',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Vibraphone: motor on, medium yarn mallets',
+    'Motor off, discs open: no tremolo',
+    'Tidal pad: every bar swells in its own time',
+    'American gamelan, 1971: plain slabs in just D',
+    'No resonators: the bars alone',
+    'Tubes pressed close: bar and tube trade energy',
+    'Plain bars, 1 : 2.76 : 5.40',
+    'Three-phase tremolo: C, E and G take turns',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   lift: 'a fast lift lets the mallet rest on the bar a moment, damping it even with the pedal down', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
@@ -27,6 +37,8 @@ export const INSTRUMENT = {
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
   partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'speed',                    // CC1: the motor's speed
+  main: ['motor', 'speed', 'tubes', 'hardness', 'strike'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['depth', 'eta', 'gap', 'twist', 'mass', 'damp'], // those Basic adds
   faders: ['hardness', 'gap', 'damp', 'strike', 'speed'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/vibraphone), built as WebAssembly. The page
   // sends each note its bar's data, packed by the WebAssembly model (vibraphone-main.js), so the

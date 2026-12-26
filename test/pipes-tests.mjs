@@ -130,7 +130,8 @@ function growth(f, stopped, p, { single = false, kick = 1e-5, maxT = 1.5 } = {})
   e.noise.fill(0);
   v.kPal = 0; // the groove at the chest's pressure
   const Uj = Math.sqrt((2 * p) / AIR.rho);
-  pp.qin = pp.bH * Uj * (1 + Math.tanh(-pp.y0 * pp.ib)); // the jet already established: no arrival transient
+  const y0 = -pp.y0 * pp.ib, tanh = (y0 * (27 + y0 * y0)) / (27 + 9 * y0 * y0); // the engine's tanh, a Padé approximant
+  pp.qin = pp.bH * Uj * (1 + tanh); // the jet already established: no arrival transient
   pp.v[0] = kick * R.geo.Sm;
   const s0 = linearRoot(R, p, 0), w = s0 ? s0.im / FS : (TAU * f) / FS, Nw = Math.round((2 * TAU) / w);
   const bL = new Float32Array(1), bR = new Float32Array(1), pts = [];
@@ -157,16 +158,29 @@ function growth(f, stopped, p, { single = false, kick = 1e-5, maxT = 1.5 } = {})
 }
 
 console.log('the pipe');
-test('modes: an open pipe resonates at 1 : 2 : 3 … of c/2(L + ΔL_mouth + 0.6133a), a stopped one at 1 : 3 : 5 … of c/4(L + ΔL_mouth)', () => {
+// The air column on its own terms, to check the C++'s modes: a uniform tube of length X (the pipe and
+// its open top's correction) behind the mouth's inertance, ΔL_mouth of tube. Its input reactance over
+// ρc/S_p is tan kX + kΔL (open) or −cot kX + kΔL (stopped); a mode is a zero of it, found by bisection
+// between the tangent's poles.
+const reactance = (k, X, d, stopped) => (stopped ? -1 / Math.tan(k * X) : Math.tan(k * X)) + k * d;
+function columnMode(n, X, d, stopped) { // (n − ½)π < kX < nπ open, (n − 1)π < kX < (n − ½)π stopped
+  let lo = ((stopped ? n - 1 : n - 0.5) * Math.PI) / X * (1 + 1e-12) + 1e-9, hi = ((stopped ? n - 0.5 : n) * Math.PI) / X;
+  for (let i = 0; i < 200; i++) { const mid = 0.5 * (lo + hi); if (reactance(mid, X, d, stopped) < 0) lo = mid; else hi = mid; }
+  return 0.5 * (lo + hi);
+}
+const columnOf = (R) => ({ X: R.stopped ? R.L : R.L + 0.6133 * R.geo.a, d: R.geo.dLm }); // Levine & Schwinger's end at the top, unflanged, ka → 0
+test('modes: a pipe resonates where the input reactance of its tube, the mouth’s air in series, is zero (found by bisection): near 1 : 2 : 3 … open and 1 : 3 : 5 … stopped but stretched, each mode more than the last', () => {
   for (const f of [65.41, 261.6, 1046.5]) {
     const o = pipeModel(f, false, P()), s = pipeModel(f, true, P());
-    o.modes.forEach((m, i) => assert.ok(rel(m.f / o.modes[0].f, i + 1) < 1e-12 && rel(m.f, ((i + 1) * AIR.c) / (2 * o.Le)) < 1e-12, `open mode ${i + 1}`));
-    s.modes.forEach((m, i) => assert.ok(rel(m.f / s.modes[0].f, 2 * i + 1) < 1e-12 && rel(m.f, ((2 * i + 1) * AIR.c) / (4 * s.Le)) < 1e-12, `stopped mode ${i + 1}`));
-    // Levine & Schwinger (1948), unflanged, ka → 0
-    assert.ok(rel(o.modes[0].f, AIR.c / (2 * (o.L + o.geo.dLm + 0.6133 * o.geo.a))) < 1e-12);
-    assert.ok(rel(s.modes[0].f, AIR.c / (4 * (s.L + s.geo.dLm))) < 1e-12);
+    for (const R of [o, s]) {
+      const { X, d } = columnOf(R);
+      R.modes.forEach((m, i) => assert.ok(rel((TAU * m.f) / AIR.c, columnMode(i + 1, X, d, R.stopped)) < 1e-9, `${f} ${R.stopped ? 'stopped' : 'open'} mode ${i + 1}: ${m.f}`));
+      const stretch = R.modes.map((m, i) => m.f / R.modes[0].f / (R.stopped ? 2 * i + 1 : i + 1));
+      for (let i = 1; i < stretch.length; i++) assert.ok(stretch[i] > stretch[i - 1], `${f} ${R.stopped ? 'stopped' : 'open'}: ${stretch.map((x) => x.toFixed(3))}`);
+    }
     // the stopped pipe is about half as long for the same pitch
-    assert.ok(s.L / o.L > 0.4 && s.L / o.L < 0.6, `${f}: ${(s.L / o.L).toFixed(2)}`);
+    assert.ok(s.L / o.L > 0.3 && s.L / o.L < 0.6, `${f}: ${(s.L / o.L).toFixed(2)}`);
+    console.log(`        ${f} Hz: open 1 : ${o.modes.slice(1, 6).map((m) => (m.f / o.modes[0].f).toFixed(2)).join(' : ')}, stopped 1 : ${s.modes.slice(1, 4).map((m) => (m.f / s.modes[0].f).toFixed(2)).join(' : ')}`);
   }
   assert.equal(modeFreq(3, 1, false) / modeFreq(1, 1, false), 3);
   assert.equal(modeFreq(3, 1, true) / modeFreq(1, 1, true), 5);
@@ -198,16 +212,23 @@ test('Töpfer’s normal scale: 155.5 mm at 8′ C, halving on the 17th note (16
     assert.ok(rel(g.H, (Math.PI * g.D) / 4) < 1e-12 && rel(g.a, g.D / 2) < 1e-12 && rel(g.Sp, Math.PI * g.a * g.a) < 1e-12, organName(k));
   }
 });
-test('losses: Kirchhoff’s boundary layer, α = 2.96×10⁻⁵ √f / a per metre in air; radiation σ = (ka)²c/2L_e from two open ends (|R| = 1 − (ka)²/2 each), half that stopped: every mode of the C++’s pipes; Q₁ from 127 (8′ C) to 42 (f³)', () => {
+test('each mode’s mass is half the slope of the column’s reactance at its resonance; its losses are the power its standing wave (integrated along the pipe) gives Kirchhoff’s boundary layer, α = 2.96×10⁻⁵ √f / a per metre in air, and radiates from each opening, ρck²Q²/8π, over twice its energy; and the top’s flow is the wave’s there: every mode of the C++’s pipes; Q₁ from 135 (8′ C) to 49 (f³)', () => {
   assert.ok(rel(wallAlpha(100, 0.01), (2.96e-5 * 10) / 0.01) < 0.01, `${wallAlpha(100, 0.01)}`);
+  const { rho, c } = AIR;
   for (const f of [65.41, 261.6, 1046.5, 3136]) for (const stopped of [false, true]) {
-    const R = pipeModel(f, stopped, P()), a = R.geo.a, openings = stopped ? 1 : 2;
+    const R = pipeModel(f, stopped, P()), { X, d } = columnOf(R), Sp = Math.PI * R.geo.a ** 2;
     for (const m of R.modes) {
-      const k = (TAU * m.f) / AIR.c, wall = AIR.c * wallAlpha(m.f, a), rad = (openings * (k * a) ** 2 * AIR.c) / (4 * R.Le);
-      assert.ok(rel(m.sigma, wall + rad) < 1e-9, `${f} ${stopped ? 'stopped' : 'open'} mode ${m.n}: σ ${m.sigma} vs ${wall + rad}`);
+      const k = (TAU * m.f) / c, at = `${f} ${stopped ? 'stopped' : 'open'} mode ${m.n}`;
+      const slope = ((rho * c) / Sp) * (reactance(k * (1 + 1e-6), X, d, stopped) - reactance(k * (1 - 1e-6), X, d, stopped)) / (2e-6 * k * c); // dX/dω
+      assert.ok(rel(m.M, slope / 2) < 1e-6, `${at}: M ${m.M} vs ${slope / 2}`);
+      // the standing wave of 1 m³/s through the mouth: its flow along the pipe, and the pressure with it
+      const y = (x) => k * (X - x), Q = (x) => (stopped ? Math.sin(y(x)) / Math.sin(k * X) : Math.cos(y(x)) / Math.cos(k * X)), p = (x) => ((rho * c) / Sp) * (stopped ? Math.cos(y(x)) / Math.sin(k * X) : Math.sin(y(x)) / Math.cos(k * X));
+      let E = 0; const N = 4000;
+      for (let i = 0; i < N; i++) { const x = ((i + 0.5) * X) / N; E += ((0.25 * rho * Q(x) ** 2) / Sp + (0.25 * p(x) ** 2 * Sp) / (rho * c * c)) * (X / N); }
+      const Em = (0.25 * rho * d) / Sp, wall = 2 * c * wallAlpha(m.f, R.geo.a) * E, rad = ((rho * c * k * k) / (8 * Math.PI)) * (1 + (stopped ? 0 : Q(X) ** 2));
+      assert.ok(rel(m.sigma, (wall + rad) / (2 * (E + Em))) < 1e-4, `${at}: σ ${m.sigma} vs ${(wall + rad) / (2 * (E + Em))}`);
+      assert.ok(Math.abs(m.top - (stopped ? 0 : -Q(X))) < 1e-6 * Math.abs(m.top || 1), `${at}: top ${m.top} vs ${-Q(X)}`);
       assert.ok(rel(m.om, TAU * m.f) < 1e-12 && rel(m.Q, m.om / (2 * m.sigma)) < 1e-12);
-      // reflection: e^(−2σL/c) per round trip = |R|² per end for two ends
-      if (!stopped && m.n === 1) { const Rf = 1 - (k * a) ** 2 / 2; assert.ok(rel(Math.exp(-((m.sigma - wall) * 2 * R.Le) / AIR.c), Rf * Rf) < 1e-3); }
     }
   }
   const qC = pipeModel(keyFreq(36), false, P()).Q1, qTop = pipeModel(keyFreq(89), false, P()).Q1;
@@ -340,14 +361,53 @@ test('the keyboard\'s tuning: at A = 415 Hz in ¼-comma meantone (root C), the P
     assert.ok(Math.abs(cents(packed[4] * keyFreq(k), f0)) < 0.01 && rel(packed[5], packed[4] * keyFreq(k)) < 1e-12, `${organName(k)}: the packed pipes' tuning`);
   }
 });
-test('the Gedackt is stopped: its even harmonics are at least 25 dB under its odd ones; the open Principal has both (its octave within 20 dB of the fundamental)', () => {
+// The levels of a held note's harmonics against its fundamental, dB (index 1: 0).
+function partials(k, stop, N, p = {}) {
+  const x = run(P({ ...ONLY[stop], noise: 0, ...p }), [[0, 'on', k, 0.7]], 1.4).L, a = Math.round(0.8 * FS), f = freqAt(x, keyFreq(k), a, x.length), h1 = level(x, f, a, x.length);
+  return [NaN, ...Array.from({ length: N }, (_, i) => 20 * Math.log10(level(x, (i + 1) * f, a, x.length) / h1))];
+}
+test('the Gedackt is stopped: its even harmonics are 30 dB under its fundamental or more, and its twelfth, 10 dB under it at C, ever weaker up the keyboard; the open Principal has both (its octave within 20 dB of the fundamental)', () => {
+  let last = 0;
   for (const k of [36, 48, 60, 72, 84]) {
-    const g = run(P({ ...ONLY.gedackt, noise: 0 }), [[0, 'on', k, 0.7]], 1.4), o = run(P({ noise: 0 }), [[0, 'on', k, 0.7]], 1.2);
-    const f0 = keyFreq(k), a = Math.round(0.8 * FS), fg = freqAt(g.L, f0, a, g.L.length), fo = freqAt(o.L, f0, a, o.L.length);
-    const H = (x, f, n) => level(x, n * f, a, x.length);
-    const odd = Math.min(H(g.L, fg, 1), H(g.L, fg, 3)), even = Math.max(H(g.L, fg, 2), H(g.L, fg, 4));
-    assert.ok(20 * Math.log10(odd / even) > 25, `${organName(k)}: odd/even ${(20 * Math.log10(odd / even)).toFixed(1)} dB`);
-    assert.ok(20 * Math.log10(H(o.L, fo, 2) / H(o.L, fo, 1)) > -20, `${organName(k)} Principal: octave ${(20 * Math.log10(H(o.L, fo, 2) / H(o.L, fo, 1))).toFixed(1)} dB`);
+    const g = partials(k, 'gedackt', 4), o = partials(k, 'principal', 2);
+    assert.ok(Math.max(g[2], g[4]) < -30, `${organName(k)}: H2 ${g[2].toFixed(1)}, H4 ${g[4].toFixed(1)} dB`);
+    assert.ok(g[3] < last && g[3] < -10, `${organName(k)}: H3 ${g[3].toFixed(1)} dB`);
+    assert.ok(o[2] > -20, `${organName(k)} Principal: octave ${o[2].toFixed(1)} dB`);
+    last = g[3];
+  }
+});
+test('spectra against organ pipes heard in a hall (H. Fletcher, Blackham & Christensen 1963, fig. 1): over the partials they give, the Principal is within 12 dB (rms) of their Diapason at 98, 392, 784 and 1568 Hz, and the Gedackt within 12 dB of their Gedeckt at 98 and 392 Hz; the Gedackt is 2 to 8 dB softer than the Principal (theirs about 5)', () => {
+  const MEASURED = {
+    principal: { 43: [-1, -7, -4, -12, -14, -33], 67: [-4, -14, -18, -38, -32, -38], 79: [-3, -26, -35, -27, -42], 91: [-18, -34, -43] },
+    gedackt: { 43: [-34, -20], 67: [-41, -44, -47] },
+  };
+  for (const stop of ['principal', 'gedackt']) {
+    let e = 0, n = 0; const out = [];
+    for (const [k, want] of Object.entries(MEASURED[stop])) {
+      const h = partials(+k, stop, want.length + 1).slice(2);
+      want.forEach((w, i) => { e += (h[i] - w) ** 2; n++; });
+      out.push(`${keyFreq(+k).toFixed(0)} Hz ${h.map((x) => x.toFixed(0)).join(' ')} (${want.join(' ')})`);
+    }
+    console.log(`        ${stop}, H2 on, dB (measured): ${out.join('; ')}: rms ${Math.sqrt(e / n).toFixed(1)} dB`);
+    assert.ok(Math.sqrt(e / n) < 12, `${stop}: rms ${Math.sqrt(e / n).toFixed(1)} dB`);
+  }
+  for (const k of [43, 55, 67, 79]) {
+    const [a, b] = ['principal', 'gedackt'].map((s) => { const x = run(P({ ...ONLY[s], noise: 0 }), [[0, 'on', k, 0.7]], 1.4).L; return rms(x, Math.round(0.9 * FS), x.length); }), d = 20 * Math.log10(b / a);
+    assert.ok(d < -2 && d > -8, `${organName(k)}: the Gedackt ${d.toFixed(1)} dB`);
+  }
+});
+test('an open pipe sounds from both ends: against the stopped one, which has only its mouth, its sound’s fundamental is √(1 + 1/cos²kX) times what its mouth’s flow gives alone (X the tube behind the mouth: the powers of the two add), within 0.5 dB at C, c¹ and c³', () => {
+  const ratio = (k, r) => { // the sound's fundamental over ω × the mouth flow's
+    const e = new PipeEngine(FS); e.setParams(P({ ...(r === 2 ? ONLY.gedackt : ONLY.principal), noise: 0 })); e.noteOn(k, 0.7);
+    const bL = new Float32Array(1), bR = new Float32Array(1), n0 = Math.round(1.2 * FS), n = 8192, x = new Float64Array(n), q = new Float64Array(n), pp = e.voices[0].pipes[r];
+    for (let i = 0; i < n0 + n; i++) { e.process(bL, bR, 1); if (i >= n0) { x[i - n0] = bL[0]; q[i - n0] = pp.Q; } }
+    const f = freqAt(x, keyFreq(k), 0, n, FS, 4096);
+    return { r: level(x, f, 0, n) / (TAU * f * level(q, f, 0, n)), f };
+  };
+  for (const k of [36, 60, 84]) {
+    const o = ratio(k, 0), s = ratio(k, 2), R = pipeModel(keyFreq(k), false, P(), { tune: tuning(keyFreq(k), false) }), { X } = columnOf(R);
+    const want = Math.sqrt(1 + 1 / Math.cos((TAU * o.f * X) / AIR.c) ** 2), dB = 20 * Math.log10(o.r / s.r / want);
+    assert.ok(Math.abs(dB) < 0.5, `${organName(k)}: ×${(o.r / s.r).toFixed(3)} vs ×${want.toFixed(3)} (${dB.toFixed(2)} dB)`);
   }
 });
 test('the Mixture: three ranks of octaves and pure fifths (×2, 3, 4, 6, 8, 12 the key’s 8′), breaking back an octave at c, c¹ and c²; each pipe sounds its pure ratio within 3 ¢', () => {
@@ -421,6 +481,31 @@ test('overblowing: more wind jumps the open Principal to its octave and the stop
     console.log(`        ${organName(key)} ${RANKS[r].id}: ${rows.map((o) => `cut-up ×${o.cut}: to ×${o.to.toFixed(2)} at ${o.up.toFixed(0)} Pa (U/fW ${o.thUp.toFixed(1)}), back at ${o.dn.toFixed(0)} Pa (${o.thDn.toFixed(1)})`).join('; ')}`);
   }
 });
+test('more wind is louder and a little sharper, as on organ pipes: from 500 to 1000 Pa a Principal pipe gains 2.5 to 6 dB up to a¹, a little less above (Liljencrants’ pipes: about 6 dB from 1 to 2 kPa, 3 from 2 to 4) and 10 to 55 ¢ for each e-fold of the wind (his open pipes 22 to 40, higher ones more); a c¹’s air swings through its mouth at 0.07 to 0.2 of the jet’s speed (Verge: at most about 0.2)', () => {
+  const out = [];
+  for (const k of [36, 48, 60, 69, 84]) {
+    const [a, b] = [500, 1000].map((p) => { const x = run(P({ noise: 0, pressure: p }), [[0, 'on', k, 0.7]], 1.6).L, t = Math.round(FS); return { l: rms(x, t, x.length), f: freqAt(x, keyFreq(k), t, x.length) }; });
+    const dB = 20 * Math.log10(b.l / a.l), S = cents(b.f, a.f) / Math.LN2;
+    assert.ok(dB > (k > 69 ? 1.8 : 2.5) && dB < 6, `${organName(k)}: ${dB.toFixed(1)} dB`);
+    assert.ok(S > 10 && S < 55, `${organName(k)}: ${S.toFixed(0)} ¢ per e-fold`);
+    out.push(`${organName(k)} ${dB.toFixed(1)} dB, ${S.toFixed(0)} ¢`);
+  }
+  let v = 0;
+  run(P({ noise: 0 }), [[0, 'on', 60, 0.7]], 1, { tap: (e, t) => { if (t > 0.8) v = Math.max(v, Math.abs(e.voices[0].pipes[0].vm)); } });
+  assert.ok(v / U_NOM > 0.07 && v / U_NOM < 0.2, `v/U ${(v / U_NOM).toFixed(3)}`);
+  console.log(`        500 → 1000 Pa: ${out.join('; ')}; c¹'s air at ${(v / U_NOM).toFixed(2)} of the jet's speed`);
+});
+test('the Principal and the Gedackt together: tuned 1 to 2 ¢ apart, they add as two sources do, their powers (every third key: within 5 dB in the first second, 2.5 dB rms over the keys, and within 2.5 dB over 8 s)', () => {
+  const on = (o, k, sec) => run(P({ ...ONLY.principal, noise: 0, ...o }), [[0, 'on', k, 0.7]], sec).L, pw = (x, a, b) => rms(x, Math.round(a * FS), Math.round(b * FS)) ** 2, db = (x) => 10 * Math.log10(x);
+  let sq = 0, n = 0, lo = 0, hi = 0;
+  for (let k = KEY_LO; k <= KEY_HI; k += 3) {
+    const sum = pw(on({}, k, 1.4), 0.9, 1.4) + pw(on(ONLY.gedackt, k, 1.4), 0.9, 1.4), x = on({ gedackt: true }, k, 8), d = db(pw(x, 0.3, 1) / sum), long = db(pw(x, 0.5, 8) / sum);
+    assert.ok(Math.abs(d) < 5 && Math.abs(long) < 2.5, `${organName(k)}: ${d.toFixed(1)} dB at first, ${long.toFixed(1)} dB over 8 s`);
+    sq += d * d; n++; lo = Math.min(lo, d); hi = Math.max(hi, d);
+  }
+  assert.ok(Math.sqrt(sq / n) < 2.5, `${Math.sqrt(sq / n).toFixed(1)} dB rms`);
+  console.log(`        against the sum of their powers, in the first second: ${lo.toFixed(1)} to +${hi.toFixed(1)} dB, ${Math.sqrt(sq / n).toFixed(1)} dB rms`);
+});
 test('wind sag: 5 % less wind lowers the pitch far less than the ½Δp/p (−44 ¢) of f ∝ √p (under 10 % of it), and less for higher-Q pipes (C … f³); a big chord on a flexible wind sags the chest and the held pipe follows by under 10 % of ½Δp/p', () => {
   const rows = [];
   for (const k of [36, 48, 60, 72, 84, 89]) {
@@ -443,10 +528,10 @@ test('wind sag: 5 % less wind lowers the pitch far less than the ½Δp/p (−44 
   assert.ok(dc < 0 && dc > 0.1 * naive, `${dc.toFixed(2)} ¢ for a ${(dp * 100).toFixed(1)} % sag (½Δp/p: ${naive.toFixed(1)} ¢)`);
   console.log(`        5 % less wind: ${rows.map((x) => `${organName(x.k)} (Q ${x.Q.toFixed(0)}) ${x.c.toFixed(2)} ¢`).join(', ')}; chord on a flexible wind: −${(dp * 100).toFixed(1)} %, c¹ ${dc.toFixed(2)} ¢`);
 });
-test('chiff: a fast pallet (1.5 ms) lets the upper modes speak first, and a slow one (40 ms) does not: in the first 30 ms of sound, harmonics 2–8 against the fundamental are 5 dB stronger or more (C, c, c¹) (Nolle & Finch 1992)', () => {
+test('chiff: a fast pallet (1.5 ms) lets the upper modes speak first, and a slow one (40 ms) does not: in the first 30 ms of sound, harmonics 2–8 against the fundamental are 8 dB stronger or more (C, c, c¹; the jet’s turbulence off, whose hiss would be a slow note’s first sound) (Nolle & Finch 1992)', () => {
   for (const k of [36, 48, 60]) {
     const ratio = (rise) => {
-      const res = run(P({ rise }), [[0, 'on', k, 0.7]], 0.6), x = res.L, f0 = keyFreq(k);
+      const res = run(P({ rise, noise: 0 }), [[0, 'on', k, 0.7]], 0.6), x = res.L, f0 = keyFreq(k);
       const W = Math.round(0.002 * FS); let a = 0; // from where the sound starts (−40 dB of its final level)
       const fin = rms(x, x.length - 4800, x.length);
       while (a + W < x.length && rms(x, a, a + W) < 0.01 * fin) a += W;
@@ -456,7 +541,7 @@ test('chiff: a fast pallet (1.5 ms) lets the upper modes speak first, and a slow
     };
     const fast = ratio(1.5), slow = ratio(40);
     console.log(`        ${organName(k)}: upper/fundamental ${fast.toFixed(1)} dB (fast) vs ${slow.toFixed(1)} dB (slow)`);
-    assert.ok(fast - slow > 5, `${organName(k)}: upper/fundamental ${fast.toFixed(1)} dB (fast) vs ${slow.toFixed(1)} dB (slow)`);
+    assert.ok(fast - slow > 8, `${organName(k)}: upper/fundamental ${fast.toFixed(1)} dB (fast) vs ${slow.toFixed(1)} dB (slow)`);
   }
 });
 test('the wind system: after a chord a flexible wind rings at f_w = 1/2π√(M_t C_c) (within 10 %); a steady one (the Schwimmer) sags under 1.5 % with no ringing', () => {
@@ -478,15 +563,15 @@ test('the wind system: after a chord a flexible wind rings at f_w = 1/2π√(M_t
     }
   }
 });
-test('tremulant: its valve pulses the chest’s pressure at its rate (within 2 %), a few per cent deep', () => {
-  for (const rate of [4, 7]) {
+test('tremulant: its valve pulses the chest’s pressure at its rate (within 2 %), ±8 to 16 % at half its depth and ±18 to 35 % at full', () => {
+  for (const [rate, half] of [[4, true], [7, true], [5.5, false]]) {
     const Pc = [];
-    run(P({ tremulant: true, tremRate: rate, tremDepth: 0.5, noise: 0 }), [[0, 'on', 60, 0.7]], 3, { tap: (e, t) => { if (t > 1) Pc.push(e.Pc); } });
+    run(P({ tremulant: true, tremRate: rate, tremDepth: half ? 0.5 : 1, noise: 0 }), [[0, 'on', 60, 0.7]], 3, { tap: (e, t) => { if (t > 1) Pc.push(e.Pc); } });
     const mean = Pc.reduce((s, v) => s + v, 0) / Pc.length, ups = [];
     for (let i = 1; i < Pc.length; i++) if (Pc[i - 1] < mean && Pc[i] >= mean) ups.push(i);
     const f = ((ups.length - 1) * FS) / 128 / (ups[ups.length - 1] - ups[0]), depth = (Math.max(...Pc) - Math.min(...Pc)) / 2 / mean;
     assert.ok(rel(f, rate) < 0.02, `${f.toFixed(2)} vs ${rate}`);
-    assert.ok(depth > 0.01 && depth < 0.2, `±${(depth * 100).toFixed(1)} %`);
+    assert.ok(half ? depth > 0.08 && depth < 0.16 : depth > 0.18 && depth < 0.35, `${half ? 'half' : 'full'} depth: ±${(depth * 100).toFixed(1)} %`);
   }
 });
 test('aftertouch leans on the bellows: the hardest-pressed key (or the channel) sets the weights up to double the wind, capped at 6000 Pa; key up lets it back; louder', () => {
@@ -655,13 +740,13 @@ test('Quality: Medium and Low let fewer keys sound (12, 8) and give each pipe fe
 });
 
 console.log('levels and stability');
-test('level: a single Principal note peaks at 0.03–0.5 from C to f³ (0.1–0.5 up to c¹) at 44.1 and 48 kHz; a ten-key full-organ chord stays under 2', () => {
+test('level: a single Principal note peaks at 0.03–0.5 from C to f³ (0.1–0.5 up to c¹) at 44.1 and 48 kHz; a ten-key full-organ chord, whose stops add up, stays under 3', () => {
   for (const fs of [44100, 48000]) for (let k = KEY_LO; k <= KEY_HI; k += 6) {
     const pk = peakAbs(run(P(), [[0, 'on', k, 1]], 0.9, { fs }));
     assert.ok(pk < 0.5 && pk > (k <= 60 ? 0.1 : 0.03), `${organName(k)} at ${fs}: ${pk.toFixed(3)}`);
   }
   const chord = run(P({ octave: true, gedackt: true, mixture: true }), [36, 48, 52, 55, 60, 64, 67, 72, 76, 79].map((k) => [0, 'on', k, 1]), 1.5);
-  assert.ok(peakAbs(chord) < 2, `chord ${peakAbs(chord)}`);
+  assert.ok(peakAbs(chord) < 3, `chord ${peakAbs(chord)}`);
   console.log(`        full-organ chord peaks at ${peakAbs(chord).toFixed(2)}`);
 });
 test('stability: seeded random combinations of extreme settings at 44.1 and 48 kHz, changed mid-note: no NaN, bounded, silent after release', () => {
@@ -707,7 +792,7 @@ test(`MPE: a key's own bend reaches the WebAssembly as far as the descriptor's �
     assert.deepEqual(bent(2 * s * max).L, r.L);
   }
 });
-test(`Slide: a key held part way lets through its share of the wind (the Pallet knob for every key, or a key's own slide down to ${INSTRUMENT.mpe.slide.max}): c¹ held so is quieter and near its pitch, a slide of 1 is the plain note, and a held key follows its slide`, () => {
+test(`Slide: a key held part way lets through its share of the wind (the Pallet knob for every key, or a key's own slide down to ${INSTRUMENT.mpe.slide.max}): c¹ held so is quieter and flatter by a few tens of cents at most, a slide of 1 is the plain note, and a held key follows its slide`, () => {
   const p = P({ principal: 1, octave: 0, gedackt: 0, mixture: 0, noise: 0 }), lo = INSTRUMENT.mpe.slide.max;
   assert.equal(INSTRUMENT.mpe.slide.param, 'pallet');
   const slid = (v) => run(p, [[0, 'msg', { type: 'slide', key: 60, value: v }], [0, 'on', 60, 0.7]], 1);
@@ -717,7 +802,7 @@ test(`Slide: a key held part way lets through its share of the wind (the Pallet 
   const a = rms(plain.L, 0.5 * FS, FS), b = rms(part.L, 0.5 * FS, FS), dB = 20 * Math.log10(b / a);
   assert.ok(dB < -1.5 && dB > -12, `${dB.toFixed(1)} dB`);
   const want = pipeFreq(60, 0), f = freqAt(part.L, want, 0.5 * FS, FS);
-  assert.ok(Math.abs(cents(f, want)) < 25, `${cents(f, want).toFixed(1)} ¢`);
+  assert.ok(cents(f, want) < 0 && cents(f, want) > -40, `${cents(f, want).toFixed(1)} ¢`);
   const moved = run(p, [[0, 'on', 60, 0.7], [0.3, 'msg', { type: 'slide', key: 60, value: lo }]], 1);
   const m = rms(moved.L, 0.7 * FS, FS), q = rms(part.L, 0.7 * FS, FS);
   assert.ok(Math.abs(m - q) < 0.15 * q, `held, then slid: ${m.toFixed(4)} against ${q.toFixed(4)}`);

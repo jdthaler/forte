@@ -1,13 +1,13 @@
 // make-previews.mjs — the picture and the words a shared link shows (in Messages, Slack, social
-// sites): for each ready instrument, <id>/preview.jpg, its page in Perform at 1200×630 with a
-// chord sounding and the page's buttons hidden, and the tags in its <head> (description, Open
+// sites): for each ready instrument, <id>/preview.jpg, its page at 1200×630 with a chord
+// sounding and the views alone above the keys, with no text in them and no buttons, and the tags in its <head> (description, Open
 // Graph, Twitter card) from its name and tagline in shared/registry.js; for the front page,
 // icons/preview.jpg and the same tags (its words are its own, kept as they are); and the same for
-// Combinations (combine/preview.jpg) and the credits (the front page's picture).
+// the credits (the front page's picture).
 //
 // Usage: node tools/make-previews.mjs [--tags] [filter]
 //   --tags   only rewrite the tags (no browser): after a tagline changes
-//   filter   only the pages whose id contains it (index for the front page, combine, credits)
+//   filter   only the pages whose id contains it (index for the front page, credits)
 // Run it for a new instrument, and again when a page's look changes much; test/site-tests.mjs
 // checks every ready instrument has its picture and its tags.
 // Needs Playwright (the cloud sessions have it installed globally; CI installs it).
@@ -22,10 +22,9 @@ import { INSTRUMENTS } from '../shared/registry.js';
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 export const SITE = `https://${readFileSync(join(ROOT, 'CNAME'), 'utf8').trim()}/`;
 export const W = 1200, H = 630;
-// The site's own pages beside the instruments' that a link is shared to: Combinations, with a
-// picture of its own, and the credits, which show the front page's.
+// The site's own pages beside the instruments' that a link is shared to: the credits, which show
+// the front page's picture.
 export const SITE_PAGES = [
-  { id: 'combine', page: true, picture: 'combine/preview.jpg', alt: 'Forte’s Combinations page, two instruments layered on the keys' },
   { id: 'credits', page: true, picture: 'icons/preview.jpg', alt: 'Forte: keyboard instruments built from physics' },
 ];
 export const pictureOf = (id) => SITE_PAGES.find((p) => p.id === id)?.picture ?? (id ? `${id}/preview.jpg` : 'icons/preview.jpg');
@@ -74,7 +73,7 @@ async function playwright() {
 }
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2',
   '.jpg': 'image/jpeg', '.m4a': 'audio/mp4', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 
 function serve() {
@@ -92,7 +91,12 @@ function serve() {
 // What a picture leaves out: the buttons, the bars of choices and the keys' letters, so the
 // views and the keys fill it; the site's address goes where the buttons were.
 const PICTURE_CSS = `
-  body > header .status, .forte-views-bar, .forte-controls-bar, .forte-kbbar, .k-label, .forte-caret { display: none !important; }
+  body > header .status, .forte-views-bar, .forte-controls-bar, #controls, .forte-kbbar, .k-label, .forte-caret,
+  .forte-about, #views .card :is(.card-head, .caption, .legend, .readout, .tabs, dl, table) { display: none !important; }
+  body[data-instrument] { --split-rows: auto minmax(0, 1fr) auto 0 !important; }
+  #views .card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; padding: 4px !important; }
+  #views .card::before, #views .card::after { display: none !important; }
+  #views .card canvas { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
   body > header::after { content: "forte.jthaler.net"; margin-left: auto; align-self: center; font: 500 15px system-ui, sans-serif; color: #8d887f; padding-right: 8px; }
 `;
 
@@ -103,13 +107,14 @@ async function frontPicture() {
   const picked = [];
   for (let k = 0; picked.length < 16; k++) for (const s of sections) { const i = ready.filter((x) => x.section === s)[k]; if (i && picked.length < 16) picked.push(i); }
   const tiles = await Promise.all(picked.map(async (i) => `<img src="data:image/jpeg;base64,${(await readFile(join(ROOT, pictureOf(i.id)))).toString('base64')}" alt="">`));
-  return `<!doctype html><html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#0b0b0e;position:relative">
+  const font = (await readFile(join(ROOT, 'shared/themes/fonts/eb-garamond-latin-600-normal.woff2'))).toString('base64');
+  return `<!doctype html><html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#0b0a09;position:relative">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);width:${W}px">${tiles.join('')}</div>
-    <style>img { width: 100%; display: block; opacity: 0.55; }</style>
-    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse 48% 42% at 50% 50%, rgba(11,11,14,0.92), rgba(11,11,14,0.25));color:#ece8e1;text-align:center">
-      <div style="font:400 120px/1 Georgia,'Times New Roman',serif">Forte</div>
-      <div style="font:400 30px/1.3 system-ui,sans-serif;margin-top:14px;color:#d8d3ca">keyboard instruments built from physics</div>
-      <div style="font:500 20px system-ui,sans-serif;margin-top:22px;color:#f0b35a">forte.jthaler.net</div>
+    <style>@font-face { font-family: "EB Garamond"; src: url(data:font/woff2;base64,${font}); } img { width: 100%; display: block; opacity: 0.55; }</style>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse 48% 42% at 50% 50%, rgba(11,10,9,0.94), rgba(11,10,9,0.25));color:#f1e9da;font-family:'EB Garamond',Georgia,serif;text-align:center">
+      <div style="font-size:150px;line-height:1;padding-bottom:10px;background:linear-gradient(180deg,#fbeaba,#dcb161 42%,#a67a33 58%,#ecca82);-webkit-background-clip:text;background-clip:text;color:transparent">Forte</div>
+      <div style="font-size:36px;line-height:1.3;margin-top:4px;color:#f1e9da">keyboard instruments built from physics</div>
+      <div style="font-size:26px;margin-top:16px;color:#e3b75f">forte.jthaler.net</div>
     </div></body></html>`;
 }
 
@@ -119,26 +124,22 @@ async function pictures() {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     for (const i of pages) {
-      if (i?.page && i.picture !== `${i.id}/preview.jpg`) continue; // another page's picture
+      if (i?.page) continue; // another page's picture
       const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(() => { try { localStorage.setItem('forte/mode/v1', 'perform'); } catch { /* a picture in Discover, then */ } });
+      await ctx.addInitScript(() => { // the views draw no text
+        for (const name of ['fillText', 'strokeText']) {
+          const draw = CanvasRenderingContext2D.prototype[name];
+          CanvasRenderingContext2D.prototype[name] = function (...a) { if (!this.canvas.closest?.('#views')) draw.apply(this, a); };
+        }
+      });
       const tab = await ctx.newPage();
       const errors = [];
       tab.on('pageerror', (e) => errors.push(e.message));
-      if (!i) await tab.setContent(await frontPicture());
-      else if (i.page) { // Combinations, as it opens: its first two parts layered, a chord on both
+      if (!i) { await tab.setContent(await frontPicture()); await tab.evaluate(() => document.fonts.ready); }
+      else {
         await tab.goto(url + `${i.id}/`, { waitUntil: 'load' });
         await tab.waitForTimeout(800);
-        await tab.evaluate(() => document.querySelector('#start')?.click());
-        await tab.waitForTimeout(1500);
-        await tab.addStyleTag({ content: PICTURE_CSS });
-        await tab.evaluate(() => window.dispatchEvent(new Event('resize')));
-        for (const k of ['z', 'c', 'b', ',']) { await tab.keyboard.down(k); await tab.waitForTimeout(250); }
-        await tab.waitForTimeout(2500);
-      } else {
-        await tab.goto(url + `${i.id}/`, { waitUntil: 'load' });
-        await tab.waitForTimeout(800);
-        await tab.evaluate(() => document.querySelector('#start')?.click()); // hidden in Perform, where a key starts the audio too
+        await tab.evaluate(() => document.querySelector('#start')?.click()); // (hidden: a key starts the audio too)
         await tab.waitForTimeout(1000);
         await tab.addStyleTag({ content: PICTURE_CSS });
         await tab.evaluate(() => window.dispatchEvent(new Event('resize')));

@@ -1,0 +1,127 @@
+/* paper.css — the Paper theme: pale ink on dark paper, as the engraved plates of an old book
+   of natural philosophy printed in reverse. For what is seen and heard out of doors or on a
+   table top: sand, soap, springs, wind, birds. A theme changes what the page is made of, never
+   where a control sits or how it works; it is loaded last, after shared/layout.css
+   (docs/INSTRUMENT_GUIDE.md, "The themes"). */
+@font-face { font-family: "Old Standard TT"; font-weight: 400; font-display: swap; src: url(fonts/old-standard-tt-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Old Standard TT"; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/old-standard-tt-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "IM Fell English"; font-weight: 400; font-display: swap; src: url(fonts/im-fell-english-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IM Fell English"; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/im-fell-english-latin-400-italic.woff2) format("woff2"); }
+
+/* --wash: the instrument's colour as an ink on the paper; --key, --press: a key, at rest and down */
+body[data-theme] {
+  --old: "Old Standard TT", "Iowan Old Style", Baskerville, Georgia, serif; --fell: "IM Fell English", "Old Standard TT", Baskerville, Georgia, serif; --engrave: var(--old);
+  --ink: #ede3cc; --faint: #bfb090; --wash: color-mix(in srgb, var(--accent) 62%, #f5e8cb); --paper: #211d19; --leaf: #2b2621; --rule: #7d6f57; --key: #d9ceb4; --press: color-mix(in srgb, var(--accent) 60%, #e6dabd);
+  --fibre: url(textures/paper.webp) 0 0 / 600px 600px; --hatch: repeating-linear-gradient(115deg, var(--wash) 0 1.1px, transparent 1.1px 3.1px);
+  --bg: var(--paper); --panel: var(--leaf); --card: var(--leaf); --line: var(--rule); --text: var(--ink); --muted: var(--faint); --mark: var(--ink); --warn: #ff9a86; --accent-ink: #1a150e;
+  --sheet: var(--leaf); --sheet-solid: #2b2621; --sheet-muted: var(--faint); --sheet-lit: #fffaf0; --sheet-press: linear-gradient(#3a342a, #3a342a);
+  /* buttons: a word in a ruled box */
+  --btn: var(--leaf); --btn-hover: #38322a; --btn-down: #14120f; --btn-ink: var(--ink); --btn-edge: #a89978; --btn-shadow: none; --btn-down-shadow: none;
+  --cap-w: 15px; --tick-stop: var(--ink);
+}
+body[data-theme] > * { --accent: var(--wash); }
+body[data-theme] .forte-edge { background-color: #211d19; }
+body[data-theme] > :is(header, footer), body[data-theme] .forte-bar, body[data-theme] #controls { background: var(--fibre), var(--paper); border: 0; }
+body[data-theme] #views { background: var(--fibre), var(--paper); }
+/* a double rule between the parts of the page: one thick, one thin */
+body[data-theme] > header { box-shadow: inset 0 -1px 0 var(--rule), inset 0 -4px 0 var(--paper), inset 0 -6px 0 var(--rule); padding-bottom: 14px; }
+body[data-theme] .forte-controls-bar, body[data-theme] > footer { box-shadow: inset 0 2px 0 var(--rule), inset 0 5px 0 var(--paper), inset 0 6px 0 var(--rule); padding-top: 12px; }
+
+/* lettering */
+body[data-theme] :is(h1, h2, h3, label, button, select, summary, .val, .forte-toggles-label, .forte-about-label, .forte-load, .forte-main-set, .forte-info-title, .forte-tour-title) { font-family: var(--old); font-weight: 400; }
+body[data-theme] .brand h1 { font: 400 24px/1 var(--fell); letter-spacing: 0; }
+body[data-theme] .card-head h2 { font: 400 19px/1.15 var(--fell); }
+body[data-theme] .card-head h2 b { font-weight: 400; font-style: italic; }
+body[data-theme] .card-head :is(.muted, .tools) { font: italic 400 15px/1.2 var(--old); color: var(--muted); }
+body[data-theme] :where(#controls, .forte-perform) .param label { font-size: 16px; line-height: 1.25; }
+body[data-theme] .forte-main-set > h3 { font: 400 19px/1.1 var(--fell); }
+body[data-theme] details.group > summary { font: 400 18px/1.2 var(--fell); }
+body[data-theme] .forte-toggles-label { font: italic 400 16px var(--old); text-transform: none; letter-spacing: 0; }
+body[data-theme] :where(#controls, .forte-perform) .param .val { color: var(--wash); font: italic 400 16px/1.25 var(--old); font-variant-numeric: lining-nums tabular-nums; }
+body[data-theme] .forte-mark { color: var(--wash); }
+
+/* the name and the buttons */
+body[data-theme] .forte-switch summary { padding-left: 9px; border: 1px solid var(--btn-edge); border-radius: 1px; color: var(--ink); background: none; box-shadow: none; }
+body[data-theme] .forte-switch summary:hover { background: var(--btn-hover); }
+body[data-theme] .forte-caret { border-left-color: var(--rule); box-shadow: none; }
+body[data-theme] > header button { font-size: 16px; border-radius: 1px; }
+body[data-theme] .forte-about { font: 400 16px/1 var(--old); color: var(--ink); border-radius: 1px; }
+@media (min-width: 1250px) { body[data-theme] .forte-about { padding: 4px 11px 5px 6px; } } /* (narrower, just its icon) */
+body[data-theme] .forte-load { background: none; border: 1px solid var(--rule); border-radius: 1px; font-size: 14.5px; }
+body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-levels button, .forte-fold) { border-radius: 1px; color: var(--ink); }
+body[data-theme] .forte-levels button { font-size: 15.5px; }
+body[data-theme] .forte-info { color: var(--muted); border-width: 1px; font: italic 400 12px/1 var(--old); }
+body[data-theme] .forte-split::before { background: var(--faint); height: 3px; border-radius: 0; }
+/* the views on show: underlined, with a filled point */
+body[data-theme] .forte-toggles button { margin-right: 10px; padding: 1px 4px 3px 2px; border: 0; border-radius: 0; font-size: 16.5px; color: var(--muted); background: none; box-shadow: none; }
+body[data-theme] .forte-toggles button::before { width: 7px; height: 7px; border: 1px solid var(--muted); background: none; box-shadow: none; }
+body[data-theme] .forte-toggles button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) no-repeat 17px 100% / calc(100% - 21px) 1px; }
+body[data-theme] .forte-toggles button[aria-pressed="true"]::before { border-color: var(--ink); background: var(--ink); box-shadow: none; }
+body[data-theme] .forte-seg { background: none; border: 1px solid var(--btn-edge); border-radius: 1px; }
+body[data-theme] .forte-seg button { border-radius: 0; font-size: 14.5px; }
+
+/* a menu: an italic entry in a double-ruled box */
+body[data-theme] :is(select, .forte-presets select, select.forte-display) {
+  color: var(--ink); text-shadow: none; font: italic 400 16px/1.2 var(--old); letter-spacing: 0; border: 1px solid var(--btn-edge); border-radius: 0; padding-block: 5px; padding-left: 11px; padding-right: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cpath d='M4 .6 7 4.6H1zM4 11.4 1 7.4h6z' fill='%23ede3cc'/%3E%3C/svg%3E") no-repeat right 9px center / 7px 11px, var(--leaf); box-shadow: inset 0 0 0 2px var(--leaf), inset 0 0 0 3px #5e533f;
+}
+body[data-theme] select:hover { border-color: var(--ink); }
+body[data-theme] .card select { font-size: 14.5px; padding-block: 3px; }
+body[data-theme] :is(.forte-presets select, select.forte-display) { font: 400 18px/1.2 var(--fell); }
+
+/* a slider: a ruled scale, hatched up to an ink pointer */
+body[data-theme] input[type=range] {
+  --range-h: 30px; --slot-h: 11px; --slot-r: 0; --slot-edge: 1px solid #a89978; --slot-shadow: none; --slot-rise: -4px;
+  --slot: linear-gradient(90deg, transparent var(--fill), var(--leaf) var(--fill)), var(--hatch), var(--leaf);
+  --cap-h: 26px; --cap-r: 0; --cap-edge: 0; --cap-shadow: none;
+  --cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 26'%3E%3Cpath d='M7.5 25 2 15V5a5.5 4 0 0 1 11 0v10z' fill='%23ede3cc' stroke='%232b2621' stroke-width='1.2'/%3E%3Cpath d='M7.5 5v14' stroke='%232b2621' stroke-width='1'/%3E%3C/svg%3E") center / 15px 26px no-repeat;
+  --scale: linear-gradient(90deg, var(--ink) 1px, transparent 1px) calc(var(--cap-w) / 2) 100% / calc((100% - var(--cap-w) - 1px) / 10) 8px repeat-x,
+    linear-gradient(90deg, #8d7e63 1px, transparent 1px) calc(var(--cap-w) / 2) calc(100% - 4px) / calc((100% - var(--cap-w) - 1px) / 50) 4px repeat-x;
+}
+body[data-theme] .forte-perform .param { border-color: transparent; background: none; padding: 0 6px; }
+body[data-theme] .forte-perform .param.check:has(input:checked) { border-color: var(--rule); border-radius: 0; background: none; }
+/* a tick box, hatched when ticked */
+body[data-theme] :is(#controls, .forte-perform) .param:not([data-face], [data-pedal]) > input[type=checkbox] { -webkit-appearance: none; appearance: none; flex: none; width: 16px; height: 16px; border: 1px solid var(--ink); border-radius: 0; background: var(--leaf); box-shadow: none; transform: none; }
+body[data-theme] :is(#controls, .forte-perform) .param:not([data-face], [data-pedal]) > input[type=checkbox]:checked { background: var(--wash); box-shadow: inset 0 0 0 2px var(--leaf); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]::after { display: none; }
+
+/* knobs, pointers and switches: line drawings */
+body[data-theme] .param[data-face]:not([data-face=lever]) .forte-info { background: var(--paper); }
+body[data-theme] .param[data-face] :is(.forte-param-head, .forte-param-head > label, .row label, .val), body[data-theme] .param:is([data-face=toggle], [data-face=lever]) > label { font-size: 15px; }
+body[data-theme] :is(.forte-knob-cap, .forte-dial .forte-knob-cap, .forte-selector-knob) { background: repeating-linear-gradient(115deg, #a89978 0 0.8px, transparent 0.8px 4px), var(--leaf); box-shadow: 0 0 0 1px var(--ink), 0 0 0 3px var(--leaf), 0 0 0 4px var(--ink); }
+body[data-theme] :is(.forte-dial .forte-knob-cap, .forte-selector-knob)::before { display: none; }
+body[data-theme] :is(.forte-knob-mark, .forte-dial .forte-knob-mark, .forte-selector-knob::after) { width: 3px; margin-left: -1.5px; background: var(--ink); box-shadow: none; outline: 2px solid var(--leaf); }
+body[data-theme] .forte-selector-knob::after { width: 3px; margin-left: -1.5px; background: var(--ink); outline: 2px solid var(--leaf); }
+body[data-theme] .forte-knob::before { background: conic-gradient(from -135deg, transparent 0 var(--a0), var(--wash) 0 var(--a1), transparent 0), conic-gradient(from -135deg, #4d4435 0 270deg, transparent 0); }
+body[data-theme] .forte-dial line { stroke: #a89978; }
+body[data-theme] .forte-dial line.lit { stroke: var(--wash); stroke-width: 2.2; }
+body[data-theme] .param[data-face=dial] .val { color: var(--wash); text-shadow: none; background: var(--leaf); border-radius: 0; box-shadow: 0 0 0 1px var(--ink); font: italic 400 14.5px/1.25 var(--old); }
+body[data-theme] .forte-selector-legend { font: 400 15px/1 var(--old); letter-spacing: 0; color: var(--muted); }
+body[data-theme] .forte-selector-legend.on { color: var(--ink); font-style: italic; }
+body[data-theme] .forte-selector > i { background: #7d6f57; }
+body[data-theme] .forte-selector > i.on { background: var(--ink); box-shadow: none; }
+body[data-theme] .forte-toggle .nut { background: var(--ink); }
+body[data-theme] .forte-toggle .nut::after { background: var(--leaf); }
+body[data-theme] .forte-toggle :is(.bat, .bat::before) { background: var(--leaf); box-shadow: 0 0 0 1px var(--ink); }
+body[data-theme] .forte-toggle .bat::before { background: var(--leaf); box-shadow: 0 0 0 1px var(--ink); }
+body[data-theme] .forte-toggle .lamp { background: var(--leaf); box-shadow: 0 0 0 1px var(--ink); }
+body[data-theme] .param[data-face=toggle]:has(> input:checked) .forte-toggle .lamp { background: var(--ink); box-shadow: 0 0 0 1px var(--leaf), 0 0 0 2px var(--ink); }
+body[data-theme] .param[data-face] .forte-toggle :is(.on-l, .off-l) { font: 400 13px/1 var(--old); color: var(--muted); }
+body[data-theme] .param[data-face=lever] > label::before { background: var(--leaf); box-shadow: 0 0 0 1px var(--ink); }
+body[data-theme] .param[data-face=lever] > label::after { background: repeating-linear-gradient(115deg, #a89978 0 0.8px, transparent 0.8px 4px), var(--leaf); box-shadow: 0 0 0 1px var(--ink); }
+body[data-theme] .forte-pedal-glyph path { fill: var(--leaf); stroke: var(--ink); stroke-width: 1.2; }
+
+/* the views: plates, pressed into the paper, their pictures drawn on it (a view that paints a dark ground of its own adds none of it to the paper) */
+body[data-theme] #views .forte-stage > .card { padding: 12px 18px 14px; border: 1px solid #4d4435; border-radius: 3px; background: var(--fibre), var(--leaf); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 240 210 / 0.07); }
+body[data-theme] #views .forte-stage > .card canvas { filter: contrast(1.2); mix-blend-mode: screen; background: transparent; border-radius: 0; box-shadow: 0 0 0 1px var(--rule), 0 0 0 3px var(--leaf), 0 0 0 4px var(--rule); }
+body[data-theme] .legend { margin-top: 5px; font: 400 13.5px/1.3 var(--old); color: var(--ink); }
+
+/* the keys: cream, the black ones cut with fine lines */
+body[data-theme] #keyboard { box-shadow: 0 -1px 0 var(--rule); margin-top: 8px; }
+body[data-theme] :is(.wk, .bk) { border-color: #1a150e; border-radius: 0; }
+body[data-theme] .wk:where(:not(.down, .next, .mute, .silent)) { background: linear-gradient(180deg, #b9ad92, var(--key) 14%); color: #5b4d37; }
+body[data-theme] .bk:where(:not(.down, .next, .mute, .silent)) { background: repeating-linear-gradient(90deg, #1a150e 0 1.5px, #453a2a 1.5px 2.5px); box-shadow: inset 0 -7px 0 #1a150e, inset 0 -8px 0 #8d7e63; }
+body[data-theme] .wk.mapped::before { background: var(--wash); opacity: 0.9; height: 2px; }
+body[data-theme] .wk.down { background: var(--press); color: #1a150e; }
+body[data-theme] .bk.down { background: var(--wash); color: #1a150e; }
+body[data-theme] .forte-kbmap { filter: sepia(0.5) brightness(0.85); outline: 1px solid var(--rule); border-radius: 0; }

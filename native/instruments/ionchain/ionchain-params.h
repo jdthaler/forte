@@ -127,7 +127,7 @@ inline const PresetValue kPreset30[] = {{p::ions, 4}, {p::aniso, 3}, {p::angle, 
 inline const PresetValue kPreset31[] = {{p::distance, 60}};
 inline const PresetValue kPreset32[] = {{p::side, 90}, {p::angle, 75}, {p::aniso, 3}};
 inline const PresetValue kPreset33[] = {{p::ions, 8}, {p::coolOn, 1}, {p::cool, 0.05}, {p::aniso, 4.5}, {p::angle, 45}, {p::side, 30}, {p::distance, 1.3}};
-inline const PresetValue kPreset34[] = {{p::distance, 1.15}, {p::resist, 0.6}};
+inline const PresetValue kPreset34[] = {{p::resist, 0.6}};
 inline const PresetValue kPreset35[] = {{p::ions, 8}, {p::aniso, 4}, {p::angle, 35}, {p::side, 25}, {p::distance, 1.4}};
 inline const PresetValue kPreset36[] = {{p::ions, 8}, {p::aniso, 3.2}, {p::angle, 35}, {p::side, 25}, {p::distance, 1.4}};
 inline const PresetValue kPreset37[] = {{p::ions, 20}, {p::aniso, 1}, {p::angle, 40}, {p::side, 30}, {p::distance, 1.2}, {p::cool, 1.5}};
@@ -159,7 +159,7 @@ inline const Preset kPresets[] = {
   {"Shimmer: bells three octaves up", kPreset21, 6},
   {"Three ions, cooled slowly: chimes", kPreset22, 4},
   {"Two ions, ω_x = 5⁄4 ω_z: a major chord, with 7th", kPreset23, 5},
-  {"Two ions, ω_x = 6⁄5 ω_z: a minor chord", kPreset24, 5},
+  {"Two ions, ω_x = 6⁄5 ω_z: a fifth with a minor third on top", kPreset24, 5},
   {"A fifth in every key: a warm, beating bell", kPreset25, 6},
   {"A minor third in every key: a tolling bell", kPreset26, 4},
   {"A sixth chord in every key: four ions", kPreset27, 7},
@@ -169,7 +169,7 @@ inline const Preset kPresets[] = {
   {"Far electrodes, as in a real trap: one mode heard", kPreset31, 1},
   {"Electrodes beside the chain: the radial modes", kPreset32, 3},
   {"Sympathetic cooling: only the end ion cooled", kPreset33, 7},
-  {"A hungry amplifier: the note is eaten first", kPreset34, 2},
+  {"A hungry amplifier: the note is eaten first", kPreset34, 1},
   {"Eight ions in a line, just short of a zigzag", kPreset35, 5},
   {"Eight ions buckled into a zigzag", kPreset36, 5},
   {"Twenty ions in a round trap: a gong", kPreset37, 6},

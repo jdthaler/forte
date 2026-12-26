@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './drums-instrument.js';
 import { DRUMS } from './drums-params.js';
@@ -61,7 +62,7 @@ function update() {
 // mode's shape under the beater over its frequency (the displacement an impulse gives it).
 const RINGS = 28, SPOKES = 72, SLOW = 0.6, FAINT = 0.3; // the principal turns at 0.6 Hz
 let phase = [], lastT = 0, scale = 0, shapesOf = null, shapes = null;
-const hands = handles(shell, $('#head'));
+const hands = handles(shell, $('#head')), headTools = viewTools($('#head'), { mode: { label: 'Mode (m,n)', options: { all: 'All', m01: '(0,1)', m11: '(1,1)', m21: '(2,1)', m02: '(0,2)', m31: '(3,1)' } } });
 animate((t) => {
   const { ctx, w, h } = fit($('#head'));
   ctx.clearRect(0, 0, w, h);
@@ -78,7 +79,10 @@ animate((t) => {
   const liveTop = peakOf(amps), idleTop = peakOf(idle) || 1;
   scale = Math.max(liveTop, scale * Math.exp(-dt / 1.5)); // the colours fade as the drum dies away, over a few seconds
   const faint = FAINT * (scale > 0 ? Math.max(0, 1 - liveTop / (0.25 * scale)) : 1) / idleTop;
-  const A = amps.map((a, n) => (scale > 0 ? a / scale : 0) + faint * idle[n]);
+  // one mode alone, if a physicist asks for it, as large as the colours go
+  const adv = viewLevel() === 2, pick = adv && headTools.mode !== 'all' ? kd.modes.findIndex((m) => m.m === +headTools.mode[1] && m.n === +headTools.mode[2]) : -1;
+  const alone = pick < 0 ? 0 : 1 / Math.max(1e-9, ...shapes[pick].map(Math.abs));
+  const A = amps.map((a, n) => (pick < 0 ? (scale > 0 ? a / scale : 0) + faint * idle[n] : n === pick ? alone : 0));
   // the rim
   ctx.fillStyle = css('--panel') || '#222';
   ctx.beginPath(); ctx.arc(cx, cy, R + 6, 0, TAU); ctx.fill();
@@ -114,19 +118,28 @@ animate((t) => {
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(hx - s, hy - s); ctx.lineTo(hx + s, hy + s); ctx.moveTo(hx + s, hy - s); ctx.lineTo(hx - s, hy + s); ctx.stroke(); ctx.lineWidth = 1;
   }
-  const tr = live ? live.tension : 1;
-  $('#head-read').textContent = [`${(200 * kd.a).toFixed(0)} cm`, tr > 1.0005 || tr < 0.9995 ? `tension ${tr > 1 ? '+' : ''}${(100 * (tr * tr - 1)).toFixed(1)} %` : '', live && live.force > 0 ? `beater ${live.force.toFixed(1)} N` : ''].filter(Boolean).join(' · ');
+  const quiet = { color: css('--muted') }, beside = cx - R - 6 > 90;
+  if (beside) {
+    say(ctx, { basic: 'orange bulges up,\nblue dips down', advanced: `${number(kd.f0 / SLOW, 0)}× slower` }, 6, 14, quiet);
+    if (pick >= 0) say(ctx, { advanced: `(${kd.modes[pick].m},${kd.modes[pick].n}): ${number(kd.modes[pick].f, 1)} Hz\n${(kd.modes[pick].f / kd.f0).toFixed(2)} × the note` }, 6, 30, quiet);
+  }
+  scaleBar(ctx, 8, h - 6, (100 * kd.a) / R, 'cm', { want: 0.5 * R });
+  say(ctx, { basic: 'the stick', advanced: 'beater' }, sx + 11, sy + 4, { color: css('--text') });
+  const tr = live ? live.tension : 1; // T/T₀
+  $('#head-read').textContent = [`${(200 * kd.a).toFixed(0)} cm`, Math.abs(tr - 1) > 0.001 ? `tension ${tr > 1 ? '+' : ''}${(100 * (tr - 1)).toFixed(1)} %` : '', live && live.force > 0 ? `beater ${live.force.toFixed(1)} N` : ''].filter(Boolean).join(' · ');
 }, $('#head'));
 
 // ---- the overtones ladder ------------------------------------------------------------------
+const ladderTools = viewTools($('#ladder'), { as: { label: 'Tones as', options: { ratio: 'Ratio', hz: 'Hz' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#ladder'));
   ctx.clearRect(0, 0, w, h);
   if (!kd) return;
-  const P = shell.P, top = 6.5, x0 = 34, x1 = w - 10, y0 = 14, y1 = h - 22;
-  const X = (r) => x0 + ((x1 - x0) * r) / top;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid');
-  for (let k = 1; k <= 6; k++) { ctx.beginPath(); ctx.moveTo(X(k), y0); ctx.lineTo(X(k), y1); ctx.stroke(); ctx.fillText(`${k}`, X(k) - 3, h - 8); }
+  const P = shell.P, top = 6.5, adv = viewLevel() === 2, hz = adv && ladderTools.as === 'hz', left = adv ? 30 : 0;
+  const F = frame(ctx, w - left, h, { left, x: { lo: 0, hi: top, name: hz ? 'frequency' : 'frequency, over the note’s', short: 'frequency', unit: hz ? 'Hz' : undefined, words: ['low tones', 'high tones'], ticks: [1, 2, 3, 4, 5, 6], format: (r) => (hz ? number(r * kd.f0, 0) : `${r}`) }, y: null });
+  const { X, box: { t: y0, b: y1 } } = F;
+  ctx.strokeStyle = css('--grid');
+  if (!adv) for (let k = 1; k <= 6; k++) { ctx.beginPath(); ctx.moveTo(X(k), y0); ctx.lineTo(X(k), y1); ctx.stroke(); }
   const loud = kd.modes.map((m) => Math.abs(m.far) * (TAU * m.f) ** 2 * Math.abs(model.shape(m, P.strike)));
   const mx = Math.max(...loud, 1e-30), shown = kd.modes.map((m, n) => n).filter((n) => kd.modes[n].f / kd.f0 < top).slice(0, Math.max(4, Math.min(16, Math.floor((y1 - y0) / 12)))); // as many rows as fit
   const rowH = (y1 - y0) / Math.max(shown.length, 1);
@@ -137,8 +150,9 @@ animate(() => {
     ctx.fillStyle = n === kd.principal ? css('--accent-2') : css('--accent');
     const bw = Math.max(2, g * 10);
     ctx.fillRect(X(r) - bw / 2, y - Math.min(4, rowH / 3), bw, Math.min(8, (2 * rowH) / 3));
-    ctx.fillStyle = css('--muted'); ctx.fillText(`(${m.m},${m.n})`, 2, y + 3);
+    say(ctx, { advanced: `(${m.m},${m.n})` }, 4, y + 3, { color: css('--muted') });
   });
+  F.read(({ x }) => `${x.toFixed(2)} × the note · ${number(x * kd.f0, 1)} Hz`);
 }, $('#ladder'));
 
 update();

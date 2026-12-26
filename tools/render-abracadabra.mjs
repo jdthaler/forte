@@ -23,7 +23,7 @@ const demos = [
   ['01-axion-chords-swelling', () => play(P(), 10, [
     ...chord(0.1, [48, 55, 64, 71], 0.85, 3.1), ...chord(3.3, [45, 52, 60, 67], 0.85, 3.1), ...chord(6.5, [41, 53, 60, 69], 0.85, 3.3),
   ])],
-  // one key held for ten seconds: its field's amplitude wanders, Rayleigh-distributed, about once a second
+  // one key held for ten seconds: its field's amplitude wanders, Rayleigh-distributed, with a peak every second or two
   ['02-one-axion-wandering', () => play(P(), 10, [[0.1, 'on', 69, 0.9], [9.8, 'off', 69]])],
   // the same phrase as the coupling falls: clear, then fainter in the SQUID's hiss, then lost at the CAST limit
   ['03-coupling-falling-into-the-noise', () => cat(...[5e-7, 6e-8, 1.5e-8, 6.6e-11].map((coupling) => play(P({ coupling }), 2.4, notes(0.05, 0.35, phrase, 0.9, 0.33))))],
@@ -35,8 +35,10 @@ const demos = [
   ['06-a-stream-beating', () => play(P({ stream: 0.3, streamSpeed: 700 }), 7, chord(0.1, [57, 64, 73], 0.85, 6.6))],
   // a slow magnet: each note charges up over a second and a half
   ['07-a-slow-magnet', () => play(preset('A slow magnet'), 8, notes(0.1, 1.9, [55, 62, 67, 74], 0.9, 1.8))],
-  // the low keys hold their field for half a minute; the high keys flicker in a tenth of a second
+  // a low key (A1) holds its field for ten seconds; a high one (C7) flickers in a quarter of a second
   ['08-low-keys-steady-high-keys-flicker', () => cat(play(P(), 4, [[0.1, 'on', 33, 1], [3.7, 'off', 33]]), play(P(), 4, [[0.1, 'on', 96, 0.9], [3.7, 'off', 96]]))],
+  // the resonant readout: each key's tuned circuit rings up slowly and rings on after its key
+  ['09-tuned-circuits-ring-on', () => play(preset('Tuned circuits'), 10, notes(0.1, 0.45, [57, 64, 69, 72, 76, 81, 76, 72, 69, 64], 0.9, 0.4))],
 ];
 
 for (const [name, fn] of demos) saveExample(SLUG, name, await withRoom(fn(), 0.25, FS), FS);

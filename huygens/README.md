@@ -18,6 +18,23 @@ Play it at <https://forte.jthaler.net/huygens/> (or locally — see the
 | `←` `→` | octave |
 | MIDI | notes (velocity: how fast the key's supply comes on); **mod wheel = coupling**; sustain pedal = latch |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Coupled neon lamps (5.5 %): triads lock pure | neon lamps that hear each other: hold C, E and G, and they pull themselves into perfect tune |
+| 0 %: uncoupled, plain equal temperament | the same chord with the lamps deaf to each other: it beats, as a piano's does |
+| Badly tuned, uncoupled: before the rescue | every key tuned badly, and nothing to help |
+| Badly tuned, rescued by coupling | the same bad tuning with the lamps listening again: chords mend themselves as they sound |
+| 7 %: C–E–G–B♭ locks as 4 : 5 : 6 : 7 | add a B♭ to the chord: it locks to the seventh harmonic, a note no piano has |
+| 15 %: seconds and minor thirds fuse into one | pulled together so hard that close notes merge into one |
+| String ensemble: wandering lamps, pulled together | lamps that wander and are pulled back: a string section |
+| Slow lamps: an organ that breathes | slow and dark: hold chords and let them breathe |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## What each key is
 
 Each key is the circuit van der Pol and van der Mark studied in 1927. A
@@ -40,12 +57,16 @@ high-pass), so a note stops without a thump.
 
 ## How the lamps lock
 
-**Coupling.** All the lamps share a cathode resistor. When one fires, its
-discharge briefly lifts the voltage across every other lamp by a small kick
-K. A lamp within K of striking fires in the same instant (and may set off
-others). Every other lamp is left exactly as it was: a kick either fires a
-lamp or leaves no trace. In time, a lamp is captured if its own next firing
-was due within a fraction δ of its period, with
+**Coupling.** The lamps' discharges return through one small shared resistor,
+and an amplifier puts the resistor's pulse, larger and the same way up, under
+all the capacitors. So when one lamp fires, it briefly lifts the voltage
+across every other lamp by a small kick K. (It takes the amplifier: with the
+resistor alone a flash raises the lamps' common side, the voltage across the
+others *falls*, and nothing locks. The tests integrate both circuits.) A lamp
+within K of striking fires in the same instant (and may set off others).
+Every other lamp is left exactly as it was: a kick either fires a lamp or
+leaves no trace. In time, a lamp is captured if its own next firing was due
+within a fraction δ of its period, with
 
   δ = ln[(S − V_s + K)/(S − V_s)] / ln[(S − V_e)/(S − V_s)]
 
@@ -105,7 +126,19 @@ instead of 386 ¢. The price is semitones. A bare minor second merges into a
 unison from 4.60 %, so no coupling locks the minor sixth and keeps semitones
 apart. A semitone inside a chord is pulled the same way: Cmaj7 with C on top
 may lock as 8:10:12:15:16, or settle into a long pattern instead. The
-"Weaker (4.5 %)" preset keeps semitones apart and gives up the inversions.
+preset "4.5 %: semitones stay apart, minor sixths miss 8:5" gives up the
+inversions instead.
+
+**Out of tune.** A key's own error uses up part of the window. With every key
+off by up to 25 ¢, 6 % leaves 19 of the 48 major and minor triads from C3 to
+B4 unmended, some on a wrong ratio (G4–B4–D5's third locks onto 9:7). At 8 %
+and 15 ¢, as the "rescued" preset has them, all 48 lock just, and so do most
+inversions (minor triads with the fifth in the bass are the weakest: 18 of
+24). Stronger coupling mends worse tuning, but whole tones merge from 9.05 %
+and minor sixths collapse into fifths from 9.13 %. Drifting resistors use the
+window up in the same way: at 8 % a five-note C major chord with 6 ¢ of drift
+is locked about 97 % of the time, and at 5 % with 12 ¢ little more than half
+of it.
 
 **Chords.** Each pair follows the rule above, and a chord locks when its pairs
 agree, as a triad's do on 4:5:6. Where they conflict, three or more lamps can
@@ -113,6 +146,11 @@ settle into a long repeating pattern instead. At the default a C dominant
 seventh's G–B♭ wants 6:5 while C–B♭ wants 16:9, and the chord settles on
 C:E:G:B♭ = 67:85:100:120, a pattern 67 periods of C long. From about 6 %
 C–B♭ can reach 7:4, and at 7 % the chord locks as 4:5:6:7.
+
+**Keys let go.** A key let go switches its lamp to a second return like the
+first, which only the lamps let go share. So a chord fading out keeps its
+own lock and does not pull the next one: C–E–G and then A–D–F, over a release
+of 0.3 s or longer, lock just as A–D–F does alone.
 
 **How fast.** From random phases a pair locks at its first shared firing.
 Until then the two firing trains slide past each other at the beat rate
@@ -135,6 +173,9 @@ scales with the same function of supply voltage, so a slow servo on the supply
 can hold the average pitch without disturbing any interval. With it on,
 individual notes settle at their just-intonation offsets from equal
 temperament. For C–E–G that's +3.9, −9.8 and +5.9 ¢, the textbook values.
+The servo listens to a lamp only once its supply is fully up: during a slow
+attack every lamp runs flat, and a servo that heard that would push the notes
+sharp once they arrived.
 
 ## Why not strings or pipes?
 
@@ -160,9 +201,10 @@ no resonator, so they lock over musical intervals.
 * **Pulse coupling**: sweep it under a held chord. The fifth locks almost at
   once, the major third from 2.6 %, the minor seventh reaches 7:4 near 6 %,
   and above 4.6 % semitones merge into unisons.
-* **Random mistuning** of 25 ¢: an out-of-tune keyboard that plays in tune,
-  because each chord re-tunes itself.
-* **Resistor drift**: every oscillator wanders; locked chords wander together.
+* **Random mistuning** of 15 ¢, with the coupling at 8 %: an out-of-tune
+  keyboard that plays in tune, because each chord re-tunes itself.
+* **Resistor drift** of 6 ¢: every oscillator wanders; at 8 % coupling a
+  chord wanders together. At the default it slips out of lock and back.
 * **Rail-sag coupling**: coupling through the shared supply's resistance,
   which is slow and weak. It barely locks anything, a good contrast with the
   pulses. The rail is a 2 nF reservoir behind that resistance, loaded by every
@@ -188,15 +230,15 @@ no resonator, so they lock over musical intervals.
    G4 and B♭4 over ten seconds. The fifth locks almost at once, the major
    third from 2.6 %, and the minor seventh reaches 7 : 4 near 6 %.
 3. **A badly tuned keyboard, uncoupled, then coupled**: every key mistuned at
-   random by up to 25 ¢, playing C, F, G and C. Uncoupled it is out of tune;
-   at 6 % each chord re-tunes itself as it sounds.
+   random by up to 15 ¢, playing C, F, G and C. Uncoupled it is out of tune;
+   at 8 % each chord re-tunes itself as it sounds.
 4. **A minor second merging into a unison**: C4 and C♯4 held while the
    coupling rises from 0 to 7 %. The two beat as a semitone until, from
    4.6 %, they pull together into one pitch.
 5. **Drifting resistors, uncoupled, then coupled**: C3, G3, C4, E4 and G4
-   with every lamp's resistor wandering by about 12 ¢, each keeping its
-   course for a few seconds. Uncoupled, each note drifts on its own; at 5 %
-   the chord stays locked and drifts as one.
+   with every lamp's resistor wandering by about 6 ¢, each keeping its
+   course for a few seconds. Uncoupled, each note drifts on its own; at 8 %
+   the chord locks within a second or two and drifts as one.
 
 Regenerate the demos with `node tools/render-huygens.mjs`. Run the tests
 with `node test/huygens-tests.mjs`.
@@ -224,8 +266,8 @@ tools/render-huygens.mjs                  node tools/render-huygens.mjs → exam
 ## Simplifications
 
 * The kick is instantaneous and leaves no trace on a lamp it does not fire.
-  A real shared resistor would also nudge the other capacitors' charge a
-  little, which would speed up capture but blur the exact tongue rule.
+  A real pulse lasts some microseconds and nudges the other capacitors'
+  charge a little, which would blur the exact tongue rule.
 * The lamps strike and go out at fixed voltages: no jitter, no hysteresis
   drift.
 * The pitch-hold servo lowers S a little, which raises δ: by about 0.2 % at
@@ -235,10 +277,8 @@ tools/render-huygens.mjs                  node tools/render-huygens.mjs → exam
 ## In C++
 
 The engine and the model (each key's design tuning, δ and the lock ratio)
-are C++, built as WebAssembly for this page, where the lock map's worker
-uses them too, and as plugins (CLAP, VST3, AU and a standalone app): the
-Space pedal is Hold on CC64 and the mod wheel raises the pulse coupling from
-its default. Each key's starting phase and the resistors' drift come from a
+are C++, built as WebAssembly for this page, where the lock map's worker uses
+them too. Each key's starting phase and the resistors' drift come from a
 seeded generator. Ten coupled keys take about 1.6 % of a core. The C++ is in
 `native/instruments/huygens/`, its WebAssembly in `huygens/wasm/` (wrapped by
 `huygens/src/huygens-wasm.js`); `huygens/src/sync-theory.js` keeps the closed

@@ -29,6 +29,7 @@ static double strikeScale(double velocity) {
 static constexpr double BEND_T = 0.02;   // s: a note's bend glides with this time constant
 static constexpr double BEND_TOP = 0.25; // a bent lamp plays at most fs/4: the polyBLEP corrects one reset at a time
 static constexpr double SERVO_WIN = 0.12; // s: the pitch servo's window on each lamp
+static constexpr double FULL = 0.999;     // the share of its supply a lamp plays its pitch at, within 3.5 ¢
 
 double tuneR(double f, const Neon &p) {
   return 1 / (f * p.cap * log((p.vNom - p.vExt) / (p.vNom - p.vStrike)));
@@ -41,6 +42,7 @@ void Osc::start(NeonEngine &eng, int k, double f, double phase, bool settled) {
   C = eng.p.cap;
   driftCents = 0;
   bend = eng.bendOf(k, f); bentAt = INT64_MIN / 2; // a bend starts there
+  fullAt = -1;
   loud = 1; couple = eng.p.kick;
   retune(f, eng.p);
   // initial phase: random (a real key), or given (0 = just fired) for analysis
@@ -263,8 +265,8 @@ void NeonEngine::noteOn(int key, double velocity) {
   last = o;
 }
 
-// Lift: how fast the key's supply falls: a slow lift over up to four times the release, the lamp
-// flashing on more slowly as it goes, a fast one in a quarter of it.
+// Lift: how fast the note fades (its keyer; the lamp stays on its supply and flashes on at its
+// pitch): a slow lift over up to four times the release, a fast one in a quarter of it.
 void NeonEngine::noteOff(int key, double velocity) {
   if (key < 0 || key > 127) return;
   if (Osc *o = byKey[key]) {
@@ -285,9 +287,13 @@ double NeonEngine::supplySetpoint(double dt) {
     double err = 0;
     int n = 0;
     for (int i = 0; i < nos; i++) {
-      const Osc &o = *osc[i];
-      if (!o.keyDown || o.power < 0.9 || t - o.bentAt < SERVO_WIN * fs) continue;
-      const double f = o.frequency((double)t, SERVO_WIN, fs);
+      Osc &o = *osc[i];
+      // listen to a lamp only from its full supply on: while the key's attack still raises it the lamp
+      // runs slow, and raising the rail for that would leave the note sharp once it is up
+      if (o.power < FULL) { o.fullAt = -1; continue; }
+      if (o.fullAt < 0) o.fullAt = t;
+      if (!o.keyDown || t - o.bentAt < SERVO_WIN * fs) continue;
+      const double f = o.frequency((double)t, std::min(SERVO_WIN, (double)(t - o.fullAt) / fs), fs);
       if (f > 0) { err += huygens::log2(f / o.target()) + hold; n++; }
     }
     // err: what each would play at the nominal supply, in octaves
@@ -331,9 +337,11 @@ void NeonEngine::process(float *L, float *R, int n) {
     double l = 0, r = 0, I = 0, Gl = 0;
     const double v = vr;
     for (int j = 0; j < nos; j++) osc[j]->plan(v, *this);
-    // Pulse coupling through the shared cathode resistor: when a lamp fires, its discharge
-    // current briefly lifts the voltage across every other lamp by `kick`. Any lamp that close
-    // to striking fires in the same instant (and may set off others); the rest are untouched.
+    // Pulse coupling: when a lamp fires, its discharge current's pulse (over a resistor in the
+    // lamps' common return, amplified and put under the capacitors) briefly lifts the voltage
+    // across every other lamp by `kick`. Any lamp that close to striking fires in the same instant
+    // (and may set off others); the rest are untouched. The keys held share one return and the
+    // keys let go another, so a chord fading out keeps its lock and pulls no key still held.
     if (kicks && nos > 1) {
       int no = 0;
       for (int j = 0; j < nos; j++) if (osc[j]->fireAt >= 0) no = insertByTime(order, no, osc[j]);
@@ -342,7 +350,7 @@ void NeonEngine::process(float *L, float *R, int n) {
         const double x = src->fireAt;
         for (int j = 0; j < nos; j++) {
           Osc *o = osc[j];
-          if (o == src || o->power < 0.5) continue;
+          if (o == src || o->power < 0.5 || o->keyDown != src->keyDown) continue;
           if (o->fireAt >= 0 && o->fireAt <= x) continue;
           if (o->voltageAt(x, k) + o->couple * span >= p.vStrike) {
             if (o->fireAt >= 0) {

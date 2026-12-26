@@ -4,16 +4,18 @@
 //          that sets the note's speaking length (tangent to bridge) and the hammer that sets the
 //          string going, for as long as the finger holds the key down
 //   the string beyond the tangent (to the hitchpin) runs through the listing, a strip of cloth
-//          woven between the strings, which damps it; when the key lets go, the tangent drops and
-//          the listing silences the whole string
+//          woven between the strings, which holds it a few centimetres behind the tangent (so the
+//          touch is firm) and damps it; when the key lets go, the tangent drops and the listing
+//          silences the whole string
 //   pressure: the tangent lifts the string a millimetre or two above its rest line and so
 //          stretches it; pressing harder raises the tension and the pitch (Bebung, the finger's vibrato)
 //   fretting: on a fretted clavichord two neighbouring keys share a pair of strings, their tangents
 //          a semitone apart along it; the key nearer the bridge wins
 //   soundboard: a small, thin board on the right, under the bridge, as an orthotropic plate
 //
-// Coordinates along a string: X from the bridge (X = 0) to the hitchpin (X = l); the sounding
-// tangent stands at X = L, its afterlength a = l − L. A string held by a tangent at height z is
+// Coordinates along a string: X from the bridge (X = 0) to where the listing holds it still (X = l;
+// the wire goes on through the cloth to the hitchpin); the sounding tangent stands at X = L, its
+// afterlength a = l − L. A string held by a tangent at height z is
 //   y = z X/L + Σ qₙ sin(kₙX)                 on [0, L], kₙ = nπ/L     (the speaking length)
 //   y = z (1 − s/a) + Σ pₘ sin(κₘ s), s = X − L   on [L, l], κₘ = mπ/a (the afterlength)
 // and once the tangent has left it, y = Σ rⱼ sin(βⱼX), βⱼ = jπ/l (the open string).
@@ -39,8 +41,9 @@ constexpr int OCTAVE_TOP = 52; // e (E3): the highest key with a 4′ string, wh
 
 // The model's parameters, in the page's units (its P).
 struct Params {
-  bool fretted = false, octave = false, board = true;
-  double press = 0.5, bebung = 0, rate = 5, mass = 12, detune = 1.5, listing = 1, loss = 1, fmax = 10;
+  bool fretted = false, octave = false, board = true, brass = false;
+  double press = 2, bebung = 0, rate = 5, mass = 12, detune = 1.5, listing = 1, loss = 1;
+  double fmax = 10; // kHz: no partial above this is kept (Quality sets it lower)
   Tuning tuning; // the keyboard's (forte/tuning.h): pitch standard and temperament
 };
 Params paramsOf(const double *P); // from the native parameters (indexed as in clavichord-params.h)
@@ -55,20 +58,21 @@ int courseKeys(int course, bool fretted, int out[2]); // the keys on a course, l
 // ---- the scale
 struct Wire { const char *name; double E, rho, eta; };
 inline const Wire IRON = {"iron", 2.0e11, 7850, 2.5e-4};
-inline const Wire BRASS = {"brass", 1.0e11, 8500, 6e-4};
+inline const Wire BRASS = {"brass", 1.0e11, 8500, 1.2e-4};
 double keyPitch(int m, const Params &P);  // the key's pitch (Hz), in the keyboard's tuning
 double scaleLength(int m);                 // the speaking length the scale gives key m
 double afterLength(int m);                 // from that tangent to the hitchpin
-bool isBrass(int m, int choir);
+bool isBrass(int m, const Params &P);
 double wireDiameter(int m, int choir);
 double jitter(double m, double s = 0);     // a tuner's small errors, in [0, 1)
 double detuneCents(int m, int choir, const Params &P);
 int choirsOf(int course, const Params &P); // 2, or 3 where there is a 4′ string
 double tangentPoint(int key, const Params &P); // L: where the key's tangent meets its strings
 
-// The pressing: the tangent comes to rest where the finger's force F balances the strings' pull,
-// F = Σ T(z)·z·(1/L + 1/a), each string stretched by Δl = z²(1/L + 1/a)/2, so T(z) = T₀ + EA·Δl/l.
-constexpr double PRESS_NOM = 0.8; // N: the touch the strings were tuned at (the slider's default)
+// The pressing: the tangent comes to rest where the finger's force F on the key, less by the key's
+// leverage, balances the strings' pull, F/lever = Σ T(z)·z·(1/L + 1/a), each string stretched by
+// Δl = z²(1/L + 1/a)/2, which the whole wire l_w (bridge to hitchpin) takes up: T(z) = T₀ + EA·Δl/l_w.
+constexpr double PRESS_NOM = 2;    // N on the key: the touch the strings were tuned at (the slider's default)
 constexpr double MASS_NOM = 0.012; // kg: and the key and finger they were tuned with (the default)
 
 // One string of a course, as the tuner left it: in tune by ear (the partials that sound on pitch)
@@ -77,6 +81,7 @@ struct StringDesign {
   int course = 0, choir = 0;
   const Wire *mat = nullptr;
   double Lf = 1; // its speaking length over the 8′'s: the 4′ runs to a bridge of its own, half as far
+  double wire = 0; // bridge to hitchpin
   double l = 0, L = 0, a = 0, d = 0, A = 0, mu = 0, EI = 0, EA = 0;
   double T0 = 0;   // the tension with no key down
   double Tnom = 0; // at the nominal touch on the course's own key
@@ -93,7 +98,7 @@ double tangentShift(const StringDesign *S, int nStr, int c, double L, double M, 
 double heardShift(const StringDesign *S, int nStr, int c, double L, double M, double R, const Params &P);
 double stretchOf(double z, double L, double a); // Δl
 double tensionAt(const StringDesign &S, double z, double L); // L: the 8′'s speaking length (the string's is Lf·L)
-// The tangent's height at rest under force F on a course's strings (n of them) at L.
+// The tangent's height at rest with the finger's force F on the key, a course's strings (n of them) at L.
 double restHeight(const StringDesign *S, int n, double L, double F);
 // The frequency of partial n of a string at tension T over length L (stiff string).
 inline double partialFreq(const StringDesign &S, double L, double T, int n) {
@@ -102,11 +107,20 @@ inline double partialFreq(const StringDesign &S, double L, double T, int n) {
 }
 // Air (viscous drag with a boundary layer ∝ √f) and the wire's internal friction (s⁻¹).
 double sigmaString(const StringDesign &S, double f, double loss);
-// The listing's damping of a partial of wavenumber β on a stretch of string whose last w lies in
-// the cloth (s⁻¹): σ∞·(1 − sin(2βw)/(2βw)), the share of the partial's energy in the cloth.
-constexpr double SIG_LIST = 400;     // s⁻¹ at × 1, for partials short beside the cloth
+// The listing holds the string as a bed of springs K (N/m for each metre of string) would: the string
+// goes still over λ = √(T/K) in the cloth, as though it ended λ tanh(w/λ) into it.
+namespace CLOTH {
+constexpr double free = 0.3;   // of an afterlength lies between the tangent and the cloth (Jiolat et al.: 6.3 of 20 cm)
+constexpr double width = 0.10; // m, at most (theirs: 10.3 cm)
+constexpr double K = 2e5;      // N/m² at × 1
+constexpr double Q = 30;       // of a string at rest in it, at × 1 (Thwaites and Fletcher)
+} // namespace CLOTH
 double listingWidth(double after);   // how much of an afterlength the cloth covers
-double listingSigma(double beta, double w, double listing);
+double heldLength(double after, double T, double listing); // from the tangent to where the cloth holds the string still
+// The listing's damping of a partial at f on a stretch len of a string that is l long to the cloth
+// (s⁻¹). The cloth takes the same share of a wave each time the wave meets it, so the shorter the
+// stretch the faster: πf/Q on the whole string, l/len times that on a part of it.
+double listingSigma(double f, double len, double l, double listing);
 
 // A set of partials: frequency, wavenumber, damping, and the bridge's share of the damping.
 struct Modes {
@@ -149,11 +163,12 @@ std::array<double, 2> boardAdmittance(double x, double y, double f, const double
 
 // ---- the action
 namespace ACTION {
-constexpr double damping = 1.5;   // N·s/m: the finger and the key's cloth, at the tangent
+constexpr double lever = 1.3;     // the tangent moves this many times as far as the finger, with this much less force
+constexpr double damping = 2.5;   // N·s/m: the finger and the key's cloth, at the tangent
 constexpr double bed = 4.5e-3;    // m: the key reaches its bed with the tangent this far up
 constexpr double bedK = 3e4, bedR = 20; // the bed's cloth
 constexpr double after = 1.5;     // full aftertouch presses this much harder (× the touch)
-constexpr double bebung = 0.6;    // full Bebung swings the pressure by ± this share
+constexpr double bebung = 0.9;    // full Bebung swings the pressure by ± this share
 constexpr double liftIn = 0.003;  // s: how soon the key rises at that speed
 } // namespace ACTION
 double tangentSpeed(double vel); // velocity 0..1 → the tangent's speed onto the strings (m/s)

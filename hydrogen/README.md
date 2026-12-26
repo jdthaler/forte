@@ -8,10 +8,10 @@ and the series crowds up toward a just minor seventh (9/5), its limit. The
 lines' strengths are the atom's: Einstein's coefficients from the exact
 wavefunctions, every level from n = 1 to 50 and every angular momentum,
 and the cascade of the atoms down through them. The atoms' time is slowed
-down too, by 3 × 10⁷, so you hear the cascade happen: a key lights the low
-lines first and the high ones later, as the levels above fill, and after it
-the lines fade as the levels empty. Each line is as wide as its levels'
-lifetimes make it (the uncertainty principle, by ear), and wider still in a
+down too, by 5 × 10⁷, so you hear the cascade happen: a key lights the low
+lines first and the high ones later, since the high levels live longer and
+take longer to fill, and after it the lines fade as the levels empty. Each
+line is as wide as its levels' lifetimes make it (the uncertainty principle, by ear), and wider still in a
 dense plasma, where the ions' fields smear the levels (the Stark effect).
 The excitation chooses which levels the atoms reach: a discharge, a nebula's
 recombination, or a laser into one level. A spectrometer's window chooses
@@ -32,6 +32,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/hydrogen/>
 | `↑` `↓` | velocity: how many atoms the key lights |
 | `Space` | sustain: the lamps stay lit after the keys come up |
 | MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the plasma's density; pitch bend is a redshift; MPE gives each lamp its own redshift and, with CC74, its own density |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| A hydrogen lamp: the Balmer series | the light of a hydrogen lamp, slowed down to sound: each key plays all its colours at once |
+| The Lyman series: two octaves and a fourth up | the ultraviolet lines instead: the same atom, far higher. Play low |
+| Laser to 12p: a long cascade | hold a key: a laser lifts the atoms and they fall back floor by floor, one line after another |
+| A nebula: Case B recombination | a glowing cloud in space, where more of the high lines are lit |
+| A dense plasma (3 × 10¹⁶ cm⁻³): high lines smear | the gas crushed: the high lines smear into noise |
+| Helium: the yellow D₃ line on the note | another gas and another chord, with helium's yellow line on the key |
+| Molecular hydrogen: a starlit cloud's infrared glow | hydrogen in pairs of atoms, in starlight: a crowd of infrared lines |
+| Fine structure, 12 × the real α | one of nature's constants made twelve times larger: each line splits, and beats |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -78,10 +95,14 @@ its two-photon continuum is not heard).
 The excitation fills the levels at a rate p_nl:
 
 - **Discharge.** Electrons of temperature T strike atoms in the ground
-  state. The collision rate into np follows van Regemorter's (1962)
-  formula, C ∝ f(1s → np) (E_H/ΔE) e^(−ΔE/kT), with f the absorption
-  oscillator strength (0.4162 for 1s → 2p, 0.0791 for 1s → 3p, …). The
-  dipole-allowed p levels get most of it; a hotter discharge reaches higher.
+  state, and lift them to nl at a rate ∝ Υ(1s → nl) e^(−ΔE/kT). The
+  effective collision strengths Υ, for every nl up to n = 5 and from 0.5
+  to 10 eV, are the computed ones of Anderson, Ballance, Badnell &
+  Summers (2000); past n = 5 each l's falls as n⁻³. A collision, unlike
+  light, can reach any l: at 20 000 K the atoms lifted to n = 3 go 24 % to
+  3s, 52 % to 3p and 24 % to 3d. 3p falls to 2s only 12 % of the time (it
+  prefers Lyβ, down to 1s), while 3s and 3d always give Hα, so most of Hα
+  comes from them. A hotter discharge reaches higher.
 - **Recombination.** In an ionised gas, as in a nebula round a hot star, a
   free electron is captured into nl at the rate α_nl(T) n_e n_p. The
   recombination coefficients come from first principles
@@ -119,7 +140,7 @@ finds another way down, through the Balmer lines. Without the glow's drain
 (τ_glow → ∞), Case B at 10⁴ K gives Hα : Hβ : Hγ : Hδ = 2.83 : 1 : 0.469 :
 0.260, against Storey & Hummer's 2.86 : 1 : 0.468 : 0.259 (the 1 % short
 on Hα is the cascade from above n = 50); with the default 60 ns, Hα/Hβ is
-2.68. The discharge at 20 000 K gives 3.5.
+2.68. The discharge at 20 000 K gives 4.0.
 
 A key switches its pump on, and its release off. The equations are linear,
 so every key's lamp is the same *step response*, the lines' powers after a
@@ -129,14 +150,17 @@ by exponential Euler steps on a time grid fine where the fast levels fill
 and coarse where only the slow ones change (t_k = τ_s (e^(hk) − 1), 400
 rows, out to 25 times the slowest level's time constant), a few rows a
 block as the sounding keys reach them, and shared by every key. Hα reaches
-84 % of its steady power in 10 ns, Hβ 61 %, H10 (10 → 2) 20 %: in slow
-motion, the low lines light first, the high ones over a second.
+51 % of its steady power in 10 ns, Hβ 38 %, H10 (10 → 2) 18 %: in slow
+motion, Hα is half lit after half a second, H10 after nearly two.
 
 ### 5. The widths of the lines
 
 A line nl → n′l′ has a Lorentzian shape of full width (Γ_upper + Γ_lower)/2π
 (both levels' decays, with the glow's drain), its natural width, which the
-slow motion divides: at 3 × 10⁷, Hα's is about 1 Hz. To that the gas adds:
+slow motion divides. Most of Hα falls to 2p, which lives only 1.6 ns, so it
+is 99 MHz wide in the discharge: 2 Hz at 5 × 10⁷, a tone that wavers about
+twice a second. More slow motion steadies it, and slows the lighting by as
+much. To that the gas adds:
 
 - **Doppler**: the atoms' thermal motion, a width
   Δν/ν = √(8 ln 2 · kT/m_H c²), 7.2 × 10⁻⁵ at 10⁴ K, proportional to the
@@ -149,9 +173,13 @@ slow motion divides: at 3 × 10⁷, Hα's is about 1 Hz. To that the gas adds:
   4.25 F₀ [n(n − 1) + m(m − 1)] (in energy), which matches Hβ's measured
   width, 4.8 nm at 10¹⁷ cm⁻³ (Gigosos, González & Cardeñoso 2003), grows
   as N^(2/3), and puts the merging of the series where Inglis and Teller
-  (1939) found it: log N = 23.26 − 7.5 log n_max. The tests check all
-  three. Turn up the density (the mod wheel) and the high lines smear into
-  a hiss first; at 10¹⁸ cm⁻³ even Hα is a band of noise.
+  (1939) found it: log N = 23.26 − 7.5 log n_max. Hα is set apart: over a
+  third of its light is in components the field does not shift at all, so
+  it keeps a sharp centre, 1.1 nm wide at 10¹⁷ cm⁻³ in the same
+  computations, where the rule would give 5; the instrument uses 1.74 in
+  place of the bracket's 8. The tests check all four. Turn up the density
+  (the mod wheel) and the high lines smear into a hiss first; at 10¹⁸
+  cm⁻³ all of them are bands of noise but Hα, 13 cents wide.
 
 ### 6. The fine structure
 
@@ -183,9 +211,9 @@ power follows the step response. A voice plays every line of its lamp
 within hearing (16 Hz to 20 kHz) and through the window, as one tone or as
 its fine-structure components, the strongest 96 at High; its level is
 normalised by the window's lines, so the infrared is as loud as the
-visible, up to 30 dB of gain where the window lets little through. The
-gains and the random walks update every 64 samples (1.3 ms) and glide
-between. A key's lamp is panned by its place on the keyboard.
+visible and a cool lamp as a hot one, however little of the light the
+window lets through. The gains and the random walks update every 64 samples
+(1.3 ms) and glide between. A key's lamp is panned by its place on the keyboard.
 
 ### 8. Playing
 
@@ -206,9 +234,9 @@ between. A key's lamp is panned by its place on the keyboard.
   or the pedal for a lamp it held), the spectrometer's shutter closes over
   its light, 60 dB down in the *Shutter on release* time (1 s by default,
   in real time, not the atoms'), on top of the atoms' own fade. All the
-  way up it stays open, and a lamp fades only as its levels empty: about
-  10 s at the default slow motion, the slowest levels as fast as the glow
-  drains them.
+  way up it stays open, and a lamp fades only as its levels empty: 20 dB
+  in about 7 s at the default slow motion and gone in about 28, the slowest
+  levels as fast as the glow drains them.
 
 ### 9. Helium
 
@@ -232,8 +260,8 @@ a real tube, it empties only as the glow drains it.
   six J lines): the line found in the Sun's spectrum in 1868, before
   helium was found on Earth.
 - **The discharge** excites from 1¹S. Into the singlet P levels it is
-  van Regemorter's formula with their oscillator strengths, as for
-  hydrogen; into the triplets the electron must swap with an atomic one,
+  van Regemorter's (1962) formula with their oscillator strengths, C ∝
+  f (E_H/ΔE) e^(−ΔE/kT); into the triplets the electron must swap with an atomic one,
   exchange, whose cross-section falls as E⁻³ above threshold, so a hotter
   discharge favours the singlets (the tests check it). ¹S and ¹D get a
   small constant collision strength. The strengths are rough (factor-of-two
@@ -269,7 +297,7 @@ electronic state is a ladder of levels:
   the electronic bands, so the ground state is the lamp's **slow ladder**:
   it runs on a second clock 10¹⁴ times faster than the atom's (and drains
   at the glow's rate on that clock), fed by the fast levels' steady
-  cascade into it. At the default slow motion, X(1, 3) lives 0.35 s.
+  cascade into it. At the default slow motion, X(1, 3) lives 0.6 s.
 - **B¹Σu⁺ and C¹Πu**, up to J′ = 12, from Abgrall et al.'s tables (MOLAT):
   the Lyman and Werner bands into X, 85 to 172 nm, dropping each upper
   level's lines under 10⁻³ of its strongest.
@@ -347,7 +375,7 @@ native/instruments/hydrogen/hydrogen-gases.h   helium's (and H₂'s) levels and 
 tools/hydrogen-gas-tables.mjs             node tools/hydrogen-gas-tables.mjs (downloads into tools/.gas-data/)
 native/instruments/hydrogen/hydrogen-helium.cpp   helium: its gas, its excitation, its fine structure
 native/instruments/hydrogen/hydrogen-molecule.cpp   molecular hydrogen: its gas and its excitation
-test/hydrogen-tests.mjs                   node test/hydrogen-tests.mjs (43 tests, about 25 s)
+test/hydrogen-tests.mjs                   node test/hydrogen-tests.mjs (46 tests, about 30 s)
 tools/render-hydrogen.mjs                 node tools/render-hydrogen.mjs → examples/hydrogen/
 ```
 
@@ -357,8 +385,7 @@ tools/render-hydrogen.mjs                 node tools/render-hydrogen.mjs → exa
   nebula, collisions with electrons and protons also move atoms between
   levels (l-mixing within a shell, n-changing between them), which matters
   for the high levels above about 10⁴ cm⁻³; here the density only broadens
-  the lines. The discharge excites only from the ground state, and only
-  into the p levels.
+  the lines. The discharge excites only from the ground state.
 * **The atom stops at n = 50.** The levels above it, and their cascade, are
   left out: about 1 % of Hα in a nebula.
 * **The glow's drain** is one rate for every level, a stand-in for the
@@ -372,13 +399,16 @@ tools/render-hydrogen.mjs                 node tools/render-hydrogen.mjs → exa
 * **The Stark profiles are Lorentzians** of a width calibrated on Hβ, not
   the computed profiles (with their central dips for Hβ and Hδ), and they
   ignore the electrons' impact broadening and the shifts of the lines.
+  Only Hα has its own width: the other lines with an unshifted centre
+  (Lyα and Paα above all) are probably too wide in a dense plasma, as the
+  rule makes Hα.
 * **The fine structure is Dirac's**, without the Lamb shift or the
   hyperfine structure, and its components share their upper level's
   population in proportion to 2j + 1.
 * **The frequencies are exact; the times are not to scale with them.** The
-  frequencies come down by about 10¹², the times by the slow motion (3 × 10⁷
+  frequencies come down by about 10¹², the times by the slow motion (5 × 10⁷
   by default), so the lines are relatively far wider than in the real lamp,
-  where Hα is 10⁸ times narrower than its frequency.
+  where Hα's natural width is 5 million times smaller than its frequency.
 
 * **Helium's collision strengths are rough**, factor-of-two numbers for
   the discharge, and the discharge excites only from the ground state, not
@@ -400,7 +430,7 @@ tools/render-hydrogen.mjs                 node tools/render-hydrogen.mjs → exa
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what plays
+The Quality setting (behind CPU and Latency in the top bar) trims what plays
 at once: 16 lamps at Medium and 8 at Low, against 32 at High (past them the
 oldest goes out), and the lines each lamp plays, its strongest 40 at Medium
 and 16 at Low against 96 at High. Through the visible window a lamp plays
@@ -458,6 +488,16 @@ about ten lines, so only the *Every line* and infrared settings lose any.
   H₂", *ApJ* 322, 412 (1987): the fluorescent spectrum.
 
 **The glow.**
+* H. Anderson, C. P. Ballance, N. R. Badnell & H. P. Summers, "An R-matrix
+  with pseudostates approach to the electron-impact excitation of H I for
+  diagnostic applications in fusion plasmas", *J. Phys. B* 33, 1255 (2000),
+  [doi:10.1088/0953-4075/33/6/311](https://doi.org/10.1088/0953-4075/33/6/311):
+  hydrogen's collision strengths (table 2). The authors corrected them in
+  *J. Phys. B* 35, 1613 (2002),
+  [doi:10.1088/0953-4075/35/6/701](https://doi.org/10.1088/0953-4075/35/6/701),
+  not used here: their later set at [open.adas.ac.uk](https://open.adas.ac.uk)
+  differs mostly above 10 eV, and at the lamp's hottest, 8.6 eV, is about a
+  tenth higher for the p levels.
 * H. van Regemorter, "Rate of Collisional Excitation in Stellar
   Atmospheres", *ApJ* 136, 906 (1962),
   [doi:10.1086/147445](https://doi.org/10.1086/147445).
@@ -487,7 +527,8 @@ about ten lines, so only the *Every line* and infrared settings lose any.
   Balmer-alpha, -beta and -gamma Stark line profiles for non-equilibrium
   plasmas diagnostics", *Spectrochim. Acta B* 58, 1489 (2003),
   [doi:10.1016/S0584-8547(03)00097-1](https://doi.org/10.1016/S0584-8547(03)00097-1):
-  Hβ's width against density, used to set the Stark widths.
+  Hβ's and Hα's widths against density, used to set the Stark widths (Hα's
+  as later work quotes it: 1.098 nm × (N/10¹⁷ cm⁻³)^0.678).
 
 **Spectra as sound.**
 * Sonifications of spectra are many: stellar and planetary spectra played as

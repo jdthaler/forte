@@ -74,7 +74,7 @@ inline const ParamInfo kParams[p::count] = {
   {"rupture", "Rupture time (× usual)", "Quake", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_rupture, 1},
   {"distance", "Distance from the quake", "Station", ParamKind::continuous, 0, 180, 60, 0.5, false, true, nullptr, 0, kFormat_distance, 1},
   {"azimuth", "Direction from the quake", "Station", ParamKind::continuous, 0, 360, 45, 1, false, false, nullptr, 0, kFormat_azimuth, 1},
-  {"lat", "Quake latitude", "Station", ParamKind::continuous, -89, 89, 3, 0.5, false, false, nullptr, 0, kFormat_lat, 2},
+  {"lat", "Quake latitude", "Station", ParamKind::continuous, -89, 89, -61, 0.5, false, false, nullptr, 0, kFormat_lat, 2},
   {"sensor", "Listening to", "Station", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_sensor, 4, nullptr, 0, kKeys_sensor},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, true, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
@@ -109,12 +109,12 @@ inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::mech, 1}, {p::mwTop, 
 inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::mwTop, 9.2}, {p::lat, 60.9}, {p::strike, 246}, {p::depth, 25}, {p::distance, 31}, {p::azimuth, 131}, {p::sensor, 3}};
 inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::planet, 1}, {p::depth, 40}, {p::distance, 37}, {p::lat, -3}, {p::azimuth, 281}};
 inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::planet, 1}, {p::mech, 3}, {p::depth, 0}, {p::distance, 58.5}, {p::mwTop, 9}, {p::lat, 35}, {p::azimuth, 252}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 2}, {p::depth, 900}, {p::distance, 90}, {p::mwTop, 8.5}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 4.5}, {p::lat, -3}, {p::mwTop, 8}, {p::sensor, 1}, {p::azimuth, 93}};
-inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 2}, {p::depth, 867}, {p::distance, 18}, {p::lat, -15.7}, {p::mwTop, 8.5}, {p::azimuth, 47}};
-inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 40}, {p::mwTop, 8.4}};
-inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::rupture, 4}, {p::mwTop, 9.2}};
-inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 1}, {p::depth, 60}, {p::sensor, 3}, {p::azimuth, 30}, {p::distance, 70}, {p::mwTop, 8.65}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 2}, {p::depth, 900}, {p::distance, 90}, {p::mwTop, 8.95}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 4.5}, {p::lat, -3}, {p::mwTop, 8.45}, {p::sensor, 1}, {p::azimuth, 93}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 2}, {p::depth, 867}, {p::distance, 18}, {p::lat, -15.7}, {p::mwTop, 8.95}, {p::azimuth, 47}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 40}, {p::mwTop, 8.95}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::rupture, 2.6}, {p::mwTop, 9.5}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 1}, {p::depth, 60}, {p::sensor, 3}, {p::azimuth, 30}, {p::distance, 70}, {p::mwTop, 9}};
 inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::rupture, 4}, {p::mwTop, 9.5}, {p::atten, 0.5}};
 inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::planet, 1}, {p::atten, 4}, {p::rupture, 3}, {p::mwTop, 9.4}, {p::mech, 3}, {p::depth, 60}, {p::distance, 50}};
 inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::atten, 0.2}, {p::spin, 10}, {p::lat, 45}, {p::mwTop, 9}, {p::depth, 60}};
@@ -123,12 +123,12 @@ inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::atten, 0.1}, {p::rup
 inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 180}, {p::mwTop, 9}, {p::rupture, 4}, {p::spin, 0}, {p::atten, 0.4}};
 inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::distance, 179}, {p::azimuth, 0}, {p::mwTop, 8.6}};
 inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::mech, 3}, {p::mwTop, 8.5}, {p::lat, 21.3}, {p::depth, 0}, {p::distance, 180}};
-inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 90}, {p::depth, 10}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 90}, {p::depth, 10}, {p::spin, 0}};
 inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::sensor, 3}, {p::mech, 1}, {p::strike, 0}, {p::azimuth, 30}, {p::depth, 15}, {p::mwTop, 8.8}};
 inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 54.74}, {p::depth, 10}, {p::spin, 0}};
 inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::mech, 3}, {p::distance, 54.74}, {p::depth, 10}, {p::spin, 0.15}, {p::lat, 0}};
 inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::sensor, 3}, {p::mech, 1}, {p::strike, 45}, {p::depth, 15}, {p::spin, 0}, {p::mwTop, 8.8}};
-inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 180}, {p::sensor, 1}, {p::atten, 4}, {p::mwTop, 8}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::planet, 2}, {p::mech, 3}, {p::depth, 0}, {p::distance, 180}, {p::sensor, 1}, {p::atten, 4}, {p::mwTop, 8.4}};
 inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::spin, 0}};
 inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::mwTop, 9.5}, {p::rupture, 4}};
 inline const PresetValue kPreset31[] = {{p::liftOn, 0}, {p::sensor, 1}, {p::rupture, 0.25}, {p::mwTop, 9.2}};
@@ -160,7 +160,7 @@ inline const Preset kPresets[] = {
   {"Earth bell: a slow push, from the far side", kPreset20, 7},
   {"Earth: at the antipode, every wave comes back", kPreset21, 4},
   {"Earth: an asteroid’s blow, at its antipode", kPreset22, 6},
-  {"Earth: an explosion heard 90° away (odd degrees silent)", kPreset23, 4},
+  {"Earth: an explosion heard 90° away (odd degrees silent)", kPreset23, 5},
   {"Earth: twisting modes, heard sideways", kPreset24, 7},
   {"On the note’s own nodal line (54.7°)", kPreset25, 5},
   {"On the nodal line, turning: the note creeps in", kPreset26, 6},

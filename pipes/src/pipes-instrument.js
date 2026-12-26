@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'pipes',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Principal 8′: the organ’s own voice',
+    'Plenum: Principal 8′, Octave 4′ and Mixture',
+    'Gedackt 8′: stopped pipes, odd harmonics',
+    'Full organ in a cathedral, the wind breathing',
+    'Theatre organ: 10 inches of wind and a deep sob',
+    'Ligeti’s Harmonies: an organ starved of wind',
+    'Slow pallet: the pipes swell in',
+    'Mod wheel up: note, octave, then the twelfth',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP],    // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],               // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C–f³, 36–89, until Full range opens the rest
@@ -22,6 +32,8 @@ export const INSTRUMENT = {
   aftertouch: 'leans on the bellows: more wind, up to double', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: { of: 'hardest', at: (x, P) => ({ pressure: Math.min(6000, P.pressure * (1 + x)) }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast its pallet closes: a slow lift lets the pipes die away', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['principal', 'octave', 'gedackt', 'mixture', 'tremulant', 'pressure', 'cutup'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['tremRate', 'tremDepth', 'wind', 'gain', 'offset', 'noise'], // those Basic adds
   faders: ['principal', 'octave', 'mixture', 'wind', 'pressure'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the physics in C++ (native/instruments/pipes), built as WebAssembly
   wasm: { name: 'PipeWasmEngine', module: new URL('./pipes-wasm.js', import.meta.url).href, binary: new URL('../wasm/pipes.wasm', import.meta.url).href },

@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'birdsong',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Canary whistle (Hopf onset)',
+    'Canary trill: a mini-breath a syllable',
+    'Zebra finch: born at zero frequency (SNILC)',
+    'Hermit thrush: flute tones, just intonation',
+    'A crow’s caw',
+    'Whistling lead: a slow breath and a vibrato',
+    'Dawn chorus: hold a high chord',
+    'Warble at 40 a second: a wobble becomes a colour',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down: the bird keeps singing
@@ -24,6 +34,8 @@ export const INSTRUMENT = {
   aftertouch: 'a harder breath, which sharpens the note', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ drive: P.drive * (1 + 0.5 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the air sacs empty: a slow lift lets the song fall away, a fast one clips it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['tension', 'drive', 'rate', 'sweep', 'track'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['inhale', 'exhale', 'duty', 'noise', 'trachea', 'oec', 'q'], // those Basic adds
   faders: ['drive', 'sweep', 'trachea', 'tension', 'rate'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/birdsong), built as WebAssembly
   wasm: { name: 'BirdsongWasmEngine', module: new URL('./birdsong-wasm.js', import.meta.url).href, binary: new URL('../wasm/birdsong.wasm', import.meta.url).href },

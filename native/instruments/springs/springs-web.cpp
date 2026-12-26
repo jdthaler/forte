@@ -67,8 +67,8 @@ FORTE_EXPORT int springs_rod(double rr, double alpha, double nu, double k, doubl
   }
   return 24;
 }
-FORTE_EXPORT double springs_mode_sigma(double f, double cg, double L, double endLoss, double eta, double oil) { return modeSigma(f, cg, L, endLoss, eta, oil); }
-FORTE_EXPORT double springs_pulse_length(double mallet, double velocity) { return pulseLength(mallet, velocity); }
+FORTE_EXPORT double springs_mode_sigma(double f, double cg, double bend, double L, double r, double endLoss, double eta) { return modeSigma(f, cg, bend, L, r, endLoss, eta); }
+FORTE_EXPORT double springs_pulse_length(double mallet, double velocity, int key, int slinky) { return pulseLength(mallet, velocity, key, slinky); }
 FORTE_EXPORT double springs_pulse_spectrum(double f, double tau) { return pulseSpectrum(f, tau); }
 
 // The engine's capture of its last strike (CAPTURE samples; an echo message says how many are filled).

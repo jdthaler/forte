@@ -21,10 +21,10 @@ enum : int { flame, xf, lag, keyup, noise, bore, damp, warm, drift, autotune, li
 }
 
 constexpr double kNoLimit = INFINITY;
-inline const FormatSegment kFormat_flame[] = {{kNoLimit, "", " × threshold", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_flame[] = {{kNoLimit, "", " × threshold at ⅓", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_xf[] = {{kNoLimit, "", " % up the tube", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_lag[] = {{kNoLimit, "", " L/c", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_keyup[] = {{kNoLimit, "", " % of threshold", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_keyup[] = {{kNoLimit, "", " % of threshold at ⅓", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_noise[] = {{kNoLimit, "", " % of the draught", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_bore[] = {{kNoLimit, "", "", 1, 0, 4, false, false, false, true}};
 inline const FormatSegment kFormat_damp[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
@@ -64,7 +64,7 @@ inline const ParamInfo kParams[p::count] = {
   {"bore", "Bore (radius / length)", "Tubes", ParamKind::continuous, 0.01, 0.15, 0.03333333333333333, 0, true, false, nullptr, 0, kFormat_bore, 1},
   {"damp", "Damping scale", "Tubes", ParamKind::continuous, 0.5, 4, 1, 0, true, false, nullptr, 0, kFormat_damp, 1},
   {"warm", "Warm-up time", "Tubes", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_warm, 1},
-  {"drift", "Warm-up ΔT", "Tubes", ParamKind::continuous, 0, 60, 4, 0.5, false, false, nullptr, 0, kFormat_drift, 1},
+  {"drift", "Warm-up ΔT", "Tubes", ParamKind::continuous, 0, 100, 8, 0.5, false, false, nullptr, 0, kFormat_drift, 1},
   {"autotune", "Cut each tube for its velocity", "Tubes", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"listen", "Listening point", "Listening", ParamKind::continuous, 0, 1, 0.5, 0.01, false, false, nullptr, 0, kFormat_listen, 3},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
@@ -91,30 +91,30 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::flame, 2.1}, {p::noise, 0.05}, {p::warm, 2}, {p::drift, 8}, {p::listen, 0.35}, {p::venue, 4}, {p::room, 0.7}};
-inline const PresetValue kPreset2[] = {{p::xf, 0.25}, {p::bore, 0.09}, {p::noise, 0.08}, {p::flame, 3}, {p::listen, 0}};
-inline const PresetValue kPreset3[] = {{p::bore, 0.014}, {p::flame, 3}, {p::xf, 0.25}, {p::lag, 0.4}, {p::listen, 0.1}};
-inline const PresetValue kPreset4[] = {{p::flame, 2.6}, {p::xf, 0.15}, {p::lag, 0.12}, {p::listen, 0.1}, {p::damp, 0.6}};
-inline const PresetValue kPreset5[] = {{p::keyup, 0.95}, {p::flame, 2.4}, {p::noise, 0.04}, {p::xf, 0.25}, {p::lag, 0.35}, {p::listen, 0.15}, {p::bore, 0.02}};
-inline const PresetValue kPreset6[] = {{p::drift, 60}, {p::warm, 0.25}, {p::xf, 0.25}, {p::bore, 0.05}, {p::listen, 0.2}};
+inline const PresetValue kPreset1[] = {{p::flame, 2.1}, {p::noise, 0.05}, {p::warm, 2}, {p::drift, 15}, {p::listen, 0.35}, {p::venue, 4}, {p::room, 0.7}};
+inline const PresetValue kPreset2[] = {{p::xf, 0.25}, {p::bore, 0.09}, {p::noise, 0.08}, {p::flame, 2.64}, {p::listen, 0}};
+inline const PresetValue kPreset3[] = {{p::bore, 0.014}, {p::flame, 3.4}, {p::xf, 0.22}, {p::lag, 0.4}, {p::listen, 0.1}};
+inline const PresetValue kPreset4[] = {{p::flame, 2.6}, {p::xf, 0.19}, {p::lag, 0.12}, {p::listen, 0.1}, {p::damp, 0.6}};
+inline const PresetValue kPreset5[] = {{p::keyup, 0.83}, {p::flame, 2.09}, {p::noise, 0.04}, {p::xf, 0.25}, {p::lag, 0.35}, {p::listen, 0.15}, {p::bore, 0.02}};
+inline const PresetValue kPreset6[] = {{p::flame, 2.97}, {p::drift, 100}, {p::warm, 0.25}, {p::xf, 0.25}, {p::bore, 0.05}, {p::listen, 0.2}};
 inline const PresetValue kPreset7[] = {{p::noise, 0.08}};
-inline const PresetValue kPreset8[] = {{p::bore, 0.03}, {p::xf, 0.18}, {p::lag, 0.15}, {p::flame, 3}, {p::noise, 0.005}, {p::drift, 15}, {p::warm, 1.5}, {p::listen, 0.3}};
-inline const PresetValue kPreset9[] = {{p::bore, 0.022}, {p::xf, 0.25}, {p::lag, 0.15}, {p::flame, 4}, {p::drift, 40}, {p::warm, 1.5}, {p::keyup, 0.8}};
-inline const PresetValue kPreset10[] = {{p::bore, 0.04}, {p::xf, 0.25}, {p::lag, 0.12}, {p::flame, 6}, {p::listen, 0.2}, {p::noise, 0.03}};
-inline const PresetValue kPreset11[] = {{p::xf, 0.68}, {p::listen, 0.2}, {p::flame, 2.1}};
-inline const PresetValue kPreset12[] = {{p::xf, 0.625}, {p::listen, 0.2}, {p::flame, 2.72}};
-inline const PresetValue kPreset13[] = {{p::xf, 0.08}, {p::lag, 0.2}, {p::flame, 1.44}, {p::listen, 0.2}};
-inline const PresetValue kPreset14[] = {{p::xf, 0.12}, {p::lag, 0.5}, {p::flame, 3}};
-inline const PresetValue kPreset15[] = {{p::xf, 0.75}, {p::lag, 1.3}, {p::flame, 3}};
-inline const PresetValue kPreset16[] = {{p::xf, 0.77}, {p::flame, 1.5}};
-inline const PresetValue kPreset17[] = {{p::bore, 0.018}, {p::xf, 0.44}, {p::flame, 1.6}, {p::listen, 0.4}};
-inline const PresetValue kPreset18[] = {{p::drift, 30}, {p::warm, 3}};
+inline const PresetValue kPreset8[] = {{p::bore, 0.03}, {p::xf, 0.22}, {p::lag, 0.15}, {p::flame, 3}, {p::noise, 0.005}, {p::drift, 28}, {p::warm, 1.5}, {p::listen, 0.3}};
+inline const PresetValue kPreset9[] = {{p::bore, 0.022}, {p::xf, 0.25}, {p::lag, 0.15}, {p::flame, 3.54}, {p::drift, 74}, {p::warm, 1.5}, {p::keyup, 0.8}};
+inline const PresetValue kPreset10[] = {{p::bore, 0.04}, {p::xf, 0.25}, {p::lag, 0.12}, {p::flame, 5.31}, {p::listen, 0.2}, {p::noise, 0.03}};
+inline const PresetValue kPreset11[] = {{p::xf, 0.65}, {p::listen, 0.2}};
+inline const PresetValue kPreset12[] = {{p::xf, 0.52}, {p::flame, 6}, {p::listen, 0.2}};
+inline const PresetValue kPreset13[] = {{p::xf, 0.08}, {p::lag, 0.2}, {p::flame, 1.6}, {p::listen, 0.2}};
+inline const PresetValue kPreset14[] = {{p::xf, 0.1}, {p::lag, 0.5}, {p::flame, 5.5}};
+inline const PresetValue kPreset15[] = {{p::xf, 0.75}, {p::lag, 1.3}, {p::flame, 2.62}};
+inline const PresetValue kPreset16[] = {{p::xf, 0.77}, {p::flame, 4.61}};
+inline const PresetValue kPreset17[] = {{p::bore, 0.018}, {p::xf, 0.4}, {p::flame, 3.17}, {p::listen, 0.4}};
+inline const PresetValue kPreset18[] = {{p::drift, 56}, {p::warm, 3}};
 inline const PresetValue kPreset19[] = {{p::damp, 4}};
 inline const PresetValue kPreset20[] = {{p::damp, 0.5}, {p::flame, 4}};
 inline const PresetValue kPreset21[] = {{p::bore, 0.12}, {p::flame, 5}, {p::noise, 0.06}, {p::listen, 0.3}};
 inline const PresetValue kPreset22[] = {{p::bore, 0.12}, {p::listen, 1}, {p::noise, 0.04}};
 inline const PresetValue kPreset23[] = {{p::bore, 0.01}, {p::flame, 2}, {p::noise, 0.005}};
-inline const PresetValue kPreset24[] = {{p::lag, 0.1}, {p::bore, 0.05}, {p::xf, 0.25}, {p::flame, 3.34}};
+inline const PresetValue kPreset24[] = {{p::lag, 0.1}, {p::bore, 0.05}, {p::xf, 0.25}, {p::flame, 2.97}};
 inline const PresetValue kPreset25[] = {{p::keyup, 0.93}};
 inline const PresetValue kPreset26[] = {{p::flame, 1.58}};
 inline const PresetValue kPreset27[] = {{p::flame, 1.3}, {p::noise, 0.1}};
@@ -127,20 +127,20 @@ inline const Preset kPresets[] = {
   {"Flame pad: slow swells in a cathedral", kPreset1, 7},
   {"Flame flute: breathy, wide glass, quick to speak", kPreset2, 5},
   {"Slender tubes: a bright, reedy lead", kPreset3, 5},
-  {"Flames a sixth of the way up: brassy", kPreset4, 5},
+  {"Flames a fifth of the way up: brassy", kPreset4, 5},
   {"Tubes that will not go out: reedy and slender", kPreset5, 7},
-  {"Scooped notes: cold glass, quick to warm", kPreset6, 5},
+  {"Scooped notes: cold glass, quick to warm", kPreset6, 6},
   {"Turbulent flames: breathy", kPreset7, 1},
   {"Hydrogen flame low in a glass tube", kPreset8, 8},
   {"Rijke’s glass tube, 1859: it outlives the key", kPreset9, 7},
   {"Rayleigh’s iron pipe: it shook the room", kPreset10, 6},
-  {"Flame high (68 %): the octave sings", kPreset11, 3},
-  {"Flame at ⅝: octave plus subharmonic (period doubling)", kPreset12, 3},
+  {"Flame high (65 %): the octave sings", kPreset11, 2},
+  {"Flame just past the middle: octave plus subharmonic (period doubling)", kPreset12, 3},
   {"Flame low (8 %), quick flame: the octave takes over", kPreset13, 4},
   {"Slow flame near the bottom: a twelfth in each note", kPreset14, 3},
   {"Slow flame at ¾: Rayleigh’s rule turned over", kPreset15, 3},
   {"Flame at 77 %: the twelfth sings instead", kPreset16, 2},
-  {"Slender tubes, flames at 44 %: the twelfth sings", kPreset17, 4},
+  {"Slender tubes, flames at 40 %: the twelfth sings", kPreset17, 4},
   {"Cold glass: big warm-up drift", kPreset18, 2},
   {"Lossy tubes: they speak at once and stop at once", kPreset19, 1},
   {"Low-loss tubes: slow to wake, long to ring", kPreset20, 2},

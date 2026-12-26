@@ -11,8 +11,9 @@
 namespace forte::planets {
 
 namespace fd = forte::fdlibm;
-constexpr double OUT = 0.06;          // the reference quake's rms at the start, at Mw 9
+constexpr double OUT = 0.0092;        // the reference quake's rms over a middle C's first second, at Mw 9
 constexpr double RELEASE = 0.15;      // s: a key let go stops the recording, fading this fast
+constexpr double TURN = 0.5;          // rad: the most a pattern's quickest part turns between the points drawn straight
 constexpr double FLOOR = 3e-5;        // an oscillator this far under the voice's loudest (at the start) is gone
 
 PlanetEngine::PlanetEngine(double fs) : Engine(fs) {
@@ -160,17 +161,19 @@ void PlanetEngine::process(float *L, float *R, int n) {
     v.Kc = K; v.spinC = v.spin; v.nC = n;
     double *bl = bufL.data(), *br = bufR.data();
     for (int i = 0; i < n; i++) bl[i] = br[i] = 0;
-    const double inv = 1.0 / n;
     for (int j = 0; j < v.count;) {
       Osc &o = v.osc[j];
       const double ws = K * o.w, as = K * o.decay;
       if (turns) { const double r = fd::exp(-as / fs); o.rr = r * fd::cos(ws / fs); o.ri = r * fd::sin(ws / fs); }
-      if (spins) { const double dpsi = K * o.spinRate * v.spin * dt; o.dr = fd::cos(dpsi); o.di = fd::sin(dpsi); }
-      // the spin turns the pattern: the envelope at the block's end
-      { const double t = o.pr * o.dr - o.pi * o.di; o.pi = o.pr * o.di + o.pi * o.dr; o.pr = t;
-        const double g = 1 / std::sqrt(o.pr * o.pr + o.pi * o.pi); o.pr *= g; o.pi *= g; }
-      double eL1[2], eR1[2];
-      envelope(v, o, eL1, eR1);
+      // the spin turns the pattern: the envelope at the block's end, or, where the pattern turns
+      // quickly, at each of `sub` equal parts of the block (the smallest number that divides it and
+      // turns no singlet by more than TURN between them)
+      if (spins) {
+        const double dpsi = K * o.spinRate * v.spin * dt;
+        o.sub = std::clamp((int)std::ceil(o.l * std::abs(dpsi) / TURN), 1, n);
+        while (n % o.sub) o.sub++;
+        o.dr = fd::cos(dpsi / o.sub); o.di = fd::sin(dpsi / o.sub);
+      }
       double zr = o.zr, zi = o.zi;
       double rr = o.rr, ri = o.ri;
       if (v.hold > 0 && o.decay > 0) { // (the hum: the turn that takes the mode's amplitude to `to`)
@@ -180,30 +183,39 @@ void PlanetEngine::process(float *L, float *R, int n) {
           rr *= c; ri *= c;
         }
       }
-      if (ws < 0.49 * TAU * fs) {
-        double er = o.eL[0], ei = o.eL[1];
-        const double der = (eL1[0] - er) * inv, dei = (eL1[1] - ei) * inv;
-        if (!v.stereo) {
-          for (int i = 0; i < n; i++) {
-            er += der; ei += dei;
-            bl[i] += zr * er - zi * ei;
-            const double t = zr * rr - zi * ri; zi = zr * ri + zi * rr; zr = t;
+      const bool heard = ws < 0.49 * TAU * fs;
+      const int part = n / o.sub;
+      const double inv = 1.0 / part;
+      for (int at = 0; at < n; at += part) {
+        { const double t = o.pr * o.dr - o.pi * o.di; o.pi = o.pr * o.di + o.pi * o.dr; o.pr = t;
+          const double g = 1 / std::sqrt(o.pr * o.pr + o.pi * o.pi); o.pr *= g; o.pi *= g; }
+        double eL1[2], eR1[2];
+        envelope(v, o, eL1, eR1);
+        if (heard) {
+          double er = o.eL[0], ei = o.eL[1];
+          const double der = (eL1[0] - er) * inv, dei = (eL1[1] - ei) * inv;
+          if (!v.stereo) {
+            for (int i = at; i < at + part; i++) {
+              er += der; ei += dei;
+              bl[i] += zr * er - zi * ei;
+              const double t = zr * rr - zi * ri; zi = zr * ri + zi * rr; zr = t;
+            }
+          } else {
+            double fr = o.eR[0], fi = o.eR[1];
+            const double dfr = (eR1[0] - fr) * inv, dfi = (eR1[1] - fi) * inv;
+            for (int i = at; i < at + part; i++) {
+              er += der; ei += dei; fr += dfr; fi += dfi;
+              bl[i] += zr * er - zi * ei;
+              br[i] += zr * fr - zi * fi;
+              const double t = zr * rr - zi * ri; zi = zr * ri + zi * rr; zr = t;
+            }
           }
         } else {
-          double fr = o.eR[0], fi = o.eR[1];
-          const double dfr = (eR1[0] - fr) * inv, dfi = (eR1[1] - fi) * inv;
-          for (int i = 0; i < n; i++) {
-            er += der; ei += dei; fr += dfr; fi += dfi;
-            bl[i] += zr * er - zi * ei;
-            br[i] += zr * fr - zi * fi;
-            const double t = zr * rr - zi * ri; zi = zr * ri + zi * rr; zr = t;
-          }
+          for (int i = 0; i < part; i++) { const double t = zr * rr - zi * ri; zi = zr * ri + zi * rr; zr = t; }
         }
-      } else {
-        for (int i = 0; i < n; i++) { const double t = zr * rr - zi * ri; zi = zr * ri + zi * rr; zr = t; }
+        o.eL[0] = eL1[0]; o.eL[1] = eL1[1]; o.eR[0] = eR1[0]; o.eR[1] = eR1[1];
       }
       o.zr = zr; o.zi = zi;
-      o.eL[0] = eL1[0]; o.eL[1] = eL1[1]; o.eR[0] = eR1[0]; o.eR[1] = eR1[1];
       // gone under the floor: dropped (the last takes its place)
       if (std::sqrt(zr * zr + zi * zi) * o.bound < FLOOR * v.peak) { v.osc[j] = v.osc[--v.count]; continue; }
       j++;

@@ -7,8 +7,10 @@ import { createShell } from '../../shared/shell.js';
 import { INSTRUMENT } from './piano-instrument.js';
 import { noteName, MATERIALS, NMAX_MODES } from './materials.js';
 import { PianoWasmEngine, wasmModel } from './piano-wasm.js'; // (the slow-motion view runs its own engine)
+import { onViews } from '../../shared/plot.js';
+import { handles } from '../../shared/handles.js';
 import { MotionView, SpectrumView, drawSection, FAMILY } from './viz.js';
-import { SpectrogramView } from '../../shared/views.js';
+import { SpectrogramView, animate } from '../../shared/views.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { unfocus } from '../../shared/focus.js';
 
@@ -81,6 +83,9 @@ function pqTick() {
 // focus key: info panel, cross-section, slow motion, partials
 
 const motion = new MotionView($('#motion'), shell);
+const sectionHands = handles(shell, $('#section')); // the Cross-section: a hand rolls the string
+let sectionOf = null; // the model it draws, whose section no roll changes
+const section = () => { if (sectionOf) drawSection($('#section'), sectionOf, P(), sectionHands); };
 const spectrum = new SpectrumView($('#spectrum'));
 const spectro = new SpectrogramView($('#spectrogram'), { fLo: 25, fHi: 16000 });
 let lastVelocity = 2.5;
@@ -92,7 +97,7 @@ function setFocus(key, velocity) {
   shell.keys.focus(key);
   const c = keyData(key);
   showInfo(c.model);
-  drawSection($('#section'), c.model, P());
+  sectionOf = c.model; section();
   clearTimeout(simTimer);
   simTimer = setTimeout(() => runSim(key, velocity), 30);
 }
@@ -139,10 +144,12 @@ function runSim(key, velocity) {
   for (const g of groups.values()) maxA = Math.max(maxA, g.pow);
   const list = [...groups.values()].map((g) => ({ f: g.f, fam: g.fam, n: g.n, db: 10 * Math.log10(g.pow / maxA + 1e-30) }));
   const present = [...new Set(data.famId)].sort();
-  const families = present.map((fam) => ({ fam, f: Array.from(model.families[fam].omega, (w) => w / (2 * Math.PI)) }));
+  // (a round string's sideways swing has the other's partials: one curve of them)
+  const families = present.filter((fam) => !(data.side && fam === 1)).map((fam) => ({ fam, f: Array.from(model.families[fam].omega, (w) => w / (2 * Math.PI)) }));
   spectrum.set({ f0: model.info.f0, list, families });
   spectro.set(model.info.f0, list.filter((p) => p.db > -50).map((p) => ({ f: p.f, color: FAMILY[p.fam].color, alpha: 0.25 + 0.6 * (1 + p.db / 50) })));
-  $('#legend').innerHTML = present.map((f) => `<span><i style="background:${FAMILY[f].color}"></i>${legendName(f)}</span>`).join('')
+  $('#legend-plain').innerHTML = `<span><i style="background:#e6e8ee"></i>what you hear</span>` + present.map((f) => `<span><i style="background:${FAMILY[f].color}"></i>${['tones of its bending', 'bending sideways', 'twisting'][f]}</span>`).join('');
+  $('#legend').innerHTML = present.map((f) => `<span><i style="background:${FAMILY[f].color}"></i>${legendName(f)}${data.side && f === 1 ? ': the same partials' : ''}</span>`).join('')
     + `<span>hammer contact ${contactMs.toFixed(2)} ms · peak force ${Fmax.toFixed(1)} N</span>`;
 }
 
@@ -195,7 +202,9 @@ for (const b of document.querySelectorAll('.tab')) {
   b.addEventListener('click', () => { setSpecMode(b.dataset.mode); unfocus(b); });
 }
 setSpecMode('spectrum');
-window.addEventListener('resize', () => drawSection($('#section'), keyData(focusKey).model, P()));
+window.addEventListener('resize', section);
+onViews(section);
+animate(() => { if (sectionHands.awake()) section(); }, $('#section')); // (else it is drawn when something changes)
 
 setFocus(60, P().velocity);
 precompute();

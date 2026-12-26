@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './cellulophone-instrument.js';
 import { wasmModel } from './cellulophone-wasm.js';
@@ -71,7 +72,7 @@ function update() {
     ['note', `${noteName(focus)} · ${fmtHz(nt.f)}, ${fmtCents(nt.cents)} from the tuning’s ${fmtHz(nt.ideal)}`],
     ['ring', `${nt.slots} slots on the disc of octave ${nt.octave}, turning ${nt.turns.toFixed(2)} times a second`],
     ['screen', `${SCREEN_NAMES[scr]}${P.push > 0 ? `, the slit ${(P.push * 100).toFixed(0)} % in` : ''}`],
-    ['cell', P.cell === 'selenium' ? 'selenium: slow, and as the 0.6 power of the light' : 'potassium in vacuum: at once, in proportion'],
+    ['cell', P.cell === 'selenium' ? 'selenium: slow, and as the 0.6 power of the light' : 'potassium: at once, in proportion'],
     ['lamps', P.lamp === 'battery' ? 'on batteries: steady' : `on ${P.lamp} Hz mains: ${(100 * model.flicker(+P.lamp)).toFixed(1)} % flicker at ${2 * P.lamp} Hz`],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -89,7 +90,7 @@ function rgbOf(c) {
 }
 
 // The disc of the focused key's octave: twelve rings of slots turning, the windows above the axle.
-const discHands = handles(shell, $('#disc'));
+const discHands = handles(shell, $('#disc')), discTools = viewTools($('#disc'), { pace: { label: 'Turning at', options: { s40: '1/40', s400: '1/400' } } });
 animate((t) => {
   const cv = $('#disc');
   if (!visible(cv)) return;
@@ -101,7 +102,7 @@ animate((t) => {
   const cx = w / 2, cy = h / 2, R = Math.max(8, Math.min(w, h) / 2 - 6), r0 = R * 0.3, dr = (R - r0) / 12;
   ctx.fillStyle = css('--panel') || '#111'; ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
-  const angle = 2 * Math.PI * ((t / 1000) * (notes[0].turns / 40));
+  const angle = 2 * Math.PI * ((t / 1000) * (notes[0].turns / (viewLevel() === 2 ? +discTools.pace.slice(1) : 40)));
   for (let pc = 0; pc < 12; pc++) {
     const n = notes[pc], ri = r0 + dr * (pc + 0.2), ro = r0 + dr * (pc + 0.8), on = held.has(12 * (oct + 1) + pc);
     ctx.strokeStyle = on ? css('--accent') : pc === focus % 12 ? css('--accent-2') : css('--muted');
@@ -131,9 +132,12 @@ animate((t) => {
   ctx.fillStyle = css('--muted');
   ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, r0 * 0.25), 0, 2 * Math.PI); ctx.fill();
   if (R > 60) {
-    ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(`C ${notes[0].slots}`, cx + dr * 0.7, cy - r0 - dr * 0.25);
-    ctx.fillText(`B ${notes[11].slots}`, cx + dr * 0.7, cy - R + dr * 0.75);
+    say(ctx, { basic: 'C', advanced: `C: ${notes[0].slots} slots` }, cx + dr * 0.7, cy - r0 - dr * 0.25);
+    say(ctx, { basic: 'B', advanced: `B: ${notes[11].slots} slots` }, cx + dr * 0.7, cy - R + dr * 0.8);
+    if (w > 2 * R + 180) {
+      say(ctx, { basic: 'a ring of slots\nfor each note', advanced: `${notes[0].turns.toFixed(2)} turns/s,\ndrawn at 1/${discTools.pace.slice(1)}` }, 8, 16, { color: css('--muted') });
+      say(ctx, { basic: 'light shines\nthrough here' }, cx + R + 8, 16, { color: css('--muted') });
+    }
   }
 }, $('#disc'));
 
@@ -144,7 +148,9 @@ animate((t) => {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, nt = model.keyNote(focus, c0Of(P), P), scr = screenOf(P, nt.octave);
-  const x0 = 8, x1 = w - 8, W = Math.max(1, x1 - x0), stripH = Math.max(8, h * 0.28), y0 = 6;
+  const stripH = Math.max(8, h * 0.28), y0 = 6, L = model.lightPeriod(scr, P.push, P.slot, 200), hiL = Math.max(1e-9, ...L), loL = Math.min(0, ...L) / hiL;
+  const F = frame(ctx, w, Math.max(24, h - y0 - stripH - 2), { top: y0 + stripH + 2, x: { lo: 0, hi: 360, name: 'the slot’s place in its period', short: 'the slot’s place', unit: '°', ticks: [0, 90, 180, 270, 360], words: ['left', 'right'] }, y: { lo: loL, hi: 1.05, name: 'light, of the most', short: 'light', words: ['dark', 'light'] } });
+  const x0 = F.box.l, x1 = F.box.r, W = Math.max(1, x1 - x0);
   // the screen, column by column (its clearness over its clearest)
   const cols = Math.max(8, Math.min(240, Math.floor(W / 2)));
   const vals = Array.from({ length: cols }, (_, i) => clearness(scr, P.push, (i + 0.5) / cols));
@@ -159,18 +165,19 @@ animate((t) => {
   ctx.strokeRect(x0 + u * W - sw / 2, y0 - 2, sw, stripH + 4);
   ctx.lineWidth = 1;
   // the light through the slot, one period, and its mean
-  const gy0 = y0 + stripH + 10, gy1 = h - 6;
+  const gy0 = F.box.t, gy1 = F.box.b;
   if (gy1 - gy0 > 10) {
-    const L = model.lightPeriod(scr, P.push, P.slot, 200), lo = Math.min(0, ...L), hi = Math.max(1e-9, ...L);
-    const Y = (v) => gy1 - ((v - lo) / (hi - lo)) * (gy1 - gy0);
+    const Y = (v) => F.Y(v / hiL);
     const mean = L.reduce((a, b) => a + b, 0) / L.length;
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
     ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x0, Y(mean)); ctx.lineTo(x1, Y(mean)); ctx.stroke(); ctx.setLineDash([]);
+    say(ctx, { advanced: 'mean' }, x1 - 3, Y(mean) - 4, { align: 'right', color: css('--muted') });
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
     L.forEach((v, i) => { const X = x0 + (W * i) / (L.length - 1); if (i) ctx.lineTo(X, Y(v)); else ctx.moveTo(X, Y(v)); });
     ctx.stroke(); ctx.lineWidth = 1;
     const xm = x0 + u * W;
     ctx.strokeStyle = css('--accent-2'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(xm, gy0); ctx.lineTo(xm, gy1); ctx.stroke(); ctx.setLineDash([]);
+    F.read();
   }
 }, $('#window'));
 
@@ -182,22 +189,18 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, c0 = c0Of(P), notes = Array.from({ length: 12 }, (_, pc) => model.keyNote(60 + pc, c0, P));
   const span = Math.max(5, ...notes.map((n) => Math.ceil(Math.abs(n.cents) / 5) * 5));
-  const padL = 30, padB = 26, x0 = padL, x1 = w - 6, y0 = 6, y1 = h - padB, mid = (y0 + y1) / 2;
-  const Y = (c) => mid - (c / span) * ((y1 - y0) / 2), bw = (x1 - x0) / 12;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid');
-  ctx.textAlign = 'right';
-  for (const c of [-span, 0, span]) { ctx.beginPath(); ctx.moveTo(x0, Y(c)); ctx.lineTo(x1, Y(c)); ctx.stroke(); ctx.fillText(`${c > 0 ? '+' : ''}${c}¢`, x0 - 3, Y(c) + 3); }
-  ctx.textAlign = 'center';
   const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const F = frame(ctx, w, h, { lines: false, x: { lo: 0.5, hi: 12.5, name: 'note, and its slots', words: ['C', 'B'], ticks: names.map((_, i) => i + 1), format: (i) => names[i - 1] }, y: { lo: -span, hi: span, name: 'off the tuning', unit: '¢', words: ['flat', 'sharp'] } });
+  const { l: x0, r: x1, b: floor } = F.box, { Y } = F, bw = (x1 - x0) / 12;
+  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
   notes.forEach((n, pc) => {
     const X = x0 + bw * (pc + 0.5);
     ctx.fillStyle = pc === focus % 12 ? css('--accent') : css('--accent-2');
     const ya = Y(Math.max(0, n.cents)), yb = Y(Math.min(0, n.cents));
     ctx.fillRect(X - bw * 0.3, ya, bw * 0.6, Math.max(1, yb - ya));
-    ctx.fillStyle = css('--muted');
-    ctx.fillText(names[pc], X, y1 + 11);
-    if (bw > 18) ctx.fillText(String(n.slots), X, y1 + 22);
+    if (bw > 18) say(ctx, { advanced: String(n.slots) }, X, floor - 4, { align: 'center', color: css('--muted') });
   });
+  F.read(({ x }) => { const n = notes[Math.max(0, Math.min(11, Math.round(x) - 1))]; return `${names[notes.indexOf(n)]}: ${n.slots} slots, ${n.cents.toFixed(2)} ¢`; });
 }, $('#tuning'));
 
 update();

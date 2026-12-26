@@ -42,7 +42,8 @@ void stationAt(const double *P, double &theta, double &phi);
 // physical angular frequency ω, decay ω/2Q (× Attenuation), spin rate χΩ (rad/s at the planet's own
 // spin), degree, and its 2l + 1 coefficients c_m (complex: re, im), for the left and right
 // channels (the same unless the sensor is the horizontal pair). Levelled so that the reference
-// quake (Mw 9 megathrust 30 km down, 60° away) has an rms of 1 at the first moment; the rupture's
+// quake (Mw 9 megathrust 30 km down, 60° away) has an rms of 1 over the first second of a middle C,
+// whichever the planet and the sensor; the rupture's
 // filter and the moment are the voice's to apply.
 struct Multiplet { double w, decay, spinRate; int type, n, l, off; double bound, Ur; }; // Ur: U at the surface
 struct Response {

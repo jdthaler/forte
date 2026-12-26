@@ -6,19 +6,20 @@ melody strings, the chanterelles, which the keys stop with wooden tangents,
 and the drones beside them (the gros bourdon on G2, the petit bourdon on C3,
 the mouche on G3). The fourth drone, the trompette, does not run over a
 fixed bridge: it rests on the chien, a little loose bridge whose foot stands
-on the soundboard, held down only by the trompette's own pull, which the
-tirant, a peg and a cord, sets. Turn the crank harder and the wheel's drag on
-the trompette lifts the chien off the board once a period, and it falls back
-and hits it: the buzz. Players make it rhythmic with the coup de poignet, a
+on the soundboard, held down only by the trompette's own bearing. The tirant,
+a cord to a peg, pulls the string aside and takes off as much of that hold as
+the player likes. Turn the crank harder and the wheel's drag on the trompette
+lifts the chien off the board once a period, and it falls back and hits it:
+the buzz. Players make it rhythmic with the coup de poignet, a
 jerk of the wrist on the crank at chosen points of each turn.
 
 Here every string is a bowed waveguide string, the wheel's friction solved
 implicitly at its contact as for the [Viola Organista](../bowed/README.md),
 and the chien is a mass on a stiff, one-sided contact with the board, pulled
 by the string over it. You can hear what a sample cannot give you: the buzz
-starting at the crank speed where the drag first beats the tirant, and not
-before; a coup on each beat of a bourrée; a tight tirant (sec) that only the
-hardest coups lift, a loose one (gras) that buzzes at a touch; the melody
+starting at the crank speed where the drag first beats the chien's hold, and
+not before; a coup on each beat of a bourrée; a slack tirant (sec), where only
+the hardest coups lift the chien, a tight one (gras) that buzzes at a touch; the melody
 running flat as the wheel bows it, set right at each tangent as a maker
 does; the top notes crunching when the wheel turns too slowly for them.
 
@@ -31,7 +32,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/hurdygurdy/
 | `←` `→` | octave |
 | `↑` `↓` | the crank's speed |
 | `Space` | the coup de poignet, while held |
-| MIDI | notes (the highest held sounds; a key struck harder than about 0.55 gives a coup as its tangent lands); **mod wheel = the crank's speed**; **sustain pedal = a coup, held**; **aftertouch = a coup, as hard as you press**; pitch bend pushes the tangents (±2 semitones, the drones stay put) |
+| MIDI | notes (the highest held sounds; a key struck harder than about 0.55 gives a coup as its tangent lands, or, from rest, as soon as the wheel is up to speed); **mod wheel = the crank's speed**; **sustain pedal = a coup, held**; **aftertouch = a coup, as hard as you press**; pitch bend pushes the tangents (±2 semitones, the drones stay put) |
 
 **Playing.** The hand starts the wheel when you press a key and stops it
 when you let go of the last one, the last tangent held down until the wheel
@@ -42,26 +43,51 @@ note on with no gap. The coups make the buzz: set *Coups per turn* for a
 steady rhythm of the hand (two a turn for a bourrée, three for a mazurka), or
 play them yourself with Space, the sustain pedal, aftertouch or hard keys.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Vielle à roue: drones in G | a wheel bows all the strings at once: a tune over drones in G |
+| Chanterelles alone | the melody strings alone |
+| Drones alone, turning | the drones alone, still turning between notes |
+| Bourrée: two coups a turn | a jerk of the wrist twice a turn, and a loose bridge that buzzes in time |
+| Jig at 120: six coups a turn, a heavy chien | six jerks a turn: a jig |
+| Une traînée: crank fast, a long buzz | the crank turned fast and steadily: one long buzz |
+| Gras: a tight tirant buzzes at a touch | the loose bridge set to buzz at the slightest push |
+| Rock solo: a fast crank, the chien sputters | a crank faster than any hand could turn, and a buzz that never settles |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The strings and the tangents
 
-The six strings are gut (the three lowest drones wound), each tuned by
-Mersenne's law, f = (1/2L)√(T/μ), to tensions of 25 to 60 N, well under
-gut's breaking stress:
+The six strings are gut (the two bourdons wound with metal), each tuned by
+Mersenne's law, f = (1/2L)√(T/μ), to tensions of 32 to 62 N, well under
+gut's breaking stress. The gauges are those Marcello Bono gives for this
+tuning: chanterelles of 0.90 to 1.00 mm, a mouche of 1.10 to 1.35 mm, and
+bourdons as heavy as gut of 1.65 to 3.00 mm and 3.00 to 4.30 mm.
 
-| string | note | length | μ (g/m) |
-|---|---|---|---|
-| chanterelles (two) | G4 | 33 cm | 0.50 |
-| trompette | D4 (or C4) | 33 cm | 1.13 |
-| mouche | G3 | 36 cm | 2.6, wound |
-| petit bourdon | C3 | 36 cm | 5.5, wound |
-| gros bourdon | G2 | 36 cm | 9.5, wound |
+| string | note | length | μ (g/m) | gut of |
+|---|---|---|---|---|
+| chanterelles (two) | G4 | 33 cm | 0.92 | 0.95 mm |
+| trompette | D4 (or C4) | 33 cm | 1.13 | 1.05 mm |
+| mouche | G3 | 36 cm | 1.6 | 1.25 mm |
+| petit bourdon | C3 | 36 cm | 5.5, wound | as heavy as 2.3 mm |
+| gros bourdon | G2 | 36 cm | 9.5, wound | as heavy as 3.05 mm |
 
 Each string is a digital waveguide in velocity waves, split at the wheel
 into a bridge side and a nut side, each a fractional delay with the losses
 of air and the gut's internal friction lumped into a one-pole filter
-(σ = 3 + 12·(f/1 kHz)² s⁻¹, more for the wound drones). The second
-chanterelle is tuned a little sharp of the first (*Chanterelle unison*,
-1.5 ¢): the two never quite agree, and their slow beat thickens the melody.
+(σ = 3 + 12·(f/1 kHz)² s⁻¹, more for the wound bourdons). The second
+chanterelle is tuned a little sharp of the first (*Chanterelle unison*, 3 ¢):
+the two never quite agree, and their slow beat thickens the melody. They
+stand on one bridge, so each moves the other. Tuned closer than about 2 ¢ they
+pull each other into step and the beat stops (Weinreich 1977 found the same of
+a piano's pairs). In exact unison they can settle against each other and
+cancel: F♯5 then sounds 14 dB weaker than one string would. At 3 ¢ the level
+swings by about 9 dB and averages 3.4 dB over one string, near the 3 dB of two
+strings that know nothing of each other.
 
 A key's tangent stops the chanterelles from the far side, at
 L·f_open/f_key: a semitone a step, a quarter of the string at G6. The wheel
@@ -99,10 +125,7 @@ string's losses. At the defaults the chanterelles bear 60 % of what G6 can
 take (so the treble stays clean and the open string, whose minimum is
 highest, still speaks in Helmholtz motion on every key) and the drones half
 or less. Turn the crank slowly and F_max falls with v_B: the top notes
-crunch (*Slow crank*). Two strings on one bridge in near unison pull on each
-other: the chanterelles fall into step and add at about 0.8 of in phase,
-and now and then one starts a note slipping twice a period before it
-settles, as on the instrument.
+crunch (*Slow crank*).
 
 The hand turns the crank toward its speed in the *start-up* time (and stops
 it in a third of that), a little faster on the down stroke than on the way
@@ -114,8 +137,10 @@ back up (*Hand unevenness*), and the wheel lags the hand by its inertia
 
 The trompette's bridge-side end is the chien: a mass m (1.2 g, the little
 hardwood bridge and the string over it) whose top the string pulls up with
-the force it sends there, and whose foot the tirant's pull F_t holds on the
-board. The board pushes back only while the foot is pressed into it, as a
+the force it sends there, and whose foot the hold F_t keeps on the board
+(*Chien's hold*). That hold is what is left of the string's
+bearing once the tirant has pulled against it: tightening the tirant makes the
+chien buzz sooner, and all the time if it goes too far (Rebaud 1984). The board pushes back only while the foot is pressed into it, as a
 stiff spring–dashpot (k = 1.5 MN/m, a contact of about 90 µs), and the foot
 leaves it as soon as that force falls to zero. Each step
 
@@ -130,24 +155,30 @@ contact force vanishes (Schwager and Pöschel 2007).
 
 The Helmholtz motion pulls the trompette's end with a sawtooth whose peak is
 Z₀v_B/β above the drag's mean, about (1 − β)·μd·F_N. Once that beats the
-tirant, the chien lifts once a period and lands with a click: the buzz.
+hold, the chien lifts once a period and lands with a click: the buzz.
 Solving that for the speed gives the threshold the Chien view shows, 1.54
-turns/s at the default tirant of 2.7 N; the buzz starts within a few per cent
-of it, and a tighter tirant needs more. Under it the crank turns cleanly and
+turns/s at the default hold of 2.7 N; the buzz starts within a few per cent
+of it, and a stronger hold needs more. A hold weaker than the drag's mean
+would leave the chien floating off the board, unheard, so the hold goes no
+lower than 1.4 times that mean (1.2 N at × 1 pressure, an estimate), where it
+buzzes at almost any speed. Under it the crank turns cleanly and
 the trompette is just a drone; above it, every coup that takes the wheel
 past it is a burst of clicks, one or more a period, in the rhythm of the
 hand. A light, bouncy chien rattles several times a period; a heavy one
-lingers in the air and buzzes lower.
+gives a duller buzz.
 
 The coups: each is a sin² surge of the wheel's speed (*Coup strength*, +60 %
 at its peak) 70 ms long, at each of N evenly spaced points a turn; Space,
 the sustain pedal and aftertouch give the same surge for as long as they are
-held, and a key struck hard gives one of 90 ms as it lands.
+held, and a key struck hard gives one of 90 ms as it lands, or, from rest, as
+soon as the hand has the wheel up to speed.
 
 ## The body
 
 Each bridge stands on the soundboard, a 32 × 24 cm orthotropic spruce plate
-(Cremer and Heckl's Y∞ = 1/(8√(ρh)(D_x D_y)^¼) its point admittance), and
+(Cremer and Heckl's Y∞ = 1/(8√(ρh)(D_x D_y)^¼) its point admittance; its
+stiffnesses are estimates, and set the mode the melody drives hardest between
+B4 and C5, so that neither leaps out), and
 moves with V = 2G Σ Z_k a_k / (1 + G ΣZ) from the strings on it: the
 chanterelles share the middle bridge, each drone has a small one of its own
 to the side, and the trompette stands on the chien. Their forces drive the
@@ -159,12 +190,12 @@ dense modes above.
 
 * **The threshold**: *Une traînée* or the crank's ↑, slowly, on a held note.
   Nothing, nothing, then the chien starts to click, one per period, then a
-  buzz. The Chien view shows its lift and the pull against the tirant line;
+  buzz. The Chien view shows its lift and the pull against the line of its hold;
   the Crank view the speed against the threshold.
 * **The rhythm of the hand**: *Bourrée* or *Mazurka*: two or three bursts a
   turn, the buzz exactly on the coups. Try *Coups per turn* at six or eight.
-* **Sec and gras**: the same phrase with the tirant tight, where only a hard
-  coup cracks, and loose, where every surge buzzes, long and fat.
+* **Sec and gras**: the same phrase with the tirant slack, where only a hard
+  coup cracks, and tight, where every surge buzzes, long and fat.
 * **The drones**: *Drones alone, turning*. Then switch each off: it leaves
   the wheel and rings out. *Drones in C* retunes the trompette to C4 and
   adds the petit bourdon.
@@ -228,6 +259,11 @@ third.
   the chanterelles' central bridge and the drones' side bridges, the chien
   in its groove at the foot of the mouche's bridge, and spectra of two
   instruments.
+* Rebaud, P. (1984). ["Fonctionnement du chevalet mobile de la vielle à
+  roue."](http://hurdygurdy.com/images/chien.pdf) *Modal* 5. How the forces on
+  the chien pass its pivot once a period, and which way the tirant pulls.
+* Bono, M. ["Hurdy-Gurdy Strings."](https://www.oocities.org/vienna/1045/strings/strings.html)
+  Gauges and tensions for each string of an instrument in G and C.
 * [Hurdy-gurdy](https://en.wikipedia.org/wiki/Hurdy-gurdy) (Wikipedia): the
   vielle à roue's strings and tunings in G and C, the trompette, chien and
   tirant, and the coup de poignet.
@@ -256,6 +292,10 @@ third.
   linear–dashpot model revisited." *Granular Matter* 9(6), 465–469.
   [doi:10.1007/s10035-007-0065-z](https://doi.org/10.1007/s10035-007-0065-z).
   The restitution of a spring–dashpot contact that cannot pull.
+
+* Weinreich, G. (1977). "Coupled piano strings." *J. Acoust. Soc. Am.* 62,
+  1474–1484. [doi:10.1121/1.381677](https://doi.org/10.1121/1.381677). Two
+  strings on one bridge, falling into step when tuned closely enough.
 
 ### Earlier models and syntheses
 

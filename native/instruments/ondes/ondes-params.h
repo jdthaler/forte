@@ -27,7 +27,7 @@ namespace mode_ { enum : int { keys, ribbon }; }
 inline const FormatSegment kFormat_glide[] = {{0.009999999999999998, "", " ms", 1000, 0, 1, false, false, false, false}, {0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_vibrato[] = {{9.999999999999998, "±", " ¢", 1, 0, 1, false, false, false, false}, {kNoLimit, "±", " ¢", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_vibRate[] = {{kNoLimit, "", " Hz", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_press[] = {{0.009999999999999998, "", " ms", 1000, 0, 1, false, false, false, false}, {kNoLimit, "", " ms", 1000, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_press[] = {{0.009999999999999998, "", " ms", 1000, 0, 1, false, false, false, false}, {0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_lift[] = {{0.009999999999999998, "", " ms", 1000, 0, 1, false, false, false, false}, {0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_balance[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_pull[] = {{9.999999999999998, "", " Hz", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " Hz", 1, 0, 1, false, false, false, false}};
@@ -72,7 +72,7 @@ inline const ParamInfo kParams[p::count] = {
   {"glide", "Ring’s slide (key to key)", "Playing", ParamKind::continuous, 0.005, 1.5, 0.12, 0, true, true, nullptr, 0, kFormat_glide, 3},
   {"vibrato", "Keyboard vibrato (side to side)", "Playing", ParamKind::continuous, 0, 60, 0, 0.5, false, true, nullptr, 0, kFormat_vibrato, 2},
   {"vibRate", "Vibrato rate", "Playing", ParamKind::continuous, 3, 9, 5.5, 0.1, false, false, nullptr, 0, kFormat_vibRate, 1},
-  {"press", "Pressing the key (attack)", "Intensity key", ParamKind::continuous, 0.002, 0.5, 0.03, 0, true, false, nullptr, 0, kFormat_press, 2},
+  {"press", "Pressing the key (attack)", "Intensity key", ParamKind::continuous, 0.002, 3, 0.03, 0, true, false, nullptr, 0, kFormat_press, 3},
   {"lift", "Letting go (release)", "Intensity key", ParamKind::continuous, 0.002, 1, 0.012, 0, true, false, nullptr, 0, kFormat_lift, 3},
   {"balance", "Detector balance (A₂/A₁)", "Oscillators", ParamKind::continuous, 0.02, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_balance, 1},
   {"pull", "Pulling (lock range)", "Oscillators", ParamKind::continuous, 0, 40, 1.5, 0.1, false, false, nullptr, 0, kFormat_pull, 2},
@@ -92,7 +92,7 @@ inline const ParamInfo kParams[p::count] = {
   {"springT60", "Springs’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.3, 8, 2.5, 0, true, false, nullptr, 0, kFormat_springT60, 1},
   {"gongD", "Tam-tam diameter", "Diffuseurs", ParamKind::continuous, 40, 75, 55, 1, false, false, nullptr, 0, kFormat_gongD, 1},
   {"gongT60", "Tam-tam’s ring (T60 at 1 kHz)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 4, 0, true, false, nullptr, 0, kFormat_gongT60, 2},
-  {"palmeT60", "Palme strings’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 5, 0, true, false, nullptr, 0, kFormat_palmeT60, 2},
+  {"palmeT60", "Palme strings’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 3, 0, true, false, nullptr, 0, kFormat_palmeT60, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -134,7 +134,7 @@ inline const PresetValue kPreset14[] = {{p::tO, 0}, {p::tg, 1}, {p::souffle, 0.2
 inline const PresetValue kPreset15[] = {{p::tC, 1}, {p::tg, 1}, {p::tG, 1}, {p::tN, 1}, {p::octave, 0.6}, {p::dP, 0.7}, {p::dPalme, 0.1}};
 inline const PresetValue kPreset16[] = {{p::tO, 0}, {p::octave, 1}, {p::dPalme, 0.5}};
 inline const PresetValue kPreset17[] = {{p::tO, 0}, {p::tN, 1}, {p::width, 0.33}};
-inline const PresetValue kPreset18[] = {{p::tO, 0}, {p::tC, 1}, {p::dPalme, 1}, {p::dP, 0.3}};
+inline const PresetValue kPreset18[] = {{p::tO, 0}, {p::tC, 1}, {p::dPalme, 1}, {p::dP, 0.3}, {p::palmeT60, 6}};
 inline const PresetValue kPreset19[] = {{p::dP, 0.5}, {p::dPalme, 1}, {p::palmeT60, 8}};
 inline const PresetValue kPreset20[] = {{p::dP, 0.6}, {p::dPalme, 0}, {p::dR, 0.3}};
 inline const PresetValue kPreset21[] = {{p::dP, 0.3}, {p::dPalme, 0}, {p::dM, 0.3}};
@@ -145,7 +145,7 @@ inline const PresetValue kPreset25[] = {{p::tO, 0}, {p::tG, 1}, {p::dPalme, 1}, 
 inline const PresetValue kPreset26[] = {{p::tO, 0}, {p::tN, 1}, {p::width, 0.2}, {p::dP, 0.7}, {p::dPalme, 0}, {p::dR, 0.35}, {p::springT60, 5}};
 inline const PresetValue kPreset27[] = {{p::press, 0.002}, {p::lift, 0.3}, {p::dP, 0}, {p::dPalme, 1}, {p::palmeT60, 15}, {p::tO, 0}, {p::tN, 1}, {p::width, 0.1}};
 inline const PresetValue kPreset28[] = {{p::tO, 0}, {p::souffle, 1}, {p::dP, 0}, {p::dPalme, 1}, {p::palmeT60, 12}};
-inline const PresetValue kPreset29[] = {{p::tO, 0}, {p::souffle, 0.8}, {p::dP, 0}, {p::dPalme, 0}, {p::dM, 1}};
+inline const PresetValue kPreset29[] = {{p::tO, 0}, {p::souffle, 0.8}, {p::dP, 0}, {p::dPalme, 0}, {p::dM, 0.65}};
 inline const PresetValue kPreset30[] = {{p::press, 0.002}, {p::lift, 0.002}, {p::dP, 0.1}, {p::dPalme, 1}, {p::palmeT60, 15}, {p::tg, 1}};
 inline const PresetValue kPreset31[] = {{p::mode, 1}, {p::vibrato, 12}};
 inline const PresetValue kPreset32[] = {{p::mode, 1}, {p::glide, 0.35}, {p::dPalme, 0}, {p::pitch, 5}, {p::balance, 0.6}, {p::vibrato, 10}, {p::vibRate, 5}, {p::press, 0.06}};
@@ -174,7 +174,7 @@ inline const Preset kPresets[] = {
   {"Every switch down: the whole drawer at once", kPreset15, 7},
   {"Octaviant alone: a rectifier plays the octave", kPreset16, 3},
   {"Nasillard a third wide: no 3rd harmonic", kPreset17, 3},
-  {"Creux on the palme: hollow, with a long tail", kPreset18, 4},
+  {"Creux on the palme: hollow, with a long tail", kPreset18, 5},
   {"Palme: the strings ringing", kPreset19, 3},
   {"Résonance: chirping springs behind the note", kPreset20, 3},
   {"Métallique: a bronze halo round every note", kPreset21, 3},

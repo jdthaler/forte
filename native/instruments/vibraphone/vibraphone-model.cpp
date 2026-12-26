@@ -72,24 +72,6 @@ double zener(double h, double f) {
   return (ZENER_DELTA * wt) / (1 + wt * wt);
 }
 
-// A thin strip moving normal to itself radiates as a line of dipoles:
-// J = ∫(1 − μ²)|I(μ)|² dμ, with a density per unit length that is constant along the bar.
-static double radiationJ(const std::vector<double> &xs, const std::vector<double> &shape, double density, double k, double L) {
-  const int nx = (int)xs.size(), NM = 24;
-  double J = 0;
-  for (int j = 0; j < NM; j++) {
-    const double mu = -1 + (2 * (j + 0.5)) / NM;
-    double re = 0, im = 0;
-    for (int i = 0; i < nx; i++) {
-      const double wq = (i == 0 || i == nx - 1 ? 0.5 : 1) * (xs[1] - xs[0]);
-      const double ph = k * (xs[i] - L / 2) * mu, v = density * shape[i] * wq;
-      re += v * std::cos(ph); im += v * std::sin(ph);
-    }
-    J += (1 - mu * mu) * (re * re + im * im) * (2.0 / NM);
-  }
-  return J;
-}
-
 double interp(const std::vector<double> &xs, const std::vector<double> &ys, double x) {
   const int n = (int)xs.size();
   const double u = clamp(((x - xs[0]) / (xs[n - 1] - xs[0])) * (n - 1), 0, n - 1 - 1e-9), i = std::floor(u), f = u - i;
@@ -112,23 +94,23 @@ BarModel barModel(int k, double depth, double ratio) {
     for (double x : nodes) s = s + 0.5 * SUPPORT.r * (std::pow(at(sh, x), 2) + std::pow(SUPPORT.halfWidth * slope(sh, x), 2) / 3);
     return s;
   };
-  auto dip = [&](double kw) { return 1 / std::sqrt(1 + std::pow((kw * g.b) / 2, 2)); };
   BarModel model{g.key, g, xs, {}, nodes, m.mass, g.h0 - g.cut.d};
   for (size_t n = 0; n < m.bend.size(); n++) {
     const BendMode &md = m.bend[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.w, (pi * g.b * g.b) / 4, kw, g.L);
-    const double sigRad = (rho * c * std::pow(kw, 4) * J * std::pow(dip(kw), 2)) / (32 * pi);
+    const double kw = (TAU * md.f) / c, J = bendingRadiationJ(md.w.data(), (int)xs.size(), g.L, g.b, [&](double X) { return thickness(g.cut, X); }, kw);
+    const double sigRad = (rho * c * std::pow(kw, 4) * J) / (32 * pi);
     double eta = 0;
     for (const auto &e : md.elems) eta += e.share * zener(e.h, md.f);
     model.modes.push_back({false, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.w, pi * md.f * eta, supportSigma(md.w), sigRad,
-                           (kw * std::sqrt(J) * dip(kw)) / 2});
+                           (kw * std::sqrt(J)) / 2});
   }
   for (size_t n = 0; n < m.tors.size(); n++) {
     const TorsMode &md = m.tors[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.psi, (pi * std::pow(g.b, 4) * kw) / 128, kw, g.L);
-    const double sigRad = (rho * c * std::pow(kw, 4) * J * std::pow(dip(kw), 2)) / (32 * pi);
-    // torsion: the cords sit on the centre line, so they barely touch it; no bending, so no thermoelastic loss
-    model.modes.push_back({true, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.psi, 0, 0, sigRad, (kw * std::sqrt(J) * dip(kw)) / 2});
+    const double kw = (TAU * md.f) / c, J = torsionRadiationJ(md.psi.data(), (int)xs.size(), g.L, g.b, kw);
+    const double sigRad = (rho * c * std::pow(kw, 4) * J) / (32 * pi);
+    // the cords run through holes across the bar's width: y off the centre line a twisting bar rubs them
+    // at y·ψ, whose mean square over the width is ψ²b²/12. No bending, so no thermoelastic loss
+    model.modes.push_back({true, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.psi, 0, supportSigma(md.psi) * g.b * g.b / 12, sigRad, (kw * std::sqrt(J)) / 2});
   }
   return model;
 }
@@ -136,7 +118,7 @@ BarModel barModel(int k, double depth, double ratio) {
 // ---------------------------------------------------------------------------
 // The resonators
 
-double tubeRadius(int k) { return 0.038 * std::pow(0.021 / 0.038, tKey(k)); }
+double tubeRadius(int k) { return 1.05 * barBlank(k).b / 2; }
 
 TubeGeometry tubeGeometry(int k, const BarModel &bar) {
   const double a = tubeRadius(k), L = bar.geom.L, b = bar.geom.b;
@@ -147,16 +129,16 @@ TubeGeometry tubeGeometry(int k, const BarModel &bar) {
     const double x = -a + (2 * a * (i + 0.5)) / N, chord = std::min(b, 2 * std::sqrt(std::max(0.0, a * a - x * x)));
     Sb += chord * interp(bar.xs, w1, L / 2 + x) * ((2 * a) / N);
   }
-  return {a, pi * a * a, std::fabs(Sb), std::min(b / 2, a), 0.61 * a, 0.25 * a};
+  return {a, pi * a * a, std::fabs(Sb), b, L, 0.61 * a, 0.25 * a};
 }
 
 TubeState tubeState(const TubeGeometry &tg, double f1, double gap, double detune, double temp, double cd) {
   const double g = std::max(1e-3, gap);
   const Air a0 = air(T_TUNE), A = air(temp);
   // cut the tube at the tuning temperature, with the disc open
-  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = (std::log(1 + tg.Rb / g) * tg.S) / (TAU * g);
+  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = gapInertance(1, g, tg.a, tg.b, tg.L) * tg.S;
   const double le = -lx + std::sqrt(lx * lx + std::pow((pi * a0.c) / (2 * wT), 2));
-  const double ma = (A.rho * le) / (2 * tg.S), Ka = ma * std::pow((pi * A.c) / (2 * le), 2), mg = gapInertance(A.rho, g, tg.Rb);
+  const double ma = (A.rho * le) / (2 * tg.S), Ka = ma * std::pow((pi * A.c) / (2 * le), 2), mg = gapInertance(A.rho, g, tg.a, tg.b, tg.L);
   const double k = (TAU * f1) / A.c, Rrad = (A.rho * A.c * k * k) / (4 * pi), sw = 2.95e-5 * std::sqrt(f1) / tg.a * A.c;
   TubeState ts;
   ts.length = le - tg.delta0; ts.le = le; ts.ma = ma; ts.Ka = Ka; ts.mg = mg; ts.Sb = tg.Sb; ts.Rrad = Rrad;
@@ -242,25 +224,25 @@ VoiceData voiceData(int k, double depth, double ratio) {
   return d;
 }
 
-// key, depth, L, b, nx, N, nb, accidental, shaftIndex, pan (2), tube (6), ratio, then N × (f,
+// key, depth, L, b, nx, N, nb, accidental, shaftIndex, pan (2), tube (7), ratio, then N × (f,
 // tors, sigFixed, out, dampW), then w (N × nx)
 int packVoiceData(const VoiceData &d, double *out) {
   int n = 0;
   for (double v : {(double)d.key, d.depth, d.L, d.b, (double)d.nx, (double)d.N, (double)d.nb, d.accidental ? 1.0 : 0.0, (double)d.shaftIndex,
-                   d.pan[0], d.pan[1], d.tube.a, d.tube.S, d.tube.Sb, d.tube.Rb, d.tube.delta0, d.tube.lv, d.ratio}) out[n++] = v;
+                   d.pan[0], d.pan[1], d.tube.a, d.tube.S, d.tube.Sb, d.tube.b, d.tube.L, d.tube.delta0, d.tube.lv, d.ratio}) out[n++] = v;
   for (int i = 0; i < d.N; i++) for (double v : {d.f[i], (double)d.tors[i], d.sigFixed[i], d.out[i], d.dampW[i]}) out[n++] = v;
   for (double v : d.w) out[n++] = v;
   return n;
 }
 bool unpackVoiceData(const double *in, int n, VoiceData &d) {
-  if (n < 18) return false;
+  if (n < PACK_HEAD) return false;
   const int nx = (int)in[4], N = (int)in[5];
-  if (!(nx >= 2 && nx <= 128 && N >= 1 && N <= 8 && n == 18 + 5 * N + N * nx)) return false;
+  if (!(nx >= 2 && nx <= 128 && N >= 1 && N <= 8 && n == PACK_HEAD + 5 * N + N * nx)) return false;
   d.key = (int)in[0]; d.depth = in[1]; d.L = in[2]; d.b = in[3]; d.nx = nx; d.N = N; d.nb = (int)in[6];
   d.accidental = in[7] != 0; d.shaftIndex = (int)in[8]; d.pan = {in[9], in[10]};
-  d.tube = {in[11], in[12], in[13], in[14], in[15], in[16]};
-  d.ratio = in[17];
-  const double *m = in + 18;
+  d.tube = {in[11], in[12], in[13], in[14], in[15], in[16], in[17]};
+  d.ratio = in[18];
+  const double *m = in + PACK_HEAD;
   d.f.resize(N); d.tors.resize(N); d.sigFixed.resize(N); d.out.resize(N); d.dampW.resize(N);
   for (int i = 0; i < N; i++, m += 5) { d.f[i] = m[0]; d.tors[i] = m[1] != 0; d.sigFixed[i] = m[2]; d.out[i] = m[3]; d.dampW[i] = m[4]; }
   d.w.assign(m, m + N * nx);

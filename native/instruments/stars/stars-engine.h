@@ -70,8 +70,7 @@ class StarEngine : public Engine {
     bool dscuti = false, inUse = false;
     double K = K0;
     std::array<double, MAX_MODES> F0{}, WE{}, WC{}, Pw{}, GAM{}, Z{}, AS{};
-    std::array<double, MAX_MODES> LNX{}; // ln(ν/ν_max) of each mode, and the star's α (linewidthSlope)
-    double alpha = 0;
+    std::array<double, MAX_MODES> LNG{}; // ln Γ(ν)/Γ(ν_max) of each mode: how its linewidth grows with frequency
     std::array<int, MAX_MODES> L{}, M{}, idx{};
     std::array<uint8_t, MAX_MODES> act{}, on{}; // sounding now; played at all (the Quality's trim)
     std::array<double, MAX_MODES> W{}, C{}, S{}, RHO{}, A1{}, A2{}, Y1{}, Y2{}, G{}, GT{}, AMP{}, ETA{};
@@ -82,7 +81,7 @@ class StarEngine : public Engine {
     double tail = 0, tailT = 0; // a slow lift (forte/lift.h): the convection's driving, dying away over tailT s
     double bent = 1; // its Doppler factor: its orbit in a binary, toward us or away (a note's own bend)
     double spin = 1; bool slid = false; // the rotation it turns at (the knob's, or its slide's), and whether a slide moves it
-    bool held = false, fading = false, dead = false;
+    bool held = false, fading = false, dead = false, stopped = false; // stopped: let go, and dying away in 1.5 s
     Rng seed{1};
 
     void start(StarEngine &eng, int key, const Star &d, uint64_t id);
@@ -94,7 +93,8 @@ class StarEngine : public Engine {
     void gains(const StarEngine &eng, bool now);
     void addC(int i, double u, double v);
     double amp2(int i) const;
-    void press(const StarEngine &eng, double velocity);
+    void press(StarEngine &eng, double velocity);
+    void found(StarEngine &eng);
     void render(float *Lo, float *Ro, int n, StarEngine &eng);
     void landau(const StarEngine &eng, int n, bool driving);
   };
@@ -124,7 +124,7 @@ class StarEngine : public Engine {
   forte::NoteExpression expr{0.1}; // each key's slide (its spin) and bend (a star doesn't bend, but its orbit Doppler-shifts it: ±10 ¢)
   uint32_t presses = 0, rs = 0x2545f491;
   double postT = 0;
-  std::array<double, 28> gtab{}; // √(V_l² E_lm(i)) at [l·7 + m + 3]
+  std::array<double, 28> gtab{}; // ±√(V_l² E_lm(i)), with the sign of P_l^|m|(cos i), at [l·7 + m + 3]
   std::array<double, GN> gauss{};
   std::array<Voice, POOL> pool{};
   std::array<float, MAX_MODES> ampOut{};

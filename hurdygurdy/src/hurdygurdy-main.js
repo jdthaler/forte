@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './hurdygurdy-instrument.js';
 import { RANGE } from './hurdygurdy-params.js';
@@ -66,7 +67,7 @@ function info() {
     rows.push([NAMES[id], `${noteName(d.key)} · ${fmtHz(d.f)} · ${d.wound ? 'wound gut' : 'gut'}, ${d.T.toFixed(0)} N${P[PARAM[id]] ? '' : ' · off the wheel'}`]);
   }
   const thr = model.threshold(P);
-  rows.push(['chien', `the tirant presses it down with ${fmtN(P.tirant)}: it lifts from about ${turns(thr)} (${(Math.PI * model.WHEEL_D * thr * 100).toFixed(0)} cm/s)${st && st.hits > 0 ? ` · buzzing, ${st.hits.toFixed(0)} landings/s` : ''}`]);
+  rows.push(['chien', `held on the board with ${fmtN(model.hold(P))}: it lifts from about ${turns(thr)} (${(Math.PI * model.WHEEL_D * thr * 100).toFixed(0)} cm/s)${st && st.hits > 0 ? ` · buzzing, ${st.hits.toFixed(0)} landings/s` : ''}`]);
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 
@@ -124,7 +125,7 @@ animate((t) => {
     if (end < d.L) { ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.moveTo(X(end), y); ctx.lineTo(X(d.L), y); ctx.stroke(); ctx.globalAlpha = 1; }
     ctx.globalAlpha = 1;
     if (id <= 1 && melody !== RANGE[0]) { ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(X(end), y, 3.5, 0, Math.PI * 2); ctx.fill(); }
-    if (id !== 1) { ctx.fillStyle = on ? ink : muted; ctx.fillText(id === 0 ? 'chanterelles' : NAMES[id], X(0.2) + 4, y - 5); }
+    if (id !== 1) say(ctx, { basic: id === 0 ? 'the tune' : id === 2 ? 'the buzzing string' : 'a drone', advanced: id === 0 ? 'chanterelles' : NAMES[id] }, X(0.2) + 4, y - 5, { color: on ? ink : muted });
     // the chien, on the trompette by the bridge: tilting as its foot lifts
     if (id === 2) {
       const lift = st ? Math.max(0, st.liftMax) : 0, tilt = Math.min(1, lift / 2e-4);
@@ -134,68 +135,66 @@ animate((t) => {
   });
   wheelHands.handle({ x: wx, y: h * 0.08 + 6, params: ['wheelPos'], cursor: 'ew-resize', set: (x) => ({ wheelPos: ((x - x0) / (x1 - x0)) * L0 }) });
   ctx.lineWidth = 1;
+  say(ctx, { basic: 'the wheel', advanced: `wheel, ${(P.wheelPos * 100).toFixed(1)} cm from the bridge` }, wx + ww, h - 3, { color: muted });
+  scaleBar(ctx, w - 100, h - 6, (100 * L0) / (x1 - x0), 'cm', { want: 60 });
   $('#wheel-read').textContent = st ? `${turns(st.rate)}${st.running ? '' : ' · stopping'}` : '';
 }, $('#wheel'));
 
 // ---- the chien: its lift over the trompette's pull ---------------------------------------------
+const chienTools = viewTools($('#chien'), { span: { label: 'Time', options: { x1: `${((1000 * TRACE) / FS).toFixed(0)} ms`, x2: `${((500 * TRACE) / FS).toFixed(0)} ms`, x4: `${((250 * TRACE) / FS).toFixed(0)} ms` } } });
 animate(() => {
   const cv = $('#chien');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   const st = live(), P = shell.P;
-  const padL = 44, padR = 8, X = (i) => padL + ((w - padL - padR) * i) / (TRACE - 1);
-  const ink = css('--text'), muted = css('--muted'), grid = css('--grid'), acc2 = css('--accent-2'), buzz = css('--buzz');
-  ctx.font = '10px system-ui, sans-serif';
-  const top = [6, h * 0.42], bot = [h * 0.5, h - 16];
-  ctx.strokeStyle = grid; ctx.strokeRect(padL, top[0], w - padL - padR, top[1] - top[0]); ctx.strokeRect(padL, bot[0], w - padL - padR, bot[1] - bot[0]);
-  ctx.fillStyle = muted; ctx.textAlign = 'right';
-  ctx.fillText('lift', padL - 4, top[0] + 10); ctx.fillText('pull', padL - 4, bot[0] + 10);
-  ctx.textAlign = 'center'; ctx.fillText(`${((TRACE / FS) * 1000).toFixed(0)} ms`, (padL + w - padR) / 2, h - 3);
-  // the pull, with the tirant
-  let fMax = P.tirant * 1.6;
-  if (st) for (let i = 0; i < TRACE; i++) fMax = Math.max(fMax, Math.abs(st.pull[i]));
-  const YF = (F) => bot[1] - ((bot[1] - bot[0]) * (F + fMax * 0.25)) / (fMax * 1.25);
-  ctx.strokeStyle = muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, YF(P.tirant)); ctx.lineTo(w - padR, YF(P.tirant)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(`tirant ${fmtN(P.tirant)}`, padL + 4, YF(P.tirant) - 3);
+  const muted = css('--muted'), acc2 = css('--accent-2'), buzz = css('--buzz'), n = viewLevel() === 2 ? TRACE / +chienTools.span.slice(1) : TRACE, from = TRACE - n;
+  // the lift (µm), from the board, over the pull (N) against the chien's hold on it
+  const hold = model.hold(P);
+  let fMax = hold * 1.6, yMax = 50e-6;
+  if (st) for (let i = 0; i < TRACE; i++) { fMax = Math.max(fMax, Math.abs(st.pull[i])); yMax = Math.max(yMax, st.lift[i]); }
+  const split = Math.round(h * (viewLevel() === 2 ? 0.4 : 0.44));
+  const A = frame(ctx, w, split, { fill: 'rgba(0,0,0,0.2)', y: { lo: 0, hi: (yMax * 1e6) / 0.95, name: 'lift', unit: 'µm', words: [null, 'lifts'] } });
+  const B = frame(ctx, w, h - split, { top: split, fill: 'rgba(0,0,0,0.2)', x: { lo: 0, hi: (1000 * n) / FS, name: 'time', unit: 'ms', words: ['a moment', 'later'] }, y: { lo: -0.25 * fMax, hi: fMax, name: 'pull', unit: 'N', words: [null, 'pulled'] } });
+  const { l: padL, r: right } = B.box, X = (i) => padL + ((right - padL) * (i - from)) / Math.max(1, n - 1), YF = B.Y, bot = [B.box.t, B.box.b];
+  ctx.strokeStyle = muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, YF(hold)); ctx.lineTo(right, YF(hold)); ctx.stroke(); ctx.setLineDash([]);
+  say(ctx, { basic: 'above this it lets go', advanced: `hold ${fmtN(hold)}` }, padL + 4, YF(hold) - 4, { color: muted });
+  if (!st) { A.read(); return; }
   if (!st) return;
   ctx.strokeStyle = acc2; ctx.lineWidth = 1.5; ctx.beginPath();
-  for (let i = 0; i < TRACE; i++) { const y = Math.max(bot[0], Math.min(bot[1], YF(st.pull[i]))); if (i) ctx.lineTo(X(i), y); else ctx.moveTo(X(i), y); }
+  for (let i = from; i < TRACE; i++) { const y = Math.max(bot[0], Math.min(bot[1], YF(st.pull[i]))); if (i > from) ctx.lineTo(X(i), y); else ctx.moveTo(X(i), y); }
   ctx.stroke();
-  // the lift (µm), from the board (the bottom of the panel)
-  let yMax = 50e-6;
-  for (let i = 0; i < TRACE; i++) yMax = Math.max(yMax, st.lift[i]);
-  const YL = (y) => top[1] - ((top[1] - top[0] - 4) * Math.max(0, y)) / yMax;
   ctx.strokeStyle = buzz; ctx.beginPath();
-  for (let i = 0; i < TRACE; i++) { const y = YL(st.lift[i]); if (i) ctx.lineTo(X(i), y); else ctx.moveTo(X(i), y); }
+  for (let i = from; i < TRACE; i++) { const y = A.Y(Math.max(0, st.lift[i]) * 1e6); if (i > from) ctx.lineTo(X(i), y); else ctx.moveTo(X(i), y); }
   ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText(`${(yMax * 1e6).toFixed(0)} µm`, w - padR - 2, top[0] + 10);
+  A.read(({ y }) => `${y.toFixed(0)} µm`); B.read();
   $('#chien-read').textContent = st.hits > 0 ? `buzzing · ${st.hits.toFixed(0)} landings/s` : 'on the board';
-  ctx.fillStyle = ink;
 }, $('#chien'));
 
 // ---- the crank's speed over the last six seconds -----------------------------------------------
+const crankTools = viewTools($('#crank'), { span: { label: 'Time', options: { s2: '2 s', s6: '6 s' }, value: 's6' } });
 animate(() => {
   const cv = $('#crank');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, now = performance.now() / 1000, thr = model.threshold(P);
-  const padL = 30, padR = 8, padT = 8, padB = 16, span = 6;
+  const span = viewLevel() === 2 ? +crankTools.span.slice(1) : 6;
   const top = Math.max(2.5, P.crank * (1 + P.coup) * 1.15, thr * 1.2);
-  const X = (s) => padL + ((w - padL - padR) * (s - (now - span))) / span;
-  const Y = (r) => h - padB - ((h - padT - padB) * r) / top;
-  const muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), buzz = css('--buzz');
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.textAlign = 'right';
-  for (let r = 0; r <= top; r += top > 5 ? 1 : 0.5) { ctx.beginPath(); ctx.moveTo(padL, Y(r)); ctx.lineTo(w - padR, Y(r)); ctx.stroke(); ctx.fillText(r.toFixed(1), padL - 4, Y(r) + 3); }
+  const F = frame(ctx, w, h, { x: { lo: -span, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: 0, hi: top, name: 'speed', unit: 'turns/s', words: ['slow', 'fast'] } });
+  const { Y, box: { l: padL, r: right, t: padT, b: floor } } = F, X = (s) => F.X(s - now);
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, 0, right - padL, h); ctx.clip();
+  const muted = css('--muted'), acc = css('--accent'), buzz = css('--buzz');
   // where it buzzed
   ctx.fillStyle = buzz; ctx.globalAlpha = 0.25;
-  for (let i = 1; i < history.length; i++) if (history[i][2]) ctx.fillRect(X(history[i - 1][0]), padT, X(history[i][0]) - X(history[i - 1][0]), h - padT - padB);
+  for (let i = 1; i < history.length; i++) if (history[i][2]) ctx.fillRect(X(history[i - 1][0]), padT, X(history[i][0]) - X(history[i - 1][0]), floor - padT);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, Y(thr)); ctx.lineTo(w - padR, Y(thr)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, Y(thr)); ctx.lineTo(right, Y(thr)); ctx.stroke(); ctx.setLineDash([]);
+  say(ctx, { basic: 'faster than this, it buzzes', advanced: `buzzes from ${thr.toFixed(2)}` }, padL + 4, Y(thr) - 4, { color: muted });
   ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath();
   history.forEach(([s, r], i) => { if (i) ctx.lineTo(X(s), Y(r)); else ctx.moveTo(X(s), Y(r)); });
   ctx.stroke(); ctx.lineWidth = 1;
+  ctx.restore(); F.read();
   const st = live();
   $('#crank-read').textContent = `${st ? turns(st.rate) : 'still'} · buzzes from ${thr.toFixed(2)}`;
 }, $('#crank'));

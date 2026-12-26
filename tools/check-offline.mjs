@@ -25,7 +25,7 @@ import { offlineFiles, withFiles, hashOf } from './offline.mjs';
 const filter = process.argv[2] || '';
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const TO = `${INSTRUMENTS.find((i) => i.ready).id}/`; // the page the release test moves to
-const PAGES = ['', 'credits/', 'combine/', ...INSTRUMENTS.filter((i) => i.ready && i.id.includes(filter)).map((i) => `${i.id}/`)];
+const PAGES = ['', 'credits/', ...INSTRUMENTS.filter((i) => i.ready && i.id.includes(filter)).map((i) => `${i.id}/`)];
 
 async function playwright() {
   try { return await import('playwright'); } catch { /* not local: try the global install */ }
@@ -35,7 +35,7 @@ async function playwright() {
 const { chromium } = await playwright();
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.md': 'text/markdown',
+  '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.md': 'text/markdown',
   '.m4a': 'audio/mp4', '.webmanifest': 'application/manifest+json' };
 
 // The checkout, with what `over` says in place of its files; `down` takes it off the network
@@ -92,9 +92,8 @@ for (const page of PAGES) {
     const res = await tab.goto(url + page, { waitUntil: 'load', timeout: 20000 });
     if (!res?.ok()) errors.push(`HTTP ${res?.status()}`);
     await tab.waitForTimeout(300);
-    if (page && await tab.locator('#start').isVisible().catch(() => false)) {
-      await tab.click('#start', { timeout: 2000 });
-      const ran = await tab.waitForFunction(() => { const c = document.querySelector('#cpu'); return !c || !/audio off/i.test(c.textContent); }, null, { timeout: 8000 }).then(() => true, () => false);
+    if (page && await tab.evaluate(() => { const b = document.querySelector('#start'); b?.click(); return !!b; })) {
+      const ran = await tab.waitForFunction(() => { const c = document.querySelector('#cpu'); return !c || /\d/.test(c.querySelector('.forte-num')?.textContent); }, null, { timeout: 8000 }).then(() => true, () => false);
       if (!ran) errors.push('audio does not start offline');
       const state = await tab.evaluate(() => document.querySelector('#cpu')?.textContent.trim());
       if (/error|fail/i.test(state ?? '')) errors.push(`#cpu says "${state}"`);

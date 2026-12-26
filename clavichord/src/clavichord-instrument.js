@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'clavichord',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Unfretted: two strings to every key',
+    'Bebung: the finger rocks the key',
+    'Singing slow movement: long notes, wide bebung',
+    'Heavy touch: pressed sharp',
+    'Fretted in ¼-comma meantone, at A = 415 Hz',
+    'After Hass, Hamburg 1743: 4′ strings in the bass',
+    'No listing: the afterlengths ring',
+    'Electric clavichord: a pickup on the bridge',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [29, 89], param: 'fullRange' }, // FF–f³, until Full range opens the rest
@@ -25,6 +35,8 @@ export const INSTRUMENT = {
   aftertouch: 'the tangent presses harder: the note goes sharp', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ press: P.press * (1 + 1.5 * x) }), glide: (s, P) => ({ press: P.press * (1 + 1.5 * Math.min(1, Math.max(0, s))) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the tangent leaves the strings', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['press', 'rate', 'fretting', 'listing'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['mass', 'octave', 'detune', 'loss', 'soundboard'], // those Basic adds
   faders: ['rate', 'listing', 'detune', 'press', 'bebung'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/clavichord), built as WebAssembly
   wasm: { name: 'ClavichordWasmEngine', module: new URL('./clavichord-wasm.js', import.meta.url).href, binary: new URL('../wasm/clavichord.wasm', import.meta.url).href },

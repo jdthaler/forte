@@ -29,13 +29,30 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cellulophon
 | MIDI | notes and velocity (how deep the key goes, as far as the key touch lets it); aftertouch presses a key deeper; **mod wheel pushes the keys back** (the timbre screen); **pitch bend turns the motor** (every disc, ±2 semitones, as fast as their inertia lets it); sustain pedal = hold |
 | MPE | every disc turns with one motor, so no note bends alone; **slide pushes one key back**, and a note's pressure presses its own key |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Flûte, as built: the 54-slot disc | light through a spinning slotted disc onto a photocell, from the 1920s |
+| A pure sine screen | the light shaped into a sine: a pure tone |
+| Clarinette: the odd harmonics | another drawing in the light's path: only the odd harmonics, a clarinet |
+| Violon: every harmonic, bright and buzzing | every harmonic: a bright, buzzing violin |
+| Piano: the damping arcs | the light closed down along an arc: a note that dies away, as a piano's does |
+| In tune: a disc sixteen times as fine | the first disc could only come near the notes; this one, sixteen times as fine, is in tune. Try chords |
+| Keys pushed back: a sine cut into flashes | the key pushed back: the sine is cut into flashes, and it brightens |
+| Old film soundtrack: selenium, mains hum, a horn | the wrong photocell, lamps on the mains and a horn: an old film's soundtrack |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The discs and their tuning
 
 A disc turning Ω times a second with N equidistant slots on a ring
 interrupts a beam N·Ω times a second. Toulon put the twelve semitones of an
 octave on one disc, twelve concentric rings, and gave each octave its own
 disc, all geared to one motor so that each turns exactly twice as fast as
-the one below (the patent's second disc "at twice the speed"). The lowest
+the one below (the patent's second disc, "rotating twice as fast"). The lowest
 note had 54 slots, and the others need
 
   N_k = 54 · 2^(k/12)
@@ -62,9 +79,12 @@ its mean about once a second, and pitch bend turns it, both through the
 discs' inertia (a quarter of a second). Each ring's first slot sits at its
 own place on its disc, fixed when the disc was cut, and *Slot-cutting error*
 gives every slot its own small error in width and place, the same each turn.
-Errors that come round once a turn are sidebands at the disc's turning rate:
-a faint fringe on every line, 0.6 a second apart on the lowest disc and 40
-on the highest.
+Both are lengths, given as a fraction of the slot pitch. A slot is only 6 % of
+the pitch wide, so an error e in its width changes its light by e over 6 %:
+0.15 % of the pitch is 2.5 % of the light. Errors that come round once a turn
+are sidebands at the disc's turning rate: a fringe on every line, 0.3 Hz apart
+on the lowest disc and 77 Hz on the highest, 31 dB below the note in all by
+default.
 
 ## The window and its screens
 
@@ -85,19 +105,20 @@ Narrow slots keep the drawing's harmonics but let little light through;
 wide ones are loud and dull, and a harmonic vanishes where n·a is a whole
 number. Toulon's slots were "narrow"; the default is 6 % of the pitch.
 
-The screens are the patent's "harmonic screens", each a recipe of harmonic
+The patent draws a tone's screen from its curve, or stacks one screen for each
+harmonic (its figures 12 to 17). Each screen here is a recipe of harmonic
 amplitudes drawn at full contrast, opaque where the wave is lowest and clear
-where it is highest: *Sine*, *Flûte*, *Clarinette* (the odd harmonics, which
-the patent's sixth claim names), *Hautbois*, *Trompe de chasse*, *Violon*
-(every harmonic, 1/n) and *Voix humaine* (two formants). A drawing's peaks
-depend on the harmonics' phases, which the ear barely hears, so each is
-drawn with Schroeder's phases (1970), which spread the harmonics' peaks
-apart; and each window is as much taller as its drawing's wave is weaker
-than the sine's, so the stops sound alike in loudness, as a voicer would set
-them. With *A screen for each octave* every disc carries its own (violin in
-the bass, then horn, voix humaine, oboe, clarinet, flute and sine at the
-top): the design allows, as Rhea noted, "eight different timbres" on one
-keyboard.
+where it is highest: *Sine*, *Flûte*, *Clarinette* (the odd harmonics),
+*Hautbois*, *Trompe de chasse*, *Violon* (every harmonic, 1/n) and *Voix
+humaine* (two formants). A drawing's peaks depend on the harmonics' phases,
+which the ear barely hears, so each is drawn with Schroeder's phases (1970),
+which spread the harmonics' peaks apart; and each window is as much taller as
+its drawing's wave is weaker than the sine's, so the stops sound alike in
+loudness, as a voicer would set them. With *A screen for each octave* every
+disc carries its own (violin in the bass, then horn, voix humaine, oboe,
+clarinet, flute and sine at the top): the design allows, as Rhea noted, "eight
+different timbres" on one keyboard. Ours has seven, since there are seven
+screens.
 
 ## The keys
 
@@ -113,11 +134,12 @@ arrives with it, so the coupling capacitor after the cell hears every key's
 step: a soft thump when quick, nothing when slow.
 
 The patent's touch (its figures 18 and 19) moves two more screens. Pressing a
-key down moves a screen whose clearness grows evenly with depth into its
-beam: the light is 1 − t + t·v of the full beam for velocity v and *Key
-touch* t, and aftertouch presses the key the rest of the way. Pushing a key
-**back** slides a second screen into its window, a slit centred on the
-drawing's clearest point,
+key down moves a screen whose clearness grows evenly with depth into its beam:
+the light is 1 − t + t·v of the full beam for velocity v and *Key touch* t, and
+aftertouch presses the key the rest of the way. Pushing a key **back** slides a
+second screen into its beam. Toulon's carries, side by side, "shades
+corresponding each to the tone of one special instrument"; the one here is
+ours, a slit centred on the drawing's clearest point,
 
   s(x) = ((1 + cos 2π(x − x*)) / 2)⁸
 
@@ -128,11 +150,19 @@ note keeps its loudness. The mod wheel pushes every key; MPE's slide pushes
 one.
 
 Two more of Toulon's ideas: the *Tremolo screen*, a slotted screen turning
-in the beam for "the tremolo of the hunting horn", 8 or 10 times a second;
-and the *Damping arcs* of his fourth claim, slots whose length shortens along
-an arc so that a note's light narrows away "like a piano". Light through a
-slot is in proportion to its length, so the note falls in a straight line,
-not a ring's exponential.
+in the beam for the hunting horn, whose tone he gives as pulsing "8 or 10 per
+second"; and the *Damping arcs* of his fourth claim, "for imitating the
+pianoforte tone". Lowering a key starts a disc that makes one turn while the
+note is held, and a slot in it narrows the beam as it turns. Light is in
+proportion to the slot's width, so the drawing is the note's envelope. Read off
+the patent's figure 9:
+
+| turn | 0 | 0.05 | 0.375 | 0.5 | 0.625 | 0.75 | 0.83 | 0.92 | 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| width | 1 | 0.66 | 0.65 | 0.57 | 0.44 | 0.30 | 0.22 | 0.13 | 0 |
+
+A short accent of about 4 dB, a plateau for a third of the time, then a fall to
+nothing: not a string's exponential. *Damping arcs* is the time of the turn.
 
 ## Light, cell, amplifier, loudspeaker
 
@@ -143,20 +173,31 @@ ripple as 1/f, so a little less at 60 Hz). The ripple multiplies all the
 light: every held note brings a 100 Hz line, the ripple times its steady
 light, and its own sidebands 100 Hz either side.
 
-The patent asks for a cell "without inertia" and names potassium, a vacuum
-photocell whose current is in proportion to the light and follows it at
-once; it rules selenium out. One cell an octave gathers that octave's
-beams. A selenium cell answers slowly, here 60 % of its response within a
-millisecond and the rest over 30 ms, and as the 0.6 power of the light:
-notes swell in late, and two notes on one cell make their sum and
-difference tones.
+The patent asks for a cell "without inertia" and names potassium, whose current
+is in proportion to the light and follows it at once; it rules selenium out.
+*Le Génie civil* (1928) says that Toulon made his own potassium cells and
+filled them with argon at low pressure, whose ions multiply the current. One
+cell an octave gathers that octave's beams. A selenium cell answers slowly,
+here 60 % of its response within a millisecond and the rest over 30 ms, and as
+the 0.6 power of the light: notes swell in late, and two notes on one cell make
+their sum and difference tones.
 
 The cell's current goes through a coupling capacitor (a 5 Hz corner: the
-steady light goes, its steps leave thumps) to a valve amplifier, whose
-*drive* rounds the peaks (y = tanh(g x)/g), and a loudspeaker: a moving-coil
-cone in a baffle (Rice and Kellogg, 1925; its resonance near 90 Hz, its
-paper breaking up near 4.5 kHz) or a horn (cut off near 180 Hz, its driver's
-diaphragm ringing near 2.2 kHz). One loudspeaker: the sound is mono.
+steady light goes, its steps leave thumps) to a valve amplifier. A triode
+rests off the middle of its curve, so it bends one side of the wave more than
+the other:
+
+  y = (tanh(g x + b) − tanh b) / (g (1 − tanh² b)),  b = 0.25
+
+*Drive* sets g. The bend makes a second harmonic, and the sum and difference
+tones of every two notes 6 dB above it: for C4 and E♭4, 42 dB below the notes
+by default and 23 dB at full drive, where the peaks are rounded off too. The
+bias b is set by Western Electric's table for its 300B triode: where the second
+harmonic is 26 dB below the note, the third is 37 or 38 in most of its rows. A
+transformer takes away the steady part, and then comes a loudspeaker: a
+moving-coil cone in a baffle (Rice and Kellogg, 1925; its resonance near 90 Hz,
+its paper breaking up near 4.5 kHz) or a horn (cut off near 180 Hz, its
+driver's diaphragm ringing near 2.2 kHz). One loudspeaker: the sound is mono.
 
 ## What to listen for
 
@@ -169,7 +210,9 @@ diaphragm ringing near 2.2 kHz). One loudspeaker: the sound is mono.
 - **Push**: the mod wheel narrows the light into flashes.
 - **The mains**: a 100 Hz hum that comes and goes with the notes.
 - **Selenium**: late, muffled notes, and a growl under chords.
-- **The damping arcs**: notes that fade in a straight line.
+- **The valves**: C4 and E♭4 held together at full drive bring in a third, higher
+  note, their sum.
+- **The damping arcs**: an accent, a held note, then a fade to nothing.
 
 ## Files
 
@@ -187,24 +230,29 @@ tools/render-cellulophone.mjs                       node tools/render-cellulopho
 
 ## Simplifications
 
-* **The screens' drawings are ours.** The patent describes harmonic screens
-  and instrument tones but gives no drawings, and Toulon's own are lost; the
-  recipes here are plausible harmonic spectra for the instruments named.
+* **The screens' drawings are ours.** The patent's figures show how a screen is
+  drawn (a sine, a curve and its shades, the first five harmonics) but name no
+  instrument's, and we know of none that survive; the recipes here are plausible
+  harmonic spectra for the instruments named.
   The window heights that match the stops' loudness are a voicer's choice,
   not the patent's.
-* **The slit and the depth screen.** The patent's push screen has a law that
-  "depends on displacement"; the narrowing slit is one such law. The depth
-  screen is the linear one the patent describes.
-* **The damping arcs** start as the key goes down. The patent's arcs are on a
-  turning disc and does not say how a note's arc is brought to its start.
+* **The slit is ours; the depth screen is Toulon's.** His push screen changes
+  the tone from one instrument's to another's. Ours is one slit, which makes any
+  screen brighter. The depth screen is the linear one the patent describes.
+* **The keys' mirrors** are the patent's. The instrument as built, Rhea wrote,
+  had small electromagnetic shutters in the beams instead.
+* **The damping arcs** follow a drawing meant to show an idea, not a measured
+  piano. A struck key starts its arc again.
 * **The optics are ideal.** The windows are imaged sharply, the slots have
   straight edges, the mirrors are flat and every beam is alike. The real
   instrument's lenses blurred the slot (more dulling) and its lamps
   differed.
-* **Cells and amplifier.** The potassium cell is linear with no noise; the
+* **Cells and amplifier.** The potassium cell is linear with no noise, and
+  without the small loss of the highest notes that a gas-filled cell has; the
   selenium cell is a power law and two time constants, a sketch of its
   slow, sublinear response rather than a measured cell. The amplifier is one
-  soft limit and the loudspeakers two or three filters.
+  soft limit with one bias, whatever the number of its valves, and the
+  loudspeakers are two or three filters.
 * **The keyboard.** Accounts differ (one manual of eight octaves, or two
   manuals and pedals); here it is one keyboard of 88 keys, A0–C8, on nine
   discs.
@@ -220,20 +268,22 @@ slot true (no cutting error), which saves looking up each slot's error.
 ### The instrument
 
 * Toulon, P. M. G. [US 1,948,996](https://patents.google.com/patent/US1948996A/en),
-  "Music instrument working through a keyboard and photo-electric cell"
+  "Musical instrument working through a keyboard and a photo-electric cell"
   (filed 1928, granted 1934): the slotted discs and their rings, the windows
   and screens, the key mirrors, the depth and push screens (figures 18–19),
-  the tremolo screen, the damping arcs and the cell "without inertia".
+  the tremolo screen (figure 8), the damping arcs (figure 9) and the cell
+  "without inertia".
 * Rhea, T. (1977). "Photoelectric instruments, Part III: The Cellulophone."
   *Electronic Perspectives*, *Contemporary Keyboard*, September 1977,
   [reprinted by the EMEAPP](https://emeapp.org/2026/08/17/electronic-perspectives-photoelectric-instruments-part-iii-the-cellulophone/):
   four tungsten lamps, one disc and one cell an octave, "permanently out of
-  tune", eight timbres, and the touch control described in *L'Onde
-  Électrique* (December 1935).
+  tune", eight timbres, the electromagnetic shutters, and the touch control
+  described in *L'Onde Électrique* (December 1935).
 * Crab, S. *120 Years of Electronic Music*,
   ["optical synthesis"](https://120years.net/tag/optical-synthesis/): the
   Cellulophone of Toulon and Krugg Bass (1927), its 54 slots for the lowest
-  note, the Prix Jean Barès (1933) and Pleyel.
+  note, the Prix Jean Barès (1933) and Pleyel; and a cutting from *Le Génie
+  civil*, 18 February 1928, on the argon-filled potassium cells.
 
 ### The physics
 
@@ -244,6 +294,8 @@ slot true (no cutting error), which saves looking up each slot's error.
 * Rice, C. W., and Kellogg, E. W. (1925). ["Notes on the development of a new
   type of hornless loud speaker."](https://scilit.com/publications/839599c196fd066ceb67158d62cea87e)
   *Transactions of the AIEE* 44. The moving-coil cone.
+* Western Electric. [300B data sheet](https://electori.co.jp/we/data/300b_datasheet.pdf):
+  a single triode's second and third harmonics at 36 working points.
 
 ### Earlier models and syntheses
 

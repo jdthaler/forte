@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="calliope">
+<body data-instrument="calliope" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,23 +58,27 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Steam">
-          <div class="card-head"><h2>The boiler and the whistles</h2><span class="muted" id="steam-read">play a key</span></div>
+          <div class="card-head"><h2>The boiler and the whistles</h2><span class="plain-line">fire, water, steam, whistles</span><span class="muted" id="steam-read">play a key</span></div>
           <canvas id="steam"></canvas>
           <div class="caption">The fire makes steam in the boiler; the reducing valve lets it down to the manifold, and each key lifts a valve under its whistle. The bells are drawn to scale, blue while cold and copper once the steam has warmed them; press one to sound it and see it cut through.</div>
         </div>
         <div class="card" data-view="Pressures">
-          <div class="card-head"><h2>The pressures</h2><span class="muted" id="press-read"></span></div>
+          <div class="card-head"><h2>The pressures</h2><span class="plain-line">play a lot and the steam runs down</span><span class="muted" id="press-read"></span></div>
           <canvas id="pressures"></canvas>
           <div class="legend"><span><i style="background:#e58a6a"></i>boiler (psi)</span><span><i style="background:var(--accent)"></i>manifold</span><span><i style="background:#9fb4c8"></i>the valve’s setting</span><span><i style="background:var(--accent-2)"></i>steam drawn (kg/s, right)</span><span><i style="background:#f0a040"></i>steam the fire makes</span></div>
+          <div class="legend plain"><span><i style="background:#e58a6a"></i>in the boiler</span><span><i style="background:var(--accent)"></i>at the whistles</span><span><i style="background:var(--accent-2)"></i>steam used</span><span><i style="background:#f0a040"></i>steam made</span></div>
           <div class="caption">The last ten seconds. The reducing valve gives a little as the whistles draw; a chord that draws more than the fire makes runs the boiler down, and once the boiler has no pressure to spare the manifold sags with it.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform data-view="Whistle">
-          <div class="card-head"><h2>A whistle, cut through <b id="bell-key">C5</b></h2><span class="muted" id="bell-read"></span></div>
+          <div class="card-head"><h2>A whistle, cut through <b id="bell-key">C5</b></h2><span class="plain-line">a kettle’s whistle, but bigger</span><span class="muted" id="bell-read"></span></div>
           <canvas id="bell"></canvas>
-          <div class="readout" id="bell-info"></div>
-          <div class="caption">Steam leaves the slit round the cup as a thin sheet, crosses the cut-up and strikes the bell’s lip, which is open all round; the bell above is a tube stopped at the top. Its pitch is set by the speed of sound in what it holds: steam, once its wall is hot, and mostly air while it is cold.</div>
+          <div class="caption">Steam leaves the slit round the cup as a thin sheet, crosses the cut-up and strikes the bell’s lip, which is open all round; the bell above is a tube stopped at the top. Its pitch is set by the speed of sound in what it holds, a mix of steam and the air the jet drags in. Steam condenses on a cold wall, so there is more of it as the wall warms, and the note climbs.</div>
+          <div class="details">
+            <h3>The whistle</h3>
+            <div class="facts" id="bell-info"></div>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted" id="spec-read">live output · markers: the bell’s modes</span></div>

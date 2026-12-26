@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/quantum/>
 With **Coherent restrike** on, striking a key again while its packet still rings sends a second,
 phase-locked pulse into the same atom, and the two pulses interfere (Ramsey fringes; see below).
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Square well, revivals on the beat | a particle in a box: the note dissolves, then comes back by itself, in time |
+| Morse molecule: octave echoes at T_rev/4 | a vibrating molecule: the echoes between the beats are an octave up |
+| Rydberg atom: revivals and a super-revival (C3) | an electron far from its atom: play near C3 and hear the note flutter, blur and come back |
+| Bouncing atom on a mirror | an atom bouncing on a mirror under gravity |
+| Harmonic oscillator: never dephases | a particle on a perfect spring never spreads out: one steady tone, to compare |
+| Dotted-eighth echoes at 120 BPM | its echoes set to 120 beats a minute: play in time with them |
+| Fixed n̄: chords revive in polyrhythm | hold a chord: each note comes back at its own speed |
+| Dephasing: no way back | a world that keeps disturbing it: almost nothing of the note returns |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The state.** A short pump pulse excites a band of levels around n̄:
@@ -41,13 +58,13 @@ the packet starts at the inner wall: the box wall at x = 0, a molecule's
 compressed bond, the electron at the nucleus. The bouncer is dropped from
 rest at its top. The sum is exact: no time stepping, no PDE.
 
-**What you hear: a detector on the dipole.** For each pair of levels the
+**What you hear: a detector on the packet.** For each pair of levels the
 dipole has a Bohr line:
 
   ⟨x⟩(t) − x̄ = Σ_{m<n} 2 c_m cₙ x_mn cos(ω_mn t),  ω_mn = (Eₙ − E_m)/ħ.
 
 The *Detector* knob picks what you listen to, and each choice is a real way
-of picking up an oscillating dipole:
+of picking up an oscillating dipole, or of feeling the packet arrive:
 
 * **Electrode** (near field): ⟨x⟩ itself, AC-coupled. It measures the dipole
   relative to where the pump found the atom, so it starts from zero.
@@ -57,7 +74,19 @@ of picking up an oscillating dipole:
   (Larmor). Weighted by frequency², this is literally what the packet would
   sound like if you could hear its radiation.
 
-Each derivative tilts the spectrum by +6 dB/octave. In the box the dipole is a
+* **One wall** of the box: the packet's push on it, as a pressure gauge set in
+  the wall would read. The force on a hard wall is (ħ²/2m)|∂ψ/∂x|² there, and
+  the box's φₙ has a slope ∝ n at its wall, so every pair counts, with
+
+    F_mn ∝ m n
+
+  The push of the two walls together is what turns the packet round, m⟨ẍ⟩: the
+  antenna's signal. One wall alone is hit once a bounce, not twice in opposite
+  directions, so it has the even harmonics that the antenna's symmetry cancels.
+  The other wells have one hard wall (the bouncer's mirror, whose push less the
+  atom's weight is again m⟨ẍ⟩) or none, so there it reads as the antenna does.
+
+The first three are the dipole and its derivatives. Each derivative tilts the spectrum by +6 dB/octave. In the box the dipole is a
 triangle wave (harmonics ∝ 1/k²), so the antenna hears an impulse train with
 flat odd harmonics. The pump bandwidth band-limits that train: the k-th
 harmonic needs pairs n, n+k that are both populated, and their overlap is
@@ -140,7 +169,8 @@ unless noted):
   into the inner wall and lingers outside (+2 dB at η = 0.9). The asymmetric
   motion has all harmonics, so the octave appears at T_rev/4. Fractional revivals of
   vibrational packets are seen in pump–probe experiments on diatomics
-  (e.g. Br₂: Vrakking, Villeneuve & Stolow 1996). The matrix elements are
+  (e.g. Br₂: Vrakking, Villeneuve & Stolow 1996, with a period of 300 fs and
+  T_rev = 16 ps, 53 periods, which is what the Bromine preset has). The matrix elements are
   checked against a finite-difference diagonalisation, to 2·10⁻⁴.
 * **Hydrogen Rydberg packet.** Radial packets with l = 1 (one-photon
   excitation from an s state, as in Yeazell, Mallalieu & Stroud 1990).
@@ -182,22 +212,35 @@ processes act on the density matrix ρ_mn:
   1/T_q: the packet is quenched (ionised). The sustain pedal holds it off.
 * **Pure dephasing Γ_φ = 1/T_φ**: phase noise on the classical motion. To
   leading order in σₙ/n̄, any noisy parameter of the well (its width, its
-  depth, a stray field) shifts the levels linearly in n,
-  δEₙ ≈ ħξ(t)(n − n̄). For white noise this is the Lindblad operator √(2Γ_φ) n̂
+  depth, a stray field across a lopsided well) shifts the levels linearly in n,
+  δEₙ ≈ ħξ(t)(n − n̄). (A uniform field shifts level n by its strength times
+  ⟨x⟩ₙ, which in the box and the harmonic well is the same for every n: there
+  it dephases nothing.) For white noise this is the Lindblad operator √(2Γ_φ) n̂
   (Lindblad 1976; Gorini, Kossakowski & Sudarshan 1976), and the coherences decay as
 
     ρ_mn ∝ e^(−Γ_φ (m−n)² t).
 
-  The k-th harmonic dies k² times faster than the fundamental. Since a
-  q-copy fractional revival lives on the Δn = q coherences, dephasing
-  **erases the fine fractional revivals first, then the half revival, then
-  the full one**. The attack, which is over in t_coll ≪ T_φ, is untouched.
-  This is the difference between the reversible collapse (the quantised
-  analogue of an inhomogeneous T₂*, undone by the revival like a spin echo,
-  Hahn 1950) and irreversible decoherence (Zeh 1970; Zurek 1981; Joos & Zeh
-  1985). The tests check e^(−T_rev/T_φ) for the
-  fundamental at the revival, < 10⁻⁶ for the 3rd harmonic, and a 97 %
-  intact attack.
+  The k-th harmonic dies k² times faster than the fundamental. Its lines are
+  2k/T_rev apart, so it first comes back whole at T_rev/2k, with
+  e^(−kΓ_φT_rev/2) of itself left. So dephasing **erases the finest fractional
+  revivals first, and the half revival outlasts all the rest**. The half
+  revival is one whole copy, and early: it keeps e^(−Γ_φT_rev/2) of its
+  fundamental. The full revival, twice as late, keeps only e^(−Γ_φT_rev), as
+  much as the octave at T_rev/4 does, and the twelfth at T_rev/6 e^(−3Γ_φT_rev/2).
+  In the Morse well at Γ_φ = 1.5 s⁻¹ (C4, T_rev = 1.33 s) the echoes are 26 dB
+  down at T_rev/6, 17 at T_rev/4, 11 at T_rev/2 and 19 at T_rev, against the
+  same note without dephasing.
+
+  The attack stays nearly as loud, but is duller: harmonic k collapses only k
+  times faster than the fundamental, in t_coll/k, and by then dephasing has left
+  e^(−kΓ_φt_coll) of it. On the default C4 at Γ_φ = 3 s⁻¹ the first 20 ms are 1 dB
+  down in all, the third harmonic 2 dB and the fifth 5 dB; with the mod wheel
+  full (10 s⁻¹) the fifth loses 15 dB and the whole 2 dB.
+
+  The collapse is reversible (the quantised analogue of an inhomogeneous T₂*,
+  undone by the revival like a spin echo, Hahn 1950); dephasing is not: it is
+  decoherence (Zeh 1970; Zurek 1981; Joos & Zeh 1985). The tests check each harmonic at the sixth, the quarter, the half and
+  the full revival, and in the attack, against these closed forms.
 
 **Press: the pump held on.** Pressing into a held key (aftertouch, or a Seaboard's Press: past half
 way, as on Forte's other struck instruments) keeps the pump on, as a weak drive with a line on each
@@ -249,7 +292,7 @@ any other. What you hear depends on where the first packet is when the second pu
   collapsed. Then the second pulse writes fringes across the levels, |1 + ρe^(−iδₙT)|², and the
   note's timbre and its later revivals change with the delay to a fraction of a period. A player's
   hand is not that precise, so from the keys this sounds like a restrike that changes colour each
-  time; a sequencer that puts its notes on the sample (the plugins do) gets the same fringe every time.
+  time; notes that start exactly on the sample would get the same fringe every time.
 
 Averaged over the phase φ the cross terms vanish and the restrike is two incoherent packets again
 (the tests check this sample for sample, in four wells and at delays off any revival). Pure dephasing destroys
@@ -278,14 +321,11 @@ first. 24 such voices struck together each keep their 125 strongest lines
 (91 % of their power).
 
 **In C++** (`native/instruments/quantum`): the engine and the model, run as
-WebAssembly on this page and as plugins (CLAP, VST3, AU and a standalone
-app), where the Space pedal is the damper on CC64 and the mod wheel is the
-dephasing rate. The page's packets and the views' eigenfunctions come from
-the same C++. Each key's packet is built on a worker thread in the plugins,
-for the knobs as they are, and on the page by its WebAssembly model, which
-sends it with the note. The C++ was ported from the JavaScript this page
-first ran, with V8's own `sin`, `cos`, `exp` and `pow`, and played it bit for
-bit, packets, revivals and the pair budget included.
+WebAssembly on this page. The page's packets and the views' eigenfunctions
+come from the same C++. Each key's packet is built by the page's WebAssembly
+model, which sends it with the note. The C++ was ported from the JavaScript
+this page first ran, with V8's own `sin`, `cos`, `exp` and `pow`, and played
+it bit for bit, packets, revivals and the pair budget included.
 
 ## What to listen for
 
@@ -304,8 +344,8 @@ bit, packets, revivals and the pair budget included.
 4. **A Rydberg atom** (hydrogen, n̄ = 44, electrode, C3). A 4.5 Hz flutter of
    revivals (T_rev = 224 ms) that blurs as the cubic term acts, and comes
    back sharp around T_sr/6 = 1.2 s and 2.5 s.
-5. **The same phrase, coherent, then dephased** (T_φ = 0.3 s). Identical
-   attacks; in the second half nothing comes back.
+5. **The same phrase, coherent, then dephased** (T_φ = 0.3 s). The dephased
+   attacks are nearly as loud, and duller; almost nothing comes back.
 6. **A chord at fixed n̄ = 150**: C–E–G–C revive at rates 4 : 5 : 6 : 8 (the
    top C twice as often as the bottom one).
 7. **Level spread**: σₙ = 0.6 (three levels: a slow beating chord of Bohr
@@ -338,7 +378,7 @@ quantum/src/quantum-waves.js           the views' grid for each well around the 
 quantum/src/quantum-wasm.js            the C++ engine and model as WebAssembly (quantum/wasm/quantum.wasm)
 native/instruments/quantum/            the C++: spectra, matrix elements, packets, time scales, eigenfunctions
                                        (Numerov / closed forms) and the engine (plugins and WebAssembly)
-test/quantum-tests.mjs                 node test/quantum-tests.mjs (46 tests, ~30 s)
+test/quantum-tests.mjs                 node test/quantum-tests.mjs (48 tests, ~30 s)
 tools/render-quantum.mjs               node tools/render-quantum.mjs → examples/quantum/
 ```
 
@@ -363,9 +403,13 @@ tools/render-quantum.mjs               node tools/render-quantum.mjs → example
   them to dephasing, which still decays each coherence as e^(−Γ_φ(m−n)²t); a drive locked to the
   pump's clock alone would also feed new coherence into a dephased packet. Its swell below the
   press's level is the servo's 0.1 s, not a time the well sets.
-* **T₁** removes population uniformly. A real radiative *cascade* (n → n−1)
-  would lower n̄ and glide the pitch. Here the decay goes to states outside
-  the band, as it mostly does for low-l Rydberg states.
+* **T₁** removes population uniformly. Here the decay goes to states outside
+  the band, as it mostly does for low-l Rydberg states. A real radiative
+  *cascade* (n → n−1) would do something else: it would spoil the revivals long
+  before the pitch moved. A photon moves the pitch by about one part in n̄ (12 ¢ at
+  n̄ = 147, in the box), but it comes at a moment that nothing fixes, and the phases
+  that should line up at a revival depend on that moment. At R photons a
+  second a revival at time t keeps only e^(−Rt) of itself.
 * **Dephasing** is white, Markovian and linear in n (the leading order of
   any parametric noise). Coloured noise would make the decay non-exponential.
 * **The electrode** is AC-coupled by a 60 ms raised-cosine fade of the

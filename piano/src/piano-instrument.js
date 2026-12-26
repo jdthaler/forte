@@ -15,7 +15,17 @@ export const INSTRUMENT = {
   id: 'piano',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
-  keep: ['volume', 'room', 'venue', 'soundboard', 'velocity', 'maxFreq', ...TUNING_KEEP], // kept when a preset is chosen
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Concert grand (steel wire)',
+    'Felt piano: soft hammers, close and quiet',
+    'Hammered dulcimer: light, hard hammers, no damping',
+    'Ribbon struck face-on: nearly harmonic',
+    'Ribbon, twisted by an off-centre strike',
+    'Ribbon, edge-on (hard axis)',
+    'Hammer at the middle: odd partials only',
+    'Ribbons heard only by their twist',
+  ],
+  keep: ['volume', 'room', 'venue', 'soundboard', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],      // MIDI keys: A0–C8
   lift: 'how fast the damper falls: a slow lift leaves a longer tail, a fast one stops the string sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   mpe: { bend: 1, way: 'up', slide: { param: 'strikePos', max: 0.04 } }, // MPE: a note's own bend tightens its strings (up only, a semitone at most); its slide moves its hammer towards the agraffe, at the strike
@@ -27,6 +37,8 @@ export const INSTRUMENT = {
   controllers: { 67: 'unaCorda' }, // MIDI CC67, the soft pedal: on at 64 and above
   // noteOn's velocity is the hammer's speed in m/s; MIDI velocity / 127 → 0.25 … 6 m/s
   midiVelocity: hammerSpeed,
+  main: ['material', 'shape', 'offset', 'roll', 'strikePos', 'hardness'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['sympathy', 'damper', 'bridge', 'soundboard', 'gauge', 'unisonDetune'], // those Basic adds
   faders: ['damper', 'sympathy', 'soundboard', 'hardness', 'strikePos'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/piano), built as WebAssembly. A note may
   // offer it its key's voice data, packed by the model on the page's thread (main.js); without

@@ -62,7 +62,7 @@ inline const ParamInfo kParams[p::count] = {
   {"figure", "Figure", "Figure", ParamKind::choice, 0, 9, 2, 1, false, true, kChoices_figure, 10, nullptr, 0, kKeys_figure},
   {"shift", "Bow shift along the edge", "Figure", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_shift, 2},
   {"finger", "Finger on a node", "Figure", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
-  {"force", "Bow force (× threshold)", "Bow", ParamKind::continuous, 0.5, 30, 2.5, 0, true, true, nullptr, 0, kFormat_force, 1},
+  {"force", "Bow force (× threshold)", "Bow", ParamKind::continuous, 0.5, 30, 2.8, 0, true, true, nullptr, 0, kFormat_force, 1},
   {"speed", "Bow speed", "Bow", ParamKind::continuous, 0.02, 1, 0.1, 0, true, true, nullptr, 0, kFormat_speed, 1},
   {"rosin", "Rosin", "Bow", ParamKind::continuous, 0, 1, 0.6, 0.01, false, false, nullptr, 0, kFormat_rosin, 1},
   {"material", "Material", "Plate", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_material, 4, nullptr, 0, kKeys_material},
@@ -98,56 +98,56 @@ inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
 inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::figure, 1}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::figure, 0}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::figure, 3}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::figure, 5}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::figure, 5}, {p::force, 2.6}};
 inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::figure, 4}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::figure, 7}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::figure, 6}};
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::figure, 8}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::figure, 9}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::figure, 1}, {p::force, 4}, {p::rosin, 1}, {p::ring, 0.8}, {p::hand, 0.15}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::material, 1}, {p::thickness, 3}, {p::force, 3.8}, {p::ring, 3}, {p::hand, 2.5}, {p::rosin, 0.9}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::rosin, 0.05}, {p::force, 4}, {p::speed, 0.25}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::material, 2}, {p::figure, 6}, {p::force, 12}, {p::ring, 8}, {p::hand, 3}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::material, 3}, {p::thickness, 0.6}, {p::figure, 3}, {p::force, 6}, {p::rosin, 0.9}, {p::ring, 0.6}, {p::hand, 0.15}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::material, 3}, {p::hold, 1}, {p::finger, 0}, {p::force, 3.5}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::force, 2}, {p::ring, 2}, {p::hand, 2}, {p::speed, 0.12}, {p::rosin, 0.4}};
-inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::material, 1}, {p::thickness, 2.5}, {p::ring, 4}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::figure, 9}, {p::force, 2.4}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::figure, 1}, {p::force, 4.4}, {p::rosin, 1}, {p::ring, 0.8}, {p::hand, 0.15}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::material, 1}, {p::thickness, 3}, {p::force, 4.2}, {p::ring, 3}, {p::hand, 2.5}, {p::rosin, 0.9}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::rosin, 0.05}, {p::force, 4.4}, {p::speed, 0.25}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::material, 2}, {p::figure, 6}, {p::force, 13}, {p::ring, 8}, {p::hand, 3}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::material, 3}, {p::thickness, 0.6}, {p::figure, 3}, {p::force, 6.6}, {p::rosin, 0.9}, {p::ring, 0.6}, {p::hand, 0.15}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::material, 3}, {p::hold, 1}, {p::finger, 0}, {p::force, 3.9}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::force, 2.2}, {p::ring, 2}, {p::hand, 2}, {p::speed, 0.12}, {p::rosin, 0.4}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::material, 1}, {p::thickness, 2.5}, {p::ring, 4}, {p::force, 4.4}};
 inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::figure, 4}, {p::material, 1}, {p::thickness, 2.5}, {p::ring, 2.5}};
-inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::material, 2}, {p::thickness, 0.8}, {p::ring, 3}, {p::hand, 1.5}, {p::force, 4}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::material, 2}, {p::thickness, 0.8}, {p::ring, 3}, {p::hand, 1.5}, {p::force, 4.4}};
 inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::figure, 7}, {p::material, 3}, {p::thickness, 1}, {p::speed, 0.15}, {p::ring, 2}, {p::hand, 1}};
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::hold, 1}};
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::material, 1}, {p::figure, 1}, {p::hold, 1}, {p::thickness, 2}, {p::speed, 0.08}, {p::ring, 2.5}, {p::hand, 1}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::hold, 1}, {p::figure, 8}, {p::material, 1}};
-inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::ring, 0.2}, {p::force, 3.5}, {p::hand, 0.05}, {p::speed, 0.12}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::material, 1}, {p::thickness, 2.5}, {p::figure, 4}, {p::ring, 8}, {p::hand, 3}, {p::force, 6}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::ring, 0.2}, {p::force, 3.9}, {p::hand, 0.05}, {p::speed, 0.12}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::material, 1}, {p::thickness, 2.5}, {p::figure, 4}, {p::ring, 8}, {p::hand, 3}, {p::force, 4}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::shift, 0.7}};
-inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::force, 1.5}, {p::speed, 0.08}};
-inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::figure, 6}, {p::force, 5}, {p::rosin, 1}, {p::ring, 0.8}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::force, 1.7}, {p::speed, 0.08}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::figure, 6}, {p::force, 5.5}, {p::rosin, 1}, {p::ring, 0.8}};
 inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::force, 30}, {p::speed, 0.07}};
 inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::finger, 0}};
-inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::figure, 9}, {p::finger, 0}, {p::force, 8}};
-inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::force, 12}};
-inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::figure, 9}, {p::finger, 0}, {p::force, 4}, {p::ring, 2}, {p::hand, 1}};
-inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::force, 28}, {p::finger, 0}, {p::shift, 0.4}, {p::rosin, 1}, {p::speed, 0.06}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::figure, 9}, {p::finger, 0}, {p::force, 8.8}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::force, 13.2}};
+inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::figure, 9}, {p::finger, 0}, {p::force, 4.4}, {p::ring, 2}, {p::hand, 1}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::force, 30}, {p::finger, 0}, {p::shift, 0.4}, {p::rosin, 1}, {p::speed, 0.06}};
 inline const Preset kPresets[] = {
   {"The diagonals", kPreset0, 1},
   {"The cross", kPreset1, 2},
   {"One line through the clamp: the lowest of all", kPreset2, 2},
   {"A line and two arcs", kPreset3, 2},
-  {"Three lines: an octave and a twelfth ring along", kPreset4, 2},
+  {"Three lines: an octave and a twelfth ring along", kPreset4, 3},
   {"Four arcs round the corners: the purest", kPreset5, 2},
   {"A cross between corner arcs", kPreset6, 2},
   {"The star", kPreset7, 2},
   {"A ring", kPreset8, 2},
-  {"A cross with an X in each quarter: the busiest", kPreset9, 2},
+  {"A cross with an X in each quarter: the busiest", kPreset9, 3},
   {"Quick, even cross: for tunes", kPreset10, 6},
   {"Glass pad: swells in and rings on", kPreset11, 7},
   {"Loud, glassy lead: a fast bow, hardly any rosin", kPreset12, 4},
   {"Steel clangs: tap the keys, let the plates ring", kPreset13, 6},
-  {"Thin aluminium, quick bow: speaks at once", kPreset14, 8},
+  {"Thin aluminium, firm bow: speaks at once", kPreset14, 8},
   {"Two figures at once: free aluminium, no finger", kPreset15, 5},
-  {"A long slow bow: the figure swells in", kPreset16, 6},
-  {"Glass plate (Chladni’s)", kPreset17, 4},
+  {"A long, light bow: the figure swells in", kPreset16, 6},
+  {"Glass plate (Chladni’s)", kPreset17, 5},
   {"Four arcs round the corners, on glass", kPreset18, 5},
   {"Thin steel, ringing", kPreset19, 6},
   {"A cross between corner arcs, on aluminium", kPreset20, 7},

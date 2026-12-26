@@ -17,7 +17,7 @@
 namespace forte::harpsichord {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { build, manual, coupler, front8, back8, four, lute, buff, hooks, material, stiff, overlap, stagger, xFront, xBack, xFour, jackLine, xLute, detune, loss, damper, sympathy, fmax, kc, side, fullRange, soundboard, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { build, manual, coupler, front8, back8, four, lute, buff, hooks, material, stiff, overlap, stagger, xFront, xBack, xFour, jackLine, xLute, detune, loss, damper, sympathy, kc, side, fullRange, soundboard, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -40,9 +40,8 @@ inline const FormatSegment kFormat_jackLine[] = {{-0.5, "", " mm", 1, 0, 0, fals
 inline const FormatSegment kFormat_xLute[] = {{9.999999999999998, "", " mm", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " mm", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_loss[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_damper[] = {{kNoLimit, "× ", " √(Tμ)", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_damper[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_sympathy[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_fmax[] = {{kNoLimit, "", " kHz", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_side[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
@@ -79,19 +78,18 @@ inline const ParamInfo kParams[p::count] = {
   {"buff", "Buff stop (back 8′)", "Registration", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"hooks", "Arpichordium (bass hooks)", "Registration", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"material", "Plectrum", "Plectra", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_material, 2, nullptr, 0, kKeys_material},
-  {"stiff", "Voicing: stiffness at the tip", "Plectra", ParamKind::continuous, 600, 5000, 2500, 0, true, false, nullptr, 0, kFormat_stiff, 1},
+  {"stiff", "Voicing: stiffness at the tip", "Plectra", ParamKind::continuous, 250, 2500, 1000, 0, true, false, nullptr, 0, kFormat_stiff, 1},
   {"overlap", "Overlap past the string", "Plectra", ParamKind::continuous, 0.2, 1, 0.6, 0.05, false, false, nullptr, 0, kFormat_overlap, 1},
   {"stagger", "Stagger between rows", "Plectra", ParamKind::continuous, 0, 2, 0.5, 0.05, false, false, nullptr, 0, kFormat_stagger, 1},
-  {"xFront", "Front 8′ from the nut", "Plucking points (at c²)", ParamKind::continuous, 10, 180, 40, 1, false, false, nullptr, 0, kFormat_xFront, 1},
-  {"xBack", "Back 8′ from the nut", "Plucking points (at c²)", ParamKind::continuous, 10, 180, 62, 1, false, false, nullptr, 0, kFormat_xBack, 1},
-  {"xFour", "4′ from its nut", "Plucking points (at c²)", ParamKind::continuous, 10, 80, 45, 1, false, false, nullptr, 0, kFormat_xFour, 1},
+  {"xFront", "Front 8′ from the nut", "Plucking points (at c²)", ParamKind::continuous, 10, 180, 80, 1, false, false, nullptr, 0, kFormat_xFront, 1},
+  {"xBack", "Back 8′ from the nut", "Plucking points (at c²)", ParamKind::continuous, 10, 180, 105, 1, false, false, nullptr, 0, kFormat_xBack, 1},
+  {"xFour", "4′ from its nut", "Plucking points (at c²)", ParamKind::continuous, 10, 80, 63, 1, false, false, nullptr, 0, kFormat_xFour, 1},
   {"jackLine", "Jack line moved (virginal)", "Plucking points (at c²)", ParamKind::continuous, -120, 120, 0, 1, false, false, nullptr, 0, kFormat_jackLine, 3},
-  {"xLute", "Lute row from the nut", "Plucking points (at c²)", ParamKind::continuous, 4, 40, 12, 1, false, false, nullptr, 0, kFormat_xLute, 2},
+  {"xLute", "Lute row from the nut", "Plucking points (at c²)", ParamKind::continuous, 4, 40, 24, 1, false, false, nullptr, 0, kFormat_xLute, 2},
   {"detune", "Unison spread (front vs back 8′)", "Strings and soundboard", ParamKind::continuous, 0, 8, 1.5, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
   {"loss", "String losses (air and wire)", "Strings and soundboard", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
   {"damper", "Damper felt", "Strings and soundboard", ParamKind::continuous, 0.1, 4, 1, 0, true, false, nullptr, 0, kFormat_damper, 1},
   {"sympathy", "Sympathetic resonance", "Strings and soundboard", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
-  {"fmax", "Highest partial", "Strings and soundboard", ParamKind::continuous, 4, 16, 10, 0.5, false, false, nullptr, 0, kFormat_fmax, 1},
   {"kc", "Tension modulation (pitch glide)", "Strings and soundboard", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"side", "Sideways motion (two-stage decay)", "Strings and soundboard", ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kFormat_side, 2},
   {"fullRange", "Full range (A0–C8)", "Strings and soundboard", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
@@ -121,11 +119,11 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}, {p::coupler, 0}, {p::front8, 0}, {p::stiff, 1600}, {p::overlap, 0.5}, {p::pitch, 1}, {p::temperament, 5}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}, {p::coupler, 0}, {p::front8, 0}, {p::stiff, 640}, {p::overlap, 0.5}, {p::pitch, 1}, {p::temperament, 5}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::detune, 8}, {p::loss, 0.4}, {p::damper, 0.2}, {p::xFour, 80}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::front8, 0}, {p::lute, 1}, {p::buff, 1}, {p::soundboard, 0}, {p::stiff, 5000}, {p::overlap, 1}, {p::damper, 3}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::soundboard, 0}, {p::four, 1}, {p::detune, 4}, {p::loss, 0.5}, {p::stiff, 3500}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::buff, 1}, {p::stiff, 4500}, {p::overlap, 0.9}, {p::jackLine, 80}, {p::fullRange, 1}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::front8, 0}, {p::lute, 1}, {p::buff, 1}, {p::soundboard, 0}, {p::stiff, 2000}, {p::overlap, 1}, {p::damper, 3}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::soundboard, 0}, {p::four, 1}, {p::detune, 4}, {p::loss, 0.5}, {p::stiff, 1400}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::buff, 1}, {p::stiff, 1800}, {p::overlap, 0.9}, {p::jackLine, 80}, {p::fullRange, 1}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::coupler, 0}, {p::front8, 0}, {p::xBack, 170}, {p::loss, 0.3}, {p::damper, 0.1}, {p::sympathy, 0.8}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}};
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::back8, 0}};
@@ -137,14 +135,14 @@ inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::lute, 1}, {p::front8, 0}, {p::back8, 0}, {p::four, 1}};
 inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::back8, 0}, {p::front8, 0}, {p::four, 1}, {p::xFour, 20}};
 inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}};
-inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 1000}, {p::overlap, 0.35}};
-inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 4000}, {p::overlap, 0.9}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 400}, {p::overlap, 0.35}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stiff, 1600}, {p::overlap, 0.9}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::back8, 0}, {p::four, 1}, {p::material, 1}, {p::pitch, 1}, {p::temperament, 1}};
 inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::back8, 0}, {p::lute, 1}, {p::material, 1}, {p::pitch, 8}, {p::temperament, 1}};
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::front8, 0}, {p::xBack, 117}, {p::material, 1}, {p::temperament, 1}};
-inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::material, 1}, {p::stiff, 2000}, {p::pitch, 2}};
-inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::back8, 0}, {p::material, 1}, {p::stiff, 1400}, {p::overlap, 0.4}, {p::pitch, 2}};
-inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::material, 1}, {p::stiff, 4000}, {p::overlap, 0.8}, {p::pitch, 3}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::material, 1}, {p::stiff, 800}, {p::pitch, 2}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::manual, 1}, {p::back8, 0}, {p::material, 1}, {p::stiff, 560}, {p::overlap, 0.4}, {p::pitch, 2}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::material, 1}, {p::stiff, 1600}, {p::overlap, 0.8}, {p::pitch, 3}};
 inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::pitch, 1}, {p::temperament, 1}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}};
@@ -154,7 +152,7 @@ inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::jackLine, 35}, {p::material, 1}, {p::temperament, 1}};
 inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::hooks, 1}, {p::material, 1}, {p::pitch, 1}, {p::temperament, 1}};
 inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::hooks, 1}};
-inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::jackLine, -120}, {p::loss, 4}, {p::damper, 3}, {p::stiff, 3500}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::jackLine, -120}, {p::loss, 4}, {p::damper, 3}, {p::stiff, 1400}};
 inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}};
 inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::coupler, 0}, {p::front8, 0}, {p::pitch, 1}};
 inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::four, 1}};
@@ -166,7 +164,7 @@ inline const PresetValue kPreset42[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset43[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 8}};
 inline const PresetValue kPreset44[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::four, 1}, {p::stagger, 2}};
 inline const PresetValue kPreset45[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::soundboard, 0}};
-inline const PresetValue kPreset46[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::jackLine, 120}, {p::loss, 0.25}, {p::stiff, 2000}, {p::overlap, 0.7}, {p::side, 0}};
+inline const PresetValue kPreset46[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 1}, {p::jackLine, 120}, {p::loss, 0.25}, {p::stiff, 800}, {p::overlap, 0.7}, {p::side, 0}};
 inline const PresetValue kPreset47[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::coupler, 0}, {p::back8, 0}, {p::front8, 0}, {p::four, 1}, {p::xFour, 10}, {p::loss, 0.25}};
 inline const PresetValue kPreset48[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 2}, {p::hooks, 1}, {p::loss, 0.25}, {p::damper, 0.15}, {p::sympathy, 1}, {p::jackLine, -60}};
 inline const PresetValue kPreset49[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::build, 3}, {p::detune, 8}, {p::loss, 0.25}, {p::side, 1}, {p::damper, 0.1}, {p::four, 1}, {p::sympathy, 1}};
@@ -182,7 +180,7 @@ inline const Preset kPresets[] = {
   {"Front 8′ alone: plucked near the nut, bright", kPreset8, 5},
   {"Back 8′ alone: plucked further in, round", kPreset9, 5},
   {"4′ alone: its own strings, an octave up", kPreset10, 7},
-  {"Lute row: plucked 12 mm from the nut", kPreset11, 6},
+  {"Lute row: plucked 24 mm from the nut", kPreset11, 6},
   {"Buff stop: leather on the back 8′", kPreset12, 6},
   {"C. P. E. Bach, 1747: buffed 8′ with the 4′", kPreset13, 7},
   {"Lute row and 4′: nasal, with an octave above", kPreset14, 7},
@@ -243,9 +241,9 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 29, .compassHi = 89, .compass = p::fullRange, .space = Space::hold,
     .modWheel = -1, .modWheelMax = 0,
-    .slide = p::xFront, .slideMax = 15, .slideMin = 65,
+    .slide = p::xFront, .slideMax = 15, .slideMin = 145,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -2},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 1},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

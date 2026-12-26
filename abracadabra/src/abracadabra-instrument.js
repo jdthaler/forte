@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'abracadabra',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'ABRACADABRA-10 cm and a strongly coupled axion',
+    'A slow magnet: notes that charge up',
+    'At the CAST limit: lost in the SQUID’s noise',
+    'A meter-scale toroid at 5 T hears it',
+    'The S1 stream: a second line over the swells',
+    'The Coma cluster’s halo: a band of noise',
+    'Glass harmonica: a cold halo, a slow magnet',
+    'Wind that knows the key',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keep the magnets charged after the keys come up
@@ -24,6 +34,8 @@ export const INSTRUMENT = {
   aftertouch: 'its magnet’s field, up to twice: a stronger signal above the noise', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   glide: 'the Earth’s speed through the halo: a tiny Doppler shift', // what a note's own bend does
   lift: 'how fast the magnet ramps down: a slow lift over up to four times the ramp, a fast one in a quarter of it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['field', 'coupling', 'halo', 'stream', 'noise'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['readout', 'size', 'ramp', 'streamSpeed'], // those Basic adds
   faders: ['streamSpeed', 'stream', 'noise', 'coupling', 'halo'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/abracadabra), built as WebAssembly
   wasm: { name: 'AbracadabraWasmEngine', module: new URL('./abracadabra-wasm.js', import.meta.url).href, binary: new URL('../wasm/abracadabra.wasm', import.meta.url).href },

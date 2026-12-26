@@ -14,7 +14,9 @@ Then the plasma cooled enough for atoms to form (**recombination**), the light w
     title: 'Harmonics: the acoustic peaks',
     views: ['The waves', 'Spectrum'],
     play: [note('C3', { dur: 5 })],
-    text: `At recombination, waves that had just reached a crest or a trough are frozen at their strongest: the **sound horizon** picks out a fundamental and its harmonics. Those are the peaks of the microwave background’s power spectrum, measured by WMAP and Planck.
+    text: `At recombination, waves that had just reached a crest or a trough are frozen at their strongest: the **sound horizon** picks out a fundamental and, very nearly, its harmonics. Those are the peaks of the microwave background’s power spectrum, measured by WMAP and Planck: evenly spaced, each about a quarter of a step low. Here they are put on the whole numbers.
+
+The tone is the waves’ pattern in space, read through fast enough to make the note. The waves’ own swings are far slower: you hear them as each harmonic’s swell and fade.
 
 Watch each wave swing in *The waves*, the short ones faster, until recombination stops them. The sky view settles into spots about a degree across.`,
   },
@@ -38,11 +40,11 @@ Here, with much helium and hardly any baryons, the light meets few free electron
   },
   {
     title: 'Dark matter’s wells',
-    views: ['The universe', 'Spectrum'],
+    views: ['The waves', 'Spectrum'],
     preset: 'Baryons for dark matter: the third harmonic sinks',
     play: [chord('C3 G3', { dur: 4 }), { at: 4, set: { darkMatter: 0.45, baryons: 0.02237 } }, chord('C3 G3', { at: 4.1, dur: 4 })],
-    text: `**Dark matter** feels gravity but not the photons’ pressure, so it gathers into potential wells that stay while the plasma oscillates in them. With little dark matter, the universe is dominated by radiation for longer and its decaying wells drive every harmonic hard.
+    text: `**Dark matter** feels gravity but not the photons’ pressure, so it gathers into potential wells that stay while the plasma oscillates in them. With little dark matter, the universe is dominated by radiation for longer, and its decaying wells drive the lower harmonics harder.
 
-With much dark matter the wells stay, and the fundamental is quieter against the rest: the shape of the spectrum measures the dark matter.`,
+With much dark matter the wells stay, the even harmonics sink, and the tone is hollow: the shape of the spectrum measures the dark matter.`,
   },
 ]);

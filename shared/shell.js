@@ -13,17 +13,24 @@
 // Config: the instrument's descriptor (<slug>/src/<slug>-instrument.js: id, groups, presets, keep,
 // range, space, modWheel, wasm, noteData, chain), spread in, plus the page's own:
 //   id            instrument slug (its settings are kept in localStorage as forte/<id>/params/v1)
-//   groups        parameter groups: [{ title, open?, empty?, params: [{ id, label, min, max, def, step?, log?,
+//   groups        parameter groups: [{ title, open?, empty?, bank?, params: [{ id, label, min, max, def, step?, log?,
 //                 fmt?(v, P?), hint?, type?: 'select' | 'checkbox', options?: [[value, name]…], showIf?(P),
-//                 perform?, strip?, stops? }] }]   perform: true marks a control you'd play with (the plugins'
+//                 mainIf?(P), perform?, strip?, stops? }] }]   perform: true marks a control you'd play with (the plugins'
 //                 window shows those first); strip: true puts it in the page's strip right above the
-//                 keys, which keeps to the few that matter mid-phrase (volume, the computer keys'
-//                 velocity, a pedal): the rest stay in the Controls panel, in their groups; empty: what
-//                 the group says while showIf hides every one of its controls; stops: true (or stops(P), the
-//                 values the settings allow) on a slider that picks one of a few values clicks it into each,
-//                 on a scale that marks them
-//   presets       [{ name, p: { …overrides }, group? }]   (group: its heading in the menu, where there are
-//                 many; and your own, and links: shared/user-presets.js)
+//                 keys, which keeps to the few that matter mid-phrase (a pedal, a mute): the rest stay in the
+//                 Controls panel, in their groups; empty: what the group says while showIf hides every one of its
+//                 controls; bank: true, a row of like sliders (a manual's stops), which stand together in Minimal
+//                 and Basic too; stops: true (or stops(P), the values the settings allow) on a slider that picks
+//                 one of a few values clicks it into each, on a scale that marks them
+//   main          ids of Minimal's controls, which the page opens on, in order: those of the real instrument (its
+//                 stops, levers, pedals), then the few that most change its physics. With the volume, which is always
+//                 the first, and a control surface (the organ's drawbars), about one row on a desktop.
+//                 One with a mainIf(P) is among them only while that holds, and in Advanced always
+//   basic         ids of the controls Basic adds to those, in order: the next few, about another row. Advanced
+//                 has every control
+//   presets       [{ name, p: { …overrides }, group?, pedal? }]   (group: its heading in the menu, where there are
+//                 many; pedal: true, played with the pedal down: choosing it presses Sustain and the next one lets
+//                 it go; and your own, and links: shared/user-presets.js)
 //   keep          param ids kept when switching presets (e.g. ['volume', 'room'])
 //   range         [lowest MIDI key, highest MIDI key]   (default [36, 96])
 //   compass       { keys: [lo, hi], param }: a historical compass inside `range`, the keys that play
@@ -38,7 +45,7 @@
 //   chain         the output chain (shared/chain.js): { volume, room?, tone?, body?, … }
 //                 node → [tone low-pass] → [body] → master (+ room reverb) → limiter → speakers; analyser before the body
 //   midiVelocity(v)  a note's velocity (0..1, after the velocity curve) in the engine's units, for an
-//                 engine that wants its own (MIDI and the on-screen keys; the Combinations page does the same)
+//                 engine that wants its own (MIDI and the on-screen keys)
 //   keyVelocity   the velocity the computer keys play when there is no `velocity` parameter (0.75)
 //   console       { groups, defaults, get(P), put(values, P) }: state the page keeps in P in its own
 //                 shape (the organ's drawbars and switches, organ-params.js), and as plugin parameters
@@ -86,7 +93,7 @@ import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
 import { dress, faceOf } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
-import { createMoves, markSlider, movesGroup, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
+import { createMoves, markSlider, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
 
 const $ = (s) => document.querySelector(s);
@@ -348,18 +355,26 @@ export function createShell(cfg) {
   shell.activeKeys = () => [...new Set([...sounding.keys(), ...latched, ...sost.keys()])].sort((a, b) => a - b);
   // the pedal, down (true) or up (false), or where a continuous one stands, 0 … 1: an engine whose
   // dampers can rest part way takes that (native/core forte/damper.h); all else is on from half way
-  function setSustain(at) {
+  // kept: it stays down, as after a tap on its button, until the next one (presetPedal)
+  function setSustain(at, kept = false) {
     const on = at >= 0.5, turned = on !== shell.sustain;
     shell.pedal = +at; shell.sustain = on;
+    if (!on) byPreset = false;
     if (cfg.space === 'sustain') shell.post({ type: 'sustain', value: shell.pedal });
-    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); // the on-screen pedal and Latch follow
+    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal, kept } })); // the on-screen pedal follows
     if (!turned) return;
     const el = $('#hold');
     if (el) { el.textContent = on ? 'on' : 'off'; el.className = on ? 'on' : 'off'; }
     if (cfg.space === 'hold' && !on) { for (const k of latched) { shell.keys.set(k, false); shell.post({ type: 'noteOff', key: k }); cfg.onNoteOff?.(k); } latched.clear(); }
     cfg.onSustain?.(on);
   }
-  // Panic lets go of everything, the pedal (and Latch) included
+  // a preset played with the pedal down (pedal: true) presses it, and the next one chosen lets it go again
+  let byPreset = false;
+  function presetPedal(down) {
+    if (!cfg.space) return;
+    if (down) { setSustain(1, true); byPreset = true; } else if (byPreset) setSustain(0);
+  }
+  // Panic lets go of everything, the pedal included
   shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); moves.panic(); cfg.onPanic?.(); };
 
   // ---- computer keyboard -----------------------------------------------------
@@ -440,7 +455,7 @@ export function createShell(cfg) {
     startMIDI({ onMIDI, status: (t) => { if ($('#midi')) $('#midi').textContent = t; }, button: $('#midi-btn'), controllers: ccs });
   }
   const ccs = moves.map, ccLast = {}; // the descriptor's controllers, and the faders as the player has them
-  pageMIDI({ onMIDI, controllers: ccs }); // a song played from a MIDI file (shared/songs.js) plays it as a keyboard would
+  pageMIDI({ onMIDI, controllers: ccs }); // for what plays the page as a keyboard would (shared/fc300.js)
   // a volume pedal (CC7) moves the Volume control, as the mod wheel moves its control (shared/midi.js)
   const volumeP = cfg.chain?.volume && ALL.find((q) => q.id === cfg.chain.volume);
   if (volumeP) volumePedal((v) => shell.setParam(volumeP.id, pedalVolume(volumeP, v)));
@@ -532,13 +547,14 @@ export function createShell(cfg) {
     return true;
   };
   const groupNotes = [];
-  const slides = cfg.mpe?.slide?.choice; // the dropdown for what a slide moves: in MPE and faders (shared/moves.js)
+  const slides = cfg.mpe?.slide?.choice; // the dropdown for what a slide moves: in the MIDI panel, as Slide's (shared/moves.js)
   for (const g of cfg.groups) {
     if (g.params.every((p) => p.id === slides)) continue;
     const det = document.createElement('details');
     det.className = 'group'; det.open = g.open !== false;
     det.innerHTML = `<summary>${g.title}</summary>`;
     if (g.id) det.dataset.group = g.id;
+    if (g.bank) det.dataset.bank = '';
     // faces first, side by side, then the rest (the page's order, not the parameters')
     for (const p of [...g.params].sort((a, b) => !!faceOf(b) - !!faceOf(a))) {
       if (EXPRESSION_IDS.includes(p.id) && !responds(cfg, p.id)) continue; // a switch for what this instrument doesn't answer to (yet)
@@ -577,6 +593,10 @@ export function createShell(cfg) {
       // a face: the control drawn as the instrument has it (shared/faces.js), named without the
       // explanation; the whole label stays its accessible name
       const face = dress(wrap, p, input, { reset: () => shell.setParam(p.id, p.def), toSlider });
+      // the brackets that end a name, "Strike point (from centre)", in a span of their own: among the
+      // main controls it is Strike point (shared/layout.css), and the whole to a screen reader
+      const lab = wrap.dataset.face ? null : wrap.querySelector('label'), of = lab && GLOSS.exec(p.label);
+      if (of) { const gloss = document.createElement('span'); gloss.className = 'gloss'; gloss.textContent = of[2]; lab.replaceChildren(of[1], gloss); }
       if (p.hint) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = p.hint; wrap.appendChild(h); }
       det.appendChild(wrap);
       controls.set(p.id, { p, input, val, wrap, face });
@@ -590,9 +610,9 @@ export function createShell(cfg) {
     groupNotes.push([none, g.params.map((p) => p.id)]);
     $('#groups').appendChild(det);
   }
-  // what the faders and MPE move, where a MIDI keyboard can play the page (no iPhone or iPad browser has Web MIDI)
-  if (!host && navigator.requestMIDIAccess) $('#groups').appendChild(movesGroup(moves));
-  pageMoves(moves); // … and on a Seaboard's panel (shared/rise.js)
+  // Minimal's controls, the volume first, and those Basic adds (shared/layout.js shows them, in this order)
+  for (const [which, ids] of [['main', ['volume', ...(cfg.main ?? [])]], ['basic', cfg.basic ?? []]]) ids.forEach((id, i) => { const c = controls.get(id); if (c) c.wrap.dataset[which] = i; });
+  pageMoves(moves); // what the faders and MPE move, for the MIDI panel (shared/midi-panel.js, shared/rise.js)
   // one just chosen (or let go): the notes held let go of what the engine had of it
   document.addEventListener('forte-moves', (e) => { if (e.detail && moves.takes(e.detail)) notes.settle(e.detail); });
   qualityControl(); // the device's Quality, after the instrument's groups
@@ -662,7 +682,10 @@ export function createShell(cfg) {
     if (shell.base + 11 < LO || shell.base > HI - 12) shiftOctave(Math.min(Math.ceil(LO / 12) * 12, Math.max(LO, HI - 12)) - shell.base);
   };
   const refreshVisibility = () => {
-    for (const { p, wrap } of controls.values()) wrap.hidden = p.showIf ? !p.showIf(shell.P) : false;
+    for (const { p, wrap } of controls.values()) {
+      wrap.hidden = p.showIf ? !p.showIf(shell.P) : false;
+      if (p.mainIf) wrap.classList.toggle('more-only', !p.mainIf(shell.P));
+    }
     for (const c of controls.values()) if (typeof c.p.stops === 'function' && c.stops && restop(c)) refresh(c.p.id);
     for (const c of controls.values()) if (c.p.offers) offer(c);
     for (const [note, ids] of groupNotes) note.hidden = ids.some((id) => !controls.get(id)?.wrap.hidden);
@@ -671,10 +694,9 @@ export function createShell(cfg) {
     if (key !== listed) { listed = key; moves.tell(); }
   };
   let listed = '';
-  // a control moved: the menu names the preset the sound is now, or says Custom configuration, and
-  // with Morph on the top is the sound as it is (shared/user-presets.js, shared/morph.js), unless it
-  // was one a preset keeps as it was (the volume, the room: cfg.keep) and the chosen preset doesn't
-  // set it, as a volume pedal moves it
+  // a control moved: the menu names the preset the sound is now, or says Custom configuration
+  // (shared/user-presets.js), unless it was one a preset keeps as it was (the volume, the room:
+  // cfg.keep) and the chosen preset doesn't set it, as a volume pedal moves it
   const kept = new Set(cfg.keep ?? []);
   const unchoose = (ids) => {
     const ps = $('#preset');
@@ -709,8 +731,8 @@ export function createShell(cfg) {
   let lent = {};
   try { lent = JSON.parse(localStorage.getItem(LENT) || 'null') ?? {}; } catch { /* corrupt */ }
   const lend = (l) => { lent = l; try { if (Object.keys(l).length) localStorage.setItem(LENT, JSON.stringify(l)); else localStorage.removeItem(LENT); } catch { /* storage unavailable */ } };
-  shell.setAll = (np, { swap = false, lent: l = {} } = {}) => {
-    if (swap) lend(l); // a preset, or the defaults
+  shell.setAll = (np, { swap = false, lent: l = {}, pedal = false } = {}) => {
+    if (swap) { lend(l); presetPedal(pedal); } // a preset, or the defaults
     shell.P = structuredClone({ ...DEFAULTS, ...np });
     wheel = null; // the wheel starts from the preset's value
     moves.rest();
@@ -723,11 +745,11 @@ export function createShell(cfg) {
   if ($('#preset')) {
     const ps = $('#preset');
     ps.add(new Option('Custom configuration', '')); // the settings are no preset's (shared/user-presets.js)
-    ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i)));
+    ps.append(...presetOptions(cfg.presets || [], (pr, i) => new Option(pr.name, i), cfg.picks));
     ps.addEventListener('change', () => {
       if (ps.value === '') return;
-      const got = choosePreset(cfg, cfg.presets[+ps.value], shell.P, DEFAULTS, lent);
-      shell.setAll(got.P, { swap: true, lent: got.lent });
+      const pr = cfg.presets[+ps.value], got = choosePreset(cfg, pr, shell.P, DEFAULTS, lent);
+      shell.setAll(got.P, { swap: true, lent: got.lent, pedal: pr.pedal });
       unfocus(ps);
     });
   }
@@ -776,7 +798,7 @@ export function createShell(cfg) {
     pluginKeys(u);
   };
 
-  // ---- the Expression switches on a Seaboard's panel (shared/rise.js) ---------------------------
+  // ---- the Expression switches in the MIDI panel (shared/midi-panel.js) -------------------------
   // The panel asks for them ('forte-switches?') once it is up, and the shell answers with
   // 'forte-switches' ({ id: on } for each switch this instrument answers to), and again whenever
   // one changes, whatever changed it; the panel turns one with 'forte-switch' ({ id, on }), as its

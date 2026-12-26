@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="hydraulis">
+<body data-instrument="hydraulis" data-theme="wood">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,23 +58,27 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Cistern and pumps">
-          <div class="card-head"><h2>The cistern and the pumps</h2><span class="muted" id="cistern-read">play a key</span></div>
+          <div class="card-head"><h2>The cistern and the pumps</h2><span class="plain-line">water keeps the wind steady</span><span class="muted" id="cistern-read">play a key</span></div>
           <canvas id="cistern"></canvas>
           <div class="caption">The pumpers push air into the bronze bowl (the pnigeus) standing upside down in the water. The air pushes the water down inside and up outside: the difference in height is the wind. When the water inside reaches the rim, air bubbles out under it, so the bowl holds the wind up to that and no more.</div>
         </div>
         <div class="card" data-view="The wind">
-          <div class="card-head"><h2>The wind</h2><span class="muted" id="wind-read"></span></div>
+          <div class="card-head"><h2>The wind</h2><span class="plain-line">each stroke of the pump tops it up</span><span class="muted" id="wind-read"></span></div>
           <canvas id="wind"></canvas>
-          <div class="legend"><span><i style="background:var(--accent)"></i>wind (Pa)</span><span><i style="background:#9fb4c8"></i>full: the water at the rim</span><span><i style="background:var(--accent-2)"></i>pumped in (L/s, right)</span><span><i style="background:#e58a6a"></i>drawn by the pipes</span></div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>wind (Pa)</span><span><i style="background:#9fb4c8"></i>full</span><span><i style="background:var(--accent-2)"></i>pumped in</span><span><i style="background:#e58a6a"></i>drawn</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>push of the wind</span><span><i style="background:#9fb4c8"></i>full</span><span><i style="background:var(--accent-2)"></i>air pumped in</span><span><i style="background:#e58a6a"></i>air the pipes use</span></div>
           <div class="caption">The last eight seconds. Each stroke lifts the wind, and the water under the rim bounces on the air after it; a chord draws it down; when the pumpers fall behind it sags until they catch up.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform data-view="Pipes">
-          <div class="card-head"><h2>The pipes on their slides <b id="pipe-key">G4</b></h2><span class="muted" id="pipe-read"></span></div>
+          <div class="card-head"><h2>The pipes on their slides <b id="pipe-key">G4</b></h2><span class="plain-line">each key slides open a hole</span><span class="muted" id="pipe-read"></span></div>
           <canvas id="pipes"></canvas>
-          <div class="readout" id="pipe-info"></div>
           <div class="caption">The four ranks, one behind another, longest pipes at the left, drawn to scale. A key pushes its slide in under all four; the ranks whose stopcocks are open sound. Press a pipe to play its key; tap a rank’s name to open or shut its stopcock.</div>
+          <div class="details">
+            <h3>The ranks</h3>
+            <div class="facts" id="pipe-info"></div>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted" id="spec-read">live output · markers: the pipe’s modes</span></div>

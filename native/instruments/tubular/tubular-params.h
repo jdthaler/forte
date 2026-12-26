@@ -17,7 +17,7 @@
 namespace forte::tubular {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { material, diameter, wall, cap, eta, fullRange, hardness, mass, strike, speedMax, damp, pedalLock, distance, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { material, diameter, wall, cap, eta, fullRange, hardness, mass, strike, speedMax, damp, distance, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -28,7 +28,7 @@ inline const FormatSegment kFormat_diameter[] = {{kNoLimit, "", " mm", 1, 0, 1, 
 inline const FormatSegment kFormat_wall[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_cap[] = {{0.49999999999999994, "none: an open tube", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " g", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_eta[] = {{0.00005943215125325929, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00005949999999999999, "", "×10⁻⁵", 0, 5.9, 1, false, false, false, false}, {0.00009238489837543649, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00009249999999999997, "", "×10⁻⁵", 0, 9.2, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00010499999999999998, "", "×10⁻⁴", 10005.089645292499, -0.0031572934849899317, 1, false, false, false, false}, {0.00010666091885894322, "", "×10⁻⁴", 0, 1.1, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10005.089645292499, -0.0031572934849899317, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_hardness[] = {{299.99999999999994, "", " N at 1 mm (leather-wrapped)", 1, 0, 0, false, false, false, false}, {2999.9999999999995, "", " N at 1 mm (rawhide)", 1, 0, 0, false, false, false, false}, {14999.999999999998, "", " N at 1 mm (plastic)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " N at 1 mm (brass)", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_hardness[] = {{599.9999999999999, "", " N at 1 mm (leather-wrapped)", 1, 0, 0, false, false, false, false}, {5999.999999999999, "", " N at 1 mm (rawhide)", 1, 0, 0, false, false, false, false}, {14999.999999999998, "", " N at 1 mm (plastic)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " N at 1 mm (brass)", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_mass[] = {{kNoLimit, "", " g", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_strike[] = {{0.0024999999999999996, "the cap", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % down the tube", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_speedMax[] = {{kNoLimit, "", " m/s", 1, 0, 1, false, false, false, false}};
@@ -65,12 +65,11 @@ inline const ParamInfo kParams[p::count] = {
   {"cap", "Top cap", "Tubes", ParamKind::continuous, 0, 400, 120, 1, false, false, nullptr, 0, kFormat_cap, 2},
   {"eta", "Internal friction η", "Tubes", ParamKind::continuous, 0.00001, 0.003, 0.0001, 0, true, false, nullptr, 0, kFormat_eta, 9},
   {"fullRange", "Full range (A0–C8)", "Tubes", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"hardness", "Mallet face", "Mallet", ParamKind::continuous, 50, 50000, 1500, 0, true, true, nullptr, 0, kFormat_hardness, 4},
-  {"mass", "Mallet mass", "Mallet", ParamKind::continuous, 50, 600, 220, 1, false, false, nullptr, 0, kFormat_mass, 1},
+  {"hardness", "Mallet face", "Mallet", ParamKind::continuous, 50, 50000, 3000, 0, true, true, nullptr, 0, kFormat_hardness, 4},
+  {"mass", "Mallet mass", "Mallet", ParamKind::continuous, 50, 600, 150, 1, false, false, nullptr, 0, kFormat_mass, 1},
   {"strike", "Strike point", "Mallet", ParamKind::continuous, 0, 0.5, 0, 0.005, false, true, nullptr, 0, kFormat_strike, 2},
   {"speedMax", "Mallet speed at full velocity", "Mallet", ParamKind::continuous, 0.5, 6, 3, 0.1, false, false, nullptr, 0, kFormat_speedMax, 1},
   {"damp", "Damper felt", "Damper", ParamKind::continuous, 0.05, 3, 0.4, 0, true, false, nullptr, 0, kFormat_damp, 2},
-  {"pedalLock", "Pedal held down (nothing damped)", "Damper", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"distance", "Listening distance", "Listening", ParamKind::continuous, 0.5, 15, 3, 0, true, false, nullptr, 0, kFormat_distance, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
@@ -97,21 +96,21 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::pedalLock, 1}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::hardness, 300}, {p::mass, 600}, {p::speedMax, 6}, {p::pedalLock, 1}, {p::distance, 6}, {p::eta, 0.00003}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::diameter, 76}, {p::wall, 4}, {p::hardness, 1200}, {p::mass, 600}, {p::distance, 8}, {p::eta, 0.00005}, {p::pedalLock, 1}, {p::speedMax, 5}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::diameter, 76}, {p::wall, 1.5}, {p::hardness, 300}, {p::mass, 600}, {p::distance, 0.5}, {p::damp, 0.12}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::damp, 0.05}, {p::eta, 0.003}, {p::hardness, 4000}, {p::mass, 150}, {p::diameter, 30}, {p::distance, 1.5}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::material, 1}, {p::diameter, 20}, {p::wall, 0.7}, {p::hardness, 20000}, {p::mass, 50}, {p::cap, 20}, {p::distance, 0.6}, {p::fullRange, 1}, {p::speedMax, 0.7}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::hardness, 400}, {p::mass, 600}, {p::speedMax, 6}, {p::distance, 6}, {p::eta, 0.00003}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::diameter, 76}, {p::wall, 4}, {p::hardness, 1200}, {p::mass, 600}, {p::distance, 8}, {p::eta, 0.00005}, {p::speedMax, 5}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::diameter, 76}, {p::wall, 1.5}, {p::hardness, 300}, {p::mass, 600}, {p::speedMax, 5}, {p::distance, 0.5}, {p::damp, 0.12}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::damp, 0.05}, {p::eta, 0.003}, {p::hardness, 4000}, {p::speedMax, 5}, {p::diameter, 30}, {p::distance, 1.5}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::material, 1}, {p::diameter, 20}, {p::wall, 0.7}, {p::hardness, 20000}, {p::mass, 50}, {p::cap, 20}, {p::distance, 0.6}, {p::fullRange, 1}, {p::speedMax, 1.3}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::diameter, 25.4}, {p::wall, 1.2}, {p::cap, 50}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::diameter, 76}, {p::wall, 5}, {p::cap, 0}, {p::hardness, 12000}, {p::mass, 600}, {p::fullRange, 1}, {p::distance, 15}, {p::pedalLock, 1}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::diameter, 63.5}, {p::wall, 2}, {p::mass, 450}, {p::hardness, 1000}, {p::distance, 15}, {p::pedalLock, 1}, {p::venue, 3}, {p::room, 0.6}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::diameter, 31.8}, {p::wall, 1.2}, {p::hardness, 600}, {p::mass, 100}, {p::damp, 0.8}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::diameter, 45}, {p::wall, 1}, {p::cap, 60}, {p::hardness, 250}, {p::mass, 60}, {p::speedMax, 2}, {p::pedalLock, 1}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::diameter, 31.8}, {p::wall, 0.8}, {p::cap, 0}, {p::hardness, 3000}, {p::mass, 50}, {p::distance, 2}, {p::pedalLock, 1}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::hardness, 50000}, {p::mass, 450}, {p::speedMax, 0.8}, {p::pedalLock, 1}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::diameter, 76}, {p::wall, 5}, {p::cap, 0}, {p::hardness, 12000}, {p::mass, 600}, {p::speedMax, 1.5}, {p::fullRange, 1}, {p::distance, 15}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::diameter, 63.5}, {p::wall, 2}, {p::mass, 450}, {p::hardness, 1000}, {p::distance, 15}, {p::venue, 3}, {p::room, 0.6}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::diameter, 31.8}, {p::wall, 1.2}, {p::hardness, 600}, {p::mass, 100}, {p::speedMax, 5}, {p::damp, 0.8}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::diameter, 45}, {p::wall, 1}, {p::cap, 60}, {p::hardness, 250}, {p::mass, 60}, {p::speedMax, 3}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::diameter, 31.8}, {p::wall, 0.8}, {p::cap, 0}, {p::hardness, 3000}, {p::mass, 50}, {p::distance, 2}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::hardness, 50000}, {p::mass, 450}, {p::speedMax, 0.8}};
 inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::hardness, 9000}, {p::mass, 160}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::hardness, 150}, {p::mass, 300}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::hardness, 300}, {p::mass, 250}, {p::speedMax, 5}};
 inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::strike, 0.33}};
 inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::strike, 0.253}};
 inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::strike, 0.5}, {p::cap, 0}};
@@ -119,31 +118,31 @@ inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::material, 1}};
 inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::wall, 0.8}};
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::cap, 0}};
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::cap, 400}};
-inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::material, 1}, {p::diameter, 22}, {p::wall, 1.2}, {p::cap, 0}, {p::hardness, 8000}, {p::mass, 50}, {p::strike, 0.5}, {p::pedalLock, 1}, {p::distance, 1.5}, {p::fullRange, 1}, {p::speedMax, 0.9}};
-inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::material, 2}, {p::diameter, 48.3}, {p::wall, 4}, {p::cap, 0}, {p::hardness, 20000}, {p::mass, 100}, {p::speedMax, 0.6}, {p::pedalLock, 1}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::material, 1}, {p::diameter, 22}, {p::wall, 1.2}, {p::cap, 0}, {p::hardness, 8000}, {p::mass, 50}, {p::strike, 0.5}, {p::distance, 1.5}, {p::fullRange, 1}, {p::speedMax, 1.6}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::material, 2}, {p::diameter, 48.3}, {p::wall, 4}, {p::cap, 0}, {p::hardness, 20000}, {p::mass, 100}, {p::speedMax, 1}};
 inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::diameter, 20}, {p::wall, 1}, {p::cap, 40}, {p::mass, 120}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::diameter, 76}, {p::wall, 5}, {p::mass, 600}, {p::cap, 0}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::distance, 0.8}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::distance, 12}};
-inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::distance, 0.5}, {p::hardness, 50}, {p::mass, 600}, {p::speedMax, 6}};
-inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::material, 2}, {p::wall, 5}, {p::hardness, 700}, {p::mass, 500}, {p::distance, 15}, {p::pedalLock, 1}, {p::eta, 0.00001}, {p::cap, 300}, {p::speedMax, 6}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::distance, 0.5}, {p::hardness, 70}, {p::mass, 600}, {p::speedMax, 6}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::material, 2}, {p::diameter, 25}, {p::wall, 3}, {p::hardness, 2000}, {p::mass, 300}, {p::distance, 15}, {p::eta, 0.00001}, {p::cap, 400}, {p::speedMax, 6}};
 inline const Preset kPresets[] = {
   {"Orchestral chimes: brass tubes, rawhide mallet", kPreset0, 1},
-  {"Pedal down: every tube rings", kPreset1, 2},
-  {"Fog: a soft mallet and tubes that go on", kPreset2, 7},
-  {"Low tolling: three-inch tubes down to A0", kPreset3, 10},
-  {"Bass pipes: a big soft mallet, close up", kPreset4, 8},
+  {"Pedal down: every tube rings", kPreset1, 1},
+  {"Fog: a soft mallet and tubes that go on", kPreset2, 6},
+  {"Low tolling: three-inch tubes down to A0", kPreset3, 9},
+  {"Bass pipes: a big soft mallet, close up", kPreset4, 9},
   {"Clipped chimes: a dry part for a groove", kPreset5, 7},
   {"Fairy pipes: thin tubes, a tiny hard mallet", kPreset6, 10},
   {"One-inch tubes: a slender set", kPreset7, 4},
   {"Tower tubes, 1880s: thick walls, wooden hammers", kPreset8, 9},
-  {"Far-off bells for a witches’ sabbath", kPreset9, 10},
-  {"Church organ’s chimes: 1¼-inch brass tubes", kPreset10, 6},
-  {"Hall clock: thin tubes, soft hammers", kPreset11, 8},
-  {"Long door chime, 1938: two notes and a click", kPreset12, 8},
-  {"Struck with a claw hammer", kPreset13, 5},
+  {"Far-off bells for a witches’ sabbath", kPreset9, 9},
+  {"Church organ’s chimes: 1¼-inch brass tubes", kPreset10, 7},
+  {"Hall clock: thin tubes, soft hammers", kPreset11, 7},
+  {"Long door chime, 1938: two notes and a click", kPreset12, 7},
+  {"Struck with a claw hammer", kPreset13, 4},
   {"Plastic mallet: a brighter clang", kPreset14, 3},
-  {"Leather-wrapped mallet: the strike note alone", kPreset15, 3},
+  {"Leather-wrapped mallet: a dark boom under the note", kPreset15, 4},
   {"Struck a third of the way down: mode 6 silent", kPreset16, 2},
   {"Struck a quarter of the way down: no octave", kPreset17, 2},
   {"Struck midway: the strike note vanishes", kPreset18, 3},
@@ -151,8 +150,8 @@ inline const Preset kPresets[] = {
   {"Thin walls, 0.8 mm", kPreset20, 2},
   {"No cap: an open tube", kPreset21, 2},
   {"Heavy cap: the overtones lifted", kPreset22, 2},
-  {"Garden wind chimes: thin aluminium", kPreset23, 12},
-  {"Scaffold tubes hit with a hammer", kPreset24, 9},
+  {"Garden wind chimes: thin aluminium", kPreset23, 11},
+  {"Scaffold tubes hit with a hammer", kPreset24, 8},
   {"Slender tubes, 20 mm: small, clear and long", kPreset25, 5},
   {"Three-inch tubes: too fat for their note", kPreset26, 5},
   {"Close up: the player’s ears", kPreset27, 2},
@@ -181,7 +180,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 60, .compassHi = 77, .compass = p::fullRange, .space = Space::sustain,
     .modWheel = p::hardness, .modWheelMax = 50000,
-    .slide = p::hardness, .slideMax = 50000, .slideMin = 50,
+    .slide = p::hardness, .slideMax = 50000, .slideMin = 180,
     .controllers = kControllers, .controllerCount = 5,
     .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 7.5},
     .midiVelocity = midiVelocity, .create = create,

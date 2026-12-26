@@ -10,7 +10,37 @@ native/core + native/instruments/<slug>   C++: engines and models
         └── WebAssembly   loaded by the site's AudioWorklet, and called by its views
 ```
 
-Status: **steps 0–3 and 5 done** (the native setup, see [native/README.md](../native/README.md); every
+## Stashed
+
+The plugins and the Forte app are stashed (Jesse, 2026-12-26: "I would prefer to only have to
+think about the web interface for now"). What that means:
+
+- **No page offers them.** The front page's All Plugins, each page's ↓ Plugin and the lines about
+  plugins in the How it works notes are gone. The site names them only among its future directions.
+- **Nothing builds them by itself.** The `native` workflow builds the WebAssembly and tests the
+  engines on every pull request that changes them, but the plugins only when it is started by hand
+  from the Actions tab. `release-plugins` runs only by hand too.
+- **New work skips them.** A feature goes on the pages alone: leave `native/plugin/`,
+  `shared/in-plugin.js` and the packaging tools as they are, and don't keep them in step.
+- **Everything is kept.** The code, the plugins' ids (`native/ids.json`, the AU codes in
+  `shared/registry.js`), their icons and their saved states stay, new instruments get theirs, and
+  `npm test` still checks what it can of them without a build. An instrument's port is what its page plays, so it carries on
+  as before. The last release, `plugins-v0.63.0`, stays on GitHub with its downloads.
+
+To bring them back:
+
+1. Start `native` by hand on `main` (Actions tab) and fix what no longer builds or validates: the
+   engines' contract, or shared code that the plugins' window shows (`native/plugin/editor.html`),
+   may have moved on. Then catch up on the features the pages gained meanwhile (`CHANGELOG.md`).
+2. Revert the pull request that stashed them (*Stash the plugins and the Forte app*), its
+   commits or the ones wanted: the site's downloads, the workflows, the docs.
+3. Release `main` to `live`; the plugins follow, as step 5 below describes.
+
+The rest of this page describes them as they were when they were stashed.
+
+## Status
+
+**Steps 0–3 and 5 done** (the native setup, see [native/README.md](../native/README.md); every
 instrument headless in JavaScript; the shared native core; the template and the Bubble Organ
 ported, their pages running the WebAssembly; the plugins released from GitHub and linked from the
 front page; step 4, every instrument in six batches: the modal bars, bells and plates, the
@@ -20,6 +50,51 @@ play only the C++; step 6 is unscheduled. The decisions below were made by the o
 2026-10-16. Follow [CLAUDE.md](../CLAUDE.md) for the workflow (branch, test,
 version, pull request, merge only when asked) and update this file as steps
 land.
+
+## Using them
+
+(What the README said of the plugins until they were stashed.)
+
+Every instrument also comes as a plugin for a DAW: AU,
+VST3 and CLAP, and a standalone app, for macOS, Windows and Linux. Download every instrument
+together from **All Plugins** on the front page, or one instrument from **↓ Plugin** next to
+**How it works** on its page, in every format or one format alone (just the AU, say); both are also in the
+[latest release](https://github.com/jdthaler/forte/releases/latest). Then follow
+[native/INSTALL.md](../native/INSTALL.md): on Windows, All Plugins' **Installer** does it all; on
+Debian, Ubuntu, Mint and Fedora, its **.deb** or **.rpm** package; otherwise, on macOS and
+Linux, `make install` and `make verify` in the unpacked folder. They are unsigned, so a Mac needs one Terminal command (`xattr`,
+which `make install` runs) before it loads them. The download with every instrument also has the
+Forte app, one standalone that plays any of them from its Instrument menu, or up to four at
+once, as the site's Combinations page did: **+** beside the menu adds one, and its card gives
+it its keys (the same keys layer instruments, keys apart split the keyboard), its octave, its
+level, and on or off. The menu beside **+** saves them all together as a combination of yours, a
+file in the `Combinations` folder beside the instruments' (on a Mac,
+`~/Library/Audio/Presets/Forte/Combinations`), which the site's Combinations page opened too, and
+plays it again.
+
+A plugin's window also shows the instrument's views from its page: press **Views**, beside
+the pedal, and they draw what the plugin plays, whether the notes come from the DAW, a MIDI
+keyboard or the window's keys. What can be dragged, tapped or pressed on the page can be there
+too: it moves the plugin's own parameters, so the project keeps them and the DAW can record them.
+
+In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
+one as a file in a presets folder for that instrument (`~/Library/Audio/Presets/Forte/<id>` on a
+Mac, `%APPDATA%\Forte\Presets\<id>` on Windows, `~/.local/share/forte/presets/<id>` on
+Linux), and *Open the presets folder* shows it, so a file saved on the site can go there too.
+Scala files for the custom temperament go in the `Tunings` folder beside the instruments' (on a
+Mac, `~/Library/Audio/Presets/Forte/Tunings`): the menu under Temperament lists them and opens the
+folder.
+
+**Morph** is in every plugin too, as three parameters kept with the project: *Morph from* and
+*Morph to* (the instrument's presets, or a custom configuration, whose values the project keeps
+too) and *Morph*, the slider, which a DAW can automate to sweep from one to the other. The
+window's Morph switch shows them, and turns on by itself when the song moves Morph; moving a
+control in the window makes the top the sound as it is, and Swap trades the ends. A preset of
+yours at an end is a custom configuration there.
+
+**Quality** (in the CPU group) is in every plugin too, kept with the project and in no preset.
+A VST3 or CLAP host that bounces or freezes a track offline gets High whatever it says; the AU
+isn't told, so set it back to High before a bounce in Logic.
 
 ## Decisions
 

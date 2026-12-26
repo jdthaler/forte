@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'gamelan',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Gangsa pair: the shimmer',
+    'Bali, everyone at once: fast, bright, stopped',
+    'Javanese saron (no pairs)',
+    'Bonang: kettle gongs on cords',
+    'Gong ageng: its own slow beat',
+    'Twelve notes (the keyboard’s tuning)',
+    'Three beats at once: 1.5, 4 and 8 Hz',
+    'Overtones that never fade: bronze as glass',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: lifts the damping hand
@@ -24,6 +34,8 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a bow on the bar or gong holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the damping hand: on release, a slow lift lets it settle gently (a longer tail) and a fast one stops the bar; damping at the next stroke, a fast lift damps at once', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['instrument', 'laras', 'ombak', 'along', 'gongStrike', 'mallet'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['damping', 't60', 'tubes', 'across', 'thick', 'gongBeat', 'curvature', 'hand'], // those Basic adds
   faders: ['mallet', 'along', 'gongStrike', 'across', 'ombak'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/gamelan), built as WebAssembly
   wasm: { name: 'GamelanWasmEngine', module: new URL('./gamelan-wasm.js', import.meta.url).href, binary: new URL('../wasm/gamelan.wasm', import.meta.url).href },

@@ -52,14 +52,14 @@ export async function wasmModel() {
   const put = (P) => { s.f64(params.length).set(params.map((p) => nativeValue(p, P[p.id]))); return s.at; }; // a choice as its index
   const out = () => s.at + 8 * params.length;
   x.saw_constants(s.at);
-  const [YOUNG, RHO, NU, C, LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA2, BETA3, Q_J, HAND_T60] = Array.from(s.f64(16));
+  const [YOUNG, RHO, NU, C, LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA2, BETA3, Q_J] = Array.from(s.f64(15));
   x.saw_modes(s.at);
   const mm = Array.from(s.f64(2 * NMODE + 3));
   const MODES = Array.from({ length: NMODE }, (_, j) => ({ m: mm[2 * j], n: mm[2 * j + 1] }));
   return {
-    YOUNG, RHO, NU, C, LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA: [BETA2, BETA3], Q_J, HAND_T60,
+    YOUNG, RHO, NU, C, LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA: [BETA2, BETA3], Q_J,
     MODES, NMODES_Q: mm.slice(2 * NMODE),
-    trapped(eps, n) { x.saw_trapped(eps, n, s.at); const a = s.f64(2); return { Omega: a[0], rms: a[1] }; },
+    trapped(eps, m, n) { x.saw_trapped(eps, m, n, s.at); const a = s.f64(2); return { Omega: a[0], rms: a[1] }; },
     hermite: (n, xi) => x.saw_hermite(n, xi),
     cross: (m, u) => x.saw_cross(m, u),
     plateA: (h) => x.saw_plate_a(h),

@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'harpsichord',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Two 8′ stops coupled: the usual sound',
+    'Full: 8′ 8′ 4′ coupled',
+    'Lute row: plucked 24 mm from the nut',
+    'Buff stop: leather on the back 8′',
+    'Baroque pitch, ¼-comma meantone',
+    'Muselar with the arpichordium: buzzing bass',
+    'Lute-harpsichord: two gut 8′s coupled',
+    'Back 8′ plucked at the middle: hollow',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   lift: 'how fast the jack falls back: a slow lift lets the damper settle softly', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
@@ -24,6 +34,8 @@ export const INSTRUMENT = {
   aftertouch: 'a firm press: a sustainer on the strings holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // FF–f³, 29–89, until Full range opens the rest
   space: 'hold',                        // Space and CC64 latch the keys down; the host sends the noteOffs on release
+  main: ['build', 'manual', 'coupler', 'front8', 'back8', 'four', 'lute', 'buff', 'hooks', 'material'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['stiff', 'xFront', 'detune', 'sympathy'], // those Basic adds
   faders: ['front8', 'back8', 'four', 'xFront', 'xBack'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/harpsichord), built as WebAssembly
   wasm: { name: 'HarpsichordWasmEngine', module: new URL('./harpsichord-wasm.js', import.meta.url).href, binary: new URL('../wasm/harpsichord.wasm', import.meta.url).href },

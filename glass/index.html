@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="glass">
+<body data-instrument="glass" data-theme="wood">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -56,41 +57,45 @@
 
     <section id="views">
       <div class="row">
+        <div class="card" data-perform data-view="The bowls on their spindle">
+          <div class="card-head"><h2>The bowls on their spindle</h2><span class="plain-line">wet fingers on turning glass</span><span class="muted" id="nest-read"></span></div>
+          <canvas id="nest"></canvas>
+          <div class="caption">The armonica as its player sees it. Every key is a glass bowl, each inside the next bigger one with only its brim showing, and a treadle turns them all together, up and away from the fingers. Press a brim to hold a wet finger on it. A bowl lights as it begins to sing, and goes on for a while after the finger lifts. The colours are the ones Franklin had painted inside the brims: C red, D orange, E yellow, F green, G blue, A indigo and B purple, with the semitones white. The bowls’ widths are to scale; they stand closer together here than on a real spindle.</div>
+        </div>
         <div class="card" data-perform data-view="Bowl">
-          <div class="card-head"><h2>Bowl <b id="focus-name">A4</b>, looking along the spindle</h2><span class="muted" id="bowl-scale"></span></div>
+          <div class="card-head"><h2>Bowl <b id="focus-name">A4</b>, looking along the spindle</h2><span class="plain-line">the rim, bending as it sings</span><span class="muted" id="bowl-scale"></span></div>
           <canvas id="bowl"></canvas>
           <div class="caption">The rim’s vibration (all families, n = 2…6) in slow motion, hugely exaggerated. The finger holds a radial node under it; the dots are the irregularity’s axes, which the turning glass carries past the finger.</div>
+          <div class="details">
+            <h3>Shell modes of <b id="focus-name-2">A4</b></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Under the finger</h2><span class="muted" id="contact-read"></span></div>
+          <div class="card-head"><h2>Under the finger</h2><span class="plain-line">it sticks, slips and sticks again</span><span class="muted" id="contact-read"></span></div>
           <canvas id="contact"></canvas>
           <div class="caption">Slip speed of the glass under the skin over the last 21 ms. Flat on zero = stuck: once the bowl speaks, the skin sticks and slips once per cycle. V is the rim’s own speed: drag its ring to turn the glass faster or slower.</div>
+          <div class="details">
+            <h3>Bowl and finger</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
       </div>
       <div class="row">
-        <div class="card" data-perform>
+        <div class="card">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the bowl’s shell modes, n = 2 … 6</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the bowl’s own modes, far from harmonics: 2.8, 5.4 and 8.8 times the first in a plain shell. The finger sounds the first and its harmonics, and pressed too hard it squeals in another.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">A bowl needs a moment to speak: its line grows in after the finger lands, warbles at the treadle’s rate, and keeps ringing after the finger lifts.</div>
+          <div class="caption">A bowl needs a moment to speak: its line grows in after the finger lands, warbles four times per turn of the spindle, and keeps ringing after the finger lifts.</div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>The (2,0) doublet, zoomed</h2><span class="muted" id="zoom-read"></span></div>
+          <div class="card-head"><h2>The (2,0) doublet, zoomed</h2><span class="plain-line">why a glass seems to throb</span><span class="muted" id="zoom-read"></span></div>
           <canvas id="zoom"></canvas>
           <div class="caption">Dashed: the two members in the bowl’s frame (split by its irregularity). Solid: where a free, spinning bowl rings in the room (Bryan precession ± the pattern’s rotation). Drag the ring on the upper one to make the bowl more or less uneven.</div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="card" data-view="Mode table">
-          <div class="card-head"><h2>Shell modes of <b id="focus-name-2">A4</b></h2></div>
-          <table class="modes" id="modes"></table>
-        </div>
-        <div class="card" id="info-card">
-          <div class="card-head"><h2>Bowl and finger</h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

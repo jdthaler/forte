@@ -22,6 +22,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/gongs/>
 | `Space` | sustain: keeps your hand off the gongs after key-up |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = strike point**; a firm press (aftertouch, past half way) bows a held gong's strike tone, holding it as loud as the press (a full press as loud as the hardest strike), and strikes it no more (the hand goes on the gong when the key is let go) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Bronze gong: bell when soft, crash when hard | play softly, then hard: a bell turns into a crash |
+| Tam-tam: thin, a big soft beater, off centre | a big, thin gong under a soft beater: a hum, then a wash |
+| Small opera gong: the pitch slides up | the small gong of Chinese opera: hit it hard and the pitch slides up |
+| Large opera gong: the pitch slides down | the large one: the pitch slides down |
+| Gangsa with a stick: bright, then stopped | a gangsa, a flat gong from the northern Philippines, struck with a stick and stopped by hand: play it fast |
+| Soft gong vibraphone: pure and in tune | soft, pure and in tune: gongs for chords |
+| Thunder sheet: thin steel, a big soft beater | a hanging sheet of steel: theatre thunder |
+| A gong with nothing to lose: it hardly fades | a gong that loses almost nothing: one stroke, and wait |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The plate and its modes
@@ -188,11 +205,11 @@ default h/a = 1 % in bronze and the default 0.4 h dome:
 
 | key | strike tone | diameter | thickness | mass | modes kept (with twins) | strike tone T₆₀ |
 |---|---|---|---|---|---|---|
-| A0 | 27.5 Hz | 116 cm | 5.8 mm | 53 kg | 41 (77), to 0.7 kHz | 240 s |
-| C2 | 65 Hz | 49 cm | 2.4 mm | 4.0 kg | 41 (77), to 1.7 kHz | 68 s |
-| C3 | 131 Hz | 24 cm | 1.2 mm | 500 g | 41 (77), to 3.5 kHz | 22 s |
-| A3 | 220 Hz | 15 cm | 0.73 mm | 100 g | 41 (77), to 5.8 kHz | 8.7 s |
-| A4 | 440 Hz | 7 cm | 0.36 mm | 13 g | 27 (50), to 7.3 kHz | 2.5 s |
+| A0 | 27.5 Hz | 116 cm | 5.8 mm | 53 kg | 41 (77), to 0.7 kHz | 290 s |
+| C2 | 65 Hz | 49 cm | 2.4 mm | 4.0 kg | 41 (77), to 1.7 kHz | 76 s |
+| C3 | 131 Hz | 24 cm | 1.2 mm | 500 g | 41 (77), to 3.5 kHz | 23 s |
+| A3 | 220 Hz | 15 cm | 0.73 mm | 100 g | 41 (77), to 5.8 kHz | 9.1 s |
+| A4 | 440 Hz | 7 cm | 0.36 mm | 13 g | 27 (50), to 7.3 kHz | 2.6 s |
 | C6 | 1047 Hz | 3 cm | 0.15 mm | 1 g | 12 (22), to 7.0 kHz | 0.7 s |
 | C8 | 4186 Hz | 7.6 mm | 0.04 mm | 15 mg | 7 (13), to 15.7 kHz | 0.3 s |
 
@@ -253,7 +270,10 @@ leak into the modes. So:
   has little motion to give, ψ may lag by a step.
 * **Adaptive substeps.** The size of that correction is the error estimate.
   Above 2 % per step the voice halves its step, and comes back once it has
-  been below 0.2 % for 20 ms. At the strike the step is also chosen to give the
+  been below 0.2 % for 20 ms. Where the strike tone has fewer than 40 steps a
+  period (from about E♭5 up), it also waits until the motion is only weakly
+  nonlinear (r below 10⁻², next): one coarse step in the middle of a crash
+  could hand a thin gong several times the energy it had. At the strike the step is also chosen to give the
   Hertz contact at least 6 points. State changes between step sizes are exact
   for modal motion (about each mode's mean, or under a constant contact force),
   and what the modal picture misses is put right by rescaling the velocity, so
@@ -269,11 +289,15 @@ leak into the modes. So:
   by more than 10⁻⁶ (5 % while ψ lags). It acts only when the plate is driven so
   far, tens of thicknesses, that a step no longer resolves its motion: the
   thinnest plates with the deepest domes hit hardest (for example a 3 ‰ clamped
-  bronze dome, 4 h, at 12 m/s). Then it takes out what the scheme would invent,
+  bronze dome, 4 h, at 12 m/s), and the thinnest tam-tams struck at full velocity
+  from about C♯6 to B♭6, where the strike tone has only 13 to 22 steps a period
+  (some of those notes start up to 10 dB louder than their neighbours).
+  Then it takes out what the scheme would invent,
   from the velocity or, if need be, by scaling the whole motion down, and lowers
   the bound by 0.1 % each time, so that such a gong dies away within a fraction
   of a second instead of ringing on in a state the model no longer describes.
-  The tests check that it never acts for any preset, and that six such domes
+  The tests check that it never acts for any preset at G2, C4 and G5, that a
+  change of step never hands a tam-tam energy, and that six such domes
   struck twice each (once a runaway to 34× full scale) now stay under 2.
 * **Output.** A soft clip above 2 (towards 4) is the backstop after all that;
   playing at sane settings never reaches it.
@@ -313,31 +337,26 @@ is: each mode keeps the frequency it had (timed from its last few zero crossings
 about its mean) and its mean position (a dome that has snapped through stays
 snapped), and each shift then fades with that mode's squared amplitude, as a
 nonlinear shift would. Its cascade freezes, but its pitch neither jumps nor
-stops gliding: cut off at +175 ¢ mid-glide, a flat opera gong measures +174 ¢
-over the next four periods, against +169 ¢ left nonlinear; in a six-note chord
-at velocity 0.8, a gong cut off at +620 ¢ measures +617 ¢ (+607 ¢ uncut); over
-chords, the opera gongs and the tam-tam, the difference stays under 40 ¢ (it
-used to drop to 0, up to 600 ¢ at once). Only a gong whose free vibration has
-been timed for about 2.5 periods is handed over: at the cap, the two next in
-line keep timing theirs (so the cap may be exceeded for those periods). A gong
-whose coupling dies away by itself (r below 2×10⁻⁴, a 0.3 ¢ shift) simply goes
-on as exact linear modes. The coupling tables for a setting of Dome rise,
-Coupling terms, Rim and Asymmetry take 3–5 ms to build: the plugins build them on a worker
-thread, and a note struck before they are ready waits for them (a few
-milliseconds); on this page, where the engine runs without threads, it builds
-them itself when the setting changes.
+stops gliding: cut off at +177 ¢ mid-glide, a flat opera gong measures +176 ¢
+over the next four periods, against +171 ¢ left nonlinear. Whenever they are
+cut, the large opera gong keeps its pitch within 2 ¢, and the default gong in
+its crash, where the pitch itself wavers, within about 20 ¢. Only a gong whose
+free vibration has been timed for about 2.5 periods is handed over: at the cap,
+the two next in line keep timing theirs (so the cap may be exceeded for those
+periods). A gong whose coupling dies away by itself (r below 2×10⁻⁴, a 0.3 ¢
+shift) simply goes on as exact linear modes. The coupling tables for a setting of Dome rise,
+Coupling terms, Rim and Asymmetry take 3–5 ms to build; the engine builds them when the
+setting changes.
 
 **In C++**: the engine and model are C++ (`native/instruments/gongs`), run as
-WebAssembly on this page and as plugins (CLAP, VST3, AU and a standalone app),
-where CC64 is the sustain pedal, the mod wheel moves the strike point out
-towards the rim, and a firm press bows the gong. It was ported from
-the first, JavaScript version: wherever the motion is not chaotic the two played
-the same to float rounding (5×10⁻⁸ of the peak); in a crash, the last bit (V8's
-and the C++'s `exp`, `sin` and eigenvectors) grows into a different crash within
-about 50 ms, exactly as nudging the velocities by 10⁻¹² does. Ten gongs struck
-fff take about 20 % of a core (40 % with all ten nonlinear), on a shared Linux
-machine where the JavaScript needed about three times as long. `node
-tools/bench-gongs.mjs` times a 16-note fff melody block by block.
+WebAssembly on this page. It was ported from the first, JavaScript version:
+wherever the motion is not chaotic the two played the same to float rounding
+(5×10⁻⁸ of the peak); in a crash, the last bit (V8's and the C++'s `exp`, `sin`
+and eigenvectors) grows into a different crash within about 50 ms, exactly as
+nudging the velocities by 10⁻¹² does. Ten gongs struck fff take about 20 % of a
+core (40 % with all ten nonlinear), on a shared Linux machine where the
+JavaScript needed about three times as long. `node tools/bench-gongs.mjs` times
+a 16-note fff melody block by block.
 
 ### 7. Damping
 
@@ -349,15 +368,46 @@ Each mode loses energy at σ = ωη/2, with the loss factor η the sum of three 
   across the thickness between the compressed and the stretched face. This is
   the term that does not scale with size: it peaks at 3 Hz for the 2.4 mm C2
   gong, at 36 Hz at A3, and at 810 Hz for the 0.15 mm C6 one;
-* **radiation**: ρ₀c₀σ_rad/(ρhω). The radiation efficiency σ_rad below coincidence
-  (here f_c = 7–115 kHz) is Maidanik's edge-mode result for a baffled plate,
-  rolled off by (ka)²/(1 + (ka)²) where the gong is smaller than the wavelength,
-  since a free disc moves no net air.
+* **radiation**: 2ρ₀c₀σ_rad/(ρhω), from both faces. Below coincidence (here
+  f_c = 7–115 kHz) a plate bends in waves shorter than the sound's, and the air
+  it pushes slips sideways into the next trough; only the edge gets sound away.
+  Maidanik's edge-mode formula (1962, with the constant 1/4π² that Crocker and
+  Price corrected in 1969) gives how much, for a plate in a wall whose edge is
+  held up but free to tilt:
+  σ = (Pλ_c/4π²S)·[(1 − α²) ln((1 + α)/(1 − α)) + 2α]/(1 − α²)^{3/2}, α² = f/f_c,
+  with P the perimeter and S the area of one face. It is rolled off by
+  (ka)²/(1 + (ka)²) where the gong is smaller than the wavelength, since a free
+  disc moves no net air.
 
-At A3 that gives T₆₀ = 8.7 s for the strike tone, 4.5 s at 770 Hz and 1.8 s at
+The rim matters as much. No shear holds a free edge, so the air that the last
+half-wave pushes is just what the flare at the rim draws back, and little sound
+gets away. The sound of a thin disc in open air can be solved without Maidanik's
+approximations: the pressure jump across it is a sum of functions that vanish at
+the rim, chosen so that the air moves with the metal. For the modes of the free
+plate it gives, well below coincidence, a tenth of Maidanik's formula for the
+round modes (0,s), and less for the others; for the clamped plate, twice. So σ is
+multiplied by 0.1 + 0.9x² for the free rim and 2 − x² for the clamped one, with
+x = f/f_c, up to coincidence. The round modes then lose what the solved disc gives
+off, to within 1.5 dB on average and 5 dB each, from a 4 ‰ tam-tam to a thick
+aluminium plate (the tests solve the disc again). Rectangular plates in a wall
+behave alike: Squicciarini, Thompson & Corradi (2014) find a free plate 6–8 dB
+under Maidanik's formula and a clamped one about 4 dB over it.
+
+At A3 that gives T₆₀ = 9.1 s for the strike tone, 6.5 s at 770 Hz and 3.2 s at
 2.9 kHz (the table above has the strike tone across the keyboard). The decay test
 measures it in the output to within 3 %. Key-up applies a hand (extra modal
 damping, T₆₀ = 2.5 s by default); Space or the pedal keeps it off.
+
+**A tam-tam's ring.** Rossing and Peterson (1982) timed the sound of a tam-tam:
+it falls by 60 dB in 12, 14, 18, 11, 7, 5 and 6 s in the bands at 125 Hz, 250 Hz
+and so on up to 8 kHz. Such a gong is nearly a metre across and 1–2 mm thick. The
+keyboard's, small enough for its strike tone to be the key, is 20 cm across and
+0.39 mm thick at C2, and metal so thin loses its motion as heat ten times as fast,
+since well above the relaxation peak the thermoelastic loss goes as 1/h². It would
+die in 2–5 s. So the tam-tam presets turn **Thermoelastic loss** down to what a
+gong about 1 mm thick loses: 0.1 at h/a = 4 ‰, 0.05 at 3 ‰. The Tam-tam preset's
+modes at C2 then ring for 22, 14, 9 and 7 s around 250, 500, 1000 and 2000 Hz, and
+its hum, at 125 Hz, for 34 s, longer than the real one's. Higher keys ring shorter.
 
 ### 8. What you hear
 
@@ -388,16 +438,16 @@ Louder notes start sharp (flat plate) or flat (dome) and glide into tune. That i
    gongs, every note left to ring. Nearly linear: bells.
 2. **02-pp-mf-fff-bell-to-crash**: one gong (A3) at 0.7, 3.2 and 9 m/s. The
    strike tone and its (1,1) partial; then a shimmer; then the crash, whose
-   spectral centroid jumps from 240 Hz to about 1 kHz for half a second before
-   the energy drains back down.
+   spectral centroid jumps from 240 Hz to about 1.5 kHz for most of a second
+   before the energy drains back down.
 3. **03-flat-glides-down-dome-glides-up**: the same opera-gong strike on E4. The
    flat plate starts +220 ¢ sharp and falls into tune within a second; the
    2.5 h dome starts −190 ¢ flat and rises over two.
 4. **04-thick-stays-a-bell-thin-crashes**: the same 4.4 m/s strike on h/a = 2 %
-   (a bell) and on 0.4 % (a crash: 30 % of the energy above 2 kHz).
+   (a bell) and on 0.4 % (a crash: most of the energy above 1 kHz).
 5. **05-centre-then-rim-strike**: dead centre gives one clean tone. Near the rim
-   the (2,0) mode an octave and a half below, and the other asymmetric modes,
-   join in.
+   the (2,0) mode a minor seventh below, and the other asymmetric modes, join
+   in.
 6. **06-tam-tam-roll-swells-to-crash**: a thin tam-tam rolled with a soft
    beater. A hum swells and, past a threshold, the cascade switches on (half the
    energy above 2 kHz), then sinks back into the hum.
@@ -427,7 +477,7 @@ gongs/data/gong-modes.js             generated tables (node tools/gongs-modes.mj
 native/instruments/gongs/            the physics in C++: shell modes, coupling selection, scaling per key, damping,
                                      normal form (gongs-model), the engine (SAV scheme, mallet, substeps, rates),
                                      the tables as a header (node tools/gongs-native-table.mjs), reference
-test/gongs-tests.mjs                 node test/gongs-tests.mjs (31 tests, ~90 s, on the WebAssembly)
+test/gongs-tests.mjs                 node test/gongs-tests.mjs (41 tests, ~90 s, on the WebAssembly)
 tools/render-gongs.mjs               node tools/render-gongs.mjs → examples/gongs/
 tools/bench-gongs.mjs                node tools/bench-gongs.mjs: real-time load, block by block
 ```
@@ -476,14 +526,17 @@ tools/bench-gongs.mjs                node tools/bench-gongs.mjs: real-time load,
   flat centre with a conical shoulder. ν is fixed at 0.33 for the mode shapes of
   every material, and the dome's sign (struck on its convex side) is fixed.
 * **Mallet.** An elastic Hertz sphere, without the hysteresis of felt.
-* **Losses and sound.** Maidanik's formula is for baffled plates; the
-  small-gong roll-off is a dipole-like estimate; the microphones are points
-  plus a room-power weighting, not a radiation calculation. Thermoelastic loss
-  has a single relaxation time.
+* **Losses and sound.** Every mode radiates as the round modes near it do. In a
+  perfect disc the modes with many nodal diameters radiate far less, by 20 dB
+  and more: their hills and valleys round the rim cancel. Real hammering mixes
+  the families, so the gong here has them share; a perfect disc's shimmer would
+  ring a little longer and sound darker in the room. The microphones are
+  points plus a room-power weighting, not a radiation calculation. Thermoelastic
+  loss has a single relaxation time, and losses in the cords are left out.
 * **Scaling.** h/a is the same at every key, so the top keys are centimetre-wide
   foils with few modes and short rings (C6: T₆₀ 0.7 s; C8: 0.3 s), while real small gongs
   are thicker and domed. The Thickness, Dome and Thermoelastic loss knobs show
-  why.
+  why, and the tam-tam presets make up for it (§7).
 
 ## Quality
 
@@ -665,6 +718,19 @@ DOI or a stable link.
 * Maidanik, G. (1962). "Response of ribbed panels to reverberant acoustic
   fields." *J. Acoust. Soc. Am.* 34(6), 809–826.
   [doi:10.1121/1.1918200](https://doi.org/10.1121/1.1918200).
+* Crocker, M. J. & Price, A. J. (1969). "Sound transmission using statistical
+  energy analysis." *J. Sound Vib.* 9(3), 469–486.
+  [doi:10.1016/0022-460X(69)90185-0](https://doi.org/10.1016/0022-460X(69)90185-0).
+  Maidanik's formula with its constants corrected (§7).
+* Squicciarini, G., Thompson, D. J. & Corradi, R. (2014). "The effect of
+  different combinations of boundary conditions on the average radiation
+  efficiency of rectangular plates." *J. Sound Vib.* 333(17), 3931–3948.
+  [doi:10.1016/j.jsv.2014.04.022](https://doi.org/10.1016/j.jsv.2014.04.022).
+  Free, supported and clamped edges compared (§7).
+* Rossing, T. D. & Peterson, R. W. (1982). "Vibrations of plates, gongs, and
+  cymbals." *Percussive Notes Research Edition* 19(3), 31–41.
+  [PAS](https://pas.org/publication-articles/vibrations-of-plates-gongs-and-cymbals/).
+  The measured build-up and decay of a tam-tam (§7).
 * Chaigne, A. & Lambourg, C. (2001). "Time-domain simulation of damped impacted
   plates. I. Theory and experiments." *J. Acoust. Soc. Am.* 109(4),
   1422–1432. [doi:10.1121/1.1354200](https://doi.org/10.1121/1.1354200).

@@ -8,7 +8,7 @@ by a different amount, so the crack arrives drawn out into a **whistler**: a
 pure tone that falls for seconds, first heard on field telephones in the
 First World War and explained by Storey in 1953. Every key here is a field
 line, the one whose whistler's **nose**, the frequency that arrives first, is
-the note: the top of the keyboard lies just outside the plasmasphere, four
+the note: the top six keys lie inside the plasmasphere, a little over four
 Earth radii out on the equator, and the bottom reaches twenty-three. Pressing
 a key strikes lightning at that line's foot. The whistler falls from the
 note, with a short branch rising above it, and the ionosphere at each end
@@ -32,6 +32,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/whistlers/>
 | MIDI | notes, velocity, sustain pedal (CC64), **mod wheel = chorus**, **aftertouch = more chorus** (channel for every key, polyphonic for its own) |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch: more chorus on that line |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Whistlers at night (Kp 2) | lightning heard from space: the crack is stretched into a falling whistle |
+| Slow, crossing glides, like whales | slow, crossing glides, like whales |
+| Echo train: hold the key | hold a key: the whistle bounces from one end of the Earth to the other, longer each time |
+| Multi-path: five ducts | five paths at once: five whistles, a little apart |
+| Real travel time: the crack, then the whistler | the true delay: first the crack, then a wait, then the whistle |
+| Distant storms: long tweeks | far-off storms: each crack ends in a high ping |
+| Dawn chorus | hold a chord: rising chirps that radio listeners hear at dawn |
+| Frogs and crickets: short, crowded chorus | the same chirps, short and crowded: a pond at night |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The field line
@@ -44,8 +61,9 @@ electron gyrofrequency is
   f_ce(λ) = f_ce,eq √(1 + 3 sin²λ) / cos⁶λ,  f_ce,eq = 823.1 kHz / L³
 
 (27.99 Hz per nT): 12.86 kHz on the equator at L = 4, 1.07 kHz at L = 9.2.
-The whistler is followed from the ionosphere's top, 1000 km up, at one foot to
-the same height at the other; below it is left out (see Simplifications).
+The whistler is followed along the line from 1000 km up at one foot to the
+same height at the other, and the ionosphere below each foot adds its own delay
+(section 3).
 
 ### 2. The plasma
 
@@ -62,7 +80,9 @@ after midnight (magnetic local time 02):
 Their own fit puts the plasmapause at L = 5.6 − 0.46 Kp, which the control
 shows. Along the line, n = n_eq (L R_E / r)^α, with α = 1 in the plasmasphere
 and 2.5 in the trough (Denton et al. 2006), passing from one to the other with
-the density across the plasmapause. **Plasma density** scales it all.
+the density across the plasmapause. At the default plasmapause the plasmasphere
+is 42 times as dense as the trough would be there; at L = 9, 14 times.
+**Plasma density** scales it all, the ionosphere too.
 
 ### 3. Whistler-mode waves
 
@@ -76,33 +96,42 @@ velocity, c / n_g, with the group index
 used exactly (Storey 1953; Helliwell 1965). A frequency's delay over one hop,
 foot to foot, is
 
-  τ(f) = (1/c) ∫ n_g ds,
+  τ(f) = (1/c) ∫ n_g ds + D_i / √f,
 
-integrated over the line with 48-point Gauss–Legendre quadrature (the tests
-check it against a polyline sum of 20 000 segments). At low frequencies, where
+the integral taken over the line with 48-point Gauss–Legendre quadrature (the tests
+check it against a polyline sum of 20 000 segments). The last term is the
+ionosphere below 1000 km, passed once at each end: its gyrofrequency is over
+1 MHz, so there every note is a low frequency. D_i = 6.9 √s, the 98 ms at 5 kHz
+that Singh et al. (1998) take after midnight, with a critical frequency of
+5 MHz, from Park's formula of 1972; the tests find about as much from an F layer
+of that strength. It is 6 % of the wait at C4 and 15 % at F♯7, and more of the
+fall, since it delays the low frequencies most. At low frequencies, where
 f ≪ f_ce ≪ f_pe, n_g ≈ f_pe / 2√(f f_ce) and τ = D / √f: Eckersley's law
 (1935), with D the dispersion. Nearer the gyrofrequency the delay turns: it
-is least at the **nose**, f_n ≈ 0.4 f_ce,eq along these lines, and grows again
+is least at the **nose**, f_n = 0.38–0.44 f_ce,eq along these lines, and grows again
 above it. So a whistler starts at its nose and splits, the lower branch
 falling and the upper one rising.
 
 Every key's line is the one whose nose is the key's note: L is found by a
-fixed point, L = (x F_CE1 / f)^⅓ with x = f_n / f_ce,eq for the line, and
-the nose itself by golden-section search, so a key is in tune to a hundredth
-of a cent in any tuning. The nose follows the field, so a key's L does not
-change with **Plasma density**; the delay does, by about its square root.
+fixed point, L = (x F_CE1 / f)^⅓ with x = f_n / f_ce,eq for the line (and by
+closing in on it from both sides where x changes fast, across the plasmapause),
+and the nose itself by golden-section search, so a key is in tune to a hundredth
+of a cent in any tuning and any plasma. The nose follows the field, so a key's L
+hardly changes with **Plasma density**; the delay does, by about its square root
+(less in the trough once the plasma is very thin: its waves near the speed of light).
 
-| key | nose | L | n_eq (cm⁻³) | first arrival (one hop) | the note's octave down two |
-|---|---|---|---|---|---|
-| A0 | 27.5 Hz | 23.2 | 0.9 | 139 s | 209 s |
-| A2 | 110 Hz | 14.6 | 0.8 | 20 s | 30 s |
-| A4 | 440 Hz | 9.2 | 0.8 | 3.2 s | 4.8 s |
-| A6 | 1.76 kHz | 5.7 | 2.8 | 0.91 s | 1.33 s |
-| E7 | 2.64 kHz | 5.0 | 4.9 | 0.70 s | 1.01 s |
-| C8 | 4.19 kHz | 4.2 | 386 | 2.4 s | 3.5 s |
+| key | nose | L | n_eq (cm⁻³) | first arrival (one hop) | an octave below it | two octaves |
+|---|---|---|---|---|---|---|
+| A0 | 27.5 Hz | 23.3 | 0.9 | 142 s | 163 s | 213 s |
+| A2 | 110 Hz | 14.7 | 0.8 | 21 s | 24 s | 32 s |
+| A4 | 440 Hz | 9.3 | 0.8 | 3.7 s | 4.3 s | 5.6 s |
+| A6 | 1.76 kHz | 5.9 | 2.5 | 1.15 s | 1.31 s | 1.70 s |
+| F♯7 | 2.96 kHz | 5.0 | 5.0 | 0.82 s | 0.94 s | 1.21 s |
+| G7 | 3.14 kHz | 4.7 | 276 | 3.2 s | 3.7 s | 4.8 s |
+| C8 | 4.19 kHz | 4.2 | 376 | 2.6 s | 2.9 s | 3.8 s |
 
-The top four keys, inside the plasmapause at its default, lie in plasma a
-hundred times thicker: their whistlers come later and fall more slowly than
+The top six keys, G7 to C8, lie inside the plasmapause at its default, in plasma
+some forty times thicker: their whistlers come later and fall more slowly than
 the ones just below.
 
 ### 4. Ducts
@@ -155,7 +184,8 @@ hops 2, 4, 6 … (two-hop whistlers, as they are heard at mid latitudes).
 
 The whistler starts at once when the key goes down, its nose as soon as the
 Airy rise allows (**Real travel time** off). With it on, the crack comes first
-and the whistler when it has travelled: 0.7 s near E7, two minutes at A0.
+and the whistler when it has travelled: 0.8 s at F♯7, 6.8 s at C4, over two
+minutes at A0.
 
 ### 9. The crack and tweeks
 
@@ -164,10 +194,13 @@ ionosphere, h km up (**Ionosphere height**, 85 km at night). Its m-th mode
 cuts off at f_m = m c / 2h (1.76 kHz at 85 km), and from a stroke d km away
 (**Lightning's distance**) the frequency f arrives at t = (d/c) / √(1 −
 (f_m/f)²), so each mode is a ping falling onto its cutoff: a **tweek**
-(Ohya et al. 2003, Kumar et al. 2009). Near its cutoff a mode bounces between
-the ground and the ionosphere f₁ (f_m / f) times a second, keeping 98 % at
-each bounce, so the tweek rings and fades. **Sferic** sets the crack's level:
-a click, band-limited between 1 and 10 kHz, then up to eight modes.
+(Ohya et al. 2003, Kumar et al. 2009). What arrives at t has come a way c t
+long between the ground and the ionosphere, d of it along the ground, so it has
+met the ionosphere √((c t)² − d²) / 2h times, whatever its mode, and keeps 98 %
+at each: a ping from 2000 km is 20 dB down after 15 ms and 49 after 60, one from
+7000 km after 29 ms and 37 after 60. Measured tweeks last 15 to 60 ms (Kumar et
+al. 2008). **Sferic** sets the crack's level: a click, band-limited between 1 and
+10 kHz, then up to eight modes.
 
 ### 10. Chorus
 
@@ -191,7 +224,7 @@ receiver down instead, over **Release**; the pedal keeps it open.
 The demos in `examples/whistlers/`:
 
 * **A night of whistlers** (default): a slow tune with the pedal down, in
-  the middle of the keyboard, on lines eight to twelve Earth radii out.
+  the middle of the keyboard, on lines seven to eleven Earth radii out.
 * **Across the plasmapause**: a scale up the top of the keyboard: quick
   whistlers in the thin trough, then, past the plasmapause, long slow ones in
   the plasmasphere.
@@ -222,7 +255,7 @@ whistlers/src/whistlers-instrument.js      the descriptor: everything but the pa
 whistlers/src/whistlers-main.js            page wiring and views
 whistlers/src/whistlers-wasm.js            the engine and model, the C++ as WebAssembly (whistlers/wasm/whistlers.wasm)
 native/instruments/whistlers/              the physics in C++: model, engine, reference (plugins and WebAssembly)
-test/whistlers-tests.mjs                   node test/whistlers-tests.mjs (24 tests, about 2 s)
+test/whistlers-tests.mjs                   node test/whistlers-tests.mjs (31 tests, about 4 s)
 tools/render-whistlers.mjs                 node tools/render-whistlers.mjs → examples/whistlers/
 ```
 
@@ -236,8 +269,11 @@ tools/render-whistlers.mjs                 node tools/render-whistlers.mjs → e
 * Electrons only: no ions, so no lower-hybrid effects (which matter below a
   few hundred Hz on real lines), and a cold plasma, so no Landau damping or
   growth.
-* The ionosphere below 1000 km is left out, and so is the crossing from the
-  ground into the duct: the whistler starts at the line's foot.
+* The ionosphere below 1000 km is one delay, D_i / √f, the same for every line
+  and time of night, with none of its absorption; and the crossing from the
+  ground into the duct is left out.
+* The whistler is heard where it comes out of the ionosphere: its way on to a
+  receiver, through the same waveguide as the crack, is left out.
 * Propagation is strictly along the field, inside the duct; unducted and
   magnetospherically reflected whistlers are not modelled.
 * The echoes' level is relative to the first arrival and lumps together the
@@ -245,13 +281,13 @@ tools/render-whistlers.mjs                 node tools/render-whistlers.mjs → e
 * Chorus elements are not dispersed on their way down, and their sweep is
   linear.
 * The stroke's times (50 and 5 µs) and the tweeks' 98 % per bounce are our
-  choices; every stroke is the same.
+  choices; every stroke is the same, and as loud from any distance.
 * The tweeks' modes are those of a flat, sharp waveguide over a perfect
   ground.
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what plays at
+The Quality setting (behind CPU and Latency in the top bar) trims what plays at
 once: 16 strokes at Medium and 10 at Low, against 24 at High (the quietest
 let-go one fading first); at most 3 ducts at Medium and 2 at Low, against 5;
 echoes cut once they are 40 dB down at Medium and 30 dB at Low, against
@@ -272,6 +308,10 @@ against 8. A single whistler with one duct sounds the same at every setting.
   [doi:10.1098/rsta.1953.0011](https://doi.org/10.1098/rsta.1953.0011):
   lightning's crack dispersed along the field lines, and the plasma beyond
   the ionosphere it implied.
+
+* R. A. Helliwell, J. H. Crary, J. H. Pope and R. L. Smith, "The 'nose'
+  whistler: a new high-latitude phenomenon", *J. Geophys. Res.* 61, 139–142
+  (1956), [doi:10.1029/JZ061i001p00139](https://doi.org/10.1029/JZ061i001p00139).
 
 **The physics**
 
@@ -299,6 +339,10 @@ against 8. A single whistler with one duct sounds the same at every setting.
   lines", *J. Geophys. Res.* 111, A04213 (2006),
   [doi:10.1029/2005JA011414](https://doi.org/10.1029/2005JA011414): the
   power law along the line.
+* R. P. Singh, U. P. Singh, A. K. Singh and D. P. Singh, "A case study of
+  whistlers recorded at Varanasi (L = 1.07)", *Earth Planets Space* 50, 865–872
+  (1998), [doi:10.1186/BF03352180](https://doi.org/10.1186/BF03352180): the
+  ionosphere's own delay, 98 ms at 5 kHz.
 * P. Alken et al., "International Geomagnetic Reference Field: the
   thirteenth generation", *Earth Planets Space* 73, 49 (2021),
   [doi:10.1186/s40623-020-01288-x](https://doi.org/10.1186/s40623-020-01288-x):
@@ -309,7 +353,11 @@ against 8. A single whistler with one duct sounds the same at every setting.
 * Tweeks, the waveguide's modes and their cutoffs: H. Ohya et al.,
   *Earth Planets Space* (2003),
   <https://earth-planets-space.springeropen.com/articles/10.1186/BF03352469>;
-  S. Kumar et al., *Earth Planets Space* (2009); A. I. Sukhorukov,
+  S. Kumar et al., *Earth Planets Space* (2009); S. Kumar, A. Kishore and
+  V. Ramachandran, "Higher harmonic tweek sferics observed at low latitude",
+  *Ann. Geophys.* 26, 1451–1459 (2008),
+  <https://angeo.copernicus.org/articles/26/1451/2008/>: how long they last;
+  A. I. Sukhorukov,
   *Ann. Geophys.* 14, 33 (1996).
 * C. E. R. Bruce and R. H. Golde, "The lightning discharge", *Journal of
   the Institution of Electrical Engineers*, Part II (December 1941): the

@@ -11,8 +11,9 @@ namespace forte::harpsichord {
 
 using std::numbers::pi;
 
-constexpr double OUT = 0.06;            // board microphone units → output
-constexpr double DRY = 0.05;            // bridge force (N) → output, with the soundboard off
+constexpr double OUT = 0.115;           // board microphone units → output
+constexpr double OUT_VIRGINAL = 0.082; // the virginal's: its strings, plucked near the middle, are lifted further
+constexpr double DRY = 0.095;           // bridge force (N) → output, with the soundboard off
 // keys sounding at once: beyond maxVoices() (16 at High) the quietest released one fades, beyond
 // hardVoices() (24) the quietest sounding one too (harpsichord-engine.h)
 constexpr double KILL_SIGMA = 200;      // s⁻¹: a stolen or retuned voice dies away this fast
@@ -20,12 +21,11 @@ constexpr double BEND_T = 0.02;         // s: a note's own bend glides as the in
 constexpr double QUIET = 4e-6;          // N: a string whose bridge force stays below this is put to sleep
 constexpr double DROP = 1e-6;           // N: top partials below this stop being integrated
 constexpr double RAMP = 0.02;           // s: the buff's leather and the soundboard switch glide over this
-constexpr double KNOCK_COUPLING = 0.04; // share of a knock's impulse that reaches the board at the bridge
+constexpr double KNOCK_COUPLING = 0.025; // share of a knock's impulse that reaches the board at the bridge
 // Press: a full press holds a string's fundamental at HOLD times the swing its pluck gave it
 // (plucked-string.h, forte/press.h Sustainer): a quill lets the string go where it bends past it,
 // however fast the key goes down, so that is the swing of any pluck, the hardest too
 constexpr double HOLD = 1;
-static const double FAST_FALL = fallSpeed(1);
 constexpr int CHOIRS[3] = {FRONT, BACK, FOUR};
 
 // ---- a voice: one key's strings and jacks --------------------------------------------------
@@ -34,7 +34,7 @@ void HarpsichordEngine::Voice::start(HarpsichordEngine &e, int k, Data::Ref r) {
   eng = &e; inUse = true; key = k; version = e.version; ref = r;
   e.data.acquire(r);
   has.fill(false); lifts.fill(false); sleep.fill(false); quiet.fill(0); nList = 0;
-  lift = 0; V = 0.3; vDown = fallSpeed(DEFAULT_RELEASE); keyDown = false; pending = false; pressing = Press{};
+  lift = 0; V = 0.3; vDown = fallSpeed(DEFAULT_RELEASE); vFall = 0; keyDown = false; pending = false; pressing = Press{};
   bent = e.expr.bendOf(k); // bent before it was struck
   top = ACTION::top + rowGap(ROW_FOUR, e.mp);
   knockT = -1; knockAmp = 0; knockN = std::max(2, (int)std::floor(ACTION::knock * e.fs + 0.5));
@@ -84,6 +84,7 @@ void HarpsichordEngine::Voice::press(double vel) {
   pending = false;
   for (int i = 0; i < nList; i++) { const PluckedString &st = strings[list[i]]; if (st.phase[0] == Phase::above || st.phase[1] == Phase::above) pending = true; }
   keyDown = !pending;
+  if (keyDown) vFall = 0;
   knockT = -1;
 }
 void HarpsichordEngine::Voice::release(double r) { keyDown = false; pending = false; vDown = fallSpeed(r); }
@@ -107,8 +108,10 @@ void HarpsichordEngine::Voice::render(int n) {
     if (keyDown) {
       if (lf < top) { lf += V * h; if (lf >= top) { lf = top; knock(ACTION::keyMass * V); } }
     } else if (lf > 0) {
-      lf -= (pending ? FAST_FALL : vDown) * h;
-      if (lf <= 0) { lf = 0; if (!killing) knock(ACTION::jackMass * (pending ? FAST_FALL : vDown)); }
+      // it falls under its weight, no faster than the finger lets the key up (pressed again: freely)
+      vFall = pending ? vFall + GRAVITY * h : std::min(vFall + GRAVITY * h, vDown);
+      lf -= vFall * h;
+      if (lf <= 0) { lf = 0; if (!killing) knock(ACTION::jackMass * vFall); vFall = 0; }
     }
     lb[t] = lf;
   }
@@ -116,7 +119,7 @@ void HarpsichordEngine::Voice::render(int n) {
   if (pending) {
     bool back = true;
     for (int i = 0; i < nList; i++) { const PluckedString &st = strings[list[i]]; if (st.phase[0] == Phase::above || st.phase[1] == Phase::above) back = false; }
-    if (back) { pending = false; keyDown = true; }
+    if (back) { pending = false; keyDown = true; vFall = 0; }
   }
   // knocks: a half-sine of force on the cloth, into the board through the case
   if (knockT >= 0) {
@@ -267,13 +270,13 @@ HarpsichordEngine::HarpsichordEngine(double fs)
         const Snapshot &s = snapshots[v % snapshots.size()];
         Params q;
         for (int i = 0; i < 12; i++) q.tuning.r[i] = s.ratio[i].load(std::memory_order_relaxed);
-        q.detune = s.detune.load(std::memory_order_relaxed); q.loss = s.loss.load(std::memory_order_relaxed); q.fmax = s.fmax.load(std::memory_order_relaxed);
+        q.detune = s.detune.load(std::memory_order_relaxed); q.loss = s.loss.load(std::memory_order_relaxed);
         q.build = s.build.load(std::memory_order_relaxed);
         auto d = std::make_unique<KeyStrings>();
         for (int c : CHOIRS) { d->S[c] = stringDesign(key, c, q); stringPartials(d->S[c], q, this->fs, d->parts[c]); }
         return d;
       }),
-      sym(3 * 128, SYM_MODES, BLOCK, fs, false) {
+      sym(3 * 128 + ENDS, SYM_MODES, BLOCK, fs, false) {
   sym.quiet = QUIET;
   unitTables(MATERIALS[0].taper); // the plectra's tables and the board, now rather than at the first note
   boards[0].init(fs, 0); boards[1].init(fs, 1);
@@ -286,12 +289,12 @@ void HarpsichordEngine::setParams(const double *p) {
   mp = paramsOf(P.data());
   hasParams = true;
   // physics knobs: a change makes new strings for the next press (a new version of every key's)
-  const std::array<double, 5> sig = {P[p::detune], P[p::loss], P[p::damper], P[p::fmax], (double)mp.build};
+  const std::array<double, 4> sig = {P[p::detune], P[p::loss], P[p::damper], (double)mp.build};
   if (first || sig != physSig || !(mp.tuning == physTuning)) {
     physSig = sig; physTuning = mp.tuning; version++;
     Snapshot &s = snapshots[version % snapshots.size()];
     for (int i = 0; i < 12; i++) s.ratio[i].store(mp.tuning.r[i], std::memory_order_relaxed);
-    s.detune.store(mp.detune, std::memory_order_relaxed); s.loss.store(mp.loss, std::memory_order_relaxed); s.fmax.store(mp.fmax, std::memory_order_relaxed);
+    s.detune.store(mp.detune, std::memory_order_relaxed); s.loss.store(mp.loss, std::memory_order_relaxed);
     s.build.store(mp.build, std::memory_order_relaxed);
     data.prepare(version, KEY_MIN, KEY_MAX, focus);
   }
@@ -453,13 +456,13 @@ void HarpsichordEngine::processBlock(float *L, float *R, int n) {
   }
   const double mT = mp.soundboard ? 1 : 0;
   double mx = mix;
-  const double *sg = seg.data();
+  const double *sg = seg.data(), out = boardOn ? OUT_VIRGINAL : OUT;
   for (int t = 0; t < n; t++) {
     mx += g * (mT - mx);
     const double d0 = sg[t], d1 = sg[BLOCK + t], d2 = sg[2 * BLOCK + t], d3 = sg[3 * BLOCK + t], d4 = sg[4 * BLOCK + t];
     const double dl = DRY * (d0 + 0.7 * d1 + 0.3 * d2 + d3 * 0.85 + d4 * 0.15), dr = DRY * (0.3 * d0 + 0.7 * d1 + d2 + d3 * 0.15 + d4 * 0.85);
-    L[t] = (float)(OUT * mx * bL[t] + (1 - mx) * dl);
-    R[t] = (float)(OUT * mx * bR[t] + (1 - mx) * dr);
+    L[t] = (float)(out * mx * bL[t] + (1 - mx) * dl);
+    R[t] = (float)(out * mx * bR[t] + (1 - mx) * dr);
   }
   mix = std::fabs(mx - mT) < 1e-6 ? mT : mx;
 }
@@ -479,7 +482,7 @@ void HarpsichordEngine::symSet(int key, const KeyStrings &d, uint64_t ver) {
   for (int ch : CHOIRS) {
     const StringDesign &S = d.S[ch];
     const Partials &pt = d.parts[ch];
-    const double R = ACTION::feltR * mp.damper * std::sqrt(S.T * S.mu), xd = std::min(0.5 * S.L, pluckPoint(key, ch, mp) + DAMPER_OFFSET);
+    const double R = ACTION::feltR * mp.damper * std::sqrt(S.T * S.mu), xd = damperPoint(key, ch, mp, S.L);
     const double nrm = std::sqrt(2 / (S.mu * S.L));
     std::array<SympatheticMode, SYM_MODES> modes;
     int m = 0;
@@ -503,12 +506,56 @@ void HarpsichordEngine::symSet(int key, const KeyStrings &d, uint64_t ver) {
   symVer[key] = ver;
 }
 
+// The ends of the 8′ strings between the bridge and their hitch pins (harpsichord-model.h, endLength):
+// no jack stands there, so no damper ever touches them. Group 3·128 + g is those of the END_KEYS keys
+// from KEY_LO + g·END_KEYS, each string's lowest partials below SYM_FMAX, on the same wire at the same
+// tension, meeting the bridge as the string itself does. They are made a group a block, after the
+// physics knobs or the Quality have changed.
+void HarpsichordEngine::endsSet() {
+  if (endsVer != version || endsQuality != quality) { endsVer = version; endsQuality = quality; endsAt = 0; }
+  if (endsAt >= ENDS || quality == Quality::low) return; // (Quality: none at Low; those made before fade)
+  const int g = endsAt++, per = pick(2, 1, 0), bd = boardOf(mp.build);
+  const BoardModel &B = boardModel(bd);
+  std::array<SympatheticMode, SYM_MODES> modes;
+  int m = 0;
+  for (int key = KEY_LO + g * END_KEYS; key < std::min(KEY_HI + 1, KEY_LO + (g + 1) * END_KEYS); key++)
+    for (int ch : {FRONT, BACK}) {
+      if (ch == FRONT && isVirginal(mp.build)) continue; // one choir
+      StringDesign S = stringDesign(key, ch, mp);
+      const auto [bx, by] = bridgePoint(key, ch, mp.build);
+      const double L = endLength(key, ch), nrm = std::sqrt(2 / (S.mu * L));
+      double shapes[BOARD::maxModes];
+      for (int k = 0; k < B.K; k++) shapes[k] = B.shape(k, bx, by);
+      for (int n = 1; n <= per && m < SYM_MODES; n++) {
+        const double k = (n * pi) / L, w = std::sqrt((S.T * k * k + S.EI * std::pow(k, 4)) / S.mu), f = w / (2 * pi), b = nrm * (S.T * k + S.EI * std::pow(k, 3));
+        if (f > std::min(SYM_FMAX, 0.45 * fs)) break;
+        const double sigB = boardAdmittance(bx, by, f, shapes, bd)[0] * (b * b) / (2 * w * w);
+        SympatheticMode &md = modes[m++];
+        md.omega = w; md.cV = std::sqrt(2 * sigB); md.cH = 0;
+        md.sigma = sigmaString(S, f, mp.loss, k) + sigB; md.damped = md.sigma + KILL_SIGMA;
+        md.oV = md.loud = b; md.oH = 0;
+      }
+    }
+  sym.set(3 * 128 + g, modes.data(), m);
+  const std::array<double, NSEG> w = segmentWeights(KEY_LO + g * END_KEYS + END_KEYS / 2, BACK);
+  Sympathetic::Tap taps[Sympathetic::TAPS];
+  int nt = 0;
+  for (int s = 0; s < NSEG && nt < Sympathetic::TAPS; s++) if (w[s] > 0) taps[nt++] = {s, w[s], 0};
+  sym.route(3 * 128 + g, taps, nt);
+}
+
 // After the voices' n samples, the groups': a string's damper is off it while its key is held and
 // its jack has risen; each group feels the strings' bridge signals at the steps' midpoints, as its
 // own run from step to step.
 void HarpsichordEngine::symRun(int n) {
   const double kap = P[p::sympathy];
-  if (kap <= 0) return;
+  if (kap <= 0) { // switched off: what still rings stops, rather than waiting to go on
+    if (symOn) for (int g = 0; g < sym.groups(); g++) sym.clear(g);
+    symOn = false;
+    return;
+  }
+  symOn = true;
+  endsSet();
   // after Panic the groups stay still until the voices have faded out
   if (symHush) {
     for (int i = 0; i < nVoices; i++) if (!voices[i]->dead) return;
@@ -518,12 +565,13 @@ void HarpsichordEngine::symRun(int n) {
   const bool off = quality == Quality::low;
   if (off) {
     bool still = true;
-    for (int g = 3 * KEY_MIN; g < 3 * (KEY_MAX + 1) && still; g++) still = sym.silent(g);
+    for (int g = 3 * KEY_MIN; g < sym.groups() && still; g++) still = sym.silent(g);
     if (still) return;
   }
   const Registration reg = registration(mp);
   for (int key = KEY_MIN; key <= KEY_MAX; key++)
     for (int ch : CHOIRS) sym.damp(3 * key + ch, off || !(down[key] && reg.lift[ch]));
+  for (int g = 0; g < ENDS; g++) sym.damp(3 * 128 + g, off);
   bool any = false;
   symStamp++;
   std::fill(tS.begin(), tS.begin() + n, 0.0);
@@ -544,6 +592,15 @@ void HarpsichordEngine::symRun(int n) {
         o[t] = first ? x : o[t] + x;
       }
       sym.own(g, o, nullptr);
+      // the ends behind the bridge beside this string (its own and its neighbours') feel all of its
+      // motion, not the share κ: what they feel is κ(S − own), so own = −(1/κ − 1) of it
+      if (off || v->key < KEY_LO || v->key > KEY_HI) continue;
+      const int e = (v->key - KEY_LO) / END_KEYS;
+      double *oe = endOwn[e].data();
+      const bool fresh = endOwnAt[e] != symStamp;
+      endOwnAt[e] = symStamp;
+      for (int t = 0; t < n; t++) oe[t] = (fresh ? 0 : oe[t]) - (1 / kap - 1) * 0.5 * (b[t] + b[t + 1]);
+      sym.own(3 * 128 + e, oe, nullptr);
     }
   }
   double *const buses[NSEG] = {seg.data(), seg.data() + BLOCK, seg.data() + 2 * BLOCK, seg.data() + 3 * BLOCK, seg.data() + 4 * BLOCK};

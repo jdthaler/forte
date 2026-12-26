@@ -7,7 +7,7 @@
 //
 // The axion is not one wave but a sum of many, one for every speed in the galaxy's halo: its
 // frequency is m (1 + v²/2c²), so the line is a millionth of its frequency wide, and the field's
-// amplitude wanders (Rayleigh-distributed) over a coherence time of about a million cycles.
+// amplitude wanders (Rayleigh-distributed) over a coherence time of about half a million cycles.
 //
 // Every key is such an experiment in a universe whose axion has the key's mass: its frequency in
 // kHz is the note's in Hz (SCALE). Only the frequency is moved; times and bandwidths in Hz are
@@ -41,6 +41,8 @@ constexpr double ABRA_B = 1;                       // T: the field at the toroid
 constexpr double M_IN = 2.52e-9;                   // H: the SQUID's input coupling
 constexpr double L_T = 3.3e-6;                     // H: the pickup circuit's measured inductance
 constexpr double SQUID_NOISE = 1;                  // μΦ₀/√Hz: the SQUID's flux noise floor
+constexpr double K_B = 1.380649e-23;               // J/K
+constexpr double T_CIRCUIT = 1.2;                  // K: ABRACADABRA-10 cm's toroid, and so the pickup in it
 // The keyboard
 constexpr double SCALE = 1000;                     // the axion's frequency over the note's
 constexpr double CHANNEL_Q = 8;                    // each key's listening channel: f / 8 wide
@@ -59,10 +61,25 @@ double squidFlux(double g, double rho, double B, double size);
 // noise bandwidth around frequency f (the note's, which is its real bandwidth in Hz too).
 double channelNoise(double noise, double f);
 
+// The resonant readout (Kahn, Safdi & Thaler 2016): a capacitor tunes the pickup circuit, of
+// inductance L_T, to the axion, and it rings up. At its resonance f the current is Q times what
+// the flux alone drives; δ away it is less by 1 / √(1 + (2Qδ/f)²); and it follows a change, up or
+// down, over τ = Q / πf. Its resistance is warm, so it hums by itself: ½ L_T ⟨I²⟩ = ½ k_B T,
+// whatever Q and f are, spread over the same resonance.
+// Its time constant (s), tuned to f (Hz: the axion's, not the note's):
+double circuitTime(double Q, double f);
+// The axion's rms through the circuit over what it would be all at resonance: its line's share under
+// the circuit's curve (each speed's wave is δ/f = v²/2c² off), the same for every key.
+double circuitResponse(double Q, double v0, double vlab, double share, double vs);
+// The circuit's thermal hum at the SQUID (μΦ₀ rms): M_in √(k_B T / L_T).
+double thermalFlux();
+
 // The geometric factor 𝒢 = V_B / V of a pickup loop of radius a in the mid-plane of a toroid of
 // rectangular cross section (inner radius R, outer Ro, height h), field B_max R / r: the flux of
 // the effective current's field through the loop, ∫∫ M(a; r, z) (R / r) dr dz over the toroid
-// (M the mutual inductance of two coaxial circles, Maxwell's, by elliptic integrals), over V.
+// (M the mutual inductance of two coaxial circles, Maxwell's, by elliptic integrals), over V, here
+// the rectangle's volume π (Ro² − R²) h. Only 𝒢 V compares with another toroid's: ABRACADABRA-10
+// cm's rounded windings hold 890 cm³, this rectangle 1018.
 double geometryFactor(double a, double R, double Ro, double h);
 // The complete elliptic integrals K(k) and E(k), k the modulus (by the arithmetic-geometric mean).
 double ellipK(double k);
@@ -73,12 +90,19 @@ double ellipE(double k);
 double labSpeedPdf(double v, double v0, double vlab);
 // The axion's line: its power per Hz at δ Hz above m c²/h, for an axion at fa Hz.
 double linePdf(double delta, double fa, double v0, double vlab);
+// The share of the line's power below δ Hz (linePdf's integral, in closed form), and of the speeds
+// below v: what a stretch of the line holds, however narrow the line is.
+double lineBelow(double delta, double fa, double v0, double vlab);
+double labSpeedCdf(double v, double v0, double vlab);
 // The line's mean offset, fa ⟨v²⟩ / 2c², with ⟨v²⟩ = vlab² + 3/2 v0².
 double lineMean(double fa, double v0, double vlab);
 // The line's spread: the standard deviation of the offsets, fa √(2 vlab² v0² + 3/2 v0⁴) / 2c²
-// (v² = |v_lab + u|², u Gaussian, v0²/2 each way), and the coherence time it gives, the time the
-// field's autocorrelation takes to fall to 1/e were the line Gaussian: 1 / (√2 π σ).
+// (v² = |v_lab + u|², u Gaussian, v0²/2 each way).
 double lineSpread(double fa, double v0, double vlab);
+// The field's autocorrelation t s apart, the size of the line's characteristic function:
+// (1 + x²)^(−3/4) exp(−(vlab² / v0²) x² / (1 + x²)), x = π fa (v0 / c)² t; and the coherence time,
+// where it falls to 1/e.
+double autocorrelation(double t, double fa, double v0, double vlab);
 double coherenceTime(double fa, double v0, double vlab);
 
 // A small fast random generator (Mulberry32), so a sequence of notes is the same every time.

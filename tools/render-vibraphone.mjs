@@ -46,10 +46,10 @@ const demos = [
     const ph = [[0, 'sus', true], ...notes(0.1, 0.4, [65, 69, 72, 77], 0.7, 0.35), [2.9, 'sus', false]];
     return cat(play(P({ motor: 'open', strike: 0.1 }), 3.4, ph), play(P({ motor: 'open', strike: 0.1, depth: 0 }), 3.4, ph));
   }],
-  // one low bar with its tube at the usual 30 mm, then pressed to 6 mm: bar and tube trade energy, beating at ~9 Hz
-  ['05-tube-close-bar-and-tube-beat', () => cat(
+  // one low bar with its tube at the usual 36 mm, then pressed to 5 mm: the energy goes over to the tube and back, at 1.6 Hz
+  ['05-tube-far-then-pressed-close', () => cat(
     play(P({ motor: 'open' }), 3.5, [[0, 'sus', true], [0.1, 'on', 53, 0.7], [0.3, 'off', 53], [3.0, 'sus', false]]),
-    play(P({ motor: 'open', gap: 6 }), 3.5, [[0, 'sus', true], [0.1, 'on', 53, 0.7], [0.3, 'off', 53], [3.0, 'sus', false]]))],
+    play(P({ motor: 'open', gap: 5 }), 3.5, [[0, 'sus', true], [0.1, 'on', 53, 0.7], [0.3, 'off', 53], [3.0, 'sus', false]]))],
   // the discs set 40° apart along the shaft, and the accidentals' shaft 90° behind: the chord shimmers
   ['06-discs-aligned-then-twisted', () => {
     const ch = [[0, 'sus', true], ...chord(0.6, [55, 59, 62, 66, 69], 0.6, 0.3), [3.7, 'sus', false]];

@@ -1,0 +1,132 @@
+/* foundry.css — the Foundry theme: verdigris copper plate, cast iron straps, rivets, a sight glass
+   for a slider and a handwheel to turn it. For the instruments made of metal, steam and flame.
+   A theme changes what the page is made of, never where a control sits or how it works; it is
+   loaded last, after shared/layout.css (docs/INSTRUMENT_GUIDE.md, "The themes"). */
+@font-face { font-family: "Zilla Slab"; font-weight: 500; font-display: swap; src: url(fonts/zilla-slab-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Zilla Slab"; font-weight: 600; font-display: swap; src: url(fonts/zilla-slab-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Zilla Slab"; font-weight: 700; font-display: swap; src: url(fonts/zilla-slab-latin-700-normal.woff2) format("woff2"); }
+
+body[data-theme] {
+  --slab: "Zilla Slab", Rockwell, "Roboto Slab", Georgia, serif;
+  --iron: url(textures/iron.webp) 0 0 / 260px 260px; --copper: url(textures/verdigris.webp) 0 0 / 1040px 520px;
+  --rivet: radial-gradient(circle at 38% 32%, #b9b2a6 0 0.8px, #77716a 2px, #3a3733 3.6px, #0d0c0b 4.3px, rgb(0 0 0 / 0.35) 4.8px, transparent 6px);
+  --copper-rivet: radial-gradient(circle at 38% 32%, #ffe0c0 0 0.8px, #d0854f 2px, #7a4322 3.6px, #1a0d06 4.3px, rgb(0 0 0 / 0.35) 4.8px, transparent 6px);
+  --enamel: linear-gradient(180deg, #fffaf0, #ece2cb); --ink: #1d1712;
+  --bg: #161412; --panel: #2c2a28; --card: #262422; --line: #4a4540; --text: #f7efdf; --muted: #cdbfa8; --engrave: var(--slab); --mark: #fff;
+  --sheet: linear-gradient(180deg, #3d3935, #262422 120px); --sheet-solid: #2c2a28; --sheet-muted: #cdbfa8; --sheet-lit: #fff6e6; --sheet-press: linear-gradient(180deg, #141210, #24211f);
+  /* buttons: cast iron, worn on their edges */
+  --btn: linear-gradient(180deg, #6a635b, #4a4540 45%, #34302c); --btn-hover: linear-gradient(180deg, #787067, #544e48 45%, #3b3632); --btn-down: linear-gradient(180deg, #1b1917, #2e2a27);
+  --btn-ink: var(--text); --btn-edge: #0c0b0a;
+  --btn-shadow: inset 0 1px 0 rgb(255 235 210 / 0.45), inset 0 0 0 1px rgb(255 235 210 / 0.08), 0 2px 3px rgb(0 0 0 / 0.6); --btn-down-shadow: inset 0 2px 4px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 240 220 / 0.2);
+  --cap-w: 27px; --tick-stop: rgb(247 239 223 / 0.9);
+}
+body[data-theme] .forte-edge { background-color: #34312e; }
+/* iron straps, riveted along the controls and the keys */
+body[data-theme] .forte-bar, body[data-theme] > :is(header, footer) { border: 0; background: var(--iron), #2c2a28; box-shadow: inset 0 1px 0 rgb(255 240 220 / 0.22), inset 0 -1px 0 #000; }
+body[data-theme] .forte-controls-bar { z-index: 1; padding-top: 14px; background: var(--rivet) 0 1px / 48px 12px repeat-x, var(--iron), #2c2a28; box-shadow: inset 0 1px 0 rgb(255 240 220 / 0.25), 0 3px 5px rgb(0 0 0 / 0.55); }
+body[data-theme] > footer { padding-top: 14px; background: var(--rivet) 0 1px / 48px 12px repeat-x, var(--iron), #2c2a28; }
+body[data-theme] #views { background: #161412; }
+body[data-theme] #controls { background: linear-gradient(180deg, rgb(0 0 0 / 0.4), transparent 14px, transparent calc(100% - 12px), rgb(0 0 0 / 0.35)), var(--copper), #243430; }
+
+/* cast lettering */
+body[data-theme] :is(h1, h2, h3, label, button, select, summary, .val, .forte-toggles-label, .forte-about-label, .forte-load, .forte-main-set, .forte-info-title, .forte-tour-title) { font-family: var(--slab); }
+body[data-theme] #controls :is(h3, label, summary, .hint, .val, .forte-move-what) { text-shadow: 0 1px 1px rgb(0 0 0 / 0.75); }
+body[data-theme] .brand h1 { font-size: 19.5px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.1; }
+body[data-theme] .card-head h2 { font-size: 16.5px; font-weight: 600; }
+body[data-theme] .card-head :is(.muted, .tools) { font-family: var(--slab); font-size: 14px; font-weight: 500; }
+body[data-theme] :where(#controls, .forte-perform) .param label { font-size: 15.5px; font-weight: 600; line-height: 1.25; }
+body[data-theme] .forte-main-set > h3 { font-size: 16.5px; font-weight: 700; }
+body[data-theme] details.group > summary { font-size: 16.5px; font-weight: 700; }
+body[data-theme] .forte-toggles-label { font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0.2px; }
+body[data-theme] :where(#controls, .forte-perform) .param .val { color: #ffe3b8; font: 600 15px/1.2 var(--slab); font-variant-numeric: lining-nums tabular-nums; }
+
+/* the name: a copper maker's plate */
+body[data-theme] .forte-switch summary {
+  padding-left: 15px; border: 1px solid #1a0d06; border-radius: 3px; color: #2a1206; box-shadow: inset 0 1px 0 rgb(255 240 220 / 0.7), 0 2px 3px rgb(0 0 0 / 0.6);
+  background: var(--copper-rivet) 0 50% / 12px 12px no-repeat, linear-gradient(180deg, #f0b98a, #cf8453 45%, #a45f35);
+}
+body[data-theme] .forte-switch summary:hover { background: var(--copper-rivet) 0 50% / 12px 12px no-repeat, linear-gradient(180deg, #f8c79c, #d88f5e 45%, #ae693e); }
+body[data-theme] .forte-switch .forte-mark { color: #6b1d08; }
+body[data-theme] .forte-caret { filter: brightness(0.2); }
+body[data-theme] > header button { font-size: 14.5px; font-weight: 600; border-radius: 4px; }
+body[data-theme] .forte-about { font: 600 14.5px/1 var(--slab); color: var(--text); border-radius: 4px; }
+@media (min-width: 1250px) { body[data-theme] .forte-about { padding: 5px 11px 5px 6px; } } /* (narrower, just its icon) */
+body[data-theme] .forte-load { background: rgb(0 0 0 / 0.3); border: 1px solid #0c0b0a; box-shadow: 0 1px 0 rgb(255 240 220 / 0.15); border-radius: 4px; font-size: 13.5px; font-weight: 500; }
+body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-levels button, .forte-fold) { border-radius: 4px; color: var(--text); font-weight: 600; }
+body[data-theme] .forte-levels button { font-size: 14px; font-weight: 600; }
+body[data-theme] .forte-info { color: #e8d9bf; }
+body[data-theme] .forte-split::before { background: #c5794a; }
+/* a view on show: its firebox door glows */
+body[data-theme] .forte-toggles button { font-size: 14.5px; font-weight: 600; border-radius: 4px; padding: 3px 12px 3px 9px; }
+body[data-theme] .forte-toggles button::before { width: 11px; height: 11px; background: #0c0a09; box-shadow: 0 0 0 1.5px #8a4a26, inset 0 1px 2px #000; }
+body[data-theme] .forte-toggles button[aria-pressed="true"]::before { background: radial-gradient(circle at 50% 60%, #fff3c4, #ffb03b 40%, #e0531a 80%); box-shadow: 0 0 0 1.5px #c5794a, 0 0 9px 2px rgb(255 130 40 / 0.65); }
+
+/* a menu: an enamelled plate held by two copper rivets */
+body[data-theme] :is(select, .forte-presets select, select.forte-display) {
+  color: var(--ink); text-shadow: none; font: 600 15px/1.2 var(--slab); letter-spacing: 0; border: 1px solid #14100d; border-radius: 4px; padding-block: 5px; padding-left: 20px; padding-right: 32px;
+  background: var(--copper-rivet) 3px 50% / 12px 12px no-repeat, var(--copper-rivet) calc(100% - 3px) 50% / 12px 12px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cpath d='M4 1 7 4.8H1zM4 11 1 7.2h6z' fill='%231d1712'/%3E%3C/svg%3E") no-repeat right 19px center / 7px 11px, var(--enamel);
+  box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2.5px #1d1712, 0 2px 4px rgb(0 0 0 / 0.6);
+}
+body[data-theme] .param select { margin-top: 5px; }
+body[data-theme] .card select { font-size: 13.5px; padding-block: 3px; }
+body[data-theme] .forte-midi-devices li > select.forte-midi-what { max-width: 140px; padding: 1px 32px 1px 20px; } /* clear of the rivets */
+body[data-theme] :is(.forte-presets select, select.forte-display) { font-size: 16px; font-weight: 700; }
+
+/* a slider: a boiler's sight glass, filled to the mark, moved by a red handwheel */
+body[data-theme] input[type=range] {
+  --range-h: 32px; --slot-h: 13px; --slot-r: 3px; --slot-rise: -2px; --slot-shadow: 0 0 0 1px #0c0b0a, 0 2px 3px 1px rgb(0 0 0 / 0.55), 0 -1px 0 1px rgb(255 240 220 / 0.12);
+  --slot: linear-gradient(90deg, transparent 0 1px, rgb(0 0 0 / 0.45) 1px 2px, transparent 2px 6px, rgb(0 0 0 / 0.6) 6px 7px, transparent 7px calc(100% - 7px), rgb(0 0 0 / 0.6) calc(100% - 7px) calc(100% - 6px), transparent calc(100% - 6px)),
+    linear-gradient(180deg, #f3bd8f, #c5794a 45%, #7a4322) 0 0 / 7px 100% no-repeat, linear-gradient(180deg, #f3bd8f, #c5794a 45%, #7a4322) 100% 0 / 7px 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.55) 22% 30%, rgb(255 255 255 / 0.05) 42%, transparent 70%, rgb(255 255 255 / 0.16)),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 88%, #000) 0 var(--fill), #1c211f var(--fill));
+  --cap-h: 27px; --cap-r: 50%; --cap-edge: 0; --cap-shadow: 0 3px 4px rgb(0 0 0 / 0.45);
+  --cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 27'%3E%3Cg fill='none' stroke='%23400a06'%3E%3Ccircle cx='13.5' cy='13.5' r='10.6' stroke-width='5'/%3E%3Cpath d='M13.5 3v21M4.4 8.2l18.2 10.6M4.4 18.8 22.6 8.2' stroke-width='4'/%3E%3C/g%3E%3Cg fill='none' stroke='%23b8301f'%3E%3Ccircle cx='13.5' cy='13.5' r='10.6' stroke-width='3.4'/%3E%3Cpath d='M13.5 3v21M4.4 8.2l18.2 10.6M4.4 18.8 22.6 8.2' stroke-width='2.4'/%3E%3C/g%3E%3Cpath d='M4 10.5a10 10 0 0 1 9.5-7.6' fill='none' stroke='%23f08a6e' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='13.5' cy='13.5' r='3.8' fill='%23d0854f' stroke='%23400a06'/%3E%3Ccircle cx='12.6' cy='12.5' r='1.2' fill='%23ffe0c0'/%3E%3C/svg%3E") center / 27px 27px no-repeat;
+  --scale: linear-gradient(90deg, rgb(247 239 223 / 0.75) 1.2px, transparent 1.2px) calc(var(--cap-w) / 2) 100% / calc((100% - var(--cap-w) - 1.2px) / 10) 4px repeat-x;
+}
+body[data-theme] .forte-perform .param { border-color: transparent; background: none; padding: 0 6px; }
+body[data-theme] .forte-perform .param.check:has(input:checked) { border-color: #0c0b0a; background: rgb(0 0 0 / 0.3); }
+/* a switch: an iron plate with a pilot flame */
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox] { border-color: #0c0b0a; background: linear-gradient(#6a635b, #34302c); box-shadow: inset 0 1px 0 rgb(255 235 210 / 0.4), 0 2px 2px rgb(0 0 0 / 0.6); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked { background: linear-gradient(#1b1917, #2e2a27); box-shadow: inset 0 1px 3px #000, 0 1px 0 rgb(255 240 220 / 0.2); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]::after { width: 8px; height: 8px; margin: -4px; background: #0c0a09; box-shadow: 0 0 0 1px #8a4a26; }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked::after { background: radial-gradient(circle at 50% 60%, #fff3c4, #ffb03b 40%, #e0531a 80%); box-shadow: 0 0 0 1px #c5794a, 0 0 7px 2px rgb(255 130 40 / 0.65); }
+
+/* dials, pointers and switches: enamelled gauge faces, copper and red */
+body[data-theme] .param[data-face]:not([data-face=lever]) .forte-info { background: #2c2a28; }
+body[data-theme] .param[data-face] :is(.forte-param-head, .forte-param-head > label, .row label, .val), body[data-theme] .param:is([data-face=toggle], [data-face=lever]) > label { font-size: 14.5px; font-weight: 600; }
+body[data-theme] .forte-knob-cap { background: radial-gradient(circle, #d0854f 0 3px, #400a06 3.5px 4px, transparent 4.5px), radial-gradient(circle, #fffaf0, #e4d8bd); box-shadow: 0 0 0 2px #8a4a26, 0 0 0 4px #d0854f, 0 0 0 5px #1a0d06, 0 4px 7px 3px rgb(0 0 0 / 0.6); }
+body[data-theme] .forte-dial .forte-knob-cap::before { display: none; }
+body[data-theme] .forte-knob-mark { background: #b8301f; box-shadow: none; }
+body[data-theme] .forte-dial line { stroke: rgb(247 239 223 / 0.6); }
+body[data-theme] .forte-dial line.lit { stroke: #ffb27a; }
+body[data-theme] .param[data-face=dial] .val { color: var(--ink); text-shadow: none; background: var(--enamel); box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2px #1d1712; font: 600 13.5px/1.25 var(--slab); }
+body[data-theme] .forte-selector-knob { background: radial-gradient(circle at 38% 30%, #ffd9b5, #d0854f 45%, #7a4322 90%); box-shadow: 0 0 0 1px #1a0d06, 0 4px 7px rgb(0 0 0 / 0.7); }
+body[data-theme] .forte-selector-knob::before { background: linear-gradient(90deg, #7a4322, #f3bd8f 45%, #a45f35); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6)); }
+body[data-theme] .forte-selector-knob::after { background: #6b1d08; }
+body[data-theme] .forte-selector-legend { font: 600 14px/1 var(--slab); letter-spacing: 0; color: #d8ccb6; text-shadow: 0 1px 1px rgb(0 0 0 / 0.8); }
+body[data-theme] .forte-selector-legend.on { color: #fff6e6; }
+body[data-theme] .forte-selector > i { background: #b9ab93; }
+body[data-theme] .forte-selector > i.on { background: #ffb03b; box-shadow: 0 0 6px 1px #ff8a28; }
+body[data-theme] .forte-toggle .nut { background: linear-gradient(140deg, #f3bd8f, #c5794a 50%, #7a4322); }
+body[data-theme] .forte-toggle .nut::after { background: radial-gradient(circle at 40% 35%, #ffe0c0, #c5794a 60%, #7a4322); }
+body[data-theme] .forte-toggle .bat { background: linear-gradient(90deg, #4d0f08, #d5492f 40%, #8e2216); box-shadow: 0 0 0 0.5px #200; }
+body[data-theme] .forte-toggle .bat::before { background: radial-gradient(circle at 40% 35%, #f5a08a, #b8301f 55%, #5a120a); }
+body[data-theme] .param[data-face] .forte-toggle :is(.on-l, .off-l) { font: 600 12px/1 var(--slab); color: #d8ccb6; }
+body[data-theme] :is(.param[data-face=tab] > label, .forte-rockers > span) { font: 600 12.5px/1.05 var(--slab); letter-spacing: 0; text-transform: none; }
+
+/* the views: inspection windows, bolted on */
+body[data-theme] #views .forte-stage > .card {
+  padding: 13px 22px 16px; border: 1px solid #0c0b0a; border-radius: 5px; box-shadow: inset 0 1px 0 rgb(255 240 220 / 0.3), 0 3px 6px rgb(0 0 0 / 0.6);
+  background: var(--rivet) left 5px top 5px / 12px 12px no-repeat, var(--rivet) right 5px top 5px / 12px 12px no-repeat, var(--rivet) left 5px bottom 5px / 12px 12px no-repeat, var(--rivet) right 5px bottom 5px / 12px 12px no-repeat,
+    var(--rivet) left 5px center / 12px 12px no-repeat, var(--rivet) right 5px center / 12px 12px no-repeat, var(--iron), #2c2a28;
+}
+body[data-theme] #views .forte-stage > .card canvas { margin-top: 7px; border-radius: 12px; background-color: #0b0a09; box-shadow: 0 0 0 1px #000, 0 0 0 2px #7a4322, 0 0 0 4px #d0854f, 0 0 0 5px #f0b98a, 0 0 0 7px #8a4a26, 0 0 0 8px #000, 0 4px 8px 7px rgb(0 0 0 / 0.45); }
+
+/* the keys, under a copper rail */
+body[data-theme] #keyboard { box-shadow: 0 -3px 0 #8a4a26, 0 -4px 0 #000; margin-top: 10px; }
+body[data-theme] .wk:where(:not(.down, .next, .mute, .silent)) { background: linear-gradient(180deg, #d9d1c2, #f4eee2 20%, #efe8da 90%, #d2c8b6); border-color: #4c453d; }
+body[data-theme] .bk:where(:not(.down, .next, .mute, .silent)) { background: linear-gradient(90deg, #0c0b0a, #45403c 16%, #22201e 30% 72%, #090808); box-shadow: inset 0 -6px 0 #35312e, 0 3px 3px rgb(0 0 0 / 0.5); border-radius: 0 0 3px 3px; }
+body[data-theme] .wk.mapped::before { background: #c5794a; opacity: 1; }
+body[data-theme] .wk.down { background: linear-gradient(180deg, #c5794a, #f3bd8f 70%); box-shadow: inset 0 4px 6px rgb(60 20 5 / 0.5); }
+body[data-theme] .bk.down { background: linear-gradient(180deg, #7a4322, #d0854f); }

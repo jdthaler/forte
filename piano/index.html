@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -27,7 +28,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="piano" data-space="Sustain">
+<body data-instrument="piano" data-theme="wood" data-space="Sustain">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -83,18 +84,23 @@
           <div class="caption" id="spec-caption"> Drag the ring to move the hammer along the string.</div>
           <canvas id="spectrum"></canvas>
           <div class="legend" id="legend"></div>
+          <div class="legend plain" id="legend-plain"></div>
         </div>
 
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the struck string’s partials, coloured by family</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">Each line dims fast, then lingers: Weinreich’s double decay, from the unison strings. Swap the string for a bar or a ribbon and its partials (ticks, by family) move off the harmonics.</div>
+          <div class="caption">Each line dims fast, then lingers: Weinreich’s double decay, from the unison strings against each other and from each string’s sideways swing. Swap the string for a bar or a ribbon and its partials (ticks, by family) move off the harmonics.</div>
         </div>
 
-        <div class="card" id="info-card" data-view="Key details">
-          <div class="card-head"><h2 id="info-title">C4</h2><span id="info-sub" class="muted"></span></div>
+        <div class="card" data-view="Cross-section">
+          <div class="card-head"><h2>Cross-section</h2><span class="plain-line">the string’s shape sets its tones</span></div>
           <canvas id="section"></canvas>
-          <dl id="info"></dl>
+          <div class="caption">The string of the last key where the hammer meets it, cut through and enlarged, the hammer coming up from below; beside it the whole string from above, its width exaggerated, with the hammer’s patch. Its shape is what sets its bending and twisting partials apart. Drag the ring to roll a ribbon, or a bar, over the hammer.</div>
+          <div class="details">
+            <h3>Key <b id="info-title">C4</b> <span class="muted" id="info-sub"></span></h3>
+            <dl id="info"></dl>
+          </div>
         </div>
       </div>
     </section>

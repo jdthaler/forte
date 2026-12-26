@@ -24,6 +24,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/bubbles/>
 | MIDI | notes, velocity, hold pedal (CC64); **mod wheel = bubbles per second**; aftertouch = more gas, more bubbles |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: more gas, more bubbles |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Brook: air bubbles 30 cm down in water | hold a key: a stream of bubbles, each ringing as it breaks off |
+| Water marimba: SF₆ bubbles, one a press | tap the keys: one long-ringing bubble at a time |
+| Drips in a cave | hold a key or two: drips in a cave |
+| Torrent: up to 30 bubbles a second, 6 % spread | a torrent, no two bubbles the same size; the low keys’ big bubbles come slower |
+| SF₆ (γ = 1.10): two semitones down | a heavy gas in the same bubbles: two semitones lower, and they ring longer |
+| Glycerol: viscosity kills the treble | thick glycerol instead of water: play up the keyboard until the ringing turns to thuds |
+| Nozzles 20 m down: everything a major sixth up | twenty metres down, the pressure stiffens the gas: everything a major sixth higher |
+| Shallow tank (10 cm): notes climb as they rise | just under the surface: hold a low key, and each bubble climbs in pitch as it rises |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A bubble is a spring and a mass
@@ -101,7 +118,7 @@ diffusivity:
   ω₀² = [3κ(p₀ − p_v) + 2(3κ − 1)σ/R] / ρR²  (m = 1)
 
 which is Brennen's (1995) natural frequency for a bubble of gas and
-vapour. Every pitch falls by about p_v/2p_b: 20 ¢ at the defaults, 75 ¢
+vapour. Every pitch falls by about p_v/2p_b: 20 ¢ at the defaults, 76 to 80 ¢
 under a quarter of an atmosphere, where the vapour is a larger share of
 what is inside. 90 % glycerol has about a third of water's vapour pressure
 (840 Pa by Raoult's law, an estimate) and pure glycerol practically none.
@@ -187,6 +204,36 @@ clipped at 2.5σ): 1 % bigger rings 17 ¢ flat. Their kicks scatter too, by
 further, up to three times the rate. Striking a held key again releases its next bubble at once and
 restarts the gaps from there; it never adds a second nozzle. All of this
 randomness comes from one seeded generator, so a render repeats exactly.
+
+**How fast a nozzle can bubble.** A nozzle can't release bubbles of one size
+as fast as you like: each must get clear before the next can leave. A bubble
+fed at a steady rate, V = Qt, is lifted by its buoyancy against the water it
+moves,
+
+  ½ρ d(Vv)/dt = ρgV − 4πμav    (a its radius, v its speed)
+
+and it is clear once its centre has risen by its final radius R. In a thin
+liquid v = gt, so that takes √(2R/g) and the rate is at most
+
+  √(g/2R)    18 a second at A3, 28 at C5, 39 at C6, 77 at C8
+
+Push the gas faster and the bubbles grow instead, as V ∝ Q^(6/5) (Davidson
+and Schüler 1960; Oğuz and Prosperetti 1993). In a thick liquid the bubble
+creeps away from the nozzle and takes 5μ/ρgR: in glycerol the rate is at most
+13 a second at A3, 5 at C6 and 1.4 at C8. Between the two limits the engine
+takes the root of T² = (5μ/ρgR)T + 2R/g, within 3 % of the equation solved
+(tested). The nozzles here keep their bubbles' size, so past that rate more
+gas, the mod wheel or aftertouch changes nothing: **Bubbles per second** is
+what a nozzle releases if it can. The limit is on the average; at random,
+some gaps are shorter.
+
+**Letting go.** With no release velocity, or a middling one, the nozzle shuts
+at once and the bubbles already free ring out. A slow lift shuts it over up to
+0.15 s, and it goes on bubbling meanwhile. A fast lift (a release velocity
+over 0.6) snaps it shut on one last bubble, of the nozzle's own size, so in
+tune. The faster the lift, the harder that bubble's neck is kicked: at the
+fastest, as hard as the key was struck. (**Lift** in the Expression settings
+turns this off.)
 
 ### 7. Depth, pressure, gas and liquid retune it
 
@@ -356,17 +403,17 @@ the keyboard stays even.
   block the paths are recomputed from where the bubble is, and the gains
   swept across the block. Off, the plain loop runs as before.
 * **Cost**: ten held keys at 48 kHz take under 1 % of a core at the default
-  5 bubbles/s (about 15 ringing) and about 5 % at 40 /s each (130 ringing),
-  as WebAssembly in Node on the shared cloud machine this was built on.
+  5 bubbles/s (about 15 ringing) and about 6 % with the rate at 40 /s (84
+  ringing, the low nozzles releasing as fast as they can), as WebAssembly in
+  Node on a shared cloud machine.
   The surface's echo about doubles that.
 * A single forte bubble peaks at 0.16–0.21 (velocity 1) wherever it is on
   the keyboard; a four-key forte chord stays under 1 even though the first
   bubbles of a chord all kick together.
 * **In C++** (`native/instruments/bubbles`): the engine and model run as
-  WebAssembly on this page, in the tests and in the render tool, and as
-  plugins (CLAP, VST3, AU and a standalone app), where the Space pedal is
-  Hold on CC64 and the mod wheel raises the rate. (They began as
-  JavaScript, which the C++ matched to within 10⁻¹⁰ before it was retired.)
+  WebAssembly on this page, in the tests and in the render tool. (They
+  began as JavaScript, which the C++ matched to within 10⁻¹⁰ before it was
+  retired.)
 
 ## What to listen for
 
@@ -422,7 +469,7 @@ bubbles/src/bubbles-tank.js            the keyboard, the tank's layout, the gase
 bubbles/src/bubbles-main.js            page wiring and views
 bubbles/src/bubbles-wasm.js            the engine and model as WebAssembly (bubbles/wasm/bubbles.wasm), for the page and the tests
 native/instruments/bubbles/            the C++: bubble acoustics (Minnaert, heat flow Φ, losses, the surface's image, rise, glide, kick), the engine (nozzles, seeded brooks, bubble pool), reference (plugins and WebAssembly)
-test/bubbles-tests.mjs                 node test/bubbles-tests.mjs (24 tests, ~5 s)
+test/bubbles-tests.mjs                 node test/bubbles-tests.mjs (34 tests, ~10 s)
 tools/render-bubbles.mjs               node tools/render-bubbles.mjs → examples/bubbles/
 ```
 
@@ -457,10 +504,18 @@ tools/render-bubbles.mjs               node tools/render-bubbles.mjs → example
   depending on their shape and the gas flow, and the first bubble of each
   press is taken at the nozzle's exact size by choice. The nozzles
   themselves (how a nozzle's size and flow set its bubble's size) are not
-  modelled.
+  modelled, beyond the limit on their rate.
 * **Rise speeds** blend two textbook limits; contaminated tap water slows
-  mm bubbles to 0.1–0.2 m/s, and bubbles do not interact (no coalescence or
-  wakes).
+  mm bubbles to 0.1–0.2 m/s, and there is no coalescence, nor any wake.
+* **Bubbles don't pull on each other's pitch.** Real ones do: each moves the
+  water the other has to move, so two equal bubbles d apart, breathing
+  together, ring at f/√(1 + R/d), and a chain of them rings lower still. In
+  linear theory (equal spheres rising in a line from a nozzle 30 cm down) the
+  middle of a held C5's sound at the default 5 bubbles a second is about 1.5
+  semitones flat of a lone bubble's, a held C6's about a semitone and a held
+  C7's half a semitone; at 2.5 a second C5's is half a semitone flat. Here a
+  held key stays on its first bubble's note, and so does a chord. A tapped
+  key's single bubble is not affected.
 * **Fixed at 20 °C.** Gas and liquid properties are 20 °C values. SF₆'s
   thermal conductivity and heat capacity are approximate, and the 90 %
   glycerol's surface tension and sound speed are interpolated between water
@@ -542,6 +597,21 @@ also free each bubble 70 and 60 dB below its peak instead of 80; a single bubble
 - R. Clift, J. R. Grace & M. E. Weber (1978). *Bubbles, Drops, and
   Particles*. Academic Press. The Hadamard–Rybczynski speed and bubble
   shapes.
+- J. F. Davidson & B. O. G. Schüler (1960). "Bubble formation at an orifice
+  in an inviscid liquid." *Trans. Inst. Chem. Eng.* 38, 335–342. How big a
+  steady flow of gas makes its bubbles, and so how fast they can come.
+- H. N. Oğuz & A. Prosperetti (1993). "Dynamics of bubble growth and
+  detachment from a needle." *J. Fluid Mech.* 257, 111–145. The flow at which
+  the bubbles stop coming faster and grow instead: for a given bubble, √(g/2R)
+  of them a second.
+- H. Wong, D. Rumschitzki & C. Maldarelli (1998). "Theory and experiment on
+  the low-Reynolds-number expansion and contraction of a bubble pinned at a
+  submerged tube tip." *J. Fluid Mech.* 356, 93–124. The same in a very
+  viscous liquid.
+- J. A. Simmons, J. E. Sprittles & Y. D. Shikhmurzaev (2015). "The formation
+  of a bubble from a submerged orifice." *Eur. J. Mech. B/Fluids*;
+  [arXiv:1501.03517](https://arxiv.org/abs/1501.03517). Simulations against
+  those laws; its section 5.2.2 gives all three.
 - H. D. Mendelson (1967). "The prediction of bubble terminal velocities
   from wave theory." *AIChE J.* 13(2), 250–253.
 - J. B. Segur & H. E. Oberstar (1951). "Viscosity of glycerol and its

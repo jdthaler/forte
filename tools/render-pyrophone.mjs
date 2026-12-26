@@ -15,8 +15,9 @@ const { tubeTuning } = await wasmModel();
 
 const FS = 48000, SLUG = 'pyrophone';
 const D = { ...DEFAULTS };
-// The flame power is in units of the tube's threshold β_H; these demos set a heater gain β itself.
-const K = (P, beta) => beta / tubeTuning(P).tune.betaH;
+// The flame power is in units of the threshold with the flames a third of the way up; these demos
+// set a heater gain β itself.
+const K = (P, beta) => beta / tubeTuning(P).tune.betaRef;
 const play = (P, seconds, events) => { const e = new PyrophoneEngine(FS); e.setParams(P); return renderEngine(e, seconds, events, FS); };
 const hold = (t0, t1, keys, vel) => keys.flatMap((k) => [[t0, 'on', k, vel], [t1, 'off', k]]);
 const ramp = (P, t0, t1, f, dt = 0.01) => { const ev = []; for (let t = t0; t <= t1 + 1e-9; t += dt) ev.push([t, 'params', { ...P, ...f((t - t0) / (t1 - t0)) }]); return ev; };
@@ -41,8 +42,8 @@ function chorale() {
 // 02: hysteresis. One tube, flames fully apart; the power is raised slowly past
 // the Hopf point and then lowered: it keeps singing well below where it started.
 function hysteresis() {
-  const P0 = { ...D, noise: 0.008, drift: 0 }, P = { ...P0, flame: K(P0, 0.072) }; // (v = 1: β = K β_H)
-  return play(P, 10, [[0, 'on', 60, 1], ...ramp(P, 0, 3.8, (u) => ({ flame: K(P0, lerp(0.072, 0.118, u)) })), ...ramp(P, 4.3, 9.3, (u) => ({ flame: K(P0, lerp(0.118, 0.05, u)) })), [9.5, 'off', 60]]);
+  const P0 = { ...D, noise: 0.008, drift: 0 }, P = { ...P0, flame: K(P0, 0.088) }; // (v = 1: β = K β_H)
+  return play(P, 10, [[0, 'on', 60, 1], ...ramp(P, 0, 3.8, (u) => ({ flame: K(P0, lerp(0.088, 0.143, u)) })), ...ramp(P, 4.3, 9.3, (u) => ({ flame: K(P0, lerp(0.143, 0.062, u)) })), [9.5, 'off', 60]]);
 }
 
 // 03: the flame (one flame, β = 0.3) moved slowly from near the top of the tube to
@@ -57,7 +58,7 @@ function flameSweep() {
 // 04: warm-up. A cold tube starts flat and slides up as its gas heats (c ∝ √T);
 // released for half a second and replayed, it is still warm and starts nearly in tune.
 function warmup() {
-  const P = { ...D, drift: 30, warm: 2.2 };
+  const P = { ...D, drift: 56, warm: 2.2 };
   return play(P, 9, [...hold(0.05, 4.8, [55], 0.8), ...hold(5.3, 8.4, [55], 0.8)]);
 }
 

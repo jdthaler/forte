@@ -1,0 +1,21 @@
+/* electric.css — the Electric theme: a black crinkle-finish panel with a chrome trim, moulded knobs
+   and lit displays. The site's own look (shared/layout.css), so there is little to add. For the
+   instruments with a pickup, a valve or a loudspeaker in them. A theme changes what the page is
+   made of, never where a control sits or how it works; it is loaded last, after
+   shared/layout.css (docs/INSTRUMENT_GUIDE.md, "The themes"). */
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; font-display: swap; src: url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2"); }
+
+body[data-theme] { --panel-face: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif; --engrave: var(--panel-face); --crinkle: url(textures/crinkle.webp) 0 0 / 260px 260px; }
+body[data-theme] .forte-edge { background-color: #141416; }
+body[data-theme] #controls, body[data-theme] > :is(header, footer) { background: var(--crinkle), #141416; }
+body[data-theme] > header { border-bottom: 0; }
+/* a chrome strip heads each bar */
+body[data-theme] .forte-bar { background: linear-gradient(rgb(255 255 255 / 0.03), rgb(255 255 255 / 0.03)), var(--crinkle), #18181b; }
+body[data-theme] .forte-bar, body[data-theme] > footer { border: 0; box-shadow: inset 0 1px 0 #000, inset 0 2px 0 #d9dbe0, inset 0 3px 0 #7d8088, inset 0 4px 0 #000; padding-top: 11px; }
+/* screened lettering */
+body[data-theme] :where(#controls, .forte-perform) .param:not([data-face=tab], [data-face=drawknob]) label, body[data-theme] .forte-main-set > h3 { font-family: var(--panel-face); font-size: 14.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0.3px; }
+body[data-theme] .forte-selector-legend { font-size: 12.5px; }
+/* an amp's knob: a skirted black one with a spun aluminium cap */
+body[data-theme] .forte-knob:not(.forte-dial) .forte-knob-cap { background: radial-gradient(circle at 50% 50%, #e9ebee 0 6px, #9da0a7 9px, #c9ccd2 11px, transparent 11.5px), repeating-conic-gradient(#2c2c30 0 9deg, #0d0d0f 9deg 18deg); box-shadow: 0 0 0 1px #000, 0 3px 6px rgb(0 0 0 / 0.85); }
+body[data-theme] .forte-knob:not(.forte-dial) .forte-knob-mark { top: 0; height: 11px; background: #fff; }

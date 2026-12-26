@@ -9,9 +9,9 @@ using namespace forte::saw;
 
 extern "C" {
 // constants: Y, ρ, ν, c, the blade's length, its width at the heel and the toe, where the
-// inflection can sit (lo, hi), where the hands hold it (heel, tip), half the S's turn, β₂, β₃, a J's Q, the hand's T60
+// inflection can sit (lo, hi), where the hands hold it (heel, tip), half the S's turn, β₂, β₃, a J's Q
 FORTE_EXPORT void saw_constants(double *out) {
-  const double c[] = {YOUNG, RHO, NU, waveSpeed(), LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA[0], BETA[1], Q_J, HAND_T60};
+  const double c[] = {YOUNG, RHO, NU, waveSpeed(), LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA[0], BETA[1], Q_J};
   for (int i = 0; i < 16; i++) out[i] = c[i];
 }
 // the modes: m and n of each, and how many each Quality plays
@@ -19,7 +19,7 @@ FORTE_EXPORT void saw_modes(double *out) {
   for (int j = 0; j < NMODE; j++) { out[2 * j] = MODES[j].m; out[2 * j + 1] = MODES[j].n; }
   for (int q = 0; q < 3; q++) out[2 * NMODE + q] = NMODES_Q[q];
 }
-FORTE_EXPORT void saw_trapped(double eps, int n, double *out) { const Trap t = trapped(eps, n); out[0] = t.Omega; out[1] = t.rms; }
+FORTE_EXPORT void saw_trapped(double eps, int m, int n, double *out) { const Trap t = trapped(eps, m, n); out[0] = t.Omega; out[1] = t.rms; }
 FORTE_EXPORT double saw_hermite(int n, double xi) { return hermite(n, xi); }
 FORTE_EXPORT double saw_cross(int m, double u) { return crossShape(m, u); }
 FORTE_EXPORT double saw_plate_a(double h) { return plateA(h); }

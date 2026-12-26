@@ -30,18 +30,35 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/saw/>
 
 | Input | |
 |---|---|
-| `Z…/` and `Q…]` rows | bow (or strike) a saw while the key is held (88 keys, A0–C8; a 26-inch saw's are C4–C♯6) |
+| `Z…/` and `Q…]` rows | bow (or strike) a saw while the key is held (88 keys, A0–C8; a 26-inch saw's are C♯4–D6) |
 | `←` `→` | octave |
-| `↑` `↓` | velocity: how hard the bow presses, or the mallet falls |
+| `↑` `↓` | velocity: how fast the bow is drawn and how hard it presses, or how fast the mallet falls |
 | `Space` | sustain: the hand stays off the blade, which rings on when the bow lifts |
-| MIDI | notes, velocity (the bow's force, 0.5–1.5×, and its first bite; the mallet's speed), sustain pedal (CC64); **mod wheel = the knee's vibrato**; aftertouch presses the bow harder; pitch bend bends the blade |
+| MIDI | notes, velocity (the bow's speed, 0.4–1.26×, its force, 0.5–1.5×, and its first bite; the mallet's speed), sustain pedal (CC64); **mod wheel = the knee's vibrato**; aftertouch presses the bow harder; pitch bend bends the blade |
 | MPE | each note's bend bends its own saw (±48 semitones); slide (CC74) shakes its own vibrato; pressure presses its bow |
 | Touch | lean on a held key = aftertouch |
 
 **Playing** chooses between a saw for every key (chords play) and **One
 saw**, the instrument as played: one note at a time, sliding to each key
-pressed while another is held and back when it lets go, as the player
-re-bends the blade.
+pressed while another is held, or while the last note still rings, and
+back when it lets go, as the player re-bends the blade.
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Bowed saw | a bowed saw: the note doesn't start, it grows |
+| Saws in a cathedral: a wordless choir | hold slow chords: a choir without words |
+| One saw, sliding slowly from note to note | one saw: hold a key and press another, and the note slides there |
+| Struck with a felt mallet | struck instead of bowed: a soft, round ring |
+| Struck once, then bent: one ring, many notes | strike once, then press other keys while holding: one ring bent into a tune |
+| Flying saucer: long swoops, a wide fast shake | long swoops and a wide, fast shake: every old film about flying saucers |
+| Bent into a J: no inflection, no note | the blade bent only one way, with nowhere to trap the sound: a dull clunk |
+| Whistling blade: every note jumps up a tenth | the S bent so tight that every note jumps up a tenth |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -74,37 +91,45 @@ note) and 7.853 (three).
 ### 2. The trap
 
 Through the inflection the curvature changes sign; near it, b(x) = b′x.
-Writing X = qx, L = ∂²/∂X² − 1, Ω = ω/(aq²) and
+Give the deflection a free–free beam's shape φ(y) across the blade, and the
+stress function χ the shape φ″/q², which is a clamped beam's: a free edge
+carries no stress, so χ and its slope are zero there. Averaging the shell's
+energies across the blade, and writing X = qx, Ω = ω/(aq²) and
 
   ε = c b′ / (a q³)
 
-the equations become one eigenproblem with one number in it:
+leaves one eigenproblem along the blade with one number in it:
 
-  Ω² f = L² f + ε² X L⁻² (X f)
+  Ω² f = f⁗ − γ f″ + f + ε² X P⁻¹ (X f),   P = ∂⁴ − 2δ ∂² + 1
+  γ = [2(1 − ν)⟨φ′²⟩ − 2ν⟨φφ″⟩]/β²,   δ = −⟨φφ″⟩/β²
 
-The second term is a well, zero at the inflection and growing on either
-side: its eigenmodes are trapped there. For a gentle bend (small ε) it is
-the harmonic oscillator's, Ω² ≈ 1 + (2n + 1)√2 ε, with Hermite functions of
-width ℓ = √(√2/ε)/q for shapes; for tighter bends we solve it.
+with γ = 3.46 and δ = 0.55 for the note's shape (a wave across a sheet
+without edges would have 2 and 1). The last term is a well, zero at the
+inflection and growing on either side: its eigenmodes are trapped there. For
+a gentle bend (small ε) it is the harmonic oscillator's,
+Ω² ≈ 1 + (2n + 1)√γ ε, with Hermite functions of width ℓ = √(√γ/ε)/q for
+shapes; for tighter bends we solve it.
 `tools/saw-native-table.mjs` does so by finite differences, for ε from
-10⁻³ to 30, and writes the lowest three modes' Ω and widths into
-`native/instruments/saw/saw-table.h`. The tests check that table against the
-harmonic well, against a variational bound worked independently in Fourier
-space, and against the same solve on a finer grid.
+10⁻³ to 30, and writes the lowest three modes' Ω and widths for two and
+three nodal lines into `native/instruments/saw/saw-table.h`. The tests check
+that table against the harmonic well, against a variational bound worked
+independently in Fourier space, against the same solve on a finer grid, and
+against six modes of a whole shell that Shankar and his colleagues solved by
+finite elements and published: it agrees with all six within 1 %.
 
 The **note** is the lowest trapped mode with two nodal lines along the
 blade (n = 0); the next ones up (n = 1, which changes sign at the
 inflection, and n = 2) and the lowest with three nodal lines also sound,
-much fainter. At the defaults the n = 1 mode sits about 1.3 times above the
-note and the three-line mode about 1.5 times.
+much fainter. At the defaults, on A4, they sit at 1.32 (n = 1), 1.57 (n = 2)
+and 2.36 times the note (three lines).
 
 ### 3. The blade and the player
 
 The blade is a 26-inch saw's (our numbers for a typical blade, not one
 maker's): 0.66 m long, 0.17 m wide at the heel by the handle and 0.045 m at
 the toe. A narrower blade is stiffer across (q larger), so the further the
-inflection sits toward the toe, the higher the note: from about C4 with the
-inflection a quarter of the way along to C♯6 at 85 %, two octaves, as
+inflection sits toward the toe, the higher the note: from about C♯4 with the
+inflection just over a quarter of the way along to D6 at 85 %, two octaves, as
 players get from such a saw. For each key the model finds the place
 (bisection) where the trapped mode is the key's note in the keyboard's
 tuning; the views show it.
@@ -112,21 +137,25 @@ tuning; the views show it.
 The player also bends the S tighter as it moves toward the narrow tip, so
 the curvature keeps pace with the blade's stiffness there: our model of the
 player is b′ ∝ 1/W², with **How tight the S** the gradient at the blade's
-middle (6 /m² by default). The S turns over within X_S = 10 cm of the
+middle (6 /m² by default, on a blade 0.75 mm thick; a thicker one is bent
+tighter in proportion, which keeps ε, and so the trap, the same). The S turns over within X_S = 10 cm of the
 inflection; past that the curvature holds at b₀ = b′X_S (0.6 /m at the
 middle, within the 0.4–0.8 /m Shankar and his colleagues bent their saw
 to), b(x) = b₀ tanh(b′x/b₀).
 
-Keys below C4 and above C♯6 play a bigger or smaller saw of the same shape:
+Keys below C♯4 and above D6 play a bigger or smaller saw of the same shape:
 every length scaled by λ, which leaves ε alone and divides every frequency
-by λ (A0 is a saw 4.7 times as big, C8 one 3.7 times as small). Its bow,
+by λ (A0 is a saw 10 times as big, C8 one 3.6 times as small). Its bow,
 mallet and bow force scale with it.
 
 ### 4. Losses: the steel, and tunnelling to the hands
 
 The steel's internal friction and the sound the blade gives off are one
 loss factor, set by **Ring time** (the T60 at A4, 2.5 s), so a mode at f
-decays at π f η.
+decays at π f η. That is a Q of πfτ = 500 (τ the time the amplitude takes to
+fall to 1/e), as Shankar and his colleagues measured for a struck S; their
+bowed S, once the bow left it, rang about twice as long (τ = 0.52 s at
+595 Hz, a Q of 970, or 4.9 s here).
 
 The trapped mode's tail reaches the knees (3 % of the length from the
 handle end) and the fingers (at 97 %) through the curved blade, where it
@@ -134,9 +163,10 @@ cannot run but only fade, as a quantum particle tunnels through a barrier.
 Along the blade the barrier is the band edge, with the curvature saturating
 and the width growing toward the handle:
 
-  ω_edge²(x) = a² q(x)⁴ + c² b(x)²,   κ(x)² = (ω_edge² − ω²) / (2a² q²)
+  ω_edge²(x) = a² q(x)⁴ + c² b(x)²,   κ(x)² ≈ (ω_edge² − ω²) / (γ a² q²)
 
-and the hands soak up whatever reaches them. The leak is Gamow's rate: the
+(κ is solved from the trap's whole equation, of which that is the first
+term), and the hands soak up whatever reaches them. The leak is Gamow's rate: the
 rate at which the wave bounces in the well (the spacing of its levels over
 2π) times the WKB transmission e^(−2∫κ dx) to each hand. A well-bent saw
 leaks nothing you can hear; a loose bend (2 /m²) makes the dip so shallow
@@ -144,12 +174,17 @@ that the mode spills out to the hands and dies in a fraction of a second;
 notes near the handle end leak more than those in the middle.
 
 A **J** has no inflection, so nothing is trapped: the waves of the note's
-shape run the length of the blade and through the hands. We give them the
-Q Shankar and his colleagues measured for a J, about 10 (against about 150
-for their bowed S), spread over a band around the note.
+shape run the length of the blade and through the hands. We give them the Q
+of the J Shankar and his colleagues struck, 67 (τ = 0.25 s at 85 Hz), spread
+over a band around the note: a third of a second at A4. (They print 10.6 for
+the J, 79 for the struck S and 153 for the bowed one: ωτ/2 with ω in Hz, so
+2π times less than the usual Q.)
 
-A key let go lays a hand on the blade (a T60 of 0.3 s); the pedal keeps it
-off, and the note rings on.
+A key let go lays a hand on the blade, and **Hand damping** is how long that
+hand alone would take to quiet it by 60 dB: 0.3 s at first, a firm hand that
+ends each note, up to 6 s, a light one that lets it sing on. The hand's rate
+adds to the steel's own, so a note with a 2.5 s ring under a 2.5 s hand is gone
+in 1.25 s. The pedal keeps the hand off, and the note rings on.
 
 ### 5. The bow
 
@@ -158,7 +193,8 @@ most (φ = 2), at **Where it is played** along the blade from the
 inflection; each mode moves there by its Hermite function, hₙ(x/ℓₙ). The
 edge's velocity this sample is linear in the friction force F: its free
 motion v_f plus Y·F, Y the modes' response there. The rosined hair moves at
-the bow's speed V. If the force that would hold the edge to the hair is
+the bow's speed V, which it gathers over about an eighth of a second. If the
+force that would hold the edge to the hair is
 within μs·N, it sticks; otherwise it slips at the speed u that solves
 
   u − |V − v_f| + Y N μ(u) = 0,   μ(u) = μd + (μs − μd)/(1 + u/v₀)
@@ -173,16 +209,26 @@ mode's losses, at the threshold force
 
 with M = ρhWℓ the mode's mass, σ its decay rate (the steel's and the leak)
 and b = 2·h₀(0) its swing under the bow at the inflection. **Bow pressure**
-is a multiple of it (a J's is the S's: nothing it can hold grows), so every
-note speaks alike; velocity scales it 0.5 to 1.5 times and adds a bite that
-lets go over a quarter second, and aftertouch presses harder.
+is a multiple of it, worked for a blade ringing 2.5 s or less: one that
+rings longer would start with less, but a player presses no lighter for it,
+and at the same multiple the note would take as much longer to grow. (A J's
+is the S's: nothing it can hold grows.) Velocity scales the pressure 0.5 to
+1.5 times and adds a bite that lets go over a quarter second, less of one on
+the notes that lose their swing, and so grow, faster; aftertouch presses
+harder.
+
+The edge swings about as fast as the hair moves, so the level follows the
+bow's speed, not its force: twice the speed is 6 dB. Velocity draws the bow
+at 0.4 to 1.26 times **Bow speed**, as players bow faster to play louder: 5 dB
+from a velocity of 0.3 to 0.9. At 0.7 every note is near its level in about
+an eighth of a second; at 0.3 the note swells in, over half a second at
+C6 and a second and a half at A4.
 
 Off the inflection the note's mode moves less under the bow, so it needs
-more pressure: about 5 cm off, the A falls silent. On the high notes the
-second trapped mode is close above the note and moves most off the
-inflection, so the bow catches it instead and the note jumps up. Pressing
-far harder than the threshold, the bow bites, the note goes flat by tens
-of cents and can leap to a higher mode.
+more pressure: about 6 cm off, the A falls silent. The second trapped mode
+moves most there, so a bow pressed hard enough catches it instead and the
+note jumps up. Pressing far harder than the threshold, the bow bites, the
+note goes flat by ten cents or so and can leap to a higher mode.
 
 ### 6. The mallet
 
@@ -212,18 +258,21 @@ heard. One saw has one place, so the sound is mono, into the room.
 ## What to listen for
 
 - **The swell.** Bowed, the note doesn't start: it grows, as the stick and
-  slip feed the trapped mode, faster with more velocity. Low notes take
-  longest.
-- **One line.** The spectrogram of a bowed note is nearly one line: the
-  trapped mode alone, its neighbours far quieter.
+  slip feed the trapped mode, faster with more velocity. Low notes, played
+  softly, take longest.
+- **Nearly one line.** The spectrogram of a bowed note is the trapped mode
+  and, some 30 dB fainter, the harmonics its stick and slip put on it, as in
+  Shankar and his colleagues' recording (their 2nd to 7th are 27 to 43 dB
+  down); the other trapped modes stay silent.
 - **A J.** Bend the blade into a J and strike it: a short, dull clunk.
   Bowed, it won't speak at all.
 - **A loose bend.** Struck, a well-bent saw rings for seconds; at 2 /m² it
-  dies almost at once, the trap too shallow to hold it.
-- **The sweet spot.** Bow 5 cm off the inflection and A4 falls silent;
-  high notes jump up to the second trapped mode instead.
+  dies in about a second, the trap too shallow to hold it.
+- **The sweet spot.** Bow 7 cm off the inflection and A4 falls silent; 5 cm
+  off and pressed hard, C6 jumps up to the second trapped mode.
 - **The slide.** In One saw, hold a key and press another: the note slides
-  there, the bow still on.
+  there, the bow still on. Let go with the pedal down, and the next key
+  slides the ring.
 - **The knee.** The vibrato comes in once the note has started; the mod
   wheel shakes it harder.
 
@@ -246,14 +295,19 @@ tools/render-saw.mjs                 node tools/render-saw.mjs → examples/saw/
 
 - **The trap is solved on a straight line through the inflection.** The
   table assumes a uniform width and b(x) = b′x; the taper and the
-  curvature's saturation enter only the leak, through the band edge. A
-  mode much wider than the S's turn would be lowered a little by the
-  saturation, which isn't modelled.
-- **The shapes across the blade are a free beam's.** A plate's free edges
-  differ slightly (Poisson's ratio), and the two directions don't
-  separate exactly on a tapered, curved blade.
+  curvature's saturation enter only the leak, through the band edge. Solving
+  the same equation along the tapered blade puts the note's mode about
+  3 cm toward the handle from the inflection, and a semitone or so lower with
+  the inflection at the same place, so each note's inflection would sit 2 to
+  3 cm nearer the tip than the views show. The next modes would be held
+  more loosely and closer to the note (the second at 1.15 times it, not
+  1.32), and where they lie depends on how the curvature levels off, which
+  we don't know.
+- **The shapes across the blade are a free beam's.** On a tapered, curved
+  blade the two directions don't separate exactly; on a uniform one it costs
+  under 1 % (the finite elements above).
 - **The player's bend is a rule.** How tight players bend, and how that
-  changes along the blade, is our choice (b′ ∝ 1/W²), as are the blade's
+  changes along the blade, is our choice (b′ ∝ h/W²), as are the blade's
   dimensions and where the hands hold it.
 - **The hands are perfect absorbers** at a fixed place, and the leak is the
   WKB estimate, good when the barrier is thick; when the note is above the
@@ -268,7 +322,7 @@ tools/render-saw.mjs                 node tools/render-saw.mjs → examples/saw/
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims how many
+The Quality setting (behind CPU and Latency in the top bar) trims how many
 of the trapped modes a saw plays, the note first (5 at High; 3 at Medium,
 the note, the next one along and the lowest with three nodal lines; 2 at
 Low), and how many saws sound at once (16, 10 and 6: past that, the oldest
@@ -290,9 +344,11 @@ pitch within a couple of cents and its level within a decibel or so.
   (17), e2117241119.
   [doi:10.1073/pnas.2117241119](https://doi.org/10.1073/pnas.2117241119);
   [arXiv:2108.10875](https://arxiv.org/abs/2108.10875). The shallow-shell
-  equations used here, the mode trapped at the inflection, a J against an S
-  (Q ≈ 10 against ≈ 150), and bowing near the inflection for the clearest
-  note.
+  equations used here, the mode trapped at the inflection, the finite-element
+  modes our table is checked against (their Fig. 3B, for the strip in their
+  SI § 2D), a J's decay against an S's (Fig. 3C–D; the paper's Q is 2π times
+  smaller than the usual πfτ), and bowing near the inflection for the
+  clearest note.
 * Scott, J. F. M. & Woodhouse, J. (1992). "Vibration of an elastic strip
   with varying curvature." *Phil. Trans. R. Soc. A* 339, 587–625. The
   localised mode at an inflection, found asymptotically.

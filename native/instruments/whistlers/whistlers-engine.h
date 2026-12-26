@@ -55,7 +55,7 @@ class WhistlersEngine : public Engine {
   };
   struct Tweek {  // a waveguide mode of the stroke's crack
     int m = 1;
-    double zr = 1, zi = 0, w = 0, a = 0, loss = 1;
+    double zr = 1, zi = 0, w = 0, a = 0;
     bool done = false;
   };
   struct Element { // a chorus element: a rising tone

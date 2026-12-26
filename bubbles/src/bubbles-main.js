@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './bubbles-instrument.js';
 import { KEY_LO, KEY_HI, ROW, HYDRO, P_ATM, G, keyFreq, nozzleX, liquidOf, gasOf } from './bubbles-tank.js';
@@ -87,18 +88,16 @@ animate(() => {
   grd.addColorStop(0, css('--water') || '#0d2236'); grd.addColorStop(1, css('--water-deep') || '#081626');
   ctx.fillStyle = grd; ctx.fillRect(X(-marginX), ys, s * (ROW + 2 * marginX), yb - ys);
   ctx.strokeStyle = css('--line'); ctx.strokeRect(X(-marginX) + 0.5, ys + 0.5, s * (ROW + 2 * marginX) - 1, yb - ys - 1);
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
+  const muted = { color: css('--muted') };
   if (surfaceShown) {
     ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(X(-marginX), ys); ctx.lineTo(X(ROW + marginX), ys); ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.fillText(`air above: ${P.pressure.toFixed(2)} atm`, X(-marginX), ys - 6);
+    say(ctx, { basic: 'the surface', advanced: `air above: ${P.pressure.toFixed(2)} atm` }, X(-marginX), ys - 6, muted);
   } else {
-    ctx.fillText(`the surface is ${depth < 10 ? depth.toFixed(1) : depth.toFixed(0)} m above the nozzles ↑`, X(-marginX), ys - 3);
+    say(ctx, { basic: 'the surface is far above ↑', advanced: `the surface is ${depth < 10 ? depth.toFixed(1) : depth.toFixed(0)} m above the nozzles ↑` }, X(-marginX), ys - 3, muted);
   }
   // the surface, as high as the picture goes (a deep tank's is far above it)
   if (surfaceShown) tankHands.handle({ x: X(ROW * 0.6), y: ys, params: ['depth'], cursor: 'ns-resize', set: (_, y) => ({ depth: Math.min(VIEW_H, (yb - y) / s) }) });
-  // scale bar: 10 cm
-  ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(X(ROW + marginX) - s * 0.1, ys - 6); ctx.lineTo(X(ROW + marginX), ys - 6); ctx.stroke();
-  ctx.textAlign = 'right'; ctx.fillText('10 cm', X(ROW + marginX) - s * 0.1 - 4, ys - 3); ctx.textAlign = 'left';
+  scaleBar(ctx, X(-marginX) + 10, yb - 8, 100 / s, 'cm', { want: 80 });
   // nozzles (held keys lit), hydrophones
   for (let k = KEY_LO; k <= KEY_HI; k++) {
     const on = held.has(k), x = X(nozzleX(k));
@@ -110,7 +109,7 @@ animate(() => {
   HYDRO.x.forEach((hx, i) => {
     ctx.strokeStyle = css('--text'); ctx.beginPath(); ctx.arc(X(hx), yb + 14, 4, 0, TAU); ctx.stroke();
     ctx.beginPath(); ctx.arc(X(hx), yb + 14, 1.5, 0, TAU); ctx.fill();
-    ctx.fillText(i ? 'R' : 'L', X(hx) + 12, yb + 18);
+    say(ctx, { basic: i ? 'right ear' : 'left ear', advanced: i ? 'hydrophone R' : 'hydrophone L' }, X(hx) + 9, yb + 18);
   });
   ctx.textAlign = 'left';
   // bubbles
@@ -142,8 +141,7 @@ animate(() => {
     ctx.beginPath(); ctx.ellipse(X(p.x), ys, 3 + 30 * a, 1 + 6 * a, 0, Math.PI, TAU); ctx.stroke();
   }
   if (shell.audio) {
-    ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-    ctx.fillText(`${active} ringing`, X(ROW + marginX) - 4, yb - 6); ctx.textAlign = 'left';
+    say(ctx, { advanced: `${active} ringing` }, X(ROW + marginX) - 4, yb - 6, { align: 'right', ...muted });
   }
 }, tcv);
 
@@ -162,23 +160,20 @@ function measuredFreq(x, dt) {
   }
   return n >= 3 ? n / (last - first) : 0;
 }
+const waveTools = viewTools(wcv, { span: { label: 'Time', options: { all: 'Whole ring', first: 'First cycles' } }, height: { label: 'Pressure', options: { peak: 'To its peak', tail: '× 10' } } });
 animate(() => {
   const { ctx, w, h } = fit(wcv);
   ctx.clearRect(0, 0, w, h);
-  const padL = 40, padR = 8, padT = 8, padB = 18, pw = w - padL - padR, phh = h - padT - padB;
-  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(padL, padT + phh / 2); ctx.lineTo(w - padR, padT + phh / 2); ctx.stroke();
   if (!wave || !wave.count) return;
-  const P = shell.P, x = wave.buf, N = 1024, T = N * wave.dt;
+  const P = shell.P, x = wave.buf, N = 1024, adv = viewLevel() === 2, T = Math.min(N * wave.dt, adv && waveTools.span === 'first' ? 8 / wave.fd : Infinity);
   const A = model.peakPressure(liquidOf(P), wave.vel) * model.snapGain(wave.fd, P.snap / 1000) / (wave.m || 1);
   let pk = 1e-9; for (const v of x) pk = Math.max(pk, Math.abs(v));
-  const top = Math.max(pk, A) * 1.08, Xt = (tt) => padL + (pw * tt) / T, Yp = (p) => padT + phh / 2 - (phh / 2) * (p / top);
-  // axes
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right';
-  for (const p of [top * 0.9, 0, -top * 0.9]) ctx.fillText(p === 0 ? '0' : `${(p).toPrecision(2)}`, padL - 4, Yp(p) + 3);
-  ctx.save(); ctx.translate(10, padT + phh / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('Pa', 0, 0); ctx.restore();
-  ctx.textAlign = 'center';
-  const ms = T * 1000, step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find((v) => ms / v <= 6) || 1000;
-  for (let v = 0; v <= ms + 1e-9; v += step) { ctx.fillText(`${v} ms`, Xt(v / 1000), h - 5); ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(Xt(v / 1000), padT); ctx.lineTo(Xt(v / 1000), padT + phh); ctx.stroke(); }
+  const top = (Math.max(pk, A) * 1.08) / (adv && waveTools.height === 'tail' ? 10 : 1);
+  const F = frame(ctx, w, h, {
+    x: { lo: 0, hi: T * 1000, name: 'time', unit: 'ms', words: ['it breaks off', 'later'] },
+    y: { lo: -top, hi: top, name: 'pressure, 1 m away', short: 'pressure', unit: 'Pa', words: ['lower', 'higher'] },
+  }), Xt = (tt) => F.X(tt * 1000), Yp = F.Y;
+  ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, F.box.t, F.box.r - F.box.l, F.box.b - F.box.t); ctx.clip();
   // the engine's samples
   ctx.strokeStyle = pitchColour(wave.fd, 62, 0.9); ctx.lineWidth = 1.2; ctx.beginPath();
   for (let i = 0; i < x.length; i++) { const X = Xt(i * wave.dt), Yv = Yp(x[i]); if (i) ctx.lineTo(X, Yv); else ctx.moveTo(X, Yv); }
@@ -187,15 +182,16 @@ animate(() => {
   const t0 = P.snap / 2000;
   ctx.setLineDash([5, 4]); ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.4;
   for (const sgn of [1, -1]) { ctx.beginPath(); for (let i = 0; i <= 200; i++) { const tt = t0 + (i / 200) * (T - t0), e = sgn * A * Math.exp(-wave.b * (tt - t0)); if (i) ctx.lineTo(Xt(tt), Yp(e)); else ctx.moveTo(Xt(tt), Yp(e)); } ctx.stroke(); }
-  ctx.setLineDash([]); ctx.lineWidth = 1;
-  // readout
-  // readout (as text under the canvas, so it wraps rather than covering the ring)
+  ctx.setLineDash([]); ctx.lineWidth = 1; ctx.restore();
+  say(ctx, { basic: 'it rings, and dies away', advanced: `f = ${wave.fd.toFixed(0)} Hz, δ = ${wave.delta.toPrecision(2)}; dashed: ±A e^(−bt), b = ${wave.b.toFixed(0)} /s` }, F.box.r - 4, F.box.t + 12, { align: 'right', color: css('--muted') });
+  F.read();
+  // the numbers behind the view's ⓘ
   if (wave.count !== shownCount || wave.frame !== shownFrame) {
     shownCount = wave.count; shownFrame = wave.frame;
     const fm = measuredFreq(x, wave.dt), t60 = 6.91 / wave.b, dv = wave.dvis < 1e-3 ? wave.dvis.toExponential(1) : wave.dvis.toFixed(4);
-    $('#wave-info').innerHTML = `<span>R ${(1000 * wave.R).toFixed(2)} mm · κ ${wave.kappa.toFixed(3)}</span> · <span>f ${wave.fd.toFixed(1)} Hz at release (model)${fm ? `, ${fm.toFixed(1)} Hz over the ring (engine)` : ''}</span> · `
-      + `<span>δ ${wave.delta.toFixed(4)} = ${wave.dth.toFixed(4)} heat + ${wave.drad.toFixed(4)} radiation + ${dv} viscosity</span> · `
-      + `<span>Q ${(1 / wave.delta).toFixed(0)} · T₆₀ ${t60 < 0.1 ? (t60 * 1000).toFixed(1) + ' ms' : t60.toFixed(2) + ' s'}</span> · <span>rising ${(wave.U * 100).toFixed(wave.U < 0.01 ? 2 : 0)} cm/s</span>`;
+    $('#wave-info').innerHTML = `<span>R ${(1000 * wave.R).toFixed(2)} mm · κ ${wave.kappa.toFixed(3)}</span><span>f ${wave.fd.toFixed(1)} Hz at release (model)${fm ? `, ${fm.toFixed(1)} Hz over the ring (engine)` : ''}</span>`
+      + `<span>δ ${wave.delta.toFixed(4)} = ${wave.dth.toFixed(4)} heat + ${wave.drad.toFixed(4)} radiation + ${dv} viscosity</span>`
+      + `<span>Q ${(1 / wave.delta).toFixed(0)} · T₆₀ ${t60 < 0.1 ? (t60 * 1000).toFixed(1) + ' ms' : t60.toFixed(2) + ' s'}</span><span>rising ${(wave.U * 100).toFixed(wave.U < 0.01 ? 2 : 0)} cm/s</span>`;
   }
   $('#wave-key').textContent = noteName(wave.key);
   $('#wave-read').textContent = `${(1000 * T).toFixed(0)} ms shown`;
@@ -207,27 +203,15 @@ animate(() => {
   const { ctx, w, h } = fit(dcv);
   ctx.clearRect(0, 0, w, h);
   if (!rows.length) return;
-  const padL = 36, padR = 40, padT = 8, padB = 30, pw = w - padL - padR, phh = h - padT - padB;
-  const lo = -5, hi = 0; // log10 δ
-  const Xk = (k) => padL + (pw * (k - KEY_LO)) / (KEY_HI - KEY_LO), Yd = (d) => padT + phh * (hi - Math.log10(Math.max(d, 1e-9))) / (hi - lo);
-  const gas = gasOf(shell.P), Yk = (kap) => padT + phh * (1 - (kap - 1) / Math.max(0.05, gas.gamma - 1 + 0.02));
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  for (let e = lo; e <= hi; e++) { ctx.beginPath(); ctx.moveTo(padL, Yd(10 ** e)); ctx.lineTo(w - padR, Yd(10 ** e)); ctx.stroke(); ctx.fillText(e === 0 ? '1' : `10${'⁻' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[-e]}`, padL - 4, Yd(10 ** e) + 3); }
-  ctx.textAlign = 'left'; ctx.fillStyle = '#d8a0ff';
-  ctx.fillText(`κ = γ`, w - padR + 3, Yk(gas.gamma) + 3); ctx.fillText('κ = 1', w - padR + 3, Yk(1) - 2);
-  ctx.fillStyle = css('--muted');
-  ctx.textAlign = 'center';
-  // note names on the Cs, and the bubble's radius under each (skipping labels that would collide)
-  let lastX = -1e9;
-  for (let k = KEY_LO; k <= KEY_HI; k++) {
-    if (k % 12 !== 0 && k !== KEY_LO) continue;
-    const r = rows[k - KEY_LO], label = `${(1000 * r.R).toFixed(r.R < 0.002 ? 1 : 0)} mm`, x = Xk(k), wl = Math.max(ctx.measureText(label).width, 18);
-    if (x - lastX < wl + 6) continue;
-    ctx.textAlign = k === KEY_LO ? 'left' : k === KEY_HI ? 'right' : 'center';
-    ctx.fillText(noteName(k), x, h - 17); ctx.fillText(label, x, h - 5);
-    lastX = x + (k === KEY_LO ? wl : wl / 2);
-  }
-  ctx.textAlign = 'center';
+  const gas = gasOf(shell.P), adv = viewLevel() === 2, marks = [];
+  for (let k = KEY_LO; k <= KEY_HI; k++) if (k % 12 === 0 || k === KEY_LO) marks.push(k);
+  const F = frame(ctx, w, h, {
+    x: { lo: KEY_LO, hi: KEY_HI, ticks: marks, format: (k) => { const r = rows[Math.max(0, Math.min(rows.length - 1, Math.round(k) - KEY_LO))]; return `${noteName(Math.round(k))}, ${(1000 * r.R).toFixed(r.R < 0.002 ? 1 : 0)} mm`; }, name: 'key, and its bubble’s radius', words: ['big bubbles', 'small bubbles'] },
+    y: { lo: 1e-5, hi: 1, scale: 'log', name: 'damping δ = 1/Q', words: ['rings long', 'dies fast'] },
+    y2: adv ? { lo: 1, hi: 1 + Math.max(0.05, gas.gamma - 1 + 0.02), name: 'κ, dashed' } : null,
+  });
+  const { X: Xk, Y2: Yk } = F, Yd = (d) => F.Y(Math.max(d, 1e-9)), { l: padL, t: padT } = F.box, pw = F.box.r - padL, phh = F.box.b - padT;
+  if (adv) say(ctx, { advanced: `κ = γ = ${gas.gamma.toFixed(2)}` }, padL + 6, Yk(gas.gamma) - 5, { color: '#d8a0ff' });
   for (const k of held) { ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(Xk(k), padT); ctx.lineTo(Xk(k), padT + phh); ctx.stroke(); }
   const line = (get, col, Y = Yd, dash = []) => {
     ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.setLineDash(dash); ctx.beginPath();
@@ -236,12 +220,13 @@ animate(() => {
   };
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT - 2, pw, phh + 4); ctx.clip();
   line((r) => r.dth, '#ff9a5a'); line((r) => r.drad, '#6fb8ff'); line((r) => r.dvis, '#9fe39f'); line((r) => r.delta, '#ebebef');
-  line((r) => r.kappa, '#d8a0ff', Yk, [4, 3]);
+  if (adv) line((r) => r.kappa, '#d8a0ff', Yk, [4, 3]);
   ctx.restore();
   if (wave && wave.key >= KEY_LO && wave.key <= KEY_HI) {
     ctx.fillStyle = pitchColour(wave.fd); ctx.beginPath(); ctx.arc(Xk(wave.key), Yd(wave.delta), 4, 0, TAU); ctx.fill();
+    say(ctx, { basic: 'the latest bubble', advanced: `Q ${(1 / wave.delta).toFixed(0)}` }, Math.min(Xk(wave.key), F.box.r - 100) + 8, Yd(wave.delta) - 8);
   }
-  ctx.textAlign = 'left';
+  F.read();
 }, dcv);
 
 update();

@@ -86,14 +86,14 @@ Params paramsOf(const double *P) {
   q.axial = (int)P[p::drive] == drive_::axial;
   q.coil = P[p::coil]; q.wire = P[p::wire]; q.helix = P[p::helix];
   q.springs = P[p::springs]; q.spread = P[p::spread]; q.mallet = P[p::mallet]; q.bead = P[p::bead];
-  q.endLoss = P[p::endLoss]; q.eta = P[p::eta]; q.oil = P[p::oil];
+  q.endLoss = P[p::endLoss]; q.eta = P[p::eta];
   q.tuning = tuningOf(P);
   return q;
 }
 uint64_t geometryId(const Params &P) {
   uint64_t h = 1469598103934665603ull;
   auto mix = [&](double v) { const uint64_t b = std::bit_cast<uint64_t>(v + 0.0); for (int i = 0; i < 8; i++) { h ^= (b >> (8 * i)) & 0xff; h *= 1099511628211ull; } };
-  for (double v : {P.slinky ? 1.0 : 0.0, P.coil, P.wire, P.helix, P.axial ? 1.0 : 0.0, P.springs, P.spread, P.mallet, P.bead, P.endLoss, P.eta, P.oil}) mix(v);
+  for (double v : {P.slinky ? 1.0 : 0.0, P.coil, P.wire, P.helix, P.axial ? 1.0 : 0.0, P.springs, P.spread, P.mallet, P.bead, P.endLoss, P.eta}) mix(v);
   if (!P.tuning.equal) for (double r : P.tuning.r) mix(r); // (equal temperament at 440 Hz: the id it always had)
   return h;
 }
@@ -157,13 +157,15 @@ void RodSolver::solve(double k) {
     w[j] = std::sqrt(l);
     for (int i = 0; i < 6; i++) Y[i * 6 + j] = V[i * 6 + c] * sM[i];
     // dω²/dk = yᵀ (dK/dk) y = 2 Σ Cᵢ (b1ᵢ·y)(bᵢ·y)
-    double d = 0;
+    double d = 0, bending = 0;
     for (int i = 0; i < 6; i++) {
       double p = 0, q = 0;
       for (int m = 0; m < 6; m++) { const double y = Y[m * 6 + j]; p += B1[i * 6 + m] * y; q += bk[i * 6 + m] * y; }
       d += 2 * rc.C[i] * p * q;
+      if (i == 3 || i == 4) bending += rc.C[i] * q * q; // χ_n, χ_b
     }
     dw[j] = w[j] > 0 ? d / (2 * w[j]) : 0;
+    bend[j] = l > 0 ? std::min(1.0, bending / l) : 0; // (ω² = Σ Cᵢ (bᵢ·y)²: all its strain energy)
   }
 }
 
@@ -312,7 +314,7 @@ std::vector<Mode> springModes(const Spring &sp, double fMax, double fMin, double
       const double w = solver.w[j];
       if (w > wMaxHat || w < wMinHat) continue;
       const double d = beadShare(solver.Y, j, alpha, sp.axial), wt = d * d, rel = wt * A;
-      if (rel > wMin) out.push_back({n, j, kh / R, (w * scale) / TAU, solver.dw[j] * cE, wt, rel});
+      if (rel > wMin) out.push_back({n, j, kh / R, (w * scale) / TAU, solver.dw[j] * cE, wt, rel, solver.bend[j]});
     }
   }
   return out;
@@ -320,11 +322,22 @@ std::vector<Mode> springModes(const Spring &sp, double fMax, double fMin, double
 
 // ---- losses and the mallet ----------------------------------------------------------------------------
 
-double modeSigma(double f, double cg, double L, double endLoss, double eta, double oil) {
-  const double np = (endLoss * 2.302585092994046) / 20; // dB per reflection → nepers (Math.LN10)
-  return oil + PI * f * eta + (np * std::fabs(cg)) / L;
+// Bending warms the wire's inside of the bend and cools its outside, and the heat that flows across
+// is lost: Δ ωτ/(1 + ω²τ²), Δ = Eα²T/ρc. The temperature across a round wire goes as J₁, and the first
+// root of J₁′ squared is 3.390 (Zener's 0.539 χ/r² for the frequency of the peak).
+double thermoelastic(double f, double r) {
+  constexpr double strength = STEEL_E * STEEL_ALPHA * STEEL_ALPHA * ROOM_T / (STEEL_RHO * STEEL_CP), chi = STEEL_K / (STEEL_RHO * STEEL_CP);
+  const double x = (TAU * f * r * r) / (3.390 * chi);
+  return (strength * x) / (1 + x * x);
 }
-double pulseLength(double mallet, double velocity) { return (mallet / 1000) * fd::pow(0.7 / std::max(0.05, velocity), 0.2); }
+double modeSigma(double f, double cg, double bend, double L, double r, double endLoss, double eta) {
+  const double np = (endLoss * 2.302585092994046) / 20; // dB per reflection → nepers (Math.LN10)
+  return PI * f * (eta + bend * thermoelastic(f, r)) + (np * std::fabs(cg)) / L;
+}
+double pulseLength(double mallet, double velocity, int key, bool slinky) {
+  const double graded = slinky ? 1 : fd::pow(2, -(key - REF_KEY) / 24);
+  return (mallet / 1000) * graded * fd::pow(0.7 / std::max(0.05, velocity), 0.2);
+}
 double pulseSpectrum(double f, double tau) {
   const double u = 2 * f * tau;
   return std::fabs(u - 1) < 1e-6 ? PI / 4 : std::fabs(fd::cos((PI * u) / 2) / (1 - u * u));
@@ -386,12 +399,12 @@ Pitch virtualPitch(const std::vector<Partial> &partials, double center, double h
 }
 
 std::vector<Partial> heardPartials(const std::vector<const SpringData *> &springs, const Params &P, double rho) {
-  const double tau = pulseLength(P.mallet, MF);
   std::vector<Partial> out;
   for (const SpringData *sp : springs) {
+    const double tau = pulseLength(P.mallet, MF, sp->key, P.slinky);
     const double fb = sp->f0 / (PI * std::max(1e-4, P.bead / 100)), share = 1.0 / springs.size();
     for (size_t i = 0; i < sp->f.size(); i++) {
-      const double f = sp->f[i] * rho, x = f / fb, sig = modeSigma(f, sp->cg[i], sp->L / rho, P.endLoss, P.eta, P.oil), st = 2 * sig * HEAR;
+      const double f = sp->f[i] * rho, x = f / fb, sig = modeSigma(f, sp->cg[i], sp->bend[i], sp->L / rho, sp->r / rho, P.endLoss, P.eta), st = 2 * sig * HEAR;
       const double a = (std::fabs(sp->rel[i]) * share * pulseSpectrum(f, tau)) / (1 + x * x);
       out.push_back({f, a * std::sqrt(st > 1e-9 ? (1 - fd::exp(-st)) / st : 1)});
     }
@@ -417,8 +430,10 @@ KeySprings keySprings(int key, const Params &P, double fs, double wMin) {
     if (off != 0) { sp.L = base.L * (1 + off); sp.TD = base.TD * (1 + off); }
     const std::vector<Mode> modes = springModes(sp, std::min(sp.fMax, 0.45 * fs), 20, wMin);
     SpringData d;
-    d.L = sp.L; d.f0 = sp.f0; d.key = key; d.TD = sp.TD; d.Fc = sp.Fc; d.gain = sp.slinky ? SLINKY_GAIN : 1;
-    for (const Mode &m : modes) { d.f.push_back(m.f); d.cg.push_back(m.cg); d.rel.push_back(m.rel * (m.n % 2 ? -1 : 1)); d.n.push_back(m.n); }
+    d.L = sp.L; d.r = sp.r; d.f0 = sp.f0; d.key = key; d.TD = sp.TD; d.Fc = sp.Fc;
+    // the pickups' voicing, for even loudness: up 3 dB an octave (the treble's tiny springs hold fewer modes and die sooner), 1.5 on the Slinky
+    d.gain = sp.slinky ? SLINKY_GAIN * fd::pow(2, (key - REF_KEY) / 48) : fd::pow(2, (key - REF_KEY) / 24);
+    for (const Mode &m : modes) { d.f.push_back(m.f); d.cg.push_back(m.cg); d.rel.push_back(m.rel * (m.n % 2 ? -1 : 1)); d.bend.push_back(m.bend); d.n.push_back(m.n); }
     raw.push_back(std::move(d));
   }
   // the mean (in cents) of each spring's own virtual pitch, then the whole set's peak within 40 ¢
@@ -480,9 +495,9 @@ KeySprings keySprings(int key, const Params &P, double fs, double wMin) {
   out.rho = rho; out.pitchBefore = before.f; out.pitch = after.f; out.global = after.global;
   for (const SpringData &sp : raw) {
     SpringData d;
-    d.L = sp.L / rho; d.f0 = sp.f0; d.key = sp.key; d.TD = sp.TD / rho; d.Fc = sp.Fc * rho; d.gain = sp.gain;
+    d.L = sp.L / rho; d.r = sp.r / rho; d.f0 = sp.f0; d.key = sp.key; d.TD = sp.TD / rho; d.Fc = sp.Fc * rho; d.gain = sp.gain;
     for (size_t i = 0; i < sp.f.size(); i++) if (sp.f[i] * rho <= fMax) {
-      d.f.push_back(sp.f[i] * rho); d.cg.push_back(sp.cg[i]); d.rel.push_back(sp.rel[i]); d.n.push_back(sp.n[i]);
+      d.f.push_back(sp.f[i] * rho); d.cg.push_back(sp.cg[i]); d.rel.push_back(sp.rel[i]); d.bend.push_back(sp.bend[i]); d.n.push_back(sp.n[i]);
     }
     out.springs.push_back(std::move(d));
   }
@@ -493,10 +508,11 @@ std::vector<double> packKeySprings(const KeySprings &d) {
   std::vector<double> a{(double)(uint32_t)(d.id >> 32), (double)(uint32_t)d.id, d.fs, (double)d.key, d.rho, d.pitchBefore, d.pitch, d.global, (double)d.springs.size()};
   for (const SpringData &s : d.springs) {
     const size_t N = s.f.size();
-    for (double v : {s.L, s.f0, s.TD, s.Fc, s.gain, (double)N}) a.push_back(v);
+    for (double v : {s.L, s.r, s.f0, s.TD, s.Fc, s.gain, (double)N}) a.push_back(v);
     a.insert(a.end(), s.f.begin(), s.f.end());
     a.insert(a.end(), s.cg.begin(), s.cg.end());
     a.insert(a.end(), s.rel.begin(), s.rel.end());
+    a.insert(a.end(), s.bend.begin(), s.bend.end());
     for (int n : s.n) a.push_back(n);
   }
   return a;
@@ -510,15 +526,15 @@ bool unpackKeySprings(const double *a, int n, KeySprings &d) {
   int i = 9;
   d.springs.clear();
   for (int s = 0; s < nS; s++) {
-    if (i + 6 > n) return false;
+    if (i + 7 > n) return false;
     SpringData sp;
-    sp.L = a[i]; sp.f0 = a[i + 1]; sp.TD = a[i + 2]; sp.Fc = a[i + 3]; sp.gain = a[i + 4]; sp.key = d.key;
-    const int N = (int)a[i + 5];
-    i += 6;
-    if (N < 0 || i + 4 * N > n) return false;
-    sp.f.assign(a + i, a + i + N); sp.cg.assign(a + i + N, a + i + 2 * N); sp.rel.assign(a + i + 2 * N, a + i + 3 * N);
-    for (int q = 0; q < N; q++) sp.n.push_back((int)a[i + 3 * N + q]);
-    i += 4 * N;
+    sp.L = a[i]; sp.r = a[i + 1]; sp.f0 = a[i + 2]; sp.TD = a[i + 3]; sp.Fc = a[i + 4]; sp.gain = a[i + 5]; sp.key = d.key;
+    const int N = (int)a[i + 6];
+    i += 7;
+    if (N < 0 || i + 5 * N > n) return false;
+    sp.f.assign(a + i, a + i + N); sp.cg.assign(a + i + N, a + i + 2 * N); sp.rel.assign(a + i + 2 * N, a + i + 3 * N); sp.bend.assign(a + i + 3 * N, a + i + 4 * N);
+    for (int q = 0; q < N; q++) sp.n.push_back((int)a[i + 4 * N + q]);
+    i += 5 * N;
     d.springs.push_back(std::move(sp));
   }
   return i == n;

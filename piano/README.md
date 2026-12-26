@@ -23,6 +23,23 @@ The string, hammer and damping sliders rebuild a key's modes, so you hear
 them from the next note. The output gains and the stereo spread act at once,
 gliding over about 10 ms so they don't click.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Concert grand (steel wire) | an ordinary piano: a felt hammer on round steel wire, to compare the others with |
+| Felt piano: soft hammers, close and quiet | the same strings under soft, wide felt and the soft pedal: close and quiet |
+| Hammered dulcimer: light, hard hammers, no damping | small hard hammers near the end of the string, and hardly any damping: bright, with every note left hanging |
+| Ribbon struck face-on: nearly harmonic | round wire swapped for a flat ribbon, struck on its face: purer than wire, close to a harp |
+| Ribbon, twisted by an off-centre strike | the same ribbon struck off its centre line, so it twists as well: a second, clanging series of tones |
+| Ribbon, edge-on (hard axis) | the ribbon turned on its edge, where it is stiffest: all bell |
+| Hammer at the middle: odd partials only | steel wire again, struck exactly half way along: every even partial vanishes and the note turns hollow |
+| Ribbons heard only by their twist | a sound no real piano makes: only the ribbons' twisting, with the bending left out |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## What is being simulated
 
 Each key is a member of length *L* under tension *T*, pinned at the agraffe and
@@ -79,8 +96,9 @@ The pieces that couple to the modes:
   string fewer. The missed string is driven only through the bridge, so the
   unison starts out of phase and more of its energy sits in the slowly
   decaying antisymmetric motion: softer, with more aftersound. Three seconds
-  after a C3 strike, 3 dB more of the attack remains than without the pedal.
-  It applies to the next strikes, as on a real piano.
+  after a C3 strike, 3 dB more of the attack remains than without the pedal
+  with three strings a note, and 8 dB more with two. It applies to the next
+  strikes, as on a real piano.
 * **Bridge**: a resistive termination of conductance *G*, shared by every
   mode of every unison string and both polarizations. In modal form it is the
   rank-one damping matrix `c cᵀ` with `c_n = √G F_bridge,n / ω_n`. This one
@@ -92,6 +110,39 @@ The pieces that couple to the modes:
   5.7 kHz, 35 % at 12 kHz), so each mode's own, exactly discretized decay
   makes up the shortfall. The measured decay of the partials matches
   G(T + EIk²)/L to 0.3 % up to 12 kHz (tested).
+* **One string's two ways of swinging**: a round string swings sideways as
+  freely as up and down, but the bridge gives far less that way (*Horizontal /
+  vertical coupling*, 5 %), so what swings sideways lasts. That is why one
+  string alone still dies in two stages. Weinreich
+  ([1990](https://www.speech.kth.se/music/5_lectures/weinreic/motion.html))
+  let one of an E♭4's three strings sound: its fundamental fell at about 8 dB a
+  second, then from the fourth second at 1.9, along a line that starts 19 to
+  22 dB under the attack. Two small leans let the sideways swing in: the
+  hammer's blow lies 15° off the vertical, and the direction the bridge gives
+  most easily 15° off it the other way. With them, and with the two swings a
+  cent apart in pitch (*Polarization detune*; Baxandall, Brown and Gough found
+  them apart by about the width of a partial's peak), the model's E♭4 string
+  follows his curve within 3 dB for ten seconds (tested). The lowest 16
+  partials swing both ways; above them the string's own loss leaves no tail to
+  hear. A flat ribbon's sideways partials lie hundreds of cents from the
+  others, so the two hardly feed one another, and one ribbon alone dies in a
+  straight line.
+* **Losses of the string's own**, beside what the bridge takes. The air drags
+  on it as on a cylinder of its width (Stokes), and a ribbon struck on its face
+  is four times as broad as the wire: C4's fundamental loses 0.6 dB a second
+  to the air on wire and 1.8 on a 12 : 1 ribbon. The material takes
+  σ = (ω/2)(T η_T + EIk² η_B)/(T + EIk²), a small loss factor on what the
+  tension stores and a larger one on what the bending does (Woodhouse et al.
+  2012). Nylon's are theirs (3.1e-4 and 2.1 %), and so is steel's η_T (8e-5);
+  steel's η_B (4.5e-4) is set so that C4's 10th and 20th partials lose 9 and
+  24 dB a second by themselves, about as before, and the other metals and
+  carbon fibre borrow steel's. So a nylon note loses its upper partials at once
+  (C4's 10th at 78 dB a second) and keeps its fundamental. An E♭4 string loses
+  1.4 dB a second by itself; two swinging against each other, which hardly move
+  the bridge, fell at 1.6 and then 1.2 in Weinreich's lecture. A wound string's
+  winding adds up to 0.4 dB a second (0.05 s⁻¹, an estimate, as on the
+  Electric Grand). So C2 loses 0.09 s⁻¹ by itself, where Bensa et al. (2003)
+  measured 0.25 on a grand with its soundboard draining it too (tested).
 * **Sympathetic strings**: every other key meets the same bridge, and while its
   damper is up (the pedal down, the key held, or the top keys, which have no
   dampers) it rings along. Each string's motion splits, by superposition, into
@@ -130,7 +181,10 @@ The pieces that couple to the modes:
   out. Space, and a pedal that is only a switch, send the ends alone.
 * **Torsion pickup**: torsion does not move the bridge's vertical channel. It
   is heard as the edge force of its torque at the bridge, the torque divided
-  by the half-width there (*Torsion pickup* sets its level).
+  by the half-width there (*Torsion pickup* sets its level). A real bridge
+  takes up only the couple, which rocks it over a few centimetres of its height
+  and of the board, some 25 dB weaker; the level is raised so that you can hear
+  the twist.
 * **Tension modulation** (Kirchhoff–Carrier): a hard blow stretches the
   string, so its tension rises by ΔT = (EA/2L)·∫u_x² dx and every partial goes
   sharp, then glides back as the vibration decays. In modal form
@@ -142,8 +196,8 @@ The pieces that couple to the modes:
   enters each mode's recursion coefficient every sample, to first order, and
   is held below T/10 so the step stays stable. The core carries the stretch
   (A is the core's area; a winding adds mass, not stiffness). On one C3
-  string at 5 m/s the second partial starts 5 ¢ sharp and is within 0.5 ¢
-  after 1.8 s; at 0.5 m/s it does not move (tested). Once ΔT has fallen below
+  string at 5 m/s the second partial starts 5 ¢ sharp and is within about
+  1 ¢ after 1.8 s; at 0.5 m/s it does not move (tested). Once ΔT has fallen below
   10⁻⁵ T (a hundredth of a cent) the voice runs linear again until the next
   blow, so a held chord costs what it did; while it glides a voice costs
   about a third more. *Tension modulation* under *String* switches it off.
@@ -182,11 +236,7 @@ The pieces that couple to the modes:
 The model and engine are written in C++ and run as WebAssembly on this page:
 the page builds each key's modes with its own WebAssembly model and sends them
 with the note, and the views (info panel, cross-section, slow motion,
-partials) call that model too. They also run as plugins (CLAP, VST3, AU and a
-standalone app), with MIDI velocity as hammer speed, CC64 the damper pedal,
-CC67 the soft pedal, and the soundboard and room in the plugin's own output
-chain; there each key's modes are built on a background thread. Ten notes
-take about 4 % of a core.
+partials) call that model too. Ten notes take about 5 % of a core.
 
 The tension of each key is not set by hand. As a piano tuner would, the model
 retunes it so the fundamental of whichever bending axis faces the hammer
@@ -304,25 +354,32 @@ src/params.js             every parameter, with ranges, hints and presets
 * **Symmetric sections only.** For non-equilateral triangles the shear centre
   moves off the centroid, which would couple bending to torsion. Euler–Bernoulli
   bending (no shear or rotary inertia) is fine for these slender members.
+* **The leans are fitted to one published string**, not measured on a hammer or
+  a bridge, and are the same on every key. On a ribbon, whose face the felt
+  meets squarely, they are left out. The bridge's give sideways is a steady
+  share of its give up and down; on a real one both rise and fall with every
+  mode of the board.
+* **The twist's own loss is a guess**: a constant and a term in ω², the same for
+  every material, times *Torsional loss*.
 * The soundboard is a stand-in impulse response, not a modelled plate.
 * **The lowest notes are band-limited.** Each motion family keeps at most 140
-  partials, to save CPU. With *Highest partial* at 12 kHz the cap binds from
+  partials, to save CPU, and none above 12 kHz. The first cap binds from
   A0 to A1: A0's stretched partials stop at 5.6 kHz, C1's at 6.6 kHz. The
   info panel shows the partial count and the highest partial for each key.
 * CPU: ~1.7 ns per mode per sample; the engine caps the oscillator count and
-  steals the quietest voices. If the CPU pill turns red, lower **Highest
-  partial** or **Strings per note**.
+  steals the quietest voices. If the CPU pill turns red, lower **Quality**
+  or **Strings per note**.
 
 ## Quality
 
 The Quality setting (for phones and older computers) keeps High as described
 here. Medium strikes each string with fewer modes, none above 7 kHz (but every family's first
-eight, which carry the treble's tone) and none past the 80th partial, the faint top of the bass; it
-holds a smaller share of the oscillator budget, lets a dying voice go a little sooner, and gives each
-sympathetic string only its three lowest partials; its longitudinal modes are the first two, from 12
-partials. Low stops at 5 kHz and the 56th partial, holds a
-third of the budget and turns the sympathetic strings and the longitudinal modes off (what still
-rings fades as if damped). A
+eight, which carry the treble's tone) and none past the 80th partial, the faint top of the bass, and
+lets only the eight lowest swing sideways; it holds a smaller share of the oscillator budget, lets a
+dying voice go a little sooner, and gives each sympathetic string only its three lowest partials; its
+longitudinal modes are the first two, from 12 partials. Low stops at 5 kHz and the 56th partial
+(four sideways), holds a third of the budget and turns the sympathetic strings and the longitudinal
+modes off (what still rings fades as if damped). A
 note keeps its pitch and level; you hear a little less sparkle in the bass and treble, and with the
 pedal down less of the halo of strings ringing along, so a pedalled note also loses a little less to
 them and sounds up to about 1.5 dB louder at Low.
@@ -407,11 +464,29 @@ described its hammer action in the *Giornale de' letterati d'Italia* in
 * Weinreich, G. (1977). "Coupled piano strings." *J. Acoust. Soc. Am.* 62,
   1474–1484. [doi:10.1121/1.381677](https://doi.org/10.1121/1.381677). The
   double decay and the aftersound.
+* Weinreich, G. (1990). "[The coupled motion of piano
+  strings](https://www.speech.kth.se/music/5_lectures/weinreic/motion.html)."
+  In *Five Lectures on the Acoustics of the Piano* (below): the decay of one
+  string, of two, and of the same string beside one that was not struck.
+* Baxandall, A. R., Brown, I. S. & Gough, C. E. "[Vibrations of piano strings
+  and coupling to the
+  soundboard](https://www.ioa.org.uk/system/files/publications/AR%20BAXANDALL%20IS%20BROWN%20CE%20GOUGH%20VIBRATIONS%20OF%20PIANO%20STRINGS%20AND%20COUPLING%20TO%20THE%20SOUNDBOARD.pdf)."
+  *Proc. Institute of Acoustics*, 331–334. A single string's two modes: neither
+  quite upright, one hardly damped by the board, their pitches a peak's width
+  apart either way.
 * Gough, C. E. (1981). "The theory of string resonances on musical
   instruments." *Acustica* 49, 124–141.
 * Conklin, H. A. (1996). "Design and tone in the mechanoacoustic piano.
   Part II. Piano structure." *J. Acoust. Soc. Am.* 100, 695–708.
   [doi:10.1121/1.416233](https://doi.org/10.1121/1.416233)
+
+**Losses in the string**
+
+* Woodhouse, J., Manuel, E. K. Y., Smith, L. A., Wheble, A. J. C. & Fritz, C.
+  (2012). "Perceptual thresholds for acoustical guitar models." *Acta Acustica
+  united with Acustica* 98, 475–486.
+  [doi:10.3813/AAA.918531](https://doi.org/10.3813/AAA.918531). Its Table I
+  has the loss factors of nylon and steel strings in tension and in bending.
 
 **Tension modulation**
 

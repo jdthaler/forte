@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="kalimba">
+<body data-instrument="kalimba" data-theme="wood">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,31 +58,40 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The tine">
-          <div class="card-head"><h2>The tine of <b class="focus-name">C4</b></h2></div>
+          <div class="card-head"><h2>The tine of <b class="focus-name">C4</b></h2><span class="plain-line">a steel tongue, flicked by a thumb</span></div>
           <canvas id="tine"></canvas>
-          <div class="readout" id="tine-read"></div>
           <div class="caption">The steel tine side on, in slow motion: clamped at the left, resting on the bridge, free at the tip. The part behind the bridge moves too, and how long it is sets the overtones. The bright overtones die within moments, leaving the fundamental’s slow swing. Drag the thumb’s ring to pluck it elsewhere, and the bridge’s to change how much of the tine lies behind it.</div>
+          <div class="details">
+            <h3>The tine</h3>
+            <div class="facts" id="tine-read"></div>
+          </div>
+          <div class="details">
+            <h3>Modes of <b class="focus-name">C4</b></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-perform>
-          <div class="card-head"><h2>The box</h2></div>
+          <div class="card-head"><h2>The box</h2><span class="plain-line">which tones the wood makes loud</span></div>
           <canvas id="box"></canvas>
-          <div class="readout" id="box-read"></div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>the box’s response</span><span><i style="background:var(--accent-2)"></i>the tine’s modes, by force</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>how well the box sings</span><span><i style="background:var(--accent-2)"></i>the tine’s tones</span></div>
           <div class="caption">How much sound the box makes per newton on the bridge at each frequency (dB), with the tine’s modes as bars. The low hump is the air bouncing in the sound hole, the next the top’s first mode. Cover the hole (the mod wheel) and watch the air’s hump slide down and vanish.</div>
+          <div class="details">
+            <h3>The box</h3>
+            <div class="facts" id="box-read"></div>
+          </div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the tine’s modes</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The tine’s overtones are not harmonics. The first of them sits where the length behind the bridge puts it, and a nail rings it more than flesh does. It dies away long before the note.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the tine’s modes</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">Each pluck starts with a bright, out-of-tune overtone about five and a half times the note, which fades in a fraction of a second; the fundamental rings on. With the caps on, loud notes add a burst of rattle high up.</div>
-        </div>
-        <div class="card" data-view="Modes">
-          <div class="card-head"><h2>Modes of <b class="focus-name">C4</b></h2></div>
-          <table class="modes" id="modes"></table>
+          <div class="caption">Each pluck starts with a bright, out-of-tune overtone about six and a half times the note, which fades in a fraction of a second; the fundamental rings on. With the caps on, loud notes add a burst of rattle high up.</div>
         </div>
       </div>
     </section>

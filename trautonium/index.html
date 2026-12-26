@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="trautonium">
+<body data-instrument="trautonium" data-theme="electric">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,13 +58,19 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Lamps">
-          <div class="card-head"><h2>Lamps of <b id="focus-name">C4</b></h2><span class="muted" id="lamps-read"></span></div>
+          <div class="card-head"><h2>Lamps of <b id="focus-name">C4</b></h2><span class="plain-line">each flash of a neon lamp makes a click</span><span class="muted" id="lamps-read"></span></div>
           <canvas id="lamps"></canvas>
-          <div class="caption">Each lamp’s capacitor voltage over a few of the master’s periods, from extinction (60 V) up toward striking (90 V). The master’s every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can’t reach in time fires on its own and slides past.</div>
+          <div class="caption">The capacitor voltage of each lamp that sounds, over a few of the master’s periods, from extinction (60 V) up toward striking (90 V). The master’s every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can’t reach in time fires on its own and slides past.</div>
+          <div class="details">
+            <h3>Wire and lamps</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-view="Circuits">
-          <div class="card-head"><h2>Resonant circuits</h2><span class="muted">response · lines: the note’s harmonics and subharmonics</span></div>
+          <div class="card-head"><h2>Resonant circuits</h2><span class="plain-line">each ring picks a pitch to bring out</span><span class="muted">response · lines: the note’s harmonics and subharmonics</span></div>
           <canvas id="circuits"></canvas>
+          <div class="legend"><span><i style="background:var(--text)"></i>the circuits’ response</span><span><i style="background:var(--accent)"></i>the note’s harmonics</span><span><i style="background:var(--accent-2)"></i>the dividers’ notes</span></div>
+          <div class="legend plain"><span><i style="background:var(--text)"></i>what the circuits bring out</span><span><i style="background:var(--accent)"></i>your note</span><span><i style="background:var(--accent-2)"></i>the notes under it</span></div>
           <div class="caption">The circuits stay where their capacitors tune them, whatever note is played. Each flash of a lamp rings them, so the harmonics that fall under a peak come out loud: move up the keyboard and different harmonics light up, as a voice keeps its vowel on every pitch. Drag a circuit’s ring along to tune it, and up or down for its level.</div>
         </div>
       </div>
@@ -71,17 +78,12 @@
         <div class="card" data-perform>
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the master’s harmonics, and the dividers’ notes</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The lamp’s sawtooth holds every harmonic, and the dividers add their own at a half, a third, a quarter of the note. The two resonant circuits raise those that fall in their bands, which stay put as the wire moves.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">A slide along the wire bends every harmonic together while the circuits’ bands stay put. Dividers in step add lines below the note at f/2, f/3 …; a slipping divider sits a little flat of them.</div>
-        </div>
-      </div>
-      <div class="row single">
-        <div class="card" id="info-card" data-view="Wire and lamps">
-          <div class="card-head"><h2>Wire and lamps</h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

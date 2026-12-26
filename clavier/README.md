@@ -3,7 +3,7 @@
 A physically modelled clavinet, after the Hohner Clavinet D6. Each key
 throws a rubber tangent at a steel string and pins it onto a metal anvil.
 The string then rings between the anvil and the tailpiece, two magnetic
-pickups near the tailpiece hear it, and four RC tabs filter it. When the key
+pickups near the tailpiece hear it, and four tone tabs filter it. When the key
 is let go, the whole string, including the yarn-wound end, swings free and
 the yarn chokes it. Every part of that is integrated live: the impact on the
 anvil, the clamped boundary, the pitch that rises as you press harder, the
@@ -23,6 +23,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/clavier/>
 | `Space` | mute bar, while held (the D6 has no sustain pedal) |
 | MIDI | notes, velocity, CC64 = mute bar, **aftertouch = key pressure** (channel or polyphonic), pitch wheel up = press every held key harder |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: key pressure: the tangent presses the string harder |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| D6: both pickups, medium and treble | a rubber tip pins each string to an anvil: the funk keyboard of the 1970s |
+| Funk: upper pickup, brilliant, muted | one pickup, the two brightest tabs and the mute: play short, choppy chords |
+| Half-muted: a palm barely on the strings | felt barely touching the strings: half note, half thud |
+| Thin: pickups out of phase | the two pickups wired against each other: thin and nasal |
+| Finger bass: soft tab, a touch of mute | play low: the softest tab alone and a touch of felt |
+| Soft tips: lean on a key and it bends far | press into a held key: the string stretches and the note bends up |
+| No yarn: release rings a minor third down | no yarn to stop the strings: let go of a key and hear a second note, a minor third down |
+| Pickup at half the string: no even partials at C4 | a pickup half way along the string at middle C: the even partials are gone |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -133,12 +150,13 @@ compliance to it. What comes out:
   are mounted on the same frame, and all sixty strings lie in their field,
   so the frame moving under them is heard as if the strings had moved the
   other way: a short knock under every note, the same on every key (it is
-  the frame, not the string), growing with the strike speed, and most
-  noticeable in the top octave, whose notes are quietest. The frame is
-  three modes at 520 Hz, 1.4 kHz and 3.3 kHz, Q 12, each of 3 kg modal mass,
+  the frame, not the string), growing with the strike speed. It is strongest
+  beside the notes round middle C, which are the quietest, and in the clear
+  under the high ones, whose partials lie above it. The frame is
+  three modes at 520 Hz, 1.4 kHz and 3.3 kHz, Q 12, each of 1.5 kg modal mass,
   driven by the stud's force: estimates, since the D6's frame is not
-  measured. At a forte strike its
-  first 20 ms are some 10 dB below the note's; both pickups ride the frame,
+  measured. At a forte strike its first 20 ms are 11 dB below the note's at
+  F1 and F5, 3 dB at C4 and 15 dB at E6; both pickups ride the frame,
   so the out-of-phase A − B setting cancels it. **Frame knock** under *Key
   and tangent* scales it (×1, 0 for off; tested: the knock dies within
   30 ms, is the same on every key and grows with the strike speed).
@@ -165,12 +183,12 @@ with ∫u_x² = s²/L + Σ (nπ/L)² (L/2) q_n². It enters every mode's recursi
 coefficient each sample. For one mode of amplitude A this is a Duffing
 oscillator, Δω/ω = 3EAk²A²/32T, and the engine matches that to 15 %
 (tested). On the D6's slack bass this is the audible part. F1 at full
-velocity starts 14 ¢ sharp, is still 7 ¢ sharp after 0.3 s and settles to
-about 1.5 ¢ after 2 s, as the high partials, which carry most of the
+velocity starts 14 ¢ sharp, is still 5 ¢ sharp after 0.3 s and settles to
+under 1 ¢ after 2 s, as the high partials, which carry most of the
 stretch (∫u_x² weights partial n by n²), die away. The anvil fixes how far
 the string is carried, but the touch decides how many high partials the
 carry excites (the carry-time cutoff v/g), so softer notes glide less: F1
-starts 9 ¢ sharp at velocity 0.3 and 4 ¢ at pp (0.05). From F2 up the glide
+starts 7 ¢ sharp at velocity 0.3 and 4 ¢ at pp (0.05). From F2 up the glide
 is under 4 ¢.
 The update is linearised (explicit), not energy-conserving, so ΔT is
 clamped to −50…+60 % of T. It never gets near that.
@@ -219,21 +237,37 @@ A − B. Out of phase, the low partials the two pickups share cancel: on E2
 the fundamental drops by the model's |W_A − W_B| / |W_A + W_B| to within
 1 dB (tested).
 
-**Tone tabs.** The D6's four tabs each put a network across the amplifier
-input (values from Gabrielli et al. 2013, Table 3): soft = 30 kΩ ‖ 0.1 µF,
-medium = 10 kΩ ‖ 15 nF, treble = 2 H ‖ 4.7 nF, brilliant = 0.6 H. Fed from
-the pickups' source resistance R_p (10 kΩ, my assumption), the transfer is
-H = 1/(1 + R_p Y), with Y the sum of the selected admittances. Every Y here
-is a sum of sC, 1/R and 1/sL, so **any combination of tabs is one biquad**:
+**Tone tabs.** The D6's four tabs act on the wire between the two transistors
+of its amplifier. Its [schematic](https://chicagoelectricpiano.com/hohner/clavinet-schematic-wiring/)
+draws four cells in a chain from that wire to ground, each with a switch across
+it: soft = 30 kΩ ‖ 0.1 µF, medium = 10 kΩ ‖ 15 nF, treble = 2 H ‖ 4.7 nF,
+brilliant = 0.6 H (the same values in Gabrielli et al. 2013, Table 3). Pressing a
+tab opens its switch and puts its cell into the chain, so **the impedances of the
+pressed cells add**:
 
-H(s) = s / (R_p C s² + (1 + R_p G) s + R_p Γ),  C = ΣC, G = Σ1/R, Γ = Σ1/L.
+H = ΣZ / (R + ΣZ).
 
-Soft alone is a low-pass at 210 Hz, medium a low-pass at 2.1 kHz, treble a
-unit-gain band-pass at 1/2π√(LC) = 1.64 kHz, and brilliant a high-pass at
-R_p/2πL = 2.65 kHz. With no tab down there is no path and the D6 is silent,
-and so is this. The tests check the formula against the parallel networks
-for all 15 combinations. It is bilinear-transformed (prewarped at 1 kHz),
-and they check the output against that too.
+R is what feeds the wire: the first transistor's 51 kΩ collector resistor with
+the second's input (30 kΩ into about 16 kΩ of bias) across it, 24 kΩ. With no
+tab down every cell is shorted, the wire is grounded and the D6 is silent, as its
+owner's manual says it is, and so is this.
+
+| tabs | what comes through |
+|---|---|
+| Soft | a low-pass at 119 Hz |
+| Medium | a low-pass at 1.5 kHz, 11 dB down below it |
+| Treble | a peak at 1/2π√(LC) = 1.64 kHz, 13 dB down two octaves either side |
+| Brilliant | a high-pass at R/2πL = 6.4 kHz |
+| Medium + Treble (the default) | the peak at 1.64 kHz over Medium's floor, 10 dB below it at 800 Hz |
+| Treble + Brilliant | the same peak, then a notch at 3.4 kHz where the two cells resonate in series |
+
+The engine runs the chain itself: each capacitor and inductor by the trapezoidal
+rule (the bilinear transform, prewarped at 1 kHz), one current through every cell.
+The tests solve the circuit from Kirchhoff's current law at its nodes and check the
+formula and the output against that for all 15 combinations. A tab moved while notes
+sound opens or closes its switch over 15 ms, as a resistor swept from nothing to
+everything, so it doesn't click; the tests make all 240 moves from one combination to
+another.
 The amplifier's mild shelves (−3 dB at 130 Hz, +3 dB at 4 kHz; Gabrielli et
 al.) follow, then *Amplifier gain*.
 
@@ -246,11 +280,24 @@ weak felt adds exactly first-order perturbation theory's
 Δσ = R sin²(kx_m)/μL to the fundamental (tested). Hold Space, or use the
 sustain pedal, to engage it while you play.
 
-**Losses and level.** The held partials decay at σ_n = σ₁ + h·(f_n² − f₁²)
-(f in kHz). σ₁ gives T60 = 14 s for A2's fundamental, scaling as f^0.6
-(D6 bass notes ring 20 s or more, Gabrielli et al.), and h = 0.5 s⁻¹/kHz²
-is air and internal friction. A forte note peaks at 0.15–0.36, loudest in
-the wound bass.
+**Losses and level.** The held partials decay at σ_n = σ₁ + κ·(ℓ(f_n) − ℓ(f₁)).
+σ₁ gives T60 = 14 s for A2's fundamental, scaling as f^0.6 (D6 bass notes ring
+20 s or more, Gabrielli et al.). ℓ(f) is what steel wire loses by itself, after
+Valette, with the values Paté et al. (2014) fitted to an electric guitar's G
+string, measured on a rigid bench:
+
+ℓ(f) = (2πη + 2πD√(πηρ_a f)) / 2μ + πf·(1/5500 + 10⁻³·x/(1 + x)).
+
+The first term is the drag of the air (Stokes; η = 1.8·10⁻⁵ Pa·s, ρ_a = 1.2 kg/m³),
+the second friction inside the steel, the same fraction of the energy each period
+at any pitch, and the third the loss in bending, where x = EIk²/T: it only counts in the
+wound bass. Their Q rises from 2100 at 200 Hz to 3450 at 1 kHz, and this gives it
+within 8 % (tested). At the fundamental the air and the steel take about a third
+of what σ₁ does in the wound bass and two thirds in the plain strings; the rest is
+the ends'. So C4's partials last 4.4 s at 1 kHz, 2.8 s at 2 kHz, 1.8 s at 4 kHz
+and 0.9 s at 8 kHz (T60): the twang fades into the fundamental over a second or
+two. *Treble loss* is κ. A forte note peaks at 0.2–0.46, loudest in the wound
+bass.
 
 **Numerics.** Every mode is an exact two-pole (impulse-invariant)
 recursion, including the overdamped yarn modes. Each sample: (1) every mode
@@ -265,12 +312,9 @@ laptop; a spread chord at 9 %.
 
 **In C++.** The engine and model are C++ (`native/instruments/clavier`).
 They run as WebAssembly on this page, where the views draw from the model
-and the slow motion replays the engine, and as plugins (CLAP, VST3, AU and
-a standalone app), with velocity as the tangent's speed, CC64 as the mute
-bar, and aftertouch and the pitch wheel (up) pressing held keys harder. A
-key's modes are closed-form, so the engine builds them when the key is
-struck (ten keys at once in about 0.2 ms). Ten bass voices take about 14 %
-of a core in C++.
+and the slow motion replays the engine. A key's modes are closed-form, so
+the engine builds them when the key is struck (ten keys at once in about
+0.2 ms). Ten bass voices take about 14 % of a core in C++.
 
 ## What to listen for
 
@@ -311,7 +355,7 @@ clavier/src/clavier-params.js          parameters and presets (and the model's c
 clavier/src/clavier-main.js            page wiring and views
 clavier/src/clavier-wasm.js            the engine and model as WebAssembly (clavier/wasm/clavier.wasm), for the page and the tests
 native/instruments/clavier/            the physics in C++: model (scale, modes, contacts, pickups, tone tabs), engine, reference
-test/clavier-tests.mjs                 node test/clavier-tests.mjs  (24 tests, ~15 s)
+test/clavier-tests.mjs                 node test/clavier-tests.mjs  (26 tests, ~30 s)
 tools/render-clavier.mjs               node tools/render-clavier.mjs → examples/clavier/
 ```
 
@@ -332,8 +376,15 @@ tools/render-clavier.mjs               node tools/render-clavier.mjs → example
   one field depth, a stand-in for the pole's near field) and a fixed 8 mm aperture.
   The upper pickup's tilt is modelled only as a slant in its distance. The
   coil impedance is flat (Gabrielli et al. measure less than 1 dB of
-  variation in its response), and R_p = 10 kΩ is assumed.
-* **Losses are phenomenological.** σ₁ + h f². Gabrielli et al. report
+  variation in its response). Two pickups at once add their voltages; the D6 wires the
+  coils in parallel, so beside one pickup alone it plays two up to 6 dB quieter than this does.
+* **The tone tabs are fed from a plain 24 kΩ.** The feedback round the first
+  transistor lowers that in the bass, by an amount that depends on a bias the
+  schematic doesn't settle, and would bring the bass up by about 3 dB with the
+  default tabs. The chokes are ideal: their resistance, which isn't published, would
+  partly fill the notch of Treble with Brilliant.
+* **The fundamental's decay is set, not derived,** and the friction between a wound string's
+  turns is left out. Gabrielli et al. report
   ripples in the partials' T60 and slow beating on some notes, which they
   don't explain; neither is modelled. The frame that carries the knock to
   the pickups is three estimated modes, not a measured case.
@@ -349,7 +400,7 @@ tools/render-clavier.mjs               node tools/render-clavier.mjs → example
 The Quality setting (for phones and older computers) changes one thing: how many
 keys sound at once, 16 at Medium and 10 at Low (24 at High), the quietest fading when one more is
 played. A string costs little, and its partials and its tangent's solve are what make it a
-clavichord, so a note sounds exactly as at High.
+Clavinet, so a note sounds exactly as at High.
 
 ## Prior art and references
 
@@ -390,6 +441,16 @@ D6 owner's manual.
 * Horton, N. G. & Moore, T. R. (2009). "Modeling the magnetic pickup of an
   electric guitar." *Am. J. Phys.* 77(2), 144–150.
   [doi:10.1119/1.2990663](https://doi.org/10.1119/1.2990663)
+
+* Paté, A., Le Carrou, J.-L. & Fabre, B. (2014). "Predicting the decay time
+  of solid body electric guitar tones." *J. Acoust. Soc. Am.* 135(5),
+  3045–3055. [doi:10.1121/1.4871360](https://doi.org/10.1121/1.4871360): how a
+  steel string loses its energy, measured.
+* Hohner's schematic of the D6, with translations by the Chicago Electric Piano
+  Co. (2015), [Clavinet Schematic Updated](https://chicagoelectricpiano.com/hohner/clavinet-schematic-wiring/):
+  the tone tabs' circuit.
+* Hohner Clavinet D6 owner's manual,
+  [clavinet.com](https://clavinet.com/d6man.php): the tabs, and silence with none down.
 
 ### Earlier models and syntheses
 

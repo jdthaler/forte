@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="arc">
+<body data-instrument="arc" data-theme="electric">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,27 +58,32 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="V–I loop">
-          <div class="card-head"><h2>The arc’s V–I plane</h2><span class="muted" id="vi-read">play a key</span></div>
+          <div class="card-head"><h2>The arc’s V–I plane</h2><span class="plain-line">once round for each swing of the sound</span><span class="muted" id="vi-read">play a key</span></div>
           <canvas id="vi"></canvas>
           <div class="legend"><span><i class="l-ayr"></i>Ayrton’s curve</span><span><i class="l-stat"></i>static curve with the hot-carbon floor</span><span><i class="l-loop"></i>the operating point, live</span><span><i class="l-load"></i>supply load line</span></div>
-          <div class="caption">Voltage across the arc against the current through it. A steady arc sits on its falling static curve, where the supply’s load line crosses it. Singing, the operating point runs round a loop: above the curve while the current rises (the column is still cool), below it while it falls (still hot). The shaded strip on the left is where the column has collapsed and the hot carbons re-strike it; past the dashed line the arc hisses. Drag the ring on the steady point: along for the current, up and down for the gap between the carbons.</div>
+          <div class="legend plain"><span><i class="l-loop"></i>what the arc does now</span><span><i class="l-load"></i>what the battery can give</span><span><i class="l-stat"></i>the arc left alone</span></div>
+          <div class="caption">Voltage across the arc against the current through it. A steady arc sits on its falling static curve, where the supply’s load line crosses it. Singing, the operating point runs round a loop: above the curve while the current rises (the column is still cool), below it while it falls (still hot). The shaded strip on the left is where the column has collapsed and the hot carbons re-strike it; past the dashed line, in sight at large currents, the arc hisses at a lower voltage that no longer falls. Drag the ring on the steady point: along for the current, up and down for the gap between the carbons.</div>
         </div>
         <div class="card" data-perform data-view="The arc">
-          <div class="card-head"><h2>The arc, slowed down</h2><span class="muted" id="glow-read"></span></div>
+          <div class="card-head"><h2>The arc, slowed down</h2><span class="plain-line">a flame that sings</span><span class="muted" id="glow-read"></span></div>
           <canvas id="glow"></canvas>
-          <div class="caption">The column between the carbons (positive on the left, with its crater), its glow following the power u·i and its width the heat it holds, strobed so that one cycle takes about a second. The column’s breathing is the sound: its pressure follows dP/dt. Drag the ring on the negative carbon to open or close the gap.</div>
+          <div class="caption">The column between the carbons (positive on the left, with its crater), its glow following the power u·i and its width the heat it holds, strobed so that one cycle takes about a second. The column’s breathing is the sound: its pressure follows how fast the heat put into it changes. Drag the ring on the negative carbon to open or close the gap.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Circuit">
-          <div class="card-head"><h2>Duddell’s circuit</h2><span class="muted" id="ckt-read"></span></div>
+          <div class="card-head"><h2>Duddell’s circuit</h2><span class="plain-line">each key connects its own capacitor</span><span class="muted" id="ckt-read"></span></div>
           <canvas id="circuit"></canvas>
-          <dl class="info" id="info"></dl>
           <div class="caption">Dots: the current (the musical branch’s in slow motion). Lit: the capacitors switched in.</div>
+          <div class="details">
+            <h3>The arc and its circuit</h3>
+            <dl class="info" id="info"></dl>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: Kelvin’s formula for the key’s capacitor (blue), the note (yellow)</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The blue marker is where Kelvin’s formula puts the coil and capacitor, the yellow one where the arc really sings: lower, the more so the harder it swings. An arc that goes out and strikes again once a cycle fills in the harmonics.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
@@ -94,7 +100,7 @@
       <span>octave <kbd>←</kbd><kbd>→</kbd> <b id="oct"></b></span>
       <span>arc current <kbd>↑</kbd><kbd>↓</kbd> <b id="ctl-read"></b></span>
       <span>hold <kbd>Space</kbd>: keys stay down <b id="hold" class="off">off</b></span>
-      <span>keys only close contacts: velocity does nothing · mod wheel: arc current</span>
+      <span>a harder strike closes the contact faster: the note speaks sooner, no louder · mod wheel: arc current</span>
     </div>
     <div id="keyboard"></div>
   </footer>

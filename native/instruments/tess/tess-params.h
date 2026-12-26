@@ -56,9 +56,9 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"tmag", "TESS magnitude", "The star", ParamKind::continuous, 4, 17, 9, 0.1, false, false, nullptr, 0, kFormat_tmag, 1},
   {"teff", "Temperature", "The star", ParamKind::continuous, 3000, 7000, 5772, 1, false, false, nullptr, 0, kFormat_teff, 1},
-  {"starMass", "Mass", "The star", ParamKind::continuous, 0.08, 3, 1, 0, true, false, nullptr, 0, kFormat_starMass, 2},
-  {"starRadius", "Radius", "The star", ParamKind::continuous, 0.01, 3, 1, 0, true, false, nullptr, 0, kFormat_starRadius, 3},
-  {"planetRadius", "Radius", "The planet", ParamKind::continuous, 0.3, 25, 11.21, 0, true, false, nullptr, 0, kFormat_planetRadius, 2},
+  {"starMass", "Star’s mass", "The star", ParamKind::continuous, 0.08, 3, 1, 0, true, false, nullptr, 0, kFormat_starMass, 2},
+  {"starRadius", "Star’s radius", "The star", ParamKind::continuous, 0.01, 3, 1, 0, true, false, nullptr, 0, kFormat_starRadius, 3},
+  {"planetRadius", "Planet’s radius", "The planet", ParamKind::continuous, 0.3, 25, 11.21, 0, true, false, nullptr, 0, kFormat_planetRadius, 2},
   {"impact", "Impact parameter", "The planet", ParamKind::continuous, 0, 1.1, 0.3, 0.001, false, true, nullptr, 0, kFormat_impact, 2},
   {"periodA4", "Orbit at A4 (speed-up)", "The light curve", ParamKind::continuous, 0.05, 400, 1, 0, true, false, nullptr, 0, kFormat_periodA4, 6},
   {"scale", "Full scale", "The light curve", ParamKind::continuous, 0.00001, 1, 0.01, 0, true, false, nullptr, 0, kFormat_scale, 2},
@@ -88,7 +88,7 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 5.1}, {p::teff, 6037}, {p::starMass, 1.094}, {p::starRadius, 1.1}, {p::planetRadius, 2.042}, {p::impact, 0.58}, {p::periodA4, 6.2679}, {p::scale, 0.0004}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 5.1}, {p::teff, 6037}, {p::starMass, 1.094}, {p::starRadius, 1.1}, {p::planetRadius, 2.042}, {p::impact, 0.58}, {p::periodA4, 6.2679}, {p::scale, 0.00028}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 11.9}, {p::teff, 3036}, {p::starMass, 0.151}, {p::starRadius, 0.189}, {p::planetRadius, 1.323}, {p::impact, 0.175}, {p::periodA4, 0.46293}, {p::scale, 0.006}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 10.9}, {p::teff, 3480}, {p::starMass, 0.416}, {p::starRadius, 0.42}, {p::planetRadius, 1.19}, {p::impact, 0.39}, {p::periodA4, 37.426}, {p::scale, 0.001}};
 inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tmag, 16.3}, {p::teff, 4710}, {p::starMass, 0.518}, {p::starRadius, 0.0131}, {p::planetRadius, 10.4}, {p::impact, 0.865}, {p::periodA4, 1.40794}, {p::scale, 0.1}, {p::noise, 0}};
@@ -116,10 +116,10 @@ inline const Preset kPresets[] = {
   {"π Mensae c: TESS’s first planet (on A4)", kPreset1, 10},
   {"LHS 3844 b: a hot rock round an M dwarf (on A4)", kPreset2, 10},
   {"TOI-700 d: an Earth in the habitable zone (on A4)", kPreset3, 10},
-  {"WD 1856+534 b: a giant hides a white dwarf", kPreset4, 11},
+  {"WD 1856+534 b: a giant half hides a white dwarf", kPreset4, 11},
   {"TOI-2109 b: a 16-hour year round a hot star", kPreset5, 10},
   {"HD 110067: play A4 D4 G3 C3 G2 D2, its six planets", kPreset6, 11},
-  {"HD 209458 b: the first transit ever seen", kPreset7, 10},
+  {"HD 209458 b: the first seen crossing another star", kPreset7, 10},
   {"HIP 65A b: a giant that only grazes its star", kPreset8, 10},
   {"TOI-6894 b: a giant hides a sixth of its star", kPreset9, 10},
   {"TOI-5205 b: hides 7 % of a red dwarf (on A4)", kPreset10, 10},

@@ -4,32 +4,32 @@ import { tour, note, chord } from '../../shared/tour.js';
 export const TOUR = tour('ring', [
   {
     title: 'A bunch going round',
-    views: ['The ring', 'Pickup, turn by turn'],
+    views: ['Phase space', 'Pickup, turn by turn'],
     preset: 'Clean injection: the bare bunch train',
     play: [note('C4', { dur: 3 }), chord('C3 G3 C4', { at: 3, dur: 3 })],
     text: `A bunch of particles circles a storage ring, and a **pickup** (two electrodes) feels it pass once a turn. Each key is a ring whose revolution frequency is the note.
 
-With the bunch injected cleanly, the pickup hears a bare pulse train: a comb of harmonics, an organ-like buzz. A short bunch makes a sharp pulse, so its brightness is the bunch length.`,
+With the bunch injected cleanly, it hears a bare pulse train: a comb of harmonics, an organ-like buzz. A short bunch makes a sharp pulse, so its brightness is the bunch length.`,
   },
   {
     title: 'Betatron oscillation: sidebands',
-    views: ['Phase space of C4', 'Spectrum'],
+    views: ['Phase space', 'Spectrum'],
     play: [note('C4', { dur: 6 })],
-    text: `Kicked on the way in, the bunch also swings **across** the beam pipe, the betatron oscillation, a fraction of a cycle per turn: the **tune** (0.31 here). The phase-space view shows the particles turning by that fraction, seen once a turn.
+    text: `Kicked on the way in, the bunch also swings **across** the beam pipe, the betatron oscillation, a fraction of a cycle per turn: the **tune** (0.31 here). The phase-space view turns by the same fraction every turn, so there the kicked bunch stands still off centre until its particles fall out of step.
 
 Sampled once a turn, that sideways swing appears in the spectrum as **sidebands** between the harmonics, at the fractional tune.`,
   },
   {
     title: 'Decoherence and recoherence',
-    views: ['Pickup, turn by turn', 'Phase space of C4'],
+    views: ['Pickup, turn by turn', 'Phase space'],
     play: [note('C4', { dur: 7 })],
     text: `Not every particle has the same energy, and with **chromaticity** the tune depends on energy: the particles turn at slightly different rates and smear round the circle. The centroid the pickup hears fades.
 
-But each particle also swings in energy, the **synchrotron** oscillation, so they gather again every synchrotron period: the sidebands fade and **come back**, about four times a second.`,
+But each particle also swings in energy, the **synchrotron** oscillation, so they gather again every synchrotron period: the sidebands fade and **come back**, about four times a second. Radiation slowly blurs the energies, so each return is a little weaker.`,
   },
   {
     title: 'Octupoles: filamentation for good',
-    views: ['Phase space of C4', 'Pickup, turn by turn'],
+    views: ['Phase space', 'Pickup, turn by turn'],
     preset: 'Octupoles on: filaments for good',
     play: [note('C4', { dur: 6 })],
     text: `Octupole magnets make the tune depend on the **amplitude** of the swing rather than on energy. Particles far out turn at a different rate from those near the middle, and they wind into a spiral that never comes back together: **filamentation**.

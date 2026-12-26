@@ -1,5 +1,9 @@
 # native/
 
+The plugins and the Forte app are stashed: only the WebAssembly is built for a release
+([docs/PLUGINS.md](../docs/PLUGINS.md), *Stashed*). To build the engines and their tests without
+the plugins, as CI does, configure with `-DFORTE_PLUGINS=OFF`.
+
 Forte's instruments in C++: one source of physics for the plugins (CLAP, VST3, AU v2 and a
 standalone app, on macOS, Windows and Linux) and for the website, which will run it as
 WebAssembly. The plan, its decisions and its progress are in
@@ -186,7 +190,7 @@ instruments from what `forte_add_plugin()` recorded, so a new port joins it with
 instrument's `<slug>-instrument.cpp` is compiled again with `forte_instrument` renamed
 `forte_instrument_<slug>`, and a generated table lists them.
 
-It plays one instrument, or up to four, as the site's Combinations page does (`combine/`):
+It plays one instrument, or up to four:
 **+** beside the Instrument menu adds one, on every key, and a card under the header for each
 gives the keys it plays (MIDI's numbers, as pressed: the same keys layer instruments, keys apart
 split the keyboard; *Press a key…* takes the next one struck), its octave (±2), its level (−30 to

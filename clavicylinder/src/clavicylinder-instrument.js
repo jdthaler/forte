@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'clavicylinder',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Chladni’s clavicylinder',
+    'Iron that rings on, in a cathedral',
+    'Quick and dry: trills and runs',
+    'Thick iron, four cloths: a bassoon’s bass',
+    'From medium to nothing, as the Institut heard',
+    'Cloth soaked: dull, and the treble fails',
+    'Pumice on the glass: cutting',
+    'Cords on the wrong nodes: an overtone takes over',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [36, 89], param: 'fullRange' }, // C2–F6, “four and a half octaves, from the great C to f‴”, until Full range opens the rest
@@ -29,6 +39,8 @@ export const INSTRUMENT = {
   aftertouch: 'the key presses harder on the cylinder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ press: P.press * (1 + x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the bar’s cloth leaves the glass: a slow lift drags it off, quieting the bar; a fast one leaves it ringing', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['speed', 'wet', 'grip', 'thick', 'contact'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['treadle', 'layers', 'cords', 't60', 'build', 'board'], // those Basic adds
   faders: ['treadle', 'wet', 'grip', 'press', 'speed'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/clavicylinder), built as WebAssembly
   wasm: { name: 'ClavicylinderWasmEngine', module: new URL('./clavicylinder-wasm.js', import.meta.url).href, binary: new URL('../wasm/clavicylinder.wasm', import.meta.url).href },

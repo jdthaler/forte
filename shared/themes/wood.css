@@ -1,0 +1,127 @@
+/* wood.css — the Traditional theme: walnut, brass, ivory and ebony, lettered in Garamond. For the
+   instruments made of wood, wire, pipes and reeds. A theme changes what the page is made of,
+   never where a control sits or how it works; it is loaded last, after shared/layout.css
+   (docs/INSTRUMENT_GUIDE.md, "The themes"). */
+@font-face { font-family: "EB Garamond"; font-weight: 500; font-display: swap; src: url(fonts/eb-garamond-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-weight: 500; font-display: swap; src: url(fonts/eb-garamond-greek-500-normal.woff2) format("woff2"); unicode-range: U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3FF; }
+@font-face { font-family: "EB Garamond"; font-weight: 600; font-display: swap; src: url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-weight: 500; font-style: italic; font-display: swap; src: url(fonts/eb-garamond-latin-500-italic.woff2) format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-weight: 600; font-style: italic; font-display: swap; src: url(fonts/eb-garamond-latin-600-italic.woff2) format("woff2"); }
+
+body[data-theme] {
+  --serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --walnut: url(textures/walnut.webp); --walnut-size: 1440px 420px; --ivory: linear-gradient(180deg, #fdf6e4, #efe3c8 60%, #dccba6); --ink: #2a1a0e;
+  --bg: #160c06; --panel: #2a180d; --card: #24140a; --line: #140b05; --text: #f8ecd4; --muted: #d8bf94;
+  --accent: #f0cf86; --accent-2: #a9c6e6; --accent-ink: #2a1a0e; --engrave: var(--serif); --mark: #fff8e0;
+  --sheet: linear-gradient(180deg, #3b2415, #24140a 120px); --sheet-solid: #2a180d; --sheet-muted: #c9ae80; --sheet-lit: #fff6df; --sheet-press: linear-gradient(180deg, #140b05, #201208);
+  /* buttons: ebony with a brass edge */
+  --btn: linear-gradient(180deg, #3a2a20, #1f140d 55%, #150c07); --btn-hover: linear-gradient(180deg, #4a3728, #291b11 55%, #1b1009); --btn-down: linear-gradient(180deg, #0f0804, #1d120a);
+  --btn-ink: #f6e3b8; --btn-edge: #0b0603;
+  --btn-shadow: 0 0 0 1px #a67d38, inset 0 1px 0 rgb(255 230 180 / 0.18), 0 2px 3px 1px rgb(0 0 0 / 0.55); --btn-down-shadow: 0 0 0 1px #a67d38, inset 0 2px 4px rgb(0 0 0 / 0.8);
+  --cap-w: 22px; --tick-stop: rgb(248 220 160 / 0.85);
+  --card-arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cpath d='M1.2 4.6 4 1.8l2.8 2.8M1.2 7.4 4 10.2l2.8-2.8' fill='none' stroke='%237a5526' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --holder: inset 0 1px 3px rgb(80 50 10 / 0.45), 0 0 0 3px #c4974a, 0 0 0 4px #6f4f20, inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 3px 5px 3px rgb(0 0 0 / 0.45);
+}
+body[data-theme] .forte-edge { background-color: #1e110a; }
+body[data-theme] > header { background: linear-gradient(180deg, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.52)), var(--walnut) 0 -120px / var(--walnut-size), #1e110a; border-bottom: 0; box-shadow: inset 0 1px 0 rgb(255 220 160 / 0.14); }
+/* a brass strip heads each bar */
+body[data-theme] .forte-bar, body[data-theme] > footer { border: 0; box-shadow: inset 0 1px 0 #0d0703, inset 0 2px 0 #c89b48, inset 0 3px 0 #5d411a, inset 0 6px 8px -4px rgb(0 0 0 / 0.6); }
+body[data-theme] .forte-bar { background: linear-gradient(180deg, rgb(0 0 0 / 0.46), rgb(0 0 0 / 0.38)), var(--walnut) 0 -40px / var(--walnut-size), #1e110a; }
+body[data-theme] > footer { background: linear-gradient(180deg, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.5)), var(--walnut) 0 -200px / var(--walnut-size), #1e110a; }
+body[data-theme] #views { background: #160c06; }
+body[data-theme] #controls { background: linear-gradient(180deg, rgb(0 0 0 / 0.28), transparent 26px, transparent calc(100% - 20px), rgb(0 0 0 / 0.3)), var(--walnut) 0 0 / var(--walnut-size), #3b2414; }
+
+/* lettering */
+body[data-theme] :is(h1, h2, h3, label, button, select, summary, .val, .forte-toggles-label, .forte-about-label, .forte-load, .forte-main-set, .forte-info-title, .forte-tour-title) { font-family: var(--serif); }
+body[data-theme] .brand h1 { font-size: 21px; font-weight: 600; letter-spacing: 0.2px; line-height: 1.1; }
+body[data-theme] .card-head h2 { font-size: 16.5px; font-weight: 600; }
+body[data-theme] .card-head :is(.muted, .tools) { font-family: var(--serif); font-size: 15px; font-weight: 500; }
+body[data-theme] :where(#controls, .forte-perform) .param label { font-size: 16px; font-weight: 500; line-height: 1.25; }
+body[data-theme] .forte-main-set > h3 { font-size: 17px; font-weight: 600; }
+body[data-theme] details.group > summary { font-size: 17px; }
+body[data-theme] .forte-toggles-label { font: italic 500 15px var(--serif); text-transform: none; letter-spacing: 0; }
+body[data-theme] :where(#controls, .forte-perform) .param .val { color: #fbe6b4; font-size: 15.5px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+body[data-theme] :is(.forte-load, #cpu, #latency) { font-variant-numeric: lining-nums tabular-nums; }
+
+/* the name and the buttons */
+body[data-theme] .forte-switch summary { border-color: var(--btn-edge); background: var(--btn); box-shadow: var(--btn-shadow); color: var(--btn-ink); border-radius: 5px; }
+body[data-theme] .forte-switch summary:hover { background: var(--btn-hover); }
+body[data-theme] .forte-caret { filter: sepia(1) saturate(1.6) brightness(1.1); }
+body[data-theme] .forte-about { font: 500 15px/1 var(--serif); color: var(--btn-ink); border-radius: 5px; }
+@media (min-width: 1250px) { body[data-theme] .forte-about { padding: 5px 11px 5px 6px; } } /* (narrower, just its icon) */
+body[data-theme] > header button { font-size: 15px; border-radius: 5px; }
+body[data-theme] .forte-load { border-color: #a67d38; background: rgb(0 0 0 / 0.25); font-size: 14.5px; border-radius: 6px; }
+body[data-theme] :is(.forte-readouts, #latency) { border-color: #6b4d20; }
+body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-levels button, .forte-fold) { border-radius: 5px; color: var(--btn-ink); }
+body[data-theme] .forte-levels button { font-size: 14.5px; font-weight: 500; }
+body[data-theme] .forte-info { color: #dcc08a; }
+body[data-theme] .param[data-face]:not([data-face=lever]) .forte-info { background: #2a180d; }
+body[data-theme] .forte-split::before { background: #a67d38; }
+/* a view on show: an ivory tab in brass; one put away, a plain one let into the wood */
+body[data-theme] .forte-toggles button { font-size: 15px; font-weight: 500; border-radius: 4px; padding: 2px 12px; color: #e6d0a4; background: rgb(0 0 0 / 0.28); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 220 160 / 0.12); }
+body[data-theme] .forte-toggles button::before { display: none; }
+body[data-theme] .forte-toggles button[aria-pressed="true"] { color: var(--ink); background: var(--ivory); border-color: #6d4d1f; box-shadow: 0 0 0 1px #d2a552, 0 2px 3px 1px rgb(0 0 0 / 0.5); font-weight: 600; }
+
+/* a menu, and the presets': a card in a brass label holder */
+body[data-theme] select {
+  color: var(--ink); text-shadow: none; font: 500 16px/1.2 var(--serif); border: 1px solid #5c4119; border-radius: 3px; padding-block: 4px; padding-left: 11px;
+  background: var(--card-arrows) no-repeat right 9px center / 8px 12px, var(--ivory); box-shadow: var(--holder);
+}
+body[data-theme] .param select { margin-top: 7px; }
+body[data-theme] .card select { font-size: 14px; padding-block: 1px; }
+body[data-theme] :is(.forte-presets select, select.forte-display) {
+  color: var(--ink); text-shadow: none; font: italic 600 17px/1.2 var(--serif); letter-spacing: 0; border: 1px solid #5c4119; border-radius: 3px;
+  background: var(--card-arrows) no-repeat right 9px center / 8px 12px, var(--ivory); box-shadow: var(--holder);
+}
+body[data-theme] select:is(:hover, :active, .forte-open) { filter: brightness(1.05); }
+
+/* a slider: a turned ivory knob on a brass rod, in a slot in the wood */
+body[data-theme] input[type=range] {
+  --range-h: 27px; --slot-h: 9px; --slot-r: 5px; --slot-shadow: inset 0 2px 3px #000, inset 0 0 0 1px #1a0e06, 0 1px 0 rgb(255 220 160 / 0.28);
+  --slot: linear-gradient(180deg, transparent 0 2px, rgb(255 250 220 / 0.75) 2px 3px, transparent 4px 6px, rgb(70 40 5 / 0.55) 7px, transparent 7px) 0 0 / var(--fill) 100% no-repeat, linear-gradient(90deg, #d8a94f 0 var(--fill), #120904 var(--fill));
+  --cap-h: 22px; --cap-r: 50%; --cap-edge: 0; --cap-shadow: 0 0 0 2px #c4974a, 0 0 0 3px #4d3512, 0 4px 6px 2px rgb(0 0 0 / 0.6);
+  --cap: radial-gradient(circle at 50% 50%, #7e5a22 0 1.5px, transparent 2px), radial-gradient(circle at 36% 28%, #fffdf6, #f1e6cb 50%, #c9b68c 85%);
+  --scale: linear-gradient(90deg, rgb(248 220 160 / 0.55) 1px, transparent 1px) calc(var(--cap-w) / 2) 100% / calc((100% - var(--cap-w) - 1px) / 10) 4px repeat-x;
+}
+body[data-theme] .forte-perform .param { border-color: transparent; background: none; padding: 0 6px; }
+body[data-theme] .forte-perform .param.check:has(input:checked) { border-color: #a67d38; background: rgb(0 0 0 / 0.25); }
+/* a switch: a brass-edged button, its bead ivory when on */
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox] { border-color: #0b0603; background: linear-gradient(#3a2a20, #1a100a); box-shadow: 0 0 0 1px #a67d38, 0 2px 2px 1px rgb(0 0 0 / 0.5); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked { box-shadow: 0 0 0 1px #d2a552, inset 0 1px 3px #000; }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked::after { width: 9px; height: 9px; margin: -4.5px; background: radial-gradient(circle at 36% 28%, #fffdf6, #efe3c8 60%, #c4974a); box-shadow: 0 0 5px rgb(240 207 134 / 0.7); }
+
+/* drawknobs and levers; knobs, pointers and switches of turned ebony and brass */
+body[data-theme] .param[data-face=drawknob] > label { width: 78px; height: 78px; padding: 0 3px; font: italic 600 11.5px/1.12 var(--serif); letter-spacing: -0.2px; border: 4px solid #24150b; box-shadow: 0 0 0 1px #0c0603, inset 0 0 0 1px #b98d43, 0 3px 5px rgb(0 0 0 / 0.7); }
+body[data-theme] .param[data-face=drawknob]:has(> input:checked) > label { box-shadow: 0 0 0 1px #0c0603, inset 0 0 0 1px #b98d43, 0 0 0 3px #d2a552, 0 12px 14px 2px rgb(0 0 0 / 0.75); }
+body[data-theme] .param[data-face=lever] > label::before { background: linear-gradient(#070301, #1c0f07); box-shadow: inset 0 2px 3px #000, 0 0 0 1px #a67d38, 0 2px 0 1px rgb(0 0 0 / 0.4); }
+body[data-theme] .param[data-face] :is(.forte-param-head, .forte-param-head > label, .row label, .val), body[data-theme] .param:is([data-face=toggle], [data-face=lever]) > label { font-size: 15px; }
+body[data-theme] .forte-selector-legend { font: 500 15px/1 var(--serif); letter-spacing: 0; color: #d8bf94; }
+body[data-theme] .forte-selector-legend.on { color: #fff3d6; }
+body[data-theme] .forte-selector > i { background: #a67d38; }
+body[data-theme] .forte-selector > i.on { background: #ffe9b0; box-shadow: 0 0 5px #f0cf86; }
+body[data-theme] .forte-selector-knob { background: radial-gradient(circle at 38% 30%, #fff0c0, #d0a14b 45%, #7c581f 90%); box-shadow: 0 0 0 1px #2c1b08, 0 4px 7px rgb(0 0 0 / 0.7); }
+body[data-theme] .forte-selector-knob::before { background: linear-gradient(90deg, #7c581f, #f3d88f 45%, #a67d38); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6)); }
+body[data-theme] .forte-selector-knob::after { background: #3a250c; }
+body[data-theme] .forte-knob-cap { background: radial-gradient(circle at 36% 28%, #6a5140, #22150d 55%, #120a05); box-shadow: 0 0 0 2px #c4974a, 0 0 0 3px #4d3512, 0 4px 6px 2px rgb(0 0 0 / 0.6); }
+body[data-theme] .forte-dial .forte-knob-cap::before { display: none; }
+body[data-theme] .forte-dial line { stroke: #a67d38; }
+body[data-theme] .forte-dial line.lit { stroke: #ffe9b0; }
+body[data-theme] .param[data-face=dial] .val { background: var(--ivory); color: var(--ink); text-shadow: none; box-shadow: 0 0 0 1px #c4974a, inset 0 1px 2px rgb(80 50 10 / 0.5); font: 600 14px/1.2 var(--serif); }
+body[data-theme] .forte-toggle .nut { background: linear-gradient(140deg, #f6df9c, #c4974a 50%, #7c581f); }
+body[data-theme] .forte-toggle .nut::after { background: radial-gradient(circle at 40% 35%, #fff0c0, #c4974a 60%, #6d4d1f); }
+body[data-theme] .forte-toggle .bat { background: linear-gradient(90deg, #8d6424, #fbe9b4 40%, #cfa04a 70%, #7c581f); }
+body[data-theme] .forte-toggle .bat::before { background: radial-gradient(circle at 40% 35%, #fffdf6, #efe3c8 60%, #b7a47c); }
+body[data-theme] .param[data-face] .forte-toggle :is(.on-l, .off-l) { font: 500 13px/1 var(--serif); letter-spacing: 1px; color: #d8bf94; }
+body[data-theme] :is(.param[data-face=tab] > label, .forte-rockers > span) { font: 600 13px/1.05 var(--serif); letter-spacing: 0; text-transform: none; }
+
+/* the views: frames of dark wood with a brass bead round the picture */
+body[data-theme] #views .forte-stage > .card { border: 1px solid #0b0603; border-radius: 6px; background: linear-gradient(180deg, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.45)), var(--walnut) 0 -80px / var(--walnut-size), #24140a; box-shadow: inset 0 1px 0 rgb(255 220 160 / 0.25), inset 0 0 0 4px rgb(0 0 0 / 0.18), inset 0 0 0 5px rgb(255 220 160 / 0.09), 0 3px 8px rgb(0 0 0 / 0.6); }
+body[data-theme] #views .forte-stage > .card canvas { border-radius: 2px; background-color: #0f0a07; box-shadow: 0 0 0 1px #000, 0 0 0 3px #c4974a, 0 0 0 4px #5d411a, 0 3px 8px 5px rgb(0 0 0 / 0.45); }
+
+/* ivory and ebony, behind a strip of red felt */
+body[data-theme] #keyboard { box-shadow: 0 -4px 0 #6b1420, 0 -5px 0 #2a070b; margin-top: 11px; }
+body[data-theme] .wk:where(:not(.down, .next, .mute, .silent)) { background: linear-gradient(180deg, #e9dcbf, #f8efd9 30%, #f4e9cf 90%, #dccca6); border-color: #7a6a4c; }
+body[data-theme] .bk:where(:not(.down, .next, .mute, .silent)) { background: linear-gradient(90deg, #0c0806, #33251c 18%, #1a110b 30%, #1a110b 72%, #060302); border-radius: 0 0 3px 3px; box-shadow: inset 0 -5px 0 #2d2018, 0 3px 3px rgb(0 0 0 / 0.5); }
+body[data-theme] .wk.mapped::before { background: #c4974a; opacity: 1; }
+body[data-theme] .wk.down { background: linear-gradient(180deg, #d9b871, #f3d998 60%, #e6c47c); box-shadow: inset 0 4px 6px rgb(60 35 5 / 0.5); }
+body[data-theme] .bk.down { background: linear-gradient(180deg, #7a5822, #c4974a); }

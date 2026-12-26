@@ -11,16 +11,17 @@ const BUILD = { id: 'nmr', name: 'NmrWasmEngine', groups: GROUPS, binary: () => 
 // The C++ engine's messages (nmr-engine.h) into the page's: 'strike', a key's pulse (its magnet's
 // Larmor frequency in MHz and field in T, the tip angle, the magnetisation before and after, the
 // signal's start as a share of a full note, the lines it plays); 'frame', every sounding sample now
-// (the phase S its spins gathered from the field's spread, what an echo could bring back, what is
-// heard of it now, the note's age, the magnetisation along the field); 'pulse', a π pulse and the
-// samples it turned over; 'end'.
+// (the phase S its spins gathered from the field's spread, what an echo could bring back, what the
+// spread leaves of that, the note's age, the magnetisation along the field, and how strong the note
+// is, its lines' beat with it), in several messages when there are many (`from`: the voices already
+// sent); 'pulse', a π pulse and the samples it turned over; 'end'.
 function views(m) {
   const v = m.values;
   if (m.type === 0) return { type: 'strike', key: m.key, f0MHz: v[0], B0: v[1], theta: v[2], mzBefore: v[3], mzAfter: v[4], amp: v[5], lines: v[6] };
   if (m.type === 1) {
     const voices = [];
-    for (let i = 0; i + 5 < v.length; i += 6) voices.push({ key: v[i], S: v[i + 1], bound: v[i + 2], heard: v[i + 3], age: v[i + 4], mz: v[i + 5] });
-    return { type: 'frame', voices };
+    for (let i = 0; i + 6 < v.length; i += 7) voices.push({ key: v[i], S: v[i + 1], bound: v[i + 2], fan: v[i + 3], age: v[i + 4], mz: v[i + 5], heard: v[i + 6] });
+    return { type: 'frame', from: m.key, voices };
   }
   if (m.type === 2) {
     const keys = [];

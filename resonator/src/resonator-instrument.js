@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'resonator',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Grown from silence',
+    'Struck, then sustained',
+    'A lead that never dies',
+    'Eisenmann’s electric piano (1893)',
+    'Octave harmonic',
+    'Struck, then only its twelfth swells',
+    'Noise drive: a breath on the strings',
+    'Too close: the string slaps the coil',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
@@ -27,6 +37,8 @@ export const INSTRUMENT = {
   aftertouch: 'more current in the electromagnet', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ drive: P.drive * (1 + x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the drive ramps down and the damper falls: a slow lift lets the string sing on, a fast one stops it sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['harmonic', 'attack', 'bright', 'phase', 'hammer'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['wave', 'loop', 'gap', 'coil', 'unison', 'losses'], // those Basic adds
   faders: ['drive', 'attack', 'hammer', 'phase', 'bright'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/resonator), built as WebAssembly
   wasm: { name: 'ResonatorWasmEngine', module: new URL('./resonator-wasm.js', import.meta.url).href, binary: new URL('../wasm/resonator.wasm', import.meta.url).href },

@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="drums">
+<body data-instrument="drums" data-theme="wood">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,32 +58,33 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Drumhead">
-          <div class="card-head"><h2>Drumhead <b id="focus-name">D3</b></h2><span class="muted" id="head-read"></span></div>
+          <div class="card-head"><h2>Drumhead <b id="focus-name">D3</b></h2><span class="plain-line">the skin, seen from above</span><span class="muted" id="head-read"></span></div>
           <canvas id="head"></canvas>
           <div class="caption">The head of the last drum struck, from above, in slow motion: warm where it bulges up, cool where it dips, each mode at its own pace. The dot is where the beater lands, the ring the resting finger, the cross the heel; the dark disc is the tabla’s syahi. Struck near the rim the head breaks into many sectors, the (m,1) modes; struck at the centre only the round ones move. Drag the strike point’s ring from the centre out, or tap the head that far out, to strike it there; the resting finger’s ring moves too.</div>
         </div>
         <div class="card" data-perform data-view="Overtones">
-          <div class="card-head"><h2>Overtones</h2><span class="muted" id="ladder-read"></span></div>
+          <div class="card-head"><h2>Overtones</h2><span class="plain-line">the air moves its tones into tune</span><span class="muted" id="ladder-read"></span></div>
           <canvas id="ladder"></canvas>
+          <div class="legend"><span><i style="background:var(--muted)"></i>bare head in a vacuum</span><span><i style="background:var(--accent)"></i>this drum, longer = louder</span><span><i style="background:var(--accent-2)"></i>principal mode</span></div>
+          <div class="legend plain"><span><i style="background:var(--muted)"></i>a bare skin</span><span><i style="background:var(--accent)"></i>this drum</span><span><i style="background:var(--accent-2)"></i>the note you hear</span></div>
           <div class="caption">Each mode’s frequency over the note (solid, its length how loudly the listener hears it), against a bare head in a vacuum, no air and no syahi, tuned to the same note (hollow), and the harmonics of the note (grey lines). The air and the syahi pull the modes onto the harmonics.</div>
+          <div class="details">
+            <h3>Modes of <b id="focus-name-2">D3</b></h3>
+            <dl id="info"></dl>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the drum’s modes</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the head’s modes. The kettle’s air pulls a timpani’s towards 2 : 3 : 4 : 5, and the tabla’s black patch pulls the dayan’s towards whole numbers. Take either away and they scatter.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">The round modes, which push air in and out like a piston, radiate fast and die first: the timpani’s thud. The (m,1) modes ring on as the note. Press the bayan (aftertouch) and watch every line bend up together.</div>
-        </div>
-      </div>
-      <div class="row single">
-        <div class="card" data-view="Modes">
-          <div class="card-head"><h2>Modes of <b id="focus-name-2">D3</b></h2></div>
-          <dl id="info"></dl>
-          <table class="modes" id="modes"></table>
+          <div class="caption">The round modes, which push air in and out like a piston, radiate fast and die first: the timpani’s thud. The (m,1) modes ring on as the note. Press the bayan (aftertouch) and watch every line bend up, the round modes’ least.</div>
         </div>
       </div>
     </section>

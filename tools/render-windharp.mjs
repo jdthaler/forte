@@ -29,18 +29,18 @@ const demos = [
     ];
     return play(p, T, ev);
   }],
-  // one string as the wind rises slowly through its harmonics and falls again: up, it hops 3 → 4 → 5 → 6;
+  // one key as the wind rises slowly through its harmonics and falls again: up, it climbs 3 → 4 → 5;
   // down, each harmonic holds on below where it began (hysteresis)
-  ['02-one-string-as-the-wind-rises-and-falls', () => {
+  ['02-one-note-as-the-wind-rises-and-falls', () => {
     const p = P(), T = 12, key = 79, lo = 3.6, hi = 6.9;
     return play(p, T, [[0, 'on', key, 1], [11.5, 'off', key], ...windCurve(p, T, (t) => (t < 5.5 ? lo + ((hi - lo) * t) / 5.5 : t < 6 ? hi : Math.max(lo, hi - ((hi - lo) * (t - 6)) / 5.5)))]);
   }],
-  // a string held just past where its 3rd harmonic lets go: gusts throw it in and out of lock
-  ['03-gusts-make-a-string-flicker', () => {
-    const p = P({ wind: 4.1, gust: 0.05, gustTime: 0.8 });
-    return play(p, 10, [[0, 'on', 84, 1], [0, 'on', 79, 1], [9.5, 'off', 84], [9.5, 'off', 79]]);
+  // a chord in 20 % gusts: they carry its notes between their 3rd, 4th and 5th harmonics
+  ['03-gusts-carry-a-chord-between-harmonics', () => {
+    const p = P({ wind: 4.5, gust: 0.2, gustTime: 2, q: 800 });
+    return play(p, 12, chord(0, 11.5, [72, 76, 84], 1));
   }],
-  // Kircher: every string tuned to G3, only the gauge differs; the held gauges sound harmonics 2, 3, 4, 5, 6,
+  // Kircher: every string tuned to G3, only the gauge differs; the held keys sound harmonics 2, 3, 4, 5, 6,
   // and as the wind rises each climbs its own series, so the chord of harmonics changes
   ['04-kircher-harp-unison-strings-in-a-rising-wind', () => {
     const p = P({ tuning: 'unison', unison: 55 }), T = 12;

@@ -1,4 +1,50 @@
 {
+ "2dcft": [
+  {
+   "file": "01-the-golden-radius-a-bell.m4a",
+   "title": "The golden radius a bell"
+  },
+  {
+   "file": "02-harder-strikes-heat-the-ring.m4a",
+   "title": "Harder strikes heat the ring"
+  },
+  {
+   "file": "03-cooling-the-overtones-die-first.m4a",
+   "title": "Cooling the overtones die first"
+  },
+  {
+   "file": "04-moving-the-radius.m4a",
+   "title": "Moving the radius"
+  },
+  {
+   "file": "05-the-catalog-chord-by-chord.m4a",
+   "title": "The catalog chord by chord"
+  },
+  {
+   "file": "06-pickups-apart-the-ring-turning.m4a",
+   "title": "Pickups apart the ring turning"
+  },
+  {
+   "file": "07-striking-with-an-operator.m4a",
+   "title": "Striking with an operator"
+  },
+  {
+   "file": "08-a-warm-rotor-probed.m4a",
+   "title": "A warm rotor probed"
+  },
+  {
+   "file": "09-energy-density-in-a-warm-ring.m4a",
+   "title": "Energy density in a warm ring"
+  },
+  {
+   "file": "10-a-quench.m4a",
+   "title": "A quench"
+  },
+  {
+   "file": "11-past-c-1-chord-by-chord.m4a",
+   "title": "Past c 1 chord by chord"
+  }
+ ],
  "abracadabra": [
   {
    "file": "01-axion-chords-swelling.m4a",
@@ -31,6 +77,10 @@
   {
    "file": "08-low-keys-steady-high-keys-flicker.m4a",
    "title": "Low keys steady high keys flicker"
+  },
+  {
+   "file": "09-tuned-circuits-ring-on.m4a",
+   "title": "Tuned circuits ring on"
   }
  ],
  "arc": [
@@ -243,32 +293,6 @@
    "title": "Surface echo off then on then 20 m down"
   }
  ],
- "clavecin": [
-  {
-   "file": "01-an-air-on-electric-bells.m4a",
-   "title": "An air on electric bells"
-  },
-  {
-   "file": "02-one-pair-its-tremolo-then-in-unison.m4a",
-   "title": "One pair its tremolo then in unison"
-  },
-  {
-   "file": "03-the-globe-stopped-a-chord-runs-the-charge-down.m4a",
-   "title": "The globe stopped a chord runs the charge down"
-  },
-  {
-   "file": "04-low-charge-default-then-charged-high.m4a",
-   "title": "Low charge default then charged high"
-  },
-  {
-   "file": "05-close-hung-clappers-then-wide-gaps.m4a",
-   "title": "Close hung clappers then wide gaps"
-  },
-  {
-   "file": "06-silent-sparks-then-loud-ones.m4a",
-   "title": "Silent sparks then loud ones"
-  }
- ],
  "calliope": [
   {
    "file": "01-a-riverboat-waltz-on-warm-whistles.m4a",
@@ -373,8 +397,8 @@
    "title": "With boxes then without"
   },
   {
-   "file": "03-box-close-bar-and-box-beat.m4a",
-   "title": "Box close bar and box beat"
+   "file": "03-box-close-louder-and-sooner-gone.m4a",
+   "title": "Box close louder and sooner gone"
   },
   {
    "file": "04-soft-felt-then-keyboard-glockenspiel.m4a",
@@ -425,52 +449,6 @@
   {
    "file": "09-a-screen-for-each-octave.m4a",
    "title": "A screen for each octave"
-  }
- ],
- "2dcft": [
-  {
-   "file": "01-the-golden-radius-a-bell.m4a",
-   "title": "The golden radius a bell"
-  },
-  {
-   "file": "02-harder-strikes-heat-the-ring.m4a",
-   "title": "Harder strikes heat the ring"
-  },
-  {
-   "file": "03-cooling-the-overtones-die-first.m4a",
-   "title": "Cooling the overtones die first"
-  },
-  {
-   "file": "04-moving-the-radius.m4a",
-   "title": "Moving the radius"
-  },
-  {
-   "file": "05-the-catalog-chord-by-chord.m4a",
-   "title": "The catalog chord by chord"
-  },
-  {
-   "file": "06-pickups-apart-the-ring-turning.m4a",
-   "title": "Pickups apart the ring turning"
-  },
-  {
-   "file": "07-striking-with-an-operator.m4a",
-   "title": "Striking with an operator"
-  },
-  {
-   "file": "08-a-warm-rotor-probed.m4a",
-   "title": "A warm rotor probed"
-  },
-  {
-   "file": "09-energy-density-in-a-warm-ring.m4a",
-   "title": "Energy density in a warm ring"
-  },
-  {
-   "file": "10-a-quench.m4a",
-   "title": "A quench"
-  },
-  {
-   "file": "11-past-c-1-chord-by-chord.m4a",
-   "title": "Past c 1 chord by chord"
   }
  ],
  "chladni": [
@@ -527,6 +505,32 @@
   {
    "file": "07-tremolo.m4a",
    "title": "Tremolo"
+  }
+ ],
+ "clavecin": [
+  {
+   "file": "01-an-air-on-electric-bells.m4a",
+   "title": "An air on electric bells"
+  },
+  {
+   "file": "02-one-pair-its-tremolo-then-in-unison.m4a",
+   "title": "One pair its tremolo then in unison"
+  },
+  {
+   "file": "03-the-globe-stopped-a-chord-runs-the-charge-down.m4a",
+   "title": "The globe stopped a chord runs the charge down"
+  },
+  {
+   "file": "04-low-charge-default-then-charged-high.m4a",
+   "title": "Low charge default then charged high"
+  },
+  {
+   "file": "05-close-hung-clappers-then-wide-gaps.m4a",
+   "title": "Close hung clappers then wide gaps"
+  },
+  {
+   "file": "06-silent-sparks-then-loud-ones.m4a",
+   "title": "Silent sparks then loud ones"
   }
  ],
  "clavichord": [
@@ -1183,8 +1187,8 @@
    "title": "Tuned bars then plain bars"
   },
   {
-   "file": "07-tube-close-bar-and-tube-beat.m4a",
-   "title": "Tube close bar and tube beat"
+   "file": "07-tube-far-then-pressed-close.m4a",
+   "title": "Tube far then pressed close"
   },
   {
    "file": "08-roll-swells.m4a",
@@ -1595,8 +1599,8 @@
    "title": "Direct out then built in speakers"
   },
   {
-   "file": "07-feed-resistor-22-megohm-then-1-megohm-constant-charge-vs-voltage.m4a",
-   "title": "Feed resistor 22 megohm then 1 megohm constant charge vs voltage"
+   "file": "07-constant-charge-at-22-megohm-then-the-real-feed-resistor.m4a",
+   "title": "Constant charge at 22 megohm then the real feed resistor"
   }
  ],
  "regal": [
@@ -2061,8 +2065,8 @@
    "title": "Tuned bars then plain bars"
   },
   {
-   "file": "05-tube-close-bar-and-tube-beat.m4a",
-   "title": "Tube close bar and tube beat"
+   "file": "05-tube-far-then-pressed-close.m4a",
+   "title": "Tube far then pressed close"
   },
   {
    "file": "06-discs-aligned-then-twisted.m4a",
@@ -2155,12 +2159,12 @@
    "title": "A slow tune in a breathing wind"
   },
   {
-   "file": "02-one-string-as-the-wind-rises-and-falls.m4a",
-   "title": "One string as the wind rises and falls"
+   "file": "02-one-note-as-the-wind-rises-and-falls.m4a",
+   "title": "One note as the wind rises and falls"
   },
   {
-   "file": "03-gusts-make-a-string-flicker.m4a",
-   "title": "Gusts make a string flicker"
+   "file": "03-gusts-carry-a-chord-between-harmonics.m4a",
+   "title": "Gusts carry a chord between harmonics"
   },
   {
    "file": "04-kircher-harp-unison-strings-in-a-rising-wind.m4a",

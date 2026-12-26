@@ -26,9 +26,13 @@ FORTE_EXPORT void breitwigner_boosted(double mass, double fwhm, double gamma, do
 FORTE_EXPORT double breitwigner_line(double f, double f0, double fwhm) { return line(f, f0, fwhm); }
 FORTE_EXPORT double breitwigner_formed(double t, double fwhm) { return formed(t, fwhm); }
 FORTE_EXPORT double breitwigner_heard(double f, double f0, double fwhm, double formation) { return heard(f, f0, fwhm, formation); }
-// REF_KEY, SHARE_MAX, BOOST_SEMITONES
+FORTE_EXPORT void breitwigner_formed_off(double t, double fwhm, double off, double *out) {
+  const Off k = formedOff(t, fwhm, off);
+  out[0] = k.re; out[1] = k.im;
+}
+// REF_KEY, SHARE_MAX, BOOST_SEMITONES, HEAVY_MASS, HEAVY_SHARE, HEAVY_AMP
 FORTE_EXPORT double breitwigner_constant(int i) {
-  static constexpr double c[] = {REF_KEY, SHARE_MAX, BOOST_SEMITONES};
-  return i >= 0 && i < 3 ? c[i] : 0;
+  static constexpr double c[] = {REF_KEY, SHARE_MAX, BOOST_SEMITONES, HEAVY_MASS, HEAVY_SHARE, HEAVY_AMP};
+  return i >= 0 && i < 6 ? c[i] : 0;
 }
 }

@@ -24,6 +24,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/calliope/>
 | `Space` | hold: keys stay down while it is held (the valves stay open) |
 | MIDI | notes, velocity (valve speed), hold pedal (CC64); **mod wheel and key pressure = the pressure pedal**; MPE pitch per key (the whistle slides shorter or longer) and slide (the valve part open) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Riverboat calliope: 40 psi, warm whistles | a riverboat's steam whistles, loud and a little wild |
+| Across the river, a mile off | the same boat from a mile away, across the water |
+| A flute choir of steam: 17 psi, centred lips | gentle steam and soft valves: a choir of flutes |
+| Locomotive whistles, quilled | slow, half-open valves: a train at night |
+| Straight from a small boiler: chords sag | hold a big chord: a small boiler can't keep it up, and it softens, flattens and ends in hiss |
+| Quilled: valves part open | the valves only part open: softer, with more breath in it |
+| Just steamed up: cold whistles | hold a key: a cold whistle starts flat and climbs as the steam warms it |
+| Bells too high for the jet: steam and no note | the whistle's lip out of the jet's reach: steam and no note |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument
@@ -43,49 +60,69 @@ at g³, each over an annular slit 1.6 mm wide at c¹ (as √D).
 A bell's pitch is set by the speed of sound in what it holds,
 c = √(γ_mix R T / M_mix), for a mixture of steam (M = 18.0 g/mol, c_p =
 33.9 J/(mol K)) and the air its jet draws in (28.97 g/mol, 29.2): dry air
-gives 343 m/s at 20 °C. Barry and Ommundsen's field tests found steam-blown
-whistles sounding 5 to 43 % higher than on compressed air, elongate ones 18
-to 22 %, about three semitones; here a hot bell (100 °C) holds the share of
-steam, x_hot = 0.375, that sounds **1.20 ×** the same bell full of air at
-20 °C: 413 m/s, between Ommundsen's two field estimates for steam (404 and
-412 m/s).
+gives 343 m/s at 20 °C.
 
-A cold bell condenses steam on its wall, so it holds no more than saturates
-at the wall's temperature, x = min(x_hot, p_s(T_w)/p_a), with p_s from
-IAPWS-IF97's saturation line (region 4). Cold, it is full of air and sounds
-**316 ¢ flat**; as the wall warms the steam stays and the note climbs.
+Steam condenses on a bell's wall until the wall has come to the dew point of
+what the jet brings it, so the bell holds the steam that saturates at its
+wall's temperature, x = p_s(T_w)/p_a, with p_s from IAPWS-IF97's saturation
+line (region 4), and the wall warms no further than that dew point, T_hot.
+Barry and Ommundsen's field tests found steam-blown whistles sounding 5 to
+43 % higher than on compressed air, elongate ones 18 to 22 %, about three
+semitones. T_hot is set where a bell sounds **1.20 ×** the same bell full of
+air at 20 °C: 81.7 °C and half steam, 413 m/s, close to Ommundsen's two field
+estimates for steam (404 and 412 m/s). The heat agrees: the slit's steam
+mixed with 20 °C air to half and half settles at 81.6 °C, just saturated.
+
+Cold, a bell is full of air and sounds **316 ¢ flat**; as the wall warms the
+steam stays and the note climbs.
 Wikipedia: "since the pitch of each note is largely affected by the
 temperature of the steam, accurate tuning is nearly impossible."
 
 ### 3. The walls
 
-A blowing bell's rolled copper, thickness t (1 mm), warms towards 100 °C
+A blowing bell's rolled copper, thickness t (1 mm), warms towards T_hot
 with the time ρct/H_in (H_in = 1500 W/(m² K): steam condensing on it, slowed
-by the air), **2.3 s** at 1 mm; idle, it cools through the air on both faces
-(H_out = 15) over 230 s, towards what the manifold under it keeps it at,
-`held` of the way from the air's temperature to 100 °C. So the notes played
-often stay in tune and the rest start flat.
+by the air), **2.3 s** at 1 mm. The pitch lags the wall, since the last
+degrees bring the most steam: a cold bell is 168 ¢ flat after 2 s, 57 after
+5 and 17 after 8. Idle, it cools through the air on both faces (H_out = 15)
+over 230 s, towards what the manifold under it keeps it at, `held` of the
+way from the air's temperature to T_hot. With no heat from the manifold a
+bell idle for a minute starts a semitone flat; at the default, 97 % of the
+way, it is never more than about 20 ¢ flat.
 
 ### 4. The jet and the voicing
 
-Steam from the slit at p₀ (absolute, saturated) expands to the air
-isentropically (frozen, γ = 1.135, Zeuner's for dry saturated steam):
+Steam from the slit at p₀ (absolute, dry and saturated) expands to the air
+isentropically, some of it condensing as it cools (γ = 1.135, Zeuner's for
+that; steam that stayed vapour would have about 1.3):
 
 U_x = √( 2γ/(γ−1) · R_s T₀ · (1 − (p_a/p₀)^((γ−1)/γ)) ),
 
 which tends to Bernoulli's √(2Δp/ρ) at small pressure; at 40 psi it is
-682 m/s. Its mass flux chokes below the critical ratio (2/(γ+1))^(γ/(γ−1))
-= 0.577 and then grows as p₀/√T₀; a whistle draws C_d · slit · flux, with
-Gilbert's discharge coefficient (1897), 0.72. The sheet spreads as a plane
-turbulent jet, U_e = 2.47 U_x √(h/W) at the lip (Rajaratnam), and each
-whistle's cut-up W is cut so that the jet's delay θ = U_e/(f W) is 13 at
-40 psi. c¹ draws 0.27 kg/s of steam, c² 0.11 and g³ 0.03.
+682 m/s (the steam tables' drop in enthalpy gives 669). Its mass flux G
+chokes below the critical ratio (2/(γ+1))^(γ/(γ−1)) = 0.577 and then grows
+as p₀/√T₀; a whistle draws C_d · slit · G, with Gilbert's discharge
+coefficient (1897), 0.72.
+
+The sheet spreads as a plane turbulent jet (Rajaratnam): it drags in the gas
+around it, of density ρ, and keeps its momentum, G U_x h per metre of slit,
+so its centre line reaches the lip at
+
+U_e = 2.47 √(G U_x h/(ρ W)).
+
+At 40 psi the expanded steam (G/U_x = 0.80 kg/m³) is as dense as a hot
+bell's gas (0.81), and this is U_e = 2.47 U_x √(h/W). Each whistle's cut-up W
+is cut there, so that the jet's delay θ = U_e/(f W) is 13. (C_d is left out
+of the momentum: it would slow the jet by 15 % at every pressure alike.) A
+choked slit's steam leaves denser as the pressure rises, so U_e grows faster
+than U_x: from 40 to 100 psi U_x is 1.27 times as fast and U_e 1.60 times.
+c¹ draws 0.27 kg/s of steam, c² 0.11 and g³ 0.03.
 
 ### 5. The bell
 
-The bell is the Pipe Organ's stopped flue pipe (jet drive, its modes 1 : 3
-: 5, wall and radiation losses, vortex shedding at the mouth; see
-`pipes/README.md`) with its mouth all round (90 % of the circumference, the
+The bell is the Pipe Organ's stopped flue pipe in a plainer form (jet drive
+by a jet of constant width, its modes 1 : 3 : 5 exactly, wall and radiation
+losses, vortex shedding at the mouth; see `pipes/README.md`) with its mouth all round (90 % of the circumference, the
 rest its webs), voiced as an air-equivalent pipe at f c_air/c_hot and played
 retimed by r = c_gas/c_air: a bell's pitch follows its gas as the wall warms,
 while its jet is in the bell's own time, U_e/r. Each whistle is then tuned in
@@ -100,8 +137,8 @@ the valve's port and the slit in series leave the slit a²/(a² + 1) of the
 manifold's pressure, a = 3 × the lift (90 % wide open). A slow lift (over
 100 ms or so) lets the jet start slow: the whistle speaks low and soft and
 slides up; part way open (quilled) the note is softer and flatter (at a
-fifth of the lift, 7 dB down and a third of a semitone flat); slow to shut,
-it droops as it dies.
+quarter of the lift, 7 dB down and 40 ¢ flat; under a fifth, hiss and hardly
+a note); slow to shut, it droops as it dies.
 
 ### 7. The boiler, the reducing valve, the line and the manifold
 
@@ -131,10 +168,12 @@ Steam* article gave about 50 psi as ideal. These whistles are voiced for 40,
 from a boiler at 100.
 
 How the whistles answer the pressure, measured in the engine: 40 → 100 psi
-is about 1.5 dB louder and a few cents sharp; 10 psi about 9 dB softer and
-half a semitone flat. The bells' pitch is stiff against the pressure (a 20 %
-sag flattens them by about 3 ¢), so a sag is heard mostly as the whistles
-softening; see Simplifications.
+is about 3 dB louder and 20 (c¹) to 38 ¢ (g³) sharp; 15 psi about 8 dB softer
+and 36 to 59 ¢ flat; below about 12 psi the jet is too slow for a bell this
+high over its cup, and the whistles only hiss. A lower bell speaks on less
+(`cutup` 0.6 on 5 psi), but on 100 psi bells that low jump to their twelfth
+from about c¹ down, as a whistle blown too hard does. A 20 % sag is about
+1 dB softer and 5 to 9 ¢ flat; see Simplifications.
 
 ### 8. Where it is heard
 
@@ -163,7 +202,7 @@ the time the sound takes to arrive is left out.
 4. **04-the-pressure-pedal-down-and-up**: a held chord, the pedal pushed down
    and let up.
 5. **05-slow-valves-quick-ones-then-quilled**: one phrase with slow valves,
-   quick ones, then quick ones a fifth open.
+   quick ones, then quick ones a quarter open.
 6. **06-on-the-deck-then-a-mile-off-across-the-river**: the waltz on the
    deck, then across the river.
 
@@ -198,13 +237,17 @@ tools/render-calliope.mjs                      node tools/render-calliope.mjs �
   more than these: Ommundsen (2004, via Wikipedia) found a plain whistle's
   frequency scaling about as the square root of the absolute pressure, and
   an 1883 experiment drove one from E up to D♭. These bells, voiced as the
-  Pipe Organ's stopped pipes (Q from 31 at c¹ to 18 at g³), hold their pitch within a few
-  cents over a 20 % sag. Why plain whistles pull so far, and how far a
-  calliope's longer bells do, is not settled here.
-- **The gas in a bell** is taken at its wall's temperature, its steam no
-  more than saturates there; the steam's own superheat after the slit, its
-  wetness (which slows sound) and the air entrained in proportion to the jet
-  are left out. x_hot is fitted to Barry and Ommundsen's 1.20, not computed.
+  Pipe Organ's stopped pipes (Q from 31 at c¹ to 18 at g³), rise by 56 (c¹)
+  to 97 ¢ (g³) from 15 to 100 psi. Why plain whistles pull so far, and how
+  far a calliope's longer bells do, is not settled here.
+- **The gas in a bell** is taken at its wall's temperature, just saturated;
+  its mist (which slows sound) is left out. T_hot, and with it the steam's
+  share, is fitted to Barry and Ommundsen's 1.20, not computed, and is the
+  same at every pressure. A jet at a higher pressure drags in less air for
+  its steam: taking the air from a plane jet's entrainment would add about
+  60 ¢ to the rise from 15 to 100 psi, but how much of what it drags in is
+  air and how much the bell's own gas is a guess, and the pitch it gives
+  moves by more than that with it.
 - **The walls.** The heat transfer coefficients are guesses that give a
   warm-up of seconds and a cooling of minutes; the condensate does not
   collect or spit.

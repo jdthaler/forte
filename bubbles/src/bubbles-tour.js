@@ -6,7 +6,7 @@ export const TOUR = tour('bubbles', [
     title: 'A bubble is a spring and a mass',
     views: ['Latest bubble', 'Tank'],
     play: [run('A4 C5 E5 A5 E5 C5', { step: 0.5, dur: 0.15 }), note('A4', { at: 3.2, dur: 3 })],
-    text: `The babbling of a brook is bubbles ringing. When a bubble pinches off, its gas is the **spring** and the water around it, moving in and out, is the **mass**: it rings at Marcel Minnaert’s frequency (1933), about \`f ≈ 3.3 m/s ÷ radius\` in water at the surface. A 1 mm bubble sings near 3 kHz.
+    text: `The babbling of a brook is bubbles ringing. When a bubble pinches off, its gas is the **spring** and the water around it, moving in and out, is the **mass**: it rings, as Marcel Minnaert worked out in 1933, at a pitch its size sets: the bigger the bubble, the lower. One a millimetre in radius sings near 3 kHz.
 
 A tapped key releases one bubble; a held key a stream of them, a brook.`,
   },
@@ -14,7 +14,7 @@ A tapped key releases one bubble; a held key a stream of them, a brook.`,
     title: 'One frequency, no overtones',
     views: ['Spectrum', 'Spectrogram'],
     play: [note('A5', { dur: 4 }), note('E6', { at: 1, dur: 3 })],
-    text: `A bubble’s breathing has only **one** mode that radiates: no overtones at all. Each bubble is a short blip at a single frequency, dying in a few dozen cycles; a held key’s brook smears its line a little, because no two bubbles are quite the same size.
+    text: `A bubble’s breathing has only **one** mode that radiates: no overtones at all. In water at the surface it is \`f ≈ 3.3 m/s ÷ radius\`. Each bubble is a short blip at a single frequency, dying in a few dozen cycles; a held key’s brook smears its line a little, because no two bubbles are quite the same size.
 
 The latest-bubble view shows the computed pressure and its decay, split into heat flow, radiation and viscosity.`,
   },
@@ -31,7 +31,7 @@ Deep down the bass also rings shorter: the bubble is far from the surface, which
     views: ['Damping', 'Spectrogram'],
     preset: 'Helium: up less than √γ, and duller',
     play: [run('A3 A4 A5 A6', { step: 0.6, dur: 0.15 }), { at: 2.5, set: { gas: 'sf6' } }, run('A3 A4 A5 A6', { at: 2.6, step: 0.6, dur: 0.15 })],
-    text: `A small bubble is squeezed too fast for heat to flow, and rings **adiabatically**, its spring stiffened by the gas’s γ; a big one has time to share heat with the water and is softer. Between, heat flow damps the ring.
+    text: `The gas heats as it is squeezed. In a big bubble it is too thick for that heat to reach the water within a cycle: the bubble rings **adiabatically**, its spring stiffened by the gas’s γ. A small one leaks heat to the water, so its spring is softer and it dies sooner.
 
 Helium conducts heat so well that it rings duller and rises in pitch less than its γ would say. Heavy SF₆ (γ = 1.10) rings two semitones **lower**, and on and on.`,
   },

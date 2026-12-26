@@ -17,7 +17,7 @@
 namespace forte::piano {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { material, shape, aspect, roll, taper, gauge, lengthScale, winding, unisons, unisonDetune, polDetune, kc, longi, strikePos, offset, hardness, feltExp, hammerMass, hammerWidth, hysteresis, voicing, unaCorda, bridge, bridgeH, lossLow, lossHigh, torsionLoss, damper, sympathy, gainV, gainH, gainT, soundboard, width, maxFreq, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { material, shape, aspect, roll, taper, gauge, lengthScale, winding, unisons, unisonDetune, polDetune, kc, longi, strikePos, offset, hardness, feltExp, hammerMass, hammerWidth, hysteresis, voicing, unaCorda, bridge, bridgeH, lossLow, lossHigh, torsionLoss, damper, sympathy, gainV, gainH, gainT, soundboard, width, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -56,7 +56,6 @@ inline const FormatSegment kFormat_gainH[] = {{kNoLimit, "", "", 1, 0, 2, false,
 inline const FormatSegment kFormat_gainT[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_soundboard[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_width[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_maxFreq[] = {{kNoLimit, "", " kHz", 0.001, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -92,7 +91,7 @@ inline const ParamInfo kParams[p::count] = {
   {"winding", "Bass winding (extra mass)", "String / ribbon", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"unisons", "Strings per note", "String / ribbon", ParamKind::continuous, 1, 3, 2, 1, false, false, nullptr, 0, kFormat_unisons, 1},
   {"unisonDetune", "Unison detune", "String / ribbon", ParamKind::continuous, 0, 8, 0.8, 0.1, false, false, nullptr, 0, kFormat_unisonDetune, 1},
-  {"polDetune", "Polarization detune", "String / ribbon", ParamKind::continuous, -5, 5, 0.3, 0.1, false, false, nullptr, 0, kFormat_polDetune, 1},
+  {"polDetune", "Polarization detune", "String / ribbon", ParamKind::continuous, -5, 5, 1, 0.1, false, false, nullptr, 0, kFormat_polDetune, 1},
   {"kc", "Tension modulation (pitch glide)", "String / ribbon", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"longi", "Longitudinal modes (phantom partials)", "String / ribbon", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_longi, 2},
   {"strikePos", "Strike position", "Hammer", ParamKind::continuous, 0.02, 0.5, 0.12, 0.001, false, false, nullptr, 0, kFormat_strikePos, 1},
@@ -105,8 +104,8 @@ inline const ParamInfo kParams[p::count] = {
   {"voicing", "Treble voicing", "Hammer", ParamKind::continuous, 0, 6, 2.5, 0.1, false, false, nullptr, 0, kFormat_voicing, 1},
   {"unaCorda", "Una corda (soft pedal)", "Hammer", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"bridge", "Bridge coupling", "Damping & bridge", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_bridge, 2},
-  {"bridgeH", "Horizontal / vertical coupling", "Damping & bridge", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_bridgeH, 1},
-  {"lossLow", "Air & internal loss", "Damping & bridge", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_lossLow, 2},
+  {"bridgeH", "Horizontal / vertical coupling", "Damping & bridge", ParamKind::continuous, 0, 1, 0.05, 0.01, false, false, nullptr, 0, kFormat_bridgeH, 1},
+  {"lossLow", "Air loss", "Damping & bridge", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_lossLow, 2},
   {"lossHigh", "High-frequency loss", "Damping & bridge", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_lossHigh, 2},
   {"torsionLoss", "Torsional loss", "Damping & bridge", ParamKind::continuous, 0.2, 10, 3, 0, true, false, nullptr, 0, kFormat_torsionLoss, 2},
   {"damper", "Damper strength", "Damping & bridge", ParamKind::continuous, 2, 80, 25, 0, true, false, nullptr, 0, kFormat_damper, 1},
@@ -116,7 +115,6 @@ inline const ParamInfo kParams[p::count] = {
   {"gainT", "Torsion pickup", "Listening", ParamKind::continuous, 0, 2, 0.6, 0.01, false, false, nullptr, 0, kFormat_gainT, 1},
   {"soundboard", "Soundboard body", "Listening", ParamKind::continuous, 0, 1, 0.6, 0.01, false, false, nullptr, 0, kFormat_soundboard, 1},
   {"width", "Stereo spread", "Listening", ParamKind::continuous, 0, 1, 0.6, 0.01, false, false, nullptr, 0, kFormat_width, 1},
-  {"maxFreq", "Highest partial", "Listening", ParamKind::continuous, 2000, 20000, 12000, 0, true, false, nullptr, 0, kFormat_maxFreq, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -149,7 +147,7 @@ inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pre
 inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.25}, {p::unisons, 3}, {p::unisonDetune, 7}, {p::damper, 5}, {p::lossHigh, 3}, {p::sympathy, 0.6}, {p::hammerWidth, 2}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hammerMass, 0.25}, {p::hardness, 6}, {p::strikePos, 0.06}, {p::bridge, 2.5}, {p::unisons, 3}, {p::unisonDetune, 5}, {p::damper, 2}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.12}, {p::hammerMass, 4}, {p::bridge, 0.3}, {p::lossLow, 0.1}, {p::lossHigh, 0.2}, {p::unisonDetune, 1.5}, {p::damper, 4}, {p::sympathy, 0.6}, {p::voicing, 4}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::gauge, 2.2}, {p::lossLow, 10}, {p::lossHigh, 8}, {p::hardness, 0.5}, {p::bridge, 4}, {p::strikePos, 0.25}, {p::unisons, 1}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::gauge, 2.2}, {p::lossLow, 10}, {p::lossHigh, 1.5}, {p::hardness, 0.5}, {p::bridge, 4}, {p::strikePos, 0.25}, {p::unisons, 1}};
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::lengthScale, 2}, {p::unisons, 3}, {p::unisonDetune, 0.6}};
 inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::lengthScale, 0.55}, {p::unisons, 3}, {p::unisonDetune, 1.6}, {p::bridge, 1.5}, {p::soundboard, 0.85}, {p::hardness, 0.8}};
 inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}, {p::lengthScale, 0.92}, {p::gauge, 0.6}, {p::hammerMass, 0.25}, {p::hardness, 1.5}, {p::unisonDetune, 1.2}, {p::soundboard, 0.85}, {p::pitch, 1}};
@@ -157,7 +155,7 @@ inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::gauge, 2.4}};
 inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 1}, {p::lengthScale, 0.6}};
 inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 3}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 10}, {p::strikePos, 0.06}, {p::hardness, 5}, {p::hammerMass, 0.4}, {p::unisons, 1}, {p::lossHigh, 0.5}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 10}, {p::bridgeH, 0.5}, {p::strikePos, 0.06}, {p::hardness, 5}, {p::hammerMass, 0.4}, {p::unisons, 1}, {p::lossHigh, 0.5}};
 inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 2}};
 inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::offset, 0.8}};
@@ -166,7 +164,7 @@ inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 40}, {p::offset, 0.6}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 12}, {p::taper, 0.9}, {p::offset, 0.4}};
 inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 5}, {p::shape, 3}, {p::aspect, 12}, {p::offset, 0.6}, {p::gauge, 2.2}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::shape, 3}, {p::aspect, 10}, {p::gauge, 2}, {p::strikePos, 0.35}, {p::hardness, 0.35}, {p::hammerMass, 0.6}, {p::damper, 4}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 4}, {p::shape, 3}, {p::aspect, 10}, {p::gauge, 2}, {p::strikePos, 0.35}, {p::hardness, 0.35}, {p::hammerMass, 0.6}, {p::lossLow, 0.3}, {p::lossHigh, 0.3}, {p::damper, 4}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::shape, 3}, {p::aspect, 30}, {p::roll, 90}, {p::hardness, 3}, {p::bridge, 0.4}, {p::lossHigh, 0.3}, {p::lossLow, 0.4}, {p::damper, 3}, {p::strikePos, 0.2}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::material, 5}, {p::shape, 3}, {p::aspect, 25}, {p::roll, 25}, {p::offset, 1}, {p::torsionLoss, 0.3}, {p::hardness, 0.4}, {p::gauge, 1.8}, {p::gainT, 1.5}, {p::damper, 3}, {p::unisons, 1}, {p::bridge, 1.5}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 3}, {p::unaCorda, 1}};
@@ -176,7 +174,7 @@ inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strikePos, 0.04}, {p::hardness, 3}, {p::hammerMass, 0.4}};
 inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 1}, {p::bridge, 3}};
 inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 3}, {p::unisonDetune, 0}};
-inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 3}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bridge, 3}, {p::unisonDetune, 2}};
 inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::unisons, 1}, {p::roll, 45}, {p::polDetune, 5}};
 inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::gauge, 2.2}};
 inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::longi, 4}, {p::hammerMass, 2.5}};
@@ -202,7 +200,7 @@ inline const Preset kPresets[] = {
   {"Nylon strings", kPreset13, 5},
   {"Brass strings, shortened until they hold", kPreset14, 5},
   {"Titanium strings: lighter wire", kPreset15, 4},
-  {"Banjo-like: a bridge that gives way", kPreset16, 9},
+  {"Banjo-like: a bridge that gives way", kPreset16, 10},
   {"Triangular bar: bends almost like round wire", kPreset17, 4},
   {"Ribbon struck face-on: nearly harmonic", kPreset18, 5},
   {"Ribbon, twisted by an off-centre strike", kPreset19, 6},
@@ -211,7 +209,7 @@ inline const Preset kPresets[] = {
   {"Thin ribbon, 40 : 1: beats with its own twist", kPreset22, 6},
   {"Tapered ribbon, struck off-centre", kPreset23, 7},
   {"Carbon-fibre ribbon (soft in shear)", kPreset24, 8},
-  {"Nylon harp: ribbons that ring on", kPreset25, 11},
+  {"Nylon harp: ribbons that ring on", kPreset25, 13},
   {"Chimes: ribbons struck on edge", kPreset26, 12},
   {"Carbon ribbons: bending and twist that clash", kPreset27, 15},
   {"Una corda: two of the three strings struck", kPreset28, 5},
@@ -219,9 +217,9 @@ inline const Preset kPresets[] = {
   {"Worn dampers: every note trails away", kPreset30, 6},
   {"Hammer at the middle: odd partials only", kPreset31, 4},
   {"Struck close to the end by a light hammer", kPreset32, 6},
-  {"One string alone: a single, straight decay", kPreset33, 5},
-  {"Two in perfect unison: gone twice as fast", kPreset34, 5},
-  {"Two strings 0.8 ¢ apart: falls, then hangs on", kPreset35, 4},
+  {"One string alone: still a decay in two stages", kPreset33, 5},
+  {"Two in perfect unison: the attack falls twice as fast", kPreset34, 5},
+  {"Two strings 2 ¢ apart: falls, then hangs on", kPreset35, 5},
   {"One string beating with itself", kPreset36, 6},
   {"Thick, stiff wire (very inharmonic)", kPreset37, 4},
   {"Phantom partials: a bass that clangs", kPreset38, 5},
@@ -231,7 +229,7 @@ inline const Preset kPresets[] = {
   {"Ribbons heard only by their twist", kPreset42, 10},
   {"Halfway from a string to a bar", kPreset43, 7},
 };
-inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::soundboard, p::maxFreq, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
+inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::soundboard, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{67, p::unaCorda}, {107, p::damper}, {109, p::sympathy}, {111, p::soundboard}, {113, p::hardness}, {114, p::strikePos}};
 
 // The keyboard's tuning (forte/tuning.h): each key's frequency over equal temperament at A = 440 Hz.
@@ -249,7 +247,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .vst3Id = {0x5f, 0x2a, 0x6d, 0x7c, 0xcf, 0xff, 0x4c, 0xce, 0x17, 0xf2, 0x4e, 0xad, 0x64, 0xed, 0x0b, 0x4c},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 44,
-    .keep = kKeep, .keepCount = 19,
+    .keep = kKeep, .keepCount = 18,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = -1, .modWheelMax = 0,
     .slide = p::strikePos, .slideMax = 0.04, .slideMin = 0.19999999999999998,

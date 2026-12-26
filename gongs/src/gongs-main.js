@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './gongs-instrument.js';
 import { wasmModel, MICS } from './gongs-wasm.js';
@@ -84,7 +85,8 @@ function platePixels(S, Nv, al) {
   off.width = off.height = GRID;
   return { RB, rad, cosm, mMax, Rk, phase0, img, off, w: new Float32Array(GRID * GRID), Wm: new Float32Array(2 * (mMax + 1) * RB), scale: 0 };
 }
-const pcv = $('#plate'), hands = handles(shell, pcv);
+const pcv = $('#plate'), hands = handles(shell, pcv), plateTools = viewTools(pcv, { shade: { label: 'Shading', options: { root: '√', linear: 'Linear' } }, pace: { label: 'Shown at', options: { '0.40': '0.4 Hz', '1.50': '1.5 Hz' } } }, { hold: true });
+let plateClock = 0, plateLast = 0; // s: the picture's own time, which Hold stops
 animate(() => {
   if (pcv.offsetParent === null || !G) return;
   const { ctx, w, h } = fit(pcv);
@@ -93,14 +95,16 @@ animate(() => {
   const { S, Nv } = G, P = shell.P;
   const al = (P.strikeAngle * Math.PI) / 180;
   if (!plateCache) plateCache = platePixels(S, Nv, al);
-  const pc = plateCache, now = performance.now() / 1000;
+  const pc = plateCache, adv = viewLevel() === 2, pace = adv ? Number(plateTools.pace) : 0.4, t = performance.now() / 1000;
+  if (!(adv && plateTools.held)) plateClock += pace * Math.min(0.1, t - plateLast);
+  plateLast = t;
   // amplitudes: live from the engine for this key, else the pattern a soft strike would excite
   const amp = new Float32Array(Nv);
   const fresh = live && live.key === focus && live.n === Nv;
   for (let i = 0; i < Nv; i++) amp[i] = fresh ? live.amp[i] : Math.abs(model.interpR(S.R[i], P.strike) * (S.fam[i] ? Math.sin(S.m[i] * al) : Math.cos(S.m[i] * al))) / S.Om[i];
   pc.Wm.fill(0);
   for (let i = 0; i < Nv; i++) {
-    const c = amp[i] * Math.cos(pc.phase0[i] + 2 * Math.PI * 0.4 * Math.sqrt(S.Om[i] / S.Om[S.tuned]) * now), base = (2 * S.m[i] + S.fam[i]) * pc.RB, R = pc.Rk[i];
+    const c = amp[i] * Math.cos(pc.phase0[i] + 2 * Math.PI * Math.sqrt(S.Om[i] / S.Om[S.tuned]) * plateClock), base = (2 * S.m[i] + S.fam[i]) * pc.RB, R = pc.Rk[i];
     for (let b = 0; b < pc.RB; b++) pc.Wm[base + b] += c * R[b];
   }
   let mx = 1e-12;
@@ -113,11 +117,11 @@ animate(() => {
     pc.w[p] = s; if (Math.abs(s) > mx) mx = Math.abs(s);
   }
   pc.scale = pc.scale ? Math.max(mx, 0.92 * pc.scale) : mx; // smoothed exaggeration
-  const d = pc.img.data, neg = [124, 184, 255], pos = [230, 193, 90], bg = [22, 22, 26];
+  const d = pc.img.data, neg = [124, 184, 255], pos = [230, 193, 90], bg = [22, 22, 26], linear = adv && plateTools.shade === 'linear';
   for (let p = 0; p < GRID * GRID; p++) {
     const q = p * 4;
     if (pc.rad[p] < 0) { d[q + 3] = 0; continue; }
-    const v = Math.max(-1, Math.min(1, pc.w[p] / pc.scale)), a = Math.sqrt(Math.abs(v)), col = v < 0 ? neg : pos;
+    const v = Math.max(-1, Math.min(1, pc.w[p] / pc.scale)), a = linear ? Math.abs(v) : Math.sqrt(Math.abs(v)), col = v < 0 ? neg : pos;
     d[q] = bg[0] + a * (col[0] - bg[0]); d[q + 1] = bg[1] + a * (col[1] - bg[1]); d[q + 2] = bg[2] + a * (col[2] - bg[2]); d[q + 3] = 255;
   }
   pc.off.getContext('2d').putImageData(pc.img, 0, 0);
@@ -136,6 +140,11 @@ animate(() => {
   ctx.beginPath(); ctx.arc(cx + P.strike * R, cy, Math.max(1, R * 0.035), 0, 2 * Math.PI); ctx.fill();
   hands.handle({ x: cx + P.strike * R, y: cy, params: ['strike'], area: (x, y) => Math.hypot(x - cx, y - cy) <= R, set: (x, y) => ({ strike: Math.hypot(x - cx, y - cy) / R }) });
   for (const [r, th] of MICS) { const s = Math.max(2, R * 0.05); ctx.fillRect(cx + r * R * Math.cos(th) - s / 2, cy - r * R * Math.sin(th) - s / 2, s, s); }
+  const top = pc.scale * G.h * 1000; // mm
+  say(ctx, { basic: 'mallet', advanced: 'mallet' }, cx + P.strike * R, cy + Math.max(14, R * 0.09) + 4, { align: 'center' });
+  if (R > 60) say(ctx, { basic: 'squares: microphones', advanced: `squares: microphones · its pitch drawn at ${pace} Hz` }, 4, h - 6, { color: css('--muted') });
+  scaleBar(ctx, 8, h - 26, (100 * G.a) / R, 'cm', { want: 60 });
+  colourKey(ctx, 8, 6, { at: (u) => { const v = 2 * u - 1, a = linear ? Math.abs(v) : Math.sqrt(Math.abs(v)), col = v < 0 ? neg : pos; return `rgb(${bg.map((b, i) => Math.round(b + a * (col[i] - b))).join(',')})`; }, lo: fresh ? `−${number(Number(top.toPrecision(2)))}` : '−', hi: fresh ? number(Number(top.toPrecision(2))) : '+', name: 'height', unit: fresh ? 'mm' : '', words: ['down', 'up'], width: 80 });
   if (fresh) {
     let peak = 0; for (let i = 0; i < Nv; i++) peak = Math.max(peak, amp[i] * Math.abs(model.interpR(S.R[i], 0)));
     $('#plate-read').textContent = `${live.nl ? 'nonlinear' : 'linear'} · modal amplitude up to ${Math.max(...amp).toFixed(2)} h${live.sub > 1 ? ` · ${live.sub} substeps` : ''}`;
@@ -144,21 +153,19 @@ animate(() => {
 
 // ---- energy cascade and strike-tone pitch ---------------------------------------------------------
 const bcv = $('#bands');
+const bandTools = viewTools(bcv, { span: { label: 'Time', options: { short: '1 s', long: '4 s' }, value: 'long' }, range: { label: 'Range', options: { near: '30 dB', far: '60 dB' }, value: 'far' } });
+$('#bands-plain').innerHTML = ['deepest', 'the note', 'above it', 'higher', 'shimmer', 'highest shimmer'].map((b, i) => `<span><i style="background:${BAND_COL[i]}"></i>${b}</span>`).join('');
 $('#bands-legend').innerHTML = BANDS.map((b, i) => `<span><i style="background:${BAND_COL[i]}"></i>${b}</span>`).join('');
 animate(() => {
   if (bcv.offsetParent === null) return;
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
-  const padL = 34, padR = 8, top = 6, mid = Math.max(top + 10, Math.round(h * 0.68)), bot = Math.max(mid + 10, h - 16), T = 4;
-  const X = (t) => padL + ((w - padL - padR) * Math.min(t, T)) / T;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  const Yb = (db) => top + ((mid - 8 - top) * -db) / 60, cmax = Math.max(50, ...history.map((q) => Math.abs(q.cents))), Yc = (c) => (mid + bot) / 2 - ((bot - mid) / 2) * (c / cmax);
-  ctx.textAlign = 'right';
-  for (const db of [0, -20, -40, -60]) { ctx.beginPath(); ctx.moveTo(padL, Yb(db)); ctx.lineTo(w - padR, Yb(db)); ctx.stroke(); ctx.fillText(`${db}`, padL - 4, Yb(db) + 3); }
-  ctx.beginPath(); ctx.moveTo(padL, Yc(0)); ctx.lineTo(w - padR, Yc(0)); ctx.stroke();
-  ctx.fillText(`+${cmax.toFixed(0)}¢`, padL - 2, Yc(cmax) + 8); ctx.fillText(`−${cmax.toFixed(0)}¢`, padL - 2, Yc(-cmax));
-  ctx.textAlign = 'center';
-  for (let t = 0; t <= T; t++) ctx.fillText(`${t} s`, X(t), h - 3);
+  const adv = viewLevel() === 2, T = adv && bandTools.span === 'short' ? 1 : 4, range = adv && bandTools.range === 'near' ? 30 : 60, upper = Math.round(h * 0.58);
+  const cmax = Math.max(50, ...history.map((q) => Math.abs(q.cents)));
+  const F = frame(ctx, w, upper, { x: null, y: { lo: -range, hi: 0, ticks: range === 60 ? [0, -20, -40, -60] : [0, -10, -20, -30], name: 'energy, of the most', short: 'energy', unit: 'dB', words: ['little', 'much'] } });
+  const G2 = frame(ctx, w, h - upper, { top: upper, x: { lo: 0, hi: T, name: 'time after the strike', short: 'time', unit: 's', words: ['the strike', 'later'] }, y: { lo: -cmax, hi: cmax, ticks: [-cmax, 0, cmax], format: (v) => number(Math.round(v)), name: 'pitch', unit: 'cents', words: ['flat', 'sharp'] } });
+  const X = (t) => G2.X(Math.min(t, T)), Yb = (db) => F.Y(Math.max(-range, db)), Yc = G2.Y;
+  F.read(({ y }) => `${number(Number(y.toFixed(1)))} dB`); G2.read(({ x, y }) => `${x.toFixed(2)} s · ${number(Math.round(y))} cents`);
   if (!history.length) return;
   const Eref = Math.max(...history.map((q) => q.E), 1e-30);
   for (let b = 0; b < BANDS.length; b++) {

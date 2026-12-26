@@ -119,26 +119,29 @@ inline const PresetValue kPreset13[] = {{p::pumps, 0}, {p::effort, 0.35}, {p::sp
 inline const PresetValue kPreset14[] = {{p::high, 1}, {p::rim, 1300}, {p::effort, 1}, {p::push, 4}, {p::spring, 6}};
 inline const PresetValue kPreset15[] = {{p::open, 0}, {p::stopped, 1}, {p::low, 1}, {p::rim, 500}, {p::cistern, 2}, {p::push, 25}, {p::spring, 35}, {p::gurgle, 0.3}, {p::effort, 0.4}};
 inline const PresetValue kPreset16[] = {{p::low, 1}, {p::effort, 0.6}, {p::temperament, 9}, {p::tuningRoot, 4}, {p::cents1, -37.04}, {p::cents2, -88.27}, {p::cents3, -5.87}, {p::cents5, -1.96}, {p::cents7, 1.96}, {p::cents8, -35.08}, {p::cents9, -86.31}, {p::cents10, -3.91}};
-inline const PresetValue kPreset17[] = {{p::temperament, 7}, {p::tuningRoot, 7}, {p::stopped, 1}, {p::low, 1}, {p::effort, 0.8}};
-inline const PresetValue kPreset18[] = {{p::cistern, 0.45}, {p::stopped, 1}};
-inline const PresetValue kPreset19[] = {{p::cistern, 2.4}, {p::stopped, 1}};
-inline const PresetValue kPreset20[] = {{p::pumps, 0}, {p::effort, 0.4}, {p::stopped, 1}, {p::low, 1}, {p::cistern, 0.45}};
-inline const PresetValue kPreset21[] = {{p::effort, 0.12}, {p::stopped, 1}, {p::low, 1}};
-inline const PresetValue kPreset22[] = {{p::effort, 0}, {p::stopped, 1}, {p::low, 1}, {p::high, 1}, {p::cistern, 0.7}};
-inline const PresetValue kPreset23[] = {{p::open, 0}, {p::stopped, 1}, {p::effort, 1}, {p::gurgle, 2}, {p::rim, 350}};
-inline const PresetValue kPreset24[] = {{p::rim, 350}, {p::open, 0}, {p::stopped, 1}};
-inline const PresetValue kPreset25[] = {{p::rim, 1250}, {p::cutup, 1.35}};
-inline const PresetValue kPreset26[] = {{p::open, 0}, {p::stopped, 1}, {p::high, 1}, {p::cistern, 0.4}, {p::pumps, 0}, {p::effort, 0.55}, {p::gurgle, 0.3}};
-inline const PresetValue kPreset27[] = {{p::push, 3}, {p::spring, 5}};
-inline const PresetValue kPreset28[] = {{p::push, 40}, {p::spring, 60}};
-inline const PresetValue kPreset29[] = {{p::open, 0}, {p::stopped, 1}, {p::travel, 0.4}, {p::push, 30}, {p::noise, 2}};
-inline const PresetValue kPreset30[] = {{p::noise, 3}};
-inline const PresetValue kPreset31[] = {{p::bore, 0.75}};
-inline const PresetValue kPreset32[] = {{p::offset, 1.5}, {p::gain, 0.8}};
-inline const PresetValue kPreset33[] = {{p::offset, 0}};
-inline const PresetValue kPreset34[] = {{p::gain, 0.5}, {p::push, 40}};
-inline const PresetValue kPreset35[] = {{p::cutup, 0.65}, {p::rim, 1000}};
-inline const PresetValue kPreset36[] = {{p::open, 0}, {p::stopped, 1}, {p::cutup, 0.5}, {p::rim, 900}, {p::gain, 0.6}};
+inline const PresetValue kPreset17[] = {{p::low, 1}, {p::effort, 0.6}, {p::temperament, 9}, {p::tuningRoot, 4}, {p::cents1, -37.04}, {p::cents2, 3.91}, {p::cents3, -5.87}, {p::cents4, 7.82}, {p::cents5, -1.96}, {p::cents6, -38.99}, {p::cents7, 1.96}, {p::cents8, -35.08}, {p::cents9, 5.87}, {p::cents10, -3.91}, {p::cents11, 9.78}};
+inline const PresetValue kPreset18[] = {{p::low, 1}, {p::effort, 0.6}, {p::temperament, 9}, {p::tuningRoot, 4}, {p::cents1, 11.73}, {p::cents2, -17.6}, {p::cents3, -5.87}, {p::cents4, 7.82}, {p::cents5, -1.96}, {p::cents6, 9.78}, {p::cents7, 1.96}, {p::cents8, 13.69}, {p::cents9, -15.64}, {p::cents10, -3.91}, {p::cents11, 9.78}};
+inline const PresetValue kPreset19[] = {{p::low, 1}, {p::effort, 0.6}, {p::temperament, 9}, {p::tuningRoot, 4}, {p::cents1, 50.64}, {p::cents2, 31.17}, {p::cents3, 15.64}, {p::cents4, 7.82}, {p::cents5, -1.96}, {p::cents6, 48.68}, {p::cents7, 1.96}, {p::cents8, 52.59}, {p::cents9, 33.13}, {p::cents10, 17.6}, {p::cents11, 9.78}};
+inline const PresetValue kPreset20[] = {{p::temperament, 7}, {p::tuningRoot, 7}, {p::stopped, 1}, {p::low, 1}, {p::effort, 0.8}};
+inline const PresetValue kPreset21[] = {{p::cistern, 0.45}, {p::stopped, 1}};
+inline const PresetValue kPreset22[] = {{p::cistern, 2.4}, {p::stopped, 1}};
+inline const PresetValue kPreset23[] = {{p::pumps, 0}, {p::effort, 0.4}, {p::stopped, 1}, {p::low, 1}, {p::cistern, 0.45}};
+inline const PresetValue kPreset24[] = {{p::effort, 0.25}, {p::stopped, 1}, {p::low, 1}};
+inline const PresetValue kPreset25[] = {{p::effort, 0}, {p::stopped, 1}, {p::low, 1}, {p::high, 1}, {p::cistern, 0.7}};
+inline const PresetValue kPreset26[] = {{p::open, 0}, {p::stopped, 1}, {p::effort, 1}, {p::gurgle, 2}, {p::rim, 350}};
+inline const PresetValue kPreset27[] = {{p::rim, 350}, {p::open, 0}, {p::stopped, 1}};
+inline const PresetValue kPreset28[] = {{p::rim, 1250}, {p::cutup, 1.35}};
+inline const PresetValue kPreset29[] = {{p::open, 0}, {p::stopped, 1}, {p::high, 1}, {p::cistern, 0.4}, {p::pumps, 0}, {p::effort, 0.55}, {p::gurgle, 0.3}};
+inline const PresetValue kPreset30[] = {{p::push, 3}, {p::spring, 5}};
+inline const PresetValue kPreset31[] = {{p::push, 40}, {p::spring, 60}};
+inline const PresetValue kPreset32[] = {{p::open, 0}, {p::stopped, 1}, {p::travel, 0.4}, {p::push, 30}, {p::noise, 2}};
+inline const PresetValue kPreset33[] = {{p::noise, 3}};
+inline const PresetValue kPreset34[] = {{p::bore, 0.75}};
+inline const PresetValue kPreset35[] = {{p::offset, 1.5}, {p::gain, 0.8}};
+inline const PresetValue kPreset36[] = {{p::offset, 0}};
+inline const PresetValue kPreset37[] = {{p::gain, 0.5}, {p::push, 40}};
+inline const PresetValue kPreset38[] = {{p::cutup, 0.65}, {p::rim, 1000}};
+inline const PresetValue kPreset39[] = {{p::open, 0}, {p::stopped, 1}, {p::cutup, 0.5}, {p::rim, 1300}};
 inline const Preset kPresets[] = {
   {"Open rank: bronze pipes, bright and reedy", nullptr, 0},
   {"Stopped rank alone: soft and hollow", kPreset1, 2},
@@ -157,26 +160,29 @@ inline const Preset kPresets[] = {
   {"Arena: open pipes and whistles on a strong wind", kPreset14, 5},
   {"Indoors: stopped ranks on shallow, wide water", kPreset15, 9},
   {"Archytas’s enharmonic: quarter tones on E and B", kPreset16, 12},
-  {"Pythagorean tuning: pure fifths over a drone", kPreset17, 5},
-  {"Small cistern: the wind wobbles", kPreset18, 2},
-  {"Wide cistern: a steady wind", kPreset19, 2},
-  {"One pump (Hero): a stroke at a time", kPreset20, 5},
-  {"Tired pumpers: chords sag, single notes hold", kPreset21, 3},
-  {"Pumpers nearly asleep: a chord runs out of wind", kPreset22, 5},
-  {"Eager pumpers: a full bowl, gurgling", kPreset23, 5},
-  {"Shallow water: a gentle wind", kPreset24, 3},
-  {"Deep water, mouths cut higher: loud and sure", kPreset25, 2},
-  {"Lullaby: stopped pipes, one pump, uneasy wind", kPreset26, 7},
-  {"Quick slides and a stiff iron spring", kPreset27, 2},
-  {"Slow slides and a soft horn spring", kPreset28, 2},
-  {"Keys half pushed: a soft, flat sigh", kPreset29, 5},
-  {"Turbulent jets: breathy", kPreset30, 1},
-  {"Modern bore: narrowing as Töpfer’s scale", kPreset31, 1},
-  {"Lips off centre: a buzzing, nasal rank", kPreset32, 2},
-  {"Lips on centre: bronze pipes lose their octaves", kPreset33, 1},
-  {"Half the jet’s gain: a second to wake each pipe", kPreset34, 2},
-  {"Open pipes overblown: the octave", kPreset35, 2},
-  {"Stopped pipes overblown: a flat twelfth", kPreset36, 5},
+  {"Archytas’s diatonic: a low F and C, 28/27 above E and B", kPreset17, 15},
+  {"Didymus’s diatonic: E F G A as 16/15, 10/9, 9/8", kPreset18, 15},
+  {"Ptolemy’s even diatonic: E F G A as 12/11, 11/10, 10/9", kPreset19, 15},
+  {"Pythagorean tuning: pure fifths over a drone", kPreset20, 5},
+  {"Small cistern: the wind wobbles", kPreset21, 2},
+  {"Wide cistern: a steady wind", kPreset22, 2},
+  {"One pump (Hero): a stroke at a time", kPreset23, 5},
+  {"Tired pumpers: chords sag, single notes hold", kPreset24, 3},
+  {"Pumpers nearly asleep: a chord runs out of wind", kPreset25, 5},
+  {"Eager pumpers: a full bowl, gurgling", kPreset26, 5},
+  {"Shallow water: a gentle wind", kPreset27, 3},
+  {"Deep water, mouths cut higher: loud and sure", kPreset28, 2},
+  {"Lullaby: stopped pipes, one pump, uneasy wind", kPreset29, 7},
+  {"Quick slides and a stiff iron spring", kPreset30, 2},
+  {"Slow slides and a soft horn spring", kPreset31, 2},
+  {"Keys half pushed: a soft, flat sigh", kPreset32, 5},
+  {"Turbulent jets: breathy", kPreset33, 1},
+  {"Modern bore: narrowing as Töpfer’s scale", kPreset34, 1},
+  {"Lips off centre: a buzzing, nasal rank", kPreset35, 2},
+  {"Lips on centre: bronze pipes lose their octaves", kPreset36, 1},
+  {"Half the jet’s gain: pipes slow to wake", kPreset37, 2},
+  {"Open pipes overblown: the octave", kPreset38, 2},
+  {"Stopped pipes overblown: a flat twelfth", kPreset39, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::open}, {109, p::stopped}, {111, p::high}, {113, p::gurgle}, {114, p::effort}};
@@ -195,7 +201,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "The first keyboard: hand pumps fill a bowl standing in water, whose weight holds the wind steady, while the pump strokes and the water’s bounce still make it breathe.", .auSubtype = "Hdls",
     .vst3Id = {0x53, 0x98, 0x60, 0xcb, 0x9d, 0xdc, 0xbc, 0x4b, 0x4f, 0x3d, 0x5a, 0x9e, 0x71, 0xd0, 0x95, 0x67},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 37,
+    .presets = kPresets, .presetCount = 40,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 55, .compassHi = 79, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::effort, .modWheelMax = 1,

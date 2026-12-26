@@ -38,15 +38,35 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/ondes/>
 *Ribbon* is the instrument as built: a single tone. A key pressed while
 another is held slides the ring along the ribbon to it, in the *ring's
 slide* time, and letting it go slides back to the key still down; a key
-pressed alone lands there.
+pressed alone lands there. A key slid to is as loud as it is struck, reached
+in the *pressing* time, as the left hand swells or fades a phrase while the
+right one slides.
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Ondes Martenot (principal and palme) | two radio-frequency oscillators and the difference between them, through two of Martenot's loudspeakers |
+| Creux on the ribbon, singing into the palme | the ring on its ribbon: play a slow tune joined up, and it slides |
+| Like a theremin: long slides, a wide vibrato | long slides and a wide vibrato, like a theremin |
+| Palme: the strings ringing | a loudspeaker with strings across it: they ring after the note |
+| Résonance: chirping springs behind the note | a loudspeaker full of springs: a chirping tail |
+| Métallique: a bronze halo round every note | a loudspeaker driving a gong: a bronze halo round every note |
+| Struck harp: short notes, strings that ring on | play short notes: only the loudspeaker's strings are left, ringing |
+| Strong pulling: the low notes buzz | play low: the two oscillators pull at each other, and the notes buzz |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The heterodyne
 
-Two valve oscillators run near 100 kHz, far above hearing. The note is
+Two valve oscillators run near 80 kHz (Najnudel and colleagues' figure for
+No. 169, built in 1937: 7 mH and 544 pF), far above hearing. The note is
 their difference: mixed, rectified and filtered, their sum's envelope rises
 and falls at the rate they slip past each other. A tiny change of the
 variable oscillator's capacitance moves the note a lot (a part in a
-thousand of 100 kHz is 100 Hz), which is why one capacitor, turned by the
+thousand of 80 kHz is 80 Hz), which is why one capacitor, turned by the
 keys or by the ribbon's wire round its pulley, covers seven octaves.
 
 Two oscillators this close do not run independently. Each leaks a little of
@@ -110,8 +130,8 @@ pure sine at the beat; equal ones (a = 1) a full-wave rectified sine,
 **O (onde)** timbre, scaled to a unit fundamental.
 
 The other switches in the drawer send the beat through circuits whose
-diagrams Martenot did not publish; Loriod's method and the instruments'
-restorers describe them by their spectra, and each is built here from the
+diagrams Martenot did not publish; Loriod's method, François' mémoire and a
+few sonagrams describe them by their spectra, and each is built here from the
 phase φ as the circuit that gives that spectrum would build it:
 
 | switch | | from φ | harmonics |
@@ -119,14 +139,28 @@ phase φ as the circuit that gives that spectrum would build it:
 | **C** | creux (hollow) | a half-wave rectifier, max(cos φ, 0) | the fundamental and its even harmonics, 4/3π, 4/15π … |
 | **g** | petit gambe | a triangle, asin(cos φ) | odd, as 1/n² |
 | **G** | gambe | a clipped sine, sign(cos φ) | odd, as 1/n |
-| **N** | nasillard | a pulse, on while \|φ\| < πw | all, as sin(nπw)/n |
+| **N** | nasillard | a pulse, on while \|φ\| < πw, high-passed at 1.2 kHz | all, as sin(nπw)/n, the fundamental weak |
 | **8** | octaviant | a full-wave rectifier, \|cos φ\| | the octave and its harmonics |
 | **S** | souffle | pink noise | none: breath |
 
-Any of them can be on at once, sharing the level; the octaviant and the
-souffle have sliders, as on the later instruments. Because each is a
-function of the pulled phase, the pull reaches them all: a strongly pulled
-gamba's square spends longer on one side than the other.
+**The nasillard's filter.** François calls the nasillard a pulse, very rich in
+harmonics, whose fundamental is "très peu présent". Leipp's sonagrams (1972,
+his figure 5) show one timbre that favours every harmonic over the
+fundamental, "plus nasillard": in a note near 480 Hz the fundamental is
+fainter than the 2nd and 3rd harmonics. A pulse alone has its fundamental
+strongest. Here it goes through a first-order high-pass at 1.2 kHz, which
+puts the first five harmonics of A♯4 at −4, 0, 0, −2 and −6 dB, and takes
+more of the fundamental from lower notes: 7 dB under the 3rd harmonic at A2.
+The corner is chosen to match that one figure, not a component's value. On
+the same sonagram the strongest harmonics of lower notes lie between about 1
+and 2.3 kHz, higher than here: a narrower pulse comes nearer.
+
+Any of them can be on at once, sharing the level. The octaviant and the
+souffle have sliders here; on Martenot's drawer the sliders are the petit
+gambe's and the octaviant's, and only the later Ondéa has one for the
+souffle. Because each timbre is a function of the pulled phase, the pull
+reaches them all: a strongly pulled gamba's square spends longer on one side
+than the other.
 
 **Band-limiting.** The steps (gambe, nasillard) and corners (creux,
 octaviant, petit gambe) would alias at the top of the keyboard. Each
@@ -158,7 +192,8 @@ first newton, and pressing harder still adds less and less, as the
 measurements show. The force rises in the *pressing* time and falls in the
 *letting go* time, by default faster (the powder lets go faster than it
 squeezes, as the restorers note); below 0.05 N the contact opens and the
-voice ends.
+voice ends. The *pressing* time goes up to 3 s, for swells: the crescendos in
+the same measurements, from nothing to fortissimo, took from 0.13 to 4.5 s.
 
 ## Keys, the ribbon and the vibrato
 
@@ -172,7 +207,7 @@ per-note bend slides one note as the ring would, and its CC74 rocks that
 note's key.
 
 **Thermal drift.** As the valves warm, both oscillators wander. A few parts
-per million of 100 kHz is a fraction of a hertz to hertz, and since the note
+per million of 80 kHz is a fraction of a hertz to hertz, and since the note
 is their difference, every note moves by the same hertz: the low notes drift
 most in cents. The *drift* (rms, in Hz) is a slow random walk
 (Ornstein–Uhlenbeck, wandering over about 4 s), shared by every voice. It is
@@ -186,10 +221,11 @@ level and its own place across the stereo field (they stood side by side).
 **Principal (D1).** A large cone loudspeaker: a second-order high-pass at its
 55 Hz resonance and a roll-off above 7 kHz.
 
-**Résonance (D2): the springs.** A loudspeaker with six or seven brass
-springs stretched in front of it and fixed to its voice coil, which ring on
-after the note. Here seven springs 38–56 cm long, coils 2 cm across, of 0.8 mm
-wire. Waves on a coil are dispersive. For its transverse waves the
+**Résonance (D2): the springs.** A loudspeaker with six or seven springs, 2 cm
+across, stretched in front of its cone from the top of the cabinet to the
+bottom. Bars across them hold them together, and two metal rods join the bars
+to the cone, which so sets them ringing and is moved by them after the note.
+Here there are seven brass springs 38–56 cm long, of 0.8 mm wire. Waves on a coil are dispersive. For its transverse waves the
 curved-rod model of Fletcher, Tarnopolskaya & de Hoog (2001), which the
 spring-reverb literature uses, gives
 
@@ -199,8 +235,8 @@ a branch that rises from zero to a peak at the transition frequency F_C
 (368 Hz for these springs; Parker & Bilbao's 3r√(E/ρ)/16√5πR²), falls back
 to zero at k = 1/R, and climbs again as a bending wave. Each spring, pinned
 at its ends, rings at k = nπ/L on that curve: modes crowd toward F_C from
-below, and above it they spread out. Each is driven and heard through the
-end on the voice coil (in proportion to k²), and decays with a constant
+below, and above it they spread out. Each is driven and heard through one
+end, as if the cone held it there (in proportion to k²), and decays with a constant
 loss factor, T60 ∝ 1/f, set at 500 Hz (at most three times that below).
 Together they give the spring reverb's chirps.
 
@@ -215,19 +251,29 @@ exactly (Lommel's integrals). A plate h thick and a across then rings at
 
   f = λ² √(D/ρh) / 2πa²,    D = E h³/12(1 − ν²)
 
-(bronze, 1.5 mm). The coil drives it, and it radiates, at 0.3 of the radius
-from the centre, so each mode rings in proportion to W² there: at the
-centre only the axisymmetric modes would ring. The modes from 40 Hz to
-6 kHz ring, decaying with a constant loss factor set at 1 kHz.
+(bronze, 1.5 mm). On the real one the coil is glued at the tam-tam's centre
+(François). Here it drives the plate, and the plate radiates, at 0.08 of the
+radius from there, 2.2 cm on a tam-tam 55 cm across: about the coil's own rim.
+Each mode rings in proportion to W² at that point. So the axisymmetric modes
+ring most, those with nodal diameters pass near a node and ring less, and about
+30 of the 240 between 40 Hz and 6 kHz ring within 20 dB of the strongest. (At
+the exact centre only the axisymmetric ones would ring; no real tam-tam is so
+round.) They decay with a constant loss factor set at 1 kHz. A note that falls
+on a mode is louder than its neighbours, as on any plate driven by a coil.
 
 **Palme (D4): the strings.** A palm-leaf sound box with twelve strings on
-each face, tuned to the twelve semitones, the exciter driving their bridge.
-Here the front strings run from A3 (220 Hz, the French La2) up a chromatic
-octave and the back ones an octave higher, in the keyboard's tuning. Each
-string is a delay loop (Karplus–Strong, with Jaffe and Smith's tuning
-allpass and a one-pole loss), fed by the bridge: a note rings the strings of
-its own pitch class and those its harmonics land on, and they ring on after
-it, for the *palme strings' ring* time. The one-pole takes the overtones out
+each face, tuned to the twelve semitones from A3 (220 Hz, the French La2) to
+G♯4, the exciter driving their bridge. Both faces have the same tuning (Leipp
+1972; François), and one octave is enough: asked why, Martenot said that the
+strings always sound, dividing in two or three. So a note above them rings the
+strings it is a harmonic of, and a note below them those its own harmonics
+land on. They are tuned here in the keyboard's tuning. Each pair is one delay
+loop, since two strings alike and driven alike move alike (Karplus–Strong,
+with Jaffe and Smith's tuning allpass and a one-pole loss), fed by the bridge,
+and rings on after the note for the *palme strings' ring* time. Its default,
+3 s, is a reading of Leipp's sonagram of the palme, where a note near 930 Hz
+fades into the paper within half a second of its end, while the same note
+through the tam-tam lasts more than a second. The one-pole takes the overtones out
 faster than the fundamental, but never more than half of what the fundamental
 loses: the loop has to lose a little at every frequency, at 0 Hz too, or an
 offset too small to hear would grow in it without end. The sound box also
@@ -240,7 +286,9 @@ down by half a decibel.
 
 The **Diffuseurs** view draws each one's lines (the springs' modes, the
 tam-tam's, the palme's strings) on one axis with the note's harmonics below:
-a harmonic that lands near a line sets it ringing.
+a harmonic that lands near a line sets it ringing. A string is drawn at its
+fundamental and lights when one of the note's first eight harmonics lands on
+one of its own first eight.
 
 ## What to listen for
 
@@ -278,11 +326,10 @@ tools/render-ondes.mjs                      node tools/render-ondes.mjs → exam
 
 ## Simplifications
 
-* **The oscillators are their phase difference.** The 100 kHz oscillators
+* **The oscillators are their phase difference.** The 80 kHz oscillators
   are not run; only φ is, through Adler's equation, which holds when the
   pull is weak and the tanks' Q high. The lock range is a knob: we found no
-  measurement of a Martenot's. Nor of its radio frequency: the drift is set
-  in hertz.
+  measurement of a Martenot's. The drift is set in hertz.
 * **The detector is an ideal envelope detector**, and its filter passes the
   audio band untouched.
 * **The timbres are their spectra.** Martenot's shaping circuits are not
@@ -294,16 +341,19 @@ tools/render-ondes.mjs                      node tools/render-ondes.mjs → exam
 * **Each key an instrument.** *Keys* gives every key its own pair of
   oscillators, so chords play, where the real instrument has one; *Ribbon*
   is the one.
-* **The springs are linear and pinned**, their mounts and the voice coil's
-  load on them left out, and they are heard with the loudspeaker rather than
-  modelled as feeding back into its cone. Their gauge and lengths are not
-  documented; these are guesses of the right size.
+* **The springs are linear and pinned**, the bars and rods that join them to
+  the cone left out: each is driven at an end instead of part-way along, and
+  they are heard with the loudspeaker rather than modelled as feeding back
+  into its cone. Their gauge and lengths are not documented; these are guesses
+  of the right size.
 * **The tam-tam is a flat, linear plate**: no hammered dome, no rim, none of
   the nonlinear coupling that spreads a struck tam-tam's crash (the Gong
   Keyboard has that). Driven gently by a coil it stays near linear. Its
-  thickness and where the coil meets it are guesses.
+  thickness is a guess, and the coil's mass is left out.
 * **The palme's strings** each take the whole bridge signal, and do not
-  drive one another or the box.
+  drive one another or the box. The two of a pair are exactly in tune and add
+  up; François notes that the faces move in opposite phase, which may cancel
+  some of the sound in the box.
 * **No transposition buttons, quarter tones or the keyboard's wire** (the
   earliest instruments' playing wire); the octave keys do the first.
 
@@ -335,11 +385,17 @@ palme sound exactly as at High.
   [doi:10.3813/AAA.918837](https://doi.org/10.3813/AAA.918837). The
   force–level measurements the intensity key follows, and the bag's
   graphite and mica.
-* The ondes.net research publications (Institut Jean le Rond d'Alembert and
-  the Musée de la musique, Paris), among them M. Jossic's report on the
-  powder (2011) and a mémoire on the instrument's timbres and diffuseurs
-  (the palme's 24 strings from La2, the springs 2 cm across, the tam-tam
-  40–75 cm). [ondes.net](https://ondes.net/).
+* Leipp, E. & Martenot, M. (1972). "Les Ondes Martenot." *Bulletin du Groupe
+  d'Acoustique Musicale* 60, Université de Paris VI, 26 April 1972. Sonagrams
+  of a real one's timbres and diffuseurs (the nasillard's weak fundamental, the
+  palme's ring), the palme's two faces tuned alike, and Martenot's own account
+  of it.
+* François, M. (2007). *Les ondes Martenot, analyse technique et
+  perspectives d'avenir.* Mémoire, SAE Paris, among the publications on
+  [ondes.net](https://ondes.net/). The timbres by their spectra, the drawer's
+  sliders, and how the diffuseurs are built (the palme's strings from La2, the
+  springs 2 cm across and their rods, the tam-tam 40–75 cm with its coil at the
+  centre). M. Jossic's report on the powder (2011) is there too.
 
 ### The physics
 
@@ -370,6 +426,13 @@ palme sound exactly as at High.
 
 ### Earlier models and syntheses
 
+* Najnudel, J., Hélie, T., Roze, D. & Boutin, H. (2020). "Simulation of an
+  ondes Martenot circuit." *IEEE/ACM Transactions on Audio, Speech, and
+  Language Processing* 28, 2651–2660.
+  [doi:10.1109/TASLP.2020.3019643](https://doi.org/10.1109/TASLP.2020.3019643),
+  [HAL](https://hal.science/hal-02920526). The valve circuit of No. 169 (1937),
+  oscillators, detector and amplifiers, simulated as a power-balanced system
+  and played as a real-time plug-in. The oscillators' 80 kHz is theirs.
 * **Analogue Systems French Connection** (2000s): the ondes' ring, wire,
   keyboard and a pressure button as a controller for modular synthesizers,
   built by Bob Williams for Jonny Greenwood (G. Reid's review,

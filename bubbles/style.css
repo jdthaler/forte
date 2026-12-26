@@ -6,5 +6,3 @@
   --water: #0d2236;
   --water-deep: #081626;
 }
-#wave-info { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text); padding-top: 4px; min-height: 2.8em; }
-#wave-info span { white-space: nowrap; }

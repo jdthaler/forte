@@ -9,12 +9,12 @@ capacitors across a fixed coil. There is no loudspeaker. The arc's column
 swells and shrinks with the heat the current puts into it, and that
 breathing *is* the sound. Here the arc is Ayrton's falling characteristic
 with a thermal memory (a Mayr-type column), the circuit is Duddell's, and the
-sound is the thermophone's pressure, ∝ dP/dt. Notes grow out of the arc's own
+sound is the thermophone's pressure, ∝ dQ/dt, with Q the heat its gas gets. Notes grow out of the arc's own
 flicker at the rate a linear analysis predicts and sound a little below
 Kelvin's LC formula. Keys held together put their capacitors in parallel and
-the pitch drops. Above Ayrton's hissing current the arc hisses, and with a
-high re-strike voltage it goes out and re-strikes every cycle. Simon's talking
-arc is here too.
+the pitch drops. Above Ayrton's hissing current the arc hisses and cannot
+sing, and with a high re-strike voltage it goes out and re-strikes every
+cycle. Simon's talking arc is here too.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/arc/>
 (or locally, see the [main README](../README.md)).
@@ -25,7 +25,24 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/arc/>
 | `←` `→` | octave |
 | `↑` `↓` | arc current |
 | `Space` | hold: keys stay down while Space is held |
-| MIDI | notes, sustain pedal (= hold), **mod wheel = arc current**. velocity = how hard the key closes its contact (a soft key's note swells in later, a hard one's sounds at once) |
+| MIDI | notes, sustain pedal (= hold), **mod wheel = arc current**, up to 8 A. velocity = how hard the key closes its contact (a soft key's note swells in later, a hard one's sounds at once) |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Duddell's singing arc | a street lamp that sings: a carbon arc with a coil and capacitors across it, at the values he printed in 1900 |
+| Arc strings: four lamps that swell in | four arcs that take their time: hold chords |
+| Six lamps: play chords, one arc a key | six arcs, a key each: six-note chords |
+| Poulsen's radio arc, slowed to sound: it snarls | an arc on a small coil that keeps breaking and catching again: it snarls |
+| Eight amperes: a louder arc, a second to wake | more current: louder, and each note takes a second to grow; strike hard and it wakes in half |
+| Buzzing: the arc goes out and re-strikes | the arc goes out in every cycle and strikes again: a buzz |
+| Slow column (τ 150 µs): the top keys fall silent | an arc that cools too slowly: play up the keyboard until it can't follow |
+| Simon's talking arc | a voice sent into the arc, and the arc sings it back |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -49,11 +66,10 @@ against current and length and fitted
 
   V = a + b·l + (c + d·l)/I = A + B/I
 
-with the gap l in mm and the current I in amperes. The model uses the
-constants usually quoted for her solid carbons (positive 11 mm, negative
-9 mm): a = 38.88 V, b = 2.074 V/mm, c = 11.66 W, d = 10.54 W/mm. They have not
-been checked against her book here, so treat them as the model's choice. At
-the defaults (3 A, 3 mm gap) A = 45.10 V and B = 43.28 W, and the arc burns
+with the gap l in mm and the current I in amperes. The model uses her
+constants for solid carbons, positive 11 mm and negative 9 mm (*The Electric
+Arc*, eq. 3, p. 184): a = 38.88 V, b = 2.074 V/mm, c = 11.66 W,
+d = 10.54 W/mm. At the defaults (3 A, 3 mm gap) A = 45.10 V and B = 43.28 W, and the arc burns
 at 59.5 V. Its static resistance is R₀ = V/I = 19.8 Ω, and its differential
 resistance is negative:
 
@@ -193,6 +209,10 @@ Raised past the threshold current (about 12 A on the defaults) while it
 sings, it keeps singing up to about 17 A, where it folds; started there, it
 stays silent. The tests check both sides at 1.12 × the threshold.
 
+Nearing the threshold a note takes longer to grow: a tenth of a second to half
+its level at 3 A, a second at 8 A and more than three at 10 A. So the mod
+wheel, which turns the rheostat, stops at 8 A.
+
 ### 8. The keyboard
 
 Each key's capacitor is cut so that its *sounding* note lands on the key.
@@ -211,6 +231,22 @@ it scales each capacitor by the difference between its step and the cutting
 integration's. The tests find every key within 1 cent of its note (measured:
 0.4 cent at worst, in the deep bass), and the steady-cycle integration agrees
 with a fourth-order Runge–Kutta solution to 0.1 cent.
+
+**Duddell's own.** The preset with his name has the values he printed: a 1.5 mm
+arc at 3.5 A (p. 251) and the keyboard's coil, 14.75 mH and 0.44 Ω (Appendix
+III). He gives three measurements to set beside the model:
+
+| | Duddell | the model |
+|---|---|---|
+| his keyboard's eight notes, below Kelvin's formula | 18 cents on average (−4 to 36) | 19 (15 to 26) |
+| current through 5.4 µF, on a 5.3 mH, 0.41 Ω coil | 3 A r.m.s. | 2.7 A |
+| resistance in the coil's branch that stops the note | 2.4 Ω at 3 to 3.5 A | 3.0 Ω at 3 A, 2.2 Ω at 3.5 A |
+
+Two knobs are set to the first two: the column's time constant to 12 µs, and
+the re-strike voltage to 1.8 × the burning voltage, which lets the current swing
+nearly to zero, as his must have. With the defaults' 1.25 the condenser's
+current is 2.0 A. The third is then the model's own answer. He reached notes of
+about 10,000 a second; this arc's ceiling is 8.1 kHz.
 
 **One arc.** As on Duddell's keyboard, every key switches its capacitor across
 the same coil. Hold two and their capacitors are in parallel: C adds, and the
@@ -249,35 +285,68 @@ does, so the released capacitor leaves the circuit before the next note.
 ### 9. Hissing
 
 Above a certain current a carbon arc hisses. Ayrton (1899) traced the hiss to
-air reaching the crater above a "hissing current", which depends on the
-arc's length. The model's hissing current grows with the gap,
-I_h = 2.5 A + 1.5 A/mm × l (7 A at 3 mm; the law and its numbers are the
-model's choice). Above it the column's conductance is shaken by noise,
-low-passed at 4 kHz, whose rms rises smoothly to 0.8 % (× the Hissing knob)
-at 1.25 I_h. Below it a quiet arc keeps only a faint flicker (6·10⁻⁵ rms),
-about 80 dB under full scale, which seeds every note. Between 7 and 12 A the
-default arc sings and hisses at once; a note held while the current rises
-keeps singing to about 17 A, and above that the arc only hisses.
+air reaching the crater, once it has outgrown the end of the positive carbon.
+On the carbons of §2 she found the largest silent current growing with the gap
+(*The Electric Arc*, eq. 19, p. 282):
+
+  I_h = (11.66 + 10.54·l)/(1.17 + 0.416·l)
+
+which is 14.0 A at 1 mm, 17.9 A at 3 mm and 20.9 A at 7 mm, within 0.4 A of
+each she measured (Table XLIV). As the arc begins to hiss its voltage falls by
+about ten volts, and then it is the same whatever the current (eq. 20, p. 284):
+
+  V = 29.25 + 2.75·l
+
+So the model's arc goes over to that voltage between I_h and 1.05 I_h, with the
+rheostat left as it was, and its current rises by about an ampere. The curve no
+longer falls, so there is no negative resistance left: a hissing arc cannot
+sing. A note held at the default gap while the current rises sings to about
+17 A and dies; at 18 A only the hiss is there.
+
+The sound is noise on the column's conductance, low-passed at 4 kHz, 0.8 % rms
+(× the Hissing knob); its strength is the model's choice. Below I_h a quiet arc
+keeps only a faint flicker (6·10⁻⁵ rms), which seeds every note.
 
 ### 10. The sound: the arc is the loudspeaker
 
-The column takes in heat at the electrical power P = u·i. With a falling
-characteristic that is not ∝ i²: for a slow swing P ≈ A·i + B, and only for a
-fast one does it approach 2u·δi. The gas expands at constant pressure by
-dV/dt = P/(ρ c_p T), and a small source of volume velocity q radiates
+Most of an arc's power goes into the ends of its carbons: that is why an arc
+lamp is bright. Ayrton measured the voltage between each carbon and the arc,
+and found what is left for the gas between them (*The Electric Arc*, p. 371):
+
+  Q = 2.07·l·I + 7.44·l   watts, of   P = (38.88 + 2.074·l)·I + 11.66 + 10.54·l
+
+At the defaults that is 41 W of 179. The model takes that share of the power
+u·i at each instant's thermal current. The gas expands at constant pressure by
+dV/dt = Q/(ρ c_p T), and a small source of volume velocity q radiates
 p = ρ q̇/(4πr). Together:
 
-  p(r, t) = (γ − 1)/(4π c² r) · dP/dt
+  p(r, t) = (γ − 1)/(4π c² r) · dQ/dt
 
 which is the thermophone's law (Arnold & Crandall 1917), as used for plasma
 loudspeakers (Béquin et al. 2007). Drouet & Nadeau (1979) measured arc
 faults' pressure following the rate of change of arc power. The tests check
 that (γ − 1)/c² = 1/(c_p T) for air and that the engine's output is exactly
-this pressure of its own power. Only the changing part of the power sounds.
+this pressure of its own column's heat. Only the changing part of it sounds.
+
+So the gap is the loudness. Shortening it from 8 to 0.5 mm takes 25 dB off a
+C4. "The loudness of the sounds given out by the arc is increased by lengthening
+the arc, as this increases the volume of the vapour column which emits the
+sounds" (Duddell, p. 240).
+
+The carbons' ends could still make some gas by boiling off carbon. It would be
+little: a joule spent evaporating carbon at 3850 K makes a seventh of the gas
+that a joule of heating does (717 to 820 kJ a mole of vapour, against
+γ/(γ − 1)·RT = 112), and the crater radiates about four-fifths of its heat
+(12.5 W/mm² at that temperature, of 0.5 A/mm² × 31.3 V). In an arc whose carbons
+evaporate slowly, most of the anode's heat is radiated away (Khrabry et al.
+2020). At audio rates most of what is left soaks into the carbon. At C4 the ends
+would add at most about 1.4 dB (an estimate), and the model leaves them out.
+
 The output is the pressure in pascals at the listening distance (default
-1 m), so 1.0 is 94 dB SPL. A default note peaks at 0.05 Pa (A0) to 0.76 Pa
-(C8), 67–92 dB SPL (0.06 Pa at C3, 0.26 Pa at C6). The level rises up the
-keyboard because dP/dt grows with frequency at a given swing.
+1 m), so 1.0 is 94 dB SPL, and the page turns it up by 20.5 dB to sit with the
+other instruments. A default note peaks at 0.02 Pa (A0) to 0.28 Pa (C8),
+59–83 dB SPL (0.024 Pa at C3, 0.10 Pa at C6). The level rises up the keyboard
+because dQ/dt grows with frequency at a given swing.
 
 ### 11. The talking arc
 
@@ -288,7 +357,7 @@ across the arc, with the microphone's EMF in series. The page has no audio
 input, so the microphone hears a synthesised singer: a Rosenberg glottal pulse
 through three formant resonators gliding round the vowels a–e–i–o–u (the men's
 averages of Peterson & Barney 1952). The keys set the singer's note. The arc
-turns the current into sound by the same dP/dt. The transformer branch is
+turns the current into sound by the same dQ/dt. The transformer branch is
 tuned to 712 Hz and rings with less loss than its 6 Ω, because the arc's
 negative resistance (−4.8 Ω at 3 A) regenerates it. Turn the arc current down below
 about 2.7 A and the arc's negative resistance exceeds the branch's loss: the
@@ -309,7 +378,7 @@ talking arc howls on its own.
 - **Smoothing.** Every knob glides over 30 ms, sample by sample, and
   everything that follows from it (A, B, R_b, X_m, τ, L, R, the pressure
   gain) is recomputed every sample.
-- **Output.** The pressure, ∝ dP/dt at the oversampled rate, is brought back
+- **Output.** The pressure, ∝ dQ/dt at the oversampled rate, is brought back
   to the sample rate through a 64-tap Kaiser-windowed low-pass.
 - **Cost.** One arc takes about 4 % of one core at 48 kHz in Node on the
   machine this was built on, and six singing arcs about 19 %. Nothing is
@@ -322,26 +391,21 @@ talking arc howls on its own.
   one would.
 - **Randomness** (flicker, hiss, the singer's breath) is seeded.
 - **In C++**: the engine and the model are C++, built as WebAssembly for
-  this page (the views and the page's capacitor bank use the same model) and
-  as plugins (CLAP, VST3, AU and a standalone app), where CC64 latches the
-  keys (Hold) and the mod wheel raises the arc current. A plugin cuts every
-  key's capacitor on a worker thread as soon as a knob it depends on
-  settles, and until a key's is ready it plays that key's last one, or
-  Kelvin's if it never had one. Six singing lamps take about 20 % of a core:
-  the circuit's Newton steps at four times the sample rate.
+  this page (the views and the page's capacitor bank use the same model).
+  Six singing lamps take about 20 % of a core: the circuit's Newton steps at
+  four times the sample rate.
 
 ## What to listen for
 
 `examples/arc/` (regenerate with `node tools/render-arc.mjs`):
 
 1. **01-god-save-the-queen-on-one-arc**: the first phrase of the tune Duddell
-   played at the Institution of Electrical Engineers in 1900, on one arc. Each
-   note grows out of the arc's flicker in about 90 ms.
+   played at the Institution of Electrical Engineers in 1900, on one arc at the
+   values he printed. Each note grows out of the arc's flicker in about 0.15 s.
 2. **02-arc-current-raised-singing-then-hissing**: E4 held while the rheostat
-   lets more current through, 1.6 to 20 A. The falling curve flattens, and the
-   arc starts to hiss at 7 A. A silent arc could not start above 12 A, but this
-   one is singing and holds on to the top of the range, where it dies and
-   leaves only the hiss.
+   lets more current through, 1.6 to 20 A. The falling curve flattens. A silent
+   arc could not start above 12 A, but this one is singing and holds on to
+   about 17 A, where it dies; at 18 A the arc begins to hiss.
 3. **03-two-keys-on-one-arc-capacitors-in-parallel**: C5, then E5 added: the
    capacitors add and the arc sings one note below both. E5 is let go, C5
    returns, and the same again from G4 with D5.
@@ -383,27 +447,29 @@ arc/src/arc-params.js               parameters and presets
 arc/src/arc-main.js                 page wiring, the capacitor bank and the views
 arc/src/arc-wasm.js                 the engine and model as WebAssembly (arc/wasm/arc.wasm)
 native/instruments/arc/             the physics in C++: model, singer, engine, generated tables, reference (plugins and WebAssembly)
-test/arc-tests.mjs                  node test/arc-tests.mjs (30 tests, about 6 s)
+test/arc-tests.mjs                  node test/arc-tests.mjs (40 tests, about 15 s)
 tools/render-arc.mjs                node tools/render-arc.mjs → examples/arc/
 ```
 
 ## Simplifications
 
-- **Ayrton's constants** are the commonly quoted ones for one size of solid
-  carbon, not checked against her book. One curve serves every current and
-  gap, whereas Ayrton found the voltage settling only as the carbons wore to
-  shape.
+- **Ayrton's constants** are for one size of solid carbon, burnt to shape. One
+  curve serves every current and gap, whereas she found the voltage settling
+  only as the carbons wore to it.
 - **One thermal time constant.** A real column's τ grows with its size and
   current, and the carbons' own slow heating is left out. The floor of §7,
   standing for the white-hot carbons, is the model's: a smooth limit on the
   column's thermal current, not a model of thermionic emission. The arc
   conducts both ways alike, whereas a real one would prefer its crater as
   anode; in the second kind a small reverse current flows.
-- **The hiss** is conductance noise above a hissing current whose law is the
-  model's. Ayrton's curve is kept above it, although a hissing arc burns
-  differently.
+- **The hiss** is conductance noise whose strength is the model's; its current
+  and voltage are Ayrton's. Thinner carbons hiss sooner (Luggin found it when
+  the current reached about 0.5 A for each square millimetre of the positive
+  carbon's end), and carbons not burnt to shape anywhere: she had a 2 mm arc
+  hiss at 11 A and another silent at 28 A.
 - **The thermophone** is a point source with no directivity and no
-  low-frequency limit from heat conduction. The sound does not act back on the
+  low-frequency limit from heat conduction. The carbons' ends make no gas (§10),
+  which matters most for the shortest arcs. The sound does not act back on the
   arc.
 - **The circuit's parts are ideal:** no condenser leakage or dielectric loss,
   a coil with a fixed resistance (no skin effect, no self-capacitance), and
@@ -455,8 +521,9 @@ is yours to set (Number of arcs), and six of them cost little.
 - H. Ayrton (1902). *The Electric Arc*. The Electrician Printing and
   Publishing Co., London.
   [archive.org](https://archive.org/details/electricarc00ayrtrich). The
-  equation for the voltage of arcs between solid carbons (chapter VI), and
-  hissing arcs (chapter X).
+  equation for the voltage of arcs between solid carbons (chapter VI), the
+  power given to the carbons and to the gas between them (chapters VII and XI),
+  and hissing arcs (chapter X).
 - V. Poulsen (1905). "Method of producing alternating currents with a
   high number of vibrations." US Patent 789,449.
   [Google Patents](https://patents.google.com/patent/US789449A). The arc
@@ -487,6 +554,10 @@ is yours to set (Number of arcs), and six of them cost little.
   [doi:10.1007/BF02084317](https://doi.org/10.1007/BF02084317). The
   energy-balance arc model used here, with its loss chosen to give Ayrton's
   curve.
+- A. Khrabry, I. D. Kaganovich, A. Khodak, V. Vekselman & T. Huang (2020).
+  "Model of a transition from low to high ablation regime in a carbon arc."
+  arXiv preprint. [arXiv:2006.00679](https://arxiv.org/abs/2006.00679). Where a
+  carbon anode's heat goes: at a low ablation rate, mostly into radiation.
 - L. O. Chua & S. M. Kang (1976). "Memristive devices and systems."
   *Proc. IEEE* 64(2), 209–223.
   [doi:10.1109/PROC.1976.10092](https://doi.org/10.1109/PROC.1976.10092).

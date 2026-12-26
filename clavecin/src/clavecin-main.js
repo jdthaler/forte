@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP, tuningRatio } from '../../shared/tuning.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './clavecin-instrument.js';
@@ -68,10 +69,10 @@ function update() {
   if (!msg || msg.key !== focus) pairRead(null);
 }
 function pairRead(m) {
-  const P = shell.P;
+  const P = shell.P, r = M.clapperRadius(P.ball, focus);
   const rows = [
     `bells ${cm(B.D)} across, ${B.mass < 1 ? `${(B.mass * 1000).toFixed(0)} g` : `${B.mass.toFixed(2)} kg`}, ${(B.C * 1e12).toFixed(1)} pF with its wire`,
-    `clapper ${mm(2 * P.ball)} across, ${(M.clapperMass(P.ball) * 1000).toFixed(2)} g, ${mm(P.gap)} from each bell`,
+    `clapper ${mm(2 * r)} across, ${(M.clapperMass(r) * 1000).toFixed(2)} g, ${mm(P.gap)} from each bell`,
   ];
   if (m) {
     rows.push(`second bell ${kv(m.VB)} · lever ${m.lever >= 0.999 ? 'on earth' : m.lever <= 0.001 ? 'on the charged rod' : `${mm((1 - m.lever) * M.LEVER_GAP)} from earth`}`);
@@ -149,31 +150,25 @@ animate(() => {
   }
   ctx.fillStyle = ink;
   ctx.fillRect(R.x0, earth, w - 12, 2); // the earthed rod
-  ctx.textAlign = 'left'; ctx.fillText(noteName(R.lo), R.x0, h - 4);
-  ctx.textAlign = 'right'; ctx.fillText(noteName(R.hi), w - 6, h - 4);
-  ctx.textAlign = 'center'; ctx.fillText(logScale ? 'bells on a log scale · the earthed rod below' : 'bells to scale · the earthed rod below', w / 2, h - 4);
-  ctx.textAlign = 'left'; ctx.fillText('the charged rod, on silk', R.x0 + 16, R.rod - 5);
+  const quiet = { color: ink };
+  say(ctx, { basic: 'low notes', advanced: noteName(R.lo) }, R.x0, h - 4, quiet);
+  say(ctx, { basic: 'high notes →', advanced: noteName(R.hi) }, w - 6, h - 4, { align: 'right', ...quiet });
+  say(ctx, { basic: 'a rod to the ground', advanced: logScale ? 'bells on a log scale · the earthed rod' : 'bells to scale · the earthed rod' }, w / 2, h - 4, { align: 'center', ...quiet });
+  say(ctx, { basic: 'a rod full of electric charge', advanced: 'the charged rod, on silk' }, R.x0 + 16, R.rod - 6, quiet);
+  if (!logScale) scaleBar(ctx, w - 110, R.rod - 8, (100 * C.Dmax) / big, 'cm', { want: 50 });
 }, rcv);
 
 // ---- view 2: the charge ---------------------------------------------------------------------------------
-const ccv = $('#charge');
+const ccv = $('#charge'), chargeTools = viewTools(ccv, { span: { label: 'Time', options: { s3: '3 s', s10: '10 s' }, value: 's10' } });
 animate(() => {
   const { ctx, w, h } = fit(ccv);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '10px system-ui, sans-serif';
-  const padL = 30, padR = 34, padT = 8, padB = 16, N = hist.t.length, n = Math.min(hist.n, N);
-  const t0 = clock - HIST_SEC, X = (t) => padL + ((t - t0) / HIST_SEC) * (w - padL - padR);
+  const adv = viewLevel() === 2, secs = adv && chargeTools.span === 's3' ? 3 : HIST_SEC, N = hist.t.length, n = Math.min(hist.n, N), t0 = clock - secs;
   const P = shell.P;
   let hi = (P.limit / 1000) * 1.15, rMax = 15;
   for (let j = 0; j < n; j++) { const i = (hist.n - 1 - j) % N; if (hist.t[i] < t0) break; hi = Math.max(hi, hist.V[i] * 1.05); rMax = Math.max(rMax, 1.15 * hist.rate[i]); }
-  const Y = (v) => h - padB - (v / hi) * (h - padT - padB), YR = (r) => h - padB - (r / rMax) * (h - padT - padB);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  const st = [1, 2, 5, 10].find((s) => hi / s < 6) || 10;
-  for (let v = 0; v <= hi; v += st) { ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w - padR, Y(v)); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, Y(v) + 3); }
-  ctx.save(); ctx.translate(9, h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('kV', 0, 0); ctx.restore();
-  ctx.textAlign = 'left'; ctx.fillStyle = RATE; ctx.fillText(`${rMax.toFixed(0)}/s`, w - padR + 3, padT + 8);
-  ctx.textAlign = 'center'; ctx.fillStyle = css('--muted');
-  for (let s = 0; s <= HIST_SEC; s += 2) ctx.fillText(`${s - HIST_SEC} s`, X(t0 + s), h - 3);
+  const F = frame(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: 0, hi, name: 'voltage', unit: 'kV', words: ['little charge', 'much charge'] }, y2: adv ? { lo: 0, hi: rMax, name: 'strokes', unit: 'per s' } : null });
+  const { Y, box: { l: padL, r: right, t: padT, b: floor } } = F, YR = (r) => floor - (r / rMax) * (floor - padT), X = (t) => F.X(t - clock);
   const line = (arr, Yf, col) => {
     ctx.strokeStyle = col; ctx.beginPath();
     let started = false;
@@ -184,10 +179,11 @@ animate(() => {
     }
     ctx.stroke();
   };
-  ctx.strokeStyle = LIMIT; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, Y(P.limit / 1000)); ctx.lineTo(w - padR, Y(P.limit / 1000)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = LIMIT; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, Y(P.limit / 1000)); ctx.lineTo(right, Y(P.limit / 1000)); ctx.stroke(); ctx.setLineDash([]);
   line(hist.rate, YR, RATE);
   ctx.lineWidth = 1.8; line(hist.VB, Y, css('--accent-2')); line(hist.V, Y, css('--accent')); ctx.lineWidth = 1;
-  if (!n) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('start audio and play', padL + 6, padT + 14); }
+  if (!n) say(ctx, { basic: 'play a note', advanced: 'start audio and play' }, padL + 6, padT + 14, { color: css('--muted') });
+  F.read();
 }, ccv);
 
 // ---- view 3: a pair, close up -------------------------------------------------------------------------
@@ -203,7 +199,7 @@ animate(() => {
   const P = shell.P, m = msg && msg.key === focus ? msg : null, live = msg?.pairs.find((p) => p.key === focus);
   if (dark) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); }
   ctx.font = '10px system-ui, sans-serif';
-  const R = B.D / 2, g = P.gap, r = P.ball;
+  const R = B.D / 2, g = P.gap, r = M.clapperRadius(P.ball, focus);
   // the bowls as large as fit, leaving room below their label for the lever between its two rods
   const span = 4 * R + 2 * (g + r) + 0.02, room = 0.86 * h - 52;
   const s = Math.max(1, Math.min((0.92 * w) / span, (0.42 * h) / (R + 0.01), room / (R + M.LEVER_GAP), (room - 14) / R));
@@ -214,7 +210,10 @@ animate(() => {
   const glow = (P.limit > 0 ? Math.min(1, (m ? m.V : P.limit) / 20000) : 0);
   if (!dark) {
     ctx.strokeStyle = IRON; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0.05 * w, rodY); ctx.lineTo(0.95 * w, rodY); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText(`charged rod · ${kv(m ? m.V : P.limit)}`, 0.05 * w, rodY + 12);
+    const quiet = { color: css('--muted') };
+    say(ctx, { basic: 'charged rod', advanced: `charged rod · ${kv(m ? m.V : P.limit)}` }, 0.05 * w, rodY + 13, quiet);
+    say(ctx, { basic: 'the clapper swings between them' }, 0.05 * w, h - 5, quiet);
+    scaleBar(ctx, w - 100, rodY + 14, 100 / s, 'cm', { want: 50 });
     // bell A on its brass wire, bell B on silk with its wire down to the lever
     ctx.strokeStyle = BRASS_W; ctx.beginPath(); ctx.moveTo(aX, rodY); ctx.lineTo(aX, lipY - R * s); ctx.stroke();
     ctx.strokeStyle = SILK; ctx.beginPath(); ctx.moveTo(bX, rodY); ctx.lineTo(bX, lipY - R * s); ctx.stroke();
@@ -230,9 +229,8 @@ animate(() => {
     ctx.fillStyle = IRON; ctx.fillRect(bX - 0.2 * R * s, leverRodY, 0.8 * R * s + 20, 3);
     ctx.fillStyle = '#4a7a4a'; ctx.fillRect(bX - 0.2 * R * s, earthY - 3, 0.8 * R * s + 20, 3);
     ctx.strokeStyle = IRON; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bX - 0.2 * R * s - 30, leverY + 6); ctx.lineTo(bX + 0.6 * R * s + 14, leverY); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-    ctx.fillText('earthed rod', bX - 0.2 * R * s - 4, earthY);
-    ctx.fillText('charged rod', bX - 0.2 * R * s - 4, leverRodY + 10);
+    say(ctx, { basic: 'to the ground', advanced: 'earthed rod' }, bX - 0.2 * R * s - 4, earthY, { align: 'right', ...quiet });
+    say(ctx, { advanced: 'charged rod' }, bX - 0.2 * R * s - 4, leverRodY + 10, { align: 'right', ...quiet });
   } else {
     // in the dark: the corona's glow at the rod, faint outlines, and the sparks
     ctx.strokeStyle = `rgba(150, 110, 255, ${0.15 + 0.5 * glow * Math.min(1, (m?.corona ?? 0) / 2e-7)})`; ctx.lineWidth = 4;
@@ -247,8 +245,7 @@ animate(() => {
     star(ctx, bX - R * s, strikeY, clock - f.B, big);
     star(ctx, bX + 0.6 * R * s, (earthY + leverRodY) / 2, clock - f.lever, 1.6 * big);
   }
-  ctx.fillStyle = dark ? '#8890b0' : css('--muted'); ctx.textAlign = 'center';
-  ctx.fillText(`${cm(B.D)} bowls · gaps ${mm(g)}`, cx, lipY + 14);
+  say(ctx, { basic: dark ? 'sparks, as you would see them in the dark' : null, advanced: `${cm(B.D)} bowls · gaps ${mm(g)}` }, cx, lipY + 15, { align: 'center', color: dark ? '#8890b0' : css('--muted') });
 }, pcv);
 
 update();

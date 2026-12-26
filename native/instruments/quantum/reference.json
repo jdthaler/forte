@@ -810,29 +810,29 @@
     ]
    ],
    "summary": {
-    "peak": -19.58,
-    "rms": -35.28,
+    "peak": -19.05,
+    "rms": -34.95,
     "env": [
-     -34.85,
-     -32.49,
-     -32.29,
-     -43.06,
-     -32.4,
-     -32.72,
-     -32.83,
-     -40.88,
-     -32.71,
-     -32.87,
-     -41,
-     -36.73,
-     -40.06,
-     -43.6,
-     -56.7,
-     -47.88
+     -34.23,
+     -33.57,
+     -33.53,
+     -33.5,
+     -33.38,
+     -33.41,
+     -33.46,
+     -33.51,
+     -33.57,
+     -33.62,
+     -34.37,
+     -37.32,
+     -40.28,
+     -43.23,
+     -46.17,
+     -49.12
     ],
-    "partial": 258.463,
-    "centroid": 417,
-    "decay": -1.68
+    "partial": 266.861,
+    "centroid": 439,
+    "decay": 0.02
    }
   },
   {
@@ -1223,7 +1223,7 @@
    }
   },
   {
-   "name": "preset: Tremolo organ: nearly seven revivals a second",
+   "name": "preset: Tremolo organ: nearly seven swells a second",
    "preset": 17,
    "seconds": 1.6,
    "events": [
@@ -1240,29 +1240,29 @@
     ]
    ],
    "summary": {
-    "peak": -21.34,
-    "rms": -30.94,
+    "peak": -21.4,
+    "rms": -31.07,
     "env": [
-     -28.54,
-     -30.13,
-     -28.74,
-     -28.37,
-     -30.22,
-     -28.82,
-     -28.46,
-     -30.3,
-     -28.91,
-     -28.54,
-     -34.71,
-     -41,
-     -49.43,
-     -60.77,
-     -67.06,
-     -75.49
+     -30.29,
+     -27.4,
+     -30.57,
+     -30,
+     -27.48,
+     -30.66,
+     -30.09,
+     -27.57,
+     -30.75,
+     -30.17,
+     -31.81,
+     -46.22,
+     -49.03,
+     -57.86,
+     -72.28,
+     -75.08
     ],
-    "partial": 259.954,
-    "centroid": 297,
-    "decay": 0.22
+    "partial": 263.177,
+    "centroid": 299,
+    "decay": -1.42
    }
   },
   {
@@ -1825,7 +1825,7 @@
    }
   },
   {
-   "name": "preset: Slow revival, dephased: only the whole echoes",
+   "name": "preset: Slow revival, dephased: the half outlasts the rest",
    "preset": 31,
    "seconds": 1.6,
    "events": [
@@ -2040,8 +2040,51 @@
    }
   },
   {
-   "name": "preset: Coherent restrike in phase: the strikes add up",
+   "name": "preset: One wall: an octave up at the quarter revival",
    "preset": 36,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.06,
+    "rms": -41.54,
+    "env": [
+     -34.12,
+     -43.93,
+     -45.17,
+     -43.03,
+     -41.96,
+     -42.56,
+     -39.06,
+     -43.98,
+     -43.85,
+     -38.8,
+     -39.23,
+     -48.66,
+     -50.84,
+     -48.92,
+     -56.33,
+     -57.73
+    ],
+    "partial": 261.633,
+    "centroid": 1934,
+    "decay": 2.12
+   }
+  },
+  {
+   "name": "preset: Coherent restrike in phase: the strikes add up",
+   "preset": 37,
    "seconds": 1.6,
    "events": [
     [
@@ -2084,7 +2127,7 @@
   },
   {
    "name": "preset: Restrike at φ = 180°: the second strike erases",
-   "preset": 37,
+   "preset": 38,
    "seconds": 1.6,
    "events": [
     [
@@ -2127,7 +2170,7 @@
   },
   {
    "name": "preset: Box at n̄ = 1000: nearly classical",
-   "preset": 38,
+   "preset": 39,
    "seconds": 1.6,
    "events": [
     [
@@ -2170,7 +2213,7 @@
   },
   {
    "name": "preset: Rydberg atom at n̄ = 12: a stretched chord",
-   "preset": 39,
+   "preset": 40,
    "seconds": 1.6,
    "events": [
     [

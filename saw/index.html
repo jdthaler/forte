@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="saw">
+<body data-instrument="saw" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,31 +58,32 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The saw">
-          <div class="card-head"><h2>The saw</h2><span class="muted" id="saw-read"></span></div>
+          <div class="card-head"><h2>The saw</h2><span class="plain-line">a carpenter’s saw, bent and bowed</span><span class="muted" id="saw-read" style="white-space: nowrap; font-variant-numeric: tabular-nums"></span></div>
           <canvas id="saw"></canvas>
           <div class="caption">Above, the blade from the side, its handle held between the knees and its tip in the fingers, bent into an S (drawn four times deeper than it is). Below, the blade from above, tapering from heel to toe, with the trapped mode glowing where the curvature turns over: two stripes along the blade, moving in opposite senses, with still lines between them. Bowed, the bow crosses the smooth edge; struck, the mallet lands on the face. Drag the bow’s or the mallet’s ring along the blade to play it nearer the bend or farther off.</div>
+          <div class="details">
+            <h3>Key <b id="focus-name">A4</b></h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-view="The trap">
-          <div class="card-head"><h2>The trap</h2><span class="muted" id="trap-read"></span></div>
+          <div class="card-head"><h2>The trap</h2><span class="plain-line">the sound sits in a dip</span><span class="muted" id="trap-read"></span></div>
           <canvas id="trap"></canvas>
           <div class="caption">Along the blade, from the handle (left) to the tip: the lowest frequency a wave with the note’s shape across the blade can have at each place (the band edge, the line), which the curvature raises on either side of the inflection, and the note (across). Where the note lies under the line the wave cannot run, only fade; it is caught in the dip between, and its shape (filled) sits there. A loose bend makes the dip shallow and the mode spreads to the hands; a J has no dip at all.</div>
         </div>
       </div>
       <div class="row">
-        <div class="card" id="info-card" data-view="Key">
-          <div class="card-head"><h2><b id="focus-name">A4</b></h2></div>
-          <dl id="info"></dl>
-        </div>
         <div class="card">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the trapped modes</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the modes the blade’s bend traps. A bowed note is the first of them and, some 30 dB fainter, its harmonics; the other trapped modes sound only when the saw is struck.</div>
         </div>
       </div>
       <div class="row single">
         <div class="card" data-perform data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the trapped modes</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">A bowed saw is nearly one line: the trapped mode alone, swelling as the bow builds it up and wavering with the knee’s vibrato. Bowed too far off the sweet spot, it fades away or jumps to a line above, the second trapped mode; struck hard, the higher modes flash and die.</div>
+          <div class="caption">A bowed saw is nearly one line: the trapped mode, swelling as the bow builds it up and wavering with the knee’s vibrato, over much fainter harmonics that the bow’s stick and slip put on it. Bowed too far off the sweet spot, it fades away or jumps to a line above, the second trapped mode; struck hard, the higher modes flash and die.</div>
         </div>
       </div>
     </section>

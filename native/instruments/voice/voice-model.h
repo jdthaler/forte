@@ -22,6 +22,11 @@ constexpr double C = 350;            // m/s
 constexpr double NU = 1.6e-5;        // m²/s, its kinematic viscosity
 constexpr double CMH2O = 98.0665;    // Pa per cm of water
 
+// Singer: by key (as voice-params.js has them): the last key each of the four sings, the middle of the keys a voice
+// shares with the next (bass E2–E4, tenor C3–C5, alto F3–F5, soprano C4–C6), and the tract, m.
+constexpr struct { int last; double tract; } SINGERS[4] = {{56, 0.185}, {62, 0.17}, {68, 0.155}, {127, 0.145}};
+constexpr double singerTract(int key) { int i = 0; while (i < 3 && key > SINGERS[i].last) i++; return SINGERS[i].tract; }
+
 // Ishizaka and Flanagan (1972), their table I, in SI units: the folds at tension Q = 1.
 constexpr double M1 = 0.125e-3, M2 = 0.025e-3;   // kg
 constexpr double K1 = 80, K2 = 8, KC = 25;       // N/m (80 000, 8 000 and 25 000 dyn/cm)
@@ -51,7 +56,7 @@ struct Folds {
 };
 
 // The tract's area function (m²) in N sections, for a vowel position v (0 to COUNT − 1: between two
-// vowels their log-areas mix), with the larynx tube at `larynx` m², and the jaw opened by J (0 to
+// vowels their log-areas mix), the ventricles' pocket just above the folds, the larynx tube at `larynx` m², and the jaw opened by J (0 to
 // 1): the log-areas mixed by J toward a horn, narrow in the throat and opening evenly (in log-area)
 // to wide lips, the shape whose F1 is highest (a soprano's formant tuning: Joliveau, Smith and
 // Wolfe 2004).
@@ -64,12 +69,19 @@ void areaFunction(double v, double larynx, int N, double *out, double J = 0);
 double inputPhase(const double *area, int N, double length, double f);
 // Its reactance there, over the first section's ρc/A.
 double inputReactance(const double *area, int N, double length, double f);
-// The jaw opening (0 to JAW_MAX) a singer would use for vowel v at a note f (Hz) in a tract `length`
-// m long: none while the note is well under F1 (UNDER_F1), nor while the tract's reactance at the note is inertive enough (INERTIVE × the first
-// section's ρc/A), else the least that makes it so, or the one that comes nearest. A note just
-// above F1 gets F1 tuned a little above it.
-constexpr double JAW_MAX = 1, INERTIVE = 1, UNDER_F1 = 0.75;
+// The jaw opening a singer would use for vowel v at a note f (Hz) in a tract `length` m long. The
+// folds sing where the air in the tract is inertive at the note, and break into two pitches at once
+// where F1 lies from a fifth below it to just above (F1/f from 0.8 to 1.02): so the least opening
+// (0 to JAW_WIDE) that keeps F1 above the note (CLEAR), and where none can, the shape, closing
+// (JAW_CLOSE) or opening, that leaves F1 well behind, the tract inertive again above it (ENOUGH),
+// and lets the note out loudest.
+constexpr double JAW_MAX = 1, JAW_WIDE = 1.5, JAW_CLOSE = -0.5, CLEAR = 1.03, BEHIND = 0.77;
+constexpr double ENOUGH = 0.5; // × the first section's ρc/A: the reactance the folds sing cleanly with
 double jawFor(double v, double larynx, double f, double length);
+// How many of a tract's N sections (dx m each) a singer would keep for that note: all of them, unless
+// only a shorter tract (the larynx raised and the lips spread, by a sixth at most) takes F1 above it.
+constexpr double SHORTEST = 0.83;
+int sectionsFor(double v, double larynx, double f, int N, double dx);
 
 // The tube's resonances (Hz), lossless, the glottis shut and the lips loaded by the radiation's
 // inductance: the formants. Up to `count` below fMax; returns how many.

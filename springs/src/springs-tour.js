@@ -18,7 +18,7 @@ The spring view slows the twist down so a round trip takes two seconds: watch th
     play: [note('C2', { dur: 5, vel: 0.8 })],
     text: `A helix is dispersive: its waves’ speed depends on frequency. Below a **transition frequency F_C** the low frequencies arrive first, so every echo is a rising chirp, the spring reverb’s famous *pew*. The dotted lines in the echoes view are when the model says each frequency arrives.
 
-Near F_C the waves crawl almost to a stop (the group delay in the dispersion view climbs without limit): the modes crowd there and that band rings longest.`,
+Near F_C the waves crawl almost to a stop (the group delay in the dispersion view climbs without limit): the modes crowd there, and on a low spring like this one that band rings longest.`,
   },
   {
     title: 'Wider coils, lower chirps',

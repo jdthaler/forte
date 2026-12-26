@@ -10,8 +10,7 @@
 // Opening a link made that way applies its settings and takes them off the address. The menu
 // names the preset the sound is, whichever way it got there, or else says Custom configuration
 // (a control moved since, a link's settings). It also puts the Scala file button under the
-// Temperament control (shared/tuning-ui.js), and Morph, a switch beside the menu that slides
-// from its preset to another (shared/morph.js).
+// Temperament control (shared/tuning-ui.js).
 //
 //   attachPresets({ instrument: INSTRUMENT, get: () => P, set: (values) => …, defaults: DEFAULTS, toast })
 // get gives the page's parameters (for the organ, P with its console); values() turns them into
@@ -20,14 +19,13 @@
 // preset is { ...defaults, ...preset.p }); without it, the parameters' defaults. toast is the
 // page's. pageState (below) hands them to a guided tour. It returns { params, open, copyLink,
 // scala, moved }: moved() after a control moves by hand (the menu then names the preset the sound
-// is, or with Morph on the top, which is now the sound as it is).
+// is).
 
 import { unfocus } from './focus.js';
 import { presetParams, presetFile, readPresetFile, linkHash, readLinkHash, complete, cleanName } from './presets.js';
 import { byId, INSTRUMENTS } from './registry.js';
 import { sheet, show } from './notes.js';
 import { attachScala } from './tuning-ui.js';
-import { attachMorph, CUSTOM } from './morph.js';
 
 const NAMES = Object.fromEntries(INSTRUMENTS.map((i) => [i.id, i.name]));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -67,19 +65,19 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
   const yours = group('Your presets'), actions = group('Save and share');
   actions.append(new Option('Save these settings…', '__save'), new Option('Copy a link to these settings', '__link'), new Option('Your presets and files…', '__mine'));
   sel.append(actions);
-  let morphing = null; // Morph (shared/morph.js), once the menu is ready
+  let ready = false; // the presets are read (below)
   function menu() { // "Your presets" only while there are some (an empty group still shows its name)
     const v = sel.value;
     yours.replaceChildren(...mine.map((pr, i) => new Option(pr.name, USER + i)));
     if (mine.length) sel.insertBefore(yours, actions); else yours.remove();
     sel.value = [...sel.options].some((o) => o.value === v) ? v : '';
-    if (morphing) { morphing.refresh(); rename(); }
+    if (ready) rename();
   }
   menu();
   // the menu's value before a pick, so an action leaves it as it was
   let before = sel.value;
   const note = () => { if (!sel.value.startsWith('__')) before = sel.value; };
-  for (const ev of ['focus', 'pointerdown', 'keydown', 'change']) sel.addEventListener(ev, note);
+  for (const ev of ['focus', 'pointerdown', 'keydown', 'forte-open', 'change']) sel.addEventListener(ev, note);
 
   // ---- which preset the sound is -----------------------------------------------------------------
   // Each preset by a key: 'default' (Default settings), 'f:<index>' (the instrument's) or
@@ -95,7 +93,7 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
     valuesOf: (key) => (key === 'default' ? plain : key?.startsWith('f:') ? factory[+key.slice(2)]?.values : key?.startsWith('u:') ? mine[find(key.slice(2))]?.values : undefined),
     nameOf: (key) => (key === 'default' ? 'Default settings' : key?.startsWith('f:') ? factory[+key.slice(2)]?.name ?? '' : key?.startsWith('u:') ? key.slice(2) : ''),
     // the key of the preset whose sound these values are (prefer tried first), or null
-    match: (v, prefer) => [prefer, ...book.keys()].find((k) => k && k !== CUSTOM && is(v, k)) ?? null,
+    match: (v, prefer) => [prefer, ...book.keys()].find((k) => k && is(v, k)) ?? null,
   };
   const same = (a, b) => a === b || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)))
     || (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
@@ -105,19 +103,19 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
   }
   const keyOf = (v) => (v === '__default' ? 'default' : /^\d+$/.test(v) ? `f:${v}` : v.startsWith(USER) && mine[+v.slice(USER.length)] ? `u:${mine[+v.slice(USER.length)].name}` : null);
   // The menu names the preset the sound is (prefer: the one to try first, as two may be alike), or
-  // with Morph on the top, or else says Custom configuration: its blank, out of the list otherwise.
+  // else says Custom configuration: its blank, out of the list otherwise.
   const blank = sel.querySelector('option[value=""]');
   if (blank) { blank.disabled = true; sel.addEventListener('change', () => { blank.hidden = sel.value !== ''; }); }
   function rename(prefer = keyOf(sel.value)) {
-    const key = morphing?.on() ? morphing.top() : book.match(now(), prefer);
+    const key = book.match(now(), prefer);
     const k = key?.startsWith('u:') ? find(key.slice(2)) : -1;
     const v = key === 'default' ? '__default' : key?.startsWith('f:') ? key.slice(2) : k >= 0 ? USER + k : '';
     sel.value = [...sel.options].some((o) => o.value === v) ? v : '';
     before = sel.value;
     if (blank) blank.hidden = sel.value !== '';
+    sel.dispatchEvent(new Event('forte-named')); // (shared/preset-menus.js)
   }
-  // the values changed some other way than by a preset: with Morph on the top is the sound as it is
-  function changed() { morphing?.moved(); rename(); }
+  const changed = () => rename(); // the values changed some other way than by a preset
   // the name of the preset playing now, if the sound is a preset's
   const current = () => { const k = book.match(now(), keyOf(before)); return k && k !== 'default' ? book.nameOf(k) : ''; };
 
@@ -138,7 +136,6 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
     if (!pr) return;
     set(complete(params, pr.values), { swap: true });
     const k = mine.indexOf(pr);
-    if (k >= 0) morphing?.picked(`u:${pr.name}`);
     rename(k >= 0 ? `u:${pr.name}` : null);
   }
 
@@ -209,7 +206,7 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
         <button type="button" data-act="all">Save all to a file</button>
         <input type="file" accept=".json,application/json" hidden>
       </div>
-      <p class="forte-plugin-more">Your presets stay in this browser. Save them to a file to keep them safe or to move them to another browser. The plugins and the Forte app open the same files: put one in their presets folder (their Presets menu opens it).</p>
+      <p class="forte-plugin-more">Your presets stay in this browser. Save them to a file to keep them safe or to move them to another browser.</p>
     </section>`;
     msg = body.querySelector('.forte-mypresets-msg');
     const input = body.querySelector('#forte-preset-name'), picker = body.querySelector('input[type=file]');
@@ -282,11 +279,8 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
     if (save) { input.focus(); input.select(); }
   }
 
-  // ---- Morph: a slider from one preset to another (shared/morph.js) --------------------------------
-  morphing = attachMorph({ instrument: I, params, book, now, set, keep: I.keep, rename: () => rename(), toast });
-  // the instrument's presets and Default settings chosen from the menu (yours go through play)
-  document.addEventListener('change', (e) => { if (e.target === sel && /^\d+$/.test(sel.value)) morphing.picked(`f:${sel.value}`); }, true);
-  document.querySelector('#reset')?.addEventListener('click', () => { morphing.picked('default'); rename('default'); });
+  ready = true;
+  document.querySelector('#reset')?.addEventListener('click', () => rename('default'));
   setTimeout(() => rename()); // once the page has finished setting itself up (and the menu has Default settings)
 
   // a Scala file sets the custom temperament (shared/tuning-ui.js), as a preset would

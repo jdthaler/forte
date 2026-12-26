@@ -6,13 +6,13 @@ import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFil
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { INSTRUMENTS, SECTIONS, FILTERS, START, isNew, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
+import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE, THEMES } from '../shared/registry.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage, dated } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
-import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, morphControl, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
+import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
@@ -214,34 +214,29 @@ await test('a foot controller (a Roland FC-300 as it comes): its switches are th
   }
 });
 
-await test('an FC-300 behind a MIDI interface: known by its switches, or because the player says so; until then its EXP 2 is a mod wheel', async () => {
+await test('an FC-300 behind a MIDI interface: its EXP 2 is the mod wheel and its switches the pedals, whether or not the player has said it is there', async () => {
   const input = { id: 'um', name: 'UM-ONE', state: 'connected', onmidimessage: null };
   const piano = { id: 'kb', name: 'Roland Digital Piano', state: 'connected', onmidimessage: null };
   const acc = { inputs: new Map([['um', input], ['kb', piano]]), onstatechange: null };
   const was = { document: globalThis.document, navigator: globalThis.navigator };
   Object.defineProperty(globalThis, 'document', { value: { querySelector: () => null, querySelectorAll: () => [] }, configurable: true, writable: true });
   Object.defineProperty(globalThis, 'navigator', { value: { requestMIDIAccess: async () => acc }, configurable: true, writable: true });
-  const got = [], morphed = [];
-  morphControl((v) => morphed.push(v));
+  const got = [];
   try {
     startMIDI({ onMIDI: (ev) => got.push([...ev.data]) });
     await new Promise((r) => setTimeout(r, 0));
     const send = (from, ...data) => from.onmidimessage({ data: Uint8Array.from(data) });
     send(input, 0xb0, 1, 100); send(input, 0xc0, 2);
-    assert.deepEqual([got.splice(0), morphed], [[[0xb0, 1, 100], [0xc0, 2]], []], 'EXP 2 and a number pedal alone say nothing: a mod wheel, as a keyboard\'s');
+    assert.deepEqual(got.splice(0), [[0xb0, 1, 100], [0xc0, 2]], 'EXP 2 and a number pedal alone');
     midiDeviceIs('um', 'fc300');
     send(input, 0xb0, 1, 90); send(piano, 0xb0, 1, 40);
-    assert.deepEqual([got.splice(0), morphed.splice(0)], [[[0xb0, 1, 40]], [90]], 'said to be on the UM-ONE: its EXP 2 moves Morph, the piano\'s mod wheel stays one');
+    assert.deepEqual(got.splice(0), [[0xb0, 1, 90], [0xb0, 1, 40]], 'said to be on the UM-ONE: as the piano\'s mod wheel');
     midiDeviceIs('um', '');
     send(input, 0xb0, 80, 127); send(input, 0xb0, 1, 70);
-    assert.deepEqual([got.splice(0), morphed], [[[0xb0, 64, 127], [0xb0, 1, 70]], []], 'said not to be: its switches still play, and don\'t bring it back');
+    assert.deepEqual(got.splice(0), [[0xb0, 64, 127], [0xb0, 1, 70]], 'said not to be: its switches still play');
     send(piano, 0xb0, 80, 127); send(piano, 0xb0, 1, 20);
-    assert.deepEqual([got.splice(0), morphed.splice(0)], [[[0xb0, 64, 127]], [20]], 'on a port nothing was said of, a switch (CC80–83) shows it');
-    midiDeviceIs('kb', ''); midiDeviceIs('um', 'fc300');
-    send(input, 0xb0, 1, 5); send(piano, 0xb0, 1, 6);
-    assert.deepEqual([got.splice(0), morphed.splice(0)], [[[0xb0, 1, 6]], [5]], 'and the player can move it back');
+    assert.deepEqual(got.splice(0), [[0xb0, 64, 127], [0xb0, 1, 20]], 'on a port nothing was said of');
   } finally {
-    morphControl(null);
     Object.defineProperty(globalThis, 'document', { value: was.document, configurable: true, writable: true });
     Object.defineProperty(globalThis, 'navigator', { value: was.navigator, configurable: true, writable: true });
   }
@@ -324,6 +319,33 @@ test('ids are unique slugs; sections and accents are valid', () => {
     assert.ok(i.name && i.tagline && i.physics, i.id);
   }
 });
+test('every page has its instrument\'s theme: said on its body, and its stylesheet the last', () => {
+  for (const i of [...ready, TEMPLATE]) {
+    assert.ok(THEMES[i.theme], `${i.id}: theme ${i.theme}`);
+    const page = i === TEMPLATE ? 'docs/template/index.html' : `${i.id}/index.html`, html = read(page);
+    assert.match(html, new RegExp(`<body data-instrument="${i.id}" data-theme="${i.theme}"`), `${page}: its body says data-theme="${i.theme}"`);
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
+    assert.match(sheets.at(-1), new RegExp(`/shared/themes/${i.theme}\\.css$`), `${page}: its theme is the last stylesheet`);
+    assert.equal(sheets.filter((s) => s.includes('/themes/')).length, 1, `${page}: one theme`);
+  }
+});
+test('a theme brings the files it names, touches themed pages only, and keeps a slider\'s fill and marks', () => {
+  for (const t of Object.keys(THEMES)) {
+    const f = `shared/themes/${t}.css`, css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, u] of css.matchAll(/url\((?!["']?data:)["']?([^"')]+)/g)) assert.ok(has(`shared/themes/${u}`), `${f}: ${u} exists`);
+    // every rule is for a themed page, so none leaks if a page ever loads two
+    for (const [, sel] of css.matchAll(/(?:^|[}\n])\s*([^{}@\n]+?)\s*\{/g)) {
+      let flat = sel.replace(':where(body[data-theme])', 'body[data-theme]'); // then without what is in brackets, however deep
+      while (/\([^()]*\)/.test(flat)) flat = flat.replace(/\([^()]*\)/g, '');
+      for (const s of flat.split(',')) assert.match(s, /^\s*body\[data-theme\]/, `${f}: "${sel}" is not keyed on body[data-theme]`);
+    }
+    // a slider keeps its fill up to the cap, and the marks moves.js puts on it
+    for (const [, v] of css.matchAll(/--slot: ([^;]+);/g)) assert.ok(v.includes('var(--fill)'), `${f}: the slot is lit up to the cap`);
+    assert.ok(!/input\[type=range\][^{]*\{[^}]*[^-]background:/.test(css), `${f}: a slider's grounds go through --slot and --scale (shared/layout.css), which keep its marks`);
+    // legends are never capitalised: that turns σ into Σ and ms into MS
+    assert.ok(!/text-transform: uppercase/.test(css), `${f}: no capitals`);
+  }
+});
 test('five sections, each with a tab name and at least one ready instrument; ready ones listed first', () => {
   assert.equal(SECTIONS.length, 5);
   for (const sec of SECTIONS) {
@@ -333,18 +355,8 @@ test('five sections, each with a tab name and at least one ready instrument; rea
     assert.ok(list.findIndex((i) => !i.ready) === -1 || list.slice(list.findIndex((i) => !i.ready)).every((i) => !i.ready), `${sec.id}: a workshop instrument before a ready one`);
   }
 });
-test('every instrument has one option of each front-page filter, and every option has an instrument', () => {
-  for (const f of FILTERS) {
-    assert.ok(f.id && f.label && f.options.length > 1, f.id);
-    for (const o of f.options) assert.ok(o.id && o.label && o.title, `${f.id}.${o.id}`);
-    for (const i of INSTRUMENTS) {
-      assert.ok(f.options.some((o) => o.id === i[f.id]), `${i.id}: ${f.id} should be one of ${f.options.map((o) => `'${o.id}'`).join(', ')} (shared/registry.js, FILTERS), not ${JSON.stringify(i[f.id])}`);
-    }
-    for (const o of f.options) assert.ok(INSTRUMENTS.some((i) => i.ready && i[f.id] === o.id), `${f.id}.${o.id} has no instrument`);
-  }
-});
 test('the front page\'s search finds words by their start, without case or accents', () => {
-  const find = (q, chosen) => INSTRUMENTS.filter((i) => i.ready && matches(i, words(q), chosen)).map((i) => i.id);
+  const find = (q) => INSTRUMENTS.filter((i) => i.ready && matches(i, words(q))).map((i) => i.id);
   assert.deepEqual(find('karman'), ['gongs'], 'Kármán');
   assert.deepEqual(find('SCHRODINGER'), ['quantum'], 'Schrödinger');
   assert.deepEqual(find('rhodes'), ['tines'], 'what it is after');
@@ -356,10 +368,12 @@ test('the front page\'s search finds words by their start, without case or accen
   assert.deepEqual(find('glockenspiel'), ['celesta'], 'another name for it (ALSO)');
   assert.ok(find('theremin').includes('ondes') && find('church').includes('pipes') && find('dark matter').includes('abracadabra'), 'what is close to it, where it is heard, what it is for');
   for (const id of Object.keys(ALSO)) assert.ok(INSTRUMENTS.some((i) => i.id === id), `ALSO.${id} (shared/search.js) is no instrument`);
-  const strings = find('', new Map([['vibrates', new Set(['strings'])]]));
-  assert.ok(strings.includes('piano') && !strings.includes('pipes'), 'a filter');
-  const either = find('', new Map([['vibrates', new Set(['strings', 'air'])], ['notes', new Set(['hold'])]]));
-  assert.ok(either.includes('pipes') && either.includes('bowed') && !either.includes('piano'), 'options of one filter add up; filters narrow');
+  // what sounds in an instrument finds it, though its card may not say
+  for (const [q, some, not] of [['strings', ['piano', 'clavier', 'windharp'], 'pipes'], ['air', ['pipes', 'voice', 'bubbles'], 'piano'], ['circuits', ['organ', 'arc'], 'piano'],
+    ['space', ['blackhole', 'stars', 'planets'], 'piano'], ['particles', ['quantum', 'cuore', 'breitwigner'], 'piano']]) {
+    const got = find(q);
+    assert.ok(some.every((id) => got.includes(id)) && !got.includes(not), `${q}: ${got}`);
+  }
   assert.deepEqual(hits('Von Kármán plates', words('karman pl')), [[4, 10], [11, 13]], 'where to mark');
   assert.deepEqual(hits('Bell modes', []), []);
 });
@@ -388,7 +402,7 @@ test('every ready instrument has a page, a README and a test suite', () => {
     assert.ok(html.includes(`<title>${i.name} · Forte</title>`), `${i.id}: title`);
   }
 });
-test('every ready instrument, the front page, Combinations and the credits have a picture and the tags a shared link shows', () => {
+test('every ready instrument, the front page and the credits have a picture and the tags a shared link shows', () => {
   for (const i of [null, ...ready, ...SITE_PAGES]) {
     const page = i ? `${i.id}/index.html` : 'index.html', html = read(page);
     assert.ok(has(pictureOf(i?.id)), `${pictureOf(i?.id)} exists (node tools/make-previews.mjs ${i?.id ?? 'index'})`);
@@ -445,12 +459,23 @@ test('plugin.ready marks exactly the instruments with a native port', () => {
     assert.equal(!!i.plugin?.ready, ported && i.ready, `${i.id}: plugin.ready should be ${ported && i.ready}`);
   }
 });
-test('the release\'s archives are the ones CI packages and the pages link to', () => {
-  const html = read('index.html'), sh = read('tools/package-plugins.sh');
-  assert.ok(html.includes('id="plugins"') && html.includes('id="plugin-list"'), '#plugins, #plugin-list');
-  // the front page offers every instrument together; each instrument's own download is on its page
-  for (const i of withPlugins()) assert.ok(!html.includes(archive(i.id, 'macos.zip')), `index.html leaves ${i.name}'s own download to its page`);
-  for (const f of Object.values(ASSETS)) assert.ok(html.includes(`${LATEST}${f}`), `index.html links ${f}`);
+// The plugins and the Forte app are stashed (docs/ROADMAP.md): kept, buildable by hand, offered nowhere
+// (the site may name them among its future directions).
+test('no page offers the plugins, and only a run started by hand builds or releases them', () => {
+  for (const f of ['index.html', 'landing.js', 'shared/notes.js', ...ready.map((i) => `${i.id}/index.html`)])
+    assert.ok(!/plugins\.js|#plugin|releases\/(latest|tag|download)/.test(read(f)), `${f} offers no plugins`);
+  for (const i of ready) {
+    const seen = read(`${i.id}/README.md`).split(/^## Files$/m).map((s, k) => (k ? s.slice(Math.max(0, s.indexOf('\n## '))) : s)).join('');
+    const own = seen.split('\n## Prior art and references')[0]; // (other people's plugins are prior art)
+    assert.ok(!/\bplugins?\b|Forte app/i.test(own), `${i.id}'s How it works says nothing of plugins: ${own.match(/.*(?:\bplugins?\b|Forte app).*/i)?.[0]}`);
+  }
+  const on = (f) => read(`.github/workflows/${f}`).match(/^on:\n((?: .*\n)+)/m)[1];
+  assert.ok(!/workflow_run|push|pull_request/.test(on('release-plugins.yml')), 'release-plugins runs by hand');
+  assert.ok(read('.github/workflows/native.yml').includes("FULL: ${{ github.event_name == 'workflow_dispatch' }}"), 'native builds the plugins by hand');
+});
+test('the archives a plugin release holds are the ones CI packages', () => {
+  const sh = read('tools/package-plugins.sh');
+  for (const f of Object.values(ASSETS)) assert.ok(downloadLinks().includes(`${LATEST}${f}`), `the downloads link ${f}`);
   assert.ok(read('.github/workflows/native.yml').includes('tools/package-plugins.sh ${{ matrix.preset }}'), 'native.yml packages the plugins');
   assert.ok(read('.github/workflows/release-plugins.yml').includes('plugin-release.mjs --files'), 'release-plugins.yml checks every archive');
   // the script names its archives Forte-<id>-<system> and Forte-plugins-<system>, as shared/plugins.js does
@@ -465,20 +490,19 @@ test('the release\'s archives are the ones CI packages and the pages link to', (
   ]);
   assert.ok(sh.includes('pack "Forte-$id-$f"') && sh.includes('pack "Forte-plugins-$f"'), 'package-plugins.sh packs each format alone');
   for (const [, , formats] of SYSTEMS) for (const f of formats) assert.ok(new RegExp(`\\) formats=\\([^)]*\\b${f}\\b`).test(sh), `package-plugins.sh packs ${f}`);
-  assert.ok(read('landing.js').includes("downloadLinks()"), 'All Plugins offers each format alone');
-  // and the Forte app alone, Forte-app-<system>, offered beside every instrument's (not on an instrument's page)
+  // and the Forte app alone, Forte-app-<system>, beside every instrument's (not with one instrument's)
   assert.deepEqual(downloads().map((d) => d.app.file), ['Forte-app-macos.zip', 'Forte-app-windows.zip', 'Forte-app-linux.tar.gz']);
-  assert.ok(downloads('gongs').every((d) => d.app === null), 'an instrument\'s page offers no Forte app');
+  assert.ok(downloads('gongs').every((d) => d.app === null), 'an instrument\'s own downloads have no Forte app');
   assert.ok(sh.includes('pack Forte-app "Forte app" app Forte'), 'package-plugins.sh packs the Forte app alone');
   // and what installs itself, beside every instrument's: Windows' installer, Linux's .deb and .rpm
   assert.deepEqual(downloads().map((d) => d.packages.map((k) => k.file)), [[], ['Forte-plugins-windows-setup.exe'], ['Forte-plugins-linux.deb', 'Forte-plugins-linux.rpm']]);
-  assert.ok(downloads('gongs').every((d) => d.packages.length === 0), 'an instrument\'s page offers no installer or package');
-  assert.ok(downloadLinks().includes(`${LATEST}Forte-plugins-windows-setup.exe`) && downloadLinks().includes(`${LATEST}Forte-plugins-linux.deb`), 'All Plugins links the installer and the packages');
+  assert.ok(downloads('gongs').every((d) => d.packages.length === 0), 'an instrument\'s own downloads have no installer or package');
+  assert.ok(downloadLinks().includes(`${LATEST}Forte-plugins-windows-setup.exe`) && downloadLinks().includes(`${LATEST}Forte-plugins-linux.deb`), 'the downloads link the installer and the packages');
   assert.ok(sh.includes('node tools/windows-installer.mjs "Forte plugins"') && sh.includes('tools/package-linux.sh "$root/Forte-plugins/Forte plugins"'), 'package-plugins.sh makes the installer and the packages');
   const linux = read('tools/package-linux.sh');
   for (const f of ['Forte-plugins-linux.deb', 'Forte-plugins-linux.rpm']) assert.ok(linux.includes(`$out/${f}`), `package-linux.sh writes ${f}`);
   const iss = installerScript('Forte plugins');
-  assert.ok(iss.includes(`OutputBaseFilename=${SETUP}`) && `${SETUP}.exe` === archive(null, 'windows-setup.exe'), 'the installer is named as All Plugins links it');
+  assert.ok(iss.includes(`OutputBaseFilename=${SETUP}`) && `${SETUP}.exe` === archive(null, 'windows-setup.exe'), 'the installer is named as the downloads link it');
   assert.ok(iss.includes(`AppId=${APP_ID.replace('{', '{{')}`), 'the installer keeps its AppId, so a newer one upgrades');
   for (const i of withPlugins()) for (const line of [`Name: "instruments\\${i.id}"; Description: "${i.name}"`, `"Forte plugins\\${fileName(i.name)}.vst3\\*"`, `"Forte plugins\\${fileName(i.name)}.clap"`, `"Forte plugins\\${fileName(i.name)}.exe"`])
     assert.ok(iss.includes(line), `the installer has ${line}`);
@@ -541,11 +565,6 @@ test('the downloads install and verify themselves (make install, make verify, ma
     assert.ok(!has(join(t, 'home/.local/bin/Gong Keyboard')), 'uninstalled');
   } finally { rmSync(t, { recursive: true, force: true }); }
 });
-test('each instrument with plugins offers them on its page (its Plugin dialog, shared/notes.js)', () => {
-  const js = read('shared/notes.js');
-  assert.ok(js.includes('downloadLinks(inst.id)') && js.includes("'#plugin'"), 'notes.js lists the downloads and opens at #plugin');
-  for (const i of withPlugins()) assert.ok(read(`${i.id}/index.html`).includes('../shared/nav.js'), `${i.id} loads nav.js (and notes.js)`);
-});
 test('the downloads say which plugin release they are, read back from its notes (the site goes live first)', () => {
   const rel = parseRelease({ tag_name: 'plugins-v1.2.3', html_url: 'https://github.com/jdthaler/forte/releases/tag/plugins-v1.2.3', body: notes() });
   assert.equal(rel.forte, FORTE_VERSION, 'the notes name the Forte version');
@@ -559,8 +578,6 @@ test('the downloads say which plugin release they are, read back from its notes 
   assert.ok(releaseLine(old, a).ok && releaseLine(old, a).html.includes(`This page is ${a.version}`), 'an older version');
   assert.ok(!releaseLine(old, b).ok && releaseLine(old, b).html.includes('No plugin of'), 'not released yet: no downloads');
   assert.ok(releaseLine(old).html.includes(`The site is Forte ${FORTE_VERSION}`), 'every instrument: an older Forte');
-  for (const f of ['shared/notes.js', 'landing.js']) assert.ok(read(f).includes('releaseLine('), `${f} shows the release`);
-  assert.ok(read('index.html').includes('forte-plugin-rel'), 'All Plugins has the release line');
 });
 
 console.log('credits');
@@ -597,23 +614,36 @@ test('instrument pages keep their presets in the controls, for the header to tak
     assert.ok(html.includes('id="reset"'), `${i.id}: #reset`);
   }
 });
-test('instrument pages mark one or two views for Perform (data-perform)', () => {
+test('every view is a picture: tables and lists of numbers wait behind its ⓘ (.details)', () => {
+  for (const i of [...ready, { id: 'docs/template' }]) {
+    const html = read(`${i.id}/index.html`), views = html.slice(html.indexOf('id="views"'), html.indexOf('</main>'));
+    for (const card of views.split(/(?=<div class="card")/).slice(1)) {
+      if (/^<div class="card"[^>]*data-control/.test(card)) continue;
+      const name = card.match(/data-view="([^"]*)"/)?.[1] ?? card.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+      assert.match(card, /<canvas/, `${i.id}: the view "${name}" has no picture: put it in the .details of the view it describes`);
+      const at = card.indexOf('<div class="details">'), shown = at < 0 ? card : card.slice(0, at);
+      assert.doesNotMatch(shown, /<(table|dl)\b|class="readout"/, `${i.id}: the view "${name}" shows numbers under its picture: put them in a .details, last in the card`);
+    }
+  }
+});
+
+test('instrument pages mark the one or two views that are on at first (data-perform)', () => {
   for (const i of [...ready, { id: 'docs/template' }]) {
     const n = (read(`${i.id}/index.html`).match(/<div class="card"[^>]* data-perform[\s>]/g) || []).length;
     assert.ok(n >= 1 && n <= 2, `${i.id}: ${n} views marked data-perform`);
   }
 });
-test('a control surface (data-control) is a control, not a view: never marked for Perform', () => {
+test('a control surface (data-control) is a control, not a view: never marked data-perform', () => {
   for (const i of ready) {
     for (const m of read(`${i.id}/index.html`).matchAll(/<div class="card"([^>]*)>/g)) {
       assert.ok(!(m[1].includes('data-control') && m[1].includes('data-perform')), `${i.id}: a card is both`);
     }
   }
 });
-test('the landing page has the category tabs, the instrument list and the About, All Plugins and Credits overlays', () => {
+test('the landing page has the category tabs, the instrument list and the About and Credits overlays', () => {
   const html = read('index.html');
-  for (const id of ['cats', 'instruments', 'about', 'plugins', 'credits']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
-  for (const id of ['about', 'plugins', 'credits']) {
+  for (const id of ['cats', 'instruments', 'about', 'credits']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
+  for (const id of ['about', 'credits']) {
     assert.ok(new RegExp(`<dialog[^>]* id="${id}"`).test(html), `#${id} is a dialog`);
     assert.ok(html.includes(`data-sheet="${id}"`), `a button opens #${id}`);
   }
@@ -663,7 +693,7 @@ console.log('descriptors');
 // instruments whose physics stops short of A0–C8 (each README says why)
 const RANGE_LIMITS = {
   bubbles: [57, 108], // below A3 a bubble would be over 3 cm across: a spherical cap, not the breathing sphere the model rings
-  carillon: [41, 108], // below F2 a bell would outweigh the largest carillon bourdons ever cast (about 20 t)
+  carillon: [41, 108], // C3's bell is as heavy as the largest carillon bourdon ever cast (19 t); F2's is three times that
   windharp: [21, 100], // above E7 no string sheds at its note in the reference wind (Re below 47)
   springs: [21, 96], // above C7 the spring's F_C is far above hearing: a few nearly harmonic modes, no chirp
   bowed: [21, 98], // above D7 the string, at C6's stress, no longer settles into Helmholtz motion at the voiced touch
@@ -678,6 +708,14 @@ for (const { id, dir } of described) {
     assert.equal(I.id, id);
     const params = new Map(I.groups.flatMap((g) => g.params).map((p) => [p.id, p]));
     assert.ok(params.size && Array.isArray(I.presets), 'groups and presets');
+    // the eight presets its menu opens on (shared/dropdown.js), and its README's Where to start, in the same order
+    if (id !== 'template') {
+      assert.ok(I.picks?.length === 8 && new Set(I.picks).size === 8, 'picks: eight presets, each once');
+      for (const n of I.picks) assert.equal(I.presets.filter((p) => p.name === n).length, 1, `picks: "${n}" is one of its presets`);
+      const straight = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      const start = read(`${dir}/README.md`).split('\n## Where to start\n')[1]?.split('\n## ')[0] ?? '';
+      assert.deepEqual([...start.matchAll(/^\| (.+?) \| .+\|$/gm)].map((m) => m[1]).slice(1), I.picks.map(straight), 'README, Where to start: its table is the picks');
+    }
     const [lo, hi] = I.range;
     assert.ok(Number.isInteger(lo) && Number.isInteger(hi) && lo >= 0 && hi <= 127 && lo < hi, `range ${I.range}`);
     // an 88-key keyboard plays every key, unless the physics stops short (said in RANGE_LIMITS)
@@ -735,13 +773,31 @@ for (const i of ready) {
     assert.ok(perform.some((p) => p.id === 'volume'), 'volume');
     for (const p of perform) assert.equal(p.perform, true, p.id);
   });
-  // the page's strip above the keys keeps to what matters mid-phrase: volume, the computer keys'
-  // velocity, a pedal
-  test(`${i.name}: the strip above the keys (strip: true) is volume and at most two more, all performance controls`, () => {
+  // the page's strip above the keys keeps to what matters mid-phrase: the computer keys' velocity, a
+  // pedal. The volume is with the controls, the first of them
+  test(`${i.name}: the strip above the keys (strip: true) is at most two controls, all performance controls, and not the volume`, () => {
     const strip = mod.GROUPS.flatMap((g) => g.params).filter((p) => p.strip);
-    assert.ok(strip.some((p) => p.id === 'volume'), 'volume');
-    assert.ok(strip.length <= 3, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
+    assert.ok(!strip.some((p) => p.id === 'volume'), 'volume');
+    assert.ok(strip.length <= 2, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
+  });
+  // how many controls the page shows (shared/layout.js): Minimal, which it opens on, about a row of them (what is on
+  // the real instrument, then its own physics); Basic, the next few, about another row
+  test(`${i.name}: main names Minimal's controls, a row of them, and basic those Basic adds, each once, none every instrument has or already above the keys`, () => {
+    const all = new Map(mod.GROUPS.flatMap((g) => g.params.map((p) => [p.id, { ...p, group: g.title }])));
+    const { main = [], basic = [] } = INSTRUMENT, bank = new Set(mod.GROUPS.filter((g) => g.bank).flatMap((g) => g.params.map((p) => p.id)));
+    // as the page opens, and drawn as sliders and menus do (six fit a row beside the volume at 1440 px): not
+    // those drawn as the instrument has them, which stand together, nor a bank
+    const row = (ids) => ids.filter((id) => { const p = all.get(id); return !p?.face && !bank.has(id) && (!p?.showIf || p.showIf(mod.DEFAULTS)); }).length;
+    assert.ok(main.length >= 1 && row(main) <= 5, `${row(main)} sliders and menus in Minimal's row, with the volume`);
+    assert.ok(basic.length >= 1 && row(basic) >= 1 && row([...main, ...basic]) <= 11, `${row([...main, ...basic])} sliders and menus in Basic's two rows, with the volume`);
+    assert.equal(new Set([...main, ...basic]).size, main.length + basic.length, 'one is there twice');
+    for (const id of [...main, ...basic]) {
+      const p = all.get(id);
+      assert.ok(p, `${id} is not a control`);
+      assert.ok(!p.strip, `${id} is above the keys already`);
+      assert.ok(!['Output', 'Tuning', 'Expression'].includes(p.group), `${id} is in ${p.group}, which every instrument has`);
+    }
   });
   test(`${i.name}: a note's own slide starts from its control's value, or is added to it by the engine (2d CFTs alone)`, () => {
     const s = slideOf(INSTRUMENT), p = s && INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === s.param);

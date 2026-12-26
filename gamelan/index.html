@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="gamelan">
+<body data-instrument="gamelan" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,25 +58,25 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The gamelan">
-          <div class="card-head"><h2>The gamelan</h2><span class="muted" id="gamelan-read"></span></div>
+          <div class="card-head"><h2>The gamelan</h2><span class="plain-line">twins, tuned slightly apart</span><span class="muted" id="gamelan-read"></span></div>
           <canvas id="gamelan"></canvas>
           <div class="caption">The struck key’s octave of the instrument: pélog’s seven bars over sléndro’s five (or twelve in a row), over their tubes on a gangsa, or the kettles and gongs with their bosses. Each glows as it rings; a pair’s two partners swell and fade together at the beat. Press a key here to play it.</div>
         </div>
         <div class="card" data-perform data-view="Ombak">
-          <div class="card-head"><h2>Ombak: the pair’s beat</h2><span class="muted" id="ombak-read">strike a key</span></div>
+          <div class="card-head"><h2>Ombak: the pair’s beat</h2><span class="plain-line">two notes make a wave</span><span class="muted" id="ombak-read">strike a key</span></div>
           <canvas id="ombak"></canvas>
           <div class="caption">Left: the two partners’ notes as arrows, turning against each other at the beat; their sum, what you hear, swells when they line up and vanishes when they oppose. Right: the struck key’s level over the last three seconds, the beat riding on its decay.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Mode shapes">
-          <div class="card-head"><h2>Mode shapes and the strike</h2></div>
+          <div class="card-head"><h2>Mode shapes and the strike</h2><span class="plain-line">how a bar bends</span></div>
           <canvas id="shapes"></canvas>
-          <div class="caption">A bar’s first bending modes along its length and its first twisting mode, and where the mallet lands (dashed): on a node a mode stays silent. A gong’s modes from above, their nodal circles and diameters, the boss at the centre and the beater’s spot. Drag the ring to strike elsewhere.</div>
-        </div>
-        <div class="card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
+          <div class="caption">A bar’s first bending modes along its length and its first twisting mode, where the cords or pegs hold it (the two lines, at the note’s own nodes) and where the mallet lands (dashed): on a node a mode stays silent. A gong’s modes from above, their nodal circles and diameters, the boss at the centre and the beater’s spot. Drag the ring to strike elsewhere.</div>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the struck key’s modes</span></div>
@@ -85,7 +86,7 @@
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">The overtones die within a second and the note hums on. A pair’s note pulses at the beat; a gong ageng’s line near twice its note throbs slowly, its own ombak.</div>
+          <div class="caption">The overtones die first, C4’s in a second or two, and the note hums on. A pair’s note pulses at the beat; a gong ageng’s line near twice its note throbs slowly, its own ombak.</div>
         </div>
       </div>
     </section>

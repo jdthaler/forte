@@ -9,7 +9,7 @@ export const TOUR = tour('telharmonium', [
     play: [run('C4 E4 G4 C5', { step: 0.8, dur: 0.75 }), chord('C4 E4 G4', { at: 3.4, dur: 3 })],
     text: `Cahill’s Telharmonium (1906) made every note with an **alternator**: a toothed steel rotor turning past a coil. An alternator with T teeth on a shaft turning Ω times a second gives T·Ω hertz, a nearly pure sine.
 
-Each of the twelve pitch classes had its own steel shaft, all geared to one motor. Watch the Pitch-shafts view: each key you hear lights the alternator it uses on its shaft.`,
+Each of the twelve pitch classes had its own steel shaft, all geared to one motor. Cahill’s patent gives the gears: 89 teeth to 84 for a semitone, 88 to 74 for a minor third, 181 to 128 for a tritone, which put all twelve notes within a quarter of a cent of equal temperament. Watch the Pitch-shafts view: each key you hear lights the alternator it uses on its shaft.`,
   },
   {
     title: 'Harmonics drawn like organ stops',
@@ -30,7 +30,7 @@ Listen to the held G4 grow quieter as each note joins it, and watch its bars dro
   },
   {
     title: 'The thump of a relay',
-    views: ['Spectrogram', 'Key and shaft'],
+    views: ['Spectrogram', 'Pitch-shafts'],
     play: [run('C3 E3 G3 C4', { step: 0.6, dur: 0.25, vel: 0.9 }), { at: 2.6, set: { tau: 25, contact: 0 } }, run('C3 E3 G3 C4', { at: 2.8, step: 0.6, dur: 0.25, vel: 0.9 })],
     text: `A sine switched into a winding’s resistance and inductance leaves an **offset** that dies away as e^(−t/τ), τ = L/R, as big as the wave was at the instant the relay closed. Listeners heard every note begin with a little puff.
 
@@ -55,12 +55,12 @@ Listen to the held C5 bend down when the chord comes in. The Pitch-shafts view s
 The same phrase in the hall, then 25 km down a city cable, mostly R and C, which dulls the highs, then 160 km of open wire on poles, which keeps them. Watch the dashed line in the Line and receiver view.`,
   },
   {
-    title: 'The receiver: a growl and a phantom bass',
+    title: 'A bass that isn’t there, and a growl',
     views: ['Line and receiver', 'Spectrum'],
     preset: 'No ground tone: the ear supplies it (Hope-Jones)',
     play: [run('C2 C2 G2 F2 E2 D2 B1 C2', { step: 0.7, dur: 0.62, vel: 0.9 }), { at: 5.7, set: { magnet: 2000 } }, run('C2 G2 C2', { at: 5.8, step: 0.7, dur: 0.62, vel: 0.9 })],
-    text: `The receiver is a magnet pulling an iron diaphragm with the **square** of the flux, so the music adds its own square: sum and difference tones. Here the buses carry no ground tone, only harmonics 2 to 8, yet a bass sounds, the "phantom low note" the organ builder Hope-Jones heard.
+    text: `The receiver is a magnet pulling an iron diaphragm with the **square** of the flux, so the music adds its own square: sum and difference tones, a growl. Here the buses carry no ground tone, only harmonics 2 to 6 and the 8th, yet you hear a bass, the "phantom low note" the organ builder Hope-Jones heard. **Your ear supplies it**: the receiver makes only a trace of it.
 
-Then a strong magnet keeps the receiver linear, and the ground tone is weaker. A paper horn in front resonates on every c/2L.`,
+Then a strong magnet keeps the receiver linear. The bass is still there, and the growl is gone: look at harmonics 5, 6 and 7 in the Spectrum view.`,
   },
 ]);

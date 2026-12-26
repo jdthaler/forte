@@ -9,16 +9,16 @@ eB / 2πγm, tells its energy to a few parts in a million, and the experiment
 reads the energy off the frequency: Cyclotron Radiation Emission Spectroscopy
 (CRES), proposed by Monreal and Formaggio in 2009 and first heard by Project 8
 in 2015. Here every key is a CRES cell holding one electron. The 26 GHz is
-moved down to the key's note, every frequency by the same factor, but **time is
-not touched**: everything the electron does happens when it would in the real
-trap. As it radiates it loses energy, its relativistic mass falls and its note
-**chirps upward**, about 21 cents in the first second, while it fades. It
+moved down to the key's note, and every other frequency by the same factor, but
+the electron's **cooling, collisions and escape keep their real time**. As it
+radiates it loses energy, its relativistic mass falls and its note
+**chirps upward**, about 18 cents in the first second, while it fades. It
 **bounces** along the field in the bottle, and the bounce's Doppler shift is a
-vibrato. A collision with the **gas** left in the trap nudges it, or knocks it
-out, and the note stops. And if nothing knocks it out, its own radiation
-narrows its pitch angle until the bottle can no longer hold it, a few seconds
-in. Nothing is sampled: the radiation reaction is Landau and Lifshitz's in
-closed form, the radiation is Larmor's and Schott's, and the tests check them,
+slow vibrato. A collision with the **gas** left in the trap nudges it, or knocks
+it out, and the note stops. And if nothing knocks it out, its own radiation
+narrows its pitch angle until the bottle can no longer hold it, some ten
+seconds in. Nothing is sampled: the radiation reaction is Landau and Lifshitz's
+in closed form, the radiation is Larmor's and Schott's, and the tests check them,
 with the electron's frequency matching Project 8's measured krypton line to a
 part in ten million.
 
@@ -33,6 +33,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/project8/>
 | `Space` | keep the traps closed after the keys come up |
 | MIDI | notes, velocity, sustain pedal (CC64), **mod wheel = gas pressure**, **pitch bend = the magnetic field** (±2 semitones), MPE (each key's own field and gas) |
 | Touch | as the keys |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Krypton-83m in a Phase II trap | one electron circling in a magnet: as it radiates, its note climbs. Hold a key |
+| Tritium: each electron sharp by its neutrino's energy | electrons from tritium: each comes out at a pitch of its own |
+| Tritium events: blips, each at its own pitch | the same with more gas in the trap: short blips, each cut off by a collision |
+| Antenna ring: the harmonics | a ring of antennas instead of a pipe: now the harmonics are heard too |
+| Breathy flute: a slow electron in the hiss | a slow electron half lost in the hiss: a breathy flute |
+| A deep trap: wide bounces, deep vibrato | a deep trap: the electron swings widely, and the note has vibrato |
+| Riser: a chord that climbs for six seconds | hold a chord: it climbs for six seconds and stays in tune with itself |
+| Relativistic: 300 keV electrons | electrons at more than three quarters of the speed of light: a buzz that climbs most of an octave |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -51,10 +68,11 @@ is 3.3 cents higher. That is the whole method: the frequency is the energy.
 **The keyboard's scale.** Each key's trap is the same; its note is the
 reference electron's starting frequency (the krypton line, or for tritium the
 endpoint, or the energy you choose), divided down onto the key. Every other
-frequency in the sound, the harmonics and the bounce's sidebands, is divided
-by the same factor, so the sound is the real spectrum, moved. Times are left
-alone: the chirp, the bounce's effects on the pitch, the collisions and the
-escape run at their real speed.
+frequency in the sound, the harmonics and the bounce with its sidebands, is
+divided by the same factor, so the sound is the real spectrum, moved: a bounce
+of 61 MHz is heard once a second at A4. The slow events keep their real time:
+the cooling, and with it the chirp and the fading, the collisions and the
+escape.
 
 ### 2. Radiation, and the chirp
 
@@ -72,11 +90,12 @@ classical electron radius. The energy drains out in a few times τ (2.80 s in
 
 which for the krypton line at 89.5° in 0.959 T is 317 MHz a second. Project 8
 measured 352 ± 55 MHz/s (mean and spread) in its Phase II waveguide, which
-radiates a little more than free space does. On the keyboard that is 21 cents in
-the first second, slowing as the energy falls, towards a ceiling: the note an
-electron at rest would sound, γ times the start, 60 cents up from 17.8 keV.
-The radiated field, and so the note's amplitude, goes as γβ⊥, so it fades as
-it climbs: the energy e-folds in τ and the amplitude in 2τ.
+radiates a little more than free space does. On the keyboard that is 21 cents a
+second at the start and 18 cents over the first second, slowing as the energy
+falls, towards a ceiling: the note an electron at rest would sound, γ times the
+start, 60 cents up from 17.8 keV. The radiated field falls with the electron's
+speed, so the note fades as it climbs: at these speeds the energy e-folds in τ
+and the amplitude in 2τ.
 
 **The radiation reaction exactly.** In a uniform field, Landau and Lifshitz's
 radiation reaction leaves the velocity along the field alone, so in the frame
@@ -85,8 +104,9 @@ dγ′/dt′ = −(γ′² − 1) / 2τ, which is solved by
 
   γ′ = coth(t′ / 2τ + const),  γ = γ∥ γ′,  t′ = t / γ∥
 
-The engine follows that closed form; the tests integrate the Larmor loss
-directly and compare.
+The engine follows that closed form, and in the bottle shares the energy left
+between the circling and the bounce as section 3 says; the tests integrate the
+Larmor loss directly and compare.
 
 ### 3. The trap
 
@@ -104,33 +124,51 @@ so the bounce is exactly harmonic:
 
   z = L cot θ sin ψ,  f_a = v⊥ / 2πL
 
-123 MHz in Phase II's proportions (**Trap length** L = 10 cm), 1/211 of the
-cyclotron frequency: on the keyboard, 2.1 Hz at A4. The electron sees more
+61 MHz for **Trap length** L = 20 cm, 1/422 of the cyclotron frequency: on the
+keyboard, 1.04 Hz at A4. Phase II's four deep traps were 20 to 27 cm by this
+measure, bouncing at 46 to 60 MHz: Project 8 gives the pitch angles, 89.30° to
+89.47°, at which the modulation index h of section 4 is 1. The electron sees more
 field away from the centre, f (1 + cot²θ sin²ψ): a mean of B₀ (1 + cot²θ / 2),
 which makes an electron that bounces further a little sharp (less than half a
 cent here), and a wobble at twice the bounce. The tests integrate the bounce
 from the mirror force and check both.
 
-**Radiating out.** Radiation takes p⊥ and leaves the velocity along the field,
-so the pitch angle closes, tan θ ∝ e^(−t/2τ): the bounce widens (its vibrato
-deepens and its pitch creeps up) until the electron reaches the walls and
-leaves. With cos θ uniform at the start, that takes a time that is
-exponentially distributed with mean 2τ, 5.6 s, whatever the depth.
+**Radiating out.** Radiation takes the momentum p⊥ across the field and, where
+the electron is, leaves its velocity along the field alone. But as p⊥ falls, so
+does the hill μB that the electron climbs at each end. The bounce is a spring
+that slowly weakens, z″ = −(v⊥ / L)² z, and such a swing keeps its action
+ω_a z²_max. So the bounce slows as v⊥ and widens as 1/√v⊥:
+
+  cot θ = z_max / L ∝ β⊥^(−1/2),  tan θ ∝ e^(−t/4τ) at small speeds
+
+The pitch creeps up with the mean field, and the vibrato slows, until the
+electron reaches the walls and leaves. With cos θ uniform at the start, that
+takes a time that is exponentially distributed with mean 4τ, 11 s, whatever the
+depth. The tests integrate the weakening spring, with the Larmor loss, and
+compare; a full orbit (the Lorentz force and Landau and Lifshitz's reaction in
+three dimensions), run once beside them, widened as this says to a part in a
+thousand.
 
 ### 4. The receiver
 
 * **Waveguide** (Phase II): a copper pipe 10.03 mm across along the field,
   whose TE₁₁ mode (cutoff 1.8412 c / 2πa = 17.5 GHz) carries the cyclotron
-  frequency alone. As the electron bounces, the wave it launches up the guide
-  is Doppler-shifted by its axial velocity: a phase modulation of index
+  frequency alone, with an amplitude that goes as β⊥, the electron's velocity
+  across the guide. Below the cutoff the wave dies away along the guide, over
+  the 10 cm to the cell's end, so an electron that circles more slowly is
+  silent until it has cooled: 300 keV at 0.959 T starts at 16.9 GHz and is
+  heard after 0.2 s; at 0.75 T, after 4 s. As the electron bounces, the wave it
+  launches up the guide is Doppler-shifted by its axial velocity: a phase modulation of index
 
   h = k_g z_max = (2π f / v_φ) L cot θ = βc f cos θ / v_φ f_a
 
   Project 8's own expression, with v_φ the guide's phase velocity. At the
-  walls h = 0.92 here: Project 8 kept h below about 1 so the carrier, which
-  holds J₀(h)² of the power, stays visible. On the keyboard the sidebands are a
-  vibrato at the bounce frequency, h f_a deep: a few cents, deeper for
-  electrons near the walls and as each one cools.
+  walls h = 1.83 here. Phase II's traps held electrons up to h of about 2.3, and
+  saw those below about 1, whose carrier, J₀(h)² of the power, stands out of
+  the noise. On the keyboard the sidebands are a vibrato at the bounce
+  frequency, h f_a deep: v∥ / v_φ of the note, whatever the trap's length. That
+  is up to 7 cents here, deeper for electrons that swing nearer the walls. As
+  one cools its vibrato slows, and grows a little shallower, as √β⊥.
 * **Antenna ring**: antennas around the trap that see the electron side-on, as
   Project 8's later free-space designs do. A relativistic electron's orbit
   seen edge-on is not a sine but a pulse train, with harmonics whose fields
@@ -140,8 +178,9 @@ exponentially distributed with mean 2τ, 5.6 s, whatever the depth.
 
   at 17.8 keV the second is 6 dB under the fundamental and the third 13 dB;
   at 300 keV they fall off slowly. They fade faster than the fundamental as the
-  electron cools, so the note grows purer as it rises. Seen side-on there is
-  no first-order Doppler shift, so no vibrato, only the field's wobble. The
+  electron cools, so the note grows purer as it rises. (Whatever the energy, the
+  engine sets the level so that a note's pulses start equally tall.) Seen
+  side-on there is no first-order Doppler shift, so no vibrato, only the field's wobble. The
   tests check Schott's powers, summed over all directions and harmonics,
   against Larmor's total, and their small-β limit against Landau and Lifshitz.
 * **Receiver noise**: the amplifier's thermal noise in the key's channel, a
@@ -161,8 +200,8 @@ elastic collisions a tenth as likely (as Project 8 found), scaled as 1/β² at
 other energies (Bethe's leading term), and the gas at the Phase II cell's 85 K.
 At 10⁻¹⁰ mbar (**Gas pressure**, the mod wheel) that is one every 3.9 s; at
 Phase II's 2 × 10⁻⁶ mbar one every 0.2 ms (Project 8 measured 0.15 to 0.19 ms),
-so each note is a blip. All the way down, **Gas pressure** is a perfect vacuum:
-no gas, no collisions (at 10⁻¹¹ mbar there would still be one every 40 s or so,
+so each electron is gone in about a millisecond, and its note is a click. All
+the way down, **Gas pressure** is a perfect vacuum: no gas, no collisions (at 10⁻¹¹ mbar there would still be one every 40 s or so,
 enough to nudge one note in a few).
 
 * **Inelastic** (most): the molecule is excited or ionised. The electron loses
@@ -177,7 +216,8 @@ enough to nudge one note in a few).
 ### 6. The sources
 
 * **Krypton-83m** (the default): every electron at the K line's 17.824 keV,
-  each note on its key.
+  each note on its key. (Krypton-83m has other lines, near 30 and 32 keV, which
+  this leaves out.)
 * **Tritium β decay**: each electron's energy drawn from the β spectrum
 
   dN/dK ∝ F(Z = 2, E) p E (E₀ − K)²
@@ -190,8 +230,9 @@ enough to nudge one note in a few).
   electron at least m c² below the endpoint: with today's limits (under an eV)
   that is a few thousandths of a cent, which is why Project 8 counts electrons
   for months.
-* **One energy**: from 1 to 300 keV. Faster electrons are louder and brighter
-  and climb further as they cool (8 semitones from 300 keV).
+* **One energy**: from 1 to 300 keV. Faster electrons climb further as they cool
+  (8 semitones from 300 keV) and, in the antenna ring, are brighter. They are no
+  louder: the level is set for each energy.
 
 ### 7. Playing
 
@@ -208,15 +249,15 @@ the electron cools faster in a stronger one (τ ∝ B⁻²).
 * **The chirp.** Hold a key: the note climbs, quickly at first, slowing, and
   fades as it goes. Hold a chord: every note climbs by the same ratio, so the
   chord stays in tune with itself.
-* **The escape.** With no gas, each note stops on its own, after a few seconds
+* **The escape.** With no gas, each note stops on its own, after some seconds
   that differ from note to note: its pitch angle has closed until the bottle
   could not hold it. Watch the trap view: its bounce widens first.
 * **The vibrato.** The waveguide's Doppler shift: some electrons wobble, some
-  hardly (their pitch angle), and every note's wobble deepens as it cools. A
+  hardly (their pitch angle), and every note's wobble slows as it cools. A
   deeper trap (**Trap depth**) holds wider bounces and deeper vibrato; a longer
   one (**Trap length**) slows it.
 * **The gas.** Turn the mod wheel up: notes end sooner, until at Phase II's
-  pressure each is a pitched blip, and in the receiver view the tracks break
+  pressure each is a click, and in the receiver view the tracks break
   up into the short, stepped segments of Project 8's spectrograms.
 * **Tritium.** Each electron its own pitch, sharp of the key by the energy its
   antineutrino took; the energies view fills in the β spectrum.
@@ -232,7 +273,7 @@ project8/src/project8-instrument.js       the descriptor: everything but the pag
 project8/src/project8-main.js             page wiring and views
 project8/src/project8-wasm.js             the engine and model, the C++ as WebAssembly (project8/wasm/project8.wasm)
 native/instruments/project8/              the physics in C++: model, engine, reference (plugins and WebAssembly)
-test/project8-tests.mjs                   node test/project8-tests.mjs (25 tests, about 2 s)
+test/project8-tests.mjs                   node test/project8-tests.mjs (28 tests, a few seconds)
 tools/render-project8.mjs                 node tools/render-project8.mjs → examples/project8/
 ```
 
@@ -240,15 +281,17 @@ tools/render-project8.mjs                 node tools/render-project8.mjs → exa
 
 * **The scale.** Only frequencies are scaled, so the real time-bandwidth of a
   measurement is not kept: the receiver's noise is a level you choose, not the
-  real signal-to-noise, and the vibrato's rate scales with the note (f/211).
+  real signal-to-noise, and the vibrato's rate scales with the note (f/422).
 * **Free-space radiation.** The power is the free-space Larmor power; a real
   waveguide or cavity changes it by tens of percent (Project 8's measured
   chirp is 10 % above this one). The waveguide's coupling to the electron does
-  not depend on where in the guide it sits, and the guide carries the wave one
-  way only.
+  not depend on where in the guide it sits, nor on the frequency above the
+  cutoff (the mode's impedance rises near it), and the guide carries the wave one
+  way only. A pitch bend below the cutoff does not silence a note.
 * **An ideal bottle.** The field is exactly harmonic along the axis and
   uniform across it, and the bounce and the cooling use the centre's values
-  (the field changes by less than a part in a thousand over the bounce). The
+  (the field changes by less than a part in a thousand over the bounce), the
+  cooling averaged over the hundreds of millions of bounces an electron makes. The
   electron's guiding centre sits on the axis.
 * **The collisions** are simplified: half excite (12.6 eV), half ionise (15.4
   eV and the freed electron's share, drawn as 1/(w + 15.4 eV)²); inelastic
@@ -261,7 +304,7 @@ tools/render-project8.mjs                 node tools/render-project8.mjs → exa
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what plays
+The Quality setting (behind CPU and Latency in the top bar) trims what plays
 at once: 16 electrons at Medium and 10 at Low, against 48 at High (the quietest
 let-go one fading first), and the antenna ring's harmonics, 6 at Medium and 3
 at Low against up to 12. A single note with the waveguide sounds the same at
@@ -291,6 +334,11 @@ every setting.
   [doi:10.1103/PhysRevC.109.035503](https://doi.org/10.1103/PhysRevC.109.035503):
   Phase II's field, traps, waveguide, krypton line, chirp, collision times
   and modulation index, the numbers this instrument is built from.
+* A. Ashtari Esfahani et al. (Project 8), "Electron radiated power in cyclotron
+  radiation emission spectroscopy experiments", *Phys. Rev. C* 99, 055501
+  (2019),
+  [doi:10.1103/PhysRevC.99.055501](https://doi.org/10.1103/PhysRevC.99.055501):
+  what a waveguide's mode collects from the electron, ∝ β⊥² (its equation 42).
 
 **The physics**
 

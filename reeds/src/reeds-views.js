@@ -1,11 +1,10 @@
 // reeds-views.js — the slow-motion reed and slot, and the pickup's C(y).
 
 import { fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { capAt, SLOT_GEOM, PICKUP } from './reeds-data.js';
 import { makeSlot, placeReed, relax } from './slot-field.js';
-
-const mmFmt = (v) => `${v.toFixed(2)} mm`;
 
 // ---------------------------------------------------------------------------
 // Side view of the reed, hammer and comb, and the slot end-on with its field.
@@ -14,6 +13,7 @@ export class MotionView {
     this.shell = shell; this.hands = handles(shell, canvas);
     this.cv = canvas; this.D = null; this.yNow = null; this.slot = null; this.img = null;
     this.t0 = performance.now();
+    this.tools = viewTools(canvas, { pace: { label: 'One cycle takes', options: { s1: '1.3 s', s4: '4 s', s12: '12 s' } } });
     animate(() => this.draw(), canvas);
   }
 
@@ -38,7 +38,7 @@ export class MotionView {
   setGap(gapMM) {
     if (this.slot && this.slot.gapMM === gapMM) return;
     const dx = 0.05e-3, g = Math.max(dx, Math.round((gapMM * 1e-3) / dx) * dx);
-    this.slot = makeSlot({ ...SLOT_GEOM, g, tooth: 2.6e-3, H: 2.6e-3 }, dx);
+    this.slot = makeSlot({ ...SLOT_GEOM, g, tooth: 2.6e-3, H: 4e-3 }, dx);
     this.slot.gapMM = gapMM;
     this.img = null;
   }
@@ -50,14 +50,14 @@ export class MotionView {
     this.hands.begin(ctx);
     const D = this.D, muted = css('--muted');
     if (!D) {
-      ctx.fillStyle = muted; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Play a note to see the reed swing through the pickup', w / 2, h / 2);
+      say(ctx, { basic: 'play a note to see it move', advanced: 'Play a note to see the reed swing through the pickup' }, w / 2, h / 2, { align: 'center', color: muted });
       return;
     }
     const { trace, model, P, xs, phi, nx, f0 } = D, info = model.info, N = trace.N;
-    // slow motion: one period of the fundamental takes ~1.3 s; loop the recorded frames
-    const span = trace.nFrames / trace.fs2, wall = span * f0 * 1.3 + 0.8;
-    const tw = ((performance.now() - this.t0) / 1000) % wall, tSim = Math.min(span, tw / (1.3 * f0));
+    // slow motion: one period of the fundamental takes 1.3 s or longer; loop the recorded frames
+    const pace = viewLevel() === 2 ? { s1: 1.3, s4: 4, s12: 12 }[this.tools.pace] : 1.3;
+    const span = trace.nFrames / trace.fs2, wall = span * f0 * pace + 0.8;
+    const tw = ((performance.now() - this.t0) / 1000) % wall, tSim = Math.min(span, tw / (pace * f0));
     const fi = Math.min(trace.nFrames - 1, Math.floor(tSim * trace.fs2));
     const disp = new Float64Array(nx);
     for (let j = 0; j < N; j++) { const qj = trace.q[fi * N + j]; for (let i = 0; i < nx; i++) disp[i] += phi[j][i] * qj; }
@@ -95,14 +95,16 @@ export class MotionView {
       ctx.fillStyle = '#6b5440'; ctx.fillRect(xh - 4, top + 9, 8, h - top);
       ctx.fillStyle = css('--felt'); ctx.fillRect(xh - 9, top, 18, 10);
     }
-    ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'left';
-    ctx.fillText(`t = ${(tSim * 1000).toFixed(2)} ms · height ×${(sy / sx).toFixed(0)}`, 8, 14);
-    ctx.fillText(`reed ${(info.L * 1000).toFixed(1)} mm · solder ${(info.M * 1000).toFixed(info.M < 1e-4 ? 3 : 2)} g`, 8, 28);
+    const mid = { align: 'center', color: muted };
+    say(ctx, { advanced: `t = ${(tSim * 1000).toFixed(2)} ms · height ×${(sy / sx).toFixed(0)}\nreed ${(info.L * 1000).toFixed(1)} mm · solder ${(info.M * 1000).toFixed(info.M < 1e-4 ? 3 : 2)} g` }, 8, 14, { color: muted });
+    say(ctx, { basic: 'steel reed', advanced: 'reed' }, X(0.35 * info.L), Y(0) - 0.12 * h, mid);
+    say(ctx, { basic: 'drop of solder', advanced: 'solder' }, X(info.L) - 12, Y(D.maxW) - 8, { align: 'right', color: muted });
+    scaleBar(ctx, xb, h - 8, 1000 / sx, 'mm', { want: 50 });
+    scaleBar(ctx, 12, yc + 0.36 * h, 1000 / sy, 'mm', { want: 0.2 * h, vertical: true });
     this.hands.handle({ x: xc1, y: Y(-y0), params: ['offset'], cursor: 'ns-resize', set: (nx, ny) => ({ offset: ((ny - yc) / sy) * 1e3 }) });
     this.hands.handle({ x: X(this.shell.P.strike * info.L), y: h - 24, params: ['strike'], cursor: 'ew-resize', set: (nx) => ({ strike: (nx - xb) / Lpx }) });
-    ctx.fillStyle = muted; ctx.textAlign = 'center';
-    ctx.fillText('comb', (xc0 + xc1) / 2, Y(-y0 - t / 2) + 13);
-    ctx.fillText('hammer', xh, h - 4);
+    say(ctx, { basic: 'comb', advanced: 'comb' }, (xc0 + xc1) / 2, Y(-y0 - t / 2) + 14, mid);
+    say(ctx, { basic: 'hammer', advanced: 'hammer' }, xh, h - 4, mid);
 
     // ---- slot, end-on (right) ----
     const S = this.slot, x0 = wl + 10, pw = w - x0 - 8;
@@ -125,14 +127,14 @@ export class MotionView {
       px[p + 3] = 255;
     }
     this.octx.putImageData(this.img, 0, 0);
-    const sc = Math.min(pw / W, (h - 30) / H), dw = W * sc, dh = H * sc, ox = x0 + (pw - dw) / 2, oy = 18;
+    const sc = Math.min(pw / W, (h - 36) / H), dw = W * sc, dh = H * sc, ox = x0 + (pw - dw) / 2, oy = 18;
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.oc, ox, oy, dw, dh);
     ctx.strokeStyle = css('--line'); ctx.strokeRect(ox, oy, dw, dh);
     const T = this.cap, cNow = T ? capAt(T, y0 + yPick).C : NaN;
-    ctx.fillStyle = muted; ctx.textAlign = 'center';
-    ctx.fillText(`slot end-on · gap ${mmFmt(P.gap)}`, ox + dw / 2, 12);
-    if (Number.isFinite(cNow)) { ctx.fillStyle = css('--text'); ctx.fillText(`C = ${(cNow * 1e12).toFixed(3)} pF`, ox + dw / 2, oy + dh + 12); }
+    say(ctx, { basic: 'seen from its end', advanced: `slot end-on · gap ${P.gap.toFixed(2)} mm` }, ox + dw / 2, 13, mid);
+    say(ctx, { advanced: Number.isFinite(cNow) ? `C = ${(cNow * 1e12).toFixed(3)} pF` : null }, ox + dw / 2, oy + dh + 13, { align: 'center' });
+    scaleBar(ctx, ox + 8, oy + dh - 8, (1000 * S.dx) / sc, 'mm', { want: 0.3 * dw });
   }
 }
 
@@ -142,6 +144,7 @@ export class PickupView {
   constructor(canvas, motion, shell) {
     this.shell = shell; this.hands = handles(shell, canvas);
     this.cv = canvas; this.motion = motion; this.D = null;
+    this.tools = viewTools(canvas, { wave: { label: 'Voltage', options: { t3: '3 periods', t1: '1 period' } } });
     animate(() => this.draw(), canvas);
   }
   set(d) { this.D = d; } // { T, y0, trace, f0 }
@@ -151,63 +154,60 @@ export class PickupView {
     this.hands.begin(ctx);
     const D = this.D;
     if (!D) return;
-    const muted = css('--muted'), grid = css('--grid'), accent = css('--accent'), acc2 = css('--accent-2');
-    const { T, y0 } = D, span = 3e-3, pad = 10, top = 16, mid = h * 0.6, bot = h - 4;
-    const X = (y) => pad + ((w - 2 * pad) * (y + span)) / (2 * span);
-    let cMax = 0;
+    const muted = css('--muted'), grid = css('--grid'), accent = css('--accent'), acc2 = css('--accent-2'), adv = viewLevel() === 2;
+    const { T, y0 } = D, span = 4e-3, split = Math.round(h * 0.58);
+    let cMax = 0, sMax = 0; // the most capacitance (F), and the steepest (F/m)
     for (let k = 0; k < T.n; k++) cMax = Math.max(cMax, T.c[k]);
-    const Yc = (c) => mid - 12 - ((mid - 12 - top) * c) / (1.05 * cMax);
+    for (let i = 0; i <= 240; i++) sMax = Math.max(sMax, Math.abs(capAt(T, -span + (2 * span * i) / 240).dC));
+    const F = frame(ctx, w, split, {
+      x: { lo: -1000 * span, hi: 1000 * span, name: 'reed’s height above the comb', short: 'reed’s height', unit: 'mm', words: ['reed below the comb', 'above it'] },
+      y: { lo: 0, hi: 1.05e12 * cMax, name: 'capacitance', short: 'C', unit: 'pF', words: [null, 'charge held'] },
+      y2: adv ? { lo: -1.1e9 * sMax, hi: 1.1e9 * sMax, name: 'dC/dy', unit: 'pF/mm' } : null,
+    });
+    const { l: pad, r: right, t: top, b: floor } = F.box, X = (y) => F.X(1000 * y), Yc = (c) => F.Y(1e12 * c);
     // swing band of this strike (first 60 ms)
     if (D.trace) {
       const { y, fs2 } = D.trace;
       let lo = 0, hi = 0;
       for (let s = 0; s < Math.min(y.length, 0.06 * fs2); s++) { if (y[s] < lo) lo = y[s]; if (y[s] > hi) hi = y[s]; }
       ctx.fillStyle = 'rgba(124,198,216,0.16)';
-      ctx.fillRect(X(y0 + lo), top, Math.max(2, X(y0 + hi) - X(y0 + lo)), mid - 12 - top);
+      ctx.fillRect(X(y0 + lo), top, Math.max(2, X(y0 + hi) - X(y0 + lo)), floor - top);
+      say(ctx, { basic: 'how far the reed swings', advanced: 'swing' }, Math.max(pad + 4, X(y0 + lo) + 4), floor - 6, { color: '#7cc6d8' });
     }
-    ctx.strokeStyle = grid;
-    for (const mm of [-3, -2, -1, 0, 1, 2, 3]) { ctx.beginPath(); ctx.moveTo(X(mm * 1e-3), top); ctx.lineTo(X(mm * 1e-3), mid - 12); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(pad, Yc(0)); ctx.lineTo(w - pad, Yc(0)); ctx.stroke();
     // comb thickness (where the reed is level with the comb)
     ctx.fillStyle = 'rgba(232,160,200,0.07)';
-    ctx.fillRect(X(-SLOT_GEOM.t / 2), top, X(SLOT_GEOM.t / 2) - X(-SLOT_GEOM.t / 2), mid - 12 - top);
+    ctx.fillRect(X(-SLOT_GEOM.t / 2), top, X(SLOT_GEOM.t / 2) - X(-SLOT_GEOM.t / 2), floor - top);
     // C(y) and its slope
     ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.beginPath();
-    let sMax = 0;
-    for (let i = 0; i <= 240; i++) sMax = Math.max(sMax, Math.abs(capAt(T, -span + (2 * span * i) / 240).dC));
     for (let i = 0; i <= 240; i++) { const yy = -span + (2 * span * i) / 240, c = capAt(T, yy).C; if (i) ctx.lineTo(X(yy), Yc(c)); else ctx.moveTo(X(yy), Yc(c)); }
     ctx.stroke(); ctx.lineWidth = 1;
     ctx.strokeStyle = 'rgba(232,160,200,0.45)'; ctx.setLineDash([3, 3]); ctx.beginPath();
     for (let i = 0; i <= 240; i++) {
       const yy = -span + (2 * span * i) / 240, s = capAt(T, yy).dC / sMax;
-      const py = (top + mid - 12) / 2 - 0.42 * (mid - 12 - top) * s;
+      const py = floor - (floor - top) * (0.5 + 0.4545 * s);
       if (i) ctx.lineTo(X(yy), py); else ctx.moveTo(X(yy), py);
     }
     ctx.stroke(); ctx.setLineDash([]);
     // rest height and the reed's position now (from the slow-motion view)
-    ctx.strokeStyle = acc2; ctx.beginPath(); ctx.moveTo(X(y0), top); ctx.lineTo(X(y0), mid - 12); ctx.stroke();
-    this.hands.handle({ x: X(y0), y: mid - 16, params: ['offset'], cursor: 'ew-resize', area: [pad, top, w - pad, mid - 12], set: (x) => ({ offset: (((x - pad) * 2 * span) / (w - 2 * pad) - span) * 1e3 }) });
+    ctx.strokeStyle = acc2; ctx.beginPath(); ctx.moveTo(X(y0), top); ctx.lineTo(X(y0), floor); ctx.stroke();
+    this.hands.handle({ x: X(y0), y: floor - 6, params: ['offset'], cursor: 'ew-resize', area: [pad, top, right, floor], set: (x) => ({ offset: F.unX(x) }) });
     if (this.motion.yNow !== null && this.motion.D) {
       const yy = y0 + this.motion.yNow;
       ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(yy), Yc(capAt(T, yy).C), 4, 0, 2 * Math.PI); ctx.fill();
     }
-    ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'center';
-    for (const mm of [-3, -2, -1, 0, 1, 2, 3]) ctx.fillText(`${mm} mm`, X(mm * 1e-3), mid - 1);
-    ctx.textAlign = 'left';
-    ctx.fillText(`C(y), peak ${(cMax * 1e12).toFixed(3)} pF`, pad + 2, top - 4);
-    ctx.fillStyle = 'rgba(232,160,200,0.8)'; ctx.fillText('dC/dy (dashed)', pad + 140, top - 4);
     // comb voltage, a few periods after the hammer has left
     if (D.trace) {
-      const { volt, fs2, release } = D.trace, per = fs2 / D.f0;
-      const a = Math.min(volt.length - 1, Math.max(release + 1, Math.round(0.02 * fs2))), n = Math.min(volt.length - a, Math.round(3 * per));
+      const { volt, fs2, release } = D.trace, per = fs2 / D.f0, periods = adv && this.tools.wave === 't1' ? 1 : 3;
+      const a = Math.min(volt.length - 1, Math.max(release + 1, Math.round(0.02 * fs2))), n = Math.min(volt.length - a, Math.round(periods * per));
       let mx = 1e-12;
       for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(volt[a + i]));
-      const yz = (mid + 10 + bot) / 2, amp = (bot - mid - 14) / 2;
-      ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(pad, yz); ctx.lineTo(w - pad, yz); ctx.stroke();
+      const V = frame(ctx, w, h - split, { top: split, x: { lo: 0, hi: (1000 * (n - 1)) / fs2, name: 'time', unit: 'ms', words: ['a moment', 'later'] }, y: { lo: -1100 * mx, hi: 1100 * mx, name: 'comb’s voltage', short: 'voltage', unit: 'mV', words: [null, 'output'] } });
+      ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(V.box.l, V.Y(0)); ctx.lineTo(V.box.r, V.Y(0)); ctx.stroke();
       ctx.strokeStyle = acc2; ctx.beginPath();
-      for (let i = 0; i < n; i++) { const px = pad + ((w - 2 * pad) * i) / (n - 1), py = yz - (amp * volt[a + i]) / mx; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+      for (let i = 0; i < n; i++) { const px = V.box.l + ((V.box.r - V.box.l) * i) / (n - 1), py = V.Y(1000 * volt[a + i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
       ctx.stroke();
-      ctx.fillStyle = muted; ctx.fillText(`comb voltage (AC), ±${(mx * 1000).toFixed(1)} mV, 3 periods`, pad + 2, mid + 12);
+      V.read();
     }
+    F.read();
   }
 }

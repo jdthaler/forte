@@ -11,7 +11,7 @@ namespace forte::vibraphone {
 
 using std::numbers::pi;
 
-constexpr double OUT = 0.034;       // output units per m³/s² of volume acceleration
+constexpr double OUT = 0.0238;      // output units per m³/s² of volume acceleration
 constexpr int MAX_VOICES = 16;      // bars sounding at once; the quietest older one fades out beyond this
 constexpr double FADE = 0.03;       // s: a stolen voice fades out over this
 constexpr double YOUNG = 0.05;      // s: a voice this young is never stolen
@@ -405,12 +405,11 @@ void VibraphoneEngine::processBlock(float *L, float *R, int n) {
   }
   shaft(n);
   const double dStep = n / (DAMP_RAMP * fs);
-  const bool lock = P[p::pedalLock] != 0;
   for (int i = 0; i < nVoices; i++) {
     Voice *v = voices[i];
     // the damper felt: on every bar not held by a key, unless the pedal is down (part way, the part
     // of it that still reaches the bar)
-    double want = v->released && !pedal.down() && !lock ? (pedal.part() ? pedal.grip(v->swing()) : 1) : 0;
+    double want = v->released && !pedal.down() ? (pedal.part() ? pedal.grip(v->swing()) : 1) : 0;
     if (v->touchLeft > 0) { want += v->touch; v->touchLeft -= n; } // and a mallet's touch after a fast lift
     v->press.follow(v->released ? 0 : presses.of(v->key), n, fs); // Press: the bow (render)
     if (v->damp != want) v->damp = want > v->damp ? std::min(want, v->damp + dStep) : std::max(want, v->damp - dStep);

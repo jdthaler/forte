@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/sky.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="universe">
+<body data-instrument="universe" data-theme="sky">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,12 +58,16 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The waves">
-          <div class="card-head"><h2>The waves of <b id="focus-name">C4</b></h2><span class="muted" id="epoch">before the first note</span></div>
+          <div class="card-head"><h2>The waves of <b id="focus-name">C4</b></h2><span class="plain-line">sound in the young universe, wave by wave</span><span class="muted" id="epoch">before the first note</span></div>
           <canvas id="waves"></canvas>
-          <div class="caption">Every wavelength of sound in the plasma, short waves to the right, the note’s harmonics on the whole numbers: the line is each wave’s temperature (dashed, its Doppler part), the bars the harmonics as you hear them. Watch the waves swing through zero, the short ones faster, the crests moving left as the sound horizon grows, until recombination stops them where the microwave background sees its peaks. Below, the history: equality, then recombination. Drag equality’s ring earlier for more dark matter, or later for less.</div>
+          <div class="caption">Every wavelength of sound in the plasma, short waves to the right, the note’s harmonics on the whole numbers: the line is each wave’s temperature where gravity pulls the plasma in, so that up is squeezed and hot (dashed, its Doppler shift, and once you let go all that reaches us more from one side than the other), the bars the harmonics as you hear them. Watch the waves swing through zero, the short ones faster, the crests moving left as the sound horizon grows, until recombination stops them where the microwave background sees its peaks. The ticks along the top are where Planck measured the first of those in our own sky: evenly spaced, and about a quarter of a step low, by gravity’s kick and the way the waves are projected onto the sky. Below, the history: equality, then recombination. Drag equality’s ring earlier for more dark matter, or later for less.</div>
+          <div class="details">
+            <h3>This universe <span class="muted">its history, against Planck’s</span></h3>
+            <table class="modes" id="cosmo"></table>
+          </div>
         </div>
         <div class="card" data-perform data-view="The sky">
-          <div class="card-head"><h2>The sky</h2><span class="muted">a patch of plasma made of the note’s waves</span></div>
+          <div class="card-head"><h2>The sky</h2><span class="plain-line">how that sound would look</span><span class="muted">a patch of plasma made of the note’s waves</span></div>
           <canvas id="sky"></canvas>
           <div class="caption">A patch of the plasma (or, once the light is free, of the sky it leaves) made of the struck key’s waves running every way, red hotter and blue colder: the spots begin small and sharp, grow as the waves of longer wavelength swell, and settle at recombination into the size of the microwave background’s spots, about a degree on our sky.</div>
         </div>
@@ -71,15 +76,12 @@
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the harmonics, the acoustic peaks</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the harmonics, the acoustic peaks. Baryons make the odd ones stand over the even, and the light’s diffusion takes away the high ones.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">Each note starts bright, every harmonic alike, then its upper harmonics swell and fade faster and faster (their waves oscillate more often) and die as the photons diffuse, until recombination leaves the peaks; the odd ones stronger, by the baryons.</div>
-        </div>
-        <div class="card" data-view="The universe">
-          <div class="card-head"><h2>This universe</h2><span class="muted">its history, against Planck’s</span></div>
-          <table class="modes" id="cosmo"></table>
         </div>
       </div>
     </section>

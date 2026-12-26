@@ -9,7 +9,7 @@ they share and the soundboard under it are integrated sample by sample.
 What makes it more than a piano without keys:
 
 * **The hammer is free.** A cimbalom player holds a light stick loosely and throws it; it touches
-  the strings for a millisecond or two and is thrown back by them. How long it stays, and so how
+  the strings for about two milliseconds and is thrown back by them. How long it stays, and so how
   bright the note is, depends on its face (cotton, leather or bare wood), its mass, how stiffly
   its stick holds the head, and where it lands.
 * **The strings of a course are coupled.** They all press on the bridge at one point, and the
@@ -29,15 +29,42 @@ sets how hard the tremolo's strokes are. Every key of the 88 plays: past each in
 compass (the modern cimbalom's AA–a‴, a large dulcimer's G2–D6) the same scale of strings
 carries on.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Concert cimbalom, cotton hammers | a big hammered dulcimer with a damper pedal, under cotton-wound hammers |
+| Cimbalom tremolo | hold a chord: the hammers go on repeating it, twelve strokes a second |
+| Hammered dulcimer, bare wood | its folk cousin under bare wooden hammers, with nothing to stop the strings |
+| Dulcimer drone cloud | play a few notes and stop: the other strings go on humming them |
+| Out-of-tune tavern cimbalom | every group of strings a little apart: the sour shimmer of an old café instrument |
+| Persian santur in Shur: light wooden sticks | light wooden sticks and a Persian tuning, built on G, with steps between the piano's keys |
+| Yangqin: springy bamboo beaters | bamboo sticks so springy that the head bounces on the string |
+| Struck at the middle: hollow | struck half way along: every even partial gone, and a hollow, woody tone |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The strings and the scale
 
-Every string is steel, and its speaking length comes from the note: plain wire at about
-1.1 GPa (a wave speed c = 2Lf of 380 m/s, under half the wire's strength), so L = 190 m/s ÷ f,
-folded under the instrument's longest string (88 cm on the cimbalom, 62 cm on the dulcimer).
-Below E3 on the cimbalom (D3 on the dulcimer) the strings are wound with copper: the tension of
-the lowest plain string carried on, and the mass raised to make the note,
+Every string is steel, and its speaking length comes from the note: L = 190 m/s ÷ f (a wave
+speed c = 2Lf of 380 m/s, 1.1 GPa, under half the wire's strength) in the top treble, folded
+under the instrument's longest string.
+
+* **The cimbalom's** plain wire is that of a set sold for Schunda's layout (Cord-On Studio): No. 19,
+  1.075 mm, for the C4 course, thinning to No. 13, 0.775 mm, at A5 and No. 12, 0.725 mm, above. The
+  model draws a smooth curve through them, within half a tenth of a millimetre. C4 is 55 cm long:
+  with that wire it is the length that gives the stretch measured on a recorded C4 (B = 7.0 × 10⁻⁴,
+  from nine partials of one note in a radio programme). The C4 strings pull 590 N each, and the 58 notes from C2
+  up 108 kN together; Balázs Kovács, who builds them, gives 12 tonnes, 118 kN. Up to F♯3 the
+  strings are wound with copper on a 0.9 mm core.
+* **The dulcimer's** are about half a millimetre, under a longest string of 62 cm, and wound below D3.
+
+In the wound strings the tension of the lowest plain string is carried on, and the mass raised to
+make the note,
 
   T = μ (2 L f)²,   B = π² E I / (T L²)
 
@@ -61,21 +88,23 @@ Crossley:
 
 | face | K | p | α (s/m) |
 |---|---|---|---|
-| cotton-wound (the cimbalom's) | 1.5 × 10¹⁰ N/m^2.5 | 2.5 | 0.35 |
+| cotton-wound (the cimbalom's) | 5 × 10⁹ N/m^2.5 | 2.5 | 0.35 |
 | leather | 2 × 10⁹ N/m² | 2 | 0.15 |
 | bare wood | 4 × 10⁸ N/m^1.5 | 1.5 | 0.02 |
 
-Cotton follows a piano felt's exponent (Chaigne and Askenfelt), bare wood Hertz's contact of
-crossed cylinders. At a stroke's forces all three are stiff beside the strings' impedance, so
-the length of the contact is set mostly by the hammer's mass and the strings; the face shows in
-how sharply the force rises, and so in the top of the spectrum (above about 4 kHz, 13 dB between
-cotton and wood at C5). The **Hammer mass** is what the strings feel: a quarter of it in the head, the
-rest in the stick, joined by the stick's flex, a spring whose relative mode is the **Stick
+Cotton follows a piano felt's exponent (Chaigne and Askenfelt), its stiffness set by the balance of
+the partials in the recorded C4; bare wood is Hertz's contact of crossed cylinders. The length of
+the contact is set mostly by the hammer's mass and the strings: from A2 to E6 it is 1.7 to 3.1 ms
+for cotton, 1.5 to 2.4 for leather and 1.3 to 2.0 for wood, and 2 to 3.6 ms for wood on the dulcimer,
+where Peterson measured 2 to 4. The face shows in how sharply the force rises, and so in the top
+of the spectrum. The **Hammer mass** is what the strings feel: a quarter of it in the head, the
+rest in the stick (6 g in all by default, 3 g in the dulcimer presets: a stick turning in the hand
+weighs a third of itself at its tip, and Peterson's dulcimer hammers weigh 8 to 12 g), joined by the stick's flex, a spring whose relative mode is the **Stick
 stiffness** (damping ratio 0.08). A stiff stick puts the whole mass behind the head; a whippy one
 leaves the head alone for a short blow, and its follow-through can drive the head into the
 strings again.
 
-The stroke throws the hammer at 0.29 m/s (velocity 0) to 5 m/s (velocity 1), from just above the
+The stroke throws the hammer at 0.25 m/s (velocity 0) to 5 m/s (velocity 1), from just above the
 strings where they are at that moment, and it is free from then on: the strings push it back.
 Each sample the engine takes the strings' next position without the hammer, then solves for the
 force that the compression it leaves gives (Newton's method on the contact law, bracketed),
@@ -117,6 +146,16 @@ and hear only a faint push; but the struck side's 3rd partial and the far side's
 right) are the same note, a few hundredths of a cent apart from the strings' stiffness, and that
 pair swaps energy freely: strike one side and the other rings along an octave and a fifth up.
 
+**Where the strings lie.** The view *From the player's seat* shows every course where the player finds
+it. The cimbalom's is the arrangement Matěj Číp has mapped on his own concert instrument: 61 notes on 42
+courses. The wound bass strings sound from the left bridge and the right one in turn, so each hand has a
+whole-tone row. Beyond them seven courses cross the middle bridge and give two notes each (five a fifth
+apart, C4 and G4 among them, and two a tritone), with an undivided string between each pair, and the last
+six give three notes each. Every string has one tension, so the picture puts its bridges where the
+periods of its notes do. Its lengths are for the eye: the model's cimbalom courses are single strings
+(*Simplifications*), and only the dulcimer's two sides ring together. Each course lights by its own
+force on the bridge, struck or ringing along.
+
 ### 5. Dampers, the pedal and sympathetic strings
 
 A damped course's partials decay at σ + 28 s⁻¹ (T₆₀ ≈ 0.25 s) under the felt. **Dampers**:
@@ -157,13 +196,34 @@ aftertouch. Each stroke lands on strings that are already moving.
 
 The bridge forces drive a soundboard, an equivalent simply supported orthotropic plate (stiffness
 ratio 10–12 along and across the grain) whose mean admittance is the infinite plate's,
-G₀ = 1/(8√(Dρh)) (Cremer), through a bridge with its own mass: 1.2 × 0.6 m on the cimbalom
-(G₀ 1.8 × 10⁻³ s/kg, bridge 30 g), 0.9 × 0.42 m on the dulcimer (5 × 10⁻³ s/kg, 20 g), loss
-factor 0.05. Its first 48 modes are integrated as two-pole resonators driven at three points
-along the bridges and heard by two microphones (the case's acoustic short circuit taken out below
-100 Hz); above them the bridge force goes straight to the microphones, at the level the modes
-reach there. The same admittance, at each partial's frequency, sets the strings' bridge losses,
-so a partial near a strong board mode dies fast: the board's resonances colour every note.
+G₀ = 1/(8√(Dρh)) (Cremer), through a bridge with its own mass:
+
+| | board | ρh | G₀ | bridge |
+|---|---|---|---|---|
+| cimbalom | 1.27 × 0.65 m | 24 kg/m² | 3.5 × 10⁻⁴ s/kg | 150 g |
+| dulcimer | 0.90 × 0.47 m | 4.5 kg/m² | 2.4 × 10⁻³ s/kg | 20 g |
+
+ρh is the weight that moves, the board's with its bars, posts and bridges, not a bare plate's: the
+instrument weighs about 95 kg (Kovács). It and G₀ are not measured on a cimbalom; they are chosen
+so that notes last about as long as recorded ones (a cimbalom's A3 falls 5 dB/s, a dulcimer's G4
+10 to 14). With the loss factor, 0.07, they put enough modes near every note (about 37 Hz apart,
+from 49 Hz up) that no key falls on one strong resonance and dies at once, and the bridges' lines on the board were
+placed for the same reason, as a maker shifts a bridge. The same admittance, at each partial's
+frequency, sets the strings' bridge losses, so the board's resonances still colour every note.
+
+The modes up to 2.9 kHz (4.3 on the dulcimer) are integrated as two-pole resonators driven at three points along
+the bridges. Two microphones 0.8 m over the board hear each as strongly as Rayleigh's integral
+has it at its own frequency, p = (ρ₀/2π) ∬ q̈ φ e^(−ikr)/r dA: a mode with ripples shorter than the sound's
+wavelength mostly cancels itself, so the board speaks weakly low down and fully from about 1 kHz
+up. The case's acoustic short circuit is taken out below 100 Hz, and above the last mode the bridge
+force goes straight to the microphones, at the level the modes reach there. **Bridge mobility** × m
+gives the board m times the power from the same force, so √m the sound.
+
+A hammer's blow also knocks the board directly. In the first tenth of a second the knock (all the
+sound below the note) is 8 to 14 dB under the note from C4 to D5, and between 11 dB under
+and 5 dB over it from E5 up. Six notes of a real dulcimer (D4 to D5; Freesound pack 19445) have it 8 to 33 dB under.
+The dulcimer here is worse, about level with the note from D4 to D5 and 6 dB over it above, so its
+board still thuds more than those recordings.
 
 ## What to listen for
 
@@ -191,6 +251,7 @@ cimbalom/src/cimbalom-params.js           parameters and presets
 cimbalom/src/cimbalom-instrument.js       the descriptor
 cimbalom/src/cimbalom-wasm.js             the engine and model, as WebAssembly
 cimbalom/src/cimbalom-main.js             the views
+cimbalom/src/cimbalom-map.js              where every string lies, for the view from the player's seat
 cimbalom/src/cimbalom-tour.js             the guided tour
 native/instruments/cimbalom/              the physics in C++: model, engine, web exports
 test/cimbalom-tests.mjs                   the tests
@@ -212,8 +273,8 @@ tools/render-cimbalom.mjs                 the demos
 * The hammer meets the course as one string: the mean of the strings' positions at the strike
   point, the force shared equally.
 * The soundboard is a rectangle with simply supported edges, not a braced trapezoid in a case.
-* The scale (lengths, diameters, where the bass turns to wound strings) is a plausible one, not a
-  measured instrument's.
+* The scale is a smooth curve through the published wire and one measured note, not a measured
+  instrument's: on a real cimbalom neighbouring notes often lie on quite different strings.
 
 ## Quality
 
@@ -234,6 +295,13 @@ tools/render-cimbalom.mjs                 the demos
 * Leach, J. (1972). "The Cimbalom." *Music & Letters* 53(2), 134–142.
   [doi:10.1093/ml/LIII.2.134](https://doi.org/10.1093/ml/LIII.2.134).
 * Gifford, P. M. (2001). *The Hammered Dulcimer: A History*. Scarecrow Press, Lanham.
+* Cord-On Studio. Plain strings for the cimbalom.
+  [cordonstudio.hu](https://www.cordonstudio.hu/tcslista/cmbalom-alkatresz-cimbalom-hur/cimbalomhurok/cimbalomhoz-hurok):
+  the wire gauge of each course in Schunda's layout.
+* Číp, M. (2026). "Cimbalom String Layout."
+  [cimbalomguy.com](https://www.cimbalomguy.com/cimbalom-string-layout/): the complete string map of his
+  third-generation Holak concert cimbalom, whose order of courses the view from the player's seat follows
+  (redrawn here).
 * Pap, J. (2000). "The Acoustical Characteristics of the Concert Cimbalom." *American Lutherie*
   61. [Guild of American Luthiers](https://luth.org/2000_0189500-pap-cymb/): the strings divided
   by the bridges and raised for playing, and what that does to the damping and the decay,
@@ -267,6 +335,8 @@ tools/render-cimbalom.mjs                 the demos
 * Hunt, K. H. & Crossley, F. R. E. (1975). "Coefficient of restitution interpreted as damping in
   vibroimpact." *J. Appl. Mech.* 42(2), 440–445.
   [doi:10.1115/1.3423596](https://doi.org/10.1115/1.3423596): the contact's losses.
+* Rayleigh, Lord (1896). *The Theory of Sound*, 2nd ed., vol. 2, §278. Macmillan, London. The sound
+  of a vibrating plane.
 * Cremer, L., Heckl, M. & Petersson, B. A. T. (2005). *Structure-Borne Sound*, 3rd ed. Springer,
   Berlin. The infinite plate's point admittance.
 * Fletcher, N. H. & Rossing, T. D. (1998). *The Physics of Musical Instruments*, 2nd ed.

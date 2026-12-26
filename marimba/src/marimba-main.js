@@ -3,8 +3,9 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { tuningRatio, TUNING_KEEP } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
-import { INSTRUMENT, TARGETS } from './marimba-instrument.js';
+import { INSTRUMENT } from './marimba-instrument.js';
 import { wasmModel } from './marimba-wasm.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
@@ -69,7 +70,7 @@ const shell = createShell({
 let B = null, T = null;
 const fmtHz = (f) => (f < 1000 ? f.toFixed(1) : f.toFixed(0));
 function update() {
-  const P = shell.P, targets = TARGETS[P.kind];
+  const P = shell.P, targets = model.blank(P.kind, focus).targets; // what the key's cut tunes, in × f₁
   B = model.barModel(P.kind, focus, P.depth, tuningRatio(P, focus)); // cut for the key's tuning, as the engine cuts it
   T = model.tube(B, { gap: P.gap / 1000, detune: P.detune, offset: P.offset });
   const g = B.geom, name = noteName(focus);
@@ -126,12 +127,14 @@ animate(() => {
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - 2); ctx.lineTo(xs - 5, top - 11); ctx.lineTo(xs + 5, top - 11); ctx.closePath(); ctx.fill();
   barHands.handle({ x: xs, y: top - 7, params: ['strike'], cursor: 'ew-resize', area: [x0, 0, (x0 + x1) / 2, yb], set: (x) => ({ strike: (x - x0) / (x1 - x0) }) });
   if (P.tubes) barHands.handle({ x: X(xc), y: yb + 8, params: ['offset'], cursor: 'ew-resize', set: (x) => ({ offset: (x - x0) / (x1 - x0) - 0.5 }) });
+  scaleBar(ctx, x1 - 60, yb + 14, (100 * g.L) / (x1 - x0), 'cm', { want: 55 });
+  if (viewLevel() === 2) say(ctx, { advanced: `thickness ×${(ex / sx).toFixed(1)}` }, x0, yb + 14, { color: css('--muted') });
+  say(ctx, { basic: 'mallet' }, xs + 9, top - 6, { color: css('--muted') });
   // modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)
-  const now = performance.now() / 1000, rowTop = yb + 22, rowH = (h - rowTop - 4) / 3;
+  const now = performance.now() / 1000, rowTop = yb + (viewLevel() === 2 ? 26 : 22), rowH = (h - rowTop - 4) / 3;
   let amax = 1e-12;
   const amps = [0, 1, 2].map((i) => (fresh && live.amp[i] !== undefined ? live.amp[i] * B.modes[i].ratio ** 2 : 0)); // weighted by ω²: what you hear
   for (const a of amps) amax = Math.max(amax, a);
-  ctx.font = '10px system-ui, sans-serif';
   for (let i = 0; i < 3; i++) {
     const m = B.modes[i], yc = rowTop + (i + 0.5) * rowH, A = rowH * 0.38, rel = fresh ? amps[i] / amax : 0;
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
@@ -142,15 +145,13 @@ animate(() => {
     for (let k = 0; k < B.xs.length; k++) { const Xp = X(B.xs[k]), Yp = yc - (A * sc * m.w[k]) / wm; if (k) ctx.lineTo(Xp, Yp); else ctx.moveTo(Xp, Yp); }
     ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 1;
     const dB = amps[i] > 0 ? 20 * Math.log10(amps[i] / amax) : -Infinity, dbs = fresh ? (dB > -90 ? ` · ${dB.toFixed(0)} dB` : ' · gone') : '';
-    const label = `mode ${i + 1}: ${fmtHz(m.f)} Hz = ${m.ratio.toFixed(3)} × f₁${dbs}`, ly = yc - rowH / 2 + 10;
-    ctx.fillStyle = css('--card') || '#1a1a1e'; ctx.globalAlpha = 0.75; ctx.fillRect(x0 + 18, ly - 9, ctx.measureText(label).width + 6, 12); ctx.globalAlpha = 1;
-    ctx.fillStyle = css('--muted'); ctx.fillText(label, x0 + 21, ly);
+    say(ctx, { basic: ['the note itself', 'a higher tone', 'a higher one still'][i], advanced: `mode ${i + 1}: ${fmtHz(m.f)} Hz = ${m.ratio.toFixed(3)} × f₁${dbs}` }, x0 + 21, yc - rowH / 2 + 10, { color: css('--muted') });
   }
   $('#bar-read').textContent = fresh && live.contactMs ? `mallet contact ${live.contactMs.toFixed(2)} ms, peak force ${live.Fmax.toFixed(0)} N` : `${(100 * g.L).toFixed(1)} cm, ratios ${B.modes[1].ratio.toFixed(2)} : ${B.modes[2].ratio.toFixed(2)}`;
 }, bcv);
 
 // ---- the tube, its two resonances, and the energy exchange --------------------------------------
-const tcv = $('#tube');
+const tcv = $('#tube'), tubeTools = viewTools(tcv, { span: { label: 'Time', options: { s1: '1 s', s4: '4 s' }, value: 's4' } });
 animate(() => {
   if (!B || !T) return;
   const { ctx, w, h } = fit(tcv);
@@ -158,7 +159,7 @@ animate(() => {
   const P = shell.P, fresh = live && live.key === focus;
   // left: the tube (closed at the bottom), the bar above its mouth; the air's pressure in the
   // first resonance (a quarter wave) and the second (three quarters), slowed down
-  const tw = Math.min(70, w * 0.22), tx = 14 + tw * 0.15, ty = 34, th = h - ty - 10;
+  const tw = Math.min(70, w * 0.22), tx = 14 + tw * 0.15, ty = 42, th = h - ty - 15;
   const x1 = fresh && P.tubes ? live.X1 : 0, x2 = fresh && P.tubes ? live.X2 : 0, xm = Math.max(x1, x2 * 3, 1e-30);
   const a1 = etPeak > 0 && fresh ? Math.sqrt(live.Et / etPeak) : 0;
   const now = performance.now() / 1000, o1 = Math.cos(TAU * 0.6 * now), o2 = Math.cos(TAU * 1.8 * now);
@@ -175,23 +176,26 @@ animate(() => {
   ctx.lineWidth = 1;
   const gapPx = Math.max(4, Math.min(24, (P.gap / 1000 / (2 * T.a)) * tw));
   ctx.fillStyle = '#8a4430'; ctx.fillRect(tx - tw * 0.25, ty - gapPx - 6, tw * 1.5, 6);
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`${(100 * T.length).toFixed(1)} cm`, tx + tw / 2, ty + th + 9 > h ? h - 1 : ty + th + 9);
-  ctx.textAlign = 'left';
+  const cx = tx + tw / 2, mid = { align: 'center', color: css('--muted') };
+  say(ctx, { advanced: `${(100 * T.length).toFixed(1)} cm` }, cx, h - 1, mid);
+  say(ctx, { basic: 'the bar', advanced: 'bar' }, cx, ty - gapPx - 10, mid);
+  say(ctx, { basic: 'air in a tube' }, cx, h - 1, mid);
   // right: energy in bar and tube (dB), last 4 s
-  const px = tx + tw + 26, pw = w - px - 8, ey = 16, eh = h - ey - 6;
-  if (pw > 40 && eh > 16) {
-    ctx.strokeStyle = css('--grid'); ctx.strokeRect(px, ey, pw, eh);
+  const left = Math.round(tx + tw * 1.3 + 4), split = 0, adv = viewLevel() === 2;
+  if (w - left > 90) {
+    const secs = adv ? +tubeTools.span.slice(1) : 4;
+    const F = frame(ctx, w - left, h - split, { left, top: split, x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: -60, hi: 0, name: 'energy', unit: 'dB', words: ['little', 'sound'] } });
     if (history.length > 1) {
       const t1 = history[history.length - 1].t, Emax = Math.max(...history.map((p) => Math.max(p.Eb, p.Et)), 1e-30);
-      const Y = (E) => ey + Math.min(eh, (-10 * Math.log10(Math.max(E, 1e-40) / Emax) / 60) * eh);
+      ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, F.box.t - 1, F.box.r - F.box.l, F.box.b - F.box.t + 2); ctx.clip();
       for (const [key, col] of [['Eb', css('--accent')], ['Et', css('--accent-2')]]) {
         ctx.strokeStyle = col; ctx.beginPath();
-        history.forEach((p, i) => { const X = px + pw * (1 - (t1 - p.t) / 4); if (i) ctx.lineTo(X, Y(p[key])); else ctx.moveTo(X, Y(p[key])); });
+        history.forEach((p, i) => { const X = F.X(p.t - t1), Y = F.Y(Math.max(-60, 10 * Math.log10(Math.max(p[key], 1e-40) / Emax))); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
         ctx.stroke();
       }
+      ctx.restore();
     }
-    ctx.fillStyle = css('--muted'); ctx.fillText('energy in bar and tube, last 4 s (60 dB)', px, ey - 5);
+    F.read();
   }
   const [m1, m2] = T.modes;
   $('#tube-read').textContent = !P.tubes ? 'tubes off' : `κ ${m1.kappa.toFixed(4)} at ${fmtHz(m1.ft)} Hz · ${m2.kappa.toFixed(4)} at ${fmtHz(m2.ft)} Hz`;

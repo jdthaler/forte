@@ -6,5 +6,3 @@
   --metal: #b9bfca;
   --wood: #6a5440;
 }
-#jet-info { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text); padding-top: 4px; min-height: 2.8em; }
-#jet-info span { white-space: nowrap; }

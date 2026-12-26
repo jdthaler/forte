@@ -16,6 +16,8 @@
   --key-down: color-mix(in srgb, var(--accent) 45%, #fff);
   --warn: #ff6b6b;
   --radius: 10px;
+  /* the page's own colours, which its views are drawn in, whatever accent a theme gives the page */
+  --drawn: var(--accent); --drawn-2: var(--accent-2); --drawn-muted: var(--muted);
   color-scheme: dark;
 }
 
@@ -88,13 +90,12 @@ input[type=range] { width: 100%; margin: 4px 0 0; accent-color: var(--accent); h
 .muted b { color: var(--text); }
 .caption { color: var(--muted); font-size: 11px; margin-top: 4px; }
 canvas { width: 100%; flex: 1; min-height: 0; display: block; }
-.legend { display: flex; gap: 14px; color: var(--muted); font-size: 11px; padding-top: 4px; flex-wrap: wrap; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend { --accent: var(--drawn); --accent-2: var(--drawn-2); display: flex; gap: 14px; color: var(--muted); font-size: 11px; padding-top: 4px; flex-wrap: wrap; }
+.legend i { --muted: var(--drawn-muted); display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 
 dl.info, #info { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
 dl.info dt, #info dt { color: var(--muted); }
 dl.info dd, #info dd { margin: 0; }
-#info-card { overflow: auto; }
 table.modes, #modes { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 table.modes th, table.modes td, #modes th, #modes td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
 table.modes th, #modes th { color: var(--muted); font-weight: 500; }
@@ -115,12 +116,6 @@ kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 .bk.mapped { background: #26262c; }
 .wk.down { background: var(--key-down); }
 .bk.down { background: var(--accent); color: #000; }
-/* the keys a song waits for you to play, and those after them (shared/songs.js) */
-.wk.next, .bk.next { box-shadow: inset 0 0 0 3px var(--accent), 0 0 10px var(--accent); z-index: 1; }
-.wk.next:not(.down) { background: color-mix(in srgb, var(--accent) 38%, #eeeeec); }
-.bk.next:not(.down) { background: color-mix(in srgb, var(--accent) 50%, #1c1c20); }
-.bk.next { z-index: 3; }
-.wk.soon, .bk.soon { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
 .wk.focus { box-shadow: inset 0 -4px 0 var(--accent-2); }
 .bk.focus { box-shadow: inset 0 -4px 0 var(--accent-2); }
 .wk .c-label { position: absolute; bottom: 18px; color: #8a8a85; font-size: 9px; }
@@ -150,22 +145,13 @@ input[type=checkbox] { accent-color: var(--accent); }
 .param select { width: 100%; margin-top: 3px; }
 .param > label { display: block; }
 
-/* PI Requests (shared/backing.js): the rhythm box's buttons, its tempo lamp and the chord it plays */
-.backing-transport { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.backing-transport button { padding: 4px 9px; }
-.backing-transport button.running { background: #24352a; color: #7ddc9a; border-color: transparent; }
-.backing-transport button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.backing-led { width: 9px; height: 9px; border-radius: 50%; background: #3a1414; margin-left: 4px; flex: none; }
-.backing-led.on { background: #ff6b6b; box-shadow: 0 0 6px #ff6b6b; }
-.backing-led.down { background: #ffd0d0; box-shadow: 0 0 8px #ff6b6b; }
-.backing-chord { color: var(--accent); font-variant-numeric: tabular-nums; min-width: 3em; }
-
 @media (max-width: 1050px) {
   main { grid-template-columns: 1fr; min-height: auto; }
   #controls { max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
   #views { max-height: none; grid-template-rows: auto auto; }
   .row { grid-template-columns: 1fr; }
-  canvas { min-height: 230px; }
+  /* (its own ratio, or a card that grew for a moment would leave it the taller for good, and the page scrolls) */
+  canvas { min-height: 230px; aspect-ratio: 2 / 1; }
 }
 @media (max-width: 600px) {
   header, footer { padding-left: 12px; padding-right: 12px; }

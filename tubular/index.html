@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="tubular">
+<body data-instrument="tubular" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,30 +58,30 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Tubes">
-          <div class="card-head"><h2>The tubes <b id="tube-key">C4</b></h2><span class="muted" id="tube-read"></span></div>
+          <div class="card-head"><h2>The tubes <b id="tube-key">C4</b></h2><span class="plain-line">struck at the top, they swing and bend</span><span class="muted" id="tube-read"></span></div>
           <canvas id="frame"></canvas>
           <div class="caption">The tubes hanging from the frame, to scale, the struck one bending with its first eight modes at their live amplitudes, exaggerated and slowed down. ▶ mallet, ▬ the damper bar (dark when it presses). Press a tube to play it, and drag the mallet’s ring down the struck one to hit it below its cap.</div>
         </div>
         <div class="card" data-perform data-view="Strike note">
-          <div class="card-head"><h2>The strike note</h2><span class="muted" id="ladder-read">strike a key</span></div>
+          <div class="card-head"><h2>The strike note</h2><span class="plain-line">you hear a note no part of it plays</span><span class="muted" id="ladder-read">strike a key</span></div>
           <canvas id="ladder"></canvas>
           <div class="caption">Each mode of the struck tube on a scale of the strike note’s harmonics (the grey lines), its bar as tall as it is loud now. Modes 4, 5 and 6 (gold) lie near the 2nd, 3rd and 4th harmonics of a note that no mode plays: the ear hears that note, an octave below mode 4.</div>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">
-        <div class="card" id="info-card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
-        </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the tube’s modes (gold: 4–6), dashed: the strike note</span></div>
           <canvas id="spectrum"></canvas>
-          <div class="caption">No line at the strike note itself (the dashed marker): the pitch you hear is the one modes 4, 5 and 6 imply. The low modes, below the strike note, barely reach the air.</div>
+          <div class="caption">No line at the strike note itself (the dashed marker): the pitch you hear is the one modes 4, 5 and 6 imply. Modes 1 and 2, below it, barely reach the air on the low tubes; on the high ones, modes 2 and 3 are among the loudest.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">The high modes radiate their energy away in a second or two, a clang that fades into the long hum of modes 4–6; the damper bar stops them all at once.</div>
+          <div class="caption">The high modes radiate their energy away in a second or two, a clang that fades into the long hum of the strike note’s modes; the damper bar stops that too, some modes sooner than others.</div>
         </div>
       </div>
     </section>

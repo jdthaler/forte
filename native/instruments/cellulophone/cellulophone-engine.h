@@ -6,11 +6,11 @@
 //   band-limited table of a · (T ⊛ box_a) for the screen and slot width, and another for the screen
 //   with the push screen's slit stacked on it; a key's push mixes the two. Each slot passing carries
 //   its own cutting error (width and place). The key's mirror sweeps across a round beam spot as it
-//   tilts in or out; the depth screen sets how much of the beam it gets; a damping arc narrows it away.
+//   tilts in or out; the depth screen sets how much of the beam it gets; a damping screen narrows it away over its one turn.
 //   the light: the tremolo screen and the lamps' flicker on it all; each octave's light on its own
 //   cell (a potassium cell's current is the light; selenium's is slow and goes as L^0.6).
 //   the output: the coupling capacitor (no DC: the notes' steady light leaves only its steps), the
-//   valve amplifier's soft limit and the loudspeaker. One loudspeaker: the output is mono.
+//   valve amplifier (a soft limit, off the middle of its curve) and its transformer, and the loudspeaker. One loudspeaker: the output is mono.
 //
 // With V8's fdlibm for exp, pow, sin and cos, so the WebAssembly and the plugins play alike. Every
 // table is built in setParams; nothing is allocated after construction.
@@ -38,7 +38,7 @@ struct Voice {
   double vel = 0, after = 0, depth = 0, depthNow = 0, push = 0, pushNow = 0;
   Held hold; // its key's own pressure, once it comes, sets its depth in place of the strike (forte/press.h)
   double mirror = 0, rise = 0, fall = 0; // the mirror's place across the spot (0 out, 1 in) and its steps a sample
-  double arc = 1, arcStep = 0;           // the damping arc: the slot's length left
+  double arc = 1, arcStep = 0;           // the damping screen: how much of its turn is left, and its step a sample
   int slot = -1;                         // the slot now in the window, and its cutting errors
   double eps = 0, shift = 0, offset = 0; // width (light × 1 + eps), place (fraction of the pitch), the ring's first slot
 };
@@ -97,7 +97,9 @@ class CellulophoneEngine : public Engine {
   int64_t t = 0;
   // the selenium cells: each octave's fast and slow parts
   double selFast[OCTAVES] = {}, selSlow[OCTAVES] = {}, kFast = 0, kSlow = 0;
-  DCBlock coupling;
+  DCBlock coupling, transformer; // before the valves and after them (no DC to the loudspeaker)
+  static constexpr int ARC = 240;
+  double arcs[ARC + 2];                  // the damping screen's width over its turn
   Biquad spk[3];
   int spkCount = 0;
 };

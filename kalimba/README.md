@@ -22,6 +22,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/kalimba/>
 | `Space` | keep fingers off released tines (when *Let the tines ring* is off) |
 | MIDI | notes, velocity, sustain pedal (CC64), mod wheel: a finger over the sound hole; a firm press (aftertouch, past half way) drives a sustainer on the held note's tine: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Box kalimba | steel tines on a wooden box, plucked with the thumbs |
+| Mbira in its gourd: bottle caps buzzing | bottle caps on the gourd rattle with every note, as they are meant to |
+| The mbira played softly: the caps lie still | the same kind of instrument played gently: the caps lie still |
+| Wah: a small box with a big hole | a small box with a big hole, mostly covered: the mod wheel slides the cover, for a wah |
+| Marimbula (bass box) | play low: long, thick tongues on a 25-litre box, a bass to sit on |
+| Music box: a steel comb, plucked at the tips | a steel comb plucked at its tips: a music box |
+| Clamped at the bridge: overtone at 6.27 | tines clamped right at the bridge: a clear overtone, far out of tune with the note |
+| Overtone two octaves and a third up (1 : 5) | the tine's back length chosen so that the same overtone falls two octaves and a third up, in tune |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The tine.** A kalimba's tine is pressed down by a bar behind the bridge,
@@ -41,15 +58,23 @@ to the front, the *Back length* control:
 | back / front | f₂/f₁ | f₃/f₁ | note |
 |---|---|---|---|
 | 0 | 6.267 | 17.55 | clamped at the bridge: the cantilever, cos βL cosh βL = −1 |
+| 0.35 (default) | 6.466 | 18.37 | a kalimba's: Chapman (2006) measured back lengths of 26 to 35 % |
 | 1 | 6.249 | 9.000 | equal lengths: βL = π/2, 3π/2, 5π/2… exactly, so mode 3 is the 9th harmonic |
-| 1.12 (default) | 5.641 | 8.476 | within the 5.3–5.9 Chapman measured on a kalimba (2008) |
+| 1.12 | 5.641 | 8.476 | the mbira presets': an mbira's forged keys measured 4.2–5.8 (McNeil and Mitran 2008) |
 | 1.5 | 3.85 | 8.23 | the back segment's own mode comes down among the first |
+
+Recorded kalimbas agree: on one with 17 tines the first overtone is at 6.46 to 6.63
+times the fundamental and the second at 17.2 to 18.8; on another at 6.2 to 6.4 and
+17.4 to 17.6 (hollandm's and iainmccurdy's recordings, below). Chapman gave 5.9–6.8
+for a Hugh Tracey kalimba, in good agreement with this beam. The small kalimba he
+had measured first does not fit it: 5.30 to 5.86, where its lengths should give 6.4 to
+6.5. An ideal beam doesn't explain that one.
 
 Each key's tine is cut to the front length that puts its first mode on the
 note: f₁ = β₁² √(EI/μ) / (2π L²), with spring steel (E = 200 GPa,
 ρ = 7850 kg/m³), 5 mm wide and *Tine thickness* thick. At the default 1.2 mm,
-C4's tine is 50 mm in front of the bridge and E6's 22 mm; with *Full range*,
-A0's is 156 mm (a bass box's tongue) and C8's 13 mm. Each mode's shape is the
+C4's tine is 57 mm in front of the bridge and 20 mm behind it, E6's 25 and 9 mm; with
+*Full range*, A0's is 175 mm in front (a bass box's tongue) and C8's 14 mm. Each mode's shape is the
 null vector of the determinant at its root, normalised over the whole tine,
 clamp to tip.
 
@@ -62,26 +87,42 @@ its static deflection under that force, which in modes is
 
 so a mode is reached in proportion to its shape at the pluck point and falls
 as 1/ω². A pluck on a mode's node leaves it silent: the first overtone's node
-is at 71 % of the front length with the default back length (78.3 % on a
+is at 77 % of the front length with the default back length (78.3 % on a
 cantilever). Letting go takes time: the thumb's force falls as a raised
 cosine over the *Release* time τ, and a mode is left ringing with the
 spectrum of that force's derivative, a half-sine pulse,
 
   |cos(π f τ) / (1 − (2 f τ)²)|
 
-flat for f ≪ 1/τ and zero at f = 1.5/τ. A thumbnail lets go in a tenth of a
-millisecond and every mode rings; soft flesh takes a few and the overtones
-never start.
+flat for f ≪ 1/τ and zero at f = 1.5/τ. A thumbnail lets go in about a tenth of a
+millisecond (0.12 ms at the default) and every mode rings; soft flesh takes a few
+(harpists' fingertips slip off a string in 1 to 6 ms: Chadefaux et al. 2012) and
+the overtones never start. We found no measurement of a kalimba player's thumb,
+so the default is set by the recordings: on the first kalimba the overtone starts
+between 4 dB under the fundamental and 17 dB over it, on the other mostly within
+10 dB of it. At the default it starts 11 dB under it at C4, 4 to 6 dB under from
+D4 to G4 and about 20 dB under from B4 to C6: a short bright start, less than the
+first kalimba's, which was recorded partly by a pickup. Slower releases fall
+further short.
 
 **What reaches the box** is the net force the tine puts on its supports, the
 reaction to its own acceleration, Fₙ = ωₙ² qₙ ∫μφₙ dx. At release these add
 up to the thumb's force (the modes are complete), so the box is pushed down
 by the thumb until the instant it lets go. A mode's share is its effective
 mass (61 %, 19 % and 6.5 % of a cantilever's mass for the first three); the
-back segment's mode and the higher ones hardly move the supports. Each mode
-decays at σ ∝ f^d (*Ring time* for C4's fundamental, *Damping vs frequency*
-for d), from C4's 6 s at the default: the overtones die within a fraction of
-a second, the fundamental sings on. A kalimba has no dampers, so the tines
+back segment's mode and the higher ones hardly move the supports.
+
+**The decay.** *Ring time* is C4's fundamental's, 6 s at the default. From tine to
+tine the fundamentals' losses rise as f₁^d, d being *Damping vs frequency* (0.8), and
+within a tine the overtones' rise more steeply, as (f/f₁)^(2.1 d):
+
+  σₙ = σ_C4 (f₁/f_C4)^d (fₙ/f₁)^(2.1 d), at most critical damping, σₙ = ωₙ
+
+This is fitted to the recordings, not derived. In them the first overtone's loss is
+the fundamental's times (f₂/f₁)^1.76 on one kalimba and ^1.61 on the other; 2.1 × 0.8 is
+1.68. So C4's first overtone falls 60 dB in 0.26 s (0.22–0.27 s recorded), C5's in 0.15 s
+(0.13) and C6's in 0.09 s (0.05), while the fundamentals ring for 6, 3.4 and 2 s (6.6,
+4.7 and 1.2 on one, 2.8 and 1.9 for C4 and C5 on the other). A kalimba has no dampers, so the tines
 ring until they fade; with *Let the tines ring* off, releasing a key lays a
 fingertip on its tine (T₆₀ 0.3 s) unless Space or the pedal is down. Plucking
 a tine that is still ringing first stops it under the thumb.
@@ -124,8 +165,9 @@ the top, as on an mbira. Each is a bouncing ball (Holmes 1982): it rides the
 top until the top under it accelerates downward faster than gravity, then
 flies, falls back, lands with a coefficient of restitution of 0.5 and rings
 (two modes between 3.2 and 11 kHz, T₆₀ 20 ms), kicked by how fast it landed.
-Soft notes never throw the caps; at the default, C4 starts them near velocity
-0.1, they are clearly heard from about 0.2, and harder notes rattle them more.
+The softest notes never throw the caps. With six on the default box C4 starts them
+near velocity 0.04 and they are heard from about 0.1; a soft thumb (0.6 ms) takes twice
+the velocity to start them, and a big gourd more still. Harder notes rattle them more.
 
 ## What to listen for
 
@@ -136,8 +178,8 @@ The demos are in `examples/kalimba/`.
 2. **Nail, then flesh** (`02`): the same four notes plucked with a thumbnail
    (every mode), then with soft flesh (only the fundamental).
 3. **The overtone set by the back length** (`03`): C4, G4, C5 clamped at the
-   bridge (6.27), at the default (5.6), with equal lengths (the 9th
-   harmonic, which blends).
+   bridge (6.27), with a long back (5, two octaves and a third up, in tune), with
+   equal lengths (the 9th harmonic, which blends).
 4. **Wah over the sound hole** (`04`): a finger slides over the hole and off
    again while low notes ring.
 5. **Bottle caps, soft then loud** (`05`): an mbira's phrase played softly
@@ -171,6 +213,9 @@ tools/render-kalimba.mjs                 node tools/render-kalimba.mjs → examp
   with an even index (which push as much air one way as the other) are left
   out. The bottom and the sides do not move. Real boxes have many more
   modes.
+- **The losses are fitted**, not computed from the grip under the bar, the steel and
+  the box, and are the same for every tine; real ones differ from tine to tine by a
+  factor of two or so.
 - **Bending only.** A tine plucked off its centre line twists too; its
   torsional modes and the tine's own (weak) radiation are left out, as is
   the tine's slight nonlinearity at large amplitude.
@@ -207,10 +252,20 @@ The marimbula, a large bass lamellophone box, is played in the Caribbean.
 - D. M. F. Chapman (2008). "Characterizing the sound of an African thumb piano
   (kalimba)." *J. Acoust. Soc. Am.* 123(5), 3806 (abstract).
   [doi:10.1121/1.2935513](https://doi.org/10.1121/1.2935513). First
-  overtones at 5.3–5.9 times the fundamental.
+  overtones at 5.3–5.9 times the fundamental in the abstract, and at 5.9–6.8 on a Hugh
+  Tracey kalimba in its [popular version](https://acoustics.org/pressroom/httpdocs/155th/chapman.htm).
 - D. M. F. Chapman (2006). "Investigating the sound of an African thumb piano
   (kalimba)." *Canadian Acoustics* 34(3), 26–27.
-  [jcaa.caa-aca.ca](https://jcaa.caa-aca.ca/index.php/jcaa/article/view/1805).
+  [jcaa.caa-aca.ca](https://jcaa.caa-aca.ca/index.php/jcaa/article/view/1805). Five
+  tines' lengths in front of the bridge and behind it, with their overtones.
+- L. E. McNeil and S. Mitran (2008). "Vibrational frequencies and tuning of the
+  African mbira." *J. Acoust. Soc. Am.* 123(2), 1169–1178.
+  [doi:10.1121/1.2828063](https://doi.org/10.1121/1.2828063). Forged keys' overtones,
+  near 5 and 14 times the fundamental.
+- D. Chadefaux, J.-L. Le Carrou, B. Fabre and L. Daudet (2012). "Experimentally based
+  description of harp plucking." *J. Acoust. Soc. Am.* 131(1), 844–855.
+  [doi:10.1121/1.3651246](https://doi.org/10.1121/1.3651246). How long a fingertip
+  takes to let a string go.
 - D. O. Ludwigsen (2004, 2008, 2011). "Measurements of the acoustics of the
   kalimba," "Modes of the kalimba resonator box," "Video analysis and
   modeling of the kalimba tine." *J. Acoust. Soc. Am.* (abstracts).
@@ -225,6 +280,13 @@ The marimbula, a large bass lamellophone box, is played in the Caribbean.
   vibrating table." *J. Sound Vib.* 84(2), 173–189.
   [doi:10.1016/S0022-460X(82)80002-3](https://doi.org/10.1016/S0022-460X(82)80002-3).
   The bouncing ball behind the buzzers.
+
+**The recordings** the overtones, their decay and the thumb's release were checked
+against (measured, never played):
+- hollandm, [Kalimba / Thumb piano](https://freesound.org/people/hollandm/packs/38696),
+  Freesound: a 17-tine kalimba in C, by microphone and its own pickup.
+- iainmccurdy, [Kalimba note 1](https://freesound.org/people/iainmccurdy/sounds/681783/)
+  to 10, Freesound: a Stagg kalimba in C.
 
 **Earlier models and syntheses.**
 - R. C. de Souza (2011). "Um modelo de kalimba em Csound usado em *O Livro

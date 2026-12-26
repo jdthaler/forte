@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="grand">
+<body data-instrument="grand" data-theme="electric">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -71,18 +72,19 @@
             </div>
           </div>
           <canvas id="motion"></canvas>
-          <div class="caption">Top: one string of the focused key (height exaggerated), the hammer rising from below, the bridge and its piezo at the right. Bottom: the force on the bridge (what the piezo hears) and the felt’s contact force. The kink travels to the bridge and back; each arrival is a step in the force. Drag the ring to move the hammer along the string.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="info-sub"></span></div>
-          <dl id="info"></dl>
-          <table id="modes"></table>
+          <div class="caption">Top: one string of the focused key (height exaggerated), the hammer rising from below, the bridge and its piezo at the right. Bottom: the force on the bridge (what the piezo hears) and the hammer’s contact force. The kink travels to the bridge and back; each arrival is a step in the force. Drag the ring to move the hammer along the string.</div>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="info-sub"></span></h3>
+            <dl id="info"></dl>
+            <table id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform>
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · faint lines: harmonics n·f₁ · markers: the stretched partials</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the strings’ partials, stretched sharp of the harmonics (the faint lines) by the wire’s stiffness: more in the CP-70’s short, thick bass strings than in a concert grand’s. Partials with a node at the hammer are missing.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
@@ -90,10 +92,11 @@
           <div class="caption">The upper partials fade first, so each note’s stack of lines thins from the top down. The ticks are the stretched partials, a little sharp of the harmonics.</div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Why the piezo is bright</h2><span class="muted" id="weights-read"></span></div>
+          <div class="card-head"><h2>What the piezo hears</h2><span class="plain-line">high tones push harder than they swing</span><span class="muted" id="weights-read"></span></div>
           <canvas id="weights"></canvas>
           <div class="legend"><span><i style="background: var(--string)"></i>string displacement</span><span><i style="background: var(--accent)"></i>bridge force (piezo)</span><span id="mic-legend"><i style="background: var(--accent-2)"></i>soundboard microphone</span></div>
-          <div class="caption">Level of each partial after the strike, in dB. The force on the bridge is T·∂y/∂x, so partial n is weighted by n(1 + Bn²) relative to its displacement.</div>
+          <div class="legend plain"><span><i style="background: var(--string)"></i>how far the string moves</span><span><i style="background: var(--accent)"></i>how hard it pushes the pickup</span></div>
+          <div class="caption">Level of each partial after the strike, in dB. The force on the bridge is T·∂y/∂x, so partial n is weighted by n(1 + Bn²) relative to its displacement. A soundboard is driven by the same force: put the bridge on one to see what its microphone makes of it.</div>
         </div>
       </div>
     </section>

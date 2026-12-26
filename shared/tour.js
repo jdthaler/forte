@@ -80,7 +80,7 @@ async function mount(t) {
   const start = btn('', 'A guided tour of the physics: it plays while it shows you what to listen for', 'forte-about forte-tour-start');
   start.setAttribute('aria-label', 'Tour: a guided tour of the physics');
   start.append(Object.assign(el('span', 'forte-about-i forte-tour-glyph'), { ariaHidden: 'true', textContent: '▶' }), el('span', 'forte-about-label', 'Tour'));
-  const about = $('body > header .forte-about:not(.forte-get)'), h1 = $('body > header h1');
+  const about = $('body > header .forte-about'), h1 = $('body > header h1');
   if (about) about.before(start);
   else if (h1) h1.after(start);
   else tools.prepend(start);
@@ -144,7 +144,7 @@ async function mount(t) {
     const want = complete(pageState.params, { ...pr?.p, ...step.set, ...kept(saved) });
     apply(want);
     const sel = $('#preset'), i = pr ? pageState.instrument.presets.indexOf(pr) : -1;
-    if (sel) sel.value = i >= 0 && !step.set ? String(i) : '';
+    if (sel) { sel.value = i >= 0 && !step.set ? String(i) : ''; sel.dispatchEvent(new Event('forte-named')); }
   }
   function apply(want) {
     const now = pageState.get();
@@ -156,6 +156,7 @@ async function mount(t) {
     // a control above the keys has a twin in the Controls panel (shared/layout.js): both
     marked = ids.flatMap((id) => [`p-${id}`, `p-${id}-panel`]).map((id) => document.getElementById(id)?.closest('.param')).filter(Boolean);
     for (const m of marked) m.classList.add('forte-tour-mark');
+    tourLayout.mark(marked); // … and in sight, whichever controls the page has on show
   }
   // which of the page's views a step names (by its toggle's name, or its key)
   function viewKeys(names) {
@@ -246,7 +247,7 @@ async function mount(t) {
     if (pageState.set && Object.keys(was).length) apply(complete(pageState.params, was));
     restore(__stored);
     const sel = $('#preset');
-    if (sel) sel.value = __preset;
+    if (sel) { sel.value = __preset; sel.dispatchEvent(new Event('forte-named')); }
     tourLayout.show(null);
     card.hidden = true;
     document.body.classList.remove('touring-card');

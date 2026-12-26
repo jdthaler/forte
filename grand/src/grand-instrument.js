@@ -15,7 +15,17 @@ export const INSTRUMENT = {
   id: 'grand',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
-  keep: ['volume', 'room', 'venue', 'velocity', 'maxFreq', ...TUNING_KEEP], // kept when a preset is chosen
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'CP-70',
+    'Ballad: soft hammers, slow stereo tremolo',
+    'Acoustic concert grand, through microphones',
+    'Same strings on a soundboard, through the piezo',
+    'Tour-worn CP-70: loose unisons, hard hammers',
+    'Struck at the middle (odd partials)',
+    'One string, two decays: Weinreich’s aftersound',
+    'Glass organ: hollow notes without an end',
+  ],
+  keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                                // MIDI keys: A0–C8, the CP-80's 88 (the CP-70 has E1–E7)
   lift: 'how fast the damper falls: a slow lift leaves a longer tail, a fast one stops the strings sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   mpe: { bend: 1, way: 'up', slide: { param: 'strike', max: 0.04 } }, // MPE: a note's own bend tightens its strings (up only, a semitone at most); its slide moves its hammer towards the end, at the strike
@@ -25,6 +35,8 @@ export const INSTRUMENT = {
   space: 'sustain',                                // Space and CC64: a damper pedal, sent to the engine
   partPedal: true,                                 // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'tremDepth',                // MIDI CC1, the mod wheel (an FC-300's EXP 2): the tremolo, off at rest, full depth fully up
+  main: ['bass', 'mid', 'treble', 'tremDepth', 'tremRate', 'hardness', 'strike', 'mount'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['damper', 'sympathy', 'stringing', 'detune', 'boardH', 'listen'], // those Basic adds
   faders: ['bass', 'mid', 'treble', 'tremRate', 'tremDepth'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/grand), built as WebAssembly
   wasm: { name: 'GrandWasmEngine', module: new URL('./grand-wasm.js', import.meta.url).href, binary: new URL('../wasm/grand.wasm', import.meta.url).href },

@@ -41,15 +41,15 @@ const demos = [
     const ph = [[0, 'sus', true], ...notes(0.1, 0.3, [72, 76, 79, 84, 79, 76], 0.7, 0.25), [2.4, 'sus', false]];
     return cat(play(P(), 2.8, ph), play(P({ boxes: false }), 2.8, ph));
   }],
-  // one C5 bar at the usual 12 mm above its box, then pressed to 2.5 mm: bar and box trade energy and beat
-  ['03-box-close-bar-and-box-beat', () => {
+  // one C5 bar at the usual 14 mm above its box, then pressed to 2.5 mm: louder, and sooner gone
+  ['03-box-close-louder-and-sooner-gone', () => {
     const ph = [[0, 'sus', true], [0.1, 'on', 72, 0.7], [0.3, 'off', 72], [2.6, 'sus', false]];
     return cat(play(P(), 3, ph), play(P({ gap: 2.5 }), 3, ph));
   }],
   // soft felt hammers, then the keyboard glockenspiel: hard hammers, thicker bars, no boxes
   ['04-soft-felt-then-keyboard-glockenspiel', () => {
     const ph = [[0, 'sus', true], ...notes(0.1, 0.28, [79, 84, 88, 91, 96, 91, 88], 0.7, 0.2), [2.5, 'sus', false]];
-    return cat(play(P({ hardness: 60 }), 3, ph), play(P({ hardness: 6000, mass: 3, boxes: false, thick: 3.5, strike: 0.3 }), 3, ph));
+    return cat(play(P({ hardness: 60 }), 3, ph), play(P({ hardness: 6000, mass: 5, boxes: false, thick: 3.5, strike: 0.3 }), 3, ph));
   }],
   // the dampers: short notes with every damper down, then the same with the pedal lifting them
   ['05-dampers-then-pedal', () => {
@@ -59,7 +59,7 @@ const demos = [
   // struck at the centre (mode 2 silent), near the end (every mode speaks), and on mode 1's node (the fundamental drops out)
   ['06-centre-end-and-node-strikes', () => {
     const ph = [[0, 'sus', true], [0.1, 'on', 67, 0.75], [0.3, 'off', 67], [0.9, 'on', 74, 0.75], [1.1, 'off', 74], [1.7, 'sus', false]];
-    return cat(play(P({ strike: 0.5, across: 0 }), 2, ph), play(P({ strike: 0.05, hardness: 500 }), 2, ph), play(P({ strike: 0.224, across: 0, hardness: 500 }), 2, ph));
+    return cat(play(P({ strike: 0.5, across: 0 }), 2, ph), play(P({ strike: 0.05, hardness: 1200 }), 2, ph), play(P({ strike: 0.224, across: 0, hardness: 1200 }), 2, ph));
   }],
 ];
 

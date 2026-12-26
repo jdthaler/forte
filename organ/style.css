@@ -184,8 +184,8 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
 .sw-group { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; } /* heads its group in the Controls panel */
 .sw-title { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
 /* the console as the B-3 has it (shared/faces.js draws the vibrato knob): ivory tilt tabs, each
-   with both its legends, the lit one pressed; the Leslie's half-moon, rocked left for slow and right
-   for fast; the generator's Run switch */
+   with both its legends, the lit one pressed; the Leslie's half-moon, its lever left for slow and
+   right for fast; the generator's Run switch */
 .tilts { display: flex; gap: 4px; flex-wrap: wrap; }
 body[data-instrument] .tilt {
   box-sizing: border-box; width: 50px; height: 74px; min-height: 0; padding: 6px 2px 8px; border-radius: 4px 4px 10px 10px;
@@ -202,23 +202,27 @@ body[data-instrument] .tilt.dark.on { background: linear-gradient(#4c3a2d, #2e23
 .vib-console, .leslie-console { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 #vib { border-radius: 8px; }
 #vib:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.moon { --tilt: 0deg; position: relative; width: 132px; height: 86px; flex: none; }
+/* the half-moon and its lever, with a legend where the lever points for each */
+.moon { --tilt: 0deg; position: relative; width: 150px; height: 88px; flex: none; }
 .moon-body {
-  position: absolute; left: 50%; bottom: 22px; width: 88px; height: 44px; margin-left: -44px; border-radius: 44px 44px 4px 4px;
+  position: absolute; left: 31px; bottom: 0; width: 88px; height: 44px; border-radius: 44px 44px 5px 5px; pointer-events: none;
+  background: radial-gradient(circle at 50% 100%, #1d1d20 0 9px, transparent 10px), linear-gradient(#f2f3f5, #a7aab1 55%, #6b6e74); box-shadow: 0 0 0 1px #2a2a2e, 0 4px 6px rgba(0, 0, 0, 0.6);
+}
+.moon-lever {
+  position: absolute; left: 50%; bottom: 3px; width: 12px; height: 52px; margin-left: -6px; border-radius: 6px 6px 4px 4px; pointer-events: none;
   transform-origin: 50% 100%; transform: rotate(var(--tilt)); transition: transform 0.16s cubic-bezier(0.4, 1.5, 0.5, 1);
-  background: linear-gradient(#f2f3f5, #a7aab1 55%, #6b6e74); box-shadow: 0 0 0 1px #2a2a2e, 0 4px 6px rgba(0, 0, 0, 0.6); pointer-events: none;
+  background: linear-gradient(90deg, #17171a, #4a4a52 45%, #1f1f23); box-shadow: 0 0 0 1px #0c0c0e, 0 3px 5px rgba(0, 0, 0, 0.55);
 }
-.moon-body::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 28px; margin-left: -1.5px; background: #3a3a40; border-radius: 2px; }
-.moon-base { position: absolute; left: 14px; right: 14px; bottom: 16px; height: 8px; border-radius: 3px; background: linear-gradient(#262629, #121214); pointer-events: none; }
-.moon.bypassed .moon-body { opacity: 0.55; }
-/* each legend's button reaches up over its third of the switch, so the switch itself is pressed */
+.moon-lever::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 18px; margin-left: -1px; border-radius: 1px; background: #f2f3f5; }
+.moon.bypassed :is(.moon-body, .moon-lever) { opacity: 0.55; }
+/* each legend's button takes its third of the switch, so the switch itself is pressed */
 body[data-instrument] .moon button {
-  position: absolute; bottom: 0; width: 33.3%; height: 100%; min-height: 0; padding: 0 0 1px; border: 0; background: none;
-  display: flex; align-items: flex-end; justify-content: center; font: 600 11px/1 var(--engrave); letter-spacing: 1px; text-transform: uppercase; color: #7b7b86;
+  position: absolute; bottom: 0; width: 33.3%; height: 100%; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  display: flex; align-items: flex-start; justify-content: center; font: 600 11px/1 var(--engrave); letter-spacing: 1px; text-transform: uppercase; color: #8b8b96;
 }
+body[data-instrument] .moon button:is(:nth-of-type(1), :nth-of-type(3)) { padding-top: 34px; }
 body[data-instrument] .moon button.on { color: var(--accent); }
 .moon button:nth-of-type(1) { left: 0; } .moon button:nth-of-type(2) { left: 33.3%; } .moon button:nth-of-type(3) { right: 0; }
-#scanner { height: 34px; flex: none; }
 .motor-row { display: flex; align-items: center; gap: 12px; }
 body[data-instrument] .motor { min-height: 0; padding: 0; border: 0; background: none; }
 .motor .forte-toggle .on-l { color: #7b7b86; }

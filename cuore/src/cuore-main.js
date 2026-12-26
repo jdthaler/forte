@@ -2,11 +2,12 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame as axes, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './cuore-instrument.js';
 import { wasmModel } from './cuore-wasm.js';
-import { attachBacking } from '../../shared/backing.js';
+import { attachVibrations } from '../../shared/vibrations.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
 const model = await wasmModel();
@@ -21,21 +22,17 @@ const shell = createShell({
   ...INSTRUMENT,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
-  onNoteOn: (key, vel) => { focus = key; focusVel = vel; update(); backing.noteOn(); },
+  onNoteOn: (key, vel) => { focus = key; focusVel = vel; update(); },
   onMessage: (m) => { if (m.type === 'frame') frame = m; },
-  onPanic: () => { frame = { crystals: [] }; backing.stop(); },
+  onPanic: () => { frame = { crystals: [] }; vibrations.stop(); },
   onParam: () => update(),
 });
 
-// PI Requests: a 1980s rhythm box, with the backing tracks CUORE came with: the Mediterranean's
-// waves, which its crystals hear, and its cryostat's pulse-tube coolers (shared/backing.js)
-const backing = attachBacking(shell, {
+// What shakes CUORE's crystals: its cryostat's pulse-tube coolers, and the sea
+const vibrations = attachVibrations(shell, {
   id: 'cuore',
-  styles: ['sea', 'pulsetube'],
-  about: {
-    sea: 'CUORE’s crystals hear the sea. Waves in the Tyrrhenian and the Adriatic, 50 to 100 km from the Gran Sasso, shake the mountain with microseisms, and the detectors’ noise near 0.6 Hz rises and falls with the waves’ height (the CUORE collaboration, 2024). Here a southern Italian tarantella in 6/8, on the tamburello, rides the swell: louder on each crest, with the surf beneath it.',
-    pulsetube: 'CUORE’s cryostat is cooled by pulse-tube coolers, each letting helium at high pressure into its cold head and out again 1.4 times a second. Their shaking reaches the crystals, so CUORE times the coolers against one another to cancel as much of it as it can (D’Addabbo et al. 2018). Here one keeps the beat, a cycle a beat at 84 BPM: the valve’s thunk, the gas’s hiss in and its sigh out, the valve’s motor ticking, and a hand clap on two and four.',
-  },
+  cooler: 'CUORE’s cryostat is cooled by pulse-tube coolers, each letting helium at high pressure into its cold head and out again 1.4 times a second. Their shaking reaches the crystals, so CUORE times the coolers against one another to cancel as much of it as it can (D’Addabbo et al. 2018). You hear one of them: the valve’s thunk, the gas’s hiss in and its sigh out, and the valve’s motor ticking.',
+  sea: 'CUORE’s crystals hear the sea. Waves in the Tyrrhenian and the Adriatic, 50 to 100 km from the Gran Sasso, shake the mountain with microseisms, and the detectors’ noise near 0.6 Hz rises and falls with the waves’ height (the CUORE collaboration, 2024). You hear the surf, rising and falling with the swell.',
 });
 
 const sig = (v, d = 3) => Number(v.toPrecision(d)).toLocaleString('en-US', { maximumSignificantDigits: d });
@@ -50,6 +47,22 @@ function times(x, dt) {
   for (let i = 0; i <= at; i++) { if (!r10 && x[i] >= 0.1 * peak) r10 = i; if (!r90 && x[i] >= 0.9 * peak) r90 = i; }
   for (let i = at; i < x.length; i++) { if (d90 === at && x[i] < 0.9 * peak) d90 = i; if (x[i] < 0.3 * peak) { d30 = i; break; } }
   return { peak, rise: (r90 - r10) * dt, decay: (d30 - d90) * dt };
+}
+
+// One pulse's spectrum at the pitches the page plays it at: the crystal's and thermistor's response, the same
+// whichever key plays (dB under its highest). x: the pulse, dt apart in the crystal's time.
+function response(x, dt, speedup, points = 90) {
+  const out = [];
+  for (let i = 0; i <= points; i++) {
+    const f = 25 * (18000 / 25) ** (i / points), a = (2 * Math.PI * f * dt) / speedup;
+    if (a > Math.PI) break; // finer than the pulse was worked out
+    const cr = Math.cos(a), ci = Math.sin(a);
+    let re = 0, im = 0, pr = 1, pi = 0; // the phasor turns a step at a time
+    for (const v of x) { re += v * pr; im += v * pi; const t = pr * cr - pi * ci; pi = pr * ci + pi * cr; pr = t; }
+    out.push({ f, v: Math.hypot(re, im) });
+  }
+  const top = Math.max(1e-30, ...out.map((q) => q.v));
+  return out.map(({ f, v }) => ({ f, db: 20 * Math.log10(Math.max(1e-9, v / top)) }));
 }
 
 let view = null; // the focus key's pulses: { t, x, lin, rest, … }
@@ -78,7 +91,7 @@ function update() {
     amps.push(Math.hypot(re, im));
   }
   const most = Math.max(1e-30, ...amps);
-  spectrum.set(f, amps.map((a, i) => ({ f: (i + 1) * f, alpha: 0.2 + 0.7 * Math.sqrt(a / most) })).filter((m) => m.alpha > 0.22));
+  spectrum.set(f, amps.map((a, i) => ({ f: (i + 1) * f, alpha: 0.2 + 0.7 * Math.sqrt(a / most) })).filter((m) => m.alpha > 0.22), response(single, 0.004, speedup));
   $('#focus-name').textContent = noteName(focus);
   $('#pulse-read').textContent = `${sig(E, 3)} MeV every ${fmtTime(period)} · peak ${sig(t1.peak * 1e6)} µV · rise ${fmtTime(t1.rise)} · fall ${fmtTime(t1.decay)}`;
   $('#pulse-more').textContent = `Speed-up ${sig(speedup)}×: the heater on ${noteName(focus)} fires every ${fmtTime(period)} here and ${f.toFixed(1)} times a second in the sound.`;
@@ -87,6 +100,7 @@ function update() {
 
 // The pulses: the thermistor's voltage off its rest (µV, as the bolometer gives it), in the
 // crystal's time, with the proportional answer dashed.
+const pulseTools = viewTools($('#pulse'), { span: { label: 'Time', options: { all: 'All', rise: 'The first rise' } }, unit: { label: 'Height', options: { uv: 'µV', kev: 'keV' }, title: 'In keV: the energy a pulse in proportion would have' } });
 const pulseHands = handles(shell, $('#pulse'));
 animate(() => {
   const { ctx, w, h } = fit($('#pulse'));
@@ -94,21 +108,24 @@ animate(() => {
   pulseHands.begin(ctx);
   if (!view) return;
   const { x, lin, span } = view;
-  const x0 = 46, x1 = w - 10, y0 = 12, y1 = h - 22;
   const [lo, hi] = pulseHands.steady('volts', [Math.min(0, ...x) * 1.1, Math.max(1e-12, ...x, ...lin) * 1.1]);
-  const X = (i) => x0 + (i / (x.length - 1)) * (x1 - x0), Y = (v) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0);
-  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke();
+  const peak = lin.reduce((m, v, i) => (v > lin[m] ? i : m), 0), adv = viewLevel() === 2, kev = adv && pulseTools.unit === 'kev' && lin[peak] > 0;
+  const times = kev ? (view.E * 1000) / lin[peak] : 1e6, until = adv && pulseTools.span === 'rise' ? Math.min(span, 0.6) : span;
+  const F = axes(ctx, w, h, {
+    x: { lo: 0, hi: until, name: 'the crystal’s own time', short: 'time', unit: 's', words: ['a hit', 'later'] },
+    y: { lo: lo * times, hi: hi * times, name: kev ? 'height, as energy' : 'height', short: 'height', unit: kev ? 'keV' : 'µV', words: ['cold', 'warm'] },
+  });
+  const X = (i) => F.X((i / (x.length - 1)) * span), Y = (v) => F.Y(v * times);
+  ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, 0, F.box.r - F.box.l, h); ctx.clip();
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath();
   lin.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)))); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
   x.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)))); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText(`${sig(hi / 1.1 * 1e6, 2)} µV`, 2, Y(hi / 1.1) + 3);
-  ctx.fillText('0', x0 - 12, Y(0) + 3);
-  ctx.fillText(`seconds in the crystal’s time: 0 – ${sig(span, 2)}`, x0, h - 6);
+  ctx.restore();
+  say(ctx, { basic: 'dashed: if it answered in proportion', advanced: 'dashed: in proportion to the energy' }, F.box.r - 4, F.box.t + 12, { align: 'right', color: css('--muted') });
+  F.read();
   // the pulse in proportion, whose height is the energy's
-  const peak = lin.reduce((m, v, i) => (v > lin[m] ? i : m), 0);
-  if (lin[peak] > 0) pulseHands.handle({ x: X(peak), y: Y(lin[peak]), params: ['energy'], cursor: 'ns-resize', set: (_, y) => ({ energy: (shell.P.energy * (lo + ((y1 - y) * (hi - lo)) / (y1 - y0))) / lin[peak] }) });
+  if (lin[peak] > 0) pulseHands.handle({ x: X(peak), y: Y(lin[peak]), params: ['energy'], cursor: 'ns-resize', set: (_, y) => ({ energy: (shell.P.energy * F.unY(y)) / times / lin[peak] }) });
 }, $('#pulse'));
 
 // The bolometer: the crystal, its thermistor and heater, its clips and frame, and the bias
@@ -131,12 +148,13 @@ animate(() => {
     ['Teflon clips', now.Tt, [200, 200, 205]],
   ];
   // the legend: each part's temperature now, and the thermistor's resistance and voltage
-  const rows = [...parts.map(([name, T, base]) => [name, `${(T * 1e3).toFixed(3)} mK`, tint(glow(T), base)]),
+  const lv = viewLevel(), plain = ['the thermometer', 'the crystal', 'its holders', 'copper, colder than space'];
+  const rows = lv === 0 ? [] : [...parts.map(([name, T, base]) => [name, `${(T * 1e3).toFixed(3)} mK`, tint(glow(T), base)]),
     ['copper (sink)', `${P.tbase.toFixed(3)} mK`, '#6b3d22'],
-    ['thermistor', `${sig(model.resistance(P.t0, now.Te) / 1e6)} MΩ`, null],
-    ['its voltage', `${(now.V * 1e3).toFixed(3)} mV`, null]];
-  ctx.font = '11px system-ui, sans-serif';
-  const legendW = 16 + Math.max(...rows.map(([name, value]) => ctx.measureText(`${name}: ${value}`).width)), step = 15;
+    ['thermistor', `${sig(model.resistance(P.t0, now.V, now.Te) / 1e6)} MΩ`, null],
+    ['its voltage', `${(now.V * 1e3).toFixed(3)} mV`, null]].filter((r, i) => lv === 2 || i < plain.length).map(([name, value, colour], i) => [lv === 2 ? `${name}: ${value}` : plain[i], colour]);
+  ctx.font = lv === 1 ? '12px system-ui, sans-serif' : '11px system-ui, sans-serif';
+  const legendW = 16 + Math.max(0, ...rows.map(([text]) => ctx.measureText(text).width)), step = lv === 1 ? 18 : 15;
   // the schematic beside the legend when both fit, else above it
   const beside = (w - legendW - 12) / 1.75 >= h * 0.3;
   const s = beside ? Math.min(h * 0.6, (w - legendW - 12) / 1.75) : Math.min(w * 0.55, (h - rows.length * step - 16) / 1.6);
@@ -159,11 +177,12 @@ animate(() => {
   // the bias wires out to the load resistors and the amplifier
   ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(cx + chip / 2, cy); ctx.lineTo(cx + s * 0.85, cy); ctx.stroke();
   const lx = beside ? cx + s * 0.95 : Math.max(4, (w - legendW) / 2), ly = beside ? cy - (rows.length * step) / 2 : cy + s * 0.85 + 8;
-  rows.forEach(([name, value, colour], i) => {
+  rows.forEach(([text, colour], i) => {
     const y = ly + i * step + 8;
     if (colour) { ctx.fillStyle = colour; ctx.fillRect(lx, y - 8, 10, 10); }
-    ctx.fillStyle = css('--muted'); ctx.fillText(`${name}: ${value}`, lx + 16, y + 1);
+    ctx.fillStyle = css('--muted'); ctx.fillText(text, lx + 16, y + 1);
   });
+  scaleBar(ctx, cx - s / 2 + 6, cy + s / 2 - 8, 5 / s, 'cm', { want: s * 0.45 }); // a crystal is a 5 cm cube
 }, $('#bolometer'));
 
 update();

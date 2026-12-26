@@ -23,12 +23,10 @@
 //                          moves to show the named keys where they are out of it (shared/layout.js)
 //   kb.setBounds(lo, hi)   a new range (an instrument's compass opened or closed)
 //   kb.press(key, f)  kb.release(key)   a key played by code (shared/tour.js), as by a finger
-//   kb.onPress(fn)          fn(key, on) at every kb.set: a key going down again too, which onKeys can't tell
-//   kb.cue(now, then)       the keys to play next, ringed, and those after them, faintly (shared/songs.js); cue() none
 //   kb.letters()            Map key → its computer-key letter, as kb.labels last gave them
-//   kb.zones(fn | null)    which instruments each key plays (the Combinations page): fn(key) → one
-//                          colour (or null) per instrument, drawn as a band of stripes along the key's
-//                          front edge, one row per instrument
+//   kb.zones(fn | null)    which instruments each key plays (for the Combinations page, stashed:
+//                          docs/ROADMAP.md): fn(key) → one colour (or null) per instrument, drawn as a
+//                          band of stripes along the key's front edge, one row per instrument
 
 import { attachKeyboard } from './layout.js';
 
@@ -39,9 +37,8 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
   let wLo = lo, wHi = hi, focusKey = null, labelMap = new Map(), nameMap = null;
-  let zoneOf = null; // the Combinations page's instruments on each key
-  const isDown = new Set(), isSilent = new Set(), els = new Map(), listeners = [], keyListeners = [], boundListeners = [], nameListeners = [], pressListeners = [];
-  let cued = new Set(), after = new Set();
+  let zoneOf = null; // what zones() was given
+  const isDown = new Set(), isSilent = new Set(), els = new Map(), listeners = [], keyListeners = [], boundListeners = [], nameListeners = [];
   // whether a key is held and plays nothing
   const unheard = (m) => (isDown.has(m) ? !!nameMap && !nameMap.has(m) : isSilent.has(m));
   const keysChanged = () => { beyond(); for (const fn of keyListeners) fn(isDown, unheard); };
@@ -93,8 +90,6 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     const quiet = unheard(m);
     el.classList.toggle('down', isDown.has(m) && !quiet);
     el.classList.toggle('silent', quiet);
-    el.classList.toggle('next', cued.has(m));
-    el.classList.toggle('soon', after.has(m) && !cued.has(m));
     let s = el.querySelector('.s-label');
     if (quiet && !s) { s = document.createElement('span'); s.className = 's-label'; s.textContent = noteName(m); el.appendChild(s); }
     else if (!quiet) s?.remove();
@@ -164,7 +159,7 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
   root.addEventListener('contextmenu', (e) => e.preventDefault());
 
   const kb = {
-    set(m, on) { if (on) isDown.add(m); else isDown.delete(m); paint(m); keysChanged(); for (const fn of pressListeners) fn(m, !!on); },
+    set(m, on) { if (on) isDown.add(m); else isDown.delete(m); paint(m); keysChanged(); },
     silent(m, on) { if (on) isSilent.add(m); else isSilent.delete(m); paint(m); keysChanged(); },
     focus(m) { focusKey = m; for (const [k, el] of els) el.classList.toggle('focus', k === m); },
     clearAll() { isDown.clear(); isSilent.clear(); for (const [m, el] of els) paint(m, el); keysChanged(); },
@@ -192,8 +187,6 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
     zones(fn) { zoneOf = fn; build(); },
     onBounds(fn) { boundListeners.push(fn); }, // fn(lo, hi), after setBounds
     onKeys(fn) { keyListeners.push(fn); }, // fn(set of keys down, silent(key): whether one held plays nothing), on every change
-    onPress(fn) { pressListeners.push(fn); },
-    cue(now = [], then = []) { const was = [...cued, ...after]; cued = new Set(now); after = new Set(then); for (const m of new Set([...was, ...cued, ...after])) paint(m); },
     letters: () => labelMap,
     // a key pressed and let go by code (a guided tour, shared/tour.js), as a finger would
     press, release,

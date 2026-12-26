@@ -13,7 +13,7 @@ namespace forte::pyrophone {
 namespace fd = forte::fdlibm;
 namespace {
 constexpr double TAU = 2 * std::numbers::pi;
-constexpr double OUT = 0.045;        // output scale: a forte note peaks ≈ 0.2–0.4
+constexpr double OUT = 0.024;        // output scale: a forte note peaks ≈ 0.2–0.4
 constexpr double F_TURB = 300;       // Hz, corner of the flame's turbulence spectrum
 constexpr double SEP = 0.012;        // s, time for the flames to part or rejoin
 constexpr double POST_EVERY = 0.016; // s, view updates
@@ -41,7 +41,7 @@ void PyrophoneEngine::Voice::init(PyrophoneEngine &eng, int k) {
 // when the gas is fully warm, f = W c_hot / (2π L): the key's note in the keyboard's tuning.
 void PyrophoneEngine::Voice::tune(const PyrophoneEngine &eng, double b) {
   const double *P = eng.P.data();
-  W = eng.tune->W(P[p::autotune] != 0 ? b : betaOn(eng.flameOf(key), 0.7, eng.tune->betaH, eng.tune->betaMax));
+  W = eng.tune->W(P[p::autotune] != 0 ? b : betaOn(eng.flameOf(key), 0.7, eng.tune->betaRef, eng.tune->betaMax));
   hHot = (TAU * (keyFreqJS(key) * eng.keys.ratio(key))) / (W * eng.fs); // L/c_hot units per sample
   // the modes a sample can hold: below 0.45 fs with the wheel bent all the way up (every mode of
   // the keys up to C6; at C8 four or five)
@@ -56,18 +56,20 @@ void PyrophoneEngine::Voice::tune(const PyrophoneEngine &eng, double b) {
 void PyrophoneEngine::Voice::coeffs(const PyrophoneEngine &eng) {
   const double *P = eng.P.data();
   const Tube &sys = eng.sys;
-  if (xf != P[p::xf]) {
+  const bool moved = xf != P[p::xf];
+  if (moved) {
     xf = P[p::xf];
-    const double a = P[p::listen], norm = 1 / (1 + a);
     for (int j = 0; j < N; j++) {
       cf[j] = sys.cf[j]; g[j] = sys.g[j];
       // radiated pressure ∝ d/dt[u(1) − a·u(0)]: top mouth plus (a ×) the bottom mouth
-      wo[j] = ((j % 2 ? 1 : -1) - a) * norm;
+      wo[j] = listenWeight(sys, j, P[p::listen]);
     }
   }
-  // gas temperature → sound speed → this tube's time step. The key's own bend (MPE) goes down
-  // only as far as the flame's lag fits its delay line
-  const double T = T_HOT - P[p::drift] * (1 - theta), hw = hHot * std::sqrt(T / T_HOT) * eng.bendNow;
+  // temperature of the gas above the flame → the tube's pitch → its time step. The key's own bend
+  // (MPE) goes down only as far as the flame's lag fits its delay line
+  const double T = T_HOT - P[p::drift] * (1 - theta);
+  if (T != gas || moved) { gas = T; warmth = tubeSpeed(xf, T_COLD, T) / sys.c; }
+  const double hw = hHot * warmth * eng.bendNow;
   double r = nb;
   if (r < 1) r = std::min(1.0, std::max(r, P[p::lag] / ((HIST - 4) * hw)));
   const double hNew = hw * r;
@@ -80,17 +82,8 @@ void PyrophoneEngine::Voice::coeffs(const PyrophoneEngine &eng) {
   if (hNew != h || dBore != eng.tp.bore || dDamp != eng.tp.damp) {
     h = hNew; dBore = eng.tp.bore; dDamp = eng.tp.damp;
     for (int j = 0; j < N; j++) {
-      // c = cos(ω_d h), sn = sin(ω_d h)/ω_d with ω_d² = ω² − (ζ/2)²; for an overdamped mode the
-      // same with cosh and sinh, and at the boundary their common limit (series in ω_d²h²)
-      const double w0 = sys.w[j], s = sys.zeta[j] / 2, d2 = w0 * w0 - s * s, x2 = d2 * h * h;
-      double c, sn;
-      if (x2 > 1e-4) { const double wd = std::sqrt(d2); c = fd::cos(wd * h); sn = fd::sin(wd * h) / wd; }
-      else if (x2 < -1e-4) { const double wd = std::sqrt(-d2); c = std::cosh(wd * h); sn = std::sinh(wd * h) / wd; }
-      else { c = 1 - (x2 / 2) * (1 - x2 / 12); sn = h * (1 - (x2 / 6) * (1 - x2 / 20)); }
-      const double e = fd::exp(-s * h);
-      m11[j] = e * (c + s * sn); m12[j] = e * sn;
-      m21[j] = -e * w0 * w0 * sn; m22[j] = e * (c - s * sn);
-      b1[j] = (1 - m11[j]) / (w0 * w0);
+      const Step q = stepOf(sys.w[j], sys.zeta[j], h);
+      m11[j] = q.m11; m12[j] = q.m12; m21[j] = q.m21; m22[j] = q.m22; b1[j] = q.b1;
     }
   }
   d = std::min((double)(HIST - 4), std::max(0.0, P[p::lag] / h - 0.5));
@@ -104,8 +97,8 @@ void PyrophoneEngine::Voice::render(PyrophoneEngine &eng, float *L, float *R, in
   const double puff = 1 + PUFF * (keyDown ? vel0 : 0) * fd::exp(-since / 0.04);
   const double kb = !keyDown && kUp ? kUp : eng.kSep, eps = eng.P[p::noise] * eng.turbNorm * puff, kt = eng.kTurb;
   const double iW2 = 1 / (W * W), c1 = std::fabs(cf[0]);
-  const double og = OUT * gain;
-  double b = beta, tb = turb, g1 = 1, pk = 0, uf2 = 0;
+  const double og = OUT * gain, lvT = eng.level(), kl = eng.kSep;
+  double b = beta, tb = turb, g1 = 1, pk = 0, uf2 = 0, lv = level;
   uint32_t s = eng.seed;
   int w = hw, f = fade;
   for (int i = 0; i < n; i++) {
@@ -127,14 +120,15 @@ void PyrophoneEngine::Voice::render(PyrophoneEngine &eng, float *L, float *R, in
       vel[j] = vn; y += wo[j] * vn;
     }
     if (f > 0) { g1 = std::max(0.0, 1 - (double)f / eng.fadeLen); f++; }
-    const double out = og * g1 * y;
+    lv += kl * (lvT - lv);
+    const double out = og * lv * g1 * y;
     L[i] += panL * out; R[i] += panR * out;
     // mode-1 amplitude at the flame (the bifurcation diagram's y axis)
     const double e1 = eta[0], v1 = vel[0], a = c1 * std::sqrt(e1 * e1 + v1 * v1 * iW2);
     if (a > pk) pk = a;
     if (watch) observe(e1, v1);
   }
-  hw = w; beta = b; turb = tb; eng.seed = s; fade = f;
+  hw = w; beta = b; turb = tb; eng.seed = s; fade = f; level = lv;
   amp = std::sqrt(eta[0] * eta[0] + vel[0] * vel[0] * iW2) * c1;
   amp2 = std::sqrt(eta[1] * eta[1] + vel[1] * vel[1] * iW2 * 0.25) * std::fabs(cf[1]);
   peak = pk; song = std::sqrt(uf2 / n); // rms flow at the flame, whatever mode sings
@@ -185,11 +179,11 @@ bool PyrophoneEngine::offer(const double *a, int n) {
   (void)a; (void)n;
   return false;
 #else
-  if (n != 10 + TUNE_N) return false;
+  if (n != 11 + TUNE_N) return false;
   offered.P = {a[0], a[1], a[2], a[3]};
   offered.betaH = a[4]; offered.betaMax = a[5]; offered.mode = (int)a[6]; offered.fold = a[7];
-  offered.b0 = a[8]; offered.db = a[9];
-  for (int i = 0; i < TUNE_N; i++) offered.Ws[i] = a[10 + i];
+  offered.b0 = a[8]; offered.db = a[9]; offered.betaRef = a[10];
+  for (int i = 0; i < TUNE_N; i++) offered.Ws[i] = a[11 + i];
   hasOffered = pageTables = true;
   return true;
 #endif
@@ -216,10 +210,10 @@ void PyrophoneEngine::retune() {
   for (int i = 0; i < nVoices; i++) { Voice &v = *voices[i]; v.betaT = v.keyDown ? betaDown(v.key, v.hold.vel(v.vel0, v.press), v.press) : betaUp(); }
 }
 
-// flames apart: K β_H (0.4 + 0.6 v), K the key's; aftertouch parts them up to 25 % further (below
+// flames apart: K β_⅓ (0.4 + 0.6 v), K the key's; aftertouch parts them up to 25 % further (below
 // the scream)
 double PyrophoneEngine::betaDown(int key, double vel, double press) {
-  const double b = bH();
+  const double b = unit();
   return std::min(betaMax(), betaOn(flameOf(key), vel, b, betaMax()) * (1 + PRESS * press));
 }
 
@@ -259,7 +253,7 @@ void PyrophoneEngine::noteOn(int key, double velocity) {
 void PyrophoneEngine::start(int key, double velocity) {
   Voice *v = nullptr;
   for (int i = 0; i < nVoices; i++) if (voices[i]->key == key && !voices[i]->fade) { v = voices[i]; break; }
-  const double b = betaOn(flameOf(key), velocity, bH(), betaMax());
+  const double b = betaOn(flameOf(key), velocity, unit(), betaMax());
   if (!v) {
     if (nVoices >= MAXV) steal();
     for (Voice &x : pool) {
@@ -269,6 +263,7 @@ void PyrophoneEngine::start(int key, double velocity) {
     }
     if (!v) return; // every tube of the pool sounds or fades
     v->init(*this, key);
+    v->level = level();
     v->tune(*this, b);
     voices[nVoices++] = v;
   } else if (v->amp < 0.02) v->tune(*this, b); // a silent tube may be re-cut; a singing one keeps its length
@@ -408,7 +403,7 @@ void PyrophoneEngine::report() {
     }
     const double T = T_HOT - P[p::drift] * (1 - f->theta);
     m.type = msg::focus; m.key = (int16_t)f->key; m.count = 9 + 2 * N_MODES;
-    const double x[9] = {f->W, f->beta, f->amp, f->theta, T, 1200 * std::log2(std::sqrt(T / T_HOT)), f->period / fs, (double)f->ti, f->snapped ? 1.0 : 0.0};
+    const double x[9] = {f->W, f->beta, f->amp, f->theta, T, 1200 * std::log2(f->warmth), f->period / fs, (double)f->ti, f->snapped ? 1.0 : 0.0};
     for (int j = 0; j < 9; j++) m.values[j] = (float)x[j];
     for (int j = 0; j < 2 * N_MODES; j++) m.values[9 + j] = f->snap[j];
     post(m);

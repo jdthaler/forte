@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'telharmonium',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Telharmonic Hall, 1906: flute and oboe',
+    'Clarinet: the odd harmonics',
+    'The first machine, 1901: play in F or B♭',
+    'Tempered thirds on the same stops: they beat',
+    'Pierce’s just thirds and sevenths: no beats',
+    'At the Café Martin: 2 km of cable down Broadway',
+    'Robbing: soft stops, many notes',
+    'No ground tone: the ear supplies it (Hope-Jones)',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', 'swell', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down (the relays stay closed): the Telharmonium had no damper
@@ -28,6 +38,8 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'presses the key further in: louder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how fast the relay opens: a slow lift parts its contacts gently, a softer click; a fast one sharply', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['intonation', 'receiver', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'], // those Basic adds
   faders: ['m1', 'm3', 'm5', 'distance', 'swell'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/telharmonium), built as WebAssembly
   wasm: { name: 'TelharmoniumWasmEngine', module: new URL('./telharmonium-wasm.js', import.meta.url).href, binary: new URL('../wasm/telharmonium.wasm', import.meta.url).href },

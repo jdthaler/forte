@@ -1,9 +1,8 @@
-// rise.js — a ROLI Seaboard RISE, drawn in the MIDI devices drawer at the right of an instrument page
-// (shared/layout.js) while one is plugged in (as PhuzzBox draws its pedal on its board): its three touch faders and its XY pad, with the controls they
-// move on this instrument; its keywave, a dot for each finger where it glides, slides and presses;
-// and the five dimensions of its touch (Strike, Glide, Slide, Press, Lift), each lit while it comes
-// in, with what it does on this instrument. shared/midi.js opens it when a Seaboard connects and
-// hands it that input's messages as they arrive, before the page's own handling.
+// rise.js — a ROLI Seaboard RISE, drawn in the MIDI panel of an instrument page (shared/midi-panel.js) while
+// one is plugged in (as PhuzzBox draws its pedal on its board): its three touch faders and its XY pad, with
+// the controls they move on this instrument, and its keywave, a dot for each finger where it glides, slides
+// and presses. What each finger does here is the panel's own list. shared/midi.js opens it when a Seaboard
+// connects and hands it that input's messages as they arrive, before the page's own handling.
 //
 //   const m = riseModel();  m.midi(data)   the pure state the panel draws (and test/rise-tests.mjs checks)
 //   risePanel()             the panel (once per page); risePanel().input(id, name, connected), .midi(id, data)
@@ -15,15 +14,16 @@
 // send nothing. Its mode button sends nothing either, so the panel tells the mode by what follows: a
 // fader's CC is white; one of those sensitivities moving by itself in its SysEx reads (below) is cyan.
 //
-// Below them, "On the RISE": its own settings, read over SysEx (shared/rise-sysex.js) once the
-// browser allows it, with a button that sets it up as Forte expects and its five sensitivities.
+// Under it all, folded away until it is wanted, the RISE's own settings, read over SysEx
+// (shared/rise-sysex.js) once the browser allows it, with a button that sets it up as Forte expects and
+// its five sensitivities.
 // It writes only when one of those is pressed or moved.
 
 import { createMpe, MEMBER_BEND, slideFrom } from './mpe.js';
 import { FADERS, ccValue, mpeMode, signed } from './midi.js';
 import { IDENTIFY, parse, differences, forForte, faderLights, set as setting, PARAMS } from './rise-sysex.js';
-import { EXPRESSION } from './expression.js';
-import { DIMENSIONS, SLOTS, movePicker, moveReach, pageMoves, says } from './moves.js'; // what each moves here, and the dropdowns that choose it
+import { SLOTS, movePicker, pageMoves, slotHint } from './moves.js'; // what each fader moves here, and the dropdowns that choose it
+import { panelInfo } from './midi-panel.js';
 
 export const KEYS = 25;                 // a RISE 25's keywave: two octaves, C to C
 const FLASH = 0.6; // s: Strike and Lift stay lit this long
@@ -107,11 +107,9 @@ export function riseModel({ now = () => performance.now() / 1000 } = {}) {
 
 // ---- the panel --------------------------------------------------------------------------------------
 
-const STORE = 'forte/rise/v1';
 const ANSWER = 1500; // ms: how long the RISE has to answer an identify
 const POLL = 2000;   // ms: how often the panel reads it again (its octave buttons send nothing)
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>';
 const BLACK = [1, 3, 6, 8, 10];
 
 let panel = null;
@@ -119,26 +117,20 @@ export function risePanel() {
   if (panel) return panel;
   const model = riseModel();
   const inputs = new Map(); // id → name, the Seaboards connected
-  const moves = pageMoves(); // what each fader and dimension moves on this page, as the player has it (none on a page of several instruments)
-  let folded = false;
-  try { folded = JSON.parse(localStorage.getItem(STORE) || '{}').folded === true; } catch { /* storage blocked */ }
+  const moves = pageMoves(); // what each fader moves on this page, as the player has it (none on a page of several instruments)
 
-  const aside = el('aside', 'forte-rise');
-  aside.id = 'forte-rise';
-  aside.setAttribute('aria-label', 'Seaboard RISE');
-  const head = el('div', 'forte-rise-head');
-  const title = el('b', '', 'Seaboard RISE');
-  const fold = el('button', 'forte-fold');
-  fold.type = 'button'; fold.innerHTML = CHEVRON;
-  fold.setAttribute('aria-controls', 'forte-rise-body');
-  head.append(title, fold);
-  const body = el('div', 'forte-rise-body'); body.id = 'forte-rise-body';
+  const box = el('section', 'forte-rise');
+  box.id = 'forte-rise';
+  const title = el('h3', '', 'Seaboard RISE'), head = el('div', 'forte-midi-head');
+  title.id = 'forte-rise-title';
+  box.setAttribute('aria-labelledby', title.id);
 
   // the instrument: its side panel (three faders and the pad, the mode button), then its keywave
   const slab = el('div', 'forte-rise-slab');
   const side = el('div', 'forte-rise-side');
   // each fader a column of lights with its number; the pad a square with a dot; then a legend: what
-  // each of the five moves on this instrument (a dropdown: shared/moves.js), and where it is
+  // each of the five moves on this instrument (a dropdown: shared/moves.js), and where it is; and, in
+  // its cyan mode, that the faders move none of it
   const legend = el('div', 'forte-rise-legend');
   const controls = FADERS.map(([n, name], i) => {
     const tag = i < 3 ? String(i + 1) : name.slice(-1);
@@ -168,28 +160,11 @@ export function risePanel() {
   wave.append(keysEl, dots, range);
   slab.append(side, wave);
 
-  // the five dimensions: lit while they come in, the newest finger's value, what they do here
-  const dims = el('div', 'forte-rise-dims');
-  dims.setAttribute('role', 'list');
-  // Each with its Expression switch (shared/expression.js), where the instrument answers to it: the
-  // page's own, which the shell keeps in step (shared/shell.js: 'forte-switches', 'forte-switch')
-  const rows = DIMENSIONS.map(([id, name, hint]) => {
-    const r = el('div', 'forte-rise-dim'); r.setAttribute('role', 'listitem'); r.dataset.dim = id;
-    r.title = `${name}: ${hint}`;
-    const meter = el('span', `forte-rise-meter${id === 'glide' || id === 'slide' ? ' signed' : ''}`); meter.append(el('i'));
-    const val = el('span', 'forte-rise-val'), what = el('span', 'forte-rise-what');
-    const p = EXPRESSION.params.find((q) => q.id === `${id}On`);
-    const sw = el('input', 'forte-rise-switch'); sw.type = 'checkbox'; sw.hidden = true;
-    sw.setAttribute('aria-label', p.label);
-    sw.addEventListener('change', () => { document.dispatchEvent(new CustomEvent('forte-switch', { detail: { id: p.id, on: sw.checked } })); sw.blur(); });
-    r.append(el('span', 'forte-rise-dot'), el('b', '', name), meter, val, sw);
-    if (moves) r.append(movePicker(moves, id), moveReach(moves, id));
-    r.append(what);
-    return { id, r, meter, val, what, sw, p };
-  });
-  dims.append(...rows.map((x) => x.r));
-  let switches = {}; // the page's Expression switches, as the shell last told them (none: no switch here)
-  const note = el('p', 'forte-rise-note');
+  const note = el('p', 'forte-rise-note'); // what stands in the way of its fingers, if anything does
+  // its ⓘ
+  const about = el('div', 'forte-midi-about'), lights = el('p');
+  about.append(el('p', '', slotHint('fader1')), lights, el('p', '', `In MPE each finger has a channel of its own, and glides up to ±${MEMBER_BEND} semitones.`));
+  head.append(title, panelInfo('Seaboard RISE', about, box));
   // its octave and transpose, once read (and every couple of seconds after): the keywave's notes move
   // with its octave buttons, by as much as they move (a note played puts them right, as before)
   let shifted = null; // 48 + 12 × octave + transpose, as last read
@@ -198,20 +173,7 @@ export function risePanel() {
     if (shifted === null) { if (!model.fingers.size) base = b; } else base += b - shifted;
     shifted = b; transpose = s.transpose; request();
   }, () => { model.cyan(); request(); });
-  body.append(slab, dims, note, own.element);
-  aside.append(head, body);
-
-  const setFolded = (on) => {
-    folded = on;
-    aside.classList.toggle('folded', on);
-    fold.setAttribute('aria-expanded', String(!on));
-    fold.setAttribute('aria-label', on ? 'Show the Seaboard RISE' : 'Fold the Seaboard RISE away');
-    fold.title = on ? 'Show the RISE' : 'Fold the RISE away';
-    try { localStorage.setItem(STORE, JSON.stringify({ folded: on })); } catch { /* storage blocked */ }
-    request();
-  };
-  fold.addEventListener('click', () => { setFolded(!folded); fold.blur(); });
-  head.addEventListener('click', (e) => { if (folded && !fold.contains(e.target)) setFolded(false); });
+  box.append(head, slab, note, about);
 
   const paramOf = (slot) => moves?.byId.get(moves.now(slot)) ?? null;
   const text = (p, v) => {
@@ -228,26 +190,15 @@ export function risePanel() {
       c.row.title = `${c.name} (CC ${c.n})${p ? `: ${p.label}` : ': moves nothing on this instrument'}`;
       if (c.f) c.f.title = c.row.title;
     }
-    for (const x of rows) {
-      const has = x.p.id in switches && !moves?.takes(x.id), on = has ? switches[x.p.id] : true; // (one with a control chosen for it needs no switch)
-      x.sw.hidden = !has; x.sw.checked = on;
-      x.sw.title = has ? `${x.p.label}: ${on ? 'on (uncheck to turn it off)' : 'off'}` : '';
-      const unheard = mpeMode() === 'off' && ['glide', 'slide', 'press'].includes(x.id); // MPE off: these move nothing
-      x.r.classList.toggle('off', !on || unheard);
-      x.what.textContent = unheard ? says({}, [], 'glide') : moves?.says(x.id) ?? '';
-    }
   }
   labels();
-  document.addEventListener('forte-switches', (e) => { switches = e.detail ?? {}; labels(); });
-  // MPE switched on or off (shared/midi.js mpeSwitch): what Glide, Slide and Press do here
-  document.addEventListener('forte-mpe', () => { labels(); request(); });
+  document.addEventListener('forte-mpe', () => request()); // MPE switched on or off (shared/midi.js mpeSwitch)
   // a fader given another control shows where that stands
   document.addEventListener('forte-moves', (e) => {
     const c = controls.find((x) => x.slot === e.detail), p = c && paramOf(c.slot);
     if (c) { if (p && model.cc[c.n] !== undefined) model.cc[c.n] = position(p, moves.P()[p.id]); else delete model.cc[c.n]; }
     labels(); request();
   });
-  document.dispatchEvent(new Event('forte-switches?')); // the page's switches as they are now
 
   // A preset puts the faders' and the pad's controls somewhere new (shared/shell.js, 'forte-preset'):
   // the panel shows them there, and so do the RISE's fader lights, in its MIDI mode (white), where
@@ -270,16 +221,8 @@ export function risePanel() {
   });
 
   let raf = 0, base = 48, transpose = 0;
-  const fmtDim = (id, v) => {
-    if (Number.isNaN(v)) return '–';
-    const sign = v > 0 ? '+' : v < 0 ? '−' : '';
-    if (id === 'glide') return `${sign}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 1)} st`;
-    if (id === 'slide') return `${Math.round(v * 127) ? sign : ''}${Math.round(Math.abs(v) * 127)}`; // up or down from where it landed
-    return `${Math.round(v * 127)}`;
-  };
   function draw() {
     raf = 0;
-    const t = performance.now() / 1000;
     for (const c of controls) {
       const v = model.cc[c.n];
       c.value.textContent = v === undefined ? '' : text(paramOf(c.slot), v);
@@ -296,9 +239,9 @@ export function risePanel() {
     const fm = model.faderMode;
     modeLed.classList.toggle('white', fm === 'midi');
     modeLed.classList.toggle('unknown', !fm);
-    modeText.textContent = fm === 'midi' ? 'White lights: the faders move these controls'
-      : fm === 'expression' ? 'Cyan lights: the faders set the RISE’s own Glide, Slide and Press'
-      : 'Move a fader to show its mode (the mode button sends nothing): white lights move these controls, cyan the RISE’s own Glide, Slide and Press';
+    mode.title = lights.textContent = 'Its mode button sets what the faders do, and sends nothing. White lights: they move the controls here. Cyan lights: they set the RISE’s own Glide, Slide and Press, and move nothing here.';
+    modeText.textContent = fm === 'expression' ? 'Cyan lights: the faders set the RISE’s own Glide, Slide and Press. Press its mode button for white lights, and they move these.' : '';
+    mode.hidden = fm !== 'expression';
     // the keywave: two octaves from the C below the lowest finger (a RISE 25 shifted by its octave buttons)
     const keysDown = [...model.fingers.values()].map((f) => f.key);
     if (keysDown.length) {
@@ -317,48 +260,27 @@ export function risePanel() {
       d.style.setProperty('--p', Math.min(1, f.press + m.press));
       d.style.setProperty('--s', f.strike);
     });
-    const n = model.newest();
-    for (const x of rows) {
-      const lit = model.lit(x.id);
-      x.r.classList.toggle('on', lit);
-      let v = model.last[x.id];
-      if (n && x.id === 'glide') v = n.glide + m.glide;
-      else if (n && x.id === 'slide') v = n.slid;
-      else if (n && x.id === 'press') v = Math.min(1, n.press + m.press);
-      else if (n && x.id === 'strike') v = n.strike;
-      if (x.id === 'glide' || x.id === 'slide') { // from the middle, either way
-        const R = x.id === 'slide' ? 1 : moves?.I.mpe?.bend > 0 ? moves.I.mpe.bend : 12, u = Number.isNaN(v) ? 0 : Math.max(-1, Math.min(1, v / R)) / 2;
-        x.meter.style.setProperty('--from', 0.5 + Math.min(0, u)); x.meter.style.setProperty('--w', Math.abs(u));
-      } else x.meter.style.setProperty('--v', Number.isNaN(v) ? 0 : v);
-      x.val.textContent = fmtDim(x.id, v);
-    }
     const names = [...inputs.values()];
     title.textContent = names.length === 1 ? names[0].replace(/^ROLI\s+/i, '') : 'Seaboard RISE';
     const on = mpeMode() !== 'off';
-    note.textContent = model.single ? 'Its notes come on channel 1: it isn’t sending MPE, so every note glides and presses together. Set it to MPE under On the RISE below (or in ROLI Dashboard).'
-      : !on ? 'MPE is off, on every instrument: the RISE plays notes alone, as hard as each is struck. Switch MPE on at the top of the MIDI devices, and each finger bends, slides and presses its own note.'
-      : `MPE: each finger its own channel${model.channels ? ` (${model.channels} so far)` : ''}, each glide up to ±${MEMBER_BEND} semitones.`;
-    // keep drawing while something fades (Strike, Lift) or a finger is down
-    if (fingers.length || t - model.when.strike < FLASH + 0.1 || t - model.when.lift < FLASH + 0.1) request();
+    note.textContent = model.single ? 'Its notes come on channel 1: it isn’t sending MPE, so every note glides and presses together. Set it to MPE under its own settings below (or in ROLI Dashboard).'
+      : !on ? 'MPE is off, on every instrument: the RISE plays notes alone, as hard as each is struck. Switch MPE on beside the devices plugged in, and each finger bends, slides and presses its own note.' : '';
+    note.hidden = !note.textContent;
   }
   const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   const name = (k) => `${NAMES[k % 12]}${Math.floor(k / 12) - 1}`;
   const request = () => { if (!raf) raf = requestAnimationFrame(draw); };
   const show = () => {
     const any = inputs.size > 0;
-    if (any && !aside.isConnected) {
-      // a section of the page's MIDI devices drawer (shared/layout.js), or without one at the left of the page
-      if (document.querySelector('#forte-drawer')) document.dispatchEvent(new CustomEvent('forte-drawer', { detail: { section: 'rise', element: aside } }));
-      else { const main = document.querySelector('body > main'); if (!main) return; main.prepend(aside); }
-      setFolded(folded);
+    if (any && !box.isConnected && document.querySelector('#forte-midi')) {
+      for (const [section, element] of [['rise', box], ['own', own.element]]) document.dispatchEvent(new CustomEvent('forte-midi-section', { detail: { section, element } }));
     }
-    document.body.classList.toggle('rise', any);
-    if (!any) aside.remove();
+    if (!any && box.isConnected) { box.remove(); own.element.remove(); document.dispatchEvent(new CustomEvent('forte-midi-section', { detail: {} })); }
     window.dispatchEvent(new Event('resize')); // the views and the keyboard measure their room again
     request();
   };
   panel = {
-    model, element: aside,
+    model, element: box,
     input(id, nm, connected) {
       const had = inputs.size;
       if (connected) inputs.set(id, nm || 'Seaboard'); else inputs.delete(id);
@@ -412,9 +334,8 @@ const granted = async () => {
 
 const SENS = [['strike', 'Strike'], ['glide', 'Glide'], ['slide', 'Slide'], ['pressSens', 'Press', 'press'], ['lift', 'Lift']];
 function settingsSection(nameOf, onSettings = () => {}, onCyan = () => {}) {
-  const box = el('section', 'forte-rise-own');
-  box.setAttribute('aria-label', 'The RISE’s own settings');
-  const h = el('h3', '', 'On the RISE');
+  const box = el('details', 'forte-rise-own');
+  const h = el('summary', '', 'The RISE’s own settings');
   const status = el('p', 'forte-rise-status'); status.setAttribute('aria-live', 'polite');
   const list = el('dl', 'forte-rise-settings'); list.hidden = true;
   const buttons = el('div', 'forte-rise-buttons');

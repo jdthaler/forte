@@ -250,7 +250,7 @@ test('…and for every well and detector, tempo-locked or at fixed n̄', () => {
   // collapses within a few periods has no sharper pitch than its mean Bohr frequency.
   const fixed = { box: 100, morse: 45, hydrogen: 300, bouncer: 34, harmonic: 60 };
   let worst = 0, what = '';
-  for (const potential of Object.keys(fixed)) for (const detector of ['x', 'v', 'a']) for (const lock of [true, false]) for (const k of [48, 69, 90]) {
+  for (const potential of Object.keys(fixed)) for (const detector of ['x', 'v', 'a', 'w']) for (const lock of [true, false]) for (const k of [48, 69, 90]) {
     const p = P({ potential, detector, lock, nbar: fixed[potential] }), pk = makePacket(k, p), f0 = keyFreq(k), { L } = note(p, k, 0.12);
     const t1 = 2.5 / f0, c = cents(launchPitch(L, f0, t1, t1 + Math.min(0.03, 0.3 * pk.tColl)), f0);
     if (Math.abs(c) > Math.abs(worst)) { worst = c; what = `${potential}/${detector}/${lock ? 'tempo' : `n̄=${fixed[potential]}`}/key ${k}`; }
@@ -271,7 +271,7 @@ test('the keyboard\'s tuning: at A = 415 Hz a key launches at 440·2^((m−69)/1
   }
 });
 test('engine = model: every well and detector, sample for sample, with T₁ and T_φ', () => {
-  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a']) {
+  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a', 'w']) {
     const p = P({ potential, detector, T1: 2, dephase: 1 / 0.7 }), e = new QuantumEngine(FS);
     e.setParams(p); e.noteOn(60, 1);
     const v = e.voices[0], c0 = v.count, n = Math.round(1.4 * FS), bl = 128, bL = new Float64Array(bl), bR = new Float64Array(bl), L = new Float64Array(n);
@@ -305,21 +305,83 @@ test('harmonic oscillator never dephases: one pure line whose amplitude follows 
   assert.ok(Math.abs(b / a - Math.exp(-1)) < 1e-3, `ratio ${b / a}`);
   assert.ok(tone(L, 2 * f0, 4800, 14400) < 1e-4 * a && tone(L, 3 * f0, 4800, 14400) < 1e-4 * a);
 });
+test('One wall: what it reads is |∂ψ/∂x|² at the wall, less its mean, summed here from the box\'s sines; at T_rev/4, where the box\'s other detectors are silent, it plays the octave', () => {
+  const pk = makePacket(48, P({ detector: 'w', T1: 30 })), w = 2 * PI * pk.scale, ts = Array.from({ length: 400 }, (_, i) => (i * 0.011) / pk.pitch + (i % 7) * 0.031);
+  let mean = 0; pk.ns.forEach((n, i) => { mean += (pk.c[i] * n) ** 2; });
+  const push = (t) => { let re = 0, im = 0; pk.ns.forEach((n, i) => { const ph = w * (pk.E[i] - pk.E[0]) * t; re += pk.c[i] * n * Math.cos(ph); im -= pk.c[i] * n * Math.sin(ph); }); return re * re + im * im - mean; };
+  const a = ts.map(push), b = ts.map((t) => signalAt(pk, t)), g = a.reduce((s, v, i) => s + v * b[i], 0) / a.reduce((s, v) => s + v * v, 0), top = Math.max(...b.map(Math.abs));
+  a.forEach((v, i) => assert.ok(Math.abs(g * v - b[i]) < 5e-3 * top, `t = ${ts[i]}: ${b[i]} vs ${g * v}`));
+  const heard = (detector) => { const { L } = note(P({ detector, T1: 30 }), 48, 0.5), f = keyFreq(48), t0 = pk.Trev / 4, at = (h, t) => tone(L, h * f, Math.round((t - 3 / f) * FS), Math.round((t + 3 / f) * FS)); return { octave: at(2, t0), note: at(1, t0), launch: at(1, 3.6 / f) }; };
+  const wall = heard('w'), others = ['x', 'v', 'a'].map(heard);
+  assert.ok(wall.octave > 0.3 * wall.launch && wall.octave > 20 * wall.note, `the wall: ${JSON.stringify(wall)}`);
+  others.forEach((o) => assert.ok(o.octave < 0.01 * o.launch && o.note < 0.01 * o.launch, JSON.stringify(o)));
+});
 test('T₁: the revival returns e^(−T_rev/T₁) quieter', () => {
   const T1 = 1.5, { L } = render(P({ bpm: 120, beats: 2, T1 }), [[0, 'on', 57, 1]], 1.1);
   const r = rms(L, FS + 300, FS + 2700) / rms(L, 300, 2700);
   assert.ok(Math.abs(r / Math.exp(-1 / T1) - 1) < 1e-6, `ratio ${r} vs ${Math.exp(-1 / T1)}`);
 });
-test('pure dephasing (rate k²/T_φ) kills the revival, not the attack', () => {
-  const base = P({ bpm: 120, beats: 2, T1: 1e9 }), Tphi = 0.4, f0 = keyFreq(57);
-  const { L: A } = note(base, 57, 1.1), { L: D } = note({ ...base, dephase: 1 / Tphi }, 57, 1.1);
-  // the fundamental is the Δn = 1 coherences: e^(−t/T_φ) at the attack and at the revival
-  const g0 = tone(D, f0, 0, 960) / tone(A, f0, 0, 960), g1 = tone(D, f0, FS - 1200, FS + 1200) / tone(A, f0, FS - 1200, FS + 1200);
-  assert.ok(g0 > 0.97, `attack (first 20 ms) keeps ${g0.toFixed(3)} of its fundamental`);
-  assert.ok(Math.abs(g1 / Math.exp(-1 / Tphi) - 1) < 0.02, `revival keeps ${g1.toFixed(4)} vs e^(−T_rev/T_φ) = ${Math.exp(-1 / Tphi).toFixed(4)}`);
-  // Δn = 3 (the third harmonic): e^(−9 T_rev/T_φ)
-  const g3 = tone(D, 3 * f0, FS - 1200, FS + 1200) / tone(A, 3 * f0, FS - 1200, FS + 1200);
-  assert.ok(g3 < 1e-6, `3rd harmonic kept ${g3.toExponential(2)}`);
+// What dephasing at Γ leaves of harmonic k, in the closed form, as tone() hears it over samples a…b: the
+// Δn = k coherences keep e^(−k²Γt), and their lines, 2k/T_rev apart with Gaussian weights of variance σ²
+// in n, sum to a Gaussian e^(−(k(t − t₀)/t_coll)²) about each time t₀ they line up at (the launch, then
+// every T_rev/2k), t_coll = T_rev/(2√2πσ). t runs from the pump's centre, `lead` samples into the render.
+function dephased(k, G, { Trev, t0, a, b, lead, sigma = DEFAULTS.sigma }) {
+  const tc = Trev / (2 * Math.SQRT2 * PI * sigma);
+  let u = 0, v = 0;
+  for (let i = Math.max(a, lead); i < b; i++) { const t = (i - lead) / FS, w = (0.5 - 0.5 * Math.cos((2 * PI * (i - a)) / (b - a))) * Math.exp(-(((k * (t - t0)) / tc) ** 2)); u += w * Math.exp(-k * k * G * t); v += w; }
+  return u / v;
+}
+const leadOf = (params, key) => { const e = new QuantumEngine(FS); e.setParams(params); e.noteOn(key, 1); return -e.voices[0].count; };
+test('pure dephasing: harmonic k, whole at T_rev/2k, keeps e^(−kΓT_rev/2) there, so the finest fractional revival goes first and the half revival outlasts the full one, which keeps e^(−ΓT_rev) of its fundamental; box and Morse', () => {
+  const T = 1, G = 1.5, k0 = 57, f0 = keyFreq(k0), base = P({ bpm: 120, beats: 2, T1: 1e9 });
+  const win = (t) => [Math.round((t - 0.02) * FS), Math.round((t + 0.02) * FS)], at = (x, k, t) => tone(x, k * f0, ...win(t));
+  const level = (x, t) => rms(x, Math.round((t - 0.03) * FS), Math.round((t + 0.03) * FS));
+  for (const [potential, ks] of [['box', [1, 3, 5]], ['morse', [1, 2, 3]]]) {
+    const p = { ...base, potential }, { L: A } = note(p, k0, 1.1), { L: D } = note({ ...p, dephase: G }, k0, 1.1), lead = leadOf(p, k0);
+    // each harmonic at its first return, and the fundamental at the full revival too, twice as late
+    for (const [k, t] of [...ks.map((k) => [k, T / (2 * k)]), [1, T]]) {
+      const [a, b] = win(t), got = at(D, k, t) / at(A, k, t), want = dephased(k, G, { Trev: T, t0: t, a, b, lead }), bare = Math.exp(-k * k * G * t);
+      assert.ok(rel(got, want) < 0.01 && rel(got, bare) < 0.05, `${potential}: harmonic ${k} at ${t.toFixed(3)} s keeps ${got.toFixed(4)}, not ${want.toFixed(4)} (e^(−k²Γt) = ${bare.toFixed(4)})`);
+    }
+    // and all told, overtones too: the half above the full, and above each finer one that sounds
+    const dB = (t) => 20 * Math.log10(level(D, t) / level(A, t)), l = [6, 4, 2, 1].map((q) => dB(T / q));
+    assert.ok(l[2] > l[3] + 4 && l[2] > l[0] + 4 && (potential === 'box' || l[2] > l[1] + 4), `${potential}: ${l.map((v) => v.toFixed(1))} dB`);
+    console.log(`        ${potential}, ΓT_rev = ${G * T}: ${l[0].toFixed(1)} dB at T_rev/6, ${potential === 'box' ? '(silent)' : `${l[1].toFixed(1)}`} at /4, ${l[2].toFixed(1)} at /2, ${l[3].toFixed(1)} at T_rev`);
+  }
+  // Δn = 3 at the full revival: e^(−9ΓT_rev)
+  const { L: A } = note(base, k0, 1.1), { L: D } = note({ ...base, dephase: 2.5 }, k0, 1.1);
+  const g3 = tone(D, 3 * f0, FS - 1200, FS + 1200) / tone(A, 3 * f0, FS - 1200, FS + 1200); // (11 whole periods of the note)
+  assert.ok(g3 < 1e-6, `the third harmonic at T_rev keeps ${g3.toExponential(2)}`);
+});
+test('pure dephasing dulls the attack: over the first 20 ms harmonic k, over in t_coll/k, keeps ∫e^(−(kt/t_coll)² − k²Γt) / ∫e^(−(kt/t_coll)²) of itself, and the note is under 2.5 dB quieter in all', () => {
+  const k0 = 60, f0 = keyFreq(k0), n = Math.round(0.02 * FS), lead = leadOf(P(), k0), { L: A } = note(P(), k0, 0.05);
+  for (const G of [3, 10]) {
+    const { L: D } = note(P({ dephase: G }), k0, 0.05), lost = [];
+    for (const k of [1, 3, 5]) {
+      const got = tone(D, k * f0, 0, n) / tone(A, k * f0, 0, n), want = dephased(k, G, { Trev: 4 / 3, t0: 0, a: 0, b: n, lead });
+      assert.ok(rel(got, want) < 0.02, `Γ = ${G}, harmonic ${k}: keeps ${got.toFixed(3)}, not ${want.toFixed(3)}`);
+      lost.push(-20 * Math.log10(got));
+    }
+    assert.ok(lost[2] > lost[1] + 1 && lost[1] > lost[0] + 1, `duller: ${lost.map((v) => v.toFixed(1))} dB`);
+    const all = 20 * Math.log10(rms(D, 0, n) / rms(A, 0, n));
+    assert.ok(all > -2.5, `in all ${all.toFixed(1)} dB`);
+    console.log(`        Γ = ${G} s⁻¹: harmonics 1, 3, 5 lose ${lost.map((v) => v.toFixed(1)).join(', ')} dB, the note ${(-all).toFixed(1)}`);
+  }
+});
+test('two presets by what they are named for: Bromine\'s fundamental comes back after 26.7 periods (Br₂, Vrakking et al. 1996: T_rev/2 = 8 ps, a period of 300 fs), and the Tremolo organ swells 6.67 times a second', () => {
+  const preset = (name) => { const q = INSTRUMENT.presets.find((r) => r.name.startsWith(name)); assert.ok(q, name); return P(q.p); };
+  const f0 = keyFreq(48), { L } = note({ ...preset('Bromine'), T1: 1e9 }, 48, 0.5), half = Math.round((2 / f0) * FS);
+  let best = 0, t = 0;
+  for (let i = Math.round(0.1 * FS); i < 0.4 * FS; i += 24) { const a = tone(L, f0, i - half, i + half); if (a > best) { best = a; t = i / FS; } }
+  assert.ok(Math.abs(t * f0 - 26.7) < 1, `Bromine: back after ${(t * f0).toFixed(1)} periods`);
+  // the organ's envelope, 8 ms at a time: its strongest beat
+  const { L: O } = note(preset('Tremolo organ'), 60, 2), env = [];
+  for (let i = Math.round(0.1 * FS); i + 384 < 1.9 * FS; i += 96) env.push(rms(O, i, i + 384));
+  const mean = env.reduce((x, y) => x + y) / env.length;
+  let beat = 0, top = 0;
+  for (let f = 3; f < 30; f += 0.05) { let re = 0, im = 0; env.forEach((v, j) => { const ph = (2 * PI * f * j * 96) / FS; re += (v - mean) * Math.cos(ph); im += (v - mean) * Math.sin(ph); }); if (Math.hypot(re, im) > top) { top = Math.hypot(re, im); beat = f; } }
+  assert.ok(Math.abs(beat - 20 / 3) < 0.2, `the organ swells ${beat.toFixed(2)} times a second`);
+  console.log(`        Bromine back after ${(t * f0).toFixed(1)} periods; the organ swells ${beat.toFixed(2)} times a second, ${(20 * Math.log10(Math.max(...env) / Math.min(...env))).toFixed(0)} dB deep`);
 });
 test('fixed n̄: revival time ∝ 1/f, so C–G revive in 3:2 polyrhythm (engine envelope)', () => {
   const p = P({ lock: false, nbar: 50, T1: 1e9 }), env = [];
@@ -342,7 +404,7 @@ test('the spectrum is the Bohr lines: a 3-level packet in the box has lines at (
   }
 });
 test('level: a forte note peaks 0.1–0.5 for every well and detector (0.09 below C2)', () => {
-  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a']) for (const k of [21, 36, 60, 96, 108]) {
+  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a', 'w']) for (const k of [21, 36, 60, 96, 108]) {
     const { L, R } = note(P({ potential, detector }), k, 0.6);
     let pk = 0; for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
     // below C2, hydrogen's antenna peaks a little under 0.1 (0.096 from A0 to E1, 0.13 at A1, 0.15 at C2)
@@ -352,7 +414,7 @@ test('level: a forte note peaks 0.1–0.5 for every well and detector (0.09 belo
 });
 test('every knob at its extremes: finite, no blow-up, peak < 0.6', () => {
   const ranged = GROUPS.flatMap((g) => g.params).filter((q) => q.min !== undefined);
-  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a']) for (const q of ranged) for (const v of [q.min, q.max]) for (const lock of [true, false]) for (const [lo, hi] of [[36, 96], [21, 108]]) {
+  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a', 'w']) for (const q of ranged) for (const v of [q.min, q.max]) for (const lock of [true, false]) for (const [lo, hi] of [[36, 96], [21, 108]]) {
     const p = P({ potential, detector, lock, [q.id]: v }), { L, e } = render(p, [[0, 'on', lo, 1], [0, 'on', hi, 1], [0.15, 'off', lo], [0.15, 'off', hi]], 0.3);
     e.destroy(); // some 1400 engines: give each one's memory back
     let pk = 0; for (const x of L) { assert.ok(Number.isFinite(x), `${potential}/${detector} ${q.id}=${v} keys ${lo}, ${hi}: NaN`); pk = Math.max(pk, Math.abs(x)); }
@@ -360,7 +422,7 @@ test('every knob at its extremes: finite, no blow-up, peak < 0.6', () => {
   }
 });
 test('no clicks: the launch is no steeper than the packet\'s own first bounces; release is smooth; silence after the quench', () => {
-  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a']) for (const k of [21, 36, 60, 84, 96, 108]) {
+  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a', 'w']) for (const k of [21, 36, 60, 84, 96, 108]) {
     const p = P({ potential, detector, release: 0.05 }), { M } = render(p, [[0, 'on', k, 1], [0.3, 'off', k]], 1.2), T = 1 / keyFreq(k);
     const slope = (a, b) => { let m = 0; for (let i = Math.max(1, Math.round(a * FS)); i < Math.round(b * FS); i++) m = Math.max(m, Math.abs(M[i] - M[i - 1])); return m; };
     const on = slope(0, 0.75 * T), own = slope(0.75 * T, 3 * T);
@@ -413,7 +475,7 @@ test('regression: the electrode\'s Franck–Condon reference is in its gain: not
 // (six notes struck at once on the electrode all start on the same side: their first swings add)
 test('chords: six forte notes stay under 1.3 for every well and detector, locked and at fixed n̄', () => {
   let worst = 0, wc = '';
-  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a']) for (const lock of [true, false]) {
+  for (const potential of ['box', 'morse', 'hydrogen', 'bouncer', 'harmonic']) for (const detector of ['x', 'v', 'a', 'w']) for (const lock of [true, false]) {
     const { L, R } = render(P({ potential, detector, lock }), [36, 48, 55, 60, 64, 72].map((k) => [0, 'on', k, 1]), 0.25);
     let pk = 0; for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
     if (pk > worst) { worst = pk; wc = `${potential}/${detector}/${lock ? 'locked' : 'fixed n̄'}`; }
@@ -555,7 +617,7 @@ test('dephasing before the restrike washes the fringes out: on a full revival th
 });
 
 test('a coherent restrike has no click: at the second pulse the output moves no more than the note\'s own swing, for every detector', () => {
-  for (const detector of ['x', 'v', 'a']) for (const delay of [0.02, 0.3137, TREV / 2 / FS]) {
+  for (const detector of ['x', 'v', 'a', 'w']) for (const delay of [0.02, 0.3137, TREV / 2 / FS]) {
     const p = P({ ramsey: true, detector, T1: 30 });
     const { y } = restrike(p, 45, delay, 0.05, { v2: 0.8 }), single = note(p, 45, 0.05, 0.8).L;
     let jump = 0, swing = 0;

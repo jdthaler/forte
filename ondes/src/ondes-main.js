@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './ondes-instrument.js';
 import { wasmModel } from './ondes-wasm.js';
@@ -49,7 +50,7 @@ function info() {
   const F = st ? st.F : model.keyForce(P.velocity);
   const rows = [
     ['note', `${noteName(focus)} · ${fmtHz(f)}${st ? ' (sounding)' : ''}`],
-    ['oscillators', `the variable one ${fmtHz(delta)} from the fixed one, near 100 kHz${st && st.drift ? ` (drifting ${st.drift >= 0 ? '+' : ''}${st.drift.toFixed(2)} Hz)` : ''}`],
+    ['oscillators', `the variable one ${fmtHz(delta)} from the fixed one, near 80 kHz${st && st.drift ? ` (drifting ${st.drift >= 0 ? '+' : ''}${st.drift.toFixed(2)} Hz)` : ''}`],
     ['pull', K > 0 ? `locks within ${fmtHz(K)}: the beat is √(Δ² − K²) = ${fmtHz(model.beat(delta, K))}, its harmonics falling as ${r.toFixed(4)}ⁿ` : 'none: the beat is Δ itself, a pure sine'],
     ['intensity key', `${F.toFixed(2)} N on the powder: ${model.levelDb(F).toFixed(1)} dB SPL${st ? '' : ' (the computer keys’ velocity)'}`],
   ];
@@ -73,20 +74,34 @@ function cycle(delta, K, n = 360) {
   }
   return phi;
 }
-// What the drawer makes of φ (as the engine's timbres, before their band-limiting).
-function timbre(phi, P) {
-  const x = Math.cos(phi), y = Math.sin(phi), a = P.balance;
+// What the drawer makes of a cycle of φ, phi's even steps in time, T s in all (as the engine's
+// timbres, before their band-limiting).
+function timbres(phi, P, T) {
+  const a = P.balance, { mean, fund } = model.detector(a), n = phi.length - 1;
   const on = ['tO', 'tC', 'tg', 'tG', 'tN'].filter((id) => P[id]), share = on.length ? 1 / Math.sqrt(on.length) : 0;
-  let v = 0;
-  if (P.tO) v += share * (Math.sqrt(1 + a * a + 2 * a * x) - 1);
-  if (P.tC) v += share * (2 * Math.max(x, 0) - 2 / Math.PI);
-  if (P.tg) v += share * (Math.PI / 4) * Math.atan2(x, Math.abs(y));
-  if (P.tG) v += share * (Math.PI / 4) * Math.sign(x);
-  if (P.tN) v += share * (Math.PI / 2) * ((x > Math.cos(Math.PI * P.width) ? 1 : 0) - P.width);
-  v += P.octave * (3 * Math.PI / 4) * (Math.abs(x) - 2 / Math.PI);
-  return v;
+  const wave = Array.from(phi, (p) => {
+    const x = Math.cos(p), y = Math.sin(p);
+    let v = 0;
+    if (P.tO) v += share * (Math.sqrt(1 + a * a + 2 * a * x) - mean) / fund;
+    if (P.tC) v += share * (2 * Math.max(x, 0) - 2 / Math.PI);
+    if (P.tg) v += share * (Math.PI / 4) * Math.atan2(x, Math.abs(y));
+    if (P.tG) v += share * (Math.PI / 4) * Math.sign(x);
+    v += P.octave * (3 * Math.PI / 4) * (Math.abs(x) - 2 / Math.PI);
+    return v;
+  });
+  if (P.tN) { // the nasillard's pulse through its high-pass: round the cycle twice to settle, then once more, drawn
+    const c = 1 - Math.exp((-2 * Math.PI * model.NASAL_HZ * T) / n);
+    let low = 0;
+    for (let i = 0; i <= 3 * n; i++) {
+      const x = share * model.NASAL_GAIN * ((Math.cos(phi[i % n]) > Math.cos(Math.PI * P.width) ? 1 : 0) - P.width);
+      low += c * (x - low);
+      if (i >= 2 * n) wave[i - 2 * n] += x - low;
+    }
+  }
+  return wave;
 }
 
+const beatTools = viewTools($('#beat'), { cycles: { label: 'Beats shown', options: { c1: '1', c2: '2', c4: '4' }, value: 'c2' } });
 animate((t) => {
   const cv = $('#beat');
   if (!visible(cv)) return;
@@ -95,7 +110,7 @@ animate((t) => {
   const P = shell.P, { f, K, delta } = note(P), phi = cycle(delta, K), n = phi.length - 1;
   const acc = css('--accent'), acc2 = css('--accent-2'), grid = css('--grid'), muted = css('--muted');
   // the circle, with the phase's speed around it, and the phase now (one cycle every 1.6 s)
-  const R = Math.max(4, Math.min(h * 0.3, w * 0.13)), cx = R * 1.6 + 6, cy = h / 2;
+  const R = Math.max(4, Math.min(viewLevel() ? (h - 44) / 3.1 : h * 0.31, w * 0.13)), cx = R * 1.6 + 6, cy = viewLevel() ? Math.min(h - R * 1.5 - 4, h / 2 + 16) : h / 2;
   ctx.strokeStyle = grid; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
   ctx.strokeStyle = acc2; ctx.lineWidth = 2; ctx.beginPath();
@@ -108,21 +123,23 @@ animate((t) => {
   const u = ((t / 1600) % 1) * n, i0 = Math.floor(u), p = phi[i0] + (phi[Math.min(n, i0 + 1)] - phi[i0]) * (u - i0);
   ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(cx + R * Math.cos(p), cy - R * Math.sin(p), Math.max(2, R / 10), 0, 2 * Math.PI); ctx.fill();
   ctx.strokeStyle = acc; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(p), cy - R * Math.sin(p)); ctx.stroke();
-  ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('φ', cx, cy - R * 1.55 - 2 > 8 ? cy - R * 1.55 : 10);
-  // two cycles of the wave, the phase now marked
-  const x0 = cx + R * 1.6 + 12, x1 = w - 8, A = h * 0.36, wave = Array.from(phi, (q) => timbre(q, P));
+  say(ctx, { basic: 'one oscillator\nruns round the other', advanced: 'phase φ round the circle,\ndφ/dt outward' }, 8, 14, { color: muted });
+  // a few cycles of the wave, the phase now marked
+  const hz = Math.max(1, model.beat(delta, K)), cycles = viewLevel() === 2 ? +beatTools.cycles.slice(1) : 2, left = Math.round(cx + R * 1.6 + 8), wave = timbres(phi, P, 1 / hz);
   const top = Math.max(1e-3, ...wave.map(Math.abs));
-  ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x1, cy); ctx.stroke();
+  const F = frame(ctx, w - left, h, { left, x: { lo: 0, hi: (1000 * cycles) / hz, name: 'time', unit: 'ms', words: ['a moment', 'later'] }, y: { lo: -1.1 * top, hi: 1.1 * top, name: 'the drawer’s wave, of a sine’s height', short: 'wave', words: [null, 'the wave you hear'] } });
+  const { l: x0, r: x1, t: ceil, b: floor } = F.box;
+  ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(x0, F.Y(0)); ctx.lineTo(x1, F.Y(0)); ctx.stroke();
   if (x1 > x0 + 10) {
     ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath();
-    for (let c = 0; c < 2; c++) for (let i = 0; i <= n; i += 2) {
-      const X = x0 + ((x1 - x0) * (c + i / n)) / 2, Y = cy - (A * wave[i]) / top;
+    for (let c = 0; c < cycles; c++) for (let i = 0; i <= n; i += 2) {
+      const X = x0 + ((x1 - x0) * (c + i / n)) / cycles, Y = F.Y(wave[i]);
       if (c === 0 && i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
     }
     ctx.stroke(); ctx.lineWidth = 1;
-    const xm = x0 + ((x1 - x0) * (u / n)) / 2;
-    ctx.strokeStyle = acc2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xm, cy - A); ctx.lineTo(xm, cy + A); ctx.stroke(); ctx.setLineDash([]);
+    const xm = x0 + ((x1 - x0) * (u / n)) / cycles;
+    ctx.strokeStyle = acc2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xm, ceil); ctx.lineTo(xm, floor); ctx.stroke(); ctx.setLineDash([]);
+    F.read();
   }
   $('#beat-read').textContent = `Δ ${delta.toFixed(1)} · K ${K.toFixed(2)} · beat ${fmtHz(model.beat(delta, K))}`;
 }, $('#beat'));
@@ -137,37 +154,41 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   rowHands.begin(ctx);
   const P = shell.P, { f } = note(P);
-  const padL = 64, padR = 8, padB = 16;
-  const X = (x) => padL + ((w - padL - padR) * Math.log(x / F_LO)) / Math.log(F_HI / F_LO);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const x of [50, 100, 200, 500, 1000, 2000, 5000]) { ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), h - padB); ctx.stroke(); ctx.fillText(x >= 1000 ? `${x / 1000}k` : `${x}`, X(x), h - 4); }
+  const left = 56, F = frame(ctx, w - left, h, { left, x: { lo: F_LO, hi: F_HI, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: null }), { X } = F, { r: right, b: floor } = F.box;
   const rows = [
-    { name: 'springs', id: 'dR', level: P.dR, lines: springLines() },
-    { name: 'tam-tam', id: 'dM', level: P.dM, lines: gongLines(P.gongD / 100) },
-    { name: 'palme', id: 'dPalme', level: P.dPalme, lines: Array.from({ length: model.PALME }, (_, i) => ({ f: tunedFreq(P, 57 + i), a: 1 })) },
+    { name: 'springs', plain: 'springs', id: 'dR', level: P.dR, lines: springLines() },
+    { name: 'tam-tam', plain: 'a gong', id: 'dM', level: P.dM, lines: gongLines(P.gongD / 100) },
+    { name: 'palme', plain: 'strings', id: 'dPalme', level: P.dPalme, modes: 8, lines: Array.from({ length: model.PALME }, (_, i) => ({ f: tunedFreq(P, 57 + i), a: 1 })) },
   ];
-  const rowH = (h - padB) / (rows.length + 1);
+  const rowH = floor / (rows.length + 1);
   const harm = [];
   for (let k = 1; k * f < F_HI && k <= 64; k++) harm.push(k * f);
+  // Does the note ring a line at fl? A spring's or the plate's line is one mode; a string has them at
+  // every multiple of its note, its first few rung by the note's first few.
+  const near = (r) => Math.abs(r - 1) < 0.006;
+  const rings = (fl, modes) => (modes
+    ? harm.slice(0, modes).some((x) => { const n = Math.round(x / fl); return n >= 1 && n <= modes && near(x / (n * fl)); })
+    : harm.some((x) => near(x / fl)));
   rows.forEach((r, j) => {
     const y0 = j * rowH + 4, y1 = (j + 1) * rowH - 2;
-    ctx.fillStyle = r.level > 0 ? css('--text') : css('--muted'); ctx.textAlign = 'left';
-    ctx.fillText(r.name, 4, (y0 + y1) / 2 + 3);
+    say(ctx, { basic: r.plain, advanced: r.name }, 4, (y0 + y1) / 2 + 3, { color: r.level > 0 ? css('--text') : css('--muted') });
     for (const l of r.lines) {
       if (l.f < F_LO || l.f > F_HI) continue;
-      const hit = harm.some((x) => Math.abs(x / l.f - 1) < 0.006);
+      const hit = rings(l.f, r.modes);
       ctx.strokeStyle = hit ? css('--accent') : css('--accent-2');
-      ctx.globalAlpha = (r.level > 0 ? 0.35 + 0.65 * Math.min(1, r.level) : 0.15) * Math.min(1, 0.25 + l.a);
+      ctx.globalAlpha = (r.level > 0 ? (hit ? 1 : 0.35 + 0.4 * Math.min(1, r.level)) : 0.15) * Math.min(1, 0.25 + l.a);
+      ctx.lineWidth = hit ? 2.5 : 1;
       ctx.beginPath(); ctx.moveTo(X(l.f), y0); ctx.lineTo(X(l.f), y1); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
-    rowHands.choice({ box: [2, y0, w - padR, y1], params: [r.id], set: () => ({ [r.id]: r.level > 0 ? 0 : shell.DEFAULTS[r.id] || 0.5 }) });
+    ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    rowHands.choice({ box: [2, y0, right, y1], params: [r.id], set: () => ({ [r.id]: r.level > 0 ? 0 : shell.DEFAULTS[r.id] || 0.5 }) });
   });
-  const y0 = rows.length * rowH + 4, y1 = h - padB - 2;
-  ctx.fillStyle = css('--text'); ctx.fillText('note', 4, (y0 + y1) / 2 + 3);
+  const y0 = rows.length * rowH + 4, y1 = floor - 2;
+  say(ctx, { basic: 'your note', advanced: 'note' }, 4, (y0 + y1) / 2 + 3);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
   harm.forEach((x, k) => { ctx.beginPath(); ctx.moveTo(X(x), y1); ctx.lineTo(X(x), y1 - (y1 - y0) / (1 + 0.5 * k)); ctx.stroke(); });
   ctx.lineWidth = 1;
+  F.read();
 }, $('#diffuseurs'));
 
 let springCache = null, gongCache = { d: -1, lines: [] };

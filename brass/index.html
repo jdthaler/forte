@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="brass">
+<body data-instrument="brass" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,23 +58,29 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Horn">
-          <div class="card-head"><h2>Inside the horn <b id="horn-key">C4</b></h2><span class="muted" id="horn-read">play a key</span></div>
+          <div class="card-head"><h2>Inside the horn <b id="horn-key">C4</b></h2><span class="plain-line">waves run up and down the tube</span><span class="muted" id="horn-read">play a key</span></div>
           <canvas id="horn"></canvas>
-          <div class="legend"><span><i style="background:var(--accent)"></i>wave going out (p⁺)</span><span><i style="background:var(--accent-2)"></i>wave coming back (p⁻)</span><span><i style="background:rgba(232,178,58,0.3)"></i>the bore, its radius magnified</span></div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>wave going out (p⁺)</span><span><i style="background:var(--accent-2)"></i>wave coming back (p⁻)</span><span><i style="background:rgba(232,178,58,0.3)"></i>the bore</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>wave going out</span><span><i style="background:var(--accent-2)"></i>wave coming back</span><span><i style="background:rgba(232,178,58,0.3)"></i>the horn, drawn fatter</span></div>
           <div class="caption">The last key’s horn unrolled, mouthpiece on the left, bell on the right, with the pressure waves running along it now. In the long narrow tubes (shaded) loud crests travel faster than troughs, so the outgoing wave’s fronts grow steeper on the way to the bell: play loud and watch them turn into near-vertical shocks. The flare reflects the low harmonics back and lets the steep fronts out. Drag the ring on the bell’s rim to make the bell wider or narrower.</div>
         </div>
         <div class="card" data-perform data-view="Waveforms">
-          <div class="card-head"><h2>Mouthpiece and bell</h2><span class="muted" id="wave-read"></span></div>
+          <div class="card-head"><h2>Mouthpiece and bell</h2><span class="plain-line">smooth at the lips, sharp at the bell</span><span class="muted" id="wave-read"></span></div>
           <canvas id="wave"></canvas>
-          <div class="legend"><span><i style="background:var(--accent-2)"></i>pressure in the mouthpiece</span><span><i style="background:var(--accent)"></i>wave reaching the bell</span><span><i style="background:#9fe39f"></i>lip opening</span></div>
+          <div class="legend"><span><i style="background:var(--accent-2)"></i>pressure in the cup (Pa)</span><span><i style="background:var(--accent)"></i>wave into the bell (Pa)</span><span><i style="background:#9fe39f"></i>lip opening (mm)</span></div>
+          <div class="legend plain" hidden></div>
           <div class="caption">Three periods of the last note: the lips open once a period, the mouthpiece’s pressure swings smoothly, and the same wave arrives at the bell steepened. Soft, the two have the same shape; loud, the bell’s has a sudden jump each period, the shock that makes a trombone blare (Hirschberg et al., 1996).</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Impedance">
-          <div class="card-head"><h2>What the lips play into</h2><span class="muted" id="imp-read"></span></div>
+          <div class="card-head"><h2>What the lips play into</h2><span class="plain-line">each peak is a note it helps</span><span class="muted" id="imp-read"></span></div>
           <canvas id="imp"></canvas>
           <div class="caption">The horn’s input impedance |Z| at the mouthpiece (log), as the engine plays it, from half the note to its 16th harmonic, ticks at the note’s harmonics. The lips buzz on one of its peaks: the slide or valves move them all, and the player picks the partial. The bell makes the peaks nearly harmonic and lets them fade above a cutoff, so the high notes are harder.</div>
+          <div class="details">
+            <h3>How it is played</h3>
+            <div class="facts" id="imp-info"></div>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the note’s harmonics</span></div>

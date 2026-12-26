@@ -2,20 +2,19 @@
 // what a layout regression breaks: errors in the console, a page that scrolls sideways (as
 // loaded, with the menus, Controls and every view turned on, and with audio started), the
 // controls each page should place (the perform controls above the keys, the ⓘ buttons, "Default
-// settings" among the presets and the presets in the drawer, Discover | Perform in the views' bar, the keys,
+// settings" among the presets and the Presets menu on the controls' bar, the keys,
 // the Quality choice in the header, set while audio plays, and the latency beside the CPU readout
 // once it plays), that each toggle turns its view or
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
-// reload, that each bar's fold button folds its panel away and back, that the handle shares the
-// height, that every view shows in Perform, with the presets and More controls in the keyboard
-// bar instead of the controls' bar, and the screen kept awake there once audio runs, and not in
-// Discover), that the drawer opens (from its rail, or on a phone from the header), plays a preset
-// and folds away again, that the MIDI devices drawer is there only where the browser has Web MIDI,
-// opens from its rail (or a phone's header) with the devices, the MPE switch and the MIDI settings
-// in sight and folds away again, and that the header has no MIDI status beside it, and
+// reload, that each bar's fold button folds its panel away and back, and that the handle shares the
+// height), that a preset picked from the menu plays, that what every instrument has alike (Output,
+// Velocity, Tuning) ends the Controls, that the MIDI panel is there only where the browser has Web
+// MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
+// devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
+// and back and that Keys brings the keys back, that the views open on Basic, that Minimal leaves no word on them and
+// Advanced adds the numbers and tools, and that no picture is squeezed by them, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
-// as it was once it ends; on the desktop and the phone), Songs (♪ in the header; a song plays its
-// keys and stops when closed; on the desktop and the phone), the views that can be changed
+// as it was once it ends; on the desktop and the phone), the views that can be changed
 // (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
 // that says so beside the view's title; on the desktop and the phone), what a screen reader finds (every
 // control named in words, the views' canvases named, sliders' values said as shown; on the desktop
@@ -24,7 +23,7 @@
 //
 // Usage: node tools/check-pages.mjs [--base <git ref>] [--base-json <files>] [--json <file>]
 //                                    [--shard k/n] [filter]
-//   filter       only the pages whose path contains it (gongs, index, credits, combine, template)
+//   filter       only the pages whose path contains it (gongs, index, credits, template)
 //   --base main  also open the same pages from <ref> (a git worktree, served on a second port)
 //                and list every count that differs: what a change meant to leave alone shouldn't
 //   --base-json a.json,b.json
@@ -63,7 +62,7 @@ async function playwright() {
 }
 const { chromium, devices } = await playwright();
 
-const PAGES = ['', 'credits/', 'combine/', 'docs/template/', ...INSTRUMENTS.filter((i) => i.ready).map((i) => `${i.id}/`)]
+const PAGES = ['', 'credits/', 'docs/template/', ...INSTRUMENTS.filter((i) => i.ready).map((i) => `${i.id}/`)]
   .filter((p) => (p || 'index').includes(filter))
   .filter((_, i) => i % shardN === shardK - 1);
 
@@ -80,7 +79,7 @@ const SIZES = [
 ];
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2',
   '.jpg': 'image/jpeg', '.m4a': 'audio/mp4', '.mid': 'audio/midi', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 
 // A static server for one checkout, on a free port of localhost (a secure context, so the
@@ -103,24 +102,29 @@ const COUNT = () => {
   const n = (s) => document.querySelectorAll(s).length;
   const opts = [...document.querySelectorAll('.forte-presets option, select.forte-presets option')].map((o) => o.textContent);
   return {
-    performControls: n('.forte-perform .param'),
+    performControls: n('.forte-perform .param:not(:has(#p-volume))'), // above the keys
+    volume: [...document.querySelectorAll('#p-volume')].filter((e) => e.checkVisibility()).length,
     controls: n('#controls .param'),
     info: n('.forte-info'),
     presets: opts.length,
     defaultSettings: opts.includes('Default settings'),
     keys: n('.wk'),
     views: n('.forte-view-toggles button'),
-    controlGroups: n('.forte-control-toggles button'),
+    mainControls: [...document.querySelectorAll('.forte-main .param, .forte-main [data-main], .forte-main .forte-surface')].filter((e) => e.checkVisibility()).length, // what the page opens on (a phone: below the views)
+    controlLevels: [...document.querySelectorAll('.forte-levels button')].filter((e) => e.checkVisibility()).length, // Minimal, Basic, Advanced
+    viewLevels: [...document.querySelectorAll('.forte-view-levels button')].filter((e) => e.checkVisibility()).length, // and the views' own
+    viewTools: n('.view-tools > *'), // what Advanced lets you change in the views
+    controlGroups: n('#controls [data-key]'),
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
-    mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
-    drawerPresets: n('#forte-drawer [data-drawer="presets"]'),
-    drawerVelocity: n('#forte-drawer [data-drawer="velocity"] .param'),
-    midiDrawer: n('#forte-midi'),
+    presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
+    presetKinds: document.querySelector('#preset-kind')?.checkVisibility() ? document.querySelector('#preset-kind').options.length : 0,
+    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).filter((t, i, all) => t === ({ 0: 'Output', [all.length - 2]: 'Velocity', [all.length - 1]: 'Tuning' })[i]).length,
+    controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
+    midiPanel: n('.forte-midi'),
     listen: n('button[data-src]'),
     quality: [...document.querySelectorAll('header #quality')].filter((e) => e.checkVisibility()).length,
     tour: [...document.querySelectorAll('body > header .forte-tour-start')].filter((e) => e.checkVisibility()).length,
-    songs: [...document.querySelectorAll('body > header .forte-songs-start')].filter((e) => e.checkVisibility()).length,
   };
 };
 const WIDE = () => document.documentElement.scrollWidth - window.innerWidth;
@@ -154,11 +158,10 @@ async function listen(tab) {
   return out;
 }
 
-// Each toggle turns its view, or its group of controls, off and on again, the button and what it
-// shows both following; everything is on at the end. Returns how many toggles there are.
+// Each toggle turns its view off and on again, the button and what it shows both following; every
+// view is on at the end, and every control (controlLevels). Returns how many toggles there are.
 const ROWS = [
   ['.forte-view-toggles button', '.forte-stage > .card', 'view'],
-  ['.forte-control-toggles button', '#controls [data-key]', 'controls'],
 ];
 const TOGGLES = (sel) => [...document.querySelectorAll(sel)].map((b) => b.getAttribute('aria-pressed') === 'true');
 const SHOWN = (sel) => [...document.querySelectorAll(sel)].map((c) => c.offsetParent !== null);
@@ -179,29 +182,98 @@ async function toggles(tab, broken) {
   }
   return n;
 }
-// With everything on: still on after a reload, each panel folded away and back by its bar, the
-// height shared by the handle, and every view shown in Perform.
-async function remembered(tab) {
+// Minimal | Basic | Advanced (shared/layout.js): the page opens on Minimal, the volume and the
+// descriptor's main; Basic adds its basic to them; Advanced shows every group, those back where they
+// belong; and Minimal again the same as at first. Every control is on at the end.
+const LEVEL = () => ({
+  few: [...document.querySelectorAll('.forte-main .param')].map((p) => p.querySelector('[id^="p-"]')?.id),
+  listed: document.querySelectorAll('#controls :is([data-main], [data-basic])').length,
+  groups: [...document.querySelectorAll('#groups > [data-key]')].filter((g) => g.offsetParent !== null).length,
+  home: [...document.querySelectorAll('#groups :is([data-main], [data-basic])')].filter((p) => p.closest('details.group')).length,
+  on: [...document.querySelectorAll('.forte-levels button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join(),
+});
+async function controlLevels(tab) {
   const out = [];
+  const show = async (level) => {
+    await tab.locator('.forte-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(150);
+    const s = await tab.evaluate(LEVEL);
+    if (s.on !== level) out.push(`${level} pressed, ${s.on || 'nothing'} is on`);
+    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways on ${level}`);
+    return s;
+  };
+  const first = await tab.evaluate(LEVEL);
+  if (first.on !== 'Minimal' || first.few[0] !== 'p-volume' || first.groups) out.push(`the page opens on ${first.on}, with ${first.few.length} controls, ${first.few[0]} the first, and ${first.groups} groups`);
+  const basic = await show('Basic');
+  if (!(basic.few.length > first.few.length) || basic.few[0] !== 'p-volume' || basic.groups || !first.few.every((id) => basic.few.includes(id))) out.push(`Basic shows ${basic.few.length} controls, ${basic.few[0]} the first, and ${basic.groups} groups, to Minimal's ${first.few.length}`);
+  const every = await show('Advanced');
+  if (every.few.length || !every.groups || every.home !== every.listed) out.push(`Advanced shows ${every.groups} groups, with ${every.home} of the ${every.listed} controls of Minimal and Basic back in them`);
+  const again = await show('Minimal');
+  if (again.few.join() !== first.few.join() || again.groups) out.push('Minimal, pressed again, does not bring its controls back');
+  await show('Advanced');
+  return out;
+}
+// The views' own Minimal | Basic | Advanced (shared/plot.js), with every view on: the page opens on Basic, its plain
+// lines in place of the numbers and tools; Minimal leaves the pictures and their titles, without a word; Advanced
+// has the numbers and the tools, and every picture keeps a size to be read at. Basic is on at the end.
+const SAYS = () => {
+  const seen = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetParent !== null && e.textContent.trim()).length;
+  return {
+    on: [...document.querySelectorAll('.forte-view-levels button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join(),
+    plain: seen('#views :is(.plain-line, .legend.plain)'), exact: seen('#views :is(.card-head > .muted, .view-tools)'), legends: seen('#views .legend'),
+    low: [...document.querySelectorAll('.forte-stage > .card canvas')].filter((c) => c.offsetParent !== null && c.clientHeight < 100).map((c) => `${c.id || 'a picture'} ${c.clientHeight}px`),
+  };
+};
+async function viewLevels(tab) {
+  const out = [], opens = await tab.evaluate(SAYS);
+  if (opens.on !== 'Basic') out.push(`the views open on ${opens.on || 'no level'}`);
+  await tab.evaluate(() => { // the words drawn on the pictures from here on, and how many pictures were begun (views.js's fit)
+    window.forteWords = []; window.fortePictures = 0;
+    const write = CanvasRenderingContext2D.prototype.fillText, begin = CanvasRenderingContext2D.prototype.setTransform;
+    CanvasRenderingContext2D.prototype.setTransform = function (...m) { if (this.canvas.offsetParent && this.canvas.closest('.forte-stage')) window.fortePictures++; return begin.apply(this, m); };
+    CanvasRenderingContext2D.prototype.fillText = function (t, ...at) { if (this.canvas.offsetParent && this.canvas.closest('.forte-stage')) window.forteWords.push(`${this.canvas.id}: ${t}`); return write.call(this, t, ...at); };
+  });
+  for (const level of ['Minimal', 'Advanced', 'Basic']) {
+    await tab.locator('.forte-view-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(100);
+    await tab.evaluate(() => { window.forteWords.length = 0; window.fortePictures = 0; });
+    // (a page with every view on can take over 250 ms a frame on a busy runner: wait for one, not for a time)
+    await tab.waitForFunction(() => window.fortePictures > 0, null, { timeout: 10000 }).catch(() => out.push(`no picture drawn in 10 s with the views on ${level}`));
+    await tab.waitForTimeout(250);
+    const s = await tab.evaluate(SAYS), words = await tab.evaluate(() => [...new Set(window.forteWords)]);
+    if (s.on !== level) out.push(`${level} pressed for the views, ${s.on || 'nothing'} is on`);
+    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with the views on ${level}`);
+    if (s.low.length) out.push(`the views on ${level} squeeze ${s.low.join(', ')}`);
+    if (level === 'Minimal' && (s.plain || s.exact || s.legends || words.length)) out.push(`Minimal still says something: ${s.plain + s.exact + s.legends} lines${words.length ? `, ${words.slice(0, 3).join('; ')}` : ''}`);
+    if (level === 'Basic' && (!s.plain || s.exact || !words.length)) out.push(`Basic shows ${s.plain} plain lines, ${s.exact} of Advanced's, ${words.length} words on the pictures`);
+    if (level === 'Advanced' && (s.plain || !s.exact || !words.length)) out.push(`Advanced shows ${s.exact} lines of numbers and tools, ${s.plain} plain ones, ${words.length} words on the pictures`);
+  }
+  return out;
+}
+// With everything on: still on after a reload, each panel folded away and back by its bar, the
+// height shared by the handle.
+async function remembered(tab) {
+  const out = [], levels = tab.locator('.forte-view-levels button');
+  await levels.filter({ hasText: 'Advanced' }).click(CLICK);
   await tab.reload({ waitUntil: 'networkidle' });
   await tab.waitForTimeout(300);
+  if ((await tab.evaluate(SAYS)).on !== 'Advanced') out.push('the views turned to Advanced are not on it after a reload');
+  await levels.filter({ hasText: 'Basic' }).click(CLICK); // (what most people see: the rest is checked on it)
   for (const [row, items, what] of ROWS) {
     if (!(await tab.evaluate(TOGGLES, row)).every(Boolean) || !(await tab.evaluate(SHOWN, items)).every(Boolean)) out.push(`the ${what} turned on are not on after a reload`);
   }
-  // each bar's fold button folds its panel away, the other taking the room, and brings it back
+  // the views' button folds them away, the controls taking the room, and brings them back
   const HEIGHTS = () => [document.querySelector('#views'), document.querySelector('#controls')].map((e) => e.offsetHeight);
-  for (const [i, kind] of ['views', 'controls'].entries()) {
-    const fold = tab.locator(`.forte-${kind}-bar .forte-fold`);
-    await fold.click(CLICK).catch(() => {});
-    await tab.waitForTimeout(150);
-    const h = await tab.evaluate(HEIGHTS);
-    if (h[i] !== 0 || !(h[1 - i] > 0)) out.push(`folding the ${kind} leaves them ${h[i]}px and the others ${h[1 - i]}px`);
-    if (!(await tab.evaluate(SHOWN, ROWS[1 - i][1])).every(Boolean)) out.push(`the ${ROWS[1 - i][2]} turned on are not all shown with the ${kind} folded away`);
-    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with the ${kind} folded away`);
-    await fold.click(CLICK).catch(() => {});
-    await tab.waitForTimeout(150);
-    if ((await tab.evaluate(HEIGHTS)).some((x) => !(x > 0))) out.push(`the ${kind}' fold button doesn't bring them back`);
-  }
+  const every = (await tab.evaluate(LEVEL)).groups;
+  if (!every) out.push('Advanced is not on after a reload');
+  const fold = tab.locator('.forte-views-bar .forte-fold');
+  await fold.click(CLICK).catch(() => {});
+  await tab.waitForTimeout(150);
+  const folded = await tab.evaluate(HEIGHTS);
+  if (folded[0] !== 0 || !(folded[1] > 0)) out.push(`folding the views leaves them ${folded[0]}px and the controls ${folded[1]}px`);
+  if ((await tab.evaluate(LEVEL)).groups !== every) out.push('the controls are not all shown with the views folded away');
+  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the views folded away');
+  await fold.click(CLICK).catch(() => {});
+  await tab.waitForTimeout(150);
+  if ((await tab.evaluate(HEIGHTS)).some((x) => !(x > 0))) out.push('the views\' fold button doesn\'t bring them back');
   // the handle: dragged down, the views take more of the height and the controls less
   const before = await tab.evaluate(HEIGHTS), handle = await tab.locator('.forte-split').boundingBox().catch(() => null);
   if (!handle) out.push('no handle to share the height');
@@ -211,55 +283,81 @@ async function remembered(tab) {
     await tab.waitForTimeout(150);
     const after = await tab.evaluate(HEIGHTS);
     if (!(after[0] > before[0] + 30 && after[1] < before[1] - 30)) out.push(`dragging the handle 60px down takes the views from ${before[0]} to ${after[0]}px and the controls from ${before[1]} to ${after[1]}px`);
-    await tab.mouse.move(x, y + 60); await tab.mouse.down(); await tab.mouse.move(x, y, { steps: 4 }); await tab.mouse.up();
+    // all the way down it hides the controls, leaving their bar, whose button brings them back
+    await tab.mouse.move(x, y + 60); await tab.mouse.down(); await tab.mouse.move(x, y + 900, { steps: 8 }); await tab.mouse.up();
+    await tab.waitForTimeout(150);
+    const gone = await tab.evaluate(HEIGHTS), show = tab.locator('.forte-controls-bar .forte-fold');
+    if (gone[1] !== 0) out.push(`the handle dragged all the way down leaves the controls ${gone[1]}px`);
+    if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the controls hidden');
+    await show.click(CLICK).catch(() => {});
+    await tab.waitForTimeout(150);
+    if (!((await tab.evaluate(HEIGHTS))[1] > 0)) out.push('the controls\' button doesn\'t bring them back');
+    // from Minimal, dragged up it goes on to Basic and to Advanced
+    await tab.locator('.forte-levels button', { hasText: 'Minimal' }).click(CLICK).catch(() => {});
+    await tab.waitForTimeout(150);
+    const at = await tab.locator('.forte-split').boundingBox(), seen = [];
+    await tab.mouse.move(x, at.y + at.height / 2); await tab.mouse.down();
+    for (let up = 8; up < at.y && !seen.includes('Advanced'); up += 16) {
+      await tab.mouse.move(x, at.y - up);
+      const on = (await tab.evaluate(LEVEL)).on;
+      if (seen.at(-1) !== on) seen.push(on);
+    }
+    await tab.mouse.up();
+    if (seen.join() !== 'Minimal,Basic,Advanced') out.push(`dragging the handle up from Minimal goes through ${seen.join(', ')}`);
   }
-  await tab.locator('.forte-mode button[data-mode="perform"]').click(CLICK).catch(() => {});
-  await tab.waitForTimeout(250);
-  if (!(await tab.evaluate(SHOWN, ROWS[0][1])).every(Boolean)) out.push('Perform does not show every view turned on');
-  // and gives the views the controls' bar's room: the presets and More controls are in the keyboard bar
-  const tools = await tab.evaluate(() => ({
-    presets: !!document.querySelector('.forte-kbbar .forte-presets select')?.checkVisibility(),
-    bar: !!document.querySelector('.forte-controls-bar')?.checkVisibility(),
-  }));
-  if (!tools.presets || tools.bar) out.push(`Perform: the presets are ${tools.presets ? '' : 'not '}in the keyboard bar, and the controls' bar is ${tools.bar ? 'still shown' : 'gone'}`);
-  const more = tab.locator('.forte-kbbar .forte-fold');
-  await more.click(CLICK).catch(() => {});
-  await tab.waitForTimeout(150);
-  if (!((await tab.evaluate(HEIGHTS))[1] > 0)) out.push('Perform: More controls in the keyboard bar doesn\'t open the controls');
-  await more.click(CLICK).catch(() => {});
   return out;
 }
 
-// The drawer (shared/layout.js): it opens, from its rail or (on a phone) the header, with
-// the Presets menu in sight; a preset picked from it plays and stays named by it; it folds
-// away again, and is left as it was. Then the keys fold away, leaving their bar, and come back.
-const DRAWER = () => ({
-  open: document.body.classList.contains('drawer-open'),
-  w: Math.round(document.querySelector('#forte-drawer')?.getBoundingClientRect().width ?? 0),
-  presets: document.querySelector('#forte-drawer #preset')?.checkVisibility() ? 1 : 0,
-  menu: document.querySelector('#preset')?.checkVisibility() ? 1 : 0, // (in Perform, above the keys)
-});
-async function drawerAndKeys(tab) {
-  const out = [];
-  const opener = (await tab.locator('.forte-drawer-open').isVisible().catch(() => false)) ? '.forte-drawer-open' : '#forte-drawer .forte-drawer-fold';
-  const was = await tab.evaluate(DRAWER);
-  if (!was.open) { await tab.locator(opener).click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
-  const s = await tab.evaluate(DRAWER);
-  if (!s.open || s.w < 200 || !s.menu) out.push(`the drawer doesn't open with the presets in sight (${s.w}px wide, the Presets menu ${s.menu ? 'shown' : 'hidden'})`);
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the drawer open');
+// The presets, on the controls' bar (shared/preset-menus.js): two menus, the kinds (Start here, the
+// headings) and the presets of the one chosen, eight picks at first; choosing a kind opens its own. On
+// a phone held upright, one, which opens on the eight picks with the headings folded, and one unfolds.
+// A preset picked plays and stays named by it. Then the keys fold away, leaving their bar, and come back.
+async function presetsAndKeys(tab) {
+  const out = [], second = '.forte-presets:has(> #preset)', first = '.forte-preset-kind';
+  await tab.locator(second).scrollIntoViewIfNeeded(CLICK).catch(() => {});
+  const coarse = await tab.evaluate(() => matchMedia('(any-pointer: coarse)').matches);
+  const press = async (s) => {
+    const at = await tab.locator(s).boundingBox().catch(() => null);
+    if (!at) return false;
+    const x = at.x + at.width / 2, y = at.y + at.height / 2;
+    if (coarse) await tab.touchscreen.tap(x, y); else await tab.mouse.click(x, y);
+    await tab.waitForTimeout(150);
+    return true;
+  };
+  const MENU = () => { // what the open menu shows
+    const m = document.querySelector('.forte-dropdown'), n = (q) => [...(m?.querySelectorAll(q) ?? [])].filter((e) => e.checkVisibility()).length;
+    return { rows: n('.forte-dropdown-option'), picks: n('.forte-dropdown-option[data-pick]'), under: n('[role=group] > .forte-dropdown-option'), of: document.querySelector('select.forte-open')?.id ?? '' };
+  };
+  const two = await tab.locator(first).isVisible().catch(() => false);
+  if (!tab.url().includes('/docs/template/') && await press(second)) { // (the template's few presets have no picks)
+    await tab.locator('.forte-dropdown-option').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {}); // (a busy machine takes longer to open it)
+    const shut = await tab.evaluate(MENU);
+    if (shut.picks !== 8) out.push(`the Presets menu opens on ${shut.picks} picks, not eight`);
+    if (shut.under) out.push('the Presets menu opens with a heading unfolded');
+    if (!two) {
+      await tab.evaluate(() => document.querySelector('.forte-dropdown-fold')?.click());
+      if (shut.picks && !(await tab.evaluate(MENU)).under) out.push('a heading of the Presets menu doesn\'t unfold');
+    }
+    await tab.keyboard.press('Escape');
+    if (await tab.evaluate(() => !!document.querySelector('.forte-dropdown'))) out.push('Escape doesn\'t shut the Presets menu');
+    if (two) {
+      await press(first);
+      const kinds = await tab.evaluate(MENU), many = await tab.evaluate(() => document.querySelectorAll('#preset optgroup').length + 1);
+      if (kinds.of !== 'preset-kind' || kinds.rows !== many) out.push(`the menu of the kinds of preset lists ${kinds.rows}, not ${many}`);
+      const want = await tab.evaluate(() => { document.querySelectorAll('.forte-dropdown-option')[1]?.click(); return document.querySelector('#preset optgroup')?.children.length; });
+      await tab.waitForTimeout(150);
+      const its = await tab.evaluate(MENU);
+      if (its.of !== 'preset' || its.rows !== want) out.push(`choosing a kind of preset opens ${its.of === 'preset' ? its.rows : 'none'} of its ${want}`);
+      await tab.keyboard.press('Escape');
+    }
+  }
   const v = await tab.evaluate(() => [...(document.querySelector('#preset')?.options ?? [])].find((o) => o.value && !o.value.startsWith('__') && !o.disabled)?.value);
-  if (s.menu && v) {
+  if (v) {
     await tab.locator('#preset').selectOption(v).catch(() => {});
     await tab.waitForTimeout(200);
     const menu = await tab.evaluate(() => document.querySelector('#preset')?.value);
-    if (menu !== v) out.push(`a preset from the drawer doesn't play (the menu says "${menu}")`);
+    if (menu !== v) out.push(`a preset from the menu doesn't play (the menu says "${menu}")`);
   }
-  await tab.locator('#forte-drawer .forte-drawer-fold').click(CLICK).catch(() => {});
-  await tab.waitForTimeout(350);
-  const f = await tab.evaluate(DRAWER);
-  if (f.open || f.presets) out.push(`the drawer doesn't fold away (the Presets menu still shown)`);
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the drawer folded');
-  if (was.open) { await tab.locator(opener).click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
   const KEYS = () => document.querySelector('#keyboard')?.offsetHeight ?? 0;
   const fold = tab.locator('.forte-keys-fold');
   if (!(await fold.isVisible().catch(() => false))) { out.push('no button to fold the keys away'); return out; }
@@ -273,42 +371,72 @@ async function drawerAndKeys(tab) {
   return out;
 }
 
-// The MIDI devices drawer (shared/layout.js), where the browser has Web MIDI: it opens from its
-// rail (or a phone's header), with the devices plugged in (MIDI off: its button), the MPE switch
-// and the MIDI settings in sight, and folds away again, as it was left. It is the MIDI status: the
-// header shows none.
-const MIDI_DRAWER = () => ({
-  open: document.body.classList.contains('midi-open'),
-  w: Math.round(document.querySelector('#forte-midi')?.getBoundingClientRect().width ?? 0),
-  devices: document.querySelector('#forte-midi .forte-midi-devices')?.checkVisibility() ? 1 : 0,
-  mpe: document.querySelector('#forte-midi .forte-mpe-switch [role="switch"]')?.checkVisibility() ? 1 : 0,
-  settings: document.querySelector('#forte-midi #octave')?.checkVisibility() ? 1 : 0,
-  status: document.querySelector('body > header #midi')?.checkVisibility() ? 1 : 0,
-});
-async function midiDrawer(tab) {
-  const out = [];
-  const rail = tab.locator('#forte-midi .forte-drawer-fold');
-  const opener = (await rail.isVisible().catch(() => false)) ? rail : tab.locator('.forte-midi-open'); // a phone: from the header
-  const was = await tab.evaluate(MIDI_DRAWER);
-  if (was.status) out.push('a MIDI status in the header, beside the MIDI devices drawer');
-  if (!was.open) { await opener.click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
-  const s = await tab.evaluate(MIDI_DRAWER);
-  if (!s.open || s.w < 200 || !s.devices || !s.mpe || !s.settings) out.push(`the MIDI devices drawer doesn't open with the devices, the MPE switch and the settings in sight (${s.w}px wide, the devices ${s.devices ? 'shown' : 'hidden'}, MPE ${s.mpe ? 'shown' : 'hidden'}, the settings ${s.settings ? 'shown' : 'hidden'})`);
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the MIDI devices drawer open');
-  await tab.locator('#forte-midi .forte-drawer-fold').click(CLICK).catch(() => {});
-  await tab.waitForTimeout(350);
-  const f = await tab.evaluate(MIDI_DRAWER);
-  if (f.open || f.settings) out.push('the MIDI devices drawer doesn\'t fold away (the settings still shown)');
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the MIDI devices drawer folded');
-  if (was.open) { await opener.click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
+// MIDI in the keys' place (shared/layout.js, shared/midi-panel.js), where the browser has Web MIDI:
+// once it is on, MIDI | Keys over the keys swaps them for the devices plugged in, the MPE switch,
+// the MIDI settings and what each finger does. The button that hides the keys hides this too. It is
+// the MIDI status: the header shows none.
+const MIDI_PANEL = () => {
+  const seen = (s) => !!document.querySelector(s)?.checkVisibility();
+  return {
+    swap: seen('.forte-kbbar .forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
+    missing: Object.entries({ 'the devices': '.forte-midi .forte-midi-devices', 'the MPE switch': '.forte-midi .forte-mpe-switch [role="switch"]', 'the settings': '.forte-midi #octave', 'what each finger does': '.forte-midi .forte-midi-finger' })
+      .filter(([, s]) => !seen(s)).map(([name]) => name),
+  };
+};
+async function midiPanel(tab) {
+  const out = [], look = () => tab.evaluate(MIDI_PANEL);
+  const press = async (s) => { await tab.locator(s).click(CLICK).catch(() => {}); await tab.waitForTimeout(350); };
+  const wide = async (how) => { if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with ${how}`); };
+  let s = await look();
+  if (s.swap || s.shown) out.push('MIDI | Keys, or the MIDI panel, shows before MIDI is on');
+  await press('#midi-btn');
+  s = await look();
+  if (!s.swap) { out.push('no MIDI | Keys over the keys once MIDI is on'); return out; }
+  if (s.status) out.push('a MIDI status in the header, beside the MIDI panel');
+  const was = s.shown;
+  if (!was) { await wide('MIDI | Keys over the keys'); await press('.forte-kbbar .forte-swap button:first-child'); s = await look(); }
+  if (!s.shown || s.keys) out.push(`MIDI doesn't take the keys' place (the panel ${s.shown ? 'shown' : 'hidden'}, the keys ${s.keys ? 'shown' : 'hidden'})`);
+  else if (s.missing.length) out.push(`the MIDI panel is without ${s.missing.join(', ')}`);
+  await wide('the MIDI panel in the keys\' place');
+  await press('.forte-keys-fold');
+  s = await look();
+  if (s.shown || s.keys) out.push('the MIDI panel doesn\'t fold away');
+  await press('.forte-keys-fold');
+  s = await look();
+  if (!s.shown || s.keys) out.push('the MIDI panel doesn\'t come back');
+  await press('.forte-kbbar .forte-swap button:last-child');
+  s = await look();
+  if (s.shown || !s.keys) out.push('Keys doesn\'t bring the keys back');
   return out;
 }
 
+// With less motion asked for, a change of the layout happens at once (shared/forte.css): folding the
+// controls away and bringing them back starts no transition, however short, which would leave the
+// panel without its height until the next frame.
+const AT_ONCE = async () => {
+  const fold = document.querySelector('.forte-controls-bar .forte-fold'), main = document.querySelector('main');
+  if (!fold?.checkVisibility() || !main) return [];
+  const late = () => main.getAnimations().map((a) => a.transitionProperty ?? a.animationName);
+  fold.click();
+  const away = late();
+  for (let n = 0; n < 3; n++) await new Promise(requestAnimationFrame); // folded, and drawn so
+  fold.click();
+  const out = [...new Set([...away, ...late()])];
+  return out.length ? [`with Reduce Motion on, folding the controls and bringing them back waits for a transition (${out.join(', ')})`] : [];
+};
+
 // An ⓘ (shared/info.js) opens a small window inside the page's, over it: nothing else on the page
 // moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
-// view's, a control's and, where one is in sight, a drawer's and the strip's.
+// view's, a control's and, where one is in sight, the strip's.
 const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
   .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
+// What differs between two of those, for a failure to say
+const moved = (before, after) => {
+  const a = JSON.parse(before), b = JSON.parse(after);
+  if (a.length !== b.length) return `${a.length} parts on show, then ${b.length}`;
+  const say = (x) => (Array.isArray(x) ? `${x[1]}×${x[2]} at ${x[3]}, ${x[4]}` : `a page ${x} px tall`);
+  return a.flatMap((x, i) => (say(x) === say(b[i]) ? [] : [`${x[0] || `part ${i + 1}`}: ${say(x)}, then ${say(b[i])}`])).slice(0, 5).join('; ');
+};
 const INFO = () => {
   const p = document.querySelector('.forte-info-pop'), r = p?.checkVisibility() ? p.getBoundingClientRect() : null;
   return { n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
@@ -322,29 +450,53 @@ const CLEAR = (b) => {
   for (let y = innerHeight - 20; y > 0 && !clear(); y -= 15) window.scrollBy(0, b.getBoundingClientRect().y - y);
   return clear();
 };
+// Where things are, once they have settled: a view's picture takes its size at its next frame, which
+// on a busy machine comes well after the click or the scroll before this step, and moves what is under it.
+async function settled(tab) {
+  let last = null, now = await tab.evaluate(PLACES);
+  const drawn = () => tab.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); })); // (however late that frame comes)
+  for (let n = 0; n < 30 && now !== last; n++) { await tab.waitForTimeout(150); await drawn(); last = now; now = await tab.evaluate(PLACES); }
+  return now;
+}
 async function infoWindows(tab) {
   const out = [];
   let last = null;
-  for (const [where, sel] of [['a view', '#views'], ['a control', '#controls'], ['the drawer', '#forte-drawer'], ['the strip', '.forte-perform']]) {
+  for (const [where, sel] of [['a view', '#views'], ['a control', '#controls'], ['the strip', '.forte-perform']]) {
     const b = tab.locator(`${sel} .forte-info:visible`).first();
     if (!(await b.count())) continue;
     if (!(await b.evaluate(CLEAR))) { // under the explanation still open, perhaps
       await tab.keyboard.press('Escape');
       if (!(await b.evaluate(CLEAR))) { out.push(`the ⓘ of ${where} is covered wherever the page is scrolled`); continue; }
     }
-    await tab.waitForTimeout(100);
-    const before = await tab.evaluate(PLACES), at = await b.boundingBox();
+    const before = await settled(tab), at = await b.boundingBox();
     await tab.mouse.click(at.x + at.width / 2, at.y + at.height / 2); // (not click(), which may scroll the page first)
     await tab.waitForTimeout(100);
     const s = await tab.evaluate(INFO);
     if (s.n !== 1 || !s.title || !s.text) out.push(`the ⓘ of ${where} opens ${s.n} explanation(s)${s.title && !s.text ? ', with no text' : ''}`);
     else if (!s.inside) out.push(`the explanation of ${where} ("${s.title}") runs out of the window`);
-    if (await tab.evaluate(PLACES) !== before) out.push(`the ⓘ of ${where} moves the page`);
+    const after = await tab.evaluate(PLACES);
+    if (after !== before) out.push(`the ⓘ of ${where} moves the page (${moved(before, after)})`);
     last = s;
   }
   if (!last) return out;
   await tab.keyboard.press('Escape');
   if ((await tab.evaluate(INFO)).title) out.push('Escape doesn\'t close an explanation');
+  // a view's numbers (.details) are in its window, and back in the view, out of sight, once it closes
+  out.push(...await tab.evaluate(() => {
+    const bad = [];
+    for (const card of [...document.querySelectorAll('.forte-stage > .card')].filter((c) => c.checkVisibility() && c.querySelector('.details'))) {
+      const name = card.querySelector('h2').textContent, b = card.querySelector('.forte-info'), n = card.querySelectorAll('.details').length;
+      if (card.querySelector('.details').checkVisibility()) bad.push(`the numbers of ${name} show under its picture`);
+      b?.click();
+      const shown = [...document.querySelectorAll('.forte-info-pop .details')].filter((d) => d.checkVisibility());
+      if (shown.length !== n) bad.push(`the ⓘ of ${name} doesn't open its numbers`);
+      // (before a key is played some have none yet, and say so)
+      else if (shown.some((d) => ![...d.children].some((e) => e.tagName !== 'H3' && e.textContent.trim()))) bad.push(`the ⓘ of ${name} opens a heading with nothing under it`);
+      b?.click();
+      if (card.querySelectorAll('.details').length !== n) bad.push(`the numbers of ${name} don't go back when its ⓘ closes`);
+    }
+    return bad;
+  }));
   return out;
 }
 
@@ -353,7 +505,6 @@ async function infoWindows(tab) {
 const CONTROLS = () => [...document.querySelectorAll('#controls [id^="p-"]')].map((e) => `${e.id}=${e.type === 'checkbox' ? e.checked : e.value}`).join(' ');
 async function guidedTour(tab) {
   const out = [];
-  await tab.locator('.forte-mode button[data-mode="discover"]').click(CLICK).catch(() => {});
   const before = await tab.evaluate(CONTROLS);
   await tab.locator('.forte-tour-start').click(CLICK);
   for (let i = 0; i < 12; i++) {
@@ -374,26 +525,6 @@ async function guidedTour(tab) {
   if (await tab.locator('.forte-tour').isVisible().catch(() => false)) out.push('Done doesn\'t end the tour');
   const after = await tab.evaluate(CONTROLS);
   if (after !== before) out.push('the tour leaves the controls changed');
-  return out;
-}
-
-// Songs (shared/songs.js): ♪ opens the card, a song of Forte's plays (its keys go down), the page
-// doesn't scroll sideways, and closing the card stops it with no key left down.
-const DOWN = () => document.querySelectorAll('#keyboard .down').length;
-async function songs(tab) {
-  const out = [];
-  await tab.locator('.forte-songs-start').click(CLICK);
-  const song = tab.locator('.forte-songs-song').first();
-  await song.waitFor({ timeout: 5000 }).catch(() => {});
-  if (!(await song.count())) return ['Songs lists no songs'];
-  await song.click(CLICK);
-  const played = await tab.waitForFunction(DOWN, null, { timeout: 6000 }).then(() => true, () => false);
-  if (!played) out.push('a song from Songs plays no keys');
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with Songs open');
-  await tab.locator('.forte-songs-close').click(CLICK);
-  await tab.waitForTimeout(300);
-  if (await tab.locator('.forte-songs').isVisible().catch(() => false)) out.push('✕ doesn\'t close Songs');
-  if (await tab.evaluate(DOWN)) out.push('closing Songs leaves keys down');
   return out;
 }
 
@@ -420,7 +551,10 @@ const CONTROL_ROLES = new Set(['button', 'checkbox', 'slider', 'combobox', 'link
 // moves the control it stands for (its label by the pointer says so), and is let go where it was.
 async function rings(tab) {
   await tab.evaluate(() => { for (const b of document.querySelectorAll('.forte-view-toggles button[aria-pressed="false"]')) b.click(); });
-  await tab.waitForTimeout(400);
+  // (and each view drawn at the size it has settled to: its rings stand where its last frame put them, and a
+  // busy machine can take longer over that frame than any fixed wait)
+  await settled(tab);
+  await tab.evaluate(() => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); }));
   return tab.evaluate(() => {
     const out = [], tip = () => document.querySelector('.forte-view-tip')?.textContent;
     for (const cv of document.querySelectorAll('canvas')) {
@@ -462,19 +596,6 @@ async function accessible(ctx, tab) {
   await cdp.detach();
   return out;
 }
-
-// The Screen Wake Lock, counted: headless Chromium refuses the real one.
-const WAKE_LOCK = () => {
-  window.__wake = 0;
-  const request = async () => {
-    window.__wake++;
-    const lock = new EventTarget();
-    lock.released = false;
-    lock.release = async () => { if (!lock.released) { lock.released = true; window.__wake--; } };
-    return lock;
-  };
-  Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
-};
 
 // How long one page view may take. A view takes half a minute or so, two at most on a machine
 // loaded far past its cores; one that hangs (a call into a page whose renderer never answers waits for ever) fails by
@@ -518,7 +639,6 @@ async function viewPage(browser, url, page, size, at) {
   const { name, ios, ...device } = size;
   const ctx = at.ctx = await browser.newContext({ ...device, deviceScaleFactor: 1 });
   if (ios) await ctx.addInitScript(() => { delete Navigator.prototype.requestMIDIAccess; });
-  if (name === 'desktop') await ctx.addInitScript(WAKE_LOCK);
   const tab = await ctx.newPage();
   at.debug = await ctx.newCDPSession(tab); // for stuckIn()
   at.scripts = new Map();
@@ -548,37 +668,42 @@ async function viewPage(browser, url, page, size, at) {
     const counts = await tab.evaluate(COUNT);
     step('reading the accessibility tree');
     if (name === 'desktop' || name === 'phone') broken.push(...await accessible(ctx, tab));
+    if (name === 'desktop') broken.push(...await tab.evaluate(LEGENDS));
     step('playing Listen');
     if (!page) broken.push(...await listen(tab));
     step('opening the instrument menu');
     if (await click('details.forte-switch > summary')) { step('measuring the open menu'); await sideways('menu open'); step('closing the menu'); await click('details.forte-switch > summary'); }
     step('opening Controls');
-    if (await click('.forte-more')) { await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); }
+    // (on a phone the bar's button scrolls to the controls and back: at once here, as for anyone who asks
+    // for less motion. A smooth scroll starts when the browser is ready, on a busy machine well after
+    // the click, and then moved the page under the next step)
+    await tab.emulateMedia({ reducedMotion: 'reduce' });
+    broken.push(...await tab.evaluate(AT_ONCE));
+    if (await click('.forte-controls-bar .forte-fold')) { await sideways('Controls folded, or on a phone in sight'); await tab.keyboard.press('Escape'); await click('.forte-controls-bar .forte-fold'); }
+    await tab.emulateMedia({ reducedMotion: null });
     step('opening explanations');
     if (counts.info) broken.push(...await infoWindows(tab));
-    step('turning the views and controls off and on');
+    step('showing every control');
+    if (counts.controlLevels) broken.push(...await controlLevels(tab));
+    step('turning the views off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
-    step('reloading, folding and Perform');
+    step('changing how much the views say');
+    if (counts.viewLevels) broken.push(...await viewLevels(tab));
+    step('reloading and folding');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
-    step('opening the drawer and folding the keys');
-    if (counts.drawerPresets) broken.push(...await drawerAndKeys(tab));
-    step('opening the MIDI devices drawer');
-    if (counts.midiDrawer) broken.push(...await midiDrawer(tab));
+    step('choosing a preset and folding the keys');
+    if (counts.presets) broken.push(...await presetsAndKeys(tab));
+    step('putting MIDI in the keys\' place');
+    if (counts.midiPanel) broken.push(...await midiPanel(tab));
     step('starting audio');
-    if (await click('#start')) {
+    // no "Start audio" (it shows only for a MIDI keyboard before a click): a key starts it, and here its click does
+    if (await tab.locator('#start').isVisible()) broken.push('"Start audio" shows with no MIDI keyboard plugged in');
+    if (await tab.evaluate(() => { const b = document.querySelector('#start'); b?.click(); return !!b; })) {
       await tab.waitForTimeout(500); await sideways('audio started');
-      // the latency beside the CPU readout, from the engine's first CPU report (shared/latency.js)
+      // the latency beside the CPU readout, a dash until the engine's first CPU report (shared/latency.js)
       step('reading the latency');
-      const ms = await tab.waitForFunction(() => document.querySelector('header #latency .forte-num')?.textContent, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => '');
+      const ms = await tab.waitForFunction(() => document.querySelector('header #latency .forte-num')?.textContent.match(/\d+/)?.[0], null, { timeout: 8000 }).then((h) => h.jsonValue(), () => '');
       if (!/^\d+$/.test(ms)) broken.push('no latency beside the CPU readout once the audio plays (shared/latency.js)');
-      // (remembered() left the page in Perform)
-      if (name === 'desktop' && counts.views) {
-        step('checking the wake lock');
-        const held = await tab.evaluate(() => window.__wake);
-        await click('.forte-mode button[data-mode="discover"]');
-        const after = await tab.evaluate(() => window.__wake);
-        if (held !== 1 || after !== 0) broken.push(`the screen is kept awake ${held} time(s) in Perform with audio running, ${after} in Discover (should be 1, then 0)`);
-      }
       // the Quality choice reaches the playing engine (shared/quality.js), and back
       step('changing Quality while audio plays');
       const q = await tab.evaluate(() => { const s = document.querySelector('#quality'); if (!s) return false; for (const v of ['low', 'medium', 'high']) { s.value = v; s.dispatchEvent(new Event('change')); } return true; });
@@ -589,7 +714,6 @@ async function viewPage(browser, url, page, size, at) {
     step('taking the guided tour');
     if ((name === 'desktop' || name === 'phone') && counts.tour) broken.push(...await guidedTour(tab));
     step('playing a song');
-    if ((name === 'desktop' || name === 'phone') && counts.songs) broken.push(...await songs(tab));
     step('dragging the views’ rings');
     if ((name === 'desktop' || name === 'phone') && counts.hands) broken.push(...await rings(tab));
     step('done');
@@ -599,26 +723,38 @@ async function viewPage(browser, url, page, size, at) {
   }
 }
 
-// The checks: what every instrument page must have, whatever else a change does to it, and the
-// Combinations page the same but a tour.
-function failures(r, instrument, combine = false) {
+// The swatches of the keys under the views have the colours the views are drawn in: shared/views.js reads
+// them from the page itself, and a theme (shared/themes/) may give the page's body other accents.
+const LEGENDS = () => {
+  const colour = (value) => { const e = document.createElement('i'); e.style.background = value; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
+  const page = getComputedStyle(document.documentElement), f = [];
+  for (const i of document.querySelectorAll('.legend i')) {
+    const name = i.getAttribute('style')?.match(/var\((--[\w-]+)\)/)?.[1];
+    if (name && getComputedStyle(i).backgroundColor !== colour(page.getPropertyValue(name))) f.push(`the key “${i.parentElement.textContent.trim()}” is not in its line's colour`);
+  }
+  return f;
+};
+
+// The checks: what every instrument page must have, whatever else a change does to it.
+function failures(r, instrument) {
   const f = [...r.errors.map((e) => `error: ${e}`), ...r.wide.map((w) => `scrolls sideways: ${w}`), ...r.broken];
   const c = r.counts;
   if (c && r.page === 'index' && c.listen !== LISTEN) f.push(`${c.listen} Listen buttons, not ${LISTEN} (one for each instrument with a demo, and for each in Start here)`);
-  if (!c || !(instrument || combine)) return f;
+  if (!c || !instrument) return f;
   if (!c.keys) f.push('no keys');
   if (!c.info) f.push('no ⓘ buttons');
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
-  if (!c.performControls) f.push('no perform controls above the keys');
+  if (c.volume !== 1) f.push(`${c.volume} Volume controls in sight, not one`);
   if (!c.views) f.push('no toggles for the views');
-  if (!c.mode) f.push('no Discover | Perform in the views\' bar');
-  if (!c.drawerPresets) f.push('no presets in the drawer');
+  if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
+  if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
+  if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has in their places among the Controls (Output first, Velocity and Tuning last)`);
+  if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI panel`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
-  if (midi && !c.midiDrawer) f.push('no MIDI devices drawer, with Web MIDI');
-  if (!midi && c.midiDrawer) f.push('a MIDI devices drawer, without Web MIDI');
+  if (midi && !c.midiPanel) f.push('no MIDI panel, with Web MIDI');
+  if (!midi && c.midiPanel) f.push('a MIDI panel, without Web MIDI');
   if (!c.quality) f.push('no Quality choice in the header');
-  if (!c.tour && !combine) f.push('no Tour in the header (a guided tour: shared/tour.js)');
-  if (!c.songs) f.push('no ♪ Songs in the header (shared/songs.js)');
+  if (!c.tour) f.push('no Tour in the header (a guided tour: shared/tour.js)');
   return f;
 }
 
@@ -657,7 +793,7 @@ const results = await run(ROOT);
 let failed = 0;
 for (const r of results) {
   const instrument = INSTRUMENTS.some((i) => `${i.id}/` === r.page) || r.page === 'docs/template/';
-  const f = failures(r, instrument, r.page === 'combine/');
+  const f = failures(r, instrument);
   if (f.length) { failed++; console.log(`FAIL  ${r.page} ${r.size}`); for (const l of f.slice(0, 8)) console.log(`      ${l}`); }
 }
 console.log(`${results.length - failed}/${results.length} page views passed (${PAGES.length} pages × ${SIZES.length} sizes${shardN > 1 ? `, shard ${shardK}/${shardN}` : ''}) in ${((performance.now() - t0) / 1000).toFixed(0)} s`);

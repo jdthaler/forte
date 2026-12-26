@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -27,7 +28,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="huygens" data-space="Hold">
+<body data-instrument="huygens" data-theme="electric" data-space="Hold">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -55,19 +56,20 @@
 
     <section id="views">
       <div class="row">
-        <div class="card">
-          <div class="card-head"><h2>What the chord is actually playing</h2><span class="muted" id="hold-read"></span></div>
-          <table id="notes"></table>
-          <table id="pairs"></table>
-        </div>
         <div class="card" data-perform>
-          <div class="card-head"><h2>Lamp firings</h2><span class="muted">triggered on the lowest note · locked chords stand still</span></div>
+          <div class="card-head"><h2>Lamp firings</h2><span class="plain-line">notes in step stand still, the others drift</span><span class="muted">triggered on the lowest note · locked chords stand still</span></div>
           <canvas id="raster"></canvas>
+          <div class="caption">Each row is a held key, each tick a flash of its lamp. The picture starts again on a flash of the lowest note, so notes locked to it stand still and the rest drift past. At the end of its row, each note’s lock with the lowest: 3:2 is three flashes to every two.</div>
+          <div class="details">
+            <h3>What the chord is actually playing <span class="muted" id="hold-read"></span></h3>
+            <table id="notes"></table>
+            <table id="pairs"></table>
+          </div>
         </div>
       </div>
       <div class="card" data-perform id="stair-card">
         <div class="card-head">
-          <h2>Where two oscillators lock</h2>
+          <h2>Where two oscillators lock</h2><span class="plain-line">near a pure interval, they pull each other into tune</span>
           <span class="muted" id="stair-read">C4 plus a second oscillator at every natural interval up to an octave</span>
         </div>
         <canvas id="stair"></canvas>

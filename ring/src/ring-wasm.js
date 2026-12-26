@@ -22,12 +22,13 @@ export async function wasmModel() {
       const [frev, fsyn, Qs, sigma, sigmaDelta, chroma, D, mu] = new Float64Array(x.memory.buffer, out, 8);
       return { frev, fsyn, Qs, sigma, sigmaDelta, chroma, D, mu };
     },
-    detuning(theta, Z) {
-      x.ring_detuning(theta, Z, s.at);
-      const [amp, phase] = new Float64Array(x.memory.buffer, s.at, 2);
-      return { amp, phase };
+    // the amplitude-detuning factor N turns after a kick of Z σ (alpha: the damping a turn)
+    detuning(N, mu, alpha, Z) {
+      x.ring_detuning(N, mu, alpha, Z, s.at);
+      const [re, im] = new Float64Array(x.memory.buffer, s.at, 2);
+      return { re, im };
     },
-    chromatic: (D, phiS) => x.ring_chromatic(D, phiS),
+    chromatic: (D, rho) => x.ring_chromatic(D, rho),
     formFactor: (n, sigma) => x.ring_form_factor(n, sigma),
     // the centroid N turns after a kick of Z σ, for key's ring under P (constant parameters)
     centroid(N, key, P, Z) {

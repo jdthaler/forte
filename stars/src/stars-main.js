@@ -3,8 +3,9 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
+import { colourKey, frame, niceTicks, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './stars-instrument.js';
-import { wasmModel, starId } from './stars-wasm.js';
+import { wasmModel, starId, starNote } from './stars-wasm.js';
 
 const $ = (s) => document.querySelector(s);
 let focus = 60, amps = null, analyser = null, fbuf = null, selected = -1, shown = -1, shownAt = 0;
@@ -17,7 +18,7 @@ const spectro = new SpectrogramView($('#spectrogram'), { log: false, auto: true,
   const K = (FX?.K ?? 1) * 1e-6, a = lo / K, b = hi / K, st = niceStep(b - a), out = [];
   for (let nu = Math.ceil(a / st) * st; nu <= b; nu += st) out.push({ f: nu * K, text: `${nu}` });
   return out;
-} });
+}, unit: 'μHz', write: (f) => `${(f / ((FX?.K ?? 1) * 1e-6)).toFixed(1)} μHz` });
 const SUN = { teff: 5777, rot: 1e6 / (25.4 * 86400) }; // the Sun's T_eff (K) and rotation (μHz), the model's reference
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
@@ -44,7 +45,7 @@ function prewarm() {
 
 const shell = createShell({
   ...INSTRUMENT,
-  noteData: (key, vel, P) => { const d = starFor(key, P); return { id: d.id, key: d.key, K: d.K, family: d.family, N: d.N, modes: d.modes }; }, // what the engine needs
+  noteData: (key, vel, P) => starNote(starFor(key, P)), // what the engine needs
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => {
     // a finer analyser of our own for the spectrum view (the comb of a red giant is a few Hz apart)
@@ -110,29 +111,28 @@ function expected(d) {
 
 // ---- échelle diagram ---------------------------------------------------------------------------------------
 const ecv = $('#echelle'), echHands = handles(shell, ecv);
+// folded a little off Δν, the ridges lean: how the large separation is found by hand
+const echTools = viewTools(ecv, { fold: { label: 'Folded at', options: { '0.98': 'Δν − 2 %', '1.00': 'Δν', '1.02': 'Δν + 2 %' }, value: '1.00' } });
 animate(() => {
   if (!FX) return;
   const { ctx, w, h } = fit(ecv);
   ctx.clearRect(0, 0, w, h);
-  const d = FX, sz = d.sz, dnu = sz.dnu, md = d.modes, cols = LCOL();
-  const padL = 44, padB = 18, padT = 6, padR = 8, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
+  const d = FX, sz = d.sz, dnu = sz.dnu * (viewLevel() === 2 ? Number(echTools.fold) : 1), md = d.modes, cols = LCOL();
   let lo = Infinity, hi = -Infinity;
   for (const m of d.all) { lo = Math.min(lo, m.nu); hi = Math.max(hi, m.nu); }
   if (d.family !== 'dscuti') { const sig = sz.fwhm / 2.3548; lo = Math.max(lo, sz.numax - 2.6 * sig); hi = Math.min(hi, sz.numax + 2.6 * sig); }
   lo -= 0.5 * dnu; hi += 0.5 * dnu;
   const off = (sz.eps - 0.3) * dnu; // shift so the l = 0 ridge sits left of centre and l = 1 to the right
-  const X = (nu) => padL + W * ((((nu - off) % dnu) + dnu) % dnu) / dnu, Y = (nu) => padT + H * (1 - (nu - lo) / (hi - lo));
-  ctx.fillStyle = css('--space'); ctx.fillRect(padL, padT, W, H);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
-  ctx.textAlign = 'right';
-  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((s) => (hi - lo) / s <= 8) || 2000;
-  for (let nu = Math.ceil(lo / step) * step; nu <= hi; nu += step) { ctx.beginPath(); ctx.moveTo(padL, Y(nu)); ctx.lineTo(padL + W, Y(nu)); ctx.stroke(); ctx.fillText(`${nu}`, padL - 4, Y(nu) + 3); }
-  ctx.textAlign = 'center';
-  ctx.fillText(`ν mod Δν  (Δν = ${dnu.toFixed(dnu < 20 ? 2 : 1)} μHz) →`, padL + W / 2, h - 4);
-  ctx.save(); ctx.translate(10, padT + H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('frequency, μHz', 0, 0); ctx.restore();
+  const wrap = (nu) => ((nu % dnu) + dnu) % dnu, folds = niceTicks(0, dnu, 5);
+  const F = frame(ctx, w, h, {
+    x: { lo: 0, hi: dnu, name: `ν mod Δν, Δν = ${dnu.toFixed(dnu < 20 ? 2 : 1)} μHz`, unit: 'μHz', short: 'ν mod Δν', ticks: folds.filter((v) => v < dnu * 0.999).map((v) => wrap(v - off)), format: (v) => wrap(v + off + 1e-9).toFixed(folds.digits), words: [null, 'each row starts again here'] },
+    y: { lo, hi, name: 'frequency ν', unit: 'μHz', words: ['low tones', 'high tones'] },
+    fill: css('--space'),
+  });
+  const { box } = F, X = (nu) => F.X(wrap(nu - off)), Y = F.Y;
   if (d.family !== 'dscuti') { // ν_max
-    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(padL, Y(sz.numax)); ctx.lineTo(padL + W, Y(sz.numax)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText('ν_max', padL + W - 3, Y(sz.numax) - 3);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(box.l, Y(sz.numax)); ctx.lineTo(box.r, Y(sz.numax)); ctx.stroke(); ctx.setLineDash([]);
+    say(ctx, { basic: 'loudest about here', advanced: `ν_max = ${sz.numax.toFixed(sz.numax < 100 ? 1 : 0)} μHz` }, box.l + 4, Y(sz.numax) - 4, { color: css('--muted') });
   }
   // the model's modes, all of them (rings), and the played ones by their power now (dots)
   ctx.lineWidth = 1;
@@ -152,34 +152,35 @@ animate(() => {
     if (i === shown) { ctx.globalAlpha = 1; ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, TAU); ctx.stroke(); ctx.lineWidth = 1; }
   }
   ctx.globalAlpha = 1;
+  F.read(({ y }) => `${fmtMu(y)}, heard at ${fmtHz(y * d.K * 1e-6)}`);
 }, ecv);
 
 // ---- the power spectrum ---------------------------------------------------------------------------------------
 const pcv = $('#spectrum');
+const powTools = viewTools(pcv, { level: { label: 'Power', options: { db: 'dB', linear: 'Linear' } }, freq: { label: 'Frequency', options: { star: 'μHz, in the star', ear: 'Hz, heard' } } });
 let refDb = -60;
 animate(() => {
   if (!FX) return;
   const { ctx, w, h } = fit(pcv);
   ctx.clearRect(0, 0, w, h);
   const d = FX, sz = d.sz, md = d.modes, K = d.K * 1e-6, cols = LCOL();
-  const padL = 34, padB = 18, padT = 8, padR = 8, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < d.N; i++) { const nu = splitNu(d, i); lo = Math.min(lo, nu); hi = Math.max(hi, nu); }
   const span = hi - lo || 1; lo -= 0.06 * span; hi += 0.06 * span;
-  const X = (nu) => padL + (W * (nu - lo)) / (hi - lo), TOP = 3, RANGE = 42, Y = (db) => padT + (H * (TOP - db)) / RANGE;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  for (let db = 0; db >= TOP - RANGE; db -= 10) { ctx.beginPath(); ctx.moveTo(padL, Y(db)); ctx.lineTo(padL + W, Y(db)); ctx.stroke(); ctx.fillText(`${db}`, padL - 4, Y(db) + 3); }
-  ctx.textAlign = 'center';
-  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((s) => (hi - lo) / s <= 7) || 2000;
-  for (let nu = Math.ceil(lo / step) * step; nu <= hi; nu += step) ctx.fillText(`${nu} μHz`, X(nu), h - 4);
+  const TOP = 3, RANGE = 42, linear = viewLevel() === 2 && powTools.level === 'linear', ear = viewLevel() === 2 && powTools.freq === 'ear' ? K : 1;
+  const F = frame(ctx, w, h, {
+    x: { lo: lo * ear, hi: hi * ear, name: ear === 1 ? 'frequency in the star' : 'frequency heard', unit: ear === 1 ? 'μHz' : 'Hz', words: ['low tones', 'high tones'] },
+    y: linear ? { lo: 0, hi: 2, name: 'power, of the strongest expected', short: 'power' } : { lo: TOP - RANGE, hi: TOP, name: 'power, re the strongest expected', short: 'power', unit: 'dB', words: ['quiet', 'loud'] },
+  });
+  const { box } = F, W = box.r - box.l, X = (nu) => F.X(nu * ear), Y = (db) => (linear ? F.Y(Math.min(2, 10 ** (db / 10))) : F.Y(db));
   const exp = expected(d), live = livePower(d);
   let emax = 0; for (const e of exp) emax = Math.max(emax, e);
   // the envelope (dashed): the l = 1 multiplet's power across the band
   if (d.family !== 'dscuti') {
     const sig = sz.fwhm / 2.3548, pmax = d.multiplets.reduce((a, m) => Math.max(a, m.power), 0);
-    ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath();
-    for (let x = 0; x <= W; x += 3) { const nu = lo + ((hi - lo) * x) / W, e = 1.5 * Math.exp(-((nu - sz.numax) ** 2) / (2 * sig * sig)) / pmax, db = 10 * Math.log10(e + 1e-9) - 10 * Math.log10(sumMax(d) / pmax); if (x) ctx.lineTo(padL + x, Y(db)); else ctx.moveTo(padL + x, Y(db)); }
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.rect(box.l, box.t, W, box.b - box.t); ctx.clip(); ctx.beginPath();
+    for (let x = 0; x <= W; x += 3) { const nu = lo + ((hi - lo) * x) / W, e = 1.5 * Math.exp(-((nu - sz.numax) ** 2) / (2 * sig * sig)) / pmax, db = 10 * Math.log10(e + 1e-9) - 10 * Math.log10(sumMax(d) / pmax); if (x) ctx.lineTo(box.l + x, Y(db)); else ctx.moveTo(box.l + x, Y(db)); }
+    ctx.stroke(); ctx.restore();
   }
   // the live output (dB, its loudest point in view at the top)
   if (analyser) {
@@ -209,9 +210,9 @@ animate(() => {
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
   // label the degrees of the strongest few
-  ctx.fillStyle = css('--text'); ctx.textAlign = 'center';
   const order = [...ex.keys()].sort((a, b) => ex[b] - ex[a]).slice(0, 8);
-  for (const j of order) ctx.fillText(`${d.multiplets[j].l}`, X(at[j]), Y(10 * Math.log10(ex[j] / smax + 1e-9)) - 4);
+  for (const j of order) say(ctx, { advanced: `${j === order[0] ? 'l = ' : ''}${d.multiplets[j].l}` }, X(at[j]), Y(10 * Math.log10(ex[j] / smax + 1e-9)) - 4, { align: 'center' });
+  F.read(({ x }) => `${fmtMu(x / ear)}, heard at ${fmtHz((x / ear) * K)}`);
 }, pcv);
 function sumMax(d) { // the largest multiplet's expected observed power (the 0 dB line)
   const ex = new Float64Array(d.multiplets.length), e = expected(d);
@@ -288,6 +289,9 @@ animate((t) => {
   ctx.beginPath(); ctx.moveTo(cx, cy - R * si); ctx.lineTo(cx, cy - R * si - 0.16 * R * Math.max(0.15, si)); ctx.stroke();
   if (ci > 0.02) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(cx, cy - R * si, 2.5, 0, TAU); ctx.fill(); }
   ctx.lineWidth = 1;
+  say(ctx, { basic: 'it turns about this line', advanced: `rotation axis, i = ${((inc * 180) / Math.PI).toFixed(0)}° from the line of sight` }, cx + 10, Math.max(12, cy - R * si - 0.08 * R));
+  colourKey(ctx, 8, h - (viewLevel() === 2 ? 38 : 26), { at: (u) => { const v = 2 * u - 1, b = v > 0 ? hot : cold, mix = Math.abs(v) * (v > 0 ? 0.55 : 0.75), sh = 0.75 * (v > 0 ? 1 + 0.35 * v : 1 + 0.55 * v); return `rgb(${base.map((q, k) => Math.min(255, sh * (q + mix * (b[k] - q)))).join()})`; }, lo: 'in', hi: 'out', name: 'surface moving', words: ['sinking', 'rising'], width: 84 });
+  if (viewLevel() === 2) scaleBar(ctx, w - 90, h - 10, d.star.R / R, 'R☉', { want: 70 });
   if (selected >= 0) starHands.choice({ box: [x0, y0, x0 + D, y0 + D], name: 'Back to the strongest mode', act: () => { selected = -1; } });
   starHands.handle({ x: cx, y: cy - R * si, params: ['incl'], cursor: 'ns-resize', set: (x, y) => ({ incl: (Math.asin(Math.max(0, Math.min(1, (cy - y) / R))) * 180) / Math.PI }) });
   if (i >= 0) {
@@ -303,22 +307,22 @@ animate(() => {
   if (!FX) return;
   const { ctx, w, h } = fit(hcv);
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, padL = 40, padB = 18, padT = 6, padR = 8, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
+  const P = shell.P;
   let tMax = 5900, tMin = 4500, lMin = 0.6, lMax = 20;
   for (let k = KEY_LO; k <= KEY_HI; k++) { const d = isBuilt(k); if (d) { tMax = Math.max(tMax, d.star.T); tMin = Math.min(tMin, d.star.T); lMin = Math.min(lMin, d.star.L); lMax = Math.max(lMax, d.star.L); } }
   if (P.family !== 'dscuti') for (let k = 0; k <= 40; k++) { const st = model.starAt((k / 40) * 0.6 - 0.05, P.mass); tMax = Math.max(tMax, st.T); }
   const T0 = Math.min(10000, tMax * 1.04), T1 = Math.min(4300, tMin / 1.04), L0 = Math.max(0.02, lMin / 1.6), L1 = Math.min(400, lMax * 1.8); // (the top keys' K dwarfs: 3830 K, 0.05 L☉ on C8)
-  const X = (T) => padL + (W * Math.log(T0 / T)) / Math.log(T0 / T1), Y = (L) => padT + (H * Math.log(L1 / L)) / Math.log(L1 / L0);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
-  ctx.textAlign = 'center';
-  for (const T of [10000, 9000, 8000, 7000, 6000, 5000]) { if (T > T0) continue; ctx.beginPath(); ctx.moveTo(X(T), padT); ctx.lineTo(X(T), padT + H); ctx.stroke(); ctx.fillText(`${T} K`, X(T), h - 4); }
-  ctx.textAlign = 'right';
-  for (const L of [0.1, 0.3, 1, 3, 10, 30, 100, 300]) { if (L < L0 || L > L1) continue; ctx.beginPath(); ctx.moveTo(padL, Y(L)); ctx.lineTo(padL + W, Y(L)); ctx.stroke(); ctx.fillText(`${L} L☉`, padL - 3, Y(L) + 3); }
+  const F = frame(ctx, w, h, {
+    x: { lo: T0, hi: T1, scale: 'log', ticks: [10000, 9000, 8000, 7000, 6000, 5000, 4000], format: (T) => T.toFixed(0), name: 'surface temperature', unit: 'K', words: ['hotter', 'cooler'] },
+    y: { lo: L0, hi: L1, scale: 'log', name: 'luminosity', unit: 'L☉', words: ['faint', 'bright'] },
+  });
+  const { X, Y } = F;
+  ctx.font = '10.5px system-ui, sans-serif'; ctx.lineWidth = 1;
   // the zero-age main sequence (Tout et al. 1996)
   ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.setLineDash([3, 3]); ctx.beginPath();
   for (let k = 0; k <= 60; k++) { const z = model.zams(0.6 + (k / 60) * 1.5); if (k) ctx.lineTo(X(z.T), Y(z.L)); else ctx.moveTo(X(z.T), Y(z.L)); }
   ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; { const z = model.zams(Math.min(1.3, shell.P.mass ?? 1)); ctx.fillText('ZAMS', X(z.T) + 6, Y(z.L) + 12); }
+  { const z = model.zams(Math.min(1.3, shell.P.mass ?? 1)); say(ctx, { basic: 'where stars are born', advanced: 'zero-age main sequence' }, X(z.T) + 8, Y(z.L) + 14, { color: css('--muted') }); }
   // the track
   if (P.family !== 'dscuti') {
     ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5; ctx.beginPath();
@@ -327,16 +331,18 @@ animate(() => {
   }
   // the Sun
   ctx.strokeStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(X(SUN.teff), Y(1), 4, 0, TAU); ctx.stroke(); ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(X(SUN.teff), Y(1), 1.2, 0, TAU); ctx.fill();
+  say(ctx, { basic: 'the Sun', advanced: 'Sun' }, X(SUN.teff) + 8, Y(1) + 4, { color: css('--accent-2') });
   // every key's star (as far as they are built)
   for (let k = KEY_LO; k <= KEY_HI; k++) {
     const d = isBuilt(k); if (!d) continue;
     const st = d.star; ctx.fillStyle = k === focus ? css('--text') : css('--accent'); ctx.globalAlpha = 0.85;
     ctx.beginPath(); ctx.arc(X(st.T), Y(Math.min(L1, st.L)), k % 12 === 0 ? 2.6 : 1.7, 0, TAU); ctx.fill();
-    if (k % 12 === 0) { ctx.fillStyle = css('--muted'); ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.fillText(noteName(k), X(st.T) + 4, Y(Math.min(L1, st.L)) - 3); }
+    if (k % 12 === 0) say(ctx, { basic: noteName(k), advanced: noteName(k) }, X(st.T) + 4, Y(Math.min(L1, st.L)) - 3, { color: css('--muted') });
   }
   ctx.globalAlpha = 1;
   const st = FX.star;
   ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(st.T), Y(Math.min(L1, st.L)), 7, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
+  F.read();
 }, hcv);
 
 update();

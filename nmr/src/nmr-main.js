@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame as axes, number, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './nmr-instrument.js';
@@ -33,12 +34,23 @@ function multiplet(s, i) {
 }
 
 const WINDOW = 4;       // s of the receiver's record on screen
-const traces = [];      // { t, key, heard, bound } from the engine's frames
+const traces = [];      // { t, key, heard, bound } from the engine's frames (heard: the couplings' beat with it)
 const pulses = [];      // π pulse times
 const strikes = [];     // { t, key }
+const began = new Map(); // key → { at, age }: when its note began on the page's clock, by its frames (when), and its last frame's age
 const mzOf = new Map(); // key → { mz, t }: each sample's magnetisation along the field when last set
 let frame = { at: 0, voices: [] };
 const now = () => performance.now() / 1000;
+// When a voice's frame was: a frame comes late by however busy the page is, never early, so its note
+// began when the earliest of them says, creeping later by a tenth to follow the sound when it is held
+// up (at once, past a quarter of a second).
+function when(v, t) {
+  const b = began.get(v.key), at = t - v.age;
+  let s = b && v.age >= b.age ? Math.min(at, b.at + 0.1 * (v.age - b.age)) : at;
+  if (at > s + 0.25) s = at;
+  began.set(v.key, { at: s, age: v.age });
+  return s + v.age;
+}
 const hue = (key) => `hsl(${(((key - 21) * 47) % 360 + 360) % 360} 80% 68%)`;
 
 const shell = createShell({
@@ -50,8 +62,8 @@ const shell = createShell({
   onMessage: (m) => {
     const t = now();
     if (m.type === 'frame') {
-      frame = { at: t, voices: m.voices };
-      for (const v of m.voices) { traces.push({ t, key: v.key, heard: v.heard, bound: v.bound }); mzOf.set(v.key, { mz: v.mz, t }); }
+      frame = { at: t, voices: m.from ? [...frame.voices, ...m.voices] : m.voices };
+      for (const v of m.voices) { traces.push({ t: when(v, t), key: v.key, heard: v.heard, bound: v.bound }); mzOf.set(v.key, { mz: v.mz, t }); }
       while (traces.length && traces[0].t < t - WINDOW) traces.shift();
     } else if (m.type === 'strike') {
       strikes.push({ t, key: m.key });
@@ -69,6 +81,8 @@ const fmtHz = (f) => (f >= 1e9 ? `${(f / 1e9).toFixed(3)} GHz` : f >= 1e6 ? `${(
 const fmtT = (s) => (s < 0.1 ? `${(s * 1000).toFixed(1)} ms` : `${s.toFixed(2)} s`);
 let sys = model.keySystem(focus, shell.P), smp = model.sample(shell.P.sample);
 
+// where the receiver hears 0 ppm, Hz: 0, unless the key tunes the receiver
+const zero = (s) => s.fAnchor - s.anchor * 1e-6 * s.f0;
 // the field's spread at a key, as a line width (Hz, full width at half height), and with T₂
 const spreadOf = (P, f0) => P.shim * 1e-9 * f0;
 const widthOf = (P, f0) => spreadOf(P, f0) + 1 / (Math.PI * Math.min(P.t2, 2 * P.t1));
@@ -87,7 +101,7 @@ function update() {
     ['note', `${noteName(focus)}, ${f.toFixed(2)} Hz: the ${names[smp.groups.findIndex((g) => g.ppm === sys.anchor)] ?? 'lowest'} line, ${sys.anchor} ppm`],
     ['Larmor frequency', `${fmtHz(sys.f0)} (protons)`],
     ['field B₀', `${sys.B0.toFixed(2)} T${sys.B0 > model.STRONGEST_T ? ` · stronger than any magnet built (${model.STRONGEST_T} T)` : ''}`],
-    ...smp.groups.map((g, i) => [names[i] ?? `group ${i + 1}`, `${g.ppm} ppm → ${fmtHz(g.ppm * 1e-6 * sys.f0)} · ${g.n} H · ${multiplet(smp, i)}`]),
+    ...smp.groups.map((g, i) => [names[i] ?? `group ${i + 1}`, `${g.ppm} ppm → ${fmtHz(g.ppm * 1e-6 * sys.f0 + zero(sys))} · ${g.n} H · ${multiplet(smp, i)}`]),
     ['field spread', `${P.shim < 10 ? P.shim.toFixed(1) : P.shim.toFixed(0)} ppb = ${fmtHz(dv)}: dephased in T₂′ ≈ ${fmtT(1 / (Math.PI * Math.max(dv, 1e-9)))}`],
     ['T₂*', fmtT(1 / (Math.PI * w))],
     ['lines', `${sys.lines.length} (the spins’ transitions, exactly)`],
@@ -111,16 +125,19 @@ function quantiles(profile, n) {
 }
 
 // The spins: the fan of isochromats in the rotating frame, for the key last played.
+const spinTools = viewTools($('#spins'), { frame: { label: 'Frame', options: { rot: 'Rotating', lab: 'Laboratory' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#spins'));
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, cx = w / 2, cy = h / 2 + 4, r = Math.max(8, Math.min(w, h) / 2 - 16);
+  const P = shell.P, lab = viewLevel() === 2 && spinTools.frame === 'lab', turn = lab ? (0.5 * Math.PI * now()) % (2 * Math.PI) : 0; // the lab's: the whole fan going round at the Larmor frequency, slowed down
+  const F = axes(ctx, w, h, { equal: true, x: { lo: -1.1, hi: 1.1, name: lab ? 'M_x' : 'M_x′', unit: 'of M₀', words: null }, y: { lo: -1.1, hi: 1.1, name: lab ? 'M_y' : 'M_y′', unit: 'of M₀', words: null } });
+  const cx = F.X(0), cy = F.Y(0), r = Math.max(8, F.X(1) - cx), quiet = { color: css('--muted') };
   ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
   const v = frame.voices.find((x) => x.key === focus) ?? frame.voices[frame.voices.length - 1];
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  if (!v) { ctx.fillText('play a key', 6, 14); $('#spins-read').textContent = ''; return; }
+  ctx.fillStyle = css('--muted');
+  if (!v) { say(ctx, { basic: 'play a key', advanced: 'play a key' }, F.box.l + 6, F.box.t + 13, quiet); $('#spins-read').textContent = ''; return; }
   const ks = model.keySystem(v.key, P);
   const rate = 2 * Math.PI * spreadOf(P, ks.f0); // S per second
   const S = v.S + rate * Math.min(0.1, now() - frame.at);
@@ -130,26 +147,27 @@ animate(() => {
   ctx.beginPath(); ctx.arc(cx, cy, len, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = hue(v.key); ctx.globalAlpha = 0.55; ctx.lineWidth = 1.2;
   for (const u of quantiles(P.profile, 24)) {
-    const a = -Math.PI / 2 + u * S; // starting along the receiver's axis (up)
+    const a = -Math.PI / 2 + u * S + turn; // starting along the receiver's axis (up)
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len * Math.cos(a), cy + len * Math.sin(a)); ctx.stroke();
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = css('--text');
-  const net = r * v.heard; // the sum, along the axis (negative: a gradient's sinc past its zero)
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - net); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted');
-  $('#spins-read').textContent = `${noteName(v.key)} · ${fmtT(v.age)} after its pulse · ${(100 * Math.abs(v.heard) / Math.max(1e-9, Math.abs(v.bound))).toFixed(0)} % in step`;
+  const net = r * v.fan; // the sum, along the axis (negative: a gradient's sinc past its zero)
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + net * Math.sin(turn), cy - net * Math.cos(turn)); ctx.stroke(); ctx.lineWidth = 1;
+  say(ctx, { basic: 'white: what you hear', advanced: 'white: ΣM, the signal' }, F.box.l + 6, F.box.t + 13);
+  say(ctx, { basic: 'thin: atoms drifting apart', advanced: lab ? `lab frame, ${fmtHz(ks.f0)} slowed to ¼ Hz` : 'dashed: what T₂ leaves' }, F.box.l + 6, F.box.b - 6, quiet);
+  F.read();
+  $('#spins-read').textContent = `${noteName(v.key)} · ${fmtT(v.age)} after its pulse · ${(100 * Math.abs(v.fan) / Math.max(1e-9, Math.abs(v.bound))).toFixed(0)} % in step`;
 }, $('#spins'));
 
+const rxTools = viewTools($('#receiver'), { span: { label: 'Time', options: { s1: '1 s', s4: '4 s' }, value: 's4' } });
 // The receiver: each sample's signal over the last few seconds, with what an echo could bring back.
 animate(() => {
   const { ctx, w, h } = fit($('#receiver'));
   ctx.clearRect(0, 0, w, h);
-  const t1 = now(), t0 = t1 - WINDOW, padL = 6, padB = 14, top = 10;
-  const X = (t) => padL + ((t - t0) / WINDOW) * (w - padL - 6), Y = (a) => h - padB - Math.min(1, Math.abs(a)) * (h - padB - top);
-  ctx.strokeStyle = css('--grid'); ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(w - 6, Y(0)); ctx.stroke();
-  for (let s = Math.ceil(t0); s <= t1; s++) { ctx.beginPath(); ctx.moveTo(X(s), top); ctx.lineTo(X(s), h - padB); ctx.stroke(); }
-  ctx.fillText(`last ${WINDOW} s`, w - 52, h - 2);
+  const secs = viewLevel() === 2 ? +rxTools.span.slice(1) : WINDOW, t1 = now(), t0 = t1 - secs;
+  const F = axes(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: 0, hi: 1, name: 'signal |M⊥|', unit: 'of M₀', words: ['quiet', 'loud'] } });
+  const X = (t) => F.X(t - t1), Y = (a) => F.Y(Math.min(1, Math.abs(a))), top = F.box.t;
+  ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, 0, F.box.r - F.box.l, h); ctx.clip();
   // pulses: the strikes' (90°, small) and the pedal's (π, tall)
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2;
   for (const p of pulses) { ctx.beginPath(); ctx.moveTo(X(p), 0); ctx.lineTo(X(p), top + 6); ctx.stroke(); }
@@ -166,25 +184,31 @@ animate(() => {
     pts.forEach((p, i) => { if (i && p.t - pts[i - 1].t < 0.2) ctx.lineTo(X(p.t), Y(p.heard)); else ctx.moveTo(X(p.t), Y(p.heard)); });
     ctx.stroke(); ctx.lineWidth = 1;
   }
+  ctx.restore();
+  say(ctx, { basic: 'dashed: what a pedal press could bring back', advanced: 'dashed: what an echo can refocus' }, F.box.l + 6, F.box.b - 6, { color: css('--muted') });
+  F.read();
 }, $('#receiver'));
 
 // The NMR spectrum of the key's magnet: ppm falling to the right, as chemists plot it, and in hertz below.
-const specHands = handles(shell, $('#nmrspec'));
+const specHands = handles(shell, $('#nmrspec')), specTools = viewTools($('#nmrspec'), { unit: { label: 'Shift', options: { ppm: 'ppm', hz: 'Hz' } }, zoom: { label: 'Show', options: { all: 'Every line', one: 'The tallest' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#nmrspec'));
   ctx.clearRect(0, 0, w, h);
   specHands.begin(ctx);
-  const P = shell.P, names = NAMES[P.sample] ?? [], pad = 10, padB = 28, top = 16;
+  const P = shell.P, names = NAMES[P.sample] ?? [], adv = viewLevel() === 2;
   const ppms = smp.groups.map((g) => g.ppm);
-  const lo = Math.min(...ppms) - 0.45, hi = Math.max(...ppms) + 0.45; // ppm
-  const X = (ppm) => pad + ((hi - ppm) / (hi - lo)) * (w - 2 * pad);
-  const f0 = sys.f0, hzPerPx = ((hi - lo) * 1e-6 * f0) / Math.max(1, w - 2 * pad);
+  const f0 = sys.f0, f00 = zero(sys), tall = sys.lines.reduce((a, b) => (b.intensity > a.intensity ? b : a)), mine = ((tall.f - f00) / f0) * 1e6;
+  const one = Math.max(30, 4 * widthOf(P, f0)) / (f0 * 1e-6); // ppm: the tallest line's multiplet, 30 Hz each way
+  const [lo, hi] = adv && specTools.zoom === 'one' ? [mine - one, mine + one] : [Math.min(...ppms) - 0.45, Math.max(...ppms) + 0.45]; // ppm
+  const inHz = adv && specTools.unit === 'hz', at = (ppm) => (inHz ? ppm * 1e-6 * f0 + f00 : ppm);
+  const F = axes(ctx, w, h, { x: { lo: at(hi), hi: at(lo), name: inHz ? 'frequency, as heard' : 'chemical shift δ', short: inHz ? 'frequency' : 'δ', unit: inHz ? 'Hz' : 'ppm', words: ['higher', 'lower'] }, y: { lo: 0, hi: 1.25, name: 'intensity, of the tallest', short: 'intensity', words: [null, 'louder'] } });
+  const { l: pad, r: right, t: top, b: base } = F.box, wide = right - pad, X = (ppm) => pad + ((hi - ppm) / (hi - lo)) * wide, hzPerPx = ((hi - lo) * 1e-6 * f0) / Math.max(1, wide);
   const width = Math.max(widthOf(P, f0), 1.5 * hzPerPx); // Hz: at least a pixel or two
-  const n = Math.max(2, Math.floor(w - 2 * pad)), ys = new Float64Array(n + 1);
+  const n = Math.max(2, Math.floor(wide)), ys = new Float64Array(n + 1);
   const gauss = P.profile === 'gauss', box = P.profile === 'gradient';
   for (const l of sys.lines) {
     if (Math.abs(l.intensity) < 1e-5) continue;
-    const c = l.f / f0 * 1e6, i0 = Math.max(0, Math.floor((hi - c - 8 * width / (f0 * 1e-6)) / (hi - lo) * n)), i1 = Math.min(n, Math.ceil((hi - c + 8 * width / (f0 * 1e-6)) / (hi - lo) * n));
+    const c = (l.f - f00) / f0 * 1e6, i0 = Math.max(0, Math.floor((hi - c - 8 * width / (f0 * 1e-6)) / (hi - lo) * n)), i1 = Math.min(n, Math.ceil((hi - c + 8 * width / (f0 * 1e-6)) / (hi - lo) * n));
     for (let i = i0; i <= i1; i++) {
       const d = ((hi - (i / n) * (hi - lo)) - c) * 1e-6 * f0; // Hz from the line
       const x = d / width;
@@ -193,31 +217,19 @@ animate(() => {
   }
   let most = 0;
   for (const y of ys) most = Math.max(most, y);
-  const base = h - padB;
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.3; ctx.beginPath();
-  for (let i = 0; i <= n; i++) { const y = base - (ys[i] / most) * (base - top - 10); if (i) ctx.lineTo(pad + i * (w - 2 * pad) / n, y); else ctx.moveTo(pad, y); }
+  for (let i = 0; i <= n; i++) { const y = F.Y(ys[i] / most); if (i) ctx.lineTo(pad + (i * wide) / n, y); else ctx.moveTo(pad, y); }
   ctx.stroke(); ctx.lineWidth = 1;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid');
-  ctx.beginPath(); ctx.moveTo(pad, base); ctx.lineTo(w - pad, base); ctx.stroke();
-  const step = hi - lo > 3 ? 1 : 0.5;
-  ctx.textAlign = 'center';
-  for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) {
-    ctx.beginPath(); ctx.moveTo(X(p), base); ctx.lineTo(X(p), base + 3); ctx.stroke();
-    ctx.fillText(`${p}`, X(p), base + 12);
-    ctx.fillText(fmtHz(p * 1e-6 * f0).replace(' kHz', 'k').replace(' Hz', ''), X(p), base + 24);
-  }
-  ctx.textAlign = 'left'; ctx.fillText('ppm', pad, base + 12); ctx.fillText('Hz', pad, base + 24);
-  ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
-  smp.groups.forEach((g, i) => ctx.fillText(names[i] ?? '', X(g.ppm), top - 2));
-  ctx.textAlign = 'left';
+  smp.groups.forEach((g, i) => { if (g.ppm > lo && g.ppm < hi) say(ctx, { advanced: names[i] }, X(g.ppm), top + 11, { align: 'center' }); });
   // the strongest line's side, on whichever has more room, half its width off its middle: the field's spread, over
   // what T₂ leaves anyway (a field so poor that the line's side is off the picture leaves the ring at the edge)
-  const tall = sys.lines.reduce((a, b) => (b.intensity > a.intensity ? b : a)), mid = X((tall.f / f0) * 1e6), to = mid < w / 2 ? 1 : -1;
-  const side = Math.max(pad, Math.min(w - pad, mid + (to * width) / 2 / hzPerPx)), at = Math.max(0, Math.min(n, Math.round(((side - pad) * n) / (w - 2 * pad))));
-  specHands.handle({ x: side, y: base - (ys[at] / most) * (base - top - 10), params: ['shim'], cursor: 'ew-resize', set: (x) => {
-    const W = 2 * to * (Math.max(pad, Math.min(w - pad, x)) - mid) * hzPerPx, shim = (W - (widthOf(P, f0) - spreadOf(P, f0))) / (1e-9 * f0);
+  const mid = X(mine), to = mid < w / 2 ? 1 : -1;
+  const side = Math.max(pad, Math.min(right, mid + (to * width) / 2 / hzPerPx)), there = Math.max(0, Math.min(n, Math.round(((side - pad) * n) / wide)));
+  specHands.handle({ x: side, y: F.Y(ys[there] / most), params: ['shim'], cursor: 'ew-resize', set: (x) => {
+    const W = 2 * to * (Math.max(pad, Math.min(right, x)) - mid) * hzPerPx, shim = (W - (widthOf(P, f0) - spreadOf(P, f0))) / (1e-9 * f0);
     return { shim: W > 1.51 * hzPerPx ? shim : Math.min(P.shim, shim) }; // (sharper than a pixel shows: no wider for being touched)
   } });
+  F.read();
 }, $('#nmrspec'));
 
 // Every key's magnetisation along the field, growing back toward equilibrium by T₁.
@@ -226,9 +238,10 @@ animate(() => {
   const { ctx, w, h } = fit($('#mz'));
   ctx.clearRect(0, 0, w, h);
   mzHands.begin(ctx);
-  const P = shell.P, t = now(), pad = 6, mid = h / 2, amp = h / 2 - 10, n = 88, bw = (w - 2 * pad) / n;
-  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(pad, mid); ctx.lineTo(w - pad, mid); ctx.stroke();
-  ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(pad, mid - amp); ctx.lineTo(w - pad, mid - amp); ctx.moveTo(pad, mid + amp); ctx.lineTo(w - pad, mid + amp); ctx.stroke(); ctx.setLineDash([]);
+  const P = shell.P, t = now(), n = 88, cs = [24, 36, 48, 60, 72, 84, 96, 108];
+  const F = axes(ctx, w, h, { x: { lo: 20.5, hi: 108.5, name: 'key', ticks: cs, format: (v) => noteName(Math.round(v)), words: ['low notes', 'high notes'] }, y: { lo: -1, hi: 1, name: 'M_z, along the field', short: 'M_z', unit: 'of M₀', words: ['flipped', 'ready'] } });
+  const pad = F.box.l, right = F.box.r, mid = F.Y(0), amp = mid - F.Y(1), bw = (right - pad) / n;
+  ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(pad, mid); ctx.lineTo(right, mid); ctx.stroke(); ctx.globalAlpha = 1;
   for (let i = 0; i < n; i++) {
     const key = 21 + i, s = mzOf.get(key);
     const mz = s ? 1 - (1 - s.mz) * Math.exp(-(t - s.t) / P.t1) : 1;
@@ -238,12 +251,12 @@ animate(() => {
     ctx.fillRect(pad + i * bw + 0.5, Math.min(mid, y), Math.max(1, bw - 1), Math.max(1, Math.abs(y - mid)));
   }
   ctx.globalAlpha = 1;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  ctx.fillText('+M₀', pad + 2, mid - amp - 2); ctx.fillText('−M₀', pad + 2, mid + amp + 9);
   // where the hardest strike leaves a rested key: M₀ cos θ
   const left = mid - Math.cos((P.flip * Math.PI) / 180) * amp;
-  ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(pad, left); ctx.lineTo(w - pad, left); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  mzHands.handle({ x: w - pad - 9, y: left, params: ['flip'], cursor: 'ns-resize', set: (_, y) => ({ flip: (Math.acos(Math.max(-1, Math.min(1, (mid - y) / amp))) * 180) / Math.PI }) });
+  ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(pad, left); ctx.lineTo(right, left); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  say(ctx, { basic: 'how far the hardest strike tips it', advanced: `M₀ cos θ, θ = ${P.flip.toFixed(0)}°` }, right - 20, left + (left > mid ? -6 : 14), { align: 'right' });
+  mzHands.handle({ x: right - 9, y: left, params: ['flip'], cursor: 'ns-resize', set: (_, y) => ({ flip: (Math.acos(Math.max(-1, Math.min(1, (mid - y) / amp))) * 180) / Math.PI }) });
+  F.read(({ x, y }) => `${noteName(Math.round(x))} · ${number(y, 2)} M₀`);
 }, $('#mz'));
 
 update();

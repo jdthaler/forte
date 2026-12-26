@@ -24,14 +24,32 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/pianet/>
 The real Pianet spans F1–F6. Here it spans C2–C7 like the other Forte
 keyboards. No Pianet had more than 61 keys; *Full range* (under Reed) opens
 A0–C8 anyway, with the same reeds carried on: each cut to length for its
-pitch (93 mm at A0, 7.8 mm at C8), with C2's thickness and solder below C2
+pitch (92 mm at A0, 9.4 mm at C8), with C2's thickness and solder below C2
 and C7's above C7. The long bass reeds bend further before the pad lets
-go: A0 is loudest at f and falls back at ff, more than C2 does (below). The Pianet itself had no sustain pedal, and lifting every pad at
+go: A0 is loudest at a hard touch and falls back at the hardest, more than
+C2 does (below). The Pianet itself had no sustain pedal, and lifting every pad at
 once would pluck every reed. So `Space` does not lift pads: it latches the
 pads of keys you have played until you let go. Pressing a latched key again
 drops its pad onto the ringing reed; once the pad has landed, choked the
-reed and re-tacked to 95 % of its disc (40–55 ms), the key lifts it and
+reed and re-tacked to 95 % of its disc (45–60 ms), the key lifts it and
 plucks again, within a dB of a fresh note.
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Pianet T: silicone pads, magnetic pickups | sticky pads pull steel reeds until they snap free: a plucked electric piano |
+| Pianet N: leather pads, electrostatic pickup | the older model: leather pads and another kind of pickup, with more twang |
+| Through a valve combo | through a small valve amplifier, as it was usually heard |
+| Reed vibes: limp pads, reeds that ring | pads too limp to stop the reeds: every note rings on |
+| Thumb piano: pads near the clamp, dead reeds | the pads moved in toward the clamp, on reeds that lose their energy fast: a thumb piano |
+| Aged pads: the tack has gone | pads that have lost their stick: a faint, tired pluck |
+| Plate edge level with the reed (odd harmonics) | the pickup's edge level with the reed: hollow, like a clarinet |
+| Poles set close: the reeds hit the magnets | magnets too close: play hard and the reeds hit them |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -51,31 +69,49 @@ table 8-1): mode 1 to 10⁻⁶, modes 2 and 3 to their discretisation error
 solder is given as a fraction of the reed's own mass, every key is the same
 dimensionless problem, f₁ = Λ₁ h √(E/12ρ) / (2π L²). So each reed's length
 is *solved* for its pitch (exact to 0.01 ¢). The thickness is graded from
-0.75 to 0.45 mm and the solder ratio from 1.6 to 0.3, bass to treble:
+0.75 to 0.45 mm, bass to treble. The solder ratio is r = 1.68 e^(−(n/12.3)²),
+n semitones above C2: the curve that puts the second mode where a recorded
+Pianet T has it (below).
 
 | key | length | thickness | solder | stiffness at the pad | f₂/f₁ | T60, key held | T60, pad down |
 |---|---|---|---|---|---|---|---|
-| C2 | 60.6 mm | 0.75 mm | 1.71 g | 0.56 N/mm | 12.3 | 8.2 s | 0.18 s |
-| C3 | 44.0 mm | 0.69 mm | 0.82 g | 1.13 N/mm | 11.0 | 6.0 s | 92 ms |
-| C4 | 31.7 mm | 0.63 mm | 0.39 g | 2.29 N/mm | 9.9 | 4.0 s | 47 ms |
-| C5 | 22.6 mm | 0.57 mm | 0.18 g | 4.68 N/mm | 9.0 | 2.5 s | 24 ms |
-| C6 | 16.0 mm | 0.51 mm | 0.08 g | 9.58 N/mm | 8.2 | 1.4 s | 12 ms |
-| C7 | 11.1 mm | 0.45 mm | 0.035 g | 19.6 N/mm | 7.7 | 0.77 s | 6 ms |
+| C2 | 60.0 mm | 0.75 mm | 1.78 g | 0.57 N/mm | 12.5 | 18 s | 0.19 s |
+| C3 | 48.9 mm | 0.69 mm | 0.52 g | 0.82 N/mm | 9.2 | 13 s | 68 ms |
+| C4 | 43.0 mm | 0.63 mm | 24 mg | 0.92 N/mm | 6.4 | 9.0 s | 19 ms |
+| C5 | 29.8 mm | 0.57 mm | none | 2.05 N/mm | 6.3 | 5.9 s | 10 ms |
+| C6 | 19.9 mm | 0.51 mm | none | 4.91 N/mm | 6.3 | 3.5 s | 6 ms |
+| C7 | 13.2 mm | 0.45 mm | none | 11.5 N/mm | 6.3 | 2.0 s | 4 ms |
 
 The solder lowers f₁ much more than the overtones, so the second mode sits
-at 8–12 × f₁ (a bare strip's is at 6.3 ×). With more solder (the *Solder tip
-mass* knob) the reed is cut shorter and stiffer to stay in tune, mode 2
-climbs (C3: 7.6 × with a quarter of the default solder, 16 × with three
-times as much), and the reed swings less for the same pad force. The heavy
-tip nearly pins itself in mode 2. That mode is strong in the reed's middle
-but 45 dB down at the tip, where the pickup is, so it gives a short glassy
-tick in the attack.
+at 12.5 × f₁ on C2 and falls to a bare strip's 6.3 × by C5. With more solder
+(the *Solder tip mass* knob; past × 1 it loads the bare treble reeds too)
+the reed is cut shorter and stiffer to stay in tune, mode 2 climbs (C3: 7.0 ×
+with a quarter of the default solder, 16 × with three times as much), and the
+reed swings less for the same pad force. A heavy tip nearly pins itself in
+mode 2. That mode is strong in the reed's middle but 45 dB down at the tip,
+where the pickup is, so it gives a short glassy tick in the attack. On a bare
+reed the pad sits near mode 2's still point (78 % of the way along) and
+hardly plucks it.
 
-**Damping.** σₙ = σ_air + π fₙ [η + η_TED(fₙ)]. Thermoelastic damping
+**Damping.** σₙ = σ_air + π fₙ [ηₙ + η_TED(fₙ)]. Thermoelastic damping
 (Zener) has relaxation strength Δ = Eα²T/c_v = 2.3 × 10⁻³ for steel and peaks at
 f_TED = πD/(2h²) ≈ 34–93 Hz (D = 1.2 × 10⁻⁵ m²/s). Above its peak it adds an
-almost constant πΔ f_TED ≈ 0.25–0.7 s⁻¹, bass to treble. η (*Reed loss*, default 1.2 × 10⁻³) lumps the clamp
-and internal friction, and σ_air = 0.4 s⁻¹ lumps air drag and radiation.
+almost constant πΔ f_TED ≈ 0.25–0.7 s⁻¹, bass to treble. η (*Reed loss*, default
+4 × 10⁻⁴) lumps the clamp and internal friction, the overtones losing 2.5 times
+as much, and σ_air = 0.1 s⁻¹ lumps air drag and radiation.
+
+**Against a real one.** These losses and the solder are fitted to four
+recordings of one Pianet T, its A2 to A5 (tarane468, below), whose touch and
+equaliser are unknown. The tests hold the model to them:
+
+| | A2 | A3 | A4 | A5 |
+|---|---|---|---|---|
+| T60 of the note, recorded | 14 s | 10.7 s | 4.8 s | 3.9 s |
+| here | 14.2 s | 9.9 s | 6.6 s | 4.0 s |
+| second partial, recorded | 10.46 f₁, T60 1.4 s | 6.68 f₁, 1.7 s | not seen | not seen |
+| here | 10.45 f₁, 1.7 s | 6.68 f₁, 1.4 s | 6.27 f₁, 0.75 s | 6.27 f₁, 0.4 s |
+| 2nd harmonic, recorded | −3 dB | −9 dB | −15 dB | −44 dB |
+| here, the hardest touch | −7 dB | −12 dB | −18 dB | −26 dB |
 
 ### 2. Key, foam and pad
 
@@ -129,24 +165,24 @@ The crack law has two limits with closed forms, and both are tested:
   the closed form within 4 %, and its slope to 10⁻².
 
 **What this does to the touch.** A faster key loads the bond faster, and the
-reed is released from further up. At C4 the pad lets go at 0.47 N (3 cm/s),
-0.59 N (11 cm/s) and 0.78 N (40 cm/s), against a static tack of 0.25 N. Notes
-get 2.5–7.5 dB louder from pp to ff (sustained level), most in the bass:
+reed is released from further up. At C4 the pad lets go at 0.45 N (3 cm/s),
+0.56 N (11 cm/s) and 0.71 N (40 cm/s), against a static tack of 0.25 N. Notes
+get 3.5–7.5 dB louder from pp to ff (sustained level), most in the bass:
 weak, but real. On a stiff treble reed this
 is exactly the crack law at the loading rate k_series·V, which the engine
 follows to within 15 %. Two side effects:
 
 * **Slow keys speak late.** The pad has to stretch the foam and bend the reed
-  before the bond gives: 34 ms after the key starts moving at pp on C4,
-  52 ms on C2, and 3–5 ms at ff.
-* **Heavy bass reeds can't keep up.** A fast key snaps the 61 mm C2 reed free
+  before the bond gives: 42 ms after the key starts moving at pp on C4,
+  51 ms on C2, and 3–5 ms at ff.
+* **Heavy bass reeds can't keep up.** A fast key snaps the 60 mm C2 reed free
   5 ms into the stroke, a third of its period, before it has followed the pad
   all the way. So the bass's touch response saturates. With rate-blind pads
   (n → 0.1) it even inverts: ff is 6.5 dB *quieter* than pp, because the
   release force no longer grows while the drag time keeps shrinking.
 
 **Aged pads.** Old foam and dried-out faces lose their tack. At C4, relative
-to fresh pads, the level falls by 7 dB at 0.1 N, 13 dB at 30 mN, 26 dB at
+to fresh pads, the level falls by 7 dB at 0.1 N, 13 dB at 30 mN, 25 dB at
 10 mN and 30 dB at 5 mN. The faintest notes are just the 20 mN preload
 letting go: a note that "fails to speak".
 
@@ -158,8 +194,9 @@ While pressed, the face re-wets the reed and the bond regrows towards a₀
 (time constant 5 ms). When the reed swings away, it has to peel that bond
 again. The foam dashpot and these repeated peels (adhesion hysteresis) choke
 the reed. The modal estimate c_p φ²/2 gives the "pad down" column of the
-table: 0.18 s at C2, 47 ms at C4. In the engine, C3 is more than 100 dB down
-0.2 s after the key comes up. The landing itself gives a small tick. A pad
+table: 0.19 s at C2, 19 ms at C4. In the engine, C3 is more than 100 dB down
+0.2 s after the key comes up. Higher up, the bare reeds' mode 2 has its still
+point almost under the pad, so a trace of it rings on, 70–90 dB down. The landing itself gives a small tick. A pad
 cannot grip a reed that is still moving, so a bass note repeated within a
 few ms of its pad landing comes out weaker.
 
@@ -168,7 +205,7 @@ few ms of its pad landing comes out weaker.
 **Pianet T: variable reluctance.** A magnet pole sits under each reed tip at
 gap g. The steel tip closes the magnetic circuit; the rest of the circuit
 (the magnet and the return path through air) is lumped into an equivalent
-air gap ℓ = 1.5 mm. Every pickup has the same magnet (a fixed magnetomotive
+air gap ℓ = 1.1 mm (chosen: it hardly matters except close to the pole). Every pickup has the same magnet (a fixed magnetomotive
 force), so the flux goes as 1/(ℓ + g + y). Relative to a reed at rest at the
 reference gap g_ref = 1 mm,
 
@@ -176,20 +213,20 @@ reference gap g_ref = 1 mm,
 
 where y is the tip's height (up = away from the pole). A closer pole means
 more flux and a steeper dΦ/dy: at small swings the output goes as
-1/(ℓ + g)² (tested: a pole moved from 0.42 to 2.5 mm at C5 costs 13 dB).
+1/(ℓ + g)² (tested: a pole moved from 1.4 to 5.5 mm at C5 costs 17 dB).
 The swing towards the pole changes the flux more than the swing away, which
 gives a 2nd harmonic. For y = Y sin ωt the harmonics fall by
 ρ = (1 − √(1 − ε²))/ε with ε = Y/(ℓ + g), so in the output H₂/H₁ = 2ρ ≈ ε
-(tested). At mf with the default voicing the 2nd harmonic is at −9 dB (C2),
-−14 (C3), −20 (C4), −28 (C5) and −37 dB (C6): a little bark in the bass and
+(tested). At mf with the default voicing the 2nd harmonic is at −8 dB (C2),
+−11 (C3), −15 (C4), −21 (C5) and −30 dB (C6): some bark in the bass and
 a pure treble. The output follows the tip's *velocity*: it is the flux step
 per sample times the sample rate, so the level is the same at 44.1, 48 and
 96 kHz (tested). The coils are wired in series and wound
 alternately (Raes), so neighbouring keys have opposite polarity. About 1 H of
 coils against the cable makes a resonant low-pass near 7 kHz (assumed, Q 1.2).
 If the swing exceeds the gap, the tip **strikes the pole piece**: an elastic
-stop (3 × 10⁵ N/m) that bounces it back with a clack. That happens with poles
-set close, or with very tacky pads in the bass.
+stop (3 × 10⁵ N/m) that bounces it back with a clack. That happens in the bass,
+with poles set closer than the default, lighter solder or very tacky pads.
 
 **Pianet N: electrostatic.** The pickup is "a fixed plate mounted at a
 90-degree angle to the reed", and its "capacitance changes most dramatically
@@ -205,9 +242,9 @@ capacitance:
 
 where C₁ = ε₀ × (3 × 1 mm²) / 1 mm. With the edge level with the reed
 (y_e = 0), C − C(0) is odd in y: the output has *no* even harmonics (2nd at
-−83 dB in the engine), only a strong 3rd. Raise the edge and only the
+−90 dB in the engine), only a strong 3rd. Raise the edge and only the
 upswing sees the plate. The 2nd harmonic then rises to −10 dB (C2) …
-−26 dB (C6), the N's twang.
+−21 dB (C6), the N's twang.
 
 All the reeds hang on one plate rail, polarised through R = 10 MΩ from
 V_b = 300 V (a repair forum reports 300–500 V on Pianet-family pickups), with
@@ -224,15 +261,22 @@ while the reed is held up, and then the reed swings back through it. The
 test checks the rail against the first-order high-pass between the two
 regimes.
 
+The page's view *What the pickup hears* draws Φ(y) or C(y), the note's swing on
+it, and the signal the two make beside the pure tone a straight curve would
+make. It leaves out the coils' resonance and the rail's high-pass.
+
 **Voicing.** The knobs set the C4 values, and each key is voiced from
-them. The N's plate gap and edge height go as √(f_C4/f) ∝ √(swing), so every
-reed sweeps a similar part of the plate's nonlinear range. The T's pole gaps
-follow √(swing) below C4 too: a bass reed's forte swing (±1.96 mm at C2)
-has to clear its pole (2 mm). Above C4 they close only as (f_C4/f)^¼,
-because a closer pole means more flux: with √ gaps the top octave would
-come out 4 dB louder than the middle at mf, as voiced it is 2 dB louder. Forte notes then peak at 0.28–0.38 across the
-keyboard (T) and 0.20–0.45 (N). With a fixed magnet the bass, whose gaps
-cannot close, sits about 3 dB below the middle at mf.
+them by how far its own reed swings, computed with this model for the default
+reeds and pads (a table in the C++, computed again by the tests). The N's plate
+gap and edge height go as √(swing), so every reed sweeps a similar part of the
+plate's nonlinear range. The T's poles are set so that every reed, at its widest
+swing Y, gives the same fundamental: with D = ℓ + g it is ∝ ω (1/√(1 − Y²/D²) − 1)/Y,
+which gives D for each key. C2's reed swings up to 2.1 mm and
+its pole sits 2.25 mm away; C4's 1.1 and 3 mm; C6's 0.22 and 2.5 mm. So no reed
+reaches its pole at any velocity at the defaults (tested on every key), and from
+E2 to C7 a note at the hardest touch is as loud within 2 dB (K-weighted). At mf
+E2 sits 4 dB below C4 and C2 5 dB. Bringing the poles closer adds bark, until
+hard bass notes strike them.
 
 ### 6. Output
 
@@ -253,11 +297,9 @@ pickups ducks the output to zero over 10 ms and back.
 
 **In C++.** The engine and the model are C++, run as WebAssembly on this
 page, where the slow-motion view, the mode table and the release plot re-run
-the pluck with the WebAssembly model, and as plugins (CLAP, VST3, AU and a
-standalone app), where CC64 is the sustain pedal. In the plugins, each key's
-reed is built on a worker thread for the tip mass and loss the knobs are
-at; the WebAssembly builds it when it is first needed (well under a
-millisecond). Ten voices take about 1 % of a core.
+the pluck with the WebAssembly model. Each key's reed is built when it is
+first needed (well under a millisecond). Ten voices take about 1 % of a
+core.
 
 ## What to listen for
 
@@ -270,10 +312,10 @@ millisecond). Ten voices take about 1 % of a core.
    only by a few dB. Listen also to the attack moving earlier: the slow
    strokes speak tens of ms late.
 3. **Fresh pads, then aged (40 mN), then nearly dead (12 mN).** The same bar
-   of the phrase, about 12 dB and then 20 dB down, the faint notes barely
-   speaking.
+   of the phrase, about 12 dB and then 20 dB or more down, the faint notes
+   barely speaking.
 4. **Pianet T, then Pianet N.** The T follows the tip's velocity, so the
-   reed's high modes give it a glassier attack (about 20 dB more energy above
+   reed's high modes give it a glassier attack (about 25 dB more energy above
    4 kHz). The N follows displacement and its raised plate edge adds even
    harmonics: more weight below 200 Hz and more twang at 1–4 kHz.
 5. **Staccato chokes, then the same with sustain.** The pads as dampers.
@@ -281,7 +323,7 @@ millisecond). Ten voices take about 1 % of a core.
    hollow, odd harmonics only (clarinet-like), then the octave appears.
 7. **Light, then heavy solder.** The same notes on reeds re-cut for a quarter
    and for three times the default solder. Heavier tips mean shorter, stiffer
-   reeds that swing less (quieter), with mode 2 pushed from 7.6 to 16 × f₁.
+   reeds that swing less (quieter), with mode 2 pushed from 7.0 to 16 × f₁ at C3.
 8. **The phrase through a valve combo**, as the Pianet was usually heard.
 
 On the page: watch the bond (the red band under the pad) shrink as the
@@ -306,9 +348,12 @@ tools/render-pianet.mjs               node tools/render-pianet.mjs → examples/
 ## Simplifications
 
 * **Reed dimensions are plausible, not measured.** I found no published
-  Pianet reed geometry. The thickness and solder grading were chosen to
-  give 1–6 cm reeds and an even level across the keyboard. The solder
-  lump's size is a fixed fraction of the reed.
+  Pianet reed geometry. The thickness was chosen to give 1–6 cm reeds. The
+  solder is fitted to two recorded notes of one instrument, and its lump's
+  size is a fixed fraction of the reed.
+* **The attack's overtones are too strong.** The recorded T's second partial
+  is some 20 dB weaker at A2 than here, and its third is not heard at all. The
+  real peel may be softer, or the pad placed otherwise.
 * **The bond is a flat punch on an elastic half-space** (Kendall), while a
   real pad face is a thin skin on foam. The two only agree in scaling. The
   crack law's v₀ was chosen for a playable touch, not fitted to pad data, and
@@ -328,10 +373,12 @@ tools/render-pianet.mjs               node tools/render-pianet.mjs → examples/
   near a plate edge, and the bias values (300 V, 10 MΩ, 150 pF) are typical
   rather than documented. Intermodulation through the shared rail is modelled
   but tiny.
-* **Gap voicing ∝ √swing** is a rule of thumb, not a factory procedure.
+* **The voicing is a rule**, not a factory procedure: real Pianets were voiced
+  by hand.
 * **Damping is lumped**: air is a constant σ, and the clamp and internal
-  friction share one loss factor η. Only the thermoelastic part has a
-  physical frequency dependence.
+  friction share one loss factor η, larger for the overtones only because the
+  recorded ones die faster. Only the thermoelastic part has a physical
+  frequency dependence.
 * The valve combo is a generic soft clipper and speaker filter, not a model
   of a particular amplifier.
 
@@ -367,6 +414,9 @@ The sticky-pad mechanism is described in his patent with Richard Bierl.
   foam, ground stainless reeds and variable-capacitance pickups; the T and
   M (1977 until production ended around 1983) had moulded silicone pads,
   rolled spring-steel reeds and electromagnetic pickups.
+* Recordings of a Pianet T, A2 to A5: tarane468,
+  ["Hohner Pianet T"](https://freesound.org/people/tarane468/packs/26137/),
+  Freesound (CC0). Measured from the site's compressed previews.
 * Pianet T pickup coils in series, wound alternately: G.-W. Raes,
   [notes on the Logos Foundation's robotised Pianet T](https://logosfoundation.org/instrum_gwr/pianet/pianet.html).
 * Electrostatic pickup geometry in the Pianet N: Wikipedia,

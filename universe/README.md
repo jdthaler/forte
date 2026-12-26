@@ -9,8 +9,8 @@ pressure pushed it back out: **sound**. At **recombination** the electrons
 joined the nuclei, the light went free, and every wave's phase at that moment
 is printed on the sky as the cosmic microwave background (CMB): the waves
 caught at a crest or a trough are the **acoustic peaks** that Planck measured,
-at wavenumbers k = mπ/r_s, whole multiples of the first. They are a
-harmonic series.
+near the wavenumbers k = mπ/r_s, whole multiples of the first. They are nearly a
+harmonic series, and here they are put on its whole numbers.
 
 So every key is a young universe, and its harmonics are those waves. The m-th
 harmonic is the wave of the m-th acoustic peak; pressing the key starts that
@@ -39,6 +39,9 @@ Its ingredients stay counted in the cosmologists' units, ω = Ωh², so every
 key's universe is the same universe as far as its waves can tell, and only the
 note changes.
 
+The tone is the waves' pattern in space, read through fast enough to make the note.
+Their vibration in time is each harmonic's slow swell and fade.
+
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/universe/>
 (or locally, see the [main README](../README.md)).
 
@@ -49,6 +52,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/universe/>
 | `↑` `↓` | velocity: how strong inflation's ripples are |
 | `Space` | keep the notes: a released note holds its sky until the pedal comes up |
 | MIDI | notes, velocity (the ripples' strength), sustain pedal (CC64), **mod wheel = spectral tilt**, MPE (each note's own sound speed, ±2 semitones, and its own **baryons**: its slide, from Planck's 0.0224 up to 0.1 sliding up and down to 0.005 sliding down) |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Our universe (Planck 2018) | hold a key: the sound waves of the first 380,000 years, one harmonic after another |
+| Our universe's finished sky, at once | the same waves already formed: the tone the sky still carries |
+| Hardly any baryons: the harmonics fall away | a universe with hardly any ordinary matter: the higher harmonics are missing |
+| Heavy with baryons: the odd harmonics stand out | far too much ordinary matter: the odd harmonics stand out |
+| Hardly any matter: light rings by itself | hardly any matter of either kind: a different balance of harmonics |
+| Inside the plasma: the light streams away | heard from inside: the waves run out as the light goes free, and leave a low hum |
+| A pad that blooms: six seconds, a long goodbye | six seconds to bloom and a long goodbye: hold chords |
+| Twenty seconds of sweeping harmonics | twenty seconds of history: hold one key and wait |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -131,7 +151,7 @@ What a wave does on the way is what the peaks measure:
 * A wave that enters the horizon while radiation rules finds its potential
   decaying just as the fluid falls in, and rebounds harder: **radiation
   driving**. A later equality (less dark matter, more neutrinos) drives the
-  waves harder, the lower harmonics most.
+  lower harmonics harder; the short waves entered in radiation's time anyway.
 * The neutrinos, travelling at the speed of light through waves that travel
   at c/√3, shift the waves' phase and pull their amplitude down a little
   (Bashinsky & Seljak 2004).
@@ -155,6 +175,17 @@ recombination sets in, when κ' falls and the photons' paths grow long.
 
 ### 5. What you hear
 
+**The tone** is the waves' pattern in space, not their vibration in time. Our universe's
+first wave would have taken 1.9 million years over a swing (1.7 × 10⁻¹⁴ Hz) at recombination, and had
+done half of one by then; harmonic m had done about m/2. So a key reads through the pattern
+at the speed that makes its fundamental the note, while the universe ages at a pace of
+your own (*Time to recombination*), and the vibration is heard as each harmonic's swell and fade.
+
+**The peaks** Planck measured are evenly spaced, but each about a quarter of a step
+low, by the kick gravity gives the waves and by the way they are projected onto the sky:
+the first five stand at 1 : 2.44 : 3.67 : 5.20 : 6.56. The harmonics here are the waves at
+the whole numbers, k = mπ/r_s*.
+
 **The sky** (*Listen to*): each harmonic's temperature as its light reaches us,
 **Θ₀ + ψ**, the plasma's temperature with the light's climb out of the
 potential well (Sachs & Wolfe 1967), and its **Doppler shift**, the light of
@@ -174,10 +205,17 @@ Zel'dovich 1972) every octave holds the same power, like pink noise. Planck's
 0.965 makes the upper harmonics a little quieter.
 
 **Inside the plasma**: the temperature where the wave is, Θ₀. Once the light
-is free it streams away from where it was, and what is left at one place is
-the monopole of light that left with Θ₀ and the fluid's velocity,
-Θ₀ j₀(kΔτ) − (θ/k) j₁(kΔτ): the note fades by itself, the upper harmonics
-first, through j₀'s zeros, in the same conformal time the history ran on.
+is free, what streams is Θ₀ + ψ, the temperature with the climb (Hu & Sugiyama
+1995). At one place it is averaged over the directions the light comes from:
+
+  Θ₀ = (Θ₀ + ψ)* j₀(kΔτ) − (θ/k)* j₁(kΔτ) − ψ,
+
+the starred values those at recombination. The waves run out, the upper harmonics
+first, in the same conformal time the history ran on, and Θ₀ settles at −ψ: light is hotter in a well by
+what it gained falling in. That is a low, dark hum, about 8 dB under the note at
+recombination, nearly all of it in the fundamental. The wells stay for ages after; the
+note fades out between j₀'s fourth and sixth zeros for the fundamental, about two and three times as long after
+recombination as it took to reach it. That end is ours, not the physics.
 
 **The clock** (*Time to recombination*): conformal time runs evenly through
 the note, from the beginning to recombination. Equality comes 40 % of the way
@@ -185,10 +223,22 @@ in (τ_eq = 113 Mpc, τ* = 281 Mpc). The model stores each harmonic's wave at
 192 instants and the engine glides between them, every 32 samples.
 
 **Release** (*Free streaming on release*): letting go of the key sets the
-light free, recombined or not, and what is left of the sky's pattern streams
-away as j₀(m x), x running at π per release time: the fundamental reaches its
-first silence (j₀(π) = 0) after one release time, and the note fades out
-between its fourth and sixth, six release times on. The pedal holds released notes as the keys do.
+light free, recombined or not. The light that reaches one place left a sphere
+about it that grows, so crests and troughs come together and average out. From
+the temperature s = Θ₀ + ψ and Doppler shift V = √3 Θ₁ that a harmonic had, the
+average over directions and the dipole (what differs from one side to the
+other, its rms) are
+
+  e = s j₀(x) − √3 V j₁(x),  q = √3 s j₁(x) + 3V [j₀(x) − 2 j₁(x)/x],
+
+with x = m x₁, and x₁ running at π per release time. They play as the harmonic's
+cosine and sine, as s and V did (at x = 0 they are s and V). Where the average
+passes zero the dipole is near its largest, so the note fades without a gap: at the
+defaults it is 4 dB down after half the release time, 11 after one and 15 after two, and it
+fades out between the fourth and the sixth. *Inside the plasma* it is the average
+alone. The wells' hum would hold a let-go note for ever, so that share fades out in one release time
+(ours too, not the physics): 20 dB down after one. The pedal holds released notes as the keys do.
+A fast lift runs x₁ up to four times faster, a slow one up to four times slower.
 
 **A note's own baryons** (an MPE slide): the slide gives one note its own
 ω_b, from Planck's 0.0224 where the finger lands up to the knob's top, 0.1, at
@@ -197,17 +247,15 @@ Planck's) at its bottom end, while the chord around it keeps the knob's
 universe. Building a universe takes milliseconds, too long for the audio thread
 whenever a finger moves, so the engine keeps a family of seventeen, alike but for
 their baryons, spaced evenly in log ω_b over that range (each 21 % more than
-the last), built ahead of time: by the plugins on a worker thread, and on the
-page by the page, which offers them to the engine. A sliding note plays the two
-about its baryons, mixed in proportion to where its ω_b falls between theirs in
-log ω_b: each harmonic's history comes within 0.25 % of the universe built for
-those baryons (the tests check it within 0.5 %). More baryons load the fluid: the
-odd harmonics grow against the even ones as the finger slides up, and with more
-electrons to scatter off the light diffuses less and the upper ones last; sliding
-down, the fluid lightens, the odd and even harmonics come level, and the upper
-ones die sooner. Once a
-note's light is free it no longer feels its baryons, and a slide changes
-nothing more.
+the last), built ahead of time by the page, which offers them to the engine. A
+sliding note plays the two about its baryons, mixed in proportion to where its
+ω_b falls between theirs in log ω_b: each harmonic's history comes within 0.25 %
+of the universe built for those baryons (the tests check it within 0.5 %). More
+baryons load the fluid: the odd harmonics grow against the even ones as the
+finger slides up, and with more electrons to scatter off the light diffuses less
+and the upper ones last; sliding down, the fluid lightens, the odd and even
+harmonics come level, and the upper ones die sooner. Once a note's light is free
+it no longer feels its baryons, and a slide changes nothing more.
 
 ## What to listen for
 
@@ -220,11 +268,12 @@ nothing more.
   early, since there are few electrons to hold the light. **Heavy with
   baryons**: the odd harmonics stand well above the even ones, the third
   twice the fourth.
-* **Little dark matter** (*Dark matter density* down to 0.04): a late equality, every harmonic driven hard by
-  radiation. **Much dark matter**: the wells stay, and the fundamental is
-  quieter against the rest.
-* **More neutrinos** (six species): radiation lasts longer, the waves are driven harder and
-  the upper ones a little damped.
+* **Little dark matter** (*Dark matter density* down to 0.04): a late equality, the first four
+  harmonics driven harder by radiation, the second most (2.5 dB). **Much dark matter** (0.6): the
+  wells stay and hold the fluid's zero point low, the even harmonics sink by 5 to 6 dB where the
+  odd ones lose 0 to 2.5, and the tone is hollow.
+* **More neutrinos** (eight species): a slightly darker note. Radiation lasts longer and drives the
+  first two harmonics harder, by less than 1 dB; the third to the eighth lose 0.3 to 2.4 dB.
 * **Helium-rich** (45 %): fewer free electrons, the light diffuses further, a duller
   note.
 * **Scale-invariant ripples** (n_s = 1): a little brighter than ours. The mod wheel
@@ -232,8 +281,8 @@ nothing more.
 * **One note's baryons**: with an MPE controller, hold a chord and slide one
   finger up: that note's odd harmonics swell over its even ones; down, they
   sink back toward the even ones. The chord's stay as they were. *The waves* and *The sky* follow the note struck last.
-* **Inside the plasma**: the note blooms through the history and dissolves on
-  its own when the light goes free.
+* **Inside the plasma**: the note blooms through the history, and when the light goes free
+  its waves run out and leave the wells' low hum, which then fades.
 * **Without the Doppler shift**: through the history each harmonic falls
   silent as its wave passes zero, where the Doppler shift had kept it
   sounding; at recombination the harmonics are at their crests and change
@@ -250,7 +299,7 @@ universe/src/universe-instrument.js      the descriptor: everything but the page
 universe/src/universe-main.js            page wiring and views
 universe/src/universe-wasm.js            the engine and model, the C++ as WebAssembly (universe/wasm/universe.wasm)
 native/instruments/universe/             the physics in C++: model, engine, generated tables, reference (plugins and WebAssembly)
-test/universe-tests.mjs                  node test/universe-tests.mjs (27 tests, about 13 s)
+test/universe-tests.mjs                  node test/universe-tests.mjs (31 tests, about 15 s)
 tools/render-universe.mjs                node tools/render-universe.mjs → examples/universe/
 ```
 
@@ -275,8 +324,11 @@ tools/render-universe.mjs                node tools/render-universe.mjs → exam
 * The neutrinos are massless and their hierarchy stops at ℓ = 8.
 * The Doppler shift adds to the temperature in quadrature at full weight;
   projected onto the sky it counts for less.
-* Free streaming on release is the light's monopole at one place, a picture of
-  the light leaving, not what a telescope would see.
+* Free streaming on release is the light at one place, its average and its dipole. The
+  rest of the pattern, ever finer detail across the sky (ℓ ≈ kΔτ), is not played: a
+  telescope sees that, and it does not fade.
+* The wells stay as recombination left them. A full solution has the first harmonic's sink by
+  a quarter while its note lasts, the second's and third's by 5 and 14 %.
 * A note's own baryons are a mix of the two nearest of seventeen universes, not a
   universe of their own (within 0.25 % on every harmonic); its slide reaches
   from 0.005 to 0.1, the knob from 0.001.
@@ -323,6 +375,9 @@ of what lies past the tenth already.
   cosmological perturbations: an analytic approach", *Astrophys. J.* 471, 542
   (1996), [arXiv:astro-ph/9510117](https://arxiv.org/abs/astro-ph/9510117):
   the fit to z* the tests use.
+* Planck Collaboration (N. Aghanim et al.), "Planck 2018 results. I. Overview and the
+  cosmological legacy of Planck", *Astron. Astrophys.* 641, A1 (2020),
+  [arXiv:1807.06205](https://arxiv.org/abs/1807.06205): the measured peaks (Table 5).
 * W. Hu and M. White, "The damping tail of cosmic microwave background
   anisotropies", *Astrophys. J.* 479, 568 (1997),
   [arXiv:astro-ph/9609079](https://arxiv.org/abs/astro-ph/9609079); W. Hu and

@@ -42,7 +42,8 @@ export const ready = () => BirdsongWasmEngine.ready();
 
 // The model (birdsong-model.h), computed by the WebAssembly: onset(β), restX(α, β),
 // fixedPoints(α, β), cycle(α, β) (the limit cycle: ok, omega, extents, harmonics' amplitudes c),
-// cyclePoints(α, β, n), tracheaGain(f, L, r), oecGain(f, fo, Q) and rk4(x, v, α, β, h).
+// cyclePoints(α, β, n), tracheaGain(f, L, r), oecGain(f, fo, Q), tunedMouth(f) (where a mouth
+// tuned to a note at f rests, within a songbird's reach) and rk4(x, v, α, β, h).
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   x.birdsong_constants(s.at);
@@ -64,6 +65,7 @@ export async function wasmModel() {
     },
     tracheaGain: (f, L, r) => x.birdsong_trachea_gain(f, L, r),
     oecGain: (f, fo, Q) => x.birdsong_oec_gain(f, fo, Q),
+    tunedMouth: (f) => x.birdsong_tuned_mouth(f),
     rk4(xx, v, a, b, h) { x.birdsong_rk4(xx, v, a, b, h, s.at); const o = s.f64(2); return [o[0], o[1]]; },
   };
 }

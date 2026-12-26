@@ -5,7 +5,7 @@ import { tunedFreq } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './pyrophone-instrument.js';
-import { betaOn, N_MODES, C_HOT } from './pyrophone-model.js';
+import { betaOn, N_MODES, flowShape, pressureShape } from './pyrophone-model.js';
 import { drawBif, drawTube, drawPhase } from './pyrophone-views.js';
 import { wasmModel } from './pyrophone-wasm.js';
 
@@ -31,7 +31,7 @@ function recompute(P) {
 function offerTune(t) {
   if (t === sentTune || !shell?.audio) return;
   sentTune = t;
-  shell.post({ type: 'tune', tune: { key: t.key, P: t.P, betaH: t.betaH, betaMax: t.betaMax, mode: t.mode, fold: t.fold, b0: t.b0, db: t.db, Ws: t.Ws } });
+  shell.post({ type: 'tune', tune: { key: t.key, P: t.P, betaH: t.betaH, betaMax: t.betaMax, mode: t.mode, fold: t.fold, b0: t.b0, db: t.db, betaRef: t.betaRef, Ws: t.Ws } });
 }
 function currentTune(P) {
   if (model.tubeKey(P) !== modelKey) {
@@ -64,18 +64,18 @@ const Wof = (b) => tune.Ws[Math.min(tune.Ws.length - 1, Math.max(0, Math.round(b
 // Text, markers and the predicted cycle: they change with the focused key or the parameters.
 function update() {
   if (!bif) return;
-  const P = shell.P, f0 = tunedFreq(P, focus), b = betaOn(P, P.velocity, tune.betaH, tune.betaMax), W = Wof(b), f1 = bif.fam[0];
+  const P = shell.P, f0 = tunedFreq(P, focus), b = betaOn(P, P.velocity, tune.betaRef, tune.betaMax), W = Wof(b), f1 = bif.fam[0];
   // the tube that plays this key: acoustic length from the tuning, less the open-end corrections 0.61 a
-  const Leff = (C_HOT * W) / (2 * Math.PI * f0), Lg = Leff / (1 + 1.22 * P.bore);
+  const Leff = (bif.sys.c * W) / (2 * Math.PI * f0), Lg = Leff / (1 + 1.22 * P.bore);
   $('#focus-name').textContent = noteName(focus);
   $('#tube-info').textContent = `${(Lg * 100).toFixed(1)} cm long · ${(2 * P.bore * Lg * 100).toFixed(1)} cm bore`;
   $('#bif-info').innerHTML = tune.mode === 0
     ? 'no mode is driven: Rayleigh’s criterion fails for all of them'
-    : `silence breaks at <b>β = ${tune.betaH.toFixed(3)}</b> (mode ${tune.mode})${tune.fold ? ` · fold <b>${tune.fold.toFixed(3)}</b>` : ''} · key at ${P.velocity.toFixed(2)} → <b>${(b / tune.betaH).toFixed(2)} ×</b>${tune.betaMax / tune.betaH < P.flame * 1.25 ? ` (held below the scream, ${(tune.betaMax / tune.betaH).toFixed(1)} ×)` : ''}`;
+    : `silence breaks at <b>β = ${tune.betaH.toFixed(3)}</b> (mode ${tune.mode})${tune.fold ? ` · fold <b>${tune.fold.toFixed(3)}</b>` : ''} · key at ${P.velocity.toFixed(2)} → <b>${(b / tune.betaH).toFixed(2)} ×</b>${tune.betaMax < P.flame * 1.25 * tune.betaRef ? ` (held below the scream, ${(tune.betaMax / tune.betaH).toFixed(1)} ×)` : ''}`;
   // spectrum markers: the hot tube's modes, and the predicted harmonics of the steady note
   pred = f1 ? model.orbitAt(bif.sys, f1, b) : null;
   const markers = [];
-  for (let j = 1; j <= N_MODES; j++) markers.push({ f: (j * Math.PI * f0) / W, color: '#7cb8ff', alpha: 0.45 });
+  for (let j = 0; j < N_MODES; j++) markers.push({ f: (bif.sys.w[j] * f0) / W, color: '#7cb8ff', alpha: 0.45 });
   if (pred) {
     const lv = model.orbitSpectrum(bif.sys, pred, P.listen), top = Math.max(...lv);
     lv.forEach((a, k) => { const db = 20 * Math.log10(a / top + 1e-9); if (db > -60) markers.push({ f: (k + 1) * f0, alpha: 0.2 + 0.7 * (1 + db / 60) }); });
@@ -103,7 +103,7 @@ function growth(b) {
 
 // Drawing scale for the tube: the largest steady cycle the keys can reach.
 function tubeScale() {
-  const f1 = bif.fam[0], pt = f1 && (model.orbitAt(bif.sys, f1, betaOn(shell.P, 1, tune.betaH, tune.betaMax)) || pred);
+  const f1 = bif.fam[0], pt = f1 && (model.orbitAt(bif.sys, f1, betaOn(shell.P, 1, tune.betaRef, tune.betaMax)) || pred);
   const s = { p: 1, u: 1, xi: 0.05, y: 1 };
   if (!pt) return s;
   s.p = s.u = s.xi = 1e-9;
@@ -112,7 +112,7 @@ function tubeScale() {
     for (let i = 0; i <= 40; i++) {
       const x = i / 40;
       let uu = 0, pp = 0, dd = 0;
-      for (let j = 0; j < N_MODES; j++) { const kj = (j + 1) * Math.PI; uu += eta[j] * Math.cos(kj * x); pp -= (vel[j] / kj) * Math.sin(kj * x); dd -= (vel[j] / (kj * kj)) * Math.cos(kj * x); }
+      for (let j = 0; j < N_MODES; j++) { const f = flowShape(bif.sys, j, x); uu += eta[j] * f; pp -= vel[j] * pressureShape(bif.sys, j, x); dd -= (vel[j] / bif.sys.w[j] ** 2) * f; }
       s.p = Math.max(s.p, Math.abs(pp)); s.u = Math.max(s.u, Math.abs(uu)); s.xi = Math.max(s.xi, Math.abs(dd));
     }
   }
@@ -123,7 +123,7 @@ function tubeScale() {
 // One loop per canvas; each skips its canvas while the card is hidden.
 const now = () => {
   const fresh = !!foc && performance.now() - focAt < 250;
-  return { P: shell.P, fresh, bNow: fresh ? foc.beta : betaOn(shell.P, shell.P.velocity, tune.betaH, tune.betaMax) };
+  return { P: shell.P, fresh, bNow: fresh ? foc.beta : betaOn(shell.P, shell.P.velocity, tune.betaRef, tune.betaMax) };
 };
 const shown = (cv) => bif && cv.offsetParent !== null;
 
@@ -152,8 +152,8 @@ animate(() => {
   }
   let uf = 0;
   for (let j = 0; j < N_MODES; j++) uf += bif.sys.cf[j] * eta[j];
-  const q = (bNow / betaOn(P, 1, tune.betaH, tune.betaMax)) * (0.4 + model.heat(uf) + 0.58);
-  drawTube(cvTube, { eta, vel, xf: P.xf, q, scale, label, hands: tubeHands });
+  const q = (bNow / betaOn(P, 1, tune.betaRef, tune.betaMax)) * (0.4 + model.heat(uf) + 0.58);
+  drawTube(cvTube, { sys: bif.sys, eta, vel, xf: P.xf, q, scale, label, hands: tubeHands });
 }, cvTube);
 
 // phase portrait with the predicted stable and unstable cycles at this gain

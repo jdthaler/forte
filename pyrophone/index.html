@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="pyrophone">
+<body data-instrument="pyrophone" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,12 +58,12 @@
     <section id="views">
       <div class="row">
         <div class="card">
-          <div class="card-head"><h2>Bifurcation diagram</h2><span class="muted" id="bif-info"></span></div>
+          <div class="card-head"><h2>Bifurcation diagram</h2><span class="plain-line">how big a flame it takes to sing</span><span class="muted" id="bif-info"></span></div>
           <canvas id="bif"></canvas>
           <div class="caption">Steady amplitude against heater gain. Solid: stable, dashed: unstable. In the shaded band between the fold and the Hopf point a silent tube stays silent and a singing one keeps singing. Dots: the tubes sounding now.</div>
         </div>
         <div class="card" data-perform data-view="Tube">
-          <div class="card-head"><h2>Tube <b id="focus-name">C4</b></h2><span class="muted" id="tube-info"></span></div>
+          <div class="card-head"><h2>Tube <b id="focus-name">C4</b></h2><span class="plain-line">orange air is squeezed, blue is thin</span><span class="muted" id="tube-info"></span></div>
           <canvas id="tube"></canvas>
           <div class="caption">The standing wave, strobed into slow motion. Gas slices move with the air (orange: compressed, blue: rarefied); the flame sits at x_f. Drag the flame’s ring up or down the tube.</div>
         </div>
@@ -71,6 +72,7 @@
         <div class="card">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the hot tube’s modes (blue), the predicted harmonics of the note (orange)</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">Blue, the hot tube’s own modes; orange, the harmonics of the note the flames settle on. The flames drive one mode, and as they swing hard they make its harmonics, whether or not the tube has a mode there.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
@@ -78,7 +80,7 @@
           <div class="caption">A note grows by itself out of the flame’s noise, a line swelling over tens to hundreds of milliseconds before it holds steady. Below the threshold nothing appears at all.</div>
         </div>
         <div class="card" data-perform>
-          <div class="card-head"><h2>Phase portrait of mode 1</h2></div>
+          <div class="card-head"><h2>Phase portrait of mode 1</h2><span class="plain-line">the air’s swing, round and round</span></div>
           <canvas id="phase"></canvas>
           <div class="caption">(η₁, η̇₁/ω) of the focused tube. Inside the dashed cycle a sound dies; outside it spirals out to the solid one.</div>
         </div>

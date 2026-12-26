@@ -11,7 +11,8 @@
 //      gives the drive waveform. Filters a semitone either side hold the loop when a neighbour
 //      is louder (McPherson's dynamic loop gain);
 //   3. the amplifier turns it into a current, with a bias so it never goes negative (a coil only
-//      attracts), clipped at its rails, through the coil's inductance;
+//      attracts), into the coil, whose inductance lets it change no faster than the amplifier's
+//      volts allow;
 //   4. the coil pulls each string, F = κ i²/(g − u)², spread over the coil's width;
 //   5. the felt hammer, if the key strikes, is a mass on a stiff nonlinear spring, solved
 //      implicitly (scalar Newton);
@@ -76,7 +77,8 @@ class ResonatorEngine : public Engine {
     Biquad bp, lo, hi;        // on the pickup: the partial, and a semitone below and above it
     double pw = 0, pwLo = 0, pwHi = 0, ka = 0; // their power, smoothed by ka
     double theta = 0, dw = 0, ef = 0, ke = 0, kp = 0, ki = 0, gain = 0, maxDw = 0;
-    double cal = 0;           // the calibrated phase: the loop's delays and signs made up (rad)
+    double cal = 0;           // the calibrated phase: the loop's delays and signs made up (rad),
+    double lag = 0, dlag = 0; // and the coil's lag at the note's current, and its step a sample
     double share = 1;         // its part of the drive
     // the drive's harmonics, each at the string's own partial (McPherson's stretched waveform):
     // their frequencies over the loop's times m, and their phases
@@ -92,6 +94,7 @@ class ResonatorEngine : public Engine {
     double liftK = 1; // how many times longer than usual its drive and damper take to stop it (forte/lift.h)
     double grip = 0;  // the share of its damper on the strings (forte/damper.h): part of it with the pedal part way
     double env = 0, current = 0, Inote = 0; // the drive's envelope, the coil's current (A), the note's signal current (A)
+    double iPeak = 0;       // the coil current's peak since the last report (A)
     uint64_t order = 0;     // when it was given its channel
     int nLoops = 1, N = 0, np = 0, nu = 1, quiet = 0;
     double loopR = 1; // the note's own bend its loops were set for

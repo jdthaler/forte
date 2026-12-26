@@ -77,7 +77,7 @@ test('PREM weighs the Earth: mass 5.974e24 kg and I/MR² 0.3308 (Dziewonski & An
   assert.ok(Math.abs(mass / 5.974e24 - 1) < 0.001, `${mass}`);
   assert.ok(Math.abs(moi - 0.3308) < 0.0005, `${moi}`);
 });
-test('Mars and the Moon match their measured masses and moments; the Martian core is as dense as InSight found', () => {
+test('Mars and the Moon match their measured masses and moments; the Martian core and the molten rock over it are the size InSight found, and the core as dense', () => {
   for (const [P, m, I] of [[PLANETS[1], 6.4171e23, 0.3638], [PLANETS[2], 7.3458e22, 0.3929]]) {
     const r = massMoment(P);
     assert.ok(Math.abs(r.mass / m - 1) < 1e-6 && Math.abs(r.moi - I) < 1e-5, `${P.id}: ${r.mass} ${r.moi}`);
@@ -85,7 +85,12 @@ test('Mars and the Moon match their measured masses and moments; the Martian cor
   const core = PLANETS[1].layers[0];
   let a = 0, b = 0;
   for (let i = 0; i < 1000; i++) { const r = (i + 0.5) / 1000 * core.r1; a += core.rho(r / PLANETS[1].R) * r * r; b += r * r; }
-  assert.ok(a / b > 5.7 && a / b < 6.45, `mean core density ${a / b}`); // Stähler et al. 2021: 5.7–6.3
+  // Samuel et al. 2023: 1650 ± 20 km and 6.47 ± 0.06 g/cm³; Khan et al. 2023: 1675 ± 30 km and
+  // 6.65 ± 0.1 g/cm³, under 150 ± 15 km of molten rock
+  assert.ok(a / b > 6.41 && a / b < 6.75, `mean core density ${a / b}`);
+  assert.ok(core.r1 > 1645 && core.r1 < 1670, `core radius ${core.r1}`);
+  const melt = PLANETS[1].layers[1];
+  assert.ok(melt.vs(melt.r1 / PLANETS[1].R) === 0 && Math.abs(melt.r1 - melt.r0 - 150) < 15, `molten rock ${melt.r1 - melt.r0}`);
 });
 test('toroidal modes of a uniform elastic sphere: Lamb\'s (l − 1) j_l(x) = x j_{l+1}(x), x = ωR/β', () => {
   const R = 1000, beta = 4, Pl = homogeneous(R, 4, 7, beta);
@@ -105,6 +110,11 @@ test('a self-gravitating fluid sphere rings at Kelvin\'s ω² = (8πGρ/3) l(l �
     const want = (8 * Math.PI * G * rho * 1000 / 3) * l * (l - 1) / (2 * l + 1);
     const best = Array.from(sol.lambda).reduce((b, w2) => (Math.abs(w2 / want - 1) < Math.abs(b / want - 1) ? w2 : b), Infinity);
     assert.ok(Math.abs(best / want - 1) < 0.005, `l ${l}: ${best} vs ${want}`);
+    // cut into two liquids of the same density, which may slip past each other, it rings the same
+    const two = { ...Pl, layers: [{ ...Pl.layers[0], r1: R / 2 }, { ...Pl.layers[0], r0: R / 2 }] };
+    const cut = spheroidal(two, l, { els: els(R, 10).map((e, i) => ({ ...e, layer: i < 5 ? 0 : 1 })) });
+    const near = Array.from(cut.lambda).reduce((b, w2) => (Math.abs(w2 / want - 1) < Math.abs(b / want - 1) ? w2 : b), Infinity);
+    assert.ok(Math.abs(near / best - 1) < 1e-4, `l ${l}, in two: ${near} vs ${best}`);
   }
 });
 const earth = solvePlanet(PLANETS[0], { fmax: 0.0014, lmax: 6, meshF: 2.2 });
@@ -135,6 +145,17 @@ test('the table is the solver\'s: ₀S₂ on Earth, Mars and the Moon', () => {
   assert.ok(T[2].f0S2 > 0.9e-3 && T[2].f0S2 < 1.2e-3, `Moon ${T[2].f0S2}`);
   for (const p of T) for (let i = 1; i < p.modes.length; i++) assert.ok(p.modes[i].f >= p.modes[i - 1].f && p.modes[i].Q > 0);
 });
+test('every mode has its name: from degree 2 up, n runs 0, 1, 2 … with none missing, on each planet, and the fundamentals 0Sl rise with l', () => {
+  for (const p of T) {
+    let last = 0;
+    for (let l = 2; l <= 40; l++) {
+      const ns = p.modes.filter((m) => m.type === 'S' && m.l === l);
+      ns.forEach((m, i) => assert.equal(m.n, i, `${p.id}: S, l ${l}: ${ns.map((x) => x.n)}`));
+      if (!ns.length) break;
+      assert.ok(ns[0].f > last, `${p.id}: 0S${l}`); last = ns[0].f;
+    }
+  }
+});
 test('spherical harmonics: unit power on the sphere, and their θ-derivatives', () => {
   const L = 6, h = 1e-5, th = 0.83, A = model.legendre(L, th), Ap = model.legendre(L, th + h), Am = model.legendre(L, th - h);
   for (let i = 0; i < A.P.length; i++) assert.ok(Math.abs((Ap.P[i] - Am.P[i]) / (2 * h) - A.dP[i]) < 1e-6, `dP ${i}`);
@@ -158,9 +179,12 @@ test('a vertical strike-slip fault cannot breathe (₀S₀) and an up-down senso
   assert.ok(!rows.some((m) => m.type === 'T'));
   assert.ok(model.multiplets(48, 1, P({ sensor: 'horizontal', mech: 'strikeslip' }), 400).some((m) => m.type === 'T'));
 });
-test('a deep quake rings the overtones harder than a shallow one', () => {
+test('a deep quake rings the overtones harder than a shallow one: Bolivia\'s, about a quarter of the first second\'s sound at C3', () => {
   const share = (depth) => { const r = model.multiplets(48, 1, P({ depth, mech: 'normal' }), 400); let o = 0, f = 0; for (const m of r) { if (m.n > 0) o += m.amp ** 2; else f += m.amp ** 2; } return o / f; };
   assert.ok(share(640) > 3 * share(20), `${share(640)} vs ${share(20)}`);
+  const heard = (o) => { let n = 0, a = 0; for (const m of model.multiplets(48, 0.7, P(o), 400)) { const e = m.amp ** 2 * (1 - Math.exp(-2 * m.decay)) / (2 * m.decay); a += e; if (m.n > 0) n += e; } return n / a; };
+  const deep = heard(INSTRUMENT.presets.find((x) => x.name.includes('Bolivia')).p), shallow = heard({});
+  assert.ok(deep > 0.2 && deep < 0.35 && shallow > 0.05 && shallow < 0.12, `${deep} ${shallow}`);
 });
 test('a gravimeter hears ₀S₂ louder than the ground\'s motion alone: 1 < δg/(ω²U) < 1 + 2g/(Rω²)', () => {
   const e = T[0], m = e.modes.find((x) => x.type === 'S' && x.n === 0 && x.l === 2), w = TAU * m.f, g = 9.826e-3;
@@ -190,6 +214,42 @@ test('spin: ₀S₂ splits into singlets m χ Ω apart (spin 8×, heard at C4)',
   assert.ok(found.filter((d) => d < 0.6).length >= 2, `${found} (step ${step})`);
   const still = render(60, P({ spin: 0, lat: 60 }), 1, 1.6, { sustain: true }).L;
   assert.ok(tone(still, f, a, b) > 3 * tone(L, f + 0.5 * step, a, b));
+});
+test('where the quake is sets which of the split note\'s five tones are heard: 61° N the pair next to the note, 61° S the note itself, near the equator the outer pair', () => {
+  const e0 = T[0], m = e0.modes.find((x) => x.type === 'S' && x.n === 0 && x.l === 2), f = tunedFreq(P(), 60), step = m.chi / e0.day / e0.f0S2 * f;
+  const at = (lat) => { const { L } = render(60, P({ lat }), 1, 5, { sustain: true }), v = [-2, -1, 0, 1, 2].map((q) => tone(L, f + q * step, Math.round(0.2 * FS), Math.round(5 * FS))), top = Math.max(...v); return v.map((x) => 20 * Math.log10(x / top)); };
+  const north = at(61), south = at(-61), low = at(3), say = (v) => v.map((x) => x.toFixed(0)).join(' ');
+  console.log(`         61° N ${say(north)}, 61° S ${say(south)}, 3° N ${say(low)} dB`);
+  assert.equal(P().lat, -61);
+  assert.ok(Math.min(north[1], north[3]) > -1 && Math.abs(north[2] + 4) < 1.5 && Math.max(north[0], north[4]) < -15, `61° N ${say(north)}`);
+  assert.ok(south[2] === 0 && Math.max(south[0], south[1], south[3], south[4]) < -9, `61° S ${say(south)}`);
+  assert.ok(Math.min(low[0], low[4]) > -1 && Math.max(low[1], low[2], low[3]) < -10, `3° N ${say(low)}`);
+});
+test('a fast spin keeps its tones where they belong in the treble: at 10×, ₀S₂\'s outer singlets at C6 stand 2χΩ either side of the note, and the block\'s length changes nothing', () => {
+  const e0 = T[0], m = e0.modes.find((x) => x.type === 'S' && x.n === 0 && x.l === 2), key = 84, f = tunedFreq(P(), key);
+  const out = 2 * 10 * m.chi / e0.day / e0.f0S2; // of the note: 0.298
+  const { L } = render(key, P({ spin: 10 }), 1, 0.8, { sustain: true }), a = Math.round(0.1 * FS), b = Math.round(0.8 * FS);
+  const line = (r) => Math.max(...[-4, -2, 0, 2, 4].map((d) => tone(L, r * f + d, a, b)));
+  // (drawn straight over a whole block it turns 5.2 rad in, they would stand at 0.94 and 1.06)
+  for (const [good, bad] of [[1 - out, 0.94], [1 + out, 1.06]]) assert.ok(line(good) > 10 * line(bad), `${good}: ${line(good)}, ${bad}: ${line(bad)}`);
+  const e = new PlanetEngine(FS); e.setParams(P({ spin: 10 })); e.setSustain(true); e.noteOn(key, 1);
+  const l = new Float32Array(8), r = new Float32Array(8);
+  let d = 0, s = 0;
+  for (let i = 0; i < b; i += 8) { e.process(l, r, 8); if (i >= a) for (let j = 0; j < 8; j++) { d += (l[j] - L[i + j]) ** 2; s += l[j] ** 2; } }
+  assert.ok(10 * Math.log10(d / s) < -35, `${10 * Math.log10(d / s)} dB between blocks of 128 and 8`);
+});
+test('the preset 90° from an explosion plays no odd degree: ₀S₃ is 60 dB under ₀S₂ as heard, and back at 45°', () => {
+  const { p } = INSTRUMENT.presets.find((x) => x.name.includes('odd degrees silent')), key = 48, f = tunedFreq(P(), key);
+  const r3 = T[0].modes.find((x) => x.type === 'S' && x.n === 0 && x.l === 3).f / T[0].f0S2;
+  const ratio = (o) => { const { L } = render(key, P({ ...p, ...o }), 0.8, 1, { sustain: true }); return 20 * Math.log10(tone(L, r3 * f, 4800, FS) / tone(L, f, 4800, FS)); };
+  assert.ok(ratio({}) < -60, `${ratio({})} dB`);
+  assert.ok(ratio({ distance: 45 }) > -25, `${ratio({ distance: 45 })} dB`);
+});
+test('level: Mars and the Moon are as loud as the Earth over a second of C4, through every sensor (within 5 dB)', () => {
+  for (const sensor of ['displacement', 'vertical', 'gravimeter', 'horizontal']) {
+    const [e, ...o] = ['earth', 'mars', 'moon'].map((planet) => { const { L, R } = render(60, P({ planet, sensor }), 0.7, 1); return Math.hypot(rms(L, 0, FS), rms(R, 0, FS)); });
+    for (const x of o) assert.ok(Math.abs(20 * Math.log10(x / e)) < 5, `${sensor}: ${20 * Math.log10(x / e)} dB`);
+  }
 });
 test('decay: the breathing mode ₀S₀ fades at Kω/2Q, as its table says', () => {
   const e0 = T[0], m = e0.modes.find((x) => x.type === 'S' && x.n === 0 && x.l === 0), key = 48;
@@ -235,7 +295,8 @@ test('Press: the planet hums. A firm press holds its ringing at what a quake as 
   assert.ok(Math.abs(20 * Math.log10(level(soft, 2.2) / level(full, 2.2))) < 1.5, `struck softly: ${(20 * Math.log10(level(soft, 2.2) / level(full, 2.2))).toFixed(2)} dB from hard`);
   assert.ok(level(soft, 2.2) > 4 * level(soft, 0.95, 0.04), 'it swells');
   assert.ok(level(soft, 1, 0.015) < 0.4 * level(soft, 2.2), `the first 15 ms: ${(level(soft, 1, 0.015) / level(soft, 2.2)).toFixed(2)} of the hum`);
-  assert.ok(level(soft, 1.1, 0.04) < level(soft, 1.25, 0.04) && level(soft, 1.25, 0.04) < 0.95 * level(soft, 2.2), 'still swelling 0.1 s on');
+  const still = render(48, P({ spin: 0 }), 0.3, 2.6, { at: press(1) }), swell = [1.1, 1.2].map((s) => level(still, s, 0.04) / level(still, 2.2)); // (standing still, or its split tones beat)
+  assert.ok(swell[0] < swell[1] && swell[1] < 0.95, `still swelling 0.1 s on: ${swell.map((v) => v.toFixed(2))} of the hum`);
   const channel = render(48, P(), 0.8, 2.6, { at: press(1, -1) });
   assert.deepEqual(channel.L, full.L, 'the channel\'s pressure as the key\'s');
 });

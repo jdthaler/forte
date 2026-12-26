@@ -6,7 +6,7 @@ export const TOUR = tour('cristal', [
     title: 'Glass rods, steel stems',
     views: ['Resonator', 'Stick and slip'],
     play: [note('C4', { dur: 4.5 }), note('G4', { at: 4.8, dur: 4.5 }), chord('C4 E4 G4', { at: 9.6, dur: 6 })],
-    text: `Bernard and François Baschet built the first **cristal** in Paris in 1952: a row of glass rods, each clamped on a steel stem, stroked with wet fingers. The glass does not ring: it is the handle. The finger’s friction pulls the rod along its length, and that **bends the stem** it is clamped on, which sets the note.
+    text: `Bernard and François Baschet built the first **cristal** in Paris in 1952: a row of glass rods, each clamped by its end on a steel stem, stroked with wet fingers. The glass does not ring: it is the handle. The finger’s friction pulls the rod along its length, and that **bends the stem** it is clamped on, which sets the note. A second steel shaft stands beside each stem, and a steel block joins their tops.
 
 Hold a key: the finger keeps stroking, and the stem keeps singing.`,
   },
@@ -20,7 +20,7 @@ So the rod rides along with the finger, **stuck**, until the bent stem pulls it 
   },
   {
     title: 'A threshold to cross',
-    views: ['Rod and finger', 'Stick and slip'],
+    views: ['Stick and slip', 'Resonator'],
     play: [note('E4', { dur: 3.5 }), note('E4', { at: 4, dur: 5.5 }), { at: 4, set: { press: 2.5 } }, note('E4', { at: 10, dur: 4 }), { at: 10, set: { press: 10 } }],
     text: `The stem loses a little of its motion every cycle, so the friction’s fall has to outrun that loss: the finger must press harder than a **threshold**, 2ζωm·V₀(1 + u/V₀)²/(μs − μd), a few hundredths of a newton for the middle rods.
 
@@ -38,7 +38,7 @@ A rod is only 24 cm long: back and forth, the finger turns round every 20 cm, an
     title: 'Pressing too hard',
     views: ['Stick and slip', 'Spectrogram'],
     play: [note('G3', { dur: 4 }), note('G3', { at: 4.5, dur: 5 }), { at: 4.5, set: { press: 120 } }],
-    text: `Press far harder and the finger cannot let go once a cycle any more: the stuck moments grow, slips come irregularly, and the clean tone turns **rough**, crackling and wavering in pitch. Gautier and his colleagues gave the limit after Schelleng’s for a bowed string, F = πu√(km)/2(μs − μd), about a hundred times the threshold here.`,
+    text: `Press harder and the finger holds the rod longer in every cycle, so the cycles grow longer and the note goes **flat**: 40 cents at thirty times the threshold, nearly a semitone at fifty. Here it is pressed at 120 times: the rod is stuck for nearly half of each cycle, and the note sinks three semitones. Gautier and his colleagues gave that limit, after Schelleng’s for a bowed string: F = πu√(km)/2(μs − μd).`,
   },
   {
     title: 'Cones, a flame and whiskers',

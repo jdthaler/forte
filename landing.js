@@ -1,24 +1,22 @@
 // landing.js — the front page: tabs for the kinds of instrument (from the registry's
-// SECTIONS; the URL's #hash remembers the choice), a search box and filter chips (the
-// registry's FILTERS, matched by shared/search.js; the URL's ?q=…&vibrates=…&notes=…
-// remembers them), a Start here row with what is new, instrument cards with demo playback, three overlays (About, All Plugins and
-// Credits, also at #about, #plugins and #credits), and a background of standing waves (a
+// SECTIONS; the URL's #hash remembers the choice), a search box (shared/search.js;
+// the URL's ?q=… remembers it), a Start here row with what is new, instrument cards with demo playback, two overlays (About and
+// Credits, also at #about and #credits), and a background of standing waves (a
 // string's normal modes, slowly beating).
 
-import { INSTRUMENTS, SECTIONS, FILTERS, START, isNew, FORTE_VERSION } from './shared/registry.js';
-import { downloadLinks, withPlugins, latestRelease, releaseLine } from './shared/plugins.js';
+import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION } from './shared/registry.js';
 import { renderMarkdown } from './shared/markdown.js';
 import { FIELDS, words, hits, matches, correct } from './shared/search.js';
 
 const $ = (s) => document.querySelector(s);
 const attr = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const main = $('#instruments'), cats = $('#cats'), bar = $('#bar'), player = $('#player');
-const box = $('#q'), chips = $('#filters'), found = $('#found');
+const box = $('#q'), found = $('#found');
 let examples = {};
 let playing = null;
 
 const ALL = 'all';
-const SHEETS = ['about', 'plugins', 'credits']; // the overlays, by id and hash
+const SHEETS = ['about', 'credits']; // the overlays, by id and hash
 let shown = ALL; // the tab, kept while the hash names an overlay
 const current = () => {
   const h = location.hash.slice(1);
@@ -28,26 +26,14 @@ const current = () => {
 const ready = INSTRUMENTS.filter((i) => i.ready);
 const sectionOf = (id) => SECTIONS.find((s) => s.id === id);
 
-// The search and the chosen filter options, kept in the URL's query (?q=…&vibrates=strings,air)
-const chosen = new Map(FILTERS.map((f) => [f.id, new Set()]));
-function readQuery() {
-  const u = new URLSearchParams(location.search);
-  box.value = u.get('q') ?? '';
-  for (const f of FILTERS) {
-    const set = chosen.get(f.id);
-    set.clear();
-    for (const v of (u.get(f.id) ?? '').split(',')) if (f.options.some((o) => o.id === v)) set.add(v);
-  }
-}
+// The search, kept in the URL's query (?q=…)
+function readQuery() { box.value = new URLSearchParams(location.search).get('q') ?? ''; }
 function writeQuery() {
-  const u = new URLSearchParams();
-  if (box.value.trim()) u.set('q', box.value.trim());
-  for (const f of FILTERS) if (chosen.get(f.id).size) u.set(f.id, [...chosen.get(f.id)].join(','));
-  const s = u.toString().replace(/%2C/g, ',');
-  const url = `${location.pathname}${s ? `?${s}` : ''}${location.hash}`;
+  const q = box.value.trim();
+  const url = `${location.pathname}${q ? `?${new URLSearchParams({ q })}` : ''}${location.hash}`;
   if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
 }
-const filtering = () => words(box.value).length > 0 || [...chosen.values()].some((s) => s.size);
+const searching = () => words(box.value).length > 0;
 
 // The text of a card's field, with what the search matched marked
 function marked(s, ws) {
@@ -62,22 +48,20 @@ function listenButton(inst) {
   return demo ? `<button type="button" data-src="examples/${inst.id}/${demo.file}" data-name="${attr(inst.name)}" title="${attr(demo.title)}" aria-label="Listen to ${attr(inst.name)}">▶ Listen</button>` : '';
 }
 const NEW = '<span class="new">New</span>';
+// A card opens its instrument wherever it is pressed but on Listen. What it is after and its physics
+// show only where the search found something in them.
 function card(inst) {
   return `
     <article class="card ready" style="--c: ${inst.accent}" data-id="${inst.id}">
-      <h3><a class="card-link" href="${inst.id}/" data-f="name">${attr(inst.name)}</a>${isNew(inst) ? ` ${NEW}` : ''}<span class="meta">${inst.plugin?.ready ? `<a class="plug" href="${inst.id}/#plugin" title="Download the ${attr(inst.name)} as a plugin for your DAW" aria-label="${attr(inst.name)} plugin">↓ Plugin</a>` : ''}<span class="ver">v${inst.version}</span></span></h3>
-      ${inst.after ? `<div class="after">after <span data-f="after">${attr(inst.after)}</span></div>` : ''}
+      <h3><a class="card-link" href="${inst.id}/" data-f="name">${attr(inst.name)}</a>${isNew(inst) ? ` ${NEW}` : ''}</h3>
       <p data-f="tagline">${attr(inst.tagline)}</p>
-      <div class="tags" data-f="physics">${attr(inst.physics)}</div>
-      <div class="actions">
-        <a class="play" href="${inst.id}/" tabindex="-1" aria-hidden="true">Play <span>→</span></a>
-        ${listenButton(inst)}
-        <a href="${inst.id}/#about" title="The physics of the ${attr(inst.name)}" aria-label="How it works: ${attr(inst.name)}">How it works</a>
-      </div>
+      ${inst.after ? `<div class="also">after <span data-f="after">${attr(inst.after)}</span></div>` : ''}
+      <div class="also" data-f="physics">${attr(inst.physics)}</div>
+      <div class="actions">${listenButton(inst)}</div>
     </article>`;
 }
 
-// Above the sections on a plain visit (the All tab, nothing searched for or filtered): a few to
+// Above the sections on a plain visit (the All tab, nothing searched for): a few to
 // begin with (the registry's START), and what is new, the newest first
 function startHere() {
   const news = ready.filter((i) => isNew(i)).sort((a, b) => b.added.localeCompare(a.added));
@@ -92,8 +76,8 @@ function startHere() {
     </section>`;
 }
 
-// Every section's cards, built once (and again when the demos arrive); the tabs, the search and
-// the filters then only hide what they leave out (apply).
+// Every section's cards, built once (and again when the demos arrive); the tabs and the
+// search then only hide what they leave out (apply).
 function render() {
   if (playing) player.pause();
   main.innerHTML = startHere() + SECTIONS.map((sec) => {
@@ -130,7 +114,7 @@ player.addEventListener('ended', () => player.dispatchEvent(new Event('pause')))
 player.addEventListener('error', () => player.dispatchEvent(new Event('pause')));
 
 function renderTabs(counts, cur) {
-  const on = filtering();
+  const on = searching();
   const tab = (id, label, n, title) => `<a href="#${id}" data-cat="${id}" title="${attr(title)}"${id === cur ? ' aria-current="true"' : ''}${on && !n ? ' class="empty"' : ''}>${label}<span class="n">${n}</span></a>`;
   cats.innerHTML = [
     tab(ALL, 'All', counts.all, on ? 'Every instrument that matches' : 'Every instrument'),
@@ -138,27 +122,13 @@ function renderTabs(counts, cur) {
   ].join('');
 }
 
-// The filter chips, each with how many instruments it would show among the others' choices
-function renderChips(ws, cur) {
-  const inTab = ready.filter((i) => cur === ALL || i.section === cur);
-  chips.innerHTML = FILTERS.map((f) => {
-    const others = new Map([...chosen].filter(([k]) => k !== f.id));
-    const left = inTab.filter((i) => matches(i, ws, others));
-    return `<div class="fgroup" role="group" aria-label="${attr(f.label)}"><span class="flabel">${f.label}</span>${f.options.map((o) => {
-      const n = left.filter((i) => i[f.id] === o.id).length, on = chosen.get(f.id).has(o.id);
-      return `<button type="button" class="chip${!n && !on ? ' empty' : ''}" data-filter="${f.id}" data-option="${o.id}" aria-pressed="${on}" title="${attr(o.title)}">${attr(o.label)}<span class="n">${n}</span></button>`;
-    }).join('')}</div>`;
-  }).join('');
-}
-
-// Show what the tab, the search and the filters leave in, with the search's words marked
+// Show what the tab and the search leave in, with the search's words marked
 function apply() {
-  const cur = current(), ws = correct(words(box.value), ready), on = filtering(); // a slip stands for the words it could mean
-  const hit = new Set(ready.filter((i) => matches(i, ws, chosen)).map((i) => i.id));
+  const cur = current(), ws = correct(words(box.value), ready), on = searching(); // a slip stands for the words it could mean
+  const hit = new Set(ready.filter((i) => matches(i, ws)).map((i) => i.id));
   const counts = { all: hit.size };
   for (const s of SECTIONS) counts[s.id] = ready.filter((i) => i.section === s.id && hit.has(i.id)).length;
   renderTabs(counts, cur);
-  renderChips(ws, cur);
   let shownCards = 0;
   const start = $('#start-here');
   start.hidden = cur !== ALL || on;
@@ -190,29 +160,28 @@ function apply() {
       const elsewhere = cur !== ALL && counts.all;
       none.innerHTML = elsewhere
         ? `Nothing in ${attr(sectionOf(cur).short)} matches, but ${counts.all} instrument${counts.all > 1 ? 's' : ''} in other sections ${counts.all > 1 ? 'do' : 'does'}. <button type="button" data-go="all">Show ${counts.all > 1 ? 'them' : 'it'}</button>`
-        : `No instrument matches${ws.length ? ` “${attr(box.value.trim())}”` : ''}. <button type="button" data-go="clear">Clear the search${[...chosen.values()].some((s) => s.size) ? ' and filters' : ''}</button>`;
+        : `No instrument matches${ws.length ? ` “${attr(box.value.trim())}”` : ''}. <button type="button" data-go="clear">Clear the search</button>`;
     }
   }
   found.hidden = !on || !shownCards; // (with nothing to show, #none says so)
   if (!found.hidden) found.innerHTML = `${shownCards} of ${cur === ALL ? ready.length : ready.filter((i) => i.section === cur).length} instruments <button type="button" data-go="clear">Clear</button>`;
 }
 
-// Show every tab, or clear the search and the filters
+// Show every tab, or clear the search
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-go]');
   if (!b) return;
   if (b.dataset.go === 'all') { history.pushState(null, '', location.pathname + location.search); apply(); return; }
   box.value = '';
-  for (const s of chosen.values()) s.clear();
   writeQuery();
   apply();
   box.focus({ preventScroll: true });
 });
 
-// When the search or the filters change with the bar stuck to the top of the window, the list
+// When the search changes with the bar stuck to the top of the window, the list
 // starts again just under it.
-// (measured from the filters, under the bar: a stuck bar's own offsetTop is where it is stuck)
-const toTop = () => { const top = $('.filters-wrap').offsetTop - bar.offsetHeight; if (window.scrollY > top) window.scrollTo({ top }); };
+// (measured from what is under the bar: a stuck bar's own offsetTop is where it is stuck)
+const toTop = () => { const top = $('.found-wrap').offsetTop - bar.offsetHeight; if (window.scrollY > top) window.scrollTo({ top }); };
 box.addEventListener('input', () => { writeQuery(); apply(); toTop(); });
 box.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (box.value) { box.value = ''; writeQuery(); apply(); } else box.blur(); e.preventDefault(); }
@@ -222,16 +191,6 @@ box.addEventListener('keydown', (e) => {
     if (shownNow.length === 1) shownNow[0].querySelector('.card-link').click(); // the only one: open it
     else box.blur(); // (puts a phone's keyboard away, to see the list)
   }
-});
-chips.addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-filter]');
-  if (!b) return;
-  const set = chosen.get(b.dataset.filter), o = b.dataset.option;
-  if (set.has(o)) set.delete(o); else set.add(o);
-  writeQuery();
-  apply();
-  toTop();
-  chips.querySelector(`[data-filter="${b.dataset.filter}"][data-option="${o}"]`)?.focus({ preventScroll: true });
 });
 // "/" goes to the search, as on many sites
 document.addEventListener('keydown', (e) => {
@@ -274,7 +233,6 @@ window.addEventListener('hashchange', () => {
 function openSheet(id) {
   const d = $(`#${id}`);
   if (id === 'credits') loadCredits();
-  if (id === 'plugins') showRelease();
   for (const o of SHEETS) if (o !== id) $(`#${o}`).close();
   if (!d.open) {
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
@@ -304,23 +262,6 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   openSheet(a.dataset.sheet);
 });
-
-// All Plugins: every instrument ported to C++ in one download from the latest GitHub Release
-// (the release-plugins workflow); each instrument's own download is on its page.
-$('#plugin-list').textContent = `all ${withPlugins().length} instruments`;
-$('#plugins .forte-plugin-get').innerHTML = downloadLinks(); // with each format alone too
-// and which release they are, on first opening (the site can be newer than its plugins)
-let releaseShown = false;
-function showRelease() {
-  if (releaseShown) return;
-  releaseShown = true;
-  latestRelease().then((rel) => {
-    if (!rel) { releaseShown = false; return; } // try again next time
-    const line = $('#plugins .forte-plugin-rel');
-    line.innerHTML = releaseLine(rel).html;
-    line.hidden = false;
-  });
-}
 
 // Credits: docs/PRIOR_ART.md, rendered as on credits/ (credits/credits.js), on first opening
 const REPO = 'https://github.com/jdthaler/forte/blob/live/';
@@ -359,7 +300,7 @@ fetch('examples/index.json').then((r) => (r.ok ? r.json() : {})).then((j) => { e
 // --- background: the first few modes of a plucked string, drifting ---------
 const cv = $('#modes');
 const ctx = cv.getContext('2d');
-const colors = INSTRUMENTS.map((i) => i.accent);
+const colors = ['#cf8455', '#dc9f5f', '#e3b75f', '#ecca82', '#f3e3bd']; // copper-wound basses to steel
 function frame(t) {
   const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
   if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
@@ -370,7 +311,7 @@ function frame(t) {
   for (let n = 1; n <= 7; n++) {
     const amp = (h * 0.2) / n ** 0.8;
     const y0 = h * (0.12 + 0.11 * n);
-    ctx.strokeStyle = colors[(n * 3) % colors.length];
+    ctx.strokeStyle = colors[Math.min(n, colors.length) - 1];
     ctx.globalAlpha = 0.16 + 0.05 * Math.sin(s * 0.3 + n);
     ctx.lineWidth = 1.4;
     ctx.beginPath();

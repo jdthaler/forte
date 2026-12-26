@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="steelpan">
+<body data-instrument="steelpan" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,26 +58,27 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The pan">
-          <div class="card-head"><h2>The pan around <b id="pan-key">C4</b></h2><span class="muted" id="pan-read"></span></div>
+          <div class="card-head"><h2>The pan around <b id="pan-key">C4</b></h2><span class="plain-line">each dent is one note</span><span class="muted" id="pan-read"></span></div>
           <canvas id="pan"></canvas>
-          <div class="caption">The playing surface seen from above: three rings of note areas, each an octave above the ring outside it, laid out round the rim in fourths and fifths (or chromatically). A note glows as it rings; the ones you did not strike are ringing along through the steel. Press a note to play it.</div>
+          <div class="caption">The playing surface seen from above: three rings of note areas, each an octave above the ring outside it, laid out round the rim in fourths and fifths (or chromatically), with C nearest you. A note glows as it rings; the ones you did not strike are ringing along through the steel. Press a note to play it.</div>
         </div>
         <div class="card" data-perform data-view="Energy flow">
-          <div class="card-head"><h2>Inside the struck note</h2><span class="muted" id="flow-read">strike a key</span></div>
+          <div class="card-head"><h2>Inside the struck note</h2><span class="plain-line">the hit wakes the higher tones</span><span class="muted" id="flow-read">strike a key</span></div>
           <canvas id="flow"></canvas>
-          <div class="legend"><span><i style="background:var(--accent)"></i>fundamental</span><span><i style="background:var(--accent-2)"></i>octave</span><span><i style="background:var(--third)"></i>third partial</span></div>
-          <div class="caption">The amplitudes of the note’s three tuned modes over the last two seconds. Struck hard, the dome pumps energy from the fundamental into the octave and twelfth and back again; struck softly, or with no dome, each mode simply decays.</div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>fundamental</span><span><i style="background:var(--accent-2)"></i>octave</span><span><i style="background:var(--third)"></i>third partial</span><span><i style="background:var(--fourth)"></i>double octave</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>the note</span><span><i style="background:var(--accent-2)"></i>an octave up</span><span><i style="background:var(--third)"></i>higher still</span><span><i style="background:var(--fourth)"></i>the shimmer</span></div>
+          <div class="caption">The amplitudes of the note’s three tuned modes, and of the untuned pair at its double octave, over the last two seconds. Struck hard, the dome pumps energy from the fundamental up into the others and back again; with no dome, no mode feeds another.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Note area">
-          <div class="card-head"><h2>The note area</h2><span class="muted" id="area-read"></span></div>
+          <div class="card-head"><h2>The note area</h2><span class="plain-line">yellow goes up while blue goes down</span><span class="muted" id="area-read"></span></div>
           <canvas id="area"></canvas>
           <div class="caption">The tuned modes’ shapes over the note, seen from above (warm up, cool down, white lines the nodes), and where the stick lands (✕). A stroke on a mode’s node cannot excite it. Drag the stick’s ring to land it elsewhere.</div>
-        </div>
-        <div class="card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the struck note’s modes</span></div>

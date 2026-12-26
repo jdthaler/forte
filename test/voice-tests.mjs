@@ -4,12 +4,15 @@
 // Both are the C++ (native/instruments/voice), built as WebAssembly: the model's functions through
 // voice-wasm.js. The independent checks are worked out here: a uniform tube's quarter-wave
 // resonances with the piston's end correction, each vowel's resonances from its own chain
-// matrices, the two-mass folds' static deflection and eigenfrequencies as a linear system,
-// Bernoulli's flow, and Peterson and Barney's (1952) formant table.
+// matrices, the formants' bandwidths from the same with a loss along each section, the larynx
+// tube's own resonance as a pocket and a tube, the two-mass folds' static deflection and
+// eigenfrequencies as a linear system, Bernoulli's flow, Peterson and Barney's (1952) formant table,
+// and the bandwidths Hanna, Smith and Wolfe (2016) measured.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../voice/src/voice-instrument.js';
+import { SINGERS, singerOf, tractLength } from '../voice/src/voice-params.js';
 import { wasmModel } from '../voice/src/voice-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
@@ -67,7 +70,7 @@ const harmonics = (x, f0, a, b, n) => Array.from({ length: n }, (_, k) => 20 * M
 
 // ---- the tract's physics -----------------------------------------------------------
 console.log('the tract');
-const RHO = M.RHO, C = M.C;
+const RHO = M.RHO, C = M.C, LARYNX = DEFAULTS.larynx * 1e-4;
 // A chain-matrix resonance finder of our own: zeros of K₂₂ − ωL_r K₂₁ for a lossless tube.
 function ownResonances(areas, length, count = 3) {
   const l = length / areas.length, a = Math.sqrt(areas[areas.length - 1] / Math.PI), Lr = (8 * RHO) / (3 * Math.PI ** 2 * a);
@@ -87,6 +90,31 @@ function ownResonances(areas, length, count = 3) {
     d = d2;
   }
   return out;
+}
+// The same tube with walls that take e^(−αl) of a wave along each section, α = 0.3 √(3 cm²/A) per metre
+// (the README's), and the lips' resistance: a resonance's frequency and bandwidth (Hz), from the complex
+// zero of K₂₂ + Z_r K₂₁ near f0 (s = 2πjf − πB, by Newton).
+function ownBandwidth(areas, length, f0) {
+  const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]], add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const div = (p, q) => { const d = q[0] ** 2 + q[1] ** 2; return [(p[0] * q[0] + p[1] * q[1]) / d, (p[1] * q[0] - p[0] * q[1]) / d]; };
+  const l = length / areas.length, S0 = areas[areas.length - 1], a = Math.sqrt(S0 / Math.PI);
+  const R = (128 * RHO * C) / (9 * Math.PI ** 2 * S0), Lr = (8 * RHO) / (3 * Math.PI ** 2 * a);
+  const D = (s) => {
+    let Cc = [0, 0], Dd = [1, 0];
+    for (const S of areas) {
+      const Z = (RHO * C) / S, g = 0.3 * Math.sqrt(3e-4 / S) * l + (s[0] * l) / C, k = (s[1] * l) / C;
+      const ch = [Math.cosh(g) * Math.cos(k), Math.sinh(g) * Math.sin(k)], sh = [Math.sinh(g) * Math.cos(k), Math.cosh(g) * Math.sin(k)];
+      [Cc, Dd] = [add(mul(Cc, ch), mul(Dd, [sh[0] / Z, sh[1] / Z])), add(mul(Cc, [sh[0] * Z, sh[1] * Z]), mul(Dd, ch))];
+    }
+    const sL = [s[0] * Lr, s[1] * Lr];
+    return add(Dd, mul(div([sL[0] * R, sL[1] * R], [R + sL[0], sL[1]]), Cc));
+  };
+  let s = [-150, 2 * Math.PI * f0];
+  for (let i = 0; i < 30; i++) {
+    const d = D(s), u = D([s[0] + 0.5, s[1]]), w = D([s[0] - 0.5, s[1]]), q = div(d, [u[0] - w[0], u[1] - w[1]]);
+    s = [s[0] - q[0], s[1] - q[1]];
+  }
+  return { f: s[1] / (2 * Math.PI), B: -s[0] / Math.PI };
 }
 
 test('a uniform tube, shut at the folds and open at the lips: resonances at odd quarter-waves, (2n − 1)c/4(L + 8a/3π), within 1 %', () => {
@@ -111,19 +139,37 @@ test('the vowel table (native/instruments/voice/voice-vowels.h) is the fit tools
   assert.ok(readFileSync(headerFile, 'utf8') === header(), 'stale: run node tools/voice-native-table.mjs');
 });
 test('a longer tract lowers every formant in proportion; the larynx tube narrowed gathers the tract\'s gain between 2.5 and 3.5 kHz (the singer\'s formant)', () => {
-  const A = M.areas(2, 1.5e-4, 44), F1 = M.formants(A, 0.175, 4), F2 = M.formants(A, 0.21, 4);
+  const A = M.areas(2, LARYNX, 44), F1 = M.formants(A, 0.175, 4), F2 = M.formants(A, 0.21, 4);
   // in proportion to the length, but for the lips' end correction, which stays (1.5 %)
   F1.forEach((f, k) => near(F2[k] / f, 0.175 / 0.21, 0.015, `F${k + 1}`));
   const band = (areas) => { let s = 0; for (let f = 2500; f <= 3500; f += 25) s += M.transfer(areas, 0.175, f) ** 2; return s; };
   const gain = band(M.areas(2, 0.45e-4, 44)) / band(M.areas(2, 1.5e-4, 44));
   assert.ok(gain > 4, `the tract's gain between 2.5 and 3.5 kHz × ${gain.toFixed(1)}`);
 });
-test('formant tuning: for ee at 700 Hz the jaw opens until the tract is inertive at the note; well under F1 it stays shut', () => {
-  assert.equal(M.jawFor(2, 1.5e-4, 130, 0.175), 0, 'ah at 130 Hz: nothing to do');
-  const J = M.jawFor(4, 1.5e-4, 700, 0.175);
-  assert.ok(J > 0 && J <= 1, `the jaw opens (${J})`);
-  assert.ok(M.inputReactance(M.areas(4, 1.5e-4, 44, J), 0.175, 700) >= 1, 'and the tract is inertive at the note');
-  assert.ok(M.inputReactance(M.areas(4, 1.5e-4, 44, 0), 0.175, 700) < 1, 'which it was not with the jaw shut');
+test('the larynx tube rings on its own near 3 kHz: shut at the folds on the ventricles\' pocket (V = 0.56 cm³) and open to the throat, cot kL = kV/A gives the voice\'s fourth formant within 10 %, on every vowel at 0.45 and 0.6 cm²', () => {
+  const V = (0.175 / 44) * 1.4e-4, L = 5 * (0.175 / 44);
+  for (const A of [0.45e-4, 0.6e-4]) {
+    let lo = 1, hi = Math.PI / 2 / L - 1; // cot kL − kV/A falls from + to − in between
+    for (let i = 0; i < 60; i++) { const k = (lo + hi) / 2; if (1 / Math.tan(k * L) > (k * V) / A) lo = k; else hi = k; }
+    const own = (lo * C) / (2 * Math.PI);
+    assert.ok(own > 2700 && own < 3200, `the tube alone: ${own.toFixed(0)} Hz`);
+    // (ee's F3 is the throat's and mouth's at 3 kHz, beside it: the fourth is the higher of the pair)
+    for (let v = 0; v < 5; v++) near(M.formants(M.areas(v, A, 44), 0.175, 4)[3] / own, 1, v === 4 ? 0.2 : 0.1, `vowel ${v} at ${A * 1e4} cm²`);
+  }
+});
+test('the shape is the same at any sample rate and length: a tract of 40 to 96 sections has the table\'s F1 to F3 within 3 % and F4 within 6 %', () => {
+  for (let v = 0; v < 5; v++) {
+    const F = M.formants(M.areas(v, LARYNX, 44), 0.175, 4);
+    for (const N of [40, 48, 96]) M.formants(M.areas(v, LARYNX, N), 0.175, 4).forEach((f, k) => near(f / F[k], 1, k < 3 ? 0.03 : 0.06, `vowel ${v} F${k + 1} in ${N} sections`));
+  }
+});
+test('formant tuning: for ee at 700 Hz the jaw opens until F1 is above the note and the tract inertive there; well under F1 it stays shut', () => {
+  assert.equal(M.jawFor(2, LARYNX, 130, 0.175), 0, 'ah at 130 Hz: nothing to do');
+  const J = M.jawFor(4, LARYNX, 700, 0.175);
+  assert.ok(J > 0 && J <= 1.5, `the jaw opens (${J})`);
+  assert.ok(ownResonances(Array.from(M.areas(4, LARYNX, 44, J)), 0.175)[0] > 700, 'F1 is above the note');
+  assert.ok(M.inputReactance(M.areas(4, LARYNX, 44, J), 0.175, 700) >= 1, 'and the tract is inertive at the note');
+  assert.ok(M.inputReactance(M.areas(4, LARYNX, 44, 0), 0.175, 700) < 1, 'which it was not with the jaw shut');
 });
 
 // ---- the folds ------------------------------------------------------------------
@@ -181,13 +227,39 @@ test('the formants in the sound: on a low note the harmonics peak where the mode
   for (const vowel of [0, 2, 4]) {
     const x = render(key, P({ ...STEADY, vowel }), 0.7, 1.4), a = Math.round(0.5 * FS);
     const H = harmonics(x, f0, a, x.length, 30);
-    const F = M.formants(M.areas(vowel, 1.5e-4, 44), 0.175, vowel === 2 ? 1 : 2); // ah's F2 is too near its F1 to stand apart
+    const F = M.formants(M.areas(vowel, LARYNX, 44), 0.175, vowel === 2 ? 1 : 2); // ah's F2 is too near its F1 to stand apart
     for (const [k, Fk] of F.entries()) {
       const n = Math.round(Fk / f0) - 1; // the harmonic nearest the formant
-      const local = Math.max(...H.slice(n - 1, n + 2)), far = Math.max(H[n - 3] ?? -Infinity, H[n + 3] ?? -Infinity);
-      assert.ok(local > far + 2, `vowel ${vowel} F${k + 1} ${Fk.toFixed(0)} Hz: the harmonics near it stand ${(local - far).toFixed(1)} dB above those three away`);
+      // The glottis' own spectrum falls all the way, so a formant is a hump on a slope: over the line from the
+      // harmonic three below to the one three above (or, for a formant so low there is none below, over that one)
+      const above = H[n + 3], below = H[n - 3] ?? above, line = (above + below) / 2;
+      const local = Math.max(...H.slice(n - 1, n + 2));
+      assert.ok(local > line + 6, `vowel ${vowel} F${k + 1} ${Fk.toFixed(0)} Hz: the harmonics near it stand ${(local - line).toFixed(1)} dB above those three away`);
     }
   }
+});
+test('the walls\' loss is in every section: in vocal fry at A0 F1 rings down between the pulses, the folds shut, as our own lossy tube\'s does (its bandwidth within 25 %), and on average as wide as men\'s, 45 ± 5 Hz (Hanna, Smith and Wolfe 2016), within 20 %', () => {
+  const got = [];
+  for (const vowel of [0, 1, 3, 4]) { // (ah's F2 is too near its F1 to part them in a few ms)
+    const x = render(21, P({ ...STEADY, vowel }), 0.4, 2), own = ownBandwidth(M.areas(vowel, LARYNX, 44), 0.175, M.formants(M.areas(vowel, LARYNX, 44), 0.175, 1)[0]);
+    // the power at F1 through a Hann window of 8 ms, over one cycle, averaged over twenty
+    const T = FS / 27.5, W = 192, env = [];
+    for (let i = 0; i < T; i += 24) {
+      let e = 0;
+      for (let c = 0; c < 20; c++) {
+        const at = Math.round(FS + c * T + i); let re = 0, im = 0;
+        for (let n = -W; n < W; n++) { const h = 0.5 + 0.5 * Math.cos((Math.PI * n) / W), p = (2 * Math.PI * own.f * (at + n)) / FS; re += h * x[at + n] * Math.cos(p); im += h * x[at + n] * Math.sin(p); }
+        e += re * re + im * im;
+      }
+      env.push(10 * Math.log10(e));
+    }
+    // from its peak, down over the next 2 to 6 ms: 10 log₁₀ e^(−2πBt) = −27.3 B t dB
+    const top = env.indexOf(Math.max(...env)), at = (ms) => env[(top + Math.round((ms * FS) / 24000)) % env.length];
+    const B = (at(2) - at(6)) / (27.3 * 0.004);
+    near(B / own.B, 1, 0.25, `vowel ${vowel}: ${B.toFixed(0)} Hz against ${own.B.toFixed(0)}`);
+    got.push(B);
+  }
+  near(got.reduce((s, b) => s + b, 0) / got.length, 45, 9, 'F1 on average, Hz');
 });
 test('the mod wheel moves the vowel: ah to ee moves the loudest harmonics above 1.5 kHz up toward F2 = 2.3 kHz, while the pitch stays', () => {
   const key = 45, f0 = tunedFreq(P(), key), a = Math.round(0.6 * FS);
@@ -231,11 +303,44 @@ test('folds apart: breathy keeps the pitch with more noise between the harmonics
   assert.ok(e.voices[0].f === 0 || hnr(w) < 6, `the whisper: no steady pitch (${e.voices[0].f.toFixed(1)} Hz, ${hnr(w).toFixed(1)} dB)`);
   assert.ok(rms(w, a) > 0.003, `but a sound (${rms(w, a).toFixed(4)})`);
 });
+test('Singer, by key: each of the four sings its keys from its own tract (as the page names it, to a section), so ah\'s F1 to F3 go up by the tracts\' ratio over each break, and one singer\'s do not', () => {
+  const at = (key, o) => { const e = engine(P({ ...STEADY, tuning: false, ...o })); e.noteOn(key, 0.7); run(e, 0.05); return (e.voices[0].N * 350) / e.rate; };
+  let from = 0;
+  for (const [name, last, length] of SINGERS) {
+    for (const key of [Math.max(36, from), Math.min(84, last)]) near(at(key, { singer: 'choir' }), length / 100, 0.004, `${name}, key ${key}`);
+    from = last + 1;
+  }
+  for (const key of [56, 57, 84]) near(at(key, {}), 0.175, 0.004, `one singer, key ${key}`);
+  for (const [lo, hi] of [[56, 57], [62, 63], [68, 69]]) {
+    const areas = M.areas(2, 0.6e-4, M.SECTIONS, 0), [a, b] = [lo, hi].map((k) => M.formants(areas, tractLength({ singer: 'choir' }, k) / 100, 3)), ratio = singerOf(lo)[2] / singerOf(hi)[2];
+    a.forEach((f, i) => near(b[i] / f, ratio, 0.02 * ratio, `F${i + 1} over the break at ${lo}`));
+  }
+});
 test('the singer\'s formant: narrowing the larynx tube lifts the band from 2.5 to 3.5 kHz against the rest by 5 dB or more', () => {
   const key = 55, f0 = tunedFreq(P(), key), a = Math.round(0.6 * FS);
-  const share = (larynx) => { const x = render(key, P({ ...STEADY, larynx }), 0.7, 1.2), H = harmonics(x, f0, a, x.length, 40).map((d) => 10 ** (d / 10)); let b = 0, t = 0; H.forEach((v, n) => { t += v; if ((n + 1) * f0 >= 2500 && (n + 1) * f0 <= 3500) b += v; }); return 10 * Math.log10(b / t); };
-  const wide = share(1.5), narrow = share(0.45);
+  const share = (larynx, lo, hi) => { const x = render(key, P({ ...STEADY, larynx }), 0.7, 1.2), H = harmonics(x, f0, a, x.length, 40).map((d) => 10 ** (d / 10)); let b = 0, t = 0; H.forEach((v, n) => { t += v; if ((n + 1) * f0 >= lo && (n + 1) * f0 <= hi) b += v; }); return 10 * Math.log10(b / t); };
+  const wide = share(1.5, 2500, 3500), narrow = share(0.45, 2500, 3500);
   assert.ok(narrow > wide + 5, `${wide.toFixed(1)} → ${narrow.toFixed(1)} dB`);
+  // a peak, not a shelf: what lies above it falls
+  const above = [1.5, 0.45].map((l) => share(l, 3600, 5000));
+  assert.ok(above[1] < above[0] - 3, `3.6 to 5 kHz: ${above.map((d) => d.toFixed(1)).join(' → ')} dB`);
+});
+test('formant tuning: every key from C5 to C6, on every vowel, from a man\'s and a woman\'s tract, sings one pitch, its own (within 6 ¢, each cycle like the last), and none drops out (12 dB under both neighbours)', () => {
+  for (const length of [17.5, 14.5]) for (let vowel = 0; vowel <= 4; vowel++) {
+    const level = [];
+    for (let key = 72; key <= 84; key++) {
+      const p = P({ ...STEADY, vowel, length }), f = tunedFreq(p, key), x = render(key, p, 0.7, 1.1).subarray(Math.round(0.8 * FS));
+      // the period, from the autocorrelation within six semitones either way
+      const n = 6000, like = (l) => { let z = 0, a = 0, b = 0; for (let i = 0; i < n; i++) { z += x[i] * x[i + l]; a += x[i] ** 2; b += x[i + l] ** 2; } return z / Math.sqrt(a * b); };
+      let at = 0, best = -1;
+      for (let l = Math.floor(FS / f / 1.41); l <= (FS / f) * 1.41; l++) { const c = like(l); if (c > best) { best = c; at = l; } }
+      const u = like(at - 1), w = like(at + 1), c = cents(FS / (at + (0.5 * (u - w)) / (u - 2 * best + w)), f);
+      near(c, 0, 6, `${length} cm, vowel ${vowel}, key ${key}`);
+      assert.ok(best > 0.95, `${length} cm, vowel ${vowel}, key ${key}: two pitches (${best.toFixed(2)})`);
+      level.push(20 * Math.log10(rms(x)));
+    }
+    level.slice(1, -1).forEach((l, i) => assert.ok(l > Math.min(level[i], level[i + 2]) - 12, `${length} cm, vowel ${vowel}, key ${73 + i} is ${(Math.min(level[i], level[i + 2]) - l).toFixed(1)} dB under its neighbours`));
+  }
 });
 test('formant tuning: a soprano\'s ee at G5 sings on pitch with the jaw open; shut, the tract sits above the note and it does not', () => {
   const key = 79, p = P({ ...preset('Soprano'), ...STEADY, vowel: 4 }), f = tunedFreq(p, key), a = Math.round(0.8 * FS);
@@ -256,6 +361,68 @@ test('vibrato: the pitch swings by about the depth set, at the rate set, once it
   let crossings = 0;
   for (let i = 1; i < c.length; i++) if (c[i - 1] < 0 && c[i] >= 0) crossings++;
   near(crossings, 2.5, 1, 'five a second for half a second');
+});
+test('vibrato: the voice itself swings as far as set, from C2 (12 cycles to a swing) to A4, within 10 %', () => {
+  for (const key of [36, 41, 48, 57, 69]) {
+    const f0 = tunedFreq(P(), key), x = render(key, P({ jitter: 0, vibrato: 40, vibRate: 5 }), 0.7, 2.2), T = FS / f0;
+    // the fundamental brought down to 0 Hz through a Hann window of three cycles: its phase's slope
+    const W = Math.round(1.5 * T), step = 48, ph = [];
+    for (let at = FS; at < 2 * FS; at += step) { let re = 0, im = 0; for (let n = -W; n < W; n++) { const h = 0.5 + 0.5 * Math.cos((Math.PI * n) / W), p = (2 * Math.PI * f0 * (at + n)) / FS; re += h * x[at + n] * Math.cos(p); im -= h * x[at + n] * Math.sin(p); } ph.push(Math.atan2(im, re)); }
+    const c = ph.slice(1).map((p, i) => { let d = p - ph[i]; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); return cents(f0 + (d * FS) / (2 * Math.PI * step), f0); });
+    // the 5 Hz line in the pitch over five swings (what the window's own smoothing takes back put right)
+    let re = 0, im = 0; c.forEach((v, i) => { const p = (2 * Math.PI * 5 * i * step) / FS; re += (2 / c.length) * v * Math.cos(p); im += (2 / c.length) * v * Math.sin(p); });
+    let h = 0, H = 0; for (let n = -W; n < W; n++) { const w = 0.5 + 0.5 * Math.cos((Math.PI * n) / W); h += w * Math.cos((2 * Math.PI * 5 * n) / FS); H += w; }
+    near(Math.hypot(re, im) / (h / H), 40, 4, `key ${key}: ± cents`);
+  }
+});
+test('a first note starts near its pitch: on a fresh engine the folds are within 60 ¢ at 60 and at 100 ms, soft and loud, from F2 up', () => {
+  for (const vowel of [0, 2, 4]) for (const vel of [0.3, 0.9]) for (const key of [41, 45, 50, 55, 60, 67, 72, 79]) {
+    const e = engine(P({ ...STEADY, vowel }));
+    e.noteOn(key, vel);
+    for (const [ms, more] of [[60, 0.06], [100, 0.04]]) { run(e, more); near(cents(e.voices[0].f, tunedFreq(P(), key)), 0, 60, `vowel ${vowel} key ${key} velocity ${vel} at ${ms} ms`); }
+  }
+});
+test('soft and loud: on every vowel, C2 to C6 in thirds, a note at velocity 0.05 and at 1 speaks on its pitch within 8 ¢; the lungs at C6 push no harder than 45 cm of water', () => {
+  for (let vowel = 0; vowel <= 4; vowel++) for (const vel of [0.05, 1]) for (let key = 36; key <= 84; key += 4) {
+    const p = P({ ...STEADY, vowel }), f = tunedFreq(p, key), e = engine(p);
+    e.noteOn(key, vel);
+    const x = run(e, 1.1), a = Math.round(0.7 * FS);
+    assert.ok(rms(x, a) > 0.0015, `vowel ${vowel} key ${key} velocity ${vel}: silent (${rms(x, a).toFixed(5)})`);
+    near(cents(peak(x, f, a, x.length), f), 0, 8, `vowel ${vowel} key ${key} velocity ${vel}`);
+    if (key === 84) assert.ok(e.voices[0].Ps / M.CMH2O < 45, `C6: ${(e.voices[0].Ps / M.CMH2O).toFixed(0)} cm of water`);
+  }
+});
+test('a slow breath sets the folds going too; and a whisper\'s jaw stays where it is', () => {
+  for (const key of [36, 43, 50, 57]) {
+    const p = P({ ...STEADY, pressure: 5, onset: 0.15 }), f = tunedFreq(p, key), x = render(key, p, 0.7, 1.6), a = FS;
+    assert.ok(rms(x, a) > 0.003, `key ${key}: ${rms(x, a).toFixed(5)}`);
+    near(cents(peak(x, f, a, x.length), f), 0, 5, `key ${key}`);
+  }
+  const e = engine(preset('Whisper'));
+  e.noteOn(57, 0.7);
+  for (let i = 0; i < 20; i++) { run(e, 0.05); assert.equal(e.voices[0].jaw, 0, `at ${i * 50} ms`); }
+});
+test('the hints: thinner folds are quieter, with weaker harmonics from 1 to 3 kHz; as the folds part, the top notes give out first, then the low ones', () => {
+  const key = 45, f0 = tunedFreq(P(), key), a = Math.round(0.6 * FS);
+  const meas = (thick) => { const x = render(key, P({ ...STEADY, thick }), 0.7, 1.2), H = harmonics(x, f0, a, x.length, 27).map((d) => 10 ** (d / 10)), sum = (lo, hi) => H.reduce((s, v, i) => s + ((i + 1) * f0 >= lo && (i + 1) * f0 < hi ? v : 0), 0); return { level: 20 * Math.log10(rms(x, a)), up: 10 * Math.log10(sum(1000, 3000) / sum(0, 1000)) }; };
+  const thin = meas(0.4), thick = meas(1.4);
+  assert.ok(thin.level < thick.level - 6 && thin.up < thick.up - 1, `level ${thin.level.toFixed(1)} and ${thick.level.toFixed(1)} dB, 1 to 3 kHz ${thin.up.toFixed(1)} and ${thick.up.toFixed(1)} dB`);
+  const sings = (key, gap) => { const f = tunedFreq(P(), key), x = render(key, P({ ...STEADY, gap }), 0.7, 1.2); let h = 0, n = 0; for (let k = 1; k <= 8; k++) { h += tone(x, k * f, a, x.length) ** 2; n += tone(x, (k + 0.5) * f, a, x.length) ** 2; } return h > 100 * n; };
+  assert.deepEqual([36, 60, 84].map((k) => sings(k, 11)), [true, true, false], '11 mm²: C2, C4, C6');
+  assert.deepEqual([36, 60, 84].map((k) => sings(k, 16)), [false, true, false], '16 mm²: C2, C4, C6');
+});
+test('the folds\' view: a cycle comes with 30 samples of each mass and of the flow, one cycle of the note', () => {
+  const e = engine(P(STEADY)), got = [];
+  e.post = (m) => { if (m.type === 'cycle') got.push(m); };
+  e.noteOn(45, 0.7);
+  run(e, 1);
+  const c = got[got.length - 1];
+  assert.ok(got.length > 10, `${got.length} cycles in a second`);
+  assert.deepEqual([c.key, c.x1.length, c.x2.length, c.U.length], [45, 30, 30, 30]);
+  // the flow is cut off for part of the cycle and there is one pulse in it
+  const shut = c.U.filter((u) => u <= 0).length;
+  assert.ok(shut >= 6 && shut <= 18, `shut in ${shut} of 30`);
+  assert.equal(c.U.filter((u, i) => u > 0 && c.U[(i + 29) % 30] <= 0).length, 1, 'one pulse');
 });
 test('MPE: one note bends alone and slides its own vowel; the other sings on', () => {
   const e = engine(P(STEADY));

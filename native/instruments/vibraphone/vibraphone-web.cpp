@@ -49,18 +49,18 @@ FORTE_EXPORT int vibraphone_bar_model(int key, double depth, double ratio, doubl
   }
   return n;
 }
-// The tube under that bar (tubeGeometry): a, S, Sb, Rb, delta0, lv.
+// The tube under that bar (tubeGeometry): a, S, Sb, b, L, delta0, lv.
 FORTE_EXPORT void vibraphone_tube_geometry(int key, double depth, double ratio, double *out) {
   const BarModel &B = cachedBar(key, depth, ratio);
   const TubeGeometry t = tubeGeometry(B.key, B);
-  const double v[6] = {t.a, t.S, t.Sb, t.Rb, t.delta0, t.lv};
-  for (int i = 0; i < 6; i++) out[i] = v[i];
+  const double v[7] = {t.a, t.S, t.Sb, t.b, t.L, t.delta0, t.lv};
+  for (int i = 0; i < 7; i++) out[i] = v[i];
 }
-// tubeState: in = the tube's geometry (6), f1, gap (m), detune, temp, cd; out = length, le, ma, Ka,
+// tubeState: in = the tube's geometry (7), f1, gap (m), detune, temp, cd; out = length, le, ma, Ka,
 // mg, Sb, Rrad, Rwall, R, lvS, cd, M11, M12, M22, Rdisc.
 FORTE_EXPORT void vibraphone_tube_state(const double *in, double *out) {
-  const TubeGeometry tg{in[0], in[1], in[2], in[3], in[4], in[5]};
-  const TubeState s = tubeState(tg, in[6], in[7], in[8], in[9], in[10]);
+  const TubeGeometry tg{in[0], in[1], in[2], in[3], in[4], in[5], in[6]};
+  const TubeState s = tubeState(tg, in[7], in[8], in[9], in[10], in[11]);
   const double v[15] = {s.length, s.le, s.ma, s.Ka, s.mg, s.Sb, s.Rrad, s.Rwall, s.R, s.lvS, s.cd, s.M11, s.M12, s.M22, s.Rdisc};
   for (int i = 0; i < 15; i++) out[i] = v[i];
 }

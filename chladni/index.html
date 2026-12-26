@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/paper.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="chladni">
+<body data-instrument="chladni" data-theme="paper">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,35 +58,34 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Plate">
-          <div class="card-head"><h2>Plate <b id="focus-name">A4</b> and its sand</h2><span class="muted" id="plate-read"></span></div>
+          <div class="card-head"><h2>Plate <b id="focus-name">A4</b> and its sand</h2><span class="plain-line">seen from above</span><span class="muted" id="plate-read"></span></div>
           <canvas id="plate"></canvas>
           <div class="caption">The key’s plate from above, clamped at its centre, with sand on it: wherever the plate shakes harder than gravity the grains hop about, and they come to rest on the nodal lines, which stay still. The bow is drawn down across the edge at the dark bar; the two circles are fingertips resting on the figure’s nodal lines. Each key is its own plate, with its own sand; tap the plate twice to sprinkle it afresh. Drag the bow’s ring along the edge to move it.</div>
+          <div class="details">
+            <h3>Plate and bow</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-view="Figures">
-          <div class="card-head"><h2>Chladni’s figures</h2><span class="muted" id="figures-read"></span></div>
+          <div class="card-head"><h2>Chladni’s figures</h2><span class="plain-line">press one to bow it</span><span class="muted" id="figures-read"></span></div>
           <canvas id="figures"></canvas>
-          <div class="caption">The nodal lines of the ten figures on this plate, lowest first, with each one’s pitch over the plate’s lowest mode. The figure the keys are cut for is framed; the one sounding now is filled. Tap a figure to bow it.</div>
+          <div class="caption">The nodal lines of the ten figures on this plate, lowest first, with each one’s pitch over the plate’s lowest mode. The figure the keys are cut for is framed; the one sounding now is underlined. Tap a figure to bow it.</div>
+          <div class="details">
+            <h3>Modes of <b id="focus-name-2">A4</b></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform>
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the plate’s modes</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The bow holds the plate on one figure, so the line is that mode and its harmonics, which the stick and slip make. The other markers are the plate’s other modes, not harmonics of it: a heavy bow, or one moved along the edge, can jump to one.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">The bow’s stick and slip lock the plate onto one mode and make true harmonics of it, unlike the plate’s own overtones (the markers). Shift the bow along the edge or lift the finger and watch the note jump to another mode’s line.</div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name-2">A4</b></h2></div>
-          <table class="modes" id="modes"></table>
-        </div>
-        <div class="card" id="info-card">
-          <div class="card-head"><h2>Plate and bow</h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

@@ -23,11 +23,11 @@ export const GROUPS = [
       { id: 'coupling', label: 'Coupling to photons (g)', perform: true, min: 1e-12, max: 1e-6, def: 5e-7, log: true, fmt: (v) => `${sci(v)} GeV⁻¹`,
         hint: 'How strongly the axion turns the magnet’s field into a current, g in g a E·B. The flux in the pickup grows as g: at the default the axion stands clear of the SQUID’s noise; turn it down and it sinks into the hiss. CAST and the stars allow at most 6.6×10⁻¹¹ GeV⁻¹; ABRACADABRA-10 cm ruled out down to 3.2×10⁻¹¹ near 3 neV.' },
       { id: 'halo', label: 'Halo speed (v₀)', perform: true, min: 20, max: 3000, def: 220, log: true, fmt: (v) => `${v.toFixed(0)} km/s`,
-        hint: 'How fast the dark matter moves through the Galaxy: 220 km/s in the Standard Halo Model. Each speed adds a wave a little sharp of the axion’s mass, by v²/2c², so the line is about a millionth of its frequency wide and the tone swells and fades over about half a million cycles (a second at A4, a quarter of a minute at A0). A colder halo holds each swell longer; a hotter one, a galaxy cluster’s, blurs the tone into a band of noise. The mod wheel heats it.' },
+        hint: 'How fast the dark matter moves through the Galaxy: 220 km/s in the Standard Halo Model. Each speed adds a wave a little sharp of the axion’s mass, by v²/2c², so the line is about a millionth of its frequency wide and the tone swells and fades over about half a million cycles (a little over a second at A4, twenty seconds at A0). A colder halo holds each swell longer; a hotter one, a galaxy cluster’s, blurs the tone into a band of noise, and a sharper one: about a quarter tone sharp at 2000 km/s, over a semitone at 3000. The mod wheel heats it.' },
       { id: 'stream', label: 'Stream', min: 0, max: 0.5, def: 0, step: 0.01, fmt: (v) => (v ? `${(v * 100).toFixed(0)} %` : 'none'),
         hint: 'A share of the dark matter in a cold stream crossing the lab (a galaxy torn apart by ours), only 20 km/s across: a second, steadier line beside the halo’s, which beats against it. O’Hare and Green’s benchmark stream holds 5 %.' },
       { id: 'streamSpeed', label: 'Stream speed', min: 100, max: 800, def: 420, fmt: (v) => `${v.toFixed(0)} km/s`, showIf: (P) => P.stream > 0,
-        hint: 'How fast the stream crosses the lab: the faster, the further sharp of the halo’s line it sits, so the faster the two beat.' },
+        hint: 'How fast the stream crosses the lab: the faster, the sharper its line. The further that is from the halo’s own typical speed (about 350 km/s with the halo at 220), the faster the two beat.' },
     ],
   },
   {
@@ -44,8 +44,12 @@ export const GROUPS = [
   {
     title: 'The readout',
     params: [
+      { id: 'readout', label: 'Readout', type: 'select', def: 'broadband', options: [['broadband', 'Broadband'], ['resonant', 'Resonant']],
+        hint: 'Broadband: the SQUID reads the pickup as it is, at every frequency at once, as ABRACADABRA-10 cm did. Resonant: a capacitor tunes the pickup’s circuit to the key’s axion, and it rings up. An axion lost in the SQUID’s noise comes out of it; notes speak slowly and ring on after the key; and the circuit, at the magnet’s 1.2 K, hums on the same note by itself.' },
+      { id: 'q', label: 'Circuit Q', min: 1e4, max: 1e6, def: 1e6, log: true, fmt: (v) => sci(v), showIf: (P) => P.readout === 'resonant',
+        hint: 'How sharply the circuit is tuned, and so how slowly it rings up and down. At 10⁶, about as narrow as the axion’s own line, a note at A4 fades by 9 dB in 0.7 s, and one two octaves lower takes four times as long; at 10⁵ a tenth of that. The axion grows with Q and the circuit’s hum does not, so a sharper circuit hears a fainter axion.' },
       { id: 'noise', label: 'SQUID noise', min: 0, max: 10, def: 1, step: 0.01, fmt: (v) => (v ? `${v.toFixed(2)} μΦ₀/√Hz` : 'off'),
-        hint: 'The SQUID’s flux noise, about 1 μΦ₀/√Hz in ABRACADABRA-10 cm, heard in a channel around each note while its magnet is charged. It is per Hz, as in the experiment, so a higher note’s wider channel hisses more.' },
+        hint: 'The SQUID’s flux noise, about 1 μΦ₀/√Hz in ABRACADABRA-10 cm, heard in a channel around each note while its magnet is charged. It is per Hz, as in the experiment, so a higher note’s wider channel hisses more. The resonant readout’s own hum is far louder.' },
     ],
   },
   {
@@ -53,7 +57,7 @@ export const GROUPS = [
     params: [
       { id: 'room', label: 'Room', min: 0, max: 1, def: 0.25, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %` },
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, strip: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
     ],
   },
   TUNING_GROUP,
@@ -70,6 +74,7 @@ export const PRESETS = [
     { name: 'A noiseless SQUID: the axion alone', p: { noise: 0 } },
     { name: 'The magnet snapped on: a clean organ', p: { halo: 92, noise: 0, ramp: 0.005 } },
     { name: 'A 3 m toroid finds a hidden axion', p: { coupling: 5e-12, size: 300, field: 4, ramp: 4 } },
+    { name: 'Resonant readout: the CAST limit’s axion heard', p: { coupling: 6.6e-11, readout: 'resonant' } },
   ]),
   ...under('Voices to play', [
     { name: 'Glass harmonica: a cold halo, a slow magnet', p: { halo: 90, noise: 0.1, ramp: 0.5 } },
@@ -81,6 +86,7 @@ export const PRESETS = [
     { name: 'A voice on the short wave', p: { halo: 120, coupling: 1.2e-7, ramp: 0.15 } },
     { name: 'The coldest halo, no hiss: a steady organ stop', p: { halo: 20, noise: 0, ramp: 0.03 } },
     { name: 'A cold halo and a noisy SQUID: a breathy flute', p: { halo: 20, noise: 2.5, ramp: 0.06 } },
+    { name: 'Tuned circuits: notes that ring on', p: { halo: 90, noise: 0, ramp: 0.02, readout: 'resonant', q: 6e5 } },
   ]),
   ...under('The dark matter’s wind', [
     { name: 'A cold stream beside a cool halo: slow beats', p: { halo: 60, stream: 0.4, noise: 0.5 } },

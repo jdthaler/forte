@@ -15,8 +15,8 @@ helical rod, solved for each key; the reduced curved-rod model that the
 spring-reverb literature uses, Parker & Bilbao's F_C and the slinky line
 are its checks. Nothing is sampled. You can put one, two or three springs
 on each key, as reverb tanks do, wind wider or steeper coils, drive the
-beads in rotation or along the axis, damp the springs with their mounts,
-an oil bath or a hand, and play a Slinky whose echoes are falling
+beads in rotation or along the axis, damp the springs with their mounts
+or a hand, and play a Slinky whose echoes are falling
 whistles.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/springs/>
@@ -29,6 +29,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/springs/>
 | `↑` `↓` | velocity: how hard the mallet taps the bead |
 | `Space` | sustain: holds the felt dampers off the springs |
 | MIDI | notes, velocity, release velocity (how fast the damper falls), sustain pedal (CC64); the mod wheel (CC1) lays a hand on the springs; a firm press (aftertouch, past half way) drives a sustainer on the held note's springs, a coil at the driving bead: it holds the note as loud as the press, however hard it was struck |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Two springs per key | two coil springs for each key, tapped at one end: a note with chirps in it |
+| Spring harp: long, even, gently struck | long, even springs, gently struck: a harp |
+| Small stiff coils: a singing bell | small stiff coils: a singing bell |
+| One spring: bare echoes | one spring by itself: each echo is a separate chirp |
+| Three springs cut apart: a tank's wash | three springs of different lengths: the wash of a guitar amplifier's reverb |
+| Hammond's oil bath | springs in oil, as in Hammond's first reverbs: short and dry |
+| Slinky: falling whistles | a Slinky: every echo is a falling whistle |
+| Ray gun: two Slinkys and a hard tap | two Slinkys and a hard tap: the ray gun of old films |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -186,8 +203,8 @@ Parker describes a second set of echoes spanning the whole band, with its
 group delay greatest at low frequency and falling as frequency rises;
 Parker & Bilbao (2009) found the region above F_C much quieter than the one
 below in most of the springs they measured. Here the beads couple to the upper branch at 5–23 % of the low
-branch's strength between 1.5 and 4 F_C. A Slinky's F_C lies below
-hearing, so all of its sound is on this branch. Its echoes are falling
+branch's strength between 1.5 and 4 F_C. A Slinky's F_C is at the bottom of
+hearing (41 Hz), so nearly all of its sound is on this branch. Its echoes are falling
 whistles; Parker, Penttinen, Bilbao & Abel (2010) report high frequencies
 travelling faster than low on the Slinky.
 
@@ -237,8 +254,14 @@ harmonic (five on C8, at group delays within 17 % of each other): a short
 plucked wire, not a spring. So the keys stop at C7.
 
 A sideways sway of the coil moves the end of the wire without turning it,
-so the sway modes near k = 1/R are neither driven nor heard. Strictly the
-sway pushes the bead sideways, and its mount takes that push. Each bead's
+so the sway modes near k = 1/R are neither driven nor heard. That leaves
+something out. These modes slide the end of the wire sideways by (kR)² times
+its motion round the axis, which a bead held sideways would not allow: its
+ends would turn part of each reflection into sway. Solved exactly for the C4
+spring (thin wire, no helix angle, 1 % beads), such ends leave the chirps
+within 1 dB up to ¾ F_C and make them 18 dB stronger just above F_C, 12 dB
+at 1.25–1.5 F_C and 7 dB up to 2 F_C. Parker & Bilbao's measured springs are
+quiet there (section 6), so the sway is left out. Each bead's
 inertia μ (as a share of the spring's moment of inertia) passes less of the
 higher modes, in and out:
 
@@ -256,8 +279,8 @@ the note.
 That is not yet what you hear. The dispersion packs the overtones together
 on the way up to F_C: modes 1–4 sit at 1, 1.9960, 2.9840 and 3.9601 × the
 lowest, so a struck spring sounds flat of its lowest mode. And the scaled
-copies do not sound alike, because the mallet, the steel's loss and the
-ear's own dominance region do not scale with the spring. The same mallet
+copies do not sound alike, because the mallet, the steel's losses and the
+ear's own dominance region do not scale with the spring. The mallet
 reaches fewer of a small spring's modes, so the treble springs sound nearer
 their lowest mode than the bass ones.
 
@@ -266,7 +289,7 @@ summation (Hermes 1988), adapted from the Carillon's strike-note estimator,
 on the partials the pickups hear in the first 0.4 s after an mf strike
 (velocity 0.7). Each mode's amplitude includes the mallet's spectrum, the
 beads' inertia and its spring's share of the force, averaged in power over
-0.4 s of its decay (mounts, steel, oil). The partials go onto a
+0.4 s of its decay (mounts, steel). The partials go onto a
 log-frequency axis, 96 points an octave, each a triangle ±50 ¢ wide, so
 modes too close to resolve add in power. The axis is weighted by the region
 where virtual pitch forms and compressed (amplitude^0.6, from 50 dB below
@@ -288,8 +311,8 @@ lands on the note: a fixed point, with a bisection where the estimate
 jumps between neighbouring peaks. The shape is untouched, so only the
 frequencies and lengths change and nothing is solved again. This happens
 whenever a key's springs are built, with the knobs as they are. Coil,
-wire, helix, drive, springs per key, spread, mallet, bead, mounts, steel
-and oil all retune the next strike, while a ringing spring keeps its own.
+wire, helix, drive, springs per key, spread, mallet, bead, mounts and
+steel all retune the next strike, while a ringing spring keeps its own.
 The Slinky's whistles give the estimator no steady pitch (its estimates
 wander over ±6 semitones), so the Slinky keeps its length rule (section 12).
 
@@ -297,19 +320,19 @@ At the defaults (two springs a key, 1.5 % apart):
 
 | key | heard before | heard after | lowest mode | coil ⌀ | wire ⌀ | wire L | F_C | T_D | modes / spring |
 |---|---|---|---|---|---|---|---|---|---|
-| A0 | −24.2 ¢ | +0.2 ¢ | +24.2 ¢ | 50.7 mm | 4.22 mm | 3.765 m | 451 Hz | 35.84 ms | 366 |
-| C2 | −20.8 ¢ | +0.3 ¢ | +20.8 ¢ | 21.3 mm | 1.78 mm | 1.586 m | 1070 Hz | 15.10 ms | 244 |
-| C3 | −17.0 ¢ | −0.1 ¢ | +17.4 ¢ | 10.7 mm | 0.89 mm | 0.795 m | 2136 Hz | 7.56 ms | 183 |
-| C4 | −13.8 ¢ | 0.0 ¢ | +14.1 ¢ | 5.36 mm | 0.45 mm | 0.398 m | 4265 Hz | 3.79 ms | 143 |
-| C5 | −10.3 ¢ | +0.2 ¢ | +9.6 ¢ | 2.69 mm | 0.22 mm | 0.200 m | 8507 Hz | 1.90 ms | 117 |
-| C6 | −8.8 ¢ | +0.3 ¢ | +4.9 ¢ | 1.35 mm | 0.11 mm | 0.100 m | 16968 Hz | 0.952 ms | 102 |
-| C7 | −6.9 ¢ | +0.2 ¢ | +4.1 ¢ | 0.67 mm | 0.06 mm | 0.050 m | 33920 Hz | 0.476 ms | 31 |
+| A0 | −24.0 ¢ | +0.2 ¢ | +24.0 ¢ | 50.7 mm | 4.22 mm | 3.765 m | 451 Hz | 35.84 ms | 366 |
+| C2 | −20.4 ¢ | +0.2 ¢ | +20.4 ¢ | 21.3 mm | 1.78 mm | 1.586 m | 1070 Hz | 15.10 ms | 244 |
+| C3 | −16.6 ¢ | 0.0 ¢ | +17.0 ¢ | 10.7 mm | 0.89 mm | 0.795 m | 2136 Hz | 7.56 ms | 183 |
+| C4 | −13.8 ¢ | 0.0 ¢ | +14.1 ¢ | 5.36 mm | 0.45 mm | 0.398 m | 4264 Hz | 3.79 ms | 143 |
+| C5 | −11.5 ¢ | +0.1 ¢ | +11.1 ¢ | 2.68 mm | 0.22 mm | 0.199 m | 8514 Hz | 1.90 ms | 117 |
+| C6 | −9.6 ¢ | +0.1 ¢ | +7.6 ¢ | 1.34 mm | 0.11 mm | 0.100 m | 16994 Hz | 0.951 ms | 101 |
+| C7 | −8.8 ¢ | +0.2 ¢ | +5.5 ¢ | 0.67 mm | 0.06 mm | 0.050 m | 33947 Hz | 0.476 ms | 31 |
 
 "Heard" is the estimate against the note, before and after the correction.
 "Lowest mode" is where the pair's lowest modes are centred: the two
 springs' own sit 13 ¢ either side of it. The dimensions are the centre's.
-Before the correction the keyboard drifted by 12 ¢ from bass to treble
-(−19 ¢ to −3 ¢ with one spring a key). After it, every key is within
+Before the correction the keyboard drifted by 11 ¢ from C2 to C6
+(−19 ¢ to −4 ¢ with one spring a key). After it, every key is within
 0.3 ¢ of its note at the defaults, and within 10 ¢ (mostly within 1 ¢) with
 one spring, three springs 3 % apart, wide coils of thick wire, a steep
 helix on lossy heavy mounts, or a soft mallet. The engine's own sound, put
@@ -324,33 +347,51 @@ treble, and it would cost twice as much in the bass.
 
 The coil and wire knobs reshape every spring alike, and each spring is
 retuned. Wider coils (same wire) bring F_C down as 1/R²: at × 1.7 the C4
-spring's F_C is 1489 Hz on 23.1 cm of wire, its lowest mode 28 ¢ sharp. An
-axially driven spring is tuned on the axial sheet (35.0 cm on C4, F_C
-3736 Hz).
+spring's F_C is 1494 Hz on 23.0 cm of wire, its lowest mode 34 ¢ sharp. An
+axially driven spring is tuned on the axial sheet (35.1 cm on C4, F_C
+3726 Hz).
 
 ### 9. Losses
 
-Three losses, each a rate σ (s⁻¹) per mode:
+Four losses, each a rate σ (s⁻¹) per mode:
 
-  σ_n = σ_oil + π f_n η + (ℓ ln10/20)·|c_g(f_n)|/L
+  σ_n = σ_hand + π f_n [η + b_n η_heat(f_n)] + (ℓ ln10/20)·|c_g(f_n)|/L
 
 - **The mounts.** A fraction is lost each time a wave reaches a bead, ℓ dB
-  per reflection (0.06 dB by default). Waves that come back often lose
-  more: the rate is the reflections per second, |c_g|/L. Near F_C the waves
-  crawl and are hardly damped by the ends, so that band rings longest. A
-  note's T₆₀ is proportional to its period: the fundamental rings 7.2 s on
-  C2, 1.8 s on C4 and 0.46 s on C6; just below F_C, 9.7, 2.4 and 0.61 s.
+  per reflection (0.05 dB by default). Waves that come back often lose
+  more: the rate is the reflections per second, |c_g|/L, so this loss goes
+  with the note's period. Near F_C the waves
+  crawl and are hardly damped by the ends, so in the bass that band rings
+  longest. With every loss at its default the fundamental rings (T₆₀) 8.0 s on
+  C2, 1.8 s on C4 and 0.45 s on C6; just below F_C, 9.4, 1.9 and 0.29 s.
 - **The steel.** A loss factor η = 2 × 10⁻⁴: σ = πfη, the high modes first.
-- **Oil.** Hammond hung his springs in oil-damped tubes. A viscous drag
-  σ_oil damps every mode alike (0 by default; the Hammond preset uses 6 s⁻¹).
-- **A hand** on the coils adds σ = 60h² s⁻¹ (h from 0 to 1, on the mod
-  wheel). **The damper**, a felt pad, falls on the springs when the key
+- **The heat across the wire** (Zener 1938). Bending squeezes one side of the
+  wire, which warms, and stretches the other, which cools. Heat flows between
+  them, and its energy is lost:
+
+    η_heat = Δ ωτ/(1 + ω²τ²),        Δ = Eα²T/ρc = 2.1 × 10⁻³,   τ = r²/3.39χ
+
+  with α = 11.5 × 10⁻⁶ /K, c = 475 J/kg K, a conductivity of 48 W/m K and so a
+  diffusivity χ = 1.29 × 10⁻⁵ m²/s, typical of spring steel; 3.39 = 1.841² is
+  the first root of J₁′ squared, for a round wire. The loss peaks at 0.539 χ/r²:
+  at 9 Hz in C2's 1.8 mm wire, 139 Hz in C4's and 2.2 kHz in C6's. No knob
+  sets it, and it bounds how long a spring can ring: the fundamental's T₆₀ is at
+  most 123 s on C2, 9.7 s on C4 and 2.6 s on C6. Only bending warms the wire
+  unevenly, so each mode takes the share b_n of its strain energy that is in
+  bending. A spring driven along its axis twists its wire, and its low modes
+  lose almost nothing this way.
+- **A hand** on the coils damps every mode alike, σ_hand = 60h² s⁻¹ (h from 0
+  to 1, on the mod wheel; 0 by default). So does the oil in the tubes
+  Hammond hung his springs in: the Hammond preset is a hand at 32 %, 6 s⁻¹.
+  **The damper**, a felt pad, falls on the springs when the key
   comes up and adds σ = ln 1000/T₆₀ (T₆₀ = 0.3 s by default). It grips over
   0.04/(0.4 + v) s, 29–100 ms, faster for a faster MIDI release velocity v.
   The pedal (Space or CC64) holds it off.
 
 The tests measure each mode's decay in the engine at the model's σ within
-4 %, and the damper and the hand within 10 %.
+4 %, and the damper and the hand within 10 %. They solve the heat equation
+across a round section and find the engine's lowest modes on C2, C4 and C6
+losing what it says, within 6 %.
 
 ### 10. The mallet
 
@@ -358,11 +399,22 @@ The mallet is a half-sine pulse of force on the driving bead, its impulse
 the key velocity. Its length falls with the strike, as a Hertzian contact's
 does (τ ∝ v^(−1/5)):
 
-  F(t) = (πI/2τ) sin(πt/τ),  0 < t < τ,        τ = τ_m (0.7/v)^(1/5)
+  F(t) = (πI/2τ) sin(πt/τ),  0 < t < τ,        τ = τ_m (0.7/v)^(1/5) · 2^(−(key − 60)/24)
 
-τ_m is 0.35 ms at mf (0.33 ms at full velocity). The pulse's spectrum falls
+τ_m is 0.35 ms at mf on C4 (0.33 ms at full velocity). The pulse's spectrum falls
 to its first zero at 1.5/τ, about 4.3 kHz, so a short tap reaches the
-chirps up to F_C and a soft one (2–5 ms) only the low echoes. The force is
+chirps up to F_C and a soft one (2–5 ms) only the low echoes.
+
+The contact also shortens by half an octave an octave up the tuned springs:
+0.70 ms on C2, 0.17 ms on C6. A key's spring weighs 31 g on C2 and 1 mg on C7,
+and its bead shrinks with it, so one contact for all would be wrong. In
+Hertz's contact τ ∝ (m²/a)^(1/5), with m the mass and a the radius that the two
+bodies present to each other. If the mallet is much the heavier and rounder,
+they are the bead's own: m ∝ s³ and a ∝ s for a spring s times the size, so
+τ ∝ s, and the contact would halve every octave up. If the mallet is much the
+lighter, it would stay the same. Half an octave an octave is a choice between
+the two, not a measurement. The Slinky's coil
+and beads are the same on every key, and so is its contact. The force is
 laid onto every mode sample by sample while it lasts. The springs are
 linear, so a second strike on a ringing spring simply adds to its motion.
 The test checks that two strikes sound as the sum of each alone.
@@ -383,8 +435,8 @@ reason for stereo.
 
 The **Slinky** spring family hangs one wide, slack coil on every key: a 35 mm
 coil radius, 0.7 mm wire (round wire standing in for the toy's flat
-ribbon), at a 6° helix angle in its preset. Its F_C is 41 Hz, below hearing,
-so everything it does is on the bending branch, ω ≈ κk², where the group
+ribbon), at a 6° helix angle in its preset. Its F_C is 41 Hz, at the bottom of
+hearing, so nearly everything it does is on the bending branch, ω ≈ κk², where the group
 velocity 2√(κω) rises with frequency. Each echo is a falling whistle, and
 the whistles stretch out every round trip. On C4 (3.5 m of wire, 15.8
 turns) the first one sweeps from 2.5 kHz at 14 ms to 300 Hz at 36 ms. In
@@ -404,8 +456,7 @@ relation of this form, ω ∝ k² times the coil radius. Modes stop at 3 kHz
 - **The page builds the springs.** The few hundred 6 × 6 eigenproblems a
   bass key needs (a few ms) are solved on the page. It keeps them per key
   and geometry and works through the keyboard in spare moments, then sends
-  them with each note. Without them (in Node, or a plugin) the engine builds
-  its own.
+  them with each note. Without them (in Node) the engine builds its own.
 - **Pruning.** A mode 90 dB below the voice's loudest moment (in power,
   over all its modes) is let go entirely. A voice is done when all its
   modes are.
@@ -417,9 +468,11 @@ relation of this form, ω ∝ k² times the coil radius. Modes stop at 3 kHz
 - **Knobs glide** over 30 ms: losses, the hand and the bead per block, the
   output gains per sample. No allocation in `process()`.
 - **Voicing.** +3 dB an octave up the keyboard (the treble springs, tiny,
-  hold fewer modes within the mallet's reach, and they die sooner). The
-  Slinky's pickups sit 30 dB lower: its bending waves turn the beads hard.
-  A forte note peaks at 0.17–0.29.
+  hold fewer modes within the mallet's reach, and they die sooner), so an mf
+  note is as loud within 3 dB from C2 to C7. The
+  Slinky's pickups sit 30 dB lower, since its bending waves turn the beads
+  hard, and rise 1.5 dB an octave.
+  A forte note peaks at 0.17–0.39.
 - **The page's views.** The engine keeps the first moments of the latest
   strike, up to ten round trips (0.65 s at most), and posts them for the
   Echoes view.
@@ -427,15 +480,10 @@ relation of this form, ω ∝ k² times the coil radius. Modes stop at 3 kHz
   and left ringing take about 8–10 % of one core at 48 kHz, all ten at once
   about 10 %; a key's springs take about 3 ms to build.
 - **In C++** (`native/instruments/springs`): the engine and the model, run
-  as WebAssembly on this page and as plugins (CLAP, VST3, AU and a
-  standalone app), where CC64 is the damper pedal and the mod wheel the
-  hand on the springs. The page builds each key's springs with the
-  WebAssembly model and sends them with the note; a plugin builds every key
-  on a worker thread as soon as the geometry settles, and a note whose
-  springs aren't ready yet waits a few milliseconds for them. The C++ was
-  ported from the JavaScript this page first ran, operation for operation,
-  with V8's own `sin`, `cos`, `exp`, `pow` and `log2`, and played it bit
-  for bit.
+  as WebAssembly on this page. The page builds each key's springs with the
+  WebAssembly model and sends them with the note. The C++ was ported from
+  the JavaScript this page first ran, operation for operation, with V8's
+  own `sin`, `cos`, `exp`, `pow` and `log2`, and played it bit for bit.
 
 ## What to listen for
 
@@ -485,7 +533,7 @@ springs/src/springs-main.js              page wiring, building the springs for e
 springs/src/springs-wasm.js              the C++ engine and model as WebAssembly (springs/wasm/springs.wasm)
 native/instruments/springs/              the C++: Wittrick's helical rod (6 × 6 per wavenumber), F_C, group delay, tuning,
                                          modes, bead coupling, losses, mallet, and the engine (plugins and WebAssembly)
-test/springs-tests.mjs                   node test/springs-tests.mjs (23 tests, about 10 s)
+test/springs-tests.mjs                   node test/springs-tests.mjs (32 tests, about 12 s)
 tools/render-springs.mjs                 node tools/render-springs.mjs → examples/springs/
 ```
 
@@ -497,21 +545,22 @@ tools/render-springs.mjs                 node tools/render-springs.mjs → examp
   reflection and shift the modes slightly. The bead's inertia filters the
   coupling but does not move the modes, so a heavy bead does not detune
   the note here as it would a little in a real tank.
-- **The bead turns with the wire's end section.** Its tail is rigid and the
-  bead is held sideways by its mount, which is not modelled, so the coil's
-  sway modes play no part. A bead free to move sideways, or a flexible
-  tail, would let them in.
+- **The coil's sway is left out.** The bead turns with the wire's end
+  section, and the sideways push of the coil on it is ignored. Ends held
+  exactly would turn part of each reflection into sway and make the chirps
+  between 1 and 2 F_C 7–18 dB stronger (section 7). Measured springs are
+  quiet there.
 - **Straight helix, no gravity or tension.** Real reverb springs hang
   stretched between their beads under some tension and sag a little; the
   prestress terms of the linearised rod equations are left out, as is any
   contact between coils (below about 1.5° the C4 spring's coils would
   touch).
-- **Losses are three numbers.** Viscous drag, a constant loss factor and a
-  loss per reflection. Air's frequency-dependent drag, thermoelastic loss
+- **Losses are three numbers and the wire's heat.** Viscous drag, a constant
+  loss factor and a loss per reflection. Air's frequency-dependent drag
   and the transducers' electrical damping are folded into them.
 - **The mallet is a prescribed force,** not a contact against the moving
-  bead; the transducers are ideal velocity sensors apart from the bead's
-  inertia.
+  bead, and how much it shortens up the keyboard is a choice (section 10);
+  the transducers are ideal velocity sensors apart from the bead's inertia.
 - **The Slinky's wire is round.** A toy Slinky is a flat ribbon, much
   stiffer one way than the other, and it is usually heard held in the hand
   or hanging; its key-to-length rule is chosen here so that it transposes.
@@ -571,6 +620,14 @@ quietest older spring fades out sooner.
   *J. Appl. Mech.* 33(2), 335–340.
   [doi:10.1115/1.3625046](https://doi.org/10.1115/1.3625046). The shear
   coefficient 6(1+ν)/(7+6ν) for the round wire.
+- C. Zener (1938). "Internal friction in solids II. General theory of
+  thermoelastic internal friction." *Phys. Rev.* 53(1), 90–99.
+  [doi:10.1103/PhysRev.53.90](https://doi.org/10.1103/PhysRev.53.90). The
+  heat that flows across a bent wire, and the loss it makes.
+- A. M. Gretarsson & G. M. Harry (1999). "Dissipation of mechanical energy in
+  fused silica fibers." *Rev. Sci. Instrum.* 70, 4081.
+  [arXiv:physics/9904015](https://arxiv.org/abs/physics/9904015). Zener's loss
+  for a round fibre, τ = ρc d²/13.55κ, the same as r²/3.39χ here, and measured.
 - W. H. Wittrick (1966). "On elastic wave propagation in helical
   springs." *Int. J. Mech. Sci.* 8(1), 25–47.
   [doi:10.1016/0020-7403(66)90061-0](https://doi.org/10.1016/0020-7403%2866%2990061-0).

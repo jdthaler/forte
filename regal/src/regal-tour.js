@@ -8,7 +8,7 @@ export const TOUR = tour('regal', [
     play: [note('C4', { dur: 3 }), run('G3 C4 E4 G4 C5', { at: 3.2, step: 0.5, dur: 0.48 })],
     text: `Under each key a brass **tongue** lies curved over the open face of a **shallot**, a little brass tube. The wind pushes it down; it rolls onto the shallot from the root out, shutting off the air, springs back, and does it again hundreds of times a second.
 
-The tongue view replays one beat slowly: watch the tongue close the gap and the flow (blue) stop dead while it lies on the shallot. Those sudden stops are why a regal buzzes.`,
+The tongue view replays one beat slowly: watch the tongue close the gap and the flow (green) stop dead while it lies on the shallot. Those sudden stops are why a regal buzzes.`,
   },
   {
     title: 'Short resonators colour it',

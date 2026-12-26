@@ -33,6 +33,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/planets/>
 | Press | aftertouch or MPE pressure past half way: the planet hums, its ringing held as loud as a quake as hard as the press |
 | Keyboard bar | the planet (Earth, Mars, Moon) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Earth: a great megathrust quake | a great earthquake: a crack, then the whole Earth rings like a bell. Hold the pedal |
+| Moon: a deep moonquake (900 km) | the Moon, struck deep down: dry rock, so it rings far longer |
+| Mars: where its largest quake struck, 2022 | Mars, where its largest known quake struck |
+| Earth: a deep quake 640 km down (like Bolivia, 1994) | a quake 640 km down: the crack is a little weaker, and overtones are a quarter of the sound |
+| Earth: at the antipode, every wave comes back | the far side of the Earth, where every wave arrives together |
+| Earth, not turning: one tone each | an Earth that doesn't turn: each tone stands still |
+| A 2.4-hour day: tones that come in swarms | an Earth with a day of 2.4 hours: each tone splits into a swarm |
+| Felt mallets: a quake that takes its time | a quake that breaks slowly: a felt mallet |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A planet's standing waves
@@ -70,9 +87,11 @@ for higher frequencies), with Lagrange polynomials of order 4 on
 Gauss–Lobatto–Legendre nodes and Gauss quadrature of order 8. The potential is
 eliminated exactly (its Poisson equation, with the field outside the planet,
 (l + 1) R P(R)² / 4πG, in closed form), the tangential motion is free to slip at
-the boundaries between liquid and solid, and the generalised eigenproblem
-K x = ω² M x is solved densely. The solid's modes are kept; a liquid core's own
-spurious modes of zero frequency are dropped.
+the boundaries of a liquid, and the generalised eigenproblem
+K x = ω² M x is solved densely. The modes that move the solid are kept and
+counted. A liquid's own are dropped: spurious ones near zero frequency, and
+slow waves on the boundary between Mars's core and the molten rock over it,
+which leave the solid all but still, so no quake rings them.
 
 The answer, for PREM: ₀S₂ 0.3093 mHz (measured: 0.3095), ₀S₀ 0.8140 (0.8142),
 ₁S₀ 1.6310 (1.6315), ₀T₂ 0.3786 (0.3780). `test/planets-tests.mjs` checks 16
@@ -86,14 +105,17 @@ modes of a uniform ball and Kelvin's of a self-gravitating fluid sphere.
 Anderson 1981), itself fitted largely to these modes: isotropic, its ocean
 replaced by crust. It weighs 5.976 × 10²⁴ kg with I/MR² = 0.3309, as it should.
 
-**Mars** has a liquid core of radius 1830 km (Stähler et al. 2021) with P waves
-at 4.9 km/s at its top (Irving et al. 2023), a 40 km crust (Knapmeyer-Endrun et
-al. 2021; Wieczorek et al. 2022), and a mantle as fast as Khan et al. (2021)
-found, with its jump near 1050 km depth. The densities of the core and mantle
-are fitted to the measured mass and moment of inertia, 6.417 × 10²³ kg and
-0.3638 (Konopliv et al. 2020): the core comes out at 6.36 g/cm³ on average,
-denser toward the centre as its own weight compresses it (Adams–Williamson).
-No mode of Mars has been measured; its ₀S₂ comes out at 45 minutes.
+**Mars** is one of the models that best fit InSight's marsquakes, from Samuel et
+al. (2023), who published its profiles: a liquid iron core of radius 1646 km,
+147 km of molten rock over it and 22 km of partly molten rock, then the solid
+mantle and a 67 km crust. Khan et al. (2023) found the same from other rays: a
+core of 1675 ± 30 km under 150 ± 15 km of molten rock. (InSight's first model,
+Stähler et al. 2021, had a core of 1830 km and no molten rock.) Each layer here is
+a polynomial through the published profile. The densities of the core and of the
+mantle are then scaled, by +1.8 % and −1.3 %, to the measured mass and moment of
+inertia, 6.417 × 10²³ kg and 0.3638 (Konopliv et al. 2020). The core comes out at
+6.57 g/cm³ on average, between the two papers' 6.47 and 6.65. No mode of Mars has
+been measured; its ₀S₂ comes out at 44 minutes.
 
 **The Moon** has a solid inner core of radius 240 km, a liquid outer core to
 330 km, a partly molten layer to 480 km whose waves run slower (Weber et al.
@@ -120,8 +142,9 @@ measured Q. A material with Q also stretches its speeds with frequency
 (the waves are dispersive): each mode's frequency is shifted from the model's
 reference period of 1 s by the factor 1 + ln(f/f₀)/(πQ) (Kanamori & Anderson
 1977), which lowers ₀S₂ by about half a per cent. The Earth's mantle is lossy (Qμ 80 in the
-asthenosphere, 600 above it); Mars's is guessed near Qμ 200–500, within what
-InSight's quakes allow; the dry Moon's upper mantle has Qμ in the thousands
+asthenosphere, 600 above it); Mars's is a guess, Qμ 200–500: Samuel et al. have
+1500 ± 500 for shear waves of 1 s and 95 for the tide of six hours, and the modes lie
+between. The dry Moon's upper mantle has Qμ in the thousands
 (Nakamura & Koyama 1982), which is why it rings so much longer. **Attenuation**
 scales every 1/Q.
 
@@ -167,9 +190,16 @@ with: the source spectrum is sinc²(ωh/2). **Rupture time** scales h.
 
 The station is **Distance** degrees from the quake round the planet, in
 **Direction from the quake**; **Quake latitude** places both against the spin
-axis. Each singlet's motion there is its Yₗᵐ (and gradient) at the station: a
-station on a mode's nodal line hears none of it. 90° from an explosion every odd
-degree is silent; at 180° the waves all come back together. **Listening to**
+axis. It starts at 61° south: from there the strongest of the five singlets of
+the Earth's ₀S₂ is the one on the note, by 11 dB. From 61° north, with the
+station and the fault as they are, two tones a quarter of a semitone either side
+of the note are the strongest, with the note itself 4 dB below them, and from
+near the equator it is the outer pair, half a semitone below and above, with the
+note 12 dB below (tested). Each singlet's
+motion at the station is its Yₗᵐ (and gradient) there: a station on a mode's
+nodal line hears none of it. 90° from an explosion every odd
+degree is silent, on a planet that stands still (a spinning one turns the nodes
+off the station); at 180° the waves all come back together. **Listening to**
 chooses what is heard:
 
 - how far the ground moves up and down (the default: it brings out the low
@@ -190,8 +220,11 @@ the bend moves K), and every other mode keeps its ratio to it: ₀S₀ sounds 2.
 times higher, ₀T₂ 1.22. The table (`tools/planets-native-table.mjs`) holds
 each planet's modes up to twelve times ₀S₂ and degree 40, with their strain at
 16 depths; a key plays the loudest 128 multiplets below the Nyquist frequency.
-Levels are scaled so a reference quake sounds as loud on each planet through
-each sensor, and then by the magnitude.
+The spin's pattern is worked out once a block of 128 samples, and more often where
+it turns quickly (no singlet turns by more than half a radian between), so a fast
+spin plays its split tones where they belong up to the top key. Levels are scaled
+so that a reference quake has the same power over a middle C's first second on each
+planet and through each sensor, and then by the magnitude.
 
 A firm press into a held key (aftertouch or MPE pressure past half way) makes
 the planet hum: it is shaken steadily, as the oceans and the air shake the
@@ -214,10 +247,10 @@ The demos in `examples/planets/`:
    ₀S₂ (the note) and ₀S₀ (2.6 times higher) holding on after the rest have gone.
 3. **The spin splits the tone**: one quake on a still Earth, on the Earth's
    own day, and spun up eight times: ₀S₂'s singlets beat, faster and faster.
-4. **An explosion at 90°, then 45°**: at 90° every odd degree is on a node;
-   at 45° those tones come back.
-5. **A shallow quake, then one 640 km down**: the deep one loses the crack (the
-   surface waves) and rings overtones instead.
+4. **An explosion at 90°, then 45°**: on a planet that stands still, at 90°
+   every odd degree is on a node; at 45° those tones come back.
+5. **A shallow quake, then one 640 km down**: overtones are about a quarter
+   of the deep one's sound, and a twelfth of the shallow one's.
 6. **The Earth, Mars and the Moon**: Mars's lossy mantle dies fast, the Moon
    rings on.
 7. **Twisting modes in stereo**: a strike-slip quake heard sideways, north on
@@ -264,7 +297,7 @@ tools/render-planets.mjs                node tools/render-planets.mjs → exampl
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims how many
+The Quality setting (behind CPU and Latency in the top bar) trims how many
 multiplets a key plays and how many keys ring at once: 128 multiplets at High,
 80 at Medium and 40 at Low (the loudest, so the crack is a little duller), and
 24, 12 and 6 keys (past that, the oldest is let go). The note, ₀S₂, keeps its
@@ -323,18 +356,14 @@ near an hour, and first seen after the Chilean quake of 22 May 1960:
 - Stähler, S. C. et al. (2021). "Seismic detection of the martian core."
   *Science* 373, 443–448.
   [doi:10.1126/science.abi7730](https://doi.org/10.1126/science.abi7730)
-- Khan, A. et al. (2021). "Upper mantle structure of Mars from InSight
-  seismic data." *Science* 373, 434–438.
-  [doi:10.1126/science.abf2966](https://doi.org/10.1126/science.abf2966)
-- Knapmeyer-Endrun, B. et al. (2021). "Thickness and structure of the martian
-  crust from InSight seismic data." *Science* 373, 438–443.
-  [doi:10.1126/science.abf8966](https://doi.org/10.1126/science.abf8966)
-- Irving, J. C. E. et al. (2023). "First observations of core-transiting
-  seismic phases on Mars." *PNAS* 120, e2217090120.
-  [doi:10.1073/pnas.2217090120](https://doi.org/10.1073/pnas.2217090120)
-- Wieczorek, M. A. et al. (2022). "InSight constraints on the global character
-  of the martian crust." *J. Geophys. Res. Planets* 127, e2022JE007298.
-  [doi:10.1029/2022JE007298](https://doi.org/10.1029/2022JE007298)
+- Samuel, H. et al. (2023). "Geophysical evidence for an enriched molten
+  silicate layer above Mars's core." *Nature* 622, 712–717.
+  [doi:10.1038/s41586-023-06601-8](https://doi.org/10.1038/s41586-023-06601-8)
+  (The profiles of its Fig. 1:
+  [doi:10.5281/zenodo.8148831](https://doi.org/10.5281/zenodo.8148831).)
+- Khan, A. et al. (2023). "Evidence for a liquid silicate layer atop the Martian
+  core." *Nature* 622, 718–723.
+  [doi:10.1038/s41586-023-06586-4](https://doi.org/10.1038/s41586-023-06586-4)
 - Konopliv, A. S. et al. (2020). "Detection of the Chandler wobble of Mars from
   orbiting spacecraft." *Geophys. Res. Lett.* 47, e2020GL090568.
   [doi:10.1029/2020GL090568](https://doi.org/10.1029/2020GL090568)

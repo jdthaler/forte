@@ -1,8 +1,8 @@
 // harmonium-engine.h — the real-time free-reed organ, on the engine contract (forte/engine.h).
 //
-//   bellows → reservoir P ─┬─▶ key's pallet ─▶ throat M_a ─▶ cell p_c ─▶ gap A(y) ─▶ jet ─▶ sound ∝ dU_out/dt
-//                          │                                   ▲            ▲
-//                          │                       reed modes ─┴─ Δp·S ─────┘  (all solved together, implicitly)
+//   bellows → reservoir P ─┬─▶ gap A(y) ─▶ jet ─▶ cell p_c ─▶ throat M_a ─▶ key's pallet ─▶ sound ∝ dU_out/dt
+//                          │      ▲                │
+//                          │      └─ reed modes ◀──┴─ (P − p_c)·S   (all solved together, implicitly)
 //                          └─ every reed draws on P (it sags with big chords)
 //
 // Reeds that sound at 440 Hz or more are integrated at twice the sample rate (the sum is brought
@@ -75,7 +75,9 @@ class HarmoniumEngine : public Engine {
   // A reed's constants (K_…) and state (S_…), as flat arrays the tests can read and write.
   enum : int { K_A11, K_A12, K_A21, K_A22, K_B11, K_B12, K_B21, K_B22, K_GQ1, K_GV1, K_GQ2, K_GV2, K_S1, K_S2, K_R1, K_DVS,
                K_RLH, K_CH, K_HAK, K_ALK, K_TLO, K_TDY, K_TIDY, K_TN2, K_YMA, K_DQ, K_DV };
-  enum : int { S_Q1, S_V1, S_Q2, S_V2, S_UIN, S_UINP, S_PC, S_PCP, S_X, S_XP, S_DP, S_UG, S_W, S_A, S_DW,
+  // (S_UO the flow out through the pallet, S_Z the same per unit of its opening, S_DP the pressure
+  // across the tongue, S_PC the cell's, S_UG the jet, S_W the jet and the air the tongue pushes)
+  enum : int { S_Q1, S_V1, S_Q2, S_V2, S_UO, S_Z, S_PC, S_ZP, S_X, S_XP, S_DP, S_UG, S_W, S_A, S_DW, S_DPP,
                S_YM, S_PREVY, S_T, S_LASTX, S_PER, S_NX, S_AMP, S_AIN };
   struct Reed {
     const ReedModel *R = nullptr;
@@ -86,12 +88,15 @@ class HarmoniumEngine : public Engine {
     int ni = 0;
     bool two = false, track = false, asleep = true;
     double k[32] = {}, st[24] = {};
+    // how the last step would have gone with a pascal more in the cassotto: dx, and the slopes there
+    double cX = 0, cD = 0, cU = 0, cA = 0, cW = 0;
     void init(HarmoniumEngine &eng, const ReedModel &model, double r); // r: the bend it starts at
     void stiffen(double r);
     void reset();
     void setSteady(const Equilibrium &e);
     double energy() const;
     void step();
+    double lean(double dp); // the last step again with dp more downstream (to first order); the change in its flow
     double freq() const { const double p = st[S_PER]; return p > 0 ? 1 / (p * h) : 0; }
   };
   enum : int { V_A, V_AT, V_AR, V_FADE, V_ENV };
@@ -108,7 +113,7 @@ class HarmoniumEngine : public Engine {
     double age = 0, gl = 0, gr = 0;
     double nb = 1;          // its key's own bend (MPE), where the glide is
     Reed *list[NRANKS] = {};
-    double amul[NRANKS] = {};
+    double amul[NRANKS] = {}, dmul[NRANKS] = {}; // how far each listed reed’s mute is open, and its change a sample
     int nList = 0;
   };
 
@@ -145,7 +150,7 @@ class HarmoniumEngine : public Engine {
   double Ptarget = 0, Pt = 0, after = 0, afterS = 0, tWind = 0;
   std::array<double, 128> press{};
   bool started = false;
-  double cOn = 0, pd = 0, Uk = 0, cassF = 0, UkPrev = 0, Wlast = 0;
+  double cOn = 0, pd = 0, Uk = 0, cassF = 0, UkPrev = 0, Ulast = 0;
   Cassotto cass{};
   std::array<double, 63> fir{};
   std::array<double, 126> histL{}, histR{};

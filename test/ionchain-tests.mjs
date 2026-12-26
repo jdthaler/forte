@@ -160,6 +160,12 @@ await test('the centre ion of seven kicked along the axis: the modes that leave 
   const breathing = m.lam.findIndex((l) => Math.abs(l - 3) < 1e-9);
   near(m.kick[breathing], 0, 1e-9, 'breathing');
 });
+await test('the beam follows a buckled chain: aimed at the end ion it pushes it at every radial pull, whatever the shape (it missed some shapes altogether)', () => {
+  for (const ions of [2, 3, 5, 8, 12, 20]) for (const aniso of [0.6, 0.7, 0.9, 1.1, 1.2, 1.4, 1.7, 2.2, 3, 5, 8, 12]) {
+    const m = model.modes(P({ ions, aniso, beam: 1 })), push = Math.sqrt(m.kick.reduce((s, k) => s + k * k, 0));
+    assert.ok(push > 0.3, `${ions} ions at ω_x = ${aniso} ω_z: ${push.toFixed(3)}`);
+  }
+});
 await test('Shockley–Ramo: each electrode\'s weights are its field over the ions, normalised: Σ w² = N; far away only the centre of mass is heard', () => {
   for (const o of [{}, { ions: 12, distance: 1.3 }, { side: 90 }, { ions: 8, aniso: 3 }]) {
     const m = model.modes(P(o));
@@ -200,6 +206,61 @@ await test('five ions sound the model\'s modes: 1, √3, 2.4120 and 3.0549 times
     assert.ok(tone(x, fm, a, b) > 10 * tone(x, fm * 1.04, a, b), `×${Math.sqrt(l).toFixed(4)} stands out`);
   }
   near(Math.sqrt(lam[2]), 2.4120, 1e-4, 'James: 2.412'); near(Math.sqrt(lam[3]), 3.0549, 1e-4, 'and 3.055');
+});
+// Two ions with the electrodes on the axis, written out by hand: they sit at ±(1/2)^⅔, an electrode
+// at R makes a field 1/(R ∓ z)² at them, and an end ion kicked gives half its push to each of the
+// centre of mass (both one way) and the breathing mode (one each way).
+await test('mono keeps every partial: two ions\' √3 is as loud beside the note in each channel as the field makes it, a quarter of a cycle apart in the two, and 3 dB down where they are mixed; the note is in the middle', () => {
+  const pp = P({ ions: 2, distance: 1.2, resist: 120 }), f = keyFreq(57), { L, R } = note(57, pp, 1), mono = L.map((v, i) => (v + R[i]) / 2), a = 4800, b = 4800 + 32768;
+  const z = 0.5 ** (2 / 3), R0 = 1.2, near_ = 1 / (R0 - z) ** 2, far = 1 / (R0 + z) ** 2; // (reach: at least ℓ)
+  const pulse = (fm) => { const u = 2 * 1000 * fm * DEFAULTS.pulse * 1e-6; return Math.cos((Math.PI * u) / 2) / (1 - u * u); };
+  const field = 20 * Math.log10(((near_ - far) * pulse(Math.sqrt(3) * f)) / ((near_ + far) * pulse(f)));
+  const db = (x) => 20 * Math.log10(tone(x, Math.sqrt(3) * f, a, b) / tone(x, f, a, b));
+  near(db(L), field, 0.2, 'left: √3 against the note'); near(db(R), field, 0.2, 'right');
+  near(db(mono), field - 10 * Math.log10(2), 0.2, 'mono');
+  near(20 * Math.log10(tone(mono, f, a, b) / tone(L, f, a, b)), 0, 0.01, 'the note: in phase in the two');
+});
+await test('mono hears where the beam lands: five ions kicked at the centre or at the end ion differ as much there as in one channel', () => {
+  const f = keyFreq(57), a = 4800, b = 4800 + 32768;
+  const breathing = (beam, mix) => { const { L, R } = note(57, P({ beam, waist: 0.1 }), 1), x = mix ? L.map((v, i) => (v + R[i]) / 2) : L; return 20 * Math.log10(tone(x, Math.sqrt(3) * f, a, b) / tone(x, f, a, b)); };
+  assert.ok(breathing(1, true) > -6, `the end ion, mono: √3 at ${breathing(1, true).toFixed(1)} dB of the note`);
+  assert.ok(breathing(0, true) < -60 && breathing(0, false) < -60, 'the centre ion: none');
+});
+await test('the two channels together carry what the electrodes hear, whatever the crystal: Σ over both of a mode\'s level is its kick times √(wl² + wr²)', () => {
+  // three ions in a zigzag, the electrodes off the axis: some modes reach one electrode far better than the other
+  const o = { ions: 3, aniso: 0.663, angle: 55, side: 45, distance: 1.6, resist: 120 }, m = model.modes(P(o)), f = keyFreq(69), { L, R } = note(69, P(o), 1.5), a = 4800, b = a + 60000;
+  const got = m.lam.map((l) => Math.hypot(tone(L, f * Math.sqrt(l), a, b), tone(R, f * Math.sqrt(l), a, b)));
+  const want = m.lam.map((l, i) => Math.abs(m.kick[i]) * model.pulse(model.SLOW * f * Math.sqrt(l), DEFAULTS.pulse * 1e-6) * Math.hypot(m.wl[i], m.wr[i]) * Math.exp((-m.sR[i] * (a + b)) / 2 / FS));
+  const top = want.indexOf(Math.max(...want));
+  want.forEach((w, i) => { if (w > 0.05 * want[top]) near(20 * Math.log10(got[i] / got[top]), 20 * Math.log10(w / want[top]), 0.3, `×${Math.sqrt(m.lam[i]).toFixed(3)}`); });
+});
+await test('a crystal free to turn has no pitch for it: twenty ions in a round trap, and squeezed to λ = 0.005, sound nothing below their first mode with a pitch', () => {
+  for (const name of ['Twenty ions in a round trap', 'Zigzag gong']) {
+    const pp = P(INSTRUMENT.presets.find((x) => x.name.startsWith(name)).p), m = model.modes(pp), f = keyFreq(84);
+    // the crystal's own modes, by finite differences of U: which ones are too soft to have a pitch
+    const lam = sorted(Array.from(symEig(fdHessian(m.x, m.z, pp.aniso), 2 * m.N)));
+    assert.ok(lam[0] < 0.01, `${name}: λ = ${lam[0].toExponential(1)}`);
+    const first = Math.sqrt(lam.find((l) => l > 0.02)), x = note(84, pp, 1.5).L, a = 4800, b = a + 65536;
+    let low = 0, loud = 0;
+    for (let q = 0.05; q < 0.9 * first; q += 0.0025) low = Math.max(low, tone(x, q * f, a, b));
+    for (const l of lam) if (l > 0.02) loud = Math.max(loud, tone(x, Math.sqrt(l) * f, a, b));
+    assert.ok(low < 1e-3 * loud, `${name}: ${(20 * Math.log10(low / loud)).toFixed(0)} dB below ×${first.toFixed(3)}`);
+  }
+});
+await test('the electrodes farther away, the held note fades sooner: by e in 17 s at 1.15 times the chain, 6.7 at 2 and 4.0 far away (five ions, 20 s for one)', () => {
+  const f = keyFreq(57), W = 9600, time = (distance) => { const x = note(57, P({ distance, resist: 2 }), 1.2).L; return (10 * 0.8) / Math.log(tone(x, f, 0.1 * FS, 0.1 * FS + W) / tone(x, f, 0.9 * FS, 0.9 * FS + W)); };
+  near(time(100), 4, 0.05, 'far: all five ions\' current, five times one ion\'s loss'); // (N ions together: τ/N)
+  near(time(2), 6.7, 0.1, 'at 2'); near(time(1.15), 17.2, 0.3, 'at 1.15');
+});
+await test('“A hungry amplifier”: the note is eaten first, the breathing mode and the third outlive it; the pulse\'s hint: half a period long it kicks nearly fully, a whole one a third, one and a half nothing', () => {
+  const m = model.modes(P(INSTRUMENT.presets.find((x) => x.name.startsWith('A hungry amplifier')).p)), rate = (l) => m.sR[m.lam.findIndex((x) => Math.abs(x - l) < 0.05)];
+  assert.ok(rate(1) > 1.5 * rate(3) && rate(3) > 2 * rate(2.412 ** 2), `rates ${rate(1).toFixed(2)}, ${rate(3).toFixed(2)}, ${rate(2.412 ** 2).toFixed(2)} a second`);
+  // the push ∫ sin(πt/τ) e^(iωt) dt against ∫ sin(πt/τ) dt, summed by the midpoint rule
+  const push = (fTau) => { let re = 0, im = 0, dc = 0; for (let i = 0; i < 20000; i++) { const t = (i + 0.5) / 20000, s = Math.sin(Math.PI * t), w = 2 * Math.PI * fTau * t; re += s * Math.cos(w); im += s * Math.sin(w); dc += s; } return Math.hypot(re, im) / dc; };
+  for (const [u, lo, hi] of [[0.5, 0.75, 0.8], [1, 0.33, 0.34], [1.5, 0, 1e-6]]) {
+    near(model.pulse(u, 1), push(u), 1e-6, `${u} periods`);
+    assert.ok(push(u) >= lo && push(u) <= hi, `${u} periods: ${push(u)}`);
+  }
 });
 await test('held, a mode fades through the resistor at its rate (one ion: 1/τ); let go, the cooling laser takes it at 1/τ_cool', () => {
   const pp = P({ ions: 1, distance: 100, resist: 2, cool: 0.2 }), f = keyFreq(60), W = 4096;

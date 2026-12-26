@@ -16,17 +16,17 @@
 //   slideValue(p, s, slide, oneWay, now) does the same for a note's own slide, which goes both ways:
 //   up the key as the wheel goes up, down the key the other way.
 //   touch() is the velocity curve the player chose (every page shares it: touchControl, in the
-//   Velocity section of the page's Global settings drawer, shared/layout.js), touched(v) a MIDI
+//   page's Velocity group, shared/layout.js), touched(v) a MIDI
 //   velocity (0..1) through it; SOFT_PEDAL scales the velocity of keys struck under CC67;
 //   createSostenuto() keeps the keys CC66 holds.
 //   mpeMode() is MPE's mode (shared/mpe.js: 'auto', 'on' or 'off'; every page shares it), which
-//   the MPE switch at the top of the page's MIDI devices drawer turns on (Auto) and off (mpeSwitch;
-//   a 'forte-mpe' event on document says so); pageMpe() decodes it for a page. That drawer is the
+//   the MPE switch at the top of the page's MIDI panel turns on (Auto) and off (mpeSwitch;
+//   a 'forte-mpe' event on document says so); pageMpe() decodes it for a page. That panel is the
 //   MIDI status too: midiDevices lists the devices plugged in, each with a lamp (or why there are
 //   none: MIDI off, with its button, or not allowed), and says how far the keys are moved, and
-//   midiLamp() lights on its rail as any of them plays (shared/layout.js puts it there).
+//   midiLamp() lights on MIDI, over the keys, as any of them plays (shared/layout.js puts it there).
 //   keyShift() is how far the MIDI keys are moved: the player's Octave (±4) and Transpose (±12
-//   semitones), from the MIDI settings at the bottom of the same drawer (midiSettings), which every
+//   semitones), from the settings under them in the same panel (midiSettings), which every
 //   page shares (setShift). startMIDI moves
 //   each note as it comes in, and its note-off and poly pressure by as much as its note-on was
 //   moved, so a note held while the menus change ends as it began. The on-screen and computer
@@ -35,7 +35,7 @@
 //   controllersOf(I) is the descriptor's controllers with its `faders` among them, controlled(…)
 //   what one of them sets, ccValue(p, v) a controller across a parameter's whole range.
 //   A Seaboard plays as MPE from the start: startMIDI announces its zone for it, and shows its
-//   panel in the MIDI devices drawer while it is plugged in (shared/rise.js: its faders, its pad and
+//   drawing in the MIDI panel while it is plugged in (shared/rise.js: its faders, its pad and
 //   each finger's Strike, Glide, Slide, Press and Lift, with what each does on the instrument).
 //   A foot controller (a Roland FC-300 as it comes) works on every page, in startMIDI:
 //   - SWITCHES: its general-purpose switches CC80, 81 and 82 are the sustain, sostenuto and soft
@@ -48,8 +48,8 @@
 //   - a program change n plays the menu's preset n + 1 (pedal 1 the first preset, then your own
 //     after the instrument's): choosePreset; a Seaboard's, from its preset arrows, steps from
 //     the preset playing instead (riseProgram), so it keeps in step with the pedals and the menu;
-//   - it gets a section of the page's MIDI devices drawer (shared/fc300.js), which can drive it over
-//     SysEx, and its EXP 2 moves the page's Morph, once the page knows which device it is: it comes
+//   - it gets a section of the page's MIDI panel (shared/fc300.js), which can drive it over
+//     SysEx, once the page knows which device it is: it comes
 //     through a MIDI interface (a UM-ONE), whose name says nothing of it. One is known by its
 //     switches (CC80–83) once one is pressed, by its answer over SysEx where the browser already
 //     allows that, by the interface it came by before, or because the player says so, in the
@@ -125,8 +125,8 @@ const shiftText = ({ octave: o, transpose: t } = shift) => {
   return parts.join(' and ');
 };
 
-// A note the instrument doesn't play: what the page says when one is struck (shared/shell.js, the
-// Combinations page, and the plugins' window, native/plugin/editor.html). lo…hi: the keys that
+// A note the instrument doesn't play: what the page says when one is struck (shared/shell.js, and
+// the plugins' window, native/plugin/editor.html). lo…hi: the keys that
 // play; name: the instrument's, where there is more than one; open: the label of the checkbox that
 // would play it (a historical compass's Full range); octave and transpose: how far Octave and
 // Transpose moved it, a MIDI key's (shiftOf())
@@ -233,14 +233,7 @@ export function pedalVolume(p, v) {
   return Math.min(p.max, Math.max(p.min, x));
 }
 
-// The page's Morph slider (shared/morph.js gives it: morphControl(fn), fn(v) for v 0..127), which an
-// FC-300's EXP 2 moves, as it comes (its CC1) and driven alike; a keyboard's mod wheel stays the mod wheel
-let morphTo = null;
-export function morphControl(fn) { morphTo = fn; }
-/** An FC-300's EXP 2 at v (0..127) on the page's Morph: false when the page has none. */
-export function footMorph(v) { if (!morphTo) return false; morphTo(v); return true; }
-
-// A Roland FC-300's section of the drawer (shared/fc300.js), loaded the first time one is seen:
+// A Roland FC-300's section of the MIDI panel (shared/fc300.js), loaded the first time one is seen:
 // an input that sends its switches (CC80–83), one with the name the last one came by, one that
 // answers as an FC-300 over SysEx (seekFoot), or one the player says it is on
 let footPanel = null;
@@ -303,7 +296,7 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
     const seaboards = new Set(), feet = new Set();
     const PROGRAM_KEY = 'forte/rise-program/v1'; // a Seaboard's last program change (riseProgram)
     let program; try { program = JSON.parse(localStorage.getItem(PROGRAM_KEY)); } catch { /* none, or storage blocked */ }
-    // the devices plugged in, for the drawer's list (midiDevices), each said what it is here
+    // the devices plugged in, for the panel's list (midiDevices), each said what it is here
     // (a Seaboard is known by its name; any other may have an FC-300 on it: `is` says whether it has)
     const tell = () => setDevices('on', [...acc.inputs.values()].filter((inp) => inp.state !== 'disconnected')
       .map((inp) => (seaboards.has(inp.id) ? { id: inp.id, name: inp.name, what: 'MPE' } : { id: inp.id, name: inp.name, is: feet.has(inp.id) ? 'fc300' : '' })), choose);
@@ -345,7 +338,6 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
           // an FC-300's switches, as it comes (unless the player said none is on this one)
           if ((d[0] & 0xf0) === 0xb0 && d[1] >= 80 && d[1] <= 83 && !feet.has(inp.id) && !(inp.name && footPrefs().not === inp.name)) footed(inp);
           if (feet.has(inp.id)) foot((f) => f.midi(inp.id, d));
-          if (feet.has(inp.id) && (d[0] & 0xf0) === 0xb0 && d[1] === 1 && footMorph(d[2])) return; // its EXP 2: Morph
           input(inp.id).take(d);
         };
         // A Seaboard sends MPE (notes on channels 2–16, each bending ±48 semitones, ROLI
@@ -353,7 +345,7 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
         // MPE Configuration Message would (MPE on Auto then decodes it; Off still ignores it)
         if (board && !seaboards.has(inp.id)) {
           seaboards.add(inp.id);
-          rise((r) => r.input(inp.id, inp.name, true)); // its panel in the MIDI devices drawer (shared/rise.js)
+          rise((r) => r.input(inp.id, inp.name, true)); // its drawing in the MIDI panel (shared/rise.js)
           for (const [d1, d2] of [[101, 0], [100, 6], [6, 15], [101, 127], [100, 127]]) send([0xb0, d1, d2]);
         }
       }
@@ -376,12 +368,12 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
     acc.onstatechange = bind;
     if (button) button.hidden = true;
     midiMenu();
-    if (keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI settings`), () => {});
+    if (keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`), () => {});
   }, () => { status('MIDI: permission denied'); setDevices('denied', []); });
 }
 
 /**
- * One source of MIDI (a device, or a song played from a file: shared/songs.js), its messages
+ * One source of MIDI (a device), its messages
  * cleaned on the way to send(data) as startMIDI says: a re-strike lets the note go first, a
  * note-off for a note that isn't down is dropped, a foot controller's switches are the pedals,
  * its volume and expression pedals the page's output level, a program change a preset. With
@@ -462,15 +454,17 @@ export function createInput(send, controllers = {}, { shift = false, device = sh
 let page = null;
 export function pageMIDI(handler) { if (handler) page = handler; return page; }
 
-// The MIDI devices plugged in, at the top of the page's MIDI devices drawer (shared/layout.js), which
+// The MIDI devices plugged in, first in the page's MIDI panel (shared/midi-panel.js), which
 // is the page's MIDI status: each one's name, what it is here (a Seaboard sends MPE; any other says
 // whether a Roland FC-300 is on it, in a menu the player can set: whatIs), and a lamp that lights as it sends (but for the clock and active sensing, which some send
-// all the time); with none, why: MIDI off (with a button to turn it on), not allowed, or nothing
+// all the time); with none, why: not allowed (with a button to ask again), or nothing
 // plugged in. At its head the MPE switch (mpeSwitch); under the list, in the accent, how far the
 // MIDI keys are moved while they are (Octave and Transpose). midiLamp() is one lamp for them all,
-// for the drawer's rail, its title the status. startMIDI keeps them up to date, and says how many
-// devices there are with a forte-midi-devices event on document.
+// for the MIDI | Keys switch, its title the status. startMIDI keeps them up to date, and says how many
+// devices there are with a forte-midi-devices event on document; the switch shows from the first on
+// (midiState: 'off' until MIDI is asked for, then 'on' or 'denied').
 const plugged = { box: null, state: 'off', devices: [], lamps: new Map(), any: new Set(), choose: null };
+export const midiState = () => plugged.state;
 function setDevices(state, devices, choose = null) {
   plugged.state = state; plugged.devices = devices; plugged.choose = choose;
   drawDevices();
@@ -520,7 +514,7 @@ export function midiDevices() {
   return box;
 }
 // What a device is, in its row: a MIDI interface's name says nothing of what is plugged into it,
-// so the player can say a Roland FC-300 is (it then has its panel, and its EXP 2 moves Morph), or
+// so the player can say a Roland FC-300 is (it then has its panel), or
 // that none is; the row shows what the page found by itself (startMIDI)
 const WHAT = [['', 'MIDI device'], ['fc300', 'Roland FC-300']];
 function whatIs(d) {
@@ -528,7 +522,7 @@ function whatIs(d) {
   for (const [v, text] of WHAT) sel.add(new Option(text, v));
   sel.value = d.is ?? '';
   sel.setAttribute('aria-label', `What ${d.name || 'this MIDI device'} is`);
-  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can’t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn’t, choose Roland FC-300 on the interface it is plugged into: it gets its panel below, and its EXP 2 pedal moves Morph';
+  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can’t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn’t, choose Roland FC-300 on the interface it is plugged into: it then has a drawing of its own here';
   sel.addEventListener('change', () => { const { choose } = plugged; unfocus(sel); choose?.(d.id, sel.value); });
   return sel;
 }
@@ -550,8 +544,7 @@ function drawDevices() {
     return li;
   }));
   list.hidden = !devices.length;
-  note.textContent = state === 'off' ? 'MIDI is off. Turn it on to play this page from a keyboard, a Seaboard or a foot controller.'
-    : state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
+  note.textContent = state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
     : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here as soon as it is plugged in, and plays at once.';
   note.hidden = !note.textContent;
   on.hidden = state === 'on';
@@ -587,7 +580,7 @@ export function mpeSwitch() {
 }
 
 // The MIDI keys' velocity curve (every page shares it): a control as the instrument's are, with the
-// computer keys' velocity in the Velocity section of the page's Global settings drawer (shared/layout.js)
+// computer keys' velocity in the page's Velocity group (shared/layout.js)
 export function touchControl() {
   const box = make('div', 'param forte-touch');
   const label = make('label', '', 'Velocity curve (MIDI keys)'), el = make('select');
@@ -599,10 +592,10 @@ export function touchControl() {
   return box;
 }
 
-// The MIDI settings: One-way slide, Octave and Transpose (and where a page has no drawer, the
-// velocity curve and MPE too), each a labelled dropdown (midiSettings, at the bottom of the page's MIDI devices drawer,
-// shared/layout.js). Where there is no drawer, the MIDI status opens them in a menu under it, and
-// says how far the keys are moved, in the accent, while they are; in the drawer, midiDevices does.
+// The MIDI settings: One-way slide, Octave and Transpose (and where a page has no MIDI panel, the
+// velocity curve and MPE too), each a labelled dropdown (midiSettings, under the devices in the page's MIDI panel,
+// shared/midi-panel.js). Where there is none, the MIDI status opens them in a menu under it, and
+// says how far the keys are moved, in the accent, while they are; in the panel, midiDevices does.
 export function midiSettings(ids = ['oneWaySlide', 'octave', 'transpose']) {
   const box = document.createElement('div');
   box.className = 'forte-midi-settings';
@@ -635,7 +628,7 @@ export function midiSettings(ids = ['oneWaySlide', 'octave', 'transpose']) {
 }
 function midiMenu() {
   const pill = document.querySelector('#midi');
-  // with a MIDI devices drawer (shared/layout.js), that is the status: no pill
+  // with a MIDI panel (shared/midi-panel.js), that is the status: no pill
   if (!pill || pill.classList.contains('forte-midi-pill') || document.querySelector('#forte-midi')) { showShift(); return; }
   pill.classList.add('forte-midi-pill');
   pill.setAttribute('role', 'button'); pill.tabIndex = 0;
@@ -661,7 +654,7 @@ function midiMenu() {
   window.addEventListener('scroll', () => open(false), { passive: true }); // a phone's page: it would float away from the status
   showShift();
 }
-// the status says how far the keys are moved, while they are: the drawer's line, else the pill
+// the status says how far the keys are moved, while they are: the panel's line, else the pill
 function showShift() {
   if (typeof document === 'undefined' || !document.querySelector) return;
   const moved = plugged.parts?.moved, text = shiftText();

@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/paper.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="birdsong">
+<body data-instrument="birdsong" data-theme="paper">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,32 +58,33 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Pressure and tension">
-          <div class="card-head"><h2>Pressure and tension</h2><span class="muted" id="plane-read"></span></div>
+          <div class="card-head"><h2>Pressure and tension</h2><span class="plain-line">how the bird holds its breath and throat</span><span class="muted" id="plane-read"></span></div>
           <canvas id="plane"></canvas>
-          <div class="caption">The normal form’s two muscles: the labial tension across, the air sac pressure up (α downward). Above the line the labia swing; below it they rest. Right of the corner the line is a Hopf bifurcation (solid), where a swing grows from nothing into a pure tone; left of it a saddle-node (dashed), where the swing starts at full size and zero frequency, a click train that runs up into a buzz. The dot is the newest note now, with its gesture’s path behind it; the ring is where its breath is headed. Drag the ring to change the tension and the breath.</div>
+          <div class="caption">The normal form’s two muscles: the labial tension across, the air sac pressure up (α downward). Above the line the labia swing; below it they rest. Right of the corner the line is a Hopf bifurcation (solid), where a swing grows from nothing into a pure tone; left of it a saddle-node (dashed), where the swing starts at full size and, below a tension of about 0.1, at zero frequency: a rough buzz that slides up into the note. The dot is the newest note now, with its gesture’s path behind it; the ring is where its breath is headed. Drag the ring to change the tension and the breath.</div>
         </div>
         <div class="card" data-view="Labia">
-          <div class="card-head"><h2>Labia of <b id="focus-name">C4</b></h2><span class="muted" id="labia-read"></span></div>
+          <div class="card-head"><h2>Labia of <b id="focus-name">C4</b></h2><span class="plain-line">the lips that make the sound, going round once a cycle</span><span class="muted" id="labia-read"></span></div>
           <canvas id="labia"></canvas>
           <div class="caption">The labia’s phase portrait: their opening x across, their speed up. The loop is the limit cycle the model settles on at the note’s full breath; the dots are the last swing the engine played. Near the Hopf line the loop is a small ellipse, a sine; near the saddle-node it is lopsided, crawling past the ghost of the vanished fixed points (the crosses) and snapping back, a pulse rich in harmonics.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Vocal tract">
-          <div class="card-head"><h2>Vocal tract</h2><span class="muted">response · stems: the note’s harmonics out of the beak</span></div>
+          <div class="card-head"><h2>Vocal tract</h2><span class="plain-line">throat and beak let the note’s own pitch through</span><span class="muted">response · stems: the note’s harmonics out of the beak</span></div>
           <canvas id="tract"></canvas>
-          <div class="caption">The trachea’s quarter-wave resonances (c/4L, 3c/4L …) times the mouth’s (the OEC’s) single resonance, and the note’s harmonics as they leave the beak: the labia’s cycle (faint) filtered by the tract (bright). A mouth tuned to the note sits on the fundamental and leaves a whistle; a fixed one picks out whichever harmonics fall under it.</div>
+          <div class="caption">The trachea’s quarter-wave resonances (c/4L, 3c/4L …) times the mouth’s (the OEC’s) single resonance, and the note’s harmonics as they leave the beak: the labia’s cycle (faint) filtered by the tract (bright). A mouth tuned to the note sits on the fundamental and leaves a whistle, down to about 1 kHz; on lower notes it can open no further, and like a fixed one it picks out whichever harmonics fall under it.</div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the note’s harmonics</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">The markers are the note’s harmonics. A bird near the Hopf threshold whistles: one line and little else. Slacker tension makes each cycle a pulse, and the harmonics fill in, loudest where the trachea and the mouth resonate.</div>
         </div>
       </div>
       <div class="row single">
         <div class="card" data-perform data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">How birdsong is read: time across, frequency up. A trill is a row of identical syllables; sweeps are slanted strokes; a saddle-node onset fans in from the bottom as its pitch runs up from zero, with a stack of harmonics a Hopf onset never has.</div>
+          <div class="caption">How birdsong is read: time across, frequency up. A trill is a row of identical syllables; sweeps are slanted strokes; a saddle-node onset fans up into its pitch from below, with a taller stack of harmonics than a Hopf onset’s.</div>
         </div>
       </div>
     </section>

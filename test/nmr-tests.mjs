@@ -3,8 +3,9 @@
 // The model (the spins' quantum mechanics, in C++ built as WebAssembly) against results worked out
 // by hand: Pascal's-triangle multiplets, the AB quartet's closed form, the first-order J
 // modulation of a Hahn echo, the line shapes' Fourier transforms and the diffusion attenuation of
-// an echo in a gradient (Hahn 1950, Carr and Purcell 1954). Then the engine against the model:
-// pitch, chord, decay, echoes, echo trains, saturation, the receiver, bend, level and Quality.
+// an echo in a gradient (Hahn 1950, Carr and Purcell 1954), the echoes' sign (Meiboom and Gill
+// 1958). Then the engine against the model: pitch, chord, decay, echoes, echo trains, the
+// Receiver view, saturation, the receiver, bend, level and Quality.
 
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS } from '../nmr/src/nmr-instrument.js';
@@ -134,7 +135,13 @@ test('second order: two coupled protons make the AB quartet, ν = ν̄ ± J/2 ±
 test('a π pulse refocuses the chemical shifts: water comes back whole at 2τ, whenever the pulse', () => {
   for (const tau of [0.0013, 0.05, 0.31]) {
     const s = model.keySignal(60, P({ sample: 'water' }), [tau], 2 * tau);
-    assert.ok(Math.abs(Math.hypot(s.re, s.im) - 1) < 1e-9, `τ ${tau}: ${s.re}, ${s.im}`);
+    assert.ok(Math.abs(s.re - 1) < 1e-9 && Math.abs(s.im) < 1e-9, `τ ${tau}: ${s.re}, ${s.im}`);
+  }
+});
+test('the π pulses have Meiboom and Gill\'s phase: every echo of a train has the note\'s sign, where Carr and Purcell\'s would alternate', () => {
+  for (let n = 0; n <= 5; n++) {
+    const tau = 0.2, s = model.keySignal(60, P({ sample: 'water' }), Array.from({ length: n }, (_, i) => tau * (2 * i + 1)), 2 * tau * n);
+    assert.ok(Math.abs(s.re - 1) < 1e-9 && Math.abs(s.im) < 1e-9, `after ${n} pulses: ${s.re}, ${s.im}`);
   }
 });
 test('but not the J couplings: the echo at 2τ is Σ_g n_g Π_h cos(2πJ_gh τ)^n_h / N (first order; ethanol in DMSO, both couplings)', () => {
@@ -150,7 +157,7 @@ test('but not the J couplings: the echo at 2τ is Σ_g n_g Π_h cos(2πJ_gh τ)^
       want += f / N;
     });
     const got = model.customSignal(groups, couplings, 1e11, [tau], 2 * tau); // a magnet so strong that J ≪ Δν
-    assert.ok(Math.abs(Math.abs(got.re) - Math.abs(want)) < 1e-4 && Math.abs(got.im) < 1e-6, `τ ${tau}: ${got.re.toFixed(5)} vs ${want.toFixed(5)}`);
+    assert.ok(Math.abs(got.re - want) < 1e-4 && Math.abs(got.im) < 1e-6, `τ ${tau}: ${got.re.toFixed(5)} vs ${want.toFixed(5)}`);
   }
 });
 test('the field\'s spread: the fade is the profile\'s Fourier transform (Lorentzian e^(−πΔν t), Gaussian, a gradient\'s sinc), by brute force over the distribution', () => {
@@ -170,6 +177,29 @@ test('the field\'s spread: the fade is the profile\'s Fourier transform (Lorentz
     }
   }
 });
+test('one magnet for every key (The key sets the receiver): 60 MHz is 1.41 T whatever the key, its lowest group on the note and the others (δ − δ_lowest) × 60 Hz above it', () => {
+  // Tr(F₊[H, F₋]) sees the shifts alone, since the couplings commute with the total spin: however
+  // the lines lean, each molecule's average frequency is its protons' mean shift
+  const GROUPS = { ethanol: [[3, 1.06], [2, 3.44], [1, 4.63]], water: [[1, 4.79]], ethylAcetate: [[3, 1.26], [3, 2.05], [2, 4.12]], propanol: [[6, 1.22], [1, 4.04]] };
+  for (const [sample, g] of Object.entries(GROUPS)) for (const magnet of [20, 60, 400, 1000]) for (const key of [21, 60, 96]) {
+    const s = model.keySystem(key, P({ sample, tunes: 'receiver', magnet })), f = keyFreq(key), lo = Math.min(...g.map((x) => x[1]));
+    assert.ok(s.ok && Math.abs(s.f0 - magnet * 1e6) < 1 && Math.abs(s.B0 - magnet / 42.577478518) < 1e-6 && Math.abs(s.fAnchor - f) < 1e-9, `${sample} ${magnet} ${key}: ${s.f0} ${s.B0} ${s.fAnchor}`);
+    const N = g.reduce((a, [n]) => a + n, 0), mean = f + g.reduce((a, [n, d]) => a + (n / N) * (d - lo) * magnet, 0);
+    const got = s.lines.reduce((a, l) => a + l.intensity * l.f, 0);
+    assert.ok(Math.abs(got - mean) < 1e-6 * magnet, `${sample} at ${magnet} MHz on ${key}: mean ${got} against ${mean}`);
+    if (magnet >= 400) for (const [n, d] of g) { // first order: each group's own lines average to its shift
+      const own = near(s.lines, f + (d - lo) * magnet, 25), at = own.reduce((a, l) => a + l.intensity * l.f, 0) / sum(own);
+      assert.ok(Math.abs(sum(own) - n / N) < 0.02 && Math.abs(at - (f + (d - lo) * magnet)) < 0.3, `${sample} ${d} ppm: ${at}, ${sum(own)}`);
+    }
+  }
+});
+test('the magnet alone shapes the spectrum: at the strength the key would have chosen, the receiver\'s lines are the same ones', () => {
+  for (const key of [33, 60, 81]) {
+    const a = model.keySystem(key, P()), b = model.keySystem(key, P({ tunes: 'receiver', magnet: a.f0 / 1e6 }));
+    assert.equal(a.lines.length, b.lines.length);
+    a.lines.forEach((l, i) => assert.ok(Math.abs(l.f - b.lines[i].f) < 1e-6 && Math.abs(l.intensity - b.lines[i].intensity) < 1e-9, `${key}, line ${i}: ${l.f} ${b.lines[i].f}`));
+  }
+});
 
 console.log('engine');
 test('a note sounds on its key (water, within 0.2 ¢), and follows the keyboard\'s tuning: A = 415 Hz, ¼-comma meantone (E4 −3.42 ¢, C4 +10.26 ¢)', () => {
@@ -187,6 +217,22 @@ test('a molecule is a chord: ethanol\'s CH₂ and OH sound at 3.44/1.06 and 4.63
     const a = tone(x, f * r, 1200, 1200 + 32768), off = tone(x, f * r + 30, 1200, 1200 + 32768); // (30 Hz off: past the multiplets)
     assert.ok(a > 10 * off, `${r.toFixed(3)}: ${a} against ${off}`);
   }
+});
+test('with one magnet, the chord keeps its hertz and not its ratios (ethanol at 200 MHz: +476 and +714 Hz on A2 and on A5), in tune with the keyboard, and a fade is as long on every key', () => {
+  const o = P({ tunes: 'receiver', magnet: 200, shim: 0.5, t2: 5, t1: 5 });
+  for (const key of [45, 81]) for (const q of [{}, { pitch: 415 }]) {
+    const p = { ...o, ...q }, x = note(key, p, 1).L, f = tunedFreq(p, key);
+    for (const d of [0, 2.38, 3.57]) {
+      const a = tone(x, f + d * 200, 1200, 1200 + 32768), off = tone(x, f + d * 200 + 30, 1200, 1200 + 32768);
+      assert.ok(a > 10 * off, `${key} +${d * 200} Hz: ${a} against ${off}`);
+    }
+  }
+  const e = new NmrEngine(FS), later = { ...o, sample: 'water', pitch: 415, shim: 0.2 }; // the key's spins are kept from strike to strike, but not past a new tuning
+  play({ ...later, pitch: 440 }, [{ at: 0, on: 69 }, { at: 0.02, off: 69 }], 0.1, { engine: e });
+  const x = play(later, [{ at: 0.02, on: 69 }], 1.2, { engine: e }).L;
+  assert.ok(Math.abs(cents(peak(x, 415, 3600, 3600 + 49152), 415)) < 0.2, 'a new pitch is heard on the next strike');
+  const w = P({ sample: 'water', tunes: 'receiver', magnet: 400, shim: 20, t2: 5, t1: 10, acquire: 'ring' }), want = Math.exp(-0.1 / 5 - Math.PI * 20e-9 * 400e6 * 0.1);
+  for (const key of [33, 69, 105]) { const r = note(key, w, 0.3), got = envAt(r, 0.15) / envAt(r, 0.05); assert.ok(Math.abs(got / want - 1) < 0.03, `${key}: ${got.toFixed(4)} vs ${want.toFixed(4)}`); }
 });
 test('the fade: water\'s note falls as e^(−t/T₂ − πΔν t), Δν the shim\'s share of the Larmor frequency', () => {
   const shim = 10, t2 = 2, key = 60, o = P({ sample: 'water', shim, t2, t1: 10, acquire: 'ring' });
@@ -215,21 +261,61 @@ test('an echo train (CPMG): with the pedal held, π pulses every echo time bring
     t = 2 * (first + (n - 1) * sp) - t;
     const got = peakEnv(r, t) / start, want = Math.exp(-t / t2);
     assert.ok(Math.abs(got / want - 1) < 0.04, `echo ${n} at ${t.toFixed(2)} s: ${got.toFixed(4)} vs ${want.toFixed(4)}`);
+    // Meiboom and Gill's phase: at its top each echo stands as the note began, real and positive
+    const i = Math.round(t * FS);
+    assert.ok(r.L[i] > 0.95 * Math.hypot(r.L[i], r.R[i]), `echo ${n}'s sign: ${r.L[i].toFixed(4)}, ${r.R[i].toFixed(4)}`);
   }
   assert.ok(r.e.pulses >= 5);
 });
-test('the receiver is blanked for each π pulse, as a spectrometer\'s is: it closes over 1 ms, the pulse fires, and it opens as the probe rings down; heard open, the pulse would click, turning the real channel over (M_x → −M_x) at once', () => {
+test('the receiver is blanked for each π pulse, as a spectrometer\'s is: it closes over 1 ms, the pulse fires, and it opens as the probe rings down; heard open, the pulse would click, turning the imaginary channel over at once', () => {
   const tau = onBlock(0.3), r = play(P({ sample: 'water', shim: 1, t2: 3, t1: 3 }), [{ at: 0, on: 69, vel: 1 }, { at: tau, pedal: true }], 0.4);
   const at = Math.round(r.e.pulsedAt * FS), before = envAt(r, tau - 0.005);
   assert.ok(Math.hypot(r.L[at], r.R[at]) < 1e-3 * before, `shut at the pulse: ${Math.hypot(r.L[at], r.R[at]) / before}`);
   assert.ok(envAt(r, r.e.pulsedAt + 0.004) > 0.95 * before, 'and open again 3 ms after');
   // no click: the third difference around the pulse stays under 1 % of the signal (a jump of the
-  // real channel from M_x to −M_x would be up to twice it)
+  // imaginary channel to its negative would be up to twice it)
   const d3 = (x, a, b) => { let m = 0; for (let i = a; i < b; i++) m = Math.max(m, Math.abs(x[i] - 3 * x[i - 1] + 3 * x[i - 2] - x[i - 3])); return m; };
   for (const [ch, x] of [['real', r.L], ['imaginary', r.R]]) {
     const near = d3(x, at - 240, at + 240);
     assert.ok(near < 0.01 * before, `${ch}: ${(near / before).toFixed(4)} of the signal`);
   }
+});
+test('the Receiver view draws what is heard: a frame\'s signal is the sound\'s tones, measured at that moment, couplings\' beat, fade, echoes and all, at every Quality; past four keys the frames come in parts', () => {
+  // the size of the tone at f in L + iR at time t, through a Hann window reaching w either side, as a share of a full note
+  const size = ({ L, R }, f, t, w) => {
+    let re = 0, im = 0, sum = 0;
+    for (let i = Math.ceil((t - w) * FS); i < (t + w) * FS; i++) {
+      const h = 0.5 + 0.5 * Math.cos((Math.PI * (i / FS - t)) / w), a = TAU * f * (i / FS - t);
+      re += h * (L[i] * Math.cos(a) + R[i] * Math.sin(a)); im += h * (R[i] * Math.cos(a) - L[i] * Math.sin(a)); sum += h;
+    }
+    return Math.hypot(re, im) / sum / 0.25;
+  };
+  // [sample, key, π pulse at, window (s: short beside a beat, long enough to part the tones), the tones (ppm), Quality];
+  // C2 is so weak a magnet that the CH₃ and OH of ethanol in chloroform (1.25 and 1.32 ppm) are 4 Hz apart: one tone
+  for (const [sample, key, pulse, w, tones, quality] of [
+    ['ethanol', 60, 0, 0.006, [1.06, 3.44, 4.63]], ['ethanol', 72, 0.2, 0.004, [1.06, 3.44, 4.63]], ['ethanol', 72, 0.2, 0.004, [1.06, 3.44, 4.63], 'low'],
+    ['ethylAcetate', 72, 0.15, 0.006, [1.26, 2.05, 4.12]], ['propanol', 72, 0.13, 0.004, [1.22, 4.04]], ['water', 60, 0.2, 0.006, [4.79]],
+    ['ethanolFast', 36, 0.2, 0.008, [1.2675, 3.72]],
+  ]) {
+    const o = P({ sample, shim: 4, t2: 3, t1: 3, acquire: 'ring' }), e = new NmrEngine(FS), frames = [];
+    e.post = (m) => { if (m.type === 'frame') frames.push(...m.voices); };
+    const tau = onBlock(pulse), r = play(o, [{ at: 0, on: key }, ...(pulse ? [{ at: tau, pedal: true }] : [])], 1, { quality, engine: e });
+    const f0 = keyFreq(key) / (Math.min(...model.sample(sample).groups.map((g) => g.ppm)) * 1e-6);
+    let n = 0, least = 1;
+    for (const v of frames) {
+      if (v.age < w + 0.003 || v.age > 0.95 || (pulse && Math.abs(v.age - e.pulsedAt) < w + 0.003)) continue; // (the receiver shut or opening)
+      const want = tones.reduce((s, ppm) => s + size(r, ppm * 1e-6 * f0, v.age, w), 0);
+      assert.ok(Math.abs(v.heard - want) < 0.01, `${sample} ${key} ${quality ?? ''} at ${v.age.toFixed(3)} s: drawn ${v.heard.toFixed(3)}, heard ${want.toFixed(3)}`);
+      n++; least = Math.min(least, want / v.bound);
+    }
+    assert.ok(n > 20, `${n} frames`);
+    if (sample === 'ethanol') assert.ok(least < 0.1, `the test should see the couplings empty the note: ${least}`);
+  }
+  const e = new NmrEngine(FS), keys = [48, 50, 52, 53, 55, 57], got = [];
+  e.post = (m) => { if (m.type === 'frame') got.push(m); };
+  play(P(), keys.map((on) => ({ at: 0, on })), 0.02, { engine: e });
+  assert.deepEqual(got.slice(-2).map((m) => m.from), [0, 4]);
+  assert.deepEqual(got.slice(-2).flatMap((m) => m.voices.map((v) => v.key)).sort((a, b) => a - b), keys);
 });
 test('Press: the spins held. A firm press drives the shims against a held key\'s spread, unwinding the phase it gave its spins (a gradient echo, with no π pulse) and holding them so: the note comes back and fades by T₂ alone; a lighter press, less; a resting finger, nothing', () => {
   const o = P({ sample: 'water', shim: 400, t2: 1, t1: 5, acquire: 'ring', noise: -120 });

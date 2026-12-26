@@ -15,22 +15,33 @@ constexpr double BEND_T = 0.02;    // s: a note's own bend glides as the instrum
 constexpr double LAND = 0.012;     // s: the finger's force comes and goes this fast
 constexpr double T_TURN = 0.08;    // s: the finger turns round at a stroke's end
 constexpr double T_RETURN = 0.15;  // s: lifted, back to the rod's far end
+constexpr double T_STOP = 0.05;    // s: a finger that stops on the glass slows to rest in this
+// a fingertip's shear against the glass (Wiertlewski & Hayward 2012): a spring, N/m, and a dashpot, N·s/m, which a rod
+// held by a resting finger shakes
+constexpr double PAD_K = 2000, PAD_R = 3;
+constexpr double T_LEAVE = 0.06;   // s: … easily, so that the flesh it has sheared does not pluck the rod
+constexpr double T_STILL = 0.3;    // s: … and holds the rod still until this long after its key came up, then lifts
 // A finger lands firmly, LAND_PRESS more than it holds, and eases off over T_EASE: a quick start
 // without the flat, pressed tone of holding that hard (our choice, after players' strokes). The
 // extra is at most LAND_PRESS × LAND_FIRM thresholds: a finger already pressing hard lands no harder
 // (else it drags the rod far and lets it go with a clunk)
 constexpr double LAND_PRESS = 2, T_EASE = 0.25, LAND_FIRM = 10;
 constexpr double C_AIR = 343, RHO_AIR = 1.2;
-// The radiators: a cone of radius a radiates as a piston, its pressure ∝ v·s/(s + c/a); past its
-// breakup it no longer moves as one. Our estimates for the Baschets' big and small fibreglass
-// cones, and the bar's own end face (heard with every choice of radiator).
-constexpr double BIG_A = 0.35, BIG_BREAK = 900, SMALL_A = 0.15, SMALL_BREAK = 2200, BARE_A = 0.03;
+// The radiators: cones of radius a, open behind, as the flame is. A piston's pressure is ∝ v·s/(s + c/a),
+// falling 6 dB an octave below ka = 1; and there the air that each pushes in front goes round to its
+// back, a second such factor: 12 dB an octave in all, a dipole's fall. Past its breakup it no longer
+// moves as one. The sizes are our estimates: the big cone about a metre across, as in the photograph in
+// Gautier et al. 2010 (their Fig. 2), the small one 40 cm; and the bar's own end face (heard with every
+// choice of radiator), with the bar behind it, a plain piston.
+constexpr double BIG_A = 0.5, BIG_BREAK = 900, SMALL_A = 0.2, SMALL_BREAK = 2200, BARE_A = 0.03;
 // The flame: a 1 mm steel sheet bolted to the collector. Below its breakup it moves as one, a plate
 // of radius FLAME_A; its bending modes, base-driven, each move a share FLAME_W of it. Their losses
 // (our estimate, widened so 64 stand in for the sheet's hundreds) and its coincidence.
-constexpr double FLAME_A = 0.25, FLAME_BREAK = 500, FLAME_ETA = 0.01, FLAME_W = 0.08, FLAME_COINCIDENCE = 11700;
+constexpr double FLAME_A = 0.4, FLAME_BREAK = 500, FLAME_ETA = 0.01, FLAME_W = 0.08, FLAME_COINCIDENCE = 11700;
 constexpr double SWAY_SHIFT = 0.05; // a whisker's stretching modes move ±5 % at full sway (our choice)
-constexpr double OUT_CONE = 0.126, OUT_FLAME = 0.126, OUT_BARE = 0.168;
+// How loud each is heard for the same motion (set so that the keyboard is even; the big cone, which
+// moves more air, stands out a little from the small one)
+constexpr double OUT_BIG = 0.16, OUT_SMALL = 0.112, OUT_FLAME = 0.112, OUT_BARE = 0.15;
 // The Quality: modes a stem plays, rods sounding at once before the quietest one nobody strokes is
 // let go, the whiskers' modes, and the rod speed under which an untouched rod stops (the flame, one
 // for the whole instrument, keeps all its modes: fewer would move a note's level)
@@ -41,10 +52,10 @@ constexpr double QUIET[3] = {1e-6, 3e-6, 1e-5};
 // the order the whiskers come in as their number grows: spread over the lengths
 constexpr int ORDER[WHISKERS] = {0, 12, 6, 18, 3, 15, 9, 21, 1, 13, 7, 19, 4, 16, 10, 22, 2, 14, 8, 20, 5, 17, 11, 23};
 
-double CristalEngine::Piston::run(double x) { // first-order high-pass at c/a, then the breakup
-  const double y = al * (y1 + x - x1);
-  x1 = x; y1 = y;
-  return breakup.run(y);
+double CristalEngine::Piston::run(double x) { // a first-order high-pass at c/a, twice if it is open behind, then the breakup
+  const double y = al * (y1 + x - x1), z = open ? al * (y2 + y - y1) : y;
+  x1 = x; y1 = y; y2 = z;
+  return breakup.run(z);
 }
 
 static double lcg(int32_t &r) { r = (int32_t)((uint32_t)r * 1664525u + 1013904223u); return r / 2147483648.0; }
@@ -65,7 +76,8 @@ CristalEngine::CristalEngine(double fs)
     p.al = 1 / (1 + (C_AIR / a) * k);
     p.breakup.set(Biquad::lp, brk, 0.8, fs);
   };
-  piston(bigCone, BIG_A, BIG_BREAK); piston(smallCone, SMALL_A, SMALL_BREAK); piston(bare, BARE_A, 12000); piston(plate, FLAME_A, FLAME_BREAK);
+  piston(bigCone, BIG_A, BIG_BREAK); piston(smallCone, SMALL_A, SMALL_BREAK); piston(bare, BARE_A, 12000); bare.open = false;
+  piston(plate, FLAME_A, FLAME_BREAK);
   // The flame's bending modes: a tall sheet has one every ~10 Hz; these stand for them, drawn at
   // random (seeded) with the sheet's even density across the band, each moving a random share of
   // the sheet, weighted by its radiation efficiency below coincidence (∝ √(f/fc), so its pressure
@@ -127,8 +139,8 @@ void CristalEngine::build(Voice &v, const Stem &s, uint64_t ver) {
   for (int j = keep; j < MODES; j++) v.q[j] = v.q1[j] = 0;
   v.s = s; v.N = N; v.version = ver; v.built = true;
   double Y = 0;
-  for (int i = 0; i < N; i++) {
-    const Mode &m = s.modes[i];
+  for (int i = 0; i < N; i++) { // (the note's mode first)
+    const Mode &m = s.modes[s.rank[i]];
     const ModeCoeffs c = modeCoeffs(std::min(m.f * v.bent, 0.45 * fs), m.zeta * TAU * m.f, fs);
     v.a1[i] = c.a1; v.a2[i] = c.a2; v.b[i] = c.b; v.tip[i] = m.tip; v.col[i] = m.col;
     Y += m.tip * m.tip * c.b;
@@ -162,22 +174,26 @@ void CristalEngine::noteOn(int key, double velocity) {
       if (q) q->dead = true;
     }
   }
-  v->touch = true; v->vel = velocity; v->lamOff = 0; v->hold.start();
+  v->touch = true; v->vel = velocity; v->lamOff = 0; v->still = v->pad = 0; v->stopped = false; v->hold.start();
   v->phase = 0; v->pos = 0; v->dir = 1; v->t = 0; v->firm = LAND_PRESS; // a new stroke, from the rod's far end, landing firmly
   focus = key;
 }
 
 // Lift: how fast the wet fingers leave the rods: a slow lift drags them off (over up to four times
-// the usual), quieting the rods as they go; a fast one leaves them ringing.
+// the usual), quieting the rods as they go; a fast one leaves them ringing. With Letting go on the
+// glass, the finger first stops there and holds the rod still.
 void CristalEngine::noteOff(int key, double velocity) {
   const double s = liftScale(velocity), lamOff = s == 1 ? 0 : 1 - std::exp(-k / (LAND * s * s));
-  for (int i = 0; i < count; i++) if (voices[i]->key == key) { voices[i]->touch = false; voices[i]->lamOff = lamOff; }
+  const bool stop = (int)P[p::letgo] == letgo_::stop;
+  for (int i = 0; i < count; i++) if (voices[i]->key == key && voices[i]->touch) { voices[i]->touch = false; voices[i]->lamOff = lamOff; voices[i]->stopped = stop; voices[i]->still = stop ? T_STILL : 0; }
 }
 
 void CristalEngine::allNotesOff() { count = 0; }
 
-// The finger's stroke speed: the slider (or this note's MPE slide), scaled 0.4–1.4× by velocity.
-double CristalEngine::speedOf(const Voice &v) const { return expr.slideOr(v.key, P[p::stroke]) * (0.4 + v.hold.vel(v.vel, v.after)); }
+// The finger's stroke speed: the slider (or this note's MPE slide) at velocity 0.6, and ten times as
+// fast for a velocity 1 higher: at the default 10 cm/s, 5 cm/s at 0.3 and 20 cm/s at 0.9, the soft and
+// the strong strokes Couineaux et al. (2025) measured.
+double CristalEngine::speedOf(const Voice &v) const { return expr.slideOr(v.key, P[p::stroke]) * std::pow(10, v.hold.vel(v.vel, v.after) - 0.6); }
 
 // Normal force (N): the key's regulated threshold, scaled to the stroke's speed as the threshold
 // scales, × the slider × aftertouch.
@@ -200,14 +216,14 @@ void CristalEngine::run(float *L, float *R, int n) {
     if (auto d = stems.get(v.key, version)) build(v, *d.data, version);
   }
   const int mode = (int)P[p::strokes]; // 0 back and forth, 1 toward you, 2 endless
-  const double lam = 1 - std::exp(-k / LAND), fsd = fs;
+  const double lam = 1 - std::exp(-k / LAND), leave = 1 - std::exp(-k / T_LEAVE), fsd = fs;
   const double mus = fr.mus, mud = fr.mud, v0 = fr.v0, noise = fr.noise;
   for (int vi = 0; vi < count; vi++) {
     Voice &v = *voices[vi];
     if (v.dead || !v.built) continue;
     if (const double to = expr.bendOf(v.key); v.bent != to) { // Glide: a finger on the rod's tip
       v.bent = glideTo(v.bent, to, n * k, BEND_T);
-      for (int i = 0; i < v.N; i++) { const Mode &m = v.s.modes[i]; const ModeCoeffs c = modeCoeffs(std::min(m.f * v.bent, 0.45 * fs), m.zeta * TAU * m.f, fs); v.a1[i] = c.a1; v.a2[i] = c.a2; }
+      for (int i = 0; i < v.N; i++) { const Mode &m = v.s.modes[v.s.rank[i]]; const ModeCoeffs c = modeCoeffs(std::min(m.f * v.bent, 0.45 * fs), m.zeta * TAU * m.f, fs); v.a1[i] = c.a1; v.a2[i] = c.a2; }
     }
     const int NM = v.N;
     double *q = v.q.data(), *q1 = v.q1.data();
@@ -234,8 +250,13 @@ void CristalEngine::run(float *L, float *R, int n) {
         v.t += k; on = false;
         if (v.t >= T_RETURN) { v.phase = 0; v.pos = 0; v.firm = LAND_PRESS; }
       }
+      if (v.stopped) { // let go of, stopping on the glass (or, from the air, landing there at rest), then lifting
+        uf = v.phase == 2 ? 0 : uf * std::max(0.0, 1 - (T_STILL - v.still) / T_STOP);
+        on = v.still > 0;
+        v.still = std::max(0.0, v.still - k);
+      }
       v.firm *= ease;
-      v.Nn += ((on ? Nhold + Nfirm * v.firm : 0) - v.Nn) * (!v.touch && v.lamOff ? v.lamOff : lam);
+      v.Nn += ((on ? Nhold + Nfirm * v.firm : 0) - v.Nn) * (v.stopped && !on ? leave : !v.touch && v.lamOff ? v.lamOff : lam);
       if (!on && v.Nn < 1e-6 * v.Nreg) v.Nn = 0;
       const double Nf = v.Nn;
       // the modes, free; the rod's velocity without friction this sample
@@ -247,13 +268,16 @@ void CristalEngine::run(float *L, float *R, int n) {
         v.nz += (noise * 1.7 * lcg(rng) - v.nz) * gr; // fingerprint ridges: friction noise, smoothed over a ridge's passage
         const double z = 1 + v.nz, ms = mus * z, md = mud * z;
         const double s0 = vfree - uf, c = Y * Nf;
-        if (std::fabs(s0) <= c * ms) { F = -s0 / Y; v.stick = true; }
+        const double hold = PAD_K * k + PAD_R, pad = v.stopped ? -(PAD_K * v.pad + hold * s0) / (1 + Y * hold) : 0;
+        if (v.stopped && std::fabs(pad) <= ms * Nf) { F = pad; v.stick = true; } // held: the glass shakes the flesh
+        else if (std::fabs(s0) <= c * ms) { F = -s0 / Y; v.stick = true; }
         else { // slip at u = |Δv| solving u = |s0| − c μ(u): u² + (V0 − |s0| + c μd) u − V0 (|s0| − c μs) = 0
           const double a = std::fabs(s0), B = v0 - a + c * md;
           const double u = 0.5 * (-B + std::sqrt(B * B + 4 * v0 * (a - c * ms)));
           F = -(s0 > 0 ? 1 : -1) * Nf * (md + (ms - md) / (1 + u / v0));
           v.stick = false;
         }
+        if (v.stopped) v.pad = (v.pad * PAD_R - F * k) / hold; // K x + R dx/dt = −F
       } else v.stick = false;
       double vr = 0, vc = 0;
       for (int j = 0; j < NM; j++) {
@@ -329,7 +353,7 @@ void CristalEngine::radiate(float *L, float *R, int n) {
     D = 0.5 * (vA + vB);
     wo = Fw;
     const double DA = vA, DB = vB, Dt = D;
-    const double big = bigCone.run(DA), small = smallCone.run(DB), face = bare.run(Dt);
+    const double big = OUT_BIG * bigCone.run(DA), small = OUT_SMALL * smallCone.run(DB), face = bare.run(Dt);
     // the flame: each bending mode driven by the bar's acceleration, q̈ + 2σq̇ + ω²q = −a, its
     // velocity q̇ on top of the sheet's own motion (all of it, below the breakup)
     const double aD = (Dt - lastD) * fs;
@@ -344,7 +368,7 @@ void CristalEngine::radiate(float *L, float *R, int n) {
     fl = plate.run(Dt) + fl * fs;
     const double rc = RHO_AIR * C_AIR;
     double l = 0, r = 0;
-    if (rad == 0 || rad == 1) { l += OUT_CONE * rc * (0.9 * big + 0.35 * small); r += OUT_CONE * rc * (0.35 * big + 0.9 * small); }
+    if (rad == 0 || rad == 1) { l += rc * (0.9 * big + 0.35 * small); r += rc * (0.35 * big + 0.9 * small); }
     if (rad == 0 || rad == 2) { l += OUT_FLAME * rc * fl * 0.55; r += OUT_FLAME * rc * fl * 0.8; }
     l += OUT_BARE * rc * face; r += OUT_BARE * rc * face; // the bar's own end face, always there
     L[i] = (float)(L[i] + l);
@@ -377,7 +401,7 @@ void CristalEngine::report() {
   }
   m.type = msg::state; m.count = 11;
   double amp = 0;
-  if (v && v->built) amp = v->q[v->s.main] * v->tip[v->s.main];
+  if (v && v->built) amp = v->q[0] * v->tip[0];
   const double s[11] = {v ? v->pos : 0, v ? v->uf : 0, v ? v->Nn : 0, v && v->touch ? 1.0 : 0.0, v && v->stick ? 1.0 : 0.0, amp,
                         v ? v->s.f0 : 0, v ? v->s.len : 0, v ? v->s.height : 0, v ? v->s.weight : 0, v ? (double)v->phase : 0};
   for (int q = 0; q < 11; q++) m.values[q] = (float)s[q];

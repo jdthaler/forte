@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'cristal',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'The Baschets’ cristal',
+    'Glass choir in a cathedral: no finger lifts',
+    'Glass bass: down to A0 on the cones',
+    'Slow strokes: soft and pure',
+    'Fast strokes: loud',
+    'The bare collector: no radiators, no whiskers',
+    'The flame alone',
+    'Pressing too hard: the note sinks three semitones',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [36, 84], param: 'fullRange' }, // C2–C6, the cristal's four octaves, until Full range opens the rest
@@ -30,6 +40,8 @@ export const INSTRUMENT = {
   aftertouch: 'the wet fingers press harder on the rods, up to twice', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ press: P.press * (1 + x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the wet fingers leave the rods: a slow lift drags them off, the rods singing on a moment; a fast one leaves them ringing free', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['strokes', 'radiator', 'press', 'stroke', 'wet'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['height', 'loss', 'whiskers', 'sway'], // those Basic adds
   faders: ['wet', 'height', 'sway', 'press', 'stroke'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/cristal), built as WebAssembly
   wasm: { name: 'CristalWasmEngine', module: new URL('./cristal-wasm.js', import.meta.url).href, binary: new URL('../wasm/cristal.wasm', import.meta.url).href },

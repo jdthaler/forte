@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './saw-instrument.js';
@@ -53,10 +54,12 @@ function update() {
     rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (the steel and the air alone: ${fmtT(t60(plan.sigma[0] - plan.leak[0]))}; leaking to the hands: ${plan.leak[0] > 1e-9 ? fmtT(t60(plan.leak[0])) : 'never'})`]);
   } else {
     rows.push(['the trap', 'none: a J never turns over, so the note’s waves run out to the hands']);
-    rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (Q ≈ ${model.Q_J}, as Shankar, Bryde and Mahadevan measured a J)`]);
+    rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (Q ${model.Q_J}, from Shankar, Bryde and Mahadevan’s struck J)`]);
   }
+  // the force at which this blade's own mode starts to grow (the pressure's unit is a blade's ringing 2.5 s or less)
+  const needs = (plan.threshold * plan.mass[0] * plan.sigma[0]) / (plan.massS * plan.sigmaS);
   rows.push(P.excite === 'bow'
-    ? ['bow', `speaks above ${(1000 * plan.threshold).toFixed(0)} mN on the edge at ${(P.speed * 100).toFixed(0)} cm/s; pressing ${P.force.toFixed(1)}× that`]
+    ? ['bow', `speaks above ${(1000 * needs).toFixed(0)} mN on the edge at ${(P.speed * 100).toFixed(0)} cm/s; pressing ${(1000 * P.force * plan.threshold).toFixed(0)} mN`]
     : ['mallet', `${P.contact.toFixed(1)} ms of felt on the steel: it reaches up to about ${fmtHz(1 / (0.001 * P.contact))}`]);
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   $('#trap-read').textContent = `${noteName(focus)}${isS() ? `: ε ${plan.eps2.toFixed(2)}` : ': a J, no trap'}`;
@@ -155,22 +158,25 @@ animate((t) => {
     const xi = x0 + zs * (x1 - x0);
     ctx.strokeStyle = css('--accent'); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xi, yc - half(zs) - 4); ctx.lineTo(xi, yc + half(zs) + 4); ctx.stroke(); ctx.setLineDash([]);
   }
-  const readout = s ? `${fmtHz(s.f)}${P.excite === 'bow' && s.N > 0 ? ` · bow ${(1000 * s.N).toFixed(0)} mN, sticking ${(100 * s.sticks).toFixed(0)} %` : ''}` : '';
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: 'bent like an S, from the side', advanced: 'side, bend ×4' }, x0, 12, quiet);
+  say(ctx, { basic: isS() ? 'the sound stays in the flat spot' : 'no flat spot: the sound leaks away', advanced: isS() ? 'top, dashed: inflection' : 'top, no inflection' }, x0, h - 4, quiet);
+  scaleBar(ctx, w - 100, h - 6, 100 / sc, 'cm', { want: 80 });
+  say(ctx, { basic: P.excite === 'bow' ? 'bow' : 'mallet', advanced: P.excite === 'bow' ? 'bow' : 'mallet' }, bx + 12, by - 12, { color: css('--accent-2') });
+  const readout = s ? `${fmtHz(s.f)}${P.excite === 'bow' && s.N > 0 ? ` · ${(1000 * s.N).toFixed(0)} mN, ${(100 * s.sticks).toFixed(0)} % stuck` : ''}` : '';
   $('#saw-read').textContent = readout;
 }, $('#saw'));
 
+const trapTools = viewTools($('#trap'), { to: { label: 'Up to', options: { x2: '2 f', x6: '6 f' } } });
 // The trap: the band edge along the blade, the note, and the mode in the dip.
 animate(() => {
   const cv = $('#trap');
   if (!visible(cv) || !plan) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
-  const f = plan.fm[0], L = model.LEN * plan.lambda, x0 = 40, x1 = w - 8, y0 = 8, y1 = h - 18;
-  const top = 2.2 * f, X = (z) => x0 + z * (x1 - x0), Yf = (v) => y1 - (Math.min(v, top) / top) * (y1 - y0);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right';
-  for (const v of [0, f, 2 * f]) { ctx.beginPath(); ctx.moveTo(x0, Yf(v)); ctx.lineTo(x1, Yf(v)); ctx.stroke(); ctx.fillText(fmtHz(v), x0 - 3, Yf(v) + 3); }
-  ctx.textAlign = 'center';
-  ctx.fillText('handle', X(model.GRIP_HEEL), h - 4); ctx.fillText('tip', X(model.GRIP_TIP), h - 4);
+  const f = plan.fm[0], L = model.LEN * plan.lambda, top = (viewLevel() === 2 && trapTools.to === 'x6' ? 6.2 : 2.2) * f;
+  const F = frame(ctx, w, h, { x: { lo: 0, hi: 100 * L, name: 'along the blade, from the handle', short: 'along the blade', unit: 'cm', words: ['handle', 'tip'] }, y: { lo: 0, hi: top, name: 'frequency', unit: 'Hz', words: ['low', 'high'] } });
+  const { l: x0, r: x1, t: y0, b: y1 } = F.box, X = (z) => x0 + z * (x1 - x0), Yf = (v) => F.Y(Math.min(v, top));
   // the band edge of the note's shape across the blade
   const N = 160, edge = [];
   for (let i = 0; i <= N; i++) {
@@ -194,6 +200,9 @@ animate(() => {
     ctx.lineTo(X(z), Yf(f) - amp * g);
   }
   ctx.lineTo(X(1), Yf(f)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  say(ctx, { basic: 'the note', advanced: `note, ${fmtHz(f)}` }, X(model.GRIP_HEEL) + 6, Yf(f) + 13, { color: css('--accent') });
+  say(ctx, { basic: 'no wave of this note can go here', advanced: 'band edge above the note: evanescent' }, X(model.GRIP_HEEL) + 6, y0 + 12, { color: css('--muted') });
+  F.read(({ x, y }) => `${number(x, 1)} cm · ${number(y, 0)} Hz`);
 }, $('#trap'));
 
 update();

@@ -43,7 +43,7 @@ struct HornDesign {
   int keyLo, keyHi;         // its compass: beyond it, the same horn bigger or smaller by octaves
   double lipMass, lipArea, lipWidth; // the lips at fTune: moving mass (kg), area the mouth pushes on (m²), width (m)
   double habit;             // cents the player sets the slide (or the valves' slides) long by: lips play above the bore's peak
-  double lipCents;          // the lips' tuning against the trombone's (LIP_CENTS): where this horn's notes speak cleanest
+  double lipCents;          // how much tighter than LIP_CENTS its lips are set (cents), so that every note starts on its own partial
 };
 const HornDesign &hornDesign(int horn);
 
@@ -119,8 +119,11 @@ double regulation(int horn, int key);
 
 // The lips for a note at f on partial n of the horn at size `scale`, `cents` tighter than usual,
 // with Q q: moving mass (kg), stiffness (N/m), the area the pressure pushes (m²), width (m) and
-// opening at rest (m), and r their damping (N s/m).
-struct Lips { double m, k, S, w, H0; };
+// opening at rest (m), and r their damping (N s/m). Pressed together (y < 0) the lips push back
+// with a further SHUT × k and are squashed, which takes far more out of them: squeezed by as much as
+// they stand open at rest, their Q is Q_SHUT and their damping rShut (Adachi & Sato 1996, Table I).
+constexpr double SHUT = 3, Q_SHUT = 0.5;
+struct Lips { double m, k, S, w, H0, rShut; };
 Lips lipsFor(int horn, double f, double scale, int partial, double cents, double q, double &r);
 
 // Blowing pressure (Pa) for a velocity 0..1 at frequency f, × breath.

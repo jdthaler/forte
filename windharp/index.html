@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/paper.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="windharp">
+<body data-instrument="windharp" data-theme="paper">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,32 +58,33 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Lock-in map">
-          <div class="card-head"><h2>Lock-in map of <b id="map-key">C4</b></h2><span class="muted" id="map-read">play a key</span></div>
+          <div class="card-head"><h2>Lock-in map of <b id="map-key">C4</b></h2><span class="plain-line">where the wind makes the string sing</span><span class="muted" id="map-read">play a key</span></div>
           <canvas id="map"></canvas>
           <div class="legend"><span><i class="l-band"></i>unstable band (linear)</span><span><i class="l-hyst"></i>locked branch reaches (balance)</span><span><i class="l-st"></i>Strouhal frequency</span><span><i class="l-op"></i>the wind now</span></div>
-          <div class="caption">Frequency against wind speed for one string. The curve is its Strouhal frequency St·U/D; the horizontal lines are its harmonics. Where the curve crosses a harmonic, the dark band is where the linear analysis finds the string and its wake unstable together (lock-in); the pale extension is how far a string already locked holds on (hysteresis). The dot is the wind now, with its gusts trailing. Drag the ring along the axis to change the wind.</div>
+          <div class="legend plain"><span><i class="l-band"></i>the string sings here</span><span><i class="l-hyst"></i>once started, it keeps singing</span><span><i class="l-st"></i>the pitch the wind makes by itself</span><span><i class="l-op"></i>the wind now</span></div>
+          <div class="caption">Frequency against wind speed for one key’s strings. The curves are their Strouhal frequencies St·U/D, a thicker string’s lower, the brightest the string cut for 4 m/s; the horizontal lines are the harmonics they share, with the nearest note. Where a curve crosses a harmonic, the dark band is where the linear analysis finds that string and its wake unstable together (lock-in); the pale extension is how far a string already locked holds on (hysteresis). Side by side, the strings’ bands carry the note as the wind changes. The dots are the wind now, one for each string, with its gusts trailing. Drag the ring along the axis to change the wind.</div>
+          <div class="details">
+            <h3>The strings of <b id="tab-key">C4</b> <span class="muted" id="tab-read"></span></h3>
+            <dl class="info" id="info"></dl>
+            <table class="modes" id="bands"></table>
+          </div>
         </div>
         <div class="card" data-perform data-view="Vortex street">
-          <div class="card-head"><h2>The string and its wake, slowed down</h2><span class="muted" id="street-read"></span></div>
+          <div class="card-head"><h2>The string and its wake</h2><span class="plain-line">much slowed down</span><span class="muted" id="street-read"></span></div>
           <canvas id="street"></canvas>
-          <div class="caption">Above: the string from the side, its swing magnified, with the wake at each station (dots: bright when shedding in step with the string). Below: across the string at its liveliest point, the wind blowing left to right, vortices peeling off alternately into a von Kármán street while the string swings across the wind.</div>
+          <div class="caption">The one of the key’s strings that sounds the loudest. Above: the string from the side, its swing magnified, with the wake at each station (dots: bright when shedding in step with the string). Below: across the string at its liveliest point, the wind blowing left to right, vortices peeling off alternately into a von Kármán street while the string swings across the wind.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted" id="spec-read">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spec"></canvas>
-          <div class="caption">The last few seconds of sound, low notes at the bottom. Hops between harmonics show as steps; a gust that loses the lock leaves a gap with the faint aeolian tone sliding with the wind.</div>
+          <div class="caption">The last few seconds of sound, low notes at the bottom. Hops between harmonics show as steps; where no string of a key is locked there is a gap, with the faint aeolian tone sliding with the wind.</div>
         </div>
         <div class="card" data-view="Spectrum">
-          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the string’s modes (yellow), its shedding now (green)</span></div>
+          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the strings’ modes (yellow), their shedding now (green)</span></div>
           <canvas id="spectrum"></canvas>
-          <div class="caption">A singing string sounds the mode its wake has locked onto, often a harmonic rather than the fundamental. The green marker slides with the wind; the string sings while it sits near a yellow one.</div>
-        </div>
-        <div class="card" id="info-card" data-view="The string">
-          <div class="card-head"><h2>The string of <b id="tab-key">C4</b></h2><span class="muted" id="tab-read"></span></div>
-          <dl class="info" id="info"></dl>
-          <table class="modes" id="bands"></table>
+          <div class="caption">A singing string sounds the mode its wake has locked onto, often a harmonic rather than the fundamental. The green markers, one for each of the key’s strings, slide with the wind; a string sings while its own sits near a yellow one.</div>
         </div>
       </div>
     </section>

@@ -1,22 +1,22 @@
 name: native
 
-# The C++ side (native/, docs/PLUGINS.md): the plugins built and validated, and the WebAssembly
-# rebuilt with the pinned Emscripten.
+# The C++ side (native/, docs/PLUGINS.md): the WebAssembly the site plays, rebuilt with the pinned
+# Emscripten, and the engines' own native tests.
 #
-# Two depths. On main and on pull requests (into main, and a release's into live), the plugins
-# are built, unit-tested and validated on Linux alone (main's runs keep the compiler cache warm
-# for the pull requests), so a release's pull request is as quick as any other and the site goes
-# live when it merges (CLAUDE.md). On live, and when started by hand from the Actions tab, they
-# are also built on macOS and Windows, auval checks the Audio Units, and the release archives
-# are packed and tried; the release-plugins workflow publishes live's when its run is green, so
-# the plugins follow the site by the length of this run.
+# The plugins and the Forte app are stashed (docs/ROADMAP.md): no push or pull request builds them.
+# Started by hand from the Actions tab, this workflow still builds, tests and validates them on
+# Linux, macOS and Windows, auval checks the Audio Units, and the release archives are packed and
+# tried; the release-plugins workflow, also by hand, can publish the ones built on live.
 #
-# The Linux-only runs build only what changed: when a green run on the branch or on main has
-# already built and validated the same sources (native/ and the few files outside it the builds
-# read), the plugins and wasm jobs pass at once without building, so their required checks
-# still report. A change to the site or the docs alone builds nothing here, and neither does a
-# release's pull request, which changes only version numbers and adds saved states
-# (.github/scripts/native-sources.sh); live's full run builds and tests those.
+# On pushes and pull requests the plugins (linux) job, whose name main's and live's rules ask for,
+# compiles the engines alone and runs their native tests (each instrument left to ring out, among
+# them, which the WebAssembly's tests in Node leave out).
+#
+# Those runs build only what changed: when a green run on the branch or on main has already built
+# and tested the same sources (native/ and the few files outside it the builds read), the jobs
+# pass at once without building, so their required checks still report. A change to the site or
+# the docs alone builds nothing here, and neither does a release's pull request, which changes
+# only version numbers and adds saved states (.github/scripts/native-sources.sh).
 
 on:
   push:
@@ -36,11 +36,11 @@ jobs:
     name: plugins (${{ matrix.preset }})
     runs-on: ${{ matrix.os }}
     env:
-      FULL: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/live' }}
+      FULL: ${{ github.event_name == 'workflow_dispatch' }} # the plugins and the app, everywhere
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/live')
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch'
           && '[{"os":"ubuntu-24.04","preset":"linux"},{"os":"macos-15","preset":"macos"},{"os":"windows-2022","preset":"windows"}]'
           || '[{"os":"ubuntu-24.04","preset":"linux"}]') }}
     defaults:
@@ -49,12 +49,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # A pull request or a push to main whose plugins' sources (native/, package.json for the Forte
-      # app's version, this workflow) are those a green run on it or on main already built and
-      # validated, version numbers aside, doesn't build them again: the job passes at once, so the
-      # required check still reports. A docs or site change leaves them alone, and so does a
-      # release. The full runs always build.
-      - name: Were these sources built and validated already?
+      # A pull request or a push whose sources (native/, package.json, this workflow) are those a
+      # green run on it or on main already built and tested, version numbers aside, doesn't build
+      # them again: the job passes at once, so the required check still reports. A docs or site
+      # change leaves them alone, and so does a release. The full runs always build.
+      - name: Were these sources built and tested already?
         if: env.FULL != 'true'
         run: echo "PASSED_KEY=passed-plugins-${{ matrix.preset }}-$(.github/scripts/native-sources.sh native package.json .github/workflows/native.yml .github/scripts/native-sources.sh)" >> "$GITHUB_ENV"
       - name: Look for that run
@@ -69,7 +68,7 @@ jobs:
         if: steps.passed.outputs.cache-hit == 'true'
         run: |
           echo SKIP=true >> "$GITHUB_ENV"
-          echo "::notice::A green run already built and validated these sources; not building them again."
+          echo "::notice::A green run already built and tested these sources; not building them again."
 
       # the packages downloaded once a runner image, so a slow mirror costs little
       - name: Which runner image
@@ -82,9 +81,12 @@ jobs:
           path: ${{ env.APT_ARCHIVES }}
           key: ${{ env.APT_KEY }}
           restore-keys: apt-plugins-
-      - name: Linux packages (the standalone's audio and MIDI, the window and its web view)
+      - name: Linux packages (for the plugins, also the standalone's audio and MIDI, the window and its web view)
         if: env.SKIP != 'true' && runner.os == 'Linux'
-        run: .github/scripts/apt-install.sh ninja-build ccache libasound2-dev libjack-jackd2-dev libx11-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+        run: |
+          plugins=
+          [ "$FULL" != true ] || plugins="libasound2-dev libjack-jackd2-dev libx11-dev libgtk-3-dev libwebkit2gtk-4.1-dev"
+          .github/scripts/apt-install.sh ninja-build ccache $plugins
       - name: Ninja
         if: env.SKIP != 'true' && runner.os == 'macOS'
         run: command -v ninja || brew install ninja
@@ -116,7 +118,7 @@ jobs:
       - name: Configure
         if: env.SKIP != 'true'
         working-directory: native
-        run: cmake --preset ${{ matrix.preset }}
+        run: cmake --preset ${{ matrix.preset }} -DFORTE_PLUGINS=${{ env.FULL == 'true' && 'ON' || 'OFF' }}
       - name: Build
         if: env.SKIP != 'true'
         working-directory: native
@@ -140,20 +142,20 @@ jobs:
             -exec codesign --force --deep --sign - {} \;
 
       - name: Cache clap-validator
-        if: env.SKIP != 'true'
+        if: env.FULL == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cargo/bin/clap-validator*
           key: clap-validator-${{ runner.os }}-${{ env.CLAP_VALIDATOR }}
       - name: clap-validator
-        if: env.SKIP != 'true'
+        if: env.FULL == 'true'
         run: |
           command -v clap-validator || cargo install --locked --git https://github.com/free-audio/clap-validator --tag "$CLAP_VALIDATOR" clap-validator
           find native/build/${{ matrix.preset }}/plugins -name '*.clap' -prune -print0 |
             while IFS= read -r -d '' p; do echo "== $p"; clap-validator validate "$p" || exit 1; done
 
       - name: VST3 validator
-        if: env.SKIP != 'true'
+        if: env.FULL == 'true'
         run: |
           cmake --build native/build/${{ matrix.preset }} --target vst3_validator --config Release
           v=$(find native/build/${{ matrix.preset }}/validator-build/bin -type f \( -name validator -o -name validator.exe \) | head -1)
@@ -176,7 +178,7 @@ jobs:
           done
 
       - name: Keep the plugins (to try in a DAW)
-        if: env.SKIP != 'true'
+        if: env.FULL == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: plugins-${{ matrix.preset }}

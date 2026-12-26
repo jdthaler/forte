@@ -35,7 +35,7 @@ class SteelPanEngine : public Engine {
   void process(float *L, float *R, int n) override;
 
   // What the page's views are sent (Engine::post): type 1, the last struck note's tuned modes'
-  // amplitudes (in thicknesses) and its age (s); type 2, the sounding notes' (key, amplitude)
+  // amplitudes (in thicknesses), that of its pair at the double octave, and its age (s); type 2, the sounding notes' (key, amplitude)
   // pairs, loudest first, with their number as the key.
   enum Msg : uint16_t { msgNote = 1, msgPan = 2 };
 
@@ -76,7 +76,7 @@ class SteelPanEngine : public Engine {
   double rollOf(const Note &v) const; // how hard a held note is rolled (0: not)
   void buildWall();
 
-  struct Coupling { int a, p, b, q; double k; };
+  struct Coupling { int a, p, b, q; double ka, kb, own; }; // note a's mode p and note b's q: the spring per unit of each one's mass, and how much of it stiffens each itself
   struct WallCoupling { int a, p, s; double k; }; // note a's mode p and the skirt's mode s
   // The skirt's ring modes: n = 2 … kRingOrders + 1, each as cos nθ (2i) and sin nθ (2i + 1).
   struct Wall {

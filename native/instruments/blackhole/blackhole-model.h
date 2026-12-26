@@ -67,10 +67,11 @@ struct Mode {
   double f = 0, gamma = 0, tau = 0, Q = 0, amp = 0;
   double cpr = 0, cpi = 0, cxr = 0, cxi = 0; // h₊ = Re(C₊ζ), h× = −Im(C×ζ)
 };
-// the leading-order (quadrupole) chirp into the merger
+// the inspiral and merger: the leading-order (quadrupole) chirp, τ_c from its end at fStart; past the
+// innermost stable orbit a plunge, τ_P from its end there; from fJoin the merger, of time constant tauM
 struct Chirp {
   double Mc = 0, fStart = 0, fIsco = 0, f220 = 0, tc = 0, cp = 0, cx = 0;
-  double amp = 0, psi = 0, fPk = 0, tauB = 0, fadeT = 0;
+  double amp = 0, psi = 0, tcP = 0, fJoin = 0, tauM = 0, fadeT = 0;
 };
 struct Info { double key = 0, f0 = 0, a = 0, M = 0, Msun = 0, nu = 0, rPlusKm = 0, OmegaH = 0, hawkingK = 0; };
 struct KeyVoice {
@@ -91,12 +92,15 @@ struct Angular {
 };
 void keyVoice(int key, const ModelParams &P, double fs, KeyVoice &v, Angular *angular = nullptr);
 
-// ---- the chirp's schedule in closed form (chirpSchedule, chirpAt, chirpAmp) ----
-struct Schedule { double f1, t1, t2; };
+// ---- the chirp's schedule in closed form ----
+// The plunge starts at time t1 (frequency f1), the merger at tJ (z = f/f₂₂₀ there zJ) and the
+// ringdown at t2; phi1 and phiJ the phases there, sJ the merger's own clock at tJ, gain the
+// amplitude's scale.
+struct Schedule { double f1, t1, phi1, tJ, phiJ, sJ, zJ, t2, gain; };
 Schedule chirpSchedule(const Chirp &ch);
-struct ChirpPoint { double f, phi; };
+// its frequency (Hz), phase (rad) and amplitude at time t ≤ t2 (after it, held as they are at t2)
+struct ChirpPoint { double f, phi, amp; };
 ChirpPoint chirpAt(const Chirp &ch, const Schedule &s, double t);
-double chirpAmp(const Chirp &ch, double f, double t);
 
 // The note's strain, h₊ and h×, at n evenly spaced times (the page's plot); returns its duration.
 double strainCurve(const KeyVoice &v, int n, float *hp, float *hx);

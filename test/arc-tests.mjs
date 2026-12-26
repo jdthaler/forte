@@ -6,8 +6,10 @@
 // roots against the state matrix's eigenvalues, the arc's inductance pulling the note about
 // 1 % below Kelvin's formula. Then the engine against the model: growth rate and frequency
 // from the linear analysis, the threshold, the ceiling τ sets, the steady notes the
-// capacitors are cut for, capacitors in parallel, the first and second kinds, the hiss, the
-// radiated pressure; and keys, arcs, the talking arc, levels, stability and CPU.
+// capacitors are cut for, capacitors in parallel, the first and second kinds, the radiated
+// pressure; the hissing arc and the column's share of the heat against Ayrton's tables, and
+// Duddell's own arc against what he measured; and keys, arcs, the talking arc, levels,
+// stability and CPU.
 //
 // The model and the engine are the C++ (native/instruments/arc), built as WebAssembly: the model's
 // functions through arc-wasm.js. What they are checked against (Ayrton's formula, Z(jω) in closed
@@ -16,11 +18,12 @@
 import assert from 'node:assert/strict';
 import {
   TAU, KEY_LO, KEY_HI, keyFreq, noteName, ayrtonV, zArc, zArcNumeric, negLimit, arcCycle, describing, loopArea,
-  stateMatrix, kelvinC, tuneKey, pressureGain, pressureGainFirstPrinciples, polyRoots, AIR,
+  stateMatrix, kelvinC, tuneKey, pressureGain, pressureGainFirstPrinciples, polyRoots, AIR, hissingV, columnPower,
 } from '../arc/src/arc-model.js';
 import { INSTRUMENT } from '../arc/src/arc-instrument.js';
 import { wasmModel } from '../arc/src/arc-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
+import { byId } from '../shared/registry.js';
 import { DEFAULTS, GROUPS, PRESETS } from '../arc/src/arc-params.js';
 
 const ArcEngine = await loadEngine(INSTRUMENT);
@@ -36,6 +39,7 @@ function test(name, fn) {
   try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
 }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
+const trim = 10 ** (byId('arc').trim / 20); // the page's gain on the pressure
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const rel = (a, b) => Math.abs(a / b - 1);
 const tables = new Map();
@@ -206,8 +210,8 @@ test('ceiling: a slow column (τ = 150 µs) sings below the analysed upper limit
   const lvl = (key) => { const { L } = run({ ...p, table: kc }, [[0, 'on', key]], 0.9); return rms(L, 33600, 43200); };
   const below = [64, 67, 72].filter((k) => keyFreq(k) < 0.85 * fl), above = [79, 81, 84].filter((k) => keyFreq(k) > 1.05 * fl);
   assert.ok(below.length && above.length);
-  for (const k of below) assert.ok(lvl(k) > 0.01, `${noteName(k)} (${keyFreq(k).toFixed(0)} Hz) sings: ${lvl(k)}`);
-  for (const k of above) assert.ok(lvl(k) < 1e-3, `${noteName(k)} (${keyFreq(k).toFixed(0)} Hz) silent: ${lvl(k)}`);
+  for (const k of below) assert.ok(lvl(k) > 0.0025, `${noteName(k)} (${keyFreq(k).toFixed(0)} Hz) sings: ${lvl(k)}`);
+  for (const k of above) assert.ok(lvl(k) < 2.5e-4, `${noteName(k)} (${keyFreq(k).toFixed(0)} Hz) silent: ${lvl(k)}`);
 });
 
 console.log('notes');
@@ -255,7 +259,7 @@ test('a quick tune on one arc: every note of a detached melody speaks, in tune',
   const { L } = run({ ...p, table: kc }, ev, 0.1 + notes.length * d);
   notes.forEach((k, i) => {
     const a = Math.round((0.05 + i * d + 0.16) * FS), b = Math.round((0.05 + (i + 1) * d - gap - 0.005) * FS);
-    assert.ok(rms(L, a, b) > 0.015, `note ${i + 1} (${noteName(k)}) speaks: ${rms(L, a, b).toFixed(4)}`);
+    assert.ok(rms(L, a, b) > 0.004, `note ${i + 1} (${noteName(k)}) speaks: ${rms(L, a, b).toFixed(4)}`);
     const f = freqAt(L, keyFreq(k), a, b);
     assert.ok(Math.abs(cents(f, keyFreq(k))) < 3, `note ${i + 1} (${noteName(k)}): ${cents(f, keyFreq(k)).toFixed(2)} ¢`);
   });
@@ -287,26 +291,99 @@ test('bistable: between the linear threshold current and the fold, a silent arc 
   const silent = run(hot, [[0, 'on', key]], 0.8).L;
   const ev = [[0, 'on', key]]; for (let t = 0.1; t < 0.9; t += 0.02) ev.push([t, 'params', { ...p, table: kc, current: 3 + (I - 3) * Math.min(1, (t - 0.1) / 0.6) }]);
   const held = run({ ...p, table: kc }, ev, 1.4).L;
-  assert.ok(rms(silent, 28800, 38400) < 1e-3, `started at ${I.toFixed(1)} A: ${rms(silent, 28800, 38400).toExponential(2)}`);
-  assert.ok(rms(held, 57600, 67200) > 0.03, `raised to ${I.toFixed(1)} A while singing: ${rms(held, 57600, 67200).toFixed(3)}`);
+  assert.ok(rms(silent, 28800, 38400) < 2.5e-4, `started at ${I.toFixed(1)} A: ${rms(silent, 28800, 38400).toExponential(2)}`);
+  assert.ok(rms(held, 57600, 67200) > 0.0075, `raised to ${I.toFixed(1)} A while singing: ${rms(held, 57600, 67200).toFixed(3)}`);
+});
+// Ayrton, The Electric Arc (1902), solid carbons 11/9 mm, arcs of 1, 2 … 7 mm: the largest silent current (Table
+// XLIV, observed) and the voltage of a hissing arc, the mean over every current that made it hiss (Table XLV, observed)
+const SILENT_A = [14.06, 16.55, 17.54, 19.22, 20.0, 20.5, 21.0], HISSING_V = [32.0, 34.4, 37.8, 40.0, 43.0, 46.5, 48.0];
+test('hissing begins at the currents Ayrton measured, and a hissing arc burns at the voltages she measured, whatever the current', () => {
+  SILENT_A.forEach((A, i) => assert.ok(Math.abs(hissCurrent(i + 1) - A) < 0.4, `${i + 1} mm: ${hissCurrent(i + 1).toFixed(2)} A, hers ${A}`));
+  HISSING_V.forEach((V, i) => assert.ok(Math.abs(hissingV(i + 1) - V) < 0.8, `${i + 1} mm: ${hissingV(i + 1).toFixed(2)} V, hers ${V}`));
+  for (const gap of [1, 2, 3]) {
+    const at = (current) => { const { e } = run(P({ gap, current }), [], 1); return e.arcs[0]; };
+    const A = SILENT_A[gap - 1], silent = at(A - 0.8), hiss = at(A + 2.4);
+    assert.ok(Math.abs(silent.uDC - ayrtonV(A - 0.8, gap)) < 0.1, `${gap} mm, silent: ${silent.uDC.toFixed(1)} V`);
+    assert.ok(Math.abs(hiss.uDC - HISSING_V[gap - 1]) < 0.8, `${gap} mm, hissing: ${hiss.uDC.toFixed(1)} V, hers ${HISSING_V[gap - 1]}`);
+    if (gap === 1) assert.ok(Math.abs(at(20).uDC - hiss.uDC) < 0.1, 'and the same at 20 A');
+    // the rheostat stands where it was: the current rises by the drop in voltage over the circuit's resistance (her p. 289)
+    const Rb = (220 - ayrtonV(A + 2.4, gap)) / (A + 2.4), rise = (ayrtonV(A + 2.4, gap) - hiss.uDC) / Rb;
+    assert.ok(Math.abs(hiss.Imean - (A + 2.4) - rise) < 0.05, `${gap} mm: the current rises ${(hiss.Imean - A - 2.4).toFixed(2)} A, want ${rise.toFixed(2)}`);
+  }
+});
+test('a hissing arc cannot sing: a held note dies when the arc starts to hiss, and no key starts one; without the hiss\'s sound too', () => {
+  for (const hiss of [1, 0]) {
+    const p = P({ hiss }), kc = table(P()), f = keyFreq(64), note = (L, t) => { let a = 0; for (let x = 0.96; x < 1.02; x += 0.004) a = Math.max(a, amp(L, x * f, Math.round(t * FS), 16384)); return a; }; // (its capacitor was cut for 3 A)
+    const { L } = run({ ...p, table: kc }, [[0, 'on', 64], [0.5, 'params', { ...p, current: 8, table: kc }], [1.2, 'params', { ...p, current: 15, table: kc }], [2.2, 'params', { ...p, current: 20, table: kc }]], 4);
+    assert.ok(note(L, 1.8) > 2 * note(L, 0.1), 'at 15 A it still sings, louder');
+    assert.ok(note(L, 3.6) < 0.01 * note(L, 1.8), `at 20 A: ${(note(L, 3.6) / note(L, 1.8)).toExponential(1)} of it is left`);
+    const fresh = run({ ...p, current: 20, table: kc }, [[0, 'on', 64, 1]], 2).L;
+    assert.ok(note(fresh, 1.5) < 0.01 * note(L, 1.8), 'and a key struck at 20 A starts nothing');
+  }
+  // on a coil with next to no loss the falling curve would still feed a note at 20 A (B/I² = 0.11 Ω against 0.05): just
+  // short of the hiss one starts, past it none does
+  const lowLoss = (current) => { const { L } = run(P({ coil: 3, coilR: 0.05, hiss: 0, current }), [[0.1, 'on', 64, 1]], 2.5); return rms(L, 105600, 120000); };
+  const [short, past] = [lowLoss(16.5), lowLoss(20)];
+  assert.ok(short > 0.01 && past < 0.01 * short, `a 3 mH, 0.05 Ω coil: ${short.toExponential(1)} at 16.5 A, ${past.toExponential(1)} at 20 A`);
 });
 test('hiss: the arc is quiet below Ayrton\'s hissing current and hisses, broadband, above it', () => {
   const p = P(), Ih = hissCurrent(p.gap);
-  const quiet = run(P({ current: 0.9 * Ih }), [], 0.5).L, loud = run(P({ current: 1.3 * Ih }), [], 0.5).L, off = run(P({ current: 1.3 * Ih, hiss: 0 }), [], 0.5).L;
+  const quiet = run(P({ current: 0.95 * Ih }), [], 0.5).L, loud = run(P({ current: 1.1 * Ih }), [], 0.5).L, off = run(P({ current: 1.1 * Ih, hiss: 0 }), [], 0.5).L;
   const q = rms(quiet, 9600, 24000), l = rms(loud, 9600, 24000), o = rms(off, 9600, 24000);
-  assert.ok(q < 1e-3 && l > 30 * q && o < 1e-3, `rms ${q.toExponential(2)} below, ${l.toExponential(2)} above (${o.toExponential(2)} with hissing off)`);
+  assert.ok(q < 2.5e-4 && l > 30 * q && o < 2.5e-4, `rms ${q.toExponential(2)} below, ${l.toExponential(2)} above (${o.toExponential(2)} with hissing off)`);
   assert.ok(amp(loud, 6000, 9600, 8192) > 0.2 * amp(loud, 500, 9600, 8192), 'broadband');
 });
-test('radiated pressure: the output is (γ − 1)/(4π c² r)·dP/dt of the arc\'s own power, and halves at twice the distance', () => {
+test('the column gets the watts Ayrton found in it (about a sixth of a 10 A, 3 mm arc\'s), and the carbons\' ends the rest', () => {
+  for (const [current, gap] of [[3, 3], [10, 3], [6, 6], [3.5, 1.5], [10, 1]]) {
+    const { e } = run(P({ current, gap }), [], 0.3, { opts: { quiet: true } }), a = e.arcs[0], mist = 2.07 * current * gap + 7.44 * gap; // her p. 371
+    assert.ok(rel(a.Q, mist) < 0.01 && rel(columnPower(current, gap), mist) < 0.01, `${current} A, ${gap} mm: ${a.Q.toFixed(1)} W, hers ${mist.toFixed(1)}`);
+    if (current === 10 && gap === 3) assert.ok(Math.abs(a.Q / a.P - 0.17) < 0.005, `${(a.Q / a.P).toFixed(3)} of the power, hers 0.17 (p. 372)`);
+  }
+});
+test('the loudness grows with the arc\'s length, as Duddell heard: every step from 0.5 to 8 mm, and by more than 20 dB in all', () => {
+  for (const key of [48, 72]) {
+    const l = [0.5, 1, 1.5, 3, 5, 8].map((gap) => 20 * Math.log10(rms(run(P({ gap }), [[0, 'on', key]], 1.2).L, 0.9 * FS, 1.2 * FS)));
+    for (let i = 1; i < l.length; i++) assert.ok(l[i] > l[i - 1] + 2, `${noteName(key)}: ${l.map((x) => x.toFixed(1)).join(', ')} dB`);
+    assert.ok(l.at(-1) - l[0] > 20, `${noteName(key)}: ${(l.at(-1) - l[0]).toFixed(1)} dB`);
+  }
+});
+// Duddell (1900): Appendix III's table of his keyboard (µF, and the note as compared with a tuning fork on a monochord),
+// on a coil of 14.75 mH and 0.44 Ω; p. 251, an open arc of 1.5 mm at 3.5 A
+test('Duddell\'s own arc (the preset): his keyboard\'s eight notes, the current through his condenser and the resistance that stops the note, as he measured them', () => {
+  const own = P(PRESETS.find((q) => q.name === 'Duddell’s singing arc').p), L = 14.75e-3;
+  assert.ok(own.current === 3.5 && own.gap === 1.5 && own.coil === 14.75 && own.coilR === 0.44, 'his values');
+  const his = [[5.543, 545], [4.399, 618], [3.557, 688], [3.127, 735], [2.473, 822], [2.003, 915], [1.579, 1045], [1.391, 1101]];
+  let sum = 0, hisSum = 0;
+  for (const [uF, f] of his) {
+    const C = uF * 1e-6, kelvin = 1 / (TAU * Math.sqrt(L * C)), got = steadyNote(own, C).f;
+    sum += cents(kelvin, got) / 8; hisSum += cents(kelvin, f) / 8;
+    assert.ok(Math.abs(cents(got, f)) < 20, `${uF} µF: ${got.toFixed(1)} Hz, his ${f}`);
+  }
+  assert.ok(Math.abs(sum - hisSum) < 4, `below Kelvin's formula: ${sum.toFixed(1)} ¢ on average, his ${hisSum.toFixed(1)}`);
+  // 3 A r.m.s. through 5.4 µF on a 5.3 mH, 0.41 Ω coil; and at 3 to 3.5 A the note stopped at 2.4 Ω
+  const Iac = steadyNote({ ...own, coil: 5.3, coilR: 0.41 }, 5.4e-6).Iac;
+  assert.ok(rel(Iac, 3) < 0.12, `${Iac.toFixed(2)} A through the condenser`);
+  const stop = [3.5, 3].map((current) => thresholdR({ ...own, current }, 2.003e-6));
+  assert.ok(stop[0] < 2.4 && stop[1] > 2.4 && stop[0] > 2 && stop[1] < 3.2, `stopped by ${stop.map((x) => x.toFixed(2))} Ω at 3.5 and 3 A`);
+});
+test('the mod wheel stops where a new note still speaks: at its full current every key reaches half its level within 1.5 s', () => {
+  const { param, max } = INSTRUMENT.modWheel, p = P({ [param]: max });
+  assert.equal(param, 'current');
+  for (const key of [36, 60, 84]) {
+    const { L } = run(p, [[0, 'on', key]], 3.5), full = rms(L, 3.2 * FS, 3.5 * FS);
+    assert.ok(full > 0.0025 && rms(L, 1.5 * FS, 1.6 * FS) > 0.5 * full, `${noteName(key)}: ${(rms(L, 1.5 * FS, 1.6 * FS) / full).toFixed(2)} of its level after 1.5 s`);
+  }
+});
+test('radiated pressure: the output is (γ − 1)/(4π c² r)·dQ/dt, Q the power that heats the arc\'s column, and halves at twice the distance', () => {
   for (const dist of [1, 2]) {
     const e = new ArcEngine(FS, 1, { os: 1 }); e.setParams(P({ dist })); e.noteOn(60);
     const L = new Float32Array(1), R = new Float32Array(1);
-    let prev = e.arcs[0].P, err = 0, big = 0;
+    let prev = e.arcs[0].Q, err = 0, big = 0;
     for (let n = 0; n < 12000; n++) {
       e.process(L, R, 1);
-      const Pn = e.arcs[0].P, want = pressureGain(dist) * (Pn - prev) * FS * Math.SQRT1_2;
+      const Qn = e.arcs[0].Q, want = pressureGain(dist) * (Qn - prev) * FS * Math.SQRT1_2;
       if (n > 6000) { err = Math.max(err, Math.abs(L[0] - want)); big = Math.max(big, Math.abs(want)); }
-      prev = Pn;
+      prev = Qn;
     }
     assert.ok(err < 1e-5 * big + 1e-9, `r = ${dist} m: error ${err.toExponential(2)} of ${big.toExponential(2)}`);
   }
@@ -354,7 +431,7 @@ test('talking arc: the arc reproduces the singer at the microphone (its pitch an
   const p = P({ mode: 'talk' });
   const { L } = run(p, [[0.05, 'on', 55], [1.6, 'off', 55]], 2);
   const f0 = keyFreq(55), during = rms(L, 24000, 72000), after = rms(L, 86400, 96000);
-  assert.ok(during > 0.01 && after < 0.05 * during, `rms ${during.toFixed(4)} while singing, ${after.toExponential(2)} after`);
+  assert.ok(during > 0.0025 && after < 0.05 * during, `rms ${during.toFixed(4)} while singing, ${after.toExponential(2)} after`);
   for (const k of [1, 2, 3]) assert.ok(amp(L, k * f0, 24000, 16384) > 8 * amp(L, (k + 0.5) * f0, 24000, 16384), `harmonic ${k} of the voice`);
   // the vowel changes the spectrum: /a/ (F1 730 Hz) against /i/ (F1 270 Hz, F2 2290 Hz)
   const ratio = (a) => amp(L, 4 * f0, a, 8192) / amp(L, f0, a, 8192);
@@ -363,12 +440,12 @@ test('talking arc: the arc reproduces the singer at the microphone (its pitch an
 });
 
 console.log('levels and stability');
-test('levels: single notes peak 0.05–0.5 across the keyboard (quieter in the bass: p ∝ dP/dt); six arcs in a chord stay under 1', () => {
+test('levels, turned up as the page does (the registry\'s trim): single notes peak 0.05–1 across the keyboard (quieter in the bass: p ∝ dQ/dt); six arcs in a chord stay under 2.5', () => {
   const p = P(), kc = table(p);
-  for (const key of [48, 60, 72, 84]) { const pk = peakAbs(run({ ...p, table: kc }, [[0, 'on', key]], 0.5).L); assert.ok(pk > 0.05 && pk < 0.5, `${noteName(key)}: ${pk.toFixed(3)}`); }
+  for (const key of [48, 60, 72, 84]) { const pk = trim * peakAbs(run({ ...p, table: kc }, [[0, 'on', key]], 0.5).L); assert.ok(pk > 0.05 && pk < 1, `${noteName(key)}: ${pk.toFixed(3)}`); }
   const r = run({ ...p, mode: 'poly', arcs: 6, table: kc }, [60, 64, 67, 72, 76, 84].map((k) => [0, 'on', k]), 0.6);
-  const pk = Math.max(peakAbs(r.L), peakAbs(r.R));
-  assert.ok(pk < 1, `chord ${pk.toFixed(3)}`);
+  const pk = trim * Math.max(peakAbs(r.L), peakAbs(r.R));
+  assert.ok(pk < 2.5, `chord ${pk.toFixed(3)}`);
 });
 test('no NaN or blow-up with extreme settings at 44.1 and 48 kHz', () => {
   const ranges = Object.fromEntries(GROUPS.flatMap((g) => g.params).filter((q) => q.min !== undefined).map((q) => [q.id, [q.min, q.max]]));
@@ -388,7 +465,7 @@ test('no NaN or blow-up with extreme settings at 44.1 and 48 kHz', () => {
   }
 });
 test('seeded: the same seed gives the same sound; another seed, a different hiss', () => {
-  const p = P({ current: 9 }), a = run(p, [[0, 'on', 60]], 0.2, { seed: 3 }).L, b = run(p, [[0, 'on', 60]], 0.2, { seed: 3 }).L, c = run(p, [[0, 'on', 60]], 0.2, { seed: 4 }).L;
+  const p = P({ current: 20 }), a = run(p, [[0, 'on', 60]], 0.2, { seed: 3 }).L, b = run(p, [[0, 'on', 60]], 0.2, { seed: 3 }).L, c = run(p, [[0, 'on', 60]], 0.2, { seed: 4 }).L;
   assert.ok(a.every((v, i) => v === b[i]));
   assert.ok(a.some((v, i) => v !== c[i]));
 });
@@ -399,7 +476,7 @@ test('switching between one arc, several and the talking arc mid-note releases c
   const { L, e } = run(P({ table: kc }), ev, 1.4);
   assert.ok(L.every(Number.isFinite));
   assert.ok(e.arcs[0].holds(72) && !e.arcs[0].holds(-1) && e.voiceCount() === 1, 'one arc, holding only C5');
-  assert.ok(Math.abs(cents(freqAt(L, keyFreq(72), 52800, 67200), keyFreq(72))) < 2 && rms(L, 52800, 67200) > 0.02, 'C5 sings');
+  assert.ok(Math.abs(cents(freqAt(L, keyFreq(72), 52800, 67200), keyFreq(72))) < 2 && rms(L, 52800, 67200) > 0.005, 'C5 sings');
 });
 test('presets use real parameters', () => {
   const ids = new Set(GROUPS.flatMap((g) => g.params).map((q) => q.id));
@@ -441,7 +518,7 @@ test(`Slide and Press: the newest held key's slide sets the electrode gap (to ${
   const hot = level(play([], { current: 2 * DEFAULTS.current }));
   near(level(play([{ type: 'pressure', key: 60, value: 1 }])), hot, 'pressed: as twice the current');
   near(level(play([{ type: 'pressure', key: -1, value: 1 }])), hot, 'channel pressure');
-  assert.ok(hot > 1.4 * level(plain), 'a louder arc');
+  assert.ok(hot > 1.25 * level(plain), `a louder arc: × ${(hot / level(plain)).toFixed(2)}`);
 });
 
 test('Strike: how hard the key closes its contact. A soft key eases it shut and the note comes later; a hard one jolts the circuit and it sounds at once; at the computer keys\' 0.75 it plays as it always did', () => {

@@ -34,17 +34,17 @@ double hermite(int n, double xi) {
   return ((2 * xi * xi - 1) / std::numbers::sqrt2) * h0;
 }
 
-Trap trapped(double eps, int n) {
+Trap trapped(double eps, int m, int n) {
   using namespace table;
   const double u = (fdlibm::log10(eps) - EPS_LO) / EPS_STEP;
   if (!(u > 0)) { // a wide, shallow well: the harmonic oscillator
-    const double k = std::numbers::sqrt2 * eps;
-    return {std::sqrt(1 + (2 * n + 1) * k), std::sqrt(((n + 0.5) * std::numbers::sqrt2) / eps)};
+    const double g = std::sqrt(GAMMA[m]);
+    return {std::sqrt(1 + (2 * n + 1) * g * eps), std::sqrt(((n + 0.5) * g) / eps)};
   }
   const double v = std::min(u, NEPS - 1.0);
   const int i = std::min((int)v, NEPS - 2);
   const double t = v - i;
-  return {OMEGA[n][i] + t * (OMEGA[n][i + 1] - OMEGA[n][i]), RMS[n][i] + t * (RMS[n][i + 1] - RMS[n][i])};
+  return {OMEGA[m][n][i] + t * (OMEGA[m][n][i + 1] - OMEGA[m][n][i]), RMS[m][n][i] + t * (RMS[m][n][i + 1] - RMS[m][n][i])};
 }
 
 Blade blade(const double *P) {
@@ -52,14 +52,15 @@ Blade blade(const double *P) {
   return {P[p::thickness] / 1000, P[p::bend], LN1000 / (pi * 440 * P[p::ring]), (int)P[p::shape] == shape_::S};
 }
 
+// The bend's gradient through an inflection at s (1/m²): the parameter's at the middle of a blade
+// H_REF thick, tighter toward the tip and on a thicker blade.
+static double gradientAt(const Blade &b, double s, double lambda) { const double r = W_MID / widthAt(s); return (b.bend * (b.h / H_REF) * r * r) / (lambda * lambda); }
 // ω of shape m, order n, on a blade scaled by λ with the inflection at s.
-// The bend's gradient through an inflection at s (1/m²): the parameter's at the blade's middle, tighter toward the tip.
-static double gradientAt(const Blade &b, double s, double lambda) { const double r = W_MID / widthAt(s); return (b.bend * r * r) / (lambda * lambda); }
 
 static double omegaAt(const Blade &b, double s, double lambda, int m, int n, double *eps = nullptr) {
   const double a = plateA(b.h * lambda), q = BETA[m] / (widthAt(s) * lambda), e = (waveSpeed() * gradientAt(b, s, lambda)) / (a * q * q * q);
   if (eps) *eps = e;
-  return a * q * q * trapped(e, n).Omega;
+  return a * q * q * trapped(e, m, n).Omega;
 }
 
 double noteAt(const Blade &b, double s) { return omegaAt(b, s, 1, 0, 0) / (2 * pi); }
@@ -77,9 +78,17 @@ double transmission(const Plan &pl, int m, double omega, int side) {
   for (int i = 0; i < N; i++) {
     const double x = side * (((i + 0.5) / N) * d);
     const double z = pl.s + x / (LEN * pl.lambda), q = BETA[m] / (widthAt(z) * pl.lambda);
-    const double c = waveSpeed() * pl.b0 * fdlibm::tanh((pl.bend * x) / pl.b0);
-    const double gap = pl.a * pl.a * q * q * q * q + c * c - omega * omega;
-    if (gap > 0) I += std::sqrt(gap / (2 * pl.a * pl.a * q * q));
+    // the trap's equation with f ∝ e^(±κx), K = κ²/q², B = c b / (a q²):  γK = 1 + B²/(1 − 2δK + K²) + K² − Ω²
+    const double aq2 = pl.a * q * q, B = (waveSpeed() * pl.b0 * fdlibm::tanh((pl.bend * x) / pl.b0)) / aq2, W = omega / aq2;
+    const double gap = 1 + B * B - W * W;
+    if (gap <= 0) continue; // the wave runs here
+    const double K1 = gap / table::GAMMA[m];
+    double K = K1; // solved from its first term up (as far as K = ½: past it the first term is kept)
+    for (int k = 0; k < 4; k++) {
+      K = std::min(K, 0.5);
+      K = (gap + K * K + B * B * (1 / (1 - 2 * table::DELTA[m] * K + K * K) - 1)) / table::GAMMA[m];
+    }
+    I += q * std::sqrt(std::max(K, K1));
   }
   return fdlibm::exp(-2 * I * (d / N));
 }
@@ -102,7 +111,7 @@ Plan plan(const Blade &b, double f) {
   const double w0 = omegaAt(b, pl.s, L, 0, 0);
   for (int j = 0; j < NMODE; j++) {
     const auto [m, n] = MODES[j];
-    const Trap t = trapped(pl.eps[m], n);
+    const Trap t = trapped(pl.eps[m], m, n);
     const double w = pl.a * pl.q[m] * pl.q[m] * t.Omega;
     pl.fm[j] = (f * w) / w0;
     pl.ell[j] = t.rms / (pl.q[m] * std::sqrt(n + 0.5));
@@ -110,13 +119,13 @@ Plan plan(const Blade &b, double f) {
     const double mat = pi * pl.fm[j] * b.eta;
     // the bounce rate in the well: the spacing to the next level (the last: to the one below)
     const int up = n < 2 ? n + 1 : n - 1;
-    const double dw = std::fabs(pl.a * pl.q[m] * pl.q[m] * trapped(pl.eps[m], up).Omega - w) * (f / w0);
+    const double dw = std::fabs(pl.a * pl.q[m] * pl.q[m] * trapped(pl.eps[m], m, up).Omega - w) * (f / w0);
     const double wn = 2 * pi * pl.fm[j];
     pl.leak[j] = 0.5 * (dw / (2 * pi)) * (transmission(pl, m, wn, -1) + transmission(pl, m, wn, 1));
-    if (j == 0) { pl.massS = pl.mass[0]; pl.sigmaS = mat + pl.leak[0]; }
+    if (j == 0) { pl.massS = pl.mass[0]; pl.sigmaS = std::max(mat, (LN1000 * pl.fm[0]) / (440 * RING_REF)) + pl.leak[0]; }
     if (!b.S) {
       // a J: nothing turns the curvature over, so nothing is trapped; the waves of this shape run
-      // the length of the blade, through the hands, and ring as Shankar et al. measured, Q ≈ 10
+      // the length of the blade, through the hands, and ring as Shankar et al. measured
       pl.leak[j] = (pi * pl.fm[j]) / Q_J;
       pl.ell[j] *= 4;
       pl.mass[j] *= 4;

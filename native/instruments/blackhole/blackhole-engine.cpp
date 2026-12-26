@@ -40,8 +40,8 @@ void Voice::start(const RingdownEngine &eng, int key_, const KeyVoice &d, double
   hasChirp = d.hasChirp;
   if (hasChirp) {
     c = d.chirp;
+    sched = chirpSchedule(c);
     t = 0; phi = 0; f = c.fStart; stage = 1; A = 0; xfade = 1;
-    if (std::isnan(c.tc)) c.tc = (5.0 / 256) * fd::pow(c.Mc, -5.0 / 3) * fd::pow(PI * c.fStart, -8.0 / 3);
   }
   retune(eng);
   if (!hasChirp) startRing(0);
@@ -54,7 +54,6 @@ void Voice::retune(const RingdownEngine &eng) {
     rr[i] = r * fd::cos(th); ri[i] = r * fd::sin(th);
   }
   riseStep = 2 * f0 * k;
-  if (hasChirp) bridge = fd::exp(-k / c.tauB);
 }
 
 void Voice::startRing(double phase) {
@@ -97,23 +96,18 @@ void Voice::render(float *L, float *R, int ns, const RingdownEngine &eng) {
   for (int s = 0; s < ns; s++) {
     double hp = 0, hx = 0;
     if (hasChirp && stage < 3) {
-      // inspiral: Newtonian chirp; then a short bridge to the ringdown pitch
-      if (stage == 1) {
-        f = c.fStart * fd::pow(std::max(1e-9, 1 - t / c.tc), -3.0 / 8);
-        if (f >= c.fIsco || t >= c.tc) stage = 2;
-      } else {
-        f = c.f220 - (c.f220 - f) * bridge;
-        // hand over: the ringdown starts with the chirp's phase (and, by construction, its
-        // amplitude), so the strain is continuous
-        if (f >= 0.97 * c.f220) { stage = 3; startRing(phi + c.psi); rise = 0; }
-      }
-      if (stage < 3) {
-        phi += TAU * f * k;
-        // h ∝ f^(2/3), faded in at the start (the inspiral was already under way)
-        A = c.amp * std::min(1.0, fd::pow(f / c.fPk, 2.0 / 3)) * (t < c.fadeT ? 0.5 - 0.5 * fd::cos((PI * t) / c.fadeT) : 1);
+      // the inspiral, the plunge and the merger, in closed form (blackhole-model.h)
+      const ChirpPoint q = chirpAt(c, sched, t);
+      f = q.f; phi = q.phi; A = q.amp;
+      if (t < sched.t2) {
+        stage = t < sched.t1 ? 1 : 2;
         hp = A * c.cp * fd::cos(phi);
         hx = A * c.cx * fd::sin(phi);
         t += k;
+      } else {
+        // hand over: the ringdown starts with the chirp's phase (and, by construction, its
+        // amplitude), so the strain is continuous
+        stage = 3; startRing(phi + c.psi); rise = 0;
       }
     }
     if (hasChirp && stage == 3 && xfade > 0) {

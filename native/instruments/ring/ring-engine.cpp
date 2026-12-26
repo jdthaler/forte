@@ -22,7 +22,7 @@ constexpr double SLIDE_T = 0.02;    // s: and a key's slide (its chromaticity)
 
 void StorageRingEngine::Voice::inject(double velocity, const double *P) {
   charge = velocity; Z = P[p::kick];
-  theta = 0; phiS = 0; phiB = 0; logX = 0; logS = 0;
+  beam.kick(Z); phiS = 0; phiB = 0; logS = 0;
   released = false; scraped = false; liftK = 1;
 }
 
@@ -40,25 +40,27 @@ void StorageRingEngine::Voice::schedule(const double *P, const forte::Tuning &tu
   }
   const Ring r = ringOf(key, P, press, tuning, chroma);
   T = fs / r.frev;
-  const Detuning d = detuning(theta, Z);
-  const double x = Z * d.amp * chromatic(r.D, phiS) * std::exp(logX) * std::cos(phiB + d.phase);
-  const double offset = P[p::phase] * r.sigma * std::exp(logS) * std::cos(phiS); // turns: early or late against the RF
+  const double rho = std::exp(logS) * std::cos(phiS), late = P[p::phase] * rho; // what is left of the arrival times at injection; and the bunch's, in σ
+  // the centroid at the pickup, and (its imaginary part) a quarter betatron wavelength on. The bunch
+  // late by `late` σ is off in energy with it, and the chromaticity moves its betatron phase
+  const std::complex<double> x = Z * chromatic(r.D, rho) * beam.g * std::polar(1.0, phiB + r.D * (late - P[p::phase]));
   const double sig = std::hypot(r.sigma * T, PICKUP_SIGMA * fs);
   const int i = (head + count) % SLOTS;
-  pt[i] = next + offset * T;
+  pt[i] = next + late * r.sigma * T;
   pw[i] = (charge * T) / (std::sqrt(TAU) * sig); // a pulse of area charge·T: the train's mean is the charge
-  pd[i] = P[p::size] * x;
+  pd[i] = P[p::size] * x.real();
+  pe[i] = -P[p::size] * x.imag();
   pk[i] = 1 / (2 * sig * sig);
   pr[i] = REACH * sig;
   if (count < SLOTS) count++; else head = (head + 1) % SLOTS;
   const double tau = scraped ? P[p::scrape] * liftK : P[p::lifetime];
   charge *= std::exp(-1 / (r.frev * tau));
-  theta += 2 * TAU * r.mu;
+  const double alpha = 1 / (r.frev * P[p::damping]);
+  beam.turn(r.mu, std::exp(-alpha));
   phiS += TAU * r.Qs;
   bent = glideTo(bent, bend, T / fs, SLIDE_T);
   phiB += TAU * std::clamp(P[p::tune] * bent, 0.05, 0.95);
-  logX -= 1 / (r.frev * P[p::damping]);
-  logS -= 2 / (r.frev * P[p::damping]);
+  logS -= 2 * alpha;
   press += (pressTarget - press) * (1 - std::exp(-1 / (r.frev * PRESS_TIME)));
   next += T;
 }
@@ -115,7 +117,7 @@ void StorageRingEngine::pressure(double value, int key) {
 void StorageRingEngine::process(float *L, float *R, int n) {
   for (int i = 0; i < n; i++) L[i] = R[i] = 0;
   if (!hasParams) return;
-  const int mode = (int)P[p::pickup]; // 0: two buttons, 1: one button, 2: their difference
+  const int mode = (int)P[p::pickup]; // 0: two pickups a quarter betatron wavelength apart, one plate of each; 1: one plate; 2: its pickup's two plates, one less the other
   const double a = std::exp((-TAU * P[p::cutoff]) / fs);
   for (Voice &v : voices) {
     const double dg = mode == 2 ? DELTA / (P[p::size] * std::max(v.Z, 1.0)) : 1;
@@ -123,12 +125,12 @@ void StorageRingEngine::process(float *L, float *R, int n) {
       const double t = v.t;
       while (t >= v.next - AHEAD * v.T) v.schedule(P.data(), tuning, fs, expr.slideOr(v.key, NAN), expr.bendOf(v.key));
       while (v.count && t > v.pt[v.head] + v.pr[v.head]) { v.head = (v.head + 1) % SLOTS; v.count--; } // pulses gone by
-      double s = 0, dsum = 0;
+      double s = 0, dsum = 0, esum = 0;
       for (int j = 0, k = v.head; j < v.count; j++, k = (k + 1) % SLOTS) {
         const double u = t - v.pt[k];
-        if (u > -v.pr[k] && u < v.pr[k]) { const double g = v.pw[k] * std::exp(-u * u * v.pk[k]); s += g; dsum += g * v.pd[k]; }
+        if (u > -v.pr[k] && u < v.pr[k]) { const double g = v.pw[k] * std::exp(-u * u * v.pk[k]); s += g; dsum += g * v.pd[k]; esum += g * v.pe[k]; }
       }
-      const double xl = mode == 2 ? dg * dsum : s + dsum, xr = mode == 0 ? s - dsum : xl;
+      const double xl = mode == 2 ? dg * dsum : s + dsum, xr = mode == 0 ? s + esum : xl;
       v.hl1 = a * (v.hl1 + xl - v.hl0); v.hl0 = xl;
       v.hr1 = a * (v.hr1 + xr - v.hr0); v.hr0 = xr;
       L[i] = (float)(L[i] + OUT * v.hl1); // a Float32Array's +=

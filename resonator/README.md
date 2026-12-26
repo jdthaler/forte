@@ -35,6 +35,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/resonator/>
 | MIDI | notes and velocity (current, and the hammer's speed when the hammers play); **aftertouch pushes more current**; **mod wheel = brightness**; sustain pedal; MPE: each note's own pressure and brightness (CC74), no bend |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Grown from silence | hold a key and wait: a magnet starts the piano string, with no hammer |
+| Struck, then sustained | a hammer starts the note and the magnet keeps it going |
+| A lead that never dies | a lead that lasts as long as you hold it |
+| Eisenmann's electric piano (1893) | an early electric piano, its strings kept sounding by magnets |
+| Octave harmonic | the magnet drives only the second harmonic: the same string, an octave up |
+| Struck, then only its twelfth swells | struck as usual, then its twelfth swells up out of the note |
+| Noise drive: a breath on the strings | the magnet fed with noise: a breath across the strings |
+| Too close: the string slaps the coil | the magnet too close: the string slaps against it |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### The strings
@@ -68,11 +85,12 @@ unisons couple (Weinreich 1977): moving together they lose to the bridge two
 or three times as fast as one alone, and the slow, nearly silent motion
 against each other is the aftersound.
 
-The felt hammer, when it plays, is the Ribbon Piano's (Chaigne and
-Askenfelt's masses and stiffnesses, F = K δᵖ), striking an eighth of the way
-along, solved implicitly with the strings' compliance under it. The dampers
-sit on the strings while the key is up (T60 0.28 s), except the top 20 keys,
-which have none.
+The felt hammer, when it plays, is the Ribbon Piano's (Chaigne and Askenfelt's
+masses and stiffnesses, F = K δᵖ, which they give for each string of a key: the
+three of middle C share one hammer of 8.9 g), striking an eighth of the way
+along, solved implicitly with the strings' compliance under it. At 3 m/s it
+stays on the strings 3 ms at C2 and 2 ms at C4. The dampers sit on the strings
+while the key is up (T60 0.28 s), except the top 20 keys, which have none.
 
 **Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to
 127), the felts can rest part way, and a note let go dies away slowly under
@@ -94,41 +112,63 @@ switch, send the ends alone.
 
 ### The coil
 
-The second MRP's coils are 21 mm across (McPherson 2012), wide enough to
-cover all a note's strings, and hang over them a fifth of the length from the
-front in the bass, a quarter at middle C and a third from C5 up (McPherson
-2010). A coil pulls on the steel string, F ∝ i² / g²: attraction only, as hard
-whichever way the current flows (McPherson 2012). So a sine of current alone
-would pull at twice its frequency; the amplifier adds a bias I_off to the
-signal and never lets the current go below zero,
+The second MRP's coils are 21 mm across (McPherson 2012), wide enough to cover
+all a note's strings, and hang over them a fifth of the length from the front
+in the bass, a quarter at middle C and a third at C5 (McPherson 2010), and a
+quarter again from C6 up. That last place is worked out, not given: he puts the
+treble coils "less than 1/3" along, and at C6 he measured a 3rd partial only
+4.5 dB under the fundamental, which a coil a third of the way along could not
+drive, and no 4th. A coil pulls on the steel string, F ∝ i² / g²: attraction
+only, as hard whichever way the current flows (McPherson 2012). So a sine of
+current alone would pull at twice its frequency; the amplifier adds a bias
+I_off to the signal and never lets the current go below zero,
 
   i = I (b + s(t)) clipped to [0, 2.5 A],   F = κ i² / (g − u)²
 
 where s is the drive waveform, b the **Bias current** (the MRP's is slightly
-more than the signal, b ≈ 1.1), u the string's swing toward the coil and g
-the gap (**Gap to the string**: 1.6 mm, 1/16 in, in the treble, widening to
-1.8 times that in the bass, where the strings swing further, as McPherson
-did). Expanding the square, the pull has a steady part, a part in step with
-the signal, 2 b s, and a part at twice its frequency, s²: with the bias near
-the signal's peak the octave is strong, with a large bias the pull is clean.
-The current follows through the coil and amplifier's corner at 3 kHz.
+more than the signal, b ≈ 1.1), u the string's swing toward the coil and g the
+gap (**Gap to the string**: 1.6 mm, 1/16 in, in the treble, widening to 1.8
+times that in the bass, where the strings swing further; McPherson's bass gaps
+were three times his treble ones or more). Expanding the square, the pull has a
+steady part, a part in step with the signal, 2 b s, and a part at twice its
+frequency, s²: with the bias near the signal's peak the octave is strong, with
+a large bias the pull is clean.
+
+The current follows through the coil and amplifier's corner at 3 kHz, and no
+faster than the amplifier's volts can drive it through the coil's inductance:
+
+  L di/dt = V − R i,   |V| ≤ 25 V,   L = 19 mH,   R = 5.3 Ω
+
+(McPherson 2012: ±28 V rails, the output 3 V short of them), at most 1300 A/s.
+A sine of I amperes needs 2πf I, so 1 A gets through whole only up to 210 Hz;
+above that the current is a triangle whose swing falls as 1/f. The high
+partials are so driven less the stronger the drive, and the top of the keyboard
+weakest of all. McPherson measured the partials one string could be made to
+sing one at a time (2010, Fig. 7). Driven alone at full Drive, those that have
+no node under the coil come within 5.3 dB rms of his at C2 to C6, each key's
+level left free; without the limit it would be 7.0, the 5th and up of C3 to C5
+some 16 to 21 dB too strong. They are closest at C4 (2.4 dB) and furthest at C2
+(7.2 dB), where the upper ones here come out too weak.
 
 The pull on partial n is the string's shape under the coil averaged over its
 width,
 
   f_n = F ψ_n(x_a) · sinc(nπw/2L)
 
-so a partial with a node under the coil cannot be driven: the 5th at C2 and
-C3, the 4th at C4, the 3rd from C5 (McPherson 2010 names exactly these).
-**Coil position** moves the coil along the string, as a multiple of where the
-MRP's sits.
+so a partial with a node under the coil cannot be driven: the 5th at C2 and C3,
+the 4th at C4, the 3rd at C5 (McPherson 2010 names exactly these), and the 4th
+again from C6 up. **Coil position** moves the coil along the string, as a
+multiple of where the MRP's sits.
 
 A struck string's partials carry very different energies for the same
 displacement across the keyboard, so left alone the treble would swell 20 dB
 louder than the bass under the same current. Each note's current is voiced
 (measured at the defaults, as a technician voices a piano's hammers) so the
-notes sound alike; since the pull goes as the current squared, half the
-level's difference in dB.
+notes sound alike; since the pull goes as the current squared, half the level's
+difference in dB. Where the coil can't follow the note's current, more is sent,
+so that the bias makes up for the signal the coil loses, until the two together
+reach 2.5 A. That keeps the notes even up to about F♯6 at the defaults; above
+it they swell 4 to 10 dB weaker than they would.
 
 ### The loop
 
@@ -147,12 +187,15 @@ each driven note:
    frequency onto the string's (Best);
 3. a second oscillator, ahead of the first by the calibrated phase, is the
    drive. McPherson calibrated it by ear, note by note, for the loudest tone;
-   here it is worked out: the delays from the push to the loop (the block,
-   half a sample in the velocity, a sample in the push, the coil's corner) and
-   the sign of the partial's shape under the coil and at the bridge, made up
-   so that the push is in step with the string's velocity. **Phase error**
-   turns it away from there: at ±90° the coil mostly pulls the pitch, and at
-   180° it pushes against the string, so nothing grows;
+   here it is worked out: the block's delay (less a sample and a half that the
+   steps of the strings and the oscillator run ahead), the coil's own lag,
+   which grows with the current towards a quarter of a cycle as the current
+   turns into a triangle, and the sign of the partial's shape under the coil
+   and at the bridge, made up so that the push is in step with the string's
+   velocity. **Phase error** turns it away from there: at ±90° the coil mostly
+   pulls the pitch, and at 180° it pushes against the string, so nothing grows,
+   and a struck note loses its fundamental within a few seconds and leaves its
+   octave, which the pull's s² goes on feeding;
 4. two more band-passes, a semitone either side: when one of them is louder
    than the note's own, the loop's gain falls to zero and the oscillator holds
    its pitch (McPherson's dynamic loop gain, **Interference guard**), so a loud
@@ -166,15 +209,16 @@ in the band of the note's first partials, with no loop at all. **Harmonic**
 drives one partial alone (the band-pass and oscillator on it), or two or
 three at once with a loop each (McPherson's second strategy, for
 multiphonics). **Feedback: open loop** drives the coil at the keyboard's pitch
-times the harmonic's number instead, with no loop: the stretched partials and
-detuned unisons are missed, and beat.
+times the harmonic's number instead, with no loop, and its own harmonics are
+exact multiples: at C4 the string's 3rd partial is then 21 dB weaker than with
+the loop, the 5th 60 dB, and detuned unisons beat.
 
-A note's current is **Drive** × its voicing × (0.25 + 0.75 velocity) ×
-(1 + aftertouch), rising over the **Swell time** and falling in 40 ms when
-the key lets go. On top of that the string swells at its own pace: with the
-drive steady, a partial grows as 1 − e^(−σt), σ its loss rate with its
-unisons, so the bass, whose strings lose least, takes seconds (McPherson: C2
-"has not reached full amplitude after 5 s") and the treble a fraction of one.
+A note's current is **Drive** × its voicing × (0.25 + 0.75 velocity) × (1 +
+aftertouch), rising over the **Swell time** and falling in 40 ms when the key
+lets go. On top of that the string swells at its own pace: with the drive
+steady, a partial grows as 1 − e^(−σt), σ its loss rate with its unisons, so
+the bass, whose strings lose least, takes seconds (McPherson: C2 "after 5 s
+does not reach its full amplitude") and the treble a fraction of one.
 
 The MRP's audio interface gave it fifteen channels: here too at most fifteen
 notes are driven at once, and the sixteenth takes the oldest one's channel,
@@ -201,7 +245,7 @@ whose string then rings on by itself while its key is held.
 * **Phase.** Turn **Phase error** while holding a note: ±90° weakens it and
   bends it a little, 180° lets it die.
 * **Open loop, beating.** Driven at the keyboard's pitch, the detuned unisons
-  beat and the stretched partials are missed.
+  beat and the stretched upper partials are missed.
 * **Too close.** At 0.55 mm a loud note swings far enough to slap the coil:
   the pull grows as it nears (the gap's 1/g²) and the string buzzes on the
   coil's face.
@@ -218,7 +262,7 @@ resonator/src/resonator-main.js          page wiring and views
 resonator/src/resonator-wasm.js          the C++ engine and model as WebAssembly (resonator/wasm/resonator.wasm)
 native/instruments/resonator/            the physics in C++: strings, coil and voicing (resonator-model),
                                          the engine (pickup, loops, amplifier, hammer, strings), generated tables, reference
-test/resonator-tests.mjs                 node test/resonator-tests.mjs  (16 tests, on the WebAssembly)
+test/resonator-tests.mjs                 node test/resonator-tests.mjs  (26 tests, on the WebAssembly)
 tools/render-resonator.mjs               node tools/render-resonator.mjs → examples/resonator/
 ```
 
@@ -238,15 +282,18 @@ about a fifth of a core.
   longitudinal modes are left out, and the strings of different keys do not
   ring along with each other.
 * **The coil's pull is a closed form.** F ∝ i²/g² ignores the core's
-  saturation and the field's spread past the coil's face; its strength
-  (0.05 N at 1 A across 1.6 mm, shared by the note's strings) is set so a
-  driven middle C is about as loud as a struck one, as McPherson reports, not
-  measured.
+  saturation, its eddy currents and the field's spread past the coil's face.
+  Its strength (0.05 N at 1 A across 1.6 mm, shared by the note's strings) is
+  set, not measured: at the default Drive and full velocity a middle C settles
+  7 dB under the peak of a forte blow, as McPherson measured at his loudest
+  (2010, Fig. 6). In the bass the coil here is stronger than his: C2 comes 2 dB
+  under the blow's peak, where he measured 22.
 * **The voicing is ours.** McPherson set each note's level in software; the
   table of currents here is chosen so the notes sound alike at the defaults.
 * **The calibration is exact.** The real MRP's phase was tuned by ear and
   held for the fundamental; here it is computed for each partial a loop
-  drives, and **Phase error** adds a mistake on purpose.
+  drives, at the current of the moment, and **Phase error** adds a mistake on
+  purpose.
 * **The keyboard is ordinary.** The MRP's later versions read each key's
   position continuously (a modified Moog Piano Bar, later McPherson's TouchKeys
   and optical sensors), for swells on a partly pressed key, vibrato and
@@ -281,7 +328,8 @@ The loops, the pickup and the coils are the same at every level.
   Actuation", *Proceedings of NIME 2012*, Ann Arbor, 131–136,
   [nime.org](https://nime.org/proceedings/2012/nime2012_117.pdf). The second
   MRP: the i² pull, the single-ended bias, the coils (0.82 in, 19 mH), the
-  amplifiers' 3 kHz corner.
+  amplifiers' 3 kHz corner and rails, and that voltage over inductance sets how
+  fast the current can change.
 * A. McPherson, *Secrets of Antikythera* (Innova 842, 2013): McPherson's
   music for the instrument.
 

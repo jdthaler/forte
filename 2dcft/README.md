@@ -38,14 +38,10 @@ them. And past every named theory there is the **generic** one, any c from 1 to 
 stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄ or
 by Λ, the one probe whose sound c shapes;
 at large c it is three-dimensional gravity's, and warming it past kT = 1/2π forms a black hole,
-whose arrival brings the note itself in. Or the keyboard can be the theory itself (**Mode:
-Primaries**): one ring, and each key one of its primaries, so that a rational theory is a finite
-keyboard, the Ising model's three keys 𝟙, σ and ε. Or held keys can climb the theory's spectrum
-step by step, one primary after another (**Mode: Arpeggio**). Or the ring can answer you: it holds a
-primary, each key you strike fuses with it, and what they make is its reply (**Mode: Fusion**); or it hears
-your phrase out and gives it back moved by a conformal map (**Mode: Canon**); or it answers each note with the
-same torus turned on its side, or with its T-dual (**Mode: Mirror**). Nothing is sampled: every line is a state of the
-theory, counted exactly.
+whose arrival brings the note itself in. Or the keyboard can be the theory itself (two
+Modes, **Virasoro primaries** and **Extended primaries**): one ring, and each key one of its
+primaries, so that a rational theory is a finite keyboard, the Ising model's three keys 𝟙, σ and ε. Nothing is sampled: every line is a
+state of the theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 (or locally, see the [main README](../README.md)).
@@ -56,12 +52,12 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 | `←` `→` | octave |
 | `↑` `↓` | velocity: the energy a strike leaves goes as its square |
 | `Space` | the pedal: the dampers stay off, and the rings cool only at their own rate |
-| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with Slide on Flux in MPE and faders (a DAW has it as the parameter A slide moves), up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
+| MIDI | notes, velocity, sustain pedal (CC64); the mod wheel (CC1) is the radius, from the preset's out to R = 8; pitch bend sizes every ring (2 semitones); aftertouch is a heater under a held key's ring; release velocity sets how fast the damper comes down; MPE: each note's own bend (24 semitones), its own ring turned by slide (CC74, signed from where the finger lands: up to 0.6 v added to Rotation's at the key's top end and taken away at its bottom, so it turns one way or the other) or, with Slide on Flux in MPE and faders, up to half a flux quantum more or less threaded through it, or, set to Mass, up to 2 added to its μ = mL/2π or taken away, and its own heater |
 
 ## Where to start
 
-Eleven presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
-softly and then hard, before moving on.
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+Hold A3 (`N` on the computer keys), softly and then hard, before moving on.
 
 | Preset | What to hear | More |
 |---|---|---|
@@ -70,12 +66,9 @@ softly and then hard, before moving on.
 | Ising model: c = ½ | the simplest theory there is, three primaries: the note, and lines at 8, 9, 16, 17 … × it | §1 |
 | Energy density on the vacuum: a missing fundamental | an operator instead of heat: lines at 2, 3, 4 … × a note that isn't there | §8 |
 | Quench: a brane on the circle | a boundary state let go: lines at 1, 4, 9 … × the note | §8 |
-| Generic c = 1000 just under Hawking–Page, then just over | a black hole forming: the note is missing below the transition and comes in above it | §17 |
-| Primaries: the Ising model's three keys | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
-| Arpeggio: up the golden circle's spectrum | hold one key, then a chord: the primaries strike the held rings one after another | §20 |
-| Fusion: the Ising model, σ × σ = 𝟙 + ε | strike C♯4 (σ) again and again, leaving room: the ring answers 𝟙 or ε when it held σ, and σ when it held either | §21 |
-| Canon: your phrase, an octave up and twice as fast | play a short phrase and stop: half a second later the ring plays it back as a tape at double speed would | §22 |
-| Mirror: S, how hard you play is how high it answers | strike one key softly, then harder and harder: the answer starts under the note and climbs two octaves over it | §23 |
+| Generic c = 1000 just under Hawking–Page: thermal AdS, no note | a theory of gravity, too cool for a black hole: the note is missing | §17 |
+| Generic c = 1000 just over Hawking–Page: a black hole, the note comes in | a little hotter, and a black hole forms: the note comes in | §17 |
+| Primaries: the Ising model's three keys, 𝟙, σ and ε | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
 
 The Tour, in the header, plays through the first eight sections' ideas in eight steps. The rest of
 these notes is the physics, section by section, to look things up in.
@@ -86,15 +79,9 @@ The controls come in five groups. The first is how the keyboard plays; each of t
 of the physics, and drawn by a view:
 
 * **The mode**: what a key is, and what plays. **Ring sizes**: each key a ring of its own, struck as
-  the Probe says. **Primaries**: one ring, which the Ring note sizes, and each key one of its
-  primaries (§19). **Arpeggio**: each held key a ring of its own, struck by the primaries one after
-  another, with the steps' rate, order, reach and length under it (§20). **Fusion**: Primaries'
-  keyboard, and the ring answers each strike with a primary it makes with the one it holds, Answer
-  after and Answer length under it (§21). **Canon**: Ring sizes' keyboard, and the ring gives your
-  phrase back through the conformal map Answer picks, with that map's own setting under it, and When
-  and Answer after for the time it comes (§22). **Mirror**: Ring sizes' keyboard, each ring closed and
-  heated, and each strike answered by the same torus turned the way Duality says, or by its T-dual (§23).
-  In these last three Answer after sits above the keys too, to change as you play.
+  the Probe says. **Virasoro primaries** and **Extended primaries**: one ring, which the Ring note
+  sizes, and each key one of its primaries, of the conformal symmetry alone or of the theory's whole
+  chiral algebra (§19).
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
@@ -113,10 +100,9 @@ of the physics, and drawn by a view:
   operator, or which boundary state a quench lets the ring go from (the state the strike
   prepares, not a boundary the ring has); then how long it acts, how hard the hardest strike is, the heater a
   press holds it at and the damper at key-up.
-* **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
-  point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
-  under T + T̄ an operator of its own (§8, the end). **Pickups** sets them independently, or makes the
-  right a duplicate of the left or its mirror image. Under a quench, **Light cone** slows the front
+* **The pickups** (drawn by Ring): where the two ears listen, the right one the left's mirror image
+  across the strike point, and, when an operator strikes, what they read: the operator or a descendant of it, and
+  under T + T̄ an operator of their own (§8, the end). Under a quench, **Light cone** slows the front
   that spreads from the boundary state, so that the two ears are heard coming into step as it
   reaches them (§16).
 * **MPE**: what a note's own slide (CC74) moves on its ring alone, up the key one way and down it
@@ -133,8 +119,7 @@ whole number (m, a Cardy state, the Momentum m), one step at each.
 
 | Menu | Offered | What it brings, and takes away |
 |---|---|---|
-| Mode: Primaries, Arpeggio, Fusion | always | the ring's or the steps' own controls; no strip, mass, gauge, flux or Probe |
-| Mode: Canon | always | the answer's map, and the sliders of that map; the rest as in Ring sizes |
+| Mode: Virasoro primaries, Extended primaries | always | the Ring note; no strip, mass, gauge, flux or Probe |
 | Family: Circle, Orbifold | always | Radius, Rational lock; on the circle a flux |
 | Family: Free fermions | always | Which fermion, Criticality |
 | Criticality: With a mass | on a free fermion | Mass; a closed ring, heated |
@@ -174,8 +159,8 @@ most), m on the E series only to 11, 12, 17, 18, 29 and 30, a Cardy state to its
 The views choose too. Tap a theory in **Theory space** to play it (a point on the circle or the
 orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
 table to strike with its primary, or a state in **States** to strike with the primary whose family
-holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
-for the right pickup, the left half for the left; duplicated or mirrored, either moves both). Ring shows the boundary conditions too, where they act, and
+holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go; the other
+follows as its mirror image. Ring shows the boundary conditions too, where they act, and
 changes them there: an open strip's ends a and b at its cut, and the boundary state |B⟩ a quench lets the ring go
 from in its middle. Tap a minimal model's tag for its next boundary state (‹ and › step back and on); tap a brane's
 tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round
@@ -283,7 +268,7 @@ too, against its states summed level by level, Z against Z(τ) summed so, modula
 sixty to 1e-12, whole degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising
 model against the free Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature
 Cardy's ⟨Δ⟩ = c(π²/6β²)(…) + c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
-the Family at Minimal models or All 0 < c < 1 the Theory space view draws the sixty, m across and A, D and E down, and
+the Family at Minimal models the Theory space view draws the sixty, m across and A, D and E down, and
 beside them the Kac table of the one chosen, each (r, s) with its h: a cell is mint where the theory
 pairs that representation with itself (a scalar field), orange where it pairs it with another (a
 spinning field), half and half where it does both, and dim where the series leaves it out; the
@@ -327,17 +312,10 @@ a radius. With the Family at one of them the Theory space view draws them along 
 chosen family's row lit and its members marked by their k, m or p, a line at c = 1, where a member
 is a point of the orbifold line, and the stretch from 1 to 8/7, where none is known, shaded; a
 dashed line through the chosen theory's c meets the other rows there (three at 7/5: the ℤ₈
-parafermions, the N = 1 model at m = 10 and tricritical Ising²). With the Family at All 1 < c < 3/2
-it draws the same rows from c = 1 to 3/2, every one lit, and each theory past c = 1 in every family
-that has it (an N = 1 model is also a coset with a level 2).
+parafermions, the N = 1 model at m = 10 and tricritical Ising²).
 
 **Choosing a theory.** A Family list picks a family, and sliders (or a short list) under it one
-theory in it. Its first three entries take a whole range of c at once: All 0 < c < 1, a slider
-through the sixty minimal models in order of c, from the Ising model up; All c = 1, a list of the
-circle, the orbifold (each with the Radius and Rational lock sliders) and T, O, I; All 1 < c < 3/2,
-a slider through the 95 theories known there in order of c, from the ℤ₅ parafermions at 8/7 to the
-Ising model times the m = 30 minimal models just under 3/2, those of one c in the order ℤ_k, N = 1,
-Ising ×, W₃, the cosets, tricritical Ising² (the readout names each). Then the families. Minimal models: a Series list (A, D or E) and an m slider from 3 to 30; where a series
+theory in it. Minimal models: a Series list (A, D or E) and an m slider from 3 to 30; where a series
 has no model at the m set (D below 5, E but at 11, 12, 17, 18, 29 and 30), the nearest m it has
 plays, and the m readout names it. Circle and Orbifold: the Radius and Rational lock sliders. T, O, I:
 a list of the three. Circle, gauged toward its orbifold: the Radius, the Rational lock and Gauge (§15).
@@ -354,11 +332,9 @@ c = 1 plays the orbifold at its radius, whatever the Radius slider says, struck 
 Primary counts from the lightest as on the family's other members. A Named theory list sets
 the controls for a theory with a name of its own (the Ising model, the Dirac fermion, the
 Kosterlitz–Thouless point, Ising², T, O, I, the ℤ₅ parafermions …), and nothing else. It lists the
-named theories in the family on show (an All entry's: those with c in its range), each with where it
+named theories in the family on show, each with where it
 is there ("Ising model (k = 2)" among the ℤ_k parafermions, "(m = 3, A)" among the minimal models),
-and shows the name of the theory the controls name, if it has one. In the plugins it is
-in the window only, not a parameter of the plugin's: a host saves and automates the controls it
-sets, not the list. The Theory space view draws the family chosen.
+and shows the name of the theory the controls name, if it has one. The Theory space view draws the family chosen.
 
 ### 2. A ring of it
 
@@ -439,7 +415,7 @@ state. The Radius slider, labelled Radius = 1/Radius, goes from 1 to 8: R and 1/
 to 8, as Δ/Δ_gap: the momentum ladder flat, the oscillations and windings rising away from the
 self-dual point. On the orbifold the twisted states are the lightest up to R = 2, and every momentum,
 winding and oscillation line moves against them. With the Family at the circle, the orbifold, T,
-O, I or All c = 1 the Theory space view draws the catalog, its moduli space: the circle line, the orbifold line rising from it at the
+O or I the Theory space view draws the catalog, its moduli space: the circle line, the orbifold line rising from it at the
 Kosterlitz–Thouless point, the three isolated theories, the special points named, and each ringing
 key as a glow.
 
@@ -473,7 +449,7 @@ the mod wheel and the XY pad step from one rational theory to the next and never
 (a ringing note glides to the new radius in about 50 ms, as it does for any move of the slider). The
 model's lock is the same for R and 1/R (T-duality), and with the lock off it is the slider itself. The Theory
 space view ticks the rationals held, longer the fewer primaries, and names the one the ring sits
-on. The plugins show the slider's own radius: a host's text for a value can't read the lock.
+on.
 
 | Lock | Rationals held (R² ≥ 1, as far as the slider goes) |
 |---|---|
@@ -524,9 +500,9 @@ Flux set part way, one way threads toward half a quantum and the other back towa
 
 A state of spin s carries momentum s round the ring. Two **pickups** θ apart round it hear it
 turned by sθ from one to the other: the second pickup's view of a state is the first's with the
-ring twisted by θ, a torus with real τ₁ = θ/2π. (**Right pickup** sits θ_R from the strike point
-one way round and **Left pickup** θ_L the other, so θ = θ_L + θ_R: a heated ring is the same all
-round, and only how far apart they are matters. A struck one is not: §8, the end.) A line's
+ring twisted by θ, a torus with real τ₁ = θ/2π. (**Pickups** is how far each sits from the
+strike point, the right one way round and the left the other, so θ is twice that: a heated ring is
+the same all round, and only how far apart they are matters. A struck one is not: §8, the end.) A line's
 cross-spectrum between the pickups is
 
   X_i = Σ_states n e^(−β(Δ − Ωs)) e^(isθ),
@@ -576,7 +552,7 @@ So the four real directions of the torus's two complex numbers are all on the in
 |---|---|
 | Re τ₂ = β/2π | the temperature: the strike, cooling, the damper and the heater |
 | Im τ₂ = t/2π | time: the sound itself |
-| Re τ₁ = θ/2π | Left pickup + Right pickup |
+| Re τ₁ = θ/2π | Pickups, twice over |
 | Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
 
 and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by the windings' U(1).
@@ -703,8 +679,12 @@ The rest (T, O and I's modulus and lightest operator, the other minimal models' 
 theories past c = 1) need their structure constants and torus conformal blocks; they are computed
 on a cold ring, and Ring temperature is hidden for them.
 
-Each line is then weighed as the heat's are, by the energy it carries: power ∝ |ω|(S(ω) + S(−ω)),
-the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
+Each line is then weighed as the heat's are, by the energy the strike leaves in it: power ∝
+|ω(S(ω) − S(−ω))|, what the ring takes at ω less what it gives back there, times e^(−(2πfτ)²). It
+is what a weak kick does. With H = H₀ − f(t)O the ring goes from a to b with probability
+|f̃(E_b − E_a)|²|⟨b|O|a⟩|², so on average it gains Σ_ab p_a |f̃|²|⟨b|O|a⟩|²(E_b − E_a), the integral of
+|f̃(ω)|² ω(S(ω) − S(−ω)) over ω > 0. On a cold ring S(−ω) = 0. (On a turning ring a few faint lines give up
+more than they take; they ring by as much.) The factor e^(−(2πfτ)²) is that of an operator acting
 in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
 pulse), the lines' total the strike's energy. Held, each line's power falls as
 e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first, and the ring holds less
@@ -832,7 +812,7 @@ T, O and I have no boundary state built here, and no Quench.
   from its partition function, Cardy's); T, O and I's Virasoro primaries, found from their states by
   taking away each primary's descendants (at c = 1 a primary of weight h has p(N) states N levels up,
   less p(N − k − 1) when h = k²/4 is degenerate); past c = 1 the primaries of each theory's chiral
-  algebra (its own Virasoro primaries are more, and not listed).
+  algebra (its Virasoro primaries are more: §19).
 
 Its Δ goes on the key's note. **Cold** it is its own family, exact in every theory, the scalar's
 formula with each side at its own weight: lines at h + h̄ + N with
@@ -853,18 +833,21 @@ on the side the ring takes and fall as e^(−βN) on the side it gives, more tha
 hold at once; so each side's oscillators are tilted by e^(−gN) before their FFTs (g half the smaller
 of β_L and β_R, up to 0.35), which makes the two sides alike, and multiplied back after. Lines that meet (at
 every rational R²) are merged, and the 512 kept are the strongest as the pulse reaches them,
-w(S(w) + S(−w)) e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
+w|S(w) − S(−w)| e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
 not one near the note.
 
-**The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is
-not the same all round, and each pickup hears it where it sits. A line's states of spin s reach a
-pickup φ round as e^(isφ) (the right pickup's φ = θ_R, the left's −θ_L), and the line's weight
-there is its cross-spectrum X(φ) = Σ (pa + pe) e^(isφ) over its weight at the strike, X(0): the
-ring's mean answer, coherent as a drum's. So a line whose states come in pairs of spin ±s stands
-round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note is T's half and T̄'s
-alike, turned opposite ways, and a Right pickup at 90° hears the even lines whole and none of the
-odd, on their nodes. The left pickup at θ_L hears the conjugate of what a right one at θ_L hears
-(the weights are real), so at one angle each way the two are mirror images.
+**The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is not
+the same all round, and each pickup hears it where it sits. A line's states of spin s reach a pickup
+φ round as e^(isφ) (the right pickup's φ = θ, the left's −θ), and the line's weight there is its
+cross-spectrum X(φ) = Σ (pa − pe) e^(isφ) over its weight at the strike, X(0), coherent as a drum's:
+the ring's mean answer to a weak kick (Kubo's formula). So a line whose states come in
+pairs of spin ±s stands round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note
+is T's half and T̄'s alike, turned opposite ways, and pickups at 90° hear the even lines whole and
+none of the odd, on their nodes. At the default ±15° the 6th line is on a node (6 × 15° = 90°), so
+the presets that T + T̄ or Λ strikes put the pickups at the strike point, unless they are about the
+pickups themselves; the two ears hear one sound there or apart, as long as the ring doesn't turn
+(below). The left pickup hears the conjugate of what a right one reading the same hears (the weights
+are real).
 
 **On a warm ring** a pickup away from the strike hears less, and the heavier the operator the less.
 Heat screens an operator's correlations round the ring. On a ring long against ħ/kT its two-point
@@ -880,7 +863,7 @@ ring, where the two fronts meet, hears as much as the strike point. So T + T̄ (
 one quantum of its gap warm, reaches a pickup 60° from the strike about 47 dB under its strike
 point, where e^(iX/R) is 8 dB under; four quanta warm it is 200 dB under, silent.
 
-**What each pickup reads** (**Left reads**, **Right reads**): the operator O, or one of its first
+**What the pickups read** (**Pickups read**): the operator O, or one of its first
 descendants, the same correlator differentiated where it is read, ⟨∂O(t, φ) O(0, 0)⟩ =
 ∂⟨O(t, φ) O(0, 0)⟩. A line of frequency w (in units of the note's Δ) between states that differ by s
 in spin comes in by iw for ∂ₜO, by is for ∂_θO (X's slope round the ring), and by the chiral halves
@@ -890,22 +873,19 @@ line, so ∂O hears that line 5 times louder than ∂̄O; a spinless operator re
 point is silent, each state of spin s having its mirror at −s. What a pickup reads never changes the
 strike.
 
-**An operator at each pickup** (**Left operator**, **Right operator**), with T + T̄ at the strike.
-The pickup then hears what the two operators share,
+**An operator at the pickups** (**Pickups' operator**), with T + T̄ at the strike. A pickup then hears what the two operators share,
 
-  S_O′(w) = Σ_ab (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩,
+  S_O′(w) = Σ_ab (p_a − p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩,
 
 a correlator of two different operators, which most pairs make vanish. T moves the left movers alone
 and T̄ the right, so each line of T + T̄ at level k is T's (spin +k) and T̄'s (−k), X(φ) =
 c_T e^(ikφ) + c_T̄ e^(−ikφ), and the angle takes the two apart (∂_θ c = ±ik c). A line of T carries
-⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the same with ⟨h̄⟩, W̄; in the ring's symmetric
-correlator each comes with its own movers' detailed balance, c_T ∝ W coth(β_L k/2) = A and
-c_T̄ ∝ W̄ coth(β_R k/2) = B (β_L = β(1 − Ω), β_R = β(1 + Ω)), the same factor for every operator that
-shares its half. A pickup that reads
+⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the same with ⟨h̄⟩, W̄, so c_T ∝ W and c_T̄ ∝ W̄. A pickup
+that reads
 
-* **T** hears √2 A/(A + B) of each line, the left movers' share, and **T̄** √2 B/(A + B) (each
+* **T** hears √2 W/(W + W̄) of each line, the left movers' share, and **T̄** √2 W̄/(W + W̄) (each
   normalised by its own two-point function, c/2 a side);
-* **T − T̄**, the momentum density, hears (A − B)/(A + B). At rest the two halves are alike, so it
+* **T − T̄**, the momentum density, hears (W − W̄)/(W + W̄). At rest the two halves are alike, so it
   is silent at the strike point; turning, the left movers run hotter, and it comes in.
 * On the circle, where L₋ₖ = ½ Σ_j a₋ₖ₊ⱼ aⱼ with a₀ = p_L (ā₀ = p_R for the right movers),
   **∂X∂̄X**, the modulus, hears a line of T by ⟨[a_k p_R, L₋ₖ]⟩ = k⟨p_L p_R⟩, and one of T̄ by the
@@ -937,7 +917,10 @@ loudly than one at the strike reading O. So the two are levelled by one gain: th
 reading the struck operator's own descendant where it sits, is as loud as a pickup at the strike
 reading O (by at most 40 dB). The other keeps its share, so a pickup on a node is quieter than one
 off it, and ∂O and ∂̄O of a spinning operator differ between the ears by h/h̄. An operator of a
-pickup's own is levelled with T + T̄ there: a silent one stays silent.
+pickup's own is levelled with T + T̄ there: a silent one stays silent. The gain follows the lines as
+they die, so away from the strike they fall a little faster or slower than Cooling time says: struck
+cold by T + T̄ with a Cooling time of 2.5 s, the 2 × line falls 10.4 dB in 3 s at the strike and
+13.3 dB at ±15°.
 
 The tests check each against the algebra: T − T̄ and T at the strike against (A − B)/(A + B) and
 √2 A/(A + B) from the model's ⟨h⟩ and ⟨h̄⟩ (its partition function), on the circle turning either way
@@ -947,26 +930,20 @@ A e^(ikθ) + B e^(−ikθ), in the sound (1 %, 0.5°); the modulus against (1/2�
 warm to hot against the free fermion's η(q)η(q̄)/2Z to all orders (1e-6); each name of a silent one
 against the sound (that pickup under 1e-4 of T + T̄ at the strike, and above it where none is named);
 and the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
-the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
-and the halves' coth(βk/2) comes with it.
+the ring's linear response, Σ (p_a − p_b), as these do.
 
-**Duplicated and mirrored pickups** (**Pickups**). Independent, each pickup has its own controls.
-Duplicate gives the right pickup the left's: its angle (the other way round from the strike), its read
-and its operator. Mirrored makes the right pickup the left's mirror image across the strike point: the
-same angle the other way round, reading the mirror of what the left reads. A mirror, parity θ → −θ,
+**One pickup is the other's mirror image.** The right pickup is the left's mirror image across the
+strike point: the same angle the other way round, reading the mirror of what the left reads. A mirror, parity θ → −θ,
 exchanges the left movers and the right movers, so it takes ∂ = (∂ₜ + ∂_θ)/2 to ∂̄, T to T̄ and ∂X to
 ∂̄X (on the circle it keeps a state's momentum m and turns its winding n round, so p_L and p_R change
 places), and changes the sign of ∂_θ and of T − T̄; O, ∂ₜO, T + T̄, the modulus and ε are their own
 mirror images. So where the strike and the ring are mirror-symmetric too (T + T̄ at the strike, on a
-ring that does not turn, under a flux or not) mirrored pickups hear exactly the same: the two halves
+ring that does not turn, under a flux or not) the pickups hear exactly the same: the two halves
 of a line of T + T̄, c_T e^(ikφ) and c_T̄ e^(−ikφ), are equal there, and ∂O at −θ, ik c_T e^(−ikθ), is
 ∂̄O at θ. Then what tells them apart is what breaks the mirror: Rotation, which parity turns the other
-way (the right at Ω hears what the left hears at −Ω), or a spinning operator at the strike. Duplicated
-pickups on that same ring hear the same only reading what is its own mirror image; reading ∂O, T or ∂X
-they hear each line turned by 2kθ from one to the other, and reading ∂_θO or T − T̄ with opposite
-signs. The tests check all of these from the engine's lines (to 1e-9) and, for a still ring, in the
-sound sample for sample. A heated or quenched ring hears only how far apart the pickups are, so
-Duplicate and Mirrored are alike there, the two pickups 2θ_L apart.
+way (the right at Ω hears what the left hears at −Ω), or a spinning operator at the strike. The tests
+check all of these from the engine's lines (to 1e-9) and, for a still ring, in the sound sample for
+sample. A heated or quenched ring hears only how far apart the pickups are, twice their angle.
 
 ### 9. Synthesis
 
@@ -1501,22 +1478,57 @@ there would need the ring's moments of L₀ up to the third, which the model doe
 ### 19. Primaries as keys
 
 Everywhere above a key is a ring of its own, sized to its note, and every key plays the same
-operator. **Mode: Primaries** turns that round (Jesse's idea): there is one ring, and each key
-strikes one of the theory's primaries into it, so that the keyboard's scale is the theory's
-spectrum. The ring's size is the **Ring note** f₁ = v/L, the pitch of a state of Δ = 1 (440 Hz by
-default); every line sounds at its Δ times f₁, and a key at its primary's. Each key is the
-Primary probe of §8 with that primary: cold, its family, lines at (Δ + N) f₁, each as loud as the
-family's states at level N; warm, also what its operator does between the ring's other states.
+operator. Two modes turn that round (Jesse's idea): there is one ring, and each key strikes one of
+the theory's primaries into it, so that the keyboard's scale is the theory's spectrum. The ring's
+size is the **Ring note** f₁ = v/L, the pitch of a state of Δ = 1 (440 Hz by default); every line
+sounds at its Δ times f₁, and a key at its primary's. Each key is the Primary probe of §8 with that
+primary: cold, its family, lines at (Δ + N) f₁, each as loud as the family's states at level N;
+warm, also what its operator does between the ring's other states.
 
-The keyboard starts at middle C with the identity, 𝟙, whose key strikes T + T̄, the first operator
-of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing). The primaries follow
-it up the keys, lightest first: by Δ, then by |s| = |h − h̄| (the order the model lists a theory's
-primaries in), each pair of weights (h, h̄) once. Operators of one (h, h̄) sound alike (e^(iX/R) and
-e^(−iX/R), the orbifold's two σs at its two fixed points), so they share a key. So do a primary with
-spin, O of weights (h, h̄), and its mirror image Ō, of (h̄, h): every theory here is its own mirror
-image, so the two come together, and their key strikes the sum (O + Ō)/√2, as the identity's
-strikes T + T̄ (Jesse's idea too). Each key shows its primary's symbol, or its Δ, with ± where it is
-such a pair (Potts's 9/5±, W+W̄), and a key past the last is dimmed and plays nothing.
+**Two kinds of primary.** A primary is a state that every lowering operator of a symmetry algebra
+annihilates, and the algebra's raising operators make the rest of the theory's states, the
+descendants, from the primaries. So the word means nothing until the algebra is named, and the two
+modes name two:
+
+* **Virasoro primaries**: of the conformal symmetry alone, L_n and L̄_n, which every theory has.
+  Below c = 1 a unitary theory has finitely many of them, the Kac table's. From c = 1 up it has
+  infinitely many (Cardy), and the keyboard runs on.
+* **Extended primaries**: of the theory's whole chiral algebra, T and every other operator of h̄ = 0
+  it has, with their mirror images: the circle's currents, the Potts model's W of weight 3, the
+  vertex operators of h = pq at a rational radius. A larger algebra gathers more states under each
+  primary, so it has fewer. A theory that has finitely many is a **rational** one, and its keyboard
+  ends.
+
+Every extended primary is a Virasoro primary too; the other Virasoro primaries are its descendants.
+The three-state Potts model shows it with the fewest keys. Virasoro's are eight. Under its W₃
+algebra W+W̄ and Y belong to 𝟙, and 9/5± and X to ε, and four are left: 𝟙, σ, ε and Z.
+
+| Theory | Its chiral algebra | Extended primaries, keys | Virasoro primaries, keys |
+|---|---|---|---|
+| A series, m | Virasoro | m(m − 1)/2: Ising 3 (σ ⅛, ε 1), tricritical Ising 6 (σ 3/40, ε ⅕, σ′ 7/8, ε′ 6/5, ε″ 3) | the same |
+| Three-state Potts (D, m = 5) | W₃ | 4: σ 2/15, ε ⅘, Z 4/3 | 8: and 9/5± (spins ±1), X 14/5, W+W̄ 3, Y 6 |
+| D series, graph of an even number of nodes; E₆, E₇, E₈ | larger than Virasoro | the blocks of its invariant, below | the invariant's pairs |
+| D series, graph of an odd number (m = 7, 8, 11, 12 …) | Virasoro | the invariant's pairs | the same |
+| Circle, R² = p/q | the currents, and the vertex operators of h = pq, h̄ = 0 | (p + 1)(q + 1)/2 | no end |
+| Orbifold, R² = p/q | those of the circle's even under X → −X | (p + 1)(q + 1)/2 + 3 | no end |
+| Circle or orbifold, any other radius | the currents; on the orbifold, their even polynomials | no end: every vertex operator or cosine | no end |
+| T, O, I | the operators of SU(2)₁ that the group's turns leave alone | 13, 25, 36 | no end |
+| Ising × a minimal model | the two factors' together | the products: Ising × Potts 12 | no end |
+| Past c = 1, the others | each its own (§1) | the representations the model lists | no end |
+| Generic | Virasoro | 𝟙 alone: the rest are a continuum | the same |
+
+A keyboard of more than 49 keys, or of no end, has 𝟙 and its 48 lightest, up to C8.
+
+**The keys.** The keyboard starts at middle C with the identity, 𝟙, whose key strikes T + T̄, the
+first operator of its family with a sound (lines at 2, 3, 4 … × f₁, the note itself missing, and with
+the pickups at ±15° the 6th too, on its node: §8). The
+primaries follow it up the keys, lightest first: by Δ, then by |s| = |h − h̄|, each pair of weights
+(h, h̄) once. Operators of one (h, h̄) sound alike (e^(iX/R) and e^(−iX/R), the orbifold's two σs at
+its two fixed points), so they share a key. So do a primary with spin, O of weights (h, h̄), and its
+mirror image Ō, of (h̄, h): every theory here is its own mirror image, so the two come together, and
+their key strikes the sum (O + Ō)/√2, as the identity's strikes T + T̄ (Jesse's idea too). Each key
+shows its primary's symbol, or its Δ, with ± where it is such a pair (Potts's 9/5±, W+W̄), and a key
+past the last is dimmed and plays nothing.
 
 A pair's sound comes from its two primaries' own and from what they share:
 
@@ -1543,19 +1555,9 @@ is σ̇₁σ₂ − σ₁σ̇₂, so its warm spectrum is that of two Ising σs,
 strike and round the ring. And at every radius ⟨O Ō⟩ is unchanged when a ring at β = 2π, a square
 torus, is turned by a right angle, space for time, which exchanges its sectors.
 
-A **rational** theory has finitely many primaries of its chiral algebra, so a finite keyboard:
-
-| Theory | Keys | Δ of each after 𝟙 |
-|---|---|---|
-| Ising | 3 | σ ⅛, ε 1 |
-| Tricritical Ising | 6 | σ 3/40, ε ⅕, σ′ 7/8, ε′ 6/5, ε″ 3 |
-| Three-state Potts | 8 | σ 2/15, ε ⅘, Z 4/3, 9/5± (spins ±1), X 14/5, W+W̄ 3, Y 6 |
-| A series, m | m(m − 1)/2 | the Kac table's, each pair of labels once |
-| Circle at R² = p/q | (p + 1)(q + 1)/2 | j²/4pq + j̄²/4pq for the classes below |
-| Orbifold at R² = p/q | (p + 1)(q + 1)/2 + 3 | the cosines', ⅛ (σ), 9/8 (τ), 2 (∂X∂̄X) |
-
-On the circle at R² = p/q (lowest terms), the states of h̄ = 0 and h = pq (and their mirrors)
-extend the chiral algebra, and its primaries are the classes of the charges
+**The circle and the orbifold.** On the circle at R² = p/q (lowest terms) the states of h̄ = 0 and
+h = pq (and their mirrors) extend the chiral algebra, and its primaries are the classes of the
+charges
 
   (j, j̄) = (mq + np, mq − np) mod 2pq,   h = j²/4pq,   h̄ = j̄²/4pq,
 
@@ -1566,216 +1568,64 @@ the keyboard has (p + 1)(q + 1)/2 keys: 2 at the self-dual point (𝟙 and the S
 3 at the Dirac point R² = 2, 6 at R² = 3/2. The orbifold there keeps the cosines of those classes
 (that of (pq, pq) it splits into two primaries of one (h, h̄), a key), and adds the twist fields σ
 and τ at each fixed point and ∂X∂̄X, the primary of the vacuum family's odd half: the N + 7
-primaries of Dijkgraaf, Vafa, Verlinde and Verlinde at N = pq, on three keys more than the circle's. Two of its points check it: at R = 1 it is the circle at R = 2 (Δ = ⅛, ½,
-9/8, 2 both ways), and at R = √2 two Ising models, whose primaries are the products of 𝟙, σ and ε
-(Δ = ⅛, ¼, 1, 9/8, 2). A radius counts as R² = p/q within a part in a million of it, as the
-presets give radii to six places (√2 as 1.414214), and 2pq is held to 128, as the Rational lock is.
+primaries of Dijkgraaf, Vafa, Verlinde and Verlinde at N = pq, on three keys more than the circle's.
+Two of its points check it: at R = 1 it is the circle at R = 2 (Δ = ⅛, ½, 9/8, 2 both ways), and at
+R = √2 two Ising models, whose primaries are the products of 𝟙, σ and ε (Δ = ⅛, ¼, 1, 9/8, 2). A
+radius counts as R² = p/q within a part in a million of it, as the presets give radii to six places
+(√2 as 1.414214), and 2pq is held to 128, as the Rational lock is.
 
-At any other radius every vertex operator e^(i(mX/R + nRX̃)) (on the orbifold every cosine) is a
-primary of the U(1) currents, and the keyboard never ends: the lightest take the 48 keys after 𝟙, up
-to C8. So do T, O and I's here: they are rational, but their extended algebras are not built, so
-their keys are their Virasoro primaries. The minimal models and the theories past c = 1 keep the
-model's own list, the chiral algebra's representations, up to 48 (the A series has more from A11
-on, and the heaviest are left off). The generic theory's primaries are a continuum, and only 𝟙 plays.
+Virasoro's are more, at every radius. A vertex operator's family under the currents has the
+character q^(j²)/η on each side (h = j², j = (m/R ± nR)/2). Where 2j is not whole that is one
+Virasoro representation. Where it is, null states part it into one at each (|j| + a)²,
+a = 0, 1, 2 …:
+
+  q^(j²)/η = Σ_a (q^((|j| + a)²) − q^((|j| + a + 1)²))/η.
+
+So over 𝟙 there are primaries at (a², b²) at every radius: the currents' sum ∂X + ∂̄X, on a key at
+Δ = 1; ∂X∂̄X at 2; polynomials in the currents at 4, 5, 8 …. A vertex operator of whole 2j has its
+own above it, and at R = 1, where every one is, the weights are the squares of SU(2)'s spins. The
+orbifold keeps those over 𝟙 with a + b even, and in its twisted sector, whose characters are
+q^(k²/16)/η for odd k, has primaries at (k²/16, l²/16) above σ and τ.
+
+**The minimal models.** A D series whose graph has an even number of nodes, and E₆, E₇ and E₈, have
+operators of h̄ = 0 besides T: in the Potts model, W. Their representations are the blocks of Kac
+labels that Cappelli, Itzykson and Zuber's invariants multiply together, λ running along the
+graph's side, of Coxeter number g: on the D series {λ, g − λ} for odd λ, with g/2 alone and twice;
+on E₆ {1, 7}, {4, 8} and {5, 11}; on E₈ {1, 11, 19, 29} and {7, 13, 17, 23}. E₇ has the blocks of
+the D series at g = 18, with {9} and {3, 15} exchanged on one side (Böckenhauer and Evans), which
+gives it primaries with spin. A block's primary is its lightest label's. A D series of an odd number
+of nodes only permutes the A series' labels, and has no such operator.
+
+**T, O and I.** Each is SU(2)₁ with only the operators that the turns of a tetrahedron, octahedron
+or icosahedron leave alone, and with them the sectors twisted by each turn. Its extended primaries
+all have h = h̄. Untwisted, there is one for each representation of the group's double cover, at
+h = j², j the least spin whose states hold it: T's are at 0, 1, 4, 4, ¼, 9/4 and 9/4. Twisted by a
+turn of 2πa/N about an axis with M-fold turns, they are at (n + a/2N)², n = 0, ½, 1 … mod M and each
+at its least, with n and −n − a/N one where the group turns the axis over: T's threefold turns give
+1/36, 1/9, 4/9, 25/36, 49/36 and 16/9, twice each, and its half turns 1/16 and 9/16. That is 21
+primaries for T (Dong and Jiang), 28 for O, and 37 for I (Wu and Zhang), on 13, 25 and 36 keys. The
+tests make each one's character from the group and find that their |χ|² add up to the theory's
+partition function.
+
+**Past c = 1** Virasoro's are read off the spectrum. No representation of h > 0 has null states
+there (Kac's determinant), so each has p(N) states N levels up, and taking those away from the
+lightest up leaves the primaries. The ℤ₅ parafermions' nine keys become a keyboard without end,
+the first new one the pair at (9/7, 2/7).
+
+Some of Virasoro's primaries are known here by their weights alone: those above a vertex operator or
+a twist field, but for ∂X + ∂̄X, and those past c = 1 that are not the chiral algebra's own. A cold
+family needs no more. On a warm ring they sound as on a cold one.
 
 The Probe time is in periods of the Ring note here, one pulse for the one ring, and the Ring
 temperature in its quanta, one temperature: in a key's own note the pulse is Δ times as long and
 the ring Δ times as cold. The Cooling time is a line at f₁'s, so that a line at f loses its power as
 e^(−(f/f₁)·t/τ) whichever key struck it. A warm ring makes the fusion rules audible. The Ising
 model's σ, cold, sounds ⅛, 1⅛, 2⅛ … × f₁; warm (kT = 0.3 quanta of f₁) it gains a line at ⅞
-within 3 dB of its note (cold, over 130 dB under it), the energy its operator moves between ε's
+4 dB over its note (cold, over 130 dB under it), the energy its operator moves between ε's
 states and its own (Δ 1 − ⅛: σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its
 pitch gliding with its Δ; struck again, it plays what the key is at the new radius. The ring is
 closed and conformal: no strip, mass, gauge or flux, and the Probe and the pickups' operators are
 each key's own.
-
-### 20. An arpeggio through the spectrum
-
-**Mode: Arpeggio** plays the primaries in time instead of across the keys. Every held key is a ring
-of its own again, sized so that the theory's lightest primary sounds the key's note, and while keys
-are held the primaries strike the held rings one after another, in the order the Primaries keyboard
-has them, the identity left out: every held key, low to high, at the lightest primary, then every
-one at the next, whose note is Δ/Δ₁ times as high (Δ₁ the lightest's), and so on for as many as
-**Primaries** says. An ordinary arpeggiator climbs a chord by octaves; this one climbs it by the
-theory's spectrum. With Primaries at 1 only the chord is left, and with one key only the spectrum:
-on the circle at large R the rotor's ladder, 1, 4, 9 … × the key, on the A series at large m nearly
-the same ladder less one, Δ in proportion to r² − 1, so 1, 8/3, 5, 8 …; the Ising model has two
-steps, σ and, three octaves up, ε.
-
-A step is the Primary probe of §8 with that primary, on that key's ring: the same lines, the
-Probe time and the cooling counted in the step's own note, and the Ring temperature in quanta of the
-lightest state, one temperature for every step. Each step has a ring of its own size in the sound,
-so that one step rings on under the next (**Step length**, or the pedal): operators' strikes are
-linear, so what a ring struck by two of them holds is what two rings alike, struck by one each, do
-together, but for the cross terms, which a cold ring's different families do not have.
-
-**Order** can also be random, or **By heat**: each step a draw from the held keys and the primaries,
-each primary as often as a ring at the Ring temperature holds it against the others, its Boltzmann
-factor e^(−(Δ − Δ₁)/kT). A cold ring repeats its lightest primary, and a warmer one throws heavier
-ones in, as often as heat fills them: what the Heat probe sounds all at once, one at a time.
-**Within** brings a primary that would sound too far above its key down by whole octaves, striking a
-ring twice as large for each.
-
-### 21. A dialogue: fusion
-
-**Mode: Fusion** has the Primaries keyboard, and a ring that remembers. It holds one of the theory's
-primaries, 𝟙 (the empty ring) to begin with. A key strikes its primary into it, the two fuse, and
-**Answer after** later the ring answers with one of the primaries they can make, sounded for
-**Answer length**, which it then holds for the next strike. So each note you play is answered by
-what it made of the last answer, a phrase comes back in its own rhythm, and the theory decides what
-can be said: the idea is from Dan Tepfer's *Natural Machines*, where a piano answers its player by a
-rule. Middle C, 𝟙, changes nothing, so its answer is what the ring holds.
-
-The operator O_b struck on the state |a⟩ of a ring leaves a superposition of states in the families c
-that a × b contains, and the share of c is its term of ⟨a|O_b O_b|a⟩, |𝓕_c|² C_abc² with 𝓕_c the
-conformal block. The sharper the strike the nearer its two O_b, and in that limit each block goes by
-the identity's part of O_b × O_b alone, F_c1, while C_abc² = F_1c/F_c1 (Moore and Seiberg). So a sharp
-strike leaves the ring in family c with probability
-
-  P(c) = F_1c F_c1 = N_ab^c d_c/(d_a d_b),   d_a = S_a1/S_11,
-
-the fusion numbers N weighed by the quantum dimensions d. They add up to 1, as Σ_c N_ab^c d_c = d_a d_b.
-The answer is drawn with these odds, and the Ring view shows them under the ring as a bar: every
-primary the strike could have made, as wide as its odds, with the one that came filled in.
-
-| Theory | Strike | Answers |
-|---|---|---|
-| Ising | σ × σ | 𝟙 ½, ε ½ |
-| | σ × ε | σ, always |
-| Tricritical Ising | ε × ε | 𝟙 1/φ² (38 %), ε′ 1/φ (62 %), φ the golden ratio |
-| | σ × σ | 𝟙 and ε″ 19 % each, ε and ε′ 31 % each |
-| Three-state Potts | σ × σ | σ 31 %, Z 19 %, 9/5± 15 %, W+W̄ 10 %, ε and X 8 % each, 𝟙 and Y 5 % each |
-| Circle, any R | (m, n) × (m′, n′) | the charges added, or one taken from the other |
-| Orbifold at R = √2 | σ × σ | ¼ ½, 𝟙 ¼, 1 ¼: two Ising models' |
-
-Struck by the same key for ever, the ring holds a as often as d_a²/Σd² = S_a1²: P(a → c) d_a² =
-P(c → a) d_c². That is how often an infinitely hot ring is found in each family (Cardy), so a long
-dialogue wanders over the theory as heat would, however it is led.
-
-Which operator a key stands for is part of the draw. A pair O + Ō, a vertex operator and its
-conjugate, or the two Potts σs, strikes as any of its operators as often, since two different ones
-have no identity in their product and a sharp strike does not see them interfere. So on Potts σ × σ
-holds both σ × σ → σ† + ψ† and σ × σ† → 𝟙 + ε, and on the circle a key's charges add or subtract.
-
-Where N, S and C come from:
-
-* **The A series, the parafermions, W₃, the cosets and N = 1**: Verlinde's formula, or SU(2)'s fusion on
-  each of the labels, P = sin(πk/h) sin(π/h)/(sin(πi/h) sin(πj/h)) at Coxeter number h for k in i × j. A
-  product of two theories (Ising's times a minimal model, the tricritical Ising model squared) draws each
-  by itself. The N = 1 models of even m have a label that names two primaries (the
-  Ramond ground state's two halves), which a neutral strike keeps or exchanges.
-* **The D series** is the ℤ₂ orbifold of the A series: its fields keep A's fusion on one label, and carry a
-  charge besides that adds modulo 2.
-* **The E series** has fields whose structure constants are not A's but A's times the graph's, M_λμν =
-  Σ_a ψ_a^λ ψ_a^μ ψ_a^ν/ψ_a^1 with ψ the eigenvectors of the Dynkin graph's adjacency matrix (Petkova and Zuber).
-  The odds so made add up to 1 by themselves on E₆ and E₈, and come to Ising's and Fibonacci's between the
-  blocks of their invariants.
-* **The circle**: at R² = p/q the sum is taken to its class's lightest (§19).
-* **The orbifold**: cos a × cos b = cos(a + b) + cos(a − b), a neutral one being 𝟙 or ∂X∂̄X; ∂X∂̄X exchanges σ and
-  τ; a cosine takes σ to σ or τ; and σ × σ makes 𝟙 and every cosine. At R² = p/q those are finitely many
-  classes, each as often. At any other radius they never end and a perfectly sharp strike would go up for
-  ever, so the strike's width counts: the share of (m, n) is q^Δ, with q the nome of the cross ratio
-  x = e^(−4πτ), τ the Probe time in periods of the Ring note (the correlator of four twist fields is the
-  circle's partition function on the torus that covers the ring twice: Zamolodchikov; Dixon, Friedan,
-  Martinec and Shenker). A shorter Probe time answers higher.
-
-The checks (`test/2dcft-tests.mjs`): Verlinde's formula with the model's S, for every pair of keys, m = 3 to 8; the
-long run above, in twenty other theories, against their S matrices and characters; E₆ and E₈ between their
-blocks; the circle's charges at R and at 1/R; the orbifold at √2 against two Ising models and at 1 against
-the circle at 2, two ways of naming one theory; near √2, ε's share of σ × σ against (1 − √(1 − x))/2, Ising's
-in closed form; and the engine's own answers over 900 strikes.
-
-**Within** brings an answer down by whole octaves to so many over the lightest primary's note (and one
-over 4 kHz in any case). A new theory, or Panic, empties the ring to 𝟙.
-
-### 22. A canon by conformal symmetry
-
-**Mode: Canon** is the other dialogue. The keyboard is Ring sizes', with every Probe, and the ring
-listens. When every key has been up for **Answer after** your phrase is over, and it comes back moved by
-a symmetry of the theory. *Natural Machines* answers its pianist at the octave and in inversion; here
-the rules are the ones a conformal theory has by itself, the maps that keep angles.
-
-Such a theory has no length of its own. Rings of circumference L/s struck at times t/s are the same
-history as rings of L struck at t, every line s times as high. So an interval and a tempo are one
-thing, one dilation: an octave up *is* twice as fast. That is what a tape does at twice the speed, and
-here it is no trick of the tape: what comes back is the instrument itself, played on smaller rings, which
-cool and are damped s times as fast.
-
-| Answer | the phrase's time | a note at f | set by |
-|---|---|---|---|
-| **Dilated** | t → t/s | s f | Interval and tempo, s = 2^(semitones/12) |
-| **Reversed** | t → (T − t)/s | s f | the same; T is the phrase's end |
-| **Climbing** | t → t/(1 + κt) | (1 + κt)² f, gliding | Climb: (1 + κT)² = 2^(semitones/12) |
-| **Inverted** | t → t | f₀²/f | the Mirror, f₀ |
-
-* **Climbing** is the special conformal map. The maps of a line of times that leave the correlators of what is
-  struck on it alone, but for a scale at each strike, are t → (αt + β)/(γt + δ): a wait, a dilation, and
-  this one, whose rate dt/dt′ = (1 + κt)² changes on the way. The answer starts as you played it and
-  runs faster and higher, within each note too: a ring that shrinks as it sounds. Its state doesn't notice, since
-  only the ratio of a wave to the ring means anything to it, so every line climbs together.
-* **Inverted** is the inversion of the plane a ring lives on, x → r₀² x/|x|², which takes a ring of radius r to
-  one of r₀²/r: a note as far over the mirror as it was under it. In D4's mirror the white and black
-  keys are their own image.
-* **Reversed** turns the order round, each note's end its beginning. Each still begins with a strike and
-  cools after it: the ring's losses are what tells it which way time goes.
-
-**When** has the first and the last of these answer while you play, as a canon's second voice, each note
-Answer after behind you. A slower voice falls further and further behind. A faster one gains on you, and
-once it has caught up it starts again as far behind: a canon can't answer what has not been played. The
-other two need the phrase's end, and wait for it.
-
-The Ring view draws it under the ring: the last six seconds and the next, your notes and the ring's, as
-high as they sound. The views and the keyboard follow the answer.
-
-The checks (`test/2dcft-tests.mjs`): every note's time, length and pitch under each map, worked out by hand;
-the dilated answer against the phrase's own sound at s times the speed, line by line (0.01 dB while held);
-a climbing note's phase against 2πf t(t′), over its whole length, to a twentieth of a period; the voice that
-catches up; and that each Answer does nothing with the settings it hides.
-
-### 23. A mirror: the same torus, turned
-
-**Mode: Mirror** answers each strike with its dual. The keyboard is Ring sizes', every ring closed and
-struck with heat, and **Answer after** later the ring is played again as one of the other rings it
-is, for **Answer length**. **Duality** says which.
-
-A ring of circumference L at inverse temperature β sweeps a torus in imaginary time: L round the ring one
-way, y L the other, with y = ħβv/L. The theory's partition function knows the torus, and not which of its loops
-was called space (§14). So every loop that goes once round is the circumference of a ring with the same Z:
-
-| Duality | the loop | how many times as high | its own y | twist |
-|---|---|---|---|---|
-| **S** | straight up the torus, y L | 1/y | 1/y | none |
-| **ST** | the diagonal, √(1 + y²) L | 1/√(1 + y²) | y/(1 + y²) | −1/(1 + y²) of a turn |
-| **ST⁻¹** | the other diagonal | the same | the same | +1/(1 + y²) of a turn |
-
-* **S.** The harder you strike the hotter the ring, the smaller y, and the higher its answer; softly, the answer is under
-  the note. And the answer's temperature is ħv/L: the note's own pitch. So how hard you play sets the pitch of the
-  answer, and your pitch how hot it is. On the golden circle a strike at 0.2 is answered seven semitones
-  down, one at 1 nearly two octaves up. Between them is the self-dual strike, y = 1, whose answer is itself.
-* **ST** is never above the note, and never cold: y/(1 + y²) is ½ at most, so a soft plain note is answered by a
-  bright one. On its way up the torus the ring turns by a part of itself, which weighs a state of spin s by
-  e^(2πisθ). Two pickups θ apart hear exactly that, so it is played as the right pickup moved round by θ.
-* **ST⁻¹** turns the other way. In a still ring as many states spin one way as the other, so with the
-  pickups together the two sound alike; apart, their images differ.
-* **T-dual** is another kind: the radius R read as 1/R, the same theory with momentum and winding exchanged
-  (§6). The spectrum is the same, so a heated ring would answer with itself. So here the strike is by one
-  operator, the vertex operator (m, n) that Momentum and Winding name, and the same ring answers with (n, m), Δ′/Δ times
-  as high. For a pure momentum that is R⁴: a unison at R = 1, an octave at R = 2^¼ = 1.19, two at the
-  Dirac fermion's √2. Turn the Radius while both sound, and the answer moves while your note stays put. A twist field of
-  the orbifold keeps its Δ and so its pitch, and m = n = 0, the identity, strikes T + T̄, its own partner. The other
-  families have no radius to exchange, and there Duality leaves T out.
-
-The answer is a ring of its own. It has the temperature the turn gives it and the loudness of the strike (its own
-energy may be a hundredth of the strike's, or ten times it), and it cools as every ring does. One that would sound over 4 kHz or under
-27.5 Hz is brought back by whole octaves. Under S, Rotation turns the answer the other way (§14); under ST the
-loop of a turning ring would lie partly in real time, so there the ring is still. The Ring view draws the torus
-to scale under the ring, L along the bottom and the loop that answers in mint.
-
-The checks (`test/2dcft-tests.mjs`): from each answer's pitch and twist, the torus it sweeps, whose Z, summed
-in the test from the circle's lattice and the partitions of integers, is the struck ring's to 2 parts in 10⁵;
-the temperature it sounds at; the twist, read from the phase between the two pickups on the (1, ±1) line; the
-self-dual strike, ⟨Δ⟩ = c/12, answered at the unison on the circle and the Ising model; and (n, m) for (m, n) on
-both lines, line by line against a key struck by it.
 
 ## What to listen for
 
@@ -1823,12 +1673,11 @@ native/instruments/2dcft/             the physics in C++: the massive free fermi
                                       (2dcft-massive), the open strip (2dcft-strip), the
                                       circle gauged part of the way (2dcft-gauge), the
                                       generic theory of any c (2dcft-generic), the probe
-                                      Λ (2dcft-lambda), the Primaries keyboard's keys
-                                      (2dcft-keys), what two primaries fuse into
-                                      (2dcft-fusion), the canon's maps of time (2dcft-canon),
-                                      the torus turned (2dcft-mirror), what the menus have
-                                      chosen (2dcft-tree) and the engine (2dcft-engine), for
-                                      the plugins and the WebAssembly
+                                      Λ (2dcft-lambda), each theory's primaries, Virasoro's and
+                                      its chiral algebra's (2dcft-fields), and their keys
+                                      (2dcft-keys), what the menus have chosen (2dcft-tree)
+                                      and the engine (2dcft-engine), for the plugins and the
+                                      WebAssembly
 the 2D CFT model (jdthaler/2dcft)     the catalog's spectra and the ring (2dcft-model), the
                                       minimal models (2dcft-minimal), the theories past c = 1
                                       (2dcft-rational), with its own tests; shared with
@@ -1841,31 +1690,10 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 
 ## Simplifications
 
-* **The Primaries keyboard of T, O and I runs on.** They are rational, but their extended chiral
-  algebras are not built, so their keys are their Virasoro primaries, 48 of them; a rational
-  radius is one within a part in a million of p/q with 2pq ≤ 128. In the plugins the keys past
-  the last play nothing, as on the site, but the plugins' window does not yet name or dim them.
-
-* **Fusion draws from the primaries on the keyboard.** The model lists a theory's 48 lightest, and where a
-  strike can make heavier ones the odds are shared among those listed (where none is, the ring holds the
-  one struck). Its odds are a sharp strike's, but for the orbifold's twist fields off the rational radii:
-  a strike of a width would favour the lighter outcomes a little. On E₇ (m = 17 and 18) they are
-  approximate: some of its fields have a label that is no exponent of the graph, whose constant is taken
-  as SU(2)'s, and the odds come to between 0.6 and 1.7 before they are made to add up to 1. T, O and I
-  and the generic theory give no answer: their rules are not built. The ring's answer is heard cold or
-  warm as its key's strike is, and the state it is left in is that primary alone, with none of its
-  descendants, as if it had cooled.
-
-* **A canon repeats strikes, not gestures.** The answer has your notes, how hard you struck them and how long
-  you held them; bends, slides and presses are not repeated, and the wheel and the controls move it as they
-  move your own notes. The climbing map is applied to the phrase's times and to each ring's own; the rings are
-  apart, so nothing passes between them that a map of the whole plane would have to move too. An answer's image under
-  the pedal is damped when the pedal is lifted, as your notes are.
-
-* **A Mirror's answer is taken at the strike.** Your ring goes on cooling, and its torus with it, but the
-  answer is the torus of the moment you struck, a ring of a size that stays. One colder than its energy
-  could tell (under 10⁻⁷ quanta) is held there: its lightest line is all there is to hear. The generic
-  theory is not heated here (§17), and has no answer.
+* **The keyboards of primaries stop at 49 keys**, 𝟙 and the 48 lightest. A rational radius is one
+  within a part in a million of p/q with 2pq ≤ 128, and a vertex operator's 2j is whole to the same
+  part. The Virasoro primaries known by their weights alone (§19) sound on a warm ring as on a cold
+  one.
 
 * **The generic theory is its vacuum and its S image, nothing else.** Its continuum's spins
   h − h̄ = P² − P̄² are not whole numbers, so it is not invariant under T (τ → τ + 1) and is no
@@ -1912,7 +1740,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   fade that is the instrument's and not the ring's) and on the Ising model among the Free fermions, where
   free fields give their correlators on the torus, and elsewhere they hear a cold ring. τ's ring
   is held at 1.5 quanta of its own note at most (13.5 of σ's, past the 4 of the lightest state's
-  that Ring temperature goes to, so only the Primaries keyboard's reaches it): its spectrum is a
+  that Ring temperature goes to, so only the primaries modes' reaches it): its spectrum is a
   block for each state of the lattice the heat fills, which past 1.5 takes longer to compute than a
   chunk can spare. A ring
   whose radius moves has its spectrum computed again every 4 chunks (128 samples each), a vertex
@@ -1922,7 +1750,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   operators up to |m|, |n| ≤ 6, the orbifold's twist fields σ and τ
   (not their higher excitations), and up to 48 of another theory's primaries, each (h, h̄) once
   (primaries that share it have the same cold family); past c = 1 they are the chiral algebra's,
-  not every Virasoro primary.
+  the rest of Virasoro's being on their keyboard only (§19).
 * **A probe's spectrum is cut** at its 512 strongest lines, at Δ = 64 (its lines going out over the last 8 of
   it, so that a heavy primary's, which grow all the way there under a short pulse, don't end at their
   loudest as the Radius takes them across), at 96 levels in each oscillator
@@ -1952,7 +1780,7 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
 * **A heated ring's two pickups hear each line fully coherent**, turned by ψ, with their correlation
   on the line (cos ψ) exactly the ring's. Where a line's cross-spectrum is weaker than its power
   (states of several spins in one line), a real pair would be only partly coherent. A struck ring's
-  pickups hear each line's mean answer, coherent as it is (§8, the end), each line at a phase of its
+  pickups hear each line coherent, as the ring's mean answer is (§8, the end), each line at a phase of its
   own (a strike's lines all in phase would be a click).
 * **The pickups are levelled together**, so the louder always sounds as loud as one at the strike
   would: moving them, or choosing what they read, changes what they hear and how it divides
@@ -2012,8 +1840,13 @@ lines. A probe's rings are trimmed the same way.
 * R. Dijkgraaf, C. Vafa, E. Verlinde and H. Verlinde, "The operator algebra of orbifold models",
   *Commun. Math. Phys.* 123, 485–526 (1989),
   [doi:10.1007/BF01238812](https://doi.org/10.1007/BF01238812): the rational circle's 2N primaries
-  of its extended algebra and the rational orbifold's N + 7, the keys of the Primaries keyboard
-  (§19).
+  of its extended algebra and the rational orbifold's N + 7, the keys of the Extended primaries
+  keyboard (§19).
+* C. Dong and C. Jiang, "Representations of the vertex operator algebra V_{L₂}^{A₄}",
+  [arXiv:1209.1168](https://arxiv.org/abs/1209.1168): T's chiral algebra, its 21 representations and
+  their weights (§19).
+* L. Wu and L. Zhang, "Representations of vertex operator algebras V_{L₂}^{S₄} and V_{L₂}^{A₅}",
+  [arXiv:1603.01797](https://arxiv.org/abs/1603.01797): O's, and I's 37 (§19).
 * L. Dixon, J. A. Harvey, C. Vafa and E. Witten, "Strings on orbifolds", *Nucl. Phys. B* 261,
   678–686 (1985), [doi:10.1016/0550-3213(85)90593-0](https://doi.org/10.1016/0550-3213(85)90593-0):
   the orbifold's partition function as a sum over the twists round the torus, and its twisted
@@ -2054,6 +1887,9 @@ lines. A probe's rings are trimmed the same way.
   conformal invariant theories", *Commun. Math. Phys.* 113, 1–26 (1987),
   [doi:10.1007/BF01221394](https://doi.org/10.1007/BF01221394): every modular invariant of the
   minimal models, the A, D and E series built here.
+* J. Böckenhauer and D. E. Evans, "Modular invariants from subfactors",
+  [arXiv:math/0006114](https://arxiv.org/abs/math/0006114): the E₇ invariant as the D₁₀ one's
+  representations with two of them exchanged on one side (§19).
 
 ### Past c = 1
 
@@ -2093,10 +1929,6 @@ lines. A probe's rings are trimmed the same way.
   [doi:10.1007/JHEP08(2017)075](https://doi.org/10.1007/JHEP08(2017)075): Z(β + it), the
   partition function continued to complex temperature, whose energy-weighted form is this sound's
   autocorrelation.
-* Al. B. Zamolodchikov, "Conformal scalar field on the hyperelliptic curve and critical Ashkin–Teller
-  multipoint correlation functions", *Nucl. Phys. B* 285, 481–503 (1987),
-  [doi:10.1016/0550-3213(87)90350-6](https://doi.org/10.1016/0550-3213(87)90350-6): four twist fields as
-  the circle's partition function on a torus, the odds of what σ × σ makes in Fusion (§21).
 * L. Dixon, D. Friedan, E. Martinec and S. Shenker, "The conformal field theory of orbifolds",
   *Nucl. Phys. B* 282, 13–73 (1987),
   [doi:10.1016/0550-3213(87)90676-6](https://doi.org/10.1016/0550-3213(87)90676-6): the twist
@@ -2112,7 +1944,7 @@ lines. A probe's rings are trimmed the same way.
 * P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory* (Springer, 1997),
   [doi:10.1007/978-1-4612-2256-9](https://doi.org/10.1007/978-1-4612-2256-9): the free boson,
   its orbifold, theta functions, and the Ising and Dirac partition functions the tests check
-  against; and the conformal group, whose maps the Canon plays (chapters 4 and 5; §22).
+  against.
 
 * R. Kubo, "Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple
   Applications to Magnetic and Conduction Problems", *J. Phys. Soc. Jpn.* 12, 570–586 (1957),
@@ -2152,12 +1984,6 @@ lines. A probe's rings are trimmed the same way.
   300, 360–376 (1988), [doi:10.1016/0550-3213(88)90603-7](https://doi.org/10.1016/0550-3213(88)90603-7):
   the fusion numbers from the S-matrix, N_ab^c = Σ_j S_aj S_bj S_cj/S₀ⱼ, which Cardy (below) showed
   count the open strings between two of his branes.
-* G. Moore and N. Seiberg, "Polynomial equations for rational conformal field theories", *Phys. Lett. B*
-  212, 451–460 (1988), [doi:10.1016/0370-2693(88)91796-0](https://doi.org/10.1016/0370-2693(88)91796-0):
-  the crossing matrices F and their relations, from which a strike's odds in Fusion follow (§21).
-* V. B. Petkova and J.-B. Zuber, "On structure constants of sl(2) theories", *Nucl. Phys. B* 438,
-  347–372 (1995), [arXiv:hep-th/9410209](https://arxiv.org/abs/hep-th/9410209): the D and E series'
-  structure constants over the A series', from the graph's eigenvectors (§21).
 * J. L. Cardy, "Boundary conditions, fusion rules and the Verlinde formula", *Nucl. Phys. B* 324,
   581–596 (1989), [doi:10.1016/0550-3213(89)90521-X](https://doi.org/10.1016/0550-3213(89)90521-X):
   boundary states as sums of Ishibashi states, their weights fixed by the open strings' channel,
@@ -2253,10 +2079,6 @@ We know of no earlier instrument made from a conformal field theory. A line spec
 sines with random phases is the oldest additive synthesis; Forte's [Hydrogen Lamp](../hydrogen/)
 does it with an atom's lines.
 
-* D. Tepfer, *Natural Machines* (2019,
-  [NPR's Tiny Desk](https://www.npr.org/2019/08/29/754542733/dan-tepfer-tiny-desk-concert)):
-  improvisations with a computer-driven piano that answers each note by a rule, an octave up or inverted
-  about the middle of the keyboard: where the idea of a dialogue (§21 to §23) comes from.
 * M. Blencowe, M. Casey and K. Tan, "Notes on Quantum Soundscapes and Music" (2025),
   [arXiv:2504.04624](https://arxiv.org/abs/2504.04624): measured power spectra of mechanical
   oscillators near their quantum ground state, played back as sound with random phases.

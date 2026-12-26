@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './pulsars-instrument.js';
@@ -49,8 +50,9 @@ function update() {
   spectrum.set(geo.f, markers);
   for (const id of ['#focus-name', '#focus-name2', '#focus-name3']) $(id).textContent = noteName(focus);
   const fast = geo.f > K.BREAK_UP ? ' · faster than the star can hold together' : geo.f > K.FASTEST ? ' · faster than any pulsar known' : '';
-  $('#psr-read').textContent = `${fmtF(geo.f)}, a turn every ${fmtT(1 / geo.f)} · light cylinder ${geo.rlc.toFixed(0)} km · beam ${(geo.rho * DEG).toFixed(0)}° wide${fast}`;
-  $('#way-read').textContent = `DM ${P.dm.toFixed(1)} · band ${fmtMHz(P.freq * (1 - P.bandwidth / 2))}–${fmtMHz(P.freq * (1 + P.bandwidth / 2))}, delays across it ${fmtT(geo.sweep)} · smear left ${fmtT(Math.max(geo.smearL, geo.smearR))} · scattering ${fmtT(geo.tauS)}`;
+  $('#psr-read').textContent = `${fmtF(geo.f)}, a turn every ${fmtT(1 / geo.f)} · light cylinder ${geo.rlc.toFixed(0)} km · beam ${(2 * geo.rho * DEG).toFixed(0)}° wide${fast}`;
+  $('#way-read').textContent = `delays across the band ${fmtT(geo.sweep)}`;
+  $('#way-info').innerHTML = [`DM ${P.dm.toFixed(1)} pc/cm³`, `band ${fmtMHz(P.freq * (1 - P.bandwidth / 2))}–${fmtMHz(P.freq * (1 + P.bandwidth / 2))}`, `smear left ${fmtT(Math.max(geo.smearL, geo.smearR))}`, `scattering ${fmtT(geo.tauS)}`].map((s) => `<span>${s}</span>`).join('');
 }
 
 // The star seen from the side: the spin axis upright, the magnetic axis turning about it with its
@@ -67,13 +69,17 @@ function hull(pts) {
   return lo.slice(0, -1).concat(hi.slice(0, -1));
 }
 const beamHands = handles(shell, $('#beam'));
+const beamTools = viewTools($('#beam'), {}, { hold: true });
+const profTools = viewTools($('#profile'), { size: { label: 'Intensity', options: { linear: 'Linear', log: 'dB' } }, zoom: { label: 'Phase', options: { all: 'One turn', pulse: 'The pulse' } } });
+let beamAt = 0;
 animate(() => {
   const { ctx, w, h } = fit($('#beam'));
   ctx.clearRect(0, 0, w, h);
   beamHands.begin(ctx);
   if (!geo || !prof) return;
   const cx = w * 0.42, cy = h * 0.52, Lb = Math.max(10, Math.min(w * 0.36, h * 0.44)), rs = Math.max(4, Lb * 0.12);
-  const phi = 2 * Math.PI * (((performance.now() - t0) / 1000) * STROBE % 1);
+  if (!(beamTools.held && viewLevel() === 2)) beamAt = ((performance.now() - t0) / 1000) * STROBE % 1;
+  const phi = 2 * Math.PI * beamAt;
   const al = geo.alpha, ze = geo.zeta, rho = geo.rho;
   // screen: x right, y up = the spin axis; a little of the depth shown, tilting the view
   const tilt = 0.25;
@@ -113,14 +119,15 @@ animate(() => {
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(...end); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.15 + 0.85 * lit;
   ctx.beginPath(); ctx.arc(...end, 4 + 8 * lit, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  ctx.fillText('to the Earth', end[0] - 26, end[1] - 12);
+  say(ctx, { basic: lit > 0.5 ? 'to us: flash!' : 'to us, on Earth', advanced: `to the Earth, ζ = ${(ze * DEG).toFixed(0)}°` }, end[0] + 14, end[1] + 4);
   // the magnetic axis as it swings past the Earth's side, and the sightline: each by its angle from the spin axis
   const from = (x, y) => Math.max(0, Math.atan2(x - cx, cy - y)), axis = proj([1.1 * Math.sin(al), 0, 1.1 * Math.cos(al)]);
   beamHands.handle({ x: axis[0], y: axis[1], params: ['alpha'], set: (x, y) => ({ alpha: from(x, y) * DEG }) });
   beamHands.handle({ x: end[0], y: end[1], params: ['sightline'], set: (x, y) => ({ sightline: (from(x, y) - al) / rho }) });
-  ctx.fillText(`α ${(al * DEG).toFixed(0)}°  ζ ${(ze * DEG).toFixed(0)}°  ρ ${(rho * DEG).toFixed(0)}°`, 6, h - 6);
-  ctx.fillText(`strobed: ${STROBE} turns a second shown, ${fmtF(geo.f)} really`, 6, 12);
+  const [sx, sy] = proj([0, 0, -1.15]);
+  say(ctx, { basic: 'it spins about this line', advanced: 'spin axis' }, sx + 8, sy + 2, { align: 'left', color: css('--muted') });
+  say(ctx, { advanced: `magnetic axis at α = ${(al * DEG).toFixed(0)}°, beam ρ = ${(rho * DEG).toFixed(0)}° either side` }, 6, h - 6, { color: css('--muted') });
+  say(ctx, { basic: `slowed down: it really spins ${Math.round(geo.f)} times a second`, advanced: `strobed: ${STROBE} turns a second shown, ${fmtF(geo.f)} really` }, 6, 13, { color: css('--muted') });
 }, $('#beam'));
 
 // One turn of the pulse: the beam along the sightline (dashed), and what the telescope makes of it
@@ -129,23 +136,25 @@ animate(() => {
   const { ctx, w, h } = fit($('#profile'));
   ctx.clearRect(0, 0, w, h);
   if (!tabs || !prof) return;
-  const m = tabs.L.length, top = Math.max(1e-9, tabs.peak, ...tabs.L, ...tabs.R), x0 = 6, x1 = w - 6, yb = h - 16, yt = 14;
-  const X = (i) => x0 + ((x1 - x0) * i) / (m - 1), Y = (v) => yb - ((yb - yt) * v) / top;
-  ctx.strokeStyle = css('--grid');
-  ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(x1, yb); ctx.stroke();
-  for (const d of [-90, 0, 90]) { const x = x0 + ((x1 - x0) * (d + 180)) / 360; ctx.beginPath(); ctx.moveTo(x, yt); ctx.lineTo(x, yb); ctx.stroke(); }
+  const m = tabs.L.length, top = Math.max(1e-9, tabs.peak, ...tabs.L, ...tabs.R), adv = viewLevel() === 2, log = adv && profTools.size === 'log', half = adv && profTools.zoom === 'pulse' ? 45 : 180;
+  const F = frame(ctx, w, h, {
+    x: { lo: -half, hi: half, ticks: half === 180 ? [-180, -90, 0, 90, 180] : null, name: 'rotational phase', unit: '°', words: ['one turn of the star', ''] },
+    y: log ? { lo: -40, hi: 0, name: 'intensity, re the peak', unit: 'dB' } : { lo: 0, hi: 1.04, name: 'intensity, of the peak', words: ['dark', 'bright'] },
+  });
+  const { box } = F, X = (i) => F.X(-180 + (360 * i) / (m - 1)), Y = (v) => (log ? F.Y(Math.max(-40, 10 * Math.log10(Math.max(1e-9, v / top)))) : F.Y(Math.max(0, v / top)));
+  ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t - 2, box.r - box.l, box.b - box.t + 4); ctx.clip();
   // the beam as it is, scaled as the tables are
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 3]); ctx.beginPath();
-  prof.forEach((v, i) => { const x = x0 + ((x1 - x0) * i) / (prof.length - 1), y = Y(v * tabs.peak); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+  prof.forEach((v, i) => { const x = F.X(-180 + (360 * i) / (prof.length - 1)), y = Y(v * tabs.peak); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
   ctx.stroke(); ctx.setLineDash([]);
   for (const [arr, col] of [[tabs.R, '--accent-2'], [tabs.L, '--accent']]) {
     ctx.strokeStyle = css(col); ctx.lineWidth = 2; ctx.beginPath();
     arr.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
     ctx.stroke(); ctx.lineWidth = 1;
   }
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  ctx.fillText('−180°', x0, h - 3); ctx.fillText('0°', (x0 + x1) / 2 - 4, h - 3); ctx.fillText('180°', x1 - 24, h - 3);
-  ctx.fillText(`${tabs.harmonics} harmonics`, x1 - 70, 11);
+  ctx.restore();
+  say(ctx, { basic: 'the beam sweeps past us', advanced: `${tabs.harmonics} harmonics` }, box.r - 6, box.t + 13, { align: 'right', color: css('--muted') });
+  F.read(({ x, y }) => `phase ${x.toFixed(1).replace('-', '−')}°, ${((x / 360 / geo.f) * 1000).toFixed(2).replace('-', '−')} ms · ${log ? `${y.toFixed(0).replace('-', '−')} dB` : y.toFixed(2)}`);
 }, $('#profile'));
 
 // Phase against frequency: each channel across the band, its pulses folded on the turn (two turns
@@ -159,7 +168,12 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   if (!geo) return;
   const P = shell.P, lo = P.freq * (1 - P.bandwidth / 2), hi = P.freq * (1 + P.bandwidth / 2);
-  const x0 = 40, x1 = w - 6, yt = 6, yb = h - 16;
+  const F = frame(ctx, w, h, {
+    x: { lo: 0, hi: 2, name: 'rotational phase', unit: 'turns', words: ['one turn', 'the next'] },
+    y: { lo, hi, name: 'radio frequency', unit: 'MHz', words: ['low radio notes', 'high'] },
+    lines: false,
+  });
+  const { l: x0, r: x1, t: yt, b: yb } = F.box;
   if (x1 - x0 < 8 || yb - yt < 8) return;
   if (sweepDirty || !sweepImg) {
     sweepDirty = false;
@@ -181,21 +195,23 @@ animate(() => {
   }
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(sweepCv, x0, yt, x1 - x0, yb - yt);
-  // the dispersion curve, folded on the turn, where nothing takes it out
-  if (P.dedisp === 'none') {
-    ctx.strokeStyle = css('--accent-2'); ctx.setLineDash([3, 3]); ctx.beginPath();
+  // the dispersion curve, folded on the turn: along the pulse where nothing takes it out, and otherwise fainter,
+  // where the pulse would be if nothing had
+  {
+    const turns = Math.abs(model.delay(P.dm, lo) - model.delay(P.dm, hi)) * geo.f, N = Math.round(Math.min(2400, Math.max(120, 40 * turns)));
+    ctx.strokeStyle = css('--accent-2'); ctx.globalAlpha = P.dedisp === 'none' ? 1 : 0.65; ctx.setLineDash([3, 3]); ctx.beginPath();
     let last = null;
-    for (let r = 0; r <= 120; r++) {
-      const f = hi - (r * (hi - lo)) / 120, d = (model.delay(P.dm, f) - model.delay(P.dm, hi)) * geo.f, ph = (((d + 0.5) % 1) + 1) % 1;
-      const x = x0 + ((x1 - x0) * ph) / 2, y = yt + ((yb - yt) * r) / 120;
+    for (let r = 0; r <= N; r++) {
+      const f = hi - (r * (hi - lo)) / N, d = (model.delay(P.dm, f) - model.delay(P.dm, hi)) * geo.f, ph = (((d + 0.5) % 1) + 1) % 1;
+      const x = x0 + ((x1 - x0) * ph) / 2, y = yt + ((yb - yt) * r) / N;
       if (last === null || Math.abs(ph - last) > 0.5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       last = ph;
     }
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  ctx.fillText(fmtMHz(hi), 2, yt + 9); ctx.fillText(fmtMHz(lo), 2, yb);
-  ctx.fillText('two turns →', x1 - 64, h - 3);
+  if (P.dedisp === 'none') say(ctx, { basic: 'space holds the low notes back', advanced: `dispersion, DM ${P.dm.toFixed(P.dm < 10 ? 1 : 0)} pc/cm³` }, x0 + 8, yb - 8);
+  else say(ctx, { basic: w > 420 ? 'dashed: where it came in, before the telescope lined it up' : 'dashed: as it came in', advanced: `dedispersed; dashed: as it arrives, DM ${P.dm.toFixed(P.dm < 10 ? 1 : 0)} pc/cm³` }, x0 + 8, yb - 8);
+  F.read(({ x, y }) => `${fmtMHz(y)} · phase ${(x % 1).toFixed(3)} · ${(((x % 1) / geo.f) * 1000).toFixed(2)} ms`);
 }, $('#sweep'));
 
 update();

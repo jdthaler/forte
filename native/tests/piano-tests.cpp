@@ -110,8 +110,14 @@ TEST("voice data: an edge-on ribbon drops the family the hammer cannot reach; pa
   VoiceData u;
   CHECK(unpackVoiceData(buf.data(), (int)buf.size(), u));
   CHECK(u.version == 7 && u.key == 60 && u.n == d.n && u.freq == d.freq && u.w == d.w && u.ct == d.ct && u.idx == d.idx && u.uni == d.uni);
-  CHECK(u.hammer.K == d.hammer.K && u.outV == d.outV && u.hasDamper == d.hasDamper);
+  CHECK(u.hammer.K == d.hammer.K && u.outV == d.outV && u.hasDamper == d.hasDamper && u.side == d.side);
   CHECK(!unpackVoiceData(buf.data(), (int)buf.size() - 1, u));
+  // a round string's sideways swing is a family of its own, packed as such; a ribbon's isn't
+  auto W = defaults();
+  const VoiceData w = buildVoiceData(computeKeyModel(60, W.data(), 48000), W.data(), 7);
+  std::vector<double> wbuf(PACK_HEAD + PACK_ARRAYS * (size_t)w.n);
+  packVoiceData(w, wbuf.data());
+  CHECK(unpackVoiceData(wbuf.data(), (int)wbuf.size(), u) && u.side && u.n == w.n && !d.side);
   // the version is the parameters' values: the same strings are the same version
   auto Q = P;
   CHECK(modelVersion(P.data(), 48000) == modelVersion(Q.data(), 48000));
@@ -127,6 +133,7 @@ TEST("engine: C4 waits for its strings, then sounds in tune with a plausible ham
   auto P = defaults();
   P[p::unisons] = 1;
   P[p::kc] = 0; // the linear string's tuning (tension modulation starts a blow sharp)
+  P[p::polDetune] = 0; // both its ways of swinging at the key's pitch
   auto ep = std::make_unique<PianoEngine>(fs);
   PianoEngine &e = *ep;
   e.setParams(P.data());
@@ -202,7 +209,7 @@ TEST("engine: una corda misses one string of three, which the bridge drives; sof
   const double fs = 48000;
   auto run = [&](bool una, double &missed, double &hit) {
     auto P = defaults();
-    P[p::unisons] = 3; P[p::unisonDetune] = 1; P[p::maxFreq] = 1500; P[p::unaCorda] = una;
+    P[p::unisons] = 3; P[p::unisonDetune] = 1; P[p::unaCorda] = una;
     auto ep = std::make_unique<PianoEngine>(fs);
     PianoEngine &e = *ep;
     e.setParams(P.data());

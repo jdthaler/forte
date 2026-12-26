@@ -17,7 +17,7 @@
 namespace forte::saw {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { mode, glide, excite, vibrato, vibRate, shape, bend, thickness, ring, place, force, speed, contact, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { mode, glide, excite, vibrato, vibRate, shape, bend, thickness, ring, hand, place, force, speed, contact, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -36,6 +36,7 @@ namespace shape_ { enum : int { S, J }; }
 inline const FormatSegment kFormat_bend[] = {{kNoLimit, "", " /m²", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_thickness[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_ring[] = {{9.999999999999998, "", " s", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_hand[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_place[] = {{-0.05, "", " cm", 1, 0, 1, false, false, true, false}, {0, "", " cm", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " cm", 1, 0, 1, false, false, true, false}};
 inline const FormatSegment kFormat_force[] = {{kNoLimit, "", "×", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_speed[] = {{kNoLimit, "", " cm/s", 100, 0, 0, false, false, false, false}};
@@ -74,6 +75,7 @@ inline const ParamInfo kParams[p::count] = {
   {"bend", "How tight the S (curvature gradient)", "The bend", ParamKind::continuous, 1.5, 20, 6, 0, true, true, nullptr, 0, kFormat_bend, 1},
   {"thickness", "Blade thickness", "The bend", ParamKind::continuous, 0.5, 1.2, 0.75, 0.01, false, false, nullptr, 0, kFormat_thickness, 1},
   {"ring", "Ring time (at A4)", "The bend", ParamKind::continuous, 0.5, 12, 2.5, 0, true, false, nullptr, 0, kFormat_ring, 2},
+  {"hand", "Hand damping", "The bend", ParamKind::continuous, 0.3, 6, 0.3, 0, true, false, nullptr, 0, kFormat_hand, 1},
   {"place", "Where it is played (from the sweet spot)", "Bow and mallet", ParamKind::continuous, -8, 8, 0, 0.1, false, true, nullptr, 0, kFormat_place, 3},
   {"force", "Bow pressure (× threshold)", "Bow and mallet", ParamKind::continuous, 0.3, 12, 2.5, 0, true, true, nullptr, 0, kFormat_force, 1},
   {"speed", "Bow speed", "Bow and mallet", ParamKind::continuous, 0.05, 0.6, 0.2, 0, true, false, nullptr, 0, kFormat_speed, 1},
@@ -102,29 +104,29 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::mode, 1}, {p::glide, 0.35}, {p::vibrato, 26}, {p::vibRate, 5}, {p::ring, 5}, {p::speed, 0.16}, {p::force, 4}, {p::room, 0.45}, {p::venue, 2}};
+inline const PresetValue kPreset1[] = {{p::mode, 1}, {p::glide, 0.35}, {p::vibrato, 26}, {p::vibRate, 5}, {p::ring, 5}, {p::speed, 0.16}, {p::force, 2.5}, {p::room, 0.45}, {p::venue, 2}};
 inline const PresetValue kPreset2[] = {{p::mode, 1}, {p::glide, 0.9}, {p::vibrato, 40}, {p::vibRate, 3.5}, {p::ring, 8}, {p::force, 3}};
-inline const PresetValue kPreset3[] = {{p::vibrato, 25}, {p::vibRate, 5}, {p::ring, 5}, {p::force, 3}, {p::speed, 0.15}, {p::venue, 4}, {p::room, 0.6}};
-inline const PresetValue kPreset4[] = {{p::mode, 1}, {p::glide, 0.03}, {p::force, 5.5}, {p::speed, 0.22}, {p::vibrato, 14}, {p::vibRate, 6}};
+inline const PresetValue kPreset3[] = {{p::vibrato, 25}, {p::vibRate, 5}, {p::ring, 5}, {p::force, 2.5}, {p::speed, 0.15}, {p::venue, 4}, {p::room, 0.6}};
+inline const PresetValue kPreset4[] = {{p::mode, 1}, {p::glide, 0.03}, {p::force, 3.5}, {p::speed, 0.22}, {p::vibrato, 14}, {p::vibRate, 6}};
 inline const PresetValue kPreset5[] = {{p::force, 1.5}, {p::speed, 0.4}, {p::vibrato, 14}};
-inline const PresetValue kPreset6[] = {{p::thickness, 0.5}, {p::bend, 3.5}, {p::vibrato, 20}, {p::force, 3}};
-inline const PresetValue kPreset7[] = {{p::mode, 1}, {p::glide, 0.9}, {p::vibrato, 48}, {p::vibRate, 6.8}, {p::force, 5}};
+inline const PresetValue kPreset6[] = {{p::thickness, 0.5}, {p::bend, 5.25}, {p::vibrato, 20}, {p::force, 3}};
+inline const PresetValue kPreset7[] = {{p::mode, 1}, {p::glide, 0.9}, {p::vibrato, 48}, {p::vibRate, 6.8}, {p::force, 3.5}};
 inline const PresetValue kPreset8[] = {{p::mode, 1}, {p::vibrato, 30}, {p::vibRate, 4}, {p::ring, 6}, {p::glide, 0.3}};
 inline const PresetValue kPreset9[] = {{p::excite, 1}};
-inline const PresetValue kPreset10[] = {{p::excite, 1}, {p::ring, 12}, {p::bend, 14}, {p::contact, 3}, {p::vibrato, 0}, {p::thickness, 0.6}};
+inline const PresetValue kPreset10[] = {{p::excite, 1}, {p::ring, 12}, {p::bend, 17.5}, {p::contact, 3}, {p::vibrato, 0}, {p::thickness, 0.6}};
 inline const PresetValue kPreset11[] = {{p::excite, 1}, {p::bend, 16}, {p::ring, 12}, {p::contact, 3}};
 inline const PresetValue kPreset12[] = {{p::excite, 1}, {p::contact, 3}, {p::ring, 10}, {p::vibrato, 6}, {p::bend, 12}};
 inline const PresetValue kPreset13[] = {{p::mode, 1}, {p::excite, 1}, {p::glide, 0.35}, {p::ring, 12}, {p::vibrato, 30}, {p::vibRate, 4.5}, {p::contact, 1}};
 inline const PresetValue kPreset14[] = {{p::mode, 1}, {p::excite, 1}, {p::ring, 12}, {p::glide, 0.5}, {p::vibrato, 20}, {p::contact, 3}};
 inline const PresetValue kPreset15[] = {{p::mode, 1}, {p::excite, 1}, {p::contact, 0.4}, {p::vibrato, 30}, {p::vibRate, 6.5}, {p::glide, 0.1}, {p::ring, 4}};
-inline const PresetValue kPreset16[] = {{p::excite, 1}, {p::contact, 0.2}, {p::vibrato, 55}, {p::vibRate, 8.5}, {p::ring, 2}, {p::thickness, 0.5}, {p::bend, 10}};
-inline const PresetValue kPreset17[] = {{p::excite, 1}, {p::bend, 1.8}, {p::thickness, 1.2}, {p::contact, 0.8}, {p::vibrato, 0}};
+inline const PresetValue kPreset16[] = {{p::excite, 1}, {p::contact, 0.2}, {p::vibrato, 55}, {p::vibRate, 8.5}, {p::ring, 2}, {p::thickness, 0.5}, {p::bend, 15}};
+inline const PresetValue kPreset17[] = {{p::excite, 1}, {p::bend, 1.5}, {p::thickness, 1.2}, {p::contact, 0.8}, {p::vibrato, 0}};
 inline const PresetValue kPreset18[] = {{p::excite, 1}, {p::contact, 0.3}, {p::bend, 2.2}, {p::vibrato, 0}, {p::ring, 1.5}};
 inline const PresetValue kPreset19[] = {{p::vibrato, 0}};
-inline const PresetValue kPreset20[] = {{p::force, 7}, {p::speed, 0.12}, {p::vibrato, 20}, {p::vibRate, 4.5}};
-inline const PresetValue kPreset21[] = {{p::ring, 0.9}, {p::force, 2}, {p::speed, 0.25}, {p::vibrato, 0}};
+inline const PresetValue kPreset20[] = {{p::force, 4}, {p::speed, 0.12}, {p::vibrato, 20}, {p::vibRate, 4.5}};
+inline const PresetValue kPreset21[] = {{p::ring, 0.9}, {p::force, 1.7}, {p::speed, 0.25}, {p::vibrato, 0}};
 inline const PresetValue kPreset22[] = {{p::vibrato, 60}, {p::vibRate, 9}};
-inline const PresetValue kPreset23[] = {{p::mode, 1}, {p::vibrato, 60}, {p::vibRate, 2}, {p::glide, 1.5}, {p::force, 4}};
+inline const PresetValue kPreset23[] = {{p::mode, 1}, {p::vibrato, 60}, {p::vibRate, 2}, {p::glide, 1.5}, {p::force, 3}};
 inline const PresetValue kPreset24[] = {{p::force, 1.5}, {p::speed, 0.08}, {p::vibrato, 0}, {p::ring, 2}};
 inline const PresetValue kPreset25[] = {{p::shape, 1}, {p::excite, 1}};
 inline const PresetValue kPreset26[] = {{p::excite, 1}, {p::contact, 0.2}, {p::place, 5}, {p::ring, 8}, {p::vibrato, 0}};
@@ -132,7 +134,7 @@ inline const PresetValue kPreset27[] = {{p::excite, 1}, {p::bend, 1.8}, {p::cont
 inline const PresetValue kPreset28[] = {{p::place, 7}, {p::force, 6}, {p::speed, 0.12}};
 inline const PresetValue kPreset29[] = {{p::excite, 1}, {p::contact, 0.2}, {p::ring, 0.6}, {p::vibrato, 0}};
 inline const PresetValue kPreset30[] = {{p::force, 9}, {p::speed, 0.11}};
-inline const PresetValue kPreset31[] = {{p::bend, 3}, {p::force, 9}, {p::vibrato, 0}, {p::speed, 0.12}, {p::thickness, 0.6}};
+inline const PresetValue kPreset31[] = {{p::bend, 3.75}, {p::force, 9}, {p::vibrato, 0}, {p::speed, 0.12}, {p::thickness, 0.6}};
 inline const Preset kPresets[] = {
   {"Bowed saw", nullptr, 0},
   {"Ballad: one saw, wide slides, a slow knee", kPreset1, 9},

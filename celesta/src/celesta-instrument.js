@@ -18,6 +18,16 @@ export const INSTRUMENT = {
   id: 'celesta',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Celesta: felt hammers, steel bars, wooden boxes',
+    'Lullaby: slow soft hammers, notes that linger',
+    'Magic Flute glockenspiel: hard hammers, A = 430',
+    'Toy piano: little metal bars, wooden hammers',
+    'No resonators: the bars alone',
+    'Boxes pressed close: louder, and sooner gone',
+    'Struck on the node: the fundamental drops out',
+    'The twist alone: play an octave, hear a minor sixth',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C4–C8, 60–108, until Full range opens the rest
@@ -29,6 +39,8 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a sustainer on the bar holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how fast its felt damper falls: a slow lift leaves a longer tail, a fast one stops the bar sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['gap', 'boxes', 'hardness', 'strike', 'damp'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['thick', 'eta', 'detune', 'mass', 'across'], // those Basic adds
   faders: ['across', 'damp', 'detune', 'strike', 'hardness'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/celesta), built as WebAssembly
   wasm: { name: 'CelestaWasmEngine', module: new URL('./celesta-wasm.js', import.meta.url).href, binary: new URL('../wasm/celesta.wasm', import.meta.url).href },

@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'nmr',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Ethanol: a chord of three groups',
+    'Water: one line',
+    'Ethyl acetate: a triplet, a singlet and a quartet',
+    'Mallet chords: ethyl acetate, struck',
+    'Perfect shim: the couplings beat',
+    'Hahn’s echo: hold a key, press the pedal',
+    'Echo train: hold the pedal',
+    'Upside down: play hard and it vanishes',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (past E6, ethanol needs a magnet stronger than any built)
   space: 'sustain',                     // Space and CC64: the pedal fires a π pulse at every sounding sample (held, an echo train)
@@ -24,6 +34,8 @@ export const INSTRUMENT = {
   mpe: { bend: 48, slide: true },
   aftertouch: 'the spins held: a firm press shims out the spread, bringing the note back', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how the receiver closes: a slow lift fades the echoes out, a fast one cuts them', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['sample', 'profile', 'shim', 't2', 'flip', 'spacing'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['tunes', 'magnet', 't1', 'acquire', 'channels', 'noise'], // those Basic adds
   faders: ['flip', 't2', 'noise', 'spacing', 'shim'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/nmr), built as WebAssembly
   wasm: { name: 'NmrWasmEngine', module: new URL('./nmr-wasm.js', import.meta.url).href, binary: new URL('../wasm/nmr.wasm', import.meta.url).href },

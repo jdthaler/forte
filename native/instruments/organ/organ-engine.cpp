@@ -19,7 +19,18 @@ constexpr double C_SOUND = 343;
 constexpr double HARM[9] = {0.5, 1.5, 1, 2, 3, 4, 5, 6, 8}; // drawbar footages as harmonics of 8'
 constexpr double SUPPLY_TAU = 0.03; // s: the synchronous motor following its supply's frequency
 constexpr double SMOOTH_T = 0.015; // s: live gains, drive and crossover glide (no zipper noise)
-constexpr double VIB_DEPTH[7] = {0, 0.33, 0.62, 1, 0.33, 0.62, 1}; // off, V1–V3, C1–C3
+// The vibrato channel's make-up gain: the line's taps carry 0.72 of its input, and this brings V and C
+// to about 1 dB below and above the organ with the vibrato off.
+constexpr double VIB_GAIN = 1.2;
+
+// The key's speed, m/s, from its velocity: 0.2 to 1.4 m/s, the presses Moro, McPherson and Sandler
+// (2017) recorded on a C-3. At KEY_SPEED the nine contacts close over the spread; a key let go with no
+// lift comes up at LIFT_SPEED, about as fast as a middling press goes down.
+constexpr double KEY_SPEED = 0.5, LIFT_SPEED = 0.9;
+double keySpeedOf(double velocity) { return 0.2 * fd::pow(7.0, velocity); }
+// Fast percussion starts this much louder than slow, so that the two sound as strong (the service
+// manual: its bias is reduced, "which increases output signal about 50%").
+constexpr double PERC_FAST = 1.5;
 
 // The swell pedal (the AO-28's expression control): a vane moves between a plate fed by the first
 // stage and a plate fed through an RC divider, which passes the bass at SWELL_FLOOR and rolls off
@@ -85,7 +96,7 @@ Params paramsOf(const double *P) {
   return q;
 }
 
-OrganEngine::OrganEngine(double fs) : Engine(fs), dt(1 / fs), swK(1 - fd::exp(-TAU * SWELL_CORNER / fs)), aSm(1 - fd::exp(-dt / SMOOTH_T)) {
+OrganEngine::OrganEngine(double fs) : Engine(fs), dt(1 / fs), tone(fs), swK(1 - fd::exp(-TAU * SWELL_CORNER / fs)), loK(1 - fd::exp(-TAU * DRUM_LOW / fs)), aSm(1 - fd::exp(-dt / SMOOTH_T)) {
   hornHz = p.hornSlow; drumHz = p.drumSlow;
   for (int w = 1; w < NW; w++) { const double ph = TAU * rand(); cr[w] = fd::cos(ph); ci[w] = fd::sin(ph); }
   for (int k = 0; k < NUM_KEYS; k++) { keys[k].key = KEY_MIN + k; keys[k].idx = k; }
@@ -164,11 +175,21 @@ void OrganEngine::updateDerived() {
     dbg[8] = 0; // the 1' contacts are borrowed to key the percussion
     if (!p.percSoft) for (int d = 0; d < 9; d++) dbg[d] *= 0.708;
   }
-  percGain = p.percOn ? p.percLevel * (p.percSoft ? 0.5 : 1) : 0;
+  percGain = p.percOn ? p.percLevel * (p.percSoft ? 0.5 : 1) * (p.percFast ? PERC_FAST : 1) : 0;
   const double os = 2, h = dt / os;
   lcTau = std::max(p.sectionDelay * 1e-6, 1.25 * h);
   lcN = (int)std::max(2.0, std::min(60.0, jsRound(p.sections)));
   lcK = h / lcTau;
+  for (int k = 0; k <= lcN; k++) {
+    const bool divided = k < DIVIDERS && k < lcN;
+    lineG[k] = divided ? LINE_Z0 / (LINE_TOP[k] + LINE_FOOT[k]) : 0;
+    tapG[k] = divided ? LINE_FOOT[k] / (LINE_TOP[k] + LINE_FOOT[k]) : 1;
+  }
+  for (int j = 0; j < PLATES; j++) {
+    const double at = scannerTap((p.vib + 2) % 3 + 1, j, lcN);
+    tapAt[j] = std::min(lcN - 1, (int)at);
+    tapFrac[j] = at - tapAt[j];
+  }
   swell();
   liveTargets();
 }
@@ -208,13 +229,13 @@ void OrganEngine::updateKeyRot(Key &k) {
   }
 }
 
-// Nine contact springs touch their busbars at slightly different points in the key travel, and
-// each may bounce. A faster key press closes them closer together.
+// Nine contact springs touch their busbars at slightly different points in the key travel (order),
+// and each may bounce. A faster key closes them closer together; on the way up they open in reverse.
 void OrganEngine::schedule(Key &k, bool closing, double keySpeed) {
-  const double spread = (p.spread * 1e-3 * fs) / keySpeed;
+  const double spread = p.spread * 1e-3 * fs * KEY_SPEED / keySpeed;
   int n = 0;
   for (int d = 0; d < 9; d++) {
-    int64_t t = now + 1 + (int64_t)jsRound(k.order[d] * spread * (0.8 + 0.4 * rand()));
+    int64_t t = now + 1 + (int64_t)jsRound((closing ? k.order[d] : 1 - k.order[d]) * spread * (0.95 + 0.1 * rand()));
     k.ev[n++] = {t, (uint8_t)d, (uint8_t)(closing ? 1 : 0)};
     const int nb = (int)std::floor(p.bounce * (1 + 3 * rand()));
     for (int b = 0; b < nb && n + 2 <= MAX_EVENTS; b++) {
@@ -241,9 +262,10 @@ void OrganEngine::noteOn(int key, double velocity) {
   if (idx < 0 || idx > NUM_KEYS - 1) return;
   Key &k = keys[idx];
   if (!k.live) {
-    // each key's contacts have their own fixed geometry
+    // each key's contacts have their own fixed geometry: down the travel the 1' touches first and the
+    // 16' last on every key (as on a C-3's upper manual), and those between a little out of their even places
     Rng kr(1000 + key);
-    for (int d = 0; d < 9; d++) { k.order[d] = kr(); k.g[d] = 0; k.tgt[d] = 0; k.sw[d] = 0; }
+    for (int d = 0; d < 9; d++) { k.order[d] = (8 - d) / 8.0 + (d > 0 && d < 8 ? 0.2 * (kr() - 0.5) : 0); k.g[d] = 0; k.tgt[d] = 0; k.sw[d] = 0; }
     for (int d = 0; d < 9; d++) { int r = 0; for (int e = 0; e < 9; e++) r += k.order[e] < k.order[d] || (k.order[e] == k.order[d] && e < d); k.rank[d] = (uint8_t)r; }
     k.down = false; k.nev = 0; k.evi = 0; k.osc = false;
     if (haveGen && gen.harmonic) initKeyOsc(k);
@@ -259,7 +281,7 @@ void OrganEngine::noteOn(int key, double velocity) {
   k.reach = reachOf(key);
   contacts(k);
   swell();
-  schedule(k, true, 0.5 + velocity);
+  schedule(k, true, keySpeedOf(velocity));
 }
 
 // Lift: the key's speed coming up, which spreads its nine contacts' opening: a slow lift opens them
@@ -275,12 +297,12 @@ void OrganEngine::noteOff(int key, double velocity) {
   press[key] = 0;
   swell();
   const double s = liftScale(velocity);
-  schedule(k, false, 1.2 / (s * s));
+  schedule(k, false, LIFT_SPEED / (s * s));
 }
 
 // Slide: how far a key goes down. Its nine contacts touch their busbars at different points of
-// the travel (their order, the key's own geometry), so a key held part way closes only the first
-// few of them; the knob sets every key's, a key's own slide its own.
+// the travel (their order), so a key held part way closes only the first few of them, from the 1' up
+// the row of drawbars; the knob sets every key's, a key's own slide its own.
 int OrganEngine::reachOf(int key) const {
   const double t = std::clamp(expr.slideOr(key, p.travel), 0.1, 1.0);
   return (int)std::floor(t * 9 + 0.5);
@@ -364,10 +386,13 @@ template <class T> void OrganEngine::render(T *L, T *R, int n) {
   const int16_t *percMap = p.percThird ? g.perc3 : g.perc2;
   const double *percT = p.percThird ? g.perc3t : g.perc2t;
   const int percD = p.percThird ? 4 : 3;
-  const bool harmonic = g.harmonic;
+  const bool harmonic = g.harmonic, toned = p.levels == Levels::b3;
   const bool vibOn = p.vib > 0, chorus = p.vib >= 4;
   const double scanInc = p.scanRate * shaft * dt;
-  const double depth = vibOn ? VIB_DEPTH[p.vib] * lcN : 0;
+  // the line's input, end and foot (CHORUS_R between it and earth, in the chorus settings), and its coils
+  const double foot = chorus ? CHORUS_R / LINE_Z0 : 0, in = 1 / (1 + foot * lineG[0]);
+  const double coil = COIL_R / LINE_Z0, first = 1 / (1 + lcK * (foot * in + coil)), next = 1 / (1 + lcK * coil);
+  const double endK = lcK * LINE_C / LINE_END_C, end = 1 / (1 + endK * LINE_Z0 / LINE_END);
   // as leslieGeometry(p), without allocating
   const double wall = std::max(CABINET, p.hornRadius + 0.04), D = std::max(p.micDist, wall + MIC_CLEAR);
   const double sp = (p.micSpread * PI) / 360;
@@ -452,31 +477,34 @@ template <class T> void OrganEngine::render(T *L, T *R, int n) {
     // t/R_s (R_s = WIRE_REF), loaded by R_L, give Σtv·(1+λ)/(1+λΣt), λ = R_L/R_s
     double x = 0;
     for (int d = 0; d < 9; d++) if (den[d] > 0) x += dbg[d] * num[d] * (1 + lam) / (1 + lam * den[d]);
-    if (den[9] > 0) x += percGain * percEnv * num[9] * (1 + lam) / (1 + lam * den[9]);
-    percEnv *= percDecay;
     x += leakSum;
-    swLp += swK * (x - swLp);
-    x = pre * x + preLo * swLp;
 
     // --- scanner vibrato: LC ladder (2× oversampled, symplectic Euler)
     if (vibOn) {
       for (int o = 0; o < 2; o++) {
-        I[1] = (I[1] + lcK * (x - V[1])) / (1 + lcK);
-        for (int k = 2; k <= lcN; k++) I[k] += lcK * (V[k - 1] - V[k]);
-        for (int k = 1; k < lcN; k++) V[k] += lcK * (I[k] - I[k + 1]);
-        V[lcN] = (V[lcN] + lcK * I[lcN]) / (1 + lcK);
+        I[1] = (I[1] + lcK * (x * in - V[1])) * first;
+        for (int k = 2; k <= lcN; k++) I[k] = (I[k] + lcK * (V[k - 1] - V[k])) * next;
+        for (int k = 1; k < lcN; k++) V[k] = (V[k] + lcK * (I[k] - I[k + 1])) / (1 + lcK * lineG[k]);
+        V[lcN] = (V[lcN] + endK * I[lcN]) * end;
       }
-      V[0] = x - I[1];
+      const double under = foot * in * (I[1] + lineG[0] * x); // the foot's own voltage: the dry share of a chorus
+      V[0] = x - under;
       scanPhase += scanInc;
       if (scanPhase >= 1) scanPhase -= 1;
       const double tri = 1 - std::fabs(2 * scanPhase - 1);
-      const double pos = depth * tri;
-      const int i0 = (int)std::min((double)(lcN - 1), std::floor(pos));
-      const double f = pos - i0;
-      scanPos = pos;
-      const double pick = 2 * ((1 - f) * V[i0] + f * V[i0 + 1]);
-      x = chorus ? 0.5 * (x + pick) : pick;
+      scanPos = (PLATES - 1) * tri;
+      const int j = std::min(PLATES - 2, (int)scanPos);
+      const double f = scanPos - j;
+      auto tap = [&](int q) { const int i = tapAt[q]; return (1 - tapFrac[q]) * V[i] * tapG[i] + tapFrac[q] * V[i + 1] * tapG[i + 1]; };
+      x = VIB_GAIN * (under + (1 - f) * tap(j) + f * tap(j + 1));
     }
+
+    // --- the percussion joins after the vibrato, and the swell pedal turns down the two together
+    if (den[9] > 0) x += percGain * percEnv * num[9] * (1 + lam) / (1 + lam * den[9]);
+    percEnv *= percDecay;
+    if (toned) x = tone.run(x);
+    swLp += swK * (x - swLp);
+    x = pre * x + preLo * swLp;
 
     // --- tube drive (biased soft clip, see DRIVE_B0) and the coupling capacitor
     if (dK > 1e-6) x = dN * (fd::tanh(dK * x + DRIVE_B0) - DRIVE_TB0);
@@ -490,30 +518,36 @@ template <class T> void OrganEngine::render(T *L, T *R, int n) {
       // --- Leslie: crossover, then moving sources heard by two mics
       const double lo = lp2.run(lp1.run(x)), hi = hp2.run(hp1.run(x));
       wi = (wi + 1) & MASK;
-      hornBuf[wi] = hi; drumBuf[wi] = lo;
+      // the drum's sound: the share that turns with it, and the bass that comes from its fixed
+      // compartment (DRUM_LOW), a second-order pair with the turning one the right way up, in step
+      // with the horn at the crossover
+      lo1 += loK * (lo - lo1); lo2 += loK * (lo1 - lo2);
+      hornBuf[wi] = hi; drumBuf[wi] = lo - 2 * lo1 + lo2; bassBuf[wi] = -lo2;
       hornAng += hornInc; if (hornAng > TAU) hornAng -= TAU;
       drumAng += drumInc; if (drumAng > TAU) drumAng -= TAU;
       const double sh = fd::sin(hornAng), chh = fd::cos(hornAng);
       const double sd = fd::sin(drumAng), cd = fd::cos(drumAng);
-      yl = 0; yr = 0;
+      // the fixed bass, from the axis and its image in the rear wall: as far from either mic
+      const double far = fd::hypot(mics[0], mics[1] + 2 * wall);
+      yl = yr = drumG * DRUM_MEAN * (readFrac(bassBuf, MASK, wi, (D / C_SOUND) * fs) + 0.5 * refl * (D / far) * readFrac(bassBuf, MASK, wi, (far / C_SOUND) * fs));
       for (int m = 0; m < 2; m++) {
         const double mx = mics[2 * m], my = mics[2 * m + 1];
-        // horn: highly directional bell at radius rH; plus its image in the rear wall. The mics
-        // are outside the cabinet; dd ≥ 5 cm guards the 1/r law.
+        // horn: its mouth at radius rH; plus its image in the rear wall. The mics are outside the
+        // cabinet; dd ≥ 5 cm guards the 1/r law.
         double dx = mx - rH * sh, dy = my - rH * chh, dd = std::max(0.05, fd::hypot(dx, dy));
-        double ca = (dx * sh + dy * chh) / dd, dir = (1 + ca) / 2;
-        double y = hornG * (0.08 + 0.92 * dir * dir) * (D / dd) * readFrac(hornBuf, MASK, wi, (dd / C_SOUND) * fs);
+        double ca = (dx * sh + dy * chh) / dd;
+        double y = hornG * HORN_LEVEL * hornPattern(ca) * (D / dd) * readFrac(hornBuf, MASK, wi, (dd / C_SOUND) * fs);
         dy = my + 2 * wall + rH * chh; dd = fd::hypot(dx, dy);
-        ca = (dx * sh - dy * chh) / dd; dir = (1 + ca) / 2;
-        y += refl * hornG * (0.08 + 0.92 * dir * dir) * (D / dd) * readFrac(hornBuf, MASK, wi, (dd / C_SOUND) * fs);
+        ca = (dx * sh - dy * chh) / dd;
+        y += refl * hornG * HORN_LEVEL * hornPattern(ca) * (D / dd) * readFrac(hornBuf, MASK, wi, (dd / C_SOUND) * fs);
         // drum: rotating baffle, broader pattern
         dx = mx - rD * sd; dy = my - rD * cd; dd = std::max(0.05, fd::hypot(dx, dy));
         ca = (dx * sd + dy * cd) / dd;
-        y += drumG * (0.45 + 0.55 * (1 + ca) / 2) * (D / dd) * readFrac(drumBuf, MASK, wi, (dd / C_SOUND) * fs);
+        y += drumG * drumPattern(ca) * (D / dd) * readFrac(drumBuf, MASK, wi, (dd / C_SOUND) * fs);
         dy = my + 2 * wall + rD * cd; dd = fd::hypot(dx, dy);
         ca = (dx * sd - dy * cd) / dd;
-        y += 0.5 * refl * drumG * (0.45 + 0.55 * (1 + ca) / 2) * (D / dd) * readFrac(drumBuf, MASK, wi, (dd / C_SOUND) * fs);
-        if (m == 0) yl = y; else yr = y;
+        y += 0.5 * refl * drumG * drumPattern(ca) * (D / dd) * readFrac(drumBuf, MASK, wi, (dd / C_SOUND) * fs);
+        if (m == 0) yl += y; else yr += y;
       }
     }
     yl *= master; yr *= master;
@@ -546,11 +580,13 @@ template <class T> void OrganEngine::render(T *L, T *R, int n) {
   nArr = j;
   if (!(pk < 1e3)) { // NaN or blow-up: reset the delay line and rotors
     std::fill(I, I + 64, 0.0); std::fill(V, V + 65, 0.0);
-    std::fill(hornBuf, hornBuf + BUF_LEN, 0.0); std::fill(drumBuf, drumBuf + BUF_LEN, 0.0);
+    std::fill(hornBuf, hornBuf + BUF_LEN, 0.0); std::fill(drumBuf, drumBuf + BUF_LEN, 0.0); std::fill(bassBuf, bassBuf + BUF_LEN, 0.0);
+    lo1 = lo2 = 0;
     Message m;
     m.type = msg::error;
     post(m);
   }
+  tone.settle();
   peak = pk;
   tick(n);
 }

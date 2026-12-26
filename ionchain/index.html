@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/lab.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="ionchain">
+<body data-instrument="ionchain" data-theme="lab">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,12 +58,16 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Crystal">
-          <div class="card-head"><h2>The crystal of <b id="focus-name">C4</b></h2></div>
+          <div class="card-head"><h2>The crystal of <b id="focus-name">C4</b></h2><span class="plain-line">charged atoms held in a trap, seen by a camera</span></div>
           <canvas id="crystal"></canvas>
-          <div class="caption">The ions as a camera on the trap sees them, glowing in the cooling light, each smeared over its own motion (exaggerated): a kicked ion shakes its neighbours, since the chain rings only as a whole. The gold bars are the electrodes, when they are close enough to show; the violet line is the laser pulse. Weaken the radial pull (the mod wheel) and the line buckles into a zigzag. Drag the ring on the axis to aim the laser along the chain, and the one on its beam to turn it.</div>
+          <div class="caption">The ions as a camera on the trap sees them, glowing in the cooling light, their motion slowed until you can follow it and made larger. The laser kicks the ions it hits, the push travels down the chain from one to the next, and it comes back from the far end: the chain rings only as a whole. The faint tracks show how far each ion swings, less and less as the note dies away. The gold bars are the electrodes, when they are close enough to show; the violet line is the laser pulse. Weaken the radial pull (the mod wheel) and the line buckles into a zigzag. Drag the ring on the axis to aim the laser along the chain, and the one on its beam to turn it.</div>
+          <div class="details">
+            <h3>The trap</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-view="Modes">
-          <div class="card-head"><h2>Normal modes</h2><span class="muted">× the trap’s frequency · bar: how loud</span></div>
+          <div class="card-head"><h2>Normal modes</h2><span class="plain-line">each way it can swing is one tone; the bar is how loud</span><span class="muted">× the trap’s frequency · bar: how loud</span></div>
           <canvas id="modes"></canvas>
           <div class="caption">Each mode’s shape, swinging slowly at its own rate, lowest first: the centre of mass at ×1, the breathing mode at ×√3 = 1.732, then the rest of the modes along the axis (violet), and the radial modes (blue) just under the radial frequency. The bar is how loud it sounds now: the pulse’s push on it times what the electrodes hear of it.</div>
         </div>
@@ -71,17 +76,12 @@
         <div class="card" data-perform>
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the crystal’s modes, by how loud</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">One marker for each way the crystal can swing. Whatever the number of ions, the first is the whole chain moving together, at the note, and the second its breathing, at √3 times it; the rest climb with the number of ions.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">Not a harmonic series: 1, 1.732, 2.41, 3.05 … times the note, so a chord of ion chains rings like bells. Held, the lines the electrodes hear best fade first (they lose energy to its resistor); let go, the cooling laser stops them all.</div>
-        </div>
-      </div>
-      <div class="row single">
-        <div class="card" id="info-card" data-view="Trap">
-          <div class="card-head"><h2>The trap</h2></div>
-          <dl id="info"></dl>
+          <div class="caption">Not a harmonic series: 1, 1.732, 2.41, 3.05 … times the note, so a chord of ion chains rings like bells. Held, the lines the electrodes hear best fade first (they lose energy to the electrodes’ resistor); let go, the cooling laser stops them all.</div>
         </div>
       </div>
     </section>

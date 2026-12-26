@@ -1,15 +1,17 @@
 # Free-Reed Organ
 
 A harmonium with the accordion's tricks. Each key opens a pallet; wind from
-a reservoir rushes into a small cell, and a brass tongue riveted over a
-close-fitting slot starts to swing through it by itself. Nothing strikes it
-and nothing is sampled. The wind pushes the tongue into its slot, choking
-the gap the air escapes through, and the air that feeds the gap has mass,
-so the pressure it brings lags the tongue. Above a threshold that lag pumps
-energy into the swing: the reed grows out of the turbulence in a tenth of a
-second and settles swinging through the slot, chopping the flow into
-pulses. The wind is live: more of it and the reeds speak sooner, louder and
-a little flatter; less and the treble stops first. Reeds tuned a few cents
+a reservoir rushes through a close-fitting slot into a small cell and out by
+the pallet's hole, and the brass tongue riveted over that slot starts to
+swing through it by itself. Nothing strikes it and nothing is sampled. The
+wind pushes the tongue into its slot, choking the gap the air passes
+through, and the air on its way out has mass, so the pressure lags the
+tongue. Above a threshold that lag pumps energy into the swing: the reed
+grows out of the turbulence in a tenth of a second and settles swinging
+through the slot, chopping the flow into pulses, which the cell softens on
+their way to the room. The wind is live: more of it and the reeds speak
+sooner, louder and a little flatter; less and they take longer and longer
+to start. Reeds tuned a few cents
 apart beat (the musette); there are 16′ and 4′ ranks, an expression stop
 that bypasses the reservoir, and an accordion's tone chamber.
 
@@ -24,6 +26,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/harmonium/>
 | `Space` | hold: keys stay down while it is held (an organ has no damper pedal) |
 | MIDI | notes, velocity, release velocity, hold pedal (CC64); **mod wheel and aftertouch = more wind** |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: more wind |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Harmonium 8′: one brass reed a key | one brass reed a key, blown by a steady wind |
+| Voix céleste: two reeds, a slow 4 ¢ shimmer | a second reed tuned 4 ¢ sharp: a slow shimmer on every note |
+| Full organ: 16′, 8′ and 4′ | an octave below and an octave above join in: every stop out |
+| Musette: three reeds, ±12 ¢ | three reeds, one flat, one true, one sharp: the beating of a French accordion |
+| Kolkata harmonium: three banks, hand-pumped | three sets of reeds pumped by hand: the sound swells with each stroke of the bellows |
+| 140 Pa: reeds that grow out of nothing | barely any wind: hold a chord and wait while the reeds grow out of nothing |
+| Expression stop pumped under a voix céleste | the bellows drive the reeds directly, so every stroke of the pump is heard |
+| Just intonation: chords without beats | play chords around C: tuned pure, they stand still |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -41,12 +60,10 @@ compass of many harmoniums. Each key can sound five reeds, one in each rank:
 *Full range* (under Reeds, off by default) opens A0–C8 for an 88-key
 keyboard: every rank's reeds are designed, voiced and tuned by the same
 rules on past C2 and C7, so the 16′ reaches down to 13.75 Hz (A0's, a
-157 mm tongue with a 23 g weight over a 2.9-litre cell, felt more than
-heard) and the 4′ up to C9, 8.4 kHz (a 3.1 mm tongue). Two things there are
-the physics, not faults: the 4′'s top reeds need more wind than the default
-800 Pa to start (from about A7 they speak later and later, and B7 and C8
-not at all; at 1600 Pa they all speak), and the 16′'s A0 settles about
-4 ¢ sharp, since it is tuned (below) while it is still growing.
+155 mm tongue with a 23 g weight, felt more than heard) and the 4′ up to
+C9, 8.4 kHz (a 3.1 mm tongue). All of them speak at the default 800 Pa. The
+16′'s A0 settles about 4 ¢ sharp, since it is tuned (below) while it is
+still growing.
 
 Pulling a stop opens its rank's mutes over 20 ms, even under held keys.
 **Percussion** adds Martin's percussion action to the 8′ (section 5).
@@ -73,23 +90,27 @@ The voicer's scale: thickness h and width b grow towards the bass as
 
 | reed | length | width × thickness | tip weight | mode 2 / mode 1 |
 |---|---|---|---|---|
-| C1 (16′) | 87.7 mm | 9.3 × 1.03 mm | 7.1 g | 10.4 |
-| C2 | 60.4 mm | 7.3 × 0.81 mm | 1.9 g | 8.9 |
+| C1 (16′) | 87.3 mm | 9.3 × 1.03 mm | 7.0 g | 10.4 |
+| C2 | 60.3 mm | 7.3 × 0.81 mm | 1.8 g | 8.9 |
 | C4 | 32.3 mm | 4.5 × 0.50 mm | none | 6.27 |
 | C7 | 8.0 mm | 2.2 × 0.24 mm | none | 6.27 |
 | C8 (4′) | 5.0 mm | 1.7 × 0.19 mm | none | 6.27 |
 
 The tests hold every reed to Rayleigh's one-term estimate,
 f = (1/2π)√(3EI/L³/(M + 0.2357 m)), within 1.5 %. Mode 1 loses energy at
-the **Reed Q** (500 by default), mode 2 with twice its damping ratio, and the air drags on
+the **Reed Q** (170 at C4, growing as √f: 85 at C2, 480 at C7), mode 2 with twice its damping
+ratio, and the air drags on
 the swinging tongue as on a plate moving broadside, −½ρC_D b|ẇ|ẇ along it
 (C_D = 2): small at the usual swings, it matters to the long bass reeds.
+Measured reeds lose more: Cottingham (1998) found a damping of 0.012, a Q of
+about 83, for a reed-organ C3; the default is a compromise with the top
+reeds, which hardly start with less.
 
 ### 3. The slot and the gap
 
 The tongue rests a little above its slot: its **set**, 0.89 mm at C4,
-scaled with the reed (∝ L^0.8 × deflection^0.2, so 1.8 mm at C2 and
-0.15 mm at C7). The plate is e = 0.6 mm + 0.03 L thick, and a **clearance**
+scaled with the reed (∝ L^0.8 × deflection^0.2, and above F♯4 closer still, by
+2^−0.3 an octave: 1.8 mm at C2 and 0.09 mm at C7). The plate is e = 0.6 mm + 0.03 L thick, and a **clearance**
 δ (40 µm at C4, ∝ L) is left round the tongue's sides and tip. Take w(x) =
 y ψ₁(x) the height of the tongue's lower face along it, positive into the
 slot. Along each edge the air escapes through the shortest gap between the
@@ -112,17 +133,22 @@ reservoir's pressure, as a dashed line.
 
 The jet leaves through the gap at speed x with a contracted area
 (c_d = 0.61), and the air accelerating through it has mass (unsteady
-Bernoulli over a length ℓ_j = e + h). The reed sits on a small cell of
-volume V (compliance C = V/ρc²), fed from the reservoir at P through a throat
-of inertance M_a = ρℓ/A and the pallet (opening a, orifice loss K), and the
-tongue's motion sweeps volume out of the cell. Downstream is the open air
+Bernoulli over a length ℓ_j = e + h). In a harmonium, a pressure reed organ
+and an accordion the wind is all round the reed, and the cell lies between
+the reed and the pallet's hole: the jet blows into it, and the air leaves it
+through a throat of inertance M_a = ρℓ/A and the pallet (opening a from 0 to
+1, orifice loss K). The cell has a volume V (compliance C = V/ρc²), and the
+tongue's motion sweeps air into it. Beyond the pallet is the open air
 (p_d = 0) or the cassotto:
 
-  p_c − p_d = ½ρ x|x| + ρ ℓ_j dx/dt,   U_g = c_d A(y) x
+  P − p_c = ½ρ x|x| + ρ ℓ_j dx/dt,   U_g = c_d A(y) x
 
-  C dp_c/dt = U_in − U_g − Σ Sₙ q̇ₙ,   M_a dU_in/dt = a (P − p_c) − K U_in|U_in| / a
+  C dp_c/dt = U_g + Σ Sₙ q̇ₙ − U_out,   M_a dz/dt = p_c − p_d − K z|z|,   U_out = a z
 
-  mₙ (q̈ₙ + 2ζₙωₙ q̇ₙ + ωₙ² (qₙ − rₙ)) = Sₙ (p_c − p_d),   r₁ = −y₀ (the set)
+  mₙ (q̈ₙ + 2ζₙωₙ q̇ₙ + ωₙ² (qₙ − rₙ)) = Sₙ (P − p_c),   r₁ = −y₀ (the set)
+
+(z is the flow for each unit the pallet is open: the momentum in its hole is
+M_a z, so the flow stops smoothly as it shuts.)
 
 Apart from the jet's air mass the gap's flow is quasi-steady, with the side
 flow and the contraction coefficient that Tarnopolsky, Fletcher & Lai (2000)
@@ -149,8 +175,8 @@ exciting pressure of order ρU₀ẏ on the reed; here it is the air in the
 throat and in the gap. Fletcher (1993) showed that each kind of valve can
 oscillate only within ranges of the impedance it works into; here a
 blown-closed reed needs an inertive load. A cell so big that its resonance
-with the throat falls below the reed (9 times the default volume, beyond the
-knob's range) is a compliant load, and the reed no longer starts. The tests
+with the throat falls below the reed (50 times the default volume at C4,
+beyond the knob's range) is a compliant load, and the reed no longer starts. The tests
 check that with almost no air mass, or such a cell, there is no threshold
 at all. At low flow the air only damps the reed; at higher flow it drives
 it, as Cottingham, Reed & Busha (1999) measured on reed-organ reeds.
@@ -159,11 +185,15 @@ The voicer sizes the throat for the reed. With u = ωM_a/R_j and ε = ωS₁/c_d
 (how much air the swinging tongue displaces against how much it chokes),
 the drive is largest at u* = √(1 + ε²) − ε. A voicer trades some of it for a
 lower threshold: here ωM_a = 0.4 u* R_j at the working wind, which gives
-throats of ℓ/A ≈ 520–1020 m⁻¹ (C4: 521 m⁻¹, about a 1 cm² channel 5 cm
-long). The **Air mass** knob scales it. The cell is sized to put its
-resonance with the throat 3× above the reed: 9 cm³ at C4, 115 cm³ at C2,
-0.08 cm³ at C7, and 470 cm³ for the 16′'s lowest reed. The **Reed cell**
-knob scales the volume.
+throats of ℓ/A ≈ 520–1500 m⁻¹ from C1 to C7 (C4: 521 m⁻¹, about a 1 cm²
+channel 5 cm long). The **Air mass past the reed** knob scales it. Reed cells
+are small, and Cottingham (2017) and Pomberger et al. (2021) find their
+resonances far above the bass and middle reeds, near them only in the top
+octaves. So the cell and its throat resonate at 7× the reed's frequency at
+C4, falling as f^(−1/3): 0.73 kHz at C2 (11×), 1.8 kHz at C4, 4.6 kHz at C6
+and 7.4 kHz at C7 (3.5×), in volumes of 8.4, 1.7, 0.13 and 0.04 cm³. The
+**Reed cell volume** knob scales them. The pallet's hole is 3× the gap the
+reed works with, widening against it above C5 to 6× at C7.
 
 ### 5. Threshold, onset and the pitch against the wind
 
@@ -173,8 +203,11 @@ the right half-plane: the **threshold**. At the default voicing:
 
 | reed | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 |
 |---|---|---|---|---|---|---|---|---|
-| threshold (Pa) | 22 | 28 | 33 | 38 | 54 | 76 | 120 | 258 |
-| growth at 800 Pa (1/s) | 18 | 24 | 37 | 58 | 58 | 54 | 45 | 28 |
+| threshold (Pa) | 95 | 95 | 89 | 84 | 99 | 87 | 71 | 56 |
+| growth at 800 Pa (1/s) | 12 | 16 | 26 | 41 | 44 | 63 | 79 | 83 |
+
+Cottingham, Lilly & Reed (1999) saw reed-organ reeds of 100–200 Hz start at
+about 200 Pa, so the model's thresholds are still on the low side.
 
 Below the threshold a reed stays silent or dies away; above it, it grows at
 Re s. The engine matches the model: a reed kicked at 1.25× and 0.8× of
@@ -183,42 +216,48 @@ it grows at Re s within 10 % and starts at Im s/2π within 2 ¢ (C3, C4, C5,
 C7). The wind view draws the last key's threshold.
 
 The bellows default to 800 Pa (82 mm of water), where every key speaks: half
-its full level within 90–260 ms (C4 90 ms, C7 180 ms, C2 260 ms; the bass is
-slowest). Free reeds are slow to speak, which is why Martin (1841) gave them
+its full level within 70–170 ms (C4 90 ms, C7 90 ms, C2 140 ms). Llanos-Vázquez
+et al. (2014) measured 50–140 ms for the first harmonic of an accordion's
+notes when a finger opens the pallet. Free reeds are slow to speak, which is why Martin (1841) gave them
 a percussion action: a small hammer that strikes the reed as the key goes
 down. The **Percussion** stop does that to the 8′ (a tip speed of
 0.6 m/s × velocity). Velocity itself sets how fast the pallet opens, from 30
 ms (pp) to 3 ms (ff). A fast pallet slams the wind into the cell, kicks the
-reed and starts it sooner (C4: half level after 150 ms at pp, 90 ms at ff,
-60 ms with percussion); the loudness is the wind's.
+reed and starts it sooner (C4: half level after 190 ms at pp, 70 ms at ff,
+40 ms with percussion); the loudness is the wind's.
 
 The wind is the dynamics. More pressure makes the reed speak sooner, louder
 and a little flatter. At C4:
 
 | pressure | 250 Pa | 500 Pa | 1000 Pa | 2000 Pa | 2500 Pa |
 |---|---|---|---|---|---|
-| half level after | 290 ms | 140 ms | 90 ms | 60 ms | 50 ms |
-| pitch | +4.2 ¢ | +0.8 ¢ | −1.1 ¢ | −4.9 ¢ | −6.4 ¢ |
+| half level after | 380 ms | 150 ms | 70 ms | 40 ms | 30 ms |
+| pitch | +4.2 ¢ | +2.2 ¢ | −1.5 ¢ | −8.6 ¢ | −11.9 ¢ |
 
-That is a slight, steady fall, as Cottingham, Reed & Busha (1999) report for
-free reeds over the normal playing range. They find it roughly linear in the
-pressure; here it is closer to linear in its logarithm, about 3 ¢ per
-doubling. The air mass and the gap's negative stiffness both load the reed more
-as the flow grows. The small-signal root also says that a reed starts below
-its final pitch (Im s/2π is 2.4 % under the reed's natural frequency at C4
-and 800 Pa, where it finally sounds 1 % under) and rises into tune as it
-grows: a scoop of about 25 ¢ at C4 and 50 ¢ at C2 while the note swells.
+That is a steady fall of about 7 ¢ a kilopascal, roughly linear, as
+Cottingham, Reed & Busha (1999) report for free reeds. Their two reed-organ
+reeds near C3 fell more: about 27 ¢ a kilopascal, four times the model's. The
+air mass and the gap's negative stiffness both load the reed more as the flow
+grows. The small-signal root also says that a reed starts below its final
+pitch (Im s/2π is 2.6 % under the reed's natural frequency at C4 and 800 Pa,
+where it finally sounds 1 % under) and rises into tune as it grows: a scoop
+of about 25 ¢ at C4 and 45 ¢ at C2 while the note swells.
+
+A key held part way down opens its pallet only so far (the **Pallet** knob,
+or a key's own slide): the narrower hole throttles the reed, which grows
+softer and darker and sags. At half open C4 is 8 dB softer and 12 ¢ flat;
+Elejalde-García et al. (2021) measured about 15 ¢ on an accordion bent this
+way. Shut much further, the reeds stop speaking.
 
 ### 6. Tuning
 
 The reeds are tuned as a voicer tunes them, at the playing wind:
 `tools/harmonium-tuning.mjs` blows every reed from A−1 to C9 (the 16′ at A0
 to the 4′ at C8) alone in the engine, measures how far below its natural
-frequency it sounds (0.15–1.4 %; 0.25–1.15 % from C1 to C8),
+frequency it sounds (0.4–3 %; 0.4–1.6 % from C1 to C8),
 and recuts it; with the engine rebuilt on the new table, until it sounds its
-note within 0.05 ¢ (`--check` measures the build as it is; the 4′'s B7 and
-C8, which hardly speak at the default wind, come no closer than 0.3 ¢). Every
-key C2–C7 then sounds within ±3 ¢ at 48 and 44.1 kHz (measured worst 0.6 ¢),
+note within 0.05 ¢ (`--check` measures the build as it is). Every
+key C2–C7 then sounds within ±3 ¢ at 48 and 44.1 kHz (measured worst 0.4 ¢),
 and so do the 16′ and 4′ ranks, and with the full range the 8′ from A0 to C8. Change the voicing (set, clearance, Q, air mass, cell) or
 the wind and the pitch moves, as it would on the instrument.
 
@@ -226,7 +265,7 @@ the wind and the pitch moves, as it would on the instrument.
 
 The musette's reeds are cut sharp and flat by the **Musette detune**, and
 the sound swells and fades at their frequency difference. At A4 with 12 ¢,
-the three reeds sound 436.96, 440.00 and 443.06 Hz, and two of them beat at
+the three reeds sound 436.97, 440.01 and 443.07 Hz, and two of them beat at
 3.06 per second. The test measures the beat from the sound's envelope and
 finds the frequency difference within 2 %. A few cents give the
 harmonium's slow *voix céleste* shimmer; 12–20 ¢ the accordion's musette;
@@ -240,12 +279,12 @@ Two feeders worked by the feet push air into a spring-loaded reservoir
 through their own resistance, so the reservoir's pressure is the player's
 effort less what the reeds draw:
 
-  C_w dP/dt = G (P_effort − P) − Σ U_in,   G = 10⁻⁴ m³/s per Pa,   τ = C_w/G = 0.6 s
+  C_w dP/dt = G (P_effort − P) − Σ U_out,   G = 10⁻⁴ m³/s per Pa,   τ = C_w/G = 0.6 s
 
 The mod wheel and aftertouch raise the effort (aftertouch up to double it).
 A big chord sags the pressure by its draw over G. Ten keys on one 8′ draw
-2.7 L/s and sag the wind 27 Pa (3.3 %); with the three-reed musette, about
-100 Pa (12 %). The reservoir takes 0.6 s to follow the effort and
+3.8 L/s and sag the wind 38 Pa (4.8 %); with the three-reed musette, about
+105 Pa (13 %). The reservoir takes 0.6 s to follow the effort and
 to sag.
 
 The harmonium's **expression stop** (descended from Grenié's *orgue
@@ -272,32 +311,57 @@ Helmholtz resonator,
 
 and the sound is the mouth's volume acceleration. Above f_k (1500 Hz by
 default, the **Cassotto resonance** knob) it falls 12 dB per octave. C4's
-12th to 24th harmonics come out 24 dB weaker against the fundamental, and
-the whole note several dB softer. Its pressure acts back on every reed's
-downstream face and lowers the pitch slightly (0.9 ¢ at C4). The chamber
+12th to 24th harmonics come out 27 dB weaker against the fundamental; the
+fundamental itself passes, so the note is rounder but about as loud. Its
+pressure acts back on every reed through the pallet and the cell and lowers
+the pitch slightly (0.9 ¢ at C4). The box is small
+and several bass reeds blow into it at once, so its pressure and their flow are
+solved together within each sample: taken one sample late, the pressure would
+feed a howl of the arithmetic's own. The chamber
 has one mouth, so with it on the sound is mono.
 
 ### 10. The sound
 
-A reed radiates by the air it puts into the room. That is the jet plus the
-air the tongue's downstream face pushes, U_out = U_g + Σ Sₙq̇ₙ, and the far
-field is its rate of change, p = ρ/4πr · dU_out/dt (a monopole). Without
-the cassotto each key is panned by its place along the instrument, bass to
-the left. Turbulence in the jet seeds every onset: a random pressure on the
-tongue, up to ±0.2 % of the pressure across it, from a seeded table.
+An instrument radiates by the air it puts into the room. That is the flow
+out through the pallet, U_out, and the far field is its rate of change,
+p = ρ/4πr · dU_out/dt (a monopole). Without the cassotto each key is panned
+by its place along the instrument, bass to the left. Turbulence in the jet
+seeds every onset: a random pressure on the tongue, up to ±0.2 % of the
+pressure across it, from a seeded table.
 
-The flow pulses twice a cycle, once on each side of the slot, and
-unevenly, so the sound is rich in harmonics. A free reed swings far: the
-tip's swing is often about 15 % of the reed's length (Braasch & Cottingham
-2023). Here it is 15 % at C4 (4.8 mm against a 32 mm reed), 20 % at C2 and
-6 % at C7. The loudness follows the flow, so the
-treble is softer: a forte note peaks at 0.44 (C2), 0.32 (C4), 0.12 (C6) and
-0.05 (C7). That is about a 20 dB tilt, partly offset by the ear's greater
-sensitivity higher up.
+The flow pulses twice a cycle, once on each side of the slot, and unevenly,
+so the jet is rich in harmonics; heard bare, its high ones would be the
+strongest. But it reaches the room through the cell and the throat, which pass
+
+  U_out / (U_g + Σ Sₙq̇ₙ) = 1 / (1 − ω²M_aC + iωCR),   R = 2K Ū
+
+(the test checks the engine against it): the harmonics below their
+resonance pass or are lifted, those above fall 12 dB an octave. What comes
+out, against measured reeds (dB from the first harmonic):
+
+| harmonic | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 15 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| here, A♯2–A3 | 0 | −2 | 2 | −7 | −4 | −1 | −4 | −6 | −4 | −10 | −21 |
+| accordion, A♯2–A3 (Elejalde-García et al. 2021) | 0 | −3 | −4 | −10 | −3 | −4 | −8 | −10 | −13 | −13 | −13 |
+| here, G4 | 0 | −10 | −3 | −8 | −9 | −5 | −8 | −14 | −18 | −23 | |
+| reed block, 390 Hz (Pomberger et al. 2021) | 0 | −15 | −24 | −26 | −18 | −26 | −24 | −26 | −26 | −26 | |
+
+With only the level free, the model is within 5 to 9 dB rms of nine such
+sets: that accordion, the reed block's reeds of 164, 390 and 1310 Hz, and
+public recordings (measured, not copied) of another accordion, a small
+electric reed organ and a harmonium. The instruments differ from each
+other by 5 dB rms on average (3 to 8). The model is on the bright side of
+most of them.
+
+A free reed swings far: an amplitude of 15 % of its length about its mean
+position is common (Cottingham 2011). Here the amplitude is 14 % at C2 and C3,
+13 % at C4 (4.3 mm on a 32 mm reed), 7 % at C6 and 5 % at C7. The ear hears
+the keyboard as fairly even, within 5 dB from C2 to C5, and C7 6 dB under
+C5 (K-weighted).
 
 The **Reed in its slot** view replays one cycle of the last key's reed
 slowed down a few hundred times, to scale: the tongue (and its weight)
-swinging down through the plate, the wind's pressure in the cell above, the
+swinging down through the plate, the wind above, the cell's pressure below, the
 jet at the tip, and the open area.
 
 ### 11. The engine
@@ -313,8 +377,8 @@ jet at the tip, and the open area.
   neither a slammed pallet, a tiny clearance nor 5 kPa of wind blows it up.
 - **Oversampling.** Reeds that sound at 440 Hz or more run at twice the
   sample rate, brought back down by a 63-tap half-band FIR. Below 440 Hz,
-  at the sample rate, the worst aliased line stays 49 dB under the
-  strongest harmonic; with 2× the C7's stays 46 dB under (29 dB without).
+  at the sample rate, the worst aliased line stays 57 dB under the
+  strongest harmonic; with 2×, the C7's too.
 - **Cost.** Ten held keys with the three-reed musette (30 reeds) take 25–28 %
   of real time at 48 kHz in Node on the shared machine this was built on;
   one 8′ rank, about 10 %. Reeds whose stop is off sleep.
@@ -322,12 +386,11 @@ jet at the tip, and the open area.
   reopens the same pallet. Beyond 16 keys the quietest released key fades
   out over 30 ms, never one under 50 ms old. Voicing knobs give the next
   press new reeds and fade the old.
-- **Release.** The pallet closes in 8 ms (3–15 ms with MIDI release
-  velocity); the sealed cell's air stops the reed, 40 dB down within 0.25 s
-  at C4, though a long bass reed rings on a little.
+- **Release.** The pallet closes in 20 ms (8–35 ms with MIDI release
+  velocity). The sound leaves through it, so the note ends with it: 40 dB
+  down in 20–25 ms.
 - **Allocation.** None in `process()`: reeds and their area tables are built
-  when a key is first pressed and cached per key and voicing (in the
-  plugins, on a worker thread).
+  when a key is first pressed and cached per key and voicing.
 
 ## What to listen for
 
@@ -342,7 +405,7 @@ jet at the tip, and the open area.
 3. **03-wind-rising-from-a-whisper-to-full**: a held chord through the
    expression stop while the wind rises from 120 to 2500 Pa. Near their
    thresholds the reeds speak slowly and softly; as the wind rises the chord
-   grows louder and brighter and sinks a few cents.
+   grows louder and sinks a few cents.
 4. **04-slow-key-fast-key-then-percussion**: a rising arpeggio with a slow
    key (the pallet opening in 30 ms), a fast one (3 ms) and with percussion:
    each speaks sooner.
@@ -351,12 +414,11 @@ jet at the tip, and the open area.
    swelling with every stroke through the expression stop.
 6. **06-accordion-musette-open-then-in-the-cassotto**: a phrase on a
    three-reed accordion musette (15 ¢), in the open and then through the
-   cassotto: rounder and softer.
+   cassotto: rounder.
 7. **07-eight-foot-then-with-sixteen-then-full-organ**: a cadence on the 8′,
    with the 16′ added, then 16′, 8′ and 4′.
 8. **08-gentle-wind-near-threshold-then-normal**: the same arpeggio at a
-   gentle 150 Pa, where the reeds speak late and soft and the top barely
-   speaks before it is let go, then at 800 Pa.
+   gentle 150 Pa, where the reeds speak late and soft, then at 800 Pa.
 
 On the page, the **Flow against displacement** view draws the live loop
 over the dashed quasi-steady curve, the **Musette** view the sound's
@@ -375,7 +437,7 @@ harmonium/src/tuning-table.js             each reed's sounding/natural frequency
 harmonium/src/harmonium-main.js           page wiring and views
 native/instruments/harmonium/             the C++ port: model, engine, generated tables (the tuning table among
                                           them), reference (plugins and WebAssembly)
-test/harmonium-tests.mjs                  node test/harmonium-tests.mjs (24 tests, ~15 s)
+test/harmonium-tests.mjs                  node test/harmonium-tests.mjs (35 tests, ~20 s)
 tools/harmonium-tuning.mjs                node tools/harmonium-tuning.mjs → harmonium/src/tuning-table.js and its C++ copy
 tools/render-harmonium.mjs                node tools/render-harmonium.mjs → examples/harmonium/
 ```
@@ -407,14 +469,16 @@ the three-reed musette (30 reeds), about 20 %.
 - **The scale is plausible, not measured.** The reed dimensions, sets,
   clearances, throat and cell sizes follow the voicing rules above, not one
   instrument's reeds. The rules were chosen so that every reed speaks at the
-  default wind and the levels stay within about 20 dB across five octaves.
-- **The cell's effect on the tone.** Cottingham (1997) found that a cavity
-  round the reed lowers its frequency, as here, and raises its higher
-  harmonics. In this lumped model a bigger cell darkens the tone instead:
-  its compliance smooths the flow's sharp edges.
+  default wind and the treble stays within about 10 dB of the middle.
+- **One resonance for the cell.** The cell and its throat are one lumped
+  resonator, lossless but for the pallet's orifice. A real cell has a shape,
+  leather, wooden walls and modes of its own, and Cottingham (1997) found that
+  a cavity round a reed can raise its higher harmonics. Where the resonance
+  sits on each key is this model's guess between the measured spectra and what
+  the literature says of reed chambers; the **Reed cell volume** knob moves it.
 - **Losses.** Each mode has one Q, the drag coefficient is a flat plate's,
   the orifice and jet losses are quasi-steady, and the cassotto's walls are
-  one Q. The reeds radiate as monopoles into free space: no case, no swell
+  one Q. The pallets' holes radiate as monopoles into free space: no case, no swell
   box, no room besides the page's reverb.
 - **The wind.** The feeders are an effort behind a resistance. The
   reservoir is one compliance with no spring dynamics or safety valve, the
@@ -492,6 +556,14 @@ alias), so a chord within the limit sounds exactly as at High.
   frequency and spectrum of a free reed." 133rd meeting of the Acoustical
   Society of America, State College, Pa., paper 4aMU1 (abstract).
   [Abstract](https://auditory.org/asamtgs/asa97pen/4aMU/4aMU1.html).
+- J. P. Cottingham (1998). "Theoretical and experimental investigation of the
+  air-driven free reed." *Proc. 16th Int. Congress on Acoustics and 135th
+  Meeting of the Acoustical Society of America*, Seattle, 761–762. A
+  reed-organ C3 reed's damping, stiffness and pitch against the wind.
+- J. P. Cottingham, C. J. Lilly & C. H. Reed (1999). "The motion of
+  air-driven free reeds." Joint meeting of the Acoustical Society of America
+  and the European Acoustics Association, Berlin. The threshold and swing of
+  reed-organ reeds, and their nearly sinusoidal motion.
 - H. T. Bahnson, J. F. Antaki & Q. C. Beery (1998). "Acoustical and
   physical dynamics of the diatonic harmonica." *J. Acoust. Soc. Am.*
   103(4), 2134–2144. [doi:10.1121/1.421359](https://doi.org/10.1121/1.421359).
@@ -513,6 +585,12 @@ alias), so a chord within the limit sounds exactly as at High.
   [HAL hal-04369449](https://hal.science/hal-04369449).
 - J. Cottingham (2011). "Acoustics of free-reed instruments." *Physics
   Today* 64(3), 44–48. [doi:10.1063/1.3563819](https://doi.org/10.1063/1.3563819).
+- R. Llanos-Vázquez, M. J. Elejalde-García, E. Macho-Stadler & A.
+  Agos-Esparza (2014). "Physical and psychoacoustic characterization of the
+  different types of attacks on the accordion." *Acta Acust. united Acust.*
+  100(2), 375–384.
+  [doi:10.3813/AAA.918716](https://doi.org/10.3813/AAA.918716). Attack times
+  and brightness of an accordion's notes, with and without the cassotto.
 - J. Biernat & J. Cottingham (2014). "Attack transients in free reed
   instruments." *Proc. Meetings on Acoustics* 20, 035002.
   [doi:10.1121/1.4891627](https://doi.org/10.1121/1.4891627).
@@ -521,9 +599,21 @@ alias), so a chord within the limit sounds exactly as at High.
   ICA2016-756. [PDF](http://www.ica2016.org.ar/ica2016proceedings/ica2016/ICA2016-0756.pdf).
   Measurements on free reeds, and a model in which the unsteady flow of the
   air in a channel by the reed gives a force in phase with its velocity.
+- J. P. Cottingham (2017). "Reed chamber resonances and reed tongue
+  vibrational modes in free reed excitation." *Proc. Int. Symposium on
+  Musical Acoustics (ISMA 2017)*, Montreal (abstract). Reed chambers'
+  resonances are high, and near the reed only in the treble.
 - J. P. Cottingham (2019). "A survey of recent studies on initial transients
   in free reed oscillation." *Proc. 23rd Int. Congress on Acoustics (ICA
   2019)*, Aachen. [PDF](https://pub.dega-akustik.de/ICA2019/data/articles/001430.pdf).
+- M. J. Elejalde-García, E. Macho-Stadler & R. Llanos-Vázquez (2021).
+  "Accordion acoustics: a study on pitch bending." *Acoustics in Practice*,
+  February 2021. The spectra of an accordion's 8′ reeds (fig. 4) that the
+  tests compare with, and what bending a note does to it.
+- H. Pomberger, M. Frank, S. Trabesinger & R. Höldrich (2021).
+  "Material-dependent sound and vibration of a harmonica reed block." *Proc.
+  DAGA 2021*, Vienna, 852–855. The spectra of accordion reeds on seven reed
+  blocks (fig. 5), which the tests compare with too.
 - J. Braasch & J. P. Cottingham (2023). "Free reeds: an intertwined tale of
   Asian and Western musical instruments." *Acoustics Today* 19(4), 14–22.
   [doi:10.1121/AT.2023.19.4.14](https://doi.org/10.1121/AT.2023.19.4.14).

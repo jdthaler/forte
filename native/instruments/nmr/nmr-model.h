@@ -18,7 +18,9 @@
 // Tr(ρ F₊) (both quadrature channels), which after the pulse is sin θ times a sum over the
 // single-quantum coherences ρ_ab (M_b = M_a + 1) of ρ_ab ⟨b|F₊|a⟩ e^{i(E_b − E_a) t}. A π pulse about
 // y is the rotation R = ⊗ d^S(π) (|S, m⟩ → (−1)^{S−m} |S, −m⟩), which maps coherence order +1 to −1
-// exactly: ρ' = R ρ Rᵀ. So the engine follows only the order −1 coherences and one phase for the
+// exactly: ρ' = R ρ Rᵀ. That axis is Meiboom and Gill's: the magnetisation lies along −y after a pulse
+// about x, so the π pulse leaves it there, and every echo keeps the note's sign (about x, Carr and
+// Purcell's, they would alternate). So the engine follows only the order −1 coherences and one phase for the
 // field's inhomogeneity and offset (ΔB F_z, which commutes with H), negated by each π pulse: that
 // is Hahn's echo, with the J couplings, which a π pulse does not refocus, modulating it.
 #pragma once
@@ -67,6 +69,7 @@ struct Line { double w, intensity; }; // rad/s; its share of the signal after a 
 // A key's spins: its field and every combo, coherence and line.
 struct KeySystem {
   double f0 = 0, B0 = 0, anchor = 0, fAnchor = 0; // Larmor frequency (Hz), field (T), anchor shift (ppm) and its line (Hz)
+  double offset = 0; // Hz: where the receiver hears 0 ppm (0: its reference is there)
   int combos = 0, elems = 0, lines = 0;
   bool ok = true; // false if the sample outgrew the arrays (never, for the samples here)
   std::vector<Combo> combo;
@@ -74,14 +77,19 @@ struct KeySystem {
   std::array<Line, MAX_LINES> line{};
 };
 
-// The spins of a sample in a magnet whose protons precess at f0 Hz.
-void buildSystem(const Sample &s, double f0, KeySystem &k);
-// The key's: its magnet puts the sample's lowest line on the note in the keyboard's tuning.
+// The spins of a sample in a magnet whose protons precess at f0 Hz, heard by a receiver whose
+// reference lies `offset` Hz below 0 ppm.
+void buildSystem(const Sample &s, double f0, KeySystem &k, double offset = 0);
+// The key's: the sample's lowest line is on the note in the keyboard's tuning. The key's magnet puts
+// it there with the reference at 0 ppm; or every key has the one magnet, and its receiver's
+// reference is set the note below that line.
+double keyNote(int key, const double *P);
 double keyLarmor(int key, const double *P);
 void keySystem(int key, const double *P, KeySystem &k);
 
 // The order −1 coherences after a π pulse about y, from those before it (each combo's in place):
-// ρ'_cd = Σ_(a,b) R_cb conj(ρ_ab) R_da.
+// ρ'_cd = −Σ_(a,b) R_cb conj(ρ_ab) R_da. The minus is the receiver's phase, a quarter turn from the
+// pulses' axes so that a note starts real (Elem's start): real is along −y, which the pulse keeps.
 void piPulse(const KeySystem &k, const std::complex<double> *before, std::complex<double> *after);
 
 // The field's spread across the sample: what remains of the signal after the spins have gathered a

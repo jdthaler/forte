@@ -9,7 +9,7 @@
 //   ωₙ² = (T kₙ² + EI kₙ⁴)/μ,   fₙ = n f₀ √(1 + B n²)/√(1 + B),   B = π² EI/(T L²)
 // pushing on the bridge with F = Σ bₙ qₙ, bₙ = ±√(2/μL)(T kₙ + EI kₙ³). The bridge moves with
 // velocity G·F: a rank-one damping shared by every mode of a polarisation (Weinreich's double
-// decay), G the soundboard's driving-point admittance: a simply supported plate whose modes
+// decay), G the soundboard's driving-point admittance: a plate glued down all round whose modes
 // radiate to two far-field microphones (Rayleigh integral). The hammer is a mass on a nonlinear,
 // hysteretic leather spring, F = K[δᵖ + α d(δᵖ)/dt]₊; with the moderator, a layer of cloth in
 // series with it, F = K_c[(δ_c/h)^p_c + α_c d(δ_c/h)^p_c/dt]₊.
@@ -45,10 +45,12 @@ struct ModelParams {
   int stringing = 0;  // 0 two, 1 three from c² up, 2 one
   bool stretch = true;
   double stiffness = 1, detune = 1.5, loss = 1, boardH = 4;
-  double hardness = 1, hammerMass = 1, strike = 0.11, maxFreq = 10000;
+  double hardness = 1, hammerMass = 1, strike = 0.11;
   Tuning tuning;      // the keyboard's (forte/tuning.h): each key's pitch, before the stretch
 };
 ModelParams modelParams(const double *P); // from the engine's parameters (fortepiano-params.h order)
+
+constexpr double PARTIAL_MAX = 10000; // Hz: no partial of a string above this is kept
 
 // ---- scale design ------------------------------------------------------------------------------
 double scaleLength(double m);   // the speaking length, m
@@ -85,12 +87,19 @@ double partialFreq(const Scale &S, int n);
 struct BoardConst { double a, b, Dh, rho, eta, mb, fmax; int maxModes; double c, theta, ell; };
 constexpr BoardConst BOARD = {1.45, 0.82, 1.4e9, 600, 0.05, 0.02, 6000, 360, 343, 35, 0.4};
 constexpr double BOARD_REF = 4; // mm: the thickness the microphones' trim is set on
-constexpr double MIC_TRIM = 0.75;
+constexpr double MIC_TRIM = 0.77;
 constexpr int MAX_MODES = 1400; // modes a key may have, both polarisations of all its strings (the engine's CAP)
 constexpr int SEGMENTS = 3;
 inline int keySegment(int m) { return m < 52 ? 0 : m < 72 ? 1 : 2; }
 std::array<double, 2> bridgePoint(int s);
-std::array<double, 2> sinFT(double q, double kap, double a);
+// A clamped beam's mode with m half waves (the soundboard's shape along either side): z = βa, its
+// value at the fraction u of the width, and its transform ∫₀ᵃ X(x) e^{iκx} dx, {re, im}.
+struct ClampedShape {
+  double z, sigma, A, C;
+  explicit ClampedShape(int m);
+  double at(double u) const;
+  std::array<double, 2> ft(double kap, double a) const;
+};
 
 constexpr int RES_BANDS = 6, RES_PTS = 24;
 constexpr double RES_STEP = 1.25;
@@ -142,6 +151,11 @@ struct KeyModel {
   double beta = 0, xh = 0, wH = 0, xd = 0;
   Hammer hammer;
   bool hasDamper = false;
+  // How many times as fast as at middle C its damper stops it. A pad of resistance R takes the share
+  // R/Z₀ of a wave that passes under it (Z₀ = √(Tμ)) and so f₀R/Z₀ of the string's motion in a
+  // second. From middle C up every pad takes the same share, so the rate rises with the pitch; below
+  // it the pads are bigger, and the rate stays.
+  double pad = 1;
   int n = 0, nV = 0;
   // tension modulation: the wire's stretch stiffness, ΔT = kc·∫u_x² (kc = EA/2L), and each
   // mode's stretch weight g = ∫φ′² = k²/μ (a mode's share of ∫u_x² per q², and ∂ω²/∂T)

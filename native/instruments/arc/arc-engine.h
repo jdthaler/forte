@@ -6,7 +6,7 @@
 //
 // Stepped implicitly at 4× the sample rate (2× above 50 kHz): trapezoidal coils and capacitors, a
 // θ-method column solved by Newton's method against the circuit's Norton source; the radiated
-// pressure is the thermophone's, ∝ dP/dt, decimated through a windowed-sinc low-pass.
+// pressure is the thermophone's, ∝ dQ/dt with Q the power that heats the column, decimated through a windowed-sinc low-pass.
 //
 // Each key's capacitor is cut for its sounding note (arc-model.h, capFor), which takes a few
 // milliseconds: in the plugins it is built off the audio thread by forte/background.h for the
@@ -59,7 +59,7 @@ struct Arc {
   double tS[MAXE] = {}; // how fast an opening contact parts, × the usual (a lift's: forte/lift.h)
   double tK[MAXE] = {}; // how fast a closing contact closes, × the usual (a soft strike's)
   double capV[128], capT[128] = {};
-  double CB = 0, vB = 0, ic = 0, is = 0, X = 1, u = 0, ia = 0, P = 0, uDC = 0, Imean = 0;
+  double CB = 0, vB = 0, ic = 0, is = 0, X = 1, u = 0, ia = 0, P = 0, Q = 0, uDC = 0, Imean = 0; // P: the arc's power; Q: the part that heats the column
   uint32_t seed = 1; double nf = 0;
   double gl, gr;
   double onset = 0, released = 0; int pendKey = NONE; double pendC = 0, pendAt = 0, pendVel = 0.75;
@@ -115,13 +115,14 @@ class ArcEngine : public Engine {
   int nArcs = 1, mode = mode_::mono, focus = 0;
   std::array<double, p::count> P{};
   // per-sample parameters of the block, and the oversampled output
-  double sE[128], sRb[128], sA[128], sB[128], sXm[128], sDel2[128], sItau[128], sTh[128], sL[128], sR[128], sKout[128], sSig[128], emf[128];
+  double sE[128], sRb[128], sA[128], sB[128], sXm[128], sDel2[128], sItau[128], sTh[128], sL[128], sR[128], sKout[128], sSig[128], sl[128], emf[128];
   std::vector<double> osL, osR;
   double kNoise = 0, noiseNorm = 0, kDC = 0, kS = 0;
   // a key's own bend (MPE), to ±12: further, the arc's own lag pulls the note more than a semitone
   // off (a smaller coil, flat) or the bigger coil outweighs the arc's negative resistance (silent)
   NoteExpression ex{12};
   struct Smooth { double I0, l, tau, rho, L, R, dist, hiss, voice; } sm{}, target{};
+  double hissing = 0; // how far the arc has gone over to hissing, 0–1 (the first lamp's; every lamp's)
 
  private:
   void setup(double seed, bool quiet, int os);

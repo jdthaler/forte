@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'cellulophone',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Flûte, as built: the 54-slot disc',
+    'A pure sine screen',
+    'Clarinette: the odd harmonics',
+    'Violon: every harmonic, bright and buzzing',
+    'Piano: the damping arcs',
+    'In tune: a disc sixteen times as fine',
+    'Keys pushed back: a sine cut into flashes',
+    'Old film soundtrack: selenium, mains hum, a horn',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down (their mirrors stay in the beam): an organ has no damper
@@ -26,6 +36,8 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'the key goes deeper: more light, louder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how fast the key’s mirror tilts back out of the beam: a slow lift fades the note, a fast one cuts it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['disc', 'screen', 'slot', 'tremolo', 'damping'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['wear', 'tremRate', 'keyTouch', 'cell', 'drive', 'speaker'], // those Basic adds
   faders: ['tremolo', 'damping', 'drive', 'slot', 'push'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/cellulophone), built as WebAssembly
   wasm: { name: 'CellulophoneWasmEngine', module: new URL('./cellulophone-wasm.js', import.meta.url).href, binary: new URL('../wasm/cellulophone.wasm', import.meta.url).href },

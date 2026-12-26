@@ -61,10 +61,18 @@ void areaFunction(double v, double larynx, int N, double *out, double J) {
   v = std::clamp(v, 0.0, (double)(COUNT - 1));
   const int a = std::min((int)v, COUNT - 2);
   const double t = v - a;
+  const double tube = fdlibm::log(larynx * 1e4), pocket = fdlibm::log(VENTRICLE_AREA), per = (double)SECTIONS / N;
   for (int i = 0; i < N; i++) {
-    const double s = ((i + 0.5) / N) * SECTIONS - 0.5; // where it falls in the table
-    if (s < LARYNX - 0.5) { out[i] = larynx; continue; }
-    const double sc = std::clamp(s, (double)LARYNX, (double)(SECTIONS - 1));
+    // the stretch of the table it covers: how much of it the ventricle, how much the larynx tube, and
+    // the middle of what is left (their edges fall inside a section unless N is the table's own, so
+    // the log-areas mix, and the formants stay put at any sample rate and length)
+    const double lo = i * per, hi = (i + 1) * per;
+    const double inPocket = std::max(0.0, std::min(hi, (double)VENTRICLE) - lo) / per;
+    const double inTube = std::max(0.0, std::min(hi, (double)LARYNX) - std::max(lo, (double)VENTRICLE)) / per;
+    const double rest = hi > LARYNX ? 1 - inPocket - inTube : 0;
+    const double small = inPocket * pocket + inTube * tube;
+    if (rest <= 0) { out[i] = fdlibm::exp(small) * 1e-4; continue; }
+    const double sc = std::clamp((std::max(lo, (double)LARYNX) + hi) / 2 - 0.5, (double)LARYNX, (double)(SECTIONS - 1));
     const int j = std::min((int)sc, SECTIONS - 2);
     const double u = sc - j;
     auto la = [&](int k) {
@@ -72,11 +80,11 @@ void areaFunction(double v, double larynx, int N, double *out, double J) {
       return (1 - u) * fdlibm::log(A[j]) + u * fdlibm::log(A[j + 1]);
     };
     double l = (1 - t) * la(a) + t * la(a + 1);
-    if (J > 0) { // toward the horn, in log-area
+    if (J != 0) { // toward the horn, in log-area (or, J < 0, away from it)
       const double x = (sc - LARYNX) / (SECTIONS - 1 - LARYNX);
       l += J * (fdlibm::log(OPEN_THROAT) + (fdlibm::log(OPEN_LIPS) - fdlibm::log(OPEN_THROAT)) * x - l);
     }
-    out[i] = fdlibm::exp(l) * 1e-4;
+    out[i] = fdlibm::exp(small + rest * l) * 1e-4;
   }
 }
 
@@ -119,20 +127,53 @@ double inputReactance(const double *area, int N, double length, double f) {
   return ((ni * dr - nr * di) / (dr * dr + di * di)) / ((RHO * C) / area[0]);
 }
 
+namespace {
+// Whether every resonance of the tube lies above f: K₂₂ − ωL_r K₂₁ keeps its sign from 0 up to it
+// (looked at every 60 Hz: no two of a mouth's formants are closer than twice that).
+bool under(const double *area, int N, double length, double f) {
+  const double Lr = radiationL(area[N - 1]);
+  for (double g = 60;; g += 60) {
+    const double at = std::min(g, f);
+    double c, d, a, b;
+    chain(area, N, length, at, c, d, a, b);
+    if (d - 2 * std::numbers::pi * at * Lr * c <= 0) return false;
+    if (at >= f) return true;
+  }
+}
+// The least opening, in steps of dJ, that keeps F1 above the note; −1 if none does.
+double opening(double v, double larynx, double f, double length, double dJ) {
+  double A[vowels::SECTIONS];
+  for (int k = 0; k * dJ <= JAW_WIDE + 1e-9; k++) {
+    areaFunction(v, larynx, vowels::SECTIONS, A, k * dJ);
+    if (under(A, vowels::SECTIONS, length, CLEAR * f)) return k * dJ;
+  }
+  return -1;
+}
+} // namespace
+
 double jawFor(double v, double larynx, double f, double length) {
-  // well under F1 the tract is inertive already: nothing to do. Above, the least opening that leaves
-  // it inertive enough at the note; if none does, the most.
-  double A[vowels::SECTIONS], best = 0, top = -1e9, F1;
-  areaFunction(v, larynx, vowels::SECTIONS, A, 0);
-  if (formants(A, vowels::SECTIONS, length, &F1, 1, 3000) && f < UNDER_F1 * F1) return 0;
-  for (int k = 0; k <= 20; k++) {
-    const double J = k * JAW_MAX / 20;
-    areaFunction(v, larynx, vowels::SECTIONS, A, J);
-    const double x = inputReactance(A, vowels::SECTIONS, length, f);
-    if (x >= INERTIVE) return J;
-    if (x > top) { top = x; best = J; }
+  if (const double J = opening(v, larynx, f, length, 0.05); J >= 0) return J;
+  double A[vowels::SECTIONS], best = 0, most = 0;
+  for (const bool strict : {true, false}) { // inertive at the note; failing that, F1 well behind it
+    for (int k = 0; k <= 20; k++) {
+      const double J = JAW_CLOSE + 0.1 * k;
+      areaFunction(v, larynx, vowels::SECTIONS, A, J);
+      if (strict ? inputReactance(A, vowels::SECTIONS, length, f) < ENOUGH : under(A, vowels::SECTIONS, length, BEHIND * f)) continue;
+      const double T = transfer(A, vowels::SECTIONS, length, f);
+      if (T > most) { most = T; best = J; }
+    }
+    if (most > 0) break;
   }
   return best;
+}
+
+int sectionsFor(double v, double larynx, double f, int N, double dx) {
+  const int least = (int)std::ceil(SHORTEST * N);
+  auto sings = [&](int n) { return opening(v, larynx, f, n * dx, 0.1) >= 0; };
+  if (sings(N) || !sings(least)) return N;
+  int lo = least, hi = N; // sings at lo, not at hi
+  while (hi - lo > 1) { const int m = (lo + hi) / 2; (sings(m) ? lo : hi) = m; }
+  return lo;
 }
 
 int formants(const double *area, int N, double length, double *out, int count, double fMax) {

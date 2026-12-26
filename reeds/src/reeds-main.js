@@ -11,7 +11,7 @@ const $ = (s) => document.querySelector(s);
 const FS = 48000; // the views' rate
 const spectrum = new SpectrumView($('#spectrum'));
 new SpectrogramView($('#spectrogram'), { spectrum });
-let focus = 60, lastVel = 0.6, traceTimer = 0;
+let focus = 60, lastVel = 0.5, traceTimer = 0;
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
 const model = await wasmModel();

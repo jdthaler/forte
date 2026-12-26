@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame as axes, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { strikeSpeed, STRENGTH, REST_GAP, PRESS_MAX } from './clavier-params.js';
 import { INSTRUMENT } from './clavier-instrument.js';
@@ -88,33 +89,42 @@ function showPress() {
 }
 
 // Pickup comb: what each pickup, and the selected mix, hears of partial n.
+const combTools = viewTools($('#comb'), { by: { label: 'Partials by', options: { n: 'Number', hz: 'Frequency' } }, range: { label: 'Range', options: { d40: '40 dB', d80: '80 dB' } } });
 animate(() => {
   const cv = $('#comb');
   if (cv.offsetParent === null || !M) return;
   const { ctx, w, h } = fit(cv), P = shell.P, { S, X } = M, [gl, gu] = model.pickupMix(P.pickup);
   ctx.clearRect(0, 0, w, h);
-  const n = Math.min(32, Math.max(4, M.modes.length)), padL = 30, padB = 16, padT = 6;
+  const n = Math.min(32, Math.max(4, M.modes.length)), adv = viewLevel() === 2;
   const A = [], B = [], C = [];
   for (let i = 1; i <= n; i++) { const a = model.pickupWeight(i, X.lower, S.L), b = model.pickupWeight(i, X.upper, S.L); A.push(a); B.push(b); C.push(gl * a + gu * b); }
-  const top = Math.max(...A.map(Math.abs), ...B.map(Math.abs), ...C.map(Math.abs), 1e-9), range = 40;
-  const Xp = (i) => padL + ((i + 0.5) * (w - padL - 4)) / n, Y = (v) => padT + ((h - padT - padB) * Math.min(range, -db(v / top))) / range;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  for (let d = 0; d <= range; d += 10) { const y = padT + ((h - padT - padB) * d) / range; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - 4, y); ctx.stroke(); ctx.fillText(`−${d}`, padL - 4, y + 3); }
-  ctx.textAlign = 'center';
-  for (let i = 0; i < n; i += n > 16 ? 4 : 2) ctx.fillText(`${i + 1}`, Xp(i), h - 3);
-  const bw = Math.max(1, ((w - padL) / n) * 0.6);
+  const top = Math.max(...A.map(Math.abs), ...B.map(Math.abs), ...C.map(Math.abs), 1e-9), range = adv ? +combTools.range.slice(1) : 40;
+  const hz = adv && combTools.by === 'hz', every = n > 16 ? 4 : 2, fOf = (i) => M.modes[i - 1]?.f ?? i * S.f0;
+  const F = axes(ctx, w, h, {
+    x: { lo: 0.5, hi: n + 0.5, name: hz ? 'frequency of the partial' : 'partial', unit: hz ? 'Hz' : undefined, words: ['low tones', 'high tones'], ticks: Array.from({ length: Math.ceil(n / every) }, (_, i) => 1 + every * i), format: (i) => (hz ? (fOf(i) >= 1000 ? `${(fOf(i) / 1000).toFixed(1)}k` : fOf(i).toFixed(0)) : `${i}`) },
+    y: { lo: -range, hi: 0, name: 'level', unit: 'dB', words: ['weak', 'strong'] } });
+  const { l: padL, r: right, b: floor } = F.box, Xp = (i) => F.X(i + 1), Y = (v) => F.Y(Math.max(-range, db(v / top)));
+  const bw = Math.max(1, ((right - padL) / n) * 0.6);
   ctx.fillStyle = css('--accent');
-  for (let i = 0; i < n; i++) { const y = Y(C[i]); ctx.globalAlpha = C[i] < 0 ? 0.55 : 0.9; ctx.fillRect(Xp(i) - bw / 2, y, bw, Math.max(0, h - padB - y)); }
+  for (let i = 0; i < n; i++) { const y = Y(C[i]); ctx.globalAlpha = C[i] < 0 ? 0.55 : 0.9; ctx.fillRect(Xp(i) - bw / 2, y, bw, Math.max(0, floor - y)); }
   ctx.globalAlpha = 1; ctx.lineWidth = 1.5;
   for (const [arr, col] of [[A, css('--accent-2')], [B, '#7cb8ff']]) {
     ctx.strokeStyle = col; ctx.beginPath();
     arr.forEach((v, i) => (i ? ctx.lineTo(Xp(i), Y(v)) : ctx.moveTo(Xp(i), Y(v))));
     ctx.stroke();
   }
+  // what the tone tabs then let through, at each partial's own frequency, under the most they pass
+  const tabs = Array.from({ length: n }, (_, i) => model.toneResponse(M.modes[i]?.f ?? (i + 1) * S.f0, P)), most = Math.max(...tabs);
+  if (most > 0) {
+    ctx.strokeStyle = css('--text'); ctx.setLineDash([4, 3]); ctx.beginPath();
+    tabs.forEach((v, i) => { const y = F.Y(Math.max(-range, db(v / most))); if (i) ctx.lineTo(Xp(i), y); else ctx.moveTo(Xp(i), y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
   ctx.lineWidth = 1;
+  F.read(({ x }) => { const i = Math.max(1, Math.min(n, Math.round(x))); return `partial ${i} · ${fOf(i).toFixed(1)} Hz · mix ${db(C[i - 1] / top).toFixed(1)} dB · A ${db(A[i - 1] / top).toFixed(1)}, B ${db(B[i - 1] / top).toFixed(1)}`; });
 }, $('#comb'));
 $('#comb-legend').innerHTML = `<span><i style="background:${css('--accent')}"></i>selected mix (faint: inverted)</span>`
-  + `<span><i style="background:${css('--accent-2')}"></i>A · lower pickup</span><span><i style="background:#7cb8ff"></i>B · upper pickup</span><span>partial number →</span>`;
+  + `<span><i style="background:${css('--accent-2')}"></i>A · lower pickup</span><span><i style="background:#7cb8ff"></i>B · upper pickup</span><span><i style="background:${css('--text')}"></i>tone tabs (dashed)</span><span>partial number →</span>`;
 
 // ---------------------------------------------------------------------------
 // Slow motion: run the real engine for one strike, a hold and a release, then
@@ -166,8 +176,7 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   stringHands.begin(ctx);
   if (!sim) {
-    ctx.fillStyle = muted; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Play a note to see the tangent pin its string', w / 2, h / 2);
+    say(ctx, { basic: 'play a note to see it move', advanced: 'Play a note to see the tangent pin its string' }, w / 2, h / 2, { align: 'center', color: muted });
     return;
   }
   const { frames, S, P, nx, ny, N, Mm, sinT, cosT, X, muted: felt } = sim, last = frames[frames.length - 1].t;
@@ -189,7 +198,7 @@ animate(() => {
     ctx.globalAlpha = on ? 1 : 0.35;
     ctx.fillStyle = '#3a2420'; ctx.fillRect(px - 9, py, 18, 14);
     ctx.strokeStyle = css('--accent-2'); ctx.strokeRect(px - 9, py, 18, 14);
-    ctx.fillStyle = css('--text'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lbl, px, py + 10);
+    say(ctx, { advanced: lbl }, px, py + 11, { align: 'center' }); say(ctx, { basic: 'pickup' }, px + (px > w - 80 ? -14 : 14), py + 11, { align: px > w - 80 ? 'right' : 'left', color: muted });
     ctx.globalAlpha = 1;
   }
   // mute felt (the Mute checkbox, or Space)
@@ -222,14 +231,14 @@ animate(() => {
   // labels
   const phase = !F.down ? (F.Fr > 0 ? 'key let go: tangent lifting' : 'released: the whole string swings, the yarn damps it')
     : F.Fa > 0 ? `pinched on the anvil · ${F.Fa.toFixed(1)} N` : F.Fr > 0 ? 'tangent carrying the string down' : 'tangent in flight';
-  ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = css('--text'); ctx.textAlign = 'left';
-  ctx.fillText(`t = ${(F.t * 1000).toFixed(2)} ms · ${phase}`, 10, 16);
-  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted;
-  ctx.fillText(`height ×${(sy / sx).toFixed(0)} · string ${(Lt * 100).toFixed(0)} cm · gap ${(g * 1e3).toFixed(2)} mm`, 10, 31);
-  ctx.textAlign = 'center';
-  ctx.fillText('yarn', XP(S.Ln / 2), Y(0) + 22);
-  ctx.fillText('anvil', xa, Math.min(h - 3, Y(hi) + 12));
-  ctx.fillText('tailpiece', Math.min(w - 26, x1), Math.min(h - 3, Y(0) + 32));
+  const mid = { align: 'center', color: muted };
+  say(ctx, { basic: phase.split(' · ')[0], advanced: `t = ${(F.t * 1000).toFixed(2)} ms · ${phase}` }, 10, 16);
+  say(ctx, { advanced: `string ${(Lt * 100).toFixed(0)} cm · gap ${(g * 1e3).toFixed(2)} mm · height ×${(sy / sx).toFixed(0)}` }, 10, 31, { color: muted });
+  say(ctx, { basic: 'yarn', advanced: 'yarn' }, XP(S.Ln / 2), Y(0) + 22, mid);
+  say(ctx, { basic: 'anvil', advanced: 'anvil' }, xa, Math.min(h - 3, Y(hi) + 12), mid);
+  say(ctx, { advanced: 'tailpiece' }, Math.min(w - 26, x1), Math.min(h - 3, Y(0) + 32), mid);
+  scaleBar(ctx, 0.38 * w, h - 8, 100 / sx, 'cm', { want: 70 });
+  scaleBar(ctx, 0.32 * w, h - 8, 1000 / sy, 'mm', { want: 0.22 * h, vertical: true });
 }, $('#string'));
 
 update();

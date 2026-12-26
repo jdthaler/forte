@@ -36,7 +36,7 @@ constexpr int NK = 108 - 21 + 1;
 namespace msg {
 enum : uint16_t {
   state = 1, // key; plate id, figure's mode, bow (path), finger 1 x, y, fingers on, side (m), f0, modes, stick fraction, bow force,
-             // bowed, plates sounding, finger 2 x, y, the threshold force
+             // bowed, plates sounding, finger 2 x, y, the threshold force, bow speed (m/s)
   amps = 2,  // the first mode, then up to 29 of the focused plate's modal amplitudes (m)
 };
 }
@@ -50,7 +50,7 @@ class ChladniPlateEngine : public Engine {
   void noteOff(int key, double velocity) override;
   void setSustain(bool on) override;
   void allNotesOff() override;
-  void pressure(double value, int key) override; // aftertouch: the bow presses harder
+  void pressure(double value, int key) override; // aftertouch: the bow drawn faster, and pressed harder with it
   void slide(double value, int key) override { expr.setSlide(value, key); } // MPE: one note's bow along its edge
   // Glide: that plate's clamp tightened, stiffening it: up to a semitone sharp
   void noteBend(double ratio, int key) override { expr.setBend(ratio, key); }
@@ -66,11 +66,12 @@ class ChladniPlateEngine : public Engine {
     Held hold; // Strike its attack, Press its level once its own pressure comes (forte/press.h)
     double N = 0, V = 0;       // the bow's force on the edge (N) and its speed (m/s)
     double shift = 0, s = 0;   // the bow's shift along the edge, glided, and its place on the path
-    double slip = 0, F = 0, sticks = 0, peak = 0;
+    double slip = 0, push = 0, sticks = 0, peak = 0; // the slip speed (m/s), the friction averaged (N)
     int quiet = 0, damp = -1, M = 0, figure = -1;
     KeyPlate kp;
     KeyData<Plate>::Ref plate;
-    double Yb = 0, Nth = 0; // the bow's response, and the figure's speaking threshold (N)
+    double Yb = 0;            // the plate's response at the bow
+    double load = 0, Nth = 0; // the figure's losses there (N·s/m), and its speaking threshold at the bow's speed (N)
     std::array<double, MAXMODES> q{}, q1{}, a1{}, a2{}, bf{}, b{}, l{}, r{}, fin{};
   };
 

@@ -2,8 +2,9 @@
 // engine contract (forte/engine.h).
 //
 //   motor ─▶ 91 tonewheels ─▶ key contacts ─▶ 9 busbars ─▶ drawbars ─┐
+//                        │                                           scanner vibrato (LC delay line)
 //                        └─▶ percussion (1' contacts, single-trigger) ┤
-//     preamp (swell pedal) ─▶ scanner vibrato (LC delay line) ─▶ tube drive + coupling capacitor
+//     preamp (swell pedal) ─▶ tube drive + coupling capacitor
 //       ─▶ Leslie: crossover ─▶ rotating horn + drum (Doppler, directivity,
 //                                cabinet reflection) ─▶ two microphones
 //
@@ -43,16 +44,16 @@ struct Params {
   int drawbars[9] = {8, 8, 8, 0, 0, 0, 0, 0, 0};
   bool motor = true;
   double inertia = 6, spinUp = 1.2, loading = 0.25;
-  double spread = 1.2, bounce = 0.5, contactTime = 20, travel = 1;
+  double spread = 3, bounce = 0.5, contactTime = 20, travel = 1;
   bool percOn = false, percSoft = false, percFast = true, percThird = true;
   double percFastTau = 0.15, percSlowTau = 0.6, percLevel = 1;
   int vib = 6; // off, V1, V2, V3, C1, C2, C3
-  double sections = 18, sectionDelay = 50, scanRate = 6.87;
+  double sections = 18, sectionDelay = 45, scanRate = 6.87;
   double expression = 0.85, drive = 0.15, master = 1;
   bool leslieOn = true;
   enum Speed : int { slow, fast, stop } leslie = slow;
   double hornSlow = 0.8, hornFast = 6.75, drumSlow = 0.67, drumFast = 5.9;
-  double hornAccel = 0.7, hornDecel = 0.9, drumAccel = 4.5, drumDecel = 5.5;
+  double hornAccel = 0.3, hornDecel = 0.33, drumAccel = 1.8, drumDecel = 1.6;
   double hornRadius = 0.18, micDist = 0.8, micSpread = 120, balance = 0, crossover = 800, reflections = 0.35;
 };
 
@@ -81,7 +82,7 @@ struct Key {
   bool live = false; // in the engine's list
   double g[9] = {};
   uint8_t tgt[9] = {};
-  double order[9] = {};
+  double order[9] = {}; // each contact's place in the travel, 0 the first to touch … 1 the last
   uint8_t sw[9] = {}, rank[9] = {}; // each spring's own state (the schedule's), and its place in the travel
   int reach = 9;                    // how many of its contacts the key's travel reaches
   bool down = false;
@@ -118,7 +119,7 @@ class OrganEngine : public Engine {
   double supply = 1, bendTo = 1; // pitch bend: the supply frequency / the mains', and where it is going
   double shaft = 1;  // speed · supply: what turns the wheels
   double hornAng = 0, drumAng = 1.3, hornHz, drumHz;
-  double scanPos = 0, percEnv = 0, peak = 0;
+  double scanPos = 0 /* the scanner's rotor, plate 0…8 */, percEnv = 0, peak = 0;
   int lcN = 18;
   int keyCount() const { return nArr; }
   int liveCount() const { return nLive; }
@@ -133,7 +134,7 @@ class OrganEngine : public Engine {
   void updateRotations();
   void initKeyOsc(Key &k);
   void updateKeyRot(Key &k);
-  void schedule(Key &k, bool closing, double keySpeed);
+  void schedule(Key &k, bool closing, double keySpeed); // m/s
   void tick(int n);
   void postState();
   int reachOf(int key) const;
@@ -167,16 +168,23 @@ class OrganEngine : public Engine {
   double alphaC = 1, percDecay = 0, dbg[9] = {}, percGain = 0, expGain = 1;
   double lcTau = 0, lcK = 0;
 
+  Preamp tone; // the preamp's own, which the key click goes through with the notes
+
   // the swell pedal's shut side: a low-passed copy of the signal (swLp, one pole at SWELL_CORNER)
   double swK = 0, swLp = 0;
 
-  // scanner vibrato: LC ladder, normalised to Z0 = 1 (so L = C = τ per section)
+  // scanner vibrato: LC ladder, normalised to Z0 = 1 (so L = C = τ per section); each node's leak to
+  // the line's foot and its tap's share (the dividers), and the setting's nine taps
   double I[64] = {}, V[65] = {};
+  double lineG[65] = {}, tapG[65] = {};
+  int tapAt[PLATES] = {};
+  double tapFrac[PLATES] = {};
   double scanPhase = 0;
 
   // Leslie
   static constexpr int BUF_LEN = 4096, MASK = BUF_LEN - 1;
-  double hornBuf[BUF_LEN] = {}, drumBuf[BUF_LEN] = {};
+  double hornBuf[BUF_LEN] = {}, drumBuf[BUF_LEN] = {}, bassBuf[BUF_LEN] = {}; // bassBuf: the drum's share that doesn't turn
+  double loK = 0, lo1 = 0, lo2 = 0; // its low-pass at DRUM_LOW, twice one pole
   int wi = 0;
   Biquad lp1, lp2, hp1, hp2;
   double mics[4] = {};

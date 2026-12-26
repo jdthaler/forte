@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/sky.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="whistlers">
+<body data-instrument="whistlers" data-theme="sky">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,9 +58,9 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The field line">
-          <div class="card-head"><h2>The field line of <b id="focus-name">C4</b></h2><span class="muted" id="line-read"></span></div>
+          <div class="card-head"><h2>The field line of <b id="focus-name">C4</b></h2><span class="plain-line">lightning’s crackle runs along it, out into space and back</span><span class="muted" id="line-read"></span></div>
           <canvas id="field"></canvas>
-          <div class="caption">The Earth and its dipole field, seen from the side: the played key’s field line, the lines of every C for scale, and the plasmasphere, shaded, out to the plasmapause. A stroke at one foot sends its crack up the line as a spread of frequencies, coloured from the nose (the fastest, bright) down to the low ones (slow, amber), which you can watch fall behind; at the far foot each echo turns back. Chorus sparks at the equator.</div>
+          <div class="caption">The Earth and its dipole field, seen from the side: the played key’s field line, the lines of every C for scale, and the plasmasphere, shaded, out to the plasmapause (drag its edge in or out, as geomagnetic storms do). A stroke at one foot sends its crack up the line as a spread of frequencies, coloured from the nose (the fastest, bright) down to the low ones (slow, amber), which you can watch fall behind; at the far foot each echo turns back. Unless Real travel time is on, you hear the whistler from the moment it arrives, so its lightning struck some time before the key, as the view says. Chorus sparks at the equator.</div>
         </div>
         <div class="card" data-perform data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the nose, the duct’s cutoff and the tweeks’ cutoff</span></div>
@@ -69,16 +70,17 @@
       </div>
       <div class="row">
         <div class="card" data-view="Dispersion">
-          <div class="card-head"><h2>Dispersion of <b id="focus-name2">C4</b></h2><span class="muted">frequency against arrival time</span></div>
+          <div class="card-head"><h2>Dispersion of <b id="focus-name2">C4</b></h2><span class="plain-line">high notes arrive before low ones</span><span class="muted">frequency against arrival time</span></div>
           <canvas id="dispersion"></canvas>
           <div class="caption">When each frequency arrives after the stroke, for the first hop and its echoes: the curve the spectrogram draws. The nose is where it turns; Eckersley’s law, a delay of D/√f (dashed), fits the low frequencies and misses the nose, which comes from the gyrofrequency along the line. The dotted line is the duct’s cutoff, half the gyrofrequency on the equator.</div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the nose, the duct’s cutoff and the tweeks’ cutoff</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">A whistler is never one steady line: the nose arrives first and the frequencies above and below it later, so it opens out both ways from the nose. Tweeks end on a steady line at the cutoff.</div>
         </div>
         <div class="card" data-view="The plasma">
-          <div class="card-head"><h2>The plasma</h2><span class="muted">electrons per cm³ on the equator</span></div>
+          <div class="card-head"><h2>The plasma</h2><span class="plain-line">the thin gas round the Earth</span><span class="muted">electrons per cm³ on the equator</span></div>
           <canvas id="density"></canvas>
           <div class="caption">Carpenter and Anderson’s equatorial density against L: the plasmasphere, the plasmapause’s fall, and the trough beyond. The keys sit along the top at the lines whose nose they are, the played one marked. Drag the ring to move the plasmapause and thin or thicken the plasma.</div>
         </div>

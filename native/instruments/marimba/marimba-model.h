@@ -33,10 +33,6 @@ enum Kind { MARIMBA = 0, XYLOPHONE = 1 };
 // marimba, C2–C7, and the xylophone's three and a half octaves, F4–C8 (written an octave lower).
 struct Compass { int lo, hi; };
 inline constexpr Compass COMPASS[2] = {{36, 96}, {65, 108}};
-// What the undercut tunes: the marimba's first three bending modes to 1 : 4 : 10, the xylophone's
-// first two to 1 : 3 (its third falls where the cut leaves it, near 6).
-inline constexpr double R2[2] = {4, 3}, R3[2] = {10, 0};
-
 // Honduras rosewood along the grain (The Wood Database: 1025 kg/m³, E = 22 GPa); its shear modulus
 // across the grain E/13, an estimate inside the hardwoods' range (E/7 to E/18: the Wood Handbook,
 // table 5-1, which has no rosewood); and the shear coefficient of a rectangle, 5/6.
@@ -45,9 +41,12 @@ inline constexpr Elastic ROSEWOOD = {22.0e9, 22.0e9 / 13, 1025, 5.0 / 6};
 // Air at 20 °C, sea level.
 inline constexpr double C_AIR = 343.2, RHO_AIR = 1.204;
 
-// What a bar starts as: its width b, its thickness h0, c/a (the flat share of the cut), and for the
-// xylophone, whose cut tunes only two modes, the cut's length a/(L/2), held per key.
-struct Blank { double b, h0, cf, A; };
+// What a bar starts as: its width b, its thickness h0, the cut's length A = a/(L/2) and the flat share
+// of it cf = c/a, and what the cut tunes: mode 2 to r2 × f₁ and mode 3 to r3 × f₁ (0: left where the
+// cut puts it). The marimba is 1 : 4 : 10 in the bass and the xylophone 1 : 3; further up the maker
+// lets the third go, then the second falls too, as recorded instruments' do. Where the third is
+// tuned, cf is found with it.
+struct Blank { double b, h0, cf, A, r2, r3; };
 Blank barBlank(int kind, int k);
 // Natural or accidental, and its centre along the frame (bass left).
 struct Layout { bool accidental; double x; };
@@ -60,10 +59,12 @@ std::array<double, 2> barPan(int kind, int k, double width = 0.55);
 // mode 1 on pitch: the key's equal-tempered pitch × ratio (the keyboard's tuning, forte/tuning.h).
 struct Geometry { int kind, key; double L, b, h0, cf, A, D, depth; Cut cut; };
 Geometry barGeometry(int kind, int k, double depth = 1, double ratio = 1);
-// The tuning itself (tools/marimba-bars.mjs runs it for the table, marimba-bars.h): the cut's
-// length, depth and the bar's length that put the modes at the kind's ratios. start: {A, D, L}.
-struct Tuned { double L, A, D; std::array<double, 3> cents; int iterations; };
-Tuned tuneBar(int kind, int k, std::array<double, 3> start);
+// The tuning itself (tools/marimba-bars.mjs runs it for the table, marimba-bars.h): the bar's length,
+// the cut's depth and its flat share that put the modes where the blank wants them, from start's.
+// cents: the residuals of f₁, f₂/f₁ and f₃/f₁ (0 where not tuned). Above the marimba's compass only
+// the length is: the cut stays start's, C7's carried up.
+struct Tuned { double L, D, cf; std::array<double, 3> cents; int iterations; };
+Tuned tuneBar(int kind, int k, const Tuned &start);
 
 // The cords: a dashpot r (N·s/m) at each, of half-width halfWidth (m), at mode 1's nodes.
 struct Support { double r, halfWidth; };
@@ -88,6 +89,8 @@ struct BarModel {
   double mass, hmin;
 };
 BarModel barModel(int kind, int k, double depth = 1, double ratio = 1);
+// The dipole a slice b × h of the bar makes in air, per unit length and velocity, over ρ₀ (m²).
+double dipoleArea(double b, double h);
 double interp(const std::vector<double> &xs, const std::vector<double> &ys, double x);
 double interp(const double *ys, int nx, double L, double x);
 
@@ -98,16 +101,18 @@ double tubeRadius(int kind, int k);
 // centre sits `offset` × L from the bar's centre: S_b = ∫ w dA over the part of the bar above it.
 double mouthVolume(const double *w, int nx, double L, double b, double a, double offset);
 
+// How much more a marimba's tube loses inside than smooth-wall theory gives: its joints, a plug
+// that leaks or gives, rough walls. Fitted, to how recorded notes swell and die (README, section 4).
+inline constexpr double TUBE_LOSS = 3;
 // The two-oscillator model of a bar mode and a tube mode, coupled through the air in the gap, for
 // the tube's first two resonances (quarter and three-quarter wave). m = 0 or 1.
 struct TubeState {
-  double length, le, ma, mg, Rb;
+  double length, le, ma, mg;
   double Ka[2], R[2], ft[2]; // the tube's modes: stiffness, loss, frequency with the bar held still
 };
-// a: the bore; f1: the bar's mode 1, which the tube's first resonance is cut to (× 2^(detune/1200))
+// a: the bore's radius; b, L: the bar's width and length; f1: the bar's mode 1, which the tube's first resonance is cut to (× 2^(detune/1200))
 // with the bar in place at the gap g (m).
-TubeState tubeState(double a, double b, double f1, double gap, double detune);
-inline double gapInertance(double g, double Rb) { return (RHO_AIR * std::log(1 + Rb / g)) / (TAU * g); }
+TubeState tubeState(double a, double b, double L, double f1, double gap, double detune);
 // The pair's mass matrix for a bar mode pushing Sb into the mouth: M11 = 1 + m_g S_b²,
 // M12 = −m_g S_b, M22 = m_a + m_g; and its coupling coefficient κ = −M12/√(M11 M22).
 struct TubePair { double M11, M12, M22, kappa; };

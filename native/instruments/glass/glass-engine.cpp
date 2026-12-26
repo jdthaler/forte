@@ -35,6 +35,7 @@ ArmonicaEngine::ArmonicaEngine(double fs)
         return std::make_unique<Bowl>(bowl(key, bp));
       }) {
   regulation(KEY_LO); // the regulation table and Rayleigh's integrals, computed now rather than at the first note
+  wave(2);            // and the poles of the families' waves
 }
 
 void ArmonicaEngine::setParams(const double *p) {
@@ -71,17 +72,17 @@ void ArmonicaEngine::start(Voice &v, int key) {
 // (Re)derive everything that depends on the bowl, keeping the motion.
 void ArmonicaEngine::build(Voice &v, const Bowl &b, uint64_t ver) {
   const int N = std::min(b.count, v.cap), keep = v.built ? std::min(N, v.N) : 0;
-  for (int j = keep; j < MODES; j++) v.qc[j] = v.qc1[j] = v.qs[j] = v.qs1[j] = 0;
+  for (int j = keep; j < MODES; j++) { v.qc[j] = v.qc1[j] = v.qs[j] = v.qs1[j] = 0; v.wz[j] = {}; }
   v.b = b; v.N = N; v.version = ver; v.built = true;
   for (int i = 0; i < N; i++) {
     const Mode &m = b.modes[i];
     v.n[i] = m.n; v.nd[i] = m.n;
     v.cpsi[i] = std::cos(m.n * m.psi); v.spsi[i] = std::sin(m.n * m.psi);
     v.g[i] = m.n * m.bryan;        // Coriolis rate per unit spin
-    v.gain[i] = m.n * m.rad * b.a; // far-field pressure per unit tangential rim velocity (× ρc/r)
-    v.cmL[i] = std::cos(m.n * MIC[0]); v.smL[i] = std::sin(m.n * MIC[0]);
-    v.cmR[i] = std::cos(m.n * MIC[1]); v.smR[i] = std::sin(m.n * MIC[1]);
-    v.gcL[i] = v.gain[i] * v.cmL[i]; v.gsL[i] = v.gain[i] * v.smL[i]; v.gcR[i] = v.gain[i] * v.cmR[i]; v.gsR[i] = v.gain[i] * v.smR[i];
+    // far-field pressure per unit tangential rim velocity (× ρc/r), once its wave has filtered it
+    const double gain = m.n * b.a;
+    v.gcL[i] = gain * std::cos(m.n * MIC[0]); v.gsL[i] = gain * std::sin(m.n * MIC[0]);
+    v.gcR[i] = gain * std::cos(m.n * MIC[1]); v.gsR[i] = gain * std::sin(m.n * MIC[1]);
   }
   rubAt(v, expr.slideOr(v.key, P[p::rub]));
 }
@@ -99,6 +100,7 @@ void ArmonicaEngine::rubAt(Voice &v, double deg) {
 // armonica can; the wheel moves every family together, keeping the split and the decay). A note's
 // own bend does the same to its bowl alone. A family it lifts past F_TOP of the sample rate stops
 // there rather than fold back under Nyquist (unbent, or at the wheel's ends, none comes near it).
+// Its wave moves with it (the ka of the bowl unbent), so a bent note is as loud, and as bright.
 void ArmonicaEngine::tune(Voice &v, double r) {
   const double top = F_TOP * fs;
   for (int i = 0; i < v.N; i++) {
@@ -106,6 +108,7 @@ void ArmonicaEngine::tune(Voice &v, double r) {
     const ModeCoeffs c1 = modeCoeffs(std::min(m.f1 * r, top), m.sigma, fs), c2 = modeCoeffs(std::min(m.f2 * r, top), m.sigma, fs);
     v.a1c[i] = c1.a1; v.a2c[i] = c1.a2; v.buc[i] = c1.b; v.bc[i] = c1.b / m.M * v.sh[i]; // per unit mass; per newton at the finger
     v.a1s[i] = c2.a1; v.a2s[i] = c2.a2; v.bus[i] = c2.b; v.bs[i] = c2.b / m.M * v.sh[i];
+    v.sections[i] = waveSections(m.n, (TAU * m.f * v.b.a) / C_AIR, std::min(m.f * r, top), fs, v.wave[i].data());
   }
   v.bent = r;
 }
@@ -196,15 +199,14 @@ void ArmonicaEngine::run(float *L, float *R, int n) {
   const double mud = fr.mud, dmu = fr.dmu, v0 = fr.v0, beta = fr.beta, noise = fr.noise, iv0 = 1 / v0;
   const double lam = 1 - std::exp(-k / SKIN.land);
   const double Yp = 1 / (SKIN.m / k + SKIN.c + SKIN.k * k), mk = SKIN.m / k; // pad: u⁺ = u0 − Yp F
-  // One bowl's block. Medium and Low (LEAN) solve the same equations with fewer divisions and
-  // gather the mics' sums: the same sound, rounded differently.
+  // One bowl's block. Medium and Low (LEAN) solve the same equations with fewer divisions: the same
+  // sound, rounded differently.
   auto play = [&](Voice &v, auto lean) {
     constexpr bool LEAN = decltype(lean)::value;
     const int NM = v.N;
     double *qc = v.qc.data(), *qc1 = v.qc1.data(), *qs = v.qs.data(), *qs1 = v.qs1.data();
     const double *a1c = v.a1c.data(), *a2c = v.a2c.data(), *bc = v.bc.data(), *a1s = v.a1s.data(), *a2s = v.a2s.data(), *bs = v.bs.data(), *nn = v.nd.data();
     double *CX = v.cx.data(), *SX = v.sx.data(), *DC = v.dc.data(), *DS = v.ds.data(), *BET = v.bet.data(), *BES = v.bes.data();
-    const double *G = v.gain.data();
     double *DET = v.det.data();
     for (int j = 0; j < NM; j++) { const double gw = (v.g[j] * W) / k; BET[j] = v.buc[j] * gw; BES[j] = v.bus[j] * gw; DET[j] = 1 / (1 + BET[j] * BES[j]); }
     v.hold.step(n * k);
@@ -271,17 +273,22 @@ void ArmonicaEngine::run(float *L, float *R, int n) {
       v.F = F;
       // rim radial velocity under the finger (next sample's pulp damping) and at the mics
       double wd = 0, oL = 0, oR = 0;
-      if constexpr (!LEAN) for (int j = 0; j < NM; j++) {
+      for (int j = 0; j < NM; j++) {
+        // at azimuth α the radial motion of the cos/sin modes is −n cos(nα − χ), −n sin(nα − χ):
+        // the pattern's two parts in the room, cos and sin of nα, each through the family's wave
         const double dqc = qc[j] - qc1[j], dqs = qs[j] - qs1[j], cx = CX[j], sx = SX[j];
-        wd += v.nf[j] * (sx * dqs - cx * dqc);
-        // at azimuth α the radial motion of the cos/sin modes is −n cos(nα − χ), −n sin(nα − χ)
-        oL -= G[j] * ((v.cmL[j] * cx + v.smL[j] * sx) * dqc + (v.smL[j] * cx - v.cmL[j] * sx) * dqs);
-        oR -= G[j] * ((v.cmR[j] * cx + v.smR[j] * sx) * dqc + (v.smR[j] * cx - v.cmR[j] * sx) * dqs);
-      }
-      else for (int j = 0; j < NM; j++) { // the same sums, gathered: cos and sin (nα − χ) from those of χ
-        const double dqc = qc[j] - qc1[j], dqs = qs[j] - qs1[j], cx = CX[j], sx = SX[j];
-        const double pq = cx * dqc - sx * dqs, qq = sx * dqc + cx * dqs;
+        double pq = cx * dqc - sx * dqs, qq = sx * dqc + cx * dqs;
         wd -= v.nf[j] * pq;
+        for (int w = 0; w < v.sections[j]; w++) {
+          const Section &c = v.wave[j][w];
+          double *z = v.wz[j][w].data();
+          const double gp = c.g * pq, gq = c.g * qq;
+          pq = gp + z[0]; qq = gq + z[1];
+          if (c.pair) {
+            z[0] = z[2] - 2 * gp - c.a1 * pq; z[1] = z[3] - 2 * gq - c.a1 * qq;
+            z[2] = gp - c.a2 * pq; z[3] = gq - c.a2 * qq;
+          } else { z[0] = -gp - c.a1 * pq; z[1] = -gq - c.a1 * qq; }
+        }
         oL -= v.gcL[j] * pq + v.gsL[j] * qq;
         oR -= v.gcR[j] * pq + v.gsR[j] * qq;
       }
@@ -294,6 +301,7 @@ void ArmonicaEngine::run(float *L, float *R, int n) {
       if (tr) { trS[tw] = (float)v.s; trF[tw] = (float)F; tw = (tw + 1) % TRACE; }
     }
     for (double *q : {qc, qc1, qs, qs1}) settleAll(q, NM);
+    for (int j = 0; j < NM; j++) for (auto &z : v.wz[j]) settleAll(z.data(), z.size());
     settle(v.x);
     v.peak = pk;
     if (!v.touch && v.Nn == 0) { v.quiet = pk < QUIET[(int)quality] ? v.quiet + 1 : 0; if (v.quiet > 40) v.dead = true; }
@@ -312,7 +320,7 @@ void ArmonicaEngine::run(float *L, float *R, int n) {
 }
 
 // Throttled state for the page's views: the focused bowl's modes, its contact trace (oldest
-// first), then the state itself.
+// first), every bowl sounding, then the state itself.
 void ArmonicaEngine::report() {
   const Voice *v = nullptr;
   for (int i = 0; i < count && !v; i++) if (voices[i]->key == focus) v = voices[i];
@@ -338,6 +346,11 @@ void ArmonicaEngine::report() {
       post(m);
       i += c;
     }
+  }
+  m.type = msg::bowls; m.count = 0;
+  for (int i = 0; i < count; i++) {
+    m.values[m.count++] = (float)voices[i]->key; m.values[m.count++] = (float)voices[i]->peak; m.values[m.count++] = voices[i]->touch ? 1 : 0;
+    if (m.count == 30 || i == count - 1) { post(m); m.count = 0; }
   }
   m.type = msg::state; m.count = 6;
   const double s[6] = {theta, Wbar / TAU, v ? v->Nn : 0, lastV, v && v->touch ? 1.0 : 0.0, (double)nm};

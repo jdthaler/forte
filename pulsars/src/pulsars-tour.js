@@ -17,7 +17,7 @@ The fastest, the **millisecond pulsars**, turn hundreds of times a second, so th
     play: [note('A2', { dur: 4 }), { at: 4, set: { height: 1000 } }, note('A2', { at: 4.2, dur: 4 })],
     text: `The beam comes from the open field lines, the ones that reach out past the **light cylinder**, where turning with the star would mean going faster than light. Low down it is narrow, so each pulse is short: a buzzy tone with many harmonics. Higher up the beam is wider and the pulse longer: a mellow tone.
 
-For the fastest pulsars the light cylinder is only tens of kilometres out, so their beams are wide whatever you set: high keys are mellow.`,
+For the fastest pulsars the light cylinder is only tens of kilometres out, and a beam that filled every open line would be over 100° wide. The real ones are measured to be narrower, so here the beam stops widening at 33 turns a second, near the bottom of the keyboard.`,
   },
   {
     title: 'Where the sightline cuts',
@@ -26,7 +26,7 @@ For the fastest pulsars the light cylinder is only tens of kilometres out, so th
     play: [note('D3', { dur: 4 }), { at: 4, set: { sightline: 0.92 } }, note('D3', { at: 4.2, dur: 4 })],
     text: `The beam has a bright **core** on the magnetic axis and a hollow **cone** around it (Rankin’s picture). A sightline through the middle crosses the cone, the core and the cone again: a triple pulse.
 
-Then the sightline moves out to graze the cone’s edge: one narrow pulse, and a thinner, buzzier tone. What you hear of a pulsar depends on where in its beam we happen to sit.`,
+Then the sightline moves out to graze the cone’s edge: one broad pulse, and a rounder, darker tone. What you hear of a pulsar depends on where in its beam we happen to sit.`,
   },
   {
     title: 'The other pole: an interpulse',

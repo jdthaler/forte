@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/sky.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="stars">
+<body data-instrument="stars" data-theme="sky">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -57,20 +58,21 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Échelle diagram">
-          <div class="card-head"><h2>Échelle diagram of <b id="ech-key">C4</b></h2><span class="muted" id="ech-read"></span></div>
+          <div class="card-head"><h2>Échelle diagram of <b id="ech-key">C4</b></h2><span class="plain-line">each dot is one of its tones</span><span class="muted" id="ech-read"></span></div>
           <canvas id="echelle"></canvas>
           <div class="legend"><span><i class="l0"></i>l = 0</span><span><i class="l1"></i>l = 1</span><span><i class="l2"></i>l = 2</span><span><i class="l3"></i>l = 3</span><span>size: power now</span></div>
+          <div class="legend plain"><span>four colours for four ways the star can shake; a bigger dot is louder</span></div>
           <div class="caption">The spectrum cut into strips Δν wide and stacked: each mode at its frequency (up) and its frequency modulo the large separation Δν (across). Modes of one degree line up in ridges; a red giant’s dipole modes are mixed with the core’s g modes and scatter off theirs. Tap a mode to show it on the star.</div>
         </div>
         <div class="card" data-perform data-view="The star">
-          <div class="card-head"><h2>The star: <b id="sph-mode">a mode</b></h2><span class="muted" id="sph-read"></span></div>
+          <div class="card-head"><h2>The star: <b id="sph-mode">a mode</b></h2><span class="plain-line">one tone, as its surface moves</span><span class="muted" id="sph-read"></span></div>
           <canvas id="sphere"></canvas>
           <div class="caption">The surface pattern of one mode (the loudest, or the one you tapped), slowed down: bright moving out, dark moving in. It turns with the star (the lines are its equator and meridians), and the inclination tilts its axis toward you. Pole-on, the m ≠ 0 patterns average out over the disc. Drag the pole’s ring to tilt the star; tap the star to go back to the loudest mode.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Power spectrum">
-          <div class="card-head"><h2>Power spectrum</h2><span class="muted" id="ps-read">live output · the model’s modes</span></div>
+          <div class="card-head"><h2>Power spectrum</h2><span class="plain-line">how loud each tone is now</span><span class="muted" id="ps-read">live output · the model’s modes</span></div>
           <canvas id="spectrum"></canvas>
           <div class="caption">Bars: each mode’s power now (the engine’s), coloured by degree l, under the model’s Gaussian envelope around ν_max (dashed); line: the live output. The bars rise and fall at random: convection drives every mode, and each forgets within its lifetime 1/(πΓ).</div>
         </div>
@@ -80,7 +82,7 @@
           <div class="caption">Hold a key and every mode flickers on its own: convection kicks it at random and it swells and fades within its lifetime, so the lines come and go like a breathing comb. Let go and each one rings down at its own linewidth; a δ Scuti star holds its few lines steady.</div>
         </div>
         <div class="card" data-view="The track">
-          <div class="card-head"><h2>The track</h2><span class="muted" id="hr-read"></span></div>
+          <div class="card-head"><h2>The track</h2><span class="plain-line">each key is one star’s age</span><span class="muted" id="hr-read"></span></div>
           <canvas id="hr"></canvas>
           <div class="caption">A Hertzsprung–Russell diagram: luminosity against temperature (hot to the left). Dots: the star on every key, along one evolutionary track; the ring: the last key played. Top keys are dwarfs on the main sequence, then subgiants, then red giants down the keyboard.</div>
         </div>

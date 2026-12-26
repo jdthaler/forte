@@ -24,6 +24,7 @@ FORTE_EXPORT void birdsong_cycle(double alpha, double beta, double *out) {
 FORTE_EXPORT int birdsong_cycle_points(double alpha, double beta, double *xv, int n) { return cyclePoints(alpha, beta, xv, n); }
 FORTE_EXPORT double birdsong_trachea_gain(double f, double L, double r) { return tracheaGain(f, L, r); }
 FORTE_EXPORT double birdsong_oec_gain(double f, double fo, double Q) { return oecGain(f, fo, Q); }
+FORTE_EXPORT double birdsong_tuned_mouth(double f) { return tunedMouth(f); }
 // one RK4 step from (x, v) at (α, β), for the tests: out = (x, v) after it
 FORTE_EXPORT void birdsong_rk4(double x, double v, double alpha, double beta, double h, double *out) {
   State s{x, v};

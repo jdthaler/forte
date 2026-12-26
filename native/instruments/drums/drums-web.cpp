@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "drums-engine.h"
+#include "forte/dsp.h"
 #include "forte/web.h"
 
 using namespace forte::drums;
@@ -35,7 +36,7 @@ FORTE_EXPORT double drums_drum_constant(int drum, int what) { // radius, key, de
   const double v[] = {d.radius, d.key, d.depth, d.patchK, d.patchExcess, d.patchPower, (double)d.pm, (double)d.pn, (double)d.pmult};
   return what >= 0 && what < (int)(sizeof v / sizeof *v) ? v[what] : 0;
 }
-// The test hooks: the sounding drums, and one's state (key, modes, tension, the beater's last and
+// The test hooks: the sounding drums, and one's state (key, modes, tension over its own, the beater's last and
 // largest force, touched, energy, peak, hand, press).
 FORTE_EXPORT int drums_voices(forte::Engine *e) { return static_cast<DrumEngine *>(e)->count; }
 FORTE_EXPORT void drums_voice(forte::Engine *e, int i, double *out) {
@@ -43,4 +44,6 @@ FORTE_EXPORT void drums_voice(forte::Engine *e, int i, double *out) {
   const double x[] = {(double)v.key, (double)v.M, v.tension, v.F, v.Fmax, v.touched ? 1.0 : 0.0, v.energy, v.peak, v.hand ? 1.0 : 0.0, v.press, v.mallet ? 1.0 : 0.0};
   std::copy(std::begin(x), std::end(x), out);
 }
+// Mode n's frequency now (Hz) on the i-th sounding drum, at the tension it has.
+FORTE_EXPORT double drums_voice_hz(forte::Engine *e, int i, int n) { return static_cast<DrumEngine *>(e)->voices[i]->w[n] / forte::TAU; }
 }

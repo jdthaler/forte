@@ -1,7 +1,7 @@
 // nav.js — the Forte header on every instrument page: the instrument's name is
 // also the menu (Forte's home page, and every instrument by kind), built from the
-// registry. It also brings in the page layout (layout.js), How it works
-// (notes.js), which shows the version, and Songs (songs.js).
+// registry. It also brings in the page layout (layout.js) and How it works
+// (notes.js), which shows the version.
 //
 // Usage on an instrument page:
 //   <body data-instrument="organ">
@@ -12,7 +12,6 @@
 import { INSTRUMENTS, SECTIONS, FORTE_VERSION } from './registry.js';
 import './layout.js';
 import './notes.js';
-import './songs.js';
 
 const here = document.body.dataset.instrument || '';
 const root = document.body.dataset.root ?? '../';
@@ -34,13 +33,6 @@ for (const slot of document.querySelectorAll('[data-forte-nav]')) {
   home.href = root;
   home.innerHTML = '<b>Forte</b><span>All instruments, and about the project</span>';
   menu.appendChild(home);
-  // the page that plays several of them at once
-  const combine = document.createElement('a');
-  combine.className = `forte-menu-home forte-menu-combine${here === 'combine' ? ' current' : ''}`;
-  combine.href = `${root}combine/`;
-  if (here === 'combine') combine.setAttribute('aria-current', 'page');
-  combine.innerHTML = '<b>Combinations</b><span>Several instruments at once: layered, or split across the keys</span>';
-  menu.appendChild(combine);
   for (const sec of SECTIONS) {
     const h = document.createElement('div');
     h.className = 'forte-menu-sec';

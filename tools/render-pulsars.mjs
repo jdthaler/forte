@@ -31,7 +31,7 @@ const demos = [
     const base = P({ sightline: 0.15, core: 0.6 });
     return play(base, 7, [...chord(0.1, [43], 0.8, 6.6), ...sweep(base, 'alpha', 30, 89, 1.5, 5.5, 40, false)]);
   }],
-  // the sightline from the beam's middle (a triple pulse) out to its edge (one narrow pulse)
+  // the sightline from the beam's middle (a triple pulse) out to its edge (one broad pulse)
   ['03-sightline-triple-to-single', () => {
     const base = P({ height: 60, core: 0.5 });
     return play(base, 7, [...chord(0.1, [38, 45], 0.8, 6.6), ...sweep(base, 'sightline', 0, 0.95, 1, 5.5, 40, false)]);

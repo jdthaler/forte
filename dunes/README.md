@@ -15,7 +15,7 @@ grains rattle at random and a **buried layer** of the dune, dry loose sand
 over firmer sand, rings as a waveguide at its depth's note. What you can
 hear: a song that needs the sand to run fast enough before it starts, finds
 its step slowly near the threshold and breaks up as the avalanche stops;
-well-sorted sand singing where poorly sorted sand only roars; a damp dune
+well-sorted sand singing where poorly sorted sand only hisses; a damp dune
 falling silent; and the same avalanche heard through either theory.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/dunes/>
@@ -30,13 +30,36 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/dunes/>
 | MIDI | notes and velocity (the avalanche's speed); **mod wheel and aftertouch push more sand** down the face; sustain pedal = hold. No pitch bend: the grains set the note |
 | MPE | no note bends; **slide pushes one key's avalanche** on its own, and a note's pressure does the same |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Desert sand, very well sorted: in step | hold a key: a slope of sand slides, and its grains fall into step and boom |
+| Dune bass: a pure hum that stops at once | long, soft collisions: a pure hum that stops with the key |
+| Al-Askharah, Oman: mixed sand, a smear of pitches | a dune in Oman whose sand is mixed: the pitch smears, and only the hardest keys gather it into one note |
+| Just under the threshold: it only mutters | a slide that's a little too slow: it only mutters |
+| Poorly sorted: it only hisses | grains of every size: a hiss over a faint rumble, and no note |
+| Damp after rain: the song dies | after rain: the song is gone |
+| Short collisions: a buzzing boom | hard, short collisions: a buzz |
+| Dumont Dunes' layer: the waveguide sings | the rival theory, in which the dune's dry layer sings: steadier and breathier |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The avalanche
 
 A dune's slip face stands at sand's angle of repose, about 32°. Sand piles
 up at its top until it slips, and a layer some centimetres deep runs down
 the face over the sand that stays put. Here a key starts an avalanche whose
-speed U is the **Avalanche speed** times the square of the key's velocity
-(the sand runs up to it in about a tenth of a second); **Push** (the mod
+speed U grows with the key's velocity v, from 0.3 of the **Avalanche speed**
+for the softest key to all of it for the hardest:
+
+  U / U_full = 0.3 + 0.7 v³
+
+(our choice: at the default 1 m/s the softest key is then just past the
+speed at which its sand sings, so every key sings, over a range of 14 dB).
+The sand runs up to it in about a tenth of a second; **Push** (the mod
 wheel, aftertouch or MPE slide) runs it up toward the full speed whatever
 the velocity. People sliding down Dumont Dunes, California, on their seats
 ran avalanches at 1 to 2 m/s (Vriend et al. 2007). The avalanche runs in
@@ -61,14 +84,15 @@ over one another, set by the grain diameter d and gravity alone:
 | Cerro Bramador, Copiapó, Chile | 270 µm | 77 Hz | 75 ± 10 Hz |
 | Sand Mountain, Nevada | 340 µm | 68 Hz | 63 ± 5 Hz |
 
-(Douady et al. 2006, Table I.) So each key here is a sand: its grains are
+(Douady et al. 2006, Table I, with Sand Mountain from Lindsay et al.
+1976.) So each key here is a sand: its grains are
 d = g (0.4 / f)², 163 µm on G2 and 367 µm on C2. Real dunes sing between
 about C2 and A♭2, the computer keys' lower row. Lower keys are coarser,
 past very coarse sand into granules at A0 (2.1 mm); higher keys are finer,
 past very fine sand (from about C3) into silt and, at the top, clay-sized
 grains, where no dune is known to sing: the law is carried on to make a
 keyboard. The **What sets the pitch** view draws the law with the four dunes
-and the sand classes (Wentworth 1922).
+and the sand classes (Wentworth 1922) as bands.
 
 **Falling into step.** Each push of one sheared grain layer over the next
 is a small knock on the layer beneath, and random knocks only rumble. Douady
@@ -97,19 +121,42 @@ second or more, and a fast one at once. The **Grains in step** view shows the
 patches round a circle by their phase, and the **Threshold** view R and the
 coupling over its threshold as the avalanche runs and stops.
 
+**Out of step.** The pushes of N patches out of step mostly cancel: together
+they are as loud as √N of them, where N in step are as loud as N. Douady's
+team recorded both. On the dune, avalanches slower than 0.23 m/s were 20 to
+34 dB quieter than the ones that sang (their Fig. 3B), and in the laboratory
+24 dB quieter (the inset of their Fig. 4). Vriend and colleagues (2015)
+measured a hum near a dune's note, while no sand boomed, two orders of
+magnitude under the boom. The voice's 24 patches alone would
+rumble only 13 dB under a song, so their level follows what N′ = 250 patches
+would give, which puts it 24 dB under. From R², averaged over ten cycles,
+comes the share c of its power in step, over the P(N) that N scattered
+patches have:
+
+  level² = (c + (1 − c) P(N′)) / (c + (1 − c) P(N)),
+  P(N) = 1 / (N (1 − (1 − 1/√N) x))
+
+where x is the coupling over its threshold (below it; its inverse above):
+1/N far from the threshold and 1/√N at it, where a mean field's fluctuations
+grow. A song keeps its level.
+
 **Sorting.** Geologists measure how much a sand's grain sizes spread by
 Folk and Ward's (1957) σ in φ, log₂ units of size: under 0.35 φ is very well
 sorted, over 1 φ poorly sorted. Since f ∝ d^(−1/2), a spread σφ of grain
 size is a spread σφ ln 2 / 2 of the patches' frequencies (±10 % at the
 default 0.3 φ), so K_c, and the speed the sand needs, grows with it: 0.44
-m/s at 0.6 φ, 0.87 m/s at 1.2 φ. Singing sands are very well sorted;
-Dagois-Bohy, Courrech du Pont and Douady (2012) found polydisperse sands
+m/s at 0.6 φ, 0.87 m/s at 1.2 φ, 1.1 m/s at 1.5 φ. Singing sands are very
+well sorted; Dagois-Bohy, Courrech du Pont and Douady (2012) found polydisperse sands
 gave broad, noisy spectra, and sieving them made them sing.
 
 **Water.** Booming dunes fall silent after rain (Vriend et al. 2007, citing
 Lewis and Haff). Here water cuts the coupling by e for every 0.15 % of
 water by weight: our choice of scale, since we found no measurement of how
-fast the song fades with moisture. It quietens the hiss in the same way.
+fast the song fades with moisture. It quietens the hiss in the same way,
+and, in the layer's theory, the rattle that rings the layer: Vriend's team
+could start no sustained boom at Dumont Dunes in winter, when the sand below
+the surface was damp. (There the damp also changed the layer; here its depth
+and its Q stay as they are.)
 
 **The collisions.** Each patch's push is a Gaussian pulse in phase whose
 full width at half height is the **Collision length**, a share of the cycle:
@@ -140,9 +187,9 @@ mode at the note, with Dumont's c₁ = 180 m/s over c₂ = 300 m/s
 (August–September 2006): 1.37 m for 82 Hz, inside the 1.2 ± 0.3 m they
 measured. The avalanche's grains rattle at random, a white source as loud
 as its speed, and the layer's first eight modes ring with it, mode n
-excited as 1/n, each a two-pole resonance whose energy leaks away through
-the layer's floor in **Layer Q**/π cycles. There is no threshold: a slow
-slide rings the same note, more quietly. The views draw the layer and its
+excited as 1/n, each a two-pole resonance whose vibration leaks away through
+the layer's floor, down to 1/e in **Layer Q**/π cycles. There is no
+threshold: a slow slide rings the same note, more quietly. The views draw the layer and its
 depth against the note.
 
 **Still argued over.** Andreotti, Bonneau and Clément replied that Vriend's
@@ -159,15 +206,20 @@ two accounts side by side.
 
 ## What to listen for
 
-- **The threshold.** A soft key (velocity under about 0.5) only rumbles and
-  hisses; a harder one sings. Just past the threshold the song takes a
-  second or two to gather, and comes and goes as the avalanche surges.
+- **The threshold.** Set the Avalanche speed under 0.2 m/s and no key sings:
+  a faint rumble under a hiss. Raise it to 0.4 and a hard key does, but
+  the song takes a while to gather, and comes and goes as the avalanche
+  surges. At the default 1 m/s every key is past the threshold, the soft
+  ones only just: their song gathers late and wavers.
+- **Sorting puts the threshold in the keys.** At 0.6 φ a soft key only
+  hisses and a hard one sings.
 - **The stop.** Let a key go: the song holds as the sand slows, then breaks
-  up into a rumble as the coupling falls below the threshold, then stops.
-- **Push.** Hold a soft key and raise the mod wheel: the rumble gathers
-  into a song.
-- **Sorting and water.** At 0.6 φ the song is rougher and needs a harder
-  key; at 1.2 φ, or with 0.3 % water, it never comes.
+  up and drops to a rumble as the coupling falls below the threshold, then
+  stops.
+- **Push.** Hold a soft key and raise the mod wheel: the song swells. At
+  0.6 φ a hiss breaks into song.
+- **Sorting and water.** At 1.5 φ, or with 0.3 % water, the song never
+  comes, however hard the key.
 - **Collisions.** Short ones buzz; long ones hum.
 - **The other theory.** The same keys through the layer: no threshold, a
   steadier, breathier tone, and lines as wide as the layer leaks.
@@ -191,10 +243,11 @@ tools/render-dunes.mjs               node tools/render-dunes.mjs → examples/du
 ## Simplifications
 
 - **24 patches stand for the avalanche's grains.** A real avalanche has
-  millions of grains in thousands of patches, so it scatters more evenly
-  below the threshold and gathers more completely above it. With 24, a
-  scattered avalanche still has a faint, wandering pitch, and the bunch's
-  edge wavers.
+  millions of grains, so it scatters more evenly below the threshold and
+  gathers more completely above it. A scattered avalanche is as quiet here
+  as 250 patches' (above), but its rumble is still 24 patches': it has a
+  faint, wandering pitch. The number 250 is fitted to Douady's recordings;
+  nobody has counted a dune's patches.
 - **The coupling's size is pinned, not derived.** Douady's threshold fixes
   where the default sand starts; nothing here derives the coupling from the
   flowing layer's depth and wave speed, as Douady and Andreotti sketch it.
@@ -215,8 +268,9 @@ High plays 24 patches per avalanche, eight layer modes and up to 24
 avalanches at once. Medium plays 14 patches, four layer modes and 12
 avalanches; Low plays 8 patches, two layer modes and 6 avalanches, the
 oldest coming to rest in 20 ms when another starts. Fewer patches leave a
-song's note and level where they were but make the threshold rougher: a
-scattered avalanche is less even, and a song's bunch a little looser.
+song's note and level, and a scattered avalanche's level, where they were,
+but make the threshold rougher: a scattered avalanche is less even, and a
+song's bunch a little looser.
 
 ## Prior art and references
 
@@ -242,11 +296,19 @@ reviewed the reports and theories: P. Sholtz, M. Bretz and F. Nori (1997),
   [doi:10.1103/PhysRevLett.97.018002](https://doi.org/10.1103/PhysRevLett.97.018002)
   ([arXiv:nlin/0412047](https://arxiv.org/abs/nlin/0412047)): the shear law,
   the four dunes and the threshold speed.
+- J. F. Lindsay, D. R. Criswell, T. L. Criswell and B. S. Criswell (1976).
+  "Sound-producing dune and beach sands." *Geol. Soc. Am. Bull.* 87,
+  463–473: Sand Mountain's grains and note.
 - N. M. Vriend, M. L. Hunt, R. W. Clayton, C. E. Brennen, K. S. Brantley and
   A. Ruiz-Angulo (2007). "Solving the mystery of booming sand dunes."
   *Geophys. Res. Lett.* 34, L16306.
   [doi:10.1029/2007GL030276](https://doi.org/10.1029/2007GL030276): the
   layer, its wave speeds and the waveguide.
+- N. M. Vriend (2010). *Booming Sand Dunes.* PhD thesis, California
+  Institute of Technology: the same dune in winter.
+- N. M. Vriend, M. L. Hunt and R. W. Clayton (2015). "Linear and nonlinear
+  wave propagation in booming sand dunes." *Phys. Fluids* 27, 103305: the
+  hum under the boom.
 - M. L. Hunt and N. M. Vriend (2010). "Booming sand dunes." *Annu. Rev.
   Earth Planet. Sci.* 38, 281–301.
   [doi:10.1146/annurev-earth-040809-152336](https://doi.org/10.1146/annurev-earth-040809-152336)

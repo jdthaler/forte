@@ -58,7 +58,7 @@ const demos = [
     return cat(play(P({ rise: 1.5 }), 2.9, notes), play(P({ rise: 60 }), 2.9, notes));
   }],
   // c¹ held on the Principal, its mouth cut low (×0.7), while the wind rises from 250 to 3000 Pa and
-  // falls back: at about 2 kPa the pipe jumps to its octave, and it drops back only near 300 Pa
+  // falls back: at about 800 Pa the pipe jumps to its octave, and it drops back only near 400 Pa
   ['04-the-wind-rises-the-pipe-overblows-and-drops-back-late', () => {
     const base = P({ cutup: 0.7, pressure: 250 });
     return play(base, 9.5, [...note(0.05, 60, 0.7, 9.2), ...sweep(base, 'pressure', [[0.6, 250], [4.6, 3000], [8.9, 250]])]);
@@ -77,8 +77,8 @@ const demos = [
     const ev = [...line(tune), ...line(bass), ...line([[0, 64, 4.2]])];
     return cat(play(P({ principal: false, gedackt: true }), 4.6, ev), play(P({ principal: false, gedackt: true, tremulant: true }), 4.6, ev));
   }],
-  // the same arpeggio with the mouths cut high (×1.5: round, slow, a little flat), as voiced, and low
-  // (×0.8: bright and chiffy, close to overblowing)
+  // the same arpeggio with the mouths cut high (×1.5: round, slow, a little sharp in the bass), as
+  // voiced, and low (×0.8: the octave partial as strong as the fundamental, close to overblowing)
   ['07-cut-up-high-then-as-voiced-then-low', () => {
     const arp = line([[0.05, 48, 2.3], [0.35, 55, 2.0], [0.65, 64, 1.7], [0.95, 72, 1.4]]);
     return cat(play(P({ cutup: 1.5 }), 2.8, arp), play(P(), 2.8, arp), play(P({ cutup: 0.8 }), 2.8, arp));

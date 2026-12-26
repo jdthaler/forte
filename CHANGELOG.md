@@ -16,6 +16,1951 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-26 — simpler 2d CFTs; the 2d CFTs' struck rings sound every line their presets name; Virasoro and extended primaries on the 2d CFTs; 2d CFTs: a warm strike's lines as loud as the energy it leaves; ABRACADABRA's resonant readout; ABRACADABRA's search shows what the halo predicts; the Singing Arc hisses at Ayrton's currents, and sounds by the heat its gas gets; Background vibrations in place of PI Requests; a songbird's mouth; the black holes' chirp merges as the published one does; the Viola Organista's keys press as the wheels ask; the Brass plays every note, soft or loud, on mouthpieces of their real size; A second state on the Breit-Wigner Keyboard; a press brings back a particle that has decayed; the Bubble Organ's nozzles bubble no faster than they can, and stay in tune; the steam calliope's jets keep their momentum, and its bells warm to the dew point; the carillon's bells are as large, as long-ringing and as heavily struck as real ones; the RF cavity: even cavities in mono, warm niobium, an energy-recovery linac; the Celesta's bars send off their high overtones; the Celesta rings for seconds, over boxes that swell at once; the Cellulophone's chords make sum and difference tones, and its damping arcs follow the patent's drawing; the Chladni Plate plays soft and loud, and its sand is thrown as hard as the plate shakes; The Cimbalom's strings from the player's seat; the Cimbalom's real strings, on a board that no longer thuds; the Clavecin électrique’s repeated notes speak, and its bells give way; the Clavichord's soundboard loses energy to its own sound; Brass strings on the Clavichord; the Clavichord under the finger: strokes, pressure, Bebung and release as measured on real ones; the Clavicylinder's keys play soft and loud; the Tangent Clavier's tone tabs wired as a D6's, and strings that lose what steel wire loses; Minimal, Basic and Advanced controls, and the volume among them; control themes; Cristal Baschet: stop the rod with the finger; the Cristal Baschet's whole resonator; CUORE's thermistor as measured, and its pulses without aliasing; the Timpani and Tabla's tension follows Hooke's law, and the air's share of each mode; the Singing Dunes sing on every key; eight presets to start with, and Where to start in every How it works; faults found while making the presets: notes out of tune, howls and holes; the Fortepiano’s string lengths, glued soundboard and dampers; one look for the front page; a simpler front page; Future directions; the Gamelan's tubes, bars and great gong; The Glass Armonica's bowls on their spindle; the Glass Armonica's sound costs its bowls energy, and its harmonics go out at their own strength; gongs and tam-tams that ring as long as real ones; the Electric Grand's strings ring on, and its pickups are mono; the Free-Reed Organ's sound leaves by the reed's cell; the Harpsichord plucks where, and as hard as, measured harpsichords do; settings that do nothing are hidden; the Hurdy-Gurdy's strings at their real weight, and its tirant the right way round; the Huygens Keyboard's released chords let the next one lock; Hydraulis: three more ancient tunings; the hydraulis's pumpers keep up, and its open pipes sound from both ends; the hydrogen lamp's electrons fill every level, and its lines are as wide as they should be; the most interesting first; the ion chain whole in mono; the Kalimba's tines measured against real ones; view keys in the colours of their lines; the presets at the left, and the organ's scanner; room for long names; main controls on every instrument page; marimba and xylophone bars as long and as tuned as real ones, over tubes that fill as fast; MIDI in the keys' place, presets in two menus, and tidier strips; One magnet for the whole keyboard on NMR Spin Echo; the NMR's Receiver view draws the couplings' beat, and its echo trains keep their sign; the string keyboards lose Highest partial; views that are pictures, with the numbers behind their ⓘ; the Ondes Martenot’s nasillard, palme and ribbon; global settings under All controls; sixteen more pages open on the controls that change the sound most; pages open on the controls that change the sound most; Tonewheel Organ: the key click goes through the preamp; the Tonewheel Organ's vibrato, Leslie and contacts from the service manual and measurements; a view of what the Sticky-Pad Piano's pickup hears; the Sticky-Pad Piano's reeds against a recorded Pianet T; one piano string falls in two stages; the Ribbon Piano's bass strings ring on; the Pipe Organ's pipes, jets and tremulant; the Ringing Planets' fast spins, Mars's molten layer and the Moon's level; Ringing Planets' quake moves off the equator; Project 8’s electrons cool as they do in a real trap; pulsars with beams as narrow as measured; The Pyrophone's cold and hot gas; the Pyrophone's flames keep their strength as they move; the quantum keyboard's echoes under dephasing; A detector on the wall of the quantum box; Reduce Motion; the Reed Piano’s own circuit, and a harder hammer; the regal's open ends reflect as Levine and Schwinger's pipe; the magnetic resonator's coil can't outrun its amplifier; The Storage Ring's bunch from the side; the Storage Ring's kick comes back weaker each time, as a radiating beam's does; Hand damping on the Musical Saw; the musical saw speaks sooner, bows louder and slides while it rings; the Collider Showers' crystals bend at their real pitches, and no two electrons are quite alike; the Spring Keyboard's mallet fits its springs, and its thin wires lose heat; the Spring Keyboard's oil bath is a hand on the spring; a star can be let go of; the Star Keyboard's modes ring as long as Kepler's; Combinations stashed; Morph stashed; one look for every page; the plugins and the Forte app are stashed; Songs set aside; Page checks that wait for the page; a steel pan struck as softly, ringing as briefly and tied as firmly as measured ones; Sustain in place of Pedal held down; the Telharmonium's notes begin and end without a click, and its bare receiver rings; TESS's hiss is what the satellite measured; the Tine Piano's strike, bells and fork, against a recorded Mark I; Tours that open in words; the Trautonium's finger slides evenly along its wire; what the gap between bar and tube does on the vibraphone and the marimba; tubular bells that ring and balance as recorded ones do; the Early Universe's light fades without a gap, and its wells leave a hum; the vibraphone's tubes, cords and air; A shallower tremolo on the Vibraphone; views that say as much as you want, up to what a physicist needs; Views that show what sounds; Views that stay put; Singing Voice: four singers; the Singing Voice's tract loses sound all along, and its larynx tube rings; whistlers through the ionosphere, tweeks that fade as they bounce; the Wind Harp plays on as the wind changes
+
+### Forte 0.64.0
+- **Future directions** in About Forte lists the four modes set aside from the 2d CFTs.
+- With the system's Reduce Motion on, a view redraws at once when it changes size. It stood stretched for up
+  to a quarter of a second, with the rings to drag in the wrong place.
+- The page checks look for those rings once every view has been drawn at its new size, so a busy machine
+  no longer fails a page for “the ring … is outside it”.
+- **The rhythm box is set aside**: its rhythms from Rock to Samba, Synchro, Fill in, and the bass and chords that
+  followed your left hand. About Forte lists it under Future directions.
+- **Minimal, Basic and Advanced** choose how many controls every instrument page shows, with one switch
+  at the right of the presets (on a phone held upright, over the controls). Minimal, as pages open, is about one
+  row, Basic about two, and Advanced every control. The browser remembers your choice for every
+  instrument, and dragging the handle above the presets up or down goes through all three.
+- **Volume is with the controls**, always the first of them.
+- **The arrow at the end of that strip hides the controls**, as the views' and the keys' do.
+- **Each instrument's controls are made of what it is made of.** Pages come in six looks, all
+  dark: walnut, brass and ivory; copper and cast iron; a black electric panel; a laboratory rack; pale
+  ink on dark paper; and lines of light on a dark sky. The look comes with the instrument, so there is
+  nothing to choose, and every control is where it was and works as it did.
+- Menus, windows and the instrument list take the page's look too.
+- While a tour plays, its button can be read with the pointer on it.
+- The pictures a shared link shows are made again, in the new looks.
+- **The presets open on eight picks**, under Start here: eight different ideas, in the order to
+  try them. The other headings are each a press away, with every preset they had.
+- **How it works opens on Where to start** on every instrument: the same eight presets, with what to
+  hear in each. The physics is all there, folded under its headings.
+- **The front page is a piano's name board:** black lacquer, gilt lettering and a strip of red felt, with
+  the moulded switches and the lamps of the instrument pages. Every card is the same lacquer, with a lamp in
+  its instrument's colour, and nothing has moved. The strings behind the name run from copper to steel.
+- About Forte, the credits, the page for an address that isn't there and the picture a shared link shows
+  have the same look.
+- **What only Forte has comes first:** the front page and every page's menu run Phenomena, Devices,
+  Experimental, Electric, Traditional.
+- **Small cards**, four abreast (two on a phone): a name, a line or two and Listen. A press anywhere
+  else opens the instrument, whose page has How it works, the plugin and the version.
+- Credits and GitHub are buttons in the footer, off the top of the page.
+- The second row of filters is gone. The search knows its words: strings, air, circuits, space and
+  particles find what sounds in an instrument.
+- **About Forte lists its future directions**: the features set aside for now (Combinations, the plugins
+  and the app, Morph), each of which could come back, and where to say you would like one.
+- A test tries every hidden setting on every instrument, and none changes a note.
+- **A new order within every category**, on the front page and in every page's menu: the most striking or
+  best known come first. Phenomena opens with the Black-Hole Keyboard, 2d CFTs, the Quantum Keyboard and the
+  Gong Keyboard; Devices with the RF Cavity Bells, the Storage Ring, the Ion Chain and NMR Spin Echo.
+- **The keys under the views show the colours of their lines** on the wooden pages. They had taken the theme’s: on the Pipe
+  Organ, Marimba, Clavichord, Cimbalom, Hydraulis, Regal, Free-Reed Organ and Harpsichord a key named the wrong line or none.
+- **The presets are at the left of the controls' bar**, on every instrument, always in sight.
+- **A long value goes under its control's name** where the two don't fit on a line. Side by side, they squeezed
+  names such as Bow shift along the edge and Heat from the manifold to a word a line. The main sliders line up.
+- **Pages open on their main controls.** An instrument page shows what a player works by hand on the
+  real instrument (the Tonewheel Organ's drawbars, percussion, vibrato and Leslie, the Harpsichord's
+  stops) and the few settings that are its own physics. This replaces the switch each group had.
+- **One of each:** the Volume and the computer keys' Velocity are each in one place.
+- **One pedal button.** Hold Sustain as before, or tap it to keep it down until the next tap. Latch
+  is gone.
+- **No Start audio button.** The first key starts the sound, as it always could. The button shows
+  only when a MIDI keyboard is plugged in and the browser still waits for a click.
+- **MIDI takes the keys' place** at a switch above them, MIDI | Keys, on every instrument once MIDI is on
+  (press Enable MIDI once, and from then on every page has it). The drawer at the side is gone, so
+  the views keep the window's whole width, and the main controls stay in sight as a controller moves
+  them. A real keyboard still shows on the small one in the middle of the strip.
+- **What each finger does**, in one list there: Strike, Glide, Slide, Press and Lift, each with what it
+  moves, how far it is now, and the switch that turns it off. It was in three places before. What the
+  faders and the pad move is beside it, on the Seaboard RISE's drawing while one is plugged in.
+  An iPhone or iPad, whose browsers have no MIDI, has none of this, and its keys play as before: lower
+  on a key is louder, and a finger sliding along a held key presses it.
+- **The strip above the keys is in three parts:** what you play with at the left, the small keyboard in
+  the middle, the key size and the switch at the right.
+- **Every hide button is at the right-hand end** of its strip, the keyboard's too.
+- **CPU and latency are one button** at the top, which opens the Quality choices. It replaces the
+  separate Quality menu.
+- **The presets are in two menus**, side by side: the first chooses a kind (Start here, the headings the
+  presets were under, your own) and opens its presets in the second, so neither is long. On a phone held
+  upright they stay one menu, whose headings fold.
+- **Every view is a picture.** The views that were only a table or a list of numbers (mode tables,
+  a key's string or bell) have left the views' bar on 42 instruments. Each is behind the ⓘ of the picture it
+  describes, under what the picture shows, and so are the numbers that stood under a picture. The
+  window stays open and the numbers stay live while you play.
+- **The Global settings drawer is gone.** Room and venue, Velocity and Tuning are
+  the last groups under All controls, in the same order on every instrument, and the Presets menu is
+  on the controls' bar, in sight as a page opens. The views and the controls have the drawer's room.
+- With the system's Reduce Motion on, a change of the page's layout happens at once. Showing the
+  controls again after hiding them left their panel with no height until the next frame.
+- **The Combinations page is off the site for now**, off the front page and out of every page's menu,
+  so that Forte is about its instruments one at a time. It is kept, and comes back if people miss it;
+  combinations saved in a browser stay there.
+- **Morph is stashed**, until people ask for it back: the slider from one preset to another is gone from
+  All controls. A Roland FC-300's EXP 2 pedal is the mod wheel again, so it moves whatever the wheel
+  moves on that instrument (the spin on the Black Hole, the radius on the 2d CFTs), and the FC-300's panel
+  says which.
+- **Perform is set aside**: every page has the one look, with no Discover | Perform switch. About Forte
+  lists it under Future directions.
+- **The website alone, for now.** The plugins and the Forte app are set aside: the front page's All
+  Plugins and each instrument's Plugin button are gone, and *How it works* speaks only of the page.
+  Nothing on the pages plays differently. The last ones, Forte 0.63.0's, stay on GitHub, and the
+  code stays in the repository, so they can come back.
+- **♪ Songs is set aside**: Forte's six songs, opening a MIDI file and playing a part of one along with it. Each
+  instrument's Tour and the front page's Listen buttons still play it to you. About Forte lists Songs under
+  Future directions.
+- The page checks press an ⓘ only once the views have taken their sizes, so a busy machine no longer
+  fails a page now and then for "the ⓘ of a view moves the page".
+- **A preset can press Sustain down**: the ones meant to be played with the pedal down press it when you
+  choose them, and it lets go when you tap it or choose another preset.
+- **Minimal, Basic and Advanced for the views**, a switch of their own at the right of the views' bar (on a phone
+  held upright, under the views). Minimal is the pictures alone. Basic, as pages open, adds a few plain words, with no
+  symbols or units. Advanced names every axis with its unit and numbers, adds scale bars, a key to a map's colours
+  and the values at the pointer, and puts small tools under each picture, which never change the sound. The browser
+  remembers your choice for every instrument.
+- **The Spectrum and the Spectrogram** follow it on every page, with a logarithmic or linear frequency, decibels or
+  linear level, the span of time, the range of level, and Hold.
+- **Words on the pictures stay inside them and off each other**, on a phone too, and a small screen scrolls the
+  views before it squeezes them.
+- Spectrum has its ⓘ on every page: thirty-two had none.
+- A spectrum can draw a response behind the live sound (CUORE is the first to).
+- On phones and narrow windows a view no longer stays taller after its heading wrapped for a moment.
+
+### Black-Hole Keyboard 0.15.0
+- **The chirp climbs through the merger as the discovery's did.** It used to leap from the last stable
+  orbit most of the way up to the note in under a cycle, and sit there for four before the ring began.
+  Now the frequency climbs faster and faster through the plunge, over some nine cycles of the note, and levels
+  off only as the hole starts to ring. The wave swells to its loudest just before that and is
+  falling when the ring takes over. Its frequency stays within 13 % and its strength within 1 dB of the
+  relativity waveform published with GW150914, over the last sixteen cycles. Every preset with the
+  inspiral on changes; their loudness stays within about 1.5 dB.
+- **Mass ratio, Viewing inclination, Ringdown start and Overtone strength say what you hear.** The
+  overtones soften the start of a note at most spins, and harden it only close to the limit, where
+  their hint said that leaving them out was the softer.
+- Two presets have truer names: *GW190814: … two seconds of chirp* (it said three octaves) and *From
+  the peak (t₀ = 0): overtones up, a knock before the ring* (it said a hard knock).
+- The spectrogram's caption and the tour no longer say that spinning a hole up raises its lines: each
+  key's hole grows heavier to keep its note. The tour says which part of the chirp is the inspiral
+  and which the merger.
+- The page's notes compare the merger's mode levels with a second set of simulations, and name the
+  weak tones and the late tail that are left out.
+- Basic has its next few controls.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Modes in this note* is now behind the ⓘ of *Gravitational waves of the last note*. The numbers of
+  *The black hole* are behind its ⓘ.
+- *Overtone strength*, which shapes only a note’s first cycle, is on Advanced.
+- The Tour's first step is in words alone; its formula is in How it works.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose milliseconds or GM/c³, kilometres or M, hertz or Mω, and the strain in decibels.
+
+### 2d CFTs 0.15.0
+- **Two modes instead of six**: Ring sizes and Primaries. Arpeggio, Fusion, Canon and Mirror are set
+  aside, with their settings and their presets, and may come back.
+- **The two pickups are always each other's mirror image**, the same distance from the strike point on
+  either side, reading mirrored operators. One slider, Pickups, sets how far apart they are, one menu
+  what they read. Duplicate and Independent are gone, and the presets that used them now use a
+  mirrored pair. A struck ring that isn't turning sounds the same in both ears; turn it (Rotation) and
+  the ears come apart.
+- The Family menu no longer starts with the three “All c” lists, which held every theory a second time.
+  Theory space still shows all of them, and a tap still plays one.
+- **The energy density's and Λ's presets sound their 6th harmonic**, which was silent: at the default
+  ±15° the pickups sat on that line's node. They are at the strike point now, in eight presets, three of
+  them among the eight to start with (Energy density on the vacuum, and Generic c = 1000 just under and
+  just over Hawking–Page). They are brighter for it, and Λ at c = 1 has the loudest line its name gives.
+  The two ears heard the same in all eight, so no width is lost.
+- The hints say how a warm ring's lines grow (what it gives back counts with what it takes), that at ±15°
+  the energy density's 6th line is on a node, and where the Radius and Rotation change nothing: on a
+  cold ring struck by T + T̄, and, for Rotation, by any operator.
+- The tour calls the pickups' menus by their names, and the Lines view says how loud an operator's line is.
+- How it works says what a warm strike would leave in the ring, net, and how far its lines are from that.
+- **Primaries is now two modes.** Virasoro primaries puts the primaries of the conformal symmetry
+  alone on the keys: finitely many on a minimal model, no end of them from c = 1 up, where the 48
+  lightest play. Extended primaries puts those of the theory's whole chiral algebra there, which are
+  fewer, and finitely many in every rational theory. The Potts model has eight keys in one and four
+  in the other; on the A series the two are the same.
+- **The tetrahedral, octahedral and icosahedral theories have finite keyboards** as Extended
+  primaries: 13, 25 and 36 keys.
+- **New keys** as Virasoro primaries: the circle's currents ∂X+∂̄X at every radius, the primaries
+  above its vertex operators and the orbifold's twist fields, and those past c = 1.
+- Two more presets: the Potts model's four keys under W₃, and the tetrahedral theory's thirteen.
+- An operator struck into a warm ring sounds each line as loud as the energy a weak kick leaves there, what
+  the ring takes less what it gives back, in place of the two added together. Warm rings change by 2 to 4 dB:
+  the energy density's note is softer, and the Ising σ's and a hot rotor's higher lines come forward. Cold rings,
+  and the black hole's threshold, sound as before.
+- On a turning ring the pickups hear T and T̄ by their own weights, as the ring's mean answer does.
+- Basic has its next few controls.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the axes in ratios or hertz, decibels or linear, the span of time and energy, and the momentum or winding states alone.
+
+### Quantum Keyboard 0.14.0
+- Basic has its next few controls.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- *Mean level* and *Level spread* hide in the harmonic well, where neither changes the sound.
+- Its page opens on its main controls.
+- The page opens on *Pure dephasing*, which wears away a note’s revivals, and not on *Coherent restrike*, which works only
+  within a few milliseconds of one. The restrike is on Advanced.
+- **What dephasing takes first, said as it is.** The finest echoes go first and the half revival outlasts the full one, because it comes sooner; the attack stays nearly as loud but loses its top. The hint, the tour, the notes and the preset *Slow revival, dephased: the half outlasts the rest* had it otherwise.
+- **The Bromine preset revives when bromine does:** its note comes back after 27 swings of the molecule, as measured (a revival time of 16 ps, a swing of 300 fs), where it took 36. It is a little brighter.
+- **The Tremolo organ swells nearly seven times a second**, as an organ's tremolo does and as its name said. It beat 13 times a second, because the note is as loud at the half revival as at the full one.
+- The hint for Revival time says that the note comes back whole every half of it, the one for Lift that a release only sets how fast the atom is ionised, and the captions of Return probability and Spectrum when each harmonic returns.
+- **Return probability draws its peaks at their full height.** They fell between the samples: the default note’s full revival was drawn at 0.76, not 1, and its quarter at 0.38, not ½.
+- **Detector** gains *One wall*: the packet's push on one wall of the square well. The other three
+  hear only the box's odd harmonics and fall silent at a quarter revival; the wall is hit by the
+  packet's copies in turn there, so the note comes back an octave up. A new preset plays it.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose seconds or revival times, eight bounces of the packet, its wave’s real part, and a logarithmic return.
+
+### Gong Keyboard 0.16.0
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **A gong loses far less of its motion as sound.** Its radiation came out up to twenty times
+  too strong: a constant was four times too large, one face was counted where a hanging gong has two, and
+  a free rim, which gives off little, was taken for a held one. The overtones and the crash now ring
+  up to twice as long: at C2 the middle ones for 14 seconds, where it was 7. The low hum hardly changes.
+- **The tam-tams ring as long as a measured one:** 22, 14, 9 and 7 seconds at 250, 500, 1000 and
+  2000 Hz at C2, where it was 3 to 2. A real tam-tam loses 60 dB in 14, 18, 11 and 7 seconds.
+  They are louder too, by 4 to 8 dB at a medium stroke.
+- **The Soft gong vibraphone has aluminium’s own losses** in place of ones turned down to make up for
+  the radiation, and rings for 20 seconds at C4, where it was 8.
+- The preset “A metre-wide tam-tam, struck on its centre” is “A very thin tam-tam, struck on its
+  centre”: it was 34 cm wide at the lowest key.
+- When more gongs ring than may crash at once, the one cut off keeps its pitch. It could jump by over
+  a semitone.
+- From about E♭5 up a thin gong keeps its finer time step until its crash is over. Going back to the
+  coarser one in the middle could hand it energy.
+- The hints for Thickness, Mallet mass and Radiation loss, the tour and the spectrogram’s caption say
+  what the gong does.
+- *Strike angle* hides for a blow at the very centre.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Gong surface*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the shading, how fast the swing is shown, and the spans of time and level.
+
+### Huygens Keyboard 0.14.0
+- The demos are played again with the pitch hold's fix.
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **A slow Key attack starts in tune.** With Pitch hold on, a long attack made every note begin up
+  to 85 cents sharp and slide down; the default attack began about 10 cents sharp.
+- **A chord let go no longer pulls the next one out of tune.** With a long Key release the old chord kept kicking the new one for seconds, up to 28 ¢ flat. A key let go now moves its lamp to a second return shared only with the others let go: the old chord fades still locked, and the new one locks as it would alone. “Slow lamps”, “String ensemble” and the dark pad gain most.
+- **“Badly tuned, rescued by coupling” rescues every major and minor triad in root position.** At 25 ¢ and 6 % coupling, 19 of the 48 in the middle two octaves locked wrongly or not at all, the tour's last chord among them, its third a quarter-tone wide. It is now 15 ¢ and 8 %, and “Badly tuned, uncoupled” has the same 15 ¢.
+- **“Drifting resistors, held together” holds together:** 6 ¢ of drift at 8 % coupling, locked about 97 % of the time. At 12 ¢ and 5 % it was little more than half. The uncoupled one drifts by 6 ¢ too.
+- **The circuit is the right way round.** A cathode resistor shared by the lamps, as the page had it, lowers the voltage across the others when one flashes, and nothing locks. The kick needs an amplifier after it, and How it works says so. The coupling sounds as it did.
+- Hints say what coupling the mistuning and the drift need, that a low supply locks chords more strongly, and what a slow lift does. Two demos are rendered again.
+- Its page opens on its main controls.
+- *What the chord is actually playing* is now behind the ⓘ of *Lamp firings*.
+- *Supply voltage*, which hardly changes a held note, is on Advanced.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose an octave, thirds or the fifth, and how close to look.
+- Lamp firings: each note's lock with the lowest one (5:4, 3:2) is written at the end of its row.
+
+### Early Universe 0.9.0
+- Basic has its next few controls.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *The universe* is now behind the ⓘ of *The waves*.
+- The page opens on *Listen to* and not on *Neutrino species*.
+- **Letting go, the note fades without a gap.** It dropped out altogether once every release time, on every
+  harmonic together, because the light's direction was left out: when what arrives averages to nothing, it
+  still comes hotter from one side than from the other. Now it is 4 dB down after half the
+  release time, 11 after one and 15 after two.
+- **Inside the plasma, gravity's wells leave a hum.** Once the light goes free its waves run out, and the
+  temperature stays where the wells hold it. A held note settles about 8 dB down, low and dark, where it
+  fell by 30 dB, and ends when it did, three times as long after recombination as it took to reach it. A
+  released one is 20 dB down after one release time.
+- **What dark matter and neutrinos do is told as it sounds:** much dark matter sinks the even harmonics and the
+  tone turns hollow, little makes the first four louder, and more neutrinos give a slightly
+  darker note. The hints, the tour and the README said otherwise.
+- **The README and tour say what the tone is:** the waves' pattern in space, read through at the
+  note's speed. Planck's peaks are nearly a harmonic series, each about a quarter of a step low.
+- The hint for Lift says what it does: a fast one lets the light go up to four times sooner, a slow one up to four times later.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose multipole or wavenumber, and megaparsecs or degrees.
+- The waves: ticks where Planck measured the first peaks of the microwave background.
+
+### Hydrogen Lamp 0.8.0
+- Basic has its next few controls, among them Density, which Minimal leaves out.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **A discharge now fills the s and d levels too,** as electrons do, by published collision
+  strengths. It filled only the p levels, whose light mostly escapes as ultraviolet. Most of Hα now
+  falls to 2p, which lives 1.6 ns, so the lines are three times as wide or more and waver faster.
+  Slow motion now starts at 5 × 10⁷ (it was 3 × 10⁷) to steady them: Hα wavers about twice a second,
+  where it was once, and a note takes about half a second to swell, where it took a tenth. Hα stands a
+  little further out of the chord. The page plays it 1.5 dB louder, to make up for the slower start.
+- **Hα stays clear in a dense plasma,** where the high lines smear: its width is now the computed one,
+  a fifth of what it was. Even at 10¹⁸ ions per cm³ it holds a pitch.
+- **Temperature no longer turns the lamp down.** At 5000 K it was 13 dB softer than at 20,000 K, and at
+  1000 K silent. A cool lamp, and every window, now sound as loud as the rest.
+- The time in the glow now widens the lines a little, as the notes said it did.
+- *Breath* and *Lightning* are set again for the narrower Hα. *Lightning* is now “red Hα over a smear
+  of high lines”.
+- Corrected in the hints, captions and notes: the high lines light last because their levels live
+  longest; the visible chord ends at about a major sixth; trapping the Lyman lines doesn't make the
+  visible ones louder.
+- Its page opens on its main controls.
+- *Slow motion*, which trades a steady tone for a quick start, is among the controls the page opens on.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose wavelength, frequency or electronvolts, and the levels to scale.
+
+### Singing Dunes 0.5.0
+- Basic has its next few controls.
+- Its controls and views are pale ink on dark paper.
+- **Every key sings, however softly it is struck.** The softest key now runs its avalanche at 0.3 of the Avalanche speed, just past the speed at which the default sand starts to sing, and the hardest runs it at all of it, 14 dB louder. Below a velocity of about a half a key only muttered. From about 0.7 up, keys are within 1 dB of what they were. The threshold is still there: set the Avalanche speed under 0.2 m/s, or the sorting to 0.6 φ, and soft keys only hiss.
+- **Sand that doesn't sing is quiet.** Out of step, the grains' pushes mostly cancel. A damp or badly sorted avalanche is now 23 dB under a song at the same speed, as Douady's team recorded it (24 dB in their laboratory, 20 to 34 dB on the dune), where it hummed 13 dB under. What is left is mostly the hiss. Medium and Low quality are as quiet as High.
+- **Water silences the other theory too:** in the layer's theory a wet dune sang on as if dry.
+- **Presets that do what they say:** “Damp sand shaker: only the rustle” (it was “Wet sand shaker”, and almost all rumble) rustles; “Al-Askharah, Oman: mixed sand, a smear of pitches” no longer settles on one clean note, except on the hardest keys; “Poorly sorted: it only hisses” never sings; and “Lean on the key: a hiss that breaks into song” has a coarser mix of sand, so that a soft key still only hisses.
+- The Slip face's grains slide at the avalanche's own speed, as if the face were 6 m long; the caption said a hundred times slower. The tour, the hints and the README follow, and the demos are played again.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- *Sorting* hides in the layer theory, where it changes nothing.
+- Its page opens on its main controls.
+- *Key* is now behind the ⓘ of *Slip face*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Chladni Plate 0.6.0
+- **Velocity plays soft and loud.** A harder key now draws the bow faster, 12 dB from a velocity of
+  0.2 to 1, where it had only changed how soon the note spoke (under half a decibel). Soft notes speak as soon as
+  loud ones: C4 takes about half a second at any velocity, where a soft one took nearly two. A note
+  at the computer keys' velocity is as loud as before.
+- **Aftertouch swells the note**, by up to 6 dB, by drawing the bow faster (it was half a decibel).
+- **Bow force** is the multiple of the speaking threshold it says it is. A faster bow needs more
+  force, and gets it. The ten figures keep the bow at every velocity; hard keys had lost the ring's.
+- **The sand** is thrown as hard as the plate shakes. It had been counted 1.4 times too hard, and the
+  bow's steady push on the plate had counted as shaking. The figure takes a little longer to draw
+  itself, and the notes say how much faster than real sand it runs.
+- The plate's readout gives the clamp's size in millimetres (it was 20 times too small), and the
+  bow's force and speed as the key draws it.
+- **Glass plate (Chladni’s)** has a firmer bow and speaks twice as soon. "Thin aluminium, quick bow"
+  is now "Thin aluminium, firm bow", and "A long slow bow" is "A long, light bow", which they are.
+- The tour's note over the threshold can be heard, its glass plates have time to speak, and A2's
+  plate is 21 cm across. Hints for the bow, the rosin and the thickness are corrected.
+- The demos are rendered again.
+- Basic has its next few controls, among them Held by, which Minimal leaves out.
+- Its controls and views are pale ink on dark paper.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Figures*. *Plate and bow* is now behind the ⓘ of *Plate*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the sand on or off, and ratios or hertz.
+
+### Star Keyboard 0.11.0
+- Basic has its next few controls, among them Rotation period, which Minimal leaves out.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The page opens on *Damping* and not on *Inclination*, which a hand can set in its view.
+- *Let go*, on Advanced: what a note does when the key comes up. It rings on, as a star would and as before, or dies
+  away in 1.5 s, which keeps a bass line clear.
+- **The upper modes die as fast as real ones.** In the Sun and stars like it, a mode's linewidth
+  hardly changes below the strongest modes and then climbs steeply. The page never sent a star's
+  numbers with its note, so all its modes had one width and *Linewidth slope* did nothing. It works
+  now, and follows one law fitted to Lund et al.'s 66 Kepler dwarfs: the Sun's modes at 1.3 times the
+  middle of its comb are 4.4 times wider than there. A released star darkens as it fades, and its top
+  flickers faster than its bottom.
+- **A key finds its star already ringing.** Without a flare a key began from silence, 20 dB down on C2
+  and still 9 dB down half a second later. It now starts at its steady level. The bigger the flare, the
+  quieter the star it strikes, silent from × 1 up, so the default touch starts much as it did.
+- **A fast-spinning star, struck, turns its struck spot in and out of view.** A flare now pushes the
+  waves that run with the spin and against it equally, so each split mode swells and fades fully. Before,
+  how far it did depended on where the flare struck.
+- **Subgiants' gravity modes are spaced as measured** (Deheuvels et al. 2014): 129 s on C4, which was
+  166 s. The Sun's modes are within 1.2 μHz of the measured ones, and red giants' dipoles sit just above
+  halfway between the radial modes. The speed-up that puts the Sun on G6 is now 510,700.
+- **Two presets renamed.** “Red giants with fast cores” is “Cores spun 30 times too fast”, which is
+  what it plays. “Pad: narrow modes that fade in” is “Pad: narrow modes that beat twice a second”,
+  since it now sounds at once.
+- The hints for Speed-up K, Inclination, Linewidth slope, Flare kick and the core's spin say what they
+  do.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the folding of the échelle diagram, linear power, and the star’s own µHz or what you hear.
+
+### Pulsars 0.6.0
+- Basic has its next few controls.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The numbers of *Phase against frequency* are behind its ⓘ.
+- **Fast pulsars have narrower beams, so the notes are brighter.** From C♯1 up the beam used to widen until
+  it filled every magnetic field line it could, 103° across. Real millisecond pulsars’ beams are measured
+  to be much narrower, so it now stops widening at 33 turns a second, at 67° at the default height. The
+  middle and high notes have clearly more overtones.
+- **PSR B1937+21 and PSR J0437−4715 have pulses as wide as the real ones’:** 8° and 9° of the turn, where they were 22°
+  and 31°. They are much buzzier.
+- Emission height now works on every key, up to about 430 km. It did next to nothing above middle C.
+- A sightline that grazes the beam gives one broad pulse and a duller tone. The hint, the tour and a preset
+  said the opposite; the preset is now “Grazing the cone: one broad pulse”.
+- Pulse-to-pulse jitter shows the modulation index you hear, which stops at 1.28.
+- The lighthouse gives the beam’s full width. It gave half of it.
+- The presets that need a wide beam keep it. Just outside the beam is now its faint edge: over most of
+  the keyboard it used to be the other pole’s beam. Broken radio is a little brighter.
+- The hints for Magnetic inclination, Scattering, Bandwidth and Dedispersion say what you hear.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose decibels, and the pulse close up.
+- Phase against frequency: the delay that dedispersion took out stays drawn, dashed.
+
+### Ringing Planets 0.6.0
+- Basic has its next few controls.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Spectrum*. The numbers of *Inside* are behind its ⓘ.
+- **A fast spin plays the right tones in the treble.** The spin's pattern was drawn straight across
+  each block of 128 samples, though from C5 up a day of 2.4 hours turns it by a radian or more in
+  one: at Spin 10 on C6 the outer two of ₀S₂'s five tones sounded 6 % from the note instead of 30 %.
+  It is now worked out as often as it turns.
+- **Mars is one of the models that best fit InSight's marsquakes** (Samuel et al. 2023): a liquid
+  core of radius 1646 km under 147 km of molten rock, in place of a core of 1830 km. Its tones move
+  by up to about a semitone against the note, and the table of modes gives them their right names
+  (what it called ₃S₁₉ is ₀S₁₉).
+- **The Moon and Mars are as loud as the Earth.** The Moon was 13 to 19 dB louder, as its dry rock
+  rings on. The Moon's presets keep about their loudness.
+- **“An explosion heard 90° away (odd degrees silent)” does silence them:** its planet stands still.
+  At the Earth's own spin the nodes drift off the station and the odd tones were as loud as the note.
+- The hints, the tour and the notes say what a deep quake does (overtones become a quarter of the
+  sound; the crack stays), how far apart the spin splits ₀S₂ (a quarter of a semitone), and what the
+  quake's latitude does to the note.
+- The quake starts at 61° south, not 3° north, so a key rings mostly on its note, with softer tones
+  a quarter and half a semitone either side. It was mostly two tones half a semitone off the note.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how far the bulge is drawn.
+
+### Birdsong 0.5.0
+- **The mouth tunes only as far as a songbird's can.** A mouth tuned to the note followed every key,
+  down to A0. A cardinal's throat, measured under X-rays, reaches from about 1 to 9 kHz. On the keys
+  below C6 the mouth now rests at 1 kHz and the harmonics near it come through. The default C5 has its
+  second harmonic 6 dB below the fundamental, where it was 25, so the low whistles turn reedy. The
+  top two octaves hardly change, and every key keeps its pitch and its level.
+- The computer keys start at C5, two octaves higher than before, where songbirds sing. ← brings the
+  low keys back.
+- **Fast trills and sweeps speak on the lowest keys,** where they were faint.
+- **A note bent a long way keeps its level.** C5 bent up two octaves grew 14 dB louder; now 3 or 4.
+- **Turbulence sounds the same at every sample rate.** At 96 kHz it jittered the note about three
+  quarters as much as at 48 kHz, and at 192 kHz half as much. Nothing changes at 48 kHz.
+- The Vocal tract view says when the mouth is off the note, and the Spectrum marks where it is.
+- The hints, captions, tour and README are put right. A canary takes a mini-breath between
+  syllables up to about 30 a second, and pulses one breath when it trills faster. A saddle-node note starts as a rough
+  buzz that slides up into its pitch, not as separate clicks, and starts at zero frequency only below
+  a tension of about 0.1. A Tension sweep of ±50 % spans about 8 semitones, and ±90 % about an octave.
+- “A low hoot, breathed slowly in” has a wider mouth than a songbird's, held at 300 Hz, so it still
+  hoots. “Slow breath, saddle-node: clicks become a note” is now “Slow breath, saddle-node: a low buzz
+  climbs into the note”, and “Zebra finch, mouth tuned: the buzz whistles” is “Zebra finch, mouth
+  tuned: the top two octaves whistle”.
+- Basic has its next few controls.
+- Its controls and views are pale ink on dark paper.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- *Syllable rate*, *Sound in each syllable* and *Tension sweep* show only for the syllables they shape. On Whistle, which
+  the page opens on, none of them did anything.
+- Its page opens on its main controls.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a linear frequency axis.
+
+### Wind Harp 0.11.0
+- Basic has its next few controls.
+- Its controls and views are pale ink on dark paper.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- *Gust time scale* shows once the wind gusts.
+- The second view’s title is shorter, so its ⓘ stays beside it.
+- Its page opens on its main controls.
+- *The string* is now behind the ⓘ of *Lock-in map*.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how fast and how large the swing is shown.
+- **Wind changes the notes instead of silencing them.** Each key now has up to five strings of different thicknesses,
+  as old Aeolian harps had, each cut to sound the note in a slightly different wind: where one lets go another takes
+  over. A held C5 in a wind rising from 3.6 to 8 m/s climbs to its next harmonics and stays loud for 99 % of
+  the way (39 % with one string). It falls quiet only near 3.3 and 4.6 m/s, where even five strings don't reach the next harmonic.
+  Aftertouch, the mod wheel and gusts carry notes up and down in the same way.
+- **Kircher's tuning has no silent keys.** Every key sounds the harmonic of the unison nearest its own note. More than half
+  of them made hardly a sound.
+- **Velocity plays loud and soft.** A soft touch opens the shutter over less of the strings and sounds about 8 dB quieter
+  than a hard one. Before, it changed only how the note began.
+- **The strings are thinner**, by 6 % at C5 and 21 % at A0: vortices are now shed as often as Norberg measured, where the model
+  ran up to 30 % fast in the bass. Low notes speak sooner (A0 in 3.5 s, it was 5).
+- The highest harmonic a string kept was pushed twice as hard as it should be, which was heard in Kircher's tuning. It no longer is.
+- Ten held keys cost as much as before in the default wind, and about twice as much in a strong one. The Quality setting
+  gives five, four or three strings to a key.
+- Eleven presets are set again for the new strings, so that all their keys sound; “Wind up to 5.2 m/s: the middle keys
+  hop a fourth” is now “Wind up to 5.1 m/s: every key hops a fourth”. The Lock-in map shows every string of the key and names the notes of its harmonics. The hints, tour,
+  README and demos say and play what it does now.
+
+### Bubble Organ 0.12.0
+- **A nozzle bubbles no faster than its bubbles can get clear of it:** in water 18 a second at A3, 28 at
+  C5 and 39 at C6, and in glycerol one or two at the top. Low keys went up to 40 a second, or 120 with
+  aftertouch, their bubbles overlapping as they rose. In the torrent, the rain, the fizz, the air stone
+  and the diver's breath the low keys are now separate bubbles, 2 to 4 dB quieter.
+- **A fast key release no longer adds a wrong note.** The bubble it lets go is the nozzle's own size, so
+  in tune, and the faster the lift, the louder. It was 1 to 8 semitones high.
+- **Keep in tune follows the vapour switch.** Keys already played stayed 20 ¢ flat when Vapour in the
+  bubbles was switched on, and 78 ¢ under a quarter of an atmosphere.
+- **The tour has heat the right way round:** it is the big bubbles that ring adiabatically, and the
+  small ones that leak heat to the water.
+- Five presets have new names, since not every key reaches the rate they gave: Torrent, Rain on a pond,
+  Fizz, Woodblock pulse, and “Dead even, as fast as each nozzle can: 18 to 40 a second”.
+- Hints corrected: how much the surface's echo thins the bass, what vapour does at a quarter of an
+  atmosphere, what velocity does, and SF₆. The README says how fast a nozzle can bubble, what a lift
+  does, and how far real bubbles would pull each other flat, which is left out.
+- Basic has its next few controls.
+- Its controls and views are pale ink on dark paper.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The numbers of *Latest bubble* are behind its ⓘ.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the first cycles, and the tail ten times larger.
+
+### Whistlers 0.8.0
+- Basic has its next few controls.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a linear frequency axis.
+- The field line: drag the plasmasphere's edge.
+- **The whistle takes in the ionosphere at both ends of the field line**, which was left out: 98 ms at
+  5 kHz, as published. It delays the low frequencies most, so the notes from C6 to F7 slide down a third
+  to two fifths more slowly, and with Real travel time on they arrive about a quarter later. Low notes hardly change.
+- **The crack's tweeks fade as fast as they should.** They lost too little on their way between the
+  ground and the ionosphere, so the pings of far strokes rang on some 9 dB too loud. Near strokes
+  sound as they did, and the presets of far tweeks are 1 to 6 dB quieter.
+- **Every key is in tune in thin plasma.** With Plasma density near its lowest, the eight keys just below
+  the plasmapause (A6 to E7 by default) sounded up to six semitones flat, and three of them up to two
+  semitones flat at ×0.05. Zaps and the presets that count echoes by hops were out there.
+- F♯7 is now just outside the plasmasphere, so it is quick like the keys below it. The top six keys, G7
+  to C8, are inside it, long and slow.
+- With Real travel time off, The field line no longer flashes lightning as the whistle arrives: it says
+  how long ago the stroke was.
+- The tour's scale now does cross the plasmapause, and hints and notes that were wrong are put right:
+  the plasma inside it is about forty times thicker (not a hundred), the hints for Echoes and Real
+  travel time say how long to hold a key, and the nose whistler is dated to 1956. The demos are played again.
+
+### Breit-Wigner Keyboard 0.5.0
+- **Heavier state ψ(2S)**, off at first: a strike also makes the note's heavier state, as
+  charmonium's ψ(2S) is to the J/ψ (Particle Data Group's masses and widths): a second tone 301
+  cents up, 5 dB softer, dying about three times as fast. A new preset plays the J/ψ with it.
+- **Press works on a held key however late it comes.** A firm press keeps making the key’s state, but
+  once the note had died away it did nothing: on A4 a ρ meson could not be held by a press after a
+  twentieth of a second, nor the default φ after two. Now the press makes the state again from
+  nothing, as a beam would, at the same level and pitch.
+- **|ψ|² in Lines and Decay law is how much of the state is left,** not the chance that it is still
+  there: it starts at the velocity squared, and a press can take it past 1. The captions, the tour
+  and the README say so, and that the chance falls by the same law.
+- The Width hint says that wide notes are much quieter too, and gives the lifetime for a width in
+  hertz (1/2πΓ). The Velocity hint says what it does to the sound.
+- README: a ρ lives for less than one turn but takes twelve to fall 60 dB, and the key-up channel
+  opens at once, so a very wide one ends a low note as sharply as it began.
+- Basic has its next few controls, among them Key-up channel and Press production, which Minimal leaves out.
+- Its controls are lines of light on a dark sky.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose logarithmic heights, a wider look at the line, and how fast the phase turns.
+- Lines and Decay law: the scale grows when a state holds more than one strike's worth. Two
+  strikes in step reach 1.96 and a full press 9, and both were cut off at 1.
+
+### Spring Keyboard 0.12.0
+- Basic has its next few controls.
+- Its controls and views are pale ink on dark paper.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- **The top octaves speak.** The mallet stayed on the bead as long on a spring of 1 mg as on one of 30 g,
+  so soft presets faded away up the keyboard. The contact is now shorter on smaller springs, by half an
+  octave an octave (a moderate choice: Hertz's law allows from none to a whole one). Spring harp and the
+  singing bell were 36 dB quieter on C7 than on C4, and are now 4 dB quieter. At the defaults the
+  treble is brighter, 3 dB louder on C6 and 7 dB on C7, and the bass a little darker.
+- **Bent wire loses heat** (Zener's thermoelastic loss): flowing from the squeezed side to the stretched
+  one, it takes more from the thin wires of the treble. The other losses are lower to make up for it, so
+  the default rings as long as before, but the longest presets ring less: on C4 the harp dies away in
+  7 s, not 11.
+- **The Slinky is even** across the keyboard: its bass was 6 to 13 dB quieter than its treble.
+- Hints say what the knobs do: a Slinky's first whistles last tens of ms, not hundreds; twice the wire
+  sounds like a coil 0.7 times as wide; a spring driven along its axis keeps its note, and its chirps stop
+  lower; the mallet's contact is the one on C4. How it works says why the coil's sway is left out.
+- *Oil bath* is gone: it damped every mode alike, just as *Hand on the spring* does. The two presets that used it sound as
+  before, with the hand at 32 % and 16 %. The XY pad’s X now moves the mounts’ loss.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the range of level, the first echoes, and how slowly a round trip runs.
+
+### RF Cavity Bells 0.8.0
+- **A cavity with an even number of cells keeps its note on a mono speaker.** The two probes had it
+  opposite ways round, so it cancelled: “Four cells at 4.5 K” lost 40 dB in mono. “Paired bells” is
+  now heard from its far cell, so it beats on any speaker.
+- **Warm niobium loses more.** The model held the superconducting gap constant up to 9.25 K; it
+  closes there. C4 now rings 0.4 s at 6 K (was 0.6), 0.2 s at 7 K (was 0.5) and 0.01 s at 9 K (was
+  0.35), and rings as before up to 4.5 K. The two warm presets keep their sound at the temperature
+  that gives it, and their names say so: “Damp drum: niobium at 5.8 K” (was 7) and “Niobium at
+  6.3 K: a wooden bar” (was 9).
+- **The beam stays inside the irises.** Beam offset goes to 39 % of a cell’s radius, TESLA’s 35 mm;
+  it went to 60 %, through the metal. Four presets that asked for more are at 39 %.
+- **The energy-recovery linac recovers its energy.** Bunch spacing now goes down to half a period and
+  moves in halves: at a half, every second bunch takes back what the last one left and the note gains
+  nothing. The preset does that; its train used to build the note up.
+- The cavity’s picture is in step: the field makes half a turn while the bunch crosses a cell, each
+  cell lights as the bunch passes, and the irises and the beam’s path are to scale.
+- Corrected in the hints, tour and notes: a hard strike starts in tune and then sags; a slower
+  particle rings three neighbours of the note, not all nine modes.
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Modes* is now behind the ⓘ of *The passband*.
+- The page opens on *Particle speed* and not on *Beam offset*, which the mod wheel moves.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the frequency as a ratio, as heard or as real megahertz.
+
+### Storage Ring 0.9.0
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- *Beam size* hides on the Difference pickup.
+- The first view’s button says *Phase space*, not a note’s name.
+- Its page opens on its main controls.
+- *The ring* is now behind the ⓘ of *Phase space of C4*.
+- **A new view, The bunch from the side**: the particles by when they arrive and how high they are,
+  coloured by their energy. The kick lifts them all together, then the bunch bends into a snake, as
+  many up as down, and the beat fades; one synchrotron period on it straightens and the beat is
+  back. Nothing was lost: its head and tail were out of step. Drag its ring to kick the next bunch.
+- The Phase space view draws 800 particles instead of 360, so its middle is steadier.
+- **Radiation wears the returns down.** The oscillation came back at full strength every synchrotron
+  period for ever. In a ring that damps, the particles forget the energies they were kicked with, and
+  each return is weaker. The radiation damping time now decides how many you hear, and goes up to
+  1,000 s for returns that last. Echoes, Eighth notes, the LHC and the mandolin are set to
+  go on as they did.
+- **The sidebands swing with the vibrato**, by about 5 Hz each way at the default, the most between the returns: a bunch that arrives late
+  is also off in energy, and the chromaticity turns that into a change of tune. The octupoles' slide eases as the
+  oscillation dies away.
+- **Two pickups in place of two buttons.** The left and right channels are now two pickups a quarter of a
+  betatron oscillation apart, so the sidebands no longer vanish when the two are added on a mono speaker.
+  The pickups are tubes cut diagonally, which is what they always sounded like: a small button
+  would hear the oscillation twice as strongly.
+- **The sidebands are twice as strong at the default** (Beam size 16 %, it was 8 %), so Kick, Tune and
+  Chromaticity are easier to hear there. Notes are as loud as before.
+- The spectrum marks the lowest sideband, at the tune times the note. The phase-space view tracks its
+  particles, and its caption says that it turns with the tune.
+- “Turn by turn, left and right: a wide octave” is now “Tune ½, left and right: an octave apart”: the left ear has the
+  octave below and the right the key's own note. “A small button” is now “A small plate”.
+- The hints of the tune, the chromaticity, the beam size and the damping say what each does.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a hundred turns or two seconds.
+
+### Ion Chain 0.5.0
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **The beam follows a buckled chain.** At a weak Radial pull the chain leaves its axis, and the
+  laser, still aimed at the axis, missed the ions, so the keys were nearly silent. It now aims at
+  the chain, and the page draws it there.
+- **The breathing mode is there in mono.** The two electrodes hear √3 and every second mode above it
+  in opposite phase, so on a phone or any mono speaker they cancelled: “Two ions: 1 and √3” was a
+  pure tone, the major chord lost its lowest note, and moving the beam did almost nothing. What the
+  electrodes hear oppositely is now a quarter of a cycle apart in the two channels instead of half.
+  In mono it is 3 dB down against the note, and the Spectrum and Spectrogram, which draw the sound in
+  mono, show it at that. In stereo every partial is as loud as before and the note
+  stays in the middle; only in lopsided zigzags with the electrodes off the axis do the two channels
+  draw a little closer.
+- **No false low tone in the two gongs of twenty ions.** A round crystal turns freely, which has no
+  pitch, but it sounded as a tone more than three octaves under the note. The Zigzag gong had one too.
+- **The crystal view shows the note dying away.** The ions’ smear was blown up again as fast as it
+  shrank, so a fading note looked as strong as a new one. Chosen while a note still rang, a preset
+  could also show another arrangement of its ions than the one that sounds.
+- “Two ions, ω_x = 6⁄5 ω_z” is not a minor chord: its name now says what it is, a fifth with a minor
+  third on top. “A hungry amplifier: the note is eaten first” has its electrodes farther out, so that
+  the note does go first.
+- **The ring that turns the pulse stays in the crystal's picture** when the picture is narrow and tall, as with
+  every view open on a computer. It could stand past the picture's edge, out of reach.
+- The hints for the beam, the pulse and the electrodes, the tour’s zigzag step and the README say what
+  the chain does. A held note fades sooner with the electrodes far away, not later.
+- The demos are played again.
+- Its page opens on its main controls.
+- *Trap* is now behind the ⓘ of *Crystal*.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the frequency as a ratio, as heard or as in the trap.
+- The crystal: the ions move as the last kick set them going, slowed down, so you see the push
+  travel along the chain. They were drawn only as smears as wide as their motion.
+
+### NMR Spin Echo 0.7.0
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- **The key sets**, on Basic: **the magnet**, as before, so that a molecule is the same
+  chord on every key; or **the receiver**, as in a real laboratory, where every key shares one
+  **Magnet** of 20 to 1000 MHz. The lines then stand the same number of hertz above every note: a
+  wide chord in the bass, a tight cluster in the treble.
+- Two new presets: *One 60 MHz magnet: the keys tune the receiver* and *One 400 MHz magnet: ethanol
+  spread wide*.
+- **The Receiver view draws what you hear.** It left out the beat of the couplings, so with *Perfect
+  shim* it showed a note ringing steadily while the sound throbbed almost to nothing seven times a
+  second. Now it throbs with it. The Spins view still shows the field's spread alone, and its caption
+  says so.
+- **The echo train has Meiboom and Gill's phase**, as it claimed: every echo keeps the note's sign,
+  where they used to alternate. You hear it only when the pulses come many times a second: the partials
+  of the buzz they make of a note have moved by half the pulse rate.
+- Echoes weaken by T₂ alone only in water. In a molecule with couplings each echo has its own colour,
+  because a π pulse does not undo them, and the Echo train hint, the Tour and How it works now say so. The
+  Tour's echo train plays water.
+- The Echo time hint says what each setting sounds like, and How it works lists radiation damping among
+  what is left out.
+- *Key* is now behind the ⓘ of *NMR spectrum*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the rotating or the laboratory frame, ppm or hertz, and the tallest line alone.
+
+### Collider Showers 0.8.0
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Modes* is now behind the ⓘ of *The shower*.
+- **Bending is in tune with a real crystal's.** Off the axis, the bending tones were too high: by 58,
+  145 and 258 cents for the first three in CMS's crystal, and by 7½ semitones in a stubby one. They now
+  shear and turn as a real bar's do, within 15 cents of a crystal solved in full three dimensions. In
+  stubby crystals they are also a little softer.
+- **Every electron is a little different.** The page played the average shower each time. Real ones
+  vary, and now these do, by the spreads published by Grindhammer and Peters: the note and its loudness
+  stay (within about half a decibel), its overtones move by a few decibels, more when you play softly.
+  Photons and pile-up vary the same way.
+- **TeV electrons** now sounds hollow, as its name says: its sensor sat where the third harmonic is
+  nearly silent. It is about 3 dB quieter.
+- Two presets were named for the wrong pitches. “Tuned bar: bends at the note, 1 : 2.76” is now “Stubby
+  bar: bends a fifth below the note”, and it does; “Sub-octave bar” now bends an octave below. “Woody
+  knock” follows the stubby bar.
+- The hints say what Particle energy and Crystal depth do to the loudness; the notes give the crystal's
+  own pitch as 7 kHz (it said 8) and how small the sound is: a twentieth of a proton's radius.
+- The demos are played again.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose radiation lengths or centimetres, GeV or shares, and the shading.
+- The shower: the piezo is drawn where it sits, with each mode's strain there, and can be dragged.
+
+### ABRACADABRA 0.10.0
+- A Readout menu offers the resonant circuit of the original proposal beside the broadband one: tuned to
+  each key's axion, it lifts one at the CAST limit from 65 dB under the noise to 2 dB over it. Notes speak
+  slowly and ring on after the key, for 0.7 s at A4, over the circuit's own thermal hum. Circuit Q, shown
+  with it, sets how long and how sharply. Broadband stays the default.
+- The search view draws the circuit's hum and the line the axion makes through it.
+- Two presets: "Resonant readout: the CAST limit's axion heard" and "Tuned circuits: notes that ring on".
+- **The curve in “The search” is what its bars average to.** It left out how each four-second spectrum
+  spreads a wave over the bins beside its own, so bars stood below the axion's frequency where the curve had
+  nothing, and on low keys under a cold halo it had no line at all. After a key comes up it stays at the
+  level the key was played.
+- The readout no longer overstates how far the axion stands above the noise: it counted noise that
+  neighboring bins share as separate, and gave 1.4 times too many σ.
+- **The tour's “The halo's fingerprint” plays a high A**, where the stream does show as the second line
+  it promises. On the A it played, the two lines were closer than the view can tell apart.
+- **The coherence time is right:** 1.3 s at A4, where the readout said 0.98, and 20 s at A0.
+- The hints say that a hotter halo is also sharper (a quarter tone at 2000 km/s, over a semitone at 3000),
+  and that a stream beats faster the further its speed is from the halo's own.
+- “Where it sits”, its caption and the tour give the whole range ABRACADABRA-10 cm searched, 0.31 to 8.3 neV.
+- README: the pickup's coupling worked out from the toroid's size is a tenth below the experiment's own
+  figure, not a fifth.
+- **Background vibrations** takes the place of PI Requests: the pulse-tube cooler that keeps the magnet cold, with a
+  switch of its own and its rate in Hz. The hand clap over it is gone.
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose flux noise or the signal over it, and mass or frequency.
+
+### Project 8 0.8.0
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The page opens on *Trap depth*, which sets how deep a note’s vibrato is, and not on *Trap length*, which hardly changes a
+  held note. The length is on Advanced.
+- **Notes ring about twice as long.** In the bottle, radiation also lowers the hill of field that an
+  electron climbs, so its swing widens more slowly than the engine had it. With no gas an electron now
+  leaves after 11 seconds on average, where it was 5.6. A chord still climbs in tune with itself.
+- **The vibrato slows as the electron cools.** The notes said that it deepens.
+- **The trap is as long as Phase II’s:** 20 cm by default, where it was 10, so the bounce is 61 MHz, and
+  the vibrato of the plain presets half as fast (1 Hz at A4) and as deep. Phase II’s traps bounced at 46 to
+  60 MHz. The four presets that live on their bounce keep 10 cm.
+- **The waveguide carries nothing below its 17.5 GHz cutoff.** A 300 keV electron at 0.959 T is silent
+  there for its first 0.2 seconds, and at 0.75 T for 4, until it has cooled. The page says so. No preset
+  does this. Above the cutoff the note now fades as the electron’s speed, so by less: 4 dB less over the
+  whole of a 300 keV note, 0.3 dB less over a krypton one.
+- “Riser: a chord that climbs for six seconds” has a stronger magnet (1 T, was 0.75), so that it still does
+  most of its climb in six.
+- The hints, the tour, the captions and the notes say what the instrument does: the bounce is divided
+  down with the pitch while the cooling, the collisions and the escape keep their real time; a krypton
+  note climbs 18 cents in its first second; a collision’s step in pitch is too small to hear; faster
+  electrons are brighter in the antenna ring, and no louder; a longer trap has a slower vibrato of the
+  same depth.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the endpoint close up, logarithmic counts and the span of time.
+
+### CUORE 0.8.0
+- **Background vibrations** takes the place of PI Requests: the cryostat's pulse-tube cooler and the sea its crystals
+  hear, each with a switch of its own, so they can sound together. The tarantella over the sea and the hand clap over
+  the cooler are gone.
+- Basic has its next few controls, among them Teflon holders, which Minimal leaves out.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- **The thermistor is the one CUORE measured.** Its resistance now follows the collaboration's 2022
+  fits, the voltage across it included, and comes within 15 % of the two resistances they give (it was
+  40 to 80 times too low there). So warming the heat sink darkens the note and leaves it as loud up to
+  about 15 mK, where CUORE took its first data; before, it was 25 dB down by 14. The mod wheel now
+  warms it to 20 mK, where the note does fade.
+- **Short pulses no longer alias.** The sound is the thermistor's voltage averaged about each sample,
+  and the steps after a pulse are finer in a small crystal. What was off the harmonics was as loud as
+  they were in *Milan's first crystal*, *Thin reed* and *The real heater*; now it is 25 dB or more under
+  them, and the two crystals and the heater's buzz have a clear pitch.
+- **High keys sound at any energy.** An offset follows the pulses' average, as CUORE's front end adds
+  one, so pulses that pile up no longer push the top octaves off the digitiser's scale into silence.
+  At ordinary energies the thump that began and ended the top octaves' notes, 10 to 17 dB over the
+  note at C7 and C8, is gone.
+- **The vowel presets are set again** for the new thermistor (colder, a stronger bias, wires up to
+  10 nF) and sound as they did, within 2 dB in level from A2 to A5.
+- *50 MeV in a small, warm crystal* takes the place of the muon: in CUORE's own crystal so big a pulse
+  hardly saturates the thermistor. *Long wires* are dark, not soft in attack. The two *8 mK* presets
+  are at 7.5 mK. The real heater fires every 570 s, as CUORE's does (300 s was CUORE-0's).
+- The hints, tour, captions and notes are corrected: at the defaults the harmonics only fall, 6 dB by
+  520 Hz, and the formant belongs to the cold crystals on long wires.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Heater period at A4*, which changes the sound more than any other, is among the controls the page opens on.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose microvolts or keV, and the first rise.
+- Spectrum: the bolometer's response is drawn behind the sound, and stays put as the notes move.
+
+### TESS 0.7.0
+- Basic has its next few controls.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls, and the star's mass, the star's radius and the planet's radius
+  are named for what they are, now that they stand side by side.
+- The page opens on *Orbit at A4*, which sets how round or thin a note is, and not on the star’s *Temperature*,
+  which nobody can hear. The temperature is on Advanced.
+- **Bright stars hiss less.** The noise that is left on the brightest stars is now 23 ppm in an hour, as
+  measured in orbit, and not the 60 ppm TESS was designed to stay under. π Mensae c, TESS's first planet,
+  comes out of the hiss: its dips were 3 dB under it on A4 and are now 3 dB over it. HD 110067's six planets
+  gain 2 dB on theirs, and the default star less than 1. Faint stars sound as they did.
+- The lowest notes of planets with long years (TOI-2180 b, the Earth) have 12 dB less sound between their
+  harmonics.
+- The notes and hints are right about what you hear: a red dwarf's planet is louder and buzzier (not rounder), a
+  grazing path takes the low harmonics away more than the high ones, an orange dwarf's rim is the darkest (not a
+  red one's), and on the brightest stars a harder key is little more than louder. The hint for Orbit at A4 says what
+  it does to the sound.
+- Two presets have truer names: “HD 209458 b: the first seen crossing another star” (Venus was seen crossing
+  the Sun in 1639) and “WD 1856+534 b: a giant half hides a white dwarf”.
+- The light curve's card says how often a sector would catch the transit of a planet whose year is longer than
+  the 27 days TESS watches.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose hours or phase, and the points on or off.
+- The light curve: one whole year of the planet is drawn to scale under its dip.
+
+### Viola Organista 0.15.0
+- **The hand follows the wheels.** A key now presses harder on a faster wheel and nearer the bridge, and lighter on a slow
+  wheel or far from the bridge, as a string player does. Raise *Wheel speed* or the mod wheel and a held chord swells
+  cleanly from a whisper to full treadle (12 dB from the usual speed to the fastest), and notes started at any speed speak:
+  at 5 cm/s 74 of the 78 keys settle into a true note where none did, at 1 m/s 77 where 10 did. *Key pressure* is now
+  relative to that touch. The default sound is unchanged.
+- **Bow position** likewise: near the bridge 68 of 78 keys speak where 17 did, at sul tasto all 78 where 6 did. The presets
+  *Sul tasto*, *Wheels a third along* and *Wheels creeping* now sound as their names say.
+- **Bridge mobility** makes the instrument louder, as its hint said: twice the mobility is about 6 dB more. The presets
+  that use it are set again to suit: *Lively soundboard* and *A booming board* are louder, *Muted* and *All strings free*
+  quieter.
+- **Aftertouch** adds up to 40 % to the pressure, not 150 %, so a full press no longer breaks the note into a crunch.
+- **Rosin lag** ends at 50 µs, past which fewer notes speak cleanly, and it shortens on a faster wheel, which keeps the top
+  octave singing there.
+- The Schelleng diagram draws the hand's force at each place of the wheel, and says that its two lines are Schelleng's
+  estimate. The hints and *How it works* say what the instrument does, and what it leaves out: a real bridge would rock.
+- *Soundboard loss factor* no longer clicks when moved under a held note.
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *This string* is now behind the ⓘ of *String on the wheel*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the string true to scale, β or centimetres, and milliseconds or periods.
+
+### Glass Armonica 0.14.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **A new view, The bowls on their spindle**: the whole instrument as its player sees it, every bowl
+  inside the next bigger one, turning, in the colours Franklin gave the brims. A bowl lights while it
+  sounds, also after the finger has gone. Press a brim to play it.
+  The page opens on it and the Bowl; the Spectrum is a tap away, under Views.
+- **A bowl loses the energy it sends out as sound.** Its higher families radiate best, so they now
+  die away much sooner: the (3,0) of C6 rings for 0.4 s where it rang for 1.8 s, and the upper bowls'
+  chirp at the start of a note is shorter. High notes speak sooner (A6 in 0.36 s at mid velocity; it was 0.5 s),
+  and the treble squeals less when pressed hard. Up to C5 the notes themselves ring nearly as long as before.
+- **The harmonics of the finger's stick and slip are heard at the strength their own frequencies
+  radiate.** They went out as weakly as the note itself. G3's second to fifth harmonics are now
+  9, 3, 26 and 11 dB stronger and G5's 2, 2, 17 and 7 dB, so the bass is brighter. The loudness is as it was.
+- **The mod wheel no longer silences the bass.** It stops at 0.8 rev/s, where every bowl speaks. At
+  1 rev/s, where it stopped, the bowls from F3 to C4 stayed silent.
+- Badly blown bowls, Slowly turning, Uneven tavern glasses and Fast bowls, uneven glass had bowls
+  that stayed silent under a gentle touch; now every bowl speaks. Chalk on wet fingers no longer squeals on F3.
+- “A finger circling a wine glass: it throbs” is now “Wine glasses spun quickly: a light vibrato”.
+  The throb of a wine glass comes from the finger carrying the pattern round a glass that stands
+  still, which isn't what this preset does.
+- The hints say what a run shows: a strike sets how soon a note speaks, hardly how loud it holds; rubbed
+  lower down, a note is a little darker and slower to speak, as loud. The tour's hard press now
+  squeals, on F3.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Bowl*. *Bowl and finger* is now behind the ⓘ of *Under the
+  finger*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose hertz or the distance from the middle, and a longer window.
+- With the longer window, the view of the pair of tones hears 2.7 s of sound, enough to part them.
+
+### Pyrophone 0.14.0
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- Each tube now holds cold air below its flames (293 K) and hot gas above them (425 K), as a
+  standing tube does, where it had one temperature throughout. The twelfth, missing before,
+  becomes the strongest overtone, 16 dB below the note, and the octave falls from −17 to
+  −23 dB: a rounder, hollower tone.
+- Tubes come out nearer the length of the one Kastner measured, and the warm-up ΔT goes to 100 K,
+  since only the gas above the flames warms.
+- The tuning follows a tube that settles on another cycle than the note's own, so more settings
+  of flame position, lag and bore sing in tune than before.
+- "Period doubling at ⅝" is now "Flame just past the middle: octave plus subharmonic", where the
+  two gases keep the low octave. The other presets are set again for the new tubes.
+- **One flame, wherever it sits.** The flame power is now measured against the threshold with the
+  flames a third of the way up, so moving them no longer turns them up or down. Raised from there
+  the note fades and stops before the middle of the tube, as Kastner found in the 1870s; before, it
+  grew 13 dB louder on the way. The bifurcation diagram shows it: the keys stay where they are and
+  the threshold slides past them.
+- **Kastner's other finding comes out too:** flames that are joined at a third of the way up fall
+  silent, and the same flames joined at a quarter go on singing. Set the key-up power to 80 % and
+  let a key go with the flame at each place.
+- Every preset is set again for the new unit and sounds as it did. **Rijke's glass tube** now does go on
+  after you let go: it used to die away in a second or two.
+- The hints of Velocity, Flame position, Flame lag and Bore say what each does to the sound, and
+  How it works says which of its claims belong to a tube as hot below the flame as above it: a real
+  tube is cold below, and would have the third harmonic this one lacks.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a linear gain.
+
+### Singing Arc 0.12.0
+- **The arc hisses where Hertha Ayrton's did:** from 14 A at 1 mm and 18 A at 3 mm, where it was 4
+  and 7 A. A hissing arc burns at a lower voltage that no longer falls with the current, as she
+  measured, so it cannot sing: a held note dies as the hiss begins.
+- **The sound is the heat the gas gets**, not all the arc's power. Most of that goes into the ends of
+  the carbons, by Ayrton's measurements. Notes are edgier: at C4 the second and third harmonics are 6
+  dB stronger beside the first. The page turns the arc up to stay as loud as it was.
+- **The gap now sets the loudness,** as William Duddell heard: 0.5 mm whispers, 25 dB under 8 mm.
+- **The preset “Duddell’s singing arc” has the values he printed**, with the column's time constant
+  and the re-strike voltage set to his measurements. It comes near his pitches, his condenser's
+  current and the resistance that stopped his note.
+- **Presets that sang and hissed at once can’t any more.** “Eight amperes: a louder arc, a second to
+  wake” takes the starting pick’s place, and “Twenty amperes: it hisses, and no key sings” follows it.
+  The buzzing organ and the street of arc lamps no longer hiss, and the talking arc hisses at 20 A.
+  Several presets stand nearer or farther, to stay about as loud as they were.
+- The mod wheel takes the current to 8 A, where a new note still speaks within about a second. It
+  went to 20 A, where none does.
+- Hints, captions, tour and README corrected to match.
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The numbers of *Circuit* are behind its ⓘ.
+- The page opens on *Re-strike voltage*, from a clear note to a buzz, and not on *Hissing*, which does nothing at the current
+  the page opens at. Hissing is on Advanced.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the whole plane or the loop.
+
+### Singing Voice 0.6.0
+- The demos are sung again with the formant tuning's fix.
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **The default “ah” sings F♯5 to A5 in tune.** With Formant tuning on, a vowel whose first
+  resonance ended up just under the note could pull it up to three semitones flat, or sound two
+  pitches at once. The jaw now opens far enough to put the resonance clearly above the note, as
+  sopranos do, or stays closed where opening would only bring it closer.
+- **High notes on “ee” no longer go faint**, most of all on a short vocal tract (about 20 dB above
+  A5). When opening the jaw is not enough, the singer shortens the tract a little, and the page’s
+  drawing and its readout show the length being sung.
+- Its page opens on its main controls.
+- *Singer* is now behind the ⓘ of *Vocal folds*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose hertz or bark, and the range of level.
+- Singer, on Basic: one singer on every key, as before, or by key a bass, a tenor, an alto and a
+  soprano, each with a throat of their own, so a chord sounds like a choir's. A preset, Four-part choir,
+  opens with them.
+- **The vowels are more even.** The tract's walls soak up sound in every section, where before all
+  the loss was at its two ends. The first formants had been as narrow as 15 to 19 Hz on oo and ee, and
+  are now about as wide as those measured in men, 45 ± 5 Hz (Hanna, Smith and Wolfe 2016). Low notes
+  on oo are about 5 dB louder, and speak when soft; ee is quieter below C5, by about 5 dB.
+- **The singer's formant is a peak near 3 kHz.** The larynx tube now has a throat wide enough to ring
+  against, and the ventricles' pocket at its foot. Narrowing it lifts 2.4 to 3.4 kHz and lowers what
+  lies above, which it used to lift too. It starts at 0.6 cm², about as measured in a man (Story 2008), and
+  the vowels' shapes are fitted again.
+- **Notes start nearer their pitch.** The singer guesses the folds' tension for the key and the
+  breath, where a loud low note used to start up to a third sharp and slide down for a tenth of a second.
+- **Vibrato keeps its depth on low notes**: at C2, ±30 cents set was ±23 sung, and is now ±29.
+- **High notes need less breath**: a C6 takes 33 cm of water, where it took 66.
+- A whisper's vowel stays still, and a breathy voice sings softly down to C2.
+- The folds' view draws 30 points of each cycle. The hints for the breath, the folds' thickness and
+  gap, the larynx tube and the walls say what each does to this voice.
+- Several presets' breath and larynx tube are set for the new voice, and the demos are sung again.
+
+### Clavecin électrique 0.3.0
+- **A repeated key sounds every time.** A key pressed again while its clapper still swung on from the
+  last time was often silent for as long as it was held. Now every press speaks, and the first stroke
+  comes sooner: 60 to 95 ms after the key at the defaults, where it was about 150.
+- **Quick playing no longer runs the charge down.** Each key let go takes about a tenth of the
+  charge, far more than the strokes do, and the globe was turned too slowly to make it up. It now
+  gives 1.5 µA at the defaults (it gave 0.3); turned slower, it still tires.
+- **A bell gives way under its clapper.** Each blow is now worked out for its own bell, which takes
+  only the energy the clapper brings: before, the small bells rang with more than that. The top notes
+  are quieter for it, by about 4 dB at c³ and 12 at c⁴, and duller; the lowest are 3 dB louder. The smaller bells hang smaller clappers
+  (*Clapper’s radius* is the one at c²), and *Bounce* is only what the metals themselves lose, 0.9 at
+  the defaults.
+- *Where the clapper strikes* says what it does now: higher on the bowl, the strokes come quicker and
+  a little softer, then glassier.
+- The presets are set again to suit. Two have new names, since the old ones were no longer true:
+  “Struck high on the bowl: quicker, glassier strokes” (it was “Struck near the crown”) and “Nearly
+  sixty strokes a second: the tremolo growls” (it was 67).
+- The demos are played again.
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- The hint of the bells’ loss no longer compares it with the Carillon’s, which has its own.
+- Its page opens on its main controls.
+- The numbers of *Pair* are behind its ⓘ.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Steam Calliope 0.3.0
+- **The whistles answer the steam's pressure twice as much.** A jet carries its momentum to the
+  bell's lip, and a choked slit's steam leaves denser as the pressure rises. That was left out, so
+  the jet at the lip sped up 1.27 times from 40 to 100 psi, where it should be 1.60. From 15 to
+  100 psi a note now grows 11 dB louder and rises 56 to 97 cents over the compass (it was 6 dB and
+  31 to 55). At 40 psi pitch and level are where they were.
+- **On too little steam they only hiss**, below about 12 psi (it was 8). A bell set lower over its
+  cup speaks on less, and on 100 psi such a bell jumps to its twelfth from about c¹ down.
+- **A cold bell climbs to pitch more slowly:** 168 cents flat after 2 seconds, where it was 110, and
+  close to its note after about ten. Its wall warms to 82 °C, where steam stops condensing on it,
+  and not to 100. *Heat from the manifold* now counts to 82 °C, and its default is 97 %, which keeps
+  a resting bell as near its pitch as before.
+- **Presets on low steam or with their valves part open are voiced again** so that each speaks. The
+  1859 calliope at 10 psi now plays chords, which only hissed before. *Thick bells from cold* takes
+  half a minute to come to pitch, and its name says so.
+- The hints, the tour and the whistle's caption give the new numbers, and say what a bell holds: a
+  mix of steam and air, about half steam once it is hot.
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The numbers of *Whistle* are behind its ⓘ.
+- *Heat from the manifold*, which hardly changes a held note, is on Advanced.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose psi or kilopascals, and the span of time.
+
+### Hurdy-Gurdy 0.6.0
+- Basic has its next few controls, among them the crank’s and the chien’s settings, which Minimal leaves out.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **The melody carries over the drones.** The two chanterelles had half the weight of a real
+  vielle's (0.70 mm gut; players use 0.90 to 1.00), so the tune sat about 4 dB under the drones. At
+  0.95 mm it stands level with them. The mouche goes the other way, to plain gut of 1.25 mm. Every
+  tangent and peg is tuned again.
+- **The tirant is told the right way round.** Tightening it takes hold away from the chien and makes
+  it buzz sooner; the page had said the reverse. The control is now *Chien’s hold*, in
+  newtons as before, and the presets, tour and captions follow: sec is a slack tirant, gras a tight one.
+- **A weak hold buzzes instead of falling silent.** Under about 1 N, or at five times the wheel
+  pressure, the wheel's drag floated the chien off the board and the trompette vanished.
+- **A hard key buzzes from rest too.** Its jerk of the wrist came before the wheel was turning and
+  was lost. It now waits until the wheel is up to speed.
+- **The two chanterelles beat, or fall into step.** At their real weight they pull each other into
+  step when tuned within about 2 cents, so they now start 3 cents apart (it was 1.5), where they beat.
+- **B4 leaps out less.** The soundboard's second mode sat on that note and made it 10 dB louder than
+  the one below. It now lies between B4 and C5, which share it at about 5 dB.
+- Hints that weren't true are put right: a faster crank is louder but the tune no brighter, the wheel
+  nearer the bridge is louder rather than brighter, and a heavier chien buzzes duller.
+- Presets: *Bagpipe manner*, the two that move the wheel, *Heavy chien* and *Rock solo* are named for
+  what they do; the drum roll rolls, and *Cotton on the strings* damps them as cotton does.
+- Its page opens on its main controls.
+- *Strings* is now behind the ⓘ of *Wheel and strings*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Cristal Baschet 0.6.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Letting go, on Advanced: lift the finger and the rod rings on, as before, or stop it on the
+  glass and the note ends in a fifth of a second or so, which keeps a tune clear. The preset Quick
+  notes uses it, in place of its lossy steel.
+- **The rest of the resonator:** beside each stem stands its second steel shaft, with the steel block across their tops, as in the resonators measured by Couineaux, Ablitzer and Gautier, and the glass rod is clamped by its end, not its middle. The second shaft bends just under the note's octave, so the 2nd harmonic is stronger: on the collector, by 6 dB at C2, 3 dB at E3 and 1 or 2 dB above. A real cristal's is stronger still.
+- **Soft and strong strokes as measured:** a velocity of 0.3 strokes at 5 cm/s and 0.9 at 20 cm/s, 12 dB apart where they were 5 dB apart. A velocity of 0.6 is as it was.
+- **Cones and a flame open behind:** below the pitch where a cone is small beside the wavelength, the air it pushes in front goes round to its back, so the lowest notes fade: C2 is 5 dB quieter, E2 2 dB, and from C3 up every note is as loud as before. With Full range the keys below C2 fade by 5 to 13 dB. The cones and the flame are larger, the big cone a metre across as in the published photograph.
+- **Pressing harder flattens the note, and the page says so:** 40 cents at 30 times the threshold, nearly a semitone at 50, three semitones at the upper limit (about 120). It said the tone turned rough. The presets “Pressing too hard: the note sinks three semitones” and “Twice the limit: every note from C4 up drops a fifth” are renamed after what they do, and “Fast strokes: loud” no longer promises brightness.
+- **The rod's place:** the default is 47 % of the way up, which keeps the bass even. Lower, notes are louder, and only the low ones speak more slowly. “Rods low on their stems” and “Split voices” have new settings.
+- The Rod and stem view draws the second shaft and the block, and *Stick and slip* shades the stuck moments wide enough to see.
+- The demos are played again.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **Every note is in tune with the rods low on their stems.** Below about 45 % of the way up, notes
+  around C3 to A3 could sound up to an octave and a half from their key. Where two of a stem’s modes
+  would argue over the finger, its rod now gets a heavier tuning weight or sits a little higher.
+- The Rod’s place on the stem moves smoothly: it used to jump between sixteenths of the stem.
+- Its page opens on its main controls.
+- *Stem modes* is now behind the ⓘ of *Resonator*. *Rod and finger* is now behind the ⓘ of *Stick
+  and slip*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Clavicylinder 0.8.0
+- **A finger that feels the bar:** the key's velocity (or aftertouch, or Key pressure) now sets
+  how loud the note is, over 20 dB from the softest key to the firmest, where it was about 2. The
+  finger lets up as the bar comes to that loudness, as Chladni asked of his players (1821, §70–71). Soft
+  notes are nearly pure, and firm ones have the edge of the cloth sticking and slipping.
+- **A strut against the overtones:** Chladni's whalebone or thread from each bar's bent-up end to its
+  cord is built in. It leaves the note alone and damps the higher tones, so the bass and tenor no longer
+  start with a whistle three octaves up (a faint chirp is left on a firm key from C3 to E♭3).
+- **A lighter key by default:** Key pressure is 0.8 N, was 1.2 (Chladni found that most people pressed
+  too hard), the computer keys' velocity 0.7, was 0.5, and Ring after release 2.5 s, was 4.
+  Presets keep their character at the lighter pressure.
+- Three presets have truer names: "Chladni's clavicylinder" (the bars are those he built after the first
+  instrument, of 1800, which he took apart), "Rubbed near the node: a bass slow to wake" and "Cords set
+  inward: slow to wake, quick to stop" (neither whistles now).
+- Hints corrected: a faster cylinder is louder but slower to speak, a thicker bar is quieter, and a bar on
+  its bent end swings less than one on a post.
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Bar*. *Bar, key and glass* is now behind the ⓘ of *Under the
+  cloth*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how large the swing is drawn, and the span of time.
+
+### Tine Piano 0.18.0
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Key details* is now behind the ⓘ of *Slow motion: tine, tone bar, pickup*.
+- The page opens on *Tine loss*, how long a note rings, and not on *Speaker top end*, which hardly changes a held note.
+- **The bass barks.** The hammers strike along the factory's striking line, 57 mm from the clamp at the lowest tine to 3 mm at the highest, not 8 mm from it on every key. A hard E2 now swings its tine 6 mm either way, not 1, and its harmonics stand 9 to 14 dB over its fundamental, as on a recorded 1977 Mark I. The hammers are lighter in the bass, the pickups stand further from the bass tines, and the hammer tips follow the factory's hardnesses, so high notes answer a hard blow better.
+- **The bells are in the right place and die in time.** The bell sits at 7.3 times the note, not 8.25 (the recordings: 7.15–7.41), and in the bass it is gone in about half a second, not seven.
+- **A short clank and thump in the attack:** the fork's second note is at 1.5 times the pitch, where the recordings have it, and no longer beats beside the note.
+- A loud note falls a little faster at first: the air drags on a wide swing.
+- **Hammer strike point** is now a multiple of the factory's line, and **Tine-to-pickup gap** is the gap at middle C. A tone bar slightly off tune costs little sustain, except on a heavy block (the preset Detuned tone bar).
+- Every control has a hint that says what it does to the sound, and wrong ones are corrected: centring the tine leaves the *even* harmonics. The tone bars are steel, not brass, and the tour says rightly what they do: they hold the block still.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose one cycle or three.
+
+### Tonewheel Organ 0.16.0
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **Vibrato scanner**, a new view: the delay line the vibrato runs down, how far along it V1, V2 and V3
+  sweep, the scanner as it moves, and how many cents it bends the pitch. Tap V1, V2 or V3 to choose it.
+- **The Leslie's switch is a half-moon with a lever**, and Slow, Stop and Fast are printed clear of it.
+- Its page opens on its main controls.
+- *What a key really plays* is now behind the ⓘ of *Tone generator — 91 wheels*.
+- The preamp's own tone, 18 dB down by 5 kHz, is a filter now, as in the circuit, in place of a level for
+  each wheel. Held notes sound as they did, to a wheel's faint overtones; the key click passes the filter, so it
+  is softer and rounder. *Contact bounce* makes it rougher again.
+- **The chorus shimmers without dropping out.** C1–C3 mixed the vibrato half and half with the dry
+  sound, and high notes on C3 all but vanished seven times a second (up to 34 dB). The mix now comes
+  from the B-3's own circuit, about three parts dry to one, and a note swells by 4½ to 6 dB.
+- **V1, V2 and V3 sweep the taps a B-3's scanner is wired to**, close together at the ends of the line
+  and farther apart in the middle, so V3's pitch leans further through the middle of each swing
+  (±26 ¢) and rests at its ends. The Vibrato scanner view draws the nine taps.
+- **The Leslie changes speed as fast as a real one.** The horn takes about a second to reach its new
+  speed and the drum about five; they took over two and about fifteen.
+- **Deep bass no longer wobbles in the Leslie.** The drum works from about 200 Hz up to the
+  crossover, as in the real cabinet, and what is below stays steady. The horn's throb is smoother
+  too: its deflector spreads the sound, so it is 5 dB quieter turned away, not 22.
+- **Percussion stays out of the vibrato**, and its fast setting starts half as loud again as the slow
+  one. Presets that turned the percussion up hold the same level as before.
+- **A key's nine contacts close in a B-3's order**, the 1′ first and the 16′ last, and a soft press
+  spreads them over 7 ms, a hard one over 1. A half-pressed key now sounds the highest drawbars, not a
+  different few on each key.
+- Every drawbar and switch says what it does to the sound when the pointer rests on it.
+- The demos are played again.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a linear frequency axis, and one period or three.
+
+### Reed Piano 0.17.0
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Reed and modes* is now behind the ⓘ of *Slow motion: reed, hammer and pickup slot*.
+- The page opens on *Reed height in the slot*, which makes most of the piano’s harmonics, and not on *Hammer felt hardness*,
+  which hardly changes a note. The felt is on Advanced.
+- **The bass growls and the top speaks up.** The pickup now feeds the resistance and capacitance drawn on the
+  200A’s schematic, so the preamp hears how fast each reed moves through its slot, not where it is. The low notes lose
+  most of their fundamental and keep their harmonics, and the keyboard is far more even: played alike through the
+  speakers, C7 is 1 dB below A3, where it was 11.
+- **A hard blow is twice as hard:** the hammer goes up to 4 m/s, where it stopped at 2. On recordings of a 200A nearly every
+  note asked for more than the old hammer had. Loud notes bark much more, and a loud low note swells for a second or two as
+  its harmonics die away, as the real one’s does. The computer keys start at half velocity.
+- **The tremolo is the right way up.** Light on the photocell raises the preamp’s gain, so each throb jumps up and
+  sinks back slowly, and turning the tremolo up no longer turns the piano down.
+- *Preamp drive* is now **Amplifier drive**: on the schematic the power amplifier overloads long before the preamp does. It
+  clips alike on both sides.
+- *Feed resistor* is 0.32 MΩ by default. “Constant-charge pickup (22 MΩ feed)” takes the place of “Constant-voltage pickup
+  (1 MΩ feed)”, which is now how the piano is; “Barking: tight gap, pushed amplifier” and “Octave fuzz: centred
+  reeds, amplifier flat out” are renamed.
+- The presets are set again to suit, about as loud beside the defaults as they were.
+- The slot’s picture and the C(y) curve reach out to 4 mm, so the widest swings stay in sight.
+- Hints, the captions, the tour and the README match, and the README cites the schematic and the recordings. *Hammer felt
+  hardness* now says that you can hardly hear it.
+- The demos are played again.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how slowly a cycle runs, and one period or three.
+
+### Tangent Clavier 0.13.0
+- **The four tone tabs do what a D6's do.** On its schematic their cells stand in a chain and a tab
+  puts its own into it; here they were wired side by side, so that each tab added took sound away. The
+  default, Medium and Treble, now has its peak at 1.6 kHz (it was near 800 Hz) and is brighter: C4's
+  6th to 12th partials come up by 4 to 10 dB, and its first four drop by 4 to 9. With all four down the sound is full, with an edge, where it was
+  dull, and Treble with Brilliant has a hole near 3.4 kHz.
+- **Single tabs are narrower and quieter,** since what feeds them is 24 kΩ, not the 10 assumed: Soft
+  alone is 13 dB under the default in the bass and 25 dB at the top. *Amplifier gain* goes up to 24 dB to
+  make it up, and the presets have it set.
+- **Tabs no longer click** when they move under held notes.
+- **The twang lasts longer above the bass.** A string's upper partials now lose what the air and the steel take, as
+  measured on an electric guitar's string: C4's partials at 4 kHz last 1.8 seconds, where they lasted 0.8. In the wound
+  bass they die sooner: F1's at 1 kHz last 4.5 seconds, not 8.7. *Treble loss* is a multiple of that, × 1 for clean steel.
+- The keys keep their loudness within 2.5 dB: those round middle C are a little softer, C3 and the top two octaves a
+  little louder.
+- *Finger bass* uses the Soft tab alone, and *Hollow: pickups out of phase, warm tabs* Soft and Medium. *All
+  four tabs down: full and level* is now *All four tabs down: full, with an edge*.
+- The hints for the tabs, *Frame knock*, *Treble loss* and *Amplifier gain* and the tour's first step say what is
+  so now, and the demos are played again.
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Slow motion*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose partials by number or frequency, and the range of level.
+- Pickup comb: what the tone tabs let through of each partial.
+
+### Ondes Martenot 0.5.0
+- Basic has its next few controls, among them the four loudspeakers’ levels, which Minimal leaves out.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Oscillators and key* is now behind the ⓘ of *Beat*.
+- **On the ribbon, a key slid to is as loud as you strike it.** It kept the first key’s loudness
+  whatever you played. Now the note swells or fades to the new key’s velocity while it slides, in the
+  pressing time.
+- **The nasillard is nasal.** Its fundamental was its strongest harmonic. A real one’s is faint: at A♯4
+  it is now 4 dB under the next two, and at A2 7 dB under the third. Low notes through it are thinner
+  and quieter, by 4 dB at A2, and high ones up to 3 dB louder.
+- **The palme’s back strings are tuned like its front ones,** twelve pairs from A3 to G♯4, as on the
+  real one. They were an octave higher. A3 to G♯4 ring 4 dB louder in it, so A4 no longer jumps out.
+- *Palme strings’ ring* starts at 3 s instead of 5, nearer a sonagram of a real one.
+- **The tam-tam is driven at its centre,** where the real coil is glued, not a third of the way out.
+  Notes through it are more even: the largest jump between neighbours falls from 39 dB to 28, and at C5
+  the tam-tam no longer drowns the rest. Its halo has fewer lines.
+- *Pressing the key* goes up to 3 s, for long swells.
+- The Beat view draws the onde and the nasillard as they are heard in a mix. The Diffuseurs view
+  lights the palme’s strings for notes above them too, and marks every line that rings more clearly.
+- The oscillators run near 80 kHz, not 100, by a published study of an ondes of 1937. The hints, the
+  tour and the notes say so, and tell what the real springs, sliders and tam-tam are like. The demos
+  are played again.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how many beats show.
+
+### Telharmonium 0.6.0
+- Basic has its next few controls, among them the accompaniment’s stops, Intonation and Receiver, which Minimal leaves out.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Key and shaft* is now behind the ⓘ of *Pitch-shafts*.
+- **A click is gone from the start of every note**, about 6 ms in, as its relay's contacts finished
+  closing, and a smaller one as a note lets go. The clicks were plainest in the bass and with
+  “Slow windings”.
+- **A note joins a chord without jolting it.** The notes on a bus take their share of the current as
+  the new note's contacts close, where the held ones dropped at once.
+- **A receiver with no horn rings.** Its diaphragm rings on for about 50 ms near 1 kHz, as a measured
+  telephone receiver's does, and stresses the notes there. “On hold” and “The bare receiver” are
+  turned down to match.
+- **The city cable is the telephone cable of its day**, which loses fewer of the highs: 3 kHz is 18 dB
+  down after 25 km, where it was 23.
+- The Line and receiver view lowers the line's curve where a long cable fades the music.
+- The preset for the first machine is now “The first machine, 1901: play in F or B♭”. It said to
+  stay on the white keys, but B is one of the four notes with no shaft of its own.
+- The ear supplies the bass of a note with no ground tone. The hints, the tour and How it works said
+  the receiver's magnet did, and it makes only a trace.
+- Other hints and captions say what is true: the L/R time constant, the rotor-tooth error, the
+  motor's droop and what sags under a chord. How it works and the tour give the gears of Cahill's
+  patent, which come within a quarter of a cent of equal temperament.
+- The demos are played again.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose linear levels, and their range.
+
+### Trautonium 0.8.0
+- Basic has its next few controls, among them the second divider and Sync pulse, which Minimal leaves out.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- A divider’s number shows once its level is up, and *Sync pulse* and *Dividers’ slack* once any divider sounds.
+- Its page opens on its main controls.
+- *Wire and lamps* is now behind the ⓘ of *Lamps*.
+- **A slide takes as long over every semitone.** The notes were spaced along the wire as on a string,
+  so a slide hurried through the high notes and dragged through the low ones: halfway from C2 to C5 it
+  had climbed ten semitones, and now it has climbed eighteen. Trautwein set his valve so that the notes
+  lay evenly along the wire, and said so in his patent. A slow lift's sag and pitch bends move the same way.
+- The preset “A slow slide: quick up high, slow down low” is now “A slow slide: every octave as long
+  as the last”.
+- **The history is put right.** Trautwein's first instrument had one resonant circuit, not two, and
+  the player could turn it while playing. His lamp struck near 130 V, where the one here strikes at 90.
+- The tour says what the sync does: left alone, a divider still fires, a little late, and the master's
+  flash kicks it over the line in time.
+- *Finger's press* and *Finger's lift* say what their times are: how long a note takes to swell to
+  about two thirds of its loudness, or to fall to about a third.
+- The two demos that slide are played again.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how many flashes show, and the range of level.
+- Lamps: only the master and the dividers that sound are drawn, so the page opens on one lamp
+  charging and firing instead of four more that make no sound.
+
+### Magnetic Resonator Piano 0.5.0
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Strings, coil and loop* is now behind the ⓘ of *Strings*.
+- **The coil's current changes only as fast as the amplifier's 25 volts can drive it.** A strong
+  current loses its high partials: at full *Drive* middle C's 5th to 7th fall by 14 dB or more,
+  while the defaults sound nearly as before. Partials driven alone now come within 5.3 dB of
+  McPherson's measurements from C2 to C6 (11.7 dB before).
+- **The push is in step with the string all the way up.** The loop's delay was made up three
+  samples too far: 1° at C2, 47° at C7, a quarter of a cycle at C8.
+- **The hammer has its full weight.** It struck with one string's share divided among the strings:
+  middle C's weighed 3 g, not 8.9. A blow is now fuller, and 5 dB louder at middle C for the same
+  *Hammer*, but softer above C6. Every struck preset has a lower *Hammer* to match.
+- **The 3rd harmonic plays above C5 again**: the coils move back to a quarter of the string by C6.
+  There the 4th harmonic falls silent instead.
+- **Open loop now misses the upper partials**, as its hint says: middle C's 3rd is 21 dB weaker
+  than with the loop.
+- Notes hold their level at the defaults, but above F♯6 they swell 4 to 10 dB weaker, because the
+  coil can't follow so fast a current. Eleven presets have a new drive, gap or both.
+- The hints of *Drive*, *Harmonic*, *Drive waveform*, *Brightness*, *Feedback*, *Phase error*,
+  *Coil position* and *String losses* say what each does; the Swell view shows the coil's own
+  current.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how large the swing is drawn, the current or the pull, and decibels.
+
+### Electric Grand 0.17.0
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **The low strings ring for a minute**, as a CP-70’s do. They died about five times too fast, and
+  the middle ones about twice: E1’s fundamental now takes 67 seconds to fall 60 dB, not 12, and
+  middle C’s 37, not 17. The strings lose their energy to the air, to the steel and to the copper
+  winding, each by its own law. A hard bass note also stays a little sharp for longer.
+- **Without the tremolo the sound is mono**, as Yamaha’s block diagram has it: every key’s pickup
+  feeds one preamplifier, which feeds two outputs. Low notes no longer sit to the left and high ones
+  to the right. The tremolo is still stereo, and its rate goes down to 0.8 Hz.
+- **The top two octaves speak at a soft touch.** C7’s hammer was ten times softer than the
+  one measured on a piano. A soft C6 is now 10 dB louder and a soft C7 15 dB; hard ones are about as
+  loud as before.
+- **The top octaves are less stretched**, within 3 cents of the tuning curve in the CP-80’s manual: C7
+  is 12 cents above equal temperament, not 17, and C8 33, not 48. Their strings are a tenth longer.
+- *Felt hardness* is now *Hammer hardness*, since a CP-80’s hammers are rubber under artificial
+  leather, and two presets are renamed with it: *Ballad: soft hammers, slow stereo tremolo* and
+  *Hard, worn hammers: a bright clank*. *String losses* goes up to ×12, and the presets with old
+  strings use it.
+- The tour no longer says that a piezo is brighter than a microphone because a soundboard hears the
+  string’s motion. The board is driven by the same force; what it adds is its resonances and a
+  shorter sustain. The view is now called *What the piezo hears*.
+- Its page opens on its main controls.
+- *Highest partial* is gone: strings always ring up to 10 kHz, as they did by default.
+- *Mode table* is now behind the ⓘ of *Slow motion: hammer, string, bridge force*.
+- The page opens on *Bridge mounted on*, a frame or a soundboard. The control in its place showed only with a soundboard.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose partials by number or frequency.
+
+### Sticky-Pad Piano 0.16.0
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Reed details* is now behind the ⓘ of *Pad and reed, slow motion*.
+- The page opens on *Reed loss*, how long a note rings, and not on *Tone*.
+- A new view, *What the pickup hears*: the magnet’s flux, or the plate’s capacitance, against the height of the reed’s tip, the
+  note’s swing on that curve, and the signal it makes beside the pure tone a straight curve would make. The bend is every
+  harmonic you hear. Drag its ring to move the pickup. Two of the tour’s steps open on it.
+- **Held notes ring as long as a real Pianet T's:** an A2 for 14 s and an A3 for 10, where they
+  took 6.5 and 4.5. The reeds lost their energy about twice as fast as in four recordings of one.
+- **The solder is where the recordings put it:** a heavy lump on the bass reeds, next to none from
+  C4 up. The upper reeds are longer and softer, so they swing about twice as far, and their first
+  overtone sits 6.3 times above the note, not 8 to 10.
+- **More bark in the middle,** since the reeds swing further: C4's second harmonic is 5 dB
+  stronger. Each pole is now set by how far its own reed swings, so no reed strikes its
+  pole at the default settings, however hard you play (the lowest notes did), and hard notes are as loud from
+  E2 to C7 within 2 dB.
+- Pole gap at C4 is 3 mm by default (it was 1), and the plate's gap 0.7 mm and edge 0.58 mm, for reeds
+  that swing further. *Solder tip mass* above 1 loads every reed, the treble's
+  too. The plate's edge goes from 0 up, since below the reed it sounded the same.
+- The presets have new values that keep their character and level. Two have new names: “Light solder
+  tips: longer bass reeds, more overtones” and “Bare reeds: the ping 6.3 times up”.
+- The hints say what each pickup sounds like, and that the real keyboard ran from F1 to F6. The
+  tour, the notes and the demos match, and the slow-motion view draws each reed's own solder.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how slowly the pluck runs.
+- The page no longer creeps down by itself on a phone held sideways, which shut the presets menu. The
+  slow-motion view's readout keeps its width.
+
+### Cellulophone 0.6.0
+- **Chords make sum and difference tones in the valves**, as the hint for *Valve amplifier drive* said
+  and the sound did not. The valves now bend one side of the wave more than the other, as much as a
+  Western Electric 300B triode does by its data sheet. C4 and E♭4 bring in their sum 42 dB under them
+  by default and 23 dB at full drive.
+- **The damping arcs follow the drawing in Toulon’s patent**: an accent of about 4 dB, a plateau for a
+  third of the time, then a fall to nothing. It was a straight line. The presets with damping are 1 to
+  2 dB quieter over a phrase.
+- **Slot-cutting error is a fraction of the slot pitch in the slots’ width too**, as its hint said. The
+  width’s share was 17 times too small at the usual slot. The knob now goes to 2 %, with 0.15 % by
+  default, and the presets are set to sound about as rough as they did.
+- *Slot width* has a logarithmic slider: its default stood at the bottom twentieth.
+- The potassium cell is no longer said to be in vacuum: Toulon filled his with argon (*Le Génie civil*, 1928).
+- “Eight timbres” is now “Seven timbres: a screen for each octave”, which is what the discs carry.
+- Hints, tour and README corrected: quotations that are not in the patent are gone, the slit that a key
+  pushed back slides in is given as ours, and the discs turn 0.3 to 77 times a second.
+- Basic has its next few controls.
+- Its controls are a black panel with a chrome trim.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Key* is now behind the ⓘ of *Disc*.
+- The page opens on *Slot width* and not on *Loudspeaker*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how slowly the disc turns.
+
+### Ribbon Piano 0.19.0
+- Basic has its next few controls, among them Sympathetic resonance, which Minimal leaves out.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Highest partial* is gone: strings always ring up to 12 kHz, as they did by default. *Quality* keeps fewer partials on a
+  slower computer.
+- The *Key details* view is now *Cross-section*, the picture, with the key’s numbers behind its ⓘ.
+- Choosing a ribbon brings up *Strike offset* and *Roll angle*, which make it sound unlike a wire. *Strike offset*, which
+  does nothing to round wire, is hidden while the string is round.
+- **A single string now falls fast, then lingers**, as a real one does. The hammer sets a round
+  string swinging a little sideways too, where the bridge hardly gives, and that swing rings on when
+  the up-and-down one has gone. One E♭4 string stays within 3 dB of the one Weinreich measured, for
+  ten seconds; before, it fell in one straight line, and only two or three strings against each
+  other left a tail. A note held on the default grand keeps its attack, and after five seconds has 6
+  to 8 dB more left.
+- **Each material loses energy in its own way**: to the air, to its stretching and to its bending,
+  as measured on guitar strings. Steel stays close to what it was; nylon’s high partials now die in
+  well under a second, and a flat ribbon loses more to the air than a wire does.
+- *Horizontal / vertical coupling* and *Polarization detune* now act on a round string too: they set
+  how long its tail lasts and how smooth it is.
+- The hints of the losses, the bridge, the ribbon’s shape and the highest partial say what each does
+  to the sound.
+- Presets renamed for what they do now: *One string alone: still a decay in two stages*, *Two in
+  perfect unison: the attack falls twice as fast* and *Two strings 2 ¢ apart: falls, then hangs on*.
+  *Dead strings*, *Nylon harp* and *Banjo-like* have new settings that keep their character.
+- The tour gives the hammer’s contact as two or three milliseconds, not one, and the soft pedal’s
+  longer aftersound as 8 dB, not 3, on the default two strings.
+- **Bass strings ring on after the attack.** The winding on a bass string rubbed five times too much: C2 lost more by itself
+  than a whole measured piano string does with its soundboard. Its attack stays as it was, and after
+  five seconds a bass note is 4 (E2) to 8 dB (C1 to C2) louder.
+- The Tour's first step is in words alone; its formula comes in a later step.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a linear frequency axis, and the range of level.
+- Cross-section: drag the ring to roll a ribbon, or a bar, over the hammer.
+
+### Harpsichord 0.15.0
+- Basic has its next few controls, among them Voicing, which Minimal leaves out.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **Every row plucks further from the nut, where it does on real instruments.** At c² the front 8′ now
+  plucks at 80 mm (it was 40), the back 8′ at 105 (62), the 4′ at 63 (45) and the lute row at 24 (12),
+  after the plucking points measured on harpsichords by Ruckers, Kirkman, Goermans and Taskin; the two 8′
+  rows stand parallel, as they do there. The tone is rounder and fuller, above all in the middle and the bass.
+- **Plectra half as stiff, plucking with 70 to 125 g a jack.** They lifted the strings two or three
+  times as far as harpsichords have been filmed doing. Strings now start less sharp (c³ by 8 ¢ rather
+  than 26), and the touch is more even from bass to treble. Presets that set the voicing keep their character.
+- **The keys lift the jacks at 6 to 60 cm/s** (they did at 8 to 80), closer to the 5 to 30 cm/s measured
+  in playing. A harder touch makes one set of strings under 1 dB louder, as measured; with two sets it
+  brings their plucks closer together, which can make a note several decibels louder or softer.
+- **Jacks fall under gravity.** A key let go is damped 46 ms later (it took 68), and the fastest
+  release no longer beats free fall.
+- **A faint high ring after you let go:** the ends of the strings behind the bridge have no dampers. It
+  goes with *Sympathetic resonance*.
+- Hints, the tour and the notes put right: velocity doesn't make the tone brighter, a quill plucks a
+  little harder than Delrin rather than sooner, and the lute row plucks the back 8′ strings. The
+  demos are played again.
+- Its page opens on its main controls.
+- *Highest partial* is gone: strings always ring up to 10 kHz, as they did by default.
+- The numbers of *Pluck in slow motion* are behind its ⓘ.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how slowly the pluck runs, and one curve of the scaling at a time.
+- The pluck, slowed down: drag the jack up yourself, slowly or fast, and see how high the string is
+  when the plectrum lets go. Ten times the speed lifts it only 4 to 23 % further.
+
+### Pipe Organ 0.13.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The numbers of *Jet in the mouth* are behind its ⓘ.
+- **The pipes sound more like organ pipes.** A real pipe's resonances lie a little further apart than
+  its harmonics; these were exactly in step, so every partial was strong. Now the partials fall in and
+  out of step as they do on recorded pipes: the Principal's octave partial is stronger, its twelfth
+  weaker above the bass, and the Gedackt is rounder, near a pure tone from the middle up, and 3 to
+  7 dB softer than the Principal.
+- **An open pipe sounds from its top as well as its mouth.**
+- **Stops add up.** The Principal and the Gedackt used to lock together and cancel on some keys, by up
+  to 10 dB. The Gedackt is now tuned 1 or 2 cents off, key by key, and beats slowly against it.
+- **More wind is louder**: 3 dB for double the pressure, where it was 2, because the jet now widens as it
+  crosses the mouth, as turbulent jets do. Open pipes jump to their octave near 2 kPa (it took 3 to
+  5), stopped ones to their twelfth near 5.
+- **The tremulant can be heard**: its valve is larger, and larger still on an organ of stronger wind. The
+  Theatre organ sobs by 2 dB and a quarter of a semitone.
+- The basses no longer whistle before they speak.
+- Every stop is retuned, and the labium's offset now starts at 0.8 jet widths.
+- Eleven presets are adjusted for the new pipes, and three renamed for what they do now: Gedackt voiced
+  hard: towards a Quintadena; 180 Pa: the deep pipes sound their twelfth; Deep pipes: the lowest take
+  their time to speak.
+- The hints, the tour and How it works say what the new pipes do, with measured organ pipes beside
+  them.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how slowly a cycle runs, and the span of time.
+
+### Fortepiano 0.3.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **Treble notes stop with the key.** Every damper used to take the same time, however short its
+  string; now each takes the same share of the wave that passes under it, from middle C up, so the
+  C two octaves above middle C falls 30 dB in 0.1 s, not 0.3. The bass is as it was. *Dampers* goes
+  down to 0.5 s⁻¹ (was 2), and the presets that let notes ring on use it.
+- **Longer strings**, the lengths of an Austrian piano of about 1790–95: 27.6 cm at the C above
+  middle C (was 25) and 1.60 m at the lowest F. They are a fifth tighter in the treble, so
+  their partials are nearer harmonic and a hard blow bends the pitch less.
+- **The soundboard is glued down at its edges**, as real ones are. Its lowest resonance is at 37 Hz,
+  not 19, and every note’s colour and level shift a little; the treble’s weak notes are stronger.
+- Without *Full range* the strings beyond Walter’s FF–g³ no longer ring along: his piano has none.
+- Hints, tour and README corrected: short strings glide the most, not slack ones; a single string
+  is louder than a pair for its first second, not gone sooner; the hints of the hammer, the
+  dampers, the wire, the strings per note and the losses say more of what you hear.
+- The preset *2 mm soundboard: sooner gone* no longer claims to be louder: it isn’t.
+- Its page opens on its main controls.
+- *Highest partial* is gone: strings always ring up to 10 kHz, as they did by default.
+- *Mode table* is now behind the ⓘ of *Slow motion: hammer, string, bridge force*.
+- The page opens on *Soundboard thickness* and not on *Sympathetic resonance*, which is silent until the dampers are up.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose partials by number or frequency.
+
+### Clavichord 0.5.0
+- **A3 no longer leaps out of the keyboard.** The soundboard's lowest resonance, at 218 Hz, lost
+  energy only in its wood, so it rang too sharply: A3 sounded 14 dB over its neighbours and A2, whose
+  second partial falls there, 12 dB. Each resonance now also loses what it radiates, computed from
+  its shape, and they stand 7 and 6 dB over, closer to the 5 dB measured on a real clavichord
+  (Thwaites and Fletcher 1981). A note on a resonance no longer drops away so fast, and
+  the others move by a decibel or two.
+- The demos are played again on the new board.
+- **Wire**: brass in the bass and iron from c up, as before, or brass throughout, as on the
+  clavichords whose sound has been measured. A pressed key and the bebung then bend the notes from c
+  up less than half as far, and they ring about a tenth longer.
+- **Pressing a key bends the note as much as on measured clavichords.** *Finger pressure* is now the
+  force on the key, 2 N by default (it was 0.8 N at the tangent), and the listing holds the strings a few
+  centimetres behind the tangent, so the touch is firmer: a third newton raises c¹ by 5 cents, and 5 N by
+  19. Pressing G♯4 with 4.2 N lifts its strings 2.3 mm and raises it 22 cents, where Jiolat et al. (2021)
+  measured about 3 mm and 17; it was 41 cents and the key bed. A touch a quarter firmer or lighter moves
+  the notes from C3 to C5 by less than 4 cents.
+- **The tangent strikes three times as fast,** 0.12 to 1.2 m/s, about 0.5 m/s for an ordinary note, as
+  Thwaites and Fletcher (1981) and d'Alessandro (2009, 2010) found. A note starts a little sharp and
+  settles within 30 milliseconds: at c¹ by 8 cents for an ordinary stroke and 19 for a loud one (they were 4
+  and 5).
+- **The Bebung is deeper:** at c¹ the *Bebung* preset swings the pitch by 6 cents from lowest to highest
+  and the whole wheel by 14, where they were 4 and 8.
+- **The key-up lasts longer.** The listing stopped a released string several times too fast. It now damps it
+  as felt woven between clavichord strings was measured to (a Q of about 30): up to c¹ a note is 30 dB down
+  in nearly 0.2 seconds, not 0.1.
+- **The bass keeps its brightness.** The brass wire lost energy some four times too fast.
+- **A pair of strings drains into the bridge together,** so a note falls faster at first and then more
+  slowly: c¹ falls 20 dB in 0.75 seconds, where it took 1.3.
+- The strings have the gauges of two measured clavichords, thicker at both ends of the keyboard. The top
+  two octaves are 2 to 4 dB louder beside the middle.
+- The hints for *Finger pressure*, *Velocity*, *Listing cloth* and *String losses*, the tour and the
+  captions say what the controls do now. The preset *Light touch: flat and thin* is *Light touch: a shade
+  flat*, since the tone doesn't thin. The presets' pressures follow the new scale.
+- The demos are played again.
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- *Bebung rate* shows while there is some Bebung.
+- Its page opens on its main controls.
+- *Highest partial* is gone: strings always ring up to 10 kHz, as they did by default.
+- *The course* is now behind the ⓘ of *Strings and tangent*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how large the swing is drawn, and the span of time.
+
+### Carillon 0.12.0
+- **Bells of real sizes.** The minor-third bells were too light and small for their notes. C3 is now 3.05 m and 19.7 t, as Riverside Church's bourdon in New York is (it was 2.30 m and 5.6 t), and the trebles are the size of measured carillon bells. The changes of rib move to F5 and E6. With Full range the lowest bell, F2, weighs 66 t, and its preset is now called "Bass bells down to a 66-tonne F2".
+- **They ring longer.** Bell bronze loses less than half of what it did (as measured), and how strongly each partial sounds in the air is now solved for the open bell instead of taken from a sphere. C4's hum rings 102 s to a thousandth (it was 58), its prime 31 s (15) and its tierce 28 s (12); its nominal goes a little sooner, in 6.0 s (8.2).
+- **Clappers of real sizes.** The iron ball is a fifth of the bell's width and 6 % of its weight, twice as wide and more than twice as heavy as before. It stays on the bell longer, so the bells are rounder and darker, like a real carillon's when its clappers have just been filed round. Clapper mass now goes up to 12 %.
+- **An evener keyboard.** The strokes' energy now falls from the large bells to the small ones, as the batons of a real carillon grow lighter, and the small bells answer to how hard they are played, where they used to reach the clappers' top speed at a moderate touch.
+- A rocking motion of the whole bell on its headstock no longer sounds as a partial, a little above the quint (in the major-third bells, near a minor third).
+- Untuned bells stray by the right amounts: thinning or thickening the bell's crown moved the partials far too much.
+- The strike note view and the tour say what makes the strike note in a tuned bell, whose prime the founder has put there, and in an old one, where it lies elsewhere.
+- The presets with soft clappers, great bells and the cathedral are set again for the new bells.
+- Basic has its next few controls, among them Historic, untuned bells, which Minimal leaves out.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- *Strike angle* hides on perfectly round bells.
+- Its page opens on its main controls.
+- *Partial table* is now behind the ⓘ of *Bell and mode*.
+- *Clapper mass* is among the controls the page opens on.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the partials as heard or at the strike, and the spans of time and level.
+
+### Gamelan 0.6.0
+- Basic has its next few controls, among them Damping hand, which Minimal leaves out.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **Each bar of a pair has its own tube.** Both tubes were tuned between the two bars, so by default they did almost nothing. Low and middle gangsa notes are now fuller, by 6 dB in the note itself at C3 and 2 dB at C4, and die sooner: C3 in 5.5 s where it took 8.3.
+- **The great gong rings as long as the Balinese one that was measured:** 32 s at 62 Hz, where it was 19. The close pairs of modes near 150 and 160 Hz, too faint to hear before, give it a quick shimmer over the slow beat. Kempul ring longer too, up to F♯3, and higher gongs shorter: a gong half the size rings half as long.
+- **A gangsa's bars have measured sizes:** 6 mm thick at C3 and 17 mm at C7, where all were 7 mm. High notes have lower overtones, and their twisting ones no longer crowd the note.
+- **Pairs beat at 7.5 Hz by default,** where they beat at 5. Of 49 Balinese gamelans measured, all lie between 6 and 10 Hz. The gendèr wayang preset beats at 5 Hz, as those instruments do.
+- Mode shapes marks where the cords hold a bar. Hints, captions, the tour, README and the demos match, and “A flat gong: no curvature, no slow beat” has its true name.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Mode shapes*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose ratios or hertz, and the spans of time and level.
+
+### Steel Pan 0.10.0
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Note area*.
+- **The stick stays on the note longer:** 1.2 ms at C4 (was 0.7), against the 1 to 2 measured on a tenor
+  pan. It rings fewer of the note's upper modes itself and leaves them to the dome. A soft note is
+  nearly all fundamental and octave, and in a hard one the octave reaches nearly four times the
+  fundamental, both as an accelerometer on a struck G3 showed.
+- **The upper modes die sooner than the fundamental,** as σ ∝ f^0.5, the middle of what was measured on two
+  notes (they all died alike). Notes ring a fifth shorter: 1.3 s at C4.
+- **Notes are tied three times more firmly,** at 0.5 %, and the knob goes to 2 %, about what a measured
+  pair shows. A partial now beats as it passes to the neighbour and back. The spring between two notes
+  now pulls only when they move apart, so a firmer tie no longer makes the pan sharp, and the lighter,
+  higher note swings farther.
+- The tuner misses the octave and third partial by up to 10 cents (was 2; measured pans miss by up to 38), and the
+  rough tuning preset by 30.
+- Presets have new stick contacts and couplings to go with these. From A1 to F♯6 the pan is as loud as it
+  was, within about a decibel at a middling stroke and two at a soft one. With Full range on, G7 to C8,
+  higher than any real pan, are up to 9 dB quieter, and up to 17 at a soft stroke.
+- **Rolling at full strength on the highest domes no longer breaks the sound.** It could end in silence
+  after a second or so. The steel now yields instead.
+- The pan's view has C nearest you and the fifths running anticlockwise, as on a tenor, and Energy flow
+  also draws the double octave, often the loudest partial of a hard stroke.
+- Corrected in the hints, tour and notes: a hard-struck note dips flat and comes back, and only a flat
+  one starts sharp; an MPE slide moves a note's sticks and doesn't roll it.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose ratios or hertz, and the spans of time and level.
+
+### Vibraphone 0.16.0
+- The same sound: its bars and the Celesta’s now share one description of what a bar radiates.
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- The motor, its discs and the tubes’ gap and tuning hide while the resonator tubes are off.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Bar and modes*.
+- **Pedal held down is gone**: Sustain did the same, since a tap keeps it down. The six presets that turned it on
+  press Sustain instead, and sound as they did.
+- **Bar–tube gap does what the air does.** The formula for the air that escapes between a bar and its tube was right only
+  near the usual gap: 3.5 times too strong with the tube 6 mm away, and half as strong as it should be at 70. It now follows
+  the flow of the air solved round the bar and its tube, within 15 %. Closing the gap still makes a note louder and
+  shorter, but gently: C4 rings 33 s at 80 mm, 8.8 at 36, 3 at 20 and 1.5 from 10 down to 5. It was 2 s and a fast flutter
+  close up, and nearly the bare bar's 55 s far away.
+- **The gap is 36 mm by default** (it was 27), which keeps the sound and the decay times measured on a real vibraphone
+  where they were: A3 9.8 s and A5 6.9 (measured: 9 and 8).
+- **Tubes pressed close** is now 5 mm: a low note dies away and comes back once, about 17 dB softer. The old, strong throb
+  was the formula's, and no gap gives it. “Bass vibraphone”, “Metal marimba” and “Engine-room bass” have closer tubes, to
+  stay as near as they can to what they were.
+- The gap's hint, the tour, the notes and the demo of a tube pressed close say what happens now.
+- **Tubes the width of real ones.** Each tube's bore is now 5 % wider than its bar (60 mm at F3, 40 mm at F6; it was 76 to
+  42), and it hangs 36 mm under the bar by default (it was 30). With the discs open and still a low note rings about
+  twice as long and its fundamental is 2 to 4 dB quieter: A3 9.6 s and A5 6.9 s, where Rossing measured 9 and 8 s on a
+  real one (they were 5.6 and 7.5). The instrument as a whole is about as loud as it was.
+- **A bar's partials sound sooner and die sooner.** The bar's own radiation left out the air the bar itself takes the
+  place of, and held back the sound of a bar about as wide as the wave. The 4th and 10th harmonics start up to 7 dB louder,
+  so low notes have a brighter attack, and most fade in a third to a half of the time: the 4th harmonic of F5 in 1.5 s
+  (3.4 s before), the 10th of C4 in 0.8 s (2.3 s before).
+- **A twisting bar rubs its cords.** They run through holes across its width, which the model left out: struck near the long
+  edge, a C4's first twist rings 8 s, not 26, and no longer outlasts the note.
+- **The page says what the motor pulses:** each note's fundamental, the one partial its tube takes up. It said every line.
+- The Motor, Air temperature and Mallet head mass hints say more of what you hear.
+- The tremolo starts shallower: the discs cover 40 % of the bore, not 70, so A4 pulses by about
+  7 dB, close to what was measured on a real one, not 19. Below C4 it now hardly pulses. Disc size
+  brings the deep one back, and the presets about the tremolo keep it.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Marimba and Xylophone 0.6.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- **The top bars are tuned as real ones are.** Makers let the overtones fall on the short bars, and
+  so do these now, by recordings: the marimba's third mode is held at 10 × the note up to C♯4 and
+  falls to 6 at C6; its second is held at 4 up to C♯5 and falls to 2.5 at C7. The xylophone's twelfth
+  is held up to A♯5. The bars are about as long as published ones from G2 up (C7: 20 cm, was 10).
+- **A tube fills sooner and takes less of the note.** Its losses are three times what theory gives
+  for a smooth pipe, fitted to recorded and measured notes. A low note now swells to its loudest in
+  about two thirds of the time and rings about half as long again (E3: 1.8 s, was 1.25).
+- A bar also pushes the air it displaces, so its overtones sound about 5 dB louder beside the note,
+  and a twisting bar loses energy to its cords.
+- The marimba's mallet is now 20 g and 400 N at 1 mm, landing nearer the centre, which keeps middle C
+  as loud and as mellow. The bass is about 3 dB louder and the notes around C6 about 3 dB softer
+  than before. Most presets have a new mallet speed, to keep their level.
+- Corrected in the hints, tour and notes: wood loses forty times more than aluminium, not a hundred;
+  a tube moved off centre leaves the twelfth standing out by losing the fundamental; the node is 20 %
+  from the end; a note's own slide moves its mallets and doesn't roll it.
+- *Mode table* is now behind the ⓘ of *Bar and modes*.
+- **Bar–tube gap does what the air does**, as on the vibraphone: up to 6 times weaker than it was with the tube 6 mm away, twice
+  as strong at 70 mm. Pressed close, a note is louder and gone sooner, without the strong throb it had.
+- **The gap is 28 mm by default** (it was 25). The marimba rings about as it did, a little longer in the bass (C2 6.3 s, was
+  5.0; E3 2.1, was 1.8) and slightly nearer to recorded notes overall. The xylophone’s fundamental is 2 to 3 dB louder.
+- The presets that move the gap have new ones, to keep their sound where the air allows it. “Wood that hardly loses, over low
+  tubes” rings 7 s on middle C, not 8, and its name says so.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Timpani and Tabla 0.5.0
+- Basic has its next few controls, among them Finger resting on the head, which Minimal leaves out.
+- Its controls are walnut, brass and ivory.
+- **A stretched head tightens by half as much.** Its tension rose by twice what Hooke's law gives,
+  for the heel pressed in and for the head's own swing. A hard stroke now starts half as sharp or
+  less: at full strength the bayan at C3 starts 9 cents sharp, where it was 25.
+- **The heel presses in as a pad does**, near the rim. It was taken for a cone at the centre.
+- **Each mode follows the tension by its own share of it.** Every mode went as the tension's square
+  root, though the air under the head holds the round modes up too. The pedal and a note's own bend
+  still move the note by exactly what they ask, and the other modes now go where the drum solved
+  again at that tension has them.
+- **The bayan's swoop is gentler:** at C3 the heel pressed in 10 mm raises the note by 5 semitones
+  and most of its overtones by 7. Both were 8.
+- The tour plays a hard stroke that starts sharp on a slack bayan, where you can hear it.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Modes* is now behind the ⓘ of *Overtones*.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose one mode at a time, and ratios or hertz.
+
+### Brass 0.5.0
+- **Every key of each horn's compass now sounds at any velocity, in tune, and as one note.** The
+  trumpet's top B and C were silent when played softly, and one note in ten was silent, or split
+  into two pitches. A soft note after a loud one now comes out as it did before it.
+- **Mouthpiece cups of measured volume**, two to four times bigger than they were. The trombone is
+  mellower up to mezzo-forte and keeps its blaze for fortissimo, brightening about as much as a
+  measured one does; the trumpet is a little mellower too. Notes speak about twice as fast, or
+  better when soft, and a fortissimo trombone is about 3 dB louder.
+- **The flugelhorn has the bore of a real one**, a Besson of about 1900.
+- **High notes are blown harder**, above C4 in proportion to their pitch, as trumpeters blow them,
+  and lips pressed together are damped as well as stiff.
+- **The keys are even:** each is set to the same level at mezzo-forte on its own, not with its
+  neighbours.
+- **Lip tension's and Lip damping's hints** say what each does; Lip damping starts at 5, since below
+  it most soft notes never spoke.
+- **Presets:** the loudest ones are blown a little less hard, so that fewer of their notes split.
+  “As brassy as it gets” has a wide bell, the brassier one. “Tight lips”, “Loose lips” and
+  “Flugelhorn, air twice as nonlinear” are renamed for what they now do.
+- **How it works** gives the compressor that holds back the loudest notes, how flat the trombone's
+  second and third partials are, and the measurements the horns are tested against.
+- The demos are played again without the hole after a loud attack.
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **A loud low attack leaves no hole after it.** The first pulse of a fortissimo low note leapt so
+  high that the level control ducked the note for most of a second. It is now held on its own, and
+  the note is at its full level within two tenths of a second.
+- Its page opens on its main controls.
+- The numbers of *Impedance* are behind its ⓘ.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a linear impedance.
+
+### Celesta 0.11.0
+- **The bars’ high overtones are louder and shorter,** as the Vibraphone’s already are. A bar about as wide as the wave it
+  makes sends a plane wave from each face, which the formula put 3 to 7 dB too low: C5’s partial at 6.9 kHz is 7 dB louder
+  and rings 0.7 s, not 1.3. With its box a C4 sounds as it did, and the top octave has a brighter strike.
+- Without their boxes the bars are about 5 dB louder. “Glockenspiel with a pedal” and “Bell lyre” have slower hammers, to
+  stay near the level they had.
+- **Notes ring as long as a real celesta's.** The air under a bar gets out along a slot as long as the
+  box's mouth, which the formula took for a small round hole: that made each box take its bar's
+  energy several times too fast. A C5 now rings for 7 s, not half a second, and a C4 for 9 s, not
+  1.2, near two recorded celestas.
+- **A note is up in 14 ms at C5 and 31 at C4,** where it took twice as long, because the wood of the
+  box now takes its share, fitted to the recordings.
+- **The bars rest on felt that stops their overtones** in a quarter to half a second, as recorded.
+- **The hammers land near the middle of the bar,** as in Mustel's patent: the shimmer at 2.76 times
+  the note all but goes, and a harder felt lets the one at 5.4 speak in its place. The low hammers
+  are heavier and the high ones lighter.
+- **The low bars are the thinner ones,** 2 mm at C4 and 2.5 at C8, as Yamaha describes them; it was the
+  other way round. Bar thickness now gives the top bar's.
+- Bar–box gap is 14 mm by default. Closer, a note is louder and sooner gone; bar and box no longer
+  trade energy and beat, which real wooden boxes are too lossy to do.
+- Four presets have new names, for what they now do: “Boxes pressed close: louder, and sooner gone”,
+  “The twist alone: play an octave, hear a minor sixth”, “Bars that ring for half a minute” and
+  “Frozen lake: bare bars, slow to tire”. Most others have new values, to keep their character and level.
+- Bar and box shows the last 8 s, and draws the box in the colour its legend gives. The hints, tour, notes and demos match.
+- In all about as loud as before: the bottom notes 2 dB quieter, C7 2 dB louder and
+  C8 4 dB.
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Bar and box*.
+- The page opens on *Bar–box gap* and not on *Bar thickness*.
+- **Pedal held down is gone**: Sustain did the same, since a tap keeps it down. The seven presets that turned it on
+  press Sustain instead, and sound as they did.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the spans of time and level.
+- The bar is drawn as thick as it is.
+
+### Tubular Bells 0.6.0
+- Basic has its next few controls.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Mode table* is now behind the ⓘ of *Strike note*.
+- **Pedal held down is gone**: Sustain did the same, since a tap keeps it down. The eleven presets that turned it on
+  press Sustain instead, and sound as they did.
+- **The long tail is the note.** The cord each tube hangs from now takes energy from the low modes, which rang on for minutes
+  and left the wrong note behind: 7 s after an F4 is struck, the mode a third above it is now 7 dB under the
+  strike note's lowest (it was 9 dB over; recorded, 32 dB under). The strike note itself rings for less time on the low
+  tubes: C4's lowest partial for 16 s (it was 39), G4's for 14 (it was 20). An open tube, without a cap, rings for about 7 s.
+- **The strike note stands out more.** The microphones miss most of what its modes send up and down; a hall's share of it
+  now comes back. With the new mallet, the low modes are 7 to 12 dB quieter beside them. The top tubes of a set
+  without a cap, or three inches across, no longer fall quiet.
+- **The damper bar stops every tube.** Its pad is taller (8 cm, it was 3): a released note is 30 dB down within a second, where
+  G4 to F5 took up to four.
+- **A harder, lighter mallet by default:** 3000 N at 1 mm and 150 g (it was 1500 N and 220 g), which matches the recordings better.
+- **Tubes a little out of round:** each of the lowest eight modes is a pair that beats slowly, by a few decibels, each tube at its own pace.
+- "Leather-wrapped mallet: the strike note alone" is now "a dark boom under the note", which is what a soft mallet leaves.
+  Twelve presets have new mallets or speeds, to keep their level or stay true to their names.
+- Corrected in the hints, tour and notes: what the listening distance, the mallet's face and mass, the wall and the
+  internal friction do; the shortest tube with Full range is 29 cm, not 40.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose ratios or hertz, and the range of level.
+
+### Cimbalom 0.5.0
+- **A new view, From the player's seat**: every course of strings where the player finds it, on the
+  concert cimbalom (after Matěj Číp's map of his own) and on the dulcimer. C4 and G4 are the two parts of
+  one string across a bridge, and the bass notes come from the left bridge and the right in turn. A
+  string lights as it is struck, and faintly when it only rings along. Tap one to play it.
+- **Notes sound through the hammer's knock.** The soundboard was as light as a bare sheet of 4 mm spruce, so from
+  C4 up much of a note was a thump at 165 Hz. It now has a braced board's weight: the knock is 8 to 14 dB under the
+  note from C4 to D5, where the two were level, and in the top octave it is near the note's level instead of 11 to 25 dB over it.
+- **E♭3 and E3 ring like their neighbours.** They died in a fraction of a second, as a few other notes
+  did, on one strong resonance of the board. So did D3 on the dulcimer.
+- **The strings are the thickness of real ones:** 1.08 mm at C4, from a set sold for Schunda's layout, where they were
+  half that. They pull four times as hard, their upper partials are stretched as on a recorded
+  cimbalom (the 10th by 60 cents, not 9), and the wound ones go up to F♯3.
+- **It is brighter.** The microphones hear each of the board's motions as strongly as it sends out sound,
+  which had cut the top; the dulcimer's upper partials now come close to recorded ones up to 4 kHz.
+- Hammer mass goes to 40 g and is 6 g by default, for the heavier strings (the dulcimer presets keep 3 g), and the
+  cotton is a little softer. The hammer stays on for about 2 ms. Presets have new masses to match.
+- Bridge mobility now does what it says: more is louder as well as shorter.
+- The hints for Hammer head and Stick stiffness, the tour, the notes and the demos say and play what was found.
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Free-Reed Organ 0.13.0
+- The cassotto's demo is played again with its fix.
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **The cassotto no longer howls in the bass.** With two or more ranks sounding into the tone
+  chamber, low notes grew a loud high whistle that also changed with the computer’s sample rate:
+  the chamber’s pressure and the reeds’ flow are now solved together. Low notes through the
+  cassotto are much quieter and cleaner than before; the rest barely change.
+- **A rounder reed, nearer a real one:** the reed now blows into its small cell and the sound leaves
+  by the pallet's hole, as in a harmonium or an accordion. The fundamental leads and the high
+  harmonics fall away; before, the 13th was the strongest at middle C and the third nearly missing.
+  Checked against the measured spectra of an accordion and of accordion reeds on their blocks.
+- **The treble keeps up better:** the top octave is louder than it was (by 3 dB at C6 and 8 at C7),
+  and every reed speaks at the default wind, the 4′'s top notes too. The low notes speak sooner.
+- **The note ends with the pallet:** about 25 ms after the key comes up, where low reeds rang on.
+- **The wind bends the pitch more:** about 16 ¢ at middle C from 250 to 2500 Pa, nearer the fall
+  measured on reed organs.
+- **Pallet** goes down to half open, the least at which every reed speaks; a key's own slide too.
+- **A key bent an octave down lands on its note**, within about 3 ¢.
+- **Stops change without a click** under held keys, even on a strong wind.
+- Reed Q is set at C4 (170 by default) and grows towards the treble. *Air mass feeding the
+  reed* is now *Air mass past the reed*, and the hints say what each knob does to the new sound.
+- The picture of the reed in its slot shows the wind above and the cell's pressure below.
+- The demos are played again.
+- Presets revoiced to speak as their names say. Renamed: *Strong wind: loud, prompt and a few cents
+  flat*, *Little set: prompt, soft and a little flat*, *Much set: slow to speak and loud*, *Little
+  air mass: slow to speak*, *Reeds as lossy as measured ones (Q 80)*, *Tiny cells, close slots: a
+  thin, piercing reed*, *Long throats: quick to speak, dark and a little flat* (in place of *Cell
+  tuned to the octave*) and *Cell resonance brought down towards the reed*.
+- *Musette detune* shows while the Musette is on.
+- Its page opens on its main controls.
+- The numbers of *Reed in its slot* are behind its ⓘ.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how slowly a cycle runs, and the span of time.
+
+### Hydraulis 0.5.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Three presets beside Archytas's enharmonic: his diatonic, Didymus's, and Ptolemy's even one, each dividing
+  the fourths E–A and B–E by its own ratios. How it works lists them.
+- **The pumpers keep the pace the page shows.** They fell to 93 strokes a minute where it said 150,
+  so all four ranks played a chord on little more than half their wind. Now “All four ranks, as at
+  Aquincum” holds a four-note chord at about nine tenths of full wind, as a rebuilt organ of
+  Aquincum does. The label says “up to” so many strokes.
+- **Open pipes sound from their tops as well as their mouths**, as the model already had them lose
+  energy. So the stopped ranks are 3 dB softer beside the open rank, which is as loud as it was:
+  soft stopped pipes and clear open ones, as players of a rebuilt organ describe them.
+- **The water bounces more slowly in a wider cistern**, as the hint said and the model did not:
+  4.3 times a second by default, from the bowl's height off the floor in Vitruvius.
+- **Presets that do what they are called on every key.** “Stopped pipes overblown: a flat twelfth”
+  overblew only below C♯5, and with “Tired pumpers: chords sag, single notes hold” the lowest notes
+  sagged too. “Half the jet's gain” is now “pipes slow to wake”: the low ones take a second, the high
+  ones a quarter.
+- Hints, README and tour corrected: what a slide part way in does, how sharp a stronger wind plays,
+  when a second pump is heard, Vitruvius's names for the keys (*pinnae*) and slides (*regulae*), and
+  the Dion organ's two widths of pipe.
+- The demos are played again.
+- Its page opens on its main controls.
+- The numbers of *Pipes* are behind its ⓘ.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose the span of time.
+
+### Kalimba 0.10.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- **It sounds more like a real kalimba**, checked against recordings of two. Each note now has a short
+  bright start, up to the top tines, where there was hardly any, and then only the warm fundamental:
+  the overtones used to ring for up to a second and a half, and now die within a third of a second.
+- The part of the tine behind the bridge is a kalimba's by default, about a third of the front instead
+  of a little longer than it, so the first overtone is 6.5 times the note (it was 5.6), as recorded.
+- The thumb lets go like a nail by default (0.12 ms, it was 0.6). Notes are as loud as before up to G5,
+  and the top octave, which was the quietest, is 1 to 5 dB louder. Soft thumb, hole half covered is
+  still there for a soft one.
+- Damping vs frequency counts double across the modes of one tine; at 0 they still all ring equally long.
+- Presets built on the old tine keep their character: the mbiras and bass boxes have the long back, and
+  others ring as they did. Thumbnail ping is brighter than the new default. “No box: tines on a plain
+  board” is now “Small sealed box: no hole, no air note”, which is what it is.
+- The hints for Back length, Tine thickness, Release, Damping, Hole covered and Buzzers say what was
+  measured, and the demos are played again.
+- Its page opens on its main controls.
+- *Modes* is now behind the ⓘ of *The tine*. The numbers of *The box* are behind its ⓘ.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose a linear frequency axis.
+
+### Musical Saw 0.5.0
+- Basic has its next few controls, among them Playing, which Minimal leaves out.
+- Its controls are copper and cast iron.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- *Key* is now behind the ⓘ of *The saw*.
+- **Hand damping**, 0.3 to 6 s: how firmly the hand quiets the blade once the key comes up. It was
+  always a firm hand of 0.3 s, as it still starts; a light one lets a note sing on under the next.
+- **A bowed note speaks sooner.** The bow now gathers speed over an eighth of a second instead of
+  landing at full speed, and catches the blade on the way: A4 is near its level in 0.3 s at a
+  velocity of 0.5 (was 0.8) and 0.13 s at 0.7 (was 0.34). A long **Ring time** no longer makes a
+  note slow to speak: at 12 s, A4 took over four seconds and now takes a seventh of one.
+- **Velocity bows louder.** A harder key draws the bow faster as well as pressing more, 5 dB from 0.3
+  to 0.9, where it had changed only the attack. A note at 0.7 is as loud as before.
+- **One saw slides while it rings.** With the pedal down, or just after a key is let go, the next key
+  slides the ringing note there over **Re-bending** instead of jumping to it at once.
+- **Thick blades play in tune.** From 1 mm up, most bowed notes had leapt a tenth; a thicker blade is
+  now bent tighter in proportion, and holds them. **How tight the S** is given for a blade 0.75 mm thick.
+- The trapped modes are solved for a blade whose edges are free. They agree within 1 % with six modes
+  Shankar, Bryde and Mahadevan published from finite elements; three had been 6 to 10 % low.
+- A blade bent into a J rings a third of a second at A4, as measured (was a twentieth): the paper
+  gives its Q without the 2π. The same goes for the S's in the notes.
+- Bowed off the sweet spot, a note holds 1 to 2 cm further before it falls silent; bowed hard there, it
+  jumps to the second trapped mode at most pitches, not only high ones.
+- Presets with a heavy bow press less, as they no longer need it. The hints, tour and notes are
+  corrected: the bow's speed sets the loudness and hardly the tone, and a bowed note carries faint
+  harmonics.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how far up the partials go.
+- The saw's readout stays on one line on a phone.
+
+### Regal 0.4.0
+- Basic has its next few controls.
+- Its controls are walnut, brass and ivory.
+- Eight presets to start with, at the top of its Presets menu and in How it works.
+- Its page opens on its main controls.
+- The numbers of *Tongue* and *Resonator* are behind their ⓘs.
+- **The resonators' open ends reflect as they should.** Each lost about three times the sound it
+  should at its formant, and made its tube longer than the voicer cut it, by almost half its
+  mouth's width. The mouths now follow Levine and Schwinger's exact result for an open pipe, in
+  strength and in phase, so each resonator's first resonance is where it was cut (it was 2–8 % flat
+  on the cylinders from C2 to C6, and up to 16 % on the funnels and 19 % on the apples). The
+  formants are higher and sharper, and the regal a little brighter.
+- **Every reed is recut and retuned** in its corrected resonator, by a voicer that follows it
+  through the wind in finer steps, so that fewer slip to another beat. The levels are where they
+  were, within about 1 dB on average over each octave.
+- **In tune from the first press at any pitch and in any temperament.** A key tuned between the
+  voicer's semitones could start tens of cents off and come right only when it was played again.
+- **The resonator view** draws the impedance with the same open end.
+- Its views have plain words on Basic and every axis named on Advanced, where you can choose how slowly a cycle runs, a linear impedance, and the span of time.
+
 ## 2026-12-25 — 2d CFTs' answer time above the keys; 2d CFTs that answer: Canon; 2d CFTs that answer: Fusion; 2d CFTs that answer: Mirror; a primary and its mirror image on one key of 2d CFTs; one ring for every primary on 2d CFTs; 2d CFTs' settings as a tree; 2d CFTs’ mode panel, and an arpeggio; choosing what faders and MPE move, and seeing it on the sliders; 2d CFTs' How it works folds after Where to start; half-pedalling: a continuous sustain pedal rests the dampers part way; idle instruments cost nothing, and the Ondes Martenot’s growing offset; ⓘ buttons open a small window, one at a time; MPE and faders in the plugins; play along with a song: it waits for you; presets revisited on every instrument; the mod wheel and Slide keep the preset, All Notes Off keeps the pedal, 2d CFTs' presets under headings, a search that knows other names; the key you press shows even when it plays nothing; where to begin, and what is new, on the front page; Forte's version in the front page's corner; views you can change on every instrument; views you can change
 
 ### Forte 0.63.0

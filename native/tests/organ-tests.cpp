@@ -54,19 +54,23 @@ TEST("organ: tanh and hypot are V8's (Math.tanh, Math.hypot)") {
   CHECK(fdlibm::tanh(30) == 1 && fdlibm::hypot(0, 0) == 0 && std::isinf(fdlibm::hypot(INFINITY, NAN)));
 }
 
-TEST("organ: plays what the JavaScript plays, to the last bit (a chord; harmonic tuning, changes)") {
+// (with the contacts closing at once and the vibrato, the percussion and the Leslie out of the way. The
+// figures are the engine's own, taken when the preamp became a filter the whole signal passes, clicks and
+// all: they say that nothing moves by accident; test/organ-tests.mjs checks the sound against the circuit)
+TEST("organ: the generator, contacts, busbars, preamp, swell pedal and drive play the same to the last bit everywhere (a chord; harmonic tuning, changes)") {
   {
     auto e = std::make_unique<OrganEngine>(48000);
     auto P = defaults();
+    P[p::vib] = vib_::off; P[p::leslie] = leslie_::bypass; P[p::spread] = 0;
     e->setParams(P.data());
     for (int k : {48, 55, 64}) e->noteOn(k, 0.8);
     const Render r = render(*e, 9600, [](int) {});
-    CHECK(r.sum == 106.22389612882775 && r.lastL == 0.0204630718f && r.lastR == 0.0989407226f && e->peak == 0.098940723281059198);
+    CHECK(r.sum == 186.20946596890857 && r.lastL == -0.10127984f && r.lastR == -0.10127984f && e->peak == 0.12291128696248706);
   }
   {
     auto e = std::make_unique<OrganEngine>(44100);
     auto P = defaults();
-    P[p::tuning] = harmonic; P[p::percOn] = 1; P[p::vib] = vib_::V2; P[p::leslie] = leslie_::fast; P[p::drive] = 0.6;
+    P[p::tuning] = harmonic; P[p::vib] = vib_::off; P[p::leslie] = leslie_::bypass; P[p::spread] = 0; P[p::drive] = 0.6;
     const int bars[9] = {8, 6, 8, 4, 3, 0, 2, 1, 5};
     for (int d = 0; d < 9; d++) P[p::drawbar1 + d] = bars[d];
     e->setParams(P.data());
@@ -75,7 +79,7 @@ TEST("organ: plays what the JavaScript plays, to the last bit (a chord; harmonic
       if (s == 3200) { e->noteOff(60, -1); P[p::mains] = 50; P[p::expression] = 0.5; e->setParams(P.data()); }
       if (s == 6400) { P[p::motor] = 0; P[p::crossover] = 1200; e->setParams(P.data()); }
     });
-    CHECK(r.sum == 101.82780215602965 && r.lastL == 0.00478495425f && r.lastR == 0.0175445154f && e->peak == 0.017544516231162391);
+    CHECK(r.sum == 127.46157273164842 && r.lastL == -0.0337911099f && r.lastR == -0.0337911099f && e->peak == 0.059639309841870332);
   }
 }
 

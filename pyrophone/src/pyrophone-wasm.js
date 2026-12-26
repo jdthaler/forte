@@ -3,12 +3,13 @@
 // functions for the page, its views and the tests.
 
 import { GROUPS } from './pyrophone-params.js';
+import { T_COLD } from './pyrophone-model.js';
 import { wasmEngine, scratch } from '../../shared/wasm.js';
 
 // (the descriptor's wasm field names it; this module also runs in the AudioWorklet, which has no URL)
 const BUILD = { id: 'pyrophone', name: 'PyrophoneWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/pyrophone.wasm', import.meta.url).href };
 
-const N = 10, H = 12, NX = 2 * H + 1, TRAIL = 512;
+const N = 10, H = 12, NX = 2 * H + 1, TUNE = 56, TRAIL = 512;
 
 // The C++ engine's messages (pyrophone-engine.h, msg) gathered into the page's 'tubes' message:
 // every tube's operating point, and the focused tube's strobed snapshot and mode-1 trail (a ring
@@ -76,10 +77,10 @@ export class PyrophoneWasmEngine extends Base {
 export const ready = () => PyrophoneWasmEngine.ready();
 
 // A tuning table packed for the engine (PyrophoneEngine::offer): the tube (bore, damping, x_f,
-// lag), β_H, β_max, mode, fold, b0, db, W. A table carries its tube as P.
+// lag), β_H, β_max, mode, fold, b0, db, β_⅓, W. A table carries its tube as P.
 function packTune(t) {
   if (!t || !t.P || !t.Ws) return null;
-  return [t.P.bore, t.P.damp, t.P.xf, t.P.lag, t.betaH, t.betaMax, t.mode, t.fold ?? NaN, t.b0, t.db, ...t.Ws];
+  return [t.P.bore, t.P.damp, t.P.xf, t.P.lag, t.betaH, t.betaMax, t.mode, t.fold ?? NaN, t.b0, t.db, t.betaRef, ...t.Ws];
 }
 
 // The model's functions (pyrophone-model.cpp's tube, bifurcation and tuning, root, orbitAt,
@@ -87,7 +88,7 @@ function packTune(t) {
 // tubeTuning(P): { bif, tune } for the tube's parameters (tubeKey), kept for the last tube.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
-  const tubeArgs = (P) => [P.bore, P.damp ?? 1, P.xf, P.lag];
+  const tubeArgs = (P) => [P.bore, P.damp ?? 1, P.xf, P.lag, P.below ?? T_COLD]; // (below: the gas under the flame, K)
   const point = (a, k) => {
     const p = { A: a[k], beta: a[k + 1], W: a[k + 2], U0: a[k + 3], y: a[k + 4], stable: a[k + 5] > 0 };
     p.x = Array.from(a.subarray(k + 6, k + 6 + NX));
@@ -97,9 +98,10 @@ export async function wasmModel() {
   const PT = 6 + NX + 2 * (H + 1);
   function tube(P) {
     const n = x.pyrophone_tube(...tubeArgs(P), s.at), a = s.f64(n).slice(), take = (i) => Array.from(a.subarray(1 + i * N, 1 + (i + 1) * N));
-    return { N: a[0], w: take(0), zeta: take(1), cf: take(2), g: take(3), tau: a[1 + 4 * N], xf: a[2 + 4 * N], c1: a[3 + 4 * N], c2: a[4 + 4 * N], P: { bore: P.bore, damp: P.damp ?? 1, xf: P.xf, lag: P.lag } };
+    const [tau, xf, c1, c2, c] = a.subarray(1 + 7 * N);
+    return { N: a[0], w: take(0), zeta: take(1), cf: take(2), g: take(3), k: take(4), kh: take(5), top: take(6), tau, xf, c1, c2, c, P: { bore: P.bore, damp: P.damp ?? 1, xf: P.xf, lag: P.lag, below: P.below ?? T_COLD } };
   }
-  const key = (P) => `${P.bore}|${P.damp ?? 1}|${P.xf}|${P.lag}`;
+  const key = (P) => `${P.bore}|${P.damp ?? 1}|${P.xf}|${P.lag}|${P.below ?? T_COLD}`;
   let last = null;
   const withHq = (pt) => { const a = s.f64(2 * (H + 1)); pt.Hq.forEach(([re, im], h) => { a[2 * h] = re; a[2 * h + 1] = im; }); return s.at; };
   const model = {
@@ -111,8 +113,8 @@ export async function wasmModel() {
       if (last && last.key === k) return last;
       const n = x.pyrophone_bifurcation(...tubeArgs(P), s.at), a = s.f64(n).slice();
       const sys = tube(P);
-      const tune = { key: k, P: sys.P, betaH: a[0], betaMax: a[1], mode: a[2], fold: Number.isNaN(a[3]) ? null : a[3], b0: a[4], db: a[5], Ws: Array.from(a.subarray(6, 6 + 41)) };
-      let i = 6 + 41;
+      const tune = { key: k, P: sys.P, betaH: a[0], betaMax: a[1], mode: a[2], fold: Number.isNaN(a[3]) ? null : a[3], b0: a[4], db: a[5], betaRef: a[6], Ws: Array.from(a.subarray(7, 7 + TUNE)) };
+      let i = 7 + TUNE;
       const fam = [0, 1].map(() => {
         const [found, mode, hb, hW, foldFound, fb, fA, fy, np] = a.subarray(i, i + 9);
         i += 9;

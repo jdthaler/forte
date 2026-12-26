@@ -23,17 +23,17 @@ Watch the bubbles and the wind trace pinned at the top.`,
     title: 'Tired pumpers',
     views: ['The wind', 'Spectrogram'],
     preset: 'Tired pumpers: chords sag, single notes hold',
-    play: [chord('G3 B3 D4 G4', { dur: 6 }), { at: 6, set: { effort: 0.95 } }, chord('G3 B3 D4 G4', { at: 6.1, dur: 4 })],
+    play: [chord('G3 B3 D4 G4', { dur: 6 }), { at: 6, set: { effort: 1 } }, chord('G3 B3 D4 G4', { at: 6.1, dur: 4 })],
     text: `A chord on three ranks takes more air than tired pumpers supply. The bowl empties, the wind **sags**, and the pipes droop in pitch and thin out.
 
-Then they pump hard and the bowl fills again: the same chord, full and steady.`,
+Then they pump as hard as they can. The bowl takes a second or two to fill, and the same chord comes back, full.`,
   },
   {
     title: 'The ranks',
     views: ['Pipes', 'Spectrum'],
     preset: 'Stopped rank alone: soft and hollow',
     play: [run('G4 A4 B4 C5 D5', { step: 0.45, dur: 0.45 }), { at: 2.4, set: { open: true, stopped: false } }, run('G4 A4 B4 C5 D5', { at: 2.5, step: 0.45, dur: 0.45 })],
-    text: `The organ found at Aquincum (Budapest, 228 AD) has four ranks of pipes, chosen by stopcocks. A **stopped** pipe resonates at a quarter wavelength, so it has only the **odd** harmonics: soft and hollow. An **open** pipe has them all: the bright bronze pipes found at Dion.
+    text: `The organ found at Aquincum (Budapest, 228 AD) has four ranks of pipes, chosen by stopcocks. A **stopped** pipe resonates at a quarter wavelength, so it has only the **odd** harmonics: soft and hollow. An **open** pipe has them all, and sounds from its top as well as its mouth, so it is the louder: the bright bronze pipes found at Dion.
 
 The pipes view draws the ranks to scale, lighting the ones that sound.`,
   },

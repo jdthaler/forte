@@ -8,7 +8,7 @@ it is a second oscillator that shares the bar's air, drawing the
 fundamental out as sound. The motor's discs open and close the tubes, so
 the pulsing tremolo, its slight pitch wobble, and the way it smears in the
 bass all come out of the coupling. You can move the tube closer until bar
-and tube trade energy back and forth, take the tubes away, plane the
+and tube trade energy, take the tubes away, plane the
 undercut off, twist the discs along the shaft, or cool the hall until the
 tubes fall out of tune with their bars.
 
@@ -22,6 +22,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/vibraphone/
 | `↑` `↓` | velocity (the mallet's speed, up to 3 m/s by default) |
 | `Space` | damper pedal: lifts the felt off every bar |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = shaft speed**; a firm press (aftertouch, past half way) bows the held note's bar at its end: it holds the note as loud as the press, however hard it was struck |
+
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Vibraphone: motor on, medium yarn mallets | soft mallets on metal bars, and a motor turning discs in the tubes: the slow throb it is named for |
+| Motor off, discs open: no tremolo | the same bars with the discs open and still: a plain, steady ring |
+| Tidal pad: every bar swells in its own time | slow discs, each a little behind the last: a held chord ripples from note to note |
+| American gamelan, 1971: plain slabs in just D | flat bars that nobody has tuned inside, at just intervals from D: they clang |
+| No resonators: the bars alone | the tubes taken away: thin, glassy and much quieter |
+| Tubes pressed close: bar and tube trade energy | bars almost touching their tubes: a low note dies away and comes back, fainter, as bar and tube hand the energy over and back |
+| Plain bars, 1 : 2.76 : 5.40 | bars with no hollow cut under them, struck near the end: a sour halo over each note |
+| Three-phase tremolo: C, E and G take turns | hold C, E and G: they take turns to swell |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
 ## The physics
 
@@ -121,9 +138,9 @@ C♯6 up, the fifth bending mode (above 21.6 kHz at 48 kHz); at C8, modes
 than its wavelength (12 m at A0), so the lowest keys are quieter, with
 more of their sound in modes 2 and 3. At the top, the mallet matters: the
 default yarn head stays on a bar for about 0.7 ms, three periods of C8, and
-hardly rings its fundamental (C8's ring is about 35 dB below F6's, a click
+hardly rings its fundamental (C8's ring is about 40 dB below F6's, a click
 and little tone). Hard mallets, as a player would use up there, ring it
-within 7 dB of F6.
+within 3 dB of F6.
 
 ### 3. How long a bar rings on its own
 
@@ -137,36 +154,54 @@ sum of four parts:
   η = Δ ωτ/(1 + ω²τ²), Δ = Eα²T/ρc_p = 4.4×10⁻³, τ = h²/π²D_th. It is
   weighted, element by element, by each mode's share of bending energy
   there. At these thicknesses ωτ ≫ 1, so it is small: T₆₀ above 120 s;
-* **the cords**, which pass through holes at mode 1's nodes (19.6–21.2 % of
-  the length, from the FEM): a dashpot of 0.25 N·s/m at each, acting on the
-  displacement there and, over the cord's 2 mm radius, on the slope. Mode 1
-  barely notices them; modes 2 and 3 do;
-* **radiation from the bar itself**. A thin strip moving normal to itself
-  is a line of dipoles whose strength per unit length is its added mass
-  over ρ₀, πb²/4 per metre of velocity. With I(μ) = ∫(πb²/4) w(x) e^(ikxμ) dx
-  over the bar (μ the cosine of the angle to it),
+* **the cords**, which run through holes drilled across the bar at mode 1's
+  nodes (19.6–21.2 % of the length, from the FEM): a dashpot of 0.25 N·s/m at
+  each, acting on the displacement there and, over the cord's 2 mm radius, on
+  the slope. Mode 1 barely notices them; modes 2 and 3 do. A **twisting** bar
+  rubs them too: y off its centre line it moves by yψ, ψ the twist, and
+  with the contact spread evenly over the width b the mean of y² is b²/12, so
+  σ = Σ ½r ψ²b²/12 over the two cords. A bar that rests on its cords mostly at the
+  holes' mouths would lose up to three times that;
+* **radiation from the bar itself**. A body small against the wavelength that
+  moves through air at speed U is a dipole of strength (V + m_a/ρ₀)U, its own
+  volume and its added mass (Landau & Lifshitz). For a bar b wide and h
+  thick, per metre of its length, that is
 
-  σ_rad = ρ₀ c k⁴ J / 32π,   J = ∫(1 − μ²) |I(μ)|² dμ,
+  D(x) = (πb²/4)(1 + 0.57 (h/b)^0.61) + b h(x),
 
-rolled off by 1/(1 + (kb/2)²) once the bar is no longer small against the
-wavelength. Mode 1 radiates almost nothing (the bar's net volume
+  a flat strip's added mass, raised for the bar's thickness, and the bar's own
+  section (tested against the exact flow round a rectangle). With
+  I(μ) = ∫ D(x) w(x) e^(ikxμ) dx over the bar (μ the cosine of the angle to it),
+
+  σ_rad = ρ₀ c k⁴ J / 32π,   J = ∫(1 − μ²) |I(μ)|² dμ.
+
+  A bar as wide as the wavelength stops being a dipole: its two faces send
+  plane waves up and down, 2ρ₀cb per metre, and nothing sends more. So the power each
+  way out is taken down by 1/√(1 + s²), s = k_⊥³D²/16b the dipole's power over the plane
+  waves', k_⊥ = k√(1 − μ²). Both ends of this are tested; between them, a
+  boundary-element solution of the rectangle in two dimensions puts the power
+  within 2.3 dB.
+
+Mode 1 radiates almost nothing (the bar's net volume
 displacement is nearly zero, and what is left is a weak quadrupole along
 its length); the upper modes, above about 2 kHz, radiate well and die
 fastest. Torsion, whose two edges move in opposite directions, is a
-lateral quadrupole (strength πb⁴k/128 per metre: an estimate).
+lateral quadrupole (strength πb⁴k_⊥/128 per metre: an estimate, up to the same
+two faces' plane waves).
 
-| key | T₆₀ alone: mode 1 | mode 2 | mode 3 |
-|---|---|---|---|
-| F3 | 63 s | 15.3 s | 5.0 s |
-| C4 | 55 s | 11.5 s | 2.3 s |
-| A4 | 38 s | 6.7 s | 0.94 s |
-| F5 | 26 s | 3.4 s | 0.52 s |
-| F6 | 13 s | 1.2 s | 0.26 s |
+| key | T₆₀ alone: mode 1 | mode 2 | mode 3 | torsion 1 |
+|---|---|---|---|---|
+| F3 | 63 s | 15.2 s | 3.2 s | 9.9 s |
+| C4 | 55 s | 11.1 s | 0.78 s | 8.3 s |
+| A4 | 38 s | 5.1 s | 0.33 s | 6.1 s |
+| F5 | 26 s | 1.5 s | 0.32 s | 4.5 s |
+| F6 | 13 s | 0.39 s | 0.29 s | 2.8 s |
 
 ### 4. The resonator: a stopped tube
 
-Under each bar hangs a tube closed at the bottom, its bore graded from
-76 mm (F3) to 42 mm (F6). Its first mode is a quarter wave: a pressure node
+Under each bar hangs a tube closed at the bottom, its bore 5 % wider than
+the bar: 60 mm at F3 to 40 mm at F6 (real tubes are slightly wider than their
+bars; the Vienna Symphonic Library gives them as 5–6 cm across). Its first mode is a quarter wave: a pressure node
 at the open mouth, an antinode at the closed end. Lumped at the mouth, in
 terms of the volume X pushed out of it,
 
@@ -187,33 +222,44 @@ which see half of each on average over 2πa_t·ℓ_e:
   πd·2a_t;
 * the disc's two faces, 2c_d·πa_t², take the flow edge-on when open. As
   the disc turns, the same volume squeezes through the open share s of
-  the mouth, so its loss grows as 1/s² (with c_d = 0.7, ten times more
-  when face-on);
+  the mouth, so its loss grows as 1/s² (with c_d = 0.4, nearly three times
+  more when face-on; with 0.7, eleven);
 * the bottom plug, πa_t², sits at the pressure antinode: thermal only.
 
-Open, the fittings add 14 % to the walls' loss at F3 and 91 % with the disc
-face-on (tested). The bass tubes are sharp resonators and the treble ones
-broad: σ = 6.2 s⁻¹ at F3 (Q ≈ 88), 32 s⁻¹ at A4 (Q ≈ 43), 410 s⁻¹ at F6
-(Q ≈ 11), where (ka)² = 0.29 and the mouth radiates almost as well as it
+Open, the fittings add 9 % to the walls' loss at F3 and 15 % with the disc
+face-on; with discs of 0.7, 11 and 71 % (tested). The bass tubes are sharp resonators and the treble ones
+broad: σ = 6.2 s⁻¹ at F3 (Q ≈ 88), 27 s⁻¹ at A4 (Q ≈ 51), 370 s⁻¹ at F6
+(Q ≈ 12), where (ka)² = 0.26 and the mouth radiates almost as well as it
 can.
 
 The tube is cut so that, with the bar in place and the disc open, it is
 tuned to the bar at 20 °C (**Tube tuning** offsets it). At the default
-30 mm gap that makes it 45.2 cm long at F3, 29.5 cm at C4, 16.9 cm at A4
-and 4.5 cm at F6.
+36 mm gap that makes it 46.2 cm long at F3, 30.1 cm at C4, 17.2 cm at A4
+and 4.6 cm at F6.
 
 ### 5. Bar and tube: two oscillators sharing the air in the gap
 
 The bar's mode 1 (unit modal mass, coordinate q, shape w₁) pushes the air
 under its middle towards the mouth: S_b = ∫ w₁ dA over the part of the bar
 above it is the volume per unit q. That air either goes into the tube or
-escapes sideways through the gap, so the escaping volume is X − S_b q. The
-escaping air has an inertance of its own, radial flow out of a slot of
-height g,
+escapes sideways through the gap g, so the escaping volume is X − S_b q. The
+escaping air has an inertance of its own, for a bar b wide and L long
 
-  m_g = ρ₀ ln(1 + R_b/g) / 2πg,   R_b = min(b/2, a_t),
+  m_g = 2ρ₀ ln(1 + 0.6 b/g) / π²a_t (1 + 11 g²/L²).
 
-and the system's energies are
+Close to the bar the air leaves through a slot along the tube's thin lip,
+2πa_t long, and a slot's inertance grows only as the logarithm of its
+narrowness: conformal mapping of a wall that ends just under a plate gives
+(4/π) ln(1/g) for a metre of it, which is the 2/π²a_t above. (Only a tube with
+a broad flange would trap the air so that m_g grew as 1/g.) Further away the
+tube's breath has spread out by the time it reaches the bar, over a length
+along which mode 1 changes sign, so its push falls off faster than the flow
+does. The 0.6 and the 11 are fitted to the flow itself, Laplace's equation solved round
+the whole bar and tube with vortex rings on every wall (`test/tube-gap.mjs`). The law
+follows the solution within 14 % from F3 to F6 over the whole of the knob
+(tested on three bars, at 6, 20 and 70 mm).
+
+The system's energies are
 
   T = ½ q̇² + ½ (m_a + m_c) Ẋ² + ½ m_g (Ẋ − S_b q̇)²,   V = ½ ω_b² q² + ½ K_a X²
 
@@ -232,38 +278,57 @@ regimes (C4, tube tuned):
 
 | gap | κ | the coupled pair | T₆₀ |
 |---|---|---|---|
-| 6 mm | 0.044 | 255.9 and 267.3 Hz: split, energy beats at 11.4 Hz | 2.4, 2.0 s |
-| 10 mm | 0.023 | 258.7 and 264.5 Hz | 1.7, 1.5 s |
-| 20 mm | 0.008 | 261.0 and 262.2 Hz | 1.4, 1.2 s |
-| 30 mm | 0.0041 | both at 261.6 Hz: one bar-like, one tube-like | 5.5, 0.7 s |
-| 50 mm | 0.0017 | both at 261.6 Hz | 23.6, 0.6 s |
+| 5 mm | 0.0108 | 260.4 and 262.8 Hz: split, energy swings at 2.4 Hz | 1.5, 1.3 s |
+| 10 mm | 0.0078 | 261.0 and 262.2 Hz | 1.4, 1.3 s |
+| 20 mm | 0.0051 | both at 261.6 Hz: one bar-like, one tube-like | 3.1, 0.8 s |
+| 36 mm | 0.0032 | both at 261.6 Hz | 8.8, 0.7 s |
+| 80 mm | 0.0012 | both at 261.6 Hz | 33, 0.6 s |
 
-Between 20 and 30 mm the pair passes an exceptional point, where κω₀
-equals the difference of the two damping rates. Closer, bar and tube
-share their energy and both die in about a second. Further, the tube can
+Near 13 mm the pair passes an exceptional point, where κω₀
+equals the difference of the two damping rates (near 16 mm at F3 and 8 mm at
+A4; from F5 up the tubes lose too much for any gap here
+to reach it). Closer, bar and tube
+share their energy and both die in a second and a half: at 5 mm C4's bar gives up half its
+energy and has back what the tube hasn't spent 0.4 s after the stroke, and the note, all but gone,
+returns 18 dB down. Bringing the tube nearer still would change little, since κ grows
+so slowly. Further, the tube can
 take energy only as fast as it radiates it, a slow leak of
 (κω₀)²/4σ_t: the bar rings for seconds and the tube sings along at its
-pitch. The default, 30 mm, sits just on the leaky side: κ = 0.0047 at F3,
-0.0037 at A4, 0.0030 at F6, and the bar's ring falls from 63 s to 4.7 s at
-F3, from 38 s to 6.7 s at A4 and from 13 s to 7.3 s at F6. (On this side a
-lossier tube drains the bar more slowly: the fittings' losses lengthened
-F3's ring from 4.1 s.)
+pitch. The default, 36 mm, sits on the leaky side: κ = 0.0030–0.0034 from F3
+to F6, and the bar's ring falls from 63 s to 11 s at
+F3, from 38 s to 7.1 s at A4 and from 13 s to 6.8 s at F6. (On this side a
+lossier tube drains the bar more slowly: the fittings' losses lengthen
+F3's ring from 10.2 s.)
+
+Rossing measured a real vibraphone's decay times, and the bore and the gap here
+are chosen to come near them (tested to 20 %):
+
+| T₆₀ | Rossing | here |
+|---|---|---|
+| A3, tube open | 9 s | 9.8 s |
+| A5, tube open | 8 s | 6.9 s |
+| A3, no tube | 40 s | 60 s |
+| A5, disc closed | 24 s | 19 s |
+
+The bar alone rings half as long again at A3 as his did, and a little
+shorter at A5, as if his bars lost less to their metal and more to what held them.
 
 The tube is what you hear of the fundamental. In the far field the bar,
 the escaping air and the tube's mouth add up to a monopole of volume
 velocity Ẋ alone (the bar's two faces cancel, as above). So the tube makes
-the fundamental 34 dB louder at F3 (12 dB at F6), and **rounder**: the
-radiated fundamental swells for 0.35 s at F3 (55 ms at F5) while the tube
+the fundamental 25 dB louder from F3 to F4 (9 dB at F6), and **rounder**: the
+radiated fundamental swells for 0.45 s at F3 (70 ms at F5) while the tube
 fills, where the bar alone peaks at once. The tests check all three: the
-engine's split against the damped quartic (to 0.1 Hz at F3 and C4 with the
-tube 6 mm away), the energy beating at 1/Δf (to 3 %), and the tube making
+engine's pair against the damped quartic (each mode's pitch to 0.05 Hz and its
+decay to 3 %, at F3, C4 and F4 with the
+tube 5 mm away), the energy back in the bar every 1/Δf (to 3 %), and the tube making
 the fundamental louder, swelling and the bar's ring shorter.
 
 ### 6. The motor and the discs
 
 A shaft runs along each row of tubes, through their mouths, with a
 butterfly disc in each. The disc covers c_d of the mouth when face-on
-(**Disc size**, 0.7 by default: a disc 84 % of the bore's diameter), so at
+(**Disc size**, 0.4 by default: a disc 63 % of the bore's diameter), so at
 angle θ (0 = edge-on) the mouth is open by
 
   s(θ) = 1 − c_d |sin θ|,
@@ -271,14 +336,16 @@ angle θ (0 = edge-on) the mouth is open by
 twice open per turn. The flow squeezing past a disc adds end correction:
 an inertance m_c = ρ₀ℓ_v(1/s − 1)/S with ℓ_v = a_t/4 (an estimate: the
 disc's thickness plus the end corrections of the gaps around it). That
-does two things: it weakens the coupling (κ falls by 4–13 %), and, more,
-it flattens the tube (by 72 ¢ at F3, 134 ¢ at A4, 276 ¢ at F6 with the
-disc closed), out of the band in which it can follow its bar. The
+does two things: it weakens the coupling (κ falls by 1–5 %, or 3–14 % with
+discs of 0.7), and, more, it flattens the tube (by 17 ¢ at F3, 35 ¢ at A4 and
+84 ¢ at F6 with the disc closed; 58, 118 and 264 ¢ with discs of 0.7), out of the band in which it can follow its bar. The
 fundamental's loudness then pulses at
 
   f_trem = (shaft revolutions per second) × 2 openings per turn,
 
 which the tests measure from the output's envelope, at three speeds, to 1 %.
+The partials above the fundamental, which the tube doesn't take up, hold steady
+(tested).
 The **Shaft speed** runs from 0.5 to 6 rev/s, a 1–12 Hz tremolo, and the
 shaft spins up and down with a 0.35 s time constant. Stopped, it parks
 (a critically damped 1.2 Hz servo) with the naturals' discs open or
@@ -287,22 +354,24 @@ up to 180° behind; **Disc phase step** sets each disc further round its
 shaft than its neighbour's. Two neighbouring naturals with the discs
 45° apart pulse a quarter of a cycle apart, 1/16 s at 2 rev/s (tested).
 
-At the default 4.5 Hz the level pulses by about 15 dB at F3, 19 dB at A4,
-15 dB at C5 and 7 dB at F6 (averaged over many cycles), deeper with
-bigger discs. Because the tube is a resonator being detuned and retuned,
-the phase of its sound swings as well as its level: a frequency
-modulation. In the loud half of each pulse it is about 3 ¢ rms at F6,
-13 ¢ at C5 and 27 ¢ at C4; in the bass, where the tubes are sharpest, it
-reaches 35 ¢. From the middle up the tremolo is mostly amplitude; at the
-bottom it is partly a vibrato.
+At the default 4.5 Hz the fundamental pulses by about 7 dB at A4 and C5, close
+to the one recording we know the figures of: at 440 Hz and about 4 pulses a
+second, Rossing's level swings by about 6 dB. It pulses less at either end, by
+3 dB at C4 and 1 to 2 at A3 and F6, and at F3 hardly at all: a disc this size
+does not flatten the bass tubes out of their bars' reach. **Disc size** is the
+depth: at 0.7 the same notes pulse by 19 dB at A4, 14 at C5, 24 at C4, 27 at
+A3, 8 at F3 and 6 at F6 (averaged over many cycles), and slowed to 1.6 Hz F3
+pulses by more than 30, since its tube is too sharp to follow the disc any
+faster. Because the tube is a resonator being detuned and retuned, the phase
+of its sound swings as well as its level: a frequency modulation. In the loud
+half of each pulse it is about 6 to 7 ¢ rms at A4 and C5, and less either side
+(with discs of 0.7, 12 to 17 ¢ from A3 to C5). The tremolo is mostly
+amplitude; with big discs it is, at the bottom, partly a vibrato.
 
 The motor also lengthens the notes. A tube drains its bar only while its
 disc is near open, so with the motor at 2.5 rev/s a C4 loses energy at
-2.8 dB/s, against 6.2 dB/s with the discs open, 1.3 dB/s with them closed
-and 1.2 dB/s with no tubes at all.
-The fittings' losses (section 4), heaviest as a disc closes, changed these
-figures and the tremolo's above by under 10 % (under 1 dB of pulse and
-2 ¢ of wobble).
+3.2 dB/s, against 7.0 dB/s with the discs open, 2.1 dB/s with them closed
+and 1.1 dB/s with no tubes at all.
 
 ### 7. The mallet
 
@@ -335,7 +404,7 @@ end, unless the pedal is down. It adds σ_d (w_n(x_d)/w₁(x_d))² to mode n,
 with σ_d = 6.91/T₆₀ from the **Damper felt** knob (0.3 s). A held key keeps
 the felt off its own bar, as if the player held it there, so key-up damps
 a bar only while the pedal is up; Space or CC64 lifts the felt off all of
-them, and **Pedal held down** never lets it land. It lands over 8 ms.
+them. It lands over 8 ms.
 
 **Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to
 127), the felts can rest part way, and a note dies away slowly under them
@@ -360,9 +429,10 @@ every tube about 50 ¢ flat of its bar: quieter, longer notes.
 
 Pressure at the listener ∝ the tube's volume acceleration Ẍ plus, for each
 bar mode, q̈_n k_n√J_n/2: the monopole that radiates the same power as the
-bar's own motion, the strip's dipole rolled off as in section 3. It is
+bar's own motion (section 3). It is
 panned by the bar's place along the frame (low notes left). A single forte
-note peaks at 0.27–0.32 across the keyboard.
+note peaks at 0.19–0.36, highest in the bass, where the bar's own upper
+partials ring loudest at the start.
 
 ### 10. The engine
 
@@ -386,15 +456,11 @@ note peaks at 0.27–0.32 across the keyboard.
   and sent with each note, a key at a time ahead of use, so the audio
   thread never solves a bar.
 * **In C++**: the engine and model are C++ (`native/instruments/vibraphone`),
-  run as WebAssembly on this page and as plugins (CLAP, VST3, AU and a
-  standalone app), where CC64 is the damper pedal and the mod wheel the
-  shaft speed. The page builds each bar with the WebAssembly model and sends
-  it with the note; a plugin builds every bar on a worker thread as soon as
-  the undercut knob settles, and a note whose bar isn't ready yet waits a
-  few milliseconds for it. It was ported from the first, JavaScript version,
-  and played what that played to within 10⁻⁷ of the peak (float32 output
-  rounding). Ten bars take about 2 % of a core; a bar's modes take 2–7 ms
-  to build.
+  run as WebAssembly on this page. The page builds each bar with the
+  WebAssembly model and sends it with the note. It was ported from the first,
+  JavaScript version, and played what that played to within 10⁻⁷ of the peak
+  (float32 output rounding). Ten bars take about 2 % of a core; a bar's modes
+  take 2–7 ms to build.
 
 ## What to listen for
 
@@ -407,15 +473,15 @@ note peaks at 0.27–0.32 across the keyboard.
    open, then the motor starts (2.5 rev/s): the shaft spins up and a 5 Hz
    pulse appears.
 3. **03-with-resonators-then-without**: the same phrase, then with the
-   tubes taken away: thin, glassy and quiet, the fundamental 30 dB down
+   tubes taken away: thin, glassy and quiet, the fundamental 20–25 dB down
    and the upper partials left on their own.
 4. **04-tuned-bars-then-plain-bars**: F4–A4–C5–F5 struck near the end, so
    the upper modes speak, on tuned bars (partials at two octaves and three
    octaves and a third) and then on plain bars (2.76 and 5.40 × f₁): a
    clangy, out-of-tune halo.
-5. **05-tube-close-bar-and-tube-beat**: F3 with its tube at 30 mm, then
-   pressed to 6 mm: the pair splits by 8.8 Hz and the note throbs as bar and
-   tube hand the energy back and forth.
+5. **05-tube-far-then-pressed-close**: F3 with its tube at 36 mm, then
+   pressed to 5 mm: louder at once, the pair 1.6 Hz apart, so that the note dies away
+   and comes back, fainter, as bar and tube hand the energy over and back.
 6. **06-discs-aligned-then-twisted**: a G chord with every disc aligned,
    pulsing as one; then with the discs 40° apart along the shaft and the
    accidentals' shaft 90° behind: the pulse ripples through the chord.
@@ -430,7 +496,7 @@ On the page, the **bar** view draws the struck bar to scale with its
 undercut, the cords, the mallet and the damper, and its first three modes
 moving with their live amplitudes. The **resonator** view shows the tube's
 standing wave and its disc turning, how κ and the tube's pitch change over
-one turn, and the energy in bar and tube: watch it trade back and forth
+one turn, and the energy in bar and tube: watch it go over and come back
 with the *Tubes pressed close* preset, and pulse with the motor on. The
 **spectrum** marks the model's lines, and the **mode table** lists each
 mode's frequency, its ratio, a plain bar's ratio, its T₆₀ alone and how
@@ -448,7 +514,7 @@ vibraphone/src/vibraphone-main.js         page wiring and views
 vibraphone/src/vibraphone-wasm.js         the C++ engine and model as WebAssembly (vibraphone/wasm/vibraphone.wasm)
 native/instruments/vibraphone/            the physics in C++: FEM (bar), bars, losses, radiation, tubes, coupling, discs,
                                           mallet (vibraphone-model), the engine, generated tables, reference
-test/vibraphone-tests.mjs                 node test/vibraphone-tests.mjs (28 tests, ~35 s, on the WebAssembly)
+test/vibraphone-tests.mjs                 node test/vibraphone-tests.mjs (35 tests, ~40 s, on the WebAssembly; the flow in the gap solved in test/tube-gap.mjs)
 tools/vibraphone-bars.mjs                 node tools/vibraphone-bars.mjs → vibraphone/src/bar-table.js and its C++ copy
 tools/render-vibraphone.mjs               node tools/render-vibraphone.mjs → examples/vibraphone/
 ```
@@ -456,7 +522,8 @@ tools/render-vibraphone.mjs               node tools/render-vibraphone.mjs → e
 ## Simplifications
 
 * **Dimensions are plausible, not measured.** The thickness, the widths, the
-  tube bores and the family of cut shapes (a flat centre with cosine sides,
+  tubes' bores and their gap (both chosen by Rossing's decay times, the bores
+  within what real ones are) and the family of cut shapes (a flat centre with cosine sides,
   its flat share set by a rule) are reasonable choices, not a Deagan's
   drawings. Real cuts are shaped by hand, and real top bars are often only
   tuned 1 : 4, which lets them be longer than the 14 cm here.
@@ -464,12 +531,17 @@ tools/render-vibraphone.mjs               node tools/render-vibraphone.mjs → e
   torsion, without warping or the bar's sideways bending and width modes;
   Roark's torsion constant is an approximation, best for thin sections.
 * **Losses are estimates.** η is a knob; the cords are linear dashpots of a
-  chosen strength; the bar's radiation treats it as a compact strip with a
-  roll-off, and its torsional radiation is a cruder estimate still.
+  chosen strength, spread evenly over the bar's width; the bar's radiation goes
+  from a line of dipoles to plane waves by a formula that is right at both ends
+  (section 3), and its torsional radiation is a cruder estimate.
 * **The tube is one lumped mode**, and only bar mode 1 couples to it. Its
   next modes (3 and 5 × f₁) are far from the bar's 4 and 10. The gap's
-  inertance is a radial-flow estimate that ignores the parts of the mouth
-  the bar does not cover. The fittings' losses (section 4) are linear
+  inertance is a fit to flat bars over a tube with no wall thickness. The real arch, its
+  middle g above the mouth, moves it by 7 % or less at the default gap and by
+  up to 37 % at F6 with the tube 5 mm away, where the ends of the cut hang over the lip; a
+  lip 2 mm thick adds 4 % at the default and a tenth at 5 mm. The solved flow loads the
+  tube itself by less than m_g (by a tenth of it at the default gap, by
+  half very close), so the model's tubes are cut about 1 cm too short at that gap. The fittings' losses (section 4) are linear
   boundary layers scaled from the walls, with an estimated shaft; a plug
   that leaks, a seam, or the tube's own wall vibrating would add more, so
   the bass tubes may still be sharper resonators than real ones.
@@ -543,6 +615,10 @@ quietest older bars fade sooner.
 - J. Petrolito & K. A. Legge (1997). "Optimal undercuts for the tuning of
   percussive beams." *J. Acoust. Soc. Am.* 102(4), 2432–2437.
   [doi:10.1121/1.419625](https://doi.org/10.1121/1.419625).
+- T. D. Rossing (1982). "Acoustics of bar percussion instruments."
+  *Percussive Notes, Research Edition* 19(3); the vibraphone, 14–15. Decay
+  times of its bars with their tubes open, shut and away, and the level of a
+  note with the motor on.
 - N. H. Fletcher & T. D. Rossing (1998). "Mallet percussion
   instruments." In *The Physics of Musical Instruments*, 2nd edn,
   623–648. Springer, New York.
@@ -650,6 +726,14 @@ quietest older bars fade sooner.
   interpolation.
 * W. C. Young and R. G. Budynas, *Roark's Formulas for Stress and Strain*,
   7th ed., McGraw-Hill (2002): the torsion constant of a rectangle.
+* L. D. Landau and E. M. Lifshitz, *Fluid Mechanics*, 2nd ed., Pergamon (1987),
+  §11: the dipole of a body moving through a fluid, its own volume and its added
+  mass.
+* [Vibraphone](https://www.vsl.co.at/academy/percussion/vibraphone), Vienna
+  Symphonic Library Academy (tubes 5–6 cm across over bars 3.9–5.7 cm wide), and
+  [Vibraphone](https://en.wikipedia.org/wiki/Vibraphone), Wikipedia (holes
+  drilled through the bars' width for the cord; tubes slightly wider than their
+  bars).
 * C. Zener, "Internal friction in solids II: general theory of
   thermoelastic internal friction", *Phys. Rev.* 53, 90 (1938).
 * H. Levine and J. Schwinger, "On the radiation of sound from an

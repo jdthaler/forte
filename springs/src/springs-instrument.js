@@ -14,6 +14,16 @@ export const INSTRUMENT = {
   id: 'springs',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Two springs per key',
+    'Spring harp: long, even, gently struck',
+    'Small stiff coils: a singing bell',
+    'One spring: bare echoes',
+    'Three springs cut apart: a tank’s wash',
+    'Hammond’s oil bath',
+    'Slinky: falling whistles',
+    'Ray gun: two Slinkys and a hard tap',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C7
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine
@@ -23,7 +33,9 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a sustainer on the spring holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how fast the damper grips the springs', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  faders: ['damper', 'spread', 'bead', 'oil', 'hand'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
+  main: ['family', 'springs', 'coil', 'hand', 'mallet'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['spread', 'wire', 'endLoss', 'eta', 'damper', 'bead'], // those Basic adds
+  faders: ['damper', 'spread', 'bead', 'endLoss', 'hand'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/springs), built as WebAssembly. The page
   // builds each key's springs with its WebAssembly model and sends them with the note (noteData)
   wasm: { name: 'SpringWasmEngine', module: new URL('./springs-wasm.js', import.meta.url).href, binary: new URL('../wasm/springs.wasm', import.meta.url).href },

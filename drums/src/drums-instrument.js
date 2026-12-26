@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'drums',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Timpani, felt mallets',
+    'Loose heads for sliding: a wide pedal',
+    'Dayan: Na (rim, finger on the syahi edge)',
+    'Bayan: Ge (press for the swoop)',
+    'Tabla tarang: a melody on tuned dayans',
+    'Kick drum: dead centre, all thump',
+    'Timpani without its kettle',
+    'Timpani in a vacuum (bare Bessel ratios)',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: holds the hand off released heads (when they don't ring anyway)
@@ -21,6 +31,8 @@ export const INSTRUMENT = {
   mpe: { bend: 12, slide: true },
   aftertouch: 'pressed firmly, the heel goes into the head: the pitch rises', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the hand damping the head: a slow lift lets it ring on, a fast one stops it (with the heads let ring, only a fast lift brings the hand down)', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['drum', 'beater', 'size', 'strike', 'stays'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['rest', 'restAt', 'head', 'air', 'mic', 'push', 'pedal'], // those Basic adds
   faders: ['air', 'mic', 'push', 'restAt', 'strike'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/drums), built as WebAssembly
   wasm: { name: 'DrumWasmEngine', module: new URL('./drums-wasm.js', import.meta.url).href, binary: new URL('../wasm/drums.wasm', import.meta.url).href },

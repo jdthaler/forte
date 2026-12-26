@@ -1,23 +1,12 @@
 name: release-plugins
 
-# Publishes the plugins as a GitHub Release (docs/PLUGINS.md, step 5), which the front page and
-# each instrument's How it works download from (releases/latest/download/<archive>). It builds
-# nothing: it takes the archives that a green `native` run on live built and validated (its
-# release-<preset> artifacts), and creates the tag itself, since sessions can't push tags.
-#
-# It runs by itself after every green `native` run on live, and publishes only when what the
-# plugins are built from changed since the latest release (tools/plugin-release.mjs --manifest:
-# each instrument's version, Forte's and the native/ tree; the plugins carry the pages and
-# shared/ for their windows' views), so a new port reaches the downloads when
-# main is released to live (CLAUDE.md). The site is live by then: its downloads say which
-# release they are until this one is out (shared/plugins.js). It can also be started from the Actions tab on live,
-# which always publishes.
+# Publishes the plugins as a GitHub Release (docs/PLUGINS.md, step 5). The plugins and the Forte
+# app are stashed (docs/ROADMAP.md), so it runs only by hand: start `native` on live from the
+# Actions tab first, and when it is green start this one on live too. It builds nothing: it takes
+# the archives that run built and validated (its release-<preset> artifacts), and creates the tag
+# itself, since sessions can't push tags. No page links the releases while the plugins are stashed.
 
 on:
-  workflow_run:
-    workflows: [native]
-    types: [completed]
-    branches: [live]
   workflow_dispatch:
     inputs:
       tag:
@@ -34,13 +23,10 @@ concurrency:
 
 jobs:
   release:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,24 +36,17 @@ jobs:
           node-version: 22
 
       - name: Release from live only
-        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/live'
+        if: github.ref != 'refs/heads/live'
         run: |
           echo "::error::Start this workflow on live (it releases what live's native run built)."
           exit 1
 
-      - name: Anything new since the latest release?
+      - name: What the release holds
         run: |
           node tools/plugin-release.mjs --manifest > manifest.txt
           cat manifest.txt
-          if [ "${{ github.event_name }}" = workflow_run ] &&
-             gh release download --pattern manifest.txt --output latest-manifest.txt 2>/dev/null &&
-             cmp -s manifest.txt latest-manifest.txt; then
-            echo "::notice::The latest release already has these plugins; nothing to publish."
-            echo "SKIP=1" >> "$GITHUB_ENV"
-          fi
 
       - name: The tag is new
-        if: env.SKIP != '1'
         env:
           INPUT_TAG: ${{ inputs.tag }}
         run: |
@@ -87,15 +66,11 @@ jobs:
           echo "TAG=$tag" >> "$GITHUB_ENV"
 
       - name: The archives from the native run
-        if: env.SKIP != '1'
         run: |
-          run="${{ github.event.workflow_run.id }}"
+          run=$(gh run list --workflow native.yml --branch live --commit "$SHA" --event workflow_dispatch --status success \
+                  --json databaseId --jq '.[0].databaseId')
           if [ -z "$run" ]; then
-            run=$(gh run list --workflow native.yml --branch live --commit "$SHA" --event push --status success \
-                    --json databaseId --jq '.[0].databaseId')
-          fi
-          if [ -z "$run" ]; then
-            echo "::error::No successful native run for $SHA on live yet. Wait for it to finish green, then start this again."
+            echo "::error::No successful native run started by hand for $SHA on live. Start native on live from the Actions tab, wait for it to finish green, then start this again."
             exit 1
           fi
           echo "native run $run"
@@ -107,7 +82,6 @@ jobs:
           done
 
       - name: Release
-        if: env.SKIP != '1'
         run: |
           node tools/plugin-release.mjs > notes.md
           cp manifest.txt dist/

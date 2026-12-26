@@ -1,17 +1,18 @@
 # Breit-Wigner Keyboard
 
 Every key is one unstable particle, the plainest resonance there is. It has a **mass**, which is
-the note, and a **width** Γ, and nothing else. Struck, its amplitude turns at its mass and dies at
+the note, and a **width** Γ, and, as the page opens, nothing else. Struck, its amplitude turns at its mass and dies at
 half its width, so the note is a single decaying sine, and the spectrum of that sound is the
 **Breit–Wigner line**: a peak at the mass, Γ wide at half its height.
 
 Width times lifetime is ħ. That one relation is the whole instrument: a wide line is a short note
 and a narrow line a long one. The presets are real resonances, placed on the keyboard by their
-width over their mass. A ρ meson, 19 % wide, is gone in less than one turn: a thud with hardly a
-pitch. A Z boson, 2.7 %, is a knock on wood. A φ, 0.42 %, is a soft mallet. A J/ψ, 30 parts per
-million wide, is a needle that rings for minutes.
+width over their mass. A ρ meson, 19 % wide, lives for less than one turn and is 60 dB down in
+twelve: a thud with hardly a pitch. A Z boson, 2.7 %, is a knock on wood. A φ, 0.42 %, is a soft
+mallet. A J/ψ, 30 parts per million wide, is a needle that rings for minutes.
 
-Nothing else is added, and nothing is sampled. There is no hammer, no body, no second partial:
+Nothing else is added, and nothing is sampled. There is no hammer, no body, and no second partial
+unless you turn on the note's **heavier state** (section 3):
 one complex number for each key, turned and shrunk once a sample. What shapes the notes is what
 shapes a particle's decay. Letting a key go opens a second **decay channel** (partial widths
 add), pitch bend is a **boost** (the state's energy rises and time dilation stretches its life),
@@ -29,6 +30,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/breitwigner
 | `Space` | keep the key-up channel shut: the states live out their own lifetimes |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = the width** (from the width set up to a ρ meson's); **pitch bend up = a boost** (to γ = 1.12); aftertouch keeps making the state (production: the note holds as strong as the press); release velocity sets how wide the key-up channel opens; MPE: each note's own boost (two octaves, γ = 4), its own width by slide (CC74) and its own press |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| φ meson: 0.42 % wide, a soft mallet | a particle's mass is the pitch and its lifetime the ring: a φ meson is a soft mallet |
+| ρ meson: 19 % wide, a thud with hardly a pitch | a ρ meson barely exists: a thud with hardly a pitch |
+| J/ψ: 30 ppm, a needle that rings for minutes | a J/ψ lives far longer: it rings for minutes |
+| Higgs boson: 24 ppm, swelling in | a Higgs boson: a long ring that swells in |
+| Υ(1S), 5.7 ppm: two strikes add or cancel | with the pedal down, strike one key again and again: the strokes add or cancel |
+| Sine vibraphone: rings, and stops with the key | a middling width that stops with the key: easy to play |
+| Bowed: swells while held, then sighs | fed while you hold it: it swells, then sighs |
+| Sargent's rule, Γ ∝ M⁵: ringing bass, ticking top | the rule that heavier particles die sooner: a ringing bass and a ticking treble |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. An unstable state
@@ -41,6 +59,11 @@ with a **complex** energy, E = M − iΓ/2 (Gamow, 1928, for a nucleus about to 
 Its size squared is the chance that the state is still there, and it falls exponentially:
 
   |ψ(t)|² = e^(−t/τ),  τ = ħ / Γ
+
+Here the state is made with an amplitude of 1. A key makes it with its velocity v (and a second
+strike or a press can make more), so the |ψ|² that the views draw starts at v². It is how much of
+the state is left, as in a crowd of such particles; the chance that one of them has lived to the
+time t is |ψ(t)|²/|ψ(0)|², which falls by the same law.
 
 The state has no memory: in every moment the same share of what is left decays. Weisskopf and
 Wigner (1930) derived this law, and the line that goes with it, for an excited atom.
@@ -102,6 +125,26 @@ can resolve and found from how often the boson is made off its mass. The ρ and 
 wide that their "mass" and "width" depend on how the line is parametrised; the table has the
 Particle Data Group's Breit–Wigner values, and the ρ's pole lies near 763 − 73i MeV.
 
+**Heavier state ψ(2S)** (off at first) gives each key a second resonance. A charm quark and its
+antiquark bind into a ladder of states, as an electron and a proton do in hydrogen. The J/ψ is the
+lowest that a collision of an electron and a positron makes, and the ψ(2S) is the next:
+
+| | M | Γ | width to e⁺e⁻ | over the J/ψ |
+|---|---|---|---|---|
+| J/ψ | 3096.90 MeV | 92.6 keV | 5.53 keV | |
+| ψ(2S) | 3686.10 MeV | 293 keV | 2.33 keV | 1.190 in mass (301.5 cents), 2.66 in Γ/M |
+
+The key's note stands for the J/ψ, at whatever width is set, and its heavier state keeps those
+ratios to it. A strike makes both at once, each as strongly as a collision does: the area under a
+state's line in e⁺e⁻ collisions goes as Γee/M², so its amplitude goes as √Γee/M, 5.3 dB less for
+the ψ(2S). Two tones a minor third apart, the upper dying about three times as fast (their widths
+in hertz are 3.16 to 1), are what makes a bell's sound: its hum notes include a minor third too.
+
+There is only one source, and it is tuned to the note. A short one carries all energies and makes
+both states; one that lasts T carries energies only about 1/T wide, so a long Formation time makes
+the heavier state hardly at all, and neither does a press. On A4 the two are 84 Hz apart, and a
+source 100 ms long makes the ψ(2S) some 30 dB weaker than a strike does (tested).
+
 ### 4. From key to key
 
 How should the width change with the mass? **Width grows as Mⁿ** sets it, about A4:
@@ -150,8 +193,10 @@ keyboard uses this for the player's hands:
   T is Press production (1 by default) times how hard the key is pressed past half way,
   times the amplitude a key at full velocity makes: how hard the key was struck sets the attack
   alone, and the press the level the note holds at. A light press holds the note lower, never
-  dying faster than it would alone. The state turns at its own mass throughout, and let go of,
-  it decays at its own width again (tested: |ψ| against this law within 2 %).
+  dying faster than it would alone. A note that has already died away comes back while its key is
+  down: a beam needs nothing left to start from (ψ₀ = 0 in the law above). The state turns at its
+  own mass throughout, and let go of, it decays at its own width again (tested: |ψ| against this
+  law within 2 %).
 
 ### 6. Formed, not struck
 
@@ -226,11 +271,15 @@ sample
 which is again the exact solution over the sample for a source turning with the state: every
 sample matches section 6's closed form, held and let go, within the same two parts in ten
 million (tested). A key struck again while its source runs starts a new one; what the first had
-made still rings, and a press keeps making the state once its source has stopped (up to Press
-production times a full velocity's amplitude). A width that changes (the mod wheel, a slide, a channel
-opening), a press and a boost move the multiplier, gliding in 20 ms; the
-number itself is never touched, so nothing clicks. A state is dropped when it is 100 dB under
-a full one. All 128 keys can ring at once, and none is ever stolen.
+made still rings. A press is such a source too, kept in step with what is there, once the key's own
+has stopped.
+
+A width that changes (the mod wheel, a slide) and a boost glide in 20 ms, and a press in 10. The
+key-up channel opens at once, which leaves a corner in the wave. Far above the note it has at most
+(Γ₂/2M)² of the power of a strike's: on C2, 27 dB under it at 6 Hz, and less on higher keys
+(tested). At 500 Hz a low note ends as sharply as it begins. A state is dropped when it is 100 dB
+under a full one; while its key is still down, a press makes it again. All 128 keys can ring at
+once, and none is ever stolen.
 
 ## What to listen for
 
@@ -278,7 +327,9 @@ tools/render-breitwigner.mjs                       the demos
   ρ's grows with the pions' momentum, cubed), so its line is skewed and its mass depends on
   the form chosen. The ρ and Δ presets take one number, Γ/M, and make a plain line of it.
 * **One state at a time.** There is no interference between a resonance and a background or
-  a neighbour (the ρ–ω mixing that notches the real ρ line). A key makes its state at once
+  a neighbour (the ρ–ω mixing that notches the real ρ line). The heavier state only adds to the
+  note, and the four charmonium states above it that e⁺e⁻ also makes, 10 to 15 dB weaker and far
+  wider, are left out. A key makes its state at once
   or with a source of its own (section 6), and a press keeps making it in step with itself.
   Two keys never interfere, being different states; only a key struck again does.
 * **A source exactly at the mass, switched on and off.** A Formation time's source and a
@@ -301,7 +352,7 @@ tools/render-breitwigner.mjs                       the demos
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims nothing here: a state is
+The Quality setting (behind CPU and Latency in the top bar) trims nothing here: a state is
 one multiplication a sample, and all 128 keys ringing at once cost less than a single voice of
 most instruments. High, Medium and Low sound the same (tested).
 

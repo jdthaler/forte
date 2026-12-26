@@ -1,0 +1,123 @@
+/* sky.css — the Phenomena theme: lines of light on a dark sky, and no hardware, for nobody ever
+   built a knob for a black hole. A theme changes what the page is made of, never where a control
+   sits or how it works; it is loaded last, after shared/layout.css (docs/INSTRUMENT_GUIDE.md,
+   "The themes"). Its lettering is the system's own, in its light weight. */
+/* --light: a line lit in the instrument's colour; --hair: one barely there; --glow: a star's halo */
+body[data-theme] {
+  --thin: system-ui, -apple-system, "Segoe UI", sans-serif; --engrave: var(--thin);
+  --light: color-mix(in srgb, var(--accent) 55%, #fff); --hair: color-mix(in srgb, var(--accent) 34%, transparent); --glow: color-mix(in srgb, var(--accent) 55%, transparent);
+  --bg: #04050b; --panel: #0b0e1d; --card: #0b0e1d; --line: rgb(170 180 225 / 0.22); --text: #edf0ff; --muted: #a3a9c6; --mark: #fff;
+  --sheet: linear-gradient(180deg, #12162b, #0b0e1d 120px); --sheet-solid: #0e1122; --sheet-muted: #a3a9c6; --sheet-press: rgb(170 180 225 / 0.12);
+  /* buttons: a word in a thin round outline */
+  --btn: transparent; --btn-hover: color-mix(in srgb, var(--accent) 12%, transparent); --btn-down: color-mix(in srgb, var(--accent) 20%, transparent);
+  --btn-ink: #ccd1ea; --btn-edge: color-mix(in srgb, var(--accent) 30%, transparent); --btn-shadow: none; --btn-down-shadow: none;
+  --cap-w: 12px; --tick-stop: rgb(190 200 240 / 0.8);
+  background: url(textures/stars.svg) 0 0 / 1440px 900px, radial-gradient(1100px 520px at 78% 12%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), radial-gradient(900px 600px at 12% 88%, rgb(60 110 190 / 0.13), transparent 70%), linear-gradient(180deg, #05060d, #080a16 55%, #05060d);
+}
+body[data-theme] .forte-edge { background-color: #05060d; }
+body[data-theme] > :is(header, footer), body[data-theme] .forte-bar, body[data-theme] #controls { background: none; border: 0; }
+:where(body[data-theme]) > footer { position: relative; } /* (stuck to the bottom on a phone) */
+body[data-theme] .forte-controls-bar::before, body[data-theme] > footer::before { content: ""; position: absolute; left: 3%; right: 3%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--hair) 20% 80%, transparent); }
+
+/* thin lettering */
+body[data-theme] .brand h1 { font-weight: 300; font-size: 20px; letter-spacing: 0.6px; }
+body[data-theme] .card-head h2 { font-weight: 400; letter-spacing: 0.3px; font-size: 13.5px; }
+body[data-theme] :where(#controls, .forte-perform) .param label { font-weight: 300; font-size: 14px; letter-spacing: 0.3px; }
+body[data-theme] .forte-main-set > h3 { font-weight: 400; letter-spacing: 0.3px; }
+body[data-theme] details.group > summary { font-weight: 400; font-size: 14px; letter-spacing: 0.3px; }
+body[data-theme] .forte-toggles-label { font-weight: 300; font-size: 13px; text-transform: none; letter-spacing: 0.4px; }
+body[data-theme] :where(#controls, .forte-perform) .param .val { color: var(--light); font-weight: 300; font-size: 14px; letter-spacing: 0.3px; }
+body[data-theme] .forte-perform .param .val { font-size: 13px; }
+
+/* the name and the buttons: words, a small light beside those that are on */
+body[data-theme] .forte-switch summary { border-color: transparent; background: none; box-shadow: none; }
+body[data-theme] .forte-switch summary:hover { background: var(--btn-hover); }
+body[data-theme] .forte-caret { border-left-color: transparent; box-shadow: none; opacity: 0.8; }
+body[data-theme] :is(.forte-about, .forte-fold, .forte-levels button, .forte-kbbar button:not(.forte-info)), body[data-theme] > header button { border-radius: 999px; font-weight: 400; }
+body[data-theme] .forte-about { border-color: transparent; }
+@media (min-width: 1250px) { body[data-theme] .forte-about { padding-left: 5px; } } /* (narrower, just its icon) */
+body[data-theme] .forte-load { border-color: transparent; }
+body[data-theme] .forte-readouts, body[data-theme] .forte-readouts > #latency { border-color: transparent; }
+body[data-theme] .forte-info { border-width: 1px; color: #8e95b6; font-weight: 400; }
+body[data-theme] .forte-split::before { height: 1px; background: var(--light); box-shadow: 0 0 8px var(--accent); }
+body[data-theme] .forte-toggles button { border-color: transparent; background: none; font-weight: 400; font-size: 12.5px; color: #a0a6c4; }
+body[data-theme] .forte-toggles button::before { width: 5px; height: 5px; background: none; box-shadow: 0 0 0 1px #6a7092; }
+body[data-theme] .forte-toggles button[aria-pressed="true"] { color: #fff; }
+body[data-theme] .forte-toggles button[aria-pressed="true"]::before { background: #fff; box-shadow: 0 0 4px 1px #fff, 0 0 12px 3px var(--accent); }
+
+/* a menu: a name over a line of light */
+body[data-theme] :is(select, .forte-presets select, select.forte-display) {
+  --under: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent)) no-repeat 0 100% / 100% 1px;
+  color: var(--light); text-shadow: 0 0 12px var(--glow); border: 0; border-radius: 0; font: 300 14px/1.3 var(--thin); letter-spacing: 0.3px; box-shadow: none; padding-left: 2px; padding-right: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9cdf0' stroke-width='1'/%3E%3C/svg%3E") no-repeat right 6px center / 10px 6px, var(--under);
+}
+body[data-theme] select:is(:hover, .forte-open) { --under: linear-gradient(var(--light), var(--light)) no-repeat 0 100% / 100% 1px; box-shadow: none; }
+body[data-theme] :is(.forte-presets select, select.forte-display):is(:active, :hover, .forte-open) { box-shadow: none; }
+body[data-theme] :is(.forte-presets select, select.forte-display) { font-size: 16.5px; }
+
+/* a slider: a line of light, and a star on it */
+body[data-theme] input[type=range] {
+  --range-h: 28px; --slot-h: 16px; --slot-r: 0; --slot-shadow: none;
+  --slot: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), var(--light)) 0 50% / var(--fill) 1.5px no-repeat, radial-gradient(closest-side, color-mix(in srgb, var(--accent) 42%, transparent), transparent) 0 50% / var(--fill) 12px no-repeat, linear-gradient(rgb(170 180 225 / 0.38), rgb(170 180 225 / 0.38)) 0 50% / 100% 1px no-repeat;
+  --cap-h: 12px; --cap-r: 50%; --cap-edge: 0; --cap: radial-gradient(circle, #fff 0 35%, var(--light) 60%); --cap-shadow: 0 0 6px 2px var(--light), 0 0 20px 7px color-mix(in srgb, var(--accent) 50%, transparent), 0 0 0 7px color-mix(in srgb, var(--accent) 10%, transparent);
+  --scale: radial-gradient(circle, rgb(190 200 240 / 0.55) 0 0.8px, transparent 1.2px) calc(var(--cap-w) / 2 - 1px) 100% / calc((100% - var(--cap-w) - 2px) / 10) 6px repeat-x;
+}
+body[data-theme] .forte-perform .param { border-color: transparent; background: none; padding: 0 6px; }
+body[data-theme] .forte-perform .param.check:has(input:checked) { border-color: var(--hair); border-radius: 999px; background: none; }
+/* a switch: a star that lights */
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox] { width: 18px; height: 18px; margin: 2px 4px 2px 2px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); background: none; box-shadow: none; }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]::after { width: 4px; height: 4px; margin: -2px; background: rgb(170 180 225 / 0.4); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked { transform: none; box-shadow: none; }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked::after { width: 6px; height: 6px; margin: -3px; background: #fff; box-shadow: 0 0 5px 2px var(--light), 0 0 16px 6px var(--accent); }
+
+/* a knob or a dial: an arc of light with a star at its value; a selector: a star at the place chosen */
+body[data-theme] .param[data-face]:not([data-face=lever]) .forte-info { background: none; }
+body[data-theme] :is(.forte-knob-cap, .forte-dial .forte-knob-cap, .forte-selector-knob) { background: none; box-shadow: none; }
+body[data-theme] :is(.forte-dial .forte-knob-cap, .forte-selector-knob)::before { display: none; }
+body[data-theme] .forte-knob:not(.forte-dial) .forte-knob-cap { inset: 0; }
+body[data-theme] .forte-knob::before { -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
+body[data-theme] :is(.forte-knob-mark, .forte-dial .forte-knob-mark) { width: 8px; height: 8px; margin-left: -4px; top: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px 1px var(--light), 0 0 14px 5px var(--glow); }
+body[data-theme] .forte-dial line { stroke: rgb(170 180 225 / 0.45); stroke-width: 1; }
+body[data-theme] .forte-dial line.lit { stroke: var(--light); }
+body[data-theme] .param[data-face=dial] .val { background: none; box-shadow: none; font: 300 13.5px/1.25 var(--thin); }
+body[data-theme] .forte-selector-knob { box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+body[data-theme] .forte-selector-knob::after { width: 8px; height: 8px; margin-left: -4px; top: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px 1px var(--light), 0 0 14px 5px var(--glow); }
+body[data-theme] .forte-selector-legend { font: 300 13px/1 var(--thin); color: #a0a6c4; }
+body[data-theme] .forte-selector-legend.on { color: #fff; }
+body[data-theme] .forte-selector > i { width: 3px; height: 3px; margin: -1.5px; background: #6a7092; }
+body[data-theme] .forte-selector > i.on { background: var(--light); }
+/* a toggle: a short line, its star at the end it is at */
+body[data-theme] .forte-toggle :is(.nut, .lamp) { display: none; }
+body[data-theme] .forte-toggle::before { content: ""; position: absolute; left: 50%; top: 18px; bottom: 18px; width: 1px; background: linear-gradient(180deg, transparent, var(--hair) 20% 80%, transparent); }
+body[data-theme] .forte-toggle .bat { background: none; box-shadow: none; }
+body[data-theme] .forte-toggle .bat::before { left: 50%; right: auto; top: 4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #c9cfee; opacity: 0.7; }
+body[data-theme] .param[data-face=toggle]:has(> input:checked) .bat::before { background: #fff; opacity: 1; box-shadow: 0 0 5px 1px var(--light), 0 0 14px 5px var(--glow); }
+body[data-theme] .param[data-face] .forte-toggle :is(.on-l, .off-l) { font: 300 11.5px/1 var(--thin); }
+body[data-theme] .forte-pedal-glyph path { fill: none; stroke: var(--light); stroke-width: 1; }
+body[data-theme] .forte-pedal.on .forte-pedal-glyph path { fill: var(--glow); }
+
+/* the views: no frames, their pictures straight on the sky */
+body[data-theme] #views { background: none; }
+body[data-theme] #views .forte-stage > .card { border: 0; background: none; box-shadow: none; }
+body[data-theme] #views .forte-stage > .card canvas { background-color: transparent; box-shadow: none; border-radius: 0; filter: contrast(1.12); mix-blend-mode: screen; } /* (a view that paints a dark ground of its own adds none of it to the sky) */
+body[data-theme] .card-head { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, var(--hair), transparent) 1; padding-bottom: 6px; }
+
+/* keys of dark glass, edged with light */
+body[data-theme] .wk:where(:not(.down, .next, .mute, .silent)) { background: linear-gradient(180deg, rgb(150 165 225 / 0.1), rgb(185 198 245 / 0.34)); }
+body[data-theme] .wk { border-color: rgb(170 182 235 / 0.38); color: #cfd5f2; }
+body[data-theme] .bk:where(:not(.down, .next, .mute, .silent)) { background: linear-gradient(180deg, #05060c, #10132a); box-shadow: 0 4px 10px rgb(0 0 0 / 0.7); }
+body[data-theme] .bk { border-color: color-mix(in srgb, var(--accent) 55%, #223); color: #b9c0e4; }
+body[data-theme] .wk .c-label { color: #b3bada; }
+body[data-theme] .wk .n-label { color: #dfe4fb; }
+body[data-theme] .wk.mapped::before { height: 2px; box-shadow: 0 0 8px var(--accent); opacity: 1; }
+body[data-theme] .forte-kbmap { opacity: 0.8; filter: saturate(0.6) brightness(0.72); }
+body[data-theme] .wk.mute { background: rgb(150 165 225 / 0.05); }
+body[data-theme] .bk.mute { background: #16182a; }
+body[data-theme] .wk.down { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 45%, transparent), var(--light)); box-shadow: 0 0 22px 2px color-mix(in srgb, var(--accent) 70%, transparent); color: #111; z-index: 1; }
+body[data-theme] .wk.down :is(.c-label, .n-label) { color: #14172a; }
+body[data-theme] .bk.down { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 50%, #000), var(--light)); box-shadow: 0 0 22px 3px color-mix(in srgb, var(--accent) 80%, transparent); color: #111; z-index: 3; }
+body[data-theme] kbd { background: none; }
+/* where the bars stick (phones), the page scrolls under them */
+@media (max-width: 600px), (max-width: 1050px) and (max-height: 500px) {
+  body[data-theme] > :is(header, footer), body[data-theme] .forte-controls-bar { background: #070914; }
+}

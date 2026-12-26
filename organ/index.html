@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="../shared/forte.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -27,7 +28,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="organ" data-space="Leslie fast/slow" data-space-mode="tap">
+<body data-instrument="organ" data-theme="electric" data-space="Leslie fast/slow" data-space-mode="tap">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -81,13 +82,12 @@
               <button class="tilt dark" id="vib-on" aria-label="Vibrato on"><span>Vib on</span><span>Off</span></button>
               <div id="vib" role="slider" tabindex="0" aria-label="Vibrato and chorus" title="Click to step, drag, or ← →"></div>
             </div>
-            <canvas id="scanner" role="img" aria-label="The vibrato scanner"></canvas>
           </div>
           <div class="sw-group" data-group="leslie">
             <span class="sw-title">Rotors <kbd>Space</kbd></span>
             <div class="leslie-console">
               <div class="moon" id="leslie">
-                <div class="moon-base"></div><div class="moon-body"></div>
+                <div class="moon-body"></div><div class="moon-lever"></div>
                 <button data-v="slow">Slow</button><button data-v="stop">Stop</button><button data-v="fast">Fast</button>
               </div>
               <button class="tilt dark" id="leslie-on" aria-label="Leslie on (off: bypassed)"><span>Leslie</span><span>Bypass</span></button>
@@ -105,30 +105,35 @@
 
       <div class="row">
         <div class="card" data-perform id="gen-card">
-          <div class="card-head"><h2>Tone generator — 91 wheels</h2><span class="muted" id="gen-mode"></span></div>
+          <div class="card-head"><h2>Tone generator — 91 wheels</h2><span class="plain-line">all keys share these wheels</span><span class="muted" id="gen-mode"></span></div>
           <canvas id="generator"></canvas>
           <div class="caption" id="gen-caption">Bars: each wheel’s tuning error vs equal temperament (gears are small-integer ratios). Glow: wheels the held keys are drawing on. Hover for details.</div>
+          <div class="details">
+            <h3>What <span id="focus-name2">C4</span> really plays</h3>
+            <table id="analysis"></table>
+          </div>
         </div>
         <div class="card" data-perform id="leslie-card">
-          <div class="card-head"><h2>Leslie, from above</h2><span class="muted" id="leslie-read"></span></div>
+          <div class="card-head"><h2>Leslie, from above</h2><span class="plain-line">the sound sweeps past you as it turns</span><span class="muted" id="leslie-read"></span></div>
           <canvas id="leslie-view"></canvas>
           <div class="caption">The horn and the drum turning in their cabinet, and the two microphones, to scale. Drag the right one’s ring to move the pair nearer or farther off and wider or closer together; tap the cabinet to change its speed.</div>
         </div>
       </div>
 
       <div class="row">
+        <div class="card" id="scan-card">
+          <div class="card-head"><h2>Vibrato scanner</h2><span class="plain-line">blue: the pitch falls, amber: it rises</span><span class="muted" id="scan-read"></span></div>
+          <canvas id="scanner"></canvas>
+          <div class="caption">The vibrato is a delay that swings. The organ’s signal comes in at the left and runs down a line of coils and capacitors, each section holding it back a little (Delay per LC section), and a scanner turned by the generator’s motor picks it up further and further along, then back. The numbers are the delay there. Below, where the scanner has been in the last half second: blue as it moves away, when every wave reaches it later than the one before and the pitch falls, and amber as it comes back, when the pitch rises by as much. V1, V2 and V3 sweep more and more of the line: tap one to choose it. The large dots are the nine taps it is wired to, as on a B-3: farther apart in the middle of V2 and V3, so the pitch swings furthest half way along. The C settings are the chorus: the same sweep, mixed with about three times as much of the signal as it came in.</div>
+        </div>
         <div class="card" id="out-card">
-          <div class="card-head"><h2>Output</h2><span class="muted">live spectrum · markers: the nine tones of <b id="focus-name">C4</b></span></div>
+          <div class="card-head"><h2>Output</h2><span class="plain-line">the tones you hear, and their wave</span><span class="muted">live spectrum · markers: the nine tones of <b id="focus-name">C4</b></span></div>
           <canvas id="output"></canvas>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the nine tones of the last key, in drawbar colours</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">Each drawbar is a steady line. Through the Leslie the lines wobble with the Doppler shift; switch from slow to fast and the treble (the horn, above 800 Hz) catches up in under a second while the bass (the drum) takes several.</div>
-        </div>
-        <div class="card" id="table-card" data-view="What a key really plays">
-          <div class="card-head"><h2>What <span id="focus-name2">C4</span> really plays</h2></div>
-          <table id="analysis"></table>
         </div>
       </div>
     </section>

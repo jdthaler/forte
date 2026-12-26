@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "bar.h"
+#include "forte/bar-radiation.h"
 #include "forte/dsp.h"
 
 namespace forte::vibraphone {
@@ -58,7 +59,8 @@ inline constexpr Thermo THERMO = {23e-6, 900, 167, 293.15};
 inline constexpr double ZENER_DELTA = (AL.E * (THERMO.alpha * THERMO.alpha) * THERMO.T) / (AL.rho * THERMO.cp);
 double zener(double h, double f);
 
-// The cords: a dashpot r (N·s/m) at each, of half-width halfWidth (m).
+// The cords, through holes across the bar at mode 1's nodes: a dashpot r (N·s/m) at each, spread evenly
+// over the bar's width and over 2 × halfWidth (m) of its length.
 struct Support { double r, halfWidth; };
 inline constexpr Support SUPPORT = {0.25, 0.002};
 inline constexpr double DAMPER_X = 0.05; // the felt damper bar presses on each bar this far (× L) from its inner end
@@ -83,14 +85,13 @@ struct BarModel {
 BarModel barModel(int k, double depth = 1, double ratio = 1);
 double interp(const std::vector<double> &xs, const std::vector<double> &ys, double x);
 
-// Tube radius, graded from 38 mm (F3) to 21 mm (F6).
+// Tube radius: the bore is 5 % wider than its bar, 60 mm at F3 to 40 mm at F6. With the default gap it
+// gives the ring Rossing measured with the tubes open (README, section 5).
 double tubeRadius(int k);
 // Geometry of bar and tube where they meet: the mouth's radius a and area S, the volume S_b that
-// bar mode 1 pushes toward it, the sideways escape distance R_b, the open-end correction and ℓ_v.
-struct TubeGeometry { double a, S, Sb, Rb, delta0, lv; };
+// bar mode 1 pushes toward it, the bar's width b and length L over it, the open-end correction and ℓ_v.
+struct TubeGeometry { double a, S, Sb, b, L, delta0, lv; };
 TubeGeometry tubeGeometry(int k, const BarModel &bar);
-// The escaping air's inertance (kg/m⁴).
-inline double gapInertance(double rho, double g, double Rb) { return (rho * std::log(1 + Rb / g)) / (TAU * g); }
 // The disc's open share of the mouth at angle θ.
 inline double openFraction(double theta, double cd) { return 1 - cd * std::fabs(std::sin(theta)); }
 
@@ -142,7 +143,8 @@ VoiceData voiceData(int k, double depth = 1, double ratio = 1);
 // A bar's voice data as plain numbers, to hand from a page's model to its engine (the page's
 // noteData): packVoiceData writes it (returning how many) and unpackVoiceData reads it back
 // (false if it doesn't fit). PACK_MAX bounds it.
-constexpr int PACK_MAX = 18 + 5 * 8 + 8 * 128;
+constexpr int PACK_HEAD = 19;
+constexpr int PACK_MAX = PACK_HEAD + 5 * 8 + 8 * 128;
 int packVoiceData(const VoiceData &d, double *out);
 bool unpackVoiceData(const double *in, int n, VoiceData &d);
 

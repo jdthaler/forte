@@ -39,15 +39,13 @@ export function scripts(I) {
   if (switches.length) list.push({ name: 'switches', seconds: 2.4, events: [on(0, 60, 0.7), ...switches.flatMap((n, i) => [[0.3 + i, 'cc', n, 127], [0.8 + i, 'cc', n, 0]]), off(2, 60)] });
   list.push({ name: 'aftertouch', seconds: 1.8, events: [on(0, 60, 0.7), [0.4, 'pressure', 1, c4], [1, 'pressure', 0, c4], off(1.3, 60)] });
   list.push({ name: 'pitch bend', seconds: 1.8, events: [on(0, 60, 0.7), [0.4, 'bend', 1], [1, 'bend', 0], off(1.3, 60)] });
-  I.presets.forEach((pr, i) => list.push({ name: `preset: ${pr.name}`, preset: i, seconds: 1.6, events: [on(0, 60, 0.7), off(1, 60)] }));
+  I.presets.forEach((pr, i) => list.push({ name: `preset: ${pr.name}`, preset: i, seconds: 1.6, events: [...(pr.pedal ? [[0, 'pedal', true]] : []), on(0, 60, 0.7), off(1, 60)] }));
   return list;
 }
 
 export function play(I, Engine, script) {
   const P = script.preset === undefined ? defaultsOf(I) : withPreset(I, script.preset);
-  const pl = new Player(I, Engine, FS, P);
-  // (each engine freed: one WebAssembly instance holds them all, and 2d CFTs' hundred presets outgrew its memory)
-  try { return pl.render(script.seconds, script.events); } finally { pl.engine.destroy?.(); }
+  return new Player(I, Engine, FS, P).render(script.seconds, script.events);
 }
 
 const db = (x) => Math.round(100 * 20 * Math.log10(Math.max(x, 1e-6))) / 100;

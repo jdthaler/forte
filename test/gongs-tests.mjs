@@ -289,6 +289,89 @@ test('the conserved energy is the physical one: undamped, strikes and free vibra
   console.log(`        struck: ≤ ${worst.toFixed(3)}×; free vibration at C5: ${lo.toFixed(3)}–${hi.toFixed(3)}×`);
 });
 
+console.log('radiation and ring time');
+// The sound given off by a thin disc of radius 1 in free air, with no wall round it, whose surface moves
+// as v(r) cos mθ at a wavenumber k: solved, not fitted. The pressure jump across the disc is a sum of
+// r^m P_j^(m,½)(1 − 2r²) √(1 − r²), which vanish at the rim as it must and whose Hankel transforms are the
+// spherical Bessel functions j_p(κ)/κ, p = m + 2j + 1; Galerkin's method then asks that the air move with
+// the disc. Returned: σ, the power of both faces over 2ρcS⟨v²⟩.
+function sphericalJ(nMax, x) { // j_0…j_nMax by downward recurrence
+  const out = new Float64Array(nMax + 1), N = Math.ceil(Math.max(nMax, x) + 40 + Math.sqrt(40 * Math.max(nMax, x)));
+  for (let l = N, a = 0, b = 1e-300; l > 0; l--) {
+    [a, b] = [b, ((2 * l + 1) / x) * b - a];
+    if (Math.abs(b) > 1e200) { a /= 1e200; b /= 1e200; for (let i = l; i <= nMax; i++) out[i] /= 1e200; }
+    if (l - 1 <= nMax) out[l - 1] = b;
+  }
+  const j0 = Math.sin(x) / x, j1 = Math.sin(x) / (x * x) - Math.cos(x) / x, s = Math.abs(j0) > Math.abs(j1) ? j0 / out[0] : j1 / out[1];
+  return out.map((v) => v * s);
+}
+function discSigma(v, m, k) {
+  const n = Math.ceil(k / 2) + 12, q = gaussLegendre(40), Z = Array.from({ length: n }, () => Array.from({ length: n }, () => [0, 0]));
+  // Z_ab = ∫ j_a j_b γ/κ dκ, γ = √(k² − κ²): radiating for κ < k; beyond it reactive, −iκ (in closed form, on the diagonal) and the rest
+  const add = (kap, re, im) => { const j = sphericalJ(m + 2 * n, kap); for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const u = j[m + 2 * a + 1] * j[m + 2 * b + 1]; Z[a][b][0] += re * u; Z[a][b][1] += im * u; } };
+  const panels = (top, N, f) => { for (let s = 0; s < N; s++) for (let i = 0; i < 40; i++) f((top * (s + q.x[i])) / N, (top * q.w[i]) / N); };
+  panels(Math.PI / 2, 2 + Math.ceil(k / 6), (t, w) => { const c = k * Math.cos(t), kap = k * Math.sin(t); add(kap, (w * c * c) / kap, w * c); });
+  const U = Math.sqrt(400 + 6 * k);
+  panels(U, Math.ceil((U * U) / 8), (u, w) => { const kap = k + u * u; add(kap, 0, (2 * w * u * (kap - Math.sqrt(kap * kap - k * k))) / kap); });
+  for (let a = 0; a < n; a++) Z[a][a][1] -= Math.PI / (2 * (2 * (m + 2 * a + 1) + 1));
+  const b = new Float64Array(n);
+  let vv = 0;
+  panels(Math.PI / 2, 4, (t, w) => {
+    const r = Math.sin(t), x = 1 - 2 * r * r, y = v(r), dA = w * r * Math.cos(t), rim = r ** m * Math.cos(t);
+    vv += dA * y * y;
+    let p0 = 1, p1 = m + 1 + ((m + 2.5) * (x - 1)) / 2, norm = 1;
+    for (let j = 0; j < n; j++) {
+      b[j] += dA * y * norm * rim * p0;
+      norm *= (j + 1) / (j + 1.5);
+      const g = j + 1, h = 2 * g + m + 0.5;
+      [p0, p1] = [p1, ((h + 1) * ((h + 2) * h * x + m * m - 0.25) * p1 - 2 * (g + m) * (g + 0.5) * (h + 2) * p0) / (2 * (g + 1) * (g + m + 1.5) * h)];
+    }
+  });
+  // solve Z c = b by elimination on the real system [Re −Im; Im Re]
+  const M = Array.from({ length: 2 * n }, (_, i) => Array.from({ length: 2 * n + 1 }, (_, j) => (j === 2 * n ? (i < n ? b[i] : 0) : Z[i % n][j % n][i < n === j < n ? 0 : 1] * (i < n && j >= n ? -1 : 1))));
+  for (let c = 0; c < 2 * n; c++) {
+    let piv = c;
+    for (let i = c + 1; i < 2 * n; i++) if (Math.abs(M[i][c]) > Math.abs(M[piv][c])) piv = i;
+    [M[c], M[piv]] = [M[piv], M[c]];
+    for (let i = 0; i < 2 * n; i++) if (i !== c) { const f = M[i][c] / M[c][c]; for (let j = c; j <= 2 * n; j++) M[i][j] -= f * M[c][j]; }
+  }
+  let P = 0;
+  for (let j = 0; j < n; j++) P += (b[j] * M[j][2 * n]) / M[j][j];
+  return (k * P) / vv;
+}
+test('the disc solution itself: a small rigid disc is Rayleigh\'s dipole (force (8/3)ρa³ v̇), a large one sends out ρcSv²', () => {
+  for (const k of [0.05, 0.1]) { // P = k²F²/(24πρc) over 2ρcS⟨v²⟩: σ = (8k²/3)²/(24π²)
+    const s = discSigma(() => 1, 0, k), dipole = ((8 * k * k) / 3) ** 2 / (24 * Math.PI ** 2);
+    assert.ok(Math.abs(s / dipole - 1) < 0.01, `k = ${k}: ${s.toExponential(3)} vs ${dipole.toExponential(3)}`);
+  }
+  assert.ok(Math.abs(discSigma(() => 1, 0, 20) - 1) < 0.02);
+});
+test('radiation loss: the round modes lose what a free disc in open air gives off (within 3 dB on average, 6 dB each), and no mode loses much less than its own', () => {
+  const out = [];
+  for (const [bc, o, key] of [['free', {}, 57], ['free', { thick: 0.004 }, 36], ['free', { material: 'aluminium', thick: 0.025 }, 60], ['clamped', {}, 57], ['clamped', { thick: 0.025 }, 57]]) {
+    const G = keyGong(key, P({ bc, rise: 0, asym: 0, eta: 0, thermal: 0, ...o }), FS), S = G.S, rho = o.material === 'aluminium' ? 2700 : 8700, dB = [];
+    for (let i = 0; i < G.Nv; i++) if (S.m[i] === 0 || (!S.fam[i] && i % 4 === 1)) { // (of the others, a few)
+      const f = (S.Om[i] * G.w0) / (2 * Math.PI), ka = (2 * Math.PI * f * G.a) / 343;
+      const own = (1.2 * 343 * discSigma((r) => interpR(S.R[i], r), S.m[i], ka)) / (rho * G.h), d = 10 * Math.log10(G.sigma[i] / own); // energy ρhS⟨v²⟩, amplitude rate P/2E
+      if (S.m[i] === 0) dB.push(d);
+      assert.ok(d > -6, `${bc} ${JSON.stringify(o)} ${S.label[i]}: ${d.toFixed(1)} dB of its own radiation`);
+    }
+    const mean = dB.reduce((a, b) => a + b, 0) / dB.length;
+    out.push(`${bc} ${o.thick ?? 0.01} ${mean.toFixed(1)} dB (${Math.min(...dB).toFixed(1)}…${Math.max(...dB).toFixed(1)})`);
+    assert.ok(Math.abs(mean) < 3, `${out.at(-1)}: on average`);
+    assert.ok(dB.every((d) => Math.abs(d) < 6), `${out.at(-1)}: each`);
+  }
+  console.log(`        round modes against the solved disc: ${out.join('; ')}`);
+});
+test('a hard-struck tam-tam rings as long as a measured one: at C2 the Tam-tam preset\'s modes lose 60 dB in 12, 14, 18, 11 and 7 s at 125 Hz–2 kHz (Rossing & Peterson 1982, table 2), within a factor 2 from 250 Hz up', () => {
+  const G = keyGong(36, P(PRESETS.find((p) => p.name.startsWith('Tam-tam')).p), FS), out = [];
+  for (const [f, T] of [[125, 12], [250, 14], [500, 18], [1000, 11], [2000, 7]]) {
+    const s = Array.from(G.sigma).filter((_, i) => Math.abs(Math.log2((G.S.Om[i] * G.w0) / (2 * Math.PI * f))) < 0.5), mine = 6.91 / (s.reduce((a, b) => a + b, 0) / s.length);
+    out.push(`${f} Hz ${mine.toFixed(1)} (${T})`);
+    if (f > 125) assert.ok(mine / T > 0.5 && mine / T < 2, `${f} Hz: ${mine.toFixed(1)} s, measured ${T} s`);
+  }
+  console.log(`        T60, s (measured): ${out.join(', ')}`);
+});
 console.log('engine');
 test('tuning: every key (C2–C6) has its strike tone within ±3 ¢ of 12-TET (soft centre strike, from the output)', () => {
   let worst = 0, wk = 0;
@@ -489,9 +572,9 @@ test('thinner plates are more nonlinear at the same strike (deflection in thickn
   assert.ok(thin.top > 30 * thick.top, `thin ${thin.top.toExponential(1)} vs thick ${thick.top.toExponential(1)}`);
 });
 test('pitch glides: a flat gong starts sharp and falls; a dome (rise 2.5 h) starts flat and rises', () => {
-  const flat = cascade(P({ strike: 0.04, rise: 0 }), 0.4, 57, 2.1).msgs, dome = cascade(P({ strike: 0.04, rise: 2.5 }), 0.6, 57, 2.1).msgs;
+  const flat = cascade(P({ strike: 0.04, rise: 0 }), 0.4, 57, 3.1).msgs, dome = cascade(P({ strike: 0.04, rise: 2.5 }), 0.6, 57, 3.1).msgs;
   const at = (ms, t) => ms.reduce((b, q) => (Math.abs(q.t - t) < Math.abs(b.t - t) ? q : b)).cents;
-  const f = [0.05, 0.5, 2].map((t) => at(flat, t)), d = [0.05, 0.5, 2].map((t) => at(dome, t));
+  const f = [0.05, 0.5, 3].map((t) => at(flat, t)), d = [0.05, 0.5, 3].map((t) => at(dome, t));
   assert.ok(f[0] > 100 && f[1] < 0.75 * f[0] && Math.abs(f[2]) < 0.25 * f[0], `flat: ${f.map((c) => c.toFixed(0)).join(' → ')} ¢`);
   assert.ok(d[0] < -100 && d[1] > d[0] && Math.abs(d[2]) < -0.33 * d[0], `dome: ${d.map((c) => c.toFixed(0)).join(' → ')} ¢`);
 });
@@ -541,6 +624,20 @@ test('passivity: struck ff, through substep changes and projections, no preset e
     let worst = 0;
     for (let b = 0; b < Math.round(0.4 * FS / 128); b++) { e.process(bl, br, 128); worst = Math.max(worst, v.energyD() / v.Einj); }
     assert.ok(worst < 1 + 1e-6 && v.guards === 0, `${pr.name}, key ${key}: E/E_in ${worst.toFixed(6)}, guards ${v.guards}`);
+  }
+});
+test('a change of substeps hands a gong no energy: the tam-tam presets struck ff at E♭5–C6, once the mallet has left', () => {
+  // was: stepping back to the coarse step mid-crash, one of these could gain several times the energy it had
+  for (const pr of PRESETS.filter((q) => /tam-tam/i.test(q.name))) for (const key of [75, 79, 84]) {
+    const e = new GongEngine(FS); e.setParams(P(pr.p)); e.noteOn(key, 1);
+    const v = e.voices[0], bl = new Float32Array(128), br = new Float32Array(128);
+    let given = 0;
+    for (let b = 0; b < Math.round(FS / 128); b++) {
+      e.process(bl, br, 128);
+      if (v.hit) continue;
+      given ||= v.Einj; // what the mallet gave; from here on it may only fall
+      assert.ok(v.Einj <= given * (1 + 1e-3), `${pr.name}, key ${key}: ${(v.Einj / given).toFixed(2)}× the mallet's energy at ${((b * 128) / FS).toFixed(2)} s`);
+    }
   }
 });
 // Six keys, each struck twice at full velocity 60 ms apart, released at 1.2 s (the review's pattern).
@@ -615,6 +712,11 @@ test('regression: a gong cut off from its coupling (nonlinear-voice cap) keeps i
     assert.ok(cut.m === 1 && Math.abs(cut.before) > 150, `${name}: gliding ${cut.before.toFixed(0)} ¢ when cut`);
     assert.ok(Math.abs(cut.after - ref.after) < 20, `${name}: ${cut.before.toFixed(0)} → ${cut.after.toFixed(0)} ¢ when cut off, ${ref.after.toFixed(0)} ¢ left nonlinear`);
     console.log(`        ${name}: ${cut.before.toFixed(0)} → ${cut.after.toFixed(0)} ¢ when cut off, ${ref.after.toFixed(0)} ¢ left nonlinear`);
+  }
+  // cut at any moment (was: a zero crossing hidden by the moving mean put the pitch up to 170 ¢ out)
+  for (const vel of [0.6, 0.7]) for (const ts of [0.1, 0.15, 0.25, 0.3, 0.4]) {
+    const c = glide(P({ rise: 0, strike: 0.03, speed: 5.5, nlvoices: 1 }), 64, vel, ts, true);
+    assert.ok(Math.abs(c.after - c.before) < 20, `flat opera gong at velocity ${vel}, cut at ${ts} s: ${c.before.toFixed(0)} → ${c.after.toFixed(0)} ¢`);
   }
 });
 test('Quality: Medium and Low run at most 2 and 1 gongs on the nonlinear coupling (fewer if Nonlinear voices says so) and let 12 and 8 ring at once; a phrase keeps its level (within 1.5 dB) and the cut-off gong its pitch (within 3 ¢); 20 fff gongs stay finite', () => {

@@ -21,10 +21,12 @@ constexpr double OUT = 5;            // the microphone: the blade's velocity und
 constexpr int CHUNK = 16;            // samples between turns of the modes' frequencies
 constexpr double LAND = 0.02;        // s: the bow set on the edge
 constexpr double LIFT = 0.01;        // s: and lifted off
-constexpr double DRAW = 0.03;        // s: the bow getting up to speed
+constexpr double DRAW = 0.12;        // s: the bow getting up to speed
+constexpr double RINGING = 1e-3;     // the level above which a saw let go still rings: One saw's next key slides it there
 constexpr double NOISE = 0.02;       // the rosin's grain: friction's jitter
 constexpr double MAXFORCE = 20;      // N: as hard as a hand presses a bow on a saw (on a bigger or smaller one, as λ², as its threshold scales)
 constexpr double BITE = 3;           // a key struck at full velocity: the bow pressed this much harder at first
+constexpr double SLOW = 2.76;         // 1/s: on a note that loses its swing no faster than this (A4's, ringing 2.5 s); a quicker one grows sooner by itself, and is bitten less (a player would, or it takes another mode)
 constexpr double BITE_T = 0.25;      // s: over which the bite lets go (1/e)
 constexpr double MALLET_M = 0.02;    // kg: a felt mallet's head (scaled with a bigger or smaller saw, as λ³)
 constexpr double VIB_IN = 0.35;      // s: the knee starts shaking once the note has started
@@ -54,9 +56,13 @@ int SawEngine::voiceCount() const {
   return n;
 }
 
+// How fast the bow is drawn, of the Bow speed (its own at a velocity of 0.7): a player plays louder
+// with a faster stroke, since the bowed edge swings about as fast as the hair moves.
+static double drawOf(double vel) { return 0.4 + (0.6 / 0.7) * vel; }
+
 // The modes' steps for their ω and σ now (and the hand's loss), and the edge's response to the bow.
-static void coefficients(Voice &v, double T) {
-  const double hand = v.stolen ? 1 / STEAL_T : v.hand ? std::log(1000.0) / (HAND_T60 * v.ringK) : 0;
+void SawEngine::coefficients(Voice &v) {
+  const double T = 1 / fs, hand = v.stolen ? 1 / STEAL_T : v.hand ? std::log(1000.0) / (P[p::hand] * v.ringK) : 0;
   v.Y = 0; v.Yd = 0;
   for (int j = 0; j < v.M; j++) {
     const double s = v.pl.sigma[j] + hand, w = v.w[j], e = exp(-s * T);
@@ -78,7 +84,6 @@ void SawEngine::place(Voice &v) {
     v.b[j] = crossShape(m, 0) * hermite(n, x / v.pl.ell[j]);
     v.r[j] = crossShape(m, MIC_U) * hermite(n, xm / v.pl.ell[j]);
   }
-  v.Nth = threshold(v.pl, P[p::speed]);
 }
 
 void SawEngine::bendFor(Voice &v, double f, bool fresh) {
@@ -92,7 +97,7 @@ void SawEngine::bendFor(Voice &v, double f, bool fresh) {
   }
   v.f = f;
   place(v);
-  coefficients(v, 1 / fs);
+  coefficients(v);
 }
 
 // The note moved by a little (the knee, the wheel): every mode turns with it, its action kept.
@@ -103,20 +108,21 @@ void SawEngine::retune(Voice &v, double f) {
     v.zr[j] *= k; v.zi[j] *= k; v.w[j] = w;
   }
   v.f = f;
-  coefficients(v, 1 / fs);
+  coefficients(v);
 }
 
 void SawEngine::excite(Voice &v, double velocity) {
   v.vel = std::clamp(velocity, 0.0, 1.0); v.hold.start();
   v.held = true; v.hand = false; v.quiet = 0; v.ringK = 1;
   v.age = 0;
-  if ((int)P[p::excite] == excite_::bow) v.bite = BITE * v.vel;
+  if (v.N == 0 && v.peak < RINGING) v.V = 0; // a new stroke starts from rest, but one on a ringing blade lands moving, so as not to stop it
+  if ((int)P[p::excite] == excite_::bow) { const double r = std::min(1.0, SLOW / v.pl.sigmaS); v.bite = BITE * v.vel * r * r; }
   else {
     double w = 0;
     for (int j = 0; j < v.M; j++) w += v.b[j] * v.zi[j];
     v.mallet = true; v.xm = w; v.vm = 0.05 + 0.5 * v.vel; // the felt arrives touching, at the mallet's speed
   }
-  coefficients(v, 1 / fs);
+  coefficients(v);
 }
 
 void SawEngine::start(Voice &v, int key, double velocity) {
@@ -140,7 +146,7 @@ void SawEngine::steal(const Voice *keep) {
       if (v.alive && !v.stolen && &v != keep && (pass == 1 || !v.held) && (!victim || v.born < victim->born)) victim = &v;
   if (!victim) return;
   victim->stolen = true; victim->held = false; victim->hand = true;
-  coefficients(*victim, 1 / fs);
+  coefficients(*victim);
 }
 
 void SawEngine::noteOn(int key, double velocity) {
@@ -157,9 +163,10 @@ void SawEngine::noteOn(int key, double velocity) {
       newest = w;
       return;
     }
-    if (w) { // still ringing: bent to the new key, and played again
-      w->key = key; w->u = w->uTo = log2(keyTarget[key]); w->uRate = 0;
-      w->bend = expr.bendOf(key);
+    if (w) { // played again: slid to the new key while it still rings, else bent there first
+      w->key = key; w->uTo = log2(keyTarget[key]);
+      if (w->peak > RINGING) w->uRate = std::fabs(w->uTo - w->u) / P[p::glide];
+      else { w->u = w->uTo; w->uRate = 0; w->bend = expr.bendOf(key); }
       excite(*w, velocity);
       newest = w;
       return;
@@ -182,7 +189,7 @@ void SawEngine::noteOn(int key, double velocity) {
 void SawEngine::noteOff(int key, double velocity) {
   if (key < 0 || key > 127) return;
   const double s = liftScale(velocity);
-  auto letGo = [&](Voice &v) { v.held = false; if (!sustain) { v.hand = true; v.ringK = 1 / (s * s); coefficients(v, 1 / fs); } };
+  auto letGo = [&](Voice &v) { v.held = false; if (!sustain) { v.hand = true; v.ringK = 1 / (s * s); coefficients(v); } };
   if (mono) {
     int j = 0;
     for (int i = 0; i < held; i++) if (stack[i] != key) stack[j++] = stack[i];
@@ -200,7 +207,7 @@ void SawEngine::noteOff(int key, double velocity) {
 
 void SawEngine::setSustain(bool on) {
   sustain = on;
-  if (!on) for (Voice &v : voices) if (v.alive && !v.held && !v.hand) { v.hand = true; v.ringK = 1; coefficients(v, 1 / fs); }
+  if (!on) for (Voice &v : voices) if (v.alive && !v.held && !v.hand) { v.hand = true; v.ringK = 1; coefficients(v); }
 }
 
 void SawEngine::allNotesOff() {
@@ -227,7 +234,7 @@ void SawEngine::run(float *L, float *R, int n) {
   const double T = 1 / fs, lamOn = 1 - exp(-T / LAND), lamOff = 1 - exp(-T / LIFT), lamV = 1 - exp(-T / DRAW);
   const bool bow = (int)P[p::excite] == excite_::bow;
   const Friction fr;
-  const double dmu = fr.mus - fr.mud, Vt = P[p::speed];
+  const double dmu = fr.mus - fr.mud;
   const double tau = 0.001 * P[p::contact];
   for (int at = 0; at < n; at += CHUNK) {
     const int m = std::min(CHUNK, n - at);
@@ -252,7 +259,9 @@ void SawEngine::run(float *L, float *R, int n) {
       if (built[vi] != version || std::fabs(log2(base / v.pl.f)) > REBEND) { built[vi] = version; bendFor(v, base, false); }
       retune(v, f);
       const int M = v.M;
-      const double Nt = v.held && bow ? std::min(MAXFORCE * v.pl.lambda * v.pl.lambda, P[p::force] * v.Nth * (0.5 + v.hold.vel(v.vel, v.after)) * (1 + v.after) * (1 + v.bite)) : 0;
+      const double vel = v.hold.vel(v.vel, v.after), Vt = P[p::speed] * drawOf(vel);
+      v.Nth = threshold(v.pl, Vt);
+      const double Nt = v.held && bow ? std::min(MAXFORCE * v.pl.lambda * v.pl.lambda, P[p::force] * v.Nth * (0.5 + vel) * (1 + v.after) * (1 + v.bite)) : 0;
       v.bite *= exp(-dt / BITE_T);
       double pk = 0, sticks = 0;
       for (int i = at; i < at + m; i++) {

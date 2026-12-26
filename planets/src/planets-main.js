@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './planets-instrument.js';
 import { wasmModel } from './planets-wasm.js';
@@ -47,7 +48,7 @@ function update() {
   $('#modes').innerHTML = '<tr><th>mode</th><th>period</th><th>heard</th><th>Q</th><th>rings (T60)</th></tr>'
     + rows.slice(0, 14).map((m) => `<tr><td>${modeName(m)}</td><td>${fmtPeriod(K / m.f)}</td><td>${fmtHz(m.f)}</td><td>${(Math.PI * m.f / m.decay).toFixed(0)}</td><td>${(6.91 / m.decay).toFixed(2)} s</td></tr>`).join('');
   const mw = model.magnitude(vel, P), h = model.halfDuration(vel, P);
-  $('#inside-read').textContent = `${noteName(focus)}: sped up ${fmtK(K)} times, so ₀S₂’s ${fmtPeriod(1 / pl.f0S2)} is ${(1000 / (K * pl.f0S2)).toFixed(1)} ms · Mw ${mw.toFixed(1)}, rupture ${(2 * h).toFixed(0)} s`;
+  $('#inside-read').innerHTML = [`${noteName(focus)}: sped up ${fmtK(K)} times, so ₀S₂’s ${fmtPeriod(1 / pl.f0S2)} is ${(1000 / (K * pl.f0S2)).toFixed(1)} ms`, `Mw ${mw.toFixed(1)}, rupture ${(2 * h).toFixed(0)} s`].map((s) => `<span>${s}</span>`).join('');
   fieldScale = 0;
 }
 
@@ -65,6 +66,7 @@ function sample(th, ph) { // bilinear in the grid
   return (1 - a) * ((1 - b) * f(i, j) + b * f(i, j1)) + a * ((1 - b) * f(i + 1, j) + b * f(i + 1, j1));
 }
 const latOf = () => shell.P.lat * DEG;
+const globeTools = viewTools($('#globe'), { bulge: { label: 'Outline', options: { flat: 'Flat', some: 'Bulging', more: 'More' }, value: 'some', title: 'How far the outline is pushed out by the motion' } });
 animate(() => {
   const cv = $('#globe'), { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
@@ -84,6 +86,7 @@ animate(() => {
     const y = y0, z = z0 * Math.cos(tilt) - x0 * Math.sin(tilt), x = z0 * Math.sin(tilt) + x0 * Math.cos(tilt);
     return { X: y, Y: -z, front: x > 0 };
   };
+  const bulge = viewLevel() === 2 ? { flat: 0, some: 0.08, more: 0.2 }[globeTools.bulge] : 0.08;
   const S = 96;
   off.width = off.height = S;
   const octx = off.getContext('2d'), img = octx.createImageData(S, S);
@@ -112,13 +115,14 @@ animate(() => {
     const z0 = -Y * Math.cos(tilt), x0 = Y * Math.sin(tilt);
     const th = Math.acos(Math.max(-1, Math.min(1, z0))), ph = Math.atan2(X, x0) - lon0;
     const u = k ? Math.max(-1, Math.min(1, sample(th, ph) * k)) : 0;
-    const r = R * (1 + 0.08 * u);
+    const r = R * (1 + bulge * u);
     if (i) ctx.lineTo(cx + r * X, cy + r * Y); else ctx.moveTo(cx + r * X, cy + r * Y);
   }
   ctx.closePath();
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(off, cx - R * 1.09, cy - R * 1.09, 2.18 * R, 2.18 * R);
+  const out = R * (1.09 + Math.max(0, bulge - 0.08));
+  ctx.drawImage(off, cx - out, cy - out, 2 * out, 2 * out);
   ctx.restore();
   // the quake, the station and the great circle between them
   const ths = Math.PI / 2 - latOf(), st = model.station(P);
@@ -140,8 +144,12 @@ animate(() => {
   ctx.fillStyle = css('--accent'); ctx.globalAlpha = s.front ? 1 : 0.3;
   ctx.beginPath(); ctx.moveTo(s.x, s.y - 6); ctx.lineTo(s.x + 5, s.y + 4); ctx.lineTo(s.x - 5, s.y + 4); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui, sans-serif';
-  ctx.fillText(`${pl.id === 'moon' ? 'The Moon' : pl.id[0].toUpperCase() + pl.id.slice(1)} · ${P.distance.toFixed(0)}° from the quake`, 8, 16);
+  const name = pl.id === 'moon' ? 'The Moon' : pl.id[0].toUpperCase() + pl.id.slice(1), muted = css('--muted');
+  if (q.front) say(ctx, { basic: 'the quake', advanced: `quake, ${number(P.depth)} km deep` }, q.x + 10, q.y + 4, { color: css('--accent-2') });
+  if (s.front) say(ctx, { basic: 'you listen here', advanced: `station, ${P.distance.toFixed(0)}° away` }, s.x + 9, s.y + 4, { color: css('--accent') });
+  say(ctx, { basic: name, advanced: live ? `${name} · ${(t / 60).toFixed(0)} min after the quake · 1 s here is ${(slow / 60).toFixed(0)} min` : name }, 8, 16, { color: muted });
+  colourKey(ctx, 8, h - 34, { at: (u) => { const v = 2 * u - 1, a = Math.abs(v), c = v >= 0 ? [255, 200, 90] : [90, 170, 255]; return `rgb(${base.map((b, i) => Math.round(b * (1 - a) + c[i] * a)).join(',')})`; }, lo: '−1', hi: '1', name: 'motion, over its largest', words: ['down', 'up'], width: 80 });
+  scaleBar(ctx, w - 90, h - 10, PLANETS[planetIndex()].R / R, 'km', { want: 80 });
 }, $('#globe'));
 
 // ---- inside: the layers, coloured by shear-wave speed (liquid: no shear), and the quake ----
@@ -166,23 +174,22 @@ animate(() => {
   for (const l of Pm.layers) { ctx.beginPath(); ctx.arc(cx, cy, R * l.r1 / Pm.R, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
   ctx.lineWidth = 1;
   // labels: each named layer once, at its middle
-  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--text');
   const named = [];
-  for (const l of Pm.layers) { const prev = named[named.length - 1]; if (prev && prev.name === l.name) prev.r1 = l.r1; else named.push({ name: l.name, r0: l.r0, r1: l.r1, fluid: l.vs((l.r0 + l.r1) / 2 / Pm.R) === 0 }); }
+  for (const l of Pm.layers) { const prev = named[named.length - 1]; if (prev && prev.name === l.name) prev.r1 = l.r1; else named.push({ name: l.name, r0: l.r0, r1: l.r1, vs: l.vs((l.r0 + l.r1) / 2 / Pm.R), fluid: l.vs((l.r0 + l.r1) / 2 / Pm.R) === 0 }); }
   let lastY = Infinity;
   for (const l of named) {
     if ((l.r1 - l.r0) / Pm.R < 0.02) continue;
     const y = cy - R * (l.r0 + l.r1) / 2 / Pm.R;
     if (Math.abs(y - lastY) < 13) continue;
     lastY = y;
-    ctx.fillText(`${l.name}${l.fluid ? ' (liquid)' : ''}`, cx + R * 1.04 + 4, y + 4);
+    say(ctx, { basic: `${l.name}${l.fluid ? ' (liquid)' : ''}`, advanced: `${l.name}, ${Math.round(Pm.R - l.r1)}–${Math.round(Pm.R - l.r0)} km down · ${l.fluid ? 'liquid: no S waves' : `S waves at ${l.vs.toFixed(1)} km/s`}` }, cx + R * 1.04 + 4, y + 4);
   }
   // the quake, at its depth below the top
   const d = Math.min(P.depth, planetData().maxDepth), y = cy - R * (Pm.R - d) / Pm.R;
   ctx.fillStyle = css('--accent-2');
   ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 3 : 7; ctx.lineTo(cx + 2 + rr * Math.cos(a), y + rr * Math.sin(a)); } ctx.closePath(); ctx.fill();
-  ctx.fillStyle = css('--muted');
-  ctx.fillText(`★ the quake, ${d.toFixed(0)} km down`, cx + R * 1.04 + 4, h - 6);
+  say(ctx, { basic: '★ the quake', advanced: `★ the quake, ${d.toFixed(0)} km down` }, cx + R * 1.04 + 4, h - 6, { color: css('--accent-2') });
+  scaleBar(ctx, cx + R * 1.04 + 4, h - 26, Pm.R / R, 'km', { want: 60 });
   insideHands.handle({ x: cx + 2, y, params: ['depth'], cursor: 'ns-resize', set: (nx, ny) => ({ depth: Math.min(planetData().maxDepth, Pm.R - ((cy - ny) * Pm.R) / R) }) });
 }, $('#inside'));
 

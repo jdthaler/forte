@@ -47,7 +47,7 @@ FORTE_EXPORT int marimba_bar_model(int kind, int key, double depth, double ratio
 FORTE_EXPORT void marimba_tube(int kind, int key, double depth, double ratio, double gap, double detune, double offset, double *out) {
   const BarModel &B = cachedBar(kind, key, depth, ratio);
   const double a = tubeRadius(kind, B.key);
-  const TubeState ts = tubeState(a, B.geom.b, B.modes[0].f, gap, detune);
+  const TubeState ts = tubeState(a, B.geom.b, B.geom.L, B.modes[0].f, gap, detune);
   int n = 0;
   for (double v : {a, ts.length, ts.le, ts.ma, ts.mg}) out[n++] = v;
   for (int m = 0; m < 2; m++) {
@@ -63,21 +63,23 @@ FORTE_EXPORT void marimba_mallet(double hardness, double mass, double *out) {
   const Mallet m = malletOf(hardness, mass);
   out[0] = m.m; out[1] = m.K; out[2] = m.p; out[3] = m.alpha;
 }
-// The blank (b, h0, cf, A) and the layout (accidental, x, pan left, pan right) of a key.
+// The blank (b, h0, cf, A, and what its cut tunes: r2, r3) and the layout (accidental, x, pan left,
+// pan right) of a key.
 FORTE_EXPORT void marimba_blank(int kind, int key, double *out) {
   const Blank b = barBlank(kind, key);
   const Layout l = barLayout(kind, key);
   const auto pan = barPan(kind, key);
-  const double v[8] = {b.b, b.h0, b.cf, b.A, l.accidental ? 1.0 : 0.0, l.x, pan[0], pan[1]};
-  for (int i = 0; i < 8; i++) out[i] = v[i];
+  const double v[10] = {b.b, b.h0, b.cf, b.A, b.r2, b.r3, l.accidental ? 1.0 : 0.0, l.x, pan[0], pan[1]};
+  for (int i = 0; i < 10; i++) out[i] = v[i];
 }
-// The tuning of one bar, from start {A, D, L} (tools/marimba-bars.mjs): L, A, D, the residuals
-// (cents: mode 2's ratio, mode 3's, mode 1's pitch) and the iterations.
-FORTE_EXPORT void marimba_tune(int kind, int key, double A, double D, double L, double *out) {
-  const Tuned t = tuneBar(kind, key, {A, D, L});
-  const double v[7] = {t.L, t.A, t.D, t.cents[0], t.cents[1], t.cents[2], (double)t.iterations};
+// The tuning of one bar, from start {L, D, cf} (tools/marimba-bars.mjs): L, D, cf, the residuals
+// (cents: mode 1's pitch, mode 2's ratio, mode 3's) and the iterations.
+FORTE_EXPORT void marimba_tune(int kind, int key, double L, double D, double cf, double *out) {
+  const Tuned t = tuneBar(kind, key, {L, D, cf, {}, 0});
+  const double v[7] = {t.L, t.D, t.cf, t.cents[0], t.cents[1], t.cents[2], (double)t.iterations};
   for (int i = 0; i < 7; i++) out[i] = v[i];
 }
+FORTE_EXPORT double marimba_dipole_area(double b, double h) { return dipoleArea(b, h); }
 
 // A key's bar for the parameters P (its instrument, undercut depth and the tuning, as the engine
 // reads them), its voice data packed (packVoiceData) into out, returning how many numbers: what

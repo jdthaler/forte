@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: '2dcft',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Golden radius: a bell',
+    'Self-dual point: SU(2) × SU(2)',
+    'Ising model: c = ½',
+    'Energy density on the vacuum: a missing fundamental',
+    'Quench: a brane on the circle',
+    'Generic c = 1000 just under Hawking–Page: thermal AdS, no note',
+    'Generic c = 1000 just over Hawking–Page: a black hole, the note comes in',
+    'Primaries: the Ising model’s three keys, 𝟙, σ and ε',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   pageOnly: PAGE_ONLY,                 // the page's alone: the computer keys' velocity, and the Named theory list
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
@@ -22,7 +32,11 @@ export const INSTRUMENT = {
   aftertouch: 'a firm press turns on a heater that holds the ring as hot as the press', // pressing into a held key (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { slide: slideShows },           // where that slide has its control now, for its mark (shared/moves.js)
   lift: 'a slow lift lets the damper down gently, twice as slow; a fast one cools the ring twice as fast', // a slow or a fast release (release velocity: a Seaboard's Lift)
-  faders: ['energy', 'cooling', 'pickupR', 'rotation', 'radius'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
+  main: ['named', 'radius', 'rotation', 'energy', 'cooling'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['mode', 'ringNote', 'theory', 'isolated', 'fermion', 'criticality', 'series', 'm', 'k', 'p', 'ck', 'cl', 'charge',
+    'mass', 'flux', 'probe', 'namedPrimary', 'twist', 'momentum', 'winding', 'primary', 'brane', 'place', 'braneAt',
+    'cardyR', 'cardyS', 'pulse', 'pickup', 'damper'], // those Basic adds
+  faders: ['energy', 'cooling', 'pickup', 'rotation', 'radius'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/2dcft), built as WebAssembly
   wasm: { name: 'CftWasmEngine', module: new URL('./2dcft-wasm.js', import.meta.url).href, binary: new URL('../wasm/2dcft.wasm', import.meta.url).href },
   chain: { volume: 'volume', room: 'room', venue: 'venue' },

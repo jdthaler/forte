@@ -1,6 +1,7 @@
 // planets-engine.h — the real-time part, on the engine contract (forte/engine.h). Each note is the
 // planet ringing after one quake, sped up: one oscillator per multiplet, its complex envelope the
-// sum of its singlets, turned by the spin at block rate (planets-model.h).
+// sum of its singlets, turned by the spin once a block, or more often where the pattern turns
+// quickly (planets-model.h).
 #pragma once
 
 #include <array>
@@ -39,7 +40,8 @@ class PlanetEngine : public Engine {
     double bound;              // Σ|c_m|: the most it can add
     double zr, zi;             // the oscillator (its level and phase)
     double rr, ri;             // its turn per sample, decay included (for the voice's Kc)
-    double pr, pi, dr, di;     // the spin's turn e^{iψ}, and its step per block (for Kc, spinC, nC)
+    double pr, pi, dr, di;     // the spin's turn e^{iψ}, and its step per part of a block (for Kc, spinC, nC)
+    int sub = 1;               // and how many equal parts of the block the envelope is drawn straight over
     double eL[2], eR[2];       // the envelope at the block's start (re, im)
   };
   struct Voice {

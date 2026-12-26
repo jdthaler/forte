@@ -4,6 +4,7 @@
   --accent-2: #5ec8f2;
   --accent-ink: #2a1600;
   --third: #c792ea;
+  --fourth: #8fd48a;
   --steel: #9aa3ad;
 }
 #modes tr.tuned td { color: var(--accent); }

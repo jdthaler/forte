@@ -19,12 +19,30 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/grand/>
 | `Space` | sustain pedal (lifts the dampers) |
 | MIDI | notes, velocity, sustain pedal (CC64); a firm press (aftertouch, past half way) drives a sustainer over the held note's strings, as an EBow would: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| CP-70 | an electric grand: real strings and hammers, with a pickup under each note instead of a soundboard |
+| Ballad: soft hammers, slow stereo tremolo | soft hammers and a slow swing from ear to ear: play it with the pedal down |
+| Acoustic concert grand, through microphones | long strings on a spruce soundboard, heard through microphones: an ordinary grand, to compare |
+| Same strings on a soundboard, through the piezo | the electric's own strings on a soundboard: the wood takes their energy, and the notes die sooner |
+| Tour-worn CP-70: loose unisons, hard hammers | loose unisons and worn, hard hammers: after a year on the road |
+| Struck at the middle (odd partials) | struck half way along: hollow, almost like a clarinet |
+| One string, two decays: Weinreich's aftersound | one string that dies at two speeds: a quick fall, then a long quiet tail |
+| Glass organ: hollow notes without an end | strings with no stiffness and hardly any loss: past anything that could be built |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The instrument.** The CP-70 (1976) has 73 keys and a grand action. Its
 harp, the strings on a cast frame, sits in a separate case from the
-keyboard. It has no soundboard. Each string has its own piezoelectric
-pickup on the harp casting, feeding a preamp with a three-band EQ. The
+keyboard. It has no soundboard. Each key's strings have their own
+piezoelectric pickup on the harp casting (88 on the CP-80), and all of them
+feed one preamp with a three-band EQ. The
 bass strings are 67.9 cm (26¾ in), about a third of a concert grand's. The
 lowest 15 keys have one string each and the rest have two, where a piano
 has three. The model plays the 88 keys of the CP-80, A0–C8: its scale
@@ -37,8 +55,8 @@ also offers a 1/2/3 acoustic-grand stringing.
 
   ωₙ² = (T kₙ² + EI kₙ⁴)/μ,  kₙ = nπ/L,  so fₙ = n f₀ √(1 + Bn²)/√(1 + B),  B = π³Ed⁴/(64TL²)
 
-(Fletcher 1964). The length follows a piano-like L ∝ f^−0.9 in the treble,
-folded into the harp's depth so that the lowest string is 0.68 m. Plain
+(Fletcher 1964). The length follows a piano-like L ∝ f^−0.9 in the treble
+(growing to a tenth longer from C4 to C5, below), folded into the harp's depth so that the lowest string is 0.68 m. Plain
 steel wire runs from ⌀1.06 mm at C4 to ⌀0.81 mm at E7. From E1 to F3
 (keys 28–53) the strings are copper-wound, to a tension of 500 N at their
 12-TET pitch, because a short string needs a lot of mass to reach a low
@@ -47,7 +65,7 @@ lands exactly on its tuning target f₀: T = 4L²f₀²μ − EI k₁². The tar
 stretched scale (below). Past the CP-70's keys the CP-80's go on: below E1
 the strings stay 0.68 m and wound to 500 N; above E7 the length falls as
 1/f, since a plain wire's stress is 4ρ(Lf)² whatever its gauge, so C8
-(4.3 cm) stays at E7's 48 % of breaking. The concert scale (*Scale design*) reuses the
+(4.8 cm) stays at E7's 57 % of breaking. The concert scale (*Scale design*) reuses the
 Ribbon Piano's smoothed concert-grand layout. Both use the same steel
 (E = 200 GPa).
 
@@ -57,8 +75,8 @@ Ribbon Piano's smoothed concert-grand layout. Both use the same steel
 | E2 | 67.9 | ⌀1.31 core, wound ⌀2.7 | 496 | 1.3e-3 | +101 ¢ | 162 cm, 8.3e-5, +7 ¢ |
 | C3 | 67.1 | ⌀1.21 core, wound ⌀1.7 | 497 | 9.2e-4 | +75 ¢ | 113 cm, 1.9e-4, +16 ¢ |
 | C4 | 52.8 | ⌀1.06 plain | 532 | 8.4e-4 | +69 ¢ | 62 cm, 4.4e-4, +37 ¢ |
-| A4 | 34.4 | ⌀1.00 plain | 563 | 1.5e-3 | +117 ¢ | 39 cm, 8.6e-4, +71 ¢ |
-| E7 | 6.9 | ⌀0.81 plain | 535 | 1.6e-2 | — | 8 cm, 8.4e-3, — |
+| A4 | 36.9 | ⌀1.00 plain | 649 | 1.1e-3 | +89 ¢ | 39 cm, 8.6e-4, +71 ¢ |
+| E7 | 7.6 | ⌀0.81 plain | 644 | 1.1e-2 | — | 8 cm, 8.4e-3, — |
 
 So a short string must be thick and heavily loaded to sound low, and
 B ∝ d⁴/(TL²) punishes exactly that. The CP-70's E1 is 37× more
@@ -66,47 +84,68 @@ inharmonic than a concert grand's. Its 10th partial is 1.6 semitones
 sharp of 10f₁ and its 20th is 5 semitones sharp. That stretched, clangy
 series is the electric grand's bass "zing". Measurements on real pianos show
 the same trend: the smaller the piano, the larger B (Young 1952; Fletcher &
-Rossing, ch. 12). The tensions sit at 11–48 % of breaking stress. *Wire bending
+Rossing, ch. 12). The tensions sit at 11–58 % of breaking stress. *Wire bending
 stiffness* scales EI, and 0 makes the strings ideal and harmonic.
 
 **Stretch tuning.** A stiff string's partial 2 sits above twice its
 fundamental, by s = 1200 log₂(√(1 + 4B)/√(1 + B)) ≈ 2600 B cents, so on this
-scale 12-TET octaves beat: A5–A6 at 10 Hz, C6–C7 at 15 Hz, E6–E7 at 25 Hz. A
+scale 12-TET octaves beat: A5–A6 at 7 Hz, C6–C7 at 10 Hz, E6–E7 at 17 Hz. A
 tuner sets each octave beatless instead, with partial 2 of the lower note on
 the fundamental of the upper. *Stretch tuning* (on by default) does the same,
 outward from a temperament octave around A4 (E♭4–D5, A4 at 440 Hz, the
 stretch spread evenly across it), with each key's own B: a Railsback curve.
-On the CP-70 scale it runs from −12 ¢ at E1 through −1.5 ¢ at C4 to +17 ¢ at
-C7 and +25 ¢ at E7 (−16 ¢ at A0, +48 ¢ at C8). The concert scale, five times less inharmonic in the
-bass, needs −1.5 to +14 ¢. The tests check that every 2:1 octave coincides
+On the CP-70 scale it runs from −12 ¢ at E1 through −1.6 ¢ at C4 to +12 ¢ at
+C7 and +17 ¢ at E7 (−16 ¢ at A0, +33 ¢ at C8). Yamaha's manual for the CP-80
+prints the curve it was tuned to, and the treble's lengths are set by it: from
+A1 to C8 the model's lies within 3 ¢ of the printed one (tested). Below, the
+CP-80's goes further down, to about −23 ¢ at A0. The concert scale, far less
+inharmonic in the bass, needs −1.5 to +14 ¢. The tests check that every 2:1 octave coincides
 (to 10⁻³ Hz in the model, and within 0.5 Hz in the output at C6–C7 and
 A5–A6), and that with it off every key is within 3 ¢ of 12-TET.
 
 **Strings in modal form.** Each partial n of each unison string, in each
 polarisation, is a damped oscillator advanced with the exact two-pole
 recursion (impulse-invariant), so the tuning is exact at every frequency.
-Internal losses are σ = b₁ + b₃ω², with b₁ = 0.35 s⁻¹ (air) and
-b₃ = 2·10⁻⁹ s (internal friction), raised ×1.5 and ×2.25 for wound strings.
-This is the form Chaigne & Askenfelt (1994) use. The unisons are mistuned by
+A string loses energy by itself, beside what the bridge takes, in three ways:
+
+  σ = R(ω)/2μ + σ_w + (ω/2)(T η_T + EIk² η_B)/(T + EIk²)
+
+R is the air's drag on a cylinder of the string's width (Stokes). The steel
+loses a small share η_T = 8·10⁻⁵ of what its tension stores (measured on guitar
+strings by Woodhouse et al. 2012) and a larger one, η_B = 4.5·10⁻⁴, of what
+its bending does (set to a piano's; both are the Ribbon Piano's). A full
+copper winding's rubbing adds σ_w = 0.05 s⁻¹, an estimate held from above by a
+recording: Hollow Sun, sampling a CP-70B, kept every note to its end, "over a
+minute at lower registers". So E1's fundamental takes 67 s to fall 60 dB, C2's
+60 s, C4's 37 s and C7's 6 s, and their 10th partials 22, 17 and 6 s for the
+first three. On the concert scale, C2 and C4 lose no more by themselves, to
+20 %, than Bensa et al. (2003) measured on a Yamaha grand with its soundboard
+draining them too: 0.09 s⁻¹ against 0.25 at C2's fundamental, 0.51 against
+0.45 at its 20th partial (tested). *String losses* scales all of it. The unisons
+are mistuned by
 ±d/2. *Unison mistuning* sets d, and it varies 0.6–1.4× from key to key, the
-way a tuner's errors do. Partials run up to *Highest partial* (10 kHz):
+way a tuner's errors do. Partials run up to 10 kHz:
 142 oscillators for E1 and 116 for the bichord C4. A voice stops
 integrating its top partials once each has died below −140 dBFS (until the
 key is struck again), so a held or pedalled note gets cheaper as its treble
 fades (see *CPU* below).
 
-**Hammer.** A felt hammer is a mass on a nonlinear, hysteretic spring,
-F = K[δᵖ + α d(δᵖ)/dt]₊. It uses Chaigne & Askenfelt's graded values (C2 / C4 /
-C7: M = 4.9 / 2.97 / 2.2 g per string, p = 2.3 / 2.5 / 3.0), α = 50 µs, and a
+**Hammer.** A hammer is a mass on a nonlinear, hysteretic spring,
+F = K[δᵖ + α d(δᵖ)/dt]₊. The CP-80's are covered in urethane rubber under
+artificial leather, not felt (its manual). We know of no measurement of them,
+so they have the values Chaigne & Askenfelt found for a grand's felt (C2 / C4 /
+C7: M = 4.9 / 2.97 / 2.2 g per string, K = 4·10⁸ / 4.5·10⁹ / 10¹² N/mᵖ,
+p = 2.3 / 2.5 / 3.0), α = 50 µs, and a
 contact patch from 18 mm in the bass to 3 mm in the treble (a Hann window
 that filters the partials whose wavelength it spans). The contact is solved
 implicitly every sample, with a scalar Newton iteration against all modes,
 as in the [Ribbon Piano](../piano/README.md). Key velocity maps to 0.25–6 m/s (Askenfelt &
-Jansson 1991). At C4 mf (2.3 m/s) the felt is in contact for 2.0 ms and
-peaks at 19 N. Harder felt and faster blows shorten the contact. Above E7,
-where the data stop, the felt hardens so the contact keeps to E7's two
-periods (τ ∝ (M/K)^(1/(p+1)), 0.5 ms at C8): carried on as it was, it
-would last three periods at C8 and leave it 15 dB quieter than E7.
+Jansson 1991). At C4 mf (2.3 m/s) the hammer is in contact for 2.0 ms and
+peaks at 19 N. Harder hammers and faster blows shorten the contact, and it
+shortens up the keyboard: 1.1 ms at C6, 0.7 ms at C7 and 0.5 ms at C8, under
+the 1 ms measured in a grand's highest treble (Askenfelt & Jansson 1990). Above
+C7, where the data stop, the hammer keeps C7's stiffness and goes on getting
+lighter, which leaves C8 about as loud as C7.
 *Strike position* (default 0.12 L, about L/8.3) weakens the partials with a
 node near the hammer, the 8th most. The action needs about 60 ms to bring
 the hammer back for another blow, so a key repeated faster than that (16
@@ -121,10 +160,10 @@ partials, each sample, through its recursion coefficient (to first order,
 with ΔT held below T/10 so the step stays stable). Only the steel core
 stretches; the copper winding adds mass, not stiffness. These short, stiff
 strings stretch a lot. On one string at full velocity (6 m/s), E1 starts
-45 ¢ sharp, is 25 ¢ sharp after half a second and 6 ¢ after 1.8 s; E2
-starts 35 ¢ sharp; C4 18 ¢. It goes with the square of the blow: at
-velocity 0.6, E2 starts 3 ¢ sharp and C4 1 ¢, and at 0.2 E2 moves 0.2 ¢
-(tested). Once ΔT has fallen below 10⁻⁵ T (a hundredth of a cent) the voice
+48 ¢ sharp; E2 starts 36 ¢ sharp, and C4 19 ¢. The glide lasts as long as
+the string keeps its energy, which here is long: E1 is still 22 ¢ sharp after
+2 s and 3 ¢ after 8. It goes with the square of the blow: at velocity 0.6, E2
+starts 3 ¢ sharp and C4 1 ¢, and at 0.2 E2 moves 0.2 ¢ (tested). Once ΔT has fallen below 10⁻⁵ T (a hundredth of a cent) the voice
 runs linear again until the next blow; while it glides it costs about 40 %
 more. *Tension modulation* under *Strings* switches it off.
 
@@ -195,10 +234,10 @@ from another's, 1 if they all met it at one point), and never its own key's
 voice. Its own bridge loss is in its decay rate, so the strings also take
 back what they give, and for κ ≤ 1 they only lose energy. The piezo and the
 soundboard hear a group's force on the bridge as they hear a voice's. Hold C4
-and strike C3, and C4 rings along about 90 times as strongly as C♯4 would
+and strike C3, and C4 rings along about 70 times as strongly as C♯4 would
 (in energy). On the iron frame that is faint, more than 30 dB under the
 note, as on a real CP-70; a soundboard's bridge moves about 20 times more,
-and the strings ring along about 14 times as strongly. With the pedal down
+and the strings ring along about 20 times as strongly. With the pedal down
 841 partials run, about twice what four sustained notes cost.
 
 **Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to
@@ -223,9 +262,9 @@ switch, send the ends alone.
 **No soundboard: the frame.** The CP-70's bridge sits on the cast harp. We
 take its admittance to be G = 5·10⁻⁵ s/kg (*Frame admittance*), 30× below a
 soundboard's mean. That figure is an estimate; we found no measurement. At
-C4 it drains σ_b = 0.05 s⁻¹ per string, against 0.36 s⁻¹ of internal loss.
+C4 it drains σ_b = 0.05 s⁻¹ per string, against 0.14 s⁻¹ of internal loss.
 The strings keep their energy, as on a solid-body electric guitar. C4's
-fundamental has T60 = 15 s and decays almost as one exponential. Weinreich's
+fundamental has T60 = 37 s and decays almost as one exponential. Weinreich's
 effect is weak, and the unisons simply beat: the mistuning, 2πΔf = 0.84 s⁻¹,
 is far above the coupling, 2σ_b = 0.10 s⁻¹. The info panel shows this
 comparison for every key.
@@ -240,11 +279,15 @@ not its displacement: by n(1 + Bn²)/(1 + B) relative to the displacement,
 or 2√((T + EIkₙ²)/L) newtons per √J of modal energy. So the piezo hears
 the strings bright. For C4 the spectral centroid of the partials goes from 296 Hz in
 displacement to 429 Hz in bridge force. A short string makes more force per
-joule, but the top octave and a half still takes little energy from the
-hammer, because the felt's contact (0.9–1.3 ms at mf) outlasts the string's
-period (0.4–1.1 ms). Those piezos are trimmed up to +4.5 dB, the way a technician
-voices a scale. The pickups are panned by their place along the bridge to
-the preamp's stereo outputs.
+joule, but the top octave still takes little energy from the hammer, because
+its contact (0.5–0.7 ms at mf) outlasts the string's period (0.2–0.5 ms): C7 is
+about 9 dB quieter than C4 at the same velocity.
+
+**One preamp, two outputs.** The CP-80 manual's block diagram joins all 88
+pickups on one wire into one preamp and one tone control, and only then splits
+them into two outputs with the tremolo between. So the model's sound is mono
+until the tremolo is on (tested: both outputs the same to the last bit). The
+soundboard's two microphones and the *Room* are stereo as ever.
 
 **EQ.** The preamp's three bands are analog stages discretised with the
 bilinear transform (prewarped):
@@ -258,11 +301,14 @@ to 0.5 dB, measured on note partials. The EQ applies only to the piezo.
 
 **Stereo tremolo.** After the EQ, the CP's preamp has a stereo tremolo with
 two knobs, speed and depth: played in stereo the sound swings from one
-output to the other, and through one output it throbs. We have not found
-its schematic. Spectrasonics' CP-70 model speaks of an "opto-circuit", so
-we model it the way the photocell tremolos of the time work (the
-[Reed Piano](../reeds/README.md)'s is one). An oscillator at *Tremolo rate*
-(1–10 Hz) lights one LED per output, in turn: the left one on its positive
+output to the other, and through one output it throbs. The block diagram in the
+CP-80's manual shows how: an oscillator drives two photocouplers in opposite
+phase, and each one's photocell pulls its output down to ground through half of
+the depth pot. The manual gives the speed as 0.8–10 Hz and the depth as under
+15 % to over 40 %. The model follows it, with the values of the photocell
+tremolos of the time (the [Reed Piano](../reeds/README.md)'s is one), since the
+diagram gives none for the photocells. An oscillator at *Tremolo rate*
+(0.8–10 Hz) lights one LED per output, in turn: the left one on its positive
 half-cycles, the right one on its negative. Beside each LED a CdS photocell
 shunts its output through the depth pot, a gain of
 
@@ -274,7 +320,8 @@ go dark slowly (a VTL5C3: 2.5 ms on, 35 ms off), modelled with 4 ms and
 35 ms time constants. So each output dips quickly and spends the rest of
 its cycle recovering, and at 5 Hz it never quite gets back. Like any
 photocell tremolo, it takes some level: on a held chord at 60 % depth each
-output swings between −6.7 and −1.7 dB, 4.2 dB down on average (tested). The
+output swings between −6.7 and −1.7 dB, 4.3 dB down on average (tested).
+All the way up it goes further than the CP-80's knob is specified to. The
 depth glides to a new setting over 10 ms, so turning it never clicks, and
 at 0 (the default) the output is exactly as without it. The tremolo is part
 of the piezo's preamp, so it does not touch the soundboard's microphones.
@@ -294,7 +341,7 @@ numbers are in the range reported for piano soundboards (e.g. Ege, Boutillon
   conductance Re Y(ωₙ). Its mean over frequency is 1/(8√(Dρh)) = 1.5·10⁻³
   s/kg, the infinite-plate value (Cremer & Heckl); the test finds it within
   5 %. Partials that land on a board resonance drain fast and the rest
-  slowly. On C4, T60 is 1.2 s for partial 6 and 9.0 s for the fundamental.
+  slowly. On C4, T60 is 1.2 s for partial 6 and 12.5 s for the fundamental.
   Near a resonance the drain is capped at what the board itself can
   dissipate, ηω/4: past that, string and board share the energy rather than
   pass it on (Gough 1981).
@@ -309,7 +356,7 @@ numbers are in the range reported for piano soundboards (e.g. Ege, Boutillon
   relative to the board's centre (the delay common to every mode is
   dropped): monopole-like modes reach both microphones in phase and
   dipole-like ones in antiphase. On a phrase the two channels correlate at
-  0.95, so the pair sums to mono without loss.
+  0.94, so the pair sums to mono without loss.
 * **Above the modal band.** The plate's modes are integrated one by one up
   to 6 kHz. The modes above still radiate, and through each mode's mass line
   the integrated ones do too. A residual path carries the rest: per
@@ -324,13 +371,20 @@ numbers are in the range reported for piano soundboards (e.g. Ege, Boutillon
   infinite-plate conductance above 6 kHz, as before.
 
 The soundboard costs the strings their sustain. Over eight keys, a note
-falls 23.6 dB in 3 s on the board against 16.8 dB on the frame. It adds the
+falls 18.5 dB in 3 s on the board against 11.6 dB on the frame. It adds the
 Weinreich double decay. It colours the sound: some partials and some notes
 (E♭4) are loud, others weak, and the hammer's push, passed to the bridge,
-knocks the board's low modes. The microphones are trimmed to sit about 4 dB
-below the frame's piezo (on an mf phrase, −4.2 dB both in mono and in
-stereo), so that the board's loudest note (E♭4, peaking at 0.56 at ff)
-stays under the limiter.
+knocks the board's low modes. The microphones are trimmed to sit about 6 dB
+below the frame's piezo on an mf phrase, so that the board's loudest note (D4,
+peaking at 0.59 at ff) stays under the limiter.
+
+The soundboard is driven by the same force on the bridge that the piezo hears,
+so an acoustic piano is not duller for want of it. In the model, of a hard
+C3's or C4's sound a larger share lies between 4 and 8 kHz through the
+microphones than through the piezo (−25 dB against −38 dB of the whole on C3,
+−31 against −35 on C4, with the same strings on the same board), while the
+piezo has more between 1 and 4 kHz on C4 and C5. What the piezo does without is
+the board's resonances, and its toll on the sustain.
 
 **CPU.** Every oscillator costs about the same, so the engine keeps a
 budget (4000 by default). Past it, the quietest, oldest voices fade out.
@@ -347,12 +401,9 @@ ceiling of 2400.
 
 **In C++.** The engine and model are C++ (`native/instruments/grand`). They
 run as WebAssembly on this page, where the slow-motion view and the mode
-table re-run the strike with them, and as plugins (CLAP, VST3, AU and a
-standalone app), where CC64 is the damper pedal. In the plugins, a key's
-partials (and the soundboard, a few milliseconds) are built on a worker
-thread for the parameters they depend on; the WebAssembly builds them when
-they are first needed. Ten bass-heavy voices take about 6 % of a core in
-C++.
+table re-run the strike with them. A key's partials (and the soundboard, a
+few milliseconds) are built when they are first needed. Ten bass-heavy
+voices take about 6 % of a core in C++.
 
 ## What to listen for
 
@@ -361,8 +412,8 @@ C++.
 1. **CP-70 ballad**: pedalled chords over the short bass strings.
 2. **Piezo, then soundboard (piezo), then soundboard (microphones)**: the
    same C3–G3–E4 chord three times.
-   * On the frame it falls 14 dB in 2 s.
-   * On the soundboard, through the same piezo, it falls 18 dB in 2 s. Only
+   * On the frame it falls 10 dB in 2 s.
+   * On the soundboard, through the same piezo, it falls 14 dB in 2 s. Only
      the bridge changed.
    * Through the microphones you hear the board's resonant colour and knock,
      and about 5 dB less level than on the frame.
@@ -371,10 +422,11 @@ C++.
    you hear a metallic, clangy zing. The long strings sound round and
    harmonic.
 4. **Weinreich: one string, then two, on a soundboard**: middle C. One
-   string, struck square on, decays as one exponential (4.9 dB/s
-   throughout, the model's σ_int + σ_b). Two strings with 1.5 ¢ of mistuning
-   and a 10° tilt give a prompt sound at 7.8 dB/s in the first half second,
-   then fall at 4.4 dB/s on average over the next three, through the slow
+   string, struck square on, falls at a steady rate (3.8 dB/s in the first
+   half second, while its upper partials go, then 3.3, near the
+   fundamental's own σ_int + σ_b). Two strings with 1.5 ¢ of mistuning
+   and a 10° tilt give a prompt sound at 7.7 dB/s in the first half second,
+   then fall at 4.1 dB/s on average over the next three, through the slow
    beat of the mistuned pair.
 5. **Strike position**: C3 struck at L/8, then at L/2, then at L/25.
    * At L/2 the even partials vanish: the 250 Hz octave band (the 2nd
@@ -385,10 +437,10 @@ C++.
    high-pass takes the body out of the piezo (7 dB quieter, thin).
 7. **Unisons in tune, then honky-tonk**: an A major chord with 0.3 ¢ and
    then 10 ¢ between each note's two strings. The envelope roughness (the
-   spread of the 20 ms level about its trend) rises from 0.3 to 1.8 dB. This
+   spread of the 20 ms level about its trend) rises from 0.3 to 1.2 dB. This
    is the out-of-tune CP-70 sound many remember. (With the octaves stretched,
    A3 and A4 no longer beat against each other; in 12-TET the in-tune take
-   measures 0.95 dB.)
+   measures 0.9 dB.)
 8. **Stereo tremolo, slow then fast**: the same chord at 60 % depth, at
    3 Hz and then 7 Hz. In headphones it swings from ear to ear; each side
    ducks quickly and comes back slowly, the photocells' lopsided throb.
@@ -397,11 +449,11 @@ On the page, the slow-motion view replays the focused key's strike. You
 see the kink leave the hammer and reflect, and the bridge force (what the
 piezo hears) stepping at each arrival. The table lists each partial's
 frequency, its stretch, its prompt and aftersound T60, and its level in
-displacement and at the transducer. *Why the piezo is bright* plots those
+displacement and at the transducer. *What the piezo hears* plots those
 two (and the microphone's) side by side.
 
 Regenerate the demos with `node tools/render-grand.mjs`. Run the tests with
-`node test/grand-tests.mjs` (36 tests, ~50 s).
+`node test/grand-tests.mjs` (42 tests, about two minutes).
 
 ## Files
 
@@ -451,10 +503,13 @@ tools/render-grand.mjs               node tools/render-grand.mjs → examples/gr
 * **Stretch tuning is octaves only.** It sets every 2:1 octave beatless, from a
   temperament octave in which the stretch is spread evenly. A tuner would
   weigh fifths and the 4:2 and 6:3 octaves too, especially in the bass.
-* **The tremolo's circuit is a guess.** We found no schematic of the CP's
-  tremolo: the photocells, their time constants, the depth law and the
-  1–10 Hz range are those of the photocell tremolos of the time, not
-  measured on a CP. The oscillator is a pure sine.
+* **The tremolo's parts are guesses.** Yamaha's block diagram gives its
+  circuit and its range of speeds, not its photocells: how dark they get the
+  output and how fast they light and go dark are those of the photocell
+  tremolos of the time. The oscillator is a pure sine. The panel's *Brilliance*
+  switch (high, medium, low) is left out.
+* **The hammers have felt's stiffness**, not the CP-80's urethane rubber's,
+  which we found measured nowhere. The winding's rubbing is an estimate too.
 
 ## Quality
 
@@ -486,6 +541,13 @@ Gakki (Yamaha) patented the pickups:
   "Pickup mechanism" (Nippon Gakki; priority 1977, granted 1980): an
   electric piano's bridge on a vibration-transmitting plate that carries
   the pickup.
+
+Yamaha's [*CP-80 Operating Manual*](https://archive.org/details/manuallib-id-2655928)
+has the specifications (rubber and artificial-leather hammers, 88 pickups, the
+tremolo's speeds and depths) and the tuning curve on its page 7, and the block
+diagram of the electronics on page 9. How long the notes last: Hollow Sun's
+[page on its CP-70B samples](https://hollowsun.com/HS2/products/CP70/index.htm),
+"every note has been recorded, full length (over a minute at lower registers!)".
 
 Earlier pianos that picked up their strings electrically:
 
@@ -540,6 +602,20 @@ this page draws on directly:
   1474–1484. [doi:10.1121/1.381677](https://doi.org/10.1121/1.381677)
 * Gough, C. E. (1981). "The theory of string resonances on musical
   instruments." *Acustica* 49, 124–141.
+* Askenfelt, A. & Jansson, E. V. (1990). "From touch to string vibrations.
+  I: Timing in the grand piano action." *J. Acoust. Soc. Am.* 88, 52–63.
+  [doi:10.1121/1.399933](https://doi.org/10.1121/1.399933). How long the
+  hammer touches the string: 4 ms in the bass, under 1 ms in the highest treble.
+* Woodhouse, J., Manuel, E. K. Y., Smith, L. A., Wheble, A. J. C. & Fritz, C.
+  (2012). "Perceptual thresholds for acoustical guitar models." *Acta Acustica
+  united with Acustica* 98, 475–486.
+  [doi:10.3813/AAA.918531](https://doi.org/10.3813/AAA.918531). The steel's
+  loss factor in tension.
+* Bensa, J., Bilbao, S., Kronland-Martinet, R. & Smith, J. O. (2003). "The
+  simulation of piano string vibration: From physical models to finite
+  difference schemes and digital waveguides." *J. Acoust. Soc. Am.* 114,
+  1095–1107. [doi:10.1121/1.1587146](https://doi.org/10.1121/1.1587146). The
+  decay of a Yamaha C6 grand's partials, C2, C4 and C7.
 * Askenfelt, A. & Jansson, E. V. (1991). "From touch to string vibrations.
   II: The motion of the key and hammer." *J. Acoust. Soc. Am.* 90,
   2383–2393. [doi:10.1121/1.402043](https://doi.org/10.1121/1.402043)

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './hydrogen-instrument.js';
 import { wasmModel } from './hydrogen-wasm.js';
@@ -133,19 +134,21 @@ function update() {
 
 // The spectroscope: the window's band, every line at its real wavelength in its colour, as bright
 // as it is heard now (and the steady lines of the last key, faintly, behind).
+const scopeTools = viewTools($('#scope'), { unit: { label: 'Light by', options: { nm: 'Wavelength', thz: 'Frequency', ev: 'eV' } }, shade: { label: 'Brightness', options: { root: '√', log: 'Log' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#scope'));
   ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, w, h);
   if (!steady) return;
   const [lo, hi, log] = bandOf(shell.P), gas = gasLines(shell.P.gas);
-  const X = (nm) => (log ? Math.log(nm / lo) / Math.log(hi / lo) : (nm - lo) / (hi - lo)) * (w - 20) + 10;
-  const top = 18, bottom = h - 22;
+  const adv = viewLevel() === 2, unit = adv ? scopeTools.unit : 'nm', of = { nm: (nm) => nm, thz: (nm) => 299792.458 / nm, ev: (nm) => 1239.842 / nm }[unit];
+  const F = frame(ctx, w, h - 8, { top: 8, lines: false, x: { lo: of(lo), hi: of(hi), scale: log ? 'log' : 'linear', name: { nm: 'wavelength', thz: 'frequency', ev: 'photon energy' }[unit], unit: { nm: 'nm', thz: 'THz', ev: 'eV' }[unit], words: log ? ['ultraviolet', 'infrared'] : ['violet', 'red'] } });
+  const X = (nm) => F.X(of(nm)), { t: top, b: bottom } = F.box, bright = adv && scopeTools.shade === 'log' ? (v) => Math.max(0, 1 + Math.log10(Math.max(v, 1e-9)) / 4) : Math.sqrt;
   // the faint steady spectrum
   for (const l of steady) {
     const x = X(l.nm);
     if (x < 0 || x > w) continue;
     const [r, g, b] = colour(l.nm);
-    ctx.fillStyle = `rgba(${r},${g},${b},${0.12 + 0.25 * Math.sqrt(l.rel)})`;
+    ctx.fillStyle = `rgba(${r},${g},${b},${0.12 + 0.25 * bright(l.rel)})`;
     ctx.fillRect(x - 0.5, top, 1, bottom - top);
   }
   // what is heard now
@@ -155,7 +158,7 @@ animate(() => {
     for (const [line, p] of heard) {
       const nm = gas.lines[line]?.nm, x = X(nm);
       if (!(x >= 0 && x <= w)) continue;
-      const a = Math.sqrt(p / max), [r, g, b] = colour(nm);
+      const a = bright(p / max), [r, g, b] = colour(nm);
       ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(1, 0.15 + a)})`;
       const width = 1.5 + 4 * a;
       ctx.fillRect(x - width / 2, top, width, bottom - top);
@@ -164,24 +167,23 @@ animate(() => {
       ctx.shadowBlur = 0;
     }
   }
-  // the axis and the brightest lines' names
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  const TICKS = { helium: [50, 58.4, 100, 200, 400, 588, 1083, 2000, 4000, 7000], molecular: [100, 200, 400, 602, 1000, 2122, 5000, 10000, 28000] };
-  const ticks = log ? (TICKS[shell.P.gas] ?? [100, 121.6, 200, 300, 400, 500, 656, 1000, 2000, 4000, 7000]) : [400, 450, 500, 550, 600, 650, 700, 750];
-  for (const t of ticks) { const x = X(t); if (x > 8 && x < w - 38) ctx.fillText(`${t >= 1000 ? `${t / 1000} µm` : `${Math.round(t)}`}`, x - 8, h - 6); }
-  ctx.fillText('nm', w - 18, h - 6);
+  // the brightest lines' names
+  ctx.font = '10.5px system-ui, sans-serif';
   const named = [...steady].sort((a, b) => b.rel - a.rel).slice(0, 10);
   let lastX = -1e9, lastW = 0;
-  for (const l of named.sort((a, b) => a.nm - b.nm)) {
+  if (adv) for (const l of named.sort((a, b) => X(a.nm) - X(b.nm))) {
     const x = X(l.nm);
     if (x < 0 || x > w || x - lastX < Math.max(26, lastW + 6)) continue;
-    ctx.fillText(l.name, x - 8, 12);
+    say(ctx, { advanced: l.name }, x - 8, 12, { color: css('--muted') });
     lastX = x; lastW = ctx.measureText(l.name).width;
   }
+  F.read(({ x }) => { const nm = of(x); return `${nm.toPrecision(4)} nm · ${(299792.458 / nm).toPrecision(4)} THz · ${(1239.842 / nm).toPrecision(3)} eV`; });
 }, $('#scope'));
 
 // The energy levels (a Grotrian diagram): each nl up to n = 7, higher for more energy, lit by its
 // population, and the lines heard drawn between the levels they join. (Helium's: drawLevels.)
+const levelTools = viewTools($('#levels'), { spacing: { label: 'Hydrogen’s levels', options: { even: 'Spread out', true: 'To scale' }, title: 'Hydrogen’s, drawn by 1 − 1/n so that the upper ones are apart, or by their energy, 1 − 1/n²' } });
+const LEFT = () => [10, 14, 88][viewLevel()]; // px beside the levels, for their names
 const levelHands = handles(shell, $('#levels'));
 animate(() => {
   const { ctx, w, h } = fit($('#levels'));
@@ -189,12 +191,12 @@ animate(() => {
   levelHands.begin(ctx);
   if (shell.P.gas === 'molecular') { drawMolecule(ctx, w, h); return; }
   if (shell.P.gas !== 'hydrogen') { drawLevels(ctx, w, h); return; }
-  const NL = 6, N = 7, x0 = 34, colW = (w - x0 - 10) / NL, y0 = h - 16, y1 = 18;
-  const Y = (n) => y0 - ((1 - 1 / n) / (1 - 1 / 8)) * (y0 - y1); // by 1 − 1/n: the upper levels crowd less than in energy
+  const NL = 6, N = 7, x0 = LEFT(), scaled = viewLevel() === 2 && levelTools.spacing === 'true', colW = (w - x0 - 10) / NL, y0 = h - 16, y1 = 18;
+  const Y = (n) => y0 - (scaled ? (1 - 1 / (n * n)) * (y0 - y1 + 2) : ((1 - 1 / n) / (1 - 1 / 8)) * (y0 - y1)); // by 1 − 1/n: the upper levels crowd less than in energy
   const X = (l) => x0 + (l + 0.5) * colW;
-  ctx.font = '10px system-ui, sans-serif';
-  ctx.fillStyle = css('--muted');
-  ['s', 'p', 'd', 'f', 'g', 'h'].forEach((s, l) => ctx.fillText(s, X(l) - 3, 11));
+  const muted = { color: css('--muted') };
+  ['s', 'p', 'd', 'f', 'g', 'h'].forEach((s, l) => say(ctx, { advanced: s }, X(l) - 3, 11, muted));
+  say(ctx, { advanced: 'free: 0 eV' }, 2, 11, muted);
   ctx.strokeStyle = css('--grid'); ctx.setLineDash([3, 4]);
   ctx.beginPath(); ctx.moveTo(x0, y1 - 2); ctx.lineTo(w - 8, y1 - 2); ctx.stroke(); ctx.setLineDash([]);
   let pmax = 0;
@@ -231,9 +233,17 @@ animate(() => {
       ctx.beginPath(); ctx.moveTo(X(l) - colW * 0.32, Y(n)); ctx.lineTo(X(l) + colW * 0.32, Y(n)); ctx.stroke();
     }
     ctx.lineWidth = 1;
-    if ((n <= 5 || n === N) && label - Y(n) >= 11) { ctx.fillStyle = css('--muted'); ctx.fillText(`n=${n}`, 2, Y(n) + 3); label = Y(n); }
+    if ((n <= 5 || n === N) && label - Y(n) >= 11) { say(ctx, { advanced: `n=${n}  ${number(-13.5983 / (n * n), 2)} eV` }, 2, Y(n) + 3, muted); label = Y(n); }
   }
+  plainLevels(ctx, x0, y0, y1, w);
 }, $('#levels'));
+
+// What the diagram says to someone who has not met one.
+function plainLevels(ctx, x0, y0, y1, w) {
+  const muted = { color: css('--muted') };
+  say(ctx, { basic: 'an electron knocked up to here…' }, w - 12, y1 + 0.34 * (y0 - y1), { align: 'right', ...muted });
+  say(ctx, { basic: '…falls back, and gives out light ↓' }, w - 12, y0 - 4, { align: 'right', ...muted });
+}
 
 // Another gas's diagram: the states it shows (model.gas(…).display, whose populations the engine
 // reports in that order) in columns, higher for more energy, each lit by its population, and the
@@ -241,14 +251,14 @@ animate(() => {
 // ground state 1¹S far below (drawn at the foot).
 function drawLevels(ctx, w, h) {
   const g = gasLines(shell.P.gas), shown = g.display, slot = new Map(shown.map((s, i) => [s, i]));
-  const cols = 9, x0 = 34, colW = (w - x0 - 10) / cols, y0 = h - 16, y1 = 18;
+  const cols = 9, x0 = LEFT(), colW = (w - x0 - 10) / cols, y0 = h - 16, y1 = 18;
   const col = (c) => (c >= 10000 ? 5 : 0) + (c % 100), X = (s) => x0 + (col(g.states[s].code) + 0.5) * colW;
   const excited = shown.filter((s) => g.states[s].E > 1);
   const eLo = Math.min(...excited.map((s) => g.states[s].E)), eHi = 1.8071; // the ionisation limit, Rydbergs
   const Y = (s) => (g.states[s].E < 1 ? y0 : y0 - 14 - ((g.states[s].E - eLo) / (eHi - eLo)) * (y0 - 14 - y1));
-  ctx.font = '10px system-ui, sans-serif';
-  ctx.fillStyle = css('--muted');
-  ['S', 'P', 'D', 'F'].forEach((L, i) => { ctx.fillText(`${L}¹`, x0 + (i + 0.5) * colW - 4, 11); ctx.fillText(`${L}³`, x0 + (i + 5.5) * colW - 4, 11); });
+  const muted = { color: css('--muted') };
+  ['S', 'P', 'D', 'F'].forEach((L, i) => { say(ctx, { advanced: `¹${L}` }, x0 + (i + 0.5) * colW - 4, 11, muted); say(ctx, { advanced: `³${L}` }, x0 + (i + 5.5) * colW - 4, 11, muted); });
+  say(ctx, { advanced: 'free: 0 eV' }, 2, 11, muted);
   ctx.strokeStyle = css('--grid'); ctx.setLineDash([3, 4]);
   ctx.beginPath(); ctx.moveTo(x0, y1 - 2); ctx.lineTo(w - 8, y1 - 2); ctx.stroke(); ctx.setLineDash([]);
   let pmax = 0;
@@ -274,8 +284,9 @@ function drawLevels(ctx, w, h) {
     ctx.beginPath(); ctx.moveTo(X(s) - colW * 0.32, Y(s)); ctx.lineTo(X(s) + colW * 0.32, Y(s)); ctx.stroke();
     ctx.lineWidth = 1;
     const c = g.states[s].code, n = Math.floor(c / 100) % 100;
-    if (c % 100 === 0 && c < 10000 && label - Y(s) >= 11) { ctx.fillStyle = css('--muted'); ctx.fillText(n === 1 ? '1¹S' : `n=${n}`, 2, Y(s) + 3); label = Y(s); }
+    if (c % 100 === 0 && c < 10000 && label - Y(s) >= 11) { say(ctx, { advanced: `${n === 1 ? '1¹S' : `n=${n}`}  ${number((g.states[s].E - eHi) * 13.6057, 2)} eV` }, 2, Y(s) + 3, muted); label = Y(s); }
   });
+  plainLevels(ctx, x0, y0, y1, w);
 }
 
 // H₂'s diagram: the ground state's ladder below (v = 0 … 4, J = 0 … 3, a column each J), and above,
@@ -283,18 +294,19 @@ function drawLevels(ctx, w, h) {
 // d, a: their lowest levels with J = 1), and the lines heard between the levels shown.
 function drawMolecule(ctx, w, h) {
   const g = gasLines('molecular'), shown = g.display, slot = new Map(shown.map((s, i) => [s, i]));
-  const x0 = 34, cols = 9, colW = (w - x0 - 10) / cols, y0 = h - 12, y1 = 18, split = y1 + 0.42 * (y0 - y1);
+  const x0 = LEFT(), cols = 9, colW = (w - x0 - 10) / cols, y0 = h - 12, y1 = 18, split = y1 + 0.42 * (y0 - y1);
   const cm = (s) => g.states[s].E * 109737.316;
   const COL = { 1: 5, 2: 6, 3: 6, 4: 7, 5: 7, 6: 8 };
   const X = (s) => { const L = h2Level(g.states[s].code); return x0 + ((L.state === 0 ? L.J : COL[L.state]) + 0.5) * colW; };
   const upper = shown.filter((s) => h2Level(g.states[s].code).state > 0).map(cm);
   const uLo = Math.min(...upper) - 1500, uHi = Math.max(...upper) + 1500;
   const Y = (s) => { const e = cm(s), L = h2Level(g.states[s].code); return L.state === 0 ? y0 - (e / 17000) * (y0 - split - 12) : split - 8 - ((e - uLo) / (uHi - uLo)) * (split - 8 - y1); };
-  ctx.font = '10px system-ui, sans-serif';
-  ctx.fillStyle = css('--muted');
-  for (let J = 0; J < 4; J++) ctx.fillText(`J=${J}`, x0 + (J + 0.5) * colW - 8, h - 1);
-  [['B', 5], ['C', 6], ['d', 7], ['a', 8]].forEach(([n, c]) => ctx.fillText(n, x0 + (c + 0.5) * colW - 3, 11));
-  ctx.fillText('X', x0 + 4.5 * colW - 3, split + 10);
+  const muted = { color: css('--muted') };
+  for (let J = 0; J < 4; J++) say(ctx, { advanced: `J=${J}` }, x0 + (J + 0.5) * colW - 8, h - 1, muted);
+  [['B', 5], ['C', 6], ['d', 7], ['a', 8]].forEach(([n, c]) => say(ctx, { advanced: n }, x0 + (c + 0.5) * colW - 3, 11, muted));
+  say(ctx, { advanced: 'X; above: another scale' }, x0 + 4.5 * colW - 3, split + 13, muted);
+  say(ctx, { basic: 'above: its electrons lifted' }, w - 12, split - 6, { align: 'right', ...muted });
+  say(ctx, { basic: 'below: it spins and shakes' }, w - 12, split + 16, { align: 'right', ...muted });
   ctx.strokeStyle = css('--grid'); ctx.setLineDash([3, 4]);
   ctx.beginPath(); ctx.moveTo(x0, split); ctx.lineTo(w - 8, split); ctx.stroke(); ctx.setLineDash([]);
   // each panel lit on its own scale (the ground state's slow levels hold far more molecules), and
@@ -320,7 +332,7 @@ function drawMolecule(ctx, w, h) {
     ctx.beginPath(); ctx.moveTo(X(s) - colW * 0.32, Y(s)); ctx.lineTo(X(s) + colW * 0.32, Y(s)); ctx.stroke();
     ctx.lineWidth = 1;
     const L = h2Level(g.states[s].code);
-    if (L.state === 0 && L.J === 0) { ctx.fillStyle = css('--muted'); ctx.fillText(`v=${L.v}`, 2, Y(s) + 3); }
+    if (L.state === 0 && L.J === 0) say(ctx, { advanced: `v=${L.v}  ${Math.round(cm(s))} cm⁻¹` }, 2, Y(s) + 3, muted);
   });
 }
 

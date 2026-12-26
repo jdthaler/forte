@@ -9,10 +9,10 @@ import { wasmEngine, nativeParams, nativeValue, scratch } from '../../shared/was
 const BUILD = { id: 'steelpan', name: 'SteelPanWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/steelpan.wasm', import.meta.url).href };
 
 // The C++ engine's messages (steelpan-engine.h, Msg) as the page's 'pan' message: the last struck
-// note's tuned modes and age, then every sounding note's amplitude.
+// note's tuned modes, its pair at the double octave and its age, then every sounding note's amplitude.
 function views(m, e) {
-  const s = (e.views ??= { type: 'pan', focus: -1, modes: [0, 0, 0], age: 0, notes: [] });
-  if (m.type === 1) { s.focus = m.key; s.modes = Array.from(m.values.subarray(0, 3)); s.age = m.values[3]; return null; }
+  const s = (e.views ??= { type: 'pan', focus: -1, modes: [0, 0, 0, 0], age: 0, notes: [] });
+  if (m.type === 1) { s.focus = m.key; s.modes = Array.from(m.values.subarray(0, 4)); s.age = m.values[4]; return null; }
   if (m.type !== 2) return null;
   s.notes = Array.from({ length: m.key }, (_, i) => [m.values[2 * i], m.values[2 * i + 1]]);
   const out = { ...s };
@@ -40,7 +40,7 @@ export const ready = () => SteelPanWasmEngine.ready();
 // on each; triples(key, P), the dome's couplings among its modes [{ i, j, k, c }]; ringFreq(n), the
 // skirt's ring modes; azimuth(key, layout), where a note sits round the drum; shape(i, j, x, y); plateRatio(i, j, r); pulse(f, tau); contact(tau0, f1, v);
 // skirt(key, scale); radiation(f, L); ringTime(key, t60); neighbours(key, layout) [{ key, weight }];
-// and the constants kAmp, kRise, kHarden, kWindow.
+// noteMass(key), over C4's; and the constants kAmp, kRise, kHarden, kWindow.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   const params = nativeParams(BUILD);
@@ -68,6 +68,7 @@ export async function wasmModel() {
     contact: (tau0, f1, v) => x.steelpan_contact(tau0, f1, v),
     skirt: (key, scale) => x.steelpan_skirt(key, scale),
     radiation: (f, L) => x.steelpan_radiation(f, L),
+    noteMass: (key) => x.steelpan_note_mass(key),
     ringTime: (key, t60) => x.steelpan_ring_time(key, t60),
     neighbours(key, layout) {
       const n = x.steelpan_neighbours(key, typeof layout === 'string' ? LAYOUTS.indexOf(layout) : layout, s.at), m = s.f64(2 * n);

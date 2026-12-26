@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './harmonium-instrument.js';
 import { RANKS, AIR, CD, areaAt, engaged } from './harmonium-data.js';
@@ -73,7 +74,7 @@ function info() {
     span(`set ${(g.y0 * 1e3).toFixed(2)} mm, clearance ${(g.delta * 1e6).toFixed(0)} µm, plate ${(g.e * 1e3).toFixed(2)} mm`),
     span(`cell ${(model.V * 1e6).toFixed(model.V < 1e-6 ? 2 : 1)} cm³ (resonance ${model.fCell.toFixed(0)} Hz), throat ℓ/A ${model.throatLA.toFixed(0)} m⁻¹`),
     span(thr ? `starts above ${thr.P.toFixed(0)} Pa` : 'threshold: —'),
-  ].join(' · ');
+  ].join('');
 }
 
 // ---- view 1: the reed in its slot, a cycle stretched over two seconds ------------------------
@@ -91,12 +92,12 @@ function period(m) {
 }
 const lerp = (arr, u) => { const i = Math.max(0, Math.min(arr.length - 2, Math.floor(u))), f = u - i; return arr[i] + (arr[i + 1] - arr[i]) * f; };
 let frozen = null;
-const scv = $('#slot'), slotHands = handles(shell, scv);
+const scv = $('#slot'), slotHands = handles(shell, scv), slotTools = viewTools(scv, { pace: { label: 'One cycle takes', options: { s2: '2 s', s8: '8 s' } } });
+const cycleSec = () => (viewLevel() === 2 ? +slotTools.pace.slice(1) : 2), cyclePhase = () => ((performance.now() / 1000) % cycleSec()) / cycleSec(); // the replay both views share
 animate(() => {
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
   slotHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
   if (!model) return;
   const g = model.geo, live = msg && msg.key === focus && msg.n ? msg : null;
   const per = live ? period(live) : null;
@@ -106,7 +107,7 @@ animate(() => {
   const fr = frozen && msg && msg.key === focus ? frozen : null;
   if (fr) {
     const { a, b } = fr.per;
-    phase = ((performance.now() / 1000) % 2) / 2;
+    phase = cyclePhase();
     const u = a + phase * (b - a);
     y = lerp(fr.y, u); U = lerp(fr.U, u); A = lerp(fr.A, u); dp = lerp(fr.dp, u);
     for (let i = Math.floor(a); i <= Math.ceil(b); i++) { yMin = Math.min(yMin, fr.y[i]); yMax = Math.max(yMax, fr.y[i]); }
@@ -117,11 +118,12 @@ animate(() => {
   const s = Math.min((x1 - x0) / span, (h - 34) / (bot - top));
   const ox = x0 + 0.12 * g.L * s + ((x1 - x0) - span * s) / 2, oy = 22 + ((h - 34) - (bot - top) * s) / 2;
   const X = (x) => ox + x * s, Y = (wv) => oy + (wv - top) * s;
-  // the wind above the plate, shaded by the pressure in the cell
-  const pRef = Math.max(100, fr ? fr.P : shell.P.pressure);
-  ctx.fillStyle = css('--accent'); ctx.globalAlpha = Math.max(0.03, Math.min(0.28, 0.12 * (dp / pRef)));
-  ctx.fillRect(X(-0.12 * g.L), Y(top), X(g.L * 1.13) - X(-0.12 * g.L), Y(0) - Y(top)); ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(`wind ↓  cell ${dp.toFixed(0)} Pa`, X(g.L * 1.13) - 3, Y(top) + 11); ctx.textAlign = 'left';
+  // the wind above the plate, and the reed's cell below it, each shaded by its pressure
+  const Pw = fr ? fr.P : shell.P.pressure, pRef = Math.max(100, Pw), pc = fr ? Pw - dp : 0;
+  const shade = (p, a, b) => { ctx.globalAlpha = Math.max(0.03, Math.min(0.28, 0.12 * (p / pRef))); ctx.fillRect(X(-0.12 * g.L), Y(a), X(g.L * 1.13) - X(-0.12 * g.L), Y(b) - Y(a)); };
+  ctx.fillStyle = css('--accent'); shade(Pw, top, 0); shade(pc, g.e, bot); ctx.globalAlpha = 1;
+  const quiet = { color: css('--muted') }, right = { align: 'right', ...quiet };
+  say(ctx, { basic: 'air pushes down ↓', advanced: `wind ${Pw.toFixed(0)} Pa ↓` }, X(g.L * 1.13) - 3, Y(top) + 12, right); say(ctx, { advanced: `cell ${number(pc, 0)} Pa` }, X(g.L * 1.13) - 3, Y(bot) - 4, right);
   // the plate: solid under the rivet and beyond the tip; the slot between (its walls dashed)
   ctx.fillStyle = '#4a4f5c';
   ctx.fillRect(X(-0.12 * g.L), Y(0), X(0) - X(-0.12 * g.L), Y(g.e) - Y(0));
@@ -129,7 +131,8 @@ animate(() => {
   ctx.strokeStyle = '#4a4f5c'; ctx.setLineDash([3, 3]);
   for (const wv of [0, g.e]) { ctx.beginPath(); ctx.moveTo(X(0), Y(wv)); ctx.lineTo(X(g.L + g.delta), Y(wv)); ctx.stroke(); }
   ctx.setLineDash([]);
-  ctx.fillStyle = css('--muted'); ctx.fillText(`plate ${(g.e * 1e3).toFixed(1)} mm, slot`, X(g.L * 0.55), Y(g.e) + 12);
+  say(ctx, { basic: 'the slot it swings through', advanced: `plate ${(g.e * 1e3).toFixed(1)} mm, slot` }, X(g.L * 0.45), Y(g.e) + 13, quiet);
+  scaleBar(ctx, x0 + 4, h - 6, 1000 / s, 'mm', { want: 0.2 * (x1 - x0) });
   // the set (rest): dashed
   ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.5; ctx.setLineDash([2, 3]); ctx.beginPath();
   for (let i = 0; i <= 40; i++) { const u = i / 40, wv = -g.y0 * phys.modeShape(g.lam[0], u); if (i) ctx.lineTo(X(u * g.L), Y(wv)); else ctx.moveTo(X(u * g.L), Y(wv)); }
@@ -159,14 +162,12 @@ animate(() => {
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 2]);
   for (const a of [Aset, Amin]) { const yy = by + bh * (1 - Math.min(1, a / (2 * Aset))); ctx.beginPath(); ctx.moveTo(w - barW - 8, yy); ctx.lineTo(w - 4, yy); ctx.stroke(); }
   ctx.setLineDash([]);
-  ctx.fillStyle = css('--text'); ctx.textAlign = 'right';
-  ctx.fillText(`${(A * 1e6).toFixed(1)} mm²`, w - 2, by + bh + 12);
-  ctx.fillStyle = css('--muted'); ctx.fillText('open', w - 2, by - 4);
-  ctx.textAlign = 'left';
+  say(ctx, { advanced: `${(A * 1e6).toFixed(1)} mm²` }, w - 2, by + bh + 13, { align: 'right' });
+  say(ctx, { basic: 'open', advanced: 'open' }, w - 2, by - 5, right);
   if (fr) {
     const f = live ? live.f[shown] : 0, T = (fr.per.b - fr.per.a) * fr.dt;
-    ctx.fillText(`${f ? f.toFixed(1) : (1 / T).toFixed(1)} Hz, shown ${(2 / T).toFixed(0)}× slower · tip ${(y * 1e3).toFixed(2)} mm`, x0, 12);
-  } else ctx.fillText('at rest: play a key', x0, 12);
+    say(ctx, { basic: 'a brass tongue, swinging', advanced: `${f ? f.toFixed(1) : (1 / T).toFixed(1)} Hz, shown ${(cycleSec() / T).toFixed(0)}× slower · tip ${number(y * 1e3, 2)} mm` }, x0, 12, quiet);
+  } else say(ctx, { basic: 'play a key', advanced: 'at rest: play a key' }, x0, 12, quiet);
   // the set: how far the tongue's tip rests off the plate
   slotHands.handle({ x: X(g.L), y: Y(-g.y0), params: ['set'], cursor: 'ns-resize', set: (_, y) => ({ set: (shell.P.set * -(top + (y - oy) / s)) / g.y0 }) });
 }, scv);
@@ -177,7 +178,6 @@ animate(() => {
   const { ctx, w, h } = fit(lcv);
   ctx.clearRect(0, 0, w, h);
   loopHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
   if (!model) return;
   const g = model.geo, fr = frozen && msg && msg.key === focus ? frozen : null;
   const P = fr ? fr.P : shell.P.pressure, xq = Math.sqrt((2 * Math.max(P, 0)) / AIR.rho);
@@ -190,35 +190,28 @@ animate(() => {
   for (let i = 0; i <= 100; i++) uMax = Math.max(uMax, qs(yLo + ((yHi - yLo) * i) / 100));
   if (fr) for (const u of fr.U) { uMax = Math.max(uMax, u); uMin = Math.min(uMin, u); }
   const uPad = 0.06 * (uMax - uMin); uMax += uPad; uMin -= uMin < 0 ? uPad : 0;
-  const padL = 40, padB = 18, padT = 8, padR = 8;
-  const X = (yv) => padL + ((yv - yLo) / (yHi - yLo)) * (w - padL - padR), Y = (u) => padT + ((uMax - u) / (uMax - uMin)) * (h - padT - padB);
+  const F = frame(ctx, w, h, { x: { lo: 1000 * yLo, hi: 1000 * yHi, name: 'tip’s position, off the plate', short: 'tip', unit: 'mm', words: ['above', 'below'] }, y: { lo: 1000 * uMin, hi: 1000 * uMax, name: 'flow', unit: 'L/s', words: [null, 'more air'] } });
+  const X = (yv) => F.X(1000 * yv), Y = (u) => F.Y(1000 * u), { t: padT, b: floor, l: padL } = F.box, quiet = { color: css('--muted') };
   // the slot: inside it the gap is only the clearance
-  ctx.fillStyle = '#3a3f4a'; ctx.globalAlpha = 0.6; ctx.fillRect(X(0), padT, X(g.e + g.h) - X(0), h - padT - padB); ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.fillText('in the slot', X(0) + 3, padT + 10);
-  // axes
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  const stepMm = [0.1, 0.2, 0.5, 1, 2, 5, 10].find((st) => (yHi - yLo) * 1e3 / st < 8) || 10;
-  for (let v = Math.ceil((yLo * 1e3) / stepMm) * stepMm; v <= yHi * 1e3; v += stepMm) { ctx.beginPath(); ctx.moveTo(X(v / 1e3), padT); ctx.lineTo(X(v / 1e3), h - padB); ctx.stroke(); ctx.fillText(`${+v.toFixed(2)}`, X(v / 1e3), h - 5); }
-  ctx.textAlign = 'right';
-  const ust = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].find((st) => ((uMax - uMin) * 1000) / st < 5) || 5;
-  for (let v = Math.ceil((uMin * 1000) / ust) * ust; v <= uMax * 1000; v += ust) { const u = v / 1000; ctx.strokeStyle = Math.abs(v) < 1e-9 ? css('--muted') : css('--grid'); ctx.beginPath(); ctx.moveTo(padL, Y(u)); ctx.lineTo(w - padR, Y(u)); ctx.stroke(); ctx.fillText(`${+v.toFixed(2)}`, padL - 4, Y(u) + 3); }
-  ctx.save(); ctx.translate(10, h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('flow (L/s)', 0, 0); ctx.restore();
-  ctx.textAlign = 'right'; ctx.fillText('tip position (mm) →', w - padR, h - padB - 3); ctx.textAlign = 'left';
+  ctx.fillStyle = '#3a3f4a'; ctx.globalAlpha = 0.6; ctx.fillRect(X(0), padT, X(g.e + g.h) - X(0), floor - padT); ctx.globalAlpha = 1;
+  say(ctx, { basic: 'inside its slot, it shuts the air off', advanced: 'in the slot' }, X(0) + 3, padT + 11, quiet);
+  if (uMin < 0) { ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(F.box.r, Y(0)); ctx.stroke(); }
   // the set
-  ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(-g.y0), padT); ctx.lineTo(X(-g.y0), h - padB); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillText('set', X(-g.y0) + 3, h - padB - 14);
-  loopHands.handle({ x: X(-g.y0), y: Math.max((padT + h - padB) / 2, h - padB - 32), params: ['set'], cursor: 'ew-resize', set: (x) => ({ set: (shell.P.set * -(yLo + ((x - padL) / (w - padL - padR)) * (yHi - yLo))) / g.y0 }) });
+  ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(-g.y0), padT); ctx.lineTo(X(-g.y0), floor); ctx.stroke(); ctx.setLineDash([]);
+  say(ctx, { basic: 'at rest', advanced: 'set' }, X(-g.y0) + 4, floor - 6, quiet);
+  loopHands.handle({ x: X(-g.y0), y: Math.max((padT + floor) / 2, floor - 32), params: ['set'], cursor: 'ew-resize', set: (x) => ({ set: (shell.P.set * -(F.unX(x) / 1000)) / g.y0 }) });
   // quasi-steady: c_d A(y) √(2P/ρ)
   ctx.strokeStyle = '#9fb4c8'; ctx.setLineDash([4, 3]); ctx.beginPath();
   for (let i = 0; i <= 160; i++) { const yv = yLo + ((yHi - yLo) * i) / 160; if (i) ctx.lineTo(X(yv), Y(qs(yv))); else ctx.moveTo(X(yv), Y(qs(yv))); }
   ctx.stroke(); ctx.setLineDash([]);
-  if (!fr) { ctx.fillStyle = css('--muted'); ctx.fillText('play a key', padL + 6, padT + 24); $('#loop-read').textContent = `at ${P.toFixed(0)} Pa`; return; }
+  F.read();
+  if (!fr) { say(ctx, { basic: 'play a key', advanced: 'play a key' }, padL + 6, padT + 26, quiet); $('#loop-read').textContent = `at ${P.toFixed(0)} Pa`; return; }
   // the live loop (the last cycles, older fainter), and a dot where view 1 is
   const n = fr.y.length;
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5;
   for (let i = 1; i < n; i++) { ctx.globalAlpha = 0.15 + 0.85 * (i / n); ctx.beginPath(); ctx.moveTo(X(fr.y[i - 1]), Y(fr.U[i - 1])); ctx.lineTo(X(fr.y[i]), Y(fr.U[i])); ctx.stroke(); }
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
-  const { a, b } = fr.per, u = a + (((performance.now() / 1000) % 2) / 2) * (b - a);
+  const { a, b } = fr.per, u = a + cyclePhase() * (b - a);
   ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(lerp(fr.y, u)), Y(lerp(fr.U, u)), 3.5, 0, 2 * Math.PI); ctx.fill();
   let lo = Infinity, hi = -Infinity;
   for (let i = Math.floor(a); i <= Math.ceil(b); i++) { lo = Math.min(lo, fr.y[i]); hi = Math.max(hi, fr.y[i]); }
@@ -240,35 +233,29 @@ function smoothed(win, t0) { // oldest first: running rms of the block rms value
   }
   return { t, v };
 }
-const bcv = $('#beats');
+const bcv = $('#beats'), beatTools = viewTools(bcv, { span: { label: 'Time', options: { s1: '1 s', s4: '4 s' }, value: 's4' } });
 animate(() => {
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '10px system-ui, sans-serif';
-  const padL = 8, padR = 8, padT = 8, padB = 16, N = envHist.t.length, n = Math.min(envHist.n, N);
-  const tEnd = clock, t0 = tEnd - BEAT_SEC;
-  const X = (t) => padL + ((t - t0) / BEAT_SEC) * (w - padL - padR);
+  const secs = viewLevel() === 2 ? +beatTools.span.slice(1) : BEAT_SEC, tEnd = clock, t0 = tEnd - secs;
+  const F = frame(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: 0, hi: 1, name: 'sound pressure, of its peak', short: 'rms, of peak', words: ['quiet', 'loud'] } });
+  const X = (t) => F.X(t - tEnd), { t: padT, b: floor } = F.box;
   // the block rms, smoothed over about one period of the note (at least 12 ms)
   const m0 = msg && msg.key === focus ? msg : null, fNote = m0 && m0.f[shown] ? m0.f[shown] : model ? model.fSound : 262;
   const dtE = m0 ? m0.dtEnv : 128 / 48000, win = Math.max(1, Math.round(Math.max(1.5 / fNote, 0.012) / dtE));
   const sm = smoothed(win, t0);
   let vmax = 1e-6;
   for (const v of sm.v) vmax = Math.max(vmax, v);
-  const Y = (v) => h - padB - (v / vmax) * (h - padT - padB);
-  ctx.strokeStyle = css('--grid');
-  ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (let s = 0; s <= BEAT_SEC; s++) ctx.fillText(`${s - BEAT_SEC} s`, X(t0 + s), h - 3);
-  ctx.textAlign = 'left';
+  const Y = (v) => F.Y(v / vmax);
   ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.8; ctx.beginPath();
   let tMaxAt = tEnd, vm = -1;
   if (sm.t.length) {
-    ctx.moveTo(X(sm.t[0]), h - padB);
+    ctx.moveTo(X(sm.t[0]), floor);
     for (let k = 0; k < sm.t.length; k++) {
       ctx.lineTo(X(sm.t[k]), Y(sm.v[k]));
       if (sm.t[k] > tEnd - 1.5 && sm.v[k] > vm) { vm = sm.v[k]; tMaxAt = sm.t[k]; }
     }
-    ctx.lineTo(X(sm.t[sm.t.length - 1]), h - padB); ctx.closePath(); ctx.fill();
+    ctx.lineTo(X(sm.t[sm.t.length - 1]), floor); ctx.closePath(); ctx.fill();
   }
   ctx.globalAlpha = 1;
   // the musette: reeds of the focused key and their predicted beats
@@ -282,12 +269,14 @@ animate(() => {
     if (fb > 0.05) {
       // the predicted beat period, from the loudest swell of the last 1.5 s
       ctx.strokeStyle = css('--accent-2'); ctx.globalAlpha = 0.95; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
-      const tick = (t) => { ctx.beginPath(); ctx.moveTo(X(t), padT); ctx.lineTo(X(t), h - padB); ctx.stroke(); };
+      const tick = (t) => { ctx.beginPath(); ctx.moveTo(X(t), padT); ctx.lineTo(X(t), floor); ctx.stroke(); };
       const tFirst = sm.t.length ? Math.max(t0, sm.t[0]) : t0;
       for (let t = tMaxAt; t > tFirst; t -= 1 / fb) tick(t);
       for (let t = tMaxAt + 1 / fb; t < tEnd; t += 1 / fb) tick(t);
+      say(ctx, { basic: 'dashed: where each swell should come', advanced: 'dashed: 1/Δf' }, F.box.l + 4, padT + 11, { color: css('--accent-2') });
       ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineWidth = 1;
     }
+    F.read();
     $('#beat-read').textContent = `beats ${beats.map((b) => b.toFixed(2)).join(', ')} per second`;
     $('#beat-info').innerHTML = f.map((x) => `<span style="color:${RANK_COL[x.r]}">${RANKS[x.r].name} ${x.f.toFixed(2)} Hz</span>`).join(' · ');
   } else {
@@ -297,27 +286,17 @@ animate(() => {
 }, bcv);
 
 // ---- view 4: the wind ------------------------------------------------------------------------------
-const wcv = $('#wind'), windHands = handles(shell, wcv);
+const wcv = $('#wind'), windHands = handles(shell, wcv), windTools = viewTools(wcv, { span: { label: 'Time', options: { s2: '2 s', s8: '8 s' }, value: 's8' } });
 animate(() => {
   const { ctx, w, h } = fit(wcv);
   ctx.clearRect(0, 0, w, h);
   windHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
-  const padL = 40, padR = 36, padT = 8, padB = 16, N = windHist.t.length, n = Math.min(windHist.n, N);
-  const tEnd = clock, t0 = tEnd - WIND_SEC;
-  const X = (t) => padL + ((t - t0) / WIND_SEC) * (w - padL - padR);
+  const adv = viewLevel() === 2, secs = adv ? +windTools.span.slice(1) : WIND_SEC, N = windHist.t.length, n = Math.min(windHist.n, N), t0 = clock - secs;
   let pMax = Math.max(shell.P.pressure * 1.25, thr ? thr.P * 1.2 : 0, 200), uMax = 1e-3;
   for (let k = 0; k < n; k++) { const i = (windHist.n - 1 - k) % N; if (windHist.t[i] < t0) break; pMax = Math.max(pMax, windHist.P[i] * 1.1, windHist.E[i] * 1.1); uMax = Math.max(uMax, windHist.U[i] * 1.2); }
   pMax = windHands.steady('pressure', pMax);
-  const Y = (p) => h - padB - (p / pMax) * (h - padT - padB), YU = (u) => h - padB - (u / uMax) * (h - padT - padB);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  const st = [100, 200, 250, 500, 1000].find((s) => pMax / s < 6) || 1000;
-  for (let p = 0; p <= pMax; p += st) { ctx.beginPath(); ctx.moveTo(padL, Y(p)); ctx.lineTo(w - padR, Y(p)); ctx.stroke(); ctx.fillText(`${p}`, padL - 4, Y(p) + 3); }
-  ctx.save(); ctx.translate(9, h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('Pa', 0, 0); ctx.restore();
-  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd27a'; ctx.fillText(`${(uMax * 1000).toFixed(1)} L/s`, w - padR + 3, padT + 8);
-  ctx.textAlign = 'center'; ctx.fillStyle = css('--muted');
-  for (let s = 0; s <= WIND_SEC; s += 2) ctx.fillText(`${s - WIND_SEC} s`, X(t0 + s), h - 3);
-  ctx.textAlign = 'left';
+  const F = frame(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: 0, hi: pMax, name: 'pressure', unit: 'Pa', words: ['weak', 'strong'] }, y2: adv ? { lo: 0, hi: 1000 * uMax, name: 'air drawn', unit: 'L/s' } : null });
+  const { Y, box: { l: padL, r: right, t: padT, b: floor } } = F, X = (t) => F.X(t - clock), YU = (u) => floor - (u / uMax) * (floor - padT);
   const line = (arr, Yf, col, dash = []) => {
     ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.beginPath();
     let started = false;
@@ -328,10 +307,11 @@ animate(() => {
   line(windHist.E, Y, '#9fb4c8', [4, 3]);
   ctx.lineWidth = 1.8; line(windHist.P, Y, css('--accent')); ctx.lineWidth = 1;
   if (thr) {
-    ctx.strokeStyle = '#ff6b6b'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(padL, Y(thr.P)); ctx.lineTo(w - padR, Y(thr.P)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#ff6b6b'; ctx.fillText(`${noteName(focus)} ${RANKS[shown].name} starts above ${thr.P.toFixed(0)} Pa`, padL + 4, Y(thr.P) - 3);
+    ctx.strokeStyle = '#ff6b6b'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(padL, Y(thr.P)); ctx.lineTo(right, Y(thr.P)); ctx.stroke(); ctx.setLineDash([]);
+    say(ctx, { basic: 'too weak below here: the reed stays still', advanced: `${noteName(focus)} ${RANKS[shown].name} starts above ${thr.P.toFixed(0)} Pa` }, padL + 4, Y(thr.P) - 4, { color: '#ff6b6b' });
   }
-  windHands.handle({ x: w - padR, y: Y(shell.P.pressure), params: ['pressure'], cursor: 'ns-resize', set: (_, y) => ({ pressure: ((h - padB - y) / (h - padT - padB)) * pMax }) });
+  windHands.handle({ x: right, y: Y(shell.P.pressure), params: ['pressure'], cursor: 'ns-resize', set: (_, y) => ({ pressure: F.unY(y) }) });
+  F.read();
 }, wcv);
 
 updateModel();

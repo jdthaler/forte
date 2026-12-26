@@ -21,6 +21,7 @@ constexpr int MAX_VOICES = 14;  // stars sounding at once; the quietest older on
 constexpr double FADE = 0.05;   // s: a stolen voice fades over this
 constexpr double YOUNG = 0.05;  // s: a voice this young is never stolen
 constexpr double GLIDE = 0.03;  // s: live knobs glide over this
+constexpr double LET_GO = 4.605170185988091; // s⁻¹, ln 1000 / 1.5 s: how fast a star let go dies away, with Let go set so
 constexpr double PRUNE = 1e-7;  // after release, a mode below this × the voice's peak power is let go (−70 dB)
 constexpr double POST_EVERY = 0.06; // s: the focus star's mode amplitudes, for the page's views
 constexpr uint64_t WARM_TRACK = 1, WARM_DSCUTI = 2; // the warm-up stars' ids (a version is ≥ 2⁵²)
@@ -53,17 +54,18 @@ static uint64_t versionOf(const double *P) {
 void StarEngine::Voice::start(StarEngine &eng, int key_, const Star &d, uint64_t id_) {
   key = key_; id = id_; dscuti = d.dscuti; N = d.N; K = d.K;
   const bool slopes = !dscuti && d.sz.numax > 0; // (a made-up star with no ν_max: one width)
+  const double alpha = slopes ? linewidthSlope(d.star.T, d.sz.numax) : 0, dip = slopes ? linewidthDip(d.star.T, d.sz.numax) : 0;
   for (int i = 0; i < N; i++) {
     F0[i] = d.f[i]; L[i] = d.l[i]; M[i] = d.m[i]; WE[i] = d.wEnv[i]; WC[i] = d.wCore[i]; Pw[i] = d.p[i]; GAM[i] = d.gamma[i]; Z[i] = d.zeta[i]; AS[i] = d.asat[i];
     W[i] = C[i] = S[i] = RHO[i] = A1[i] = A2[i] = Y1[i] = Y2[i] = G[i] = GT[i] = AMP[i] = ETA[i] = 0;
-    LNX[i] = slopes ? fd::log(d.f[i] / (d.sz.numax * 1e-6 * K)) : 0;
+    const double lnx = slopes ? fd::log(d.f[i] / (d.sz.numax * 1e-6 * K)) : 0;
+    LNG[i] = alpha * lnx + dip * dipShape(lnx);
   }
-  alpha = slopes ? linewidthSlope(d.star.T, d.sz.numax) : 0;
   trim(eng);
   for (int i = 0; i < N; i++) act[i] = on[i];
   const double pp = 0.6 * std::max(-1.0, std::min(1.0, 2.0 * (key - PAN_LO) / (PAN_HI - PAN_LO) - 1)), a = ((pp + 1) * pi) / 4;
   gl = fd::cos(a); gr = fd::sin(a);
-  vel = 0.7; pressure = 1; held = false; age = 0; fade = 1; fading = false; dead = false;
+  vel = 0.7; pressure = 1; held = false; age = 0; fade = 1; fading = false; dead = false; stopped = false;
   spin = eng.expr.slideOr(key, eng.S[kSpin]); slid = false; // a slide starts there
   bent = eng.expr.bendOf(key); // and a bend
   peak = 1e-12; level = 0; seed = Rng(key * 104729 + (int)(eng.presses++ & 0xffff));
@@ -130,17 +132,19 @@ void StarEngine::Voice::freqs(const StarEngine &eng) {
 }
 
 // damping per sample from the linewidth: amplitude rate η = πΓ (× the damping knob), Γ growing
-// across the envelope as (ν/ν_max)^α (α × the slope knob)
+// across the envelope as e^LNG (LNG × the slope knob)
 void StarEngine::Voice::coeffs(const StarEngine &eng) {
   if (dscuti) return; // set per block in render
-  const double a = alpha * eng.S[kSlope];
+  const double a = eng.S[kSlope];
   for (int i = 0; i < N; i++) {
-    const double eta = pi * GAM[i] * eng.S[kDamping] * (a != 0 ? fd::exp(a * LNX[i]) : 1), r = fd::exp(-eta / eng.fs);
+    double eta = pi * GAM[i] * eng.S[kDamping] * (a != 0 ? fd::exp(a * LNG[i]) : 1);
+    if (stopped) eta = jsMax(eta, LET_GO);
+    const double r = fd::exp(-eta / eng.fs);
     ETA[i] = eta; RHO[i] = r; A1[i] = 2 * r * C[i]; A2[i] = r * r;
   }
 }
 
-// what the observer sees of each m component: √(V_l² E_lm(i)), and the voicing
+// what the observer sees of each m component: ±√(V_l² E_lm(i)), and the voicing
 void StarEngine::Voice::gains(const StarEngine &eng, bool now) {
   const double g = OUT * voicing(key) * lift;
   for (int i = 0; i < N; i++) { GT[i] = g * eng.gtab[L[i] * 7 + M[i] + 3]; if (now) G[i] = GT[i]; }
@@ -158,11 +162,30 @@ double StarEngine::Voice::amp2(int i) const {
   return y1 * y1 + v * v;
 }
 
+// A Sun-like star rings all the time, so a key finds it ringing: each mode is brought up to its
+// steady power (|C|² exponentially distributed, as the convection keeps it), in sine phase (from
+// zero, no click), its amplitude × 1 − the flare knob, so that a flare is heard against a quieter
+// star, and from × 1 up against a silent one.
+void StarEngine::Voice::found(StarEngine &eng) {
+  const double D = eng.S[kDriving] * driven() * jsMax(0, 1 - eng.S[kFlare]);
+  if (!(D > 0)) return;
+  const auto draw = [&eng] { uint32_t &st = eng.rs; st ^= st << 13; st ^= st >> 17; st ^= st << 5; return eng.gauss[st & (GN - 1)]; };
+  for (int q = 0; q < nAct; q++) {
+    const int i = idx[q];
+    const double a = draw(), b = draw(), size = std::sqrt(0.5 * (a * a + b * b) * jsMax(0, D * D * Pw[i] - amp2(i)));
+    addC(i, 0, a < 0 ? -size : size);
+  }
+}
+
 // Key-down: the convection drives the star, and a flare kicks every mode at once (a point on the
-// star, random and seeded; each mode pushed by its spherical harmonic there, in sine phase).
-void StarEngine::Voice::press(const StarEngine &eng, double velocity) {
+// star, random and seeded). Rotation carries the waves e^(±imφ) apart, so those are what it kicks:
+// the two of a pair equally, their phases ±mφ₀. Together they ring as the struck spot is carried
+// round, P_l(cos γ) sin ωt with γ the spot's angle from the line of sight; all start from zero.
+void StarEngine::Voice::press(StarEngine &eng, double velocity) {
+  const bool driven0 = age > 0 && (held || eng.sustain); // its convection was on already
   vel = velocity; held = true; fading = false; fade = 1; dead = false; age = 0; tail = 0; hold.start();
   if (nAct < nOn) { for (int i = 0; i < N; i++) act[i] = on[i]; compact(); }
+  if (!dscuti && !driven0) found(eng);
   const double F = eng.S[kFlare] * velocity * (dscuti ? 0.3 : 1);
   if (!(F > 0)) return;
   const double x = 2 * seed() - 1, s = std::sqrt(1 - x * x);
@@ -171,10 +194,9 @@ void StarEngine::Voice::press(const StarEngine &eng, double velocity) {
     const int l = L[i], m = M[i], a = m < 0 ? -m : m;
     const double Pl = l == 0 ? 1 : l == 1 ? (a ? s : x) : l == 2 ? (a == 0 ? 0.5 * (3 * x * x - 1) : a == 1 ? 3 * x * s : 3 * s * s)
       : (a == 0 ? 0.5 * x * (5 * x * x - 3) : a == 1 ? 1.5 * (5 * x * x - 1) * s : a == 2 ? 15 * x * s * s : 15 * s * s * s);
-    const double ang = m > 0 ? std::numbers::sqrt2 * fd::cos(m * phi0) : m < 0 ? std::numbers::sqrt2 * fd::sin(a * phi0) : 1;
     const double norm = std::sqrt((2 * l + 1) * FACT[l - a] / FACT[l + a]);
-    const double size = dscuti ? F * AS[i] : F * std::sqrt(Pw[i] * (1 - Z[i]));
-    addC(i, 0, -size * norm * Pl * ang);
+    const double kick = (dscuti ? F * AS[i] : F * std::sqrt(Pw[i] * (1 - Z[i]))) * norm * Pl;
+    addC(i, kick * fd::sin(m * phi0), -kick * fd::cos(m * phi0));
   }
 }
 
@@ -215,6 +237,15 @@ void StarEngine::Voice::render(float *Lo, float *Ro, int n, StarEngine &eng) {
   const double drive = held || eng.sustain ? 1 : tail;
   if (!held && !eng.sustain && tail > 0) { tail *= fd::exp(-n / (tailT * eng.fs)); if (tail < 1e-3) tail = 0; }
   if (held) hold.step(n / eng.fs);
+  // let go with Let go at 1.5 s: every mode's own decay hurried to it (y2 holds Re(C e^(−iω))/ρ, so it keeps C)
+  if (const bool stop = !driving && (int)eng.P[p::letGo] == letGo_::damp; stop != stopped) {
+    stopped = stop;
+    if (!dscuti) {
+      const auto was = RHO;
+      coeffs(eng);
+      for (int i = 0; i < N; i++) if (was[i] > 0) Y2[i] *= was[i] / RHO[i];
+    }
+  }
   if (turn(eng, n) || eng.freqMoved) { freqs(eng); coeffs(eng); }
   else if (eng.dampMoved) coeffs(eng);
   if (eng.inclMoved) gains(eng, false);
@@ -277,7 +308,7 @@ void StarEngine::Voice::render(float *Lo, float *Ro, int n, StarEngine &eng) {
 // One step per block on the recursion's own decay.
 void StarEngine::Voice::landau(const StarEngine &eng, int n, bool driving) {
   (void)n;
-  const double gam = 1 / eng.S[kGrowth], rel = 2 * eng.S[kDamping], fs = eng.fs;
+  const double gam = 1 / eng.S[kGrowth], rel = stopped ? jsMax(2 * eng.S[kDamping], LET_GO) : 2 * eng.S[kDamping], fs = eng.fs;
   for (int q = 0; q < nAct; q++) {
     const int i = idx[q];
     const double as = AS[i];
@@ -381,7 +412,10 @@ void StarEngine::setParams(const double *np) {
 
 void StarEngine::table() {
   const double inc = (S[kIncl] * pi) / 180;
-  for (int l = 0; l <= 3; l++) for (int m = -l; m <= l; m++) gtab[l * 7 + m + 3] = std::sqrt(VIS[l] * Elm(l, m, inc));
+  for (int l = 0; l <= 3; l++) for (int m = -l; m <= l; m++) { // (signed as P_l^|m| is: a flare's waves add up in step)
+    const double g = std::sqrt(VIS[l] * Elm(l, m, inc));
+    gtab[l * 7 + m + 3] = legendre(l, m < 0 ? -m : m, fd::cos(inc)) < 0 ? -g : g;
+  }
 }
 
 // Before the first note: a small made-up star through every path (driving, the flare, release, the
@@ -528,7 +562,7 @@ void StarEngine::processBlock(float *L, float *R, int n) {
 // in parts of 30, then the summary
 void StarEngine::postFocus() {
   const Voice &v = *focus;
-  for (int i = 0; i < v.N; i++) ampOut[i] = v.act[i] ? (float)(gtab[v.L[i] * 7 + v.M[i] + 3] * std::sqrt(v.AMP[i])) : 0.0f;
+  for (int i = 0; i < v.N; i++) ampOut[i] = v.act[i] ? (float)(std::fabs(gtab[v.L[i] * 7 + v.M[i] + 3]) * std::sqrt(v.AMP[i])) : 0.0f;
   Message m;
   m.type = msg::ampsPart;
   for (int at = 0; at < v.N; at += 30) {

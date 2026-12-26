@@ -31,6 +31,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/ionchain/>
 | Seaboard faders | the beam's place, its angle, the electrodes' distance; the XY pad: the pulse's length and the radial pull |
 | Touch | as the keys |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Five calcium ions, the end one kicked | five charged atoms held in a row by electric fields, the last one kicked: a bell |
+| One ion: a pure tone | one atom: a pure tone |
+| Two ions: 1 and √3 | two atoms: a second tone joins, between a sixth and a seventh above |
+| Two ions, ω_x = 5⁄4 ω_z: a major chord, with 7th | two atoms in a trap reshaped so that they ring a major chord |
+| Glass bowl: rings on long after the key | let go early: they ring on like a glass bowl |
+| Sympathetic cooling: only the end ion cooled | only the last atom is cooled: let go of a chord, and some tones hang on |
+| Eight ions buckled into a zigzag | squeezed until the row buckles into a zigzag: a new set of tones |
+| Twenty ions in a round trap: a gong | twenty atoms in a round crystal: a gong |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The crystal
 
 In the trap the ions feel three things: the end electrodes' static field, a
@@ -114,7 +131,12 @@ same however many ions it lights (its energy spread over them).
 * **A push on one ion** rings every mode in which it moves. An end ion moves in
   all of them. The centre ion of an odd number stays still in the breathing mode
   and every other even one, so those fall silent; with an even number of ions
-  the centre falls between two, and a narrow beam misses.
+  the centre falls between two, and a narrow beam reaches both only weakly: at
+  the default width it pushes four ions 13 dB less than an end ion alone.
+* **When the chain buckles**, the beam follows it: it is aimed at the chain at
+  the place you choose, off the axis if the chain is, so it still lights an ion
+  there. A chain bent into a ring has nothing at its centre, and a beam aimed
+  there still misses.
 * **The pulse's length** τ filters its push: a half-sine pulse gives a mode at f
   the push times |cos(π f τ) / (1 − (2 f τ)²)|, flat for short pulses and zero at
   f = 3/(2τ). τ is in the trap's own time, so a 0.05 µs pulse is short for every
@@ -130,9 +152,31 @@ if it were held at one volt. Each electrode here is small, a point at distance R
 from the trap's centre and at an angle φ off the axis, and its field at ion j is
 (r_e − rⱼ)/|r_e − rⱼ|³. The two sit opposite each other, one per channel (left
 and right), and the second's amplifier is inverted so the two agree on the
-centre of mass. A mode's current is its velocity times Σⱼ E_w(rⱼ) · bⱼₘ, each
+centre of mass. A mode's current is its velocity times wₘ = Σⱼ E_w(rⱼ) · bⱼₘ, each
 electrode's weights scaled by its RMS field over the ions (so Σₘ wₘ² = N for every
 placement, and moving the electrodes changes the colour more than the level).
+
+Two opposite electrodes hear the modes of a symmetric crystal equally loud, and
+either in phase (the centre of mass, the third mode …) or in opposite phase (the
+breathing mode, the fourth …: as one end nears its electrode, so does the other).
+Left like that, the second kind would cancel wherever the two channels are mixed
+to one, as on a phone: √3, the loudest partial of five ions, would be gone. So the
+two signals first go through electronics that a radio receiver has too, a sum and
+difference stage and a quadrature (90°) hybrid. What the electrodes hear alike,
+half their sum, goes to both channels as it is. What they hear oppositely, half
+their difference, goes to the left channel an eighth of a cycle ahead and to the
+right, inverted, an eighth behind: a quarter of a cycle apart instead of half. Then
+
+* in a symmetric crystal every partial is as loud in each channel as its
+  electrode hears it, the note stays in the middle, and in mono the breathing
+  mode and its kind are 3 dB down against the note, not silent;
+* in a lopsided one (three ions in a zigzag, say, with the electrodes off the axis)
+  a mode that only one electrode hears leaks into the other channel, 8 dB down. The
+  two channels' powers still add up to what the electrodes hear.
+
+This step is a choice made for loudspeakers, not the trap's physics. The trap's own
+way would be to set one electrode farther back than the other, but at 1.3 times the
+distance √3 is still 22 dB down in mono at the defaults.
 
 * **Far away** an electrode's field is the same on every ion and it hears only
   the centre of mass. Real endcaps are hundreds of µm from a chain of 5 µm
@@ -141,14 +185,19 @@ placement, and moving the electrodes changes the colour more than the level).
   and the gradient hears the breathing mode, its curvature the next, and so on:
   the bell's upper partials.
 * **Beside the chain** (φ = 90°) the electrodes hear the radial motion, and of
-  the axial modes only those that tilt the chain: not its centre of mass.
+  the axial modes only those that stretch the chain, such as the breathing mode:
+  not its centre of mass.
 
 That current flows through the amplifier's resistor and takes energy from the
 motion it is driven by (Wineland and Dehmelt 1975): resistive cooling. A mode's
 amplitude decays at the resistor's rate for one ion times the mean of wₘ² over
 the two electrodes, so the modes heard best die first and N ions moving together
 die N times faster. Modes the electrodes cannot hear do not lose energy at all
-while the key is held.
+while the key is held. The resistor is set by its effect on one ion, so moving
+the electrodes away doesn't weaken it (in a real trap it would, the coupling
+falling with the field). Far away the note is all they hear and takes all the loss:
+at the defaults, five ions and 20 s for one, it falls by e in 4.0 s with the
+electrodes far away, 6.7 s with them at twice the chain's reach and 17 s at 1.15 times.
 
 ## Cooling, and holding
 
@@ -194,9 +243,12 @@ allocates no memory: its matrices are fixed-size, at most 40 × 40. Let go of th
 slide and the note goes back to the wheel's crystal.
 
 At the transition itself the soft mode's frequency falls to zero, and the
-linearised motion would drift away along it; a mode is never let ring below a
-tenth of the note's frequency (λ ≥ 0.01). The presets' crystals have no mode
-that soft.
+linearised motion would drift away along it, so in the engine a mode never swings
+slower than a tenth of the note's frequency (λ ≥ 0.01). A mode that soft isn't
+heard, since it has no pitch of its own: it fades in from there to λ = 0.02. Two
+presets have such modes. In a round trap nothing holds the crystal's angle and it
+turns freely (λ = 0), and the twenty ions' two rings slip past each other almost as
+freely; in the Zigzag gong the outer ions slip round the crystal at λ = 0.005.
 
 ## What to listen for
 
@@ -217,7 +269,8 @@ that soft.
   that note's crystal alone buckles, and the crystal view follows the note you
   struck last.
 * **Held notes**: the partials the electrodes hear best fade first, through
-  their resistor; a far electrode lets the note ring long.
+  their resistor. Far electrodes hear only the note, which then fades sooner: close
+  ones, which hear every mode, let it ring longest.
 * **Sympathetic cooling**: let go of a chord and some partials hang on.
 
 ## Files

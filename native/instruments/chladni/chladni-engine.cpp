@@ -17,8 +17,9 @@ constexpr double LIFT = 0.008;       // s: and lifted off
 constexpr double DRAW = 0.02;        // s: the bow getting up to speed
 constexpr double SHIFT_T = 0.03;     // s: the bow moving along the edge (the wheel's glide)
 constexpr double NOISE = 0.02;       // the rosin's grain: friction's jitter
+constexpr double PUSH_T = 0.1;       // s: over which the bow's steady push on the plate is averaged, for the page
 constexpr double MAXFORCE = 40;      // N: as hard as a hand can press a bow
-constexpr double BITE = 3;           // the bite of a key struck at full velocity: the bow pressed this much harder at first
+constexpr double BITE = 1.8;         // the bow's bite as it lands: pressed this much harder at first
 constexpr double BITE_T = 12;        // cycles of the note over which the bite lets go (1/e)
 constexpr double MIC_L[2] = {-0.42, 0.31}, MIC_R[2] = {0.55, -0.23}; // the microphones over the unit plate
 // The Quality: modes a plate plays (the lowest, and always a few past the figure's), plates sounding
@@ -90,7 +91,7 @@ void ChladniPlateEngine::start(Voice &v, int key, KeyData<Plate>::Ref ref) {
   }
   v.shift = expr.slideOr(key, P[p::shift]);
   v.bent = expr.bendOf(key); // bent before it was bowed
-  v.Nth = threshold(v.kp, P.data());
+  v.load = resistance(v.kp, P.data());
   coefficients(v);
 }
 
@@ -124,7 +125,7 @@ void ChladniPlateEngine::noteOn(int key, double velocity) {
   }
   if (fresh) start(*v, key, ref);
   v->touch = true; v->vel = velocity; v->hand = false; v->ringK = 1; v->hold.start();
-  v->bite = BITE * velocity; // the bow set on the edge bites: pressed harder for its first strokes
+  v->bite = BITE; // the bow set on the edge bites: pressed harder for its first strokes
   coefficients(*v);
   focus = key;
 }
@@ -168,7 +169,7 @@ void ChladniPlateEngine::run(float *L, float *R, int n) {
   const double k = 1 / fs, bn = n * k;
   const Friction fr = friction(P.data());
   const double dmu = fr.mus - fr.mud;
-  const double lamOn = 1 - std::exp(-k / LAND), lamOff = 1 - std::exp(-k / LIFT), lamV = 1 - std::exp(-k / DRAW);
+  const double lamOn = 1 - std::exp(-k / LAND), lamOff = 1 - std::exp(-k / LIFT), lamV = 1 - std::exp(-k / DRAW), lamP = 1 - std::exp(-k / PUSH_T);
   for (int vi = 0; vi < count; vi++) {
     Voice &v = *voices[vi];
     if (v.dead) continue;
@@ -179,11 +180,13 @@ void ChladniPlateEngine::run(float *L, float *R, int n) {
     const int M = v.M;
     double *q = v.q.data(), *q1 = v.q1.data();
     const double *a1 = v.a1.data(), *a2 = v.a2.data(), *bf = v.bf.data(), *b = v.b.data(), *l = v.l.data(), *r = v.r.data();
-    // the bow's force: the slider (times the figure's speaking threshold) through velocity (how hard
-    // the key draws it) and aftertouch
-    // the key draws it), aftertouch and the attack's bite, which lets go over BITE_T cycles of the note
+    // the bow: a harder key (or an aftertouch) draws it faster, so the plate swings further; and it
+    // presses harder with it, to stay the slider's multiple of the force at which the figure speaks
+    // at that speed, whatever the velocity. The attack's bite lets go over BITE_T cycles of the note.
     v.hold.step(bn);
-    const double Nt = v.touch ? std::min(MAXFORCE, P[p::force] * v.Nth * (0.5 + v.hold.vel(v.vel, v.after)) * (1 + v.after) * (1 + v.bite)) : 0, Vt = P[p::speed];
+    const double Vt = bowSpeed(P.data(), v.hold.vel(v.vel, v.after), v.after);
+    v.Nth = v.load / fr.slope(Vt);
+    const double Nt = v.touch ? std::min(MAXFORCE, P[p::force] * v.Nth * (1 + v.bite)) : 0;
     v.bite *= std::exp(-(bn * v.kp.f0) / BITE_T);
     const double Yb = v.Yb;
     double pk = 0, sticks = 0;
@@ -226,7 +229,7 @@ void ChladniPlateEngine::run(float *L, float *R, int n) {
         }
         for (int j = 0; j < M; j++) q[j] += bf[j] * b[j] * F;
       } else { v.slip = 0; v.stick = false; }
-      v.F = F;
+      v.push += (F - v.push) * lamP;
       // the microphones: the plate's velocity under each
       double ol = 0, orr = 0;
       for (int j = 0; j < M; j++) { const double d = q[j] - q1[j]; ol += l[j] * d; orr += r[j] * d; }
@@ -248,7 +251,8 @@ void ChladniPlateEngine::run(float *L, float *R, int n) {
   if (messages && ++tick >= 6) { tick = 0; report(); }
 }
 
-// Throttled state for the page's sand: the focused plate's modal amplitudes, then the state.
+// Throttled state for the page's sand: the focused plate's modal amplitudes (about where the bow's
+// steady push holds each mode, which doesn't sound), then the state.
 void ChladniPlateEngine::report() {
   const Voice *v = nullptr;
   for (int i = 0; i < count && !v; i++) if (voices[i]->key == focus) v = voices[i];
@@ -262,7 +266,8 @@ void ChladniPlateEngine::report() {
       for (int j = 0; j < c; j++) {
         const int n = i + j;
         const double w = 2 * std::numbers::pi * v->kp.f[n], vel = (v->q[n] - v->q1[n]) * fs;
-        m.values[1 + j] = (float)std::sqrt(v->q[n] * v->q[n] + (vel / w) * (vel / w));
+        const double x = v->q[n] - (v->b[n] * v->push) / (v->kp.mass * w * w);
+        m.values[1 + j] = (float)std::sqrt(x * x + (vel / w) * (vel / w));
       }
       post(m);
       i += c;
@@ -270,11 +275,11 @@ void ChladniPlateEngine::report() {
   }
   m.type = msg::state;
   const Spots *sp = v ? &v->plate.data->spots[std::clamp((int)P[p::figure], 0, NFIG - 1)] : nullptr;
-  const double s[16] = {(double)plateId(P.data()), v ? (double)v->kp.target : 0, v ? v->s : 0, sp ? sp->fx[0] : 0, sp ? sp->fy[0] : 0,
+  const double s[17] = {(double)plateId(P.data()), v ? (double)v->kp.target : 0, v ? v->s : 0, sp ? sp->fx[0] : 0, sp ? sp->fy[0] : 0,
                         P[p::finger], v ? v->kp.side : 0, v ? v->kp.f0 : 0, v ? (double)v->M : 0, v ? v->sticks : 0, v ? v->N : 0,
-                        v && v->touch ? 1.0 : 0.0, (double)count, sp ? sp->fx[1] : 0, sp ? sp->fy[1] : 0, v ? v->Nth : 0};
-  m.count = 16;
-  for (int q = 0; q < 16; q++) m.values[q] = (float)s[q];
+                        v && v->touch ? 1.0 : 0.0, (double)count, sp ? sp->fx[1] : 0, sp ? sp->fy[1] : 0, v ? v->Nth : 0, v ? v->V : 0};
+  m.count = 17;
+  for (int q = 0; q < 17; q++) m.values[q] = (float)s[q];
   post(m);
 }
 

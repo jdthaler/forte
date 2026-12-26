@@ -17,16 +17,18 @@ const FS = 48000, LO = 21, HI = 108, TARGET = -28; // dB rms of the dry output, 
 const BrassEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
-// A key's level (dB rms) from 0.7 to 1.2 s, and the gain the build gave it (dB).
+// A key's level (dB rms) from 0.7 to 1.2 s (later below E2, where the horns are bigger and slower
+// to speak, in proportion to the note's period), and the gain the build gave it (dB).
 function level(horn, key) {
   const P = { ...DEFAULTS, horn }, e = new BrassEngine(FS);
   e.setParams(P);
   e.noteOn(key, DEFAULTS.velocity);
   const L = new Float32Array(128), R = new Float32Array(128);
+  const slow = Math.max(1, 2 ** ((40 - key) / 12));
   let s = 0, n = 0;
-  for (let t = 0; t < 1.2 * FS; t += 128) {
+  for (let t = 0; t < 1.2 * slow * FS; t += 128) {
     e.process(L, R, 128);
-    if (t >= 0.7 * FS) for (let i = 0; i < 128; i++) { s += L[i] * L[i] + R[i] * R[i]; n += 2; }
+    if (t >= 0.7 * slow * FS) for (let i = 0; i < 128; i++) { s += L[i] * L[i] + R[i] * R[i]; n += 2; }
   }
   e.destroy();
   return { dB: 10 * Math.log10(s / n + 1e-30), gain: 20 * Math.log10(M.plan(key, P).gain) };
@@ -46,9 +48,7 @@ for (const [horn] of HORNS) {
     console.log(`${horn}: worst ${worst.toFixed(1)} dB; ${off.map((d, i) => `${LO + i}:${d.toFixed(0)}`).join(' ')}`);
     continue;
   }
-  // (each key against the median of it and its neighbours, so one key's luck does not set its gain)
-  const med = raw.map((_, i) => [raw[Math.max(0, i - 1)], raw[i], raw[Math.min(raw.length - 1, i + 1)]].sort((a, b) => a - b)[1]);
-  table.push(med.map((r) => Math.max(-45, Math.min(45, TARGET - r))));
+  table.push(raw.map((r) => Math.max(-45, Math.min(45, TARGET - r))));
   console.log(`${horn}: ${table.at(-1).map((d) => d.toFixed(1)).join(' ')}`);
 }
 if (!check) {

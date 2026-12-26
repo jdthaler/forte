@@ -11,13 +11,13 @@ namespace forte::springs {
 
 namespace fd = forte::fdlibm;
 
-static constexpr double OUT = 0.05;      // output per mode at full velocity, before the voicing
+static constexpr double OUT = 0.05;      // output per mode at full velocity, before the pickups' gain
 static constexpr double FADE = 0.03;     // s: a stolen voice fades out over this
 static constexpr double YOUNG = 0.05;    // s: a voice this young is never stolen
 static constexpr double GLIDE = 0.03;    // s: damping and output gains glide over this
 static constexpr double BEND_T = 0.02;   // s: a note's own bend glides as the instruments that bend glide theirs
 static constexpr double PRUNE = 3e-5;    // a mode below this × the voice's loudest is skipped (−90 dB)
-static constexpr double PULSE_MAX = 0.012; // s: the longest mallet pulse
+static constexpr double PULSE_MAX = 0.03; // s: the longest mallet pulse (5 ms at mf on C4, softest on A0: 26 ms)
 // Press: a full press holds the note's mode at HOLD times the swing the hardest stroke gives it (the
 // mallet's impulse is the velocity), however hard it was struck; the
 // sustainer holds the strongest mode within half an octave of the note (the pitch the ear takes)
@@ -31,8 +31,6 @@ static void panOf(double p, double &l, double &r) {
   l = fd::cos(a); r = fd::sin(a);
 }
 static double keyPos(int key) { return 0.6 * std::max(-1.0, std::min(1.0, (2.0 * (key - KEY_LO)) / (KEY_HI - KEY_LO) - 1)); } // past C2–C6: its ends
-// The pickups' voicing: +3 dB an octave up the keyboard
-static double voicing(int key) { return fd::pow(2, (key - 60) / 24.0); }
 
 // ---- one spring: a bank of modes ------------------------------------------------------------------
 
@@ -58,11 +56,11 @@ void SpringEngine::Bank::start(SpringEngine &eng, const SpringData *s, int n, do
   gains(eng, true);
 }
 
-// σ per mode (the fixed part: drag, steel, mounts) and, with the live extra, the recursion's coefficients.
+// σ per mode (the fixed part: steel, mounts) and, with the live extra, the recursion's coefficients.
 void SpringEngine::Bank::sigma(const SpringEngine &eng, double extra, bool fixed) {
   const double h = 1 / eng.fs, L = sp->L;
   for (int i = 0; i < N; i++) {
-    if (fixed || eng.lossMoved) SIG0[i] = modeSigma(sp->f[i], sp->cg[i], L, eng.S[kEndLoss], eng.S[kEta], eng.S[kOil]);
+    if (fixed || eng.lossMoved) SIG0[i] = modeSigma(sp->f[i], sp->cg[i], sp->bend[i], L, sp->r, eng.S[kEndLoss], eng.S[kEta]);
     const double sg = SIG0[i] + extra, r = fd::exp(-sg * h), w = WD[i];
     A1[i] = 2 * r * C[i]; A2[i] = r * r; BC[i] = (h * r * fd::sin(w * h)) / w;
   }
@@ -70,7 +68,7 @@ void SpringEngine::Bank::sigma(const SpringEngine &eng, double extra, bool fixed
 
 // Output gains: velocity of the far bead, each bead's inertia passing less of the higher modes.
 void SpringEngine::Bank::gains(const SpringEngine &eng, bool now) {
-  const double h = 1 / eng.fs, fb = sp->f0 / (PI * std::max(1e-4, eng.S[kBead] / 100)), out = OUT * voicing(sp->key) * sp->gain * eng.fs;
+  const double h = 1 / eng.fs, fb = sp->f0 / (PI * std::max(1e-4, eng.S[kBead] / 100)), out = OUT * sp->gain * eng.fs;
   for (int i = 0; i < N; i++) {
     const double w = WD[i], corr = (0.5 * w * h) / fd::sin(0.5 * w * h), x = sp->f[i] / fb;
     GT[i] = (out * corr * W[i]) / (1 + x * x);
@@ -190,9 +188,9 @@ void SpringEngine::Voice::start(SpringEngine &eng, int k, Data::Ref r, uint64_t 
 // The mallet: a half-sine pulse of force whose impulse is the velocity, laid onto the beads.
 void SpringEngine::Voice::strike(SpringEngine &eng, double velocity) {
   struckAt = std::min(1.0, velocity);
-  tau = std::min(PULSE_MAX, pulseLength(eng.P[p::mallet], velocity));
+  tau = std::min(PULSE_MAX, pulseLength(eng.P[p::mallet], velocity, key, (int)eng.P[p::family] == family_::slinky));
   const int n = std::max(1, (int)jsRound(tau * eng.fs));
-  const double amp = (velocity * PI * eng.fs) / (2 * n); // Σ F·h = velocity
+  const double amp = velocity * eng.fs * fd::sin(PI / (2 * n)); // Σ F·h = velocity, for a tap of a sample or two as well
   for (int i = 0; i < n; i++) pulse[i] = amp * fd::sin((PI * (i + 0.5)) / n);
   pulseN = n; pulseAt = 0;
   // Quality: at Medium and Low a mode this strike leaves 65 or 60 dB under the voice's level is not
@@ -368,7 +366,7 @@ void SpringEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   hasParams = true;
   // live: losses, hand, bead (they glide); the rest applies at the next strike
-  T = {P[p::endLoss], P[p::eta], P[p::oil], handSigma(P[p::hand]), P[p::bead]};
+  T = {P[p::endLoss], P[p::eta], handSigma(P[p::hand]), P[p::bead]};
   if (first) S = T;
   dampSigma = fd::log(1000) / P[p::damper];
   // the keys' springs are built for the geometry the knobs are at, nearest the last key played first
@@ -382,15 +380,15 @@ void SpringEngine::setParams(const double *p) {
 }
 
 static void toArray(const Params &g, double *a) {
-  const double v[12] = {g.slinky ? 1.0 : 0.0, g.axial ? 1.0 : 0.0, g.coil, g.wire, g.helix, g.springs, g.spread, g.mallet, g.bead, g.endLoss, g.eta, g.oil};
-  for (int i = 0; i < 12; i++) a[i] = v[i];
-  for (int i = 0; i < 12; i++) a[12 + i] = g.tuning.r[i]; // the tuning's ratios
+  const double v[11] = {g.slinky ? 1.0 : 0.0, g.axial ? 1.0 : 0.0, g.coil, g.wire, g.helix, g.springs, g.spread, g.mallet, g.bead, g.endLoss, g.eta};
+  for (int i = 0; i < 11; i++) a[i] = v[i];
+  for (int i = 0; i < 12; i++) a[11 + i] = g.tuning.r[i]; // the tuning's ratios
 }
 static Params fromArray(const double *a) {
   Params g;
   g.slinky = a[0] != 0; g.axial = a[1] != 0; g.coil = a[2]; g.wire = a[3]; g.helix = a[4]; g.springs = a[5]; g.spread = a[6];
-  g.mallet = a[7]; g.bead = a[8]; g.endLoss = a[9]; g.eta = a[10]; g.oil = a[11];
-  for (int i = 0; i < 12; i++) { g.tuning.r[i] = a[12 + i]; if (a[12 + i] != 1) g.tuning.equal = false; }
+  g.mallet = a[7]; g.bead = a[8]; g.endLoss = a[9]; g.eta = a[10];
+  for (int i = 0; i < 12; i++) { g.tuning.r[i] = a[11 + i]; if (a[11 + i] != 1) g.tuning.equal = false; }
   return g;
 }
 void SpringEngine::publish(const Params &g, uint64_t v) {

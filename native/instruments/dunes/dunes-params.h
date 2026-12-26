@@ -96,22 +96,22 @@ inline const PresetValue kPreset3[] = {{p::theory, 1}, {p::layerQ, 100}, {p::his
 inline const PresetValue kPreset4[] = {{p::sorting, 0.9}, {p::speed, 1.1}, {p::contact, 0.35}, {p::hiss, 0.1}, {p::stop, 1.2}};
 inline const PresetValue kPreset5[] = {{p::theory, 1}, {p::layerQ, 5}, {p::hiss, 0.6}, {p::stop, 3}, {p::speed, 0.9}};
 inline const PresetValue kPreset6[] = {{p::sorting, 0.12}, {p::contact, 0.14}, {p::hiss, 0}, {p::stop, 0.12}, {p::speed, 1.3}};
-inline const PresetValue kPreset7[] = {{p::damp, 1}, {p::hiss, 1}, {p::speed, 2.5}, {p::stop, 0.1}};
+inline const PresetValue kPreset7[] = {{p::sorting, 1.5}, {p::damp, 0.15}, {p::contact, 0.5}, {p::hiss, 1}, {p::speed, 2.5}, {p::stop, 0.1}};
 inline const PresetValue kPreset8[] = {{p::sorting, 0.1}, {p::contact, 0.2}, {p::speed, 0.7}, {p::stop, 1.2}, {p::hiss, 0.2}};
-inline const PresetValue kPreset9[] = {{p::sorting, 0.52}, {p::contact, 0.2}, {p::speed, 0.7}, {p::stop, 1.2}, {p::hiss, 0.35}};
+inline const PresetValue kPreset9[] = {{p::sorting, 0.52}, {p::contact, 0.2}, {p::speed, 0.55}, {p::stop, 1.2}, {p::hiss, 0.35}};
 inline const PresetValue kPreset10[] = {{p::sorting, 0.13}, {p::contact, 0.35}, {p::stop, 0.15}, {p::hiss, 0.05}};
 inline const PresetValue kPreset11[] = {{p::stop, 0.1}, {p::sorting, 0.15}, {p::speed, 2.2}, {p::contact, 0.12}, {p::hiss, 0.1}};
 inline const PresetValue kPreset12[] = {{p::sorting, 1.5}, {p::damp, 0.15}, {p::hiss, 1}, {p::speed, 2.5}};
 inline const PresetValue kPreset13[] = {{p::sorting, 0.6}, {p::contact, 0.1}, {p::speed, 1.3}, {p::stop, 2}, {p::hiss, 0.1}};
 inline const PresetValue kPreset14[] = {{p::contact, 0.1}, {p::sorting, 0.2}, {p::speed, 1.8}, {p::hiss, 0.15}, {p::stop, 1.5}};
 inline const PresetValue kPreset15[] = {{p::sorting, 0.15}, {p::contact, 0.5}, {p::speed, 0.7}, {p::stop, 2}, {p::hiss, 0}, {p::venue, 3}, {p::room, 0.4}};
-inline const PresetValue kPreset16[] = {{p::speed, 0.3}};
+inline const PresetValue kPreset16[] = {{p::speed, 0.32}};
 inline const PresetValue kPreset17[] = {{p::speed, 0.4}};
 inline const PresetValue kPreset18[] = {{p::stop, 2.5}};
 inline const PresetValue kPreset19[] = {{p::sorting, 1.5}, {p::speed, 2.2}, {p::contact, 0.12}, {p::stop, 3}, {p::hiss, 0.7}};
-inline const PresetValue kPreset20[] = {{p::sorting, 0.6}, {p::speed, 2.2}, {p::hiss, 1}, {p::stop, 1}};
+inline const PresetValue kPreset20[] = {{p::sorting, 0.9}, {p::speed, 1.8}, {p::hiss, 1}, {p::stop, 1}};
 inline const PresetValue kPreset21[] = {{p::sorting, 0.6}};
-inline const PresetValue kPreset22[] = {{p::sorting, 1.2}};
+inline const PresetValue kPreset22[] = {{p::sorting, 1.5}};
 inline const PresetValue kPreset23[] = {{p::sorting, 1.2}, {p::speed, 2.2}};
 inline const PresetValue kPreset24[] = {{p::sorting, 0.1}, {p::speed, 0.4}};
 inline const PresetValue kPreset25[] = {{p::damp, 0.3}};
@@ -131,9 +131,9 @@ inline const Preset kPresets[] = {
   {"Shimmering choir: grains half in step", kPreset4, 5},
   {"Desert wind: an avalanche with no edge", kPreset5, 5},
   {"Short knocks, dead stop: a bass to play tunes on", kPreset6, 5},
-  {"Wet sand shaker: only the rustle", kPreset7, 4},
+  {"Damp sand shaker: only the rustle", kPreset7, 6},
   {"Tarfaya, Morocco: one clear note (G♯2)", kPreset8, 5},
-  {"Al-Askharah, Oman: mixed sand, many notes", kPreset9, 5},
+  {"Al-Askharah, Oman: mixed sand, a smear of pitches", kPreset9, 5},
   {"Oman’s sand, sieved, in the laboratory", kPreset10, 4},
   {"Squeaking beach: short, high footsteps", kPreset11, 5},
   {"An ordinary dune: a rush of sand and no song", kPreset12, 4},
@@ -146,7 +146,7 @@ inline const Preset kPresets[] = {
   {"Landslide: a coarse roar, slow to settle", kPreset19, 5},
   {"Lean on the key: a hiss that breaks into song", kPreset20, 4},
   {"Moderately sorted: a rougher song", kPreset21, 1},
-  {"Poorly sorted: it only roars", kPreset22, 1},
+  {"Poorly sorted: it only hisses", kPreset22, 1},
   {"Badly sorted sand, run fast enough to sing", kPreset23, 2},
   {"Sieved sand: slow, and in step at once", kPreset24, 2},
   {"Damp after rain: the song dies", kPreset25, 1},

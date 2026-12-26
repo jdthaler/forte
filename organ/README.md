@@ -19,6 +19,23 @@ Play it at <https://forte.jthaler.net/organ/> (or locally — see the
 | drawbars | drag, scroll, or type a registration like `88 8000 000` |
 | MIDI | notes; CC1 or a sustain pedal (CC64) toggles the Leslie; CC11 = expression |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Jazz trio: 88 8000 000, third percussion, fast | three drawbars and a ping on each first note: a jazz trio's organ. Move the mod wheel for the Leslie |
+| Gospel shout: 88 8800 000, Leslie fast | the fourth drawbar out and the Leslie fast: a gospel shout |
+| Rock grind: 88 8800 000, overdriven | the amplifier pushed until it breaks up: play power chords |
+| Theatre organ: tibia with a sob, 00 8240 000 | flute tones and a sob: an organ for silent films |
+| In church: full great with mixture, 23 5767 264 | a church organ's stops copied with drawbars, in a church |
+| Percussion alone: an electric mallet | only the ping, with no drawbars under it: an electric mallet instrument |
+| Half-pressed keys: a few drawbars on each | keys that stop part way down, so only the wires of the highest drawbars touch |
+| 5⅓′ and 8′: the ear adds the 16′ | two drawbars whose tones make your ear add a lower one that isn't there |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The signal chain, and what is physical about each step
 
 **Motor and gears.** A synchronous motor locks to the mains: 1200 rpm, so
@@ -55,14 +72,21 @@ Two consequences you can hear in `examples/organ/04-tuning-real-gears-then-ideal
   4th (1318.4 Hz) at 10.7 Hz, the way an acoustic instrument's would.
 
 The top drawbars fold back an octave once they run out of wheels (above F♯5
-for the 1′), shown in red in the table. So does the 16′ in the bottom octave:
-wheels 1–12 belong to the pedals, so C2–B2 take their 16′ from the 8′'s
+for the 1′), shown in red in the table behind the *Tone generator* view's ⓘ.
+So does the 16′ in the bottom octave: wheels 1–12 belong to the pedals, so C2–B2 take their 16′ from the 8′'s
 wheels, through a high-resistance wire that keeps it soft.
 
 **The wheels' levels, filters and waveform** (*Levels* B-3; *Flat* turns all
-of it off). Each wheel's magnet and coil are matched to its place, and the
-output falls about 18 dB from wheel 13 to wheel 91, following measured B-3
-and C-3 levels. Above wheel 43 each pickup feeds a filter as well: wheels 44–48
+of it off). The levels are measured ones, from a B-3 and a C-3, taken at the
+preamp's output, so they hold both the pickups and the preamp's own tone:
+18 dB down from wheel 13 to wheel 91. The pickups alone go the other way,
+about 3 dB up from wheel 25 to wheel 91 (3.9 to 5.3 mV); the fall is the
+preamp's, and it is a filter here: a high-pass at 108 Hz, a pole at 133 Hz, a
+zero at 542 and a pole at 1487, fitted to 0.3 dB to six organs' levels with
+their wires taken out. It is flat to 230 Hz, 8 dB down by 930 and 18 dB by
+5.3 kHz. The table's levels are divided by its response at each wheel, so a held
+note is as measured, and the key click, the leakage and the percussion go
+through it too: C4's click loses 8 to 18 dB above 1 kHz. Above wheel 43 each pickup feeds a filter as well: wheels 44–48
 a reactor (a gentle first-order low-pass at 1.5× the wheel's frequency) and
 wheels 49–91 a capacitor that tunes the coil to the wheel's own frequency
 (Q ≈ 3). The filter strips the wheel's harmonics and most of the crosstalk
@@ -83,7 +107,7 @@ of one of six gauges (10.5 Ω to 103.5 Ω), chosen per key and drawbar at the
 factory, from the measured wiring of a B-3. A wheel's share of the busbar goes
 as 1/R, so the upper drawbars are wired loud in the bass and taper off by
 10–20 dB in the treble, while the 8′ stays within a few dB across the
-keyboard. The table's *level* column shows each tone's level through its
+keyboard. That table's *level* column shows each tone's level through its
 wire, relative to C4's 8′.
 
 The engine plays every key of an 88-key keyboard, A0–C8, not just the
@@ -94,13 +118,19 @@ the upper drawbars above them); above C7 the foldback at the top simply goes
 further. Keys past the manual are wired as its end keys.
 
 **Contacts and busbars.** Each key closes nine spring contacts onto nine
-busbars, at slightly different points of its travel, with a little bounce.
-Each contact connects a wheel that is already spinning, so the waveform
-steps from zero to its instantaneous value. That step is the key click. A
-faster key press (MIDI velocity) closes the contacts closer together.
-"Contact softness" ramps the connection, which acts like a click filter.
-The busbars are loaded. By Millman's theorem, wheels feeding one busbar
-through wires of resistance R_s/t (t = 1 for the reference wire, 23.8 Ω),
+busbars, one after another as it goes down, with a little bounce. The 1′
+touches first and the 16′ last, about 1.5 mm later, as Moro, McPherson and
+Sandler measured on the upper manual of a 1967 C-3; those between keep to
+their order but for a small scatter, each key's own. Each contact connects a
+wheel that is already spinning, so the waveform steps from zero to its
+instantaneous value. That step is the key click. MIDI velocity is the key's
+speed, 0.2 to 1.4 m/s, the presses they recorded, so the nine contacts take
+7.5 ms to close at the softest and 1 ms at the hardest (*Contact timing
+spread* is the time at 0.5 m/s), and they open in the opposite order as the key
+comes up. A key held part way down (*Key travel*, or a key's own slide)
+sounds only the highest drawbars. "Contact softness" ramps the connection,
+which acts like a click filter. The busbars are loaded. By Millman's theorem,
+wheels feeding one busbar through wires of resistance R_s/t (t = 1 for the reference wire, 23.8 Ω),
 loaded by R_L, give Σt·v·(1 + λ)/(1 + λΣt) with λ = R_L/R_s (the *Busbar
 loading* slider). The larger λ, the more the keys
 average instead of adding, so each extra key on a busbar adds less than the
@@ -109,24 +139,42 @@ last and full chords compress.
 **Percussion.** This is a decaying gate on the 2nd or 3rd harmonic wheel. As
 on the B-3, it borrows the 1′ contacts (so the 1′ drawbar goes silent), drops
 the drawbars 3 dB at normal volume, and is single-trigger: it re-arms only
-when every key is up, so legato playing does not re-strike it.
+when every key is up, so legato playing does not re-strike it. *Fast* starts
+half as loud again as slow, which the service manual gives as the way the
+shorter ping is made to sound as strong. The percussion joins the drawbars
+after the vibrato, so the scanner never moves it, and before the swell pedal,
+which turns down the two together.
 
 **Scanner vibrato.** The signal runs down an LC ladder delay line, simulated
-as a circuit (18 sections, √LC = 50 µs, 2× oversampled). A rotating
-capacitive scanner sweeps across the taps, blending neighbouring taps as its
-plates overlap. The changing delay is the vibrato. An ideal line of the same
-total delay (18 × 50 µs) would swing V3 by ±2Nτ·f_scan = ±21.3 ¢; the
-measured swing is ±22 ¢ most of the time, with extremes of ±23 ¢ at A4 and
-±25 ¢ at A5. That is not dispersion, which is small here (the total delay is
-only 1 % long at 880 Hz). It is how the delay is shared out. The resistive
-terminations do not match a lumped ladder's frequency-dependent impedance,
-so the phase step from tap to tap ripples along the line (±9 % at 440 Hz,
-±17 % at 880 Hz), and the first section, next to the driven end, gives only
-about 0.6 τ, so the rest give a little more. The scanner sweeps the taps at
-a steady rate, so the pitch follows the local step: the median sits 2–5 %
-above the ideal line, and the extremes grow with frequency. The ladder's
-cutoff (≈6 kHz) is why vibrato darkens the tone. Chorus (C1–C3) mixes the scanned signal with the dry one. The
-scanner is gear-driven, so it slows down with the motor too.
+as the circuit in the B-3's service manual (18 sections of a coil and 4 nF,
+into 15 kΩ, 2× oversampled). A rotating capacitive scanner picks it up at
+nine taps, out along the line and back at 412 rpm, blending two taps as its
+plate passes from one to the next. The changing delay is the vibrato. The
+taps are not evenly spaced, and which nine they are is what V1, V2 and V3
+choose:
+
+| setting | sections the scanner is wired to |
+|---|---|
+| V1, C1 | 0 1 2 3 4 5 6 7 8 |
+| V2, C2 | 0 1 2 4 6 8 10 11 12 |
+| V3, C3 | 0 1 3 6 9 12 15 17 18 |
+
+So on V3 the pitch swings furthest through the middle of each sweep and
+eases off at its ends. The manual gives the swing there as "about 1½ %",
+which makes √LC 45 µs a section: 3 sections × 45 µs × 16 plates × 6.87 turns
+a second is 1.5 %, or ±26 ¢. The line is not quite matched at its end, so a
+note's own swing is a little more or less than that (±27 ¢ at C4, ±32 ¢ at C5
+and C6). Resistor dividers on the first six taps hold the near end of the line
+down to the level of the far end. The manual gives no resistance for the
+coils; 400 Ω each is what makes those dividers level the taps, and is
+inferred from them. The ladder's cutoff, 1/(π√LC) ≈ 7 kHz, is why vibrato
+darkens the tone.
+
+Chorus (C1–C3) puts 22 kΩ between the line's foot and earth. The line itself
+is about 9 kΩ, so some 70 % of the signal stands across the resistor, undelayed,
+and the scanner adds 20–25 % from the line to it. One wheel on C3 swells and
+fades by 4½ to 6 dB from C5 up, as the circuit's impedances give. The scanner
+is gear-driven, so it slows down with the motor too.
 
 **Tube drive.** A triode biased off-centre: y ∝ tanh(k·x + b₀) − tanh b₀,
 with gain k = 15 × drive² and a fixed bias b₀ = 0.25 outside the gain, then
@@ -152,28 +200,30 @@ instead of jumping once per audio block, which clicks.
 **Leslie.** An 800 Hz crossover splits the signal between a horn (radius
 18 cm) and a drum, each a moving source with its own directivity. Each mic
 hears every source through a time-varying fractional delay, so the Doppler
-shift is exact. The horn tip moves at 7.6 m/s on fast, giving ±38 ¢, which
-is v/c as the tests confirm. An image source in the cabinet's rear wall
+shift is exact. The horn's deflector spreads its sound nearly all round: it is
+3 dB quieter 30° off its mouth and 5 dB from 60° to the back, which follows the
+pattern Smith, Serafin, Abel and Berners measured round one to 1.2 dB. The
+drum is 7 dB quieter at its back than its front, but only where it can be. Below
+about 200 Hz the cabinet it turns in is small beside the wavelength and the
+sound leaves through louvres that don't turn, so deep bass stays steady (the
+turning share grows as frequency squared up to there; Henricksen hears the
+drum work from about 200 to 800 Hz). The horn tip moves at 7.6 m/s on fast,
+giving ±38 ¢, which is v/c as the tests confirm. An image source in the cabinet's rear wall
 adds the second, opposite Doppler path. The rear wall is 32 cm behind the
 rotor axis, or 4 cm behind the horn mouth if you make the horn longer than
 28 cm, and the mics are kept at least 8 cm outside the cabinet, so the horn
 can never sweep through them. The rotors approach their target
-speeds with separate time constants: the light horn takes ~0.7 s, the heavy
-drum ~4.5 s. That lag is why the speed change sounds like two things
+speeds exponentially, each with its own time constant up and down, and are
+there (95 %) after about three of them: the light horn in 0.9 s up and 1.0 s
+down, the heavy drum in 5.5 s up and 4.8 s down, the times Adam Sampson took
+on his 122XB. That lag is why the speed change sounds like two things
 happening.
 
 **In C++.** The engine and tone generator (`native/instruments/organ`) run
-as WebAssembly on this page, in the tests and in the render tool, and as
-plugins (CLAP, VST3, AU and a standalone app). (They began as JavaScript,
-which the C++ matched bit for bit, the contacts' seeded timing and bounce
-included, before it was retired.) In the plugins the
-console is parameters of its own: the nine drawbars (0–8), the percussion
-switches, vibrato and chorus, the Leslie (bypass, slow, fast, or stopped)
-and the motor; the presets set all of it. The mod wheel puts the Leslie on
-fast from halfway up, each press of a sustain pedal (CC64) or of the plugin
-window's Space bar flips it, and CC11 is the expression pedal. Ten keys with
-every drawbar out, chorus, drive and the Leslie take about 2.5 % of a core
-in C++.
+as WebAssembly on this page, in the tests and in the render tool. (They
+began as JavaScript, which the C++ matched bit for bit, the contacts' seeded
+timing and bounce included, before it was retired.) Ten keys with every
+drawbar out, chorus, drive and the Leslie take about 3 % of a core in C++.
 
 ## What to listen for
 
@@ -186,7 +236,7 @@ in C++.
    every key, does not re-strike it.
 2. **Full organ, Leslie slow, fast, slow**: a C major chord on every drawbar,
    with the Leslie switched to fast at 2.5 s and back at 6 s. The light horn
-   reaches its new speed in about 0.7 s and the heavy drum in about 4.5 s, so
+   reaches its new speed in about a second and the heavy drum in about five, so
    the change sounds like two things happening.
 3. **Motor switched off mid-chord**: a C chord on the jazz registration
    without percussion. At 2 s the motor stops and the generator coasts down,
@@ -201,7 +251,7 @@ in C++.
    onset.
 6. **Scanner vibrato V3, then chorus C3**: a C major triad on 00 8600 000,
    without the Leslie. The vibrato darkens the tone (the delay line cuts off
-   near 6 kHz); the chorus mixes it with the dry signal.
+   near 7 kHz); the chorus mixes it with three times as much of the dry signal.
 7. **Rock grind**: the overdriven Rock grind registration (88 8800 000) on
    power chords, through the tube drive and the fast Leslie.
 8. **50 Hz mains on a 60 Hz organ**: a C chord on the Ballad registration
@@ -218,7 +268,7 @@ organ/index.html, style.css      UI
 organ/src/tonewheels.js          the manual's keys, the wheels and the drawbars, for the page
 organ/src/organ-instrument.js    the instrument without its page: parameters, presets, engine, output chain
 organ/src/organ-main.js          console, drawbars, keyboard / MIDI, views
-organ/src/organ-viz.js           generator map, Leslie top view, spectrum + scope, scanner
+organ/src/organ-viz.js           generator map, Leslie top view, vibrato scanner, spectrum + scope
 organ/src/organ-params.js        parameters, registrations, and the console as plugin parameters
 organ/src/organ-wasm.js          the engine and model as WebAssembly (organ/wasm/organ.wasm), for the page and the tests
 native/instruments/organ/        the C++: tone generator (gears, wheels, drawbar → wheel map, foldback, analysis), the engine (generator, contacts, busbars, percussion, LC scanner, drive, Leslie), reference (plugins and WebAssembly)
@@ -228,11 +278,14 @@ tools/render-organ.mjs           node tools/render-organ.mjs → examples/organ/
 
 ## Simplifications
 
-The lower manual and pedals; motor "hunting"; the preamp's response beyond
-the swell pedal (its tone-shaping stages and the tube's own bandwidth); the
+The lower manual and pedals; motor "hunting"; the preamp's response above
+5.3 kHz, where our fit has no data; the
 bottom octave's complex-tone wheels, which only the pedals use; and cabinet
 resonances beyond one reflection. The wheel levels and wire gauges are one
-organ's measurements, not an average of many.
+organ's measurements, not an average of many. The vibrato line's coils are
+ideal but for their resistance, and the scanner loads it with nothing. The
+rotors' speeds follow one time constant each, where a motor and its belt slip
+a little differently at every start.
 
 ## Quality
 
@@ -294,8 +347,19 @@ patented the rotating-speaker cabinet.
   [hammond-leslie.info](https://hammond-leslie.info/KonsTGandTaperingData/)
   (the wheel levels and resistance-wire gauges above).
 * Hammond Organ Company. *Service Manual, Models B-3, C-3, A-100*: the
-  generator's filter networks and the key contacts' tapering.
+  generator's filter networks and the key contacts' tapering; the vibrato's
+  line, dividers and scanner wiring, and the size of its swing (section 7,
+  figure 9); the percussion's place after the vibrato and its fast setting's
+  level.
   [B3World technical information](https://b3world.com/hammond-technical-information.html)
+* Moro, G., McPherson, A. P. & Sandler, M. B. (2017). "Dynamic temporal
+  behaviour of the keyboard action on the Hammond organ and its perceptual
+  significance." *J. Acoust. Soc. Am.* 142(5), 2808–2822.
+  [doi:10.1121/1.5003796](https://doi.org/10.1121/1.5003796) (the order and
+  the travel of a C-3's nine contacts, and the speeds of its keys).
+* Sampson, A. (2021). Rotor speeds and run-up times of a Leslie 122XB, posted
+  to alt.music.hammond-organ, 3 February 2021 (the horn's and the drum's time
+  constants above).
 * [AO-28 preamplifier](https://www.dairiki.org/HammondWiki/AO28) (HammondWiki):
   the expression control's capacitive vane and its bass-heavy shut position.
 * Werner, K. J. & Abel, J. S. (2016). "Modal processor effects inspired by
@@ -312,6 +376,7 @@ Academic:
   [DAFx archive](https://dafx.de/paper-archive/details/WPBALpaJ-PqTYEeC5oevig):
   the horn as a moving source through interpolating delay lines, with
   angle-dependent filters calibrated on a measured Leslie horn (modelled).
+  Its figure 13 is the horn's pattern here.
 * Kronland-Martinet, R. & Voinier, T. (2008). "Real-time perceptual
   simulation of moving sources: application to the Leslie cabinet and 3D
   sound immersion." *EURASIP J. Audio, Speech, and Music Processing* 2008,

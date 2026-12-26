@@ -13,7 +13,7 @@ Its overtones are a bar’s, at about 2.7 and 5.2 times the note and none of the
   },
   {
     title: 'Pélog and sléndro',
-    views: ['The gamelan', 'Mode table'],
+    views: ['The gamelan', 'Spectrum'],
     set: { ombak: 0 },
     play: [run('C4 D4 E4 F4 G4 A4 B4 C5', { step: 0.42, vel: 0.65 }), run('C#4 D#4 F#4 G#4 A#4 C#5', { at: 3.8, step: 0.5, vel: 0.65 })],
     text: `A gamelan comes in two sets of instruments in two scales that fit no twelve equal notes. **Pélog**, on the white keys, has seven unequal steps, small ones and two large; here it is the subset of nine equal steps an octave that Javanese gamelans lean to. **Sléndro**, on the black keys, has five nearly equal steps of about 240 ¢.
@@ -55,16 +55,16 @@ Space (or the pedal) lifts the hand, as a pedal lifts a piano’s dampers.`,
     play: [note('E4', { dur: 2.5, vel: 0.9 }), { at: 2.6, set: { along: 0.6, across: 0.8 } }, note('E4', { at: 2.7, dur: 3, vel: 0.9 })],
     text: `A **saron**’s bars rest on a wooden trough, without tubes, and are thick: a Timoshenko beam, its overtones pulled down by shear and the turning of its slices (2.74 instead of a thin bar’s 2.76, and lower still up the keyboard, where the bars are shorter).
 
-Struck at its centre, the second bending mode (a node there) is silent and the note is pure. Struck near the end and off to one side, the bar also **twists**: its torsion modes ring between the bending ones.`,
+Struck at its centre, the second bending mode (a node there) is silent, and only the third rings with the note. Struck near the end and off to one side, the bar also **twists**: its torsion modes ring between the bending ones.`,
   },
   {
     title: 'A gong’s own beat',
     views: ['Spectrogram', 'Mode shapes'],
     preset: 'Gong ageng: its own slow beat',
-    play: [note('A0', { dur: 7, vel: 1 }), { at: 7.2, set: { curvature: 0 } }, note('A0', { at: 7.3, dur: 6, vel: 1 })],
+    play: [note('B1', { dur: 7, vel: 1 }), { at: 7.2, set: { curvature: 0 } }, note('B1', { at: 7.3, dur: 6, vel: 1 })],
     text: `A **gong ageng** hangs alone, yet it throbs. Its face is curved, so struck hard it pushes back harder one way than the other, and its note makes its own second harmonic. The smith leaves the gong’s second round mode a little below twice the note (on the Balinese gong Krueger and colleagues measured, 121.25 Hz against 2 × 61.75), and the two beat a couple of times a second.
 
-Then the same gong with a flat, linear face: no harmonic, and no throb.`,
+Then the same gong with a flat, linear face: no harmonic, and no throb. What still shimmers, faintly and faster, is four more of its modes, a few hertz apart.`,
   },
   {
     title: 'The whole gamelan',

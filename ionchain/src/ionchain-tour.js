@@ -13,14 +13,14 @@ export const TOUR = tour('ionchain', [
     ],
     text: `Ions held in a trap’s electric fields and cooled by lasers settle into a line, a **Coulomb crystal**, each pushing on its neighbours. A key kicks it with a laser pulse, and the chain can only ring as a whole: in its **normal modes**.
 
-One ion is a pure tone, the trap’s own frequency. Two add the **breathing mode** at √3 = 1.732 times it (951 cents up); three add √(29/5) = 2.41. The modes view shows each one’s shape.`,
+One ion is a pure tone, the trap’s own frequency. Two add the **breathing mode**, between a sixth and a seventh above it; three add another, a little over an octave and a minor third up. The modes view shows each one’s shape.`,
   },
   {
     title: 'A chain rings like a bell',
     views: ['Spectrum', 'Spectrogram'],
     preset: 'Five calcium ions, the end one kicked',
     play: [note('C3', { dur: 3 }), chord('C3 E3 G3', { at: 3.2, dur: 4 })],
-    text: `Five ions, the end one kicked. Each ion after the first adds a partial, a little higher each time: 1, 1.732, 2.41, 3.05 … times the note. No harmonic series, so a chord rings like **bells**.
+    text: `Five ions, the end one kicked. Each ion after the first adds a partial, a little higher each time: 1, √3 = 1.732, √(29/5) = 2.41, 3.05 … times the note. No harmonic series, so a chord rings like **bells**.
 
 The ratios don’t depend on the ion, its charge or the trap: only on the Coulomb force and the number of ions in the line.`,
   },
@@ -66,6 +66,6 @@ Moved far away, its field is the same at every ion, so only the centre of mass s
     ],
     text: `Eight ions with a key held while the trap’s **radial pull** weakens (the mod wheel does this). The ions’ repulsion squeezes the line, and as the pull holding it straight weakens, the side-to-side zigzag mode softens until its frequency reaches zero: for eight ions, when the radial frequency falls to 3.78 times the axial one.
 
-There the line **buckles into a zigzag**, a continuous phase transition. The partials slide, and the radial modes, now heard by the electrodes, come in.`,
+There the line **buckles into a zigzag**, a continuous phase transition. The radial modes, six times the note at the start, slide down toward the others, and past the buckling the two kinds mix and new partials come in.`,
   },
 ]);

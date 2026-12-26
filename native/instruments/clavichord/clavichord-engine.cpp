@@ -12,8 +12,8 @@ namespace forte::clavichord {
 
 using std::numbers::pi;
 
-constexpr double OUT_BOARD = 0.056; // the microphones' pressure, as heard
-constexpr double OUT_DIRECT = 4.5;  // the bridge force, as heard without the board
+constexpr double OUT_BOARD = 0.0212; // the microphones' pressure, as heard
+constexpr double OUT_DIRECT = 1.51; // the bridge force, as heard without the board
 constexpr double FINGER_T = 0.003;  // s: how quickly the finger's pressure follows what it means
 constexpr double BEB_IN = 0.25;     // s: the Bebung grows in after the stroke
 constexpr int REPORT_BLOCKS = 4;    // the page's state every few blocks
@@ -30,8 +30,8 @@ void ClavichordEngine::setParams(const double *p) {
   const Params old = mp;
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   mp = paramsOf(P.data());
-  // the courses change with the fretting and the 4′s: what sounds fades out
-  if (hasParams && (old.fretted != mp.fretted || old.octave != mp.octave))
+  // the courses change with the fretting, the 4′s and the wire: what sounds fades out
+  if (hasParams && (old.fretted != mp.fretted || old.octave != mp.octave || old.brass != mp.brass))
     for (int i = 0; i < nVoices; i++) if (voices[i]->fadeStep == 0) voices[i]->fadeStep = 1 / (0.02 * fs);
   hasParams = true;
 }
@@ -202,6 +202,14 @@ void ClavichordEngine::strike(Voice &v, int idx, double speed, double propZ) {
     for (int i = 0; i < s.M; i++) { sA += s.KA[i] * s.p[i]; kk += s.KKa[i] * s.p[i] * s.p[i]; }
     s.sumS = sS; s.sumA = sA; s.kc = kk;
   }
+  const Modes &m0 = v.s[0].sp, &m1 = v.s[1].sp;
+  v.nPair = 0;
+  for (int i = 0; i < std::min(m0.N, m1.N); i++) {
+    const double sb = std::sqrt(m0.sigB[i] * m1.sigB[i]);
+    v.CB[i] = 2 * sb * dt;
+    // (two partials ten times further apart than the bridge brakes them go their own ways: within a hundredth)
+    if (sb > 0.1 * TAU * std::fabs(m0.f[i] - m1.f[i])) v.nPair = i + 1;
+  }
   v.L = L8; v.a = v.s[0].as;
   v.fnom = partialFreq(S[0], L8, tensionAt(S[0], restHeight(S, v.nStr, L8, PRESS_NOM), L8), 1);
   v.z = zNew; v.z1 = zOld;
@@ -300,7 +308,7 @@ void ClavichordEngine::render(Voice &v, int n) {
         v.beb += dBeb; if (v.beb > TAU) v.beb -= TAU;
         v.bebAge += dt;
         v.F += (fingerTarget(v) - v.F) * lam;
-        double force = v.F - R * v.zv;
+        double force = v.F / ACTION::lever - R * v.zv;
         for (int c = 0; c < v.nStr; c++) { const Str &s = v.s[c]; force += s.T * (-v.z / s.Ls - s.sumS - v.z / s.as + s.sumA); }
         if (v.z > ACTION::bed) force -= ACTION::bedK * (v.z - ACTION::bed) + ACTION::bedR * v.zv;
         v.zv += dt * force / v.M;
@@ -317,13 +325,30 @@ void ClavichordEngine::render(Voice &v, int n) {
       const bool leave = v.phase == Phase::lifting && !hand && (zn <= 0 || v.bebAge > 0.3);
       if (leave) zn = std::min(zn, 0.0);
       const double d2 = zn - 2 * v.z + v.z1;
+      // the pair's partials, stepped together: the bridge they share, moving under the one, brakes the
+      // other (a kick of −2√(σ_B σ_B′) times its speed)
+      double sumS[CHOIRS] = {}, sumB[CHOIRS] = {};
+      const int both = std::min(v.nPair, std::min(v.s[0].N, v.s[1].N));
+      {
+        Str &a = v.s[0], &b = v.s[1];
+        const double da = a.T - a.Tref, db = b.T - b.Tref;
+        double sa = 0, sb = 0, ba = 0, bb = 0;
+        for (int i = 0; i < both; i++) {
+          const double qa = a.q[i], qb = b.q[i], a1 = a.q1[i], b1 = b.q1[i], g = v.CB[i], dr = a.G[i] * d2;
+          const double pa = qa - g * (qb - b1), pb = qb - g * (qa - a1);
+          const double ya = (a.A1[i] - a.EP[i] * da) * pa - a.A2[i] * a1 + dr, yb = (b.A1[i] - b.EP[i] * db) * pb - b.A2[i] * b1 + dr;
+          a.q1[i] = pa; a.q[i] = ya; b.q1[i] = pb; b.q[i] = yb;
+          sa += a.KS[i] * ya; ba += a.KB[i] * ya; sb += a.KS[i] * yb; bb += b.KB[i] * yb;
+        }
+        sumS[0] = sa; sumB[0] = ba; sumS[1] = sb; sumB[1] = bb;
+      }
       for (int c = 0; c < v.nStr; c++) {
         Str &s = v.s[c];
         const double dT = s.T - s.Tref;
-        double sS = 0, sB = 0, sA = 0;
+        double sS = sumS[c], sB = sumB[c], sA = 0;
         double *q = s.q.data(), *q1 = s.q1.data();
         const double *A1 = s.A1.data(), *A2 = s.A2.data(), *G = s.G.data(), *EP = s.EP.data(), *KS = s.KS.data(), *KB = s.KB.data();
-        for (int i = 0; i < s.N; i++) {
+        for (int i = c < 2 ? both : 0; i < s.N; i++) {
           const double y = (A1[i] - EP[i] * dT) * q[i] - A2[i] * q1[i] + G[i] * d2;
           q1[i] = q[i]; q[i] = y;
           sS += KS[i] * y; sB += KB[i] * y;
@@ -337,7 +362,7 @@ void ClavichordEngine::render(Voice &v, int n) {
         s.sumS = sS; s.sumA = sA;
         // the tension: the static stretch over the tangent (the vibration's own stretch, Kirchhoff and
         // Carrier's, is a few thousandths of it here, and left out)
-        s.T = s.S.T0 + (s.S.EA / s.S.l) * stretchOf(zn, s.Ls, s.as);
+        s.T = s.S.T0 + (s.S.EA / s.S.wire) * stretchOf(zn, s.Ls, s.as);
         fb += s.T * zn / s.Ls + sB; dyn += sB;
       }
       v.z1 = v.z; v.z = zn;

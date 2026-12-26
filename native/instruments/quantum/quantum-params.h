@@ -29,9 +29,9 @@ inline const FormatSegment kFormat_bpm[] = {{kNoLimit, "", " BPM", 1, 0, 0, fals
 inline const FormatSegment kFormat_beats[] = {{kNoLimit, "", "", 1, 0, 1, false, false, false, true}};
 inline const FormatSegment kFormat_nbar[] = {{9.999999999999998, "", "", 1, 0, 1, false, false, false, false}, {kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sigma[] = {{kNoLimit, "", " levels", 1, 0, 2, false, false, false, false}};
-inline const char *const kChoices_detector[] = {"Electrode: dipole ⟨x⟩ (mellow)", "Coil: current ⟨ẋ⟩", "Antenna: radiated field ⟨ẍ⟩ (bright)"};
-inline const char *const kKeys_detector[] = {"x", "v", "a"};
-namespace detector_ { enum : int { x, v, a }; }
+inline const char *const kChoices_detector[] = {"Electrode: dipole ⟨x⟩ (mellow)", "Coil: current ⟨ẋ⟩", "Antenna: radiated field ⟨ẍ⟩ (bright)", "One wall: the packet’s push on it"};
+inline const char *const kKeys_detector[] = {"x", "v", "a", "w"};
+namespace detector_ { enum : int { x, v, a, w }; }
 inline const FormatSegment kFormat_T1[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {9.999999999999998, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_dephase[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " s⁻¹", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_release[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
@@ -69,7 +69,7 @@ inline const ParamInfo kParams[p::count] = {
   {"beats", "Revival time T_rev", "Wavepacket", ParamKind::continuous, 0.5, 8, 2, 0.25, false, false, nullptr, 0, kFormat_beats, 1},
   {"nbar", "Mean level n̄", "Wavepacket", ParamKind::continuous, 3, 1000, 40, 0, true, false, nullptr, 0, kFormat_nbar, 2},
   {"sigma", "Level spread σₙ", "Wavepacket", ParamKind::continuous, 0.4, 4, 2, 0.01, true, false, nullptr, 0, kFormat_sigma, 1},
-  {"detector", "Detector", "Wavepacket", ParamKind::choice, 0, 2, 2, 1, false, false, kChoices_detector, 3, nullptr, 0, kKeys_detector},
+  {"detector", "Detector", "Wavepacket", ParamKind::choice, 0, 3, 2, 1, false, false, kChoices_detector, 4, nullptr, 0, kKeys_detector},
   {"T1", "Lifetime T₁", "Decoherence", ParamKind::continuous, 0.2, 30, 4, 0, true, false, nullptr, 0, kFormat_T1, 3},
   {"dephase", "Pure dephasing rate Γ_φ = 1/T_φ", "Decoherence", ParamKind::continuous, 0, 10, 0, 0.01, false, false, nullptr, 0, kFormat_dephase, 2},
   {"release", "Release quench", "Decoherence", ParamKind::continuous, 0.02, 2, 0.3, 0, true, false, nullptr, 0, kFormat_release, 2},
@@ -106,7 +106,7 @@ inline const PresetValue kPreset3[] = {{p::potential, 3}};
 inline const PresetValue kPreset4[] = {{p::potential, 4}};
 inline const PresetValue kPreset5[] = {{p::potential, 1}, {p::eta, 0.9}};
 inline const PresetValue kPreset6[] = {{p::potential, 1}, {p::lock, 0}, {p::nbar, 17}, {p::eta, 0.38}, {p::sigma, 1.5}, {p::T1, 15}};
-inline const PresetValue kPreset7[] = {{p::potential, 1}, {p::lock, 0}, {p::nbar, 14}, {p::eta, 0.49}, {p::sigma, 2.5}, {p::T1, 15}, {p::detector, 1}};
+inline const PresetValue kPreset7[] = {{p::potential, 1}, {p::lock, 0}, {p::nbar, 14}, {p::eta, 0.58}, {p::sigma, 2.5}, {p::T1, 15}, {p::detector, 1}};
 inline const PresetValue kPreset8[] = {{p::potential, 1}, {p::lock, 0}, {p::nbar, 5}, {p::eta, 0.35}, {p::sigma, 2.5}, {p::T1, 10}};
 inline const PresetValue kPreset9[] = {{p::potential, 3}, {p::lock, 0}, {p::nbar, 3}, {p::sigma, 0.8}, {p::T1, 20}, {p::detector, 0}};
 inline const PresetValue kPreset10[] = {{p::potential, 2}, {p::lock, 0}, {p::nbar, 65}, {p::T1, 20}};
@@ -116,7 +116,7 @@ inline const PresetValue kPreset13[] = {{p::potential, 1}, {p::eta, 0.6}, {p::be
 inline const PresetValue kPreset14[] = {{p::beats, 8}, {p::bpm, 40}, {p::sigma, 4}, {p::T1, 0.7}, {p::release, 0.08}};
 inline const PresetValue kPreset15[] = {{p::potential, 3}, {p::beats, 8}, {p::bpm, 40}, {p::sigma, 1.5}, {p::T1, 2.5}, {p::detector, 1}, {p::release, 0.08}};
 inline const PresetValue kPreset16[] = {{p::potential, 1}, {p::eta, 0.15}, {p::beats, 8}, {p::bpm, 40}, {p::sigma, 1.2}, {p::T1, 0.35}, {p::release, 0.4}};
-inline const PresetValue kPreset17[] = {{p::bpm, 200}, {p::beats, 0.5}, {p::sigma, 0.8}, {p::T1, 30}, {p::detector, 1}, {p::release, 0.1}};
+inline const PresetValue kPreset17[] = {{p::bpm, 200}, {p::beats, 1}, {p::sigma, 0.8}, {p::T1, 30}, {p::detector, 1}, {p::release, 0.1}};
 inline const PresetValue kPreset18[] = {{p::potential, 2}, {p::lock, 0}, {p::nbar, 300}, {p::sigma, 0.5}, {p::T1, 30}, {p::detector, 1}, {p::release, 1.5}};
 inline const PresetValue kPreset19[] = {{p::lock, 0}, {p::nbar, 5}, {p::sigma, 1.2}, {p::T1, 5}, {p::detector, 1}, {p::release, 1.2}};
 inline const PresetValue kPreset20[] = {{p::potential, 2}, {p::lock, 0}, {p::nbar, 8}, {p::sigma, 1.5}, {p::T1, 8}, {p::detector, 0}, {p::release, 1.5}};
@@ -135,10 +135,11 @@ inline const PresetValue kPreset32[] = {{p::potential, 1}, {p::eta, 0.9}, {p::de
 inline const PresetValue kPreset33[] = {{p::sigma, 0.6}, {p::detector, 0}};
 inline const PresetValue kPreset34[] = {{p::sigma, 4}};
 inline const PresetValue kPreset35[] = {{p::detector, 1}};
-inline const PresetValue kPreset36[] = {{p::ramsey, 1}};
-inline const PresetValue kPreset37[] = {{p::ramsey, 1}, {p::ramseyPhase, 180}, {p::T1, 30}};
-inline const PresetValue kPreset38[] = {{p::lock, 0}, {p::nbar, 1000}, {p::T1, 20}};
-inline const PresetValue kPreset39[] = {{p::potential, 2}, {p::lock, 0}, {p::nbar, 12}, {p::sigma, 1}, {p::T1, 8}, {p::detector, 0}};
+inline const PresetValue kPreset36[] = {{p::detector, 3}, {p::bpm, 60}, {p::beats, 4}, {p::sigma, 3}, {p::T1, 20}};
+inline const PresetValue kPreset37[] = {{p::ramsey, 1}};
+inline const PresetValue kPreset38[] = {{p::ramsey, 1}, {p::ramseyPhase, 180}, {p::T1, 30}};
+inline const PresetValue kPreset39[] = {{p::lock, 0}, {p::nbar, 1000}, {p::T1, 20}};
+inline const PresetValue kPreset40[] = {{p::potential, 2}, {p::lock, 0}, {p::nbar, 12}, {p::sigma, 1}, {p::T1, 8}, {p::detector, 0}};
 inline const Preset kPresets[] = {
   {"Square well, revivals on the beat", nullptr, 0},
   {"Morse molecule: octave echoes at T_rev/4", kPreset1, 1},
@@ -157,7 +158,7 @@ inline const Preset kPresets[] = {
   {"A bright plectrum: a tight packet, one burst", kPreset14, 5},
   {"A round bass: an atom dropped on a mirror", kPreset15, 7},
   {"Soft mallets: low in the Morse well", kPreset16, 7},
-  {"Tremolo organ: nearly seven revivals a second", kPreset17, 6},
+  {"Tremolo organ: nearly seven swells a second", kPreset17, 6},
   {"A glass pad: two or three lines, half a minute", kPreset18, 7},
   {"A bell from the bottom of the box (n̄ = 5)", kPreset19, 6},
   {"A gong: a Rydberg atom near n = 8", kPreset20, 7},
@@ -171,15 +172,16 @@ inline const Preset kPresets[] = {
   {"Fixed n̄: chords revive in polyrhythm", kPreset28, 2},
   {"Strike, silence, strike: a restrike undoes it", kPreset29, 6},
   {"Dephasing: no way back", kPreset30, 1},
-  {"Slow revival, dephased: only the whole echoes", kPreset31, 7},
+  {"Slow revival, dephased: the half outlasts the rest", kPreset31, 7},
   {"Dry pluck: decoherence eats the echoes", kPreset32, 6},
   {"Three levels: a chord of Bohr lines", kPreset33, 2},
   {"Tight packet: bright, brief, many echoes", kPreset34, 1},
   {"Velocity detector: softer overtones", kPreset35, 1},
-  {"Coherent restrike in phase: the strikes add up", kPreset36, 1},
-  {"Restrike at φ = 180°: the second strike erases", kPreset37, 3},
-  {"Box at n̄ = 1000: nearly classical", kPreset38, 3},
-  {"Rydberg atom at n̄ = 12: a stretched chord", kPreset39, 6},
+  {"One wall: an octave up at the quarter revival", kPreset36, 5},
+  {"Coherent restrike in phase: the strikes add up", kPreset37, 1},
+  {"Restrike at φ = 180°: the second strike erases", kPreset38, 3},
+  {"Box at n̄ = 1000: nearly classical", kPreset39, 3},
+  {"Rydberg atom at n̄ = 12: a stretched chord", kPreset40, 6},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::nbar}, {109, p::sigma}, {111, p::T1}, {113, p::ramseyDetune}, {114, p::dephase}};
@@ -198,7 +200,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Each key a wavepacket in a potential well: notes that collapse, return an octave up as the packet splits, and revive on the beat.", .auSubtype = "Qntm",
     .vst3Id = {0xa2, 0xcc, 0xbe, 0xc0, 0xeb, 0x9e, 0xf6, 0x0e, 0xdb, 0xa8, 0xac, 0x90, 0x66, 0xba, 0x73, 0xf5},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 40,
+    .presets = kPresets, .presetCount = 41,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::dephase, .modWheelMax = 10,
