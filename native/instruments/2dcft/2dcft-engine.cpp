@@ -808,20 +808,21 @@ int Ring::massiveLines(int K, double theta, Scratch &s, const Out &o) const {
 
 // ---- Probe rings ----
 
-double kTUnit(Probe p, Theory t, double R, const Primary &q) {
-  return p == PRIMARY ? gapOf(t, R) : probeNote(modelProbe(p), t, R, q);
+double kTUnit(Probe p, Theory t, double R, const Operator &q) {
+  return p == PRIMARY ? gapOf(t, R) : noteOf(modelProbe(p), t, R, q);
 }
 
-double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Primary &q) {
+double probeBeta(Probe p, Theory t, double R, double kT, double omega, const Operator &q) {
   double T = kT * kTUnit(p, t, R, q);
-  if (t == ORBIFOLD && p == PRIMARY && q.sector == 2) T = std::min(T, TAU_KT * probeNote(PRIMARY, t, R, q));
+  if (t == ORBIFOLD && p == PRIMARY && q.sector == 2) T = std::min(T, TAU_KT * noteOf(PRIMARY, t, R, q));
   return T > 0 ? 1 / (T * (1 - std::abs(turnable(omega)))) : 0;
 }
 
 Operator keptPrimary(Theory t, Probe p, const Operator &q, int charge) {
   Operator k;
   if (p != PRIMARY) return k;
-  k.pair = q.pair && !(t == ORBIFOLD && q.sector > 0); // (σ and τ are their own mirror images)
+  k.pair = q.pair && !(t == ORBIFOLD && q.sector > 0 && q.up == q.upb); // (σ and τ are their own mirror images)
+  if (t == CIRCLE || t == ORBIFOLD) { k.up = std::clamp(q.up, 0, KEY_CHARGE); k.upb = std::clamp(q.upb, 0, KEY_CHARGE); }
   if (t == CIRCLE || (t == ORBIFOLD && q.sector <= 0)) {
     k.m = std::clamp(q.m, -charge, charge); k.n = std::clamp(q.n, -charge, charge);
     if (t == ORBIFOLD && (k.m < 0 || (k.m == 0 && k.n < 0))) { k.m = -k.m; k.n = -k.n; } // cos: (m, n) and (−m, −n) one
@@ -829,7 +830,7 @@ Operator keptPrimary(Theory t, Probe p, const Operator &q, int charge) {
   }
   k.m = 0; k.n = 0;
   if (t == ORBIFOLD) { k.sector = std::clamp(q.sector, 1, 2); return k; }
-  k.index = std::clamp(q.index, 1, std::max(1, (int)primaries(t).size()));
+  k.index = keptIndex(t, q.index);
   return k;
 }
 
@@ -841,7 +842,7 @@ double reachedD(double reach, double note, double fKey) {
   return std::min(D_MAX, std::ceil(std::sqrt(w0 * w0 + REACHED / reach))); // (whole, so that a radius moving moves it seldom)
 }
 
-double primaryCode(const Operator &q) { return (q.m + 128) + 256 * (q.n + 128) + 65536 * sectorCode(q) + 262144 * q.index; }
+double primaryCode(const Operator &q) { return (q.m + 128) + 256 * (q.n + 128) + 65536 * sectorCode(q); }
 
 double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a) {
   if (S.theory != CIRCLE) a = 0;
@@ -870,13 +871,13 @@ double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a) {
     // a vertex operator's lines move with R (on the orbifold its cosine's, the twisted sector's at whole w among them:
     // keyed j = k = 0); the others' do not
     if ((S.theory != CIRCLE && !(S.theory == ORBIFOLD && S.primary.sector == 0)) || R == S.R) return l.w;
-    if (S.beta > 0) {
+    if (S.beta > 0 && modelled(S.theory, S.primary)) {
       const int N = static_cast<int>(l.key % 512) - 256, k = static_cast<int>((l.key / 512) % 2048) - 1024, j = static_cast<int>(l.key / (512 * 2048)) - 256;
       // (in the frame the lines were made in: below R = 1 the T-dual's, where (m, n) is (n, m))
       if (S.R < 1) return S.primary.n * j * R * R / 2 + S.primary.m * k / (2 * R * R) + N;
       return S.primary.m * j / (2 * R * R) + S.primary.n * k * R * R / 2 + N;
     }
-    const Field f = primaryOf(S.theory, R, S.primary);
+    const Field f = fieldOf(S.theory, R, S.primary);
     return f.h + f.hb + l.key; // its family: Δ + N
   }
   if (S.probe != LIGHTEST || (S.theory != CIRCLE && S.theory != ORBIFOLD) || dual(R) == S.R) return l.w;
@@ -902,11 +903,11 @@ int earOpOf(int op, Probe p, Theory t) {
 }
 
 int pairLines(Theory t, double R, double beta, double omega, double theta, double D, ProbeLine *out, int max, ProbeWork &work, PairWork &pw,
-              double *dc, const Primary &q, double reach) {
+              double *dc, const Operator &q, double reach) {
   max = std::min(max, static_cast<int>(pw.mirror.size()));
-  const bool warm = beta > 0 && beta < 1e290 && probeHot(PRIMARY, t, q, R); // (probeLines' own bounds)
+  const bool warm = beta > 0 && beta < 1e290 && warmOf(PRIMARY, t, q, R); // (probeLines' own bounds)
   const double om = warm ? turnable(omega) : 0;
-  int n = probeLines(PRIMARY, t, R, beta, om, theta, D, out, max, work, dc, q, reach);
+  int n = operatorLines(t, R, beta, om, theta, D, out, max, work, dc, q, reach);
   if (om == 0 && !(warm && t == ORBIFOLD)) { // Ō's lines are O's, heard the other way round
     for (int i = 0; i < n; i++) out[i].xai = out[i].xei = 0;
     if (dc) dc[1] = 0;
@@ -919,7 +920,7 @@ int pairLines(Theory t, double R, double beta, double omega, double theta, doubl
   };
   double dm[2] = {dc ? dc[0] : 0, dc ? dc[1] : 0}, dx[2] = {0, 0};
   half(out, n, 1);
-  if (om != 0) n = probeLines(PRIMARY, t, R, beta, -om, theta, D, pw.mirror.data(), max, work, dm, q, reach);
+  if (om != 0) n = operatorLines(t, R, beta, -om, theta, D, pw.mirror.data(), max, work, dm, q, reach);
   half(om != 0 ? pw.mirror.data() : out, n, -1);
   if (t == ORBIFOLD) {
     const double bL = beta * (1 - om), bR = beta * (1 + om);
@@ -974,6 +975,7 @@ int spectrumLines(const ProbeSpectrum &S, double theta, ProbeLine *out, ProbeWor
     return generic::energyLines(S.c, S.beta * (1 - om), S.beta * (1 + om), S.D, theta, out);
   }
   if (S.probe == PRIMARY && S.primary.pair) return pairLines(S.theory, S.R, S.beta, S.omega, theta, S.D, out, PROBE_LINES, work, pw, nullptr, S.primary, reach);
+  if (S.probe == PRIMARY) return operatorLines(S.theory, S.R, S.beta, S.omega, theta, S.D, out, PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
   return probeLines(S.probe, S.theory, S.R, S.beta, S.omega, theta, S.D, out, PROBE_LINES, work, nullptr, S.primary, reach, S.flux);
 }
 
@@ -1166,7 +1168,7 @@ void CftEngine::Voice::clear() {
 
 CftEngine::CftEngine(double fs) : Engine(fs), voices(kMaxVoices), bufL(CHUNK), bufR(CHUNK) {
   catalog(); gauge::lines(); // built here, never on the audio thread
-  primaries(CIRCLE); // (and every theory's primaries with it)
+  fieldsReady();       // (every theory's primaries)
   massiveMost();      // (the massive free fermions' catalogs and their keys)
   for (Voice &v : voices) v.clear();
 }
@@ -1213,7 +1215,7 @@ const ProbeSpectrum &CftEngine::spectrumOf(Probe p, Theory t, double R, double b
   if (p == PRIMARY) R = t == CIRCLE || (t == ORBIFOLD && q.sector == 0) ? R : t == ORBIFOLD && hot ? dual(R) : 1;
   else if (!(boson && t == CIRCLE)) R = onLine(t) && (hot || p == LIGHTEST || a != 0) ? dual(R) : 1;
   // (a warm ring past the circle's lines made as far as its pulse reaches: reachedD)
-  const double note = probeNote(modelProbe(p), t, R, q), D = hot && t != CIRCLE && p != MODULUS ? reachedD(reachOf(tau, note), note, fKey) : D_MAX;
+  const double note = noteOf(modelProbe(p), t, R, q), D = hot && t != CIRCLE && p != MODULUS ? reachedD(reachOf(tau, note), note, fKey) : D_MAX;
   for (ProbeSpectrum &S : spectra) {
     if (S.R >= 0 && S.probe == p && S.primary == q && S.theory == t && S.R == R && S.beta == beta && S.omega == omega && S.ears[0] == ears[0] && S.ears[1] == ears[1] && S.tau == tau && S.flux == a && S.D == D && S.c == c) { S.used = ++uses; return S; }
   }
@@ -1244,7 +1246,7 @@ CftEngine::Named CftEngine::named(int key) const {
   const Member member = memberOf(P.data());
   n.theory = member.theory; n.fixedR = member.R;
   if (keyed()) {
-    // Mode: Primaries (2dcft-keys.h): one closed ring at the radius the controls name, and the key's own primary (none:
+    // Modes: Virasoro and Extended primaries (2dcft-keys.h): one closed ring at the radius the controls name, and the key's own primary (none:
     // a key past the last, silent); no strip, no gauge, no mass, no flux, no boundary state
     n.keyed = true;
     const double R = n.fixedR > 0 ? n.fixedR : fd::exp(lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX))));
@@ -1266,17 +1268,18 @@ CftEngine::Named CftEngine::named(int key) const {
 }
 
 // The Primaries keyboard's key (KEY_FIRST the identity's), or none past the theory's last primary; its keys made again
-// only when the theory or the radius changes (never while a radius glides: R is where it goes)
+// only when the mode, the theory or the radius changes (never while a radius glides: R is where it goes)
 const KeyField *CftEngine::keyOf(Theory t, double R, int key) const {
   if (!onLine(t)) R = 1;
-  if (t != keyTheory || R != keyR) { keyCount = keyFields(t, R, keyMap, KEY_PRIMARIES + 1); keyTheory = t; keyR = R; }
+  const Algebra a = algebra();
+  if (a != keyAlgebra || t != keyTheory || R != keyR) { keyCount = keyFields(a, t, R, keyMap, KEY_PRIMARIES + 1); keyAlgebra = a; keyTheory = t; keyR = R; }
   const int i = key - KEY_FIRST;
   return i >= 0 && i < keyCount ? &keyMap[i] : nullptr;
 }
 // The pulse a ring struck by pr takes, in periods of its note: the Probe time; on the Primaries keyboard the Probe time
 // is in periods of the Ring note (Δ = 1), so that every key's ring hears one pulse, Δ times as many of its note's
-double CftEngine::pulseOf(Probe pr, Theory t, double R, const Primary &q) const {
-  return keyed() ? P[p::pulse] * probeNote(modelProbe(pr), t, onLine(t) ? R : 1, q) : P[p::pulse];
+double CftEngine::pulseOf(Probe pr, Theory t, double R, const Operator &q) const {
+  return keyed() ? P[p::pulse] * noteOf(modelProbe(pr), t, onLine(t) ? R : 1, q) : P[p::pulse];
 }
 
 // A ringing ring follows the controls, as its radius does: held, a key's sound changes as the settings do (Jesse,
@@ -1419,7 +1422,7 @@ void CftEngine::frame() {
   for (const Voice &v : voices) {
     if (!v.on) continue;
     const double vals[FRAME_VALUES] = {(double)v.key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.crossed ? -v.ring.omega : v.ring.omega,
-                                       v.ring.open ? strip::endCode(v.ring.ends.a) : boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux, v.ring.open ? strip::endCode(v.ring.ends.b) : 0};
+                                       v.ring.open ? strip::endCode(v.ring.ends.a) : boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux, v.ring.open ? strip::endCode(v.ring.ends.b) : 0, (double)placeCode(v.primary)};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
     if (++c == FRAME_RINGS) { m.count = (uint16_t)(FRAME_VALUES * c); m.key = (int16_t)left; post(m); c = 0; }
@@ -1517,7 +1520,7 @@ void CftEngine::chunk(float *L, float *R, int n) {
       // whichever key struck it)
       const Theory t = v.ring.theory;
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1;
-      const double note = probeNote(modelProbe(v.probe), t, R, v.primary);
+      const double note = noteOf(modelProbe(v.probe), t, R, v.primary);
       if (v.keyed) v.fKey = note * P[p::ringNote];
       const double f0 = v.fKey * v.bend, tauTo = v.keyed ? P[p::pulse] * note : P[p::pulse];
       if (v.keyed) rate = note / P[p::cooling] + (v.damped ? 1 / (P[p::damper] * v.lift) : 0);
