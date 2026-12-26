@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, bankParams } from './arc-instrument.js';
 import { KEY_LO, KEY_HI, TAU, SUPPLY, TALK, ayrtonV, hissingV, kelvinC, tuneKey } from './arc-model.js';
@@ -98,6 +99,7 @@ function readouts() {
 }
 
 // ---- the V–I plane ---------------------------------------------------------------------------
+const viTools = viewTools($('#vi'), { zoom: { label: 'Zoom', options: { all: 'The whole plane', loop: 'The loop' } } });
 const viCv = $('#vi'), viHands = handles(shell, viCv), P0 = Object.fromEntries(shell.ALL.map((p) => [p.id, p]));
 animate(() => {
   if (!op) return;
@@ -108,19 +110,21 @@ animate(() => {
   let tiMax = 0, tuMax = 0;
   for (let k = 0; k < N; k++) { tiMax = Math.max(tiMax, tr[2 * k]); tuMax = Math.max(tuMax, tr[2 * k + 1]); }
   const Ih = model.hissCurrent(P.gap), [iMax, uMax] = viHands.steady('scale', [Math.max(2.5 * o.I0, 1.08 * tiMax), Math.max(1.3 * o.Ur, 1.08 * tuMax, 1.25 * o.u0)]);
-  const padL = 36, padR = 10, padT = 8, padB = 20, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
-  const X = (i) => padL + (W * i) / iMax, Y = (u) => padT + H * (1 - u / uMax);
+  // the whole plane from 0, or the loop now with a margin
+  let view = [0, iMax, 0, uMax];
+  if (viewLevel() === 2 && viTools.zoom === 'loop' && N) {
+    let i0 = Infinity, u0 = Infinity;
+    for (let k = 0; k < N; k++) { i0 = Math.min(i0, tr[2 * k]); u0 = Math.min(u0, tr[2 * k + 1]); }
+    const di = 0.15 * Math.max(tiMax - i0, 0.02 * o.I0), du = 0.15 * Math.max(tuMax - u0, 0.02 * o.u0);
+    view = [Math.max(0, i0 - di), tiMax + di, Math.max(0, u0 - du), tuMax + du];
+  }
+  const F = frame(ctx, w, h, { x: { lo: view[0], hi: view[1], name: 'current', unit: 'A', words: ['little current', 'much current'] }, y: { lo: view[2], hi: view[3], name: 'voltage', unit: 'V', words: ['low voltage', 'high voltage'] } });
+  const { X, Y } = F, { l: padL, t: padT } = F.box, W = F.box.r - padL, H = F.box.b - padT;
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, W, H); ctx.clip();
   ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
   // regions: the column collapsed (re-strike) and hissing
   ctx.fillStyle = css('--out'); ctx.fillRect(padL, padT, X(o.Xm) - padL, H);
   if (Ih < iMax) { ctx.fillStyle = css('--hiss'); ctx.fillRect(X(Ih), padT, padL + W - X(Ih), H); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,140,110,0.6)'; ctx.beginPath(); ctx.moveTo(X(Ih), padT); ctx.lineTo(X(Ih), padT + H); ctx.stroke(); ctx.setLineDash([]); }
-  // axes
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  const di = iMax > 12 ? 4 : iMax > 6 ? 2 : 1;
-  for (let i = 0; i <= iMax; i += di) { ctx.beginPath(); ctx.moveTo(X(i), padT); ctx.lineTo(X(i), padT + H); ctx.stroke(); ctx.fillText(`${i}`, X(i), h - 6); }
-  ctx.textAlign = 'right';
-  for (let u = 0; u <= uMax; u += 20) { ctx.beginPath(); ctx.moveTo(padL, Y(u)); ctx.lineTo(padL + W, Y(u)); ctx.stroke(); ctx.fillText(`${u}`, padL - 4, Y(u) + 3); }
-  ctx.fillText('A', w - 2, h - 6); ctx.textAlign = 'left'; ctx.fillText('V', 4, padT + 8);
   // Ayrton's hyperbola, and the model's static curve (with the floor); past I_h, the hissing arc's flat line
   const curve = (fn, i0) => { ctx.beginPath(); let s = false; for (let k = 0; k <= 240; k++) { const i = i0 + ((iMax - i0) * k) / 240, u = fn(i); if (!(u < uMax * 1.5)) { s = false; continue; } if (s) ctx.lineTo(X(i), Y(u)); else { ctx.moveTo(X(i), Y(u)); s = true; } } ctx.stroke(); };
   ctx.setLineDash([3, 3]); ctx.strokeStyle = css('--ayrton'); curve((i) => (i > Ih ? hissingV(P.gap) : ayrtonV(i, P.gap)), Math.max(0.05, o.B / (uMax - o.A))); ctx.setLineDash([]);
@@ -129,10 +133,10 @@ animate(() => {
   ctx.strokeStyle = css('--load'); ctx.beginPath();
   const iA = Math.max(0, (SUPPLY.E - uMax) / o.Rb), iB = Math.min(iMax, SUPPLY.E / o.Rb);
   ctx.moveTo(X(iA), Y(SUPPLY.E - o.Rb * iA)); ctx.lineTo(X(iB), Y(SUPPLY.E - o.Rb * iB)); ctx.stroke();
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  ctx.fillText(`U_r ${o.Ur.toFixed(0)} V`, X(o.Xm) + 4, Y(o.Ur) - 4);
-  if (Ih < iMax) ctx.fillText('hiss', X(Ih) + 4, padT + 12);
-  ctx.fillText('out', padL + 3, padT + H - 4);
+  const quiet = { color: css('--muted') };
+  say(ctx, { advanced: `U_r ${o.Ur.toFixed(0)} V: it strikes again` }, X(o.Xm) + 4, Y(o.Ur) - 4, quiet);
+  if (Ih < iMax) say(ctx, { basic: 'it hisses', advanced: 'hiss' }, X(Ih) + 5, padT + 13, quiet);
+  say(ctx, { basic: 'it goes out', advanced: 'out' }, padL + 4, padT + H - 5, quiet);
   // the operating point's loop, oldest faint
   if (tr && N) {
     const ti = f.ti / 2;
@@ -146,22 +150,24 @@ animate(() => {
     const last = (ti + N - 1) % N;
     ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.arc(X(tr[2 * last]), Y(tr[2 * last + 1]), 4, 0, TAU); ctx.fill();
   }
+  ctx.restore();
   // the operating point: along to the supply's current, up to the gap that holds that voltage at it
   viHands.handle({ x: X(o.I0), y: Y(o.u0), params: ['current', 'gap'], set: (x, y) => {
-    const I = Math.max(P0.current.min, Math.min(P0.current.max, ((x - padL) * iMax) / W)), u = (1 - (y - padT) / H) * uMax, u0 = ayrtonV(I, 0);
+    const I = Math.max(P0.current.min, Math.min(P0.current.max, F.unX(x))), u = F.unY(y), u0 = ayrtonV(I, 0);
     return { current: I, gap: (u - u0) / (ayrtonV(I, 1) - u0) };
   } });
   // what it is doing
   const a = msg?.arcs?.[msg.focus];
-  let say = 'silent: play a key';
+  let doing = 'silent: play a key';
   if (msg && a) {
     const singing = a.Iac > 0.05 * o.I0 || (P.mode === 'talk' && msg.vowel);
-    if (P.mode === 'talk') say = msg.vowel ? `speaking /${msg.vowel}/` : 'the microphone is quiet';
-    else if (singing) say = `${a.keys.length ? a.keys.map(noteName).join('+') : 'ringing'} · ${a.out > 0.05 ? `second kind: out ${(a.out * 100).toFixed(0)} % of each cycle` : 'first kind: the current never stops'}`;
-    else if (a.keys.length) say = `${a.keys.map(noteName).join('+')}: not singing`;
-    if (msg.hiss > 0.05) say += ' · hissing';
+    if (P.mode === 'talk') doing = msg.vowel ? `speaking /${msg.vowel}/` : 'the microphone is quiet';
+    else if (singing) doing = `${a.keys.length ? a.keys.map(noteName).join('+') : 'ringing'} · ${a.out > 0.05 ? `second kind: out ${(a.out * 100).toFixed(0)} % of each cycle` : 'first kind: the current never stops'}`;
+    else if (a.keys.length) doing = `${a.keys.map(noteName).join('+')}: not singing`;
+    if (msg.hiss > 0.05) doing += ' · hissing';
   }
-  $('#vi-read').textContent = say;
+  F.read();
+  $('#vi-read').textContent = doing;
 }, viCv);
 
 // ---- the arc's glow, strobed: one cycle a second or so -------------------------------------------------
@@ -197,8 +203,10 @@ animate(() => {
     ctx.beginPath(); ctx.ellipse(xa, cy, rod * 0.35, rod * 0.95, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = `rgba(255,190,120,${0.5 + 0.3 * bright})`; ctx.beginPath(); ctx.arc(xb, cy, rod * 0.3, 0, TAU); ctx.fill();
     if (k === (msg?.focus ?? 0)) glowHands.handle({ x: xb, y: cy, params: ['gap'], cursor: 'ew-resize', set: (x) => ({ gap: ((2 * (x - cx) - 6) * 8) / (cw * 0.5) }) });
-    if (n > 1) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.font = '10px system-ui, sans-serif'; ctx.fillText(arcs[k].keys.map(noteName).join(' ') || '·', cx, h - 6); }
+    if (n > 1) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.font = '10px system-ui, sans-serif'; say(ctx, { basic: arcs[k].keys.map(noteName).join(' '), advanced: arcs[k].keys.map(noteName).join(' ') || '·' }, cx, h - 6, { align: 'center' }); }
   }
+  say(ctx, { basic: '+', advanced: '+ carbon' }, 10, 20); say(ctx, { basic: '−', advanced: '− carbon' }, w - 10, 20, { align: 'right' });
+  say(ctx, { basic: 'the glowing air between them sings', advanced: `gap ${P.gap.toFixed(1)} mm · a cycle slowed to ${(70 / 60).toFixed(1)} s` }, w / 2, 20, { align: 'center' });
   const a = arcs[msg?.focus ?? 0];
   $('#glow-read').textContent = msg ? `${(a.P).toFixed(0)} W in the arc` : '';
 }, glowCv);
@@ -234,7 +242,7 @@ animate(() => {
     const x = caps.length === 1 ? xC : x0 + (span * j) / (caps.length - 1), on = k !== null;
     ctx.strokeStyle = on ? lit : wire; ctx.lineWidth = 1.5;
     line(x, yT, x, ym - 4); line(x, ym + 4, x, yB); ctx.lineWidth = 2.5; line(x - 7, ym - 4, x + 7, ym - 4); line(x - 7, ym + 4, x + 7, ym + 4); ctx.lineWidth = 1.5;
-    if (on && k >= 0) { ctx.fillStyle = lit; ctx.fillText(noteName(k), x, yB + 12); }
+    if (on && k >= 0) { say(ctx, { basic: noteName(k), advanced: noteName(k) }, x, yB + 13, { align: 'center', color: lit }); }
   });
   ctx.strokeStyle = wire;
   if (caps.length > 1) line(x0, yT, x0 + span, yT);
@@ -249,12 +257,14 @@ animate(() => {
     for (let k = 0; k < 12; k++) { const p = (((k / 12) * lenAC + swing) % lenAC + lenAC) % lenAC; const [x, y] = along(loopAC, p); ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.fill(); }
   }
   // labels
-  ctx.fillStyle = css('--muted');
-  ctx.textAlign = 'left'; ctx.fillText(`${SUPPLY.E} V`, xE + 12, ym + 3);
-  ctx.textAlign = 'center';
-  ctx.fillText(`R_b ${o.Rb.toFixed(0)} Ω`, xRb, yT - 10); ctx.fillText('choke', xLb, yT - 13); ctx.fillText(`${Idc.toFixed(2)} A`, xA - 30, ym + 3);
-  ctx.fillText(talk ? `transformer ${(TALK.L * 1e3).toFixed(1)} mH, ${TALK.R} Ω` : `L ${P.coil.toFixed(0)} mH, ${P.coilR.toFixed(2)} Ω`, xL, yT - 10);
-  ctx.textAlign = 'left'; ctx.fillText(talk ? `${(TALK.C * 1e6).toFixed(0)} µF` : 'C', Math.min(w - 30, xC + span / 2 + 10), ym + 3);
+  const c = { color: css('--muted') }, mid = { align: 'center', ...c };
+  const farads = talk ? TALK.C : keys.length ? capOf(keys[0]) : null;
+  say(ctx, { basic: 'battery', advanced: `${SUPPLY.E} V` }, xE + 13, ym + 3, c);
+  say(ctx, { basic: 'resistor', advanced: `R_b ${o.Rb.toFixed(0)} Ω` }, xRb, yT - 11, mid);
+  say(ctx, { basic: 'choke', advanced: 'choke' }, xLb, yT - 14, mid);
+  say(ctx, { basic: 'arc', advanced: `${Idc.toFixed(2)} A` }, xA - 14, ym + 3, { align: 'right', ...c });
+  say(ctx, { basic: talk ? 'the microphone’s signal' : 'coil', advanced: talk ? `transformer ${(TALK.L * 1e3).toFixed(1)} mH, ${TALK.R} Ω` : `L ${P.coil.toFixed(0)} mH, ${P.coilR.toFixed(2)} Ω` }, xL, yT - 11, mid);
+  say(ctx, { basic: caps.length > 1 ? null : 'capacitor', advanced: farads ? `${(farads * 1e6).toPrecision(2)} µF` : 'C' }, xC - span / 2 - 12, ym + 3, { align: 'right', ...c });
 }, cktCv);
 function along(pts, p) {
   for (let k = 1; k < pts.length; k++) {

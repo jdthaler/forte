@@ -85,10 +85,15 @@ const PADS = [{ x: 8, y: 8, far: 8, top: 8 }, { x: 24, y: 26, far: 10, top: 10 }
  * picture that fills the box (a map); `fill` colours the box, behind the lines. Two plots on one canvas
  * have a frame each, w × h at (left, top).
  */
-export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0, top = 0 }) {
+export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0, top = 0, equal = false }) {
   const lv = viewLevel(), p = PADS[lv];
   const box = { l: y ? p.y : p.far, t: p.top, r: w - (y2 && lv ? p.y : p.far), b: h - (x ? p.x : p.top) };
   box.r = Math.max(box.l + 1, box.r); box.b = Math.max(box.t + 1, box.b);
+  if (equal) { // one unit as long both ways: the axis with room to spare shows more
+    const ux = (x.hi - x.lo) / (box.r - box.l), uy = (y.hi - y.lo) / (box.b - box.t), u = Math.max(ux, uy);
+    const grow = (a, by) => ({ ...a, lo: (a.lo + a.hi) / 2 - ((a.hi - a.lo) * by) / 2, hi: (a.lo + a.hi) / 2 + ((a.hi - a.lo) * by) / 2 });
+    x = grow(x, u / ux); y = grow(y, u / uy);
+  }
   const scale = (a, from, to) => {
     if (!a) return [() => from, () => null];
     const [f, g] = SCALES[a.scale ?? 'linear'], f0 = f(a.lo), f1 = f(a.hi);
@@ -106,7 +111,7 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
   ctx.save(); ctx.translate(left, top); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
   if (fill) { ctx.fillStyle = fill; ctx.fillRect(box.l, box.t, box.r - box.l, box.b - box.t); }
   ctx.fillStyle = muted;
-  const upright = (at, text, align, along) => { ctx.save(); ctx.translate(at, along); ctx.rotate(-Math.PI / 2); ctx.textAlign = align; ctx.fillText(text, 0, 0); ctx.restore(); };
+  const upright = (at, text, align, along) => { ctx.save(); ctx.translate(at, along); ctx.rotate(-Math.PI / 2); ctx.textAlign = align; put(ctx, text, 0, 0); ctx.restore(); };
   const line = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
   const fitsIn = (text, room) => ctx.measureText(text).width <= room;
   const fitting = (a, room) => [axisName(a), axisName({ ...a, name: a.short ?? a.name.split(',')[0] }), a.short ?? a.name.split(',')[0]].find((t) => fitsIn(t, room)) ?? a.unit ?? ''; // the longest that fits
@@ -122,9 +127,9 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
         line(at, lines ? box.t : box.b, at, box.b + 3);
         const c = Math.max(half + 1, Math.min(w - half - 1, at));
         if (c - half < clear) continue;
-        ctx.fillText(t, c, box.b + 14); clear = c + half + 6;
+        put(ctx, t, c, box.b + 14); clear = c + half + 6;
       }
-      ctx.fillText(fitting(x, w - 4), (box.l + box.r) / 2, box.b + 28);
+      put(ctx, fitting(x, w - 4), (box.l + box.r) / 2, box.b + 28);
     }
     for (const [a, at, side] of [[y, Y, -1], [y2, Y2, 1]]) {
       if (!a) continue;
@@ -136,7 +141,7 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
         if (py < box.t - 0.5 || py > box.b + 0.5) continue;
         line(edge + 3 * side, py, side < 0 && lines ? box.r : edge, py);
         if (py > clear) continue;
-        ctx.fillText(text(v), edge + 6 * side, py + 3.5); clear = py - 12;
+        put(ctx, text(v), edge + 6 * side, py + 3.5); clear = py - 12;
       }
       upright(side < 0 ? 11 : w - 4, fitting(a, h - 4), 'center', Math.max(h / 2, 0) + (fitsIn(axisName(a), box.b - box.t) ? (box.t + box.b - h) / 2 : 0));
     }
@@ -145,8 +150,8 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
     const fits = (a, room) => ctx.measureText(a.words.filter(Boolean).join('  →   ')).width < room;
     if (x?.words) {
       const [lo, hi] = x.words;
-      if (lo && fits(x, box.r - box.l)) { ctx.textAlign = 'left'; ctx.fillText(lo, box.l, h - 7); }
-      if (hi) { ctx.textAlign = 'right'; ctx.fillText(`${hi} →`, box.r, h - 7); }
+      if (lo && fits(x, box.r - box.l)) { ctx.textAlign = 'left'; put(ctx, lo, box.l, h - 7); }
+      if (hi) { ctx.textAlign = 'right'; put(ctx, `${hi} →`, box.r, h - 7); }
     }
     for (const [a, at] of [[y, 15], [y2, w - 8]]) {
       if (!a?.words) continue;
@@ -169,6 +174,13 @@ const reader = (ctx, { unX, unY, unY2, box }, [x, y, y2]) => (more = null) => re
 });
 
 /** Words on the picture: those for this level (a string is for both), with a dark edge, so a line behind doesn't cut them. */
+// A drawing full of symbols and numbers written with ctx.fillText: call this before it draws, and they show on Advanced
+// alone (what frame, say, scaleBar and colourKey write shows as they say).
+export function textOnAdvanced(ctx) {
+  if (viewLevel() === 2) delete ctx.fillText; else ctx.fillText = () => {};
+}
+const put = (ctx, ...a) => (Object.hasOwn(ctx, 'fillText') ? Object.getPrototypeOf(ctx).fillText : ctx.fillText).apply(ctx, a);
+
 export function say(ctx, words, x, y, { align = 'left', color = null, size = null } = {}) {
   const lv = viewLevel(), text = lv === 2 ? words.advanced : lv === 1 ? words.basic : null;
   if (!text) return;
@@ -176,7 +188,7 @@ export function say(ctx, words, x, y, { align = 'left', color = null, size = nul
   ctx.font = size ? `${size}px system-ui, sans-serif` : lv === 1 ? PLAIN : FONT;
   ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.globalAlpha = 1; ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(8,8,12,0.75)'; ctx.lineWidth = 3; ctx.fillStyle = color ?? css('--text');
-  text.split('\n').forEach((t, i) => { ctx.strokeText(t, x, y + 14 * i); ctx.fillText(t, x, y + 14 * i); });
+  text.split('\n').forEach((t, i) => { ctx.strokeText(t, x, y + 14 * i); put(ctx, t, x, y + 14 * i); });
   ctx.restore();
 }
 
@@ -268,6 +280,6 @@ function reading(ctx, box, text) {
   ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   const tw = ctx.measureText(s).width + 12, x = Math.max(2, Math.min(box.r - tw, p[0] + 10)), y = p[1] - 26 > box.t ? p[1] - 26 : Math.min(box.b - 18, p[1] + 12);
   ctx.fillStyle = 'rgba(12,12,18,0.92)'; ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.roundRect(x, y, tw, 18, 4); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = css('--text'); ctx.fillText(s, x + 6, y + 12.5);
+  ctx.fillStyle = css('--text'); put(ctx, s, x + 6, y + 12.5);
   ctx.restore();
 }
