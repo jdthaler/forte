@@ -679,8 +679,12 @@ The rest (T, O and I's modulus and lightest operator, the other minimal models' 
 theories past c = 1) need their structure constants and torus conformal blocks; they are computed
 on a cold ring, and Ring temperature is hidden for them.
 
-Each line is then weighed as the heat's are, by the energy it carries: power ∝ |ω|(S(ω) + S(−ω)),
-the ring's taking and giving folded onto one frequency, times e^(−(2πfτ)²) for an operator acting
+Each line is then weighed as the heat's are, by the energy the strike leaves in it: power ∝
+|ω(S(ω) − S(−ω))|, what the ring takes at ω less what it gives back there, times e^(−(2πfτ)²). It
+is what a weak kick does. With H = H₀ − f(t)O the ring goes from a to b with probability
+|f̃(E_b − E_a)|²|⟨b|O|a⟩|², so on average it gains Σ_ab p_a |f̃|²|⟨b|O|a⟩|²(E_b − E_a), the integral of
+|f̃(ω)|² ω(S(ω) − S(−ω)) over ω > 0. On a cold ring S(−ω) = 0. (On a turning ring a few faint lines give up
+more than they take; they ring by as much.) The factor e^(−(2πfτ)²) is that of an operator acting
 in a Gaussian pulse τ wide (**Probe time**, in periods of the note, so every key hears the same
 pulse), the lines' total the strike's energy. Held, each line's power falls as
 e^(−max(f/f_note, ½) t/τ): a constant Q, so again the overtones go first, and the ring holds less
@@ -829,16 +833,14 @@ on the side the ring takes and fall as e^(−βN) on the side it gives, more tha
 hold at once; so each side's oscillators are tilted by e^(−gN) before their FFTs (g half the smaller
 of β_L and β_R, up to 0.35), which makes the two sides alike, and multiplied back after. Lines that meet (at
 every rational R²) are merged, and the 512 kept are the strongest as the pulse reaches them,
-w(S(w) + S(−w)) e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
+w|S(w) − S(−w)| e^(−(2πτw/Δ)²): what a short pulse can make of such a ring is a dense band of lines,
 not one near the note.
 
 **The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is not
 the same all round, and each pickup hears it where it sits. A line's states of spin s reach a pickup
 φ round as e^(isφ) (the right pickup's φ = θ, the left's −θ), and the line's weight there is its
-cross-spectrum X(φ) = Σ (pa + pe) e^(isφ) over its weight at the strike, X(0), coherent as a drum's.
-On a ring at rest that ratio is the ring's mean answer's too, whose lines are Σ (pa − pe) e^(isφ)
-(Kubo's formula): one line's states all give back the same share, e^(−βω), of what they take. On a
-turning ring the share goes with their spin, and the two differ. So a line whose states come in
+cross-spectrum X(φ) = Σ (pa − pe) e^(isφ) over its weight at the strike, X(0), coherent as a drum's:
+the ring's mean answer to a weak kick (Kubo's formula). So a line whose states come in
 pairs of spin ±s stands round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note
 is T's half and T̄'s alike, turned opposite ways, and pickups at 90° hear the even lines whole and
 none of the odd, on their nodes. At the default ±15° the 6th line is on a node (6 × 15° = 90°), so
@@ -873,19 +875,17 @@ strike.
 
 **An operator at the pickups** (**Pickups' operator**), with T + T̄ at the strike. A pickup then hears what the two operators share,
 
-  S_O′(w) = Σ_ab (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩,
+  S_O′(w) = Σ_ab (p_a − p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩,
 
 a correlator of two different operators, which most pairs make vanish. T moves the left movers alone
 and T̄ the right, so each line of T + T̄ at level k is T's (spin +k) and T̄'s (−k), X(φ) =
 c_T e^(ikφ) + c_T̄ e^(−ikφ), and the angle takes the two apart (∂_θ c = ±ik c). A line of T carries
-⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the same with ⟨h̄⟩, W̄; in the ring's symmetric
-correlator each comes with its own movers' detailed balance, c_T ∝ W coth(β_L k/2) = A and
-c_T̄ ∝ W̄ coth(β_R k/2) = B (β_L = β(1 − Ω), β_R = β(1 + Ω)), the same factor for every operator that
-shares its half. A pickup that reads
+⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the same with ⟨h̄⟩, W̄, so c_T ∝ W and c_T̄ ∝ W̄. A pickup
+that reads
 
-* **T** hears √2 A/(A + B) of each line, the left movers' share, and **T̄** √2 B/(A + B) (each
+* **T** hears √2 W/(W + W̄) of each line, the left movers' share, and **T̄** √2 W̄/(W + W̄) (each
   normalised by its own two-point function, c/2 a side);
-* **T − T̄**, the momentum density, hears (A − B)/(A + B). At rest the two halves are alike, so it
+* **T − T̄**, the momentum density, hears (W − W̄)/(W + W̄). At rest the two halves are alike, so it
   is silent at the strike point; turning, the left movers run hotter, and it comes in.
 * On the circle, where L₋ₖ = ½ Σ_j a₋ₖ₊ⱼ aⱼ with a₀ = p_L (ā₀ = p_R for the right movers),
   **∂X∂̄X**, the modulus, hears a line of T by ⟨[a_k p_R, L₋ₖ]⟩ = k⟨p_L p_R⟩, and one of T̄ by the
@@ -930,8 +930,7 @@ A e^(ikθ) + B e^(−ikθ), in the sound (1 %, 0.5°); the modulus against (1/2�
 warm to hot against the free fermion's η(q)η(q̄)/2Z to all orders (1e-6); each name of a silent one
 against the sound (that pickup under 1e-4 of T + T̄ at the strike, and above it where none is named);
 and the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal Ring, whose pickups hear
-the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
-and the halves' coth(βk/2) comes with it.
+the ring's linear response, Σ (p_a − p_b), as these do.
 
 **One pickup is the other's mirror image.** The right pickup is the left's mirror image across the
 strike point: the same angle the other way round, reading the mirror of what the left reads. A mirror, parity θ → −θ,
@@ -1622,7 +1621,7 @@ temperature in its quanta, one temperature: in a key's own note the pulse is Δ 
 the ring Δ times as cold. The Cooling time is a line at f₁'s, so that a line at f loses its power as
 e^(−(f/f₁)·t/τ) whichever key struck it. A warm ring makes the fusion rules audible. The Ising
 model's σ, cold, sounds ⅛, 1⅛, 2⅛ … × f₁; warm (kT = 0.3 quanta of f₁) it gains a line at ⅞
-within 3 dB of its note (cold, over 130 dB under it), the energy its operator moves between ε's
+4 dB over its note (cold, over 130 dB under it), the energy its operator moves between ε's
 states and its own (Δ 1 − ⅛: σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its
 pitch gliding with its Δ; struck again, it plays what the key is at the new radius. The ring is
 closed and conformal: no strip, mass, gauge or flux, and the Probe and the pickups' operators are
@@ -1783,12 +1782,6 @@ tools/render-2dcft.mjs                node tools/render-2dcft.mjs → examples/2
   (states of several spins in one line), a real pair would be only partly coherent. A struck ring's
   pickups hear each line coherent, as the ring's mean answer is (§8, the end), each line at a phase of its
   own (a strike's lines all in phase would be a click).
-* **A warm strike's lines count what the ring gives back as well as what it takes.** Each is as loud
-  as w(S(w) + S(−w)), the energy that goes either way. What a weak strike leaves in the ring, net, is
-  w(S(w) − S(−w)), tanh(βw/2) of that on a ring at rest, so a warm ring's lowest lines are stronger here
-  than the heat they add. Cold, the two are one. Shared out the other way, T + T̄'s note on a ring at 1.5
-  quanta would be 3 dB weaker against the whole, and the 7 and 9 × lines of the Ising model's σ, as warm,
-  3.5 dB stronger; at the Hawking–Page point nothing moves by more than 0.1 dB.
 * **The pickups are levelled together**, so the louder always sounds as loud as one at the strike
   would: moving them, or choosing what they read, changes what they hear and how it divides
   between the ears, not how loud the ring is (by at most 40 dB).
