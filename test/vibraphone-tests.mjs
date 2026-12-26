@@ -404,16 +404,20 @@ test('tremolo: the output pulses at revolutions/s × 2 openings per turn; the di
   };
   for (const [speed, k] of [[1.5, 72], [2.25, 65], [4, 77]]) {
     // let the shaft spin up for 2 s before striking
-    const x = run(P({ speed }), [[2, 'on', k, 0.6]], 4.5), m = rate(x, k, Math.round(2.4 * FS), Math.round(4.4 * FS));
+    const x = run(P({ speed, cd: 0.7 }), [[2, 'on', k, 0.6]], 4.5), m = rate(x, k, Math.round(2.4 * FS), Math.round(4.4 * FS));
     assert.ok(Math.abs(m.f / (2 * speed) - 1) < 0.01, `${speed} rev/s: tremolo at ${m.f.toFixed(3)} Hz, expected ${2 * speed}`);
     assert.ok(m.depth > 8, `depth ${m.depth.toFixed(1)} dB`);
   }
+  // the discs the page opens with pulse A4 about as deep as the one recording with figures: 6 dB at 440 Hz and 4 pulses a
+  // second (Rossing), deeper with bigger ones
+  const deep = (cd) => rate(run(P({ speed: 2, ...(cd ? { cd } : {}) }), [[2, 'on', 69, 0.6]], 4.5), 69, Math.round(2.4 * FS), Math.round(4.4 * FS)).depth, own = deep(), big = deep(0.7);
+  assert.ok(own > 4.5 && own < 9 && big > own + 8, `A4 swings ${own.toFixed(1)} dB, and ${big.toFixed(1)} with discs of 0.7`);
   const still = run(P({ motor: 'open' }), [[0.5, 'on', 72, 0.6]], 3);
   assert.ok(rate(still, 72, Math.round(0.9 * FS), Math.round(2.9 * FS)).depth < 1, 'motor off: no tremolo');
   // two neighbouring naturals with the discs set 45° apart on the shaft open 45°/(360° × 2 rev/s) = 1/16 s
   // apart: a quarter of a 4 Hz tremolo cycle. Phase of the 4 Hz component of each bar's envelope:
   const phase4 = (twist, k) => {
-    const env = envelope(run(P({ speed: 2, twist }), [[2, 'on', k, 0.6]], 4.5), keyFreq(k), Math.round(2.5 * FS), Math.round(4.5 * FS));
+    const env = envelope(run(P({ speed: 2, twist, cd: 0.7 }), [[2, 'on', k, 0.6]], 4.5), keyFreq(k), Math.round(2.5 * FS), Math.round(4.5 * FS));
     let re = 0, im = 0;
     env.forEach((v, i) => { const t = (i * 240) / FS; re += v * Math.cos(2 * Math.PI * 4 * t); im += v * Math.sin(2 * Math.PI * 4 * t); });
     return Math.atan2(im, re);
@@ -443,7 +447,7 @@ test('the ring Rossing measured with the tubes open: A3 9 s, A5 8 s (within 20 %
     const env = envelope(run(P({ motor: 'open', ...o }), [[0, 'on', k, 0.6]], 5), keyFreq(k), Math.round(1.5 * FS), Math.round(4.5 * FS));
     return 60 / ((env[0] - env[env.length - 1]) / (((env.length - 1) * 240) / FS));
   };
-  const A3 = T60(57, {}), A5 = T60(81, {}), bare = T60(57, { tubes: false }), shut = T60(81, { motor: 'closed' });
+  const A3 = T60(57, {}), A5 = T60(81, {}), bare = T60(57, { tubes: false }), shut = T60(81, { motor: 'closed', cd: 0.7 }); // (discs that close the tube, as his did)
   console.log(`         A3 ${A3.toFixed(1)} s open, ${bare.toFixed(0)} s without its tube (Rossing: 9 and 40); A5 ${A5.toFixed(1)} s open, ${shut.toFixed(0)} s shut (8 and 24)`);
   assert.ok(Math.abs(A3 / 9 - 1) < 0.2, `A3 ${A3.toFixed(1)} s`);
   assert.ok(Math.abs(A5 / 8 - 1) < 0.2, `A5 ${A5.toFixed(1)} s`);
@@ -451,7 +455,7 @@ test('the ring Rossing measured with the tubes open: A3 9 s, A5 8 s (within 20 %
   for (let k = KEY_LO; k <= KEY_HI; k++) { const { b } = barModel(k).geom, bore = 2 * tubeGeometry(k, barModel(k)).a; assert.ok(bore > b && bore < 1.1 * b, `key ${k}: a tube slightly wider than its bar, ${(1000 * bore).toFixed(0)} over ${(1000 * b).toFixed(0)} mm`); }
 });
 test('the motor pulses each note\'s fundamental alone: the partials above it, which no tube takes up, hold steady', () => {
-  const k = 60, m = barModel(k).modes, x = run(P({ strike: 0.4 }), [[2, 'on', k, 0.8]], 3.4);
+  const k = 60, m = barModel(k).modes, x = run(P({ strike: 0.4, cd: 0.7 }), [[2, 'on', k, 0.8]], 3.4);
   const swing = (f, a, b) => { // the level's range about its own straight decay, dB: 25 ms at a time, over at least one pulse (0.22 s)
     const e = []; for (let t = a; t < b; t += 0.0125) e.push(20 * Math.log10(tone(x, f, Math.round(t * FS), Math.round((t + 0.025) * FS))));
     const n = e.length, xm = (n - 1) / 2, ym = e.reduce((p, q) => p + q) / n;
