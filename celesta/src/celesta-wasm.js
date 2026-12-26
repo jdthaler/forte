@@ -47,7 +47,7 @@ export const ready = () => CelestaWasmEngine.ready();
 // The model's functions (celesta-model.h), computed by the WebAssembly: bar(k, thick, ratio), a
 // key's bar and box, cut for its tuning ratio (shared/tuning.js tuningRatio; 1 in equal temperament
 // at A = 440 Hz); boxState(k, P), its box for the knobs and the tuning; the Timoshenko beam (det, freqs) and Euler's
-// for comparison; torsion; Zener's loss; the coupled pair; the hammer; the steel's constants.
+// for comparison; the gap's inertance; torsion; Zener's loss; how fast a note dies with its box (noteDecay); the hammer; the steel's constants.
 const BOX = ['depth', 'le', 'ma', 'Ka', 'mg', 'Rrad', 'Rwall', 'R', 'M11', 'M12', 'M22'];
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
@@ -63,7 +63,7 @@ export async function wasmModel() {
       if (bars.has(id)) return bars.get(id);
       const n = x.celesta_bar(k, thick, ratio, s.at), a = s.f64(n).slice();
       const N = a[5], NX = a[6];
-      let i = 18;
+      let i = 17;
       const take = (m) => { const v = a.slice(i, i + m); i += m; return v; };
       const modes = [];
       for (let j = 0; j < N; j++) {
@@ -74,7 +74,7 @@ export async function wasmModel() {
       modes.forEach((m, j) => { m.n = m.kind === 'bend' ? j + 1 : j - nb + 1; });
       const bar = {
         key: a[0], L: a[1], b: a[2], h: a[3], mass: a[4], NX, nodes: [a[7], a[8]],
-        box: { w: a[9], l: a[10], S: a[11], Sb: a[12], Rb: a[13], delta0: a[14], perim: a[15] }, pan: [a[16], a[17]], modes,
+        box: { w: a[9], l: a[10], S: a[11], Sb: a[12], delta0: a[13], perim: a[14] }, pan: [a[15], a[16]], modes,
       };
       if (bars.size > 256) bars.clear();
       bars.set(id, bar);
@@ -85,13 +85,14 @@ export async function wasmModel() {
       const a = s.f64(BOX.length);
       return Object.fromEntries(BOX.map((key, i) => [key, a[i]]));
     },
+    noteDecay: (k, P) => x.celesta_note_decay(k, P.thick, tuningRatio(P, k), P.gap / 1000, P.detune, P.eta),
+    gapInertance: (g, b, l) => x.celesta_gap_inertance(g, b, l),
     timoshenkoDet: (omega, L, b, h) => x.celesta_timoshenko_det(omega, L, b, h),
     timoshenkoFreqs(L, b, h, n) { const m = x.celesta_timoshenko_freqs(L, b, h, n, s.at); return Array.from(s.f64(m)); },
     eulerFreq: (L, b, h, n) => x.celesta_euler_freq(L, b, h, n),
     torsionFreq: (L, b, h, n) => x.celesta_torsion_freq(L, b, h, n),
     torsionJ: (b, h) => x.celesta_torsion_j(b, h),
     zener: (h, f) => x.celesta_zener(h, f),
-    twoOscillator(fb, ft, kappa) { x.celesta_two_oscillator(fb, ft, kappa, s.at); return Array.from(s.f64(2)); },
     hammer(k, P) { x.celesta_hammer(k, P.hardness, P.mass, s.at); const a = s.f64(4); return { m: a[0], K: a[1], p: a[2], alpha: a[3] }; },
   };
 }

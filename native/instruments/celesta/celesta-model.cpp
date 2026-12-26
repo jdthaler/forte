@@ -3,6 +3,7 @@
 #include "celesta-model.h"
 
 #include <algorithm>
+#include <complex>
 #include <numbers>
 
 namespace forte::celesta {
@@ -14,7 +15,7 @@ static double tKey(int k) { return clamp((double)(k - KEY_LO) / (KEY_HI - KEY_LO
 
 Blank barBlank(int k, double thick) {
   const double t = tKey(k);
-  return {0.030 - 0.010 * t, (thick / 1000) * (1 - 0.2 * t)};
+  return {0.030 - 0.010 * t, (thick / 1000) * (0.8 + 0.2 * t)};
 }
 
 static const double D_TH = THERMO.k / (STEEL.rho * THERMO.cp);
@@ -204,11 +205,13 @@ void buildBar(int k, double thick, Bar &bar, double ratio) {
   for (int i = 0; i < count; i++) {
     const double f = bar.f[i], kw = (TAU * f) / C_AIR, dip = 1 / std::sqrt(1 + std::pow((kw * b) / 2, 2));
     bar.ratio[i] = f / bar.f[0];
-    // the blocks: a dashpot over each pad's width (bending: the pad's own rocking too; torsion: across the width)
+    // the blocks: a dashpot over each pad's area, its mean along the bar (v² at the middle and the slope's
+    // share) and, for torsion, across the width
+    const double hw = SUPPORT.halfWidth * L, r = SUPPORT.r * b * 2 * hw;
     double sup = 0;
     for (double x : bar.nodes) {
       const double u = x / L, v = shapeAt(bar, i, u), sl = (shapeAt(bar, i, u + 1e-3) - shapeAt(bar, i, u - 1e-3)) / (2e-3 * L);
-      sup += bar.tors[i] ? 0.5 * SUPPORT.r * v * v * (b * b) / 12 : 0.5 * SUPPORT.r * (v * v + (SUPPORT.halfWidth * SUPPORT.halfWidth * sl * sl) / 3);
+      sup += 0.5 * r * (v * v + (hw * hw * sl * sl) / 3) * (bar.tors[i] ? (b * b) / 12 : 1);
     }
     bar.sigSup[i] = sup;
     bar.sigTE[i] = bar.tors[i] ? 0 : pi * f * zener(h, f);
@@ -226,7 +229,6 @@ void buildBar(int k, double thick, Bar &bar, double ratio) {
     for (int i = 0; i < NX; i++) { const double x = i * dx; part[i] = x >= bar.nodes[0] && x <= bar.nodes[1] ? bar.w[0][i] : 0; }
     bx.Sb = std::fabs(bx.w * simpson(part, L));
   }
-  bx.Rb = bx.w / 2;
   bx.delta0 = 0.61 * std::sqrt(bx.S / pi);
   bx.perim = 2 * (bx.w + bx.l);
   const auto [pl, pr] = keyPan(k, 0.5, KEY_LO, KEY_HI);
@@ -239,26 +241,40 @@ void buildBar(int k, double thick, Bar &bar, double ratio) {
 BoxState boxState(const Box &box, double f1, double gap, double detune) {
   const double g = std::max(5e-4, gap);
   // cut the box so that, with the gap's air on its mouth, it sounds at the bar's pitch (× detune)
-  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = (std::log(1 + box.Rb / g) * box.S) / (TAU * g);
+  const double mg = gapInertance(g, box.w, box.l);
+  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = (mg * box.S) / RHO_AIR;
   const double le = -lx + std::sqrt(lx * lx + std::pow((pi * C_AIR) / (2 * wT), 2));
-  const double ma = (RHO_AIR * le) / (2 * box.S), Ka = ma * std::pow((pi * C_AIR) / (2 * le), 2), mg = gapInertance(g, box.Rb);
+  const double ma = (RHO_AIR * le) / (2 * box.S), Ka = ma * std::pow((pi * C_AIR) / (2 * le), 2);
   const double k = (TAU * f1) / C_AIR, Rrad = (RHO_AIR * C_AIR * k * k) / (4 * pi);
   const double sw = 2.95e-5 * std::sqrt(f1) * (box.perim / (2 * box.S)) * C_AIR; // the walls' viscous and thermal boundary layers
   BoxState s;
   s.depth = le - box.delta0; s.le = le; s.ma = ma; s.Ka = Ka; s.mg = mg; s.Rrad = Rrad;
-  s.Rwall = 2 * sw * ma; s.R = Rrad + s.Rwall;
+  s.Rwall = 2 * sw * ma + (TAU * f1 * (ma + mg)) / BOX_Q; s.R = Rrad + s.Rwall;
   s.M11 = 1 + mg * box.Sb * box.Sb; s.M12 = -mg * box.Sb; s.M22 = ma + mg;
   return s;
 }
 
-std::array<double, 2> twoOscillator(double fb, double ft, double kappa) {
-  const double wb = TAU * fb, wt = TAU * ft, s = wb * wb + wt * wt, dsc = std::sqrt(s * s - 4 * (1 - kappa * kappa) * wb * wb * wt * wt);
-  return {std::sqrt((s - dsc) / (2 * (1 - kappa * kappa))) / TAU, std::sqrt((s + dsc) / (2 * (1 - kappa * kappa))) / TAU};
+// Newton's method from −s1 + iω₁.
+double coupledDecay(double m11, double m12, double m22, double k11, double ka, double r, double s1) {
+  using C = std::complex<double>;
+  const double c11 = 2 * s1;
+  C l(-s1, std::sqrt(k11));
+  for (int it = 0; it < 30; it++) {
+    const C a = l * l * m11 + l * c11 * m11 + k11, b = l * l * m22 + l * r + ka, c = l * l * m12;
+    const C da = 2.0 * l * m11 + c11 * m11, db = 2.0 * l * m22 + r, dc = 2.0 * l * m12;
+    const C f = a * b - c * c, df = da * b + a * db - 2.0 * c * dc;
+    if (std::abs(df) == 0) break;
+    const C step = f / df;
+    l -= step;
+    if (std::abs(step) < 1e-12 * std::abs(l)) break;
+  }
+  const double s = -l.real();
+  return std::isfinite(s) && s > s1 ? s : s1;
 }
 
 Hammer hammerOf(int k, double hardness, double massGrams) {
   const double t = tKey(k);
-  return {(massGrams / 1000) * std::pow(0.5, t), (hardness * std::pow(40.0, t)) / std::pow(1e-3, FELT_P), FELT_P, FELT_ALPHA};
+  return {(massGrams / 1000) * std::pow(0.2, t), (hardness * std::pow(40.0, t)) / std::pow(1e-3, FELT_P), FELT_P, FELT_ALPHA};
 }
 
 } // namespace forte::celesta
