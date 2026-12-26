@@ -15,3 +15,7 @@
 ### Quantum Keyboard (minor)
 - The page opens on *Pure dephasing*, which wears away a note’s revivals, and not on *Coherent restrike*, which works only
   within a few milliseconds of one. The restrike is under More controls.
+
+### Singing Arc (minor)
+- The page opens on *Re-strike voltage*, from a clear note to a buzz, and not on *Hissing*, which does nothing at the current
+  the page opens at. Hissing is under More controls.
