@@ -37,11 +37,12 @@ constexpr double IRON_E = 200e9, IRON_RHO = 7870, IRON_NU = 0.29;
 constexpr double PLATE_L2 = 10.2158;              // clamped circular plate, first mode: ω = (λ²/a²)√(D/ρh) (Leissa 1969)
 constexpr double DIAPHRAGM_A = 0.025, DIAPHRAGM_H = 0.000254; // a 5 cm disc 1/100 inch thick (Cahill, 1902)
 constexpr double DIAPHRAGM_Q = 4;                 // loaded by its horn
+constexpr double DIAPHRAGM_Q_BARE = 23;           // with none: a Bell receiver's 0.93 g, 230 dyn·s/cm, 3·10⁷ dyn/cm (Fletcher 1926, eq. 6′)
 
 // The lines: a kilometre's resistance (Ω, the loop), inductance (H) and capacitance (F), and the
 // terminations (Ω): the output transformer's secondary and the receivers.
 struct LineKind { double R, L, C; };
-constexpr LineKind CABLE = {52.8, 0.62e-3, 52e-9}; // #19 gauge, paper insulated: 85 Ω, 1 mH, 0.084 µF a loop mile
+constexpr LineKind CABLE = {54.7, 0.62e-3, 33.6e-9}; // the "standard cable" of its day, #19 gauge in paper: 88 Ω, 0.054 µF a loop mile (Martin 1924); 1 mH
 constexpr LineKind OPEN = {2.6, 2.2e-3, 5.3e-9};   // 104-mil copper on poles, 12 inches apart
 constexpr double R_SOURCE = 600, R_LOAD = 600;
 
@@ -75,7 +76,8 @@ cplx lineExact(double f, const LineKind &k, double km);
 constexpr int LINE_DELAY = 32, LINE_N = 16384;
 constexpr double LINE_LIFT = 2;
 int lineImpulse(const LineKind &k, double km, double fs, float *out, int max);
-
+// The response the transformer's tap brings to 1: |H(TAP_HZ)|, or what the lift's limit allows.
+double lineTap(const LineKind &k, double km, double fs);
 
 // The fields' voicing: Cahill's rheostats set each alternator's output "to compensate for the
 // tendency of receiver diaphragms to produce some tones at different volumes": (Q/|H_r(f) H_m(f)|)^v
@@ -87,7 +89,8 @@ double voicing(double f, double v);
 double plateF01(double a, double h);
 double receiverF0(int receiver); // 0: Cahill's thin diaphragm; 1: Arthur Cahill's (10× the area, 3× as thick)
 // The receiver's diaphragm velocity per unit force (normalised: iω/ω₀ · ω₀²/(ω₀² − ω² + iωω₀/Q)).
-cplx receiverResponse(double f, double f0);
+cplx receiverResponse(double f, double f0, double Q = DIAPHRAGM_Q);
+inline double receiverQ(bool horn) { return horn ? DIAPHRAGM_Q : DIAPHRAGM_Q_BARE; }
 // The horn's radiated pressure per unit throat drive (length L m; L = 0: the bare receiver).
 cplx hornResponse(double f, double L);
 

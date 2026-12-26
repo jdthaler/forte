@@ -15,7 +15,7 @@ The note-area view draws each area’s tuned modes seen from above, and where th
     views: ['Spectrum', 'Note area'],
     preset: 'Untuned: the notes as sunk, before tuning',
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { tuning: 'twelfth' } }, note('C4', { at: 2.6, dur: 3 })],
-    text: `First the note as sunk: its first three modes are a semitone or more away from any harmonic, and it clangs. The **tuner** then hammers the area, stiffening it here and slackening it there, until those modes sit at 1, 2 and 3 times the note (the octave and twelfth), or 1 : 2 : 4 on some pans.
+    text: `First the note as sunk: its second mode is a semitone sharp of the octave and its third two thirds of a semitone flat of the twelfth, and it clangs. The **tuner** then hammers the area, stiffening it here and slackening it there, until those modes sit at 1, 2 and 3 times the note (the octave and twelfth), or 1 : 2 : 4 on some pans.
 
 The second note is tuned: its partials land on the harmonic grid.`,
   },
@@ -42,8 +42,8 @@ Domed, the energy climbs the harmonics after each stroke: the tone brightens and
     views: ['The pan', 'Spectrogram'],
     preset: 'Let it ring',
     play: [note('C4', { dur: 6, vel: 0.8 })],
-    text: `All the notes share one sheet of steel, so a struck note shakes its neighbours. The tenor’s notes are laid out round the rim in **fourths and fifths** so that a note’s neighbours have partials at its octave and twelfth (C4’s include G4, C5 and G5): they take up those partials and **ring along** (watch the other notes glow), making the note fuller and longer.
+    text: `All the notes share one sheet of steel, so a struck note shakes its neighbours. The tenor’s notes are laid out round the rim in **fourths and fifths** so that a note’s neighbours have partials at its octave and twelfth (C4’s include G4, C5 and G5): they take up those partials and **ring along** (watch the other notes glow). The sound passes from note to note and back, so the partials beat, and the note is fuller.
 
-Laid out chromatically, few neighbours share a partial and only the octave rings on.`,
+Laid out chromatically, few neighbours share a partial, and only the octave is taken up.`,
   },
 ]);

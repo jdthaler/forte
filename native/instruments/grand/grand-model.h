@@ -24,13 +24,11 @@
 
 namespace forte::grand {
 
-constexpr int KEY_LO = 28, KEY_HI = 100; // the CP-70's 73 keys, E1–E7, which its scale and pan are drawn on
+constexpr int KEY_LO = 28, KEY_HI = 100; // the CP-70's 73 keys, E1–E7, which its scale is drawn on
 constexpr int KEY_MIN = 21, KEY_MAX = 108; // what it plays: the CP-80's 88, A0–C8, the scale carried on
 struct Steel { double E, rho, strength; };
 constexpr Steel STEEL = {2.0e11, 7850, 2.2e9};
 
-// Per-note piezo sensitivity trim: up to +4.5 dB in the top octave and a half.
-inline double pickupTrim(double m) { return std::pow(10.0, std::min(4.5, 0.3 * std::max(0.0, m - 76)) / 20); }
 // Key velocity 0..1 → hammer speed, 0.25 … 6 m/s.
 inline double hammerSpeed(double vel) { return 0.25 * std::pow(24.0, std::min(1.0, std::max(0.0, vel))); }
 
@@ -75,7 +73,7 @@ double partialFreq(const Scale &S, int n);
 // ---- the soundboard ------------------------------------------------------------------------------
 struct BoardConst { double a, b, D, rhoh, eta, mb, fmax; int maxModes; double c, theta, ell; };
 constexpr BoardConst BOARD = {1.3, 0.77, 1040, 6.7, 0.03, 0.05, 6000, 360, 343, 35, 0.5};
-constexpr double MIC_TRIM = 0.75;
+constexpr double MIC_TRIM = 0.77;
 constexpr int SEGMENTS = 3;
 inline int keySegment(int m) { return m < 52 ? 0 : m < 76 ? 1 : 2; }
 std::array<double, 2> bridgePoint(int s);
@@ -104,8 +102,14 @@ std::array<double, 2> boardMobility(const BoardModel &B, int seg, double f);
 double boardResponse(const BoardModel &B, int seg, double f, int mic);
 
 // ---- one key -----------------------------------------------------------------------------------
-struct Loss { double b1, b3; };
-constexpr Loss LOSS = {0.35, 2.0e-9};
+// What a string loses by itself: loss factors of its tension (steel's, Woodhouse et al. 2012) and of
+// its bending (set to a piano's, as the Ribbon Piano's), and a full winding's rubbing in s⁻¹ (at most
+// what lets a CP-70B's low notes be recorded for over a minute); the air's viscosity and density
+struct Loss { double etaT, etaB, winding; };
+constexpr Loss LOSS = {8e-5, 4.5e-4, 0.05};
+struct Air { double eta, rho; };
+constexpr Air AIR = {1.8e-5, 1.2};
+double stringLoss(const Scale &S, double w, double bend);
 
 struct Partial {
   int n = 0;

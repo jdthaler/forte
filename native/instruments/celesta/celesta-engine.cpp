@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <complex>
 #include <numbers>
 
 namespace forte::celesta {
@@ -136,26 +135,6 @@ double CelestaEngine::Voice::contactForce(double dFree, double C) {
   return felt(D);
 }
 
-// The decay rate (1/s) of the bar's fundamental coupled to its box: the root near the bar's own of
-// det(λ²M + λC + K) = 0, M = [m11 m12; m12 m22], C = diag(c11, r22), K = diag(k11, ka), by Newton's
-// method from −s1 + iω₁. The box takes the fundamental's energy and radiates it, so a sustainer
-// that holds the fundamental pays for that too.
-static double coupledDecay(double m11, double m12, double m22, double k11, double ka, double c11, double r22, double s1) {
-  using C = std::complex<double>;
-  C l(-s1, std::sqrt(k11));
-  for (int it = 0; it < 30; it++) {
-    const C a = l * l * m11 + l * c11 * m11 + k11, b = l * l * m22 + l * r22 + ka, c = l * l * m12;
-    const C da = 2.0 * l * m11 + c11 * m11, db = 2.0 * l * m22 + r22, dc = 2.0 * l * m12;
-    const C f = a * b - c * c, df = da * b + a * db - 2.0 * c * dc;
-    if (std::abs(df) == 0) break;
-    const C step = f / df;
-    l -= step;
-    if (std::abs(step) < 1e-12 * std::abs(l)) break;
-  }
-  const double s = -l.real();
-  return std::isfinite(s) && s > s1 ? s : s1;
-}
-
 void CelestaEngine::Voice::render(float *L, float *Rt, int n, CelestaEngine &eng) {
   const double h = 1 / eng.fs, h2 = 0.5 * h * h, hq = 0.25 * h * h, inv = 1.0 / n;
   const double M11a = M11, dM11 = M11n - M11a, M12a = M12, dM12 = M12n - M12a, M22a = M22, dM22 = M22n - M22a;
@@ -214,7 +193,7 @@ void CelestaEngine::Voice::render(float *L, float *Rt, int n, CelestaEngine &eng
   // bar's fundamental with its box (the box takes its energy and radiates it: sigEff)
   if (tuneNow) {
     tuneNow = false;
-    sigEff = coupledDecay(M11, M12, M22, K11, Ka, 2 * sig1, R, sig1);
+    sigEff = coupledDecay(M11, M12, M22, K11, Ka, R, sig1);
     sus.tune(sigEff, ws0, std::sqrt(K11) / TAU, hardest(std::fabs(ws0) * std::sqrt(vb * vb + K11 * qb * qb), struckAt, 1), HOLD, eng.fs);
   }
   M11 = M11n; M12 = M12n; M22 = M22n; Ka = Kan; R = Rn; boxGain = boxGainn;

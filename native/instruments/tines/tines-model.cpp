@@ -15,6 +15,10 @@ static double tKey(int m) { return clamp((double)(m - KEY_LO) / (KEY_HI - KEY_LO
 
 double keyFreq(int m) { return 440 * std::pow(2.0, (m - 69) / 12.0); }
 
+// The factory's striking line (Rhodes service manual, chapter 4): 2 1/4 inches from the clamp at the
+// lowest tine, 1/8 inch at the highest, and here an exponential between them, as the tines' lengths go.
+double strikeLine(int m) { return 57.15e-3 * std::pow(3.175 / 57.15, (double)(m - KEY_MIN) / (KEY_MAX - KEY_MIN)); }
+
 std::string noteName(int m) {
   static const char *const NAMES[12] = {"C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"};
   return std::string(NAMES[m % 12]) + std::to_string(m / 12 - 1);
@@ -86,16 +90,49 @@ double Cantilever::shape(int n, double x) const {
   return Nv[0] * dofVal(2 * e) + Nv[1] * dofVal(2 * e + 1) + Nv[2] * dofVal(2 * e + 2) + Nv[3] * dofVal(2 * e + 3);
 }
 
+// The harp's pickups stand further from the bass tines, which swing further: at the default 1.7 mm at
+// middle C, 3.2 mm at E1 (the manual's widest, 1/8 inch) and 0.8 mm at E7, an exponential between.
+static constexpr double GAP_END = 0.245; // E7's gap over E1's
 Pickup pickupFor(int m, const double *P) {
-  const double gap = P[p::gap] * 1e-3 * (1 - 0.35 * tKey(m));
+  const double gap = P[p::gap] * 1e-3 * std::pow(GAP_END, tKey(m) - tKey(60)); // the knob's at middle C
   const double wid = std::sqrt(gap * gap + std::pow(P[p::poleRadius] * 1e-3, 2));
   const double gain = std::pow(10.0, (P[p::voicing] * std::log2(keyFreq(m) / 261.63)) / 20);
   return {gap, wid, P[p::offset] * wid, gain};
 }
 
+// Young's modulus of a rubber of Shore A hardness S, in MPa (Gent 1958).
+static double gent(double S) { return 0.0981 * (56 + 7.62336 * S) / (0.137505 * (254 - 2.54 * S)); }
+
+// The factory's tips (service manual, chapter 4): neoprene of 30, 50, 70 and 90 durometer up the
+// keyboard, and "wrapped (extra hard)" ones from C♯6, taken here as 95. The stiffness follows their
+// modulus, read between the middles of their ranges so that no step is heard where they change.
 HammerTip hammerDefaults(int m) {
   const double t = tKey(m);
-  return {10e-3 * (1 - t) + 4e-3 * t, std::exp(std::log(8e6) * (1 - t) + std::log(1.2e8) * t), 2.0};
+  static constexpr double KEY[] = {36, 55.5, 65.5, 77.5, 96.5}, SHORE[] = {30, 50, 70, 90, 95};
+  const double x = clamp(m, KEY[0], KEY[4]);
+  int i = 0;
+  while (i < 3 && x > KEY[i + 1]) i++;
+  const double a = (x - KEY[i]) / (KEY[i + 1] - KEY[i]), E = std::pow(gent(SHORE[i]), 1 - a) * std::pow(gent(SHORE[i + 1]), a);
+  return {4.5e-3 * (1 - t) + 4e-3 * t, 8e6 * E / gent(30), 2.0};
+}
+
+// The air's drag on a cylinder moving across it, ½ρC_d·d·|v|v on each metre: from a mode of unit
+// mass and shape φ swinging by Q at ω it takes, a cycle, what a loss of (4/3π)·½ρC_d·d·∫|φ|³dx·ωQ
+// nepers a second does. Here over the tip's swing A = Q·φ(L). C_d = 1.2, the plateau's (Re of a few
+// hundred at a loud note's tip).
+static double airDrag(const KeyModel &km, const VoiceData &v, double d) {
+  const int f = fundamentalOf(v.pk.data(), v.freq.data(), v.n);
+  if (f < 0) return 0;
+  const double RHO = 1.2, CD = 1.2;
+  const int col = km.modes[f].col, nx = 48;
+  double I = 0;
+  for (int i = 0; i <= nx; i++) { // Simpson
+    double y = km.X[km.iu * km.n + col];
+    for (int j = 0; j < km.nq; j++) y += km.tine.shape(j, km.tine.L * i / nx) * km.X[(1 + j) * km.n + col];
+    I += (i == 0 || i == nx ? 1 : i % 2 ? 4 : 2) * std::pow(std::fabs(y), 3);
+  }
+  I *= km.tine.L / nx / 3;
+  return 4 / (3 * PI) * 0.5 * RHO * CD * d * I / std::fabs(v.pk[f]);
 }
 
 KeyModel computeKey(int m, const double *P, double fs) {
@@ -121,7 +158,7 @@ KeyModel computeKey(int m, const double *P, double fs) {
   // tone bar, block, mount
   const double Mb = std::max(1e-6, P[p::barMass] * tine.mt);
   const double omB = om0 * std::pow(2.0, P[p::barTune] / 1200);
-  const double Gb = std::sqrt(0.613 * Mb); // uniform cantilever, mode 1
+  const double Gb = std::sqrt(0.75 * Mb); // a stiff bar turning on its thin neck: Γ² = (M/2)²/(M/3)
   // mounting block + effective harp mass on a rubber grommet; the grommet's resonance is set per
   // register, as a fraction of the note frequency
   const double M0 = P[p::blockMass] * tine.mt;
@@ -150,9 +187,12 @@ KeyModel computeKey(int m, const double *P, double fs) {
   std::vector<double> cDiag(n, 0.0);
   cDiag[0] = c0;
   for (int j = 0; j < nq; j++) cDiag[1 + j] = 2 * (b1 + b3 * std::pow(tine.omega[j], 2));
+  // the bell (mode 2) dies faster still in the bass: 0.5 s at E2, not the 7 s that steel's own loss
+  // would leave it. A fit to a recorded 1977 Mark I (tines/README.md), its cause unknown.
+  if (nq > 1) cDiag[2] += 2 * 13 * (P[p::hfLoss] / 0.7) / (1 + std::pow(tine.omega[1] / (2 * PI * 1000), 4));
   cDiag[ip] = 2 * 0.12 * P[p::barLoss];
 
-  const double xh = clamp(P[p::strike] * 1e-3, 0.02 * L, 0.6 * L);
+  const double line = strikeLine(m), xh = clamp(P[p::strike] * line, 0.02 * L, 0.6 * L);
   const double xd = 0.6 * L; // damper felt
   std::vector<double> phiH, phiTip, phiD;
   for (int j = 0; j < nq; j++) { phiH.push_back(tine.shape(j, xh)); phiTip.push_back(tine.shape(j, L)); phiD.push_back(tine.shape(j, xd)); }
@@ -160,7 +200,7 @@ KeyModel computeKey(int m, const double *P, double fs) {
   // the strike points a note's own slide reads between (STRIKES)
   std::vector<double> phiS((size_t)STRIKES * nq);
   for (int g = 0; g < STRIKES; g++) {
-    const double xg = clamp((STRIKE_LO + (STRIKE_HI - STRIKE_LO) * g / (STRIKES - 1)) * 1e-3, 0.02 * L, 0.6 * L);
+    const double xg = clamp((STRIKE_LO + (STRIKE_HI - STRIKE_LO) * g / (STRIKES - 1)) * line, 0.02 * L, 0.6 * L);
     for (int j = 0; j < nq; j++) phiS[(size_t)g * nq + j] = tine.shape(j, xg);
   }
   std::vector<std::array<double, STRIKES>> wsOf;
@@ -196,7 +236,7 @@ KeyModel computeKey(int m, const double *P, double fs) {
   km.ok = true;
   km.key = m;
   Info &info = km.info;
-  info.key = m; info.f0 = f0; info.L = L; info.d = d; info.mt = tine.mt; info.ms = tine.ms; info.s = tine.s; info.xh = xh;
+  info.key = m; info.f0 = f0; info.L = L; info.d = d; info.mt = tine.mt; info.ms = tine.ms; info.s = tine.s; info.xh = xh; info.line = line;
   for (int j = 0; j < nq; j++) info.tineRatios.push_back(tine.omega[j] / tine.omega[0]);
   info.f1tine = tine.omega[0] / (2 * PI); info.Mb = Mb; info.M0 = M0; info.fBar = omB / (2 * PI); info.gap = pu.gap; info.wid = pu.wid;
   km.nq = nq; km.xh = xh;
@@ -215,6 +255,7 @@ KeyModel computeKey(int m, const double *P, double fs) {
   v.hammer = {hd.mass * P[p::hammerMass], hd.K * P[p::hardness], hd.p + P[p::tipExp], P[p::hysteresis]};
   v.pickup = pu;
   v.hasDamper = m <= 94;
+  v.air = airDrag(km, v, d);
   return km;
 }
 
@@ -247,7 +288,7 @@ uint64_t modelVersion(const double *P, double fs) {
 
 int packVoiceData(const VoiceData &d, double *out) {
   const double head[PACK_HEAD] = {(double)d.version, (double)d.key, (double)d.n, d.hammer.mass, d.hammer.K, d.hammer.p, d.hammer.alpha,
-                                  d.pickup.gap, d.pickup.wid, d.pickup.yoff, d.pickup.gain, d.hasDamper ? 1.0 : 0.0, 0};
+                                  d.pickup.gap, d.pickup.wid, d.pickup.yoff, d.pickup.gain, d.hasDamper ? 1.0 : 0.0, d.air};
   std::memcpy(out, head, sizeof head);
   double *o = out + PACK_HEAD;
   const int n = d.n;
@@ -264,11 +305,19 @@ bool unpackVoiceData(const double *in, int count, VoiceData &d) {
   d.version = (uint64_t)in[0]; d.key = (int)in[1]; d.n = n;
   d.hammer = {in[3], in[4], in[5], in[6]};
   d.pickup = {in[7], in[8], in[9], in[10]};
-  d.hasDamper = in[11] != 0;
+  d.hasDamper = in[11] != 0; d.air = in[12];
   const double *o = in + PACK_HEAD;
   for (std::array<double, MAX_MODES> *a : {&d.freq, &d.sigma, &d.dampW, &d.w, &d.pk}) { std::copy_n(o, n, a->begin()); o += n; }
   std::copy_n(o, STRIKES * n, d.ws.begin());
   return true;
+}
+
+int fundamentalOf(const double *pk, const double *f, int n) {
+  double top = 0;
+  for (int i = 0; i < n; i++) top = std::max(top, std::fabs(pk[i]));
+  int at = -1;
+  for (int i = 0; i < n; i++) if (std::fabs(pk[i]) >= 0.3 * top && (at < 0 || f[i] < f[at])) at = i;
+  return at;
 }
 
 double flux(double Y, double w) { return std::pow(1 + std::pow(Y / w, 2), -1.5); }

@@ -14,7 +14,7 @@ const spectrum = new SpectrumView($('#spectrum'));
 new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and markers
 let focus = 60, struck = -1e9;
 const levels = new Map();   // key → amplitude of its tuned modes (thicknesses), from the engine
-const history = [];         // the struck note's [time (ms), fundamental, octave, third]
+const history = [];         // the struck note's [time (ms), fundamental, octave, third, double octave's pair]
 
 const shell = createShell({
   ...INSTRUMENT,
@@ -52,7 +52,8 @@ function update() {
 }
 
 // The pan from above: the focus note's ring (an octave from C) round the rim, the octave above
-// inside it and the next one inside that, every note glowing with its amplitude.
+// inside it and the next one inside that, every note glowing with its amplitude. C is nearest the
+// player and the fifths run anticlockwise, as on a tenor pan.
 function ringOrder(layout) { // pitch classes round the ring, from C
   const step = layout === 'chromatic' ? 1 : 7;
   return Array.from({ length: 12 }, (_, i) => (i * step) % 12);
@@ -72,7 +73,7 @@ animate(() => {
     for (let i = 0; i < 12; i++) {
       const key = b + order[i];
       if (key < 21 || key > 108) continue;
-      const th = (i / 12) * 2 * Math.PI - Math.PI / 2, x = cx + rr * R * Math.cos(th), y = cy + rr * R * Math.sin(th);
+      const th = Math.PI / 2 - (i / 12) * 2 * Math.PI, x = cx + rr * R * Math.cos(th), y = cy + rr * R * Math.sin(th);
       const a = levels.get(key) ?? 0, glow = Math.max(0, Math.min(1, (20 * Math.log10(Math.max(a, 1e-9)) + 60) / 45));
       if (glow > 0) sounding++;
       ctx.save(); ctx.translate(x, y); ctx.rotate(th);
@@ -89,7 +90,7 @@ animate(() => {
   $('#pan-read').textContent = sounding ? `${sounding} note${sounding > 1 ? 's' : ''} ringing` : '';
 }, $('#pan'));
 
-// The struck note's three tuned modes over the last two seconds, in dB.
+// The struck note's three tuned modes and its double octave over the last two seconds, in dB.
 animate(() => {
   const { ctx, w, h } = fit($('#flow'));
   ctx.clearRect(0, 0, w, h);
@@ -99,8 +100,8 @@ animate(() => {
   for (let db = lo; db <= hi; db += 20) { ctx.beginPath(); ctx.moveTo(0, Y(db)); ctx.lineTo(w, Y(db)); ctx.stroke(); }
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
   for (let db = lo + 20; db <= hi; db += 20) ctx.fillText(`${db} dB`, 6, Y(db) - 2);
-  const cols = [css('--accent'), css('--accent-2'), css('--third')];
-  for (let p = 0; p < 3; p++) {
+  const cols = [css('--accent'), css('--accent-2'), css('--third'), css('--fourth')];
+  for (let p = 0; p < 4; p++) {
     ctx.strokeStyle = cols[p]; ctx.lineWidth = 2; ctx.beginPath();
     history.forEach(([t, ...a], i) => { const x = X(t), y = Y(20 * Math.log10(Math.max(a[p], 1e-9))); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
     ctx.stroke(); ctx.lineWidth = 1;

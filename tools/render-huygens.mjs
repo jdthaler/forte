@@ -62,13 +62,13 @@ const demos = [
   ['03-badly-tuned-keyboard-uncoupled-then-coupled', () => {
     const prog = [[48, 60, 64, 67], [53, 60, 65, 69], [55, 59, 62, 67], [48, 60, 64, 67]];
     const ev = prog.flatMap((ch, i) => hold(0.05 + 1.4 * i, 1.35 + 1.4 * i, ch));
-    return finish(cat(render({ ...D, mistune: 25, kick: 0 }, 5.9, ev), render({ ...D, mistune: 25, kick: 0.06 }, 5.9, ev)));
+    return finish(cat(render({ ...D, mistune: 15, kick: 0 }, 5.9, ev), render({ ...D, mistune: 15, kick: 0.08 }, 5.9, ev)));
   }],
   ['04-minor-second-merges-into-unison-as-coupling-rises', () => finish(
     render(D, 9, hold(0.05, 8.7, [60, 61]), (t) => ({ kick: Math.min(0.07, (0.07 * t) / 8) })))],
   ['05-drifting-resistors-uncoupled-then-coupled', () => finish(cat(
-    render({ ...D, drift: 12, driftRate: 0.4, kick: 0 }, 5, hold(0.05, 4.8, [48, 55, 60, 64, 67])),
-    render({ ...D, drift: 12, driftRate: 0.4, kick: 0.05 }, 5, hold(0.05, 4.8, [48, 55, 60, 64, 67]))))],
+    render({ ...D, drift: 6, driftRate: 0.4, kick: 0 }, 5, hold(0.05, 4.8, [48, 55, 60, 64, 67])),
+    render({ ...D, drift: 6, driftRate: 0.4, kick: 0.08 }, 5, hold(0.05, 4.8, [48, 55, 60, 64, 67]))))],
 ];
 
 mkdirSync(new URL('../examples/huygens/', import.meta.url), { recursive: true });

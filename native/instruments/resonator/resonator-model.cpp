@@ -53,7 +53,7 @@ Hammer pianoHammer(double m) {
 
 // ---- the coil ---------------------------------------------------------------------------------
 
-double coilPlace(int key) { return clamp(interp(key, {{48, 0.2}, {60, 0.25}, {72, 1.0 / 3}}), 0.2, 1.0 / 3); }
+double coilPlace(int key) { return clamp(interp(std::min(key, 84), {{48, 0.2}, {60, 0.25}, {72, 1.0 / 3}, {84, 0.25}}), 0.2, 1.0 / 3); }
 
 double gapScale(int key) { return clamp(interp(key, {{36, 1.8}, {60, 1.2}, {72, 1}}), 1, 1.8); }
 
@@ -98,7 +98,7 @@ Strings strings(int key, const double *P, double fs, int most, double fmax, int 
     Partial &q = s.p[n - 1];
     for (int u = 0; u < s.nu; u++) q.f[u] = f * std::pow(2.0, s.cents[u] / 1200);
     const double om = TAU * f;
-    // the wire's own losses: air at low frequencies, its internal friction rising as f² (the Ribbon Piano's b₁ + b₃ω²)
+    // the wire's own losses: air at low frequencies, its internal friction rising as f²
     q.sigma = losses * (0.1 + 2.5e-9 * om * om);
     q.psiA = norm * coilWeight(n, s.xa, w);
     q.psiH = norm * std::sin(n * PI * s.xh);
@@ -109,7 +109,7 @@ Strings strings(int key, const double *P, double fs, int most, double fmax, int 
 }
 
 double voicing(int key) { // dB, then as a ratio
-  return std::pow(10.0, interp(clamp(key, KEY_LO, KEY_HI), {{21, 10}, {24, 9.4}, {36, 7.5}, {48, 2.5}, {60, 0}, {72, -4.3}, {84, -2.2}, {96, 0.5}, {108, 8.5}}) / 20);
+  return std::pow(10.0, interp(clamp(key, KEY_LO, KEY_HI), {{21, 10}, {24, 9.4}, {36, 7.5}, {48, 2.5}, {60, 0}, {72, -4}, {84, -0.5}, {96, 0.3}, {108, 2}}) / 20);
 }
 
 Loops loopsOf(int choice) {

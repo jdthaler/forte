@@ -141,7 +141,7 @@ animate(() => {
   const zi = P.strikeHeight * H;
   let ri = 0.4, best = 1;
   for (let i = 0; i <= 300; i++) { const [r, z] = innerAt(G, i / 300); if (Math.abs(z - zi) < best && z < 0.8 * H) { best = Math.abs(z - zi); ri = r; } }
-  const br = 0.05, bx = X(ri - br - 0.004), by = Y(zi);
+  const br = model.clapperOf(B, P).R / B.D, bx = X(ri - br - 0.004), by = Y(zi);
   ctx.strokeStyle = '#8b9099'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(H - 0.04)); ctx.lineTo(bx, by); ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.arc(bx, by, Math.max(3, br * sc), 0, TAU); ctx.fill();
   hands.handle({ x: bx, y: by, params: ['strikeHeight'], cursor: 'ns-resize', set: (x, y) => ({ strikeHeight: (bot - y) / sc / H }) });

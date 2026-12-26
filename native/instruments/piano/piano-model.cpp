@@ -12,13 +12,18 @@
 
 namespace forte::piano {
 
+// The loss factors: nylon's, and what steel loses to its tension, are Woodhouse, Manuel, Smith,
+// Wheble & Fritz's (2012, Table I) for guitar strings, plain steel and nylon monofilament;
+// what steel loses in bending is set to a piano's (C4's 10th and 20th partials lose 1 and 3 s⁻¹
+// before the bridge takes its share). The other metals and carbon fibre take steel's.
+constexpr double ETA_T = 8e-5, ETA_B = 4.5e-4;
 const Material MATERIALS[6] = {
-    {"Steel music wire", 2.00e11, 7.9e10, 7850, 2.2e9},
-    {"Brass", 1.00e11, 3.7e10, 8500, 0.6e9},
-    {"Phosphor bronze", 1.10e11, 4.2e10, 8860, 0.9e9},
-    {"Titanium alloy", 1.14e11, 4.4e10, 4430, 1.0e9},
-    {"Nylon monofilament", 4.0e9, 1.4e9, 1140, 0.6e9},
-    {"Carbon fibre (unidirect.)", 1.35e11, 5.0e9, 1600, 1.5e9},
+    {"Steel music wire", 2.00e11, 7.9e10, 7850, 2.2e9, ETA_T, ETA_B},
+    {"Brass", 1.00e11, 3.7e10, 8500, 0.6e9, ETA_T, ETA_B},
+    {"Phosphor bronze", 1.10e11, 4.2e10, 8860, 0.9e9, ETA_T, ETA_B},
+    {"Titanium alloy", 1.14e11, 4.4e10, 4430, 1.0e9, ETA_T, ETA_B},
+    {"Nylon monofilament", 4.0e9, 1.4e9, 1140, 0.6e9, 3.1e-4, 2.1e-2},
+    {"Carbon fibre (unidirect.)", 1.35e11, 5.0e9, 1600, 1.5e9, ETA_T, ETA_B},
 };
 
 static const double SQ3 = std::sqrt(3.0);
@@ -363,10 +368,28 @@ KeyModel computeKeyModel(int m, const double *P, double fs) {
   return model;
 }
 
+// ---- losses ------------------------------------------------------------------------------------
+
+// The air's drag on a cylinder of diameter d swinging at ω, N per (m/s) a metre (Stokes; a flat
+// strip moving broadside is taken as a cylinder of its width)
+static double cylinderDrag(double omega, double d) {
+  return 2 * PI * AIR_ETA + PI * d * std::sqrt(2 * omega * AIR_RHO * AIR_ETA);
+}
+// and on a strip w × t moving along its width: the friction on its two faces, and its edges'
+static double edgeOnDrag(double omega, double w, double t) {
+  return w * std::sqrt(2 * omega * AIR_RHO * AIR_ETA) + cylinderDrag(omega, t);
+}
+
 // ---- the arrays the engine runs ----------------------------------------------------------------
 //
 // Each mode is a damped oscillator q̈ + 2σq̇ + ω²q = Σ forces, with mass-normalised shapes. A
 // resistive bridge of conductance G gives the rank-one damping c cᵀ with c_n = √G · F_bridge,n / ω_n.
+//
+// A round string (or a bar as stiff every way) swings two ways at one pitch, up and down (family 0)
+// and sideways (family 1). The hammer's blow and the bridge's give each lean LEAN from the vertical,
+// to opposite sides, so the blow starts a little of the sideways motion and the bridge hears it: a
+// decay in two stages from one string (Weinreich). A flat ribbon's two ways lie far apart in pitch
+// and hardly feed one another: neither leans.
 
 VoiceData buildVoiceData(const KeyModel &model, const double *P, uint64_t version) {
   const int nu = (int)std::round(clamp(P[p::unisons], 1, 3));
@@ -383,20 +406,51 @@ VoiceData buildVoiceData(const KeyModel &model, const double *P, uint64_t versio
   const double halfBridge = model.secAt(model.L).half;
   const double Gv = BRIDGE_G * P[p::bridge], Gh = Gv * P[p::bridgeH];
   const double sGv = std::sqrt(Gv), sGh = std::sqrt(Gh);
-  const double b1 = 0.25 * P[p::lossLow], b3 = 2.5e-9 * P[p::lossHigh];
   const double polDet = std::pow(2.0, P[p::polDetune] / 1200);
+  const Section &sec = model.sec;
+  const bool isotropic = std::fabs(sec.I1 - sec.I2) < 1e-9 * sec.I1;
+  const double lean = isotropic ? LEAN : 0, give = std::tan(lean); // the blow's, and the bridge's the other way
+  const double heard = std::cos(lean) - std::sin(lean) * give;     // what the bridge first hears of the blow
 
-  struct Use { const Family *fam; int id; double hw, v, h, t, det, loss; };
-  Use use[3];
+  // a family's modes from n0 up to n1: how the blow (hw) and the bridge (v, h, t) meet it
+  struct Use { const Family *fam; int id, n0, n1; double hw, v, h, t, det; };
+  Use use[4];
   int nUse = 0;
-  if (cps != 0) use[nUse++] = {&model.families[0], 0, cps, cps, sps, 0, 1, 1};
-  if (sps != 0) use[nUse++] = {&model.families[1], 1, -sps, -sps, cps, 0, polDet, 1};
-  // torsion is heard as the edge force of the bridge torque: τ / half-width there
-  if (std::fabs(lever) > 1e-12) use[nUse++] = {&model.families[2], 2, lever, 0, 0, 1 / halfBridge, 1, P[p::torsionLoss]};
-
+  const Family &f0 = model.families[0], &f1 = model.families[1], &fT = model.families[2];
   VoiceData d;
+  d.side = isotropic && sps == 0; // family 1 is only the sideways motion the leans let in
+  if (d.side) {
+    const int n = std::min(f0.n, SIDE_PARTIALS);
+    use[nUse++] = {&f0, 0, 0, n, cps * std::cos(lean), cps, 0, 0, 1};
+    // (the higher partials, swinging one way only, as much quieter as the leans leave the lower)
+    if (n < f0.n) use[nUse++] = {&f0, 0, n, f0.n, cps * heard, cps, 0, 0, 1};
+    use[nUse++] = {&f1, 1, 0, n, -cps * std::sin(lean), cps * give, cps, 0, polDet};
+  } else {
+    // the axis tuned to the key keeps its pitch, the other is polDetune from its own
+    const bool hard = model.info.tuneAxis == 2 && !isotropic;
+    if (cps != 0 || isotropic) use[nUse++] = {&f0, 0, 0, f0.n, std::cos(psi + lean), cps + give * sps, sps, 0, hard ? 1 / polDet : 1};
+    if (sps != 0 || isotropic) use[nUse++] = {&f1, 1, 0, f1.n, -std::sin(psi + lean), -sps + give * cps, cps, 0, hard ? 1 : polDet};
+  }
+  // torsion is heard as the edge force of the bridge torque: τ / half-width there
+  if (std::fabs(lever) > 1e-12) use[nUse++] = {&fT, 2, 0, fT.n, lever, 0, 0, 1 / halfBridge, 1};
+
+  // Losses of a bending mode of its own, before the bridge's: the air's drag; in a wound string the
+  // winding's rubbing (as WINDING where it weighs as much as the core); and the material's, a loss
+  // factor on what its tension stores and a larger one on what its bending does. The twist's is a guess.
+  const double lossAir = P[p::lossLow], lossIn = P[p::lossHigh];
+  const Material &mat = MATERIALS[model.material];
+  const double mu = model.info.mu, core = mu - model.info.dMu;
+  const double wrapped = model.info.dMu > 0 ? std::sqrt(sec.w * sec.w + 4 * model.info.dMu / (PI * WRAP_RHO)) : 0; // over its winding
+  auto lossOf = [&](const Use &u, int n, double om) {
+    if (u.id == 2) return (0.25 * lossAir + 2.5e-9 * lossIn * om * om) * P[p::torsionLoss];
+    const double drag = wrapped > 0 ? cylinderDrag(om, wrapped) : u.id == 1 && !isotropic ? edgeOnDrag(om, sec.w, sec.t) : cylinderDrag(om, sec.w);
+    const double w0 = u.fam->omega[n];
+    const double bend = clamp(1 - model.T * stretchWeight(*u.fam, n, model.L) / (w0 * w0), 0, 1); // its share of the stiffness
+    return lossAir * (0.5 * drag / mu + WINDING * std::min(1.0, model.info.dMu / core)) + lossIn * 0.5 * om * (mat.etaT * (1 - bend) + mat.etaB * bend);
+  };
+
   int N = 0;
-  for (int u = 0; u < nUse; u++) N += use[u].fam->n;
+  for (int u = 0; u < nUse; u++) N += use[u].n1 - use[u].n0;
   N *= nu;
   d.version = version; d.key = model.key; d.n = N; d.unisons = nu;
   d.freq.resize(N); d.sigma.resize(N); d.w.resize(N); d.cv.resize(N); d.ch.resize(N); d.ct.resize(N); d.g.resize(N);
@@ -407,10 +461,10 @@ VoiceData buildVoiceData(const KeyModel &model, const double *P, uint64_t versio
     for (int k = 0; k < nUse; k++) {
       const Use &u = use[k];
       const Family &f = *u.fam;
-      for (int n = 0; n < f.n; n++, i++) {
+      for (int n = u.n0; n < u.n1; n++, i++) {
         const double om = f.omega[n] * dS * u.det;
         d.freq[i] = om / (2 * PI);
-        d.sigma[i] = (b1 + b3 * om * om) * u.loss;
+        d.sigma[i] = lossOf(u, n, om);
         d.w[i] = (u.hw * f.phiH[n]) / nu;
         const double br = f.bridge[n] / f.omega[n];
         d.cv[i] = u.v * sGv * br;
@@ -429,7 +483,7 @@ VoiceData buildVoiceData(const KeyModel &model, const double *P, uint64_t versio
   const double pe = hd.p + dp;
   const double K = hd.K * P[p::hardness] * std::pow(1e-3, hd.p - pe) * nu; // keep F(1 mm) fixed when p changes
   d.hammer = {hd.mass * P[p::hammerMass] * nu, K, pe, P[p::hysteresis]};
-  d.outV = sGv * voice; d.outH = sGh * voice;
+  d.outV = sGv * voice / heard; d.outH = sGh * voice / heard; // (a round string no quieter for its leans)
   d.hasDamper = model.key <= 88;
   // the core stretches as one spring (the winding carries no load): ΔT = ½∫u_x² / ∫dx/EA
   const double E = MATERIALS[model.material].E;
@@ -452,7 +506,7 @@ VoiceData buildVoiceData(const KeyModel &model, const double *P, uint64_t versio
 
 int packVoiceData(const VoiceData &d, double *out) {
   const double head[PACK_HEAD] = {(double)d.version, (double)d.key, (double)d.n, (double)d.unisons, d.hammer.mass, d.hammer.K, d.hammer.p, d.hammer.alpha,
-                                  d.outV, d.outH, d.hasDamper ? 1.0 : 0.0, d.T, d.kc, d.fL};
+                                  d.outV, d.outH, d.hasDamper ? 1.0 : 0.0, d.T, d.kc, d.fL, d.side ? 1.0 : 0.0};
   std::memcpy(out, head, sizeof head);
   double *o = out + PACK_HEAD;
   const int n = d.n;
@@ -471,7 +525,7 @@ bool unpackVoiceData(const double *in, int count, VoiceData &d) {
   if (n < 0 || n > MAX_N || count < PACK_HEAD + PACK_ARRAYS * n) return false;
   d.version = (uint64_t)in[0]; d.key = (int)in[1]; d.n = n; d.unisons = std::min(3, std::max(1, (int)in[3]));
   d.hammer = {in[4], in[5], in[6], in[7]};
-  d.outV = in[8]; d.outH = in[9]; d.hasDamper = in[10] != 0; d.T = in[11]; d.kc = in[12]; d.fL = in[13];
+  d.outV = in[8]; d.outH = in[9]; d.hasDamper = in[10] != 0; d.T = in[11]; d.kc = in[12]; d.fL = in[13]; d.side = in[14] != 0;
   const double *o = in + PACK_HEAD;
   for (std::vector<double> *a : {&d.freq, &d.sigma, &d.w, &d.cv, &d.ch, &d.ct, &d.g}) { a->assign(o, o + n); o += n; }
   d.famId.resize(n); d.uni.resize(n); d.idx.resize(n);

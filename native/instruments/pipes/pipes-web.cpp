@@ -11,20 +11,20 @@ using Voice = PipeEngine::Voice;
 using Pipe = PipeEngine::Pipe;
 
 extern "C" {
-// One pipe (pipeModel(f, stopped, P, { tune })) into out, returning how many
-// numbers: f, stopped, theta, the geometry (D, a, Sp, H, h, dLt, W, b, y0, dd, Sm, Kj, dLm), A, M,
-// Le, L, fRes, Q1, gain, the number of modes, then per mode n, f, om, sigma, Q, harm.
-FORTE_EXPORT int pipes_pipe_model(double f, int stopped, double cutup, double gain, double offset, double tune, double *out) {
+// One pipe (pipeModel(f, stopped, P, { tune, scale })) into out, returning how many
+// numbers: f, stopped, theta, the geometry (D, a, Sp, H, h, dLt, W, b, y0, dd, Sm, Kj, dLm, ul), A, M,
+// Le, L, fRes, Q1, gain, the number of modes, then per mode n, f, om, sigma, Q, harm, M, top.
+FORTE_EXPORT int pipes_pipe_model(double f, int stopped, double cutup, double gain, double offset, double tune, double scale, double *out) {
   ModelOptions o;
-  o.tune = tune;
+  o.tune = tune; o.scale = scale;
   const PipeModel R = pipeModel(f, stopped != 0, {cutup, gain, offset}, o);
   const Geometry &g = R.geo;
   int n = 0;
-  for (double v : {R.f, R.stopped ? 1.0 : 0.0, R.theta, g.D, g.a, g.Sp, g.H, g.h, g.dLt, g.W, g.b, g.y0, g.dd, g.Sm, g.Kj, g.dLm,
+  for (double v : {R.f, R.stopped ? 1.0 : 0.0, R.theta, g.D, g.a, g.Sp, g.H, g.h, g.dLt, g.W, g.b, g.y0, g.dd, g.Sm, g.Kj, g.dLm, g.ul,
                    R.A, R.M, R.Le, R.L, R.fRes, R.Q1, R.gain, (double)R.nModes}) out[n++] = v;
   for (int k = 0; k < R.nModes; k++) {
     const Mode &m = R.modes[k];
-    for (double v : {(double)m.n, m.f, m.om, m.sigma, m.Q, (double)m.harm}) out[n++] = v;
+    for (double v : {(double)m.n, m.f, m.om, m.sigma, m.Q, (double)m.harm, m.M, m.top}) out[n++] = v;
   }
   return n;
 }
@@ -46,14 +46,14 @@ static PipeModel unflatten(const double *a) {
   PipeModel R;
   Geometry &g = R.geo;
   R.f = a[0]; R.stopped = a[1] != 0; R.theta = a[2];
-  double *geo[] = {&g.D, &g.a, &g.Sp, &g.H, &g.h, &g.dLt, &g.W, &g.b, &g.y0, &g.dd, &g.Sm, &g.Kj, &g.dLm};
-  for (int i = 0; i < 13; i++) *geo[i] = a[3 + i];
+  double *geo[] = {&g.D, &g.a, &g.Sp, &g.H, &g.h, &g.dLt, &g.W, &g.b, &g.y0, &g.dd, &g.Sm, &g.Kj, &g.dLm, &g.ul};
+  for (int i = 0; i < 14; i++) *geo[i] = a[3 + i];
   g.stopped = R.stopped; R.Kj = g.Kj;
-  R.A = a[16]; R.M = a[17]; R.Le = a[18]; R.L = a[19]; R.fRes = a[20]; R.Q1 = a[21]; R.gain = a[22];
-  R.nModes = std::max(0, std::min(MODES_OPEN, (int)a[23]));
+  R.A = a[17]; R.M = a[18]; R.Le = a[19]; R.L = a[20]; R.fRes = a[21]; R.Q1 = a[22]; R.gain = a[23];
+  R.nModes = std::max(0, std::min(MODES_OPEN, (int)a[24]));
   for (int k = 0; k < R.nModes; k++) {
-    const double *m = a + 24 + 6 * k;
-    R.modes[k] = Mode{(int)m[0], m[1], m[2], m[3], m[4], (int)m[5]};
+    const double *m = a + 25 + 8 * k;
+    R.modes[k] = Mode{(int)m[0], m[1], m[2], m[3], m[4], (int)m[5], m[6], m[7]};
   }
   return R;
 }

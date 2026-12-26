@@ -59,7 +59,8 @@ export async function wasmModel() {
     voicing: (f, v) => x.telharmonium_voicing(f, v),
     circuit(f, tau) { x.telharmonium_circuit(f, tau, s.at); return cx(); },
     lineExact(f, k, km) { x.telharmonium_line_exact(f, kind(k), km, s.at); return cx(); },
-    receiver(f, r) { x.telharmonium_receiver(f, r === 'arthur' || r === 1 ? 1 : 0, s.at); return cx(); },
+    lineTap: (k, km) => (km > 0 ? x.telharmonium_line_tap(kind(k), km) : 1), // the response the output transformer's tap brings to 1
+    receiver(f, r, horn = true) { x.telharmonium_receiver(f, r === 'arthur' || r === 1 ? 1 : 0, horn ? 1 : 0, s.at); return cx(); }, // (its horn loads it)
     horn(f, L) { x.telharmonium_horn(f, L, s.at); return cx(); },
   };
 }

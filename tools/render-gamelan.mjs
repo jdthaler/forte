@@ -14,7 +14,9 @@ const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const preset = (name, o = {}) => ({ ...DEFAULTS, ...PRESETS.find((p) => p.name.startsWith(name)).p, ...o });
 const play = (p, seconds, events) => { const e = new GamelanEngine(FS); e.setParams(p); return renderEngine(e, seconds, events, FS); };
 const notes = (t0, dt, keys, vel, len = dt) => keys.flatMap((k, i) => [[t0 + i * dt, 'on', k, vel], [t0 + i * dt + len, 'off', k]]);
-const cat = (...parts) => [0, 1].map((c) => Float64Array.from(parts.flatMap((p) => [...p[c]])));
+// a great gong rings for half a minute: what is cut short fades out over its last s seconds
+const fade = (x, s) => x.map((ch) => { const n = Math.round(s * FS), N = ch.length; return ch.map((v, i) => (i < N - n ? v : v * (0.5 - 0.5 * Math.cos((Math.PI * (N - i)) / n)))); });
+const cat = (...parts) => { const p = parts.map((x, i) => (i < parts.length - 1 ? fade(x, 0.15) : x)); return [0, 1].map((c) => Float64Array.from(p.flatMap((x) => [...x[c]]))); };
 const mix = (...parts) => [0, 1].map((c) => { const n = Math.max(...parts.map((p) => p[c].length)), x = new Float64Array(n); for (const p of parts) p[c].forEach((v, i) => { x[i] += v; }); return x; });
 
 // 01: a gangsa pair's melody in pélog, its notes doubled an octave below on a slower beat, and a gong to close
@@ -23,7 +25,7 @@ function melody() {
   const hi = tune.flatMap((k, i) => [[0.1 + i * beat, 'on', k, i % 4 === 0 ? 0.75 : 0.6]]);
   const lo = tune.filter((_, i) => i % 2 === 0).flatMap((k, i) => [[0.1 + 2 * i * beat, 'on', k - 12, 0.65]]);
   const end = 0.1 + tune.length * beat;
-  return mix(play(P(), end + 3.5, hi), play(P(), end + 3.5, lo), play(preset('Gong ageng'), end + 3.5, [[end, 'on', 33, 0.9]]));
+  return mix(play(P(), end + 6, hi), play(P(), end + 6, lo), play(preset('Gong ageng'), end + 6, [[end, 'on', 33, 0.9]]));
 }
 
 const demos = [
@@ -55,4 +57,4 @@ const demos = [
   }],
 ];
 
-for (const [name, fn] of demos) saveExample(SLUG, name, await withRoom(fn(), 0.25, FS), FS);
+for (const [name, fn] of demos) saveExample(SLUG, name, fade(await withRoom(fn(), 0.25, FS), 1.5), FS);

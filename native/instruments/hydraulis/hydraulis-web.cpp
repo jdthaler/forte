@@ -91,7 +91,7 @@ FORTE_EXPORT void hydraulis_set_wind(HydraulisEngine *e, int which, double v) { 
 FORTE_EXPORT double *hydraulis_noise(HydraulisEngine *e) { return e->noise.data(); }
 // The voices in order, a key's voice (byKey) or null; a voice's fields: 0 key, 1 down, 2 fading,
 // 3 s (the slide), 4 open, 5 env, 6 fade; a voice's pipe's: 0 freq(), 1 foot, 2 Uj, 3 asleep, 4 os,
-// 5 the number of modes it plays, 6 its frequency (model).
+// 5 the number of modes it plays, 6 its frequency (model), 7 the volume flow through its mouth now.
 FORTE_EXPORT int hydraulis_voices(HydraulisEngine *e) { return e->nVoices; }
 FORTE_EXPORT Voice *hydraulis_voice(HydraulisEngine *e, int i) { return i >= 0 && i < e->nVoices ? e->voices[i] : nullptr; }
 FORTE_EXPORT Voice *hydraulis_by_key(HydraulisEngine *e, int key) { return key >= 0 && key < 128 ? e->byKey[key] : nullptr; }
@@ -118,6 +118,7 @@ FORTE_EXPORT double hydraulis_pipe_get(Voice *v, int r, int which) {
     case 4: return q.os;
     case 5: return q.n;
     case 6: return q.R ? q.R->f : 0;
+    case 7: return q.Q;
     default: return 0;
   }
 }

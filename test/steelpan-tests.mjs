@@ -118,6 +118,8 @@ test('Hertz contact: the stick\'s contact time goes as v^(−1/5); a half-sine p
   const f1 = keyFreq(60), t1 = M.contact(0.7, f1, 1), t2 = M.contact(0.7, f1, 1 / 32);
   assert.ok(Math.abs(t1 - 0.7e-3) < 1e-12 && Math.abs(t2 / t1 - 2) < 1e-9, `${t1}, ${t2}`);
   assert.ok(Math.abs(M.contact(0.7, 4 * f1, 1) / t1 - 0.5) < 1e-9, 'a note two octaves up is stiffer: half the contact');
+  // 1–2 ms on a tenor pan (Rossing, Hampton & Hansen, Physics Today, March 1996): so on its lowest octave, struck at medium strength
+  for (const key of [60, 66, 72]) { const t = 1000 * M.contact(DEFAULTS.contact, keyFreq(key), 0.4); assert.ok(t > 0.98 && t < 2, `${key}: ${t.toFixed(2)} ms`); }
   const tau = 1e-3;
   assert.ok(M.pulse(1.5 / tau, tau) < 1e-9 && Math.abs(M.pulse(1, tau) - 1) < 1e-5 && Math.abs(M.pulse(0.5 / tau, tau) - Math.PI / 4) < 1e-9);
 });
@@ -235,25 +237,57 @@ test('the harder the stroke, the brighter, and the dome is what does it: the upp
   const dome = [0.1, 0.3, 0.5].map((vel) => share({ rise: 3 }, vel) - share({ rise: 0 }, vel));
   assert.ok(dome[0] < dome[1] && dome[1] < dome[2] && dome[2] > 15, `the dome's harmonics over a flat note's: ${dome.map((d) => d.toFixed(1)).join(', ')} dB`);
 });
-test('as a struck G3 note measured (Monteil, Thomas & Touzé 2015): mezzo-piano (0.3 thickness), the octave lags and stays under the fundamental; forte (1.2), within 50 ms the octave overtakes it, the double octave rises to match it, and the fundamental comes back', () => {
-  const key = 55, params = P({ ...CENTRE, rise: 3, t60: 1.6 }), m = M.noteModes(key, params);
-  const four = m.map((q, p) => [q.f / m[0].f, p]).filter(([r]) => Math.abs(r - 4) < 0.05).map(([, p]) => p);
-  assert.equal(four.length, 2, 'the plate\'s pair at the double octave');
-  const amps = (vel) => {
-    const out = [];
-    play(params, 0.3, [[0, 'on', key, vel]], { watch: (e, t) => out.push({ t, a: m.map((_, p) => e.amplitude(key, p)) }) });
+// Monteil, Thomas & Touzé (Applied Acoustics 89, 2015) struck a G3 note at its centre and followed the
+// accelerations of its harmonics (their Fig. 22), and fitted a 1 : 2 : 4 model to it (eq. 4 and
+// table 4: three oscillators, coefficients in ω₀² per mm), which they start with the fundamental alone
+// displaced by 0.15 mm (mezzo-piano) or 0.65 mm (forte), on a note half a millimetre thick. Here it is
+// integrated on its own (leapfrog): each harmonic's peak acceleration over the fundamental's, and when.
+function monteil(w10) {
+  const w0 = 2 * Math.PI * 197, W = [197.1, 389.2, 788.6].map((f) => 2 * Math.PI * f), Z = [0.0045, 0.001, 0.001], dt = 1 / 400000;
+  const x = [w10, 0, 0], v = [0, 0, 0], peak = [0, 0, 0], at = [0, 0, 0];
+  for (let n = 0; n < 0.3 / dt; n++) {
+    const F = [0.24 * x[0] * x[1], 0.34 * x[0] ** 2 + 0.88 * x[1] * x[2], 0.53 * x[1] ** 2];
+    for (let k = 0; k < 3; k++) v[k] -= dt * (w0 * w0 * F[k] + W[k] ** 2 * x[k] + 2 * Z[k] * W[k] * v[k]);
+    for (let k = 0; k < 3; k++) { x[k] += dt * v[k]; const a = Math.hypot(x[k], v[k] / W[k]) * W[k] ** 2; if (a > peak[k]) { peak[k] = a; at[k] = n * dt; } }
+  }
+  return { ratio: peak.map((a) => a / peak[0]), at };
+}
+test('a struck G3 note\'s harmonics against the measured one (Monteil, Thomas & Touzé 2015), in accelerations: mezzo-piano, the fundamental and the octave hold most of it and the octave lags; forte, the octave reaches 4 × the fundamental; and each harmonic peaks as high (within 7 dB) and as late (within 45 %) as in the model they fitted', () => {
+  const key = 55, strike = (o, vel) => {
+    const params = P({ along: 0, across: 0, letRing: true, ...o }), m = M.noteModes(key, params), four = m.map((q, p) => [q.f / m[0].f, p]).filter(([r]) => Math.abs(r - 4) < 0.1).map(([, p]) => p), out = [];
+    assert.equal(four.length, 2, 'the plate\'s pair at the double octave');
+    play(params, 0.3, [[0, 'on', key, vel]], { watch: (e, t) => { const a = (p) => (m[p].f / m[0].f) ** 2 * e.amplitude(key, p); out.push({ t, a: [a(0), a(1), Math.hypot(...four.map(a))] }); } });
     return out;
   };
-  const mp = amps(0.25);
-  assert.ok(Math.abs(mp[0].a[0] - 0.3) < 0.05, `mezzo-piano: ${mp[0].a[0].toFixed(3)} thickness`);
-  assert.ok(mp[0].a[1] < 0.5 * Math.max(...mp.map((s) => s.a[1])), 'the octave grows after the stroke');
-  assert.ok(mp.filter((s) => s.t < 0.05).every((s) => s.a[1] < s.a[0]), 'and stays under the fundamental');
-  const f = amps(1), early = f.filter((s) => s.t < 0.05);
-  assert.ok(Math.abs(f[0].a[0] - 1.2) < 0.15, `forte: ${f[0].a[0].toFixed(3)} thickness`);
-  assert.ok(early.some((s) => s.a[1] > 1.5 * s.a[0]), 'the octave overtakes the fundamental');
-  assert.ok(early.some((s) => Math.hypot(s.a[four[0]], s.a[four[1]]) > s.a[0]), 'the double octave matches it');
-  const low = early.reduce((a, s) => Math.min(a, s.a[0]), Infinity);
-  assert.ok(Math.max(...f.filter((s) => s.t > 0.05).map((s) => s.a[0])) > 2 * low, 'and the energy comes back: the tone wobbles');
+  const top = (s, k) => s.reduce((b, q) => (q.a[k] > b.a[k] ? q : b));
+  // as measured, on the whole pan (each harmonic's highest, and at one moment)
+  const mp = strike({}, 0.25), f = strike({}, 1), early = f.filter((q) => q.t < 0.1);
+  assert.ok(Math.abs(mp[0].a[0] - 0.3) < 0.05 && Math.abs(f[0].a[0] - 1.25) < 0.15, `0.3 and 1.3 thicknesses: ${mp[0].a[0].toFixed(2)}, ${f[0].a[0].toFixed(2)}`);
+  assert.ok(top(mp, 2).a[2] < 0.5 * top(mp, 1).a[1] && top(mp, 1).t > 0.03, `mezzo-piano: the double octave ${dB(top(mp, 2).a[2] / top(mp, 1).a[1]).toFixed(1)} dB from the octave, which peaks at ${(1000 * top(mp, 1).t).toFixed(0)} ms`);
+  const lead = Math.max(...early.map((q) => q.a[1] / q.a[0]));
+  assert.ok(lead > 2.8 && lead < 5.7, `forte: the octave reaches ${lead.toFixed(1)} × the fundamental`);
+  assert.ok(early.some((q) => q.a[2] > q.a[0]), 'and the double octave matches the fundamental');
+  // the note alone against their model
+  for (const [vel, w10] of [[0.25, 0.15], [1, 0.65]]) {
+    const s = strike({ coupling: 0, wall: 0, accuracy: 0 }, vel), want = monteil(w10);
+    for (const k of [1, 2]) {
+      const q = top(s, k), d = dB(q.a[k] / top(s, 0).a[0] / want.ratio[k]), late = q.t / want.at[k];
+      assert.ok(Math.abs(d) < 7 && late > 0.55 && late < 1.45, `velocity ${vel}, harmonic ${2 * k}: ${d.toFixed(1)} dB from the model's, at ${(1000 * q.t).toFixed(0)} ms (${(1000 * want.at[k]).toFixed(0)})`);
+    }
+  }
+});
+test('the upper modes die faster, as measured on a G3 and an F3 note (Monteil, Thomas & Touzé 2015, Figs. 6 and 7): σ ∝ f^0.42 through the modes at their octave and double octave, f^0.67 with those above; and the two notes\' ring times', () => {
+  // [Hz, damping ratio], the fundamental first
+  const G3 = [[197.5, 0.0049], [389.7, 0.0021], [397.5, 0.0053], [788.8, 0.0009], [799.1, 0.0012]], F3 = [[172.2, 0.0045], [341.2, 0.0031], [357.5, 0.0058], [686.2, 0.0032], [705, 0.0038]];
+  const above = [[[1155, 0.0013], [1523, 0.0024], [1530, 0.0017]], [[868.8, 0.006], [878.8, 0.0024], [1115, 0.01], [1581, 0.003]]];
+  const slope = (notes) => { let xy = 0, xx = 0; for (const [[f1, z1], ...rest] of notes) for (const [f, z] of rest) { const x = Math.log(f / f1); xy += x * Math.log((f * z) / (f1 * z1)); xx += x * x; } return xy / xx; };
+  const low = slope([G3, F3]), all = slope([[...G3, ...above[0]], [...F3, ...above[1]]]);
+  assert.ok(DEFAULTS.damping > low && DEFAULTS.damping < all, `measured ${low.toFixed(2)} and ${all.toFixed(2)}, default ${DEFAULTS.damping}`);
+  const m = M.noteModes(55, P());
+  for (const q of m) assert.ok(Math.abs(q.sigma / m[0].sigma - (q.f / m[0].f) ** DEFAULTS.damping) < 1e-9);
+  // at low level (their Fig. 6) the two ring for 1.14 and 1.42 s; in the fits to louder motion (tables 4 and 5: ζ 0.0045 and 0.003), 1.24 and 2.13
+  const t60 = (f, z) => Math.log(1000) / (2 * Math.PI * f * z);
+  assert.ok(M.ringTime(55, DEFAULTS.t60) < 1.35 * t60(197.1, 0.0045) && M.ringTime(53, DEFAULTS.t60) > t60(172.2, 0.0045) && M.ringTime(53, DEFAULTS.t60) < t60(171.7, 0.003), `G3 ${M.ringTime(55, DEFAULTS.t60).toFixed(2)} s, F3 ${M.ringTime(53, DEFAULTS.t60).toFixed(2)} s`);
 });
 
 console.log('engine');
@@ -286,15 +320,41 @@ test('neighbours sing along in fourths and fifths, not when laid out chromatical
   const ring = (layout) => { let best = 0; play(P({ letRing: true, layout, coupling: 0.004 }), 0.5, [[0, 'on', 60, 0.8]], { watch: (e) => { for (const k of layout === 'fifths' ? [55, 67] : [59, 61]) for (let p = 0; p < 3; p++) best = Math.max(best, e.amplitude(k, p)); } }); return best; };
   assert.ok(dB(ring('fifths') / Math.max(ring('chromatic'), 1e-12)) > 30, `ring neighbours: fifths ${ring('fifths').toExponential(2)}, chromatic ${ring('chromatic').toExponential(2)}`);
 });
+// Two notes in tune, tied by one spring: V = ½K(xₐ − x_b)², K = κωₐω_b√(mₐm_b). Moving together (a share
+// mₐ / (mₐ + m_b) of what a was given) they don't stretch it and keep their pitch; moving apart they are
+// higher by ½κ(r + 1/r), r = √(mₐ/m_b). So the motion passes to b and back at the difference.
+test('an octave pair in tune beats as two pendulums on a spring do: C1\'s octave and the C2 beside it (κ = 2 %) trade their motion 1.44 times a second; C2, 2.5 times lighter (L ∝ f^(−2/3), Rossing et al. 1996), swings 1.43 × as far as C1\'s octave did', () => {
+  const kappa = 0.02, key = 24, params = P({ ...LIN, coupling: kappa, damping: 0, t60: 8, fullRange: true, contact: 1 }), f = keyFreq(36), sigma = Math.log(1000) / M.ringTime(key, 8), sb = Math.log(1000) / M.ringTime(36, 8);
+  const mass = 2 ** (4 / 3), r = Math.sqrt(mass), beat = f * (Math.sqrt(1 + kappa * (r + 1 / r)) - 1);
+  assert.ok(Math.abs(M.noteMass(key) / M.noteMass(36) - mass) < 1e-9 && Math.abs(beat - 1.44) < 0.01);
+  let a0 = 0, off = 0, n = 0;
+  play(params, 0.69, [[0, 'on', key, 0.1]], { watch: (e, t) => { // over one whole beat
+    const up = Math.exp(((sigma + sb) / 2) * t), s2 = Math.sin(Math.PI * beat * t) ** 2;
+    a0 ||= up * e.amplitude(key, 1);
+    const a = (up * e.amplitude(key, 1)) / a0, b = (up * e.amplitude(36, 0)) / a0; // the two pendulums' envelopes, a's from 1
+    off += (a - Math.sqrt(1 - (4 * mass * s2) / (mass + 1) ** 2)) ** 2 + (b - (2 * mass * Math.sqrt(s2)) / (mass + 1)) ** 2; n += 2;
+  } });
+  assert.ok(Math.sqrt(off / n) < 0.03, `${Math.sqrt(off / n).toFixed(4)} (rms, of C1's octave as struck) from the pendulums' envelopes`);
+  // a G3 note's octave and the G4 beside it, measured at 390 and 397.8 Hz (Monteil, Touzé & Thomas 2012): within what the knob reaches
+  assert.ok((2 * (397.8 - 390)) / 393.9 / (r + 1 / r) < GROUPS.flatMap((g) => g.params).find((p) => p.id === 'coupling').max);
+});
+test('and stays in tune however strongly the notes are tied (as a spring that only their moving apart stretches): the strongest line of each, soft, within 2 ¢ of the key', () => {
+  for (const key of [57, 60, 67, 76]) for (const coupling of [0.005, 0.02]) {
+    const x = render(key, P({ ...LIN, coupling }), 0.3, 1.2), f1 = keyFreq(key);
+    let best = 0, at = 0;
+    for (let c = -30; c <= 30; c += 0.25) { const a = tone(x, f1 * 2 ** (c / 1200), 0, x.length); if (a > best) { best = a; at = c; } }
+    assert.ok(Math.abs(at) < 2, `${key} at ${coupling}: ${at} ¢`);
+  }
+});
 test('neighbours sing along with the upper modes too: C4\'s double octave sets C5\'s octave ringing (no dome, so no tuned mode of C4 is near it and C5 cannot make it)', () => {
   let best = 0;
-  play(P({ ...LIN, coupling: 0.004 }), 0.3, [[0, 'on', 60, 0.8]], { watch: (e) => { best = Math.max(best, e.amplitude(72, 1)); } });
+  play(P({ ...LIN, coupling: 0.004, contact: 0.7 }), 0.3, [[0, 'on', 60, 0.8]], { watch: (e) => { best = Math.max(best, e.amplitude(72, 1)); } });
   assert.ok(best > 1e-3, `C5's octave: ${best.toExponential(2)} thickness`);
 });
 test('the skirt takes a partial in tune with one of its modes and leaves the others: G♯4\'s octave (831 Hz, the 15th ring mode at 832) dies sooner, its fundamental (415 Hz, between the 10th and 11th at 367 and 445) does not', () => {
   const key = 68, m = M.noteModes(key, P(LIN)), near = (f) => [...Array(40)].some((_, i) => Math.abs(M.ringFreq(i + 2) - f) < M.kWindow * M.ringFreq(i + 2));
   assert.ok(near(m[1].f) && !near(m[0].f), 'the octave is near a ring mode, the fundamental is not');
-  const at = (wall, p) => { let a = 0; play(P({ ...LIN, wall }), 0.4, [[0, 'on', key, 0.8]], { watch: (e, t) => { if (t <= 0.4) a = e.amplitude(key, p); } }); return a; };
+  const at = (wall, p) => { let a = 0; play(P({ ...LIN, wall, damping: 0 }), 0.4, [[0, 'on', key, 0.8]], { watch: (e, t) => { if (t <= 0.4) a = e.amplitude(key, p); } }); return a; };
   const oct = dB(at(0.005, 1) / at(0, 1)), fund = dB(at(0.005, 0) / at(0, 0));
   assert.ok(oct < -6, `the octave after 0.4 s: ${oct.toFixed(1)} dB with the skirt`);
   assert.ok(Math.abs(fund) < 0.1, `the fundamental: ${fund.toFixed(2)} dB`);
@@ -303,9 +363,10 @@ test('the skirt takes a partial in tune with one of its modes and leaves the oth
   e.allNotesOff();
   assert.equal(e.wallEnergy(), 0, 'and Panic stills it');
 });
+// (with the skirt still: no hand is laid on that, and what it took of the note it gives back, some 45 dB down)
 test('a hand on the note: key-up mutes it; Let notes ring and the sustain pedal keep it', () => {
   const key = 60, ev = [[0, 'on', key, 0.7], [0.2, 'off', key]], a = Math.round(0.21 * FS), b = Math.round(0.6 * FS), c = Math.round(0.7 * FS);
-  const drop = (o, extra = []) => { const x = play(P(o), 0.7, [...ev, ...extra]).L; return dB(rms(x, b, c) / rms(x, a, a + 2400)); };
+  const drop = (o, extra = []) => { const x = play(P({ wall: 0, ...o }), 0.7, [...ev, ...extra]).L; return dB(rms(x, b, c) / rms(x, a, a + 2400)); };
   assert.ok(drop({}) < -45, `muted: ${drop({}).toFixed(1)} dB`);
   assert.ok(drop({ letRing: true }) > -25, `let ring: ${drop({ letRing: true }).toFixed(1)} dB`);
   assert.ok(drop({}, [[0, 'sustain', 0, true]]) > -25, 'sustain pedal');
@@ -325,9 +386,11 @@ test('a roll: while the key is down the sticks keep striking; a firm press holds
     const firm = play(P({ letRing: true }), 1.5, [...ev, [0.1, 'pressure', k, 1]]).L;
     assert.ok(dB(late(firm) / early(firm)) > -12, `a firm press ${k < 0 ? 'on the channel' : 'on the key'}: ${dB(late(firm) / early(firm)).toFixed(1)} dB after 1.4 s`);
   }
-  const full = play(P({ letRing: true }), 1.5, [...ev, [0.1, 'pressure', key, 1]]).L, half = play(P({ letRing: true }), 1.5, [...ev, [0.1, 'pressure', key, 0.75]]).L;
-  const gain = dB(late(full) / late(half));
+  // half as hard past rest: about 6 dB softer on a note alone; on the pan, whose notes share it, softer on every key
+  const held = (o, k, v) => late(play(P({ letRing: true, ...o }), 1.5, [[0, 'on', k, 0.7], [0.1, 'pressure', k, v]]).L);
+  const gain = dB(held({ coupling: 0, wall: 0 }, key, 1) / held({ coupling: 0, wall: 0 }, key, 0.75));
   assert.ok(gain > 3 && gain < 9, `pressed half as hard past rest: ${gain.toFixed(1)} dB softer`);
+  for (const k of [48, 56, 64, 72, 80, 88]) { const g = dB(held({}, k, 1) / held({}, k, 0.75)); assert.ok(g > 3, `key ${k}: ${g.toFixed(1)} dB`); }
   const eased = play(P({ letRing: true }), 1.5, [...ev, [0.1, 'pressure', key, 1], [0.5, 'pressure', key, 0]]).L;
   assert.ok(dB(late(eased) / early(eased)) < -30, 'the press let go: it rings away');
   const released = play(P({ letRing: true, roll: 0.6 }), 1.5, [...ev, [0.5, 'off', key]]).L;
@@ -366,6 +429,12 @@ test('output level is sane on every key (peak 0.02 – 1 at full velocity), and 
     pk = Math.max(pk, p); lo = Math.min(lo, p);
   }
   assert.ok(pk < 1 && lo > 0.01, `peaks ${lo.toFixed(3)} – ${pk.toFixed(3)}`);
+});
+test('the hardest sticks rolling as fast and as hard as they can on the highest domes, for 2 s: the steel yields (the stretching stops at kYield), and the numbers hold', () => {
+  for (const [fs, key, o] of [[44100, 108, {}], [44100, 108, { rise: 8 }], [44100, 84, { wall: 0 }], [44100, 108, { coupling: 0 }], [48000, 96, {}]]) {
+    const { L } = play(P({ rise: 10, coupling: 0.01, contact: 0.2, rollRate: 24, roll: 1, letRing: true, ...o }), 2, [[0, 'on', key, 1]], { fs });
+    assert.ok(L.every(Number.isFinite), `${fs} Hz, key ${key}, ${JSON.stringify(o)}: NaN`);
+  }
 });
 test('extreme settings at 44.1 and 48 kHz: every preset and corners, chords and rolls, stay finite and bounded', () => {
   let s = 7;

@@ -44,7 +44,11 @@ constexpr double REST_GAP = 1.5e-3;            // m: tangent tip above the strin
 constexpr double ANVIL_K = 2e9;                // N/m^1.5: steel string on a steel stud (Hertz)
 constexpr double ANVIL_LOSS = 0.3;             // s/m: Hunt–Crossley damping of the stud contact
 constexpr double KEY_DAMPING = 15;             // N·s/m: the finger on a held key, resisting its rebound
-constexpr double PICKUP_R = 1e4;               // Ω: source resistance of the pickup coils (assumed)
+constexpr double TONE_R = 24e3;                // Ω: what drives the tone tabs, the first transistor's 51 kΩ with the second's input across it
+// What a partial loses to the air and inside the steel (Paté et al. 2014, after Valette)
+constexpr double AIR_RHO = 1.2, AIR_ETA = 1.8e-5; // kg/m³, Pa·s
+constexpr double STEEL_Q = 5500;               // friction inside the wire, the same at every frequency: measured on a guitar's G3
+constexpr double BEND_LOSS = 1e-3;             // loss factor of steel in bending
 constexpr double POLE_WIDTH = 8e-3;            // m: magnetic aperture of a pickup along the string
 constexpr double F_MAX = 9000;                 // Hz: highest mode kept
 constexpr int N_MAX = 96, M_MAX = 8;           // speaking modes, yarn modes
@@ -55,7 +59,7 @@ constexpr double GAP_REF = 0.5e-3;             // m: the gap at which levels are
 // frame is not measured.
 constexpr int FRAME_MODES = 3;
 inline constexpr double FRAME_F[FRAME_MODES] = {520, 1400, 3300}; // Hz
-constexpr double FRAME_Q = 12, FRAME_MASS = 3;                     // each mode's Q and modal mass (kg)
+constexpr double FRAME_Q = 12, FRAME_MASS = 1.5;                   // each mode's Q and modal mass (kg)
 
 inline double keyFreq(double k) { return 440 * std::pow(2.0, (k - 69) / 12); }
 
@@ -86,10 +90,12 @@ struct StringDesign {
 };
 StringDesign stringDesign(int key, const double *P);
 
-// Partial n of the held string and its decay rate.
+// Partial n of the held string; what a partial at f loses to the air and inside the steel; and its
+// decay rate, the Sustain knob's at the fundamental and rising from there as those losses do.
 double speakingFreq(int n, const StringDesign &S);
 double sigma1(double f0, const double *P);
-double modeSigma(double f, double f0, const double *P);
+double lossSigma(double f, double D, double mu, double T, double EI);
+double modeSigma(double f, const StringDesign &S, const double *P);
 // Pitch change (cents) for a tension change dT, and for a key force F.
 double tensionCents(const StringDesign &S, double dT);
 double pressureTension(const StringDesign &S, double F, const double *P);
@@ -105,12 +111,26 @@ std::pair<double, double> pickupMix(int sel);
 inline double fieldFlux(double x) { return x <= 1 ? std::expm1(x) : std::numbers::e - 1 + std::numbers::e * (x - 1); }
 double pickupWeight(int n, double x, double L);
 
-// The tone tabs: one second-order section H(s) = s / (a2 s² + a1 s + a0) for any combination.
-struct ToneAnalog { bool any; double a2, a1, a0; };
-ToneAnalog toneAnalog(const double *P);
+// The tone tabs: four cells (R‖C, R‖C, L‖C, L) in series from the wire between the D6's two
+// transistors to ground, each with a switch across it. Pressing a tab opens its switch, so the pressed
+// cells' impedances add, H = ΣZ/(R + ΣZ), and with no tab down the wire is grounded: silence.
 double toneResponse(double f, const double *P);
-struct ToneBiquad { double b0, b1, b2, a1, a2; };
-ToneBiquad toneBiquad(const double *P, double fs);
+// The same network, sample by sample: each capacitor and inductor by the trapezoidal rule (the
+// bilinear transform, prewarped at 1 kHz), one current through them all. A tab's switch opens and
+// closes over TONE_GLIDE, as a resistor swept between nothing and everything, so it doesn't click.
+constexpr double TONE_GLIDE = 0.015; // s
+struct ToneStack {
+  static constexpr int CELLS = 4;
+  bool started = false, moving = false;
+  double at[CELLS] = {}, to[CELLS] = {}, step = 1; // each switch, 0 closed … 1 open, and where it is going
+  double gC[CELLS] = {}, gL[CELLS] = {}, g[CELLS] = {}, r[CELLS] = {}, sum = TONE_R; // conductances; each cell's resistance to the step, and theirs with R
+  double v[CELLS] = {}, iC[CELLS] = {}, iL[CELLS] = {}; // each cell's voltage, its capacitor's and its inductor's current
+  void set(const double *P, double fs);
+  double run(double x);
+  void rest(); // what is inaudible, to 0 (forte/settle.h)
+ private:
+  void open();
+};
 
 // One damped mode q'' + 2σq' + ω0²q = f, discretised impulse-invariantly (also overdamped).
 struct Osc { double a1, a2, b; };

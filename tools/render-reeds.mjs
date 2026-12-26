@@ -55,9 +55,9 @@ const demos = [
   ['05-tremolo-photocell-on-a-held-chord', () => play(preset('Tremolo through the speakers', { tremDepth: 0.8 }), 7.5,
     [...chord(0.1, 3.6, [53, 57, 60, 64], 0.75), ...chord(0.1, 3.6, [41], 0.8), ...chord(3.8, 7.2, [55, 59, 62, 65], 0.75), ...chord(3.8, 7.2, [43], 0.8)])],
   ['06-direct-out-then-built-in-speakers', () => cat(play(P({ output: 'direct' }), 4.6, cut(phrase(0.1), 4.1)), play(P(), 4.6, cut(phrase(0.1), 4.1)))],
-  ['07-feed-resistor-22-megohm-then-1-megohm-constant-charge-vs-voltage', () => cat(
-    play(P({ output: 'direct' }), 3.5, arp(0.05, 0.4, [33, 40, 45, 52, 57], 0.8, 1.2)),
-    play(P({ output: 'direct', rbias: 1 }), 3.5, arp(0.05, 0.4, [33, 40, 45, 52, 57], 0.8, 1.2)))],
+  ['07-constant-charge-at-22-megohm-then-the-real-feed-resistor', () => cat(
+    play(P({ output: 'direct', rbias: 22, bias: 75 }), 3.5, arp(0.05, 0.4, [33, 40, 45, 52, 57], 0.8, 1.2)),
+    play(P({ output: 'direct' }), 3.5, arp(0.05, 0.4, [33, 40, 45, 52, 57], 0.8, 1.2)))],
 ];
 
 for (const [name, fn] of demos) {

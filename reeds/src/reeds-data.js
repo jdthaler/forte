@@ -14,14 +14,14 @@ export const KEY_MIN = 21, KEY_MAX = 108; // with the full range open
 export const STEEL = { E: 2.0e11, rho: 7850 };          // spring steel
 export const REED = { h: SLOT_GEOM.h, b: SLOT_GEOM.b }; // tongue thickness and width (all keys)
 // Pickup: the reed reaches ell into its slot; C0 = everything on the comb's
-// node (64 slots, the comb's stray capacitance to the frame, the cable).
-export const PICKUP = { ell: 3e-3, C0: 200e-12 };
+// node (the preamp's 220 and 100 pF, and some 240 pF of the comb itself).
+export const PICKUP = { ell: 3e-3, C0: 560e-12 };
 // The grounded frame above and below the comb (SLOT_GEOM.H = 6 mm from its
 // mid-plane) is also an end stop: a reed swinging that far meets it face-on at
 // |y| = H − h/2 = 5.75 mm.
 export const STOP = { y: SLOT_GEOM.H - SLOT_GEOM.h / 2 };
 // Key velocity 0..1 → hammer speed, up to this (m/s)
-export const HAMMER_VMAX = 2;
+export const HAMMER_VMAX = 4;
 
 // C, dC/dy and d²C/dy² at height y (m) by Catmull–Rom interpolation of a C(y) curve
 // (the model's capCurve: { c, y0, dy, n }).

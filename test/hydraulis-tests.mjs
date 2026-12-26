@@ -90,6 +90,24 @@ test('the water\'s bounce: f_b = (1/2π)√((1/C_h + 1/C_a)/M_w), with C_a = V_a
   const zeta = Math.log(peaks[0] / peaks[1]) / Math.sqrt(4 * Math.PI ** 2 + Math.log(peaks[0] / peaks[1]) ** 2);
   assert.ok(Math.abs(zeta - 0.15) < 0.03, `ζ ${zeta.toFixed(3)}`);
 });
+test('the water\'s inertance: the kinetic energy of the water spreading out under the full bowl, turning round its rim and rising outside, integrated ring by ring (within 1 %); so wider water bounces more slowly, as the Cistern size hint says', () => {
+  const g = 0.055; // m: the cubes the bowl stands on, three digits high (Vitruvius X.8.2; a digit is 18.5 mm)
+  assert.ok(Math.abs(g / 0.0185 - 3) < 0.05);
+  for (const size of [0.4, 1, 2.5]) {
+    const c = M.cistern(size, 700), a = Math.sqrt(c.Ain / Math.PI), N = 4000, Q = 1;
+    let E = 0;
+    for (let i = 0; i < N; i++) { // the bowl's water level falls evenly, so the flow through the ring at r is Q(r/a)², over a height g
+      const r = ((i + 0.5) / N) * a, u = (Q * (r / a) ** 2) / (2 * Math.PI * r * g);
+      E += 0.5 * RHO_W * u * u * (2 * Math.PI * r * g * (a / N));
+    }
+    E += 0.5 * RHO_W * (Q / (2 * Math.PI * a * g)) ** 2 * (2 * Math.PI * a * g * 0.05); // round the rim, over 5 cm
+    const up = c.xRim + c.Vrim / c.Aout; // and up outside, from the rim to the surface
+    E += 0.5 * RHO_W * (Q / c.Aout) ** 2 * (c.Aout * up);
+    near((2 * E) / Q ** 2, c.Mw, 0.01, `${size}: M_w`);
+  }
+  const f = [0.4, 0.7, 1, 1.6, 2.5].map((x) => M.cistern(x, 700).fb);
+  for (let i = 1; i < f.length; i++) assert.ok(f[i] < f[i - 1], f.map((x) => x.toFixed(2)).join(' '));
+});
 test('a bubble breaking away rings at Minnaert\'s frequency, f·R ≈ 3.3 m/s in water at 1 atm', () => {
   for (const R of [0.008, 0.015, 0.022]) assert.ok(Math.abs(M.minnaert(R) * R - 3.3) < 0.1, `${R}: ${M.minnaert(R) * R}`);
 });
@@ -140,6 +158,22 @@ test('every pipe of the compass speaks its note: the open and stopped ranks with
     if (r === 1 && k <= 67) { const a = 0.9 * FS, b = 1.6 * FS; assert.ok(tone(L, 3 * f, a, b) > 3 * tone(L, 2 * f, a, b), `key ${k}: 3f ${tone(L, 3 * f, a, b).toExponential(2)}, 2f ${tone(L, 2 * f, a, b).toExponential(2)}`); }
   }
 });
+test('energy: the sound a pipe sends out carries the power its modes lose by radiating, at one end if it is stopped and at both if it is open (within 5 %): W = 4πr²·p²/ρc at 1.7 m, against σ_rad·M·Q² with σ_rad the mode\'s losses less Kirchhoff\'s at the walls', () => {
+  const rho = 1.2, c = 343, nu = 1.51e-5, gamma = 1.4, Pr = 0.71, r = 1.7, n = 9600;
+  for (const [rank, stops] of [[0, { open: true }], [1, { open: false, stopped: true }]]) for (const k of [60, 72]) {
+    const e = new HydraulisEngine(FS, 1, { still: true });
+    e.setParams(P({ ...stops, noise: 0 })); e.noteOn(k, 0.7);
+    const bL = new Float32Array(128), bR = new Float32Array(128);
+    for (let s = 0; s < 1.2 * FS; s += 128) e.process(bL, bR, 128);
+    const L = new Float64Array(n), R = new Float64Array(n), Q = new Float64Array(n), l = new Float32Array(1), rr = new Float32Array(1);
+    for (let i = 0; i < n; i++) { e.process(l, rr, 1); L[i] = l[0]; R[i] = rr[0]; Q[i] = e.voices()[0].pipes[rank].Q; }
+    e.destroy();
+    const f = keyFreq(k), amp = (x) => (4 / n) * tone(x, f, 0, n), pipe = M.pipeModel(f, rank > 0, P(), M.tuning(f, rank > 0)), m = pipe.modes[0];
+    const wall = (Math.sqrt((2 * Math.PI * m.f * nu) / 2) * (1 + (gamma - 1) / Math.sqrt(Pr))) / (pipe.D / 2); // 1/s
+    const sent = (4 * Math.PI * r * r * (amp(L) ** 2 + amp(R) ** 2)) / 2 / (rho * c), lost = (m.sigma - wall) * pipe.M * amp(Q) ** 2;
+    near(sent, lost, 0.05, `key ${k} rank ${rank}: watts sent against lost`);
+  }
+});
 test('the keyboard\'s tuning: at A = 415 Hz and in ¼-comma meantone (C4 +10.26 ¢) the pipes are cut for the note and sound it (within 1 ¢)', () => {
   for (const [k, o, c] of [[69, { pitch: 415 }, cents(415, 440)], [60, { temperament: 'meantone' }, 10.26]]) {
     const f = keyFreq(k) * 2 ** (c / 1200), packed = M.keyModels(k, P(o));
@@ -166,6 +200,24 @@ test('tired pumpers fall behind four ranks: the wind sags under a chord (below 6
   const tired = mean(windOf(P({ ...all, effort: 0.1 }), chord, 6).between(3, 6)), hard = mean(windOf(P({ ...all, effort: 1 }), chord, 6).between(3, 6));
   assert.ok(tired < 0.65 * 700, `tired: ${tired.toFixed(0)} Pa`);
   assert.ok(hard > 0.75 * 700, `hard: ${hard.toFixed(0)} Pa`);
+});
+test('the pumpers keep the pace the page shows: with the pipes drawing all they give, at least 85 % of its strokes a minute, and never more; and all four ranks hold a four-note chord on the Aquincum preset, as Minárovics\'s rebuilt organ did (1998): above 85 % of full wind on average, never under 65 %', () => {
+  const all = { open: true, stopped: true, low: true, high: true, fullRange: true };
+  for (const effort of [0.25, 0.5, 0.75, 0.9, 1]) {
+    const at = [], w = windOf(P({ ...all, effort }), [40, 43, 48, 52, 55, 59, 62, 67].map((k) => [0, 'on', k, 0.7]), 14, { tap: (e, t) => { if (t >= 4 && at.length === 0) at.push(e.wind().strokes); } });
+    const rate = ((w.strokes - at[0]) / 10) * 30, label = 60 / strokeTimeJS(effort); // two pumps
+    assert.ok(rate > 0.85 * label - 3 && rate < label + 3, `effort ${effort}: ${rate.toFixed(0)} strokes a minute, ${label.toFixed(0)} on the page`); // (3: one stroke of either pump in 10 s)
+  }
+  const aq = PRESETS.find((p) => p.name.startsWith('All four ranks')).p;
+  const p = windOf(P(aq), [55, 59, 62, 67].map((k) => [0, 'on', k, 0.7]), 10).between(2, 10);
+  assert.ok(mean(p) > 0.85 * 700, `mean ${mean(p).toFixed(0)} Pa`);
+  assert.ok(Math.min(...p) > 0.65 * 700, `least ${Math.min(...p).toFixed(0)} Pa`);
+});
+test('tired pumpers, as their preset says: every single note of the compass holds (above 85 % of full wind), and a chord sags under half', () => {
+  const o = P(PRESETS.find((p) => p.name.startsWith('Tired pumpers')).p);
+  const wind = (keys) => mean(windOf(o, keys.map((k) => [0, 'on', k, 0.7]), 10).between(3, 10)) / 700;
+  for (const k of [55, 58, 62, 67, 73, 79]) assert.ok(wind([k]) > 0.85, `${k}: ${wind([k]).toFixed(2)}`);
+  assert.ok(wind([55, 59, 62, 67]) < 0.5, `chord ${wind([55, 59, 62, 67]).toFixed(2)}`);
 });
 test('the rim caps the wind: eager pumpers overfill the bowl, the air bubbles out under its rim, and the wind holds at full (within 5 % on average; a stroke\'s push overshoots it by less than 30 %)', () => {
   const w = windOf(P({ effort: 1 }), [[0, 'on', 67, 0.7]], 6), p = w.between(0.5, 6);
@@ -195,6 +247,14 @@ test('the slide: pushed in over the push time (10 ms at velocity 0.7, twice that
     assert.ok(lens, 'the opening is the lens');
     assert.ok(Math.abs(tIn - want) <= blk, `in after ${(tIn * 1000).toFixed(1)} ms, want ${(want * 1000).toFixed(1)}`);
     assert.ok(Math.abs(tShut - Math.acos((1 + xs) / 2) / w) <= blk, `shut after ${(tShut * 1000).toFixed(1)} ms, want ${(1000 * Math.acos((1 + xs) / 2) / w).toFixed(1)}`);
+  }
+});
+test('a key half way in, as the Slide hint says: every pipe but the open G3 still speaks its note, softer and 5–15 ¢ flat', () => {
+  for (const [r, stops] of [[0, { open: true }], [1, { open: false, stopped: true }]]) for (const k of [56, 60, 67, 74, KEY_HI]) {
+    const f = keyFreq(k), at = (travel) => run(P({ ...stops, travel, noise: 0 }), [[0, 'on', k, 0.7]], 1.6, { still: true }).L;
+    const half = at(0.5), c = cents(freqAt(half, f, 0.9 * FS, 1.6 * FS), f);
+    assert.ok(c < -5 && c > -15, `key ${k} rank ${r}: ${c.toFixed(1)} ¢`);
+    assert.ok(rms(half, 0.9 * FS) < 0.95 * rms(at(1), 0.9 * FS), `key ${k} rank ${r}: no softer`);
   }
 });
 test('a stopcock shut cuts its rank\'s wind: a rank turned off under a held key falls silent, and the pipes draw less', () => {
@@ -268,6 +328,20 @@ test('presets use their own parameters, and each speaks without NaN', () => {
     let pk = 0;
     for (const v of r.L) { assert.ok(Number.isFinite(v), pr.name); pk = Math.max(pk, Math.abs(v)); }
     assert.ok(pk > 0.005, `${pr.name}: ${pk}`);
+  }
+});
+test('the overblown presets overblow on every key of the compass: open pipes near the octave, stopped ones near the twelfth and flat of it, with the note itself 20 dB down', () => {
+  for (const [name, lo, hi] of [['Open pipes overblown', 1.9, 2.02], ['Stopped pipes overblown', 2.7, 2.95]]) {
+    const o = P(PRESETS.find((p) => p.name.startsWith(name)).p);
+    for (let k = KEY_LO; k <= KEY_HI; k++) {
+      const { L } = run({ ...o, noise: 0 }, [[0, 'on', k, 0.7]], 1.4, { still: true }), f = keyFreq(k), a = FS, b = 1.25 * FS;
+      let best = 0, at = 0;
+      for (let m = 1.5; m < 6.5; m += 0.02) { const v = tone(L, f * m, a, b); if (v > best) { best = v; at = m; } }
+      let note = 0;
+      for (let m = 0.92; m < 1.06; m += 0.02) note = Math.max(note, tone(L, f * m, a, b));
+      assert.ok(at > lo && at < hi, `${name}, key ${k}: × ${at.toFixed(2)}`);
+      assert.ok(note < 0.1 * best, `${name}, key ${k}: the note ${(20 * Math.log10(note / best)).toFixed(0)} dB beside it`);
+    }
   }
 });
 test(`MPE: a key's own bend reaches the WebAssembly as far as ±${INSTRUMENT.mpe.bend} semitones: G4's open pipe bent so far sounds there (within 6 ¢), and a bend of 1 changes nothing`, () => {

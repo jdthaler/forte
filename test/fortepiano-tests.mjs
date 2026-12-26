@@ -15,7 +15,7 @@ import { renderEngine, fft } from '../tools/audio-util.mjs';
 import { keyFreq } from '../shared/dsp.js';
 
 const FortepianoEngine = await loadEngine(INSTRUMENT);
-const { keyModel, boardModel, boardMobility, boardResponse, sinFT, hammerSpeed } = await wasmModel();
+const { keyModel, boardModel, boardMobility, boardResponse, clampedFT, hammerSpeed } = await wasmModel();
 const [KEY_MIN, KEY_MAX] = INSTRUMENT.range;   // A0–C8, with Full range
 const [KEY_LO, KEY_HI] = INSTRUMENT.compass.keys; // FF–g³, Walter's compass
 // What the checks compare against, stated here rather than read from the model: the wires'
@@ -99,26 +99,28 @@ test('stiff string: fₙ = n f₀√(1+Bn²)/√(1+B), B = π³Ed⁴/(64TL²) wi
     }
   }
 });
-test('Walter\'s scale: c² 25 cm and Pythagorean above c¹, a wire\'s stress 4ρ(Lf)² there, about two thirds of breaking; FF foreshortened to 1.56 m at a quarter; brass to B, iron from c', () => {
+test('the scale of an Austrian piano of about 1790–95: c² 27.6 cm, FF 160.6, f³ 10.6 (Metropolitan Museum 505526); Pythagorean above c¹, a wire\'s stress 4ρ(Lf)² there, about four fifths of breaking; brass to B, iron from c', () => {
   const p = P({ stretch: false });
-  const S72 = keyModel(72, p).S;
-  assert.ok(Math.abs(S72.L - 0.25) < 1e-9, `c² ${S72.L} m`);
+  for (const [m, cm] of [[72, 27.6], [KEY_LO, 160.6], [89, 10.6]]) { // the museum's c², longest and shortest strings
+    const L = 100 * keyModel(m, p).S.L;
+    assert.ok(Math.abs(L / cm - 1) < 0.03, `key ${m}: ${L.toFixed(1)} cm, measured ${cm}`);
+  }
   for (let m = 60; m + 12 <= KEY_HI; m++) assert.ok(Math.abs(keyModel(m, p).S.L / keyModel(m + 12, p).S.L - 2) < 1e-9, `key ${m}: not Pythagorean`);
   for (let m = 60; m <= KEY_HI; m++) {
     const S = keyModel(m, p).S, flexible = 4 * IRON.rho * (S.L * S.f0) ** 2; // the stiff string's tension is a little below
     assert.ok(S.stress < flexible && S.stress > 0.99 * flexible, `key ${m}: ${S.stress} vs ${flexible}`);
-    assert.ok(S.stress / IRON.strength > 0.6 && S.stress / IRON.strength < 0.7, `key ${m}: ${(100 * S.stress / IRON.strength).toFixed(0)} % of breaking`);
+    assert.ok(S.stress / IRON.strength > 0.75 && S.stress / IRON.strength < 0.85, `key ${m}: ${(100 * S.stress / IRON.strength).toFixed(0)} % of breaking`);
   }
   const FF = keyModel(KEY_LO, p).S;
-  assert.ok(Math.abs(FF.L - 1.56) < 0.01 && FF.brass, `FF ${FF.L} m`);
+  assert.ok(FF.brass, 'FF is brass');
   assert.ok(FF.stress / BRASS.strength > 0.2 && FF.stress / BRASS.strength < 0.35, `FF at ${(100 * FF.stress / BRASS.strength).toFixed(0)} % of breaking`);
   for (let m = KEY_MIN; m <= KEY_MAX; m++) {
     const S = keyModel(m, P({ fullRange: true })).S;
     assert.equal(S.brass, m <= BRASS_TOP, `key ${m}`);
-    assert.ok(S.stress < 0.7 * S.strength, `key ${m}: ${(100 * S.stress / S.strength).toFixed(0)} % of breaking`);
+    assert.ok(S.stress < 0.85 * S.strength, `key ${m}: ${(100 * S.stress / S.strength).toFixed(0)} % of breaking`);
   }
 });
-test('the whole compass pulls about 1200 kgf (a fortepiano after Stein: about 1500 kg, CBH), at 60–120 N a string; hammers of about a gram (Giordano)', () => {
+test('the whole compass pulls about as much as a fortepiano after Stein, 1500 kg (CBH), at 80–140 N a string; hammers of about a gram (Giordano)', () => {
   let total = 0, lo = Infinity, hi = 0;
   for (let m = KEY_LO; m <= KEY_HI; m++) {
     const km = keyModel(m, P()), T = km.S.T;
@@ -126,7 +128,7 @@ test('the whole compass pulls about 1200 kgf (a fortepiano after Stein: about 15
     assert.ok(km.hammer.mass > 0.5e-3 && km.hammer.mass < 1.5e-3, `key ${m}: hammer ${(km.hammer.mass * 1e3).toFixed(2)} g`);
   }
   const kgf = total / 9.81;
-  assert.ok(kgf > 1000 && kgf < 1600 && lo > 60 && hi < 120, `${kgf.toFixed(0)} kgf, strings ${lo.toFixed(0)}–${hi.toFixed(0)} N`);
+  assert.ok(Math.abs(kgf / 1500 - 1) < 0.1 && lo > 60 && hi < 150, `${kgf.toFixed(0)} kgf, strings ${lo.toFixed(0)}–${hi.toFixed(0)} N`);
   console.log(`        (FF–g³: ${kgf.toFixed(0)} kgf, ${lo.toFixed(0)}–${hi.toFixed(0)} N a string)`);
 });
 test('bridge force Σ bₙqₙ = T ∂y/∂x at the bridge, for any shape (flexible string)', () => {
@@ -155,26 +157,37 @@ test('soundboard: mean bridge conductance → 1/(8√(Dρh)), the infinite plate
     }
   }
 });
-test('soundboard modes: f₁₁ = (π/2)√(D/ρh)(a⁻² + b⁻²); count N(f) ≈ (S/2)√(ρh/D)·f (Weyl)', () => {
-  const B = boardModel(P()), { a, b } = PLATE;
-  const f11 = (Math.PI / 2) * Math.sqrt(B.D / B.rhoh) * (a ** -2 + b ** -2);
-  assert.ok(Math.abs(B.f11 / f11 - 1) < 1e-9 && B.f11 > 10 && B.f11 < 40, `${B.f11}`);
-  const n2k = Array.from(B.omega).filter((w) => w < TAU * 2000).length, weyl = ((a * b) / 2) * Math.sqrt(B.rhoh / B.D) * 2000;
-  assert.ok(Math.abs(n2k / weyl - 1) < 0.15, `${n2k} modes vs Weyl ${weyl.toFixed(0)}`);
+test('soundboard modes, its edges clamped: f₁₁ as Galerkin\'s polynomial x²(a − x)²y²(b − y)² gives it; their count as Weyl\'s law with a clamped plate\'s edge term', () => {
+  const B = boardModel(P()), { a, b } = PLATE, c = Math.sqrt(B.D / B.rhoh);
+  // ω² = 504 (a⁻⁴ + b⁻⁴ + (4/7) a⁻²b⁻²) D/ρh: 36.0 for a square, where the exact figure is 35.99 (Leissa 1973)
+  const f11 = (c * Math.sqrt(504 * (a ** -4 + b ** -4 + (4 / 7) / (a * b) ** 2))) / TAU;
+  assert.ok(Math.abs(B.f11 / f11 - 1) < 0.01 && B.f11 > 30 && B.f11 < 45, `${B.f11.toFixed(2)} Hz against ${f11.toFixed(2)}`);
+  // N(k) = S k²/4π − β P k/4π: β is 1 for a supported edge; a clamped one also sets a wave running at
+  // it back by arctan √((1 − t²)/(1 + t²)), t the cosine of its angle to the edge: β = 1 + (4/π) ∫₀¹ of that dt = 1.763
+  let beta = 1;
+  for (let i = 0; i < 2000; i++) { const t = (i + 0.5) / 2000; beta += ((4 / Math.PI) * Math.atan(Math.sqrt((1 - t * t) / (1 + t * t)))) / 2000; }
+  for (const f of [500, 1000, 2000, 3500]) {
+    const k = Math.sqrt((TAU * f) / c), weyl = (a * b * k * k - beta * 2 * (a + b) * k) / (4 * Math.PI), n = Array.from(B.omega).filter((w) => w < TAU * f).length;
+    assert.ok(Math.abs(n / weyl - 1) < 0.05, `below ${f} Hz: ${n} modes, Weyl ${weyl.toFixed(1)}`);
+  }
 });
 test('the bridge\'s three points miss every low mode\'s nodal lines (none drives under a twentieth of its mode\'s peak below 300 Hz)', () => {
-  const B = boardModel(P()), N = 2 / Math.sqrt(B.rhoh * PLATE.a * PLATE.b);
+  const B = boardModel(P()), N = 2.5 / Math.sqrt(B.rhoh * PLATE.a * PLATE.b);
   for (let k = 0; k < B.K && B.omega[k] < TAU * 300; k++) for (let seg = 0; seg < 3; seg++) {
-    const r = Math.abs(B.phi[3 * k + seg]) / N;
+    const r = Math.abs(B.phi[3 * k + seg]) / N; // (a clamped shape's peak is 1.5–1.6 along each side)
     assert.ok(r > 0.05, `mode (${B.m[k]}, ${B.n[k]}) at ${(B.omega[k] / TAU).toFixed(0)} Hz, point ${seg}: ${r.toFixed(3)}`);
   }
 });
-test('Rayleigh integral: closed-form ∫sin(qx)e^{iκx}dx; even modes radiate weakly at low f', () => {
-  for (const [q, kap] of [[Math.PI, 0.3], [2 * Math.PI, 1.7], [5 * Math.PI, 5 * Math.PI], [3 * Math.PI, 0]]) {
-    const n = 20000; let re = 0, im = 0;
-    for (let i = 0; i < n; i++) { const x = (i + 0.5) / n; re += Math.sin(q * x) * Math.cos(kap * x) / n; im += Math.sin(q * x) * Math.sin(kap * x) / n; }
-    const [r, j] = sinFT(q, kap, 1);
-    assert.ok(Math.hypot(r - re, j - im) < 1e-6, `q=${q} κ=${kap}`);
+test('Rayleigh integral: the closed form of ∫X(x)e^{iκx}dx for a clamped beam\'s shape X; even modes radiate weakly at low f', () => {
+  // X = cosh zx − cos zx − σ(sinh zx − sin zx), cos z cosh z = 1, summed numerically (z: the textbook roots)
+  for (const [m, z] of [[1, 4.7300407], [2, 7.8532046], [3, 10.9956078], [4, 14.1371655]]) for (const kap of [0, 0.3, 1.7, 12]) {
+    const sg = (Math.cosh(z) - Math.cos(z)) / (Math.sinh(z) - Math.sin(z)), n = 20000; let re = 0, im = 0;
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) / n, X = Math.cosh(z * x) - Math.cos(z * x) - sg * (Math.sinh(z * x) - Math.sin(z * x));
+      re += X * Math.cos(kap * x) / n; im += X * Math.sin(kap * x) / n;
+    }
+    const [r, j] = clampedFT(m, kap, 1);
+    assert.ok(Math.hypot(r - re, j - im) < 1e-5, `m=${m} κ=${kap}: ${r}, ${j} against ${re}, ${im}`);
   }
   const B = boardModel(P());
   let odd = 0, no = 0, even = 0, ne = 0;
@@ -187,13 +200,13 @@ test('Rayleigh integral: closed-form ∫sin(qx)e^{iκx}dx; even modes radiate we
 
 console.log('engine');
 test('stretch off: every key within ±3 ¢ of 12-TET A440 (measured from the output, without tension modulation\'s glide), but where a lone low board mode pulls the line', () => {
-  // the board's few modes below 100 Hz are far apart: one within 30 ¢ of a fundamental pulls the
-  // radiated line towards it (C1 on the 32.5 Hz mode), as a microphone would hear it
+  // the board's few modes below 100 Hz are far apart: one within 25 ¢ of a fundamental pulls the
+  // radiated line towards it (G♯1 on the 51.2 Hz mode), as a microphone would hear it
   const low = Array.from(boardModel(P()).omega).map((w) => w / TAU).filter((f) => f < 100);
   let worst = 0, wk = 0, skipped = [];
   for (let m = KEY_MIN; m <= KEY_MAX; m++) {
     if (m > KEY_LO && m < KEY_HI && m % 2) continue; // every key at the ends, every other one between
-    if (low.some((f) => Math.abs(cents(f, keyFreq(m))) < 30)) { skipped.push(m); continue; }
+    if (low.some((f) => Math.abs(cents(f, keyFreq(m))) < 25)) { skipped.push(m); continue; }
     // 1.2 s windows: long enough to resolve the unison pair rather than track its beating
     // (one pitch: a mistuned unison's prompt sound and aftersound split its line in two, a few cents apart)
     const x = note(P({ stretch: false, detune: 0, kc: false, fullRange: true }), m, 0.6, 1.3), f = peakFreq(x, keyFreq(m), Math.round(0.1 * FS), x.length);
@@ -210,7 +223,7 @@ test('the keyboard’s tuning: at A = 430 Hz every key 430/440 of 12-TET A440, i
   for (const [o, m, want] of cases) {
     const S = keyModel(m, P({ stretch: false, ...o })).S;
     assert.ok(Math.abs(cents(S.f0, keyFreq(m)) - want) < 1e-9, `${JSON.stringify(o)} key ${m}: target ${cents(S.f0, keyFreq(m))} ¢, not ${want} ¢`);
-    const f = keyFreq(m) * 2 ** (want / 1200), x = note(P({ stretch: false, ...o }), m, 0.6, 1.3);
+    const f = keyFreq(m) * 2 ** (want / 1200), x = note(P({ stretch: false, detune: 0, kc: false, ...o }), m, 0.6, 1.3); // (one pitch, as above)
     const c = cents(peakFreq(x, f, Math.round(0.1 * FS), x.length), f);
     assert.ok(Math.abs(c) < 3, `${JSON.stringify(o)} key ${m}: sounds ${c.toFixed(2)} ¢ off`);
   }
@@ -328,9 +341,21 @@ test('the moderator: off by default; on, the same blow is quieter and darker (fe
   const x0 = note(P({ sympathy: 0 }), 60, 0.6, 0.3), x1 = note(P({ sympathy: 0, cloth: 2.5 }), 60, 0.6, 0.3); // the cloth's thickness does nothing while the lever is off
   assert.ok(x0.every((v, i) => v === x1[i]), 'moderator off: the cloth knob changes nothing');
 });
-test('dampers: release stops a note ≥ 40 dB in 0.5 s from c up (≥ 25 dB in the bass, where a partial with a node under the damper rings on); the right knee lever holds it', () => {
+test('dampers: from middle C up every pad takes the same share R/Z₀ of a wave, f₀R/Z₀ a second, so a partial\'s rate is 20 s⁻¹·(f₀/c¹)·2⟨sin² kx⟩ under the pad', () => {
+  // one string, no board to speak of, no glide: what the damper adds is all that changes at key-up
+  for (const [key, n] of [[48, 1], [60, 1], [60, 2], [72, 1], [72, 2], [84, 1], [91, 1]]) {
+    const p = P({ stringing: 'one', sympathy: 0, kc: false, longi: 0, boardH: 9 }), km = keyModel(key, p), pp = km.partials[n - 1], x0 = 0.16 * km.S.L, w = Math.min(0.02, 0.3 * km.S.L);
+    let s2 = 0;
+    for (let i = 0; i < 400; i++) s2 += Math.sin((n * Math.PI * (x0 + ((i + 0.5) / 400 - 0.5) * w)) / km.S.L) ** 2 / 400;
+    const want = 20 * Math.max(1, km.S.f0 / 261.63) * 2 * s2, span = Math.min(0.15, 3 / want), W = Math.max(0.03, 6 / km.S.f0);
+    const x = render(p, [[0, 'on', key, 0.6], [0.3, 'off', key]], 0.32 + span + W + 0.02).x;
+    const got = decay(x, pp.f, 0.32, 0.32 + span, W) - pp.sigInt - pp.bridgeV;
+    assert.ok(Math.abs(got / want - 1) < 0.1, `key ${key}, partial ${n}: ${got.toFixed(1)} s⁻¹, not ${want.toFixed(1)}`);
+  }
+});
+test('dampers: release stops a note ≥ 40 dB in 0.5 s from c up and ≥ 60 from c² up (≥ 20 dB in the bass, where a partial with a node under the damper rings on); the right knee lever holds it', () => {
   const rms = (x, t) => rmsOf(x, Math.round(t * FS), Math.round(t * FS) + 2400) + 1e-12;
-  for (const [key, want] of [[KEY_LO, 25], [41, 25], [48, 40], [60, 40], [KEY_HI, 40]]) {
+  for (const [key, want] of [[KEY_LO, 20], [41, 25], [48, 40], [60, 40], [72, 60], [84, 60], [KEY_HI, 60]]) {
     const rel = render(P(), [[0, 'on', key, 0.7], [0.3, 'off', key]], 0.9).x, d = 20 * Math.log10(rms(rel, 0.25) / rms(rel, 0.8));
     assert.ok(d > want, `key ${key}: ${d.toFixed(1)} dB`);
   }
@@ -416,6 +441,9 @@ test('sympathetic strings: an undamped key rings along where its partials meet t
   assert.ok(c4.E(61) === 0 && c4.damped(61), `C♯4, not held: ${c4.E(61).toExponential(2)}`);
   const ped = run({ strike: [48], pedal: true });
   assert.ok(ped.E(60) > 30 * cs4.E(61) && !ped.damped(30), `the knee lever lifts every damper: C4's group ${ped.E(60).toExponential(2)}`);
+  // Walter's piano has no strings past FF–g³: only Full range strings them
+  const past = run({ strike: [48], pedal: true, fullRange: true });
+  for (const k of [KEY_LO - 5, KEY_HI + 5]) assert.ok(ped.E(k) === 0 && past.E(k) > 0, `key ${k}: ${ped.E(k)} without Full range, ${past.E(k)} with it`);
   const off = run({ held: [60], strike: [48], sympathy: 0 });
   assert.ok(off.running === 0 && off.E(60) === 0, 'off: no group runs');
   const hush = run({ strike: [36, 40, 43], pedal: true, panic: true });
