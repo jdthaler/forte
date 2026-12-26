@@ -3,10 +3,8 @@
 ### Forte (minor)
 - **Pages open on their main controls.** An instrument page shows what a player works by hand on the
   real instrument (the Tonewheel Organ's drawbars, percussion, vibrato and Leslie, the Harpsichord's
-  stops) and the few settings that are its own physics. One button, All controls, brings back every
-  group, and the browser remembers it. It replaces the switch each group had.
-- **One of each above the keys:** Volume is only by the keys, and the computer keys' Velocity only
-  under All controls.
+  stops) and the few settings that are its own physics. This replaces the switch each group had.
+- **One of each:** the Volume and the computer keys' Velocity are each in one place.
 - **One pedal button.** Hold Sustain as before, or tap it to keep it down until the next tap. Latch
   is gone.
 - **No Start audio button.** The first key starts the sound, as it always could. The button shows

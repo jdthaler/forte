@@ -48,7 +48,8 @@ export const INSTRUMENT = {
   aftertouch: 'the swell pedal: the newest note’s press opens it the rest of the way', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: { of: 'newest', at: (x, P) => ({ expression: P.expression + (1 - P.expression) * x }) } }, // what those come to on a control, for its mark (shared/moves.js)
   console: CONSOLE,                       // the drawbars and switches as plugin parameters
-  main: ['drive'], // the controls its page opens on (shared/layout.js), after its console
+  main: ['drive'], // Minimal's controls, which its page opens on (shared/layout.js), after its console
+  basic: ['percLevel', 'balance', 'micSpread', 'leakage'], // those Basic adds
   faders: ['drawbar1', 'drawbar3', 'drawbar4', 'drive', 'expression'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/organ), built as WebAssembly; it takes all
   // of P, the console included

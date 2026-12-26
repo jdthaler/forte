@@ -31,7 +31,8 @@ export const INSTRUMENT = {
   aftertouch: 'presses the string harder onto the wheel', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ force: P.force * (1 + 0.4 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the key lifts the string off the wheel: 60 ms for a slow lift, the tone thinning as it goes, 4 ms for a fast one', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['speed', 'treadle', 'force', 'beta', 'mus'], // the controls its page opens on (shared/layout.js)
+  main: ['speed', 'treadle', 'force', 'beta', 'mus'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['mud', 'memory', 'losses', 'mobility', 'boardEta', 'damper'], // those Basic adds
   faders: ['force', 'treadle', 'grain', 'beta', 'speed'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/bowed), built as WebAssembly
   wasm: { name: 'OrganistaWasmEngine', module: new URL('./bowed-wasm.js', import.meta.url).href, binary: new URL('../wasm/bowed.wasm', import.meta.url).href },

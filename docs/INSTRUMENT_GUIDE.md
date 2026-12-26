@@ -170,7 +170,8 @@ export const INSTRUMENT = {
                                         // { of: 'hardest' | 'newest', at: (x, P) => … } when one finger's is every note's
   controllers: { 67: 'unaCorda' },      // other MIDI controllers → parameters (a toggle is on at 64);
                                         // { param, values: [a, b] } picks b from 64 up, { param, toggle: [a, b] } flips on each press
-  main: ['material', 'taper', 'strike', 'hardness', 'listen'], // the controls the page opens on, in this order; More controls shows the rest
+  main: ['material', 'taper', 'strike', 'hardness', 'listen'], // Minimal's controls, which the page opens on, in this order, after the volume
+  basic: ['bc', 'eta', 'mass', 'release'], // the next few, which Basic adds; Advanced has every one
   faders: ['hardness', 'mass', 'listen', 'strikeAngle', 'strike'], // a Seaboard RISE's faders 1–3 (CC 107, 109, 111), then
                                         // its XY pad's X and Y (113, 114): five controls a player moves (shared/midi.js FADERS)
   console: { groups, defaults, get },   // state the page keeps beside its groups (the organ's drawbars): plugin parameters too
@@ -201,14 +202,19 @@ parameters back to that state (the organ's nine drawbars to one array). The plug
 after the groups' parameters and every preset sets all of them. A CC64 `toggle` controller on
 an instrument with no Space mode is played by the plugin window's Space bar.
 
-`main` is what a new player sees: the page opens on these controls alone, and one button, *All
-controls*, brings the rest, in their groups. First what a player works by hand on the real
-instrument, however many that is (the organ's drawbars, percussion, vibrato and Leslie, which its
-page marks itself with `data-main`; the harpsichord's stops), then the few settings that are this
-instrument's own physics. Four to seven is usual. Leave out what every instrument has (Output,
-Tuning, Expression) and what is above the keys (`strip`); a control with a `showIf` shows while it
-applies, and one with a `mainIf` is among these only while that holds (the Ribbon Piano's Roll angle,
-once a ribbon is chosen). `test/site-tests.mjs` checks the ids.
+`main` and `basic` are what the page shows on **Minimal** and **Basic**; **Advanced** has every
+control, in its groups. Minimal is what a new player sees: the volume, which is always first, and
+`main`, on a desktop about one row. First what a player works by hand on the real instrument, however
+many that is (the organ's drawbars, percussion, vibrato and Leslie, which its page marks itself with
+`data-main`; the harpsichord's stops), then the few settings that are this instrument's own physics
+and most change its sound: with the volume, six sliders or menus fill the row. `basic` is the next
+few, about another row, chosen the same way, never one that is in `main` already; when one of them
+brings out others (`showIf`: a Mixture's divider, a theory's own numbers), list those too. Leave out what every
+instrument has (Output, Tuning, Expression) and what is above the keys (`strip`); a control with a
+`showIf` shows while it applies, and one with a `mainIf` is on Minimal and Basic only while that holds (the Ribbon
+Piano's Roll angle, once a ribbon is chosen). Controls with a `face` stand together beside the row,
+under their group's name, and so do the sliders of a group marked `bank: true` (a manual of the
+Telharmonium's stops). `test/site-tests.mjs` checks the ids and how many there are.
 
 The `faders` are five controls worth moving while playing, the first three on a controller's
 faders and the last two on its XY pad (sliders, so the pad sweeps them; Y is the mod wheel's
@@ -401,13 +407,13 @@ The page's strip is smaller: only what matters mid-phrase, marked
 above the keys. That is a pedal or what stands in for one (the piano's una
 corda, the clavier's mute, the viola organista's lifted dampers, the kalimba's
 and steel pan's let-ring);
-`test/site-tests.mjs` allows three at most with `volume`, which is marked so too and
-goes to the middle of the controls' bar. Every other
+`test/site-tests.mjs` allows two at most, and not `volume`, which is the first of
+the controls. Every other
 control stays in its group in the Controls panel, which is never far from the
 keys, and a strip control stays there too: `shared/layout.js` leaves a twin of
 it in its group (ids ending `-panel`), and the two move together, whichever is
 moved, and whatever the page sets (presets, Reset, MIDI). The page never sees
-the twin. Volume has none, and `velocity` (the computer keys') is only in the
+the twin. `velocity` (the computer keys') is only in the
 panel's Velocity group. The pedal
 button has a twin as well, in the group with the dampers or pedals, else the
 keys. Held, the pedal is down while a finger is on it; tapped, it stays down
@@ -532,25 +538,25 @@ changing one:
 - **The views and the Controls panel**, one above the other, each headed
   by a bar. The views' bar ends in a chevron that folds them away, and has a toggle for
   each view, named by its `data-view` (or its `<h2>`); a tap on a toggle turns that view on or off, and the page
-  remembers which are on. The controls' bar has the presets at its left, Volume in its middle
-  and one button at its right, **More controls**:
-  off, as every page opens, the panel holds the descriptor's `main` controls,
-  moved out of their groups into one panel (`.forte-main`; six or more sliders of one
-  group stay together under its name, and what the page marks `data-main` itself
-  comes first); on, every group (each `details.group`) with
-  everything in its place, and the button says *Fewer controls*. The handle between the
-  panels does the same by dragging: up past the main controls it brings every control, and
-  all the way down it hides them (the button then says *Show controls*). On a phone the
-  bar's button scrolls to the controls and back, and More controls ends the main ones.
-  The browser remembers it for every page (`forte/controls/v1`), and a tour step's controls join the main ones while it
+  remembers which are on. The controls' bar has the presets at its left and at its right
+  **Minimal | Basic | Advanced** (`.forte-levels`; on a phone held upright, over the controls
+  instead) and a chevron that hides the controls. On Minimal, as every page opens, the panel
+  holds the volume and the descriptor's `main` controls, moved out of their groups into one panel
+  (`.forte-main`: the sliders and menus, then what is drawn as the instrument has it; what the
+  page marks `data-main` itself comes first); on Basic, its `basic` ones too; on Advanced, every
+  group (each `details.group`) with everything in its place. The first two take the height they
+  need. The handle between the panels goes from one to the next as it is dragged up, then shares
+  the height, and all the way down it hides the controls. On a phone the chevron scrolls to the
+  controls and back. The browser remembers the choice for every page (`forte/controls/v2`), and a
+  tour step's controls join Minimal's and Basic's while it
   shows them. Other code can add
   its own tools to either bar: `barTools('views')` or
   `barTools('controls')` from `layout.js` is the element to append to.
 - **What every instrument has alike.** The page's Presets menu (`.preset-row`),
-  with the menu of its kinds before it (`preset-menus.js`), sits at the left of the controls' bar, Volume in its middle, its Reset hidden (the menu gains
+  with the menu of its kinds before it (`preset-menus.js`), sits at the left of the controls' bar, its Reset hidden (the menu gains
   "Default settings", which presses the page's `#reset`, and its blank says
-  "Custom configuration"). `placeShared` keeps the groups every instrument has last
-  in the panel, in one order: Output, Velocity (which it builds: the `velocity`
+  "Custom configuration"). `placeShared` keeps the groups every instrument has in one
+  place in the panel: Output first, its volume at the top, and last Velocity (which it builds: the `velocity`
   parameter, the computer keys', moved from its group, and with Web MIDI the MIDI
   keys' velocity curve, `midi.js` `touchControl`) and Tuning.
 - **The MIDI panel** (`.forte-midi`, `midi-panel.js`), in the footer, only

@@ -30,7 +30,8 @@ export const INSTRUMENT = {
   aftertouch: 'more beam current', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ current: P.current + (1 - P.current) * x }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the RF is ramped down: a slow lift lets the cavity ring on, a fast one stops it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['current', 'qext', 'beta', 'cells', 'temp'], // the controls its page opens on (shared/layout.js)
+  main: ['current', 'qext', 'beta', 'cells', 'temp'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['bunch', 'offset', 'betag', 'qhom', 'release', 'quench'], // those Basic adds
   faders: ['bunch', 'spacing', 'lorentz', 'current', 'offset'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/cavity), built as WebAssembly
   wasm: { name: 'CavityBellsWasmEngine', module: new URL('./cavity-wasm.js', import.meta.url).href, binary: new URL('../wasm/cavity.wasm', import.meta.url).href },

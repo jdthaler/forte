@@ -34,7 +34,8 @@ export const INSTRUMENT = {
   aftertouch: 'its beam’s brightness: up to twice as bright', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   glide: 'its binary orbit toward us or away: a Doppler shift of a few cents', // what a note's own bend does
   lift: 'a slow lift fades the pulse train out before the pulsar switches off; a fast one cuts it, the dispersed tail too', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['dedisp', 'alpha', 'sightline', 'jitter', 'freq'], // the controls its page opens on (shared/layout.js)
+  main: ['dedisp', 'alpha', 'sightline', 'jitter', 'freq'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['core', 'height', 'scatter', 'bandwidth', 'channels'], // those Basic adds
   faders: ['alpha', 'sightline', 'jitter', 'freq', 'dm'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/pulsars), built as WebAssembly
   wasm: { name: 'PulsarsWasmEngine', module: new URL('./pulsars-wasm.js', import.meta.url).href, binary: new URL('../wasm/pulsars.wasm', import.meta.url).href },

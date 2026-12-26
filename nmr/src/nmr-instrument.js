@@ -34,7 +34,8 @@ export const INSTRUMENT = {
   mpe: { bend: 48, slide: true },
   aftertouch: 'the spins held: a firm press shims out the spread, bringing the note back', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how the receiver closes: a slow lift fades the echoes out, a fast one cuts them', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['sample', 'profile', 'shim', 't2', 'flip', 'spacing'], // the controls its page opens on (shared/layout.js)
+  main: ['sample', 'profile', 'shim', 't2', 'flip', 'spacing'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['t1', 'acquire', 'channels', 'noise'], // those Basic adds
   faders: ['flip', 't2', 'noise', 'spacing', 'shim'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/nmr), built as WebAssembly
   wasm: { name: 'NmrWasmEngine', module: new URL('./nmr-wasm.js', import.meta.url).href, binary: new URL('../wasm/nmr.wasm', import.meta.url).href },

@@ -13,19 +13,21 @@
 // Config: the instrument's descriptor (<slug>/src/<slug>-instrument.js: id, groups, presets, keep,
 // range, space, modWheel, wasm, noteData, chain), spread in, plus the page's own:
 //   id            instrument slug (its settings are kept in localStorage as forte/<id>/params/v1)
-//   groups        parameter groups: [{ title, open?, empty?, params: [{ id, label, min, max, def, step?, log?,
+//   groups        parameter groups: [{ title, open?, empty?, bank?, params: [{ id, label, min, max, def, step?, log?,
 //                 fmt?(v, P?), hint?, type?: 'select' | 'checkbox', options?: [[value, name]…], showIf?(P),
 //                 mainIf?(P), perform?, strip?, stops? }] }]   perform: true marks a control you'd play with (the plugins'
 //                 window shows those first); strip: true puts it in the page's strip right above the
-//                 keys, which keeps to the few that matter mid-phrase (volume, the computer keys'
-//                 velocity, a pedal): the rest stay in the Controls panel, in their groups; empty: what
-//                 the group says while showIf hides every one of its controls; stops: true (or stops(P), the
-//                 values the settings allow) on a slider that picks one of a few values clicks it into each,
-//                 on a scale that marks them
-//   main          ids of the controls the page opens on, in order: those of the real instrument (its stops,
-//                 levers, pedals), then the few that most change its physics; the bar's More controls has the
-//                 rest. As many as it takes; a control surface (the organ's drawbars) is always among them.
-//                 One with a mainIf(P) is among them only while that holds, and under More controls always
+//                 keys, which keeps to the few that matter mid-phrase (a pedal, a mute): the rest stay in the
+//                 Controls panel, in their groups; empty: what the group says while showIf hides every one of its
+//                 controls; bank: true, a row of like sliders (a manual's stops), which stand together in Minimal
+//                 and Basic too; stops: true (or stops(P), the values the settings allow) on a slider that picks
+//                 one of a few values clicks it into each, on a scale that marks them
+//   main          ids of Minimal's controls, which the page opens on, in order: those of the real instrument (its
+//                 stops, levers, pedals), then the few that most change its physics. With the volume, which is always
+//                 the first, and a control surface (the organ's drawbars), about one row on a desktop.
+//                 One with a mainIf(P) is among them only while that holds, and in Advanced always
+//   basic         ids of the controls Basic adds to those, in order: the next few, about another row. Advanced
+//                 has every control
 //   presets       [{ name, p: { …overrides }, group?, pedal? }]   (group: its heading in the menu, where there are
 //                 many; pedal: true, played with the pedal down: choosing it presses Sustain and the next one lets
 //                 it go; and your own, and links: shared/user-presets.js)
@@ -552,6 +554,7 @@ export function createShell(cfg) {
     det.className = 'group'; det.open = g.open !== false;
     det.innerHTML = `<summary>${g.title}</summary>`;
     if (g.id) det.dataset.group = g.id;
+    if (g.bank) det.dataset.bank = '';
     // faces first, side by side, then the rest (the page's order, not the parameters')
     for (const p of [...g.params].sort((a, b) => !!faceOf(b) - !!faceOf(a))) {
       if (EXPRESSION_IDS.includes(p.id) && !responds(cfg, p.id)) continue; // a switch for what this instrument doesn't answer to (yet)
@@ -607,8 +610,8 @@ export function createShell(cfg) {
     groupNotes.push([none, g.params.map((p) => p.id)]);
     $('#groups').appendChild(det);
   }
-  // the controls the page opens on (shared/layout.js shows them, in this order, until More controls)
-  cfg.main?.forEach((id, i) => { const c = controls.get(id); if (c) c.wrap.dataset.main = i; });
+  // Minimal's controls, the volume first, and those Basic adds (shared/layout.js shows them, in this order)
+  for (const [which, ids] of [['main', ['volume', ...(cfg.main ?? [])]], ['basic', cfg.basic ?? []]]) ids.forEach((id, i) => { const c = controls.get(id); if (c) c.wrap.dataset[which] = i; });
   pageMoves(moves); // what the faders and MPE move, for the MIDI panel (shared/midi-panel.js, shared/rise.js)
   // one just chosen (or let go): the notes held let go of what the engine had of it
   document.addEventListener('forte-moves', (e) => { if (e.detail && moves.takes(e.detail)) notes.settle(e.detail); });

@@ -30,7 +30,8 @@ export const INSTRUMENT = {
   aftertouch: 'the tangent presses harder: the pitch rises', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ press: P.press + 12 * x }), glide: (s, P) => ({ press: P.press + 12 * Math.min(1, Math.max(0, s / 12)) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the tangent leaves the string: a fast lift pulls it off sharply, with its thwack; a slow one eases it off', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['pickup', 'soft', 'medium', 'treble', 'brilliant', 'gap', 'mute'], // the controls its page opens on (shared/layout.js)
+  main: ['pickup', 'soft', 'medium', 'treble', 'brilliant', 'gap', 'mute'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['muteX', 'press', 't60', 'gain', 'xUpper'], // those Basic adds
   faders: ['mute', 'press', 'hf', 'xUpper', 'gain'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/clavier), built as WebAssembly
   wasm: { name: 'ClavierWasmEngine', module: new URL('./clavier-wasm.js', import.meta.url).href, binary: new URL('../wasm/clavier.wasm', import.meta.url).href },

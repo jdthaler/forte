@@ -36,7 +36,8 @@ export const INSTRUMENT = {
   aftertouch: 'more heat in each pulse', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ energy: P.energy * (1 + x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'a slow lift fades the pulses out, the heater firing ever weaker; a fast one cuts the crystal’s cooling tail short', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['tbase', 'periodA4', 'energy', 'side', 'clamp', 'bias'], // the controls its page opens on (shared/layout.js)
+  main: ['tbase', 'periodA4', 'energy', 'side', 'bias'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['clamp', 't0', 'wire', 'gain'], // those Basic adds
   faders: ['energy', 'periodA4', 'bias', 'clamp', 'tbase'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/cuore), built as WebAssembly
   wasm: { name: 'CuoreWasmEngine', module: new URL('./cuore-wasm.js', import.meta.url).href, binary: new URL('../wasm/cuore.wasm', import.meta.url).href },

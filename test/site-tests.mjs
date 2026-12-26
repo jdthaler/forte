@@ -773,22 +773,26 @@ for (const i of ready) {
     assert.ok(perform.some((p) => p.id === 'volume'), 'volume');
     for (const p of perform) assert.equal(p.perform, true, p.id);
   });
-  // the page's strip above the keys keeps to what matters mid-phrase: volume, the computer keys'
-  // velocity, a pedal
-  test(`${i.name}: the strip above the keys (strip: true) is volume and at most two more, all performance controls`, () => {
+  // the page's strip above the keys keeps to what matters mid-phrase: the computer keys' velocity, a
+  // pedal. The volume is with the controls, the first of them
+  test(`${i.name}: the strip above the keys (strip: true) is at most two controls, all performance controls, and not the volume`, () => {
     const strip = mod.GROUPS.flatMap((g) => g.params).filter((p) => p.strip);
-    assert.ok(strip.some((p) => p.id === 'volume'), 'volume');
-    assert.ok(strip.length <= 3, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
+    assert.ok(!strip.some((p) => p.id === 'volume'), 'volume');
+    assert.ok(strip.length <= 2, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
   });
-  // the controls the page opens on (shared/layout.js): what is on the real instrument (the Telharmonium’s
-  // switchboard is the most), then its own physics
-  test(`${i.name}: main names the controls its page opens on, each once, none every instrument has or already above the keys`, () => {
+  // how many controls the page shows (shared/layout.js): Minimal, which it opens on, about a row of them (what is on
+  // the real instrument, then its own physics); Basic, the next few, about another row
+  test(`${i.name}: main names Minimal's controls, a row of them, and basic those Basic adds, each once, none every instrument has or already above the keys`, () => {
     const all = new Map(mod.GROUPS.flatMap((g) => g.params.map((p) => [p.id, { ...p, group: g.title }])));
-    const main = INSTRUMENT.main ?? [];
-    assert.ok(main.length >= 1 && main.length <= 18, `${main.length} main controls`);
-    assert.equal(new Set(main).size, main.length, 'one is there twice');
-    for (const id of main) {
+    const { main = [], basic = [] } = INSTRUMENT, bank = new Set(mod.GROUPS.filter((g) => g.bank).flatMap((g) => g.params.map((p) => p.id)));
+    // as the page opens, and drawn as sliders and menus do (six fit a row beside the volume at 1440 px): not
+    // those drawn as the instrument has them, which stand together, nor a bank
+    const row = (ids) => ids.filter((id) => { const p = all.get(id); return !p?.face && !bank.has(id) && (!p?.showIf || p.showIf(mod.DEFAULTS)); }).length;
+    assert.ok(main.length >= 1 && row(main) <= 5, `${row(main)} sliders and menus in Minimal's row, with the volume`);
+    assert.ok(basic.length >= 1 && row(basic) >= 1 && row([...main, ...basic]) <= 11, `${row([...main, ...basic])} sliders and menus in Basic's two rows, with the volume`);
+    assert.equal(new Set([...main, ...basic]).size, main.length + basic.length, 'one is there twice');
+    for (const id of [...main, ...basic]) {
       const p = all.get(id);
       assert.ok(p, `${id} is not a control`);
       assert.ok(!p.strip, `${id} is above the keys already`);

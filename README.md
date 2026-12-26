@@ -129,7 +129,7 @@ the sound.
 Safari, and every browser on iPhone or iPad, has no Web MIDI, so the button
 is hidden there),
 including velocity (with a Soft, Normal or Hard curve, in the Velocity
-group under More controls), the sustain,
+group, with the controls on Advanced), the sustain,
 sostenuto and soft pedals, aftertouch and, where it means something, the
 mod wheel and pitch bend. A sustain pedal that sends how far down it is can
 be half pressed on the pianos, electric pianos, bars, tubes and cimbalom: the
@@ -468,25 +468,28 @@ computer keyboard a few more than a MIDI keyboard.
 Each instrument page reads top to bottom. At the top, the instrument's
 name opens the menu of every instrument (and Forte's home page), next to
 **How it works**. In the middle are the views, pictures
-of the physics as it plays, and below them the instrument's main controls:
-what a player works by hand on the real one (an organ's drawbars, a
-harpsichord's stops) and the few settings that are its own physics. **More
-controls**, at the right of their bar (on a phone, after the last of them),
-brings every other one, in groups, and the browser remembers it. At the left of
+of the physics as it plays, and below them the controls. **Minimal**,
+**Basic** and **Advanced**, at the right of their bar (on a phone held
+upright, over the controls), choose how many. Minimal, as a page opens, is
+the **Volume** and about a row of what matters most: what a player works by
+hand on the real instrument (an organ's drawbars, a harpsichord's stops)
+and the few settings that are its own physics. Basic adds the next few, about
+another row, and Advanced has every one, in groups. The browser remembers
+which for every instrument. At the left of
 the same bar are the **Presets**, in two menus: the first chooses a kind (*Start
 here*, eight to begin with; the headings the rest are under; your own) and
 opens its presets in the second (on a phone held upright, one menu, whose headings
-fold). The **Volume** is in its middle. Both are always in sight. The views' bar turns each view on or off; the main views are on at first, and
+fold). The views' bar turns each view on or off; the main views are on at first, and
 the page remembers your choice. On most instruments you can play with the pictures too: a view
 with a hand beside its title can be changed where it is drawn. Drag a white
 ring (where the hammer strikes, how far off the pickup sits, how the star
 is tilted) and its control moves with it, tap a figure, a level or a theory
 to choose it, or press a drawn note, a pan's or a pipe, to play it; a
 double click on a ring puts its control back. The hand says what a view
-offers. Drag the handle on the controls' bar to share the height between the
-views and every control: up past the main ones for more of them, all the way
-down to hide them. The chevron at the end of the views' bar folds the views
-away. What you reach for mid-phrase (a pedal, or what stands in for one) sits in
+offers. Drag the handle on the controls' bar up for Basic and then
+Advanced, and further to share the height between the views and the
+controls; all the way down hides them. The chevron at the end of each bar
+folds the views, or the controls, away. What you reach for mid-phrase (a pedal, or what stands in for one) sits in
 the keyboard's own bar, right above the keys, with its name and its value.
 Explanations wait behind ⓘ buttons: each opens in a small window over the
 page, one at a time, and stays while you play and move what it explains, until
@@ -494,8 +497,8 @@ you close it (✕, Escape or the same ⓘ) or press somewhere else. The button a
 folds the keys away when a MIDI keyboard is doing the playing (the computer
 keys still play), and brings them back.
 
-Last among the groups under **More controls** comes what every instrument has:
-Output (the room and the venue), **Velocity** (the computer keys' velocity, and
+On **Advanced** come also the groups every instrument has: first Output (the
+volume, the room and the venue), and last **Velocity** (the computer keys' velocity, and
 with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
 instrument shares) and Tuning.
 
@@ -511,7 +514,7 @@ these settings* makes a link that opens the page playing them, to send
 to someone. *Your presets and files…* lists yours, and saves them to a
 file or opens one.
 
-**Tuning**, under More controls, is the same on every instrument: the
+**Tuning**, with the controls on Advanced, is the same on every instrument: the
 **pitch** standard (A = 440 Hz, or 415 for baroque pitch, 392, 422.5, 430,
 435, 442, 443 or 466), the **temperament** (equal, ¼- and ⅙-comma
 meantone, Werckmeister III, Kirnberger III, Vallotti, Young, Pythagorean

@@ -52,8 +52,8 @@ body[data-theme] .forte-about { font: 500 15px/1 var(--serif); color: var(--btn-
 body[data-theme] > header button { font-size: 15px; border-radius: 5px; }
 body[data-theme] .forte-load { border-color: #a67d38; background: rgb(0 0 0 / 0.25); font-size: 14.5px; border-radius: 6px; }
 body[data-theme] :is(.forte-readouts, #latency) { border-color: #6b4d20; }
-body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-fold) { border-radius: 5px; color: var(--btn-ink); }
-body[data-theme] :is(.forte-more, .forte-more-below) { font-size: 14.5px; font-weight: 500; }
+body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-levels button, .forte-fold) { border-radius: 5px; color: var(--btn-ink); }
+body[data-theme] .forte-levels button { font-size: 14.5px; font-weight: 500; }
 body[data-theme] .forte-info { color: #dcc08a; }
 body[data-theme] .param[data-face]:not([data-face=lever]) .forte-info { background: #2a180d; }
 body[data-theme] .forte-split::before { background: #a67d38; }

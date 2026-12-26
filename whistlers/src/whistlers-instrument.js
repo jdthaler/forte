@@ -36,7 +36,8 @@ export const INSTRUMENT = {
   aftertouch: 'more chorus', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ chorus: P.chorus + 30 * x }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'a slow lift lets the whistler fade slowly; a fast one sends an echo hopping back from the other hemisphere', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['sferic', 'density', 'ducts', 'echo', 'chorus'], // the controls its page opens on (shared/layout.js)
+  main: ['sferic', 'density', 'ducts', 'echo', 'chorus'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['plasmapause', 'spread', 'receiver', 'travel', 'element', 'distance', 'release'], // those Basic adds
   faders: ['ducts', 'echo', 'density', 'sferic', 'chorus'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/whistlers), built as WebAssembly
   wasm: { name: 'WhistlersWasmEngine', module: new URL('./whistlers-wasm.js', import.meta.url).href, binary: new URL('../wasm/whistlers.wasm', import.meta.url).href },

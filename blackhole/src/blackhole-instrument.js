@@ -35,7 +35,8 @@ export const INSTRUMENT = {
   lift: 'a fast lift sets off a second, smaller merger: a black hole of half the mass rings down an octave up', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   midiVelocity: (v) => v ** 1.5,              // MIDI velocity / 127 → the engine's
   keyVelocity: 1,                             // the velocity the computer keys play (no velocity parameter)
-  main: ['spinU', 'massRatio', 'inclination', 'inspiral'], // the controls its page opens on (shared/layout.js)
+  main: ['spinU', 'massRatio', 'inclination', 'inspiral'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['inspiralOct', 'overtones', 't0', 'retrograde', 'tone', 'stereo'], // those Basic adds
   faders: ['massRatio', 'inclination', 'overtones', 'tone', 'spinU'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine, in C++ (native/instruments/blackhole), built as WebAssembly: it builds each key's
   // voice (its modes, and chirp) from the QNM table and the parameters as the note starts
