@@ -9,12 +9,13 @@ import { wasmEngine, nativeParams, nativeValue, scratch } from '../../shared/was
 const BUILD = { id: 'breitwigner', name: 'BreitWignerWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/breitwigner.wasm', import.meta.url).href };
 
 // The C++ engine's messages (breitwigner-engine.h) into the page's: 'frame', every state ringing
-// now: its key, |ψ| (1: made at full velocity), and its frequency and full width in the lab (Hz).
+// now: its key, whether it is the key's heavier state, |ψ| (1: made at full velocity), and its
+// frequency and full width in the lab (Hz).
 // The engine sends a frame as several messages, each saying how many states are still to come.
 function views(m, at) {
   if (m.type !== 0) return null;
   const v = m.values, states = (at.frame ??= []);
-  for (let i = 0; i + 3 < v.length; i += 4) states.push({ key: v[i], amp: v[i + 1], f: v[i + 2], fwhm: v[i + 3] });
+  for (let i = 0; i + 3 < v.length; i += 4) states.push({ key: v[i] & 127, heavy: v[i] > 127, amp: v[i + 1], f: v[i + 2], fwhm: v[i + 3] });
   if (m.key > 0) return null;
   at.frame = null;
   return { type: 'frame', states };
@@ -30,6 +31,7 @@ export async function wasmModel() {
   const read = (at, n) => Array.from(new Float64Array(x.memory.buffer, at, n));
   return {
     REF_KEY: x.breitwigner_constant(0), SHARE_MAX: x.breitwigner_constant(1), BOOST_SEMITONES: x.breitwigner_constant(2),
+    HEAVY_MASS: x.breitwigner_constant(3), HEAVY_SHARE: x.breitwigner_constant(4), HEAVY_AMP: x.breitwigner_constant(5), // the heavier state's, over the note's
     // a key's state at rest: its mass (Hz), its own Γ/M, full width (Hz) and lifetime (s), and its
     // width and lifetime with the key-up channel open
     key(key, P) {
@@ -51,6 +53,8 @@ export async function wasmModel() {
     line: (f, f0, fwhm) => x.breitwigner_line(f, f0, fwhm),
     // what a source of 1 a second makes from nothing in a time t (s), in a state of full width fwhm (Hz)
     formed: (t, fwhm) => x.breitwigner_formed(t, fwhm),
+    // … and in a state the source is not tuned to, off (Hz) above it: { re, im }, over the source as it is by then
+    formedOff(t, fwhm, off) { x.breitwigner_formed_off(t, fwhm, off, s.at); const [re, im] = read(s.at, 2); return { re, im }; },
     // the power spectrum of what is heard, made at once (formation 0) or by a source formation s long
     heard: (f, f0, fwhm, formation = 0) => x.breitwigner_heard(f, f0, fwhm, formation),
   };

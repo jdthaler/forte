@@ -47,6 +47,13 @@ double formed(double t, double fwhm) {
   return a * t > 1e-9 ? -fd::expm1(-a * t) / a : t; // (to first order in at below)
 }
 
+Off formedOff(double t, double fwhm, double off) {
+  const double a = TAU / 2 * fwhm, b = TAU * off, r = fd::exp(-a * t), d = a * a + b * b;
+  if (!(d * t * t > 1e-18)) return {t, 0};
+  const double re = 1 - r * fd::cos(b * t), im = -r * fd::sin(b * t); // the top, over a − ib
+  return {(re * a - im * b) / d, (re * b + im * a) / d};
+}
+
 namespace {
 struct C { double re, im; };
 C div(C x, C y) { const double d = y.re * y.re + y.im * y.im; return {(x.re * y.re + x.im * y.im) / d, (x.im * y.re - x.re * y.im) / d}; }
