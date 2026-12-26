@@ -11,7 +11,7 @@ export const GROUPS = [
   {
     title: 'Resonator',
     params: [
-      { id: 'drive', label: 'Drive (coil current)', perform: true, strip: true, min: 0, max: 1, def: 0.6, step: 0.01, fmt: (v) => `${(v * 1000).toFixed(0)} mA`,
+      { id: 'drive', label: 'Drive (coil current)', perform: true, min: 0, max: 1, def: 0.6, step: 0.01, fmt: (v) => `${(v * 1000).toFixed(0)} mA`,
         hint: 'The amplifier’s signal current through each coil, for a key played at full velocity. The string swells until the coil puts in what the string loses, so more current is louder; velocity and pressing harder on a held key add to it. The coil can’t follow a strong, fast current, so the top octave gains little.' },
       { id: 'attack', label: 'Swell time', perform: true, min: 0.01, max: 5, def: 0.3, log: true, fmt: (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(1)} s`),
         hint: 'How long the drive takes to rise to full. The string’s own build-up comes on top: a bass string barely loses energy, so it takes seconds to swell, a treble one a fraction of a second.' },

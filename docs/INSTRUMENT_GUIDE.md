@@ -402,29 +402,26 @@ materials, losses), its voicing (felt hardness) and `room` are set once,
 so they stay in the Controls panel. The same flag fills the row above the
 plugin window's keyboard.
 
-The page's strip is smaller: only what matters mid-phrase, marked
-`strip: true` as well, and small enough to sit in the keyboard bar, right
-above the keys. That is a pedal or what stands in for one (the piano's una
+The page's strip, in the keyboard bar right above the keys, has only pedals and
+what stands in for one, marked `strip: true` as well: the piano's una
 corda, the clavier's mute, the viola organista's lifted dampers, the kalimba's
-and steel pan's let-ring);
-`test/site-tests.mjs` allows two at most, and not `volume`, which is the first of
-the controls. Every other
-control stays in its group in the Controls panel, which is never far from the
-keys, and a strip control stays there too: `shared/layout.js` leaves a twin of
-it in its group (ids ending `-panel`), and the two move together, whichever is
+and steel pan's let-ring. They are all switches. A knob, a slider or a menu never goes there, so that
+the bar is alike on every page (Jesse, 2026-12-26), and neither does a switch that is no pedal (the
+regal's Tremulant, NMR's Echo train): what a player moves mid-phrase (a swell
+pedal, a crank's speed, a vowel) goes in `main`, among the first of Minimal's controls.
+`test/site-tests.mjs` checks, and allows two at most. A strip switch stays in its group in the
+Controls panel too: `shared/layout.js` leaves a twin of
+it there (ids ending `-panel`), and the two move together, whichever is
 moved, and whatever the page sets (presets, Reset, MIDI). The page never sees
 the twin. `velocity` (the computer keys') is only in the
 panel's Velocity group. The pedal
 button has a twin as well, in the group with the dampers or pedals, else the
 keys. Held, the pedal is down while a finger is on it; tapped, it stays down
 until the next tap. The
-strip's controls sit there in both modes, so they never
-move; a checkbox there becomes a stop that lights up, and in Discover a
-control with a `hint` gets an ⓘ button that opens it (a tap, not a
-tooltip, so it works on a tablet). A tile shows its label, the
-slider and the value on one line. The
+strip's switches light up when on, and one with a `hint` gets an ⓘ button that opens it
+(a tap, not a tooltip, so it works on a tablet). The
 strip drops a label's explanation, a trailing "(…)" or "= …", so put the
-name first: "Dome rise (curvature)" shows as "Dome rise" (the whole label
+name first: "Una corda (soft pedal)" shows as "Una corda" (the whole label
 stays in the tooltip, the ⓘ and the control's accessible name). On a touch
 screen the `velocity` parameter, which only the computer keys use, is
 hidden. Mark 3–10 of them,
@@ -636,8 +633,7 @@ changing one:
   closed compass, one `keyNames` leaves out) is hatched and named, not lit, and named at the
   keyboard's edge when it is off the screen (`silent`), so a player always
   sees where their hands are. The bar is in three parts: at its left ⌨ (the
-  page's footer hints, `.kb-help`: computer keys, MIDI, readouts), the `strip: true` parameters, each a small tile (a
-  dropdown with a few short choices becomes a row of buttons), and the pedal
+  page's footer hints, `.kb-help`: computer keys, MIDI, readouts), the `strip: true` switches, each a small tile, and the pedal
   button, which presses Space; in the window's middle the overview, with
   ◀ ▶; at its right the key size, MIDI | Keys and the button that hides the
   keys, leaving the bar, which every page remembers alike. (Every bar's hide
@@ -673,7 +669,7 @@ To fit in:
   (`tools/make-previews.mjs`) shows them with no text.
 - Keep sliders, menus and buttons out of the views. A custom control
   surface (drawbars, a console) is a `.card` with `data-control`; it
-  heads the Controls panel. Only small things fit the keyboard bar.
+  heads the Controls panel.
 - Where a view draws what a control sets (where the hammer strikes, how
   far off the pickup sits, which figure rings), let it be changed there,
   through `shared/handles.js`: a white ring to drag, an outline to tap, a

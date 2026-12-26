@@ -20,7 +20,7 @@ export const GROUPS = [
     params: [
       { id: 'pressure', label: 'Steam pressure', perform: true, min: 35000, max: 700000, def: 275790, log: true, fmt: kpa,
         hint: 'What the reducing valve holds the whistles’ manifold at, above the air’s pressure. Calliopes play on tens of psi (the Mississippi Queen’s is tuned at up to 15, from steam reduced to 50); these whistles are voiced for 40. More pressure drives a faster jet of denser steam: louder and sharper (at 100 psi about 3 dB up and 20 to 40 cents sharp). Less, and they speak softer and flatter: about 8 dB down and half a semitone flat at 15 psi. Below about 12 psi they only hiss, unless their bells are lowered. The valve gives a little as the whistles draw, so a big chord pulls the manifold down a few psi.' },
-      { id: 'raise', label: 'Pressure pedal', perform: true, strip: true, min: 0, max: 1, def: 0, step: 0.01,
+      { id: 'raise', label: 'Pressure pedal', perform: true, min: 0, max: 1, def: 0, step: 0.01,
         fmt: (v) => `${(v * 100).toFixed(0)} % of the way to the boiler’s`,
         hint: 'Opens the reducing valve towards the boiler’s own pressure, as a pedal once did on the Delta Queen’s calliope: louder and a little sharper, and the steam goes faster. Mod wheel and key pressure.' },
       { id: 'boiler', label: 'Boiler pressure', min: 100000, max: 1400000, def: 689476, log: true, fmt: kpa,

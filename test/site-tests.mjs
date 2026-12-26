@@ -773,11 +773,11 @@ for (const i of ready) {
     assert.ok(perform.some((p) => p.id === 'volume'), 'volume');
     for (const p of perform) assert.equal(p.perform, true, p.id);
   });
-  // the page's strip above the keys keeps to what matters mid-phrase: the computer keys' velocity, a
-  // pedal. The volume is with the controls, the first of them
-  test(`${i.name}: the strip above the keys (strip: true) is at most two controls, all performance controls, and not the volume`, () => {
+  // the page's strip above the keys has the pedals and what stands in for one, all switches (Jesse, 2026-12-26: no
+  // knobs there); the computer keys' velocity, marked so too, goes to the Velocity group (shared/layout.js)
+  test(`${i.name}: the strip above the keys (strip: true) has switches alone, two at most, and no slider or menu`, () => {
     const strip = mod.GROUPS.flatMap((g) => g.params).filter((p) => p.strip);
-    assert.ok(!strip.some((p) => p.id === 'volume'), 'volume');
+    for (const p of strip) if (p.id !== 'velocity') assert.equal(p.type, 'checkbox', `${p.id} is a ${p.type === 'select' ? 'menu' : 'slider'}: it goes in main or basic, with the controls`);
     assert.ok(strip.length <= 2, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
   });

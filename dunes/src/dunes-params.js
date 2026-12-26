@@ -39,7 +39,7 @@ export const GROUPS = [
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.8, step: 0.01, fmt: (v) => v.toFixed(2), hint: 'How hard the computer keys go down: how fast the avalanche runs.' },
       { id: 'speed', label: 'Avalanche speed (full velocity)', min: 0.1, max: 2.5, def: 1, step: 0.01, fmt: (v) => `${v.toFixed(2)} m/s`,
         hint: 'How fast the sand slides down the slip face on a key struck as hard as it goes; the softest key runs it at 0.3 of this. Twice the speed is about 6 dB louder, and the grains fall into step sooner. People sliding down Dumont Dunes on their seats ran avalanches at 1 to 2 m/s. In the grains’ theory a dune’s sand starts to sing only above a speed: 0.23 m/s in the field at Tarfaya, Morocco, here for the default sand.' },
-      { id: 'push', label: 'Push (more sand)', min: 0, max: 1, def: 0, step: 0.01, perform: true, strip: true, fmt: pct,
+      { id: 'push', label: 'Push (more sand)', min: 0, max: 1, def: 0, step: 0.01, perform: true, fmt: pct,
         hint: 'Pushing more sand down the face (the mod wheel; aftertouch on one key, MPE slide too): the avalanche runs up toward its full speed whatever the velocity, so a soft note swells to a loud one, and in sand too mixed or too damp for a soft key to sing it crosses the threshold and starts to.' },
       { id: 'stop', label: 'Stopping time', min: 0.1, max: 3, def: 0.5, step: 0.01, fmt: (v) => `${v.toFixed(2)} s`,
         hint: 'How long the avalanche takes to come to rest once the key is up. As it slows, the coupling falls below the threshold and the grains fall out of step: the song breaks up into a rumble before it stops.' },

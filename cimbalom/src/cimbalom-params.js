@@ -56,7 +56,7 @@ export const GROUPS = [
   {
     title: 'Playing',
     params: [
-      { id: 'roll', label: 'Tremolo (strokes a second)', perform: true, strip: true, min: 0, max: 20, def: 0, step: 0.5, fmt: (v) => (v > 0 ? `${v.toFixed(1)} /s` : 'off'),
+      { id: 'roll', label: 'Tremolo (strokes a second)', perform: true, min: 0, max: 20, def: 0, step: 0.5, fmt: (v) => (v > 0 ? `${v.toFixed(1)} /s` : 'off'),
         hint: 'The cimbalom’s tremolo: while a key is held, the two hammers strike it again and again, the hands alternating. Aftertouch sets how hard.' },
       { id: 'dampers', label: 'Dampers', type: 'select', options: DAMPERS, def: 'keys', perform: true, face: 'rockers', shortLabels: ['Keys', 'Pedal', 'None'],
         hint: 'The concert cimbalom’s felt damper bar rests on every string until the pedal (Space) lifts it: notes are short unless the pedal is down. "Keys" lets a held key keep its own strings free too, as a keyboard player expects. The hammered dulcimer has no dampers: every string rings until it dies away.' },

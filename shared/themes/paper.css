@@ -57,8 +57,6 @@ body[data-theme] .forte-toggles button { margin-right: 10px; padding: 1px 4px 3p
 body[data-theme] .forte-toggles button::before { width: 7px; height: 7px; border: 1px solid var(--muted); background: none; box-shadow: none; }
 body[data-theme] .forte-toggles button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) no-repeat 17px 100% / calc(100% - 21px) 1px; }
 body[data-theme] .forte-toggles button[aria-pressed="true"]::before { border-color: var(--ink); background: var(--ink); box-shadow: none; }
-body[data-theme] .forte-seg { background: none; border: 1px solid var(--btn-edge); border-radius: 1px; }
-body[data-theme] .forte-seg button { border-radius: 0; font-size: 14.5px; }
 
 /* a menu: an italic entry in a double-ruled box */
 body[data-theme] :is(select, .forte-presets select, select.forte-display) {

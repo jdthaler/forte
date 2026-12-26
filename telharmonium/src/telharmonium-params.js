@@ -86,7 +86,7 @@ export const GROUPS = [
   {
     title: 'Pedal',
     params: [
-      { id: 'swell', label: 'Swell pedal', perform: true, strip: true, min: 0, max: 1, def: 0.6, step: 0.01, fmt: pct,
+      { id: 'swell', label: 'Swell pedal', perform: true, min: 0, max: 1, def: 0.6, step: 0.01, fmt: pct,
         hint: 'The electrical swell: a brush on a foot pedal that cuts 48 induction coils in or out of the circuit (MIDI CC11; the mod wheel opens it from here).' },
     ],
   },

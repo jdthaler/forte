@@ -18,7 +18,7 @@ export const GROUPS = [
   {
     title: 'Crank',
     params: [
-      { id: 'crank', label: 'Crank speed', perform: true, strip: true, min: 0.2, max: 4, def: 1.2, log: true, fmt: speed,
+      { id: 'crank', label: 'Crank speed', perform: true, min: 0.2, max: 4, def: 1.2, log: true, fmt: speed,
         hint: 'How fast the hand turns the crank: the rosined wheel (15 cm across) bows every string at π·D times this. Faster is louder, the tune itself no brighter; past the threshold the chien’s hold sets, its buzz is. Too slow and the top notes crunch, since the force a string can take falls with the wheel’s speed. MIDI mod wheel: rest = 1.2 turns/s, up to 4.' },
       { id: 'coups', label: 'Coups per turn', perform: true, type: 'select', def: 'none', options: COUPS.map(([k, name]) => [k, name]),
         hint: 'The coup de poignet: the wrist jerks the crank this many times a turn, each a quick surge of the wheel that lifts the chien for a burst of buzz. The rhythm of the buzz is the rhythm of the hand: two a turn for a bourrée, three for a mazurka; players manage eight or twelve.' },
@@ -37,17 +37,17 @@ export const GROUPS = [
   {
     title: 'Strings',
     params: [
-      { id: 'chanterelles', label: 'Chanterelles (G4)', type: 'checkbox', def: true,
+      { id: 'chanterelles', face: 'lever', label: 'Chanterelles (G4)', type: 'checkbox', def: true,
         hint: 'The two melody strings, tuned in unison to G4 and stopped by the tangents of the keys: the highest key held sets the note (its tangent is nearest the bridge), and with none held they sound open.' },
-      { id: 'trompette', label: 'Trompette (on the chien)', perform: true, type: 'checkbox', def: true,
+      { id: 'trompette', face: 'lever', label: 'Trompette (on the chien)', perform: true, type: 'checkbox', def: true,
         hint: 'The drone that rides on the chien, the loose bridge that buzzes. Off, it is hooked away from the wheel and rings out.' },
       { id: 'tromNote', label: 'Trompette tuning', type: 'select', def: 'd4', options: [['c4', 'C4 (to play in C)'], ['d4', 'D4 (to play in G)']],
         hint: 'Its peg: D4, the fifth of G, or a tone lower to C4 for tunes in C.' },
-      { id: 'mouche', label: 'Mouche (G3)', perform: true, type: 'checkbox', def: true,
+      { id: 'mouche', face: 'lever', label: 'Mouche (G3)', perform: true, type: 'checkbox', def: true,
         hint: 'The drone an octave below the chanterelles.' },
-      { id: 'petit', label: 'Petit bourdon (C3)', type: 'checkbox', def: false,
+      { id: 'petit', face: 'lever', label: 'Petit bourdon (C3)', type: 'checkbox', def: false,
         hint: 'The drone an octave below a trompette in C: for tunes in C.' },
-      { id: 'gros', label: 'Gros bourdon (G2)', perform: true, type: 'checkbox', def: true,
+      { id: 'gros', face: 'lever', label: 'Gros bourdon (G2)', perform: true, type: 'checkbox', def: true,
         hint: 'The deepest drone, an octave below the mouche: for tunes in G.' },
       { id: 'unison', label: 'Chanterelle unison', min: 0, max: 15, def: 3, step: 0.1, fmt: (v) => `${v.toFixed(1)} ¢ apart`,
         hint: 'The two chanterelles are tuned together by ear and never quite agree: the second is this much sharp, a slow beat that thickens the melody. Within about 2 ¢ they pull each other into step on the bridge they share and the beat stops. At 0 the two can cancel, and some notes go thin.' },
