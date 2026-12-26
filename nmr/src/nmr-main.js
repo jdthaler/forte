@@ -216,6 +216,7 @@ animate(() => {
   ctx.textAlign = 'center';
   for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) {
     ctx.beginPath(); ctx.moveTo(X(p), base); ctx.lineTo(X(p), base + 3); ctx.stroke();
+    if (X(p) < pad + 40) continue; // (the units stand there)
     ctx.fillText(`${p}`, X(p), base + 12);
     ctx.fillText(fmtHz(p * 1e-6 * f0 + f00).replace(' kHz', 'k').replace(' Hz', ''), X(p), base + 24);
   }
