@@ -47,12 +47,19 @@ UnitReed unitReed(double r = 0, double s = 1, double j = 0, int nModes = 6);
 std::vector<double> tipMassRoots(double R, int count = 4);
 
 // ---- the model ---------------------------------------------------------------------------------
-// Reed family: graded thickness and solder ratio, width fixed. r = M_solder / (reed mass).
-struct ReedFamily { double b, hBass, hTreble, rBass, rTreble, blob, xPad; int nModes; };
-inline constexpr ReedFamily REED = {3.0e-3, 0.75e-3, 0.45e-3, 1.6, 0.3, 0.12, 0.8, 8};
+// Reed family: graded thickness and solder ratio, width fixed. r = M_solder / (reed mass), falling
+// as a bell curve from rBass at C2, over rSpan semitones: the solder that puts the second partial
+// where a recorded Pianet T has it, 10.46 f₁ at A2 and 6.68 at A3 (Freesound pack 26137).
+struct ReedFamily { double b, hBass, hTreble, rBass, rSpan, blob, xPad; int nModes; };
+inline constexpr ReedFamily REED = {3.0e-3, 0.75e-3, 0.45e-3, 1.68, 12.33, 0.12, 0.8, 8};
+// The solder knob: up to 1, that share of each reed's own solder; past 1, every reed gets more, the
+// bare treble ones too, as much again per step at C2 and half its own mass at C7.
+constexpr double R_MORE_TREBLE = 0.5;
+double solder(int m, double tipMass);
 double tedDelta();               // thermoelastic relaxation strength of steel (Zener)
 constexpr double TED_DTH = 1.2e-5;
-constexpr double AIR_SIGMA = 0.4; // s⁻¹, air drag + radiation, lumped
+constexpr double AIR_SIGMA = 0.1; // s⁻¹, air drag + radiation, lumped (with loss, fitted to the recorded T60s)
+constexpr double OVERTONE_LOSS = 2.5; // the overtones' η over the fundamental's: the recorded second partial's, 3.1 at A2 and 2.2 at A3
 
 // Pad and bond. The face is a 3 × 3 mm patch: equal-area disc radius a₀.
 struct Pad { double a0, Estar, v0, aMin, heal, preload, travel, vRet; };
@@ -84,9 +91,17 @@ KeyReed keyReed(int m, double tipMass, double loss, double fs = 96000, double ra
 KeyReed padAt(const KeyReed &kr, double x);
 
 // ---- pickups -----------------------------------------------------------------------------------
-inline double voicing(int m) { return std::sqrt(261.63 / keyFreq(m)); }
-double voicingT(int m);
-constexpr double EM_ELL = 1.5e-3, EM_GREF = 1e-3;
+// How far each default reed's tip swings below its rest (mm): a forte note's (velocity 0.7) and the
+// most at any velocity, from A0 every SWING_STEP semitones. Computed with this model's own Pluck and
+// no pole in the way; test/pianet-tests.mjs computes them again.
+constexpr int SWING_STEP = 3, SWING_N = 30;
+extern const double SWING_F[SWING_N], SWING_MAX[SWING_N];
+double swing(const double (&table)[SWING_N], int m); // mm, interpolated for key m
+// The pickups' gaps, key by key, as ratios to C4's (the knobs give C4's).
+double voicing(int m);  // N: ∝ √swing
+double voicingT(int m); // T: poleGap(m) / poleGap(60)
+double poleGap(int m);  // T: mm, where the default pole sits
+constexpr double EM_ELL = 1.1e-3, EM_GREF = 1e-3;
 inline double emFlux(double y, double g) { const double d = g + y; return (EM_ELL + EM_GREF) / (EM_ELL + (d > 0 ? d : 0)); }
 double emH2(double Y, double g);
 struct Es { double C1, Cbus, R, Vb; };
