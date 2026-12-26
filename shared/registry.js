@@ -29,8 +29,8 @@ export const THEMES = {
   wood: 'walnut, brass, ivory and ebony: strings, pipes, reeds, bars and bowed glass',
   foundry: 'verdigris copper, cast iron and rivets: bells, brass, steam and flame',
   electric: 'a black panel, moulded knobs and lit displays: pickups, valves and loudspeakers',
-  lab: 'enamelled rack panels, engraved legends and lit readouts: the devices of physics',
-  paper: 'ink on cream, engraved plates: sand, soap, springs, wind and birds',
+  lab: 'dark enamelled rack panels, engraved legends and lit readouts: the devices of physics',
+  paper: 'pale ink on dark paper, engraved plates: sand, soap, springs, wind and birds',
   sky: 'lines of light on a dark sky, no hardware: black holes, stars, atoms and fields',
 };
 
