@@ -19,6 +19,7 @@ constexpr double BEND_T = 0.02;    // s: a note's own bend glides this fast
 constexpr int BLOCK = 32;           // samples between the amplitudes' updates (they glide between)
 constexpr double PI = std::numbers::pi;
 constexpr double FADE_FROM = 4 * PI, FADE_TO = 6 * PI; // the streaming fundamental's phase over which a note ends
+constexpr double WELLS_TO = PI;     // the phase after the key comes up by which the wells' share has gone (one release time)
 
 float EarlyUniverseEngine::offerBuffer[OFFER_SIZE];
 
@@ -187,7 +188,7 @@ void EarlyUniverseEngine::startStreaming(Voice &v, const Tables &t) {
   v.k1tau = A.k1 * A.tauStar;
   if (t.b) v.k1tau += t.w * (t.b->k1 * t.b->tauStar - v.k1tau);
   v.streaming = true;
-  v.x1 = 0;
+  v.x1 = v.xr = 0;
 }
 
 // Each harmonic's amplitudes now, the cosine's (the temperature) and the sine's (the Doppler
@@ -215,13 +216,19 @@ void EarlyUniverseEngine::amplitudes(Voice &v, const Tables &t, double *e, doubl
     }
     return;
   }
-  // free streaming: the monopole of light that left with Θ₀ and the fluid's velocity θ is
-  // Θ₀ j₀(kΔτ) − (θ/k) j₁(kΔτ); what reaches us from the sky (and its Doppler part) fades as j₀
+  // Free streaming. Light that went free with Θ₀ + ψ and the fluid's velocity √3 V = θ/k reaches one
+  // place, after x = kΔτ, from a sphere of that radius. Averaged over the directions it comes from,
+  // the temperature (with the climb) is (Θ₀ + ψ) j₀ − √3 V j₁, and the part that differs from one side
+  // to the other, the dipole, 3(Θ₀ + ψ) j₁ + 3√3 V (j₀ − 2j₁/x), its rms over the directions 1/√3 of
+  // that: V itself at x = 0, the Doppler shift. The sky is both; inside the plasma it is the average
+  // without the climb, so once the waves have run out Θ₀ stays at −ψ, where the wells hold it. The
+  // wells stay for ever and a let-go note can't: their share fades out in one release time.
   const double fade = v.x1 <= FADE_FROM ? 1 : v.x1 >= FADE_TO ? 0 : 0.5 + 0.5 * std::cos(PI * (v.x1 - FADE_FROM) / (FADE_TO - FADE_FROM));
+  const double wells = v.xr >= WELLS_TO ? 0 : 0.5 + 0.5 * std::cos(PI * v.xr / WELLS_TO), r3 = std::sqrt(3.0);
   for (int m = 0; m < v.count; m++) {
-    const double x = (m + 1) * v.x1, a = j0(x);
-    if (plasma) { e[m] = fade * (v.p0[m] * a - std::sqrt(3.0) * v.v0[m] * j1(x)); q[m] = 0; }
-    else { e[m] = fade * v.s0[m] * a; q[m] = dop ? fade * v.v0[m] * a : 0; }
+    const double x = (m + 1) * v.x1, a = j0(x), b = j1(x), s = v.s0[m], u = plasma || dop ? v.v0[m] : 0;
+    e[m] = fade * (s * a - r3 * u * b - (plasma ? wells * (s - v.p0[m]) : 0));
+    q[m] = plasma ? 0 : fade * (r3 * s * b + 3 * u * (x < 1e-3 ? 1.0 / 3 : a - 2 * b / x));
   }
 }
 
@@ -286,8 +293,8 @@ void EarlyUniverseEngine::retune(Voice &v) const {
   }
 }
 
-// Lift: when recombination comes: a fast lift freezes the sound at once (its light streams away in a
-// quarter of the usual time), a slow one lets it stream away over up to four times as long.
+// Lift: how fast the freed light streams away: up to four times sooner after a fast lift, up to four
+// times later after a slow one.
 void EarlyUniverseEngine::noteOff(int key, double velocity) {
   const double s = liftScale(velocity);
   int builds = 0;
@@ -329,7 +336,9 @@ void EarlyUniverseEngine::process(float *L, float *R, int n) {
         if (v.u >= 1) { v.u = 1; if (plasma) startStreaming(v, tab); }
       } else {
         // k₁ Δτ: by the cosmic clock while the key is held, by the release's once it is let go
-        v.x1 += len * (v.released ? free / v.liftK : v.k1tau * cosmic);
+        const double dx = len * (v.released ? free / v.liftK : v.k1tau * cosmic);
+        v.x1 += dx;
+        if (v.released) v.xr += dx;
         if (v.x1 >= FADE_TO) v.done = true;
       }
       amplitudes(v, tab, e1.data(), q1.data());
@@ -369,7 +378,7 @@ void EarlyUniverseEngine::process(float *L, float *R, int n) {
 // What the page draws: where the struck key's universe is in its history, and its light.
 void EarlyUniverseEngine::report(const Voice &v) {
   Message m;
-  m.type = kState; m.key = (int16_t)v.key; m.count = 7;
+  m.type = kState; m.key = (int16_t)v.key; m.count = 8;
   m.values[0] = (float)v.u;
   m.values[1] = (float)v.x1;
   m.values[2] = v.streaming ? 1 : 0;
@@ -377,6 +386,7 @@ void EarlyUniverseEngine::report(const Voice &v) {
   m.values[4] = v.held ? 1 : 0;
   m.values[5] = (float)v.velocity;
   m.values[6] = (float)v.baryons; // its own slide's (NaN: none)
+  m.values[7] = (float)v.xr;
   post(m);
 }
 
