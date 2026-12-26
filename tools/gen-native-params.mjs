@@ -398,7 +398,8 @@ export async function vectors() {
     'struct Vector { const char *name; forte::ParamInfo param; const Case *cases; int count; };', ''];
   const list = [];
   let k = 0;
-  for (const slug of ['template', ...INSTRUMENTS.filter((i) => i.ready).map((i) => i.id)]) {
+  // (by id, so that the order the site shows them in leaves the file alone)
+  for (const slug of ['template', ...INSTRUMENTS.filter((i) => i.ready).map((i) => i.id).sort()]) {
     const I = await loadInstrument(slug);
     for (const g of I.groups) for (const p of g.params) {
       if (p.type) continue;
