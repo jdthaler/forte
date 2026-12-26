@@ -55,12 +55,18 @@ void finishCrystal(Crystal &c, int N, double alpha);
 // α_c(N): below it the line buckles into a zigzag (0 for one ion).
 double zigzagAlpha(int N);
 
+// A mode softer than LAM_SOFT, (ω / ω_z)², swings in the engine as one that stiff, and has no pitch
+// of its own to hear (a round trap's crystal turns freely; at the buckling the zigzag mode is at
+// zero): how much of a mode at λ sounds, 0 there and 1 from twice LAM_SOFT up.
+constexpr double LAM_SOFT = 0.01;
+inline double sounding(double lam) { return lam <= LAM_SOFT ? 0 : lam >= 2 * LAM_SOFT ? 1 : lam / LAM_SOFT - 1; }
+
 // How the laser, the electrodes and the cooling reach each mode of a crystal, for the parameters
 // P (ionchain-params.h):
 //   kick[m]       the mode's velocity from a laser pulse of unit momentum (before its spectrum)
 //   wl[m], wr[m]  its velocity's image current in the two electrodes (each normalised to an
 //                 electrode's RMS field over the ions; the second's amplifier inverted, so the
-//                 two agree on the centre of mass)
+//                 two agree on the centre of mass). The engine makes the two channels of them (tune).
 //   sR[m]         its amplitude's decay rate (1/s, heard) through the electrodes' resistor
 //   sD[m]         and from the cooling laser, once a key lets go
 struct Couplings {

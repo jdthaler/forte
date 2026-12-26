@@ -66,6 +66,6 @@ Moved far away, its field is the same at every ion, so only the centre of mass s
     ],
     text: `Eight ions with a key held while the trap’s **radial pull** weakens (the mod wheel does this). The ions’ repulsion squeezes the line, and as the pull holding it straight weakens, the side-to-side zigzag mode softens until its frequency reaches zero: for eight ions, when the radial frequency falls to 3.78 times the axial one.
 
-There the line **buckles into a zigzag**, a continuous phase transition. The partials slide, and the radial modes, now heard by the electrodes, come in.`,
+There the line **buckles into a zigzag**, a continuous phase transition. The radial modes, six times the note at the start, slide down toward the others, and past the buckling the two kinds mix and new partials come in.`,
   },
 ]);
