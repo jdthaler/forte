@@ -98,7 +98,7 @@ export const INSTRUMENTS = [
     accent: '#ff9fb0',
   },
   {
-    id: 'vibraphone', name: 'Vibraphone', section: 'traditional', theme: 'foundry', ready: true, version: '0.15.0', trim: 3,
+    id: 'vibraphone', name: 'Vibraphone', section: 'traditional', theme: 'foundry', ready: true, version: '0.15.0', trim: 6.5,
     plugin: { code: 'Vibe', ready: true },
     after: 'the Deagan vibraharp (1927)',
     tagline: 'Undercut aluminium bars over tuned tubes, with motor-driven discs that open and close the resonators.',
@@ -345,7 +345,7 @@ export const INSTRUMENTS = [
     accent: '#e08a5f',
   },
   {
-    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', theme: 'foundry', ready: true, version: '0.2.0', added: '2026-12-19', trim: -3.5,
+    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', theme: 'foundry', ready: true, version: '0.2.0', added: '2026-12-19', trim: 0,
     plugin: { code: 'ClEl', ready: true },
     after: 'Jean-Baptiste Delaborde’s electric harpsichord (1759)',
     tagline: 'An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.',

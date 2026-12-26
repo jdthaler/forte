@@ -37,6 +37,21 @@ double cantileverFreq(double L, double h, double b, double M) {
 
 double endCorrection(const Tube &t) { return t.n ? 0.61 * std::sqrt(t.area[t.n - 1] / PI) : 0; }
 
+Tube onGrid(Tube t, double cell) {
+  for (int i = 0; i < t.n - 1 && t.n > 2;) {
+    if (t.len[i] >= cell) { i++; continue; }
+    const auto apart = [&](int j) { return j < 0 || j > t.n - 2 ? INFINITY : std::fabs(std::log(t.area[j] / t.area[i])); };
+    const int j = apart(i - 1) < apart(i + 1) ? i - 1 : i, l = j + 1; // the pair (j, l)
+    if (l > t.n - 2) break;
+    const double len = t.len[j] + t.len[l];
+    t.area[j] = (t.area[j] * t.len[j] + t.area[l] * t.len[l]) / len; t.len[j] = len;
+    for (int k = l; k + 1 < t.n; k++) { t.len[k] = t.len[k + 1]; t.area[k] = t.area[k + 1]; }
+    t.n--;
+    i = 0;
+  }
+  return t;
+}
+
 // The resonator for each shape, after the shallot (length ls, bore ds), for a reed sounding f0.
 static void resonator(Tube &t, int shape, double f0, double ds, double resLen) {
   const double lam = Air::c / std::max(f0, F_WEIGHT), As = PI * ds * ds / 4; // below C2, C2's resonators (as its tongues)
@@ -102,11 +117,11 @@ void design(double f0, double tune, const Voicing &v, Reed &R, double off) {
   R.zc = v.leather ? 0.9 : 0.15;
   R.Vb = std::clamp(20e-6 * (F_REF / f0), 0.5e-6, 400e-6);
   R.ds = R.b;
-  // the voicer's regulation: small reeds radiate far less than big ones (by 6–9 dB an octave, the
+  // the voicer's regulation: small reeds radiate far less than big ones (by 4–8 dB an octave, the
   // funnels most), and a voicer opens the treble up; here a level per reed, so that the regal falls
-  // by about 2.5 dB an octave from bass to treble, each shape near the cylinders' level at C4
+  // by 1.4–1.9 dB an octave from bass to treble, each shape near the cylinders' level at C4
   {
-    static constexpr double REG_EXP[NSHAPES] = {0.73, 1.06, 0.6, 0.74}, REG_TRIM[NSHAPES] = {1, 0.7, 1, 1.5};
+    static constexpr double REG_EXP[NSHAPES] = {0.73, 1.15, 0.47, 0.74}, REG_TRIM[NSHAPES] = {0.95, 0.61, 0.91, 1.5};
     const int sh = std::clamp(v.shape, 0, NSHAPES - 1);
     R.gain = REG_TRIM[sh] * std::pow(std::clamp(f0, 20.0, 4200.0) / F_REF, REG_EXP[sh]);
   }
@@ -168,8 +183,12 @@ double rankFreq(int key, int rank, const Tuning &tuning) {
 }
 
 void designKey(int key, int rank, const Voicing &v, const Tuning &tuning, Reed &out) {
-  const double f0 = rankFreq(key, rank, tuning);
+  // the voicer measured a reed for each semitone at A = 440 Hz; between two of them another's locks could
+  // fall anywhere, so a key tuned between them plays the nearer one's reed, run a little faster or slower
+  const double f = rankFreq(key, rank, tuning), n = 69 + 12 * std::log2(f / 440), cut = std::clamp(std::round(n), (double)TUNE_LO, TUNE_LO + TUNE_N - 1.0);
+  const double f0 = std::fabs(n - cut) < 1e-9 ? f : keyFreq(cut);
   design(f0, tuneRatio(f0, v.shape), v, out, tuneOffset(f0, v.shape));
+  out.rate = f / f0;
 }
 
 void contact(double q, double h0, double &I, double &dI) {
@@ -189,11 +208,33 @@ double gapArea(double q, double h0, double bs, double Ls) {
   return bs * std::max(0.0, h0 - q) + 2 * Ls * std::max(0.0, side);
 }
 
+// N and D as polynomials in s = jka: D = (1 + s/p₁)(1 + s/p₂), N = 1 + n₁ s + n₂ s². The end's delay is
+// d₁ − n₁ = 2 × 0.6133, and |R|² = 1 − (d₁² − 2d₂ − n₁² + 2n₂)(ka)² …, whose bracket is 1.
+cd openEnd(double ka) {
+  constexpr double d1 = 1 / LS_POLE[0] + 1 / LS_POLE[1], d2 = 1 / (LS_POLE[0] * LS_POLE[1]);
+  constexpr double n1 = d1 - 2 * LS_END, n2 = 0.5 * (1 - d1 * d1 + 2 * d2 + n1 * n1);
+  const cd s(0, ka);
+  return -(1.0 + s * (n1 + s * n2)) / (1.0 + s * (d1 + s * d2));
+}
+
+// In steps, a filter's coefficients over their sum are weights on delays 0, 1, 2: their mean is its delay
+// at low frequencies, and |H| falls as 1 − (variance) θ²/2, θ the phase a step. So the numerator's mean is
+// the denominator's plus the end's delay, and its variance the denominator's plus x² (θx = ka).
+void EndFilter::design(double x, double extra) {
+  double mean = 2 * LS_END * x + extra, var = x * x, g = 1;
+  const double p = std::exp(-LS_POLE[0] / x), q = std::exp(-LS_POLE[1] / x);
+  for (const double r : {p, q}) { mean -= r / (1 - r); var -= r / ((1 - r) * (1 - r)); g *= 1 - r; }
+  const double w2 = 0.5 * (var + mean * mean - mean), w1 = mean - 2 * w2;
+  b0 = g * (1 - w1 - w2); b1 = g * w1; b2 = g * w2;
+  a1 = -(p + q); a2 = p * q;
+}
+
 cd inputImpedance(const Tube &t, double f, bool lossless) {
   const double w = TAU * f;
-  // Z at the open end: the unflanged pipe's radiation (low ka), then back through each segment
+  // Z at the open end: the unflanged pipe's, (1 + R)/(1 − R), then back through each segment
   const double aEnd = std::sqrt(t.area[t.n - 1] / PI), ka = (w / Air::c) * aEnd, ZcEnd = (Air::rho * Air::c) / t.area[t.n - 1];
-  cd Z = lossless ? cd(0, ZcEnd * std::tan(ka * 0.61)) : ZcEnd * cd(0.25 * ka * ka, 0.61 * ka);
+  const cd R = openEnd(ka);
+  cd Z = lossless ? cd(0, ZcEnd * std::tan(ka * 0.61)) : ZcEnd * (1.0 + R) / (1.0 - R);
   for (int i = t.n - 1; i >= 0; i--) {
     const double a = std::sqrt(t.area[i] / PI), Zc = (Air::rho * Air::c) / t.area[i];
     const double alpha = lossless ? 0 : (3e-5 * std::sqrt(f)) / a;

@@ -8,12 +8,14 @@
 //              │ each key's balanced valve, lift a, and its whistle's slit in series
 //              ▼
 //   the slit: steam expands to the air, U_x = √(2γ/(γ−1)·R_s T₀·(1 − (p_a/p₀)^((γ−1)/γ))), and its
-//   flow is choked; the jet spreads as it crosses the cut-up W, U_e = 2.47 √(h/W) U_x (a plane
-//   turbulent jet's centre line, Rajaratnam 1976)
+//   flow is choked; the jet drags in the gas around it (ρ) as it crosses the cut-up W and keeps its
+//   momentum, so its centre line reaches the lip at U_e = 2.47 √(G U_x h/(ρ W)), G the slit's mass
+//   flux (a plane turbulent jet, Rajaratnam 1976)
 //              ▼
 //   the bell: a stopped flue pipe (the Pipe Organ's jets and modes, pipes-flue.h) in the gas the bell
 //   holds: steam and the air its jet draws in, at the wall's temperature, with no more steam than
-//   saturates there. c = √(γ_mix R T/M_mix): a cold whistle sounds as on air, a hot one 20 % higher.
+//   saturates there. c = √(γ_mix R T/M_mix): a cold whistle sounds as on air, a hot one, whose wall
+//   has come to the dew point of what its jet brings it (82 °C, half steam), 20 % higher.
 //
 // Sources: Stoddard's patent (US 13,668, 1855: whistles on a steam chest, each valve two poppets of
 // slightly different sizes on one stem); the Delta Queen's calliope, built by Thomas J. Nichol in 1923
@@ -53,27 +55,38 @@ constexpr double R_U = 8.314462618;        // J/(mol K)
 constexpr double M_W = 0.018015, M_A = 0.028965; // kg/mol: water, dry air
 constexpr double CP_W = 33.9, CP_A = 29.2; // J/(mol K): steam and air as ideal gases, near 60–100 °C
 constexpr double R_S = R_U / M_W;          // J/(kg K): steam
-constexpr double GAMMA_S = 1.135;          // dry saturated steam's isentropic exponent (Zeuner)
+constexpr double GAMMA_S = 1.135;          // steam's isentropic exponent from dry and saturated, some of it condensing on the way (Zeuner; steam that stayed vapour would have about 1.3)
 constexpr double C_W = 4250;               // J/(kg K): the boiler's water near 140 °C
 // A steam–air mixture with steam mole fraction x at T: its speed of sound.
 double mixSound(double T, double x);
-// The gas in a bell whose wall is at T: steam up to what saturates at T, and no more than X_HOT,
-// the share the jet keeps in a hot bell against the air it draws in.
+// The gas in a bell whose wall is at T: steam up to what saturates at T, and no more than xHot(),
+// the share the jet brings to a hot bell with the air it draws in.
 double bellSteam(double T);
 double bellSound(double T);
-// The share of steam in a hot bell (100 °C), fitted so that a hot whistle sounds STEAM_RATIO above
-// itself blown cold (on air, at 20 °C): Barry and Ommundsen's 18–22 % for elongate whistles.
-constexpr double STEAM_RATIO = 1.20, T_HOT = T_0C + 100, T_COLD = T_0C + 20;
-double xHot();
-double cHot(); // bellSound(T_HOT)
+// A hot bell: its wall has come to the dew point of what the jet brings it, where steam stops
+// condensing on it, so the gas is saturated at tHot(). The one number fitted: tHot() is where that gas
+// sounds STEAM_RATIO above the whistle blown cold (on air, at 20 °C), Barry and Ommundsen's 18–22 % for
+// elongate whistles. It comes to 81.7 °C and half steam, and steam mixed with 20 °C air to that share
+// settles within a degree of it by its enthalpy (test/calliope-tests.mjs).
+constexpr double STEAM_RATIO = 1.20, T_COLD = T_0C + 20;
+double tHot(); // K
+double xHot(); // the steam that saturates at tHot()
+double cHot(); // bellSound(tHot())
 
 // Steam from p0 (absolute, saturated) expanding to the air: the jet's speed once it has expanded
-// (isentropic, frozen), and the mass flux through a nozzle (kg/(m² s), choked below the critical ratio).
+// (isentropic, some of the steam condensing as it cools), and the mass flux through a nozzle
+// (kg/(m² s), choked below the critical ratio).
 double jetSpeed(double p0);
 double massFlux(double p0);
 constexpr double CD_SLIT = 0.72;           // the slits' discharge coefficient (field tests)
 constexpr double K_JET = 2.47;             // a plane turbulent jet: U_m/U₀ = 2.47 √(b₀/x) (Rajaratnam 1976)
 inline double jetSpread(double h, double W) { return std::min(1.0, K_JET * std::sqrt(h / W)); }
+// How fast the jet reaches the lip at the slit's pressure p0, against how fast at P_DESIGN. A jet
+// crossing still gas of density ρ keeps its momentum, G U_x h per metre of slit, so its centre line has
+// U_e = K_JET √(G U_x h/(ρ W)), and U_e goes as √(G U_x). A choked slit's steam leaves denser as the
+// pressure rises, so this grows faster than U_x. At P_DESIGN the expanded steam (G/U_x = 0.80 kg/m³) is
+// as dense as a hot bell's gas (0.81), and U_e is jetSpread(h, W) U_x.
+double jetReach(double p0);
 
 // ---- the whistles -------------------------------------------------------------------------------
 // Bells of rolled copper on a scale through the Delta Queen's bottom C (about 6 inches across) at c¹,
@@ -131,9 +144,9 @@ inline double whistleFlow(const Whistle &w, double p0) { return CD_SLIT * w.slit
 
 // ---- the bells' walls --------------------------------------------------------------------------------
 // Rolled sheet copper (Nichol's) of thickness t: steam condensing on it while it blows heats it
-// towards T_HOT (H_IN, slowed by the air in the bell); idle, it cools through the air on both faces
+// towards tHot() (H_IN, slowed by the air in the bell); idle, it cools through the air on both faces
 // (H_OUT) towards what the manifold under it keeps it at, `held` of the way from the air's
-// temperature to the steam's (heat up its valve, and steam leaking past it).
+// temperature to tHot() (heat up its valve, and steam leaking past it).
 constexpr double RHO_C_CU = 8960.0 * 385.0, H_IN = 1500, H_OUT = 15;
 inline double warmTime(double t) { return (RHO_C_CU * t) / H_IN; }
 inline double coolTime(double t) { return (RHO_C_CU * t) / H_OUT; }
