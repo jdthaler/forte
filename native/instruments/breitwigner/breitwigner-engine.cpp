@@ -38,6 +38,17 @@ void BreitWignerEngine::allNotesOff() {
   presses.clear();
 }
 
+// A key's state, with nothing in it yet: its mass, width and boost as its key, the controls and the hands have them now.
+void BreitWignerEngine::begin(int key) {
+  State &s = states[key];
+  s = {};
+  s.on = true;
+  s.mass = keyMass(key, P.data());
+  s.share = keyShare(key, expr.slideOr(key, P[p::width]), P[p::power]);
+  const double w = wheel > 0 ? fd::pow(2.0, wheel * kBendSemitones / 12) : 1;
+  s.gamma = w * expr.bendOf(key);
+}
+
 // A key makes its state, added to what the key still holds (amplitudes add, so a second strike
 // can raise or cancel the first). With no Formation time it is made at once: an amplitude of the
 // key's velocity on the real axis, so the note starts from nothing, as a sine. Otherwise the key
@@ -49,14 +60,7 @@ void BreitWignerEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key >= KEYS) return;
   State &s = states[key];
   presses.reset(key);
-  if (!s.on) {
-    s = {};
-    s.on = true;
-    s.mass = keyMass(key, P.data());
-    s.share = keyShare(key, expr.slideOr(key, P[p::width]), P[p::power]);
-    const double w = wheel > 0 ? fd::pow(2.0, wheel * kBendSemitones / 12) : 1;
-    s.gamma = w * expr.bendOf(key);
-  }
+  if (!s.on) begin(key);
   s.down = true; s.open = false; s.lift = 1;
   const int n = (int)std::lround(P[p::formation] * fs);
   if (n < 1) { s.form = 0; s.dr = s.di = 0; s.zr += velocity; return; }
@@ -69,7 +73,7 @@ void BreitWignerEngine::noteOn(int key, double velocity) {
 void BreitWignerEngine::noteOff(int key, double velocity) {
   if (key < 0 || key >= KEYS) return;
   State &s = states[key];
-  if (!s.on || !s.down) return;
+  if (!s.down) return;
   s.down = false; s.form = 0; s.dr = s.di = 0;
   s.lift = 1 / liftScale(velocity);
   if (!sustain) s.open = true;
@@ -101,7 +105,11 @@ void BreitWignerEngine::process(float *L, float *R, int n) {
     const double wheelG = wheel > 0 ? fd::pow(2.0, wheel * kBendSemitones / 12) : 1;
     for (int key = 0; key < KEYS; key++) {
       State &s = states[key];
-      if (!s.on) continue;
+      if (!s.on) { // decayed away, but its key is still down: a press makes its state again, from nothing
+        if (!s.down || !(presses.of(key) > 0)) continue;
+        begin(key);
+        s.down = true;
+      }
       s.share = glideTo(s.share, keyShare(key, expr.slideOr(key, P[p::width]), P[p::power]), dt, GLIDE);
       s.gamma = glideTo(s.gamma, wheelG * expr.bendOf(key), dt, GLIDE);
       s.press.follow(s.down ? presses.of(key) : 0, n, fs);
@@ -117,22 +125,21 @@ void BreitWignerEngine::process(float *L, float *R, int n) {
         s.fc = lab.f; s.wc = lab.fwhm;
       }
       double zr = s.zr, zi = s.zi, dr = s.dr, di = s.di;
-      double rr = s.rr, ri = s.ri;
-      const double ur = s.ur, ui = s.ui, k = s.k;
-      // Press: production, a beam at the state's own energy making it as it decays, in step with it.
-      // Each sample adds (1 − r)·T to |ψ| as it loses (1 − r)·|ψ|, so |ψ| goes to T = Press × p (the
-      // amplitude a key at full velocity makes is 1: how hard it was struck is the attack's alone) at
-      // the line's own rate, T + (|ψ| − T)·rⁿ over the block: the turn's radius over the block makes
-      // it so. While the key's own source runs (the Formation time), that source makes it.
-      if (s.form == 0 && s.press.on()) {
-        const double m0 = std::sqrt(zr * zr + zi * zi), T = P[p::press] * s.press.p;
-        if (m0 > 0) {
-          const double g = fd::pow((T + (m0 - T) * fd::pow(s.r, n)) / m0, 1.0 / n) / s.r;
-          rr *= g; ri *= g;
-        }
+      const double rr = s.rr, ri = s.ri, ur = s.ur, ui = s.ui, k = s.k;
+      int fed = std::min(n, s.form);
+      // Press: production, a beam at the state's own energy making it as it decays, in step with it: a
+      // source of πΓ·T a second, so each sample adds (1 − r)·T to |ψ| as it loses (1 − r)·|ψ|, and |ψ|
+      // goes to T = Press × p (the amplitude a key at full velocity makes is 1: how hard it was struck
+      // is the attack's alone) at the line's own rate, T + (|ψ₀| − T)·e^(−πΓt), from whatever is left
+      // of the state, or from nothing. While the key's own source runs (the Formation time), that
+      // source makes it.
+      const bool beam = s.form == 0 && s.press.on();
+      if (beam) {
+        const double m = std::sqrt(zr * zr + zi * zi), a = TAU / 2 * lab.fwhm * P[p::press] * s.press.p;
+        dr = m > 0 ? a * zr / m : a; di = m > 0 ? a * zi / m : 0;
+        fed = n;
       }
       const bool heard = lab.f < 0.49 * fs; // boosted past what the sample rate carries, it turns unheard
-      const int fed = std::min(n, s.form);
       int i = 0;
       // fed by its source: z ← r·z + k·d, with d turned first, exact for a source that turns with
       // the state (the integral over the sample of the source, decaying from where it entered)
@@ -150,12 +157,14 @@ void BreitWignerEngine::process(float *L, float *R, int n) {
       } else {
         for (; i < n; i++) { const double t = zr * rr - zi * ri; zi = zr * ri + zi * rr; zr = t; }
       }
-      s.form -= fed;
+      if (!beam) s.form -= fed;
       if (s.form == 0) dr = di = 0;
       s.zr = zr; s.zi = zi; s.dr = dr; s.di = di;
       const double e = zr * zr + zi * zi;
-      if (s.form > 0 ? !std::isfinite(e) : !(e > FLOOR * FLOOR)) { // decayed (or not a number: gone)
-        s.on = false; s.down = false; s.open = false; s.zr = s.zi = 0; s.form = 0; s.dr = s.di = 0;
+      if (s.form > 0 || beam ? !std::isfinite(e) : !(e > FLOOR * FLOOR)) { // decayed (or not a number): gone
+        const bool down = s.down && std::isfinite(e); // (its key may still be held, and pressed later)
+        s = {};
+        s.down = down;
       }
     }
     toFrame -= dt;
