@@ -1,8 +1,9 @@
 // Storage ring checks. Run: node test/ring-tests.mjs
 //
 // The decoherence formulas (the C++ model, through ring-wasm.js) are checked against particles tracked turn by turn,
-// the form factor against a sampled Gaussian; then the engine against the model: pitch, the
-// harmonics' roll-off, the sidebands, recoherence, the RF voltage, the pickups, the beam's end.
+// radiation damping and its quanta included, and against Meller et al.'s for a ring without damping; the form factor
+// against a sampled Gaussian; the plates against the charge a beam draws onto a tube. Then the engine against the
+// model: pitch, the harmonics' roll-off, the sidebands, recoherence, the RF voltage, the pickups, the beam's end.
 
 import assert from 'node:assert/strict';
 import { PICKUP_SIGMA, PRESS_GAIN, REF_KEY } from '../ring/src/ring-model.js';
@@ -52,37 +53,66 @@ function tone(x, f, a, b) {
   return Math.hypot(re, im);
 }
 const rms = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / (b - a)); };
-const diff = ([L, R]) => L.map((v, i) => v - R[i]);
 const sum = ([L, R]) => L.map((v, i) => v + R[i]);
 const db = (r) => 20 * Math.log10(r);
 
 console.log('physics');
-test('amplitude detuning: the Meller formula is what 40 000 tracked particles do', () => {
+test('amplitude detuning: without damping it is the Meller formula, and what 40 000 tracked particles do', () => {
   const g = gauss(7), M = 40000, Z = 2.5, mu = 4e-4, q = 0.31;
   const parts = Array.from({ length: M }, () => { const x = g() + Z, p = g(); return { x, p, Q: q + mu * (x * x + p * p) }; });
   for (const N of [50, 200, 500, 1200]) {
     let cx = 0;
     for (const s of parts) { const ph = 2 * Math.PI * s.Q * N; cx += s.x * Math.cos(ph) - s.p * Math.sin(ph); } // z·e^{+i2πQN}
     cx /= M;
-    const d = detuning(4 * Math.PI * mu * N, Z), model = Z * d.amp * Math.cos(2 * Math.PI * q * N + d.phase);
+    const d = detuning(N, mu, 1e-9, Z), a = 2 * Math.PI * q * N, model = Z * (d.re * Math.cos(a) - d.im * Math.sin(a));
     assert.ok(Math.abs(cx - model) < 0.02 * Z, `N = ${N}: tracked ${cx.toFixed(4)}, formula ${model.toFixed(4)}`);
+    const th = 4 * Math.PI * mu * N, u = 1 + th * th, amp = Math.exp((-Z * Z * th * th) / (2 * u)) / u, ph = 2 * Math.atan(th) + (Z * Z * th) / (2 * u);
+    assert.ok(Math.hypot(d.re - amp * Math.cos(ph), d.im - amp * Math.sin(ph)) < 1e-4, `N = ${N}: Meller et al. ${amp.toFixed(5)}, model ${Math.hypot(d.re, d.im).toFixed(5)}`);
   }
 });
-test('chromaticity: tracked particles decohere and recohere every synchrotron period', () => {
-  const g = gauss(11), M = 20000, Qs = 0.01, chroma = 10, sd = 1e-3, q = 0.31, D = (chroma * sd) / Qs;
-  const parts = Array.from({ length: M }, () => ({ a: sd * g(), b: sd * g(), ph: 0 }));
-  let N = 0;
-  for (const target of [25, 50, 75, 100]) {
-    for (; N < target; N++) for (const s of parts) { // δ swings at Qs; the tune follows it
-      const c = Math.cos(2 * Math.PI * Qs * N), si = Math.sin(2 * Math.PI * Qs * N);
-      s.ph += 2 * Math.PI * (q + chroma * (s.a * c + s.b * si));
-    }
-    let re = 0, im = 0;
-    for (const s of parts) { re += Math.cos(s.ph); im += Math.sin(s.ph); }
-    const tracked = Math.hypot(re, im) / M, model = chromatic(D, 2 * Math.PI * Qs * N);
-    assert.ok(Math.abs(tracked - model) < 0.02, `N = ${N}: tracked ${tracked.toFixed(4)}, formula ${model.toFixed(4)}`);
+// A kicked, late bunch tracked turn by turn: the RF, the radiation's damping of both oscillations and
+// its quanta (which come in fours, mirrored, as 10¹⁰ particles' would even out), and each particle's own
+// tune. Returns the centroid (x and p, in σ) on every turn.
+function trackBeam({ M = 16000, turns, Z, late = 0, q, Qs, D, mu, damping }) { // damping: τx in turns
+  const g = gauss(11), keep = Math.exp(-1 / damping), keepE = Math.exp(-4 / damping), nx = Math.sqrt(1 - keep * keep), ne = Math.sqrt(1 - keepE * keepE);
+  const x = new Float64Array(M), p = new Float64Array(M), t = new Float64Array(M), e = new Float64Array(M), out = [];
+  const fours = (f) => { for (let i = 0; i < M; i += 4) { const a = g(), b = g(), c = g(), d = g(); for (let k = 0; k < 4; k++) f(i + k, k & 1 ? -a : a, k & 1 ? -b : b, k & 2 ? -c : c, k & 2 ? -d : d); } };
+  fours((i, a, b, c, d) => { x[i] = Z + a; p[i] = b; t[i] = late + c; e[i] = d; });
+  const w = 2 * Math.PI * Qs;
+  for (let n = 0; n <= turns; n++) {
+    let cx = 0, cp = 0;
+    for (let i = 0; i < M; i++) { cx += x[i]; cp += p[i]; }
+    out.push([cx / M, cp / M]);
+    fours((i, a, b, c) => {
+      e[i] = (e[i] - w * t[i]) * keepE + ne * c; t[i] += w * e[i]; // the cavity, then the arc: more energy, later
+      const ph = 2 * Math.PI * (q + mu * (x[i] * x[i] + p[i] * p[i])) + D * w * e[i], cs = Math.cos(ph), sn = Math.sin(ph); // D = Q′σδ/Qs: 2π Q′δ a turn
+      const X = x[i] * cs - p[i] * sn, Y = x[i] * sn + p[i] * cs;
+      x[i] = keep * X + nx * a; p[i] = keep * Y + nx * b;
+    });
   }
-  assert.ok(chromatic(D, 2 * Math.PI) > 0.9999 && chromatic(D, Math.PI) < Math.exp(-2 * D * D) * 1.0001, 'full recoherence at 1/Qs turns, deepest at half way');
+  return out;
+}
+test('chromaticity: tracked particles decohere and recohere every synchrotron period, and radiation wears each return down', () => {
+  const Qs = 0.01, D = 1.2;
+  for (const damping of [1e6, 400]) {
+    const beam = trackBeam({ turns: 300, Z: 4, q: 0.31, Qs, D, mu: 0, damping });
+    for (const N of [25, 50, 75, 100, 150, 200, 300]) {
+      const kept = Math.exp(-N / damping), tracked = Math.hypot(...beam[N]) / 4, model = kept * chromatic(D, kept * kept * Math.cos(2 * Math.PI * Qs * N));
+      assert.ok(Math.abs(tracked - model) < 0.03, `τx = ${damping} turns, N = ${N}: tracked ${tracked.toFixed(4)}, formula ${model.toFixed(4)}`);
+    }
+  }
+  const undamped = (phi) => Math.exp(-2 * D * D * Math.sin(phi / 2) ** 2); // Meller et al.
+  for (const phi of [0.5, Math.PI, 5, 2 * Math.PI]) assert.ok(Math.abs(chromatic(D, Math.cos(phi)) - undamped(phi)) < 1e-12, 'without damping: a full return at 1/Qs turns, deepest half way');
+});
+test('the whole kicked beam (chromaticity, octupoles, damping, a late bunch): the model\'s centroid is what tracked particles do, in level and in phase', () => {
+  for (const o of [{ damping: 2.5 }, { damping: 1, octupole: 6, chroma: 8 }, { damping: 5, chroma: 28, kick: 3, phase: 2 }]) {
+    const Pp = P(o), r = ringOf(60, Pp), beam = trackBeam({ turns: 262, Z: Pp.kick, late: Pp.phase, q: Pp.tune, Qs: r.Qs, D: r.D, mu: r.mu, damping: r.frev * Pp.damping });
+    for (const N of [10, 25, 40, 65, 66, 67, 98, 131, 132, 196, 262]) {
+      const { env, x } = Model.centroid(N, 60, Pp, Pp.kick);
+      assert.ok(Math.abs(env - Math.hypot(...beam[N])) < 0.04 * Pp.kick, `${JSON.stringify(o)} N = ${N}: tracked ${Math.hypot(...beam[N]).toFixed(3)} σ, model ${env.toFixed(3)}`);
+      assert.ok(Math.abs(x - beam[N][0]) < 0.06 * Pp.kick, `${JSON.stringify(o)} N = ${N}: tracked x ${beam[N][0].toFixed(3)} σ, model ${x.toFixed(3)}`);
+    }
+  }
 });
 test('form factor: a sampled Gaussian bunch has exp(−(2πnσ)²/2) harmonics', () => {
   const T = 4800, sigma = 0.03, s = sigma * T;
@@ -138,22 +168,50 @@ test('the harmonics roll off as the bunch\'s form factor through the button\'s h
 test('a kick puts betatron sidebands at (n ± Q)·f_rev; a clean injection has none', () => {
   const k = 60, f = keyFreq(k), q = DEFAULTS.tune, a = 480, b = 480 + 4096;
   const kicked = note(k, P({ ...QUIET, pickup: 'single', chroma: 0 }), 0.2)[0], clean = note(k, P({ ...QUIET, pickup: 'single', kick: 0, chroma: 0 }), 0.2)[0];
-  for (const s of [1 - q, 1 + q, 2 + q]) {
+  for (const s of [q, 1 - q, 1 + q, 2 + q]) { // the lowest beside no harmonic
     assert.ok(tone(kicked, s * f, a, b) > 30 * tone(clean, s * f, a, b), `sideband ${s.toFixed(2)}`);
   }
   const m = (1 + q) * f, line = tone(kicked, m, a, b);
   assert.ok(line > 10 * tone(kicked, m * 1.12, a, b), 'a line, not a smear');
 });
-test('two buttons: the sum hears the bunch, the difference only its oscillation', () => {
-  const k = 60, f = keyFreq(k), q = DEFAULTS.tune, a = 480, b = 480 + 4096, x = note(k, P({ ...QUIET, chroma: 0 }), 0.2);
-  const S = sum(x), Dd = diff(x);
-  assert.ok(tone(S, f, a, b) > 100 * tone(Dd, f, a, b), 'the harmonic is common to both');
-  assert.ok(tone(Dd, (1 + q) * f, a, b) > 100 * tone(S, (1 + q) * f, a, b), 'the sideband is in their difference');
+test('two pickups a quarter betatron wavelength apart: the harmonics alike, the sidebands as strong in each ear and 90° apart, so mono keeps them 3 dB down', () => {
+  const k = 60, f = keyFreq(k), q = DEFAULTS.tune, a = 480, b = 480 + 8192, [L, R] = note(k, P({ ...QUIET, chroma: 0, phase: 0 }), 0.25);
+  const at = (x, fr) => { const w = (2 * Math.PI * fr) / FS; let re = 0, im = 0; for (let i = a; i < b; i++) { const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i - a)) / (b - a)); re += h * x[i] * Math.cos(w * i); im -= h * x[i] * Math.sin(w * i); } return [Math.hypot(re, im), Math.atan2(im, re)]; };
+  const deg = (u, v) => ((((v[1] - u[1]) * 180) / Math.PI + 540) % 360) - 180, M = sum([L, R]).map((v) => v / 2);
+  for (const [s, turn] of [[1, 0], [2, 0], [1 + q, 90], [2 + q, 90], [1 - q, -90], [2 - q, -90]]) {
+    const l = at(L, s * f), r = at(R, s * f), m = at(M, s * f);
+    assert.ok(Math.abs(db(l[0] / r[0])) < 0.3, `${s.toFixed(2)}: left ${db(l[0] / r[0]).toFixed(2)} dB over right`);
+    assert.ok(Math.abs(deg(l, r) - turn) < 3, `${s.toFixed(2)}: ${deg(l, r).toFixed(1)}° apart`);
+    assert.ok(Math.abs(db(m[0] / l[0]) - (turn ? db(Math.SQRT1_2) : 0)) < 0.3, `${s.toFixed(2)}: ${db(m[0] / l[0]).toFixed(2)} dB in mono`);
+  }
+});
+test('a plate takes the share of the beam\'s image charge a diagonally cut tube gives it; the difference hears only the oscillation', () => {
+  // the charge a beam at ξ (of the tube's radius) draws to each angle, weighed by the plate's length there, 1 + cos φ (Shafer 1990, eq. 7.1)
+  const plate = (xi) => { let s = 0; for (let i = 0; i < 720; i++) { const ph = (i * Math.PI) / 360; s += ((1 + Math.cos(ph)) * (1 - xi * xi)) / (1 + xi * xi - 2 * xi * Math.cos(ph)); } return s / 720; };
+  const k = 60, f = keyFreq(k), q = DEFAULTS.tune, a = 480, b = 480 + 8192, o = { ...QUIET, chroma: 0, phase: 0, cutoff: 10, bunch: 0.01, kick: 2 };
+  for (const size of [0.05, 0.2]) {
+    const [x] = note(k, P({ ...o, pickup: 'single', size }), 0.25), swing = (plate(2 * size) - plate(-2 * size)) / 2;
+    const got = tone(x, (1 + q) * f, a, b) / tone(x, f, a, b), want = ((swing / 2) * formFactor(1 + q, 0.01)) / formFactor(1, 0.01); // two sidebands share it
+    assert.ok(Math.abs(db(got / want)) < 0.3, `σ/b = ${size}: sideband ${db(got).toFixed(2)} dB, image charge ${db(want).toFixed(2)} dB`);
+  }
+  const [d] = note(k, P({ ...o, pickup: 'delta' }), 0.25);
+  assert.ok(tone(d, (1 + q) * f, a, b) > 100 * tone(d, f, a, b), 'no harmonic in the difference');
+});
+test('the engine plays the model\'s centroid: each turn\'s pulse of the difference signal is as big, and of the same sign', () => {
+  for (const o of [{}, { damping: 1, phase: 2, chroma: 30 }, { octupole: 12, kick: 4 }]) {
+    const k = 48, Pp = P({ pickup: 'delta', bunch: 0.02, cutoff: 10, ...o }), T = FS / ringOf(k, Pp).frev, [x] = note(k, Pp, 1);
+    const hp = Math.exp((-2 * Math.PI * Pp.cutoff) / FS); // the plate's high-pass undone: its input again
+    for (let i = 0, y = 0, u = 0; i < x.length; i++) { const v = x[i]; u += v / hp - y; y = v; x[i] = u; }
+    const area = Array.from({ length: 120 }, (_, N) => { let s = 0; for (let i = Math.round(N * T); i < Math.round((N + 1) * T); i++) s += x[i]; return s; });
+    const model = area.map((_, N) => Model.centroid(N, k, Pp, Pp.kick).x), g = area[0] / model[0];
+    const err = Math.max(...area.map((v, N) => Math.abs(v / g - model[N]))) / Pp.kick;
+    assert.ok(err < 0.02, `${JSON.stringify(o)}: worst turn ${err.toFixed(3)} of the kick`);
+  }
 });
 test('chromaticity: the difference signal fades and recoheres at the synchrotron period, as deep as exp(−2D²)', () => {
   const Pp = P({ ...QUIET, pickup: 'delta', phase: 0, chroma: 14 }), k = 60, r = ringOf(k, Pp), Ts = 1 / r.fsyn;
   const [L] = note(k, Pp, 1.5 * Ts + 0.05), W = Math.round(0.006 * FS), at = (t) => rms(L, Math.round(t * FS) - W, Math.round(t * FS) + W);
-  const depth = db(at(0.5 * Ts) / at(Ts)), want = db(chromatic(r.D, Math.PI));
+  const depth = db(at(0.5 * Ts) / at(Ts)), want = db(chromatic(r.D, -1));
   assert.ok(Math.abs(depth - want) < 3, `${depth.toFixed(1)} dB at half a period; model ${want.toFixed(1)} dB`);
   assert.ok(at(Ts) > 0.8 * at(0.05 * Ts), 'back at full strength one period on');
 });
@@ -219,7 +277,7 @@ test('the difference signal is in units of the kick: as loud whatever the kick a
   const peak = (o) => { let pk = 0; for (const x of note(60, P(o), 0.3, 1)) for (const v of x) pk = Math.max(pk, Math.abs(v)); return pk; };
   const d = peak({ pickup: 'delta' }), pair = peak({});
   for (const o of [{ kick: 1.5 }, { kick: 6 }, { size: 0.02 }, { size: 0.25 }]) assert.ok(Math.abs(db(peak({ pickup: 'delta', ...o }) / d)) < 1, `${JSON.stringify(o)}: ${db(peak({ pickup: 'delta', ...o }) / d).toFixed(1)} dB`);
-  assert.ok(db(d / pair) > 0 && db(d / pair) < 8, `difference ${db(d / pair).toFixed(1)} dB against two buttons`);
+  assert.ok(db(d / pair) > 0 && db(d / pair) < 8, `difference ${db(d / pair).toFixed(1)} dB against two pickups`);
   assert.ok(d * DEFAULTS.volume < 0.71, `peak ${d}: into the limiter (−3 dB)`);
 });
 test('Quality: past 24 stored beams at Medium and 12 at Low the oldest is scraped away; a ring alone plays as at High', () => {
