@@ -159,7 +159,8 @@ test('every key sounds its ring\'s slots times its disc\'s turns: the 54-slot di
   }
 });
 test('the harmonics through the window: the clarinet\'s odd ones in its recipe times the slot\'s sinc, the even ones missing (> 50 dB down)', () => {
-  const a = 0.06, key = 57, f = discFreq(key), { x } = render(P({ ...CLEAN, screen: 'clarinet', slot: a }), hold([key]), 1.5);
+  // read on the cell's current: the valves after it make even harmonics of their own
+  const a = 0.06, key = 57, f = discFreq(key), { x } = render(P({ ...CLEAN, screen: 'clarinet', slot: a }), hold([key]), 1.5, { tap: 1 });
   const r = M.recipe('clarinet'), sinc = (n) => Math.sin(Math.PI * n * a) / (Math.PI * n * a);
   const h1 = tone(x, f, FS * 0.3, x.length);
   for (const n of [3, 5, 7]) {
@@ -205,12 +206,21 @@ test('notes hold while their keys are down and stop when they come up (the mirro
   assert.ok(rms(x, FS * 1.2, FS * 1.5) < 1e-3 * rms(x, FS * 0.5, FS * 0.9), 'silent after');
   assert.equal(e.voiceCount(), 0);
 });
-test('the damping arcs: the light falls in a straight line to nothing over the time set (half at half the time), and the voice ends', () => {
-  const d = 2, f = 440, { x, e } = render(P({ ...CLEAN, screen: 'sine', damping: d }), hold([69]), 2.3);
-  const a = (t) => tone(x, f, Math.round((t - 0.05) * FS), Math.round((t + 0.05) * FS));
-  const a0 = a(0.1);
-  for (const t of [0.5, 1, 1.5]) assert.ok(Math.abs(a(t) / a0 - (1 - t / d) / (1 - 0.1 / d)) < 0.02, `at ${t} s: ${(a(t) / a0).toFixed(3)}`);
-  assert.ok(rms(x, Math.round(2.1 * FS), x.length) < 1e-4, 'silent');
+test('the damping arcs: the light follows the slot drawn in the patent\'s figure 9 over the time set (an accent, a plateau, a fall to nothing), and the voice ends', () => {
+  // the slot's inner and outer edges in figure 9, in pixels of the Patent Office's sheet from the axle, against
+  // the disc's turn in degrees from the line EF, where a note begins
+  const fig9 = [[0, 250, 401], [25, 299, 397], [45, 294, 393], [90, 280, 378], [135, 278, 376], [180, 280, 365], [225, 284, 350], [270, 289, 334], [300, 301, 334], [330, 312, 332]];
+  const d = 4, f = 440, { x, e } = render(P({ ...CLEAN, screen: 'sine', damping: d, mirror: 1 }), hold([69]), d + 0.3);
+  const steady = tone(render(P({ ...CLEAN, screen: 'sine', mirror: 1 }), hold([69]), 1).x, f, FS * 0.5, FS); // the whole beam
+  const a = (t) => tone(x, f, Math.round((t - 0.03) * FS), Math.round((t + 0.03) * FS)) / steady;
+  for (const [deg, inner, outer] of fig9.slice(1)) {
+    const got = a((deg / 360) * d), want = (outer - inner) / (fig9[0][2] - fig9[0][1]);
+    assert.ok(Math.abs(got - want) < 0.03, `${deg}° round: ${got.toFixed(3)}, the drawing's ${want.toFixed(3)}`);
+  }
+  let first = 0; for (let i = Math.round(0.003 * FS); i < 0.008 * FS; i++) first = Math.max(first, Math.abs(x[i])); // two periods at the start
+  let held = 0; for (let i = Math.round(0.25 * d * FS); i < (0.25 * d + 0.005) * FS; i++) held = Math.max(held, Math.abs(x[i]));
+  assert.ok(first > 1.4 * held, `the accent: ${(first / held).toFixed(2)} times the plateau`);
+  assert.ok(rms(x, Math.round((d + 0.15) * FS), x.length) < 1e-4, 'silent');
   assert.equal(e.voiceCount(), 0);
 });
 test('lamps on 50 Hz mains: every held note brings a 100 Hz line, flicker × the mean light, and sidebands 100 Hz either side', () => {
@@ -226,7 +236,7 @@ test('lamps on 50 Hz mains: every held note brings a 100 Hz line, flicker × the
 test('a selenium cell: slow (a note\'s light arrives late) and not in proportion (two notes on one cell make their difference tone; a potassium cell makes none)', () => {
   const c = 60, g = 64, fd = discFreq(g) - discFreq(c), out = {};
   for (const cell of ['potassium', 'selenium']) {
-    const { x } = render(P({ ...CLEAN, screen: 'sine', cell, mirror: 1 }), hold([c, g], 1), 1.5);
+    const { x } = render(P({ ...CLEAN, screen: 'sine', cell, mirror: 1 }), hold([c, g], 1), 1.5, { tap: 1 }); // the cells' current: the valves make difference tones too
     out[cell] = { x, diff: tone(x, fd, FS * 0.5, x.length), note: tone(x, discFreq(c), FS * 0.5, x.length) };
   }
   assert.ok(db(out.selenium.diff, out.selenium.note) > -40, `selenium's difference tone ${db(out.selenium.diff, out.selenium.note).toFixed(1)} dB`);
@@ -269,8 +279,30 @@ test('the slots\' cutting errors come round once a turn: sidebands at the disc\'
     const { x } = render(P({ ...CLEAN, screen: 'sine', wear }), hold([key]), 2.2);
     return Math.max(tone(x, f + nt.turns, FS * 0.2, x.length), tone(x, f - nt.turns, FS * 0.2, x.length)) / tone(x, f, FS * 0.2, x.length);
   };
-  assert.ok(db(side(0.03), 1) > -45, `worn: ${db(side(0.03), 1).toFixed(1)} dB`);
+  assert.ok(db(side(0.01), 1) > -45, `worn: ${db(side(0.01), 1).toFixed(1)} dB`);
   assert.ok(db(side(0), 1) < -90, `true: ${db(side(0), 1).toFixed(1)} dB`);
+});
+test('the cutting error is a length, a fraction of the slot pitch, in width and in place: the fringe has the power of flashes each e/a brighter or fainter and e early or late, at random (within 1 dB, for slots 6 % and 30 % wide)', () => {
+  // One flash is 1 + cos 2πx over a period. Scaled by e/a it adds (e/a)(1 + cos 2πx), moved by e it adds 2πe sin 2πx, and
+  // with independent errors the lines round the note (δ = j/N of a period away) carry the power of those shapes' transforms.
+  const sinc = (u) => (Math.abs(u) < 1e-12 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u));
+  let wide = 0, place = 0; const M0 = 2000;
+  for (let i = 0; i < M0; i++) {
+    const d = (i + 0.5) / M0 - 0.5; // over the note's own amplitude, whose transform is 1/2
+    wide += (sinc(d) - 2 * sinc(1 + d) + sinc(2 + d)) ** 2 / M0;
+    place += (2 * Math.PI * (sinc(d) - sinc(2 + d))) ** 2 / M0;
+  }
+  const e = 0.004, keys = [72, 74, 76, 77, 79, 81, 83, 84]; // the average of eight rings, whose draws differ
+  for (const a of [0.06, 0.3]) {
+    let got = 0;
+    for (const key of keys) {
+      const n = M.keyNote(key, 54, P()), { x } = render(P({ ...CLEAN, screen: 'sine', slot: a, wear: e, keyTouch: 0 }), hold([key]), 2.5, { tap: 1 });
+      const s0 = Math.round(FS * 0.2), c = tone(x, n.f, s0, x.length);
+      for (let j = 1; j < n.slots / 2; j++) for (const f of [n.f - j * n.turns, n.f + j * n.turns]) got += (tone(x, f, s0, x.length) / c) ** 2 / keys.length;
+    }
+    const d = 10 * Math.log10(got / (wide * (e / a) ** 2 + place * e ** 2));
+    assert.ok(Math.abs(d) < 1, `slots ${a} wide: ${(10 * Math.log10(got)).toFixed(2)} dB, ${d.toFixed(2)} dB from the flashes'`);
+  }
 });
 test('the keyboard\'s tuning: at A = 415 Hz every note moves by the pitch (the rings unchanged); a retuned note moves to the ring cut for it, whole slots again', () => {
   for (const key of [60, 64, 69]) {
@@ -288,6 +320,25 @@ test('a screen for each octave: the discs carry violin, horn, voix humaine, oboe
   const key = 57, f = discFreq(key), same = render(P({ ...CLEAN, screen: 'octaves' }), hold([key]), 1).x, voix = render(P({ ...CLEAN, screen: 'voix' }), hold([key]), 1).x;
   for (let i = 0; i < same.length; i++) if (same[i] !== voix[i]) throw new Error(`A3 (octave 3) does not play the voix humaine: sample ${i}`);
 });
+test('the valves: the second harmonic leads the third as in a triode (Western Electric\'s 300B: 37 or 38 dB under where the second is 26 under), and two notes\' sum and difference tones stand 6 dB over it', () => {
+  // the data sheet's table of 36 working points: in the 16 with the second harmonic at 26 dB, the third is at 36 to 41
+  const key = 69, f = 440, at = (slot) => { const { x } = render(P({ ...CLEAN, screen: 'sine', drive: 1, slot, keyTouch: 0 }), hold([key]), 0.8), h = (n) => tone(x, n * f, FS * 0.3, x.length); return [db(h(2), h(1)), db(h(3), h(1))]; };
+  let lo = 0.02, hi = 0.3;
+  for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (at(mid)[0] < -26) lo = mid; else hi = mid; }
+  const [second, third] = at(lo);
+  assert.ok(Math.abs(second + 26) < 0.2 && third < -36 && third > -41, `second ${second.toFixed(1)} dB, third ${third.toFixed(1)} dB`);
+  // (a cos α + a cos β)² = a² (1 + ½ cos 2α + ½ cos 2β + cos(α + β) + cos(α − β)): twice the second harmonic of either
+  const c = discFreq(60), e = discFreq(63);
+  for (const [drive, floor] of [[0.15, -50], [1, -28]]) {
+    const { x } = render(P({ ...CLEAN, screen: 'sine', drive }), hold([60, 63]), 2.2), t = (fr) => tone(x, fr, FS * 0.2, x.length);
+    for (const [name, fr] of [['sum', c + e], ['difference', e - c]]) {
+      assert.ok(Math.abs(db(t(fr), t(2 * c)) - 6.02) < 1, `drive ${drive}: ${name} ${db(t(fr), t(2 * c)).toFixed(2)} dB over the second harmonic`);
+      assert.ok(db(t(fr), t(c)) > floor, `drive ${drive}: ${name} ${db(t(fr), t(c)).toFixed(1)} dB`);
+    }
+    let dc = 0; for (let i = FS; i < x.length; i++) dc += x[i]; // the bend's steady part stays out of the loudspeaker
+    assert.ok(Math.abs(dc / (x.length - FS)) < 1e-3, `drive ${drive}: DC ${dc / (x.length - FS)}`);
+  }
+});
 test('output level: a forte note peaks 0.1–0.5, a held chord stays finite, and nothing is left after the keys come up', () => {
   let pk = 0;
   for (const scr of M.screens) for (const k of [33, 60, 84, 105]) { const { x } = render(P({ screen: scr }), [[0, 'on', k, 1], [0.6, 'off', k]], 0.9); for (const v of x) pk = Math.max(pk, Math.abs(v)); assert.ok(x.every(Number.isFinite), `${scr} ${k}: finite`); }
@@ -299,7 +350,7 @@ test('output level: a forte note peaks 0.1–0.5, a held chord stays finite, and
 });
 test('CPU: ten held keys render 10× faster than real time', () => {
   const t0 = performance.now();
-  render(P({ hunt: 1, wear: 0.004, push: 0.3, tremolo: 0.3, lamp: '50' }), hold([36, 40, 43, 48, 52, 55, 60, 64, 67, 72]), 4);
+  render(P({ hunt: 1, wear: 0.0015, push: 0.3, tremolo: 0.3, lamp: '50' }), hold([36, 40, 43, 48, 52, 55, 60, 64, 67, 72]), 4);
   const ms = performance.now() - t0;
   assert.ok(ms < 400, `${ms.toFixed(0)} ms for 4 s`);
 });

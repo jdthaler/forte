@@ -1779,9 +1779,9 @@ inline const Case kC881[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-
 inline const forte::FormatSegment kF882[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 inline const Case kC882[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-33.33, "−33.33 ¢"}, {0, "+0.00 ¢"}, {33.33, "+33.33 ¢"}, {66.67, "+66.67 ¢"}, {100, "+100.00 ¢"}};
 inline const forte::FormatSegment kF883[] = {{0.09999999999999999, "", " % of the pitch", 100, 0, 1, false, false, false, false}, {kNoLimit, "", " % of the pitch", 100, 0, 0, false, false, false, false}};
-inline const Case kC883[] = {{0.02, "2.0 % of the pitch"}, {0.165, "17 % of the pitch"}, {0.315, "32 % of the pitch"}, {0.46, "46 % of the pitch"}, {0.605, "61 % of the pitch"}, {0.755, "76 % of the pitch"}, {0.9, "90 % of the pitch"}, {0.06, "6.0 % of the pitch"}};
-inline const forte::FormatSegment kF884[] = {{kNoLimit, "", " %", 100, 0, 1, false, false, false, false}};
-inline const Case kC884[] = {{0, "0.0 %"}, {0.008, "0.8 %"}, {0.017, "1.7 %"}, {0.025, "2.5 %"}, {0.033, "3.3 %"}, {0.042, "4.2 %"}, {0.05, "5.0 %"}, {0.004, "0.4 %"}};
+inline const Case kC883[] = {{0.02, "2.0 % of the pitch"}, {0.04, "4.0 % of the pitch"}, {0.07, "7.0 % of the pitch"}, {0.135, "14 % of the pitch"}, {0.255, "26 % of the pitch"}, {0.47500000000000003, "48 % of the pitch"}, {0.9, "90 % of the pitch"}, {0.06, "6.0 % of the pitch"}};
+inline const forte::FormatSegment kF884[] = {{kNoLimit, "", " % of the pitch", 100, 0, 2, false, false, false, false}};
+inline const Case kC884[] = {{0, "0.00 % of the pitch"}, {0.0035, "0.35 % of the pitch"}, {0.006500000000000001, "0.65 % of the pitch"}, {0.01, "1.00 % of the pitch"}, {0.0135, "1.35 % of the pitch"}, {0.0165, "1.65 % of the pitch"}, {0.02, "2.00 % of the pitch"}, {0.0015, "0.15 % of the pitch"}};
 inline const forte::FormatSegment kF885[] = {{0.049999999999999996, "steady", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "±", " ¢", 1, 0, 1, false, false, false, false}};
 inline const Case kC885[] = {{0, "steady"}, {3.3000000000000003, "±3.3 ¢"}, {6.7, "±6.7 ¢"}, {10, "±10.0 ¢"}, {13.3, "±13.3 ¢"}, {16.7, "±16.7 ¢"}, {20, "±20.0 ¢"}, {1, "±1.0 ¢"}};
 inline const forte::FormatSegment kF886[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -4539,8 +4539,8 @@ inline const Vector kAll[] = {
   {"ondes.cents9", {"cents9", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF880, 1}, kC880, 7},
   {"ondes.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF881, 1}, kC881, 7},
   {"ondes.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF882, 1}, kC882, 7},
-  {"cellulophone.slot", {"slot", "", "", forte::ParamKind::continuous, 0.02, 0.9, 0.06, 0.005, false, false, nullptr, 0, kF883, 2}, kC883, 8},
-  {"cellulophone.wear", {"wear", "", "", forte::ParamKind::continuous, 0, 0.05, 0.004, 0.001, false, false, nullptr, 0, kF884, 1}, kC884, 8},
+  {"cellulophone.slot", {"slot", "", "", forte::ParamKind::continuous, 0.02, 0.9, 0.06, 0.005, true, false, nullptr, 0, kF883, 2}, kC883, 8},
+  {"cellulophone.wear", {"wear", "", "", forte::ParamKind::continuous, 0, 0.02, 0.0015, 0.0005, false, false, nullptr, 0, kF884, 1}, kC884, 8},
   {"cellulophone.hunt", {"hunt", "", "", forte::ParamKind::continuous, 0, 20, 1, 0.1, false, false, nullptr, 0, kF885, 2}, kC885, 8},
   {"cellulophone.push", {"push", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF886, 1}, kC886, 7},
   {"cellulophone.tremolo", {"tremolo", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF887, 2}, kC887, 7},

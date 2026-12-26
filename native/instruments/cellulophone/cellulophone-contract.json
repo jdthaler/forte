@@ -2,8 +2,8 @@
   "slug": "cellulophone",
   "params": [
     {"id":"disc","kind":"choice","def":"54","options":["54","216","864"]},
-    {"id":"slot","kind":"continuous","min":0.02,"max":0.9,"def":0.06,"step":0.005,"log":false},
-    {"id":"wear","kind":"continuous","min":0,"max":0.05,"def":0.004,"step":0.001,"log":false},
+    {"id":"slot","kind":"continuous","min":0.02,"max":0.9,"def":0.06,"step":0.005,"log":true},
+    {"id":"wear","kind":"continuous","min":0,"max":0.02,"def":0.0015,"step":0.0005,"log":false},
     {"id":"hunt","kind":"continuous","min":0,"max":20,"def":1,"step":0.1,"log":false},
     {"id":"screen","kind":"choice","def":"flute","options":["sine","flute","clarinet","oboe","horn","violin","voix","octaves"]},
     {"id":"push","kind":"continuous","min":0,"max":1,"def":0,"step":0.01,"log":false},
@@ -47,7 +47,7 @@
     {"name":"Trompe de chasse with its tremolo","values":{"glideOn":false,"screen":"horn","tremolo":0.6,"tremRate":9}},
     {"name":"Violon: every harmonic, bright and buzzing","values":{"glideOn":false,"screen":"violin"}},
     {"name":"Voix humaine, slow tremolo","values":{"glideOn":false,"screen":"voix","tremolo":0.3,"tremRate":6}},
-    {"name":"Eight timbres: a screen for each octave","values":{"glideOn":false,"screen":"octaves"}},
+    {"name":"Seven timbres: a screen for each octave","values":{"glideOn":false,"screen":"octaves"}},
     {"name":"Piano: the damping arcs","values":{"glideOn":false,"screen":"violin","damping":2.5,"mirror":3}},
     {"name":"Electric vibes: a sine that fades and throbs","values":{"glideOn":false,"screen":"sine","damping":4.5,"tremolo":0.75,"tremRate":5.5,"mirror":2,"disc":"864","keyTouch":0.9}},
     {"name":"Stage piano: a Flûte that dies away, warm valves","values":{"glideOn":false,"damping":3.5,"drive":0.6,"mirror":1.5,"keyTouch":1,"tremolo":0.4,"tremRate":4.5,"push":0.25}},
@@ -62,10 +62,10 @@
     {"name":"Voix humaine, pushed back: a closed-mouth choir","values":{"glideOn":false,"screen":"voix","push":0.8,"tremolo":0.25,"tremRate":5.5,"mirror":20}},
     {"name":"In tune: a disc sixteen times as fine","values":{"glideOn":false,"disc":"864"}},
     {"name":"Clarinettes in meantone, on a disc cut to fit","values":{"glideOn":false,"disc":"864","temperament":"meantone","screen":"clarinet","slot":0.1,"mirror":15}},
-    {"name":"A badly cut disc on a steady motor","values":{"glideOn":false,"wear":0.05,"hunt":0,"screen":"sine"}},
+    {"name":"A badly cut disc on a steady motor","values":{"glideOn":false,"wear":0.018,"hunt":0,"screen":"sine"}},
     {"name":"A motor that hunts: 20 ¢ each way, together","values":{"glideOn":false,"screen":"sine","hunt":20,"disc":"864"}},
-    {"name":"A worn disc on a hunting motor","values":{"glideOn":false,"wear":0.03,"hunt":8}},
-    {"name":"Falling to bits: worn slots, a lurching motor","values":{"glideOn":false,"screen":"octaves","wear":0.05,"hunt":18,"lamp":"50","drive":0.6,"tremolo":0.4,"tremRate":4}},
+    {"name":"A worn disc on a hunting motor","values":{"glideOn":false,"wear":0.01,"hunt":8}},
+    {"name":"Falling to bits: worn slots, a lurching motor","values":{"glideOn":false,"screen":"octaves","wear":0.018,"hunt":18,"lamp":"50","drive":0.6,"tremolo":0.4,"tremRate":4}},
     {"name":"Wide slots: dull and loud","values":{"glideOn":false,"screen":"oboe","slot":0.3}},
     {"name":"Key pushed right back: a flute turned to a reed","values":{"glideOn":false,"push":1}},
     {"name":"Keys pushed back: a sine cut into flashes","values":{"glideOn":false,"screen":"sine","push":1}},
@@ -80,7 +80,7 @@
     {"name":"Selenium and pure tones: a growl under chords","values":{"glideOn":false,"screen":"sine","cell":"selenium","disc":"864","hunt":0}},
     {"name":"Horn loudspeaker, driven hard","values":{"glideOn":false,"screen":"horn","speaker":"horn","drive":0.7}},
     {"name":"No loudspeaker: the amplifier’s output","values":{"glideOn":false,"screen":"violin","slot":0.02,"speaker":"none"}},
-    {"name":"Old film soundtrack: selenium, mains hum, a horn","values":{"glideOn":false,"screen":"voix","cell":"selenium","lamp":"50","speaker":"horn","hunt":6,"wear":0.015}},
-    {"name":"All Toulon ruled out: selenium, mains, wear","values":{"glideOn":false,"cell":"selenium","lamp":"50","slot":0.15,"wear":0.03,"hunt":5,"screen":"oboe"}}
+    {"name":"Old film soundtrack: selenium, mains hum, a horn","values":{"glideOn":false,"screen":"voix","cell":"selenium","lamp":"50","speaker":"horn","hunt":6,"wear":0.005}},
+    {"name":"All Toulon ruled out: selenium, mains, wear","values":{"glideOn":false,"cell":"selenium","lamp":"50","slot":0.15,"wear":0.02,"hunt":5,"screen":"oboe"}}
   ]
 }
