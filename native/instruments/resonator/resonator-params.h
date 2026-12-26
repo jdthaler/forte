@@ -104,37 +104,37 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::drive, 0.75}, {p::attack, 0.05}, {p::bright, 0.6}, {p::hammer, 0.25}, {p::gap, 1.3}, {p::losses, 0.8}};
+inline const PresetValue kPreset1[] = {{p::drive, 0.75}, {p::attack, 0.05}, {p::bright, 0.6}, {p::hammer, 0.18}, {p::gap, 1.3}, {p::losses, 0.8}};
 inline const PresetValue kPreset2[] = {{p::attack, 2.5}, {p::drive, 1}, {p::bright, 0.1}, {p::losses, 0.6}, {p::unison, 2}, {p::soundboard, 1}, {p::gap, 1.2}};
-inline const PresetValue kPreset3[] = {{p::hammer, 0.6}, {p::attack, 0.05}, {p::drive, 0.5}};
-inline const PresetValue kPreset4[] = {{p::hammer, 0.6}, {p::harmonic, 1}, {p::wave, 0}, {p::attack, 1}, {p::drive, 0.8}};
-inline const PresetValue kPreset5[] = {{p::loop, 1}, {p::unison, 4}, {p::hammer, 0.5}, {p::drive, 0.5}};
-inline const PresetValue kPreset6[] = {{p::bias, 0.2}, {p::gap, 0.8}, {p::bright, 1}, {p::drive, 0.8}, {p::attack, 0.03}, {p::hammer, 0.3}};
+inline const PresetValue kPreset3[] = {{p::hammer, 0.45}, {p::attack, 0.05}, {p::drive, 0.5}};
+inline const PresetValue kPreset4[] = {{p::hammer, 0.45}, {p::harmonic, 1}, {p::wave, 0}, {p::attack, 1}, {p::drive, 0.8}};
+inline const PresetValue kPreset5[] = {{p::loop, 1}, {p::unison, 4}, {p::hammer, 0.38}, {p::drive, 0.5}};
+inline const PresetValue kPreset6[] = {{p::bias, 0.2}, {p::gap, 0.75}, {p::bright, 1}, {p::drive, 0.9}, {p::attack, 0.03}, {p::hammer, 0.22}};
 inline const PresetValue kPreset7[] = {{p::harmonic, 9}, {p::wave, 0}, {p::drive, 0.8}, {p::attack, 0.1}};
 inline const PresetValue kPreset8[] = {{p::wave, 0}, {p::bias, 2.5}, {p::drive, 0.35}, {p::attack, 0.05}, {p::soundboard, 0.2}};
-inline const PresetValue kPreset9[] = {{p::wave, 2}, {p::bright, 0.9}, {p::drive, 0.7}, {p::attack, 0.08}, {p::unison, 0}, {p::coil, 0.5}};
-inline const PresetValue kPreset10[] = {{p::hammer, 0.5}, {p::harmonic, 6}, {p::wave, 0}, {p::attack, 0.7}};
-inline const PresetValue kPreset11[] = {{p::wave, 3}, {p::hammer, 0.3}, {p::attack, 2.5}, {p::drive, 1}, {p::bright, 0.9}, {p::gap, 0.9}};
+inline const PresetValue kPreset9[] = {{p::wave, 2}, {p::bright, 0.9}, {p::drive, 0.85}, {p::attack, 0.08}, {p::unison, 0}, {p::coil, 0.5}};
+inline const PresetValue kPreset10[] = {{p::hammer, 0.38}, {p::harmonic, 6}, {p::wave, 0}, {p::attack, 0.7}};
+inline const PresetValue kPreset11[] = {{p::wave, 3}, {p::hammer, 0.22}, {p::attack, 2.5}, {p::drive, 1}, {p::bright, 0.9}, {p::gap, 0.65}};
 inline const PresetValue kPreset12[] = {{p::bias, 0.3}, {p::bright, 0.6}, {p::attack, 0.05}, {p::drive, 0.8}};
-inline const PresetValue kPreset13[] = {{p::loop, 1}, {p::bright, 0.95}, {p::bias, 0.2}, {p::attack, 0.05}, {p::drive, 0.9}, {p::unison, 0.3}};
-inline const PresetValue kPreset14[] = {{p::loop, 1}, {p::bright, 0.7}, {p::bias, 0.2}, {p::attack, 0.05}, {p::drive, 0.7}, {p::unison, 0.4}, {p::hammer, 0.6}};
-inline const PresetValue kPreset15[] = {{p::wave, 3}, {p::loop, 1}, {p::bias, 3}, {p::drive, 1}, {p::bright, 0.8}, {p::attack, 1.5}, {p::gap, 0.8}, {p::losses, 0.5}};
+inline const PresetValue kPreset13[] = {{p::loop, 1}, {p::bright, 0.95}, {p::bias, 0.2}, {p::attack, 0.05}, {p::drive, 1}, {p::unison, 0.3}, {p::gap, 1.2}};
+inline const PresetValue kPreset14[] = {{p::loop, 1}, {p::bright, 0.7}, {p::bias, 0.2}, {p::attack, 0.05}, {p::drive, 0.9}, {p::unison, 0.4}, {p::hammer, 0.45}};
+inline const PresetValue kPreset15[] = {{p::wave, 3}, {p::loop, 1}, {p::bias, 3}, {p::drive, 1}, {p::bright, 0.8}, {p::attack, 1.5}, {p::gap, 0.6}, {p::losses, 0.5}};
 inline const PresetValue kPreset16[] = {{p::wave, 0}, {p::loop, 1}, {p::bias, 3}, {p::drive, 0.55}, {p::attack, 1.5}, {p::unison, 1.5}};
 inline const PresetValue kPreset17[] = {{p::harmonic, 1}, {p::wave, 0}};
 inline const PresetValue kPreset18[] = {{p::harmonic, 2}, {p::wave, 0}, {p::coil, 0.5}};
-inline const PresetValue kPreset19[] = {{p::harmonic, 3}, {p::wave, 0}, {p::drive, 0.9}};
-inline const PresetValue kPreset20[] = {{p::harmonic, 4}, {p::wave, 0}, {p::drive, 0.65}, {p::coil, 0.7}};
+inline const PresetValue kPreset19[] = {{p::harmonic, 3}, {p::wave, 0}, {p::drive, 1}};
+inline const PresetValue kPreset20[] = {{p::harmonic, 4}, {p::wave, 0}, {p::drive, 0.85}, {p::coil, 0.7}};
 inline const PresetValue kPreset21[] = {{p::harmonic, 6}, {p::wave, 0}, {p::drive, 0.55}};
 inline const PresetValue kPreset22[] = {{p::harmonic, 8}, {p::wave, 0}, {p::drive, 0.8}};
 inline const PresetValue kPreset23[] = {{p::harmonic, 9}, {p::wave, 0}, {p::drive, 0.7}, {p::attack, 0.8}};
-inline const PresetValue kPreset24[] = {{p::hammer, 0.5}, {p::harmonic, 2}, {p::coil, 0.5}, {p::wave, 0}, {p::attack, 1.2}, {p::drive, 0.7}};
+inline const PresetValue kPreset24[] = {{p::hammer, 0.38}, {p::harmonic, 2}, {p::coil, 0.5}, {p::wave, 0}, {p::attack, 1.2}, {p::drive, 0.85}};
 inline const PresetValue kPreset25[] = {{p::attack, 0.01}, {p::losses, 3}, {p::drive, 0.45}, {p::gap, 1.4}};
 inline const PresetValue kPreset26[] = {{p::attack, 2}, {p::losses, 0.4}, {p::drive, 0.9}};
-inline const PresetValue kPreset27[] = {{p::wave, 3}, {p::drive, 0.9}, {p::attack, 0.6}};
-inline const PresetValue kPreset28[] = {{p::wave, 3}, {p::losses, 0.3}, {p::drive, 1}, {p::gap, 0.9}, {p::attack, 1}};
+inline const PresetValue kPreset27[] = {{p::wave, 3}, {p::drive, 0.9}, {p::attack, 0.6}, {p::gap, 1.1}};
+inline const PresetValue kPreset28[] = {{p::wave, 3}, {p::losses, 0.3}, {p::drive, 1}, {p::gap, 0.7}, {p::attack, 1}};
 inline const PresetValue kPreset29[] = {{p::bright, 0.9}, {p::bias, 0.7}, {p::drive, 0.7}};
 inline const PresetValue kPreset30[] = {{p::wave, 2}, {p::bright, 1}};
-inline const PresetValue kPreset31[] = {{p::hammer, 0.7}, {p::phase, 180}, {p::drive, 1}};
+inline const PresetValue kPreset31[] = {{p::hammer, 0.5}, {p::phase, 180}, {p::drive, 1}};
 inline const PresetValue kPreset32[] = {{p::coil, 2}, {p::bright, 1}};
 inline const PresetValue kPreset33[] = {{p::loop, 1}, {p::unison, 2}};
 inline const PresetValue kPreset34[] = {{p::gap, 0.55}, {p::drive, 0.22}, {p::bias, 1.5}};
@@ -152,7 +152,7 @@ inline const Preset kPresets[] = {
   {"Blue seventh: struck, with its flat seventh", kPreset10, 4},
   {"Struck, then wind: noise for a tail", kPreset11, 6},
   {"Eisenmann’s electric piano (1893)", kPreset12, 4},
-  {"Boston, 1909: magnets fed by an interrupter", kPreset13, 6},
+  {"Boston, 1909: magnets fed by an interrupter", kPreset13, 7},
   {"Boston, 1909: struck, then held by magnets", kPreset14, 7},
   {"Prepared with magnets: a shimmer of noise", kPreset15, 8},
   {"Prepared with magnets: sines that beat", kPreset16, 6},
@@ -166,7 +166,7 @@ inline const Preset kPresets[] = {
   {"Struck, then only its twelfth swells", kPreset24, 6},
   {"Fast coil, damped strings: as quick as an organ", kPreset25, 4},
   {"Long strings, slow dawn: chords from nothing", kPreset26, 3},
-  {"Noise drive: a breath on the strings", kPreset27, 3},
+  {"Noise drive: a breath on the strings", kPreset27, 4},
   {"Noise in singing strings: a breath with a pitch", kPreset28, 5},
   {"Bright drive", kPreset29, 3},
   {"Odd harmonics: hollow and reedy", kPreset30, 2},
