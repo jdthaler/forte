@@ -535,9 +535,12 @@ async function viewPage(browser, url, page, size, at) {
     step('opening the instrument menu');
     if (await click('details.forte-switch > summary')) { step('measuring the open menu'); await sideways('menu open'); step('closing the menu'); await click('details.forte-switch > summary'); }
     step('opening Controls');
-    // (on a phone the bar's button scrolls to the controls and back, which takes a moment)
-    const still = async () => { for (let y = NaN, i = 0; i < 20; i++) { const now = await tab.evaluate(() => scrollY); if (now === y) return; y = now; await tab.waitForTimeout(100); } };
-    if (await click('.forte-more')) { await still(); await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); await still(); }
+    // (on a phone the bar's button scrolls to the controls and back: at once here, as for anyone who asks
+    // for less motion. A smooth scroll starts when the browser is ready, on a busy machine well after
+    // the click, and then moved the page under the next step)
+    await tab.emulateMedia({ reducedMotion: 'reduce' });
+    if (await click('.forte-more')) { await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); }
+    await tab.emulateMedia({ reducedMotion: null });
     step('opening explanations');
     if (counts.info) broken.push(...await infoWindows(tab));
     step('showing every control');
