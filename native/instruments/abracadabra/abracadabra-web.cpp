@@ -29,6 +29,7 @@ FORTE_EXPORT double abracadabra_ellip_k(double k) { return ellipK(k); }
 FORTE_EXPORT double abracadabra_ellip_e(double k) { return ellipE(k); }
 FORTE_EXPORT double abracadabra_speed_pdf(double v, double v0, double vlab) { return labSpeedPdf(v, v0, vlab); }
 FORTE_EXPORT double abracadabra_line_pdf(double d, double fa, double v0, double vlab) { return linePdf(d, fa, v0, vlab); }
+FORTE_EXPORT double abracadabra_line_below(double d, double fa, double v0, double vlab) { return lineBelow(d, fa, v0, vlab); }
 FORTE_EXPORT double abracadabra_line_mean(double fa, double v0, double vlab) { return lineMean(fa, v0, vlab); }
 FORTE_EXPORT double abracadabra_line_spread(double fa, double v0, double vlab) { return lineSpread(fa, v0, vlab); }
 FORTE_EXPORT double abracadabra_coherence_time(double fa, double v0, double vlab) { return coherenceTime(fa, v0, vlab); }

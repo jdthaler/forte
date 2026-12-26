@@ -64,7 +64,8 @@ function update() {
   $('#focus-name').textContent = noteName(focus);
   const theta = (Math.acos(tr.cosMax) * 180) / Math.PI;
   $('#trap-read').textContent = `τ = ${model.coolingTime(P.field).toFixed(2)} s · bounce ${fmtHz(tr.fa)} (${fmtHz((tr.fa * f) / tr.f)} here) · holds θ > ${theta.toFixed(2)}°${P.receiver === 'guide' ? ` · h ≤ ${tr.hWall.toFixed(2)}` : ''}`;
-  $('#rx-read').textContent = `MHz above ${refName(P)}, ${fmtHz(model.cyclotron(P.field, Kr))} in ${P.field.toFixed(3)} T`;
+  const cutoff = model.guideCutoff(), below = P.receiver === 'guide' && tr.f < cutoff; // the guide carries nothing yet
+  $('#rx-read').textContent = `MHz above ${refName(P)}, ${fmtHz(tr.f)} in ${P.field.toFixed(3)} T${below ? ` · silent until it cools past the guide’s ${(cutoff / 1e9).toFixed(1)} GHz` : ''}`;
 }
 
 // The receiver: every electron's frequency in the real trap against time, the last few seconds.

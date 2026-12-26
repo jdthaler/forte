@@ -1,15 +1,18 @@
 // ABRACADABRA checks: the axion's flux against the experiment's numbers and Ampère's law, the
 // elliptic integrals against their closed forms, the halo's speeds and line against the Standard
-// Halo Model, the field's statistics (Gaussian, Rayleigh amplitudes, its coherence), and the
-// engine against the model: pitch, level, the SQUID's noise floor, the magnet's ramp, a field that
-// lives on between notes, the stream, the halo's heat, Quality, and CPU.
+// Halo Model, the field's statistics (Gaussian, Rayleigh amplitudes, its coherence), the search
+// view's curve against spectra of drawn fields, and the engine against the model: pitch, level, the
+// SQUID's noise floor, the magnet's ramp, a field that lives on between notes, the stream, the
+// halo's heat, Quality, and CPU.
 // Run: node test/abracadabra-tests.mjs
 //
 // The model and the engine are the C++ (native/instruments/abracadabra), built as WebAssembly.
 
 import assert from 'node:assert/strict';
-import { INSTRUMENT, DEFAULTS } from '../abracadabra/src/abracadabra-instrument.js';
+import { INSTRUMENT, DEFAULTS, PRESETS } from '../abracadabra/src/abracadabra-instrument.js';
 import { wasmModel } from '../abracadabra/src/abracadabra-wasm.js';
+import { SEG, segment, curve, sigmas } from '../abracadabra/src/abracadabra-search.js';
+import { TOUR } from '../abracadabra/src/abracadabra-tour.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq, keyPan } from '../shared/dsp.js';
 
@@ -71,7 +74,7 @@ test('an axion of 1 neV oscillates at E/h = 241.8 kHz (h and e exact since 2019)
   const f = (1e-9 * 1.602176634e-19) / 6.62607015e-34;
   near(M.axionFrequency(1e-9), f, 1e-6 * f, 'f');
   near(M.axionMass(f), 1e-9, 1e-15, 'm');
-  // the keyboard: A4 = 440 kHz, 1.82 neV; ABRACADABRA-10 cm's 75 kHz–2 MHz is D2 to B6
+  // the keyboard: A4 = 440 kHz, 1.82 neV; ABRACADABRA-10 cm's 75 kHz–2 MHz is D♯2 to B6
   near(M.axionMass(K.SCALE * 440) * 1e9, 1.8197, 1e-3, 'A4 in neV');
 });
 test('g √ρ: 0.4 GeV/cm³ of dark matter coupled at 10⁻¹⁰ GeV⁻¹ makes B_a/B = 8.9×10⁻¹⁶ per meter (natural units, ħc = 197.33 MeV fm)', () => {
@@ -92,16 +95,18 @@ test('the elliptic integrals: K(1/√2) = Γ(¼)²/4√π, E(1/√2) = 1.350644,
     near(L, Math.PI / 2, 1e-12, `k ${k}`);
   }
 });
-test('the pickup\'s coupling: a tall toroid gives Ampère\'s V_B = π a² R ln(Ro/R); ABRACADABRA-10 cm\'s, as a rectangle, comes within 25 % of its COMSOL 𝒢 = 0.027', () => {
+test('the pickup\'s coupling: a tall toroid gives Ampère\'s V_B = π a² R ln(Ro/R); a rectangle of ABRACADABRA-10 cm\'s size comes within 12 % of its COMSOL 𝒢 V = 0.027 × 890 cm³', () => {
   // a long toroid: the effective current is a thick solenoid, its field in the hole ∫ J dr
   const a = K.ABRA_LOOP, R = K.ABRA_R_IN, Ro = K.ABRA_R_OUT, h = 50;
   const VB = M.geometryFactor(a, R, Ro, h) * Math.PI * (Ro ** 2 - R ** 2) * h;
   const amp = Math.PI * a * a * R * Math.log(Ro / R);
   near(VB / amp, 1, 2e-3, 'long limit');
   // ABRACADABRA-10 cm: 3 to 6 cm, 12 cm tall, the loop 2.01 cm; the real one has rounded windings
-  // (V = 890 cm³, not a rectangle's 1018) and a superconducting shield, which COMSOL includes
-  const G = M.geometryFactor(a, R, Ro, K.ABRA_H);
-  assert.ok(Math.abs(G / K.ABRA_G - 1) < 0.25, `𝒢 ${G}`);
+  // (V = 890 cm³, not a rectangle's 1018) and a superconducting shield, which COMSOL includes: each 𝒢
+  // is over its own volume, so what the two give the pickup is 𝒢 V
+  const G = M.geometryFactor(a, R, Ro, K.ABRA_H), V = Math.PI * (Ro ** 2 - R ** 2) * K.ABRA_H;
+  near(V, 1018e-6, 1e-6, 'the rectangle');
+  near((G * V) / (0.027 * 890e-6), 1, 0.12, '𝒢 V');
   // and a loop at the hole's wall couples more than one at its centre would
   assert.ok(M.geometryFactor(0.029, R, Ro, K.ABRA_H) > G && G > M.geometryFactor(0.01, R, Ro, K.ABRA_H), 'grows with the loop');
 });
@@ -169,13 +174,12 @@ test('the field is Gaussian: |a|² is exponential (mean 1, P(|a|² > 3) = e⁻³
   near(s2 / n / (s / n) ** 2, 2, 0.15, '⟨|a|⁴⟩/⟨|a|²⟩²');
   near(over / n, Math.exp(-3), 0.012, 'tail');
 });
-test('the field\'s coherence: its autocorrelation is the line\'s characteristic function, and the coherence time (2.3 s at A4\'s 440 kHz, ~1/f a million times over) where it falls to 1/e', () => {
+test('the field\'s coherence: its autocorrelation is the line\'s characteristic function, and the readout\'s coherence time (1.27 s at A4\'s 440 kHz) where that falls to 1/e, within 1 %', () => {
   const fa = 440e3;
-  const cf = (tau) => {
-    const top = 20 * M.lineMean(fa, 220, 232);
-    const re = integrate((d) => M.linePdf(d, fa, 220, 232) * Math.cos(2 * Math.PI * d * tau), 1e-9, top, 8000);
-    const im = integrate((d) => M.linePdf(d, fa, 220, 232) * Math.sin(2 * Math.PI * d * tau), 1e-9, top, 8000);
-    return Math.hypot(re, im);
+  // the characteristic function, by integrating over the speeds
+  const cf = (tau, v0 = 220, f = fa) => {
+    const turns = (v) => (2 * Math.PI * f * v * v * tau) / (2 * C * C), top = 232 + 6 * v0;
+    return Math.hypot(integrate((v) => M.speedPdf(v, v0, 232) * Math.cos(turns(v)), 0, top, 2000), integrate((v) => M.speedPdf(v, v0, 232) * Math.sin(turns(v)), 0, top, 2000));
   };
   for (const tau of [0.5, 1.5, 3]) {
     let re = 0, im = 0, n = 0;
@@ -188,12 +192,66 @@ test('the field\'s coherence: its autocorrelation is the line\'s characteristic 
     }
     near(Math.hypot(re, im) / n, cf(tau), 0.06, `τ ${tau} s`);
   }
-  // the readout's coherence time is where the true one falls to 1/e, within 25 %
-  const tc = M.coherenceTime(fa, 220, 232);
-  let lo = 0.01, hi = 30;
-  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (cf(m) > Math.exp(-1)) lo = m; else hi = m; }
-  assert.ok(Math.abs(tc / lo - 1) < 0.25, `readout ${tc} s, 1/e at ${lo} s`);
-  assert.ok(lo * fa > 3e5 && lo * fa < 3e6, `cycles ${lo * fa}`);
+  // the readout's coherence time is where it falls to 1/e, for a cold halo, ours and a hot one, low and high
+  for (const [v0, f] of [[40, 27.5e3], [220, 27.5e3], [220, fa], [220, 4186e3], [1430, fa], [3000, fa]]) {
+    let lo = 0, hi = 3 * M.coherenceTime(f, v0, 232);
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (cf(m, v0, f) > Math.exp(-1)) lo = m; else hi = m; }
+    near(M.coherenceTime(f, v0, 232) / lo, 1, 0.01, `${v0} km/s at ${f} Hz: readout over 1/e at ${lo.toFixed(3)} s`);
+  }
+  near(M.coherenceTime(fa, 220, 232), 1.27, 0.01, 'A4');
+});
+
+console.log('the search view');
+const RATE = 64, DF = RATE / SEG, bins = Array.from({ length: 20 }, (_, i) => (i - 4) * DF);
+const lineOf = (fa, o = {}) => curve((d, v0, vlab) => M.lineBelow(d, fa, v0, vlab), bins, DF, { v0: 220, vlab: 232, share: 0, vs: 420, sigma: 20, ...o });
+test('the line\'s power below δ is its density\'s integral', () => {
+  for (const [v0, vl] of [[60, 232], [220, 232], [1430, 232], [20 * Math.SQRT2, 420]]) for (const v of [0.5 * vl, vl, vl + v0]) {
+    near(M.lineBelow((440e3 * v * v) / (2 * C * C), 440e3, v0, vl), integrate((x) => M.speedPdf(x, v0, vl), 0, v), 1e-9, `${v0}, ${v} km/s`);
+  }
+  assert.equal(M.lineBelow(-1, 440e3, 220, 232), 0);
+});
+test('the curve is what the bars average to: spectra of 500 drawn fields, within 1 dB of it from the line\'s top to 30 dB down, below the axion\'s own frequency too', () => {
+  for (const [fa, v0, share] of [[440e3, 220, 0], [110e3, 20, 0], [1760e3, 60, 0.4]]) {
+    const want = lineOf(fa, { v0, share }), got = bins.map(() => 0), N = 500, top = Math.max(...want);
+    for (let seed = 1; seed <= N; seed++) {
+      M.seedField(seed);
+      // the real signal √2 Re(z e^iωt) of unit mean square, mixed down: √2 z
+      const z = Array.from({ length: SEG }, (_, i) => M.fieldAt(i / RATE, fa, { v0, share }));
+      segment(z.map((x) => Math.SQRT2 * x.re), z.map((x) => Math.SQRT2 * x.im), RATE, bins).forEach((p, b) => { got[b] += p / N; });
+    }
+    let below = 0;
+    bins.forEach((d, b) => {
+      if (want[b] < top / 1000) return;
+      near(10 * Math.log10(got[b] / want[b]), 0, 1, `${fa} Hz, ${v0} km/s, bin ${d} Hz, dB`);
+      below += d < 0;
+    });
+    assert.ok(below > 0 || fa > 1e6, `${fa} Hz: nothing below the axion’s frequency`); // (at A6 the line stands clear of 0)
+  }
+  // none of a line far narrower than a bin is lost: A0 under the coldest halo
+  near(lineOf(27.5e3, { v0: 20 }).reduce((s, v) => s + v * DF, 0), 1, 1e-3, 'A0 at 20 km/s');
+});
+test('the readout\'s σ: noise alone gives a mean of 0 and a spread of 1, however many bins it adds up', () => {
+  let seed = 7; const u = () => { let t = (seed += 0x6d2b79f5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const g = () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
+  for (const m of [1, 4, 12]) {
+    const n = 5, picked = Array.from({ length: m }, (_, i) => i), at = picked.map((i) => i * DF), all = [];
+    for (let run = 0; run < 500; run++) {
+      const len = (SEG / 2) * (n + 1), re = Array.from({ length: len }, g), im = Array.from({ length: len }, g), avg = at.map(() => 0);
+      for (let k = 0; k < n; k++) segment(re.slice((k * SEG) / 2), im.slice((k * SEG) / 2), RATE, at).forEach((p, b) => { avg[b] += p / n; });
+      all.push(sigmas(avg, picked, 1 / RATE, n));
+    }
+    const mean = all.reduce((a, b) => a + b, 0) / all.length, sd = Math.sqrt(all.reduce((a, b) => a + (b - mean) ** 2, 0) / all.length);
+    near(mean, 0, 0.15, `${m} bins: mean`); near(sd, 1, 0.12, `${m} bins: spread`);
+  }
+});
+test('the tour\'s stream shows as a second line: at the key it plays, the curve dips at least 3 dB between two peaks (at A4 it doesn\'t)', () => {
+  const step = TOUR.steps.find((x) => /second, sharp line/.test(x.text)), p = P(PRESETS.find((x) => x.name === step.preset).p);
+  const dip = (key) => { // how far the lowest bin between them stands under the lower of the two highest peaks, dB
+    const y = lineOf(K.SCALE * keyFreq(key), { v0: p.halo, share: p.stream, vs: p.streamSpeed }), peaks = y.flatMap((v, i) => (v > (y[i - 1] ?? 0) && v > (y[i + 1] ?? 0) && v > Math.max(...y) / 10 ? [i] : []));
+    return peaks.length < 2 ? 0 : 10 * Math.log10(Math.min(y[peaks[0]], y[peaks[1]]) / Math.min(...y.slice(peaks[0], peaks[1])));
+  };
+  for (const e of step.play) assert.ok(dip(e.key) > 3, `key ${e.key}: ${dip(e.key).toFixed(1)} dB`);
+  assert.equal(dip(69), 0, 'A4');
 });
 
 console.log('engine');
@@ -207,6 +265,20 @@ test('pitch: each note is its key, sharp by the line\'s mean offset (0.31 Hz at 
     for (let d = -1; d <= 1 + 8 * mean; d += 0.02) { const p = bpower(bb, d); sw += p * d; sp += p; }
     const centroid = sw / sp;
     assert.ok(Math.abs(centroid - mean) < 0.12 + 0.5 * mean, `${key}: centroid ${centroid.toFixed(3)} Hz, mean ${mean.toFixed(3)}`);
+  }
+});
+test('a hotter halo is sharper, as its hint says: about a quarter tone at 2000 km/s, over a semitone at 3000 (1000 ⟨v²⟩/2c² of the note)', () => {
+  for (const [v0, want] of [[2000, 57.3], [3000, 125.9]]) {
+    near(1200 * Math.log2(1 + (1000 * (232 ** 2 + 1.5 * v0 ** 2)) / (2 * C * C)), want, 0.1, `${v0} km/s, cents`);
+    // the engine's: the middle of the line's power over eight keys, each a universe of its own
+    let sum = 0; const keys = [60, 62, 64, 65, 67, 69, 71, 72];
+    for (const key of keys) {
+      const f = keyFreq(key), [L] = note(key, P({ noise: 0, ramp: 0.005, halo: v0 }), 4);
+      const x = L.filter((_, i) => i > 0.1 * FS && i % 8 === 0); let s = 0, s1 = 0; // (6 kHz is enough for a tone under 1)
+      for (let c = -60; c <= 600; c += 4) { const g = f * 2 ** (c / 1200), p = power(x, 8 * g, 0, x.length) * g; s += p; s1 += p * g; }
+      sum += 1200 * Math.log2(s1 / s / f) / keys.length;
+    }
+    near(sum, want, 0.2 * want, `${v0} km/s: the engine, cents`);
   }
 });
 test('level: the louder of the axion and the channel\'s noise plays at 0.1 rms at full charge; a note peaks under 0.5', () => {
@@ -250,7 +322,7 @@ test('the SQUID\'s noise in the search: the mixed-down spectrum\'s floor is nois
   assert.ok(mean > 0.05 && mean < 6, `|a|² ${mean}`); // one realisation of an exponential
 });
 test('the magnet charges linearly over the ramp time, and discharges when the key and pedal let go; then silence', () => {
-  // A0: its coherence time is half a minute, so the field holds still while the magnet charges
+  // A0: its coherence time is 20 s, so the field holds still while the magnet charges
   const [A] = note(21, P({ noise: 0, ramp: 1 }), 1.2);
   const r1 = rms(A, 0.2 * FS, 0.3 * FS), r2 = rms(A, 0.6 * FS, 0.7 * FS);
   near(r1 / r2, 0.25 / 0.65, 0.03, 'linear charge');

@@ -21,8 +21,8 @@ but a sum of many, one for every speed of the dark matter in the Galaxy's halo,
 each a little sharp by v²/2c², so its line is about a millionth of its
 frequency wide: in real hertz, the same in the note. So the tone is not steady:
 its **amplitude wanders**, Rayleigh-distributed, swelling and fading over the
-axion's coherence time, a second at A4, a quarter of a minute at A0, a tenth of
-a second at C8. A key charges its toroid (the velocity is how far); the
+axion's coherence time, 1.3 s at A4, 20 s at A0, 0.13 s
+at C8. A key charges its toroid (the velocity is how far); the
 SQUID's **noise** hisses around each note, per hertz as in the experiment; and
 the axion's **coupling** decides whether you hear it or only the hiss. Nothing
 is sampled: the flux is ABRACADABRA-10 cm's own formula and numbers, the halo
@@ -81,7 +81,7 @@ An axion of mass m oscillates at
 
 and the keyboard puts each key's axion at 1000 times the key's frequency: A0
 is 27.5 kHz (0.114 neV), A4 440 kHz (1.82 neV), C8 4.19 MHz (17.3 neV).
-ABRACADABRA-10 cm searched 75 kHz to 2 MHz, D2 to B6.
+ABRACADABRA-10 cm searched 75 kHz to 2 MHz (0.31 to 8.3 neV), D♯2 to B6.
 
 ### 2. The toroid and the pickup
 
@@ -101,9 +101,11 @@ radius in the middle of the hole, and COMSOL gives 𝒢 = 0.027. For
 g = 1.4×10⁻¹⁰ GeV⁻¹, its best limit in 2019, that is 1.4×10⁻⁵ Φ₀ through the
 pickup. The model computes the same integral for a toroid of rectangular cross
 section (Gauss–Legendre over r and z, K and E by the arithmetic–geometric mean):
-it gives 0.021 for ABRACADABRA-10 cm's dimensions (the real windings are
-rounded, and its shield changes the field a little, both in COMSOL's number),
-and for a tall toroid exactly what Ampère's law gives, π a² R ln(R_o / R).
+for ABRACADABRA-10 cm's dimensions it gives 𝒢 V = 21.6 cm³, a tenth below
+COMSOL's 0.027 × 890 = 24.0 cm³ (the real windings are rounded, so they hold 890
+cm³ where the rectangle holds 1018, and the shield changes the field a little;
+COMSOL has both), and for a tall toroid exactly what Ampère's law gives,
+π a² R ln(R_o / R).
 The engine uses the experiment's 𝒢 V, and scales it as the volume for a toroid
 of another size (pickup and all scaled alike).
 
@@ -127,10 +129,15 @@ f (v_lab² + 3/2 v₀²)/2c², 7×10⁻⁷ of the frequency (0.31 Hz at A4), and
 spread is f √(2 v_lab² v₀² + 3/2 v₀⁴)/2c².
 
 The waves' phases are random, so the field is Gaussian (Foster, Rodd and Safdi
-2018): its amplitude is Rayleigh-distributed and its power exponential, and it
-holds its phase and amplitude only for a **coherence time**, which the readout
-gives as 1/(√2 π σ) for a line of spread σ, where its autocorrelation falls to
-1/e: 0.98 s at A4 (about 430 000 cycles), 16 s at A0, 0.1 s at C8. Each key's
+2018): its amplitude is Rayleigh-distributed and its power exponential. Its
+autocorrelation is the line's characteristic function, whose size a time t apart
+is that of a noncentral χ² with three degrees of freedom,
+
+  |Γ(t)| = (1 + x²)^(−3/4) exp[−(v_lab²/v₀²) x² / (1 + x²)],  x = π f (v₀/c)² t
+
+so it holds its phase and amplitude only for a **coherence time**, which the
+readout gives as the time |Γ| takes to fall to 1/e: 1.27 s at A4 (about 560 000
+cycles), 20 s at A0, 0.13 s at C8. Each key's
 field is 64 waves, each a speed drawn from the halo (three Gaussian velocities
 about the lab's) with a complex Gaussian amplitude, so their sum is Gaussian
 whatever their number; the tests check the speeds' moments, the power's
@@ -143,7 +150,9 @@ a small galaxy ours has torn apart, crossing the lab together. O'Hare and Green
 (2017) take one at 400 km/s in the Galaxy, 20 km/s across and 5 % of the
 density, which crosses the lab at 420 km/s: 16 more waves, from 20 km/s about
 the stream's speed, give it a second line, narrower (so steadier) than the
-halo's, which beats against it.
+halo's, which beats against it. The two beat at the difference of their
+frequencies, f |v_str² − v_lab² − 3/2 v₀²| / 2c², least where the stream crosses
+at the halo's own rms speed, 356 km/s.
 
 ### 4. The SQUID and the noise
 
@@ -177,23 +186,33 @@ doing then, loud or nearly silent, and a key struck again within its coherence
 time finds the field where it left it.
 
 The mod wheel heats the halo, up to 2000 km/s, and an MPE controller's slide
-heats each key's own. The axion's mass does not bend, so there is no pitch bend.
+heats each key's own. A hotter halo is also sharper, since a speed only ever adds
+to the axion's frequency: 1 cent at 220 km/s, 30 at a galaxy cluster's 1430, 57 at
+2000 and 126 at 3000. The axion's mass does not bend, so the pitch wheel does
+nothing; with *Glide* on (off to start), an MPE note's own bend moves it by up to
+10 cents, a Doppler shift.
 
 ## What to listen for
 
-- **Swells.** Hold a chord: each note grows and fades on its own, about once
-  a second in the middle of the keyboard, as its waves drift in and out of
+- **Swells.** Hold a chord: each note grows and fades on its own, every two or
+  three seconds in the middle of the keyboard, as its waves drift in and out of
   step. Low notes hold still for many seconds; high ones flicker.
 - **Into the noise.** Turn the coupling down: the tone stays put and the hiss
-  rises over it until, past about 10⁻⁸ GeV⁻¹, it is gone. Then make the
+  rises over it until, somewhere below 10⁻⁷ GeV⁻¹, it is gone. Then make the
   toroid a meter across and give it 5 T: an axion at the CAST limit comes
   back.
 - **The search.** In the search view, hold a key with a faint axion: the
   averaged spectrum's noise calms as the square root of the time, and a line
-  rises out of it just above the axion's rest frequency.
+  rises out of it just above the axion's rest frequency. Each spectrum is four
+  seconds under a Hann window, so its bins are a quarter of a hertz apart and a
+  wave shows in the two beside its own as well; the curve is what the halo's line
+  gives through that window, and the σ in the readout allow for the noise the
+  bins share.
 - **Hot and cold halos.** A cold halo (40 km/s) is a steady tone; a galaxy
-  cluster's (1200 km/s) blurs it into a band of noise.
-- **A stream** beats against the halo's line: a slow, steady wobble.
+  cluster's (1430 km/s) blurs it into a band of noise, a sixth of a tone sharp.
+- **A stream** beats against the halo's line: a steady wobble, slow on low keys, and
+  a second line in the search view from about C6 up, where the two stand far enough
+  apart for it.
 - **A slow magnet** makes every note charge up, its timbre the field's of the
   moment.
 
@@ -217,9 +236,10 @@ abracadabra/index.html, style.css            page
 abracadabra/src/abracadabra-params.js        parameters and presets
 abracadabra/src/abracadabra-instrument.js    the descriptor: everything but the page
 abracadabra/src/abracadabra-main.js          page wiring and views
+abracadabra/src/abracadabra-search.js        the search view's spectra and the curve through them
 abracadabra/src/abracadabra-wasm.js          the engine and model, the C++ as WebAssembly (abracadabra/wasm/abracadabra.wasm)
 native/instruments/abracadabra/              the physics in C++: model, engine, reference (plugins and WebAssembly)
-test/abracadabra-tests.mjs                   node test/abracadabra-tests.mjs (22 tests, about 2 s)
+test/abracadabra-tests.mjs                   node test/abracadabra-tests.mjs (28 tests, about 5 s)
 tools/render-abracadabra.mjs                 node tools/render-abracadabra.mjs → examples/abracadabra/
 ```
 

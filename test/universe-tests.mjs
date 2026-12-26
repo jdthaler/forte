@@ -7,7 +7,7 @@
 // matter era (Kodama & Sasaki), the sound waves' phase and their (1 + R)^(−1/4) adiabatic
 // invariant, and Silk's damping integrated here. Then the advertised effects of each ingredient,
 // and the engine against the model: pitch, the harmonics' levels, the clock, the light streaming
-// away, the pedal, the page's offer, a note's own slide through the family of universes, level,
+// away (against Boltzmann's equation stepped here for the light going each way), the pedal, the page's offer, a note's own slide through the family of universes, level,
 // voices and Quality.
 
 import assert from 'node:assert/strict';
@@ -58,6 +58,32 @@ function peak(x, f, a, b, span = 0.01) {
     if (tone(x, m1, a, b) > tone(x, m2, a, b)) hi = m2; else lo = m1;
   }
   return (lo + hi) / 2;
+}
+// The same with its phase, as [re, im]: a ratio of two taken from the same note at different times
+// is how its cosine and sine parts have changed.
+function phasor(x, f, a, b) {
+  a = Math.round(a); b = Math.round(b);
+  const w = (2 * Math.PI * f) / FS; let re = 0, im = 0;
+  for (let i = a; i < b; i++) { const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i - a)) / (b - a)); re += h * x[i] * Math.cos(w * i); im -= h * x[i] * Math.sin(w * i); }
+  return [(4 * re) / (b - a), (4 * im) / (b - a)];
+}
+// Light set free in the wave k, at one place, X = kΔτ on: Boltzmann's equation without scattering
+// (Ma & Bertschinger 1995; the wells ψ standing still), dΘ/dX = −iμ(Θ + ψ), stepped here for
+// the light going each way μ = cos θ to the wave, from the plasma's Θ₀ − iμ θ/k. Then averages over the
+// directions: the temperature there, and the dipole, 3⟨iμΘ⟩.
+function streamed(theta0, thetaOverK, psi, X, dirs = 200) {
+  const n = Math.max(1, Math.ceil(X / 0.05)), h = X / n;
+  let mean = 0, dipole = 0;
+  for (let d = 0; d < dirs; d++) {
+    const mu = -1 + (2 * d + 1) / dirs, D = (re, im) => [mu * im, -mu * (re + psi)];
+    let re = theta0, im = -mu * thetaOverK;
+    for (let i = 0; i < n; i++) {
+      const a = D(re, im), b = D(re + (h / 2) * a[0], im + (h / 2) * a[1]), c = D(re + (h / 2) * b[0], im + (h / 2) * b[1]), e = D(re + h * c[0], im + h * c[1]);
+      re += (h / 6) * (a[0] + 2 * b[0] + 2 * c[0] + e[0]); im += (h / 6) * (a[1] + 2 * b[1] + 2 * c[1] + e[1]);
+    }
+    mean += re / dirs; dipole -= (3 * mu * im) / dirs;
+  }
+  return { mean, dipole };
 }
 const cents = (f, g) => 1200 * Math.log2(f / g);
 const simpson = (f, a, b, n = 4000) => { const h = (b - a) / n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += f(a + i * h) * (i % 2 ? 4 : 2); return (s * h) / 3; };
@@ -168,6 +194,7 @@ test('Silk damping: the diffusion takes exp(−k²/k_D²) off a wave, k_D⁻² =
 });
 
 console.log('the ingredients');
+const dB = (x) => 20 * Math.log10(x);
 const levels = (o, n = 8) => { const u = M.universe(P(o)); return Array.from({ length: n }, (_, m) => heard(u, m + 1)); };
 test('baryons: more load the fluid, so the odd harmonics (compressions) ring louder than the even ones', () => {
   // the third and fifth harmonics against their neighbours (the damping takes a steady slope off)
@@ -179,16 +206,21 @@ test('baryons: more electrons to scatter off, so the light diffuses less and the
   const a = levels({ baryons: 0.005 }, 10), b = levels({ baryons: 0.03 }, 10);
   assert.ok(b[8] > 3 * a[8], `harmonic 9: ${a[8].toExponential(2)} → ${b[8].toExponential(2)}`);
 });
-test('dark matter: less of it, a later equality, and the harmonics are driven louder, the lower ones most; more of it, a quieter fundamental', () => {
-  const lo = levels({ darkMatter: 0.04 }), mid = levels({}), hi = levels({ darkMatter: 0.45 });
-  for (const m of [0, 1, 2]) assert.ok(lo[m] > mid[m], `harmonic ${m + 1}: ${lo[m]} vs ${mid[m]}`);
-  assert.ok(lo[1] / mid[1] > lo[5] / mid[5], 'the lower ones most');
-  assert.ok(hi[0] < 0.9 * mid[0], `fundamental: ${hi[0]} vs ${mid[0]}`);
+test('dark matter: less of it, a later equality, and the first four harmonics are driven louder, the second most; more of it, and the even harmonics sink against the odd, the fundamental no quieter against the rest', () => {
+  const mid = levels({}), odd = [0, 2, 4, 6], even = [1, 3, 5, 7];
+  for (const darkMatter of [0.02, 0.04]) {
+    const d = levels({ darkMatter }).map((x, i) => dB(x / mid[i]));
+    for (const i of [0, 1, 2, 3]) assert.ok(d[i] > 0.4 && d[i] <= d[1], `ω_c = ${darkMatter}, harmonic ${i + 1}: ${d[i].toFixed(1)} dB`);
+  }
+  for (const darkMatter of [0.3, 0.6]) {
+    const l = levels({ darkMatter }), d = l.map((x, i) => dB(x / mid[i])), rest = (x) => x[0] / Math.hypot(...x.slice(1));
+    for (const i of even) assert.ok(d[i] < Math.min(d[i - 1], d[i + 1] ?? 0) - 1, `ω_c = ${darkMatter}, harmonic ${i + 1}: ${d[i].toFixed(1)} dB, under its odd neighbours`);
+    assert.ok(Math.min(...odd.map((i) => d[i])) > -3 && rest(l) > 0.98 * rest(mid), `the odd ones ${odd.map((i) => d[i].toFixed(1))} dB; the fundamental against the rest ${rest(mid).toFixed(2)} → ${rest(l).toFixed(2)}`);
+  }
 });
-test('neutrinos: more radiation drives the waves harder, and the free-streaming neutrinos damp the upper ones a little', () => {
-  const a = levels({}, 9), b = levels({ neutrinos: 6 }, 9);
-  assert.ok(b[1] > 1.03 * a[1], `harmonic 2: ${a[1]} → ${b[1]}`);
-  assert.ok(b[7] < 0.95 * a[7], `harmonic 8: ${a[7]} → ${b[7]}`);
+test('neutrinos: more radiation drives the first two harmonics harder; the rest are weaker, the higher the more', () => {
+  const a = levels({}), d = levels({ neutrinos: 8 }).map((x, i) => dB(x / a[i]));
+  assert.ok(d[0] > 0.3 && d[1] > 0.5 && d.slice(2).every((x) => x < 0) && d[7] < d[4] && d[4] < d[2] - 0.5, `dB: ${d.map((x) => x.toFixed(1))}`);
 });
 test('helium: more of it leaves fewer free electrons, so the light diffuses further and the upper harmonics fade', () => {
   const a = levels({ helium: 0.1 }, 10), b = levels({ helium: 0.45 }, 10);
@@ -230,19 +262,56 @@ test('tilt: n_s scales harmonic m by m^(Δn_s/2), and the mod wheel\'s tilt chan
   const [L] = note(48, P({ recombination: T1, tilt: 0.9 }), 1.2, 0.8, [[0.8, (e) => e.setParams(P({ recombination: T1, tilt: 1.1 }))]]);
   rel(tone(L, 6 * f, 0.9 * FS, 1.2 * FS) / tone(L, f, 0.9 * FS, 1.2 * FS), tone(b, 6 * f, 0.9 * FS, 1.2 * FS) / tone(b, f, 0.9 * FS, 1.2 * FS), 0.01, 'retilted');
 });
-test('the sky holds the pattern while the key is held; let go, and the light streams away: the fundamental falls silent after the release time (j₀(π) = 0)', () => {
-  const rel_ = 0.4, f = keyFreq(57), [L, , e] = note(57, P({ recombination: 0.3, release: rel_ }), 0.8 + 6 * rel_ + 0.2, 0.8, [[0.8, (x) => x.noteOff(57)]]);
-  const held1 = tone(L, f, 0.35 * FS, 0.55 * FS), held2 = tone(L, f, 0.6 * FS, 0.8 * FS);
-  rel(held2, held1, 0.01, 'held: frozen');
-  assert.ok(tone(L, f, (0.8 + rel_ - 0.03) * FS, (0.8 + rel_ + 0.03) * FS) < 0.12 * held1, 'silent at its first zero');
-  assert.ok(tone(L, f, (0.8 + 1.43 * rel_ - 0.03) * FS, (0.8 + 1.43 * rel_ + 0.03) * FS) > 0.12 * held1 * 0.5, 'and back, weaker (j₀\'s next lobe)');
-  assert.equal(e.voiceCount(), 0, 'the note has ended (six release times: j₀\'s sixth zero)');
+const rms = (L, a, b) => { let s = 0; for (let i = Math.round(a * FS); i < b * FS; i++) s += L[i] * L[i]; return Math.sqrt(s / ((b - a) * FS)); };
+test('the sky holds the pattern while the key is held; let go, and each harmonic is what streaming light leaves at one place, averaged over its directions here: its temperature, and a quarter cycle on its dipole (1/√3 of it, the rms), the Doppler shift counted or not', () => {
+  const T = 2, off = 0.8, f = keyFreq(57);
+  for (const doppler of [true, false]) {
+    const p = P({ recombination: 0.3, release: T, doppler }), u = M.universe(p), [L] = note(57, p, off + 3.2 * T, 0.8, [[off, (x) => x.noteOff(57)]]);
+    rel(tone(L, f, 0.6 * FS, 0.8 * FS), tone(L, f, 0.35 * FS, 0.55 * FS), 0.01, 'held: frozen');
+    for (let m = 1; m <= 5; m++) {
+      const sky = u.sky[m - 1][M.NT - 1], v = doppler ? u.doppler[m - 1][M.NT - 1] : 0, held = phasor(L, m * f, 0.45 * FS, 0.75 * FS), size = Math.hypot(...held);
+      for (const t of [0.3, 0.5, 1, 1.43, 2, 3]) {
+        const s = streamed(sky, Math.sqrt(3) * v, 0, m * Math.PI * t), e = s.mean, q = s.dipole / Math.sqrt(3); // (Θ + ψ streams: ψ left out)
+        // e·cos + q·sin, against the held sky·cos + v·sin: the phasors' ratio is (e − iq)/(sky − iv)
+        const now = phasor(L, m * f, (off + t * T - 0.03) * FS, (off + t * T + 0.03) * FS), n2 = sky * sky + v * v;
+        const re = (e * sky + q * v) / n2, im = (e * v - q * sky) / n2; // (e − iq)(sky + iv)/|·|²
+        const want = [held[0] * re - held[1] * im, held[0] * im + held[1] * re];
+        near(Math.hypot(now[0] - want[0], now[1] - want[1]) / size, 0, 0.02, `harmonic ${m}, ${t} release times on, Doppler ${doppler}`);
+      }
+    }
+  }
 });
-test('inside the plasma: once recombination frees the light, the note fades by itself while the key is held', () => {
-  const [L, , e] = note(57, P({ recombination: T1, listener: 'plasma' }), 2.6);
-  const rms = (a, b) => { let s = 0; for (let i = a * FS; i < b * FS; i++) s += L[i] * L[i]; return Math.sqrt(s / ((b - a) * FS)); };
-  assert.ok(rms(0.85, 1.0) < 0.3 * rms(0.4, 0.5), `${rms(0.4, 0.5)} → ${rms(0.85, 1.0)}`);
+test('let go, the sky fades without a gap: from a quarter of the release time to four of them it is never more than 6 dB weaker than half a release time later, and it has ended after six', () => {
+  for (const doppler of [true, false]) {
+    const T = 0.5, off = 0.8, [L, , e] = note(72, P({ recombination: 0.3, release: T, doppler }), off + 6 * T + 0.1, 0.8, [[off, (x) => x.noteOff(72)]]);
+    const at = (t) => dB(rms(L, off + t * T - 0.01, off + t * T + 0.01) / rms(L, 0.6, 0.8));
+    for (let t = 0.25; t <= 3.5; t += 0.05) assert.ok(at(t) > at(t + 0.5) - 6, `${t.toFixed(2)} release times: ${at(t).toFixed(1)} dB, then ${at(t + 0.5).toFixed(1)}`);
+    assert.ok(at(1) < -6 && at(1) > -14 && at(3) < -15, `${at(1).toFixed(1)} dB at one release time, ${at(3).toFixed(1)} at three`);
+    assert.equal(e.voiceCount(), 0, 'ended');
+  }
+});
+test('inside the plasma, held: once recombination frees the light, each harmonic is the temperature that streaming leaves there, averaged over its directions here in wells that stay; what is left is their hum, and it ends by itself', () => {
+  const p = P({ recombination: 1, listener: 'plasma' }), u = M.universe(p), f = keyFreq(57), [L, , e] = note(57, p, 4.4), x1 = u.k1 * u.tauStar; // k₁Δτ, one time to recombination on
+  // the voice's own scale, from the sky's held first harmonic
+  const [S] = note(57, P({ recombination: 0.3, doppler: false }), 1), unit = tone(S, f, 0.5 * FS, 1 * FS) / Math.abs(u.sky[0][M.NT - 1]);
+  for (let m = 1; m <= 3; m++) {
+    const th = u.plasma[m - 1][M.NT - 1], psi = u.sky[m - 1][M.NT - 1] - th, v = Math.sqrt(3) * u.doppler[m - 1][M.NT - 1];
+    for (const t of [0.25, 0.5, 0.75, 1, 1.5, 1.9]) {
+      const got = tone(L, m * f, (1 + t - 0.02) * FS, (1 + t + 0.02) * FS) / unit, want = Math.abs(streamed(th, v, psi, m * x1 * t).mean) * m ** ((p.tilt - 2) / 2);
+      near(got, want, 0.02, `harmonic ${m}, ${t} on`);
+    }
+  }
+  const held = dB(rms(L, 2.2, 2.8) / rms(L, 0.96, 1));
+  assert.ok(held > -12 && held < -6, `the hum: ${held.toFixed(1)} dB`);
   assert.equal(e.voiceCount(), 0, 'it ends');
+});
+test('inside the plasma, let go: before recombination, or in the hum the wells hold, the note is 15 dB down in 1¼ release times and stays there, and ends', () => {
+  const T = 0.4, p = P({ recombination: 1, listener: 'plasma', release: T });
+  for (const off of [0.5, 0.97, 2.3]) {
+    const [L, , e] = note(57, p, off + 6 * T + 0.1, 0.8, [[off, (x) => x.noteOff(57)]]), at = (t) => dB(rms(L, off + t * T - 0.02, off + t * T + 0.02) / rms(L, off - 0.05, off));
+    for (let t = 1.25; t < 5.9; t += 0.25) assert.ok(at(t) < -15, `let go at ${off}: ${at(t).toFixed(1)} dB ${t} release times on`);
+    assert.equal(e.voiceCount(), 0, `let go at ${off}: ended`);
+  }
 });
 test('the pedal keeps a released note sounding; lifting it lets the light go', () => {
   const f = keyFreq(60), [L, , e] = note(60, P({ recombination: 0.3, release: 0.2 }), 1.2 + 6 * 0.2 + 0.2, 0.8, [[0, (x) => x.setSustain(true)], [0.5, (x) => x.noteOff(60)], [1.2, (x) => x.setSustain(false)]]);

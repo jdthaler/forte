@@ -79,6 +79,7 @@ class EarlyUniverseEngine : public Engine {
     std::array<double, MAX_HARMONICS> s0{}, v0{}, p0{};    // the values the light streams from
     double u = 0;           // conformal time over recombination's
     double x1 = 0;          // the fundamental's free-streaming phase, k₁ Δτ
+    double xr = 0;          // the part of it since the key came up
     double attack = 0;      // samples into the note (its first 2 ms are a ramp)
     double fade = 1;        // a stolen voice fades out
     bool held = true, released = false, streaming = false, stolen = false, done = false;
