@@ -70,6 +70,9 @@ class CristalEngine : public Engine {
     Held hold; // Strike its attack, Press its level once its own pressure comes (forte/press.h)
     bool touch = false, stick = false, dead = false, built = false;
     double lamOff = 0; // how fast the fingers leave the rod after this lift, a sample (0: as usual; forte/lift.h)
+    bool stopped = false; // its key is up, and the finger stops on the glass (Letting go)
+    double still = 0;     // s it goes on holding the rod there before it lifts
+    double pad = 0;       // how far the rod has sheared the resting finger's flesh (m)
     double Nn = 0, Nlift = 0, nz = 0, peak = 0, uf = 0, v = 0, F = 0;
     double pos = 0, t = 0; // along the stroke (m); time into a turn or a return (s)
     double firm = 0;       // how much harder than it holds the finger still presses, after landing
