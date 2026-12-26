@@ -3,6 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { tuningRatio } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './celesta-instrument.js';
 import { wasmModel } from './celesta-wasm.js';
@@ -77,7 +78,7 @@ animate(() => {
   const P = shell.P, x0 = 18, x1 = w - 18, sx = (x1 - x0) / B.L, X = (x) => x0 + x * sx;
   const fresh = live && live.key === focus;
   // the bar, to scale along its length, thickness ×4; the box below, its depth to the same scale (cut off at the bottom)
-  const ex = Math.min(4 * sx, 0.04 * h), top = 18, yb = top + ex * B.h;
+  const ex = Math.min(4 * sx, (0.06 * h) / B.h), top = 18, yb = top + ex * B.h;
   const steel = ctx.createLinearGradient(0, top, 0, yb);
   steel.addColorStop(0, '#e4e8ee'); steel.addColorStop(1, '#8b939c');
   ctx.fillStyle = steel; ctx.fillRect(X(0), top, B.L * sx, Math.max(2, yb - top));
@@ -96,6 +97,7 @@ animate(() => {
     ctx.fillRect(X(B.nodes[0]) + 1, mouthY, (B.nodes[1] - B.nodes[0]) * sx - 2, rowTop - 7 - mouthY);
   }
   // hammer and damper
+  const quiet = { color: css('--muted') };
   const xs = X(P.strike * B.L);
   const hamUp = fresh && live.hammerOn ? 2 : 12;
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - hamUp + 10); ctx.lineTo(xs - 6, top - hamUp); ctx.lineTo(xs + 6, top - hamUp); ctx.closePath(); ctx.fill();
@@ -103,12 +105,15 @@ animate(() => {
   const lift = fresh ? 1 - Math.min(1, live.damp) : shell.pedal; // how far off the bar the damper is
   ctx.fillStyle = `rgba(138,109,90,${1 - 0.65 * lift})`;
   ctx.fillRect(X((DAMPER_X - DAMPER_W / 2) * B.L), top - 5 - 6 * lift, Math.max(6, DAMPER_W * B.L * sx), 4);
+  scaleBar(ctx, x1 - 60, rowTop - 8, (100 * B.L) / (x1 - x0), 'cm', { want: 50 });
+  say(ctx, { advanced: `bar’s thickness ×${(ex / sx).toFixed(1)}` }, X(B.nodes[1]) + 12, yb + 13, quiet);
+  if (P.boxes) say(ctx, { basic: 'a wooden box of air', advanced: 'box' }, (X(B.nodes[0]) + X(B.nodes[1])) / 2, (mouthY + rowTop) / 2, { align: 'center' });
+  say(ctx, { basic: 'felt hammer' }, xs + 10, top - 6, quiet);
   // bending modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)
   const now = performance.now() / 1000, rowH = (h - rowTop - 4) / 3;
   const bends = B.modes.filter((m) => m.kind === 'bend').slice(0, 3);
   const amps = bends.map((m, i) => (fresh ? live.amp[i] * m.ratio * m.ratio : 0)); // weighted by ω²: what you hear
   const amax = Math.max(...amps, 1e-12);
-  ctx.font = '10px system-ui, sans-serif';
   bends.forEach((m, i) => {
     const yc = rowTop + (i + 0.5) * rowH, A = rowH * 0.38, rel = fresh ? amps[i] / amax : 0;
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
@@ -118,32 +123,32 @@ animate(() => {
     ctx.beginPath();
     for (let k = 0; k < B.NX; k++) { const Xp = X((k / (B.NX - 1)) * B.L), Yp = yc - (A * sc * m.w[k]) / wm; if (k) ctx.lineTo(Xp, Yp); else ctx.moveTo(Xp, Yp); }
     ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 1;
-    const dbs = fresh && amps[i] > 0 ? ` · ${(20 * Math.log10(amps[i] / amax)).toFixed(0)} dB` : '';
-    const label = `mode ${i + 1}: ${fmtHz(m.f)} Hz = ${m.ratio.toFixed(3)} × f₁${dbs}`, ly = yc - rowH / 2 + 10;
-    ctx.fillStyle = css('--card') || '#1a1a1e'; ctx.globalAlpha = 0.75; ctx.fillRect(x0 + 18, ly - 9, ctx.measureText(label).width + 6, 12); ctx.globalAlpha = 1;
-    ctx.fillStyle = css('--muted'); ctx.fillText(label, x0 + 21, ly);
+    const dB = amps[i] > 0 ? 20 * Math.log10(amps[i] / amax) : -Infinity, dbs = fresh ? (dB > -90 ? ` · ${number(dB, 0)} dB` : ' · gone') : '';
+    say(ctx, { basic: ['the note itself', 'a higher tone', 'a higher one still'][i], advanced: `mode ${i + 1}: ${fmtHz(m.f)} Hz = ${m.ratio.toFixed(3)} × f₁${dbs}` }, x0 + 21, yc - rowH / 2 + 10, quiet);
   });
   $('#bar-read').textContent = fresh && live.contactMs ? `hammer contact ${live.contactMs.toFixed(2)} ms, peak force ${live.Fmax.toFixed(1)} N` : `${(1000 * B.L).toFixed(0)} mm long, ratios ${bends[1]?.ratio.toFixed(2) ?? '—'} : ${bends[2]?.ratio.toFixed(2) ?? '—'}`;
 }, bcv);
 
 // ---- energy in bar and box --------------------------------------------------------------------------
-const ecv = $('#energy');
+const ecv = $('#energy'), energyTools = viewTools(ecv, { span: { label: 'Time', options: { s2: '2 s', s8: '8 s' }, value: 's8' }, range: { label: 'Range', options: { d30: '30 dB', d60: '60 dB' }, value: 'd60' } });
 animate(() => {
   const { ctx, w, h } = fit(ecv);
   ctx.clearRect(0, 0, w, h);
-  const px = 8, py = 8, pw = w - 16, ph = h - 16;
-  ctx.strokeStyle = css('--grid'); ctx.strokeRect(px, py, pw, ph);
-  for (let d = 1; d < 6; d++) { const y = py + (d / 6) * ph; ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke(); }
+  const adv = viewLevel() === 2, secs = adv ? +energyTools.span.slice(1) : SPAN, least = adv ? -energyTools.range.slice(1) : -60;
+  const F = frame(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: least, hi: 0, name: 'energy', unit: 'dB', words: ['little', 'sound'] } });
   if (history.length > 1) {
     const t1 = history[history.length - 1].t, Emax = Math.max(...history.map((p) => Math.max(p.Eb, p.Et)), 1e-30);
-    const Y = (E) => py + Math.min(ph, (-10 * Math.log10(Math.max(E, 1e-40) / Emax) / 60) * ph);
+    const Y = (E) => F.Y(Math.max(least, 10 * Math.log10(Math.max(E, 1e-40) / Emax)));
+    ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, F.box.t - 1, F.box.r - F.box.l, F.box.b - F.box.t + 2); ctx.clip();
     for (const [key, col] of [['Eb', '#e6c15a'], ['Et', BOX_COL]]) {
       if (key === 'Et' && !shell.P.boxes) continue;
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
-      history.forEach((p, i) => { const Xp = px + pw * (1 - (t1 - p.t) / SPAN); if (i) ctx.lineTo(Xp, Y(p[key])); else ctx.moveTo(Xp, Y(p[key])); });
+      history.forEach((p, i) => { const Xp = F.X(p.t - t1); if (i) ctx.lineTo(Xp, Y(p[key])); else ctx.moveTo(Xp, Y(p[key])); });
       ctx.stroke(); ctx.lineWidth = 1;
     }
+    ctx.restore();
   }
+  F.read();
   const fresh = live && live.key === focus;
   $('#energy-read').textContent = !shell.P.boxes ? 'boxes off' : fresh ? `κ ${live.kappa.toFixed(4)} · box at ${fmtHz(live.ft)} Hz` : 'strike a key';
 }, ecv);

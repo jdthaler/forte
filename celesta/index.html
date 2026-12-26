@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Bar and box">
-          <div class="card-head"><h2>The bar <b id="bar-key">C4</b></h2><span class="muted" id="bar-read"></span></div>
+          <div class="card-head"><h2>The bar <b id="bar-key">C4</b></h2><span class="plain-line">a steel bar over a box of air</span><span class="muted" id="bar-read"></span></div>
           <canvas id="bar"></canvas>
           <div class="caption">The struck bar to scale (thickness ×4) on its two blocks, over its box, and its first three bending modes moving with their live amplitudes, slowed down. ▼ hammer, ▬ damper felt; the box takes on colour with its share of the energy. Drag the hammer’s ring along the bar to strike it elsewhere.</div>
           <div class="details">
@@ -67,9 +67,10 @@
           </div>
         </div>
         <div class="card" data-perform data-view="Bar and box energy">
-          <div class="card-head"><h2>Bar and box</h2><span class="muted" id="energy-read">strike a key</span></div>
+          <div class="card-head"><h2>Bar and box</h2><span class="plain-line">the box takes the bar’s sound</span><span class="muted" id="energy-read">strike a key</span></div>
           <canvas id="energy"></canvas>
           <div class="legend"><span><i style="background:#e6c15a"></i>bar</span><span><i style="background:#5fd0c8"></i>box</span></div>
+          <div class="legend plain"><span><i style="background:#e6c15a"></i>sound in the bar</span><span><i style="background:#5fd0c8"></i>sound in the box</span></div>
           <div class="caption">The energy in the bar and in the air of its box over the last 8 s (60 dB tall). The box loses what it takes at once, most of it to its wood in the low notes and to the room in the high ones, so the two fall together. With the bar closer, it takes more: a louder note, sooner gone.</div>
         </div>
       </div>

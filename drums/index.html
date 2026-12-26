@@ -58,13 +58,15 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Drumhead">
-          <div class="card-head"><h2>Drumhead <b id="focus-name">D3</b></h2><span class="muted" id="head-read"></span></div>
+          <div class="card-head"><h2>Drumhead <b id="focus-name">D3</b></h2><span class="plain-line">the skin, seen from above</span><span class="muted" id="head-read"></span></div>
           <canvas id="head"></canvas>
           <div class="caption">The head of the last drum struck, from above, in slow motion: warm where it bulges up, cool where it dips, each mode at its own pace. The dot is where the beater lands, the ring the resting finger, the cross the heel; the dark disc is the tabla’s syahi. Struck near the rim the head breaks into many sectors, the (m,1) modes; struck at the centre only the round ones move. Drag the strike point’s ring from the centre out, or tap the head that far out, to strike it there; the resting finger’s ring moves too.</div>
         </div>
         <div class="card" data-perform data-view="Overtones">
-          <div class="card-head"><h2>Overtones</h2><span class="muted" id="ladder-read"></span></div>
+          <div class="card-head"><h2>Overtones</h2><span class="plain-line">the air moves its tones into tune</span><span class="muted" id="ladder-read"></span></div>
           <canvas id="ladder"></canvas>
+          <div class="legend"><span><i style="background:var(--muted)"></i>bare head in a vacuum</span><span><i style="background:var(--accent)"></i>this drum, longer = louder</span><span><i style="background:var(--accent-2)"></i>principal mode</span></div>
+          <div class="legend plain"><span><i style="background:var(--muted)"></i>a bare skin</span><span><i style="background:var(--accent)"></i>this drum</span><span><i style="background:var(--accent-2)"></i>the note you hear</span></div>
           <div class="caption">Each mode’s frequency over the note (solid, its length how loudly the listener hears it), against a bare head in a vacuum, no air and no syahi, tuned to the same note (hollow), and the harmonics of the note (grey lines). The air and the syahi pull the modes onto the harmonics.</div>
           <div class="details">
             <h3>Modes of <b id="focus-name-2">D3</b></h3>
