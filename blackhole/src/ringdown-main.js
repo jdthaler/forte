@@ -9,6 +9,7 @@ import { wasmModel } from './blackhole-wasm.js';
 import { SpectrogramView, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
 import { drawPlane, drawKerr, WaveView, Lazy } from './ringdown-viz.js';
+import { viewTools } from '../../shared/plot.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { unfocus } from '../../shared/focus.js';
 
@@ -42,7 +43,12 @@ const P = () => shell.P;
 // ---------------------------------------------------------------------------
 // focus key: views
 
-const wave = new WaveView($('#wave'));
+const T = {
+  wave: viewTools($('#wave'), { time: { label: 'Time', options: { ms: 'ms', M: 'GM/c³' } }, size: { label: 'Size', options: { linear: 'Linear', log: 'dB' } }, span: { label: 'Show', options: { all: 'All', start: 'Start' } } }),
+  kerr: viewTools($('#kerr'), { length: { label: 'Lengths', options: { M: 'M', km: 'km' } } }),
+  plane: viewTools($('#plane'), { freq: { label: 'Frequency', options: { M: 'Mω', hz: 'Hz' } } }),
+};
+const wave = new WaveView($('#wave'), T.wave);
 const plane = new Lazy($('#plane'), handles(shell, $('#plane'))), kerr = new Lazy($('#kerr'), handles(shell, $('#kerr')));
 let focusVoice = null, focusDue = false;
 // Views follow the last key played. A chord's keys arrive together, so the
@@ -56,7 +62,7 @@ function renderFocus() {
   focusVoice = v;
   // the strain in closed form, at about two points per pixel
   const n = Math.max(400, Math.min(4000, 2 * Math.round(wave.cv.clientWidth || 600)));
-  wave.set({ ...model.strainCurve(v, n), fs: fs(), modes: v.modes });
+  wave.set({ ...model.strainCurve(v, n), fs: fs(), modes: v.modes, Msun: v.info.Msun });
   showInfo(v);
   plane.touch(); kerr.touch();
 }
@@ -85,8 +91,8 @@ function showInfo(v) {
 
 // Views redraw only when something changed, and only while visible.
 const lvl = (m) => Math.hypot(m.cpr, m.cpi) + Math.hypot(m.cxr, m.cxi);
-plane.draw = () => drawPlane(plane.cv, model.bank, spinFromU(P().spinU), focusVoice.modes.map((m) => ({ l: m.l, m: m.m, n: m.n, level: lvl(m) })), plane.hands);
-kerr.draw = () => drawKerr(kerr.cv, spinFromU(P().spinU), P().inclination, kerr.hands);
+plane.draw = () => drawPlane(plane.cv, model.bank, spinFromU(P().spinU), focusVoice.modes.map((m) => ({ l: m.l, m: m.m, n: m.n, level: lvl(m) })), plane.hands, { tools: T.plane, Msun: focusVoice.info.Msun });
+kerr.draw = () => drawKerr(kerr.cv, spinFromU(P().spinU), P().inclination, kerr.hands, { tools: T.kerr, rPlusKm: focusVoice.info.rPlusKm });
 function frame() {
   if (focusDue) renderFocus();
   if (focusVoice) { plane.frame(); kerr.frame(); }

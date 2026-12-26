@@ -245,9 +245,9 @@ body[data-instrument] .forte-fold:hover { color: var(--text); }
 #controls details.group[data-key] > summary::after { content: none; }
 /* the controls' bar: the presets at the left, how many controls to show and the chevron at the right */
 .forte-controls-bar .forte-bar-tools { margin-left: 0; }
-.forte-controls-bar .forte-levels { margin-left: auto; }
-/* one of two or three, side by side as one switch: Minimal | Basic | Advanced (on a phone held
-   upright, over the controls), and MIDI | Keys in the keyboard bar */
+:is(.forte-controls-bar .forte-levels, .forte-views-bar .forte-view-levels) { margin-left: auto; }
+/* one of two or three, side by side as one switch: Minimal | Basic | Advanced, for the views and
+   for the controls (on a phone held upright, under the views and over the controls), and MIDI | Keys in the keyboard bar */
 .forte-swap { display: flex; flex: none; }
 .forte-swap[hidden] { display: none; }
 body[data-instrument] .forte-swap button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
@@ -255,7 +255,7 @@ body[data-instrument] .forte-swap.forte-swap button { color: var(--muted); } /* 
 body[data-instrument] .forte-swap.forte-swap button[aria-pressed="true"] { color: var(--accent); }
 body[data-instrument] .forte-swap:not(.lone *) button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
 body[data-instrument] .forte-swap:not(.lone *) button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-body[data-instrument] .forte-levels button { padding: 3px 9px; font-size: 12px; }
+body[data-instrument] :is(.forte-levels, .forte-view-levels) button { padding: 3px 9px; font-size: 12px; }
 /* Minimal's and Basic's controls, in a box of their own while they alone are on show (shared/layout.js placeMain):
    those drawn as the instrument has them under their group's name, the rest side by side */
 .forte-main { display: none; }
@@ -757,9 +757,10 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
      and Minimal | Basic | Advanced heads the controls instead */
   .forte-controls-bar { padding-left: 10px; }
   .forte-controls-bar .forte-toggles-label { display: inline; }
-  body[data-instrument] .forte-levels button { min-height: 32px; }
+  body[data-instrument] :is(.forte-levels, .forte-view-levels) button { min-height: 32px; }
   body[data-instrument] #controls > .forte-levels { margin: 2px 0 10px; }
-  body[data-instrument] #controls > .forte-levels button { flex: 1 1 0; min-height: 40px; font-size: 14px; }
+  body[data-instrument] #views > .forte-view-levels { margin: 10px 0 2px; }
+  body[data-instrument] :is(#controls > .forte-levels, #views > .forte-view-levels) button { flex: 1 1 0; min-height: 40px; font-size: 14px; }
   /* what is scrolled to or focused among them comes to rest between the bars, not under the keys */
   body[data-instrument] #controls :is(button, input, select, summary) { scroll-margin: calc(var(--header-h, 0px) + 52px) 0 calc(var(--footer-h, 0px) + 8px); }
   body[data-instrument] .forte-controls-bar { position: sticky; z-index: 15; top: var(--header-h, 0px); bottom: var(--footer-h, 0px); cursor: auto; touch-action: auto; }
@@ -1134,3 +1135,21 @@ body[data-instrument] .forte-midi .forte-rise-legend select.forte-move { height:
 .forte-fc300-legend dd.none { color: var(--muted); }
 .forte-fc300-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .forte-fc300-buttons button { font-size: 11.5px; padding: 4px 9px; }
+
+/* how much the views say (shared/plot.js): the words outside their canvases, and on Advanced their tools */
+html:not([data-views="advanced"]) :is(#views .card-head > .muted, .view-tools), html[data-views="minimal"] #views .legend { display: none; }
+html:not([data-views="basic"]) #views :is(.legend.plain, .plain-line), html[data-views="basic"] #views .legend:not(.plain):has(~ .legend.plain) { display: none; }
+.plain-line { color: var(--muted); font-size: 12.5px; }
+#views :is(.plain-line, .card-head > .muted) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.view-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 2px 0; font-size: 11.5px; color: var(--muted); }
+.view-tool { display: flex; align-items: center; gap: 6px; }
+.view-seg { display: flex; }
+body[data-instrument] .view-tools button {
+  min-height: 0; padding: 2px 8px; font-size: 11.5px; font-weight: 400; line-height: 1.35; color: var(--muted); box-shadow: none; text-shadow: none;
+  background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-radius: 4px;
+}
+body[data-instrument] .view-seg button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
+body[data-instrument] .view-seg button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+body[data-instrument] .view-tools button[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.view-tools .view-hold { margin-left: auto; }
+@media (pointer: coarse) { body[data-instrument] .view-tools button { min-height: 32px; padding: 4px 10px; } }

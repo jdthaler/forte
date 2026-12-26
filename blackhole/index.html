@@ -57,12 +57,12 @@
     <section id="views">
       <div class="row">
         <div class="card">
-          <div class="card-head"><h2>Quasinormal spectrum</h2><span class="muted" id="plane-read"></span></div>
+          <div class="card-head"><h2>Quasinormal spectrum</h2><span class="plain-line">each dot is one tone of the note</span><span class="muted" id="plane-read"></span></div>
           <canvas id="plane"></canvas>
           <div class="caption">The modes (l, m, n) of a Kerr hole with l = 2 to 4 and n = 0 to 2, as spin runs from 0 to 1 − 10⁻⁶ (lines), and where each is now (dots, larger for the ones this merger excites, by how loudly). Right is higher pitch for a hole of the same mass; higher up rings longer. As a → 1 the l = m modes slide onto m·Ω_H (dashed) and stop damping. Drag the ring along the (2,2,0) line to spin the hole up or down.</div>
         </div>
         <div class="card" data-perform data-view="The black hole">
-          <div class="card-head"><h2>The black hole under <b id="bh-title">C4</b></h2></div>
+          <div class="card-head"><h2>The black hole under <b id="bh-title">C4</b></h2><span class="plain-line">cut down the middle</span></div>
           <canvas id="kerr"></canvas>
           <div class="caption">The hole cut through its axis, in units of its mass. Drag the ring round to look at it from another angle.</div>
           <div class="details">
@@ -79,6 +79,7 @@
           </div>
           <canvas id="wave"></canvas>
           <div class="legend"><span><i style="background:var(--plus)"></i>h₊ (left)</span><span><i style="background:var(--cross)"></i>h× (right)</span></div>
+          <div class="legend plain"><span><i style="background:var(--plus)"></i>in your left ear</span><span><i style="background:var(--cross)"></i>in your right ear</span></div>
           <div class="caption">The wave the last note sent out, in its two polarisations, h₊ and h×, one in each ear: a sum of the hole’s modes, each ringing at its own pitch and dying in its own time. Spectrum shows the same modes as lines, the wider the faster they die.</div>
           <div class="details">
             <h3>Modes in this note</h3>

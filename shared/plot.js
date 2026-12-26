@@ -1,0 +1,264 @@
+// plot.js — how much a view says. The reader chooses, with the switch in the views' bar
+// (shared/layout.js), for every instrument at once:
+//   minimal    the picture alone, and what can be dragged
+//   basic      a few plain words: which way is higher, longer, louder; no symbols, units or numbers
+//   advanced   what a physicist needs to read it: every axis named, with its unit and numbers, a scale
+//              bar on a drawing, a key to a map's colours, the values at the pointer, and the view's
+//              own tools (viewTools): units, scales, spans, and Hold. None of them changes the sound.
+// A view states each axis once, both ways, and `frame` draws what the level asks for:
+//   const F = frame(ctx, w, h, {
+//     x: { lo: 0, hi: 20, name: 'time', unit: 'ms', words: ['the strike', 'later'] },
+//     y: { lo: 20, hi: 20000, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low', 'high'] },
+//   });
+//   … draw with F.X(ms) and F.Y(hz), inside F.box …
+//   say(ctx, { basic: 'it rings on', advanced: 'τ = 3.1 s' }, x, y);
+//   F.read(); // last, over the picture: the values at the pointer
+// On the page, a heading's numbers (.card-head > .muted) show on Advanced, and a .plain-line beside
+// it on Basic; a .legend.plain stands in for the .legend on Basic (shared/layout.css).
+// A view that draws only when something changes redraws when told by onViews(f).
+
+export const VIEW_LEVELS = ['minimal', 'basic', 'advanced'];
+const KEY = 'forte/view-level';
+const page = typeof document === 'undefined' ? null : document.documentElement;
+let level = 'basic';
+try { const s = localStorage.getItem(KEY); if (VIEW_LEVELS.includes(s)) level = s; } catch { /* no storage: basic */ }
+if (page) page.dataset.views = level;
+const waiting = new Set();
+const redraw = () => { for (const f of waiting) f(); };
+/** 0, 1 or 2: minimal, basic or advanced. */
+export const viewLevel = () => VIEW_LEVELS.indexOf(level);
+export function setViewLevel(to) {
+  level = to;
+  if (page) page.dataset.views = to;
+  try { localStorage.setItem(KEY, to); } catch { /* not kept */ }
+  redraw();
+}
+/** Call f when what a view should say changes: the level, one of its tools, or where the pointer is. */
+export function onViews(f) { waiting.add(f); }
+
+const css = (n) => getComputedStyle(page).getPropertyValue(n).trim();
+export const FONT = '10.5px system-ui, sans-serif', PLAIN = '12px system-ui, sans-serif';
+
+/** Numbers 1, 2 or 5 × 10ⁿ apart, about n of them, from lo to hi; .digits after the point tell them apart. */
+export function niceTicks(lo, hi, n = 5) {
+  const a = Math.min(lo, hi), b = Math.max(lo, hi), raw = (b - a) / n, out = [];
+  if (!(raw > 0) || !Number.isFinite(raw)) return Object.assign([a], { digits: 0 });
+  const p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw * 0.999);
+  for (let i = Math.ceil(a / step - 1e-9); i * step <= b + 1e-9 * step; i++) out.push(i * step);
+  out.digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  return out;
+}
+/** Those for a logarithmic scale: 1, 2 and 5 of each decade, or the decades alone where there are many. */
+export function logTicks(lo, hi, n = 8) {
+  const a = Math.min(lo, hi), b = Math.max(lo, hi), decades = Math.log10(b / a), of = decades * 3 <= n + 2 ? [1, 2, 5] : [1], every = of.length > 1 ? 1 : Math.max(1, Math.ceil(decades / n)), out = [];
+  for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++) if (e % every === 0) for (const k of of) { const v = Number(`${k}e${e}`); if (v >= a * (1 - 1e-9) && v <= b * (1 + 1e-9)) out.push(v); }
+  return out.length > 1 ? out : niceTicks(lo, hi, 4);
+}
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/** A number as an axis writes it: 0.05, −40, 2k, 10⁻⁶. */
+export function number(v, digits = null) {
+  const m = Math.abs(v), e = m ? Math.floor(Math.log10(m) + 1e-9) : 0;
+  let s;
+  if (m && (e < -3 || e > 5)) {
+    const k = Number((m / 10 ** e).toPrecision(2)), pow = `10${e < 0 ? '⁻' : ''}${[...String(Math.abs(e))].map((d) => SUP[d]).join('')}`;
+    s = k === 1 ? pow : `${k}×${pow}`;
+  } else if (m >= 1000 && Number((m / 1000).toPrecision(3)) * 1000 === m) s = `${m / 1000}k`;
+  else s = digits === null ? String(Number(m.toPrecision(3))) : m.toFixed(digits);
+  return v < 0 && Number(s) !== 0 ? `−${s}` : s;
+}
+
+const SCALES = {
+  linear: [(v) => v, (u) => u],
+  log: [Math.log, Math.exp],
+  sqrt: [(v) => Math.sqrt(Math.max(0, v)), (u) => u * u],
+};
+export const axisName = (a) => (a.unit ? `${a.name} (${a.unit})` : a.name);
+const PADS = [{ x: 8, y: 8, far: 8, top: 8 }, { x: 24, y: 26, far: 10, top: 10 }, { x: 34, y: 52, far: 12, top: 10 }]; // px round the picture, by level: under it, at its left, at its right, above it
+
+/**
+ * The frame of a plot: draws the axes as the level asks, and returns the picture's place and scales,
+ * { X, Y, Y2, box: { l, t, r, b }, lv, read(more) }. An axis: { lo, hi, scale?: 'log' | 'sqrt', name,
+ * unit?, words?: [at its low end, at its high end], short?: a name for a
+ * small picture, ticks?: [v], format?(v), digits? }; lo may be above hi,
+ * to turn it round. y2 is a second quantity, on the right. `lines: false` leaves the ticks outside a
+ * picture that fills the box (a map).
+ */
+export function frame(ctx, w, h, { x, y, y2, lines = true }) {
+  const lv = viewLevel(), p = PADS[lv];
+  const box = { l: y ? p.y : p.far, t: p.top, r: w - (y2 && lv ? p.y : p.far), b: h - (x ? p.x : p.top) };
+  box.r = Math.max(box.l + 1, box.r); box.b = Math.max(box.t + 1, box.b);
+  const scale = (a, from, to) => {
+    if (!a) return [() => from, () => null];
+    const [f, g] = SCALES[a.scale ?? 'linear'], f0 = f(a.lo), f1 = f(a.hi);
+    return [(v) => from + ((to - from) * (f(v) - f0)) / (f1 - f0), (px) => g(f0 + ((f1 - f0) * (px - from)) / (to - from))];
+  };
+  const [X, unX] = scale(x, box.l, box.r), [Y, unY] = scale(y, box.b, box.t), [Y2, unY2] = scale(y2, box.b, box.t);
+  const ticksOf = (a, n) => a.ticks ?? (a.scale === 'log' ? logTicks(a.lo, a.hi, n) : niceTicks(a.lo, a.hi, n));
+  const write = (a, ticks) => a.format ?? ((v) => number(v, a.digits ?? ticks.digits ?? null));
+  const muted = css('--muted');
+  if (ctx.canvas?.dataset) { // what the axes are, for a check of every page to read
+    const says = [x, y, y2].filter(Boolean).map(axisName).join(' | ');
+    if (ctx.canvas.dataset.axes !== says) ctx.canvas.dataset.axes = says;
+  }
+  ctx.save(); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = muted;
+  const upright = (at, text, align, along) => { ctx.save(); ctx.translate(at, along); ctx.rotate(-Math.PI / 2); ctx.textAlign = align; ctx.fillText(text, 0, 0); ctx.restore(); };
+  const line = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+  const fitsIn = (text, room) => ctx.measureText(text).width <= room;
+  const fitting = (a, room) => [axisName(a), axisName({ ...a, name: a.short ?? a.name.split(',')[0] }), a.short ?? a.name.split(',')[0]].find((t) => fitsIn(t, room)) ?? a.unit ?? ''; // the longest that fits
+  if (lv === 2) {
+    ctx.font = FONT; ctx.strokeStyle = css('--grid');
+    if (x) {
+      const ticks = ticksOf(x, Math.max(3, Math.min(10, (box.r - box.l) / 70))), text = write(x, ticks);
+      let clear = -Infinity; // numbers that would touch the last one are left out
+      ctx.textAlign = 'center';
+      for (const v of [...ticks].sort((a, b) => X(a) - X(b))) {
+        const at = X(v), t = text(v), half = ctx.measureText(t).width / 2;
+        if (at < box.l - 0.5 || at > box.r + 0.5) continue;
+        line(at, lines ? box.t : box.b, at, box.b + 3);
+        const c = Math.max(half + 1, Math.min(w - half - 1, at));
+        if (c - half < clear) continue;
+        ctx.fillText(t, c, box.b + 14); clear = c + half + 6;
+      }
+      ctx.fillText(fitting(x, w - 4), (box.l + box.r) / 2, box.b + 28);
+    }
+    for (const [a, at, side] of [[y, Y, -1], [y2, Y2, 1]]) {
+      if (!a) continue;
+      const edge = side < 0 ? box.l : box.r, ticks = ticksOf(a, Math.max(2, Math.min(8, (box.b - box.t) / 34))), text = write(a, ticks);
+      let clear = Infinity;
+      ctx.textAlign = side < 0 ? 'right' : 'left';
+      for (const v of [...ticks].sort((p0, p1) => at(p1) - at(p0))) {
+        const py = at(v);
+        if (py < box.t - 0.5 || py > box.b + 0.5) continue;
+        line(edge + 3 * side, py, side < 0 && lines ? box.r : edge, py);
+        if (py > clear) continue;
+        ctx.fillText(text(v), edge + 6 * side, py + 3.5); clear = py - 12;
+      }
+      upright(side < 0 ? 11 : w - 4, fitting(a, h - 4), 'center', Math.max(h / 2, 0) + (fitsIn(axisName(a), box.b - box.t) ? (box.t + box.b - h) / 2 : 0));
+    }
+  } else if (lv === 1) { // the plain words, each at its end, the high end's with an arrow
+    ctx.font = PLAIN;
+    const fits = (a, room) => ctx.measureText(a.words.filter(Boolean).join('  →   ')).width < room;
+    if (x?.words) {
+      const [lo, hi] = x.words;
+      if (lo && fits(x, box.r - box.l)) { ctx.textAlign = 'left'; ctx.fillText(lo, box.l, h - 7); }
+      if (hi) { ctx.textAlign = 'right'; ctx.fillText(`${hi} →`, box.r, h - 7); }
+    }
+    for (const [a, at] of [[y, 15], [y2, w - 8]]) {
+      if (!a?.words) continue;
+      const [lo, hi] = a.words;
+      if (lo && fits(a, box.b - box.t)) upright(at, lo, 'left', box.b);
+      if (hi && fitsIn(`${hi} →`, box.b - box.t + 8)) upright(at, `${hi} →`, 'right', box.t);
+    }
+  }
+  ctx.restore();
+  const read = (more = null) => reading(ctx, box, (px, py) => {
+    const says = (a, v) => (a && Number.isFinite(v) ? `${a.name} ${a.format && a.reads !== true ? a.format(v) : number(Number(v.toPrecision(3)))}${a.unit ? ` ${a.unit}` : ''}` : null);
+    const at = { x: unX(px), y: unY(py), y2: unY2(py) };
+    return more ? more(at, px, py) : [says(x, at.x), says(y, at.y), says(y2, at.y2)].filter(Boolean).join(' · ');
+  });
+  return { X, Y, Y2, unX, unY, unY2, box, lv, read };
+}
+
+/** Words on the picture: those for this level (a string is for both), with a dark edge, so a line behind doesn't cut them. */
+export function say(ctx, words, x, y, { align = 'left', color = null, size = null } = {}) {
+  const lv = viewLevel(), text = lv === 2 ? words.advanced : lv === 1 ? words.basic : null;
+  if (!text) return;
+  ctx.save();
+  ctx.font = size ? `${size}px system-ui, sans-serif` : lv === 1 ? PLAIN : FONT;
+  ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.globalAlpha = 1; ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(8,8,12,0.75)'; ctx.lineWidth = 3; ctx.fillStyle = color ?? css('--text');
+  text.split('\n').forEach((t, i) => { ctx.strokeText(t, x, y + 14 * i); ctx.fillText(t, x, y + 14 * i); });
+  ctx.restore();
+}
+
+/** The longest round length (1, 2 or 5 × 10ⁿ) up to `want` pixels, at perPx units to the pixel. */
+export function roundLength(perPx, want) {
+  const raw = perPx * want, p = 10 ** Math.floor(Math.log10(raw) + 1e-9);
+  return Number(([5, 2, 1].find((k) => k * p <= raw * (1 + 1e-9)) * p).toPrecision(1));
+}
+/** A scale bar, on Advanced: about `want` px long, for a drawing at perPx units to the pixel. (x, y) is its left or lower end. */
+export function scaleBar(ctx, x, y, perPx, unit, { want = 70, vertical = false } = {}) {
+  if (viewLevel() !== 2 || !(perPx > 0) || !Number.isFinite(perPx)) return;
+  const len = roundLength(perPx, want), px = len / perPx, q = 3;
+  ctx.save(); ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.85; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.beginPath();
+  for (const [a, b, c, d] of vertical ? [[-q, 0, q, 0], [0, 0, 0, -px], [-q, -px, q, -px]] : [[0, -q, 0, q], [0, 0, px, 0], [px, -q, px, q]]) { ctx.moveTo(x + a, y + b); ctx.lineTo(x + c, y + d); }
+  ctx.stroke(); ctx.restore();
+  const text = { advanced: `${number(len)} ${unit}` };
+  if (vertical) say(ctx, text, x + 7, y - px / 2 + 4); else say(ctx, text, x + px / 2, y - 6, { align: 'center' });
+}
+
+/**
+ * The key to a map's colours: on Advanced a strip with its name, unit and end values, on Basic the
+ * two words. (x, y) is its left top; at(u), u = 0 … 1, gives the colour.
+ */
+export function colourKey(ctx, x, y, { at, lo, hi, name, unit = '', words = null, width = 90 }) {
+  const lv = viewLevel();
+  if (!lv || (lv === 1 && !words)) return;
+  const steps = 30, top = y + (lv === 2 ? 14 : 0);
+  ctx.save();
+  for (let i = 0; i < steps; i++) { ctx.fillStyle = at((i + 0.5) / steps); ctx.fillRect(x + (width * i) / steps, top, width / steps + 0.5, 7); }
+  ctx.restore();
+  if (lv === 2) say(ctx, { advanced: unit ? `${name} (${unit})` : name }, x, y + 9);
+  const end = (v) => (typeof v === 'string' ? v : number(v));
+  say(ctx, { basic: words?.[0], advanced: end(lo) }, x, top + 19);
+  say(ctx, { basic: words?.[1], advanced: end(hi) }, x + width, top + 19, { align: 'right' });
+}
+
+/**
+ * A view's own tools, in a row under its picture on Advanced: viewTools(canvas, { time: { label: 'Time',
+ * options: { ms: 'ms', periods: 'Periods' } }, … }) returns the values chosen, live: { time: 'ms' }.
+ * They change how it is drawn, never the sound. `hold` adds a button that stands a moving view still:
+ * the view reads .held.
+ */
+export function viewTools(canvas, tools = {}, { hold = false, changed = () => {} } = {}) {
+  const values = { held: false }, make = (tag, name, text) => { const e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };
+  let row = canvas.nextElementSibling;
+  if (!row?.classList.contains('view-tools')) { row = make('div', 'view-tools'); canvas.after(row); }
+  const press = (b, on) => b.setAttribute('aria-pressed', String(on));
+  for (const [id, { label, options, value, title }] of Object.entries(tools)) {
+    values[id] = value ?? Object.keys(options)[0];
+    const group = make('div', 'view-tool'), seg = make('div', 'view-seg');
+    group.setAttribute('role', 'group'); group.setAttribute('aria-label', label);
+    if (title) group.title = title;
+    group.append(make('span', '', label), seg);
+    for (const [v, text] of Object.entries(options)) {
+      const b = make('button', '', text);
+      b.type = 'button'; press(b, values[id] === v);
+      b.addEventListener('click', () => { values[id] = v; for (const o of seg.children) press(o, o === b); changed(id, v); redraw(); });
+      seg.append(b);
+    }
+    row.append(group);
+  }
+  if (hold) {
+    const b = make('button', 'view-hold', 'Hold');
+    b.type = 'button'; b.title = 'Stand the picture still (the sound goes on)'; press(b, false);
+    b.addEventListener('click', () => { values.held = !values.held; press(b, values.held); changed('held', values.held); redraw(); });
+    row.append(b);
+  }
+  return values;
+}
+
+// The values at the pointer, on Advanced, on a cross-hair: frame's read().
+const pointers = new WeakMap();
+function reading(ctx, box, text) {
+  const canvas = ctx.canvas;
+  if (!canvas?.addEventListener) return;
+  if (!pointers.has(canvas)) {
+    pointers.set(canvas, null);
+    const at = (p) => { pointers.set(canvas, p); if (viewLevel() === 2) redraw(); };
+    canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); at([e.clientX - r.x, e.clientY - r.y]); });
+    canvas.addEventListener('pointerleave', () => at(null));
+  }
+  const p = pointers.get(canvas);
+  if (viewLevel() !== 2 || !p || p[0] < box.l || p[0] > box.r || p[1] < box.t || p[1] > box.b) return;
+  const s = text(p[0], p[1]);
+  if (!s) return;
+  ctx.save();
+  ctx.setLineDash([2, 3]); ctx.lineWidth = 1; ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.35;
+  ctx.beginPath(); ctx.moveTo(p[0], box.t); ctx.lineTo(p[0], box.b); ctx.moveTo(box.l, p[1]); ctx.lineTo(box.r, p[1]); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const tw = ctx.measureText(s).width + 12, x = Math.max(2, Math.min(box.r - tw, p[0] + 10)), y = p[1] - 26 > box.t ? p[1] - 26 : Math.min(box.b - 18, p[1] + 12);
+  ctx.fillStyle = 'rgba(12,12,18,0.92)'; ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.roundRect(x, y, tw, 18, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = css('--text'); ctx.fillText(s, x + 6, y + 12.5);
+  ctx.restore();
+}

@@ -17,7 +17,7 @@ const spectro = new SpectrogramView($('#spectrogram'), { log: false, auto: true,
   const K = (FX?.K ?? 1) * 1e-6, a = lo / K, b = hi / K, st = niceStep(b - a), out = [];
   for (let nu = Math.ceil(a / st) * st; nu <= b; nu += st) out.push({ f: nu * K, text: `${nu}` });
   return out;
-} });
+}, unit: 'μHz', write: (f) => `${(f / ((FX?.K ?? 1) * 1e-6)).toFixed(1)} μHz` });
 const SUN = { teff: 5777, rot: 1e6 / (25.4 * 86400) }; // the Sun's T_eff (K) and rotation (μHz), the model's reference
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
