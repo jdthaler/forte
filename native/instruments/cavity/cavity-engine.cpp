@@ -115,6 +115,7 @@ void CavityBellsEngine::noteOn(int key, double velocity) {
   v->charge = velocity;
   v->held = true; v->released = false; v->damped = false; v->stolen = false; v->liftK = 1;
   v->kick(velocity, 0);
+  v->turn = 0;
   v->toNext = (P[p::spacing] * fs) / (v->cav.fpi * (bendNow * v->nb));
   focus = key;
   // past kMaxVoices (Quality: 16 at Medium, 8 at Low), the quietest voice whose key is up (or else
@@ -162,6 +163,9 @@ void CavityBellsEngine::process(float *L, float *R, int n) {
   for (Voice &v : voices) {
     const Cavity &c = v.cav;
     const int N = c.cells;
+    // the far probe's leads the way round that reads the π mode as the near one does (its field
+    // points the other way there in an even cavity), so the two add in mono
+    const double lead = N & 1 ? 1 : -1;
     // the accelerating passband's field: its energy (Σ|A|² over N, 1 in a full bunch's field) and
     // its peak cell
     double e2 = 0, peak = 0;
@@ -213,7 +217,7 @@ void CavityBellsEngine::process(float *L, float *R, int n) {
       for (int j = 0; j < c.count; j++) {
         if (!v.on[j]) continue;
         double a = v.ar[j], b = v.ai[j];
-        const double cr = v.rr[j], ci = v.ri[j], gl = far ? c.modes[j].xN : c.modes[j].x1, gr = c.modes[j].xN;
+        const double cr = v.rr[j], ci = v.ri[j], gr = lead * c.modes[j].xN, gl = far ? gr : c.modes[j].x1;
         for (int i = i0; i < i1; i++) {
           L[i] = (float)(L[i] + OUT * a * gl); // a Float32Array's +=
           R[i] = (float)(R[i] + OUT * a * gr);
@@ -226,6 +230,7 @@ void CavityBellsEngine::process(float *L, float *R, int n) {
       v.toNext -= i1 - i0;
       i0 = i1;
     }
+    v.turn = std::fmod(v.turn + n * v.w[N - 1], TAU);
     // with no train the oscillator's buckets still pass, every Tb from the strike on, so pressure
     // (or the beam current) starts a train in step with the field the strike left, as a train
     // from the strike would be; the next bucket, within Tb (a train never starts a bunch overdue)
@@ -239,16 +244,18 @@ void CavityBellsEngine::process(float *L, float *R, int n) {
   std::erase_if(voices, [](const Voice &v) { return v.charge == 0; }); // finished voices, in place
 }
 
-// What the page draws: the accelerating passband's field in each cell, and the modes' levels.
+// What the page draws: the accelerating passband's field in each cell, with the π mode's turning
+// since the strike taken out (the page turns it slowly), and the modes' levels.
 void CavityBellsEngine::report(const Voice &v) {
   const Cavity &c = v.cav;
   const int N = c.cells;
+  const double cr = std::cos(v.turn), ci = -std::sin(v.turn);
   Message m;
   m.type = kCells; m.key = (int16_t)v.key; m.count = 30;
   for (int cell = 0; cell < N; cell++) {
     double er = 0, ei = 0;
     for (int j = 0; j < N; j++) { const double x = c.x[j * N + cell]; er += v.ar[j] * x; ei += v.ai[j] * x; }
-    m.values[2 * cell] = (float)er; m.values[2 * cell + 1] = (float)ei;
+    m.values[2 * cell] = (float)(er * cr - ei * ci); m.values[2 * cell + 1] = (float)(er * ci + ei * cr);
   }
   m.values[24] = (float)v.peak; m.values[25] = (float)v.det; m.values[26] = v.quenched ? 1 : 0; m.values[27] = (float)N;
   post(m);

@@ -2795,13 +2795,13 @@ inline const Case kC1389[] = {{0.05, "0.05"}, {0.21, "0.21"}, {0.37, "0.37"}, {0
 inline const forte::FormatSegment kF1390[] = {{kNoLimit, "", " %", 100, 0, 1, false, false, false, false}};
 inline const Case kC1390[] = {{0.005, "0.5 %"}, {0.009893012232339632, "1.0 %"}, {0.019574338205844317, "2.0 %"}, {0.03872983346207417, "3.9 %"}, {0.0766309432393553, "7.7 %"}, {0.15162217176853326, "15.2 %"}, {0.3, "30.0 %"}, {0.06, "6.0 %"}};
 inline const forte::FormatSegment kF1391[] = {{kNoLimit, "", " %", 100, 0, 1, false, false, false, false}};
-inline const Case kC1391[] = {{0, "0.0 %"}, {0.1, "10.0 %"}, {0.2, "20.0 %"}, {0.3, "30.0 %"}, {0.4, "40.0 %"}, {0.5, "50.0 %"}, {0.6, "60.0 %"}, {0.15, "15.0 %"}};
+inline const Case kC1391[] = {{0, "0.0 %"}, {0.065, "6.5 %"}, {0.13, "13.0 %"}, {0.195, "19.5 %"}, {0.26, "26.0 %"}, {0.325, "32.5 %"}, {0.39, "39.0 %"}, {0.15, "15.0 %"}};
 inline const forte::FormatSegment kF1392[] = {{kNoLimit, "β = ", "", 1, 0, 3, false, false, false, false}};
 inline const Case kC1392[] = {{0.3, "β = 0.300"}, {0.41500000000000004, "β = 0.415"}, {0.535, "β = 0.535"}, {0.65, "β = 0.650"}, {0.765, "β = 0.765"}, {0.885, "β = 0.885"}, {1, "β = 1.000"}};
 inline const forte::FormatSegment kF1393[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const Case kC1393[] = {{0, "0 %"}, {0.17, "17 %"}, {0.33, "33 %"}, {0.5, "50 %"}, {0.67, "67 %"}, {0.8300000000000001, "83 %"}, {1, "100 %"}};
-inline const forte::FormatSegment kF1394[] = {{kNoLimit, "", " RF periods", 1, 0, 0, false, false, false, false}};
-inline const Case kC1394[] = {{1, "1 RF periods"}, {4, "4 RF periods"}, {6, "6 RF periods"}, {9, "9 RF periods"}, {11, "11 RF periods"}, {14, "14 RF periods"}, {16, "16 RF periods"}};
+inline const forte::FormatSegment kF1394[] = {{kNoLimit, "", "", 1, 0, 1, false, false, false, true}};
+inline const Case kC1394[] = {{0.5, "0.5"}, {3, "3.0"}, {5.5, "5.5"}, {8.5, "8.5"}, {11, "11.0"}, {13.5, "13.5"}, {16, "16.0"}, {4, "4.0"}};
 inline const forte::FormatSegment kF1395[] = {{kNoLimit, "", " cells", 1, 0, 0, false, false, false, false}};
 inline const Case kC1395[] = {{1, "1 cells"}, {3, "3 cells"}, {5, "5 cells"}, {7, "7 cells"}, {8, "8 cells"}, {10, "10 cells"}, {12, "12 cells"}, {9, "9 cells"}};
 inline const forte::FormatSegment kF1396[] = {{kNoLimit, "", " %", 100, 0, 2, false, false, false, false}};
@@ -5047,10 +5047,10 @@ inline const Vector kAll[] = {
   {"ring.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF1388, 1}, kC1388, 7},
   {"cavity.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF1389, 1}, kC1389, 8},
   {"cavity.bunch", {"bunch", "", "", forte::ParamKind::continuous, 0.005, 0.3, 0.06, 0, true, false, nullptr, 0, kF1390, 1}, kC1390, 8},
-  {"cavity.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 0.6, 0.15, 0.005, false, false, nullptr, 0, kF1391, 1}, kC1391, 8},
+  {"cavity.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 0.39, 0.15, 0.005, false, false, nullptr, 0, kF1391, 1}, kC1391, 8},
   {"cavity.beta", {"beta", "", "", forte::ParamKind::continuous, 0.3, 1, 1, 0.005, false, false, nullptr, 0, kF1392, 1}, kC1392, 7},
   {"cavity.current", {"current", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF1393, 1}, kC1393, 7},
-  {"cavity.spacing", {"spacing", "", "", forte::ParamKind::continuous, 1, 16, 4, 1, false, false, nullptr, 0, kF1394, 1}, kC1394, 7},
+  {"cavity.spacing", {"spacing", "", "", forte::ParamKind::continuous, 0.5, 16, 4, 0.5, false, false, nullptr, 0, kF1394, 1}, kC1394, 8},
   {"cavity.cells", {"cells", "", "", forte::ParamKind::continuous, 1, 12, 9, 1, false, false, nullptr, 0, kF1395, 1}, kC1395, 8},
   {"cavity.coupling", {"coupling", "", "", forte::ParamKind::continuous, 0.002, 0.06, 0.0187, 0, true, false, nullptr, 0, kF1396, 1}, kC1396, 8},
   {"cavity.betag", {"betag", "", "", forte::ParamKind::continuous, 0.3, 1, 1, 0.005, false, false, nullptr, 0, kF1397, 1}, kC1397, 7},

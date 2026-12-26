@@ -47,6 +47,7 @@ class CavityBellsEngine : public Engine {
     double charge = 0;          // the key's bunch charge (its velocity)
     double press = 0, pressTarget = 0;
     double toNext = 0;          // samples to the train's next bunch
+    double turn = 0;            // the π mode's phase since the last strike: the views' clock
     double det = 0, det1 = 0;   // the walls' detuning (cents) and its last value: the mechanical mode
     double nb = 1;              // the key's own bend (MPE), gliding as the wheel's
     double off = 0;             // the beam's offset the kicks are cut for (the key's slide, or P's)
