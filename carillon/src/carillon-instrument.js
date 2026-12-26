@@ -26,8 +26,8 @@ export const INSTRUMENT = {
     'Struck high up: hum, prime and quint, 1 : 2 : 3',
   ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
-  // MIDI keys: F2–C8 at sounding pitch. Below F2 a bell would outweigh the largest carillon bourdons
-  // ever cast (about 20 t), so the range stops there.
+  // MIDI keys: F2–C8 at sounding pitch. C3's bell is already as heavy as the largest carillon bourdon
+  // ever cast (19 t), and F2's three times that, so the range stops there.
   range: [41, 108],
   lift: 'a fast lift lets go of the wire so sharply that the clapper swings back for a grace stroke', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   mpe: { bend: 0.3, slide: { param: 'strikeHeight', max: 0.3 } }, // MPE: a note's own bend, its bell swinging (a Doppler shift, thirty cents either way at most); its slide raises where its clapper strikes, from the soundbow up the waist

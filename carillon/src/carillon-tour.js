@@ -11,10 +11,10 @@ export const TOUR = tour('carillon', [
 The view draws the bell cut through its axis with one partial’s shape moving and its nodal circles dashed; beside it, the lip seen from below, with that partial’s lobes.`,
   },
   {
-    title: 'The strike note: a pitch that isn’t there',
+    title: 'The strike note: a virtual pitch',
     views: ['Strike note', 'Spectrum'],
     play: [note('G4', { dur: 4, vel: 0.6 }), note('C5', { at: 4, dur: 4, vel: 0.6 })],
-    text: `The pitch you name when a bell is struck, its **strike note**, usually has no partial at it. It is a *virtual pitch*: the nominal, superquint and octave nominal stand nearly as 2 : 3 : 4, harmonics of a tone an octave below the nominal, and the ear hears that missing fundamental.
+    text: `The pitch you name when a bell is struck, its **strike note**, lies an octave below the nominal, whether or not a partial is there. It is a *virtual pitch*: the nominal, superquint and octave nominal stand nearly as 2 : 3 : 4, harmonics of a tone an octave below the nominal, and the ear hears that tone. In these tuned bells the founder has put the prime there too; in old, untuned bells it lies elsewhere, and the strike note stays.
 
 The curve is subharmonic summation, a model of the ear: each partial votes for every pitch it could be a harmonic of, and the peak (red) is the strike note.`,
   },

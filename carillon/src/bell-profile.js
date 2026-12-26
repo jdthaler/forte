@@ -17,7 +17,7 @@
 // use heavier ribs (thicker walls for their size). Here each register's rib is
 // tuned on its own (tools/carillon-profile.mjs writes bell-table.js).
 
-import { meshWall, modesOf, TAU } from './bell-fem.js';
+import { meshWall, modesOf, assemble, TAU } from './bell-fem.js';
 
 export const BRONZE = { E: 105e9, rho: 8700, nu: 0.33 }; // bell bronze, about 78 % copper and 22 % tin
 
@@ -181,22 +181,28 @@ export function ribVolume(g) {
 export const MESH = { ns: 40, nt: 2 }; // elements along the wall and through it (the tests refine both)
 export const CLAMP_R = 0.1; // the crown is clamped to its headstock out to this radius (units of D)
 
+// The nodes a clamp of `rows` rows holds.
+const clamped = (mesh, rows) => mesh.rows.slice(0, rows).flatMap((row) => row.filter((p) => p >= 0));
+
 // The FEM for one rib: modes for m = 0 … mMax, `perM` each (or a list per m). The crown is held
-// fixed out to CLAMP_R (a carillon bell is bolted, dead, to a headstock in its frame).
-// Returns { mesh, g, modes: { m: [mode…] } }.
-export function solveRib(stations, { ns = MESH.ns, nt = MESH.nt, ms = [2, 3, 4], perM = 2, nu = BRONZE.nu, warm = null } = {}) {
+// fixed out to CLAMP_R (a carillon bell is bolted, dead, to a headstock in its frame): every row of
+// nodes within it, or, given `clampRows`, that many rows. A rib cast a little thicker has its mesh
+// moved a little, and a row crossing CLAMP_R would stiffen the whole crown at a step: to compare it
+// with its base, hold the base's rows.
+// Returns { mesh, g, clampRows, modes: { m: [mode…] } }.
+export function solveRib(stations, { ns = MESH.ns, nt = MESH.nt, ms = [2, 3, 4], perM = 2, nu = BRONZE.nu, warm = null, clampRows = null } = {}) {
   const g = geomOf(stations), mesh = meshWall(g, ns, nt);
-  const fixedNodes = [];
-  mesh.rows.forEach((row, i) => {
-    const e = i >> 1, u = i % 2 ? 0.5 * (mesh.ue[e] + mesh.ue[e + 1]) : mesh.ue[e];
-    if (g.mid(u)[0] <= CLAMP_R) for (const p of row) if (p >= 0) fixedNodes.push(p);
-  });
+  if (clampRows === null) {
+    clampRows = 0;
+    while (g.mid(clampRows % 2 ? 0.5 * (mesh.ue[clampRows >> 1] + mesh.ue[(clampRows >> 1) + 1]) : mesh.ue[clampRows >> 1])[0] <= CLAMP_R) clampRows++;
+  }
+  const fixedNodes = clamped(mesh, clampRows);
   const modes = {};
   for (const m of ms) {
     const k = typeof perM === 'number' ? perM : perM[m] ?? 0;
     if (k > 0) modes[m] = modesOf(mesh, m, nu, k, { fixedNodes, warm });
   }
-  return { g, mesh, modes };
+  return { g, mesh, clampRows, modes };
 }
 
 // A mode's normal displacement along the outer (side = +1) or inner (−1) surface, and along the
@@ -287,49 +293,70 @@ export function named(sol) {
   });
 }
 // Errors of the tuned partials, in cents, the way a founder reads a bell: by its nominal, every other
-// partial in cents from where it should be: hum, prime, tierce, quint, superquint, octave nominal.
+// partial in cents from where it should be: hum, prime, tierce, quint, superquint, octave nominal, deciem
+// (`aim`: where the last three should be against the nominal, if not 3/2, 2 and 5/4).
 export const TUNED = ['hum', 'prime', 'tierce', 'quint', 'superquint', 'octnom', 'deciem'];
-export function partialErrors(sol, tierce = 1.2) {
-  const p = Object.fromEntries(named(sol).map((x) => [x.id, x.f])), n = p.nominal;
-  const ideal = { hum: 0.25, prime: 0.5, tierce: tierce / 2, quint: 0.75, superquint: 1.5, octnom: 2, deciem: 1.25 };
+export function partialErrors(nm, tierce = 1.2, aim = {}) {
+  const p = Object.fromEntries(nm.map((x) => [x.id, x.f])), n = p.nominal;
+  const ideal = { hum: 0.25, prime: 0.5, tierce: tierce / 2, quint: 0.75, superquint: 1.5, octnom: 2, deciem: 1.25, ...aim };
   return TUNED.map((id) => cents(p[id] / n, ideal[id]));
 }
 
+// How far (d ln f) each named partial of a solution moves on a rib slightly different from it: Rayleigh's
+// quotient of its own shape on the new rib, exact to first order, without solving for the new modes.
+function shifts(sol, nm, stations) {
+  const g = geomOf(stations), mesh = meshWall(g, sol.mesh.ns, sol.mesh.nt), fixedNodes = clamped(mesh, sol.clampRows), out = {};
+  let gp;
+  for (const m of new Set(nm.map((x) => x.m))) {
+    const { K, M, n, bw, map, gp: used } = assemble(mesh, m, BRONZE.nu, gp ? { fixedNodes, gp } : { fixedNodes }), W = bw + 1;
+    gp = used;
+    for (const x of nm.filter((q) => q.m === m)) {
+      const v = new Float64Array(n);
+      map.forEach((d, i) => { if (d >= 0) v[d] = x.mode.U[i]; });
+      let k2 = 0, m2 = 0;
+      for (let i = 0; i < n; i++) for (let j = i, top = Math.min(n - 1, i + bw); j <= top; j++) { const c = (j > i ? 2 : 1) * v[i] * v[j]; k2 += K[i * W + j - i] * c; m2 += M[i * W + j - i] * c; }
+      out[x.id] = 0.5 * Math.log(k2 / m2 / x.mode.lambda);
+    }
+  }
+  return out;
+}
+
 // Levenberg–Marquardt on the handles: bring hum, prime, tierce and quint to 1/4, 1/2, tierce/2 and
-// 3/4 of the nominal, and the superquint and octave nominal to 3/2 and 2 of it (weighted `upperW`), with a
+// 3/4 of the nominal, the superquint and octave nominal to 3/2 and 2 of it (weighted `upperW`) and the
+// deciem to 5/4 (`deciemW`), or where `aim` puts them, with a
 // penalty μ|h|² that keeps the rib close to its start; μ is lowered in steps (continuation), so the
 // rib moves no further than it must. Returns { h, errors (¢), iterations, evaluations }.
 // Every station's thickness, radius and height may move, except the crown's height (the crown stays flat).
 export const STATION_HANDLES = [...Array(10).keys()].map((i) => `t${i}`).concat([2, 3, 4, 5, 6, 7, 8, 9].map((i) => `r${i}`), [4, 5, 6, 7, 8].map((i) => `z${i}`));
 export function tuneRib(start, { tierce = 1.2, handles = STATION_HANDLES, h0 = {}, heavy = 1,
-  mus = [0.03, 3e-3, 3e-4], primaryW = 10, upperW = 0, deciemW = 0, foldMax = 0.8, ns = MESH.ns, nt = MESH.nt, maxIter = 40, log = null } = {}) {
+  mus = [0.03, 3e-3, 3e-4], primaryW = 10, upperW = 0, deciemW = 0, aim = {}, foldMax = 0.8, ns = MESH.ns, nt = MESH.nt, maxIter = 40, log = null } = {}) {
   const n = handles.length, W = [primaryW, primaryW, primaryW, primaryW, upperW, upperW, deciemW], warm = {};
-  let p = handles.map((k) => h0[k] || 0), evals = 0, it = 0;
+  let p = handles.map((k) => h0[k] || 0), evals = 0, it = 0, at = null; // at: the last rib solved, with its named partials
   const hOf = (q) => ({ ...h0, ...Object.fromEntries(handles.map((k, i) => [k, q[i]])) });
   const resid = (q) => {
     evals++;
     const st = ribStations(start, hOf(q), heavy);
     if (foldMargin(geomOf(st)) > foldMax) throw new Error('the wall would fold');
-    return partialErrors(solveRib(st, { ns, nt, ms: [2, 3, 4, 5, 6], perM: 2, warm }), tierce).map((c, i) => (W[i] * c) / 100);
+    const sol = solveRib(st, { ns, nt, ms: [2, 3, 4, 5, 6], perM: 2, warm }), nm = named(sol);
+    at = { sol, nm };
+    return partialErrors(nm, tierce, aim).map((c, i) => (W[i] * c) / 100);
   };
-  let r = resid(p);
+  let r = resid(p), here = at; // here: the rib at p
   // the stages: the penalty μ lowered step by step with the soft targets on; then a last stage with
   // only the five tuned partials, so that they end exact, and the soft ones where that leaves them
   const stages = mus.map((mu) => ({ mu, soft: true }));
   if (upperW || deciemW) stages.push({ mu: mus[mus.length - 1], soft: false });
   let anchor = p.map(() => 0); // the penalty pulls toward the start, and in the last stage toward where the soft stages left the rib
   for (const { mu, soft } of stages) {
-    if (!soft) { W[4] = W[5] = W[6] = 0; r = resid(p); anchor = p.slice(); }
+    if (!soft) { W[4] = W[5] = W[6] = 0; r = resid(p); here = at; anchor = p.slice(); }
     const cost = (rr, q) => rr.reduce((s, x) => s + x * x, 0) + mu * q.reduce((s, x, i) => s + (x - anchor[i]) ** 2, 0);
     let lam = 0.01;
     for (let k = 0; k < maxIter; k++, it++) {
-      const J = [];
-      for (let q = 0; q < n; q++) {
-        let d = 1e-3, rr;
-        const pp = p.slice(); pp[q] += d;
-        try { rr = resid(pp); } catch { pp[q] -= 2 * d; d = -d; rr = resid(pp); }
-        J.push(rr.map((x, i) => (x - r[i]) / d));
-      }
+      const J = p.map((_, q) => {
+        const d = 1e-4, pp = p.slice(); pp[q] += d;
+        const s = shifts(here.sol, here.nm, ribStations(start, hOf(pp), heavy));
+        return TUNED.map((id, i) => (W[i] * 12 * (s[id] - s.nominal)) / (Math.LN2 * d));
+      });
       let moved = false, gain = 0;
       for (let tries = 0; tries < 10 && !moved; tries++) {
         const A = [];
@@ -350,7 +377,7 @@ export function tuneRib(start, { tierce = 1.2, handles = STATION_HANDLES, h0 = {
         const pn = p.map((x, q) => x + sc * dp[q]);
         let rn = null;
         try { rn = resid(pn); } catch { rn = null; }
-        if (rn && cost(rn, pn) < cost(r, p)) { gain = cost(r, p) - cost(rn, pn); p = pn; r = rn; lam = Math.max(1e-6, lam / 4); moved = true; } else lam *= 4;
+        if (rn && cost(rn, pn) < cost(r, p)) { gain = cost(r, p) - cost(rn, pn); p = pn; r = rn; here = at; lam = Math.max(1e-6, lam / 4); moved = true; } else lam *= 4;
       }
       log?.(mu, it, r.map((x, i) => (W[i] ? (100 * x) / W[i] : NaN)), hOf(p));
       if (!moved || gain < 1e-10) break;

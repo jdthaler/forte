@@ -7,10 +7,10 @@
 
 namespace forte::carillon {
 
-constexpr double OUT = 0.00156;     // output units per pascal at the listener (30 m away)
+constexpr double OUT = 0.0018;      // output units per pascal at the listener (30 m away)
 constexpr double FADE = 0.03;       // s: a stolen voice fades out over this
 constexpr double YOUNG = 0.05;      // s: a voice this young is never stolen
-constexpr double FLIGHT_MAX = 0.03; // s: the longest the clapper is followed after it is launched
+constexpr double FLIGHT_MAX = 0.06; // s: the longest the clapper is followed after it is launched (a soft, heavy one stays 30 ms on F2)
 constexpr double GLIDE = 0.03;      // s: output gains (distance, listener) and the asymmetry glide over this
 constexpr double PRUNE = 1e-5;      // a mode below this × the bell's loudest is skipped (−100 dB)
 constexpr int POST_BLOCKS = 4;
