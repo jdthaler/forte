@@ -1,7 +1,8 @@
 // viz.js — canvases: slow-motion string, partial spectrum, cross-section.
 
 import { shapeMatrix } from './materials.js';
-import { animate } from '../../shared/views.js';
+import { fit as fitCanvas, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 
 export const FAMILY = [
@@ -9,19 +10,6 @@ export const FAMILY = [
   { name: 'bending, axis 2', short: 'axis 2', color: '#ffa94d' },
   { name: 'torsion', short: 'torsion', color: '#3ddc97' },
 ];
-
-function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
-
-function fitCanvas(cv) {
-  const dpr = window.devicePixelRatio || 1;
-  const r = cv.getBoundingClientRect();
-  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
-  const W = Math.round(w * dpr), H = Math.round(h * dpr); // integers, or the bitmap is reset every frame
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(W / w, 0, 0, H / h, 0, 0);
-  return { ctx, w, h };
-}
 
 // ---------------------------------------------------------------------------
 // Slow motion: the first few ms after the strike, reconstructed from modes.
@@ -95,10 +83,7 @@ export class MotionView {
     const D = this.data;
     const muted = css('--muted') || '#8b93a7';
     if (!D) {
-      ctx.fillStyle = muted;
-      ctx.font = '14px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Play a note to see the string move in slow motion', w / 2, h / 2);
+      say(ctx, { basic: 'play a note to see it move', advanced: 'Play a note to see the string move in slow motion' }, w / 2, h / 2, { align: 'center', color: muted });
       return;
     }
     const total = D.frames.length * D.dt;          // seconds of simulated time
@@ -127,11 +112,9 @@ export class MotionView {
     ctx.fillStyle = 'rgba(160,165,180,0.55)';
     ctx.fillRect(x0 - 6, y0 - 4, 6, 40);
     ctx.fillRect(x1, y0 - 4, 6, 40);
-    ctx.fillStyle = muted;
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('agraffe', x0 - 3, y0 + 52);
-    ctx.fillText('bridge', x1 + 3, y0 + 52);
+    const quiet = { align: 'center', color: muted };
+    say(ctx, { advanced: 'agraffe' }, x0 - 3, y0 + 52, quiet);
+    say(ctx, { basic: 'to the soundboard', advanced: 'bridge' }, viewLevel() === 1 ? x1 + 40 : x1 + 3, y0 + 52, { ...quiet, align: viewLevel() === 1 ? 'right' : 'center' });
 
     const P3 = (X, Y, Z) => [X + Z * depth.x, y0 - Y + Z * depth.y];
 
@@ -188,18 +171,15 @@ export class MotionView {
     }
 
     // labels
-    ctx.textAlign = 'left';
-    ctx.fillStyle = css('--text') || '#e6e8ee';
-    ctx.font = '600 13px system-ui, sans-serif';
-    ctx.fillText(`t = ${(tSim * 1000).toFixed(2)} ms`, 12, 20);
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.fillStyle = muted;
-    const ex = sy / sx;
-    let line = `displacement ×${ex.toFixed(0)}  ·  peak ${(D.maxU * 1000).toFixed(2)} mm`;
-    if (D.maxT > 1e-9 && hw) line += `  ·  twist ×${twist.toFixed(0)}  ·  peak ${(D.maxT * 180 / Math.PI).toFixed(2)}°`;
-    ctx.fillText(line, 12, 36);
-    ctx.textAlign = 'right';
-    ctx.fillText(`${D.title}`, w - 12, 20);
+    say(ctx, { advanced: `t = ${(tSim * 1000).toFixed(2)} ms` }, 12, 18, { size: 13 });
+    let line = `height ×${(sy / sx).toFixed(0)}  ·  peak ${(D.maxU * 1000).toFixed(2)} mm`;
+    if (D.maxT > 1e-9 && hw) line += `  ·  twist ×${twist.toFixed(0)}  ·  peak ${((D.maxT * 180) / Math.PI).toFixed(2)}°`;
+    say(ctx, { advanced: line }, 110, 18, { color: muted });
+    say(ctx, { advanced: D.title }, w - 12, 18, { align: 'right', color: muted });
+    say(ctx, { basic: 'felt hammer', advanced: 'hammer' }, xh + wh / 2 + 8, h - 8, { color: muted });
+    say(ctx, { basic: 'the string, its swing drawn far too large' }, x0, 18, { color: muted });
+    scaleBar(ctx, x1 - 130, h - 8, 100 / sx, 'cm', { want: 90 });
+    scaleBar(ctx, 14, h - 8, 1000 / sy, 'mm', { want: Math.min(0.2 * h, h - y0 - 74), vertical: true });
   }
 }
 
@@ -223,6 +203,7 @@ export class SpectrumView {
     this.partials = null;
     this.analyser = null;
     this.fft = null;
+    this.tools = viewTools(canvas, { freq: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } }, range: { label: 'Range', options: { d90: '90 dB', d50: '50 dB' } } }, { hold: true });
     animate(() => this.draw(), this.cv); // skipped while hidden (shared/views.js)
   }
 
@@ -239,40 +220,26 @@ export class SpectrumView {
   }
 
   drawSpectrum(ctx, w, h) {
-    const padL = 38, padR = 10, padT = 10, padB = 24;
-    const fLo = 20, fHi = 20000;
-    const X = (f) => padL + ((w - padL - padR) * Math.log(f / fLo)) / Math.log(fHi / fLo);
-    const Y = (db) => padT + ((h - padT - padB) * -db) / 90;
-    const muted = css('--muted'), grid = css('--grid');
-    ctx.font = '10px system-ui, sans-serif';
-    ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.lineWidth = 1;
-    ctx.textAlign = 'center';
-    for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
-      ctx.beginPath(); ctx.moveTo(X(f), padT); ctx.lineTo(X(f), h - padB); ctx.stroke();
-      ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), h - 8);
-    }
-    ctx.textAlign = 'right';
-    for (let db = 0; db >= -90; db -= 30) {
-      ctx.beginPath(); ctx.moveTo(padL, Y(db)); ctx.lineTo(w - padR, Y(db)); ctx.stroke();
-      ctx.fillText(`${db}`, padL - 4, Y(db) + 3);
-    }
+    const fLo = 20, fHi = 20000, adv = viewLevel() === 2, least = adv ? -this.tools.range.slice(1) : -90;
+    const F = frame(ctx, w, h, { x: { lo: fLo, hi: fHi, ...(adv && this.tools.freq === 'linear' ? {} : { scale: 'log' }), name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: least, hi: 0, name: 'level, of the loudest partial', short: 'level', unit: 'dB', words: ['quiet', 'loud'] } });
+    const { X, Y, box: { t: padT, b: floor } } = F;
     const P = this.partials;
     if (P) {
       ctx.strokeStyle = 'rgba(200,200,220,0.13)';
       for (let n = 1; n * P.f0 < fHi && n <= 64; n++) {
-        ctx.beginPath(); ctx.moveTo(X(n * P.f0), padT); ctx.lineTo(X(n * P.f0), h - padB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(n * P.f0), padT); ctx.lineTo(X(n * P.f0), floor); ctx.stroke();
       }
     }
     // live FFT
     if (this.analyser) {
-      this.analyser.getFloatFrequencyData(this.fft);
+      if (!(adv && this.tools.held)) this.analyser.getFloatFrequencyData(this.fft);
       const fs = this.analyser.context.sampleRate, N = this.fft.length;
       ctx.beginPath();
       let started = false;
       for (let i = 1; i < N; i++) {
         const f = (i * fs) / (2 * N);
         if (f < fLo || f > fHi) continue;
-        const db = Math.max(-90, Math.min(0, this.fft[i] + 10));
+        const db = Math.max(least, Math.min(0, this.fft[i] + 10));
         const px = X(f), py = Y(db);
         if (started) ctx.lineTo(px, py); else { ctx.moveTo(px, py); started = true; }
       }
@@ -283,20 +250,18 @@ export class SpectrumView {
     if (P) {
       ctx.lineWidth = 2;
       for (const p of P.list) {
-        if (p.db < -90 || p.f < fLo || p.f > fHi) continue;
+        if (p.db < least || p.f < fLo || p.f > fHi) continue;
         ctx.strokeStyle = FAMILY[p.fam].color;
-        ctx.beginPath(); ctx.moveTo(X(p.f), Y(-90)); ctx.lineTo(X(p.f), Y(p.db)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(p.f), floor); ctx.lineTo(X(p.f), Y(p.db)); ctx.stroke();
         ctx.fillStyle = FAMILY[p.fam].color;
         ctx.beginPath(); ctx.arc(X(p.f), Y(p.db), 2.2, 0, 2 * Math.PI); ctx.fill();
       }
     }
+    F.read();
   }
 
   drawInharm(ctx, w, h) {
     const P = this.partials;
-    const padL = 46, padR = 10, padT = 22, padB = 24;
-    const muted = css('--muted'), grid = css('--grid');
-    ctx.font = '10px system-ui, sans-serif';
     if (!P) return;
     const nMax = 32;
     let lo = -5, hi = 5;
@@ -311,18 +276,10 @@ export class SpectrumView {
     }
     const span = hi - lo;
     lo -= 0.08 * span; hi += 0.08 * span;
-    const X = (n) => padL + ((w - padL - padR) * (n - 0.5)) / nMax;
-    const Y = (c) => padT + ((h - padT - padB) * (hi - c)) / (hi - lo);
-    ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.textAlign = 'right';
-    const step = niceStep((hi - lo) / 5);
-    for (let c = Math.ceil(lo / step) * step; c <= hi; c += step) {
-      ctx.beginPath(); ctx.moveTo(padL, Y(c)); ctx.lineTo(w - padR, Y(c)); ctx.stroke();
-      ctx.fillText(`${c.toFixed(step < 1 ? 1 : 0)}¢`, padL - 4, Y(c) + 3);
-    }
-    ctx.textAlign = 'center';
-    for (let n = 1; n <= nMax; n += n < 4 ? 1 : 4) ctx.fillText(`${n}`, X(n), h - 8);
+    const F = frame(ctx, w, h, { x: { lo: 0.5, hi: nMax + 0.5, name: 'partial', words: ['low tones', 'high tones'], ticks: [1, 2, 3, 4, 8, 12, 16, 20, 24, 28, 32], format: String }, y: { lo, hi, name: 'off the harmonic', unit: '¢', words: ['flat', 'sharp'] } });
+    const { X, Y, box: { l: padL, r: right } } = F;
     ctx.strokeStyle = 'rgba(230,232,238,0.4)';
-    ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(w - padR, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(right, Y(0)); ctx.stroke();
     for (const fam of P.families) {
       ctx.strokeStyle = FAMILY[fam.fam].color;
       ctx.fillStyle = FAMILY[fam.fam].color;
@@ -339,13 +296,8 @@ export class SpectrumView {
         const c = 1200 * Math.log2(fam.f[n - 1] / (n * f1));
         ctx.beginPath(); ctx.arc(X(n), Y(c), 2.4, 0, 2 * Math.PI); ctx.fill();
       }
-    }
+    }    F.read(({ x, y }) => `partial ${Math.max(1, Math.round(x))} · ${number(y)} ¢`);
   }
-}
-
-function niceStep(x) {
-  const p = 10 ** Math.floor(Math.log10(x)), m = x / p;
-  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
 }
 
 // ---------------------------------------------------------------------------
@@ -355,7 +307,7 @@ export function drawSection(canvas, model, P, hands) {
   const { ctx, w, h } = fitCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
   hands?.begin(ctx);
-  const muted = css('--muted'), text = css('--text');
+  const muted = css('--muted');
   const tapered = !model.info.uniform;
   const sec = tapered ? model.secAt(model.xh) : model.sec; // the section the hammer meets
   const psi = (P.roll * Math.PI) / 180;
@@ -399,9 +351,10 @@ export function drawSection(canvas, model, P, hands) {
   ctx.beginPath();
   const tipY = cy + Math.max(sec.t, sec.w * Math.abs(Math.sin(psi))) * sc * 0.5 + 4;
   ctx.moveTo(cx + off, tipY); ctx.lineTo(cx + off - 5, tipY + 9); ctx.lineTo(cx + off + 5, tipY + 9); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('hammer', cx + off, ay + 12);
-  ctx.fillText(`${(sec.w * 1000).toFixed(2)} × ${(sec.t * 1000).toFixed(2)} mm${tapered ? ' at hammer' : ''}`, cx, 12);
+  const mid = { align: 'center', color: muted };
+  say(ctx, { basic: 'the hammer', advanced: 'hammer' }, cx + off, ay + 12, mid);
+  say(ctx, { basic: 'cut through', advanced: `${(sec.w * 1000).toFixed(2)} × ${(sec.t * 1000).toFixed(2)} mm${tapered ? ' at hammer' : ''}` }, cx, 12, mid);
+  scaleBar(ctx, 10, h - 8, 1000 / sc, 'mm', { want: 0.25 * cw });
 
   // right: planform (top view)
   const px0 = cw + 26, px1 = w - 12, py = h * 0.5;
@@ -427,13 +380,9 @@ export function drawSection(canvas, model, P, hands) {
   ctx.fillStyle = 'rgba(216,199,160,0.85)';
   const hx = px0 + (model.xh - model.wH / 2) * sx;
   ctx.fillRect(hx, py - h * 0.2, Math.max(2, model.wH * sx), h * 0.4);
-  ctx.fillStyle = muted; ctx.textAlign = 'left';
-  ctx.fillText('agraffe', px0, h - 8);
-  ctx.textAlign = 'right';
-  ctx.fillText('bridge', px1, h - 8);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = text;
-  ctx.fillText(`hammer at ${(model.xh * 100).toFixed(1)} cm`, Math.min(px1 - 40, Math.max(px0 + 40, px0 + model.xh * sx)), py - h * 0.24);
-  ctx.fillStyle = muted;
-  ctx.fillText(`top view (width exaggerated)`, (px0 + px1) / 2, 12);
+  say(ctx, { advanced: 'agraffe' }, px0, h - 8, { color: muted }); say(ctx, { advanced: 'bridge' }, px1, h - 8, { align: 'right', color: muted });
+  scaleBar(ctx, (px0 + px1) / 2 - 40, h - 8, 100 / sx, 'cm', { want: 70 });
+  scaleBar(ctx, px1 - 30, py - h * 0.18, 1000 / sw, 'mm', { want: 0.16 * h, vertical: true });
+  say(ctx, { basic: 'the hammer hits here', advanced: `hammer at ${(model.xh * 100).toFixed(1)} cm` }, Math.min(px1 - 60, Math.max(px0 + 60, px0 + model.xh * sx)), py - h * 0.24, { align: 'center' });
+  say(ctx, { basic: 'from above', advanced: 'top view (width exaggerated)' }, (px0 + px1) / 2, 12, mid);
 }

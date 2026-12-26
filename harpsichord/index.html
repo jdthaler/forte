@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Pluck in slow motion">
-          <div class="card-head"><h2>The pluck, slowed down <b id="pluck-key">C4</b></h2><span class="muted" id="pluck-read">play a key</span></div>
+          <div class="card-head"><h2>The pluck, slowed down <b id="pluck-key">C4</b></h2><span class="plain-line">a quill bends, then lets the string go</span><span class="muted" id="pluck-read">play a key</span></div>
           <canvas id="pluck"></canvas>
           <div class="caption">Looking along the string at the plucking point, slowed down: the jack rises, its plectrum (to scale, deflection true) catches the string (●, dashed: where it rests), bends, and the string slides out along it until it slips off the tip. Drag the jack up yourself, slowly or fast: around middle C, ten times the speed lets the string go only a tenth higher, which is why touch hardly changes a harpsichord’s loudness. Beside it: the plectrum’s force on the string and the string’s height there, as the jack rises.</div>
           <div class="details">
@@ -67,15 +67,16 @@
           </div>
         </div>
         <div class="card" data-view="The scale">
-          <div class="card-head"><h2>The scale</h2><span class="muted" id="scale-read"></span></div>
+          <div class="card-head"><h2>The scale</h2><span class="plain-line">short strings sound high</span><span class="muted" id="scale-read"></span></div>
           <canvas id="scale"></canvas>
           <div class="legend"><span><i style="background:#d9a441"></i>brass</span><span><i style="background:#9fb4c8"></i>iron</span><span><i style="background:var(--accent)"></i>plucking points</span><span><i style="background:#d8a0ff"></i>inharmonicity B</span></div>
+          <div class="legend plain"><span><i style="background:#d9a441"></i>brass strings</span><span><i style="background:#9fb4c8"></i>iron strings</span><span><i style="background:var(--accent)"></i>where they are plucked</span></div>
           <div class="caption">Every key’s 8′ and 4′ string to scale (log length), where each row of jacks plucks it, and how stiff it is (B, right axis). The plucked fraction of the string grows from about 1/10 in the bass to 1/2 at the top. Drag a row’s ring (at c²) to pluck its strings nearer the nut or farther off.</div>
         </div>
       </div>
       <div class="row single">
         <div class="card" data-perform data-view="Comb filter and spectrum">
-          <div class="card-head"><h2>The pluck’s comb and the spectrum</h2><span class="muted" id="comb-read">live output · stems: the model’s partials</span></div>
+          <div class="card-head"><h2>The pluck’s comb and the spectrum</h2><span class="plain-line">where you pluck chooses the tones</span><span class="muted" id="comb-read">live output · stems: the model’s partials</span></div>
           <canvas id="comb"></canvas>
           <div class="caption">Stems: each partial’s force on the bridge when the string is let go from the shape the plectrum pulled it into, ∝ sin(nπβ)/n (β = plucking point / length), one colour per row plucking; dashed: the comb’s envelope, with its notches at multiples of f₁/β. Grey: the live output.</div>
         </div>

@@ -33,6 +33,7 @@
 // shared/nav.js, so it runs before the page's own scripts. Other code can add its own
 // tools to either bar: barTools('views') or barTools('controls').
 
+import { VIEW_LEVELS, viewLevel, setViewLevel } from './plot.js';
 import { rotaryKnob, fillOf } from './faces.js';
 import { focusedByPointer, unfocus } from './focus.js';
 import { explains } from './info.js';
@@ -179,7 +180,7 @@ for (const { card, key, name } of views) {
     if (cap) cv.setAttribute('aria-describedby', cap.id);
   });
 }
-let stage = null, hint = null;
+let viewLevels = null, stage = null, hint = null;
 if (viewsEl && shown.length && mainEl) {
   bars.views = makeBar('views', 'Views', 'Views to show', viewsEl);
   for (const v of views) {
@@ -191,10 +192,26 @@ if (viewsEl && shown.length && mainEl) {
     });
     bars.views.row.appendChild(v.toggle);
   }
+  const say = { minimal: ['Minimal', 'The pictures alone'], basic: ['Basic', 'A few plain words on each picture'], advanced: ['Advanced', 'Axes, units and numbers on each picture, and tools to change how it is drawn'] };
+  viewLevels = el('div', 'forte-swap forte-view-levels');
+  viewLevels.setAttribute('role', 'group');
+  viewLevels.setAttribute('aria-label', 'How much the views say');
+  for (const id of VIEW_LEVELS) {
+    const b = button(...say[id]);
+    b.dataset.level = id;
+    b.addEventListener('click', () => {
+      const was = b.getBoundingClientRect().top;
+      setViewLevel(id); placeViewLevels(); unfocus(b);
+      if (uprightQuery.matches) window.scrollBy(0, b.getBoundingClientRect().top - was); // under views that grow or shrink, it stays under the finger
+    });
+    viewLevels.append(b);
+  }
   stage = el('div', 'forte-stage');
   hint = el('p', 'forte-no-view', 'Every view is off: turn one on above.');
   stage.append(...shown, hint);
   viewsEl.replaceChildren(stage);
+  placeViewLevels();
+  uprightQuery.addEventListener('change', placeViewLevels);
 }
 // The views turned on fill the stage in rows, as even as they go: the first rows take the
 // extra one, and a short last row stretches across. As many abreast (up to four) as gives
@@ -232,6 +249,14 @@ function arrange() {
   }
   stage.style.setProperty('--rows', rows);
   hint.hidden = n > 0;
+}
+
+// Minimal | Basic | Advanced for the views, in their bar (on a phone held upright, under the views,
+// so the first picture keeps its place)
+function placeViewLevels() {
+  if (uprightQuery.matches) { if (viewsEl.lastElementChild !== viewLevels) viewsEl.append(viewLevels); }
+  else if (viewLevels.nextElementSibling !== bars.views.fold) bars.views.fold.before(viewLevels);
+  for (const b of viewLevels.children) b.setAttribute('aria-pressed', String(b.dataset.level === VIEW_LEVELS[viewLevel()]));
 }
 
 // The controls: the Controls panel, and the groups the page builds in it (maybe after this runs).

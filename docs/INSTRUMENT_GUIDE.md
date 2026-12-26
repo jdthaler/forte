@@ -598,6 +598,29 @@ changing one:
   there while you play. A view is always a picture: text and tables are
   never views of their own, and none sit under one (`test/site-tests.mjs`
   checks); a legend, and a readout of a few words in the title, may.
+- **How much a view says: Minimal | Basic | Advanced** (`shared/plot.js`; the switch, `.forte-view-levels`,
+  is at the right of the views' bar, on a phone held upright under the views, and the browser remembers it
+  for every page in `forte/view-level`). *Minimal* is the picture, its title and what can be dragged.
+  *Basic*, as pages open, is for someone who has never read an axis: a few plain words, true ones, with no
+  symbol, unit or number on an axis. *Advanced* must satisfy a physicist: every axis named, with its unit
+  and numbers (say what a decibel is relative to, and what is drawn larger than it is), a scale bar on a
+  drawing, a key to a map's colours, the values at the pointer, and tools. Write each view once:
+  - `frame(ctx, w, h, { x, y, y2 })` draws a plot's axes as the level asks and gives back its scales and
+    the picture's box. An axis has its ends, `scale`, `name` and `unit`, and `words`, the plain ones for its
+    two ends.
+  - `say(ctx, { basic, advanced }, x, y)` writes on the picture. It keeps the words inside it and off each
+    other; `fixed: true` is for the ones that must stand exactly where they are.
+  - `scaleBar`, `colourKey`, and last `F.read()`, for the values at the pointer.
+  - `viewTools(canvas, { id: { label, options, value } }, { hold })` puts small choices under the picture on
+    Advanced: units, linear or decibels, a span of time, Hold. They change what is seen, **never the sound**,
+    and count only while `viewLevel() === 2`, so Basic always shows the plainest version.
+  - In the page, `<span class="plain-line">` after the `<h2>` is Basic's line and `<span class="muted">`
+    Advanced's readout; a `<div class="legend plain">` after a `.legend` stands in for it on Basic.
+  - A view that draws only when something changes calls `onViews(redraw)`.
+
+  `test/plot-tests.mjs` checks the module and that every instrument's Basic words are plain;
+  `tools/check-pages.mjs` turns the switch on every page. On Advanced a row is as tall as its pictures (150px at
+  least), tools and key need, so a small screen scrolls the views.
 - **The Controls panel**, `#controls`. A card marked `data-control` is a
   control surface, not a view (the organ's drawbars and switches): it
   heads the panel, with a toggle of its own named by its `data-view`.

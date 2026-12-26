@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Lamps">
-          <div class="card-head"><h2>Lamps of <b id="focus-name">C4</b></h2><span class="muted" id="lamps-read"></span></div>
+          <div class="card-head"><h2>Lamps of <b id="focus-name">C4</b></h2><span class="plain-line">each flash of a neon lamp makes a click</span><span class="muted" id="lamps-read"></span></div>
           <canvas id="lamps"></canvas>
           <div class="caption">The capacitor voltage of each lamp that sounds, over a few of the master’s periods, from extinction (60 V) up toward striking (90 V). The master’s every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can’t reach in time fires on its own and slides past.</div>
           <div class="details">
@@ -67,8 +67,10 @@
           </div>
         </div>
         <div class="card" data-view="Circuits">
-          <div class="card-head"><h2>Resonant circuits</h2><span class="muted">response · lines: the note’s harmonics and subharmonics</span></div>
+          <div class="card-head"><h2>Resonant circuits</h2><span class="plain-line">each ring picks a pitch to bring out</span><span class="muted">response · lines: the note’s harmonics and subharmonics</span></div>
           <canvas id="circuits"></canvas>
+          <div class="legend"><span><i style="background:var(--text)"></i>the circuits’ response</span><span><i style="background:var(--accent)"></i>the note’s harmonics</span><span><i style="background:var(--accent-2)"></i>the dividers’ notes</span></div>
+          <div class="legend plain"><span><i style="background:var(--text)"></i>what the circuits bring out</span><span><i style="background:var(--accent)"></i>your note</span><span><i style="background:var(--accent-2)"></i>the notes under it</span></div>
           <div class="caption">The circuits stay where their capacitors tune them, whatever note is played. Each flash of a lamp rings them, so the harmonics that fall under a peak come out loud: move up the keyboard and different harmonics light up, as a voice keeps its vowel on every pitch. Drag a circuit’s ring along to tune it, and up or down for its level.</div>
         </div>
       </div>

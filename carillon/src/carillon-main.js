@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './carillon-instrument.js';
 import { PARTIAL_NAMES, DESIGNATION, idealRatio } from './partials.js';
@@ -106,14 +107,14 @@ $('#partials').addEventListener('click', (e) => {
 setInterval(() => { if (B && isLive()) drawTable(); }, 250);
 
 // ---- the bell, a mode's shape, from the side and from below -------------------------------------------
-const bcv = $('#bell'), hands = handles(shell, bcv);
+const bcv = $('#bell'), hands = handles(shell, bcv), bellTools = viewTools(bcv, { span: { label: 'Level over', options: { s2: '2 s', s8: '8 s' }, value: 's8' } });
 animate(() => {
   if (!B) return;
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
   hands.begin(ctx);
   const P = shell.P, md = MODES[sel], tm = B.rib.modes[md.j], now = performance.now() / 1000;
-  const stripH = Math.max(22, Math.min(40, h * 0.16)), top = 8, bot = h - stripH - 12;
+  const adv = viewLevel() === 2, beside = adv && w > 420, stripH = adv ? Math.max(84, h * 0.38) : Math.max(22, Math.min(40, h * 0.16)), top = 8, low = h - stripH - 14, bot = beside ? h - 18 : low; // (on Advanced the level's plot stands beside the bell)
   // side view: the section to scale, the bell's axis in the middle
   const H = B.rib.H, sc = Math.min((w * 0.55) / 1.08, (bot - top) / (H + 0.06)), sideW = 1.08 * sc;
   const cx = 6 + sideW / 2, X = (r) => cx + r * sc, Y = (z) => bot - z * sc;
@@ -144,11 +145,15 @@ animate(() => {
   const br = model.clapperOf(B, P).R / B.D, bx = X(ri - br - 0.004), by = Y(zi);
   ctx.strokeStyle = '#8b9099'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(H - 0.04)); ctx.lineTo(bx, by); ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.arc(bx, by, Math.max(3, br * sc), 0, TAU); ctx.fill();
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: 'clapper', advanced: 'clapper' }, bx - br * sc - 6, by + 4, { align: 'right', ...quiet });
+  scaleBar(ctx, 10, 20, (100 * B.D) / sc, 'cm', { want: 0.2 * sideW });
+  say(ctx, { advanced: `${B.D.toFixed(2)} m across, ${B.mass.toFixed(0)} kg` }, 10, bot + 12, quiet);
   hands.handle({ x: bx, y: by, params: ['strikeHeight'], cursor: 'ns-resize', set: (x, y) => ({ strikeHeight: (bot - y) / sc / H }) });
   // seen from below: the lip's 2m lobes, nodal meridians, the doublet's axes, the strike point, the listener
   const tx = cx + sideW / 2 + 10, tw = w - tx - 6;
   if (tw > 60 && md.m > 0) {
-    const R = Math.min(tw * 0.34, (bot - top) * 0.36), ox = tx + tw / 2, oy = top + (bot - top) / 2;
+    const R = Math.max(4, Math.min(tw * 0.34, (low - top) * 0.36)), ox = tx + tw / 2, oy = top + (low - top) / 2;
     const as = model.asymmetryOf(md.m, P.asym / 100, B.hist), psi = as.psi, lip = view ? Math.abs(view[view.length - 1]) / wmax : 1;
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.arc(ox, oy, R, 0, TAU); ctx.stroke();
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
@@ -172,27 +177,29 @@ animate(() => {
     const round = (x, y) => (Math.atan2(oy - y, x - ox) * 180) / Math.PI;
     hands.handle({ x: ox + 0.76 * R * Math.cos(al), y: oy - 0.76 * R * Math.sin(al), params: ['strikeAngle'], set: (x, y) => ({ strikeAngle: round(x, y) }) });
     hands.handle({ x: lx, y: ly, params: ['around'], set: (x, y) => ({ around: (((round(x, y) - shell.P.strikeAngle + 90) % 360) + 360) % 360 - 90 }) });
-    ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`${2 * md.m} nodal meridians`, ox, Math.min(bot + 8, oy + 1.4 * R + 12));
-    ctx.textAlign = 'left';
+    const mid = { align: 'center', color: css('--muted') };
+    say(ctx, { basic: 'from below: it rests on the dashed lines', advanced: `from below: ${2 * md.m} nodal meridians` }, ox, Math.min(low + 11, oy + 1.5 * R + 14), mid);
+    say(ctx, { basic: 'you', advanced: 'listener' }, lx, ly > oy ? ly + 17 : ly - 9, mid);
   }
   // strip: the chosen partial's level as heard, last 8 s
-  const sy = h - stripH - 2, sx = 6, swd = w - 12;
-  ctx.strokeStyle = css('--grid'); ctx.strokeRect(sx, sy, swd, stripH);
+  const secs = adv ? +bellTools.span.slice(1) : 8;
+  const left = beside ? Math.round(tx) : 0;
+  const F = frame(ctx, w - left, stripH, { left, top: h - stripH, x: adv ? { lo: -secs, hi: 0, name: 'time', unit: 's' } : null, y: { lo: -40, hi: 0, name: 'level', unit: 'dB' } });
   if (levelHist.length > 1) {
     const t1 = levelHist[levelHist.length - 1].t, amx = Math.max(...levelHist.map((p) => p.a), 1e-30);
+    ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, F.box.t, F.box.r - F.box.l, F.box.b - F.box.t); ctx.clip();
     ctx.strokeStyle = css('--accent'); ctx.beginPath();
-    levelHist.forEach((p, i) => { const xx = sx + swd * (1 - (t1 - p.t) / 8), db = 20 * Math.log10(Math.max(p.a, 1e-30) / amx), yy = sy + Math.min(stripH, (-db / 40) * stripH); if (i) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); });
-    ctx.stroke();
+    levelHist.forEach((p, i) => { const xx = F.box.l + ((F.box.r - F.box.l) * (p.t - t1 + secs)) / secs, yy = F.Y(Math.max(-40, 20 * Math.log10(Math.max(p.a, 1e-30) / amx))); if (i) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); });
+    ctx.stroke(); ctx.restore();
   }
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText('this partial as heard, last 8 s (40 dB)', sx + 4, sy + 11);
+  say(ctx, { basic: 'how loud this one tone is, dying away', advanced: 'this partial as heard, re its peak' }, F.box.l + 4, F.box.t + 12, quiet);
+  if (adv) F.read();
   $('#mode-name').textContent = md.name ? `${PARTIAL_NAMES[md.name]} ${DESIGNATION[md.name]}` : `m = ${md.m}, ${tm.c.length} nodal circle${tm.c.length === 1 ? '' : 's'}`;
   $('#bell-read').textContent = isLive() && live.contactMs ? `clapper on the bell ${live.contactMs.toFixed(2)} ms (force pulse ${live.fwhm.toFixed(2)} ms wide), peak ${live.Fmax < 1e4 ? live.Fmax.toFixed(0) : `${(live.Fmax / 1000).toFixed(1)}k`} N` : `${fmtHz(md.f)} Hz${view ? '' : ' (shape not drawn)'}`;
 }, bcv);
 
 // ---- the strike note: subharmonic summation on the partials as heard just after the strike -------------
-const scv = $('#strike');
+const scv = $('#strike'), strikeTools = viewTools(scv, { range: { label: 'Range', options: { d50: '50 dB', d80: '80 dB' } }, show: { label: 'Partials', options: { live: 'As heard', first: 'At the strike' } } });
 animate(() => {
   if (!B) return;
   const { ctx, w, h } = fit(scv);
@@ -203,18 +210,18 @@ animate(() => {
     const parts = struck ? partialsFrom(atStrike.amp) : model.struckPartials(B, P).map((p, k) => ({ ...p, i: k }));
     ESTIMATE = { ...model.strikeNote(parts), src: struck ? atStrike : null };
   }
-  const parts = liveNow ? partialsFrom(live.amp) : model.struckPartials(B, P).map((p, k) => ({ ...p, i: k }));
-  const fLo = 40, fHi = 12000, X = (f) => 8 + ((w - 16) * Math.log(f / fLo)) / Math.log(fHi / fLo);
-  const midY = h * 0.45, botY = h - 16;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.strokeStyle = css('--grid');
-  for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { ctx.beginPath(); ctx.moveTo(X(f), 4); ctx.lineTo(X(f), botY); ctx.stroke(); ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), h - 4); }
+  const adv = viewLevel() === 2, parts = liveNow && !(adv && strikeTools.show === 'first') ? partialsFrom(live.amp) : struck ? partialsFrom(atStrike.amp) : model.struckPartials(B, P).map((p, k) => ({ ...p, i: k }));
+  const fLo = 40, fHi = 12000, split = Math.round(0.42 * h), least = adv ? -strikeTools.range.slice(1) : -50;
+  const S = frame(ctx, w, split, { x: null, y: { lo: 0, hi: 1, name: 'pitch strength', words: [null, 'likely pitch'], ticks: [0, 0.5, 1] } });
+  const F = frame(ctx, w, h - split, { top: split, x: { lo: fLo, hi: fHi, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: least, hi: 0, name: 'level', unit: 'dB', words: ['quiet', 'loud'] } });
+  const { X, box: { b: botY } } = F;
   // pitch strength (of the estimate's input)
   const est = ESTIMATE;
   if (est.curve) {
     const c = est.curve, cm = Math.max(...c, 1e-30);
     ctx.strokeStyle = css('--accent-2'); ctx.beginPath();
     let first = true;
-    for (let i = 0; i < c.length; i++) { const f = 2 ** (Math.log2(est.fLo) + i / est.ppo); if (f < fLo || f > fHi) continue; const yy = midY - (c[i] / cm) * (midY - 12); if (!first) ctx.lineTo(X(f), yy); else { ctx.moveTo(X(f), yy); first = false; } }
+    for (let i = 0; i < c.length; i++) { const f = 2 ** (Math.log2(est.fLo) + i / est.ppo); if (f < fLo || f > fHi) continue; const yy = S.Y(c[i] / cm); if (!first) ctx.lineTo(X(f), yy); else { ctx.moveTo(X(f), yy); first = false; } }
     ctx.stroke();
   }
   // partial stems: level as heard now, 50 dB range
@@ -223,29 +230,32 @@ animate(() => {
   for (const p of parts) {
     if (!(p.a > 0) || p.f > fHi) continue;
     const db = 20 * Math.log10(p.a / amx);
-    if (db < -50) continue;
-    const yy = botY - ((db + 50) / 50) * (botY - midY - 14), nm = MODES[p.i]?.name;
+    if (db < least) continue;
+    const yy = F.Y(db), nm = MODES[p.i]?.name;
     ctx.strokeStyle = nm ? css('--accent') : 'rgba(217,180,95,0.45)'; ctx.lineWidth = nm ? 2 : 1;
     ctx.beginPath(); ctx.moveTo(X(p.f), botY); ctx.lineTo(X(p.f), yy); ctx.stroke(); ctx.lineWidth = 1;
   }
   // names of the main partials, each on the first of three lines where it fits
   const ends = [-1e9, -1e9, -1e9];
-  for (const md of MODES) {
+  ctx.textAlign = 'center';
+  if (adv) for (const md of MODES) {
     if (!md.name || md.f > fHi || ['quint', 'deciem'].includes(md.name)) continue;
     const xx = X(md.f), label = md.name === 'octnom' ? 'oct. nom.' : md.name === 'superquint' ? 'superq.' : md.name, hw = ctx.measureText(label).width / 2 + 3;
     const row = ends.findIndex((e) => e < xx - hw);
     if (row < 0) continue;
     ends[row] = xx + hw;
-    ctx.fillStyle = css('--muted'); ctx.fillText(label, xx, midY + 4 + 10 * row);
+    say(ctx, { advanced: label }, xx, split + 8 + 11 * row, { align: 'center', color: css('--muted') });
   }
   if (est.f > 0) {
     const xs = X(est.f);
     ctx.strokeStyle = css('--strike'); ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.beginPath(); ctx.moveTo(xs, 6); ctx.lineTo(xs, botY); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    say(ctx, { basic: 'the note you hear', advanced: 'strike note' }, xs + 6, S.box.t + 12, { color: css('--strike') });
     let near = null, dc = Infinity;
     for (const md of MODES) { const c = Math.abs(cents(md.f, est.f)); if (c < dc) { dc = c; near = md; } }
     const k = 69 + 12 * Math.log2(est.f / 440), kr = Math.round(k), off = 100 * (k - kr), cn = cents(est.f, B.fNom / 2);
     $('#strike-read').textContent = `${fmtHz(est.f)} Hz = ${noteName(kr)} ${off >= 0 ? '+' : ''}${off.toFixed(1)} ¢ · nominal ÷ 2 ${cn >= 0 ? '+' : ''}${cn.toFixed(1)} ¢ · nearest partial: ${near.name ? PARTIAL_NAMES[near.name] : `m = ${near.m}`}, ${dc.toFixed(0)} ¢ away${struck ? '' : ' (predicted)'}`;
   }
+  F.read();
   spectrum.set(0, MODES.filter((m) => m.f < 16000).map((m) => ({ f: m.f, color: m.name ? '#d9b45f' : 'rgba(217,180,95,0.4)', alpha: m.name ? 0.85 : 0.5 })).concat(est.f > 0 ? [{ f: est.f, color: '#ff6b5a', alpha: 0.9 }] : []));
 }, scv);
 

@@ -1,24 +1,13 @@
 // organ-viz.js — generator map, Leslie top view, the vibrato's scanner, output spectrum/scope.
 
 import { NUM_WHEELS, PC_NAMES } from './tonewheels.js';
+import { fit, css } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 
 // The model the views draw from: the WebAssembly's (organ-wasm.js wasmModel), which the page
 // hands over (useModel) before it draws.
 let wheelSpec, leslieGeometry, scannerTap;
 export function useModel(m) { ({ wheelSpec, leslieGeometry, scannerTap } = m); }
-
-function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
-
-function fit(cv) {
-  const dpr = window.devicePixelRatio || 1;
-  const r = cv.getBoundingClientRect();
-  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
-  const W = Math.round(w * dpr), H = Math.round(h * dpr); // integers, or the bitmap is reset every frame
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(W / w, 0, 0, H / h, 0, 0);
-  return { ctx, w, h };
-}
 
 export const BAR_COLORS = { brown: '#c48756', white: '#ece6d8', black: '#8c867c' };
 
@@ -32,36 +21,30 @@ export class GeneratorView {
     this.harmonic = false;
     canvas.addEventListener('mousemove', (e) => {
       const r = canvas.getBoundingClientRect();
-      const w = this.wheelAt(e.clientX - r.left, r.width);
+      const w = this.wheelAt(e.clientX - r.left);
       if (w !== this.hover) { this.hover = w; onHover(w); }
     });
     canvas.addEventListener('mouseleave', () => { this.hover = null; onHover(null); });
   }
-  layout(w) { const padL = 34, padR = 8; return { padL, slot: (w - padL - padR) / NUM_WHEELS }; }
-  wheelAt(x, w) {
-    const { padL, slot } = this.layout(w);
+  wheelAt(x) {
+    const { padL, slot } = this.layout ?? { padL: 0, slot: 1 }; // as last drawn
     const i = Math.floor((x - padL) / slot) + 1;
     return i >= 1 && i <= NUM_WHEELS ? i : null;
   }
   draw() {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
-    const { padL, slot } = this.layout(w);
-    const muted = css('--muted'), accent = css('--accent'), blue = css('--accent-2'), grid = css('--grid');
-    const yc = h * 0.6, scale = (h * 0.3) / 2.2, yg = h * 0.17;
-    ctx.font = '10px system-ui, sans-serif';
-    ctx.fillStyle = muted; ctx.strokeStyle = grid; ctx.textAlign = 'right';
-    for (const c of [-2, -1, 0, 1, 2]) {
-      ctx.beginPath(); ctx.moveTo(padL, yc - c * scale); ctx.lineTo(w - 8, yc - c * scale); ctx.stroke();
-      if (c % 2 === 0) ctx.fillText(`${c > 0 ? '+' : ''}${c}¢`, padL - 4, yc - c * scale + 3);
-    }
-    ctx.textAlign = 'center';
-    for (let w0 = 1; w0 <= NUM_WHEELS; w0 += 12) {
-      const x = padL + (w0 - 1) * slot;
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-      ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, h - 14); ctx.stroke();
-      ctx.fillText(`C${wheelSpec(w0).octave}`, x + 6 * slot, h - 3);
-    }
+    const accent = css('--accent'), blue = css('--accent-2'), top = Math.round(h * 0.26), yg = h * 0.17;
+    const firsts = Array.from({ length: Math.ceil(NUM_WHEELS / 12) }, (_, i) => 1 + 12 * i); // each octave's C
+    const most = Math.max(2.2, ...Array.from(this.cents, Math.abs)) * 1.05;
+    const F = frame(ctx, w, h - top, { top,
+      x: { lo: 0.5, hi: NUM_WHEELS + 0.5, name: 'wheel, by its note', ticks: firsts, format: (i) => `C${wheelSpec(i).octave}`, words: ['low notes', 'high notes'] },
+      y: { lo: -most, hi: most, name: 'off equal temperament', short: 'off ET', unit: '¢', words: ['flat', 'sharp'] } });
+    const padL = F.box.l, slot = (F.box.r - padL) / NUM_WHEELS, yc = F.Y(0), scale = yc - F.Y(1);
+    this.layout = { padL, slot };
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    for (const i of firsts) { const x = padL + (i - 1) * slot; ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, F.box.b); ctx.stroke(); }
+    say(ctx, { basic: 'lit: the wheels you hear', advanced: 'lit: sounding, and how loud' }, padL + 2, 12, { color: css('--muted') });
     for (let i = 1; i <= NUM_WHEELS; i++) {
       const x = padL + (i - 1) * slot;
       const c = this.cents[i];
@@ -83,9 +66,10 @@ export class GeneratorView {
       }
       if (i === this.hover) {
         ctx.strokeStyle = css('--text');
-        ctx.strokeRect(x, 4, slot, h - 20);
+        ctx.strokeRect(x, 4, slot, F.box.b - 4);
       }
     }
+    F.read(({ x, y }) => { const i = Math.max(1, Math.min(NUM_WHEELS, Math.round(x))); return `wheel ${i}, ${PC_NAMES[(i - 1) % 12]}${wheelSpec(i).octave}: ${this.cents[i].toFixed(2)} ¢`; });
   }
 }
 
@@ -101,7 +85,7 @@ export class LeslieView {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
     this.hands.begin(ctx);
-    const muted = css('--muted'), text = css('--text');
+    const muted = css('--muted');
     const st = this.st;
     const dt = st ? (performance.now() - this.t) / 1000 : 0;
     const hornA = st ? st.hornAng + 2 * Math.PI * st.hornHz * dt : 0;
@@ -153,16 +137,14 @@ export class LeslieView {
     ctx.beginPath(); ctx.arc(X(-0.12 * k * ux), Y(-0.12 * k * uy), 0.03 * s, 0, 2 * Math.PI); ctx.fill();
 
     // mics
-    ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
     mics.forEach(([mx, my], i) => {
       ctx.fillStyle = css('--accent-2');
       ctx.beginPath(); ctx.arc(X(mx), Y(my), 5, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle = muted;
-      ctx.fillText(i ? 'R mic' : 'L mic', X(mx), Y(my) + 17);
+      say(ctx, { basic: i ? 'right ear' : 'left ear', advanced: i ? 'R mic' : 'L mic' }, X(mx), Y(my) + 18, { align: 'center', color: muted });
     });
-    ctx.textAlign = 'left';
-    ctx.fillStyle = text;
-    if (!P.leslieOn) { ctx.fillStyle = muted; ctx.fillText('bypassed', 8, h - 8); }
+    if (!P.leslieOn) say(ctx, { basic: 'switched off', advanced: 'bypassed' }, 8, h - 8, { color: muted });
+    say(ctx, { basic: 'a horn and a drum,\nturning in a box', advanced: `horn (treble), r ${(100 * rh).toFixed(0)} cm\ndrum (bass), r 15 cm` }, 8, 14, { color: muted });
+    scaleBar(ctx, w - 90, h - 8, 100 / s, 'cm', { want: 60 });
     // the right microphone (the left one mirrors it), and the cabinet, tapped as Space does it
     const [mx, my] = mics[1];
     this.hands.handle({ x: X(mx), y: Y(my), params: ['micDist', 'micSpread'], set: (x, y) => { const right = Math.max(0, x - cx); return { micDist: Math.hypot(right, y - cy) / s, micSpread: (Math.atan2(right, y - cy) * 360) / Math.PI }; } });
@@ -176,6 +158,10 @@ export class OutputView {
     this.cv = canvas;
     this.analyser = null;
     this.focus = null; // [{actual, ideal, color, level}]
+    this.tools = viewTools(canvas, {
+      freq: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } },
+      scope: { label: 'Scope', options: { p3: '3 periods', p1: '1 period' } },
+    }, { hold: true });
   }
   setAnalyser(a) {
     this.analyser = a;
@@ -185,32 +171,20 @@ export class OutputView {
   draw(f8) {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
-    const muted = css('--muted'), grid = css('--grid');
-    const padL = 34, padB = 18, padT = 6, sw = w * 0.66;
-    const fLo = 30, fHi = 12000;
-    const X = (f) => padL + ((sw - padL) * Math.log(f / fLo)) / Math.log(fHi / fLo);
-    const Y = (d) => padT + ((h - padT - padB) * (-10 - d)) / 90;
-    ctx.font = '10px system-ui, sans-serif';
-    ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.textAlign = 'center';
-    for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
-      ctx.beginPath(); ctx.moveTo(X(f), padT); ctx.lineTo(X(f), h - padB); ctx.stroke();
-      ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), h - 5);
-    }
-    ctx.textAlign = 'right';
-    for (let d = -10; d >= -100; d -= 30) {
-      ctx.beginPath(); ctx.moveTo(padL, Y(d)); ctx.lineTo(sw, Y(d)); ctx.stroke();
-      ctx.fillText(`${d}`, padL - 4, Y(d) + 3);
-    }
+    const grid = css('--grid'), sw = Math.round(w * 0.66), fLo = 30, fHi = 12000, adv = viewLevel() === 2;
+    const F = frame(ctx, sw, h, { x: { lo: fLo, hi: fHi, ...(adv && this.tools.freq === 'linear' ? {} : { scale: 'log' }), name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: -100, hi: -10, name: 'level', unit: 'dB of full scale', words: ['quiet', 'loud'] } });
+    const { X, Y, box: { t: padT, b: floor } } = F;
     if (this.focus) {
       for (const m of this.focus) {
         if (m.level <= 0 || m.actual < fLo || m.actual > fHi) continue;
         ctx.strokeStyle = m.color; ctx.globalAlpha = 0.25 + 0.6 * m.level;
-        ctx.beginPath(); ctx.moveTo(X(m.actual), padT); ctx.lineTo(X(m.actual), h - padB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(m.actual), padT); ctx.lineTo(X(m.actual), floor); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     }
     if (this.analyser) {
-      this.analyser.getFloatFrequencyData(this.fft);
+      const held = adv && this.tools.held;
+      if (!held) { this.analyser.getFloatFrequencyData(this.fft); this.analyser.getFloatTimeDomainData(this.td); }
       const fs = this.analyser.context.sampleRate, N = this.fft.length;
       ctx.beginPath();
       let started = false;
@@ -226,29 +200,24 @@ export class OutputView {
       ctx.lineWidth = 1;
 
       // scope: ~3 periods of the 8′ pitch, triggered on a rising zero crossing
-      this.analyser.getFloatTimeDomainData(this.td);
-      const x0 = sw + 14, x1 = w - 4, y0 = padT + 4, y1 = h - padB;
-      ctx.strokeStyle = grid;
-      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
       const per = f8 ? fs / f8 : 200;
-      const span = Math.min(this.td.length / 2, Math.max(64, Math.round(3 * per)));
+      const span = Math.min(this.td.length / 2, Math.max(64, Math.round((adv && this.tools.scope === 'p1' ? 1 : 3) * per)));
       let trig = 0;
       for (let i = 1; i < this.td.length - span; i++) if (this.td[i - 1] < 0 && this.td[i] >= 0) { trig = i; break; }
       let mx = 1e-4;
       for (let i = 0; i < span; i++) mx = Math.max(mx, Math.abs(this.td[trig + i]));
+      const S = frame(ctx, w - sw, h, { left: sw, x: { lo: 0, hi: (1000 * span) / fs, name: 'time', unit: 'ms', words: ['a moment', 'later'] }, y: { lo: -1.1 * mx, hi: 1.1 * mx, name: 'left channel, of full scale', short: 'left channel', words: [null, 'the wave'] } });
+      ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(S.box.l, S.Y(0)); ctx.lineTo(S.box.r, S.Y(0)); ctx.stroke();
       ctx.beginPath();
       for (let i = 0; i < span; i++) {
-        const px = x0 + ((x1 - x0) * i) / (span - 1), py = (y0 + y1) / 2 - (((y1 - y0) / 2) * 0.9 * this.td[trig + i]) / mx;
+        const px = S.X((1000 * i) / fs), py = S.Y(this.td[trig + i]);
         if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
       }
       ctx.strokeStyle = css('--accent-2');
       ctx.stroke();
-      ctx.fillStyle = muted; ctx.textAlign = 'left';
-      ctx.fillText('scope (left channel)', x0 + 4, y0 + 12);
-    } else {
-      ctx.fillStyle = muted; ctx.textAlign = 'center';
-      ctx.fillText('Press a key to see the output', w / 2, h / 2);
-    }
+      S.read();
+    } else say(ctx, { basic: 'press a key', advanced: 'Press a key to see the output' }, w / 2, h / 2, { align: 'center', color: css('--muted') });
+    F.read();
   }
 }
 
@@ -277,7 +246,7 @@ export class ScannerView {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
     this.hands.begin(ctx);
-    const muted = css('--muted'), text = css('--text'), away = css('--accent-2'), back = css('--accent'), grid = css('--grid');
+    const muted = css('--muted'), text = css('--text'), away = css('--accent-2'), back = css('--accent');
     const N = P.sections, on = P.vib !== 'off', set = on ? +P.vib[1] : 0, now = performance.now();
     const at = (phase) => (on ? scannerTap(set, PLATES * (1 - Math.abs(2 * phase - 1)), N) : 0); // the section it hears, by its phase
     const depth = at(0.5), wired = on ? Array.from({ length: PLATES + 1 }, (_, j) => scannerTap(set, j, N)) : [];
@@ -300,9 +269,10 @@ export class ScannerView {
     if (turning) this.path.push([now, tap, this.phase < 0.5]);
     while (this.path.length && now - this.path[0][0] > 500) this.path.shift();
 
-    const x0 = 40, x1 = w - 24, y = Math.max(44, h * 0.3), step = (x1 - x0) / N, X = (k) => x0 + k * step;
-    const coil = Math.min(9, step * 0.32), low = y + Math.min(30, h * 0.13);
-    ctx.font = '11px system-ui, sans-serif';
+    const y = Math.max(44, h * 0.27), low = y + Math.min(30, h * 0.13), under = Math.round(low + 4);
+    // below: where it has been, the latest at the top, across the line's delay
+    const F = frame(ctx, w, h - under, { top: under, x: { lo: 0, hi: (N * P.sectionDelay) / 1000, name: 'delay along the line', unit: 'ms', words: ['at once', 'later'] }, y: { lo: -0.5, hi: 0, name: 'time', unit: 's', words: ['before', 'now'] } });
+    const x0 = F.box.l, x1 = F.box.r, step = (x1 - x0) / N, X = (k) => x0 + k * step, coil = Math.min(9, step * 0.32);
     // the ladder: a coil from each tap to the next, a capacitor from each to earth
     ctx.lineWidth = 1.4;
     for (let k = 0; k <= N; k++) {
@@ -326,25 +296,17 @@ export class ScannerView {
     ctx.lineWidth = 1;
     ctx.strokeStyle = 'rgba(236,230,216,0.3)';
     ctx.beginPath(); ctx.moveTo(X(1), low); ctx.lineTo(x1, low); ctx.stroke();
-    ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText('in', x0 - 8, y + 4);
+    say(ctx, { advanced: 'in' }, x0 - 8, y + 4, { align: 'right', color: muted });
     // how far each setting sweeps: tap one to choose it
-    ctx.textAlign = 'center';
     for (const n of [1, 2, 3]) {
       const x = X(scannerTap(n, PLATES, N)), its = on && +P.vib[1] === n;
       ctx.fillStyle = its ? back : muted;
-      ctx.fillText(`${P.vib[0] === 'C' ? 'C' : 'V'}${n}`, x, y - 22);
+      const label = `${P.vib[0] === 'C' ? 'C' : 'V'}${n}`;
+      say(ctx, { basic: label, advanced: label }, x, y - 22, { align: 'center', color: its ? back : muted });
       ctx.beginPath(); ctx.moveTo(x - 4, y - 17); ctx.lineTo(x + 4, y - 17); ctx.lineTo(x, y - 11); ctx.fill();
       this.hands.choice({ box: [x - 16, y - 36, x + 16, y - 8], params: ['vib'], set: () => ({ vib: `${P.vib[0] === 'C' ? 'C' : 'V'}${n}` }) });
     }
-    // where it has been, the latest at the top
-    const t0 = low + 14, t1 = h - 22;
-    ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.textAlign = 'center';
-    const every = [5, 10, 20].find((q) => q * step >= 44) ?? N;
-    for (let k = 0; k <= N; k += every) {
-      ctx.beginPath(); ctx.moveTo(X(k), t0); ctx.lineTo(X(k), t1); ctx.stroke();
-      ctx.fillText(`${((k * P.sectionDelay) / 1000).toFixed(2)}${k ? '' : ' ms'}`, X(k), h - 7);
-    }
-    const Y = (t) => t0 + ((now - t) / 500) * (t1 - t0);
+    const t0 = F.box.t, t1 = F.box.b, Y = (t) => t0 + ((now - t) / 500) * (t1 - t0);
     ctx.lineWidth = 2;
     for (let i = 1; i < this.path.length; i++) {
       const [ta, a] = this.path[i - 1], [tb, b, out] = this.path[i];
@@ -358,7 +320,8 @@ export class ScannerView {
       ctx.beginPath(); ctx.moveTo(X(tap), y); ctx.lineTo(X(tap), t0); ctx.stroke();
       ctx.fillStyle = this.phase < 0.5 ? away : back;
       ctx.beginPath(); ctx.arc(X(tap), y, 6, 0, 2 * Math.PI); ctx.fill();
-    } else { ctx.fillStyle = text; ctx.fillText('switched off: the signal goes round the line', (x0 + x1) / 2, (t0 + t1) / 2); }
+    } else say(ctx, { basic: 'switched off', advanced: 'switched off: the signal goes round the line' }, (x0 + x1) / 2, (t0 + t1) / 2, { align: 'center' });
+    F.read();
   }
 }
 

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './cavity-instrument.js';
 import { wasmModel, BAND_NAMES } from './cavity-wasm.js';
@@ -111,10 +112,16 @@ animate(() => {
     ctx.fillStyle = css('--accent');
     ctx.beginPath(); ctx.ellipse(x0 + at * d, yPath, Math.max(3, P.bunch * d * 2), 4, 0, 0, 2 * Math.PI); ctx.fill();
   }
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText(quenched ? 'quenched: the niobium is normal-conducting' : `peak field ${(cells?.peak ?? 0).toFixed(2)} × a bunch’s · detuned ${det.toFixed(1)} ¢`, 8, 14);
+  const muted = css('--muted');
+  say(ctx, { basic: quenched ? 'too much field: the metal has warmed, and the ring is lost' : 'the field pushes one way, then the other', advanced: quenched ? 'quenched: the niobium is normal-conducting' : `peak field ${(cells?.peak ?? 0).toFixed(2)} × a bunch’s · detuned ${number(Number(det.toFixed(1)))} ¢` }, 8, 14, { color: quenched ? '#ff5a3c' : muted });
+  if (crossing) say(ctx, { basic: 'the bunch', advanced: 'the bunch' }, Math.max(26, Math.min(w - 26, x0 + at * d)), yPath - 9, { align: 'center', color: css('--accent') });
+  if (h > 120) {
+    scaleBar(ctx, w - 100, h - 8, (P.betag * 11.53) / d, 'cm', { want: 80 }); // a cell is β_g λ/2 long: 11.5 cm at 1.3 GHz
+    say(ctx, { advanced: 'blue: along the beam; amber: against it' }, 8, h - 8, { color: muted });
+  }
 }, $('#cells'));
 
+const passTools = viewTools($('#passband'), { unit: { label: 'Frequency', options: { ratio: 'f / f_π', hz: 'Heard, Hz', mhz: 'Real, MHz' } } });
 // The passband: frequency against the phase advance per cell, ω = ω_c/√(1 + k cos φ), with the
 // modes the cavity has (dot size: how loud each rings now) and the beam's line, where the bunch
 // keeps step with a mode (θ = ωd/v = φ).
@@ -122,11 +129,15 @@ animate(() => {
   const { ctx, w, h } = fit($('#passband'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, N = Math.round(P.cells), k = P.coupling;
-  const padL = 34, padR = 64, padT = 16, padB = 22, W = w - padL - padR, H = h - padT - padB;
   const lo = Math.sqrt((1 - k) / (1 + k)), y0 = lo - 0.15 * (1 - lo), y1 = 1 + 0.12 * (1 - lo);
-  const X = (phi) => padL + (W * phi) / Math.PI, Y = (r) => padT + H * (1 - (r - y0) / (y1 - y0));
+  const adv = viewLevel() === 2, fpi = modes[N - 1]?.f ?? 261.6, unit = adv ? passTools.unit : 'ratio', times = { ratio: 1, hz: fpi, mhz: 1300 }[unit];
+  const side = adv ? 116 : 90;
+  const F = frame(ctx, w - side, h, {
+    x: { lo: 0, hi: Math.PI, ticks: Array.from({ length: N + 1 }, (_, i) => (Math.PI * i) / N), format: (v) => { const q = Math.round((v / Math.PI) * N); return q === 0 ? '0' : q === N ? 'π' : `${q === 1 ? '' : q}π/${N}`; }, name: 'phase advance per cell φ', short: 'φ', words: ['cells together', 'opposed'] },
+    y: { lo: y0 * times, hi: y1 * times, name: unit === 'ratio' ? 'frequency over the π mode’s' : 'frequency', short: unit === 'ratio' ? 'f / f_π' : 'frequency', unit: { ratio: '', hz: 'Hz', mhz: 'MHz' }[unit], digits: unit === 'mhz' ? 0 : unit === 'ratio' ? 3 : null, format: unit === 'hz' ? (v) => v.toFixed(y1 * times - y0 * times < 8 ? 1 : 0) : undefined, words: ['lower', 'higher'] },
+  });
+  const X = F.X, Y = (r) => F.Y(r * times);
   ctx.strokeStyle = css('--grid');
-  ctx.strokeRect(padL, padT, W, H);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
   for (let i = 0; i <= 100; i++) { const phi = (Math.PI * i) / 100, r = Math.sqrt((1 - k) / (1 + k * Math.cos(phi))); if (i) ctx.lineTo(X(phi), Y(r)); else ctx.moveTo(X(phi), Y(r)); }
   ctx.stroke(); ctx.lineWidth = 1;
@@ -148,18 +159,18 @@ animate(() => {
   ctx.globalAlpha = 1;
   // the higher passbands' levels, against the accelerating mode's
   const bands = levels?.bands ?? [];
-  const pi = amps ? amps[N - 1] : 1, bw = (padR - 16) / 6;
+  const pi = amps ? amps[N - 1] : 1;
+  const B = frame(ctx, side, h, { left: w - side, x: { lo: 1.5, hi: 7.5, ticks: [2, 3, 4, 5, 6, 7], format: (v) => String(v), name: 'higher band', short: 'band', words: [null, 'overtones'] }, y: { lo: -60, hi: 0, name: 'level', unit: 'dB' }, lines: false });
+  const padT = B.box.t, H = B.box.b - padT, bw = (B.box.r - B.box.l) / 6;
   for (let b = 1; b < 7; b++) {
-    const v = bands[b] ? Math.max(0, 1 + Math.log10(bands[b] / Math.max(pi, 1e-6)) / 3) : 0, x = w - padR + 10 + (b - 1) * bw;
+    const v = bands[b] ? Math.max(0, 1 + Math.log10(bands[b] / Math.max(pi, 1e-6)) / 3) : 0, x = B.box.l + (b - 1) * bw + 1;
     ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.8;
     ctx.fillRect(x, padT + H * (1 - Math.min(1, v)), bw - 2, H * Math.min(1, v));
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText('f / f_π', 2, padT + 8);
-  ctx.fillText('0', padL - 3, h - 6); ctx.fillText('π', padL + W - 4, h - 6);
-  ctx.fillText('phase advance per cell', padL + W / 2 - 50, h - 6);
-  ctx.fillText('HOMs', w - padR + 14, h - 6);
+  const thB = Math.PI * (P.betag / P.beta), at = Math.abs((((thB + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
+  say(ctx, { basic: 'the beam’s own pace', advanced: `beam line, v = ${number(Number(P.beta.toPrecision(3)))} c` }, X(at) - 8, F.box.b - 8, { align: 'right', color: css('--accent-2') });
+  F.read(({ x, y }) => `φ = ${(x / Math.PI).toFixed(2)} π · ${unit === 'ratio' ? y.toFixed(4) : `${y.toFixed(1)} ${unit === 'hz' ? 'Hz' : 'MHz'}`}`);
 }, $('#passband'));
 
 update();

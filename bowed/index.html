@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="String on the wheel">
-          <div class="card-head"><h2>The string on the wheel, <b id="focus-name">C4</b></h2><span class="muted" id="motion-read"></span></div>
+          <div class="card-head"><h2>The string on the wheel, <b id="focus-name">C4</b></h2><span class="plain-line">slowed down</span><span class="muted" id="motion-read"></span></div>
           <canvas id="string"></canvas>
           <div class="caption">The string’s shape, rebuilt from its travelling waves and sampled stroboscopically (each frame 1/48 of a period later). In Helmholtz motion it is two straight lines meeting at a corner that runs round the dashed parabolas once per period: it sticks to the wheel while the corner is on the far side and slips while the corner passes between wheel and bridge. Drag the wheel’s ring to bow the string elsewhere.</div>
           <div class="details">
@@ -67,14 +67,14 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Schelleng diagram</h2><span class="muted" id="force-read"></span></div>
+          <div class="card-head"><h2>Schelleng diagram</h2><span class="plain-line">how hard to press</span><span class="muted" id="force-read"></span></div>
           <canvas id="schelleng"></canvas>
           <div class="caption">Helmholtz motion needs F<sub>min</sub> &lt; F &lt; F<sub>max</sub>. The two lines are Schelleng’s estimate, F<sub>max</sub> ∝ v<sub>B</sub>/β and F<sub>min</sub> ∝ v<sub>B</sub>/β², not limits measured on this string, which differ somewhat. The dot is this key now: its force (press harder, use aftertouch or ↑↓) and the wheel position. Its colour is what the string is actually doing. The dashed line is the hand: at this Key pressure, the force it presses with at each place. Both follow the wheels’ speed. Drag the dot’s ring to change force and place.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-perform>
-          <div class="card-head"><h2>Velocity of the string under the wheel</h2><span class="muted">stick and slip</span></div>
+          <div class="card-head"><h2>Velocity of the string under the wheel</h2><span class="plain-line">stick and slip</span><span class="muted">stick and slip</span></div>
           <canvas id="bowv"></canvas>
           <div class="caption">Stuck, the string’s surface moves with the wheel (v<sub>B</sub>, upper line); once per period it slips back at −v<sub>B</sub>(1 − β)/β (lower line) for a fraction β of the period. Extra dips are extra slips: surface sound below F<sub>min</sub>, chaos above F<sub>max</sub>.</div>
         </div>
@@ -91,7 +91,7 @@
       </div>
       <div class="row">
         <div class="card" data-view="Attack map">
-          <div class="card-head"><h2>Attack map for <b id="attack-name">C4</b></h2><span class="muted" id="attack-read"></span></div>
+          <div class="card-head"><h2>Attack map for <b id="attack-name">C4</b></h2><span class="plain-line">how to press for a clean start</span><span class="muted" id="attack-read"></span></div>
           <canvas id="attack"></canvas>
           <div class="caption">How long the string takes to settle into Helmholtz motion after the key goes down, simulated here for every key travel time and final force (a Guettler diagram for a wheel that is already turning). Light: a clean start within a few periods; dark: prolonged slipping or chaos. The ring is where this key’s touch lands. Drag it.</div>
         </div>

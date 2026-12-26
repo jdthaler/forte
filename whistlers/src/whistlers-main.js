@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './whistlers-instrument.js';
@@ -104,11 +105,14 @@ animate(() => {
     ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1;
   }
   // every C's line, and the played one
-  ctx.font = '10px system-ui, sans-serif';
+  let labelled = Infinity;
   for (const c of cs) {
     if (c.L > Lf * 1.06) continue;
     ctx.strokeStyle = css('--grid'); path(c.L); ctx.stroke();
-    ctx.fillStyle = css('--muted'); ctx.fillText(noteName(c.key), X(c.L, 0) + 2, cy - 3);
+    const room = Math.abs(labelled - X(c.L, 0));
+    if (room < (viewLevel() === 2 ? 58 : 20)) continue; // too close to the last one
+    labelled = X(c.L, 0);
+    say(ctx, { basic: noteName(c.key), advanced: `${noteName(c.key)}, L ${c.L.toFixed(1)}` }, labelled + 2, cy - 4, { color: css('--muted') });
   }
   ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; path(Lf); ctx.stroke(); ctx.lineWidth = 1;
   // the Earth
@@ -121,11 +125,15 @@ animate(() => {
   ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(...south, 2.5, 0, 2 * Math.PI); ctx.fill();
   const rx = hops(P) === 1 ? north : south;
   ctx.strokeStyle = css('--accent'); ctx.beginPath(); ctx.arc(...rx, 4, 0, 2 * Math.PI); ctx.stroke();
+  say(ctx, { basic: 'Earth', advanced: 'Earth' }, cx, cy + 4, { align: 'center', color: css('--muted') });
+  say(ctx, { basic: 'lightning', advanced: 'stroke' }, cx - 0.55 * s, south[1] + 16, { align: 'center', color: css('--accent-2') });
+  say(ctx, { basic: 'you listen here', advanced: 'receiver' }, cx - 0.55 * s, rx[1] + (rx === north ? -9 : 30), { align: rx === north && s > 40 ? 'center' : 'left', color: css('--accent') });
+  scaleBar(ctx, w - 110, h - 10, 1 / s, 'Earth radii', { want: 90 });
   if (st && Math.abs(st.L - Lf) < 1e-6 * Lf) {
     const T = st.clock + (now - st.at) / 1000;
     const flash = (now - st.at) / 1000;
     if (!st.travel) { // the stroke was before the key: the whistler is heard as it arrives
-      if (flash < 6) { ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = Math.min(1, 6 - flash); ctx.fillText(`lightning struck ${fmtT(T)} ago`, 4, h - 6); ctx.globalAlpha = 1; }
+      if (flash < 6) { ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = Math.min(1, 6 - flash); say(ctx, { basic: 'lightning struck, before the key', advanced: `lightning struck ${fmtT(T)} ago` }, 4, h - 6, { color: css('--accent-2') }); ctx.globalAlpha = 1; }
     } else if (flash < 0.25) {
       ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2; ctx.globalAlpha = 1 - flash / 0.25;
       ctx.beginPath(); ctx.moveTo(south[0] - 6, south[1] + 10); ctx.lineTo(south[0] + 2, south[1] + 3); ctx.lineTo(south[0] - 3, south[1] + 1); ctx.lineTo(...south); ctx.stroke();
@@ -161,6 +169,7 @@ animate(() => {
 }, $('#field'));
 
 // Frequency against arrival time: the first hop and its echoes, Eckersley's law, the nose.
+const dispersionTools = viewTools($('#dispersion'), { scale: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#dispersion'));
   ctx.clearRect(0, 0, w, h);
@@ -171,13 +180,13 @@ animate(() => {
   const tAt = (f) => model.delay(line.L, P, f);
   // the first hop down four octaves, and the first echo's nose if there is one
   const tMax = Math.max(h0 * tAt(fn / 16), shown.length > 1 ? 1.4 * shown[1] * line.nose.tau : 0);
-  const padL = 44, padB = 18, padT = 8, padR = 8, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
-  const X = (t) => padL + (W * t) / tMax, Y = (f) => padT + H * (1 - Math.log(f / fLo) / Math.log(fTop / fLo));
-  ctx.strokeStyle = css('--grid'); ctx.strokeRect(padL, padT, W, H);
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  for (const f of [fn / 16, fn / 4, fn]) ctx.fillText(fmtF(f), padL - 3, Y(f) + 3);
-  ctx.textAlign = 'left';
-  ctx.fillText('0', padL, h - 4); ctx.textAlign = 'right'; ctx.fillText(fmtT(tMax), padL + W, h - 4); ctx.textAlign = 'left';
+  const linear = viewLevel() === 2 && dispersionTools.scale === 'linear';
+  const F = frame(ctx, w, h, {
+    x: { lo: 0, hi: tMax, name: 'time after the stroke', short: 'time', unit: 's', words: ['lightning', 'later'] },
+    y: { lo: linear ? 0 : fLo, hi: fTop, scale: linear ? 'linear' : 'log', name: 'frequency', unit: 'Hz', words: ['low', 'high'] },
+  });
+  const { X, Y } = F, { l: padL, t: padT } = F.box, W = F.box.r - padL, H = F.box.b - padT;
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, W, H); ctx.clip();
   // the duct's cutoff
   ctx.strokeStyle = css('--accent-2'); ctx.setLineDash([2, 3]);
   ctx.beginPath(); ctx.moveTo(padL, Y(K.DUCT_CUTOFF * line.fce)); ctx.lineTo(padL + W, Y(K.DUCT_CUTOFF * line.fce)); ctx.stroke();
@@ -185,7 +194,6 @@ animate(() => {
   const st = strokes.get(focus);
   if (st && !st.travel && Math.abs(st.L - line.L) < 1e-6 * line.L) {
     ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(X(st.clock), padT); ctx.lineTo(X(st.clock), padT + H); ctx.stroke();
-    ctx.fillStyle = css('--muted'); ctx.fillText('key', X(st.clock) + 3, padT + 10);
   }
   ctx.setLineDash([]);
   // Eckersley's law, through the lowest frequency
@@ -206,7 +214,12 @@ animate(() => {
   });
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
   ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(h0 * line.nose.tau), Y(fn), 3, 0, 2 * Math.PI); ctx.fill();
-  ctx.fillStyle = css('--muted'); ctx.fillText(`nose ${fmtF(fn)} at ${fmtT(h0 * line.nose.tau)} · D = ${D.toFixed(0)} √s`, padL + 6, padT + H - 6);
+  ctx.restore();
+  say(ctx, { basic: 'the first to arrive', advanced: `nose, ${fmtF(fn)} at ${fmtT(h0 * line.nose.tau)}` }, X(h0 * line.nose.tau) + 8, Y(fn) + 5);
+  say(ctx, { basic: 'then the pitch falls: a whistle', advanced: `dashed: Eckersley’s t = D/√f, D = ${D.toFixed(0)} √s` }, padL + W - 4, padT + H * 0.62, { align: 'right', color: css('--muted') });
+  say(ctx, { advanced: `the duct passes no more, ${number(K.DUCT_CUTOFF)} f_ce` }, padL + W - 4, Y(K.DUCT_CUTOFF * line.fce) - 4, { align: 'right', color: css('--accent-2') });
+  if (st && !st.travel && Math.abs(st.L - line.L) < 1e-6 * line.L) say(ctx, { basic: 'your key', advanced: 'the key' }, X(st.clock) + 3, padT + 11, { color: css('--muted') });
+  F.read();
 }, $('#dispersion'));
 
 // The equatorial density against L, with the keys' lines along the top.
@@ -217,14 +230,11 @@ animate(() => {
   densityHands.begin(ctx);
   if (!line) return;
   const P = shell.P, L0 = 2, L1 = 30, n0 = 0.1, n1 = 1e4;
-  const padL = 40, padB = 18, padT = 18, padR = 8, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
-  const X = (L) => padL + (W * Math.log(L / L0)) / Math.log(L1 / L0), Y = (n) => padT + H * (1 - Math.log(n / n0) / Math.log(n1 / n0));
-  ctx.strokeStyle = css('--grid'); ctx.strokeRect(padL, padT, W, H);
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  for (const n of [0.1, 1, 10, 100, 1000, 10000]) ctx.fillText(n >= 1 ? `${n}` : '0.1', padL - 3, Y(n) + 3);
-  ctx.textAlign = 'center';
-  for (const L of [2, 3, 4, 6, 8, 10, 15, 20, 30]) ctx.fillText(`${L}`, X(L), h - 4);
-  ctx.textAlign = 'left';
+  const F = frame(ctx, w, h, {
+    x: { lo: L0, hi: L1, scale: 'log', ticks: [2, 3, 4, 6, 8, 10, 15, 20, 30], name: 'distance on the equator L', short: 'L', unit: 'Earth radii', words: ['near the Earth', 'far'] },
+    y: { lo: n0, hi: n1, scale: 'log', name: 'electron density', unit: 'cm⁻³', words: ['thin', 'dense'] },
+  });
+  const { X, Y } = F, { t: padT } = F.box, H = F.box.b - padT;
   ctx.strokeStyle = css('--accent-2'); ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(X(P.plasmapause), padT); ctx.lineTo(X(P.plasmapause), padT + H); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
@@ -234,12 +244,14 @@ animate(() => {
   }
   ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--muted');
-  for (const c of cs) { ctx.fillRect(X(c.L) - 0.5, padT - 6, 1, 6); ctx.fillText(noteName(c.key), X(c.L) - 6, padT - 8); }
+  if (F.lv) for (const c of cs) { if (c.L > L1) continue; ctx.fillRect(X(c.L) - 0.5, padT, 1, 6); say(ctx, { basic: noteName(c.key), advanced: noteName(c.key) }, X(c.L), padT + 17, { align: 'center', color: css('--muted') }); }
   densityHands.handle({ x: X(P.plasmapause), y: Y(model.density(P.plasmapause, P.plasmapause, P.density)), params: ['plasmapause', 'density'], set: (x, y) => {
-    const L = Math.max(2.5, Math.min(9, L0 * (L1 / L0) ** ((x - padL) / W)));
-    return { plasmapause: L, density: (n0 * (n1 / n0) ** (1 - (y - padT) / H)) / model.density(L, L, 1) };
+    const L = Math.max(2.5, Math.min(9, F.unX(x)));
+    return { plasmapause: L, density: F.unY(y) / model.density(L, L, 1) };
   } });
   ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(line.L), Y(Math.min(n1, Math.max(n0, line.neq))), 3.5, 0, 2 * Math.PI); ctx.fill();
+  say(ctx, { basic: 'this key', advanced: `${number(Number(line.neq.toPrecision(2)))} cm⁻³ at L ${line.L.toFixed(1)}` }, X(line.L) + 7, Y(Math.min(n1, Math.max(n0, line.neq))) - 7);
+  F.read();
 }, $('#density'));
 
 update();

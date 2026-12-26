@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 
 const element = () => ({ style: {}, classList: { add() {}, contains: () => false }, setAttribute() {}, append() {}, replaceChildren() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 80, height: 20 }) });
-globalThis.document = { body: element(), createElement: element, documentElement: {} };
+globalThis.document = { body: element(), createElement: element, documentElement: { dataset: {} } };
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '#fff' });
 globalThis.innerWidth = 1000;
 const { tidy, distance, take, say, handles } = await import('../shared/handles.js');

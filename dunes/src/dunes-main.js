@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './dunes-instrument.js';
@@ -137,6 +138,11 @@ animate((t) => {
     }
     ctx.globalAlpha = 1;
   }
+  const [mx, my] = face(0.45), len = Math.hypot(run, run * SLOPE), deg = `${((Math.atan(SLOPE) * 180) / Math.PI).toFixed(0)}°`;
+  say(ctx, { basic: s ? 'sand sliding down,\nall in step: the song' : 'play a key: the sand slides', advanced: s ? `avalanche at ${U.toFixed(2)} m/s` : `slip face at ${deg}, the angle of repose` }, mx + 12 + depth, my - depth - 8);
+  say(ctx, { basic: 'the wind built this side', advanced: 'windward side' }, 10, floor - 8, { color: css('--muted') });
+  if (layer()) say(ctx, { basic: 'firmer sand: the sound bounces above it', advanced: 'firmer sand; the layer is drawn deeper than to scale' }, crestX, floor - 8, { align: 'right', color: css('--muted') });
+  else scaleBar(ctx, 12, 26, 6 / len, 'm', { want: 90 });
 }, $('#face'));
 
 // The grains in step: each patch on the circle by its phase, turned so that their mean points up.
@@ -160,24 +166,31 @@ animate(() => {
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - R * r); ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 2 * Math.PI); ctx.fill();
+  if (s && ph.length) {
+    say(ctx, { basic: 'each dot is a patch of grains', advanced: `${ph.length} patches, each at its phase φ` }, 6, 14, { color: css('--muted') });
+    say(ctx, { basic: R > 0.8 ? 'all moving together' : R > 0.3 ? 'falling into step' : 'each on its own', advanced: `R = |⟨e^iφ⟩| = ${R.toFixed(2)}` }, cx + 8, cy - Math.max(14, R * r * 0.5), { color: css('--accent-2') });
+  }
   $('#sync-read').textContent = layer() ? 'the layer’s theory: no step to fall into' : s ? `R ${R.toFixed(2)} · coupling ${s.drive.toFixed(2)} × the threshold` : '';
 }, $('#circle'));
 
 // Falling into step: R and the coupling over its threshold, the last six seconds.
+const orderTools = viewTools($('#order'), { span: { label: 'Time', options: { 2: '2 s', 6: '6 s' }, value: '6' } });
 animate(() => {
   const cv = $('#order');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
-  const now = performance.now() / 1000, x0 = 30, x1 = w - 6, y0 = 6, y1 = h - 16;
+  const now = performance.now() / 1000, span = viewLevel() === 2 ? Number(orderTools.span) : 6;
   const top = Math.max(2, ...history.map(([, , k]) => Math.min(6, k)));
-  const X = (tt) => x1 - ((now - tt) / 6) * (x1 - x0), Yr = (v) => y1 - v * (y1 - y0), Yk = (k) => y1 - (Math.min(k, top) / top) * (y1 - y0);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right';
-  for (const v of [0, 0.5, 1]) { ctx.beginPath(); ctx.moveTo(x0, Yr(v)); ctx.lineTo(x1, Yr(v)); ctx.stroke(); ctx.fillText(v.toFixed(1), x0 - 4, Yr(v) + 3); }
-  ctx.textAlign = 'left';
+  const F = frame(ctx, w, h, {
+    x: { lo: -span, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] },
+    y: { lo: 0, hi: 1, ticks: [0, 0.5, 1], name: 'order R (filled)', words: ['each on its own', 'in step'] },
+    y2: { lo: 0, hi: top, name: 'coupling, × the threshold (line)', short: 'coupling' },
+  });
+  const { l: x0, r: x1, b: y1 } = F.box, X = (tt) => Math.max(x0, F.X(tt - now)), Yr = F.Y, Yk = (k) => F.Y2(Math.min(k, top));
   if (layer()) { $('#order-read').textContent = 'the layer’s theory has no threshold'; return; }
   ctx.setLineDash([4, 4]); ctx.strokeStyle = css('--accent-2'); ctx.beginPath(); ctx.moveTo(x0, Yk(1)); ctx.lineTo(x1, Yk(1)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = css('--accent-2'); ctx.fillText('threshold', x0 + 3, Yk(1) - 3);
+  say(ctx, { basic: 'sings above here', advanced: 'threshold' }, x0 + 5, Yk(1) - 4, { color: css('--accent-2') });
   if (history.length > 1) {
     ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.moveTo(X(history[0][0]), y1);
     for (const [tt, R] of history) ctx.lineTo(X(tt), Yr(R));
@@ -186,7 +199,7 @@ animate(() => {
     history.forEach(([tt, , k], i) => { if (i) ctx.lineTo(X(tt), Yk(k)); else ctx.moveTo(X(tt), Yk(k)); });
     ctx.stroke(); ctx.lineWidth = 1;
   }
-  ctx.fillStyle = css('--muted'); ctx.fillText('R', x0 + 3, y0 + 9);
+  F.read();
   const s = live();
   $('#order-read').textContent = s ? `${s.U.toFixed(2)} m/s; sings above ${s.onset.toFixed(2)} m/s` : `sings above ${model.onsetSpeed(shell.P.sorting, shell.P.damp).toFixed(2)} m/s`;
 }, $('#order'));
@@ -199,11 +212,13 @@ animate(() => {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   lawHands.begin(ctx);
-  const P = shell.P, L = layer(), padL = 46, padB = 18, x0 = padL, x1 = w - 8, y0 = 6, y1 = h - padB;
-  const fLo = 25, fHi = 4500, X = (f) => x0 + (Math.log(f / fLo) / Math.log(fHi / fLo)) * (x1 - x0);
+  const P = shell.P, L = layer(), fLo = 25, fHi = 4500;
   const [vLo, vHi] = L ? [0.02, 8] : [5e-8, 4e-3]; // m: layer depth, or grain diameter
-  const Y = (v) => y1 - (Math.log(v / vLo) / Math.log(vHi / vLo)) * (y1 - y0);
-  ctx.font = '10px system-ui, sans-serif';
+  const F = frame(ctx, w, h, {
+    x: { lo: fLo, hi: fHi, scale: 'log', name: 'pitch', unit: 'Hz', words: ['low notes', 'high notes'] },
+    y: { lo: vLo, hi: vHi, scale: 'log', ticks: L ? [0.03, 0.1, 0.3, 1, 3] : [1e-7, 1e-6, 1e-5, 1e-4, 1e-3], name: L ? 'depth of the dry layer' : 'grain diameter', unit: 'm', words: L ? ['thin layer', 'deep layer'] : ['fine grains', 'coarse grains'] },
+  });
+  const { X, Y } = F, { l: x0, r: x1 } = F.box;
   if (!L) {
     // the sand classes, by size
     const edges = [vLo, ...model.WENTWORTH];
@@ -212,14 +227,9 @@ animate(() => {
       if (b <= a) continue;
       ctx.fillStyle = css('--accent'); ctx.globalAlpha = i === 0 ? 0.03 : 0.04 + 0.025 * (i % 2);
       ctx.fillRect(x0, Y(b), x1 - x0, Y(a) - Y(b)); ctx.globalAlpha = 1;
-      if (Y(a) - Y(b) > 11) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(CLASSES[i], x1 - 4, (Y(a) + Y(b)) / 2 + 3); }
+      if (Y(a) - Y(b) > 11) say(ctx, { basic: CLASSES[i], advanced: CLASSES[i] }, x1 - 4, (Y(a) + Y(b)) / 2 + 3, { align: 'right', color: css('--muted') });
     }
   }
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const f of [30, 100, 300, 1000, 3000]) { ctx.beginPath(); ctx.moveTo(X(f), y0); ctx.lineTo(X(f), y1); ctx.stroke(); ctx.fillText(f >= 1000 ? `${f / 1000} kHz` : `${f} Hz`, X(f), y1 + 12); }
-  ctx.textAlign = 'right';
-  const ticks = L ? [0.03, 0.1, 0.3, 1, 3] : [1e-7, 1e-6, 1e-5, 1e-4, 1e-3];
-  for (const v of ticks) { ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke(); ctx.fillText(L ? fmtM(v) : fmtD(v), x0 - 4, Y(v) + 3); }
   // the law
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
   for (let i = 0; i <= 80; i++) { const f = fLo * (fHi / fLo) ** (i / 80), v = L ? model.layerDepth(f) : model.grainDiameter(f); if (i) ctx.lineTo(X(f), Y(v)); else ctx.moveTo(X(f), Y(v)); }
@@ -232,11 +242,12 @@ animate(() => {
     if (p.dv) { ctx.moveTo(X(p.f), Y(p.v - p.dv)); ctx.lineTo(X(p.f), Y(p.v + p.dv)); }
     ctx.stroke(); ctx.beginPath(); ctx.arc(X(p.f), Y(p.v), 3, 0, 2 * Math.PI); ctx.fill();
   }
-  ctx.textAlign = 'left';
-  if (w > 260) ctx.fillText(L ? VRIEND.name : 'four singing dunes (Douady 2006)', X(140), Y(L ? VRIEND.H : 250e-6) + (L ? -6 : 4));
+  if (w > 260) say(ctx, { basic: L ? 'a real dune' : w > 420 ? 'four real singing dunes' : 'four real dunes', advanced: L ? VRIEND.name : w > 420 ? 'four singing dunes (Douady 2006)' : 'Douady 2006' }, X(140), Y(L ? VRIEND.H : 250e-6) + (L ? -6 : 4), { color: css('--accent-2') });
   // the key just played
   const f = tunedFreq(P, focus), v = L ? model.layerDepth(f) : model.grainDiameter(f);
   ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(f), Y(Math.min(vHi, Math.max(vLo, v))), 5, 0, 2 * Math.PI); ctx.fill();
+  say(ctx, { basic: 'this key' }, X(f) - 9, Y(Math.min(vHi, Math.max(vLo, v))) + 14, { align: 'right' });
+  F.read(({ x, y }) => `${fmtHz(x)} · ${L ? fmtM(y) : fmtD(y)}`);
   // every key's place on the line, to press
   for (let key = KEY_LO; key <= KEY_HI; key++) { const g = tunedFreq(P, key); lawHands.note({ x: X(g), y: Y(L ? model.layerDepth(g) : model.grainDiameter(g)), key }); }
 }, $('#law'));

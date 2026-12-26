@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './gamelan-instrument.js';
 import { wasmModel } from './gamelan-wasm.js';
@@ -94,7 +95,7 @@ animate(() => {
       }
       ctx.globalAlpha = 1;
       const px = Math.min(12, cw / 4);
-      if (px >= 8) { ctx.font = `${Math.round(px)}px system-ui, sans-serif`; ctx.fillStyle = css('--muted'); ctx.fillText(noteName(key), cx, rowH * (r + 1) - px); }
+      if (px >= 8) say(ctx, { basic: noteName(key), advanced: DEGREE(key) && cw > 110 ? `${noteName(key)} · ${DEGREE(key)}` : noteName(key) }, cx, rowH * (r + 1) - px, { align: 'center', color: css('--muted'), size: Math.round(px) });
     });
   });
   const reg = model.register(focus, P.instrument);
@@ -103,11 +104,12 @@ animate(() => {
 
 // The ombak: the two partners' notes as arrows turning against each other at the beat, their sum
 // (what you hear) growing and shrinking, and the struck key's level over the last three seconds.
+const ombakTools = viewTools($('#ombak'), { span: { label: 'Time', options: { s1: '1 s', s3: '3 s' }, value: 's3' }, range: { label: 'Range', options: { d30: '30 dB', d60: '60 dB' }, value: 'd60' } });
 animate(() => {
   const { ctx, w, h } = fit($('#ombak'));
   ctx.clearRect(0, 0, w, h);
   if (w < 40 || h < 30) return;
-  const now = performance.now(), t = (now - struck) / 1000, R = Math.min(h / 2 - 8, w / 4 - 8), cx = R + 10, cy = h / 2;
+  const now = performance.now(), t = (now - struck) / 1000, R = Math.min(h / 2 - 14, w / 4 - 8), cx = R + 10, cy = h / 2 - 6;
   const fam = model.register(focus, shell.P.instrument).family, paired = shell.P.ombak > 0 && fam !== 'gong' && beat > 0;
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
   if (R > 8) {
@@ -122,38 +124,46 @@ animate(() => {
     arrow(Math.PI / 2, paired ? R * Math.abs(Math.cos(ph)) : R, css('--text'));
   }
   // the level trace
-  const x0 = 2 * R + 24, X = (tm) => x0 + ((w - x0 - 6) * (tm - (now - 3000))) / 3000, lo = -60, Y = (db) => 6 + ((h - 12) * -Math.max(lo, Math.min(0, db))) / -lo;
-  ctx.strokeStyle = css('--grid'); for (let db = lo; db <= 0; db += 20) { ctx.beginPath(); ctx.moveTo(x0, Y(db)); ctx.lineTo(w, Y(db)); ctx.stroke(); }
+  say(ctx, { basic: paired ? 'in step, out of step' : null, advanced: paired ? 'phasors, at half the beat' : null }, cx, h - 2, { align: 'center', color: css('--muted') });
+  const adv = viewLevel() === 2, secs = adv ? +ombakTools.span.slice(1) : 3, lo = adv ? -ombakTools.range.slice(1) : -60, left = Math.round(2 * R + 16);
+  const F = frame(ctx, w - left, h, { left, x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo, hi: 0, name: 'level', unit: 'dB', words: ['quiet', 'loud'] } });
+  const { l, r, t: ceil, b: floor } = F.box, X = (tm) => F.X((tm - now) / 1000), Y = (db) => F.Y(Math.max(lo, Math.min(0, db)));
+  ctx.save(); ctx.beginPath(); ctx.rect(l, ceil - 1, r - l, floor - ceil + 2); ctx.clip();
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
   trace.forEach(([tm, a], i) => { const x = X(tm), y = Y(20 * Math.log10(Math.max(a, 1e-9))); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
-  ctx.stroke(); ctx.lineWidth = 1;
+  ctx.stroke(); ctx.lineWidth = 1; ctx.restore();
+  F.read();
   $('#ombak-read').textContent = paired ? `${noteName(focus)} · ${partners[0].toFixed(1)} and ${partners[1].toFixed(1)} Hz · beats ${beat.toFixed(1)} Hz (${(1200 * Math.log2(partners[1] / partners[0])).toFixed(1)} ¢ apart)` : fam === 'gong' ? 'gongs hang alone: their own ombak is in the spectrogram' : 'one instrument: no pair';
 }, $('#ombak'));
 
 // The modes' shapes and where the mallet lands: a bar's first bending modes along it (and its
 // first torsion), or a gong's modes from above, their nodal lines.
+const shapeTools = viewTools($('#shapes'), { as: { label: 'Tones as', options: { ratio: 'Ratio', hz: 'Hz' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#shapes'));
   ctx.clearRect(0, 0, w, h);
   shapeHands.begin(ctx);
   const P = shell.P, d = model.design(focus, P, P.velocity);
   if (w < 40 || h < 30) return;
-  ctx.font = '10px system-ui, sans-serif';
+  const tone = (m) => (shapeTools.as === 'hz' ? `${number(m.f, 1)} Hz` : `${(m.f / d.f1).toFixed(2)} ×`), quiet = { color: css('--muted') };
   if (d.bar) {
     const x0 = 16, x1 = w - 16, show = [['bend', 1], ['bend', 2], ['bend', 3], ['torsion', 1]];
     // the cords (a saron's pegs), at the note's own nodes, 22.4 % from each end
     ctx.strokeStyle = css('--bamboo'); ctx.globalAlpha = 0.5; for (const u of [0.2242, 0.7758]) { const x = x0 + u * (x1 - x0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
     ctx.globalAlpha = 1;
     show.forEach(([kind, n], r) => {
-      const yc = ((r + 0.5) * h) / show.length, A = h / (show.length * 3);
+      const yc = 16 + ((r + 0.5) * (h - 16)) / show.length, A = (h - 16) / (show.length * 3);
       ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
       ctx.strokeStyle = kind === 'bend' ? css('--accent') : css('--accent-2'); ctx.lineWidth = 2; ctx.beginPath();
       for (let i = 0; i <= 120; i++) { const u = i / 120, s = kind === 'bend' ? model.bendShape(n - 1, u) / 2 : Math.cos(n * Math.PI * u); const X = x0 + u * (x1 - x0), Y = yc - A * s; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
       ctx.stroke(); ctx.lineWidth = 1;
       const m = d.modes.find((x) => x.kind === kind && x.order === n);
-      ctx.fillStyle = css('--muted'); if (m && yc - A - 3 > 8) ctx.fillText(`${kind === 'bend' ? 'bending' : 'twisting'} ${n} · ${(m.f / d.f1).toFixed(2)} × the note`, x0, yc - A - 3);
+      if (m && yc - A - 3 > 6) say(ctx, { basic: kind !== 'bend' ? 'twisting' : ['bending: the note', 'bending: a higher tone', 'bending: higher still'][n - 1], advanced: `${kind === 'bend' ? 'bending' : 'twisting'} ${n} · ${tone(m)}` }, x0, yc - A - 3, quiet);
     });
     const xs = x0 + (0.5 + 0.5 * P.along) * (x1 - x0);
+    scaleBar(ctx, x1 - 80, h - 6, (100 * d.bar.L) / (x1 - x0), 'cm', { want: 70 });
+    say(ctx, { basic: 'the mallet', advanced: 'mallet' }, xs + 6, 11, { color: css('--text') });
+    say(ctx, { basic: 'cord', advanced: 'cord' }, x0 + 0.7758 * (x1 - x0) + 5, 11, quiet);
     ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(xs, 0); ctx.lineTo(xs, h); ctx.stroke(); ctx.setLineDash([]);
     shapeHands.handle({ x: xs, y: h / 2, params: ['along'], cursor: 'ew-resize', set: (x) => ({ along: (2 * (x - x0)) / (x1 - x0) - 1 }) });
   } else {
@@ -170,7 +180,7 @@ animate(() => {
       ctx.fillStyle = css('--boss'); ctx.beginPath(); ctx.arc(cx, cy, R * 0.22, 0, 2 * Math.PI); ctx.fill();
       if (i) { ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(cx + R * P.gongStrike * 0.95, cy, 3, 0, 2 * Math.PI); ctx.fill(); }
       else shapeHands.handle({ x: cx + R * P.gongStrike * 0.95, y: cy, params: ['gongStrike'], cursor: 'ew-resize', set: (x) => ({ gongStrike: (x - cx) / (R * 0.95) }) });
-      ctx.fillStyle = css('--muted'); ctx.fillText(`${modeName(m)} · ${(m.f / d.f1).toFixed(2)}`, cx, cy - R - 3);
+      say(ctx, { basic: i ? (m.kind === 'round' ? 'a round tone' : 'a split tone') : 'the note', advanced: `${modeName(m)} · ${tone(m)}` }, cx, cy - R - 5, { align: 'center', ...quiet });
     });
     ctx.textAlign = 'left';
   }

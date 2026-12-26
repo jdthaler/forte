@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './chladni-instrument.js';
 import { FIGURES } from './chladni-params.js';
@@ -144,6 +145,8 @@ animate((t) => {
   if (t - infoT > 250 && visible($('#info'))) { infoT = t; info(); }
 });
 
+const plateTools = viewTools($('#plate'), { sand: { label: 'Sand', options: { on: 'On', off: 'Off' } } });
+const figureTools = viewTools($('#figures'), { pitch: { label: 'Pitch', options: { ratio: '× the lowest', hz: 'Hz' } } });
 // The plate from above: the metal, shaded where it moves, the sand, the clamp, the bow and the
 // fingers.
 function drawPlate() {
@@ -174,7 +177,7 @@ function drawPlate() {
   const s = plateSand(focus);
   ctx.fillStyle = '#fbf6ea';
   const r = Math.max(1, S / 300);
-  for (let i = 0; i < GRAINS; i++) ctx.fillRect(X(s[2 * i]) - r / 2, Y(s[2 * i + 1]) - r / 2, r, r);
+  if (viewLevel() < 2 || plateTools.sand === 'on') for (let i = 0; i < GRAINS; i++) ctx.fillRect(X(s[2 * i]) - r / 2, Y(s[2 * i + 1]) - r / 2, r, r);
   ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.strokeRect(x0, y0, S, S);
   // the clamp
   if (Number(P.hold) === 0) {
@@ -197,6 +200,14 @@ function drawPlate() {
     for (const [fx, fy] of sp.fingers) { ctx.beginPath(); ctx.arc(X(fx), Y(fy), Math.max(4, 0.035 * S), 0, TAU); ctx.fill(); ctx.stroke(); }
     ctx.lineWidth = 1;
   }
+  const [ox, oy] = bx === 1 ? [X(1) + 14, Y(by)] : [X(bx), Y(1) - 14];
+  say(ctx, { basic: 'the bow', advanced: 'bow' }, ox + (bx === 1 ? 0 : 0.1 * S), oy + 4);
+  if (x0 > 60) say(ctx, { basic: 'sand gathers where\nthe plate is still' }, 6, y0 + 14, { color: css('--muted') });
+  if (viewLevel() === 2) {
+    scaleBar(ctx, 8, h - 10, (kp.side * 100) / S, 'cm', { want: 60 });
+    if (x0 > 100) colourKey(ctx, 8, y0 + 4, { at: (u) => `color-mix(in srgb, ${PLATE_COLOUR[P.material] ?? PLATE_COLOUR[0]}, rgb(40,20,0) ${Math.round(45 * u)}%)`, lo: 0, hi: 'most', name: 'speed', width: 74 });
+  }
+  if (P.finger && sp.fingers.length) { const [fx, fy] = sp.fingers[0]; say(ctx, { basic: 'a finger holds it still', advanced: 'finger' }, X(fx) + (fx > 0 ? 8 : -8), Y(fy) + (fy > 0.9 ? -8 : 18), { align: fx > 0 ? 'left' : 'right' }); }
   $('#plate-read').textContent = `${(kp.side * 100).toFixed(1)} cm · ${peakAcc > 0 ? `shakes up to ${(peakAcc / G).toFixed(0)} g` : 'still'}`;
 }
 
@@ -238,8 +249,7 @@ function drawFigures() {
     ctx.globalAlpha = 1;
     if (f === Number(shell.P.figure)) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 3; ctx.strokeRect(cx - size / 2 - 2, cy - 2, size + 4, size + 4); ctx.lineWidth = 1; }
     if (n === loud) { ctx.fillStyle = css('--accent-2'); ctx.fillRect(cx - size / 2, cy + size + 2, size, 3); }
-    ctx.fillStyle = css('--muted');
-    ctx.fillText(`${(modes[n].lambda / lowest).toFixed(2)} ×`, cx, cy + size + 14);
+    say(ctx, { advanced: figureTools.pitch === 'hz' && kp?.f[n] ? `${kp.f[n].toFixed(0)} Hz` : `${(modes[n].lambda / lowest).toFixed(2)} ×` }, cx, cy + size + 14, { align: 'center', color: css('--muted') });
     figureHands.choice({ box: [cx - size / 2, cy, cx + size / 2, cy + size + 16], params: ['figure'], set: () => ({ figure: f }) });
   });
   $('#figures-read').textContent = loud >= 0 ? `sounding: mode ${loud + 1}` : '';

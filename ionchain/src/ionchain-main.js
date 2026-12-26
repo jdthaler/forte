@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './ionchain-instrument.js';
 import { wasmModel } from './ionchain-wasm.js';
@@ -200,12 +201,16 @@ animate((t) => {
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.ellipse(cx, cy, rz * 1.3, rx * 1.3, 0, 0, 2 * Math.PI); ctx.fill();
   }
-  ctx.fillStyle = 'rgba(220,210,255,0.7)'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(`${c.N} ion${c.N > 1 ? 's' : ''} · ${c.zigzag ? 'zigzag' : 'line'}${st ? (st.cooled ? ' · cooling' : ' · ringing') : ''}`, 8, 16);
+  const pale = { color: 'rgba(220,210,255,0.8)' }, ell = model.lengthScale(SLOW * (st ? st.f : tunedFreq(P, focus))) * 1e6; // µm
+  const state = st ? (st.cooled ? 'cooling' : 'ringing') : '';
+  say(ctx, { basic: `${c.N === 1 ? 'one atom, floating' : `${c.N} atoms, floating in a ${c.zigzag ? 'zigzag' : 'line'}`}${state === 'cooling' ? ': laser light is stilling them' : ''}`, advanced: `${c.N} ⁴⁰Ca⁺ ion${c.N > 1 ? 's' : ''} · ${c.zigzag ? 'zigzag' : 'line'}${state && ` · ${state}`} · ω_x = ${pulled.toFixed(2)} ω_z${st ? ` · motion slowed ${(SLOW * st.f * SLOW_TURN).toExponential(0).replace('e+', ' × 10^').replace(/\^(\d+)/, (_, n) => [...n].map((q) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[q]).join(''))} times, its size not to scale` : ''}` }, 8, 16, pale);
+  say(ctx, { basic: 'the laser strikes here', advanced: `laser, ${P.angle.toFixed(0)}° to the axis` }, X(zb) + (X(zb) > w / 2 ? -10 : 10), Math.min(h - 26, Y(xb) + Math.max(26, r0 * 3)), { align: X(zb) > w / 2 ? 'right' : 'left', ...pale });
+  scaleBar(ctx, w - 100, h - 10, ell / k, 'µm', { want: 80 });
 }, $('#crystal'));
 
 // The normal modes: each one's shape (the ions' displacements, swinging slowly), its frequency
 // over the trap's, and how loud the pulse and the electrodes make it now.
+const modeTools = viewTools($('#modes'), { unit: { label: 'Frequency', options: { ratio: '× the trap’s', hz: 'Heard', real: 'In the trap' } } });
 animate((t) => {
   const cv = $('#modes');
   if (!visible(cv) || !crystal) return;
@@ -235,8 +240,10 @@ animate((t) => {
       ctx.beginPath(); ctx.arc(X(c.z[j] + dz), Y(c.x[j] + dxr), Math.max(1.5, Math.min(4, cw / 40)), 0, 2 * Math.PI); ctx.fill();
     }
     ctx.fillStyle = lv > 0 ? ink : muted; ctx.textAlign = 'left';
-    ctx.fillText(`×${x.ratio.toFixed(3)}`, ox + 4, oy + 12);
-    if (ch > 40 && cw > 90) { ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText(x.axial ? 'along' : 'across', ox + cw - 4, oy + 12); }
+    const level = viewLevel() === 2;
+    say(ctx, { advanced: modeTools.unit === 'hz' ? fmtHz(x.f) : modeTools.unit === 'real' ? fmtHz(SLOW * x.f) : `×${x.ratio.toFixed(3)}` }, ox + 4, oy + 12, { color: lv > 0 ? ink : muted });
+    if (ch > 40 && cw > 90) say(ctx, { basic: x.axial ? 'along the line' : 'across it', advanced: x.axial ? 'axial' : 'radial' }, level ? ox + cw - 4 : ox + 4, oy + 12, { align: level ? 'right' : 'left', color: muted });
+    if (level && ch > 60) say(ctx, { advanced: x.rel > 1e-3 ? `${dB(x.rel).toFixed(0).replace('-', '−')} dB` : 'silent' }, ox + cw - 4, oy + ch - 9, { align: 'right', color: muted });
   });
 }, $('#modes'));
 

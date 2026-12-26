@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, textOnAdvanced, viewLevel, viewTools } from '../../shared/plot.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
 import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
@@ -86,8 +87,8 @@ const silentKey = (P) => {
 
 let focus = 60;                     // the last key struck
 let struck = { at: 0, seed: seed() }; // when it was struck, and what its String's sample keeps
-let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
-const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop when the audio does)
+let latest = { at: 0, rings: [] };   // every ringing ring, from the engine
+const live = () => (now() - latest.at < 0.5 ? latest.rings : []); // (frames stop when the audio does)
 
 const shell = createShell({
   ...INSTRUMENT,
@@ -97,8 +98,8 @@ const shell = createShell({
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
   // (a key past the last of the primaries the change leaves is not in the views any more: 𝟙's is)
   onParam: () => { play = null; if (keyed(shell.P) && !keyOf(shell.P, focus)) focus = KEY_FIRST; },
-  onPanic: () => { frame = { at: now(), rings: [] }; },
-  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
+  onPanic: () => { latest = { at: now(), rings: [] }; },
+  onMessage: (m) => { if (m.type === 'frame') { latest = { at: now(), rings: m.rings }; play = null; } },
 });
 
 
@@ -249,8 +250,8 @@ const headOf = (t, R, h, hb) => (strikes(shell.P) ? familyHead(t, R, h, hb, bran
 // axis of c, one row for each. The ring marks the controls' theory; each ringing key there glows where its ring is.
 const SPECIAL = {
   // [R, name, rank]: names are placed by rank, lowest first, as room allows
-  circle: [[1, 'SU(2)²', 1], [Math.sqrt(1.5), 'N = 2', 6], [Math.sqrt(2), 'Dirac', 2], [2, 'KT', 0], [Math.sqrt(6), 'N = 2', 7], [3], [4], [6], [8]],
-  orbifold: [[Math.sqrt(1.5), 'N = 2', 8], [Math.sqrt(2), 'Ising²', 3], [Math.sqrt(3), 'ℤ₄ pf', 5], [2, '4-Potts', 4], [Math.sqrt(6), 'N = 2', 9], [3], [4], [8]],
+  circle: [[1, 'SU(2)²', 1], [Math.sqrt(1.5), 'N = 2', 6], [Math.sqrt(2), 'Dirac', 2], [2, 'KT', 0], [Math.sqrt(6), 'N = 2', 7], [3, 'R = 3', 11], [4, 'R = 4', 10], [6, 'R = 6', 12], [8]],
+  orbifold: [[Math.sqrt(1.5), 'N = 2', 8], [Math.sqrt(2), 'Ising²', 3], [Math.sqrt(3), 'ℤ₄ pf', 5], [2, '4-Potts', 4], [Math.sqrt(6), 'N = 2', 9], [3, 'R = 3', 14], [4, 'R = 4', 13], [8]],
 };
 const RMAX = 8;
 // Off criticality (a mass on the Ising model or the Dirac point): the flow the mass starts, drawn as the effective
@@ -335,7 +336,10 @@ function drawModuli(ctx, w, h, P) {
     taken.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 });
     place(ISOLATED[t], [[x, y - 8, 'center']]);
   }
-  place('circle', [[x1, yC + 14, 'right']]);
+  place('circle, to R = 8', [[x1, yC + 14, 'right']]);
+  say(ctx, { basic: 'a small circle' }, X(1) - 4, yC + 18, { color: css('--muted') });
+  say(ctx, { basic: 'a big circle →' }, x1, yC + 18, { align: 'right', color: css('--muted') });
+  say(ctx, { basic: 'each dot: a world with its own rules\ntap one to hear it' }, x1, (yTop + yC) / 2, { align: 'right', color: css('--muted') });
   place('orbifold', [[xKT + 7, yTop + 3, 'left']]);
   names.sort((a, b) => a.rank - b.rank);
   for (const { x, y, label, theory } of names) {
@@ -421,6 +425,7 @@ function drawMinimal(ctx, w, h, P) {
   const t = theoryOf(P), mm = MINIMAL.get(t), k = kacOf(t), pad = 14, split = Math.round(w * 0.46);
   ctx.font = '10px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
   // the ladder: m from 3 to 30 across, A, D and E down
+  const plain = { color: css('--muted') };
   const lx0 = pad + 14, lx1 = split - pad, X = (m) => lx0 + ((lx1 - lx0) * (m - 3)) / 27;
   const rows = { A: h * 0.34, D: h * 0.52, E: h * 0.7 };
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
@@ -436,6 +441,7 @@ function drawMinimal(ctx, w, h, P) {
   ctx.textAlign = 'center';
   for (const m of [3, 10, 20, 30]) ctx.fillText(m, X(m), rows.E + 26);
   ctx.fillText('m', (lx0 + lx1) / 2, rows.E + 40);
+  say(ctx, { basic: 'simple worlds' }, lx0, rows.E + 30, plain); say(ctx, { basic: 'richer →' }, lx1, rows.E + 30, { align: 'right', ...plain });
   // c along the top: ½ at the Ising model, crowding up to 1
   for (const [m, c] of [[3, '½'], [10, '52/55'], [30, '→ 1']]) ctx.fillText(c, X(m), rows.A - 16);
   ctx.textAlign = 'right'; ctx.fillText('c', lx0 - 8, rows.A - 16);
@@ -474,6 +480,7 @@ function drawMinimal(ctx, w, h, P) {
   const kx0 = split + 18, ky0 = pad + 14, cell = Math.min((w - pad - kx0) / k.m, (h - pad - ky0) / (k.m - 1));
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   ctx.fillText('s →', kx0 + (cell * k.m) / 2, ky0 - 5);
+  say(ctx, { basic: 'its notes: tap one' }, kx0, ky0 - 6, plain);
   ctx.save(); ctx.translate(kx0 - 6, ky0 + (cell * (k.m - 1)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('← r', 0, 0); ctx.restore();
   const mint = css('--accent'), orange = css('--accent-2'), grid = css('--grid');
   // the cells' fractions, at the largest size up to 10px at which the widest fits its cell (none under 7px)
@@ -576,6 +583,8 @@ function drawSeries(ctx, w, h, P) {
     ctx.beginPath(); ctx.moveTo(X(c), yBot + 6); ctx.lineTo(X(c), yBot + 9); ctx.stroke();
   }
   ctx.textAlign = 'right'; ctx.fillText('c', x0 - 10, yBot + 18); ctx.textAlign = 'center';
+  say(ctx, { basic: 'simple worlds' }, X(lo), yBot + 20, { color: css('--muted') }); say(ctx, { basic: 'richer →' }, X(1.5), yBot + 20, { align: 'right', color: css('--muted') });
+  say(ctx, { basic: 'a row for each family' }, X(lo), yTop - 12, { color: css('--muted') });
   const chosen = chosenOf(P), [cx, cy] = at(P.theory, chosen);
   ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(cx, yTop - 8); ctx.lineTo(cx, yBot + 4); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
@@ -674,6 +683,9 @@ function drawGeneric(ctx, w, h, P) {
     if (y < last - 11) { ctx.fillText(text, x0 - 6, y + 3); last = y; }
   }
   ctx.save(); ctx.translate(pad - 4, (yTop + yBot) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('kT, quanta', 0, 0); ctx.restore();
+  const plain = { color: css('--muted') };
+  say(ctx, { basic: 'simple worlds' }, x0, yBot + 18, plain); say(ctx, { basic: 'richer →' }, x1, yBot + 18, { align: 'right', ...plain });
+  say(ctx, { basic: 'hot' }, x0 - 6, yTop + 12, { align: 'right', ...plain }); say(ctx, { basic: 'cold' }, x0 - 6, yBot - 2, { align: 'right', ...plain });
   // the Hawking–Page line, where the black hole is half the ring
   // (and the two phases named above and under it, where they clear its label)
   const hp = hawkingPage(omega), yHP = hp <= KT_TOP ? Y(hp) : -Infinity;
@@ -690,6 +702,8 @@ function drawGeneric(ctx, w, h, P) {
   if (yHP - 4 - (yTop + 12) > 13) ctx.fillText(wide ? 'a BTZ black hole: Cardy’s primaries' : 'a black hole', x0 + 6, yTop + 12);
   if (yBot - 6 - yHP > 13) ctx.fillText(wide ? 'thermal AdS₃: the vacuum’s family' : 'thermal AdS', x0 + 6, yBot - 6);
   ctx.globalAlpha = 1;
+  if (yHP - 4 - (yTop + 12) > 13) say(ctx, { basic: 'like a black hole' }, x0 + 8, yTop + 16);
+  if (yBot - 6 - yHP > 13) say(ctx, { basic: 'like empty space' }, x0 + 8, yBot - 8);
   targets.space.push({ box: [x0, yTop, x1, yBot], pick: (x, y) => ({ charge: Number(cAt(x).toPrecision(3)), ringTemp: Math.round(100 * kTAt(y)) / 100 }) });
   // the controls' place, and a glow there for each of the theory's ringing keys (they glide to its c)
   const cx = X(c), cy = Y(P.ringTemp);
@@ -710,6 +724,7 @@ animate(() => {
   const { ctx, w, h } = fit($('#space'));
   ctx.clearRect(0, 0, w, h);
   spaceHands.begin(ctx);
+  textOnAdvanced(ctx);
   const P = shell.P;
   targets.space = [];
   $('#space-read').textContent = P.theory === 'generic' ? drawGeneric(ctx, w, h, P) : BELOW_BRANCHES.includes(branchOf(P)) ? drawMinimal(ctx, w, h, P) : C1_BRANCHES.includes(branchOf(P)) ? drawModuli(ctx, w, h, P) : drawSeries(ctx, w, h, P);
@@ -863,6 +878,7 @@ function slotActions(P, t, slot, quench) {
 }
 // a slot's name on its tag: a brane by its kind and place (a quench's on the circle by its kind alone)
 const slotText = (t, end, quench) => (quench && t === 'circle' ? (end.neumann ? 'Neumann' : 'Dirichlet') : /^[ADE]\d+$/.test(t) || onLine(t) ? endName(t, end, true) : 'the identity’s');
+const ringTools = viewTools($('#ring'), { span: { label: 'Energy over', options: { s3: '3 s', s10: '10 s', s30: '30 s' }, value: 's10' } });
 const ringTrace = [];
 let ringSpin = 0, ringLast = now(), ringGeom = null;
 // the angle of a point from the top, clockwise, in degrees (−180 … 180)
@@ -958,9 +974,9 @@ animate(() => {
   ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
   // (its frequency too, where the ring is wide enough to hold it clear of a pickup on its rim)
   const label = `${noteName(focus)} · ${ring.f.toFixed(1)} Hz`;
-  ctx.fillText(ctx.measureText(label).width <= 2 * R - 28 ? label : noteName(focus), cx, threaded ? cy - rf - 6 : cy + 4);
+  say(ctx, { basic: noteName(focus), advanced: ctx.measureText(label).width <= 2 * R - 28 ? label : noteName(focus) }, cx, threaded ? cy - rf - 6 : cy + 4, { align: 'center' });
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  if (threaded) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
+  if (threaded && viewLevel() === 2) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
   // a quench's boundary state, under the note (a brane on the orbifold with its dial), inside the ring where it fits,
   // else under it
   if (shown?.all) {
@@ -1004,20 +1020,20 @@ animate(() => {
     ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     // (beside each other at the top, each to its own side)
     const both = pk.at < 8, [tx, ty] = on(both ? (name === 'L' ? -0.25 : 0.25) : sigma, R + (near ? 20 : 16));
-    ctx.fillText(name, tx, ty + 4);
+    say(ctx, { basic: name === 'L' ? 'left ear' : 'right ear', advanced: name }, tx, ty + 4, { align: viewLevel() === 2 ? 'center' : sgn > 0 ? 'left' : 'right', color: css('--accent') });
   }
-  if (operator) { ctx.fillStyle = css('--accent-2'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('strike', sx, sy + 22); }
-  // its energy over the last ten seconds (quanta of the note)
+  if (operator) say(ctx, { basic: 'struck here', advanced: 'strike' }, sx, sy + 24, { align: 'center', color: css('--accent-2') });
+  // its energy over the last seconds (quanta of the note)
+  const secs = viewLevel() === 2 ? +ringTools.span.slice(1) : 10;
   ringTrace.push({ at: now(), eps: ring.live ? ring.eps : 0 });
-  while (ringTrace.length && ringTrace[0].at < now() - 10) ringTrace.shift();
-  const box = { l: 8, r: w - 8, t: h - strip + 4, b: h - 4 }, top = Math.max(P.energy, ...ringTrace.map((p) => p.eps)) * 1.1;
+  while (ringTrace.length && ringTrace[0].at < now() - 30) ringTrace.shift();
+  const box = { l: 8, r: w - 8, t: h - strip + 4, b: h - 4 }, trace = ringTrace.filter((p) => p.at > now() - secs), top = Math.max(P.energy, ...trace.map((p) => p.eps)) * 1.1;
   ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
   ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.beginPath();
-  ringTrace.forEach((p, i) => { const x = box.r - ((box.r - box.l) * (now() - p.at)) / 10, y = box.b - ((box.b - box.t) * p.eps) / top; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+  trace.forEach((p, i) => { const x = box.r - ((box.r - box.l) * (now() - p.at)) / secs, y = box.b - ((box.b - box.t) * p.eps) / top; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
   ctx.stroke();
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('energy, the last 10 s', box.l + 4, box.t + 11);
-  ctx.textAlign = 'right'; ctx.fillText(`${top.toFixed(1)} quanta`, box.r - 4, box.t + 11);
+  say(ctx, { basic: 'how much energy it holds', advanced: `energy, 0 to ${top.toFixed(1)} quanta of the note` }, box.l + 5, box.t + 13, { color: css('--muted') });
+  say(ctx, { basic: 'now →', advanced: `the last ${secs} s` }, box.r - 5, box.t + 13, { align: 'right', color: css('--muted') });
   ctx.textAlign = 'left';
   const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? `quenched from ${quenchName(t, ring.boundary)}` : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
@@ -1049,23 +1065,19 @@ const phaseColour = (psi, pal) => {
 const spinPhase = (s, theta) => { const a = (s * theta) % (2 * Math.PI); return a > Math.PI ? a - 2 * Math.PI : a <= -Math.PI ? a + 2 * Math.PI : a; };
 
 const DB_LO = -70, DB_HI = 10;
+const lineTools = viewTools($('#lines'), { across: { label: 'Across', options: { ratio: '× the note', hz: 'Hz' } }, up: { label: 'Up', options: { db: 'dB', linear: 'Linear' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#lines'));
   ctx.clearRect(0, 0, w, h);
   const { ring, lines } = playing(), P = inNote(shell.P, ring);
   const top = Math.max(8, Math.min(64, 20000 / ring.f)), lo = lines.some((l) => l.f < 0.99 * ring.f) ? 0.5 : 1; // (a hot ring's probe can sound under the note)
-  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB, H = y0 - padT;
-  const X = (ratio) => padL + ((w - padL - padR) * Math.log(ratio / lo)) / Math.log(top / lo);
-  const Y = (db) => y0 - (H * (Math.max(DB_LO, Math.min(DB_HI, db)) - DB_LO)) / (DB_HI - DB_LO);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  ctx.textAlign = 'center';
-  for (const r of [0.5, 1, 2, 4, 8, 16, 32, 64]) {
-    if (r < lo) continue;
-    if (r > top) break;
-    const x = X(r); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${r}×`, x, h - 5);
-  }
-  ctx.textAlign = 'right';
-  for (const db of [0, -20, -40, -60]) { const y = Y(db); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${db}`, padL - 4, y + 3); }
+  const adv = viewLevel() === 2, hz = adv && lineTools.across === 'hz', linear = adv && lineTools.up === 'linear', ampOf = (l) => l.amp * (l.gl ? Math.max(Math.hypot(...l.gl), Math.hypot(...l.gr)) : 1);
+  const most = linear ? Math.max(1e-3, ...lines.map(ampOf)) : 1;
+  const F = frame(ctx, w, h, {
+    x: { lo: lo * (hz ? ring.f : 1), hi: top * (hz ? ring.f : 1), scale: 'log', ticks: hz ? undefined : [0.5, 1, 2, 4, 8, 16, 32, 64], format: hz ? undefined : (r) => `${r}×`, name: hz ? 'frequency' : 'frequency, over the note’s', unit: hz ? 'Hz' : '', words: ['the note', 'higher tones'] },
+    y: linear ? { lo: 0, hi: 1.05 * most, name: 'amplitude' } : { lo: DB_LO, hi: DB_HI, name: 'level', unit: 'dB', words: ['quiet', 'loud'] },
+  });
+  const X = (ratio) => F.X(ratio * (hz ? ring.f : 1)), y0 = F.box.b, Y = (db) => (linear ? F.Y(10 ** (db / 20)) : F.Y(Math.max(DB_LO, Math.min(DB_HI, db))));
   const pal = palette();
   for (const l of lines) {
     const ratio = l.f / ring.f;
@@ -1081,18 +1093,19 @@ animate(() => {
     ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, Y(db)); ctx.stroke();
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
+  F.read();
 }, $('#lines'));
 
 // ---- Spectral flow: Δ/Δ_gap of the lightest families against R ---------------------------------
 const FLOW_TOP = 40;
+const flowTools = viewTools($('#flow'), { top: { label: 'Levels up to', options: { t10: '10 ×', t40: '40 ×' }, value: 't40' }, kind: { label: 'Show', options: { all: 'All', m: 'Momentum', n: 'Winding' } } });
+const flowTop = () => (viewLevel() === 2 && flowTools.top === 't10' ? 10 : FLOW_TOP);
+const FLOW_FRAME = { ticks: [0.125, 0.25, 0.5, 1, 2, 4, 9, 16, 25], format: (v) => ({ 0.125: '⅛', 0.25: '¼', 0.5: '½' })[v] ?? `${v}`, scale: 'log', name: 'Δ, over its gap', words: ['low notes', 'high notes'] };
 let flowFamilies = null;
 animate(() => {
   const { ctx, w, h } = fit($('#flow'));
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, t = theoryOf(P);
-  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
-  // R from 1 out (R and 1/R are one theory: T-duality), as the Radius knob goes
-  const X = (R) => padL + ((w - padL - padR) * Math.log(R)) / Math.log(RMAX);
   // (S-dual, a quench is heard as the strip with its boundary at both ends, and a strip (a, a) as a quench: Channel)
   const crossed = dualOn(P), quenched = quenchEnd(P);
   const flowEnds = opened(P) ? (crossed ? null : stripEnds(P)) : crossed && probeOf(P) === 'quench' ? { a: quenched, b: quenched } : null;
@@ -1101,16 +1114,13 @@ animate(() => {
   // strip between two branes apart, whose string is the lighter the further they are: 2dcft-strip.h gap)
   const apart = !!kept && onLine(t) && kept.a.neumann === kept.b.neumann && (kept.a.at !== kept.b.at || (t === 'orbifold' && kept.a.at > 0 && kept.a.at < 1));
   const gauge = t === 'circle' && gauged(P) ? P.gauge : 0, low = gauge > 0 || apart ? 0.25 : 1;
-  const Y = (v) => y0 - ((y0 - padT) * Math.log(v / low)) / Math.log(FLOW_TOP / low);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  ctx.textAlign = 'center';
   const kind = massOn(P) ? fermionOf(t, radiusOf(P)) : null;
-  if (kind) flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y });
-  else if (t === 'generic') flowGeneric(ctx, w, h, P, { padL, padR, padT, y0 });
+  if (kind) flowMass(ctx, w, h, P, kind);
+  else if (t === 'generic') flowGeneric(ctx, w, h, P);
   else {
-  for (const [R, label] of [[1, '1'], [1.5, '1.5'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]) { const x = X(R); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(R === 1 ? 'R = 1' : label, x, h - 5); }
-  ctx.textAlign = 'right';
-  for (const v of [...(low < 1 ? [0.25, 0.5] : []), 1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(v === 0.25 ? '¼' : v === 0.5 ? '½' : `${v}`, padL - 4, y + 3); }
+  // R from 1 out (R and 1/R are one theory: T-duality), as the Radius knob goes
+  const F = frame(ctx, w, h, { x: { lo: 1, hi: RMAX, scale: 'log', ticks: [1, 1.5, 2, 3, 4, 6, 8], format: (R) => `${R}`, name: onLine(t) ? 'radius R' : 'radius R (none here)', words: onLine(t) ? ['a small circle', 'a big circle'] : null }, y: { ...FLOW_FRAME, lo: low, hi: flowTop() } });
+  const { X, Y } = F, { l: padL, t: padT, b: y0 } = F.box, padR = w - F.box.r, only = viewLevel() === 2 ? flowTools.kind : 'all';
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
   if (flowEnds) {
     // a strip: its open strings' levels over its note's, against R on the two lines (dots, each R's levels), or flat
@@ -1146,7 +1156,7 @@ animate(() => {
       ctx.stroke();
     };
     for (const F of flowFamilies.fixed) if (F.d0 > 0) curve(() => F.d0, css('--muted'), 0.6);
-    for (const F of flowFamilies.moving) curve((R) => F.d0 + (F.m * F.m) / (2 * R * R) + (F.n * F.n * R * R) / 2, F.n ? css('--accent-2') : css('--accent'), 0.7);
+    for (const F of flowFamilies.moving) if (only === 'all' || (only === 'm' ? F.m && !F.n : F.n && !F.m)) curve((R) => F.d0 + (F.m * F.m) / (2 * R * R) + (F.n * F.n * R * R) / 2, F.n ? css('--accent-2') : css('--accent'), 0.7);
     // gauged (Gauge, 2dcft-gauge.h): the twisted sectors' lines, Δ = ⅛ + k at every radius, dashed, as bright as g
     if (gauge > 0) {
       ctx.setLineDash([4, 3]);
@@ -1173,6 +1183,7 @@ animate(() => {
     $('#flow-read').textContent = `${nameOf(t)}: no radius to move`;
   }
   ctx.restore();
+  F.read();
   }
 }, $('#flow'));
 
@@ -1181,22 +1192,9 @@ animate(() => {
 // Δ = (c − 1)/12 up (S₀'s threshold, h = h̄ = (c − 1)/24), shaded, which passes T at c = 25. Δ over T's 2, as other
 // theories' over their gap, from ⅛ of it.
 const FLOW_LOW = 0.125;
-function flowGeneric(ctx, w, h, P, { padL, padR, padT, y0 }) {
-  const X = (c) => padL + ((w - padL - padR) * Math.log(c)) / Math.log(C_TOP);
-  const Y = (v) => y0 - ((y0 - padT) * Math.log(v / FLOW_LOW)) / Math.log(FLOW_TOP / FLOW_LOW);
-  // (each tick's label where it clears the last)
-  let last = -Infinity;
-  for (const c of [1, 3, 10, 25, 100, 300, 1000]) {
-    const x = X(c), text = c === 1 ? 'c = 1' : `${c}`, half = ctx.measureText(text).width / 2;
-    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke();
-    if (x - half > last + 4) { ctx.fillText(text, Math.min(x, w - padR - half), h - 5); last = x + half; }
-  }
-  ctx.textAlign = 'right';
-  last = Infinity;
-  for (const v of [0.125, 0.5, 1, 2, 4, 9, 16, 25]) {
-    const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-    if (y < last - 10) { ctx.fillText(v === 0.125 ? '⅛' : v === 0.5 ? '½' : `${v}`, padL - 4, y + 3); last = y; }
-  }
+function flowGeneric(ctx, w, h, P) {
+  const F = frame(ctx, w, h, { x: { lo: 1, hi: C_TOP, scale: 'log', ticks: [1, 3, 10, 25, 100, 300, 1000], format: (c) => `${c}`, name: 'central charge c', words: ['simple worlds', 'richer'] }, y: { ...FLOW_FRAME, lo: FLOW_LOW, hi: flowTop(), name: 'Δ, over T’s 2' } });
+  const { X, Y } = F, { l: padL, t: padT, b: y0 } = F.box, padR = w - F.box.r;
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
   // the primaries above their threshold, Δ/2 = (c − 1)/24
   const N = Math.max(40, Math.floor((w - padL - padR) / 3)), edge = [];
@@ -1209,13 +1207,14 @@ function flowGeneric(ctx, w, h, P, { padL, padR, padT, y0 }) {
   ctx.strokeStyle = css('--accent');
   for (let d = 2; d / 2 <= FLOW_TOP && Y(d / 2) - Y((d + 1) / 2) >= 3; d++) { const y = Y(d / 2); ctx.globalAlpha = d === 2 ? 0.9 : 0.5; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); }
   ctx.globalAlpha = 1; ctx.fillStyle = css('--accent'); ctx.textAlign = 'left';
-  ctx.fillText('T, T̄', padL + 4, Y(1) + 12);
+  say(ctx, { basic: 'its lowest note', advanced: 'T, T̄' }, padL + 4, Y(1) + 13, { color: css('--accent') });
   // the controls' c, and the last ring's (it glides there)
   const c = chargeOf(P), xc = X(c);
   ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(xc, padT); ctx.lineTo(xc, y0); ctx.stroke(); ctx.setLineDash([]);
   const r = playing().ring;
   if (r.live && r.theory === 'generic') { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xc, padT); ctx.lineTo(xc, y0); ctx.stroke(); ctx.lineWidth = 1; }
   ctx.restore();
+  F.read();
   $('#flow-read').textContent = `the generic theory · the vacuum’s family (T, T̄ at 2) and its primaries from Δ = (c − 1)/12 = ${cText((c - 1) / 12)} up, against c`;
 }
 
@@ -1225,15 +1224,11 @@ function flowGeneric(ctx, w, h, P, { padL, padR, padT, y0 }) {
 // side is drawn alone; the Dirac point's left under the controls' flux, which it takes (E over the gap with none).
 const FLOW_MU = 4, FLOW_MU0 = 0.25, FLOW_LEVEL = 4;
 let flowMasses = null;
-function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
+function flowMass(ctx, w, h, P, kind) {
   const S = (mu) => Math.asinh(mu / FLOW_MU0) / Math.asinh(FLOW_MU / FLOW_MU0);
-  const X = (mu) => padL + ((w - padL - padR) * (1 + S(mu))) / 2;
-  for (const mL of [-20, -10, -5, -2, 0, 2, 5, 10, 20]) {
-    const x = X(mL / (2 * Math.PI)); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke();
-    ctx.fillText(mL ? `${Math.abs(mL)}` : 'mL = 0', x, h - 5);
-  }
-  ctx.textAlign = 'right';
-  for (const v of [1, 2, 4, 9, 16, 25]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  const at = new Map([-20, -10, -5, -2, 0, 2, 5, 10, 20].map((mL) => [S(mL / (2 * Math.PI)), mL])); // (their places on the axis)
+  const F = frame(ctx, w, h, { x: { lo: -1, hi: 1, ticks: [...at.keys()], format: (u) => `${Math.abs(at.get(u))}`, name: 'mass × length, mL', words: ['massive', 'massive'] }, y: { ...FLOW_FRAME, lo: 1, hi: flowTop(), name: 'E, over its gap' } });
+  const { Y } = F, X = (mu) => F.X(S(mu)), { l: padL, t: padT, b: y0 } = F.box, padR = w - F.box.r;
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
   const flux = fluxOn(P) ? model.fluxOf(P.flux) : 0;
   // per side, the patterns up to level 4 at N masses out from criticality (the same patterns, in the same order); each
@@ -1265,7 +1260,8 @@ function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
   ctx.strokeStyle = css('--text'); ctx.setLineDash([3, 4]);
   const xm = X(Math.max(-FLOW_MU, Math.min(FLOW_MU, massNow(P)))); ctx.beginPath(); ctx.moveTo(xm, padT); ctx.lineTo(xm, y0); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
-  {
+  F.read(({ x, y }) => `mL = ${Math.abs(2 * Math.PI * FLOW_MU0 * Math.sinh(x * Math.asinh(FLOW_MU / FLOW_MU0))).toFixed(1)} · ${y.toFixed(1)}`);
+  if (viewLevel() === 2) {
     // each side's name in its top corner, on a backing so the curves under it don't hide it
     const names = kind === 'ising' ? ['T < T_c, ordered', 'T > T_c, disordered'] : [`two vacua${flux ? `, Φ = ${P.flux.toFixed(2)} Φ₀` : ''}`, 'one vacuum'];
     for (const [text, align, x] of [[names[0], 'left', padL + 4], [names[1], 'right', w - padR - 4]]) {
@@ -1279,6 +1275,9 @@ function flowMass(ctx, w, h, P, kind, { padL, padR, padT, y0, Y }) {
 
 // ---- States: each state at its spin and energy, lit by what the strike put in it ---------------------
 const STATES_TOP = 24;
+const stateTools = viewTools($('#states'), { top: { label: 'Up to', options: { t6: '6 × the gap', t12: '12 ×', t24: '24 ×' }, value: 't24' } });
+const statesTop = () => (viewLevel() === 2 ? +stateTools.top.slice(1) : STATES_TOP);
+const STATES_UP = { lo: 0, name: 'Δ, over the gap', words: ['low energy', 'high energy'] }, SPIN = { name: 'spin s', words: ['turning one way', 'turning the other'] };
 let statesOf = null, quenchOf = null;
 const at = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
 // An operator's family over the vacuum (a cold ring): the states it reaches, (h, h̄) → weight. A scalar
@@ -1342,27 +1341,23 @@ function drawStripStates(ctx, w, h, ring, beta) {
   }
   const { g, states } = stripStatesOf, minimal = !onLine(t);
   const cols = states.map((st) => st.column), lo = minimal ? 0 : Math.min(-1, ...cols), hi = Math.max(1, ...cols);
-  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB, span = hi - lo || 1;
-  const X = (c) => padL + 6 + ((w - padL - padR - 12) * (c - lo)) / span, Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  ctx.textAlign = 'center';
+  const span = hi - lo || 1, up = statesTop();
   // across: each representation's h (a minimal model), or the whole stretches (the lines)
   const ticks = minimal ? [...new Map(cols.map((c) => [Math.round(c * 1e6), c])).values()].sort((p, q) => p - q) : [];
-  if (minimal) { let last = -Infinity; for (const c of ticks) { const x = X(c); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); if (x - last > 26) { ctx.fillText(asFraction(c), x, h - 5); last = x; } } }
-  else { const step = span > 12 ? Math.ceil(span / 6) : 1; for (let c = Math.ceil(lo / step) * step; c <= hi; c += step) { const x = X(c); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${c}`, x, h - 5); } }
-  ctx.textAlign = 'right';
-  for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  const step = span > 12 ? Math.ceil(span / 6) : 1, whole = []; for (let c = Math.ceil(lo / step) * step; c <= hi; c += step) whole.push(c);
+  const F = frame(ctx, w, h, { x: minimal ? { lo: lo - 0.02 * span, hi: hi + 0.02 * span, ticks, format: asFraction, name: 'its representation, by h' } : { lo: lo - 0.02 * span, hi: hi + 0.02 * span, ticks: whole, format: (c) => `${c}`, name: 'stretch w + δ', short: 'stretch' }, y: { ...STATES_UP, hi: up } }), { X, Y } = F;
   const weight = (st) => st.count * st.d * Math.exp(-beta * st.d);
   let most = 0;
   for (const st of states) if (st.d > 1e-12) most = Math.max(most, weight(st));
   for (const st of states) {
-    if (st.d > STATES_TOP * g) continue;
+    if (st.d > up * g) continue;
     const share = st.d > 1e-12 && most > 0 ? weight(st) / most : 0, ground = st.d <= 1e-12;
     ctx.globalAlpha = ground ? 0.9 : 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
     ctx.fillStyle = ground ? css('--text') : share > 1e-4 ? css('--accent') : css('--muted');
     ctx.beginPath(); ctx.arc(X(st.column), Y(st.d / g), 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  F.read();
   $('#states-read').textContent = `${noteName(focus)} · a strip: its open strings, ${minimal ? 'by representation (its h)' : 'by stretch w + δ'} across, Δ/Δ_gap up`;
 }
 // The generic theory's states (2dcft-generic.h): the vacuum's family, h and h̄ each 0 or 2, 3, 4 … with p(n) − p(n − 1)
@@ -1385,14 +1380,8 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
       if (count > 0) genericStates.push({ h: a, hb: b, count });
     }
   }
-  const S = Math.ceil(top + 1), padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
-  const X = (s) => padL + ((w - padL - padR) * (s + S)) / (2 * S), Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  ctx.textAlign = 'center';
-  const step = Math.ceil(S / 6);
-  for (let s = -Math.floor(S / step) * step; s <= S; s += step) { const x = X(s); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${s}`, x, h - 5); }
-  ctx.textAlign = 'right';
-  for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  const up = statesTop(), S = Math.ceil(up * g + 1);
+  const F = frame(ctx, w, h, { x: { ...SPIN, lo: -S, hi: S }, y: { ...STATES_UP, hi: up, name: 'Δ, over T’s 2' } }), { X, Y } = F, { l: padL, t: padT, b: y0 } = F.box, padR = w - F.box.r;
   // the primaries' wedge, from (c − 1)/12 at s = 0
   const c = ring.c ?? chargeOf(P), d0 = (c - 1) / 12, black = beta < Infinity ? model.generic.ensemble(c, beta * (1 - ring.omega), beta * (1 + ring.omega)).black : 0;
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w - padL - padR, y0 - padT); ctx.clip();
@@ -1415,13 +1404,14 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
   const pal = palette(), pk = pickupsOf(P), theta = (2 * pk.at * Math.PI) / 180;
   for (const st of genericStates) {
     const d = st.h + st.hb;
-    if (d <= 0) continue;
+    if (d <= 0 || d > up * g) continue;
     const share = most > 0 ? weight(st) / most : 0;
     ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
     ctx.fillStyle = share > 1e-4 ? phaseColour(spinPhase(st.h - st.hb, theta), pal) : css('--muted');
     ctx.beginPath(); ctx.arc(X(st.h - st.hb), Y(d / g), 1.5 + Math.min(3, Math.log10(1 + st.count)), 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  F.read();
   const lit = beta === Infinity ? `lit by ${ring.probe === 'lambda' ? 'Λ' : 'T + T̄'}` : `lit by its own heat · ${blackText(black)}`;
   $('#states-read').textContent = `${noteName(focus)} · c = ${cText(c)} · the vacuum’s family, ${lit}; its primaries from Δ = ${cText(d0)} (shaded) · spin across, Δ/2 up`;
 }
@@ -1457,15 +1447,8 @@ animate(() => {
     } else states = model.states(t, R, STATES_TOP * g + d0, 6000, a);
     statesOf = { key, states };
   }
-  const S = Math.max(4, Math.ceil(STATES_TOP * g + 1));
-  const padL = 30, padR = 8, padT = 8, padB = 18, y0 = h - padB;
-  const X = (s) => padL + ((w - padL - padR) * (s + S)) / (2 * S), Y = (v) => y0 - ((y0 - padT) * v) / STATES_TOP;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  ctx.textAlign = 'center';
-  const step = S > 12 ? Math.ceil(S / 6) : S > 4 ? 2 : 1;
-  for (let s = -Math.floor(S / step) * step; s <= S; s += step) { const x = X(s); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, y0); ctx.stroke(); ctx.fillText(`${s}`, x, h - 5); }
-  ctx.textAlign = 'right';
-  for (const v of [1, 5, 10, 15, 20]) { const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, y + 3); }
+  const up = statesTop(), S = Math.max(4, Math.ceil(up * g + 1));
+  const F = frame(ctx, w, h, { x: { ...SPIN, lo: -S, hi: S, ...(kind ? { name: 'momentum, over 2π/L' } : {}) }, y: { ...STATES_UP, hi: up, ...(kind ? { name: 'E, over its gap' } : {}) } }), { X, Y } = F;
   // each state's share of what the strike put in, against the most any holds. Heat (and the warm ring
   // an operator strikes): its heat, c Δ e^(−β(Δ − Ωs)). A quench: the boundary state's weight on its
   // spinless states, w Δ e^(−βΔ). An operator on a cold ring: the states its family reaches, each as
@@ -1500,7 +1483,7 @@ animate(() => {
   const pal = palette(), pk = pickupsOf(P), theta = (2 * pk.at * Math.PI) / 180;
   for (const st of statesOf.states) {
     const d = st.h + st.hb - d0;
-    if (d <= 1e-12 || d > STATES_TOP * g) continue;
+    if (d <= 1e-12 || d > up * g) continue;
     const share = most > 0 ? weight(st) / most : 0, x = X(st.h - st.hb), y = Y(d / g);
     ctx.globalAlpha = 0.15 + 0.85 * Math.min(1, Math.max(0, 1 + Math.log10(Math.max(share, 1e-9)) / 4));
     ctx.fillStyle = share > 1e-4 ? phaseColour(spinPhase(st.h - st.hb, theta), pal) : css('--muted');
@@ -1520,11 +1503,12 @@ animate(() => {
     ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5;
     for (const [hh, hb] of heads) {
       const d = hh + hb - d0;
-      if (d <= 1e-12 || d > STATES_TOP * g + 1e-9) continue;
+      if (d <= 1e-12 || d > up * g + 1e-9) continue;
       ctx.beginPath(); ctx.arc(X(hh - hb), Y(d / g), 7, 0, 2 * Math.PI); ctx.stroke();
     }
     ctx.lineWidth = 1;
   }
+  F.read();
   $('#states-read').textContent = kind ? `${noteName(focus)} · mL = ${(2 * Math.PI * Math.abs(ring.mass)).toFixed(2)} · momentum across, E/E_gap up`
     : `${noteName(focus)}${what}${gauge > 0 ? ` · the circle’s states × ${(1 - gauge).toFixed(2)}, its orbifold’s × ${gauge.toFixed(2)}` : ''} · spin across, Δ/Δ_gap up`;
 }, $('#states'));
@@ -1557,6 +1541,7 @@ function drawStripString(ctx, w, h, ring, beta, P) {
   const at = (angle, r) => [cx + r * Math.cos(angle), cy - r * Math.sin(angle)];
   const accent = rgbOf(css('--accent')), e = energyAt(0), shade = `rgb(${accent.map((x) => Math.round(x + (255 - x) * Math.sqrt(e))).join(',')})`;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.font = '10px system-ui, sans-serif';
+  say(ctx, { basic: line ? `an open string, on the ${orbifold ? 'arc' : 'circle'} it lives on` : 'a strip: a ring cut open' }, cx, h - 7, { align: 'center', color: css('--muted') });
   let text;
   if (!line) {
     // the strip, cut open at the bottom, its ends named
@@ -1618,6 +1603,7 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   const { ring, beta } = playing(), P = inNote(shell.P, ring), t = ring.theory, R = onLine(t) ? ring.R : 1;
   if (w < 40 || h < 40) return;
+  textOnAdvanced(ctx);
   if (ring.strip) { drawStripString(ctx, w, h, ring, beta, P); return; }
   // the field: a sample of the ring's state (a quench leaves it flat, at the brane's place: on average it stays there)
   let field = null, fieldText = 'no boson: the ring itself';
@@ -1656,6 +1642,7 @@ animate(() => {
   }
   ctx.textAlign = 'center';
   ctx.fillText(field ? (orbifold ? `target: the segment X ≡ −X, the circle of radius R = ${R.toFixed(3)} folded` : `target: the circle of radius R = ${R.toFixed(3)} √α′`) : 'the ring, σ once round (no target to draw)', cx, h - 6);
+  say(ctx, { basic: field ? `a loop of string, on the ${orbifold ? 'arc' : 'circle'} it lives on` : 'the ring itself: white where its energy is' }, cx, h - 7, { align: 'center', color: css('--muted') });
   // the string now: each piece as thick and white as the energy there
   const accent = rgbOf(css('--accent')), place = (i) => {
     const sigma = (2 * Math.PI * i) / STRING_POINTS;

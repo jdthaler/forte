@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './kalimba-instrument.js';
 import { wasmModel } from './kalimba-wasm.js';
@@ -70,13 +71,16 @@ animate(() => {
   }
   ctx.stroke(); ctx.lineWidth = 1; ctx.lineCap = 'butt';
   ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(X(P.pluck), yc - 12, 5, 0, 2 * Math.PI); ctx.fill();
-  ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('clamp', X(-r), yc + 0.3 * h); ctx.fillText('bridge', X(0), yc + 0.3 * h); ctx.fillText('tip', X(1), yc + 0.3 * h);
-  ctx.fillText('thumb', X(P.pluck), yc - 24); ctx.textAlign = 'left';
+  const mid = { align: 'center', color: css('--muted') }, foot = yc + 0.3 * h + 4;
+  say(ctx, { basic: 'held here', advanced: 'clamp' }, Math.max(30, X(-r)), foot, mid); say(ctx, { basic: 'bridge', advanced: 'bridge' }, X(0), foot, mid); say(ctx, { basic: 'free', advanced: 'tip' }, X(1), foot, mid);
+  say(ctx, { basic: 'your thumb', advanced: 'thumb' }, X(P.pluck), yc - 24, mid);
+  scaleBar(ctx, X(0.4), foot, (100 * tine.L) / (X(1) - X(0)), 'cm', { want: 70 });
+  say(ctx, { advanced: `the first mode ${number(modes[0].f / 1.5, 0)}× slower, height exaggerated` }, 8, 14, { color: css('--muted') });
   hands.handle({ x: X(0), y: yc + 0.09 * h, params: ['back'], cursor: 'ew-resize', set: (x) => { const u = Math.min(0.9, Math.max(0, (x - x0) / (x1 - x0))); return { back: u / (1 - u) }; } });
   hands.handle({ x: X(P.pluck), y: yc - 12, params: ['pluck'], cursor: 'ew-resize', area: [X(0), 0, x1, yc], set: (x) => ({ pluck: ((x - x0) / (x1 - x0)) * (1 + shell.P.back) - shell.P.back }) });
 }, $('#tine'));
 
+const boxTools = viewTools($('#box'), { freq: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } } });
 // The box: its sound per newton at this tine's place on the bridge (dB), the hole as it is now,
 // with the tine's modes on it. The air's resonance and the top's, and above them the top's
 // higher modes.
@@ -84,30 +88,27 @@ animate(() => {
   const { ctx, w, h } = fit($('#box'));
   ctx.clearRect(0, 0, w, h);
   if (!box) return;
-  const P = shell.P, fLo = 50, fHi = 16000, padL = 30, padB = 16, padT = 8;
-  const X = (f) => padL + ((w - padL - 8) * Math.log(f / fLo)) / Math.log(fHi / fLo);
-  const Y = (d) => padT + ((h - padT - padB) * (20 - d)) / 70;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const f of [100, 200, 500, 1000, 2000, 5000, 10000]) { ctx.beginPath(); ctx.moveTo(X(f), padT); ctx.lineTo(X(f), h - padB); ctx.stroke(); ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), h - 4); }
-  ctx.textAlign = 'right';
-  for (let d = 20; d >= -50; d -= 20) { ctx.beginPath(); ctx.moveTo(padL, Y(d)); ctx.lineTo(w - 8, Y(d)); ctx.stroke(); ctx.fillText(`${d}`, padL - 4, Y(d) + 3); }
+  const P = shell.P, fLo = 50, fHi = 16000, linear = viewLevel() === 2 && boxTools.freq === 'linear';
+  const F = frame(ctx, w, h, { x: { lo: fLo, hi: fHi, ...(linear ? {} : { scale: 'log' }), name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: -50, hi: 20, name: 'volume acceleration', short: 'accel.', unit: 'dB re 1 m³/s² per N', words: ['quiet', 'loud'] } });
+  const { X, Y, box: { b: floor } } = F;
   // the tine's modes, as tall as each one's force
   const a0 = Math.max(...modes.map((m) => Math.abs(m.amp)));
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2;
   for (const m of modes) {
     if (m.f > fHi) continue;
     ctx.globalAlpha = 0.25 + 0.6 * Math.abs(m.amp) / a0;
-    ctx.beginPath(); ctx.moveTo(X(m.f), h - padB); ctx.lineTo(X(m.f), Y(-50 + 70 * Math.abs(m.amp) / a0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(m.f), floor); ctx.lineTo(X(m.f), Y(-50 + 70 * Math.abs(m.amp) / a0)); ctx.stroke();
   }
   ctx.globalAlpha = 1;
   // the response, re-read every frame: the finger over the hole glides
   const cover = P.cover;
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2.5; ctx.beginPath();
   for (let i = 0; i <= 240; i++) {
-    const f = fLo * (fHi / fLo) ** (i / 240), d = Math.max(-50, Math.min(20, 20 * Math.log10(model.boxResponse(P, cover, focus, f) + 1e-12)));
+    const f = linear ? fLo + ((fHi - fLo) * i) / 240 : fLo * (fHi / fLo) ** (i / 240), d = Math.max(-50, Math.min(20, 20 * Math.log10(model.boxResponse(P, cover, focus, f) + 1e-12)));
     if (i) ctx.lineTo(X(f), Y(d)); else ctx.moveTo(X(f), Y(d));
   }
   ctx.stroke(); ctx.lineWidth = 1;
+  F.read();
 }, $('#box'));
 
 update();

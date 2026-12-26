@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './cristal-instrument.js';
@@ -118,9 +119,11 @@ function drawResonator() {
   ctx.fillRect(sx - 10, top - 8, cx - sx + 20, 8);
   ctx.strokeStyle = css('--muted'); ctx.lineWidth = Math.max(1.5, Math.min(9, (2 * stem.second) / model.STEM_D));
   ctx.beginPath(); ctx.moveTo(sx, bot); ctx.lineTo(sx, top); ctx.stroke();
-  ctx.font = '11px system-ui'; ctx.textBaseline = 'top';
-  ctx.fillText('collector', cx + w * 0.22 + 6, bot - 2);
-  ctx.fillText('block', cx + 16, top - 9);
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: 'to the sound horn', advanced: 'collector' }, cx + w * 0.22 + 6, bot + 8, quiet);
+  say(ctx, { advanced: 'block' }, cx + 16, top - 1, quiet);
+  scaleBar(ctx, 14, bot - 0.25 * H, (100 * stem.len) / H, 'cm', { want: 0.35 * H, vertical: true });
+  say(ctx, { advanced: env > 1e-7 ? `rod’s end ± ${(env * 1e6).toPrecision(2)} µm, drawn large` : null }, w - 8, bot + 8, { align: 'right', ...quiet });
   // the stem
   ctx.strokeStyle = css('--text'); ctx.lineWidth = 2;
   ctx.beginPath();
@@ -134,6 +137,8 @@ function drawResonator() {
   const wb = 6 + Math.min(14, 40 * Math.sqrt(stem.weight));
   ctx.fillStyle = css('--accent-2'); ctx.fillRect(rx - wb / 2, ry + 5, wb, wb * 0.6);
   rodHands.handle({ x: cx, y: ry, params: ['height'], cursor: 'ns-resize', set: (_, y) => ({ height: (bot - y) / H }) });
+  say(ctx, { basic: 'glass rod: stroke it with a wet finger', advanced: 'glass rod' }, w - 8, ry + 20, { align: 'right', ...quiet });
+  say(ctx, { basic: 'steel stem', advanced: 'stem' }, cx + 10, (ry + top) / 2, quiet);
   // the finger along the rod
   if (live && (live.touch || live.N > 0)) {
     const along = Math.min(1, live.pos / model.STROKE), dir = live.uf >= 0 ? 1 : -1;
@@ -146,6 +151,7 @@ function drawResonator() {
   }
 }
 
+const contactTools = viewTools($('#contact'), { span: { label: 'Time', options: { x1: 'All', x2: '½', x4: '¼' } } });
 function drawContact() {
   const { ctx, w, h } = fit($('#contact'));
   ctx.clearRect(0, 0, w, h);
@@ -154,15 +160,18 @@ function drawContact() {
   const V = live.trV, U = live.trU;
   let m = 0.02;
   for (let i = 0; i < TRACE; i++) { m = Math.max(m, Math.abs(V[i])); if (Number.isFinite(U[i])) m = Math.max(m, Math.abs(U[i])); }
-  const y = (v) => h / 2 - (v / m) * (h * 0.42), x = (i) => (i / (TRACE - 1)) * w;
-  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+  const n = viewLevel() === 2 ? TRACE / +contactTools.span.slice(1) : TRACE, from0 = TRACE - n, fs = shell.audio ? shell.audio.ctx.sampleRate : 48000;
+  const F = frame(ctx, w, h, { x: { lo: 0, hi: (1000 * n) / fs, name: 'time', unit: 'ms', words: ['a moment', 'later'] }, y: { lo: -119 * m, hi: 119 * m, name: 'speed along the rod', short: 'speed', unit: 'cm/s', words: ['back', 'forward'] } });
+  const { l, r, t: ceil, b: floor } = F.box, y = (v) => F.Y(100 * v), x = (i) => l + ((i - from0) / (n - 1)) * (r - l);
+  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(l, y(0)); ctx.lineTo(r, y(0)); ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.rect(l, ceil, r - l, floor - ceil); ctx.clip();
   // stuck: where the rod moves with the finger
   // (at the usual touch that is a few hundredths of a cycle: each band is drawn at least 3 pixels wide)
   ctx.fillStyle = 'rgba(168,230,207,0.16)';
   for (let i = 0; i < TRACE; i++) {
     const from = i;
     while (i < TRACE && Number.isFinite(U[i]) && Math.abs(V[i] - U[i]) < 1e-5) i++;
-    if (i > from) { const wide = Math.max(3, x(i) - x(from)); ctx.fillRect((x(from) + x(i) - wide) / 2, 0, wide, h); }
+    if (i > from) { const wide = Math.max(3, x(i) - x(from)); ctx.fillRect((x(from) + x(i) - wide) / 2, ceil, wide, floor - ceil); }
   }
   ctx.setLineDash([4, 4]); ctx.strokeStyle = css('--accent-2'); ctx.beginPath();
   let pen = false;
@@ -171,8 +180,9 @@ function drawContact() {
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.beginPath();
   for (let i = 0; i < TRACE; i++) { if (i) ctx.lineTo(x(i), y(V[i])); else ctx.moveTo(x(i), y(V[i])); }
   ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui'; ctx.textBaseline = 'top';
-  ctx.fillText(`±${(m * 100).toFixed(0)} cm/s`, 4, 4);
+  ctx.restore();
+  say(ctx, { basic: 'shaded: the rod sticks to the finger', advanced: 'shaded: stuck' }, l + 6, ceil + 13, { color: css('--muted') });
+  F.read();
 }
 
 update();

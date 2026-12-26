@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, frame, number, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './steelpan-instrument.js';
 import { wasmModel } from './steelpan-wasm.js';
@@ -83,35 +84,39 @@ animate(() => {
       ctx.restore();
       const px = Math.min(R / 14, 0.7 * size * R);
       ctx.font = `${Math.round(px)}px system-ui, sans-serif`;
-      if (px >= 8) { ctx.fillStyle = glow > 0.5 ? css('--accent-ink') : css('--muted'); ctx.fillText(noteName(key), x, y); }
+      if (px >= 8) say(ctx, { basic: noteName(key), advanced: noteName(key) }, x, y, { align: 'center', color: glow > 0.5 ? css('--accent-ink') : css('--muted'), size: Math.round(px) });
       panHands.note({ x, y, r: (size * R) / Math.sqrt(P.aspect), key });
     }
   }
+  ctx.textBaseline = 'alphabetic';
+  say(ctx, { advanced: 'layout, not to scale' }, 6, h - 6, { color: css('--muted') });
   $('#pan-read').textContent = sounding ? `${sounding} note${sounding > 1 ? 's' : ''} ringing` : '';
 }, $('#pan'));
 
 // The struck note's three tuned modes and its double octave over the last two seconds, in dB.
+const flowTools = viewTools($('#flow'), { span: { label: 'Time', options: { s05: '0.5 s', s2: '2 s' }, value: 's2' }, range: { label: 'Range', options: { d40: '40 dB', d70: '70 dB' }, value: 'd70' } });
 animate(() => {
   const { ctx, w, h } = fit($('#flow'));
   ctx.clearRect(0, 0, w, h);
-  const now = performance.now(), span = 2000, lo = -70, hi = 0;
-  const X = (t) => 4 + ((w - 8) * (t - (now - span))) / span, Y = (db) => 6 + ((h - 12) * (hi - Math.max(lo, Math.min(hi, db)))) / (hi - lo);
-  ctx.strokeStyle = css('--grid');
-  for (let db = lo; db <= hi; db += 20) { ctx.beginPath(); ctx.moveTo(0, Y(db)); ctx.lineTo(w, Y(db)); ctx.stroke(); }
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  for (let db = lo + 20; db <= hi; db += 20) ctx.fillText(`${db} dB`, 6, Y(db) - 2);
+  const now = performance.now(), adv = viewLevel() === 2, secs = adv && flowTools.span === 's05' ? 0.5 : 2, lo = adv ? -flowTools.range.slice(1) : -70, hi = 0;
+  const F = frame(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo, hi, name: 'swing, re one thickness', short: 'swing', unit: 'dB', words: ['small', 'large'] } });
+  const { l, r, t: ceil, b: floor } = F.box, X = (t) => F.X((t - now) / 1000), Y = (db) => F.Y(Math.max(lo, Math.min(hi, db)));
+  ctx.save(); ctx.beginPath(); ctx.rect(l, ceil - 1, r - l, floor - ceil + 2); ctx.clip();
   const cols = [css('--accent'), css('--accent-2'), css('--third'), css('--fourth')];
   for (let p = 0; p < 4; p++) {
     ctx.strokeStyle = cols[p]; ctx.lineWidth = 2; ctx.beginPath();
     history.forEach(([t, ...a], i) => { const x = X(t), y = Y(20 * Math.log10(Math.max(a[p], 1e-9))); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
     ctx.stroke(); ctx.lineWidth = 1;
   }
+  ctx.restore();
+  F.read();
   const age = (now - struck) / 1000;
   $('#flow-read').textContent = age < 30 ? `${noteName(focus)} · ${age.toFixed(1)} s · 0 dB = one thickness` : 'strike a key';
 }, $('#flow'));
 
 // The note area from above, its tuned modes' shapes, and the stick.
 const panHands = handles(shell, $('#pan')), areaHands = handles(shell, $('#area'));
+const areaTools = viewTools($('#area'), { as: { label: 'Tones as', options: { ratio: 'Ratio', hz: 'Hz' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#area'));
   ctx.clearRect(0, 0, w, h);
@@ -136,8 +141,7 @@ animate(() => {
     ctx.strokeStyle = css('--text'); ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(sx - 5, sy - 5); ctx.lineTo(sx + 5, sy + 5); ctx.moveTo(sx + 5, sy - 5); ctx.lineTo(sx - 5, sy + 5); ctx.stroke(); ctx.lineWidth = 1;
     areaHands.handle({ id: `stick ${k}`, x: sx, y: sy, params: ['along', 'across'], area: [x0 + bw / 2, y0 + bh / 2, x0 + bw, y0 + bh], set: (x, y) => ({ along: (2 * (x - x0)) / bw - 1, across: (2 * (y - y0)) / bh - 1 }) });
-    ctx.fillStyle = css('--muted');
-    ctx.fillText(`${k < 3 ? NAMES[k] : PATTERN(m)} · ${(m.f / modes[0].f).toFixed(2)}`, x0 + bw / 2, y0 - 6);
+    say(ctx, { basic: ['the note', 'an octave up', 'higher still', 'the shimmer'][k], advanced: `${k < 3 ? NAMES[k] : PATTERN(m)} · ${areaTools.as === 'hz' ? `${number(m.f, 1)} Hz` : (m.f / modes[0].f).toFixed(2)}` }, x0 + bw / 2, y0 - 7, { align: 'center', color: css('--muted') });
   });
   ctx.textAlign = 'left';
 }, $('#area'));

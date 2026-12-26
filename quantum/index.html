@@ -58,19 +58,19 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Quantum carpet">
-          <div class="card-head"><h2>Quantum carpet · <b id="focus-name">A3</b></h2><span class="muted" id="carpet-info"></span></div>
+          <div class="card-head"><h2>Quantum carpet · <b id="focus-name">A3</b></h2><span class="plain-line">a wave blurs, and re-forms</span><span class="muted" id="carpet-info"></span></div>
           <canvas id="carpet"></canvas>
           <div class="caption">|ψ(x, t)|²: position up, time across, sampled once per classical period so the bouncing slows to a crawl. The packet smears out (collapse), splits into q copies at T_rev/q, re-forms mirrored at T_rev/2 and whole at T_rev. The line is now.</div>
         </div>
         <div class="card" data-perform data-view="Packet in the well">
-          <div class="card-head"><h2>Wavepacket in the well</h2><span class="muted" id="well-info"></span></div>
+          <div class="card-head"><h2>Wavepacket in the well</h2><span class="plain-line">it bounces between the walls</span><span class="muted" id="well-info"></span></div>
           <canvas id="well"></canvas>
           <div class="caption">The potential, |ψ(x)|² now (same strobe as the carpet) drawn at the packet’s energy, and the levels it is made of: bar length = |cₙ|². On the Morse well, drag the ring to lift the packet nearer the top or lower it.</div>
         </div>
       </div>
       <div class="row even">
         <div class="card">
-          <div class="card-head"><h2>Return probability |⟨ψ(0)|ψ(t)⟩|²</h2><span class="muted" id="ac-info"></span></div>
+          <div class="card-head"><h2>Return probability</h2><span class="plain-line">how much is back where it began</span><span class="muted" id="ac-info"></span></div>
           <canvas id="autocorr"></canvas>
           <div class="caption">1 at the launch; ½ at T_rev/4 and ⅓ at T_rev/3 (two and three copies, one of them back home); 1 again within half a swing of T_rev/2, where the note comes back, and at T_rev. Faint: with pure dephasing. With the revivals locked to the tempo, drag the ring on the first T_rev to give them more or fewer beats.</div>
         </div>

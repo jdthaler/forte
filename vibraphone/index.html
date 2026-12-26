@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Bar and modes">
-          <div class="card-head"><h2>The bar <b id="bar-key">C4</b></h2><span class="muted" id="bar-read"></span></div>
+          <div class="card-head"><h2>The bar <b id="bar-key">C4</b></h2><span class="plain-line">cut thin in the middle to tune it</span><span class="muted" id="bar-read"></span></div>
           <canvas id="bar"></canvas>
           <div class="caption">The struck bar to scale (thickness ×3) and its first three bending modes, moving with their live amplitudes, slowed down. The arch cut underneath is what puts them at 1 : 4 : 10. ○ cords at mode 1’s nodes, ▼ mallet, ▬ damper felt, ⌒ tube mouth. Drag the mallet’s ring along the bar to strike it elsewhere.</div>
           <div class="details">
@@ -69,9 +69,10 @@
       </div>
       <div class="row">
         <div class="card" data-perform data-view="Tube and disc">
-          <div class="card-head"><h2>Resonator</h2><span class="muted" id="tube-read">strike a key</span></div>
+          <div class="card-head"><h2>Resonator</h2><span class="plain-line">a turning disc opens and shuts the tube</span><span class="muted" id="tube-read">strike a key</span></div>
           <canvas id="tube"></canvas>
           <div class="legend"><span><i style="background:var(--accent)"></i>bar</span><span><i style="background:var(--accent-2)"></i>tube</span><span><i style="background:#e6c15a"></i>coupling κ</span><span><i style="background:#9a9aa8"></i>tube’s own pitch</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>sound in the bar</span><span><i style="background:var(--accent-2)"></i>sound in the tube</span><span><i style="background:#e6c15a"></i>how open it is</span><span><i style="background:#9a9aa8"></i>the tube’s own note</span></div>
           <div class="caption">Left: the tube under the struck bar, its air pressure in a quarter-wave standing wave (largest at the closed bottom), and the disc in its mouth turning with the shaft. Right: how the disc’s angle sets the coupling and the tube’s pitch over one turn (● now), and the energy in bar and tube over the last 4 s. Tap the disc to stop it open, stop it closed, and run it again.</div>
         </div>
         <div class="card" data-view="Spectrum">

@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './voice-instrument.js';
@@ -91,7 +92,7 @@ animate((t) => {
   const x1 = c ? at(c.x1, u) : 0, x2 = c ? at(c.x2, u) : 0;
   const top = c ? Math.max(0.05, ...c.x1.map((x) => half(x)), ...c.x2.map((x) => half(x))) : Math.max(0.05, half(0));
   const acc = css('--accent'), acc2 = css('--accent-2'), grid = css('--grid'), muted = css('--muted'), text = css('--text');
-  const flowH = Math.max(20, h * 0.3), foldH = h - flowH - 8;
+  const flowH = Math.max(20, h * [0.3, 0.38, 0.46][viewLevel()]), foldH = h - flowH - 8;
   const cx = w / 2, scale = Math.min(w * 0.18, 60) / top; // px per mm of opening
   const body = Math.min(w * 0.3, 120);
   // the two masses of each fold: lower (thick) and upper (thin), drawn up the airway
@@ -107,35 +108,39 @@ animate((t) => {
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
-  if (foldH > 60) { ctx.fillText('from the lungs ↑', cx, Math.min(foldH - 2, yBot + 18)); ctx.fillText('↑ to the tract', cx, Math.max(10, yTop - 10)); }
+  if (foldH > 60) { say(ctx, { basic: 'air from the lungs ↑', advanced: 'from the lungs ↑' }, cx, Math.min(foldH - 2, yBot + 18), { align: 'center', color: muted }); say(ctx, { basic: '↑ to the mouth', advanced: '↑ to the tract' }, cx, Math.max(11, yTop - 10), { align: 'center', color: muted }); }
+  scaleBar(ctx, 10, 22, 1 / scale, 'mm of opening', { want: 50 });
   // the flow over the cycle
-  const y0 = h - 4, y1 = h - flowH;
-  ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(8, y0); ctx.lineTo(w - 8, y0); ctx.stroke();
+  const f0 = st ? st.f || st.fT : 0, most = c ? Math.max(1, ...c.U) : 1;
+  const F = frame(ctx, w, flowH, { top: h - flowH, x: { lo: 0, hi: f0 ? 1000 / f0 : 1, ticks: f0 ? undefined : [], name: 'time, one cycle', short: 'time', unit: 'ms', words: ['one cycle', 'later'] }, y: { lo: 0, hi: 1.08 * most, ticks: c ? undefined : [], name: 'flow', unit: 'cm³/s', words: ['shut', 'open'] } });
+  const { l: xl, r: xr, b: y0, t: y1 } = F.box;
+  ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(xl, y0); ctx.lineTo(xr, y0); ctx.stroke();
   if (c) {
     const Umax = Math.max(1, ...c.U);
     ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath();
-    for (let i = 0; i <= 60; i++) { const X = 8 + ((w - 16) * i) / 60, Y = y0 - ((y0 - y1) * Math.max(0, at(c.U, (i / 60) % 1))) / Umax; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+    for (let i = 0; i <= 60; i++) { const X = xl + ((xr - xl) * i) / 60, Y = F.Y(Math.max(0, at(c.U, (i / 60) % 1))); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
     ctx.stroke(); ctx.lineWidth = 1;
-    const xm = 8 + (w - 16) * u;
+    const xm = xl + (xr - xl) * u;
     ctx.strokeStyle = text; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xm, y0); ctx.lineTo(xm, y1); ctx.stroke(); ctx.setLineDash([]);
     const shut = c.x1.filter((x, i) => Math.min(half(x), half(c.x2[i])) <= 0).length / c.x1.length;
     $('#folds-read').textContent = `${fmtHz(st.f || st.fT)} · shut ${(shut * 100).toFixed(0)} % of each cycle · peak flow ${Umax.toFixed(0)} cm³/s`;
   } else {
-    ctx.fillStyle = muted; ctx.textAlign = 'center';
-    ctx.fillText(st ? 'the folds are not moving: only breath' : 'play a note', cx, (y0 + y1) / 2 + 3);
+    const text = st ? 'the folds are not moving: only breath' : 'play a note';
+    say(ctx, { basic: text, advanced: text }, (xl + xr) / 2, (y0 + y1) / 2 + 3, { align: 'center', color: muted });
     $('#folds-read').textContent = '';
   }
 }, $('#folds'));
 
 // The tract's profile, and its transfer with the formants and the note's harmonics.
 const F_MAX = 5000;
+const tractTools = viewTools($('#tract'), { range: { label: 'Range', options: { r40: '40 dB', r70: '70 dB' } } });
 animate(() => {
   const cv = $('#tract');
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   if (!T) return;
   const P = shell.P, acc = css('--accent'), acc2 = css('--accent-2'), grid = css('--grid'), muted = css('--muted');
-  const profH = Math.max(30, h * 0.45), x0 = 10, x1 = w - 10, cy = profH / 2 + 2;
+  const profH = Math.max(30, h * (viewLevel() === 2 ? 0.38 : 0.45)), x0 = 10, x1 = w - 10, cy = profH / 2 + 2;
   const rMax = Math.sqrt(9e-4 / Math.PI), sy = (profH / 2 - 4) / rMax;
   ctx.fillStyle = acc2; ctx.globalAlpha = 0.75; ctx.beginPath();
   const n = T.areas.length, X = (i) => x0 + ((x1 - x0) * i) / n;
@@ -144,26 +149,30 @@ animate(() => {
   for (let i = n - 1; i >= 0; i--) { const r = Math.sqrt(T.areas[i] / Math.PI) * sy; ctx.lineTo(X(i + 1), cy + r); ctx.lineTo(X(i), cy + r); }
   ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
   ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif';
-  ctx.textAlign = 'left'; ctx.fillText('folds', x0, profH - 1);
-  ctx.textAlign = 'right'; ctx.fillText('lips', x1, profH - 1);
+  say(ctx, { basic: 'vocal folds', advanced: 'folds' }, x0, profH - 1, { color: muted });
+  say(ctx, { basic: 'lips', advanced: 'lips' }, x1, profH - 1, { align: 'right', color: muted });
+  scaleBar(ctx, x0 + 6, 14, P.length / (x1 - x0), 'cm', { want: 60 }); // along it, and (upright) across it, as a round tube
+  scaleBar(ctx, x1 - 46, cy + 0.5 * sy * 0.01, 100 / sy, 'cm', { want: 0.01 * sy, vertical: true });
   // the transfer, |U_lips / U_glottis|, in dB on a linear frequency axis
-  const y0 = h - 14, y1 = profH + 8, Xf = (f) => x0 + ((x1 - x0) * f) / F_MAX;
   const db = [];
   for (let i = 0; i <= 200; i++) { const f = 20 + ((F_MAX - 20) * i) / 200; db.push(20 * Math.log10(model.transfer(T.areas, T.length, f))); }
-  const top = Math.max(...db), range = 40;
-  ctx.strokeStyle = grid; ctx.textAlign = 'center';
-  for (let f = 1000; f < F_MAX; f += 1000) { ctx.beginPath(); ctx.moveTo(Xf(f), y1); ctx.lineTo(Xf(f), y0); ctx.stroke(); ctx.fillText(`${f / 1000}k`, Xf(f), h - 3); }
+  const top = Math.max(...db), range = viewLevel() === 2 && tractTools.range === 'r70' ? 70 : 40;
+  const F = frame(ctx, w, h - profH - 4, { top: profH + 4, x: { lo: 0, hi: F_MAX, name: 'frequency', unit: 'Hz', words: ['low tones', 'high tones'] }, y: { lo: top - range, hi: top + 2, name: 'lips’ flow over the folds’', short: 'gain', unit: 'dB', words: ['held back', 'let out'] } });
+  const Xf = F.X, y0 = F.box.b, y1 = F.box.t;
   ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath();
-  db.forEach((d, i) => { const f = 20 + ((F_MAX - 20) * i) / 200, Y = y1 + ((y0 - y1) * Math.min(1, (top - d) / range)); if (i) ctx.lineTo(Xf(f), Y); else ctx.moveTo(Xf(f), Y); });
+  db.forEach((d, i) => { const f = 20 + ((F_MAX - 20) * i) / 200, Y = F.Y(Math.max(top - range, d)); if (i) ctx.lineTo(Xf(f), Y); else ctx.moveTo(Xf(f), Y); });
   ctx.stroke(); ctx.lineWidth = 1;
   for (let k = 1; k * T.f < F_MAX && k < 200; k++) { ctx.strokeStyle = muted; ctx.beginPath(); ctx.moveTo(Xf(k * T.f), y0); ctx.lineTo(Xf(k * T.f), y0 - 4); ctx.stroke(); }
   ctx.fillStyle = css('--text');
-  T.formants.forEach((f, i) => { if (f < F_MAX) ctx.fillText(`F${i + 1}`, Xf(f), y1 + 10); });
+  T.formants.forEach((f, i) => { if (f < F_MAX) say(ctx, { advanced: `F${i + 1}` }, Xf(f), y1 + 10, { align: 'center' }); });
+  F.read();
 }, $('#tract'));
 
 // The vowel chart: F2 to the left, F1 down, on log axes.
 const F1_LO = 200, F1_HI = 1000, F2_LO = 600, F2_HI = 3200;
 let pathCache = { key: '', path: [] };
+const bark = (f) => 26.81 / (1 + 1960 / f) - 0.53; // the ear's own scale (Traunmüller 1990)
+const chartTools = viewTools($('#chart'), { scale: { label: 'Scale', options: { hz: 'Hz', bark: 'Bark' }, title: 'Bark: equal steps sound equally far apart' } });
 const chartHands = handles(shell, $('#chart'));
 animate(() => {
   const cv = $('#chart');
@@ -171,16 +180,10 @@ animate(() => {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   chartHands.begin(ctx);
-  const P = shell.P, pad = 22;
-  const X = (f2) => w - pad - ((w - 2 * pad) * Math.log(f2 / F2_LO)) / Math.log(F2_HI / F2_LO);
-  const Y = (f1) => pad + ((h - 2 * pad) * Math.log(f1 / F1_LO)) / Math.log(F1_HI / F1_LO);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
-  for (const f of [1000, 2000, 3000]) { ctx.beginPath(); ctx.moveTo(X(f), pad); ctx.lineTo(X(f), h - pad); ctx.stroke(); ctx.fillText(`${f / 1000}k`, X(f), h - 8); }
-  for (const f of [300, 500, 700]) { ctx.beginPath(); ctx.moveTo(pad, Y(f)); ctx.lineTo(w - pad, Y(f)); ctx.stroke(); ctx.fillText(`${f}`, pad / 2 + 4, Y(f) + 3); }
-  ctx.fillText('F2 →', w / 2, 10);
-  // Peterson and Barney's averages
-  ctx.font = '13px system-ui, sans-serif';
-  model.VOWELS.forEach((v, i) => { ctx.fillText(VOWEL_NAMES[i][1], X(v.F[1]), Y(v.F[0]) + 4); });
+  const P = shell.P, asBark = viewLevel() === 2 && chartTools.scale === 'bark', to = asBark ? bark : (f) => f, how = asBark ? { unit: 'Bark' } : { unit: 'Hz', scale: 'log' };
+  const F = frame(ctx, w, h, { x: { lo: to(F2_HI), hi: to(F2_LO), ticks: asBark ? [6, 8, 10, 12, 14, 16] : [3000, 2000, 1500, 1000, 700], name: 'second formant, F2', short: 'F2', words: ['tongue forward', 'tongue back'], ...how }, y: { lo: to(F1_HI), hi: to(F1_LO), ticks: asBark ? [2, 3, 4, 5, 6, 7, 8] : [1000, 700, 500, 300, 200], name: 'first formant, F1', short: 'F1', words: ['mouth open', 'mouth closed'], ...how } });
+  const X = (f2) => F.X(to(f2)), Y = (f1) => F.Y(to(f1)), { l, t, r, b } = F.box;
+  // (the vowels named: at Peterson and Barney's averages)
   // the mod wheel's path at this length and larynx tube
   const len = tractLength(P, focus), key = `${len}|${P.larynx}`;
   if (pathCache.key !== key) {
@@ -191,6 +194,7 @@ animate(() => {
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2; ctx.beginPath();
   pathCache.path.forEach(([f1, f2], i) => { if (i) ctx.lineTo(X(f2), Y(f1)); else ctx.moveTo(X(f2), Y(f1)); });
   ctx.stroke(); ctx.lineWidth = 1;
+  model.VOWELS.forEach((v, i) => say(ctx, { basic: VOWEL_NAMES[i][0], advanced: VOWEL_NAMES[i][1] }, X(v.F[1]), Y(v.F[0]) - 11, { align: 'center', size: 13, color: css('--muted') }));
   if (T.formants.length >= 2) {
     ctx.fillStyle = css('--accent');
     ctx.beginPath(); ctx.arc(X(T.formants[1]), Y(T.formants[0]), 5, 0, 2 * Math.PI); ctx.fill();
@@ -204,8 +208,9 @@ animate(() => {
       }
       return best;
     };
-    chartHands.handle({ x: X(T.formants[1]), y: Y(T.formants[0]), params: ['vowel'], area: [pad, pad, w - pad, h - pad], set: (x, y) => ({ vowel: nearest(x, y) }) });
+    chartHands.handle({ x: X(T.formants[1]), y: Y(T.formants[0]), params: ['vowel'], area: [l, t, r, b], set: (x, y) => ({ vowel: nearest(x, y) }) });
   }
+  F.read();
 }, $('#chart'));
 
 update();

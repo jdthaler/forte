@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame as axes, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './abracadabra-instrument.js';
@@ -144,14 +145,15 @@ animate(() => {
     }
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
-  ctx.fillText(`${(P.size < 100 ? `${P.size.toFixed(0)} cm` : `${(P.size / 100).toFixed(1)} m`)} · ${(P.field * charge).toFixed(2)} T of ${P.field.toFixed(P.field < 1 ? 2 : 1)} T`, 6, h - 6);
-  if (v) { ctx.textAlign = 'right'; ctx.fillText(`${fmtFlux(v.flux * v.field)} at the SQUID · noise ${fmtFlux(v.noise)}`, w - 6, h - 6); ctx.textAlign = 'left'; }
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: v ? 'dark matter makes the hole hum' : 'a magnet, wound like a doughnut', advanced: `${(P.size < 100 ? `${P.size.toFixed(0)} cm` : `${(P.size / 100).toFixed(1)} m`)} · ${(P.field * charge).toFixed(2)} T of ${P.field.toFixed(P.field < 1 ? 2 : 1)} T` }, 6, h - 6, quiet);
+  if (v) say(ctx, { advanced: `${fmtFlux(v.flux * v.field)} at the SQUID · noise ${fmtFlux(v.noise)}` }, w - 6, h - 6, { align: 'right', ...quiet });
+  scaleBar(ctx, 10, 22, P.size / 2 / R, 'cm', { want: 60 });
 }, $('#toroid'));
 
 // The search: the averaged spectrum near the last key's axion, with the noise floor and the line
 // the halo predicts.
-const searchHands = handles(shell, $('#search'));
+const searchHands = handles(shell, $('#search')), searchTools = viewTools($('#search'), { level: { label: 'Level', options: { flux: 'μΦ₀²/Hz', over: 'Over the noise' } } });
 animate(() => {
   const { ctx, w, h } = fit($('#search'));
   ctx.clearRect(0, 0, w, h);
@@ -167,28 +169,25 @@ animate(() => {
   // what the halo predicts the bars average to: the line's power in each bin, per Hz, over the noise
   const expect = quiet.line.map((v, b) => still[b] + sig * sig * v);
   const avg = search.sum ? Array.from(search.sum, (v) => v / search.n) : null;
-  const all = [...expect, ...(avg ?? [])].filter((v) => v > 0);
-  let lo = Math.log10(Math.max(1e-6, Math.min(...all, floor || 1e9) * 0.5)), hi = Math.log10(Math.max(...all) * 2);
+  const over = viewLevel() === 2 && searchTools.level === 'over' && still.every((v) => v > 0), as = (v, b) => (over ? v / still[b] : v); // every bin over its own noise
+  const all = [...expect.map(as), ...(avg ?? []).map(as)].filter((v) => v > 0);
+  let lo = Math.log10(Math.max(1e-6, Math.min(...all, over ? 1 : floor || 1e9) * 0.5)), hi = Math.log10(Math.max(...all) * 2);
   if (!(hi > lo)) { lo = -2; hi = 2; }
-  [lo, hi] = searchHands.steady('decades', [lo, hi]);
-  const padL = 34, padB = 16, X = (d) => padL + ((d - bins[0] + df / 2) / (bins.length * df)) * (w - padL - 6);
-  const Y = (v) => h - padB - ((Math.log10(Math.max(v, 10 ** lo)) - lo) / (hi - lo)) * (h - padB - 8);
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid');
-  for (let e = Math.ceil(lo); e <= hi; e++) { ctx.beginPath(); ctx.moveTo(padL, Y(10 ** e)); ctx.lineTo(w - 6, Y(10 ** e)); ctx.stroke(); ctx.fillText(e === 0 ? '1' : `10${String(e).replace('-', '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])}`, 2, Y(10 ** e) + 3); }
-  const step = [0.25, 0.5, 1, 2, 5, 10].find((s) => (bins.length * df) / s <= 8) ?? 10;
-  for (let d = Math.ceil(bins[0] / step) * step; d <= bins[bins.length - 1]; d += step) { ctx.fillText(`${+d.toFixed(2)}`, X(d) - 6, h - 3); }
-  ctx.fillText('Hz', w - 18, h - 3);
+  [lo, hi] = searchHands.steady(over ? 'over' : 'decades', [lo, hi]);
+  const F = axes(ctx, w, h, { x: { lo: bins[0] - df / 2, hi: bins[0] + (bins.length - 0.5) * df, name: 'frequency above the axion’s', short: 'frequency', unit: 'Hz', words: ['slow dark matter', 'fast'] }, y: { lo: 10 ** lo, hi: 10 ** hi, scale: 'log', name: over ? 'power over the noise' : 'flux noise power', short: 'power', unit: over ? '' : 'μΦ₀²/Hz', words: ['quiet', 'loud'] } });
+  const { X, box: { l: padL, r: right, b: base } } = F, Y = (v) => F.Y(Math.max(v, 10 ** lo));
   if (avg) {
     ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.85;
-    avg.forEach((v, b) => { const x = X(bins[b] - df / 2), y = Y(v); ctx.fillRect(x + 0.5, y, Math.max(1, X(df) - X(0) - 1), h - padB - y); });
+    avg.forEach((v, b) => { const x = X(bins[b] - df / 2), y = Y(as(v, b)); ctx.fillRect(x + 0.5, y, Math.max(1, X(df) - X(0) - 1), base - y); });
     ctx.globalAlpha = 1;
   }
-  if (floor > 0 || circuit) { ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, Y(still[0])); still.forEach((v, b) => ctx.lineTo(X(bins[b]), Y(v))); ctx.lineTo(w - 6, Y(still[still.length - 1])); ctx.stroke(); ctx.setLineDash([]); }
+  if (floor > 0 || circuit) { ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, Y(as(still[0], 0))); still.forEach((v, b) => ctx.lineTo(X(bins[b]), Y(as(v, b)))); ctx.lineTo(right, Y(as(still[still.length - 1], still.length - 1))); ctx.stroke(); ctx.setLineDash([]); }
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.beginPath();
-  expect.forEach((v, b) => { const x0 = X(bins[b] - df / 2), x1 = X(bins[b] + df / 2), y = Y(v); if (b) ctx.lineTo(x0, y); else ctx.moveTo(x0, y); ctx.lineTo(x1, y); });
+  expect.forEach((v, b) => { const x0 = X(bins[b] - df / 2), x1 = X(bins[b] + df / 2), y = Y(as(v, b)); if (b) ctx.lineTo(x0, y); else ctx.moveTo(x0, y); ctx.lineTo(x1, y); });
   ctx.stroke(); ctx.lineWidth = 1;
   // the floor is the SQUID's noise, squared
-  searchHands.handle({ x: w - 14, y: Y(floor), params: ['noise'], cursor: 'ns-resize', set: (_, y) => ({ noise: y >= h - padB ? 0 : Math.sqrt(10 ** (lo + ((h - padB - y) * (hi - lo)) / (h - padB - 8))) }) });
+  if (!over) searchHands.handle({ x: right - 8, y: Y(floor), params: ['noise'], cursor: 'ns-resize', set: (_, y) => ({ noise: y >= base ? 0 : Math.sqrt(F.unY(y)) }) });
+  F.read();
   // the readout: how long it has averaged, and how far the axion's bins stand above the noise
   let read = `${noteName(key)}: hold a key to average`;
   if (avg && search.n > 0) {
@@ -215,39 +214,37 @@ function linesIn(P, fa, bins, df, circuit) {
 }
 
 // Where it sits: coupling against mass, log–log.
-const planeHands = handles(shell, $('#plane'));
+const planeHands = handles(shell, $('#plane')), planeTools = viewTools($('#plane'), { mass: { label: 'Axion', options: { ev: 'Mass, eV', hz: 'Frequency, Hz' } } }), HZ_PER_EV = 2.417989e14; // e/h
 animate(() => {
   const { ctx, w, h } = fit($('#plane'));
   ctx.clearRect(0, 0, w, h);
   planeHands.begin(ctx);
-  const P = shell.P, m0 = -11, m1 = -6, g0 = -20, g1 = -5, padL = 34, padB = 16;
-  const X = (m) => padL + ((Math.log10(m) - m0) / (m1 - m0)) * (w - padL - 6), Y = (g) => h - padB - ((Math.log10(g) - g0) / (g1 - g0)) * (h - padB - 6);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  for (let e = m0; e <= m1; e++) { ctx.beginPath(); ctx.moveTo(X(10 ** e), 6); ctx.lineTo(X(10 ** e), h - padB); ctx.stroke(); if (e > m0 && e < m1) ctx.fillText(`10${String(e).replace('-', '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])}`, X(10 ** e) - 10, h - 3); }
-  for (let e = g0; e <= g1; e += 5) { ctx.beginPath(); ctx.moveTo(padL, Y(10 ** e)); ctx.lineTo(w - 6, Y(10 ** e)); ctx.stroke(); ctx.fillText(`10${String(e).replace('-', '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])}`, 2, Y(10 ** e) + 3); }
-  ctx.textAlign = 'right'; ctx.fillText('mass, eV', w - 8, h - padB - 4); ctx.textAlign = 'left';
-  ctx.fillText('g, GeV⁻¹', padL + 4, 16);
+  const P = shell.P, m0 = -11, m1 = -6, g0 = -20, g1 = -5, k = viewLevel() === 2 && planeTools.mass === 'hz' ? HZ_PER_EV : 1;
+  const F = axes(ctx, w, h, { x: { lo: k * 10 ** m0, hi: k * 10 ** m1, scale: 'log', name: k > 1 ? 'the axion’s frequency' : 'the axion’s mass', short: k > 1 ? 'frequency' : 'mass', unit: k > 1 ? 'Hz' : 'eV', ...(k > 1 ? { format: number } : {}), words: ['lighter', 'heavier'] }, y: { lo: 10 ** g0, hi: 10 ** g1, scale: 'log', name: 'coupling to photons, g', short: 'g', unit: 'GeV⁻¹', words: ['shy', 'easy to see'] } });
+  const X = (m) => F.X(k * m), { Y, box: { l: padL, r: right, t: top, b: base } } = F, quiet = { color: css('--muted') };
   // the keyboard's masses
   const kLo = model.axionMass(faOf(P, 21)), kHi = model.axionMass(faOf(P, 108));
-  ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.08; ctx.fillRect(X(kLo), 6, X(kHi) - X(kLo), h - padB - 6); ctx.globalAlpha = 1;
+  ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.08; ctx.fillRect(X(kLo), top, X(kHi) - X(kLo), base - top); ctx.globalAlpha = 1;
   // CAST and the stars: everything above is ruled out
-  ctx.fillStyle = css('--muted'); ctx.globalAlpha = 0.18; ctx.fillRect(padL, 6, w - padL - 6, Y(6.6e-11) - 6); ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.fillText('CAST, stars: ruled out', padL + 4, Y(6.6e-11) - 14);
+  ctx.fillStyle = css('--muted'); ctx.globalAlpha = 0.18; ctx.fillRect(padL, top, right - padL, Y(6.6e-11) - top); ctx.globalAlpha = 1;
+  say(ctx, { basic: 'already ruled out', advanced: 'CAST, stars: ruled out' }, padL + 5, Y(6.6e-11) - 5, quiet);
   // ABRACADABRA-10 cm: the masses its two runs searched, and its best limit
   ctx.strokeStyle = css('--accent-2'); ctx.fillStyle = css('--accent-2');
   const yA = Y(3.2e-11);
   ctx.beginPath(); ctx.moveTo(X(0.31e-9), yA + 8); ctx.lineTo(X(0.31e-9), yA + 12); ctx.lineTo(X(8.27e-9), yA + 12); ctx.lineTo(X(8.27e-9), yA + 8); ctx.stroke();
   ctx.beginPath(); ctx.arc(X(2.99e-9), yA, 3, 0, 2 * Math.PI); ctx.fill();
-  ctx.fillText('ABRACADABRA-10 cm', X(8.27e-9) + 4, yA + 12);
+  say(ctx, { basic: 'the real search', advanced: 'ABRACADABRA-10 cm' }, X(8.27e-9) + 5, yA + 16, { color: css('--accent-2') });
   // the QCD axion: g = (α / 2π f_a) |E/N − 1.92|, m = 5.70 μeV × 10¹² GeV / f_a (KSVZ: E/N = 0; DFSZ: 8/3)
   const qcd = (m, c) => ((7.2973525693e-3 / (2 * Math.PI)) * c * m) / (5.7e-6 * 1e12);
   ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.6;
   for (const c of [1.92, Math.abs(8 / 3 - 1.92)]) { ctx.beginPath(); ctx.moveTo(X(10 ** m0), Y(qcd(10 ** m0, c))); ctx.lineTo(X(10 ** m1), Y(qcd(10 ** m1, c))); ctx.stroke(); }
-  ctx.globalAlpha = 1; ctx.fillStyle = css('--text'); ctx.fillText('QCD axion', X(1e-8), Y(qcd(1e-8, 1.92)) - 6);
+  ctx.globalAlpha = 1; say(ctx, { basic: 'where theory expects it', advanced: 'QCD axion: KSVZ, DFSZ' }, X(3e-8), Y(qcd(3e-8, 1.92)) - 8, { align: 'center' });
   // this universe's coupling, and the keys sounding
   ctx.strokeStyle = css('--accent'); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(kLo), Y(P.coupling)); ctx.lineTo(X(kHi), Y(P.coupling)); ctx.stroke(); ctx.setLineDash([]);
   for (const v of frame.voices) { ctx.fillStyle = hue(v.key); ctx.beginPath(); ctx.arc(X(model.axionMass(faOf(P, v.key))), Y(P.coupling), 3 + 3 * Math.min(1, v.field * v.charge), 0, 2 * Math.PI); ctx.fill(); }
-  planeHands.handle({ x: X(kHi) + 9, y: Y(P.coupling), params: ['coupling'], cursor: 'ns-resize', set: (_, y) => ({ coupling: 10 ** (g0 + ((h - padB - y) * (g1 - g0)) / (h - padB - 6)) }) });
+  planeHands.handle({ x: X(kHi) + 9, y: Y(P.coupling), params: ['coupling'], cursor: 'ns-resize', set: (_, y) => ({ coupling: F.unY(y) }) });
+  say(ctx, { basic: 'this keyboard', advanced: 'the keys' }, X(kLo), Y(P.coupling) - 8, { color: css('--accent') });
+  F.read();
 }, $('#plane'));
 
 update();

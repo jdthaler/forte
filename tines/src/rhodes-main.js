@@ -7,8 +7,8 @@ import { createShell } from '../../shared/shell.js';
 import { INSTRUMENT } from './tines-instrument.js';
 import { noteName } from './tine.js';
 import { TinesWasmEngine, wasmModel } from './tines-wasm.js'; // the slow-motion view runs its own engine
-import { MotionView, PickupView, SpectrumView, MODE_COLORS, modeKind } from './rhodes-viz.js';
-import { SpectrogramView } from '../../shared/views.js';
+import { MotionView, PickupView, MODE_COLORS, modeKind } from './rhodes-viz.js';
+import { SpectrumView, SpectrogramView } from '../../shared/views.js';
 import { unfocus } from '../../shared/focus.js';
 
 const $ = (s) => document.querySelector(s);
@@ -68,8 +68,9 @@ function setFocus(key, vel) {
   shell.keys.focus(key);
   const model = keyData(key);
   showInfo(model);
-  spectrum.set(model.info.f0, model.modes);
-  spectro.set(model.info.f0, model.modes.map((md) => ({ f: md.f, color: MODE_COLORS[modeKind(md)] })));
+  const markers = model.modes.map((md) => ({ f: md.f, color: MODE_COLORS[modeKind(md)] }));
+  spectrum.set(model.info.f0, markers);
+  spectro.set(model.info.f0, markers);
   clearTimeout(simTimer);
   simTimer = setTimeout(() => runSim(key, vel), 30);
 }
@@ -100,7 +101,7 @@ function runSim(key, vel) {
   const { yMin, yMax, contactSamples } = v, contactMs = (contactSamples / eng.fs2) * 1000;
   eng.destroy(); // (its memory in the WebAssembly)
   motion.set({ frames, eta: Float64Array.from(eta), dt: stride / fs(), model, P: { ...P() }, title: `${noteName(key)} · ${vel.toFixed(2)} m/s` });
-  pickupView.set({ flux: wasm.flux, wid: data.pickup.wid, yoff: data.pickup.yoff, yMin, yMax, wave: Float32Array.from(L.subarray(0, nw)) });
+  pickupView.set({ flux: wasm.flux, wid: data.pickup.wid, yoff: data.pickup.yoff, yMin, yMax, wave: Float32Array.from(L.subarray(0, nw)), fs: fs() });
   $('#pickup-read').textContent = `swing ${(yMin * 1000).toFixed(2)}…+${(yMax * 1000).toFixed(2)} mm across a ${(data.pickup.wid * 1000).toFixed(2)} mm bump · contact ${contactMs.toFixed(2)} ms`;
 }
 

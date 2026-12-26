@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './universe-instrument.js';
@@ -148,27 +149,31 @@ function table() {
 // Where Planck measured the first peaks of the temperature spectrum (2018 results. I, table 5), on the scale of the
 // waves: a wave of k = mπ/r_s* is seen at the multipole mπ/θ*, and 100 θ* = 1.0411 (2018 results. VI).
 const PLANCK_PEAKS = [220.6, 538.1, 809.8, 1147.8, 1446.8, 1779, 2075].map((l) => (l * 0.010411) / Math.PI);
+const waveTools = viewTools($('#waves'), { by: { label: 'Waves by', options: { harmonic: 'Harmonic', k: 'k', l: 'ℓ' }, title: 'k: the wavenumber, per Mpc; ℓ: the multipole it would have on Planck’s sky' } });
 const waveHands = handles(shell, $('#waves'));
 animate(() => {
   const { ctx, w, h } = fit($('#waves'));
   ctx.clearRect(0, 0, w, h);
   waveHands.begin(ctx);
   if (!uni) return;
-  const t = now(), padL = 8, padR = 8, padT = 10, histH = 26, padB = 16 + histH, W = Math.max(10, w - padL - padR), Hh = Math.max(10, h - padT - padB);
-  const hmax = Math.max(4, Math.min(HMAX, Math.floor(W / 28))), X = (x) => padL + (W * x) / hmax, y0 = padT + Hh / 2;
+  const t = now(), histH = viewLevel() ? 26 : 14, W = Math.max(10, w - 60), hmax = Math.max(4, Math.min(HMAX, Math.floor(W / 28)));
   // the scale: the largest the harmonics reach at recombination
   let top = 0.5;
   for (let m = 0; m < H; m++) top = Math.max(top, Math.abs(uni.sky[m][NT - 1]), Math.abs(uni.plasma[m][NT - 1]));
-  const Y = (v) => y0 - (0.46 * Hh * v) / top;
+  const by = viewLevel() === 2 ? waveTools.by : 'harmonic', per = { harmonic: 1, k: Math.PI / bg.rsStar, l: Math.PI / 0.010411 }[by]; // (θ* = 0.010411 rad: the sound horizon on Planck's sky)
+  // Drawn where gravity's wells are, as the textbooks do (the engine's waves start as hills): a compression is hotter, and up.
+  const nu = 0.2271 * shell.P.neutrinos, psi = 20 / (15 + (4 * nu) / (1 + nu)); // the potential every wave starts with
+  const F = frame(ctx, w, h - histH, {
+    x: { lo: 0, hi: hmax * per, ticks: by === 'harmonic' ? Array.from({ length: hmax }, (_, m) => m + 1) : undefined, name: { harmonic: 'harmonic m, k = mπ/r_s*', k: 'wavenumber k', l: 'multipole ℓ' }[by], short: by === 'harmonic' ? 'harmonic' : undefined, unit: by === 'k' ? 'per Mpc' : '', words: ['long waves', 'short waves'] },
+    y: { lo: -1.08 * top / psi, hi: 1.08 * top / psi, name: '(Θ₀ + ψ) / |ψ at the start|', short: '(Θ₀ + ψ) / |ψ|', words: ['cooler', 'hotter'] },
+  });
+  const X = (m) => F.X(m * per), Y = (v) => F.Y(-v / psi), y0 = Y(0), { l: padL } = F.box, padR = w - F.box.r;
   ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
-  for (let m = 1; m <= hmax; m++) ctx.fillText(String(m), X(m), padT + Hh + 11);
-  ctx.textAlign = 'left';
   // Planck's peaks, along the top
   ctx.strokeStyle = css('--text'); ctx.fillStyle = css('--muted'); ctx.globalAlpha = 0.8;
   for (const m of PLANCK_PEAKS) if (m <= hmax) { ctx.beginPath(); ctx.moveTo(X(m), 1); ctx.lineTo(X(m), 9); ctx.stroke(); }
-  ctx.globalAlpha = 1; ctx.fillText('Planck’s peaks', X(PLANCK_PEAKS.findLast((m) => m <= hmax)) + 6, 9);
+  ctx.globalAlpha = 1; say(ctx, { basic: 'the real sky’s', advanced: 'Planck’s peaks' }, X(PLANCK_PEAKS.findLast((m) => m <= hmax)) + 6, 10, { color: css('--muted') });
   // the harmonics: bars, the odd ones (compressions at recombination) in the accent
   const bw = Math.max(3, Math.min(14, W / hmax / 3));
   const own = slid(t);
@@ -197,6 +202,7 @@ animate(() => {
     ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   // the history: from the beginning to recombination (and the light streaming away after)
+  F.read(({ x, y }) => `${by === 'harmonic' ? `m = ${x.toFixed(1)}` : by === 'k' ? `k = ${x.toFixed(4)} per Mpc` : `ℓ = ${x.toFixed(0)}`} · ${y.toFixed(2)}`);
   const hy = h - histH + 6, hx0 = padL, hx1 = w - padR - 40, HX = (u) => hx0 + (hx1 - hx0) * Math.min(1, u);
   ctx.strokeStyle = css('--grid'); ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(hx0, hy); ctx.lineTo(hx1, hy); ctx.stroke();
@@ -204,7 +210,7 @@ animate(() => {
   ctx.lineWidth = 1;
   const ueq = bg.tauEq / bg.tauStar;
   ctx.fillStyle = css('--muted');
-  if (ueq < 1) { ctx.fillRect(HX(ueq) - 0.5, hy - 5, 1, 10); ctx.fillText('equality', Math.min(HX(ueq) + 3, hx1 - 110), hy + 13); }
+  if (ueq < 1) { ctx.fillRect(HX(ueq) - 0.5, hy - 5, 1, 10); say(ctx, { basic: 'dark matter takes over', advanced: 'equality' }, Math.min(HX(ueq) + 9, hx1 - 110), hy + 14, { color: css('--muted') }); }
   // Equality's place: with a the scale factor, a/a_eq = (1 + (√2 − 1)τ/τ_eq)² − 1, and a_eq goes as 1 over all the
   // matter there is. More dark matter: sooner.
   waveHands.handle({ x: HX(ueq), y: hy, params: ['darkMatter'], cursor: 'ew-resize', set: (x) => {
@@ -212,9 +218,9 @@ animate(() => {
     return { darkMatter: ((shell.P.darkMatter + shell.P.baryons) * want) / sinceEq - shell.P.baryons };
   } });
   ctx.fillRect(HX(1) - 0.5, hy - 6, 1, 12);
-  ctx.textAlign = 'right'; ctx.fillText('recombination', HX(1), hy + 13); ctx.textAlign = 'left';
+  say(ctx, { basic: w > 420 ? 'the light goes free, at 380 000 years' : null, advanced: 'recombination' }, HX(1), hy + 14, { align: 'right', color: css('--muted') });
   const label = t.idle ? 'at recombination' : t.streaming ? 'the light streams away' : `${fmtN(ageAt(t.u * bg.tauStar))} years`;
-  if (t.streaming) ctx.fillText('→ free', hx1 + 6, hy + 3);
+  if (t.streaming) say(ctx, { basic: '→ free', advanced: '→ free' }, hx1 + 6, hy + 3, { color: css('--muted') });
   $('#epoch').textContent = own ? `${label} · its own Ω_b h² = ${own.baryons.toFixed(4)}` : label;
 }, $('#waves'));
 
@@ -248,6 +254,7 @@ function cmb(v) {
   const x = Math.max(0, Math.min(0.9999, 0.5 + 0.5 * v)) * (CMB.length - 1), i = Math.floor(x), f = x - i;
   return CMB[i].map((a, k) => 255 * (a + f * (CMB[i + 1][k] - a)));
 }
+const skyTools = viewTools($('#sky'), { size: { label: 'Size in', options: { mpc: 'Mpc', deg: 'Degrees' }, title: 'Degrees: as wide as it would look on our sky' } });
 animate(() => {
   const { ctx, w, h } = fit($('#sky'));
   ctx.clearRect(0, 0, w, h);
@@ -271,11 +278,14 @@ animate(() => {
   const g = offscreen.getContext('2d'), img = g.createImageData(SKY, SKY);
   for (let i = 0; i < field.length; i++) { const [r, gg, b] = cmb(field[i] / skyTop); img.data[4 * i] = r; img.data[4 * i + 1] = gg; img.data[4 * i + 2] = b; img.data[4 * i + 3] = 255; }
   g.putImageData(img, 0, 0);
-  const side = Math.max(4, Math.min(w, h - 14));
+  const side = Math.max(4, Math.min(w, h)), left = (w - side) / 2;
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(offscreen, (w - side) / 2, 0, side, side);
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText(`${(3 * bg.rsStar).toFixed(0)} Mpc across, three sound horizons`, (w - side) / 2, side + 11);
+  ctx.drawImage(offscreen, left, 0, side, side);
+  const deg = viewLevel() === 2 && skyTools.size === 'deg', wide = deg ? ((3 * bg.rsStar) / 13873) * (180 / Math.PI) : 3 * bg.rsStar; // (13 873 Mpc: how far off the microwave background is)
+  scaleBar(ctx, left + 10, side - 10, wide / side, deg ? '°' : 'Mpc', { want: side * 0.35 });
+  const beside = left > 120, kx = beside ? 10 : left + 10;
+  colourKey(ctx, kx, 8, { at: (u) => `rgb(${cmb(2 * u - 1).map(Math.round).join(',')})`, lo: '−1', hi: '1', name: 'δT, of its most', words: ['cooler', 'hotter'], width: 90 });
+  say(ctx, { advanced: 'three sound horizons across' }, beside ? 10 : left + side - 8, beside ? side - 10 : side - 10, { align: beside ? 'left' : 'right' });
 }, $('#sky'));
 
 update();

@@ -17,7 +17,7 @@
   --warn: #ff6b6b;
   --radius: 10px;
   /* the page's own colours, which its views are drawn in, whatever accent a theme gives the page */
-  --drawn: var(--accent); --drawn-2: var(--accent-2);
+  --drawn: var(--accent); --drawn-2: var(--accent-2); --drawn-muted: var(--muted);
   color-scheme: dark;
 }
 
@@ -91,7 +91,7 @@ input[type=range] { width: 100%; margin: 4px 0 0; accent-color: var(--accent); h
 .caption { color: var(--muted); font-size: 11px; margin-top: 4px; }
 canvas { width: 100%; flex: 1; min-height: 0; display: block; }
 .legend { --accent: var(--drawn); --accent-2: var(--drawn-2); display: flex; gap: 14px; color: var(--muted); font-size: 11px; padding-top: 4px; flex-wrap: wrap; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend i { --muted: var(--drawn-muted); display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 
 dl.info, #info { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
 dl.info dt, #info dt { color: var(--muted); }

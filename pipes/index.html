@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Jet in the mouth">
-          <div class="card-head"><h2>The jet in the mouth, slowed down <b id="jet-key">c¹</b></h2><span class="muted" id="jet-read">play a key</span></div>
+          <div class="card-head"><h2>The jet in the mouth, slowed down <b id="jet-key">c¹</b></h2><span class="plain-line">like a whistle</span><span class="muted" id="jet-read">play a key</span></div>
           <canvas id="jet"></canvas>
           <div class="caption">The mouth cut through and turned on its side, one cycle over two seconds: the air moving through the mouth (yellow) bends the jet at the flue; the jet widens and its bend grows on the way across, steering it into the pipe or out of it at the labium. Drag the ring on the labium’s edge: along the jet to cut the mouth up higher or lower, across it to set the edge off the jet’s axis.</div>
           <div class="details">
@@ -67,17 +67,19 @@
           </div>
         </div>
         <div class="card" data-view="Pressure and flow">
-          <div class="card-head"><h2>Pressure against flow at the mouth</h2><span class="muted" id="loop-read"></span></div>
+          <div class="card-head"><h2>Pressure against flow at the mouth</h2><span class="plain-line">each loop feeds the sound</span><span class="muted" id="loop-read"></span></div>
           <canvas id="loop"></canvas>
           <div class="legend"><span><i style="background:var(--accent)"></i>this cycle</span><span><i style="background:var(--accent-2)"></i>the moment shown on the left</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>one swing of the air</span><span><i style="background:var(--accent-2)"></i>now, as in the picture of the jet</span></div>
           <div class="caption">The pressure across the mouth against the air’s speed through it. Where they rise and fall together (the loop leans ↗) the jet feeds the pipe; the steps are the jet flipping across the labium.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="The wind">
-          <div class="card-head"><h2>The wind in the chest</h2><span class="muted" id="wind-read"></span></div>
+          <div class="card-head"><h2>The wind in the chest</h2><span class="plain-line">big chords make the wind sag</span><span class="muted" id="wind-read"></span></div>
           <canvas id="wind"></canvas>
           <div class="legend"><span><i style="background:var(--accent)"></i>chest pressure</span><span><i style="background:#9fb4c8"></i>the bellows’ weights</span><span><i style="background:#ffd27a"></i>air drawn (L/s, right)</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>wind for the pipes</span><span><i style="background:#9fb4c8"></i>what the bellows push</span><span><i style="background:#ffd27a"></i>how much the pipes take</span></div>
           <div class="caption">The chest’s pressure over the last eight seconds: chords drain it and it sags; a flexible wind dips and rings; the tremulant pulses it.</div>
         </div>
         <div class="card" data-perform data-view="Spectrum">

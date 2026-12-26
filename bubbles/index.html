@@ -58,12 +58,12 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Tank">
-          <div class="card-head"><h2>The tank</h2><span class="muted" id="tank-read"></span></div>
+          <div class="card-head"><h2>The tank</h2><span class="plain-line">each key lets go one bubble</span><span class="muted" id="tank-read"></span></div>
           <canvas id="tank"></canvas>
           <div class="caption">Side view, to scale (bubbles drawn twice their size): the row of nozzles on the bottom, low notes on the left, and the bubbles rising at their terminal speed, coloured by pitch and glowing while they ring. ◉ the two hydrophones you listen through, 35 cm in front of the row. Press a nozzle to blow its bubbles; drag the ring on the surface to fill the tank or drain it.</div>
         </div>
         <div class="card" data-perform data-view="Latest bubble">
-          <div class="card-head"><h2>Latest bubble <b id="wave-key"></b></h2><span class="muted" id="wave-read">play a key</span></div>
+          <div class="card-head"><h2>Latest bubble <b id="wave-key"></b></h2><span class="plain-line">the sound it makes in the water</span><span class="muted" id="wave-read">play a key</span></div>
           <canvas id="wave"></canvas>
           <div class="caption">The pressure the engine computed for the last bubble released (one hydrophone’s share, in pascals), and the model’s decay envelope e<sup>−bt</sup> (dashed). Its pitch and damping δ = 1/Q, split into heat flow, radiation and viscosity.</div>
           <div class="details">
@@ -74,9 +74,10 @@
       </div>
       <div class="row">
         <div class="card" data-view="Damping">
-          <div class="card-head"><h2>Damping across the keyboard</h2><span class="muted" id="devin-read"></span></div>
+          <div class="card-head"><h2>Damping across the keyboard</h2><span class="plain-line">why small bubbles go “plink”</span><span class="muted" id="devin-read"></span></div>
           <canvas id="devin"></canvas>
           <div class="legend"><span><i style="background:#ff9a5a"></i>heat flow δ<sub>th</sub></span><span><i style="background:#6fb8ff"></i>radiation δ<sub>rad</sub></span><span><i style="background:#9fe39f"></i>viscosity δ<sub>vis</sub></span><span><i style="background:#ebebef"></i>total</span><span><i style="background:#d8a0ff"></i>κ (right axis)</span></div>
+          <div class="legend plain"><span><i style="background:#ff9a5a"></i>lost as heat</span><span><i style="background:#6fb8ff"></i>sent out as sound</span><span><i style="background:#9fe39f"></i>lost to the water’s stickiness</span><span><i style="background:#ebebef"></i>all of it</span></div>
           <div class="caption">Devin’s damping constants for every key’s bubble under the current settings (log scale), and the gas’s effective polytropic exponent κ, between 1 (isothermal) and γ (adiabatic).</div>
         </div>
         <div class="card" data-view="Spectrum">

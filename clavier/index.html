@@ -80,9 +80,10 @@
       </div>
       <div class="row">
         <div class="card">
-          <div class="card-head"><h2>Pickup comb</h2><span class="muted" id="comb-sub"></span></div>
+          <div class="card-head"><h2>Pickup comb</h2><span class="plain-line">where a pickup sits makes its tone</span><span class="muted" id="comb-sub"></span></div>
           <canvas id="comb"></canvas>
           <div class="legend" id="comb-legend"></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>what you hear</span><span><i style="background:var(--accent-2)"></i>the lower pickup</span><span><i style="background:#7cb8ff"></i>the upper one</span><span><i style="background:var(--text)"></i>the tone switches</span></div>
           <div class="caption">Each pickup hears partial n in proportion to sin(nπx/L): partials with a node over a pole vanish. The switches add the two pickups, or subtract them to cancel what they share. The dashed line is what the tone tabs then let through of each partial, under the most they pass: Soft falls away to the right, Brilliant climbs.</div>
         </div>
         <div class="card" data-perform>

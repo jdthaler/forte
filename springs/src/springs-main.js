@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, KEY_MIN, KEY_MAX } from './springs-instrument.js';
 import { wasmModel } from './springs-wasm.js';
@@ -102,7 +103,8 @@ function heat(t) { // 0..1 → dark → steel blue → accent → white
   const seg = t < 0.45 ? [a, b, t / 0.45] : t < 0.85 ? [b, c, (t - 0.45) / 0.4] : [c, d, (t - 0.85) / 0.15];
   return seg[0].map((v, i) => Math.round(v + (seg[1][i] - v) * seg[2]));
 }
-function buildEcho(m, fTop) {
+const echoTools = viewTools(ecv, { range: { label: 'Range', options: { near: '30 dB', far: '55 dB' }, value: 'far' }, span: { label: 'Time', options: { all: 'All', first: 'First third' } } });
+function buildEcho(m, fTop, range) {
   const x = m.data.subarray(0, m.n), fs = m.fs, sp = scaleSpring(model.tuneSpring(m.key, shell.P), springsFor(m.key).rho);
   let w = 32;
   while (w < Math.min(2048, (sp.TD * fs) / 3)) w <<= 1;
@@ -119,7 +121,7 @@ function buildEcho(m, fTop) {
   const cv = document.createElement('canvas'); cv.width = frames; cv.height = bins;
   const ctx = cv.getContext('2d'), img = ctx.createImageData(frames, bins);
   for (let f = 0; f < frames; f++) for (let b = 0; b < bins; b++) {
-    const db = 10 * Math.log10(S[f * bins + b] / mx + 1e-30), t = Math.max(0, Math.min(1, (db + 55) / 55)), [r, g, bb] = heat(t), q = ((bins - 1 - b) * frames + f) * 4;
+    const db = 10 * Math.log10(S[f * bins + b] / mx + 1e-30), t = Math.max(0, Math.min(1, (db + range) / range)), [r, g, bb] = heat(t), q = ((bins - 1 - b) * frames + f) * 4;
     img.data[q] = r; img.data[q + 1] = g; img.data[q + 2] = bb; img.data[q + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
@@ -129,15 +131,17 @@ animate(() => {
   if (!FX) return;
   const { ctx, w, h } = fit(ecv);
   ctx.clearRect(0, 0, w, h);
-  const padL = 34, padB = 16, padT = 4, W = Math.max(10, w - padL - 6), H = Math.max(10, h - padB - padT);
-  const fresh = echo && echo.key === focus;
-  ctx.fillStyle = '#0c0c12'; ctx.fillRect(padL, padT, W, H);
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid');
-  if (!fresh) { ctx.textAlign = 'center'; ctx.fillText(`strike ${noteName(focus)} to hear its echoes`, padL + W / 2, padT + H / 2); return; }
-  const sp = FX.sp, fTop = FX.fTop;
-  if (!echoImage || echoImage.key !== echo.key || echoImage.fTop !== fTop) { echoImage = buildEcho(echo, fTop); echoImage.fTop = fTop; }
-  const E = echoImage, dur = E.dur;
-  const X = (t) => padL + (W * t) / dur, Y = (f) => padT + H * (1 - f / fTop);
+  const fresh = echo && echo.key === focus, sp = FX.sp, fTop = FX.fTop, adv = viewLevel() === 2, range = adv && echoTools.range === 'near' ? 30 : 55;
+  if (fresh && (!echoImage || echoImage.key !== echo.key || echoImage.fTop !== fTop || echoImage.range !== range)) { echoImage = buildEcho(echo, fTop, range); Object.assign(echoImage, { fTop, range }); }
+  const E = echoImage, dur = (fresh ? E.dur : 4 * sp.TD) / (adv && echoTools.span === 'first' ? 3 : 1);
+  const F = frame(ctx, w, h, {
+    x: { lo: 0, hi: dur * 1000, name: 'time after the strike', short: 'time', unit: 'ms', words: ['the strike', 'later'] },
+    y: { lo: 0, hi: fTop, name: 'frequency', unit: 'Hz', words: ['low', 'high'] },
+    lines: false, fill: '#0c0c12',
+  });
+  const { l: padL, t: padT } = F.box, W = F.box.r - padL, H = F.box.b - padT, X = (t) => F.X(t * 1000), Y = F.Y;
+  if (!fresh) { const t = `strike ${noteName(focus)} to hear its echoes`; say(ctx, { basic: t, advanced: t }, padL + W / 2, padT + H / 2, { align: 'center', color: css('--muted') }); return; }
+  ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, W, H); ctx.clip();
   ctx.imageSmoothingEnabled = true;
   // the image's frame f is centred at t0 + f·hop
   ctx.drawImage(E.cv, 0, 0, E.cv.width, E.cv.height, X(E.t0), Y(E.fTopImg), (W * E.cv.width * E.hopT) / dur, H * (E.fTopImg / fTop));
@@ -153,13 +157,10 @@ animate(() => {
     }
   }
   ctx.globalAlpha = 1;
-  if (sp.Fc < fTop) { ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(padL, Y(sp.Fc)); ctx.lineTo(padL + W, Y(sp.Fc)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = css('--text'); ctx.textAlign = 'right'; ctx.fillText('F_C', padL + W - 3, Y(sp.Fc) - 3); }
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  const fStep = fTop > 8000 ? 4000 : fTop > 3000 ? 1000 : fTop > 1200 ? 500 : 200;
-  for (let f = 0; f <= fTop; f += fStep) ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, padL - 4, Y(f) + 3);
-  ctx.textAlign = 'center';
-  const tStep = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2].find((s) => dur / s <= 8) || 0.5;
-  for (let t = 0; t <= dur + 1e-9; t += tStep) ctx.fillText(`${Math.round(t * 1000)} ms`, X(t), h - 4);
+  if (sp.Fc < fTop) { ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(padL, Y(sp.Fc)); ctx.lineTo(padL + W, Y(sp.Fc)); ctx.stroke(); ctx.setLineDash([]); say(ctx, { basic: 'the chirps end here', advanced: 'transition F_C' }, padL + W - 4, Y(sp.Fc) - 4, { align: 'right' }); }
+  ctx.restore();
+  if (adv) colourKey(ctx, padL + W - 100, padT + 4, { at: (u) => `rgb(${heat(u).join(',')})`, lo: -range, hi: 0, name: 'level', unit: 'dB' });
+  F.read();
   $('#echo-key').textContent = noteName(echo.key);
   $('#echo-read').textContent = `T_D ${fmtT(sp.TD)} · F_C ${fmtF(sp.Fc)}`;
 }, ecv);
@@ -172,14 +173,12 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   dispHands.begin(ctx);
   const { sp, curve, s0 } = FX, fTop = dispHands.steady('top', FX.fTop), A = sp.solver.rc.A, R = sp.R, L = s0.L;
-  const gap = 34, padL = 36, padB = 18, padT = 6, half = Math.max(40, (w - padL * 2 - gap) / 2), H = Math.max(10, h - padB - padT);
   const kTop = Math.max(...curve[0].map((p) => p.k)) * R;
-  const XL = (kR) => padL + (half * kR) / kTop, YF = (f) => padT + H * (1 - f / fTop);
-  const x2 = padL + half + gap + padL * 0.4, half2 = w - x2 - 6, XR = (f) => x2 + (half2 * f) / fTop;
   const tMax = sp.slinky ? 2.5 * (2 * L) / Math.max(...curve[0].filter((p) => p.f > 200).map((p) => Math.abs(p.cg)), 1) : 4 * sp.TD;
-  const YT = (t) => padT + H * (1 - t / tMax);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
-  ctx.strokeRect(padL, padT, half, H); ctx.strokeRect(x2, padT, half2, H);
+  const mid = Math.round(w / 2);
+  const FL = frame(ctx, mid - 4, h, { x: { lo: 0, hi: kTop, name: 'wavenumber × coil radius, kR', short: 'kR', words: ['long waves', 'short'] }, y: { lo: 0, hi: fTop, name: 'frequency', unit: 'Hz', words: ['low', 'high'] } });
+  const FR = frame(ctx, w - mid - 4, h, { left: mid + 4, x: { lo: 0, hi: fTop, name: 'frequency', unit: 'Hz', words: ['low', 'high'] }, y: { lo: 0, hi: tMax * 1000, name: 'round trip', unit: 'ms', words: ['quick', 'slow'] } });
+  const XL = FL.X, YF = FL.Y, XR = FR.X, YT = (t) => FR.Y(t * 1000), { l: padL, t: padT } = FL.box, half = FL.box.r - padL, H = FL.box.b - padT, x2 = FR.box.l, half2 = FR.box.r - x2;
   const col = [css('--axial'), css('--accent')];
   // the two sheets, drawn point by point, bright where the beads drive them
   for (let j = 0; j < 2; j++) for (const [panel, xf, yf] of [[0, (p) => XL(p.k * R), (p) => YF(p.f)], [1, (p) => XR(p.f), (p) => YT((2 * L) / Math.abs(p.cg))]]) {
@@ -210,25 +209,18 @@ animate(() => {
   const k0 = Math.cos(sp.alpha);
   ctx.beginPath(); ctx.moveTo(XL(k0), padT); ctx.lineTo(XL(k0), padT + H); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = css('--text'); ctx.textAlign = 'left';
-  if (sp.Fc < fTop) { ctx.fillText('F_C', padL + 3, YF(sp.Fc) - 4); ctx.fillText('F_C', XR(sp.Fc) + 3, padT + 10); }
-  if (sp.TD < tMax) { ctx.textAlign = 'right'; ctx.fillText('T_D', x2 + half2 - 3, YT(sp.TD) - 4); ctx.textAlign = 'left'; }
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  ctx.fillText('kR (wavenumber × coil radius)', padL + half / 2, h - 4);
-  ctx.fillText('frequency', x2 + half2 / 2, h - 4);
-  ctx.fillText('1/R', XL(k0), padT + 10);
+  if (sp.Fc < fTop) { say(ctx, { basic: 'the chirps end here', advanced: 'F_C' }, padL + 4, YF(sp.Fc) - 5); say(ctx, { advanced: 'F_C' }, XR(sp.Fc) + 3, padT + 11); }
+  if (sp.TD < tMax) say(ctx, { advanced: 'T_D, at low frequency' }, x2 + half2 - 3, YT(sp.TD) + 13, { align: 'right' });
+  say(ctx, { advanced: 'k = 1/R' }, XL(k0) + 3, padT + H - 5, { color: css('--muted') });
   // F_C goes as the wire's thickness
-  if (sp.Fc < fTop) dispHands.handle({ x: padL + half - 10, y: YF(sp.Fc), params: ['wire'], cursor: 'ns-resize', set: (_, y) => ({ wire: (shell.P.wire * (1 - (y - padT) / H) * fTop) / sp.Fc }) });
-  ctx.textAlign = 'right';
-  const fStep = fTop > 8000 ? 4000 : fTop > 3000 ? 1000 : fTop > 1200 ? 500 : 200;
-  for (let f = fStep; f < fTop; f += fStep) ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, padL - 3, YF(f) + 3);
-  for (const fr of [1, 2, 3]) ctx.fillText(`${(fr * tMax * 250).toFixed(tMax < 0.02 ? 1 : 0)}`, x2 - 3, YT((fr * tMax) / 4) + 3);
-  ctx.save(); ctx.translate(x2 - 24, padT + H / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('round trip, ms', 0, 0); ctx.restore();
+  if (sp.Fc < fTop) dispHands.handle({ x: padL + half - 10, y: YF(sp.Fc), params: ['wire'], cursor: 'ns-resize', set: (_, y) => ({ wire: (shell.P.wire * FL.unY(y)) / sp.Fc }) });
+  FL.read(); FR.read();
 }, dcv);
 
 // ---- the spring, slowed down -----------------------------------------------------------------------------------------
 const scv2 = $('#spring');
 const NS = 240;
+const springTools = viewTools(scv2, { pace: { label: 'A round trip in', options: { '1.0': '1 s', '2.0': '2 s', '5.0': '5 s' }, value: '2.0', title: 'How fast the picture runs' } }, { changed: () => { strikeAt = strikeAt < 0 ? strikeAt : performance.now() / 1000; } });
 let vBuf = new Float64Array(NS), uBuf = new Float64Array(NS), uMax = 0, vMax = 0, uFor = null;
 animate(() => {
   if (!FX) return;
@@ -240,7 +232,7 @@ animate(() => {
     for (let n = 0; n < N; n++) for (let i = 0; i < NS; i++) FX.cos[n * NS + i] = Math.cos((K[n] * L * i) / (NS - 1));
     uFor = null;
   }
-  const slow = 2 / sp.TD, now = performance.now() / 1000, struck = strikeAt >= 0;
+  const slow = (viewLevel() === 2 ? Number(springTools.pace) : 2) / sp.TD, now = performance.now() / 1000, struck = strikeAt >= 0;
   const t = struck ? (now - strikeAt) / slow : 0;
   // the twist (displacement ∝ Σ sin ωt / ω) and its speed (Σ cos ωt) along the wire
   vBuf.fill(0); uBuf.fill(0);
@@ -288,9 +280,11 @@ animate(() => {
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.beginPath();
   for (let i = 0; i < NS; i++) { const X = x0 + ((x1 - x0) * i) / (NS - 1), Y = sy + stripH / 2 - (stripH / 2) * Math.max(-1, Math.min(1, (0.5 * vBuf[i]) / (vMax || 1))); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
   ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(struck ? `t = ${fmtT(t)} after the strike (${(t / sp.TD).toFixed(2)} round trips)` : 'strike a key', x0, h - 3);
-  ctx.textAlign = 'right'; ctx.fillText('struck bead ← → pickup bead', x1, h - 3);
+  const muted = { color: css('--muted') };
+  say(ctx, { basic: 'struck at this end', advanced: 'struck bead' }, 4, 12, muted);
+  say(ctx, { basic: 'you hear this end', advanced: 'pickup bead' }, w - 4, 12, { align: 'right', ...muted });
+  say(ctx, { basic: 'how fast the wire twists, all along it', advanced: 'twisting speed along the wire, over a fresh strike’s' }, x0 + 4, sy + 12, muted);
+  say(ctx, { basic: struck ? null : 'strike a key', advanced: struck ? `t = ${fmtT(t)}, ${(t / sp.TD).toFixed(2)} round trips · shown ${slow.toFixed(0)} times slower` : 'strike a key' }, x1, sy + stripH - 4, { align: 'right', ...muted });
 }, scv2);
 
 update();
