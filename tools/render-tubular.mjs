@@ -43,7 +43,7 @@ const demos = [
   // the same tube struck with rawhide, then a leather-wrapped mallet, then brass
   ['03-rawhide-leather-then-brass-mallets', () => {
     const ph = [[0, 'sus', true], [0.1, 'on', 72, 0.8], [0.3, 'off', 72], [3.0, 'sus', false]];
-    return cat(play(P(), 3.4, ph), play(P({ hardness: 150, mass: 300 }), 3.4, ph), play(P({ hardness: 30000, mass: 150 }), 3.4, ph));
+    return cat(play(P(), 3.4, ph), play(preset('Leather'), 3.4, ph), play(P({ hardness: 30000, mass: 150 }), 3.4, ph));
   }],
   // chords with the damper bar on every tube whose key is up, then the pedal down: they overlap
   ['04-damper-bar-then-pedal-down', () => {

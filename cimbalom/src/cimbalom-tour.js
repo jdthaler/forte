@@ -6,7 +6,7 @@ export const TOUR = tour('cimbalom', [
     title: 'A hammer thrown at four strings',
     views: ['Strings and hammer', 'Hammer contact'],
     play: [note('C4', { dur: 2.5, vel: 0.6 }), note('G4', { at: 2.5, dur: 2.5, vel: 0.6 }), note('C5', { at: 5, dur: 3, vel: 0.8 })],
-    text: `The cimbalom’s player holds two light sticks loosely and throws them at the strings. The hammer is free while it touches them: the strings push it back up within a millisecond or two, and it leaves them ringing.
+    text: `The cimbalom’s player holds two light sticks loosely and throws them at the strings. The hammer is free while it touches them: the strings push it back up within two or three milliseconds, and it leaves them ringing.
 
 Each note is a **course** of four steel strings tuned together (three copper-wound in the bass). Watch the string swing between its bridges, and the force of each stroke rise and fall.`,
   },
@@ -50,9 +50,9 @@ It has no dampers: every string rings on until it dies away.`,
     title: 'Dampers, pedal and the other strings',
     views: ['Spectrogram', 'Strings and hammer'],
     play: [chord('C4 E4 G4', { dur: 1.5, vel: 0.8 }), chord('F4 A4 C5', { at: 1.6, dur: 1.5, vel: 0.8 }), { at: 3.4, pedal: true }, chord('C4 E4 G4', { at: 3.5, dur: 1.5, vel: 0.8 }), chord('F4 A4 C5', { at: 5.1, dur: 1.5, vel: 0.8 }), chord('G3 D4 G4 B4', { at: 6.7, dur: 4, vel: 0.9 })],
-    text: `Schunda’s concert cimbalom (1874) added a felt damper bar under the strings, which only the **pedal** (Space) lifts. Here a held key keeps its own strings free as well, unless you choose the cimbalom’s own way under Dampers.
+    text: `Schunda’s concert cimbalom (1874) added felt damper bars on the strings, which only the **pedal** (Space) lifts. Here a held key keeps its own strings free as well, unless you choose the cimbalom’s own way under Dampers.
 
-With the bar up every course is free, and the strings of the other notes ring along with the bridge, sympathetic strings: the haze of lines in the spectrogram around each chord.`,
+With the bars up every course is free, and the strings of the other notes ring along with the bridge, sympathetic strings: the haze of lines in the spectrogram around each chord.`,
   },
   {
     title: 'The tremolo',

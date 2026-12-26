@@ -68,7 +68,7 @@ inline const ParamInfo kParams[p::count] = {
   {"bridge", "Bridge mobility", "Instrument", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_bridge, 2},
   {"loss", "String losses", "Instrument", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 2},
   {"head", "Hammer head", "Hammers", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_head, 3, nullptr, 0, kKeys_head},
-  {"mass", "Hammer mass", "Hammers", ParamKind::continuous, 1, 20, 3, 0, true, false, nullptr, 0, kFormat_mass, 1},
+  {"mass", "Hammer mass", "Hammers", ParamKind::continuous, 1, 40, 6, 0, true, false, nullptr, 0, kFormat_mass, 1},
   {"stick", "Stick stiffness", "Hammers", ParamKind::continuous, 20, 2000, 800, 0, true, false, nullptr, 0, kFormat_stick, 1},
   {"strike", "Strike point (from the bridge)", "Hammers", ParamKind::continuous, 0.03, 0.5, 0.12, 0.005, false, true, nullptr, 0, kFormat_strike, 1},
   {"roll", "Tremolo (strokes a second)", "Playing", ParamKind::continuous, 0, 20, 0, 0.5, false, true, nullptr, 0, kFormat_roll, 2},
@@ -102,33 +102,33 @@ inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
 inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::roll, 12}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::dampers, 1}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::detune, 6}, {p::bridge, 1.5}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::head, 1}, {p::strike, 0.06}, {p::detune, 3}, {p::mass, 1.8}, {p::stick, 300}, {p::bridge, 1.4}, {p::sympathy, 0.7}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::mass, 20}, {p::stick, 2000}, {p::strike, 0.22}, {p::bridge, 0.5}, {p::sympathy, 0.1}, {p::detune, 0.3}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::loss, 4}, {p::bridge, 4}, {p::head, 1}, {p::mass, 2}, {p::strike, 0.15}, {p::sympathy, 0}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::roll, 8}, {p::head, 1}, {p::mass, 2.5}, {p::sympathy, 0.2}, {p::loss, 1.6}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::roll, 18}, {p::dampers, 2}, {p::sympathy, 1}, {p::mass, 4}, {p::strike, 0.35}, {p::bridge, 0.6}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::build, 1}, {p::head, 2}, {p::dampers, 2}, {p::strike, 0.1}, {p::detune, 1.5}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::head, 1}, {p::strike, 0.06}, {p::detune, 3}, {p::mass, 3.6}, {p::stick, 300}, {p::bridge, 1.4}, {p::sympathy, 0.7}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::mass, 40}, {p::stick, 2000}, {p::strike, 0.22}, {p::bridge, 0.5}, {p::sympathy, 0.1}, {p::detune, 0.3}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::loss, 4}, {p::bridge, 4}, {p::head, 1}, {p::mass, 4}, {p::strike, 0.15}, {p::sympathy, 0}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::roll, 8}, {p::head, 1}, {p::mass, 5}, {p::sympathy, 0.2}, {p::loss, 1.6}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::roll, 18}, {p::dampers, 2}, {p::sympathy, 1}, {p::mass, 8}, {p::strike, 0.35}, {p::bridge, 0.6}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::build, 1}, {p::head, 2}, {p::mass, 3}, {p::dampers, 2}, {p::strike, 0.1}, {p::detune, 1.5}};
 inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::build, 1}, {p::head, 1}, {p::dampers, 2}, {p::mass, 2}, {p::strike, 0.06}, {p::detune, 2}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::build, 1}, {p::head, 2}, {p::dampers, 2}, {p::sympathy, 1}, {p::bridge, 1.6}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::build, 1}, {p::head, 2}, {p::mass, 3}, {p::dampers, 2}, {p::sympathy, 1}, {p::bridge, 1.6}};
 inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::build, 1}, {p::head, 2}, {p::strike, 0.5}, {p::dampers, 2}, {p::detune, 0.5}, {p::sympathy, 0.3}, {p::mass, 6}};
 inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::build, 1}, {p::stick, 45}, {p::mass, 2.5}, {p::dampers, 2}, {p::detune, 3}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::head, 2}, {p::dampers, 2}, {p::sympathy, 1}, {p::mass, 6}, {p::pitch, 1}, {p::bridge, 0.7}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::dampers, 2}, {p::bridge, 2.8}, {p::mass, 2}, {p::detune, 2.5}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::head, 2}, {p::mass, 1.3}, {p::dampers, 2}, {p::strike, 0.08}, {p::detune, 1.5}, {p::bridge, 1.5}, {p::temperament, 9}, {p::tuningRoot, 7}, {p::cents1, -10}, {p::cents2, -65}, {p::cents3, -5}, {p::cents4, -60}, {p::cents6, 30}, {p::cents8, -10}, {p::cents9, -65}, {p::cents10, -5}};
-inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::head, 1}, {p::stick, 90}, {p::mass, 2}, {p::dampers, 2}, {p::strike, 0.09}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::head, 2}, {p::dampers, 2}, {p::sympathy, 1}, {p::mass, 12}, {p::pitch, 1}, {p::bridge, 0.7}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::dampers, 2}, {p::bridge, 2.8}, {p::mass, 4}, {p::detune, 2.5}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::head, 2}, {p::mass, 2.6}, {p::dampers, 2}, {p::strike, 0.08}, {p::detune, 1.5}, {p::bridge, 1.5}, {p::temperament, 9}, {p::tuningRoot, 7}, {p::cents1, -10}, {p::cents2, -65}, {p::cents3, -5}, {p::cents4, -60}, {p::cents6, 30}, {p::cents8, -10}, {p::cents9, -65}, {p::cents10, -5}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::head, 1}, {p::stick, 90}, {p::mass, 4}, {p::dampers, 2}, {p::strike, 0.09}};
 inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::strike, 0.04}, {p::head, 1}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::strike, 0.5}};
-inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::mass, 12}};
-inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::roll, 20}, {p::mass, 5}, {p::strike, 0.2}};
-inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::build, 1}, {p::roll, 14}, {p::head, 1}, {p::dampers, 2}, {p::stick, 60}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::mass, 24}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::roll, 20}, {p::mass, 10}, {p::strike, 0.2}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::build, 1}, {p::roll, 14}, {p::head, 1}, {p::mass, 3}, {p::dampers, 2}, {p::stick, 60}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::bridge, 4}, {p::detune, 0}, {p::loss, 0.25}, {p::sympathy, 0}};
 inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::bridge, 4}, {p::detune, 3}, {p::loss, 0.25}, {p::sympathy, 0}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::strike, 0.3333}, {p::head, 1}, {p::mass, 2}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::strike, 0.3333}, {p::head, 1}, {p::mass, 4}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::mass, 1}, {p::head, 2}, {p::strike, 0.08}, {p::stick, 2000}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::detune, 8}, {p::bridge, 0.5}, {p::loss, 0.5}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::head, 2}, {p::mass, 1}, {p::stick, 2000}, {p::strike, 0.03}, {p::loss, 0.4}, {p::sympathy, 0.2}, {p::detune, 0.5}};
 inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::loss, 0.25}, {p::bridge, 0.25}, {p::detune, 0.4}, {p::head, 1}, {p::strike, 0.2}};
-inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::detune, 8}, {p::strike, 0.3}, {p::bridge, 0.4}, {p::mass, 6}, {p::loss, 0.5}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::detune, 8}, {p::strike, 0.3}, {p::bridge, 0.4}, {p::mass, 12}, {p::loss, 0.5}};
 inline const Preset kPresets[] = {
   {"Concert cimbalom, cotton hammers", kPreset0, 1},
   {"Cimbalom tremolo", kPreset1, 2},
@@ -139,9 +139,9 @@ inline const Preset kPresets[] = {
   {"Dry and short: a plucked groove", kPreset6, 7},
   {"Pulse: hold a chord, hear sixteenths at 120", kPreset7, 6},
   {"Tremolo cloud: soft hammers, nothing damped", kPreset8, 7},
-  {"Hammered dulcimer, bare wood", kPreset9, 6},
+  {"Hammered dulcimer, bare wood", kPreset9, 7},
   {"Dulcimer with light leather near the bridge", kPreset10, 7},
-  {"Dulcimer drone cloud", kPreset11, 6},
+  {"Dulcimer drone cloud", kPreset11, 7},
   {"Dulcimer struck mid-string: a wooden flute", kPreset12, 8},
   {"East Anglian dulcimer: cane bound with wool", kPreset13, 6},
   {"Hebenstreit’s pantaleon: one cloud of strings", kPreset14, 7},
@@ -152,7 +152,7 @@ inline const Preset kPresets[] = {
   {"Struck at the middle: hollow", kPreset19, 2},
   {"Heavy hammers", kPreset20, 2},
   {"Twenty strokes a second: nearly a bow", kPreset21, 4},
-  {"Dulcimer roll on whippy sticks", kPreset22, 6},
+  {"Dulcimer roll on whippy sticks", kPreset22, 7},
   {"Unisons in perfect tune: one straight decay", kPreset23, 5},
   {"Two-stage decay: a quick fall, a long tail", kPreset24, 5},
   {"Struck at a third: every third partial missing", kPreset25, 4},

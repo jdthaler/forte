@@ -40,8 +40,8 @@ class PianetEngine : public Engine {
   static constexpr int POOL = 96;        // voices, sounding or fading (40 sound at most, then the quietest goes)
   static constexpr int BLOCK_MAX = 4096; // the buffers' length: blocks longer than this are split
   // semitones: one note's own bend (MPE) at most. The pad's preload and tack are forces, so a reed
-  // softened by r² is held and pulled 1/r² as far: an octave down, a forte note already swings
-  // into the T's pole piece up to C5 and plays up to 4× louder; two octaves down, past every gap.
+  // softened by r² is held and pulled 1/r² as far: an octave down, a hard note already swings
+  // into the T's pole piece up to F♯4; two octaves down, up to F♯6.
   static constexpr double NOTE_BEND = 12;
   explicit PianetEngine(double fs);
 

@@ -26,17 +26,19 @@ static double etPitch(double key) { return 440 * std::pow(2.0, (key - 69) / 12.0
 
 // ---- the scale
 //
-// Plain steel strings at about 1.1 GPa (wave speed 380 m/s, under half the wire's strength), so
-// L = 190 m/s / f, folded under each instrument's longest string; below that the bass strings are
-// wound with copper, their tension kept and their mass raised to the note.
+// Plain steel strings at a wave speed 2 L f of at most 380 m/s (1.1 GPa, under half the wire's
+// strength), so L = 190 m/s / f in the top treble, folded under each instrument's longest string;
+// below that the bass strings are wound with copper, their tension kept and their mass raised to the
+// note. The cimbalom's fold is drawn through C4 at 0.55 m, the length that gives its published wire
+// (1.075 mm) the stiffness measured on a recorded C4, B = 7.0e-4.
 namespace SCALE {
-constexpr double speed = 380; // m/s: 2 L f for the plain treble
-constexpr double fold = 2.5;
-constexpr double Lmax[2] = {0.88, 0.62};
-constexpr int wound[2] = {52, 50}; // below E3 (cimbalom) and D3 (dulcimer) the strings are wound
+constexpr double speed = 380; // m/s: 2 L f for the plain treble, unfolded
+constexpr double fold[2] = {1.3, 2.5};
+constexpr double Lmax[2] = {1.38, 0.62};
+constexpr int wound[2] = {55, 50}; // up to F♯3 (cimbalom, as Schunda's) and C♯3 (dulcimer) the strings are wound
 } // namespace SCALE
-static double fold(double Lf, double Lmax) { const double p = SCALE::fold; return Lf / std::pow(1 + std::pow(Lf / Lmax, p), 1 / p); }
-static double scaleOf(double key, int build) { return std::max(0.03, fold(SCALE::speed / (2 * etPitch(key)), SCALE::Lmax[build])); }
+static double fold(double Lf, int build) { const double p = SCALE::fold[build]; return Lf / std::pow(1 + std::pow(Lf / SCALE::Lmax[build], p), 1 / p); }
+static double scaleOf(double key, int build) { return std::max(0.03, fold(SCALE::speed / (2 * etPitch(key)), build)); }
 
 double speakingLength(int key, int build) {
   if (build == build_::dulcimer && key >= DULCIMER_LEFT) return scaleOf(key - 7, build) * 2 / 3; // the left side of a course tuned a fifth below
@@ -44,7 +46,11 @@ double speakingLength(int key, int build) {
 }
 bool isWound(int key, int build) { return key < SCALE::wound[build]; }
 int stringsOf(int key, int build) { return build == build_::dulcimer ? 2 : isWound(key, build) ? 3 : 4; }
+// The cimbalom's plain wire follows a set sold for Schunda's layout: No. 19 (1.075 mm) at C4, No. 13
+// (0.775) at A5, nothing thinner than No. 12 (0.725). The dulcimer's is about
+// half a millimetre, as Peterson's.
 double wireDiameter(int key, int build) {
+  if (build == build_::cimbalom) return isWound(key, build) ? 0.90e-3 : clamp(1.075e-3 * std::pow(2.0, (60 - key) / 44.5), 0.725e-3, 1.075e-3);
   if (isWound(key, build)) return 0.50e-3; // the core
   return clamp(0.45e-3 * std::pow(1.2, (69 - key) / 24.0), 0.38e-3, 0.60e-3);
 }
@@ -96,14 +102,14 @@ Course courseOf(int key, const Params &P) {
 
 // ---- the hammers
 //
-// Cotton wool wound on the tips: soft and lossy, nearly as a piano's felt (Chaigne and Askenfelt's
-// exponent 2.5). Leather: firmer, exponent 2. Bare wood on steel wire: Hertz's contact of crossed
+// Cotton wool wound on the tips: soft and lossy, with a piano felt's exponent, 2.5 (Chaigne and
+// Askenfelt), its stiffness set by the balance of partials in a recorded C4. Leather: firmer, exponent 2. Bare wood on steel wire: Hertz's contact of crossed
 // cylinders (exponent 3/2), K = (4/3)E*√R with wood's modulus across the grain and R ≈ 1 mm.
 Face faceOf(int head) {
   switch (head) {
     case head_::wood: return {4.0e8, 1.5, 0.02};
     case head_::leather: return {2.0e9, 2.0, 0.15};
-    default: return {1.5e10, 2.5, 0.35};
+    default: return {5.0e9, 2.5, 0.35};
   }
 }
 double hammerSpeed(double vel) { return 0.25 * std::pow(10.0, 1.3 * clamp(vel, 0, 1)); }
@@ -142,7 +148,8 @@ int partials(const Course &C, int str, bool far, const Params &P, double xh, int
 
 std::array<double, 2> bridgePoint(double place, int build) {
   const BoardSpec &s = BOARDS[build];
-  return {s.a * (0.22 + 0.56 * place), s.b * (0.70 - 0.38 * place)}; // the bass at the back, the treble nearer the player
+  return {s.a * (s.x0 + (s.x1 - s.x0) * place), // the bass at the back, the treble nearer the player
+          s.b * (s.y0 + (s.y1 - s.y0) * place + 4 * s.bow * place * (1 - place))};
 }
 std::array<double, NSEG> segmentWeights(double t) {
   std::array<double, NSEG> w{};
@@ -176,20 +183,26 @@ static BoardModel buildBoard(int build) {
   for (int k = 0; k < K; k++) { B.mm[k] = all[k].m; B.nn[k] = all[k].n; }
   std::array<std::array<double, 2>, NSEG> pts;
   for (int s = 0; s < NSEG; s++) pts[s] = bridgePoint(0.5 * s, build);
-  constexpr double MIC_W = 0.12;
   for (int k = 0; k < K; k++) {
     B.f[k] = all[k].w / TAU; B.sigma[k] = S.eta * all[k].w / 2;
     for (int s = 0; s < NSEG; s++) B.phi[k * NSEG + s] = B.shape(k, pts[s][0], pts[s][1]);
-    for (int j = 0; j < 2; j++) { // ∫∫ φ g dA over the microphone's Gaussian patch (normalised)
+    // Rayleigh's integral, p = (ρ/2π) ∫∫ φ q̈ e^(−ikr)/r dA, at the mode's own frequency: a mode whose
+    // ripples are shorter than the sound's wavelength mostly cancels itself, so the board speaks
+    // weakly low down and fully above its critical frequency
+    const double kAir = all[k].w / 343;
+    const int nx = std::max(24, 4 * B.mm[k]), ny = std::max(16, 4 * B.nn[k]);
+    std::vector<double> sx(nx), sy(ny);
+    for (int i = 0; i < nx; i++) sx[i] = std::sin(B.mm[k] * pi * (i + 0.5) / nx);
+    for (int i = 0; i < ny; i++) sy[i] = std::sin(B.nn[k] * pi * (i + 0.5) / ny);
+    for (int j = 0; j < 2; j++) {
       const double cx = MICS[j][0] * S.a, cy = MICS[j][1] * S.b;
-      constexpr int nx = 40, ny = 24;
-      double sum = 0, wsum = 0;
+      double re = 0, im = 0;
       for (int ix = 0; ix < nx; ix++) for (int iy = 0; iy < ny; iy++) {
-        const double x = (ix + 0.5) * S.a / nx, y = (iy + 0.5) * S.b / ny;
-        const double g = std::exp(-(std::pow(x - cx, 2) + std::pow(y - cy, 2)) / (2 * MIC_W * MIC_W));
-        sum += g * B.shape(k, x, y); wsum += g;
+        const double x = (ix + 0.5) * S.a / nx - cx, y = (iy + 0.5) * S.b / ny - cy;
+        const double r = std::sqrt(x * x + y * y + MIC_HEIGHT * MIC_HEIGHT), s = B.N0 * sx[ix] * sy[iy] / r;
+        re += s * std::cos(kAir * (r - MIC_HEIGHT)); im -= s * std::sin(kAir * (r - MIC_HEIGHT));
       }
-      B.mic[2 * k + j] = sum / wsum;
+      B.mic[2 * k + j] = std::copysign(std::hypot(re, im), re) * S.a * S.b / (nx * ny) * AIR_RHO / TAU;
     }
   }
   B.fTop = K ? B.f[K - 1] : 1000;
