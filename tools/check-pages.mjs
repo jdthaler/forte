@@ -326,6 +326,13 @@ async function midiDrawer(tab) {
 // view's, a control's and, where one is in sight, a drawer's and the strip's.
 const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
   .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
+// What differs between two of those, for a failure to say
+const moved = (before, after) => {
+  const a = JSON.parse(before), b = JSON.parse(after);
+  if (a.length !== b.length) return `${a.length} parts on show, then ${b.length}`;
+  const say = (x) => (Array.isArray(x) ? `${x[1]}×${x[2]} at ${x[3]}, ${x[4]}` : `a page ${x} px tall`);
+  return a.flatMap((x, i) => (say(x) === say(b[i]) ? [] : [`${x[0] || `part ${i + 1}`}: ${say(x)}, then ${say(b[i])}`])).slice(0, 5).join('; ');
+};
 const INFO = () => {
   const p = document.querySelector('.forte-info-pop'), r = p?.checkVisibility() ? p.getBoundingClientRect() : null;
   return { n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
@@ -363,7 +370,8 @@ async function infoWindows(tab) {
     const s = await tab.evaluate(INFO);
     if (s.n !== 1 || !s.title || !s.text) out.push(`the ⓘ of ${where} opens ${s.n} explanation(s)${s.title && !s.text ? ', with no text' : ''}`);
     else if (!s.inside) out.push(`the explanation of ${where} ("${s.title}") runs out of the window`);
-    if (await tab.evaluate(PLACES) !== before) out.push(`the ⓘ of ${where} moves the page`);
+    const after = await tab.evaluate(PLACES);
+    if (after !== before) out.push(`the ⓘ of ${where} moves the page (${moved(before, after)})`);
     last = s;
   }
   if (!last) return out;
