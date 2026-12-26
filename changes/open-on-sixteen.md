@@ -10,13 +10,13 @@
 - The page opens on *Listen to* and not on *Neutrino species*.
 
 ### Black-Hole Keyboard (minor)
-- *Overtone strength*, which shapes only a note’s first cycle, is under More controls.
+- *Overtone strength*, which shapes only a note’s first cycle, is on Advanced.
 
 ### Steam Calliope (minor)
-- *Heat from the manifold*, which hardly changes a held note, is under More controls.
+- *Heat from the manifold*, which hardly changes a held note, is on Advanced.
 
 ### Huygens Keyboard (minor)
-- *Supply voltage*, which hardly changes a held note, is under More controls.
+- *Supply voltage*, which hardly changes a held note, is on Advanced.
 
 ### Sticky-Pad Piano (minor)
 - The page opens on *Reed loss*, how long a note rings, and not on *Tone*.
