@@ -31,8 +31,8 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | Mallet chords: ethyl acetate, struck | the same molecule cut short: a mallet instrument |
 | Perfect shim: the couplings beat | a nearly perfect magnet: the tones ring on, and beat against each other |
 | Hahn's echo: hold a key, press the pedal | hold a key, let it fade, then press the pedal: the note comes back by itself |
-| Echo train: hold the pedal | hold a key and the pedal: it comes back again and again |
-| Upside down: play hard and it vanishes | play softly, then hard: the hardest stroke turns the atoms upside down, and there is no sound |
+| Echo train: hold the pedal | hold a key and the pedal: it comes back again and again, each time in another colour |
+| Upside down: play hard and it vanishes | play at half strength, then as hard as it goes (on the computer keys, Velocity at 0.5, then at 1): the hardest stroke turns the atoms upside down, and there is no sound |
 
 The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
@@ -127,17 +127,28 @@ transform, a function of the phase S = 2πΔν t the spread has given the spins:
 The spread is a term ΔB F_z in the Hamiltonian, which commutes with H, so it only adds a phase to
 each coherence. A π pulse about y is the rotation R = ⊗ d^S(π), which takes |S, m⟩ to
 (−1)^{S−m} |S, −m⟩: it maps coherence order +1 exactly onto −1 (ρ' = R ρ Rᵀ) and so negates every
-phase the spread has given. After a pulse at τ the phase runs back to zero at 2τ: the spins come
-back into step, and the note swells to an **echo**, then fades again. Every π pulse does this, so
-the engine follows one phase S for a sample, negated at each pulse, and the coherences themselves.
+phase the spread has given. That axis is Meiboom and Gill's choice: after a key's pulse about x the
+magnetisation lies along −y, so a π pulse about y leaves it there and every echo keeps the note's
+sign (tested), where about x, Carr and Purcell's, the echoes would alternate. After a pulse at τ
+the phase runs back to zero at 2τ: the spins come back into step, and the note swells to an
+**echo**, then fades again. Every π pulse does this, so the engine follows one phase S for a
+sample, negated at each pulse, and the coherences themselves.
 
 The chemical shifts are refocused too, but **not the J couplings**: the pulse flips the coupled
 partner as well, so a coupling's phase keeps growing. In first order, the echo at 2τ is
 
     Σ_g n_g Π_h cos(2πJ_gh τ)^{n_h} / N
 
-(Hahn and Maxwell, 1952), and the instrument gives it exactly (tested). Beyond first order the pulse
-also moves coherence between coupled groups, which the exact calculation keeps.
+(Hahn and Maxwell, 1952), and the instrument gives it exactly (tested). So a molecule's echo has a
+colour of its own, and may be missing: with the pedal pressed a quarter of a second after the note, the
+7 and 5 Hz couplings of ethanol both stand at zero, and all three groups come back more than 35 dB down.
+Water has no couplings, and its echoes fall by T₂ and diffusion alone. Beyond first order the pulse also
+moves coherence between coupled groups, which the exact calculation keeps.
+
+The Receiver view draws each sample's signal with all of this in it. Each group's lines are added with
+their phases, which is their beat, and then the groups' sizes, since those are heard as separate tones
+(groups within 15 Hz of each other beat too, and count as one). It is what the sound's own tones
+measure at that moment (tested). The Spins view shows the field's spread alone.
 
 The mod wheel spoils the shim while a note sounds: the spins dephase faster, and still come back.
 The pitch wheel moves the whole field (a field offset, as a spectrometer's Z0 shim): every line
@@ -199,7 +210,8 @@ The receiver is blanked for every π pulse too, as a spectrometer's is: a pulse 
 would swamp a receiver tuned to hear microvolts. It closes over 1 ms, the pulse fires once it is shut
 (so a pulse comes about a millisecond after the pedal), and it opens again over 2 ms as the probe
 rings down. Heard open, a pulse would click: in the microseconds it lasts it turns the
-magnetisation over about y, so the real channel jumps from M_x to −M_x.
+magnetisation over about the real channel's axis, so that channel goes on as it was and the
+imaginary one jumps to its negative.
 
 ## What to listen for
 
@@ -212,8 +224,8 @@ magnetisation over about y, so the real channel jumps from M_x to −M_x.
 * **The echo.** Hold a note, let it fade, press the pedal at τ: it returns at 2τ, swelling and fading
   symmetrically. In ethanol the echo's chord is coloured by the couplings, which the pulse does not
   refocus.
-* **The train.** Hold the pedal with the echo train on: the notes pulse back every echo time, falling
-  only by T₂.
+* **The train.** Hold the pedal with the echo train on: the notes pulse back every echo time. Water's
+  fall only by T₂; a molecule's change colour from one echo to the next, as its couplings go on beating.
 * **The press.** Let a note fade, then press into its key: it swells back without a pulse and holds,
   falling only by T₂, as long as the press lasts.
 * **Saturation.** With a long T₁, repeat a note at full velocity: it fades away; with small pulse
@@ -240,11 +252,15 @@ tools/render-nmr.mjs                  the demos
 
 * **Perfect, instantaneous pulses.** Real pulses take microseconds and are a few degrees off; a
   π pulse that is not quite π leaves some coherence where it was and makes stimulated echoes, which
-  is what Meiboom and Gill's phase was for. Here every pulse is exact, so the train's phase is the
-  only one that matters and no stimulated echoes form.
+  is what Meiboom and Gill's phase was for. Here every pulse is exact, so that phase only keeps the
+  echoes' sign, and no stimulated echoes form.
 * **Press's shims are ideal.** They take back exactly the fraction of the spread the press asks for,
   whatever its shape (a real shim set cancels only the gradients it has coils for), with no eddy
   currents, and diffusion through them loses what it would in the spread they leave.
+* **No radiation damping.** A strong signal drives a current in the probe's coil that turns the spins
+  back towards the field: in plain water at 400 MHz, with a time constant of about 20 ms (Krishnan and
+  Murali, 2013), far sooner than T₂. It weakens with the protons' concentration, and the samples here are
+  taken to be dilute.
 * **One T₂ and one T₁** for every group of a sample, set by the parameters rather than computed from
   the molecules' tumbling; a real ethanol's groups relax at slightly different rates.
 * **Chemical exchange** is all or nothing: ethanol's OH is either coupled (DMSO) or a singlet
@@ -310,6 +326,10 @@ Pitch and loudness are kept (tested). The echoes, couplings and relaxation are t
   (McGraw-Hill, 1959): second-order spectra, the AB quartet and groups of equivalent nuclei.
 * A. Abragam, *The Principles of Nuclear Magnetism* (Oxford, 1961), and M. H. Levitt, *Spin Dynamics*
   (Wiley, 2nd ed. 2008): the density matrix, rotations and relaxation.
+* V. V. Krishnan and N. Murali, "Radiation damping in modern NMR experiments: Progress and challenges",
+  *Prog. Nucl. Magn. Reson. Spectrosc.* 68, 41–57 (2013),
+  [doi:10.1016/j.pnmrs.2012.06.001](https://doi.org/10.1016/j.pnmrs.2012.06.001): how soon a
+  concentrated sample's own signal ends it.
 * H. E. Gottlieb, V. Kotlyar and A. Nudelman, "NMR Chemical Shifts of Common Laboratory Solvents as
   Trace Impurities", *J. Org. Chem.* 62, 7512–7515 (1997),
   [doi:10.1021/jo971176v](https://doi.org/10.1021/jo971176v): the samples' shifts and couplings.

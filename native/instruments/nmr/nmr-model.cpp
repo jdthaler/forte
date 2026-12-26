@@ -216,7 +216,7 @@ void piPulse(const KeySystem &k, const std::complex<double> *before, std::comple
         const double r = cb.R[c * d + b] * cb.R[dd * d + a];
         if (r != 0) sum += r * std::conj(before[s]);
       }
-      after[t] = sum;
+      after[t] = -sum;
     }
   }
 }
