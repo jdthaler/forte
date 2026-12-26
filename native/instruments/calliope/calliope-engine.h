@@ -5,8 +5,8 @@
 // Per sample the steam is integrated (the whistles' draw from the sample before): the boiler, the
 // reducing valve opening to hold its setting as far as the line can carry, the manifold. Each
 // key's valve opens or shuts, and every sounding whistle steps its jet and modes with the jet its
-// slit gives it: the steam's expansion to the air, spread over the cut-up, in the time of the gas
-// in its bell. Whistles that sound at 2 kHz or more run at twice the sample rate (4× from 6 kHz),
+// slit gives it: the steam's expansion to the air, its momentum spread over the cut-up, in the time of
+// the gas in its bell. Whistles that sound at 2 kHz or more run at twice the sample rate (4× from 6 kHz),
 // brought down by a 63-tap half-band FIR. Each block every bell's wall warms while it blows and
 // cools while it rests, and a sounding bell is retimed for the gas it holds. Last, what the
 // listener hears: the air's absorption over the distance (a linear-phase FIR) and the water's
@@ -82,7 +82,7 @@ class CalliopeEngine : public Engine {
   static constexpr int NOISE_N = pipes::FLUE_NOISE_N;
   static constexpr int FIR_N = 63;
   static constexpr int AIR_N = 1023;    // the air's absorption and the water's reflection: a linear-phase FIR this long (47 Hz apart at 48 kHz), by FFT
-  static constexpr int TABLE_N = 1024;  // the jet's speed and the slit's flux, tabulated on √(p − p_a)
+  static constexpr int TABLE_N = 1024;  // the jet's speed and reach and the slit's flux, tabulated on √(p − p_a)
   explicit CalliopeEngine(double fs, double fOS = 2000);
   int osFor(double f) const { return f >= 3 * fOS ? 4 : f >= fOS ? 2 : 1; }
 
@@ -149,8 +149,8 @@ class CalliopeEngine : public Engine {
   void listen(float *L, float *R, int n);
   void postView();
   int voiceCountNow() const;
-  double jetOf(double p0) const;  // m/s, from the table
-  double fluxOf(double p0) const; // kg/(m² s), from the table
+  struct Jet { double speed = 0, reach = 0, flux = 0; }; // m/s once expanded; its speed at the lip against the design's; kg/(m² s)
+  Jet jetOf(double p0) const; // from the tables
 
   std::array<double, p::count> P{};
   bool hasParams = false, started = false, track = false;
@@ -174,7 +174,7 @@ class CalliopeEngine : public Engine {
   NoteExpression expr{MPE_BEND};
   std::array<double, 128> leanKey{};
   // the jet's tables, on u = √(p₀ − p_a)
-  std::array<double, TABLE_N + 1> jetT{}, fluxT{};
+  std::array<double, TABLE_N + 1> jetT{}, reachT{}, fluxT{};
   double uStep = 1;
   // the decimator
   std::array<double, FIR_N> fir{};

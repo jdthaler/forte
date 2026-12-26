@@ -1,9 +1,10 @@
-// Steam Calliope checks: the steam against the IAPWS-IF97 saturation line and the steam tables,
-// the speed of sound in a bell, the jet against Bernoulli and the choked nozzle, the voicing, the
-// boiler's store and the line, the air against ISO 9613-2's table, the water's reflection, then the
-// engine: pitch and odd harmonics, a cold bell's climb to pitch and an idle one's cooling, the
-// boiler running down under a chord as its water's store says, the reducing valve and the pressure
-// pedal, the valves, what the hints claim, MPE, levels, stability, Quality and CPU.
+// Steam Calliope checks: the steam against the IAPWS-IF97 saturation line and the steam tables, the
+// speed of sound in a bell and its heat, the jet against Bernoulli, the choked nozzle, the steam
+// tables' expansion and its own momentum, the voicing, the boiler's store and the line, the air
+// against ISO 9613-2's table, the water's reflection, then the engine: pitch and odd harmonics, a
+// cold bell's climb to pitch and an idle one's cooling, the boiler running down under a chord as
+// its water's store says, the reducing valve and the pressure pedal, the valves, what the hints
+// claim, MPE, levels, stability, Quality and CPU.
 // Run: node test/calliope-tests.mjs
 //
 // The model and the engine are the C++ (native/instruments/calliope), built as WebAssembly: the
@@ -80,13 +81,21 @@ test('the latent heat (Watson\'s correlation through 2256.4 kJ/kg at 100 °C) fo
   const p = 1e5, T = M.satTemp(p);
   near(M.satSlope(p), (M.R_S * T * T) / (p * M.latentHeat(T)), 0.02, 'dT/dp at 1 bar');
 });
-test('the speed of sound in a bell: √(γRT/M) of the steam–air mixture (dry air 343 m/s at 20 °C); a hot bell holds steam up to the share that sounds 1.20 × a cold bell full of air (Barry and Ommundsen\'s 18–22 % for elongate whistles), and a bell colder than 100 °C no more than saturates at its wall', () => {
+test('the speed of sound in a bell: √(γRT/M) of the steam–air mixture (dry air 343 m/s at 20 °C); a hot bell sounds 1.20 × a cold bell full of air (Barry and Ommundsen\'s 18–22 % for elongate whistles), just saturated at its wall, as a colder one is', () => {
   near(M.mixSound(T0 + 20, 0), 343.2, 0.002, 'air');
   near(M.cHot() / M.bellSound(T0 + 20), 1.2, 1e-9, 'hot over cold');
   const x = M.xHot();
-  assert.ok(x > 0.2 && x < 0.6, `${x}`);
-  for (const c of [20, 60, 90]) near(M.bellSteam(T0 + c), Math.min(x, M.satPressure(T0 + c) / P_A), 1e-12, `${c} °C`);
-  assert.ok(M.bellSound(T0 + 60) > M.bellSound(T0 + 20) && M.bellSound(T0 + 99) < M.cHot(), 'climbing');
+  near(x, M.satPressure(M.T_HOT) / P_A, 1e-9, 'a hot bell is saturated');
+  for (const c of [20, 60, 80]) near(M.bellSteam(T0 + c), M.satPressure(T0 + c) / P_A, 1e-12, `${c} °C`);
+  assert.ok(M.bellSound(T0 + 60) > M.bellSound(T0 + 20) && M.bellSound(T0 + 80) < M.cHot(), 'climbing');
+});
+test('a hot bell\'s heat: the slit\'s steam (2735 kJ/kg at 40 psi, the steam tables) and 20 °C air, mixed to the hot bell\'s share of steam, settle at its temperature by their enthalpy (within 1 K), saturated: no steam is left to condense on a wall as warm as that', () => {
+  const x = M.xHot(), w = (0.622 * x) / (1 - x), H = 1.005 * 20 + w * 2735; // per kg of dry air: the steam, and the enthalpy of the two (kJ, from 0 °C)
+  const sat = (t) => { const p = M.satPressure(T0 + t); return (0.622 * p) / (P_A - p); };
+  let lo = 0, hi = 99;
+  for (let i = 0; i < 60; i++) { const t = (lo + hi) / 2, v = Math.min(w, sat(t)); (1.005 * t + v * (2501 + 1.86 * t) + (w - v) * 4.19 * t < H ? (lo = t) : (hi = t)); }
+  assert.ok(Math.abs(lo - (M.T_HOT - T0)) < 1, `${lo.toFixed(1)} °C against ${(M.T_HOT - T0).toFixed(1)}`);
+  near(Math.min(w, sat(lo)), w, 0.02, 'nearly all of it still vapour');
 });
 test('the jet: the steam\'s isentropic speed tends to Bernoulli\'s √(2Δp/ρ) at small pressure (within 0.5 % at 1 kPa); the flux through a slit chokes below the critical ratio (2/(γ+1))^(γ/(γ−1)) and is continuous there, then grows as p₀/√T₀', () => {
   near(M.jetSpeed(P_A + 1000), Math.sqrt((2 * 1000) / M.steamDensity(P_A)), 0.005, 'Bernoulli');
@@ -95,6 +104,13 @@ test('the jet: the steam\'s isentropic speed tends to Bernoulli\'s √(2Δp/ρ) 
   const a = P_A + 40 * PSI, b = P_A + 80 * PSI;
   near(M.massFlux(b) / M.massFlux(a), (b / a) * Math.sqrt(M.satTemp(a) / M.satTemp(b)), 1e-9, 'choked: p₀/√T₀');
   assert.ok(M.massFlux(pc * 0.9) < M.massFlux(pc), 'below it, less');
+});
+test('the steam condenses as it expands: from 40 psi to the air at constant entropy the steam tables leave it 92.7 % dry, which sets γ (p v^γ, within 0.5 %) and the jet\'s speed (√(2Δh), within 3 %)', () => {
+  // the tables, dry and saturated at 0.3771 MPa: h 2735.3 kJ/kg, s 6.9159 kJ/(kg K), v 0.4889 m³/kg; at 0.101325 MPa: h_f 419.1, h_fg 2256.5, s_f 1.3069, s_fg 6.0480, v_g 1.673
+  const dry = (6.9159 - 1.3069) / 6.048, h = 419.1 + dry * 2256.5, p0 = P_A + 40 * PSI;
+  near(dry, 0.927, 0.001, 'dryness');
+  near(M.GAMMA_S, Math.log(p0 / P_A) / Math.log((dry * 1.673) / 0.4889), 0.005, 'γ');
+  near(M.jetSpeed(p0), Math.sqrt(2000 * (2735.3 - h)), 0.03, 'the speed');
 });
 test('the voicing: every whistle\'s cut-up puts the jet\'s delay at θ = U_e/(f W) = 13 at 40 psi, its speed at the lip spread as a plane jet (U_m = 2.47 U₀ √(h/x), Rajaratnam); the bell 152 mm across at c¹ and the slit 1.6 mm', () => {
   for (const k of [21, 48, 60, 72, 84, 91, 108]) {
@@ -105,6 +121,15 @@ test('the voicing: every whistle\'s cut-up puts the jet\'s delay at θ = U_e/(f 
   }
   const c1 = M.whistle(keyFreq(60));
   near(c1.D, 0.152, 1e-9, 'c¹ across'); near(c1.h, 1.6e-3, 1e-9, 'c¹ slit');
+});
+test('the jet keeps its momentum from the slit to the lip, whatever the pressure: its profile there (a Gaussian whose half-width is 0.10 of the way it has come, Rajaratnam\'s plane jet), at the speed the engine gives it, carries what the slit\'s flux at its expanded speed does, into the gas of a hot bell (within 12 %, and the same at every pressure within 0.5 %)', () => {
+  const f = keyFreq(72), w = M.whistle(f), x = M.xHot(), rho = (P_A * (x * 0.018015 + (1 - x) * 0.028965)) / (8.314462618 * M.T_HOT);
+  const ratio = [5, 15, 40, 100, 180].map((s) => {
+    const { e } = run(P({ pressure: s * PSI, boiler: 1.4e6 }), [[0, 'on', 72, 0.7]], 0.2, { still: true }), v = e.voices()[0], p0 = P_A + v.pSlit;
+    const b = 0.1 * w.W, lip = rho * v.Ue ** 2 * b * Math.sqrt(Math.PI / (2 * Math.LN2)); // ∫ρU² dy
+    return lip / (M.massFlux(p0) * M.jetSpeed(p0) * w.h);
+  });
+  for (const r of ratio) { near(r, 1, 0.12, 'the momentum'); near(r, ratio[2], 0.005, 'against 40 psi\'s'); }
 });
 test('the boiler\'s store: the steam its water flashes per pascal, m c (dT_s/dp)/h_fg, as the hint gives it (0.1 to 0.2 g per kilogram per kilopascal from 40 to 120 psi); the fire makes all it can below its setting, less within 10 % of it, and none at it', () => {
   for (const s of [40, 60, 100, 120]) {
@@ -174,7 +199,7 @@ test('a cold bell: it starts about three semitones flat (the air in it), its wal
   }
 });
 test('an idle bell cools towards what the manifold keeps it at, as T_rest + (T − T_rest)e^(−t/τ_out): played bells stay hot only while they blow', () => {
-  const key = 64, tau = M.coolTime(DEFAULTS.wall), Ta = T0 + DEFAULTS.airTemp, Tr = Ta + 0.5 * (T0 + 100 - Ta);
+  const key = 64, tau = M.coolTime(DEFAULTS.wall), Ta = T0 + DEFAULTS.airTemp, Tr = Ta + 0.5 * (M.T_HOT - Ta);
   const { e } = run(P({ held: 0.5 }), [], 20);
   const want = Tr + (M.T_HOT - Tr) * Math.exp(-20 / tau);
   assert.ok(Math.abs(e.wall(key) - want) < 0.3, `${(e.wall(key) - T0).toFixed(2)} °C against ${(want - T0).toFixed(2)}`);
@@ -217,8 +242,8 @@ test('the reducing valve holds its setting with nothing blowing; the pressure pe
     assert.ok(pm > P_A + 0.95 * DEFAULTS.boiler, `${ev[1]}: manifold ${((pm - P_A) / PSI).toFixed(1)} psi`);
     assert.equal(lift, 1, `${ev[1]}: the valve stays open`);
     const a = rms(L, 0.5 * FS, 0.95 * FS), b = rms(L, 2 * FS, 2.5 * FS), fa = freqAt(L, f, 0.5 * FS, 0.95 * FS), fb = freqAt(L, f, 2 * FS, 2.5 * FS);
-    assert.ok(dB(b, a) > 1 && dB(b, a) < 3, `${ev[1]}: ${dB(b, a).toFixed(2)} dB`);
-    assert.ok(cents(fb, fa) > 1 && cents(fb, fa) < 20, `${ev[1]}: ${cents(fb, fa).toFixed(1)} ¢`);
+    assert.ok(dB(b, a) > 2 && dB(b, a) < 4, `${ev[1]}: ${dB(b, a).toFixed(2)} dB`);
+    assert.ok(cents(fb, fa) > 10 && cents(fb, fa) < 40, `${ev[1]}: ${cents(fb, fa).toFixed(1)} ¢`);
   }
   assert.equal(INSTRUMENT.modWheel, 'raise');
 });
@@ -227,17 +252,33 @@ test('velocity shapes the attack, not the level: the valve opens in openTime (6 
   const lv = (v) => rms(run(P({ noise: 0 }), [[0, 'on', 67, v]], 1, { still: true }).L, 0.5 * FS, FS);
   assert.ok(Math.abs(dB(lv(0.2), lv(1))) < 0.3, `${dB(lv(0.2), lv(1)).toFixed(2)} dB`);
 });
-test('the hints\' numbers: 40 → 100 psi about 1.5 dB louder; 10 psi about 9 dB down and half a semitone flat; a valve open a fifth of its lift about 7 dB down and a third of a semitone flat; bells raised × 1.3 about 4 dB down', () => {
+test('the hints\' numbers: 40 → 100 psi about 3 dB louder and 20 to 40 ¢ sharp; 15 psi about 8 dB down and half a semitone flat; a valve open a quarter of its lift about 7 dB down and 40 ¢ flat; bells raised × 1.3 about 5 dB down', () => {
   const key = 72, ref = alone(key, { noise: 0 });
   const check = (o, ddB, dc, what) => {
     const a = alone(key, { noise: 0, ...o }), l = dB(a.lvl, ref.lvl), c = cents(a.f, ref.f);
-    assert.ok(Math.abs(l - ddB) < 1.5, `${what}: ${l.toFixed(2)} dB`);
-    if (dc !== null) assert.ok(Math.abs(c - dc) < 25, `${what}: ${c.toFixed(1)} ¢`);
+    assert.ok(Math.abs(l - ddB) < 1, `${what}: ${l.toFixed(2)} dB`);
+    if (dc !== null) assert.ok(Math.abs(c - dc) < 10, `${what}: ${c.toFixed(1)} ¢`);
   };
-  check({ pressure: 100 * PSI }, 1.5, null, '100 psi');
-  check({ pressure: 10 * PSI }, -9, -50, '10 psi');
-  check({ travel: 0.2 }, -7, -33, 'a fifth open');
-  check({ cutup: 1.3 }, -4, null, 'raised × 1.3');
+  check({ pressure: 100 * PSI }, 3, 30, '100 psi');
+  check({ pressure: 15 * PSI }, -8, -50, '15 psi');
+  check({ travel: 0.25 }, -7, -40, 'a quarter open');
+  check({ cutup: 1.3 }, -5, null, 'raised × 1.3');
+});
+test('when a whistle speaks, as the hints say: not on 10 psi, nor with its valve under a fifth open, nor raised × 1.5; lowered × 0.6, on 5 psi, and on 100 psi a bell under c¹ jumps to its twelfth', () => {
+  // without hiss, what is left is the note
+  const lvl = (o, key = 72) => dB(alone(key, { noise: 0, ...o }).lvl, 1);
+  for (const [o, what] of [[{ pressure: 10 * PSI }, '10 psi'], [{ travel: 0.15 }, '0.15 open'], [{ cutup: 1.5 }, 'raised × 1.5']]) assert.ok(lvl(o) < -50, `${what}: ${lvl(o).toFixed(0)} dB`);
+  for (const [o, what] of [[{ pressure: 15 * PSI }, '15 psi'], [{ pressure: 5 * PSI, cutup: 0.6 }, '5 psi, lowered × 0.6'], [{ travel: 0.25 }, 'a quarter open']]) assert.ok(lvl(o) > -32, `${what}: ${lvl(o).toFixed(0)} dB`);
+  const third = (o) => { const a = alone(54, { noise: 0, fullRange: true, ...o }), n = a.L.length, near3 = [2.88, 2.91, 2.94, 2.97, 3, 3.03].map((r) => tone(a.L, r * a.want, n - 2048, n)), near1 = [0.98, 0.99, 1, 1.01, 1.02].map((r) => tone(a.L, r * a.want, n - 4096, n) / 2); return dB(Math.max(...near3), Math.max(...near1)); };
+  assert.ok(third({ pressure: 100 * PSI, boiler: 1.4e6, cutup: 0.6 }) > 10, `lowered × 0.6, 100 psi: ${third({ pressure: 100 * PSI, boiler: 1.4e6, cutup: 0.6 }).toFixed(0)} dB`);
+  assert.ok(third({ cutup: 0.6 }) < -6 && third({ pressure: 100 * PSI, boiler: 1.4e6 }) < -6, 'otherwise on the fundamental');
+});
+test('the bells\' hints: with no heat from the manifold a note starts about a semitone flat after a minute\'s rest, on the default under 20 ¢ after ten; a cold bell is within a quarter tone of its note after two or three of its wall\'s times', () => {
+  const flat = (T) => cents(M.bellSound(T), M.cHot()), after = (held, t) => { const Ta = T0 + DEFAULTS.airTemp, Tr = Ta + held * (M.T_HOT - Ta); return flat(Tr + (M.T_HOT - Tr) * Math.exp(-t / M.coolTime(DEFAULTS.wall))); };
+  assert.ok(Math.abs(after(0, 60) + 100) < 15, `a minute: ${after(0, 60).toFixed(0)} ¢`);
+  assert.ok(after(DEFAULTS.held, 600) > -20, `ten: ${after(DEFAULTS.held, 600).toFixed(0)} ¢`);
+  const climb = (n) => flat(M.T_HOT - (M.T_HOT - T0 - DEFAULTS.airTemp) * Math.exp(-n));
+  assert.ok(climb(2) < -50 && climb(3) > -50, `${climb(2).toFixed(0)} and ${climb(3).toFixed(0)} ¢`);
 });
 test('slow valves: a valve lifted over 150 ms makes the note start low and slide up (over 15 ¢ flat at first), and one shut over 120 ms makes it droop as it dies', () => {
   const key = 72, f = keyFreq(key);
@@ -311,6 +352,15 @@ test('presets use their own parameters, and each speaks without NaN', () => {
     let pk = 0;
     for (const v of r.L) { assert.ok(Number.isFinite(v), pr.name); pk = Math.max(pk, Math.abs(v)); }
     assert.ok(pk > 0.005, `${pr.name}: ${pk}`);
+  }
+});
+test('every preset has its note under a chord of four, but the two whose names say they have none', () => {
+  // without hiss, what is left is the notes
+  const none = ['Mostly steam: chuffs with hardly a note', 'Bells too high for the jet: steam and no note'];
+  for (const name of none) assert.ok(PRESETS.some((q) => q.name === name), name);
+  for (const pr of PRESETS) {
+    const { L } = run(P({ ...pr.p, noise: 0, listen: 'deck' }), [60, 64, 67, 72].map((k) => [0, 'on', k, 0.8]), 0.9), l = dB(rms(L, 0.5 * FS, 0.9 * FS), 1);
+    assert.ok(none.includes(pr.name) ? l < -45 : l > -30, `${pr.name}: ${l.toFixed(0)} dB`);
   }
 });
 test(`MPE: a key's own bend reaches the WebAssembly as far as ±${INSTRUMENT.mpe.bend} semitones: c² bent so far sounds there (within 10 ¢: its jet, voiced for the bell at its own length, pulls one slid to half or twice it a little), and a bend of 1 changes nothing`, () => {
