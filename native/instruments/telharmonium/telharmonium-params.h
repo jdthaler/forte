@@ -172,8 +172,8 @@ inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::a1, 5}, {p::a2, 7},
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::distance, 2}};
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::distance, 25}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::cable, 1}, {p::distance, 160}};
-inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::a1, 6}, {p::a2, 8}, {p::a3, 8}, {p::a4, 7}, {p::a5, 6}, {p::a6, 5}, {p::a7, 5}, {p::a8, 4}, {p::m3, 8}, {p::m4, 7}, {p::m5, 6}, {p::m6, 5}, {p::m7, 5}, {p::m8, 4}, {p::distance, 12}, {p::voicing, 0}, {p::horn, 0}, {p::magnet, 40}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::horn, 0}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::a1, 6}, {p::a2, 8}, {p::a3, 8}, {p::a4, 7}, {p::a5, 6}, {p::a6, 5}, {p::a7, 5}, {p::a8, 4}, {p::m3, 8}, {p::m4, 7}, {p::m5, 6}, {p::m6, 5}, {p::m7, 5}, {p::m8, 4}, {p::distance, 12}, {p::voicing, 0}, {p::horn, 0}, {p::swell, 0.25}, {p::magnet, 17}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::horn, 0}, {p::swell, 0.4}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::horn, 0.3}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::magnet, 20}, {p::split, 48}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::a1, 6}, {p::m1, 6}, {p::a2, 6}, {p::m2, 6}, {p::a3, 5}, {p::m3, 5}, {p::a4, 5}, {p::m4, 5}, {p::a5, 4}, {p::m5, 4}, {p::a6, 0}, {p::m6, 0}, {p::a7, 0}, {p::m7, 0}, {p::a8, 0}, {p::m8, 0}, {p::robbing, 0.5}};
@@ -202,7 +202,7 @@ inline const Preset kPresets[] = {
   {"Cello: every harmonic, falling", kPreset11, 17},
   {"Flute over clarinets: two pure colours", kPreset12, 13},
   {"Bassoon: the third harmonic strongest", kPreset13, 14},
-  {"The first machine, 1901: play the white keys", kPreset14, 12},
+  {"The first machine, 1901: play in F or B♭", kPreset14, 12},
   {"As built: eight shafts at A = 435 Hz", kPreset15, 4},
   {"Unvoiced: what the bare diaphragm likes", kPreset16, 5},
   {"Pierce’s just thirds and sevenths: no beats", kPreset17, 15},
@@ -212,8 +212,8 @@ inline const Preset kPresets[] = {
   {"At the Café Martin: 2 km of cable down Broadway", kPreset21, 2},
   {"Far down a city cable (25 km)", kPreset22, 2},
   {"160 km of open wire (Cahill, 1904)", kPreset23, 3},
-  {"On hold: 12 km of cable, a bare receiver", kPreset24, 19},
-  {"The bare receiver (no horn)", kPreset25, 2},
+  {"On hold: 12 km of cable, a bare receiver", kPreset24, 20},
+  {"The bare receiver (no horn)", kPreset25, 3},
   {"A 30 cm horn: it honks near 570 Hz", kPreset26, 2},
   {"Growling bass: a weak receiver magnet", kPreset27, 3},
   {"Robbing: soft stops, many notes", kPreset28, 18},

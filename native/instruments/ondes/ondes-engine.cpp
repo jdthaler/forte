@@ -46,7 +46,7 @@ void Bank<N>::normalise() {
   norm = power > 0 ? 1 / std::sqrt(power) : 0;
 }
 
-OndesEngine::OndesEngine(double fs) : Engine(fs), transformer(XFMR_CUT, fs) {
+OndesEngine::OndesEngine(double fs) : Engine(fs), aNasal(1 - exp(-2 * PI * NASAL_HZ / fs)), transformer(XFMR_CUT, fs) {
   plateModes(); // solved now, not on the audio thread
   stateEvery = 128 * (int)std::ceil(fs / 128 / 30);
   for (int i = 0; i < kPool; i++) voices[i].seed = 0x2545F491u * (uint32_t)(i + 1);
@@ -57,32 +57,19 @@ double OndesEngine::random() {
   return (double)(rng >> 8) / 8388608.0 - 1;
 }
 
-// The detector: the envelope of the two oscillators' sum, |1 + a e^{iφ}|, as a wave of unit
-// fundamental around its mean.
-void OndesEngine::detector() {
-  const int n = 512;
-  double s0 = 0, s1 = 0;
-  for (int i = 0; i < n; i++) {
-    const double th = 2 * PI * (i + 0.5) / n, e = std::sqrt(1 + a * a + 2 * a * cos(th));
-    s0 += e; s1 += e * cos(th);
-  }
-  m0 = s0 / n; c1 = 2 * s1 / n;
-}
-
 void OndesEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   const bool r = (int)P[p::mode] == mode_::ribbon;
   if (hasP && r != ribbon) { for (Voice &v : voices) v.held = false; held = 0; } // a change of playing lifts the fingers
   ribbon = r;
   K = P[p::pull];
-  if (!hasP || P[p::balance] != a) { a = P[p::balance]; detector(); }
+  if (!hasP || P[p::balance] != a) { a = P[p::balance]; const Envelope d = detector(a); m0 = d.mean; c1 = d.fund; }
   // the drawer: each timbre switched on, sharing the level
   const bool on[5] = {P[p::tO] > 0.5, P[p::tC] > 0.5, P[p::tg] > 0.5, P[p::tG] > 0.5, P[p::tN] > 0.5};
   const int count = on[0] + on[1] + on[2] + on[3] + on[4];
   const double share = count ? 1 / std::sqrt((double)count) : 0;
   wO = on[0] * share; wC = on[1] * share; wg = on[2] * share; wG = on[3] * share; wN = on[4] * share;
   width = P[p::width]; octave = P[p::octave]; souffle = P[p::souffle];
-  sN = PI / 2; // the pulse swings as far as the gamba's square
   cN = cos(PI * width);
   // where φ crosses a step or a corner of the timbres, and by how much (per radian of φ for a corner)
   nEdges = 0;
@@ -96,9 +83,9 @@ void OndesEngine::setParams(const double *p) {
     edges[nEdges++] = {-1, 0, 0, PI / 2 * wg};  // φ = π: its bottom
   }
   if (wN > 0) {
-    const double sw = sin(PI * width);
-    edges[nEdges++] = {cN, -sw, sN * wN, 0};  // φ = −πw: the pulse on
-    edges[nEdges++] = {cN, sw, -sN * wN, 0};  // φ = +πw: off
+    const double sw = sin(PI * width), sN = NASAL_GAIN * wN;
+    edges[nEdges++] = {cN, -sw, sN, 0, true};  // φ = −πw: the pulse on
+    edges[nEdges++] = {cN, sw, -sN, 0, true};  // φ = +πw: off
   }
   const forte::Tuning kb = tuningOf(P.data());
   const bool retune = !hasP || !(kb == keyboard);
@@ -177,7 +164,7 @@ void OndesEngine::buildDiffuseurs() {
     s.a = (1 - d) / (1 + d);
     const double hl = (1 - s.c) / std::sqrt(1 - 2 * s.c * cos(w) + s.c * s.c);
     s.g = round / hl;
-    s.weight = 1 - s.g * hl; // a sine on its note rings it to about its own level
+    s.weight = FACES * (1 - s.g * hl); // a sine on its note rings each string to about its own level
     for (double &b : s.buf) b = 0;
     s.x1 = s.y1 = s.l1 = 0;
   }
@@ -192,7 +179,7 @@ void OndesEngine::start(Voice &v, int key, double velocity) {
   v.u = v.uTo = std::log2(keyTarget[key]); v.uRate = 0;
   v.bend = expr.bendOf(key);
   v.vib = expr.slideOr(key, P[p::vibrato]);
-  v.zr = 1; v.zi = 0; v.prev = 0;
+  v.zr = 1; v.zi = 0; v.prev = v.prevN = v.lowN = 0;
   v.b0 = v.b1 = v.b2 = 0;
   v.aPress = 1 - exp(-1 / (fs * P[p::press]));
   v.liftK = 1;
@@ -211,6 +198,14 @@ void OndesEngine::steal(const Voice *keep) {
   victim->aLift = 1 - exp(-1 / (fs * STEAL_T));
 }
 
+// A sounding voice's new note: the intensity key goes, in the pressing time, to the force it asks. A
+// finger's own pressure (MPE's) goes with the finger; a keyboard's aftertouch stays.
+void OndesEngine::strike(Voice &v, double velocity) {
+  v.vel = std::clamp(velocity, 0.0, 1.0);
+  if (v.hold.own) v.after = 0;
+  v.hold.start();
+}
+
 void OndesEngine::noteOn(int key, double velocity) {
   if (!hasP || key < 0 || key > 127) return;
   if (ribbon) {
@@ -219,15 +214,16 @@ void OndesEngine::noteOn(int key, double velocity) {
     held = j; stack[held++] = key;
     Voice *w = nullptr;
     for (Voice &v : voices) if (v.alive && !v.stolen) { w = &v; break; }
-    if (w && w->held) { // the ring slides along the ribbon to the new key
+    if (w && w->held) { // the ring slides along the ribbon to the new key, and the left hand presses as it asks
       w->key = key; w->uTo = std::log2(keyTarget[key]);
       w->uRate = std::fabs(w->uTo - w->u) / P[p::glide];
+      strike(*w, velocity);
       newest = w;
       return;
     }
     if (w) { // still dying away: the ring lands on the new key and the intensity key presses again
       w->held = true; w->key = key; w->u = w->uTo = std::log2(keyTarget[key]); w->uRate = 0;
-      w->vel = std::clamp(velocity, 0.0, 1.0); w->hold.start();
+      strike(*w, velocity);
       w->bend = expr.bendOf(key);
       w->aPress = 1 - exp(-1 / (fs * P[p::press]));
       newest = w;
@@ -235,7 +231,7 @@ void OndesEngine::noteOn(int key, double velocity) {
     }
   } else {
     for (Voice &v : voices) if (v.alive && !v.stolen && v.key == key) { // pressed again while it sounds
-      v.held = true; v.vel = std::clamp(velocity, 0.0, 1.0); v.hold.start();
+      v.held = true; strike(v, velocity);
       newest = &v;
       return;
     }
@@ -330,12 +326,11 @@ inline double OndesEngine::voiceSample(Voice &v) {
   const double zr = (nr * dr + ni * di) / dd, zi = (ni * dr - nr * di) / dd;
   v.zr = zr; v.zi = zi;
   // the timbres as they are now
-  double cur = 0;
+  double cur = 0, nasal = wN > 0 ? wN * NASAL_GAIN * ((zr > cN ? 1 : 0) - width) : 0;
   if (wO > 0) cur += wO * (std::sqrt(1 + a * a + 2 * a * zr) - m0) / c1;
   if (wC > 0) cur += wC * (2 * std::max(zr, 0.0) - 2 / PI);
   if (wg > 0) cur += wg * (PI / 4) * atan2(zr, std::fabs(zi));
   if (wG > 0) cur += wG * (PI / 4) * (zr >= 0 ? 1 : -1);
-  if (wN > 0) cur += wN * sN * ((zr > cN ? 1 : 0) - width);
   if (octave > 0) cur += octave * (3 * PI / 4) * (std::fabs(zr) - 2 / PI);
   // the steps and corners φ crossed during the sample, band-limited
   for (int e = 0; e < nEdges; e++) {
@@ -347,11 +342,16 @@ inline double OndesEngine::voiceSample(Voice &v) {
     const double a0 = atan2(oi, orr), a1 = atan2(ni2, nrr), dphi = a1 - a0;
     if (dphi <= 0) continue;
     const double x = -a0 / dphi, slope = E.slope * dphi;
-    v.prev += E.step * blep(-x) + slope * blamp(-x);
-    cur += E.step * blep(1 - x) + slope * blamp(1 - x);
+    (E.pulse ? v.prevN : v.prev) += E.step * blep(-x) + slope * blamp(-x);
+    (E.pulse ? nasal : cur) += E.step * blep(1 - x) + slope * blamp(1 - x);
   }
   double out = v.prev;
   v.prev = cur;
+  if (wN > 0) { // the nasillard's pulse, less what a low-pass at NASAL_HZ keeps of it
+    v.lowN += aNasal * (v.prevN - v.lowN);
+    out += v.prevN - v.lowN;
+    v.prevN = nasal;
+  }
   if (souffle > 0) { // pink noise (Kellet's filter)
     v.seed = v.seed * 1664525u + 1013904223u;
     const double w = (double)(v.seed >> 8) / 8388608.0 - 1;
@@ -400,7 +400,7 @@ void OndesEngine::process(float *L, float *R, int n) {
       const double sp = lpP.run(hpP.run(s));
       if (dP > 0) d[0] = sp;
       if (dR > 0) { springs.live = true; const double h = hpR.run(s); d[1] = 0.5 * h + 0.7 * springs.run(h); }
-      if (dM > 0) { gong.live = true; d[2] = gong.run(s); }
+      if (dM > 0) { gong.live = true; d[2] = 1.6 * gong.run(s); } // (its mean level over the keyboard)
       if (dPalme > 0) {
         double st = 0;
         for (PalmeString &ps : palme) st += ps.run(s);

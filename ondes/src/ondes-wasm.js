@@ -45,19 +45,20 @@ export class OndesWasmEngine extends Base {
 export const ready = () => OndesWasmEngine.ready();
 
 // The model (ondes-model.h), computed by the WebAssembly: the heterodyne (beat, trim, ratio), the
-// intensity key (levelDb, keyGain, keyForce), the tam-tam (plateEquation, plateModes, plateHz) and
+// detector, the intensity key (levelDb, keyGain, keyForce), the tam-tam (plateEquation, plateModes, plateHz) and
 // the springs (springOmega, springFc), with their constants.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   x.ondes_constants(s.at);
-  const [F_SOFT, F_HARD, F_MAX, F_OPEN, SPRING_R, SPRING_r, BRASS_E, BRASS_RHO, GONG_H, BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME] = s.f64(15);
+  const [F_SOFT, F_HARD, F_MAX, F_OPEN, SPRING_R, SPRING_r, BRASS_E, BRASS_RHO, GONG_H, BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME, NASAL_HZ, NASAL_GAIN] = s.f64(17);
   let plate = null;
   return {
-    F_SOFT, F_HARD, F_MAX, F_OPEN, SPRING_R, SPRING_r, BRASS_E, BRASS_RHO, GONG_H, BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME,
+    F_SOFT, F_HARD, F_MAX, F_OPEN, SPRING_R, SPRING_r, BRASS_E, BRASS_RHO, GONG_H, BRONZE_E, BRONZE_RHO, BRONZE_NU, GONG_COIL, SPRINGS, PALME, NASAL_HZ, NASAL_GAIN,
     springLengths: Array.from({ length: SPRINGS }, (_, j) => x.ondes_spring_length(j)),
     beat: (delta, K) => x.ondes_beat(delta, K),
     trim: (f, K) => x.ondes_trim(f, K),
     ratio: (delta, K) => x.ondes_ratio(delta, K),
+    detector(a) { x.ondes_detector(a, s.at); const [mean, fund] = s.f64(2); return { mean, fund }; }, // of the envelope |1 + a e^{iφ}|
     levelDb: (F) => x.ondes_level_db(F),
     keyGain: (F) => x.ondes_key_gain(F),
     keyForce: (v, after = 0) => x.ondes_key_force(v, after),

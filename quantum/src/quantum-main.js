@@ -215,29 +215,41 @@ function drawWell() {
 const acHands = handles(shell, $('#autocorr'));
 function computeAC(width) {
   const Trev = pk.Trev, fitted = !Number.isFinite(Trev) ? 1.5 : Math.max(2.25 * Trev, Number.isFinite(pk.Tsr) && pk.Tsr / 2 < 24 * Trev ? 0.55 * pk.Tsr : 0), span = acHands.steady('span', fitted);
-  const N = pk.ns.length, p = pk.c.map((c) => c * c), dt = Math.min(pk.Tcl / 8, span / 2000), steps = Math.ceil(span / dt);
+  // A return lasts 1/(2πσ) of a period, so σ sets the step; then each column's highest sample is
+  // refined to the top of its peak.
+  const N = pk.ns.length, p = pk.c.map((c) => c * c), dt = Math.min(pk.Tcl / Math.max(8, 6 * pk.sigma), span / 2000), steps = Math.ceil(span / dt);
   const w = 2 * Math.PI * pk.scale, Tp = Tphi(), deph = Number.isFinite(Tp);
   const re = new Float64Array(N).fill(1), im = new Float64Array(N), cr = new Float64Array(N), ci = new Float64Array(N);
   for (let i = 0; i < N; i++) { const th = w * (pk.E[i] - pk.E[0]) * dt; cr[i] = Math.cos(th); ci[i] = -Math.sin(th); }
-  const pure = new Float64Array(width), mixed = deph ? new Float64Array(width) : null;
+  const pure = new Float64Array(width), when = new Float64Array(width), mixed = deph ? new Float64Array(width) : null;
+  const overlap = () => { let a = 0, b = 0; for (let i = 0; i < N; i++) { a += p[i] * re[i]; b += p[i] * im[i]; } return a * a + b * b; };
+  const phases = (t) => { for (let i = 0; i < N; i++) { const th = w * (pk.E[i] - pk.E[0]) * t; re[i] = Math.cos(th); im[i] = -Math.sin(th); } };
   for (let s = 0; s <= steps; s++) {
-    const t = s * dt, px = Math.min(width - 1, Math.floor((t / span) * width));
-    let a = 0, b = 0;
-    for (let i = 0; i < N; i++) { a += p[i] * re[i]; b += p[i] * im[i]; }
-    pure[px] = Math.max(pure[px], a * a + b * b);
-    if (deph) { // Tr ρ(0)ρ(t) = Σ p_m pₙ cos(ω_mn t) e^(−(m−n)²t/T_φ)
-      let sum = 0;
-      for (let i = 0; i < N; i++) sum += p[i] * p[i];
-      for (let k = 1; k < N; k++) {
-        const D = Math.exp((-k * k * t) / Tp);
-        if (D < 1e-6) break;
-        let g = 0;
-        for (let i = 0; i + k < N; i++) g += p[i] * p[i + k] * (re[i] * re[i + k] + im[i] * im[i + k]);
-        sum += 2 * D * g;
-      }
-      mixed[px] = Math.max(mixed[px], sum);
-    }
+    const t = s * dt, px = Math.min(width - 1, Math.floor((t / span) * width)), v = overlap();
+    if (v > pure[px]) { pure[px] = v; when[px] = t; }
     for (let i = 0; i < N; i++) { const x = re[i], y = im[i]; re[i] = x * cr[i] - y * ci[i]; im[i] = x * ci[i] + y * cr[i]; }
+  }
+  for (let px = 0; px < width; px++) {
+    const t0 = when[px];
+    for (let j = -8; j <= 8; j++) {
+      const t = Math.max(0, t0 + (j * dt) / 8);
+      phases(t);
+      const v = overlap();
+      if (v > pure[px]) { pure[px] = v; when[px] = t; }
+    }
+    if (!deph) continue;
+    // Tr ρ(0)ρ(t) = Σ p_m pₙ cos(ω_mn t) e^(−(m−n)²t/T_φ), where the coherent packet returns
+    phases(when[px]);
+    let sum = 0;
+    for (let i = 0; i < N; i++) sum += p[i] * p[i];
+    for (let k = 1; k < N; k++) {
+      const D = Math.exp((-k * k * when[px]) / Tp);
+      if (D < 1e-6) break;
+      let g = 0;
+      for (let i = 0; i + k < N; i++) g += p[i] * p[i + k] * (re[i] * re[i + k] + im[i] * im[i + k]);
+      sum += 2 * D * g;
+    }
+    mixed[px] = sum;
   }
   return { span, pure, mixed, width };
 }
