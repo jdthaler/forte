@@ -2118,8 +2118,8 @@ inline const forte::FormatSegment kF1051[] = {{kNoLimit, "", " mm", 1000, 0, 0, 
 inline const Case kC1051[] = {{0.025, "25 mm"}, {0.03370015386493194, "34 mm"}, {0.04542801482080349, "45 mm"}, {0.06123724356957945, "61 mm"}, {0.08254818122236565, "83 mm"}, {0.11127545633856034, "111 mm"}, {0.15, "150 mm"}, {0.065, "65 mm"}};
 inline const forte::FormatSegment kF1052[] = {{kNoLimit, "", " mm", 1000, 0, 1, false, false, false, false}};
 inline const Case kC1052[] = {{0.0003, "0.3 mm"}, {0.0004619670965224728, "0.5 mm"}, {0.0007113786608980125, "0.7 mm"}, {0.0010954451150103322, "1.1 mm"}, {0.0016868653306034982, "1.7 mm"}, {0.002597587596677732, "2.6 mm"}, {0.004, "4.0 mm"}, {0.001, "1.0 mm"}};
-inline const forte::FormatSegment kF1053[] = {{kNoLimit, "idle bells ", " % of the way to 100 °C", 100, 0, 0, false, false, false, false}};
-inline const Case kC1053[] = {{0, "idle bells 0 % of the way to 100 °C"}, {0.17, "idle bells 17 % of the way to 100 °C"}, {0.33, "idle bells 33 % of the way to 100 °C"}, {0.5, "idle bells 50 % of the way to 100 °C"}, {0.67, "idle bells 67 % of the way to 100 °C"}, {0.8300000000000001, "idle bells 83 % of the way to 100 °C"}, {1, "idle bells 100 % of the way to 100 °C"}, {0.9, "idle bells 90 % of the way to 100 °C"}};
+inline const forte::FormatSegment kF1053[] = {{kNoLimit, "idle bells ", " % of the way to 82 °C", 100, 0, 0, false, false, false, false}};
+inline const Case kC1053[] = {{0, "idle bells 0 % of the way to 82 °C"}, {0.17, "idle bells 17 % of the way to 82 °C"}, {0.33, "idle bells 33 % of the way to 82 °C"}, {0.5, "idle bells 50 % of the way to 82 °C"}, {0.67, "idle bells 67 % of the way to 82 °C"}, {0.8300000000000001, "idle bells 83 % of the way to 82 °C"}, {1, "idle bells 100 % of the way to 82 °C"}, {0.97, "idle bells 97 % of the way to 82 °C"}};
 inline const forte::FormatSegment kF1054[] = {{kNoLimit, "", " °C", 1, 0, 1, false, false, false, false}};
 inline const Case kC1054[] = {{-10, "-10.0 °C"}, {-1.5, "-1.5 °C"}, {6.5, "6.5 °C"}, {15, "15.0 °C"}, {23.5, "23.5 °C"}, {31.5, "31.5 °C"}, {40, "40.0 °C"}, {20, "20.0 °C"}};
 inline const forte::FormatSegment kF1055[] = {{kNoLimit, "", " %", 1, 0, 0, false, false, false, false}};
@@ -4709,7 +4709,7 @@ inline const Vector kAll[] = {
   {"calliope.steaming", {"steaming", "", "", forte::ParamKind::continuous, 0.05, 5, 0.3, 0, true, false, nullptr, 0, kF1050, 2}, kC1050, 8},
   {"calliope.line", {"line", "", "", forte::ParamKind::continuous, 0.025, 0.15, 0.065, 0, true, false, nullptr, 0, kF1051, 1}, kC1051, 8},
   {"calliope.wall", {"wall", "", "", forte::ParamKind::continuous, 0.0003, 0.004, 0.001, 0, true, false, nullptr, 0, kF1052, 1}, kC1052, 8},
-  {"calliope.held", {"held", "", "", forte::ParamKind::continuous, 0, 1, 0.9, 0.01, false, false, nullptr, 0, kF1053, 1}, kC1053, 8},
+  {"calliope.held", {"held", "", "", forte::ParamKind::continuous, 0, 1, 0.97, 0.01, false, false, nullptr, 0, kF1053, 1}, kC1053, 8},
   {"calliope.airTemp", {"airTemp", "", "", forte::ParamKind::continuous, -10, 40, 20, 0.5, false, false, nullptr, 0, kF1054, 1}, kC1054, 8},
   {"calliope.humidity", {"humidity", "", "", forte::ParamKind::continuous, 10, 100, 70, 1, false, false, nullptr, 0, kF1055, 1}, kC1055, 7},
   {"calliope.open", {"open", "", "", forte::ParamKind::continuous, 1, 300, 6, 0, true, false, nullptr, 0, kF1056, 2}, kC1056, 8},
