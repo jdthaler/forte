@@ -15,7 +15,7 @@ extern "C" {
 FORTE_EXPORT void cuore_rest(const double *P, double *out) {
   const Bolometer b = bolometer(P);
   const Bolometer::State y = b.equilibrium();
-  const double v[] = {y[0], y[1], y[2], y[3], resistance(b.T0, y[1]), b.joule(y), b.cc * y[2] * y[2] * y[2], crystalMass(P[forte::cuore::p::side])};
+  const double v[] = {y[0], y[1], y[2], y[3], resistance(b.T0, y[0], y[1]), b.joule(y), b.cc * y[2] * y[2] * y[2], crystalMass(P[forte::cuore::p::side])};
   for (int i = 0; i < 8; i++) out[i] = v[i];
 }
 // Pulses of E MeV every `period` s (0: one) from rest, stepped by dt s (sub ROS2 steps each) for n
@@ -42,9 +42,9 @@ FORTE_EXPORT void cuore_train(const double *P, double E, double period, double d
 }
 FORTE_EXPORT double cuore_capacity(double side, double T) { return crystalCapacity(side, T); }
 FORTE_EXPORT double cuore_mass(double side) { return crystalMass(side); }
-FORTE_EXPORT double cuore_resistance(double t0, double T) { return resistance(t0, T); }
+FORTE_EXPORT double cuore_resistance(double t0, double V, double T) { return resistance(t0, V, T); }
 FORTE_EXPORT double cuore_constant(int i) {
-  const double c[] = {R0, RL, GAMMA_E, G_EP, A_EP, C_PTFE, THETA_D, RHO, MOLAR, ADC_FULL, Q_BB, MEV};
-  return i >= 0 && i < 12 ? c[i] : NAN;
+  const double c[] = {R0, RL, GAMMA_E, G_EP, A_EP, C_PTFE, THETA_D, RHO, MOLAR, ADC_FULL, Q_BB, MEV, B_FIELD};
+  return i >= 0 && i < 13 ? c[i] : NAN;
 }
 }

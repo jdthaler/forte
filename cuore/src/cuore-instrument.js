@@ -19,16 +19,16 @@ export const INSTRUMENT = {
     'A CUORE crystal at 10 mK',
     'As cold as it goes, 7 mK: thin and sharp',
     'CUORE’s first data, at 15 mK: dark and round',
-    'A muon straight through: hard keys saturate',
+    '50 MeV in a small, warm crystal: hard keys saturate',
     'A choir’s “ah”: cold, on long wires',
     'Overtone singing: a whistle over any drone',
     'Vowel bass: big pulses close together',
-    'The real heater: a pulse every 300 s on A4',
+    'The real heater: a pulse every 570 s on A4',
   ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the heaters keep firing after the keys come up
-  modWheel: { param: 'tbase', max: 14 }, // CC1: the heat sink warms, up to 14 mK
+  modWheel: { param: 'tbase', max: 20 }, // CC1: the heat sink warms, up to 20 mK
   // MPE: each crystal's heater pulser fires at any rate; a note's slide, as its crystal starts, is
   // its own thermistor's bias (the sink is shared)
   mpe: { bend: 48, slide: { param: 'bias', max: 15 } },

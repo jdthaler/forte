@@ -114,7 +114,7 @@ inline const PresetValue kPreset12[] = {{p::tension, 0.02}, {p::drive, 0.12}, {p
 inline const PresetValue kPreset13[] = {{p::tension, -0.1}, {p::drive, 0.05}, {p::track, 0}, {p::oec, 500}, {p::q, 0.9}, {p::trachea, 12}, {p::reflect, 0.85}, {p::inhale, 0.004}, {p::exhale, 0.04}};
 inline const PresetValue kPreset14[] = {{p::tension, 0}, {p::drive, 0.03}, {p::track, 0}, {p::oec, 900}, {p::q, 9}, {p::trachea, 12}, {p::reflect, 0}, {p::inhale, 0.004}};
 inline const PresetValue kPreset15[] = {{p::syllable, 1}, {p::rate, 14}, {p::duty, 0.8}, {p::tension, 0.05}, {p::drive, 0.05}, {p::track, 0}, {p::oec, 1800}, {p::q, 1}, {p::inhale, 0.003}, {p::exhale, 0.008}};
-inline const PresetValue kPreset16[] = {{p::syllable, 4}, {p::rate, 7}, {p::sweep, 0.06}, {p::inhale, 0.12}, {p::exhale, 0.2}, {p::q, 6}, {p::noise, 0.008}, {p::drive, 0.05}};
+inline const PresetValue kPreset16[] = {{p::syllable, 4}, {p::rate, 7}, {p::sweep, 0.06}, {p::inhale, 0.12}, {p::exhale, 0.2}, {p::track, 0}, {p::oec, 300}, {p::q, 1.2}, {p::noise, 0.008}, {p::drive, 0.05}};
 inline const PresetValue kPreset17[] = {{p::tension, 1}, {p::trachea, 12}, {p::reflect, 0.9}, {p::inhale, 0.06}, {p::exhale, 0.12}, {p::q, 1}, {p::syllable, 1}, {p::rate, 1}, {p::duty, 0.45}, {p::noise, 0.012}, {p::venue, 3}, {p::room, 0.6}};
 inline const PresetValue kPreset18[] = {{p::syllable, 2}, {p::rate, 6}, {p::duty, 0.7}, {p::sweep, 0.6}};
 inline const PresetValue kPreset19[] = {{p::syllable, 3}, {p::rate, 5}, {p::duty, 0.75}, {p::sweep, 0.6}};
@@ -159,7 +159,7 @@ inline const Preset kPresets[] = {
   {"Buzzing bass: a giant bird’s throat", kPreset13, 9},
   {"Vowel bass: a mouth that rings at 900 Hz", kPreset14, 8},
   {"Tremolo: 14 reedy strokes a second", kPreset15, 10},
-  {"A low hoot, breathed slowly in", kPreset16, 8},
+  {"A low hoot, breathed slowly in", kPreset16, 10},
   {"Hoots from the woods at night", kPreset17, 12},
   {"Upsweeps: the tension climbs in each syllable", kPreset18, 4},
   {"Downsweeps: the tension lets go in each syllable", kPreset19, 4},
@@ -173,7 +173,7 @@ inline const Preset kPresets[] = {
   {"Insect: 40 pulses a second", kPreset27, 7},
   {"Dawn chorus: hold a high chord", kPreset28, 8},
   {"Slow breath, Hopf onset: it swells from nothing", kPreset29, 3},
-  {"Slow breath, saddle-node: clicks become a note", kPreset30, 8},
+  {"Slow breath, saddle-node: a low buzz climbs into the note", kPreset30, 8},
   {"Barely past the saddle-node: a buzz of clicks", kPreset31, 7},
   {"Buzzy calls: trill near the saddle-node", kPreset32, 8},
   {"Sweeps across the bifurcation", kPreset33, 9},
@@ -182,7 +182,7 @@ inline const Preset kPresets[] = {
   {"Hard, slow breath: pitch climbs with the pressure", kPreset36, 6},
   {"Hard breath: wide, fast swings", kPreset37, 4},
   {"Sputtering engine: rough breath, slack labia", kPreset38, 7},
-  {"Zebra finch, mouth tuned: the buzz whistles", kPreset39, 4},
+  {"Zebra finch, mouth tuned: the top two octaves whistle", kPreset39, 4},
   {"The mouth held still: one harmonic lights up", kPreset40, 7},
   {"Bare syrinx: no windpipe, hardly a mouth", kPreset41, 6},
   {"Long trachea (12 cm)", kPreset42, 7},

@@ -1,9 +1,9 @@
 // CUORE checks. Run: node test/cuore-tests.mjs
 //
 // The physics against what is known independently (Debye's law against the collaboration's heat
-// capacity, the thermistor's resistance at 10 mK, the rest's power balance, energy conservation
+// capacity, the thermistor's resistance as measured, the rest's power balance, energy conservation
 // through a pulse, the tail's decay against the linearised network's slowest mode, the measured
-// pulse shape), then the engine against the model. Both are the C++ (native/instruments/cuore),
+// pulse shape and resistances), then the engine against the model. Both are the C++ (native/instruments/cuore),
 // built as WebAssembly: the model's functions through cuore-wasm.js.
 
 import assert from 'node:assert/strict';
@@ -78,14 +78,18 @@ test('Debye\'s T³ law for a 5 cm cube of TeO₂ (752 g, Θ = 232 K) gives CUORE
     assert.ok(Math.abs(model.capacity(side, T) / (debye(T) * (side / 5) ** 3) - 1) < 1e-9, `${side} cm at ${T} K`);
   }
 });
-test('the thermistor: R₀ exp(√(T₀/T)) is about 100 MΩ at 10 mK (Carrettoni & Vignati), and falls 9 % for 1 % warmer there', () => {
-  const R = model.resistance(3.4, 0.01);
-  assert.ok(R > 90e6 && R < 130e6, `${(R / 1e6).toFixed(1)} MΩ`);
-  const eta = Math.log(model.resistance(3.4, 0.0101) / R) / Math.log(1.01);
-  assert.ok(Math.abs(eta + 0.5 * Math.sqrt(3.4 / 0.01)) < 0.1, `d ln R / d ln T = ${eta.toFixed(2)}`);
+// Pozzi et al. (arXiv:2205.04549), eq. 15 with batch 39C's fits, and the two resistances they
+// measured on channel 487 (Table VI): 60 GΩ loads, 4.71 V at 15.3 mK and 1.79 V at 11.9 mK.
+test('the thermistor: R₀ exp(√(T₀/T) − eλ₀V/(k_B W T^1.5)), and the resistances CUORE measured at two working points within 20 %', () => {
+  const law = (V, T) => 0.474 * Math.exp(Math.sqrt(7.04 / T) - (1.602176634e-19 * V * 12.4e-9) / (KB * T ** 1.5 * 1e-3));
+  for (const [V, T] of [[0, 0.01], [0.033, 0.0121], [0.01, 0.018]]) assert.ok(Math.abs(model.resistance(7.04, V, T) / law(V, T) - 1) < 1e-9, `${V} V, ${T} K`);
+  for (const [tbase, bias, measured] of [[15.3, 4.71, 250.3e6], [11.9, 1.79, 906.2e6]]) {
+    const r = model.rest(P({ tbase, bias }));
+    assert.ok(Math.abs(r.R / measured - 1) < 0.2, `${tbase} mK, ${bias} V: ${(r.R / 1e6).toFixed(0)} MΩ against ${measured / 1e6}`);
+  }
 });
 test('at rest the Joule heat flows through every link to the sink, and the bias divides across R_L and R', () => {
-  for (const o of [{}, { tbase: 8 }, { tbase: 14 }, { bias: 25 }, { clamp: 2 }, { t0: 5 }]) {
+  for (const o of [{}, { tbase: 8 }, { tbase: 14 }, { bias: 25 }, { clamp: 2 }, { t0: 5 }, { t0: 9, bias: 0.2 }]) {
     const p = P(o), r = model.rest(p), G = p.clamp * 1e-9, Ts = p.tbase * 1e-3;
     const joule = r.V ** 2 / r.R, ep = C.G_EP * (r.Te ** 5 - r.Tc ** 5);
     for (const [name, flow] of [['electrons → crystal', ep], ['crystal → Teflon', G * (r.Tc - r.Tt)], ['Teflon → copper', G * (r.Tt - Ts)]]) {
@@ -101,7 +105,7 @@ test('energy is conserved through a pulse: the extra heat into the copper is the
     let sink = 0, joule = 0;
     for (let i = 0; i < n; i++) {
       sink += (G * (tr.Tt[i] - Ts) - G * (r.Tt - Ts)) * dt;
-      joule += (tr.V[i] ** 2 / model.resistance(p.t0, tr.Te[i]) - J0) * dt;
+      joule += (tr.V[i] ** 2 / model.resistance(p.t0, tr.V[i], tr.Te[i]) - J0) * dt;
     }
     const want = E * MEV + joule;
     assert.ok(Math.abs(sink / want - 1) < 0.01, `${JSON.stringify(o)}, ${E} MeV: ${sink} J out against ${want} J (Joule ${(joule / (E * MEV) * 100).toFixed(1)} %)`);
@@ -111,11 +115,12 @@ test('the pulse\'s tail decays at the network\'s slowest rate, linearised about 
   for (const o of [{}, { tbase: 12 }, { wire: 3000 }]) {
     const p = P(o), r = model.rest(p), G = p.clamp * 1e-9, Cp = p.wire * 1e-12;
     // the Jacobian, from the network's equations (README), at the rest
-    const s = Math.sqrt(p.t0 / r.Te), dlnR = -s / (2 * r.Te), Ce = C.GAMMA_E * r.Te, Cc = model.capacity(p.side, r.Tc), Ct = C.C_PTFE * r.Tt;
+    const u = (C.B_FIELD * r.V) / r.Te ** 1.5; // the field's share of −ln R
+    const dlnR = (1.5 * u - 0.5 * Math.sqrt(p.t0 / r.Te)) / r.Te, Ce = C.GAMMA_E * r.Te, Cc = model.capacity(p.side, r.Tc), Ct = C.C_PTFE * r.Tt;
     const Ge = 5 * C.G_EP * r.Te ** 4, Gc = 5 * C.G_EP * r.Tc ** 4, J = r.V ** 2 / r.R;
     const A = [
-      [(-1 / C.RL - 1 / r.R) / Cp, (r.V / r.R) * dlnR / Cp, 0, 0],
-      [(2 * r.V / r.R) / Ce, (-J * dlnR - Ge) / Ce, Gc / Ce, 0],
+      [(-1 / C.RL - (1 + u) / r.R) / Cp, (r.V / r.R) * dlnR / Cp, 0, 0],
+      [((2 + u) * r.V / r.R) / Ce, (-J * dlnR - Ge) / Ce, Gc / Ce, 0],
       [0, Ge / Cc, (-Gc - G) / Cc, G / Cc],
       [0, 0, G / Ct, (-2 * G) / Ct],
     ];
@@ -147,26 +152,31 @@ test('the pulse\'s tail decays at the network\'s slowest rate, linearised about 
     assert.ok(Math.abs(got / slowest - 1) < 0.01, `${JSON.stringify(o)}: ${got.toFixed(4)}/s against ${slowest.toFixed(4)}/s`);
   }
 });
-test('the pulse is CUORE\'s: rise and fall within 50 % of the measured 55 ms and 220 ms, about 100–200 µV per MeV', () => {
-  const p = pulse(P(), 2.615); // the ²⁰⁸Tl line Carrettoni & Vignati fit
-  assert.ok(p.rise > 0.055 / 1.5 && p.rise < 0.055 * 1.5, `rise ${(p.rise * 1e3).toFixed(0)} ms`);
-  assert.ok(p.fall > 0.22 / 1.5 && p.fall < 0.22 * 1.5, `fall ${(p.fall * 1e3).toFixed(0)} ms`);
+// CUORE's own (arXiv:2510.25720, §4.3): 50–200 ms from 10 to 90 %, 500 ms–1 s from 90 to 30 %, at 11 to 15 mK
+test('the pulse is CUORE\'s: at 12 mK its rise and fall are in the ranges CUORE gives, its voltage about a quarter of its 400 µV per MeV', () => {
+  const p = pulse(P({ tbase: 12 }), 2.615); // the ²⁰⁸Tl line
+  assert.ok(p.rise > 0.05 && p.rise < 0.2, `rise ${(p.rise * 1e3).toFixed(0)} ms`);
+  assert.ok(p.fall > 0.5 && p.fall < 1, `fall ${(p.fall * 1e3).toFixed(0)} ms`);
   const perMeV = p.peak / 2.615;
-  assert.ok(perMeV > 100e-6 && perMeV < 200e-6, `${(perMeV * 1e6).toFixed(0)} µV/MeV`);
+  assert.ok(perMeV > 80e-6 && perMeV < 130e-6, `${(perMeV * 1e6).toFixed(0)} µV/MeV`);
 });
-test('the thermistor saturates: 50 MeV gives under two thirds the voltage per MeV of 1 MeV, and a longer fall', () => {
+test('saturation: none to speak of in CUORE\'s crystal at 10 mK; in 1.5 cm at 20 mK a 50 MeV pulse has under half the voltage per MeV, and falls slower', () => {
   const small = pulse(P(), 1), big = pulse(P(), 50);
-  assert.ok(big.peak / 50 < (2 / 3) * small.peak, `${(big.peak / 50 * 1e6).toFixed(0)} against ${(small.peak * 1e6).toFixed(0)} µV/MeV`);
-  assert.ok(big.fall > 1.5 * small.fall, `fall ${(big.fall * 1e3).toFixed(0)} against ${(small.fall * 1e3).toFixed(0)} ms`);
+  assert.ok(Math.abs(big.peak / 50 / small.peak - 1) < 0.02, `${(big.peak / 50 * 1e6).toFixed(0)} against ${(small.peak * 1e6).toFixed(0)} µV/MeV`);
+  const hot = P(PRESETS.find((p) => p.name.startsWith('50 MeV')).p), a = pulse(hot, 1), b = pulse(hot, 50);
+  assert.ok(b.peak / 50 < 0.5 * a.peak && b.fall > 1.5 * a.fall, `${(b.peak / 50 * 1e6).toFixed(0)} against ${(a.peak * 1e6).toFixed(0)} µV/MeV, fall ${b.fall} against ${a.fall} s`);
+  const centroid = (vel) => { let n = 0, d = 0; const x = render(57, hot, vel, 0.6); for (let h = 1; h <= 80; h++) { const f = h * tunedFreq(hot, 57), t = tone(x, f, 9600, 28800); n += f * t; d += t; } return n / d; };
+  const soft = centroid(0.1), hard = centroid(1);
+  assert.ok(hard < 0.92 * soft, `a hard key is mellower: its harmonics' mean ${hard.toFixed(0)} Hz against ${soft.toFixed(0)}`);
   const tiny = pulse(P(), 0.001), smaller = pulse(P(), 0.0001);
   assert.ok(Math.abs(tiny.peak / smaller.peak / 10 - 1) < 1e-3, 'small pulses are in proportion');
 });
-test('a warmer sink: 14 mK is twenty times quieter and slower to fall; 8 mK\'s hot electrons fall fast', () => {
-  const p10 = pulse(P(), 2.528), p14 = pulse(P({ tbase: 14 }), 2.528), p8 = pulse(P({ tbase: 8 }), 2.528), r8 = model.rest(P({ tbase: 8 }));
-  assert.ok(p14.peak < p10.peak / 15, `14 mK: ${(p14.peak * 1e6).toFixed(1)} µV against ${(p10.peak * 1e6).toFixed(1)}`);
-  assert.ok(p14.fall > 2 * p10.fall, `14 mK falls in ${(p14.fall * 1e3).toFixed(0)} ms`);
-  assert.ok(r8.Te - r8.Tc > 1e-3, `8 mK: electrons ${((r8.Te - r8.Tc) * 1e3).toFixed(2)} mK above the crystal`);
-  assert.ok(p8.fall < p10.fall / 2 && p8.peak > 1.5 * p10.peak, `8 mK: ${(p8.fall * 1e3).toFixed(0)} ms, ${(p8.peak * 1e6).toFixed(0)} µV`);
+test('the heat sink: at 14 mK a pulse falls three times slower than at 10, at 20 it is a seventh as big; at 8 mK it falls fast', () => {
+  const p10 = pulse(P(), 2.528), p14 = pulse(P({ tbase: 14 }), 2.528), p20 = pulse(P({ tbase: 20 }), 2.528), p8 = pulse(P({ tbase: 8 }), 2.528), r8 = model.rest(P({ tbase: 8 }));
+  assert.ok(p14.fall > 2.8 * p10.fall, `14 mK falls in ${(p14.fall * 1e3).toFixed(0)} ms`);
+  assert.ok(p20.peak < p10.peak / 6, `20 mK: ${(p20.peak * 1e6).toFixed(1)} µV against ${(p10.peak * 1e6).toFixed(1)}`);
+  assert.ok(r8.Te - r8.Tc > 2.5e-3, `8 mK: electrons ${((r8.Te - r8.Tc) * 1e3).toFixed(2)} mK above the crystal`);
+  assert.ok(p8.fall < p10.fall / 2, `8 mK: ${(p8.fall * 1e3).toFixed(0)} ms`);
 });
 test('the hints: longer wires slow the rise, a smaller crystal gives more signal, firmer clips a quicker fall', () => {
   const p0 = pulse(P(), 2.528);
@@ -189,25 +199,64 @@ test('every key sounds its heater\'s rate: the fundamental on the note (within 0
     }
   }
 });
-test('the engine plays the model: A0\'s first pulse is the model\'s, sped up 1,320 times, through the gain', () => {
-  const p = P(), S = p.periodA4 * 440, x = render(21, p, 1, 0.03).map((v) => v / keyPan(21)[0]); // the left channel, its pan undone
-  const r = model.rest(p), tr = model.train(p, p.energy, 0, S / FS, x.length, { sub: 2 });
-  // through the output's DC block (5 Hz) as the engine's
+// The engine averages the voltage about each sample under a cubic B-spline: four averages over a
+// sample's length, one after another, which is how it is worked out here, at eight points a sample,
+// on the model stepped as the engine steps it (twice a sample) and straight lines between. Then the offset and the output's DC block, two 5 Hz high-passes at A0.
+test('the engine plays the model: A0\'s first pulse is the model\'s, sped up 1,320 times, through the averaging and the gain', () => {
+  const p = P(), S = p.periodA4 * 440, m = 8, N = 200, x = render(21, p, 1, 0.03).map((v) => v / keyPan(21)[0]); // the left channel, its pan undone
+  const r = model.rest(p), tr = model.train(p, p.energy, 0, S / FS / 2, 2 * N, { sub: 1 });
+  const half = [0, ...Array.from(tr.V, (v) => (p.gain * (r.V - v)) / C.ADC_FULL)];
+  let u = [...new Array(4 * m - 1).fill(0), ...Array.from({ length: m * N }, (_, i) => { const t = (2 * i) / m, j = Math.floor(t); return half[j] + (half[j + 1] - half[j]) * (t - j); })]; // from 4m − 1 points before the pulse
+  for (let k = 0; k < 4; k++) u = u.slice(0, u.length - m).map((_, j) => { let t = (u[j] + u[j + m]) / 2; for (let i = 1; i < m; i++) t += u[j + i]; return t / m; });
   const R = Math.exp((-2 * Math.PI * 5) / FS), want = [];
-  let x1 = 0, y1 = 0;
-  for (const v of tr.V) { const u = (p.gain * (r.V - v)) / C.ADC_FULL; y1 = u - x1 + R * y1; x1 = u; want.push(y1); }
+  let off = 0, x1 = 0, y1 = 0;
+  for (let i = 0; i < N - 4; i++) { // sample i is centred on the start of the one before: point 8(i − 1), and u's j is centred on j − (4m − 1) + 2m
+    const v = u[m * (i - 1) + 2 * m - 1] ?? 0;
+    off += (1 - R) * (v - off);
+    y1 = v - off - x1 + R * y1; x1 = v - off; want.push(y1);
+  }
   const top = Math.max(...want);
   let worst = 0;
-  for (let i = 0; i < x.length; i++) worst = Math.max(worst, Math.abs(x[i] - want[i]));
+  for (let i = 0; i < want.length; i++) worst = Math.max(worst, Math.abs(x[i] - want[i]));
   assert.ok(worst < 0.02 * top, `worst ${worst.toExponential(2)} against a peak of ${top.toFixed(4)}`);
+});
+// A train of equal pulses at a steady rate has nothing but the rate's harmonics in it. A pulse read
+// at one instant a sample comes out as high as where it landed, which is noise between them.
+test('pulses shorter than a sample don\'t alias: what is off the harmonics is 20 dB under them, on every preset', () => {
+  for (const { name, p } of PRESETS) for (const k of [57, 81]) {
+    const f = tunedFreq(P(p), k), x = render(k, P(p), 0.7, 1.1), a = 24000, n = 24000;
+    let all = 0, on = 0, w2 = 0;
+    for (let i = 0; i < n; i++) { const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n); all += (h * x[a + i]) ** 2; w2 += h * h; }
+    for (let h = 1; h * f < FS / 2; h++) on += (tone(x, h * f, a, a + n) / (n / 2)) ** 2 * 2;
+    const off = 10 * Math.log10(Math.max(1e-9, all / w2 / on - 1));
+    assert.ok(off < -20, `${name}, key ${k}: ${off.toFixed(1)} dB`);
+  }
+});
+test('the high keys\' pulses pile up, and the offset keeps them on the digitiser\'s scale: C7 and C8 sound at 50 MeV, from their start', () => {
+  for (const k of [96, 108]) {
+    const x = render(k, P({ energy: 50 }), 1, 0.5), soft = render(k, P({ energy: 5 }), 1, 0.5);
+    for (const [a, b] of [[960, 4800], [12000, 24000]]) assert.ok(rms(x, a, b) > 4 * rms(soft, a, b), `key ${k}, ${a / 48}–${b / 48} ms: ${rms(x, a, b).toFixed(4)} against ${rms(soft, a, b).toFixed(4)} at 5 MeV`);
+  }
+  // and the average itself comes and goes without a thump: the start is as loud as the note
+  for (const k of [96, 108]) {
+    const x = render(k, P(), 0.8, 0.6), d = 20 * Math.log10(rms(x, 0, 240) / rms(x, 19200, 28800));
+    assert.ok(d < 5, `key ${k}: the first 5 ms ${d.toFixed(1)} dB over the note`);
+  }
+});
+test('at the defaults the harmonics only fall, 6 dB by about 500 Hz; the “ah” rings in one band on every key', () => {
+  const amp = (p, k, f) => { const f0 = tunedFreq(p, k), h = Math.max(1, Math.round(f / f0)); return 20 * Math.log10(tone(render(k, p, 0.7, 1), h * f0, 9600, 48000)); };
+  const d = [55, 523, 1900, 4000].map((f) => amp(P(), 33, f));
+  assert.ok(d[0] > d[1] && d[1] > d[2] && d[2] > d[3] && Math.abs(d[0] - d[1] - 6) < 1, d.map((v) => v.toFixed(1)).join(', '));
+  const ah = P(PRESETS.find((p) => p.name.includes('“ah”')).p);
+  for (const k of [33, 40, 45]) assert.ok(amp(ah, k, 850) > amp(ah, k, 200) + 9 && amp(ah, k, 850) > amp(ah, k, 1700) + 9, `key ${k}`);
 });
 test('velocity is the pulse\'s energy: half the velocity, about half the note', () => {
   const a = rms(render(57, P(), 1, 0.5), 4800), b = rms(render(57, P(), 0.5, 0.5), 4800);
   assert.ok(Math.abs(b / a - 0.5) < 0.06, `${(b / a).toFixed(3)}`);
 });
-test('the mod wheel warms the sink: the note fades', () => {
-  const a = rms(render(57, P(), 0.7, 0.5), 4800), b = rms(render(57, P({ tbase: 14 }), 0.7, 0.5), 4800);
-  assert.ok(b < a / 8, `${(b / a).toFixed(3)}`);
+test('the mod wheel warms the sink to 20 mK: the note fades', () => {
+  const a = rms(render(57, P(), 0.7, 0.5), 4800), b = rms(render(57, P({ tbase: INSTRUMENT.modWheel.max }), 0.7, 0.5), 4800);
+  assert.ok(b < a / 4, `${(b / a).toFixed(3)}`);
 });
 test('the pitch wheel bends the heater: +1 is two semitones up', () => {
   const f = tunedFreq(P(), 57) * 2 ** (2 / 12), x = render(57, P(), 0.7, 1.2, { events: [[0, (e) => e.handle?.({ type: 'bend', value: 1 })]] });
@@ -230,7 +279,7 @@ test('Space keeps the heaters firing until the pedal comes up', () => {
   assert.ok(rms(x, Math.round(1 * FS)) < 1e-4 && x.engine.voiceCount() === 0, 'and stops');
 });
 test('every preset, and the extremes, on every octave: finite, and a chord stays under 1', () => {
-  const sets = [...PRESETS.map((p) => P(p.p)), P({ tbase: 7, bias: 30, t0: 5, wire: 50, energy: 50 }), P({ tbase: 20, bias: 0.2, t0: 2, side: 10, clamp: 1 }), P({ periodA4: 0.05 }), P({ periodA4: 300, side: 1, clamp: 100 })];
+  const sets = [...PRESETS.map((p) => P(p.p)), P({ tbase: 7, bias: 30, t0: 9, wire: 50, energy: 50 }), P({ tbase: 20, bias: 0.2, t0: 5, side: 10, clamp: 1 }), P({ tbase: 7, bias: 30, t0: 5, wire: 10000, energy: 50, side: 1 }), P({ periodA4: 0.05 }), P({ periodA4: 570, side: 1, clamp: 100 })];
   for (const p of sets) {
     const e = new CuoreEngine(FS), bL = new Float32Array(128), bR = new Float32Array(128);
     e.setParams(p);
@@ -242,21 +291,21 @@ test('every preset, and the extremes, on every octave: finite, and a chord stays
   for (const v of x) pk = Math.max(pk, Math.abs(v));
   assert.ok(pk > 0.05 && pk < 1, `peak ${pk}`);
 });
-// Moved with a key held, Doping changes the thermistor under a crystal at the old rest: 45 times the
-// resistance at 4.93 K, so C_p charges, the Joule heat outgrows the coupling to the crystal, and
-// the electrons run away until the capacitor drains. A step that took that growth as stiff decay
-// cooled them instead, and the note went to NaN (found by fuzzing).
-test('a held key rides Doping moved a long way, 3.4 to 4.93 K and back: finite, then as a key struck there', () => {
-  for (const [from, to] of [[3.4, 4.93], [4.93, 3.4], [2, 5]]) {
+// Moved with a key held, Doping changes the thermistor under a crystal at the old rest: hundreds of
+// times the resistance at 9 K, so C_p charges, the Joule heat can outgrow the coupling to the
+// crystal, and the electrons run away until the capacitor drains. A step that took that growth as
+// stiff decay cooled them instead, and the note went to NaN (found by fuzzing).
+test('a held key rides Doping moved a long way, 5 to 9 K and back: finite, then as a key struck there', () => {
+  for (const [from, to] of [[7.04, 9], [9, 7.04], [5, 9], [9, 5]]) {
     const x = render(93, P({ t0: from }), 0.9, 1.2, { events: [[0.05, (e) => e.setParams(P({ t0: to }))]] });
     assert.ok(x.every(Number.isFinite), `${from} → ${to} K: NaN`);
     const fresh = render(93, P({ t0: to }), 0.9, 1.2), a = Math.round(0.7 * FS), d = 20 * Math.log10(rms(x, a) / rms(fresh, a));
     assert.ok(Math.abs(d) < 1, `${from} → ${to} K: ${d.toFixed(2)} dB from a key struck at ${to} K`);
   }
 });
-// A big pulse in a 1 cm crystal, at the longest heater period (a sample is seconds of the crystal's
+// A big pulse in a 1 cm crystal, at a long heater period (a sample is seconds of the crystal's
 // time): the shortest step the halving reaches still overshoots, and is kept in the physical range.
-test('a 1 cm crystal, 55 MeV pulses and the longest period: finite on every key', () => {
+test('a 1 cm crystal, 55 MeV pulses and long periods: finite on every key', () => {
   const e = new CuoreEngine(44100), bL = new Float32Array(128), bR = new Float32Array(128);
   e.setParams(P({ side: 1.06, energy: 36.8, periodA4: 300 }));
   e.handle({ type: 'pressure', key: -1, value: 0.67 }); // 36.8 MeV × 0.9 × 1.67: 55 MeV

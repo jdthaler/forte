@@ -7,6 +7,7 @@
 #include <numbers>
 
 #include "forte/dsp.h"
+#include "forte/fdlibm.h"
 #include "forte/linalg.h"
 #include "chladni-params.h"
 
@@ -340,13 +341,19 @@ KeyPlate keyPlate(int key, const double *P, const Plate &pl) {
 
 Friction friction(const double *P) { return {0.35 + 0.65 * P[p::rosin], 0.3, 0.1}; }
 
-double threshold(const KeyPlate &k, const double *P) {
+double bowSpeed(const double *P, double velocity, double after) {
+  return P[p::speed] * fdlibm::pow(KEY_RANGE, velocity - KEY_V) * (1 + after);
+}
+
+double resistance(const KeyPlate &k, const double *P) {
   const Spots &sp = k.plate->spots[std::clamp((int)P[p::figure], 0, NFIG - 1)];
   const int t = k.target;
   const double b = edgeShape(*k.plate, t, sp.bow);
   const double sigma = k.sigma[t] + (P[p::finger] > 0.5 ? (FINGER * sp.finger[t]) / (2 * k.mass) : 0);
-  return (2 * k.mass * sigma) / (friction(P).slope(P[p::speed]) * b * b);
+  return (2 * k.mass * sigma) / (b * b);
 }
+
+double threshold(const KeyPlate &k, const double *P, double V) { return resistance(k, P) / friction(P).slope(V); }
 
 double shape(const Plate &pl, int n, double x, double y) {
   double vx[ORDER], vy[ORDER];

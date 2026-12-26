@@ -39,34 +39,36 @@ const PREM = {
   ],
 };
 
-// Mars: the liquid core of radius 1830 km (Stähler et al. 2021) with the P-wave speed measured
-// through it (4.9 km/s at its top: Irving et al. 2023); a 40 km crust (Knapmeyer-Endrun et al.
-// 2021, Wieczorek et al. 2022); a mantle as fast as Khan et al. 2021 found, with the jump near
-// 1050 km depth (Stähler et al. 2021). Mass and mean moment of inertia: Konopliv et al. 2020.
-// The mantle's Q is a guess within the range InSight's quakes allow (README).
+// Mars: a model that fits InSight's marsquakes, from Samuel et al. (2023): one of the fifty best of
+// those with molten rock around the core (their Fig. 1g–l; the profiles are at
+// doi.org/10.5281/zenodo.8148831). A liquid iron core of radius 1646 km lies under 147 km of molten
+// rock and 22 km of partly molten rock, and the solid mantle over them. Khan et al. (2023) found the
+// same from other rays: a core of 1675 ± 30 km under 150 ± 15 km of molten rock. Each layer is a
+// polynomial through the published profile, within 0.02 g/cm³ and, off the two thin transitions,
+// 0.07 km/s. The core's density and the mantle's are then each scaled to the measured mass and mean
+// moment of inertia (Konopliv et al. 2020). The mantle's Q is a guess within what InSight's quakes
+// allow (README).
 const MARS = {
   id: 'mars', name: 'Mars', R: 3389.5, day: 88642.7,
   mass: 6.4171e23, moi: 0.3638, // kg; I / MR²
   fref: 1,
-  model: 'InSight-era model',
+  model: 'after Samuel et al. 2023',
   layers: [
-    L(0, 1830, 'Liquid core', [6.0], [4.9], [0], Infinity),
-    L(1830, 2339.5, 'Lower mantle', [4.0], [9.0], [4.95], 300),
-    L(2339.5, 2889.5, 'Upper mantle', [3.6], [8.0], [4.4], 200),
-    L(2889.5, 3349.5, 'Lithosphere', [3.4], [7.9], [4.5], 500),
-    L(3349.5, 3389.5, 'Crust', [2.9], [6.0], [3.4], 500),
+    L(0, 1646, 'Core', [6.7629, 0.1373, -2.4982], [6.0554, 0.3273, -5.4345], [0], Infinity),
+    L(1646, 1793, 'Molten rock', [5.9609, -2.2081], [7.1553, -3.2371], [0], Infinity),
+    L(1793, 1815, 'Partial melt', [6.0612, -2.3904], [-133.2987, 265.3860], [-278.9238, 529.5171], 100),
+    L(1815, 2360, 'Lower mantle', [2.2469, 7.4235, -7.5472], [2.6380, 26.3059, -25.0767], [2.1828, 10.6659, -9.9776], 300),
+    L(2360, 2541, 'Transition zone', [5.6509, -2.7055], [15.5238, -9.6888], [8.4379, -5.3072], 200),
+    L(2541, 2889.5, 'Upper mantle', [4.5429, -1.2001], [11.7352, -4.5767], [5.6154, -1.5396], 200),
+    L(2889.5, 3155, 'Lithosphere', [4.5429, -1.2001], [11.7352, -4.5767], [5.6154, -1.5396], 500),
+    L(3155, 3322.9, 'Lithosphere', [3.0337, 0.4195], [4.0623, 3.6754], [0.8874, 3.5642], 500),
+    L(3322.9, 3363.8, 'Lower crust', [3.025], [6.96], [4.03], 500),
+    L(3363.8, 3379.1, 'Upper crust', [3.025], [5.82], [3.37], 500),
+    L(3379.1, 3389.5, 'Upper crust', [3.025], [4.17], [2.42], 500),
   ],
-  // fitted: the core's density, and the mantle's (its lower part 0.25 g/cm³ denser than the rest)
-  fit: { a: [0], b: [1, 2, 3], bStep: { 1: 0.25 } },
+  // scaled: the core's density, and the mantle's with the molten rock's
+  fit: { a: [0], b: [1, 2, 3, 4, 5, 6, 7] },
 };
-// The liquid core's density rises toward the centre as its own weight compresses it
-// (Adams–Williamson, dρ/dr = −ρg/vp², with g ≈ 4πGρr/3): ρ = ρc (1 − b x²), so that it is
-// neither stably nor unstably layered.
-const awShape = (P, li) => {
-  const l = P.layers[li], vp = l.vp(0) * 1000, R = P.R * 1000;
-  return (rho) => (2 / 3) * Math.PI * G * rho * 1000 * R * R / (vp * vp);
-};
-MARS.fit.shape = { 0: awShape(MARS, 0) };
 
 // The Moon: a solid inner core of radius 240 km and density 8.0 g/cm³, a fluid outer core to
 // 330 km (5.1 g/cm³, P waves at 4.1 km/s) and a partly molten layer to 480 km, P 10 % and S 30 %
@@ -107,28 +109,22 @@ export function massMoment(P) {
   return { mass: m, moi: I / (m * (P.R * 1000) ** 2) };
 }
 
-// Fit two densities (constant within their layers) to the planet's measured mass and moment.
+// Scale two groups of layers' densities to the planet's measured mass and moment.
 function fitDensity(P) {
-  const { a, b, bStep = {} } = P.fit;
-  let guess = 6; // the core's density, for its compression (shape)
+  const { a, b } = P.fit, shape = new Map([...a, ...b].map((i) => [i, P.layers[i].coef.rho]));
   const set = (ra, rb) => {
-    for (const i of a) {
-      const b = P.fit.shape?.[i]?.(guess) ?? 0;
-      P.layers[i].rho = (x) => ra * (1 - b * x * x); P.layers[i].coef.rho = [ra, 0, -ra * b];
+    for (const [group, x] of [[a, ra], [b, rb]]) for (const i of group) {
+      const rho = shape.get(i).map((c) => c * x);
+      P.layers[i].rho = poly(rho); P.layers[i].coef.rho = rho;
     }
-    for (const i of b) { const v = rb + (bStep[i] ?? 0); P.layers[i].rho = () => v; P.layers[i].coef.rho = [v]; }
   };
-  // mass and moment are linear in the two densities: three evaluations give the system
+  // mass and moment are linear in the two scales: three evaluations give the system
   const ev = (ra, rb) => { set(ra, rb); const { mass, moi } = massMoment(P); return [mass, moi * mass * (P.R * 1000) ** 2]; };
-  let ra = 0, rb = 0;
-  for (let it = 0; it < 6; it++) {
-    const [m0, i0] = ev(0, 0), [ma, ia] = ev(1, 0), [mb, ib] = ev(0, 1);
-    const A = [[ma - m0, mb - m0], [ia - i0, ib - i0]];
-    const rhs = [P.mass - m0, P.moi * P.mass * (P.R * 1000) ** 2 - i0];
-    const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
-    ra = (rhs[0] * A[1][1] - A[0][1] * rhs[1]) / det; rb = (A[0][0] * rhs[1] - A[1][0] * rhs[0]) / det;
-    guess = ra;
-  }
+  const [m0, i0] = ev(0, 0), [ma, ia] = ev(1, 0), [mb, ib] = ev(0, 1);
+  const A = [[ma - m0, mb - m0], [ia - i0, ib - i0]];
+  const rhs = [P.mass - m0, P.moi * P.mass * (P.R * 1000) ** 2 - i0];
+  const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+  const ra = (rhs[0] * A[1][1] - A[0][1] * rhs[1]) / det, rb = (A[0][0] * rhs[1] - A[1][0] * rhs[0]) / det;
   set(ra, rb);
   return [ra, rb];
 }

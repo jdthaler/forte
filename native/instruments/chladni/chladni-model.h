@@ -100,9 +100,15 @@ struct Friction {
   double slope(double u) const { const double e = 1 / (1 + u / v0); return ((mus - mud) * e * e) / v0; } // −dμ/du
 };
 Friction friction(const double *P);
-// The bow force (N) at which the figure's mode just starts to grow from rest: where the friction's
-// fall with speed, N |μ′(V)| φb² / 2m, pays its loss σ (the metal's and the fingers'), with the bow
-// at the figure's own place.
-double threshold(const KeyPlate &k, const double *P);
+// The bow's speed (m/s) under a key drawn at `velocity` (0 … 1) and leant on by `after` (0 … 1): the
+// slider's at KEY_V, KEY_RANGE times as fast at full velocity as at none, twice as fast under a full lean.
+constexpr double KEY_V = 0.6, KEY_RANGE = 6;
+double bowSpeed(const double *P, double velocity, double after = 0);
+// What the figure's mode loses, as a resistance at the bow at the figure's own place (N·s/m):
+// 2 m σ / φb², σ its loss (the metal's and the fingers').
+double resistance(const KeyPlate &k, const double *P);
+// The bow force (N) at which the mode just starts to grow from rest under a bow drawn at V: where the
+// friction's fall with speed, N |μ′(V)|, outweighs that resistance.
+double threshold(const KeyPlate &k, const double *P, double V);
 
 } // namespace forte::chladni

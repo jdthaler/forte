@@ -27,8 +27,8 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/chladni/>
 | `←` `→` | octave |
 | `↑` `↓` | bow force |
 | `Space` | sustain: the hand stays off the plates, which ring on when the bow lifts |
-| MIDI | notes, velocity (the bow force, 0.5–1.5×, and its first bite), sustain pedal (CC64); **mod wheel = the bow moved along the edge**; aftertouch presses the bow harder |
-| MPE | each note's pressure presses its own bow; slide (CC74) moves its bow along its edge |
+| MIDI | notes, velocity (how fast the bow is drawn, and so how loud), sustain pedal (CC64); **mod wheel = the bow moved along the edge**; aftertouch draws the bow faster |
+| MPE | each note's pressure draws its own bow faster; slide (CC74) moves its bow along its edge |
 | Touch | lean on a held key = aftertouch |
 | Plate view | tap twice to sprinkle fresh sand |
 
@@ -169,10 +169,21 @@ gives the force at which the figure just starts to grow:
 
 **Bow force** is a multiple of this threshold (the readout gives it in
 newtons: 0.31 N on the diagonals from A0 up to A4 at the defaults, falling
-above, where the treble plates ring longer). Velocity scales it 0.5–1.5×,
-aftertouch up to 2× more, and the bow bites as it lands: at full velocity it
-presses four times as hard at first, letting go over 12 cycles of the note.
-The tests check that 0.7× the threshold stays silent and 1.6× grows.
+above, where the treble plates ring longer). The tests check that 0.7× the
+threshold stays silent and 1.6× grows. As the bow lands it bites: it presses
+2.8 times as hard at first, letting go over 12 cycles of the note.
+
+Velocity sets how fast the bow is drawn. The edge keeps pace with the hair
+while it sticks, so a plate swings in proportion to V, and the force only
+decides how soon it speaks and how clean. A key at velocity v draws the bow at
+
+  V = V_slider × 6^(v − 0.6),
+
+a third of **Bow speed** for the softest key and twice it for the hardest, 14
+dB apart; aftertouch doubles it, 6 dB more. |μ′| falls as (1 + V/v₀)⁻², so a
+faster bow needs more force to make the figure speak, and the bow presses
+harder with it, the same multiple of the threshold: soft notes speak as soon
+as loud ones, about half a second at C4.
 
 The stick and slip lock the plate to one mode and make true harmonics of it
 (2f and 3f within half a cent), not the plate's own inharmonic overtones.
@@ -184,22 +195,36 @@ allow 6 ¢.
 
 The page drops 4,000 grains on each key's plate. Where the plate's
 acceleration (from the engine's modal amplitudes) is less than gravity's,
-the grains stay put; where it is more, they are thrown, at a speed
-2v√(1−g/a) for a plate swinging at speed v and acceleration a, and land a
-random step away, of length √(2v³dt/g). Grains wander off the swinging parts
-and stop where the plate is still, so the figure draws itself in a second or
-two. Each key keeps its own sand; it is swept off when the figure, material,
-hold or thickness changes.
+the grains stay put. Where it is more, a grain leaves the plate as the plate
+falls away faster than gravity: for a plate swinging at up to speed v and
+acceleration a, when a sin φ = g, with the plate rising at v√(1 − (g/a)²). A
+grain that bounces off it leaves at up to twice that, u, which is the speed the
+page takes. It then wanders at random, a step √(2Dt) in a time t, with
+D = u³/g. Grains wander off the swinging parts and stop where the plate is
+still. On C4's plate, which shakes at up to 19 g, a third of them are on the
+quietest fifth of the plate after two seconds and seven tenths after ten; a
+smaller, higher plate shakes harder and draws its figure sooner.
+
+Real sand is slower. Devauchelle et al. (2026) filmed bouncing grains and give
+D = w³ tan θ / 2g, w their sideways speed and θ the angle they take off at,
+about 75° (or 50°, estimated another way). Thrown at u, they would have D about
+u³/30g (or u³/6g), so the page's sand runs some 6 to 30 times too fast.
+
+Each key keeps its own sand; it is swept off when the figure, material, hold
+or thickness changes.
 
 The microphones are two points above the plate, which hear its velocity
 under them.
 
 ## What to listen for
 
-- **The threshold**: set Bow force to 1 and play softly: the note swells in
-  slowly, or not at all. At 2.5 it speaks at once.
+- **The threshold**: set Bow force to 1 and the note doesn't speak at all. At
+  1.5 it takes two seconds to swell in (E4), at 2.8 under half a second, at 4 a
+  fifth.
+- **Velocity**: a soft note is quieter, not later. Lean on a held key and it
+  swells by up to 6 dB more.
 - **The bass speaks late**: a bass plate takes many of its own slow cycles to
-  build up (about 1 s on A2, 1.7 s on A1), as a big plate does under a bow.
+  build up (about 1 s on A2, 1.5 s on A1), as a big plate does under a bow.
 - **The finger**: lift it (**Finger on a node**). On the diagonals a lower
   mode takes the bow, and the sand goes to its lines.
 - **The mod wheel**: move the bow along the edge. A note that has the bow
@@ -233,7 +258,13 @@ tools/render-chladni.mjs                  node tools/render-chladni.mjs → exam
   alone; real rosin softens with the heat of the contact (Smith & Woodhouse
   2000) and its friction lags the speed.
 * **The fingers are dashpots at points**, not a pad of flesh with its own
-  mass and stiffness, and they never move.
+  mass and stiffness, and they never move. Each mode takes its own loss from
+  them, R Σφₙ²/2m, but a dashpot at a point also ties the modes to one another,
+  by R Σφₙφₘ/2m. Between two modes of the same frequency (the plate has many
+  such pairs) that can't be neglected: some mixture of the two may slip past
+  the fingers with little loss. On the diagonals it changes nothing that can be
+  heard; solved exactly, "Three lines" loses the bow to a mode three times
+  higher at the default force.
 * **The clamp is a stiff spring over a disc**, with no mass and no loss of
   its own beyond the plate's shared loss factor; the post does not move.
 * **Constant Q.** Every mode of a plate has the same loss factor. Real
@@ -281,6 +312,14 @@ The figure keeps its pitch within a couple of cents at every setting.
   certain forms assumed by groups of particles upon vibrating elastic
   surfaces." *Phil. Trans. R. Soc. Lond.* 121, 299–340. Why light powders
   gather at the antinodes, not on Chladni's lines.
+* Abramian, A., Protière, S., Lazarus, A. & Devauchelle, O. (2025). "Chladni
+  patterns explained by the space-dependent diffusion of bouncing grains."
+  *Phys. Rev. Research* 7, L032001.
+  [doi:10.1103/PhysRevResearch.7.L032001](https://doi.org/10.1103/PhysRevResearch.7.L032001).
+* Devauchelle, O., Popović, P., Szymczak, P., Abramian, A. & Lazarus, A.
+  (2026). "Thermodynamics of bouncing grains."
+  [arXiv:2606.05930](https://arxiv.org/abs/2606.05930). How fast grains wander
+  over a vibrating plate.
 
 **The plate.**
 * Kirchhoff, G. (1850). "Über das Gleichgewicht und die Bewegung einer

@@ -25,17 +25,17 @@ const demos = [
     ...chord(0.1, [45, 52, 57, 61, 64], 0.8, 2.3), ...chord(2.5, [42, 49, 54, 57, 61], 0.75, 2.3),
     ...chord(4.9, [38, 45, 50, 54, 57], 0.75, 2.3), ...chord(7.3, [40, 47, 52, 56, 59], 0.8, 2.4),
   ])],
-  // the heat sink warms from 10 to 13 mK under a held chord, and back: the note fades and darkens
-  ['02-the-heat-sink-warms', () => { const P = DEFAULTS; return play(P, 7, [...chord(0.1, [45, 52, 57], 0.8, 6.6), ...sweep(P, 'tbase', 10, 13, 0.8, 3.6), ...sweep(P, 'tbase', 13, 10, 3.7, 6.4)]); }],
+  // the heat sink warms from 10 to 19 mK under a held chord, and back: the note darkens, then fades
+  ['02-the-heat-sink-warms', () => { const P = DEFAULTS; return play(P, 7, [...chord(0.1, [45, 52, 57], 0.8, 6.6), ...sweep(P, 'tbase', 10, 19, 0.8, 3.6), ...sweep(P, 'tbase', 19, 10, 3.7, 6.4)]); }],
   // one key from the bottom of the keyboard to the top: the pulses stand apart, then pile up
   ['03-low-keys-buzz-high-keys-round', () => play(P(), 6, notes(0.1, 0.45, [21, 33, 45, 57, 69, 81, 93, 105], 0.8, 0.42))],
-  // big pulses: soft, then hard; the hard notes saturate the thermistor and come out mellower
-  ['04-big-pulses-saturate', () => cat(...[0.1, 1].map((v) => play(P({ energy: 40, gain: 700 }), 2.8, notes(0.1, 0.32, [57, 60, 64, 69, 64, 60, 57], v, 0.3))))],
-  // colder (8 mK, hot electrons) and warmer (12.5 mK): the same phrase
-  ['05-colder-then-warmer', () => cat(...[{ tbase: 8, gain: 1500 }, { tbase: 12.5, gain: 40000 }].map((o) => play(P(o), 2.8, notes(0.1, 0.32, [57, 60, 64, 69, 64, 60, 57], 0.8, 0.3))))],
+  // 50 MeV in a small, warm crystal: soft, then hard; the hard notes saturate the thermistor and come out mellower
+  ['04-big-pulses-saturate', () => cat(...[0.1, 1].map((v) => play(preset('50 MeV'), 2.8, notes(0.1, 0.32, [57, 60, 64, 69, 64, 60, 57], v, 0.3))))],
+  // colder (7 mK, hot electrons) and warmer (16 mK): the same phrase
+  ['05-colder-then-warmer', () => cat(...[{ tbase: 7, gain: 7000 }, { tbase: 16, gain: 6000 }].map((o) => play(P(o), 2.8, notes(0.1, 0.32, [57, 60, 64, 69, 64, 60, 57], 0.8, 0.3))))],
   // Cuoricino's 3 cm crystal: less heat capacity, quicker pulses, a brighter note
-  ['06-cuoricino-small-crystal', () => play(P({ side: 3, gain: 1500 }), 4, chord(0.1, [48, 55, 60, 64], 0.8, 3.6))],
-  // the real heater rate: a pulse every 300 s on A4, so every note is a train of clicks
+  ['06-cuoricino-small-crystal', () => play(P({ side: 3, gain: 3000 }), 4, chord(0.1, [48, 55, 60, 64], 0.8, 3.6))],
+  // the real heater rate: a pulse every 570 s on A4, so every note is a train of clicks
   ['07-the-real-heater-clicks', () => play(preset('The real heater'), 4, notes(0.1, 0.45, [45, 52, 57, 64, 69, 64, 57, 52], 0.8, 0.42))],
 ];
 

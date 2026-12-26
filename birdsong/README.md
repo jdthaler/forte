@@ -21,17 +21,19 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/birdsong/>
 
 | Input | |
 |---|---|
-| `Z…/` and `Q…]` rows | breathe into a bird (88 keys, A0–C8); it sings while its key is held |
+| `Z…/` and `Q…]` rows | breathe into a bird (`Z` starts at C5 and `Q` at C6; 88 keys in all, A0–C8); it sings while its key is held |
 | `←` `→` | octave |
 | `↑` `↓` | the syllable rate |
 | `Space` | hold the notes that are down (latch) |
 | MIDI | notes and velocity (**how hard the breath**); **aftertouch breathes harder** (and so sharpens the note, as a real bird's pressure does); **mod wheel = the syllable rate**, up from its setting; **pitch bend retunes the labia** (±2 semitones); sustain pedal = hold |
 | MPE | each note bends on its own, up to two octaves either way, its pressure is its own breath, and CC74 sets its own syllable rate |
 
-Real songbirds sing from about 1 to 8 kHz, which on this keyboard is the top
-two octaves and beyond; lower down, each key is the same bird with slower
-labia, singing as no songbird can (its trachea and mouth stay a songbird's
-unless you change them).
+Real songbirds whistle from about 1 to 8 kHz, which on this keyboard is the
+top two octaves and beyond. Lower down, each key is the same bird with slower
+labia, and its trachea and mouth stay a songbird's unless you change them. Such
+a mouth can't follow a note below about 1 kHz (C6), so from there down the
+harmonics come through and the whistle turns reedy. Zebra finches do sing down
+to about 450 Hz, and buzz; the keys below that are birds that don't exist.
 
 ## Where to start
 
@@ -39,9 +41,9 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 
 | Preset | What to hear |
 |---|---|
-| Canary whistle (Hopf onset) | two folds in a bird's throat and its breath: a pure whistle that grows from silence |
+| Canary whistle (Hopf onset) | two folds in a bird's throat and its breath: play the top two octaves for a pure whistle that grows from silence |
 | Canary trill: a mini-breath a syllable | hold a key: a canary's trill, with a tiny breath between the notes |
-| Zebra finch: born at zero frequency (SNILC) | a zebra finch: every note begins as separate clicks |
+| Zebra finch: born at zero frequency (SNILC) | a zebra finch: every note begins as a rough buzz below its pitch and slides up into it |
 | Hermit thrush: flute tones, just intonation | a hermit thrush in a hall: flute tones, purely tuned |
 | A crow's caw | hold a low key: a crow |
 | Whistling lead: a slow breath and a vibrato | a whistled tune with vibrato: play a melody |
@@ -96,13 +98,18 @@ the sound:
 
       α = x² − 2x³,  x = (2 + √(4 + 12β)) / 6
 
-  (where g = g′ = 0). Near zero tension and below, this happens on the limit
+  (where g = g′ = 0). Below a tension of about 0.1, this happens on the limit
   cycle itself (a **SNILC**, saddle-node on an invariant circle): the swing
   starts at full size and at **zero frequency**, the labia crawling past the
-  ghost of the lost fixed points and snapping round once a period. Just past
-  the onset the period goes as 1/√(distance), so a breath that rises through
-  it is heard as a few slow clicks running up into the note, and the swing
-  is a pulse, rich in harmonics, which fills out into a rounder tone as the
+  ghost of the lost fixed points and snapping round once a period. (Between
+  0.1 and ¼ the swing still starts at a finite size, but at a finite frequency
+  too: Ω = 0.27 at tension 0.15 and 0.42 at 0.2.) Just past the onset the
+  period goes as 1/√(distance), so a breath that rises through it is heard as
+  a rough buzz that slides up into the note. The *Zebra finch* preset's C4
+  starts about 4 semitones low, and with a breath of 60 ms nearly an octave
+  low, at some 140 pulses a second. Only the lowest keys, breathed softly and
+  slowly, start slowly enough to hear the pulses one by one. The swing is a
+  pulse, rich in harmonics, which fills out into a rounder tone as the
   pressure rises. Sitt et al. (2008) found exactly this in zebra finches:
   their low, buzzy syllables have more harmonics the lower their pitch, as a
   SNILC predicts and a Hopf onset does not.
@@ -127,14 +134,16 @@ the pressure its velocity gives, so soft and hard notes land on the same
 pitch, but aftertouch sharpens a held note, and a slow breath slides up into
 it. The airflow through the labia, and so the sound, is taken ∝ √(drive), as
 a flow through an opening goes with the square root of the pressure across
-it. **Turbulence** adds random fluctuations to α, which seed every onset and
-make the swing wander near the onset.
+it. **Turbulence** adds random fluctuations to α (white noise, of the same
+power at every sample rate), which seed every onset and make the swing wander
+near the onset.
 
 ### Syllables
 
-A canary repeats one syllable many times in a phrase, at up to about 30 a
-second, faster than it can breathe in and out, so between syllables it
-takes a quick **mini-breath** (Hartley and Suthers 1989). Gardner et al.
+A canary repeats one syllable many times in a phrase, and at up to about 30 a
+second it snatches a quick **mini-breath** in between syllables, which puts
+back the air each one used (Hartley and Suthers 1989). Faster trills leave no
+time for that: the bird pulses one long breath out instead. Gardner et al.
 (2001) showed that each kind of canary syllable comes from a simple
 periodic path of pressure and tension through the normal form's plane. While
 a key is held, the bird repeats its syllable at the syllable rate:
@@ -145,7 +154,9 @@ a key is held, the bird repeats its syllable at the syllable rate:
   mini-breath between: each syllable a fresh onset.
 * **Upsweeps** and **Downsweeps**: the trill's breath, with the tension
   sliding through each syllable by ± *Tension sweep* (of the tension, or of ¼
-  if that is more), so the pitch glides, roughly as √(tension).
+  if that is more), so the pitch glides. Tight labia follow √(tension); slack
+  ones flatten less, since the breath stays as far past the onset. At the
+  default tension ±50 % spans about 8 semitones and ±90 % about an octave.
 * **Warble**: one breath, the tension rocking sinusoidally.
 
 The drive is kept past the onset as the tension moves, so a sweep that
@@ -167,7 +178,7 @@ the syrinx and open at the glottis, resonant at c/4L and its odd multiples:
 delay line, read with linear interpolation.
 
 Then the **oropharyngeal–oesophageal cavity** (OEC), the space of the throat
-and upper oesophagus, which songbirds expand and contract while they sing.
+and upper oesophagus, which songbirds widen and narrow while they sing.
 It is a Helmholtz resonator radiating from the beak, here a band-pass
 resonance of unit gain at its peak, quality Q:
 
@@ -179,24 +190,42 @@ they sing, so that it passes the fundamental and holds back the harmonics:
 that is why so much birdsong is a pure whistle, though the labia's swing is
 not a sine. **Mouth tuned to the note** (on at first) does this: the
 resonance follows the frequency the labia are singing at, measured between
-their swings, within 4 ms. Off, it stays at *Mouth resonance (fixed)*, about
-4 kHz in Amador's zebra finch, and picks out whichever harmonics fall near
-it.
+their swings, within 4 ms.
+
+It follows only as far as a cardinal's can, from **1 to 9 kHz**. The cavity
+held 2.0 ml at its widest, in the X-ray films and in casts of dead birds. With
+the beak a little open that resonates at 1.5 to 2 kHz, and the companion model
+(Fletcher, Riede and Suthers 2006) brings it down to about 1 kHz, the lowest
+note a cardinal sings, by all but closing the beak. At 0.2 ml, with the beak
+wide open, it reaches about 9 kHz. To follow a note down to A2 at the same gape
+the cavity would need some 160 ml, and a whole cardinal weighs about 45 g.
+So on the keys below C6 the mouth rests at 1 kHz and lifts whichever harmonics
+fall near it: at C5 the second harmonic leaves the beak 6 dB below the
+fundamental, where a mouth that could follow would leave it 25 dB below. Zebra
+finches, which sing that low, don't tune the cavity to the note at all: they
+keep it higher, at about 2.8 to 5.5 kHz, and bring out the harmonics there
+(Riede, Schilling and Goller 2013).
+
+With *Mouth tuned to the note* off, the cavity stays at *Mouth resonance
+(fixed)*, about 4 kHz in Amador's zebra finch, and picks out whichever
+harmonics fall near it. It can be set lower than a songbird's, for a bigger
+bird.
 
 **Voicing.** Each key is voiced so that the same swing leaves the beak
 equally loud: its level is divided by the tract's power gain on that note's
 harmonics (the limit cycle's Fourier series, 96 harmonics, through the
-trachea and the mouth), up to 40 dB. So the trachea and mouth colour the
-sound without making the keys far from their resonances near-silent; with a
-fixed mouth the lowest keys still fall quiet, as their harmonics run out
-before reaching it.
+trachea and the mouth), up to 60 dB with the mouth tuned to the note and 40 dB
+with it fixed. A note bent far is voiced again as it goes. So the trachea and
+mouth colour the sound without making the keys far from their resonances
+near-silent; with a fixed mouth the lowest keys still fall quiet, as their
+harmonics run out before reaching it.
 
 ## What to listen for
 
-* **Hopf against saddle-node.** At the defaults (tension 0.5) a note grows out
-  of silence as a pure whistle. The preset *Zebra finch* (tension 0) starts
-  each note with a click or two that runs up into a buzz full of harmonics;
-  play softly to hear more clicks, harder for a rounder tone. Sweep the
+* **Hopf against saddle-node.** At the defaults (tension 0.5) a high note grows
+  out of silence as a pure whistle. The preset *Zebra finch* (tension 0) starts
+  each note low and rough and slides up into a buzz full of harmonics; play
+  softly for a longer slide, harder for a rounder tone. Sweep the
   tension (a Seaboard's pad X) across ¼ while holding a note.
 * **Pitch from breath.** With a long *Breath in*, a note slides up into its
   pitch. Aftertouch sharpens a held note; raising the air sac pressure retunes
@@ -205,10 +234,12 @@ before reaching it.
   between each; *Fast trill* at 25 a second is a canary's "tour". The mod
   wheel speeds any of them up. Upsweeps, downsweeps and the warble glide the
   pitch as the tension moves.
-* **The mouth.** Play a zebra finch, then turn on *Mouth tuned to the note*:
-  the same labia come out as a whistle. With a fixed mouth, play up the
-  keyboard and hear different harmonics light up under the 4 kHz resonance,
-  and the trachea's resonance at c/4L (a *Long trachea* puts it at 715 Hz).
+* **The mouth.** Play a zebra finch above C6, then turn on *Mouth tuned to the
+  note*: the same labia come out as a whistle. Then play down the keyboard:
+  from C6 the mouth can go no lower, and the buzz comes back. With a fixed
+  mouth, play up the keyboard and hear different harmonics light up under the 4
+  kHz resonance, and the trachea's resonance at c/4L (a *Long trachea* puts it
+  at 715 Hz).
 * **Turbulence.** *Barely past a Hopf onset, in rough air* breathes just
   past the onset with noisy flow: the swing wanders and rasps.
 
@@ -282,7 +313,15 @@ sample; the pitch moves by less than half a cent and the level not at all.
 * Riede, T., Suthers, R. A., Fletcher, N. H. & Blevins, W. E. (2006).
   "Songbirds tune their vocal tract to the fundamental frequency of their
   song." *PNAS* 103, 5543–5548.
-  [doi:10.1073/pnas.0601262103](https://doi.org/10.1073/pnas.0601262103)
+  [doi:10.1073/pnas.0601262103](https://doi.org/10.1073/pnas.0601262103).
+  Cardinals under X-rays: the cavity's volume against the note.
+* Fletcher, N. H., Riede, T. & Suthers, R. A. (2006). "Model for vocalization
+  by a bird with distensible vocal cavity and open beak." *J. Acoust. Soc. Am.*
+  119, 1005–1011. [doi:10.1121/1.2159434](https://doi.org/10.1121/1.2159434).
+  How far that cavity tunes: from about 1 kHz to 7 kHz.
+* Riede, T., Schilling, N. & Goller, F. (2013). "The acoustic effect of vocal
+  tract adjustments in zebra finches." *J. Comp. Physiol. A* 199, 57–69.
+  [doi:10.1007/s00359-012-0768-4](https://doi.org/10.1007/s00359-012-0768-4)
 
 ### The physics
 

@@ -22,7 +22,7 @@ enum : int { energy, periodA4, tbase, clamp, side, bias, t0, wire, gain, room, v
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_energy[] = {{0.9999999999999999, "", " keV", 1000, 0, 0, false, false, false, false}, {9.999999999999998, "", " MeV", 1, 0, 3, false, false, false, false}, {kNoLimit, "", " MeV", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_periodA4[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {59.99999999999999, "", " s", 1, 0, 2, false, false, false, false}, {80.99999999999999, "", " min", 0.01673493575043522, -0.013199515334931675, 1, false, false, false, false}, {83.1464947739024, "", " min", 0, 1.4, 1, false, false, false, false}, {kNoLimit, "", " min", 0.01673493575043522, -0.013199515334931675, 1, false, false, false, false}};
+inline const FormatSegment kFormat_periodA4[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {59.99999999999999, "", " s", 1, 0, 2, false, false, false, false}, {110.99999999999999, "", " min", 0.016710564285813745, -0.008373600514532788, 1, false, false, false, false}, {113.77812401937025, "", " min", 0, 1.9, 1, false, false, false, false}, {146.99999999999997, "", " min", 0.016710564285813745, -0.008373600514532788, 1, false, false, false, false}, {150.57952206090778, "", " min", 0, 2.5, 1, false, false, false, false}, {440.3426164825173, "", " min", 0.016710564285813745, -0.008373600514532788, 1, false, false, false, false}, {441, "", " min", 0, 7.3, 1, false, false, false, false}, {kNoLimit, "", " min", 0.016710564285813745, -0.008373600514532788, 1, false, false, false, false}};
 inline const FormatSegment kFormat_tbase[] = {{kNoLimit, "", " mK", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_clamp[] = {{9.999999999999998, "", " nW/K", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " nW/K", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_side[] = {{kNoLimit, "", " cm", 1, 0, 1, false, false, false, false}};
@@ -56,13 +56,13 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"energy", "Pulse energy (full velocity)", "The heater", ParamKind::continuous, 0.05, 50, 2.528, 0, true, true, nullptr, 0, kFormat_energy, 3},
-  {"periodA4", "Heater period at A4 (speed-up)", "The heater", ParamKind::continuous, 0.05, 300, 3, 0, true, false, nullptr, 0, kFormat_periodA4, 5},
+  {"periodA4", "Heater period at A4 (speed-up)", "The heater", ParamKind::continuous, 0.05, 570, 3, 0, true, false, nullptr, 0, kFormat_periodA4, 9},
   {"tbase", "Heat sink temperature", "The cryostat", ParamKind::continuous, 7, 20, 10, 0.01, false, true, nullptr, 0, kFormat_tbase, 1},
   {"clamp", "Teflon holders", "The cryostat", ParamKind::continuous, 1, 100, 10, 0, true, false, nullptr, 0, kFormat_clamp, 2},
   {"side", "Crystal side", "The cryostat", ParamKind::continuous, 1, 10, 5, 0.1, false, false, nullptr, 0, kFormat_side, 1},
   {"bias", "Bias voltage", "The thermistor", ParamKind::continuous, 0.2, 30, 5, 0, true, true, nullptr, 0, kFormat_bias, 2},
-  {"t0", "Doping (T₀)", "The thermistor", ParamKind::continuous, 2, 5, 3.4, 0.01, false, false, nullptr, 0, kFormat_t0, 1},
-  {"wire", "Wire capacitance", "The thermistor", ParamKind::continuous, 50, 5000, 500, 0, true, false, nullptr, 0, kFormat_wire, 1},
+  {"t0", "Doping (T₀)", "The thermistor", ParamKind::continuous, 5, 9, 7.04, 0.01, false, false, nullptr, 0, kFormat_t0, 1},
+  {"wire", "Wire capacitance", "The thermistor", ParamKind::continuous, 50, 10000, 500, 0, true, false, nullptr, 0, kFormat_wire, 1},
   {"gain", "Amplifier gain", "The thermistor", ParamKind::continuous, 100, 100000, 5000, 0, true, false, nullptr, 0, kFormat_gain, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
@@ -89,50 +89,50 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::periodA4, 300}};
-inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::tbase, 15}, {p::gain, 100000}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::tbase, 7}, {p::gain, 2000}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::energy, 50}, {p::gain, 700}};
-inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::side, 3.8}, {p::gain, 2500}};
-inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::side, 1}, {p::gain, 1200}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::tbase, 7.8}, {p::wire, 5000}, {p::bias, 3.5}, {p::gain, 3000}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::tbase, 7.5}, {p::t0, 3.7}, {p::wire, 1500}, {p::bias, 1}, {p::gain, 2000}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::tbase, 7.6}, {p::wire, 2500}, {p::bias, 3.5}, {p::gain, 2500}};
-inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::tbase, 7.3}, {p::wire, 1500}, {p::bias, 6}, {p::gain, 3500}};
-inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::tbase, 7.2}, {p::wire, 2500}, {p::bias, 12}, {p::periodA4, 4}};
-inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::tbase, 8}, {p::wire, 5000}, {p::bias, 3.5}, {p::periodA4, 1.4}, {p::energy, 4}, {p::gain, 1700}};
-inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::side, 2}, {p::clamp, 60}, {p::wire, 50}, {p::gain, 15000}};
-inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::periodA4, 30}, {p::gain, 18000}};
+inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::periodA4, 570}, {p::gain, 40000}};
+inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::tbase, 15}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::tbase, 7}, {p::gain, 5600}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::energy, 50}, {p::side, 1.5}, {p::tbase, 20}, {p::bias, 15}, {p::gain, 380}};
+inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::side, 3.8}};
+inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::side, 1}, {p::gain, 540}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::tbase, 7}, {p::wire, 10000}, {p::bias, 3.8}, {p::t0, 5.5}, {p::gain, 6800}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::tbase, 7}, {p::wire, 10000}, {p::bias, 2}, {p::t0, 5.4}, {p::gain, 9700}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::tbase, 7.5}, {p::wire, 9300}, {p::bias, 5.8}, {p::t0, 5.3}, {p::gain, 5600}};
+inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::tbase, 7.2}, {p::wire, 5000}, {p::bias, 10}, {p::gain, 9700}};
+inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::tbase, 7}, {p::wire, 6300}, {p::bias, 17.7}, {p::t0, 5.3}, {p::periodA4, 4}, {p::gain, 8700}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::tbase, 7}, {p::wire, 6600}, {p::bias, 2.8}, {p::t0, 5.4}, {p::periodA4, 1.4}, {p::energy, 4}, {p::gain, 3600}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::side, 2}, {p::clamp, 60}, {p::wire, 50}, {p::gain, 7800}};
+inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::periodA4, 30}, {p::gain, 22000}};
 inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::wire, 3000}};
 inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::clamp, 80}};
 inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::clamp, 1.5}};
-inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::periodA4, 20}, {p::tbase, 8}, {p::gain, 3000}};
-inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::periodA4, 0.5}, {p::gain, 2500}};
-inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::tbase, 8}, {p::wire, 5000}, {p::gain, 3200}};
-inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::tbase, 8}, {p::wire, 5000}, {p::periodA4, 1.5}, {p::gain, 2300}};
+inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::periodA4, 20}, {p::tbase, 8}, {p::gain, 7500}};
+inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::periodA4, 0.5}, {p::gain, 2300}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::tbase, 7.5}, {p::wire, 9200}, {p::bias, 5.5}, {p::t0, 5.9}, {p::gain, 6300}};
+inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::tbase, 7.5}, {p::wire, 9200}, {p::bias, 5.5}, {p::t0, 5.9}, {p::periodA4, 1.5}, {p::gain, 4500}};
 inline const Preset kPresets[] = {
   {"A CUORE crystal at 10 mK", kPreset0, 1},
-  {"The real heater: a pulse every 300 s on A4", kPreset1, 2},
-  {"CUORE’s first data, at 15 mK: dark and round", kPreset2, 3},
+  {"The real heater: a pulse every 570 s on A4", kPreset1, 3},
+  {"CUORE’s first data, at 15 mK: dark and round", kPreset2, 2},
   {"As cold as it goes, 7 mK: thin and sharp", kPreset3, 3},
-  {"A muon straight through: hard keys saturate", kPreset4, 3},
-  {"Cuoricino’s small crystal, 3 × 3 × 6 cm", kPreset5, 3},
+  {"50 MeV in a small, warm crystal: hard keys saturate", kPreset4, 6},
+  {"Cuoricino’s small crystal, 3 × 3 × 6 cm", kPreset5, 2},
   {"Milan’s first crystal, 6 g, 1991: a glassy buzz", kPreset6, 3},
-  {"A choir’s “ah”: cold, on long wires", kPreset7, 5},
+  {"A choir’s “ah”: cold, on long wires", kPreset7, 6},
   {"A darker “oh” for the left hand", kPreset8, 6},
-  {"Overtone singing: a whistle over any drone", kPreset9, 5},
+  {"Overtone singing: a whistle over any drone", kPreset9, 6},
   {"A whistled “ee”: bright enough for a solo", kPreset10, 5},
-  {"Nasal lead: an edge at 4.4 kHz", kPreset11, 5},
-  {"Vowel bass: big pulses close together", kPreset12, 7},
+  {"Nasal lead: an edge at 4.4 kHz", kPreset11, 7},
+  {"Vowel bass: big pulses close together", kPreset12, 8},
   {"Thin reed: a small crystal held tight", kPreset13, 5},
   {"A pulse every 30 s on A4: a bright reed", kPreset14, 3},
-  {"Long wires: a soft attack", kPreset15, 2},
+  {"Long wires: dark", kPreset15, 2},
   {"Firm holders: the heat drains fast, short pulses", kPreset16, 2},
   {"Loose holders: the heat lingers", kPreset17, 2},
   {"A pulse every 20 s on A4: a thin, bright buzz", kPreset18, 4},
   {"Piled up: a pulse every 0.5 s on A4", kPreset19, 3},
-  {"8 mK, long wires: every pulse rings at 1.1 kHz", kPreset20, 4},
-  {"8 mK at half the speed-up: it rings at 550 Hz", kPreset21, 5},
+  {"7.5 mK, long wires: every pulse rings at 1.1 kHz", kPreset20, 6},
+  {"7.5 mK at half the speed-up: it rings at 550 Hz", kPreset21, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::periodA4}, {111, p::bias}, {113, p::clamp}, {114, p::tbase}};
@@ -154,10 +154,10 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .presets = kPresets, .presetCount = 22,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
-    .modWheel = p::tbase, .modWheelMax = 14,
+    .modWheel = p::tbase, .modWheelMax = 20,
     .slide = p::bias, .slideMax = 15, .slideMin = 1.6666666666666667,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 11},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 15},
     .midiVelocity = midiVelocity, .create = create,
   };
 }
