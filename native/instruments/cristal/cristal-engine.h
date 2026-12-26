@@ -117,9 +117,10 @@ class CristalEngine : public Engine {
   // and the two halves' motion
   std::array<double, 128> dA{}, dB{};
   double ca1 = 0, ca2 = 0, cb = 0, cA = 0, cA1 = 0, cB = 0, cB1 = 0;
-  // the radiators: each cone a piston (a first-order high-pass where ka = 1) behind its breakup
-  // (a resonant low-pass), the collector's own small face, and the flame's modes
-  struct Piston { double al = 0, x1 = 0, y1 = 0; Biquad breakup; double run(double x); void settle() { forte::settle(x1, y1); breakup.settle(); } };
+  // the radiators: each a piston (a first-order high-pass where ka = 1, and a second for the ones
+  // open behind) with its breakup (a resonant low-pass), the collector's own small face, and
+  // the flame's modes
+  struct Piston { bool open = true; double al = 0, x1 = 0, y1 = 0, y2 = 0; Biquad breakup; double run(double x); void settle() { forte::settle(x1, y1, y2); breakup.settle(); } };
   Piston bigCone, smallCone, bare, plate;
   struct Bank { double a1, a2, b, g, y = 0, y1 = 0; };
   std::array<Bank, FLAME_MODES> flame{};
@@ -129,7 +130,7 @@ class CristalEngine : public Engine {
   double swayT = 0, lastB = 0, lastD = 0;
 
   // the stems, built off the audio thread for each version of (height, loss) and the tuning
-  struct Snapshot { std::atomic<double> height{0.5}, loss{9e-4}, ratio[12] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}; };
+  struct Snapshot { std::atomic<double> height{0.47}, loss{9e-4}, ratio[12] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}; };
   forte::Tuning tuning;
   std::array<Snapshot, 8> snapshots;
   uint64_t version = 0;
