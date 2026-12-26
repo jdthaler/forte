@@ -47,7 +47,7 @@ FORTE_EXPORT int marimba_bar_model(int kind, int key, double depth, double ratio
 FORTE_EXPORT void marimba_tube(int kind, int key, double depth, double ratio, double gap, double detune, double offset, double *out) {
   const BarModel &B = cachedBar(kind, key, depth, ratio);
   const double a = tubeRadius(kind, B.key);
-  const TubeState ts = tubeState(a, B.geom.b, B.modes[0].f, gap, detune);
+  const TubeState ts = tubeState(a, B.geom.b, B.geom.L, B.modes[0].f, gap, detune);
   int n = 0;
   for (double v : {a, ts.length, ts.le, ts.ma, ts.mg}) out[n++] = v;
   for (int m = 0; m < 2; m++) {

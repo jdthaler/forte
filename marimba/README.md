@@ -109,13 +109,13 @@ checks every key to 0.01 ¢).
 
 | key | marimba bar | thinnest | modes 2, 3 (× f₁) | tube | xylophone bar | thinnest | modes 2, 3 |
 |---|---|---|---|---|---|---|---|
-| C2 | 66.5 cm × 71 mm, 709 g | 7.1 mm | 4, 10 | 125 cm, ⌀ 90 mm | | | |
+| C2 | 66.5 cm × 71 mm, 709 g | 7.1 mm | 4, 10 | 126 cm, ⌀ 90 mm | | | |
 | C3 | 46.1 cm × 64 mm, 434 g | 6.8 mm | 4, 10 | 61 cm, ⌀ 77 mm | | | |
 | C4 | 37.5 cm × 57 mm, 377 g | 8.4 mm | 4, 10 | 29 cm, ⌀ 65 mm | | | |
 | F4 | | | | | 41.9 cm, 304 g | 14.4 mm | 3, 6.09 |
 | C5 | 30.2 cm × 51 mm, 297 g | 9.6 mm | 4, 8.51 | 14 cm, ⌀ 55 mm | 36.0 cm, 279 g | 15.3 mm | 3, 5.87 |
 | C6 | 24.7 cm × 46 mm, 228 g | 12.1 mm | 3.27, 5.94 | 6 cm, ⌀ 47 mm | 27.7 cm, 241 g | 16.5 mm | 2.88, 5.12 |
-| C7 | 19.6 cm × 41 mm, 167 g | 16.8 mm | 2.50, 4.16 | 2.4 cm, ⌀ 40 mm | 19.5 cm, 171 g | 17.2 mm | 2.56, 4.31 |
+| C7 | 19.6 cm × 41 mm, 167 g | 16.8 mm | 2.50, 4.16 | 2.3 cm, ⌀ 40 mm | 19.5 cm, 171 g | 17.2 mm | 2.56, 4.31 |
 | C8 | | | | | 13.0 cm, 113 g | 16.3 mm | 2.25, 3.66 |
 
 The commercial marimba La Favre measured has bars of 46.2 cm at C3, 38.1 at
@@ -161,14 +161,16 @@ negligible beside the friction.
 
 | key | T₆₀ alone: mode 1 | mode 2 | mode 3 | with its tube: mode 1 |
 |---|---|---|---|---|
-| C2 | 8.4 s | 2.0 s | 0.81 s | 5.0 s |
-| C3 | 4.2 s | 1.0 s | 0.39 s | 2.2 s |
-| C4 | 2.1 s | 0.51 s | 0.16 s | 1.3 s |
-| C5 | 1.05 s | 0.23 s | 0.08 s | 0.82 s |
-| C6 | 0.52 s | 0.13 s | 0.06 s | 0.48 s |
+| C2 | 8.4 s | 2.0 s | 0.81 s | 6.3 s |
+| C3 | 4.2 s | 1.0 s | 0.39 s | 2.6 s |
+| C4 | 2.1 s | 0.51 s | 0.16 s | 1.35 s |
+| C5 | 1.05 s | 0.23 s | 0.08 s | 0.78 s |
+| C6 | 0.52 s | 0.13 s | 0.06 s | 0.46 s |
 
 Rossing (1982) measured the E3 bar of a rosewood marimba: 3.2 s without its
-tube and 1.5 s with it. This one's rings for 3.3 s and 1.8 s.
+tube and 1.5 s with it. This one's rings for 3.3 s and 2.1 s. Over the University of Iowa's
+recorded notes, C2 to C7, the ring with the tube is 6 % short on average and a
+quarter off either way.
 
 ### 4. The resonator: a stopped tube and its second resonance
 
@@ -200,14 +202,14 @@ notes swell and die.
 
 | E3 | dies away (T₆₀) | loudest after |
 |---|---|---|
-| theory's losses | 1.0 s | 215 ms |
-| three times them | 1.8 s | 150 ms |
+| theory's losses | 1.2 s | 225 ms |
+| three times them | 2.1 s | 150 ms |
 | recorded (Iowa) | 2.15 s | 115 ms |
 | measured (Rossing 1982) | 1.5 s | |
 
 Each tube is cut so that, with the bar in place, its
-first resonance is the bar's note (**Tube tuning** offsets it): 125 cm long
-at C2, 29 cm at C4, 2.4 cm at C7 (tested: within 5 % of λ/4 − 0.61a, a
+first resonance is the bar's note (**Tube tuning** offsets it): 126 cm long
+at C2, 29 cm at C4, 2.3 cm at C7 (tested: within 5 % of λ/4 − 0.61a, a
 little shorter for the gap). Real bass marimbas fold such tubes, or end
 them in a box; these are straight.
 
@@ -216,11 +218,13 @@ them in a box; these are straight.
 Bar mode 1 and the tube's first resonance are coupled as on the
 vibraphone: the bar pushes S_b of air per unit of its modal coordinate
 towards the mouth, that air goes into the tube or escapes sideways through
-the gap g with an inertance m_g = ρ₀ ln(1 + R_b/g) / 2πg, and the shared
+the gap g with an inertance m_g = 2ρ₀ ln(1 + 0.6 b/g) / π²a (1 + 11 g²/L²), b and L the bar's width
+and length (tested against the flow solved round bar and tube), and the shared
 kinetic energy ½ m_g (Ẋ − S_b q̇)² couples the two through their masses
-(vibraphone, section 5). κ is 0.006 to 0.008 on the marimba from C2
-to C5 at the default 25 mm gap, closer gaps give more (tested), and the
-tube makes the fundamental **20–25 dB louder** at C2–C5 (tested at C3 and
+(vibraphone, section 5). κ is 0.005 to 0.007 on the marimba from C2
+to C5 at the default 28 mm gap. Closer gaps give more (tested), but slowly:
+0.013 to 0.017 at 5 mm. The
+tube makes the fundamental **20–23 dB louder** at C2–C5 (tested at C3 and
 C4: > 10 dB) and the note shorter, since what it radiates the bar loses. In
 the bass the tube is the sharper resonator (Q ≈ 40 at C2 and C3) and fills
 slowly: the fundamental swells after the stroke, for a fifth of a second at
@@ -317,8 +321,8 @@ block, so they glide.
 * **The plain bar.** Undercut depth to 0: the clang of 1 : 2.76 : 5.40.
 * **The tubes.** **No resonators: the bars alone**, then put them back:
   the fundamental comes up by 20 dB and more, and in the bass swells after
-  the stroke. **Tubes pressed close** brings bar and tube nearer to sharing
-  their energy.
+  the stroke. **Tubes pressed close** makes every note louder and shorter: the tube takes nearly all
+  the bar's energy, spends most of it, and hands a little back.
 * **The twelfth through the tube.** **Xylophone, tubes off centre**: struck
   a third of the way in, the fundamental fades as the mouth moves off centre and the
   3 × f₁ partial, which a centred tube cannot hear, stands out.
@@ -342,7 +346,7 @@ marimba/src/marimba-wasm.js              the C++ engine and model as WebAssembly
 native/instruments/marimba/              the physics in C++: blanks, tuning, losses, radiation, tubes, coupling,
                                          mallet (marimba-model), the engine, the tuned bars (marimba-bars.h), tables, reference
 native/instruments/vibraphone/bar.*      the bars' finite elements, shared with the vibraphone
-test/marimba-tests.mjs                   node test/marimba-tests.mjs (31 tests, on the WebAssembly)
+test/marimba-tests.mjs                   node test/marimba-tests.mjs (32 tests, on the WebAssembly; the flow in the gap solved in test/tube-gap.mjs)
 tools/marimba-bars.mjs                   node tools/marimba-bars.mjs → native/instruments/marimba/marimba-bars.h
 tools/render-marimba.mjs                 node tools/render-marimba.mjs → examples/marimba/
 ```
@@ -370,8 +374,9 @@ tools/render-marimba.mjs                 node tools/render-marimba.mjs → examp
 * **Each tube resonance couples to one bar mode.** The tube's two
   resonances share one mouth, and an off-centre mouth would let bar mode 1
   drive the second resonance and mode 2 the first; those cross terms are
-  far out of tune and left out. The gap's inertance is the vibraphone's
-  radial-flow estimate.
+  far out of tune and left out. The gap's inertance is the vibraphone's, a fit to
+  flat bars with a mouth under the middle, within 13 % on every bar of both compasses up to C7; at the default gap the arch
+  would take off a tenth in the bass and add an eighth at C6.
 * **The mallet** is a point contact; the wood's own dent under a hard
   mallet (a second spring in series) is left out, and the head never
   double-strikes or bounces.

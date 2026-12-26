@@ -56,7 +56,7 @@ export const ready = () => VibraphoneWasmEngine.ready();
 // data packed for the engine (the page's noteData). barModel(k, depth, ratio) cuts the bar for its
 // key's tuning ratio (shared/tuning.js tuningRatio; 1 in equal temperament at A = 440 Hz);
 // voiceData(k, P) takes the depth and the tuning from the parameters, as the engine does.
-const TUBE = ['a', 'S', 'Sb', 'Rb', 'delta0', 'lv'];
+const TUBE = ['a', 'S', 'Sb', 'b', 'L', 'delta0', 'lv'];
 const STATE = ['length', 'le', 'ma', 'Ka', 'mg', 'Sb', 'Rrad', 'Rwall', 'R', 'lvS', 'cd', 'M11', 'M12', 'M22', 'Rdisc'];
 const T_TUNE = 20;
 export async function wasmModel() {
@@ -87,9 +87,9 @@ export async function wasmModel() {
       return Object.fromEntries(TUBE.map((key, i) => [key, a[i]]));
     },
     tubeState(tg, f1, { gap, detune = 0, temp = T_TUNE, cd }) {
-      s.f64(11).set([...TUBE.map((key) => tg[key]), f1, gap, detune, temp, cd]);
-      x.vibraphone_tube_state(s.at, s.at + 8 * 11);
-      const a = s.f64(STATE.length, 8 * 11);
+      s.f64(12).set([...TUBE.map((key) => tg[key]), f1, gap, detune, temp, cd]);
+      x.vibraphone_tube_state(s.at, s.at + 8 * 12);
+      const a = s.f64(STATE.length, 8 * 12);
       return Object.fromEntries(STATE.map((key, i) => [key, a[i]]));
     },
     coupling(ts, theta, fb) {

@@ -6,7 +6,7 @@
     {"id":"temp","kind":"continuous","min":0,"max":40,"def":20,"step":0.5,"log":false},
     {"id":"fullRange","kind":"toggle","def":false},
     {"id":"tubes","kind":"toggle","def":true},
-    {"id":"gap","kind":"continuous","min":5,"max":80,"def":27,"step":0,"log":true},
+    {"id":"gap","kind":"continuous","min":5,"max":80,"def":36,"step":0,"log":true},
     {"id":"detune","kind":"continuous","min":-200,"max":200,"def":0,"step":1,"log":false},
     {"id":"motor","kind":"choice","def":"run","options":["run","open","closed"]},
     {"id":"speed","kind":"continuous","min":0.5,"max":6,"def":2.25,"step":0.05,"log":false},
@@ -49,9 +49,9 @@
     {"name":"Motor off, discs open: no tremolo","values":{"glideOn":false,"liftOn":false,"motor":"open"}},
     {"name":"Soft yarn mallets: dark and round","values":{"glideOn":false,"liftOn":false,"hardness":150,"mass":16}},
     {"name":"Tidal pad: every bar swells in its own time","values":{"glideOn":false,"liftOn":false,"speed":0.5,"cd":0.97,"twist":35,"shaft2":90,"hardness":150,"mass":20,"strike":0.5,"across":0,"eta":0.00004,"speedMax":2}},
-    {"name":"Bass vibraphone: big soft mallets, low bars","values":{"glideOn":false,"liftOn":false,"fullRange":true,"motor":"open","hardness":180,"mass":34,"gap":16,"strike":0.5,"damp":0.12,"speedMax":1.4}},
+    {"name":"Bass vibraphone: big soft mallets, low bars","values":{"glideOn":false,"liftOn":false,"fullRange":true,"motor":"open","hardness":180,"mass":34,"gap":10,"strike":0.5,"damp":0.12,"speedMax":1.4}},
     {"name":"Dry and short, for a groove","values":{"glideOn":false,"liftOn":false,"motor":"closed","damp":0.05,"eta":0.001,"hardness":1200,"mass":10,"strike":0.3,"speedMax":5}},
-    {"name":"Metal marimba: short, round and close","values":{"glideOn":false,"liftOn":false,"eta":0.001,"gap":7,"motor":"open","hardness":400,"mass":14,"strike":0.5,"speedMax":1.5}},
+    {"name":"Metal marimba: short, round and close","values":{"glideOn":false,"liftOn":false,"eta":0.001,"gap":5,"motor":"open","hardness":400,"mass":14,"strike":0.5,"speedMax":1.5}},
     {"name":"Orchestra bells: plain bars, no tubes","values":{"glideOn":false,"liftOn":false,"depth":0,"tubes":false,"motor":"open","hardness":10000,"mass":14,"strike":0.35,"fullRange":true}},
     {"name":"Whirlpool: every disc out of step, pedal down","values":{"glideOn":false,"liftOn":false,"speed":6,"cd":0.97,"twist":80,"shaft2":90,"hardness":250,"mass":20,"speedMax":2.5}},
     {"name":"Early 1920s: no damper pedal, sour overtones","values":{"glideOn":false,"liftOn":false,"depth":0.75,"speed":3.2,"hardness":2500,"strike":0.3}},
@@ -71,12 +71,12 @@
     {"name":"Slow motor: a lazy 1.6 Hz tremolo","values":{"glideOn":false,"liftOn":false,"speed":0.8}},
     {"name":"Fans at full tilt: 6 rev/s, a 12 Hz tremolo","values":{"glideOn":false,"liftOn":false,"speed":6}},
     {"name":"Motor off, discs closed: quieter, longer notes","values":{"glideOn":false,"liftOn":false,"motor":"closed"}},
-    {"name":"Tubes pressed close: bar and tube trade energy","values":{"glideOn":false,"liftOn":false,"gap":7,"motor":"open"}},
+    {"name":"Tubes pressed close: bar and tube trade energy","values":{"glideOn":false,"liftOn":false,"gap":5,"motor":"open"}},
     {"name":"Plain bars, 1 : 2.76 : 5.40","values":{"glideOn":false,"liftOn":false,"depth":0,"motor":"open","hardness":5000,"strike":0.06}},
     {"name":"Cold hall (5 °C): tubes fall flat of their bars","values":{"glideOn":false,"liftOn":false,"temp":5,"motor":"open"}},
     {"name":"Tubes a little sharp: four pulses a turn","values":{"glideOn":false,"liftOn":false,"cd":0.95,"detune":120,"speed":1}},
     {"name":"Three-phase tremolo: C, E and G take turns","values":{"glideOn":false,"liftOn":false,"twist":30,"speed":0.6}},
     {"name":"Frozen: bare bars that hardly lose anything","values":{"glideOn":false,"liftOn":false,"motor":"open","tubes":false,"eta":0.00001,"hardness":300,"mass":25,"speedMax":5}},
-    {"name":"Engine-room bass: a 12 Hz flutter to A0","values":{"glideOn":false,"liftOn":false,"fullRange":true,"speed":6,"cd":0.97,"gap":10,"hardness":2000,"strike":0.35,"shaft2":90}}
+    {"name":"Engine-room bass: a 12 Hz flutter to A0","values":{"glideOn":false,"liftOn":false,"fullRange":true,"speed":6,"cd":0.97,"gap":5,"hardness":2000,"strike":0.35,"shaft2":90}}
   ]
 }
