@@ -348,7 +348,7 @@ export function risePanel() {
     const any = inputs.size > 0;
     if (any && !aside.isConnected) {
       // a section of the page's MIDI devices drawer (shared/layout.js), or without one at the left of the page
-      if (document.querySelector('#forte-drawer')) document.dispatchEvent(new CustomEvent('forte-drawer', { detail: { section: 'rise', element: aside } }));
+      if (document.querySelector('#forte-midi')) document.dispatchEvent(new CustomEvent('forte-drawer', { detail: { section: 'rise', element: aside } }));
       else { const main = document.querySelector('body > main'); if (!main) return; main.prepend(aside); }
       setFolded(folded);
     }

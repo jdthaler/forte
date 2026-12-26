@@ -1,4 +1,4 @@
-// morph.js — Morph, inside the Presets section of every instrument page's drawer: a switch that
+// morph.js — Morph, a group of every instrument page's Controls (under All controls): a switch that
 // lets the Presets menu morph, and with it on, a second menu under it and a slider that runs down
 // between the two.
 //   Off    the Presets menu plays one preset, as it always has
@@ -48,8 +48,8 @@ export function attachMorph({ instrument: I, params, book, now, set, keep = [], 
   const STORE = `forte/${I.id}/morph/v1`;
   const kept = new Set(keep);
 
-  // the switch, at the head of the Presets section (shared/layout.js); under the menu, the slider
-  // with Swap and its ⓘ, the bottom's menu and Keep this mix. On a page without a drawer, a group
+  // a group of the Controls panel: the switch, then the top's name, the slider with Swap and its ⓘ,
+  // the bottom's menu and Keep this mix
   const head = el('div', 'forte-morph-switch');
   head.innerHTML = `<span id="forte-morph-label">Morph</span><button type="button" class="forte-slide" role="switch" aria-checked="false" aria-labelledby="forte-morph-label" title="Morph from the preset in the menu to another"><i></i></button>`;
   const det = el('div', 'forte-morph');
@@ -62,16 +62,10 @@ export function attachMorph({ instrument: I, params, book, now, set, keep = [], 
     </div>
     <select id="forte-morph-to" class="forte-display" aria-label="Morph to: the bottom" title="Morph to: the bottom"></select>
     <button type="button" class="forte-morph-keep">Keep this mix</button>`;
-  const section = document.querySelector('#forte-drawer [data-drawer="presets"]');
-  if (section) {
-    section.querySelector('.forte-drawer-presets-head')?.append(head);
-    section.append(det);
-  } else {
-    const box = el('details', 'group forte-morph-group');
-    box.open = true;
-    box.append(el('summary', '', 'Morph'), head, det);
-    document.querySelector('#groups')?.append(box);
-  }
+  const box = el('details', 'group forte-morph-group');
+  box.open = true;
+  box.append(el('summary', '', 'Morph'), head, det);
+  document.querySelector('#groups')?.append(box);
   const sw = head.querySelector('.forte-slide'), to = det.querySelector('#forte-morph-to'), fade = det.querySelector('.forte-morph-fade');
   const fader = det.querySelector('.forte-fader'), cap = fader.querySelector('i'), info = det.querySelector('.forte-info');
   const keeper = det.querySelector('.forte-morph-keep');
@@ -127,7 +121,7 @@ export function attachMorph({ instrument: I, params, book, now, set, keep = [], 
     sw.setAttribute('aria-checked', String(state.on));
     head.classList.toggle('on', state.on);
     det.hidden = !state.on;
-    (section ?? det).classList.toggle('morphing', state.on);
+    det.classList.toggle('morphing', state.on);
     fader.style.setProperty('--t', String(state.t));
     const pct = Math.round(state.t * 100);
     fader.setAttribute('aria-valuenow', String(pct));

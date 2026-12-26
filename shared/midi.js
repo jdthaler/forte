@@ -16,7 +16,7 @@
 //   slideValue(p, s, slide, oneWay, now) does the same for a note's own slide, which goes both ways:
 //   up the key as the wheel goes up, down the key the other way.
 //   touch() is the velocity curve the player chose (every page shares it: touchControl, in the
-//   Velocity section of the page's Global settings drawer, shared/layout.js), touched(v) a MIDI
+//   page's Velocity group, shared/layout.js), touched(v) a MIDI
 //   velocity (0..1) through it; SOFT_PEDAL scales the velocity of keys struck under CC67;
 //   createSostenuto() keeps the keys CC66 holds.
 //   mpeMode() is MPE's mode (shared/mpe.js: 'auto', 'on' or 'off'; every page shares it), which
@@ -587,7 +587,7 @@ export function mpeSwitch() {
 }
 
 // The MIDI keys' velocity curve (every page shares it): a control as the instrument's are, with the
-// computer keys' velocity in the Velocity section of the page's Global settings drawer (shared/layout.js)
+// computer keys' velocity in the page's Velocity group (shared/layout.js)
 export function touchControl() {
   const box = make('div', 'param forte-touch');
   const label = make('label', '', 'Velocity curve (MIDI keys)'), el = make('select');

@@ -754,7 +754,7 @@ for (const i of ready) {
       const p = all.get(id);
       assert.ok(p, `${id} is not a control`);
       assert.ok(!p.strip, `${id} is above the keys already`);
-      assert.ok(!['Output', 'Tuning', 'Expression'].includes(p.group), `${id} is in ${p.group}, in Global settings`);
+      assert.ok(!['Output', 'Tuning', 'Expression'].includes(p.group), `${id} is in ${p.group}, which every instrument has`);
     }
   });
   test(`${i.name}: a note's own slide starts from its control's value, or is added to it by the engine (2d CFTs alone)`, () => {

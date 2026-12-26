@@ -2,15 +2,15 @@
 // what a layout regression breaks: errors in the console, a page that scrolls sideways (as
 // loaded, with the menus, Controls and every view turned on, and with audio started), the
 // controls each page should place (the perform controls above the keys, the ⓘ buttons, "Default
-// settings" among the presets and the presets in the drawer, Discover | Perform in the views' bar, the keys,
+// settings" among the presets and the Presets menu on the controls' bar, Discover | Perform in the views' bar, the keys,
 // the Quality choice in the header, set while audio plays, and the latency beside the CPU readout
 // once it plays), that each toggle turns its view or
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
 // reload, that each bar's fold button folds its panel away and back, that the handle shares the
 // height, that every view shows in Perform, with the presets and More controls in the keyboard
 // bar instead of the controls' bar, and the screen kept awake there once audio runs, and not in
-// Discover), that the drawer opens (from its rail, or on a phone from the header), plays a preset
-// and folds away again, that the MIDI devices drawer is there only where the browser has Web MIDI,
+// Discover), that a preset picked from the menu plays, that what every instrument has alike (Output,
+// Velocity, Tuning, Expression, Morph) ends the Controls, that the MIDI devices drawer is there only where the browser has Web MIDI,
 // opens from its rail (or a phone's header) with the devices, the MPE switch and the MIDI settings
 // in sight and folds away again, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
@@ -116,8 +116,8 @@ const COUNT = () => {
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
-    drawerPresets: n('#forte-drawer [data-drawer="presets"]'),
-    drawerVelocity: n('#forte-drawer [data-drawer="velocity"] .param'),
+    presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
+    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-6).filter((t) => ['Output', 'Velocity', 'Tuning', 'Expression', 'MPE and faders', 'Morph'].includes(t)).length,
     midiDrawer: n('#forte-midi'),
     listen: n('button[data-src]'),
     quality: [...document.querySelectorAll('header #quality')].filter((e) => e.checkVisibility()).length,
@@ -255,36 +255,17 @@ async function remembered(tab) {
   return out;
 }
 
-// The drawer (shared/layout.js): it opens, from its rail or (on a phone) the header, with
-// the Presets menu in sight; a preset picked from it plays and stays named by it; it folds
-// away again, and is left as it was. Then the keys fold away, leaving their bar, and come back.
-const DRAWER = () => ({
-  open: document.body.classList.contains('drawer-open'),
-  w: Math.round(document.querySelector('#forte-drawer')?.getBoundingClientRect().width ?? 0),
-  presets: document.querySelector('#forte-drawer #preset')?.checkVisibility() ? 1 : 0,
-  menu: document.querySelector('#preset')?.checkVisibility() ? 1 : 0, // (in Perform, above the keys)
-});
-async function drawerAndKeys(tab) {
+// The Presets menu, on the controls' bar: a preset picked from it plays and stays named by it. Then
+// the keys fold away, leaving their bar, and come back.
+async function presetsAndKeys(tab) {
   const out = [];
-  const opener = (await tab.locator('.forte-drawer-open').isVisible().catch(() => false)) ? '.forte-drawer-open' : '#forte-drawer .forte-drawer-fold';
-  const was = await tab.evaluate(DRAWER);
-  if (!was.open) { await tab.locator(opener).click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
-  const s = await tab.evaluate(DRAWER);
-  if (!s.open || s.w < 200 || !s.menu) out.push(`the drawer doesn't open with the presets in sight (${s.w}px wide, the Presets menu ${s.menu ? 'shown' : 'hidden'})`);
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the drawer open');
   const v = await tab.evaluate(() => [...(document.querySelector('#preset')?.options ?? [])].find((o) => o.value && !o.value.startsWith('__') && !o.disabled)?.value);
-  if (s.menu && v) {
+  if (v) {
     await tab.locator('#preset').selectOption(v).catch(() => {});
     await tab.waitForTimeout(200);
     const menu = await tab.evaluate(() => document.querySelector('#preset')?.value);
-    if (menu !== v) out.push(`a preset from the drawer doesn't play (the menu says "${menu}")`);
+    if (menu !== v) out.push(`a preset from the menu doesn't play (the menu says "${menu}")`);
   }
-  await tab.locator('#forte-drawer .forte-drawer-fold').click(CLICK).catch(() => {});
-  await tab.waitForTimeout(350);
-  const f = await tab.evaluate(DRAWER);
-  if (f.open || f.presets) out.push(`the drawer doesn't fold away (the Presets menu still shown)`);
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the drawer folded');
-  if (was.open) { await tab.locator(opener).click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
   const KEYS = () => document.querySelector('#keyboard')?.offsetHeight ?? 0;
   const fold = tab.locator('.forte-keys-fold');
   if (!(await fold.isVisible().catch(() => false))) { out.push('no button to fold the keys away'); return out; }
@@ -350,7 +331,7 @@ const CLEAR = (b) => {
 async function infoWindows(tab) {
   const out = [];
   let last = null;
-  for (const [where, sel] of [['a view', '#views'], ['a control', '#controls'], ['the drawer', '#forte-drawer'], ['the strip', '.forte-perform']]) {
+  for (const [where, sel] of [['a view', '#views'], ['a control', '#controls'], ['the strip', '.forte-perform']]) {
     const b = tab.locator(`${sel} .forte-info:visible`).first();
     if (!(await b.count())) continue;
     if (!(await b.evaluate(CLEAR))) { // under the explanation still open, perhaps
@@ -587,8 +568,8 @@ async function viewPage(browser, url, page, size, at) {
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
     step('reloading, folding and Perform');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
-    step('opening the drawer and folding the keys');
-    if (counts.drawerPresets) broken.push(...await drawerAndKeys(tab));
+    step('choosing a preset and folding the keys');
+    if (counts.presets) broken.push(...await presetsAndKeys(tab));
     step('opening the MIDI devices drawer');
     if (counts.midiDrawer) broken.push(...await midiDrawer(tab));
     step('starting audio');
@@ -642,7 +623,8 @@ function failures(r, instrument, combine = false) {
   if (!c.views) f.push('no toggles for the views');
   if (instrument && !(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
   if (!c.mode) f.push('no Discover | Perform in the views\' bar');
-  if (!c.drawerPresets) f.push('no presets in the drawer');
+  if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
+  if (instrument && c.sharedGroups < 5) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning, Expression, Morph)`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiDrawer) f.push('no MIDI devices drawer, with Web MIDI');
   if (!midi && c.midiDrawer) f.push('a MIDI devices drawer, without Web MIDI');

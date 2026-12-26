@@ -94,8 +94,8 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `latency.js` | the latency readout beside the CPU's (`showLatency(ctx)`, which the shell and the Combinations page call with each CPU report): the browser's audio buffer (`baseLatency`) and the audio device's share (`outputLatency`; a Safari before 18.4 has only the first, and the readout says ≥), in whole ms at a width that holds, its two shares in the tooltip. On wide screens the pill reads "CPU 12 % \| Latency 21 ms \| High"; where How it works is just its icon, the two readouts stack. A plugin's window has none: the host owns the latency. |
 | `registry.js`, `search.js` | the instrument list behind the landing page and the menus, with the sections, the front page's filters (`FILTERS`), its *Start here* row (`START`) and which instruments it marks New (`isNew`, six weeks from the day `tools/release.mjs` writes as `added`); `search.js` is the front page's search over it (word starts, without case or accents) and over `ALSO`, the other words people look for an instrument by that its card doesn't say (add a new instrument's there) |
 | `presets.js`, `user-presets.js` | your own presets and shared links. `presets.js` is the format, the same in the plugins (`native/plugin/presets.cpp`): every parameter of the contract by id, in a versioned file or in a link's fragment. `user-presets.js` adds them to the Presets menu (save, link, a sheet to play, link, save to a file, delete and open files); the shell attaches it, and a page with its own state calls `attachPresets` with how to get and set its parameters by contract id (the organ's console is `CONSOLE.get` and `CONSOLE.put`) and its `DEFAULTS`. |
-| `morph.js` | Morph, in the drawer's Presets section on every page: a switch beside the heading; on, the Presets menu is the top, and under it a vertical slider (a `role=slider` fader, `#forte-morph-t`: 0 at the top, 1 at the bottom, as the FC-300's EXP 2 from toe to heel) runs down to the bottom's menu (Default settings, the instrument's presets, your own), with Swap and an ⓘ beside it and Keep this mix under. Each end is a preset's key or a custom configuration (its values kept with the state). `presets.js` `morph` is the blend (a number in a straight line, or by equal ratios on a log control, on its step; a choice or a switch halfway), and the page's `keep` stays as it is. `user-presets.js` attaches it and names the preset the sound is in the menu (by its values, the kept ones aside; else its blank, *Custom configuration*), or with Morph on the top; `shell.js` tells it when a control moves by hand, which makes the top the sound as it is, at 0. Choosing a preset makes it the top, at 0; Swap trades the ends and turns the slider over; off goes back to the top; Keep this mix goes off leaving the values. The plugins have the same as three parameters, Morph from, Morph to (with a custom configuration, its values in the state) and Morph (`native/plugin/plugin.cpp`), so a song can automate it; their window has the switch, the menus, the slider and Swap (`editor.html`). |
-| `midi.js` | Web MIDI for every page (through the shell): `startMIDI` listens to every input and cleans each one's notes (a re-strike lets the note go first, a stray note-off is dropped, All Notes Off, CC123, becomes the note-offs it stands for, so a pedal goes on holding, an unplugged device lets go of its notes and pedal); `resumeMIDI` turns MIDI back on, without a click, on the next page; `wheelMove` puts the mod wheel at rest where its control stands, as a preset or a hand left it (kept with the page's settings, and in a plugin's state, `wheelRest`, while the wheel is up); `touched` applies the Soft/Normal/Hard velocity curve chosen in Global settings' Velocity section (`touchControl`), `SOFT_PEDAL` is CC67's velocity scale and `createSostenuto` keeps the keys CC66 holds, for pages with their own MIDI handling; `createInput` is one source's cleaning (a device's, which follows Octave and Transpose, or a song's, which doesn't), and `pageMIDI` the page's handler, for the songs (`songs.js`); `pageMpe` decodes MPE for a page (below) and turns it into the engine's `noteBend`, `slide` and `pressure` messages; Octave and Transpose (`keyShift`, `setShift`; the MIDI settings at the bottom of the MIDI devices drawer: `midiSettings`, under `midiDevices`, the devices plugged in and the MPE switch, `mpeSwitch`, which sets `mpeMode` to Auto or Off for every page and says so with a `forte-mpe` event) move every MIDI key as `startMIDI` cleans it, a note-off and poly pressure going where their note-on went, so a page's own MIDI handling gets them for nothing. A foot controller is `startMIDI`'s too, so every page has it: `SWITCHES` turns CC80, 81 and 82 into CC64, 66 and 67, a device's volume pedal (CC7) moves the page's Volume control (`volumePedal`, which the shell gives, and `pedalVolume`: its top toe down, silent heel down), the expression pedal (CC11), and CC7 from a song or on a page without a Volume control, set `pedalGain`, which `chain.js` applies after the limiter, and a program change plays a preset from `#preset` (`choosePreset`; a Seaboard's preset arrows step from the preset playing instead, `riseProgram`, so they keep in step with a foot controller and the menu); a page passes its `controllers` (`controllersOf`) so that a CC its instrument maps (an organ's CC11) stays the instrument's. An FC-300's switches (CC80–83) open its section of the drawer (`fc300.js`). The plugins do the same (`native/plugin/plugin.cpp`), but for CC7, which stays a gain there. |
+| `morph.js` | Morph, the last group of every page's Controls: a switch; on, the preset in the Presets menu is the top, and under its name a vertical slider (a `role=slider` fader, `#forte-morph-t`: 0 at the top, 1 at the bottom, as the FC-300's EXP 2 from toe to heel) runs down to the bottom's menu (Default settings, the instrument's presets, your own), with Swap and an ⓘ beside it and Keep this mix under. Each end is a preset's key or a custom configuration (its values kept with the state). `presets.js` `morph` is the blend (a number in a straight line, or by equal ratios on a log control, on its step; a choice or a switch halfway), and the page's `keep` stays as it is. `user-presets.js` attaches it and names the preset the sound is in the menu (by its values, the kept ones aside; else its blank, *Custom configuration*), or with Morph on the top; `shell.js` tells it when a control moves by hand, which makes the top the sound as it is, at 0. Choosing a preset makes it the top, at 0; Swap trades the ends and turns the slider over; off goes back to the top; Keep this mix goes off leaving the values. The plugins have the same as three parameters, Morph from, Morph to (with a custom configuration, its values in the state) and Morph (`native/plugin/plugin.cpp`), so a song can automate it; their window has the switch, the menus, the slider and Swap (`editor.html`). |
+| `midi.js` | Web MIDI for every page (through the shell): `startMIDI` listens to every input and cleans each one's notes (a re-strike lets the note go first, a stray note-off is dropped, All Notes Off, CC123, becomes the note-offs it stands for, so a pedal goes on holding, an unplugged device lets go of its notes and pedal); `resumeMIDI` turns MIDI back on, without a click, on the next page; `wheelMove` puts the mod wheel at rest where its control stands, as a preset or a hand left it (kept with the page's settings, and in a plugin's state, `wheelRest`, while the wheel is up); `touched` applies the Soft/Normal/Hard velocity curve chosen in the Velocity group (`touchControl`), `SOFT_PEDAL` is CC67's velocity scale and `createSostenuto` keeps the keys CC66 holds, for pages with their own MIDI handling; `createInput` is one source's cleaning (a device's, which follows Octave and Transpose, or a song's, which doesn't), and `pageMIDI` the page's handler, for the songs (`songs.js`); `pageMpe` decodes MPE for a page (below) and turns it into the engine's `noteBend`, `slide` and `pressure` messages; Octave and Transpose (`keyShift`, `setShift`; the MIDI settings at the bottom of the MIDI devices drawer: `midiSettings`, under `midiDevices`, the devices plugged in and the MPE switch, `mpeSwitch`, which sets `mpeMode` to Auto or Off for every page and says so with a `forte-mpe` event) move every MIDI key as `startMIDI` cleans it, a note-off and poly pressure going where their note-on went, so a page's own MIDI handling gets them for nothing. A foot controller is `startMIDI`'s too, so every page has it: `SWITCHES` turns CC80, 81 and 82 into CC64, 66 and 67, a device's volume pedal (CC7) moves the page's Volume control (`volumePedal`, which the shell gives, and `pedalVolume`: its top toe down, silent heel down), the expression pedal (CC11), and CC7 from a song or on a page without a Volume control, set `pedalGain`, which `chain.js` applies after the limiter, and a program change plays a preset from `#preset` (`choosePreset`; a Seaboard's preset arrows step from the preset playing instead, `riseProgram`, so they keep in step with a foot controller and the menu); a page passes its `controllers` (`controllersOf`) so that a CC its instrument maps (an organ's CC11) stays the instrument's. An FC-300's switches (CC80–83) open its section of the drawer (`fc300.js`). The plugins do the same (`native/plugin/plugin.cpp`), but for CC7, which stays a gain there. |
 | `moves.js` | what a controller's faders and pad and the five dimensions move, as the player chose (`createMoves`, one for each page, given by the shell: `pageMoves()`): `map`, the page's `controllers`; `takes(d)`, whether a control is chosen for Glide, Slide or Press in place of what the instrument gives it (`pageMpe` then sends the engine none of its own); `apply(P)`, the settings with what is moved moved, which the engine, the chain and `noteData` are given (`shell.P`, the views and `onParam` keep the sliders' own); `marks()`, where the sliders have been moved to, which the shell draws (`markSlider`: `--marks`, `--trail` and `--ring` in `layout.css`). `movesGroup` is the Controls' *MPE and faders* group, off until its toggle is pressed and only where the browser has Web MIDI; `movePicker` and `moveReach` are its dropdowns and *As far as* sliders, which `rise.js` has too, kept in step by a `forte-moves` event. Kept in `forte/<id>/moves/v1`, only what differs from the descriptor's; no preset or link sets them. A plugin's window has the same group and marks (`native/plugin/editor.html`, `chose` and `follow`), the plugin moving the controls itself (`native/plugin/moves.h`). |
 | `rise.js` | a Seaboard RISE's panel, a section of the page's MIDI devices drawer while one is plugged in (`midi.js` opens it and hands it that input's messages): `riseModel` reads each finger's Strike, Glide, Slide, Press and Lift, the faders and the pad; `risePanel` draws them with what each moves or does here (`moves.js`: its dropdowns, and `says`) and each dimension's Expression switch (the shell's own, kept in step with the `forte-switches` and `forte-switch` events), and under *On the RISE* its own settings, read and written over SysEx. |
 | `fc300.js` | a Roland FC-300's section of the page's MIDI devices drawer, once one is known (it comes through a MIDI interface, whose name says nothing of it: `midi.js` opens it when an input sends CC80–83, comes by the interface the last one came by, answers the panel's `seek` over SysEx where the browser already allows it, or the player says so in the menu each plugged-in device has, `midiDeviceIs`; only then is its CC1, EXP 2, Morph and not a mod wheel): `footModel` reads its switches and pedals, as it comes or over SysEx; the section draws its top panel, each switch lit while down and each expression pedal as far down as it is, with what each does here; *Let Forte drive it* puts it in its System Exclusive mode, where `drive` turns each pedal into what Forte plays (every switch down only while held, ▲ ▼ and the number pedals the presets) and `face` shows the preset on its lights, display and LCD. |
@@ -368,7 +368,7 @@ Keep `volume`
 (0–2, def ≈ 0.8) and `room` (0–1) in an *Output* group, with `VENUE`
 (`shared/chain.js`, the room's space) right after `room`, in `keep` and
 as the chain's `venue`. The Output group is those three and nothing else,
-since every page shows it in the drawer, which is alike for every
+since it is alike for every
 instrument: an instrument's own pickups, swell pedal or stereo spread go
 in a group of their own (the Ribbon Piano's Listening, the bubbles'
 Hydrophones). Keep `velocity`
@@ -402,8 +402,8 @@ control stays in its group in the Controls panel, which is never far from the
 keys, and a strip control stays there too: `shared/layout.js` leaves a twin of
 it in its group (ids ending `-panel`), and the two move together, whichever is
 moved, and whatever the page sets (presets, Reset, MIDI). The page never sees
-the twin. Volume has none, since Output is beside it in Global settings, and
-`velocity` (the computer keys') is only there, in the Velocity section. The pedal
+the twin. Volume has none, and `velocity` (the computer keys') is only in the
+panel's Velocity group. The pedal
 button has a twin as well, in the group with the dampers or pedals, else the
 keys. Held, the pedal is down while a finger is on it; tapped, it stays down
 until the next tap. The
@@ -502,21 +502,18 @@ and say which in the footer help.
   shows them. Other code can add
   its own tools to either bar: `barTools('views')` or
   `barTools('controls')` from `layout.js` is the element to append to.
-- **The drawers.** At the left (`#forte-drawer`), Global settings: what
-  every instrument has alike, each section folding (the browser remembers which). First the
-  page's Presets menu (`.preset-row`, moved here from `#controls`, its
-  Reset hidden; the menu gains "Default settings", which presses the
-  page's `#reset`, and its blank says "Custom configuration"), with Morph's
-  switch at its head and, while it is on, the slider running down to the
-  bottom's menu under it (`morph.js`); then the groups every instrument has
-  (Output, Tuning and Expression, moved here from the Controls panel by
-  their `<summary>`), with Velocity after Output: the `velocity` parameter
-  (the computer keys', moved from its group, or its twin's, when it is in
-  the keyboard bar) and with Web MIDI the MIDI keys' velocity curve
-  (`midi.js` `touchControl`). At the right (`#forte-midi`), only where the
-  browser has Web MIDI, the MIDI devices, which are the page's MIDI status
+- **What every instrument has alike.** The page's Presets menu (`.preset-row`)
+  sits on the controls' bar, beside All controls, its Reset hidden (the menu gains
+  "Default settings", which presses the page's `#reset`, and its blank says
+  "Custom configuration"). `placeShared` keeps the groups every instrument has last
+  in the panel, in one order: Output, Velocity (which it builds: the `velocity`
+  parameter, the computer keys', moved from its group, and with Web MIDI the MIDI
+  keys' velocity curve, `midi.js` `touchControl`), Tuning, Expression, *MPE and
+  faders* (`moves.js`) and Morph (`morph.js`).
+- **The MIDI devices drawer** (`#forte-midi`), at the right, only where the
+  browser has Web MIDI, is the page's MIDI status
   (the header's `#midi` is hidden; its *Enable MIDI* stays until MIDI is
-  on): those plugged in, each with a lamp that lights as it sends and what
+  on): the devices plugged in, each with a lamp that lights as it sends and what
   it is (a Seaboard's MPE; any other a menu, *MIDI device* or *Roland
   FC-300*, which the player can set), under
   the MPE switch (`midi.js` `midiDevices`, `mpeSwitch`; with none, why, and
@@ -525,18 +522,14 @@ and say which in the footer help.
   Roland FC-300's once one is known (`fc300.js`), and the MIDI settings,
   Octave and Transpose (`midiSettings`); folded, its rail has one lamp for
   every device (`midiLamp`). Wider than
-  1100px each is a column beside the views and the controls, its chevron
-  folding it to a rail (the presets' open at first in Discover, the MIDI
-  devices' once a device is plugged in, both folded in Perform; then as
-  remembered); narrower, the rails stay and a drawer opens over the views;
-  on a phone each is a sheet, Global settings opened from a button at the
-  left of the header, the MIDI devices from one at its right (a MIDI
-  socket, `.forte-midi-open`). Over the
-  page one opens at a time, and stops above the keys, which stay
-  playable. Other code adds a section with a `forte-drawer` event on
-  `document` (`{ section, element }`; `devices`, `rise`, `fc300` and
-  `midi` go in the MIDI devices drawer, the rest at the left) and opens
-  one with `{ section }`.
+  1100px it is a column beside the views and the controls, its chevron
+  folding it to a rail (open at first in Discover once a device is plugged
+  in, folded in Perform; then as remembered); narrower, the rail stays and the
+  drawer opens over the views; on a phone it is a sheet, opened from a button at
+  the right of the header (a MIDI socket, `.forte-midi-open`). Over the page it
+  stops above the keys, which stay playable. Other code adds a section with a
+  `forte-drawer` event on `document` (`{ section, element }`) and opens one with
+  `{ section }`.
 - **Sharing the height.** The handle on the controls' bar's top edge (or
   the bar itself, where it has nothing to tap) drags the line between the
   views and the controls, down to nothing for either: a panel dragged
@@ -577,7 +570,7 @@ and say which in the footer help.
 - **Perform** is for playing and for a projector: the views that are on,
   filling the screen, with no toggles and no text in them. The views' bar
   is just Discover | Perform, over their corner, and the controls' bar
-  goes: the presets menu (from the drawer) and its chevron, "More controls", move to the end of
+  goes: the presets menu and its chevron, "More controls", move to the end of
   the keyboard bar (not on a phone held sideways, where the bar has no
   room). The Controls panel waits behind that chevron (at the share last
   chosen; on a phone, in place of the views). The card's `.card-head`,

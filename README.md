@@ -128,8 +128,8 @@ the sound.
 **Enable MIDI** connects a MIDI keyboard (Chrome, Edge and Firefox;
 Safari, and every browser on iPhone or iPad, has no Web MIDI, so the button
 is hidden there),
-including velocity (with a Soft, Normal or Hard curve, in Global settings'
-Velocity section), the sustain,
+including velocity (with a Soft, Normal or Hard curve, in the Velocity
+group under All controls), the sustain,
 sostenuto and soft pedals, aftertouch and, where it means something, the
 mod wheel and pitch bend. A sustain pedal that sends how far down it is can
 be half pressed on the pianos, electric pianos, bars, tubes and cimbalom: the
@@ -146,7 +146,7 @@ device plays. Before MIDI is on, *Enable MIDI* in the header and in the
 drawer turns it on; after, the header has nothing of MIDI's. On a phone it
 opens as a sheet from the MIDI button at the right of the header. On a
 desktop it stays as you leave it, open at first once a device is plugged
-in, and folds to a rail like the drawer at the left. Octave and
+in, and folds to a rail. Octave and
 Transpose move the MIDI keys up to four octaves and twelve semitones either
 way, so a 25-key controller reaches all 88 keys, or a piece fingered in C
 sounds in D. Every page keeps what you set there, and while the keys are
@@ -172,7 +172,7 @@ page. On, MPE is on when the controller announces it (its MPE
 Configuration Message), and any other keyboard plays as it was. Off, a
 controller that sends MPE plays notes alone, each as hard as it was
 struck: its glide, slide and press move nothing, neither its own note nor
-all of them. (The instrument's Expression switches, in Global settings,
+all of them. (The instrument's Expression switches, under All controls,
 turn each of those off for one instrument and its presets.) The plugins
 have it as their MPE parameter, Auto, On or Off, where On reads channels
 2–16 as MPE without the announcement (a host may not pass it on: in
@@ -478,14 +478,13 @@ the plugins in a DAW with a small buffer.
 
 Each instrument page reads top to bottom. At the top, the instrument's
 name opens the menu of every instrument (and Forte's home page), next to
-**How it works**. At the left is the drawer of **Global settings**, with
-the presets and what every instrument has alike (below), and at the right,
-where the browser has Web MIDI, the MIDI devices drawer. In the middle are the views, pictures
+**How it works**. At the right, where the browser has Web MIDI, is the MIDI
+devices drawer. In the middle are the views, pictures
 of the physics as it plays, and below them the instrument's main controls:
 what a player works by hand on the real one (an organ's drawbars, a
 harpsichord's stops) and the few settings that are its own physics. **All
 controls**, on their bar, brings every other one, in groups, and the browser
-remembers it. The views' bar turns each view on or off and holds the mode; the
+remembers it. The **Presets** menu is on the same bar. The views' bar turns each view on or off and holds the mode; the
 main views are on at first, and the page remembers your choice. On most instruments you can play with the pictures too: a view
 with a hand beside its title can be changed where it is drawn. Drag a white
 ring (where the hammer strikes, how far off the pickup sits, how the star
@@ -503,14 +502,10 @@ you close it (✕, Escape or the same ⓘ) or press somewhere else. The button a
 folds the keys away when a MIDI keyboard is doing the playing (the computer
 keys still play), and brings them back.
 
-**Global settings**, the drawer at the left, holds, from the top, the **Presets**
-menu with its Morph switch, then what every instrument has: Output (the room, the
-venue), **Velocity** (the computer keys' velocity, and with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard,
-which every instrument shares), Tuning and Expression. Each folds away, and the page remembers which. On a desktop it is a column at the left, which its
-chevron folds to a thin rail (a tap on the rail opens it again); in a
-narrower window or on an iPad held upright it opens over the views from that
-rail, and on a phone from the button at the left of the header. Over the
-page it leaves the keys uncovered, so you can try presets as you play.
+Last among the groups under **All controls** comes what every instrument has:
+Output (the room and the venue), **Velocity** (the computer keys' velocity, and
+with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
+instrument shares), Tuning, Expression, with Web MIDI *MPE and faders*, and Morph.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to
@@ -518,15 +513,15 @@ build it, physics to hear, and what could never be built. The menu names the pre
 once a control has moved away from every preset it says **Custom
 configuration**.
 
-**Your own presets** live in the drawer too. *Save these settings…* keeps
+**Your own presets** live in the menu too. *Save these settings…* keeps
 the page's settings under a name in your browser, and *Copy a link to
 these settings* makes a link that opens the page playing them, to send
 to someone. *Your presets and files…* lists yours, and saves them to a
 file or opens one: the plugins read and write the same files.
 
-**Morph**, the switch beside the Presets heading, slides from one preset to
-another. Switched on, the Presets menu is the top of the morph, and under it
-a slider runs down to a second menu, the bottom (Default settings, the
+**Morph**, the last group under All controls, slides from one preset to
+another. Switched on, the preset in the Presets menu is the top of the morph,
+and a slider runs down to a second menu, the bottom (Default settings, the
 instrument's presets or your own). Every control the two set moves part of
 the way as you slide down, a number smoothly and a choice or a switch
 halfway; volume, the room and the tuning stay as you have them. Choosing a
@@ -539,7 +534,7 @@ so the sound stays as it is. Switching Morph off goes back to the top;
 put them, a new mix to change or save. A Roland FC-300's EXP 2 pedal moves
 the slider (toe down the top, heel down the bottom), switching Morph on.
 
-**Tuning**, in the drawer, is the same on every instrument: the
+**Tuning**, under All controls, is the same on every instrument: the
 **pitch** standard (A = 440 Hz, or 415 for baroque pitch, 392, 422.5, 430,
 435, 442, 443 or 466), the **temperament** (equal, ¼- and ⅙-comma
 meantone, Werckmeister III, Kirnberger III, Vallotti, Young, Pythagorean
@@ -567,8 +562,8 @@ the views you turned on, filling the screen, with no toggles and no text
 in them: for playing,
 or for a projector (**Full screen** fills it). The controls in the
 keyboard's bar stay where they are, the presets menu joins them, and the
-chevron beside it (**More controls**) brings back the rest; the drawers
-start folded to their rails.
+chevron beside it (**More controls**) brings back the rest; the MIDI devices
+drawer starts folded to its rail.
 Once the audio is on, Perform keeps the screen from dimming and locking
 (where the browser can: Chrome, Edge, and Safari from iOS 16.4).
 
@@ -620,7 +615,7 @@ so the same keys layer them and keys apart split the keyboard, with its
 own octave, preset and level ([combine/](combine/README.md)). Its Presets menu saves a
 combination as one of yours, as a file or as a link, as an instrument's saves your presets. On a
 phone the page scrolls between the header and the keys, which stay put, with the
-controls' bar just above the keys, and the drawer opens from the header; turn it sideways
+controls' bar just above the keys; turn it sideways
 for wider keys. Use
 *Share → Add to Home Screen* to run Forte as a full-screen app.
 
@@ -660,7 +655,7 @@ the pedal, and they draw what the plugin plays, whether the notes come from the 
 keyboard or the window's keys. What can be dragged, tapped or pressed on the page can be there
 too: it moves the plugin's own parameters, so the project keeps them and the DAW can record them.
 
-In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU, as a page's two do (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
+In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
 one as a file in a presets folder for that instrument (`~/Library/Audio/Presets/Forte/<id>` on a
 Mac, `%APPDATA%\Forte\Presets\<id>` on Windows, `~/.local/share/forte/presets/<id>` on
 Linux), and *Open the presets folder* shows it, so a file saved on the site can go there too.

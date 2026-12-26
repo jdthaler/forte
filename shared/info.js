@@ -102,7 +102,7 @@ export function closeInfo() {
   pop.hidden = true;
 }
 
-const usual = (near) => (near.closest('#forte-midi') ? ['left', 'above', 'below'] : near.closest('.forte-drawer') ? ['right', 'above', 'below'] : ['above', 'below', 'right', 'left']);
+const usual = (near) => (near.closest('#forte-midi') ? ['left', 'above', 'below'] : ['above', 'below', 'right', 'left']);
 
 export function explains(button, { title: name, text: from, near, sides }) {
   button.setAttribute('aria-controls', 'forte-info-pop');
