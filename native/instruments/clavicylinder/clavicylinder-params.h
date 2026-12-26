@@ -21,7 +21,7 @@ enum : int { press, speed, flywheel, treadle, wet, layers, grip, thick, t60, cor
 }
 
 constexpr double kNoLimit = INFINITY;
-inline const FormatSegment kFormat_press[] = {{0.7210349999999999, "", " g on the glass", 101.93373498775902, -0.002062236285423547, 0, false, false, false, false}, {0.7284560531283603, "", " g on the glass", 0, 74, 0, false, false, false, false}, {1.1428649999999998, "", " g on the glass", 101.93373498775902, -0.002062236285423547, 0, false, false, false, false}, {1.152675, "", " g on the glass", 0, 117, 0, false, false, false, false}, {kNoLimit, "", " g on the glass", 101.93373498775902, -0.002062236285423547, 0, false, false, false, false}};
+inline const FormatSegment kFormat_press[] = {{0.7210349999999999, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}, {0.7284560531283603, "", " g on the glass", 0, 74, 0, false, false, false, false}, {1.1428649999999998, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}, {1.152675, "", " g on the glass", 0, 117, 0, false, false, false, false}, {kNoLimit, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}};
 inline const FormatSegment kFormat_speed[] = {{kNoLimit, "", " rev/s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_flywheel[] = {{kNoLimit, "", " kg", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_treadle[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -60,7 +60,7 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"press", "Key pressure", "Keys", ParamKind::continuous, 0.1, 6, 1.2, 0, true, true, nullptr, 0, kFormat_press, 5},
+  {"press", "Key pressure", "Keys", ParamKind::continuous, 0.1, 6, 0.8, 0, true, true, nullptr, 0, kFormat_press, 5},
   {"speed", "Treadle speed", "Cylinder", ParamKind::continuous, 0.2, 3, 1, 0, true, true, nullptr, 0, kFormat_speed, 1},
   {"flywheel", "Flywheel lead", "Cylinder", ParamKind::continuous, 0.3, 10, 3.5, 0, true, false, nullptr, 0, kFormat_flywheel, 1},
   {"treadle", "Foot’s push (unevenness)", "Cylinder", ParamKind::continuous, 0, 1, 0.5, 0.01, false, false, nullptr, 0, kFormat_treadle, 1},
@@ -68,7 +68,7 @@ inline const ParamInfo kParams[p::count] = {
   {"layers", "Cloth layers (bass posts)", "Cloth", ParamKind::continuous, 1, 4, 3, 1, false, false, nullptr, 0, kFormat_layers, 1},
   {"grip", "Grip (soap ← → pumice)", "Cloth", ParamKind::continuous, -1, 1, 0, 0.01, false, false, nullptr, 0, kFormat_grip, 3},
   {"thick", "Bar thickness", "Bars", ParamKind::continuous, 1.2, 4, 2.3, 0.05, false, false, nullptr, 0, kFormat_thick, 1},
-  {"t60", "Ring after release (middle C)", "Bars", ParamKind::continuous, 0.5, 30, 4, 0, true, false, nullptr, 0, kFormat_t60, 1},
+  {"t60", "Ring after release (middle C)", "Bars", ParamKind::continuous, 0.5, 30, 2.5, 0, true, false, nullptr, 0, kFormat_t60, 1},
   {"cords", "Cords off the nodes", "Bars", ParamKind::continuous, -0.1, 0.06, 0, 0.002, false, false, nullptr, 0, kFormat_cords, 3},
   {"contact", "Where the glass touches the bar", "Bars", ParamKind::continuous, 0, 0.12, 0, 0.002, false, false, nullptr, 0, kFormat_contact, 2},
   {"build", "Rubbed point", "Bars", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_build, 3, nullptr, 0, kKeys_build},
@@ -100,38 +100,38 @@ inline const ParamInfo kParams[p::count] = {
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
 inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::layers, 4}, {p::wet, 0.6}, {p::grip, -0.4}, {p::t60, 1.2}, {p::speed, 0.7}, {p::flywheel, 10}, {p::treadle, 0}, {p::temperament, 1}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::build, 1}, {p::press, 3}, {p::speed, 2}, {p::t60, 1.5}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::thick, 4}, {p::build, 2}, {p::press, 5}, {p::speed, 2.2}, {p::t60, 1.5}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::press, 3}, {p::t60, 0.9}, {p::speed, 1.3}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::speed, 1.9}, {p::press, 2.5}, {p::grip, 0.7}, {p::layers, 2}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::t60, 30}, {p::press, 0.8}, {p::thick, 2}, {p::speed, 0.7}, {p::room, 0.5}, {p::venue, 4}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::thick, 3}, {p::press, 2}, {p::t60, 12}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::thick, 3.6}, {p::layers, 4}, {p::press, 3}, {p::t60, 8}};
-inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::thick, 1.3}, {p::build, 2}, {p::press, 0.8}, {p::grip, 0.3}, {p::t60, 2}, {p::speed, 0.8}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::press, 0.5}, {p::grip, -0.4}, {p::speed, 0.7}, {p::flywheel, 8}, {p::t60, 8}, {p::layers, 4}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::press, 0.25}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::press, 4}};
-inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::speed, 3}, {p::press, 3}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::speed, 0.2}, {p::press, 0.5}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::t60, 0.5}, {p::press, 2.5}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::build, 1}, {p::press, 2}, {p::speed, 2}, {p::t60, 1.5}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::thick, 4}, {p::build, 2}, {p::press, 3.3}, {p::speed, 2.2}, {p::t60, 1.5}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::press, 2}, {p::t60, 0.9}, {p::speed, 1.3}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::speed, 1.9}, {p::press, 1.7}, {p::grip, 0.7}, {p::layers, 2}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::t60, 30}, {p::press, 0.55}, {p::thick, 2}, {p::speed, 0.7}, {p::room, 0.5}, {p::venue, 4}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::thick, 3}, {p::press, 1.3}, {p::t60, 12}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::thick, 3.6}, {p::layers, 4}, {p::press, 2}, {p::t60, 8}};
+inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::thick, 1.3}, {p::build, 2}, {p::press, 0.55}, {p::grip, 0.3}, {p::t60, 2}, {p::speed, 0.8}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::press, 0.35}, {p::grip, -0.4}, {p::speed, 0.7}, {p::flywheel, 8}, {p::t60, 8}, {p::layers, 4}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::press, 0.17}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::press, 2.7}};
+inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::speed, 3}, {p::press, 1.5}, {p::grip, 0.6}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::speed, 0.2}, {p::press, 0.35}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::t60, 0.5}, {p::press, 1.7}};
 inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::wet, 0.95}};
-inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::grip, -1}, {p::layers, 4}, {p::wet, 0.7}, {p::press, 1.5}, {p::board, 1}, {p::build, 1}};
-inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::grip, 0.8}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::grip, -1}, {p::layers, 4}, {p::wet, 0.7}, {p::press, 1}, {p::board, 1}, {p::build, 1}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::grip, 0.8}, {p::press, 2}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::layers, 1}};
-inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::grip, 0.7}, {p::build, 2}, {p::layers, 1}, {p::press, 1.5}};
-inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::t60, 30}, {p::press, 0.15}};
-inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::thick, 1.2}, {p::press, 0.6}};
-inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::thick, 4}, {p::press, 3}};
-inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::build, 2}, {p::thick, 3}, {p::press, 2.5}, {p::grip, 0.5}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::contact, 0.08}};
-inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::cords, -0.092}};
-inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::cords, 0.05}, {p::press, 3}, {p::t60, 25}, {p::thick, 3}};
-inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::flywheel, 0.3}, {p::treadle, 0.6}, {p::press, 4}};
-inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::press, 0.22}, {p::t60, 14}, {p::speed, 1.6}, {p::grip, -0.3}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::grip, 0.7}, {p::build, 2}, {p::layers, 1}, {p::press, 1}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::t60, 30}, {p::press, 0.2}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::thick, 1.2}, {p::press, 0.4}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::thick, 4}, {p::press, 2}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::build, 2}, {p::thick, 3}, {p::press, 1.7}, {p::grip, 0.5}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::contact, 0.1}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::cords, -0.092}, {p::press, 1}, {p::t60, 6}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::cords, 0.05}, {p::press, 2}, {p::t60, 25}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::flywheel, 0.3}, {p::treadle, 0.6}, {p::press, 2.7}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::press, 0.15}, {p::t60, 14}, {p::speed, 1.6}, {p::grip, -0.3}};
 inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::layers, 1}, {p::grip, 1}, {p::wet, 0.1}, {p::press, 6}, {p::speed, 0.3}, {p::cords, 0.04}};
 inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::layers, 4}, {p::speed, 1.8}, {p::press, 6}, {p::grip, 1}, {p::wet, 0.25}};
 inline const Preset kPresets[] = {
-  {"Chladni’s clavicylinder (1800)", kPreset0, 1},
+  {"Chladni’s clavicylinder", kPreset0, 1},
   {"Small quiet organ: thick damp cloth, meantone", kPreset1, 9},
   {"Deep iron: a rubbed bass down to A0", kPreset2, 6},
   {"Heavy bars, slow to wake, for a solo line", kPreset3, 6},
@@ -144,21 +144,21 @@ inline const Preset kPresets[] = {
   {"From medium to nothing, as the Institut heard", kPreset10, 7},
   {"Light touch: slow to speak", kPreset11, 2},
   {"Pressing hard: louder, harsher", kPreset12, 2},
-  {"Cylinder at 3 turns a second: full voice", kPreset13, 3},
+  {"Cylinder at 3 turns a second: full voice", kPreset13, 4},
   {"Cylinder at a crawl: a whisper", kPreset14, 3},
   {"Stops dead: it sings only while you press", kPreset15, 3},
   {"Cloth soaked: dull, and the treble fails", kPreset16, 2},
   {"Everything soft: soap, four cloths, wet glass", kPreset17, 7},
-  {"Pumice on the glass: cutting", kPreset18, 2},
+  {"Pumice on the glass: cutting", kPreset18, 3},
   {"One layer of cloth: the key’s knock shows", kPreset19, 2},
   {"Everything cutting: pumice, one cloth, bent ends", kPreset20, 5},
   {"Iron that rings half a minute", kPreset21, 3},
   {"Thin bars: light and quick", kPreset22, 3},
   {"Thick bars, 4 mm: heavy and slow to answer", kPreset23, 3},
   {"Thick bars, bent ends all the way down", kPreset24, 5},
-  {"Rubbed off the mark: the bass leaps 3 octaves", kPreset25, 2},
-  {"Cords on the wrong nodes: an overtone takes over", kPreset26, 2},
-  {"Cords set inward: the bass whistles", kPreset27, 5},
+  {"Rubbed near the node: a bass slow to wake", kPreset25, 2},
+  {"Cords on the wrong nodes: an overtone takes over", kPreset26, 4},
+  {"Cords set inward: slow to wake, quick to stop", kPreset27, 4},
   {"A weak flywheel: big chords lurch with the foot", kPreset28, 4},
   {"Out of nowhere: barely enough pressure", kPreset29, 5},
   {"Scraped iron: dry cloth, pumice, slow glass", kPreset30, 7},

@@ -25,8 +25,8 @@ const shell = createShell({
   onParam: () => update(),
 });
 
-// The glass's speed at the cloth, and the cloth's force on it for the computer keys (velocity
-// 0.5–1.5×, as the engine takes it).
+// The glass's speed at the cloth, and the force the computer keys press the cloth on it with
+// (velocity 0.5–1.5×, as the engine takes it), from which the finger lets up as the bar sings.
 const glassSpeed = (P) => TAU * phys.CYL_R * P.speed;
 const keyForce = (P) => P.press * bar.reg * (0.5 + P.velocity);
 // Where the bar starts to speak, from linear stability: the friction's fall at the glass's speed,
@@ -60,7 +60,7 @@ function info() {
     ['cords', Math.abs(b.xs - phys.NODE) < 1e-4 ? `on the nodes, ${(100 * b.xs).toFixed(1)} % from each end` : `${(100 * b.xs).toFixed(1)} % from each end (the nodes are at ${(100 * phys.NODE).toFixed(1)} %)`],
     ['glass', `${(V * 100).toFixed(0)} cm/s under the cloth at ${(st ? st.rev : P.speed).toFixed(2)} rev/s`],
     ['speaks above', Number.isFinite(Nc) ? `${Nc.toFixed(2)} N on the glass (${((Nc * 1000) / 9.81).toFixed(0)} g)` : 'never: the cloth no longer grabs'],
-    [st ? 'key now' : 'computer keys', `${N.toFixed(2)} N · ${(N / Nc).toFixed(1)} × threshold${st ? ` · stuck ${(100 * st.stick).toFixed(0)} % of the time` : ''}`],
+    [st ? 'key now' : 'computer keys', `${st ? '' : 'at first '}${N.toFixed(2)} N · ${(N / Nc).toFixed(1)} × threshold${st ? ` · stuck ${(100 * st.stick).toFixed(0)} % of the time` : ''}`],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
