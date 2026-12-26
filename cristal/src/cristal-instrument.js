@@ -20,10 +20,10 @@ export const INSTRUMENT = {
     'Glass choir in a cathedral: no finger lifts',
     'Glass bass: down to A0 on the cones',
     'Slow strokes: soft and pure',
-    'Fast strokes: loud and bright',
+    'Fast strokes: loud',
     'The bare collector: no radiators, no whiskers',
     'The flame alone',
-    'Pressing too hard: the tone crackles',
+    'Pressing too hard: the note sinks three semitones',
   ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8

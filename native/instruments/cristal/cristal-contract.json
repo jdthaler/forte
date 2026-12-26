@@ -5,7 +5,7 @@
     {"id":"stroke","kind":"continuous","min":0.02,"max":0.4,"def":0.1,"step":0,"log":true},
     {"id":"strokes","kind":"choice","def":"back","options":["back","down","endless"]},
     {"id":"wet","kind":"continuous","min":0,"max":1,"def":0.85,"step":0.01,"log":false},
-    {"id":"height","kind":"continuous","min":0.1,"max":0.5,"def":0.5,"step":0.01,"log":false},
+    {"id":"height","kind":"continuous","min":0.1,"max":0.5,"def":0.47,"step":0.01,"log":false},
     {"id":"loss","kind":"continuous","min":0.0002,"max":0.01,"def":0.0009,"step":0,"log":true},
     {"id":"fullRange","kind":"toggle","def":false},
     {"id":"radiator","kind":"choice","def":"both","options":["both","cones","flame","bare"]},
@@ -46,7 +46,7 @@
     {"name":"Whole keyboard, down to A0","values":{"glideOn":false,"fullRange":true,"press":12,"stroke":0.16}},
     {"name":"A light touch: the note takes its time","values":{"glideOn":false,"press":2.5}},
     {"name":"Slow strokes: soft and pure","values":{"glideOn":false,"stroke":0.04}},
-    {"name":"Fast strokes: loud and bright","values":{"glideOn":false,"stroke":0.25}},
+    {"name":"Fast strokes: loud","values":{"glideOn":false,"stroke":0.25}},
     {"name":"Two centimetres a second: a whisper","values":{"glideOn":false,"stroke":0.02,"strokes":"endless","radiator":"cones","whiskers":0,"press":5}},
     {"name":"Strokes toward you: each one a new start","values":{"glideOn":false,"strokes":"down","stroke":0.2,"loss":0.004}},
     {"name":"Damp finger: half a second to catch","values":{"glideOn":false,"wet":0.45,"press":14,"stroke":0.08}},
@@ -62,11 +62,11 @@
     {"name":"A bright thread: no radiators, all the wires","values":{"glideOn":false,"radiator":"bare","sway":1,"stroke":0.35,"press":14,"loss":0.0003}},
     {"name":"The bar and its wires: no cones, no flame","values":{"glideOn":false,"radiator":"bare","sway":1,"stroke":0.25,"press":12}},
     {"name":"Dry fingers: no grip","values":{"glideOn":false,"wet":0.2}},
-    {"name":"Pressing too hard: the tone crackles","values":{"glideOn":false,"press":120}},
-    {"name":"At half the limit: rich, and a semitone flat","values":{"glideOn":false,"press":50,"strokes":"endless"}},
-    {"name":"Far past the limit: a growl a fourth flat","values":{"glideOn":false,"press":300,"stroke":0.03}},
-    {"name":"Pressed to the limit: every note drops a fifth","values":{"glideOn":false,"press":300,"stroke":0.06,"loss":0.004}},
-    {"name":"Rods low on their stems: slower to speak","values":{"glideOn":false,"height":0.3}},
-    {"name":"Split voices: rods clamped low, pressed hard","values":{"glideOn":false,"height":0.12,"press":80,"stroke":0.06}}
+    {"name":"Pressing too hard: the note sinks three semitones","values":{"glideOn":false,"press":120}},
+    {"name":"At half the limit: rich, and a semitone flat","values":{"glideOn":false,"press":54,"strokes":"endless"}},
+    {"name":"Far past the limit: a growl a fourth flat","values":{"glideOn":false,"press":240,"stroke":0.06,"loss":0.004}},
+    {"name":"Twice the limit: every note from C4 up drops a fifth","values":{"glideOn":false,"press":290,"stroke":0.04,"loss":0.01,"wet":1}},
+    {"name":"Rods low on their stems: slower to speak","values":{"glideOn":false,"height":0.2}},
+    {"name":"Split voices: rods clamped low, pressed hard","values":{"glideOn":false,"height":0.1,"press":160,"stroke":0.04}}
   ]
 }

@@ -2321,7 +2321,7 @@ inline const Case kC1152[] = {{0, "dry · 0 %"}, {0.17, "dry · 17 %"}, {0.33, "
 inline const forte::FormatSegment kF1153[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC1153[] = {{0.05, "0.05"}, {0.21, "0.21"}, {0.37, "0.37"}, {0.53, "0.53"}, {0.68, "0.68"}, {0.84, "0.84"}, {1, "1.00"}, {0.6, "0.60"}};
 inline const forte::FormatSegment kF1154[] = {{kNoLimit, "", " % of the way up", 100, 0, 0, false, false, false, false}};
-inline const Case kC1154[] = {{0.1, "10 % of the way up"}, {0.17, "17 % of the way up"}, {0.23, "23 % of the way up"}, {0.3, "30 % of the way up"}, {0.37, "37 % of the way up"}, {0.43, "43 % of the way up"}, {0.5, "50 % of the way up"}};
+inline const Case kC1154[] = {{0.1, "10 % of the way up"}, {0.17, "17 % of the way up"}, {0.23, "23 % of the way up"}, {0.3, "30 % of the way up"}, {0.37, "37 % of the way up"}, {0.43, "43 % of the way up"}, {0.5, "50 % of the way up"}, {0.47, "47 % of the way up"}};
 inline const forte::FormatSegment kF1155[] = {{kNoLimit, "ζ = ", " %", 100, 0, 2, false, false, false, false}};
 inline const Case kC1155[] = {{0.0002, "ζ = 0.02 %"}, {0.0003838766207332969, "ζ = 0.04 %"}, {0.0007368062997280773, "ζ = 0.07 %"}, {0.0014142135623730952, "ζ = 0.14 %"}, {0.0027144176165949064, "ζ = 0.27 %"}, {0.005210007309586914, "ζ = 0.52 %"}, {0.01, "ζ = 1.00 %"}, {0.0009, "ζ = 0.09 %"}};
 inline const forte::FormatSegment kF1156[] = {{kNoLimit, "", " wires", 1, 0, 0, false, false, false, false}};
@@ -4810,7 +4810,7 @@ inline const Vector kAll[] = {
   {"cristal.stroke", {"stroke", "", "", forte::ParamKind::continuous, 0.02, 0.4, 0.1, 0, true, false, nullptr, 0, kF1151, 1}, kC1151, 8},
   {"cristal.wet", {"wet", "", "", forte::ParamKind::continuous, 0, 1, 0.85, 0.01, false, false, nullptr, 0, kF1152, 3}, kC1152, 8},
   {"cristal.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.6, 0.01, false, false, nullptr, 0, kF1153, 1}, kC1153, 8},
-  {"cristal.height", {"height", "", "", forte::ParamKind::continuous, 0.1, 0.5, 0.5, 0.01, false, false, nullptr, 0, kF1154, 1}, kC1154, 7},
+  {"cristal.height", {"height", "", "", forte::ParamKind::continuous, 0.1, 0.5, 0.47, 0.01, false, false, nullptr, 0, kF1154, 1}, kC1154, 8},
   {"cristal.loss", {"loss", "", "", forte::ParamKind::continuous, 0.0002, 0.01, 0.0009, 0, true, false, nullptr, 0, kF1155, 1}, kC1155, 8},
   {"cristal.whiskers", {"whiskers", "", "", forte::ParamKind::continuous, 0, 24, 24, 1, false, false, nullptr, 0, kF1156, 1}, kC1156, 7},
   {"cristal.sway", {"sway", "", "", forte::ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kF1157, 1}, kC1157, 8},
