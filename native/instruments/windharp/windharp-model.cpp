@@ -39,7 +39,20 @@ double hypot2(double a, double b) {
 double keyFreq(double m) { return 440 * pow(2, (m - 69) / 12); }
 
 // ---- air and the wake ----------------------------------------------------------------------------
-double strouhal(double Re) { return 0.2698 - 1.0271 / std::sqrt(jmax(Re, RE_C)); }
+// Williamson & Brown's (1998) fit to two-dimensional (laminar) shedding up to Re 150; where the wake has
+// turned three-dimensional, from Re 300 to 2000, Norberg's (1987) to his measurements, 0.215 − 3.4/Re;
+// between the two and above them, straight lines in log Re through what he measured.
+double strouhal(double Re) {
+  if (!(Re > 150)) return 0.2698 - 1.0271 / std::sqrt(jmax(Re, RE_C));
+  if (Re >= 300 && Re <= 2000) return 0.215 - 3.4 / Re;
+  constexpr double BELOW[][2] = {{150, 0.2698 - 1.0271 / 12.24744871391589}, {200, 0.184}, {300, 0.215 - 3.4 / 300}};
+  constexpr double ABOVE[][2] = {{2000, 0.215 - 3.4 / 2000}, {5000, 0.21}, {10000, 0.201}, {24000, 0.193}};
+  const auto *at = Re < 300 ? BELOW : ABOVE;
+  const int last = Re < 300 ? 1 : 2;
+  int i = 0;
+  while (i < last && Re > at[i + 1][0]) i++;
+  return at[i][1] + ((at[i + 1][1] - at[i][1]) * fdlibm::log(std::min(Re, at[i + 1][0]) / at[i][0])) / fdlibm::log(at[i + 1][0] / at[i][0]);
+}
 double onset(double Re) { return clamp((Re - RE_C) / (RE_FULL - RE_C), -1, 1); }
 double vdpKappa(double e) { return 1 - (e * e) / 16 + (17 * pow(e, 4)) / 3072; }
 
@@ -59,11 +72,13 @@ double diameterFor(double f, double U) {
 
 StringDesign stringDesign(int key, const DesignParams &P, const CourseOffset &o) {
   StringDesign S;
-  const double fNote = keyFreq(key) * P.keyboard.ratio(key), D = diameterFor(fNote, U_REF) * o.gauge;
-  const double area = (PI * D * D) / 4, ms = NYLON.rho * P.mass * area, mf = AIR.rho * area, m = ms + mf;
   const bool unison = P.tuning == 1;
-  const double n0 = unison ? 1 : P.n0;
-  const double target = (unison ? keyFreq(P.unison) * P.keyboard.ratio(P.unison) : fNote) * pow(2, o.cents / 1200);
+  const int home = homeHarmonic(key, P);
+  const double fUnison = keyFreq(P.unison) * P.keyboard.ratio(P.unison);
+  const double fNote = unison ? home * fUnison : keyFreq(key) * P.keyboard.ratio(key), D = diameterFor(fNote, U_REF * o.wind);
+  const double area = (PI * D * D) / 4, ms = NYLON.rho * P.mass * area, mf = AIR.rho * area, m = ms + mf;
+  const double n0 = unison ? 1 : P.n0; // the harmonic it is tuned by
+  const double target = (unison ? fUnison : fNote) * pow(2, o.cents / 1200);
   double f0 = target / n0, L = 0, T = 0, B = 0;
   for (int i = 0; i < 40; i++) {
     L = L_REF * pow(f0 / 100, -0.5);
@@ -73,39 +88,44 @@ StringDesign stringDesign(int key, const DesignParams &P, const CourseOffset &o)
   }
   T = m * pow(2 * L * f0, 2);
   const double mu = m / (AIR.rho * D * D), Re0 = (U_REF * D) / AIR.nu;
-  // modes: enough to reach the Strouhal frequency at the top wind, and one more
-  const double top = shedding(U_MAX, D).fs;
-  const int N = (int)clamp(std::ceil(top / f0) + 1, (unison ? 1 : n0) + 2, N_MAX);
-  for (int n = 1; n <= N; n++) S.f[n - 1] = n * f0 * std::sqrt(1 + B * n * n);
+  // modes: enough to reach the Strouhal frequency in the strongest wind, and one more
+  const double top = shedding(U_TOP, D).fs;
+  int N = 0;
+  for (int past = 0; past < 2 && N < N_MAX; N++) {
+    const int n = N + 1;
+    S.f[N] = n * f0 * std::sqrt(1 + B * n * n);
+    if (S.f[N] >= top) past++;
+  }
   S.key = key; S.D = D; S.L = L; S.T = T; S.m = m; S.ms = ms; S.mf = mf; S.mu = mu; S.B = B; S.f0 = f0;
-  S.N = N; S.n0 = (int)n0; S.zeta = 1 / (2 * P.q); S.Re0 = Re0; S.stress = T / area; S.unison = unison;
-  S.St0 = strouhal(Re0); S.fNote = fNote; S.target = target; S.lc = CORR * D; S.cents = o.cents; S.gauge = o.gauge;
+  S.N = N; S.n0 = home; S.zeta = 1 / (2 * P.q); S.Re0 = Re0; S.stress = T / area; S.unison = unison;
+  S.St0 = strouhal(Re0); S.fNote = fNote; S.target = target; S.lc = CORR * D; S.cents = o.cents; S.wind = o.wind;
   S.idx = o.idx; S.course = o.course;
   return S;
 }
 
-int courseSize(int key) { return key >= COURSE.three ? 3 : key >= COURSE.two ? 2 : 1; }
+int homeHarmonic(int key, const DesignParams &P) {
+  if (P.tuning != 1) return (int)P.n0;
+  const double x = (keyFreq(key) * P.keyboard.ratio(key)) / (keyFreq(P.unison) * P.keyboard.ratio(P.unison)), n = std::max(1.0, std::floor(x));
+  return (int)(x * x > n * (n + 1) * (1 + 1e-9) ? n + 1 : n); // the nearer in pitch, the lower of two as near
+}
+
+int courseSize(int n0) {
+  const double gap = fdlibm::log((n0 + 1.0) / n0); // to the next harmonic, in ln U
+  return (int)clamp(std::ceil(gap / COURSE_STEP - 0.25), 1, COURSE_MAX);
+}
 namespace {
 double hash(double a, double b) { // seeded, in [−0.5, 0.5)
   const double x = fdlibm::sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return x - std::floor(x) - 0.5;
 }
 } // namespace
-int courseOffsets(int key, CourseOffset *out) {
-  const int n = courseSize(key);
+int courseOffsets(int key, int n0, CourseOffset *out, int most) {
+  const int n = std::min(most, courseSize(n0));
   for (int i = 0; i < n; i++) {
-    const double c = i - (n - 1) / 2.0;
-    out[i] = {i, n, n == 1 ? 0 : COURSE.cents * c + COURSE.jitter * hash(key, i), n == 1 ? 1 : 1 + COURSE.gauge * (c + 0.5 * hash(key, i + 7))};
+    const int step = i & 1 ? (i + 1) / 2 : -i / 2; // 0, 1, −1, 2, −2
+    out[i] = {i, n, i ? 2 * COURSE_CENTS * hash(key, i) : 0, fdlibm::exp(COURSE_STEP * step)};
   }
   return n;
-}
-
-int homeHarmonic(const StringDesign &S) {
-  if (!S.unison) return S.n0;
-  int best = 1;
-  for (int n = 1; n <= S.N; n++)
-    if (std::fabs(fdlibm::log(S.f[n - 1] / S.fNote)) < std::fabs(fdlibm::log(S.f[best - 1] / S.fNote))) best = n;
-  return best;
 }
 
 // ---- the linear analysis (de Langre 2006) --------------------------------------------------------
@@ -218,13 +238,13 @@ double cubicMax(double c3, double c2, double c1, double c0) { // largest real ro
   return A + B - a / 3;
 }
 void distResidual(double w, double y, const Harmonic &h, const double *shape, int J, double eps, double out[2]) {
-  double sr = 0, si = 0;
+  double sr = 0, si = 0, norm = 0; // (Σφ² is J/2, but J for the top mode, which is ±1 at every station)
   for (int j = 0; j < J; j++) {
     const double ph = shape[j], z = stationResponse(WAKE.A * w * w * y * ph, w, h.sh.r, eps), P = z / 4 - h.sh.r;
     const double dr = 1 - w * w, di = eps * w * P, den = dr * dr + di * di;
-    sr += (ph * ph * dr) / den; si -= (ph * ph * di) / den;
+    sr += (ph * ph * dr) / den; si -= (ph * ph * di) / den; norm += ph * ph;
   }
-  sr *= 2.0 / J; si *= 2.0 / J;
+  sr /= norm; si /= norm;
   out[0] = h.delta * h.delta - w * w + h.AM * w * w * sr; out[1] = h.lam * w + h.AM * w * w * si;
 }
 } // namespace
@@ -294,10 +314,14 @@ bool lockedRange(const StringDesign &S, int n, LockedRange &out) {
 
 // ---- shutters ------------------------------------------------------------------------------------
 double shutterOpen(double v) { return 0.3 * pow(1.0 / 30, clamp(v, 0, 1)); }
+double shutterReach(double v) { return 0.4 + 0.6 * clamp(v, 0, 1); }
 double shutterClose(double v) { return v < 0 || v != v ? 0.04 : 0.1 * pow(0.15, clamp(v, 0, 1)); }
 
 // ---- the soundbox --------------------------------------------------------------------------------
-double topMass(int key) { return BOX.mBass * pow(BOX.mTreble / BOX.mBass, std::min(1.0, (key - KEY_LO) / double(KEY_HI - KEY_LO))); } // heavier on below G3, for the ropes
+double topMass(int key) { // a taper from G3 to C7, and heavier on below, for the ropes
+  const double x = std::min(1.0, (key - KEY_LO) / double(KEY_HI - KEY_LO));
+  return BOX.mBass * pow(x < 0 ? BOX.ropes : BOX.mTreble / BOX.mBass, x);
+}
 double boxGain(int key) { return AIR.rho / (TAU * topMass(key) * BOX.r); }
 
 } // namespace forte::windharp

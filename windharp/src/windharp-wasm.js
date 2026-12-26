@@ -9,24 +9,25 @@ import { tuningRatio } from '../../shared/tuning.js';
 // (the descriptor's wasm field names it; this module also runs in the AudioWorklet, which has no URL)
 const BUILD = { id: 'windharp', name: 'WindHarpWasmEngine', groups: GROUPS, binary: () => new URL('../wasm/windharp.wasm', import.meta.url).href };
 
-const N_MAX = 16, MAX_VOICES = 12, ARRAYS = ['a', 'v', 'w', 'q', 'qv', 'e'];
+const N_MAX = 30, COURSE_MAX = 5, MAX_VOICES = 12, ARRAYS = ['a', 'v', 'w', 'q', 'qv', 'e'];
 
 // The C++ engine's messages (windharp-engine.h, msg) gathered into the page's 'harp' message: the
 // focused string's arrays and the sounding keys come first, the summary last.
 function views(m, e) {
   const s = (e.views ??= {
     type: 'harp', U: 0, Uw: 0, key: -1, N: 0, J: 0, a: new Float64Array(N_MAX), v: new Float64Array(N_MAX), w: new Float64Array(N_MAX),
-    q: new Float64Array(N_MAX), qv: new Float64Array(N_MAX), e: new Float64Array(N_MAX), Om: 0, D: 0, L: 0, lock: 0, home: 0, amp: 0, voices: 0, x: 0, Uv: 0, Re: 0, course: 1,
-    keys: new Float64Array(MAX_VOICES * 3 + 6), nk: 0,
+    q: new Float64Array(N_MAX), qv: new Float64Array(N_MAX), e: new Float64Array(N_MAX), Om: 0, D: 0, L: 0, lock: 0, home: 0, amp: 0, voices: 0, x: 0, Uv: 0, Re: 0, course: 1, lead: 0,
+    keys: new Float64Array(MAX_VOICES * 3 + 6), nk: 0, strings: new Float64Array(2 * COURSE_MAX), // each string's strongest harmonic, and its swing Ŷ/D
   });
   const v = m.values;
   switch (m.type) {
     case 2: if (ARRAYS[m.key]) s[ARRAYS[m.key]].set(v); return null;
     case 3: s.keys.set(v.subarray(1), 3 * v[0]); return null;
+    case 4: s.strings.set(v); return null;
     case 1: {
-      const [U, Uw, voices, N, J, Om, D, L, lock, amp, home, x, Uv, Re, course, nk] = v;
+      const [U, Uw, voices, N, J, Om, D, L, lock, amp, home, x, Uv, Re, course, nk, lead] = v;
       Object.assign(s, { U, Uw, voices, key: m.key, nk });
-      if (m.key >= 0) Object.assign(s, { N, J, Om, D, L, lock, amp, home, x, Uv, Re, course });
+      if (m.key >= 0) Object.assign(s, { N, J, Om, D, L, lock, amp, home, x, Uv, Re, course, lead });
       return s;
     }
     default: return null;
@@ -37,7 +38,7 @@ const Base = wasmEngine(BUILD, { messages: views });
 
 // a string's design from its flat form (windharp-web.cpp, putDesign), as windharp-model.cpp's
 // stringDesign() has it
-const DESIGN = ['key', 'D', 'L', 'T', 'm', 'ms', 'mf', 'mu', 'B', 'f0', 'N', 'n0', 'zeta', 'Re0', 'stress', 'unison', 'St0', 'fNote', 'target', 'lc', 'cents', 'gauge', 'idx', 'course'];
+const DESIGN = ['key', 'D', 'L', 'T', 'm', 'ms', 'mf', 'mu', 'B', 'f0', 'N', 'n0', 'zeta', 'Re0', 'stress', 'unison', 'St0', 'fNote', 'target', 'lc', 'cents', 'wind', 'idx', 'course'];
 const DESIGN_SIZE = DESIGN.length + N_MAX;
 function designOf(a) {
   const S = {};
@@ -50,7 +51,7 @@ function designOf(a) {
 // a voice's and a string's fields (windharp-web.cpp: windharp_voice_get, windharp_string_get)
 const VOICE = { key: 0, x: 1, target: 2, fading: 3, dead: 4, held: 5, pedal: 6, age: 7, env: 8, fade: 10, press: 11 };
 const FLAGS = ['fading', 'dead', 'held', 'pedal'];
-const STRING = { x: 2, target: 3, Om: 4, Re: 5, r: 6, Ucur: 7, home: 8 };
+const STRING = { x: 2, target: 3, Om: 4, Re: 5, r: 6, Ucur: 7, home: 8, up: 9 };
 
 // One string of a voice, its state in place in the engine's memory.
 function stringView(x, e, slot, si, owner) {
@@ -79,7 +80,7 @@ function voiceView(x, e, slot, owner) {
 // Engines the tests make and drop give their memory back.
 const dropped = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry((h) => Base.exports?.forte_destroy(h)) : null;
 
-// The engine, with the tests' hooks: new WindHarpWasmEngine(fs, seed, { eps, noise, rigid });
+// The engine, with the tests' hooks: new WindHarpWasmEngine(fs, seed, { eps, noise, rigid, strings });
 // e.voices and e.byKey (each voice's shutter and strings, their modes and wake stations in place),
 // e.dominant(v), e.P, e.Uw, e.U and e.wind(n).
 export class WindHarpWasmEngine extends Base {
@@ -88,8 +89,8 @@ export class WindHarpWasmEngine extends Base {
     const x = Base.exports;
     this.e = x.forte_engine(this.h);
     this.dom = { n: 1, amp: 0 };
-    if (seed !== undefined || opts.eps !== undefined || opts.noise !== undefined || opts.rigid) {
-      x.windharp_configure(this.e, seed ?? 1, opts.eps ?? 0.3, opts.noise ?? 1, opts.rigid ? 1 : 0);
+    if (seed !== undefined || opts.eps !== undefined || opts.noise !== undefined || opts.rigid || opts.strings) {
+      x.windharp_configure(this.e, seed ?? 1, opts.eps ?? 0.3, opts.noise ?? 1, opts.rigid ? 1 : 0, opts.strings ?? COURSE_MAX);
     }
     dropped?.register(this, this.h, this);
   }
@@ -133,35 +134,41 @@ export class WindHarpWasmEngine extends Base {
 }
 export const ready = () => WindHarpWasmEngine.ready();
 
-// The model's functions (windharp-model.cpp's stringDesign, courseOffsets, shedding, homeHarmonic,
+// The model's functions (windharp-model.cpp's stringDesign, courseOffsets, shedding,
 // lockBand, lockedRange, lockedAmplitude, massDamping, balance, lockedState), computed by the WebAssembly, for the views
 // and the tests.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x), IN = 8 * DESIGN_SIZE;
+  // a string's inputs, as windharp-web.cpp takes them: its key, the design's parameters, its place in the course, the keyboard's tuning (C first)
+  const inputs = (key, P, { cents = 0, wind = 1, idx = 0, course = 1 } = {}) => {
+    const inp = [key, P.n0, P.tuning === 'unison' ? 1 : 0, P.unison, P.mass ?? 1, P.q ?? 500, cents, wind, idx, course];
+    for (let pc = 0; pc < 12; pc++) inp.push(tuningRatio(P, 60 + pc));
+    s.f64(inp.length, IN).set(inp);
+    return inp;
+  };
   const put = (S) => { s.f64(S.in.length, IN).set(S.in); return s.at + IN; };
   const BAND = ['n', 'lo', 'hi', 'mid', 'growth', 'AM', 'sheds'];
   const band = (a) => { const b = {}; BAND.forEach((k, i) => { b[k] = a[i]; }); b.sheds = b.sheds > 0; return b; };
   const ranges = new Map();
   return {
-    stringDesign(key, P, { cents = 0, gauge = 1, idx = 0, course = 1 } = {}) {
-      const tuning = P.tuning === 'unison' ? 1 : 0, inp = [key, P.n0, tuning, P.unison, P.mass ?? 1, P.q ?? 500, cents, gauge, idx, course];
-      for (let pc = 0; pc < 12; pc++) inp.push(tuningRatio(P, 60 + pc)); // the keyboard's tuning, C first
-      s.f64(inp.length, IN).set(inp);
+    stringDesign(key, P, place) {
+      const inp = inputs(key, P, place);
       x.windharp_string_design(s.at + IN, s.at);
       const S = designOf(s.f64(DESIGN_SIZE));
       S.in = inp; // what it was made from, for the model's other functions
       return S;
     },
-    courseOffsets(key) {
-      const n = x.windharp_course_offsets(key, s.at), a = s.f64(4 * n);
-      return Array.from({ length: n }, (_, i) => ({ idx: a[4 * i], course: a[4 * i + 1], cents: a[4 * i + 2], gauge: a[4 * i + 3] }));
+    // each string of the key's course: { idx, course, cents, wind }
+    courseOffsets(key, P) {
+      inputs(key, P);
+      const n = x.windharp_course_offsets(s.at + IN, s.at), a = s.f64(4 * n);
+      return Array.from({ length: n }, (_, i) => ({ idx: a[4 * i], course: a[4 * i + 1], cents: a[4 * i + 2], wind: a[4 * i + 3] }));
     },
     shedding(U, D) {
       x.windharp_shedding(U, D, s.at);
       const a = s.f64(6);
       return { Re: a[0], St: a[1], r: a[2], fs: a[3], Om: a[4], sheds: a[5] > 0 };
     },
-    homeHarmonic: (S) => x.windharp_home_harmonic(put(S)),
     lockBand: (S, n) => (x.windharp_lock_band(put(S), n, s.at) ? band(s.f64(7)) : null),
     lockedRange(S, n) {
       const id = `${S.in.join('|')}|${n}`;

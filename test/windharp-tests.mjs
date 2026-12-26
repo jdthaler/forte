@@ -1,11 +1,12 @@
 // Wind Harp checks. Run: node test/windharp-tests.mjs
 //
-// The wake against independent results (Williamson & Brown's Strouhal–Reynolds fit, the van der Pol
-// limit cycle by Runge–Kutta, no shedding below Re = 47); the linear analysis in its limits (de
+// The wake against independent results (Williamson & Brown's Strouhal–Reynolds fit and Norberg's measured
+// Strouhal numbers, the van der Pol limit cycle by Runge–Kutta, no shedding below Re = 47); the linear analysis in its limits (de
 // Langre's coupled-mode band, the uncoupled roots) and the harmonic balance against its single-mode
 // form; then the engine against the model: the linear growth rates, lock-in from rest inside the
 // predicted band and not outside it, the harmonic jumps at the predicted winds, the hysteresis at the
-// balance's folds, the locked amplitude and its mass–damping collapse; tuning and speech on every key;
+// balance's folds, the locked amplitude and its mass–damping collapse; a key's course of thicknesses, which
+// carries a note through a rising wind; tuning and speech on every key;
 // shutters, ring-down, voices, gusts, Kircher's unison, the aeolian tone, levels, stability and CPU.
 // The model and the engine are the C++ (native/instruments/windharp), built as WebAssembly: the
 // model's functions through windharp-wasm.js; the linear analysis they are held to is written out in
@@ -23,7 +24,7 @@ import { fft } from '../tools/audio-util.mjs';
 import { TUNING_PARAMS, TUNING_KEEP } from '../shared/tuning.js';
 
 const WindHarpEngine = await loadEngine(INSTRUMENT);
-const { shedding, stringDesign, courseOffsets, lockBand, lockedAmplitude, lockedRange, homeHarmonic, massDamping, balance, lockedState } = await wasmModel();
+const { shedding, stringDesign, courseOffsets, lockBand, lockedAmplitude, lockedRange, massDamping, balance, lockedState } = await wasmModel();
 // harmonic n of the C++'s string S in the wind U, for the linear analysis
 const harmonicParams = (S, n, U) => linearParams(S, n, U, shedding(U, S.D));
 
@@ -87,8 +88,14 @@ function freqAt(x, f, a, b, fs = FS) {
 }
 // a voice's (first string's) locked harmonic and its swing Ŷ/D (0 if it is not locked)
 const lockOf = (e, v = e.voices[0]) => { if (!v) return { n: 0, amp: 0 }; const d = e.dominant(v); return { n: d.n, amp: d.amp / v.S.D }; };
-// the design of a key's first string (the treble keys have courses of two or three, a little apart)
-const design = (key, p = P()) => stringDesign(key, p, courseOffsets(key)[0]);
+// the design of a key's first string, the one cut for the reference wind (the others of its course are thicker and thinner)
+const design = (key, p = P()) => stringDesign(key, p, courseOffsets(key, p)[0]);
+// the string of a voice that pulls hardest on the bridge (tension × slope), and its harmonic
+function leader(e, v = e.voices[0]) {
+  let best = { pull: -1 };
+  v.strings.forEach((st, i) => { const { n, amp } = e.dominant(st, {}), pull = (st.S.T * n * Math.PI * amp) / st.S.L; if (pull > best.pull) best = { i, n, amp: amp / st.S.D, pull }; });
+  return best;
+}
 // open a key's shutter at once (tests of the linear dynamics); returns its first string
 function openNow(e, key) { e.noteOn(key, 1); const v = e.byKey.get(key); v.x = 1; v.target = 1; for (const st of v.strings) { st.e.fill(1); st.x = 1; st.target = 1; } return v.strings[0]; }
 // the pitch of x near f over [a, b): its power-weighted mean frequency (demodulated at f, in Hann-weighted
@@ -105,23 +112,23 @@ function pitchOf(x, f, a, b, fs = FS) {
   for (let k = 1; k < zr.length - 1; k++) { const dr = 0.5 * (zr[k + 1] - zr[k - 1]), di = 0.5 * (zi[k + 1] - zi[k - 1]); num += zr[k] * di - zi[k] * dr; den += zr[k] * zr[k] + zi[k] * zi[k]; }
   return f + (num / den) * fs / (TAU * H);
 }
-// each string's own frequency on harmonic n over the run's last `sec` seconds: its mode's phase, tracked every block
+// the key's own string's frequency on harmonic n over the run's last `sec` seconds: its mode's phase, tracked every block
 function stringFreqs(params, key, n, sec, fs = FS) {
   const e = new WindHarpEngine(fs); e.setParams(params); e.Uw = params.wind; e.noteOn(key, 0.7);
-  const bl = 128, bL = new Float32Array(bl), bR = new Float32Array(bl), v = e.voices[0], k = v.strings.length;
+  const bl = 128, bL = new Float32Array(bl), bR = new Float32Array(bl), v = e.voices[0], own = v.strings.slice(0, 1), k = 1;
   const f0 = keyFreq(key), adv = (TAU * f0 * bl) / fs, prev = new Float64Array(k), sum = new Float64Array(k);
   let T = 0;
   const total = Math.round(sec * fs / bl), from = total - Math.round(1.0 * fs / bl);
   for (let b = 0; b < total; b++) {
     e.process(bL, bR, bl);
-    v.strings.forEach((st, i) => {
+    own.forEach((st, i) => {
       const ph = Math.atan2(-st.v[n - 1] / st.w[n - 1], st.a[n - 1]);
       if (b > from) { let d = ph - prev[i] - adv; d -= TAU * Math.round(d / TAU); sum[i] += d; }
       prev[i] = ph;
     });
     if (b > from) T += bl / fs;
   }
-  return { e, f: Array.from(sum, (d) => f0 + d / (TAU * T)), locks: v.strings.map((st) => e.dominant(st).n) };
+  return { e, f: Array.from(sum, (d) => f0 + d / (TAU * T)), locks: own.map((st) => e.dominant(st).n) };
 }
 // least-squares slope of log(y) against t
 function logSlope(pts) {
@@ -132,24 +139,29 @@ function logSlope(pts) {
 }
 
 console.log('the wake');
-test('the Strouhal relation: Williamson & Brown’s St = 0.2698 − 1.0271/√Re (0.167 at Re = 100, rising towards 0.27); every key’s string is as thick as makes St(U₀D/ν)·U₀/D its note, with Re between 47 and 1500 at U₀ = 4 m/s', () => {
+test('the Strouhal relation: Williamson & Brown’s St = 0.2698 − 1.0271/√Re up to Re 150 (0.167 at Re = 100), and above it what Norberg measured on cylinders of 0.25–10 mm (Publ. 87/2, 1987, Appendix, Tu = 0.1 %), within 1.5 % from Re 200 to 24 000; every key’s string is as thick as makes St(U₀D/ν)·U₀/D its note, with Re between 47 and 1500 at U₀ = 4 m/s', () => {
+  const St = (Re) => shedding((Re * AIR.nu) / 1e-3, 1e-3).St;
   assert.ok(Math.abs(strouhal(100) - 0.16709) < 1e-5, `${strouhal(100)}`);
-  for (let Re = 50; Re < 5000; Re *= 1.3) assert.ok(strouhal(Re * 1.3) > strouhal(Re) && strouhal(Re) < 0.2698);
+  for (let Re = 50; Re < 150; Re *= 1.1) assert.ok(Math.abs(St(Re) - strouhal(Re)) < 1e-12, `Re ${Re}: ${St(Re)}`);
+  const norberg = [[202, 0.1841], [234.1, 0.1913], [285.7, 0.2033], [413.3, 0.2056], [750.6, 0.2111], [1039.4, 0.2128], [2002, 0.2133], [3480.1, 0.2123], [4926.1, 0.2114], [5328.1, 0.2086], [6435.3, 0.2082], [8856, 0.2006], [11686.4, 0.1995], [24004.4, 0.1933]];
+  let off = 0;
+  for (const [Re, want] of norberg) { off = Math.max(off, rel(St(Re), want)); assert.ok(rel(St(Re), want) < 0.015, `Re ${Re}: ${St(Re).toFixed(4)}, measured ${want}`); }
+  for (let Re = 48; Re < 3e4; Re *= 1.01) assert.ok(St(Re * 1.01) * 1.01 > St(Re), `the shedding rises with the wind at Re ${Re}`);
   let lo = Infinity, hi = 0;
   for (let k = KEY_LO; k <= KEY_HI; k++) {
     const D = stringDesign(k, P()).D, Re = (U_REF * D) / AIR.nu, sh = shedding(U_REF, D);
-    assert.ok(rel(sh.fs, keyFreq(k)) < 1e-9 && rel((strouhal(Re) * U_REF) / D, keyFreq(k)) < 1e-9, `${k}`);
+    assert.ok(rel(sh.fs, keyFreq(k)) < 1e-9 && rel((St(Re) * U_REF) / D, keyFreq(k)) < 1e-9, `${k}`);
     lo = Math.min(lo, Re); hi = Math.max(hi, Re);
   }
   assert.ok(lo > 60 && hi < 1500, `Re ${lo.toFixed(0)}–${hi.toFixed(0)}`);
-  console.log(`        Re at U₀: ${lo.toFixed(0)} (C7) to ${hi.toFixed(0)} (G3); D ${(stringDesign(KEY_HI, P()).D * 1e3).toFixed(3)}–${(stringDesign(KEY_LO, P()).D * 1e3).toFixed(2)} mm`);
+  console.log(`        at most ${(100 * off).toFixed(1)} % from Norberg; Re at U₀: ${lo.toFixed(0)} (C7) to ${hi.toFixed(0)} (G3); D ${(stringDesign(KEY_HI, P()).D * 1e3).toFixed(3)}–${(stringDesign(KEY_LO, P()).D * 1e3).toFixed(2)} mm`);
 });
 test('no shedding below Re = 47: the wake’s growth εΩr/2 changes sign there (r ∝ Re − 47, the Landau onset) and is full from Re = 60; in the engine a C7 string in a wind with Re = 40 keeps a still wake and no sound, while at Re = 70 it sheds', () => {
   const onset = (Re) => shedding((Re * AIR.nu) / 1e-3, 1e-3).r;
   assert.ok(onset(RE_C - 1) < 0 && onset(RE_C + 1) > 0 && onset(60) === 1 && onset(30) === -1);
   assert.ok(!shedding(1, 0.4e-3).sheds && shedding(3, 0.4e-3).sheds);
   const S = design(96), U40 = (40 * AIR.nu) / S.D, U70 = (70 * AIR.nu) / S.D, qOf = (r) => Math.max(...r.e.voices[0].strings.flatMap((st) => Array.from(st.q, Math.abs)));
-  const still = hold(96, P({ wind: U40 }), 1.0), qmax = qOf(still);
+  const still = hold(96, P({ wind: U40 }), 1.0, { opts: { strings: 1 } }), qmax = qOf(still); // (its thicker neighbours are at Re 44 and 48)
   const live = hold(96, P({ wind: U70 }), 1.0), qlive = qOf(live);
   assert.ok(qmax < 1e-3 && qlive > 1, `|q| ${qmax} at Re 40, ${qlive} at Re 70`);
   assert.ok(rms(still.L, 24000, 48000) < 1e-3 * rms(hold(96, P(), 1.0).L, 24000, 48000) + 1e-9, 'silent');
@@ -283,6 +295,24 @@ test('engine against the linear model at the published ε = 0.3: a kicked wake o
   console.log(`        ${out.join('; ')}`);
 });
 
+test('the top mode kept, ±1 at every wake station, is driven as the others are: in Kircher’s harp on G2 the E7 string’s 30th of 30 modes grows at the coupled-mode rate (within 3 %; its lift counted twice, √2 times as fast), and swings by the balance (within 3 %)', () => {
+  const p = P({ tuning: 'unison', unison: 43 }), S = design(100, p), n = S.N, b = lockBand(S, n);
+  assert.equal(n, 30);
+  const e = new WindHarpEngine(FS, 1, { eps: 0.001, noise: 0, strings: 1 });
+  e.setParams({ ...p, wind: b.mid }); e.Uw = b.mid;
+  const v = openNow(e, 100), bL = new Float32Array(16), bR = new Float32Array(16), pts = [], h = harmonicParams(S, n, b.mid);
+  for (let s = 0; s < 0.5 * FS; s += 16) {
+    e.process(bL, bR, 16);
+    const a = Math.hypot(v.a[n - 1], v.v[n - 1] / v.w[n - 1]) / S.D;
+    if (a > 1e-7 && a < 1e-3 && s > 0.004 * FS) pts.push([s / FS, a]);
+  }
+  const rate = logSlope(pts), want = flutterGrowth(h.delta, h.lam, h.AM, 0.001).re * h.Om;
+  assert.ok(pts.length > 20 && rel(rate, want) < 0.03, `${rate.toFixed(1)}/s, model ${want.toFixed(1)}/s`);
+  const l = lockOf(hold(100, { ...p, wind: b.mid }, 1, { vel: 1, opts: { noise: 0, strings: 1 } }).e), Y = lockedAmplitude(S, n, b.mid);
+  assert.ok(l.n === n && rel(l.amp, Y) < 0.03, `harmonic ${l.n}, Ŷ/D ${l.amp.toFixed(4)}, balance ${Y.toFixed(4)}`);
+  console.log(`        E7’s 30th at ${b.mid.toFixed(2)} m/s: ${rate.toFixed(0)}/s (model ${want.toFixed(0)}), Ŷ/D ${l.amp.toFixed(3)} (${Y.toFixed(3)})`);
+});
+
 console.log('lock-in: the engine against the analysis');
 test('lock-in from rest: with the shutter opened at a steady wind, the string locks onto its harmonic inside the band (±0.3 of its half-width from its middle) and not beyond the locked branch’s reach (2.5 half-widths out), for C4, C6 (harmonic 3) and E5 (harmonic 4)', () => {
   const out = [];
@@ -382,40 +412,85 @@ test('the keyboard\'s tuning: at the reference wind E4 at A = 415 Hz sounds 101.
   const p = P({ tuning: 'unison', unison: 55, pitch: 415 });
   assert.ok(Math.abs(cents(stringDesign(74, p).target, keyFreq(55) * 415 / 440)) < 1e-9, 'unison at 415 Hz');
 });
-test('unison courses: one string a key to B4, two from C5 to C7; at the reference wind every string of every course locks onto the 3rd harmonic on its own, within 3 ¢ of the note, its strings 0.5–4 ¢ apart (they beat slowly: the course shimmers)', () => {
-  const courseSize = (k) => courseOffsets(k).length;
-  assert.ok(courseSize(55) === 1 && courseSize(71) === 1 && courseSize(72) === 2 && courseSize(96) === 2);
-  let lo = Infinity, hi = 0;
-  for (let k = 72; k <= KEY_HI; k += 2) {
-    const { f, locks } = stringFreqs(P(), k, 3, 2.0), c = f.map((x) => cents(x, keyFreq(k)));
-    assert.ok(locks.length === courseSize(k) && locks.every((n) => n === 3), `${noteName(k)}: ${locks}`);
-    assert.ok(c.every((x) => Math.abs(x) < 3), `${noteName(k)}: ${c.map((x) => x.toFixed(2))} ¢`);
-    const spread = Math.max(...c) - Math.min(...c);
-    assert.ok(spread > 0.5 && spread < 4, `${noteName(k)}: spread ${spread.toFixed(2)} ¢`);
-    lo = Math.min(lo, spread); hi = Math.max(hi, spread);
+test('courses: a key’s strings share its tuning (within 0.6 ¢) and differ in thickness, each cut to sound the note in its own wind, ln-spaced by 0.044: neighbours’ bands (de Langre’s) meet within 1 % of the wind, from about 3.6 to 4.5 m/s at the start; five strings where the next harmonic is far (n₀ up to 4), four for 5 and 6; from the 4th harmonic up their bands reach the next', () => {
+  assert.deepEqual([2, 3, 4, 5, 6].map((n0) => courseOffsets(60, P({ n0 })).length), [5, 5, 5, 4, 4]);
+  const out = [];
+  for (const key of [48, 60, 72, 84, 96]) for (const n0 of [3, 4]) {
+    const p = P({ n0 }), S = courseOffsets(key, p).map((o) => stringDesign(key, p, o)).sort((a, b) => a.wind - b.wind);
+    assert.ok(courseOffsets(key, p)[0].wind === 1 && courseOffsets(key, p)[0].cents === 0, 'the first is the key’s own');
+    for (const s of S) assert.ok(Math.abs(cents(s.f[n0 - 1], keyFreq(key))) <= 0.601 && rel(shedding(U_REF * s.wind, s.D).fs, keyFreq(key)) < 1e-9, `${noteName(key)}: ${cents(s.f[n0 - 1], keyFreq(key))} ¢`);
+    const b = S.map((s) => lockBand(s, n0));
+    for (let i = 1; i < b.length; i++) assert.ok(S[i].D > S[i - 1].D && b[i].lo < 1.01 * b[i - 1].hi && b[i].lo > 0.95 * b[i - 1].hi, `${noteName(key)}: ${b[i - 1].hi.toFixed(3)} then ${b[i].lo.toFixed(3)} m/s`);
+    if (n0 === 3 && key < 96) { assert.ok(b[0].lo < 3.65 && b[4].hi > 4.4, `${b[0].lo} ${b[4].hi}`); out.push(`${noteName(key)} ${b[0].lo.toFixed(2)}–${b[4].hi.toFixed(2)}`); }
+    if (n0 === 4) assert.ok(lockBand(S[0], 5).lo < 1.02 * b[b.length - 1].hi, `${noteName(key)}: the 4th ends at ${b[b.length - 1].hi.toFixed(2)}, the 5th begins at ${lockBand(S[0], 5).lo.toFixed(2)}`);
   }
-  console.log(`        course spreads ${lo.toFixed(2)}–${hi.toFixed(2)} ¢`);
+  console.log(`        bands together: ${out.join(', ')} m/s`);
+});
+test('a rising wind carries a held note from harmonic to harmonic: C4, C5 and C6 through 3.6–8 m/s in 16 s keep within 14 dB of the note at 4 m/s for 95 % of the way, climbing from the 3rd to the 5th or 6th; the key’s own string alone is that loud for less than half of it', () => {
+  const out = [];
+  for (const key of [60, 72, 84]) {
+    const share = {}, U = (t) => 3.6 * (8 / 3.6) ** (Math.max(0, t - 1) / 16), ref = rms(hold(key, P(), 2.5).L, 1.5 * FS, 2.5 * FS);
+    for (const strings of [5, 1]) {
+      const heard = [], r = run(P({ wind: 3.6 }), [[0, 'on', key, 0.7]], 17, { wind: 3.6, opts: { strings }, tap: (e, t) => { e.P = { ...e.P, wind: U(t) }; if (t > 1) heard.push(leader(e).n); } });
+      let loud = 0, n = 0;
+      for (let a = FS; a + 4800 <= r.L.length; a += 4800) { n++; if (rms(r.L, a, a + 4800) > ref * 10 ** (-14 / 20)) loud++; }
+      share[strings] = loud / n;
+      if (strings === 5) {
+        const firsts = [3, 4, 5].map((h) => heard.indexOf(h));
+        assert.ok(firsts.every((i, j) => i >= 0 && (!j || i > firsts[j - 1])) && heard.at(-1) >= 5, `${noteName(key)}: harmonics ${[...new Set(heard)]}`);
+      }
+    }
+    assert.ok(share[5] > 0.95 && share[1] < 0.5, `${noteName(key)}: loud for ${(100 * share[5]).toFixed(0)} % with five strings, ${(100 * share[1]).toFixed(0)} % with one`);
+    out.push(`${noteName(key)} ${(100 * share[5]).toFixed(0)} % (one string ${(100 * share[1]).toFixed(0)} %)`);
+  }
+  console.log(`        ${out.join(', ')}`);
+});
+test('in a steady wind too: at 3.7–4.3 and 5–8 m/s nine tenths of the keys or more sound (within 14 dB of their note at 4 m/s), a little aftertouch (0.1: 5 % more wind) keeps a note on its harmonic within 6 dB, and a full press at 8 m/s, 12 m/s of wind, still sounds', () => {
+  const keys = [55, 62, 69, 76, 83, 90], T = 2.4, lv = (key, p, ev = []) => { const r = run(p, [...ev, [0, 'on', key, 0.7]], T, { wind: p.wind }); return { dB: 20 * Math.log10(rms(r.L, (T - 0.5) * FS, T * FS)), n: leader(r.e).n }; };
+  let ok = 0, n = 0;
+  const missing = [];
+  for (const key of keys) {
+    const ref = lv(key, P());
+    for (const wind of [3.7, 3.85, 4.15, 4.3, 5, 5.5, 6, 6.6, 7.3, 8]) { n++; const l = lv(key, P({ wind })); if (l.dB > ref.dB - 14) ok++; else missing.push(`${noteName(key)} at ${wind}`); }
+    const press = lv(key, P(), [[0, 'press', 0.1]]), full = lv(key, P({ wind: 8 }), [[0, 'press', 1]]);
+    assert.ok(press.n === 3 && Math.abs(press.dB - ref.dB) < 6, `${noteName(key)} pressed 0.1: harmonic ${press.n}, ${(press.dB - ref.dB).toFixed(1)} dB`);
+    assert.ok(full.n > 7 && full.dB > ref.dB - 10, `${noteName(key)} at 12 m/s: harmonic ${full.n}, ${(full.dB - ref.dB).toFixed(1)} dB`);
+  }
+  assert.ok(ok / n >= 0.9, `${ok} of ${n}: not ${missing.join(', ')}`);
+  console.log(`        ${ok} of ${n} sound${missing.length ? ` (not ${missing.join(', ')})` : ''}`);
+});
+test('strings far from every harmonic of theirs aren’t worked out, but for the key’s own: at the reference wind one wake in five runs, and leaving the others out moves the sound by less than 0.1 dB', () => {
+  const r = hold(72, P(), 2), one = hold(72, P(), 2, { opts: { strings: 1 } });
+  assert.deepEqual(r.e.voices[0].strings.map((st) => st.up), [1, 0, 0, 0, 0]);
+  assert.ok(Math.abs(20 * Math.log10(rms(r.L, FS, 2 * FS) / rms(one.L, FS, 2 * FS))) < 0.1);
+  const at = hold(72, P({ wind: 4.18 }), 2);
+  assert.ok(at.e.voices[0].strings[1].up === 1 && leader(at.e).i === 1, 'and at 4.18 m/s the next string has taken over');
 });
 test('every key speaks at the default touch and wind: its string reaches half its final swing within 1.2 s (G3–C7)', () => {
   const t = [];
   for (let k = KEY_LO; k <= KEY_HI; k++) { const o = onsetOf(P(), k, 0.7, k < 72 ? 3 : 1.5); assert.ok(o < 1.2, `${noteName(k)}: ${o}`); t.push(o); }
   console.log(`        onsets ${(Math.min(...t) * 1000).toFixed(0)}–${(Math.max(...t) * 1000).toFixed(0)} ms (G3 ${(t[0] * 1000).toFixed(0)}, C4 ${(t[5] * 1000).toFixed(0)}, C5 ${(t[17] * 1000).toFixed(0)}, C7 ${(t[41] * 1000).toFixed(0)} ms)`);
 });
-test('Kircher’s harp: every string tuned to G3, only the gauge differs; G4, D5, G5, B5 and F6 lock onto harmonics 2, 3, 4, 5 and 7 and sound them (within 3 ¢ of n f₀ √(1 + Bn²), so the 7th 31 ¢ under F6); A4 and C♯6, between harmonics, stay unlocked', () => {
+test('Kircher’s harp: every string tuned to G3, only the gauges differ; each key’s strings are cut for the harmonic of G3 nearest its note and sound it (within 3 ¢ of n f₀ √(1 + Bn²), so the 7th 31 ¢ under F6); in its preset every key from C3 to E6 sounds, within 14 dB of a note of the default harp', () => {
   const p = P({ tuning: 'unison', unison: 55 }), out = [];
-  for (const [key, n] of [[67, 2], [74, 3], [79, 4], [83, 5], [89, 7]]) {
+  const nearest = (x) => { let best = 1; for (let n = 2; n < 40; n++) if (Math.abs(Math.log2(x / n)) < Math.abs(Math.log2(x / best))) best = n; return best; };
+  for (let k = 21; k <= 100; k++) assert.equal(stringDesign(k, p).n0, nearest(2 ** ((k - 55) / 12) * (1 - 1e-9)), noteName(k));
+  for (const [key, n] of [[60, 1], [67, 2], [69, 2], [74, 3], [79, 4], [83, 5], [85, 6], [89, 7]]) {
     const S = stringDesign(key, p), r = hold(key, p, 2.6), l = lockOf(r.e), f = pitchOf(r.L, S.f[n - 1], 48000, r.L.length);
-    assert.ok(homeHarmonic(S) === n && l.n === n && Math.abs(cents(f, S.f[n - 1])) < 3, `${noteName(key)}: harmonic ${l.n} (want ${n}), ${f.toFixed(2)} Hz vs ${S.f[n - 1].toFixed(2)}`);
+    assert.ok(S.n0 === n && l.n === n && Math.abs(cents(f, S.f[n - 1])) < 3, `${noteName(key)}: harmonic ${l.n} (want ${n}), ${f.toFixed(2)} Hz vs ${S.f[n - 1].toFixed(2)}`);
     out.push(`${noteName(key)} ${n}: ${cents(f, keyFreq(key)).toFixed(1)} ¢`);
   }
-  for (const key of [69, 85]) { const l = lockOf(hold(key, p, 2).e); assert.ok(l.amp < 0.01, `${noteName(key)}: Ŷ/D ${l.amp}`); }
-  const S = stringDesign(67, p);
-  assert.ok(rel(stringDesign(96, p).f0, S.f0) < 0.01, 'unison');
-  console.log(`        against equal temperament: ${out.join(', ')}`);
+  assert.ok(rel(stringDesign(96, p).f0, stringDesign(67, p).f0) < 0.01, 'unison');
+  const pr = P(PRESETS.find((x) => x.name.startsWith('Kircher’s harp: ')).p), lv = [];
+  const ref = 20 * Math.log10(rms(hold(60, P(), 3).L, 2 * FS, 3 * FS));
+  for (let key = 48; key <= 88; key++) lv.push([key, 20 * Math.log10(rms(hold(key, pr, 4).L, FS, 4 * FS)) - ref]);
+  const soft = lv.reduce((a, b) => (b[1] < a[1] ? b : a));
+  assert.ok(soft[1] > -14, `${noteName(soft[0])}: ${soft[1].toFixed(1)} dB`);
+  console.log(`        against equal temperament: ${out.join(', ')}; the preset’s softest, ${noteName(soft[0])}, ${soft[1].toFixed(0)} dB`);
 });
-test('the aeolian tone: between bands the string does not lock, and what is heard is the shedding itself: the strongest line in the output is at the Strouhal frequency (within 1 %), 20 dB or more under the locked note', () => {
+test('the aeolian tone: between its bands a string does not lock, and what is heard is the shedding itself: the strongest line in the output is at the Strouhal frequency (within 1 %), 20 dB or more under the locked note', () => {
   const key = 72, S = design(key), b3 = lockBand(S, 3), b4 = lockBand(S, 4), U = 0.5 * (lockedRange(S, 3).upTo + b4.lo);
-  const r = hold(key, P({ wind: U }), 1.5), N = 32768, re = new Float64Array(N), im = new Float64Array(N);
+  const r = hold(key, P({ wind: U }), 1.5, { opts: { strings: 1 } }), N = 32768, re = new Float64Array(N), im = new Float64Array(N);
   for (let i = 0; i < N; i++) re[i] = r.L[r.L.length - N + i] * (0.5 - 0.5 * Math.cos((TAU * i) / N));
   fft(re, im, false);
   let kb = 1; for (let k = 2; k < N / 2; k++) if (re[k] ** 2 + im[k] ** 2 > re[kb] ** 2 + im[kb] ** 2) kb = k;
@@ -429,7 +504,7 @@ test('the aeolian tone: between bands the string does not lock, and what is hear
 console.log('shutters, voices, gusts');
 test('shutters: a fast key (velocity 1, 10 ms) speaks sooner than a slow one (0.05, 250 ms); key up shuts it and the string rings down at its own damping ζω = ω/2Q (within 5 %), the flow’s damping gone; a quicker release shuts sooner; the pedal holds the shutter open', () => {
   const key = 72, fast = onsetOf(P(), key, 1, 1.5), slow = onsetOf(P(), key, 0.05, 1.5);
-  assert.ok(fast < slow - 0.1, `fast ${fast}, slow ${slow}`);
+  assert.ok(fast < slow - 0.05, `fast ${fast}, slow ${slow}`); // (the slow one opens 43 %, and is half way to a smaller swing the sooner)
   const S = design(key), sig = (TAU * S.f[2]) / (2 * P().q), env = [];
   run(P(), [[0, 'on', key, 1], [1.2, 'off', key]], 2.4, { tap: (e, t) => { if (t > 1.5) { const v = e.voices[0].strings[0]; env.push([t, Math.hypot(v.a[2], v.v[2] / v.w[2])]); } } });
   const rate = -logSlope(env);
@@ -438,6 +513,20 @@ test('shutters: a fast key (velocity 1, 10 ms) speaks sooner than a slow one (0.
   assert.ok(shutAt(1) < shutAt(0.1), `${shutAt(1)} ${shutAt(0.1)}`);
   const ped = run(P(), [[0, 'sus', true], [0, 'on', key, 1], [0.5, 'off', key], [1.5, 'sus', false]], 1.8, { tap: (e, t) => { if (t > 1.0 && t < 1.4) assert.equal(e.voices[0].x, 1, 'held by the pedal'); } });
   assert.ok(ped.e.voices[0].target === 0, 'released with the pedal');
+});
+test('velocity is how far the shutter opens as well as how fast: 0.4 + 0.6 v of the string, so a soft C3, C5 or E6 locks on the same note (within 3 ¢) 6–12 dB under a hard one, and louder with every step between', () => {
+  const out = [];
+  for (const key of [48, 72, 88]) {
+    const T = key < 60 ? 5 : 2.6, lv = [0.05, 0.3, 0.6, 1].map((vel) => {
+      const r = hold(key, P(), T, { vel }), c = cents(pitchOf(r.L, keyFreq(key), Math.round((T - 1.5) * FS), r.L.length), keyFreq(key));
+      assert.ok(Math.abs(r.e.voices[0].x - (0.4 + 0.6 * vel)) < 1e-12 && lockOf(r.e).n === 3 && Math.abs(c) < 3, `${noteName(key)} at ${vel}: open ${r.e.voices[0].x}, ${c.toFixed(2)} ¢`);
+      return 20 * Math.log10(rms(r.L, (T - 1) * FS, T * FS));
+    });
+    for (let i = 1; i < lv.length; i++) assert.ok(lv[i] > lv[i - 1] + 0.5, `${noteName(key)}: ${lv.map((x) => x.toFixed(1))} dB`);
+    assert.ok(lv[3] - lv[0] > 6 && lv[3] - lv[0] < 12, `${noteName(key)}: ${(lv[3] - lv[0]).toFixed(1)} dB`);
+    out.push(`${noteName(key)} ${(lv[3] - lv[0]).toFixed(1)} dB`);
+  }
+  console.log(`        soft to hard: ${out.join(', ')}`);
 });
 test('voices: re-pressing a sounding key reopens its shutter on the same string (one voice, keeping most of its swing); past 12 keys the quietest released key fades out over 30 ms without a click, never one under 50 ms old; a shut string retires once silent', () => {
   let n = 0, drop = Infinity, before = 0;
@@ -521,9 +610,9 @@ test('level: at the reference wind a single forte note peaks at 0.1–0.5 on eve
     assert.ok(Math.abs(dB) < 12, `${pr.name}: ${dB.toFixed(1)} dB`);
   }
 });
-test('stability: seeded random combinations of extreme settings at 44.1 and 48 kHz, changed mid-note, with full aftertouch: no NaN, bounded, and falling away after release', () => {
+test('stability: seeded random combinations of extreme settings at 44.1 and 48 kHz, changed mid-note, with full aftertouch: no NaN, no string swinging past its own diameter (nor has any cylinder been seen to by much), the loudest under a peak of 10, and falling away after release', () => {
   const sliders = GROUPS.flatMap((g) => g.params).filter((q) => !['volume', 'room', 'venue', ...TUNING_KEEP].includes(q.id));
-  let seed = 4242, worst = { pk: 0 };
+  let seed = 4242, worst = { pk: 0 }, swing = 0;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   // the keyboard's tuning drawn apart, from its own sequence, so that the other parameters' combinations stay the ones they were
   let tseed = 777;
@@ -541,17 +630,18 @@ test('stability: seeded random combinations of extreme settings at 44.1 and 48 k
     const p1 = pick(), p2 = pick(), ev = [];
     [55, 64, 72, 85, 96].forEach((k, i) => ev.push([0.02 * i, 'on', k, rnd()], [1.2, 'off', k]));
     ev.push([0.5, 'params', p2], [0.6, 'press', 1], [0.8, 'press', 0]);
-    const r = run(p1, ev, 2.4, { fs, wind: p1.wind });
+    const r = run(p1, ev, 2.4, { fs, wind: p1.wind, tap: (e, t) => { if (Math.round(t * fs / 128) % 40 === 0) for (const v of e.voices) for (const st of v.strings) swing = Math.max(swing, e.dominant(st).amp / st.S.D); } });
     let pk = 0;
     for (let i = 0; i < r.L.length; i++) { assert.ok(Number.isFinite(r.L[i] + r.R[i]), `${fs}: NaN with ${JSON.stringify(p1)} → ${JSON.stringify(p2)}`); pk = Math.max(pk, Math.abs(r.L[i]), Math.abs(r.R[i])); }
     if (pk > worst.pk) worst = { pk, p1, p2, fs };
     const note = rms(r.L, Math.round(0.9 * fs), Math.round(1.2 * fs)), t1 = rms(r.L, Math.round(1.6 * fs), Math.round(1.7 * fs)), t2 = rms(r.L, r.L.length - Math.round(0.1 * fs), r.L.length);
     assert.ok(t2 < 1e-3 || t2 < 1.2 * t1 || t2 < 0.1 * note, `${fs}: still growing after release (${t2.toFixed(4)} after ${t1.toFixed(4)}, note ${note.toFixed(4)}) with ${JSON.stringify(p2)}`);
   }
-  assert.ok(worst.pk < 4, `${worst.fs}: peak ${worst.pk.toFixed(2)} with ${JSON.stringify(worst.p1)} → ${JSON.stringify(worst.p2)}`);
-  console.log(`        loudest of 10: ${worst.pk.toFixed(2)}`);
+  assert.ok(swing < 1, `a string swings by ${swing.toFixed(2)} of its diameter`);
+  assert.ok(worst.pk < 10, `${worst.fs}: peak ${worst.pk.toFixed(2)} with ${JSON.stringify(worst.p1)} → ${JSON.stringify(worst.p2)}`);
+  console.log(`        loudest of 10: ${worst.pk.toFixed(2)}, the widest swing ${swing.toFixed(2)} D`);
 });
-test('regression: the top strings in a 12 m/s wind, their shedding up to 0.29 of 44.1 kHz (Ω h 1.2–1.8; at the sample rate the wake’s leapfrog went to NaN): a fixed C7 and E7 (at A = 440 and 466 Hz) shed at f_s (within 0.5 %) with the van der Pol swing 2√r (within 1 %), and C7, C♯7, D7 and E7 alone in an 8 m/s wind with 30 % gusts stay finite, under a peak of 4, their wakes under 3 × that swing', () => {
+test('regression: the top strings in a 12 m/s wind, their shedding up to 0.29 of 44.1 kHz (Ω h 1.1–1.7; at the sample rate the wake’s leapfrog went to NaN): a fixed C7 and E7 (at A = 440 and 466 Hz) shed at f_s (within 0.5 %) with the van der Pol swing 2√r (within 1 %), and C7, C♯7, D7 and E7 alone in an 8 m/s wind with 30 % gusts stay finite, under a peak of 4, their wakes under 3 × that swing', () => {
   for (const [key, pitch] of [[96, 440], [96, 466], [100, 466]]) {
     const fs = 44100, p = P({ wind: 8, pitch }), S = design(key, p), e = new WindHarpEngine(fs, 1, { rigid: true, noise: 0 });
     e.setParams(p); e.Uw = p.wind; e.handle({ type: 'pressure', value: 1, key: null }); // aftertouch: 12 m/s
@@ -560,7 +650,7 @@ test('regression: the top strings in a 12 m/s wind, their shedding up to 0.29 of
     const sh = shedding(e.U, S.D), zc = [];
     for (let i = 1; i < rec.length; i++) if (rec[i - 1] < 0 && rec[i] >= 0) zc.push(i - 1 + rec[i - 1] / (rec[i - 1] - rec[i]));
     const f = ((zc.length - 1) * fs) / (zc[zc.length - 1] - zc[0]), swing = Math.max(...rec.map(Math.abs));
-    assert.ok(Math.abs(e.U - 12) < 1e-3 && sh.Om / fs > 1.19, `${noteName(key)} at ${pitch}: U ${e.U}, Ω h ${(sh.Om / fs).toFixed(3)}`);
+    assert.ok(Math.abs(e.U - 12) < 1e-3 && sh.Om / fs > 1.1, `${noteName(key)} at ${pitch}: U ${e.U}, Ω h ${(sh.Om / fs).toFixed(3)}`);
     assert.ok(rel(f, sh.fs) < 5e-3 && rel(swing, 2) < 0.01, `${noteName(key)} at ${pitch}: ${f.toFixed(1)} Hz vs f_s ${sh.fs.toFixed(1)}, swing ${swing.toFixed(4)}`);
   }
   let worst = { pk: 0, q: 0 };
@@ -602,7 +692,7 @@ test('Slide: a key\'s own gustiness, the same gusts felt as strongly as its slid
   assert.notDeepEqual(run({ gust: 0 }, [[60, 0.2]]), run({ gust: 0 }), 'and not as with none');
   assert.deepEqual(run({ gust: 0 }, [[61, 0.2]]), run({ gust: 0 }), 'another key\'s slide');
 });
-test('Quality: Medium and Low let fewer shut keys ring at once (8, 6) and retire a shut string sooner (about 90 and 70 dB down), never a held or pedalled one; a held string plays exactly as at High', () => {
+test('Quality: Medium and Low let fewer shut keys ring at once (8, 6) and retire a shut string sooner (about 90 and 70 dB down), never a held or pedalled one; a key has 5, 4 or 3 strings, its own (the one that sounds at the reference wind) playing exactly as at High', () => {
   const play = (quality, events, sec) => {
     const e = new WindHarpEngine(FS, 1); e.setQuality(quality); e.setParams(P()); e.Uw = DEFAULTS.wind;
     const n = Math.round(sec * FS), L = new Float64Array(n), bL = new Float32Array(128), bR = new Float32Array(128);
@@ -635,13 +725,15 @@ test('Quality: Medium and Low let fewer shut keys ring at once (8, 6) and retire
     gone[quality] = s;
   }
   assert.ok(gone.medium < 0.8 * gone.high && gone.low < gone.medium, `released C5 retires at ${Object.values(gone).map((x) => x.toFixed(2)).join(', ')} s`);
-  const hi = play('high', [[0, 'on', 72, 0.8]], 1).L, lo = play('low', [[0, 'on', 72, 0.8]], 1).L;
-  for (let i = 0; i < hi.length; i++) if (hi[i] !== lo[i]) throw new Error(`Low differs from High at sample ${i}`);
+  const own = ['high', 'medium', 'low'].map((q) => { const st = play(q, [[0, 'on', 72, 0.8]], 1).e.voices[0].strings; return [st.length, ...st[0].a, ...st[0].q]; });
+  assert.deepEqual(own.map((x) => x[0]), [5, 4, 3]);
+  for (const x of own) assert.deepEqual(x.slice(1), own[0].slice(1), 'the key’s own string');
   console.log(`        keys left: ${res.join(', ')}; released C5 gone at ${Object.values(gone).map((x) => x.toFixed(1)).join(' / ')} s`);
 });
-test('CPU: ten sounding keys across the compass (15 strings in their courses), locked at the reference wind, at 48 kHz in under 30 % of one core', () => {
+test('CPU: ten sounding keys across the compass (50 strings in their courses) at 48 kHz in under 30 % of one core, at the reference wind and at 7 m/s', () => {
+  for (const wind of [U_REF, 7]) {
   const e = new WindHarpEngine(FS);
-  e.setParams(P());
+  e.setParams(P({ wind })); e.Uw = wind;
   for (const k of [55, 59, 62, 67, 71, 74, 79, 83, 86, 91]) e.noteOn(k, 0.8);
   const L = new Float32Array(128), R = new Float32Array(128);
   for (let s = 0; s < 0.5 * FS; s += 128) e.process(L, R, 128);
@@ -650,7 +742,8 @@ test('CPU: ten sounding keys across the compass (15 strings in their courses), l
   const load = (performance.now() - t0) / (sec * 1000);
   assert.ok(load < 0.3, `${(100 * load).toFixed(1)} % of real time`);
   const strings = e.voices.reduce((n, v) => n + v.strings.length, 0);
-  console.log(`        (${(100 * load).toFixed(1)} % of real time for 10 keys, ${strings} strings)`);
+  console.log(`        (${(100 * load).toFixed(1)} % of real time for 10 keys, ${strings} strings, ${e.voices.reduce((n, v) => n + v.strings.filter((st) => st.up).length, 0)} of their wakes worked out, at ${wind} m/s)`);
+  }
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
