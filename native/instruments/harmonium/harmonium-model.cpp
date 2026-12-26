@@ -114,8 +114,8 @@ Area areaAt(const AreaTable &T, double y) { // linear interpolation
 
 // ---------------------------------------------------------------------------
 // One reed, made for a sounding frequency under the knobs.
-struct DesignRules { double setExp, setLen, deltaExp, plate0, plate1, throat, cellRatio, inlet, zeta2, cd; };
-constexpr DesignRules DESIGN{0.2, 0.8, 1, 0.6e-3, 0.03, 0.4, 3, 6, 2, 2};
+struct DesignRules { double setExp, setLen, setTop, deltaExp, plate0, plate1, throat, cell, cellExp, inlet, inletTop, zeta2, cd, qExp; };
+constexpr DesignRules DESIGN{0.2, 0.8, -0.3, 1, 0.6e-3, 0.03, 0.4, 7, -1.0 / 3, 3, 6, 2, 2, 0.5};
 
 // The reed's two modes for a natural frequency fNat (no air).
 struct Tongue { double h, b, mu; std::array<double, 2> lam; double L, m0, M; std::array<Mode, 2> modes; double sag; };
@@ -136,27 +136,33 @@ static Tongue tongue(double fNat, double q) {
   t.sag = 0 + t.modes[0].S / t.modes[0].k + t.modes[1].S / t.modes[1].k; // static tip deflection per pascal
   return t;
 }
-static const Tongue &ref() { static const Tongue t = tongue(F_REF, 500); return t; } // the C4 reed: the knobs are set at C4
+static const Tongue &ref() { static const Tongue t = tongue(F_REF, 170); return t; } // the C4 reed: the knobs are set at C4
 
 // One reed, voiced. The voicer's rules (all scaled from C4, where the knobs are set):
 //  - the set y0 grows with the reed's length and a little with how far the wind bends it,
 //    ∝ L^0.8 (deflection at P_NOM)^0.2, so the soft bass reeds stand well clear of their slots
-//    and the stiff treble ones close to them;
+//    and the stiff treble ones close to them; above F♯4 it is closer still, by 2^−0.3 an octave,
+//    so the treble speaks promptly and doesn't outshout the middle;
 //  - the clearance δ ∝ length; the plate is e = 0.6 mm + 0.03 L thick;
 //  - the throat's air mass is sized against the jet's resistance at the working point:
 //    ω M_a = 0.4 u* R_j, where u* is the inertance that drives a blown-closed reed hardest well
 //    above threshold (the voicer gives up some of that drive for a lower threshold); the Air
 //    mass knob multiplies it;
-//  - the cell's volume puts its Helmholtz resonance with the throat 3× above the reed (× the
-//    Cell knob's 1/√ ratio), and the pallet opens 6× the reed's working gap.
+//  - the cell between the reed and the pallet is small in the bass and large in the treble for its
+//    reed: with the throat it resonates at 7× the reed's frequency at C4, ∝ f^(2/3) across the keys
+//    (0.7 kHz at C2, 1.8 at C4, 7.4 at C7); the Cell knob multiplies its volume;
+//  - the pallet opens 3× the reed's working gap up to C5, then widens against it to 6× at C7: the
+//    pallets are of much the same size, the treble's gaps are not;
+//  - the tongue's Q, 170 at C4 (the Q knob), grows as √f.
 void reedDesign(double fNat, const Voicing &P, ReedModel &d) {
-  const Tongue t = tongue(fNat, P.q), &REF = ref();
+  const double oct = std::log2(fNat / F_REF);
+  const Tongue t = tongue(fNat, P.q * std::pow(2.0, DESIGN.qExp * oct)), &REF = ref();
   const double h = t.h, b = t.b, L = t.L;
   const auto &modes = t.modes;
   const double lr = L / REF.L;
   const double e = DESIGN.plate0 + DESIGN.plate1 * L;
   const double delta = P.clearance * 1e-6 * std::pow(lr, DESIGN.deltaExp);
-  const double y0 = P.set * 1e-3 * std::pow(t.sag / REF.sag, DESIGN.setExp) * std::pow(lr, DESIGN.setLen);
+  const double y0 = P.set * 1e-3 * std::pow(t.sag / REF.sag, DESIGN.setExp) * std::pow(lr, DESIGN.setLen) * std::pow(2.0, DESIGN.setTop * std::max(0.0, oct - 0.5));
   const Geo geo{L, b, h, e, delta, t.lam, t.mu, y0};
   const double perim = 2 * L * modes[0].I1 + b; // dA/dy above the plate
   // the working point: deflected by P_NOM, the jet at √(2 P_NOM/ρ)
@@ -164,9 +170,9 @@ void reedDesign(double fNat, const Voicing &P, ReedModel &d) {
   const double Rj = (AIR.rho * xNom) / (CD * Anom);
   const double eps = (modes[0].om * modes[0].S) / (CD * xNom * perim), uOpt = std::sqrt(1 + eps * eps) - eps;
   const double Ma = (DESIGN.throat * P.throat * uOpt * Rj) / modes[0].om;
-  const double omCell = (TAU * DESIGN.cellRatio * fNat) / std::sqrt(P.cell);
+  const double omCell = (TAU * DESIGN.cell * std::pow(2.0, DESIGN.cellExp * oct) * fNat) / std::sqrt(P.cell * P.throat); // the volume is the Cell knob's alone
   const double C = 1 / (Ma * omCell * omCell), V = C * AIR.rho * AIR.c * AIR.c;
-  const double Ain = DESIGN.inlet * Anom;
+  const double Ain = (DESIGN.inlet + (DESIGN.inletTop - DESIGN.inlet) * clamp((oct - 1) / 2, 0, 1)) * Anom;
   const double ca = CD * Ain, K = (0.5 * AIR.rho) / (ca * ca); // orifice: Δp = K U|U|
   // the air's form drag on the swinging tongue: on mode 1, −D|ẏ|ẏ
   const double drag = 0.5 * AIR.rho * DESIGN.cd * b * L * modes[0].I3;
@@ -189,7 +195,7 @@ void reedModel(double fSound, const Voicing &P, ReedModel &d, bool tuned) {
 }
 
 // ---------------------------------------------------------------------------
-// The steady state at wind pressure Pw (no motion).
+// The steady state at wind pressure Pw (no motion), p_d beyond the pallet.
 Equilibrium equilibrium(const ReedModel &R, double Pw, double pd) {
   Area a{0, 0};
   double dp = Pw, x = 0, y = 0, U = 0;
@@ -203,7 +209,7 @@ Equilibrium equilibrium(const ReedModel &R, double Pw, double pd) {
     if (std::fabs(next - dp) < 1e-10 * Pw) { dp = next; break; }
     dp += 0.7 * (next - dp);
   }
-  return {y, x, U, dp, Pw - R.K * U * U, a.A, a.dA};
+  return {y, x, U, dp, pd + R.K * U * U, a.A, a.dA};
 }
 
 // ---------------------------------------------------------------------------
@@ -224,12 +230,12 @@ struct Operator {
   }
   Cx operator()(Cx s) const {
     const Cx rj{Rj + Mj * s.re, Mj * s.im}; // the jet: its resistance and its air's mass
-    const Cx zin{R.Ma * s.re + Rin, R.Ma * s.im};
-    Cx zt = cdiv(zin, cadd({1, 0}, cmul({R.C * s.re, R.C * s.im}, zin)));
+    Cx zin{R.Ma * s.re + Rin, R.Ma * s.im}; // out of the cell: the throat, and the cassotto it opens into
     if (cass) {
       const Cx zn{cass->M * s.re + cass->R, cass->M * s.im};
-      zt = cadd(zt, cdiv(zn, cadd({1, 0}, cmul({cass->C * s.re, cass->C * s.im}, zn))));
+      zin = cadd(zin, cdiv(zn, cadd({1, 0}, cmul({cass->C * s.re, cass->C * s.im}, zn))));
     }
+    const Cx zt = cdiv(zin, cadd({1, 0}, cmul({R.C * s.re, R.C * s.im}, zin)));
     const Cx zeff = cdiv(cmul(zt, rj), cadd(zt, rj));
     Cx ds[2];
     for (int n = 0; n < 2; n++) { const Mode &md = R.modes[n]; ds[n] = cadd(cmul(s, s), {2 * md.zeta * md.om * s.re + md.om * md.om, 2 * md.zeta * md.om * s.im}); }
@@ -307,7 +313,7 @@ Cassotto cassotto(double f) {
 }
 
 double palletOpen(double vel) { const double u = 1 - clamp(vel, 0, 1); return 0.003 + 0.027 * (u * u); }
-double palletClose(double rel) { return rel < 0 ? 0.008 : 0.003 + 0.012 * (1 - clamp(rel, 0, 1)); }
+double palletClose(double rel) { return rel < 0 ? 0.02 : 0.008 + 0.027 * (1 - clamp(rel, 0, 1)); }
 double percussionSpeed(double vel) { return 0.6 * clamp(vel, 0.05, 1); }
 
 } // namespace forte::harmonium
