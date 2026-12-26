@@ -101,6 +101,8 @@ class PianoEngine : public Engine {
     double *gw = nullptr, *eps = nullptr, *us = nullptr;
     double kcGain = 0, Tt = 0, dT[3] = {0, 0, 0};
     int nu = 1, run[4][4] = {};
+    bool side = false; // its segment e1 … e2 is a round string's sideways motion (VoiceData::side)
+    bool sideways(int i) const { return side && i >= e1 && i < e2; }
     bool stretched = false; // still stretched enough to matter (the strike sets it; the decay clears it)
     // longitudinal modes (forte/longitudinal.h): the force along the string at the bridge
     Longitudinal lon;
@@ -160,11 +162,15 @@ class PianoEngine : public Engine {
   bool overBudget = false;
   // Quality (forte/engine.h): Medium and Low strike a voice with fewer modes (none above fTop()
   // but a family's first eight, which carry the treble's tone and its blow; none beyond the
-  // nTop()-th, the faint top of the bass), give it a smaller share of the budget, let a fading
-  // voice go sooner, and give each sympathetic string fewer partials (Medium) or none (Low)
+  // nTop()-th, the faint top of the bass; a round string's sideways motion only its lowest
+  // sideTop()), give it a smaller share of the budget, let a fading voice go sooner, and give each
+  // sympathetic string fewer partials (Medium) or none (Low)
   double fTop() const { return pick<double>(INFINITY, 7000, 5000); }
   int nTop() const { return pick(1 << 30, 80, 56); }
-  bool keeps(const VoiceData &d, int j) const { return d.idx[j] < nTop() && (d.freq[j] < fTop() || d.idx[j] < 8); }
+  int sideTop() const { return pick(SIDE_PARTIALS, 8, 4); }
+  bool keeps(const VoiceData &d, int j) const {
+    return d.idx[j] < nTop() && (d.freq[j] < fTop() || d.idx[j] < 8) && !(d.side && d.famId[j] == 1 && d.idx[j] >= sideTop());
+  }
   int kept(const VoiceData &d) const;
   Voice *last = nullptr;  // the voice the latest noteOn struck
   // the sympathetic strings: a group per key (the tests read it)

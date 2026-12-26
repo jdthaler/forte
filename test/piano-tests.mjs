@@ -192,8 +192,9 @@ test('C4 strike: finite, plausible contact time, in tune', () => {
   // two unison strings tuned ±0.4 ¢: the heard pitch lies between them
   const c2 = cents(peakFreqNear(r.L.subarray(4800, 4800 + 32768), keyFreq(60)), keyFreq(60));
   assert.ok(Math.abs(c2) < 0.4, `${c2} ¢`);
-  // one string: the engine reproduces the model's tuning to a few hundredths of a cent
-  const one = render(60, P({ unisons: 1, kc: false }), 1.5);
+  // one string, its sideways swing tuned with the other (a cent apart, it leans on the peak by a
+  // tenth of a cent): the engine reproduces the model's tuning to a few hundredths of a cent
+  const one = render(60, P({ unisons: 1, kc: false, polDetune: 0 }), 1.5);
   const c1 = cents(peakFreqNear(one.L.subarray(4800, 4800 + 32768), keyFreq(60)), keyFreq(60));
   assert.ok(Math.abs(c1) < 0.05, `${c1} ¢`);
   console.log(`        peak ${pk.toFixed(3)}, contact ${r.contactMs.toFixed(2)} ms, Fmax ${r.v.Fmax.toFixed(1)} N, modes ${r.vd.n}; pitch ${c2.toFixed(3)} ¢ (one string ${c1.toFixed(3)} ¢)`);
@@ -201,7 +202,7 @@ test('C4 strike: finite, plausible contact time, in tune', () => {
 
 test('the keyboard’s tuning: at A = 415 Hz C4 sounds 415/440 of its pitch; in ¼-comma meantone E4 lies −3.42 ¢ and C4 +10.26 ¢ from equal temperament', () => {
   // one string, no tension modulation: the engine's pitch is the model's to a few hundredths of a cent
-  const one = { unisons: 1, kc: false };
+  const one = { unisons: 1, kc: false, polDetune: 0 };
   const at = (key, o, f) => peakFreqNear(render(key, P({ ...one, ...o }), 1.5).L.subarray(4800, 4800 + 32768), f);
   const c415 = cents(at(60, { pitch: 415 }, keyFreq(60) * 415 / 440), keyFreq(60) * 415 / 440);
   assert.ok(Math.abs(c415) < 0.05, `A = 415 Hz: C4 ${c415} ¢ from 415/440 of its pitch`);
@@ -215,8 +216,9 @@ test('the keyboard’s tuning: at A = 415 Hz C4 sounds 415/440 of its pitch; in 
 });
 
 test('bridge losses: measured decay of partials n = 1…30 is G(T + EIk²)/L', () => {
-  // one string, internal losses off, linear: every partial decays only into the bridge
-  const p = P({ unisons: 1, lossLow: 1e-6, lossHigh: 1e-6, bridge: 2, kc: false });
+  // one string, its own losses off, linear, struck on a flat face (which swings one way only: a round
+  // string's sideways swing decays more slowly): every partial decays only into the bridge
+  const p = P({ shape: 'ribbon', aspect: 2, unisons: 1, lossLow: 1e-6, lossHigh: 1e-6, bridge: 2, kc: false });
   const r = render(60, p, 2.6);
   const E = MATERIALS.steel.E, I = r.m.sec.I1, W = Math.round(0.2 * FS), t1 = Math.round(0.3 * FS), t2 = Math.round(2.3 * FS);
   const rows = [];
@@ -228,6 +230,86 @@ test('bridge losses: measured decay of partials n = 1…30 is G(T + EIk²)/L', (
     rows.push(`n=${n} ${(100 * (sigma / expect - 1)).toFixed(2)} %`);
   }
   console.log(`        σ measured vs closed form: ${rows.join(', ')}`);
+});
+
+// The fundamental's level (dB re its first) after `at` seconds, through a Hann window of w s
+const envelope = (x, f, at, w = 0.25) => { const l = at.map((t) => 10 * Math.log10(goertzel(x, f, Math.round((t + 0.02) * FS), Math.round((t + 0.02 + w) * FS)))); return l.map((v) => v - l[0]); };
+
+test('one string falls in two stages, as Weinreich’s single E♭4 string did (Five Lectures on the Acoustics of the Piano, 1990, Figs. 1 and 2)', () => {
+  // read off his Fig. 1, the fundamental's sound level from the strike on: 7.6 dB/s, then 1.9
+  const at = [0, 1, 2, 3, 4, 5, 6, 8, 10], fig1 = [0, -7.5, -15, -21.7, -25.9, -28.7, -30.3, -34.4, -37.7];
+  const one = (o = {}) => envelope(render(63, P({ unisons: 1, ...o }), 10.4).L, keyFreq(63), at);
+  const got = one();
+  got.forEach((v, i) => assert.ok(Math.abs(v - fig1[i]) < 3.5, `after ${at[i]} s: ${v.toFixed(1)} dB, measured ${fig1[i]}`));
+  const prompt = -got[1], tail = (got[6] - got[8]) / 4;
+  assert.ok(prompt > 7 && prompt < 9 && tail < prompt / 3, `prompt ${prompt.toFixed(1)} dB/s, tail ${tail.toFixed(1)}`);
+  // the tail, run back to the strike, starts 19 dB (Fig. 1) or 22 (Fig. 2) under the attack
+  const start = got[6] + 6 * tail;
+  assert.ok(start > -24 && start < -16, `the tail from ${start.toFixed(1)} dB`);
+  // what makes it is the sideways swing: let the bridge take that as fast, and the string falls straight
+  const same = one({ bridgeH: 1 });
+  assert.ok(same[6] < got[6] - 10, `with the bridge giving sideways as well: ${same[6].toFixed(1)} dB after 6 s`);
+  // a flat ribbon's other way of swinging is far off in pitch: its string falls in one straight line
+  const flat = one({ shape: 'ribbon', aspect: 12 });
+  assert.ok(Math.abs((flat[5] - flat[3]) / 2 - (flat[3] - flat[1]) / 2) < 0.3 && flat[5] < got[5] - 10, `ribbon: ${flat.map((v) => v.toFixed(1)).join(' ')}`);
+  console.log(`        E♭4: ${got.map((v) => v.toFixed(1)).join(' ')} dB after ${at.join(' ')} s; measured ${fig1.join(' ')}; ribbon ${flat[5].toFixed(1)} after 5 s`);
+});
+
+test('one string’s two ways of swinging, coupled at the bridge: the engine follows the amplitude equations', () => {
+  // Weinreich's: a = (up and down, sideways), ȧ = (iΩ − σ)a − g[(e·a)e + h(s·a)s], e = (1, tan λ), s = (0, 1), the
+  // blow along (cos λ, −sin λ), λ = 0.27 (piano-model.h LEAN); the vertical channel hears e·a
+  const lean = 0.27, tan = Math.tan(lean);
+  for (const [key, n, o] of [[60, 1, {}], [60, 3, { bridge: 3, bridgeH: 0.3, polDetune: 2 }], [40, 2, { polDetune: -1.5 }]]) {
+    const p = P({ unisons: 1, kc: false, longi: 0, sympathy: 0, gainH: 0, ...o }), r = render(key, p, 4.4), m = r.m, B = (m.info.B1 * n * n);
+    const g = (BRIDGE_G * p.bridge * m.T * (1 + B)) / m.L, w = 2 * Math.PI * r.vd.freq[n - 1], dw = w * (2 ** (p.polDetune / 1200) - 1), s = r.vd.sigma[n - 1];
+    let a = [Math.cos(lean), 0, -Math.sin(lean), 0]; // Re, Im of each
+    const rate = ([x, xi, y, yi]) => { const e = x + tan * y, ei = xi + tan * yi, h = g * p.bridgeH; return [-s * x - g * e, -s * xi - g * ei, -s * y - g * tan * e - h * y - dw * yi, -s * yi - g * tan * ei - h * yi + dw * y]; };
+    const at = [0, 0.5, 1, 1.5, 2, 3, 4], dt = 1e-3, W = 0.25, theory = [];
+    // the same Hann window over the envelope as over the sound (its middle at W/2)
+    const env = [];
+    for (let i = 0; i < 4.4 / dt; i++) {
+      env.push([a[0] + tan * a[2], a[1] + tan * a[3]]);
+      const k1 = rate(a), k2 = rate(a.map((v, j) => v + dt / 2 * k1[j]));
+      a = a.map((v, j) => v + dt * k2[j]);
+    }
+    for (const t of at) { let re = 0, im = 0; const i0 = Math.round((t + 0.02) / dt), N = Math.round(W / dt); for (let i = 0; i < N; i++) { const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N); re += h * env[i0 + i][0]; im += h * env[i0 + i][1]; } theory.push(10 * Math.log10(re * re + im * im)); }
+    const got = envelope(r.L, w / (2 * Math.PI), at, W), want = theory.map((v) => v - theory[0]);
+    // within 0.3 % of the attack (half a decibel at −25 dB; more in the dips where the two cancel)
+    got.forEach((v, i) => assert.ok(Math.abs(10 ** (v / 20) - 10 ** (want[i] / 20)) < 0.003, `key ${key} partial ${n} after ${at[i]} s: ${v.toFixed(2)} dB, theory ${want[i].toFixed(2)}`));
+  }
+});
+
+test('a string’s own losses: air (Stokes), and its material’s in tension and in bending; nylon’s and steel’s as measured (Woodhouse et al. 2012, Table I)', () => {
+  // a bridge that gives a hundredth as much, one string: each partial's measured decay against the textbook's.
+  // Stokes's drag on a cylinder (Fletcher & Rossing, The Physics of Musical Instruments, §2.13):
+  // F = 2π²ρ f r² v (√2/M + 1/2M²), M = (r/2)√(2πf/ν), and σ = F/v ÷ 2μ; the loss factor of a stiff
+  // string is Woodhouse's eq. (4), [Tη_F + EIη_B k²]/(T + EIk²), and σ = ωη/2
+  const rho = 1.2, nu = 1.5e-5, rows = [];
+  const own = (m, mat, n, f, etaF, etaB) => {
+    const k = (n * Math.PI) / m.L, EI = mat.E * m.sec.I1, rad = m.sec.w / 2, M = (rad / 2) * Math.sqrt((2 * Math.PI * f) / nu);
+    const air = (2 * Math.PI ** 2 * rho * f * rad * rad * (Math.SQRT2 / M + 1 / (2 * M * M))) / (2 * m.info.mu);
+    return air + (Math.PI * f * (m.T * etaF + EI * etaB * k * k)) / (m.T + EI * k * k);
+  };
+  for (const [name, o, mat, etaF, etaB] of [['steel', {}, MATERIALS.steel, 8e-5, 4.5e-4], ['nylon', { material: 'nylon', gauge: 2.4 }, MATERIALS.nylon, 31e-5, 2.1e-2]]) {
+    const r = render(60, P({ unisons: 1, bridge: 0.01, kc: false, longi: 0, polDetune: 0, ...o }), 0.9);
+    for (const n of [1, 5, 12]) {
+      const f = r.vd.freq[n - 1], W = Math.round(0.2 * FS), t1 = Math.round(0.05 * FS), t2 = Math.round((n === 12 && name === 'nylon' ? 0.25 : 0.65) * FS);
+      const sigma = Math.log(goertzel(r.L, f, t1, t1 + W) / goertzel(r.L, f, t2, t2 + W)) / (2 * (t2 - t1) / FS), kk = (n * Math.PI) / r.m.L;
+      const want = own(r.m, mat, n, f, etaF, etaB) + (0.01 * BRIDGE_G * (r.m.T + mat.E * r.m.sec.I1 * kk * kk)) / r.m.L; // and the bridge's hundredth
+      assert.ok(rel(sigma, want) < 0.03, `${name} partial ${n}: σ ${sigma.toFixed(3)}, textbook ${want.toFixed(3)}`);
+      rows.push(`${name} ${n}: ${sigma.toFixed(2)}`);
+    }
+  }
+  // two E♭4 strings swinging against each other hardly move the bridge: Weinreich's fell at 1.6 dB/s
+  // at first and 1.2 later (his Fig. 4), what the string loses by itself
+  const eb = voiceData(63, P()).sigma[0] * 20 * Math.log10(Math.E);
+  assert.ok(eb > 1.1 && eb < 1.7, `E♭4 by itself: ${eb.toFixed(2)} dB/s`);
+  // a wound string's winding rubs: C2 loses more by itself than C3, whose air drag is the larger
+  assert.ok(voiceData(36, P()).sigma[0] > 1.5 * voiceData(48, P()).sigma[0]);
+  // a flat ribbon, broad across the air, dies faster than wire; on edge it slips through it
+  const s0 = (o) => voiceData(60, P(o)).sigma[0], flat = s0({ shape: 'ribbon', aspect: 12, lossHigh: 0.1 }), edge = s0({ shape: 'ribbon', aspect: 12, roll: 90, lossHigh: 0.1 });
+  assert.ok(flat > 2 * s0({ lossHigh: 0.1 }) && edge < 0.6 * flat, `ribbon ${flat.toFixed(3)}, on edge ${edge.toFixed(3)} s⁻¹`);
+  console.log(`        σ (s⁻¹) by partial: ${rows.join(', ')}; E♭4 by itself ${eb.toFixed(2)} dB/s`);
 });
 
 test('tension modulation: a hard blow starts sharp and glides down; a soft one barely moves', () => {
@@ -391,8 +473,9 @@ test('sympathetic strings: an undamped key rings along where its partials meet t
   console.log(`        (C3 struck: held C4's group ${(c4.E(60) / cs4.E(61)).toFixed(0)} × held C♯4's; C3 held: its own group ${(own.E(48) / pair.E(60)).toExponential(1)} × C4's; ${ped.running} partials ring with the pedal down)`);
 });
 
-test('Quality: Medium and Low strike voices with fewer modes (none above 7 and 5 kHz but a family\'s first 8, none past the 80th and 56th), hold a smaller budget, give the sympathetic strings 3 partials and none; a note keeps its pitch and level', () => {
+test('Quality: Medium and Low strike voices with fewer modes (none above 7 and 5 kHz but a family\'s first 8, none past the 80th and 56th, their sideways swing 8 and 4 partials), hold a smaller budget, give the sympathetic strings 3 partials and none; a note keeps its pitch and level', () => {
   const p = P(), fTop = { high: Infinity, medium: 7000, low: 5000 }, nTop = { high: Infinity, medium: 80, low: 56 };
+  const sideTop = { high: 16, medium: 8, low: 4 }; // a round string's sideways swing: its lowest partials
   const data = new Map();
   for (let k = 21; k <= 108; k++) data.set(k, keyModel(k, p, FS));
   const bl = 128, L = new Float32Array(bl), R = new Float32Array(bl);
@@ -418,7 +501,7 @@ test('Quality: Medium and Low strike voices with fewer modes (none above 7 and 5
     for (const v of e.voices) {
       const d = data.get(v.key).data;
       let want = 0;
-      for (let j = 0; j < d.n; j++) if (d.idx[j] < nTop[q] && (d.freq[j] < fTop[q] || d.idx[j] < 8)) want++;
+      for (let j = 0; j < d.n; j++) if (d.idx[j] < nTop[q] && (d.freq[j] < fTop[q] || d.idx[j] < 8) && (d.famId[j] !== 1 || d.idx[j] < sideTop[q])) want++;
       assert.equal(v.N, want, `${q}: key ${v.key} runs ${v.N} modes`);
       if (!v.killing) modes += v.N;
     }
