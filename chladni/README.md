@@ -285,7 +285,7 @@ tools/render-chladni.mjs                  node tools/render-chladni.mjs → exam
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims how many
+The Quality setting (behind CPU and Latency in the top bar) trims how many
 modes a plate plays and how many plates sound at once: 64 modes a plate at
 High, 24 at Medium and 12 at Low (always at least five beyond the figure's),
 and 88, 24 and 12 plates at once (past that, the quietest unbowed plate is

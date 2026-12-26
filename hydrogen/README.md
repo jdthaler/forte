@@ -430,7 +430,7 @@ tools/render-hydrogen.mjs                 node tools/render-hydrogen.mjs → exa
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what plays
+The Quality setting (behind CPU and Latency in the top bar) trims what plays
 at once: 16 lamps at Medium and 8 at Low, against 32 at High (past them the
 oldest goes out), and the lines each lamp plays, its strongest 40 at Medium
 and 16 at Low against 96 at High. Through the visible window a lamp plays

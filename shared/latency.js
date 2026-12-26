@@ -7,8 +7,9 @@
 // the host's buffer sets the delay and the host shows it: the page reports none, and shows none.
 //
 //   latencyOf(ctx)    { ms, device }: the delay in whole ms, and whether the device's share is in it
-//   showLatency(ctx)  the readout (#latency) after the CPU readout (#cpu), made the first
-//                     time; its digits keep the room three take (data-widest, shared/layout.css)
+//   latencyReadout()  the readout (#latency) after the CPU readout (#cpu), a dash until the audio
+//                     plays; its digits keep the room three take (data-widest, shared/layout.css)
+//   showLatency(ctx)  what it says once it does
 //   readoutText(el, label, widest, unit)  a header readout's spans (the CPU's too: quality.js)
 
 export const LATE_MS = 80; // more than everything but Bluetooth adds up to: a page warns once (layout.js)
@@ -41,19 +42,25 @@ export function readoutText(el, label, widest, unit) {
   return num;
 }
 
+export function latencyReadout() {
+  let el = document.getElementById('latency');
+  if (el) return el;
+  const by = document.querySelector('#cpu');
+  if (!by) return null;
+  el = document.createElement('span');
+  el.id = 'latency';
+  el.className = 'pill';
+  readoutText(el, 'Latency', '999', 'ms').textContent = '–';
+  by.after(el);
+  return el;
+}
+
 export function showLatency(ctx) {
   const { ms, device } = latencyOf(ctx);
   if (!ms || typeof document === 'undefined') return null; // nothing reported: a plugin's window
-  let el = document.getElementById('latency');
-  if (!el) {
-    const by = document.querySelector('#cpu');
-    if (!by) return null;
-    el = document.createElement('span');
-    el.id = 'latency';
-    el.className = 'pill';
-    readoutText(el, device ? 'Latency' : 'Latency ≥', '999', 'ms');
-    by.after(el);
-  }
+  const el = latencyReadout();
+  if (!el) return null;
+  if (!device) el.querySelector('.forte-label').textContent = 'Latency ≥';
   const num = el.querySelector('.forte-num');
   if (num.textContent !== String(ms)) num.textContent = ms;
   el.title = latencyHint(ctx);

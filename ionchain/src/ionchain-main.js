@@ -156,8 +156,12 @@ animate((t) => {
   ctx.lineWidth = Math.max(2, P.waist * c.spacing * k * 2);
   ctx.beginPath(); ctx.moveTo(X(zb - L * Math.cos(th)), Y(xb - L * Math.sin(th))); ctx.lineTo(X(zb + L * Math.cos(th)), Y(xb + L * Math.sin(th))); ctx.stroke();
   ctx.lineWidth = 1;
-  const arm = 0.36 * h;
-  crystalHands.handle({ x: X(zb) + arm * Math.cos(th), y: Y(xb) - arm * Math.sin(th), params: ['angle'], set: (x, y) => ({ angle: (Math.atan2(Y(xb) - y, x - X(zb)) * 180) / Math.PI }) });
+  // (the ring that sets the angle: out along the pulse, as far as the picture has room for, which in a
+  // narrow and tall one is less than its height would give; on the pulse's near side where the beam is at the edge)
+  const EDGE = 12, way = X(zb) > w - EDGE - 50 ? -1 : 1, ux = way * Math.cos(th), uy = -way * Math.sin(th);
+  const toEdge = (p, u, size) => (Math.abs(u) < 1e-6 ? Infinity : ((u > 0 ? size - EDGE : EDGE) - p) / u);
+  const arm = Math.min(0.36 * h, toEdge(X(zb), ux, w), toEdge(Y(xb), uy, h));
+  crystalHands.handle({ x: X(zb) + arm * ux, y: Y(xb) + arm * uy, params: ['angle'], set: (x, y) => ({ angle: (Math.atan2(way * (Y(xb) - y), way * (x - X(zb))) * 180) / Math.PI }) });
   if (zEnd > 0) crystalHands.handle({ x: X(zb), y: Y(xb), params: ['beam'], cursor: 'ew-resize', set: (x) => ({ beam: (x - w / 2) / k / zEnd }) });
   // the ions, where the slowed motion has them now, and faintly the track each is swinging over
   const zs = st?.z ?? [], xs = st?.x ?? [];
