@@ -57,7 +57,7 @@ function reedOf(a) {
 
 // The test hooks on a reed: its state in place (getters and setters into the engine's memory), its
 // model, its pitch, and setting it at a steady state.
-const S = { q1: 0, v1: 1, q2: 2, v2: 3, Uin: 4, pc: 6, x: 8, dp: 10, Ug: 11, W: 12, A: 13, ym: 15, lastX: 18, nx: 20, ampEnv: 21 };
+const S = { q1: 0, v1: 1, q2: 2, v2: 3, Uout: 4, pc: 6, x: 8, dp: 10, Ug: 11, W: 12, A: 13, ym: 16, lastX: 19, nx: 21, ampEnv: 22 };
 class ReedHook {
   constructor(p) { this.p = p; }
   get st() { const x = Base.exports; return new Float64Array(x.memory.buffer, x.harmonium_reed_state(this.p), 24); }

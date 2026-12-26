@@ -51,7 +51,7 @@ TEST("harmonium: the tongue's frequency equation gives 1.8751 and 4.6941 bare, 1
   CHECK_NEAR(modeShape(r1[0], 1), 1, 1e-12);
 }
 
-TEST("harmonium: every reed is cut to its natural frequency, the tuning table read at its semitones, the C4 threshold near 38 Pa") {
+TEST("harmonium: every reed is cut to its natural frequency, the tuning table read at its semitones, the C4 threshold near 84 Pa") {
   const Voicing v;
   auto R = std::make_unique<ReedModel>();
   for (int m = 24; m <= 108; m += 6) {
@@ -62,7 +62,7 @@ TEST("harmonium: every reed is cut to its natural frequency, the tuning table re
   reedModel(keyFreq(60), v, *R);
   CHECK_NEAR(R->fSound / R->fNat, R->tune, 1e-12);
   const auto t = threshold(*R);
-  CHECK(t && t->P > 30 && t->P < 46);
+  CHECK(t && t->P > 78 && t->P < 90);
   // no air mass in the throat: no drive
   Voicing thin = v;
   thin.throat = 0.01;

@@ -24,9 +24,9 @@ export const INSTRUMENT = {
     'Magic Flute glockenspiel: hard hammers, A = 430',
     'Toy piano: little metal bars, wooden hammers',
     'No resonators: the bars alone',
-    'Boxes pressed close: bar and box trade energy',
+    'Boxes pressed close: louder, and sooner gone',
     'Struck on the node: the fundamental drops out',
-    'The twist alone: play an octave, hear a fifth',
+    'The twist alone: play an octave, hear a minor sixth',
   ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108

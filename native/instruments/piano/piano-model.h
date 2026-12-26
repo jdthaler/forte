@@ -23,9 +23,18 @@ constexpr double PI = std::numbers::pi;
 constexpr int KEY_LO = 21, KEY_HI = 108; // A0–C8
 constexpr int NMAX_MODES = 140;          // at most this many partials per family (CPU)
 constexpr double BRIDGE_G = 6e-4;        // s/kg, ~ piano soundboard mobility at the bridge
+// One string's two ways of swinging (buildVoiceData): how far from the vertical the hammer's blow and
+// the bridge's give lean (rad; fitted to Weinreich's one string, whose tail starts 19 to 22 dB under
+// the attack), and how many partials swing sideways too (above them the string's own loss leaves no tail)
+constexpr double LEAN = 0.27;
+constexpr int SIDE_PARTIALS = 16;
+constexpr double AIR_ETA = 1.8e-5, AIR_RHO = 1.2; // air's viscosity (Pa·s) and density
+constexpr double WINDING = 0.25;  // s⁻¹: the rubbing of a wound string's winding
+constexpr double WRAP_RHO = 7000; // kg/m³: round copper wire in turns, π/4 of copper's
 constexpr int MAX_N = 3 * (NMAX_MODES + 4) * 3; // the most modes a voice can have: 3 families × 3 unisons
 
-struct Material { const char *name; double E, G, rho, strength; };
+// etaT, etaB: loss factors of the string's tension and of its bending
+struct Material { const char *name; double E, G, rho, strength, etaT, etaB; };
 extern const Material MATERIALS[6]; // in the descriptor's order (material_::steel …)
 
 // A section of core area A: its second moments, torsion constant, polar moment, half-width (where
@@ -103,13 +112,14 @@ struct VoiceData {
   double outV = 0, outH = 0;
   bool hasDamper = true;
   double T = 0, kc = 0, fL = 0;
+  bool side = false; // family 1 is a round string's sideways motion, started by the blow's lean alone
 };
 VoiceData buildVoiceData(const KeyModel &model, const double *P, uint64_t version = 0);
 
 // A key's voice data as numbers (what the page sends with a note to the WebAssembly engine):
-// version, key, n, unisons, hammer mass, K, p, alpha, outV, outH, hasDamper, T, kc, fL, then
+// version, key, n, unisons, hammer mass, K, p, alpha, outV, outH, hasDamper, T, kc, fL, side, then
 // freq, sigma, w, cv, ch, ct, g, famId, uni, idx (n each).
-constexpr int PACK_HEAD = 14, PACK_ARRAYS = 10;
+constexpr int PACK_HEAD = 15, PACK_ARRAYS = 10;
 int packVoiceData(const VoiceData &d, double *out);  // returns PACK_HEAD + PACK_ARRAYS n
 bool unpackVoiceData(const double *in, int count, VoiceData &d);
 

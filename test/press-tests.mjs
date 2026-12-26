@@ -29,7 +29,7 @@ const HELD = ['voice', 'brass', 'clavicylinder', 'chladni', 'cristal', 'saw', 'r
   'bowed', 'pyrophone', 'dunes', 'abracadabra', 'pulsars', 'universe', 'hydrogen', 'stars', 'cuore'];
 const same = (a, b) => a[0].every((x, i) => Object.is(x, b[0][i])) && a[1].every((x, i) => Object.is(x, b[1][i]));
 // the held note's energy over its last second
-const late = ([L, R]) => { let s = 0; for (let i = Math.round((END - 1) * fs); i < END * fs; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
+const late = ([L, R], end = END) => { let s = 0; for (let i = Math.round((end - 1) * fs); i < end * fs; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
 const dB = (r) => (10 * Math.log10(r)).toFixed(1);
 
 console.log('press');
@@ -66,15 +66,19 @@ const keyOf = (I) => {
 // The grand's, the vibraphone's, the tubular bells' and the carillon's notes ring so long that a
 // press brings them to its level over seconds, a harpsichord's two choirs of strings, each held,
 // sum as their phases fall, and a bowed gong's strike tone shares what the bow gives it with the
-// gong's other modes (its nonlinearity) as it swells; the rest have settled by the last second.
+// gong's other modes (its nonlinearity) as it swells; the rest have settled by the last second. (The
+// celesta's C4 rings 9 s, so it comes to its level at its own decay rate, 0.7 a second: it is heard
+// at 7 s, where what the strike left has died to 1%.)
+const SETTLE = { celesta: 7 };
 const SETTLED = ['piano', 'reeds', 'celesta', 'kalimba', 'springs', 'breitwigner', 'quantum', 'marimba', 'steelpan', 'gamelan'];
 await test(`Strike sets the attack, Press the level: under a full press a soft strike (0.3) and a hard one (1) hold within 1 dB: ${SETTLED.join(', ')}`, async () => {
   const wrong = [];
   for (const id of SETTLED) {
     const { I } = await player(id, fs);
     const key = keyOf(I);
-    const play = async (v) => (await player(id, fs)).render(END, [[0, 'on', key, v], [AT, 'pressure', 1, key]]);
-    const r = late(await play(0.3)) / late(await play(1));
+    const end = SETTLE[id] ?? END;
+    const play = async (v) => (await player(id, fs)).render(end, [[0, 'on', key, v], [AT, 'pressure', 1, key]]);
+    const r = late(await play(0.3), end) / late(await play(1), end);
     if (!(Math.abs(10 * Math.log10(r)) < 1)) wrong.push(`${id}: ${dB(r)} dB`);
   }
   assert.deepEqual(wrong, []);
