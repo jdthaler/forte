@@ -662,6 +662,8 @@ export const TOUR = tour('gongs', [
 - Write three to eight steps, from the README's "What to listen for": one idea each, the first
   the instrument at its plainest, then one effect at a time, each heard by contrast (soft then
   hard, off then on: a `{ at, set }` partway through a step). End on something worth playing.
+- The first step is in words alone: what the instrument is and what to hear. A formula waits for a
+  later step, or stays in the README.
 - Keep the text to two short paragraphs (900 characters at most): the card is small, and on a
   phone it pushes the views down. Name what to look for in which view.
 - A step starts from its `preset` (or the defaults) plus its `set`, by contract id

@@ -6,7 +6,7 @@ export const TOUR = tour('tess', [
     title: 'A planet crossing its star',
     views: ['The transits', 'The light curve'],
     play: [chord('A3 C#4 E4', { dur: 6 })],
-    text: `NASA’s TESS satellite finds planets by **transits**: when a planet crosses its star, the star dims by the planet’s share of its disc, \`(R_p/R_⋆)²\`, about 1 % for a Jupiter round the Sun.
+    text: `NASA’s TESS satellite finds planets by **transits**: when a planet crosses its star, the star dims by the planet’s share of its disc, about 1 % for a Jupiter round the Sun.
 
 Each key is a planet, its orbit sped up so that one year is one cycle of the note: every crossing is one dip in the light. The A4 planet goes round in a day in the real system, and in 1/440 of a second in the sound.`,
   },
@@ -24,7 +24,7 @@ Keys a fifth apart are years in the ratio 3 : 2, the resonance that holds planet
     preset: 'Grazing: short V-shaped dips',
     set: { impact: 0.3, scale: 0.01 },
     play: [note('A3', { dur: 3 }), { at: 3, set: { impact: 0.97, scale: 0.001 } }, note('A3', { at: 3.1, dur: 3 })],
-    text: `A star is darker toward its rim (**limb darkening**: there we see higher, cooler layers), so a central transit is a rounded dip.
+    text: `An evenly bright star would dim by \`(R_p/R_⋆)²\` from edge to edge. But a star is darker toward its rim (**limb darkening**: there we see higher, cooler layers), so a central transit is a rounded dip.
 
 A planet that only grazes the edge crosses briefly and covers dimmer parts of the star: a short, shallow, V-shaped dip, a quieter and buzzier note.`,
   },

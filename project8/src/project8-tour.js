@@ -6,9 +6,9 @@ export const TOUR = tour('project8', [
     title: 'An electron’s radio song',
     views: ['The receiver', 'Spectrogram'],
     play: [note('C4', { dur: 6 })],
-    text: `An electron in a magnetic field circles at the **cyclotron frequency**, \`f = eB/2πγm\`, and radiates at it: about 26 GHz near 1 T. Project 8 listens to single electrons this way (Cyclotron Radiation Emission Spectroscopy) to measure their energy through γ.
+    text: `An electron in a magnetic field circles at its **cyclotron frequency**, about 26 billion times a second in Project 8’s magnet, and gives off radio waves as it goes. The more energy it has, the slower it circles, so Project 8 measures single electrons’ energies by listening to them.
 
-Each key is one electron, its frequency scaled into hearing. Hold it: as it radiates it loses energy, γ falls and the frequency **climbs**, quickly at first and then slowing: the chirp. Every note climbs by the same ratio, so a held chord stays in tune with itself.`,
+Each key is one electron, its frequency scaled into hearing. Hold it: as it radiates it loses energy and its frequency **climbs**, quickly at first and then slowing: the chirp. Every note climbs by the same ratio, so a held chord stays in tune with itself.`,
   },
   {
     title: 'A magnetic bottle',
@@ -33,7 +33,7 @@ At Phase II’s pressure each note is a short pitched blip, and the tracks break
     views: ['Energies', 'The receiver'],
     preset: "Tritium: each electron sharp by its neutrino’s energy",
     play: [chord('C4 E4 G4', { dur: 3 }), chord('C4 E4 G4', { at: 3, dur: 3 })],
-    text: `Tritium β-decays to helium-3, an electron and an antineutrino, sharing 18.6 keV. Each electron’s energy is what the antineutrino left it, so each note sounds **its own pitch**, and the energies view fills in the β spectrum.
+    text: `Tritium β-decays to helium-3, an electron and an antineutrino, sharing 18.6 keV. Each electron’s energy is what the antineutrino left it, and its frequency is \`f = eB/2πγm\`, lower the larger its energy and so its γ, so each note sounds **its own pitch**, and the energies view fills in the β spectrum.
 
 At the very end of that spectrum, the **endpoint**, the antineutrino gets almost nothing: if it has a mass, the last few eV of the curve bend and the endpoint pulls in. Measuring that shape by frequency is Project 8’s goal.`,
   },

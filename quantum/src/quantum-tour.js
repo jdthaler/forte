@@ -6,9 +6,9 @@ export const TOUR = tour('quantum', [
     title: 'A wavepacket in a box',
     views: ['Packet in the well', 'Quantum carpet'],
     play: [note('C4', { dur: 8 })],
-    text: `Each key launches a quantum **wavepacket** in a square well: a superposition of energy levels around n̄ = 40. It bounces back and forth like a classical particle at first, and the detector’s signal is the note.
+    text: `Each key launches a quantum **wavepacket** in a square well: a superposition of neighbouring energy levels, around the fortieth. It bounces back and forth like a classical particle at first, and the detector’s signal is the note.
 
-But the levels are not evenly spaced (Eₙ ∝ n² in a box), so the packet’s components drift out of phase and it **smears out** across the well: the note fades. The carpet, sampled once per bounce, shows it.`,
+But the levels are not evenly spaced (in a box, the higher they are the further apart), so the packet’s components drift out of phase and it **smears out** across the well: the note fades. The carpet, sampled once per bounce, shows it.`,
   },
   {
     title: 'Revivals',
@@ -25,7 +25,7 @@ In between are **fractional revivals**: at T_rev/q the packet splits into q copi
     play: [note('C4', { dur: 4 }), { at: 4, set: { potential: 'box' } }, note('C4', { at: 4.1, dur: 5 })],
     text: `In a harmonic well the levels are **exactly evenly spaced**, so every component keeps step forever: the packet swings back and forth unchanged, one steady tone that never dissolves.
 
-Then the same note in the square well: a tone that dissolves and reassembles. The difference is the quadratic term in the energy levels.`,
+Then the same note in the square well: a tone that dissolves and reassembles. The difference is in the energy levels: \`Eₙ ∝ n²\` in the box, \`Eₙ ∝ n + ½\` in the harmonic well.`,
   },
   {
     title: 'Octave echoes: a molecule',

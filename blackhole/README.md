@@ -2,7 +2,7 @@
 
 Every key is a Kerr black hole. Pressing it perturbs the hole, and you hear
 it settle back down by radiating gravitational waves in its **quasinormal
-modes**, the "ringdown" LIGO observes after a merger. Mass sets the pitch;
+modes**, the "ringdown" LIGO observes after a merger. Mass sets the pitch (f ∝ 1/M);
 spin sets the timbre. Everything else is general relativity.
 
 Play it at <https://forte.jthaler.net/blackhole/> (or locally — see the
