@@ -5,11 +5,12 @@ Two instruments from one piece of wood: the five-octave concert marimba
 stopped tubes. Nothing here is sampled. Each bar is solved by finite
 elements (the vibraphone's Timoshenko beam, with the wood's stiffness and
 its soft shear) and its arch cut shaped until its modes land on a chord:
-the marimba's first three at 1 : 4 : 10, the xylophone's thicker bar's
-first two at 1 : 3. The tube under it shares the bar's air and draws the
-fundamental out as sound, and its second resonance, three times higher,
-sits right on the xylophone's twelfth (if the mouth is placed to hear it).
-Wood loses energy a hundred times faster than the vibraphone's aluminium,
+the marimba's first three at 1 : 4 : 10, the xylophone's first two at
+1 : 3, and the short bars at the top of both lower, as real ones are. The
+tube under it shares the bar's air and draws the fundamental out as sound,
+and its second resonance, three times higher, sits right on the
+xylophone's twelfth (if the mouth is placed to hear it).
+Wood loses energy forty times faster than the vibraphone's aluminium,
 so the notes are short, and a held key rolls, the two mallets in turn, as
 a marimbist sustains a note.
 
@@ -47,10 +48,10 @@ The Tour, in the header, plays through the physics step by step, and the rest of
 
 Every bar is Honduras rosewood, the classic marimba and xylophone wood:
 1025 kg/m³ and E = 22 GPa along the grain (The Wood Database). A marimba
-bar is 24 mm thick at C2 and 19 mm at C7, 76 mm wide in the bass and
-41 mm at the top; a xylophone bar is narrower and as thick (41 to 32 mm
-wide, 24 to 20 mm thick, F4 to C8). These are plausible sizes, graded
-along each compass, not a maker's drawings.
+bar is 71 mm wide and 24 mm thick at C2 and 41 by 21 mm at C7, the widths
+of a five-octave Yamaha (41 to 72 mm, 20 to 24 mm thick) and of a
+commercial set La Favre measured. A xylophone's bars are all one size
+across, 40 by 23 mm, as Yamaha's YX-500R's are.
 
 The bar is solved exactly as the [vibraphone](../vibraphone/README.md)'s
 is: a **Timoshenko beam** (shear and rotary inertia) whose thickness
@@ -61,61 +62,77 @@ modulus is a tenth or less of E (the Wood Handbook's hardwoods run from
 E/7 to E/18; rosewood is not in its table, so the model takes E/13, with
 the shear coefficient 5/6). Shear matters in a short thick bar, and far
 more in wood than in aluminium (E/κG = 15.6 against 3.2): a plain C7
-marimba bar, 20 cm long and 19 mm thick, rings at 1 : 2.4 : 4.5 rather
+marimba bar, 21 cm long and 21 mm thick, rings at 1 : 2.3 : 3.8 rather
 than the slender beam's 1 : 2.756 : 5.404 (tested). A plain A0 bar, 2 m
 long, gives the slender beam's f₁ = (β₁L)² h √(E/12ρ) / 2πL² to 3 ¢
 (tested).
 
-### 2. The cut: 1 : 4 : 10 and 1 : 3
+### 2. The cut: 1 : 4 : 10 and 1 : 3, and less at the top
 
 A plain bar's overtones belong to no harmonic series. The maker thins the
 middle of the bar from underneath, where the low modes bend most, and pulls
 them down into tune:
 
-* **The marimba** is cut with a long, deep arch (a flat centre with
-  cosine sides, as on the vibraphone; the flat share of the cut rises from
-  0.2 in the bass to 0.7 at C7). Its length, the arch's length and its
-  depth are solved together, by Newton's method, so that the first three
-  bending modes sit at **1 : 4 : 10**, two octaves and then three octaves
-  and a major third above the note (Fletcher & Rossing; Rossing). Bork's
-  listeners preferred the third a little flat, at 9.88 (Rossing 2001);
-  this marimba takes the textbook 10.
-* **The xylophone** is cut with a short, shallow arch (its length held at
-  0.6 to 0.5 of the half-bar, its flat share 0.3), and only two things are
-  solved: the depth and the length that put the first overtone at
-  **3 × f₁**, a twelfth (Rossing 2001). The third mode falls where the cut
-  leaves it: 5.8 × f₁ at F4, 5.6 at C6, near the 1 : 3 : 6 some makers tune
-  to (tested: 5.3 to 7 across the compass).
+* **The marimba** is cut with a long, deep arch, a flat centre with cosine
+  sides, as on the vibraphone. In the bass it runs nearly the whole length
+  of the bar, at C4 60 % of it, at C7 30 %. The bar's length, the cut's
+  depth and its flat share are solved together, by Newton's method, so that
+  the first three bending modes sit at **1 : 4 : 10**, two octaves and then
+  three octaves and a major third above the note (Fletcher & Rossing;
+  Rossing). Bork's listeners preferred the third a little flat, at 9.88
+  (Rossing 2001); this marimba takes the textbook 10.
+* **The xylophone** is cut less deep, and only two things are solved: the
+  depth and the length that put the first overtone at **3 × f₁**, a twelfth
+  (Rossing 2001). The third mode falls where the cut leaves it: 6.1 × f₁ at
+  F4, 5.9 at C5, near the 1 : 3 : 6 some makers tune to.
+
+**The top bars are tuned to less.** Makers let the overtones go as the bars
+get short: La Favre, who built a five-octave marimba, tuned three modes up
+to G♯3, two up to C5 and one above. In the University of Iowa's recordings
+the marimba's third mode is at 10 × f₁ up to C♯4, then falls: 9.0 at G4,
+7.4 at E5, 6.1 at C6. Its second stays at 4 up to C♯5, and falls to 3.3 at
+C6 and 2.5 at C7. The xylophone's second stays at 3 up to A♯5 and is 2.6
+at C7. The bars here are tuned to those: three modes up to C♯4 on the
+marimba, above that the second mode to the ratio recorded at that note
+(4 up to C♯5, 3 on the xylophone up to A♯5). Nothing tunes the third
+there; it falls near the recorded one (tested: within 8 % on the marimba
+from E4 up, 10 % on the xylophone).
+
+**The cut's length is left to choose**, and it was chosen so that the bars
+come out about as long as real ones and the third mode of the upper ones
+about where it was recorded.
 
 `tools/marimba-bars.mjs` tunes all 88 bars of each kind, A0–C8, walking
 out from the bottom of each compass, and writes the table the instrument
-plays (`marimba-bars.h`); every bar meets its ratios to 10⁻⁶ ¢ (the test
+plays (`marimba-bars.h`); every bar meets its ratios to 10⁻⁵ ¢ (the test
 checks every key to 0.01 ¢).
 
-| key | marimba bar | thinnest | modes 4, 5 (× f₁) | tube | xylophone bar | thinnest | mode 3 |
+| key | marimba bar | thinnest | modes 2, 3 (× f₁) | tube | xylophone bar | thinnest | modes 2, 3 |
 |---|---|---|---|---|---|---|---|
-| C2 | 74.7 cm × 76 mm, 976 g | 8.5 mm | 17.0, 24.7 | 125 cm, ⌀ 90 mm | | | |
-| C3 | 56.1 cm × 67 mm, 684 g | 9.2 mm | 16.1, 22.0 | 61 cm, ⌀ 77 mm | | | |
-| C4 | 38.8 cm × 59 mm, 411 g | 8.8 mm | 15.3, 20.1 | 29 cm, ⌀ 65 mm | | | |
-| F4 | | | | | 49.7 cm × 41 mm, 455 g | 18.4 mm | 5.80 |
-| C5 | 25.8 cm × 52 mm, 235 g | 7.9 mm | 14.5, 18.2 | 14 cm, ⌀ 55 mm | 39.1 cm × 39 mm, 332 g | 17.2 mm | 5.71 |
-| C6 | 16.7 cm × 46 mm, 131 g | 6.8 mm | 13.3, 16.0 | 6 cm, ⌀ 47 mm | 25.3 cm × 37 mm, 185 g | 14.5 mm | 5.57 |
-| C7 | 10.4 cm × 41 mm, 72 g | 5.3 mm | 11.5, 14.0 | 2.4 cm, ⌀ 40 mm | 15.1 cm × 34 mm, 94 g | 10.8 mm | 5.59 |
-| C8 | | | | | 7.3 cm × 32 mm, 37 g | 5.9 mm | 6.72 |
+| C2 | 66.5 cm × 71 mm, 709 g | 7.1 mm | 4, 10 | 125 cm, ⌀ 90 mm | | | |
+| C3 | 46.1 cm × 64 mm, 434 g | 6.8 mm | 4, 10 | 61 cm, ⌀ 77 mm | | | |
+| C4 | 37.5 cm × 57 mm, 377 g | 8.4 mm | 4, 10 | 29 cm, ⌀ 65 mm | | | |
+| F4 | | | | | 41.9 cm, 304 g | 14.4 mm | 3, 6.09 |
+| C5 | 30.2 cm × 51 mm, 297 g | 9.6 mm | 4, 8.51 | 14 cm, ⌀ 55 mm | 36.0 cm, 279 g | 15.3 mm | 3, 5.87 |
+| C6 | 24.7 cm × 46 mm, 228 g | 12.1 mm | 3.27, 5.94 | 6 cm, ⌀ 47 mm | 27.7 cm, 241 g | 16.5 mm | 2.88, 5.12 |
+| C7 | 19.6 cm × 41 mm, 167 g | 16.8 mm | 2.50, 4.16 | 2.4 cm, ⌀ 40 mm | 19.5 cm, 171 g | 17.2 mm | 2.56, 4.31 |
+| C8 | | | | | 13.0 cm, 113 g | 16.3 mm | 2.25, 3.66 |
 
-What the cut buys: the marimba's deep arch shortens a bar to 55–60 % of a
-plain bar on the same note (a plain C2 is 132 cm long), the xylophone's
-shallow one to 80–90 % (tested). The marimba's top bars come out short
-(10 cm at C7): tuning a third mode at 21 kHz takes a deep, narrow slot.
-Real makers often tune only 1 : 4 up there and leave the bar longer.
+The commercial marimba La Favre measured has bars of 46.2 cm at C3, 38.1 at
+C4, 31.1 at C5, 24.4 at C6 and 18.3 at C7 (tested: within 9 % from G2 to
+C7). At C2 it is 55.2 cm: this family of cuts cannot reach 1 : 4 : 10 there
+in a bar that short, and ours is a fifth longer.
+
+What the cut buys: the marimba's deep arch shortens a bar to half of a
+plain bar on the same note in the bass (a plain C2 is 132 cm long) and to
+two thirds at C5, the xylophone's to 75–92 % (tested).
 
 **Every key has a bar.** The keys past each compass carry its design on:
 the end bars' blanks, cut and tuned the same way, each over its own tube.
-A marimba bar at A0 is 1.2 m long over a 3 m tube; a xylophone bar at C2,
-1.2 m. At the very top, past C7, the marimba's bars are wider than they are
-long, more plates than beams, and their torsion falls below their
-fundamental. Modes above 0.45 × the sample rate are left out rather than
-allowed to fold back.
+A marimba bar at A0 is 1.04 m long over a 3 m tube; a xylophone bar at C2,
+as long. Past C7 the bars are so short for their width that their torsion
+falls below their fundamental. Modes above 0.45 × the sample rate are left
+out rather than allowed to fold back.
 
 ### 3. How long a bar rings
 
@@ -127,10 +144,16 @@ Each mode loses energy at σ (amplitude ∝ e^(−σt), T₆₀ = 6.91/σ), the 
   σ = 14.3 s⁻¹, which is η = σ/πf = 4.5×10⁻³ with everything else that
   damped those bars included. Aluminium's is 10⁻⁴. So a wooden bar's
   upper partials die fast, in proportion to their frequency;
-* **the cords** through the bar at mode 1's nodes (19–22 % of the length,
-  from the finite elements), dashpots as on the vibraphone;
+* **the cords** through the bar at mode 1's nodes (18–23 % of the length,
+  from the finite elements), dashpots as on the vibraphone. A cord crosses
+  the whole width, so it holds a twisting bar back too, though it hangs on
+  the axis the bar twists about: a bar turning at ψ̇ moves the cord at yψ̇,
+  and the loss is that velocity squared, averaged over the width, b²ψ̇²/12;
 * **radiation from the bar itself**, as a strip of dipoles (vibraphone,
-  section 3).
+  section 3). A slice of the bar pushes the air it displaces and also the
+  air that has to swing round its edges, which for a flat strip is
+  πb²/4 and for a bar somewhat more: 2.6 times the bar's own cross-section
+  at C4 (tested against a panel solution of the flow).
 
 There is no heat-flow (Zener) loss: wood's thermal expansion along the
 grain is a fifth of aluminium's and its heat flow far slower, so it is
@@ -138,11 +161,14 @@ negligible beside the friction.
 
 | key | T₆₀ alone: mode 1 | mode 2 | mode 3 | with its tube: mode 1 |
 |---|---|---|---|---|
-| C2 | 8.4 s | 2.0 s | 0.82 s | 3.4 s |
-| C3 | 4.2 s | 1.0 s | 0.40 s | 2.9 s |
-| C4 | 2.1 s | 0.51 s | 0.18 s | 1.5 s |
-| C5 | 1.05 s | 0.25 s | 0.08 s | 0.65 s |
-| C6 | 0.52 s | 0.12 s | 0.04 s | 0.43 s |
+| C2 | 8.4 s | 2.0 s | 0.81 s | 5.0 s |
+| C3 | 4.2 s | 1.0 s | 0.39 s | 2.2 s |
+| C4 | 2.1 s | 0.51 s | 0.16 s | 1.3 s |
+| C5 | 1.05 s | 0.23 s | 0.08 s | 0.82 s |
+| C6 | 0.52 s | 0.13 s | 0.06 s | 0.48 s |
+
+Rossing (1982) measured the E3 bar of a rosewood marimba: 3.2 s without its
+tube and 1.5 s with it. This one's rings for 3.3 s and 1.8 s.
 
 ### 4. The resonator: a stopped tube and its second resonance
 
@@ -160,7 +186,26 @@ mass at the mouth),
 
 each with its own losses: radiation from the mouth, ρ₀ck²/4π; the walls'
 boundary layers, α = 2.95×10⁻⁵ √f / a per metre (Fletcher & Rossing); and
-the plug at the bottom. Each tube is cut so that, with the bar in place, its
+the plug at the bottom.
+
+**A marimba's tubes lose more than that.** In the laboratory a clean pipe
+does lose what theory says and a little over: Soares, Debut & Antunes (2022)
+measured 0.73 % of critical damping in one 50 mm across at 174 Hz, where
+these formulas give 0.60 %. But with that little loss inside, a marimba's
+tube fills more slowly than those of recorded ones do, and drinks its note
+away in half the time. So the walls' and the plug's losses are multiplied
+by **three**. This factor is not derived: it stands for joints, a stopper
+that leaks or gives and rough walls, and it is fitted to how recorded
+notes swell and die.
+
+| E3 | dies away (T₆₀) | loudest after |
+|---|---|---|
+| theory's losses | 1.0 s | 215 ms |
+| three times them | 1.8 s | 150 ms |
+| recorded (Iowa) | 2.15 s | 115 ms |
+| measured (Rossing 1982) | 1.5 s | |
+
+Each tube is cut so that, with the bar in place, its
 first resonance is the bar's note (**Tube tuning** offsets it): 125 cm long
 at C2, 29 cm at C4, 2.4 cm at C7 (tested: within 5 % of λ/4 − 0.61a, a
 little shorter for the gap). Real bass marimbas fold such tubes, or end
@@ -173,12 +218,13 @@ vibraphone: the bar pushes S_b of air per unit of its modal coordinate
 towards the mouth, that air goes into the tube or escapes sideways through
 the gap g with an inertance m_g = ρ₀ ln(1 + R_b/g) / 2πg, and the shared
 kinetic energy ½ m_g (Ẋ − S_b q̇)² couples the two through their masses
-(vibraphone, section 5). κ is about 0.0065 on the marimba at the default
-25 mm gap, closer gaps give more (tested), and the tube makes the
-fundamental **20–29 dB louder** at C2–C5 (tested at C3 and C4: > 10 dB)
-and the note shorter, since what it radiates the bar loses. In the bass the
-tube is a sharp resonator (Q ≈ 100 at C2 and C3) and fills slowly: the
-fundamental swells for a few tenths of a second after the stroke.
+(vibraphone, section 5). κ is 0.006 to 0.008 on the marimba from C2
+to C5 at the default 25 mm gap, closer gaps give more (tested), and the
+tube makes the fundamental **20–25 dB louder** at C2–C5 (tested at C3 and
+C4: > 10 dB) and the note shorter, since what it radiates the bar loses. In
+the bass the tube is the sharper resonator (Q ≈ 40 at C2 and C3) and fills
+slowly: the fundamental swells after the stroke, for a fifth of a second at
+C3 and nearly half a second at C2.
 
 **The second pair.** Bar mode 2 and the tube's second resonance (3 × the
 first) are a second such pair. On a xylophone they are in tune: bar mode 2
@@ -189,8 +235,11 @@ the bar about its centre, one half pushing air down as the other draws it
 up. Over a mouth centred under the bar the two halves cancel and
 S_b = ∫ w₂ dA = 0, exactly (tested: κ₂ < 10⁻⁹). **Tube mouth off centre**
 moves the mouth along the bar; then mode 2 does push air into it, κ₂ grows
-with the offset, and the tube's second resonance takes the twelfth up:
-it dies faster (tested) and part of its sound comes from the mouth. On the
+with the offset, and the tube's second resonance takes the twelfth up: with
+the tubes close it starts louder and dies faster (tested). Mostly, though,
+an off-centre mouth loses the fundamental, whose air it no longer catches:
+by 6 dB a fifth of the way out and 15 dB or more at 0.3, which leaves the
+twelfth standing out. On the
 marimba the tube's 3 f₁ sits a fourth below bar mode 2 (4 f₁), and the
 pair hardly exchanges anything.
 
@@ -199,20 +248,22 @@ pair hardly exchanges anything.
 The vibraphone's power-law head, F = Kδ^2.3 + Kα d(δ^2.3)/dt, solved
 implicitly against every mode at the strike point and both bar–tube pairs,
 energy-conserving (Chatziioannou & van Walstijn). **Mallet hardness** is
-the force at 1 mm of squash: 300 N by default, a medium marimba yarn
-mallet, up to 30 kN for a hard plastic xylophone mallet. The default 14 g
-yarn head stays on a bar for about a millisecond, which is longer than a
-period of everything above 1 kHz: it rings the fundamental and hardly the
-upper partials. The xylophone preset's 12 kN, 12 g head leaves in a
-fraction of that and rings them all (tested: 10 f₁ against f₁ up by more
-than 10 dB from yarn to plastic). Velocity sets the head's speed. On the
+the force at 1 mm of squash: 400 N by default, a medium marimba yarn
+mallet, up to 30 kN for a hard plastic xylophone mallet. The default head
+weighs 20 g, as in Henrique & Antunes's simulations, and stays on a bar for
+about a millisecond, which is longer than a period of everything above
+1 kHz: it rings the fundamental and hardly the upper partials. The
+xylophone preset's 12 kN, 12 g head leaves in a third of that and rings
+them all (tested: 10 f₁ against f₁ up by more than 10 dB from yarn to
+plastic). Velocity sets the head's speed. On the
 marimba's top octave a yarn mallet stays on for two periods of the note,
 so the top keys are quiet with it, as on the instrument, whose players
 change to harder mallets up there.
 
 Where it lands matters. At the centre, mode 2 has a node (the default,
-0.42, is near it: a mellow tone); at the end every mode speaks; on mode 1's
-node (about 21 %) the fundamental drops out. Off the centre line the bar
+0.475, is near it: a mellow tone); at the end every mode speaks; on mode 1's
+node (18 % in along the bass bars, 20 % at C4, 22 % at the top) the
+fundamental drops out. Off the centre line the bar
 twists, and its torsion joins in.
 
 ### 7. The roll
@@ -233,12 +284,12 @@ draws a bass bow across a bar's end, and strikes it no more. The bow
 (`forte/press.h` Sustainer, as the vibraphone's) senses the fundamental's
 velocity at the end through a band-pass on the note and pushes in step with
 it through an amplifier that saturates at the press: a full press holds the
-fundamental at 0.7 of the swing the hardest stroke gives it, however hard
+fundamental at 0.85 of the swing the hardest stroke gives it, however hard
 the bar was struck, so a soft note swells to the press's level and a hard
 one settles to it. (Held, the tube is kept full and sounds the bar louder
 than a stroke's swing ever gets it, since a struck bar has given much of its
-swing away by the time its tube fills: 0.7 brings a full press within a few
-dB of the hardest stroke at its loudest.) The fundamental's decay rate,
+swing away by the time its tube fills: 0.85 brings a full press within a
+few dB of the hardest stroke at its loudest, from C3 up.) The fundamental's decay rate,
 which sets the bow's grip, is measured as it rings, the tube's share in it.
 A note's own MPE slide moves its mallets from the knob's point towards the
 bar's end, taken as it strikes.
@@ -253,7 +304,7 @@ pre-warped so each keeps its own frequency, as the vibraphone's pair is.
 The output is the tubes' volume acceleration (a monopole) plus each bar
 mode's own radiation, panned by the bar's place along the frame (bass on
 the left). The bars' modes come from a finite-element solve of a
-millisecond or two, built off the audio thread for the instrument, the
+few milliseconds, built off the audio thread for the instrument, the
 undercut depth and the keyboard's tuning, or by the page and sent with the
 note; the gap, the tube tuning and the mouth's offset are read every
 block, so they glide.
@@ -269,8 +320,8 @@ block, so they glide.
   the stroke. **Tubes pressed close** brings bar and tube nearer to sharing
   their energy.
 * **The twelfth through the tube.** **Xylophone, tubes off centre**: struck
-  a third of the way in, the 3 × f₁ partial grows louder and shorter as the mouth
-  moves off centre; with the mouth centred the tube cannot hear it.
+  a third of the way in, the fundamental fades as the mouth moves off centre and the
+  3 × f₁ partial, which a centred tube cannot hear, stands out.
 * **Wood.** **Dry wood** and **A ringing bar** move η by a factor of 20:
   the difference between a dead bar and something nearer a vibraphone's.
 * **Mallets.** **Lullaby: soft heads on wood that rings** against **Marimba with
@@ -283,7 +334,7 @@ block, so they glide.
 
 ```
 marimba/index.html, style.css            page
-marimba/src/marimba-instrument.js        the descriptor: parameters, keys, roll, engine; the compasses and target ratios
+marimba/src/marimba-instrument.js        the descriptor: parameters, keys, roll, engine; the compasses
 marimba/src/marimba-params.js            parameters and presets
 marimba/src/marimba-main.js              page wiring and views
 marimba/src/marimba-tour.js              the guided tour
@@ -291,17 +342,18 @@ marimba/src/marimba-wasm.js              the C++ engine and model as WebAssembly
 native/instruments/marimba/              the physics in C++: blanks, tuning, losses, radiation, tubes, coupling,
                                          mallet (marimba-model), the engine, the tuned bars (marimba-bars.h), tables, reference
 native/instruments/vibraphone/bar.*      the bars' finite elements, shared with the vibraphone
-test/marimba-tests.mjs                   node test/marimba-tests.mjs (24 tests, on the WebAssembly)
+test/marimba-tests.mjs                   node test/marimba-tests.mjs (31 tests, on the WebAssembly)
 tools/marimba-bars.mjs                   node tools/marimba-bars.mjs → native/instruments/marimba/marimba-bars.h
 tools/render-marimba.mjs                 node tools/render-marimba.mjs → examples/marimba/
 ```
 
 ## Simplifications
 
-* **Dimensions are plausible, not measured.** The widths, thicknesses,
-  tube bores and the family of cut shapes are reasonable choices, not a
-  maker's drawings; real cuts are shaped by hand, and real top bars are
-  often tuned 1 : 4 only, which leaves them longer.
+* **The dimensions are typical, not one maker's.** The widths and
+  thicknesses follow published ones, the overtones two recorded
+  instruments, and the lengths follow from those; the tube bores and the
+  family of cut shapes are reasonable choices. Real cuts are shaped by
+  hand, and makers differ in how far up they tune the overtones.
 * **Wood is one material.** Rosewood along the grain with one shear
   modulus (an estimate) and one loss factor for every mode; real wood
   varies from bar to bar, its loss rises somewhat with frequency, and its
@@ -310,10 +362,11 @@ tools/render-marimba.mjs                 node tools/render-marimba.mjs → examp
   warping. Past C7 the marimba's bars are too short for a beam to describe
   them well.
 * **The cut never goes through the bar.** Undercut depth above 100 %
-  deepens each bar's tuned cut until a twentieth of the wood is left under
-  it, and no further. Only the marimba's bars from A7 to C8, past its real
-  compass, whose tuned cuts are the deepest (0.80 to 0.85 of the bar),
-  get there, between 111 % and 119 %.
+  deepens each bar's tuned cut, up to 1.2 times, and never past the last
+  twentieth of the wood. No bar gets there: the deepest tuned cut takes 0.71
+  of the bar, and 1.2 times that 0.85.
+* **The tubes' extra loss is fitted**, one factor for every tube
+  (section 4).
 * **Each tube resonance couples to one bar mode.** The tube's two
   resonances share one mouth, and an off-centre mouth would let bar mode 1
   drive the second resonance and mode 2 the first; those cross terms are
@@ -380,6 +433,10 @@ in full, so a note keeps its pitch and level (tested).
   responses of wooden bars used in musical instruments." *Applied
   Acoustics* 56(3), 141–156.
   [doi:10.1016/S0003-682X(98)00030-9](https://doi.org/10.1016/S0003-682X%2898%2900030-9).
+- T. D. Rossing (1982). "Acoustics of bar percussion instruments."
+  *Percussive Notes Research Edition* 19(3).
+  [Percussive Arts Society](https://pas.org/publication-articles/acoustics-of-bar-percussion-instruments/).
+  The E3 marimba bar's decay, with its resonator and without.
 - T. D. Rossing (2000). *Science of Percussion Instruments*. World
   Scientific, Singapore. [doi:10.1142/4294](https://doi.org/10.1142/4294).
 - T. D. Rossing (2001). "Acoustics of percussion instruments: recent
@@ -405,6 +462,21 @@ in full, so a note keeps its pitch and level (tested).
   the hardwoods' elastic ratios.
 - [The Wood Database: Honduran Rosewood](https://www.wood-database.com/honduran-rosewood/):
   density and modulus of elasticity.
+- University of Iowa Electronic Music Studios,
+  [Musical Instrument Samples: marimba](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISMarimba2012.html)
+  and [xylophone](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISxylophone2012.html),
+  recorded in an anechoic chamber (the marimba in 2013). Measured for the
+  overtones' ratios up the keyboard and for how the notes swell and die; no
+  recording is played.
+- J. La Favre, [marimba bars](https://lafavre.us/marimba-bars.htm). The bar
+  lengths, widths and thicknesses of a commercial five-octave rosewood
+  marimba and of his own, and how many modes he tunes on each.
+- Yamaha, [YM-5100A specifications](https://usa.yamaha.com/products/musical_instruments/percussion/marimbas/ym-5100a/specs.html):
+  the widths and thicknesses of a five-octave marimba's bars.
+- F. Soares, V. Debut & J. Antunes (2022). "The vibroacoustic interaction
+  in mallet percussion instruments: modelling and experiments." 53º
+  Congreso Español de Acústica (Tecniacústica), Elche, ID-187. The measured
+  damping of a stopped pipe.
 - D. Beaton & G. Scavone (2021). "Three-dimensional tuning of idiophone
   bar modes via finite element analysis." *J. Acoust. Soc. Am.* 149(6),
   3758–3768. [doi:10.1121/10.0005062](https://doi.org/10.1121/10.0005062).
