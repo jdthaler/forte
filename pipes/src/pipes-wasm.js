@@ -32,11 +32,11 @@ const Base = wasmEngine(BUILD, { messages: views });
 // A key's six pipes as the model builds them (wasmModel().pipeModel, perhaps altered by a test or a
 // tool), packed as pipes-engine.h's packKeyModels has them.
 export function packModels(key, models, P = {}, ratio = 1) {
-  const out = [key, P.cutup ?? 1, P.gain ?? 1, P.offset ?? 0.4, ratio];
+  const out = [key, P.cutup ?? 1, P.gain ?? 1, P.offset ?? 0.8, ratio];
   for (const R of models) {
     const g = R.geo;
-    out.push(R.f, R.stopped ? 1 : 0, R.M, R.A, g.W, g.b, g.H, g.y0, g.h, g.dd, g.Sm, g.D, R.modes.length);
-    for (const m of R.modes) out.push(m.om, m.sigma);
+    out.push(R.f, R.stopped ? 1 : 0, R.A, g.W, g.b, g.H, g.y0, g.h, g.dd, g.Sm, g.D, g.ul, R.modes.length);
+    for (const m of R.modes) out.push(m.om, m.sigma, m.M, m.top);
   }
   return Float64Array.from(out);
 }
@@ -117,9 +117,9 @@ export const ready = () => PipeWasmEngine.ready();
 // windSystem, and the linear analysis: linearRoot, loopGain, thetaAt, pressureAt and
 // speakingWindow, on a pipeModel object a test may have altered), computed by the WebAssembly, and
 // keyModels: a key's six pipes packed for the WebAssembly engine (the page sends them with the note).
-const PIPE_MODEL = ['f', 'stopped', 'theta', 'D', 'a', 'Sp', 'H', 'h', 'dLt', 'W', 'b', 'y0', 'dd', 'Sm', 'Kj', 'dLm', 'A', 'M', 'Le', 'L', 'fRes', 'Q1', 'gain', 'nModes'];
-const GEO = new Set(['D', 'a', 'Sp', 'H', 'h', 'dLt', 'W', 'b', 'y0', 'dd', 'Sm', 'Kj', 'dLm']);
-const MODE = ['n', 'f', 'om', 'sigma', 'Q', 'harm'];
+const PIPE_MODEL = ['f', 'stopped', 'theta', 'D', 'a', 'Sp', 'H', 'h', 'dLt', 'W', 'b', 'y0', 'dd', 'Sm', 'Kj', 'dLm', 'ul', 'A', 'M', 'Le', 'L', 'fRes', 'Q1', 'gain', 'nModes'];
+const GEO = new Set(['D', 'a', 'Sp', 'H', 'h', 'dLt', 'W', 'b', 'y0', 'dd', 'Sm', 'Kj', 'dLm', 'ul']);
+const MODE = ['n', 'f', 'om', 'sigma', 'Q', 'harm', 'M', 'top'];
 // A pipe (perhaps altered: its jet's area, fewer modes) as pipes_pipe_model writes it, for the
 // linear analysis.
 function flatOf(R) {
@@ -132,7 +132,7 @@ export async function wasmModel() {
   const put = (R) => { const a = flatOf(R); s.f64(a.length).set(a); return s.at; };
   return {
     pipeModel(f, stopped, P = {}, opts = {}) {
-      const n = x.pipes_pipe_model(f, stopped ? 1 : 0, P.cutup ?? 1, P.gain ?? 1, P.offset ?? 0.4, opts.tune ?? 0, s.at), a = s.f64(n);
+      const n = x.pipes_pipe_model(f, stopped ? 1 : 0, P.cutup ?? 1, P.gain ?? 1, P.offset ?? 0.8, opts.tune ?? 0, opts.scale ?? -1, s.at), a = s.f64(n);
       const R = { geo: { stopped: !!stopped }, modes: [] };
       PIPE_MODEL.forEach((k, i) => { if (GEO.has(k)) R.geo[k] = a[i]; else R[k] = a[i]; });
       R.stopped = R.stopped > 0; R.Kj = R.geo.Kj;

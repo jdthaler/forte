@@ -8,14 +8,14 @@
 namespace forte::pipes {
 
 namespace {
-constexpr double OUT = 0.08;     // output per m³/s² of the mouths' volume acceleration: ρ/4πr at 1.2 m
+constexpr double OUT = 0.029;    // output per m³/s² of the pipes' volume acceleration: ρ/4πr at 3.3 m
 constexpr double FADE = 0.03;    // s: a stolen key fades out over this
 constexpr double BEND_T = 0.02;  // s: the pitch wheel's glide
 constexpr double YOUNG = 0.05;   // s: a key this young is never stolen
 constexpr double SLIDER = 0.04;  // s: a stop's slider travels over this
 constexpr double GLIDE = 0.02;   // s: live knobs (pressure, tremulant) glide
 constexpr double PRESSURE_MAX = 6000; // Pa: the wind knob's top, which aftertouch stops at too
-constexpr double NOISE = 2e-3;   // turbulence: velocity fluctuations at the flue of NOISE × U_j × the knob
+constexpr double NOISE = 1e-2;   // turbulence: velocity fluctuations at the flue of NOISE × U_j × the knob
 constexpr int POST_BLOCKS = 6;
 constexpr int RANK_ORDER[RANKS] = {0, 2, 1, 3, 4, 5}; // the pipe the views show: the first drawn of P8, G8, O4, mixture
 constexpr double PI = std::numbers::pi;
@@ -31,7 +31,7 @@ KeyModels keyModels(int key, const Voicing &design, double ratio) {
   KeyModels k;
   k.key = key; k.design = design; k.ratio = ratio;
   for (int r = 0; r < RANKS; r++) {
-    const double f = pipeFreq(key, r, ratio);
+    const double f = pipeFreq(key, r, ratio) * std::pow(2.0, rankCents(key, r) / 1200);
     const bool stopped = RANK[r].stopped;
     ModelOptions o;
     o.tune = tuning(f, stopped);
@@ -45,8 +45,8 @@ int packKeyModels(const KeyModels &k, double *out) {
   for (double v : {(double)k.key, k.design.cutup, k.design.gain, k.design.offset, k.ratio}) out[n++] = v;
   for (const PipeModel &R : k.pipes) {
     const Geometry &g = R.geo;
-    for (double v : {R.f, R.stopped ? 1.0 : 0.0, R.M, R.A, g.W, g.b, g.H, g.y0, g.h, g.dd, g.Sm, g.D, (double)R.nModes}) out[n++] = v;
-    for (int m = 0; m < R.nModes; m++) { out[n++] = R.modes[m].om; out[n++] = R.modes[m].sigma; }
+    for (double v : {R.f, R.stopped ? 1.0 : 0.0, R.A, g.W, g.b, g.H, g.y0, g.h, g.dd, g.Sm, g.D, g.ul, (double)R.nModes}) out[n++] = v;
+    for (int m = 0; m < R.nModes; m++) for (double v : {R.modes[m].om, R.modes[m].sigma, R.modes[m].M, R.modes[m].top}) out[n++] = v;
   }
   return n;
 }
@@ -61,16 +61,16 @@ bool unpackKeyModels(const double *in, int n, KeyModels &k) {
     R = PipeModel{};
     Geometry &g = R.geo;
     double stopped = 0, modes = 0;
-    for (double *v : {&R.f, &stopped, &R.M, &R.A, &g.W, &g.b, &g.H, &g.y0, &g.h, &g.dd, &g.Sm, &g.D, &modes}) if (!take(*v)) return false;
+    for (double *v : {&R.f, &stopped, &R.A, &g.W, &g.b, &g.H, &g.y0, &g.h, &g.dd, &g.Sm, &g.D, &g.ul, &modes}) if (!take(*v)) return false;
     R.stopped = g.stopped = stopped != 0;
     if (!(modes >= 0 && modes <= MODES_OPEN)) return false; // (0: a pipe with no mode below F_MAX, silent)
     R.nModes = (int)modes;
     for (int m = 0; m < R.nModes; m++) {
       Mode &md = R.modes[m];
-      if (!take(md.om) || !take(md.sigma)) return false;
+      if (!take(md.om) || !take(md.sigma) || !take(md.M) || !take(md.top)) return false;
       md.n = m + 1; md.f = md.om / TAU; md.Q = md.om / (2 * md.sigma); md.harm = R.stopped ? 2 * m + 1 : m + 1;
     }
-    if (R.nModes) { R.fRes = R.modes[0].f; R.Q1 = R.modes[0].Q; }
+    if (R.nModes) { R.fRes = R.modes[0].f; R.Q1 = R.modes[0].Q; R.M = R.modes[0].M; }
   }
   return i == n;
 }
@@ -360,7 +360,7 @@ void PipeEngine::processBlock(float *L, float *R, int n) {
   for (int i = 0; i < n; i++) {
     pset += g * (Ptarget - pset); tr += g * (tremOn - tr); nzs += g * (nzT - nzs);
     // the wind: reservoir, trunk, chest (explicit, the draw from the last sample)
-    const double Qtr = tr > 1e-6 ? cd2 * WIND.tremArea * tr * 0.5 * (1 - std::cos(ph)) * std::sqrt(pc > 0 ? pc : 0) : 0;
+    const double Qtr = tr > 1e-6 ? cd2 * WIND.tremArea * tr * 0.5 * (1 - std::cos(ph)) * std::sqrt(pc > 0 ? (pc * pset) / P_NOM : 0) : 0;
     ph += tremW; if (ph > TAU) ph -= TAU;
     pr += kr * (ws.Gr * (pset - pr) - qt);
     qt += kt * (pr - pc - ws.Rt * qt);

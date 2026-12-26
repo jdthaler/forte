@@ -77,6 +77,7 @@ bool unpackKeyModels(const double *in, int n, KeyModels &k) {
     for (int m = 0; m < R.nModes; m++) {
       pipes::Mode &md = R.modes[m];
       if (!take(md.om) || !take(md.sigma)) return false;
+      md.M = R.M; md.top = 0;
       md.n = m + 1; md.f = md.om / TAU; md.Q = md.om / (2 * md.sigma); md.harm = R.stopped ? 2 * m + 1 : m + 1;
     }
     if (R.nModes) { R.fRes = R.modes[0].f; R.Q1 = R.modes[0].Q; }

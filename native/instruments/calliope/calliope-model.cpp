@@ -109,7 +109,7 @@ void setLength(PipeModel &pipe, double Le) {
     const double fn = pipes::modeFreq(n, Le, true);
     if (fn > pipes::F_MAX) break;
     const double sig = pipes::modeSigma(fn, pipe.geo.a, Le, 1);
-    pipe.modes[pipe.nModes++] = {n, fn, TAU * fn, sig, (TAU * fn) / (2 * sig), 2 * n - 1};
+    pipe.modes[pipe.nModes++] = {n, fn, TAU * fn, sig, (TAU * fn) / (2 * sig), 2 * n - 1, pipe.M, 0};
   }
 }
 void setGain(PipeModel &pipe, double g, double U) {

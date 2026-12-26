@@ -182,11 +182,12 @@ already shut.
 
 ### 6. The pipes
 
-Each pipe is the Pipe Organ's flue pipe (`pipes/README.md` sections 2–7):
-a resonator of up to ten modes driven by a jet whose deflection at the flue
-by the air moving through the mouth grows on its way across and steers the
-jet into or out of the pipe at the labium, with the same jet, losses,
-radiation and turbulence. The hydraulis gives it its own scaling and
+Each pipe is the Pipe Organ's flue pipe (`pipes/README.md` sections 2–7) in
+a plainer form: a resonator of up to ten modes driven by a jet whose
+deflection at the flue by the air moving through the mouth grows on its way
+across and steers the jet into or out of the pipe at the labium. Its modes
+are exact harmonics where the Pipe Organ's are stretched, and its jet keeps
+the width it has at the flue. The hydraulis gives it its own scaling and
 voicing:
 
 - **The bore.** Ancient pipes were cut from tubing of nearly one bore (the
@@ -275,8 +276,9 @@ tools/render-hydraulis.mjs                      node tools/render-hydraulis.mjs 
 - **The slides** are a normalised travel: every hole, whatever its size,
   meets its pipe's at the same point. Hero's and Vitruvius's slides moved
   across rows of holes of one size.
-- **The pipes.** The Pipe Organ's model (and its simplifications), with wider
-  bores than the surviving pipes: at Dion's width they overblow in this model.
+- **The pipes.** The Pipe Organ's model (and its simplifications) without its
+  stretched modes and widening jet, and with wider bores than the surviving
+  pipes: at Dion's width they overblow in this model.
   A steeper fall in the jet's response above the fundamental would stop that,
   but the growth Thwaites and Fletcher (1983) measured on turbulent jets,
   summed over these mouths, goes the other way: it favours the next few modes
