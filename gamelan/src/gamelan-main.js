@@ -42,7 +42,7 @@ function update() {
   spectrum.set(f1, d.modes.map((m, i) => ({ f: m.f, alpha: 0.25 + 0.65 * Math.min(1, Math.abs(m.amp * m.out) / peak), color: i === 0 ? css('--accent') : m.kind === 'torsion' || m.kind === 'diameters' ? css('--accent-2') : undefined })));
   const reg = model.register(focus, P.instrument);
   $('#focus-name').textContent = noteName(focus);
-  $('#focus-size').textContent = `${reg.name}${d.bar ? ` · bar ${(100 * d.bar.L).toFixed(1)} × ${(100 * d.bar.w).toFixed(1)} × ${(1000 * d.bar.h).toFixed(0)} mm` : ''} · ${f1.toFixed(1)} Hz ${DEGREE(focus)}`;
+  $('#focus-size').textContent = `${reg.name}${d.bar ? ` · bar ${(100 * d.bar.L).toFixed(1)} × ${(100 * d.bar.w).toFixed(1)} cm, ${(1000 * d.bar.h).toFixed(1)} mm thick` : ''} · ${f1.toFixed(1)} Hz ${DEGREE(focus)}`;
   $('#modes').innerHTML = '<tr><th>mode</th><th>f (Hz)</th><th>ratio</th><th>T60 (s)</th><th>strike</th></tr>'
     + d.modes.map((m, n) => `<tr class="${n === 0 ? 'note' : m.kind}"><td>${modeName(m)}</td><td>${m.f.toFixed(1)}</td><td>${(m.f / f1).toFixed(3)}</td><td>${(6.91 / m.sigma).toFixed(2)}</td><td>${(Math.abs(m.amp * m.out) / peak).toFixed(2)}</td></tr>`).join('')
     + (d.tube ? `<tr class="air"><td>tube</td><td>${d.tube.f.toFixed(1)}</td><td>${(d.tube.f / f1).toFixed(3)}</td><td>${(6.91 / d.tube.sigma).toFixed(2)}</td><td>—</td></tr>` : '')
@@ -141,6 +141,9 @@ animate(() => {
   ctx.font = '10px system-ui, sans-serif';
   if (d.bar) {
     const x0 = 16, x1 = w - 16, show = [['bend', 1], ['bend', 2], ['bend', 3], ['torsion', 1]];
+    // the cords (a saron's pegs), at the note's own nodes, 22.4 % from each end
+    ctx.strokeStyle = css('--bamboo'); ctx.globalAlpha = 0.5; for (const u of [0.2242, 0.7758]) { const x = x0 + u * (x1 - x0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    ctx.globalAlpha = 1;
     show.forEach(([kind, n], r) => {
       const yc = ((r + 0.5) * h) / show.length, A = h / (show.length * 3);
       ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();

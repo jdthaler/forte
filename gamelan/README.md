@@ -24,15 +24,16 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/gamelan/>
 | `↑` `↓` | velocity |
 | `Space` | sustain: lifts the damping hand |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = the pairs' beat** (ombak); a firm press (aftertouch, past half way) bows a held note's bar or gong, each of a pair's partners, holding it as loud as the press (a full press as loud as the hardest stroke), and strikes it no more |
-| MPE | a note's own slide (CC74) is its own pair's beat; bars and gongs do not bend |
+| MPE | a note's own slide (CC74) is its own pair's beat; its own bend (Glide, off unless turned on) is a hand on the bar's end or the gong's rim, at most ten cents flat |
 
 ## Where to start
 
-Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+Eight presets, each a different idea, in the order to try them. The Presets
+menu opens on them too.
 
 | Preset | What to hear |
 |---|---|
-| Gangsa pair: the shimmer | two bronze bars for each note, tuned a few beats a second apart: the shimmer of Bali |
+| Gangsa pair: the shimmer | two bronze bars for each note, tuned 7.5 Hz apart: the shimmer of Bali |
 | Bali, everyone at once: fast, bright, stopped | the whole Balinese orchestra across the keyboard: fast, bright, and stopped by hand |
 | Javanese saron (no pairs) | a Javanese instrument with single bars: a plain, steady ring |
 | Bonang: kettle gongs on cords | a row of small bronze kettles resting on cords |
@@ -41,7 +42,8 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | Three beats at once: 1.5, 4 and 8 Hz | overtones left to ring as long as the note, each pair beating at its own speed |
 | Overtones that never fade: bronze as glass | bronze that hardly loses its overtones: it rings on like glass |
 
-The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+The Tour, in the header, plays through the physics step by step, and the rest
+of these notes explains it.
 
 ## The physics
 
@@ -51,7 +53,7 @@ The **Instrument** choice picks what the keys play:
 
 | | what it is | here |
 |---|---|---|
-| Gangsa | Bali's metallophones: bars hung on cords over bamboo tubes, played with hard wooden mallets | 7 mm bars, tubes, paired |
+| Gangsa | Bali's metallophones: bars hung on cords over bamboo tubes, played with hard wooden mallets | bars 6 mm thick at C3 to 17 mm at C7, tubes, paired |
 | Saron | Java's: thicker bars resting on a wooden trough, no tubes | 12 mm bars, paired only if asked |
 | Bonang | a row of kettle gongs, each lying on crossed cords, struck on the boss with cord-wound sticks | the measured modes of a small gong |
 | Gong ageng and kempul | the hanging gongs: the great gong that closes each cycle, and the smaller kempul | the measured modes of a gong ageng |
@@ -75,7 +77,7 @@ equal. No gamelan's tuning is quite another's (each set has its own
 
 The seven pélog notes are the white keys, 1 on C; the five sléndro notes are
 the black keys, 2 on C♯ up to 1 on A♯. The two share a tone, sléndro 6 on G♯
-and pélog 6 on A, both 800 ¢ above C, so every black key lies within 60 ¢ of
+and pélog 6 on A, both 800 ¢ above C, so every black key lies within 40 ¢ of
 its equal-tempered pitch and the white keys within 167 ¢.
 
 | key | C | C♯ | D | D♯ | E | F | F♯ | G | G♯ | A | A♯ | B |
@@ -89,8 +91,8 @@ moves every key on top.
 
 ### 3. A bar: a thick beam, bending and twisting
 
-A gamelan bar is short and thick (a gangsa's C4, here, 31 × 8.4 cm and
-7 mm thick; a saron's 40.5 × 9.5 cm and 12 mm), so it is a **Timoshenko
+A gamelan bar is short and thick (a gangsa's C4, here, 32.7 × 8.6 cm and
+7.8 mm thick; a saron's 40.5 × 9.5 cm and 12 mm), so it is a **Timoshenko
 beam**: as it bends, its slices also shear and turn, and that lowers its
 overtones the more, the thicker and shorter it is. For a free–free beam
 Huang (1961) gave the frequency equation in the dimensionless
@@ -103,27 +105,37 @@ with α, β = √(∓(r² + s²) + √((r² − s²)² + 4/b²)) / √2, and κ 
 0 it is Euler–Bernoulli's cos βL cosh βL = 1, whose partials are 1 : 2.756 :
 5.404 : 8.933. The bronze is a high-tin bronze, E = 105 GPa, ρ = 8600 kg/m³,
 ν = 0.34. Each bar is cut so that its first root is its note, with its own
-h/L (the length and the root are iterated together); its width grows with
-its length as the bars of a Balinese gamelan measured by Jones, Gee and
-Grimshaw (2010) (6.4 cm at 17 cm long, 9.3 cm at 40 cm).
+h/L (the length and the root are iterated together).
+
+A gangsa's bars have the sizes Jones, Gee and Grimshaw (2010) measured on a
+Balinese gamelan. Over its four octaves the bars go from 39.8 cm long and
+9.3 cm wide to 17 × 6.4 cm, and from "a few mm" thick at the bottom to "around
+2 cm" at the top. Lengths and notes fix the thickness, since f₁ = 1.03 √(E/ρ)
+h/L²: 6.0 mm for the lowest bar (136 Hz) and 17.6 mm for the highest, four
+octaves above. Here it is h = 7.8 mm × (f₁/C4)^0.386, and the width grows as
+L^0.45. A saron's bars are 12 mm at every note.
 
 On a gangsa the second partial sits at 2.75 × the note in the middle of the
-keyboard and 2.68 at C7; a saron's thicker bars reach 2.69 by C6. At h/L =
-0.1 it is 2.60, where Jones and colleagues measured 2.61 on an *ugal* bar.
-**Bar thickness** moves every bar's h/L at once.
+keyboard, 2.69 at C6 and 2.59 at C7; a saron's bars reach 2.69 by C6. Real
+bars scatter more than this: Jones and colleagues found 2.77 and 2.61 on two
+bars of the same note. **Bar thickness** moves every bar's h/L at once.
 
 Struck to one side of its centre line, the bar also **twists**. Its
 Saint-Venant torsion modes, fₙ = (n/2L) √(GK/ρIₚ), with Roark's torsion
 constant K = wh³[1/3 − 0.21 (h/w)(1 − h⁴/12w⁴)] and Iₚ = wh(w² + h²)/12, have
-nothing to do with the note: on a C4 gangsa bar the first lies at 2.1 × the
-note, between the bending modes. They radiate poorly (the bar's two edges
-move in opposite directions).
+nothing to do with the note: on a gangsa the first lies at 2.5 × the note at
+C3, 2.2 at C4 and 1.7 at C6: below the second bending mode from there up, as
+on every bar Jones and colleagues measured (2.4 on average). They radiate
+poorly (the bar's two edges move in opposite directions).
 
 The mallet lands **along** the bar (from the centre to the end) and **across**
 it: each bending mode is excited by its shape there (Euler–Bernoulli's,
 ±1 at the ends), each torsion mode by cos(nπu) times the offset. At the
 centre the second bending mode, antisymmetric, has a node, and on the centre
-line no torsion mode is touched: the note is at its purest.
+line no torsion mode is touched: only the third (5.35) rings with the note, 8 dB
+under it at C4. The cords pass at the note's own nodes, 22.4 % of the length
+from each end, which is 55 % of the way from the centre: struck there, the
+note is 45 dB weaker and only the overtones ring.
 
 ### 4. The tube under a gangsa's bar
 
@@ -131,8 +143,9 @@ A bamboo tube, closed at the bottom, a quarter wave long at the bar's note
 (× **Tube tuning**), its radius as wide as the bar allows but narrow beside a
 wavelength (ka ≤ 0.3, as the high tubes are). It loses its energy through its
 open end, σ = f (ka)², and to the viscous and thermal boundary layer on its
-wall, ω δᵥ (1 + (γ − 1)/√Pr) / 2a with δᵥ = √(2ν/ω): a quality factor of 70
-at C4.
+wall, ω δᵥ (1 + (γ − 1)/√Pr) / 2a with δᵥ = √(2ν/ω): a quality factor of 69
+at C4. At that Q the tube answers within about 2 Hz of its own note, so each
+bar of a pair has a tube cut for it, not one at the pair's mean.
 
 The bar's first mode q and the tube's air X are two oscillators sharing the
 air between them: forces −k Ẋ on the bar and +k q̇ on the air, which exchange
@@ -140,8 +153,10 @@ energy without making or losing any, with k = 0.003 × **Tube resonators** × ω
 A bar alone is a poor radiator at its note (the air slips round its edges:
 here its note radiates half as well as its overtones), the tube's open end a
 good one. So with the tube the note is louder at first, then shorter, as the
-air takes the bar's energy and radiates it away. A tube cut off the note
-takes less, and the two ring apart.
+air takes the bar's energy and radiates it away: in its first second about 7 dB
+louder at C3 and 4 dB at C4, and its T60 falls from 8.5 to 5.5 s and from 6
+to 4 s. A tube cut off the note takes up less, and the note is quieter but
+rings longer.
 
 ### 5. The gongs: their measured modes
 
@@ -162,7 +177,18 @@ deep rim) for a formula, so the model rings the modes measured on real ones:
 
 Struck on the boss, only the round modes move much; out on the face (**Strike
 point**) the modes with m nodal diameters come in as J_m(kr) ∝ r^m does near
-the centre, and the gong clangs.
+the centre, and the gong clangs. A gong ageng is not quite round, and a
+stroke on its boss reaches some of the others too: how much is set to the
+spectrum of Krueger and colleagues' struck gong (their Fig. 2a, averaged over
+10 s). At the default stroke the lines, in dB under the note, are:
+
+| Hz | 92 | 101.75 | 121.25 | 123.5 | 150.25 | 153.25 | 160 | 162.5 |
+|---|---|---|---|---|---|---|---|---|
+| measured | 29 | 61 | 19 | 20 | 35 | 43 | 45 | 46 |
+| here | 26 | 55 | 25 | 22 | 33 | 40 | 43 | 43 |
+
+The two modes with one nodal diameter lie a quarter turn apart, and the stroke
+goes out along the first one's, so the second hardly speaks.
 
 ### 6. A curved face: the gong's own ombak
 
@@ -170,20 +196,22 @@ A flat plate pushes back the same whichever way it bends; a curved face does
 not, so its potential has a cubic term. Between the note (u₁) and the second
 round mode (u₂), with u = ω₁ y,
 
-  V = G u₁² u₂ + Γ u₁⁴,   F₁ = −ω₁(2G u₁u₂ + Γ u₁³),   F₂ = −ω₁ G u₁²
+  V = G u₁² u₂ + Γ u₁⁴/4,   F₁ = −ω₁(2G u₁u₂ + Γ u₁³),   F₂ = −ω₁ G u₁²
 
 with G = 0.07 × **Face curvature** and Γ = 0.01 + G² (enough to keep V
 bounded). The note drives the second mode at twice its own frequency: its
 **second harmonic**, as the square of the note's amplitude. On a bonang the
 second round mode is far from 2f₁ (2.80 f₁) and the harmonic is faint. On the
-gong ageng the smith left it just below: 121.25 Hz against 2 × 61.75 =
-123.5 Hz. The harmonic and the mode it drives then **beat** at 2f₁ − f₂, 2.25 Hz,
-the dominant ombak Krueger and colleagues found (they heard about 2.5 Hz
-beats near 120 and 180 Hz, and faster ones, 3–13 Hz, between the close
-asymmetric modes near 150 and 160 Hz, which the model also rings). **The
-gong's own ombak** sets 2f₁ − f₂ on a 61.75 Hz gong; a gong of the same shape
-an octave higher beats twice as fast. Flatten the face and the harmonic and
-its beat are gone.
+gong ageng the smith left it just below: 121.25 Hz against 2 × 61.75 = 123.5
+Hz. The harmonic and the mode it drives then **beat** at 2f₁ − f₂, 2.25 Hz,
+the dominant ombak Krueger and colleagues found (they heard about 2.5 Hz beats
+near 120 and 180 Hz, and faster ones, 3–13 Hz, between the close asymmetric
+modes near 150 and 160 Hz: these the model rings too, as a faint, faster
+shimmer). **The gong's own ombak** sets 2f₁ − f₂ on a 61.75 Hz gong; a gong of
+the same shape an octave higher beats twice as fast. Struck hard, the coupling
+holds the note a few cents sharp at first, so the beat starts faster and slows
+as the gong dies away, as Harwood (2025) saw on this gong. Flatten the face
+and the harmonic and its beat are gone, and only the faster shimmer is left.
 
 ### 7. Paired tuning: ombak
 
@@ -193,10 +221,13 @@ together, each note is two notes a few hertz apart, and the sound beats at
 their difference. **Paired tuning (ombak)** is that difference, in hertz: the
 low partner sounds at f − b/2 and the high at f + b/2, each with its own bar
 and tube, struck together and panned a little apart (the low one left). The
-beat is the same in every register (as the ensembles tune it), so the
-partners are far apart in cents at the bottom and close at the top: at 6 Hz,
-94 ¢ on a 110 Hz note, 6 ¢ on 1760 Hz. Each partner's overtones follow its
-note, so they beat faster, 2.7 times as fast for the second.
+beat is the same in every register, as the ensembles tune it. In the 49 gong
+kebyar Andrew Toth measured in the 1970s it lies between 6 and 10 Hz,
+typically about 8 (Vitale & Sethares 2021); the default is 7.5. A gendèr
+wayang's is slower, about 5 Hz (Baumbusch). So the partners are far apart in
+cents at the bottom and close at the top: at 6 Hz, 94 ¢ on a 110 Hz note, 6 ¢
+on 1760 Hz. Each partner's overtones follow its note, so they beat faster, 2.7
+times as fast for the second.
 
 The gongs hang alone (no pairs). Off, the keys play one instrument, as in
 Java. The mod wheel moves the beat while notes ring (a single instrument
@@ -212,13 +243,21 @@ v^(−1/5) on harder strokes (Hertz), ∝ f^(−1/2) on a stiffer bar or kettle,
 and ∝ 1/f on the hanging gongs (each size of gong with a beater to match).
 
 Each mode decays in its own time: the note's T60 is **Ring time at C4** (× 0.8
-for a saron, 0.5 for a bonang, 1.5 for a gong) scaled as 1/√f, and the
-others' σ ∝ f^**rolloff** faster. **Damping hand**: as a metallophone player
-does, each stroke stops that player's last bar (struck more than 40 ms before:
-a chord rings on), with a hand whose T60 is **Hand damping**; or letting go
-of a key stops it; or nothing does. In the whole gamelan each octave is its
-own player. Space or the pedal lifts the hand; when it comes down, it stops
-every bar but each player's last.
+for a saron, 0.5 for a bonang) scaled as 1/√f, and the others' σ ∝
+f^**rolloff** faster. At the default of 1 a gangsa's C4 rings 6 s without its
+tube, its second partial 2.2 s and its third 1.1 s. A hanging gong's is × 1.27
+and scaled as 1/f: a smaller gong of the same shape and bronze loses the same
+share of its energy in each cycle. That makes 32 s at 61.75 Hz, as in Krueger
+and colleagues' spectrogram (their Fig. 2b), and the other modes take the
+rates read from it too: T60 36 s at 92 Hz, 13 s for the second round mode and
+26 s between 150 and 162 Hz (read from its colours, to about 15 %).
+
+**Damping hand**: as a metallophone player does, each stroke stops that
+player's last bar (struck more than 40 ms before: a chord rings on), with a
+hand whose T60 is **Hand damping**; or letting go of a key stops it; or
+nothing does. In the whole gamelan each octave is its own player. Space or the
+pedal lifts the hand; when it comes down, it stops every bar but each player's
+last.
 
 ### 9. The engine
 
@@ -231,7 +270,7 @@ once it has rung out; past 48 the quietest goes.
 ## What to listen for
 
 1. **A gangsa pair in pélog.** A melody on the white keys, every note
-   shimmering at 5 Hz.
+   shimmering at 7.5 Hz.
 2. **One bar, then the pair.** The same A4 with paired tuning off, then at
    6 Hz: the note starts to pulse.
 3. **The same beat all the way up.** A2, A4, A6 at 6 Hz: the pulse keeps its
@@ -277,13 +316,17 @@ tools/render-gamelan.mjs                  node tools/render-gamelan.mjs → exam
 - **The gongs are two measured gongs, scaled.** A bonang's kettles, a
   kenong's, a kempul's and a gong ageng's each differ; here every kettle is
   Perrin's small gong and every hanging gong Krueger's gong ageng, their
-  ratios kept across the keyboard. Which mode of the gong ageng has which
-  number of nodal diameters is assumed (its table gives the round ones).
+  ratios and losses kept across the keyboard; we found no measurement of how
+  long a kempul rings. Which mode of the gong ageng has which number of
+  nodal diameters is taken from its partner gong, whose lowest ten Bellows and
+  colleagues (2023) numbered. That gong has more modes, up to 650 Hz at least;
+  here there is nothing above the 236 Hz one.
 - **One quadratic term.** Only the note and the second round mode are
   coupled by the face; its other cubic and quartic terms, and the pitch
   glides of thin gongs, are left out.
 - **A pair is two copies of one bar**, retuned. Real partners differ in their
-  overtones as well, so those beat at rates of their own.
+  overtones as well, so those beat at rates of their own; we found no
+  measurement of by how much.
 - **The damping hand** is a uniform extra loss on every mode, with no knock of
   the hand arriving.
 
@@ -312,16 +355,31 @@ gong's curvature stay at every level.
 - W. A. Sethares & M. Vitale (2022). "Ombak and octave stretching in
   Balinese gamelan." *J. Mathematics and Music* 16(1), 1–17.
   [doi:10.1080/17459737.2020.1812128](https://doi.org/10.1080/17459737.2020.1812128).
+- W. Vitale & W. A. Sethares (2021). "Balinese gamelan tuning: the Toth
+  archives." *Analytical Approaches to World Music* 9(2).
+  [PDF](https://www.aawmjournal.com/articles/2021b/Vitale_Sethares_AAWM_Vol_9_2.pdf).
+  The ombak of 49 gamelan gong kebyar.
+- B. Baumbusch. "Lightbulb Ensemble: the acoustic concept of an American
+  gamelan." In *Performing Indonesia*. Freer|Sackler, Smithsonian Institution.
+  [Online](https://asia-archive.si.edu/essays/article-baumbusch/). The ombak of
+  gong kebyar, gendèr wayang and angklung.
 
 **The physics.**
 - R. Perrin, D. P. Elford, L. Chalmers, G. M. Swallowe, T. R. Moore,
   S. Hamdan & B. J. Halkon (2014). "Normal modes of a small gamelan gong."
   *J. Acoust. Soc. Am.* 136(4), 1942–1950.
   [doi:10.1121/1.4895683](https://doi.org/10.1121/1.4895683).
-- B. Krueger, K. L. Gee & D. Grimshaw (2010). "Acoustical and vibrometry
+- D. W. Krueger, K. L. Gee & J. Grimshaw (2010). "Acoustical and vibrometry
   analysis of a large Balinese gamelan gong." *J. Acoust. Soc. Am.* 128(1),
   EL8–EL13. [doi:10.1121/1.3425742](https://doi.org/10.1121/1.3425742).
-- M. Jones, K. L. Gee & D. Grimshaw (2010). "Vibrational characteristics of
+- S. D. Bellows, D. T. Harwood, K. L. Gee & M. R. Shepherd (2023).
+  "Directional characteristics of two gamelan gongs." *J. Acoust. Soc. Am.*
+  154(3), 1921–1931. [doi:10.1121/10.0021055](https://doi.org/10.1121/10.0021055).
+- D. Harwood (2025). "An investigation of the contribution of structural modes,
+  a Helmholtz resonance, and a nonlinear harmonic to the directional behavior
+  of Balinese gamelan gongs." Capstone report, Brigham Young University.
+  [PDF](https://physics.byu.edu/docs/thesis/1753).
+- M. E. Jones, K. L. Gee & J. Grimshaw (2010). "Vibrational characteristics of
   Balinese gamelan metallophones." *J. Acoust. Soc. Am.* 127(5), EL197–EL202.
   [doi:10.1121/1.3397234](https://doi.org/10.1121/1.3397234).
 - T. C. Huang (1961). "The effect of rotatory inertia and of shear

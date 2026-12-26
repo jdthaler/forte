@@ -4065,7 +4065,7 @@ inline const Vector kAll[] = {
   {"marimba.cents9", {"cents9", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF406, 1}, kC406, 7},
   {"marimba.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF407, 1}, kC407, 7},
   {"marimba.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF408, 1}, kC408, 7},
-  {"gamelan.ombak", {"ombak", "", "", forte::ParamKind::continuous, 0, 15, 5, 0.1, false, false, nullptr, 0, kF409, 2}, kC409, 7},
+  {"gamelan.ombak", {"ombak", "", "", forte::ParamKind::continuous, 0, 15, 7.5, 0.1, false, false, nullptr, 0, kF409, 2}, kC409, 7},
   {"gamelan.thick", {"thick", "", "", forte::ParamKind::continuous, 0.25, 3, 1, 0.01, true, false, nullptr, 0, kF410, 1}, kC410, 8},
   {"gamelan.along", {"along", "", "", forte::ParamKind::continuous, 0, 0.9, 0.12, 0.01, false, false, nullptr, 0, kF411, 1}, kC411, 8},
   {"gamelan.across", {"across", "", "", forte::ParamKind::continuous, 0, 0.9, 0.15, 0.01, false, false, nullptr, 0, kF412, 1}, kC412, 7},
