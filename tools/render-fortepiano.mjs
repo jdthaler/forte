@@ -30,7 +30,7 @@ function phrase(o = {}) {
   return play(P(o), 0.1 + 16 * q + 2.2, ev);
 }
 
-const C = [55, 64, 72];
+const D = [50, 57, 62, 65]; // D minor: notes whose fall shows the board’s thickness well
 const demos = [
   ['01-viennese-phrase', () => phrase()],
   ['02-bare-then-through-the-moderator', () => cat(phrase(), phrase({ moderator: true }))],
@@ -39,8 +39,8 @@ const demos = [
     return cat(play(P(), 3.4, bass), play(P({ wire: 'iron' }), 3.4, bass));
   }],
   ['04-thin-soundboard-then-thick', () => cat(
-    play(P(), 3.5, chord(0.05, C, 0.65, 3.2)),
-    play(P({ boardH: 7 }), 3.5, chord(0.05, C, 0.65, 3.2)))],
+    play(P(), 3.5, chord(0.05, D, 0.65, 3.2)),
+    play(P({ boardH: 7 }), 3.5, chord(0.05, D, 0.65, 3.2)))],
   ['05-one-string-then-two', () => cat(
     play(P({ stringing: 'one' }), 4, [[0.05, 'on', 67, 0.7], [3.8, 'off', 67]]),
     play(P(), 4, [[0.05, 'on', 67, 0.7], [3.8, 'off', 67]]))],

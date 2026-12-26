@@ -3,6 +3,7 @@
 #include "fortepiano-model.h"
 
 #include <algorithm>
+#include <complex>
 
 #include "forte/dsp.h"
 #include "fortepiano-params.h"
@@ -39,13 +40,14 @@ ModelParams modelParams(const double *P) {
 
 // ---- scale design ------------------------------------------------------------------------------
 
-// From c¹ up, a Pythagorean scale (L ∝ 1/f, c² = 25 cm), so every iron string stands at the same
-// stress, 4ρ(Lf)² = 0.53 GPa, two thirds of its breaking stress; below c¹ the strings are
-// foreshortened (L ∝ f^−0.65) to fit the case, FF 1.56 m, so the bass stands at lower stress.
-// Past FF the same, softly held under 2.2 m.
+// From c¹ up, a Pythagorean scale (L ∝ 1/f), so every iron string stands at the same stress,
+// 4ρ(Lf)² = 0.65 GPa, four fifths of its breaking stress; below c¹ the strings are foreshortened
+// (L ∝ f^−0.61) to fit the case, so the bass stands at lower stress. The lengths are those of
+// an Austrian piano of about 1790–95 (Metropolitan Museum 505526): c² 27.6 cm, FF 160 cm (its
+// longest, 160.6), f³ 10.3 (its shortest, 10.6). Past FF the same, softly held under 2.2 m.
 double scaleLength(double m) {
-  if (m >= 60) return 0.50 * std::pow(2.0, -(m - 60) / 12);
-  const double L = 0.50 * std::pow(2.0, 0.65 * (60 - m) / 12);
+  if (m >= 60) return 0.552 * std::pow(2.0, -(m - 60) / 12);
+  const double L = 0.552 * std::pow(2.0, 0.61 * (60 - m) / 12);
   return L / std::pow(1 + std::pow(L / 2.2, 6), 1.0 / 6);
 }
 // Gauges: iron 0.40 mm at g³ thickening to 0.58 mm at c; brass 0.62 mm at B thickening to 1.0 mm
@@ -141,18 +143,39 @@ static double hannFT(double k, double w) {
 
 // The bridge's three points, along a diagonal that misses the board's centre and its other nodal
 // lines of low modes (a point at the centre would drive only the odd–odd modes).
-std::array<double, 2> bridgePoint(int s) { const double t = (s + 0.5) / SEGMENTS; return {BOARD.a * (0.12 + 0.6 * t), BOARD.b * (0.78 - 0.40 * t)}; }
+std::array<double, 2> bridgePoint(int s) { const double t = (s + 0.5) / SEGMENTS; return {BOARD.a * (0.08 + 0.73 * t), BOARD.b * (0.74 - 0.34 * t)}; }
 
-// ∫₀ᵃ sin(qx) e^{iκx} dx, as {re, im}.
-std::array<double, 2> sinFT(double q, double kap, double a) {
-  auto E = [a](double beta) -> std::array<double, 2> { // (e^{iβa} − 1)/(iβ)
-    if (std::fabs(beta) < 1e-9) return {a, 0};
-    const double c = std::cos(beta * a) - 1, s = std::sin(beta * a);
-    return {s / beta, -c / beta};
-  };
-  const auto [ar, ai] = E(q + kap);
-  const auto [br, bi] = E(kap - q);
-  return {(ai - bi) / 2, -(ar - br) / 2};
+// The board is glued down all round, so its edges are clamped: mode m across a width a has the shape
+// of a clamped beam's,
+//   X(x) = cosh βx − cos βx − σ (sinh βx − sin βx),   cos βa · cosh βa = 1,   ∫₀ᵃ X² dx = a,
+// written with exponentials that fall from either edge, which cannot overflow:
+//   X(x) = A e^{−βx} + C e^{−β(a−x)} − cos βx + σ sin βx,   A = (1 + σ)/2,   C = (1 − σ) e^{βa}/2.
+ClampedShape::ClampedShape(int m) {
+  z = (m + 0.5) * PI; // βa, by Newton's method
+  for (int it = 0; it < 6; it++) z -= (std::cos(z) - 1 / std::cosh(z)) / (-std::sin(z) + std::sinh(z) / sq(std::cosh(z)));
+  const double e = std::exp(-z), c = std::cos(z), s = std::sin(z);
+  C = (c - s - e) / (1 - 2 * e * s - e * e);
+  sigma = 1 - 2 * C * e;
+  A = (1 + sigma) / 2;
+}
+double ClampedShape::at(double u) const { return A * std::exp(-z * u) + C * std::exp(-z * (1 - u)) - std::cos(z * u) + sigma * std::sin(z * u); }
+
+// ∫₀ᵃ X(x) e^{iκx} dx, as {re, im}.
+std::array<double, 2> ClampedShape::ft(double kap, double a) const {
+  using cd = std::complex<double>;
+  const cd i(0, 1), edge = std::polar(1.0, kap * a); // e^{iκa}
+  const double b = z / a, e = std::exp(-z);
+  auto E = [&](double w) -> cd { return std::fabs(w) * a < 1e-9 ? cd(a) : (std::polar(1.0, w * a) - 1.0) / (i * w); }; // ∫ e^{iwx}
+  const cd up = E(kap + b), dn = E(kap - b);
+  const cd r = A * (1.0 - e * edge) / cd(b, -kap) + C * (edge - e) / cd(b, kap) - (up + dn) / 2.0 + sigma * (up - dn) / (2.0 * i);
+  return {r.real(), r.imag()};
+}
+
+// A clamped plate's mode (m, n), from those shapes by Rayleigh's quotient (Warburton 1954): ω in
+// units of √(D/ρh), with ∫ X′² dx = H/a, H = σz(σz − 2).
+static double clampedOmega(const ClampedShape &X, const ClampedShape &Y, double a, double b) {
+  auto H = [](const ClampedShape &s) { return s.sigma * s.z * (s.sigma * s.z - 2); };
+  return std::sqrt(sq(sq(X.z / a)) + sq(sq(Y.z / b)) + 2 * H(X) * H(Y) / sq(a * b));
 }
 
 const double RES_Q = (std::sqrt(RES_STEP) / (RES_STEP - 1)) * std::sqrt(std::numbers::sqrt2 - 1);
@@ -166,21 +189,25 @@ static double meanResponse(const BoardModel &B);
 static BoardModel buildBoard(double boardH, double fmax = BOARD.fmax, int maxModes = BOARD.maxModes) {
   const double h = boardH * 1e-3; // mm → m
   const double D = BOARD.Dh * h * h * h, rhoh = BOARD.rho * h, a = BOARD.a, b = BOARD.b;
-  const double cB = PI * PI * std::sqrt(D / rhoh), wMax = TAU * fmax, wTop = std::pow(RES_STEP, RES_BANDS) * wMax;
+  const double cB = std::sqrt(D / rhoh), wMax = TAU * fmax, wTop = std::pow(RES_STEP, RES_BANDS) * wMax;
   struct M { int m, n; double w; };
   std::vector<M> all;
-  for (int m = 1; cB * sq(m / a) < wTop; m++) {
+  std::vector<ClampedShape> X; // X[m − 1]: the shape with m half waves, along either side
+  auto beam = [&](int m) -> const ClampedShape & { while ((int)X.size() < m) X.emplace_back((int)X.size() + 1); return X[m - 1]; };
+  for (int m = 1;; m++) {
+    const ClampedShape Xm = beam(m);
     for (int n = 1;; n++) {
-      const double w = cB * (sq(m / a) + sq(n / b));
+      const double w = cB * clampedOmega(Xm, beam(n), a, b);
       if (w >= wTop) break;
       all.push_back({m, n, w});
     }
+    if (all.empty() || all.back().m < m) break;
   }
   std::stable_sort(all.begin(), all.end(), [](const M &x, const M &y) { return x.w < y.w; });
   int K = 0;
   while (K < (int)all.size() && K < maxModes && all[K].w < wMax) K++;
   const double fRes = K < (int)all.size() ? std::min(fmax, all[K].w / TAU) : fmax;
-  const double N = 2 / std::sqrt(rhoh * a * b);
+  const double N = 1 / std::sqrt(rhoh * a * b); // ∫ X² dx = a: each mode of unit mass
   BoardModel B;
   B.boardH = boardH; B.D = D; B.rhoh = rhoh; B.fmax = fmax; B.K = K; B.fRes = fRes;
   B.omega.resize(K); B.sigma.resize(K); B.phi.resize(K * SEGMENTS); B.RL.resize(K); B.RR.resize(K); B.m.resize(K); B.n.resize(K);
@@ -188,13 +215,13 @@ static BoardModel buildBoard(double boardH, double fmax = BOARD.fmax, int maxMod
   for (int i = 0; i < SEGMENTS; i++) pts[i] = bridgePoint(i);
   const double th = (BOARD.theta * PI) / 180;
   const double mics[2] = {(-20 * PI) / 180, (-65 * PI) / 180}; // azimuths: a spaced pair on one side, so that the low modes reach both in phase
-  auto shape = [&](int m, int n, int i) { return N * std::sin((m * PI * pts[i][0]) / a) * std::sin((n * PI * pts[i][1]) / b); };
+  auto shape = [&](int m, int n, int i) { return N * X[m - 1].at(pts[i][0] / a) * X[n - 1].at(pts[i][1] / b); };
   auto radiation = [&](int m, int n, double w, int j) {
     const double kap = (w / BOARD.c) * std::sin(th);
     const double kl = (w / BOARD.c) * BOARD.ell, shortCircuit = kl / std::hypot(1.0, kl);
     const double kx = kap * std::cos(mics[j]), ky = kap * std::sin(mics[j]);
-    const auto [xr, xi] = sinFT((m * PI) / a, kx, a);
-    const auto [yr, yi] = sinFT((n * PI) / b, ky, b);
+    const auto [xr, xi] = X[m - 1].ft(kx, a);
+    const auto [yr, yi] = X[n - 1].ft(ky, b);
     const double qr = xr * yr - xi * yi, qi = xr * yi + xi * yr, c = -(kx * a + ky * b) / 2;
     const double pr = qr * std::cos(c) - qi * std::sin(c), pi = qr * std::sin(c) + qi * std::cos(c);
     return N * std::hypot(pr, pi) * signOr1(pr + pi) * shortCircuit;
@@ -342,6 +369,7 @@ KeyModel keyModel(int m, const ModelParams &P, const BoardModel &board, double f
   // the hammer strikes all ns strings at once: its mass and leather are the whole hammer's
   d.hammer = {hd.mass * P.hammerMass, hd.K * P.hardness, hd.p, LEATHER_ALPHA, 0, 0, 0, 0};
   d.hasDamper = m <= KEY_HI;
+  d.pad = std::max(1.0, S.f0 / keyFreq(60));
   d.kc = (wireOf(m, P.wire).E * (PI * S.d * S.d / 4)) / (2 * S.L); // the wire's stretch stiffness EA/2L
   d.n = N; d.nV = N;
   return d;

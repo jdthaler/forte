@@ -16,7 +16,7 @@ The tubes are cut to length, the low ones longest. Listen to the clang of the st
     play: [{ at: 0, pedal: true }, note('G4', { dur: 6 }), note('G4', { at: 6.5, dur: 5, vel: 0.4 }), { at: 14, pedal: false }],
     text: `The note you hear is not any mode of the tube. A free bar’s modes lie near (2n + 1)²: modes **4, 5 and 6** fall close to 2 : 3 : 4, like the 2nd, 3rd and 4th harmonics of a note an octave below mode 4. The ear fills in that missing fundamental, a virtual pitch: the **strike note** (the dashed line).
 
-The strike note view puts every mode on that note’s harmonics: modes 4–6 in gold sit near 2, 3 and 4; the low modes 1–3 are below it and barely heard.`,
+The strike note view puts every mode on that note’s harmonics: modes 4–6 in gold sit near 2, 3 and 4. Of the low modes, 1 and 2 are below it and faint; mode 3, a little above it, comes through on the high tubes.`,
   },
   {
     title: 'The air takes the high modes',
@@ -25,13 +25,13 @@ The strike note view puts every mode on that note’s harmonics: modes 4–6 in 
     play: [{ at: 0, pedal: true }, note('D5', { dur: 8 }), { at: 11, pedal: false }],
     text: `A tube a few centimetres across is a poor loudspeaker for its low modes: the air flows round it from one side to the other. Once its bending waves travel faster than sound (above a few hundred hertz here) it radiates well, and the higher the mode, the faster it loses its energy to the air.
 
-So a hard mallet’s bright **clang** of high modes fades in a second or two (watch the spectrogram), and modes 4–6, the strike note, hum on for many seconds. The ⓘ beside the strike note’s title gives each one’s ring time.`,
+So a hard mallet’s bright **clang** of high modes fades in a second or two (watch the spectrogram), and the strike note’s modes hum on for many more. The ⓘ beside the strike note’s title gives each one’s ring time.`,
   },
   {
     title: 'Mallets',
     views: ['Spectrum', 'Spectrogram'],
-    play: [{ at: 0, pedal: true }, note('C5', { dur: 3, vel: 0.8 }), { at: 3, set: { hardness: 150, mass: 300 } }, note('C5', { at: 3.2, dur: 3.5, vel: 0.8 }), { at: 6.7, set: { hardness: 30000, mass: 150 } }, note('C5', { at: 6.9, dur: 3.5, vel: 0.8 }), { at: 13, pedal: false }],
-    text: `The same tube struck three ways: the orchestra’s **rawhide** mallet, then a **leather-wrapped** one, then **brass**. A soft face stays on the cap for longer and cannot shake the fast modes: the strike note alone, mellow.
+    play: [{ at: 0, pedal: true }, note('C5', { dur: 3, vel: 0.8 }), { at: 3, set: { hardness: 300, mass: 250, speedMax: 5 } }, note('C5', { at: 3.2, dur: 3.5, vel: 0.8 }), { at: 6.7, set: { hardness: 30000, mass: 150, speedMax: 3 } }, note('C5', { at: 6.9, dur: 3.5, vel: 0.8 }), { at: 13, pedal: false }],
+    text: `The same tube struck three ways: the orchestra’s **rawhide** mallet, then a **leather-wrapped** one, then **brass**. A soft face stays on the cap for longer and cannot shake the fast modes. It leaves mostly the tube’s low modes, under the strike note: a dark boom.
 
 A hard face leaves within a fraction of a millisecond and rings every mode up to the treble: a bright, hard clang.`,
   },
