@@ -116,7 +116,7 @@ void VoiceEngine::start(Voice &v, int key, double velocity) {
   v.folds = Folds{};
   v.bend = expr.bendOf(key);
   const double vw = expr.slideOr(key, P[p::vowel]);
-  v.N = std::clamp((int)std::lround((P[p::length] / 100) * fo / C), 8, MAXN);
+  v.N = std::clamp((int)std::lround(((int)P[p::singer] == singer_::choir ? singerTract(key) : P[p::length] / 100) * fo / C), 8, MAXN);
   // a high note a little over what the jaw can raise F1 to: sung with the tract drawn shorter
   if (P[p::tuning] >= 0.5) v.N = std::max(8, sectionsFor(vw, P[p::larynx] * 1e-4, keyFreq(key) * keyboard.ratio(key) * bendNow * v.bend, v.N, C / fo));
   for (int j = 0; j < MAXN; j++) v.F[0][j] = v.B[0][j] = v.F[1][j] = v.B[1][j] = 0;

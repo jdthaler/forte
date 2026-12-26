@@ -1008,8 +1008,51 @@
    }
   },
   {
-   "name": "preset: Crooner: close and breathy",
+   "name": "preset: Four-part choir: bass, tenor, alto, soprano",
    "preset": 12,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -17.67,
+    "rms": -25.97,
+    "env": [
+     -33.14,
+     -26.02,
+     -24.28,
+     -23.8,
+     -23.57,
+     -23.65,
+     -23.33,
+     -23.65,
+     -23.49,
+     -23.59,
+     -26.14,
+     -33.03,
+     -39.94,
+     -46.78,
+     -53.73,
+     -61.05
+    ],
+    "partial": 789.604,
+    "centroid": 4031,
+    "decay": 2.64
+   }
+  },
+  {
+   "name": "preset: Crooner: close and breathy",
+   "preset": 13,
    "seconds": 1.6,
    "events": [
     [
@@ -1052,7 +1095,7 @@
   },
   {
    "name": "preset: Soul lead: raw, with a quick vibrato",
-   "preset": 13,
+   "preset": 14,
    "seconds": 1.6,
    "events": [
     [
@@ -1095,7 +1138,7 @@
   },
   {
    "name": "preset: Voice bass: tight and dry, wah on the wheel",
-   "preset": 14,
+   "preset": 15,
    "seconds": 1.6,
    "events": [
     [
@@ -1138,7 +1181,7 @@
   },
   {
    "name": "preset: Plainchant in a cathedral",
-   "preset": 15,
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -1181,7 +1224,7 @@
   },
   {
    "name": "preset: Ghost choir: slow breath, wavering",
-   "preset": 16,
+   "preset": 17,
    "seconds": 1.6,
    "events": [
     [
@@ -1224,7 +1267,7 @@
   },
   {
    "name": "preset: A crowd: no two hold the note",
-   "preset": 17,
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -1267,7 +1310,7 @@
   },
   {
    "name": "preset: Whispered puffs: a hi-hat made of breath",
-   "preset": 18,
+   "preset": 19,
    "seconds": 1.6,
    "events": [
     [
@@ -1310,7 +1353,7 @@
   },
   {
    "name": "preset: Straight and plain, as the computer sang in 1961",
-   "preset": 19,
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -1353,7 +1396,7 @@
   },
   {
    "name": "preset: Breathy voice (folds apart)",
-   "preset": 20,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -1396,7 +1439,7 @@
   },
   {
    "name": "preset: Whisper: folds too far apart to move",
-   "preset": 21,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -1439,7 +1482,7 @@
   },
   {
    "name": "preset: Pressed voice: folds squeezed",
-   "preset": 22,
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -1482,7 +1525,7 @@
   },
   {
    "name": "preset: Falsetto: thin folds",
-   "preset": 23,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -1525,7 +1568,7 @@
   },
   {
    "name": "preset: Belting: high pressure",
-   "preset": 24,
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1568,7 +1611,7 @@
   },
   {
    "name": "preset: Bulgarian open throat: bright and straight",
-   "preset": 25,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1611,7 +1654,7 @@
   },
   {
    "name": "preset: Kulning: calling the cattle home",
-   "preset": 26,
+   "preset": 27,
    "seconds": 1.6,
    "events": [
     [
@@ -1654,7 +1697,7 @@
   },
   {
    "name": "preset: Overtone singing: a whistle above the drone",
-   "preset": 27,
+   "preset": 28,
    "seconds": 1.6,
    "events": [
     [
@@ -1697,7 +1740,7 @@
   },
   {
    "name": "preset: Operatic wobble: wide, slow vibrato",
-   "preset": 28,
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -1740,7 +1783,7 @@
   },
   {
    "name": "preset: A tired voice: the wobble",
-   "preset": 29,
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -1783,7 +1826,7 @@
   },
   {
    "name": "preset: Vocal fry: every pulse heard",
-   "preset": 30,
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -1826,7 +1869,7 @@
   },
   {
    "name": "preset: The same tenor, larynx wide: the ring is gone",
-   "preset": 31,
+   "preset": 32,
    "seconds": 1.6,
    "events": [
     [
@@ -1869,49 +1912,6 @@
   },
   {
    "name": "preset: High ee with the jaw kept shut: it chokes",
-   "preset": 32,
-   "seconds": 1.6,
-   "events": [
-    [
-     0,
-     "on",
-     60,
-     0.7
-    ],
-    [
-     1,
-     "off",
-     60
-    ]
-   ],
-   "summary": {
-    "peak": -25.57,
-    "rms": -37.85,
-    "env": [
-     -39.77,
-     -36.01,
-     -35.69,
-     -35.64,
-     -35.79,
-     -35.47,
-     -35.84,
-     -35.5,
-     -35.76,
-     -35.59,
-     -40.51,
-     -53.65,
-     -67.75,
-     -106.8,
-     -120,
-     -120
-    ],
-    "partial": 262.248,
-    "centroid": 5867,
-    "decay": 0.29
-   }
-  },
-  {
-   "name": "preset: High ee, jaw opening with the note: it sings out",
    "preset": 33,
    "seconds": 1.6,
    "events": [
@@ -1954,8 +1954,51 @@
    }
   },
   {
-   "name": "preset: Wide vibrato, hard walls: harmonics flash by",
+   "name": "preset: High ee, jaw opening with the note: it sings out",
    "preset": 34,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.57,
+    "rms": -37.85,
+    "env": [
+     -39.77,
+     -36.01,
+     -35.69,
+     -35.64,
+     -35.79,
+     -35.47,
+     -35.84,
+     -35.5,
+     -35.76,
+     -35.59,
+     -40.51,
+     -53.65,
+     -67.75,
+     -106.8,
+     -120,
+     -120
+    ],
+    "partial": 262.248,
+    "centroid": 5867,
+    "decay": 0.29
+   }
+  },
+  {
+   "name": "preset: Wide vibrato, hard walls: harmonics flash by",
+   "preset": 35,
    "seconds": 1.6,
    "events": [
     [
@@ -1998,7 +2041,7 @@
   },
   {
    "name": "preset: As if on helium: formants up, the note the same",
-   "preset": 35,
+   "preset": 36,
    "seconds": 1.6,
    "events": [
     [
@@ -2041,7 +2084,7 @@
   },
   {
    "name": "preset: As if on SF₆: formants down, the note the same",
-   "preset": 36,
+   "preset": 37,
    "seconds": 1.6,
    "events": [
     [
@@ -2084,7 +2127,7 @@
   },
   {
    "name": "preset: Folds almost too far apart: low keys whisper",
-   "preset": 37,
+   "preset": 38,
    "seconds": 1.6,
    "events": [
     [
@@ -2127,7 +2170,7 @@
   },
   {
    "name": "preset: Giant: a throat 24 cm long",
-   "preset": 38,
+   "preset": 39,
    "seconds": 1.6,
    "events": [
     [
@@ -2170,7 +2213,7 @@
   },
   {
    "name": "preset: Toy voice: a throat 10 cm long",
-   "preset": 39,
+   "preset": 40,
    "seconds": 1.6,
    "events": [
     [
@@ -2213,7 +2256,7 @@
   },
   {
    "name": "preset: Hard-walled giant: a tract of glass, 24 cm long",
-   "preset": 40,
+   "preset": 41,
    "seconds": 1.6,
    "events": [
     [

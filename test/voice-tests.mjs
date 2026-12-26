@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../voice/src/voice-instrument.js';
+import { SINGERS, singerOf, tractLength } from '../voice/src/voice-params.js';
 import { wasmModel } from '../voice/src/voice-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
@@ -301,6 +302,19 @@ test('folds apart: breathy keeps the pitch with more noise between the harmonics
   const w = run(e, 1.2);
   assert.ok(e.voices[0].f === 0 || hnr(w) < 6, `the whisper: no steady pitch (${e.voices[0].f.toFixed(1)} Hz, ${hnr(w).toFixed(1)} dB)`);
   assert.ok(rms(w, a) > 0.003, `but a sound (${rms(w, a).toFixed(4)})`);
+});
+test('Singer, by key: each of the four sings its keys from its own tract (as the page names it, to a section), so ah\'s F1 to F3 go up by the tracts\' ratio over each break, and one singer\'s do not', () => {
+  const at = (key, o) => { const e = engine(P({ ...STEADY, tuning: false, ...o })); e.noteOn(key, 0.7); run(e, 0.05); return (e.voices[0].N * 350) / e.rate; };
+  let from = 0;
+  for (const [name, last, length] of SINGERS) {
+    for (const key of [Math.max(36, from), Math.min(84, last)]) near(at(key, { singer: 'choir' }), length / 100, 0.004, `${name}, key ${key}`);
+    from = last + 1;
+  }
+  for (const key of [56, 57, 84]) near(at(key, {}), 0.175, 0.004, `one singer, key ${key}`);
+  for (const [lo, hi] of [[56, 57], [62, 63], [68, 69]]) {
+    const areas = M.areas(2, 0.6e-4, M.SECTIONS, 0), [a, b] = [lo, hi].map((k) => M.formants(areas, tractLength({ singer: 'choir' }, k) / 100, 3)), ratio = singerOf(lo)[2] / singerOf(hi)[2];
+    a.forEach((f, i) => near(b[i] / f, ratio, 0.02 * ratio, `F${i + 1} over the break at ${lo}`));
+  }
 });
 test('the singer\'s formant: narrowing the larynx tube lifts the band from 2.5 to 3.5 kHz against the rest by 5 dB or more', () => {
   const key = 55, f0 = tunedFreq(P(), key), a = Math.round(0.6 * FS);
