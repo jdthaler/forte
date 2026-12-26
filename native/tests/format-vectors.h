@@ -213,7 +213,7 @@ inline const Case kC98[] = {{0.5, "× 0.50"}, {0.6299605249474366, "× 0.63"}, {
 inline const forte::FormatSegment kF99[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC99[] = {{0.4, "× 0.40"}, {0.5428835233189814, "× 0.54"}, {0.7368062997280773, "× 0.74"}, {1, "× 1.00"}, {1.3572088082974532, "× 1.36"}, {1.8420157493201934, "× 1.84"}, {2.5, "× 2.50"}};
 inline const forte::FormatSegment kF100[] = {{kNoLimit, "", " jet widths", 1, 0, 2, false, false, false, false}};
-inline const Case kC100[] = {{0, "0.00 jet widths"}, {0.25, "0.25 jet widths"}, {0.5, "0.50 jet widths"}, {0.75, "0.75 jet widths"}, {1, "1.00 jet widths"}, {1.25, "1.25 jet widths"}, {1.5, "1.50 jet widths"}, {0.4, "0.40 jet widths"}};
+inline const Case kC100[] = {{0, "0.00 jet widths"}, {0.25, "0.25 jet widths"}, {0.5, "0.50 jet widths"}, {0.75, "0.75 jet widths"}, {1, "1.00 jet widths"}, {1.25, "1.25 jet widths"}, {1.5, "1.50 jet widths"}, {0.8, "0.80 jet widths"}};
 inline const forte::FormatSegment kF101[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC101[] = {{0, "× 0.00"}, {0.65, "× 0.65"}, {1.35, "× 1.4"}, {2, "× 2.0"}, {2.6500000000000004, "× 2.7"}, {3.35, "× 3.4"}, {4, "× 4.0"}, {1, "× 1.0"}};
 inline const forte::FormatSegment kF102[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -3756,7 +3756,7 @@ inline const Vector kAll[] = {
   {"pipes.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF97, 1}, kC97, 8},
   {"pipes.cutup", {"cutup", "", "", forte::ParamKind::continuous, 0.5, 2, 1, 0, true, false, nullptr, 0, kF98, 2}, kC98, 7},
   {"pipes.gain", {"gain", "", "", forte::ParamKind::continuous, 0.4, 2.5, 1, 0, true, false, nullptr, 0, kF99, 1}, kC99, 7},
-  {"pipes.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 1.5, 0.4, 0.01, false, false, nullptr, 0, kF100, 1}, kC100, 8},
+  {"pipes.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 1.5, 0.8, 0.01, false, false, nullptr, 0, kF100, 1}, kC100, 8},
   {"pipes.noise", {"noise", "", "", forte::ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kF101, 2}, kC101, 8},
   {"pipes.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.55, 0.01, false, false, nullptr, 0, kF102, 1}, kC102, 8},
   {"pipes.volume", {"volume", "", "", forte::ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kF103, 2}, kC103, 8},

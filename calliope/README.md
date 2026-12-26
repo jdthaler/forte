@@ -100,9 +100,9 @@ whistle's cut-up W is cut so that the jet's delay θ = U_e/(f W) is 13 at
 
 ### 5. The bell
 
-The bell is the Pipe Organ's stopped flue pipe (jet drive, its modes 1 : 3
-: 5, wall and radiation losses, vortex shedding at the mouth; see
-`pipes/README.md`) with its mouth all round (90 % of the circumference, the
+The bell is the Pipe Organ's stopped flue pipe in a plainer form (jet drive
+by a jet of constant width, its modes 1 : 3 : 5 exactly, wall and radiation
+losses, vortex shedding at the mouth; see `pipes/README.md`) with its mouth all round (90 % of the circumference, the
 rest its webs), voiced as an air-equivalent pipe at f c_air/c_hot and played
 retimed by r = c_gas/c_air: a bell's pitch follows its gas as the wall warms,
 while its jet is in the bell's own time, U_e/r. Each whistle is then tuned in

@@ -17,6 +17,7 @@ PipeModel pipeModel(double f, bool stopped, double bore, const Voicing &v, doubl
   o.scale = boreD(f, bore, stopped) / pipes::toepferD(f); // the Pipe Organ's model takes the diameter as a share of Töpfer's
   o.W = cutW(f, stopped);
   o.tune = tune;
+  o.spread = 0; o.stretched = false; o.offsetStopped = o.flueStopped = 1; // this instrument's pipes are voiced for harmonic modes and a jet that keeps its width
   return pipes::pipeModel(f, stopped, {v.cutup, v.gain * GAIN, v.offset}, o);
 }
 
