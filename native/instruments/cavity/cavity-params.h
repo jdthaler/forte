@@ -25,7 +25,7 @@ inline const FormatSegment kFormat_bunch[] = {{kNoLimit, "", " %", 100, 0, 1, fa
 inline const FormatSegment kFormat_offset[] = {{kNoLimit, "", " %", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_beta[] = {{kNoLimit, "β = ", "", 1, 0, 3, false, false, false, false}};
 inline const FormatSegment kFormat_current[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_spacing[] = {{kNoLimit, "", " RF periods", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_spacing[] = {{kNoLimit, "", "", 1, 0, 1, false, false, false, true}};
 inline const FormatSegment kFormat_cells[] = {{kNoLimit, "", " cells", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_coupling[] = {{kNoLimit, "", " %", 100, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_betag[] = {{kNoLimit, "β_g = ", "", 1, 0, 3, false, false, false, false}};
@@ -66,10 +66,10 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"bunch", "Bunch length", "Beam", ParamKind::continuous, 0.005, 0.3, 0.06, 0, true, false, nullptr, 0, kFormat_bunch, 1},
-  {"offset", "Beam offset", "Beam", ParamKind::continuous, 0, 0.6, 0.15, 0.005, false, true, nullptr, 0, kFormat_offset, 1},
+  {"offset", "Beam offset", "Beam", ParamKind::continuous, 0, 0.39, 0.15, 0.005, false, true, nullptr, 0, kFormat_offset, 1},
   {"beta", "Particle speed (β = v/c)", "Beam", ParamKind::continuous, 0.3, 1, 1, 0.005, false, false, nullptr, 0, kFormat_beta, 1},
   {"current", "Beam current (held keys)", "Beam", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_current, 1},
-  {"spacing", "Bunch spacing", "Beam", ParamKind::continuous, 1, 16, 4, 1, false, false, nullptr, 0, kFormat_spacing, 1},
+  {"spacing", "Bunch spacing", "Beam", ParamKind::continuous, 0.5, 16, 4, 0.5, false, false, nullptr, 0, kFormat_spacing, 1},
   {"cells", "Cells", "Cavity", ParamKind::continuous, 1, 12, 9, 1, false, false, nullptr, 0, kFormat_cells, 1},
   {"coupling", "Cell-to-cell coupling", "Cavity", ParamKind::continuous, 0.002, 0.06, 0.0187, 0, true, false, nullptr, 0, kFormat_coupling, 1},
   {"betag", "Cell design speed (β_g)", "Cavity", ParamKind::continuous, 0.3, 1, 1, 0.005, false, false, nullptr, 0, kFormat_betag, 1},
@@ -114,30 +114,30 @@ inline const PresetValue kPreset5[] = {{p::cells, 1}, {p::qhom, 1000000}, {p::qe
 inline const PresetValue kPreset6[] = {{p::cells, 6}, {p::betag, 0.61}, {p::beta, 0.55}, {p::coupling, 0.0153}, {p::bunch, 0.03}, {p::probe, 1}};
 inline const PresetValue kPreset7[] = {{p::cells, 6}, {p::betag, 0.61}, {p::beta, 0.61}, {p::coupling, 0.0153}, {p::bunch, 0.03}, {p::probe, 1}, {p::current, 0.2}, {p::spacing, 2}};
 inline const PresetValue kPreset8[] = {{p::cells, 1}, {p::qext, 100000000000}, {p::qhom, 100000000000}, {p::temp, 1.6}, {p::release, 300000000}, {p::bunch, 0.04}, {p::offset, 0}};
-inline const PresetValue kPreset9[] = {{p::cells, 7}, {p::coupling, 0.022}, {p::current, 0.3}, {p::spacing, 1}, {p::qhom, 1000000}, {p::quench, 6}};
-inline const PresetValue kPreset10[] = {{p::cells, 2}, {p::coupling, 0.045}, {p::beta, 0.72}, {p::offset, 0}, {p::qext, 3000000000}, {p::release, 200000000}, {p::bunch, 0.05}};
+inline const PresetValue kPreset9[] = {{p::cells, 7}, {p::coupling, 0.022}, {p::current, 0.3}, {p::spacing, 0.5}, {p::qhom, 1000000}, {p::quench, 6}};
+inline const PresetValue kPreset10[] = {{p::cells, 2}, {p::coupling, 0.045}, {p::beta, 0.72}, {p::offset, 0}, {p::qext, 3000000000}, {p::release, 200000000}, {p::bunch, 0.05}, {p::probe, 1}};
 inline const PresetValue kPreset11[] = {{p::cells, 1}, {p::beta, 0.4}, {p::betag, 0.4}, {p::bunch, 0.01}, {p::offset, 0.35}, {p::qext, 600000000}, {p::qhom, 400000000}, {p::release, 100000000}};
 inline const PresetValue kPreset12[] = {{p::cells, 1}, {p::qext, 120000000}, {p::qhom, 2000000}, {p::bunch, 0.04}, {p::offset, 0.2}, {p::lorentz, 0}, {p::release, 100000000}};
 inline const PresetValue kPreset13[] = {{p::release, 1000000000}, {p::bunch, 0.05}, {p::qhom, 30000000}, {p::cells, 5}};
-inline const PresetValue kPreset14[] = {{p::cells, 12}, {p::beta, 0.55}, {p::qhom, 100000000000}, {p::qext, 3000000000}, {p::bunch, 0.015}, {p::offset, 0.45}, {p::coupling, 0.03}, {p::release, 300000000}};
-inline const PresetValue kPreset15[] = {{p::temp, 7}, {p::cells, 2}, {p::bunch, 0.08}, {p::offset, 0.1}, {p::lorentz, 60}, {p::mech, 25}};
+inline const PresetValue kPreset14[] = {{p::cells, 12}, {p::beta, 0.55}, {p::qhom, 100000000000}, {p::qext, 3000000000}, {p::bunch, 0.015}, {p::offset, 0.39}, {p::coupling, 0.03}, {p::release, 300000000}};
+inline const PresetValue kPreset15[] = {{p::temp, 5.8}, {p::cells, 2}, {p::bunch, 0.08}, {p::offset, 0.1}, {p::lorentz, 60}, {p::mech, 25}};
 inline const PresetValue kPreset16[] = {{p::current, 0.6}, {p::spacing, 1}, {p::qext, 400000000}, {p::quench, 6}, {p::lorentz, 0}, {p::offset, 0}, {p::bunch, 0.12}};
 inline const PresetValue kPreset17[] = {{p::current, 1}, {p::spacing, 2}, {p::quench, 1.1}, {p::recovery, 0.05}, {p::bunch, 0.05}, {p::lorentz, 0}, {p::release, 10000000}};
 inline const PresetValue kPreset18[] = {{p::cells, 1}};
 inline const PresetValue kPreset19[] = {{p::cells, 10}, {p::coupling, 0.06}, {p::beta, 0.78}, {p::offset, 0}, {p::qhom, 5000000}, {p::qext, 3000000000}};
-inline const PresetValue kPreset20[] = {{p::cells, 12}, {p::coupling, 0.06}, {p::beta, 0.75}, {p::qhom, 10000000000}, {p::offset, 0.4}, {p::bunch, 0.02}};
+inline const PresetValue kPreset20[] = {{p::cells, 12}, {p::coupling, 0.06}, {p::beta, 0.75}, {p::qhom, 10000000000}, {p::offset, 0.39}, {p::bunch, 0.02}};
 inline const PresetValue kPreset21[] = {{p::cells, 2}, {p::coupling, 0.02}, {p::beta, 0.667}, {p::offset, 0}, {p::bunch, 0.1}};
 inline const PresetValue kPreset22[] = {{p::qhom, 100000000000}, {p::offset, 0.35}, {p::bunch, 0.02}};
 inline const PresetValue kPreset23[] = {{p::beta, 0.8}, {p::offset, 0.05}};
 inline const PresetValue kPreset24[] = {{p::bunch, 0.25}};
-inline const PresetValue kPreset25[] = {{p::offset, 0.48}, {p::qhom, 3000000000}};
+inline const PresetValue kPreset25[] = {{p::offset, 0.39}, {p::qhom, 3000000000}};
 inline const PresetValue kPreset26[] = {{p::beta, 0.5}, {p::qhom, 100000000000}, {p::bunch, 0.02}, {p::offset, 0.3}};
 inline const PresetValue kPreset27[] = {{p::beta, 0.3333}, {p::qhom, 100000000000}, {p::bunch, 0.02}, {p::offset, 0.3}};
 inline const PresetValue kPreset28[] = {{p::current, 1}, {p::spacing, 3}, {p::qext, 30000000}, {p::qhom, 10000000}, {p::quench, 6}, {p::lorentz, 0}, {p::bunch, 0.02}};
 inline const PresetValue kPreset29[] = {{p::temp, 4.2}};
-inline const PresetValue kPreset30[] = {{p::temp, 9}, {p::offset, 0.35}, {p::bunch, 0.02}};
+inline const PresetValue kPreset30[] = {{p::temp, 6.3}, {p::offset, 0.35}, {p::bunch, 0.02}};
 inline const PresetValue kPreset31[] = {{p::lorentz, 60}, {p::mech, 1.5}, {p::bunch, 0.1}, {p::offset, 0}, {p::cells, 3}, {p::release, 200000000}};
-inline const PresetValue kPreset32[] = {{p::cells, 7}, {p::lorentz, 60}, {p::mech, 2.5}, {p::offset, 0.45}, {p::bunch, 0.025}, {p::qhom, 2000000000}, {p::coupling, 0.03}};
+inline const PresetValue kPreset32[] = {{p::cells, 7}, {p::lorentz, 60}, {p::mech, 2.5}, {p::offset, 0.39}, {p::bunch, 0.025}, {p::qhom, 2000000000}, {p::coupling, 0.03}};
 inline const PresetValue kPreset33[] = {{p::current, 1}, {p::quench, 1.2}, {p::lorentz, 0.5}, {p::recovery, 0.6}};
 inline const PresetValue kPreset34[] = {{p::current, 1}, {p::spacing, 1}, {p::quench, 0.5}, {p::recovery, 0.08}, {p::lorentz, 0.5}};
 inline const PresetValue kPreset35[] = {{p::current, 0.7}, {p::spacing, 1}, {p::quench, 6}, {p::lorentz, 25}, {p::mech, 5}};
@@ -151,13 +151,13 @@ inline const Preset kPresets[] = {
   {"Protons too slow: Oak Ridge’s first cells", kPreset6, 6},
   {"Oak Ridge’s proton cavity, in step (β = 0.61)", kPreset7, 8},
   {"Dark SRF, Q = 3×10¹⁰: rings on after the key", kPreset8, 7},
-  {"An energy-recovery linac: every wave filled", kPreset9, 6},
-  {"Paired bells: two cells that beat", kPreset10, 7},
+  {"An energy-recovery linac: the train adds nothing", kPreset9, 6},
+  {"Paired bells: two cells that beat", kPreset10, 8},
   {"Toy celesta: one short cell, a short bunch", kPreset11, 8},
   {"Dry mallet: an overcoupled pillbox", kPreset12, 7},
   {"Open strings: nothing is damped on release", kPreset13, 4},
   {"A gong of trapped modes", kPreset14, 8},
-  {"Damp drum: niobium at 7 K", kPreset15, 6},
+  {"Damp drum: niobium at 5.8 K", kPreset15, 6},
   {"Beam loading in step: a note swells and holds", kPreset16, 7},
   {"Stutter: it quenches and climbs back", kPreset17, 7},
   {"A single pillbox cell", kPreset18, 1},
@@ -172,7 +172,7 @@ inline const Preset kPresets[] = {
   {"At a third of the speed of light it comes back", kPreset27, 4},
   {"A bunch every third period: undertones", kPreset28, 7},
   {"Warm: liquid helium at 4.2 K", kPreset29, 1},
-  {"9 K, just short of normal metal: a wooden bar", kPreset30, 3},
+  {"Niobium at 6.3 K: a wooden bar", kPreset30, 3},
   {"Soft walls: each strike sags and climbs back", kPreset31, 6},
   {"Soft walls: a gong whose pitch climbs", kPreset32, 7},
   {"Beam loading to a quench", kPreset33, 4},
@@ -199,8 +199,8 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .presets = kPresets, .presetCount = 36,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
-    .modWheel = p::offset, .modWheelMax = 0.6,
-    .slide = p::offset, .slideMax = 0.6, .slideMin = 0,
+    .modWheel = p::offset, .modWheelMax = 0.39,
+    .slide = p::offset, .slideMax = 0.39, .slideMin = 0,
     .controllers = kControllers, .controllerCount = 5,
     .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 4},
     .midiVelocity = midiVelocity, .create = create,

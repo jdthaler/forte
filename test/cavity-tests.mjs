@@ -181,18 +181,47 @@ test('pillbox stored energy: the modes\' share of a bunch\'s energy, integrated 
     assert.ok(Math.abs(ratio(b) / want - 1) < 2e-3, `${B.name}: ${ratio(b)} vs ${want}`);
   }
 });
-test('niobium: TESLA\'s surface resistance at 2 K and 4.2 K, Q0 > 5×10⁹, a gap Δ ≈ 1.9 kTc, a normal metal above 9.25 K', () => {
+test('niobium: TESLA\'s surface resistance at 2 K and 4.2 K, Q0 > 5×10⁹, a gap Δ₀ ≈ 1.9 kTc, a normal metal above 9.25 K', () => {
   const Q = (f, T) => 270 / Model.surfaceResistance(f, T), Rres = Model.surfaceResistance(1.3e9, 1.0); // at 1 K, all but residual
   // Aune et al. 2000: R_BCS at 1.3 GHz about 15 nΩ at 2 K and 800 nΩ at 4.2 K; G = 270 Ω, Q0 > 5×10⁹
   for (const [T, R] of [[2, 15e-9], [4.2, 800e-9]]) assert.ok(Math.abs((Model.surfaceResistance(1.3e9, T) - Rres) / R - 1) < 0.1, `R_BCS(${T} K) ${((Model.surfaceResistance(1.3e9, T) - Rres) * 1e9).toFixed(1)} nΩ`);
   assert.ok(Q(1.3e9, 2) > 5e9 && Q(1.3e9, 2) < 3e10, `Q0(2 K) ${Q(1.3e9, 2).toExponential(2)}`);
   // ln(R_BCS·T) against 1/T: the slope is −Δ/k; niobium's gap is 1.55 meV, Δ/k = 18 K (BCS: 1.76 kTc = 16.3 K)
   const rb = (T) => (Model.surfaceResistance(1.3e9, T) - Rres) * T;
-  const slope = (Math.log(rb(4)) - Math.log(rb(3))) / (1 / 4 - 1 / 3);
+  // (well below Tc/2, where the gap is still Δ₀: nearer Tc it closes, and the slope is no longer the gap)
+  const slope = (Math.log(rb(2.5)) - Math.log(rb(2))) / (1 / 2.5 - 1 / 2);
   assert.ok(-slope > 16 && -slope < 18.5, `Δ/k = ${(-slope).toFixed(2)} K`);
   assert.ok(Q(1.3e9, 9.3) < 1e-4 * Q(1.3e9, 2), `above Tc: ${Q(1.3e9, 9.3).toExponential(2)}`);
   const r1 = Model.surfaceResistance(1e9, 4.2) - 1e-8, r2 = Model.surfaceResistance(2e9, 4.2) - 1e-8;
   assert.ok(Math.abs(r2 / r1 - 4) < 1e-6, 'R_BCS ∝ f²');
+});
+// Mattis and Bardeen's integrals for the complex conductivity (Phys. Rev. 111, 412, 1958), in kelvin:
+// quasiparticles carry σ₁, the condensate σ₂, and R = R_n Re √(2i/(σ₁ − iσ₂)); the gap closes as
+// the BCS gap equation has it, ln(Δ₀/Δ) = 2 ∫ f(E)/E dξ, solved here by bisection.
+test('niobium between 4 K and T_c: the walls\' loss grows as Mattis and Bardeen\'s integral has it, with the BCS gap closing at T_c', () => {
+  const TC = 9.25, GAP0 = 1.9 * TC, HF = (6.62607e-34 * 1.3e9) / 1.380649e-23, fermi = (x) => 1 / (Math.exp(Math.min(x, 600)) + 1);
+  const sum = (fn, a, b, M) => { let s = 0; for (let i = 0; i < M; i++) s += fn(a + ((b - a) * (i + 0.5)) / M); return (s * (b - a)) / M; };
+  const shape = (t) => { // Δ(T)/Δ₀, weak coupling: Δ₀ = 1.764 kTc; energies in kTc
+    let lo = 0, hi = 1.764;
+    for (let i = 0; i < 50; i++) {
+      const D = (lo + hi) / 2, rhs = 2 * sum((u) => { const xi = Math.sinh(u), E = Math.hypot(xi, D); return (fermi(E / t) / E) * Math.cosh(u); }, 0, 5, 4000);
+      if (Math.log(1.764 / D) > rhs) lo = D; else hi = D;
+    }
+    return (lo + hi) / 2 / 1.764;
+  };
+  assert.ok(Math.abs(shape(0.5) - 0.957) < 0.003 && Math.abs(shape(0.9) - 0.526) < 0.005, `BCS gap ${shape(0.5)}, ${shape(0.9)}`); // Mühlschlegel's table (1959)
+  const loss = (T) => {
+    const D = GAP0 * shape(T / TC), g = (E) => E * E + D * D + HF * E;
+    const s1 = (2 / HF) * sum((u) => { const E = D + u * u; return ((fermi(E / T) - fermi((E + HF) / T)) * g(E) * 2) / Math.sqrt(E + D) / Math.sqrt((E + HF) ** 2 - D * D); }, 0, Math.sqrt(40 * T), 60000);
+    const s2 = (1 / HF) * sum((a) => { const E = D - HF + HF * Math.sin(a) ** 2; return ((1 - 2 * fermi((E + HF) / T)) * g(E) * 2) / Math.sqrt(D + E) / Math.sqrt(E + HF + D); }, 0, Math.PI / 2, 400);
+    // Re √(2i/(s1 − i s2)), a passive surface's (positive) root
+    const d = s1 * s1 + s2 * s2, re = (-2 * s2) / d, im = (2 * s1) / d;
+    return Math.sqrt((Math.hypot(re, im) + re) / 2);
+  };
+  const R = (T) => Model.surfaceResistance(1.3e9, T) - 1e-8, at = loss(4.2);
+  const rows = [3, 5, 6, 7, 8, 8.5, 9].map((T) => [T, R(T) / R(4.2), loss(T) / at]);
+  for (const [T, got, want] of rows) assert.ok(got / want > 0.6 && got / want < 1.4, `${T} K: ×${got.toPrecision(3)} of 4.2 K's, Mattis–Bardeen ×${want.toPrecision(3)}`);
+  if (process.env.SHOW) console.log(rows.map((r) => r.map((x) => x.toPrecision(3)).join(' ')).join('\n'));
 });
 test('couplers: the input coupler damps the π mode at its Q, the HOM couplers leave the accelerating passband alone', () => {
   for (const [qext, temp] of [[1e9, 1.6], [1e8, 2], [1e10, 4.2]]) {
@@ -270,6 +299,31 @@ test('beam loading: a held key\'s bunch train builds the π mode to q|K|/(1 − 
   note(key, params, 8, 0.6, [[0.05, (e) => e.noteOff(key)]], (msg) => { if (msg.type === 'cells') off = msg; });
   assert.ok(!off || off.peak < 0.01, 'no train once the key is up');
 });
+test('a train at half a period gives the note nothing, as an energy-recovery linac\'s two beams: a bunch then its opposite, q|K|/(1 + e^(−σT_b))', () => {
+  const key = 60, vel = 0.6, last = (o, sec) => { let at = null; note(key, P({ ...QUIET, current: 1, quench: 6, ...o }), sec, vel, [], (msg) => { if (msg.type === 'cells') at = msg; }); return at.peak; };
+  const params = P({ ...QUIET, qext: 1e8 }), m = piMode(Model.modes(key, params), 9);
+  const half = last({ qext: 1e8, spacing: 0.5 }, 3), whole = last({ qext: 1e8, spacing: 1 }, 3), q = (Model.TRAIN * vel * kickOf(m)) / 3;
+  assert.ok(Math.abs(half * (1 + Math.exp((-0.5 * m.sigma) / m.f)) / q - 1) < 0.03, `½ period: ${half.toFixed(4)}, half a bunch's ${q.toFixed(4)}`);
+  const series = q / (1 - Math.exp(-m.sigma / m.f)); // at a whole period the same beam gives nearly forty times that
+  assert.ok(Math.abs(whole / series - 1) < 0.03, `1 period: ${whole.toFixed(3)}, the series ${series.toFixed(3)}`);
+});
+test('the beam fits through the irises: the largest offset is TESLA\'s 35 mm iris in a pillbox cell of 1.3 GHz', () => {
+  const R = (J01 * 299792458) / (2 * Math.PI * 1.3e9 * Math.sqrt(1 - 0.0187)), max = INSTRUMENT.groups.flatMap((g) => g.params).find((p) => p.id === 'offset').max;
+  assert.ok(max <= 0.035 / R && max > 0.95 * (0.035 / R), `${max} of ${(1000 * R).toFixed(1)} mm`);
+  for (const pr of PRESETS) assert.ok((pr.p.offset ?? 0) <= max, `${pr.name}: ${pr.p.offset}`);
+});
+test('the field sent to the page stands still in the π mode\'s frame: real and positive a quarter period after the strike', () => {
+  for (const cells of [9, 4]) {
+    const seen = [];
+    note(64, P({ ...QUIET, cells }), 1, 0.8, [], (msg) => { if (msg.type === 'cells') seen.push(msg); });
+    // the bunch is in the middle of cell 1 a quarter period in: the phase is −90° at the strike
+    for (const s of seen) for (let n = 0; n < cells; n++) {
+      const turn = Math.atan2(s.im[n], s.re[n]) + Math.PI / 2, d = Math.abs(Math.atan2(Math.sin(turn - n * Math.PI), Math.cos(turn - n * Math.PI)));
+      assert.ok(d < 0.12, `${cells} cells, cell ${n + 1}: ${d.toFixed(3)} rad`);
+    }
+    assert.ok(seen.length > 20);
+  }
+});
 test('key pressure adds beam current', () => {
   const params = P({ ...QUIET, current: 0 });
   let a = null, b = null;
@@ -296,7 +350,7 @@ test('key pressure starts the train on the high keys too: every key from G6 up, 
   const peaks = [0.1, 0.1027, 0.1053, 0.108].map(built), lo = Math.min(...peaks), hi = Math.max(...peaks);
   assert.ok(hi < 1.05 * lo, `peaks ${peaks.map((x) => x.toFixed(3))}`);
 });
-test('Lorentz detuning: a hard strike starts flat by K·E² and rises to pitch', () => {
+test('Lorentz detuning: a hard strike sags by K·E² once the walls have moved, and climbs back to pitch', () => {
   const params = P({ lorentz: 30, mech: 80, offset: 0, qhom: 1e6 }), key = 69, f = keyFreq(key);
   const [L] = note(key, params, 3, 1), W = 8192;
   const early = peak(L, f, 1200, 1200 + W, 0.03), late = peak(L, f, 2.5 * FS, 2.5 * FS + W, 0.03);
@@ -304,6 +358,10 @@ test('Lorentz detuning: a hard strike starts flat by K·E² and rises to pitch',
   const want = -30 * E2 * Math.exp(-2 * m.sigma * t); // E² decays at 2σ
   assert.ok(Math.abs(cents(early, f) - want) < 1.5, `early ${cents(early, f).toFixed(2)} ¢, K·E² ${want.toFixed(2)} ¢`);
   assert.ok(Math.abs(cents(late, f)) < Math.abs(cents(early, f)) / 3, `late ${cents(late, f).toFixed(2)} ¢`);
+  // with slow walls the note starts in tune: they have hardly moved in a twentieth of their period
+  const det = []; note(key, P({ ...params, mech: 1.5 }), 0.6, 1, [], (msg) => { if (msg.type === 'cells') det.push(msg.detune); });
+  const deepest = Math.min(...det);
+  assert.ok(det[0] > 0.1 * deepest && deepest < -20 && det.indexOf(deepest) > 5, `1.5 Hz walls: ${det.slice(0, 12).map((x) => x.toFixed(1))} ¢`);
 });
 test('a quench: the field collapses past the quench field, and the cavity recovers', () => {
   const params = P({ ...QUIET, current: 1, quench: 1.0, recovery: 0.5 }), key = 60, f = keyFreq(key);
@@ -323,9 +381,9 @@ test('the helium bath: warmer walls shorten the ring as BCS says; above Tc only 
   const key = 60, f = keyFreq(key), W = 16384;
   for (const temp of [2, 4.2, 6]) {
     const params = P({ ...QUIET, temp }), m = piMode(Model.modes(key, params), 9);
-    const [L] = note(key, params, 1.2), fall = db(tone(L, f, 2400 + 24000, 2400 + 24000 + W) / tone(L, f, 2400, 2400 + W));
-    const want = -(20 / Math.log(10)) * m.sigma * 0.5;
-    assert.ok(Math.abs(fall - want) < 0.3, `${temp} K: ${fall.toFixed(2)} dB in 0.5 s, the model ${want.toFixed(2)}`);
+    const [L] = note(key, params, 1.2), fall = db(tone(L, f, 2400 + 9600, 2400 + 9600 + W) / tone(L, f, 2400, 2400 + W));
+    const want = -(20 / Math.log(10)) * m.sigma * 0.2;
+    assert.ok(Math.abs(fall - want) < 0.3, `${temp} K: ${fall.toFixed(2)} dB in 0.2 s, the model ${want.toFixed(2)}`);
   }
   const [hot] = note(key, P({ ...QUIET, temp: 10 }), 0.2);
   let late = 0;
@@ -340,12 +398,18 @@ test('letting go pushes the coupler in; the pedal keeps it back', () => {
   assert.ok(Math.abs(fall - want) < 0.5, `released: ${fall.toFixed(1)} dB in 30 ms, the model ${want.toFixed(1)}`);
   assert.ok(tone(S, f, b, b + W) > 0.9 * tone(S, f, a, a + W), 'the pedal keeps it ringing');
 });
-test('the probes: the π mode is in phase at both ends of an odd cavity, opposite in an even one', () => {
-  for (const [cells, sign] of [[9, 1], [8, -1]]) {
-    const [L, R] = note(60, P({ ...QUIET, cells }), 0.3);
-    let lr = 0, ll = 0;
-    for (let i = 2400; i < L.length; i++) { lr += L[i] * R[i]; ll += L[i] * L[i]; }
-    assert.ok(Math.sign(lr) === sign && Math.abs(lr / ll) > 0.9, `${cells} cells: ${(lr / ll).toFixed(3)}`);
+// (the field of the π mode points opposite ways in the end cells of an even cavity; the far probe's
+// leads were not turned round for it, so a mono speaker lost the note)
+test('the probes: both read the π mode the same way round, odd cavity or even, so a mono speaker keeps the note; the mode below it is opposite at the two ends', () => {
+  for (const cells of [9, 8, 2, 1]) {
+    const f = keyFreq(60), a = 2400, b = a + 24000, [L, R] = note(60, P({ ...QUIET, cells }), 0.6), mono = L.map((x, i) => (x + R[i]) / 2);
+    const loss = db(tone(mono, f, a, b) / tone(L, f, a, b));
+    assert.ok(Math.abs(loss) < 0.5, `${cells} cells: the note in mono ${loss.toFixed(1)} dB`);
+  }
+  for (const cells of [4, 3, 2]) { // few cells, strongly coupled: the modes stand apart
+    const params = P({ ...QUIET, cells, beta: 0.75, coupling: 0.05 }), m = Model.modes(72, params)[cells - 2], a = 2400, b = a + 48000, [L, R] = note(72, params, 1.1);
+    const mono = db(tone(L.map((x, i) => (x + R[i]) / 2), m.f, a, b) / tone(L, m.f, a, b));
+    assert.ok(mono < -15, `${cells} cells: mode ${m.mode}'s share in mono ${mono.toFixed(1)} dB`);
   }
 });
 test('pitch bend moves every mode by up to two semitones', () => {
