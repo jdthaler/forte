@@ -364,7 +364,7 @@ and the RISE 2; Chrome and Edge only (Safari has no Web MIDI).
 | Electric Grand | Bass · Middle · Treble | Tremolo rate | Tremolo depth |
 | Tonewheel Organ | 16' drawbar · 8' drawbar · 4' drawbar | Tube drive | Expression pedal |
 | Tine Piano | Amp drive · Speaker top end · Tip hardness | Stereo vibrato rate | Stereo vibrato depth |
-| Reed Piano | Preamp drive · Hammer felt hardness · Strike point | Tremolo rate | Tremolo depth |
+| Reed Piano | Amplifier drive · Hammer felt hardness · Strike point | Tremolo rate | Tremolo depth |
 | Tangent Clavier | Felt pressure · Key pressure · Treble loss | Upper pickup, from tailpiece | Amplifier gain |
 | Sticky-Pad Piano | Tack F₀ · Pole gap at C4 · Pad damping c_p | Tone | Amp drive |
 | Trautonium | Sync pulse · Circuit 1 resonance · Circuit 2 resonance | Circuit 2 tuning | Circuit 1 tuning |

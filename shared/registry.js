@@ -249,7 +249,7 @@ export const INSTRUMENTS = [
     accent: '#ef5a4a',
   },
   {
-    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: -1,
+    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: 0,
     plugin: { code: 'Reed', ready: true },
     after: 'the Wurlitzer 200A',
     tagline: 'Struck steel reeds tuned with solder, sensed as one plate of a charged capacitor.',
