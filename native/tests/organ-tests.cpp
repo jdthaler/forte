@@ -54,9 +54,10 @@ TEST("organ: tanh and hypot are V8's (Math.tanh, Math.hypot)") {
   CHECK(fdlibm::tanh(30) == 1 && fdlibm::hypot(0, 0) == 0 && std::isinf(fdlibm::hypot(INFINITY, NAN)));
 }
 
-// (with the contacts closing at once and the vibrato, the percussion and the Leslie out of the way: those
-// follow the organ's circuit and measurements since, which test/organ-tests.mjs checks)
-TEST("organ: the generator, contacts, busbars, swell pedal and drive play what the JavaScript played, to the last bit (a chord; harmonic tuning, changes)") {
+// (with the contacts closing at once and the vibrato, the percussion and the Leslie out of the way. The
+// figures are the engine's own, taken when the preamp became a filter the whole signal passes, clicks and
+// all: they say that nothing moves by accident; test/organ-tests.mjs checks the sound against the circuit)
+TEST("organ: the generator, contacts, busbars, preamp, swell pedal and drive play the same to the last bit everywhere (a chord; harmonic tuning, changes)") {
   {
     auto e = std::make_unique<OrganEngine>(48000);
     auto P = defaults();
@@ -64,7 +65,7 @@ TEST("organ: the generator, contacts, busbars, swell pedal and drive play what t
     e->setParams(P.data());
     for (int k : {48, 55, 64}) e->noteOn(k, 0.8);
     const Render r = render(*e, 9600, [](int) {});
-    CHECK(r.sum == 185.66068891919653 && r.lastL == -0.103997618f && r.lastR == -0.103997618f && e->peak == 0.11885951919820605);
+    CHECK(r.sum == 186.20946596890857 && r.lastL == -0.10127984f && r.lastR == -0.10127984f && e->peak == 0.12291128696248706);
   }
   {
     auto e = std::make_unique<OrganEngine>(44100);
@@ -78,7 +79,7 @@ TEST("organ: the generator, contacts, busbars, swell pedal and drive play what t
       if (s == 3200) { e->noteOff(60, -1); P[p::mains] = 50; P[p::expression] = 0.5; e->setParams(P.data()); }
       if (s == 6400) { P[p::motor] = 0; P[p::crossover] = 1200; e->setParams(P.data()); }
     });
-    CHECK(r.sum == 128.95639721149581 && r.lastL == -0.0295231305f && r.lastR == -0.0295231305f && e->peak == 0.07473148636088682);
+    CHECK(r.sum == 127.46157273164842 && r.lastL == -0.0337911099f && r.lastR == -0.0337911099f && e->peak == 0.059639309841870332);
   }
 }
 
