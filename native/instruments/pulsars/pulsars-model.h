@@ -8,8 +8,10 @@
 // at an angle Θ from the magnetic axis, cos Θ = cos α cos ζ + sin α sin ζ cos φ. The radio comes
 // from the open field lines, at a height r above the star, in a cone as wide as the last open line
 // there (a dipole: sin²θ = r / R_LC, the light cylinder R_LC = c / 2πf, and the field's direction
-// ρ = θ + atan(½ tan θ)), with a core along the axis and a hollow cone near its edge (Rankin 1983).
-// The other pole's beam is the same, half a turn on: an interpulse when α is near 90°.
+// ρ = θ + atan(½ tan θ)), but no wider than one's that turns in 30 ms: the faster ones' beams are
+// measured to be narrower than their open lines (Kramer et al. 1998). It has a core along the axis
+// and a hollow cone near its edge (Rankin 1983). The other pole's beam is the same, half a turn on:
+// an interpulse when α is near 90°.
 //
 // The way here (cold plasma, as the Whistlers' but far above the plasma frequency): a pulse at
 // f MHz arrives K_DM · DM / f² later than at infinite frequency, DM the electrons along the path
@@ -31,6 +33,9 @@ namespace forte::pulsars {
 constexpr double K_DM = 4.148808e3;     // s MHz² cm³ pc⁻¹: the dispersion delay is K_DM DM / f² (Lorimer & Kramer 2005, eq. 4.7)
 constexpr double C_KM = 299792.458;     // km/s
 constexpr double LC_SHARE = 0.3;        // the emission is at most this far out to the light cylinder
+// The beam of a pulsar that turns faster than this is as wide as one's that turns in just this time:
+// ρ = 5.4° P^−½ down to 30 ms and constant below (Bates et al. 2014, eq. 2, after Kramer et al. 1998).
+constexpr double WIDEST_P = 0.030;      // s
 // The beam across its radius x = Θ / ρ: a Gaussian core on the axis and a ring near the edge.
 // Rankin's core is 2.45° P^−½ wide (half power; 1990) where her outer cone is 5.75° P^−½ in
 // radius, so the core's σ is 0.18 of the cone's radius.
@@ -47,6 +52,8 @@ double lightCylinder(double f);         // km, for spin f Hz
 double breakUp();                       // Hz: the fastest a 1.4 M☉, 12 km star can spin, 1045 (M/M☉)^½ (R/10 km)^−3/2
 // The beam's radius ρ (rad) for emission r km up, light cylinder rlc km (r capped at LC_SHARE of it).
 double beamRadius(double r, double rlc);
+// The beam's radius for a star of spin f Hz: the open lines' at the height r, but no wider than at WIDEST_P.
+double litRadius(double r, double f);
 double beam(double x, double core);     // the beam's brightness at x = Θ/ρ (core share `core`)
 double dmDelay(double dm, double fMHz); // s, relative to infinite frequency
 double scatterTime(double dm, double fMHz, double scale); // s: the scattering tail's e-folding time

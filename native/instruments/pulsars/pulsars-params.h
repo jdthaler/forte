@@ -25,7 +25,7 @@ inline const FormatSegment kFormat_alpha[] = {{kNoLimit, "", "°", 1, 0, 1, fals
 inline const FormatSegment kFormat_sightline[] = {{kNoLimit, "", " % of the beam", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_core[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_height[] = {{kNoLimit, "", " km", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_jitter[] = {{kNoLimit, "modulation index ", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_jitter[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_dm[] = {{kNoLimit, "", " pc/cm³", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_scatter[] = {{0.09999999999999999, "× ", "", 1, 0, 3, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_freq[] = {{999.9999999999999, "", " MHz", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " GHz", 0.001, 0, 2, false, false, false, false}};
@@ -95,30 +95,30 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::dm, 71}, {p::alpha, 87}, {p::sightline, 0.2}};
+inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::dm, 71}, {p::alpha, 87}, {p::sightline, 0.1}, {p::core, 1}, {p::height, 70}, {p::dedisp, 2}};
 inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::dm, 235.6}, {p::freq, 1950}, {p::bandwidth, 0.31}, {p::channels, 768}};
-inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::dm, 2.64}, {p::freq, 438}, {p::alpha, 42}, {p::sightline, 0.15}};
+inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::dm, 2.64}, {p::freq, 438}, {p::alpha, 42}, {p::sightline, 0.15}, {p::core, 0.85}, {p::height, 40}, {p::channels, 1024}};
 inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::alpha, 90}, {p::sightline, 0.05}, {p::dm, 48.9}, {p::core, 0}};
 inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::sightline, 0.92}, {p::core, 0.2}, {p::height, 25}, {p::freq, 420}, {p::dm, 50}, {p::scatter, 25}, {p::dedisp, 2}, {p::bandwidth, 0.05}, {p::jitter, 0.05}};
 inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::height, 2000}, {p::core, 1}, {p::sightline, 0.1}, {p::alpha, 60}, {p::jitter, 0}, {p::freq, 300}, {p::dm, 60}, {p::dedisp, 2}, {p::bandwidth, 0.1}};
-inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::core, 0}, {p::sightline, 0.1}, {p::height, 90}, {p::jitter, 0.1}, {p::dedisp, 2}};
+inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::core, 0}, {p::sightline, 0.1}, {p::jitter, 0.1}, {p::dedisp, 2}};
 inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::height, 20}, {p::sightline, 0.85}, {p::core, 0}, {p::jitter, 0.15}};
-inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::jitter, 1.8}, {p::sightline, 1}, {p::height, 40}, {p::dm, 70}, {p::channels, 64}};
+inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::jitter, 1.8}, {p::sightline, 0.95}, {p::height, 40}, {p::dm, 70}, {p::channels, 128}};
 inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::alpha, 12}, {p::sightline, 0.6}, {p::height, 2000}, {p::jitter, 0.6}, {p::dm, 60}};
 inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::alpha, 90}, {p::sightline, 0}, {p::core, 1}, {p::height, 30}, {p::jitter, 0.1}, {p::dedisp, 2}};
 inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::core, 1}, {p::sightline, 0}, {p::height, 2000}, {p::jitter, 0.1}};
-inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::alpha, 12}, {p::sightline, 0.9}, {p::jitter, 0}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::alpha, 12}, {p::sightline, 0.9}, {p::height, 450}, {p::jitter, 0}};
 inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::core, 1}, {p::sightline, 0}, {p::height, 20}, {p::jitter, 0}, {p::dedisp, 2}, {p::dm, 1}};
 inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::alpha, 89}, {p::sightline, 0.15}};
-inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::alpha, 6}, {p::sightline, 0.9}, {p::jitter, 0.1}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::alpha, 6}, {p::sightline, 0.9}, {p::height, 450}, {p::jitter, 0.1}};
 inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::sightline, 0.92}, {p::height, 60}};
 inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::sightline, 0}, {p::core, 0.5}, {p::height, 60}};
 inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::core, 0}, {p::sightline, 0}, {p::jitter, 0.1}};
-inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::alpha, 56}, {p::jitter, 0}};
+inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::alpha, 56}, {p::height, 450}, {p::jitter, 0}};
 inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::alpha, 90}, {p::sightline, 0}, {p::core, 1}, {p::jitter, 0}};
 inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::height, 30}, {p::sightline, 0.5}};
 inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::jitter, 1.4}};
-inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::sightline, 1.2}, {p::jitter, 0.1}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::sightline, 1.05}, {p::jitter, 0.1}};
 inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::dedisp, 0}, {p::dm, 1.5}};
 inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::dedisp, 0}, {p::dm, 0.6}, {p::bandwidth, 0.3}, {p::height, 60}, {p::jitter, 0.1}};
 inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::dedisp, 0}, {p::dm, 0.5}, {p::freq, 2200}, {p::height, 60}, {p::jitter, 0.05}, {p::core, 0.2}};
@@ -130,26 +130,26 @@ inline const PresetValue kPreset32[] = {{p::liftOn, 0}, {p::channels, 8}, {p::dm
 inline const PresetValue kPreset33[] = {{p::liftOn, 0}, {p::dm, 150}, {p::freq, 1374}, {p::bandwidth, 0.21}, {p::channels, 96}};
 inline const Preset kPresets[] = {
   {"Millisecond pulsars at 1.4 GHz", kPreset0, 1},
-  {"PSR B1937+21 (DM 71): the first millisecond pulsar", kPreset1, 4},
+  {"PSR B1937+21 (DM 71): the first millisecond pulsar", kPreset1, 7},
   {"PSR J1748−2446ad: the fastest, F5 at 716 Hz", kPreset2, 5},
-  {"PSR J0437−4715: nearest, brightest, play F3", kPreset3, 5},
+  {"PSR J0437−4715: nearest, brightest, play F3", kPreset3, 8},
   {"PSR J0737−3039A: the double pulsar, F1", kPreset4, 5},
   {"Sawtooth bass: one pulse and its scattering tail", kPreset5, 10},
   {"A soft organ: wide beams, blurred on the way", kPreset6, 10},
-  {"A vowel: the hollow cone alone", kPreset7, 6},
+  {"A vowel: the hollow cone alone", kPreset7, 5},
   {"Double reed: grazing the cone, close to the star", kPreset8, 5},
   {"Broken radio: wild pulses from the beam’s edge", kPreset9, 6},
   {"A rumbling drone: a wide beam that flickers", kPreset10, 6},
   {"An octave up: two equal pulses a turn", kPreset11, 7},
   {"Soft reed: a round pulse from high up", kPreset12, 5},
-  {"Flute: nearly aligned, grazed", kPreset13, 4},
+  {"Flute: nearly aligned, grazed", kPreset13, 5},
   {"Buzzing lead: the same beam from 20 km up", kPreset14, 7},
   {"Orthogonal rotator: main pulse and interpulse", kPreset15, 3},
-  {"Nearly aligned (α = 6°): the beam never leaves us", kPreset16, 4},
-  {"Grazing the cone: one narrow pulse", kPreset17, 3},
+  {"Nearly aligned (α = 6°): the beam never leaves us", kPreset16, 5},
+  {"Grazing the cone: one broad pulse", kPreset17, 3},
   {"Through the core: a triple pulse", kPreset18, 4},
   {"Hollow cone: two pulses and the gap between", kPreset19, 4},
-  {"α = 56°: the other pole just reaches us", kPreset20, 3},
+  {"α = 56°: the other pole just reaches us", kPreset20, 4},
   {"Exactly orthogonal: both poles alike, an octave up", kPreset21, 5},
   {"Low in the beam: sharp, buzzy pulses", kPreset22, 3},
   {"Flickering single pulses", kPreset23, 2},

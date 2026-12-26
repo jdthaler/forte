@@ -2,7 +2,7 @@
 //
 // The model (the C++, through pulsars-wasm.js) is checked against independent physics: the light
 // cylinder, a dipole field line's direction traced here point by point, Rankin's measured beam
-// size, the dispersion constant from the electron's charge and mass, the narrow-channel smear
+// size, the constant width of fast pulsars' beams, two pulsars' measured pulse widths, the dispersion constant from the electron's charge and mass, the narrow-channel smear
 // formula, Bhat et al.'s fit, the pulse width from spherical trigonometry (Gil et al. 1984), the
 // interpulse of an orthogonal rotator, and the band's response integrated here frequency by
 // frequency. Then the engine against the model: the pitch on every key, its harmonics against the
@@ -85,6 +85,30 @@ test('the beam\'s radius is the direction of the last open dipole line at the em
 test('a 1 s pulsar beaming from 214 km has Rankin\'s outer cone, 5.75° P^−½', () => {
   near(M.beamRadius(214, M.lightCylinder(1)) / DEG, 5.75, 0.03, 'ρ (deg)');
   near(M.beamRadius(214, M.lightCylinder(4)) / DEG, 5.75 * 2, 0.1, 'P^−½: four times faster, twice as wide');
+});
+test('the beam narrows with the period only down to 30 ms: ρ = 5.4° P^−½, then 31.2° (Bates et al. 2014, eq. 2)', () => {
+  // from the height where a 1 s pulsar's open lines are 5.4° from the axis: for a narrow beam (ρ / 1.5)² of its light cylinder
+  const height = ((5.4 * DEG) / 1.5) ** 2 * 299792.458 / (2 * Math.PI), law = (f) => 5.4 * Math.sqrt(Math.min(f, 1 / 0.030));
+  // (the law is the narrow beam's; at 30° the dipole's own lines are 3 % wider)
+  for (const k of [21, 24, 25, 45, 60, 76, 96]) { const g = M.geometry(k, P({ height })); near(g.rho / DEG / law(g.f), 1, 0.05, `key ${k}, ${g.f.toFixed(0)} Hz`); }
+  for (const k of [25, 60, 108]) assert.ok(M.geometry(k, P({ height: 2000 })).rho <= M.beamRadius(1, 1) + 1e-12, `key ${k}: never past the open lines`);
+});
+const preset = (start) => ({ ...DEFAULTS, ...PRESETS.find((p) => p.name.startsWith(start)).p, jitter: 0 });
+test('PSR B1937+21\'s and J0437−4715\'s pulses are as wide at half power as measured: 8.28° (Shao et al. 2013) and 8.9° (Dai et al. 2015)', () => {
+  for (const [name, key, want] of [['PSR B1937+21', 76, 8.28], ['PSR J0437−4715', 53, 8.9]]) {
+    const prof = M.profile(key, preset(name), 7201), mid = 3600;
+    assert.ok(prof[mid] > 0.99, `${name}: the main pulse is its middle one (${prof[mid]})`);
+    let a = mid, b = mid; while (prof[a] > prof[mid] / 2) a--; while (prof[b] > prof[mid] / 2) b++;
+    near((b - a) / 20, want, 0.4, `${name}: W50 (deg)`);
+  }
+  // B1937+21's second pulse is about half as high: its W50 takes in both in one paper (182°, Dai et al. 2015) and one in another (15°, Yan et al. 2011)
+  near(M.profile(76, preset('PSR B1937+21'), 401)[0], 0.5, 0.1, 'the interpulse');
+});
+test('a sightline that grazes the cone runs along it: a broader pulse than through the core, and a duller one', () => {
+  const o = { height: 60, core: 0.5 }, width = (q) => { const x = M.profile(50, P({ ...o, sightline: q }), 3601); let i = 1800; while (x[i] > x[1800] / 2) i++; return (i - 1800) / 5; };
+  assert.ok(width(0.92) > 1.4 * width(0), `half power ${width(0.92)}° against ${width(0)}°`);
+  const high = (q) => { const t = M.tables(50, P({ ...o, sightline: q }), { m: 2049 }).L; let s = 0, up = 0; for (let n = 1; n <= 60; n++) { const e = harm(t, n) ** 2; s += e; if (n > 10) up += e; } return up / s; };
+  assert.ok(high(0.92) < 0.2 * high(0), `above harmonic 10: ${high(0.92)} against ${high(0)}`);
 });
 test('the dispersion constant is e² / 2π mₑ c: 4.1488 × 10³ s MHz² cm³ / pc', () => {
   const e = 4.80320471e-10, me = 9.1093837e-28, c = 2.99792458e10, pc = 3.0856776e18;
@@ -175,6 +199,11 @@ test('an orthogonal rotator\'s interpulse cancels the odd harmonics: the note so
   assert.ok(a1 < 0.01 * a2, `fundamental ${a1} vs octave ${a2}`);
   assert.ok(b1 > 0.1 * a2, 'one pole: the fundamental is there');
 });
+test('PSR B1937+21 plays the spectrum of a pulse of its measured width: harmonics 2 to 20 fall as e^(−(πnW)² / 4 ln 2), W its 8.28° of a turn', () => {
+  const p = preset('PSR B1937+21'), f = tunedFreq(p, 76), [L] = note(76, p, 1), W = 8.28 / 360, dB = (x) => 20 * Math.log10(x);
+  const got = (n) => tone(L, n * f, 0.3 * FS, FS), want = (n) => Math.exp(-((Math.PI * n * W) ** 2) / (4 * Math.LN2)); // even harmonics: the two poles' pulses add
+  for (const n of [6, 10, 14, 20]) near(dB(got(n) / got(2)), dB(want(n) / want(2)), 1, `harmonic ${n} (dB)`);
+});
 test('undedispersed, dispersion smears the pulses away (high notes first); a filterbank and coherent dedispersion bring them back', () => {
   const lvl = (o, k) => rms(note(k, P({ dm: 30, ...o }), 0.8)[0], 0.4 * FS, 0.8 * FS);
   const none = lvl({ dedisp: 'none' }, 72), fb = lvl({ dedisp: 'filterbank', channels: 1024 }, 72), co = lvl({ dedisp: 'coherent' }, 72);
@@ -208,6 +237,17 @@ test('jitter: at 0 every pulse is alike; at 1 the pulses\' energies spread about
   assert.ok(spread(energies(A)) < 0.01, `smooth: ${spread(energies(A))}`);
   assert.ok(spread(energies(B)) > 0.3, `rough: ${spread(energies(B))}`);
 });
+test('the jitter\'s readout is the modulation index played: the pulses\' spread over their mean, measured over 8800 of them', () => {
+  const fmt = INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === 'jitter').fmt, k = 69, per = FS / 440;
+  for (const m of [0.3, 1, 1.4, 2]) {
+    const [L] = note(k, P({ jitter: m, core: 1, sightline: 0, height: 200, dedisp: 'coherent' }), 20), a = [];
+    const at = (x) => { const j = Math.floor(x); return L[j] + (x - j) * (L[j + 1] - L[j]); };
+    // the main pulse is half a turn after the start, and then every turn: its height over the quiet before it
+    for (let n = 20; (n + 1) * per < L.length; n++) a.push(at((n + 0.5) * per) - at((n + 0.2) * per));
+    const mean = a.reduce((s, v) => s + v, 0) / a.length, index = Math.sqrt(a.reduce((s, v) => s + (v - mean) ** 2, 0) / a.length) / mean;
+    near(Number(fmt(m).match(/index ([\d.]+)/)[1]), index, 0.04, `set to ${m}`);
+  }
+});
 test('the mod wheel\'s DM rebuilds a sounding pulsar\'s table, crossfaded without a jump', () => {
   const k = 60, f = tunedFreq(DEFAULTS, k), p = P({ dedisp: 'none', dm: 0.5 });
   const [L] = render(p, 1.2, [[0, (e) => e.noteOn(k, 0.8)], [0.5, (e) => e.setParams({ ...p, dm: 3 })]]);
@@ -222,7 +262,8 @@ test('MPE: a slide is that pulsar\'s own DM, and leaves the others alone; a bend
   const p = P({ dedisp: 'none', dm: 0.5 }), a = 60, b = 67, fa = tunedFreq(p, a), fb = tunedFreq(p, b);
   const [L] = render(p, 1, [[0, (e) => { e.handle({ type: 'slide', key: a, value: 5 }); e.noteOn(a, 0.8); e.noteOn(b, 0.8); }]]);
   const [L0] = render(p, 1, [[0, (e) => { e.noteOn(a, 0.8); e.noteOn(b, 0.8); }]]);
-  assert.ok(tone(L, 3 * fa, 0.3 * FS, FS) < 0.5 * tone(L0, 3 * fa, 0.3 * FS, FS), 'its own smear');
+  // (its fifth harmonic, 130 Hz from any of the other's: its third is 1 Hz from the other's second)
+  assert.ok(tone(L, 5 * fa, 0.3 * FS, FS) < 0.5 * tone(L0, 5 * fa, 0.3 * FS, FS), 'its own smear');
   near(tone(L, 3 * fb, 0.3 * FS, FS) / tone(L0, 3 * fb, 0.3 * FS, FS), 1, 0.02, 'the other untouched');
   const [B] = render(p, 0.5, [[0, (e) => { e.handle({ type: 'noteBend', key: a, value: 1.5 }); e.noteOn(a, 0.8); }]]);
   const got = peak(B, fa, 0.2 * FS, 0.5 * FS);
