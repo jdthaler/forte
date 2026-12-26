@@ -129,7 +129,7 @@ animate(() => {
   // the legend: each part's temperature now, and the thermistor's resistance and voltage
   const rows = [...parts.map(([name, T, base]) => [name, `${(T * 1e3).toFixed(3)} mK`, tint(glow(T), base)]),
     ['copper (sink)', `${P.tbase.toFixed(3)} mK`, '#6b3d22'],
-    ['thermistor', `${sig(model.resistance(P.t0, now.Te) / 1e6)} MΩ`, null],
+    ['thermistor', `${sig(model.resistance(P.t0, now.V, now.Te) / 1e6)} MΩ`, null],
     ['its voltage', `${(now.V * 1e3).toFixed(3)} mV`, null]];
   ctx.font = '11px system-ui, sans-serif';
   const legendW = 16 + Math.max(...rows.map(([name, value]) => ctx.measureText(`${name}: ${value}`).width)), step = 15;
