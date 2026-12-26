@@ -314,6 +314,57 @@ test('Press: a firm press into a held key keeps making its state, which builds t
   // let go of the press, and the state decays at its own width again
   near(prony(play(params, [[0, 'on', 69, 1], [t, 'pressure', 1, 69], [at(0.2), 'pressure', 0, 69]], 0.6), f, at(0.2) + 0.1, 0.6).fwhm, G, 5e-3, 'the press let go');
 });
+test('Press after the note has died: a beam makes its state from nothing, at Press production × the press, by dψ/dt = πΓ(T·p(t) − ψ) with the press gliding in 10 ms; a ρ, a Z and a φ pressed seconds after they fell silent, on one key or the channel; unpressed they stay silent to the last bit, and with the key up a press does nothing', () => {
+  // solved here for p(t) = 1 − e^(−bt), from ψ = 0: ψ(t) = 1 − (a·e^(−bt) − b·e^(−at))/(a − b), with a = πΓ
+  const b = 100, grown = (u, a) => 1 - (a * Math.exp(-b * u) - b * Math.exp(-a * u)) / (a - b);
+  for (const [id, key, t0] of [['rho', 48, 1], ['rho', 69, 1], ['rho', 84, 3], ['Z', 69, 2], ['phi', 81, 3]]) {
+    const f = keyFreq(key), a = Math.PI * PARTICLES[id] * f, t = at(t0), params = P({ width: PARTICLES[id], press: 1.5 }), what = `${id} on key ${key}`;
+    const left = play(params, [[0, 'on', key, 0.7]], t + 0.1);
+    assert.ok(left.subarray(Math.round((t - 0.1) * FS)).every((v) => v === 0), `${what}: silent when it is pressed`);
+    const settled = Math.min(1.2, 0.1 + 8 / a);
+    for (const ev of [[t, 'pressure', 1, key], [t, 'pressure', 1]]) {
+      const x = play(params, [[0, 'on', key, 0.7], ev], t + settled + 0.1), n0 = Math.round(t * FS);
+      // |ψ| over whole periods, against the law's over the same time. The press moves in steps, a block ahead of
+      // its glide at the most, so |ψ| lies between the law's now and a block later (within 0.5 %)
+      const d = Math.round((4 * FS) / f), rms = (n1, g) => { let s = 0; for (let i = n1; i < n1 + d; i++) s += g(i) ** 2; return Math.sqrt(s / d); };
+      for (const u of [0.02, 0.05, settled]) {
+        const n1 = Math.round(u * FS), got = rms(n0 + n1, (i) => x[i]) * Math.SQRT2 / (1.5 * OUT), lo = rms(n1, (i) => grown(i / FS, a)), hi = rms(n1 + BL, (i) => grown(i / FS, a));
+        assert.ok(got > 0.995 * lo && got < 1.005 * hi, `${what}, ${ev.length > 3 ? 'its key' : 'the channel'} pressed: |ψ| ${u.toPrecision(2)} s later: ${got}, not ${lo} to ${hi}`);
+      }
+      assert.ok(Math.abs(cents(prony(x, f, t + settled, t + settled + 0.08).f, f)) < 0.01, `${what}: at its own pitch`);
+    }
+  }
+  // the press let go, the state dies at its own width; pressed again, it comes back; its key up, it does not
+  const f = 440, rho = P({ width: PARTICLES.rho }), rms = (x, t0, t1) => { const n0 = Math.round(t0 * FS), n1 = Math.round(t1 * FS); return Math.sqrt((2 * x.subarray(n0, n1).reduce((s, v) => s + v * v, 0)) / (n1 - n0)); };
+  const x = play(rho, [[0, 'on', 69, 1], [at(1), 'pressure', 1, 69], [at(1.5), 'pressure', 0, 69], [at(2), 'pressure', 1, 69], [at(2.5), 'off', 69], [at(3), 'pressure', 0, 69], [at(3.1), 'pressure', 1, 69]], 3.6);
+  near(rms(x, 1.2, 1.4), OUT, 0.01, 'pressed'); near(rms(x, 2.2, 2.4), OUT, 0.01, 'pressed again');
+  for (const [t0, t1] of [[0.5, 1], [1.8, 2], [2.8, 3.6]]) assert.ok(x.subarray(Math.round(at(t0) * FS), Math.round(at(t1) * FS)).every((v) => v === 0), `silent from ${t0} to ${t1} s`);
+});
+test('a ρ lives 0.84 of a turn and is 60 dB down in twelve; |ψ|² is the velocity squared times the chance e^(−t/τ) that the state is still there', () => {
+  const f = 440, x = note(69, P({ width: PARTICLES.rho }), 0.05, { vel: 1 }), top = (n) => { let m = 0; for (let i = Math.round((n * FS) / f); i < ((n + 1) * FS) / f; i++) m = Math.max(m, Math.abs(x[i])); return m / OUT; };
+  near(M.key(69, P({ width: PARTICLES.rho })).tau * f, 0.837, 2e-3, 'its lifetime in turns');
+  assert.ok(top(2) > 0.1 && top(10) > 1e-3 && top(12) < 1e-3, `its peaks in the third, eleventh and thirteenth turns: ${[2, 10, 12].map((n) => top(n).toExponential(1))}`);
+  const e = new Engine(FS), frames = [], bL = new Float32Array(BL), bR = new Float32Array(BL), params = P({ width: 1e-2 }), k = M.key(69, params);
+  e.post = (m) => frames.push([n * BL / FS, m]);
+  e.setParams(params); e.noteOn(69, 0.7);
+  let n = 0;
+  while (n < 0.2 * FS / BL) { n++; e.process(bL, bR, BL); }
+  for (const [t, m] of frames) near(m.states[0].amp ** 2 / 0.49, Math.exp(-t / k.tau), 1e-4, `the chance at ${t.toFixed(3)} s`);
+  assert.ok(frames.length > 4);
+});
+test('the key-up channel opens at once, a corner in the wave: its slope jumps by πΓ₂ times the wave there, at a strike by 2πM, so above 2 kHz at most (Γ₂/2M)² of a strike\'s energy at 6 Hz, reached when the key comes up at a crest; at 500 Hz a low note ends as sharply as it begins, within 1 dB', () => {
+  const high = (x, a) => { let e = 0; const cut = x.subarray(a, a + 2400).map((v, i) => v * 0.5 * (1 + Math.cos((Math.PI * i) / 2400))); for (let f = 2000; f < 20000; f += 97) e += power(cut, f); return e; };
+  // what the key-up adds: the note let go less the same note held (a strike, less the silence before it)
+  const most = (key, release) => {
+    const params = P({ width: 1e-5, release }), held = note(key, params, 0.4, { vel: 1 }), struck = high(held, 0);
+    let top = 0;
+    for (let b = 100; b < 124; b++) { const x = play(params, [[0, 'on', key, 1], [(b * BL) / FS, 'off', key]], 0.4); top = Math.max(top, high(x.map((v, i) => v - held[i]), b * BL) / struck); }
+    return 10 * Math.log10(top);
+  };
+  for (const key of [36, 45]) { const got = most(key, 6), want = 20 * Math.log10(6 / (2 * keyFreq(key))); assert.ok(Math.abs(got - want) < 1, `6 Hz on key ${key}: ${got.toFixed(1)} dB, not ${want.toFixed(1)}`); }
+  const wide = most(36, 500);
+  assert.ok(Math.abs(wide) < 1, `500 Hz on C2: ${wide.toFixed(1)} dB`);
+});
 test('the mod wheel and Slide are the width: the wheel takes every note from the default up to a ρ\'s 20 %, a slide one note alone', () => {
   const f = 440, w = (x) => prony(x, f, at(0.02), 0.1).fwhm / f;
   near(w(play(P(), [[0, 'wheel', 127], [0, 'on', 69, 1]], 0.12)), 0.2, 2e-3, 'the wheel at full');
