@@ -30,10 +30,10 @@ Struck at the centre (the second note) only the round modes sound: a dull thump 
     title: 'The pedal, and a hard stroke',
     views: ['Drumhead', 'Spectrogram'],
     preset: 'Timpani, wooden mallets',
-    play: [note('A2', { dur: 3, vel: 1 }), note('A2', { at: 3, dur: 3, vel: 0.15 })],
+    play: [note('A2', { dur: 3, vel: 1 }), { at: 3, set: { drum: 2, size: 0.6, strike: 0.2, beater: 0 } }, note('C3', { at: 3.2, dur: 2.5, vel: 1 }), note('C3', { at: 5.7, dur: 2.5, vel: 0.1 })],
     text: `The pitch-bend wheel is the timpani’s **pedal**: it changes the head’s tension while it rings, the glissando of orchestral timpani.
 
-The head also stretches as it swings, so a very hard stroke starts a little sharp and glides down as it dies (the first note against the soft second). Wooden mallets leave the head in half a millisecond and reach every mode; felt stays on for several and leaves the high ones out.`,
+The head also stretches as it swings, so a hard stroke starts sharp and glides down as it dies. On a timpani that is a cent or two, too little to hear (the first note); on a small, slack bayan it is a semitone and a half (the second, against the soft third). Wooden mallets leave the head in half a millisecond and reach every mode; felt stays on for several and leaves the high ones out.`,
   },
   {
     title: 'Raman’s drum',
@@ -58,7 +58,7 @@ The second note is the same skin without its syahi: the overtones scatter.`,
     views: ['Drumhead', 'Spectrogram'],
     preset: 'Bayan: Ge (press for the swoop)',
     play: [note('C3', { dur: 3, vel: 0.8, at: 0 }), note('C3', { at: 3, dur: 3, vel: 0.8 }), note('G2', { at: 6, dur: 3, vel: 0.8 })],
-    text: `The left-hand drum, the **bayan**, is big and loosely tensioned. Players press the heel of the hand into its head as it rings: pressing in stretches the skin, its tension rises, and every mode slides up together, the swooping **ghe**.
+    text: `The left-hand drum, the **bayan**, is big and loosely tensioned. Players press the heel of the hand into its head as it rings: pressing in stretches the skin, its tension rises, and every mode slides up, the swooping **ghe**. The fundamental rises less than the overtones above it: the air shut in the bowl holds it up as well as the skin does.
 
 Here that is **aftertouch** (or a Seaboard’s pressure): lean into a held key and the drum’s pitch rises with it. A loose head bends furthest.`,
   },

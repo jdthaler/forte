@@ -34,7 +34,7 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | Electric carillon: big clappers, bells below c² | play low: big clappers on bigger bells |
 | Franklin's house bells (1752): a thundercloud | the bells Franklin hung in his house to tell him when a thundercloud passed over |
 | The Oxford Electric Bell (1840): slow taps | an experiment that has been ringing in Oxford since 1840: slow, single taps |
-| Charged once, then played: it runs down | charged once and never again: every stroke uses some up, until the bells stop |
+| Charged once, then played: it runs down | charged once and never again: every stroke and every key let go uses some up, until the bells stop |
 | Three strokes a second: count them | the clapper swings slowly enough to count |
 | Past 18.5 kV: sparks jump, the bells fall silent | too much charge: it leaks away as sparks, and the bells fall silent |
 
@@ -95,36 +95,81 @@ two bells are cast alike), so they beat slowly.
 
 ### 3. The clapper
 
-A brass ball of radius r (3 mm: 0.96 g) touching a flat electrode in a
-field E takes the charge
+A brass ball of radius r touching a flat electrode in a field E takes the
+charge
 
 q = (π²/6) · 4πε₀ r² E
 
-(Mednis 2009, the classic result for a sphere on a plane), 1.3 nC at the
-default 14 kV across the pair's 17.3 mm. It is driven by qE, held back by
-gravity on its silk, mg x/L (10 cm: a pendulum of 0.63 s), and lightly by
-the silk's own losses (Q = 100). Its potential in the field between the
-bells is the field's at its centre plus q over its capacitance near the
-plane, (π²/6) · 4πε₀ r, so that touching either bell it takes that bell's
-potential. Where it touches it bounces, keeping `bounce` of its speed
-(0.5), and strikes the bell's modes with the impulse m v (1 + e), each mode
-taking its share of a Hertz contact's half-sine force (the Carillon's
-clapper: brass on bronze, 41 µs at 15 cm/s).
+(Mednis 2009, the classic result for a sphere on a plane), 1.3 nC for a
+3 mm ball at the default 14 kV across the pair's 17.3 mm. It is driven by qE,
+held back by gravity on its silk, mg x/L (10 cm: a pendulum of 0.63 s), and
+lightly by the silk's own losses (Q = 100). Its potential in the field
+between the bells is the field's at its centre plus q over its capacitance
+near the plane, (π²/6) · 4πε₀ r, so that touching either bell it takes that
+bell's potential.
 
-The engine integrates it every sample. Measured on c³ at the default gaps
+The knob gives the ball's radius at c² (3 mm: 0.96 g). The pairs above it
+have smaller ones, half the radius three octaves up: 2.4 mm at c³, 1.9 mm at
+c⁴. That is an estimate of what a maker would hang; Delaborde gives no
+sizes. With one size for every pair the top bells would be fainter still
+(§7) and their tremolo slower.
+
+**The blow.** Where the ball lands it bounces, and the bell rings with what
+it takes. A light bell gives way under the clapper: the lip of the c⁴ bell
+(5 g) moves in its lowest mode alone like a mass of about 1.2 g. So the blow is
+worked out once for each pair, by integrating the Hertz contact (F = K δ^1.5,
+brass on bronze) through what the bell does under it: its modes up to 40
+times the lowest, 50 of them, those above the 21 sounded being too high to
+hear but still giving way, and the whole bell moving off on its wire. The
+`bounce` knob is only what the metals themselves lose, a drag on the contact
+(Hunt & Crossley 1975) set so that the ball would keep that share of its
+speed off a solid block (0.9, a guess for these slow blows). The rest is the
+bell's doing:
+
+| | clapper | bell | keeps of its speed | on the bell for | of its energy, rings |
+|---|---|---|---|---|---|
+| c² | 0.96 g | 326 g | 0.44 | 41 µs | 49 % |
+| c³ | 0.48 g | 41 g | 0.23 | 47 µs | 78 % |
+| c⁴ | 0.24 g | 5 g | 0.15 | 83 µs | 84 % |
+
+What rings, what moves the bell off and what goes back with the ball never
+come to more than the ball brought: the test checks it at every key, and
+checks the blow against a second integration of its own. At the top the bell
+swings back and taps the ball again, twenty times and more, before they part.
+The blow is worked out at 15 cm/s and scaled by each stroke's speed. A
+real contact is shorter the faster it is, but only as v^(−1/5): from
+5 to 50 cm/s no loud mode changes by more than 1 dB, and the bounce at c²
+goes from 0.51 to 0.39, which is left out.
+
+**The start.** A clapper that has come to rest between two bells at one
+potential has almost no charge: in the middle of the pair, between two
+spheres of the bells' size, 0.3 % (c²) to 10 % (c⁴) of what the same ball
+would hold alone in the room. That is too little to move it when a key brings
+the field on, and yet Delaborde's clappers started by themselves, striking
+first "now the one bell, now the other" (p. 72). What charges them these
+equations do not say. Here it is ions from the nearer bell, brushed off its
+lip as the field comes on: a ball in a field E fills with them until its own
+field turns them away, at q = 12πε₀ r² E (Pauthenier & Moreau-Hanot 1932),
+1.8 times a touch's. So the first press of a key and the hundredth start
+alike: the first stroke comes 93 ms after the key at c², 72 at c³ and 61 at c⁴, and
+a key pressed again while its clapper still swings speaks in about the same
+time.
+
+The engine integrates the clapper every sample. At the default gaps
 (2.5 *lignes*, 5.6 mm, as Delaborde hung his carillon's clappers two or
-three *lignes* from their bells), it will not start below about 4 kV, then
-strikes 5 times a second at 4 kV, 10 at 10 kV and 12 at 14 kV, at about
-15 cm/s. A smaller ball starts sooner and shuttles faster, a bigger one is
-slower and lands harder; a shorter thread needs more charge to start (about
-6 kV at 3 cm, under 3 kV at 40 cm) and changes little above it. Each round
-trip carries about 2q from the conductor to earth: 16 nA for one note.
+three *lignes* from their bells), it will not start below about 5 kV at c²,
+4.2 at c³ and 3.6 at c⁴; at c³ it then strikes 5 times a second near 4 kV, 9 at
+10 kV and 11 at 14 kV, at about 17 cm/s (15 at c²). A smaller ball starts sooner
+and shuttles faster, a bigger one is slower and heavier; a shorter thread
+needs more charge to start (at 3 cm 8.6 kV at c² and 6.3 at c⁴, at 40 cm
+under 3) and changes little above it. Each round trip carries about 2q from the
+conductor to earth: 16 nA for one note at c², 11 at c³.
 
 Delaborde, trying a single bell, found that "after taking my finger away,
 the clapper still struck the bell two or three times" (first experiment, pp.
 25–26). The model does the same: once a key is up and both bells are at one
-potential, the clapper swings on by its own momentum, striking each bell
-about twice more, softer each time, over 0.8 s.
+potential, the clapper swings on by its own momentum, striking two to four
+times more, softer each time, over less than 0.8 s.
 
 ### 4. Sparks
 
@@ -138,13 +183,13 @@ constants for uniform fields at 20 °C): 4.6 kV across 1 mm, 14.2 kV across
 a bell reaches the breakdown of the gap between them, a spark hands the
 clapper that bell's potential before it lands (it then rests 50 µs, the
 gap deionising), and the energy given up, ½ C (ΔV)², is the spark's. At
-14 kV the clapper's sparks jump the last millimetre or so of each gap, a
-few microjoules each, about three for every stroke.
+14 kV the clapper's sparks jump the last millimetre or so of each gap: one of
+a few microjoules at every stroke, then one or two much fainter.
 
-Past about 18.5 kV, near the breakdown of a whole 5.64 mm gap, the
-clapper's spark reaches the far bell before it can touch: it hovers in a crackle of sparks
-and the bells fall silent. Closer gaps reach it sooner: at 1.5 *lignes*, from
-about 13 kV.
+Past about 19 kV, near the breakdown of a whole 5.64 mm gap (19.3 kV at c², 20 at
+c³, 21 at c⁴, whose clapper is smaller), the clapper's spark reaches the far
+bell before it can touch: it hovers in a crackle of sparks and the bells fall
+silent. Closer gaps reach it sooner: at 1.5 *lignes*, from about 12 kV.
 
 ### 5. The lever
 
@@ -170,9 +215,9 @@ velocity, and a slow lift lets the tremolo run on a stroke more.
 
 Held short of earth (the Lever knob, or a note's own MPE slide), the bell
 sparks to earth as the lever passes and then fills again, stroke by stroke,
-with the charge its clapper brings (about 0.4 kV a stroke at c³), until it
+with the charge its clapper brings, until it
 can spark across the gap left: the tremolo slows and softens over a few
-seconds (with 3 mm left, from about 10 strokes a second to 5 over ten
+seconds (with 3 mm left, from about 10 strokes a second to 6 over ten
 seconds), and quickens at each spark. With a gap wider than the breakdown distance it never sparks, and the
 clapper never starts.
 
@@ -180,17 +225,28 @@ clapper never starts.
 
 The rods, the bells and the globe's prime conductor hold charge as C =
 60 pF, so less than a microcoulomb at 14 kV. The globe charges them with
-the current its rubbing gives (0.3 µA), the air and the silk leak it away
-over the knob's time (10 min), and above the limit it brushes off as
-corona, its current taken to grow as k V (V − V₀) (k set so 1 µA flows
-1.5 kV above V₀), so the charge settles a few hundred volts over the limit.
-0.3 µA keeps up with a dozen notes; with the globe still, one note runs the
-charge down to about 10 kV in 20 s, and six notes to 3.5 kV.
+the current its rubbing gives (1.5 µA: a guess, for a globe rubbed by hand), the
+air and the silk leak it away over the knob's time (10 min), and above the
+limit it brushes off as corona, its current taken to grow as k V (V − V₀),
+with k set so that 5 µA flows 1.5 kV above V₀: about what Townsend's relation
+gives for ten metres of half-millimetre wire (every pair hangs by one, and
+has another down to its lever) half a metre from anything earthed. So the
+charge settles a few hundred volts over the limit.
+
+Two things empty it. The strokes take little, 8 to 16 nA for a note held:
+with the globe still, one note runs the charge down to about 10 kV in 20 s,
+and six notes to 4.3 kV. The keys coming up take much more. Each lets its
+second bell, empty, back onto the charged rod, and the bell takes C_B/(C +
+C_B) of the charge at once: 13 % at c², 9 % at c³, 7 % at c⁴, as much as about
+seven seconds of holding the same key. So quick playing is what tires the machine: four-note
+chords twice a second would bring a globe of 0.3 µA from 14 kV to 5 kV and
+the sound down by 8 dB in as many seconds, where 1.5 µA fills the bells again
+between chords and keeps them as loud as they began.
 
 Delaborde says the indicator's falling silent shows "enough electricity to
 play the Clavecin. One can then play the longest piece without turning the
-globe any more." With 60 pF that cannot be: a piece's thousands of strokes
-carry many times the conductor's charge. It would take a store about twenty
+globe any more." With 60 pF that cannot be: a few dozen notes, each filling its
+bell again as its key comes up, carry the conductor's whole charge. It would take a store about twenty
 times larger, a Leyden jar's. His third experiment joined one, a phial half
 full of water standing in water: "the movement of my clappers became
 livelier", and touching the wires gave a shock. Here the jar adds 1 nF, and
@@ -201,12 +257,15 @@ charge.
 
 Each bell's modes radiate as the Carillon's do, panned along the rod, the
 bass at the left, each pair's bells a little apart. A spark's crack is a
-pressure pulse two samples long carrying `crack` of its energy (0.1 %):
+pressure pulse two samples long carrying `crack` of its energy (0.05 %):
 how much a spark this small gives the air is a choice for the ear here, not
-a measured figure. The same clapper rings a smaller bell louder: c³ sounds
-about 6 dB above c² (−15.6 against −21.3 LUFS, one note at the defaults),
-and c⁴ about as loud as c³. The registry's trim (−3.5 dB) sets the middle
-of the compass, not its bottom, near the other instruments' level.
+a measured figure.
+
+From c¹ to c³ the notes are about as loud as each other (at the defaults
+−21.7 LUFS at c², −22.9 at c³): a smaller clapper brings less to each stroke,
+and the lighter bell keeps more of it. Above c³ they fade, to −32 at c⁴,
+because the clapper stays on so small a bell too long to stir its upper
+modes, which carry most of its sound.
 
 ## What to listen for
 
@@ -260,14 +319,22 @@ tools/render-clavecin.mjs                      node tools/render-clavecin.mjs �
   clappers' sparks jump at once; only the levers' wait a statistical lag,
   of a chosen mean. The spark's current, light and heat are not
   modelled. The crack's share of the energy is a choice, not a measurement.
-- **The conductor's** capacitance, the wire's 3 pF, the corona's slope and
-  the leak's time are guesses of a plausible size; Delaborde gives no
-  dimensions for the conductor, the rods or the lever.
-- **The bells** are perfect hemispheres of one wall (t = D/50), cast alike
-  but for the unison's few cents; the clapper strikes their lips, not their
-  sides at an angle, and does not touch them for longer than a Hertz blow.
-- **The compass** (c²–c⁴), the clappers' size (6 mm across) and the silk's
-  length (10 cm) are choices: Delaborde gives the gaps, but no sizes.
+- **The clapper's first charge** is an assumption (§3): ions from the nearer
+  bell, all it can hold, at once.
+- **The conductor's** capacitance, the globe's current, the wire's 3 pF, the
+  corona's slope and the leak's time are guesses of a plausible size;
+  Delaborde gives no dimensions for the conductor, the rods or the lever.
+- **The bells** are perfect hemispheres of one even wall (t = D/50), cast alike
+  but for the unison's few cents. Real ones are not so even: the average of
+  the 105 hemispherical bells Hibberts measured has its partials at 1 : 2.42 :
+  4.17 : 6.22, lower than these 1 : 2.66 : 4.88 : 7.55.
+- **The blow** finds the bell at rest, whatever still rings from the last
+  one, and at one speed (§3). The clapper strikes square to the wall
+  wherever it strikes. A bell moves off under it, but hangs still again by
+  the next stroke; a real c⁴ bell, 5 g on its wire, would swing by
+  millimetres.
+- **The compass** (c²–c⁴), the clappers' sizes and the silk's length (10 cm)
+  are choices: Delaborde gives the gaps, but no sizes.
 - **A bend** is a Doppler shift of the whole pair, as if it swung toward
   the listener; a real pair would swing at its own pendulum frequency.
 
@@ -275,7 +342,7 @@ tools/render-clavecin.mjs                      node tools/render-clavecin.mjs �
 
 Medium and Low give each bell fewer modes (12 at Medium, 8 at Low, against
 the 21 below 0.45 of the sample rate), keeping those that send out the most
-sound from a blow, (reach × radiation)² over damping: a note keeps its
+sound from a blow, (amplitude × radiation)² over damping: a note keeps its
 level within 1 dB. They let fewer pairs sound at once: 20 at Medium and
 12 at Low against 36, the quietest released pair stopping first. The shuttle, the sparks and
 the conductor are the same at every level, so the strokes keep their time.
@@ -306,6 +373,18 @@ the conductor are the same at every level, so the strokes keep their time.
   plane contacting with metallic sphere."
   [arXiv:0904.0760](https://arxiv.org/abs/0904.0760). The charge (π²/6 of
   4πε₀r²E) and force on a sphere touching a plane.
+- M. Pauthenier & M. Moreau-Hanot (1932). "La charge des particules
+  sphériques dans un champ ionisé." *J. Phys. Radium* **3**, 590.
+  [doi:10.1051/jphysrad:01932003012059000](https://doi.org/10.1051/jphysrad:01932003012059000).
+  The charge a sphere takes from ions in a field.
+- K. H. Hunt & F. R. E. Crossley (1975). "Coefficient of restitution
+  interpreted as damping in vibroimpact." *J. Appl. Mech.* **42**, 440–445.
+  [doi:10.1115/1.3423596](https://doi.org/10.1115/1.3423596). The contact's
+  loss.
+- W. A. Hibberts. "Hemispherical bells."
+  [hibberts.co.uk](https://www.hibberts.co.uk/hemispherical-bells/). The
+  partials of 105 real ones (his ratios are to the strike pitch; here to the
+  lowest partial).
 - The bells' finite elements, their losses and radiation, and the Hertz
   contact are the Carillon's, with its references (`carillon/README.md`).
 - N. H. Fletcher & T. D. Rossing (1998). *The Physics of Musical
