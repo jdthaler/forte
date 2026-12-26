@@ -1,6 +1,6 @@
 // fc300-sysex.js — a Roland FC-300 MIDI foot controller in its System Exclusive mode, as Roland's
 // owner's manual documents it (FC-300 Owner's Manual, "MIDI Implementation", pp. 59–67:
-// static.roland.com/assets/media/pdf/FC-300_OM.pdf). shared/fc300.js draws it in the page's drawer
+// static.roland.com/assets/media/pdf/FC-300_OM.pdf). shared/fc300.js draws it in the page's MIDI panel
 // and, when asked, lets Forte drive it with these.
 //
 // Roland's address-mapped messages, on the FC-300's "Foot Controller" model (00 00 20):

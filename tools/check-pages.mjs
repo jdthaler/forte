@@ -8,10 +8,10 @@
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
 // reload, that each bar's fold button folds its panel away and back, and that the handle shares the
 // height), that a preset picked from the menu plays, that what every instrument has alike (Output,
-// Velocity, Tuning) ends the Controls, that the MIDI devices drawer is there only where the
-// browser has Web MIDI, and out of sight until Enable MIDI; that it then opens from its rail (or a
-// phone's header) with the devices, the MPE switch, Expression, MPE and faders and the MIDI settings
-// in sight and folds away again, and that the header has no MIDI status beside it, and
+// Velocity, Tuning) ends the Controls, that the MIDI panel is there only where the browser has Web
+// MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
+// devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
+// and back and that Keys brings the keys back, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), the views that can be changed
 // (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
@@ -114,9 +114,10 @@ const COUNT = () => {
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
+    presetKinds: document.querySelector('#preset-kind')?.checkVisibility() ? document.querySelector('#preset-kind').options.length : 0,
     sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-3).filter((t) => ['Output', 'Velocity', 'Tuning'].includes(t)).length,
     controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
-    midiDrawer: n('#forte-midi'),
+    midiPanel: n('.forte-midi'),
     listen: n('button[data-src]'),
     quality: [...document.querySelectorAll('header #quality')].filter((e) => e.checkVisibility()).length,
     tour: [...document.querySelectorAll('body > header .forte-tour-start')].filter((e) => e.checkVisibility()).length,
@@ -245,25 +246,47 @@ async function remembered(tab) {
   return out;
 }
 
-// The Presets menu, on the controls' bar: pressed (or tapped), it opens on the eight picks with the
-// headings folded, and one unfolds; a preset picked from it plays and stays named by it. Then the
-// keys fold away, leaving their bar, and come back.
+// The presets, on the controls' bar (shared/preset-menus.js): two menus, the kinds (Start here, the
+// headings) and the presets of the one chosen, eight picks at first; choosing a kind opens its own. On
+// a phone held upright, one, which opens on the eight picks with the headings folded, and one unfolds.
+// A preset picked plays and stays named by it. Then the keys fold away, leaving their bar, and come back.
 async function presetsAndKeys(tab) {
-  const out = [];
-  await tab.locator('.forte-presets').scrollIntoViewIfNeeded(CLICK).catch(() => {});
-  const at = await tab.locator('.forte-presets').boundingBox().catch(() => null);
-  if (at && !tab.url().includes('/docs/template/')) { // (the template's few presets have no picks)
+  const out = [], second = '.forte-presets:has(> #preset)', first = '.forte-preset-kind';
+  await tab.locator(second).scrollIntoViewIfNeeded(CLICK).catch(() => {});
+  const coarse = await tab.evaluate(() => matchMedia('(any-pointer: coarse)').matches);
+  const press = async (s) => {
+    const at = await tab.locator(s).boundingBox().catch(() => null);
+    if (!at) return false;
     const x = at.x + at.width / 2, y = at.y + at.height / 2;
-    if (await tab.evaluate(() => matchMedia('(any-pointer: coarse)').matches)) await tab.touchscreen.tap(x, y); else await tab.mouse.click(x, y);
+    if (coarse) await tab.touchscreen.tap(x, y); else await tab.mouse.click(x, y);
     await tab.waitForTimeout(150);
-    const MENU = () => { const m = document.querySelector('.forte-dropdown'), n = (q) => [...(m?.querySelectorAll(q) ?? [])].filter((e) => e.checkVisibility()).length; return { picks: n(':scope > .forte-dropdown-option[data-pick]'), under: n('[role=group] > .forte-dropdown-option') }; };
+    return true;
+  };
+  const MENU = () => { // what the open menu shows
+    const m = document.querySelector('.forte-dropdown'), n = (q) => [...(m?.querySelectorAll(q) ?? [])].filter((e) => e.checkVisibility()).length;
+    return { rows: n('.forte-dropdown-option'), picks: n('.forte-dropdown-option[data-pick]'), under: n('[role=group] > .forte-dropdown-option'), of: document.querySelector('select.forte-open')?.id ?? '' };
+  };
+  const two = await tab.locator(first).isVisible().catch(() => false);
+  if (!tab.url().includes('/docs/template/') && await press(second)) { // (the template's few presets have no picks)
     const shut = await tab.evaluate(MENU);
     if (shut.picks !== 8) out.push(`the Presets menu opens on ${shut.picks} picks, not eight`);
     if (shut.under) out.push('the Presets menu opens with a heading unfolded');
-    await tab.evaluate(() => document.querySelector('.forte-dropdown-fold')?.click());
-    if (shut.picks && !(await tab.evaluate(MENU)).under) out.push('a heading of the Presets menu doesn\'t unfold');
+    if (!two) {
+      await tab.evaluate(() => document.querySelector('.forte-dropdown-fold')?.click());
+      if (shut.picks && !(await tab.evaluate(MENU)).under) out.push('a heading of the Presets menu doesn\'t unfold');
+    }
     await tab.keyboard.press('Escape');
     if (await tab.evaluate(() => !!document.querySelector('.forte-dropdown'))) out.push('Escape doesn\'t shut the Presets menu');
+    if (two) {
+      await press(first);
+      const kinds = await tab.evaluate(MENU), many = await tab.evaluate(() => document.querySelectorAll('#preset optgroup').length + 1);
+      if (kinds.of !== 'preset-kind' || kinds.rows !== many) out.push(`the menu of the kinds of preset lists ${kinds.rows}, not ${many}`);
+      const want = await tab.evaluate(() => { document.querySelectorAll('.forte-dropdown-option')[1]?.click(); return document.querySelector('#preset optgroup')?.children.length; });
+      await tab.waitForTimeout(150);
+      const its = await tab.evaluate(MENU);
+      if (its.of !== 'preset' || its.rows !== want) out.push(`choosing a kind of preset opens ${its.of === 'preset' ? its.rows : 'none'} of its ${want}`);
+      await tab.keyboard.press('Escape');
+    }
   }
   const v = await tab.evaluate(() => [...(document.querySelector('#preset')?.options ?? [])].find((o) => o.value && !o.value.startsWith('__') && !o.disabled)?.value);
   if (v) {
@@ -285,45 +308,48 @@ async function presetsAndKeys(tab) {
   return out;
 }
 
-// The MIDI devices drawer (shared/layout.js), where the browser has Web MIDI: it opens from its
-// rail (or a phone's header), with the devices plugged in (MIDI off: its button), the MPE switch
-// and the MIDI settings in sight, and folds away again, as it was left. It is the MIDI status: the
-// header shows none.
-const MIDI_DRAWER = () => ({
-  open: document.body.classList.contains('midi-open'),
-  w: Math.round(document.querySelector('#forte-midi')?.getBoundingClientRect().width ?? 0),
-  devices: document.querySelector('#forte-midi .forte-midi-devices')?.checkVisibility() ? 1 : 0,
-  mpe: document.querySelector('#forte-midi .forte-mpe-switch [role="switch"]')?.checkVisibility() ? 1 : 0,
-  settings: document.querySelector('#forte-midi #octave')?.checkVisibility() ? 1 : 0,
-  controller: document.querySelectorAll('#forte-midi > .forte-drawer-body > :is([data-drawer="expression"], [data-drawer="moves"])').length,
-  status: document.querySelector('body > header #midi')?.checkVisibility() ? 1 : 0,
-});
-async function midiDrawer(tab) {
-  const out = [];
-  if (await tab.locator('#forte-midi').isVisible() || await tab.locator('.forte-midi-open').isVisible()) out.push('the MIDI devices drawer shows before MIDI is on');
-  await tab.locator('#midi-btn').click(CLICK).catch(() => {});
-  await tab.waitForTimeout(350);
-  const rail = tab.locator('#forte-midi .forte-drawer-fold');
-  const opener = (await rail.isVisible().catch(() => false)) ? rail : tab.locator('.forte-midi-open'); // a phone: from the header
-  const was = await tab.evaluate(MIDI_DRAWER);
-  if (was.status) out.push('a MIDI status in the header, beside the MIDI devices drawer');
-  if (!was.open) { await opener.click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
-  const s = await tab.evaluate(MIDI_DRAWER);
-  if (!s.open || s.w < 200 || !s.devices || !s.mpe || !s.settings) out.push(`the MIDI devices drawer doesn't open with the devices, the MPE switch and the settings in sight (${s.w}px wide, the devices ${s.devices ? 'shown' : 'hidden'}, MPE ${s.mpe ? 'shown' : 'hidden'}, the settings ${s.settings ? 'shown' : 'hidden'})`);
-  if (s.controller < 2) out.push('no Expression, or no MPE and faders, in the MIDI devices drawer');
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the MIDI devices drawer open');
-  await tab.locator('#forte-midi .forte-drawer-fold').click(CLICK).catch(() => {});
-  await tab.waitForTimeout(350);
-  const f = await tab.evaluate(MIDI_DRAWER);
-  if (f.open || f.settings) out.push('the MIDI devices drawer doesn\'t fold away (the settings still shown)');
-  if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the MIDI devices drawer folded');
-  if (was.open) { await opener.click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
+// MIDI in the keys' place (shared/layout.js, shared/midi-panel.js), where the browser has Web MIDI:
+// once it is on, MIDI | Keys over the keys swaps them for the devices plugged in, the MPE switch,
+// the MIDI settings and what each finger does. The button that hides the keys hides this too. It is
+// the MIDI status: the header shows none.
+const MIDI_PANEL = () => {
+  const seen = (s) => !!document.querySelector(s)?.checkVisibility();
+  return {
+    swap: seen('.forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
+    missing: Object.entries({ 'the devices': '.forte-midi .forte-midi-devices', 'the MPE switch': '.forte-midi .forte-mpe-switch [role="switch"]', 'the settings': '.forte-midi #octave', 'what each finger does': '.forte-midi .forte-midi-finger' })
+      .filter(([, s]) => !seen(s)).map(([name]) => name),
+  };
+};
+async function midiPanel(tab) {
+  const out = [], look = () => tab.evaluate(MIDI_PANEL);
+  const press = async (s) => { await tab.locator(s).click(CLICK).catch(() => {}); await tab.waitForTimeout(350); };
+  const wide = async (how) => { if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with ${how}`); };
+  let s = await look();
+  if (s.swap || s.shown) out.push('MIDI | Keys, or the MIDI panel, shows before MIDI is on');
+  await press('#midi-btn');
+  s = await look();
+  if (!s.swap) { out.push('no MIDI | Keys over the keys once MIDI is on'); return out; }
+  if (s.status) out.push('a MIDI status in the header, beside the MIDI panel');
+  const was = s.shown;
+  if (!was) { await wide('MIDI | Keys over the keys'); await press('.forte-swap button:first-child'); s = await look(); }
+  if (!s.shown || s.keys) out.push(`MIDI doesn't take the keys' place (the panel ${s.shown ? 'shown' : 'hidden'}, the keys ${s.keys ? 'shown' : 'hidden'})`);
+  else if (s.missing.length) out.push(`the MIDI panel is without ${s.missing.join(', ')}`);
+  await wide('the MIDI panel in the keys\' place');
+  await press('.forte-keys-fold');
+  s = await look();
+  if (s.shown || s.keys) out.push('the MIDI panel doesn\'t fold away');
+  await press('.forte-keys-fold');
+  s = await look();
+  if (!s.shown || s.keys) out.push('the MIDI panel doesn\'t come back');
+  await press('.forte-swap button:last-child');
+  s = await look();
+  if (s.shown || !s.keys) out.push('Keys doesn\'t bring the keys back');
   return out;
 }
 
 // An ⓘ (shared/info.js) opens a small window inside the page's, over it: nothing else on the page
 // moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
-// view's, a control's and, where one is in sight, a drawer's and the strip's.
+// view's, a control's and, where one is in sight, the strip's.
 const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
   .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
 // What differs between two of those, for a failure to say
@@ -586,16 +612,16 @@ async function viewPage(browser, url, page, size, at) {
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
     step('choosing a preset and folding the keys');
     if (counts.presets) broken.push(...await presetsAndKeys(tab));
-    step('opening the MIDI devices drawer');
-    if (counts.midiDrawer) broken.push(...await midiDrawer(tab));
+    step('putting MIDI in the keys\' place');
+    if (counts.midiPanel) broken.push(...await midiPanel(tab));
     step('starting audio');
     // no "Start audio" (it shows only for a MIDI keyboard before a click): a key starts it, and here its click does
     if (await tab.locator('#start').isVisible()) broken.push('"Start audio" shows with no MIDI keyboard plugged in');
     if (await tab.evaluate(() => { const b = document.querySelector('#start'); b?.click(); return !!b; })) {
       await tab.waitForTimeout(500); await sideways('audio started');
-      // the latency beside the CPU readout, from the engine's first CPU report (shared/latency.js)
+      // the latency beside the CPU readout, a dash until the engine's first CPU report (shared/latency.js)
       step('reading the latency');
-      const ms = await tab.waitForFunction(() => document.querySelector('header #latency .forte-num')?.textContent, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => '');
+      const ms = await tab.waitForFunction(() => document.querySelector('header #latency .forte-num')?.textContent.match(/\d+/)?.[0], null, { timeout: 8000 }).then((h) => h.jsonValue(), () => '');
       if (!/^\d+$/.test(ms)) broken.push('no latency beside the CPU readout once the audio plays (shared/latency.js)');
       // the Quality choice reaches the playing engine (shared/quality.js), and back
       step('changing Quality while audio plays');
@@ -642,10 +668,10 @@ function failures(r, instrument) {
   if (!(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} More controls (the descriptor's main)`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
   if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning)`);
-  if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI devices drawer`);
+  if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI panel`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
-  if (midi && !c.midiDrawer) f.push('no MIDI devices drawer, with Web MIDI');
-  if (!midi && c.midiDrawer) f.push('a MIDI devices drawer, without Web MIDI');
+  if (midi && !c.midiPanel) f.push('no MIDI panel, with Web MIDI');
+  if (!midi && c.midiPanel) f.push('a MIDI panel, without Web MIDI');
   if (!c.quality) f.push('no Quality choice in the header');
   if (!c.tour) f.push('no Tour in the header (a guided tour: shared/tour.js)');
   return f;

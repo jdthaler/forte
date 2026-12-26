@@ -329,7 +329,7 @@ tools/render-breitwigner.mjs                       the demos
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims nothing here: a state is
+The Quality setting (behind CPU and Latency in the top bar) trims nothing here: a state is
 one multiplication a sample, and all 128 keys ringing at once cost less than a single voice of
 most instruments. High, Medium and Low sound the same (tested).
 

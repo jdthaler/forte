@@ -304,7 +304,7 @@ tools/render-project8.mjs                 node tools/render-project8.mjs → exa
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what plays
+The Quality setting (behind CPU and Latency in the top bar) trims what plays
 at once: 16 electrons at Medium and 10 at Low, against 48 at High (the quietest
 let-go one fading first), and the antenna ring's harmonics, 6 at Medium and 3
 at Low against up to 12. A single note with the waveguide sounds the same at
