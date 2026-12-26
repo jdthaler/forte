@@ -25,7 +25,7 @@ export const INSTRUMENT = {
     'Halo: hold the knee lever and strings answer',
     'Struck at the middle (odd partials)',
   ],
-  keep: ['volume', 'room', 'venue', 'velocity', 'maxFreq', 'fullRange', ...TUNING_KEEP], // kept when a preset is chosen
+  keep: ['volume', 'room', 'venue', 'velocity', 'fullRange', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                                // MIDI keys: A0–C8, the Viennese scale carried on past its compass
   compass: { keys: [29, 91], param: 'fullRange' }, // Walter's five octaves and two notes, FF–g³, until Full range opens the rest
   lift: 'how fast the damper settles: a slow lift leaves a longer tail, a fast one stops the strings sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

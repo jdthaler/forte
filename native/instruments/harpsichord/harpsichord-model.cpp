@@ -24,7 +24,7 @@ Params paramsOf(const double *P) {
   q.stiff = P[p::stiff]; q.overlap = P[p::overlap]; q.stagger = P[p::stagger];
   q.xFront = P[p::xFront]; q.xBack = P[p::xBack]; q.xFour = P[p::xFour]; q.xLute = P[p::xLute];
   q.tuning = tuningOf(P);
-  q.detune = P[p::detune]; q.loss = P[p::loss]; q.damper = P[p::damper]; q.fmax = P[p::fmax];
+  q.detune = P[p::detune]; q.loss = P[p::loss]; q.damper = P[p::damper];
   q.soundboard = P[p::soundboard] != 0;
   return q;
 }
@@ -269,7 +269,7 @@ std::array<double, 2> boardAdmittance(double x, double y, double f, const double
 // A virginal's string drains into the board at both of its bridges: σ_b = (Re Y_bridge + Re Y_nut) bₙ²/2ωₙ²
 // (the two ends' shares added; the board's coupling between them left out).
 void stringPartials(const StringDesign &S, const Params &P, double fs, Partials &out) {
-  const double fmax = std::min(P.fmax * 1000, 0.45 * fs), nrm = std::sqrt(2 / (S.mu * S.L));
+  const double fmax = std::min(F_MAX, 0.45 * fs), nrm = std::sqrt(2 / (S.mu * S.L));
   const int bd = boardOf(P.build);
   const bool twoEnds = isVirginal(P.build);
   const auto [bx, by] = bridgePoint(S.key, S.choir, P.build);

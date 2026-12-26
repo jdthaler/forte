@@ -86,7 +86,7 @@ const rmsOf = (x, a = 0, b = x.length) => { let s = 0; for (let i = a; i < b; i+
 console.log('physics');
 test('stiff string: fₙ = n f₀√(1+Bn²)/√(1+B), B = π³Ed⁴/(64TL²) with the wire\'s own E, f₁ on its target (Fletcher 1964)', () => {
   for (const wire of ['walter', 'iron', 'brass']) for (const stretch of [true, false]) for (const m of [29, 41, 47, 48, 60, 84, 91, 108]) {
-    const km = keyModel(m, P({ wire, stretch, maxFreq: 16000, fullRange: true })), S = km.S;
+    const km = keyModel(m, P({ wire, stretch, fullRange: true })), S = km.S;
     const W = wire === 'brass' || (wire === 'walter' && m <= BRASS_TOP) ? BRASS : IRON;
     assert.equal(S.brass, W === BRASS, `${wire} key ${m}: brass ${S.brass}`);
     const B = (Math.PI ** 3 * W.E * S.d ** 4) / (64 * S.T * S.L ** 2);
@@ -252,12 +252,12 @@ test('stretch tuning: every octave\'s 2:1 partials coincide, so the octaves stop
   const sc = (m) => keyModel(m, P()).S.cents.toFixed(1);
   console.log(`        (stretch: FF ${sc(29)} ¢, C4 ${sc(60)} ¢, g³ ${sc(91)} ¢; 12-TET octaves beat up to ${beat12.toFixed(1)} Hz)`);
 });
-test('the bridge drains every partial at its model rate, up to 15 kHz, at 44.1 and 48 kHz (implicit solve)', () => {
+test('the bridge drains every partial at its model rate, up to 10 kHz, at 44.1 and 48 kHz (implicit solve)', () => {
   let worst = 0, wf = 0;
   for (const fs of [44100, 48000]) for (const key of [84, 91]) {
     // a full blow's pitch glide would move the partials off the frequencies the decay is read at;
     // the undamped strings, ringing along, would add to them
-    const p = P({ stringing: 'one', maxFreq: 16000, hardness: 3, kc: false, sympathy: 0, longi: 0 }), km = keyModel(key, p, null, fs);
+    const p = P({ stringing: 'one', hardness: 3, kc: false, sympathy: 0, longi: 0 }), km = keyModel(key, p, null, fs);
     const x = render(p, [[0, 'on', key, 1]], 1.2, fs).x;
     for (const pp of km.partials) {
       if (pp.f < 1500) continue;

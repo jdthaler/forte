@@ -336,7 +336,7 @@ test('bridge coupling gives double decay with detuned unisons', () => {
   // two in-tune unisons: symmetric mode decays at 2× bridge rate; with no
   // detune the antisymmetric mode is never excited → single fast decay.
   const db = (x, a, b) => { let e = 0; for (let i = a; i < b; i++) e += x[i] * x[i]; return 10 * Math.log10(e / (b - a)); };
-  const base = P({ unisons: 2, lossLow: 0.01, lossHigh: 0.01, maxFreq: 600, bridge: 3 });
+  const base = P({ unisons: 2, lossLow: 0.01, lossHigh: 0.01, bridge: 3 });
   const tight = render(48, { ...base, unisonDetune: 0 }, 6);
   const loose = render(48, { ...base, unisonDetune: 2 }, 6);
   const late = (r) => db(r.L, 5 * FS, 6 * FS) - db(r.L, 0.2 * FS, 1.2 * FS);
@@ -409,7 +409,7 @@ test('treble balance: C6–C8 within 8 dB of C4 at a medium blow, contact under 
 test('una corda: the missed string is driven through the bridge, and the aftersound grows', () => {
   const db = (x, a, b) => { let e = 0; for (let i = a; i < b; i++) e += x[i] * x[i]; return 10 * Math.log10(e / (b - a)); };
   const run = (una) => {
-    const p = P({ unisons: 3, unisonDetune: 1, maxFreq: 1500 });
+    const p = P({ unisons: 3, unisonDetune: 1 });
     const { data: vdat, packed } = keyModel(48, p, FS);
     const eng = new PianoEngine(FS);
     eng.setParams({ ...p, unaCorda: una });

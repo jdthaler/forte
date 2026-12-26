@@ -18,7 +18,7 @@ Params paramsOf(const double *P) {
   q.octave = P[p::octave] != 0;
   q.board = P[p::soundboard] != 0;
   q.press = P[p::press]; q.bebung = P[p::bebung]; q.rate = P[p::rate]; q.mass = P[p::mass];
-  q.detune = P[p::detune]; q.listing = P[p::listing]; q.loss = P[p::loss]; q.fmax = P[p::fmax];
+  q.detune = P[p::detune]; q.listing = P[p::listing]; q.loss = P[p::loss];
   q.tuning = tuningOf(P);
   return q;
 }

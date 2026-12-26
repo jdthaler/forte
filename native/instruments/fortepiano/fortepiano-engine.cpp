@@ -25,7 +25,7 @@ constexpr double REPEAT = 0.07;     // s: the hammer must fall and its beak slip
 constexpr double DROP = 1e-7;       // a top partial falling below this (output units, −140 dB) stops being integrated
 
 // Physics parameters: a change rebuilds the key models (new notes only).
-constexpr int PHYS[] = {p::wire, p::stringing, p::detune, p::stiffness, p::loss, p::boardH, p::hardness, p::hammerMass, p::strike, p::maxFreq, p::stretch,
+constexpr int PHYS[] = {p::wire, p::stringing, p::detune, p::stiffness, p::loss, p::boardH, p::hardness, p::hammerMass, p::strike, p::stretch,
                       // the keyboard's tuning (forte/tuning.h): every key's pitch
                       p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6,
                       p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};

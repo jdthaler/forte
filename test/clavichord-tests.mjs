@@ -151,7 +151,7 @@ test('ordinary playing stays in tune: a touch a quarter harder or lighter moves 
 });
 test('the wire: a brass string\'s Q is 5000 to 6000 from 2 to 8 kHz, the air\'s drag included (Jiolat et al. 2021, fig. 3, on 0.33 mm)', () => {
   // (Forte's thinnest brass, 0.38 mm, at B; the bridge's share left out)
-  for (const m of M.partials(47, 0, P({ fmax: 10 }))) if (m.f > 2000 && m.f < 8000) { const Q = (PI * m.f) / (m.sigma - m.sigB); assert.ok(Q > 4500 && Q < 7000, `${m.f.toFixed(0)} Hz: ${Q.toFixed(0)}`); }
+  for (const m of M.partials(47, 0, P())) if (m.f > 2000 && m.f < 8000) { const Q = (PI * m.f) / (m.sigma - m.sigB); assert.ok(Q > 4500 && Q < 7000, `${m.f.toFixed(0)} Hz: ${Q.toFixed(0)}`); }
 });
 test('the listing holds the string: still where a string on a bed of springs is (T y″ = K y, integrated here from the hitchpin), a few centimetres behind the tangent', () => {
   for (const [after, T, listing] of [[0.2, 40, 1], [0.2, 40, 0.03], [0.12, 30, 0.3], [0.28, 36, 4]]) {

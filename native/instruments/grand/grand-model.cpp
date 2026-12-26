@@ -31,7 +31,7 @@ ModelParams modelParams(const double *P) {
   ModelParams M;
   M.scale = (int)P[p::scale]; M.stringing = (int)P[p::stringing]; M.stretch = P[p::stretch] != 0; M.mount = (int)P[p::mount];
   M.stiffness = P[p::stiffness]; M.detune = P[p::detune]; M.loss = P[p::loss]; M.gFrame = P[p::gFrame]; M.boardH = P[p::boardH];
-  M.tilt = P[p::tilt]; M.hRatio = P[p::hRatio]; M.kH = P[p::kH]; M.hardness = P[p::hardness]; M.strike = P[p::strike]; M.maxFreq = P[p::maxFreq];
+  M.tilt = P[p::tilt]; M.hRatio = P[p::hRatio]; M.kH = P[p::kH]; M.hardness = P[p::hardness]; M.strike = P[p::strike];
   M.tuning = tuningOf(P);
   return M;
 }
@@ -322,7 +322,7 @@ KeyModel keyModel(int m, const ModelParams &P, const BoardModel *board, double f
   const HammerDefaults hd = hammerDefaults(m);
   const double beta = clamp(P.strike, 0.02, 0.5), xh = beta * S.L;
   const double wH = std::min({hd.width, 2 * xh, 0.5 * S.L});
-  const double fmax = std::min(P.maxFreq, 0.45 * fs);
+  const double fmax = std::min(PARTIAL_MAX, 0.45 * fs);
   const double alpha = (P.tilt * PI) / 180, ca = std::cos(alpha), sa = std::sin(alpha);
   const double dk = P.detune * (0.6 + 0.8 * jitter(m));
   const std::array<double, 3> det = ns == 1 ? std::array<double, 3>{0, 0, 0} : ns == 2 ? std::array<double, 3>{-dk / 2, dk / 2, 0} : std::array<double, 3>{-dk / 2, 0, dk / 2};

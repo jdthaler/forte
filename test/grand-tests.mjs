@@ -84,7 +84,7 @@ const peak = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 console.log('physics');
 test('stiff string: fₙ = n f₀√(1+Bn²)/√(1+B), B = π³Ed⁴/(64TL²), f₁ on its target (Fletcher 1964)', () => {
   for (const stretch of [true, false]) for (const scale of ['cp70', 'concert']) for (const m of [28, 45, 60, 84, 100]) {
-    const km = keyModel(m, P({ scale, stretch, maxFreq: 16000 })), S = km.S;
+    const km = keyModel(m, P({ scale, stretch })), S = km.S;
     const B = (Math.PI ** 3 * STEEL.E * S.d ** 4) / (64 * S.T * S.L ** 2);
     assert.ok(Math.abs(S.B / B - 1) < 1e-9, `B ${S.B} vs ${B}`);
     assert.ok(Math.abs(cents(km.partials[0].f, S.f0)) < 1e-6, 'f₁ on target');
@@ -284,12 +284,12 @@ test('the piezo hears Σ bₙqₙ: partial n is n × its displacement (harmonic 
   }
   for (let j = 1; j < 6; j++) assert.ok(Math.abs(ratio[j] / ratio[0] / (j + 1) - 1) < 0.03, `n=${j + 1}: ${(ratio[j] / ratio[0]).toFixed(3)}`);
 });
-test('the bridge drains every partial at its model rate, up to 15 kHz, at 44.1 and 48 kHz (implicit solve)', () => {
+test('the bridge drains every partial at its model rate, up to 10 kHz, at 44.1 and 48 kHz (implicit solve)', () => {
   let worst = 0, wf = 0;
   for (const fs of [44100, 48000]) for (const key of [84, 96]) {
     // a full blow's pitch glide would move the partials off the frequencies the decay is read at;
     // the undamped treble's strings, ringing along, would add to them
-    const p = P({ stringing: 'single', tilt: 0, gFrame: 3e-3, maxFreq: 16000, hardness: 3, kc: false, sympathy: 0 }), km = keyModel(key, p, null, fs);
+    const p = P({ stringing: 'single', tilt: 0, gFrame: 3e-3, hardness: 3, kc: false, sympathy: 0 }), km = keyModel(key, p, null, fs);
     const x = render(p, [[0, 'on', key, 1]], 1.2, fs).x;
     for (const pp of km.partials) {
       if (pp.f < 1500) continue;

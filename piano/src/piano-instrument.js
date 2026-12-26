@@ -25,7 +25,7 @@ export const INSTRUMENT = {
     'Hammer at the middle: odd partials only',
     'Ribbons heard only by their twist',
   ],
-  keep: ['volume', 'room', 'venue', 'soundboard', 'velocity', 'maxFreq', ...TUNING_KEEP], // kept when a preset is chosen
+  keep: ['volume', 'room', 'venue', 'soundboard', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],      // MIDI keys: A0–C8
   lift: 'how fast the damper falls: a slow lift leaves a longer tail, a fast one stops the string sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   mpe: { bend: 1, way: 'up', slide: { param: 'strikePos', max: 0.04 } }, // MPE: a note's own bend tightens its strings (up only, a semitone at most); its slide moves its hammer towards the agraffe, at the strike

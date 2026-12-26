@@ -45,10 +45,12 @@ struct ModelParams {
   int stringing = 0;  // 0 two, 1 three from c² up, 2 one
   bool stretch = true;
   double stiffness = 1, detune = 1.5, loss = 1, boardH = 4;
-  double hardness = 1, hammerMass = 1, strike = 0.11, maxFreq = 10000;
+  double hardness = 1, hammerMass = 1, strike = 0.11;
   Tuning tuning;      // the keyboard's (forte/tuning.h): each key's pitch, before the stretch
 };
 ModelParams modelParams(const double *P); // from the engine's parameters (fortepiano-params.h order)
+
+constexpr double PARTIAL_MAX = 10000; // Hz: no partial of a string above this is kept
 
 // ---- scale design ------------------------------------------------------------------------------
 double scaleLength(double m);   // the speaking length, m

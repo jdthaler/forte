@@ -42,7 +42,8 @@ constexpr int OCTAVE_TOP = 52; // e (E3): the highest key with a 4′ string, wh
 // The model's parameters, in the page's units (its P).
 struct Params {
   bool fretted = false, octave = false, board = true;
-  double press = 2, bebung = 0, rate = 5, mass = 12, detune = 1.5, listing = 1, loss = 1, fmax = 10;
+  double press = 2, bebung = 0, rate = 5, mass = 12, detune = 1.5, listing = 1, loss = 1;
+  double fmax = 10; // kHz: no partial above this is kept (Quality sets it lower)
   Tuning tuning; // the keyboard's (forte/tuning.h): pitch standard and temperament
 };
 Params paramsOf(const double *P); // from the native parameters (indexed as in clavichord-params.h)

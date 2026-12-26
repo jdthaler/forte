@@ -111,8 +111,6 @@ export const GROUPS = [
         hint: 'How much of the sound passes through the soundboard (a synthetic board of 700 damped modes, 40 Hz to 12 kHz) rather than straight from the bridge: warmer, with a short bloom after the attack. 0: the bridge alone.' },
       { id: 'width', label: 'Stereo spread', kind: 'engine', min: 0, max: 1, step: 0.01, def: 0.6, fmt: (v) => v.toFixed(2),
         hint: 'How far the keys spread across the stereo field, the bass to the left and the treble to the right, as the pianist hears them. 0: every key in the middle.' },
-      { id: 'maxFreq', label: 'Highest partial', kind: 'model', min: 2000, max: 20000, def: 12000, log: true,
-        fmt: (v) => `${(v / 1000).toFixed(1)} kHz`, hint: 'The highest partial the strings are given: lower is duller, and lighter on the computer if the CPU meter runs hot.' },
     ],
   },
   {

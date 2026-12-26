@@ -363,12 +363,12 @@ src/params.js             every parameter, with ranges, hints and presets
   every material, times *Torsional loss*.
 * The soundboard is a stand-in impulse response, not a modelled plate.
 * **The lowest notes are band-limited.** Each motion family keeps at most 140
-  partials, to save CPU. With *Highest partial* at 12 kHz the cap binds from
+  partials, to save CPU, and none above 12 kHz. The first cap binds from
   A0 to A1: A0's stretched partials stop at 5.6 kHz, C1's at 6.6 kHz. The
   info panel shows the partial count and the highest partial for each key.
 * CPU: ~1.7 ns per mode per sample; the engine caps the oscillator count and
-  steals the quietest voices. If the CPU pill turns red, lower **Highest
-  partial** or **Strings per note**.
+  steals the quietest voices. If the CPU pill turns red, lower **Quality**
+  or **Strings per note**.
 
 ## Quality
 

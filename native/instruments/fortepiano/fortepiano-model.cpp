@@ -33,7 +33,7 @@ ModelParams modelParams(const double *P) {
   M.wire = (int)P[p::wire]; M.stringing = (int)P[p::stringing]; M.stretch = P[p::stretch] != 0;
   M.stiffness = P[p::stiffness]; M.detune = P[p::detune]; M.loss = P[p::loss]; M.boardH = P[p::boardH];
   M.hardness = P[p::hardness]; M.hammerMass = P[p::hammerMass];
-  M.strike = P[p::strike]; M.maxFreq = P[p::maxFreq];
+  M.strike = P[p::strike];
   M.tuning = tuningOf(P);
   return M;
 }
@@ -327,7 +327,7 @@ KeyModel keyModel(int m, const ModelParams &P, const BoardModel &board, double f
   const HammerDefaults hd = hammerDefaults(m);
   const double beta = clamp(P.strike, 0.02, 0.5), xh = beta * S.L;
   const double wH = std::min({hd.width, 2 * xh, 0.5 * S.L});
-  const double fmax = std::min(P.maxFreq, 0.45 * fs);
+  const double fmax = std::min(PARTIAL_MAX, 0.45 * fs);
   const double dk = P.detune * (0.6 + 0.8 * jitter(m));
   const std::array<double, 3> det = ns == 1 ? std::array<double, 3>{0, 0, 0} : ns == 2 ? std::array<double, 3>{-dk / 2, dk / 2, 0} : std::array<double, 3>{-dk / 2, 0, dk / 2};
   const double b1 = LOSS.b1 * P.loss * (S.brass ? BRASS_B1 : 1), b3 = LOSS.b3 * P.loss * (S.brass ? BRASS_B3 : 1);

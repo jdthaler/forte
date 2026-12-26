@@ -111,7 +111,7 @@ including the stiffness of the wire (Fletcher 1964),
 B runs from 6×10⁻⁶ (the tenor brass) to 2.5×10⁻⁴ (f³) on the 8′ and up to
 8×10⁻⁴ on the short 4′ strings: c²'s 10th partial is 4 ¢ sharp, its 18th
 14 ¢. Thin harpsichord wire is far less stiff than piano wire. The model
-keeps every partial up to 10 kHz (the **Highest partial** knob), at most 90
+keeps every partial up to 10 kHz, at most 90
 per string.
 
 ### 3. Tuning: pitch and temperament

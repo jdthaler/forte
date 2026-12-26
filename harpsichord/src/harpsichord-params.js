@@ -98,8 +98,6 @@ export const GROUPS = [
         hint: 'How strongly the damper cloth takes up the string’s motion once the jack has fallen. Less, and the bass rings on longer after you let go; the treble stops quickly either way. Applies to new notes.' },
       { id: 'sympathy', label: 'Sympathetic resonance', min: 0, max: 1, def: 0.25, step: 0.01, fmt: (v) => (v === 0 ? 'off' : `${(v * 100).toFixed(0)} %`),
         hint: 'While a key is held, its strings are free of their dampers (the 4′ too, plucked or not) and ring along through the bridge with the strings that sound. So do the ends of the strings behind the bridge, which have no dampers: a faint high ring after you let go. The share of the bridge’s motion one string feels from another: 100 % if they all met it at one point.' },
-      { id: 'fmax', label: 'Highest partial', min: 4, max: 16, def: 10, step: 0.5, fmt: (v) => `${v.toFixed(1)} kHz`,
-        hint: 'Partials above this are left out (and at most 90 per string). Lower it if the CPU pill runs hot. Applies to new notes.' },
       { id: 'kc', label: 'Tension modulation (pitch glide)', type: 'checkbox', def: true,
         hint: 'A firm pluck stretches the wire, so its tension and pitch rise a little, then settle as the note decays. Short treble strings stretch the most.' },
       { id: 'side', label: 'Sideways motion (two-stage decay)', min: 0, max: 1, def: 0.2, step: 0.01, fmt: (v) => (v === 0 ? 'off' : `${(v * 100).toFixed(0)} %`),

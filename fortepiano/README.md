@@ -97,7 +97,7 @@ about 1500 kg, CBH). The gauges are a smooth design, not a measured string list:
 | c³ | 13.8 | iron ⌀0.43 | 92 | 81 % | 1.7e-3 |  | 0.69 g | 0.88 ms, 2.8 N | 2.56 |
 | g³ | 9.2 | iron ⌀0.40 | 82 | 81 % | 3.4e-3 |  | 0.60 g | 0.71 ms, 3.2 N | 1.68 |
 
-The strings are integrated as their modes, up to *Highest partial* (10 kHz),
+The strings are integrated as their modes, up to 10 kHz,
 each with its own losses σ = b₁ + b₃ω² (air and internal friction, higher for
 brass). They vibrate in the vertical polarisation only (below).
 

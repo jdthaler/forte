@@ -209,7 +209,7 @@ TEST("engine: una corda misses one string of three, which the bridge drives; sof
   const double fs = 48000;
   auto run = [&](bool una, double &missed, double &hit) {
     auto P = defaults();
-    P[p::unisons] = 3; P[p::unisonDetune] = 1; P[p::maxFreq] = 1500; P[p::unaCorda] = una;
+    P[p::unisons] = 3; P[p::unisonDetune] = 1; P[p::unaCorda] = una;
     auto ep = std::make_unique<PianoEngine>(fs);
     PianoEngine &e = *ep;
     e.setParams(P.data());

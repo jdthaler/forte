@@ -166,11 +166,11 @@ class HarpsichordEngine : public Engine {
   static std::array<double, 128> nanKeys() { std::array<double, 128> a; a.fill(NAN); return a; }
   Params mp;
   bool hasParams = false;
-  std::array<double, 5> physSig{};
+  std::array<double, 4> physSig{};
   Tuning physTuning;
   uint64_t version = 0;
   // the strings, built off the audio thread for each version of the physics knobs
-  struct Snapshot { std::atomic<double> ratio[12] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, detune{0}, loss{1}, fmax{10}; std::atomic<int> build{0}; };
+  struct Snapshot { std::atomic<double> ratio[12] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, detune{0}, loss{1}; std::atomic<int> build{0}; };
   std::array<Snapshot, 8> snapshots;
   Data data;
   int focus = 60;
