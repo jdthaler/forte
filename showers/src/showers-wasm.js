@@ -41,17 +41,18 @@ export async function wasmModel() {
     NZ, MAX_LONG: ML, MAX_FLEX: MF, FLEX,
     constants: { EC_MEV: C(0), LAMBDA_PI: C(1), LAMBDA_I: C(2), MIP_MEV: C(3), POISSON: C(4), B_EM: C(5), C_E: C(6), C_G: C(7), BH: C(8),
       R_LAT: C(9), FEM_E0: C(10), FEM_M: C(11), HAD_A0: C(12), HAD_A1: C(13), HAD_D: C(14), INVISIBLE: C(15), FEM_SPREAD: C(16) },
-    BETA_L: Array.from({ length: MF }, (_, m) => x.showers_beta_l(m)),
     // a key's crystal: [{ flex, n, f, sigma, hear }], stretching modes first
     modes(key, P, fmax = 21600) {
       const out = put(P), n = x.showers_modes(key, s.at, fmax, out);
       const a = new Float64Array(x.memory.buffer, out, 5 * n);
       return Array.from({ length: n }, (_, j) => ({ flex: a[5 * j] > 0, n: a[5 * j + 1], f: a[5 * j + 2], sigma: a[5 * j + 3], hear: a[5 * j + 4] }));
     },
+    // the mean electron shower, likewise
+    meanShower(E, depth, { slender } = {}) { return this.shower('mean', E, depth, { slender }); },
     // a shower: { total, start, q (per unit ζ, NZ slices), kicks: { a, b } } (seed ≥ 0 reseeds the model's generator)
     shower(particle, E, depth, { seed = -1, slender } = {}) {
-      const total = x.showers_shower(PARTICLES.indexOf(particle), E, depth, seed, s.at);
-      const start = s.f64(1)[0];
+      const mean = particle === 'mean', total = mean ? x.showers_mean_shower(E, depth) : x.showers_shower(PARTICLES.indexOf(particle), E, depth, seed, s.at);
+      const start = mean ? 0 : s.f64(1)[0];
       const q = Float64Array.from({ length: NZ }, (_, i) => x.showers_deposit_at(i));
       let kicks = null;
       if (slender) { x.showers_kicks(slender, s.at); const k = s.f64(ML + MF); kicks = { a: Array.from(k.subarray(0, ML)), b: Array.from(k.subarray(ML)) }; }
@@ -69,11 +70,14 @@ export async function wasmModel() {
     meanFem: (E) => x.showers_mean_fem(E),
     share(x0, width, j) { x.showers_share(x0, width, j, s.at); const [e, xbar] = s.f64(2); return { e, xbar }; },
     containment: (r) => x.showers_containment(r),
-    flexShape: (m, z) => x.showers_flex_shape(m, z),
-    flexCurvature: (m, z) => x.showers_flex_curvature(m, z),
+    // the bending modes of a crystal `slender` times as long as wide: how many, mode m's (0-based)
+    // frequency over the first stretching mode's, its shape and curvature at z of the length
+    flexCount: (slender) => x.showers_flex_count(slender),
+    flexRatio: (m, slender) => x.showers_flex_ratio(m, slender),
+    flexShape: (m, slender, z) => x.showers_flex_shape(m, slender, z),
+    flexCurvature: (m, slender, z) => x.showers_flex_curvature(m, slender, z),
     slenderness: (depth, width) => x.showers_slenderness(depth, width),
     longRatio: (n, slender) => x.showers_long_ratio(n, slender),
-    flexRatio: (m, slender) => x.showers_flex_ratio(m, slender),
     loveModes: (slender) => x.showers_love_modes(slender),
   };
 }
