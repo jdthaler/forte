@@ -18,7 +18,7 @@ export const INSTRUMENT = {
   picks: [ // the eight its menu opens on, and its README's Where to start
     'Two 8′ stops coupled: the usual sound',
     'Full: 8′ 8′ 4′ coupled',
-    'Lute row: plucked 12 mm from the nut',
+    'Lute row: plucked 24 mm from the nut',
     'Buff stop: leather on the back 8′',
     'Baroque pitch, ¼-comma meantone',
     'Muselar with the arpichordium: buzzing bass',

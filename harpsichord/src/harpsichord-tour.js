@@ -8,7 +8,7 @@ export const TOUR = tour('harpsichord', [
     title: 'A quill slips off a string',
     views: ['Pluck in slow motion', 'Comb filter and spectrum'],
     play: [note('G3', { dur: 2.5 }), arp(2.5)],
-    text: `A key lifts a wooden jack; its plectrum, a tiny cantilever, catches the string, **bends**, and the string slides out along it until it slips off the tip. The slow motion is about a hundred times slower than life, with the plectrum drawn to scale.
+    text: `A key lifts a wooden jack; its plectrum, a tiny cantilever, catches the string, **bends**, and the string slides out along it until it slips off the tip. The slow motion is some two hundred times slower than life, with the plectrum drawn to scale.
 
 Once let go, the string vibrates freely from the shape it was pulled into. That is why touch changes the sound so little: the plectrum, not the finger, decides how far the string goes.`,
   },
@@ -27,16 +27,16 @@ As the plucking point moves in, the notches slide down the spectrum. At the midd
     views: ['Comb filter and spectrum', 'The scale'],
     preset: 'Front 8′ alone: plucked near the nut, bright',
     play: [arp(0), { at: 2.6, set: { manual: 'lower', coupler: false, front8: false, back8: true } }, arp(2.7)],
-    text: `A harpsichord has two sets of strings at the same pitch (two **8′ choirs**), plucked by rows of jacks at different points. The front row plucks close to the nut: its comb’s notches lie high, so it sounds bright and reedy. The back row plucks further in: rounder.
+    text: `A harpsichord has two sets of strings at the same pitch (two **8′ choirs**), plucked by rows of jacks at different points. The front row plucks nearer the nut: its comb’s notches lie higher, so it sounds brighter and reedier. The back row plucks further in: rounder.
 
-The scale view shows every string to scale and where each row plucks it, from a twentieth of the length in the bass to a quarter at the top.`,
+The scale view shows every string to scale and where each row plucks it, from about a tenth of the length in the bass to half at the top.`,
   },
   {
     title: 'Lute and buff',
     views: ['Comb filter and spectrum', 'Spectrogram'],
-    preset: 'Lute row: plucked 12 mm from the nut',
+    preset: 'Lute row: plucked 24 mm from the nut',
     play: [arp(0), { at: 2.6, set: { manual: 'lower', lute: false, buff: true, coupler: false, front8: false, back8: true } }, arp(2.7)],
-    text: `The **lute** row plucks the front strings only 12 mm from the nut: the comb’s first notch is far up, so the high partials all sound strongly, and the tone is thin and nasal.
+    text: `The **lute** row plucks the back strings only 24 mm from the nut (at c²): the comb’s first notch is far up, so the high partials all sound strongly, and the tone is thin and nasal.
 
 The **buff** stop presses pads of leather against the back strings near the nut. They damp the upper partials in a few periods, so the notes come out short and dull, like a lute or a harp plucked with the flesh of a finger.`,
   },
@@ -47,7 +47,7 @@ The **buff** stop presses pads of leather against the back strings near the nut.
     play: [chord('C3 G3 E4', { dur: 2.5 }), { at: 2.6, set: { coupler: true, front8: true, back8: true, four: true } }, chord('C3 G3 E4', { at: 2.7, dur: 3 })],
     text: `The **4′** choir has its own shorter strings tuned an octave up, on their own bridge. Alone it is light and silvery.
 
-Coupled with both 8′s, each key plucks three strings at once: the brilliant *plenum* of the baroque continuo. A harpsichord gets louder only by adding strings, never by striking harder.`,
+Coupled with both 8′s, each key plucks three strings at once: the brilliant *plenum* of the baroque continuo. A harpsichord gets louder by adding strings, hardly at all by striking harder.`,
   },
   {
     title: 'Virginals: one string, two bridges',
