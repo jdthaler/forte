@@ -24,6 +24,7 @@ export const INSTRUMENT = {
   aftertouch: 'more gas through the nozzle: more bubbles', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ rate: P.rate * (1 + 2 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the nozzle shuts: a slow lift still lets bubbles go as it closes, a fast one snaps it shut on a last small bubble', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['gas', 'liquid', 'depth', 'rate', 'irregular'], // the controls its page opens on (shared/layout.js)
   faders: ['spread', 'depth', 'pressure', 'irregular', 'rate'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/bubbles), built as WebAssembly
   wasm: { name: 'BubbleWasmEngine', module: new URL('./bubbles-wasm.js', import.meta.url).href, binary: new URL('../wasm/bubbles.wasm', import.meta.url).href },

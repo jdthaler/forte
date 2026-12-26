@@ -22,6 +22,9 @@
 //                 the group says while showIf hides every one of its controls; stops: true (or stops(P), the
 //                 values the settings allow) on a slider that picks one of a few values clicks it into each,
 //                 on a scale that marks them
+//   main          ids of the controls the page opens on, in order: those of the real instrument (its stops,
+//                 levers, pedals), then the few that most change its physics; the bar's All controls has the
+//                 rest. As many as it takes; a control surface (the organ's drawbars) is always among them
 //   presets       [{ name, p: { …overrides }, group? }]   (group: its heading in the menu, where there are
 //                 many; and your own, and links: shared/user-presets.js)
 //   keep          param ids kept when switching presets (e.g. ['volume', 'room'])
@@ -352,14 +355,14 @@ export function createShell(cfg) {
     const on = at >= 0.5, turned = on !== shell.sustain;
     shell.pedal = +at; shell.sustain = on;
     if (cfg.space === 'sustain') shell.post({ type: 'sustain', value: shell.pedal });
-    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); // the on-screen pedal and Latch follow
+    document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: shell.pedal } })); // the on-screen pedal follows
     if (!turned) return;
     const el = $('#hold');
     if (el) { el.textContent = on ? 'on' : 'off'; el.className = on ? 'on' : 'off'; }
     if (cfg.space === 'hold' && !on) { for (const k of latched) { shell.keys.set(k, false); shell.post({ type: 'noteOff', key: k }); cfg.onNoteOff?.(k); } latched.clear(); }
     cfg.onSustain?.(on);
   }
-  // Panic lets go of everything, the pedal (and Latch) included
+  // Panic lets go of everything, the pedal included
   shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); moves.panic(); cfg.onPanic?.(); };
 
   // ---- computer keyboard -----------------------------------------------------
@@ -577,6 +580,10 @@ export function createShell(cfg) {
       // a face: the control drawn as the instrument has it (shared/faces.js), named without the
       // explanation; the whole label stays its accessible name
       const face = dress(wrap, p, input, { reset: () => shell.setParam(p.id, p.def), toSlider });
+      // the brackets that end a name, "Strike point (from centre)", in a span of their own: among the
+      // main controls it is Strike point (shared/layout.css), and the whole to a screen reader
+      const lab = wrap.dataset.face ? null : wrap.querySelector('label'), of = lab && GLOSS.exec(p.label);
+      if (of) { const gloss = document.createElement('span'); gloss.className = 'gloss'; gloss.textContent = of[2]; lab.replaceChildren(of[1], gloss); }
       if (p.hint) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = p.hint; wrap.appendChild(h); }
       det.appendChild(wrap);
       controls.set(p.id, { p, input, val, wrap, face });
@@ -590,6 +597,8 @@ export function createShell(cfg) {
     groupNotes.push([none, g.params.map((p) => p.id)]);
     $('#groups').appendChild(det);
   }
+  // the controls the page opens on (shared/layout.js shows them, in this order, until All controls)
+  cfg.main?.forEach((id, i) => { const c = controls.get(id); if (c) c.wrap.dataset.main = i; });
   // what the faders and MPE move, where a MIDI keyboard can play the page (no iPhone or iPad browser has Web MIDI)
   if (!host && navigator.requestMIDIAccess) $('#groups').appendChild(movesGroup(moves));
   pageMoves(moves); // … and on a Seaboard's panel (shared/rise.js)

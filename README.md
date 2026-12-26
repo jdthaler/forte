@@ -123,7 +123,8 @@ up. `←`/`→` shift the octave, and `↑`/`↓` adjust each instrument's main
 control (usually velocity). `Space` is the sustain pedal or that
 instrument's equivalent (hold, mute bar, Leslie speed), on every
 instrument except the carillon, whose bells have no dampers, and the
-black hole, where there is nothing to hold.
+black hole, where there is nothing to hold. The first key you press starts
+the sound.
 **Enable MIDI** connects a MIDI keyboard (Chrome, Edge and Firefox;
 Safari, and every browser on iPhone or iPad, has no Web MIDI, so the button
 is hidden there),
@@ -480,11 +481,12 @@ name opens the menu of every instrument (and Forte's home page), next to
 **How it works**. At the left is the drawer of **Global settings**, with
 the presets and what every instrument has alike (below), and at the right,
 where the browser has Web MIDI, the MIDI devices drawer. In the middle are the views, pictures
-of the physics as it plays, and below them the instrument's own controls,
-grouped. Each has a bar on top: the views' turns each view on or off and
-holds the mode, the controls' turns each group of controls on or off.
-The main views and every group are on at first, and the page remembers
-your choice. On most instruments you can play with the pictures too: a view
+of the physics as it plays, and below them the instrument's main controls:
+what a player works by hand on the real one (an organ's drawbars, a
+harpsichord's stops) and the few settings that are its own physics. **All
+controls**, on their bar, brings every other one, in groups, and the browser
+remembers it. The views' bar turns each view on or off and holds the mode; the
+main views are on at first, and the page remembers your choice. On most instruments you can play with the pictures too: a view
 with a hand beside its title can be changed where it is drawn. Drag a white
 ring (where the hammer strikes, how far off the pickup sits, how the star
 is tilted) and its control moves with it, tap a figure, a level or a theory
@@ -493,7 +495,7 @@ double click on a ring puts its control back. The hand says what a view
 offers. Drag the handle on the controls' bar to share the height
 between the two, all the way to either end, or fold either away with the
 chevron at the end of its bar. The few you reach for mid-phrase (the
-volume, the computer keys' velocity, a pedal) sit in the keyboard's own
+volume, a pedal) sit in the keyboard's own
 bar, right above the keys, each with its name and its value.
 Explanations wait behind ⓘ buttons: each opens in a small window over the
 page, one at a time, and stays while you play and move what it explains, until
@@ -503,8 +505,7 @@ keys still play), and brings them back.
 
 **Global settings**, the drawer at the left, holds, from the top, the **Presets**
 menu with its Morph switch, then what every instrument has: Output (the room, the
-venue and the volume), **Velocity** (the computer keys' velocity, the one above the
-keys too, and with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard,
+venue), **Velocity** (the computer keys' velocity, and with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard,
 which every instrument shares), Tuning and Expression. Each folds away, and the page remembers which. On a desktop it is a column at the left, which its
 chevron folds to a thin rail (a tap on the rail opens it again); in a
 narrower window or on an iPad held upright it opens over the views from that
@@ -609,7 +610,8 @@ press harder with an Apple Pencil, to play louder. On the nine with
 aftertouch (Viola Organista, Tangent Clavier, Free-Reed Organ, Glass
 Armonica, Pyrophone, Gong Keyboard, Bubble Organ, Star Keyboard and Wind
 Harp), lean on a held key: slide the finger along it, either way, to
-press harder. The pedal button stands in for `Space`, and ⌨ lists the
+press harder. The pedal button stands in for `Space`: hold it, or tap it to
+keep it down until you tap it again. ⌨ lists the
 computer keys.
 
 To play several instruments at once, open **Combinations** (on the front

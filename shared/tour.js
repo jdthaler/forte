@@ -156,6 +156,7 @@ async function mount(t) {
     // a control above the keys has a twin in the Controls panel (shared/layout.js): both
     marked = ids.flatMap((id) => [`p-${id}`, `p-${id}-panel`]).map((id) => document.getElementById(id)?.closest('.param')).filter(Boolean);
     for (const m of marked) m.classList.add('forte-tour-mark');
+    tourLayout.mark(marked); // … and in sight, whichever controls the page has on show
   }
   // which of the page's views a step names (by its toggle's name, or its key)
   function viewKeys(names) {

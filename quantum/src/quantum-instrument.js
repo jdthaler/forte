@@ -24,6 +24,7 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press holds the pump on: the packet holds at the press’s level', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the measurement that ends the note: a fast lift collapses the state at once, a slow one lets it decohere slowly', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['detector', 'ramsey', 'potential', 'nbar', 'sigma', 'beats'], // the controls its page opens on (shared/layout.js)
   faders: ['nbar', 'sigma', 'T1', 'ramseyDetune', 'dephase'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/quantum), built as WebAssembly. Each note's
   // packet (~1 ms) is computed off the audio thread, by the page's WebAssembly model, and sent with

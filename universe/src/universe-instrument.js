@@ -21,6 +21,7 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'its primordial amplitude, up to twice: every wave larger', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   glide: 'the plasma’s sound speed: every acoustic wave faster or slower', // what a note's own bend does
+  main: ['baryons', 'darkMatter', 'neutrinos', 'tilt', 'recombination'], // the controls its page opens on (shared/layout.js)
   faders: ['darkMatter', 'recombination', 'neutrinos', 'baryons', 'tilt'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/universe), built as WebAssembly
   wasm: { name: 'EarlyUniverseWasmEngine', module: new URL('./universe-wasm.js', import.meta.url).href, binary: new URL('../wasm/universe.wasm', import.meta.url).href },

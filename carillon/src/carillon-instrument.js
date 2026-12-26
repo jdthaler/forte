@@ -26,6 +26,7 @@ export const INSTRUMENT = {
   aftertouch: 'a firm press: a bow on the soundbow holds the bell as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   compass: { keys: [48, 96], param: 'fullRange' }, // C3–C7, a four-octave concert carillon, until Full range opens the rest
   space: null,                          // a carillon has no dampers: no pedal to offer
+  main: ['profile', 'historic', 'hardness', 'strikeHeight', 'distance'], // the controls its page opens on (shared/layout.js)
   faders: ['hardness', 'strikeHeight', 'clapMass', 'around', 'distance'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/carillon), built as WebAssembly
   wasm: { name: 'CarillonWasmEngine', module: new URL('./carillon-wasm.js', import.meta.url).href, binary: new URL('../wasm/carillon.wasm', import.meta.url).href },

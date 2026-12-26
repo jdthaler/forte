@@ -743,6 +743,20 @@ for (const i of ready) {
     assert.ok(strip.length <= 3, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
   });
+  // the controls the page opens on (shared/layout.js): what is on the real instrument (the Telharmonium’s
+  // switchboard is the most), then its own physics
+  test(`${i.name}: main names the controls its page opens on, each once, none every instrument has or already above the keys`, () => {
+    const all = new Map(mod.GROUPS.flatMap((g) => g.params.map((p) => [p.id, { ...p, group: g.title }])));
+    const main = INSTRUMENT.main ?? [];
+    assert.ok(main.length >= 1 && main.length <= 18, `${main.length} main controls`);
+    assert.equal(new Set(main).size, main.length, 'one is there twice');
+    for (const id of main) {
+      const p = all.get(id);
+      assert.ok(p, `${id} is not a control`);
+      assert.ok(!p.strip, `${id} is above the keys already`);
+      assert.ok(!['Output', 'Tuning', 'Expression'].includes(p.group), `${id} is in ${p.group}, in Global settings`);
+    }
+  });
   test(`${i.name}: a note's own slide starts from its control's value, or is added to it by the engine (2d CFTs alone)`, () => {
     const s = slideOf(INSTRUMENT), p = s && INSTRUMENT.groups.flatMap((g) => g.params).find((q) => q.id === s.param);
     assert.equal(!!p && p.def === 0 && s.min === -s.max, i.id === '2dcft', 'a slide as far each way about a default of 0 is taken as one the engine adds to the control (shared/midi.js slideValue)');

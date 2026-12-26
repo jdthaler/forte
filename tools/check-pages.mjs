@@ -110,7 +110,9 @@ const COUNT = () => {
     defaultSettings: opts.includes('Default settings'),
     keys: n('.wk'),
     views: n('.forte-view-toggles button'),
-    controlGroups: n('.forte-control-toggles button'),
+    mainControls: [...document.querySelectorAll('.forte-main .param, .forte-main [data-main], .forte-main .forte-surface')].filter((e) => e.checkVisibility()).length, // what the page opens on (a phone: below the views)
+    allControls: [...document.querySelectorAll('.forte-all')].filter((e) => e.checkVisibility()).length,
+    controlGroups: n('#controls [data-key]'),
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
@@ -154,11 +156,10 @@ async function listen(tab) {
   return out;
 }
 
-// Each toggle turns its view, or its group of controls, off and on again, the button and what it
-// shows both following; everything is on at the end. Returns how many toggles there are.
+// Each toggle turns its view off and on again, the button and what it shows both following; every
+// view is on at the end, and every control (allControls). Returns how many toggles there are.
 const ROWS = [
   ['.forte-view-toggles button', '.forte-stage > .card', 'view'],
-  ['.forte-control-toggles button', '#controls [data-key]', 'controls'],
 ];
 const TOGGLES = (sel) => [...document.querySelectorAll(sel)].map((b) => b.getAttribute('aria-pressed') === 'true');
 const SHOWN = (sel) => [...document.querySelectorAll(sel)].map((c) => c.offsetParent !== null);
@@ -179,6 +180,28 @@ async function toggles(tab, broken) {
   }
   return n;
 }
+// The page opens on its main controls (the descriptor's main); All controls shows every group, the main
+// ones back where they belong, and pressed again the main ones alone. Every control is on at the end.
+const MAIN = () => ({
+  main: [...document.querySelectorAll('.forte-main .param')].map((p) => p.querySelector('[id^="p-"]')?.id),
+  marked: document.querySelectorAll('#controls [data-main]').length,
+  groups: [...document.querySelectorAll('#groups > [data-key]')].filter((g) => g.offsetParent !== null).length,
+  home: [...document.querySelectorAll('#groups .param[data-main]')].filter((p) => p.closest('details.group')).length,
+});
+async function allControls(tab) {
+  const out = [], all = tab.locator('.forte-all');
+  if (!(await all.isVisible().catch(() => false))) return ['no All controls button'];
+  const first = await tab.evaluate(MAIN);
+  if (!first.marked || !first.main.length || first.groups) out.push(`the page opens on ${first.main.length} main controls and ${first.groups} groups`);
+  await all.click(CLICK); await tab.waitForTimeout(150);
+  const every = await tab.evaluate(MAIN);
+  if (every.main.length || !every.groups || every.home < first.main.length) out.push(`All controls shows ${every.groups} groups, with ${every.home} of the ${first.main.length} main controls back in them`);
+  await all.click(CLICK); await tab.waitForTimeout(150);
+  const again = await tab.evaluate(MAIN);
+  if (again.main.join() !== first.main.join() || again.groups) out.push('All controls, pressed again, does not bring the main controls back');
+  await all.click(CLICK); await tab.waitForTimeout(150);
+  return out;
+}
 // With everything on: still on after a reload, each panel folded away and back by its bar, the
 // height shared by the handle, and every view shown in Perform.
 async function remembered(tab) {
@@ -190,13 +213,15 @@ async function remembered(tab) {
   }
   // each bar's fold button folds its panel away, the other taking the room, and brings it back
   const HEIGHTS = () => [document.querySelector('#views'), document.querySelector('#controls')].map((e) => e.offsetHeight);
+  const every = (await tab.evaluate(MAIN)).groups;
+  if (!every) out.push('All controls is not on after a reload');
   for (const [i, kind] of ['views', 'controls'].entries()) {
     const fold = tab.locator(`.forte-${kind}-bar .forte-fold`);
     await fold.click(CLICK).catch(() => {});
     await tab.waitForTimeout(150);
     const h = await tab.evaluate(HEIGHTS);
     if (h[i] !== 0 || !(h[1 - i] > 0)) out.push(`folding the ${kind} leaves them ${h[i]}px and the others ${h[1 - i]}px`);
-    if (!(await tab.evaluate(SHOWN, ROWS[1 - i][1])).every(Boolean)) out.push(`the ${ROWS[1 - i][2]} turned on are not all shown with the ${kind} folded away`);
+    if (i ? !(await tab.evaluate(SHOWN, ROWS[0][1])).every(Boolean) : (await tab.evaluate(MAIN)).groups !== every) out.push(`the ${i ? 'views' : 'controls'} turned on are not all shown with the ${kind} folded away`);
     if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with the ${kind} folded away`);
     await fold.click(CLICK).catch(() => {});
     await tab.waitForTimeout(150);
@@ -556,7 +581,9 @@ async function viewPage(browser, url, page, size, at) {
     if (await click('.forte-more')) { await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); }
     step('opening explanations');
     if (counts.info) broken.push(...await infoWindows(tab));
-    step('turning the views and controls off and on');
+    step('showing every control');
+    if (counts.allControls) broken.push(...await allControls(tab));
+    step('turning the views off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
     step('reloading, folding and Perform');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
@@ -565,7 +592,9 @@ async function viewPage(browser, url, page, size, at) {
     step('opening the MIDI devices drawer');
     if (counts.midiDrawer) broken.push(...await midiDrawer(tab));
     step('starting audio');
-    if (await click('#start')) {
+    // no "Start audio" (it shows only for a MIDI keyboard before a click): a key starts it, and here its click does
+    if (await tab.locator('#start').isVisible()) broken.push('"Start audio" shows with no MIDI keyboard plugged in');
+    if (await tab.evaluate(() => { const b = document.querySelector('#start'); b?.click(); return !!b; })) {
       await tab.waitForTimeout(500); await sideways('audio started');
       // the latency beside the CPU readout, from the engine's first CPU report (shared/latency.js)
       step('reading the latency');
@@ -611,6 +640,7 @@ function failures(r, instrument, combine = false) {
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
   if (!c.performControls) f.push('no perform controls above the keys');
   if (!c.views) f.push('no toggles for the views');
+  if (instrument && !(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
   if (!c.mode) f.push('no Discover | Perform in the views\' bar');
   if (!c.drawerPresets) f.push('no presets in the drawer');
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)

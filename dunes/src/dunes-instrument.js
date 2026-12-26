@@ -24,6 +24,7 @@ export const INSTRUMENT = {
   aftertouch: 'pushes more sand down the face', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ push: Math.max(P.push, x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the flow drains when the push stops: a slow lift lets the boom run on, a fast one stops it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['theory', 'sorting', 'damp', 'speed', 'hiss'], // the controls its page opens on (shared/layout.js)
   faders: ['sorting', 'damp', 'speed', 'contact', 'push'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/dunes), built as WebAssembly
   wasm: { name: 'DunesWasmEngine', module: new URL('./dunes-wasm.js', import.meta.url).href, binary: new URL('../wasm/dunes.wasm', import.meta.url).href },

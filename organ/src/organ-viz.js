@@ -247,7 +247,7 @@ export class OutputView {
       ctx.fillText('scope (left channel)', x0 + 4, y0 + 12);
     } else {
       ctx.fillStyle = muted; ctx.textAlign = 'center';
-      ctx.fillText('Start audio (or press a key) to see the output', w / 2, h / 2);
+      ctx.fillText('Press a key to see the output', w / 2, h / 2);
     }
   }
 }

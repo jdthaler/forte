@@ -92,8 +92,7 @@ for (const page of PAGES) {
     const res = await tab.goto(url + page, { waitUntil: 'load', timeout: 20000 });
     if (!res?.ok()) errors.push(`HTTP ${res?.status()}`);
     await tab.waitForTimeout(300);
-    if (page && await tab.locator('#start').isVisible().catch(() => false)) {
-      await tab.click('#start', { timeout: 2000 });
+    if (page && await tab.evaluate(() => { const b = document.querySelector('#start'); b?.click(); return !!b; })) {
       const ran = await tab.waitForFunction(() => { const c = document.querySelector('#cpu'); return !c || !/audio off/i.test(c.textContent); }, null, { timeout: 8000 }).then(() => true, () => false);
       if (!ran) errors.push('audio does not start offline');
       const state = await tab.evaluate(() => document.querySelector('#cpu')?.textContent.trim());
