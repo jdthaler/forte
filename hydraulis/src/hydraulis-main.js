@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP, tuningCents, tuningRatio } from '../../shared/tuning.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './hydraulis-instrument.js';
@@ -105,7 +106,6 @@ const ccv = $('#cistern');
 animate(() => {
   const { ctx, w, h } = fit(ccv);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '10px system-ui, sans-serif';
   const P = shell.P, c = M.cistern(P.cistern, P.rim), m = msg;
   const two = (m ? m.pumps : P.pumps === 'two' ? 2 : 1) === 2;
   const dV = m ? Math.max(0, m.dV) : c.Vrim, p = m ? m.pc : c.pRim;
@@ -138,12 +138,12 @@ animate(() => {
   ctx.strokeStyle = css('--accent'); ctx.fillStyle = css('--accent');
   ctx.beginPath(); ctx.moveTo(hx, yOut); ctx.lineTo(hx, yIn); ctx.moveTo(hx - 4, yOut); ctx.lineTo(hx + 4, yOut); ctx.moveTo(hx - 4, yIn); ctx.lineTo(hx + 4, yIn); ctx.stroke();
   ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(bx + bw, yIn); ctx.lineTo(hx, yIn); ctx.stroke(); ctx.setLineDash([]);
-  ctx.textAlign = 'left';
-  ctx.fillText(`${((p / 9.81)).toFixed(0)} mm`, hx + 6, (yOut + yIn) / 2 + 3);
-  ctx.fillStyle = ink;
-  ctx.fillText('rim', bx + bw + 3, yRim + 3);
-  ctx.textAlign = 'center';
-  ctx.fillText('pnigeus', bx + bw / 2, Math.max(cy + 12, (cy + yIn) / 2));
+  const quiet = { color: ink }, mid = { align: 'center', color: ink };
+  say(ctx, { basic: 'the push', advanced: `${((p / 9.81)).toFixed(0)} mm` }, hx + 6, (yOut + yIn) / 2 + 3, { color: css('--accent') });
+  say(ctx, { advanced: 'rim' }, bx + bw + 3, yRim + 4, quiet);
+  say(ctx, { basic: 'air under a bronze bowl', advanced: 'pnigeus' }, bx + bw / 2, Math.max(cy + 12, (cy + yIn) / 2), mid);
+  say(ctx, { basic: 'water' }, bx + bw / 2, (yIn + tb) / 2 + 6, mid);
+  scaleBar(ctx, tx + 8, yRim - 4, 1000 / k, 'mm', { want: 0.35 * th, vertical: true });
   // the bubbles escaping under the rim, rising outside
   for (let i = bubbles.length - 1; i >= 0; i--) {
     const b = bubbles[i];
@@ -157,8 +157,7 @@ animate(() => {
   ctx.fillStyle = metalD; ctx.fillRect(w / 2 - 3, chY + chH, 6, bTop - 0.05 * h - chY - chH);
   ctx.fillStyle = '#4a3f30'; ctx.fillRect(chX, chY, chW, chH);
   const sounding = m ? m.keys.length : 0;
-  ctx.fillStyle = css('--text'); ctx.textAlign = 'center';
-  ctx.fillText(`wind chest · ${sounding} key${sounding === 1 ? '' : 's'} open`, w / 2, chY + chH / 2 + 3.5);
+  say(ctx, { basic: 'to the pipes', advanced: `wind chest · ${sounding} key${sounding === 1 ? '' : 's'} open` }, w / 2, chY + chH / 2 + 4, { align: 'center' });
   // the pumps: a cylinder at each side, its piston and rod, and the lever the pumper works
   const lever = ty - 0.12 * h;
   const pumpAt = (side, pos, label) => {
@@ -178,35 +177,26 @@ animate(() => {
     const sx = side < 0 ? cx + cw : cx, ex = side < 0 ? bx + bw * 0.3 : bx + bw * 0.7;
     ctx.strokeStyle = metalD; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(sx, cBot - 4); ctx.lineTo(ex, cBot - 4); ctx.lineTo(ex, Math.min(yIn + 10, cBot - 4)); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.fillText(label, cx + cw / 2, cBot + 12);
+    say(ctx, { basic: label, advanced: label }, cx + cw / 2, cBot + 13, mid);
   };
   pumpAt(-1, m ? m.piston1 : 1, 'pump');
   if (two) pumpAt(1, m ? m.piston2 : 1, 'pump');
-  ctx.fillStyle = ink; ctx.textAlign = 'left';
-  if (m) ctx.fillText(`effort ${(100 * m.effort).toFixed(0)} % · ${m.strokes} stroke${m.strokes === 1 ? '' : 's'}${m.bubbles ? ` · ${m.bubbles} bubbles` : ''}`, 4, h - 3);
-  else ctx.fillText('the bowl is full: play a key', 4, h - 3);
+  if (m) say(ctx, { advanced: `effort ${(100 * m.effort).toFixed(0)} % · ${m.strokes} stroke${m.strokes === 1 ? '' : 's'}${m.bubbles ? ` · ${m.bubbles} bubbles` : ''}` }, 4, h - 3, quiet);
+  else say(ctx, { basic: 'the bowl is full: play a key', advanced: 'the bowl is full: play a key' }, 4, h - 3, quiet);
 }, ccv);
 
 // ---- view 2: the wind ---------------------------------------------------------------------------------
-const wcv = $('#wind');
+const wcv = $('#wind'), windTools = viewTools(wcv, { span: { label: 'Time', options: { s2: '2 s', s8: '8 s' }, value: 's8' } });
 animate(() => {
   const { ctx, w, h } = fit(wcv);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '10px system-ui, sans-serif';
-  const padL = 40, padR = 40, padT = 8, padB = 16, N = hist.t.length, n = Math.min(hist.n, N);
-  const t0 = clock - WIND_SEC, X = (t) => padL + ((t - t0) / WIND_SEC) * (w - padL - padR);
+  const adv = viewLevel() === 2, secs = adv ? +windTools.span.slice(1) : WIND_SEC, N = hist.t.length, n = Math.min(hist.n, N), t0 = clock - secs;
   const rim = shell.P.rim;
   let pLo = rim * 0.85, pHi = rim * 1.06, qMax = 1e-3;
   for (let j = 0; j < n; j++) { const i = (hist.n - 1 - j) % N; if (hist.t[i] < t0) break; pLo = Math.min(pLo, hist.p[i]); pHi = Math.max(pHi, hist.p[i], hist.rim[i]); qMax = Math.max(qMax, 1.15 * hist.qp[i], 1.15 * hist.qd[i]); }
   const sp = pHi - pLo, lo = Math.max(0, pLo - 0.08 * sp), hi = pHi + 0.08 * sp;
-  const Y = (p) => h - padB - ((p - lo) / (hi - lo)) * (h - padT - padB), YQ = (q) => h - padB - (q / qMax) * (h - padT - padB);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  const st = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((s) => (hi - lo) / s < 6) || 1000;
-  for (let p = Math.ceil(lo / st) * st; p <= hi; p += st) { ctx.beginPath(); ctx.moveTo(padL, Y(p)); ctx.lineTo(w - padR, Y(p)); ctx.stroke(); ctx.fillText(`${p}`, padL - 4, Y(p) + 3); }
-  ctx.save(); ctx.translate(9, h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('Pa', 0, 0); ctx.restore();
-  ctx.textAlign = 'left'; ctx.fillStyle = css('--accent-2'); ctx.fillText(`${(qMax * 1000).toFixed(1)} L/s`, w - padR + 3, padT + 8);
-  ctx.textAlign = 'center'; ctx.fillStyle = css('--muted');
-  for (let s = 0; s <= WIND_SEC; s += 2) ctx.fillText(`${s - WIND_SEC} s`, X(t0 + s), h - 3);
+  const F = frame(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo, hi, name: 'wind', unit: 'Pa', words: ['weak', 'strong'] }, y2: adv ? { lo: 0, hi: 1000 * qMax, name: 'flow', unit: 'L/s' } : null });
+  const { Y } = F, X = (t) => F.X(t - clock), YQ = (q) => F.box.b - (q / qMax) * (F.box.b - F.box.t);
   const line = (arr, Yf, col, dash = []) => {
     ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.beginPath();
     let started = false;
@@ -217,7 +207,8 @@ animate(() => {
   line(hist.qp, YQ, css('--accent-2'));
   line(hist.rim, Y, ROW, [4, 3]);
   ctx.lineWidth = 1.8; line(hist.p, Y, css('--accent')); ctx.lineWidth = 1;
-  if (!n) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('start audio and play', padL + 6, padT + 14); }
+  F.read();
+  if (!n) say(ctx, { basic: 'play a key', advanced: 'start audio and play' }, F.box.l + 6, F.box.t + 14, { color: css('--muted') });
 }, wcv);
 
 // ---- view 3: the pipes on their slides --------------------------------------------------------------------
@@ -236,7 +227,6 @@ animate(() => {
   const { ctx, w, h } = fit(pcv);
   ctx.clearRect(0, 0, w, h);
   pipeHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
   const P = shell.P, R = rows(P), n = R.hi - R.lo + 1, o = on(P);
   const open = new Map((msg ? msg.keys : []).map((k) => [k.key, k.open]));
   const x0 = 30, cw = (w - x0 - 4) / n, band = (h - 14) / 4;
@@ -247,8 +237,8 @@ animate(() => {
   for (let r = 0; r < 4; r++) {
     const yb = (r + 1) * band;
     pipeHands.choice({ box: [0, yb - band + 2, x0 - 2, yb], params: [RANKS[r].id], set: () => ({ [RANKS[r].id]: !shell.P[RANKS[r].id] }) }); // its stopcock
-    ctx.fillStyle = o[r] ? css('--text') : css('--muted'); ctx.textAlign = 'left'; ctx.font = '9px system-ui, sans-serif';
-    ctx.fillText(['open', 'stop', '8vb', '8va'][r], 2, yb - 2); ctx.font = '10px system-ui, sans-serif';
+    const rankName = [['open', 'open'], ['shut', 'stop'], ['low', '8vb'], ['high', '8va']][r];
+    say(ctx, { basic: rankName[0], advanced: rankName[1] }, 2, yb - 2, { color: o[r] ? css('--text') : css('--muted'), size: 10 });
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(w - 4, yb); ctx.stroke();
     for (let i = 0; i < n; i++) {
       const key = R.lo + i, p = R.keys[i][r], ph = H(p.L), pw = Math.max(1, Math.min(cw - 1, cw * (0.35 + 0.6 * (p.D / Dmax))));
@@ -263,9 +253,10 @@ animate(() => {
     }
   }
   for (let i = 0; i < n; i++) pipeHands.note({ box: [x0 + i * cw, 0, x0 + (i + 1) * cw, 4 * band], key: R.lo + i });
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  ctx.fillText(noteName(R.lo), x0, h - 2); ctx.textAlign = 'right'; ctx.fillText(noteName(R.hi), w - 4, h - 2);
-  ctx.textAlign = 'center'; ctx.fillText(R.full ? 'lengths on a log scale' : 'lengths to scale', (x0 + w) / 2, h - 2);
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: noteName(R.lo), advanced: noteName(R.lo) }, x0, h - 2, quiet); say(ctx, { basic: noteName(R.hi), advanced: noteName(R.hi) }, w - 4, h - 2, { align: 'right', ...quiet });
+  say(ctx, { basic: 'press a pipe to hear it', advanced: R.full ? `lengths on a log scale, ${(100 * Lmin).toFixed(0)} to ${(100 * Lmax).toFixed(0)} cm` : 'lengths to scale' }, (x0 + w) / 2, h - 2, { align: 'center', ...quiet });
+  if (!R.full) scaleBar(ctx, w - 52, 4 + 0.6 * band, (100 * Lmax) / (band - 6), 'cm', { want: 0.5 * band, vertical: true });
   $('#pipe-read').textContent = `${o.filter(Boolean).length} of 4 ranks on`;
 }, pcv);
 

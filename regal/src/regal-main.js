@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { INSTRUMENT } from './regal-instrument.js';
@@ -65,13 +66,12 @@ function update() {
 }
 
 // ---- view 1: the tongue on its shallot, one cycle slowed down -----------------------------------
-const tcv = $('#tongue'), tongueHands = handles(shell, tcv);
+const tcv = $('#tongue'), tongueHands = handles(shell, tcv), tongueTools = viewTools(tcv, { pace: { label: 'One cycle takes', options: { s1: '1.6 s', s6: '6 s' } } });
 let t0 = performance.now();
 animate(() => {
   const { ctx, w, h } = fit(tcv);
   ctx.clearRect(0, 0, w, h);
   tongueHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
   if (!reed) return;
   const m = msg && msg.key === focus && msg.n > 8 ? msg : null;
   const h0 = m ? m.h0 : reed.h0, L = m ? m.L : reed.L;
@@ -79,12 +79,12 @@ animate(() => {
   let q = 0, idx = -1, perN = 0;
   if (m) {
     perN = Math.max(4, Math.min(m.n, Math.round(1 / (m.fSound || m.f0) / m.dt)));
-    const ph = ((performance.now() - t0) / 1600) % 1;
+    const ph = ((performance.now() - t0) / (viewLevel() === 2 && tongueTools.pace === 's6' ? 6000 : 1600)) % 1;
     idx = m.n - perN + Math.floor(ph * perN);
     q = m.q[idx];
   }
   // the picture: the shallot's face along the bottom of the upper part, the tongue above it
-  const top = 14, pic = 0.55 * h, x0 = 0.08 * w, x1 = 0.92 * w, face = top + 0.78 * (pic - top);
+  const top = 14, pic = (viewLevel() === 2 ? 0.48 : 0.55) * h, x0 = 0.08 * w, x1 = 0.92 * w, face = top + 0.78 * (pic - top);
   const vs = tongueHands.steady('height', (0.5 * (pic - top)) / Math.max(h0, 1e-6)); // the tongue's height, exaggerated
   const sx = (u) => x0 + u * (x1 - x0);
   // the boot (wind) and the shallot below the face (its pressure as its tint)
@@ -92,9 +92,11 @@ animate(() => {
   const tint = (p) => (p >= 0 ? `rgba(230, 160, 70, ${Math.min(0.3, (0.15 * p) / Pref)})` : `rgba(120, 170, 240, ${Math.min(0.4, (-0.2 * p) / Pref)})`);
   ctx.fillStyle = tint(Pb); ctx.fillRect(x0 - 10, top, x1 - x0 + 20, face - top);
   ctx.fillStyle = tint(pd); ctx.fillRect(sx(0.05), face + 3, sx(0.95) - sx(0.05), pic - face - 3);
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  ctx.fillText(`boot: ${Pb.toFixed(0)} Pa`, x0 + 14, top + 10);
-  ctx.fillText(`shallot: ${pd.toFixed(0)} Pa`, sx(0.06), pic - 4);
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: 'wind', advanced: `boot: ${number(Pb, 0)} Pa` }, x0 + 14, top + 11, quiet);
+  say(ctx, { basic: 'into the pipe', advanced: '' }, sx(0.06), pic - 3, quiet);
+  scaleBar(ctx, sx(0.36), top + 16, (1000 * L) / (x1 - x0), 'mm', { want: 60 });
+  scaleBar(ctx, sx(0.74), face - 4, 1000 / vs, 'mm', { want: 0.25 * (pic - top), vertical: true });
   // the shallot's face (brass), its opening, and the wedge clamping the tongue
   ctx.fillStyle = '#b08d4a'; ctx.fillRect(x0 - 10, face, x1 - x0 + 20, 3);
   ctx.fillStyle = css('--bg') || '#111'; ctx.fillRect(sx(0.08), face, sx(0.97) - sx(0.08), 3);
@@ -120,45 +122,44 @@ animate(() => {
     ctx.beginPath(); ctx.moveTo(xt, face - gTip * vs - 4); ctx.lineTo(xt, face + 12); ctx.moveTo(xt - 4, face + 7); ctx.lineTo(xt, face + 13); ctx.lineTo(xt + 4, face + 7); ctx.stroke();
     ctx.lineWidth = 1;
   }
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  ctx.fillText(m ? (gTip > 0 ? `open ${mm(gTip, 2)}` : 'shut') : 'play a key', x1, top + 10);
+  say(ctx, { basic: m ? (gTip > 0 ? 'open' : 'shut') : 'play a key', advanced: m ? (gTip > 0 ? `open ${mm(gTip, 2)}` : 'shut') : 'play a key' }, x1, top + 11, { align: 'right', ...quiet });
   // the tip as it is bent, off the shallot
   tongueHands.handle({ x: sx(1), y: face - 1.5 - reed.h0 * vs, params: ['curve'], cursor: 'ns-resize', set: (_, y) => ({ curve: (shell.P.curve * (face - 1.5 - y)) / vs / reed.h0 }) });
   // the traces: the last period, with a cursor at the replay
-  const ty0 = pic + 12, ty1 = h - 4, tm = (ty0 + ty1) / 2, th = (ty1 - ty0) / 2;
-  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, tm); ctx.lineTo(x1, tm); ctx.stroke();
   if (!m) return;
   const a = m.n - perN, series = [
     [m.q, css('--accent'), Math.max(h0, ...Array.from(m.q.subarray(a, m.n), Math.abs))],
     [m.pd, css('--accent-2'), Math.max(1, ...Array.from(m.pd.subarray(a, m.n), Math.abs))],
     [m.U, FLOW, Math.max(1e-9, ...Array.from(m.U.subarray(a, m.n), Math.abs))],
   ];
+  const adv = viewLevel() === 2, qMax = 1000 * series[0][2], F = frame(ctx, w, h - pic - 4, { top: pic + 4, x: { lo: 0, hi: 1000 * (perN - 1) * m.dt, name: 'time, one period', short: 'time', unit: 'ms', words: ['one swing', null] }, y: { lo: -qMax, hi: qMax, name: 'tip', unit: 'mm' }, y2: adv ? { lo: -series[1][2], hi: series[1][2], name: 'shallot', unit: 'Pa' } : null });
+  const { l: tl, r: tr, t: ty0, b: ty1 } = F.box, tm = (ty0 + ty1) / 2, th = (ty1 - ty0) / 2;
+  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(tl, tm); ctx.lineTo(tr, tm); ctx.stroke();
   for (const [y, col, sc] of series) {
     ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath();
-    for (let i = 0; i < perN; i++) { const X = x0 + (i / (perN - 1)) * (x1 - x0), Y = tm - (th * y[a + i]) / sc; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+    for (let i = 0; i < perN; i++) { const X = tl + (i / (perN - 1)) * (tr - tl), Y = tm - (th * y[a + i]) / sc; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
     ctx.stroke();
   }
   ctx.lineWidth = 1;
   // the tip touching the shallot: the tongue's shut line
   const qs = series[0][2], ys = tm - (th * h0) / qs;
-  ctx.setLineDash([3, 4]); ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(x0, ys); ctx.lineTo(x1, ys); ctx.stroke(); ctx.setLineDash([]);
-  const xc = x0 + ((idx - a) / (perN - 1)) * (x1 - x0);
+  ctx.setLineDash([3, 4]); ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(tl, ys); ctx.lineTo(tr, ys); ctx.stroke(); ctx.setLineDash([]);
+  const xc = tl + ((idx - a) / (perN - 1)) * (tr - tl);
   ctx.strokeStyle = css('--text'); ctx.beginPath(); ctx.moveTo(xc, ty0); ctx.lineTo(xc, ty1); ctx.stroke();
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  ctx.fillText('tip shut', x0 + 2, ys - 3);
+  say(ctx, { basic: 'shut', advanced: `tip shut · flow’s peak ${number(1000 * series[2][2], 3)} L/s` }, tl + 3, ys - 3, quiet);
+  F.read();
 }, tcv);
 
 // ---- view 2: the resonator to scale, and its impedance ------------------------------------------
-const rcv = $('#resonator'), tubeHands = handles(shell, rcv);
+const rcv = $('#resonator'), tubeHands = handles(shell, rcv), tubeTools = viewTools(rcv, { level: { label: '|Z|', options: { log: 'Log', linear: 'Linear' } } });
 animate(() => {
   const { ctx, w, h } = fit(rcv);
   ctx.clearRect(0, 0, w, h);
   tubeHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
   if (!reed) return;
   const tube = reed.tube, total = tube.reduce((s, t) => s + t.len, 0);
   const rMax = Math.max(...tube.map((t) => Math.sqrt(t.area / Math.PI)));
-  const pTop = 8, pH = 0.36 * h, x0 = 16, x1 = w - 16;
+  const pTop = 8, pH = (viewLevel() === 2 ? 0.28 : 0.36) * h, x0 = 16, x1 = w - 16;
   const sc = tubeHands.steady('scale', Math.min((x1 - x0) / total, (0.45 * pH) / rMax)), yc = pTop + pH / 2;
   let x = x0;
   ctx.fillStyle = 'rgba(217, 164, 65, 0.25)'; ctx.strokeStyle = css('--accent');
@@ -169,33 +170,33 @@ animate(() => {
     ctx.beginPath(); ctx.moveTo(x, yc - r); ctx.lineTo(x + wd, yc - r); ctx.moveTo(x, yc + r); ctx.lineTo(x + wd, yc + r); ctx.stroke();
     x += wd;
   });
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  ctx.fillText('reed ▸ shallot', x0, pTop + pH + 2);
-  ctx.textAlign = 'right';
-  ctx.fillText(`${len(total)} to the mouth`, Math.max(x, x0 + 120), pTop + pH + 2);
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: 'the reed is at this end', advanced: 'reed ▸ shallot' }, x0, pTop + pH + 4, quiet);
+  say(ctx, { advanced: `${len(total)} to the mouth` }, Math.max(x, x0 + 170), pTop + pH + 4, { align: 'right', ...quiet });
+  scaleBar(ctx, x0 + 0.4 * (x1 - x0), pTop + pH + 3, 100 / sc, 'cm', { want: 60 });
   // the resonator past the shallot, cut longer or shorter
   if (tube.length > 1) tubeHands.handle({ x, y: yc, params: ['resLength'], cursor: 'ew-resize', set: (px) => ({ resLength: (shell.P.resLength * ((px - x0) / sc - tube[0].len)) / (total - tube[0].len) }) });
   // |Z(f)|, log, with the harmonics
   if (!Zcurve) return;
-  const g0 = pTop + pH + 14, g1 = h - 14, f0 = reed.f0, fl = Zcurve.f[0], fh = Zcurve.f[Zcurve.f.length - 1];
-  const lz = Array.from(Zcurve.z, (z) => Math.log10(z)), zl = Math.min(...lz), zh = Math.max(...lz);
-  const X = (f) => x0 + (Math.log(f / fl) / Math.log(fh / fl)) * (x1 - x0), Y = (l) => g1 - ((l - zl) / Math.max(1e-6, zh - zl)) * (g1 - g0);
+  const below = Math.round(pTop + pH + 8), f0 = reed.f0, fl = Zcurve.f[0], fh = Zcurve.f[Zcurve.f.length - 1], linear = viewLevel() === 2 && tubeTools.level === 'linear';
+  const zs = Array.from(Zcurve.z, (z) => z / 1e6), zMax = 1.15 * Math.max(...zs), zMin = linear ? 0 : 0.8 * Math.max(1e-9, Math.min(...zs));
+  const F = frame(ctx, w, h - below, { top: below, x: { lo: fl, hi: fh, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low tones', 'high tones'] }, y: { lo: zMin, hi: zMax, ...(linear ? {} : { scale: 'log' }), name: '|Z|', unit: 'MPa·s/m³', words: [null, 'helped'] } });
+  const { X, Y, box: { t: g0, b: g1 } } = F;
   ctx.strokeStyle = css('--grid');
   for (let n = 1; n * f0 <= fh; n++) { const xx = X(n * f0); ctx.beginPath(); ctx.moveTo(xx, g0); ctx.lineTo(xx, g1); ctx.stroke(); }
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.beginPath();
-  lz.forEach((l, i) => { const xx = X(Zcurve.f[i]), yy = Y(l); if (i) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); });
+  zs.forEach((z, i) => { const xx = X(Zcurve.f[i]), yy = Y(z); if (i) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); });
   ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const n of [1, 2, 4, 8, 16]) if (n * f0 <= fh) ctx.fillText(n === 1 ? 'note' : `${n}`, X(n * f0), h - 3);
+  for (const n of [1, 2, 4, 8, 16]) if (n * f0 <= fh) say(ctx, { basic: n === 1 ? 'the note' : null, advanced: n === 1 ? 'note' : `${n}` }, X(n * f0) + 3, g0 + 10, quiet);
+  F.read();
 }, rcv);
 
 // ---- view 3: the bellows and the wind -----------------------------------------------------------
-const wcv = $('#wind'), windHands = handles(shell, wcv);
+const wcv = $('#wind'), windHands = handles(shell, wcv), windTools = viewTools(wcv, { span: { label: 'Time', options: { s2: '2 s', s8: '8 s' }, value: 's8' } });
 animate(() => {
   const { ctx, w, h } = fit(wcv);
   ctx.clearRect(0, 0, w, h);
   windHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
   const m = windMsg, hand = m ? m.hand > 0 : shell.P.bellows === 'hand';
   // the two wedge bellows, hinged at the left, each opened by its fill
   const bw = Math.min(0.32 * w, 1.4 * h), bx = 10, base = h - 12;
@@ -207,29 +208,29 @@ animate(() => {
     ctx.strokeStyle = (m && m.active === k && hand) ? css('--accent') : css('--muted'); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + bw, y - lift); ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = '#7a6a50'; ctx.fillRect(bx + 0.7 * bw - 6, y - 0.7 * lift - 10, 12, 8); // the weight
-    ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-    ctx.fillText(hand ? `${k ? 'B' : 'A'}${m && m.active === k ? ' (sinking)' : ''}` : 'blower', bx + 2, y - 3);
+    const sinking = m && m.active === k;
+    say(ctx, { basic: hand ? (sinking ? 'sinking' : 'waiting') : 'blower', advanced: hand ? `${k ? 'B' : 'A'}${sinking ? ' (sinking)' : ''}` : 'blower' }, bx + 2, y - 4, { color: css('--muted') });
   }
   windHands.choice({ box: [bx, 4, bx + bw, h - 4], params: ['bellows'], set: () => ({ bellows: shell.P.bellows === 'hand' ? 'blower' : 'hand' }) });
   // the last eight seconds of the wind
-  const gx0 = bx + bw + 24, gx1 = w - 8, g0 = 10, g1 = h - 14;
+  const left = Math.round(bx + bw + 8), secs = viewLevel() === 2 ? +windTools.span.slice(1) : WIND_SEC;
   const N = hist.t.length, cnt = Math.min(hist.n, N);
-  if (!cnt) { ctx.fillStyle = css('--muted'); ctx.fillText('start the audio', gx0, (g0 + g1) / 2); return; }
+  if (!cnt) { say(ctx, { basic: 'play a key', advanced: 'start the audio' }, left + 20, h / 2, { color: css('--muted') }); return; }
   const tEnd = hist.t[(hist.n - 1) % N], idx = [];
-  for (let j = 0; j < cnt; j++) { const i = (hist.n - cnt + j) % N; if (hist.t[i] >= tEnd - WIND_SEC) idx.push(i); }
+  for (let j = 0; j < cnt; j++) { const i = (hist.n - cnt + j) % N; if (hist.t[i] >= tEnd - secs) idx.push(i); }
   let lo = Infinity, hi = -Infinity;
   for (const i of idx) for (const v of [hist.Pc[i], hist.Pb[i], hist.P0[i]]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   const mid = (lo + hi) / 2, span = Math.max(hi - lo, 0.06 * mid);
   lo = mid - 0.6 * span; hi = mid + 0.6 * span;
-  const X = (t) => gx1 - ((tEnd - t) / WIND_SEC) * (gx1 - gx0), Y = (p) => g1 - ((p - lo) / (hi - lo)) * (g1 - g0);
+  const F = frame(ctx, w - left, h, { left, x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo, hi, name: 'pressure', unit: 'Pa', words: ['weak', 'strong'] } });
+  const X = (t) => F.X(t - tEnd), { Y } = F;
   for (const [k, col] of [['P0', WEIGHT], ['Pb', css('--accent-2')], ['Pc', css('--accent')]]) {
     ctx.strokeStyle = col; ctx.lineWidth = k === 'Pc' ? 1.5 : 1; ctx.beginPath();
     idx.forEach((i, j) => { const xx = X(hist.t[i]), yy = Y(hist[k][i]); if (j) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); });
     ctx.stroke();
   }
-  ctx.lineWidth = 1; ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  ctx.fillText(`${hi.toFixed(0)} Pa`, gx0, g0 + 8); ctx.fillText(`${lo.toFixed(0)} Pa`, gx0, g1 - 2);
-  ctx.textAlign = 'right'; ctx.fillText(`${WIND_SEC} s`, gx1, h - 2);
+  ctx.lineWidth = 1;
+  F.read();
 }, wcv);
 
 update();
