@@ -31,7 +31,7 @@ export const GROUPS = [
       { id: 'unison', label: 'Unison', min: 0, max: 20, def: 3, step: 0.5, fmt: (v) => `${v.toFixed(1)} ¢ apart`,
         hint: 'How far apart each note’s two bells are tuned. Delaborde hung two in unison for every note; no two bells are cast exactly alike, so they beat: at 3 ¢ about once a second at c². 0, and the clapper strikes one pitch.' },
       { id: 'eta', label: 'Bronze loss factor η', min: 5e-5, max: 2e-3, def: 2.5e-4, log: true, fmt: (v) => v.toExponential(1),
-        hint: 'The bell metal’s internal loss, as the Carillon’s. Less, and each stroke rings longer, so the strokes run into one sustained, wavering tone; more, and each is a separate ting.' },
+        hint: 'The bell metal’s internal loss. Less, and each stroke rings longer, so the strokes run into one sustained, wavering tone; more, and each is a separate ting.' },
       { id: 'strike', label: 'Where the clapper strikes', min: 0, max: 0.5, def: 0.06, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the height above the lip`,
         hint: 'How high on the bowl the clapper strikes. The lip gives way most and swallows most of the clapper’s speed; higher up the wall is stiffer and sends it back sooner: at c³ about twelve strokes a second near the lip, seventeen a third of the way up, each a little softer. Higher still, other modes take over, and the bells up to c³ sound glassier.' },
     ],
