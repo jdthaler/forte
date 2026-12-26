@@ -38,9 +38,9 @@ them. And past every named theory there is the **generic** one, any c from 1 to 
 stress tensor's family and its modular image, what every theory of that c has, struck by T + T̄ or
 by Λ, the one probe whose sound c shapes;
 at large c it is three-dimensional gravity's, and warming it past kT = 1/2π forms a black hole,
-whose arrival brings the note itself in. Or the keyboard can be the theory itself (**Mode:
-Primaries**): one ring, and each key one of its primaries, so that a rational theory is a finite
-keyboard, the Ising model's three keys 𝟙, σ and ε. Nothing is sampled: every line is a
+whose arrival brings the note itself in. Or the keyboard can be the theory itself (two
+Modes, **Virasoro primaries** and **Extended primaries**): one ring, and each key one of its
+primaries, so that a rational theory is a finite keyboard, the Ising model's three keys 𝟙, σ and ε. Nothing is sampled: every line is a
 state of the theory, counted exactly.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
@@ -78,8 +78,9 @@ The controls come in five groups. The first is how the keyboard plays; each of t
 of the physics, and drawn by a view:
 
 * **The mode**: what a key is, and what plays. **Ring sizes**: each key a ring of its own, struck as
-  the Probe says. **Primaries**: one ring, which the Ring note sizes, and each key one of its
-  primaries (§19).
+  the Probe says. **Virasoro primaries** and **Extended primaries**: one ring, which the Ring note
+  sizes, and each key one of its primaries, of the conformal symmetry alone or of the theory's whole
+  chiral algebra (§19).
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
   Family picks a family of theories, Named theory any theory in it with a name of its own, and the
   family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past

@@ -79,9 +79,9 @@ const silentKey = (P) => {
   // (the theory by name: on the lines with its radius, R² = p/q where it is one)
   const pq = onLine(t) ? model.rationalSquare(R) : null;
   const name = onLine(t) ? `the ${t} at ${pq ? `R² = ${pq.p}${pq.q > 1 ? `/${pq.q}` : ''}` : `R = ${R.toFixed(3)}`}` : nameOf(t).replace(/:.*$/, '');
-  if (n === 1) return `Only ${noteName(KEY_FIRST)}, 𝟙, plays here: the primaries of ${name} are a continuum, none of them a key’s.`;
-  const kind = P.mode === 'virasoro' ? 'Virasoro' : 'extended';
-  return `${n < KEYS ? `The ${kind} primaries of ${name} have ${n} keys, ${noteName(KEY_FIRST)} to ${last}` : `The lightest ${kind} primaries of ${name} are on the keys from ${noteName(KEY_FIRST)} to ${last}`}: this one plays nothing.`;
+  const Name = name[0].toUpperCase() + name.slice(1);
+  if (n === 1) return `${Name}: only ${noteName(KEY_FIRST)}, 𝟙, plays. Its other primaries are a continuum, none of them a key’s.`;
+  return `${Name}: ${n < KEYS ? `${n}` : `the ${KEYS} lightest`} ${P.mode === 'virasoro' ? 'Virasoro' : 'extended'} primaries, ${noteName(KEY_FIRST)} to ${last}. This key plays nothing.`;
 };
 
 let focus = 60;                     // the last key struck
@@ -95,7 +95,8 @@ const shell = createShell({
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
-  onParam: () => { play = null; },
+  // (a key past the last of the primaries the change leaves is not in the views any more: 𝟙's is)
+  onParam: () => { play = null; if (keyed(shell.P) && !keyOf(shell.P, focus)) focus = KEY_FIRST; },
   onPanic: () => { frame = { at: now(), rings: [] }; },
   onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
@@ -103,7 +104,7 @@ const shell = createShell({
 
 const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
-// (in the primaries modes, the last key's own: the identity's past the last)
+// (in the primaries modes, the last key's own)
 const modeKey = (P) => keyOf(P, focus) ?? keysOf(P)[0];
 const askedPrimary = (P) => (keyed(P) ? modeKey(P) : strikeOf(P)).primary;
 const probeName = (r) => {
