@@ -368,7 +368,7 @@ class CftEngine : public Engine {
     double lift = 1;     // its damper's time over the control's (Lift)
     Probe probe = HEAT;  // what struck it
     Operator primary;    // and, a primary, which
-    bool keyed = false;  // a key of the Primaries keyboard (Mode: Primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
+    bool keyed = false;  // a key of the Primaries keyboard (Modes: Virasoro and Extended primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
     bool silent = false; // and one whose key has gone past the theory's last primary (its radius moved): fading out
     // a step of the Arpeggio (Mode: Arpeggio): which of the theory's primaries struck it, 0 the lightest, or −1: a key's
     // own strike; how many octaves down it was brought (Octaves); the key's own note (Hz), which the lightest sounds; and
@@ -446,7 +446,7 @@ class CftEngine : public Engine {
     Boundary bound;
     bool open = false;
     strip::Ends ends;
-    bool keyed = false;   // Mode: Primaries, the key's own primary (2dcft-keys.h); then each key names its own
+    bool keyed = false;   // a primaries mode: the key's own primary (2dcft-keys.h); then each key names its own
     bool silent = false;  // and a key past the theory's last primary, which plays nothing
   };
   // (rung: a step of the Arpeggio's primary, below; −1, a key's own strike)
@@ -455,11 +455,13 @@ class CftEngine : public Engine {
   // and the pulse a ring struck by p takes, Probe time in periods of its note (on the Primaries keyboard, Probe time is
   // in periods of the Ring note: every key hears one pulse)
   // (Mode: Fusion has the same keyboard, and the ring answers: converse)
-  bool keyed() const { return std::lround(P[p::mode]) == mode_::primaries || fuses(); }
+  Algebra algebra() const { return std::lround(P[p::mode]) == mode_::virasoro ? Algebra::virasoro : Algebra::extended; } // whose primaries they are
+  bool keyed() const { return std::lround(P[p::mode]) == mode_::virasoro || std::lround(P[p::mode]) == mode_::extended || fuses(); }
   const KeyField *keyOf(Theory t, double R, int key) const;
   double pulseOf(Probe pr, Theory t, double R, const Operator &q) const;
   mutable KeyField keyMap[KEY_PRIMARIES + 1];
   mutable int keyCount = 0;
+  mutable Algebra keyAlgebra = Algebra::extended;
   mutable Theory keyTheory = CIRCLE;
   mutable double keyR = -1;
   // Mode: Arpeggio. Every held key is a ring of its own, whose lightest primary sounds the key's note, and the steps strike

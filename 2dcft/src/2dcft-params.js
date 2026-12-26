@@ -198,7 +198,7 @@ export const generic = (P) => P.theory === 'generic';
 // the Primaries, Arpeggio and Fusion modes the mode picks the operator (byPrimary), and the ring is closed and
 // conformal: no strip, mass, gauge or flux
 export const fusing = (P) => P.mode === 'fusion';
-export const keyed = (P) => P.mode === 'primaries' || fusing(P);
+export const keyed = (P) => P.mode === 'virasoro' || P.mode === 'extended' || fusing(P);
 export const arpeggio = (P) => P.mode === 'arpeggio';
 export const canon = (P) => P.mode === 'canon';
 // a canon's answer that need not know the phrase's end, and so can come while you play
@@ -477,14 +477,17 @@ const PRIMARY_NAMES = {
   D5: [[1 / 15, 1 / 15, 'σ', 'the spin field'], [2 / 5, 2 / 5, 'ε', 'the energy field'], [2 / 3, 2 / 3, 'Z', ''], [7 / 5, 7 / 5, 'X', ''], [3, 3, 'Y', ''], [3, 0, 'W', 'the W₃ current'], [0, 3, 'W̄', 'the W₃ current']],
 };
 const close = (a, b) => Math.abs(a - b) < 1e-7;
-// A key's name on the Primaries keyboard (Mode: Primaries; 2dcft-main.js keyNames, from the model's keys, 2dcft-keys.h):
-// 𝟙 for the identity's, a primary's symbol where it has one (σ, ε …; the orbifold's twist fields σ and τ and its ∂X∂̄X),
+// A key's name on the keyboards of primaries (Modes: Virasoro primaries and Extended primaries; 2dcft-main.js keyNames, from the model's keys, 2dcft-keys.h):
+// 𝟙 for the identity's, a primary's symbol where it has one (σ, ε …; the orbifold's twist fields σ and τ; the lines'
+// ∂X∂̄X and the currents' sum),
 // else its Δ, a fraction where it is one with a denominator up to 99. A primary with spin shares its key with its mirror
 // image, which the key adds to it: W+W̄, or Δ with ± for the two signs of its spin
 export const keyName = (t, k) => {
   if (k.probe === 'energy') return '𝟙';
   if (k.probe === 'modulus') return '∂X∂̄X';
-  if (t === 'orbifold' && k.probe === 'primary' && k.primary.sector) return k.primary.sector === 1 ? 'σ' : 'τ';
+  const { m, n, up, upb, sector } = k.primary;
+  if (t === 'orbifold' && !up && !upb && sector) return sector === 1 ? 'σ' : 'τ';
+  if (up === 1 && !upb && !m && !n && !sector) return '∂X+∂̄X';
   const symbol = (a, b) => PRIMARY_NAMES[t]?.find(([h, hb]) => close(h, a) && close(hb, b))?.[2], own = symbol(k.h, k.hb);
   if (own) return k.primary.pair ? `${own}+${symbol(k.hb, k.h)}` : own;
   const d = k.h + k.hb, f = asFraction(d, 99);
@@ -781,8 +784,8 @@ export const GROUPS = [
   {
     title: 'The mode',
     params: [
-      { id: 'mode', label: 'Mode', type: 'select', perform: true, def: 'rings', options: [['rings', 'Ring sizes: each key a ring'], ['primaries', 'Primaries: one ring, a key each'], ['arpeggio', 'Arpeggio: up the primaries'], ['fusion', 'Fusion: the ring answers'], ['canon', 'Canon: your phrase comes back'], ['mirror', 'Mirror: the same torus, turned']],
-        hint: 'How the keyboard plays the theory. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once. A primary with spin and its mirror image, of weights (h̄, h), share a key, which strikes their sum, as T + T̄ is one: one wave each way round the ring. Each key shows its primary’s symbol, or its Δ (with ± where it is such a pair, for the two signs of its spin). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model eight, the circle at R² = p/q (p + 1)(q + 1)/2 (its extended algebra’s 2pq primaries, each with its conjugate and their mirror images on one key) and the orbifold there three more; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the lightest take the 48 keys after 𝟙), and so do T, O and I’s here (their Virasoro primaries, the 48 lightest, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own. Arpeggio: each held key is a ring of its own again, and while keys are held the theory’s primaries strike them one after another, lightest first: every held key at the lightest, on its own note, then every one at the next, that primary’s Δ over the lightest’s as many times higher, and so on for as many as Primaries says. One key climbs the theory’s spectrum; a chord with Primaries at 1 is a plain arpeggio. The pedal keeps the steps going once the keys are up. It has no strip, mass, gauge or flux either, and the Probe is each step’s own. Fusion: a dialogue. The keyboard is Primaries’, but the ring remembers: it holds a primary (𝟙, the empty ring, to begin with), your strike fuses with it, and a moment later the ring answers with one of the primaries the two make, which it then holds for your next note. The theory’s fusion rules say which can come, σ × σ = 𝟙 + ε on the Ising model, and their quantum dimensions how often, as a sharp strike leaves the ring: evenly there, and never anything else, while ε × σ is always σ. So the same phrase is answered differently each time, but only ever in ways the theory allows. The Ring view shows what can come and what did, and middle C, 𝟙, asks the ring what it holds. T, O, I and the generic theory give no answer (their rules are not built here). Canon: the other dialogue. The keyboard is Ring sizes’, with every Probe, and the ring listens: when you pause it gives your phrase back moved by one of the theory’s own symmetries, a conformal map. A conformal theory has no size of its own, so an octave up is the same as twice as fast, and what comes back is the same instrument all the same. Mirror: the third. A ring at a temperature is a torus, its circumference one way and its inverse temperature the other, and the theory can’t tell which is which: each strike is answered by the same torus turned, so that how hard you play sets the pitch of the answer, and your pitch how hot it is.' },
+      { id: 'mode', label: 'Mode', type: 'select', perform: true, def: 'rings', options: [['rings', 'Ring sizes: each key a ring'], ['virasoro', 'Virasoro primaries: one ring'], ['extended', 'Extended primaries: one ring'], ['arpeggio', 'Arpeggio: up the primaries'], ['fusion', 'Fusion: the ring answers'], ['canon', 'Canon: your phrase comes back'], ['mirror', 'Mirror: the same torus, turned']],
+        hint: 'How the keyboard plays the theory. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note. The other two modes have one ring, sized by the Ring note, and each key strikes one of the theory’s primaries into it: middle C the identity 𝟙 (which strikes T + T̄), then the primaries up the keyboard, lightest first, each sounding at its Δ times the Ring note. Virasoro primaries: primary under the conformal symmetry alone. The minimal models have finitely many (the Ising model’s keys are three, the Potts model’s eight), but from c = 1 up there is no end of them, and the 48 lightest take the keys. Extended primaries: primary under the theory’s whole chiral algebra, with the circle’s currents, or the Potts model’s W₃. They are fewer (the Potts model’s four), and a rational theory has finitely many, so its keyboard ends: the circle at R² = p/q has (p + 1)(q + 1)/2 keys. Where the conformal symmetry is all the theory has, as on the A series, the two are the same. A key shows its primary’s symbol or its Δ, with ± where a primary and its mirror image share it and it strikes their sum. The keys past the last are dimmed. The ring is closed and conformal here, with no strip, mass, gauge or flux, and the Probe is each key’s own.' },
       { id: 'duality', label: 'Duality', type: 'select', def: 's', showIf: (P) => mirroring(P) && !generic(P), options: [['s', 'S: space and time exchanged'], ['st', 'ST: round the diagonal'], ['sti', 'ST⁻¹: the other diagonal'], ['t', 'T-dual: momentum for winding']], offers: (key, P) => key !== 't' || onLines(P),
         hint: 'Which way the torus is turned to answer you. With y the ring’s inverse temperature over its circumference: S answers at 1/y times your note’s pitch: a hard strike is hot, y small, and the answer high and cool; a soft one is answered low and hot, and at y = 1, the self-dual temperature, the two are one ring. ST takes the loop once round and once up, so its answer is 1/√(1 + y²) times as high, never above your note, bright however softly you play, and its ring turns by a part of itself on the way, which moves the right pickup round. ST⁻¹ is the same twisted the other way: with the pickups together the two sound alike. T-dual, on the circle, the Dirac fermion and the orbifold: the strike is by the operator below, and the same ring answers with its momentum and winding exchanged, R⁴ times as high for a pure momentum: the Radius sets the interval, an octave at R = 1.19, and moves the answer while your note stays put.' },
       { id: 'canonMap', label: 'Answer', type: 'select', def: 'dilate', showIf: canon, options: [['dilate', 'Dilated: higher is faster'], ['reverse', 'Reversed: backwards in time'], ['climb', 'Climbing: faster and higher as it goes'], ['invert', 'Inverted: high for low']],
@@ -1065,14 +1068,16 @@ export const PRESETS = [
     { name: 'Rational radii: the wheel walks the rational theories', p: { lock: 'n24', cooling: 6 } },
   ]),
   ...under('Primaries as keys', [
-    // Mode: Primaries (2dcft-keys.h): one ring, the theory's primaries on the keys from middle C up
-    { name: 'Primaries: the Ising model’s three keys, 𝟙, σ and ε', p: { mode: 'primaries', theory: 'minimal', series: 'A', m: 3 } },
-    { name: 'Primaries: the tricritical Ising model’s six keys', p: { mode: 'primaries', theory: 'minimal', series: 'A', m: 4 } },
-    { name: 'Primaries: the three-state Potts model’s eight keys', p: { mode: 'primaries', theory: 'minimal', series: 'D', m: 5 } },
-    { name: 'Primaries: the circle at R² = 3/2, six keys', p: { mode: 'primaries', radius: 1.224745 } },
-    { name: 'Primaries: Ising², six keys', p: { mode: 'primaries', theory: 'orbifold', radius: 1.414214 } },
-    { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { mode: 'primaries', theory: 'fermions', fermion: 'ising', ringTemp: 0.3 } },
-    { name: 'Primaries at the golden radius: a keyboard without end', p: { mode: 'primaries' } },
+    // Modes: Virasoro primaries and Extended primaries (2dcft-keys.h): one ring, the theory's primaries on the keys from middle C up
+    { name: 'Primaries: the Ising model’s three keys, 𝟙, σ and ε', p: { mode: 'virasoro', theory: 'minimal', series: 'A', m: 3 } },
+    { name: 'Primaries: the tricritical Ising model’s six keys', p: { mode: 'virasoro', theory: 'minimal', series: 'A', m: 4 } },
+    { name: 'Primaries: the Potts model’s eight keys, Virasoro’s', p: { mode: 'virasoro', theory: 'minimal', series: 'D', m: 5 } },
+    { name: 'Primaries: the Potts model’s four keys, W₃’s', p: { mode: 'extended', theory: 'minimal', series: 'D', m: 5 } },
+    { name: 'Primaries: the circle at R² = 3/2, six keys', p: { mode: 'extended', radius: 1.224745 } },
+    { name: 'Primaries: Ising², six keys', p: { mode: 'extended', theory: 'orbifold', radius: 1.414214 } },
+    { name: 'Primaries: the tetrahedral theory’s thirteen keys', p: { mode: 'extended', theory: 'isolated', isolated: 'tetrahedral' } },
+    { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { mode: 'virasoro', theory: 'fermions', fermion: 'ising', ringTemp: 0.3 } },
+    { name: 'Primaries at the golden radius: a keyboard without end', p: { mode: 'extended' } },
   ]),
   ...under('Arpeggios', [
     // Mode: Arpeggio (2dcft-engine.h): the theory's primaries, step by step, on each held key's ring

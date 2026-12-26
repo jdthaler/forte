@@ -103,7 +103,7 @@ Tree treeOf(const double *P) {
   const Branch b = t.branch = branchOf(P);
   const auto is = [b](auto... of) { return ((b == of) || ...); };
   const int mode = at(P, p::mode);
-  t.byPrimary = mode == mode_::primaries || mode == mode_::fusion || mode == mode_::arpeggio;
+  t.byPrimary = mode == mode_::virasoro || mode == mode_::extended || mode == mode_::fusion || mode == mode_::arpeggio;
   // Mode: Mirror: the ring's torus, so a closed conformal ring, heated; by T-duality, on the two lines, struck by a primary
   t.mirrors = mode == mode_::mirror;
   if (t.mirrors) {

@@ -61,13 +61,14 @@ const rationalsOf = (N) => (held.N === N ? held.list : (held = { N, list: N > 0 
 // R² = p/q that R sits on, if the lock holds one there
 const rationalAt = (R, N) => rationalsOf(N).find(({ p, q }) => Math.abs((R * R * q) / p - 1) < 1e-9);
 
-// Mode: Primaries (2dcft-keys.h): one ring, and a primary on each key from middle C up, the identity's first; the keys
-// at the controls' radius (made again only when the theory or the radius changes), a key's, and the keyboard's names
+// Modes: Virasoro and Extended primaries (2dcft-keys.h): one ring, and a primary on each key from middle C up, the identity's first; the keys
+// at the controls' radius (made again only when the mode, the theory or the radius changes), a key's, and the keyboard's names
 const KEY_FIRST = 60;
-let keyMemo = { t: null, R: NaN, keys: [] };
+const KEYS = 49;
+let keyMemo = { a: null, t: null, R: NaN, keys: [] };
 const keysOf = (P) => {
-  const t = theoryOf(P), R = radiusOf(P);
-  if (keyMemo.t !== t || keyMemo.R !== R) keyMemo = { t, R, keys: model.keys(t, R) };
+  const a = P.mode === 'virasoro' ? 'virasoro' : 'extended', t = theoryOf(P), R = radiusOf(P);
+  if (keyMemo.a !== a || keyMemo.t !== t || keyMemo.R !== R) keyMemo = { a, t, R, keys: model.keys(t, R, a) };
   return keyMemo.keys;
 };
 const keyOf = (P, key) => keysOf(P)[key - KEY_FIRST] ?? null;
@@ -80,10 +81,9 @@ const silentKey = (P) => {
   // (the theory by name: on the lines with its radius, R² = p/q where it is one)
   const pq = onLine(t) ? model.rationalSquare(R) : null;
   const name = onLine(t) ? `the ${t} at ${pq ? `R² = ${pq.p}${pq.q > 1 ? `/${pq.q}` : ''}` : `R = ${R.toFixed(3)}`}` : nameOf(t).replace(/:.*$/, '');
-  if (n === 1) return `On the Primaries keyboard only ${noteName(KEY_FIRST)}, 𝟙, plays: the primaries of ${name} are a continuum, none of them a key’s.`;
-  // (more primaries than keys, or than the model lists: 48)
-  const more = n > 48 || (!onLine(t) && model.primaries(t).length >= 48);
-  return `On the Primaries keyboard ${more ? `the lightest primaries of ${name} are on the keys from ${noteName(KEY_FIRST)} to ${last}` : `${name} has ${n} keys, ${noteName(KEY_FIRST)} to ${last}`}: this one plays nothing.`;
+  if (n === 1) return `Only ${noteName(KEY_FIRST)}, 𝟙, plays here: the primaries of ${name} are a continuum, none of them a key’s.`;
+  const kind = P.mode === 'virasoro' ? 'Virasoro' : 'extended';
+  return `${n < KEYS ? `The ${kind} primaries of ${name} have ${n} keys, ${noteName(KEY_FIRST)} to ${last}` : `The lightest ${kind} primaries of ${name} are on the keys from ${noteName(KEY_FIRST)} to ${last}`}: this one plays nothing.`;
 };
 
 let focus = 60;                     // the last key struck

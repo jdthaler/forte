@@ -3537,6 +3537,8 @@ test('Virasoro\'s primaries at c = 1, on the circle and the orbifold at rational
     const keys = M.keys(t, R, 'virasoro'), last = keys.at(-1), D = Math.min(12, last.h + last.hb);
     assert.equal(keys.length, 49, `${t} at ${R}: a keyboard without end`);
     samePairs(weightsUpTo(pairsOf(keys), D), weightsUpTo(unmirrored(M.virasoroPrimaries(t, R, D).map((x) => [x.h, x.hb])), D), `${t} at ${R}`);
+    const twice = keys.length - distinct(pairsOf(keys)).length; // (only a cosine and σ or τ, or ∂X∂̄X, of the same weights)
+    assert.ok(t === 'orbifold' ? twice <= 3 : twice === 0, `${t} at ${R}: ${twice} weights on two keys`);
     for (const k of keys.slice(1)) {
       assert.equal(k.primary.pair, k.h > k.hb + 1e-9, `${t} at ${R}: (${k.h}, ${k.hb}) a pair`);
       if (k.probe === 'primary') { const f = M.primary(t, R, k.primary); assert.ok(Math.abs(f.h - k.h) < 1e-9 && Math.abs(f.hb - k.hb) < 1e-9, `${t} at ${R}: the key's operator is (${f.h}, ${f.hb}), not (${k.h}, ${k.hb})`); }
@@ -3740,7 +3742,7 @@ const struckSpectrum = (theory, R, primary, { beta = 0, omega = 0, theta = 0, D 
 const bothSides = ({ lines }) => new Map(lines.flatMap((l) => [[l.w, [l.pa, ...l.xa]], [-l.w, [l.pe, l.xe[0], -l.xe[1]]]]));
 const strongest = (m) => Math.max(...[...m.values()].map((v) => v[0]));
 test('a pair on a ring at rest: its primary\'s own lines, each as strong, heard at an angle by Re X (as T + T̄, a wave each way round): cold in every kind of theory, and warm on the circle', () => {
-  const spinning = (t, R) => M.keys(t, R).filter((k) => k.primary.pair).slice(0, 3);
+  const spinning = (t, R) => M.keys(t, R, 'virasoro').filter((k) => k.primary.pair).slice(0, 3);
   for (const [t, R, beta] of [['circle', Math.sqrt(1.5), 0], ['circle', 1.618, 0], ['orbifold', 1.3, 0], ['D5', 1, 0], ['tetrahedral', 1, 0], ['circle', Math.sqrt(1.5), 1.5], ['circle', 1.618, 0.7]]) {
     const ks = spinning(t, R);
     assert.ok(ks.length > 0, `${t}: a pair`);
@@ -3821,6 +3823,19 @@ test('Primaries keyboard, a pair\'s key (the circle at R² = 3/2, 13/12±): both
     assert.ok(top.length > 2, `${theory}: ${top.length} lines apart from the rest`);
     for (const z of top.slice(1)) { const got = lineDb(x, z.f, 0.1, 0.8) - lineDb(x, top[0].f, 0.1, 0.8), want = 20 * Math.log10(z.amp / top[0].amp); assert.ok(Math.abs(got - want) < 0.5, `${theory}, ${z.f.toFixed(1)} Hz: ${got.toFixed(2)} dB, the model ${want.toFixed(2)}`); }
   }
+});
+
+test('the two keyboards in the engine: the Potts model\'s eight keys and W₃\'s four, T\'s thirteen and no end; on the golden circle Virasoro\'s fourth key is ∂X + ∂̄X, lines at 440, 880 … Hz, equal; a held key goes over to the other mode\'s primary with the mode', () => {
+  const heard = (o, k) => mono(KP(o), [[0, 'on', k, 0.7]], 0.4).some((v) => v !== 0), potts = { theory: 'minimal', series: 'D', m: 5 }, tetra = { theory: 'isolated', isolated: 'tetrahedral' };
+  for (const [o, last] of [[{ ...potts, mode: 'virasoro' }, 67], [potts, 63], [tetra, 72], [{ ...tetra, mode: 'virasoro' }, 108]]) assert.deepEqual([last, last + 1].map((k) => heard(o, k)), [true, false], `${o.theory}, ${o.mode ?? 'extended'}`);
+  const at = M.keys('circle', DEFAULTS.radius, 'virasoro').findIndex((k) => k.primary.up === 1 && k.primary.pair), x = mono(KP({ mode: 'virasoro', cooling: 20 }), [[0, 'on', KEY_FIRST + at, 0.7]], 1);
+  assert.equal(at, 3);
+  const [f1, f2, f3] = [440, 880, 1320].map((f) => lineDb(x, f)), want = (n) => 10 * Math.log10(M.probeLines({ probe: 'primary', theory: 'circle', R: DEFAULTS.radius, kT: 0, f: 440, eps: 1, pulse: DEFAULTS.pulse, primary: { m: 0, n: 0, up: 1, pair: true }, K: 8 }).lines.find((l) => Math.abs(l.f - 440 * n) < 1).amp ** 2);
+  assert.ok(Math.abs(f2 - f1 - (want(2) - want(1))) < 0.5 && Math.abs(f3 - f1 - (want(3) - want(1))) < 0.5, `${f1.toFixed(1)}, ${f2.toFixed(1)}, ${f3.toFixed(1)} dB`);
+  assert.ok(lineDb(x, 220) < f1 - 60 && lineDb(x, 660) < f1 - 60, 'nothing between');
+  // the fifth key: Potts's 9/5± among Virasoro's, none among W₃'s; the fourth, Z in both; ε's second line, 9/5 × 440 Hz, in both
+  const y = mono(KP({ ...potts, mode: 'virasoro', cooling: 20 }), [[0, 'on', 64, 0.7], [0.5, 'param', 'mode', 'extended']], 1.4);
+  assert.ok(lineDb(y, 792, 0.05, 0.5) > -60 && lineDb(y, 792, 0.9, 1.4) < lineDb(y, 792, 0.05, 0.5) - 40, 'a key W₃ has not falls silent');
 });
 
 // ---- Mode: Arpeggio (2dcft-engine.h): the theory's primaries, step by step, on each held key's ring --------------

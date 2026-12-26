@@ -1260,7 +1260,7 @@ CftEngine::Named CftEngine::named(int key, int rung) const {
   const Member member = memberOf(P.data());
   n.theory = member.theory; n.fixedR = member.R;
   if (byPrimary()) {
-    // Mode: Primaries (2dcft-keys.h): one closed ring at the radius the controls name, and the key's own primary (none:
+    // Modes: Virasoro and Extended primaries (2dcft-keys.h): one closed ring at the radius the controls name, and the key's own primary (none:
     // a key past the last, silent); no strip, no gauge, no mass, no flux, no boundary state. Mode: Arpeggio: the key's own
     // ring, as closed, and the step's primary (the generic theory's, whose primaries are a continuum: its T + T̄)
     n.keyed = keyed();
@@ -1283,10 +1283,11 @@ CftEngine::Named CftEngine::named(int key, int rung) const {
 }
 
 // The Primaries keyboard's key (KEY_FIRST the identity's), or none past the theory's last primary; its keys made again
-// only when the theory or the radius changes (never while a radius glides: R is where it goes)
+// only when the mode, the theory or the radius changes (never while a radius glides: R is where it goes)
 const KeyField *CftEngine::keyOf(Theory t, double R, int key) const {
   if (!onLine(t)) R = 1;
-  if (t != keyTheory || R != keyR) { keyCount = keyFields(Algebra::extended, t, R, keyMap, KEY_PRIMARIES + 1); keyTheory = t; keyR = R; }
+  const Algebra a = algebra();
+  if (a != keyAlgebra || t != keyTheory || R != keyR) { keyCount = keyFields(a, t, R, keyMap, KEY_PRIMARIES + 1); keyAlgebra = a; keyTheory = t; keyR = R; }
   const int i = key - KEY_FIRST;
   return i >= 0 && i < keyCount ? &keyMap[i] : nullptr;
 }

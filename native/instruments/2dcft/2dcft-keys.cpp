@@ -34,14 +34,15 @@ bool lighter(const KeyField &a, const KeyField &b) {
 bool sameWeights(const KeyField &a, const KeyField &b) { return std::fabs(a.h - b.h) <= SAME && std::fabs(a.hb - b.hb) <= SAME; }
 
 // The lightest `max` keys, kept in order as candidates come: a candidate one already has (of the same weights, and, where kinds
-// are told apart, as the orbifold's are, the same kind) is not taken again; past max the heaviest goes. Of a primary with spin
+// are told apart, as the orbifold's are, the same kind, but for one known by its weights alone) is not taken again; past max the heaviest goes. Of a primary with spin
 // and its mirror image only the one of h > h̄ is taken, for the two (every theory's primaries come with their mirror images).
 struct Lightest {
   KeyField *out; int max; bool kinds; int n = 0;
   void take(KeyField k) {
     if (max <= 0 || spinOf(k) < -SAME) return;
     k.primary.pair = spinOf(k) > SAME;
-    for (int i = 0; i < n; i++) if (sameWeights(out[i], k) && !(kinds && kindOf(out[i]) != kindOf(k))) return;
+    const bool above = k.primary.up || k.primary.upb; // (known by its weights alone: 2dcft-fields.h)
+    for (int i = 0; i < n; i++) if (sameWeights(out[i], k) && (above || !kinds || kindOf(out[i]) == kindOf(k))) return;
     if (n == max && !lighter(k, out[n - 1])) return;
     int i = n < max ? n++ : n - 1;
     while (i > 0 && lighter(k, out[i - 1])) { out[i] = out[i - 1]; i--; }
@@ -152,19 +153,23 @@ int wholeOf(double h) { const double x = 2 * std::sqrt(h), k = std::round(x); re
 // has its weights it is the one kept: it is warm on a warm ring), and those above them, a(2|j| + a) levels up a side of whole 2|j|
 void virasoroKeys(Lightest &keys, double Rd, bool orb) {
   Rd = meant(Rd);
+  // the currents' own first, ∂X + ∂̄X (not on the orbifold) and ∂X∂̄X, which stay where they are as the radius moves (at
+  // R = 1 vertex operators have their weights too)
+  KeyField one; one.primary.m = one.primary.n = 0;
+  if (!orb) { KeyField j = one; j.probe = PRIMARY; j.primary.up = 1; j.h = 1; keys.take(j); }
+  keys.take(modulusKey());
   vertexDo(Rd, orb, [&](const KeyField &k) { keys.take(k); });
+  if (orb) for (int sector = 1; sector <= 2; sector++) keys.take(twistKey(sector));
   const auto above = [&](const KeyField &k, bool even) {
     const int j = wholeOf(k.h), jb = wholeOf(k.hb);
     for (int a = 0; a == 0 || (j >= 0 && k.h + k.hb + a * (j + a) <= KEY_D); a++) for (int b = 0; b == 0 || (jb >= 0 && k.h + k.hb + a * (j + a) + b * (jb + b) <= KEY_D); b++) {
       if ((a == 0 && b == 0) || (even && (a + b) % 2 != 0)) continue;
-      if (k.probe == ENERGY && a == 1 && b == 1) { keys.take(modulusKey()); continue; }
       KeyField x = k;
       x.probe = PRIMARY; x.primary.up = a * (j + a); x.primary.upb = b * (jb + b);
       x.h = k.h + x.primary.up; x.hb = k.hb + x.primary.upb;
       keys.take(x);
     }
   };
-  KeyField one; one.primary.m = one.primary.n = 0;
   above(one, orb);
   vertexDo(Rd, orb, [&](const KeyField &k) { if (wholeOf(k.h) >= 0 || wholeOf(k.hb) >= 0) above(k, false); });
   // the twisted sector's, (k²/16, l²/16), k and l odd, ±1 mod 8 over σ and ±3 over τ
