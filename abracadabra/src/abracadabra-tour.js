@@ -14,7 +14,7 @@ ABRACADABRA (Kahn, Safdi and Thaler, 2016) puts it inside a **toroidal** magnet:
     title: 'A note that swells on its own',
     views: ['The toroid', 'Spectrogram'],
     play: [chord('A3 C#4 E4 A4', { dur: 8 })],
-    text: `The axions in our galaxy’s halo move at a few hundred km/s in random directions, so the field is a sum of waves at slightly different frequencies, all near \`f = m c²/h\` and a millionth apart (\`v²/c² ~ 10⁻⁶\`). They drift in and out of step: each note **swells and fades on its own**, after about a million cycles.
+    text: `The axions in our galaxy’s halo move at a few hundred km/s in random directions, so the field is a sum of waves at slightly different frequencies, all near \`f = m c²/h\` and a millionth apart (\`v²/c² ~ 10⁻⁶\`). They drift in and out of step: each note **swells and fades on its own**, over about half a million cycles.
 
 So the high notes flicker and the low ones hold still for many seconds.`,
   },
@@ -31,8 +31,8 @@ The signal grows with the magnet’s field and its volume: a **meter-scale** tor
     title: 'The halo’s fingerprint',
     views: ['The search', 'Spectrum'],
     preset: 'A cold stream beside a cool halo: slow beats',
-    play: [note('A4', { dur: 8 })],
-    text: `The line’s shape is the halo’s speed distribution: one-sided, since every speed adds kinetic energy and only raises the frequency. A **cold stream** of dark matter (debris from a dwarf galaxy, say) adds a second, sharp line beside it, and the two **beat**: a slow, steady wobble.
+    play: [note('A6', { dur: 8 })],
+    text: `The line’s shape is the halo’s speed distribution: one-sided, since every speed adds kinetic energy and only raises the frequency. A **cold stream** of dark matter (debris from a dwarf galaxy, say) adds a second, sharp line beside it, and the two **beat**: a steady wobble, a little over once a second on this high A.
 
 A discovery would also be a telescope for the dark matter’s motion.`,
   },
@@ -40,7 +40,7 @@ A discovery would also be a telescope for the dark matter’s motion.`,
     title: 'Where it sits',
     views: ['Where it sits', 'The search'],
     play: [note('A2', { dur: 3 }), note('A6', { at: 3, dur: 3 })],
-    text: `Every axion search plots its reach on one plane: coupling to photons against mass. The keyboard spans 0.11 to 17 neV; ABRACADABRA-10 cm searched 0.41 to 8.3 neV.
+    text: `Every axion search plots its reach on one plane: coupling to photons against mass. The keyboard spans 0.11 to 17 neV; ABRACADABRA-10 cm searched 0.31 to 8.3 neV.
 
 The **QCD axion**, which would also explain why the strong force respects time reversal, lies far below this universe’s line, between the KSVZ and DFSZ models: the target bigger experiments are being built to reach.`,
   },

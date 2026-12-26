@@ -23,11 +23,11 @@ export const GROUPS = [
       { id: 'coupling', label: 'Coupling to photons (g)', perform: true, min: 1e-12, max: 1e-6, def: 5e-7, log: true, fmt: (v) => `${sci(v)} GeV⁻¹`,
         hint: 'How strongly the axion turns the magnet’s field into a current, g in g a E·B. The flux in the pickup grows as g: at the default the axion stands clear of the SQUID’s noise; turn it down and it sinks into the hiss. CAST and the stars allow at most 6.6×10⁻¹¹ GeV⁻¹; ABRACADABRA-10 cm ruled out down to 3.2×10⁻¹¹ near 3 neV.' },
       { id: 'halo', label: 'Halo speed (v₀)', perform: true, min: 20, max: 3000, def: 220, log: true, fmt: (v) => `${v.toFixed(0)} km/s`,
-        hint: 'How fast the dark matter moves through the Galaxy: 220 km/s in the Standard Halo Model. Each speed adds a wave a little sharp of the axion’s mass, by v²/2c², so the line is about a millionth of its frequency wide and the tone swells and fades over about half a million cycles (a second at A4, a quarter of a minute at A0). A colder halo holds each swell longer; a hotter one, a galaxy cluster’s, blurs the tone into a band of noise. The mod wheel heats it.' },
+        hint: 'How fast the dark matter moves through the Galaxy: 220 km/s in the Standard Halo Model. Each speed adds a wave a little sharp of the axion’s mass, by v²/2c², so the line is about a millionth of its frequency wide and the tone swells and fades over about half a million cycles (a little over a second at A4, twenty seconds at A0). A colder halo holds each swell longer; a hotter one, a galaxy cluster’s, blurs the tone into a band of noise, and a sharper one: about a quarter tone sharp at 2000 km/s, over a semitone at 3000. The mod wheel heats it.' },
       { id: 'stream', label: 'Stream', min: 0, max: 0.5, def: 0, step: 0.01, fmt: (v) => (v ? `${(v * 100).toFixed(0)} %` : 'none'),
         hint: 'A share of the dark matter in a cold stream crossing the lab (a galaxy torn apart by ours), only 20 km/s across: a second, steadier line beside the halo’s, which beats against it. O’Hare and Green’s benchmark stream holds 5 %.' },
       { id: 'streamSpeed', label: 'Stream speed', min: 100, max: 800, def: 420, fmt: (v) => `${v.toFixed(0)} km/s`, showIf: (P) => P.stream > 0,
-        hint: 'How fast the stream crosses the lab: the faster, the further sharp of the halo’s line it sits, so the faster the two beat.' },
+        hint: 'How fast the stream crosses the lab: the faster, the sharper its line. The further that is from the halo’s own typical speed (about 350 km/s with the halo at 220), the faster the two beat.' },
     ],
   },
   {
