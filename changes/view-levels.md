@@ -2,7 +2,7 @@
 
 ### Forte (minor)
 - **Minimal, Basic and Advanced for the views**, a switch of their own at the right of the views' bar (on a phone
-  held upright, over the views). Minimal is the pictures alone. Basic, as pages open, adds a few plain words, with no
+  held upright, under the views). Minimal is the pictures alone. Basic, as pages open, adds a few plain words, with no
   symbols or units. Advanced names every axis with its unit and numbers, adds scale bars, a key to a map's colours
   and the values at the pointer, and puts small tools under each picture, which never change the sound. The browser
   remembers your choice for every instrument.

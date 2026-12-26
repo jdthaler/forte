@@ -199,7 +199,11 @@ if (viewsEl && shown.length && mainEl) {
   for (const id of VIEW_LEVELS) {
     const b = button(...say[id]);
     b.dataset.level = id;
-    b.addEventListener('click', () => { setViewLevel(id); placeViewLevels(); unfocus(b); });
+    b.addEventListener('click', () => {
+      const was = b.getBoundingClientRect().top;
+      setViewLevel(id); placeViewLevels(); unfocus(b);
+      if (uprightQuery.matches) window.scrollBy(0, b.getBoundingClientRect().top - was); // under views that grow or shrink, it stays under the finger
+    });
     viewLevels.append(b);
   }
   stage = el('div', 'forte-stage');

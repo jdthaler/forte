@@ -481,7 +481,7 @@ here*, eight to begin with; the headings the rest are under; your own) and
 opens its presets in the second (on a phone held upright, one menu, whose headings
 fold). The views' bar turns each view on or off; the main views are on at first, and
 the page remembers your choice. **Minimal**, **Basic** and **Advanced** at the right of
-that bar (on a phone held upright, over the views) choose how much the views say, apart from the
+that bar (on a phone held upright, under the views) choose how much the views say, apart from the
 controls' own switch. Minimal is the pictures alone. Basic, as a page opens, adds a few plain words: which
 way is higher, what the moving thing is. Advanced is for a physicist: every axis with its name, unit and
 numbers, scale bars on the drawings, the values at the pointer, and small tools under each picture (hertz or
