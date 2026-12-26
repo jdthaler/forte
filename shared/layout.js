@@ -1248,7 +1248,7 @@ export function attachKeyboard(kb) {
       // the pedal follows the page: Space, a MIDI pedal and Panic light it or let it go too
       document.addEventListener('forte-sustain', (e) => {
         on = e.detail.on;
-        if (!on) kept = false;
+        kept = on && (e.detail.kept || kept); // a preset can keep it down too (shared/shell.js presetPedal)
         for (const b of pedals) b.style.setProperty('--at', e.detail.at); // drawn as far down as a continuous pedal is
         showAll();
       });

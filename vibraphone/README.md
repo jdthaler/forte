@@ -335,7 +335,7 @@ end, unless the pedal is down. It adds σ_d (w_n(x_d)/w₁(x_d))² to mode n,
 with σ_d = 6.91/T₆₀ from the **Damper felt** knob (0.3 s). A held key keeps
 the felt off its own bar, as if the player held it there, so key-up damps
 a bar only while the pedal is up; Space or CC64 lifts the felt off all of
-them, and **Pedal held down** never lets it land. It lands over 8 ms.
+them. It lands over 8 ms.
 
 **Half-pedalling.** With a MIDI pedal that sends where it stands (CC64, 0 to
 127), the felts can rest part way, and a note dies away slowly under them

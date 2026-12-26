@@ -388,7 +388,7 @@ test('mallet: harder heads and faster strikes leave sooner and wake the upper mo
   const ti = m.findIndex((q) => q.kind === 'tors' && q.n === 2), on = contact({ strike: 0.1, across: 0 }), off = contact({ strike: 0.1, across: 0.8 });
   assert.ok(at(off.x, ti) > 30 * at(on.x, ti), 'torsion 2 wakes when struck off the centre line');
 });
-test('damper: key up stops the bar at the felt\'s T₆₀; Space, the pedal lock or a held key keep it ringing', () => {
+test('damper: key up stops the bar at the felt\'s T₆₀; Space or a held key keep it ringing', () => {
   const k = 67, f = keyFreq(k), lvl = (x, t) => tone(x, f, Math.round(t * FS), Math.round(t * FS) + 2400) + 1e-30;
   const drop = (x, t0 = 0.85, t1 = 1.25) => 20 * Math.log10(lvl(x, t1) / lvl(x, t0)); // dB from 0.05 s to 0.45 s after a key-up at 0.8 s
   const damped = run(P({ motor: 'open', damp: 0.3 }), [[0, 'on', k, 0.6], [0.8, 'off', k]], 1.5);
@@ -396,8 +396,7 @@ test('damper: key up stops the bar at the felt\'s T₆₀; Space, the pedal lock
   assert.ok(Math.abs(d - -30) < 8, `damped: ${d.toFixed(1)} dB in 0.15 s (T₆₀ 0.3 s: −30 dB)`);
   const held = run(P({ motor: 'open' }), [[0, 'on', k, 0.6]], 1.5);
   const pedal = run(P({ motor: 'open' }), [[0, 'sus', true], [0, 'on', k, 0.6], [0.8, 'off', k]], 1.5);
-  const lock = run(P({ motor: 'open', pedalLock: true }), [[0, 'on', k, 0.6], [0.8, 'off', k]], 1.5);
-  for (const [name, x] of [['held', held], ['pedal', pedal], ['lock', lock]]) assert.ok(drop(x) > -6, `${name}: ${drop(x).toFixed(1)} dB`);
+  for (const [name, x] of [['held', held], ['pedal', pedal]]) assert.ok(drop(x) > -6, `${name}: ${drop(x).toFixed(1)} dB`);
   // pedal up after key-up: the felt lands then
   const late = run(P({ motor: 'open' }), [[0, 'sus', true], [0, 'on', k, 0.6], [0.4, 'off', k], [0.8, 'sus', false]], 1.5);
   assert.ok(drop(late) < -40, `pedal released: ${drop(late).toFixed(1)} dB`);
@@ -443,12 +442,13 @@ test('stability: seeded random combinations of parameter extremes at 44.1 and 48
   for (let trial = 0; trial < 14; trial++) {
     const fs = trial % 2 ? 44100 : 48000, p = P();
     for (const q of sliders) if (!['volume', 'room', 'venue'].includes(q.id)) { const r = rnd(); p[q.id] = r < 0.4 ? q.min : r < 0.8 ? q.max : q.def; }
-    p.motor = ['run', 'open', 'closed'][trial % 3]; p.tubes = trial % 4 !== 3; p.pedalLock = trial % 5 === 0;
+    p.motor = ['run', 'open', 'closed'][trial % 3]; p.tubes = trial % 4 !== 3;
+    const pedal = trial % 5 === 0;
     const q = { ...p, gap: p.gap === 5 ? 80 : 5, cd: p.cd > 0.5 ? 0.3 : 0.97, detune: -p.detune || 200, temp: 40 - p.temp };
-    const x = run(p, [[0, 'on', KEY_LO, 1], [0, 'on', 70, 1], [0, 'on', KEY_HI, 1], [0.25, 'params', q], [0.3, 'on', 70, 1], [0.6, 'off', 70], [0.6, 'off', KEY_LO], [0.6, 'off', KEY_HI]], 0.9, { fs });
+    const x = run(p, [[0, 'sus', pedal], [0, 'on', KEY_LO, 1], [0, 'on', 70, 1], [0, 'on', KEY_HI, 1], [0.25, 'params', q], [0.3, 'on', 70, 1], [0.6, 'off', 70], [0.6, 'off', KEY_LO], [0.6, 'off', KEY_HI]], 0.9, { fs });
     for (const v of x) assert.ok(Number.isFinite(v), `trial ${trial}: NaN`);
     assert.ok(peakAbs(x) < 8, `trial ${trial}: peak ${peakAbs(x).toFixed(2)}`);
-    if (!p.pedalLock) assert.ok(peakAbs(x.subarray(x.length - 4800)) < 0.5 * peakAbs(x) + 1e-9, `trial ${trial}: the dampers do not stop it`);
+    if (!pedal) assert.ok(peakAbs(x.subarray(x.length - 4800)) < 0.5 * peakAbs(x) + 1e-9, `trial ${trial}: the dampers do not stop it`);
   }
 });
 test('knobs glide: the gap, tube tuning, disc size, shaft phase and temperature moved mid-note do not click', () => {

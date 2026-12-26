@@ -127,7 +127,7 @@ animate(() => {
   const xs = X(P.strike * g.L);
   ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(xs, top - 2); ctx.lineTo(xs - 5, top - 11); ctx.lineTo(xs + 5, top - 11); ctx.closePath(); ctx.fill();
   barHands.handle({ x: xs, y: top - 7, params: ['strike'], cursor: 'ew-resize', area: [x0, 0, (x0 + x1) / 2, yb], set: (x) => ({ strike: (x - x0) / (x1 - x0) }) });
-  const lift = P.pedalLock ? 1 : shell.pedal; // how far off the bar the damper is
+  const lift = shell.pedal; // how far off the bar the damper is
   ctx.fillStyle = `rgba(138,109,90,${1 - 0.65 * lift})`;
   ctx.fillRect(X((1 - DAMPER_X) * g.L) - 4, top - 5 - 5 * lift, 8, 4);
   // modes 1–3, moving with their live amplitudes (slowed: mode n at 0.5·(f_n/f₁)^½ Hz)
